@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useContenidos, useObjetivos } from '../hooks/useCatalogoSEP.js'
 import { AREAS_POR_NIVEL, GRADOS_POR_NIVEL, NIVELES, TRIMESTRES } from '../constants/sep.js'
 import SelectorSecuencia from '../components/SelectorSecuencia.jsx'
+import { useToast } from '../components/ui/Toast.jsx'
 import Card from '../components/ui/Card.jsx'
 import Select from '../components/ui/Select.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -31,6 +32,7 @@ function Pills({ opciones, valor, onChange, render = (o) => o }) {
  * Datos: 39 secuencias del Trimestre 1 del 1° Año Inicial ya cargadas.
  */
 export default function DemoCatalogo() {
+  const { toast } = useToast()
   // Contexto de búsqueda
   const [nivel, setNivel] = useState('Inicial')
   const [area, setArea] = useState('Cosmos y Pensamiento')
@@ -190,8 +192,9 @@ export default function DemoCatalogo() {
             seleccionadaId={secuenciaElegida?.id}
             onElegir={setSecuenciaElegida}
             onCrearPersonal={() =>
-              alert(
+              toast(
                 'Próximamente: editor para crear tu propia secuencia y compartirla con la comunidad.',
+                'info',
               )
             }
           />

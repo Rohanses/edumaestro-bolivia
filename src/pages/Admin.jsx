@@ -4,6 +4,7 @@ import Badge from '../components/ui/Badge.jsx'
 import Input from '../components/ui/Input.jsx'
 import Select from '../components/ui/Select.jsx'
 import Modal from '../components/ui/Modal.jsx'
+import { useToast } from '../components/ui/Toast.jsx'
 import { TIPOS_NEE } from '../components/AdaptacionesCurriculares.jsx'
 import {
   fetchMetricas,
@@ -219,6 +220,7 @@ const filaVacia = () => ({
 })
 
 function BancoAdaptaciones() {
+  const { confirmar } = useToast()
   const [filas, setFilas] = useState(null)
   const [error, setError] = useState('')
   const [editando, setEditando] = useState(null) // fila o null
@@ -255,7 +257,13 @@ function BancoAdaptaciones() {
   }
 
   const borrar = async (id) => {
-    if (!confirm('¿Eliminar esta adaptación del banco?')) return
+    const ok = await confirmar({
+      titulo: 'Eliminar adaptación',
+      mensaje: '¿Eliminar esta adaptación del banco? Esta acción no se puede deshacer.',
+      textoConfirmar: 'Eliminar',
+      peligro: true,
+    })
+    if (!ok) return
     await eliminarAdaptacion(id)
     cargar()
   }

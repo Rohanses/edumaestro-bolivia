@@ -11,6 +11,8 @@
  *  - nombreSingular: 'Área' o 'Campo' según el nivel
  *  - completadas: array con índices de áreas con ✓
  */
+import { useToast } from './ui/Toast.jsx'
+
 export default function TabsAreas({
   areas,
   activa,
@@ -20,6 +22,7 @@ export default function TabsAreas({
   nombreSingular = 'Área',
   completadas = [],
 }) {
+  const { confirmar } = useToast()
   if (areas.length === 0) return null
 
   return (
@@ -45,10 +48,15 @@ export default function TabsAreas({
                 <span
                   role="button"
                   tabIndex={0}
-                  onClick={(e) => {
+                  onClick={async (e) => {
                     e.stopPropagation()
-                    if (confirm(`¿Quitar "${a}" del PDC? Se perderán sus contenidos.`))
-                      onEliminar(i)
+                    const ok = await confirmar({
+                      titulo: 'Quitar área',
+                      mensaje: `¿Quitar "${a}" del PDC? Se perderán sus contenidos.`,
+                      textoConfirmar: 'Quitar',
+                      peligro: true,
+                    })
+                    if (ok) onEliminar(i)
                   }}
                   className="ml-1 rounded-full px-1 text-white/80 hover:bg-white/20 hover:text-white"
                   title="Quitar área"

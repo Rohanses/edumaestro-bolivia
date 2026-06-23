@@ -290,21 +290,46 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
         </div>
       ) : (
         <>
-          {/* Botón Autocompletar */}
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onAutocompletarArea}
-              disabled={autocompletando}
-              className="shrink-0 rounded-xl bg-accent text-slate-900 px-3 py-2 text-sm font-semibold hover:bg-amber-300 disabled:opacity-60 disabled:cursor-wait"
-            >
-              {autocompletando ? '⏳ Cargando…' : '🪄 Llenar con sugerencias'}
-            </button>
-            <p className="text-xs text-amber-900 leading-snug">
-              Aplica objetivo + secuencias del catálogo en {areaActual.area}.{' '}
-              <strong>Respeta lo que ya llenaste</strong>.
-            </p>
-          </div>
+          {/* Camino rápido: autocompletar desde el catálogo (acción principal) */}
+          {!areaActual.objetivo && !hayAlgunaSecuencia ? (
+            // Área vacía → invitación grande y clara
+            <div className="rounded-2xl border border-border bg-card p-5 text-center space-y-3">
+              <p className="text-2xl" aria-hidden="true">
+                🪄
+              </p>
+              <div>
+                <p className="font-semibold text-slate-800">¿Empezamos rápido?</p>
+                <p className="text-sm text-slate-500">
+                  La app arma un borrador de {areaActual.area} con el catálogo. Luego ajustas lo que
+                  quieras.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onAutocompletarArea}
+                disabled={autocompletando}
+                className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-medium text-white transition-[transform,filter] duration-200 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait disabled:hover:translate-y-0"
+              >
+                {autocompletando ? '⏳ Generando…' : '✨ Generar borrador automático'}
+              </button>
+              <p className="text-xs text-slate-400">o llena cada semana manualmente más abajo</p>
+            </div>
+          ) : (
+            // Área con contenido → acción secundaria, compacta
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card/70 p-3">
+              <p className="text-xs text-slate-500 leading-snug">
+                Completa lo que falte con el catálogo. <strong>Respeta lo que ya llenaste.</strong>
+              </p>
+              <button
+                type="button"
+                onClick={onAutocompletarArea}
+                disabled={autocompletando}
+                className="shrink-0 rounded-xl border border-primary/40 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-60 disabled:cursor-wait"
+              >
+                {autocompletando ? '⏳ Cargando…' : '🪄 Completar con sugerencias'}
+              </button>
+            </div>
+          )}
           {avisoAutocomplete && (
             <div
               className={

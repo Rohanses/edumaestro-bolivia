@@ -106,12 +106,25 @@ export default function Dashboard() {
                 />
               </svg>
             </div>
-            <h3 className="font-semibold text-slate-900 mb-1">Aún no tienes PDCs</h3>
-            <p className="text-sm text-slate-500 mb-4">
-              Crea tu primer Plan de Desarrollo Curricular en minutos con ayuda de la IA.
-            </p>
+            <h3 className="font-semibold text-slate-900 mb-1">Crea tu primer PDC en 3 pasos</h3>
+            <p className="text-sm text-slate-500 mb-5">Te toma solo unos minutos.</p>
+            <div className="mx-auto mb-6 grid max-w-lg gap-3 text-left sm:grid-cols-3">
+              {[
+                { n: 1, t: 'Elige', d: 'Nivel, área y grado de tu clase.' },
+                { n: 2, t: 'Sugerimos', d: 'La app arma objetivo, contenidos y actividades.' },
+                { n: 3, t: 'Descarga', d: 'Revisa y baja tu PDC en Word.' },
+              ].map((p) => (
+                <div key={p.n} className="rounded-xl border border-border bg-card/60 p-3">
+                  <span className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                    {p.n}
+                  </span>
+                  <p className="text-sm font-semibold text-slate-800">{p.t}</p>
+                  <p className="text-xs text-slate-500">{p.d}</p>
+                </div>
+              ))}
+            </div>
             <Link to="/nuevo-pdc">
-              <Button>Crea tu primer PDC</Button>
+              <Button size="lg">Empezar ahora</Button>
             </Link>
           </Card>
         ) : (

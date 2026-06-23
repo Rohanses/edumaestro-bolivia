@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './hooks/useAuth.js'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import { ToastProvider } from './components/ui/Toast.jsx'
 import Layout from './components/Layout.jsx'
 
 // Páginas con carga diferida (code-splitting): cada ruta es su propio chunk.
@@ -47,52 +48,54 @@ function RutaAdmin({ children }) {
 export default function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <AuthProvider>
-          <Suspense fallback={<Cargando />}>
-            <Routes>
-              <Route
-                path="/login"
-                element={
-                  <RutaPublica>
-                    <Login />
-                  </RutaPublica>
-                }
-              />
-              <Route
-                path="/register"
-                element={
-                  <RutaPublica>
-                    <Register />
-                  </RutaPublica>
-                }
-              />
-              <Route
-                element={
-                  <RutaProtegida>
-                    <Layout />
-                  </RutaProtegida>
-                }
-              >
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/nuevo-pdc" element={<NuevoPDC />} />
-                <Route path="/historial" element={<Historial />} />
-                <Route path="/perfil" element={<Perfil />} />
-                <Route path="/demo-catalogo" element={<DemoCatalogo />} />
+      <ToastProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <Suspense fallback={<Cargando />}>
+              <Routes>
                 <Route
-                  path="/admin"
+                  path="/login"
                   element={
-                    <RutaAdmin>
-                      <Admin />
-                    </RutaAdmin>
+                    <RutaPublica>
+                      <Login />
+                    </RutaPublica>
                   }
                 />
-              </Route>
-              <Route path="*" element={<Navigate to="/dashboard" replace />} />
-            </Routes>
-          </Suspense>
-        </AuthProvider>
-      </BrowserRouter>
+                <Route
+                  path="/register"
+                  element={
+                    <RutaPublica>
+                      <Register />
+                    </RutaPublica>
+                  }
+                />
+                <Route
+                  element={
+                    <RutaProtegida>
+                      <Layout />
+                    </RutaProtegida>
+                  }
+                >
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/nuevo-pdc" element={<NuevoPDC />} />
+                  <Route path="/historial" element={<Historial />} />
+                  <Route path="/perfil" element={<Perfil />} />
+                  <Route path="/demo-catalogo" element={<DemoCatalogo />} />
+                  <Route
+                    path="/admin"
+                    element={
+                      <RutaAdmin>
+                        <Admin />
+                      </RutaAdmin>
+                    }
+                  />
+                </Route>
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              </Routes>
+            </Suspense>
+          </AuthProvider>
+        </BrowserRouter>
+      </ToastProvider>
     </ErrorBoundary>
   )
 }

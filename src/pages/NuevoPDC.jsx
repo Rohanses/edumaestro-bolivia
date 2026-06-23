@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
+import { useToast } from '../components/ui/Toast.jsx'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import {
   OBJETIVOS_HOLISTICOS,
@@ -113,6 +114,7 @@ const sanearGrado = (d) => {
 export default function NuevoPDC() {
   const { user, profile, refreshProfile } = useAuth()
   const { savePDC } = usePDC()
+  const { toast, confirmar } = useToast()
   const navigate = useNavigate()
 
   const [paso, setPaso] = useState(1)
@@ -183,8 +185,10 @@ export default function NuevoPDC() {
   }
 
   const irAPaso2 = () => {
-    if (!datos.nivel || !datos.grado || !datos.fecha_inicio || !datos.fecha_fin) {
-      setError('Completa nivel, grado y las fechas del período.')
+    // Solo lo esencial es obligatorio. Las fechas son opcionales (se pueden
+    // completar después o a mano en el documento).
+    if (!datos.nivel || !datos.grado) {
+      setError('Elige el nivel y el grado para continuar.')
       return
     }
     if (datos.areas_iniciales.length === 0) {
@@ -202,8 +206,14 @@ export default function NuevoPDC() {
     setPaso(2)
   }
 
-  const limpiarBorrador = () => {
-    if (!confirm('¿Descartar el PDC actual y empezar uno nuevo?')) return
+  const limpiarBorrador = async () => {
+    const ok = await confirmar({
+      titulo: 'Descartar el PDC',
+      mensaje: '¿Descartar el PDC actual y empezar uno nuevo? Esta acción no se puede deshacer.',
+      textoConfirmar: 'Descartar',
+      peligro: true,
+    })
+    if (!ok) return
     localStorage.removeItem(STORAGE_KEY)
     setDatos(DATOS_INICIALES)
     setPdc(PDC_INICIAL)
@@ -245,11 +255,19 @@ export default function NuevoPDC() {
 
   const onDescargarDesdePrevia = async () => {
     const sinSecuencia = pdc.areas.some((a) => a.semanas.some((s) => !s.secuencia))
-    if (sinSecuencia && !confirm('Faltan secuencias en algunas semanas. ¿Descargar igual?')) return
+    if (sinSecuencia) {
+      const ok = await confirmar({
+        titulo: 'Faltan secuencias',
+        mensaje: 'Algunas semanas no tienen secuencia elegida. ¿Quieres descargar el PDC igual?',
+        textoConfirmar: 'Descargar igual',
+      })
+      if (!ok) return
+    }
     // Carga diferida de docx solo al exportar.
     const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
     generarYDescargarDocx(aFormatoPDC())
     setVistaPreviaAbierta(false)
+    toast('⬇️ Tu documento se está descargando', 'info')
   }
 
   const onGuardar = async () => {
@@ -283,6 +301,7 @@ export default function NuevoPDC() {
       })
       localStorage.removeItem(STORAGE_KEY)
       await refreshProfile()
+      toast('✅ PDC guardado en tu historial')
       navigate('/historial')
     } catch (e) {
       setError(`No se pudo guardar: ${e.message}`)
@@ -415,6 +434,7 @@ export default function NuevoPDC() {
             <Select
               label="Carga horaria"
               name="periodos_semana"
+              helper="Cuántas clases (períodos) de esta materia das por semana."
               value={datos.periodos_semana}
               onChange={(e) => setDatos({ ...datos, periodos_semana: Number(e.target.value) })}
             >
@@ -441,6 +461,10 @@ export default function NuevoPDC() {
                 onChange={setDato('fecha_fin')}
               />
             </div>
+            <p className="text-xs text-slate-500">
+              Las fechas son opcionales: puedes completarlas más tarde o escribirlas a mano en el
+              documento.
+            </p>
           </Card>
 
           <Acordeon
