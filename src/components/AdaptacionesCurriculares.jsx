@@ -26,6 +26,15 @@ export const TIPOS_NEE = [
   'Otro',
 ]
 
+const ICONO_NEE = {
+  Discapacidad: '♿',
+  'Talento extraordinario': '🌟',
+  TDAH: '⚡',
+  TEA: '🧩',
+  'Dificultad de aprendizaje': '📚',
+  Otro: '✏️',
+}
+
 const CAT_LABEL = {
   acceso: 'Acceso',
   metodologia: 'Metodología',
@@ -161,6 +170,20 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
               educativa.
             </p>
 
+            {significativas.length === 0 && (
+              <div className="rounded-xl border border-dashed border-border bg-card/50 p-4 text-center">
+                <p className="text-2xl" aria-hidden="true">
+                  ♿
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Agrega un estudiante con necesidad educativa específica.
+                </p>
+                <p className="text-xs text-slate-500">
+                  Eliges la necesidad y la app te sugiere adaptaciones del banco oficial.
+                </p>
+              </div>
+            )}
+
             <div className="space-y-3">
               {significativas.map((e, i) => {
                 const sugerencias = e.tipo
@@ -169,11 +192,10 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                 const contenidoEnPlan = contenidosDelPlan.some((c) => c.titulo === e.contenido)
                 const usarLibre =
                   contenidosDelPlan.length === 0 || libres[i] || (e.contenido && !contenidoEnPlan)
+                const yaAplicada = (sug) =>
+                  (e.adaptacion ?? '').includes((sug.adaptacion ?? '').trim())
                 return (
-                  <div
-                    key={i}
-                    className="rounded-xl border border-border bg-slate-50 p-3 space-y-3"
-                  >
+                  <div key={i} className="rounded-xl border border-border bg-card/60 p-3 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-slate-500">
                         Estudiante {i + 1}
@@ -187,6 +209,92 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                       </button>
                     </div>
 
+                    {/* 1) Necesidad educativa — chips */}
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                        ¿Qué necesidad educativa tiene?
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {TIPOS_NEE.map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => actualizar(i, { tipo: t })}
+                            className={`inline-flex items-center gap-1.5 rounded-lg border-2 px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                              e.tipo === t
+                                ? 'border-primary bg-primary/5 text-primary'
+                                : 'border-border bg-card text-slate-600 hover:border-primary/50'
+                            }`}
+                          >
+                            <span aria-hidden="true">{ICONO_NEE[t]}</span>
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                      {e.tipo === 'Otro' && (
+                        <Input
+                          className="mt-2"
+                          label="Especifica cuál"
+                          name={`adapt-otro-${i}`}
+                          value={e.tipoOtro}
+                          onChange={(ev) => actualizar(i, { tipoOtro: ev.target.value })}
+                          placeholder="Especifica la necesidad"
+                        />
+                      )}
+                    </div>
+
+                    {/* 2) Sugerencias del banco — visibles, un toque las aplica */}
+                    {e.tipo && sugerencias.length > 0 && (
+                      <div>
+                        <p className="mb-1.5 text-xs font-medium text-slate-600">
+                          💡 Sugerencias para {e.tipo} · toca para aplicar
+                        </p>
+                        <div className="grid gap-1.5">
+                          {sugerencias.map((sug) => {
+                            const aplicada = yaAplicada(sug)
+                            return (
+                              <button
+                                key={sug.id}
+                                type="button"
+                                onClick={() => aplicarSugerencia(i, sug)}
+                                aria-pressed={aplicada}
+                                className={`w-full rounded-lg border px-3 py-2 text-left transition-colors ${
+                                  aplicada
+                                    ? 'border-success bg-success/5'
+                                    : 'border-border bg-card hover:border-primary hover:bg-primary/5'
+                                }`}
+                              >
+                                <div className="flex items-center gap-2">
+                                  {sug.categoria && (
+                                    <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
+                                      {CAT_LABEL[sug.categoria] ?? sug.categoria}
+                                    </span>
+                                  )}
+                                  <span className="text-xs font-semibold text-slate-700">
+                                    {sug.etiqueta}
+                                  </span>
+                                  {aplicada && (
+                                    <span className="ml-auto shrink-0 text-xs font-semibold text-success">
+                                      ✓ aplicada
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                                  {sug.adaptacion}
+                                </p>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+                    {e.tipo && sugerencias.length === 0 && (
+                      <p className="text-xs text-slate-400 italic">
+                        No hay sugerencias en el banco para este tipo. Descríbela abajo.
+                      </p>
+                    )}
+
+                    {/* 3) Contenido al que se adapta */}
                     {usarLibre ? (
                       <div>
                         <Input
@@ -235,41 +343,7 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                       </Select>
                     )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <Select
-                        label="Tipo de necesidad educativa"
-                        name={`adapt-tipo-${i}`}
-                        value={e.tipo}
-                        onChange={(ev) => actualizar(i, { tipo: ev.target.value })}
-                      >
-                        <option value="">Selecciona…</option>
-                        {TIPOS_NEE.map((t) => (
-                          <option key={t} value={t}>
-                            {t}
-                          </option>
-                        ))}
-                      </Select>
-                      {e.tipo === 'Otro' && (
-                        <Input
-                          label="Especifica cuál"
-                          name={`adapt-otro-${i}`}
-                          value={e.tipoOtro}
-                          onChange={(ev) => actualizar(i, { tipoOtro: ev.target.value })}
-                          placeholder="Especifica la necesidad"
-                        />
-                      )}
-                    </div>
-
-                    {/* Sugerencias del banco según el tipo de NEE elegido */}
-                    {e.tipo && sugerencias.length > 0 && (
-                      <BancoDesplegable
-                        titulo={`Sugerencias del banco para ${e.tipo} (${sugerencias.length})`}
-                        items={sugerencias}
-                        conCategoria
-                        onElegir={(sug) => aplicarSugerencia(i, sug)}
-                      />
-                    )}
-
+                    {/* 4) Adaptación y criterio */}
                     <div>
                       <label className="block text-sm font-medium text-slate-700 mb-1.5">
                         Adaptación

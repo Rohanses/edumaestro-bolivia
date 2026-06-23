@@ -20,6 +20,7 @@ import UpgradeModal from '../components/UpgradeModal.jsx'
 import EditorPDCTabla, { areaVacia } from '../components/EditorPDCTabla.jsx'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import VistaPreviaPDC from '../components/VistaPreviaPDC.jsx'
+import EvaluacionModal from '../components/EvaluacionModal.jsx'
 import Card from '../components/ui/Card.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -126,6 +127,7 @@ export default function NuevoPDC() {
   const [error, setError] = useState('')
   const [borradorRestaurado, setBorradorRestaurado] = useState(false)
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
+  const [evaluacionAbierta, setEvaluacionAbierta] = useState(false)
 
   // Auto-cargar borrador del localStorage
   useEffect(() => {
@@ -251,6 +253,14 @@ export default function NuevoPDC() {
       return setError('Elige el objetivo de aprendizaje en cada área antes.')
     setError('')
     setVistaPreviaAbierta(true)
+  }
+
+  const onAbrirEvaluacion = () => {
+    if (pdc.areas.length === 0) return setError('Agrega al menos una área al PDC.')
+    if (pdc.areas.some((a) => !a.objetivo))
+      return setError('Elige el objetivo de aprendizaje en cada área antes.')
+    setError('')
+    setEvaluacionAbierta(true)
   }
 
   const onDescargarDesdePrevia = async () => {
@@ -507,6 +517,9 @@ export default function NuevoPDC() {
             >
               👁️ Vista previa
             </Button>
+            <Button variant="secondary" className="flex-1 sm:flex-none" onClick={onAbrirEvaluacion}>
+              📋 Evaluación
+            </Button>
             <Button className="flex-1 sm:flex-none" loading={guardando} onClick={onGuardar}>
               💾 Guardar en historial
             </Button>
@@ -520,6 +533,11 @@ export default function NuevoPDC() {
         onClose={() => setVistaPreviaAbierta(false)}
         datos={vistaPreviaAbierta ? aFormatoPDC() : null}
         onConfirmar={onDescargarDesdePrevia}
+      />
+      <EvaluacionModal
+        open={evaluacionAbierta}
+        onClose={() => setEvaluacionAbierta(false)}
+        pdc={evaluacionAbierta ? aFormatoPDC() : null}
       />
     </div>
   )

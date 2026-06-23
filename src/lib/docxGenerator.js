@@ -13,6 +13,7 @@ import {
   WidthType,
 } from 'docx'
 import { OBJETIVOS_HOLISTICOS, ENCABEZADOS_NIVEL } from '../constants/sep.js'
+import { areasDePDC, DIMENSIONES, FORMATOS } from './evaluacion.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PARSER — convierte el texto crudo de Claude (formato === SECCIÓN ===)
@@ -540,6 +541,135 @@ export async function generarYDescargarDocx(datos) {
   const a = document.createElement('a')
   a.href = url
   a.download = nombreArchivo(d)
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INSTRUMENTO DE EVALUACIÓN derivado del PDC (rúbrica o lista de cotejo)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function tablaEvaluacion(area, formato) {
+  const cfg = FORMATOS[formato] ?? FORMATOS.rubrica
+  const escala = cfg.escala
+  const anchoDim = 1200
+  const anchoInd = 4200
+  const anchoEscala = Math.floor((ANCHO_TABLA - anchoDim - anchoInd) / escala.length)
+  const anchos = [anchoDim, anchoInd, ...escala.map(() => anchoEscala)]
+
+  const filas = [
+    new TableRow({
+      tableHeader: true,
+      children: [
+        celdaEncabezado('Dimensión', anchos[0]),
+        celdaEncabezado('Indicador (criterio de evaluación)', anchos[1]),
+        ...escala.map((e, i) => celdaEncabezado(e, anchos[2 + i])),
+      ],
+    }),
+  ]
+
+  DIMENSIONES.forEach((d) => {
+    const items = area.criterios?.[d.key] ?? []
+    items.forEach((texto, idx) => {
+      const celdas = []
+      if (idx === 0) {
+        celdas.push(
+          celda({
+            children: [parrafo(d.etiqueta, { bold: true })],
+            width: anchos[0],
+            rowSpan: items.length,
+            fill: AZUL_CLARO,
+            vAlign: VerticalAlign.CENTER,
+          }),
+        )
+      }
+      celdas.push(celda({ children: parrafosMulti(texto), width: anchos[1] }))
+      escala.forEach((_, i) =>
+        celdas.push(celda({ children: [parrafo('')], width: anchos[2 + i] })),
+      )
+      filas.push(new TableRow({ children: celdas }))
+    })
+  })
+
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    columnWidths: anchos,
+    borders: BORDES_TABLA,
+    rows: filas,
+  })
+}
+
+/**
+ * Genera y descarga el instrumento de evaluación (.docx) derivado del PDC.
+ * `formato`: 'rubrica' (niveles de logro) | 'cotejo' (Sí/En proceso/No).
+ * `datos`: la fila guardada del PDC o el objeto del editor (se normaliza con areasDePDC).
+ */
+export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' } = {}) {
+  const d = datos
+  const areas = areasDePDC(d)
+  const cfg = FORMATOS[formato] ?? FORMATOS.rubrica
+
+  const hijos = [
+    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
+      bold: true,
+      size: 24,
+      align: AlignmentType.CENTER,
+    }),
+    parrafo('INSTRUMENTO DE EVALUACIÓN', { bold: true, size: 22, align: AlignmentType.CENTER }),
+    parrafo(`${cfg.etiqueta} · alineada al PDC N° ${d.num_pdc || 1}`, {
+      size: 18,
+      align: AlignmentType.CENTER,
+    }),
+    parrafo(''),
+    parrafo(
+      `${d.nivel || ''} · ${d.grado || ''}${d.trimestre ? ` · ${d.trimestre}° trimestre` : ''}`,
+      { bold: true },
+    ),
+    parrafo(''),
+  ]
+
+  areas.forEach((a) => {
+    if (areas.length > 1 || a.area) {
+      hijos.push(parrafo(`Área: ${a.area || ''}`, { bold: true, size: 20 }))
+    }
+    hijos.push(tablaEvaluacion(a, formato))
+    hijos.push(parrafo(''))
+  })
+
+  hijos.push(
+    parrafo(`Escala de valoración: ${cfg.escala.join(' · ')}.`, { italics: true, size: 16 }),
+  )
+
+  const doc = new Document({
+    styles: { default: { document: { run: { font: 'Arial', size: 18 } } } },
+    sections: [
+      {
+        properties: {
+          page: {
+            size: { width: 11906, height: 16838 },
+            margin: { top: 720, right: 720, bottom: 720, left: 720 },
+          },
+        },
+        children: hijos,
+      },
+    ],
+  })
+
+  const limpiar = (s) =>
+    String(s || '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+  const nombre = `Evaluacion_${limpiar(cfg.etiqueta)}_${limpiar(d.area || areas[0]?.area)}_${limpiar(d.grado)}_T${d.trimestre || ''}.docx`
+
+  const blob = await Packer.toBlob(doc)
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nombre
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)
