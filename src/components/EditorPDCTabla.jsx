@@ -1,0 +1,491 @@
+import { useState } from 'react'
+import { autoCompletarArea, fetchSecuenciaCompleta } from '../lib/catalogoQueries.js'
+import { areaAFormato } from '../lib/pdcFormato.js'
+import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
+import { invalidarSecuenciasContenido } from '../hooks/useCatalogoSEP.js'
+import { AREAS_POR_NIVEL, NIVEL_ES_MULTIAREA, NOMBRE_AREA_POR_NIVEL } from '../constants/sep.js'
+import CeldaSelector from './CeldaSelector.jsx'
+import SemanaCard from './SemanaCard.jsx'
+import SelectorObjetivo from './SelectorObjetivo.jsx'
+import SelectorContenido from './SelectorContenido.jsx'
+import SelectorSecuencia from './SelectorSecuencia.jsx'
+import EditorSecuenciaPersonal from './EditorSecuenciaPersonal.jsx'
+import TabsAreas from './TabsAreas.jsx'
+import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
+import Modal from './ui/Modal.jsx'
+import Badge from './ui/Badge.jsx'
+
+const SEMANAS_VACIAS = () => [
+  { contenido: null, secuencia: null, periodos: null },
+  { contenido: null, secuencia: null, periodos: null },
+  { contenido: null, secuencia: null, periodos: null },
+  { contenido: null, secuencia: null, periodos: null },
+]
+
+export const areaVacia = (area) => ({
+  area,
+  objetivo: null,
+  semanas: SEMANAS_VACIAS(),
+})
+
+/**
+ * Editor visual del PDC en formato "tabla viva" multi-área.
+ * - Para Secundaria: una sola área.
+ * - Para Primaria / Inicial: pestañas con múltiples áreas (campos).
+ *
+ * Estado nuevo: pdc = { areas: [{ area, objetivo, semanas }] }
+ *
+ * Props:
+ *  - datos: { nivel, grado, trimestre, num_pdc, fechas, ... } (sin area — vive en pdc.areas)
+ *  - pdc: { areas: [...] }
+ *  - onChange(nuevoPdc)
+ */
+export default function EditorPDCTabla({ datos, pdc, onChange }) {
+  const [areaActiva, setAreaActiva] = useState(0)
+  const [selectorObjetivoAbierto, setSelectorObjetivoAbierto] = useState(false)
+  const [semanaContenidoAbierta, setSemanaContenidoAbierta] = useState(null)
+  const [semanaSecuenciaAbierta, setSemanaSecuenciaAbierta] = useState(null)
+  const [semanaExpandida, setSemanaExpandida] = useState(1)
+  const [selectorAreaAbierto, setSelectorAreaAbierto] = useState(false)
+  const [editorPersonalAbierto, setEditorPersonalAbierto] = useState(false)
+  const [editorPersonalSemana, setEditorPersonalSemana] = useState(null)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [autocompletando, setAutocompletando] = useState(false)
+  const [avisoAutocomplete, setAvisoAutocomplete] = useState(null)
+
+  const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
+  const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'
+  const areaActual = pdc.areas[areaActiva]
+  const contexto = {
+    nivel: datos.nivel,
+    area: areaActual?.area,
+    grado: datos.grado,
+    trimestre: Number(datos.trimestre),
+  }
+
+  // Revisión de coherencia EN VIVO del área activa (recursos↔momentos, valoración,
+  // criterios mínimos, recursos prohibidos). Se muestra una vez que el docente
+  // empieza a elegir secuencias, para no molestar con un área vacía.
+  const hayAlgunaSecuencia = !!areaActual?.semanas?.some((s) => s.secuencia)
+  const obsArea = areaActual
+    ? validarCoherenciaArea(areaAFormato(areaActual), { periodosSemana: datos.periodos_semana })
+    : []
+  const erroresArea = obsArea.filter((o) => o.tipo === 'error').length
+  const avisosArea = obsArea.filter((o) => o.tipo === 'aviso').length
+
+  // ── Helpers de actualización inmutable ────────────────────────────
+  const actualizarArea = (parcial) => {
+    const nuevas = pdc.areas.map((a, i) => (i === areaActiva ? { ...a, ...parcial } : a))
+    onChange({ ...pdc, areas: nuevas })
+  }
+
+  const actualizarSemana = (n, parcial) => {
+    const nuevasSem = areaActual.semanas.map((s, i) => (i + 1 === n ? { ...s, ...parcial } : s))
+    actualizarArea({ semanas: nuevasSem })
+  }
+
+  const agregarArea = (nombreArea) => {
+    if (!nombreArea) return
+    // Evitar duplicados
+    if (pdc.areas.some((a) => a.area === nombreArea)) {
+      setAreaActiva(pdc.areas.findIndex((a) => a.area === nombreArea))
+      return
+    }
+    const nuevas = [...pdc.areas, areaVacia(nombreArea)]
+    onChange({ ...pdc, areas: nuevas })
+    setAreaActiva(nuevas.length - 1)
+    setSemanaExpandida(1)
+  }
+
+  const eliminarArea = (i) => {
+    if (pdc.areas.length <= 1) return
+    const nuevas = pdc.areas.filter((_, idx) => idx !== i)
+    onChange({ ...pdc, areas: nuevas })
+    setAreaActiva(
+      Math.max(0, areaActiva > i ? areaActiva - 1 : Math.min(areaActiva, nuevas.length - 1)),
+    )
+    setSemanaExpandida(1)
+  }
+
+  const onElegirContenido = (contenido) => {
+    actualizarSemana(semanaContenidoAbierta, {
+      contenido: {
+        id: contenido.id,
+        titulo: contenido.titulo,
+        descripcion: contenido.descripcion,
+      },
+      secuencia: null,
+    })
+    setSemanaExpandida(semanaContenidoAbierta)
+    setSemanaContenidoAbierta(null)
+  }
+
+  const onElegirSecuencia = async (secuencia) => {
+    const completa = await fetchSecuenciaCompleta(secuencia)
+    actualizarSemana(semanaSecuenciaAbierta, {
+      secuencia: completa,
+      periodos: completa.duracion_periodos,
+    })
+    setSemanaSecuenciaAbierta(null)
+  }
+
+  const onAbrirEditorPersonal = () => {
+    setEditorPersonalSemana(semanaSecuenciaAbierta)
+    setEditorPersonalAbierto(true)
+  }
+
+  const onGuardadaSecuenciaPersonal = async (secuenciaGuardada) => {
+    const contenidoId = areaActual.semanas[editorPersonalSemana - 1]?.contenido?.id
+    invalidarSecuenciasContenido(contenidoId)
+    setRefreshKey((k) => k + 1)
+    // Marcar la nueva secuencia como elegida para la semana
+    const completa = await fetchSecuenciaCompleta(secuenciaGuardada)
+    const nuevasSem = areaActual.semanas.map((s, i) =>
+      i + 1 === editorPersonalSemana
+        ? { ...s, secuencia: completa, periodos: completa.duracion_periodos }
+        : s,
+    )
+    actualizarArea({ semanas: nuevasSem })
+    setEditorPersonalAbierto(false)
+    setSemanaSecuenciaAbierta(null)
+  }
+
+  const onAutocompletarArea = async () => {
+    if (!areaActual || autocompletando) return
+    setAutocompletando(true)
+    setAvisoAutocomplete(null)
+    try {
+      const sugerida = await autoCompletarArea(contexto)
+      if (!sugerida) {
+        setAvisoAutocomplete({
+          tipo: 'vacio',
+          texto: `Aún no tenemos catálogo para ${areaActual.area} en ${datos.grado} · ${datos.trimestre}° trim. Puedes llenar manualmente o usar "Crea la tuya".`,
+        })
+        return
+      }
+      // Merge: respetamos lo que el usuario ya llenó
+      const nuevoArea = {
+        ...areaActual,
+        objetivo: areaActual.objetivo ?? sugerida.objetivo,
+        semanas: areaActual.semanas.map((s, i) => {
+          if (s.contenido || s.secuencia) return s
+          return sugerida.semanas[i] ?? s
+        }),
+      }
+      const nuevas = pdc.areas.map((a, i) => (i === areaActiva ? nuevoArea : a))
+      onChange({ ...pdc, areas: nuevas })
+      const semanasLlenadas = sugerida.semanas.filter((s) => s.secuencia).length
+      setAvisoAutocomplete({
+        tipo: 'ok',
+        texto: `Sugerencias aplicadas en ${areaActual.area}: objetivo + ${semanasLlenadas} ${semanasLlenadas === 1 ? 'semana' : 'semanas'}. Puedes cambiar cualquier celda.`,
+      })
+    } catch (e) {
+      console.error('Auto-complete falló:', e)
+      setAvisoAutocomplete({
+        tipo: 'error',
+        texto: 'No pudimos cargar las sugerencias. Intenta de nuevo.',
+      })
+    } finally {
+      setAutocompletando(false)
+    }
+  }
+
+  // ── Progreso por área y global ────────────────────────────────────
+  const progresoArea = (a) => {
+    if (!a) return 0
+    const obj = a.objetivo ? 1 : 0
+    const sem = a.semanas.filter((s) => s.secuencia).length
+    return Math.round(((obj + sem) / 5) * 100)
+  }
+  const progresoGlobal =
+    pdc.areas.length === 0
+      ? 0
+      : Math.round(pdc.areas.reduce((acc, a) => acc + progresoArea(a), 0) / pdc.areas.length)
+
+  const areasCompletadas = pdc.areas
+    .map((a, i) => (progresoArea(a) === 100 ? i : null))
+    .filter((x) => x !== null)
+
+  // Áreas disponibles para agregar (las que aún no están en el PDC)
+  const areasDisponibles = (AREAS_POR_NIVEL[datos.nivel] ?? []).filter(
+    (a) => !pdc.areas.some((x) => x.area === a),
+  )
+
+  // Contenidos ya presentes en el plan: las adaptaciones se anclan a ellos
+  // (se mantiene el contenido del plan y solo se describe el ajuste por NEE).
+  const contenidosDelPlan = pdc.areas
+    .flatMap((a) =>
+      (a.semanas ?? [])
+        .map((s) => s.contenido)
+        .filter(Boolean)
+        .map((c) => ({ area: a.area, titulo: c.titulo })),
+    )
+    .filter((c, i, arr) => arr.findIndex((x) => x.area === c.area && x.titulo === c.titulo) === i)
+
+  return (
+    <div className="space-y-4">
+      {/* Cabecera con datos + progreso global */}
+      <div className="rounded-2xl bg-primary text-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-wide font-semibold opacity-80">
+              PDC N° {datos.num_pdc}
+            </p>
+            <h2 className="text-lg font-semibold leading-tight">
+              {esMultiarea
+                ? `${pdc.areas.length} ${pdc.areas.length === 1 ? 'área' : 'áreas'}`
+                : areaActual?.area || 'Sin área'}
+            </h2>
+            <p className="text-sm opacity-90">
+              {datos.nivel} · {datos.grado} · {datos.trimestre}° trimestre
+            </p>
+          </div>
+          <Badge variant="amber" className="shrink-0">
+            {progresoGlobal}% completo
+          </Badge>
+        </div>
+        {datos.fecha_inicio && datos.fecha_fin && (
+          <p className="text-xs opacity-90">
+            📅 Del {datos.fecha_inicio} al {datos.fecha_fin} · {datos.periodos_semana}{' '}
+            períodos/semana
+          </p>
+        )}
+        <div className="mt-3 h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
+          <div
+            className="h-1.5 rounded-full bg-accent transition-all"
+            style={{ width: `${progresoGlobal}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Tabs de áreas — solo si es multi-área */}
+      {esMultiarea && (
+        <TabsAreas
+          areas={pdc.areas.map((a) => a.area)}
+          activa={areaActiva}
+          onCambiar={(i) => {
+            setAreaActiva(i)
+            setSemanaExpandida(1)
+          }}
+          onAgregar={areasDisponibles.length > 0 ? () => setSelectorAreaAbierto(true) : null}
+          onEliminar={eliminarArea}
+          nombreSingular={nombreSingular}
+          completadas={areasCompletadas}
+        />
+      )}
+
+      {/* Vacío: solicitar agregar primera área */}
+      {pdc.areas.length === 0 ? (
+        <div className="rounded-2xl border-2 border-dashed border-border bg-surface p-8 text-center space-y-3">
+          <p className="text-sm text-slate-600">
+            Aún no has agregado ninguna {nombreSingular.toLowerCase()} al PDC.
+          </p>
+          <button
+            type="button"
+            onClick={() => setSelectorAreaAbierto(true)}
+            className="rounded-xl bg-primary text-white px-4 py-2 text-sm font-medium hover:bg-primary-dark"
+          >
+            + Agregar {nombreSingular.toLowerCase()}
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Botón Autocompletar */}
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onAutocompletarArea}
+              disabled={autocompletando}
+              className="shrink-0 rounded-xl bg-accent text-slate-900 px-3 py-2 text-sm font-semibold hover:bg-amber-300 disabled:opacity-60 disabled:cursor-wait"
+            >
+              {autocompletando ? '⏳ Cargando…' : '🪄 Llenar con sugerencias'}
+            </button>
+            <p className="text-xs text-amber-900 leading-snug">
+              Aplica objetivo + secuencias del catálogo en {areaActual.area}.{' '}
+              <strong>Respeta lo que ya llenaste</strong>.
+            </p>
+          </div>
+          {avisoAutocomplete && (
+            <div
+              className={
+                avisoAutocomplete.tipo === 'ok'
+                  ? 'rounded-xl border border-success bg-success/10 p-3 text-sm text-success'
+                  : avisoAutocomplete.tipo === 'vacio'
+                    ? 'rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900'
+                    : 'rounded-xl border border-error bg-error/10 p-3 text-sm text-error'
+              }
+            >
+              {avisoAutocomplete.texto}
+            </div>
+          )}
+
+          {/* Revisión de coherencia en vivo (aparece al elegir secuencias) */}
+          {hayAlgunaSecuencia && (
+            <div className="rounded-2xl border border-border bg-card/70 p-3 text-sm">
+              {obsArea.length === 0 ? (
+                <p className="flex items-center gap-2 font-medium text-success">
+                  <span aria-hidden="true">✓</span> {areaActual.area}: sin observaciones de
+                  coherencia.
+                </p>
+              ) : (
+                <>
+                  <p className="mb-1.5 font-medium text-slate-700">
+                    Revisión de coherencia ·{' '}
+                    {erroresArea > 0 && (
+                      <span className="text-danger">{erroresArea} a corregir</span>
+                    )}
+                    {erroresArea > 0 && avisosArea > 0 && ' · '}
+                    {avisosArea > 0 && (
+                      <span className="text-amber-600">{avisosArea} sugerencia(s)</span>
+                    )}
+                  </p>
+                  <ul className="space-y-1">
+                    {obsArea.map((o, i) => (
+                      <li
+                        key={i}
+                        className={`flex items-start gap-2 ${o.tipo === 'error' ? 'text-danger' : 'text-amber-600'}`}
+                      >
+                        <span aria-hidden="true">{o.tipo === 'error' ? '⚠' : 'ℹ'}</span>
+                        <span>{o.mensaje}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Objetivo de aprendizaje del área activa */}
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <p className="text-xs uppercase tracking-wide font-semibold text-slate-500 mb-2">
+              🎯 Objetivo de aprendizaje · {areaActual.area}
+            </p>
+            <CeldaSelector
+              vacio={!areaActual.objetivo}
+              textoBoton="Elegir el objetivo"
+              icono="🎯"
+              onClick={() => setSelectorObjetivoAbierto(true)}
+              onQuitar={areaActual.objetivo ? () => actualizarArea({ objetivo: null }) : undefined}
+            >
+              {areaActual.objetivo && (
+                <p className="leading-relaxed">{areaActual.objetivo.texto}</p>
+              )}
+            </CeldaSelector>
+          </div>
+
+          {/* Semanas del área activa */}
+          <div>
+            <h3 className="text-sm font-semibold text-slate-700 mb-2 px-1">
+              📅 Desarrollo por semanas
+            </h3>
+            <div className="space-y-2">
+              {[1, 2, 3, 4].map((n) => (
+                <SemanaCard
+                  key={`${areaActiva}-${n}`}
+                  numero={n}
+                  semana={areaActual.semanas[n - 1]}
+                  expandido={semanaExpandida === n}
+                  onToggle={() => setSemanaExpandida(semanaExpandida === n ? 0 : n)}
+                  onElegirContenido={() => setSemanaContenidoAbierta(n)}
+                  onQuitarContenido={() =>
+                    actualizarSemana(n, { contenido: null, secuencia: null })
+                  }
+                  onElegirSecuencia={() => setSemanaSecuenciaAbierta(n)}
+                  onQuitarSecuencia={() => actualizarSemana(n, { secuencia: null })}
+                  onCambiarPeriodos={(periodos) => actualizarSemana(n, { periodos })}
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Adaptaciones curriculares — nivel PDC (una sección para todo el plan) */}
+      {pdc.areas.length > 0 && (
+        <AdaptacionesCurriculares
+          valor={pdc.adaptaciones}
+          onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
+          contenidosDelPlan={contenidosDelPlan}
+        />
+      )}
+
+      {/* Modal: agregar nueva área */}
+      <Modal
+        open={selectorAreaAbierto}
+        onClose={() => setSelectorAreaAbierto(false)}
+        title={`Agregar ${nombreSingular.toLowerCase()}`}
+      >
+        <div className="max-h-[60vh] overflow-y-auto -mx-1 px-1">
+          <p className="text-sm text-slate-600 mb-3">
+            Elige una {nombreSingular.toLowerCase()} de saberes y conocimientos para incluir en este
+            PDC:
+          </p>
+          <div className="grid grid-cols-1 gap-2">
+            {areasDisponibles.map((a) => (
+              <button
+                key={a}
+                type="button"
+                onClick={() => {
+                  agregarArea(a)
+                  setSelectorAreaAbierto(false)
+                }}
+                className="text-left rounded-xl border-2 border-border bg-card p-3 hover:border-primary hover:bg-primary/5 transition-colors text-sm font-medium text-slate-800"
+              >
+                {a}
+              </button>
+            ))}
+            {areasDisponibles.length === 0 && (
+              <p className="text-sm text-slate-500 italic text-center py-4">
+                Ya agregaste todas las áreas disponibles para este nivel.
+              </p>
+            )}
+          </div>
+        </div>
+      </Modal>
+
+      {/* Modal: elegir objetivo */}
+      <SelectorObjetivo
+        open={selectorObjetivoAbierto}
+        onClose={() => setSelectorObjetivoAbierto(false)}
+        contexto={contexto}
+        valor={areaActual?.objetivo}
+        onElegir={(o) => actualizarArea({ objetivo: o })}
+      />
+
+      {/* Modal: elegir contenido */}
+      <SelectorContenido
+        open={semanaContenidoAbierta !== null}
+        onClose={() => setSemanaContenidoAbierta(null)}
+        contexto={contexto}
+        valorId={areaActual?.semanas?.[(semanaContenidoAbierta ?? 1) - 1]?.contenido?.id}
+        onElegir={onElegirContenido}
+      />
+
+      {/* Modal: elegir secuencia */}
+      <Modal
+        open={semanaSecuenciaAbierta !== null}
+        onClose={() => setSemanaSecuenciaAbierta(null)}
+        title={`Secuencia para Semana ${semanaSecuenciaAbierta}`}
+      >
+        <div className="max-h-[70vh] overflow-y-auto -mx-1 px-1">
+          <SelectorSecuencia
+            key={refreshKey}
+            contenido={areaActual?.semanas?.[(semanaSecuenciaAbierta ?? 1) - 1]?.contenido}
+            seleccionadaId={areaActual?.semanas?.[(semanaSecuenciaAbierta ?? 1) - 1]?.secuencia?.id}
+            onElegir={onElegirSecuencia}
+            onCrearPersonal={onAbrirEditorPersonal}
+          />
+        </div>
+      </Modal>
+
+      {/* Modal: editor de secuencia propia */}
+      <EditorSecuenciaPersonal
+        open={editorPersonalAbierto}
+        onClose={() => setEditorPersonalAbierto(false)}
+        contenido={areaActual?.semanas?.[(editorPersonalSemana ?? 1) - 1]?.contenido}
+        contexto={contexto}
+        onGuardada={onGuardadaSecuenciaPersonal}
+      />
+    </div>
+  )
+}

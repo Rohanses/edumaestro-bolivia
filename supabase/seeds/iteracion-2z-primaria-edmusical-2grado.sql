@@ -1,0 +1,164 @@
+-- ════════════════════════════════════════════════════════════════════
+-- ITERACIÓN 2z — Primaria · Educación Musical · 2° · T1/T2/T3
+-- FUENTE OFICIAL: Programas de Estudio, Educación Primaria Comunitaria
+--   Vocacional (Ministerio de Educación, Bolivia).
+-- 9 contenidos × 1 secuencia = 9 secuencias.
+-- ════════════════════════════════════════════════════════════════════
+
+INSERT INTO public.cat_objetivos_aprendizaje (nivel, area, grado, trimestre, num_pdc, texto, variante, ejes, notas) VALUES
+('Primaria','Educación Musical','2°',1,1,'Desarrollamos la sensibilidad y la técnica musical mediante la respiración, el Himno Nacional, las canciones de identidad cultural y las cualidades del sonido, para expresar emociones y fortalecer la identidad.',1,ARRAY['Educación musical y artística'],'Fuente: Programas de Estudio Primaria.'),
+('Primaria','Educación Musical','2°',1,1,'Practicamos la técnica de respiración, el Himno Nacional y canciones de identidad cultural reconociendo la intensidad y la duración del sonido.',2,ARRAY['Educación musical y artística'],'Variante B.'),
+('Primaria','Educación Musical','2°',2,1,'Desarrollamos el sentido rítmico mediante canciones con instrumentos, la duración del sonido y las figuras rítmicas, para interpretar y crear música con precisión.',1,ARRAY['Educación musical y artística'],'Fuente: Programas de Estudio Primaria.'),
+('Primaria','Educación Musical','2°',2,1,'Practicamos canciones y rondas con instrumentos, la duración del sonido (figuras musicales) y las figuras rítmicas con el cuerpo, valorando la precisión rítmica.',2,ARRAY['Educación musical y artística'],'Variante B.'),
+('Primaria','Educación Musical','2°',3,1,'Desarrollamos la lectura y la expresión musical mediante el pentagrama y las claves, los ritmos con instrumentos reciclados, la danza y el ensamble de coro, para iniciar la escritura musical y la expresión corporal.',1,ARRAY['Educación musical y artística'],'Fuente: Programas de Estudio Primaria.'),
+('Primaria','Educación Musical','2°',3,1,'Iniciamos la lectura musical en el pentagrama con las claves SOL y FA, interpretamos ritmos reciclados, bailamos con expresión libre y participamos en el ensamble de coro instrumental.',2,ARRAY['Educación musical y artística'],'Variante B.');
+
+INSERT INTO public.cat_contenidos (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas) VALUES
+('Primaria','Educación Musical','2°',1,'Respiración y el Himno Nacional','Técnica de respiración básica para el canto. El Himno Nacional de Bolivia: primera y segunda parte en LC o LO (desarrollado en 1er, 2do y 3er trimestre).',1,3,'Educación musical y artística',''),
+('Primaria','Educación Musical','2°',1,'Rondas y canciones de identidad cultural','Rondas y canciones con temáticas de identidad cultural. Valoración de la música como expresión de la cultura propia.',2,3,'Educación musical y artística',''),
+('Primaria','Educación Musical','2°',1,'Cualidades del sonido: intensidad y duración','Cualidades del sonido: intensidad (fuerte y suave) y duración (corto y largo). Reconocimiento auditivo de las cualidades en la música y el entorno.',3,3,'Educación musical y artística',''),
+('Primaria','Educación Musical','2°',2,'Canciones y rondas con instrumentos','Canciones y rondas con acompañamiento de instrumentos (en lengua originaria y extranjera). Interpretación coordinada de canto e instrumentos.',1,3,'Educación musical y artística',''),
+('Primaria','Educación Musical','2°',2,'La duración del sonido: figuras musicales','Duración del sonido: la redonda, la blanca, la negra y la corchea. Reconocimiento de la duración de las notas en la música.',2,3,'Educación musical y artística',''),
+('Primaria','Educación Musical','2°',2,'Figuras rítmicas e instrumentos melódicos','Figuras rítmicas en canciones, rondas, acciones, gestos, caminata, marcha y palmas. Instrumentos melódicos del contexto.',3,3,'Educación musical y artística',''),
+('Primaria','Educación Musical','2°',3,'El pentagrama y las claves SOL y FA','El monograma, el bigrama y el pentagrama y la clave de SOL y la clave de FA. Iniciación a la escritura y lectura musical convencional.',1,3,'Educación musical y artística',''),
+('Primaria','Educación Musical','2°',3,'Ritmos con instrumento reciclado','Ritmos con instrumento reciclado: interpretación musical con instrumentos elaborados con material del contexto.',2,3,'Educación musical y artística',''),
+('Primaria','Educación Musical','2°',3,'Danza y ensamble de coro instrumental','Danza para el desenvolvimiento de la expresión corporal libre. Ensamble de coro con acompañamiento instrumental.',3,3,'Educación musical y artística','');
+
+-- ── T1 SEQ 1 · "Respiro y canto el Himno" ───────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Educación Musical' AND grado='2°' AND trimestre=1 AND titulo='Respiración y el Himno Nacional';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Práctica','Hacemos ejercicios de respiración para el canto y cantamos la primera y segunda parte del Himno Nacional por frases, con respeto. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Teoría','Aprendemos la TÉCNICA DE RESPIRACIÓN básica para el canto y conocemos la PRIMERA y SEGUNDA PARTE del HIMNO NACIONAL en castellano o lengua originaria. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Producción','El curso ensaya y canta la primera y segunda parte del Himno Nacional con respiración y postura correctas, preparándose para los actos cívicos. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Valoración','Reflexionamos: ¿Respiré bien al cantar? ¿Por qué cantamos el Himno con respeto? Valoramos el Himno y el cuidado de la voz. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SER','Valora y respeta el Himno Nacional y cuida su voz al cantar.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SABER','Reconoce la técnica de respiración para el canto y la primera y segunda parte del Himno Nacional.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','HACER','Aplica la respiración y canta la primera y segunda parte del Himno Nacional con postura correcta.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Respiro y canto el Himno','Técnica de respiración y el Himno Nacional (primera y segunda parte) con un ensayo para los actos cívicos.','cultural',4,'basicos','bs_0_10',3,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T1 SEQ 2 · "Canciones de mi cultura" ────────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Educación Musical' AND grado='2°' AND trimestre=1 AND titulo='Rondas y canciones de identidad cultural';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Práctica','Cantamos rondas y canciones de nuestra cultura y región, en castellano y lengua originaria, y compartimos canciones que cantan en nuestras familias. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Teoría','Reconocemos las RONDAS y CANCIONES de IDENTIDAD CULTURAL como expresión de nuestros pueblos y el valor de cantarlas en lengua originaria. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Producción','En grupos, los estudiantes eligen y preparan una canción de identidad cultural y la presentan al curso, explicando de dónde viene. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Valoración','Reflexionamos: ¿Qué canción de mi cultura aprendí? ¿Por qué es importante? Valoramos la música como parte de nuestra identidad cultural. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SER','Valora las canciones de identidad cultural y la lengua originaria como parte de su identidad.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SABER','Reconoce las rondas y canciones de identidad cultural como expresión de los pueblos.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','HACER','Interpreta y presenta una canción de identidad cultural explicando su origen.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Canciones de mi cultura','Interpretación de rondas y canciones de identidad cultural con una presentación grupal.','cultural',4,'basicos','bs_0_10',4,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T1 SEQ 3 · "Fuerte y suave, corto y largo" ──────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Educación Musical' AND grado='2°' AND trimestre=1 AND titulo='Cualidades del sonido: intensidad y duración';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Práctica','Jugamos a producir sonidos fuertes y suaves, cortos y largos con la voz, las palmas y objetos, y los reconocemos al escuchar. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Teoría','Aprendemos las CUALIDADES del SONIDO: la INTENSIDAD (fuerte y suave) y la DURACIÓN (corto y largo), y cómo se notan en la música. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Producción','En grupos, los estudiantes crean una secuencia sonora que combine sonidos fuertes/suaves y cortos/largos y la presentan para que el curso los identifique. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Valoración','Reflexionamos: ¿Distingo fuerte de suave y corto de largo? ¿Cómo cambian la música? Valoramos la escucha atenta y las cualidades del sonido. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SER','Valora la escucha atenta y la exploración de las cualidades del sonido.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SABER','Reconoce la intensidad (fuerte/suave) y la duración (corto/largo) como cualidades del sonido.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','HACER','Produce y crea secuencias sonoras combinando intensidad y duración.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Fuerte y suave, corto y largo','Reconocimiento de la intensidad y la duración del sonido con la creación de una secuencia sonora.','creativa',4,'basicos','bs_0_10',5,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T2 SEQ 4 · "Canto con instrumentos" ─────────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Educación Musical' AND grado='2°' AND trimestre=2 AND titulo='Canciones y rondas con instrumentos';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Práctica','Cantamos canciones y rondas acompañándonos con instrumentos rítmicos y melódicos sencillos, en castellano y lengua originaria. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Teoría','Aprendemos a ACOMPAÑAR las CANCIONES y RONDAS con INSTRUMENTOS, coordinando el canto y el acompañamiento. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Producción','En grupos, los estudiantes preparan una canción con acompañamiento de instrumentos y la presentan al curso. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Valoración','Reflexionamos: ¿Coordiné el canto con el instrumento? ¿Cómo sonó el grupo? Valoramos la coordinación y el trabajo en equipo musical. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SER','Coopera y se coordina con el grupo al acompañar canciones con instrumentos.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SABER','Reconoce cómo acompañar canciones y rondas con instrumentos rítmicos y melódicos.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','HACER','Interpreta una canción acompañándose con instrumentos de forma coordinada.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Canto con instrumentos','Interpretación de canciones y rondas con acompañamiento de instrumentos en una presentación grupal.','productiva',4,'basicos','bs_0_10',6,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T2 SEQ 5 · "El reloj de las notas" ──────────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Educación Musical' AND grado='2°' AND trimestre=2 AND titulo='La duración del sonido: figuras musicales';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Práctica','Marcamos con palmas duraciones distintas: una nota larga (redonda) y notas cada vez más cortas (blanca, negra, corchea), sintiendo cuánto dura cada una. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Teoría','Conocemos las FIGURAS según su DURACIÓN: la REDONDA, la BLANCA, la NEGRA y la CORCHEA, y cuánto dura cada una en la música. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Producción','En grupos, los estudiantes crean y ejecutan con palmas un ritmo sencillo combinando redondas, blancas, negras y corcheas. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Valoración','Reflexionamos: ¿Diferencio la duración de las notas? ¿Mantuve el ritmo? Valoramos la precisión rítmica y la lectura de la duración. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SER','Demuestra atención y precisión al trabajar con la duración de las notas.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SABER','Reconoce la duración de las figuras musicales (redonda, blanca, negra, corchea).','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','HACER','Ejecuta con palmas un ritmo combinando las distintas figuras de duración.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'El reloj de las notas','Reconocimiento de la duración de las figuras musicales con la ejecución de un ritmo con palmas.','investigativa',4,'basicos','bs_0_10',7,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T2 SEQ 6 · "Ritmo con el cuerpo e instrumentos melódicos" ───────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Educación Musical' AND grado='2°' AND trimestre=2 AND titulo='Figuras rítmicas e instrumentos melódicos';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Práctica','Marcamos figuras rítmicas con gestos, caminata, marcha y palmas, y exploramos el sonido de instrumentos melódicos del contexto (flauta, teclado, otros). (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Teoría','Reconocemos las FIGURAS RÍTMICAS en canciones, gestos, caminata y marcha, y conocemos los INSTRUMENTOS MELÓDICOS del contexto. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Producción','En grupos, los estudiantes crean una secuencia rítmica con el cuerpo (palmas, marcha, gestos) para acompañar una melodía. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Valoración','Reflexionamos: ¿Mantuve el ritmo con mi cuerpo? ¿Qué instrumento melódico me gustó? Valoramos el ritmo corporal y los instrumentos del contexto. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SER','Disfruta y valora el ritmo corporal y los instrumentos melódicos del contexto.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SABER','Reconoce las figuras rítmicas con el cuerpo y los instrumentos melódicos del contexto.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','HACER','Crea y ejecuta una secuencia rítmica con el cuerpo para acompañar una melodía.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Ritmo con el cuerpo e instrumentos melódicos','Práctica de figuras rítmicas con el cuerpo e instrumentos melódicos con una secuencia rítmica grupal.','creativa',4,'basicos','bs_0_10',8,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T3 SEQ 7 · "El pentagrama y las claves" ─────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Educación Musical' AND grado='2°' AND trimestre=3 AND titulo='El pentagrama y las claves SOL y FA';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Práctica','Dibujamos el monograma, el bigrama y el pentagrama y ubicamos la clave de SOL y la clave de FA, colocando algunas notas. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Teoría','Conocemos el MONOGRAMA, el BIGRAMA y el PENTAGRAMA y las CLAVES de SOL y de FA como base para escribir y leer la música. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Producción','Cada estudiante elabora un pentagrama con la clave de SOL y ubica algunas notas, practicando la escritura musical. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Valoración','Reflexionamos: ¿Reconozco el pentagrama y las claves? ¿Pude ubicar notas? Valoramos la escritura musical como una forma de guardar y leer la música. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SER','Valora la escritura musical y demuestra cuidado y orden al elaborar el pentagrama.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SABER','Reconoce el monograma, el bigrama, el pentagrama y las claves de SOL y FA.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','HACER','Elabora un pentagrama con la clave de SOL y ubica notas en él.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'El pentagrama y las claves','Iniciación a la escritura musical (pentagrama y claves de SOL y FA) con la elaboración de un pentagrama.','investigativa',4,'basicos','bs_0_10',9,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T3 SEQ 8 · "Toco ritmos reciclados" ─────────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Educación Musical' AND grado='2°' AND trimestre=3 AND titulo='Ritmos con instrumento reciclado';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Práctica','Con instrumentos hechos de material reciclado, interpretamos ritmos sencillos acompañando canciones, cuidando entrar y parar a tiempo. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Teoría','Conocemos cómo INTERPRETAR RITMOS con INSTRUMENTOS RECICLADOS y la importancia de reutilizar materiales para hacer música. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Producción','En grupos, los estudiantes interpretan un ritmo con sus instrumentos reciclados acompañando una canción del curso. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Valoración','Reflexionamos: ¿Mantuve el ritmo con mi instrumento? ¿Reutilicé materiales? Valoramos la creatividad, el ritmo y el cuidado del ambiente. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SER','Valora la creatividad y el reciclaje al interpretar música con instrumentos reciclados.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SABER','Reconoce la interpretación de ritmos con instrumentos reciclados y su valor ambiental.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','HACER','Interpreta un ritmo con instrumentos reciclados acompañando una canción.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Toco ritmos reciclados','Interpretación de ritmos con instrumentos reciclados acompañando una canción en grupo.','productiva',4,'naturales','bs_0_10',10,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T3 SEQ 9 · "Bailamos y cantamos en ensamble" ────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Educación Musical' AND grado='2°' AND trimestre=3 AND titulo='Danza y ensamble de coro instrumental';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Práctica','Bailamos con expresión corporal libre al ritmo de la música y luego unimos el coro y los instrumentos para interpretar juntos una canción. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Teoría','Conocemos la DANZA como EXPRESIÓN CORPORAL LIBRE y el ENSAMBLE de CORO con ACOMPAÑAMIENTO INSTRUMENTAL como unión del canto, el baile y los instrumentos. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Producción','El curso prepara y presenta una canción en ensamble (coro + instrumentos) con un momento de danza, ante un acto o público. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Educación Musical','Valoración','Reflexionamos: ¿Cómo me expresé con la danza? ¿Cómo sonó el ensamble? Valoramos la expresión, la unión del grupo y la alegría de hacer música y danza juntos. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SER','Valora la expresión corporal y el trabajo en comunidad en la danza y el ensamble.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','SABER','Reconoce la danza como expresión corporal libre y el ensamble de coro con acompañamiento instrumental.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Educación Musical','HACER','Baila con expresión libre y participa en un ensamble de coro instrumental ante público.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Bailamos y cantamos en ensamble','Danza de expresión libre y ensamble de coro instrumental con una presentación ante público.','productiva',4,'basicos','bs_0_10',11,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+SELECT 'Primaria Educación Musical 2°' AS lote, count(*) AS secuencias
+  FROM public.cat_secuencias_didacticas s JOIN public.cat_contenidos c ON c.id = s.contenido_id
+ WHERE c.nivel='Primaria' AND c.area='Educación Musical' AND c.grado='2°';

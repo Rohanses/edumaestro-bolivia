@@ -1,0 +1,245 @@
+import { supabase, authReady } from './supabase.js'
+
+/**
+ * Queries al catálogo SEP en Supabase.
+ * Todas las tablas tienen RLS de lectura para cualquier usuario autenticado.
+ */
+
+export async function fetchObjetivosAprendizaje({ nivel, area, grado, trimestre }) {
+  await authReady
+  const { data, error } = await supabase
+    .from('cat_objetivos_aprendizaje')
+    .select('id, texto, variante, ejes, num_pdc')
+    .eq('nivel', nivel)
+    .eq('area', area)
+    .eq('grado', grado)
+    .eq('trimestre', trimestre)
+    .order('variante', { ascending: true })
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchContenidos({ nivel, area, grado, trimestre }) {
+  await authReady
+  const { data, error } = await supabase
+    .from('cat_contenidos')
+    .select('id, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador')
+    .eq('nivel', nivel)
+    .eq('area', area)
+    .eq('grado', grado)
+    .eq('trimestre', trimestre)
+    .order('semana_sugerida', { ascending: true, nullsFirst: false })
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchSecuenciasPorContenido(contenidoId) {
+  await authReady
+  const { data, error } = await supabase
+    .from('cat_secuencias_didacticas')
+    .select(
+      `
+      id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      materiales_nivel, costo_aprox, requiere_salir_aula, fuera_aula_descripcion,
+      estacion_mes_sugerido, origen, estado_comunidad,
+      estrellas_promedio, total_votos, total_reportes, uso_count,
+      practica_id, teoria_id, produccion_id, valoracion_id,
+      recursos_sugeridos, criterios_sugeridos, created_by
+    `,
+    )
+    .eq('contenido_id', contenidoId)
+    .order('uso_count', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchMomentosPorIds(ids) {
+  const lista = (ids ?? []).filter(Boolean)
+  if (lista.length === 0) return []
+  const { data, error } = await supabase
+    .from('cat_momentos_formativos')
+    .select('id, momento, texto, duracion_aprox, recursos_ids')
+    .in('id', lista)
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchCriteriosPorIds(ids) {
+  const lista = (ids ?? []).filter(Boolean)
+  if (lista.length === 0) return []
+  const { data, error } = await supabase
+    .from('cat_criterios_evaluacion')
+    .select('id, dimension, texto, tipo_contenido')
+    .in('id', lista)
+  if (error) throw error
+  return data ?? []
+}
+
+/**
+ * Todos los recursos del catálogo para un área (incluye los de nivel NULL =
+ * válidos para todos los niveles). Para que el docente los asigne a cada momento
+ * al crear una secuencia. Solo lectura — no crea recursos (eso es del admin).
+ */
+export async function fetchRecursosDeArea({ nivel, area }) {
+  await authReady
+  let q = supabase
+    .from('cat_recursos_didacticos')
+    .select('id, titulo, autor, anio, tipo, url')
+    .eq('area', area)
+    .order('titulo', { ascending: true })
+  if (nivel) q = q.or(`nivel.eq.${nivel},nivel.is.null`)
+  const { data, error } = await q
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchRecursosPorIds(ids) {
+  const lista = (ids ?? []).filter(Boolean)
+  if (lista.length === 0) return []
+  const { data, error } = await supabase
+    .from('cat_recursos_didacticos')
+    .select('id, titulo, descripcion, autor, anio, url, tipo')
+    .in('id', lista)
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchRecursosTransversales() {
+  const { data, error } = await supabase
+    .from('cat_recursos_transversales')
+    .select('id, titulo, descripcion, autor, anio')
+    .order('orden', { ascending: true })
+  if (error) throw error
+  return data ?? []
+}
+
+/**
+ * Banco de adaptaciones curriculares precargadas (genérico por tipo de NEE).
+ * Sin filtros trae todo el banco (~36 filas); con tipo_nee/ambito filtra.
+ * El banco es pequeño, así que la práctica recomendada es traerlo una vez al
+ * abrir la sección y filtrar en cliente por tipo de NEE y categoría.
+ */
+export async function fetchAdaptaciones({ tipo_nee, ambito } = {}) {
+  await authReady
+  let q = supabase
+    .from('cat_adaptaciones')
+    .select(
+      'id, tipo_nee, subtipo, ambito, categoria, nivel, area, etiqueta, adaptacion, criterio, orden',
+    )
+    .order('orden', { ascending: true })
+  if (tipo_nee) q = q.eq('tipo_nee', tipo_nee)
+  if (ambito) q = q.eq('ambito', ambito)
+  const { data, error } = await q
+  if (error) throw error
+  return data ?? []
+}
+
+/**
+ * Trae una secuencia completa con sus momentos, criterios y recursos resueltos.
+ * Útil cuando el docente la elige y queremos armar el PDC.
+ */
+export async function fetchSecuenciaCompleta(secuencia) {
+  const momentosIds = [
+    secuencia.practica_id,
+    secuencia.teoria_id,
+    secuencia.produccion_id,
+    secuencia.valoracion_id,
+  ]
+  const [momentosRaw, criterios, transversales] = await Promise.all([
+    fetchMomentosPorIds(momentosIds),
+    fetchCriteriosPorIds(secuencia.criterios_sugeridos),
+    fetchRecursosTransversales(),
+  ])
+
+  // Resolvemos en una sola consulta TODOS los recursos referenciados: los de
+  // cada momento (recursos_ids) y los sugeridos a nivel de secuencia. Así cada
+  // momento puede llevar SUS recursos y la coherencia recurso↔momento se arma
+  // por construcción (ver lib/coherenciaPDC.js).
+  const idsPorMomento = momentosRaw.flatMap((m) => m.recursos_ids ?? [])
+  const todosIds = [...new Set([...(secuencia.recursos_sugeridos ?? []), ...idsPorMomento])]
+  const recursos = await fetchRecursosPorIds(todosIds)
+  const mapaRec = new Map(recursos.map((r) => [r.id, r]))
+  const resolver = (ids) => (ids ?? []).map((id) => mapaRec.get(id)).filter(Boolean)
+
+  const momentos = momentosRaw.map((m) => ({ ...m, recursos: resolver(m.recursos_ids) }))
+  const byMomento = (etiqueta) => momentos.find((m) => m.momento === etiqueta)
+
+  return {
+    ...secuencia,
+    practica: byMomento('Práctica'),
+    teoria: byMomento('Teoría'),
+    produccion: byMomento('Producción'),
+    valoracion: byMomento('Valoración'),
+    criterios,
+    // recursos de la secuencia (sugeridos) resueltos — fallback cuando los
+    // momentos aún no tienen recursos_ids poblados en los seeds.
+    recursos: resolver(secuencia.recursos_sugeridos),
+    recursosTransversales: transversales,
+  }
+}
+
+/** Incrementa el contador uso_count cuando el docente confirma una secuencia. */
+export async function registrarUsoSecuencia(secuenciaId) {
+  const { error } = await supabase.rpc('incrementar_uso_secuencia', {
+    secuencia_id: secuenciaId,
+  })
+  if (error) console.error('No se pudo registrar uso:', error)
+}
+
+/**
+ * Auto-completa un área del PDC con sugerencias del catálogo:
+ *   - Toma el objetivo de aprendizaje variante 1 (o el primero disponible).
+ *   - Para cada contenido del trimestre, lo ubica en su semana sugerida (1..4).
+ *   - En cada semana, elige la secuencia mejor valorada (uso_count) que tenga
+ *     origen 'oficial' o 'comunidad' con estado 'recomendada'.
+ *
+ * Devuelve { area, objetivo, semanas: [{contenido, secuencia, periodos}] }
+ * o null si el catálogo no tiene contenido para ese contexto.
+ */
+export async function autoCompletarArea({ nivel, area, grado, trimestre }) {
+  const ctx = { nivel, area, grado, trimestre }
+  const [objetivos, contenidos] = await Promise.all([
+    fetchObjetivosAprendizaje(ctx),
+    fetchContenidos(ctx),
+  ])
+  if (contenidos.length === 0) return null
+
+  const semanas = [
+    { contenido: null, secuencia: null, periodos: null },
+    { contenido: null, secuencia: null, periodos: null },
+    { contenido: null, secuencia: null, periodos: null },
+    { contenido: null, secuencia: null, periodos: null },
+  ]
+
+  for (const c of contenidos) {
+    const slot = Math.min(Math.max((c.semana_sugerida ?? 1) - 1, 0), 3)
+    if (semanas[slot].contenido) continue
+    const secuencias = await fetchSecuenciasPorContenido(c.id)
+    const elegible =
+      secuencias.find(
+        (s) =>
+          s.origen === 'oficial' ||
+          (s.origen === 'comunidad' && s.estado_comunidad === 'recomendada'),
+      ) ?? secuencias[0]
+    if (!elegible) {
+      semanas[slot] = {
+        contenido: { id: c.id, titulo: c.titulo, descripcion: c.descripcion },
+        secuencia: null,
+        periodos: c.periodos_sugeridos ?? null,
+      }
+      continue
+    }
+    const completa = await fetchSecuenciaCompleta(elegible)
+    semanas[slot] = {
+      contenido: { id: c.id, titulo: c.titulo, descripcion: c.descripcion },
+      secuencia: completa,
+      periodos: completa.duracion_periodos ?? c.periodos_sugeridos ?? null,
+    }
+  }
+
+  return {
+    area,
+    objetivo: objetivos[0] ?? null,
+    semanas,
+  }
+}

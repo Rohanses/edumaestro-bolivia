@@ -1,0 +1,73 @@
+-- ITERACIÓN 3gw — Secundaria · Técnica Tecnológica General · 3° · T1
+-- FUENTE OFICIAL: Planes y Programas Secundaria 2023 (R.M. 1040/2022). Tema: Matriz productiva, vocaciones e investigación
+-- 4 contenidos × 1 secuencia = 4 seqs · 16 momentos · 12 criterios.
+
+INSERT INTO public.cat_objetivos_aprendizaje (nivel, area, grado, trimestre, num_pdc, texto, variante, ejes, notas) VALUES
+('Secundaria','Técnica Tecnológica General','3°',1,1,'Analizamos la matriz productiva y las vocaciones productivas de Bolivia, aplicando métodos de investigación, para asumir una postura crítica frente al desarrollo.',1,ARRAY['Educación para la producción','Educación en convivencia con la naturaleza y salud comunitaria'],'Variante A. Fuente: Planes y Programas Secundaria 2023.'),
+('Secundaria','Técnica Tecnológica General','3°',1,1,'Aplicamos los métodos y técnicas de investigación comunitaria para identificar las potencialidades productivas de la región.',2,ARRAY['Educación para la producción','Educación en convivencia con la naturaleza y salud comunitaria'],'Variante B.');
+
+INSERT INTO public.cat_contenidos (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas) VALUES
+('Secundaria','Técnica Tecnológica General','3°',1,'Políticas de desarrollo y matriz productiva','Actores de la economía plural (Estado, sector privado, cooperativas, comunidades); matriz productiva y políticas productivas (selectivas, comercial, alimentaria, inversiones, innovación, empleo).',1,6,'Educación para la producción',''),
+('Secundaria','Técnica Tecnológica General','3°',1,'Sectores estratégicos y complejos productivos','Sectores estratégicos de recursos (hidrocarburos, minería, electricidad, recursos ambientales); complejos productivos integrales y sectores generadores de ingresos y empleo.',2,6,'Educación para la producción',''),
+('Secundaria','Técnica Tecnológica General','3°',1,'Potencialidades y vocaciones productivas','Potencialidades y vocaciones productivas de Bolivia, sus departamentos y regiones, y las principales actividades productivas de la región.',3,6,'Educación para la producción',''),
+('Secundaria','Técnica Tecnológica General','3°',1,'Métodos y técnicas de investigación comunitaria','Métodos de investigación cuantitativa y cualitativa, tipos de investigación, técnicas (observación, entrevista, encuesta), fuentes de información y herramientas de diagnóstico (FODA, árbol de problemas).',4,6,'Educación para la producción','');
+
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Técnica Tecnológica General' AND grado='3°' AND trimestre=1 AND titulo='Políticas de desarrollo y matriz productiva';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Práctica','Los estudiantes analizan la matriz productiva y las políticas de desarrollo (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Teoría','Estudiamos los actores de la economía plural y las políticas productivas (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Producción','Cada estudiante elabora un esquema de la matriz productiva de Bolivia (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Valoración','Reflexionamos: ¿Comprendí la matriz productiva? Valoramos la matriz productiva y el desarrollo del país. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','SER','Asume una postura crítica frente al desarrollo productivo del país.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','SABER','Reconoce los actores de la economía plural y las políticas productivas.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','HACER','Elabora un esquema de la matriz productiva de Bolivia.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Políticas de desarrollo y matriz productiva.','Actores de la economía plural (Estado, sector privado, cooperativas, comunidades); matriz productiva y políticas productivas (selectivas, comercial, alimentaria, inversiones, innovación, empleo).','integrada',6,'basicos','bs_0_10',1,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Técnica Tecnológica General' AND grado='3°' AND trimestre=1 AND titulo='Sectores estratégicos y complejos productivos';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Práctica','Los estudiantes analizan los sectores estratégicos de la economía (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Teoría','Estudiamos los sectores estratégicos y los complejos productivos integrales (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Producción','Cada estudiante elabora un cuadro de los sectores estratégicos de Bolivia (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Valoración','Reflexionamos: ¿Conozco los sectores estratégicos? Valoramos los sectores estratégicos para el desarrollo. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','SER','Valora los sectores estratégicos para el desarrollo nacional.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','SABER','Reconoce los sectores estratégicos y los complejos productivos.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','HACER','Elabora un cuadro de los sectores estratégicos de Bolivia.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Sectores estratégicos y complejos productivos.','Sectores estratégicos de recursos (hidrocarburos, minería, electricidad, recursos ambientales); complejos productivos integrales y sectores generadores de ingresos y empleo.','integrada',6,'basicos','bs_0_10',2,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Técnica Tecnológica General' AND grado='3°' AND trimestre=1 AND titulo='Potencialidades y vocaciones productivas';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Práctica','Los estudiantes investigan las vocaciones productivas de su región (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Teoría','Estudiamos las potencialidades y vocaciones productivas de Bolivia y las regiones (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Producción','Cada estudiante elabora un mapa de potencialidades productivas de su región (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Valoración','Reflexionamos: ¿Conozco las vocaciones de mi región? Valoramos las potencialidades productivas de la región. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','SER','Valora las potencialidades y vocaciones productivas de su región.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','SABER','Reconoce las potencialidades y vocaciones productivas de Bolivia.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','HACER','Elabora un mapa de potencialidades productivas de su región.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Potencialidades y vocaciones productivas.','Potencialidades y vocaciones productivas de Bolivia, sus departamentos y regiones, y las principales actividades productivas de la región.','investigativa',6,'basicos','bs_0_10',3,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Técnica Tecnológica General' AND grado='3°' AND trimestre=1 AND titulo='Métodos y técnicas de investigación comunitaria';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Práctica','Los estudiantes aplican técnicas de investigación en un diagnóstico (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Teoría','Estudiamos los métodos, técnicas y herramientas de investigación comunitaria (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Producción','Cada estudiante elabora un instrumento de investigación para el diagnóstico comunitario (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Secundaria','Técnica Tecnológica General','Valoración','Reflexionamos: ¿Apliqué la investigación? Valoramos la investigación comunitaria para la producción. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','SER','Valora la investigación comunitaria como base de la producción.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','SABER','Reconoce los métodos, técnicas y herramientas de investigación comunitaria.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Secundaria','Técnica Tecnológica General','HACER','Elabora un instrumento de investigación para el diagnóstico comunitario.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Métodos y técnicas de investigación comunitaria.','Métodos de investigación cuantitativa y cualitativa, tipos de investigación, técnicas (observación, entrevista, encuesta), fuentes de información y herramientas de diagnóstico (FODA, árbol de problemas).','investigativa',6,'basicos','bs_0_10',4,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+SELECT 'Técnica Tecnológica General 3° T1' AS lote, count(*) AS secuencias
+  FROM public.cat_secuencias_didacticas s JOIN public.cat_contenidos c ON c.id = s.contenido_id
+ WHERE c.nivel='Secundaria' AND c.area='Técnica Tecnológica General' AND c.grado='3°' AND c.trimestre=1;

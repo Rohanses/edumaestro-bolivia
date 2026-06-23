@@ -1,0 +1,109 @@
+import { createContext, createElement, useCallback, useContext, useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase.js'
+
+const AuthContext = createContext(null)
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  const fetchProfile = useCallback(async (userId) => {
+    if (!userId) {
+      setProfile(null)
+      return null
+    }
+    const { data } = await supabase.from('users').select('*').eq('id', userId).single()
+    setProfile(data ?? null)
+    return data
+  }, [])
+
+  useEffect(() => {
+    let activo = true
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!activo) return
+      setUser(session?.user ?? null)
+      if (session?.user) fetchProfile(session.user.id)
+      setLoading(false)
+    })
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!activo) return
+      setUser(session?.user ?? null)
+      if (session?.user) fetchProfile(session.user.id)
+      else setProfile(null)
+    })
+
+    return () => {
+      activo = false
+      subscription.unsubscribe()
+    }
+  }, [fetchProfile])
+
+  const signIn = useCallback(async ({ email, password }) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) throw error
+    return data
+  }, [])
+
+  const signUp = useCallback(
+    async ({ email, password, nombre_completo, distrito, unidad_educativa }) => {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { nombre_completo } },
+      })
+      if (error) throw error
+
+      // Completar campos opcionales del perfil (el trigger ya creó la fila)
+      if (data.user && (distrito || unidad_educativa)) {
+        await supabase
+          .from('users')
+          .update({ distrito: distrito || '', unidad_educativa: unidad_educativa || '' })
+          .eq('id', data.user.id)
+      }
+      return data
+    },
+    [],
+  )
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut()
+  }, [])
+
+  // Confirmación de correo por código OTP (la plantilla "Confirm signup" debe usar {{ .Token }})
+  const verifySignupCode = useCallback(async (email, token) => {
+    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' })
+    if (error) throw error
+    return data
+  }, [])
+
+  const resendSignupCode = useCallback(async (email) => {
+    const { error } = await supabase.auth.resend({ type: 'signup', email })
+    if (error) throw error
+  }, [])
+
+  const refreshProfile = useCallback(() => fetchProfile(user?.id), [fetchProfile, user])
+
+  const value = {
+    user,
+    profile,
+    loading,
+    signIn,
+    signUp,
+    signOut,
+    refreshProfile,
+    verifySignupCode,
+    resendSignupCode,
+  }
+  return createElement(AuthContext.Provider, { value }, children)
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth debe usarse dentro de <AuthProvider>')
+  return ctx
+}

@@ -1,0 +1,164 @@
+-- ════════════════════════════════════════════════════════════════════
+-- ITERACIÓN 2ai — Primaria · Artes Plásticas y Visuales · 5° · T1/T2/T3
+-- FUENTE OFICIAL: Programas de Estudio, Educación Primaria Comunitaria
+--   Vocacional (Ministerio de Educación, Bolivia).
+-- 9 contenidos × 1 secuencia = 9 secuencias.
+-- ════════════════════════════════════════════════════════════════════
+
+INSERT INTO public.cat_objetivos_aprendizaje (nivel, area, grado, trimestre, num_pdc, texto, variante, ejes, notas) VALUES
+('Primaria','Artes Plásticas y Visuales','5°',1,1,'Desarrollamos la percepción del volumen y la conciencia social mediante el dibujo con luz, sombra y degradación tonal, el dibujo de animales, plantas, personas y paisajes y el periódico mural contra la violencia de género.',1,ARRAY['Educación artística y visual'],'Fuente: Programas de Estudio Primaria.'),
+('Primaria','Artes Plásticas y Visuales','5°',1,1,'Aplicamos la luz, la sombra y la degradación tonal para dar volumen, dibujamos seres y paisajes y creamos un periódico mural sobre la prevención de la violencia de género.',2,ARRAY['Educación artística y visual'],'Variante B.'),
+('Primaria','Artes Plásticas y Visuales','5°',2,1,'Desarrollamos el dibujo técnico y la valoración ancestral mediante los diseños decorativos ancestrales, la construcción y medición de ángulos y la caligrafía, para crear obras con precisión e identidad.',1,ARRAY['Educación artística y visual'],'Fuente: Programas de Estudio Primaria.'),
+('Primaria','Artes Plásticas y Visuales','5°',2,1,'Realizamos diseños ancestrales (pictogramas y petroglifos) con instrumentos geométricos, construimos y medimos ángulos con el transportador y practicamos la caligrafía.',2,ARRAY['Educación artística y visual'],'Variante B.'),
+('Primaria','Artes Plásticas y Visuales','5°',3,1,'Desarrollamos la teoría del color y la expresión cultural mediante el círculo cromático y las sensaciones del color, la pintura de acrílico sobre lienzo y el maquetismo sobre las culturas del Abya Yala.',1,ARRAY['Educación artística y visual'],'Fuente: Programas de Estudio Primaria.'),
+('Primaria','Artes Plásticas y Visuales','5°',3,1,'Obtenemos los colores del círculo cromático y sus sensaciones, pintamos con acrílico sobre lienzo (follaje y celaje) y creamos maquetas sobre las culturas del Abya Yala.',2,ARRAY['Educación artística y visual'],'Variante B.');
+
+INSERT INTO public.cat_contenidos (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas) VALUES
+('Primaria','Artes Plásticas y Visuales','5°',1,'Luz, sombra y volumen','Dibujo artístico: el objeto, la luz y la sombra. Degradación tonal orientada a la sensación del volumen.',1,3,'Educación artística y visual',''),
+('Primaria','Artes Plásticas y Visuales','5°',1,'Dibujo de animales, plantas, personas y paisajes','Dibujo infantil de animales, plantas, personas y paisajes con creatividad y proporción.',2,3,'Educación artística y visual',''),
+('Primaria','Artes Plásticas y Visuales','5°',1,'Periódico mural contra la violencia de género','Periódico mural: dibujos y mensajes sobre la prevención de la violencia de género.',3,3,'Educación artística y visual',''),
+('Primaria','Artes Plásticas y Visuales','5°',2,'Diseños ancestrales: pictogramas y petroglifos','Dibujo técnico: diseños decorativos ancestrales con instrumentos geométricos. Manejo de escuadras y realización de diseños decorativos (pictogramas - petroglifos).',1,3,'Educación artística y visual',''),
+('Primaria','Artes Plásticas y Visuales','5°',2,'Los ángulos con el transportador','Construcción de ángulos con el transportador. Medición de ángulos con el transportador.',2,3,'Educación artística y visual',''),
+('Primaria','Artes Plásticas y Visuales','5°',2,'Caligrafía V','Caligrafía V: trazado armónico y prolijo de letras con estilo.',3,3,'Educación artística y visual',''),
+('Primaria','Artes Plásticas y Visuales','5°',3,'El círculo cromático y las sensaciones del color','Pintura: obtención de los colores del círculo cromático. Tendencias y sensaciones del color según las características propias de los pueblos.',1,3,'Educación artística y visual',''),
+('Primaria','Artes Plásticas y Visuales','5°',3,'Pintura cultural: acrílico, follaje y celaje','Primeras expresiones pictóricas culturales de acrílico sobre lienzo. Follaje y celaje.',2,3,'Educación artística y visual',''),
+('Primaria','Artes Plásticas y Visuales','5°',3,'Maquetismo: las culturas del Abya Yala','Escultura: maquetismo en plastilina, arcilla, greda, masa o pasta base con la temática "las culturas del Abya Yala".',3,3,'Educación artística y visual','');
+
+-- ── T1 SEQ 1 · "Luz, sombra y volumen" ──────────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Artes Plásticas y Visuales' AND grado='5°' AND trimestre=1 AND titulo='Luz, sombra y volumen';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Práctica','Dibujamos un objeto y aplicamos la degradación tonal (del claro al oscuro) para lograr la sensación de volumen según de dónde viene la luz. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Teoría','Aprendemos la relación entre el OBJETO, la LUZ y la SOMBRA y la DEGRADACIÓN TONAL orientada a la SENSACIÓN del VOLUMEN. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Producción','Cada estudiante dibuja un objeto (una esfera, una vasija) con degradación tonal para darle volumen, y lo presenta. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Valoración','Reflexionamos: ¿Logré la sensación de volumen con la degradación? Valoramos la observación y la técnica del claroscuro. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SER','Valora la observación y la técnica del claroscuro para representar el volumen.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SABER','Reconoce la relación entre el objeto, la luz y la sombra y la degradación tonal para el volumen.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','HACER','Dibuja un objeto aplicando degradación tonal para lograr la sensación de volumen.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Luz, sombra y volumen','El objeto, la luz y la sombra y la degradación tonal para la sensación de volumen.','investigativa',4,'basicos','bs_0_10',3,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T1 SEQ 2 · "Dibujo seres y paisajes" ────────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Artes Plásticas y Visuales' AND grado='5°' AND trimestre=1 AND titulo='Dibujo de animales, plantas, personas y paisajes';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Práctica','Dibujamos animales, plantas, personas y paisajes combinándolos en una escena, cuidando la proporción y la composición. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Teoría','Aprendemos el DIBUJO de ANIMALES, PLANTAS, PERSONAS y PAISAJES con creatividad y proporción para componer una escena. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Producción','Cada estudiante crea una escena que reúna seres y paisaje, la colorea y la presenta. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Valoración','Reflexionamos: ¿Cuidé la proporción y la composición? Valoramos la observación y la organización de la escena. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SER','Valora la observación y la organización en la composición de una escena.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SABER','Reconoce el dibujo de animales, plantas, personas y paisajes con proporción y composición.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','HACER','Crea una escena con seres y paisaje cuidando la proporción y la composición.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Dibujo seres y paisajes','Dibujo de animales, plantas, personas y paisajes en una escena con proporción.','creativa',4,'basicos','bs_0_10',4,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T1 SEQ 3 · "Periódico mural por el buen trato" ──────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Artes Plásticas y Visuales' AND grado='5°' AND trimestre=1 AND titulo='Periódico mural contra la violencia de género';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Práctica','Conversamos sobre el respeto y la igualdad y creamos dibujos y mensajes para un periódico mural sobre la prevención de la violencia de género. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Teoría','Aprendemos cómo el PERIÓDICO MURAL combina DIBUJOS y MENSAJES para sensibilizar sobre la PREVENCIÓN de la VIOLENCIA de GÉNERO. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Producción','En grupos, los estudiantes elaboran y montan un periódico mural con dibujos y mensajes de prevención, y lo exponen en la escuela. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Valoración','Reflexionamos: ¿Qué mensaje transmite nuestro mural? Valoramos el arte como herramienta para promover el respeto y prevenir la violencia. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SER','Asume el arte como herramienta para promover el respeto y prevenir la violencia.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SABER','Reconoce el periódico mural como medio que combina dibujos y mensajes de prevención.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','HACER','Elabora dibujos y mensajes y monta un periódico mural de prevención de la violencia de género.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Periódico mural por el buen trato','Periódico mural con dibujos y mensajes sobre la prevención de la violencia de género.','creativa',4,'basicos','bs_0_10',5,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T2 SEQ 4 · "Pictogramas y petroglifos" ──────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Artes Plásticas y Visuales' AND grado='5°' AND trimestre=2 AND titulo='Diseños ancestrales: pictogramas y petroglifos';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Práctica','Con escuadras y otros instrumentos geométricos reproducimos diseños decorativos ancestrales inspirados en pictogramas y petroglifos. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Teoría','Aprendemos los DISEÑOS DECORATIVOS ANCESTRALES con instrumentos geométricos y el manejo de ESCUADRAS para realizar PICTOGRAMAS y PETROGLIFOS. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Producción','Cada estudiante crea un diseño decorativo ancestral (pictograma o petroglifo) con instrumentos geométricos y lo presenta. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Valoración','Reflexionamos: ¿Reconocí los diseños ancestrales? ¿Usé bien las escuadras? Valoramos el arte ancestral de nuestros pueblos. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SER','Valora el arte ancestral de los pueblos (pictogramas y petroglifos) como patrimonio.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SABER','Reconoce los diseños decorativos ancestrales (pictogramas y petroglifos) y el manejo de escuadras.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','HACER','Crea un diseño ancestral (pictograma o petroglifo) con instrumentos geométricos.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Pictogramas y petroglifos','Diseños decorativos ancestrales con instrumentos geométricos (pictogramas y petroglifos).','cultural',4,'basicos','bs_0_10',6,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T2 SEQ 5 · "Los ángulos con el transportador" ──────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Artes Plásticas y Visuales' AND grado='5°' AND trimestre=2 AND titulo='Los ángulos con el transportador';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Práctica','Con el transportador construimos ángulos de distintas medidas y medimos ángulos de figuras ya dibujadas. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Teoría','Aprendemos la CONSTRUCCIÓN y la MEDICIÓN de ÁNGULOS con el TRANSPORTADOR como base del dibujo técnico geométrico. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Producción','Cada estudiante crea un diseño geométrico que incluya ángulos de medidas específicas, construidos con el transportador. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Valoración','Reflexionamos: ¿Construí y medí bien los ángulos? Valoramos la precisión en el dibujo técnico geométrico. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SER','Demuestra precisión y cuidado en el dibujo técnico geométrico.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SABER','Reconoce la construcción y la medición de ángulos con el transportador.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','HACER','Construye y mide ángulos con el transportador y los aplica en un diseño geométrico.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Los ángulos con el transportador','Construcción y medición de ángulos con el transportador aplicados a un diseño.','investigativa',4,'basicos','bs_0_10',7,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T2 SEQ 6 · "Caligrafía V" ───────────────────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Artes Plásticas y Visuales' AND grado='5°' AND trimestre=2 AND titulo='Caligrafía V';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Práctica','Practicamos la caligrafía con estilo: trazamos letras armónicas, con buena proporción y adornos sencillos. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Teoría','Aprendemos la CALIGRAFÍA V: el trazado armónico y prolijo de las letras con estilo y proporción. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Producción','Cada estudiante crea un cartel o título con caligrafía cuidada y lo decora, presentándolo como obra. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Valoración','Reflexionamos: ¿Mis letras quedaron armónicas y prolijas? Valoramos la caligrafía como arte de la escritura. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SER','Demuestra dedicación y valora la caligrafía como arte de la escritura.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SABER','Reconoce la caligrafía como el trazado armónico y prolijo de las letras con estilo.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','HACER','Crea un cartel o título con caligrafía cuidada y armónica.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Caligrafía V','La caligrafía como arte de la escritura con un cartel o título cuidado.','creativa',4,'basicos','bs_0_10',8,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T3 SEQ 7 · "El círculo cromático" ───────────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Artes Plásticas y Visuales' AND grado='5°' AND trimestre=3 AND titulo='El círculo cromático y las sensaciones del color';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Práctica','Construimos un círculo cromático mezclando colores y observamos qué sensaciones (cálido, frío, alegre, sereno) nos producen. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Teoría','Aprendemos la OBTENCIÓN de los COLORES del CÍRCULO CROMÁTICO y las TENDENCIAS y SENSACIONES del COLOR según las características de los PUEBLOS. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Producción','Cada estudiante crea su círculo cromático y una pequeña composición que transmita una sensación con el color, y la presenta. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Valoración','Reflexionamos: ¿Qué sensaciones transmiten los colores? Valoramos el color como lenguaje con significado en nuestras culturas. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SER','Valora el color como lenguaje con significado y sensaciones en sus culturas.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SABER','Reconoce la obtención de los colores del círculo cromático y las sensaciones del color.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','HACER','Construye un círculo cromático y una composición que transmita una sensación con el color.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'El círculo cromático','Obtención de los colores del círculo cromático y las sensaciones del color según los pueblos.','investigativa',4,'basicos','bs_0_10',9,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T3 SEQ 8 · "Pinto con acrílico: follaje y celaje" ───────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Artes Plásticas y Visuales' AND grado='5°' AND trimestre=3 AND titulo='Pintura cultural: acrílico, follaje y celaje';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Práctica','Pintamos con acrílico sobre lienzo un paisaje, practicando el follaje (la vegetación) y el celaje (el cielo y las nubes). (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Teoría','Aprendemos las primeras EXPRESIONES PICTÓRICAS CULTURALES de ACRÍLICO sobre LIENZO y las técnicas de FOLLAJE y CELAJE. (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Producción','Cada estudiante pinta un paisaje cultural con acrílico aplicando follaje y celaje, y lo presenta en una exposición. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Valoración','Reflexionamos: ¿Logré el follaje y el celaje? ¿Cómo manejé el acrílico? Valoramos la pintura como expresión cultural del paisaje. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SER','Valora la pintura como expresión cultural del paisaje y demuestra dedicación.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SABER','Reconoce la pintura de acrílico sobre lienzo y las técnicas de follaje y celaje.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','HACER','Pinta un paisaje con acrílico aplicando las técnicas de follaje y celaje.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Pinto con acrílico: follaje y celaje','Pintura de acrílico sobre lienzo de un paisaje con follaje y celaje.','creativa',4,'mixto','bs_10_30',10,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+-- ── T3 SEQ 9 · "Maqueta del Abya Yala" ──────────────────────────────
+DO $$
+DECLARE v_cont_id uuid; v_prac_id uuid; v_teor_id uuid; v_prod_id uuid; v_valr_id uuid; v_ser_id uuid; v_sab_id uuid; v_hac_id uuid;
+BEGIN
+  SELECT id INTO v_cont_id FROM public.cat_contenidos WHERE nivel='Primaria' AND area='Artes Plásticas y Visuales' AND grado='5°' AND trimestre=3 AND titulo='Maquetismo: las culturas del Abya Yala';
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Práctica','Investigamos una cultura del Abya Yala y, con plastilina, arcilla, greda o masa, modelamos elementos para una maqueta que la represente. (Práctica)','1 período') RETURNING id INTO v_prac_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Teoría','Aprendemos el MAQUETISMO en MATERIALES BLANDOS con la temática de las CULTURAS del ABYA YALA (los pueblos originarios de América). (Teoría)','1 período') RETURNING id INTO v_teor_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Producción','En grupos, los estudiantes arman una maqueta sobre una cultura del Abya Yala y la presentan explicando qué representa. (Producción)','1 período') RETURNING id INTO v_prod_id;
+  INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES ('Primaria','Artes Plásticas y Visuales','Valoración','Reflexionamos: ¿Qué representamos de la cultura? Valoramos las culturas del Abya Yala y el maquetismo para conocerlas. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SER','Valora las culturas del Abya Yala y el trabajo en comunidad para representarlas.','actitudinal') RETURNING id INTO v_ser_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','SABER','Reconoce el maquetismo en materiales blandos con la temática de las culturas del Abya Yala.','conceptual') RETURNING id INTO v_sab_id;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES ('Primaria','Artes Plásticas y Visuales','HACER','Modela y arma en grupo una maqueta sobre una cultura del Abya Yala.','procedimental') RETURNING id INTO v_hac_id;
+  INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido, practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen) VALUES (v_cont_id,'Maqueta del Abya Yala','Maquetismo en materiales blandos sobre las culturas del Abya Yala.','cultural',4,'naturales','bs_0_10',11,v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
+END $$;
+
+SELECT 'Primaria Artes Plásticas y Visuales 5°' AS lote, count(*) AS secuencias
+  FROM public.cat_secuencias_didacticas s JOIN public.cat_contenidos c ON c.id = s.contenido_id
+ WHERE c.nivel='Primaria' AND c.area='Artes Plásticas y Visuales' AND c.grado='5°';

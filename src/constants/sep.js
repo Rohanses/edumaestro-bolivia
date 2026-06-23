@@ -1,0 +1,102 @@
+export const NIVELES = ['Inicial', 'Primaria', 'Secundaria']
+
+// Niveles que soportan múltiples áreas en un mismo PDC (mono-área en Secundaria).
+export const NIVEL_ES_MULTIAREA = {
+  Inicial: true,
+  Primaria: true,
+  Secundaria: false,
+}
+
+// En Inicial las "áreas" se llaman campos de saberes y conocimientos.
+export const NOMBRE_AREA_POR_NIVEL = {
+  Inicial: 'Campo',
+  Primaria: 'Área',
+  Secundaria: 'Área',
+}
+
+export const TRIMESTRES = [1, 2, 3]
+
+// Grados válidos por nivel — DEBEN coincidir exactamente con la columna `grado`
+// del catálogo (cat_contenidos), que usa '1°'..'6°'. El paralelo (A/B/C) va aparte.
+export const GRADOS_POR_NIVEL = {
+  Inicial: ['1°', '2°'],
+  Primaria: ['1°', '2°', '3°', '4°', '5°', '6°'],
+  Secundaria: ['1°', '2°', '3°', '4°', '5°', '6°'],
+}
+
+export const NUMEROS_PDC = [1, 2, 3]
+
+export const CARGAS_HORARIAS = [2, 4, 6]
+
+export const ENCABEZADOS_NIVEL = {
+  Inicial: 'EDUCACIÓN INICIAL EN FAMILIA COMUNITARIA',
+  Primaria: 'EDUCACIÓN PRIMARIA COMUNITARIA VOCACIONAL',
+  Secundaria: 'PLAN DE DESARROLLO CURRICULAR PARA EDUCACIÓN SECUNDARIA COMUNITARIA PRODUCTIVA',
+}
+
+export const AREAS_POR_NIVEL = {
+  Inicial: [
+    'Cosmos y Pensamiento',
+    'Comunidad y Sociedad',
+    'Vida Tierra Territorio',
+    'Ciencia Tecnología y Producción',
+  ],
+  Primaria: [
+    'Comunicación y Lenguajes',
+    'Lengua Originaria',
+    'Matemática',
+    'Ciencias Naturales',
+    'Ciencias Sociales',
+    'Educación Física y Deportes',
+    'Educación Musical',
+    'Artes Plásticas y Visuales',
+    'Valores, Espiritualidades y Religiones',
+    'Técnica Tecnológica',
+  ],
+  Secundaria: [
+    'Comunicación y Lenguajes',
+    'Lengua Originaria',
+    'Lengua Extranjera',
+    'Matemática',
+    'Física',
+    'Química',
+    'Biología-Geografía',
+    'Ciencias Sociales',
+    'Cosmovisiones, Filosofía y Psicología',
+    'Educación Física y Deportes',
+    'Educación Musical',
+    'Artes Plásticas y Visuales',
+    'Técnica Tecnológica General',
+  ],
+}
+
+export const OBJETIVOS_HOLISTICOS = {
+  Inicial:
+    'Fortalecemos los valores socio comunitarios en la interrelación Intracultural, Intercultural y plurilingüismo en armonía y complementariedad con la Madre Tierra, desarrollando capacidades y habilidades lingüísticas, cognitivas, socioafectivas, psicomotrices, artísticas y creativas, a través de la observación, exploración, experimentación e investigación, para asumir actitudes inclusivas, de autonomía y toma de decisiones.',
+  Primaria:
+    'Fortalecemos la práctica de valores sociocomunitarios y principios ético-morales, en el desarrollo del pensamiento crítico; lectura comprensiva, escritura creativa; el pensamiento lógico matemático, resolución de problemas; a través de la convivencia comunitaria biocéntrica; la sensibilidad en las manifestaciones culturales de arte, música, danza, deporte; el uso adecuado de las Tecnologías de Información y Comunicación, la exploración, experimentación e investigación para contribuir a la educación intracultural, intercultural y plurilingüe del Estado Plurinacional, en complementariedad, diálogo de saberes, conocimientos propios y universales.',
+  Secundaria:
+    'Formamos integralmente a las y los estudiantes con identidad cultural, valores socio comunitarios, espiritualidad y consciencia crítica, articulando la educación científica, humanística, técnica, tecnológica y artística a través de procesos productivos de acuerdo a las vocaciones y potencialidades de las regiones en el marco de la descolonización, interculturalidad, y plurilingüismo, para que contribuyan a la conservación, protección de la Madre Tierra y salud comunitaria, la construcción de una sociedad democrática, inclusiva y libre de violencia.',
+}
+
+// Contenidos orientativos del currículum SEP (referencia para la IA y placeholders)
+export const CONTENIDOS_SEP = {
+  'Matemática-Primaria': [
+    'Números naturales y el sistema de numeración decimal',
+    'Adición y sustracción en la resolución de problemas cotidianos',
+    'Figuras geométricas en el entorno comunitario',
+    'Medidas de longitud, peso y capacidad en actividades productivas',
+  ],
+  'Comunicación y Lenguajes-Primaria': [
+    'La comunicación oral y escrita en la familia y la comunidad',
+    'Lectura comprensiva de textos narrativos',
+    'Producción de textos escritos con intención comunicativa',
+    'Textos literarios de la tradición oral boliviana',
+  ],
+  'Educación Física y Deportes-Primaria': [
+    'Habilidades motrices básicas: caminar, correr, saltar, lanzar',
+    'Mini atletismo: carreras de velocidad y relevos',
+    'Juegos tradicionales y recreativos de la comunidad',
+    'Higiene y cuidado del cuerpo en la actividad física',
+  ],
+}

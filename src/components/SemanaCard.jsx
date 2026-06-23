@@ -1,0 +1,157 @@
+import { useState } from 'react'
+import CeldaSelector from './CeldaSelector.jsx'
+import EnfoqueBadge from './EnfoqueBadge.jsx'
+import Badge from './ui/Badge.jsx'
+
+/**
+ * Card de UNA semana del PDC en el editor visual.
+ * Muestra los 4 sub-campos: Contenido, Secuencia (incluye los 4 momentos), Períodos.
+ * La secuencia trae automáticamente sus recursos y criterios.
+ */
+export default function SemanaCard({
+  numero,
+  semana, // { contenido, secuencia, recursos, criteriosExtra }
+  expandido,
+  onToggle,
+  onElegirContenido,
+  onQuitarContenido,
+  onElegirSecuencia,
+  onQuitarSecuencia,
+  onEditarMomento, // (momento: 'practica'|'teoria'|'produccion'|'valoracion', textoNuevo)
+  onCambiarPeriodos,
+}) {
+  const { contenido, secuencia } = semana ?? {}
+  const tieneContenido = !!contenido
+  const tieneSecuencia = !!secuencia
+
+  return (
+    <div
+      className={`rounded-2xl border-2 transition-all ${tieneSecuencia ? 'border-success/30 bg-success/5' : tieneContenido ? 'border-primary/30 bg-primary/5' : 'border-border bg-card'}`}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        className="w-full flex items-center justify-between px-4 py-3"
+      >
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-slate-900">Semana {numero}</span>
+          {tieneSecuencia ? (
+            <Badge variant="green">✓ Completa</Badge>
+          ) : tieneContenido ? (
+            <Badge variant="blue">Contenido elegido</Badge>
+          ) : (
+            <Badge variant="gray">Vacía</Badge>
+          )}
+        </div>
+        <svg
+          className={`h-4 w-4 text-slate-400 transition-transform ${expandido ? 'rotate-180' : ''}`}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+        </svg>
+      </button>
+
+      {expandido && (
+        <div className="px-4 pb-4 space-y-3 border-t border-border/60 pt-3">
+          {/* Contenido */}
+          <div>
+            <p className="text-xs uppercase tracking-wide font-semibold text-slate-500 mb-1.5">
+              📚 Contenido
+            </p>
+            <CeldaSelector
+              vacio={!tieneContenido}
+              textoBoton="Elegir contenido"
+              onClick={onElegirContenido}
+              onQuitar={tieneContenido ? onQuitarContenido : undefined}
+            >
+              {tieneContenido && (
+                <>
+                  <p className="font-semibold text-slate-900">{contenido.titulo}</p>
+                  {contenido.descripcion && (
+                    <p className="text-xs text-slate-600 mt-1 leading-snug">
+                      {contenido.descripcion}
+                    </p>
+                  )}
+                </>
+              )}
+            </CeldaSelector>
+          </div>
+
+          {/* Secuencia didáctica (los 4 momentos) */}
+          {tieneContenido && (
+            <div>
+              <p className="text-xs uppercase tracking-wide font-semibold text-slate-500 mb-1.5">
+                🎬 Secuencia didáctica
+              </p>
+              <CeldaSelector
+                vacio={!tieneSecuencia}
+                textoBoton="Elegir secuencia"
+                onClick={onElegirSecuencia}
+                onQuitar={tieneSecuencia ? onQuitarSecuencia : undefined}
+                badge={tieneSecuencia && <EnfoqueBadge enfoque={secuencia.enfoque} size="sm" />}
+              >
+                {tieneSecuencia && (
+                  <>
+                    <p className="font-semibold text-slate-900">{secuencia.titulo}</p>
+                    {secuencia.descripcion_corta && (
+                      <p className="text-xs text-slate-600 mt-1 italic">
+                        {secuencia.descripcion_corta}
+                      </p>
+                    )}
+                    <div className="mt-2 space-y-1.5">
+                      {[
+                        { key: 'practica', label: '🟢 Práctica', color: 'border-success/50' },
+                        { key: 'teoria', label: '🔵 Teoría', color: 'border-primary/50' },
+                        { key: 'produccion', label: '🟡 Producción', color: 'border-orange-400' },
+                        { key: 'valoracion', label: '🟣 Valoración', color: 'border-purple-400' },
+                      ].map(({ key, label, color }) => {
+                        const m = secuencia[key]
+                        if (!m) return null
+                        return (
+                          <details
+                            key={key}
+                            className={`rounded-lg border-l-2 ${color} bg-card px-2.5 py-1.5`}
+                          >
+                            <summary className="text-xs font-medium text-slate-700 cursor-pointer">
+                              {label}
+                              {m.duracion_aprox && (
+                                <span className="ml-2 text-slate-400 font-normal">
+                                  {m.duracion_aprox}
+                                </span>
+                              )}
+                            </summary>
+                            <p className="text-xs text-slate-600 mt-1.5 whitespace-pre-wrap leading-relaxed">
+                              {m.texto}
+                            </p>
+                          </details>
+                        )
+                      })}
+                    </div>
+                  </>
+                )}
+              </CeldaSelector>
+            </div>
+          )}
+
+          {/* Períodos (solo cuando hay secuencia) */}
+          {tieneSecuencia && (
+            <div className="flex items-center gap-2 pt-1">
+              <label className="text-xs font-medium text-slate-600">⏱️ Períodos asignados:</label>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={semana.periodos ?? secuencia.duracion_periodos ?? 4}
+                onChange={(e) => onCambiarPeriodos?.(Number(e.target.value))}
+                className="w-16 rounded-lg border border-border bg-card px-2 py-1 text-sm text-center"
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

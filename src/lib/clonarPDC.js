@@ -1,0 +1,90 @@
+/**
+ * Convierte un PDC guardado (formato de BD) en el borrador del editor NuevoPDC
+ * (formato { datos, pdc }) y lo deja en localStorage para que NuevoPDC lo
+ * auto-restaure.
+ *
+ * pdcGuardado: registro de la tabla pdcs.
+ */
+const STORAGE_KEY = 'edumaestro:borrador-pdc'
+
+export function clonarPDCComoBorrador(pdcGuardado) {
+  const areas =
+    Array.isArray(pdcGuardado.pdc_areas) && pdcGuardado.pdc_areas.length > 0
+      ? pdcGuardado.pdc_areas
+      : [
+          {
+            area: pdcGuardado.area,
+            objetivoAprendizaje: pdcGuardado.objetivo_aprendizaje,
+            semanas: pdcGuardado.semanas ?? [],
+            criterios: pdcGuardado.criterios ?? { ser: [], saber: [], hacer: [] },
+          },
+        ]
+
+  // Reconstruir el formato del editor: { areas: [{ area, objetivo: { texto }, semanas: [{contenido, secuencia, periodos}] }] }
+  const areasEditor = areas.map((a) => ({
+    area: a.area,
+    objetivo: a.objetivoAprendizaje ? { texto: a.objetivoAprendizaje } : null,
+    semanas: [0, 1, 2, 3].map((i) => {
+      const s = a.semanas?.[i]
+      if (!s || (!s.contenido && !s.momentos)) {
+        return { contenido: null, secuencia: null, periodos: null }
+      }
+      // El editor espera contenido y secuencia como objetos referenciables del catálogo.
+      // Como es un clon (no del catálogo), creamos objetos sintéticos basados en el texto plano.
+      const lineasContenido = String(s.contenido || '').split('\n')
+      return {
+        contenido: lineasContenido[0]
+          ? {
+              id: null,
+              titulo: lineasContenido[0],
+              descripcion: lineasContenido.slice(1).join('\n'),
+            }
+          : null,
+        secuencia: s.momentos
+          ? {
+              id: null,
+              titulo: 'Secuencia clonada',
+              descripcion_corta: '',
+              enfoque: 'integrada',
+              duracion_periodos: Number(s.periodos) || null,
+              practica: { texto: s.momentos },
+              teoria: { texto: '' },
+              produccion: { texto: '' },
+              valoracion: { texto: '' },
+              criterios: [
+                ...(a.criterios?.ser ?? []).map((t) => ({ dimension: 'SER', texto: t })),
+                ...(a.criterios?.saber ?? []).map((t) => ({ dimension: 'SABER', texto: t })),
+                ...(a.criterios?.hacer ?? []).map((t) => ({ dimension: 'HACER', texto: t })),
+              ],
+              recursos: String(s.recursos || '')
+                .split('\n')
+                .filter(Boolean)
+                .map((titulo) => ({ titulo })),
+              recursosTransversales: [],
+            }
+          : null,
+        periodos: s.periodos ? Number(s.periodos) : null,
+      }
+    }),
+  }))
+
+  const datos = {
+    nivel: pdcGuardado.nivel,
+    areas_iniciales: areasEditor.map((a) => a.area),
+    grado: pdcGuardado.grado || '',
+    trimestre: Number(pdcGuardado.trimestre) || 1,
+    num_pdc: Number(pdcGuardado.num_pdc) || 1,
+    periodos_semana: Number(pdcGuardado.periodos_semana) || 4,
+    fecha_inicio: '', // nuevo período — el usuario lo elige
+    fecha_fin: '',
+    distrito: pdcGuardado.distrito || '',
+    unidad_educativa: pdcGuardado.unidad_educativa || '',
+    director: pdcGuardado.director || '',
+    maestro: pdcGuardado.maestro || '',
+  }
+
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({ datos, pdc: { areas: areasEditor }, ts: Date.now() }),
+  )
+}

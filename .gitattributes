@@ -1,0 +1,14 @@
+# Normaliza los finales de línea a LF en el repositorio (coherente con .editorconfig
+# y con el CI en Ubuntu). Evita el churn CRLF en Windows.
+* text=auto eol=lf
+
+# Scripts de Windows conservan CRLF.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# Binarios: sin normalización.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary

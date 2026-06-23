@@ -1,0 +1,365 @@
+import { useEffect, useState } from 'react'
+import Card from './ui/Card.jsx'
+import Input from './ui/Input.jsx'
+import Select from './ui/Select.jsx'
+import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
+
+/**
+ * Sección plegable para llenar las adaptaciones curriculares del PDC.
+ * Es a nivel de PDC (una sola sección para todo el plan), igual que el
+ * documento oficial SEP. Si se deja vacía, el documento sale como antes.
+ *
+ * Las sugerencias provienen del banco precargado cat_adaptaciones (genérico
+ * por tipo de NEE). Se cargan una sola vez al abrir la sección y se filtran
+ * en cliente. Si el banco no carga (offline / sin datos), el formulario sigue
+ * funcionando de forma 100% manual.
+ *
+ * valor = { general: string, significativas: [{ contenido, tipo, tipoOtro, adaptacion, criterio }] }
+ */
+
+export const TIPOS_NEE = [
+  'Discapacidad',
+  'Talento extraordinario',
+  'TDAH',
+  'TEA',
+  'Dificultad de aprendizaje',
+  'Otro',
+]
+
+const CAT_LABEL = {
+  acceso: 'Acceso',
+  metodologia: 'Metodología',
+  contenido: 'Contenido',
+  evaluacion: 'Evaluación',
+}
+
+export const adaptacionesVacias = () => ({ general: '', significativas: [] })
+const estudianteVacio = () => ({
+  contenido: '',
+  tipo: '',
+  tipoOtro: '',
+  adaptacion: '',
+  criterio: '',
+})
+
+const TEXTAREA_CLS =
+  'w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-slate-800 ' +
+  'placeholder:text-slate-400 transition-shadow resize-y ' +
+  'focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
+
+/** Une texto nuevo con el existente: si está vacío lo coloca, si no lo agrega al final. */
+const fundir = (actual, nuevo) => {
+  const a = (actual ?? '').trim()
+  if (!a) return nuevo
+  if (a.includes(nuevo.trim())) return actual
+  return `${a}\n${nuevo}`
+}
+
+export default function AdaptacionesCurriculares({ valor, onChange, contenidosDelPlan = [] }) {
+  const [abierto, setAbierto] = useState(false)
+  const [banco, setBanco] = useState([])
+  const [libres, setLibres] = useState({})
+  const v = valor ?? adaptacionesVacias()
+  const general = v.general ?? ''
+  const significativas = v.significativas ?? []
+
+  // Cargar el banco la primera vez que se abre la sección (lazy).
+  useEffect(() => {
+    if (!abierto || banco.length > 0) return
+    let activo = true
+    fetchAdaptaciones()
+      .then((rows) => {
+        if (activo) setBanco(rows)
+      })
+      .catch((e) => console.warn('No se pudo cargar el banco de adaptaciones:', e?.message))
+    return () => {
+      activo = false
+    }
+  }, [abierto, banco.length])
+
+  const plantillasGenerales = banco.filter((a) => a.ambito === 'general')
+
+  const setGeneral = (texto) => onChange({ ...v, general: texto })
+  const setSignificativas = (lista) => onChange({ ...v, significativas: lista })
+  const agregar = () => setSignificativas([...significativas, estudianteVacio()])
+  const quitar = (i) => setSignificativas(significativas.filter((_, idx) => idx !== i))
+  const actualizar = (i, parcial) =>
+    setSignificativas(significativas.map((e, idx) => (idx === i ? { ...e, ...parcial } : e)))
+
+  // Aplica una sugerencia del banco a un estudiante (funde con lo ya escrito).
+  const aplicarSugerencia = (i, sug) => {
+    const e = significativas[i]
+    actualizar(i, {
+      adaptacion: fundir(e.adaptacion, sug.adaptacion),
+      criterio: sug.criterio ? fundir(e.criterio, sug.criterio) : e.criterio,
+    })
+  }
+
+  const cuantos = (general.trim() ? 1 : 0) + significativas.length
+
+  return (
+    <Card className="overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setAbierto(!abierto)}
+        className="w-full flex items-center justify-between px-4 py-3 text-left"
+      >
+        <span className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+          ♿ Adaptaciones curriculares
+          <span className="font-normal text-slate-400">(opcional)</span>
+          {cuantos > 0 && (
+            <span className="inline-flex items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5">
+              {cuantos}
+            </span>
+          )}
+        </span>
+        <svg
+          className={`h-4 w-4 text-slate-400 transition-transform ${abierto ? 'rotate-180' : ''}`}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+        </svg>
+      </button>
+
+      {abierto && (
+        <div className="px-4 pb-4 pt-4 space-y-5 border-t border-border">
+          {/* Adaptaciones generales (texto) */}
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Adaptaciones generales
+            </label>
+            <p className="text-xs text-slate-500 mb-2">
+              Para estudiantes con dificultades de aprendizaje generales o específicas, o con ritmos
+              de aprendizaje distintos.
+            </p>
+            <textarea
+              className={TEXTAREA_CLS}
+              rows={3}
+              value={general}
+              onChange={(e) => setGeneral(e.target.value)}
+              placeholder="Ej: Se brindará más tiempo en las actividades, apoyo individualizado y material complementario para estudiantes con ritmo de aprendizaje más lento…"
+            />
+            {plantillasGenerales.length > 0 && (
+              <BancoDesplegable
+                titulo={`Plantillas (${plantillasGenerales.length})`}
+                items={plantillasGenerales}
+                onElegir={(p) => setGeneral(fundir(general, p.adaptacion))}
+              />
+            )}
+          </div>
+
+          {/* Adaptaciones significativas (por estudiante) */}
+          <div>
+            <p className="text-sm font-medium text-slate-700">
+              Adaptaciones significativas por estudiante
+            </p>
+            <p className="text-xs text-slate-500 mb-3">
+              Estudiantes con discapacidad, talento extraordinario, TDAH, TEA u otra necesidad
+              educativa.
+            </p>
+
+            <div className="space-y-3">
+              {significativas.map((e, i) => {
+                const sugerencias = e.tipo
+                  ? banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === e.tipo)
+                  : []
+                const contenidoEnPlan = contenidosDelPlan.some((c) => c.titulo === e.contenido)
+                const usarLibre =
+                  contenidosDelPlan.length === 0 || libres[i] || (e.contenido && !contenidoEnPlan)
+                return (
+                  <div
+                    key={i}
+                    className="rounded-xl border border-border bg-slate-50 p-3 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-500">
+                        Estudiante {i + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => quitar(i)}
+                        className="text-xs font-medium text-danger hover:underline"
+                      >
+                        Quitar
+                      </button>
+                    </div>
+
+                    {usarLibre ? (
+                      <div>
+                        <Input
+                          label="Contenido"
+                          name={`adapt-cont-${i}`}
+                          value={e.contenido}
+                          onChange={(ev) => actualizar(i, { contenido: ev.target.value })}
+                          placeholder="Contenido al que se adapta"
+                        />
+                        {contenidosDelPlan.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLibres({ ...libres, [i]: false })
+                              actualizar(i, { contenido: '' })
+                            }}
+                            className="mt-1 text-xs font-medium text-primary hover:underline"
+                          >
+                            ← Elegir un contenido del plan
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <Select
+                        label="Contenido del plan"
+                        name={`adapt-cont-${i}`}
+                        helper="Se mantiene este contenido tal cual; abajo describe solo el ajuste según la necesidad."
+                        value={contenidoEnPlan ? e.contenido : ''}
+                        onChange={(ev) => {
+                          if (ev.target.value === '__otro__') {
+                            setLibres({ ...libres, [i]: true })
+                            actualizar(i, { contenido: '' })
+                          } else {
+                            actualizar(i, { contenido: ev.target.value })
+                          }
+                        }}
+                      >
+                        <option value="">Selecciona un contenido del plan…</option>
+                        {contenidosDelPlan.map((c, idx) => (
+                          <option key={idx} value={c.titulo}>
+                            {c.area ? `${c.area} — ` : ''}
+                            {c.titulo}
+                          </option>
+                        ))}
+                        <option value="__otro__">✏️ Otro (escribir)…</option>
+                      </Select>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Select
+                        label="Tipo de necesidad educativa"
+                        name={`adapt-tipo-${i}`}
+                        value={e.tipo}
+                        onChange={(ev) => actualizar(i, { tipo: ev.target.value })}
+                      >
+                        <option value="">Selecciona…</option>
+                        {TIPOS_NEE.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </Select>
+                      {e.tipo === 'Otro' && (
+                        <Input
+                          label="Especifica cuál"
+                          name={`adapt-otro-${i}`}
+                          value={e.tipoOtro}
+                          onChange={(ev) => actualizar(i, { tipoOtro: ev.target.value })}
+                          placeholder="Especifica la necesidad"
+                        />
+                      )}
+                    </div>
+
+                    {/* Sugerencias del banco según el tipo de NEE elegido */}
+                    {e.tipo && sugerencias.length > 0 && (
+                      <BancoDesplegable
+                        titulo={`Sugerencias del banco para ${e.tipo} (${sugerencias.length})`}
+                        items={sugerencias}
+                        conCategoria
+                        onElegir={(sug) => aplicarSugerencia(i, sug)}
+                      />
+                    )}
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                        Adaptación
+                      </label>
+                      <textarea
+                        className={TEXTAREA_CLS}
+                        rows={2}
+                        value={e.adaptacion}
+                        onChange={(ev) => actualizar(i, { adaptacion: ev.target.value })}
+                        placeholder="Qué se adapta y cómo: acceso, contenido, metodología, evaluación…"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                        Criterio de evaluación
+                      </label>
+                      <textarea
+                        className={TEXTAREA_CLS}
+                        rows={2}
+                        value={e.criterio}
+                        onChange={(ev) => actualizar(i, { criterio: ev.target.value })}
+                        placeholder="Cómo se evaluará a este estudiante"
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={agregar}
+              className="mt-3 w-full rounded-xl border-2 border-dashed border-border py-2 text-sm font-medium text-slate-600 hover:border-primary hover:text-primary transition-colors"
+            >
+              + Agregar estudiante
+            </button>
+          </div>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+/**
+ * Desplegable reutilizable que lista piezas del banco. Al hacer clic en una,
+ * llama onElegir(item) y deja el panel abierto para encadenar varias.
+ */
+function BancoDesplegable({ titulo, items, onElegir, conCategoria = false }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+      >
+        💡 {titulo}
+        <svg
+          className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+        </svg>
+      </button>
+      {open && (
+        <div className="mt-2 space-y-1.5">
+          {items.map((it) => (
+            <button
+              key={it.id}
+              type="button"
+              onClick={() => onElegir(it)}
+              className="w-full text-left rounded-lg border border-border bg-card px-3 py-2 hover:border-primary hover:bg-primary/5 transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                {conCategoria && it.categoria && (
+                  <span className="shrink-0 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold uppercase px-1.5 py-0.5">
+                    {CAT_LABEL[it.categoria] ?? it.categoria}
+                  </span>
+                )}
+                <span className="text-xs font-semibold text-slate-700">{it.etiqueta}</span>
+              </div>
+              <p className="mt-1 text-xs text-slate-500 line-clamp-2">{it.adaptacion}</p>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,98 @@
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider, useAuth } from './hooks/useAuth.js'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+import Layout from './components/Layout.jsx'
+
+// Páginas con carga diferida (code-splitting): cada ruta es su propio chunk.
+const Login = lazy(() => import('./pages/Login.jsx'))
+const Register = lazy(() => import('./pages/Register.jsx'))
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
+const NuevoPDC = lazy(() => import('./pages/NuevoPDC.jsx'))
+const Historial = lazy(() => import('./pages/Historial.jsx'))
+const Perfil = lazy(() => import('./pages/Perfil.jsx'))
+const DemoCatalogo = lazy(() => import('./pages/DemoCatalogo.jsx'))
+const Admin = lazy(() => import('./pages/Admin.jsx'))
+
+function Cargando() {
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+    </div>
+  )
+}
+
+function RutaProtegida({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return <Cargando />
+  if (!user) return <Navigate to="/login" replace />
+  return children
+}
+
+function RutaPublica({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return <Cargando />
+  if (user) return <Navigate to="/dashboard" replace />
+  return children
+}
+
+function RutaAdmin({ children }) {
+  const { user, profile, loading } = useAuth()
+  if (loading) return <Cargando />
+  if (user && profile === null) return <Cargando /> // perfil aún cargando
+  if (profile?.rol !== 'admin') return <Navigate to="/dashboard" replace />
+  return children
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <Suspense fallback={<Cargando />}>
+            <Routes>
+              <Route
+                path="/login"
+                element={
+                  <RutaPublica>
+                    <Login />
+                  </RutaPublica>
+                }
+              />
+              <Route
+                path="/register"
+                element={
+                  <RutaPublica>
+                    <Register />
+                  </RutaPublica>
+                }
+              />
+              <Route
+                element={
+                  <RutaProtegida>
+                    <Layout />
+                  </RutaProtegida>
+                }
+              >
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/nuevo-pdc" element={<NuevoPDC />} />
+                <Route path="/historial" element={<Historial />} />
+                <Route path="/perfil" element={<Perfil />} />
+                <Route path="/demo-catalogo" element={<DemoCatalogo />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <RutaAdmin>
+                      <Admin />
+                    </RutaAdmin>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+          </Suspense>
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
+  )
+}

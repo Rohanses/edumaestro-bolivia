@@ -1,0 +1,195 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth.js'
+import Logo from '../components/Logo.jsx'
+import Card from '../components/ui/Card.jsx'
+import Input from '../components/ui/Input.jsx'
+import Button from '../components/ui/Button.jsx'
+
+export default function Register() {
+  const { signUp, verifySignupCode, resendSignupCode } = useAuth()
+  const navigate = useNavigate()
+  const [fase, setFase] = useState('datos') // 'datos' | 'codigo'
+  const [form, setForm] = useState({
+    nombre_completo: '',
+    email: '',
+    password: '',
+    distrito: '',
+    unidad_educativa: '',
+  })
+  const [codigo, setCodigo] = useState('')
+  const [error, setError] = useState('')
+  const [aviso, setAviso] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+
+  const onSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setAviso('')
+    setLoading(true)
+    try {
+      const data = await signUp(form)
+      if (data.session) {
+        // Confirmación de correo desactivada en Supabase: entrar directo
+        navigate('/dashboard', { replace: true })
+      } else {
+        setFase('codigo')
+      }
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const onVerificar = async (e) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      await verifySignupCode(form.email, codigo.trim())
+      navigate('/dashboard', { replace: true })
+    } catch (err) {
+      setError(
+        /invalid|expired/i.test(err.message)
+          ? 'Código incorrecto o vencido. Revisa el correo o solicita uno nuevo.'
+          : err.message,
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const onReenviar = async () => {
+    setError('')
+    setAviso('')
+    try {
+      await resendSignupCode(form.email)
+      setAviso('Te enviamos un nuevo código. Revisa tu bandeja (y la carpeta de spam).')
+    } catch (err) {
+      setError(
+        /rate limit/i.test(err.message)
+          ? 'Límite de correos alcanzado. Espera unos minutos e inténtalo de nuevo.'
+          : err.message,
+      )
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="w-full max-w-sm py-8">
+        <div className="flex justify-center mb-6">
+          <Logo size={48} conNombre />
+        </div>
+
+        {fase === 'datos' ? (
+          <>
+            <Card className="p-6">
+              <h1 className="text-xl font-semibold text-slate-900 mb-1">Crea tu cuenta</h1>
+              <p className="text-sm text-slate-500 mb-5">Gratis: 3 PDCs al mes.</p>
+              <form onSubmit={onSubmit} className="space-y-4">
+                <Input
+                  label="Nombre completo *"
+                  name="nombre_completo"
+                  required
+                  placeholder="Ej: María Quispe Mamani"
+                  value={form.nombre_completo}
+                  onChange={onChange}
+                />
+                <Input
+                  label="Correo electrónico *"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="docente@ejemplo.com"
+                  value={form.email}
+                  onChange={onChange}
+                />
+                <Input
+                  label="Contraseña *"
+                  name="password"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  helper="Mínimo 6 caracteres"
+                  value={form.password}
+                  onChange={onChange}
+                />
+                <Input
+                  label="Distrito educativo (opcional)"
+                  name="distrito"
+                  placeholder="Ej: La Paz - 1"
+                  value={form.distrito}
+                  onChange={onChange}
+                />
+                <Input
+                  label="Unidad educativa (opcional)"
+                  name="unidad_educativa"
+                  placeholder="Ej: U.E. Simón Bolívar"
+                  value={form.unidad_educativa}
+                  onChange={onChange}
+                />
+                {error && <p className="text-sm text-danger">{error}</p>}
+                <Button type="submit" size="lg" className="w-full" loading={loading}>
+                  Crear cuenta
+                </Button>
+              </form>
+            </Card>
+            <p className="mt-4 text-center text-sm text-slate-600">
+              ¿Ya tienes cuenta?{' '}
+              <Link to="/login" className="font-medium text-primary hover:underline">
+                Ingresa
+              </Link>
+            </p>
+          </>
+        ) : (
+          <Card className="p-6">
+            <h1 className="text-xl font-semibold text-slate-900 mb-1">Confirma tu correo</h1>
+            <p className="text-sm text-slate-500 mb-5">
+              Enviamos un código de 6 dígitos a <strong>{form.email}</strong>. Escríbelo aquí para
+              activar tu cuenta.
+            </p>
+            <form onSubmit={onVerificar} className="space-y-4">
+              <Input
+                label="Código de verificación"
+                name="codigo"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                required
+                placeholder="123456"
+                className="text-center"
+                value={codigo}
+                onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))}
+              />
+              {error && <p className="text-sm text-danger">{error}</p>}
+              {aviso && <p className="text-sm text-success">{aviso}</p>}
+              <Button type="submit" size="lg" className="w-full" loading={loading}>
+                Confirmar y entrar
+              </Button>
+            </form>
+            <div className="mt-4 flex items-center justify-between text-sm">
+              <button onClick={onReenviar} className="font-medium text-primary hover:underline">
+                Reenviar código
+              </button>
+              <button
+                onClick={() => {
+                  setFase('datos')
+                  setError('')
+                  setAviso('')
+                }}
+                className="text-slate-500 hover:underline"
+              >
+                Cambiar correo
+              </button>
+            </div>
+          </Card>
+        )}
+      </div>
+    </div>
+  )
+}
