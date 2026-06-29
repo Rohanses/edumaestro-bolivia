@@ -15,6 +15,29 @@ import Badge from '../components/ui/Badge.jsx'
 const COLOR_NIVEL = { Inicial: 'amber', Primaria: 'green', Secundaria: 'blue' }
 const TODAS_LAS_AREAS = [...new Set(Object.values(AREAS_POR_NIVEL).flat())]
 
+const TONO_ACCION = {
+  primary: 'text-primary hover:bg-primary/10',
+  slate: 'text-slate-600 hover:bg-slate-100',
+  success: 'text-success hover:bg-success/10',
+  danger: 'text-danger hover:bg-danger/10',
+}
+
+/** Acción del Historial: ícono + etiqueta visible (intuitiva sin depender de tooltip). */
+function AccionBtn({ etiqueta, onClick, tono = 'primary', children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={etiqueta}
+      aria-label={etiqueta}
+      className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-medium ${TONO_ACCION[tono]}`}
+    >
+      {children}
+      <span>{etiqueta}</span>
+    </button>
+  )
+}
+
 export default function Historial() {
   const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
   const navigate = useNavigate()
@@ -140,12 +163,8 @@ export default function Historial() {
                     {new Date(p.created_at).toLocaleDateString('es-BO')}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex justify-end gap-1">
-                      <button
-                        onClick={() => descargarPDCGuardado(p)}
-                        className="rounded-lg p-2 text-primary hover:bg-primary/10"
-                        title="Descargar .docx"
-                      >
+                    <div className="flex justify-end gap-0.5">
+                      <AccionBtn etiqueta="Descargar" onClick={() => descargarPDCGuardado(p)}>
                         <svg
                           className="h-4.5 w-4.5"
                           fill="none"
@@ -159,12 +178,8 @@ export default function Historial() {
                             d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
                           />
                         </svg>
-                      </button>
-                      <button
-                        onClick={() => setAEvaluar(p)}
-                        className="rounded-lg p-2 text-primary hover:bg-primary/10"
-                        title="Generar evaluación"
-                      >
+                      </AccionBtn>
+                      <AccionBtn etiqueta="Evaluar" onClick={() => setAEvaluar(p)}>
                         <svg
                           className="h-4.5 w-4.5"
                           fill="none"
@@ -178,12 +193,8 @@ export default function Historial() {
                             d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"
                           />
                         </svg>
-                      </button>
-                      <button
-                        onClick={() => setAClonar(p)}
-                        className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-                        title="Clonar como nuevo PDC"
-                      >
+                      </AccionBtn>
+                      <AccionBtn etiqueta="Clonar" tono="slate" onClick={() => setAClonar(p)}>
                         <svg
                           className="h-4.5 w-4.5"
                           fill="none"
@@ -197,21 +208,17 @@ export default function Historial() {
                             d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"
                           />
                         </svg>
-                      </button>
-                      <button
+                      </AccionBtn>
+                      <AccionBtn
+                        etiqueta="WhatsApp"
+                        tono="success"
                         onClick={() => compartirPDCPorWhatsApp(p)}
-                        className="rounded-lg p-2 text-success hover:bg-success/10"
-                        title="Compartir por WhatsApp"
                       >
                         <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
                         </svg>
-                      </button>
-                      <button
-                        onClick={() => setAEliminar(p)}
-                        className="rounded-lg p-2 text-danger hover:bg-danger/10"
-                        title="Eliminar"
-                      >
+                      </AccionBtn>
+                      <AccionBtn etiqueta="Eliminar" tono="danger" onClick={() => setAEliminar(p)}>
                         <svg
                           className="h-4.5 w-4.5"
                           fill="none"
@@ -225,7 +232,7 @@ export default function Historial() {
                             d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
                           />
                         </svg>
-                      </button>
+                      </AccionBtn>
                     </div>
                   </td>
                 </tr>

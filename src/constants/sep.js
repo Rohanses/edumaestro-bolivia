@@ -1,3 +1,16 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// GLOSARIO CANÓNICO (mantener la terminología pareja en toda la UI)
+//   • PDC            → nombre FORMAL del artefacto ("Plan de Desarrollo Curricular").
+//                      Usar en títulos, historial, encabezados del documento.
+//   • plan           → referencia COLOQUIAL al PDC dentro del editor ("temas del plan",
+//                      "armar el plan"). Es intencional; NO reemplazar por "PDC".
+//   • borrador       → PDC en curso autoguardado (aún no guardado en el historial).
+//   • Área / Campo   → área de saberes y conocimientos. Es "Campo" en Inicial y "Área"
+//                      en Primaria/Secundaria → usar NOMBRE_AREA_POR_NIVEL, NUNCA "materia".
+//   • tema           → contenido del catálogo que el plan desarrolla (1–3 por área).
+//   • secuencia      → secuencia didáctica (Práctica·Teoría·Producción·Valoración) de un tema.
+//   • objetivo holístico / objetivo de aprendizaje / criterio / adaptación → términos SEP, literales.
+// ─────────────────────────────────────────────────────────────────────────────
 export const NIVELES = ['Inicial', 'Primaria', 'Secundaria']
 
 // Niveles que soportan múltiples áreas en un mismo PDC (mono-área en Secundaria).

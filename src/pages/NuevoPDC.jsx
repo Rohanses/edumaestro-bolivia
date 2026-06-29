@@ -16,7 +16,6 @@ import {
   TRIMESTRES,
 } from '../constants/sep.js'
 import StepIndicator from '../components/StepIndicator.jsx'
-import UpgradeModal from '../components/UpgradeModal.jsx'
 import EditorPDCTabla, { areaVacia } from '../components/EditorPDCTabla.jsx'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import VistaPreviaPDC from '../components/VistaPreviaPDC.jsx'
@@ -75,6 +74,7 @@ const DATOS_INICIALES = {
   paralelo: '', // A/B/C… — solo para el documento, no para el catálogo
   trimestre: 1,
   num_pdc: 1,
+  zona: 'urbana', // 'urbana' | 'rural' — define la carga horaria integrada en Inicial
   periodos_semana: 4,
   fecha_inicio: '',
   fecha_fin: '',
@@ -122,7 +122,6 @@ export default function NuevoPDC() {
   const [datos, setDatos] = useState(DATOS_INICIALES)
   const [pdc, setPdc] = useState(PDC_INICIAL)
   const [acordeonEst, setAcordeonEst] = useState(false)
-  const [showUpgrade, setShowUpgrade] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
   const [borradorRestaurado, setBorradorRestaurado] = useState(false)
@@ -238,7 +237,9 @@ export default function NuevoPDC() {
       // (El catálogo usa datos.grado limpio aparte, vía EditorPDCTabla.)
       grado: datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : ''),
       area: primera.area, // retrocompatibilidad
-      objetivoHolistico: OBJETIVOS_HOLISTICOS[datos.nivel] ?? '',
+      // El holístico ahora es por área (viaja en `areas`); este nivel-PDC es
+      // sólo respaldo para la ruta de una sola área / retrocompatibilidad.
+      objetivoHolistico: primera.objetivoHolistico || (OBJETIVOS_HOLISTICOS[datos.nivel] ?? ''),
       objetivoAprendizaje: primera.objetivoAprendizaje,
       semanas: primera.semanas,
       criterios: primera.criterios,
@@ -335,7 +336,7 @@ export default function NuevoPDC() {
         )}
       </div>
 
-      <StepIndicator paso={paso === 1 ? 1 : 2} />
+      <StepIndicator paso={paso} />
 
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
@@ -441,10 +442,25 @@ export default function NuevoPDC() {
               />
             </div>
 
+            {datos.nivel === 'Inicial' && (
+              <div>
+                <p className="text-sm font-medium text-slate-700 mb-2">Área (carga horaria)</p>
+                <Pills
+                  opciones={['urbana', 'rural']}
+                  valor={datos.zona}
+                  onChange={(z) => setDatos({ ...datos, zona: z })}
+                  render={(z) => (z === 'urbana' ? 'Urbana · 22 h/sem' : 'Rural · 25 h/sem')}
+                />
+                <p className="mt-1 text-xs text-slate-500">
+                  En Inicial la carga es integrada y depende del área urbana o rural.
+                </p>
+              </div>
+            )}
+
             <Select
-              label="Carga horaria"
+              label="Carga horaria (global)"
               name="periodos_semana"
-              helper="Cuántas clases (períodos) de esta materia das por semana."
+              helper="Respaldo: en Primaria/Secundaria cada área toma su carga oficial automáticamente."
               value={datos.periodos_semana}
               onChange={(e) => setDatos({ ...datos, periodos_semana: Number(e.target.value) })}
             >
@@ -527,7 +543,6 @@ export default function NuevoPDC() {
         </div>
       )}
 
-      <UpgradeModal open={showUpgrade} onClose={() => setShowUpgrade(false)} />
       <VistaPreviaPDC
         open={vistaPreviaAbierta}
         onClose={() => setVistaPreviaAbierta(false)}

@@ -1,4 +1,4 @@
-const PASOS = ['Datos básicos', 'Contenidos', 'Generar']
+const PASOS = ['Datos básicos', 'Armar y descargar']
 
 export default function StepIndicator({ paso }) {
   const progreso = (paso / PASOS.length) * 100

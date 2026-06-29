@@ -1,9 +1,15 @@
 import { useState } from 'react'
-import { autoCompletarArea, fetchSecuenciaCompleta } from '../lib/catalogoQueries.js'
+import { autoCompletarPorTemas, fetchSecuenciaCompleta } from '../lib/catalogoQueries.js'
+import { cargaHorariaSemanal } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { invalidarSecuenciasContenido } from '../hooks/useCatalogoSEP.js'
-import { AREAS_POR_NIVEL, NIVEL_ES_MULTIAREA, NOMBRE_AREA_POR_NIVEL } from '../constants/sep.js'
+import {
+  AREAS_POR_NIVEL,
+  NIVEL_ES_MULTIAREA,
+  NOMBRE_AREA_POR_NIVEL,
+  OBJETIVOS_HOLISTICOS,
+} from '../constants/sep.js'
 import CeldaSelector from './CeldaSelector.jsx'
 import SemanaCard from './SemanaCard.jsx'
 import SelectorObjetivo from './SelectorObjetivo.jsx'
@@ -12,6 +18,9 @@ import SelectorSecuencia from './SelectorSecuencia.jsx'
 import EditorSecuenciaPersonal from './EditorSecuenciaPersonal.jsx'
 import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
+import GuiaObjetivoHolistico from './GuiaObjetivoHolistico.jsx'
+import SelectorTemas from './SelectorTemas.jsx'
+import { componerHolisticoConTema } from '../lib/objetivoHolistico.js'
 import Modal from './ui/Modal.jsx'
 import Badge from './ui/Badge.jsx'
 
@@ -25,8 +34,22 @@ const SEMANAS_VACIAS = () => [
 export const areaVacia = (area) => ({
   area,
   objetivo: null,
+  objetivoHolistico: '', // editable; se rellena del catálogo al autocompletar
+  temas: [], // contenidos elegidos (1–3) que se desarrollan en el plan
+  periodos: null, // períodos/semana del área (auto desde la carga horaria)
   semanas: SEMANAS_VACIAS(),
 })
+
+// Índice del paso 2 para saltar entre secciones (la página es larga).
+const SECCIONES_INDICE = [
+  ['sec-temas', '📚 Temas'],
+  ['sec-holistico', '🌱 Holístico'],
+  ['sec-objetivo', '🎯 Objetivo'],
+  ['sec-semanas', '📅 Semanas'],
+  ['sec-adaptaciones', '♿ Adaptaciones'],
+]
+const irASeccion = (id) =>
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 /**
  * Editor visual del PDC en formato "tabla viva" multi-área.
@@ -43,6 +66,7 @@ export const areaVacia = (area) => ({
 export default function EditorPDCTabla({ datos, pdc, onChange }) {
   const [areaActiva, setAreaActiva] = useState(0)
   const [selectorObjetivoAbierto, setSelectorObjetivoAbierto] = useState(false)
+  const [selectorTemasAbierto, setSelectorTemasAbierto] = useState(false)
   const [semanaContenidoAbierta, setSemanaContenidoAbierta] = useState(null)
   const [semanaSecuenciaAbierta, setSemanaSecuenciaAbierta] = useState(null)
   const [semanaExpandida, setSemanaExpandida] = useState(1)
@@ -67,8 +91,28 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
   // criterios mínimos, recursos prohibidos). Se muestra una vez que el docente
   // empieza a elegir secuencias, para no molestar con un área vacía.
   const hayAlgunaSecuencia = !!areaActual?.semanas?.some((s) => s.secuencia)
+  // Períodos/semana del área: el manual del área, o la carga horaria oficial,
+  // o el valor global del PDC como último respaldo.
+  const cargaOficial = cargaHorariaSemanal({
+    nivel: datos.nivel,
+    area: areaActual?.area,
+    grado: datos.grado,
+    zona: datos.zona,
+  })
+  const periodosArea = areaActual?.periodos ?? cargaOficial ?? datos.periodos_semana
+  // Temas del plan: los contenidos elegidos por el docente (si los hay) o, como
+  // respaldo, los que ya estén puestos en las semanas. Deben quedar inmersos en
+  // el objetivo holístico (marco SEP).
+  const temasDelArea =
+    areaActual?.temas?.length > 0
+      ? areaActual.temas.map((t) => t.titulo).filter(Boolean)
+      : [
+          ...new Set(
+            (areaActual?.semanas ?? []).map((s) => s.contenido?.titulo?.trim()).filter(Boolean),
+          ),
+        ]
   const obsArea = areaActual
-    ? validarCoherenciaArea(areaAFormato(areaActual), { periodosSemana: datos.periodos_semana })
+    ? validarCoherenciaArea(areaAFormato(areaActual), { periodosSemana: periodosArea })
     : []
   const erroresArea = obsArea.filter((o) => o.tipo === 'error').length
   const avisosArea = obsArea.filter((o) => o.tipo === 'aviso').length
@@ -150,34 +194,49 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
     setSemanaSecuenciaAbierta(null)
   }
 
+  // Al confirmar los temas: los guarda y auto-deriva los períodos/semana desde la
+  // carga horaria oficial (si el docente no los fijó a mano).
+  const onConfirmarTemas = (temas) => {
+    actualizarArea({ temas, periodos: areaActual.periodos ?? cargaOficial ?? null })
+  }
+
   const onAutocompletarArea = async () => {
     if (!areaActual || autocompletando) return
+    // El plan se arma a partir de los temas elegidos: si no hay, pedirlos primero.
+    if (!areaActual.temas?.length) {
+      setSelectorTemasAbierto(true)
+      return
+    }
     setAutocompletando(true)
     setAvisoAutocomplete(null)
     try {
-      const sugerida = await autoCompletarArea(contexto)
+      const sugerida = await autoCompletarPorTemas(contexto, areaActual.temas)
       if (!sugerida) {
         setAvisoAutocomplete({
           tipo: 'vacio',
-          texto: `Aún no tenemos catálogo para ${areaActual.area} en ${datos.grado} · ${datos.trimestre}° trim. Puedes llenar manualmente o usar "Crea la tuya".`,
+          texto: `No hay secuencias en el catálogo para los temas elegidos. Puedes llenar las semanas a mano o usar "Crea la tuya".`,
         })
         return
       }
-      // Merge: respetamos lo que el usuario ya llenó
+      // El holístico se especializa nombrando los temas del plan. Base = catálogo
+      // del contexto o, si no hay, el holístico de nivel.
+      const titulosTemas = areaActual.temas.map((t) => t.titulo).filter(Boolean)
+      const baseHolistico = sugerida.objetivoHolistico || OBJETIVOS_HOLISTICOS[datos.nivel] || ''
       const nuevoArea = {
         ...areaActual,
         objetivo: areaActual.objetivo ?? sugerida.objetivo,
-        semanas: areaActual.semanas.map((s, i) => {
-          if (s.contenido || s.secuencia) return s
-          return sugerida.semanas[i] ?? s
-        }),
+        objetivoHolistico:
+          areaActual.objetivoHolistico?.trim() ||
+          componerHolisticoConTema(baseHolistico, titulosTemas),
+        periodos: areaActual.periodos ?? cargaOficial ?? null,
+        semanas: sugerida.semanas,
       }
       const nuevas = pdc.areas.map((a, i) => (i === areaActiva ? nuevoArea : a))
       onChange({ ...pdc, areas: nuevas })
       const semanasLlenadas = sugerida.semanas.filter((s) => s.secuencia).length
       setAvisoAutocomplete({
         tipo: 'ok',
-        texto: `Sugerencias aplicadas en ${areaActual.area}: objetivo + ${semanasLlenadas} ${semanasLlenadas === 1 ? 'semana' : 'semanas'}. Puedes cambiar cualquier celda.`,
+        texto: `Plan armado en ${areaActual.area}: ${titulosTemas.length} tema${titulosTemas.length === 1 ? '' : 's'}, objetivo + ${semanasLlenadas} ${semanasLlenadas === 1 ? 'semana' : 'semanas'} con secuencia. Puedes ajustar cualquier celda.`,
       })
     } catch (e) {
       console.error('Auto-complete falló:', e)
@@ -211,16 +270,22 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
     (a) => !pdc.areas.some((x) => x.area === a),
   )
 
-  // Contenidos ya presentes en el plan: las adaptaciones se anclan a ellos
-  // (se mantiene el contenido del plan y solo se describe el ajuste por NEE).
+  // Contenidos/temas del plan: las adaptaciones se anclan a ellos (el estudiante
+  // con NEE avanza los MISMOS temas; solo cambian adaptación y criterio). Se toman
+  // de los temas elegidos y de lo puesto en las semanas, sin duplicar.
   const contenidosDelPlan = pdc.areas
-    .flatMap((a) =>
-      (a.semanas ?? [])
+    .flatMap((a) => {
+      const deTemas = (a.temas ?? []).map((t) => ({ area: a.area, titulo: t.titulo }))
+      const deSemanas = (a.semanas ?? [])
         .map((s) => s.contenido)
         .filter(Boolean)
-        .map((c) => ({ area: a.area, titulo: c.titulo })),
+        .map((c) => ({ area: a.area, titulo: c.titulo }))
+      return [...deTemas, ...deSemanas]
+    })
+    .filter(
+      (c, i, arr) =>
+        c.titulo && arr.findIndex((x) => x.area === c.area && x.titulo === c.titulo) === i,
     )
-    .filter((c, i, arr) => arr.findIndex((x) => x.area === c.area && x.titulo === c.titulo) === i)
 
   return (
     <div className="space-y-4">
@@ -246,8 +311,8 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
         </div>
         {datos.fecha_inicio && datos.fecha_fin && (
           <p className="text-xs opacity-90">
-            📅 Del {datos.fecha_inicio} al {datos.fecha_fin} · {datos.periodos_semana}{' '}
-            períodos/semana
+            📅 Del {datos.fecha_inicio} al {datos.fecha_fin}
+            {periodosArea != null && ` · ${periodosArea} períodos/semana`}
           </p>
         )}
         <div className="mt-3 h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
@@ -290,7 +355,67 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
         </div>
       ) : (
         <>
-          {/* Camino rápido: autocompletar desde el catálogo (acción principal) */}
+          {/* Índice de secciones (salto rápido en una página larga) */}
+          <div className="flex flex-wrap gap-1.5">
+            {SECCIONES_INDICE.map(([id, etiqueta]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => irASeccion(id)}
+                className="rounded-full border border-border bg-card/70 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-primary hover:text-primary"
+              >
+                {etiqueta}
+              </button>
+            ))}
+          </div>
+
+          {/* Temas del plan: 1–3 contenidos del catálogo que se desarrollan */}
+          <div id="sec-temas" className="rounded-2xl border border-border bg-card p-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-xs uppercase tracking-wide font-semibold text-slate-500">
+                📚 Temas del plan · {areaActual.area}
+              </p>
+              {periodosArea != null && (
+                <span className="text-[11px] text-slate-400">{periodosArea} períodos/semana</span>
+              )}
+            </div>
+            {(areaActual.temas?.length ?? 0) === 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-slate-500">
+                  Elige de 1 a 3 temas del catálogo para armar este plan.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectorTemasAbierto(true)}
+                  className="shrink-0 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-dark"
+                >
+                  📚 Elegir temas
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {areaActual.temas.map((t) => (
+                    <span
+                      key={t.id}
+                      className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+                    >
+                      {t.titulo}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectorTemasAbierto(true)}
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Cambiar temas
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Camino rápido: armar el plan desde los temas elegidos (acción principal) */}
           {!areaActual.objetivo && !hayAlgunaSecuencia ? (
             // Área vacía → invitación grande y clara
             <div className="rounded-2xl border border-border bg-card p-5 text-center space-y-3">
@@ -300,8 +425,8 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
               <div>
                 <p className="font-semibold text-slate-800">¿Empezamos rápido?</p>
                 <p className="text-sm text-slate-500">
-                  La app arma un borrador de {areaActual.area} con el catálogo. Luego ajustas lo que
-                  quieras.
+                  La app arma el plan de {areaActual.area} a partir de los temas que elijas,
+                  repartiendo las semanas por su carga de períodos. Luego ajustas lo que quieras.
                 </p>
               </div>
               <button
@@ -310,7 +435,11 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
                 disabled={autocompletando}
                 className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-medium text-white transition-[transform,filter] duration-200 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait disabled:hover:translate-y-0"
               >
-                {autocompletando ? '⏳ Generando…' : '✨ Generar borrador automático'}
+                {autocompletando
+                  ? '⏳ Generando…'
+                  : areaActual.temas?.length
+                    ? '✨ Generar plan con sugerencias'
+                    : '📚 Elegir temas y generar'}
               </button>
               <p className="text-xs text-slate-400">o llena cada semana manualmente más abajo</p>
             </div>
@@ -380,8 +509,34 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
             </div>
           )}
 
+          {/* Objetivo holístico del área activa (por nivel·área·grado·trimestre) */}
+          <div id="sec-holistico" className="rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <p className="text-xs uppercase tracking-wide font-semibold text-slate-500">
+                🌱 Objetivo holístico · {areaActual.area}
+              </p>
+              {!areaActual.objetivoHolistico?.trim() && (
+                <span className="text-[11px] text-slate-400">
+                  Si lo dejas vacío, se usa el de nivel
+                </span>
+              )}
+            </div>
+            <textarea
+              value={areaActual.objetivoHolistico ?? ''}
+              onChange={(e) => actualizarArea({ objetivoHolistico: e.target.value })}
+              rows={4}
+              placeholder={OBJETIVOS_HOLISTICOS[datos.nivel] ?? 'Redacta el objetivo holístico…'}
+              className="w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+            <GuiaObjetivoHolistico
+              texto={areaActual.objetivoHolistico}
+              nivel={datos.nivel}
+              temas={temasDelArea}
+            />
+          </div>
+
           {/* Objetivo de aprendizaje del área activa */}
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div id="sec-objetivo" className="rounded-2xl border border-border bg-card p-4">
             <p className="text-xs uppercase tracking-wide font-semibold text-slate-500 mb-2">
               🎯 Objetivo de aprendizaje · {areaActual.area}
             </p>
@@ -399,7 +554,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
           </div>
 
           {/* Semanas del área activa */}
-          <div>
+          <div id="sec-semanas">
             <h3 className="text-sm font-semibold text-slate-700 mb-2 px-1">
               📅 Desarrollo por semanas
             </h3>
@@ -427,11 +582,13 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
 
       {/* Adaptaciones curriculares — nivel PDC (una sección para todo el plan) */}
       {pdc.areas.length > 0 && (
-        <AdaptacionesCurriculares
-          valor={pdc.adaptaciones}
-          onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
-          contenidosDelPlan={contenidosDelPlan}
-        />
+        <div id="sec-adaptaciones">
+          <AdaptacionesCurriculares
+            valor={pdc.adaptaciones}
+            onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
+            contenidosDelPlan={contenidosDelPlan}
+          />
+        </div>
       )}
 
       {/* Modal: agregar nueva área */}
@@ -467,6 +624,15 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
           </div>
         </div>
       </Modal>
+
+      {/* Modal: elegir temas del plan (1–3) */}
+      <SelectorTemas
+        open={selectorTemasAbierto}
+        onClose={() => setSelectorTemasAbierto(false)}
+        contexto={contexto}
+        seleccionadosIds={(areaActual?.temas ?? []).map((t) => t.id)}
+        onConfirmar={onConfirmarTemas}
+      />
 
       {/* Modal: elegir objetivo */}
       <SelectorObjetivo

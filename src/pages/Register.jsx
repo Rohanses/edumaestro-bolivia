@@ -5,6 +5,7 @@ import Logo from '../components/Logo.jsx'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
+import BotonGoogle from '../components/BotonGoogle.jsx'
 
 export default function Register() {
   const { signUp, verifySignupCode, resendSignupCode } = useAuth()
@@ -138,6 +139,13 @@ export default function Register() {
                   Crear cuenta
                 </Button>
               </form>
+
+              <div className="my-4 flex items-center gap-3">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-xs text-slate-400">o</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <BotonGoogle texto="Registrarme con Google" onError={setError} />
             </Card>
             <p className="mt-4 text-center text-sm text-slate-600">
               ¿Ya tienes cuenta?{' '}

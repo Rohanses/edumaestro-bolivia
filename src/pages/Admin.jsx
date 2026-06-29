@@ -15,10 +15,23 @@ import {
   crearAdaptacion,
   actualizarAdaptacion,
   eliminarAdaptacion,
+  PLANES_USUARIO,
+  fetchUsuarios,
+  actualizarPlanUsuario,
+  fetchComprobantes,
+  urlComprobante,
+  aprobarComprobante,
+  rechazarComprobante,
+  fetchConfigAdmin,
+  guardarConfig,
+  subirQR,
 } from '../lib/adminQueries.js'
+import { planEfectivo, formatoFecha } from '../lib/planes.js'
 
 const TABS = [
   { id: 'metricas', label: '📊 Métricas' },
+  { id: 'usuarios', label: '👥 Usuarios' },
+  { id: 'pagos', label: '💳 Pagos' },
   { id: 'moderacion', label: '🛡️ Moderación' },
   { id: 'adaptaciones', label: '♿ Adaptaciones' },
 ]
@@ -42,13 +55,13 @@ export default function Admin() {
         </p>
       </div>
 
-      <div className="flex gap-1 rounded-xl bg-surface p-1">
+      <div className="flex gap-1 overflow-x-auto rounded-xl bg-surface p-1">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${
+            className={`flex-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
               tab === t.id
                 ? 'bg-card text-primary shadow-sm'
                 : 'text-slate-500 hover:text-slate-700'
@@ -60,6 +73,8 @@ export default function Admin() {
       </div>
 
       {tab === 'metricas' && <Metricas />}
+      {tab === 'usuarios' && <Usuarios />}
+      {tab === 'pagos' && <Pagos />}
       {tab === 'moderacion' && <Moderacion />}
       {tab === 'adaptaciones' && <BancoAdaptaciones />}
     </div>
@@ -138,6 +153,448 @@ function Desglose({ titulo, datos }) {
         </ul>
       )}
     </Card>
+  )
+}
+
+// ── Gestión de usuarios ───────────────────────────────────────────────
+const PLAN_BADGE = { free: 'gray', pro: 'amber', institucional: 'blue' }
+
+function fechaMasMeses(meses) {
+  const d = new Date()
+  d.setMonth(d.getMonth() + Number(meses || 0))
+  return d.toISOString().slice(0, 10)
+}
+
+function Usuarios() {
+  const { toast } = useToast()
+  const [filas, setFilas] = useState(null)
+  const [filtro, setFiltro] = useState('')
+  const [error, setError] = useState('')
+  const [editando, setEditando] = useState(null) // {usuario, plan, meses}
+  const [guardando, setGuardando] = useState(false)
+
+  const cargar = (f = '') => {
+    setFilas(null)
+    fetchUsuarios(f)
+      .then(setFilas)
+      .catch((e) => setError(e.message))
+  }
+  useEffect(() => cargar(''), [])
+
+  const buscar = (e) => {
+    e.preventDefault()
+    cargar(filtro)
+  }
+
+  const abrir = (u) =>
+    setEditando({ usuario: u, plan: u.plan, meses: u.plan === 'free' ? 1 : 1 })
+
+  const guardar = async () => {
+    setGuardando(true)
+    try {
+      const { usuario, plan, meses } = editando
+      const plan_vence = plan === 'free' ? null : fechaMasMeses(meses)
+      await actualizarPlanUsuario(usuario.id, { plan, plan_vence })
+      toast(plan === 'free' ? 'Usuario pasado a Free' : `Plan ${plan} activo por ${meses} mes(es)`)
+      setEditando(null)
+      cargar(filtro)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  if (error) return <Card className="p-4 text-sm text-danger">Error: {error}</Card>
+
+  return (
+    <div className="space-y-3">
+      <form onSubmit={buscar} className="flex gap-2">
+        <Input
+          name="filtro"
+          value={filtro}
+          onChange={(e) => setFiltro(e.target.value)}
+          placeholder="Buscar por nombre o correo…"
+          className="flex-1"
+        />
+        <button
+          type="submit"
+          className="rounded-xl bg-primary px-4 text-sm font-medium text-white hover:bg-primary-dark"
+        >
+          Buscar
+        </button>
+      </form>
+
+      {!filas ? (
+        <Card className="p-4 text-sm text-slate-500">Cargando usuarios…</Card>
+      ) : filas.length === 0 ? (
+        <Card className="p-6 text-center text-sm text-slate-500">Sin usuarios.</Card>
+      ) : (
+        <>
+          <p className="text-xs text-slate-500">{filas.length} usuarios</p>
+          {filas.map((u) => {
+            const ef = planEfectivo(u)
+            const vencido = u.plan !== 'free' && ef === 'free'
+            return (
+              <Card key={u.id} className="p-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-800 truncate">
+                    {u.nombre_completo || 'Sin nombre'}
+                  </p>
+                  <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <Badge variant={PLAN_BADGE[ef]}>{ef}</Badge>
+                    {u.rol !== 'docente' && (
+                      <span className="text-[10px] font-semibold uppercase text-primary">
+                        {u.rol}
+                      </span>
+                    )}
+                    {u.plan_vence && (
+                      <span className={`text-[11px] ${vencido ? 'text-danger' : 'text-slate-400'}`}>
+                        {vencido ? 'venció' : 'vence'} {formatoFecha(u.plan_vence)}
+                      </span>
+                    )}
+                    <span className="text-[11px] text-slate-400">
+                      · alta {formatoFecha(u.created_at?.slice(0, 10))}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => abrir(u)}
+                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                >
+                  Cambiar plan
+                </button>
+              </Card>
+            )
+          })}
+        </>
+      )}
+
+      <Modal
+        open={!!editando}
+        onClose={() => setEditando(null)}
+        title={editando ? `Plan de ${editando.usuario.nombre_completo || editando.usuario.email}` : ''}
+      >
+        {editando && (
+          <div className="space-y-3">
+            <Select
+              label="Plan"
+              name="plan"
+              value={editando.plan}
+              onChange={(e) => setEditando({ ...editando, plan: e.target.value })}
+            >
+              {PLANES_USUARIO.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </Select>
+            {editando.plan !== 'free' && (
+              <>
+                <Input
+                  label="Meses de vigencia (desde hoy)"
+                  name="meses"
+                  type="number"
+                  min={1}
+                  max={12}
+                  value={editando.meses}
+                  onChange={(e) => setEditando({ ...editando, meses: e.target.value })}
+                />
+                <p className="text-xs text-slate-500">
+                  Vencerá el <strong>{formatoFecha(fechaMasMeses(editando.meses))}</strong>.
+                </p>
+              </>
+            )}
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditando(null)}
+                className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-slate-600"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={guardar}
+                disabled={guardando}
+                className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+              >
+                {guardando ? 'Guardando…' : 'Guardar'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  )
+}
+
+// ── Pagos: revisión de comprobantes + configuración del QR ─────────────
+function Pagos() {
+  const [vista, setVista] = useState('comprobantes') // 'comprobantes' | 'config'
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-1 rounded-xl bg-surface p-1">
+        {[
+          { id: 'comprobantes', label: 'Comprobantes' },
+          { id: 'config', label: 'QR e instrucciones' },
+        ].map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            onClick={() => setVista(v.id)}
+            className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors ${
+              vista === v.id ? 'bg-card text-primary shadow-sm' : 'text-slate-500'
+            }`}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+      {vista === 'comprobantes' ? <Comprobantes /> : <ConfigPago />}
+    </div>
+  )
+}
+
+function Comprobantes() {
+  const { toast, confirmar } = useToast()
+  const [estado, setEstado] = useState('pendiente')
+  const [filas, setFilas] = useState(null)
+  const [error, setError] = useState('')
+  const [verImg, setVerImg] = useState(null) // url firmada
+  const [procesando, setProcesando] = useState(null) // id en curso
+
+  const cargar = () => {
+    setFilas(null)
+    fetchComprobantes(estado)
+      .then(setFilas)
+      .catch((e) => setError(e.message))
+  }
+  useEffect(cargar, [estado])
+
+  const abrirImagen = async (path) => {
+    try {
+      setVerImg(await urlComprobante(path))
+    } catch (e) {
+      toast(e.message, 'error')
+    }
+  }
+
+  const aprobar = async (c) => {
+    const ok = await confirmar({
+      titulo: 'Aprobar pago',
+      mensaje: `Activar Pro por ${c.meses} mes(es) a ${c.usuario?.nombre_completo || c.usuario?.email}.`,
+      textoConfirmar: 'Aprobar',
+    })
+    if (!ok) return
+    setProcesando(c.id)
+    try {
+      await aprobarComprobante(c.id)
+      toast('Pro activado ✓')
+      cargar()
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setProcesando(null)
+    }
+  }
+
+  const rechazar = async (c) => {
+    const ok = await confirmar({
+      titulo: 'Rechazar comprobante',
+      mensaje: '¿Rechazar este comprobante? El docente verá que fue rechazado.',
+      textoConfirmar: 'Rechazar',
+      peligro: true,
+    })
+    if (!ok) return
+    setProcesando(c.id)
+    try {
+      await rechazarComprobante(c.id, '')
+      toast('Comprobante rechazado')
+      cargar()
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setProcesando(null)
+    }
+  }
+
+  if (error) return <Card className="p-4 text-sm text-danger">Error: {error}</Card>
+
+  return (
+    <div className="space-y-3">
+      <Select label="" name="estado" value={estado} onChange={(e) => setEstado(e.target.value)}>
+        <option value="pendiente">Pendientes</option>
+        <option value="aprobado">Aprobados</option>
+        <option value="rechazado">Rechazados</option>
+      </Select>
+
+      {!filas ? (
+        <Card className="p-4 text-sm text-slate-500">Cargando…</Card>
+      ) : filas.length === 0 ? (
+        <Card className="p-6 text-center text-sm text-slate-500">
+          {estado === 'pendiente' ? '✅ Sin comprobantes pendientes.' : 'Nada por aquí.'}
+        </Card>
+      ) : (
+        filas.map((c) => (
+          <Card key={c.id} className="p-4 space-y-2">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-slate-800 truncate">
+                  {c.usuario?.nombre_completo || 'Sin nombre'}
+                </p>
+                <p className="text-xs text-slate-500 truncate">{c.usuario?.email}</p>
+              </div>
+              <Badge variant="blue" className="shrink-0">
+                {c.meses} mes(es)
+              </Badge>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              {c.monto != null && <span>Bs. {c.monto}</span>}
+              <span>· {formatoFecha(c.created_at?.slice(0, 10))}</span>
+              <button
+                type="button"
+                onClick={() => abrirImagen(c.imagen_path)}
+                className="font-medium text-primary hover:underline"
+              >
+                Ver comprobante
+              </button>
+            </div>
+            {c.nota && <p className="text-xs text-slate-500 italic">“{c.nota}”</p>}
+            {estado === 'pendiente' && (
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={procesando === c.id}
+                  onClick={() => rechazar(c)}
+                  className="flex-1 rounded-xl border border-border py-2 text-sm font-medium text-danger disabled:opacity-60"
+                >
+                  Rechazar
+                </button>
+                <button
+                  type="button"
+                  disabled={procesando === c.id}
+                  onClick={() => aprobar(c)}
+                  className="flex-1 rounded-xl bg-primary py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+                >
+                  {procesando === c.id ? '…' : 'Aprobar y activar Pro'}
+                </button>
+              </div>
+            )}
+          </Card>
+        ))
+      )}
+
+      <Modal open={!!verImg} onClose={() => setVerImg(null)} title="Comprobante de pago">
+        {verImg && (
+          <img src={verImg} alt="Comprobante" className="w-full rounded-xl" />
+        )}
+      </Modal>
+    </div>
+  )
+}
+
+function ConfigPago() {
+  const { toast } = useToast()
+  const [cfg, setCfg] = useState(null)
+  const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  const [subiendo, setSubiendo] = useState(false)
+
+  useEffect(() => {
+    fetchConfigAdmin()
+      .then(setCfg)
+      .catch((e) => setError(e.message))
+  }, [])
+
+  const guardar = async () => {
+    setGuardando(true)
+    try {
+      await guardarConfig('pro_precio_mes', String(cfg.pro_precio_mes ?? ''))
+      await guardarConfig('pro_instrucciones', cfg.pro_instrucciones ?? '')
+      toast('Configuración guardada')
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const onQR = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setSubiendo(true)
+    try {
+      await subirQR(file)
+      setCfg(await fetchConfigAdmin())
+      toast('QR actualizado')
+    } catch (err) {
+      toast(err.message, 'error')
+    } finally {
+      setSubiendo(false)
+    }
+  }
+
+  if (error) return <Card className="p-4 text-sm text-danger">Error: {error}</Card>
+  if (!cfg) return <Card className="p-4 text-sm text-slate-500">Cargando…</Card>
+
+  return (
+    <div className="space-y-3">
+      <Card className="p-4 space-y-3">
+        <p className="text-sm font-semibold text-slate-700">QR de pago</p>
+        {cfg.pro_qr_path && (
+          <img
+            src={
+              // ruta pública del bucket; se reconstruye igual que en pagosQueries
+              `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/publico/${cfg.pro_qr_path}`
+            }
+            alt="QR de pago"
+            className="mx-auto h-44 w-44 rounded-xl object-contain border border-border"
+          />
+        )}
+        <label className="block">
+          <span className="text-xs text-slate-500">Subir/reemplazar imagen del QR</span>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={onQR}
+            disabled={subiendo}
+            className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-white"
+          />
+        </label>
+      </Card>
+
+      <Card className="p-4 space-y-3">
+        <Input
+          label="Precio por mes (Bs.)"
+          name="precio"
+          type="number"
+          value={cfg.pro_precio_mes ?? ''}
+          onChange={(e) => setCfg({ ...cfg, pro_precio_mes: e.target.value })}
+        />
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            Instrucciones para el docente
+          </label>
+          <textarea
+            className={TEXTAREA_CLS}
+            rows={4}
+            value={cfg.pro_instrucciones ?? ''}
+            onChange={(e) => setCfg({ ...cfg, pro_instrucciones: e.target.value })}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={guardar}
+          disabled={guardando}
+          className="w-full rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+        >
+          {guardando ? 'Guardando…' : 'Guardar'}
+        </button>
+      </Card>
+    </div>
   )
 }
 

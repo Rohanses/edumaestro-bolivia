@@ -1,4 +1,5 @@
 import { supabase, authReady } from './supabase.js'
+import { repartirSemanas, construirSemanas } from './planificadorTemas.js'
 
 /**
  * Queries al catálogo SEP en Supabase.
@@ -17,6 +18,31 @@ export async function fetchObjetivosAprendizaje({ nivel, area, grado, trimestre 
     .order('variante', { ascending: true })
   if (error) throw error
   return data ?? []
+}
+
+/**
+ * Objetivo holístico del contexto (nivel, área, grado, trimestre).
+ * Hay como mucho 1 fila por contexto (índice único). Devuelve el texto o
+ * null si el catálogo todavía no lo tiene — la UI cae al texto de nivel.
+ */
+export async function fetchObjetivoHolistico({ nivel, area, grado, trimestre }) {
+  await authReady
+  const { data, error } = await supabase
+    .from('cat_objetivos_holisticos')
+    .select('id, texto')
+    .eq('nivel', nivel)
+    .eq('area', area)
+    .eq('grado', grado)
+    .eq('trimestre', trimestre)
+    .maybeSingle()
+  // Degradación elegante: es una mejora opcional. Si la tabla aún no existe
+  // (migración no aplicada) o falla la consulta, devolvemos null y la UI cae
+  // al objetivo holístico de nivel — sin romper el autocompletar.
+  if (error) {
+    console.warn('Objetivo holístico no disponible (se usará el de nivel):', error.message)
+    return null
+  }
+  return data ?? null
 }
 
 export async function fetchContenidos({ nivel, area, grado, trimestre }) {
@@ -178,6 +204,55 @@ export async function fetchSecuenciaCompleta(secuencia) {
   }
 }
 
+/** Elige las mejores secuencias DISTINTAS de un contenido (oficial o comunidad
+ * recomendada), hasta `cantidad`, ya resueltas (completas). */
+async function mejoresSecuencias(contenidoId, cantidad) {
+  if (cantidad <= 0) return []
+  const todas = await fetchSecuenciasPorContenido(contenidoId)
+  const elegibles = todas.filter(
+    (s) => s.origen === 'oficial' || (s.origen === 'comunidad' && s.estado_comunidad === 'recomendada'),
+  )
+  const fuente = (elegibles.length > 0 ? elegibles : todas).slice(0, cantidad)
+  return Promise.all(fuente.map((s) => fetchSecuenciaCompleta(s)))
+}
+
+/**
+ * Auto-completa un área a partir de los TEMAS elegidos por el docente (1–3
+ * contenidos del catálogo). Reparte las semanas proporcional a los períodos
+ * sugeridos y llena cada una con las mejores secuencias distintas del tema.
+ *
+ * @param contexto { nivel, area, grado, trimestre }
+ * @param temas    [{ id, titulo, descripcion, periodos_sugeridos }]
+ * @returns { area, objetivo, objetivoHolistico, semanas } o null si no hay temas
+ */
+export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, temas) {
+  const lista = (temas ?? []).filter((t) => t?.id)
+  if (lista.length === 0) return null
+  const ctx = { nivel, area, grado, trimestre }
+
+  const [objetivos, holistico] = await Promise.all([
+    fetchObjetivosAprendizaje(ctx),
+    fetchObjetivoHolistico(ctx),
+  ])
+
+  // Cuántas semanas recibe cada tema (para no traer secuencias de más).
+  const counts = repartirSemanas(lista, 4)
+  const planTemas = await Promise.all(
+    lista.map(async (t, i) => ({
+      contenido: { id: t.id, titulo: t.titulo, descripcion: t.descripcion },
+      secuencias: await mejoresSecuencias(t.id, counts[i]),
+      periodos: t.periodos_sugeridos ?? null,
+    })),
+  )
+
+  return {
+    area,
+    objetivo: objetivos[0] ?? null,
+    objetivoHolistico: holistico?.texto ?? null,
+    semanas: construirSemanas(planTemas, 4),
+  }
+}
+
 /** Incrementa el contador uso_count cuando el docente confirma una secuencia. */
 export async function registrarUsoSecuencia(secuenciaId) {
   const { error } = await supabase.rpc('incrementar_uso_secuencia', {
@@ -198,9 +273,10 @@ export async function registrarUsoSecuencia(secuenciaId) {
  */
 export async function autoCompletarArea({ nivel, area, grado, trimestre }) {
   const ctx = { nivel, area, grado, trimestre }
-  const [objetivos, contenidos] = await Promise.all([
+  const [objetivos, contenidos, holistico] = await Promise.all([
     fetchObjetivosAprendizaje(ctx),
     fetchContenidos(ctx),
+    fetchObjetivoHolistico(ctx),
   ])
   if (contenidos.length === 0) return null
 
@@ -240,6 +316,7 @@ export async function autoCompletarArea({ nivel, area, grado, trimestre }) {
   return {
     area,
     objetivo: objetivos[0] ?? null,
+    objetivoHolistico: holistico?.texto ?? null,
     semanas,
   }
 }

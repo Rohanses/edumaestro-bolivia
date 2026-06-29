@@ -18,6 +18,74 @@ export const FORMATOS = {
   cotejo: { etiqueta: 'Lista de cotejo', escala: VALORACION_COTEJO },
 }
 
+// ── Ponderación oficial 2026 (RM 0001/2026, Art. 29) ────────────────
+// El maestro valora Ser/Saber/Hacer (95) y la autoevaluación aporta 5. Total 100.
+export const PONDERACION_2026 = [
+  { key: 'ser', etiqueta: 'Ser', puntos: 10 },
+  { key: 'saber', etiqueta: 'Saber', puntos: 45 },
+  { key: 'hacer', etiqueta: 'Hacer', puntos: 40 },
+  { key: 'autoevaluacion', etiqueta: 'Autoevaluación', puntos: 5 },
+]
+export const PUNTOS_TOTALES = PONDERACION_2026.reduce((a, d) => a + d.puntos, 0)
+export const puntosDe = (key) => PONDERACION_2026.find((d) => d.key === key)?.puntos ?? null
+
+// ── Autoevaluación del estudiante (Reglamento Art. 29-V) ────────────
+// Orientada a las dimensiones SER y DECIDIR, paralela al trimestre, vale 5 pts.
+export const ESCALA_AUTOEVAL = ['Siempre', 'A veces', 'Aún no']
+export const AUTOEVALUACION_INDICADORES = {
+  ser: [
+    'Practico el respeto, la responsabilidad y la solidaridad.',
+    'Cuido los materiales y a mis compañeros como bienes de la comunidad.',
+    'Demuestro mis valores y espiritualidad en la convivencia.',
+  ],
+  decidir: [
+    'Participo y aporto en las actividades de mi comunidad.',
+    'Pienso de forma crítica y propongo mejoras a mi realidad.',
+    'Tomo decisiones con responsabilidad y sentido comunitario.',
+  ],
+}
+
+/** Filas del instrumento de autoevaluación (Ser + Decidir) con la escala. */
+export function indicadoresAutoevaluacion() {
+  return [
+    ...AUTOEVALUACION_INDICADORES.ser.map((texto) => ({ dimension: 'Ser', texto })),
+    ...AUTOEVALUACION_INDICADORES.decidir.map((texto) => ({ dimension: 'Decidir', texto })),
+  ]
+}
+
+// ── Evaluación diagnóstica de inicio (formato 2026) ─────────────────
+export const INSTRUMENTOS_DIAGNOSTICOS = [
+  'Observación',
+  'Cuestionario',
+  'Entrevista',
+  'Prueba escrita',
+]
+const DIAGNOSTICO_TEXTOS = {
+  justificacion:
+    'Identifica los saberes y conocimientos previos del grupo para ajustar la planificación a su punto de partida real, y prever las adaptaciones necesarias según las características y necesidades de las y los estudiantes.',
+  objetivo:
+    'Analizar la situación de cada estudiante respecto a los saberes y conocimientos que posee antes de iniciar el proceso de enseñanza y aprendizaje, para conocer los puntos de partida y adecuar los procesos.',
+}
+
+/**
+ * Arma el plan de evaluación diagnóstica de inicio a partir del PDC: por cada
+ * área del plan genera una fila (capacidad a diagnosticar = sus temas u objetivo)
+ * con el campo/área de saberes y un instrumento sugerido.
+ */
+export function planDiagnostico(pdc) {
+  const areas = areasDePDC(pdc)
+  const filas = areas.map((a, i) => {
+    const temas = (a.temas ?? []).map((t) => t.titulo).filter(Boolean)
+    const capacidad = temas.length > 0 ? temas.join('; ') : a.objetivoAprendizaje || a.area
+    return {
+      capacidad,
+      area: a.area,
+      instrumento: INSTRUMENTOS_DIAGNOSTICOS[i % INSTRUMENTOS_DIAGNOSTICOS.length],
+    }
+  })
+  return { ...DIAGNOSTICO_TEXTOS, filas }
+}
+
 const criteriosVacios = () => ({ ser: [], saber: [], hacer: [] })
 
 /**
@@ -31,9 +99,17 @@ export function areasDePDC(pdc) {
     (Array.isArray(pdc.areas) && pdc.areas.length > 0 && pdc.areas) ||
     null
   if (fuente) {
-    return fuente.map((a) => ({ area: a.area ?? '', criterios: a.criterios ?? criteriosVacios() }))
+    // Spread para preservar campos extra (temas, objetivoAprendizaje) que usa el
+    // diagnóstico; area y criterios quedan garantizados con defaults.
+    return fuente.map((a) => ({ ...a, area: a.area ?? '', criterios: a.criterios ?? criteriosVacios() }))
   }
-  return [{ area: pdc.area ?? '', criterios: pdc.criterios ?? criteriosVacios() }]
+  return [
+    {
+      area: pdc.area ?? '',
+      objetivoAprendizaje: pdc.objetivoAprendizaje,
+      criterios: pdc.criterios ?? criteriosVacios(),
+    },
+  ]
 }
 
 /** Aplana los criterios de un área en filas [{ dimension, texto }] (los indicadores). */

@@ -13,7 +13,16 @@ import {
   WidthType,
 } from 'docx'
 import { OBJETIVOS_HOLISTICOS, ENCABEZADOS_NIVEL } from '../constants/sep.js'
-import { areasDePDC, DIMENSIONES, FORMATOS } from './evaluacion.js'
+import {
+  areasDePDC,
+  DIMENSIONES,
+  FORMATOS,
+  PONDERACION_2026,
+  PUNTOS_TOTALES,
+  ESCALA_AUTOEVAL,
+  indicadoresAutoevaluacion,
+  planDiagnostico,
+} from './evaluacion.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PARSER — convierte el texto crudo de Claude (formato === SECCIÓN ===)
@@ -298,25 +307,28 @@ function tablaPrincipal(d) {
     filas.push(new TableRow({ children: celdas }))
   }
 
-  // Última fila: nota de adaptaciones curriculares (colspan 6, gris claro)
-  filas.push(
-    new TableRow({
-      children: [
-        celda({
-          children: [
-            parrafo(
-              'Adaptaciones curriculares: (Estudiantes con: dificultades en el aprendizaje generales y específicos, o ritmos de aprendizaje distinto y otros)',
-              { bold: true },
-            ),
-            ...parrafosMulti(d.adaptaciones?.general || ''),
-          ],
-          width: ANCHO_TABLA,
-          colSpan: 6,
-          fill: GRIS_CLARO,
-        }),
-      ],
-    }),
-  )
+  // Última fila: nota de adaptaciones curriculares (colspan 6, gris claro).
+  // Es única del plan → solo se incluye cuando _incluirAdaptacion no es false.
+  if (d._incluirAdaptacion !== false) {
+    filas.push(
+      new TableRow({
+        children: [
+          celda({
+            children: [
+              parrafo(
+                'Adaptaciones curriculares: (Estudiantes con: dificultades en el aprendizaje generales y específicos, o ritmos de aprendizaje distinto y otros)',
+                { bold: true },
+              ),
+              ...parrafosMulti(d.adaptaciones?.general || ''),
+            ],
+            width: ANCHO_TABLA,
+            colSpan: 6,
+            fill: GRIS_CLARO,
+          }),
+        ],
+      }),
+    )
+  }
 
   return new Table({
     width: { size: ANCHO_TABLA, type: WidthType.DXA },
@@ -468,6 +480,7 @@ export async function generarYDescargarDocx(datos) {
           {
             area: d.area,
             objetivoAprendizaje: d.objetivoAprendizaje,
+            objetivoHolistico: d.objetivoHolistico,
             semanas: d.semanas,
             criterios: d.criterios,
           },
@@ -489,12 +502,30 @@ export async function generarYDescargarDocx(datos) {
     tablaDatosReferenciales(d),
     parrafo(''),
     parrafo('2. Desarrollo', { bold: true, size: 20 }),
-    parrafo('Objetivo holístico de nivel', { bold: true }),
-    parrafo(objetivoHolistico, { size: 18 }),
-    parrafo(''),
   ]
 
-  // Una tabla principal por área (con encabezado del nombre del área cuando hay >1)
+  // Objetivo holístico POR ÁREA, pero sin repetir: si todas las áreas comparten
+  // el mismo (caso típico: caen al de nivel), se imprime UNA sola vez arriba; si
+  // alguna difiere, se imprime dentro de cada área.
+  const holisticoDeArea = (a) => a.objetivoHolistico?.trim() || objetivoHolistico
+  const distintos = [...new Set(areasParaTabla.map(holisticoDeArea).filter(Boolean))]
+  const holisticoUnico = distintos.length <= 1
+  if (holisticoUnico) {
+    hijos.push(
+      parrafo('Objetivo holístico', { bold: true }),
+      parrafo(distintos[0] || objetivoHolistico, { size: 18 }),
+      parrafo(''),
+    )
+  }
+
+  // La nota de adaptaciones generales es única del plan: va en la PRIMERA área
+  // con contenido (no en una área vacía que el docente haya agregado sin llenar).
+  const areaTieneContenido = (a) =>
+    Boolean(a.objetivoAprendizaje?.trim()) ||
+    (a.semanas ?? []).some((s) => s?.contenido?.trim() || s?.momentos?.trim())
+  const idxNotaAdapt = Math.max(0, areasParaTabla.findIndex(areaTieneContenido))
+
+  // Una tabla principal por área (con encabezado del nombre del área cuando hay >1).
   areasParaTabla.forEach((a, i) => {
     if (areasParaTabla.length > 1) {
       hijos.push(
@@ -504,12 +535,21 @@ export async function generarYDescargarDocx(datos) {
         }),
       )
     }
+    if (!holisticoUnico) {
+      hijos.push(
+        parrafo('Objetivo holístico', { bold: true }),
+        parrafo(holisticoDeArea(a), { size: 18 }),
+        parrafo(''),
+      )
+    }
     hijos.push(
       tablaPrincipal({
         ...d,
         objetivoAprendizaje: a.objetivoAprendizaje,
         semanas: a.semanas,
         criterios: a.criterios,
+        // La nota de adaptaciones generales va una sola vez (primera área con contenido).
+        _incluirAdaptacion: i === idxNotaAdapt,
       }),
     )
     hijos.push(parrafo(''))
@@ -550,6 +590,68 @@ export async function generarYDescargarDocx(datos) {
 // ─────────────────────────────────────────────────────────────────────────────
 // INSTRUMENTO DE EVALUACIÓN derivado del PDC (rúbrica o lista de cotejo)
 // ─────────────────────────────────────────────────────────────────────────────
+
+const limpiarNombre = (s) =>
+  String(s || '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+function documentoA4(hijos) {
+  return new Document({
+    styles: { default: { document: { run: { font: 'Arial', size: 18 } } } },
+    sections: [
+      {
+        properties: {
+          page: {
+            size: { width: 11906, height: 16838 },
+            margin: { top: 720, right: 720, bottom: 720, left: 720 },
+          },
+        },
+        children: hijos,
+      },
+    ],
+  })
+}
+
+async function descargarDocx(doc, nombre) {
+  const blob = await Packer.toBlob(doc)
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nombre
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+}
+
+/** Banda de ponderación oficial 2026 (Ser 10 · Saber 45 · Hacer 40 · Autoeval 5 = 100). */
+function tablaPonderacion() {
+  const cols = [...PONDERACION_2026, { etiqueta: 'Total', puntos: PUNTOS_TOTALES }]
+  const ancho = Math.floor(ANCHO_TABLA / cols.length)
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    columnWidths: cols.map(() => ancho),
+    borders: BORDES_TABLA,
+    rows: [
+      new TableRow({
+        tableHeader: true,
+        children: cols.map((c) => celdaEncabezado(c.etiqueta, ancho)),
+      }),
+      new TableRow({
+        children: cols.map((c) =>
+          celda({
+            children: [parrafo(String(c.puntos), { bold: true, align: AlignmentType.CENTER })],
+            width: ancho,
+            vAlign: VerticalAlign.CENTER,
+          }),
+        ),
+      }),
+    ],
+  })
+}
 
 function tablaEvaluacion(area, formato) {
   const cfg = FORMATOS[formato] ?? FORMATOS.rubrica
@@ -628,6 +730,13 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
       { bold: true },
     ),
     parrafo(''),
+    parrafo('Ponderación oficial 2026 (RM N° 0001/2026)', { bold: true, size: 18 }),
+    tablaPonderacion(),
+    parrafo('La autoevaluación (Ser y Decidir) se valora en su propio instrumento.', {
+      italics: true,
+      size: 16,
+    }),
+    parrafo(''),
   ]
 
   areas.forEach((a) => {
@@ -642,36 +751,156 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
     parrafo(`Escala de valoración: ${cfg.escala.join(' · ')}.`, { italics: true, size: 16 }),
   )
 
-  const doc = new Document({
-    styles: { default: { document: { run: { font: 'Arial', size: 18 } } } },
-    sections: [
-      {
-        properties: {
-          page: {
-            size: { width: 11906, height: 16838 },
-            margin: { top: 720, right: 720, bottom: 720, left: 720 },
-          },
-        },
-        children: hijos,
-      },
-    ],
+  const nombre = `Evaluacion_${limpiarNombre(cfg.etiqueta)}_${limpiarNombre(d.area || areas[0]?.area)}_${limpiarNombre(d.grado)}_T${d.trimestre || ''}.docx`
+  await descargarDocx(documentoA4(hijos), nombre)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUTOEVALUACIÓN del estudiante (Ser + Decidir, 5 pts) — Reglamento Art. 29
+// ─────────────────────────────────────────────────────────────────────────────
+
+function tablaAutoevaluacion() {
+  const anchoDim = 1400
+  const anchoInd = 5400
+  const anchoEscala = Math.floor((ANCHO_TABLA - anchoDim - anchoInd) / ESCALA_AUTOEVAL.length)
+  const anchos = [anchoDim, anchoInd, ...ESCALA_AUTOEVAL.map(() => anchoEscala)]
+  const filas = [
+    new TableRow({
+      tableHeader: true,
+      children: [
+        celdaEncabezado('Dimensión', anchos[0]),
+        celdaEncabezado('Me evalúo: ¿cómo lo hago?', anchos[1]),
+        ...ESCALA_AUTOEVAL.map((e, i) => celdaEncabezado(e, anchos[2 + i])),
+      ],
+    }),
+  ]
+  const filasPorDim = indicadoresAutoevaluacion()
+  ;['Ser', 'Decidir'].forEach((dim) => {
+    const items = filasPorDim.filter((f) => f.dimension === dim)
+    items.forEach((row, idx) => {
+      const celdas = []
+      if (idx === 0) {
+        celdas.push(
+          celda({
+            children: [parrafo(dim, { bold: true })],
+            width: anchos[0],
+            rowSpan: items.length,
+            fill: AZUL_CLARO,
+            vAlign: VerticalAlign.CENTER,
+          }),
+        )
+      }
+      celdas.push(celda({ children: parrafosMulti(row.texto), width: anchos[1] }))
+      ESCALA_AUTOEVAL.forEach((_, i) =>
+        celdas.push(celda({ children: [parrafo('')], width: anchos[2 + i] })),
+      )
+      filas.push(new TableRow({ children: celdas }))
+    })
   })
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    columnWidths: anchos,
+    borders: BORDES_TABLA,
+    rows: filas,
+  })
+}
 
-  const limpiar = (s) =>
-    String(s || '')
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[^a-zA-Z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-  const nombre = `Evaluacion_${limpiar(cfg.etiqueta)}_${limpiar(d.area || areas[0]?.area)}_${limpiar(d.grado)}_T${d.trimestre || ''}.docx`
+/** Genera y descarga la ficha de autoevaluación del estudiante (.docx). */
+export async function generarYDescargarAutoevaluacion(datos) {
+  const d = datos
+  const hijos = [
+    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', { bold: true, size: 24, align: AlignmentType.CENTER }),
+    parrafo('AUTOEVALUACIÓN DEL ESTUDIANTE', { bold: true, size: 22, align: AlignmentType.CENTER }),
+    parrafo('Dimensiones Ser y Decidir · vale 5 puntos · paralela al trimestre', {
+      size: 18,
+      align: AlignmentType.CENTER,
+    }),
+    parrafo(''),
+    parrafo(
+      `${d.nivel || ''} · ${d.grado || ''}${d.trimestre ? ` · ${d.trimestre}° trimestre` : ''}`,
+      { bold: true },
+    ),
+    parrafo('Estudiante: ______________________________________', { size: 18 }),
+    parrafo(''),
+    parrafo('Marca con honestidad. Es un referente para tu maestra o maestro.', {
+      italics: true,
+      size: 16,
+    }),
+    parrafo(''),
+    tablaAutoevaluacion(),
+    parrafo(''),
+    parrafo(`Escala: ${ESCALA_AUTOEVAL.join(' · ')}.`, { italics: true, size: 16 }),
+  ]
+  const nombre = `Autoevaluacion_${limpiarNombre(d.grado)}_T${d.trimestre || ''}.docx`
+  await descargarDocx(documentoA4(hijos), nombre)
+}
 
-  const blob = await Packer.toBlob(doc)
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nombre
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  URL.revokeObjectURL(url)
+// ─────────────────────────────────────────────────────────────────────────────
+// EVALUACIÓN DIAGNÓSTICA de inicio (formato 2026)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function tablaDiagnostico(filas) {
+  const anchoCap = 5200
+  const anchoArea = 3200
+  const anchoInst = ANCHO_TABLA - anchoCap - anchoArea
+  const anchos = [anchoCap, anchoArea, anchoInst]
+  const rows = [
+    new TableRow({
+      tableHeader: true,
+      children: [
+        celdaEncabezado('Capacidades, cualidades y potencialidades', anchos[0]),
+        celdaEncabezado('Campo y área de saberes', anchos[1]),
+        celdaEncabezado('Instrumento', anchos[2]),
+      ],
+    }),
+    ...filas.map(
+      (f) =>
+        new TableRow({
+          children: [
+            celda({ children: parrafosMulti(f.capacidad), width: anchos[0] }),
+            celda({ children: [parrafo(f.area || '')], width: anchos[1] }),
+            celda({ children: [parrafo(f.instrumento || '')], width: anchos[2] }),
+          ],
+        }),
+    ),
+  ]
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    columnWidths: anchos,
+    borders: BORDES_TABLA,
+    rows,
+  })
+}
+
+/** Genera y descarga el plan de evaluación diagnóstica de inicio (.docx). */
+export async function generarYDescargarDiagnostico(datos) {
+  const d = datos
+  const plan = planDiagnostico(d)
+  const cualitativa = d.nivel === 'Inicial'
+  const hijos = [
+    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', { bold: true, size: 24, align: AlignmentType.CENTER }),
+    parrafo('EVALUACIÓN DIAGNÓSTICA', { bold: true, size: 22, align: AlignmentType.CENTER }),
+    parrafo('Evaluación de inicio de gestión', { size: 18, align: AlignmentType.CENTER }),
+    parrafo(''),
+    parrafo('1. Datos referenciales', { bold: true, size: 20 }),
+    tablaDatosReferenciales(d),
+    parrafo(''),
+    parrafo('2. Justificación', { bold: true, size: 20 }),
+    ...parrafosMulti(plan.justificacion),
+    parrafo(''),
+    parrafo('3. Objetivo', { bold: true, size: 20 }),
+    ...parrafosMulti(plan.objetivo),
+    parrafo(''),
+    parrafo('4. Desarrollo del plan', { bold: true, size: 20 }),
+    tablaDiagnostico(plan.filas),
+    parrafo(''),
+    parrafo(
+      cualitativa
+        ? 'En Educación Inicial la valoración es cualitativa.'
+        : 'Resultados: insumo para ajustar la planificación y prever adaptaciones.',
+      { italics: true, size: 16 },
+    ),
+  ]
+  const nombre = `Diagnostico_${limpiarNombre(d.area || plan.filas[0]?.area)}_${limpiarNombre(d.grado)}.docx`
+  await descargarDocx(documentoA4(hijos), nombre)
 }

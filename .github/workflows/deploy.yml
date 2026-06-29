@@ -1,0 +1,45 @@
+name: Desplegar a Hostinger
+
+# Cada push a main: compila la app y sube el dist/ a Hostinger por FTP.
+# También se puede lanzar a mano desde la pestaña Actions (workflow_dispatch).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar (Vite)
+        run: npm run build
+        env:
+          # Valores públicos del cliente (la publishable key se incluye en el
+          # bundle de todas formas; RLS protege los datos). No son secretos.
+          VITE_SUPABASE_URL: https://rxoytgfxibpdzdxgynkb.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_hilF-t5iOUxLf2jQ1HE4tw_aiHM6fFk
+
+      - name: Subir a Hostinger por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          # Sube SOLO el contenido compilado.
+          local-dir: ./dist/
+          # Carpeta web en Hostinger. Si tu cuenta FTP ya apunta dentro de
+          # public_html, cámbialo a "./". Si los archivos terminan en el lugar
+          # equivocado, ese es el ajuste a tocar.
+          server-dir: ./public_html/

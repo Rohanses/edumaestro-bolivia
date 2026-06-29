@@ -29,6 +29,17 @@ export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar }) {
         },
       ]
   const objetivoHolistico = datos.objetivoHolistico?.trim() || ''
+  // Holístico sin repetir: si todas las áreas comparten el mismo, va una vez arriba.
+  const distintosHolisticos = [
+    ...new Set(areas.map((a) => a.objetivoHolistico?.trim() || objetivoHolistico).filter(Boolean)),
+  ]
+  const holisticoUnico = distintosHolisticos.length <= 1
+  // La nota de adaptaciones generales es única del plan: va en la PRIMERA área con
+  // contenido (no en una área vacía agregada sin llenar).
+  const areaTieneContenido = (a) =>
+    Boolean(a.objetivoAprendizaje?.trim()) ||
+    (a.semanas ?? []).some((s) => s?.contenido?.trim() || s?.momentos?.trim())
+  const idxNotaAdapt = Math.max(0, areas.findIndex(areaTieneContenido))
   const adaptGeneral = datos.adaptaciones?.general?.trim() || ''
   const adaptSignificativas = (datos.adaptaciones?.significativas ?? []).filter(
     (e) => e && (e.contenido || e.tipo || e.adaptacion || e.criterio),
@@ -146,8 +157,15 @@ export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar }) {
           </table>
 
           <p className="font-bold mb-1">2. Desarrollo</p>
-          <p className="font-semibold mb-1">Objetivo holístico de nivel</p>
-          <p className="mb-4 text-justify whitespace-pre-line">{objetivoHolistico}</p>
+
+          {holisticoUnico && (
+            <>
+              <p className="font-semibold mb-1">Objetivo holístico</p>
+              <p className="mb-3 text-justify whitespace-pre-line">
+                {distintosHolisticos[0] || objetivoHolistico}
+              </p>
+            </>
+          )}
 
           {areas.map((a, idx) => (
             <div key={idx} className="mb-5">
@@ -156,7 +174,19 @@ export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar }) {
                   Área de saberes y conocimientos: {a.area || `Área ${idx + 1}`}
                 </p>
               )}
-              <TablaPrincipal area={a} general={adaptGeneral} />
+              {!holisticoUnico && (
+                <>
+                  <p className="font-semibold mb-1">Objetivo holístico</p>
+                  <p className="mb-3 text-justify whitespace-pre-line">
+                    {a.objetivoHolistico?.trim() || objetivoHolistico}
+                  </p>
+                </>
+              )}
+              <TablaPrincipal
+                area={a}
+                general={adaptGeneral}
+                incluirAdaptacion={idx === idxNotaAdapt}
+              />
             </div>
           ))}
 
@@ -219,7 +249,7 @@ export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar }) {
   )
 }
 
-function TablaPrincipal({ area, general }) {
+function TablaPrincipal({ area, general, incluirAdaptacion = true }) {
   const sem = area.semanas ?? []
   const criterios = area.criterios ?? { ser: [], saber: [], hacer: [] }
   const objetivo = area.objetivoAprendizaje || ''
@@ -303,23 +333,25 @@ function TablaPrincipal({ area, general }) {
             </tr>
           )
         })}
-        <tr>
-          <td
-            className="border border-slate-300 bg-slate-100 px-1.5 py-1.5 font-semibold"
-            colSpan={6}
-          >
-            Adaptaciones curriculares:{' '}
-            <span className="font-normal italic">
-              (Estudiantes con dificultades en el aprendizaje generales y específicos, ritmos
-              distintos y otros)
-            </span>
-            {general && (
-              <span className="block font-normal not-italic mt-1 whitespace-pre-line">
-                {general}
+        {incluirAdaptacion && (
+          <tr>
+            <td
+              className="border border-slate-300 bg-slate-100 px-1.5 py-1.5 font-semibold"
+              colSpan={6}
+            >
+              Adaptaciones curriculares:{' '}
+              <span className="font-normal italic">
+                (Estudiantes con dificultades en el aprendizaje generales y específicos, ritmos
+                distintos y otros)
               </span>
-            )}
-          </td>
-        </tr>
+              {general && (
+                <span className="block font-normal not-italic mt-1 whitespace-pre-line">
+                  {general}
+                </span>
+              )}
+            </td>
+          </tr>
+        )}
       </tbody>
     </table>
   )

@@ -257,7 +257,7 @@ serve(async (req) => {
     // 2. Verificar límite freemium
     const { data: profile } = await sb
       .from('users')
-      .select('plan, pdcs_mes, mes_contador')
+      .select('plan, plan_vence, pdcs_mes, mes_contador')
       .eq('id', user.id)
       .single()
 
@@ -269,7 +269,11 @@ serve(async (req) => {
     }
 
     const mesActual = new Date().toISOString().slice(0, 7)
-    if (profile.plan === 'free') {
+    // Plan efectivo: un Pro/Institucional con vencimiento pasado vuelve a 'free'.
+    const hoy = new Date().toISOString().slice(0, 10)
+    const vencido = profile.plan_vence && profile.plan_vence < hoy
+    const planEfectivo = vencido ? 'free' : profile.plan
+    if (planEfectivo === 'free') {
       const cnt = profile.mes_contador === mesActual ? profile.pdcs_mes : 0
       if (cnt >= 3) {
         return new Response(JSON.stringify({ error: 'limite_free' }), {

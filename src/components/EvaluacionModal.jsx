@@ -2,127 +2,274 @@ import { useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
 import { useToast } from './ui/Toast.jsx'
-import { areasDePDC, indicadoresDeArea, tieneCriterios, FORMATOS } from '../lib/evaluacion.js'
+import {
+  areasDePDC,
+  indicadoresDeArea,
+  tieneCriterios,
+  FORMATOS,
+  PONDERACION_2026,
+  PUNTOS_TOTALES,
+  ESCALA_AUTOEVAL,
+  indicadoresAutoevaluacion,
+  planDiagnostico,
+} from '../lib/evaluacion.js'
+
+const INSTRUMENTOS = [
+  { key: 'trimestral', etiqueta: 'Evaluación trimestral' },
+  { key: 'autoevaluacion', etiqueta: 'Autoevaluación' },
+  { key: 'diagnostico', etiqueta: 'Diagnóstico' },
+]
 
 /**
- * Modal para generar el instrumento de evaluación de un PDC (rúbrica o lista de
- * cotejo), derivado de sus criterios. Vista previa + descarga .docx.
- *
- * Props: { open, onClose, pdc }  — pdc puede ser una fila guardada o el objeto del editor.
+ * Modal generador de los instrumentos de evaluación del PDC (modelo 2026):
+ *  - Trimestral: rúbrica/cotejo del maestro + ponderación oficial (Ser/Saber/Hacer/Autoeval).
+ *  - Autoevaluación: ficha del estudiante (Ser + Decidir, 5 pts).
+ *  - Diagnóstico: plan de inicio de gestión.
+ * Cada uno: vista previa + descarga .docx.
  */
 export default function EvaluacionModal({ open, onClose, pdc }) {
   const { toast } = useToast()
+  const [instrumento, setInstrumento] = useState('trimestral')
   const [formato, setFormato] = useState('rubrica')
   const [descargando, setDescargando] = useState(false)
 
   if (!pdc) return null
   const areas = areasDePDC(pdc)
-  const hay = tieneCriterios(areas)
+  const hayCriterios = tieneCriterios(areas)
   const escala = FORMATOS[formato].escala
 
   const onDescargar = async () => {
     setDescargando(true)
     try {
-      const { generarYDescargarEvaluacion } = await import('../lib/docxGenerator.js')
-      await generarYDescargarEvaluacion(pdc, { formato })
-      toast('⬇️ Descargando la evaluación', 'info')
+      const docx = await import('../lib/docxGenerator.js')
+      if (instrumento === 'autoevaluacion') await docx.generarYDescargarAutoevaluacion(pdc)
+      else if (instrumento === 'diagnostico') await docx.generarYDescargarDiagnostico(pdc)
+      else await docx.generarYDescargarEvaluacion(pdc, { formato })
+      toast('⬇️ Descargando el documento', 'info')
       onClose?.()
     } finally {
       setDescargando(false)
     }
   }
 
+  const puedeDescargar = instrumento !== 'trimestral' || hayCriterios
+
   return (
     <Modal open={open} onClose={onClose} title="📋 Generar evaluación" size="xl">
-      {!hay ? (
-        <p className="text-sm text-slate-600">
-          Este PDC todavía no tiene criterios de evaluación. Elige las secuencias en el editor (o
-          completa los criterios) y vuelve a intentarlo.
-        </p>
-      ) : (
-        <div className="space-y-4">
-          {/* Selector de formato */}
-          <div>
-            <p className="mb-1.5 text-sm font-medium text-slate-700">Formato del instrumento</p>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(FORMATOS).map(([key, f]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setFormato(key)}
-                  className={`rounded-xl border-2 px-4 py-2 text-sm font-medium transition-colors ${
-                    formato === key
-                      ? 'border-primary bg-primary/5 text-primary'
-                      : 'border-border bg-card text-slate-600 hover:border-primary/50'
-                  }`}
-                >
-                  {f.etiqueta}
-                </button>
-              ))}
-            </div>
-            <p className="mt-1.5 text-xs text-slate-500">
-              Escala: {escala.join(' · ')}. Se deriva de los criterios del PDC, así queda alineada
-              con tu planificación.
-            </p>
-          </div>
+      {/* Selector de instrumento */}
+      <div className="mb-4 flex flex-wrap gap-2">
+        {INSTRUMENTOS.map((it) => (
+          <button
+            key={it.key}
+            type="button"
+            onClick={() => setInstrumento(it.key)}
+            className={`rounded-xl border-2 px-3 py-2 text-sm font-medium transition-colors ${
+              instrumento === it.key
+                ? 'border-primary bg-primary/5 text-primary'
+                : 'border-border bg-card text-slate-600 hover:border-primary/50'
+            }`}
+          >
+            {it.etiqueta}
+          </button>
+        ))}
+      </div>
 
-          {/* Vista previa */}
-          <div className="max-h-[55vh] overflow-y-auto rounded-xl border border-border">
-            {areas.map((a, i) => {
-              const ind = indicadoresDeArea(a)
-              if (ind.length === 0) return null
-              return (
-                <div key={i}>
-                  {areas.length > 1 && (
-                    <p className="bg-card/60 px-3 py-1.5 text-sm font-semibold text-slate-700">
-                      Área: {a.area}
-                    </p>
-                  )}
-                  <table className="w-full text-[12px]">
-                    <thead>
-                      <tr className="bg-primary text-white">
-                        <th className="px-2 py-1.5 text-left font-medium">Dimensión</th>
-                        <th className="px-2 py-1.5 text-left font-medium">Indicador (criterio)</th>
-                        {escala.map((e) => (
-                          <th key={e} className="px-2 py-1.5 font-medium">
-                            {e}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {ind.map((row, j) => (
-                        <tr key={j} className="border-t border-border align-top">
-                          <td className="px-2 py-1.5 font-semibold text-slate-600">
-                            {row.dimension}
-                          </td>
-                          <td className="px-2 py-1.5 text-slate-700">{row.texto}</td>
-                          {escala.map((e) => (
-                            <td key={e} className="px-2 py-1.5 text-center text-slate-300">
-                              —
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+      {instrumento === 'trimestral' && (
+        <TrimestralVista
+          areas={areas}
+          hayCriterios={hayCriterios}
+          formato={formato}
+          setFormato={setFormato}
+          escala={escala}
+        />
       )}
+      {instrumento === 'autoevaluacion' && <AutoevaluacionVista />}
+      {instrumento === 'diagnostico' && <DiagnosticoVista pdc={pdc} />}
 
       <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
         <Button variant="secondary" onClick={onClose}>
           Cerrar
         </Button>
-        {hay && (
+        {puedeDescargar && (
           <Button loading={descargando} onClick={onDescargar}>
             ⬇️ Descargar .docx
           </Button>
         )}
       </div>
     </Modal>
+  )
+}
+
+function BandaPonderacion() {
+  const cols = [...PONDERACION_2026, { etiqueta: 'Total', puntos: PUNTOS_TOTALES }]
+  return (
+    <div className="rounded-xl border border-border bg-card/60 p-3">
+      <p className="mb-2 text-xs font-medium text-slate-600">
+        Ponderación oficial 2026 (RM N° 0001/2026)
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {cols.map((c) => (
+          <div
+            key={c.etiqueta}
+            className={`rounded-lg px-3 py-1.5 text-center ${
+              c.etiqueta === 'Total' ? 'bg-primary text-white' : 'bg-surface'
+            }`}
+          >
+            <p className="text-[11px] leading-tight opacity-90">{c.etiqueta}</p>
+            <p className="text-sm font-semibold leading-tight">{c.puntos}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-slate-500">
+        Decidir se valora en la autoevaluación, complementaria al Ser.
+      </p>
+    </div>
+  )
+}
+
+function TrimestralVista({ areas, hayCriterios, formato, setFormato, escala }) {
+  if (!hayCriterios) {
+    return (
+      <div className="space-y-4">
+        <BandaPonderacion />
+        <p className="text-sm text-slate-600">
+          Este PDC todavía no tiene criterios de evaluación. Elige las secuencias en el editor (o
+          completa los criterios) y vuelve a intentarlo.
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="space-y-4">
+      <BandaPonderacion />
+      <div>
+        <p className="mb-1.5 text-sm font-medium text-slate-700">Formato del instrumento</p>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(FORMATOS).map(([key, f]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFormato(key)}
+              className={`rounded-xl border-2 px-4 py-2 text-sm font-medium transition-colors ${
+                formato === key
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-border bg-card text-slate-600 hover:border-primary/50'
+              }`}
+            >
+              {f.etiqueta}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs text-slate-500">
+          Escala: {escala.join(' · ')}. Se deriva de los criterios del PDC.
+        </p>
+      </div>
+      <div className="max-h-[45vh] overflow-y-auto rounded-xl border border-border">
+        {areas.map((a, i) => {
+          const ind = indicadoresDeArea(a)
+          if (ind.length === 0) return null
+          return (
+            <div key={i}>
+              {areas.length > 1 && (
+                <p className="bg-card/60 px-3 py-1.5 text-sm font-semibold text-slate-700">
+                  Área: {a.area}
+                </p>
+              )}
+              <TablaIndicadores filas={ind} columnas={escala} />
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function AutoevaluacionVista() {
+  const filas = indicadoresAutoevaluacion()
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-600">
+        Ficha del estudiante sobre las dimensiones <strong>Ser</strong> y <strong>Decidir</strong>.
+        Vale <strong>5 puntos</strong> y es referente para la nota del maestro (paralela al
+        trimestre).
+      </p>
+      <div className="max-h-[45vh] overflow-y-auto rounded-xl border border-border">
+        <TablaIndicadores filas={filas} columnas={ESCALA_AUTOEVAL} colDimension="Dimensión" />
+      </div>
+    </div>
+  )
+}
+
+function DiagnosticoVista({ pdc }) {
+  const plan = planDiagnostico(pdc)
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-600">
+        Plan de <strong>evaluación diagnóstica</strong> de inicio de gestión (sin nota): identifica
+        saberes previos para ajustar la planificación.
+      </p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div className="rounded-xl border border-border bg-card/60 p-3">
+          <p className="text-xs font-medium text-slate-600">Justificación</p>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500">{plan.justificacion}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-card/60 p-3">
+          <p className="text-xs font-medium text-slate-600">Objetivo</p>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500">{plan.objetivo}</p>
+        </div>
+      </div>
+      <div className="max-h-[40vh] overflow-y-auto rounded-xl border border-border">
+        <table className="w-full text-[12px]">
+          <thead>
+            <tr className="bg-primary text-white">
+              <th className="px-2 py-1.5 text-left font-medium">Capacidades / cualidades</th>
+              <th className="px-2 py-1.5 text-left font-medium">Campo y área</th>
+              <th className="px-2 py-1.5 text-left font-medium">Instrumento</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plan.filas.map((f, i) => (
+              <tr key={i} className="border-t border-border align-top">
+                <td className="px-2 py-1.5 text-slate-700">{f.capacidad}</td>
+                <td className="px-2 py-1.5 text-slate-600">{f.area}</td>
+                <td className="px-2 py-1.5 text-slate-600">{f.instrumento}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+/** Tabla genérica de indicadores con columnas de valoración vacías (para llenar). */
+function TablaIndicadores({ filas, columnas, colDimension = 'Dimensión' }) {
+  return (
+    <table className="w-full text-[12px]">
+      <thead>
+        <tr className="bg-primary text-white">
+          <th className="px-2 py-1.5 text-left font-medium">{colDimension}</th>
+          <th className="px-2 py-1.5 text-left font-medium">Indicador</th>
+          {columnas.map((c) => (
+            <th key={c} className="px-2 py-1.5 font-medium">
+              {c}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {filas.map((row, j) => (
+          <tr key={j} className="border-t border-border align-top">
+            <td className="px-2 py-1.5 font-semibold text-slate-600">{row.dimension}</td>
+            <td className="px-2 py-1.5 text-slate-700">{row.texto}</td>
+            {columnas.map((c) => (
+              <td key={c} className="px-2 py-1.5 text-center text-slate-300">
+                —
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }

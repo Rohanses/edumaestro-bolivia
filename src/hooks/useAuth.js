@@ -70,6 +70,31 @@ export function AuthProvider({ children }) {
     [],
   )
 
+  // Registro/ingreso con Google (OAuth). El proveedor debe estar habilitado en
+  // Supabase Dashboard → Authentication → Providers → Google. Redirige y vuelve
+  // a /dashboard; el trigger handle_new_user crea el perfil free automáticamente.
+  const signInWithGoogle = useCallback(async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/dashboard` },
+    })
+    if (error) throw error
+  }, [])
+
+  // Enviar correo de recuperación. El enlace vuelve a /restablecer del mismo origen.
+  const resetPassword = useCallback(async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/restablecer`,
+    })
+    if (error) throw error
+  }, [])
+
+  // Fijar una nueva contraseña (requiere sesión activa: normal o de recuperación).
+  const updatePassword = useCallback(async (password) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw error
+  }, [])
+
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()
   }, [])
@@ -94,6 +119,9 @@ export function AuthProvider({ children }) {
     loading,
     signIn,
     signUp,
+    signInWithGoogle,
+    resetPassword,
+    updatePassword,
     signOut,
     refreshProfile,
     verifySignupCode,

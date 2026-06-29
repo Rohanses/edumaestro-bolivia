@@ -41,6 +41,7 @@ export function areaAFormato(areaObj) {
   return {
     area: areaObj.area,
     objetivoAprendizaje: areaObj.objetivo?.texto ?? '',
+    objetivoHolistico: areaObj.objetivoHolistico?.trim() ?? '',
     semanas,
     criterios,
   }

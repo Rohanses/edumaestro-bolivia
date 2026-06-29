@@ -6,7 +6,6 @@ import Logo from '../components/Logo.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
-import LimiteBanner from '../components/LimiteBanner.jsx'
 import PDCCard from '../components/PDCCard.jsx'
 
 const PLAN_BADGE = {
@@ -44,8 +43,6 @@ export default function Dashboard() {
   }, [fetchPDCs])
 
   const plan = PLAN_BADGE[profile?.plan] ?? PLAN_BADGE.free
-  const mesActual = new Date().toISOString().slice(0, 7)
-  const usados = profile?.mes_contador === mesActual ? (profile?.pdcs_mes ?? 0) : 0
 
   return (
     <div className="space-y-5">
@@ -62,8 +59,6 @@ export default function Dashboard() {
         </div>
         <Badge variant={plan.variant}>Plan {plan.texto}</Badge>
       </header>
-
-      {profile?.plan === 'free' && <LimiteBanner usados={usados} limite={3} />}
 
       <Link to="/nuevo-pdc" className="block">
         <Button size="lg" className="w-full">
@@ -106,13 +101,13 @@ export default function Dashboard() {
                 />
               </svg>
             </div>
-            <h3 className="font-semibold text-slate-900 mb-1">Crea tu primer PDC en 3 pasos</h3>
-            <p className="text-sm text-slate-500 mb-5">Te toma solo unos minutos.</p>
+            <h3 className="font-semibold text-slate-900 mb-1">Crea tu primer PDC en minutos</h3>
+            <p className="text-sm text-slate-500 mb-5">Así de simple:</p>
             <div className="mx-auto mb-6 grid max-w-lg gap-3 text-left sm:grid-cols-3">
               {[
-                { n: 1, t: 'Elige', d: 'Nivel, área y grado de tu clase.' },
-                { n: 2, t: 'Sugerimos', d: 'La app arma objetivo, contenidos y actividades.' },
-                { n: 3, t: 'Descarga', d: 'Revisa y baja tu PDC en Word.' },
+                { n: 1, t: 'Elige', d: 'Nivel, grado y área de tu clase.' },
+                { n: 2, t: 'Arma', d: 'Eliges los temas y la app sugiere el plan completo.' },
+                { n: 3, t: 'Descarga', d: 'Revisa la vista previa y baja tu PDC en Word.' },
               ].map((p) => (
                 <div key={p.n} className="rounded-xl border border-border bg-card/60 p-3">
                   <span className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">

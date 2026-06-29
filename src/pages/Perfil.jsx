@@ -5,26 +5,28 @@ import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
+import HazteProCard from '../components/HazteProCard.jsx'
+import { planEfectivo, formatoFecha } from '../lib/planes.js'
 
 const PLANES = {
   free: {
-    nombre: 'Free',
-    precio: 'Bs. 0/mes',
+    nombre: 'Gratis',
+    precio: 'Bs. 0',
     variant: 'gray',
-    beneficios: ['3 PDCs por mes', 'Historial de 30 días', 'Catálogo SEP de referencia'],
+    beneficios: [
+      '3 PDCs al mes',
+      'Catálogo SEP por nivel, área, grado y trimestre',
+      'Selección de temas y armado automático del plan',
+      'Objetivo holístico guiado y adaptaciones curriculares',
+      'Vista previa y descarga en Word',
+      'Clonar PDCs, generar evaluación y compartir por WhatsApp',
+    ],
   },
   pro: {
     nombre: 'Pro',
-    precio: 'Bs. 39/mes',
+    precio: 'Bs. 25/mes',
     variant: 'amber',
-    beneficios: [
-      'PDCs ilimitados',
-      'Clonar PDCs y plantillas',
-      'Edición rápida con dictado por voz',
-      'Vista previa antes de descargar',
-      'Compartir por WhatsApp con un click',
-      'Historial completo y todos los niveles',
-    ],
+    beneficios: ['PDCs ilimitados', 'Generación asistida por IA', 'Plantillas avanzadas'],
   },
   institucional: {
     nombre: 'Institucional',
@@ -33,17 +35,45 @@ const PLANES = {
     beneficios: [
       'Hasta 10 docentes de la unidad educativa',
       'Panel del director con todos los PDCs',
-      'Aprobación y comentarios',
-      'Estadísticas de entrega',
+      'Aprobación, comentarios y estadísticas de entrega',
     ],
   },
 }
 
+// Planes aún no disponibles: se muestran como hoja de ruta ("Próximamente").
+const PLANES_FUTUROS = ['institucional']
+
 export default function Perfil() {
-  const { user, profile, signOut, refreshProfile } = useAuth()
+  const { user, profile, signOut, refreshProfile, updatePassword } = useAuth()
   const [form, setForm] = useState({ nombre_completo: '', distrito: '', unidad_educativa: '' })
   const [guardando, setGuardando] = useState(false)
   const [mensaje, setMensaje] = useState('')
+  const [pass, setPass] = useState({ nueva: '', repetir: '' })
+  const [passMsg, setPassMsg] = useState('')
+  const [cambiandoPass, setCambiandoPass] = useState(false)
+
+  const onCambiarPass = async (e) => {
+    e.preventDefault()
+    setPassMsg('')
+    if (pass.nueva.length < 6) {
+      setPassMsg('Error: mínimo 6 caracteres.')
+      return
+    }
+    if (pass.nueva !== pass.repetir) {
+      setPassMsg('Error: las contraseñas no coinciden.')
+      return
+    }
+    setCambiandoPass(true)
+    try {
+      await updatePassword(pass.nueva)
+      setPassMsg('Contraseña actualizada correctamente.')
+      setPass({ nueva: '', repetir: '' })
+    } catch (err) {
+      setPassMsg(`Error: ${err.message}`)
+    } finally {
+      setCambiandoPass(false)
+    }
+  }
 
   useEffect(() => {
     if (profile) {
@@ -67,7 +97,9 @@ export default function Perfil() {
     setGuardando(false)
   }
 
-  const plan = PLANES[profile?.plan] ?? PLANES.free
+  const planKey = planEfectivo(profile)
+  const plan = PLANES[planKey] ?? PLANES.free
+  const vencido = profile?.plan && profile.plan !== 'free' && planKey === 'free'
 
   return (
     <div className="space-y-5 max-w-lg">
@@ -108,7 +140,20 @@ export default function Perfil() {
           <h2 className="text-sm font-semibold text-slate-700">Plan actual</h2>
           <Badge variant={plan.variant}>{plan.nombre}</Badge>
         </div>
-        <p className="text-lg font-semibold text-slate-900 mb-3">{plan.precio}</p>
+        <p className="text-lg font-semibold text-slate-900 mb-1">{plan.precio}</p>
+        {planKey === 'pro' && profile?.plan_vence ? (
+          <p className="mb-3 text-xs text-success">
+            Activo hasta el {formatoFecha(profile.plan_vence)}.
+          </p>
+        ) : vencido ? (
+          <p className="mb-3 text-xs text-danger">
+            Tu plan Pro venció. Renuévalo abajo para seguir sin límites.
+          </p>
+        ) : (
+          <p className="mb-3 text-xs text-slate-500">
+            El plan gratuito permite 3 PDCs al mes.
+          </p>
+        )}
         <ul className="space-y-1.5 text-sm text-slate-600">
           {plan.beneficios.map((b) => (
             <li key={b} className="flex items-center gap-2">
@@ -127,37 +172,65 @@ export default function Perfil() {
         </ul>
       </Card>
 
-      {profile?.plan === 'free' && (
-        <Card className="p-5 border-2 border-accent">
-          <div className="flex items-center gap-2 mb-2">
-            <Badge variant="amber">Pro</Badge>
-            <h2 className="font-semibold text-slate-900">Actualizar a Pro — Bs. 39/mes</h2>
-          </div>
-          <p className="text-sm text-slate-600 mb-3">
-            PDCs ilimitados, clonar plantillas, dictado por voz, vista previa y compartir por
-            WhatsApp.
-          </p>
-          <div className="rounded-xl bg-surface p-4 text-sm text-slate-700 space-y-1">
-            <p className="font-medium text-slate-900 mb-1">Cómo activar tu plan:</p>
-            <p>1. Transfiere Bs. 39 a:</p>
-            <p className="pl-4">
-              Banco: <strong>Banco Unión</strong> · Cuenta: <strong>10000012345678</strong>
-              <br />
-              Titular: <strong>EduMaestro Bolivia</strong>
+      {/* Flujo de pago: ver QR, subir comprobante y consultar estado */}
+      <HazteProCard />
+
+      {/* Hoja de ruta: planes que llegarán más adelante (aún no se cobran) */}
+      <Card className="p-5">
+        <div className="mb-1 flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-slate-700">Próximamente</h2>
+          <Badge variant="gray">En desarrollo</Badge>
+        </div>
+        <p className="mb-3 text-xs text-slate-500">
+          Planes con funciones extra. Te avisaremos antes de que estén disponibles.
+        </p>
+        <div className="space-y-3">
+          {PLANES_FUTUROS.map((key) => {
+            const p = PLANES[key]
+            return (
+              <div key={key} className="rounded-xl border border-border bg-surface p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-slate-800">{p.nombre}</span>
+                  <Badge variant={p.variant}>{p.precio}</Badge>
+                </div>
+                <p className="mt-1 text-xs text-slate-500">{p.beneficios.join(' · ')}</p>
+              </div>
+            )
+          })}
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <h2 className="text-sm font-semibold text-slate-700 mb-4">Cambiar contraseña</h2>
+        <form onSubmit={onCambiarPass} className="space-y-4">
+          <Input
+            label="Nueva contraseña"
+            name="nueva"
+            type="password"
+            minLength={6}
+            autoComplete="new-password"
+            value={pass.nueva}
+            onChange={(e) => setPass({ ...pass, nueva: e.target.value })}
+          />
+          <Input
+            label="Repetir contraseña"
+            name="repetir"
+            type="password"
+            minLength={6}
+            autoComplete="new-password"
+            value={pass.repetir}
+            onChange={(e) => setPass({ ...pass, repetir: e.target.value })}
+          />
+          {passMsg && (
+            <p className={`text-sm ${passMsg.startsWith('Error') ? 'text-danger' : 'text-success'}`}>
+              {passMsg}
             </p>
-            <p>
-              2. Envía tu comprobante a{' '}
-              <a
-                href="mailto:pagos@edumaestro.bo"
-                className="text-primary font-medium hover:underline"
-              >
-                pagos@edumaestro.bo
-              </a>
-            </p>
-            <p>3. Activamos tu plan Pro en menos de 24 horas.</p>
-          </div>
-        </Card>
-      )}
+          )}
+          <Button type="submit" loading={cambiandoPass}>
+            Actualizar contraseña
+          </Button>
+        </form>
+      </Card>
 
       <Button variant="danger" className="w-full" onClick={signOut}>
         Cerrar sesión

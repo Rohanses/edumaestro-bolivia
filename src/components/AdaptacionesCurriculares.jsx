@@ -67,7 +67,6 @@ const fundir = (actual, nuevo) => {
 export default function AdaptacionesCurriculares({ valor, onChange, contenidosDelPlan = [] }) {
   const [abierto, setAbierto] = useState(false)
   const [banco, setBanco] = useState([])
-  const [libres, setLibres] = useState({})
   const v = valor ?? adaptacionesVacias()
   const general = v.general ?? ''
   const significativas = v.significativas ?? []
@@ -90,7 +89,13 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
 
   const setGeneral = (texto) => onChange({ ...v, general: texto })
   const setSignificativas = (lista) => onChange({ ...v, significativas: lista })
-  const agregar = () => setSignificativas([...significativas, estudianteVacio()])
+  // Al agregar un estudiante, si el plan tiene un único tema lo prefijamos: el
+  // estudiante avanza el MISMO tema que el resto.
+  const agregar = () => {
+    const base = estudianteVacio()
+    if (contenidosDelPlan.length === 1) base.contenido = contenidosDelPlan[0].titulo
+    setSignificativas([...significativas, base])
+  }
   const quitar = (i) => setSignificativas(significativas.filter((_, idx) => idx !== i))
   const actualizar = (i, parcial) =>
     setSignificativas(significativas.map((e, idx) => (idx === i ? { ...e, ...parcial } : e)))
@@ -137,7 +142,7 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
         <div className="px-4 pb-4 pt-4 space-y-5 border-t border-border">
           {/* Adaptaciones generales (texto) */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="adapt-general" className="block text-sm font-medium text-slate-700 mb-1">
               Adaptaciones generales
             </label>
             <p className="text-xs text-slate-500 mb-2">
@@ -145,6 +150,7 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
               de aprendizaje distintos.
             </p>
             <textarea
+              id="adapt-general"
               className={TEXTAREA_CLS}
               rows={3}
               value={general}
@@ -190,8 +196,9 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                   ? banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === e.tipo)
                   : []
                 const contenidoEnPlan = contenidosDelPlan.some((c) => c.titulo === e.contenido)
-                const usarLibre =
-                  contenidosDelPlan.length === 0 || libres[i] || (e.contenido && !contenidoEnPlan)
+                // El contenido se ancla a los temas del plan. Texto libre SOLO como
+                // respaldo cuando el plan todavía no tiene temas elegidos.
+                const usarLibre = contenidosDelPlan.length === 0
                 const yaAplicada = (sug) =>
                   (e.adaptacion ?? '').includes((sug.adaptacion ?? '').trim())
                 return (
@@ -211,9 +218,9 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
 
                     {/* 1) Necesidad educativa — chips */}
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      <p className="block text-sm font-medium text-slate-700 mb-1.5">
                         ¿Qué necesidad educativa tiene?
-                      </label>
+                      </p>
                       <div className="flex flex-wrap gap-1.5">
                         {TIPOS_NEE.map((t) => (
                           <button
@@ -294,61 +301,44 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                       </p>
                     )}
 
-                    {/* 3) Contenido al que se adapta */}
+                    {/* 3) Contenido del plan (el estudiante avanza el MISMO tema) */}
                     {usarLibre ? (
-                      <div>
-                        <Input
-                          label="Contenido"
-                          name={`adapt-cont-${i}`}
-                          value={e.contenido}
-                          onChange={(ev) => actualizar(i, { contenido: ev.target.value })}
-                          placeholder="Contenido al que se adapta"
-                        />
-                        {contenidosDelPlan.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setLibres({ ...libres, [i]: false })
-                              actualizar(i, { contenido: '' })
-                            }}
-                            className="mt-1 text-xs font-medium text-primary hover:underline"
-                          >
-                            ← Elegir un contenido del plan
-                          </button>
-                        )}
-                      </div>
+                      <Input
+                        label="Contenido"
+                        name={`adapt-cont-${i}`}
+                        helper="Aún no hay temas en el plan; elígelos arriba para anclar la adaptación."
+                        value={e.contenido}
+                        onChange={(ev) => actualizar(i, { contenido: ev.target.value })}
+                        placeholder="Contenido al que se adapta"
+                      />
                     ) : (
                       <Select
-                        label="Contenido del plan"
+                        label="Tema del plan"
                         name={`adapt-cont-${i}`}
-                        helper="Se mantiene este contenido tal cual; abajo describe solo el ajuste según la necesidad."
+                        helper="Avanza el mismo tema que el resto; abajo describe solo la adaptación y el criterio."
                         value={contenidoEnPlan ? e.contenido : ''}
-                        onChange={(ev) => {
-                          if (ev.target.value === '__otro__') {
-                            setLibres({ ...libres, [i]: true })
-                            actualizar(i, { contenido: '' })
-                          } else {
-                            actualizar(i, { contenido: ev.target.value })
-                          }
-                        }}
+                        onChange={(ev) => actualizar(i, { contenido: ev.target.value })}
                       >
-                        <option value="">Selecciona un contenido del plan…</option>
+                        <option value="">Selecciona un tema del plan…</option>
                         {contenidosDelPlan.map((c, idx) => (
                           <option key={idx} value={c.titulo}>
                             {c.area ? `${c.area} — ` : ''}
                             {c.titulo}
                           </option>
                         ))}
-                        <option value="__otro__">✏️ Otro (escribir)…</option>
                       </Select>
                     )}
 
                     {/* 4) Adaptación y criterio */}
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      <label
+                        htmlFor={`adapt-adaptacion-${i}`}
+                        className="block text-sm font-medium text-slate-700 mb-1.5"
+                      >
                         Adaptación
                       </label>
                       <textarea
+                        id={`adapt-adaptacion-${i}`}
                         className={TEXTAREA_CLS}
                         rows={2}
                         value={e.adaptacion}
@@ -358,10 +348,14 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      <label
+                        htmlFor={`adapt-criterio-${i}`}
+                        className="block text-sm font-medium text-slate-700 mb-1.5"
+                      >
                         Criterio de evaluación
                       </label>
                       <textarea
+                        id={`adapt-criterio-${i}`}
                         className={TEXTAREA_CLS}
                         rows={2}
                         value={e.criterio}

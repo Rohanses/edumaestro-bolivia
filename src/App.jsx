@@ -8,11 +8,11 @@ import Layout from './components/Layout.jsx'
 // Páginas con carga diferida (code-splitting): cada ruta es su propio chunk.
 const Login = lazy(() => import('./pages/Login.jsx'))
 const Register = lazy(() => import('./pages/Register.jsx'))
+const RestablecerPassword = lazy(() => import('./pages/RestablecerPassword.jsx'))
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 const NuevoPDC = lazy(() => import('./pages/NuevoPDC.jsx'))
 const Historial = lazy(() => import('./pages/Historial.jsx'))
 const Perfil = lazy(() => import('./pages/Perfil.jsx'))
-const DemoCatalogo = lazy(() => import('./pages/DemoCatalogo.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 
 function Cargando() {
@@ -69,6 +69,7 @@ export default function App() {
                     </RutaPublica>
                   }
                 />
+                <Route path="/restablecer" element={<RestablecerPassword />} />
                 <Route
                   element={
                     <RutaProtegida>
@@ -80,7 +81,6 @@ export default function App() {
                   <Route path="/nuevo-pdc" element={<NuevoPDC />} />
                   <Route path="/historial" element={<Historial />} />
                   <Route path="/perfil" element={<Perfil />} />
-                  <Route path="/demo-catalogo" element={<DemoCatalogo />} />
                   <Route
                     path="/admin"
                     element={

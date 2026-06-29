@@ -5,16 +5,40 @@ import Logo from '../components/Logo.jsx'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
+import BotonGoogle from '../components/BotonGoogle.jsx'
 
 export default function Login() {
-  const { signIn, verifySignupCode, resendSignupCode } = useAuth()
+  const { signIn, verifySignupCode, resendSignupCode, resetPassword } = useAuth()
   const navigate = useNavigate()
-  const [fase, setFase] = useState('login') // 'login' | 'codigo'
+  const [fase, setFase] = useState('login') // 'login' | 'codigo' | 'recuperar'
   const [form, setForm] = useState({ email: '', password: '' })
   const [codigo, setCodigo] = useState('')
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const onRecuperar = async (e) => {
+    e.preventDefault()
+    setError('')
+    setAviso('')
+    if (!form.email) {
+      setError('Escribe tu correo para enviarte el enlace.')
+      return
+    }
+    setLoading(true)
+    try {
+      await resetPassword(form.email)
+      setAviso('Te enviamos un enlace para restablecer tu contraseña. Revisa tu correo (y spam).')
+    } catch (err) {
+      setError(
+        /rate limit/i.test(err.message)
+          ? 'Límite de correos alcanzado. Espera unos minutos.'
+          : err.message,
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -127,6 +151,25 @@ export default function Login() {
                   Ingresar
                 </Button>
               </form>
+
+              <div className="my-4 flex items-center gap-3">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-xs text-slate-400">o</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <BotonGoogle texto="Ingresar con Google" onError={setError} />
+
+              <button
+                type="button"
+                onClick={() => {
+                  setFase('recuperar')
+                  setError('')
+                  setAviso('')
+                }}
+                className="mt-4 w-full text-center text-sm font-medium text-primary hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
             </Card>
             <p className="mt-4 text-center text-sm text-slate-600">
               ¿No tienes cuenta?{' '}
@@ -135,6 +178,41 @@ export default function Login() {
               </Link>
             </p>
           </>
+        ) : fase === 'recuperar' ? (
+          <Card className="p-6">
+            <h1 className="text-xl font-semibold text-slate-900 mb-1">Recuperar contraseña</h1>
+            <p className="text-sm text-slate-500 mb-5">
+              Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.
+            </p>
+            <form onSubmit={onRecuperar} className="space-y-4">
+              <Input
+                label="Correo electrónico"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="docente@ejemplo.com"
+                value={form.email}
+                onChange={onChange}
+              />
+              {error && <p className="text-sm text-danger">{error}</p>}
+              {aviso && <p className="text-sm text-success">{aviso}</p>}
+              <Button type="submit" size="lg" className="w-full" loading={loading}>
+                Enviar enlace
+              </Button>
+            </form>
+            <button
+              type="button"
+              onClick={() => {
+                setFase('login')
+                setError('')
+                setAviso('')
+              }}
+              className="mt-4 w-full text-center text-sm text-slate-500 hover:underline"
+            >
+              Volver al ingreso
+            </button>
+          </Card>
         ) : (
           <Card className="p-6">
             <h1 className="text-xl font-semibold text-slate-900 mb-1">Confirma tu correo</h1>

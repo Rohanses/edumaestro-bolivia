@@ -73,3 +73,105 @@ export async function eliminarAdaptacion(id) {
   const { error } = await supabase.from('cat_adaptaciones').delete().eq('id', id)
   if (error) throw error
 }
+
+// ── Gestión de usuarios (sólo admin, vía RLS is_admin) ────────────────
+export const PLANES_USUARIO = ['free', 'pro', 'institucional']
+
+/** Lista de usuarios; filtro opcional por nombre o email. */
+export async function fetchUsuarios(filtro = '') {
+  await authReady
+  let q = supabase
+    .from('users')
+    .select('id, nombre_completo, email, distrito, unidad_educativa, plan, plan_vence, rol, pdcs_mes, created_at')
+    .order('created_at', { ascending: false })
+    .limit(500)
+  const f = filtro.trim()
+  if (f) q = q.or(`nombre_completo.ilike.%${f}%,email.ilike.%${f}%`)
+  const { data, error } = await q
+  if (error) throw error
+  return data ?? []
+}
+
+/** Cambia plan y/o vencimiento de un usuario (gateado por RLS + trigger). */
+export async function actualizarPlanUsuario(id, { plan, plan_vence }) {
+  const { error } = await supabase
+    .from('users')
+    .update({ plan, plan_vence: plan_vence || null })
+    .eq('id', id)
+  if (error) throw error
+}
+
+// ── Comprobantes de pago (revisión admin) ─────────────────────────────
+export async function fetchComprobantes(estado = 'pendiente') {
+  await authReady
+  let q = supabase
+    .from('comprobantes_pago')
+    .select(
+      'id, user_id, monto, meses, imagen_path, nota, estado, motivo_rechazo, created_at, ' +
+        'usuario:users!comprobantes_pago_user_id_fkey(nombre_completo, email, plan, plan_vence)',
+    )
+    .order('created_at', { ascending: false })
+    .limit(200)
+  if (estado) q = q.eq('estado', estado)
+  const { data, error } = await q
+  if (error) throw error
+  return data ?? []
+}
+
+/** URL firmada (temporal) para ver la imagen privada del comprobante. */
+export async function urlComprobante(path) {
+  const { data, error } = await supabase.storage
+    .from('comprobantes')
+    .createSignedUrl(path, 60 * 10)
+  if (error) throw error
+  return data.signedUrl
+}
+
+/** Aprueba el comprobante y activa Pro por los meses pagados (RPC atómica). */
+export async function aprobarComprobante(id) {
+  const { error } = await supabase.rpc('admin_aprobar_comprobante', { p_comprobante_id: id })
+  if (error) throw error
+}
+
+export async function rechazarComprobante(id, motivo) {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  const { error } = await supabase
+    .from('comprobantes_pago')
+    .update({
+      estado: 'rechazado',
+      motivo_rechazo: motivo || '',
+      revisado_por: user?.id ?? null,
+      revisado_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+  if (error) throw error
+}
+
+// ── Configuración de pago (QR, precio, instrucciones) ──────────────────
+export async function fetchConfigAdmin() {
+  await authReady
+  const { data, error } = await supabase.from('app_config').select('clave, valor')
+  if (error) throw error
+  return Object.fromEntries((data ?? []).map((r) => [r.clave, r.valor]))
+}
+
+export async function guardarConfig(clave, valor) {
+  const { error } = await supabase
+    .from('app_config')
+    .upsert({ clave, valor, actualizado_at: new Date().toISOString() }, { onConflict: 'clave' })
+  if (error) throw error
+}
+
+/** Sube/reemplaza el QR de pago en el bucket público y guarda su ruta. */
+export async function subirQR(file) {
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase()
+  const path = `qr-pago.${ext}`
+  const { error: upErr } = await supabase.storage
+    .from('publico')
+    .upload(path, file, { upsert: true, contentType: file.type || undefined })
+  if (upErr) throw upErr
+  await guardarConfig('pro_qr_path', path)
+  return path
+}
