@@ -146,9 +146,12 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
 3. Versiona el `.sql` en el repo (`git push`).
 
 ## 8. Edge Function (IA)
-- `supabase/functions/generar-pdc/index.ts`: valida el JWT, **aplica el gate freemium**
-  (free = 3 PDC/mes; Pro/Inst. vencido → se trata como free), arma el prompt anclado al catálogo SEP
+- `supabase/functions/generar-pdc/index.ts`: valida el JWT, arma el prompt anclado al catálogo SEP
   y llama a Claude con streaming SSE.
+- ⚠️ **Actualmente NO se invoca:** el flujo de PDC es 100% por catálogo (no usa IA). Su antiguo gate
+  freemium quedó obsoleto y el límite ahora lo aplica un **trigger en la DB** (ver §11). El código
+  cliente que la llamaba (`useStream.js`, `StreamBox.jsx`, `lib/claude.js`) es **código muerto**: o se
+  borra, o se reactiva si se reintroduce generación con IA.
 - **Redesplegar** (requiere CLI de Supabase + login):
   ```sh
   supabase functions deploy generar-pdc --no-verify-jwt
@@ -179,7 +182,12 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
 ## 11. Planes y pagos
 - Planes: **Free** (3 PDC/mes), **Pro** (Bs. 25/mes, ilimitado), **Institucional** (futuro).
 - Vigencia: `users.plan_vence` (date). Pro activo = `plan='pro' AND plan_vence ≥ hoy`; al vencer
-  el gate lo trata como free (lógica en `src/lib/planes.js` y en la Edge Function).
+  el gate lo trata como free (lógica en `src/lib/planes.js`).
+- **Límite freemium (enforced 2026-06-30):** el trigger `BEFORE INSERT` en `pdcs`
+  (`limitar_pdc_free`, en `supabase/migrations/2026-06-30-limite-pdc-free.sql`) bloquea al **4º PDC del
+  mes** de un free (`RAISE EXCEPTION 'limite_free'`) y lleva un contador monotónico
+  (`users.pdcs_mes`/`mes_contador`, no se "refunda" al borrar). Un PDC multiárea = **1**. El frontend
+  (`NuevoPDC.jsx`) además muestra contador y, al llegar al tope, un paywall en vez del editor.
 - **Flujo de pago (manual):** el docente ve un **QR fijo** en Perfil ("Hazte Pro"), paga y **sube el
   comprobante** → queda `pendiente` → el admin lo **aprueba** en `/admin → Pagos` (RPC
   `admin_aprobar_comprobante` activa Pro por los meses pagados).
@@ -230,7 +238,8 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
 - **Recursos:** nunca cuaderno/lápiz; sí textos con autor/año y videos con URL.
 
 ## 15. Pendientes / próximos pasos
-- [ ] **Redesplegar la Edge Function** `generar-pdc` (cambió el gate: Pro vencido → free).
+- [ ] **Decidir sobre la Edge Function** `generar-pdc` y el código de IA (hoy sin uso): borrarlo o
+  reactivar la generación con IA. El límite freemium ya NO depende de ella (vive en el trigger de DB).
 - [ ] Probar de punta a punta: login Google, recuperación de contraseña, flujo de pago real.
 - [ ] Panel del **director** (Fase 2, plan Institucional) — infraestructura en DB, sin UI.
 - [ ] Completar el catálogo SEP que falte (ver seeds en `supabase/seeds/`).
