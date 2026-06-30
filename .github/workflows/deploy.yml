@@ -39,9 +39,9 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           # Sube SOLO el contenido compilado.
           local-dir: ./dist/
-          # IMPORTANTE: el usuario FTP del deploy aterriza en un public_html
-          # ANIDADO (/home/u612828336/public_html/public_html), pero pdcfaster.com
-          # (dominio principal) se sirve desde /home/u612828336/public_html. Con
-          # server-dir: ./ los archivos quedaban fuera del sitio servido.
-          # Apuntamos a la RUTA ABSOLUTA del document root real.
-          server-dir: /home/u612828336/public_html/
+          # La cuenta FTP u612828336.pdcfaster.com aterriza DIRECTO en el document
+          # root real de pdcfaster.com (/home/u612828336/public_html), que es donde
+          # se sirve el dominio principal. Por eso el destino es la raíz de login.
+          # (Históricamente otra cuenta caía en un public_html anidado y los deploys
+          # salían verdes sin publicarse; ver docs/GUIA-DESARROLLO.md §13.)
+          server-dir: ./
