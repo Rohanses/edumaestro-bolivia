@@ -32,6 +32,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
+        cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
         runtimeCaching: [
           {
             // Llamadas a Supabase (REST, Auth, Storage): la red primero, caché como respaldo offline

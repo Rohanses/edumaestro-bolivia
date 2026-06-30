@@ -128,16 +128,20 @@ export default function NuevoPDC() {
   const [borradorRestaurado, setBorradorRestaurado] = useState(false)
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
   const [evaluacionAbierta, setEvaluacionAbierta] = useState(false)
+  // Id del PDC ya guardado para este borrador. Evita re-contar el cupo free al
+  // guardar/descargar el MISMO PDC más de una vez (se cuenta una sola vez).
+  const [pdcGuardadoId, setPdcGuardadoId] = useState(null)
 
   // Auto-cargar borrador del localStorage
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
-        const { datos: d, pdc: p, ts } = JSON.parse(raw)
+        const { datos: d, pdc: p, ts, pdcGuardadoId: gid } = JSON.parse(raw)
         if (d && p && Date.now() - ts < 7 * 24 * 60 * 60 * 1000) {
           setDatos(sanearGrado(d))
           setPdc({ adaptaciones: adaptacionesVacias(), ...p })
+          setPdcGuardadoId(gid ?? null) // conserva el dedupe del cupo tras recargar
           setBorradorRestaurado(true)
         }
       }
@@ -150,10 +154,13 @@ export default function NuevoPDC() {
   useEffect(() => {
     if (!datos.areas_iniciales?.length) return
     const t = setTimeout(() => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ datos, pdc, ts: Date.now() }))
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ datos, pdc, pdcGuardadoId, ts: Date.now() }),
+      )
     }, 1000)
     return () => clearTimeout(t)
-  }, [datos, pdc])
+  }, [datos, pdc, pdcGuardadoId])
 
   useEffect(() => {
     if (profile) {
@@ -184,6 +191,7 @@ export default function NuevoPDC() {
     const grado = grados.includes(datos.grado) ? datos.grado : (grados[0] ?? '')
     setDatos({ ...datos, nivel, areas_iniciales: [], grado })
     setPdc({ areas: [], adaptaciones: adaptacionesVacias() })
+    setPdcGuardadoId(null) // cambiar de nivel = PDC nuevo → vuelve a contar
   }
 
   const irAPaso2 = () => {
@@ -219,6 +227,7 @@ export default function NuevoPDC() {
     localStorage.removeItem(STORAGE_KEY)
     setDatos(DATOS_INICIALES)
     setPdc(PDC_INICIAL)
+    setPdcGuardadoId(null)
     setPaso(1)
     setBorradorRestaurado(false)
   }
@@ -265,6 +274,54 @@ export default function NuevoPDC() {
     setEvaluacionAbierta(true)
   }
 
+  // Arma la fila a insertar en `pdcs` a partir del borrador actual.
+  const construirPayloadGuardado = () => {
+    const formato = aFormatoPDC()
+    return {
+      user_id: user.id,
+      nivel: datos.nivel,
+      area: formato.area,
+      grado: datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : ''),
+      trimestre: Number(datos.trimestre),
+      num_pdc: Number(datos.num_pdc),
+      periodos_semana: Number(datos.periodos_semana),
+      fecha_inicio: datos.fecha_inicio || null,
+      fecha_fin: datos.fecha_fin || null,
+      distrito: datos.distrito,
+      unidad_educativa: datos.unidad_educativa,
+      director: datos.director,
+      maestro: datos.maestro,
+      objetivo_aprendizaje: formato.objetivoAprendizaje,
+      semanas: formato.semanas,
+      criterios: formato.criterios,
+      adaptaciones: pdc.adaptaciones ?? null,
+      texto_generado: '',
+      origen: 'catalogo',
+      pdc_areas: formato.areas,
+    }
+  }
+
+  // Guarda el PDC en el historial UNA sola vez por borrador. El trigger
+  // `limitar_pdc_free` de la DB cuenta el cupo free y lanza 'limite_free' al
+  // superarlo. Reusar (mismo borrador) no vuelve a insertar ni a contar.
+  const guardarUnaVez = async () => {
+    if (pdcGuardadoId) return pdcGuardadoId
+    const saved = await savePDC(construirPayloadGuardado())
+    setPdcGuardadoId(saved.id)
+    await refreshProfile() // refresca el cupo (y, si lo agotó, activa el paywall)
+    return saved.id
+  }
+
+  // Maneja el rechazo del gate freemium de forma uniforme. Devuelve true si era
+  // el límite (ya redirigió al paywall); false si fue otro error.
+  const manejarLimite = async (e) => {
+    if (!String(e?.message).includes('limite_free')) return false
+    await refreshProfile()
+    toast('Llegaste a tus PDC gratis del mes. Pásate a Pro para seguir.', 'error')
+    navigate('/perfil')
+    return true
+  }
+
   const onDescargarDesdePrevia = async () => {
     const sinSecuencia = pdc.areas.some((a) => a.semanas.some((s) => !s.secuencia))
     if (sinSecuencia) {
@@ -275,11 +332,20 @@ export default function NuevoPDC() {
       })
       if (!ok) return
     }
-    // Carga diferida de docx solo al exportar.
+    // Descargar también GUARDA y CUENTA (cierra el hueco: antes se podía
+    // descargar ilimitado sin guardar). Si el cupo free está agotado, el trigger
+    // bloquea y NO se descarga.
+    try {
+      await guardarUnaVez()
+    } catch (e) {
+      setVistaPreviaAbierta(false)
+      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
+      return
+    }
     const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
     generarYDescargarDocx(aFormatoPDC())
     setVistaPreviaAbierta(false)
-    toast('⬇️ Tu documento se está descargando', 'info')
+    toast('⬇️ Descargando tu PDC (también quedó guardado en tu historial)', 'info')
   }
 
   const onGuardar = async () => {
@@ -288,43 +354,12 @@ export default function NuevoPDC() {
     setGuardando(true)
     setError('')
     try {
-      const formato = aFormatoPDC()
-      await savePDC({
-        user_id: user.id,
-        nivel: datos.nivel,
-        area: formato.area,
-        grado: datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : ''),
-        trimestre: Number(datos.trimestre),
-        num_pdc: Number(datos.num_pdc),
-        periodos_semana: Number(datos.periodos_semana),
-        fecha_inicio: datos.fecha_inicio || null,
-        fecha_fin: datos.fecha_fin || null,
-        distrito: datos.distrito,
-        unidad_educativa: datos.unidad_educativa,
-        director: datos.director,
-        maestro: datos.maestro,
-        objetivo_aprendizaje: formato.objetivoAprendizaje,
-        semanas: formato.semanas,
-        criterios: formato.criterios,
-        adaptaciones: pdc.adaptaciones ?? null,
-        texto_generado: '',
-        origen: 'catalogo',
-        pdc_areas: formato.areas, // nuevo: array completo multi-área
-      })
+      await guardarUnaVez()
       localStorage.removeItem(STORAGE_KEY)
-      await refreshProfile()
       toast('✅ PDC guardado en tu historial')
       navigate('/historial')
     } catch (e) {
-      // Backstop del gate freemium: el trigger de la DB rechaza el insert con
-      // el mensaje 'limite_free' cuando un free supera su cupo del mes.
-      if (String(e.message).includes('limite_free')) {
-        await refreshProfile() // re-renderiza y muestra el paywall
-        toast('Llegaste a tus PDC gratis del mes. Pásate a Pro para seguir.', 'error')
-        navigate('/perfil')
-      } else {
-        setError(`No se pudo guardar: ${e.message}`)
-      }
+      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${e.message}`)
     } finally {
       setGuardando(false)
     }
