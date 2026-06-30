@@ -109,6 +109,29 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
     })
   }
 
+  // Funde TODAS las sugerencias dadas sobre el texto base de cada campo.
+  const fundirSugerencias = (sugs, baseAdapt = '', baseCrit = '') => ({
+    adaptacion: sugs.reduce((acc, s) => fundir(acc, s.adaptacion), baseAdapt),
+    criterio: sugs.reduce((acc, s) => (s.criterio ? fundir(acc, s.criterio) : acc), baseCrit),
+  })
+
+  // Elegir el tipo de NEE. Si Adaptación y Criterio están vacíos, autocompleta
+  // con todos los presembrados del banco para ese tipo (editable después).
+  const elegirTipo = (i, t) => {
+    const e = significativas[i]
+    const sugs = banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === t)
+    const vacio = !(e.adaptacion ?? '').trim() && !(e.criterio ?? '').trim()
+    actualizar(i, vacio && sugs.length ? { tipo: t, ...fundirSugerencias(sugs) } : { tipo: t })
+  }
+
+  // Botón "Autocompletar": funde todos los presembrados del tipo actual sobre lo ya escrito.
+  const autocompletar = (i) => {
+    const e = significativas[i]
+    const sugs = banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === e.tipo)
+    if (!sugs.length) return
+    actualizar(i, fundirSugerencias(sugs, e.adaptacion ?? '', e.criterio ?? ''))
+  }
+
   const cuantos = (general.trim() ? 1 : 0) + significativas.length
 
   return (
@@ -226,7 +249,7 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                           <button
                             key={t}
                             type="button"
-                            onClick={() => actualizar(i, { tipo: t })}
+                            onClick={() => elegirTipo(i, t)}
                             className={`inline-flex items-center gap-1.5 rounded-lg border-2 px-2.5 py-1.5 text-xs font-medium transition-colors ${
                               e.tipo === t
                                 ? 'border-primary bg-primary/5 text-primary'
@@ -253,8 +276,21 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                     {/* 2) Sugerencias del banco — visibles, un toque las aplica */}
                     {e.tipo && sugerencias.length > 0 && (
                       <div>
-                        <p className="mb-1.5 text-xs font-medium text-slate-600">
-                          💡 Sugerencias para {e.tipo} · toca para aplicar
+                        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs font-medium text-slate-600">
+                            💡 Sugerencias para {e.tipo}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => autocompletar(i)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-primary/90"
+                          >
+                            ✨ Autocompletar con el banco
+                          </button>
+                        </div>
+                        <p className="mb-1.5 text-[11px] text-slate-400">
+                          Se rellena solo al elegir la necesidad; toca una sugerencia para sumarla por
+                          separado.
                         </p>
                         <div className="grid gap-1.5">
                           {sugerencias.map((sug) => {

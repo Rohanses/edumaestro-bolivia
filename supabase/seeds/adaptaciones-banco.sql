@@ -5,7 +5,15 @@
 -- Sugerencias editables. Enfoque DUA (Diseño Universal para el Aprendizaje)
 -- y educación inclusiva. categoria: acceso | metodologia | contenido | evaluacion.
 -- ambito: 'significativa' (por estudiante) | 'general' (bloque general del PDC).
+--
+-- IDEMPOTENTE: limpia el banco y recarga las 36 sugerencias canónicas. Seguro
+-- de re-ejecutar. Si en el panel admin se agregaron adaptaciones personalizadas,
+-- vuelve a agregarlas tras correr esto (este script deja solo las canónicas).
 -- ════════════════════════════════════════════════════════════════════
+
+BEGIN;
+
+DELETE FROM public.cat_adaptaciones;
 
 INSERT INTO public.cat_adaptaciones
   (tipo_nee, subtipo, ambito, categoria, nivel, area, etiqueta, adaptacion, criterio, orden)
@@ -171,3 +179,5 @@ VALUES
 ('Otro','','general','metodologia',NULL,'',
  'Tutoría solidaria entre pares',
  'Organizamos el trabajo entre pares y la tutoría solidaria, de modo que los estudiantes con mayor dominio acompañen a quienes requieren más apoyo.','',36);
+
+COMMIT;
