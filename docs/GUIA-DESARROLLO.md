@@ -25,6 +25,7 @@ Documento maestro para **seguir modificando la app** con seguridad. Si vas a toc
 14. [Convenciones de código](#14-convenciones-de-código)
 15. [Pendientes / próximos pasos](#15-pendientes--próximos-pasos)
 16. [Cheat sheet de comandos](#16-cheat-sheet-de-comandos)
+17. [Aspectos legales](#17-aspectos-legales)
 
 ---
 
@@ -263,6 +264,23 @@ gh workflow run deploy.yml          # deploy manual sin cambios
 # Verificar el sitio en vivo
 curl -I https://pdcfaster.com/
 ```
+
+## 17. Aspectos legales
+Cobertura legal básica para Bolivia (añadida 2026-06-30). **Los textos son BORRADOR**: revisarlos
+con criterio jurídico antes de darlos por definitivos.
+- **Páginas públicas:** `/terminos` y `/privacidad` (`src/pages/Terminos.jsx`, `Privacidad.jsx`;
+  shell `components/LegalLayout.jsx`). Textos y datos centralizados en `src/constants/legal.js`
+  (`LEGAL` + `AVISO_NO_AFILIACION`). ⚠️ `LEGAL.contacto` es un **placeholder** — poner un correo real.
+- **Consentimiento:** casilla obligatoria en el registro (`Register.jsx`) que gatea "Crear cuenta" y
+  Google; la evidencia (`acepto_terminos_at` + `terminos_version`) se guarda en **user_metadata** al
+  hacer `signUp`.
+- **No-afiliación:** `components/LegalFooter.jsx` (aviso de que no es del Ministerio + enlaces) en
+  login, registro, layout y perfil.
+- **Baja de cuenta:** botón en Perfil → RPC `eliminar_mi_cuenta()` (SECURITY DEFINER; borra
+  `auth.users` con cascada). Migración en `supabase/migrations/2026-06-30-eliminar-mi-cuenta.sql`.
+  Los archivos de comprobantes en Storage NO se borran ahí (gestionar aparte si se requiere).
+- **Pendiente:** facturación/tributario del cobro Pro (NIT, factura SIAT, IVA/IT) — decisión de
+  negocio + tributarista; revisar si hay ley de protección de datos posterior a 2024 y ajustar.
 
 ---
 *Mantén esta guía al día cuando cambien el despliegue, la DB o la auth. Es el primer documento que
