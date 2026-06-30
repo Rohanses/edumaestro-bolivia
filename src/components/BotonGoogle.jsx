@@ -3,7 +3,7 @@ import { useAuth } from '../hooks/useAuth.js'
 
 // Botón "Continuar con Google". Registra/ingresa vía OAuth; el perfil free se
 // crea solo. Requiere el proveedor Google habilitado en Supabase.
-export default function BotonGoogle({ texto = 'Continuar con Google', onError }) {
+export default function BotonGoogle({ texto = 'Continuar con Google', onError, disabled = false }) {
   const { signInWithGoogle } = useAuth()
   const [cargando, setCargando] = useState(false)
 
@@ -22,7 +22,7 @@ export default function BotonGoogle({ texto = 'Continuar con Google', onError })
     <button
       type="button"
       onClick={click}
-      disabled={cargando}
+      disabled={cargando || disabled}
       className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-card py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-surface disabled:opacity-60"
     >
       <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">

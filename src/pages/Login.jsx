@@ -6,6 +6,7 @@ import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
+import LegalFooter from '../components/LegalFooter.jsx'
 
 export default function Login() {
   const { signIn, verifySignupCode, resendSignupCode, resetPassword } = useAuth()
@@ -254,6 +255,8 @@ export default function Login() {
             </div>
           </Card>
         )}
+
+        <LegalFooter className="mt-6" />
       </div>
     </div>
   )

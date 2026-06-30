@@ -6,6 +6,8 @@ import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import HazteProCard from '../components/HazteProCard.jsx'
+import LegalFooter from '../components/LegalFooter.jsx'
+import { useToast } from '../components/ui/Toast.jsx'
 import { planEfectivo, formatoFecha } from '../lib/planes.js'
 
 const PLANES = {
@@ -44,13 +46,32 @@ const PLANES = {
 const PLANES_FUTUROS = ['institucional']
 
 export default function Perfil() {
-  const { user, profile, signOut, refreshProfile, updatePassword } = useAuth()
+  const { user, profile, signOut, eliminarCuenta, refreshProfile, updatePassword } = useAuth()
+  const { toast, confirmar } = useToast()
   const [form, setForm] = useState({ nombre_completo: '', distrito: '', unidad_educativa: '' })
   const [guardando, setGuardando] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const [pass, setPass] = useState({ nueva: '', repetir: '' })
   const [passMsg, setPassMsg] = useState('')
   const [cambiandoPass, setCambiandoPass] = useState(false)
+  const [eliminando, setEliminando] = useState(false)
+
+  const onEliminarCuenta = async () => {
+    const ok = await confirmar({
+      titulo: 'Eliminar cuenta',
+      mensaje:
+        'Se borrarán de forma permanente tu cuenta y todos tus PDC. Esta acción no se puede deshacer. ¿Deseas continuar?',
+      textoConfirmar: 'Eliminar definitivamente',
+    })
+    if (!ok) return
+    setEliminando(true)
+    try {
+      await eliminarCuenta() // borra datos y cierra sesión → redirige a /login
+    } catch (err) {
+      toast(`No se pudo eliminar la cuenta: ${err.message}`, 'error')
+      setEliminando(false)
+    }
+  }
 
   const onCambiarPass = async (e) => {
     e.preventDefault()
@@ -235,6 +256,24 @@ export default function Perfil() {
       <Button variant="danger" className="w-full" onClick={signOut}>
         Cerrar sesión
       </Button>
+
+      {/* Zona de peligro: eliminación de cuenta y datos (derecho de supresión). */}
+      <Card className="p-5 border-danger/30">
+        <h2 className="text-sm font-semibold text-danger mb-1">Eliminar cuenta</h2>
+        <p className="mb-3 text-xs text-slate-500">
+          Borra tu cuenta y todos tus PDC de forma permanente. Esta acción no se puede deshacer.
+        </p>
+        <Button
+          variant="secondary"
+          className="w-full text-danger"
+          onClick={onEliminarCuenta}
+          loading={eliminando}
+        >
+          Eliminar mi cuenta y mis datos
+        </Button>
+      </Card>
+
+      <LegalFooter className="pt-2" />
     </div>
   )
 }

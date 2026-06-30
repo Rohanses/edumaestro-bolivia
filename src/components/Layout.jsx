@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
 import Badge from './ui/Badge.jsx'
+import LegalFooter from './LegalFooter.jsx'
 
 const ITEMS = [
   {
@@ -121,6 +122,7 @@ export default function Layout() {
       <main className="flex-1 pb-20 md:pb-8">
         <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
           <Outlet />
+          <LegalFooter className="mt-10 mb-2" />
         </div>
       </main>
 

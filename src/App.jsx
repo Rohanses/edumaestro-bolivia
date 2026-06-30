@@ -14,6 +14,8 @@ const NuevoPDC = lazy(() => import('./pages/NuevoPDC.jsx'))
 const Historial = lazy(() => import('./pages/Historial.jsx'))
 const Perfil = lazy(() => import('./pages/Perfil.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
+const Terminos = lazy(() => import('./pages/Terminos.jsx'))
+const Privacidad = lazy(() => import('./pages/Privacidad.jsx'))
 
 function Cargando() {
   return (
@@ -70,6 +72,9 @@ export default function App() {
                   }
                 />
                 <Route path="/restablecer" element={<RestablecerPassword />} />
+                {/* Páginas legales: accesibles con o sin sesión. */}
+                <Route path="/terminos" element={<Terminos />} />
+                <Route path="/privacidad" element={<Privacidad />} />
                 <Route
                   element={
                     <RutaProtegida>

@@ -1,0 +1,116 @@
+import LegalLayout, { Seccion } from '../components/LegalLayout.jsx'
+import { LEGAL } from '../constants/legal.js'
+
+// BORRADOR de Política de Privacidad para Bolivia. A mi corte de conocimiento,
+// Bolivia no contaba con una ley integral de protección de datos; la protección
+// deriva de la CPE (Arts. 21 y 130 — autodeterminación informática / habeas
+// data) y normas sectoriales (Ley 164 y su Reglamento DS 1793). Revisar y
+// ajustar si existe legislación más reciente.
+export default function Privacidad() {
+  return (
+    <LegalLayout titulo="Política de Privacidad">
+      <p>
+        Esta Política explica qué datos personales trata <strong>{LEGAL.empresa}</strong> (“nosotros”)
+        a través de <strong>{LEGAL.sitio}</strong> (el “Servicio”), con qué finalidad y qué derechos
+        le asisten. Tratamos sus datos respetando el derecho a la privacidad y a la autodeterminación
+        informática reconocidos en la Constitución Política del Estado (Arts. 21 y 130).
+      </p>
+
+      <Seccion titulo="1. Responsable del tratamiento">
+        <p>
+          {LEGAL.empresa}. Contacto para asuntos de datos personales: <strong>{LEGAL.contacto}</strong>.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="2. Datos que recolectamos">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong>Datos de cuenta:</strong> nombre completo y correo electrónico (obligatorios);
+            distrito educativo y unidad educativa (opcionales).
+          </li>
+          <li>
+            <strong>Datos de uso del Servicio:</strong> los PDC que usted crea y guarda.
+          </li>
+          <li>
+            <strong>Datos de pago (plan Pro):</strong> el comprobante de pago que usted carga y los
+            meses solicitados. No almacenamos datos de tarjetas; el pago es externo.
+          </li>
+          <li>
+            <strong>Datos técnicos mínimos:</strong> los necesarios para mantener su sesión iniciada.
+          </li>
+        </ul>
+        <p>
+          El Servicio está dirigido a docentes y <strong>no recolecta datos de estudiantes</strong>.
+          Las adaptaciones curriculares se registran de forma genérica (“Estudiante 1”), sin nombres
+          ni datos identificables de menores.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="3. Finalidad y base del tratamiento">
+        <p>
+          Usamos sus datos para crear y gestionar su cuenta, prestar el Servicio (armar y guardar
+          PDC), procesar y verificar los pagos del plan Pro, brindar soporte y cumplir obligaciones
+          legales. La base del tratamiento es su <strong>consentimiento</strong> (otorgado al
+          registrarse) y la ejecución de la relación de servicio.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="4. Proveedores y dónde se almacenan los datos">
+        <p>
+          Utilizamos proveedores de infraestructura que actúan por cuenta nuestra: <strong>Supabase</strong>{' '}
+          (base de datos y autenticación) y el proveedor de alojamiento del sitio. Estos proveedores
+          pueden almacenar la información en servidores ubicados <strong>fuera de Bolivia</strong>; al
+          aceptar esta Política usted consiente esa transferencia internacional con las debidas
+          medidas de seguridad. Si en el futuro se habilitan funciones de inteligencia artificial, se
+          informará el proveedor correspondiente.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="5. Conservación">
+        <p>
+          Conservamos sus datos mientras su cuenta esté activa. Si elimina su cuenta, borramos sus
+          datos asociados, salvo aquello que debamos conservar por obligación legal (por ejemplo,
+          respaldos de comprobantes de pago por el plazo que exija la normativa).
+        </p>
+      </Seccion>
+
+      <Seccion titulo="6. Seguridad">
+        <p>
+          Aplicamos medidas técnicas razonables, incluyendo control de acceso por usuario (cada
+          persona solo accede a sus propios datos) y almacenamiento privado de los comprobantes de
+          pago.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="7. Sus derechos">
+        <p>
+          Usted puede acceder, rectificar y eliminar sus datos. Puede editar sus datos y{' '}
+          <strong>eliminar su cuenta</strong> desde la sección “Mi perfil”. También puede ejercer la
+          acción de protección de privacidad (habeas data) prevista en la Constitución. Para
+          solicitudes, escríbanos a <strong>{LEGAL.contacto}</strong>.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="8. Almacenamiento local (cookies)">
+        <p>
+          El Servicio usa el almacenamiento local de su navegador únicamente para mantener su sesión y
+          guardar borradores en su dispositivo. No utilizamos cookies de publicidad ni de seguimiento
+          de terceros.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="9. Cambios a esta Política">
+        <p>
+          Podemos actualizar esta Política. Publicaremos la versión vigente con su fecha; los cambios
+          relevantes se comunicarán a través del Servicio.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="10. Contacto">
+        <p>
+          Para cualquier consulta sobre privacidad: <strong>{LEGAL.contacto}</strong>.
+        </p>
+      </Seccion>
+    </LegalLayout>
+  )
+}

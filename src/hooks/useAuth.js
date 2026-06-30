@@ -1,5 +1,6 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { LEGAL } from '../constants/legal.js'
 
 const AuthContext = createContext(null)
 
@@ -54,7 +55,15 @@ export function AuthProvider({ children }) {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { nombre_completo } },
+        // Guardamos evidencia del consentimiento (fecha + versión de los Términos)
+        // en los metadatos del usuario: queda registrada al crear la cuenta.
+        options: {
+          data: {
+            nombre_completo,
+            acepto_terminos_at: new Date().toISOString(),
+            terminos_version: LEGAL.version,
+          },
+        },
       })
       if (error) throw error
 
@@ -99,6 +108,14 @@ export function AuthProvider({ children }) {
     await supabase.auth.signOut()
   }, [])
 
+  // Elimina la cuenta del usuario y todos sus datos (RPC SECURITY DEFINER que
+  // borra de auth.users; cascada a users/pdcs/comprobantes). Luego cierra sesión.
+  const eliminarCuenta = useCallback(async () => {
+    const { error } = await supabase.rpc('eliminar_mi_cuenta')
+    if (error) throw error
+    await supabase.auth.signOut()
+  }, [])
+
   // Confirmación de correo por código OTP (la plantilla "Confirm signup" debe usar {{ .Token }})
   const verifySignupCode = useCallback(async (email, token) => {
     const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' })
@@ -123,6 +140,7 @@ export function AuthProvider({ children }) {
     resetPassword,
     updatePassword,
     signOut,
+    eliminarCuenta,
     refreshProfile,
     verifySignupCode,
     resendSignupCode,

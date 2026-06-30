@@ -6,6 +6,7 @@ import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
+import LegalFooter from '../components/LegalFooter.jsx'
 
 export default function Register() {
   const { signUp, verifySignupCode, resendSignupCode } = useAuth()
@@ -22,11 +23,16 @@ export default function Register() {
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
   const [loading, setLoading] = useState(false)
+  const [acepto, setAcepto] = useState(false)
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   const onSubmit = async (e) => {
     e.preventDefault()
+    if (!acepto) {
+      setError('Debes aceptar los Términos y la Política de Privacidad para crear tu cuenta.')
+      return
+    }
     setError('')
     setAviso('')
     setLoading(true)
@@ -134,8 +140,41 @@ export default function Register() {
                   value={form.unidad_educativa}
                   onChange={onChange}
                 />
+                <label className="flex items-start gap-2 text-sm text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={acepto}
+                    onChange={(e) => setAcepto(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-border text-primary focus:ring-primary/40"
+                  />
+                  <span>
+                    He leído y acepto los{' '}
+                    <Link
+                      to="/terminos"
+                      target="_blank"
+                      className="font-medium text-primary hover:underline"
+                    >
+                      Términos y Condiciones
+                    </Link>{' '}
+                    y la{' '}
+                    <Link
+                      to="/privacidad"
+                      target="_blank"
+                      className="font-medium text-primary hover:underline"
+                    >
+                      Política de Privacidad
+                    </Link>
+                    .
+                  </span>
+                </label>
                 {error && <p className="text-sm text-danger">{error}</p>}
-                <Button type="submit" size="lg" className="w-full" loading={loading}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  loading={loading}
+                  disabled={!acepto}
+                >
                   Crear cuenta
                 </Button>
               </form>
@@ -145,7 +184,12 @@ export default function Register() {
                 <span className="text-xs text-slate-400">o</span>
                 <span className="h-px flex-1 bg-border" />
               </div>
-              <BotonGoogle texto="Registrarme con Google" onError={setError} />
+              <BotonGoogle texto="Registrarme con Google" onError={setError} disabled={!acepto} />
+              {!acepto && (
+                <p className="mt-2 text-center text-xs text-slate-400">
+                  Acepta los Términos y la Política de Privacidad para continuar.
+                </p>
+              )}
             </Card>
             <p className="mt-4 text-center text-sm text-slate-600">
               ¿Ya tienes cuenta?{' '}
@@ -153,6 +197,7 @@ export default function Register() {
                 Ingresa
               </Link>
             </p>
+            <LegalFooter className="mt-6" />
           </>
         ) : (
           <Card className="p-6">
