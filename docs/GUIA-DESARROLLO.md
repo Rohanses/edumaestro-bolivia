@@ -118,8 +118,9 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
 - **Disparador:** `git push` a `main`.
 - **Workflow:** [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) →
   `npm ci` → `npm run build` → sube `dist/` a Hostinger con `SamKirkland/FTP-Deploy-Action`.
-- **Destino (document root real):** `/home/u612828336/dominios/pdcfaster.com/public_html`
-  (la cuenta FTP `u612828336.Rohanses` entra directo ahí, por eso `server-dir: ./`).
+- **Destino (document root real):** `/home/u612828336/public_html` — pdcfaster.com es el dominio
+  **principal**, así que su raíz es `public_html` directo (NO bajo `dominios/`). La cuenta FTP
+  `u612828336.pdcfaster.com` entra directo ahí, por eso `server-dir: ./`.
 - **Secrets** (GitHub → Settings → Secrets and variables → Actions):
   `FTP_SERVER` (IP), `FTP_USERNAME`, `FTP_PASSWORD`.
 - **Enrutado SPA:** `public/.htaccess` (rewrite a `index.html` + fuerza HTTPS + `DirectoryIndex`).
@@ -189,16 +190,23 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
 | Qué | Dónde | Notas |
 |---|---|---|
 | Supabase URL + anon key | `.env.local` (local) y `deploy.yml` (CI) | **públicas** |
-| FTP de Hostinger | GitHub → Secrets (`FTP_*`) | la cuenta es `u612828336.Rohanses` |
+| FTP de Hostinger | GitHub → Secrets (`FTP_*`) | cuenta `u612828336.pdcfaster.com` → `/home/u612828336/public_html`. Si cambias su contraseña, actualiza el secret `FTP_PASSWORD` |
 | `CLAUDE_API_KEY` | Supabase secrets (Edge Function) | **nunca** en el frontend |
 | `SUPABASE_ACCESS_TOKEN` | personal, temporal | solo para migraciones por API; **revocar tras usar** |
 | `service_role` key | Supabase (server) | **nunca** exponer en el cliente |
 
 ## 13. ⚠️ Trampas conocidas
-- **FTP de Hostinger "jailed":** las cuentas FTP pueden quedar encerradas en una carpeta que NO es el
-  document root (incluso con la ruta duplicada `dominios/pdcfaster.com/dominios/...`). La que funciona
-  apunta a `/home/u612828336/dominios/pdcfaster.com/public_html`. **Verifica siempre** subiendo un
-  marcador por FTP y pidiéndolo por HTTP antes de dar por bueno un destino.
+- **FTP de Hostinger "jailed" (resuelto 2026-06-30):** había varias cuentas FTP y carpetas duplicadas.
+  La cuenta vieja del deploy caía **enjaulada (chroot)** en un `public_html` **anidado**
+  (`/home/u612828336/public_html/public_html`), y existían duplicados `dominios/` (español) y `domains/`
+  (inglés) además de la raíz `public_html` real. Síntoma engañoso: **el deploy salía VERDE pero el sitio
+  no cambiaba** (los archivos no llegaban al docroot servido). **Fix:** usar la cuenta
+  `u612828336.pdcfaster.com`, que entra directo al docroot real `/home/u612828336/public_html`, con
+  `server-dir: ./`. **Cómo diagnosticar** si vuelve a pasar:
+  1. Compara `curl -sI https://pdcfaster.com/` (`Last-Modified`) y el hash del entry `index-*.js` del
+     HTML en vivo contra tu `dist/` recién compilado. Si el sitio sirve un hash viejo, no se publicó.
+  2. Conéctate por FTP a ver dónde aterriza el login: `curl -u USER:PASS ftp://45.132.157.63/`.
+     El login debe caer en el docroot servido (ahí mismo deben estar el `index.html`/`assets/` del sitio).
 - **Caché / Service Worker (PWA):** tras un deploy, si ves contenido viejo, haz **Ctrl+Shift+R**. El
   `.htaccess` ya manda `no-cache` para `index.html` y `sw.js`.
 - **Apóstrofos en SQL (seeds de Inglés):** contracciones como `don't` rompen el SQL. Usa la forma larga
