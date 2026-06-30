@@ -39,7 +39,9 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           # Sube SOLO el contenido compilado.
           local-dir: ./dist/
-          # La cuenta FTP u612828336.Rohanses ya entra DIRECTO al document root
-          # de pdcfaster.com (/home/u612828336/dominios/pdcfaster.com/public_html),
-          # así que el destino es la raíz de login.
-          server-dir: ./
+          # IMPORTANTE: el usuario FTP del deploy aterriza en un public_html
+          # ANIDADO (/home/u612828336/public_html/public_html), pero pdcfaster.com
+          # (dominio principal) se sirve desde /home/u612828336/public_html. Con
+          # server-dir: ./ los archivos quedaban fuera del sitio servido.
+          # Apuntamos a la RUTA ABSOLUTA del document root real.
+          server-dir: /home/u612828336/public_html/
