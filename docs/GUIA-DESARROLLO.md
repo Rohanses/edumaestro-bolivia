@@ -1,0 +1,252 @@
+# 🛠️ Guía de desarrollo — EduMaestro Bolivia
+
+Documento maestro para **seguir modificando la app** con seguridad. Si vas a tocar algo, empieza aquí.
+
+> **App en producción:** https://pdcfaster.com
+> **Repo:** https://github.com/Rohanses/edumaestro-bolivia (rama `main`)
+> **Despliegue:** automático — cada `git push` a `main` recompila y publica.
+
+---
+
+## Índice
+1. [Qué es la app](#1-qué-es-la-app)
+2. [Stack](#2-stack)
+3. [Estructura del proyecto](#3-estructura-del-proyecto)
+4. [Correr en local](#4-correr-en-local)
+5. [⭐ Flujo de trabajo para hacer cambios](#5--flujo-de-trabajo-para-hacer-cambios)
+6. [Cómo funciona el despliegue](#6-cómo-funciona-el-despliegue)
+7. [Base de datos (Supabase)](#7-base-de-datos-supabase)
+8. [Edge Function (IA)](#8-edge-function-ia)
+9. [Autenticación y roles](#9-autenticación-y-roles)
+10. [Panel de administración](#10-panel-de-administración)
+11. [Planes y pagos](#11-planes-y-pagos)
+12. [Dónde viven las credenciales](#12-dónde-viven-las-credenciales)
+13. [⚠️ Trampas conocidas](#13--trampas-conocidas)
+14. [Convenciones de código](#14-convenciones-de-código)
+15. [Pendientes / próximos pasos](#15-pendientes--próximos-pasos)
+16. [Cheat sheet de comandos](#16-cheat-sheet-de-comandos)
+
+---
+
+## 1. Qué es la app
+PWA para docentes bolivianos que genera **Planes de Desarrollo Curricular (PDC)** del Sistema
+Educativo Plurinacional, alineados a la **RM N°0001/2026**. Selecciona del catálogo SEP (nivel·área·
+grado·trimestre), arma el plan, lo ancla con IA (Claude) y exporta a Word. Funciona 100% en el
+navegador; el "backend" es Supabase (datos, auth) + una Edge Function (IA).
+
+## 2. Stack
+| Capa | Tecnología |
+|---|---|
+| Frontend | React 19 · Vite 6 · Tailwind v4 · React Router v7 |
+| Backend | Supabase (PostgreSQL + Auth + Edge Functions) |
+| IA | Claude API (`claude-sonnet-4-6`, streaming SSE) — dentro de la Edge Function |
+| Documentos | `docx` v9 (genera el .docx en el navegador) |
+| PWA | vite-plugin-pwa + Workbox |
+| Hosting | **Hostinger** (estático) · **GitHub Actions** (CI/CD) · **Supabase** (backend) |
+
+## 3. Estructura del proyecto
+```
+edumaestro-bolivia/
+├─ .github/workflows/deploy.yml   ← CI/CD: build + subida FTP a Hostinger
+├─ public/.htaccess               ← enrutado SPA + HTTPS (se copia a dist/)
+├─ src/
+│  ├─ App.jsx                     ← rutas (incluye guards RutaProtegida/RutaPublica/RutaAdmin)
+│  ├─ main.jsx
+│  ├─ hooks/
+│  │  ├─ useAuth.js               ← contexto de auth: signIn/signUp/Google/reset/updatePassword
+│  │  ├─ usePDC.js, useStream.js, useCatalogoSEP.js
+│  ├─ lib/
+│  │  ├─ supabase.js              ← cliente Supabase (lee VITE_* env)
+│  │  ├─ adminQueries.js          ← queries del panel admin (usuarios, pagos, métricas, moderación)
+│  │  ├─ pagosQueries.js          ← lado docente: config de pago + subir comprobante
+│  │  ├─ planes.js                ← planEfectivo/planVigente/formatoFecha
+│  │  ├─ catalogoQueries.js, evaluacion.js, docxGenerator.js, objetivoHolistico.js, …
+│  ├─ pages/
+│  │  ├─ Login.jsx, Register.jsx, RestablecerPassword.jsx
+│  │  ├─ Dashboard.jsx, NuevoPDC.jsx, Historial.jsx, Perfil.jsx
+│  │  └─ Admin.jsx                ← panel admin (pestañas)
+│  └─ components/                 ← UI (ui/*), HazteProCard, BotonGoogle, EditorPDCTabla, etc.
+├─ supabase/
+│  ├─ schema.sql, catalogo-schema.sql, schema-secuencias.sql, schema-v2.sql
+│  ├─ adaptaciones-schema.sql, admin-schema.sql, admin-pagos-schema.sql
+│  ├─ migrations/                 ← migraciones fechadas
+│  ├─ seeds/                      ← catálogo SEP (datos)
+│  └─ functions/generar-pdc/index.ts   ← Edge Function (IA + gate freemium)
+├─ scripts/                       ← utilidades (.ps1/.mjs) para aplicar SQL, cargar seeds, etc.
+└─ docs/                          ← esta guía, DESPLIEGUE.md, análisis pedagógico, plan técnico
+```
+
+## 4. Correr en local
+Requisitos: **Node ≥ 20**.
+```sh
+npm install
+# crea .env.local con las 2 variables (ver sección 5)
+npm run dev          # abre http://localhost:5173 (Vite elige el puerto libre)
+```
+Otros: `npm run build` (compila a `dist/`), `npm run lint`, `npm test`.
+
+### Variables de entorno (`.env.local`)
+Solo **dos**, y son **públicas** (la anon/publishable key viaja en el bundle; RLS protege los datos):
+```env
+VITE_SUPABASE_URL=https://rxoytgfxibpdzdxgynkb.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_...
+```
+> Son variables de **compilación**: Vite las incrusta al hacer `build`. En el deploy automático van
+> hardcode en `.github/workflows/deploy.yml` (por eso no hay que configurar nada en Hostinger).
+
+## 5. ⭐ Flujo de trabajo para hacer cambios
+**Este es el día a día.** Modificar la app y publicarla:
+```sh
+# 1. Edita el código en src/ y pruébalo en local
+npm run dev
+
+# 2. (recomendado) revisa que compila y pasa el linter
+npm run build
+npm run lint
+
+# 3. Sube los cambios → esto PUBLICA automáticamente en pdcfaster.com
+git add -A
+git commit -m "describe el cambio"
+git push origin main
+```
+En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
+**GitHub → repo → pestaña Actions → "Desplegar a Hostinger"**.
+
+> **Cambios solo de base de datos** (no de código): se aplican en Supabase (sección 7), no por push.
+
+## 6. Cómo funciona el despliegue
+- **Disparador:** `git push` a `main`.
+- **Workflow:** [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) →
+  `npm ci` → `npm run build` → sube `dist/` a Hostinger con `SamKirkland/FTP-Deploy-Action`.
+- **Destino (document root real):** `/home/u612828336/dominios/pdcfaster.com/public_html`
+  (la cuenta FTP `u612828336.Rohanses` entra directo ahí, por eso `server-dir: ./`).
+- **Secrets** (GitHub → Settings → Secrets and variables → Actions):
+  `FTP_SERVER` (IP), `FTP_USERNAME`, `FTP_PASSWORD`.
+- **Enrutado SPA:** `public/.htaccess` (rewrite a `index.html` + fuerza HTTPS + `DirectoryIndex`).
+  Sin él, recargar en `/historial` o `/restablecer` daría 404.
+
+**Forzar un deploy sin cambios de código:** GitHub → Actions → "Desplegar a Hostinger" → *Run workflow*
+(o `gh workflow run deploy.yml`).
+
+## 7. Base de datos (Supabase)
+- **Proyecto ref:** `rxoytgfxibpdzdxgynkb`. Dashboard: https://supabase.com/dashboard/project/rxoytgfxibpdzdxgynkb
+- **Orden de los esquemas** (ya aplicados en prod): `schema.sql` → `catalogo-schema.sql` →
+  `schema-secuencias.sql` → `schema-v2.sql` → `adaptaciones-schema.sql` → `admin-schema.sql` →
+  `admin-pagos-schema.sql`. Los seeds del catálogo están en `supabase/seeds/`.
+- **Seguridad:** RLS en todas las tablas. La función `is_admin()` (SECURITY DEFINER) gatea lo del
+  panel admin. El trigger `proteger_rol_plan` impide que un docente se auto-cambie `rol`/`plan`/`plan_vence`.
+
+### Aplicar una migración / cambio de DB nuevo
+1. Escribe el SQL **idempotente** en `supabase/` (usa `IF NOT EXISTS`, `DROP POLICY IF EXISTS`, etc.).
+2. Aplícalo de una de estas formas:
+   - **Dashboard:** SQL Editor → pega el SQL → Run. (Lo más simple.)
+   - **Script:** patrón en `scripts/aplicar-pagos-schema.ps1` (usa la Management API con un
+     `SUPABASE_ACCESS_TOKEN` personal; **revócalo después de usarlo**).
+3. Versiona el `.sql` en el repo (`git push`).
+
+## 8. Edge Function (IA)
+- `supabase/functions/generar-pdc/index.ts`: valida el JWT, **aplica el gate freemium**
+  (free = 3 PDC/mes; Pro/Inst. vencido → se trata como free), arma el prompt anclado al catálogo SEP
+  y llama a Claude con streaming SSE.
+- **Redesplegar** (requiere CLI de Supabase + login):
+  ```sh
+  supabase functions deploy generar-pdc --no-verify-jwt
+  ```
+  Secretos del backend (NO van al frontend): `CLAUDE_API_KEY` (`supabase secrets set ...`).
+  `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` se inyectan solos.
+
+## 9. Autenticación y roles
+- Métodos: **correo + contraseña** (con código OTP), **Google** y **recuperación de contraseña**.
+- Páginas: `Login.jsx`, `Register.jsx`, `RestablecerPassword.jsx` (ruta `/restablecer`).
+  "Cambiar contraseña" también está en `Perfil.jsx`.
+- **Config de Auth en Supabase** (Authentication → URL Configuration):
+  - Site URL: `https://pdcfaster.com`
+  - Redirect URLs: `https://pdcfaster.com/**` + `http://localhost:5173/**` + `5199` (para dev).
+  - Proveedor **Google** activado; redirect en Google Cloud =
+    `https://rxoytgfxibpdzdxgynkb.supabase.co/auth/v1/callback`.
+- **Roles** (`users.rol`): `docente` (default), `director` (Fase 2, sin UI aún), `admin`.
+  - Cuenta admin: **abogadexxx@gmail.com**.
+  - Promover a admin: cambiar `rol` en la tabla `users` (solo otro admin puede, vía panel o SQL).
+
+## 10. Panel de administración
+- Ruta **`/admin`**, gateada por `rol='admin'` (`RutaAdmin` en `App.jsx`); enlace ⚙️ condicional en el `Layout`.
+- Pestañas (en `src/pages/Admin.jsx`): **📊 Métricas**, **👥 Usuarios** (buscar, cambiar plan/meses),
+  **💳 Pagos** (aprobar/rechazar comprobantes + editar QR/precio/instrucciones), **🛡️ Moderación**,
+  **♿ Adaptaciones** (CRUD del banco).
+- Las escrituras admin van directo desde el cliente (anon key) protegidas por **RLS + `is_admin()`**.
+
+## 11. Planes y pagos
+- Planes: **Free** (3 PDC/mes), **Pro** (Bs. 25/mes, ilimitado), **Institucional** (futuro).
+- Vigencia: `users.plan_vence` (date). Pro activo = `plan='pro' AND plan_vence ≥ hoy`; al vencer
+  el gate lo trata como free (lógica en `src/lib/planes.js` y en la Edge Function).
+- **Flujo de pago (manual):** el docente ve un **QR fijo** en Perfil ("Hazte Pro"), paga y **sube el
+  comprobante** → queda `pendiente` → el admin lo **aprueba** en `/admin → Pagos` (RPC
+  `admin_aprobar_comprobante` activa Pro por los meses pagados).
+- Configurable desde el panel (tabla `app_config`): **QR de pago**, **precio**, **instrucciones**.
+- Buckets Storage: `comprobantes` (privado) y `publico` (el QR).
+
+## 12. Dónde viven las credenciales
+| Qué | Dónde | Notas |
+|---|---|---|
+| Supabase URL + anon key | `.env.local` (local) y `deploy.yml` (CI) | **públicas** |
+| FTP de Hostinger | GitHub → Secrets (`FTP_*`) | la cuenta es `u612828336.Rohanses` |
+| `CLAUDE_API_KEY` | Supabase secrets (Edge Function) | **nunca** en el frontend |
+| `SUPABASE_ACCESS_TOKEN` | personal, temporal | solo para migraciones por API; **revocar tras usar** |
+| `service_role` key | Supabase (server) | **nunca** exponer en el cliente |
+
+## 13. ⚠️ Trampas conocidas
+- **FTP de Hostinger "jailed":** las cuentas FTP pueden quedar encerradas en una carpeta que NO es el
+  document root (incluso con la ruta duplicada `dominios/pdcfaster.com/dominios/...`). La que funciona
+  apunta a `/home/u612828336/dominios/pdcfaster.com/public_html`. **Verifica siempre** subiendo un
+  marcador por FTP y pidiéndolo por HTTP antes de dar por bueno un destino.
+- **Caché / Service Worker (PWA):** tras un deploy, si ves contenido viejo, haz **Ctrl+Shift+R**. El
+  `.htaccess` ya manda `no-cache` para `index.html` y `sw.js`.
+- **Apóstrofos en SQL (seeds de Inglés):** contracciones como `don't` rompen el SQL. Usa la forma larga
+  ("do not") o dobla el apóstrofo (`don''t`).
+- **`is_admin()` y el trigger `proteger_rol_plan`:** no los toques sin cuidado; sostienen la seguridad
+  del panel admin. Un flujo de pagos server-side futuro deberá considerar que `service_role` tiene
+  `auth.uid()=null`.
+- **Botón de Google:** solo funciona si el proveedor está activado en Supabase **y** el redirect
+  `…/auth/v1/callback` está en Google Cloud. Si no, da "provider is not enabled".
+- **Vencimiento de plan:** se evalúa por fecha; cambiarla a mano en `users` para no-admin está
+  bloqueado por el trigger.
+
+## 14. Convenciones de código
+- **UI:** glassmorphism + modo claro/oscuro. Usa los componentes de `src/components/ui/`
+  (`Card`, `Badge`, `Input`, `Select`, `Modal`, `Button`, `useToast`). Colores por variables
+  (`bg-card`, `text-primary`, `border-border`, etc.), no hardcodear.
+- **SQL del catálogo:** en `cat_criterios_evaluacion` el orden es `(nivel, area, dimension, texto,
+  tipo_contenido)` — nivel primero. Seeds que vinculan por UUID → bloques `DO $$ … $$;`.
+- **Momentos del PDC:** primera persona plural inclusiva ("aprendemos"), etiqueta `(Práctica/Teoría/
+  Producción/Valoración)` al final. La Valoración es **metacognitiva** del estudiante.
+- **Recursos:** nunca cuaderno/lápiz; sí textos con autor/año y videos con URL.
+
+## 15. Pendientes / próximos pasos
+- [ ] **Redesplegar la Edge Function** `generar-pdc` (cambió el gate: Pro vencido → free).
+- [ ] Probar de punta a punta: login Google, recuperación de contraseña, flujo de pago real.
+- [ ] Panel del **director** (Fase 2, plan Institucional) — infraestructura en DB, sin UI.
+- [ ] Completar el catálogo SEP que falte (ver seeds en `supabase/seeds/`).
+
+## 16. Cheat sheet de comandos
+```sh
+# Desarrollo
+npm install
+npm run dev                 # local
+npm run build               # compilar
+npm run lint                # linter
+npm test                    # tests
+
+# Publicar (deploy automático)
+git add -A && git commit -m "cambio" && git push origin main
+
+# Ver/forzar despliegues (requiere gh CLI autenticado)
+gh run list --workflow deploy.yml --limit 5
+gh workflow run deploy.yml          # deploy manual sin cambios
+
+# Verificar el sitio en vivo
+curl -I https://pdcfaster.com/
+```
+
+---
+*Mantén esta guía al día cuando cambien el despliegue, la DB o la auth. Es el primer documento que
+debe leer quien retome el proyecto.*

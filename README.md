@@ -4,6 +4,9 @@ PWA para docentes bolivianos que genera **Planes de Desarrollo Curricular (PDC)*
 Sistema Educativo Plurinacional (SEP), alineados a la **RM N°0001/2026**, con IA en tiempo real
 (Claude, streaming SSE) y exportación al formato Word oficial.
 
+> 🟢 **En producción:** https://pdcfaster.com
+> 🛠️ **Para desarrollar/modificar la app, lee primero [`docs/GUIA-DESARROLLO.md`](docs/GUIA-DESARROLLO.md)** — guía maestra con flujo de trabajo, despliegue, DB, auth y trampas conocidas.
+
 ## Stack
 
 | Capa | Tecnología |
@@ -13,7 +16,7 @@ Sistema Educativo Plurinacional (SEP), alineados a la **RM N°0001/2026**, con I
 | IA | Claude API · `claude-sonnet-4-6` · streaming SSE |
 | Documentos | `docx` v9 (generación del .docx en el navegador) |
 | PWA | vite-plugin-pwa + Workbox (offline-first) |
-| Deploy | Vercel (frontend) · Supabase (backend) |
+| Deploy | **Hostinger** (estático) vía **GitHub Actions (FTP)** · Supabase (backend) |
 
 ## Puesta en marcha
 
@@ -57,15 +60,12 @@ npm install
 npm run dev
 ```
 
-### 5. Deploy en Vercel
+### 5. Deploy (automático)
 
-```sh
-npm i -g vercel
-vercel
-```
-
-Configura en el dashboard de Vercel las variables `VITE_SUPABASE_URL` y
-`VITE_SUPABASE_ANON_KEY`. El `vercel.json` ya incluye el rewrite SPA.
+El despliegue es **automático**: cada `git push` a `main` dispara
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que compila y sube `dist/` a
+Hostinger por FTP (sitio en vivo: https://pdcfaster.com). Detalles, secrets y document root en
+[`docs/GUIA-DESARROLLO.md`](docs/GUIA-DESARROLLO.md#6-cómo-funciona-el-despliegue).
 
 ## Plan freemium
 
@@ -76,8 +76,9 @@ Configura en el dashboard de Vercel las variables `VITE_SUPABASE_URL` y
 | Institucional | Bs. 150/mes | Toda la UE · panel del director · multiusuario |
 
 El límite se controla **en la Edge Function** (status 429 → `{ error: "limite_free" }`); el
-frontend abre automáticamente el modal de upgrade. El administrador activa planes manualmente
-desde el Dashboard de Supabase (tabla `users`, campo `plan`).
+frontend abre automáticamente el modal de upgrade. Los pagos se gestionan desde el **panel admin**
+(`/admin → Pagos`): el docente sube el comprobante del QR y el administrador lo aprueba, activando
+Pro por los meses pagados (`users.plan_vence`). Ver [`docs/GUIA-DESARROLLO.md`](docs/GUIA-DESARROLLO.md#11-planes-y-pagos).
 
 ## Flujo principal
 
