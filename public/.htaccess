@@ -1,6 +1,9 @@
 # EduMaestro Bolivia — configuración Apache para Hostinger (SPA + caché)
 # Vite copia este archivo a dist/ tal cual; súbelo junto con el resto a public_html.
 
+# Asegurar que index.html sea la página de inicio (no un default.php residual)
+DirectoryIndex index.html index.php
+
 # Forzar HTTPS
 <IfModule mod_rewrite.c>
   RewriteEngine On
