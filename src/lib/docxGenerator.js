@@ -466,7 +466,9 @@ function nombreArchivo(d) {
  *            fecha_inicio, fecha_fin, distrito, unidad_educativa, director, maestro,
  *            objetivoAprendizaje, objetivoHolistico?, semanas, criterios }
  */
-export async function generarYDescargarDocx(datos) {
+/** Construye el .docx del PDC y devuelve { blob, nombre } (sin descargar).
+ *  Se reutiliza para descargar Y para compartir el archivo por WhatsApp. */
+export async function generarDocxBlob(datos) {
   const d = datos
   const objetivoHolistico = d.objetivoHolistico?.trim() || OBJETIVOS_HOLISTICOS[d.nivel] || ''
 
@@ -577,14 +579,25 @@ export async function generarYDescargarDocx(datos) {
   })
 
   const blob = await Packer.toBlob(doc)
+  return { blob, nombre: nombreArchivo(d) }
+}
+
+/** Dispara la descarga de un blob como archivo (reutilizable). */
+export function descargarBlob(blob, nombre) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = nombreArchivo(d)
+  a.download = nombre
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)
   URL.revokeObjectURL(url)
+}
+
+/** Genera y descarga el .docx del PDC (comportamiento de siempre). */
+export async function generarYDescargarDocx(datos) {
+  const { blob, nombre } = await generarDocxBlob(datos)
+  descargarBlob(blob, nombre)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

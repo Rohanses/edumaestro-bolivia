@@ -15,9 +15,11 @@ const PLAN_BADGE = {
   institucional: { variant: 'blue', texto: 'Institucional' },
 }
 
-export async function descargarPDCGuardado(pdc) {
-  // Carga diferida: `docx` (la dependencia más pesada) solo se descarga al exportar.
-  const { parsePDC, generarYDescargarDocx } = await import('../lib/docxGenerator.js')
+// Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
+// generador de .docx. Reutilizado por la descarga y por el compartir por WhatsApp.
+export async function pdcGuardadoAFormato(pdc) {
+  // Carga diferida: `docx` (la dependencia más pesada) solo se carga al exportar.
+  const { parsePDC } = await import('../lib/docxGenerator.js')
   const parseado =
     pdc.semanas && pdc.criterios
       ? {
@@ -26,13 +28,18 @@ export async function descargarPDCGuardado(pdc) {
           objetivoAprendizaje: pdc.objetivo_aprendizaje,
         }
       : parsePDC(pdc.texto_generado || '')
-  return generarYDescargarDocx({
+  return {
     ...pdc,
     objetivoAprendizaje: parseado.objetivoAprendizaje || pdc.objetivo_aprendizaje,
     objetivoHolistico: parseado.objetivoHolistico,
     semanas: parseado.semanas,
     criterios: parseado.criterios,
-  })
+  }
+}
+
+export async function descargarPDCGuardado(pdc) {
+  const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
+  return generarYDescargarDocx(await pdcGuardadoAFormato(pdc))
 }
 
 export default function Dashboard() {
