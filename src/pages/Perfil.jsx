@@ -28,7 +28,11 @@ const PLANES = {
     nombre: 'Pro',
     precio: 'Bs. 25/mes',
     variant: 'amber',
-    beneficios: ['PDCs ilimitados', 'Generación asistida por IA', 'Plantillas avanzadas'],
+    beneficios: [
+      'PDC ilimitados cada mes (sin el tope de 3)',
+      'Todas las funciones del plan gratuito, sin límite',
+      'Apoyas el desarrollo y la mejora de la plataforma',
+    ],
   },
   institucional: {
     nombre: 'Institucional',
@@ -126,6 +130,10 @@ export default function Perfil() {
     <div className="space-y-5 max-w-lg">
       <h1 className="text-xl font-semibold text-slate-900">Mi perfil</h1>
 
+      <p className="-mb-1 px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        Cuenta
+      </p>
+
       <Card className="p-5">
         <h2 className="text-sm font-semibold text-slate-700 mb-4">Datos personales</h2>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -155,6 +163,42 @@ export default function Perfil() {
           </Button>
         </form>
       </Card>
+
+      <Card className="p-5">
+        <h2 className="text-sm font-semibold text-slate-700 mb-4">Cambiar contraseña</h2>
+        <form onSubmit={onCambiarPass} className="space-y-4">
+          <Input
+            label="Nueva contraseña"
+            name="nueva"
+            type="password"
+            minLength={6}
+            autoComplete="new-password"
+            value={pass.nueva}
+            onChange={(e) => setPass({ ...pass, nueva: e.target.value })}
+          />
+          <Input
+            label="Repetir contraseña"
+            name="repetir"
+            type="password"
+            minLength={6}
+            autoComplete="new-password"
+            value={pass.repetir}
+            onChange={(e) => setPass({ ...pass, repetir: e.target.value })}
+          />
+          {passMsg && (
+            <p className={`text-sm ${passMsg.startsWith('Error') ? 'text-danger' : 'text-success'}`}>
+              {passMsg}
+            </p>
+          )}
+          <Button type="submit" loading={cambiandoPass}>
+            Actualizar contraseña
+          </Button>
+        </form>
+      </Card>
+
+      <p className="-mb-1 px-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        Plan y pagos
+      </p>
 
       <Card className="p-5">
         <div className="flex items-center justify-between mb-3">
@@ -221,37 +265,9 @@ export default function Perfil() {
         </div>
       </Card>
 
-      <Card className="p-5">
-        <h2 className="text-sm font-semibold text-slate-700 mb-4">Cambiar contraseña</h2>
-        <form onSubmit={onCambiarPass} className="space-y-4">
-          <Input
-            label="Nueva contraseña"
-            name="nueva"
-            type="password"
-            minLength={6}
-            autoComplete="new-password"
-            value={pass.nueva}
-            onChange={(e) => setPass({ ...pass, nueva: e.target.value })}
-          />
-          <Input
-            label="Repetir contraseña"
-            name="repetir"
-            type="password"
-            minLength={6}
-            autoComplete="new-password"
-            value={pass.repetir}
-            onChange={(e) => setPass({ ...pass, repetir: e.target.value })}
-          />
-          {passMsg && (
-            <p className={`text-sm ${passMsg.startsWith('Error') ? 'text-danger' : 'text-success'}`}>
-              {passMsg}
-            </p>
-          )}
-          <Button type="submit" loading={cambiandoPass}>
-            Actualizar contraseña
-          </Button>
-        </form>
-      </Card>
+      <p className="-mb-1 px-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        Sesión y cuenta
+      </p>
 
       <Button variant="danger" className="w-full" onClick={signOut}>
         Cerrar sesión

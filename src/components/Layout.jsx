@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
 import Badge from './ui/Badge.jsx'
@@ -112,9 +112,11 @@ export default function Layout() {
           <p className="text-sm font-medium text-slate-700 truncate">
             {profile?.nombre_completo || 'Docente'}
           </p>
-          <Badge variant={plan.variant} className="mt-1">
-            Plan {plan.texto}
-          </Badge>
+          <Link to="/perfil" title="Ver mi plan" className="inline-block">
+            <Badge variant={plan.variant} className="mt-1">
+              Plan {plan.texto}
+            </Badge>
+          </Link>
         </div>
       </aside>
 

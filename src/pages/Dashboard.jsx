@@ -7,6 +7,7 @@ import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
 import PDCCard from '../components/PDCCard.jsx'
+import { planEfectivo, cuposRestantes, LIMITE_FREE_PDC } from '../lib/planes.js'
 
 const PLAN_BADGE = {
   free: { variant: 'gray', texto: 'Free' },
@@ -57,7 +58,9 @@ export default function Dashboard() {
           </h1>
           <p className="text-sm text-slate-500">Tus planes de desarrollo curricular</p>
         </div>
-        <Badge variant={plan.variant}>Plan {plan.texto}</Badge>
+        <Link to="/perfil" title="Ver mi plan">
+          <Badge variant={plan.variant}>Plan {plan.texto}</Badge>
+        </Link>
       </header>
 
       <Link to="/nuevo-pdc" className="block">
@@ -75,8 +78,28 @@ export default function Dashboard() {
         </Button>
       </Link>
 
+      {/* Transparencia del plan gratuito: cupo del mes + camino a Pro. */}
+      {planEfectivo(profile) === 'free' && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
+          <span>
+            Plan gratuito: te {cuposRestantes(profile) === 1 ? 'queda' : 'quedan'}{' '}
+            <strong>{cuposRestantes(profile)}</strong> de {LIMITE_FREE_PDC} PDC este mes.
+          </span>
+          <Link to="/perfil" className="shrink-0 font-semibold text-primary hover:underline">
+            Pásate a Pro →
+          </Link>
+        </div>
+      )}
+
       <section>
-        <h2 className="text-sm font-semibold text-slate-700 mb-3">Últimos PDCs</h2>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-slate-700">Últimos PDCs</h2>
+          {pdcs.length > 0 && (
+            <Link to="/historial" className="text-sm font-medium text-primary hover:underline">
+              Ver todo el historial →
+            </Link>
+          )}
+        </div>
 
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
