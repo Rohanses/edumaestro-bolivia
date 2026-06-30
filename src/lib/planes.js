@@ -21,6 +21,28 @@ export function planEfectivo(profile) {
   return profile.plan
 }
 
+/** PDC gratis por mes para el plan free. Fuente de verdad del gate: el trigger
+ *  `limitar_pdc_free` en la DB. Esto es para reflejar el estado en la UI. */
+export const LIMITE_FREE_PDC = 3
+
+/** PDC creados este mes (contador monotónico que mantiene el trigger en DB). */
+export function pdcsUsadosMes(profile) {
+  if (!profile) return 0
+  const mesActual = new Date().toISOString().slice(0, 7)
+  return profile.mes_contador === mesActual ? profile.pdcs_mes ?? 0 : 0
+}
+
+/** Cupos de PDC que le quedan este mes. Infinity para Pro/Institucional vigente. */
+export function cuposRestantes(profile) {
+  if (planEfectivo(profile) !== 'free') return Infinity
+  return Math.max(0, LIMITE_FREE_PDC - pdcsUsadosMes(profile))
+}
+
+/** ¿El usuario free ya agotó sus PDC gratis del mes? */
+export function enLimiteFree(profile) {
+  return cuposRestantes(profile) <= 0
+}
+
 /** Formatea una fecha 'YYYY-MM-DD' a algo legible en es-BO. */
 export function formatoFecha(iso) {
   if (!iso) return ''
