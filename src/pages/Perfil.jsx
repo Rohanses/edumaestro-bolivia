@@ -5,49 +5,10 @@ import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
-import HazteProCard from '../components/HazteProCard.jsx'
 import LegalFooter from '../components/LegalFooter.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
-import { planEfectivo, formatoFecha } from '../lib/planes.js'
-
-const PLANES = {
-  free: {
-    nombre: 'Gratis',
-    precio: 'Bs. 0',
-    variant: 'gray',
-    beneficios: [
-      '3 PDCs al mes',
-      'Catálogo SEP por nivel, área, grado y trimestre',
-      'Selección de temas y armado automático del plan',
-      'Objetivo holístico guiado y adaptaciones curriculares',
-      'Vista previa y descarga en Word',
-      'Clonar PDCs, generar evaluación y compartir por WhatsApp',
-    ],
-  },
-  pro: {
-    nombre: 'Pro',
-    precio: 'Bs. 25/mes',
-    variant: 'amber',
-    beneficios: [
-      'PDC ilimitados cada mes (sin el tope de 3)',
-      'Todas las funciones del plan gratuito, sin límite',
-      'Apoyas el desarrollo y la mejora de la plataforma',
-    ],
-  },
-  institucional: {
-    nombre: 'Institucional',
-    precio: 'Bs. 199/mes',
-    variant: 'blue',
-    beneficios: [
-      'Hasta 10 docentes de la unidad educativa',
-      'Panel del director con todos los PDCs',
-      'Aprobación, comentarios y estadísticas de entrega',
-    ],
-  },
-}
-
-// Planes aún no disponibles: se muestran como hoja de ruta ("Próximamente").
-const PLANES_FUTUROS = ['institucional']
+import { cuentaActivada, formatoFecha } from '../lib/planes.js'
+import { hrefContactoAdmin } from '../constants/legal.js'
 
 export default function Perfil() {
   const { user, profile, signOut, eliminarCuenta, refreshProfile, updatePassword } = useAuth()
@@ -122,9 +83,7 @@ export default function Perfil() {
     setGuardando(false)
   }
 
-  const planKey = planEfectivo(profile)
-  const plan = PLANES[planKey] ?? PLANES.free
-  const vencido = profile?.plan && profile.plan !== 'free' && planKey === 'free'
+  const activada = cuentaActivada(profile)
 
   return (
     <div className="space-y-5 max-w-lg">
@@ -197,72 +156,43 @@ export default function Perfil() {
       </Card>
 
       <p className="-mb-1 px-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-        Plan y pagos
+        Estado de cuenta
       </p>
 
       <Card className="p-5">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold text-slate-700">Plan actual</h2>
-          <Badge variant={plan.variant}>{plan.nombre}</Badge>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-slate-700">Acceso</h2>
+          <Badge variant={activada ? 'green' : 'gray'}>{activada ? 'Activa' : 'No activada'}</Badge>
         </div>
-        <p className="text-lg font-semibold text-slate-900 mb-1">{plan.precio}</p>
-        {planKey === 'pro' && profile?.plan_vence ? (
-          <p className="mb-3 text-xs text-success">
-            Activo hasta el {formatoFecha(profile.plan_vence)}.
-          </p>
-        ) : vencido ? (
-          <p className="mb-3 text-xs text-danger">
-            Tu plan Pro venció. Renuévalo abajo para seguir sin límites.
+        {activada ? (
+          <p className="text-sm text-slate-600">
+            Tu cuenta está activa
+            {profile?.plan_vence ? (
+              <>
+                {' '}
+                hasta el <strong>{formatoFecha(profile.plan_vence)}</strong>
+              </>
+            ) : (
+              ''
+            )}
+            . Puedes crear y descargar PDC sin límite.
           </p>
         ) : (
-          <p className="mb-3 text-xs text-slate-500">
-            El plan gratuito permite 3 PDCs al mes.
-          </p>
+          <div className="space-y-3">
+            <p className="text-sm text-slate-600">
+              Tu cuenta aún no está activada. El acceso para generar Planes de Desarrollo Curricular lo
+              habilita el administrador. Escríbenos para activarla.
+            </p>
+            <a
+              href={hrefContactoAdmin()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-white"
+            >
+              Solicitar activación
+            </a>
+          </div>
         )}
-        <ul className="space-y-1.5 text-sm text-slate-600">
-          {plan.beneficios.map((b) => (
-            <li key={b} className="flex items-center gap-2">
-              <svg
-                className="h-4 w-4 text-success shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-              </svg>
-              {b}
-            </li>
-          ))}
-        </ul>
-      </Card>
-
-      {/* Flujo de pago: ver QR, subir comprobante y consultar estado */}
-      <HazteProCard />
-
-      {/* Hoja de ruta: planes que llegarán más adelante (aún no se cobran) */}
-      <Card className="p-5">
-        <div className="mb-1 flex items-center gap-2">
-          <h2 className="text-sm font-semibold text-slate-700">Próximamente</h2>
-          <Badge variant="gray">En desarrollo</Badge>
-        </div>
-        <p className="mb-3 text-xs text-slate-500">
-          Planes con funciones extra. Te avisaremos antes de que estén disponibles.
-        </p>
-        <div className="space-y-3">
-          {PLANES_FUTUROS.map((key) => {
-            const p = PLANES[key]
-            return (
-              <div key={key} className="rounded-xl border border-border bg-surface p-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-slate-800">{p.nombre}</span>
-                  <Badge variant={p.variant}>{p.precio}</Badge>
-                </div>
-                <p className="mt-1 text-xs text-slate-500">{p.beneficios.join(' · ')}</p>
-              </div>
-            )
-          })}
-        </div>
       </Card>
 
       <p className="-mb-1 px-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">

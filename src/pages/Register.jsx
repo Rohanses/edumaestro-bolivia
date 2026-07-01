@@ -95,7 +95,9 @@ export default function Register() {
           <>
             <Card className="p-6">
               <h1 className="text-xl font-semibold text-slate-900 mb-1">Crea tu cuenta</h1>
-              <p className="text-sm text-slate-500 mb-5">Gratis: 3 PDCs al mes.</p>
+              <p className="text-sm text-slate-500 mb-5">
+                Regístrate y solicita la activación de tu cuenta para empezar.
+              </p>
               <form onSubmit={onSubmit} className="space-y-4">
                 <Input
                   label="Nombre completo *"

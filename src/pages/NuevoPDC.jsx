@@ -24,7 +24,8 @@ import Card from '../components/ui/Card.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
 import Select from '../components/ui/Select.jsx'
-import { cuposRestantes, enLimiteFree, planEfectivo, LIMITE_FREE_PDC } from '../lib/planes.js'
+import { cuentaActivada } from '../lib/planes.js'
+import AvisoActivar from '../components/AvisoActivar.jsx'
 
 function Pills({ opciones, valor, onChange, render = (o) => o }) {
   return (
@@ -315,9 +316,10 @@ export default function NuevoPDC() {
   // Maneja el rechazo del gate freemium de forma uniforme. Devuelve true si era
   // el límite (ya redirigió al paywall); false si fue otro error.
   const manejarLimite = async (e) => {
-    if (!String(e?.message).includes('limite_free')) return false
-    await refreshProfile()
-    toast('Llegaste a tus PDC gratis del mes. Pásate a Pro para seguir.', 'error')
+    const msg = String(e?.message)
+    if (!(msg.includes('cuenta_no_activada') || msg.includes('limite_free'))) return false
+    await refreshProfile() // refresca el perfil → el editor pasa al aviso de activación
+    toast('Tu cuenta no está activada. Contacta al administrador para habilitar tu acceso.', 'error')
     navigate('/perfil')
     return true
   }
@@ -365,32 +367,14 @@ export default function NuevoPDC() {
     }
   }
 
-  // ── Gate freemium: el usuario free que agotó sus PDC del mes NO entra al
-  // editor; ve el paywall. El backstop real e inviolable está en el trigger
-  // `limitar_pdc_free` de la DB (este gate de UI solo evita la frustración). ──
-  if (enLimiteFree(profile)) {
+  // ── Gate de acceso: solo las cuentas ACTIVADAS por el administrador entran al
+  // editor. Una cuenta no activada ve el aviso para solicitar activación. El
+  // backstop real e inviolable está en el trigger `limitar_pdc_free` de la DB. ──
+  if (!cuentaActivada(profile)) {
     return (
       <div className="max-w-2xl space-y-5">
         <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC</h1>
-        <Card className="p-6 text-center space-y-4">
-          <p className="text-4xl" aria-hidden="true">
-            🔒
-          </p>
-          <h2 className="text-lg font-semibold text-slate-800">
-            Llegaste a tus {LIMITE_FREE_PDC} PDC gratis de este mes
-          </h2>
-          <p className="text-sm text-slate-600">
-            El plan gratuito incluye {LIMITE_FREE_PDC} PDC al mes. Pásate a Pro para crear PDC
-            ilimitados y seguir generando hoy mismo.
-          </p>
-          <div className="flex flex-wrap justify-center gap-2 pt-1">
-            <Button onClick={() => navigate('/perfil')}>⭐ Pásate a Pro</Button>
-            <Button variant="secondary" onClick={() => navigate('/historial')}>
-              Ver mis PDC
-            </Button>
-          </div>
-          <p className="text-xs text-slate-400">Tu cupo se renueva el día 1 del próximo mes.</p>
-        </Card>
+        <AvisoActivar />
       </div>
     )
   }
@@ -409,22 +393,6 @@ export default function NuevoPDC() {
           </button>
         )}
       </div>
-
-      {planEfectivo(profile) === 'free' && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          <span>
-            Plan gratuito: te {cuposRestantes(profile) === 1 ? 'queda' : 'quedan'}{' '}
-            <strong>{cuposRestantes(profile)}</strong> de {LIMITE_FREE_PDC} PDC este mes.
-          </span>
-          <button
-            type="button"
-            onClick={() => navigate('/perfil')}
-            className="shrink-0 font-semibold text-primary hover:underline"
-          >
-            Pásate a Pro
-          </button>
-        </div>
-      )}
 
       <StepIndicator paso={paso} />
 

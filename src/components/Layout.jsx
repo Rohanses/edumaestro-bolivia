@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
 import Badge from './ui/Badge.jsx'
 import LegalFooter from './LegalFooter.jsx'
+import { cuentaActivada } from '../lib/planes.js'
 
 const ITEMS = [
   {
@@ -57,12 +58,6 @@ const ADMIN_ITEM = {
   ),
 }
 
-const PLAN_BADGE = {
-  free: { variant: 'gray', texto: 'Free' },
-  pro: { variant: 'amber', texto: 'Pro' },
-  institucional: { variant: 'blue', texto: 'Institucional' },
-}
-
 function ItemNav({ item, vertical }) {
   return (
     <NavLink
@@ -95,7 +90,7 @@ function ItemNav({ item, vertical }) {
 
 export default function Layout() {
   const { profile } = useAuth()
-  const plan = PLAN_BADGE[profile?.plan] ?? PLAN_BADGE.free
+  const activada = cuentaActivada(profile)
   const items = profile?.rol === 'admin' ? [...ITEMS, ADMIN_ITEM] : ITEMS
 
   return (
@@ -112,9 +107,9 @@ export default function Layout() {
           <p className="text-sm font-medium text-slate-700 truncate">
             {profile?.nombre_completo || 'Docente'}
           </p>
-          <Link to="/perfil" title="Ver mi plan" className="inline-block">
-            <Badge variant={plan.variant} className="mt-1">
-              Plan {plan.texto}
+          <Link to="/perfil" title="Estado de mi cuenta" className="inline-block">
+            <Badge variant={activada ? 'green' : 'gray'} className="mt-1">
+              {activada ? 'Cuenta activa' : 'No activada'}
             </Badge>
           </Link>
         </div>

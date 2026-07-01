@@ -7,13 +7,8 @@ import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
 import PDCCard from '../components/PDCCard.jsx'
-import { planEfectivo, cuposRestantes, LIMITE_FREE_PDC } from '../lib/planes.js'
-
-const PLAN_BADGE = {
-  free: { variant: 'gray', texto: 'Free' },
-  pro: { variant: 'amber', texto: 'Pro' },
-  institucional: { variant: 'blue', texto: 'Institucional' },
-}
+import { cuentaActivada } from '../lib/planes.js'
+import AvisoActivar from '../components/AvisoActivar.jsx'
 
 // Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
 // generador de .docx. Reutilizado por la descarga y por el compartir por WhatsApp.
@@ -50,7 +45,7 @@ export default function Dashboard() {
     fetchPDCs({ limit: 6 })
   }, [fetchPDCs])
 
-  const plan = PLAN_BADGE[profile?.plan] ?? PLAN_BADGE.free
+  const activada = cuentaActivada(profile)
 
   return (
     <div className="space-y-5">
@@ -65,8 +60,10 @@ export default function Dashboard() {
           </h1>
           <p className="text-sm text-slate-500">Tus planes de desarrollo curricular</p>
         </div>
-        <Link to="/perfil" title="Ver mi plan">
-          <Badge variant={plan.variant}>Plan {plan.texto}</Badge>
+        <Link to="/perfil" title="Estado de mi cuenta">
+          <Badge variant={activada ? 'green' : 'gray'}>
+            {activada ? 'Cuenta activa' : 'No activada'}
+          </Badge>
         </Link>
       </header>
 
@@ -85,18 +82,8 @@ export default function Dashboard() {
         </Button>
       </Link>
 
-      {/* Transparencia del plan gratuito: cupo del mes + camino a Pro. */}
-      {planEfectivo(profile) === 'free' && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
-          <span>
-            Plan gratuito: te {cuposRestantes(profile) === 1 ? 'queda' : 'quedan'}{' '}
-            <strong>{cuposRestantes(profile)}</strong> de {LIMITE_FREE_PDC} PDC este mes.
-          </span>
-          <Link to="/perfil" className="shrink-0 font-semibold text-primary hover:underline">
-            Pásate a Pro →
-          </Link>
-        </div>
-      )}
+      {/* Cuenta no activada: no puede generar PDC hasta que el admin la active. */}
+      {!activada && <AvisoActivar variant="banner" />}
 
       <section>
         <div className="mb-3 flex items-center justify-between">
