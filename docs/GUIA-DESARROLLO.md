@@ -5,6 +5,10 @@ Documento maestro para **seguir modificando la app** con seguridad. Si vas a toc
 > **App en producción:** https://pdcfaster.com
 > **Repo:** https://github.com/Rohanses/edumaestro-bolivia (rama `main`)
 > **Despliegue:** automático — cada `git push` a `main` recompila y publica.
+>
+> 👉 **¿Retomando el proyecto o configurando algo?** Lee primero
+> [`CONFIGURACION-Y-RETOMA.md`](CONFIGURACION-Y-RETOMA.md): ruta clara de Hostinger (el problema de
+> carpetas, resuelto), puntos de configuración (activar cuentas, contactos, materiales) y estado actual.
 
 ---
 
