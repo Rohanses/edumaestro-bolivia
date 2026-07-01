@@ -217,6 +217,68 @@ async function mejoresSecuencias(contenidoId, cantidad) {
 }
 
 /**
+ * Fallback para niveles cargados SIN `cat_secuencias_didacticas` (p. ej. Inicial,
+ * que usa el formato "4 campos": momentos y criterios por campo, sin secuencias).
+ * Trae los momentos y criterios del campo (nivel+area) y construye, para cada
+ * tema, `counts[i]` secuencias SINTÉTICAS rotando los momentos disponibles, con
+ * la misma forma que `fetchSecuenciaCompleta` (para que `areaAFormato` las lea).
+ * Devuelve un array paralelo a `counts` (o null si no hay momentos).
+ */
+async function secuenciasSinteticasSinCatalogo(ctx, counts) {
+  const [momRes, critRes] = await Promise.all([
+    supabase
+      .from('cat_momentos_formativos')
+      .select('momento, texto')
+      .eq('nivel', ctx.nivel)
+      .eq('area', ctx.area),
+    supabase
+      .from('cat_criterios_evaluacion')
+      .select('dimension, texto')
+      .eq('nivel', ctx.nivel)
+      .eq('area', ctx.area),
+  ])
+  const momentos = momRes.data ?? []
+  if (momentos.length === 0) return null
+  const criteriosRaw = critRes.data ?? []
+
+  const pool = (tipo) => momentos.filter((m) => m.momento === tipo)
+  const pools = {
+    Práctica: pool('Práctica'),
+    Teoría: pool('Teoría'),
+    Producción: pool('Producción'),
+    Valoración: pool('Valoración'),
+  }
+  const tomar = (dim, max) => criteriosRaw.filter((c) => c.dimension === dim).slice(0, max)
+  const criterios = [...tomar('SER', 2), ...tomar('SABER', 3), ...tomar('HACER', 3)]
+  const momento = (tipo, i) => {
+    const arr = pools[tipo]
+    return arr.length ? { texto: arr[i % arr.length].texto, recursos: [] } : null
+  }
+
+  let idx = 0
+  return counts.map((cnt) => {
+    const secs = []
+    for (let w = 0; w < (cnt ?? 0); w++) {
+      secs.push({
+        id: `sintetica-${ctx.area}-${idx}`,
+        titulo: 'Actividades sugeridas',
+        origen: 'oficial',
+        practica: momento('Práctica', idx),
+        teoria: momento('Teoría', idx),
+        produccion: momento('Producción', idx),
+        valoracion: momento('Valoración', idx),
+        criterios,
+        recursos: [],
+        recursosTransversales: [],
+        duracion_periodos: null,
+      })
+      idx++
+    }
+    return secs
+  })
+}
+
+/**
  * Auto-completa un área a partir de los TEMAS elegidos por el docente (1–3
  * contenidos del catálogo). Reparte las semanas proporcional a los períodos
  * sugeridos y llena cada una con las mejores secuencias distintas del tema.
@@ -244,6 +306,18 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
       periodos: t.periodos_sugeridos ?? null,
     })),
   )
+
+  // Fallback: si NINGÚN tema trajo secuencias (nivel sin cat_secuencias, p. ej.
+  // Inicial), armamos secuencias sintéticas con los momentos/criterios del campo
+  // para que las semanas no salgan vacías tras autocompletar.
+  if (planTemas.every((p) => p.secuencias.length === 0)) {
+    const sinteticas = await secuenciasSinteticasSinCatalogo(ctx, counts)
+    if (sinteticas) {
+      planTemas.forEach((p, i) => {
+        p.secuencias = sinteticas[i] ?? []
+      })
+    }
+  }
 
   return {
     area,
