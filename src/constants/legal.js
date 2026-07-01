@@ -8,8 +8,7 @@ export const LEGAL = {
   actualizado: '30 de junio de 2026',
   empresa: 'EduMaestro Bolivia',
   sitio: 'pdcfaster.com',
-  // TODO: reemplazar por el correo de contacto real (buzón monitoreado).
-  contacto: 'contacto@pdcfaster.com',
+  contacto: 'abogadexxx@gmail.com',
 }
 
 export const AVISO_NO_AFILIACION =
