@@ -4,7 +4,7 @@
 // asesoría jurídica antes de considerarse definitivos.
 
 export const LEGAL = {
-  version: '1.0',
+  version: '1.1',
   actualizado: '30 de junio de 2026',
   empresa: 'EduMaestro Bolivia',
   sitio: 'pdcfaster.com',

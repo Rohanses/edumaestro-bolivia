@@ -32,8 +32,9 @@ export default function Privacidad() {
             <strong>Datos de uso del Servicio:</strong> los PDC que usted crea y guarda.
           </li>
           <li>
-            <strong>Datos de pago (plan Pro):</strong> el comprobante de pago que usted carga y los
-            meses solicitados. No almacenamos datos de tarjetas; el pago es externo.
+            <strong>Solicitudes de activación:</strong> los datos de contacto que usted nos comparta al
+            pedir la activación de su cuenta. No procesamos pagos dentro de la aplicación ni almacenamos
+            datos de tarjetas.
           </li>
           <li>
             <strong>Datos técnicos mínimos:</strong> los necesarios para mantener su sesión iniciada.
@@ -48,8 +49,8 @@ export default function Privacidad() {
 
       <Seccion titulo="3. Finalidad y base del tratamiento">
         <p>
-          Usamos sus datos para crear y gestionar su cuenta, prestar el Servicio (armar y guardar
-          PDC), procesar y verificar los pagos del plan Pro, brindar soporte y cumplir obligaciones
+          Usamos sus datos para crear y gestionar su cuenta, activar y prestar el Servicio (armar y
+          guardar PDC), atender sus solicitudes de activación, brindar soporte y cumplir obligaciones
           legales. La base del tratamiento es su <strong>consentimiento</strong> (otorgado al
           registrarse) y la ejecución de la relación de servicio.
         </p>
@@ -68,9 +69,9 @@ export default function Privacidad() {
 
       <Seccion titulo="5. Conservación">
         <p>
-          Conservamos sus datos mientras su cuenta esté activa. Si elimina su cuenta, borramos sus
-          datos asociados, salvo aquello que debamos conservar por obligación legal (por ejemplo,
-          respaldos de comprobantes de pago por el plazo que exija la normativa).
+          Conservamos sus datos mientras su cuenta exista. Si elimina su cuenta, borramos sus datos
+          asociados, salvo aquello que debamos conservar por obligación legal por el plazo que exija la
+          normativa.
         </p>
       </Seccion>
 

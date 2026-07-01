@@ -38,26 +38,25 @@ export default function Terminos() {
         </p>
       </Seccion>
 
-      <Seccion titulo="4. Planes, precios y pagos">
+      <Seccion titulo="4. Acceso y activación de la cuenta">
         <p>
-          El Servicio ofrece un plan gratuito con un límite de tres (3) PDC por mes calendario y un
-          plan de pago (“Pro”) con un precio vigente publicado en el Servicio (referencialmente Bs.
-          25 por mes), que habilita la creación de PDC sin ese límite. Los precios pueden actualizarse;
-          los cambios se comunicarán en el Servicio y regirán para periodos posteriores.
+          El uso del Servicio requiere que su cuenta sea <strong>activada por el proveedor</strong>.
+          Tras registrarse, usted puede solicitar la activación por los medios de contacto indicados en
+          el Servicio. Las condiciones de activación —vigencia y, cuando corresponda, la contraprestación
+          y su forma de pago— se acuerdan directamente con el proveedor.
         </p>
         <p>
-          El pago del plan Pro se realiza de forma manual: usted efectúa el pago según las
-          instrucciones publicadas (por ejemplo, mediante código QR) y carga el comprobante. La
-          activación del plan se realiza una vez verificado el pago. La emisión de comprobantes
-          fiscales, cuando corresponda, se sujeta a la normativa tributaria boliviana.
+          Mientras su cuenta no esté activada, o cuando su vigencia haya expirado, el acceso a generar
+          planes puede estar limitado o suspendido. La emisión de comprobantes fiscales, cuando
+          corresponda, se sujeta a la normativa tributaria boliviana.
         </p>
       </Seccion>
 
-      <Seccion titulo="5. Cancelación y vigencia">
+      <Seccion titulo="5. Vigencia y suspensión">
         <p>
-          El plan Pro tiene la vigencia correspondiente a los periodos pagados; al vencer, la cuenta
-          vuelve a las condiciones del plan gratuito. Usted puede dejar de usar el Servicio o
-          solicitar la eliminación de su cuenta en cualquier momento desde su perfil.
+          El acceso activado tiene la vigencia acordada; al expirar, la cuenta puede quedar suspendida
+          hasta su reactivación. Usted puede dejar de usar el Servicio o solicitar la eliminación de su
+          cuenta en cualquier momento desde su perfil.
         </p>
       </Seccion>
 
