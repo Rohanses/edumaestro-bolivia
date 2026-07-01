@@ -98,7 +98,13 @@ archivos no llegaban al docroot servido.
 
 ## 4. 📦 Estado actual (qué está construido y vivo)
 
-- **Acceso por activación:** solo cuentas activadas por el admin generan PDC (no self-service).
+- **Marca: PDCFast Bolivia** (2026-07-01; la carpeta/repo siguen siendo `edumaestro-bolivia`).
+  Logo = rayo con colores de la bandera sobre azul (`src/components/Logo.jsx`). Los íconos PWA se
+  regeneran con `node scripts/generar-iconos.mjs` si cambia el diseño.
+- **Landing pública** en `/` (`src/pages/Landing.jsx`): presenta la app, pasos de activación y botón
+  de WhatsApp. Quien ya tiene sesión sigue yendo directo a /dashboard.
+- **Acceso por activación:** solo cuentas activadas por el admin generan PDC (no self-service). El
+  editor SÍ es explorable sin activación (se bloquea al guardar/descargar; backstop = trigger DB).
 - **Legal:** páginas `/terminos` y `/privacidad`, consentimiento en el registro, aviso de no-afiliación
   al Ministerio, botón “Eliminar mi cuenta” (RPC `eliminar_mi_cuenta`). Contactos reales configurados.
 - **UX:** Historial usable en móvil (tarjetas), Perfil en grupos (Cuenta · Estado de cuenta · Sesión),

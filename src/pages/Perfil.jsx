@@ -199,7 +199,7 @@ export default function Perfil() {
         Sesión y cuenta
       </p>
 
-      <Button variant="danger" className="w-full" onClick={signOut}>
+      <Button variant="secondary" className="w-full" onClick={signOut}>
         Cerrar sesión
       </Button>
 

@@ -6,13 +6,13 @@
 export const LEGAL = {
   version: '1.1',
   actualizado: '30 de junio de 2026',
-  empresa: 'EduMaestro Bolivia',
+  empresa: 'PDCFast Bolivia',
   sitio: 'pdcfaster.com',
   contacto: 'abogadexxx@gmail.com',
 }
 
 export const AVISO_NO_AFILIACION =
-  'EduMaestro es una herramienta independiente de apoyo a la planificación docente. No está afiliada, ' +
+  'PDCFast es una herramienta independiente de apoyo a la planificación docente. No está afiliada, ' +
   'patrocinada ni avalada por el Ministerio de Educación del Estado Plurinacional de Bolivia. Los ' +
   'planes (PDC) generados son borradores de apoyo que el o la docente debe revisar, completar y validar.'
 
@@ -26,7 +26,7 @@ export const CONTACTO_ADMIN = {
 
 /** Enlace de contacto (WhatsApp si hay número, si no correo) con mensaje. */
 export function hrefContactoAdmin(
-  mensaje = 'Hola, quiero activar mi cuenta en EduMaestro Bolivia.',
+  mensaje = 'Hola, quiero activar mi cuenta en PDCFast Bolivia.',
 ) {
   if (CONTACTO_ADMIN.whatsapp) {
     return `https://wa.me/${CONTACTO_ADMIN.whatsapp}?text=${encodeURIComponent(mensaje)}`

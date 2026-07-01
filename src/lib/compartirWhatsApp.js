@@ -14,7 +14,7 @@ export async function compartirPDCPorWhatsApp(pdc) {
   const { blob, nombre } = await generarDocxBlob(datos)
 
   const titulo = `PDC ${pdc.area} – ${pdc.grado} – T${pdc.trimestre} (N° ${pdc.num_pdc})`
-  const texto = `📚 ${titulo}\n\nGenerado con EduMaestro Bolivia 🇧🇴`
+  const texto = `📚 ${titulo}\n\nGenerado con PDCFast Bolivia 🇧🇴`
 
   // 1) Compartir el ARCHIVO por la hoja nativa (WhatsApp lo recibe como adjunto).
   const file = new File([blob], nombre, { type: MIME_DOCX })

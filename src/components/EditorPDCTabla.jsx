@@ -23,6 +23,7 @@ import SelectorTemas from './SelectorTemas.jsx'
 import { componerHolisticoConTema } from '../lib/objetivoHolistico.js'
 import Modal from './ui/Modal.jsx'
 import Badge from './ui/Badge.jsx'
+import Icono from './ui/Icono.jsx'
 
 const SEMANAS_VACIAS = () => [
   { contenido: null, secuencia: null, periodos: null },
@@ -42,11 +43,11 @@ export const areaVacia = (area) => ({
 
 // Índice del paso 2 para saltar entre secciones (la página es larga).
 const SECCIONES_INDICE = [
-  ['sec-temas', '📚 Temas'],
-  ['sec-holistico', '🌱 Holístico'],
-  ['sec-objetivo', '🎯 Objetivo'],
-  ['sec-semanas', '📅 Semanas'],
-  ['sec-adaptaciones', '♿ Adaptaciones'],
+  ['sec-temas', 'libro', 'Temas'],
+  ['sec-holistico', 'sol', 'Holístico'],
+  ['sec-objetivo', 'bandera', 'Objetivo'],
+  ['sec-semanas', 'calendario', 'Semanas'],
+  ['sec-adaptaciones', 'corazon', 'Adaptaciones'],
 ]
 const irASeccion = (id) =>
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -62,9 +63,11 @@ const irASeccion = (id) =>
  *  - datos: { nivel, grado, trimestre, num_pdc, fechas, ... } (sin area — vive en pdc.areas)
  *  - pdc: { areas: [...] }
  *  - onChange(nuevoPdc)
+ *  - areaActiva / onAreaActiva: pestaña activa, controlada por el padre (así la
+ *    validación de NuevoPDC puede saltar al área que le falta algo)
  */
-export default function EditorPDCTabla({ datos, pdc, onChange }) {
-  const [areaActiva, setAreaActiva] = useState(0)
+export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, onAreaActiva }) {
+  const setAreaActiva = onAreaActiva ?? (() => {})
   const [selectorObjetivoAbierto, setSelectorObjetivoAbierto] = useState(false)
   const [selectorTemasAbierto, setSelectorTemasAbierto] = useState(false)
   const [semanaContenidoAbierta, setSemanaContenidoAbierta] = useState(null)
@@ -310,8 +313,9 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
           </Badge>
         </div>
         {datos.fecha_inicio && datos.fecha_fin && (
-          <p className="text-xs opacity-90">
-            📅 Del {datos.fecha_inicio} al {datos.fecha_fin}
+          <p className="flex items-center gap-1 text-xs opacity-90">
+            <Icono nombre="calendario" className="h-3.5 w-3.5" /> Del {datos.fecha_inicio} al{' '}
+            {datos.fecha_fin}
             {periodosArea != null && ` · ${periodosArea} períodos/semana`}
           </p>
         )}
@@ -357,13 +361,14 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
         <>
           {/* Índice de secciones (salto rápido en una página larga) */}
           <div className="flex flex-wrap gap-1.5">
-            {SECCIONES_INDICE.map(([id, etiqueta]) => (
+            {SECCIONES_INDICE.map(([id, icono, etiqueta]) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => irASeccion(id)}
-                className="rounded-full border border-border bg-card/70 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-primary hover:text-primary"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-card/70 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-primary hover:text-primary"
               >
+                <Icono nombre={icono} className="h-3 w-3" />
                 {etiqueta}
               </button>
             ))}
@@ -372,8 +377,8 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
           {/* Temas del plan: 1–3 contenidos del catálogo que se desarrollan */}
           <div id="sec-temas" className="rounded-2xl border border-border bg-card p-4">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="text-xs uppercase tracking-wide font-semibold text-slate-500">
-                📚 Temas del plan · {areaActual.area}
+              <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+                <Icono nombre="libro" className="h-4 w-4" /> Temas del plan · {areaActual.area}
               </p>
               {periodosArea != null && (
                 <span className="text-[11px] text-slate-400">{periodosArea} períodos/semana</span>
@@ -387,9 +392,9 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
                 <button
                   type="button"
                   onClick={() => setSelectorTemasAbierto(true)}
-                  className="shrink-0 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-dark"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-dark"
                 >
-                  📚 Elegir temas
+                  <Icono nombre="libro" /> Elegir temas
                 </button>
               </div>
             ) : (
@@ -435,11 +440,20 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
                 disabled={autocompletando}
                 className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-medium text-white transition-[transform,filter] duration-200 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait disabled:hover:translate-y-0"
               >
-                {autocompletando
-                  ? '⏳ Generando…'
-                  : areaActual.temas?.length
-                    ? '✨ Generar plan con sugerencias'
-                    : '📚 Elegir temas y generar'}
+                {autocompletando ? (
+                  <>
+                    <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                    Generando…
+                  </>
+                ) : areaActual.temas?.length ? (
+                  <>
+                    <Icono nombre="rayo" className="h-5 w-5" /> Generar plan con sugerencias
+                  </>
+                ) : (
+                  <>
+                    <Icono nombre="libro" className="h-5 w-5" /> Elegir temas y generar
+                  </>
+                )}
               </button>
               <p className="text-xs text-slate-400">o llena cada semana manualmente más abajo</p>
             </div>
@@ -453,9 +467,18 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
                 type="button"
                 onClick={onAutocompletarArea}
                 disabled={autocompletando}
-                className="shrink-0 rounded-xl border border-primary/40 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-60 disabled:cursor-wait"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-primary/40 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-60 disabled:cursor-wait"
               >
-                {autocompletando ? '⏳ Cargando…' : '🪄 Completar con sugerencias'}
+                {autocompletando ? (
+                  <>
+                    <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                    Cargando…
+                  </>
+                ) : (
+                  <>
+                    <Icono nombre="rayo" /> Completar con sugerencias
+                  </>
+                )}
               </button>
             </div>
           )}
@@ -512,8 +535,8 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
           {/* Objetivo holístico del área activa (por nivel·área·grado·trimestre) */}
           <div id="sec-holistico" className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <p className="text-xs uppercase tracking-wide font-semibold text-slate-500">
-                🌱 Objetivo holístico · {areaActual.area}
+              <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+                <Icono nombre="sol" className="h-4 w-4" /> Objetivo holístico · {areaActual.area}
               </p>
               {!areaActual.objetivoHolistico?.trim() && (
                 <span className="text-[11px] text-slate-400">
@@ -537,13 +560,14 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
 
           {/* Objetivo de aprendizaje del área activa */}
           <div id="sec-objetivo" className="rounded-2xl border border-border bg-card p-4">
-            <p className="text-xs uppercase tracking-wide font-semibold text-slate-500 mb-2">
-              🎯 Objetivo de aprendizaje · {areaActual.area}
+            <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+              <Icono nombre="bandera" className="h-4 w-4" /> Objetivo de aprendizaje ·{' '}
+              {areaActual.area}
             </p>
             <CeldaSelector
               vacio={!areaActual.objetivo}
               textoBoton="Elegir el objetivo"
-              icono="🎯"
+              icono={<Icono nombre="bandera" />}
               onClick={() => setSelectorObjetivoAbierto(true)}
               onQuitar={areaActual.objetivo ? () => actualizarArea({ objetivo: null }) : undefined}
             >
@@ -555,8 +579,8 @@ export default function EditorPDCTabla({ datos, pdc, onChange }) {
 
           {/* Semanas del área activa */}
           <div id="sec-semanas">
-            <h3 className="text-sm font-semibold text-slate-700 mb-2 px-1">
-              📅 Desarrollo por semanas
+            <h3 className="mb-2 flex items-center gap-1.5 px-1 text-sm font-semibold text-slate-700">
+              <Icono nombre="calendario" /> Desarrollo por semanas
             </h3>
             <div className="space-y-2">
               {[1, 2, 3, 4].map((n) => (

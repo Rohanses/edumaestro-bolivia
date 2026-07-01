@@ -1,25 +1,47 @@
-// Logo EduMaestro: cuadrado azul #003DA5 con ícono de escuela blanco
+// Logo PDCFast Bolivia: cuadrado azul de marca con un rayo (velocidad) en los
+// colores de la bandera boliviana. El mismo diseño se usa para los íconos PWA
+// (ver scripts/generar-iconos.mjs — regenerarlos si cambia este diseño).
+export const COLORES_BOLIVIA = { rojo: '#DA291C', amarillo: '#FFD100', verde: '#007A33' }
+
+// Rayo (heroicon "bolt" escalado ×2 al lienzo de 48). Bandas: y 4.5→43.5 en tercios.
+const RAYO = 'M7.5 27 28.5 4.5 24 21h16.5L19.5 43.5 24 27H7.5Z'
+
 export default function Logo({ size = 40, conNombre = false, className = '' }) {
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-      <div
-        className="flex items-center justify-center rounded-xl bg-primary shrink-0"
-        style={{ width: size, height: size }}
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 48 48"
+        aria-hidden="true"
+        className="shrink-0"
       >
-        <svg
-          width={size * 0.6}
-          height={size * 0.6}
-          viewBox="0 0 24 24"
-          fill="white"
-          aria-hidden="true"
-        >
-          {/* Escuela: techo + edificio + puerta */}
-          <path d="M12 2 2 8h2v12h6v-5h4v5h6V8h2L12 2Zm0 3.2L17 8.2V11h-3V8h-4v3H7V8.2l5-3Z" />
-        </svg>
-      </div>
+        <defs>
+          <linearGradient id="logo-fondo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#0a4fd6" />
+            <stop offset="1" stopColor="#002a73" />
+          </linearGradient>
+          <clipPath id="logo-rayo">
+            <path d={RAYO} />
+          </clipPath>
+        </defs>
+        <rect width="48" height="48" rx="12" fill="url(#logo-fondo)" />
+        <g clipPath="url(#logo-rayo)">
+          <rect x="4" y="4.5" width="40" height="13" fill={COLORES_BOLIVIA.rojo} />
+          <rect x="4" y="17.5" width="40" height="13" fill={COLORES_BOLIVIA.amarillo} />
+          <rect x="4" y="30.5" width="40" height="13" fill={COLORES_BOLIVIA.verde} />
+        </g>
+        <path
+          d={RAYO}
+          fill="none"
+          stroke="rgba(255,255,255,0.9)"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      </svg>
       {conNombre && (
         <span className="text-lg font-semibold text-slate-900 leading-none">
-          EduMaestro <span className="text-primary">Bolivia</span>
+          PDCFast <span className="text-primary">Bolivia</span>
         </span>
       )}
     </div>

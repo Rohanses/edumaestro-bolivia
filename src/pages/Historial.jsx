@@ -6,6 +6,7 @@ import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
 import { compartirPDCPorWhatsApp } from '../lib/compartirWhatsApp.js'
 import EvaluacionModal from '../components/EvaluacionModal.jsx'
+import { useToast } from '../components/ui/Toast.jsx'
 import Card from '../components/ui/Card.jsx'
 import Select from '../components/ui/Select.jsx'
 import Modal from '../components/ui/Modal.jsx'
@@ -23,16 +24,21 @@ const TONO_ACCION = {
 }
 
 /** Acción del Historial: ícono + etiqueta visible (intuitiva sin depender de tooltip). */
-function AccionBtn({ etiqueta, onClick, tono = 'primary', children }) {
+function AccionBtn({ etiqueta, onClick, tono = 'primary', cargando = false, children }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={cargando}
       title={etiqueta}
       aria-label={etiqueta}
-      className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-medium ${TONO_ACCION[tono]}`}
+      className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-medium disabled:opacity-60 ${TONO_ACCION[tono]}`}
     >
-      {children}
+      {cargando ? (
+        <span className="h-4.5 w-4.5 rounded-full border-2 border-current border-t-transparent animate-spin" />
+      ) : (
+        children
+      )}
       <span>{etiqueta}</span>
     </button>
   )
@@ -41,11 +47,28 @@ function AccionBtn({ etiqueta, onClick, tono = 'primary', children }) {
 export default function Historial() {
   const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
   const navigate = useNavigate()
+  const { toast } = useToast()
   const [filtros, setFiltros] = useState({ nivel: '', area: '', trimestre: '' })
   const [aEliminar, setAEliminar] = useState(null)
   const [eliminando, setEliminando] = useState(false)
   const [aClonar, setAClonar] = useState(null)
   const [aEvaluar, setAEvaluar] = useState(null)
+  const [descargandoId, setDescargandoId] = useState(null)
+
+  // Descarga con feedback: generar el .docx tarda (carga diferida de `docx`),
+  // así que el botón muestra un spinner y avisa si algo falla.
+  const onDescargar = async (p) => {
+    if (descargandoId) return
+    setDescargandoId(p.id)
+    try {
+      await descargarPDCGuardado(p)
+      toast('⬇️ Descargando tu PDC en Word', 'info')
+    } catch (e) {
+      toast(`No se pudo descargar: ${e.message}`, 'error')
+    } finally {
+      setDescargandoId(null)
+    }
+  }
 
   const confirmarClonar = () => {
     if (!aClonar) return
@@ -69,7 +92,21 @@ export default function Historial() {
     [pdcs, filtros],
   )
 
-  const onFiltro = (e) => setFiltros({ ...filtros, [e.target.name]: e.target.value })
+  // El filtro de área se encadena al nivel: solo lista las áreas de ese nivel
+  // (todas si no hay nivel elegido) y se limpia si deja de pertenecer.
+  const areasFiltrables = filtros.nivel ? (AREAS_POR_NIVEL[filtros.nivel] ?? []) : TODAS_LAS_AREAS
+
+  const onFiltro = (e) => {
+    const { name, value } = e.target
+    setFiltros((prev) => {
+      const next = { ...prev, [name]: value }
+      if (name === 'nivel' && next.area) {
+        const validas = value ? (AREAS_POR_NIVEL[value] ?? []) : TODAS_LAS_AREAS
+        if (!validas.includes(next.area)) next.area = ''
+      }
+      return next
+    })
+  }
 
   const confirmarEliminar = async () => {
     if (!aEliminar) return
@@ -86,7 +123,7 @@ export default function Historial() {
   // tarjetas (móvil) para mantener una sola fuente de verdad.
   const acciones = (p) => (
     <>
-      <AccionBtn etiqueta="Descargar" onClick={() => descargarPDCGuardado(p)}>
+      <AccionBtn etiqueta="Descargar" cargando={descargandoId === p.id} onClick={() => onDescargar(p)}>
         <svg className="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
         </svg>
@@ -135,7 +172,7 @@ export default function Historial() {
         </Select>
         <Select name="area" value={filtros.area} onChange={onFiltro} aria-label="Filtrar por área">
           <option value="">Área: todas</option>
-          {TODAS_LAS_AREAS.map((a) => (
+          {areasFiltrables.map((a) => (
             <option key={a} value={a}>
               {a}
             </option>

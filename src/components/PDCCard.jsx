@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
 import Button from './ui/Button.jsx'
@@ -5,6 +6,18 @@ import Button from './ui/Button.jsx'
 const COLOR_NIVEL = { Inicial: 'amber', Primaria: 'green', Secundaria: 'blue' }
 
 export default function PDCCard({ pdc, onDownload }) {
+  const [descargando, setDescargando] = useState(false)
+
+  const onClickDescargar = async () => {
+    if (descargando) return
+    setDescargando(true)
+    try {
+      await onDownload?.(pdc)
+    } finally {
+      setDescargando(false)
+    }
+  }
+
   const fecha = pdc.created_at
     ? new Date(pdc.created_at).toLocaleDateString('es-BO', {
         day: '2-digit',
@@ -26,7 +39,7 @@ export default function PDCCard({ pdc, onDownload }) {
       </div>
       <div className="flex items-center justify-between mt-auto">
         <span className="text-xs text-slate-400">{fecha}</span>
-        <Button variant="secondary" size="sm" onClick={() => onDownload?.(pdc)}>
+        <Button variant="secondary" size="sm" loading={descargando} onClick={onClickDescargar}>
           <svg
             className="h-4 w-4"
             fill="none"

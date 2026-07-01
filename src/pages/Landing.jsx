@@ -1,0 +1,178 @@
+import { Link } from 'react-router-dom'
+import Logo from '../components/Logo.jsx'
+import LegalFooter from '../components/LegalFooter.jsx'
+import { hrefContactoAdmin } from '../constants/legal.js'
+
+const PASOS = [
+  { n: 1, t: 'Elige', d: 'Nivel, grado y las áreas de tu clase.' },
+  { n: 2, t: 'Arma', d: 'Eliges los temas y la app sugiere el plan completo desde el catálogo.' },
+  { n: 3, t: 'Descarga', d: 'Revisas la vista previa y bajas tu PDC en Word, listo para presentar.' },
+]
+
+const BENEFICIOS = [
+  {
+    icono: '📚',
+    t: 'Catálogo curricular',
+    d: 'Contenidos, objetivos y secuencias organizados por nivel, área, grado y trimestre.',
+  },
+  {
+    icono: '🌱',
+    t: 'Objetivo holístico guiado',
+    d: 'Redacción con las dimensiones del MESCP y los temas de tu plan inmersos.',
+  },
+  {
+    icono: '📋',
+    t: 'Evaluación lista',
+    d: 'Rúbricas, listas de cotejo y autoevaluación según la RM N° 0001/2026.',
+  },
+  {
+    icono: '♿',
+    t: 'Adaptaciones curriculares',
+    d: 'Sugerencias del banco de adaptaciones al indicar la necesidad educativa.',
+  },
+  {
+    icono: '📄',
+    t: 'Word listo para imprimir',
+    d: 'El documento sale con el formato de tabla que piden en tu unidad educativa.',
+  },
+  {
+    icono: '📱',
+    t: 'Funciona en tu celular',
+    d: 'Es una aplicación web: la instalas desde el navegador y planificas donde estés.',
+  },
+]
+
+const ACTIVACION = [
+  { n: 1, d: 'Crea tu cuenta gratis con tu correo o con Google.' },
+  { n: 2, d: 'Escríbenos por WhatsApp para activar tu acceso.' },
+  { n: 3, d: 'Genera y descarga tus PDC sin límite.' },
+]
+
+export default function Landing() {
+  return (
+    <div className="min-h-screen">
+      <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">
+        {/* Encabezado */}
+        <header className="flex items-center justify-between gap-3">
+          <Logo size={40} conNombre />
+          <nav className="flex items-center gap-2">
+            <Link
+              to="/login"
+              className="rounded-xl px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+            >
+              Ingresar
+            </Link>
+            <Link
+              to="/register"
+              className="btn-grad rounded-xl px-4 py-2 text-sm font-medium text-white"
+            >
+              Crear cuenta
+            </Link>
+          </nav>
+        </header>
+
+        {/* Héroe */}
+        <section className="animar-entrada py-12 text-center md:py-16">
+          <p className="mb-3 inline-block rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-slate-600">
+            Para maestras y maestros de Bolivia · RM N° 0001/2026
+          </p>
+          <h1 className="mx-auto max-w-2xl text-3xl font-bold leading-tight text-slate-900 md:text-4xl">
+            Tu Plan de Desarrollo Curricular, listo en minutos
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-base text-slate-600">
+            PDCFast arma tu PDC de Inicial, Primaria o Secundaria con el catálogo curricular:
+            eliges los temas, la app sugiere el plan completo y lo descargas en Word.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              to="/register"
+              className="btn-grad w-full rounded-xl px-8 py-3.5 text-base font-medium text-white sm:w-auto"
+            >
+              Crear mi cuenta gratis
+            </Link>
+            <Link
+              to="/login"
+              className="glass w-full rounded-xl px-8 py-3.5 text-base font-medium text-slate-700 sm:w-auto"
+            >
+              Ya tengo cuenta
+            </Link>
+          </div>
+        </section>
+
+        {/* Cómo funciona */}
+        <section className="py-8">
+          <h2 className="mb-5 text-center text-xl font-semibold text-slate-900">Así de simple</h2>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {PASOS.map((p) => (
+              <div key={p.n} className="glass lift rounded-2xl p-4">
+                <span className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                  {p.n}
+                </span>
+                <p className="text-sm font-semibold text-slate-800">{p.t}</p>
+                <p className="mt-1 text-sm text-slate-500">{p.d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Beneficios */}
+        <section className="py-8">
+          <h2 className="mb-5 text-center text-xl font-semibold text-slate-900">
+            Todo lo que tu PDC necesita
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+            {BENEFICIOS.map((b) => (
+              <div key={b.t} className="rounded-2xl border border-border bg-card p-4">
+                <p className="text-2xl" aria-hidden="true">
+                  {b.icono}
+                </p>
+                <p className="mt-2 text-sm font-semibold text-slate-800">{b.t}</p>
+                <p className="mt-1 text-sm text-slate-500">{b.d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Cómo se activa la cuenta */}
+        <section className="py-8">
+          <div className="glass-strong rounded-2xl p-6 md:p-8">
+            <h2 className="text-center text-xl font-semibold text-slate-900">
+              ¿Cómo empiezo a usarla?
+            </h2>
+            <ol className="mx-auto mt-5 max-w-md space-y-3">
+              {ACTIVACION.map((p) => (
+                <li key={p.n} className="flex items-start gap-3 text-sm text-slate-700">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    {p.n}
+                  </span>
+                  {p.d}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-6 text-center">
+              <a
+                href={hrefContactoAdmin(
+                  'Hola, quiero información para activar mi cuenta en PDCFast Bolivia.',
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-medium text-white"
+              >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+                </svg>
+                Escribir por WhatsApp
+              </a>
+              <p className="mt-2 text-xs text-slate-500">
+                El acceso lo habilita el administrador después de tu registro.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Legal (incluye el aviso de no afiliación) */}
+        <LegalFooter className="mt-6 mb-2" />
+      </div>
+    </div>
+  )
+}

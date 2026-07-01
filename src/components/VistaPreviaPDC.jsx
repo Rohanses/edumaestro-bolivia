@@ -15,8 +15,9 @@ import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
  *             distrito, unidad_educativa, director, maestro,
  *             objetivoHolistico, areas: [{ area, objetivoAprendizaje, semanas, criterios }] }
  *  - onConfirmar: callback "Confirmar y descargar"
+ *  - advertencia: texto opcional (borrador incompleto) mostrado arriba en ámbar
  */
-export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar }) {
+export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar, advertencia = '' }) {
   if (!datos) return null
   const areas = datos.areas?.length
     ? datos.areas
@@ -73,6 +74,12 @@ export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar }) {
         <p className="text-xs text-slate-500 mb-3">
           Así se verá tu PDC en Word. Revisa antes de descargar.
         </p>
+
+        {advertencia && (
+          <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            {advertencia}
+          </div>
+        )}
 
         {/* ── Revisión de coherencia ─────────────────────────────── */}
         <div className="mb-4 rounded-xl border border-border bg-card/60 p-3 text-sm">

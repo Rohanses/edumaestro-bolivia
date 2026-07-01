@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png'],
       manifest: {
-        name: 'EduMaestro Bolivia',
-        short_name: 'EduMaestro',
+        name: 'PDCFast Bolivia',
+        short_name: 'PDCFast',
         description:
           'Generador de Planes de Desarrollo Curricular (PDC) del Sistema Educativo Plurinacional, alineados a la RM N°0001/2026.',
         theme_color: '#003DA5',

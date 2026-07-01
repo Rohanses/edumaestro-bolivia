@@ -15,7 +15,7 @@ function validarEntorno() {
 
   if (faltantes.length > 0) {
     console.error(
-      `[EduMaestro] Faltan variables de entorno: ${faltantes.join(', ')}. ` +
+      `[PDCFast] Faltan variables de entorno: ${faltantes.join(', ')}. ` +
         'Copia .env.example como .env.local y completa los valores del proyecto Supabase. ' +
         'La app no podrá conectarse a Supabase hasta configurarlas.',
     )

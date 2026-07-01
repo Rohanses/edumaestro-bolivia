@@ -6,6 +6,7 @@ import { ToastProvider } from './components/ui/Toast.jsx'
 import Layout from './components/Layout.jsx'
 
 // Páginas con carga diferida (code-splitting): cada ruta es su propio chunk.
+const Landing = lazy(() => import('./pages/Landing.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
 const Register = lazy(() => import('./pages/Register.jsx'))
 const RestablecerPassword = lazy(() => import('./pages/RestablecerPassword.jsx'))
@@ -55,6 +56,15 @@ export default function App() {
           <AuthProvider>
             <Suspense fallback={<Cargando />}>
               <Routes>
+                {/* Portada pública: presenta la app a quien llega sin sesión. */}
+                <Route
+                  path="/"
+                  element={
+                    <RutaPublica>
+                      <Landing />
+                    </RutaPublica>
+                  }
+                />
                 <Route
                   path="/login"
                   element={

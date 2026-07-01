@@ -35,7 +35,7 @@ export default function AvisoActivar({ variant = 'pantalla' }) {
       <h2 className="text-lg font-semibold text-slate-800">Tu cuenta aún no está activada</h2>
       <p className="text-sm text-slate-600">
         El acceso para generar Planes de Desarrollo Curricular lo habilita el administrador. Escríbenos
-        para activar tu cuenta y empezar a usar EduMaestro.
+        para activar tu cuenta y empezar a usar PDCFast.
       </p>
       <div className="pt-1">
         <a

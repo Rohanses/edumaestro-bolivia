@@ -24,6 +24,7 @@ import Card from '../components/ui/Card.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
 import Select from '../components/ui/Select.jsx'
+import Icono from '../components/ui/Icono.jsx'
 import { cuentaActivada } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 
@@ -34,6 +35,7 @@ function Pills({ opciones, valor, onChange, render = (o) => o }) {
         <button
           key={o}
           type="button"
+          aria-pressed={valor === o}
           onClick={() => onChange(o)}
           className={`rounded-full px-4 py-2 text-sm font-medium border transition-colors
             ${valor === o ? 'bg-primary text-white border-primary' : 'bg-card text-slate-600 border-border hover:border-primary/50'}`}
@@ -51,6 +53,7 @@ function Acordeon({ titulo, abierto, onToggle, children }) {
       <button
         type="button"
         onClick={onToggle}
+        aria-expanded={abierto}
         className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium text-slate-700"
       >
         {titulo}
@@ -116,13 +119,14 @@ const sanearGrado = (d) => {
 
 export default function NuevoPDC() {
   const { user, profile, refreshProfile } = useAuth()
-  const { savePDC } = usePDC()
+  const { savePDC, pdcs, fetchPDCs } = usePDC()
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
 
   const [paso, setPaso] = useState(1)
   const [datos, setDatos] = useState(DATOS_INICIALES)
   const [pdc, setPdc] = useState(PDC_INICIAL)
+  const [areaActiva, setAreaActiva] = useState(0)
   const [acordeonEst, setAcordeonEst] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
@@ -132,6 +136,8 @@ export default function NuevoPDC() {
   // Id del PDC ya guardado para este borrador. Evita re-contar el cupo free al
   // guardar/descargar el MISMO PDC más de una vez (se cuenta una sola vez).
   const [pdcGuardadoId, setPdcGuardadoId] = useState(null)
+  // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
+  const [numPdcTocado, setNumPdcTocado] = useState(false)
 
   // Auto-cargar borrador del localStorage
   useEffect(() => {
@@ -174,6 +180,31 @@ export default function NuevoPDC() {
     }
   }, [profile])
 
+  // Historial del docente: se usa para autosugerir el N° de PDC.
+  useEffect(() => {
+    fetchPDCs()
+  }, [fetchPDCs])
+
+  // PDCs previos del mismo nivel·grado·trimestre (el grado guardado puede
+  // incluir paralelo: "1° A" → startsWith).
+  const pdcsDelContexto = pdcs.filter(
+    (p) =>
+      p.nivel === datos.nivel &&
+      String(p.trimestre) === String(datos.trimestre) &&
+      String(p.grado).startsWith(datos.grado),
+  )
+
+  // Autosugerir el N° de PDC: el siguiente al mayor ya guardado en ese contexto.
+  // Solo mientras el docente no lo elija a mano ni venga de un borrador.
+  useEffect(() => {
+    if (numPdcTocado || borradorRestaurado || paso !== 1) return
+    const usados = pdcsDelContexto.map((p) => Number(p.num_pdc)).filter(Number.isFinite)
+    const sugerido = usados.length > 0 ? Math.max(...usados) + 1 : 1
+    const valido = NUMEROS_PDC.includes(sugerido) ? sugerido : NUMEROS_PDC[NUMEROS_PDC.length - 1]
+    setDatos((prev) => (prev.num_pdc === valido ? prev : { ...prev, num_pdc: valido }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdcs, datos.nivel, datos.grado, datos.trimestre, numPdcTocado, borradorRestaurado, paso])
+
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
   const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'
   const areasDelNivel = AREAS_POR_NIVEL[datos.nivel] ?? []
@@ -192,6 +223,7 @@ export default function NuevoPDC() {
     const grado = grados.includes(datos.grado) ? datos.grado : (grados[0] ?? '')
     setDatos({ ...datos, nivel, areas_iniciales: [], grado })
     setPdc({ areas: [], adaptaciones: adaptacionesVacias() })
+    setAreaActiva(0)
     setPdcGuardadoId(null) // cambiar de nivel = PDC nuevo → vuelve a contar
   }
 
@@ -214,6 +246,7 @@ export default function NuevoPDC() {
       .filter((a) => !yaExisten.includes(a))
       .map((a) => areaVacia(a))
     setPdc({ ...pdc, areas: [...conservar, ...nuevas] })
+    setAreaActiva(0)
     setPaso(2)
   }
 
@@ -228,6 +261,7 @@ export default function NuevoPDC() {
     localStorage.removeItem(STORAGE_KEY)
     setDatos(DATOS_INICIALES)
     setPdc(PDC_INICIAL)
+    setAreaActiva(0)
     setPdcGuardadoId(null)
     setPaso(1)
     setBorradorRestaurado(false)
@@ -259,20 +293,47 @@ export default function NuevoPDC() {
     }
   }
 
+  // Valida que cada área tenga objetivo. Si falta en alguna, NOMBRA el área,
+  // salta a su pestaña y desplaza la vista hasta la sección del objetivo (en
+  // multi-área el docente puede estar mirando otra pestaña).
+  const validarAreasCompletas = () => {
+    if (pdc.areas.length === 0) {
+      setError('Agrega al menos una área al PDC.')
+      return false
+    }
+    const idx = pdc.areas.findIndex((a) => !a.objetivo)
+    if (idx >= 0) {
+      const msg = `Falta elegir el objetivo de aprendizaje en ${pdc.areas[idx].area}.`
+      setError(msg)
+      toast(msg, 'error')
+      setAreaActiva(idx)
+      setTimeout(() => {
+        document
+          .getElementById('sec-objetivo')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 100)
+      return false
+    }
+    setError('')
+    return true
+  }
+
+  // Áreas a las que aún les falta el objetivo (para avisar en la vista previa).
+  const areasSinObjetivo = pdc.areas.filter((a) => !a.objetivo).map((a) => a.area)
+
+  // La vista previa se puede abrir con el plan A MEDIAS (para "ver cómo va"):
+  // solo descargar exige que cada área tenga su objetivo.
   const onAbrirVistaPrevia = () => {
-    if (pdc.areas.length === 0) return setError('Agrega al menos una área al PDC.')
-    if (pdc.areas.some((a) => !a.objetivo))
-      return setError('Elige el objetivo de aprendizaje en cada área antes.')
+    if (pdc.areas.length === 0) {
+      setError('Agrega al menos una área al PDC.')
+      return
+    }
     setError('')
     setVistaPreviaAbierta(true)
   }
 
   const onAbrirEvaluacion = () => {
-    if (pdc.areas.length === 0) return setError('Agrega al menos una área al PDC.')
-    if (pdc.areas.some((a) => !a.objetivo))
-      return setError('Elige el objetivo de aprendizaje en cada área antes.')
-    setError('')
-    setEvaluacionAbierta(true)
+    if (validarAreasCompletas()) setEvaluacionAbierta(true)
   }
 
   // Arma la fila a insertar en `pdcs` a partir del borrador actual.
@@ -325,6 +386,19 @@ export default function NuevoPDC() {
   }
 
   const onDescargarDesdePrevia = async () => {
+    // Cuenta sin activar: puede explorar y armar el plan, pero descargar
+    // requiere activación (el trigger de la DB es el backstop real).
+    if (profile && !cuentaActivada(profile)) {
+      toast('Para descargar tu PDC primero activa tu cuenta con el administrador.', 'error')
+      return
+    }
+    // La vista previa acepta borradores a medias, pero descargar no: cerrar el
+    // modal y llevar al docente al área que le falta el objetivo.
+    if (areasSinObjetivo.length > 0) {
+      setVistaPreviaAbierta(false)
+      validarAreasCompletas()
+      return
+    }
     const sinSecuencia = pdc.areas.some((a) => a.semanas.some((s) => !s.secuencia))
     if (sinSecuencia) {
       const ok = await confirmar({
@@ -351,8 +425,11 @@ export default function NuevoPDC() {
   }
 
   const onGuardar = async () => {
-    if (pdc.areas.length === 0) return setError('Agrega al menos una área al PDC.')
-    if (pdc.areas.some((a) => !a.objetivo)) return setError('Elige el objetivo en cada área.')
+    if (profile && !cuentaActivada(profile)) {
+      toast('Para guardar tu PDC primero activa tu cuenta con el administrador.', 'error')
+      return
+    }
+    if (!validarAreasCompletas()) return
     setGuardando(true)
     setError('')
     try {
@@ -367,17 +444,10 @@ export default function NuevoPDC() {
     }
   }
 
-  // ── Gate de acceso: solo las cuentas ACTIVADAS por el administrador entran al
-  // editor. Una cuenta no activada ve el aviso para solicitar activación. El
-  // backstop real e inviolable está en el trigger `limitar_pdc_free` de la DB. ──
-  if (!cuentaActivada(profile)) {
-    return (
-      <div className="max-w-2xl space-y-5">
-        <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC</h1>
-        <AvisoActivar />
-      </div>
-    )
-  }
+  // Cuenta sin activar: puede EXPLORAR el editor completo (elegir temas, ver
+  // sugerencias, armar el plan), pero guardar/descargar exige activación. El
+  // backstop real e inviolable está en el trigger `limitar_pdc_free` de la DB.
+  const activada = cuentaActivada(profile)
 
   return (
     <div className="max-w-4xl space-y-5">
@@ -393,6 +463,8 @@ export default function NuevoPDC() {
           </button>
         )}
       </div>
+
+      {profile && !activada && <AvisoActivar variant="banner" />}
 
       <StepIndicator paso={paso} />
 
@@ -495,9 +567,18 @@ export default function NuevoPDC() {
               <Pills
                 opciones={NUMEROS_PDC}
                 valor={datos.num_pdc}
-                onChange={(n) => setDatos({ ...datos, num_pdc: n })}
+                onChange={(n) => {
+                  setNumPdcTocado(true)
+                  setDatos({ ...datos, num_pdc: n })
+                }}
                 render={(n) => `PDC ${n}`}
               />
+              {!numPdcTocado && !borradorRestaurado && pdcsDelContexto.length > 0 && (
+                <p className="mt-1 text-xs text-slate-500">
+                  Ya guardaste {pdcsDelContexto.length} PDC de {datos.grado} en este trimestre: te
+                  sugerimos el siguiente número.
+                </p>
+              )}
             </div>
 
             {datos.nivel === 'Inicial' && (
@@ -514,20 +595,6 @@ export default function NuevoPDC() {
                 </p>
               </div>
             )}
-
-            <Select
-              label="Carga horaria (global)"
-              name="periodos_semana"
-              helper="Respaldo: en Primaria/Secundaria cada área toma su carga oficial automáticamente."
-              value={datos.periodos_semana}
-              onChange={(e) => setDatos({ ...datos, periodos_semana: Number(e.target.value) })}
-            >
-              {CARGAS_HORARIAS.map((c) => (
-                <option key={c} value={c}>
-                  {c} períodos/semana
-                </option>
-              ))}
-            </Select>
 
             <div className="grid grid-cols-2 gap-3">
               <Input
@@ -552,7 +619,7 @@ export default function NuevoPDC() {
           </Card>
 
           <Acordeon
-            titulo="Datos del establecimiento (opcional)"
+            titulo="Establecimiento y otras opciones (opcional)"
             abierto={acordeonEst}
             onToggle={() => setAcordeonEst(!acordeonEst)}
           >
@@ -564,6 +631,19 @@ export default function NuevoPDC() {
             />
             <Input label="Director/a" value={datos.director} onChange={setDato('director')} />
             <Input label="Maestra/o" value={datos.maestro} onChange={setDato('maestro')} />
+            <Select
+              label="Carga horaria (global)"
+              name="periodos_semana"
+              helper="Respaldo: en Primaria/Secundaria cada área toma su carga oficial automáticamente."
+              value={datos.periodos_semana}
+              onChange={(e) => setDatos({ ...datos, periodos_semana: Number(e.target.value) })}
+            >
+              {CARGAS_HORARIAS.map((c) => (
+                <option key={c} value={c}>
+                  {c} períodos/semana
+                </option>
+              ))}
+            </Select>
           </Acordeon>
 
           {error && <p className="text-sm text-danger">{error}</p>}
@@ -576,7 +656,13 @@ export default function NuevoPDC() {
       {/* ── PASO 2: Editor tabla viva multi-área ─────────────────── */}
       {paso === 2 && (
         <div className="space-y-4">
-          <EditorPDCTabla datos={datos} pdc={pdc} onChange={setPdc} />
+          <EditorPDCTabla
+            datos={datos}
+            pdc={pdc}
+            onChange={setPdc}
+            areaActiva={areaActiva}
+            onAreaActiva={setAreaActiva}
+          />
 
           {error && <p className="text-sm text-danger px-1">{error}</p>}
 
@@ -589,13 +675,13 @@ export default function NuevoPDC() {
               className="flex-1 sm:flex-none"
               onClick={onAbrirVistaPrevia}
             >
-              👁️ Vista previa
+              <Icono nombre="ojo" /> Vista previa
             </Button>
             <Button variant="secondary" className="flex-1 sm:flex-none" onClick={onAbrirEvaluacion}>
-              📋 Evaluación
+              <Icono nombre="portapapeles" /> Evaluación
             </Button>
             <Button className="flex-1 sm:flex-none" loading={guardando} onClick={onGuardar}>
-              💾 Guardar en historial
+              <Icono nombre="guardar" /> Guardar en historial
             </Button>
           </div>
         </div>
@@ -605,6 +691,11 @@ export default function NuevoPDC() {
         open={vistaPreviaAbierta}
         onClose={() => setVistaPreviaAbierta(false)}
         datos={vistaPreviaAbierta ? aFormatoPDC() : null}
+        advertencia={
+          areasSinObjetivo.length > 0
+            ? `Borrador incompleto: falta el objetivo de aprendizaje en ${areasSinObjetivo.join(', ')}. Podrás descargar cuando lo completes.`
+            : ''
+        }
         onConfirmar={onDescargarDesdePrevia}
       />
       <EvaluacionModal
