@@ -217,6 +217,28 @@ async function mejoresSecuencias(contenidoId, cantidad) {
 }
 
 /**
+ * Materiales del área (conos, colchonetas, material concreto, etc.) desde el
+ * banco `cat_recursos_didacticos`. Se excluyen los de tipo 'texto' porque el
+ * texto del Ministerio ya va como recurso transversal. Como los momentos/
+ * secuencias no traen materiales enganchados, el autocompletado los toma del
+ * banco por (nivel, área) y los reparte entre las semanas.
+ */
+async function fetchMaterialesArea(nivel, area) {
+  const { data, error } = await supabase
+    .from('cat_recursos_didacticos')
+    .select('titulo, autor, anio, url, tipo, descripcion')
+    .eq('nivel', nivel)
+    .eq('area', area)
+    .neq('tipo', 'texto')
+    .limit(24)
+  if (error) {
+    console.warn('No se pudieron cargar materiales del área:', error.message)
+    return []
+  }
+  return data ?? []
+}
+
+/**
  * Fallback para niveles cargados SIN `cat_secuencias_didacticas` (p. ej. Inicial,
  * que usa el formato "4 campos": momentos y criterios por campo, sin secuencias).
  * Trae los momentos y criterios del campo (nivel+area) y construye, para cada
@@ -315,6 +337,22 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
     if (sinteticas) {
       planTemas.forEach((p, i) => {
         p.secuencias = sinteticas[i] ?? []
+      })
+    }
+  }
+
+  // Materiales concretos del área (los momentos/secuencias no los traen
+  // enganchados). Los tomamos del banco por (nivel, área) y los repartimos entre
+  // las secuencias para que el apartado de recursos muestre lo que el docente usa.
+  const materiales = await fetchMaterialesArea(nivel, area)
+  if (materiales.length > 0) {
+    const secs = planTemas.flatMap((p) => p.secuencias)
+    if (secs.length > 0) {
+      const porSec = Math.max(1, Math.ceil(materiales.length / secs.length))
+      secs.forEach((s, i) => {
+        const slice = materiales.slice(i * porSec, i * porSec + porSec)
+        const asignados = slice.length ? slice : materiales.slice(0, porSec)
+        s.recursos = [...(s.recursos ?? []), ...asignados]
       })
     }
   }
