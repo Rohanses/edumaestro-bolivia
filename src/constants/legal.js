@@ -21,7 +21,7 @@ export const AVISO_NO_AFILIACION =
 // administrador). Pon un WhatsApp en formato internacional sin '+' (ej.
 // '59171234567') para que el botón abra WhatsApp; si queda vacío, usa el correo.
 export const CONTACTO_ADMIN = {
-  whatsapp: '', // TODO: número de WhatsApp del administrador (ej. '59171234567')
+  whatsapp: '59169391337', // WhatsApp del administrador (Bolivia +591 6939-1337)
   email: LEGAL.contacto,
 }
 
