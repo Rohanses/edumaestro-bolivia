@@ -18,6 +18,7 @@ import {
   PLANES_USUARIO,
   fetchUsuarios,
   actualizarPlanUsuario,
+  sumarCreditosUsuario,
   fetchComprobantes,
   urlComprobante,
   aprobarComprobante,
@@ -187,7 +188,22 @@ function Usuarios() {
   }
 
   const abrir = (u) =>
-    setEditando({ usuario: u, plan: u.plan, meses: u.plan === 'free' ? 1 : 1 })
+    setEditando({ usuario: u, plan: u.plan, meses: u.plan === 'free' ? 1 : 1, cantCreditos: 20 })
+
+  // Carga manual de créditos (sin comprobante): RPC atómica solo-admin.
+  const sumarCreditos = async () => {
+    setGuardando(true)
+    try {
+      const saldo = await sumarCreditosUsuario(editando.usuario.id, editando.cantCreditos)
+      toast(`Créditos actualizados · saldo: ⚡ ${saldo}`)
+      setEditando(null)
+      cargar(filtro)
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
 
   const guardar = async () => {
     setGuardando(true)
@@ -254,6 +270,9 @@ function Usuarios() {
                         {vencido ? 'venció' : 'vence'} {formatoFecha(u.plan_vence)}
                       </span>
                     )}
+                    <span className="text-[11px] font-medium text-amber-600">
+                      ⚡ {u.creditos ?? 0}
+                    </span>
                     <span className="text-[11px] text-slate-400">
                       · alta {formatoFecha(u.created_at?.slice(0, 10))}
                     </span>
@@ -264,7 +283,7 @@ function Usuarios() {
                   onClick={() => abrir(u)}
                   className="shrink-0 text-xs font-medium text-primary hover:underline"
                 >
-                  Cambiar plan
+                  Plan / créditos
                 </button>
               </Card>
             )
@@ -323,6 +342,40 @@ function Usuarios() {
               >
                 {guardando ? 'Guardando…' : 'Guardar'}
               </button>
+            </div>
+
+            {/* Carga manual de créditos, sin comprobante (regalos, promos,
+                pagos recibidos por otra vía). Negativo = descontar. */}
+            <div className="space-y-2 border-t border-border pt-3">
+              <p className="text-sm font-medium text-slate-700">
+                Créditos · saldo actual:{' '}
+                <span className="font-semibold text-amber-600">
+                  ⚡ {editando.usuario.creditos ?? 0}
+                </span>
+              </p>
+              <div className="flex items-end gap-2">
+                <Input
+                  label="Cantidad a sumar"
+                  name="cantCreditos"
+                  type="number"
+                  min={-1000}
+                  max={1000}
+                  value={editando.cantCreditos}
+                  onChange={(e) => setEditando({ ...editando, cantCreditos: e.target.value })}
+                  className="flex-1"
+                />
+                <button
+                  type="button"
+                  onClick={sumarCreditos}
+                  disabled={guardando || !Number(editando.cantCreditos)}
+                  className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+                >
+                  {guardando ? '…' : 'Sumar'}
+                </button>
+              </div>
+              <p className="text-xs text-slate-500">
+                Un paquete = 20. Usa una cantidad negativa para descontar.
+              </p>
             </div>
           </div>
         )}

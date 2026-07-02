@@ -82,7 +82,7 @@ export async function fetchUsuarios(filtro = '') {
   await authReady
   let q = supabase
     .from('users')
-    .select('id, nombre_completo, email, distrito, unidad_educativa, plan, plan_vence, rol, pdcs_mes, created_at')
+    .select('id, nombre_completo, email, distrito, unidad_educativa, plan, plan_vence, rol, pdcs_mes, creditos, created_at')
     .order('created_at', { ascending: false })
     .limit(500)
   const f = filtro.trim()
@@ -90,6 +90,17 @@ export async function fetchUsuarios(filtro = '') {
   const { data, error } = await q
   if (error) throw error
   return data ?? []
+}
+
+/** Suma (o resta, con cantidad negativa) créditos a un usuario. RPC atómica
+ *  gateada por is_admin(); devuelve el saldo resultante. */
+export async function sumarCreditosUsuario(id, cantidad) {
+  const { data, error } = await supabase.rpc('admin_sumar_creditos', {
+    p_user_id: id,
+    p_cantidad: Number(cantidad),
+  })
+  if (error) throw error
+  return data
 }
 
 /** Cambia plan y/o vencimiento de un usuario (gateado por RLS + trigger). */
