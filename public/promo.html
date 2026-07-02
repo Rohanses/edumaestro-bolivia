@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>PDCFast Bolivia — Video promocional</title>
+<style>
+  /* ── Pieza promocional animada (9:16) para grabar en pantalla ──
+     Se reproduce sola en bucle. Grábala con el grabador del celular o Win+G. */
+  :root {
+    --azul: #003da5;
+    --azul-osc: #002a73;
+    --azul-claro: #2f6fed;
+    --amarillo: #ffd600;
+    --rojo: #da291c;
+    --amarillo-bo: #ffd100;
+    --verde: #007a33;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #0b1220; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+  /* Escenario vertical 9:16 escalado al alto disponible */
+  .escenario {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    height: 100vh;
+    max-width: 100vw;
+    overflow: hidden;
+    background: linear-gradient(160deg, #0a4fd6 0%, var(--azul) 45%, var(--azul-osc) 100%);
+    color: #fff;
+  }
+  .escenario::before {
+    content: '';
+    position: absolute; inset: -30%;
+    background:
+      radial-gradient(40% 30% at 20% 15%, rgba(47,111,237,.5), transparent 70%),
+      radial-gradient(35% 25% at 85% 80%, rgba(124,58,237,.35), transparent 70%),
+      radial-gradient(30% 22% at 70% 25%, rgba(34,211,238,.25), transparent 70%);
+    animation: flotar 14s ease-in-out infinite alternate;
+  }
+  @keyframes flotar { from { transform: translate(-2%, -2%) scale(1); } to { transform: translate(2%, 3%) scale(1.06); } }
+
+  .escena {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3.2vh; padding: 6vh 7% ;
+    text-align: center;
+    opacity: 0; visibility: hidden;
+    transition: opacity .6s ease;
+  }
+  .escena.activa { opacity: 1; visibility: visible; }
+
+  .grande { font-size: 5.6vh; font-weight: 800; line-height: 1.15; text-wrap: balance; }
+  .media  { font-size: 3.4vh; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+  .chica  { font-size: 2.4vh; font-weight: 500; opacity: .9; }
+  .acento { color: var(--amarillo); }
+
+  /* Animación de entrada por elemento (se re-dispara al activar la escena) */
+  .escena.activa .sube { animation: subir .7s cubic-bezier(.2,.9,.3,1.2) both; }
+  .escena.activa .sube:nth-child(2) { animation-delay: .25s; }
+  .escena.activa .sube:nth-child(3) { animation-delay: .5s; }
+  .escena.activa .sube:nth-child(4) { animation-delay: .75s; }
+  .escena.activa .sube:nth-child(5) { animation-delay: 1s; }
+  @keyframes subir { from { opacity: 0; transform: translateY(4vh) scale(.96); } to { opacity: 1; transform: none; } }
+
+  .emoji { font-size: 9vh; filter: drop-shadow(0 6px 16px rgba(0,0,0,.35)); }
+
+  /* Logo rayo tricolor */
+  .logo { width: 22vh; height: 22vh; }
+  .escena.activa .logo { animation: latir 1.6s ease-in-out .6s infinite alternate; }
+  @keyframes latir { from { transform: scale(1); } to { transform: scale(1.07); } }
+  .marca { font-size: 5.2vh; font-weight: 800; }
+  .marca span { color: var(--amarillo); }
+
+  /* Pasos */
+  .paso {
+    display: flex; align-items: center; gap: 2.2vh;
+    width: 100%; max-width: 40vh;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(6px);
+    border-radius: 2.4vh; padding: 2vh 2.4vh;
+    text-align: left;
+  }
+  .paso b { font-size: 2.9vh; display: block; }
+  .paso small { font-size: 2.1vh; opacity: .85; }
+  .paso .num {
+    flex-shrink: 0; width: 5vh; height: 5vh; border-radius: 50%;
+    background: var(--amarillo); color: var(--azul-osc);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 2.6vh;
+  }
+
+  /* Chips de funciones */
+  .chips { display: flex; flex-wrap: wrap; gap: 1.6vh; justify-content: center; max-width: 44vh; }
+  .chip {
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+    border-radius: 999px; padding: 1.3vh 2.2vh; font-size: 2.3vh; font-weight: 600;
+    backdrop-filter: blur(6px);
+  }
+
+  .cta {
+    background: var(--amarillo); color: var(--azul-osc);
+    font-size: 3.2vh; font-weight: 800;
+    padding: 2vh 4.5vh; border-radius: 2vh;
+    box-shadow: 0 12px 34px rgba(255,214,0,.4);
+  }
+  .escena.activa .cta { animation: latir 1.2s ease-in-out .8s infinite alternate; }
+
+  .url { font-size: 3.6vh; font-weight: 800; letter-spacing: .02em; }
+
+  /* Controles discretos (no salen en la grabación si no mueves el mouse) */
+  .controles {
+    position: fixed; bottom: 12px; right: 12px; z-index: 10;
+    display: flex; gap: 8px; opacity: 0; transition: opacity .3s;
+  }
+  body:hover .controles { opacity: .9; }
+  .controles button {
+    border: 0; border-radius: 10px; padding: 8px 12px; cursor: pointer;
+    background: rgba(255,255,255,.9); color: #0b1220; font-weight: 700; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+  <div class="escenario" id="escenario">
+
+    <!-- 1 · Gancho -->
+    <section class="escena" data-dur="3800">
+      <p class="emoji sube">😩📚⏰</p>
+      <h1 class="grande sube">¿Otra vez domingo<br />planificando hasta tarde?</h1>
+    </section>
+
+    <!-- 2 · Marca -->
+    <section class="escena" data-dur="4200">
+      <svg class="logo sube" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="f" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#0a4fd6"/><stop offset="1" stop-color="#002a73"/>
+          </linearGradient>
+          <clipPath id="r"><path d="M7.5 27 28.5 4.5 24 21h16.5L19.5 43.5 24 27H7.5Z"/></clipPath>
+        </defs>
+        <rect width="48" height="48" rx="12" fill="url(#f)"/>
+        <g clip-path="url(#r)">
+          <rect x="4" y="4.5" width="40" height="13" fill="#DA291C"/>
+          <rect x="4" y="17.5" width="40" height="13" fill="#FFD100"/>
+          <rect x="4" y="30.5" width="40" height="13" fill="#007A33"/>
+        </g>
+        <path d="M7.5 27 28.5 4.5 24 21h16.5L19.5 43.5 24 27H7.5Z" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <p class="marca sube">PDCFast <span>Bolivia</span></p>
+      <h2 class="grande sube">Tu PDC listo<br /><span class="acento">en minutos</span> ⚡</h2>
+    </section>
+
+    <!-- 3 · Cómo funciona -->
+    <section class="escena" data-dur="6200">
+      <h2 class="media sube">Así de simple:</h2>
+      <div class="paso sube"><span class="num">1</span><span><b>Elige tus temas</b><small>Nivel, grado y área de tu clase</small></span></div>
+      <div class="paso sube"><span class="num">2</span><span><b>La app arma tu plan</b><small>Con el catálogo curricular · RM 0001/2026</small></span></div>
+      <div class="paso sube"><span class="num">3</span><span><b>Descarga en Word</b><small>Listo para presentar y compartir</small></span></div>
+    </section>
+
+    <!-- 4 · Funciones -->
+    <section class="escena" data-dur="5200">
+      <h2 class="grande sube">Y no solo el PDC…</h2>
+      <div class="chips sube">
+        <span class="chip">📋 Evaluaciones 2026</span>
+        <span class="chip">✏️ 10–15 actividades por tema</span>
+        <span class="chip">📒 Cuadernillo del estudiante</span>
+        <span class="chip">🧩 Adaptaciones NEE</span>
+        <span class="chip">📱 En tu celular</span>
+      </div>
+      <p class="media sube">Todo alineado al <span class="acento">MESCP</span></p>
+    </section>
+
+    <!-- 5 · Cierre / CTA -->
+    <section class="escena" data-dur="5000">
+      <p class="emoji sube">🇧🇴</p>
+      <h2 class="grande sube">Recupera tus domingos,<br />maestra y maestro</h2>
+      <p class="cta sube">Pruébala gratis hoy</p>
+      <p class="url sube acento">pdcfaster.com</p>
+    </section>
+  </div>
+
+  <div class="controles">
+    <button id="btnPausa" type="button">⏸ Pausar</button>
+    <button id="btnReiniciar" type="button">↻ Reiniciar</button>
+  </div>
+
+<script>
+  // Reproductor de escenas: avanza solo según data-dur y vuelve a empezar.
+  const escenas = [...document.querySelectorAll('.escena')]
+  let i = -1
+  let timer = null
+  let pausado = false
+
+  function mostrar(n) {
+    escenas.forEach((e, j) => e.classList.toggle('activa', j === n))
+    i = n
+    const dur = Number(escenas[n].dataset.dur) || 4000
+    clearTimeout(timer)
+    if (!pausado) timer = setTimeout(() => mostrar((n + 1) % escenas.length), dur)
+  }
+
+  document.getElementById('btnReiniciar').addEventListener('click', () => { pausado = false; actualizarBoton(); mostrar(0) })
+  const btnPausa = document.getElementById('btnPausa')
+  function actualizarBoton() { btnPausa.textContent = pausado ? '▶ Continuar' : '⏸ Pausar' }
+  btnPausa.addEventListener('click', () => {
+    pausado = !pausado
+    actualizarBoton()
+    if (!pausado) mostrar(i)
+    else clearTimeout(timer)
+  })
+
+  mostrar(0)
+</script>
+</body>
+</html>
