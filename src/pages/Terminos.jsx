@@ -38,25 +38,37 @@ export default function Terminos() {
         </p>
       </Seccion>
 
-      <Seccion titulo="4. Acceso y activación de la cuenta">
+      <Seccion titulo="4. Créditos, bienvenida y recargas">
         <p>
-          El uso del Servicio requiere que su cuenta sea <strong>activada por el proveedor</strong>.
-          Tras registrarse, usted puede solicitar la activación por los medios de contacto indicados en
-          el Servicio. Las condiciones de activación —vigencia y, cuando corresponda, la contraprestación
-          y su forma de pago— se acuerdan directamente con el proveedor.
+          El Servicio funciona con un sistema de <strong>créditos</strong>: generar (guardar o
+          descargar) un PDC nuevo consume <strong>1 crédito</strong>. Los documentos derivados de un
+          PDC ya generado —volver a descargarlo, sus instrumentos de evaluación, actividades,
+          cuadernillos y la función de compartir— no consumen créditos adicionales.
         </p>
         <p>
-          Mientras su cuenta no esté activada, o cuando su vigencia haya expirado, el acceso a generar
-          planes puede estar limitado o suspendido. La emisión de comprobantes fiscales, cuando
+          Al registrarse por primera vez, usted recibe <strong>créditos de bienvenida gratuitos</strong>{' '}
+          (la cantidad vigente se informa en el Servicio). Este beneficio se otorga{' '}
+          <strong>una sola vez por persona y correo electrónico</strong>; la eliminación y posterior
+          re-creación de la cuenta no lo renueva.
+        </p>
+        <p>
+          Puede adquirir créditos adicionales en <strong>paquetes</strong>, al precio y cantidad
+          publicados en el Servicio, pagando mediante código QR bancario y enviando el comprobante
+          para su verificación. Los créditos se acreditan una vez <strong>verificado el pago</strong>{' '}
+          (verificación manual, en horario razonable). Los créditos <strong>no caducan</strong>, no
+          son transferibles entre cuentas ni canjeables por dinero. El precio puede actualizarse; los
+          cambios no afectan créditos ya acreditados. La emisión de comprobantes fiscales, cuando
           corresponda, se sujeta a la normativa tributaria boliviana.
         </p>
       </Seccion>
 
-      <Seccion titulo="5. Vigencia y suspensión">
+      <Seccion titulo="5. Saldo, suspensión y baja">
         <p>
-          El acceso activado tiene la vigencia acordada; al expirar, la cuenta puede quedar suspendida
-          hasta su reactivación. Usted puede dejar de usar el Servicio o solicitar la eliminación de su
-          cuenta en cualquier momento desde su perfil.
+          Sin saldo de créditos, la generación de PDC nuevos queda limitada; usted conserva el acceso
+          a su cuenta, a su historial y a los documentos ya generados. Usted puede dejar de usar el
+          Servicio o eliminar su cuenta en cualquier momento desde su perfil; al eliminarla, los
+          créditos no utilizados <strong>se pierden</strong> y no dan derecho a reembolso, al tratarse
+          de un beneficio de uso personal dentro del Servicio.
         </p>
       </Seccion>
 

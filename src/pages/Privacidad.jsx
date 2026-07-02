@@ -32,9 +32,10 @@ export default function Privacidad() {
             <strong>Datos de uso del Servicio:</strong> los PDC que usted crea y guarda.
           </li>
           <li>
-            <strong>Solicitudes de activación:</strong> los datos de contacto que usted nos comparta al
-            pedir la activación de su cuenta. No procesamos pagos dentro de la aplicación ni almacenamos
-            datos de tarjetas.
+            <strong>Recargas de créditos:</strong> la cantidad de paquetes solicitados y la imagen del
+            comprobante de pago que usted sube para su verificación. El pago se realiza fuera de la
+            aplicación (QR bancario): no procesamos pagos en línea ni almacenamos datos de tarjetas o
+            cuentas bancarias.
           </li>
           <li>
             <strong>Datos técnicos mínimos:</strong> los necesarios para mantener su sesión iniciada.
@@ -72,6 +73,12 @@ export default function Privacidad() {
           Conservamos sus datos mientras su cuenta exista. Si elimina su cuenta, borramos sus datos
           asociados, salvo aquello que debamos conservar por obligación legal por el plazo que exija la
           normativa.
+        </p>
+        <p>
+          Como única excepción técnica, conservamos un <strong>código irreversible (hash)</strong>{' '}
+          derivado de su correo electrónico, con la exclusiva finalidad de que el beneficio de
+          créditos de bienvenida se otorgue una sola vez por correo. Ese código no permite reconstruir
+          su correo ni identificarle, y no se usa para ningún otro fin.
         </p>
       </Seccion>
 
