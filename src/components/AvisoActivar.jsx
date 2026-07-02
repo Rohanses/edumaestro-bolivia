@@ -1,28 +1,22 @@
+import { Link } from 'react-router-dom'
 import Card from './ui/Card.jsx'
 import { hrefContactoAdmin } from '../constants/legal.js'
 
 /**
- * Aviso de "cuenta no activada". El acceso a generar PDC lo habilita el
- * administrador; este bloque explica cómo pedir la activación.
+ * Aviso de "cuenta no activada". La activación es por suscripción: el docente
+ * paga con QR en /suscripcion (o coordina por WhatsApp) y el admin la aprueba.
  * variant: 'pantalla' (bloque grande, reemplaza el editor) | 'banner' (compacto).
  */
 export default function AvisoActivar({ variant = 'pantalla' }) {
-  const href = hrefContactoAdmin()
-
   if (variant === 'banner') {
     return (
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
         <span>
-          Tu cuenta aún no está activada. Para generar PDC, pide su activación al administrador.
+          Tu cuenta aún no está activada. Suscríbete pagando con QR para generar tus PDC.
         </span>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0 font-semibold text-primary hover:underline"
-        >
-          Activar mi cuenta →
-        </a>
+        <Link to="/suscripcion" className="shrink-0 font-semibold text-primary hover:underline">
+          Ver beneficios y pagar →
+        </Link>
       </div>
     )
   }
@@ -34,17 +28,23 @@ export default function AvisoActivar({ variant = 'pantalla' }) {
       </p>
       <h2 className="text-lg font-semibold text-slate-800">Tu cuenta aún no está activada</h2>
       <p className="text-sm text-slate-600">
-        El acceso para generar Planes de Desarrollo Curricular lo habilita el administrador. Escríbenos
-        para activar tu cuenta y empezar a usar PDCFast.
+        Suscríbete para generar Planes de Desarrollo Curricular sin límite: paga con QR desde tu
+        app bancaria y sube tu comprobante. Activamos tu cuenta apenas verifiquemos el pago.
       </p>
-      <div className="pt-1">
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
+      <div className="flex flex-col items-center gap-2 pt-1">
+        <Link
+          to="/suscripcion"
           className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-medium text-white"
         >
-          Solicitar activación
+          Ver beneficios y pagar con QR
+        </Link>
+        <a
+          href={hrefContactoAdmin()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm font-medium text-primary hover:underline"
+        >
+          o escríbenos por WhatsApp
         </a>
       </div>
     </Card>

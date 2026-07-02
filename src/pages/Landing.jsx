@@ -44,7 +44,7 @@ const BENEFICIOS = [
 
 const ACTIVACION = [
   { n: 1, d: 'Crea tu cuenta gratis con tu correo o con Google.' },
-  { n: 2, d: 'Escríbenos por WhatsApp para activar tu acceso.' },
+  { n: 2, d: 'Suscríbete: paga con QR desde tu app bancaria y sube tu comprobante (o escríbenos por WhatsApp).' },
   { n: 3, d: 'Genera y descarga tus PDC sin límite.' },
 ]
 

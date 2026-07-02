@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { supabase } from '../lib/supabase.js'
 import Card from '../components/ui/Card.jsx'
@@ -165,31 +166,45 @@ export default function Perfil() {
           <Badge variant={activada ? 'green' : 'gray'}>{activada ? 'Activa' : 'No activada'}</Badge>
         </div>
         {activada ? (
-          <p className="text-sm text-slate-600">
-            Tu cuenta está activa
-            {profile?.plan_vence ? (
-              <>
-                {' '}
-                hasta el <strong>{formatoFecha(profile.plan_vence)}</strong>
-              </>
-            ) : (
-              ''
-            )}
-            . Puedes crear y descargar PDC sin límite.
-          </p>
+          <div className="space-y-2">
+            <p className="text-sm text-slate-600">
+              Tu cuenta está activa
+              {profile?.plan_vence ? (
+                <>
+                  {' '}
+                  hasta el <strong>{formatoFecha(profile.plan_vence)}</strong>
+                </>
+              ) : (
+                ''
+              )}
+              . Puedes crear y descargar PDC sin límite.
+            </p>
+            <Link
+              to="/suscripcion"
+              className="inline-block text-sm font-medium text-primary hover:underline"
+            >
+              Extender mi suscripción (pagar más meses) →
+            </Link>
+          </div>
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-slate-600">
-              Tu cuenta aún no está activada. El acceso para generar Planes de Desarrollo Curricular lo
-              habilita el administrador. Escríbenos para activarla.
+              Tu cuenta aún no está activada. Suscríbete pagando con QR desde tu app bancaria y
+              sube tu comprobante: activamos tu cuenta apenas verifiquemos el pago.
             </p>
+            <Link
+              to="/suscripcion"
+              className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-white"
+            >
+              Ver beneficios y pagar con QR
+            </Link>
             <a
               href={hrefContactoAdmin()}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-white"
+              className="block text-sm font-medium text-primary hover:underline"
             >
-              Solicitar activación
+              o escríbenos por WhatsApp
             </a>
           </div>
         )}

@@ -380,8 +380,8 @@ export default function NuevoPDC() {
     const msg = String(e?.message)
     if (!(msg.includes('cuenta_no_activada') || msg.includes('limite_free'))) return false
     await refreshProfile() // refresca el perfil → el editor pasa al aviso de activación
-    toast('Tu cuenta no está activada. Contacta al administrador para habilitar tu acceso.', 'error')
-    navigate('/perfil')
+    toast('Tu cuenta no está activada. Suscríbete pagando con QR para continuar.', 'error')
+    navigate('/suscripcion')
     return true
   }
 
@@ -389,7 +389,7 @@ export default function NuevoPDC() {
     // Cuenta sin activar: puede explorar y armar el plan, pero descargar
     // requiere activación (el trigger de la DB es el backstop real).
     if (profile && !cuentaActivada(profile)) {
-      toast('Para descargar tu PDC primero activa tu cuenta con el administrador.', 'error')
+      toast('Para descargar tu PDC necesitas una suscripción activa: paga con QR en Suscripción.', 'error')
       return
     }
     // La vista previa acepta borradores a medias, pero descargar no: cerrar el
@@ -426,7 +426,7 @@ export default function NuevoPDC() {
 
   const onGuardar = async () => {
     if (profile && !cuentaActivada(profile)) {
-      toast('Para guardar tu PDC primero activa tu cuenta con el administrador.', 'error')
+      toast('Para guardar tu PDC necesitas una suscripción activa: paga con QR en Suscripción.', 'error')
       return
     }
     if (!validarAreasCompletas()) return

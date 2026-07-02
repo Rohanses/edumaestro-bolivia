@@ -1,0 +1,308 @@
+import { useEffect, useState } from 'react'
+import { useAuth } from '../hooks/useAuth.js'
+import { fetchConfigPago, fetchMiComprobante, subirComprobante } from '../lib/pagosQueries.js'
+import { cuentaActivada, formatoFecha } from '../lib/planes.js'
+import { hrefContactoAdmin } from '../constants/legal.js'
+import Card from '../components/ui/Card.jsx'
+import Input from '../components/ui/Input.jsx'
+import Button from '../components/ui/Button.jsx'
+import Badge from '../components/ui/Badge.jsx'
+import { useToast } from '../components/ui/Toast.jsx'
+
+// Lo que REALMENTE incluye la suscripción hoy (no prometer features inexistentes).
+const BENEFICIOS = [
+  'PDC ilimitados de Inicial, Primaria y Secundaria (multi-área)',
+  'Plan sugerido automáticamente desde el catálogo curricular oficial',
+  'Evaluación modelo 2026: rúbricas, listas de cotejo, autoevaluación y diagnóstico',
+  '10 a 15 actividades evaluativas por tema + cuadernillo imprimible del estudiante',
+  'Adaptaciones curriculares sugeridas según la necesidad educativa',
+  'Descarga en Word lista para presentar y compartir por WhatsApp',
+]
+
+const PASOS_PAGO = [
+  { n: 1, texto: 'Escanea el QR con tu app bancaria y paga el monto de los meses que elijas.' },
+  { n: 2, texto: 'Sube aquí la foto del comprobante (o envíala por WhatsApp).' },
+  { n: 3, texto: 'Verificamos el pago y tu cuenta queda activa. Te avisamos.' },
+]
+
+const ESTADO_BADGE = {
+  pendiente: { variant: 'amber', texto: 'En revisión' },
+  aprobado: { variant: 'green', texto: 'Aprobado' },
+  rechazado: { variant: 'gray', texto: 'Rechazado' },
+}
+
+const TEXTAREA_CLS =
+  'w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-slate-800 ' +
+  'placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
+
+export default function Suscripcion() {
+  const { profile } = useAuth()
+  const { toast } = useToast()
+  const [cfg, setCfg] = useState(null)
+  const [mio, setMio] = useState(undefined) // undefined = cargando, null = ninguno
+  const [meses, setMeses] = useState(1)
+  const [nota, setNota] = useState('')
+  const [file, setFile] = useState(null)
+  const [enviando, setEnviando] = useState(false)
+  const [descargandoQR, setDescargandoQR] = useState(false)
+  const [error, setError] = useState('')
+
+  const cargarComprobante = () => {
+    fetchMiComprobante()
+      .then((d) => setMio(d ?? null))
+      .catch((e) => setError(e.message))
+  }
+
+  useEffect(() => {
+    fetchConfigPago()
+      .then(setCfg)
+      .catch((e) => setError(e.message))
+    cargarComprobante()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const activa = cuentaActivada(profile)
+  const enRevision = mio?.estado === 'pendiente'
+
+  // Descarga la imagen del QR (fetch → blob para forzar la descarga, la URL
+  // pública del bucket se abriría en el navegador en vez de descargarse).
+  const descargarQR = async () => {
+    if (!cfg?.qrUrl || descargandoQR) return
+    setDescargandoQR(true)
+    try {
+      const resp = await fetch(cfg.qrUrl)
+      if (!resp.ok) throw new Error('No se pudo obtener el QR')
+      const blob = await resp.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'QR-pago-PDCFast.png'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+      toast('⬇️ QR descargado: ábrelo desde tu app bancaria', 'info')
+    } catch {
+      toast('No se pudo descargar el QR. Intenta de nuevo.', 'error')
+    } finally {
+      setDescargandoQR(false)
+    }
+  }
+
+  const enviar = async (e) => {
+    e.preventDefault()
+    if (!file) {
+      setError('Adjunta la foto del comprobante.')
+      return
+    }
+    setError('')
+    setEnviando(true)
+    try {
+      await subirComprobante({
+        file,
+        meses: Number(meses),
+        monto: cfg ? cfg.precioMes * Number(meses) : null,
+        nota,
+      })
+      toast('✅ Comprobante enviado. Activaremos tu cuenta apenas verifiquemos el pago.')
+      setFile(null)
+      setNota('')
+      cargarComprobante()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <div className="max-w-2xl space-y-5">
+      <header>
+        <h1 className="text-xl font-semibold text-slate-900">Suscripción</h1>
+        <p className="text-sm text-slate-500">
+          Activa tu cuenta y planifica toda la gestión sin límites.
+        </p>
+      </header>
+
+      {activa && (
+        <div className="rounded-xl border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
+          Tu cuenta está <strong>activa</strong>
+          {profile?.plan_vence ? (
+            <>
+              {' '}
+              hasta el <strong>{formatoFecha(profile.plan_vence)}</strong>
+            </>
+          ) : null}
+          . Puedes pagar más meses para extenderla.
+        </div>
+      )}
+
+      {/* Beneficios */}
+      <Card className="p-5">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-slate-700">¿Qué incluye?</h2>
+          {cfg?.precioMes > 0 && <Badge variant="amber">Bs. {cfg.precioMes}/mes</Badge>}
+        </div>
+        <ul className="space-y-2">
+          {BENEFICIOS.map((b) => (
+            <li key={b} className="flex items-start gap-2 text-sm text-slate-700">
+              <span
+                className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-xs font-bold text-success"
+                aria-hidden="true"
+              >
+                ✓
+              </span>
+              {b}
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      {error && !cfg ? (
+        <Card className="p-5 text-sm text-danger">Error: {error}</Card>
+      ) : !cfg ? (
+        <Card className="h-40 animate-pulse bg-slate-100" />
+      ) : (
+        <>
+          {/* Cómo pagar */}
+          <Card className="p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-slate-700">Paga con QR</h2>
+            <ol className="space-y-2">
+              {PASOS_PAGO.map((p) => (
+                <li key={p.n} className="flex items-start gap-2.5 text-sm text-slate-600">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    {p.n}
+                  </span>
+                  {p.texto}
+                </li>
+              ))}
+            </ol>
+
+            {cfg.qrUrl ? (
+              <div className="space-y-3 text-center">
+                <img
+                  src={cfg.qrUrl}
+                  alt="QR de pago"
+                  className="mx-auto h-56 w-56 rounded-2xl border border-border bg-white object-contain p-2"
+                />
+                <Button variant="secondary" loading={descargandoQR} onClick={descargarQR}>
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
+                    />
+                  </svg>
+                  Descargar QR
+                </Button>
+              </div>
+            ) : (
+              <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">
+                El QR de pago aún no está disponible. Escríbenos por WhatsApp para coordinar tu
+                activación.
+              </p>
+            )}
+
+            {cfg.instrucciones && (
+              <p className="rounded-xl bg-surface p-3 text-sm text-slate-600">
+                {cfg.instrucciones}
+              </p>
+            )}
+          </Card>
+
+          {/* Comprobante */}
+          <Card className="p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-slate-700">Envía tu comprobante</h2>
+
+            {mio && (
+              <div className="rounded-xl border border-border bg-surface p-3 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-600">
+                    Solicitud de {mio.meses} mes{mio.meses === 1 ? '' : 'es'} ·{' '}
+                    {formatoFecha(mio.created_at?.slice(0, 10))}
+                  </span>
+                  <Badge variant={ESTADO_BADGE[mio.estado]?.variant ?? 'gray'}>
+                    {ESTADO_BADGE[mio.estado]?.texto ?? mio.estado}
+                  </Badge>
+                </div>
+                {mio.estado === 'rechazado' && mio.motivo_rechazo && (
+                  <p className="mt-1 text-xs text-danger">{mio.motivo_rechazo}</p>
+                )}
+              </div>
+            )}
+
+            {enRevision ? (
+              <p className="text-sm text-slate-500">
+                Tu comprobante está en revisión. Activaremos tu cuenta apenas verifiquemos el pago.
+              </p>
+            ) : (
+              <form onSubmit={enviar} className="space-y-3">
+                <div className="grid grid-cols-[1fr_auto] items-end gap-3">
+                  <Input
+                    label="¿Cuántos meses pagaste?"
+                    name="meses"
+                    type="number"
+                    min={1}
+                    max={12}
+                    value={meses}
+                    onChange={(e) => setMeses(e.target.value)}
+                  />
+                  {cfg.precioMes > 0 && (
+                    <p className="pb-2.5 text-sm text-slate-600">
+                      Total: <strong>Bs. {cfg.precioMes * Number(meses || 0)}</strong>
+                    </p>
+                  )}
+                </div>
+                <label className="block">
+                  <span className="text-sm font-medium text-slate-700">Foto del comprobante</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-white"
+                  />
+                </label>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    Nota (opcional)
+                  </label>
+                  <textarea
+                    className={TEXTAREA_CLS}
+                    rows={2}
+                    value={nota}
+                    onChange={(e) => setNota(e.target.value)}
+                    placeholder="Ej: pagué desde otra cuenta a nombre de…"
+                  />
+                </div>
+                {error && <p className="text-sm text-danger">{error}</p>}
+                <Button type="submit" className="w-full" loading={enviando}>
+                  Enviar comprobante
+                </Button>
+              </form>
+            )}
+
+            <p className="text-center text-xs text-slate-500">
+              ¿Prefieres WhatsApp?{' '}
+              <a
+                href={hrefContactoAdmin(
+                  'Hola, ya pagué mi suscripción de PDCFast Bolivia por QR y quiero enviar mi comprobante.',
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary hover:underline"
+              >
+                Envíanos tu comprobante por chat →
+              </a>
+            </p>
+          </Card>
+        </>
+      )}
+    </div>
+  )
+}
