@@ -13,11 +13,18 @@ import {
   indicadoresAutoevaluacion,
   planDiagnostico,
 } from '../lib/evaluacion.js'
+import { actividadesDePDC, tieneTemas } from '../lib/actividadesEvaluativas.js'
 
 const INSTRUMENTOS = [
   { key: 'trimestral', etiqueta: 'Evaluación trimestral' },
+  { key: 'actividades', etiqueta: 'Actividades por tema' },
   { key: 'autoevaluacion', etiqueta: 'Autoevaluación' },
   { key: 'diagnostico', etiqueta: 'Diagnóstico' },
+]
+
+const VARIANTES_ACTIVIDADES = [
+  { key: 'maestro', etiqueta: 'Guía del maestro' },
+  { key: 'estudiante', etiqueta: 'Cuadernillo del estudiante' },
 ]
 
 /**
@@ -31,11 +38,13 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
   const { toast } = useToast()
   const [instrumento, setInstrumento] = useState('trimestral')
   const [formato, setFormato] = useState('rubrica')
+  const [variante, setVariante] = useState('maestro')
   const [descargando, setDescargando] = useState(false)
 
   if (!pdc) return null
   const areas = areasDePDC(pdc)
   const hayCriterios = tieneCriterios(areas)
+  const hayTemas = tieneTemas(pdc)
   const escala = FORMATOS[formato].escala
 
   const onDescargar = async () => {
@@ -44,6 +53,8 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
       const docx = await import('../lib/docxGenerator.js')
       if (instrumento === 'autoevaluacion') await docx.generarYDescargarAutoevaluacion(pdc)
       else if (instrumento === 'diagnostico') await docx.generarYDescargarDiagnostico(pdc)
+      else if (instrumento === 'actividades')
+        await docx.generarYDescargarActividades(pdc, { variante })
       else await docx.generarYDescargarEvaluacion(pdc, { formato })
       toast('⬇️ Descargando el documento', 'info')
       onClose?.()
@@ -52,7 +63,9 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
     }
   }
 
-  const puedeDescargar = instrumento !== 'trimestral' || hayCriterios
+  const puedeDescargar =
+    (instrumento !== 'trimestral' || hayCriterios) &&
+    (instrumento !== 'actividades' || hayTemas)
 
   return (
     <Modal open={open} onClose={onClose} title="📋 Generar evaluación" size="xl">
@@ -82,6 +95,9 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
           setFormato={setFormato}
           escala={escala}
         />
+      )}
+      {instrumento === 'actividades' && (
+        <ActividadesVista pdc={pdc} variante={variante} setVariante={setVariante} />
       )}
       {instrumento === 'autoevaluacion' && <AutoevaluacionVista />}
       {instrumento === 'diagnostico' && <DiagnosticoVista pdc={pdc} />}
@@ -179,6 +195,85 @@ function TrimestralVista({ areas, hayCriterios, formato, setFormato, escala }) {
             </div>
           )
         })}
+      </div>
+    </div>
+  )
+}
+
+function ActividadesVista({ pdc, variante, setVariante }) {
+  const porArea = actividadesDePDC(pdc)
+  if (porArea.length === 0) {
+    return (
+      <p className="text-sm text-slate-600">
+        Este PDC todavía no tiene temas en sus semanas. Elige los contenidos en el editor y vuelve a
+        intentarlo.
+      </p>
+    )
+  }
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-slate-600">
+        Batería de <strong>10 a 15 actividades por tema</strong> (preguntas, ejercicios y productos)
+        derivada de tu PDC, cubriendo <strong>Ser · Saber · Hacer · Decidir</strong>. Descárgala como
+        guía tuya o como cuadernillo imprimible para repartir.
+      </p>
+      <div>
+        <p className="mb-1.5 text-sm font-medium text-slate-700">Formato del documento</p>
+        <div className="flex flex-wrap gap-2">
+          {VARIANTES_ACTIVIDADES.map((v) => (
+            <button
+              key={v.key}
+              type="button"
+              onClick={() => setVariante(v.key)}
+              className={`rounded-xl border-2 px-4 py-2 text-sm font-medium transition-colors ${
+                variante === v.key
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-border bg-card text-slate-600 hover:border-primary/50'
+              }`}
+            >
+              {v.etiqueta}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs text-slate-500">
+          {variante === 'estudiante'
+            ? 'Numerado y con renglones para responder, sin etiquetas técnicas.'
+            : 'Con la dimensión y el tipo de cada actividad, para planificar tu evaluación.'}
+        </p>
+      </div>
+      <div className="max-h-[45vh] space-y-3 overflow-y-auto rounded-xl border border-border p-2">
+        {porArea.map((a, i) => (
+          <div key={i}>
+            {(porArea.length > 1 || a.area) && (
+              <p className="px-1 py-1 text-sm font-semibold text-slate-700">Área: {a.area}</p>
+            )}
+            {a.temas.map((t, j) => (
+              <div key={j} className="mb-2">
+                <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Tema: {t.tema} · {t.items.length} actividades
+                </p>
+                <table className="w-full text-[12px]">
+                  <thead>
+                    <tr className="bg-primary text-white">
+                      <th className="w-8 px-2 py-1.5 text-left font-medium">N°</th>
+                      <th className="w-20 px-2 py-1.5 text-left font-medium">Dimensión</th>
+                      <th className="px-2 py-1.5 text-left font-medium">Actividad</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {t.items.map((it) => (
+                      <tr key={it.n} className="border-t border-border align-top">
+                        <td className="px-2 py-1.5 text-slate-500">{it.n}</td>
+                        <td className="px-2 py-1.5 font-semibold text-slate-600">{it.dimension}</td>
+                        <td className="px-2 py-1.5 text-slate-700">{it.enunciado}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   )

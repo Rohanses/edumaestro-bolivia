@@ -23,6 +23,7 @@ import {
   indicadoresAutoevaluacion,
   planDiagnostico,
 } from './evaluacion.js'
+import { actividadesDePDC } from './actividadesEvaluativas.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PARSER — convierte el texto crudo de Claude (formato === SECCIÓN ===)
@@ -915,5 +916,116 @@ export async function generarYDescargarDiagnostico(datos) {
     ),
   ]
   const nombre = `Diagnostico_${limpiarNombre(d.area || plan.filas[0]?.area)}_${limpiarNombre(d.grado)}.docx`
+  await descargarDocx(documentoA4(hijos), nombre)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ACTIVIDADES EVALUATIVAS por tema (10–15): guía del maestro y cuadernillo
+// imprimible del estudiante. Ver src/lib/actividadesEvaluativas.js.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function tablaActividades(items) {
+  const anchoN = 700
+  const anchoDim = 1500
+  const anchoTipo = 2200
+  const anchoEnun = ANCHO_TABLA - anchoN - anchoDim - anchoTipo
+  const anchos = [anchoN, anchoDim, anchoTipo, anchoEnun]
+  const rows = [
+    new TableRow({
+      tableHeader: true,
+      children: [
+        celdaEncabezado('N°', anchos[0]),
+        celdaEncabezado('Dimensión', anchos[1]),
+        celdaEncabezado('Tipo', anchos[2]),
+        celdaEncabezado('Actividad evaluativa', anchos[3]),
+      ],
+    }),
+    ...items.map(
+      (it) =>
+        new TableRow({
+          children: [
+            celda({
+              children: [parrafo(String(it.n), { align: AlignmentType.CENTER })],
+              width: anchos[0],
+              vAlign: VerticalAlign.CENTER,
+            }),
+            celda({ children: [parrafo(it.dimension, { bold: true })], width: anchos[1] }),
+            celda({ children: [parrafo(it.tipo)], width: anchos[2] }),
+            celda({ children: parrafosMulti(it.enunciado), width: anchos[3] }),
+          ],
+        }),
+    ),
+  ]
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    columnWidths: anchos,
+    borders: BORDES_TABLA,
+    rows,
+  })
+}
+
+const LINEA_RESPUESTA = '_'.repeat(90) // renglón para responder en el cuadernillo
+
+/**
+ * Genera y descarga las actividades evaluativas del PDC (.docx).
+ * `variante`: 'maestro' (tabla con dimensión y tipo) | 'estudiante'
+ * (cuadernillo imprimible, numerado y con renglones para responder).
+ */
+export async function generarYDescargarActividades(datos, { variante = 'maestro' } = {}) {
+  const d = datos
+  const porArea = actividadesDePDC(d)
+  const esCuadernillo = variante === 'estudiante'
+
+  const hijos = [
+    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', { bold: true, size: 24, align: AlignmentType.CENTER }),
+    parrafo(
+      esCuadernillo ? 'CUADERNILLO DE ACTIVIDADES DEL ESTUDIANTE' : 'ACTIVIDADES EVALUATIVAS · GUÍA DEL MAESTRO',
+      { bold: true, size: 22, align: AlignmentType.CENTER },
+    ),
+    parrafo(
+      `${d.nivel || ''} · ${d.grado || ''}${d.trimestre ? ` · ${d.trimestre}° trimestre` : ''} · PDC N° ${d.num_pdc || 1}`,
+      { size: 18, align: AlignmentType.CENTER },
+    ),
+    parrafo(''),
+  ]
+  if (esCuadernillo) {
+    hijos.push(
+      parrafo('Estudiante: ______________________________________  Fecha: ______________', {
+        size: 18,
+      }),
+      parrafo(''),
+    )
+  } else {
+    hijos.push(
+      parrafo(
+        'Batería de 10 a 15 actividades por tema, alineadas a las dimensiones Ser · Saber · Hacer · Decidir. Selecciona, adapta o amplía las que apliques con tu grupo.',
+        { italics: true, size: 16 },
+      ),
+      parrafo(''),
+    )
+  }
+
+  porArea.forEach((a) => {
+    if (porArea.length > 1 || a.area) {
+      hijos.push(parrafo(`Área: ${a.area}`, { bold: true, size: 20 }))
+    }
+    a.temas.forEach((t) => {
+      hijos.push(parrafo(`Tema: ${t.tema}`, { bold: true, size: 18 }))
+      if (esCuadernillo) {
+        t.items.forEach((it) => {
+          hijos.push(parrafo(`${it.n}. ${it.enunciado}`, { size: 18 }))
+          hijos.push(parrafo(LINEA_RESPUESTA, { color: '999999', size: 16 }))
+          hijos.push(parrafo(LINEA_RESPUESTA, { color: '999999', size: 16 }))
+          hijos.push(parrafo(''))
+        })
+      } else {
+        hijos.push(tablaActividades(t.items))
+        hijos.push(parrafo(''))
+      }
+    })
+    hijos.push(parrafo(''))
+  })
+
+  const nombre = `${esCuadernillo ? 'Cuadernillo' : 'Actividades'}_${limpiarNombre(d.area || porArea[0]?.area)}_${limpiarNombre(d.grado)}_T${d.trimestre || ''}.docx`
   await descargarDocx(documentoA4(hijos), nombre)
 }
