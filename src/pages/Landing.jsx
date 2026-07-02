@@ -43,9 +43,9 @@ const BENEFICIOS = [
 ]
 
 const ACTIVACION = [
-  { n: 1, d: 'Crea tu cuenta gratis con tu correo o con Google.' },
-  { n: 2, d: 'Suscríbete: paga con QR desde tu app bancaria y sube tu comprobante (o escríbenos por WhatsApp).' },
-  { n: 3, d: 'Genera y descarga tus PDC sin límite.' },
+  { n: 1, d: 'Crea tu cuenta gratis: recibes 2 créditos de regalo (2 PDC completos).' },
+  { n: 2, d: 'Cuando los uses, recarga 20 créditos pagando con QR desde tu app bancaria.' },
+  { n: 3, d: 'Cada crédito = 1 PDC con sus evaluaciones y cuadernillos gratis. Tu saldo no vence.' },
 ]
 
 export default function Landing() {

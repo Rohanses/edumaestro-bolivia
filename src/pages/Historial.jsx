@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePDC } from '../hooks/usePDC.js'
-import { useAuth } from '../hooks/useAuth.js'
-import { cuentaActivada } from '../lib/planes.js'
 import { AREAS_POR_NIVEL, NIVELES, TRIMESTRES } from '../constants/sep.js'
 import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
@@ -49,7 +47,6 @@ function AccionBtn({ etiqueta, onClick, tono = 'primary', cargando = false, chil
 export default function Historial() {
   const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
   const navigate = useNavigate()
-  const { profile } = useAuth()
   const { toast } = useToast()
   const [filtros, setFiltros] = useState({ nivel: '', area: '', trimestre: '' })
   const [aEliminar, setAEliminar] = useState(null)
@@ -74,14 +71,11 @@ export default function Historial() {
     }
   }
 
-  // Compartir por WhatsApp: solo con la cuenta activa. En móvil envía el .docx
-  // por la hoja nativa; en escritorio descarga y abre WhatsApp con el mensaje.
+  // Compartir por WhatsApp es GRATIS: el PDC ya gastó su crédito al guardarse
+  // (modelo de créditos: los derivados no cuestan). En móvil envía el .docx por
+  // la hoja nativa; en escritorio descarga y abre WhatsApp con el mensaje.
   const onCompartir = async (p) => {
     if (compartiendoId) return
-    if (profile && !cuentaActivada(profile)) {
-      toast('Para compartir tu PDC necesitas la cuenta activa. Solicita tu activación.', 'error')
-      return
-    }
     setCompartiendoId(p.id)
     try {
       const resultado = await compartirPDCPorWhatsApp(p)

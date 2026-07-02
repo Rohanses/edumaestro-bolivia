@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { fetchConfigPago, fetchMiComprobante, subirComprobante } from '../lib/pagosQueries.js'
-import { cuentaActivada, formatoFecha } from '../lib/planes.js'
+import {
+  CREDITOS_POR_PAQUETE,
+  creditosDe,
+  esIlimitado,
+  formatoFecha,
+} from '../lib/planes.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -9,20 +14,20 @@ import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 
-// Lo que REALMENTE incluye la suscripción hoy (no prometer features inexistentes).
+// Lo que compra cada crédito (no prometer features inexistentes).
 const BENEFICIOS = [
-  'PDC ilimitados de Inicial, Primaria y Secundaria (multi-área)',
+  '1 crédito = 1 PDC completo de Inicial, Primaria o Secundaria (multi-área)',
+  'Sus evaluaciones, actividades por tema, cuadernillo y re-descargas: GRATIS',
   'Plan sugerido automáticamente desde el catálogo curricular oficial',
-  'Evaluación modelo 2026: rúbricas, listas de cotejo, autoevaluación y diagnóstico',
-  '10 a 15 actividades evaluativas por tema + cuadernillo imprimible del estudiante',
   'Adaptaciones curriculares sugeridas según la necesidad educativa',
   'Descarga en Word lista para presentar y compartir por WhatsApp',
+  'Tus créditos no vencen nunca: úsalos cuando los necesites',
 ]
 
 const PASOS_PAGO = [
-  { n: 1, texto: 'Escanea el QR con tu app bancaria y paga el monto de los meses que elijas.' },
+  { n: 1, texto: 'Escanea el QR con tu app bancaria y paga los paquetes que quieras.' },
   { n: 2, texto: 'Sube aquí la foto del comprobante (o envíala por WhatsApp).' },
-  { n: 3, texto: 'Verificamos el pago y tu cuenta queda activa. Te avisamos.' },
+  { n: 3, texto: 'Verificamos el pago y sumamos los créditos a tu saldo. Te avisamos.' },
 ]
 
 const ESTADO_BADGE = {
@@ -40,7 +45,7 @@ export default function Suscripcion() {
   const { toast } = useToast()
   const [cfg, setCfg] = useState(null)
   const [mio, setMio] = useState(undefined) // undefined = cargando, null = ninguno
-  const [meses, setMeses] = useState(1)
+  const [paquetes, setPaquetes] = useState(1)
   const [nota, setNota] = useState('')
   const [file, setFile] = useState(null)
   const [enviando, setEnviando] = useState(false)
@@ -61,8 +66,10 @@ export default function Suscripcion() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const activa = cuentaActivada(profile)
+  const ilimitado = esIlimitado(profile)
+  const creditos = creditosDe(profile)
   const enRevision = mio?.estado === 'pendiente'
+  const nPaquetes = Math.max(1, Number(paquetes || 1))
 
   // Descarga la imagen del QR (fetch → blob para forzar la descarga, la URL
   // pública del bucket se abriría en el navegador en vez de descargarse).
@@ -100,11 +107,11 @@ export default function Suscripcion() {
     try {
       await subirComprobante({
         file,
-        meses: Number(meses),
-        monto: cfg ? cfg.precioMes * Number(meses) : null,
+        meses: nPaquetes, // el campo histórico `meses` hoy significa PAQUETES
+        monto: cfg ? cfg.precioMes * nPaquetes : null,
         nota,
       })
-      toast('✅ Comprobante enviado. Activaremos tu cuenta apenas verifiquemos el pago.')
+      toast('✅ Comprobante enviado. Sumaremos tus créditos apenas verifiquemos el pago.')
       setFile(null)
       setNota('')
       cargarComprobante()
@@ -118,30 +125,48 @@ export default function Suscripcion() {
   return (
     <div className="max-w-2xl space-y-5">
       <header>
-        <h1 className="text-xl font-semibold text-slate-900">Suscripción</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Créditos</h1>
         <p className="text-sm text-slate-500">
-          Activa tu cuenta y planifica toda la gestión sin límites.
+          Cada PDC nuevo usa 1 crédito. Recarga cuando quieras: tu saldo no vence.
         </p>
       </header>
 
-      {activa && (
+      {/* Saldo actual */}
+      {ilimitado ? (
         <div className="rounded-xl border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
-          Tu cuenta está <strong>activa</strong>
+          Tienes <strong>acceso ilimitado</strong>
           {profile?.plan_vence ? (
             <>
               {' '}
               hasta el <strong>{formatoFecha(profile.plan_vence)}</strong>
             </>
           ) : null}
-          . Puedes pagar más meses para extenderla.
+          . Cuando termine, tus créditos (⚡ {creditos}) quedan disponibles.
+        </div>
+      ) : (
+        <div
+          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+            creditos > 0
+              ? 'border-primary/30 bg-primary/5 text-slate-700'
+              : 'border-amber-200 bg-amber-50 text-amber-800'
+          }`}
+        >
+          <span>
+            Tu saldo: <strong>⚡ {creditos} crédito{creditos === 1 ? '' : 's'}</strong>
+          </span>
+          {creditos === 0 && <span className="font-medium">Recarga para seguir generando</span>}
         </div>
       )}
 
-      {/* Beneficios */}
+      {/* Qué compra cada crédito */}
       <Card className="p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-700">¿Qué incluye?</h2>
-          {cfg?.precioMes > 0 && <Badge variant="amber">Bs. {cfg.precioMes}/mes</Badge>}
+          <h2 className="text-sm font-semibold text-slate-700">¿Cómo funciona?</h2>
+          {cfg?.precioMes > 0 && (
+            <Badge variant="amber">
+              {CREDITOS_POR_PAQUETE} créditos · Bs. {cfg.precioMes}
+            </Badge>
+          )}
         </div>
         <ul className="space-y-2">
           {BENEFICIOS.map((b) => (
@@ -166,7 +191,7 @@ export default function Suscripcion() {
         <>
           {/* Cómo pagar */}
           <Card className="p-5 space-y-4">
-            <h2 className="text-sm font-semibold text-slate-700">Paga con QR</h2>
+            <h2 className="text-sm font-semibold text-slate-700">Recarga con QR</h2>
             <ol className="space-y-2">
               {PASOS_PAGO.map((p) => (
                 <li key={p.n} className="flex items-start gap-2.5 text-sm text-slate-600">
@@ -205,7 +230,7 @@ export default function Suscripcion() {
             ) : (
               <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">
                 El QR de pago aún no está disponible. Escríbenos por WhatsApp para coordinar tu
-                activación.
+                recarga.
               </p>
             )}
 
@@ -224,7 +249,8 @@ export default function Suscripcion() {
               <div className="rounded-xl border border-border bg-surface p-3 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-600">
-                    Solicitud de {mio.meses} mes{mio.meses === 1 ? '' : 'es'} ·{' '}
+                    Solicitud de {mio.meses} paquete{mio.meses === 1 ? '' : 's'} (
+                    {mio.meses * CREDITOS_POR_PAQUETE} créditos) ·{' '}
                     {formatoFecha(mio.created_at?.slice(0, 10))}
                   </span>
                   <Badge variant={ESTADO_BADGE[mio.estado]?.variant ?? 'gray'}>
@@ -239,23 +265,26 @@ export default function Suscripcion() {
 
             {enRevision ? (
               <p className="text-sm text-slate-500">
-                Tu comprobante está en revisión. Activaremos tu cuenta apenas verifiquemos el pago.
+                Tu comprobante está en revisión. Sumaremos tus créditos apenas verifiquemos el
+                pago.
               </p>
             ) : (
               <form onSubmit={enviar} className="space-y-3">
                 <div className="grid grid-cols-[1fr_auto] items-end gap-3">
                   <Input
-                    label="¿Cuántos meses pagaste?"
-                    name="meses"
+                    label="¿Cuántos paquetes pagaste?"
+                    name="paquetes"
                     type="number"
                     min={1}
                     max={12}
-                    value={meses}
-                    onChange={(e) => setMeses(e.target.value)}
+                    helper={`1 paquete = ${CREDITOS_POR_PAQUETE} créditos = Bs. ${cfg.precioMes}`}
+                    value={paquetes}
+                    onChange={(e) => setPaquetes(e.target.value)}
                   />
                   {cfg.precioMes > 0 && (
-                    <p className="pb-2.5 text-sm text-slate-600">
-                      Total: <strong>Bs. {cfg.precioMes * Number(meses || 0)}</strong>
+                    <p className="pb-7 text-sm text-slate-600">
+                      Total: <strong>Bs. {cfg.precioMes * nPaquetes}</strong> ·{' '}
+                      <strong>⚡ {nPaquetes * CREDITOS_POR_PAQUETE}</strong>
                     </p>
                   )}
                 </div>
@@ -291,7 +320,7 @@ export default function Suscripcion() {
               ¿Prefieres WhatsApp?{' '}
               <a
                 href={hrefContactoAdmin(
-                  'Hola, ya pagué mi suscripción de PDCFast Bolivia por QR y quiero enviar mi comprobante.',
+                  'Hola, ya pagué mi recarga de créditos de PDCFast Bolivia por QR y quiero enviar mi comprobante.',
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

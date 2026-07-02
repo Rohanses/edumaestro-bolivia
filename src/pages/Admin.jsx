@@ -448,7 +448,7 @@ function Comprobantes() {
                 <p className="text-xs text-slate-500 truncate">{c.usuario?.email}</p>
               </div>
               <Badge variant="blue" className="shrink-0">
-                {c.meses} mes(es)
+                {c.meses} paquete{c.meses === 1 ? '' : 's'} · ⚡ {c.meses * 20}
               </Badge>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
@@ -479,7 +479,7 @@ function Comprobantes() {
                   onClick={() => aprobar(c)}
                   className="flex-1 rounded-xl bg-primary py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
                 >
-                  {procesando === c.id ? '…' : 'Aprobar y activar Pro'}
+                  {procesando === c.id ? '…' : 'Aprobar y sumar créditos'}
                 </button>
               </div>
             )}

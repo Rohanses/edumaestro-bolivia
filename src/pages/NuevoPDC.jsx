@@ -25,7 +25,7 @@ import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
 import Select from '../components/ui/Select.jsx'
 import Icono from '../components/ui/Icono.jsx'
-import { cuentaActivada } from '../lib/planes.js'
+import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 
 function Pills({ opciones, valor, onChange, render = (o) => o }) {
@@ -378,9 +378,16 @@ export default function NuevoPDC() {
   // el límite (ya redirigió al paywall); false si fue otro error.
   const manejarLimite = async (e) => {
     const msg = String(e?.message)
-    if (!(msg.includes('cuenta_no_activada') || msg.includes('limite_free'))) return false
-    await refreshProfile() // refresca el perfil → el editor pasa al aviso de activación
-    toast('Tu cuenta no está activada. Suscríbete pagando con QR para continuar.', 'error')
+    if (
+      !(
+        msg.includes('sin_creditos') ||
+        msg.includes('cuenta_no_activada') ||
+        msg.includes('limite_free')
+      )
+    )
+      return false
+    await refreshProfile() // refresca el saldo → el editor muestra el aviso
+    toast('Te quedaste sin créditos. Recarga con QR para continuar.', 'error')
     navigate('/suscripcion')
     return true
   }
@@ -388,8 +395,8 @@ export default function NuevoPDC() {
   const onDescargarDesdePrevia = async () => {
     // Cuenta sin activar: puede explorar y armar el plan, pero descargar
     // requiere activación (el trigger de la DB es el backstop real).
-    if (profile && !cuentaActivada(profile)) {
-      toast('Para descargar tu PDC necesitas una suscripción activa: paga con QR en Suscripción.', 'error')
+    if (profile && !puedeGenerar(profile) && !pdcGuardadoId) {
+      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
       return
     }
     // La vista previa acepta borradores a medias, pero descargar no: cerrar el
@@ -425,8 +432,8 @@ export default function NuevoPDC() {
   }
 
   const onGuardar = async () => {
-    if (profile && !cuentaActivada(profile)) {
-      toast('Para guardar tu PDC necesitas una suscripción activa: paga con QR en Suscripción.', 'error')
+    if (profile && !puedeGenerar(profile) && !pdcGuardadoId) {
+      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para guardar.', 'error')
       return
     }
     if (!validarAreasCompletas()) return
@@ -444,10 +451,11 @@ export default function NuevoPDC() {
     }
   }
 
-  // Cuenta sin activar: puede EXPLORAR el editor completo (elegir temas, ver
-  // sugerencias, armar el plan), pero guardar/descargar exige activación. El
-  // backstop real e inviolable está en el trigger `limitar_pdc_free` de la DB.
-  const activada = cuentaActivada(profile)
+  // Sin créditos: puede EXPLORAR el editor completo (elegir temas, ver
+  // sugerencias, armar el plan), pero guardar/descargar un PDC NUEVO gasta 1
+  // crédito. El backstop inviolable está en el trigger `limitar_pdc_free`.
+  const generarOk = puedeGenerar(profile)
+  const ilimitado = esIlimitado(profile)
 
   return (
     <div className="max-w-4xl space-y-5">
@@ -464,7 +472,7 @@ export default function NuevoPDC() {
         )}
       </div>
 
-      {profile && !activada && <AvisoActivar variant="banner" />}
+      {profile && !generarOk && <AvisoActivar variant="banner" />}
 
       <StepIndicator paso={paso} />
 
@@ -667,6 +675,13 @@ export default function NuevoPDC() {
           {error && <p className="text-sm text-danger px-1">{error}</p>}
 
           <div className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-3 flex flex-wrap gap-2">
+            {profile && !ilimitado && (
+              <p className="w-full text-center text-[11px] text-slate-500">
+                {pdcGuardadoId
+                  ? 'Este PDC ya está guardado: re-descargarlo no gasta créditos.'
+                  : `Guardar o descargar este PDC usa 1 crédito · tienes ${creditosDe(profile)}`}
+              </p>
+            )}
             <Button variant="secondary" onClick={() => setPaso(1)}>
               ← Datos básicos
             </Button>

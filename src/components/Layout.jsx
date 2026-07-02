@@ -3,7 +3,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
 import Badge from './ui/Badge.jsx'
 import LegalFooter from './LegalFooter.jsx'
-import { cuentaActivada } from '../lib/planes.js'
+import { creditosDe, esIlimitado } from '../lib/planes.js'
 
 const ITEMS = [
   {
@@ -90,7 +90,8 @@ function ItemNav({ item, vertical }) {
 
 export default function Layout() {
   const { profile } = useAuth()
-  const activada = cuentaActivada(profile)
+  const ilimitado = esIlimitado(profile)
+  const creditos = creditosDe(profile)
   const items = profile?.rol === 'admin' ? [...ITEMS, ADMIN_ITEM] : ITEMS
 
   return (
@@ -107,9 +108,12 @@ export default function Layout() {
           <p className="text-sm font-medium text-slate-700 truncate">
             {profile?.nombre_completo || 'Docente'}
           </p>
-          <Link to="/perfil" title="Estado de mi cuenta" className="inline-block">
-            <Badge variant={activada ? 'green' : 'gray'} className="mt-1">
-              {activada ? 'Cuenta activa' : 'No activada'}
+          <Link to="/suscripcion" title="Mis créditos" className="inline-block">
+            <Badge
+              variant={ilimitado ? 'green' : creditos > 0 ? 'amber' : 'gray'}
+              className="mt-1"
+            >
+              {ilimitado ? 'Ilimitado' : `⚡ ${creditos} crédito${creditos === 1 ? '' : 's'}`}
             </Badge>
           </Link>
         </div>

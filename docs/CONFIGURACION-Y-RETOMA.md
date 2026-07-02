@@ -80,7 +80,8 @@ archivos no llegaban al docroot servido.
 | **Materiales por área (apartado de recursos)** | tabla `cat_recursos_didacticos` · seed `supabase/seeds/recursos-materiales-areas.sql` (idempotente) | Editar el seed (agregar/quitar filas) y re-aplicarlo (sección 3), o insertar filas sueltas. Los materiales son **por área** (no por tema). |
 | **Catálogo (contenidos, secuencias, objetivos, criterios)** | `supabase/seeds/*` | Ver `GUIA-DESARROLLO.md` §7 y la memoria del catálogo. |
 | **Modelo de acceso (solo activados)** | trigger `limitar_pdc_free` · migración `supabase/migrations/2026-06-30-solo-cuentas-activadas.sql` | No activada → bloqueada (`cuenta_no_activada`); admin siempre permitido. |
-| **Precio / QR de pago (histórico)** | `app_config` · Panel /admin → Pagos | El pago self-service se **retiró** del docente; esta pestaña quedó sin uso. |
+| **Precio / QR de pago / instrucciones** | Panel **/admin → Pagos → Configuración** | Subir/reemplazar la **imagen del QR** (bucket `publico`), fijar el precio Bs/mes y las instrucciones. El docente lo ve en **/suscripcion** (con botón de descarga del QR). |
+| **Aprobar pagos (comprobantes)** | Panel **/admin → Pagos → Comprobantes** | "Aprobar y activar Pro" activa la cuenta por los meses pagados; "Rechazar" avisa al docente. |
 
 ---
 

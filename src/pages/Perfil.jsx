@@ -8,7 +8,7 @@ import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import LegalFooter from '../components/LegalFooter.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
-import { cuentaActivada, formatoFecha } from '../lib/planes.js'
+import { creditosDe, esIlimitado, formatoFecha } from '../lib/planes.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
 
 export default function Perfil() {
@@ -84,7 +84,8 @@ export default function Perfil() {
     setGuardando(false)
   }
 
-  const activada = cuentaActivada(profile)
+  const ilimitado = esIlimitado(profile)
+  const creditos = creditosDe(profile)
 
   return (
     <div className="space-y-5 max-w-lg">
@@ -162,13 +163,15 @@ export default function Perfil() {
 
       <Card className="p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-700">Acceso</h2>
-          <Badge variant={activada ? 'green' : 'gray'}>{activada ? 'Activa' : 'No activada'}</Badge>
+          <h2 className="text-sm font-semibold text-slate-700">Créditos</h2>
+          <Badge variant={ilimitado ? 'green' : creditos > 0 ? 'amber' : 'gray'}>
+            {ilimitado ? 'Ilimitado' : `⚡ ${creditos}`}
+          </Badge>
         </div>
-        {activada ? (
+        {ilimitado ? (
           <div className="space-y-2">
             <p className="text-sm text-slate-600">
-              Tu cuenta está activa
+              Tienes acceso ilimitado
               {profile?.plan_vence ? (
                 <>
                   {' '}
@@ -177,26 +180,29 @@ export default function Perfil() {
               ) : (
                 ''
               )}
-              . Puedes crear y descargar PDC sin límite.
+              . Cuando termine, seguirás usando tus créditos (⚡ {creditos}).
             </p>
             <Link
               to="/suscripcion"
               className="inline-block text-sm font-medium text-primary hover:underline"
             >
-              Extender mi suscripción (pagar más meses) →
+              Ver créditos y recargas →
             </Link>
           </div>
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-slate-600">
-              Tu cuenta aún no está activada. Suscríbete pagando con QR desde tu app bancaria y
-              sube tu comprobante: activamos tu cuenta apenas verifiquemos el pago.
+              Cada PDC nuevo usa 1 crédito; sus evaluaciones, actividades y re-descargas son
+              gratis.{' '}
+              {creditos > 0
+                ? `Te quedan ${creditos} crédito${creditos === 1 ? '' : 's'} (no vencen).`
+                : 'Recarga con QR para seguir generando.'}
             </p>
             <Link
               to="/suscripcion"
               className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-white"
             >
-              Ver beneficios y pagar con QR
+              Recargar créditos con QR
             </Link>
             <a
               href={hrefContactoAdmin()}

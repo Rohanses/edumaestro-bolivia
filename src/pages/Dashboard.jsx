@@ -7,7 +7,7 @@ import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
 import PDCCard from '../components/PDCCard.jsx'
-import { cuentaActivada } from '../lib/planes.js'
+import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 
 // Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
@@ -45,7 +45,8 @@ export default function Dashboard() {
     fetchPDCs({ limit: 6 })
   }, [fetchPDCs])
 
-  const activada = cuentaActivada(profile)
+  const ilimitado = esIlimitado(profile)
+  const creditos = creditosDe(profile)
 
   return (
     <div className="space-y-5">
@@ -60,9 +61,9 @@ export default function Dashboard() {
           </h1>
           <p className="text-sm text-slate-500">Tus planes de desarrollo curricular</p>
         </div>
-        <Link to="/perfil" title="Estado de mi cuenta">
-          <Badge variant={activada ? 'green' : 'gray'}>
-            {activada ? 'Cuenta activa' : 'No activada'}
+        <Link to="/suscripcion" title="Mis créditos">
+          <Badge variant={ilimitado ? 'green' : creditos > 0 ? 'amber' : 'gray'}>
+            {ilimitado ? 'Ilimitado' : `⚡ ${creditos} crédito${creditos === 1 ? '' : 's'}`}
           </Badge>
         </Link>
       </header>
@@ -82,8 +83,8 @@ export default function Dashboard() {
         </Button>
       </Link>
 
-      {/* Cuenta no activada: no puede generar PDC hasta que el admin la active. */}
-      {!activada && <AvisoActivar variant="banner" />}
+      {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
+      {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
 
       <section>
         <div className="mb-3 flex items-center justify-between">
