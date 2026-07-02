@@ -73,7 +73,8 @@ archivos no llegaban al docroot servido.
 
 | Qué | Dónde | Cómo |
 |---|---|---|
-| **Activar una cuenta (dar acceso a un docente)** | Panel **/admin → Usuarios** | Buscar al usuario → **Cambiar plan → Pro + N meses → guardar**. Solo el **admin autenticado** puede (el trigger `proteger_rol_plan` lo exige; no se puede activar por API sin sesión admin). |
+| **Modelo de acceso: CRÉDITOS** | migración `supabase/migrations/2026-07-02-creditos.sql` | 1 PDC nuevo = 1 crédito (derivados gratis); saldo sin caducidad; 2 de bienvenida; paquete 20 = Bs. 25. Legado: plan Pro vigente = ilimitado hasta vencer. |
+| **Dar acceso manual a un docente** | Panel **/admin → Usuarios** | **Cambiar plan → Pro + N meses** = ilimitado ese período (legado). Para créditos: que pague por QR y aprueba el comprobante (suma 20/paquete). Solo el admin autenticado puede (trigger `proteger_rol_plan`). |
 | **Quién es admin** | tabla `users.rol` | `rol='admin'`. Admin actual: **abogadexxx@gmail.com**. |
 | **WhatsApp de activación / correo de contacto** | `src/constants/legal.js` | `CONTACTO_ADMIN.whatsapp` = `59169391337`; `LEGAL.contacto` = `abogadexxx@gmail.com`. Editar y `git push`. |
 | **Textos legales (Términos / Privacidad)** | `src/pages/Terminos.jsx`, `src/pages/Privacidad.jsx`, `src/constants/legal.js` (`version`) | Son **borradores**; ajústalos con criterio legal. |
