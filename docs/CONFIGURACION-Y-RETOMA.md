@@ -159,6 +159,10 @@ archivos no llegaban al docroot servido.
 - **Materiales por TEMA** (opción C): enganchar materiales a cada contenido (hoy son por área).
 - **Secuencias reales de Inicial** (opción A): generar `cat_secuencias_didacticas` de Inicial.
 - **Catálogo:** completar seeds (Primaria T2/T3 restantes, Inicial T2/T3, Secundaria).
+- **Objetivo holístico por contexto:** aplicar en Supabase la migración
+  `2026-06-27-objetivos-holisticos-por-contexto.sql` y luego el seed
+  `supabase/seeds/holisticos-primaria-core.sql` (72 contextos de Primaria core, validados con
+  el checklist de la app). Faltan por redactar: Inicial, Secundaria y áreas complementarias.
 - **Código de IA muerto** (`useStream`/`StreamBox`/`lib/claude.js`/Edge Function `generar-pdc`):
   decidir borrarlo o reactivarlo (candidato: actividades con IA cacheada).
 - **Nivel 2 de estandarización:** ampliar tests/CI; lazy de EvaluacionModal/VistaPreviaPDC.
