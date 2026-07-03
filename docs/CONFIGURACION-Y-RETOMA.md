@@ -105,10 +105,24 @@ archivos no llegaban al docroot servido.
   regeneran con `node scripts/generar-iconos.mjs` si cambia el diseño.
 - **Landing pública** en `/` (`src/pages/Landing.jsx`): presenta la app, pasos de activación y botón
   de WhatsApp. Quien ya tiene sesión sigue yendo directo a /dashboard.
-- **Acceso por activación:** solo cuentas activadas por el admin generan PDC (no self-service). El
-  editor SÍ es explorable sin activación (se bloquea al guardar/descargar; backstop = trigger DB).
-- **Legal:** páginas `/terminos` y `/privacidad`, consentimiento en el registro, aviso de no-afiliación
-  al Ministerio, botón “Eliminar mi cuenta” (RPC `eliminar_mi_cuenta`). Contactos reales configurados.
+- **Modelo de CRÉDITOS (2026-07-02, VIVO y verificado end-to-end):** 1 PDC nuevo = 1 crédito
+  (derivados gratis: re-descargas, evaluaciones, actividades, cuadernillo, WhatsApp); saldo SIN
+  caducidad; paquete de 20 = Bs. 25; **2 de bienvenida, una sola vez por correo** (hash en
+  `bienvenidas_otorgadas`; re-crear la cuenta NO los renueva). El editor es explorable sin saldo;
+  guardar/descargar descuenta (backstop = trigger `limitar_pdc_free`, RAISE `sin_creditos`). Los
+  planes Pro vigentes (legado) siguen ilimitados hasta vencer. Recarga del docente en
+  **/suscripcion** (beneficios + QR descargable + comprobante); el admin aprueba en /admin → Pagos
+  (suma 20×paquete) o carga manual en /admin → Usuarios → "Plan / créditos" (RPC
+  `admin_sumar_creditos`, negativo descuenta). Migraciones `2026-07-02-creditos.sql` y
+  `2026-07-02-creditos-admin-y-bienvenida-unica.sql`: **ambas APLICADAS en Supabase**.
+- **Evaluaciones:** rúbrica/cotejo + autoevaluación + diagnóstico (modelo 2026) y **Actividades por
+  tema** (10–15 por tema, plantillas sin IA) con dos Word: guía del maestro y cuadernillo imprimible
+  del estudiante (`src/lib/actividadesEvaluativas.js`).
+- **Promocional:** animación en `/promo.html` (grabable) + `scripts/grabar-promo.mjs` genera el MP4
+  (el actual quedó en el Escritorio como `PDCFast-promo.mp4`).
+- **Legal v1.2 (modelo de créditos):** páginas `/terminos` y `/privacidad` actualizadas (créditos,
+  bienvenida única, pérdida de saldo al eliminar cuenta, hash de correo declarado), consentimiento en
+  el registro, no-afiliación, botón “Eliminar mi cuenta” (RPC `eliminar_mi_cuenta`).
 - **UX:** Historial usable en móvil (tarjetas), Perfil en grupos (Cuenta · Estado de cuenta · Sesión),
   compartir el `.docx` real por WhatsApp (Web Share API), PWA auto-actualizable.
 - **Google:** el registro con Google autocompleta el nombre (`handle_new_user` lee `full_name`/`name`).
@@ -132,13 +146,22 @@ archivos no llegaban al docroot servido.
 ---
 
 ## 6. 📝 Pendientes / decisiones abiertas
-- Revisar los **borradores legales** (Términos/Privacidad v1.1) con criterio de abogado.
+- Revisar los **borradores legales** (Términos/Privacidad **v1.2**, ya en modelo de créditos) con
+  criterio de abogado; definir plazo de verificación de pagos si se quiere.
 - **Facturación / tributario** del cobro (NIT, factura SIAT) — decisión de negocio + tributarista.
+- **Texto de instrucciones del QR** en /admin → Pagos → Configuración: aún dice "Bs. 25 por cada mes
+  de plan Pro" → cambiarlo a "Bs. 25 por paquete de 20 créditos" (es un campo de texto del panel).
+- **Marketing:** publicar el video (`PDCFast-promo.mp4` + mensajes redactados); siguientes piezas
+  posibles: demo real grabada de la app, versión 15 s para anuncios, testimonio docente.
+- **Actividades evaluativas:** afinar plantillas por nivel (Inicial vs Secundaria) tras feedback;
+  opción futura "mejorar con IA cacheada". Sweep de emojis→SVG en componentes secundarios
+  (SemanaCard, AdaptacionesCurriculares, EditorSecuenciaPersonal, Admin).
 - **Materiales por TEMA** (opción C): enganchar materiales a cada contenido (hoy son por área).
 - **Secuencias reales de Inicial** (opción A): generar `cat_secuencias_didacticas` de Inicial.
+- **Catálogo:** completar seeds (Primaria T2/T3 restantes, Inicial T2/T3, Secundaria).
 - **Código de IA muerto** (`useStream`/`StreamBox`/`lib/claude.js`/Edge Function `generar-pdc`):
-  decidir borrarlo o reactivar generación con IA.
-- La pestaña **Pagos** del panel quedó sin uso tras retirar el self-service.
+  decidir borrarlo o reactivarlo (candidato: actividades con IA cacheada).
+- **Nivel 2 de estandarización:** ampliar tests/CI; lazy de EvaluacionModal/VistaPreviaPDC.
 
 ---
 *Mantén este documento al día cuando cambien el despliegue, los contactos, el modelo de acceso o la
