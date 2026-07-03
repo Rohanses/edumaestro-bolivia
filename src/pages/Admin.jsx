@@ -28,11 +28,13 @@ import {
   subirQR,
 } from '../lib/adminQueries.js'
 import { planEfectivo, formatoFecha } from '../lib/planes.js'
+import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
 
 const TABS = [
   { id: 'metricas', label: '📊 Métricas' },
   { id: 'usuarios', label: '👥 Usuarios' },
   { id: 'pagos', label: '💳 Pagos' },
+  { id: 'biblioteca', label: '📚 Biblioteca' },
   { id: 'moderacion', label: '🛡️ Moderación' },
   { id: 'adaptaciones', label: '♿ Adaptaciones' },
 ]
@@ -76,6 +78,7 @@ export default function Admin() {
       {tab === 'metricas' && <Metricas />}
       {tab === 'usuarios' && <Usuarios />}
       {tab === 'pagos' && <Pagos />}
+      {tab === 'biblioteca' && <AdminBiblioteca />}
       {tab === 'moderacion' && <Moderacion />}
       {tab === 'adaptaciones' && <BancoAdaptaciones />}
     </div>

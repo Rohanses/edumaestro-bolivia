@@ -13,6 +13,7 @@ const RestablecerPassword = lazy(() => import('./pages/RestablecerPassword.jsx')
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 const NuevoPDC = lazy(() => import('./pages/NuevoPDC.jsx'))
 const Historial = lazy(() => import('./pages/Historial.jsx'))
+const Biblioteca = lazy(() => import('./pages/Biblioteca.jsx'))
 const Perfil = lazy(() => import('./pages/Perfil.jsx'))
 const Suscripcion = lazy(() => import('./pages/Suscripcion.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
@@ -96,6 +97,7 @@ export default function App() {
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/nuevo-pdc" element={<NuevoPDC />} />
                   <Route path="/historial" element={<Historial />} />
+                  <Route path="/biblioteca" element={<Biblioteca />} />
                   <Route path="/perfil" element={<Perfil />} />
                   <Route path="/suscripcion" element={<Suscripcion />} />
                   <Route
