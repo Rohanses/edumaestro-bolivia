@@ -152,8 +152,11 @@ archivos no llegaban al docroot servido.
 - **Facturación / tributario** del cobro (NIT, factura SIAT) — decisión de negocio + tributarista.
 - **Texto de instrucciones del QR** en /admin → Pagos → Configuración: aún dice "Bs. 25 por cada mes
   de plan Pro" → cambiarlo a "Bs. 25 por paquete de 20 créditos" (es un campo de texto del panel).
-- **Marketing:** publicar el video (`PDCFast-promo.mp4` + mensajes redactados); siguientes piezas
-  posibles: demo real grabada de la app, versión 15 s para anuncios, testimonio docente.
+- **Marketing:** publicar los videos — `PDCFast-promo.mp4` (animado 25 s) y `PDCFast-tutorial.mp4`
+  (demo REAL 1:47, 9:16: de Google al Word descargado; se regenera con
+  `node scripts/grabar-tutorial.mjs <carpeta>` — crea una cuenta demo con los créditos de
+  bienvenida y hay que BORRARLA después: `DELETE FROM auth.users WHERE email LIKE
+  'tutorial-demo-%'`). Siguientes piezas: versión 15 s para anuncios, testimonio docente.
 - **Actividades evaluativas:** afinar plantillas por nivel (Inicial vs Secundaria) tras feedback;
   opción futura "mejorar con IA cacheada". Sweep de emojis→SVG en componentes secundarios
   (SemanaCard, AdaptacionesCurriculares, EditorSecuenciaPersonal, Admin).
