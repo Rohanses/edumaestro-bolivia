@@ -14,6 +14,14 @@ export async function fetchMetricas() {
   return data
 }
 
+/** Embudo de eventos (7/30 días). Devuelve null si la migración no está. */
+export async function fetchEventosResumen() {
+  await authReady
+  const { data, error } = await supabase.rpc('admin_eventos_resumen')
+  if (error) return null
+  return data
+}
+
 // ── Moderación de secuencias de la comunidad ──────────────────────────
 export const ESTADOS_COMUNIDAD = [
   'en_evaluacion',

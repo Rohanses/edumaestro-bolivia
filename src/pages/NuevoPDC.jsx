@@ -27,6 +27,7 @@ import Select from '../components/ui/Select.jsx'
 import Icono from '../components/ui/Icono.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
+import { track } from '../lib/analytics.js'
 
 function Pills({ opciones, valor, onChange, render = (o) => o }) {
   return (
@@ -248,6 +249,7 @@ export default function NuevoPDC() {
     setPdc({ ...pdc, areas: [...conservar, ...nuevas] })
     setAreaActiva(0)
     setPaso(2)
+    track('pdc_paso2', { nivel: datos.nivel })
   }
 
   const limpiarBorrador = async () => {
@@ -369,6 +371,7 @@ export default function NuevoPDC() {
   const guardarUnaVez = async () => {
     if (pdcGuardadoId) return pdcGuardadoId
     const saved = await savePDC(construirPayloadGuardado())
+    track('pdc_guardado', { nivel: datos.nivel })
     setPdcGuardadoId(saved.id)
     await refreshProfile() // refresca el cupo (y, si lo agotó, activa el paywall)
     return saved.id
@@ -427,6 +430,7 @@ export default function NuevoPDC() {
     }
     const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
     generarYDescargarDocx(aFormatoPDC())
+    track('docx_descargado', { nivel: datos.nivel })
     setVistaPreviaAbierta(false)
     toast('⬇️ Descargando tu PDC (también quedó guardado en tu historial)', 'info')
   }

@@ -8,6 +8,8 @@ import {
   formatoFecha,
 } from '../lib/planes.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
+import { fetchMisReferidos, enlaceReferido, mensajeReferido } from '../lib/referidosQueries.js'
+import { track } from '../lib/analytics.js'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -51,6 +53,7 @@ export default function Suscripcion() {
   const [enviando, setEnviando] = useState(false)
   const [descargandoQR, setDescargandoQR] = useState(false)
   const [error, setError] = useState('')
+  const [referidos, setReferidos] = useState(null) // {codigo, registrados, premiados}
 
   const cargarComprobante = () => {
     fetchMiComprobante()
@@ -63,7 +66,10 @@ export default function Suscripcion() {
       .then(setCfg)
       .catch((e) => setError(e.message))
     cargarComprobante()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Referidos: si la migración aún no está aplicada, la tarjeta no se muestra.
+    fetchMisReferidos()
+      .then(setReferidos)
+      .catch(() => setReferidos(null))
   }, [])
 
   const ilimitado = esIlimitado(profile)
@@ -112,6 +118,7 @@ export default function Suscripcion() {
         nota,
       })
       toast('✅ Comprobante enviado. Sumaremos tus créditos apenas verifiquemos el pago.')
+      track('recarga_enviada', { paquetes: nPaquetes })
       setFile(null)
       setNota('')
       cargarComprobante()
@@ -182,6 +189,57 @@ export default function Suscripcion() {
           ))}
         </ul>
       </Card>
+
+      {/* Invita y gana: 1 crédito por colega que crea su primer PDC */}
+      {referidos?.codigo && (
+        <Card className="p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-700">🎁 Invita y gana créditos</h2>
+            <Badge variant={referidos.premiados > 0 ? 'green' : 'gray'}>
+              ⚡ {referidos.premiados} ganado{referidos.premiados === 1 ? '' : 's'}
+            </Badge>
+          </div>
+          <p className="text-sm text-slate-600">
+            Comparte tu enlace: tu colega recibe <strong>2 créditos gratis</strong> al
+            registrarse, y cuando cree su primer PDC, <strong>tú ganas 1 crédito</strong>.
+          </p>
+          <div className="flex gap-2">
+            <input
+              readOnly
+              value={enlaceReferido(referidos.codigo)}
+              onFocus={(e) => e.target.select()}
+              className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 py-2 text-xs text-slate-600"
+            />
+            <Button
+              variant="secondary"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(enlaceReferido(referidos.codigo))
+                  toast('Enlace copiado ✓')
+                } catch {
+                  toast('No se pudo copiar. Mantén presionado el enlace para copiarlo.', 'error')
+                }
+              }}
+            >
+              Copiar
+            </Button>
+          </div>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(mensajeReferido(referidos.codigo))}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full rounded-xl bg-[#25D366] py-2.5 text-center text-sm font-medium text-white hover:opacity-90"
+          >
+            Compartir por WhatsApp
+          </a>
+          {referidos.registrados > 0 && (
+            <p className="text-center text-xs text-slate-500">
+              {referidos.registrados} colega{referidos.registrados === 1 ? '' : 's'} ya se
+              registr{referidos.registrados === 1 ? 'ó' : 'aron'} con tu enlace.
+            </p>
+          )}
+        </Card>
+      )}
 
       {error && !cfg ? (
         <Card className="p-5 text-sm text-danger">Error: {error}</Card>

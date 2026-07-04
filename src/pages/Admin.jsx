@@ -8,6 +8,7 @@ import { useToast } from '../components/ui/Toast.jsx'
 import { TIPOS_NEE } from '../components/AdaptacionesCurriculares.jsx'
 import {
   fetchMetricas,
+  fetchEventosResumen,
   fetchSecuenciasReportadas,
   moderarSecuencia,
   ESTADOS_COMUNIDAD,
@@ -86,14 +87,34 @@ export default function Admin() {
 }
 
 // ── Métricas ──────────────────────────────────────────────────────────
+// Orden natural del embudo para leerlo de arriba hacia abajo.
+const ORDEN_EMBUDO = [
+  'landing_vista',
+  'registro',
+  'pdc_paso2',
+  'pdc_guardado',
+  'docx_descargado',
+  'recarga_enviada',
+]
+const ETIQUETA_EVENTO = {
+  landing_vista: 'Visitas a la landing',
+  registro: 'Registros',
+  pdc_paso2: 'Llegaron al editor (paso 2)',
+  pdc_guardado: 'PDCs guardados',
+  docx_descargado: 'Word descargados',
+  recarga_enviada: 'Recargas enviadas',
+}
+
 function Metricas() {
   const [data, setData] = useState(null)
+  const [embudo, setEmbudo] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     fetchMetricas()
       .then(setData)
       .catch((e) => setError(e.message))
+    fetchEventosResumen().then(setEmbudo)
   }, [])
 
   if (error)
@@ -135,7 +156,37 @@ function Metricas() {
         <Desglose titulo="Usuarios por rol" datos={data.users_por_rol} />
         <Desglose titulo="PDCs por nivel" datos={data.pdcs_por_nivel} />
       </div>
+
+      {embudo && (
+        <Card className="p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+            Embudo de uso
+          </p>
+          <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-1 text-sm">
+            <span className="text-xs text-slate-400" />
+            <span className="text-xs font-semibold text-slate-400">7 días</span>
+            <span className="text-xs font-semibold text-slate-400">30 días</span>
+            {ORDEN_EMBUDO.map((ev) => (
+              <FilaEmbudo key={ev} evento={ev} embudo={embudo} />
+            ))}
+          </div>
+        </Card>
+      )}
     </div>
+  )
+}
+
+function FilaEmbudo({ evento, embudo }) {
+  return (
+    <>
+      <span className="text-slate-600">{ETIQUETA_EVENTO[evento] ?? evento}</span>
+      <span className="text-right font-semibold text-slate-800">
+        {embudo.ultimos_7d?.[evento] ?? 0}
+      </span>
+      <span className="text-right font-semibold text-slate-800">
+        {embudo.ultimos_30d?.[evento] ?? 0}
+      </span>
+    </>
   )
 }
 

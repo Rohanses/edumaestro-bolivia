@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
 import LegalFooter from '../components/LegalFooter.jsx'
 import { hrefContactoAdmin } from '../constants/legal.js'
+import { track } from '../lib/analytics.js'
 
 const PASOS = [
   { n: 1, t: 'Elige', d: 'Nivel, grado y las áreas de tu clase.' },
@@ -49,6 +51,7 @@ const ACTIVACION = [
 ]
 
 export default function Landing() {
+  useEffect(() => track('landing_vista'), [])
   return (
     <div className="min-h-screen">
       <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">

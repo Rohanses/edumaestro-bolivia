@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
+import { track } from '../lib/analytics.js'
 import Logo from '../components/Logo.jsx'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -11,7 +12,15 @@ import LegalFooter from '../components/LegalFooter.jsx'
 export default function Register() {
   const { signUp, verifySignupCode, resendSignupCode } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [fase, setFase] = useState('datos') // 'datos' | 'codigo'
+
+  // Programa de referidos: ?ref=CODIGO queda guardado para acreditar al
+  // padrino aunque el docente navegue antes de completar el registro.
+  useEffect(() => {
+    const ref = (searchParams.get('ref') || '').trim()
+    if (ref) localStorage.setItem('pdcfast_ref', ref.toUpperCase())
+  }, [searchParams])
   const [form, setForm] = useState({
     nombre_completo: '',
     email: '',
@@ -37,9 +46,11 @@ export default function Register() {
     setAviso('')
     setLoading(true)
     try {
-      const data = await signUp(form)
+      const data = await signUp({ ...form, ref_codigo: localStorage.getItem('pdcfast_ref') || '' })
       if (data.session) {
         // Confirmación de correo desactivada en Supabase: entrar directo
+        track('registro')
+        localStorage.removeItem('pdcfast_ref')
         navigate('/dashboard', { replace: true })
       } else {
         setFase('codigo')
@@ -57,6 +68,8 @@ export default function Register() {
     setLoading(true)
     try {
       await verifySignupCode(form.email, codigo.trim())
+      track('registro')
+      localStorage.removeItem('pdcfast_ref')
       navigate('/dashboard', { replace: true })
     } catch (err) {
       setError(

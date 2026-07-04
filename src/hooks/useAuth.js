@@ -51,17 +51,19 @@ export function AuthProvider({ children }) {
   }, [])
 
   const signUp = useCallback(
-    async ({ email, password, nombre_completo, distrito, unidad_educativa }) => {
+    async ({ email, password, nombre_completo, distrito, unidad_educativa, ref_codigo }) => {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         // Guardamos evidencia del consentimiento (fecha + versión de los Términos)
         // en los metadatos del usuario: queda registrada al crear la cuenta.
+        // ref_codigo: el trigger handle_new_user acredita al padrino (referidos).
         options: {
           data: {
             nombre_completo,
             acepto_terminos_at: new Date().toISOString(),
             terminos_version: LEGAL.version,
+            ref_codigo: ref_codigo || '',
           },
         },
       })
