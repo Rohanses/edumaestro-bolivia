@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Escena 1 del video tutorial: búsqueda estilo Google. El grabador
+     (grabar-tutorial.mjs) escribe en la caja, pulsa Buscar y hace clic en el
+     resultado, que navega al sitio REAL (pdcfaster.com). -->
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Buscar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: arial, system-ui, sans-serif; background: #fff; min-height: 100vh; }
+  .inicio { display: flex; flex-direction: column; align-items: center; padding-top: 26vh; gap: 26px; }
+  .logo { font-size: 58px; font-weight: 500; letter-spacing: -2px; user-select: none; }
+  .logo span:nth-child(1) { color: #4285f4; } .logo span:nth-child(2) { color: #ea4335; }
+  .logo span:nth-child(3) { color: #fbbc05; } .logo span:nth-child(4) { color: #4285f4; }
+  .logo span:nth-child(5) { color: #34a853; } .logo span:nth-child(6) { color: #ea4335; }
+  .caja { display: flex; align-items: center; gap: 10px; width: 86%; max-width: 440px;
+          border: 1px solid #dfe1e5; border-radius: 24px; padding: 12px 18px;
+          box-shadow: 0 1px 6px rgba(32,33,36,.12); }
+  .caja svg { width: 18px; height: 18px; flex: none; fill: #9aa0a6; }
+  #q { border: 0; outline: 0; font-size: 17px; width: 100%; background: transparent; }
+  #btnBuscar { margin-top: 4px; background: #f8f9fa; border: 1px solid #f8f9fa; border-radius: 6px;
+               color: #3c4043; font-size: 15px; padding: 10px 20px; }
+  /* Resultados */
+  .resultados { display: none; padding: 18px 20px; }
+  .mini { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #eee; margin-bottom: 16px; }
+  .mini .logo { font-size: 26px; }
+  .mini .caja { padding: 9px 14px; box-shadow: none; }
+  .res { padding: 14px 2px; }
+  .res .url { font-size: 13px; color: #202124; }
+  .res .url b { color: #1a7f37; font-weight: 400; }
+  .res h3 { font-size: 19px; font-weight: 400; color: #1a0dab; margin: 3px 0 5px; }
+  .res p { font-size: 14px; color: #4d5156; line-height: 1.45; }
+  a.res { display: block; text-decoration: none; border-radius: 12px; }
+  .destacado { background: #f0f6ff; outline: 2px solid #c7ddff; padding: 14px 12px; }
+</style>
+</head>
+<body>
+  <div class="inicio" id="inicio">
+    <div class="logo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div>
+    <div class="caja">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input id="q" autocomplete="off" />
+    </div>
+    <button id="btnBuscar" type="button">Buscar con Google</button>
+  </div>
+
+  <div class="resultados" id="resultados">
+    <div class="mini">
+      <div class="logo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div>
+      <div class="caja" style="flex:1"><span id="q2" style="font-size:15px;color:#202124"></span></div>
+    </div>
+    <a class="res destacado" id="resultado" href="https://pdcfaster.com">
+      <div class="url"><b>https://pdcfaster.com</b></div>
+      <h3>PDCFast Bolivia — Tu PDC listo en minutos</h3>
+      <p>Genera tu Plan de Desarrollo Curricular de Inicial, Primaria o Secundaria alineado a la RM N° 0001/2026. Eliges los temas y descargas tu PDC en Word.</p>
+    </a>
+    <div class="res">
+      <div class="url">https://www.minedu.gob.bo</div>
+      <h3>Ministerio de Educación</h3>
+      <p>Portal oficial del Ministerio de Educación del Estado Plurinacional de Bolivia…</p>
+    </div>
+    <div class="res">
+      <div class="url">https://es.wikipedia.org</div>
+      <h3>Plan de desarrollo curricular - Wikipedia</h3>
+      <p>El plan de desarrollo curricular es el instrumento de planificación de clase…</p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('btnBuscar').addEventListener('click', () => {
+      document.getElementById('q2').textContent = document.getElementById('q').value
+      document.getElementById('inicio').style.display = 'none'
+      document.getElementById('resultados').style.display = 'block'
+    })
+  </script>
+</body>
+</html>
