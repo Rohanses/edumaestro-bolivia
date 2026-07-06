@@ -187,11 +187,11 @@ archivos no llegaban al docroot servido.
 - **Materiales por TEMA** (opción C): enganchar materiales a cada contenido (hoy son por área).
 - **Secuencias reales de Inicial** (opción A): generar `cat_secuencias_didacticas` de Inicial.
 - **Catálogo:** completar seeds (Primaria T2/T3 restantes, Inicial T2/T3, Secundaria).
-- **Objetivo holístico por contexto:** Primaria core (72) APLICADO y verificado en Supabase
-  (2026-07-03). Secundaria core (108: 6 áreas × 6 grados × 3 trim) REDACTADO y validado con el
-  validador de la app — seed `supabase/seeds/holisticos-secundaria-core.sql` (2026-07-06);
-  **falta APLICARLO en Supabase** (sección 3). Quedan por redactar: Inicial y áreas
-  complementarias — mismo método del generador (ver memoria project-objetivo-holistico).
+- **Objetivo holístico por contexto:** Primaria core (72) y Secundaria core (108) APLICADOS y
+  verificados en Supabase (2026-07-06; seed `supabase/seeds/holisticos-secundaria-core.sql`,
+  18 por área). Quedan por redactar: Inicial y áreas complementarias (los seeds de catálogo
+  3de…3gy de Secundaria ya existen) — mismo método del generador (ver memoria
+  project-objetivo-holistico).
 - **Código de IA muerto** (`useStream`/`StreamBox`/`lib/claude.js`/Edge Function `generar-pdc`):
   decidir borrarlo o reactivarlo (candidato: actividades con IA cacheada).
 - **Nivel 2 de estandarización:** ampliar tests/CI; lazy de EvaluacionModal/VistaPreviaPDC.
