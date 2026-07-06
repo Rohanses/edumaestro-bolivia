@@ -120,7 +120,16 @@ archivos no llegaban al docroot servido.
   tema** (10–15 por tema, plantillas sin IA) con dos Word: guía del maestro y cuadernillo imprimible
   del estudiante (`src/lib/actividadesEvaluativas.js`).
 - **Promocional:** animación en `/promo.html` (grabable) + `scripts/grabar-promo.mjs` genera el MP4
-  (el actual quedó en el Escritorio como `PDCFast-promo.mp4`).
+  (el actual quedó en el Escritorio como `PDCFast-promo.mp4`). **Video tutorial REAL** (1:47, 9:16):
+  `PDCFast-tutorial.mp4` en el Escritorio; guía de audio/publicación en
+  `docs/MARKETING-VIDEO-TUTORIAL.md`.
+- **Crecimiento (2026-07-05, VIVO y verificado):** SEO completo (OG + imagen social + sitemap +
+  robots + JSON-LD; **Search Console verificado y sitemap enviado**), **referidos** (tarjeta
+  "Invita y gana" en /suscripcion; +1 crédito al padrino con el 1er PDC del invitado) y
+  **embudo de eventos propio** (tabla `eventos_uso`; panel en /admin → Métricas → "Embudo de uso").
+- **Biblioteca del maestro (Fase 1 VIVA):** pestaña `/biblioteca` + gestión en /admin →
+  Biblioteca (subir pdf/docx/xlsx/pptx). Falta poblarla; Fase 2 (contribuciones con crédito)
+  diseñada en la memoria project-biblioteca.
 - **Legal v1.2 (modelo de créditos):** páginas `/terminos` y `/privacidad` actualizadas (créditos,
   bienvenida única, pérdida de saldo al eliminar cuenta, hash de correo declarado), consentimiento en
   el registro, no-afiliación, botón “Eliminar mi cuenta” (RPC `eliminar_mi_cuenta`).
@@ -147,6 +156,21 @@ archivos no llegaban al docroot servido.
 ---
 
 ## 6. 📝 Pendientes / decisiones abiertas
+- **Consistencia con la RM 0001/2026** (análisis 2026-07-05; la app está fuertemente alineada —
+  ponderación, estructura del PDC, sin PSP, adaptaciones ✓). Quedan por aplicar:
+  1) *Celular en aula (Art. 45)*: reformular a "computadora" 2 momentos de Práctica en
+     `seeds/iteracion-2au-…tecnica-5grado.sql` y `2av-…6grado.sql` + UPDATE en prod.
+  2) *Inicial 22 vs 25 h/sem (Art. 7.a)*: la RM fija 5 hp/día; verificar la fuente del "22
+     urbana" de `cargaHoraria.js` antes de tocar.
+  3) *Autocompletar fechas del trimestre (Art. 4)*: T1 02/02–08/05 · T2 11/05–31/08 · T3
+     01/09–02/12 (editables) en NuevoPDC paso 1.
+  4) *Nota de procesos del Art. 51* en el Word (lógico-matemático, lectura/escritura,
+     científico, creatividad). 5) *Nombres oficiales de nivel* en el encabezado del docx.
+  Fuente: `New project\edubolsep-bolivia-docs\pdf_to_markdown_files\resolucion ministerial-0001-educacion-regular 2026.md`.
+- **Probar el referido end-to-end** (registro con ?ref= de otra cuenta → primer PDC → +1 crédito
+  al padrino) y **poblar la Biblioteca** con los primeros formatos (/admin → Biblioteca).
+- **Audio del video tutorial**: generar en ElevenLabs con `docs/MARKETING-VIDEO-TUTORIAL.md`
+  (prompt + guía de sincronización) y montar en CapCut.
 - Revisar los **borradores legales** (Términos/Privacidad **v1.2**, ya en modelo de créditos) con
   criterio de abogado; definir plazo de verificación de pagos si se quiere.
 - **Facturación / tributario** del cobro (NIT, factura SIAT) — decisión de negocio + tributarista.
@@ -163,10 +187,9 @@ archivos no llegaban al docroot servido.
 - **Materiales por TEMA** (opción C): enganchar materiales a cada contenido (hoy son por área).
 - **Secuencias reales de Inicial** (opción A): generar `cat_secuencias_didacticas` de Inicial.
 - **Catálogo:** completar seeds (Primaria T2/T3 restantes, Inicial T2/T3, Secundaria).
-- **Objetivo holístico por contexto:** aplicar en Supabase la migración
-  `2026-06-27-objetivos-holisticos-por-contexto.sql` y luego el seed
-  `supabase/seeds/holisticos-primaria-core.sql` (72 contextos de Primaria core, validados con
-  el checklist de la app). Faltan por redactar: Inicial, Secundaria y áreas complementarias.
+- **Objetivo holístico por contexto:** Primaria core (72) APLICADO y verificado en Supabase
+  (2026-07-03). Faltan por redactar/sembrar: Secundaria (sugerido primero), Inicial y áreas
+  complementarias — mismo método del generador (ver memoria project-objetivo-holistico).
 - **Código de IA muerto** (`useStream`/`StreamBox`/`lib/claude.js`/Edge Function `generar-pdc`):
   decidir borrarlo o reactivarlo (candidato: actividades con IA cacheada).
 - **Nivel 2 de estandarización:** ampliar tests/CI; lazy de EvaluacionModal/VistaPreviaPDC.
