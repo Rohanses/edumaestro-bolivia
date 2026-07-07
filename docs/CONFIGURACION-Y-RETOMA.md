@@ -186,7 +186,11 @@ archivos no llegaban al docroot servido.
   (SemanaCard, AdaptacionesCurriculares, EditorSecuenciaPersonal, Admin).
 - **Materiales por TEMA** (opción C): enganchar materiales a cada contenido (hoy son por área).
 - **Secuencias reales de Inicial** (opción A): generar `cat_secuencias_didacticas` de Inicial.
-- **Catálogo:** completar seeds (Primaria T2/T3 restantes, Inicial T2/T3, Secundaria).
+- **Ampliación del catálogo (vía A, en curso):** subir de 3-4 a ~6 temas oficiales por
+  contexto. Piloto HECHO: Matemática 1° Sec (`seeds/ampliacion-secundaria-matematica-1grado.sql`,
+  patrón idempotente re-ejecutable; ⚠️ `semana_sugerida` = posición 1-4 en el PDC, CHECK).
+  Fuente: PDFs de `sep-bolivia-docs/01-prioridad-b/` extraídos con pdf-parse. Cola: Mat 2°-6°,
+  ComLen Sec, Primaria core (ver memoria project-ampliacion-catalogo).
 - **Objetivo holístico por contexto: ✅ COMPLETO para todo el catálogo** (2026-07-06). 393
   contextos aplicados y verificados en Supabase: Inicial 24 (4 campos) + Primaria 162 (9 áreas)
   + Secundaria 207 (11 áreas core y complementarias; Técnica solo 1°-3° porque el catálogo
