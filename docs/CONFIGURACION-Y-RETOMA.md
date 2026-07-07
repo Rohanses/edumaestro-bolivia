@@ -187,11 +187,13 @@ archivos no llegaban al docroot servido.
 - **Materiales por TEMA** (opción C): enganchar materiales a cada contenido (hoy son por área).
 - **Secuencias reales de Inicial** (opción A): generar `cat_secuencias_didacticas` de Inicial.
 - **Catálogo:** completar seeds (Primaria T2/T3 restantes, Inicial T2/T3, Secundaria).
-- **Objetivo holístico por contexto:** Primaria core (72) y Secundaria core (108) APLICADOS y
-  verificados en Supabase (2026-07-06; seed `supabase/seeds/holisticos-secundaria-core.sql`,
-  18 por área). Quedan por redactar: Inicial y áreas complementarias (los seeds de catálogo
-  3de…3gy de Secundaria ya existen) — mismo método del generador (ver memoria
-  project-objetivo-holistico).
+- **Objetivo holístico por contexto: ✅ COMPLETO para todo el catálogo** (2026-07-06). 393
+  contextos aplicados y verificados en Supabase: Inicial 24 (4 campos) + Primaria 162 (9 áreas)
+  + Secundaria 207 (11 áreas core y complementarias; Técnica solo 1°-3° porque el catálogo
+  llega hasta ahí). Seeds: `holisticos-primaria-core.sql`, `holisticos-secundaria-core.sql`,
+  `holisticos-inicial.sql`, `holisticos-primaria-complementarias.sql`,
+  `holisticos-secundaria-complementarias.sql`. Solo falta Lengua Originaria (sin seeds de
+  catálogo). Todos validados con `src/lib/objetivoHolistico.js`.
 - **Código de IA muerto** (`useStream`/`StreamBox`/`lib/claude.js`/Edge Function `generar-pdc`):
   decidir borrarlo o reactivarlo (candidato: actividades con IA cacheada).
 - **Nivel 2 de estandarización:** ampliar tests/CI; lazy de EvaluacionModal/VistaPreviaPDC.
