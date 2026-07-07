@@ -3,10 +3,10 @@
 -- ════════════════════════════════════════════════════════════════════
 -- FUENTE OFICIAL: Planes y Programas Secundaria 2023 (texto extraído del PDF,
 -- sección 2.4 MATEMÁTICA, "Contenidos del primer año"). Estos 6 temas están en
--- el programa oficial y NO estaban en el catálogo (que tenía 4 por trimestre... 4 en T1
--- y ahora sube a 6): geometría plana básica, plano cartesiano, regla de tres,
--- operaciones combinadas/notación científica, congruencia-semejanza y
--- laboratorio matemático.
+-- el programa oficial y NO estaban en el catálogo (sube de 4 a 6 por trimestre):
+-- geometría plana básica, plano cartesiano, regla de tres, operaciones
+-- combinadas/notación científica, congruencia-semejanza y laboratorio matemático.
+-- ⚠️ semana_sugerida = posición 1-4 dentro del PDC (CHECK), NO semana del trimestre.
 --
 -- PATRÓN AMPLIACIÓN (idempotente, distinto de los iteracion-*):
 --   cada DO $$ crea el contenido SOLO si no existe (por nivel·área·grado·trim·título)
@@ -63,7 +63,7 @@ BEGIN
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Rectas y ángulos en nuestra comunidad.',
       'Geometría plana básica: recta, semirrecta, segmento y ángulos, medidos y construidos desde las formas del entorno.',
-      'investigativa',6,'basicos','bs_0_10',1,
+      'investigativa',6,'basicos','bs_0_10',3,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $$;
@@ -85,7 +85,7 @@ BEGIN
     VALUES ('Secundaria','Matemática','1°',1,
       'El plano cartesiano y los pares ordenados',
       'El plano cartesiano y el par ordenado. Ubicación de puntos, segmentos, rectas y polígonos en el plano. Distancias entre dos puntos en rectas horizontales y verticales. Rectas paralelas y perpendiculares. Problemas aplicados al contexto y la tecnología.',
-      5, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023.')
+      4, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023.')
     RETURNING id INTO v_cont_id;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = v_cont_id) THEN
@@ -116,7 +116,7 @@ BEGIN
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'El mapa de mi comunidad en coordenadas.',
       'El plano cartesiano desde el juego y el mapa del barrio: pares ordenados, figuras y distancias.',
-      'ludica',6,'basicos','bs_0_10',2,
+      'ludica',6,'basicos','bs_0_10',4,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $$;
@@ -138,7 +138,7 @@ BEGIN
     VALUES ('Secundaria','Matemática','1°',2,
       'Regla de tres simple y compuesta',
       'Razones y proporciones aplicadas. Regla de tres simple directa e inversa. Regla de tres compuesta. El porcentaje resuelto con regla de tres. Problemas del comercio, la producción y la tecnología en la comunidad.',
-      5, 6, 'Educación productiva territorial', 'Ampliación 2026: unidad oficial del programa 2023.')
+      3, 6, 'Educación productiva territorial', 'Ampliación 2026: unidad oficial del programa 2023.')
     RETURNING id INTO v_cont_id;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = v_cont_id) THEN
@@ -169,7 +169,7 @@ BEGIN
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Calculamos como en el mercado.',
       'La regla de tres simple y compuesta desde los precios, jornales y rendimientos de la comunidad.',
-      'productiva',6,'basicos','bs_0_10',5,
+      'productiva',6,'basicos','bs_0_10',6,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $$;
@@ -191,7 +191,7 @@ BEGIN
     VALUES ('Secundaria','Matemática','1°',2,
       'Operaciones combinadas y notación científica',
       'La fracción generatriz. Operaciones combinadas con números enteros, racionales y decimales: jerarquía y signos de agrupación. Notación científica para cantidades muy grandes y muy pequeñas. Problemas aplicados al contexto y la tecnología.',
-      7, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023.')
+      4, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023.')
     RETURNING id INTO v_cont_id;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = v_cont_id) THEN
@@ -222,7 +222,7 @@ BEGIN
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Del mercado al laboratorio: combinamos operaciones.',
       'Operaciones combinadas con los tres conjuntos numéricos y notación científica desde datos reales.',
-      'investigativa',6,'basicos','bs_0_10',6,
+      'investigativa',6,'basicos','bs_0_10',7,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $$;
@@ -244,7 +244,7 @@ BEGIN
     VALUES ('Secundaria','Matemática','1°',3,
       'Congruencia y semejanza de triángulos',
       'Triángulos y su clasificación. Congruencia de triángulos en el entorno: criterios LLL, LAL y ALA. Triángulos semejantes: criterios AAA, LLL y LAL. Rectas y puntos notables del triángulo. Planteamiento y resolución de problemas del contexto.',
-      5, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023.')
+      3, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023.')
     RETURNING id INTO v_cont_id;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = v_cont_id) THEN
@@ -275,7 +275,7 @@ BEGIN
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Triángulos gemelos en las construcciones.',
       'Congruencia y semejanza desde los tijerales y la medición de alturas por sombras.',
-      'investigativa',6,'basicos','bs_0_10',9,
+      'investigativa',6,'basicos','bs_0_10',10,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $$;
@@ -297,7 +297,7 @@ BEGIN
     VALUES ('Secundaria','Matemática','1°',3,
       'Laboratorio matemático: GeoGebra y juegos de razonamiento',
       'GeoGebra: representación de números enteros y racionales, gráfica de figuras planas. Manejo de la calculadora. Taller de pensamiento lógico: ajedrez (nociones básicas, problemas de mate en uno y en dos) y sudoku.',
-      7, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023 (Laboratorio matemático).')
+      4, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023 (Laboratorio matemático).')
     RETURNING id INTO v_cont_id;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = v_cont_id) THEN
@@ -328,7 +328,7 @@ BEGIN
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Jugamos y pensamos con la matemática.',
       'Laboratorio matemático: GeoGebra, calculadora, ajedrez y sudoku para ejercitar el razonamiento.',
-      'ludica',6,'tecnologicos','bs_0_10',10,
+      'ludica',6,'tecnologicos','bs_0_10',11,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $$;
