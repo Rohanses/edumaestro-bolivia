@@ -31,10 +31,59 @@ export function repartirSemanas(temas, totalSemanas = 4) {
   return temas.map((_, i) => 1 + extra[i])
 }
 
+// Cómo se reparte una secuencia (Práctica·Teoría·Producción·Valoración) cuando
+// su tema abarca varias semanas: cada semana desarrolla una ETAPA del proceso
+// formativo, en orden cronológico (nunca se repite la secuencia completa).
+const NOMBRE_MOMENTO = {
+  practica: 'Práctica',
+  teoria: 'Teoría',
+  produccion: 'Producción',
+  valoracion: 'Valoración',
+}
+
+function gruposDeEtapas(n) {
+  if (n <= 1) return [['practica', 'teoria', 'produccion', 'valoracion']]
+  if (n === 2) return [['practica', 'teoria'], ['produccion', 'valoracion']]
+  if (n === 3) return [['practica'], ['teoria'], ['produccion', 'valoracion']]
+  return [['practica'], ['teoria'], ['produccion'], ['valoracion']] // n >= 4
+}
+
+/**
+ * Expande UNA secuencia en `n` etapas semanales consecutivas: la semana 1
+ * desarrolla la Práctica, luego la Teoría, después la Producción y cierra con
+ * la Valoración (agrupándolas si hay menos semanas). Cada etapa conserva los
+ * criterios y recursos de la secuencia, pero solo lleva los momentos que le
+ * tocan, y su título indica el avance ("Semana k de n · Momento(s)").
+ */
+export function expandirEnEtapas(secuencia, n) {
+  if (!secuencia) return Array(Math.max(1, n)).fill(null)
+  if (n <= 1) return [secuencia]
+  const grupos = gruposDeEtapas(Math.min(n, 4))
+  return grupos.map((claves, i) => {
+    const etapa = {
+      ...secuencia,
+      practica: null,
+      teoria: null,
+      produccion: null,
+      valoracion: null,
+    }
+    for (const clave of claves) etapa[clave] = secuencia[clave] ?? null
+    const rotulo = claves.map((c) => NOMBRE_MOMENTO[c]).join(' y ')
+    const base = (secuencia.titulo ?? '').replace(/\.\s*$/, '')
+    etapa.titulo = base
+      ? `${base} — Semana ${i + 1} de ${grupos.length}: ${rotulo}.`
+      : `Semana ${i + 1} de ${grupos.length}: ${rotulo}.`
+    etapa.etapa = { numero: i + 1, total: grupos.length, momentos: [...claves] }
+    return etapa
+  })
+}
+
 /**
  * Construye los 4 slots de semana a partir de los temas planificados. Cada tema
- * ocupa semanas CONSECUTIVAS y se llena con sus mejores secuencias DISTINTAS
- * (decisión del usuario); si tiene menos secuencias que semanas, repite la última.
+ * ocupa semanas CONSECUTIVAS con sus mejores secuencias DISTINTAS; si tiene
+ * menos secuencias que semanas, la secuencia se desarrolla POR ETAPAS en orden
+ * cronológico (Práctica → Teoría → Producción → Valoración) en lugar de
+ * repetirse igual cada semana.
  *
  * @param planTemas [{ contenido, secuencias: [secCompleta...], periodos? }]
  * @param totalSemanas por defecto 4
@@ -45,8 +94,28 @@ export function construirSemanas(planTemas, totalSemanas = 4) {
   const slots = []
   planTemas.forEach((t, ti) => {
     const cnt = counts[ti] ?? 0
-    for (let w = 0; w < cnt; w++) {
-      const sec = t.secuencias?.[w] ?? t.secuencias?.[t.secuencias.length - 1] ?? null
+    if (cnt <= 0) return
+    const distintas = (t.secuencias ?? []).filter(Boolean)
+
+    let secuenciasSemana
+    if (distintas.length === 0) {
+      secuenciasSemana = Array(cnt).fill(null)
+    } else if (distintas.length >= cnt) {
+      secuenciasSemana = distintas.slice(0, cnt)
+    } else {
+      // Menos secuencias que semanas: cada secuencia toma un bloque consecutivo
+      // de semanas y se desarrolla por etapas dentro de su bloque.
+      secuenciasSemana = []
+      const base = Math.floor(cnt / distintas.length)
+      let resto = cnt % distintas.length
+      for (const sec of distintas) {
+        const semanasBloque = base + (resto > 0 ? 1 : 0)
+        if (resto > 0) resto -= 1
+        secuenciasSemana.push(...expandirEnEtapas(sec, semanasBloque))
+      }
+    }
+
+    for (const sec of secuenciasSemana) {
       slots.push({
         contenido: t.contenido,
         secuencia: sec,
