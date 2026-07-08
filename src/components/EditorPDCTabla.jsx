@@ -20,7 +20,7 @@ import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import GuiaObjetivoHolistico from './GuiaObjetivoHolistico.jsx'
 import SelectorTemas from './SelectorTemas.jsx'
-import { componerHolisticoConTema } from '../lib/objetivoHolistico.js'
+import { holisticoParaTemas } from '../lib/objetivoHolistico.js'
 import Modal from './ui/Modal.jsx'
 import Badge from './ui/Badge.jsx'
 import Icono from './ui/Icono.jsx'
@@ -221,8 +221,8 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
         })
         return
       }
-      // El holístico se especializa nombrando los temas del plan. Base = catálogo
-      // del contexto o, si no hay, el holístico de nivel.
+      // El holístico se especializa nombrando SOLO los temas del plan: recorta la
+      // enumeración trimestral del catálogo a los temas elegidos (fallback: anexa).
       const titulosTemas = areaActual.temas.map((t) => t.titulo).filter(Boolean)
       const baseHolistico = sugerida.objetivoHolistico || OBJETIVOS_HOLISTICOS[datos.nivel] || ''
       const nuevoArea = {
@@ -230,7 +230,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
         objetivo: areaActual.objetivo ?? sugerida.objetivo,
         objetivoHolistico:
           areaActual.objetivoHolistico?.trim() ||
-          componerHolisticoConTema(baseHolistico, titulosTemas),
+          holisticoParaTemas(baseHolistico, titulosTemas),
         periodos: areaActual.periodos ?? cargaOficial ?? null,
         semanas: sugerida.semanas,
       }

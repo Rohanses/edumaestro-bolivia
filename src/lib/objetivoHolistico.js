@@ -239,6 +239,58 @@ export function componerHolisticoConTema(base, temas) {
   return `${texto.replace(/[.\s]+$/, '')}, ${fragmento}.`
 }
 
+// Gerundios con los que los holísticos del catálogo abren la enumeración de
+// temas ("…, comprendiendo X, Y y Z, mediante …"). Sirven de ancla para
+// recortar esa enumeración a los temas realmente elegidos en el plan.
+const GERUNDIO_ENUMERACION =
+  /,\s*(comprendiendo|conociendo|analizando|practicando|valorando|reconociendo|estudiando|leyendo|cantando|disfrutando|explorando|resolviendo|dibujando|trazando|entonando|creando|elaborando)\s+/i
+
+// Dónde termina la enumeración: el conector de la dimensión Hacer o la finalidad.
+const FIN_ENUMERACION = /,\s*(mediante\s|aplicándol\w*\s|aplicandol\w*\s|para\s)/i
+
+/** Baja la inicial del título salvo siglas o nombres propios (GeoGebra, APA…). */
+function tituloEnFrase(titulo) {
+  const t = (titulo ?? '').trim().replace(/\.\s*$/, '')
+  if (!t) return t
+  const [primera, ...resto] = t.split(' ')
+  const esPropia = primera.length > 1 && primera.slice(1) !== primera.slice(1).toLowerCase()
+  return esPropia ? t : primera.toLowerCase() + (resto.length ? ' ' + resto.join(' ') : '')
+}
+
+function listarTemas(temas) {
+  const partes = temas.map(tituloEnFrase)
+  if (partes.length === 1) return partes[0]
+  return `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}`
+}
+
+/**
+ * Genera el BORRADOR del holístico para el plan: toma el holístico del contexto
+ * (trimestral, que enumera todos los temas del trimestre) y RECORTA esa
+ * enumeración a los temas elegidos por el docente, para que el objetivo hable
+ * solo de lo que este plan desarrolla. Si el texto no tiene la estructura
+ * esperada (p. ej. fue editado por el admin o es el de nivel), cae al
+ * comportamiento clásico: anexar los temas faltantes con componerHolisticoConTema.
+ * Es solo un borrador: el docente siempre puede editarlo.
+ */
+export function holisticoParaTemas(base, temas) {
+  const texto = (base ?? '').trim()
+  const lista = (temas ?? []).map((t) => (t ?? '').trim()).filter(Boolean)
+  if (!texto || lista.length === 0) return componerHolisticoConTema(texto, lista)
+
+  const inicio = texto.match(GERUNDIO_ENUMERACION)
+  if (!inicio) return componerHolisticoConTema(texto, lista)
+  const desde = inicio.index + inicio[0].length
+  const finRel = texto.slice(desde).match(FIN_ENUMERACION)
+  if (!finRel) return componerHolisticoConTema(texto, lista)
+  const hasta = desde + finRel.index
+
+  const recortado = `${texto.slice(0, desde)}${listarTemas(lista)}${texto.slice(hasta)}`
+  // Red de seguridad: el recorte debe seguir nombrando todos los temas.
+  const norm = sinAcentos(recortado)
+  if (lista.some((t) => !temaMencionado(norm, t))) return componerHolisticoConTema(texto, lista)
+  return recortado
+}
+
 /**
  * Evalúa un objetivo holístico. `opciones.temas` = títulos de los contenidos del
  * plan (para verificar que el tema quede inmerso). Devuelve:
