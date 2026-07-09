@@ -387,7 +387,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
             {(areaActual.temas?.length ?? 0) === 0 ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-slate-500">
-                  Elige de 1 a 3 temas del catálogo para armar este plan.
+                  Elige de 1 a 4 temas del catálogo para armar este plan.
                 </p>
                 <button
                   type="button"

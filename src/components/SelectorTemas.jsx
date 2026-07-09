@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { useContenidos } from '../hooks/useCatalogoSEP.js'
 import Modal from './ui/Modal.jsx'
 
-const MAX_TEMAS = 3
+const MAX_TEMAS = 4
 
 /**
- * Modal para elegir los TEMAS del plan (1 a 3 contenidos pre-sembrados del
+ * Modal para elegir los TEMAS del plan (1 a 4 contenidos pre-sembrados del
  * contexto). Con ellos se autocompleta el plan de forma coherente.
  *
  * Props:
@@ -40,11 +40,12 @@ export default function SelectorTemas({ open, onClose, contexto, seleccionadosId
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="¿Qué tema(s) abordarás? (1 a 3)">
+    <Modal open={open} onClose={onClose} title="¿Qué tema(s) abordarás? (1 a 4)">
       <div className="flex max-h-[70vh] flex-col">
         <p className="mb-2 text-sm text-slate-600">
-          Elige entre 1 y {MAX_TEMAS} temas del catálogo. Con ellos armamos el plan repartiendo las
-          semanas según su carga de períodos.
+          Elige entre 1 y {MAX_TEMAS} temas del catálogo (uno por semana en materias troncales; menos
+          en materias de pocas horas). Con ellos armamos el plan repartiendo las semanas según su
+          carga de períodos.
         </p>
         <div className="-mx-1 flex-1 overflow-y-auto px-1">
           {loading ? (
