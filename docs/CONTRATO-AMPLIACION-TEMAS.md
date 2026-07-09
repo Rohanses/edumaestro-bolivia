@@ -61,6 +61,13 @@ que la otra IA solo redacte los que faltan.
 > }
 > ```
 >
+> **CALIDAD (no entregues textos genéricos):** cada tema debe leerse como un plan de clase real y
+> boliviano. `descripcion` de 2-3 frases (qué se trabaja y para qué). Momentos anclados al
+> contexto boliviano y comunitario (juegos/saberes/lugares reales, la comunidad, la Madre Tierra,
+> el ayni), no frases abstractas tipo "realizamos ejercicios". La `practica` parte de una
+> experiencia o situación CONCRETA y nombrada; la `produccion` rinde un logro observable.
+> Terminología técnica correcta. Varía el `eje` según el tema.
+>
 > **REGLAS ESTRICTAS (si no se cumplen, el tema se rechaza):**
 >
 > 1. **Valores permitidos (exactos, en minúscula):**
