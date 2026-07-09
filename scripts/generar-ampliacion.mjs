@@ -1,16 +1,36 @@
 // Genera seeds ampliacion-*.sql (patrón idempotente del piloto) desde datos.
-// Uso: node generar-ampliacion.mjs <datos.mjs>  → emite un .sql por área·grado.
-import { writeFileSync } from 'node:fs'
+// Uso: node generar-ampliacion.mjs <datos.(mjs|json)>  → emite un .sql por área·grado.
+//   .mjs → export const LOTE = [...]   |   .json → { "LOTE": [...] }  o  [...] (array de grupos)
+import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const SEEDS = 'C:/Users/king-/OneDrive/Documents/edubol/edumaestro-bolivia/supabase/seeds'
-const { LOTE } = await import(pathToFileURL(process.argv[2]).href)
+const ruta = process.argv[2]
+let LOTE
+if (ruta.endsWith('.json')) {
+  const parsed = JSON.parse(readFileSync(ruta, 'utf8'))
+  LOTE = Array.isArray(parsed) ? parsed : parsed.LOTE
+} else {
+  ;({ LOTE } = await import(pathToFileURL(ruta).href))
+}
+if (!Array.isArray(LOTE)) throw new Error('El archivo no expone un LOTE (array de grupos).')
 
 const q = (s) => s.replace(/'/g, "''")
 const ENFOQUES = new Set(['ludica', 'investigativa', 'cultural', 'productiva', 'creativa', 'integrada'])
+const MATERIALES = new Set(['basicos', 'naturales', 'tecnologicos', 'mixto'])
+
+const CAMPOS_TEMA = [
+  'trimestre', 'semana', 'mes', 'eje', 'titulo', 'descripcion', 'seqTitulo', 'seqCorta',
+  'enfoque', 'materiales', 'practica', 'teoria', 'produccion', 'valoracion', 'ser', 'saber', 'hacer',
+]
 
 function bloque(g, t) {
+  for (const c of CAMPOS_TEMA)
+    if (t[c] === undefined || t[c] === null || t[c] === '')
+      throw new Error(`falta el campo "${c}" en el tema ${JSON.stringify(t.titulo ?? '(sin título)')}`)
   if (!ENFOQUES.has(t.enfoque)) throw new Error(`enfoque inválido "${t.enfoque}" en ${t.titulo}`)
+  if (!MATERIALES.has(t.materiales)) throw new Error(`materiales inválido "${t.materiales}" en ${t.titulo}`)
+  if (![1, 2, 3].includes(Number(t.trimestre))) throw new Error(`trimestre inválido "${t.trimestre}" en ${t.titulo}`)
   if (t.semana < 1 || t.semana > 4) throw new Error(`semana ${t.semana} fuera de 1-4 en ${t.titulo}`)
   if (t.mes < 1 || t.mes > 12) throw new Error(`mes ${t.mes} fuera de 1-12 en ${t.titulo}`)
   for (const m of [t.practica, t.teoria, t.produccion, t.valoracion])
@@ -68,7 +88,7 @@ for (const g of LOTE) {
   const cab = `-- ════════════════════════════════════════════════════════════════════
 -- AMPLIACIÓN — ${g.nivel} · ${g.area} · ${g.grado} · T1/T2/T3 (+${g.temas.length} temas oficiales)
 -- ════════════════════════════════════════════════════════════════════
--- FUENTE OFICIAL: Planes y Programas 2023 (texto extraído del PDF).
+-- FUENTE OFICIAL: ${g.fuente ?? 'Planes y Programas 2023 (texto extraído del PDF)'}.
 -- Patrón idempotente: cada bloque crea el contenido solo si no existe y su
 -- secuencia solo si el contenido no tiene una. Re-ejecutar es seguro.
 -- ⚠️ semana_sugerida = posición 1-4 dentro del PDC (CHECK), NO semana del trimestre.
