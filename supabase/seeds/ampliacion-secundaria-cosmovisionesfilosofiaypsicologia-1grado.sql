@@ -20,7 +20,7 @@ BEGIN
       AND titulo='Origen y etimología de la psicología';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',1,
       'Origen y etimología de la psicología',
       'Etimología de la palabra psicología (Psyche=alma, logos=estudio), su origen en la Antigua Grecia y los filósofos presocráticos que sentaron las bases del estudio de la mente humana.',
@@ -36,18 +36,18 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas elaboramos una línea de tiempo ilustrada sobre el origen de la psicología (griegos hasta Wundt) y la socializamos en clase con participación ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre el origen de la psicología? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos la psicología como saber humano. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Muestra curiosidad e interés por el origen histórico de la psicología como ciencia.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Identifica la etimología y el origen de la psicología en la filosofía griega.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora líneas de tiempo ilustradas sobre el origen y evolución de la psicología.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Del alma a la ciencia: nace la psicología.',
       'Recorremos el origen etimológico de la psicología y sus raíces en la filosofía griega.',
-      'investigativa',6,'basicos','bs_0_10',2,
+      'investigativa',6,'básicos','bs_0_10',2,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $do$;
@@ -65,7 +65,7 @@ BEGIN
       AND titulo='Aportes de Sócrates, Platón y Aristóteles a la psicología precientífica';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',1,
       'Aportes de Sócrates, Platón y Aristóteles a la psicología precientífica',
       'Contribuciones de Sócrates (autoconocimiento y Mayéutica), Platón (alma racional, irascible y concupiscible) y Aristóteles (alma sensitiva y racional) al desarrollo del pensamiento psicológico.',
@@ -81,18 +81,18 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un cuadro comparativo con los aportes de cada filósofo al estudio de la mente y lo socializamos con participación respetuosa y análisis crítico. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre los filósofos griegos? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos la filosofía como raíz de la psicología. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora el pensamiento filosófico ancestral como base del conocimiento psicológico.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende los aportes de Sócrates, Platón y Aristóteles al estudio de la mente humana.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora cuadros comparativos sobre los aportes de los filósofos griegos a la psicología.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Los filósofos que exploraron la mente humana.',
       'Investigamos los aportes de Sócrates, Platón y Aristóteles al estudio de la mente.',
-      'investigativa',6,'basicos','bs_0_10',2,
+      'investigativa',6,'básicos','bs_0_10',2,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $do$;
@@ -110,7 +110,7 @@ BEGIN
       AND titulo='Aplicación de la psicología en el diario vivir: salud, economía, deporte y educación';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',1,
       'Aplicación de la psicología en el diario vivir: salud, economía, deporte y educación',
       'Aplicaciones prácticas de la psicología en la vida cotidiana: salud mental, decisiones económicas, rendimiento deportivo y procesos educativos, con ejemplos del contexto familiar y comunitario.',
@@ -126,11 +126,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas elaboramos un mapa mental sobre las aplicaciones de la psicología con ejemplos de nuestra comunidad (familia, escuela, trabajo) y lo socializamos en clase. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre la psicología aplicada? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Asumimos la psicología como herramienta para nuestra vida. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume la psicología como herramienta práctica para mejorar su bienestar y el de su comunidad.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende las aplicaciones de la psicología en salud, economía, deporte y educación.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora mapas mentales sobre aplicaciones de la psicología con ejemplos del contexto comunitario.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -155,7 +155,7 @@ BEGIN
       AND titulo='La psicología como ciencia para comprender el comportamiento';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',1,
       'La psicología como ciencia para comprender el comportamiento',
       'La psicología como disciplina científica que utiliza el método científico (observación controlada, experimentos, análisis estadístico) para estudiar el comportamiento humano de forma sistemática y rigurosa.',
@@ -171,18 +171,18 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un esquema sobre las características de la psicología como ciencia (método, objeto, rigor) y lo comparamos con otras ciencias, socializando en clase. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre la psicología como ciencia? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos el método como base del conocimiento. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora la importancia del rigor científico en el estudio del comportamiento humano.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende por qué la psicología es una ciencia y qué métodos utiliza para investigar.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora esquemas comparativos sobre las características científicas de la psicología.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'La psicología se hace ciencia.',
       'Analizamos cómo la psicología se constituye como ciencia con método y rigor.',
-      'investigativa',6,'basicos','bs_0_10',3,
+      'investigativa',6,'básicos','bs_0_10',3,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $do$;
@@ -200,7 +200,7 @@ BEGIN
       AND titulo='Objeto de estudio: integralidad del pensar, sentir y hacer';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',1,
       'Objeto de estudio: integralidad del pensar, sentir y hacer',
       'Objeto de estudio de la psicología como integralidad de procesos cognitivos (pensar), afectivos (sentir) y conductuales (hacer), clasificados en procesos mentales básicos y superiores.',
@@ -216,18 +216,18 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas elaboramos un diagrama sobre los procesos mentales (básicos y superiores) con ejemplos de nuestra vida diaria y lo socializamos con participación ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre los procesos mentales? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos la integralidad del pensar, sentir y hacer. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Reconoce la integralidad de sus procesos mentales como parte de su desarrollo personal.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende el objeto de estudio de la psicología y la clasificación de los procesos mentales.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora diagramas sobre procesos mentales básicos y superiores con ejemplos cotidianos.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Pensar, sentir y hacer: la integralidad psicológica.',
       'Analizamos cómo se integran el pensamiento, las emociones y las acciones en el comportamiento.',
-      'investigativa',6,'basicos','bs_0_10',3,
+      'investigativa',6,'básicos','bs_0_10',3,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $do$;
@@ -245,7 +245,7 @@ BEGIN
       AND titulo='Métodos descriptivos: observación, entrevista y cuestionario';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',1,
       'Métodos descriptivos: observación, entrevista y cuestionario',
       'Métodos descriptivos de la psicología para describir el comportamiento sin explicarlo: observación (natural o laboratorio), entrevista (estructurada, semiestructurada, no estructurada) y cuestionario.',
@@ -261,11 +261,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas dramatizamos una entrevista sobre un tema relevante (emociones en exámenes) y elaboramos un cuadro comparativo de los métodos, socializando con participación activa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre los métodos descriptivos? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos los métodos para conocer a las personas. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Muestra respeto y responsabilidad al aplicar métodos descriptivos con sus compañeros.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende los métodos descriptivos de la psicología y sus características principales.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Diseña y aplica cuestionarios y entrevistas sobre temas cotidianos de la vida estudiantil.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -290,7 +290,7 @@ BEGIN
       AND titulo='Métodos explicativos: experimento y estudio correlacional';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',1,
       'Métodos explicativos: experimento y estudio correlacional',
       'Métodos explicativos de la psicología para explicar el comportamiento: experimento (variable independiente y dependiente) y estudio correlacional, con el caso del experimento del pequeño Albert de Watson.',
@@ -306,18 +306,18 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un cuadro comparativo entre experimento y correlación con ejemplos, y analizamos el caso Albert desde una perspectiva ética, socializando con crítica. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre los métodos explicativos? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Asumimos la ética como principio en toda investigación. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume una postura crítica y ética ante los experimentos psicológicos con seres humanos.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende los métodos explicativos de la psicología y la diferencia entre experimento y correlación.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora cuadros comparativos sobre métodos explicativos y análisis éticos de experimentos.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Explicar el comportamiento con experimentos.',
       'Analizamos los métodos explicativos y el experimento del pequeño Albert de Watson.',
-      'investigativa',6,'tecnologicos','bs_0_10',4,
+      'investigativa',6,'tecnológicos','bs_0_10',4,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $do$;
@@ -335,7 +335,7 @@ BEGIN
       AND titulo='Escuelas psicológicas: psicoanálisis, conductismo, humanismo y Gestalt';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',1,
       'Escuelas psicológicas: psicoanálisis, conductismo, humanismo y Gestalt',
       'Principales escuelas de la psicología: psicoanálisis (Freud, inconsciente), conductismo (Watson, estímulo-respuesta), humanismo (Maslow, pirámide de necesidades) y Gestalt (Wertheimer, percepción).',
@@ -351,11 +351,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un mapa conceptual sobre las cuatro escuelas con representante, concepto clave y aplicación, y lo socializamos con participación creativa y ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre las escuelas psicológicas? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos la diversidad de enfoques como riqueza. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora la diversidad de enfoques psicológicos como expresión del pensamiento humano.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende las principales escuelas psicológicas, sus representantes y conceptos clave.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora mapas conceptuales comparando las escuelas psicológicas con sus características.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -380,7 +380,7 @@ BEGIN
       AND titulo='Dimensión biológica del ser humano: sistema nervioso y genética';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',2,
       'Dimensión biológica del ser humano: sistema nervioso y genética',
       'Dimensión biológica del ser humano: sistema nervioso (central y periférico, neuronas, sinapsis) y estructura genética (herencia biológica, adaptación al ambiente, teoría de Darwin).',
@@ -396,11 +396,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas elaboramos un diagrama del sistema nervioso con funciones y un ejemplo de cómo la genética influye en nuestro comportamiento, socializando con participación ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre la dimensión biológica? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos el cuerpo como base de pensar y actuar. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora su cuerpo y su sistema nervioso como base biológica de su comportamiento.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la dimensión biológica del ser humano, el sistema nervioso y la influencia genética.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora diagramas del sistema nervioso con funciones y ejemplos cotidianos.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -425,7 +425,7 @@ BEGIN
       AND titulo='Dimensión psicológica: personalidad, procesos y síntesis';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',2,
       'Dimensión psicológica: personalidad, procesos y síntesis',
       'Dimensión psicológica del ser humano expresada mediante la personalidad: procesos psíquicos elementales (cognitivos, afectivos, conductuales), formaciones complejas (necesidades, motivaciones) y síntesis (autovaloración, vocación).',
@@ -441,18 +441,18 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un organizador gráfico sobre los niveles de la personalidad con ejemplos cotidianos y lo socializamos con participación activa y autorreflexiva. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre la dimensión psicológica? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Asumimos el autoconocimiento para nuestro desarrollo. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume el autoconocimiento como herramienta para su desarrollo personal y comunitario.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la dimensión psicológica, los niveles de la personalidad y sus componentes.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora organizadores gráficos sobre los niveles de la personalidad con ejemplos propios.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Nuestra forma de ser: la personalidad.',
       'Analizamos la personalidad y sus tres niveles de organización psicológica.',
-      'investigativa',6,'basicos','bs_0_10',5,
+      'investigativa',6,'básicos','bs_0_10',5,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $do$;
@@ -470,7 +470,7 @@ BEGIN
       AND titulo='Dimensión socio-cultural y teoría sociocultural de Vygotski';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',2,
       'Dimensión socio-cultural y teoría sociocultural de Vygotski',
       'Dimensión socio-cultural del ser humano: cultura, valores, creencias, costumbres y su influencia en el comportamiento, con la teoría sociocultural de Vygotski sobre el rol del entorno social en el aprendizaje.',
@@ -486,11 +486,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos una infografía sobre la dimensión socio-cultural de nuestra comunidad con ejemplos de tradiciones y creencias, y la socializamos con participación respetuosa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre la dimensión socio-cultural? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos nuestra cultura como identidad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Respeta y valora las costumbres y tradiciones de su comunidad como parte de su identidad.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la dimensión socio-cultural y la teoría sociocultural de Vygotski.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora infografías sobre la dimensión socio-cultural de su comunidad con ejemplos propios.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -515,7 +515,7 @@ BEGIN
       AND titulo='Violencia de género: concepto, formas y raíces estructurales';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',2,
       'Violencia de género: concepto, formas y raíces estructurales',
       'Violencia de género como daño físico, psicológico, sexual, económico o moral por pertenecer a un género determinado, sus raíces en desigualdades históricas y normas socioculturales que perpetúan la discriminación.',
@@ -531,11 +531,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un cartel con una frase original para prevenir la violencia de género y lo pegamos en un espacio visible del colegio, socializando en clase. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre la violencia de género? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Asumimos el rechazo a la violencia como compromiso ético. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume una postura de rechazo y prevención ante la violencia de género en su comunidad.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende el concepto de violencia de género, sus formas y raíces estructurales.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora carteles preventivos sobre violencia de género para la comunidad educativa.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -560,7 +560,7 @@ BEGIN
       AND titulo='Tipos de violencia: psicológica, física, sexual, económica y simbólica';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',2,
       'Tipos de violencia: psicológica, física, sexual, económica y simbólica',
       'Tipos específicos de violencia: psicológica (burlas, intimidación, chantaje), física (empujones, golpes), sexual (acoso, abuso), económica (control financiero) y simbólica (apodos, memes, estereotipos).',
@@ -576,11 +576,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos completamos un cuadro sobre los tipos de violencia con descripción, ejemplos y señales de alerta, y elaboramos un mural, socializando con participación crítica. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre los tipos de violencia? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Asumimos identificar la violencia como primer paso. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume responsabilidad en la identificación y prevención de los distintos tipos de violencia.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Identifica los tipos de violencia (psicológica, física, sexual, económica, simbólica) y sus manifestaciones.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora cuadros clasificatorios y murales sobre tipos de violencia con señales de alerta.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -605,7 +605,7 @@ BEGIN
       AND titulo='Feminicidio, consecuencias y señales de la violencia';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',2,
       'Feminicidio, consecuencias y señales de la violencia',
       'Feminicidio como acto extremo de violencia machista, consecuencias de la violencia a corto y mediano plazo (emocionales, cognitivas, conductuales) y señales de alerta para identificar a víctimas.',
@@ -621,11 +621,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un cuadro sobre consecuencias y señales de la violencia por área y una reflexión sobre el feminicidio, socializando con respeto y crítica. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre el feminicidio y sus consecuencias? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Rechazamos el feminicidio como compromiso. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume una postura de rechazo absoluto al feminicidio y compromiso con la protección de la vida.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende el feminicidio, las consecuencias de la violencia y las señales de alerta.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora cuadros sobre consecuencias y señales de la violencia con análisis de casos.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -650,7 +650,7 @@ BEGIN
       AND titulo='Medidas para la prevención de la violencia en la comunidad educativa';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',2,
       'Medidas para la prevención de la violencia en la comunidad educativa',
       'Medidas generales para prevenir la violencia: planes de convivencia armónica, formación en valores, habilidades para la vida, resolución pacífica de conflictos, educación integral en sexualidad y autoprotección.',
@@ -666,11 +666,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un plan de convivencia armónica para nuestra clase con medidas concretas (respeto, diálogo, apoyo) y lo presentamos a la comunidad educativa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre la prevención de la violencia? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Asumimos la prevención como compromiso compartido. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume compromiso activo en la prevención de la violencia y la construcción de cultura de paz.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende las medidas generales para la prevención de la violencia en la comunidad educativa.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora planes de convivencia armónica con medidas concretas para la clase y el colegio.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -695,7 +695,7 @@ BEGIN
       AND titulo='Despatriarcalización, equidad de género y convivencia armónica';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',2,
       'Despatriarcalización, equidad de género y convivencia armónica',
       'Patriarcado como sistema de poder masculino, despatriarcalización como proceso de emancipación, equidad de género e igualdad de oportunidades, mural de la igualdad y perspectiva crítica de los roles impuestos.',
@@ -711,11 +711,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un mural de la igualdad con imágenes, palabras y mensajes sobre equidad de género y lo colocamos en un espacio visible del colegio, socializando. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre la despatriarcalización? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Asumimos la equidad como compromiso de convivencia. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume el compromiso de promover la equidad de género y la despatriarcalización en su comunidad.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende el patriarcado, la despatriarcalización, la equidad de género y los roles impuestos.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora murales de la igualdad con mensajes sobre equidad de género para el colegio.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -740,7 +740,7 @@ BEGIN
       AND titulo='Teorías de la personalidad: Freud, Jung, Allport, Rogers y Cattell';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',3,
       'Teorías de la personalidad: Freud, Jung, Allport, Rogers y Cattell',
       'Teorías de la personalidad: psicoanálisis de Freud (ello, yo, superyó), Jung (introversión, extroversión), Allport (rasgos cardinales, centrales, secundarios), Rogers (fenomenológica) y Cattell (rasgos temperamentales).',
@@ -756,11 +756,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un cuadro comparativo de las cinco teorías con representante, conceptos clave y opinión personal, y lo socializamos con participación autorreflexiva. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre las teorías de la personalidad? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos el autoconocimiento para crecer. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Muestra interés por el autoconocimiento mediante las teorías de la personalidad.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende las principales teorías de la personalidad y sus conceptos clave.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora cuadros comparativos sobre teorías de la personalidad con análisis personal.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -785,7 +785,7 @@ BEGIN
       AND titulo='Factores que influyen en el desarrollo de la personalidad';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',3,
       'Factores que influyen en el desarrollo de la personalidad',
       'Factores que influyen en la personalidad: biológicos (genética, desarrollo cerebral), psicológicos (autoestima, motivación), naturales (clima, entorno) y sociales (familia, escuela, cultura, medios de comunicación).',
@@ -801,11 +801,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas elaboramos un mapa conceptual sobre los cuatro factores con ejemplos de nuestra vida y comunidad, y lo socializamos con participación ordenada y autorreflexiva. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre los factores de la personalidad? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos la influencia de nuestra comunidad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora la influencia de la familia, la cultura y la comunidad en su desarrollo personal.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende los factores biológicos, psicológicos, naturales y sociales que influyen en la personalidad.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora mapas conceptuales sobre factores de la personalidad con ejemplos de su vida.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -830,7 +830,7 @@ BEGIN
       AND titulo='El grupo etario y el desarrollo del yo social';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',3,
       'El grupo etario y el desarrollo del yo social',
       'Influencia del grupo de edad en el desarrollo del yo social: infancia (vínculos familiares), adolescencia (amigos, identidad, presión de pares) y adultez (relaciones laborales, románticas, mentorías).',
@@ -846,18 +846,18 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos una línea de tiempo de nuestras relaciones sociales (infancia, adolescencia) con los grupos más influyentes y la socializamos con participación reflexiva. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre el grupo etario y el yo social? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos los grupos como parte del desarrollo. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora la importancia de las relaciones sociales en cada etapa de su desarrollo personal.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la influencia del grupo etario en el desarrollo del yo social en cada etapa.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora líneas de tiempo sobre relaciones sociales con los grupos influyentes por etapa.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Los grupos que nos ayudan a ser quienes somos.',
       'Analizamos cómo los grupos etarios influyen en nuestro desarrollo social.',
-      'cultural',6,'basicos','bs_0_10',9,
+      'cultural',6,'básicos','bs_0_10',9,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $do$;
@@ -875,7 +875,7 @@ BEGIN
       AND titulo='Inteligencias múltiples: teoría de Howard Gardner';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',3,
       'Inteligencias múltiples: teoría de Howard Gardner',
       'Teoría de las inteligencias múltiples de Gardner: lingüística, lógico-matemática, espacial, corporal-kinestésica, musical, interpersonal, intrapersonal y naturalista, con factores genéticos y ambientales.',
@@ -891,11 +891,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas elaboramos un esquema de las ocho inteligencias con ejemplos de profesiones de nuestra comunidad e identificamos nuestras dos más fuertes, socializando en clase. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre las inteligencias múltiples? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos la diversidad de talentos como riqueza. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora la diversidad de talentos y inteligencias en sí mismo y en sus compañeros.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la teoría de las inteligencias múltiples de Gardner y sus ocho tipos.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora esquemas sobre inteligencias múltiples identificando sus propias fortalezas.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -908,7 +908,7 @@ BEGIN
 END $do$;
 
 -- ──────────────────────────────────────────────────────────
--- T3 · Inteligencia emocional: sistema límbico y cerebro
+-- T3 · Fisiología de las emociones: sistema límbico, amígdala e hipocampo
 -- ──────────────────────────────────────────────────────────
 DO $do$
 DECLARE
@@ -917,12 +917,12 @@ DECLARE
 BEGIN
   SELECT id INTO v_cont_id FROM public.cat_contenidos
     WHERE nivel='Secundaria' AND area='Cosmovisiones, Filosofía y Psicología' AND grado='1°' AND trimestre=3
-      AND titulo='Inteligencia emocional: sistema límbico y cerebro';
+      AND titulo='Fisiología de las emociones: sistema límbico, amígdala e hipocampo';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',3,
-      'Inteligencia emocional: sistema límbico y cerebro',
+      'Fisiología de las emociones: sistema límbico, amígdala e hipocampo',
       'Inteligencia emocional como capacidad de entender y manejar emociones propias y ajenas, fisiología del cerebro (sistema límbico, amígdala, hipocampo, hipotálamo), neurotransmisores y corteza prefrontal.',
       2, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023.')
     RETURNING id INTO v_cont_id;
@@ -936,11 +936,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un mapa conceptual sobre el sistema límbico y las emociones con sus estructuras y funciones, y lo socializamos con participación activa y ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí de la inteligencia emocional? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos el cerebro como vía para gestionar emociones. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora la importancia de comprender el funcionamiento emocional del cerebro.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la inteligencia emocional, el sistema límbico y los neurotransmisores.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora mapas conceptuales sobre el sistema límbico y las estructuras cerebrales de las emociones.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
@@ -953,7 +953,7 @@ BEGIN
 END $do$;
 
 -- ──────────────────────────────────────────────────────────
--- T3 · Madurez emocional, autocontrol y gestión de emociones
+-- T3 · Autorregulación emocional: autoconciencia, empatía y manejo de impulsos
 -- ──────────────────────────────────────────────────────────
 DO $do$
 DECLARE
@@ -962,12 +962,12 @@ DECLARE
 BEGIN
   SELECT id INTO v_cont_id FROM public.cat_contenidos
     WHERE nivel='Secundaria' AND area='Cosmovisiones, Filosofía y Psicología' AND grado='1°' AND trimestre=3
-      AND titulo='Madurez emocional, autocontrol y gestión de emociones';
+      AND titulo='Autorregulación emocional: autoconciencia, empatía y manejo de impulsos';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',3,
-      'Madurez emocional, autocontrol y gestión de emociones',
+      'Autorregulación emocional: autoconciencia, empatía y manejo de impulsos',
       'Madurez y equilibrio emocional (autoconciencia, autorregulación, empatía), autocontrol como capacidad de controlar impulsos, y gestión saludable de emociones mediante estrategias como relajación y diálogo.',
       3, 6, 'Educación para la convivencia con valores sociocomunitarios', 'Ampliación 2026: unidad oficial del programa 2023.')
     RETURNING id INTO v_cont_id;
@@ -981,18 +981,18 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas elaboramos un manual de autocontrol con cinco estrategias (respiración, pausa, diálogo, ejercicio, ayuda) y lo socializamos con participación activa y reflexiva. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre el autocontrol? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Asumimos la gestión emocional como práctica para convivir mejor. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume la gestión emocional como práctica diaria para mejorar sus relaciones interpersonales.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la madurez emocional, el autocontrol y las estrategias de gestión de emociones.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora manuales de autocontrol emocional con estrategias prácticas para la vida diaria.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Manejar nuestras emociones para vivir mejor.',
       'Practicamos el autocontrol y la gestión saludable de nuestras emociones.',
-      'productiva',6,'basicos','bs_0_10',10,
+      'productiva',6,'básicos','bs_0_10',10,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $do$;
@@ -1010,7 +1010,7 @@ BEGIN
       AND titulo='Habilidades sociales: comunicación asertiva, empatía y escucha activa';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',3,
       'Habilidades sociales: comunicación asertiva, empatía y escucha activa',
       'Desarrollo de habilidades sociales: comunicación asertiva (directa, honesta, respetuosa), empatía (cognitiva y emocional) y escucha activa (atención, comprensión, respuesta) como base de las relaciones humanas.',
@@ -1026,18 +1026,18 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos dramatizamos situaciones escolares aplicando comunicación asertiva y empatía (conflictos, desacuerdos) y elaboramos un mapa conceptual, socializando en clase. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre las habilidades sociales? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Asumimos la asertividad como base de la convivencia. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Asume la comunicación asertiva y la empatía como base de sus relaciones interpersonales.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la comunicación asertiva, la empatía y la escucha activa y sus características.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Realiza dramatizaciones y mapas conceptuales sobre habilidades sociales en situaciones cotidianas.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Comunicarnos para entendernos mejor.',
       'Practicamos la comunicación asertiva, la empatía y la escucha activa.',
-      'ludica',6,'basicos','bs_0_10',11,
+      'ludica',6,'básicos','bs_0_10',11,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
 END $do$;
@@ -1055,7 +1055,7 @@ BEGIN
       AND titulo='Taller de padres: manejo de rabietas y frustración en adolescentes';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
-      (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
+      (nivel, area, grado, trimestre, titulo, descripción, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','1°',3,
       'Taller de padres: manejo de rabietas y frustración en adolescentes',
       'Gestión de emociones en adolescentes: cambios cerebrales, altibajos emocionales, consejos para padres (límites claros, modelo positivo, identificación de emociones, estrategias de afrontamiento saludables).',
@@ -1071,11 +1071,11 @@ BEGIN
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos una invitación y guía para un taller de padres con tres consejos (límites, apoyo, estrategias) y la presentamos con participación creativa y comprometida. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Qué aprendí sobre el manejo de emociones? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve? Valoramos la comunicación familiar como base del bienestar. (Valoración)','1 período') RETURNING id INTO v_valr_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora la comunicación familiar como base del bienestar emocional en la adolescencia.','actitudinal') RETURNING id INTO v_ser_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende los cambios emocionales de la adolescencia y las estrategias de manejo para padres.','conceptual') RETURNING id INTO v_sab_id;
-    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora guías e invitaciones para talleres de padres con consejos prácticos sobre manejo emocional.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
