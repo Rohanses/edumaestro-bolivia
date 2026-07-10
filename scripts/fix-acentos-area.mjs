@@ -48,6 +48,21 @@ const RULES = [
   [/mayeutica/g, 'mayéutica'], [/sabiduria/g, 'sabiduría'], [/jerarquia/g, 'jerarquía'],
   [/\butopia(s?)\b/g, 'utopía$1'], [/\bUtopia(s?)\b/g, 'Utopía$1'],
   [/\bdia(s?)\b/g, 'día$1'], [/\bjovenes\b/g, 'jóvenes'], [/\bJovenes\b/g, 'Jóvenes'],
+  // Música y artes
+  [/\bMusica\b/g, 'Música'], [/\bmusica\b/g, 'música'],
+  [/Melodia/g, 'Melodía'], [/melodia/g, 'melodía'], [/melodic/g, 'melódic'],
+  [/Armonia/g, 'Armonía'], [/armonia/g, 'armonía'], [/armonic/g, 'armónic'],
+  [/\bCompas\b/g, 'Compás'], [/\bcompas\b/g, 'compás'],
+  [/Folcloric/g, 'Folclóric'], [/folcloric/g, 'folclóric'],
+  [/\bInterpretes\b/g, 'Intérpretes'], [/\binterpretes\b/g, 'intérpretes'],
+  [/Ritmic/g, 'Rítmic'], [/ritmic/g, 'rítmic'],
+  [/autoctona/g, 'autóctona'], [/autoctono/g, 'autóctono'],
+  [/metronomo/g, 'metrónomo'], [/\bmusico(s?)\b/g, 'músico$1'], [/\bMusico(s?)\b/g, 'Músico$1'],
+  [/sinfonia/g, 'sinfonía'], [/sinfonic/g, 'sinfónic'],
+  [/escenica/g, 'escénica'], [/escenico/g, 'escénico'],
+  [/tonica/g, 'tónica'], [/tonico/g, 'tónico'],
+  [/\bpais\b/g, 'país'], [/\bpaises\b/g, 'países'],
+  [/\btambien\b/g, 'también'], [/\bademas\b/g, 'además'],
 ]
 
 const corregir = (s) => RULES.reduce((t, [re, rep]) => t.replace(re, rep), s ?? '')
