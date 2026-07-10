@@ -303,7 +303,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Teoría','Sistematizamos la FILOSOFIA: curiosidad, asombro, preguntas fundamentales (vida, libertad, felicidad), dialogo, busqueda de verdad, para comprender el pensamiento filosofico. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas elaboramos un poster con una pregunta filosofica personal y su significado, relacionandola con una costumbre comunitaria (Pachamama, ch alla), y lo socializamos. (Producción)','1 período') RETURNING id INTO v_prod_id;
+    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En parejas elaboramos un poster con una pregunta filosofica personal y su significado, relacionandola con una costumbre comunitaria (Pachamama, ch’alla), y lo socializamos. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Que aprendi sobre la curiosidad y el asombro? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos la capacidad de asombrarnos como motor del conocimiento. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
@@ -569,7 +569,7 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = v_cont_id) THEN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Práctica','Identificamos una practica de nuestra comunidad que refleje la filosofia de Abya Yala (ayni, ch alla, Pachamama) y registramos su significado filosofico en el cuaderno. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
+    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Práctica','Identificamos una practica de nuestra comunidad que refleje la filosofia de Abya Yala (ayni, ch’alla, Pachamama) y registramos su significado filosofico en el cuaderno. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Teoría','Sistematizamos la FILOSOFIA DE ABYA YALA: conexion con naturaleza, Pachamama, reciprocidad, equilibrio, Vivir Bien, descolonizacion, para valorar nuestra sabiduria ancestral. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
@@ -788,7 +788,7 @@ BEGIN
       (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','3°',3,
       'Reciprocidad con el entorno natural y practicas ceremoniales',
-      'Reciprocidad como principio etico de equilibrio con la Pachamama (dar y recibir), practicas agrícolas sostenibles (camellones, cultivos andinos) y ceremoniales (ch alla, ofrendas) que expresan gratitud a la Madre Tierra.',
+      'Reciprocidad como principio etico de equilibrio con la Pachamama (dar y recibir), practicas agrícolas sostenibles (camellones, cultivos andinos) y ceremoniales (ch’alla, ofrendas) que expresan gratitud a la Madre Tierra.',
       2, 6, 'Educación en convivencia con la naturaleza y salud comunitaria', 'Ampliación 2026: unidad oficial del programa 2023.')
     RETURNING id INTO v_cont_id;
   END IF;
@@ -796,7 +796,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Práctica','Identificamos tres acciones de reciprocidad con la naturaleza que practicamos en casa (sembrar, cuidar plantas, ahorrar agua) y las registramos como compromisos en el cuaderno. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Teoría','Sistematizamos la RECIPROCIDAD: equilibrio con Pachamama, dar y recibir, practicas agricolas (camellones), ceremoniales (ch alla), para mantener armonia con la Madre Tierra. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Teoría','Sistematizamos la RECIPROCIDAD: equilibrio con Pachamama, dar y recibir, practicas agricolas (camellones), ceremoniales (ch’alla), para mantener armonia con la Madre Tierra. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un plan de reciprocidad con la naturaleza para la escuela (huerto, reciclaje) y lo presentamos a la comunidad educativa con participacion comprometida. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
@@ -953,7 +953,7 @@ BEGIN
 END $do$;
 
 -- ──────────────────────────────────────────────────────────
--- T3 · Tradiciones y ritos de Bolivia: Alasitas, Carnaval, ch alla y Todos Santos
+-- T3 · Tradiciones y ritos de Bolivia: Alasitas, Carnaval, ch’alla y Todos Santos
 -- ──────────────────────────────────────────────────────────
 DO $do$
 DECLARE
@@ -962,13 +962,13 @@ DECLARE
 BEGIN
   SELECT id INTO v_cont_id FROM public.cat_contenidos
     WHERE nivel='Secundaria' AND area='Cosmovisiones, Filosofía y Psicología' AND grado='3°' AND trimestre=3
-      AND titulo='Tradiciones y ritos de Bolivia: Alasitas, Carnaval, ch alla y Todos Santos';
+      AND titulo='Tradiciones y ritos de Bolivia: Alasitas, Carnaval, ch’alla y Todos Santos';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
       (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','3°',3,
-      'Tradiciones y ritos de Bolivia: Alasitas, Carnaval, ch alla y Todos Santos',
-      'Tradiciones y ritos de Bolivia: Alasitas (Ekeko, abundancia), Carnaval de Oruro (Patrimonio UNESCO), ch alla (ofrenda a Pachamama), Semana Santa, San Juan y Todos Santos, como expresiones de identidad pluricultural.',
+      'Tradiciones y ritos de Bolivia: Alasitas, Carnaval, ch’alla y Todos Santos',
+      'Tradiciones y ritos de Bolivia: Alasitas (Ekeko, abundancia), Carnaval de Oruro (Patrimonio UNESCO), ch’alla (ofrenda a Pachamama), Semana Santa, San Juan y Todos Santos, como expresiones de identidad pluricultural.',
       3, 6, 'Educación intracultural, intercultural y plurilingüe', 'Ampliación 2026: unidad oficial del programa 2023.')
     RETURNING id INTO v_cont_id;
   END IF;
@@ -976,7 +976,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Práctica','Identificamos la tradicion o fiesta que mas nos gusta de nuestra comunidad (Alasitas, Carnaval, Todos Santos) y registramos que significa para nuestra familia en el cuaderno. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Teoría','Sistematizamos las TRADICIONES Y RITOS: Alasitas (Ekeko, abundancia), Carnaval de Oruro (UNESCO), ch alla (Pachamama), Todos Santos, San Juan, para comprender nuestra identidad. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Teoría','Sistematizamos las TRADICIONES Y RITOS: Alasitas (Ekeko, abundancia), Carnaval de Oruro (UNESCO), ch’alla (Pachamama), Todos Santos, San Juan, para comprender nuestra identidad. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','En grupos elaboramos un dibujo o collage sobre una festividad boliviana con sus simbolos, personas y rituales, y lo socializamos explicando su significado con participacion. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES

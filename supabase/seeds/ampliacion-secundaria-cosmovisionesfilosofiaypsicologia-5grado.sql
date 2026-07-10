@@ -368,7 +368,7 @@ BEGIN
 END $do$;
 
 -- ──────────────────────────────────────────────────────────
--- T2 · Logica simbollica: lenguaje simbollico y conectores logicos
+-- T2 · Logica simbólica: lenguaje simbólico y conectores logicos
 -- ──────────────────────────────────────────────────────────
 DO $do$
 DECLARE
@@ -377,13 +377,13 @@ DECLARE
 BEGIN
   SELECT id INTO v_cont_id FROM public.cat_contenidos
     WHERE nivel='Secundaria' AND area='Cosmovisiones, Filosofía y Psicología' AND grado='5°' AND trimestre=2
-      AND titulo='Logica simbollica: lenguaje simbollico y conectores logicos';
+      AND titulo='Logica simbólica: lenguaje simbólico y conectores logicos';
   IF v_cont_id IS NULL THEN
     INSERT INTO public.cat_contenidos
       (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, notas)
     VALUES ('Secundaria','Cosmovisiones, Filosofía y Psicología','5°',2,
-      'Logica simbollica: lenguaje simbollico y conectores logicos',
-      'Logica simbollica como uso de simbollos para expresar ideas con precision, conectores logicos (conjuncion, disyuncion, negacion, implicacion, bicondicional) y proposiciones simples y compuestas con sus tablas de verdad.',
+      'Logica simbólica: lenguaje simbólico y conectores logicos',
+      'Logica simbólica como uso de simbollos para expresar ideas con precision, conectores logicos (conjuncion, disyuncion, negacion, implicacion, bicondicional) y proposiciones simples y compuestas con sus tablas de verdad.',
       1, 6, 'Educación científica y tecnológica', 'Ampliación 2026: unidad oficial del programa 2023.')
     RETURNING id INTO v_cont_id;
   END IF;
@@ -391,22 +391,22 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Práctica','Traducimos una frase de nuestra vida a simbollos logicos (conjuncion o disyuncion) y registramos su valor de verdad en el cuaderno con un ejemplo concreto. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Teoría','Sistematizamos la LOGICA SIMBOLLICA: lenguaje simbollico, conectores (conjuncion, disyuncion, negacion, implicacion) y tablas de verdad, para razonar con precision. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Teoría','Sistematizamos la LOGICA SIMBOLLICA: lenguaje simbólico, conectores (conjuncion, disyuncion, negacion, implicacion) y tablas de verdad, para razonar con precision. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','Producción','Elaboramos en parejas cuatro ejemplos de proposiciones compuestas con conectores logicos y situaciones de nuestra vida, y lo socializamos en clase con participacion. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Que aprendi sobre la logica simbollica? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos el lenguaje simbollico como herramienta de precision y claridad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Cosmovisiones, Filosofía y Psicología','Valoración','¿Que aprendi sobre la logica simbólica? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos el lenguaje simbólico como herramienta de precision y claridad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
-    ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora el lenguaje simbollico como herramienta de precision y claridad.','actitudinal') RETURNING id INTO v_ser_id;
+    ('Secundaria','Cosmovisiones, Filosofía y Psicología','SER','Valora el lenguaje simbólico como herramienta de precision y claridad.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
-    ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la logica simbollica, los conectores logicos y las tablas de verdad.','conceptual') RETURNING id INTO v_sab_id;
+    ('Secundaria','Cosmovisiones, Filosofía y Psicología','SABER','Comprende la logica simbólica, los conectores logicos y las tablas de verdad.','conceptual') RETURNING id INTO v_sab_id;
     INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
     ('Secundaria','Cosmovisiones, Filosofía y Psicología','HACER','Elabora ejemplos de proposiciones compuestas con conectores logicos y tablas.','procedimental') RETURNING id INTO v_hac_id;
     INSERT INTO public.cat_secuencias_didacticas
       (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
        practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen)
     VALUES (v_cont_id,'Simbolos que piensan: el lenguaje de la logica moderna.',
-      'Analizamos el lenguaje simbollico y los conectores logicos con sus tablas.',
+      'Analizamos el lenguaje simbólico y los conectores logicos con sus tablas.',
       'investigativa',6,'tecnologicos','bs_0_10',5,
       v_prac_id,v_teor_id,v_prod_id,v_valr_id,ARRAY[v_ser_id,v_sab_id,v_hac_id],ARRAY[]::uuid[],'oficial');
   END IF;
