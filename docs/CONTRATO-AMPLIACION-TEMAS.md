@@ -47,10 +47,10 @@ que la otra IA solo redacte los que faltan.
 >           "seqCorta": "Una frase que resume la secuencia.",
 >           "enfoque": "investigativa",
 >           "materiales": "basicos",
->           "practica": "Momento de PARTIDA desde la experiencia/realidad. 1a persona plural.",
->           "teoria": "Momento de SISTEMATIZACIÓN de los saberes. 1a persona plural.",
->           "produccion": "Momento en que se ELABORA un producto concreto. 1a persona plural.",
->           "valoracion": "Reflexión METACOGNITIVA del estudiante con 4 preguntas: ¿Qué aprendí? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve?",
+>           "practica": "PARTIDA desde una experiencia/situación concreta y nombrada; describe QUÉ se hace con ejemplos entre paréntesis. 2 cláusulas, ~140-180 caracteres. 1a persona plural.",
+>           "teoria": "SISTEMATIZACIÓN: nombra el CONCEPTO CLAVE (puede en mayúsculas) seguido de ':' y enumera sus elementos/subtemas oficiales, cerrando con el para qué. ~140-180 caracteres. 1a persona plural.",
+>           "produccion": "ELABORACIÓN de un producto observable + CÓMO se hace (en parejas/grupos/con la comunidad) + nota de participación o inclusión. ~140-180 caracteres. 1a persona plural.",
+>           "valoracion": "Reflexión METACOGNITIVA con 4 preguntas (¿Qué aprendí? ¿Cómo lo aprendí? ¿Para qué me sirve en mi comunidad? ¿Qué dificultades tuve?) MÁS una frase de síntesis de cierre ('Valoramos X como Y.' / 'Asumimos X.').",
 >           "ser": "Criterio actitudinal (valora/asume/respeta...).",
 >           "saber": "Criterio conceptual (comprende/identifica/distingue...).",
 >           "hacer": "Criterio procedimental (resuelve/elabora/construye...)."
@@ -68,6 +68,15 @@ que la otra IA solo redacte los que faltan.
 > experiencia o situación CONCRETA y nombrada; la `produccion` rinde un logro observable.
 > Terminología técnica correcta. Varía el `eje` según el tema.
 >
+> **DESGLOSE DE LOS MOMENTOS (crítico — no entregues frases sueltas):** cada momento debe estar
+> DESGLOSADO, no ser una sola frase escueta. Apunta a **2 cláusulas / ~140-180 caracteres** por
+> momento. Compara:
+> - ❌ POBRE (una frase plana): *«Explicamos la importancia de la coordinación de piezas para dar mate.»*
+> - ✅ RICO (desglosado): *«Analizamos el JAQUE MATE como final de la partida: la coordinación de piezas, el control de las casillas de escape y la diferencia entre jaque (amenaza) y mate (sin salida).»*
+> La `teoria` nombra el concepto clave y ENUMERA sus elementos con «:»; la `practica` da ejemplos
+> concretos entre paréntesis; la `produccion` dice el producto Y cómo se elabora; la `valoracion`
+> cierra con una frase de síntesis después de las 4 preguntas.
+>
 > **REGLAS ESTRICTAS (si no se cumplen, el tema se rechaza):**
 >
 > 1. **Valores permitidos (exactos, en minúscula):**
@@ -79,11 +88,14 @@ que la otra IA solo redacte los que faltan.
 >    - `mes`: número **1 a 12** (mes calendario aproximado: T1≈2-4, T2≈5-7, T3≈9-11).
 > 2. **Momentos del proceso formativo** (`practica`, `teoria`, `produccion`, `valoracion`):
 >    - Redactados en **1.ª persona del plural** ("Observamos…", "Sistematizamos…", "Elaboramos…").
+>    - **DESGLOSADOS: 2 cláusulas, ~140-180 caracteres cada uno** (no una frase corta y plana).
 >    - NO escribas la etiqueta "(Práctica)" etc. al final: la app la añade sola.
+>    - `teoria`: nombra el CONCEPTO CLAVE y enumera sus elementos/subtemas con «:».
+>    - `practica`: parte de una situación concreta y da ejemplos entre paréntesis.
+>    - `produccion` rinde un producto concreto y observable (lámina, maqueta, texto, experimento,
+>      campaña, etc.) e indica CÓMO se elabora (en parejas/grupos/con la comunidad).
 >    - La `valoracion` SIEMPRE es metacognición del estudiante sobre SU aprendizaje (las 4
->      preguntas de arriba), nunca evaluación del contenido.
->    - `produccion` debe rendir un producto concreto y observable (una lámina, maqueta, texto,
->      experimento, campaña, etc.).
+>      preguntas de arriba) y CIERRA con una frase de síntesis ("Valoramos X como Y." / "Asumimos X.").
 > 3. **Criterios** `ser`/`saber`/`hacer`: uno por dimensión, una frase, coherentes con el tema.
 > 4. **Ortografía**: NO uses apóstrofos tipográficos ('), comillas curvas (" "), ni contracciones
 >    con apóstrofo. Usa comillas latinas «» si necesitas entrecomillar. (El sistema rechaza el
