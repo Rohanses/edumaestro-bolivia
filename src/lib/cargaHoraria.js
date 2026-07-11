@@ -48,7 +48,7 @@ function cargaSecundaria(area, g) {
       return g <= 2 ? 4 : g === 3 ? 8 : g === 4 ? 8 : 12
     default:
       // Lengua Originaria, Lengua Extranjera, Cosmovisiones/Filosofía/Psicología,
-      // Ed. Física, Ed. Musical, Artes → 2 h fijas.
+      // Valores/Espiritualidades/Religiones, Ed. Física, Ed. Musical, Artes → 2 h fijas.
       return OTRAS_AREAS
   }
 }

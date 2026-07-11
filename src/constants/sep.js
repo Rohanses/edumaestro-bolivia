@@ -76,6 +76,7 @@ export const AREAS_POR_NIVEL = {
     'Biología-Geografía',
     'Ciencias Sociales',
     'Cosmovisiones, Filosofía y Psicología',
+    'Valores, Espiritualidades y Religiones',
     'Educación Física y Deportes',
     'Educación Musical',
     'Artes Plásticas y Visuales',
