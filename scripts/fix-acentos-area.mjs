@@ -63,6 +63,21 @@ const RULES = [
   [/tonica/g, 'tónica'], [/tonico/g, 'tónico'],
   [/\bpais\b/g, 'país'], [/\bpaises\b/g, 'países'],
   [/\btambien\b/g, 'también'], [/\bademas\b/g, 'además'],
+  // Interrogativos: SÓLO tras el signo de apertura «¿» (inequívoco, no toca el «que» relativo)
+  [/¿Que\b/g, '¿Qué'], [/¿que\b/g, '¿qué'],
+  [/¿Como\b/g, '¿Cómo'], [/¿como\b/g, '¿cómo'],
+  [/¿Cuando\b/g, '¿Cuándo'], [/¿cuando\b/g, '¿cuándo'],
+  [/¿Donde\b/g, '¿Dónde'], [/¿donde\b/g, '¿dónde'],
+  [/¿Cuant(o|os|a|as)\b/g, '¿Cuánt$1'], [/¿cuant(o|os|a|as)\b/g, '¿cuánt$1'],
+  [/¿Para que\b/g, '¿Para qué'], [/¿Por que\b/g, '¿Por qué'], [/¿por que\b/g, '¿por qué'],
+  // Verbo aprendí (1ª persona pretérito) y palabras sueltas de este lote
+  [/\baprendi\b/g, 'aprendí'],
+  [/\brigid(a|o|as|os)\b/g, 'rígid$1'], [/\bRigid(a|o|as|os)\b/g, 'Rígid$1'],
+  // Conceptos en MAYÚSCULA (los momentos «Teoría» nombran el concepto en ALLCAPS)
+  [/\bMUSICA\b/g, 'MÚSICA'], [/\bMELODIA\b/g, 'MELODÍA'], [/\bARMONIA\b/g, 'ARMONÍA'],
+  [/\bORGANOLOGIA\b/g, 'ORGANOLOGÍA'], [/\bRITMIC(O|A|OS|AS)\b/g, 'RÍTMIC$1'],
+  [/\bTECNIC(O|A|OS|AS)\b/g, 'TÉCNIC$1'], [/\bCLASIC(O|A|OS|AS)\b/g, 'CLÁSIC$1'],
+  [/\bTEORIA\b/g, 'TEORÍA'], [/([CSGX])ION\b/g, '$1IÓN'],
 ]
 
 const corregir = (s) => RULES.reduce((t, [re, rep]) => t.replace(re, rep), s ?? '')

@@ -31,11 +31,11 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Práctica','Investigamos que tipo de música existia en nuestra región antes de la llegada de los espanoles y registramos dos instrumentos prehispanicos, anotando en el cuaderno. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MUSICA HISPANOAMERICANA: prehispanica (Aztecas, Mayas, Incas), europea (gregorianos, Ars Nova), choque, fusión, para comprender el origen de nuestra música. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MÚSICA HISPANOAMERICANA: prehispanica (Aztecas, Mayas, Incas), europea (gregorianos, Ars Nova), choque, fusión, para comprender el origen de nuestra música. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos elaboramos una linea de tiempo de la música hispanoamericana con las culturas prehispanicas y los aportes europeos, socializando en clase con participación ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre la música hispanoamericana? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos la fusión musical como expresión de nuestra identidad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre la música hispanoamericana? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos la fusión musical como expresión de nuestra identidad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora la fusión musical hispanoamericana como expresión de identidad mestiza.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -76,11 +76,11 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Práctica','Investigamos el Coro Metropolitano de Sucre y registramos su trayectoria, anotando en el cuaderno que tipo de música interpreta y su importancia cultural. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MUSICA RELIGIOSA: sacra colonial, coros (Sucre), instrumentos (flauta de Divje Babe, flauta de pan), evangelización, para comprender el legado. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MÚSICA RELIGIOSA: sacra colonial, coros (Sucre), instrumentos (flauta de Divje Babe, flauta de pan), evangelización, para comprender el legado. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos elaboramos un mapa conceptual sobre la música religiosa colonial con sus caracteristicas, coros e instrumentos, socializando con participación respetuosa y analitica. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre la música religiosa colonial? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos el legado musical colonial como parte de nuestra historia. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre la música religiosa colonial? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos el legado musical colonial como parte de nuestra historia. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora el legado musical colonial como parte de nuestra historia cultural.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -125,7 +125,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos elaboramos un cuadro de las instituciones de formación musical de Bolivia con fechas y aportes, y lo socializamos en clase con participación ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre la epoca republicana? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos las instituciones musicales como patrimonio educativo. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre la epoca republicana? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos las instituciones musicales como patrimonio educativo. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora las instituciones musicales de Bolivia como patrimonio educativo nacional.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -170,7 +170,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos practicamos el compás del Himno Nacional con instrumentos autóctonos de nuestra región y analizamos dos estrofas con su significado, socializando con participación. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre el Himno Nacional? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Asumimos el Himno Nacional como símbolo de identidad y respeto. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre el Himno Nacional? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Asumimos el Himno Nacional como símbolo de identidad y respeto. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Asume el Himno Nacional como símbolo de identidad y respeto patriotico.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -215,7 +215,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos investigamos el himno de nuestro departamento, analizamos su contenido y elaboramos un cuadro de valores que transmite, socializando con participación respetuosa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre los himnos departamentales? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos los himnos como expresión de identidad regional. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre los himnos departamentales? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos los himnos como expresión de identidad regional. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora los himnos departamentales como expresión de identidad regional y patriotica.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -260,7 +260,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos elaboramos un album de grupos folclóricos de nuestro departamento con el género que interpretan, y un mapa mental de las formas musicales, socializando con participación. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre las formas musicales? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos la diversidad de formas musicales como riqueza cultural. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre las formas musicales? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos la diversidad de formas musicales como riqueza cultural. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora la diversidad de formas musicales como riqueza cultural de Bolivia.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -301,11 +301,11 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Práctica','Escuchamos una canción patriotica (Boquerón, Viva mi Patria Bolivia) y analizamos que valores transmite, anotando en el cuaderno nuestras reflexiones con ejemplos de la letra. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MUSICA PATRIOTICA: Boqueron (Zulma Yugar), De Regreso (Matilde Casazola), Rojo Amarillo y Verde (Jurado), valores civicos, para fortalecer identidad. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MÚSICA PATRIOTICA: Boqueron (Zulma Yugar), De Regreso (Matilde Casazola), Rojo Amarillo y Verde (Jurado), valores civicos, para fortalecer identidad. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos analizamos el contenido de una canción patriotica y elaboramos un cuadro de valores que transmite, socializando en clase con participación reflexiva y respetuosa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre la música patriotica? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Asumimos la música patriotica como expresión de amor a la Patria. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre la música patriotica? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Asumimos la música patriotica como expresión de amor a la Patria. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Asume la música patriotica como expresión de amor y compromiso con la Patria.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -346,11 +346,11 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Práctica','Escuchamos la canción «Iguales» de Diego Torres e identificamos que mensaje transmite sobre la equidad, anotando en el cuaderno frases que nos llamen la atención. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Teoría','Sistematizamos MUSICA Y EQUIDAD: canciones (Iguales, Diego Torres), Constitución Art. 79, valores éticos (equidad, no discriminación, no violencia), para reflexionar y convivir. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+    ('Secundaria','Educación Musical','Teoría','Sistematizamos MÚSICA Y EQUIDAD: canciones (Iguales, Diego Torres), Constitución Art. 79, valores éticos (equidad, no discriminación, no violencia), para reflexionar y convivir. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos analizamos una canción con mensaje de equidad y elaboramos un cartel con frases que promuevan la no discriminación, socializando en clase con participación comprometida. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre música y equidad? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Asumimos la equidad de género como compromiso ético y musical. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre música y equidad? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Asumimos la equidad de género como compromiso ético y musical. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Asume la equidad de género como compromiso ético en la música y la vida.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -395,7 +395,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En parejas completamos una tabla con figuras rítmicas, sus valores y silencios, y dibujamos un pentagrama con compás 4/4, socializando en clase con participación ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre compases y figuras? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos las figuras rítmicas como base de la escritura musical. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre compases y figuras? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos las figuras rítmicas como base de la escritura musical. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora las figuras rítmicas como base de la escritura y lectura musical.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -440,7 +440,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos contamos los acentos de compases de 2/4, 3/4 y 4/4 marcando con la mano y utilizando un metrónomo, socializando en clase con participación ordenada y rítmica. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre claves y pulso? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos las claves y el pulso como elementos fundamentales de la lectura. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre claves y pulso? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos las claves y el pulso como elementos fundamentales de la lectura. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora las claves y el pulso como elementos fundamentales de la lectura musical.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -485,7 +485,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos solfeamos ejercicios en compases de 2/4, 3/4 y 4/4 y grabamos nuestra practica para compartir con un companero, socializando con participación ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre los compases simples? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos los compases simples como base del ritmo musical. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre los compases simples? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos los compases simples como base del ritmo musical. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora los compases simples como base del ritmo y la interpretación musical.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -530,7 +530,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos completamos pentagramas con figuras con puntillo en compases de 3/4 y 4/4 y los interpretamos con palmas, socializando en clase con participación activa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre metrica y puntillo? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos el puntillo como recurso rítmico expresivo. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre metrica y puntillo? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos el puntillo como recurso rítmico expresivo. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora el puntillo como recurso rítmico que enriquece la expresión musical.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -575,7 +575,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos identificamos canciones de nuestro contexto en compases de 2/4, 3/4 y 4/4 y elaboramos un cuadro de ritmos bolivianos, socializando con participación creativa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre los ritmos del oriente? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos los ritmos orientales como expresión de nuestra diversidad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre los ritmos del oriente? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos los ritmos orientales como expresión de nuestra diversidad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora los ritmos del oriente boliviano como expresión de diversidad cultural.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -616,11 +616,11 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Práctica','Escuchamos un fragmento de música barroca de Chiquitos e identificamos que instrumentos suenan (violines, flautas), anotando en el cuaderno nuestras observaciones. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MUSICA BARROCA DE CHIQUITOS: misiones jesuiticas, fusión barroco europeo e indígena, festivales de Chiquitos, valor patrimonial, para valorar nuestro legado. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MÚSICA BARROCA DE CHIQUITOS: misiones jesuiticas, fusión barroco europeo e indígena, festivales de Chiquitos, valor patrimonial, para valorar nuestro legado. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos investigamos la música barroca de Chiquitos y elaboramos un mapa mental del legado jesuitico en Bolivia, socializando en clase con participación respetuosa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre la música barroca de Chiquitos? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos el legado barroco como patrimonio unico. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre la música barroca de Chiquitos? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos el legado barroco como patrimonio unico. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora el legado barroco de Chiquitos como patrimonio unico de Bolivia.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -665,7 +665,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos investigamos el origen del charango y elaboramos una infografía con su historia, construcción y regiones, socializando en clase con participación ordenada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre el charango? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos el charango como símbolo de la música andina boliviana. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre el charango? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos el charango como símbolo de la música andina boliviana. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora el charango como símbolo de la música andina boliviana.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -710,7 +710,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos investigamos una estudiantina de Bolivia y elaboramos un mapa mental sobre sus instrumentos, género e historia, socializando con participación respetuosa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre las estudiantinas? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos las estudiantinas como expresión de música de conjunto. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre las estudiantinas? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos las estudiantinas como expresión de música de conjunto. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora las estudiantinas como expresión de música de conjunto y cooperación.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -755,7 +755,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos practicamos ejercicios de calentamiento vocal con vibraciones labiales y escalas con vocales, y llevamos un diario de salud vocal, socializando con participación. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre el calentamiento vocal? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Asumimos el calentamiento vocal como practica antes de cantar. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre el calentamiento vocal? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Asumimos el calentamiento vocal como practica antes de cantar. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Asume el calentamiento vocal como practica necesaria antes de cada interpretación.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -800,7 +800,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos componemos una pieza musical en compás simple con corcheas, semicorcheas y silencios inspirada en música boliviana, socializando con participación creativa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre la lectura rítmica? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos la lectura rítmica como herramienta para interpretar música. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre la lectura rítmica? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos la lectura rítmica como herramienta para interpretar música. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora la lectura rítmica como herramienta para interpretar música con precisión.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -845,7 +845,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos practicamos arpegios y escalas con respiración diafragmatica y seleccionamos una canción (Cunumicita) para interpretar en dos grupos, socializando con participación. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre el diafragma? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Asumimos la respiración diafragmatica como técnica fundamental del canto. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre el diafragma? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Asumimos la respiración diafragmatica como técnica fundamental del canto. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Asume la respiración diafragmatica como técnica fundamental para el canto.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -890,7 +890,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos formamos un coro a dos voces (sopranos y tenores) y practicamos una canción de nuestro contexto con armonización, socializando en clase con participación coordinada. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre el coro a dos voces? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos el coro como experiencia de cooperación y equidad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre el coro a dos voces? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos el coro como experiencia de cooperación y equidad. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora el coro como experiencia de cooperación, equidad y trabajo en equipo.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -935,7 +935,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos seleccionamos un tema del oriente (Romanza Chiquitana) y elaboramos la notación rítmica con instrumentos del contexto, socializando el ensamble con participación. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre los ensambles del oriente? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos los ensambles del oriente como riqueza musical. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre los ensambles del oriente? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos los ensambles del oriente como riqueza musical. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora los ensambles del oriente boliviano como riqueza musical y cultural.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -980,7 +980,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos practicamos una canción del acervo folclórico nacional a dos voces (sopranos y tenores) con acompanamiento instrumental, socializando en clase con participación. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre el repertorio a dos voces? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos el canto a dos voces como expresión armónica. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre el repertorio a dos voces? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos el canto a dos voces como expresión armónica. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora el canto a dos voces como expresión armónica y de cooperación musical.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -1021,11 +1021,11 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Práctica','Recordamos un momento difficile donde la música nos acompano y registramos en el cuaderno como nos hizo sentir, con un ejemplo concreto de nuestra experiencia. (Práctica)','2 períodos') RETURNING id INTO v_prac_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MUSICA COMO LEGADO: músicos del Titanic, refugio en crisis, valentia, profesión, arte, sentimientos, para valorar la música como acompanante de la vida. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
+    ('Secundaria','Educación Musical','Teoría','Sistematizamos la MÚSICA COMO LEGADO: músicos del Titanic, refugio en crisis, valentia, profesión, arte, sentimientos, para valorar la música como acompanante de la vida. (Teoría)','2 períodos') RETURNING id INTO v_teor_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos reflexionamos sobre el valor de la música en momentos dificiles y elaboramos un collage con imagenes y frases, socializando con participación. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre el valor de la música? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos la música como acompanante en todos los momentos. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre el valor de la música? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos la música como acompanante en todos los momentos. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora la música como acompanante en todos los momentos de la vida.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
@@ -1070,7 +1070,7 @@ BEGIN
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
     ('Secundaria','Educación Musical','Producción','En grupos elaboramos la biografía de un músico o compositor boliviano con su obra y aporte al folclore nacional, socializando en clase con participación respetuosa. (Producción)','1 período') RETURNING id INTO v_prod_id;
     INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox) VALUES
-    ('Secundaria','Educación Musical','Valoración','¿Que aprendi sobre los músicos bolivianos? ¿Como lo aprendi? ¿Para que me sirve? ¿Que dificultades tuve? Valoramos a nuestros músicos como orgullo cultural nacional. (Valoración)','1 período') RETURNING id INTO v_valr_id;
+    ('Secundaria','Educación Musical','Valoración','¿Qué aprendí sobre los músicos bolivianos? ¿Cómo lo aprendí? ¿Para qué me sirve? ¿Qué dificultades tuve? Valoramos a nuestros músicos como orgullo cultural nacional. (Valoración)','1 período') RETURNING id INTO v_valr_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
     ('Secundaria','Educación Musical','SER','Valora a los músicos y compositores bolivianos como orgullo cultural nacional.','actitudinal') RETURNING id INTO v_ser_id;
     INSERT INTO public.cat_criterios_evaluación (nivel, area, dimensión, texto, tipo_contenido) VALUES
