@@ -55,6 +55,15 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
   const areaActual = pdc.areas[areaActiva]
   const trimestre = trimestreModular(datos)
 
+  // ¿El área activa ya tiene algo escrito? (decide si ofrecer «Rehacer todo»)
+  const tieneContenido =
+    !!areaActual &&
+    (anios.some((a) => {
+      const d = areaActual.porAnio?.[a]
+      return d?.objetivo?.trim() || d?.contenidos?.some((c) => c?.trim())
+    }) ||
+      areaActual.semanas?.some((s) => s.inicio?.trim()))
+
   const actualizarArea = (parcial) => {
     const nuevas = pdc.areas.map((a, i) => (i === areaActiva ? { ...a, ...parcial } : a))
     onChange({ ...pdc, areas: nuevas })
@@ -71,7 +80,10 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
       semanas: areaActual.semanas.map((s, idx) => (idx === i ? { ...s, ...parcial } : s)),
     })
 
-  const onAutocompletar = async () => {
+  // `sobrescribir=false` respeta lo que el maestro ya escribió (solo llena lo
+  // vacío); `sobrescribir=true` rehace TODO el área con el catálogo (útil para
+  // renovar borradores viejos, p. ej. los que quedaron con solo títulos).
+  const onAutocompletar = async (sobrescribir = false) => {
     if (!areaActual || autocompletando) return
     setAutocompletando(true)
     setAviso(null)
@@ -89,7 +101,7 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
         })
         return
       }
-      // Respetar lo que el maestro ya escribió: solo llenar lo vacío.
+      const conservar = (previo, sug) => (!sobrescribir && previo?.trim() ? previo : (sug ?? ''))
       const porAnio = Object.fromEntries(
         anios.map((a) => {
           const previo = areaActual.porAnio?.[a] ?? anioVacio(semanasCount)
@@ -97,12 +109,10 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
           return [
             a,
             {
-              objetivo: previo.objetivo?.trim() ? previo.objetivo : sug.objetivo,
-              contenidos: previo.contenidos.map((c, i) =>
-                c?.trim() ? c : (sug.contenidos[i] ?? ''),
-              ),
-              saber: previo.saber?.trim() ? previo.saber : sug.saber,
-              hacer: previo.hacer?.trim() ? previo.hacer : sug.hacer,
+              objetivo: conservar(previo.objetivo, sug.objetivo),
+              contenidos: previo.contenidos.map((c, i) => conservar(c, sug.contenidos[i])),
+              saber: conservar(previo.saber, sug.saber),
+              hacer: conservar(previo.hacer, sug.hacer),
             },
           ]
         }),
@@ -110,18 +120,18 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
       const semanas = areaActual.semanas.map((s, i) => {
         const sug = sugerido.semanas[i] ?? semanaModularVacia(anios)
         return {
-          inicio: s.inicio?.trim() ? s.inicio : sug.inicio,
+          inicio: conservar(s.inicio, sug.inicio),
           porAnio: Object.fromEntries(
-            anios.map((a) => [a, s.porAnio?.[a]?.trim() ? s.porAnio[a] : (sug.porAnio[a] ?? '')]),
+            anios.map((a) => [a, conservar(s.porAnio?.[a], sug.porAnio[a])]),
           ),
-          recursos: s.recursos?.trim() ? s.recursos : sug.recursos,
-          periodos: s.periodos ?? sug.periodos,
+          recursos: conservar(s.recursos, sug.recursos),
+          periodos: (!sobrescribir && s.periodos != null ? s.periodos : sug.periodos),
         }
       })
-      actualizarArea({ porAnio, semanas, ser: areaActual.ser?.trim() ? areaActual.ser : sugerido.ser })
+      actualizarArea({ porAnio, semanas, ser: conservar(areaActual.ser, sugerido.ser) })
       setAviso({
         tipo: 'ok',
-        texto: `Parrilla armada para ${areaActual.area} (${anios.length} años × ${semanasCount} semanas) con el catálogo del ${trimestre}° trimestre. Ajusta lo que quieras.`,
+        texto: `Parrilla ${sobrescribir ? 'rehecha' : 'armada'} para ${areaActual.area} (${anios.length} años × ${semanasCount} semanas) con el catálogo del ${trimestre}° trimestre. Cada semana lleva sus enunciados Ser/Saber/Hacer en infinitivo; ajusta lo que quieras.`,
       })
     } catch (e) {
       console.error('Autocompletar modular falló:', e)
@@ -215,29 +225,48 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
         completadas={pdc.areas.map((a, i) => (progresoArea(a) === 100 ? i : null)).filter((x) => x !== null)}
       />
 
-      {/* Autocompletar el área activa */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card/70 p-3">
-        <p className="text-xs text-slate-500 leading-snug">
+      {/* Autocompletar el área activa. Con celdas ya llenas se ofrecen las dos
+          vías: completar solo lo vacío o rehacer todo (renueva borradores viejos). */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/70 p-3">
+        <p className="min-w-0 flex-1 text-xs text-slate-500 leading-snug">
           Arma la parrilla de <strong>{areaActual.area}</strong> con el catálogo de Secundaria (
-          {trimestre}° trimestre según el rote). <strong>Respeta lo que ya llenaste.</strong>
-        </p>
-        <button
-          type="button"
-          onClick={onAutocompletar}
-          disabled={autocompletando}
-          className="btn-grad inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 disabled:cursor-wait"
-        >
-          {autocompletando ? (
+          {trimestre}° trimestre según el rote).
+          {tieneContenido && (
             <>
-              <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
-              Generando…
-            </>
-          ) : (
-            <>
-              <Icono nombre="rayo" /> Generar con sugerencias
+              {' '}
+              <strong>«Rehacer todo» reemplaza también lo ya llenado.</strong>
             </>
           )}
-        </button>
+        </p>
+        <div className="flex shrink-0 gap-2">
+          {tieneContenido && (
+            <button
+              type="button"
+              onClick={() => onAutocompletar(false)}
+              disabled={autocompletando}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-primary/40 px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-60 disabled:cursor-wait"
+            >
+              Completar vacíos
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onAutocompletar(tieneContenido)}
+            disabled={autocompletando}
+            className="btn-grad inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 disabled:cursor-wait"
+          >
+            {autocompletando ? (
+              <>
+                <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                Generando…
+              </>
+            ) : (
+              <>
+                <Icono nombre="rayo" /> {tieneContenido ? 'Rehacer todo' : 'Generar con sugerencias'}
+              </>
+            )}
+          </button>
+        </div>
       </div>
       {aviso && (
         <div
