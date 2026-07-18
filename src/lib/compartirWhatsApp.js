@@ -35,9 +35,17 @@ export async function compartirPDCPorWhatsApp(pdc) {
   }
 
   try {
-    const { generarDocxBlob, descargarBlob } = await import('./docxGenerator.js')
-    const datos = await pdcGuardadoAFormato(pdc)
-    const { blob, nombre } = await generarDocxBlob(datos)
+    const { descargarBlob } = await import('./docxGenerator.js')
+    let blob, nombre
+    if (pdc.nivel === 'Modular' && pdc.pdc_areas?.modular) {
+      // PDC modular multigrado: su payload completo vive en pdc_areas.modular.
+      const { generarDocxModularBlob } = await import('./docxGeneratorModular.js')
+      ;({ blob, nombre } = await generarDocxModularBlob(pdc.pdc_areas.modular))
+    } else {
+      const { generarDocxBlob } = await import('./docxGenerator.js')
+      const datos = await pdcGuardadoAFormato(pdc)
+      ;({ blob, nombre } = await generarDocxBlob(datos))
+    }
 
     const titulo = `PDC ${pdc.area} – ${pdc.grado} – T${pdc.trimestre} (N° ${pdc.num_pdc})`
     const texto = `📚 ${titulo}\n\nGenerado con PDCFast Bolivia 🇧🇴`

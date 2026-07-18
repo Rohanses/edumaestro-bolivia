@@ -3,6 +3,7 @@ const VARIANTES = {
   green: 'bg-success/10 text-success',
   amber: 'bg-accent/25 text-amber-700',
   gray: 'bg-slate-100 text-slate-600',
+  purple: 'bg-purple-100 text-purple-700', // nivel Modular multigrado
 }
 
 export default function Badge({ variant = 'gray', className = '', children }) {

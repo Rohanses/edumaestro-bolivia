@@ -220,6 +220,12 @@ export default function NuevoPDC() {
   }
 
   const cambiarNivel = (nivel) => {
+    // "Mod." = Modalidad de Atención Modular Multigrado (Secundaria): tiene su
+    // propio flujo (campo → áreas → años múltiples → rote).
+    if (nivel === 'Modular') {
+      navigate('/nuevo-pdc-modular')
+      return
+    }
     const grados = GRADOS_POR_NIVEL[nivel] ?? []
     const grado = grados.includes(datos.grado) ? datos.grado : (grados[0] ?? '')
     setDatos({ ...datos, nivel, areas_iniciales: [], grado })
@@ -492,7 +498,16 @@ export default function NuevoPDC() {
           <Card className="p-5 space-y-4">
             <div>
               <p className="text-sm font-medium text-slate-700 mb-2">Nivel</p>
-              <Pills opciones={NIVELES} valor={datos.nivel} onChange={cambiarNivel} />
+              <Pills
+                opciones={[...NIVELES, 'Modular']}
+                valor={datos.nivel}
+                onChange={cambiarNivel}
+                render={(n) => (n === 'Modular' ? 'Mod.' : n)}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                «Mod.» = Modalidad de Atención Modular Multigrado (Secundaria, aula multigrado por
+                campo).
+              </p>
             </div>
 
             <div>
