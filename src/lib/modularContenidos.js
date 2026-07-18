@@ -69,14 +69,48 @@ export const aInfinitivo = (frase) => {
   return out
 }
 
+// El catálogo redacta casi todos los criterios SER con «Valora…», lo que vuelve
+// repetitivo el enunciado actitudinal semana tras semana. Estos sinónimos son
+// intercambiables SIN romper la gramática (verbo transitivo + el mismo
+// complemento). El formato real también varía: Valorar, Fomentar, Promover…
+const SINONIMOS_ACTITUDINALES = {
+  valorar: ['Valorar', 'Apreciar', 'Reconocer el valor de', 'Demostrar interés por'],
+  fomentar: ['Fomentar', 'Promover', 'Impulsar'],
+  promover: ['Promover', 'Fomentar', 'Impulsar'],
+  desarrollar: ['Desarrollar', 'Cultivar', 'Fortalecer'],
+}
+
+/** Varía el verbo actitudinal inicial según la rotación (índice de semana/año)
+ * para que las semanas no empiecen todas con «Valorar…». Conserva intacto el
+ * resto de la frase; con coordinación («Valorar y cuidar…») o complemento
+ * personal («Valorar a su familia…») solo usa sinónimos de UNA palabra. */
+export const variarActitudinal = (linea, rotacion = 0) => {
+  const t = String(linea ?? '').trim()
+  if (!t || rotacion <= 0) return t
+  const [primera, segunda] = t.split(/\s+/)
+  const alternativas = SINONIMOS_ACTITUDINALES[primera?.toLowerCase()]
+  if (!alternativas) return t
+  const s = (segunda ?? '').toLowerCase()
+  const compatibles =
+    s === 'y' || s === 'a' || s === 'al'
+      ? alternativas.filter((x) => !x.includes(' '))
+      : alternativas
+  const elegido = compatibles[rotacion % compatibles.length]
+  if (!elegido || elegido === primera) return t
+  return elegido + t.slice(primera.length)
+}
+
 /** Tríada semanal al estilo del formato modular: Ser + Saber + Hacer del tema,
- * en infinitivo. Respaldo: el título del tema si no hay criterios. */
-export const triadaSemanal = (secuencia, titulo) => {
+ * en infinitivo, con el verbo actitudinal rotado según la semana/año para
+ * evitar la monotonía de «Valorar…». Respaldo: el título si no hay criterios. */
+export const triadaSemanal = (secuencia, titulo, rotacion = 0) => {
   const criterios = secuencia?.criterios ?? []
   const primero = (dim) => criterios.find((c) => c.dimension === dim)?.texto
-  const lineas = [primero('SER'), primero('SABER'), primero('HACER')]
-    .filter(Boolean)
-    .map(aInfinitivo)
+  const ser = primero('SER')
+  const lineas = [
+    ser ? variarActitudinal(aInfinitivo(ser), rotacion) : null,
+    ...[primero('SABER'), primero('HACER')].filter(Boolean).map(aInfinitivo),
+  ].filter(Boolean)
   return lineas.length > 0 ? lineas.join('\n') : (titulo ?? '')
 }
 

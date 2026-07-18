@@ -60,19 +60,29 @@ export async function autoCompletarAreaModular({ area, anios, trimestre, semanas
 
   // Por año: objetivo + temas del trimestre (uno por semana) + su secuencia.
   const porAnioEntries = await Promise.all(
-    anios.map(async (anio) => {
+    anios.map(async (anio, anioIdx) => {
       const ctx = { nivel: NIVEL_CATALOGO, area, grado: anio, trimestre }
       const [objetivos, contenidos] = await Promise.all([
         fetchObjetivosAprendizaje(ctx),
         fetchContenidos(ctx),
       ])
-      const temas = contenidos.slice(0, semanasCount)
+      let temas = contenidos.slice(0, semanasCount)
+      // Las áreas complementarias traen 4 temas/trimestre (las troncales 12):
+      // si el rote pide más semanas, se completa con el trimestre vecino — el
+      // rote es bimestral y de todos modos suele cruzar trimestres.
+      if (temas.length < semanasCount) {
+        const tVecino = trimestre === 3 ? 2 : trimestre + 1
+        const extra = await fetchContenidos({ ...ctx, trimestre: tVecino })
+        temas = [...temas, ...extra.slice(0, semanasCount - temas.length)]
+      }
       const secuencias = await Promise.all(temas.map((t) => mejorSecuencia(t.id)))
 
       // Contenidos de la parrilla: tríada Ser/Saber/Hacer del tema de cada
-      // semana en infinitivo (estilo del formato modular real), no solo el título.
+      // semana en infinitivo (estilo del formato modular real), no solo el
+      // título. La rotación semana+año varía el verbo actitudinal para que no
+      // todas las semanas (ni todos los años) empiecen con «Valorar…».
       const contenidosSemana = Array.from({ length: semanasCount }, (_, i) =>
-        temas[i] ? triadaSemanal(secuencias[i], temas[i].titulo) : '',
+        temas[i] ? triadaSemanal(secuencias[i], temas[i].titulo, i + anioIdx) : '',
       )
       // Actividad de aprendizaje por semana: la Producción del tema (es la que
       // es específica por año según el Módulo 4); respaldo: Teoría.

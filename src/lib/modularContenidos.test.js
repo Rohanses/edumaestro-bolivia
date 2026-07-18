@@ -1,5 +1,50 @@
 import { describe, expect, it } from 'vitest'
-import { aInfinitivo, primeraOracion, triadaSemanal } from './modularContenidos.js'
+import {
+  aInfinitivo,
+  primeraOracion,
+  triadaSemanal,
+  variarActitudinal,
+} from './modularContenidos.js'
+
+describe('variarActitudinal', () => {
+  it('sin rotación deja la frase intacta', () => {
+    expect(variarActitudinal('Valorar la música como medio de expresión', 0)).toBe(
+      'Valorar la música como medio de expresión',
+    )
+  })
+
+  it('rota los sinónimos de Valorar semana a semana', () => {
+    expect(variarActitudinal('Valorar la música andina', 1)).toBe('Apreciar la música andina')
+    expect(variarActitudinal('Valorar la música andina', 2)).toBe(
+      'Reconocer el valor de la música andina',
+    )
+    expect(variarActitudinal('Valorar la música andina', 3)).toBe(
+      'Demostrar interés por la música andina',
+    )
+  })
+
+  it('con coordinación «y» solo usa sinónimos de una palabra', () => {
+    expect(variarActitudinal('Valorar y cuidar los materiales escolares', 1)).toBe(
+      'Apreciar y cuidar los materiales escolares',
+    )
+    // rotación 2 con solo 2 compatibles → vuelve a Valorar (intacta)
+    expect(variarActitudinal('Valorar y cuidar los materiales escolares', 2)).toBe(
+      'Valorar y cuidar los materiales escolares',
+    )
+  })
+
+  it('con complemento personal «a» evita los sinónimos compuestos', () => {
+    expect(variarActitudinal('Valorar a su familia y describirla con respeto', 3)).toBe(
+      'Apreciar a su familia y describirla con respeto',
+    )
+  })
+
+  it('no toca verbos fuera del diccionario de sinónimos', () => {
+    expect(variarActitudinal('Asumir con responsabilidad la lectura', 2)).toBe(
+      'Asumir con responsabilidad la lectura',
+    )
+  })
+})
 
 describe('aInfinitivo', () => {
   it('convierte verbos del diccionario pedagógico', () => {
