@@ -5,6 +5,7 @@ import {
   fetchSecuenciaCompleta,
 } from './catalogoQueries.js'
 import { supabase } from './supabase.js'
+import { primeraOracion, triadaSemanal } from './modularContenidos.js'
 
 /**
  * Autocompletado del PDC MODULAR MULTIGRADO para UN área del campo.
@@ -20,17 +21,6 @@ import { supabase } from './supabase.js'
  */
 
 const NIVEL_CATALOGO = 'Secundaria'
-
-// Primera oración de un texto largo (las actividades del formato modular son
-// líneas cortas, no párrafos de secuencia completa).
-const primeraOracion = (texto) => {
-  const t = String(texto ?? '')
-    .replace(/\s*\((Práctica|Teoría|Producción|Valoración)\)\s*$/i, '')
-    .trim()
-  if (!t) return ''
-  const punto = t.indexOf('. ')
-  return punto > 40 ? `${t.slice(0, punto + 1)}` : t
-}
 
 const mejorSecuencia = async (contenidoId) => {
   const todas = await fetchSecuenciasPorContenido(contenidoId)
@@ -79,10 +69,10 @@ export async function autoCompletarAreaModular({ area, anios, trimestre, semanas
       const temas = contenidos.slice(0, semanasCount)
       const secuencias = await Promise.all(temas.map((t) => mejorSecuencia(t.id)))
 
-      // Contenidos de la parrilla: título del tema de cada semana.
-      const contenidosSemana = Array.from(
-        { length: semanasCount },
-        (_, i) => temas[i]?.titulo ?? '',
+      // Contenidos de la parrilla: tríada Ser/Saber/Hacer del tema de cada
+      // semana en infinitivo (estilo del formato modular real), no solo el título.
+      const contenidosSemana = Array.from({ length: semanasCount }, (_, i) =>
+        temas[i] ? triadaSemanal(secuencias[i], temas[i].titulo) : '',
       )
       // Actividad de aprendizaje por semana: la Producción del tema (es la que
       // es específica por año según el Módulo 4); respaldo: Teoría.

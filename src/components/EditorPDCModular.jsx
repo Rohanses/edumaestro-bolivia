@@ -259,6 +259,12 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
           <Icono nombre="libro" className="h-4 w-4" /> 1 · Desarrollo de contenidos ·{' '}
           {areaActual.area}
         </p>
+        <p className="text-[11px] text-slate-400 leading-relaxed">
+          Estilo modular: cada semana se redacta como 2-3 enunciados en infinitivo que cubren las
+          dimensiones — actitudinal (<em>Valorar…</em>), conceptual (<em>Reconocer…</em>) y
+          procedimental (<em>Ejecutar…</em>). «Generar con sugerencias» los arma así desde el
+          catálogo.
+        </p>
         {anios.map((anio) => {
           const d = areaActual.porAnio?.[anio] ?? anioVacio(semanasCount)
           return (
@@ -286,8 +292,8 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
                           contenidos: d.contenidos.map((c, idx) => (idx === i ? v : c)),
                         })
                       }
-                      rows={2}
-                      placeholder="Contenido de la semana…"
+                      rows={4}
+                      placeholder={'Valorar…\nReconocer…\nEjecutar…'}
                     />
                   </div>
                 ))}
