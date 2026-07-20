@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { usePDC } from '../hooks/usePDC.js'
 import { AREAS_POR_NIVEL, NIVELES, TRIMESTRES } from '../constants/sep.js'
 import { CAMPOS_MODULAR } from '../constants/modular.js'
+import { AREAS_ATENCION, PROGRAMAS } from '../constants/especial.js'
 import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
 import { compartirPDCPorWhatsApp } from '../lib/compartirWhatsApp.js'
@@ -14,10 +15,15 @@ import Modal from '../components/ui/Modal.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 
-const COLOR_NIVEL = { Inicial: 'amber', Primaria: 'green', Secundaria: 'blue', Modular: 'purple' }
+const COLOR_NIVEL = { Inicial: 'amber', Primaria: 'green', Secundaria: 'blue', Modular: 'purple', Especial: 'teal' }
 // En el nivel Modular el "área" guardada es el CAMPO de saberes.
+const AREAS_ESPECIAL = AREAS_ATENCION.flatMap((at) => PROGRAMAS.map((p) => at + ' · ' + p))
 const TODAS_LAS_AREAS = [
-  ...new Set([...Object.values(AREAS_POR_NIVEL).flat(), ...Object.keys(CAMPOS_MODULAR)]),
+  ...new Set([
+    ...Object.values(AREAS_POR_NIVEL).flat(),
+    ...Object.keys(CAMPOS_MODULAR),
+    ...AREAS_ESPECIAL,
+  ]),
 ]
 
 const TONO_ACCION = {
@@ -117,6 +123,25 @@ export default function Historial() {
       navigate('/nuevo-pdc-modular')
       return
     }
+    if (aClonar.nivel === 'Especial' && aClonar.pdc_areas?.especial) {
+      const e = aClonar.pdc_areas.especial
+      localStorage.setItem(
+        'edumaestro:borrador-pdc-especial',
+        JSON.stringify({
+          datos: e,
+          pdc: {
+            objetivoHolistico: e.objetivoHolistico ?? '',
+            objetivoTrimestre: e.objetivoTrimestre ?? '',
+            areas: e.areas ?? [],
+            adaptaciones: e.adaptaciones ?? { general: '', significativas: [] },
+          },
+          ts: Date.now(),
+        }),
+      )
+      setAClonar(null)
+      navigate('/nuevo-pdc-especial')
+      return
+    }
     clonarPDCComoBorrador(aClonar)
     setAClonar(null)
     navigate('/nuevo-pdc')
@@ -141,7 +166,11 @@ export default function Historial() {
   // (todas si no hay nivel elegido) y se limpia si deja de pertenecer. En el
   // nivel Modular las "áreas" son los campos de saberes.
   const areasDeNivel = (nivel) =>
-    nivel === 'Modular' ? Object.keys(CAMPOS_MODULAR) : (AREAS_POR_NIVEL[nivel] ?? [])
+    nivel === 'Modular'
+      ? Object.keys(CAMPOS_MODULAR)
+      : nivel === 'Especial'
+        ? AREAS_ESPECIAL
+        : (AREAS_POR_NIVEL[nivel] ?? [])
   const areasFiltrables = filtros.nivel ? areasDeNivel(filtros.nivel) : TODAS_LAS_AREAS
 
   const onFiltro = (e) => {
@@ -176,8 +205,8 @@ export default function Historial() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
         </svg>
       </AccionBtn>
-      {/* La evaluación derivada aún no aplica al formato modular multigrado */}
-      {p.nivel !== 'Modular' && (
+      {/* La evaluación derivada aún no aplica a los formatos modular/especial */}
+      {p.nivel !== 'Modular' && p.nivel !== 'Especial' && (
         <AccionBtn etiqueta="Evaluar" onClick={() => setAEvaluar(p)}>
           <svg className="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z" />
@@ -220,7 +249,7 @@ export default function Historial() {
           aria-label="Filtrar por nivel"
         >
           <option value="">Nivel: todos</option>
-          {[...NIVELES, 'Modular'].map((n) => (
+          {[...NIVELES, 'Modular', 'Especial'].map((n) => (
             <option key={n} value={n}>
               {n}
             </option>

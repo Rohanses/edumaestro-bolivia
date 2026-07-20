@@ -4,6 +4,7 @@ const VARIANTES = {
   amber: 'bg-accent/25 text-amber-700',
   gray: 'bg-slate-100 text-slate-600',
   purple: 'bg-purple-100 text-purple-700', // nivel Modular multigrado
+  teal: 'bg-teal-100 text-teal-700', // nivel Especial (Educación Especial)
 }
 
 export default function Badge({ variant = 'gray', className = '', children }) {

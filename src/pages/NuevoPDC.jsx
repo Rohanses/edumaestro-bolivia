@@ -226,6 +226,12 @@ export default function NuevoPDC() {
       navigate('/nuevo-pdc-modular')
       return
     }
+    // "Esp." = Ámbito de Educación Especial (Guía Metodológica 2026): flujo
+    // propio (área de atención → nivel del currículo específico → áreas).
+    if (nivel === 'Especial') {
+      navigate('/nuevo-pdc-especial')
+      return
+    }
     const grados = GRADOS_POR_NIVEL[nivel] ?? []
     const grado = grados.includes(datos.grado) ? datos.grado : (grados[0] ?? '')
     setDatos({ ...datos, nivel, areas_iniciales: [], grado })
@@ -499,14 +505,14 @@ export default function NuevoPDC() {
             <div>
               <p className="text-sm font-medium text-slate-700 mb-2">Nivel</p>
               <Pills
-                opciones={[...NIVELES, 'Modular']}
+                opciones={[...NIVELES, 'Modular', 'Especial']}
                 valor={datos.nivel}
                 onChange={cambiarNivel}
-                render={(n) => (n === 'Modular' ? 'Mod.' : n)}
+                render={(n) => (n === 'Modular' ? 'Mod.' : n === 'Especial' ? 'Esp.' : n)}
               />
               <p className="mt-1 text-xs text-slate-500">
                 «Mod.» = Modalidad de Atención Modular Multigrado (Secundaria, aula multigrado por
-                campo).
+                campo) · «Esp.» = Ámbito de Educación Especial (Centros de Educación Especial).
               </p>
             </div>
 

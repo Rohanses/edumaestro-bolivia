@@ -3,7 +3,7 @@ import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
 import Button from './ui/Button.jsx'
 
-const COLOR_NIVEL = { Inicial: 'amber', Primaria: 'green', Secundaria: 'blue', Modular: 'purple' }
+const COLOR_NIVEL = { Inicial: 'amber', Primaria: 'green', Secundaria: 'blue', Modular: 'purple', Especial: 'teal' }
 
 export default function PDCCard({ pdc, onDownload }) {
   const [descargando, setDescargando] = useState(false)

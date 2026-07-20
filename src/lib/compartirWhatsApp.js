@@ -37,7 +37,10 @@ export async function compartirPDCPorWhatsApp(pdc) {
   try {
     const { descargarBlob } = await import('./docxGenerator.js')
     let blob, nombre
-    if (pdc.nivel === 'Modular' && pdc.pdc_areas?.modular) {
+    if (pdc.nivel === 'Especial' && pdc.pdc_areas?.especial) {
+      const { generarDocxEspecialBlob } = await import('./docxGeneratorEspecial.js')
+      ;({ blob, nombre } = await generarDocxEspecialBlob(pdc.pdc_areas.especial))
+    } else if (pdc.nivel === 'Modular' && pdc.pdc_areas?.modular) {
       // PDC modular multigrado: su payload completo vive en pdc_areas.modular.
       const { generarDocxModularBlob } = await import('./docxGeneratorModular.js')
       ;({ blob, nombre } = await generarDocxModularBlob(pdc.pdc_areas.modular))
