@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#003DA5" />
     <meta
       name="description"
-      content="Genera tu Plan de Desarrollo Curricular (PDC) de Inicial, Primaria o Secundaria en minutos, alineado a la RM N° 0001/2026 del SEP de Bolivia. Eliges los temas, la app arma el plan completo y lo descargas en Word."
+      content="Generador de PDC para maestras y maestros de Bolivia: arma tu Plan de Desarrollo Curricular de Inicial, Primaria, Secundaria o Modular Multigrado en minutos, alineado a la RM N° 0001/2026 del SEP, y descárgalo en Word."
     />
     <link rel="canonical" href="https://pdcfaster.com/" />
 
@@ -38,20 +38,72 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <title>PDCFast Bolivia — Tu PDC listo en minutos | Planes de Desarrollo Curricular SEP</title>
+    <title>PDCFast Bolivia — Generador de PDC en Word | Plan de Desarrollo Curricular SEP</title>
 
-    <!-- Datos estructurados para Google -->
+    <!-- Datos estructurados para Google. `alternateName` enseña las variantes
+         de la marca (el autocorrector confunde «pdcfast» con «podcast» y
+         «pdcfaster» con «pc faster» mientras la marca es poco conocida). -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "PDCFast Bolivia",
+        "alternateName": ["PDCFast", "PDC Fast", "PDC Fast Bolivia", "PDCFaster", "pdcfaster.com"],
         "url": "https://pdcfaster.com/",
-        "description": "Generador de Planes de Desarrollo Curricular (PDC) del Sistema Educativo Plurinacional de Bolivia, alineado a la RM N° 0001/2026. Para maestras y maestros de Inicial, Primaria y Secundaria.",
+        "description": "Generador de Planes de Desarrollo Curricular (PDC) del Sistema Educativo Plurinacional de Bolivia, alineado a la RM N° 0001/2026. Para maestras y maestros de Inicial, Primaria, Secundaria y la Modalidad Modular Multigrado.",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web",
         "inLanguage": "es",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BOB", "description": "Registro gratuito con 2 créditos de regalo" }
+      }
+    </script>
+    <!-- FAQ estructurado: refleja la sección visible de preguntas frecuentes de la landing -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Qué es un PDC y por qué lo necesito?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "El Plan de Desarrollo Curricular (PDC) es la planificación de clases que toda maestra y maestro del Sistema Educativo Plurinacional de Bolivia presenta en su unidad educativa. PDCFast lo arma en minutos desde un catálogo curricular alineado a los planes y programas vigentes y a la RM N° 0001/2026."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo genera PDCFast mi Plan de Desarrollo Curricular?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Eliges nivel, grado, área y los temas del trimestre; la app sugiere el plan completo (objetivo holístico, secuencias didácticas con sus cuatro momentos, criterios de evaluación, recursos y adaptaciones curriculares) y lo descargas en Word con el formato de tabla que piden en tu unidad educativa."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Para qué niveles y modalidades sirve?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Educación Inicial, Primaria y Secundaria Comunitaria Productiva, además de la Modalidad de Atención Modular Multigrado (un maestro por campo de saberes con varios años de escolaridad a la vez, con rotes bimestrales)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta usar PDCFast?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Crear tu cuenta es gratis y recibes 2 créditos de regalo (2 PDC completos con sus evaluaciones). Después puedes recargar créditos pagando con QR desde tu app bancaria; tu saldo no vence."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿PDCFast se escribe igual que «podcast»?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No: es PDCFast (PDC + Fast) y el sitio oficial es pdcfaster.com. Si Google te muestra resultados de «podcast» o «pc faster», toca la opción «Buscar en cambio pdcfaster» o escribe pdcfaster.com directamente en tu navegador."
+            }
+          }
+        ]
       }
     </script>
   </head>

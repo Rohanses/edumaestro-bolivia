@@ -50,6 +50,32 @@ const ACTIVACION = [
   { n: 3, d: 'Cada crédito = 1 PDC con sus evaluaciones y cuadernillos gratis. Tu saldo no vence.' },
 ]
 
+// Preguntas frecuentes: texto indexable para las búsquedas reales de los
+// docentes («generador de PDC Bolivia», «plan de desarrollo curricular en
+// Word»…). Debe reflejar el FAQPage estructurado de index.html.
+const FAQ = [
+  {
+    q: '¿Qué es un PDC y por qué lo necesito?',
+    a: 'El Plan de Desarrollo Curricular (PDC) es la planificación de clases que toda maestra y maestro del Sistema Educativo Plurinacional de Bolivia presenta en su unidad educativa. PDCFast lo arma en minutos desde un catálogo curricular alineado a los planes y programas vigentes y a la RM N° 0001/2026.',
+  },
+  {
+    q: '¿Cómo genera PDCFast mi Plan de Desarrollo Curricular?',
+    a: 'Eliges nivel, grado, área y los temas del trimestre; la app sugiere el plan completo (objetivo holístico, secuencias didácticas con sus cuatro momentos, criterios de evaluación, recursos y adaptaciones curriculares) y lo descargas en Word con el formato de tabla que piden en tu unidad educativa.',
+  },
+  {
+    q: '¿Para qué niveles y modalidades sirve?',
+    a: 'Educación Inicial, Primaria y Secundaria Comunitaria Productiva, además de la Modalidad de Atención Modular Multigrado (un maestro por campo de saberes con varios años de escolaridad a la vez, con rotes bimestrales).',
+  },
+  {
+    q: '¿Cuánto cuesta usar PDCFast?',
+    a: 'Crear tu cuenta es gratis y recibes 2 créditos de regalo (2 PDC completos con sus evaluaciones). Después puedes recargar créditos pagando con QR desde tu app bancaria; tu saldo no vence.',
+  },
+  {
+    q: '¿PDCFast se escribe igual que «podcast»?',
+    a: 'No: es PDCFast (PDC + Fast) y el sitio oficial es pdcfaster.com. Si Google te muestra resultados de «podcast» o «pc faster», toca la opción «Buscar en cambio pdcfaster» o escribe pdcfaster.com directamente en tu navegador.',
+  },
+]
+
 export default function Landing() {
   useEffect(() => track('landing_vista'), [])
   return (
@@ -83,8 +109,9 @@ export default function Landing() {
             Tu Plan de Desarrollo Curricular, listo en minutos
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base text-slate-600">
-            PDCFast arma tu PDC de Inicial, Primaria o Secundaria con el catálogo curricular:
-            eliges los temas, la app sugiere el plan completo y lo descargas en Word.
+            PDCFast es el generador de PDC de Bolivia: arma tu plan de Inicial, Primaria,
+            Secundaria o Modular Multigrado con el catálogo curricular — eliges los temas, la app
+            sugiere el plan completo y lo descargas en Word.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
@@ -171,6 +198,30 @@ export default function Landing() {
               </p>
             </div>
           </div>
+        </section>
+
+        {/* Preguntas frecuentes (texto indexable; espejo del FAQPage de index.html) */}
+        <section className="py-8">
+          <h2 className="mb-5 text-center text-xl font-semibold text-slate-900">
+            Preguntas frecuentes
+          </h2>
+          <div className="space-y-3">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group rounded-2xl border border-border bg-card p-4">
+                <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800 marker:content-none">
+                  <span className="mr-2 inline-block text-primary transition-transform group-open:rotate-90">
+                    ›
+                  </span>
+                  {f.q}
+                </summary>
+                <p className="mt-2 pl-5 text-sm leading-relaxed text-slate-600">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-4 text-center text-xs text-slate-400">
+            PDCFast Bolivia (también conocido como PDC Fast o pdcfaster) es el generador de Planes
+            de Desarrollo Curricular para maestras y maestros del SEP · pdcfaster.com
+          </p>
         </section>
 
         {/* Legal (incluye el aviso de no afiliación) */}
