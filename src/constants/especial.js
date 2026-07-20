@@ -23,9 +23,50 @@ export const ETIQUETA_ESPECIAL_CORTA = 'Esp.'
 export const ENCABEZADO_ESPECIAL =
   'PLAN DE DESARROLLO CURRICULAR — ÁMBITO DE EDUCACIÓN ESPECIAL'
 
-// v1: una sola área de atención; las demás (visual, auditiva, física-motora,
-// dificultades de aprendizaje, TEA, talento) entran con sus guías después.
-export const AREAS_ATENCION = ['Discapacidad Intelectual']
+// Áreas de atención habilitadas. Cada una define su INSTRUMENTO según la Guía
+// 2026: Discapacidad Intelectual → PDC trimestral por grado; Dificultades en el
+// Aprendizaje → Plan Semestral INDIVIDUAL (por estudiante, modalidad directa).
+// Las demás (visual, auditiva, física-motora, TEA, talento) entran después.
+export const AREAS_ATENCION = ['Discapacidad Intelectual', 'Dificultades en el Aprendizaje']
+
+// ── Dificultades en el Aprendizaje (Guía 2026, secc. 2.3) ────────────────────
+// Plan Semestral del Programa de Atención, modalidad directa en CEE, individual
+// (turno alterno al aula regular, máx. 1 año). El maestro prioriza SOLO las
+// filas pertinentes al PAI del estudiante; no se abordan todas a la vez.
+export const ENCABEZADO_DIFICULTADES =
+  'PLAN SEMESTRAL — PROGRAMA DE ATENCIÓN PARA ESTUDIANTES CON DIFICULTADES EN EL APRENDIZAJE'
+
+export const AREAS_DIFICULTADES = [
+  'Funciones Motoras',
+  'Funciones Cognitivas',
+  'Funciones Ejecutivas',
+  'Funciones Socioemocionales',
+  'Lectura',
+  'Escritura',
+  'Razonamiento Lógico-Verbal',
+  'Cálculo Matemático',
+]
+
+// Detalle de cada fila del cuadro oficial (ayuda en la UI).
+export const DETALLE_AREAS_DIFICULTADES = {
+  'Funciones Motoras': 'esquema corporal, motricidad fina/gruesa, lateralidad',
+  'Funciones Cognitivas': 'atención sostenida, memoria de trabajo, percepción',
+  'Funciones Ejecutivas': 'planificación, organización, inhibición, flexibilidad',
+  'Funciones Socioemocionales': 'autoestima, autorregulación, adaptabilidad',
+  Lectura: 'conciencia fonológica, decodificación, velocidad lectora',
+  Escritura: 'grafía, ortografía, estructuración de textos',
+  'Razonamiento Lógico-Verbal': 'comprensión, inferencia, secuenciación',
+  'Cálculo Matemático': 'nociones numéricas, operaciones, resolución de problemas',
+}
+
+export const SEMESTRES = [1, 2]
+
+// En el catálogo, los contenidos de Dificultades se guardan con grado='Único'
+// (el programa es individual, sin grados) y trimestre = semestre (1-2).
+export const GRADO_DIFICULTADES = 'Único'
+
+export const OBJETIVO_DIFICULTADES =
+  'Fortalecer las funciones básicas (motoras, cognitivas, ejecutivas y socioemocionales) e inducir la recuperación del rezago académico en lectura, escritura, razonamiento verbal y lógico y cálculo matemático, mediante una intervención intensiva y focalizada según el Plan de Atención Individual del estudiante.'
 
 // Niveles ("programas") del Currículo Específico para Discapacidad Intelectual
 // en modalidad directa, con sus años/grados y las áreas curriculares de cada

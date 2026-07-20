@@ -14,14 +14,17 @@ import { supabase, authReady } from './supabase.js'
  */
 export async function autoCompletarAreaEspecial({ area, grado, trimestre }) {
   await authReady
-  const { data, error } = await supabase
+  let q = supabase
     .from('cat_contenidos')
     .select('titulo, descripcion, semana_sugerida')
     .eq('nivel', 'Especial')
     .eq('area', area)
     .eq('grado', grado)
-    .eq('trimestre', trimestre)
     .order('semana_sugerida', { ascending: true, nullsFirst: false })
+  // Los programas SIN periodos (grado='Único', p. ej. el Plan Semestral de
+  // Dificultades en el Aprendizaje) usan el mismo banco todo el año.
+  if (grado !== 'Único') q = q.eq('trimestre', trimestre)
+  const { data, error } = await q
   if (error) throw error
   const temas = data ?? []
   if (temas.length === 0) return null

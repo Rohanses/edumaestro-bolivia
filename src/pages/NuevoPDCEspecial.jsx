@@ -5,6 +5,12 @@ import { usePDC } from '../hooks/usePDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import {
   AREAS_ATENCION,
+  AREAS_DIFICULTADES,
+  DETALLE_AREAS_DIFICULTADES,
+  ENCABEZADO_DIFICULTADES,
+  GRADO_DIFICULTADES,
+  OBJETIVO_DIFICULTADES,
+  SEMESTRES,
   ENCABEZADO_ESPECIAL,
   NIVEL_ESPECIAL,
   OBJETIVO_HOLISTICO_ESPECIAL,
@@ -34,6 +40,11 @@ const DATOS_INICIALES = {
   num_pdc: 1,
   gestion: String(new Date().getFullYear()),
   num_estudiantes: '',
+  semestre: 1,
+  estudiante: '',
+  fecha_nacimiento: '',
+  diagnostico: '',
+  turno: '',
   departamento: '',
   distrito: '',
   unidad_educativa: '',
@@ -130,8 +141,9 @@ export default function NuevoPDCEspecial() {
   }, [profile])
 
   const setDato = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value })
+  const esDificultades = datos.area_atencion === 'Dificultades en el Aprendizaje'
   const programa = PROGRAMAS_ESPECIAL[datos.programa]
-  const areasDelPrograma = programa?.areas ?? []
+  const areasDelPrograma = esDificultades ? AREAS_DIFICULTADES : (programa?.areas ?? [])
 
   const elegirPrograma = (p) => {
     const grados = PROGRAMAS_ESPECIAL[p]?.grados ?? []
@@ -189,7 +201,9 @@ export default function NuevoPDCEspecial() {
   const aFormatoEspecial = () => ({
     ...datos,
     objetivoHolistico: pdc.objetivoHolistico?.trim() || OBJETIVO_HOLISTICO_ESPECIAL,
-    objetivoTrimestre: pdc.objetivoTrimestre?.trim() || programa?.objetivo || '',
+    objetivoTrimestre:
+      pdc.objetivoTrimestre?.trim() ||
+      (esDificultades ? OBJETIVO_DIFICULTADES : (programa?.objetivo ?? '')),
     areas: pdc.areas,
     adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
   })
@@ -197,9 +211,11 @@ export default function NuevoPDCEspecial() {
   const construirPayloadGuardado = () => ({
     user_id: user.id,
     nivel: NIVEL_ESPECIAL,
-    area: `${datos.area_atencion} · ${datos.programa}`,
-    grado: datos.grado,
-    trimestre: Number(datos.trimestre),
+    area: esDificultades
+      ? `${datos.area_atencion} · Atención Directa`
+      : `${datos.area_atencion} · ${datos.programa}`,
+    grado: esDificultades ? GRADO_DIFICULTADES : datos.grado,
+    trimestre: Number(esDificultades ? datos.semestre : datos.trimestre),
     num_pdc: Number(datos.num_pdc),
     periodos_semana: 4,
     fecha_inicio: null,
@@ -208,7 +224,9 @@ export default function NuevoPDCEspecial() {
     unidad_educativa: datos.unidad_educativa,
     director: datos.director,
     maestro: datos.maestro,
-    objetivo_aprendizaje: pdc.objetivoTrimestre?.trim() || programa?.objetivo || '',
+    objetivo_aprendizaje:
+      pdc.objetivoTrimestre?.trim() ||
+      (esDificultades ? OBJETIVO_DIFICULTADES : (programa?.objetivo ?? '')),
     semanas: null,
     criterios: null,
     adaptaciones: pdc.adaptaciones ?? null,
@@ -304,7 +322,9 @@ export default function NuevoPDCEspecial() {
       <div className="flex items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC · Educación Especial</h1>
-          <p className="text-xs text-slate-500">{ENCABEZADO_ESPECIAL}</p>
+          <p className="text-xs text-slate-500">
+            {esDificultades ? ENCABEZADO_DIFICULTADES : ENCABEZADO_ESPECIAL}
+          </p>
         </div>
         {borradorRestaurado && (
           <button
@@ -344,48 +364,96 @@ export default function NuevoPDCEspecial() {
               <Pills
                 opciones={AREAS_ATENCION}
                 valor={datos.area_atencion}
-                onChange={(a) => setDatos({ ...datos, area_atencion: a })}
+                onChange={(a) => {
+                  setDatos({ ...datos, area_atencion: a, areas_iniciales: [] })
+                  setPdc({ ...PDC_INICIAL, adaptaciones: pdc.adaptaciones })
+                  setPdcGuardadoId(null)
+                }}
               />
               <p className="mt-1 text-xs text-slate-500">
-                Las demás áreas (visual, auditiva, física-motora, dificultades de aprendizaje,
-                TEA, talento extraordinario) se irán habilitando con sus guías curriculares.
+                {esDificultades
+                  ? 'Plan Semestral INDIVIDUAL (Guía 2026): intervención en turno alterno al aula regular, máximo un año.'
+                  : 'Las demás áreas (visual, auditiva, física-motora, TEA, talento extraordinario) se irán habilitando con sus guías curriculares.'}
               </p>
             </div>
 
-            <div>
-              <p className="text-sm font-medium text-slate-700 mb-2">
-                Nivel del currículo específico
-              </p>
-              <Pills opciones={PROGRAMAS} valor={datos.programa} onChange={elegirPrograma} />
-              {programa && (
-                <p className="mt-1 text-xs text-slate-500">
-                  {datos.programa}: {programa.edades} · {programa.grados.length}{' '}
-                  {programa.etiquetaGrado.toLowerCase()}s
-                </p>
-              )}
-            </div>
+            {!esDificultades && (
+              <>
+                <div>
+                  <p className="text-sm font-medium text-slate-700 mb-2">
+                    Nivel del currículo específico
+                  </p>
+                  <Pills opciones={PROGRAMAS} valor={datos.programa} onChange={elegirPrograma} />
+                  {programa && (
+                    <p className="mt-1 text-xs text-slate-500">
+                      {datos.programa}: {programa.edades} · {programa.grados.length}{' '}
+                      {programa.etiquetaGrado.toLowerCase()}s
+                    </p>
+                  )}
+                </div>
 
-            <div className="grid grid-cols-[1fr_auto] gap-3 items-start">
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">
-                  {programa?.etiquetaGrado ?? 'Año'} de escolaridad
-                </p>
-                <Pills
-                  opciones={programa?.grados ?? []}
-                  valor={datos.grado}
-                  onChange={(g) => setDatos({ ...datos, grado: g })}
-                />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">Trimestre</p>
-                <Pills
-                  opciones={TRIMESTRES_ESPECIAL}
-                  valor={Number(datos.trimestre)}
-                  onChange={(t) => setDatos({ ...datos, trimestre: t })}
-                  render={(t) => `${t}°`}
-                />
-              </div>
-            </div>
+                <div className="grid grid-cols-[1fr_auto] gap-3 items-start">
+                  <div>
+                    <p className="text-sm font-medium text-slate-700 mb-2">
+                      {programa?.etiquetaGrado ?? 'Año'} de escolaridad
+                    </p>
+                    <Pills
+                      opciones={programa?.grados ?? []}
+                      valor={datos.grado}
+                      onChange={(g) => setDatos({ ...datos, grado: g })}
+                    />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-slate-700 mb-2">Trimestre</p>
+                    <Pills
+                      opciones={TRIMESTRES_ESPECIAL}
+                      valor={Number(datos.trimestre)}
+                      onChange={(t) => setDatos({ ...datos, trimestre: t })}
+                      render={(t) => `${t}°`}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {esDificultades && (
+              <>
+                <div>
+                  <p className="text-sm font-medium text-slate-700 mb-2">Semestre</p>
+                  <Pills
+                    opciones={SEMESTRES}
+                    valor={Number(datos.semestre)}
+                    onChange={(s) => setDatos({ ...datos, semestre: s })}
+                    render={(s) => `${s}° semestre`}
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Input
+                    label="Nombres y apellidos del estudiante"
+                    value={datos.estudiante}
+                    onChange={setDato('estudiante')}
+                  />
+                  <Input
+                    label="Fecha de nacimiento / edad"
+                    value={datos.fecha_nacimiento}
+                    onChange={setDato('fecha_nacimiento')}
+                    placeholder="12/05/2016 · 10 años"
+                  />
+                  <Input
+                    label="Diagnóstico"
+                    value={datos.diagnostico}
+                    onChange={setDato('diagnostico')}
+                    placeholder="Dislexia / discalculia / dificultad general…"
+                  />
+                  <Input
+                    label="Turno y horario"
+                    value={datos.turno}
+                    onChange={setDato('turno')}
+                    placeholder="Tarde · lun-mie-vie 14:30-16:00"
+                  />
+                </div>
+              </>
+            )}
 
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -409,6 +477,7 @@ export default function NuevoPDCEspecial() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {areasDelPrograma.map((a) => {
                   const sel = datos.areas_iniciales.includes(a)
+                  const detalle = esDificultades ? DETALLE_AREAS_DIFICULTADES[a] : null
                   return (
                     <button
                       key={a}
@@ -419,25 +488,39 @@ export default function NuevoPDCEspecial() {
                     >
                       <span className="inline-block w-4 mr-1.5">{sel ? '✓' : '○'}</span>
                       {a}
+                      {detalle && (
+                        <span className="block pl-5 text-[11px] font-normal text-slate-400">
+                          {detalle}
+                        </span>
+                      )}
                     </button>
                   )
                 })}
               </div>
-              {datos.programa === 'Independencia Social' && (
+              {esDificultades ? (
                 <p className="mt-1 text-xs text-slate-500">
-                  Las Actividades de la Vida Diaria son transversales en este nivel: se trabajan
-                  dentro de cada área, no como área propia.
+                  Prioriza SOLO las áreas pertinentes al Plan de Atención Individual (PAI) del
+                  estudiante — la Guía 2026 indica no abordar todas a la vez.
                 </p>
+              ) : (
+                datos.programa === 'Independencia Social' && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Las Actividades de la Vida Diaria son transversales en este nivel: se trabajan
+                    dentro de cada área, no como área propia.
+                  </p>
+                )
               )}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <Input
-                label="N° de estudiantes"
-                value={datos.num_estudiantes}
-                onChange={setDato('num_estudiantes')}
-                placeholder="8"
-              />
+              {!esDificultades && (
+                <Input
+                  label="N° de estudiantes"
+                  value={datos.num_estudiantes}
+                  onChange={setDato('num_estudiantes')}
+                  placeholder="8"
+                />
+              )}
               <Input label="Gestión" value={datos.gestion} onChange={setDato('gestion')} />
               <Input
                 label="Departamento"

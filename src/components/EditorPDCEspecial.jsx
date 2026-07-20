@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { autoCompletarAreaEspecial } from '../lib/especialAutocompletar.js'
-import { OBJETIVO_HOLISTICO_ESPECIAL, PROGRAMAS_ESPECIAL } from '../constants/especial.js'
+import {
+  GRADO_DIFICULTADES,
+  OBJETIVO_DIFICULTADES,
+  OBJETIVO_HOLISTICO_ESPECIAL,
+  PROGRAMAS_ESPECIAL,
+} from '../constants/especial.js'
 import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
@@ -46,8 +51,11 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
   const [autocompletando, setAutocompletando] = useState(false)
   const [aviso, setAviso] = useState(null)
 
+  const esDificultades = datos.area_atencion === 'Dificultades en el Aprendizaje'
   const programa = PROGRAMAS_ESPECIAL[datos.programa]
   const areaActual = pdc.areas[areaActiva]
+  const periodoNum = Number(esDificultades ? datos.semestre : datos.trimestre)
+  const periodoEtiqueta = esDificultades ? 'semestre' : 'trimestre'
 
   const actualizarArea = (parcial) => {
     const nuevas = pdc.areas.map((a, i) => (i === areaActiva ? { ...a, ...parcial } : a))
@@ -68,8 +76,8 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
     try {
       const sugerido = await autoCompletarAreaEspecial({
         area: areaActual.area,
-        grado: datos.grado,
-        trimestre: Number(datos.trimestre),
+        grado: esDificultades ? GRADO_DIFICULTADES : datos.grado,
+        trimestre: periodoNum,
       })
       if (!sugerido) {
         setAviso({
@@ -88,7 +96,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
       })
       setAviso({
         tipo: 'ok',
-        texto: `Parrilla ${sobrescribir ? 'rehecha' : 'armada'} para ${areaActual.area} con el currículo específico (${datos.trimestre}° trimestre). Ajusta lo que quieras.`,
+        texto: `Parrilla ${sobrescribir ? 'rehecha' : 'armada'} para ${areaActual.area} con el catálogo del programa (${periodoNum}° ${periodoEtiqueta}). Ajusta lo que quieras.`,
       })
     } catch (e) {
       console.error('Autocompletar especial falló:', e)
@@ -127,10 +135,14 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
             <p className="text-xs uppercase tracking-wide font-semibold opacity-80">
               PDC Educación Especial · {datos.area_atencion}
             </p>
-            <h2 className="text-lg font-semibold leading-tight">{datos.programa}</h2>
+            <h2 className="text-lg font-semibold leading-tight">
+              {esDificultades ? 'Plan Semestral Individual' : datos.programa}
+            </h2>
             <p className="text-sm opacity-90">
-              {programa?.etiquetaGrado ?? 'Año'} {datos.grado} · {datos.trimestre}° trimestre ·{' '}
-              {pdc.areas.length} área{pdc.areas.length === 1 ? '' : 's'}
+              {esDificultades
+                ? `${datos.estudiante || 'Estudiante'} · ${periodoNum}° semestre`
+                : `${programa?.etiquetaGrado ?? 'Año'} ${datos.grado} · ${periodoNum}° trimestre`}{' '}
+              · {pdc.areas.length} área{pdc.areas.length === 1 ? '' : 's'}
             </p>
           </div>
           <Badge variant="amber" className="shrink-0">
@@ -161,19 +173,18 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         </div>
         <div>
           <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
-            <Icono nombre="bandera" className="h-4 w-4" /> Objetivo del {datos.trimestre}°
-            trimestre
+            <Icono nombre="bandera" className="h-4 w-4" /> Objetivo del {periodoNum}°{' '}
+            {periodoEtiqueta}
           </p>
           <textarea
             value={pdc.objetivoTrimestre ?? ''}
             onChange={(e) => onChange({ ...pdc, objetivoTrimestre: e.target.value })}
             rows={2}
-            placeholder={programa?.objetivo ?? 'Objetivo del trimestre…'}
+            placeholder={(esDificultades ? OBJETIVO_DIFICULTADES : programa?.objetivo) ?? 'Objetivo del periodo…'}
             className="w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
           <p className="mt-1 text-[11px] text-slate-400">
-            Si lo dejas vacío se usa el objetivo del nivel {datos.programa} del currículo
-            específico.
+            Si lo dejas vacío se usa el objetivo oficial del programa.
           </p>
         </div>
       </div>
@@ -192,7 +203,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
       {/* Autocompletar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/70 p-3">
         <p className="min-w-0 flex-1 text-xs text-slate-500 leading-snug">
-          Arma la parrilla de <strong>{areaActual.area}</strong> con el currículo específico de{' '}
+          Arma la parrilla de <strong>{areaActual.area}</strong> con el catálogo de{' '}
           {datos.area_atencion}.
           {tieneContenido && (
             <>
@@ -250,7 +261,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
           criterios · resultados */}
       <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
-          <Icono nombre="libro" className="h-4 w-4" /> Desarrollo del trimestre ·{' '}
+          <Icono nombre="libro" className="h-4 w-4" /> Desarrollo del {periodoEtiqueta} ·{' '}
           {areaActual.area}
         </p>
         <Campo

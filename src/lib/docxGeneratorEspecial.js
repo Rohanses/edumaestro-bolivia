@@ -12,7 +12,9 @@ import {
   WidthType,
 } from 'docx'
 import {
+  ENCABEZADO_DIFICULTADES,
   ENCABEZADO_ESPECIAL,
+  OBJETIVO_DIFICULTADES,
   OBJETIVO_HOLISTICO_ESPECIAL,
   PROGRAMAS_ESPECIAL,
 } from '../constants/especial.js'
@@ -73,6 +75,7 @@ const celdaEncabezado = (texto, width, colSpan) =>
 
 // ── I. Datos generales ───────────────────────────────────────────────────────
 function tablaDatosGenerales(d) {
+  const esDif = d.area_atencion === 'Dificultades en el Aprendizaje'
   const etiquetaGrado = PROGRAMAS_ESPECIAL[d.programa]?.etiquetaGrado ?? 'Año'
   const fila = (pares) =>
     new TableRow({
@@ -97,14 +100,31 @@ function tablaDatosGenerales(d) {
         ['Maestra/o', d.maestro],
         ['Área de atención', d.area_atencion],
       ]),
-      fila([
-        ['Nivel', d.programa],
-        [`${etiquetaGrado} de escolaridad`, d.grado],
-      ]),
-      fila([
-        ['Número de estudiantes', d.num_estudiantes],
-        ['Gestión', d.gestion],
-      ]),
+      ...(esDif
+        ? [
+            fila([
+              ['Estudiante', d.estudiante],
+              ['Fecha de nacimiento / edad', d.fecha_nacimiento],
+            ]),
+            fila([
+              ['Diagnóstico', d.diagnostico],
+              ['Turno y horario', d.turno],
+            ]),
+            fila([
+              ['Gestión', d.gestion],
+              ['Semestre', `${d.semestre}°`],
+            ]),
+          ]
+        : [
+            fila([
+              ['Nivel', d.programa],
+              [`${etiquetaGrado} de escolaridad`, d.grado],
+            ]),
+            fila([
+              ['Número de estudiantes', d.num_estudiantes],
+              ['Gestión', d.gestion],
+            ]),
+          ]),
     ],
   })
 }
@@ -206,13 +226,21 @@ const limpiar = (s) =>
  *        resultados }], adaptaciones }
  */
 export async function generarDocxEspecialBlob(d) {
+  const esDif = d.area_atencion === 'Dificultades en el Aprendizaje'
   const separador = () => parrafo('', { size: 12 })
+  const periodoNum = esDif ? d.semestre : d.trimestre
+  const periodoNombre = esDif ? 'SEMESTRE' : 'TRIMESTRE'
   const objetivoTrimestre =
-    d.objetivoTrimestre?.trim() || PROGRAMAS_ESPECIAL[d.programa]?.objetivo || ''
+    d.objetivoTrimestre?.trim() ||
+    (esDif ? OBJETIVO_DIFICULTADES : (PROGRAMAS_ESPECIAL[d.programa]?.objetivo ?? ''))
 
   const hijos = [
-    parrafo(ENCABEZADO_ESPECIAL, { bold: true, size: 24, align: AlignmentType.CENTER }),
-    parrafo(`PLAN DE DESARROLLO CURRICULAR — ${String(d.trimestre)}° TRIMESTRE`, {
+    parrafo(esDif ? ENCABEZADO_DIFICULTADES : ENCABEZADO_ESPECIAL, {
+      bold: true,
+      size: 24,
+      align: AlignmentType.CENTER,
+    }),
+    parrafo(`${esDif ? 'PLAN SEMESTRAL' : 'PLAN DE DESARROLLO CURRICULAR'} — ${String(periodoNum)}° ${periodoNombre}`, {
       bold: true,
       size: 20,
       align: AlignmentType.CENTER,
@@ -235,7 +263,7 @@ export async function generarDocxEspecialBlob(d) {
         }),
         new TableRow({
           children: [
-            celdaEncabezado(`OBJETIVO DEL ${String(d.trimestre)}° TRIMESTRE`, ANCHO_TABLA),
+            celdaEncabezado(`OBJETIVO DEL ${String(periodoNum)}° ${periodoNombre}`, ANCHO_TABLA),
           ],
         }),
         new TableRow({
@@ -249,22 +277,29 @@ export async function generarDocxEspecialBlob(d) {
     tablaAdaptaciones(d.adaptaciones),
     separador(),
     separador(),
+    ...(esDif
+      ? [
+          parrafo(
+            'CONCLUSIÓN — EVALUACIÓN DEL ESTADO FINAL: al concluir el proceso se emite un informe fundamentando uno de los estados: no incorporado, retiro o abandono, prosigue o concluido.',
+            { italics: true, size: 16 },
+          ),
+          separador(),
+        ]
+      : []),
     new Table({
       width: { size: ANCHO_TABLA, type: WidthType.DXA },
       rows: [
         new TableRow({
-          children: [
-            celdaTexto('FIRMA DEL MAESTRO', {
-              width: 5233,
-              align: AlignmentType.CENTER,
-              bold: true,
-            }),
-            celdaTexto('FIRMA DEL DIRECTOR', {
-              width: 5233,
-              align: AlignmentType.CENTER,
-              bold: true,
-            }),
-          ],
+          children: esDif
+            ? [
+                celdaTexto('FIRMA DEL MAESTRO', { width: 3489, align: AlignmentType.CENTER, bold: true }),
+                celdaTexto('FIRMA DEL PADRE DE FAMILIA', { width: 3489, align: AlignmentType.CENTER, bold: true }),
+                celdaTexto('FIRMA DEL DIRECTOR', { width: 3488, align: AlignmentType.CENTER, bold: true }),
+              ]
+            : [
+                celdaTexto('FIRMA DEL MAESTRO', { width: 5233, align: AlignmentType.CENTER, bold: true }),
+                celdaTexto('FIRMA DEL DIRECTOR', { width: 5233, align: AlignmentType.CENTER, bold: true }),
+              ],
         }),
       ],
     }),
@@ -286,7 +321,9 @@ export async function generarDocxEspecialBlob(d) {
   })
 
   const blob = await Packer.toBlob(doc)
-  const nombre = `PDC_Especial_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
+  const nombre = esDif
+    ? `Plan_Semestral_Dificultades_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
+    : `PDC_Especial_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
   return { blob, nombre }
 }
 
