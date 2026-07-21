@@ -34,6 +34,7 @@ export const AREAS_ATENCION = [
   'Discapacidad Visual',
   'Discapacidad Auditiva',
   'Discapacidad Física Motora',
+  'Educación Técnica Tecnológica Productiva',
 ]
 
 // ── Dificultades en el Aprendizaje (Guía 2026, secc. 2.3) ────────────────────
@@ -320,6 +321,155 @@ export const PROGRAMAS_FISICA = {
   },
 }
 
+// ── Educación Técnica Tecnológica Productiva (Guía 2026, secc. 1.6 +
+// Lineamientos de Formación Técnica Tecnológica Productiva 2023) ─────────────
+// Instrumentos MODULARES: el maestro presenta el PLAN SEMESTRAL MODULAR
+// (resumen del semestre: [Módulos · Objetivo holístico del módulo · Contenidos
+// del módulo · Productos del módulo]) y DOS PLANES MODULARES por semestre
+// (detalle de cada módulo: [Contenidos · Orientaciones metodológicas ·
+// Recursos · Criterios de evaluación · Producto]).
+// Carga horaria: 1.000 h por gestión = 2 semestres de 500 h, cada uno con 2
+// módulos de 250 h. El catálogo se guarda con área = MÓDULO y
+// eje_articulador = programa.
+export const ENCABEZADO_TECNICA =
+  'EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA — PLANIFICACIÓN MODULAR'
+
+// Especialidades frecuentes en los Centros de Educación Especial (el maestro
+// puede escribir otra: la especialidad acreditada varía por CEE).
+export const ESPECIALIDADES_TECNICA = [
+  'Repostería y panadería',
+  'Corte y confección',
+  'Carpintería',
+  'Agropecuaria',
+  'Computación',
+  'Belleza y peluquería',
+  'Artesanía y manualidades',
+  'Gastronomía',
+]
+
+export const PROGRAMAS_TECNICA = {
+  'Orientación Vocacional': {
+    horas: '1.000 h/gestión · 4 módulos de 250 h (2 por semestre)',
+    objetivo:
+      'Desarrollar habilidades personales y sociales y aptitudes técnicas, a través de estrategias metodológicas y prácticas que permitan fortalecer la capacidad y potencialidad en la formación integral de las y los estudiantes con discapacidad intelectual, para identificar la orientación vocacional y proyectar el aprestamiento a la Educación Técnica Tecnológica Productiva.',
+    modulos: [
+      {
+        nombre: 'Autoconocimiento, intereses y habilidades personales',
+        semestre: 1,
+        objetivo:
+          'Desarrollamos el autoconocimiento de las y los estudiantes mediante el reconocimiento de sus intereses, habilidades y potencialidades, valorando sus capacidades personales, para orientar con seguridad su proyecto vocacional.',
+        producto: 'Perfil personal de intereses y habilidades de cada estudiante.',
+      },
+      {
+        nombre: 'Exploración de oficios y áreas ocupacionales',
+        semestre: 1,
+        objetivo:
+          'Exploramos los oficios y áreas ocupacionales del contexto mediante visitas, demostraciones y prácticas vivenciales, asumiendo actitudes de respeto por el trabajo, para ampliar las opciones vocacionales de las y los estudiantes.',
+        producto: 'Muestrario de oficios explorados con el registro de las preferencias.',
+      },
+      {
+        nombre: 'Habilidades sociales y hábitos de trabajo',
+        semestre: 2,
+        objetivo:
+          'Fortalecemos las habilidades sociales y los hábitos de trabajo mediante actividades prácticas y cooperativas, practicando la responsabilidad y la puntualidad, para favorecer el desempeño laboral futuro de las y los estudiantes.',
+        producto: 'Registro de desempeño en hábitos laborales y trabajo en equipo.',
+      },
+      {
+        nombre: 'Aptitudes técnicas y elección vocacional',
+        semestre: 2,
+        objetivo:
+          'Identificamos las aptitudes técnicas de las y los estudiantes mediante prácticas exploratorias en las especialidades del Centro, valorando sus logros y esfuerzos, para concretar la elección de la especialidad técnica.',
+        producto: 'Informe de orientación vocacional con la especialidad elegida.',
+      },
+    ],
+  },
+  'Aprestamiento a la Formación Técnica': {
+    horas: '1.000 h/gestión · 4 módulos de 250 h (2 por semestre)',
+    objetivo:
+      'Fortalecer y concretizar capacidades y destrezas prácticas de la especialidad, a través del desarrollo de habilidades prácticas, cognitivas y productivas con la aplicación de materiales y herramientas de trabajo, que permitan la preparación de su aprestamiento a la formación técnica tecnológica para producir y contribuir a la economía personal y familiar.',
+    modulos: [
+      {
+        nombre: 'Seguridad, higiene y organización del espacio de trabajo',
+        semestre: 1,
+        objetivo:
+          'Desarrollamos prácticas de seguridad, higiene y organización en el taller mediante el uso correcto del espacio y los implementos de protección, asumiendo el cuidado de sí mismo y de los demás, para trabajar en condiciones seguras.',
+        producto: 'Taller organizado y señalizado con las normas de seguridad aplicadas.',
+      },
+      {
+        nombre: 'Manejo de herramientas y materiales básicos',
+        semestre: 1,
+        objetivo:
+          'Desarrollamos el manejo de las herramientas y materiales básicos de la especialidad mediante prácticas guiadas con adaptaciones, valorando el cuidado de los instrumentos, para adquirir destrezas técnicas fundamentales.',
+        producto: 'Muestrario de piezas elaboradas con las herramientas básicas.',
+      },
+      {
+        nombre: 'Destrezas prácticas y procesos productivos sencillos',
+        semestre: 2,
+        objetivo:
+          'Fortalecemos las destrezas prácticas de las y los estudiantes mediante la ejecución de procesos productivos sencillos y secuenciados, practicando la constancia en el trabajo, para elaborar productos con progresiva autonomía.',
+        producto: 'Productos sencillos elaborados por las y los estudiantes.',
+      },
+      {
+        nombre: 'Hábitos laborales y calidad del producto',
+        semestre: 2,
+        objetivo:
+          'Consolidamos los hábitos laborales y el sentido de calidad mediante la revisión y mejora de los productos elaborados, asumiendo responsabilidad y compromiso, para acceder a la formación técnica de la especialidad.',
+        producto: 'Productos terminados con su ficha de control de calidad.',
+      },
+    ],
+  },
+  'Especialidad Técnica Tecnológica Productiva': {
+    horas: '1.000 h/gestión · 4 módulos de 250 h (2 por semestre)',
+    conEspecialidad: true,
+    objetivo:
+      'Desarrollar conocimientos teórico-prácticos de la especialidad técnica acreditada, con las adaptaciones curriculares y metodológicas necesarias, para que las y los estudiantes con discapacidad logren una vida activa, productiva y satisfactoria con niveles progresivos de autonomía e inclusión sociolaboral.',
+    modulos: [
+      {
+        nombre: 'Fundamentos de la especialidad y normas de seguridad',
+        semestre: 1,
+        objetivo:
+          'Desarrollamos los fundamentos teórico-prácticos de la especialidad mediante el reconocimiento de sus procesos, herramientas y normas de seguridad, asumiendo el cuidado personal y colectivo, para iniciar la formación técnica con bases sólidas.',
+        producto: 'Portafolio de fundamentos de la especialidad con las normas de seguridad.',
+      },
+      {
+        nombre: 'Técnicas y procesos básicos de la especialidad',
+        semestre: 1,
+        objetivo:
+          'Aplicamos las técnicas y procesos básicos de la especialidad mediante prácticas graduadas con adaptaciones, valorando la precisión y el orden en el trabajo, para elaborar productos de calidad creciente.',
+        producto: 'Piezas o servicios elaborados aplicando las técnicas básicas.',
+      },
+      {
+        nombre: 'Producción y control de calidad',
+        semestre: 2,
+        objetivo:
+          'Desarrollamos procesos de producción con control de calidad mediante la planificación y ejecución de series de productos, practicando la responsabilidad y el trabajo cooperativo, para responder a las necesidades del contexto.',
+        producto: 'Serie de productos terminados con su registro de control de calidad.',
+      },
+      {
+        nombre: 'Emprendimiento, costos y comercialización',
+        semestre: 2,
+        objetivo:
+          'Desarrollamos capacidades de emprendimiento mediante el cálculo de costos, la promoción y la comercialización de los productos, asumiendo iniciativa y compromiso, para contribuir a la economía personal, familiar y comunitaria.',
+        producto: 'Plan de emprendimiento con costos y feria de comercialización.',
+      },
+    ],
+  },
+}
+
+// Nombres de los módulos de un programa (opcionalmente filtrados por semestre:
+// los módulos 1-2 son del primer semestre y los 3-4 del segundo).
+export const modulosDePrograma = (programa, semestre = null) => {
+  const mods = PROGRAMAS_TECNICA[programa]?.modulos ?? []
+  const filtrados = semestre ? mods.filter((m) => m.semestre === Number(semestre)) : mods
+  return filtrados.map((m) => m.nombre)
+}
+
+export const moduloPorNombre = (programa, nombre) =>
+  (PROGRAMAS_TECNICA[programa]?.modulos ?? []).find((m) => m.nombre === nombre) ?? null
+
+export const OBJETIVO_HOLISTICO_TECNICA =
+  'Desarrollamos conocimientos teórico-prácticos y capacidades productivas de las y los estudiantes con discapacidad, mediante procesos formativos modulares en una especialidad técnica con las adaptaciones curriculares y metodológicas necesarias, promoviendo el trabajo digno, la autonomía y la inclusión sociolaboral, para contribuir a la economía personal, familiar y comunitaria en el marco del Modelo Educativo Sociocomunitario Productivo.'
+
 export const OBJETIVO_HOLISTICO_FISICA =
   'Desarrollamos capacidades, potencialidades y funciones remanentes de las y los estudiantes con discapacidad física motora, mediante una atención educativa integral con adaptaciones ergonómicas, metodológicas y de acceso, la aplicación de sistemas aumentativos y alternativos de comunicación y el trabajo articulado con la familia y el equipo multidisciplinario, para promover su máxima autonomía, participación e inclusión en el marco del Modelo Educativo Sociocomunitario Productivo.'
 
@@ -406,6 +556,23 @@ export const CONFIG_ATENCION = {
     conAdaptaciones: false,
     objetivoAnual: OBJETIVO_HOLISTICO_FISICA,
     nota: 'PDC Semestralizado (Guía 2026): modalidad individual (un estudiante) o grupal (varios, con adaptaciones por estudiante). Atención integral con adaptaciones ergonómicas y SAACs.',
+  },
+  'Educación Técnica Tecnológica Productiva': {
+    instrumento: 'plan-modular-semestral',
+    encabezado: ENCABEZADO_TECNICA,
+    titulo: 'Plan Semestral Modular',
+    etiquetaProgramas: 'Programa de formación técnica',
+    etiquetaAreas: 'Módulos del semestre',
+    periodo: 'semestre',
+    periodos: SEMESTRES,
+    programas: PROGRAMAS_TECNICA,
+    grado: 'Único',
+    ejePorPrograma: true, // el banco se guarda con área = módulo y eje = programa
+    modulosPorSemestre: true, // los módulos 1-2 son del 1er semestre y 3-4 del 2°
+    individual: false, // planificación grupal (número de estudiantes)
+    conAdaptaciones: false, // el formato modular oficial no lleva sección de adaptaciones
+    objetivoAnual: OBJETIVO_HOLISTICO_TECNICA,
+    nota: 'Planificación modular (Guía 2026): 1.000 h por gestión en 2 semestres de 500 h, con 2 módulos de 250 h cada uno. Se genera el Plan Semestral Modular y el Plan Modular de cada módulo.',
   },
 }
 

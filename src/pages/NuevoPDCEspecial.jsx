@@ -5,9 +5,11 @@ import { usePDC } from '../hooks/usePDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import {
   AREAS_ATENCION,
+  ESPECIALIDADES_TECNICA,
   GRADOS_DISCAPACIDAD_VISUAL,
   NIVEL_ESPECIAL,
   configAtencion,
+  modulosDePrograma,
   resolverModalidad,
 } from '../constants/especial.js'
 import EditorPDCEspecial, { areaEspecialVacia } from '../components/EditorPDCEspecial.jsx'
@@ -39,6 +41,7 @@ const DATOS_INICIALES = {
   turno: '',
   grado_visual: GRADOS_DISCAPACIDAD_VISUAL[0],
   modalidad: 'Individual',
+  especialidad: '',
   horas_mensuales: '',
   departamento: '',
   distrito: '',
@@ -141,8 +144,13 @@ export default function NuevoPDCEspecial() {
   const cfg = configAtencion(datos.area_atencion)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
   const { individual, conAdaptaciones } = resolverModalidad(cfg, datos.modalidad)
+  const esModular = cfg.instrumento === 'plan-modular-semestral'
   const programa = cfg.programas?.[datos.programa]
-  const areasDelPrograma = cfg.areas ?? programa?.areas ?? []
+  // En la planificación modular las «áreas» son los MÓDULOS del semestre
+  // elegido (1-2 en el primer semestre, 3-4 en el segundo).
+  const areasDelPrograma = esModular
+    ? modulosDePrograma(datos.programa, datos.semestre)
+    : (cfg.areas ?? programa?.areas ?? [])
   const objetivoPeriodoOficial = cfg.objetivoPeriodo ?? programa?.objetivo ?? ''
   const periodoNum = Number(cfg.periodo === 'semestre' ? datos.semestre : datos.trimestre)
 
@@ -444,9 +452,22 @@ export default function NuevoPDCEspecial() {
                 <Pills
                   opciones={cfg.periodos}
                   valor={Number(datos.semestre)}
-                  onChange={(s) => setDatos({ ...datos, semestre: s })}
+                  onChange={(s) =>
+                    // Al cambiar de semestre en la planificación modular cambian
+                    // los módulos disponibles, así que se limpia la selección.
+                    setDatos({
+                      ...datos,
+                      semestre: s,
+                      ...(esModular ? { areas_iniciales: [] } : {}),
+                    })
+                  }
                   render={(s) => `${s}° semestre`}
                 />
+                {esModular && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Cada semestre son 500 horas divididas en 2 módulos de 250 horas.
+                  </p>
+                )}
               </div>
             )}
 
@@ -507,6 +528,30 @@ export default function NuevoPDCEspecial() {
               </div>
             )}
 
+            {programa?.conEspecialidad && (
+              <div>
+                <p className="text-sm font-medium text-slate-700 mb-2">
+                  Especialidad técnica acreditada del Centro
+                </p>
+                <Input
+                  label=""
+                  value={datos.especialidad}
+                  onChange={setDato('especialidad')}
+                  placeholder="Repostería y panadería"
+                  list="especialidades-tecnica"
+                />
+                <datalist id="especialidades-tecnica">
+                  {ESPECIALIDADES_TECNICA.map((e) => (
+                    <option key={e} value={e} />
+                  ))}
+                </datalist>
+                <p className="mt-1 text-xs text-slate-500">
+                  Escribe la especialidad que oferta tu Centro (la lista sugiere las más
+                  frecuentes).
+                </p>
+              </div>
+            )}
+
             {esEtapas && (
               <div>
                 <p className="text-sm font-medium text-slate-700 mb-2">
@@ -529,7 +574,7 @@ export default function NuevoPDCEspecial() {
                 <p className="text-sm font-medium text-slate-700">
                   {cfg.seleccionUnica
                     ? 'Área de aprendizaje de este plan (elige una)'
-                    : 'Áreas curriculares de este PDC'}
+                    : (cfg.etiquetaAreas ?? 'Áreas curriculares de este PDC')}
                 </p>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-500">
@@ -582,6 +627,12 @@ export default function NuevoPDCEspecial() {
                 <p className="mt-1 text-xs text-slate-500">
                   El Plan Pedagógico Individual es por Área – Programa: un plan por área de
                   aprendizaje y por estudiante.
+                </p>
+              )}
+              {esModular && (
+                <p className="mt-1 text-xs text-slate-500">
+                  La Guía 2026 pide presentar el Plan Semestral Modular y las DOS
+                  planificaciones modulares del semestre: marca ambos módulos.
                 </p>
               )}
               {cfg.instrumento === 'pdc-trimestral' &&

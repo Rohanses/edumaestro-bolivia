@@ -125,6 +125,18 @@ function tablaDatosGenerales(d, cfg) {
   filasInstrumento['plan-anual-trimestralizado'] = filasInstrumento['pdc-trimestral']
   // El PDC Semestralizado de Física Motora cambia según la modalidad: individual
   // (datos del estudiante) o grupal (programa + n° de estudiantes).
+  // Planificación modular de Educación Técnica: programa, especialidad (si la
+  // hay) y número de estudiantes.
+  filasInstrumento['plan-modular-semestral'] = [
+    fila([
+      ['Programa', d.programa],
+      ['Especialidad', d.especialidad || 'No corresponde'],
+    ]),
+    fila([
+      ['Número de estudiantes', d.num_estudiantes],
+      ['Gestión', d.gestion],
+    ]),
+  ]
   filasInstrumento['pdc-semestral'] =
     d.modalidad === 'Grupal'
       ? [
@@ -268,6 +280,62 @@ function tablaPAT(areas) {
   })
 }
 
+// ── Planificación modular (Educación Técnica, Guía 2026 1.6.3.5) ────────────
+// 1) PLAN SEMESTRAL MODULAR: resumen del semestre con sus módulos.
+function tablaSemestralModular(areas) {
+  const ANCHOS = [2200, 2800, 3166, 2300] // = 10466
+  const encabezados = [
+    'MÓDULOS',
+    'OBJETIVO HOLÍSTICO DEL MÓDULO',
+    'CONTENIDOS DEL MÓDULO',
+    'PRODUCTOS DEL MÓDULO',
+  ]
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    rows: [
+      new TableRow({ children: encabezados.map((t, i) => celdaEncabezado(t, ANCHOS[i])) }),
+      ...areas.map(
+        (a) =>
+          new TableRow({
+            children: [
+              celdaTexto(a.area, { width: ANCHOS[0], bold: true, fill: GRIS }),
+              celdaTexto(a.objetivoHolistico || '', { width: ANCHOS[1] }),
+              celdaTexto(a.contenidos || '', { width: ANCHOS[2] }),
+              celdaTexto(a.producto || '', { width: ANCHOS[3] }),
+            ],
+          }),
+      ),
+    ],
+  })
+}
+
+// 2) PLAN MODULAR: el detalle de UN módulo (el maestro presenta dos por semestre).
+function tablaPlanModular(a) {
+  const ANCHOS = [2400, 2800, 1800, 2000, 1466] // = 10466
+  const encabezados = [
+    'CONTENIDOS',
+    'ORIENTACIONES METODOLÓGICAS',
+    'RECURSOS',
+    'CRITERIOS DE EVALUACIÓN',
+    'PRODUCTO',
+  ]
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    rows: [
+      new TableRow({ children: encabezados.map((t, i) => celdaEncabezado(t, ANCHOS[i])) }),
+      new TableRow({
+        children: [
+          celdaTexto(a.contenidos || '', { width: ANCHOS[0] }),
+          celdaTexto(a.estrategias || '', { width: ANCHOS[1] }),
+          celdaTexto(a.materiales || '', { width: ANCHOS[2] }),
+          celdaTexto(a.criterios || '', { width: ANCHOS[3] }),
+          celdaTexto(a.producto || '', { width: ANCHOS[4] }),
+        ],
+      }),
+    ],
+  })
+}
+
 // ── Estrategias metodológicas por etapa (Discapacidad Visual, 1.3.1.4) ───────
 function tablaEtapas(etapas) {
   const ANCHOS = [700, 2100, 1900, 1200, 2900, 1666] // = 10466
@@ -375,6 +443,7 @@ export async function generarDocxEspecialBlob(d) {
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
   const esPAT = cfg.instrumento === 'plan-anual-trimestralizado'
   const esSemestral = cfg.instrumento === 'pdc-semestral'
+  const esModular = cfg.instrumento === 'plan-modular-semestral'
   const esDif = cfg.instrumento === 'plan-semestral-individual'
   const { conAdaptaciones } = resolverModalidad(cfg, d.modalidad)
   const separador = () => parrafo('', { size: 12 })
@@ -391,9 +460,11 @@ export async function generarDocxEspecialBlob(d) {
     ? 'PLAN PEDAGÓGICO INDIVIDUAL'
     : esPAT || esSemestral
       ? ''
-      : esDif
-        ? 'PLAN SEMESTRAL'
-        : 'PLAN DE DESARROLLO CURRICULAR'
+      : esModular
+        ? 'PLAN SEMESTRAL MODULAR'
+        : esDif
+          ? 'PLAN SEMESTRAL'
+          : 'PLAN DE DESARROLLO CURRICULAR'
   const sufijoModalidad = esSemestral ? ` · MODALIDAD ${String(d.modalidad || 'Individual').toUpperCase()}` : ''
   const linea2 = subtitulo
     ? `${subtitulo} — ${String(periodoNum)}° ${periodoNombre}${sufijoModalidad}`
@@ -443,7 +514,22 @@ export async function generarDocxEspecialBlob(d) {
         ]
       : esPAT
         ? [tablaPAT(d.areas ?? [])]
-        : [tablaDesarrollo(d.areas ?? [])]),
+        : esModular
+          ? [
+              // Resumen del semestre y, a continuación, el Plan Modular de cada
+              // módulo (la Guía pide dos planificaciones modulares por semestre).
+              tablaSemestralModular(d.areas ?? []),
+              ...(d.areas ?? []).flatMap((a) => [
+                separador(),
+                parrafo(`PLAN MODULAR — ${a.area} (250 horas)`, { bold: true, size: 20 }),
+                parrafo(`OBJETIVO HOLÍSTICO DEL MÓDULO: ${a.objetivoHolistico || ''}`, {
+                  size: 17,
+                }),
+                separador(),
+                tablaPlanModular(a),
+              ]),
+            ]
+          : [tablaDesarrollo(d.areas ?? [])]),
     ...(conAdaptaciones ? [separador(), tablaAdaptaciones(d.adaptaciones)] : []),
     separador(),
     separador(),
@@ -495,7 +581,9 @@ export async function generarDocxEspecialBlob(d) {
     ? `Plan_Pedagogico_Visual_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
     : esPAT
       ? `PAT_Auditiva_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
-      : esSemestral
+      : esModular
+        ? `Plan_Modular_${limpiar(d.especialidad || d.programa)}_S${d.semestre ?? 1}.docx`
+        : esSemestral
         ? `PDC_Fisica_${limpiar(d.modalidad || 'Individual')}_${limpiar(d.programa)}_S${d.semestre ?? 1}.docx`
         : esDif
           ? `Plan_Semestral_Dificultades_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`

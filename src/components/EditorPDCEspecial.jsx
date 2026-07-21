@@ -4,7 +4,7 @@ import {
   autoCompletarAreaEspecial,
   autoCompletarEtapasVisual,
 } from '../lib/especialAutocompletar.js'
-import { configAtencion, resolverModalidad } from '../constants/especial.js'
+import { configAtencion, moduloPorNombre, resolverModalidad } from '../constants/especial.js'
 import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
@@ -30,6 +30,16 @@ export const areaEspecialVacia = (area, instrumento) =>
           contenidos: '', // contenidos y ejes articuladores (uno por línea)
           objetivoHolistico: '', // objetivo holístico del área en el trimestre
           actividades: '',
+        }
+      : instrumento === 'plan-modular-semestral'
+      ? {
+          area, // nombre del MÓDULO
+          objetivoHolistico: '', // objetivo holístico del módulo
+          contenidos: '', // contenidos del módulo
+          estrategias: '', // orientaciones metodológicas
+          materiales: '', // recursos
+          criterios: '', // criterios de evaluación
+          producto: '', // producto del módulo
         }
       : {
           area,
@@ -77,6 +87,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
   const cfg = configAtencion(datos.area_atencion)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
   const esPAT = cfg.instrumento === 'plan-anual-trimestralizado'
+  const esModular = cfg.instrumento === 'plan-modular-semestral'
   const { individual, conAdaptaciones } = resolverModalidad(cfg, datos.modalidad)
   const programa = cfg.programas?.[datos.programa]
   const objetivoPeriodoOficial = cfg.objetivoPeriodo ?? programa?.objetivo ?? ''
@@ -112,7 +123,8 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         ? ['contenidos', 'objetivoHolistico', 'actividades'].some((c) => areaActual[c]?.trim())
         : ['contenidos', 'estrategias', 'materiales', 'criterios'].some((c) =>
             areaActual[c]?.trim(),
-          ))
+          ) ||
+          (esModular && ['objetivoHolistico', 'producto'].some((c) => areaActual[c]?.trim())))
 
   const onAutocompletar = async (sobrescribir = false) => {
     if (!areaActual || autocompletando) return
@@ -174,8 +186,12 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         grado: cfg.grado ?? datos.grado,
         trimestre: periodoNum,
         // Física Motora: banco por programa (eje) y semestral (semana 1-2 / 3-4).
+        // Técnica: el módulo ya define el semestre, no se filtra por semana.
         eje: cfg.ejePorPrograma ? datos.programa : '',
-        semestre: cfg.periodo === 'semestre' && cfg.ejePorPrograma ? periodoNum : null,
+        semestre:
+          cfg.periodo === 'semestre' && cfg.ejePorPrograma && !cfg.modulosPorSemestre
+            ? periodoNum
+            : null,
       })
       if (!sugerido) {
         setAviso({
@@ -186,11 +202,20 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         return
       }
       const conservar = (previo, sug) => (!sobrescribir && previo?.trim() ? previo : (sug ?? ''))
+      // En la planificación modular el objetivo holístico y el producto del
+      // módulo vienen del programa oficial (constants), no del catálogo.
+      const mod = esModular ? moduloPorNombre(datos.programa, areaActual.area) : null
       actualizarArea({
         contenidos: conservar(areaActual.contenidos, sugerido.contenidos),
         estrategias: conservar(areaActual.estrategias, sugerido.estrategias),
         materiales: conservar(areaActual.materiales, sugerido.materiales),
         criterios: conservar(areaActual.criterios, sugerido.criterios),
+        ...(mod
+          ? {
+              objetivoHolistico: conservar(areaActual.objetivoHolistico, mod.objetivo),
+              producto: conservar(areaActual.producto, mod.producto),
+            }
+          : {}),
       })
       setAviso({
         tipo: 'ok',
@@ -213,7 +238,9 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
     }
     const celdas = esPAT
       ? [a.contenidos, a.objetivoHolistico, a.actividades]
-      : [a.contenidos, a.estrategias, a.materiales, a.criterios]
+      : esModular
+        ? [a.objetivoHolistico, a.contenidos, a.estrategias, a.materiales, a.criterios, a.producto]
+        : [a.contenidos, a.estrategias, a.materiales, a.criterios]
     const llenas = celdas.filter((c) => c?.trim()).length
     return Math.round((llenas / celdas.length) * 100)
   }
@@ -252,7 +279,9 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
               {individual
                 ? `${datos.estudiante || 'Estudiante'} · ${periodoNum}° ${periodoEtiqueta}`
                 : `${programa?.etiquetaGrado ? `${programa.etiquetaGrado} ${datos.grado} · ` : ''}${periodoNum}° ${periodoEtiqueta}`}{' '}
-              · {pdc.areas.length} área{pdc.areas.length === 1 ? '' : 's'}
+              · {pdc.areas.length} {esModular ? 'módulo' : 'área'}
+              {pdc.areas.length === 1 ? '' : 's'}
+              {esModular && datos.especialidad ? ` · ${datos.especialidad}` : ''}
             </p>
           </div>
           <Badge variant="amber" className="shrink-0">
@@ -304,7 +333,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         areas={pdc.areas.map((a) => a.area)}
         activa={areaActiva}
         onCambiar={setAreaActiva}
-        nombreSingular="Área"
+        nombreSingular={esModular ? 'Módulo' : 'Área'}
         completadas={pdc.areas
           .map((a, i) => (progresoArea(a) === 100 ? i : null))
           .filter((x) => x !== null)}
@@ -313,7 +342,13 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
       {/* Autocompletar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/70 p-3">
         <p className="min-w-0 flex-1 text-xs text-slate-500 leading-snug">
-          {esEtapas ? 'Arma las etapas de ' : esPAT ? 'Arma la fila de ' : 'Arma la parrilla de '}
+          {esEtapas
+            ? 'Arma las etapas de '
+            : esPAT
+              ? 'Arma la fila de '
+              : esModular
+                ? 'Arma el módulo '
+                : 'Arma la parrilla de '}
           <strong>{areaActual.area}</strong>{' '}
           {esPAT
             ? areaActual.area === cfg.areaEspecifica
@@ -440,6 +475,61 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
           >
             + Añadir etapa
           </button>
+        </div>
+      ) : esModular ? (
+        /* Plan Modular (Guía 2026, 1.6.3.5.2): objetivo holístico del módulo +
+           [contenidos · orientaciones metodológicas · recursos · criterios de
+           evaluación · producto] */
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+          <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+            <Icono nombre="libro" className="h-4 w-4" /> Módulo · {areaActual.area}
+            <span className="normal-case font-normal text-slate-400">· 250 horas</span>
+          </p>
+          <Campo
+            etiqueta="Objetivo holístico del módulo"
+            ayuda="en primera persona del plural"
+            value={areaActual.objetivoHolistico}
+            onChange={(v) => actualizarArea({ objetivoHolistico: v })}
+            rows={3}
+            placeholder="Desarrollamos…"
+          />
+          <Campo
+            etiqueta="Contenidos del módulo"
+            ayuda="uno por línea"
+            value={areaActual.contenidos}
+            onChange={(v) => actualizarArea({ contenidos: v })}
+            rows={5}
+          />
+          <Campo
+            etiqueta="Orientaciones metodológicas"
+            ayuda="cómo se desarrolla el módulo"
+            value={areaActual.estrategias}
+            onChange={(v) => actualizarArea({ estrategias: v })}
+            rows={5}
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Campo
+              etiqueta="Recursos"
+              ayuda="materiales, herramientas e insumos"
+              value={areaActual.materiales}
+              onChange={(v) => actualizarArea({ materiales: v })}
+              rows={4}
+            />
+            <Campo
+              etiqueta="Criterios de evaluación"
+              ayuda="Ser · Saber · Hacer"
+              value={areaActual.criterios}
+              onChange={(v) => actualizarArea({ criterios: v })}
+              rows={4}
+            />
+          </div>
+          <Campo
+            etiqueta="Producto del módulo"
+            ayuda="lo que las y los estudiantes elaboran o logran al concluir"
+            value={areaActual.producto}
+            onChange={(v) => actualizarArea({ producto: v })}
+            rows={2}
+          />
         </div>
       ) : esPAT ? (
         /* Fila del área en el Plan Anual Trimestralizado (Guía 2026, 1.4.1.2):
