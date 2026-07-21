@@ -100,7 +100,6 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
     nivel: datos.nivel,
     area: areaActual?.area,
     grado: datos.grado,
-    zona: datos.zona,
   })
   const periodosArea = areaActual?.periodos ?? cargaOficial ?? datos.periodos_semana
   // Temas del plan: los contenidos elegidos por el docente (si los hay) o, como

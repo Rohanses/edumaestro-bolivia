@@ -2,11 +2,13 @@
  * Carga horaria oficial SEP/MESCP en horas (= períodos) por SEMANA.
  * Fuente: documentos oficiales (horas mensuales / 4). Ver memoria reference-carga-horaria.
  *
- * `cargaHorariaSemanal({ nivel, area, grado, zona })` devuelve el nº de períodos/semana
+ * `cargaHorariaSemanal({ nivel, area, grado })` devuelve el nº de períodos/semana
  * para el contexto, o null si no se puede determinar (el docente lo pone a mano).
  *
  * Notas de mapeo (decisiones del usuario, 2026-06-27):
- *  - Inicial: carga INTEGRADA por zona (urbana 22 / rural 25), no por campo → se usa ese total.
+ *  - Inicial: carga INTEGRADA (no por campo) = 25 h/sem. La RM 0001/2026 Art. 7.a fija
+ *    5 horas pedagógicas diarias SIN distinguir zona urbana o rural (antes la app usaba
+ *    urbana 22 / rural 25; alineado a la norma el 2026-07-21).
  *  - "Comunicación y Lenguajes" toma el valor oficial agrupado; "Lengua Originaria" se trata
  *    como "otra área" (2). Igual criterio para Lengua Extranjera.
  *  - Técnica Tecnológica (General/Especializada) se mapea por curso: 4 (1°-2°), 8 (3°-4°), 12 (5°-6°).
@@ -53,9 +55,12 @@ function cargaSecundaria(area, g) {
   }
 }
 
-export function cargaHorariaSemanal({ nivel, area, grado, zona } = {}) {
+// Inicial: 5 horas pedagógicas al día × 5 días (RM 0001/2026, Art. 7.a).
+export const CARGA_INICIAL = 25
+
+export function cargaHorariaSemanal({ nivel, area, grado } = {}) {
   const g = gradoNum(grado)
-  if (nivel === 'Inicial') return zona === 'rural' ? 25 : 22 // integrada por zona
+  if (nivel === 'Inicial') return CARGA_INICIAL // integrada, igual en zona urbana y rural
   if (nivel === 'Primaria') return cargaPrimaria(area, g)
   if (nivel === 'Secundaria') return cargaSecundaria(area, g)
   return null

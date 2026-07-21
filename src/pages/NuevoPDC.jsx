@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { areaAFormato } from '../lib/pdcFormato.js'
+import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
 import {
   OBJETIVOS_HOLISTICOS,
   AREAS_POR_NIVEL,
@@ -80,7 +81,9 @@ const DATOS_INICIALES = {
   paralelo: '', // A/B/C… — solo para el documento, no para el catálogo
   trimestre: 1,
   num_pdc: 1,
-  zona: 'urbana', // 'urbana' | 'rural' — define la carga horaria integrada en Inicial
+  // `zona` se conserva por compatibilidad con borradores y PDC ya guardados; desde
+  // 2026-07-21 no afecta la carga horaria de Inicial (25 h/sem en ambas zonas).
+  zona: 'urbana',
   periodos_semana: 4,
   fecha_inicio: '',
   fecha_fin: '',
@@ -615,17 +618,10 @@ export default function NuevoPDC() {
             </div>
 
             {datos.nivel === 'Inicial' && (
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">Área (carga horaria)</p>
-                <Pills
-                  opciones={['urbana', 'rural']}
-                  valor={datos.zona}
-                  onChange={(z) => setDatos({ ...datos, zona: z })}
-                  render={(z) => (z === 'urbana' ? 'Urbana · 22 h/sem' : 'Rural · 25 h/sem')}
-                />
-                <p className="mt-1 text-xs text-slate-500">
-                  En Inicial la carga es integrada y depende del área urbana o rural.
-                </p>
+              <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 text-xs text-slate-600 leading-relaxed">
+                <strong>Carga horaria de Inicial: {CARGA_INICIAL} horas semanales</strong> —
+                integrada (no por campo), 5 horas pedagógicas diarias según la RM 0001/2026
+                (Art. 7.a), igual en área urbana y rural.
               </div>
             )}
 
