@@ -11,7 +11,13 @@ import {
   VerticalAlign,
   WidthType,
 } from 'docx'
-import { CAMPO_POR_AREA_PAT, configAtencion, resolverModalidad } from '../constants/especial.js'
+import {
+  CAMPO_POR_AREA_PAT,
+  camposParrilla,
+  configAtencion,
+  etiquetaColumna,
+  resolverModalidad,
+} from '../constants/especial.js'
 
 /**
  * Generador del .docx del PDC del ÁMBITO DE EDUCACIÓN ESPECIAL. El instrumento
@@ -119,7 +125,50 @@ function tablaDatosGenerales(d, cfg) {
         ['Gestión', d.gestion],
       ]),
     ],
+    // Fase 3 — instrumentos adicionales de Discapacidad Intelectual.
+    'plan-atencion-temprana': [
+      fila([
+        ['Programa', 'Atención Temprana'],
+        ['Estudiante', d.estudiante],
+      ]),
+      fila([
+        ['Fecha de nacimiento / edad', d.fecha_nacimiento],
+        ['Diagnóstico', d.diagnostico],
+      ]),
+      fila([
+        ['Gestión', d.gestion],
+        ['Semestre', `${d.semestre}°`],
+      ]),
+    ],
+    'tva-semestral': [
+      fila([
+        ['Programa', 'Transición a la Vida Adulta'],
+        ['Número de estudiantes', d.num_estudiantes],
+      ]),
+      fila([
+        ['Gestión', d.gestion],
+        ['Semestre', `${d.semestre}°`],
+      ]),
+    ],
+    'iep-anual': [
+      fila([
+        ['Programa', d.programa],
+        ['Currículos de referencia', d.curriculos_referencia],
+      ]),
+      fila([
+        ['Estudiante', d.estudiante],
+        ['Fecha de nacimiento / edad', d.fecha_nacimiento],
+      ]),
+      fila([
+        ['Diagnóstico', d.diagnostico],
+        ['Gestión', d.gestion],
+      ]),
+    ],
   }
+  // El PDC del IEP lleva los mismos datos generales que el Plan Anual del IEP.
+  filasInstrumento['iep-pdc'] = filasInstrumento['iep-anual']
+  // El Plan Anual Trimestralizado de DI comparte los datos del PDC (grupal).
+  filasInstrumento['plan-anual-di'] = filasInstrumento['pdc-trimestral']
   // El Plan Anual Trimestralizado de Auditiva lleva los mismos datos generales
   // que el PDC trimestral (Nivel · Año de escolaridad · N° estudiantes).
   filasInstrumento['plan-anual-trimestralizado'] = filasInstrumento['pdc-trimestral']
@@ -213,16 +262,27 @@ function tablaDatosEstudianteVisual(d) {
   })
 }
 
-// ── Parrilla del trimestre: una fila por área ────────────────────────────────
-function tablaDesarrollo(areas) {
-  const ANCHOS = [1400, 2050, 2350, 1600, 1900, 1166] // = 10466
+// ── Parrilla del periodo: una fila por área ──────────────────────────────────
+// Las columnas las decide el instrumento (cfg.columnas): el PDC lleva las
+// cinco, el Plan Anual omite materiales y resultados, la Atención Temprana
+// renombra estrategias→Actividades y materiales→Recursos, y el IEP anual añade
+// una primera columna CAMPOS.
+function tablaDesarrollo(areas, cfg) {
+  const campos = camposParrilla(cfg)
+  const etiquetaArea = (cfg.nombreSingularArea ?? 'Área').toUpperCase() + 'S'
   const encabezados = [
-    'ÁREAS',
-    'CONTENIDOS',
-    'ESTRATEGIAS METODOLÓGICAS',
-    'MATERIALES EDUCATIVOS',
-    'CRITERIOS DE EVALUACIÓN',
-    'RESULTADOS',
+    ...(cfg.conCampos ? ['CAMPOS'] : []),
+    etiquetaArea,
+    ...campos.map((c) => etiquetaColumna(cfg, c).toUpperCase()),
+  ]
+  // Reparto proporcional del ancho: la columna de área es algo más angosta.
+  const n = encabezados.length
+  const anchoArea = Math.round(ANCHO_TABLA / (n + 0.6))
+  const anchoResto = Math.floor((ANCHO_TABLA - anchoArea * (cfg.conCampos ? 2 : 1)) / campos.length)
+  const ANCHOS = [
+    ...(cfg.conCampos ? [anchoArea] : []),
+    anchoArea,
+    ...campos.map(() => anchoResto),
   ]
   return new Table({
     width: { size: ANCHO_TABLA, type: WidthType.DXA },
@@ -234,12 +294,17 @@ function tablaDesarrollo(areas) {
         (a) =>
           new TableRow({
             children: [
-              celdaTexto(a.area, { width: ANCHOS[0], bold: true, fill: GRIS }),
-              celdaTexto(a.contenidos || '', { width: ANCHOS[1] }),
-              celdaTexto(a.estrategias || '', { width: ANCHOS[2] }),
-              celdaTexto(a.materiales || '', { width: ANCHOS[3] }),
-              celdaTexto(a.criterios || '', { width: ANCHOS[4] }),
-              celdaTexto(a.resultados || '', { width: ANCHOS[5] }),
+              ...(cfg.conCampos
+                ? [celdaTexto(CAMPO_POR_AREA_PAT[a.area] ?? '', { width: ANCHOS[0], fill: GRIS })]
+                : []),
+              celdaTexto(a.area, {
+                width: ANCHOS[cfg.conCampos ? 1 : 0],
+                bold: true,
+                fill: GRIS,
+              }),
+              ...campos.map((c, i) =>
+                celdaTexto(a[c] || '', { width: ANCHOS[(cfg.conCampos ? 2 : 1) + i] }),
+              ),
             ],
           }),
       ),
@@ -439,7 +504,7 @@ const limpiar = (s) =>
  * instrumento) + adaptaciones.
  */
 export async function generarDocxEspecialBlob(d) {
-  const cfg = configAtencion(d.area_atencion)
+  const cfg = configAtencion(d.area_atencion, d.instrumento)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
   const esPAT = cfg.instrumento === 'plan-anual-trimestralizado'
   const esSemestral = cfg.instrumento === 'pdc-semestral'
@@ -454,11 +519,20 @@ export async function generarDocxEspecialBlob(d) {
     cfg.objetivoPeriodo ||
     cfg.programas?.[d.programa]?.objetivo ||
     ''
-  // El encabezado del PAT/PDC semestral ya nombra el instrumento; su segunda
-  // línea es solo el periodo (con la modalidad en el semestral).
+  // Cuando el encabezado ya nombra el instrumento (PAT, PDC semestral y todos
+  // los de la Fase 3), la segunda línea es solo el periodo.
+  const encabezadoAutodescriptivo = [
+    'plan-anual-trimestralizado',
+    'pdc-semestral',
+    'plan-anual-di',
+    'plan-atencion-temprana',
+    'iep-anual',
+    'iep-pdc',
+    'tva-semestral',
+  ].includes(cfg.instrumento)
   const subtitulo = esEtapas
     ? 'PLAN PEDAGÓGICO INDIVIDUAL'
-    : esPAT || esSemestral
+    : encabezadoAutodescriptivo
       ? ''
       : esModular
         ? 'PLAN SEMESTRAL MODULAR'
@@ -529,7 +603,7 @@ export async function generarDocxEspecialBlob(d) {
                 tablaPlanModular(a),
               ]),
             ]
-          : [tablaDesarrollo(d.areas ?? [])]),
+          : [tablaDesarrollo(d.areas ?? [], cfg)]),
     ...(conAdaptaciones ? [separador(), tablaAdaptaciones(d.adaptaciones)] : []),
     separador(),
     separador(),
@@ -577,17 +651,27 @@ export async function generarDocxEspecialBlob(d) {
   })
 
   const blob = await Packer.toBlob(doc)
-  const nombre = esEtapas
-    ? `Plan_Pedagogico_Visual_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
-    : esPAT
-      ? `PAT_Auditiva_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
-      : esModular
-        ? `Plan_Modular_${limpiar(d.especialidad || d.programa)}_S${d.semestre ?? 1}.docx`
-        : esSemestral
-        ? `PDC_Fisica_${limpiar(d.modalidad || 'Individual')}_${limpiar(d.programa)}_S${d.semestre ?? 1}.docx`
-        : esDif
-          ? `Plan_Semestral_Dificultades_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
-          : `PDC_Especial_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
+  // Nombres propios de los instrumentos de la Fase 3 (Discapacidad Intelectual).
+  const NOMBRES_FASE3 = {
+    'plan-anual-di': `Plan_Anual_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`,
+    'plan-atencion-temprana': `Plan_Atencion_Temprana_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`,
+    'iep-anual': `IEP_Plan_Anual_${limpiar(d.estudiante || 'estudiante')}_T${d.trimestre ?? 1}.docx`,
+    'iep-pdc': `IEP_PDC_${limpiar(d.estudiante || 'estudiante')}_T${d.trimestre ?? 1}.docx`,
+    'tva-semestral': `Plan_TVA_S${d.semestre ?? 1}_${limpiar(d.gestion || '')}.docx`,
+  }
+  const nombre =
+    NOMBRES_FASE3[cfg.instrumento] ??
+    (esEtapas
+      ? `Plan_Pedagogico_Visual_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
+      : esPAT
+        ? `PAT_Auditiva_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
+        : esModular
+          ? `Plan_Modular_${limpiar(d.especialidad || d.programa)}_S${d.semestre ?? 1}.docx`
+          : esSemestral
+            ? `PDC_Fisica_${limpiar(d.modalidad || 'Individual')}_${limpiar(d.programa)}_S${d.semestre ?? 1}.docx`
+            : esDif
+              ? `Plan_Semestral_Dificultades_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
+              : `PDC_Especial_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`)
   return { blob, nombre }
 }
 

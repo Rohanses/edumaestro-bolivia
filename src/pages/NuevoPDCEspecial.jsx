@@ -5,10 +5,13 @@ import { usePDC } from '../hooks/usePDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import {
   AREAS_ATENCION,
+  CURRICULOS_REFERENCIA,
   ESPECIALIDADES_TECNICA,
   GRADOS_DISCAPACIDAD_VISUAL,
   NIVEL_ESPECIAL,
   configAtencion,
+  instrumentoPorDefecto,
+  instrumentosDe,
   modulosDePrograma,
   resolverModalidad,
 } from '../constants/especial.js'
@@ -28,6 +31,9 @@ const STORAGE_KEY = 'edumaestro:borrador-pdc-especial'
 const DATOS_INICIALES = {
   nivel: NIVEL_ESPECIAL,
   area_atencion: AREAS_ATENCION[0],
+  // Instrumento elegido dentro de la atención (las que ofrecen varios).
+  instrumento: instrumentoPorDefecto(AREAS_ATENCION[0]),
+  curriculos_referencia: '',
   programa: 'Independencia Personal',
   grado: '1°',
   trimestre: 1,
@@ -141,7 +147,8 @@ export default function NuevoPDCEspecial() {
 
   const setDato = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value })
 
-  const cfg = configAtencion(datos.area_atencion)
+  const cfg = configAtencion(datos.area_atencion, datos.instrumento)
+  const instrumentos = instrumentosDe(datos.area_atencion)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
   const { individual, conAdaptaciones } = resolverModalidad(cfg, datos.modalidad)
   const esModular = cfg.instrumento === 'plan-modular-semestral'
@@ -155,13 +162,30 @@ export default function NuevoPDCEspecial() {
   const periodoNum = Number(cfg.periodo === 'semestre' ? datos.semestre : datos.trimestre)
 
   const elegirAtencion = (a) => {
-    const c = configAtencion(a)
+    const inst = instrumentoPorDefecto(a)
+    const c = configAtencion(a, inst)
     const progs = c.programas ? Object.keys(c.programas) : []
     setDatos({
       ...datos,
       area_atencion: a,
+      instrumento: inst,
       programa: progs.includes(datos.programa) ? datos.programa : (progs[0] ?? datos.programa),
       modalidad: c.modalidades?.includes(datos.modalidad) ? datos.modalidad : 'Individual',
+      areas_iniciales: [],
+    })
+    setPdc({ ...PDC_INICIAL, adaptaciones: pdc.adaptaciones })
+    setPdcGuardadoId(null)
+  }
+
+  // Al cambiar de instrumento cambian las áreas/columnas: se reinicia la
+  // selección para no arrastrar áreas que no existen en el nuevo formato.
+  const elegirInstrumento = (id) => {
+    const c = configAtencion(datos.area_atencion, id)
+    const progs = c.programas ? Object.keys(c.programas) : []
+    setDatos({
+      ...datos,
+      instrumento: id,
+      programa: progs.includes(datos.programa) ? datos.programa : (progs[0] ?? datos.programa),
       areas_iniciales: [],
     })
     setPdc({ ...PDC_INICIAL, adaptaciones: pdc.adaptaciones })
@@ -399,6 +423,56 @@ export default function NuevoPDCEspecial() {
               />
               <p className="mt-1 text-xs text-slate-500">{cfg.nota}</p>
             </div>
+
+            {instrumentos.length > 1 && (
+              <div>
+                <p className="text-sm font-medium text-slate-700 mb-2">
+                  Instrumento de planificación
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {instrumentos.map((i) => {
+                    const sel = datos.instrumento === i.id
+                    return (
+                      <button
+                        key={i.id}
+                        type="button"
+                        aria-pressed={sel}
+                        onClick={() => elegirInstrumento(i.id)}
+                        className={`text-left rounded-xl border-2 p-2.5 text-sm font-medium transition-colors
+                          ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
+                      >
+                        <span className="inline-block w-4 mr-1.5">{sel ? '✓' : '○'}</span>
+                        {i.nombre}
+                        <span className="block pl-5 text-[11px] font-normal text-slate-400">
+                          {i.descripcion}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {cfg.conCurriculosReferencia && (
+              <div>
+                <Input
+                  label="Currículos de referencia"
+                  value={datos.curriculos_referencia}
+                  onChange={setDato('curriculos_referencia')}
+                  placeholder={CURRICULOS_REFERENCIA[0]}
+                  list="curriculos-referencia"
+                />
+                <datalist id="curriculos-referencia">
+                  {CURRICULOS_REFERENCIA.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+                <p className="mt-1 text-xs text-slate-500">
+                  De dónde se priorizan y adecúan los objetivos y contenidos del itinerario
+                  (puedes combinar varios).
+                </p>
+              </div>
+            )}
 
             {cfg.programas && (
               <div>

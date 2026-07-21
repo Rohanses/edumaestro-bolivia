@@ -473,12 +473,69 @@ export const OBJETIVO_HOLISTICO_TECNICA =
 export const OBJETIVO_HOLISTICO_FISICA =
   'Desarrollamos capacidades, potencialidades y funciones remanentes de las y los estudiantes con discapacidad física motora, mediante una atención educativa integral con adaptaciones ergonómicas, metodológicas y de acceso, la aplicación de sistemas aumentativos y alternativos de comunicación y el trabajo articulado con la familia y el equipo multidisciplinario, para promover su máxima autonomía, participación e inclusión en el marco del Modelo Educativo Sociocomunitario Productivo.'
 
+// ── Columnas de la parrilla ──────────────────────────────────────────────────
+// Casi todos los formatos de la Guía 2026 son la MISMA parrilla por área, con
+// distintas columnas y etiquetas. Cada instrumento declara cuáles usa (null =
+// no aparece), y el editor y el .docx se generan a partir de esta config.
+export const COLUMNAS_PARRILLA = {
+  contenidos: 'Contenidos',
+  estrategias: 'Estrategias metodológicas',
+  materiales: 'Materiales educativos',
+  criterios: 'Criterios de evaluación',
+  resultados: 'Resultados',
+}
+
+// Campos de la parrilla que un instrumento muestra, en orden.
+export const camposParrilla = (cfg) => {
+  const cols = cfg.columnas ?? COLUMNAS_PARRILLA
+  return Object.keys(COLUMNAS_PARRILLA).filter((c) => cols[c])
+}
+export const etiquetaColumna = (cfg, campo) =>
+  (cfg.columnas ?? COLUMNAS_PARRILLA)[campo] ?? COLUMNAS_PARRILLA[campo]
+
+// ── Instrumentos adicionales de Discapacidad Intelectual (Guía 2026) ─────────
+// Una misma área de atención puede tener VARIOS instrumentos oficiales; el
+// maestro elige cuál planifica. Cada uno sobrescribe lo que cambia respecto de
+// la configuración base de su atención.
+export const COMPONENTES_ATENCION_TEMPRANA = [
+  'Atención temprana',
+  'Detección temprana',
+  'Orientación a la familia',
+]
+
+export const EJES_TVA = [
+  'Autonomía y autodeterminación',
+  'Habilidades sociales y vida en comunidad',
+  'Aprestamiento sociolaboral',
+  'Incorporación productiva sociofamiliar',
+]
+
+export const OBJETIVO_ATENCION_TEMPRANA =
+  'Brindar atención educativa oportuna a niñas y niños con discapacidad intelectual desde los primeros años de vida, mediante la estimulación de sus capacidades, la detección temprana de sus necesidades y la orientación permanente a la familia, para favorecer su desarrollo integral y su inclusión educativa posterior.'
+
+export const OBJETIVO_TVA =
+  'Promover la autonomía, la autodeterminación y la participación social de las y los estudiantes con discapacidad intelectual mediante procesos integrales de transición a la vida adulta, orientados a la formación técnica, la incorporación productiva sociofamiliar y el ejercicio pleno de sus derechos.'
+
+export const OBJETIVO_IEP =
+  'Desarrollar procesos educativos personalizados para estudiantes con discapacidad intelectual grave o muy grave y discapacidad múltiple, priorizando, dosificando y adecuando objetivos y contenidos de los currículos de referencia, para responder a sus características, necesidades y potencialidades individuales.'
+
+// Currículos que el IEP puede tomar como referencia (Guía 2026, 1.1.2.4).
+export const CURRICULOS_REFERENCIA = [
+  'Currículo Base del Sistema Educativo Plurinacional',
+  'Currículo de Educación Regular',
+  'Currículo Específico de Educación Especial',
+  'Comportamientos centrales del desarrollo infantil',
+]
+
 // ── Configuración por área de atención ───────────────────────────────────────
 // Cada atención declara su instrumento oficial y los datos que la página, el
 // editor y el generador .docx necesitan para ramificarse SIN banderas sueltas.
 // instrumento: 'pdc-trimestral' (parrilla por áreas del trimestre) ·
 // 'plan-semestral-individual' (misma parrilla, semestral y por estudiante) ·
-// 'plan-pedagogico-etapas' (etapas de 30-60 días, semestral y por estudiante).
+// 'plan-pedagogico-etapas' (etapas de 30-60 días, semestral y por estudiante) ·
+// 'plan-anual-trimestralizado' (PAT de Auditiva) · 'pdc-semestral' (Física
+// Motora) · 'plan-modular-semestral' (Técnica). Una atención puede ofrecer
+// VARIOS instrumentos en `instrumentos` (ver INSTRUMENTOS_DI).
 export const CONFIG_ATENCION = {
   'Discapacidad Intelectual': {
     instrumento: 'pdc-trimestral',
@@ -491,7 +548,89 @@ export const CONFIG_ATENCION = {
     individual: false,
     conAdaptaciones: true,
     objetivoAnual: OBJETIVO_HOLISTICO_ESPECIAL,
-    nota: 'Las demás áreas de atención se irán habilitando con sus guías curriculares.',
+    nota: 'Elige el instrumento que vas a planificar: el PDC del trimestre, el Plan Anual, la Atención Temprana, un Itinerario personalizado o la Transición a la vida adulta.',
+    // Instrumentos oficiales de esta atención (Guía 2026, 1.1.2.1 a 1.1.2.7).
+    instrumentos: {
+      'pdc-trimestral': {
+        nombre: 'PDC del trimestre',
+        descripcion: 'Plan de Desarrollo Curricular por trimestre (1.1.2.3), con materiales, criterios y adaptaciones.',
+      },
+      'plan-anual-di': {
+        nombre: 'Plan Anual Trimestralizado',
+        descripcion: 'Marco anual de Independencia Personal/Social (1.1.2.2): áreas, contenidos, estrategias y criterios por trimestre.',
+        encabezado: 'PLAN ANUAL TRIMESTRALIZADO — INDEPENDENCIA PERSONAL / SOCIAL',
+        titulo: 'Plan Anual Trimestralizado',
+        conAdaptaciones: false,
+        // El marco anual no lleva materiales ni resultados (Guía 2026, 1.1.2.2).
+        columnas: { ...COLUMNAS_PARRILLA, materiales: null, resultados: null },
+      },
+      'plan-atencion-temprana': {
+        nombre: 'Atención Temprana (semestral)',
+        descripcion: 'Plan Semestral de Estimulación Temprana (1.1.2.1) por componentes: atención, detección y orientación a la familia.',
+        encabezado: 'PLANIFICACIÓN SEMESTRAL — ATENCIÓN TEMPRANA',
+        titulo: 'Plan Semestral de Atención Temprana',
+        periodo: 'semestre',
+        periodos: SEMESTRES,
+        programas: null, // no usa los niveles de Independencia Personal/Social
+        areas: COMPONENTES_ATENCION_TEMPRANA,
+        etiquetaAreas: 'Componentes de la atención temprana',
+        nombreSingularArea: 'Componente',
+        grado: 'Único',
+        sufijoArea: 'Atención Temprana',
+        individual: true,
+        conAdaptaciones: false,
+        objetivoAnual: OBJETIVO_ATENCION_TEMPRANA,
+        objetivoPeriodo: OBJETIVO_ATENCION_TEMPRANA,
+        // Columnas del formato: contenidos · actividades · recursos · criterios · resultados.
+        columnas: {
+          ...COLUMNAS_PARRILLA,
+          estrategias: 'Actividades',
+          materiales: 'Recursos',
+        },
+      },
+      'iep-anual': {
+        nombre: 'IEP · Plan Anual',
+        descripcion: 'Itinerario Educativo Personalizado anual (1.1.2.4) para discapacidad grave o múltiple, con campos, áreas y currículos de referencia.',
+        encabezado: 'PLAN ANUAL TRIMESTRALIZADO — ITINERARIO EDUCATIVO PERSONALIZADO (IEP)',
+        titulo: 'IEP · Plan Anual Trimestralizado',
+        individual: true,
+        conAdaptaciones: false,
+        conCurriculosReferencia: true,
+        conCampos: true, // el formato añade la columna CAMPOS antes de ÁREAS
+        objetivoAnual: OBJETIVO_IEP,
+        columnas: { ...COLUMNAS_PARRILLA, materiales: null, resultados: null },
+      },
+      'iep-pdc': {
+        nombre: 'IEP · PDC del trimestre',
+        descripcion: 'Plan de Desarrollo Curricular del Itinerario Educativo Personalizado (1.1.2.5), individual y con currículos de referencia.',
+        encabezado: 'PLAN DE DESARROLLO CURRICULAR — ITINERARIO EDUCATIVO PERSONALIZADO (IEP)',
+        titulo: 'IEP · Plan de Desarrollo Curricular',
+        individual: true,
+        conAdaptaciones: false,
+        conCurriculosReferencia: true,
+        objetivoAnual: OBJETIVO_IEP,
+      },
+      'tva-semestral': {
+        nombre: 'Transición a la Vida Adulta',
+        descripcion: 'Planificación semestral de la TVA (1.1.2.7) para estudiantes que concluyeron independencia personal y social.',
+        encabezado: 'PLANIFICACIÓN SEMESTRAL — TRANSICIÓN A LA VIDA ADULTA (TVA)',
+        titulo: 'Plan Semestral de Transición a la Vida Adulta',
+        periodo: 'semestre',
+        periodos: SEMESTRES,
+        programas: null,
+        areas: EJES_TVA,
+        etiquetaAreas: 'Ejes de la transición a la vida adulta',
+        nombreSingularArea: 'Eje',
+        grado: 'Único',
+        sufijoArea: 'Transición a la Vida Adulta',
+        individual: false,
+        conAdaptaciones: false,
+        objetivoAnual: OBJETIVO_TVA,
+        objetivoPeriodo: OBJETIVO_TVA,
+        // El formato usa RECURSOS en lugar de MATERIALES EDUCATIVOS.
+        columnas: { ...COLUMNAS_PARRILLA, materiales: 'Recursos' },
+      },
+    },
   },
   'Dificultades en el Aprendizaje': {
     instrumento: 'plan-semestral-individual',
@@ -585,13 +724,46 @@ export function resolverModalidad(cfg, modalidad) {
   return { individual: esIndividual, conAdaptaciones: !esIndividual }
 }
 
-export const configAtencion = (atencion) =>
-  CONFIG_ATENCION[atencion] ?? CONFIG_ATENCION['Discapacidad Intelectual']
+/**
+ * Configuración efectiva de una atención. Si la atención ofrece varios
+ * instrumentos oficiales (p. ej. Discapacidad Intelectual), el elegido
+ * sobrescribe lo que cambie de la configuración base.
+ */
+export const configAtencion = (atencion, instrumentoId) => {
+  const base = CONFIG_ATENCION[atencion] ?? CONFIG_ATENCION['Discapacidad Intelectual']
+  const extra = instrumentoId ? base.instrumentos?.[instrumentoId] : null
+  if (!extra) return base
+  const { nombre, descripcion, ...overrides } = extra
+  return { ...base, ...overrides, instrumento: instrumentoId }
+}
+
+/** Instrumentos disponibles de una atención: [{ id, nombre, descripcion }]. */
+export const instrumentosDe = (atencion) => {
+  const base = CONFIG_ATENCION[atencion]
+  if (!base?.instrumentos) return []
+  return Object.entries(base.instrumentos).map(([id, i]) => ({
+    id,
+    nombre: i.nombre,
+    descripcion: i.descripcion,
+  }))
+}
+
+/** Instrumento por defecto (el primero declarado) de una atención. */
+export const instrumentoPorDefecto = (atencion) =>
+  Object.keys(CONFIG_ATENCION[atencion]?.instrumentos ?? {})[0] ?? null
 
 // Valores de pdcs.area que produce este ámbito (para filtros del Historial).
-export const AREAS_GUARDADAS_ESPECIAL = Object.entries(CONFIG_ATENCION).flatMap(
-  ([atencion, cfg]) =>
-    cfg.programas
-      ? Object.keys(cfg.programas).map((p) => `${atencion} · ${p}`)
-      : [`${atencion} · ${cfg.sufijoArea}`],
-)
+// Incluye los instrumentos que guardan un área propia (sufijoArea).
+export const AREAS_GUARDADAS_ESPECIAL = [
+  ...new Set(
+    Object.entries(CONFIG_ATENCION).flatMap(([atencion, cfg]) => {
+      const propios = cfg.programas
+        ? Object.keys(cfg.programas).map((p) => `${atencion} · ${p}`)
+        : [`${atencion} · ${cfg.sufijoArea}`]
+      const deInstrumentos = Object.values(cfg.instrumentos ?? {})
+        .filter((i) => i.sufijoArea)
+        .map((i) => `${atencion} · ${i.sufijoArea}`)
+      return [...propios, ...deInstrumentos]
+    }),
+  ),
+]

@@ -4,7 +4,13 @@ import {
   autoCompletarAreaEspecial,
   autoCompletarEtapasVisual,
 } from '../lib/especialAutocompletar.js'
-import { configAtencion, moduloPorNombre, resolverModalidad } from '../constants/especial.js'
+import {
+  camposParrilla,
+  configAtencion,
+  etiquetaColumna,
+  moduloPorNombre,
+  resolverModalidad,
+} from '../constants/especial.js'
 import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
@@ -50,6 +56,22 @@ export const areaEspecialVacia = (area, instrumento) =>
           resultados: '', // resultados (se llenan durante/al cierre del trimestre)
         }
 
+// Ayudas y ejemplos de cada columna de la parrilla (la etiqueta la pone el
+// instrumento, ver COLUMNAS_PARRILLA en constants/especial.js).
+const AYUDA_CAMPO = {
+  contenidos: 'uno por línea',
+  estrategias: 'cómo se desarrollan los contenidos',
+  materiales: null,
+  criterios: 'Ser · Saber · Hacer',
+  resultados: 'se registran durante o al cierre del periodo; puede quedar vacío al planificar',
+}
+const PLACEHOLDER_CAMPO = {
+  contenidos: 'Higiene personal\nVestido\nAlimentación…',
+  estrategias: 'Orientaciones metodológicas del currículo específico, adaptadas a tu grupo…',
+  materiales: 'Material concreto\nLáminas y pictogramas…',
+  criterios: 'Participa con interés en…\nReconoce…\nRealiza de forma independiente…',
+}
+
 const Campo = ({ etiqueta, ayuda, value, onChange, rows = 3, placeholder = '' }) => (
   <div>
     <p className="mb-1 text-[11px] font-medium text-slate-500">
@@ -84,10 +106,11 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
   const [autocompletando, setAutocompletando] = useState(false)
   const [aviso, setAviso] = useState(null)
 
-  const cfg = configAtencion(datos.area_atencion)
+  const cfg = configAtencion(datos.area_atencion, datos.instrumento)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
   const esPAT = cfg.instrumento === 'plan-anual-trimestralizado'
   const esModular = cfg.instrumento === 'plan-modular-semestral'
+  const campos = camposParrilla(cfg)
   const { individual, conAdaptaciones } = resolverModalidad(cfg, datos.modalidad)
   const programa = cfg.programas?.[datos.programa]
   const objetivoPeriodoOficial = cfg.objetivoPeriodo ?? programa?.objetivo ?? ''
@@ -121,9 +144,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         )
       : esPAT
         ? ['contenidos', 'objetivoHolistico', 'actividades'].some((c) => areaActual[c]?.trim())
-        : ['contenidos', 'estrategias', 'materiales', 'criterios'].some((c) =>
-            areaActual[c]?.trim(),
-          ) ||
+        : campos.some((c) => c !== 'resultados' && areaActual[c]?.trim()) ||
           (esModular && ['objetivoHolistico', 'producto'].some((c) => areaActual[c]?.trim())))
 
   const onAutocompletar = async (sobrescribir = false) => {
@@ -240,7 +261,8 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
       ? [a.contenidos, a.objetivoHolistico, a.actividades]
       : esModular
         ? [a.objetivoHolistico, a.contenidos, a.estrategias, a.materiales, a.criterios, a.producto]
-        : [a.contenidos, a.estrategias, a.materiales, a.criterios]
+        : // el progreso no cuenta «resultados»: se llena al cierre del periodo
+          campos.filter((c) => c !== 'resultados').map((c) => a[c])
     const llenas = celdas.filter((c) => c?.trim()).length
     return Math.round((llenas / celdas.length) * 100)
   }
@@ -333,7 +355,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         areas={pdc.areas.map((a) => a.area)}
         activa={areaActiva}
         onCambiar={setAreaActiva}
-        nombreSingular={esModular ? 'Módulo' : 'Área'}
+        nombreSingular={cfg.nombreSingularArea ?? (esModular ? 'Módulo' : 'Área')}
         completadas={pdc.areas
           .map((a, i) => (progresoArea(a) === 100 ? i : null))
           .filter((x) => x !== null)}
@@ -576,46 +598,20 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
             <Icono nombre="libro" className="h-4 w-4" /> Desarrollo del {periodoEtiqueta} ·{' '}
             {areaActual.area}
           </p>
-          <Campo
-            etiqueta="Contenidos"
-            ayuda="uno por línea"
-            value={areaActual.contenidos}
-            onChange={(v) => actualizarArea({ contenidos: v })}
-            rows={5}
-            placeholder={'Higiene personal\nVestido\nAlimentación…'}
-          />
-          <Campo
-            etiqueta="Estrategias metodológicas"
-            ayuda="cómo se desarrollan los contenidos"
-            value={areaActual.estrategias}
-            onChange={(v) => actualizarArea({ estrategias: v })}
-            rows={5}
-            placeholder="Orientaciones metodológicas del currículo específico, adaptadas a tu grupo…"
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
+          {/* Las columnas dependen del instrumento (cfg.columnas): el PDC lleva
+              las cinco, el Plan Anual omite materiales y resultados, la Atención
+              Temprana llama «Actividades» a las estrategias, etc. */}
+          {campos.map((campo) => (
             <Campo
-              etiqueta="Materiales educativos"
-              value={areaActual.materiales}
-              onChange={(v) => actualizarArea({ materiales: v })}
-              rows={4}
-              placeholder={'Material concreto\nLáminas y pictogramas…'}
+              key={campo}
+              etiqueta={etiquetaColumna(cfg, campo)}
+              ayuda={AYUDA_CAMPO[campo]}
+              value={areaActual[campo]}
+              onChange={(v) => actualizarArea({ [campo]: v })}
+              rows={campo === 'resultados' ? 2 : campo === 'contenidos' ? 5 : 4}
+              placeholder={PLACEHOLDER_CAMPO[campo] ?? ''}
             />
-            <Campo
-              etiqueta="Criterios de evaluación"
-              ayuda="Ser · Saber · Hacer"
-              value={areaActual.criterios}
-              onChange={(v) => actualizarArea({ criterios: v })}
-              rows={4}
-              placeholder={'Participa con interés en…\nReconoce…\nRealiza de forma independiente…'}
-            />
-          </div>
-          <Campo
-            etiqueta="Resultados"
-            ayuda="se registran durante o al cierre del trimestre; puede quedar vacío al planificar"
-            value={areaActual.resultados}
-            onChange={(v) => actualizarArea({ resultados: v })}
-            rows={2}
-          />
+          ))}
         </div>
       )}
 
