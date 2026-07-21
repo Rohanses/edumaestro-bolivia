@@ -4,7 +4,7 @@ import {
   autoCompletarAreaEspecial,
   autoCompletarEtapasVisual,
 } from '../lib/especialAutocompletar.js'
-import { configAtencion } from '../constants/especial.js'
+import { configAtencion, resolverModalidad } from '../constants/especial.js'
 import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
@@ -77,6 +77,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
   const cfg = configAtencion(datos.area_atencion)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
   const esPAT = cfg.instrumento === 'plan-anual-trimestralizado'
+  const { individual, conAdaptaciones } = resolverModalidad(cfg, datos.modalidad)
   const programa = cfg.programas?.[datos.programa]
   const objetivoPeriodoOficial = cfg.objetivoPeriodo ?? programa?.objetivo ?? ''
   const areaActual = pdc.areas[areaActiva]
@@ -172,6 +173,9 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         area: areaActual.area,
         grado: cfg.grado ?? datos.grado,
         trimestre: periodoNum,
+        // Física Motora: banco por programa (eje) y semestral (semana 1-2 / 3-4).
+        eje: cfg.ejePorPrograma ? datos.programa : '',
+        semestre: cfg.periodo === 'semestre' && cfg.ejePorPrograma ? periodoNum : null,
       })
       if (!sugerido) {
         setAviso({
@@ -245,9 +249,9 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
               {cfg.titulo ?? datos.programa}
             </h2>
             <p className="text-sm opacity-90">
-              {cfg.individual
-                ? `${datos.estudiante || 'Estudiante'} · ${periodoNum}° semestre`
-                : `${programa?.etiquetaGrado ?? 'Año'} ${datos.grado} · ${periodoNum}° trimestre`}{' '}
+              {individual
+                ? `${datos.estudiante || 'Estudiante'} · ${periodoNum}° ${periodoEtiqueta}`
+                : `${programa?.etiquetaGrado ? `${programa.etiquetaGrado} ${datos.grado} · ` : ''}${periodoNum}° ${periodoEtiqueta}`}{' '}
               · {pdc.areas.length} área{pdc.areas.length === 1 ? '' : 's'}
             </p>
           </div>
@@ -527,7 +531,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
 
       {/* Adaptaciones curriculares por estudiante (con diagnóstico) — solo en
           los instrumentos cuyo formato oficial las contempla */}
-      {cfg.conAdaptaciones && (
+      {conAdaptaciones && (
         <>
           <AdaptacionesCurriculares
             valor={pdc.adaptaciones}

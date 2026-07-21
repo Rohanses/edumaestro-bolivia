@@ -13,7 +13,7 @@ import { fetchContenidos, fetchObjetivoHolistico } from './catalogoQueries.js'
  * Devuelve las celdas del formato de la Guía 2026 como TEXTO editable:
  * { contenidos, estrategias, materiales, criterios } o null si no hay catálogo.
  */
-export async function autoCompletarAreaEspecial({ area, grado, trimestre }) {
+export async function autoCompletarAreaEspecial({ area, grado, trimestre, eje = '', semestre = null }) {
   await authReady
   let q = supabase
     .from('cat_contenidos')
@@ -22,17 +22,25 @@ export async function autoCompletarAreaEspecial({ area, grado, trimestre }) {
     .eq('area', area)
     .eq('grado', grado)
     // Los bancos de DI/Dificultades se cargaron con eje_articulador='' (el
-    // default). Otras atenciones reutilizan nombres de área (p. ej. Auditiva
-    // guarda 'Comunicación y Lenguajes' con eje = etapa educativa): sin este
-    // filtro sus filas contaminarían la parrilla de Independencia Social.
-    .eq('eje_articulador', '')
+    // default). Otras atenciones reutilizan nombres de área (p. ej. Física
+    // Motora guarda por eje = programa): sin este filtro sus filas se mezclarían
+    // entre programas o contaminarían la parrilla de Independencia Social.
+    .eq('eje_articulador', eje)
     .order('semana_sugerida', { ascending: true, nullsFirst: false })
   // Los programas SIN periodos (grado='Único', p. ej. el Plan Semestral de
   // Dificultades en el Aprendizaje) usan el mismo banco todo el año.
   if (grado !== 'Único') q = q.eq('trimestre', trimestre)
   const { data, error } = await q
   if (error) throw error
-  const temas = data ?? []
+  let temas = data ?? []
+  // Cuando el banco es semestral (semana 1-2 = 1er semestre, 3-4 = 2°), se
+  // filtran las filas del semestre pedido (patrón de Discapacidad Visual).
+  if (semestre) {
+    const delSemestre = temas.filter((t) =>
+      Number(semestre) === 2 ? t.semana_sugerida >= 3 : t.semana_sugerida <= 2,
+    )
+    if (delSemestre.length > 0) temas = delSemestre
+  }
   if (temas.length === 0) return null
 
   const contenidos = temas.map((t) => t.titulo).filter(Boolean).join('\n')

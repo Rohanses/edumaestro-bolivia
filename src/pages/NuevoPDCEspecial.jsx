@@ -8,6 +8,7 @@ import {
   GRADOS_DISCAPACIDAD_VISUAL,
   NIVEL_ESPECIAL,
   configAtencion,
+  resolverModalidad,
 } from '../constants/especial.js'
 import EditorPDCEspecial, { areaEspecialVacia } from '../components/EditorPDCEspecial.jsx'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
@@ -37,6 +38,7 @@ const DATOS_INICIALES = {
   diagnostico: '',
   turno: '',
   grado_visual: GRADOS_DISCAPACIDAD_VISUAL[0],
+  modalidad: 'Individual',
   horas_mensuales: '',
   departamento: '',
   distrito: '',
@@ -138,6 +140,7 @@ export default function NuevoPDCEspecial() {
 
   const cfg = configAtencion(datos.area_atencion)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
+  const { individual, conAdaptaciones } = resolverModalidad(cfg, datos.modalidad)
   const programa = cfg.programas?.[datos.programa]
   const areasDelPrograma = cfg.areas ?? programa?.areas ?? []
   const objetivoPeriodoOficial = cfg.objetivoPeriodo ?? programa?.objetivo ?? ''
@@ -150,6 +153,7 @@ export default function NuevoPDCEspecial() {
       ...datos,
       area_atencion: a,
       programa: progs.includes(datos.programa) ? datos.programa : (progs[0] ?? datos.programa),
+      modalidad: c.modalidades?.includes(datos.modalidad) ? datos.modalidad : 'Individual',
       areas_iniciales: [],
     })
     setPdc({ ...PDC_INICIAL, adaptaciones: pdc.adaptaciones })
@@ -244,7 +248,7 @@ export default function NuevoPDCEspecial() {
     objetivo_aprendizaje: pdc.objetivoTrimestre?.trim() || objetivoPeriodoOficial,
     semanas: null,
     criterios: null,
-    adaptaciones: cfg.conAdaptaciones ? (pdc.adaptaciones ?? null) : null,
+    adaptaciones: conAdaptaciones ? (pdc.adaptaciones ?? null) : null,
     texto_generado: '',
     origen: 'catalogo',
     // Payload completo del formato especial (Historial re-descarga con esto).
@@ -446,7 +450,23 @@ export default function NuevoPDCEspecial() {
               </div>
             )}
 
-            {cfg.individual && (
+            {cfg.modalidades && (
+              <div>
+                <p className="text-sm font-medium text-slate-700 mb-2">Modalidad de atención</p>
+                <Pills
+                  opciones={cfg.modalidades}
+                  valor={datos.modalidad}
+                  onChange={(m) => setDatos({ ...datos, modalidad: m })}
+                />
+                <p className="mt-1 text-xs text-slate-500">
+                  {individual
+                    ? 'Plan individual: un estudiante (con sus datos y diagnóstico).'
+                    : 'Plan grupal: varios estudiantes, con adaptaciones curriculares por estudiante.'}
+                </p>
+              </div>
+            )}
+
+            {individual && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   label="Nombres y apellidos del estudiante"
@@ -574,7 +594,7 @@ export default function NuevoPDCEspecial() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {!cfg.individual && (
+              {!individual && (
                 <Input
                   label="N° de estudiantes"
                   value={datos.num_estudiantes}

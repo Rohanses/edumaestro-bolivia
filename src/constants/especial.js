@@ -33,6 +33,7 @@ export const AREAS_ATENCION = [
   'Dificultades en el Aprendizaje',
   'Discapacidad Visual',
   'Discapacidad Auditiva',
+  'Discapacidad Física Motora',
 ]
 
 // ── Dificultades en el Aprendizaje (Guía 2026, secc. 2.3) ────────────────────
@@ -281,6 +282,47 @@ export const CAMPO_POR_AREA_PAT = {
 export const OBJETIVO_HOLISTICO_AUDITIVA =
   'Desarrollamos capacidades comunicativas, cognitivas y productivas de las y los estudiantes sordos mediante el enfoque bilingüe-bicultural, con la Lengua de Señas Boliviana como primera lengua y el castellano escrito como segunda lengua, articulando el Currículo Base con el Currículo Específico y la identidad cultural de la comunidad Sorda, para su formación integral y su participación plena en la familia, la escuela y la comunidad.'
 
+// ── Discapacidad Física Motora (Guía 2026, secc. 1.5 + Programa de Atención
+// Integral 2023) ─────────────────────────────────────────────────────────────
+// Instrumento: PLAN DE DESARROLLO CURRICULAR SEMESTRALIZADO, en modalidad
+// INDIVIDUAL (con datos del estudiante) o GRUPAL (con número de estudiantes +
+// sección de adaptaciones). Reusa la parrilla de 5 columnas [Contenidos ·
+// Orientaciones metodológicas · Recursos educativos · Criterios de evaluación ·
+// Resultados]. El catálogo se guarda con grado='Único' y eje_articulador =
+// programa (la atención no se organiza por grados sino por etapa/programa).
+export const ENCABEZADO_FISICA =
+  'PLAN DE DESARROLLO CURRICULAR SEMESTRALIZADO — DISCAPACIDAD FÍSICA MOTORA'
+
+export const MODALIDADES_FISICA = ['Individual', 'Grupal']
+
+export const PROGRAMAS_FISICA = {
+  'Atención Educativa Temprana': {
+    edades: '0 a 5 años · atención temprana individual y grupal',
+    areas: [
+      'Motricidad y Psicomotricidad',
+      'Comunicación, Lenguaje y SAACs',
+      'Desarrollo Cognitivo',
+      'Socioafectiva y Autonomía Personal',
+    ],
+    objetivo:
+      'Desarrollar de forma temprana e integral las capacidades sensoriomotoras, comunicativas, cognitivas y socioafectivas de las niñas y los niños con discapacidad física motora, mediante el manejo postural adecuado, la estimulación multisensorial y la participación de la familia, para potenciar sus funciones remanentes y compensatorias.',
+  },
+  'Aprestamiento a Procesos Educativos': {
+    edades: 'medios de accesibilidad, aprestamiento escolar y SAACs',
+    areas: [
+      'Motricidad y Psicomotricidad',
+      'Comunicación, Lenguaje y SAACs',
+      'Desarrollo Cognitivo',
+      'Socioafectiva y Autonomía Personal',
+    ],
+    objetivo:
+      'Preparar a las y los estudiantes con discapacidad física motora para su inclusión en los procesos educativos, mediante los medios de accesibilidad, los sistemas aumentativos y alternativos de comunicación (SAACs) y el desarrollo de los prerrequisitos motores, cognitivos y sociales, con las adaptaciones ergonómicas y curriculares necesarias.',
+  },
+}
+
+export const OBJETIVO_HOLISTICO_FISICA =
+  'Desarrollamos capacidades, potencialidades y funciones remanentes de las y los estudiantes con discapacidad física motora, mediante una atención educativa integral con adaptaciones ergonómicas, metodológicas y de acceso, la aplicación de sistemas aumentativos y alternativos de comunicación y el trabajo articulado con la familia y el equipo multidisciplinario, para promover su máxima autonomía, participación e inclusión en el marco del Modelo Educativo Sociocomunitario Productivo.'
+
 // ── Configuración por área de atención ───────────────────────────────────────
 // Cada atención declara su instrumento oficial y los datos que la página, el
 // editor y el generador .docx necesitan para ramificarse SIN banderas sueltas.
@@ -347,6 +389,33 @@ export const CONFIG_ATENCION = {
     objetivoAnual: OBJETIVO_HOLISTICO_AUDITIVA,
     nota: 'Plan Anual Trimestralizado (Guía 2026): áreas del Currículo Base ajustadas al Currículo Específico de personas sordas — Comunicación y Lenguajes se desarrolla en LSB (primera lengua) y castellano escrito (segunda lengua).',
   },
+  'Discapacidad Física Motora': {
+    instrumento: 'pdc-semestral',
+    encabezado: ENCABEZADO_FISICA,
+    titulo: 'PDC Semestralizado',
+    etiquetaProgramas: 'Programa de atención',
+    periodo: 'semestre',
+    periodos: SEMESTRES,
+    programas: PROGRAMAS_FISICA,
+    grado: 'Único',
+    ejePorPrograma: true, // el banco filtra por eje_articulador = programa
+    modalidades: MODALIDADES_FISICA, // Individual (datos del estudiante) o Grupal (n° + adaptaciones)
+    // individual y conAdaptaciones se derivan de la modalidad elegida (ver
+    // resolverModalidad); estos son los valores por defecto (modalidad Individual).
+    individual: true,
+    conAdaptaciones: false,
+    objetivoAnual: OBJETIVO_HOLISTICO_FISICA,
+    nota: 'PDC Semestralizado (Guía 2026): modalidad individual (un estudiante) o grupal (varios, con adaptaciones por estudiante). Atención integral con adaptaciones ergonómicas y SAACs.',
+  },
+}
+
+// Para las atenciones con modalidad Individual/Grupal (Física Motora), la
+// modalidad elegida decide si el plan es por estudiante y si lleva la sección
+// de adaptaciones. Devuelve { individual, conAdaptaciones } efectivos.
+export function resolverModalidad(cfg, modalidad) {
+  if (!cfg.modalidades) return { individual: cfg.individual, conAdaptaciones: cfg.conAdaptaciones }
+  const esIndividual = modalidad === 'Individual'
+  return { individual: esIndividual, conAdaptaciones: !esIndividual }
 }
 
 export const configAtencion = (atencion) =>
