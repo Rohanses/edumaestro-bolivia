@@ -12,7 +12,8 @@ import {
   WidthType,
 } from 'docx'
 import {
-  CAMPO_POR_AREA_PAT,
+  anchosParrilla,
+  campoDeArea,
   camposParrilla,
   configAtencion,
   etiquetaColumna,
@@ -275,15 +276,10 @@ function tablaDesarrollo(areas, cfg) {
     etiquetaArea,
     ...campos.map((c) => etiquetaColumna(cfg, c).toUpperCase()),
   ]
-  // Reparto proporcional del ancho: la columna de área es algo más angosta.
-  const n = encabezados.length
-  const anchoArea = Math.round(ANCHO_TABLA / (n + 0.6))
-  const anchoResto = Math.floor((ANCHO_TABLA - anchoArea * (cfg.conCampos ? 2 : 1)) / campos.length)
-  const ANCHOS = [
-    ...(cfg.conCampos ? [anchoArea] : []),
-    anchoArea,
-    ...campos.map(() => anchoResto),
-  ]
+  // Reparto proporcional al peso de cada columna, con suma exacta (ver
+  // anchosParrilla en constants/especial.js).
+  const ANCHOS = anchosParrilla(cfg, ANCHO_TABLA)
+  const iArea = cfg.conCampos ? 1 : 0
   return new Table({
     width: { size: ANCHO_TABLA, type: WidthType.DXA },
     rows: [
@@ -295,16 +291,10 @@ function tablaDesarrollo(areas, cfg) {
           new TableRow({
             children: [
               ...(cfg.conCampos
-                ? [celdaTexto(CAMPO_POR_AREA_PAT[a.area] ?? '', { width: ANCHOS[0], fill: GRIS })]
+                ? [celdaTexto(campoDeArea(a.area), { width: ANCHOS[0], fill: GRIS })]
                 : []),
-              celdaTexto(a.area, {
-                width: ANCHOS[cfg.conCampos ? 1 : 0],
-                bold: true,
-                fill: GRIS,
-              }),
-              ...campos.map((c, i) =>
-                celdaTexto(a[c] || '', { width: ANCHOS[(cfg.conCampos ? 2 : 1) + i] }),
-              ),
+              celdaTexto(a.area, { width: ANCHOS[iArea], bold: true, fill: GRIS }),
+              ...campos.map((c, i) => celdaTexto(a[c] || '', { width: ANCHOS[iArea + 1 + i] })),
             ],
           }),
       ),
@@ -333,7 +323,7 @@ function tablaPAT(areas) {
         (a) =>
           new TableRow({
             children: [
-              celdaTexto(CAMPO_POR_AREA_PAT[a.area] ?? '', { width: ANCHOS[0], fill: GRIS }),
+              celdaTexto(campoDeArea(a.area), { width: ANCHOS[0], fill: GRIS }),
               celdaTexto(a.area, { width: ANCHOS[1], bold: true, fill: GRIS }),
               celdaTexto(a.contenidos || '', { width: ANCHOS[2] }),
               celdaTexto(a.objetivoHolistico || '', { width: ANCHOS[3] }),

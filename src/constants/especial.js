@@ -264,7 +264,8 @@ export const PROGRAMAS_AUDITIVA = {
 
 // Campo de saberes de cada área del Plan Anual Trimestralizado (cuadro de la
 // Guía 2026, 1.4.1.2). En Inicial los campos son sus propias áreas.
-export const CAMPO_POR_AREA_PAT = {
+export const CAMPO_POR_AREA = {
+  // Áreas del Currículo Base regular (Plan Anual Trimestralizado de Auditiva).
   'Valores, Espiritualidades y Religiones': 'Cosmos y Pensamiento',
   'Comunicación y Lenguajes': 'Comunidad y Sociedad',
   'Ciencias Sociales': 'Comunidad y Sociedad',
@@ -274,11 +275,27 @@ export const CAMPO_POR_AREA_PAT = {
   'Ciencias Naturales': 'Vida Tierra Territorio',
   Matemática: 'Ciencia Tecnología y Producción',
   'Técnica Tecnológica': 'Ciencia Tecnología y Producción',
+  // Los campos de Inicial son sus propias áreas.
   'Cosmos y Pensamiento': 'Cosmos y Pensamiento',
   'Comunidad y Sociedad': 'Comunidad y Sociedad',
   'Vida Tierra Territorio': 'Vida Tierra Territorio',
   'Ciencia Tecnología y Producción': 'Ciencia Tecnología y Producción',
+  // Áreas del Currículo Específico de Discapacidad Intelectual — las usa el
+  // IEP anual, que lleva la columna CAMPOS (Guía 2026, 1.1.2.4).
+  // · Independencia Personal:
+  'Comunicación y Lenguaje': 'Comunidad y Sociedad',
+  'Actividades Básicas de la Vida Diaria': 'Vida Tierra Territorio',
+  'Actividades Instrumentales de la Vida Diaria': 'Ciencia Tecnología y Producción',
+  'Funciones Básicas para el Aprendizaje': 'Cosmos y Pensamiento',
+  'Trabajo Comunitario y Conocimiento Social': 'Comunidad y Sociedad',
+  // · Independencia Social (nombres propios del currículo específico):
+  'Valores, Espiritualidad y Religiones': 'Cosmos y Pensamiento',
+  'Educación Física y Deportiva': 'Comunidad y Sociedad',
+  'Educación Plástica y Orientación Vocacional': 'Comunidad y Sociedad',
 }
+
+/** Campo de saberes y conocimientos al que pertenece un área ('' si no aplica). */
+export const campoDeArea = (area) => CAMPO_POR_AREA[area] ?? ''
 
 export const OBJETIVO_HOLISTICO_AUDITIVA =
   'Desarrollamos capacidades comunicativas, cognitivas y productivas de las y los estudiantes sordos mediante el enfoque bilingüe-bicultural, con la Lengua de Señas Boliviana como primera lengua y el castellano escrito como segunda lengua, articulando el Currículo Base con el Currículo Específico y la identidad cultural de la comunidad Sorda, para su formación integral y su participación plena en la familia, la escuela y la comunidad.'
@@ -492,6 +509,35 @@ export const camposParrilla = (cfg) => {
 }
 export const etiquetaColumna = (cfg, campo) =>
   (cfg.columnas ?? COLUMNAS_PARRILLA)[campo] ?? COLUMNAS_PARRILLA[campo]
+
+// Peso relativo de cada columna al repartir el ancho de la tabla del .docx.
+// Los contenidos y las estrategias necesitan más espacio que los resultados.
+const PESO_COLUMNA = {
+  campos: 1.15,
+  area: 1.4,
+  contenidos: 2.05,
+  estrategias: 2.35,
+  materiales: 1.6,
+  criterios: 1.9,
+  resultados: 1.15,
+}
+
+/**
+ * Anchos (en dxa) de las columnas de la parrilla para un instrumento, en el
+ * mismo orden que se dibujan: [campos?] · área · columnas del instrumento.
+ * Reparte `anchoTotal` proporcionalmente al peso de cada columna y ajusta el
+ * redondeo en la última para que la suma sea EXACTA (si no, Word desalinea la
+ * tabla).
+ */
+export function anchosParrilla(cfg, anchoTotal) {
+  const columnas = [...(cfg.conCampos ? ['campos'] : []), 'area', ...camposParrilla(cfg)]
+  const pesos = columnas.map((c) => PESO_COLUMNA[c] ?? 1)
+  const total = pesos.reduce((a, b) => a + b, 0)
+  const anchos = pesos.map((p) => Math.floor((anchoTotal * p) / total))
+  const resto = anchoTotal - anchos.reduce((a, b) => a + b, 0)
+  anchos[anchos.length - 1] += resto
+  return anchos
+}
 
 // ── Instrumentos adicionales de Discapacidad Intelectual (Guía 2026) ─────────
 // Una misma área de atención puede tener VARIOS instrumentos oficiales; el

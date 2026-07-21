@@ -5,6 +5,7 @@ import {
   autoCompletarEtapasVisual,
 } from '../lib/especialAutocompletar.js'
 import {
+  campoDeArea,
   camposParrilla,
   configAtencion,
   etiquetaColumna,
@@ -594,9 +595,16 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         /* Parrilla del área (Guía 2026): contenidos · estrategias · materiales ·
            criterios · resultados */
         <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
-          <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+          <p className="flex flex-wrap items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
             <Icono nombre="libro" className="h-4 w-4" /> Desarrollo del {periodoEtiqueta} ·{' '}
             {areaActual.area}
+            {/* Los formatos con columna CAMPOS (IEP anual) muestran a qué campo
+                de saberes pertenece el área, tal como saldrá en el documento. */}
+            {cfg.conCampos && campoDeArea(areaActual.area) && (
+              <span className="normal-case font-normal text-slate-400">
+                · campo: {campoDeArea(areaActual.area)}
+              </span>
+            )}
           </p>
           {/* Las columnas dependen del instrumento (cfg.columnas): el PDC lleva
               las cinco, el Plan Anual omite materiales y resultados, la Atención
