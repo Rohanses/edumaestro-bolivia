@@ -11,21 +11,22 @@ import {
   VerticalAlign,
   WidthType,
 } from 'docx'
-import {
-  ENCABEZADO_DIFICULTADES,
-  ENCABEZADO_ESPECIAL,
-  OBJETIVO_DIFICULTADES,
-  OBJETIVO_HOLISTICO_ESPECIAL,
-  PROGRAMAS_ESPECIAL,
-} from '../constants/especial.js'
+import { configAtencion } from '../constants/especial.js'
 
 /**
- * Generador del .docx del PDC del ÁMBITO DE EDUCACIÓN ESPECIAL.
- * Estructura de la Guía Metodológica 2026 (1.1.2.3):
- *   I. Datos generales · II. Objetivo holístico anual · Trimestre + objetivo
- *   del trimestre · tabla [Áreas · Contenidos · Estrategias metodológicas ·
- *   Materiales educativos · Criterios de evaluación · Resultados] ·
- *   Adaptaciones curriculares por estudiante · firmas.
+ * Generador del .docx del PDC del ÁMBITO DE EDUCACIÓN ESPECIAL. El instrumento
+ * lo decide CONFIG_ATENCION (constants/especial.js):
+ *  - 'pdc-trimestral' (Guía 2026, 1.1.2.3): datos generales · objetivo
+ *    holístico anual · objetivo del trimestre · tabla [Áreas · Contenidos ·
+ *    Estrategias metodológicas · Materiales · Criterios · Resultados] ·
+ *    adaptaciones · firmas.
+ *  - 'plan-semestral-individual' (secc. 2): igual pero semestral, por
+ *    estudiante y con firma del padre de familia.
+ *  - 'plan-pedagogico-etapas' (secc. 1.3, Discapacidad Visual): datos
+ *    generales con área-programa · objetivo holístico anual · datos del
+ *    estudiante · estrategias metodológicas por SEMESTRE con tabla [N° de
+ *    etapa · Objetivo por producto · Contenido · Tiempo · Actividades ·
+ *    Resultados] · firmas.
  */
 
 const AZUL = '1F4E79'
@@ -74,9 +75,8 @@ const celdaEncabezado = (texto, width, colSpan) =>
   })
 
 // ── I. Datos generales ───────────────────────────────────────────────────────
-function tablaDatosGenerales(d) {
-  const esDif = d.area_atencion === 'Dificultades en el Aprendizaje'
-  const etiquetaGrado = PROGRAMAS_ESPECIAL[d.programa]?.etiquetaGrado ?? 'Año'
+function tablaDatosGenerales(d, cfg) {
+  const etiquetaGrado = cfg.programas?.[d.programa]?.etiquetaGrado ?? 'Año'
   const fila = (pares) =>
     new TableRow({
       children: pares.flatMap(([k, v]) => [
@@ -84,6 +84,42 @@ function tablaDatosGenerales(d) {
         celdaTexto(v || '', { width: 3533 }),
       ]),
     })
+  const filasInstrumento = {
+    'plan-semestral-individual': [
+      fila([
+        ['Estudiante', d.estudiante],
+        ['Fecha de nacimiento / edad', d.fecha_nacimiento],
+      ]),
+      fila([
+        ['Diagnóstico', d.diagnostico],
+        ['Turno y horario', d.turno],
+      ]),
+      fila([
+        ['Gestión', d.gestion],
+        ['Semestre', `${d.semestre}°`],
+      ]),
+    ],
+    'plan-pedagogico-etapas': [
+      fila([
+        ['Área de aprendizaje', d.areas?.[0]?.area ?? ''],
+        ['Programa', d.programa],
+      ]),
+      fila([
+        ['N° de horas pedagógicas mensuales', d.horas_mensuales],
+        ['Gestión', d.gestion],
+      ]),
+    ],
+    'pdc-trimestral': [
+      fila([
+        ['Nivel', d.programa],
+        [`${etiquetaGrado} de escolaridad`, d.grado],
+      ]),
+      fila([
+        ['Número de estudiantes', d.num_estudiantes],
+        ['Gestión', d.gestion],
+      ]),
+    ],
+  }
   return new Table({
     width: { size: ANCHO_TABLA, type: WidthType.DXA },
     rows: [
@@ -100,31 +136,36 @@ function tablaDatosGenerales(d) {
         ['Maestra/o', d.maestro],
         ['Área de atención', d.area_atencion],
       ]),
-      ...(esDif
-        ? [
-            fila([
-              ['Estudiante', d.estudiante],
-              ['Fecha de nacimiento / edad', d.fecha_nacimiento],
-            ]),
-            fila([
-              ['Diagnóstico', d.diagnostico],
-              ['Turno y horario', d.turno],
-            ]),
-            fila([
-              ['Gestión', d.gestion],
-              ['Semestre', `${d.semestre}°`],
-            ]),
-          ]
-        : [
-            fila([
-              ['Nivel', d.programa],
-              [`${etiquetaGrado} de escolaridad`, d.grado],
-            ]),
-            fila([
-              ['Número de estudiantes', d.num_estudiantes],
-              ['Gestión', d.gestion],
-            ]),
-          ]),
+      ...(filasInstrumento[cfg.instrumento] ?? filasInstrumento['pdc-trimestral']),
+    ],
+  })
+}
+
+// ── Datos del estudiante con discapacidad visual (Guía 2026, 1.3.1.2) ────────
+function tablaDatosEstudianteVisual(d) {
+  const fila = (pares) =>
+    new TableRow({
+      children: pares.flatMap(([k, v]) => [
+        celdaTexto(k, { width: 1700, fill: AZUL_CLARO, bold: true }),
+        celdaTexto(v || '', { width: 3533 }),
+      ]),
+    })
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    rows: [
+      new TableRow({
+        children: [
+          celdaEncabezado('DATOS DEL ESTUDIANTE CON DISCAPACIDAD VISUAL', ANCHO_TABLA, 4),
+        ],
+      }),
+      fila([
+        ['Nombres y apellidos', d.estudiante],
+        ['Grado de discapacidad visual', d.grado_visual],
+      ]),
+      fila([
+        ['Fecha de nacimiento', d.fecha_nacimiento],
+        ['Diagnóstico educativo (resumen)', d.diagnostico],
+      ]),
     ],
   })
 }
@@ -156,6 +197,48 @@ function tablaDesarrollo(areas) {
               celdaTexto(a.materiales || '', { width: ANCHOS[3] }),
               celdaTexto(a.criterios || '', { width: ANCHOS[4] }),
               celdaTexto(a.resultados || '', { width: ANCHOS[5] }),
+            ],
+          }),
+      ),
+    ],
+  })
+}
+
+// ── Estrategias metodológicas por etapa (Discapacidad Visual, 1.3.1.4) ───────
+function tablaEtapas(etapas) {
+  const ANCHOS = [700, 2100, 1900, 1200, 2900, 1666] // = 10466
+  const encabezados = [
+    'N° DE ETAPA',
+    'OBJETIVO POR PRODUCTO',
+    'CONTENIDO',
+    'TIEMPO',
+    'ACTIVIDADES',
+    'RESULTADOS',
+  ]
+  const filas = (etapas ?? []).filter(
+    (e) => e?.contenido || e?.objetivoProducto || e?.actividades,
+  )
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    rows: [
+      new TableRow({
+        children: encabezados.map((t, i) => celdaEncabezado(t, ANCHOS[i])),
+      }),
+      ...filas.map(
+        (e, i) =>
+          new TableRow({
+            children: [
+              celdaTexto(String(i + 1), {
+                width: ANCHOS[0],
+                bold: true,
+                fill: GRIS,
+                align: AlignmentType.CENTER,
+              }),
+              celdaTexto(e.objetivoProducto || '', { width: ANCHOS[1] }),
+              celdaTexto(e.contenido || '', { width: ANCHOS[2] }),
+              celdaTexto(e.tiempo || '', { width: ANCHOS[3] }),
+              celdaTexto(e.actividades || '', { width: ANCHOS[4] }),
+              celdaTexto(e.resultados || '', { width: ANCHOS[5] }),
             ],
           }),
       ),
@@ -219,34 +302,37 @@ const limpiar = (s) =>
 
 /**
  * Genera el .docx del PDC especial y devuelve { blob, nombre }.
- * `d`: { departamento, distrito, unidad_educativa, director, maestro,
- *        area_atencion, programa, grado, num_estudiantes, gestion, trimestre,
- *        objetivoHolistico, objetivoTrimestre,
- *        areas: [{ area, contenidos, estrategias, materiales, criterios,
- *        resultados }], adaptaciones }
+ * `d`: el payload de aFormatoEspecial() (NuevoPDCEspecial): datos generales +
+ * objetivoHolistico + objetivoTrimestre + areas (parrilla o etapas según el
+ * instrumento) + adaptaciones.
  */
 export async function generarDocxEspecialBlob(d) {
-  const esDif = d.area_atencion === 'Dificultades en el Aprendizaje'
+  const cfg = configAtencion(d.area_atencion)
+  const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
+  const esDif = cfg.instrumento === 'plan-semestral-individual'
   const separador = () => parrafo('', { size: 12 })
-  const periodoNum = esDif ? d.semestre : d.trimestre
-  const periodoNombre = esDif ? 'SEMESTRE' : 'TRIMESTRE'
-  const objetivoTrimestre =
+  const periodoNum = cfg.periodo === 'semestre' ? d.semestre : d.trimestre
+  const periodoNombre = cfg.periodo === 'semestre' ? 'SEMESTRE' : 'TRIMESTRE'
+  const objetivoPeriodo =
     d.objetivoTrimestre?.trim() ||
-    (esDif ? OBJETIVO_DIFICULTADES : (PROGRAMAS_ESPECIAL[d.programa]?.objetivo ?? ''))
+    cfg.objetivoPeriodo ||
+    cfg.programas?.[d.programa]?.objetivo ||
+    ''
+  const subtitulo = esEtapas
+    ? 'PLAN PEDAGÓGICO INDIVIDUAL'
+    : esDif
+      ? 'PLAN SEMESTRAL'
+      : 'PLAN DE DESARROLLO CURRICULAR'
 
   const hijos = [
-    parrafo(esDif ? ENCABEZADO_DIFICULTADES : ENCABEZADO_ESPECIAL, {
-      bold: true,
-      size: 24,
-      align: AlignmentType.CENTER,
-    }),
-    parrafo(`${esDif ? 'PLAN SEMESTRAL' : 'PLAN DE DESARROLLO CURRICULAR'} — ${String(periodoNum)}° ${periodoNombre}`, {
+    parrafo(cfg.encabezado, { bold: true, size: 24, align: AlignmentType.CENTER }),
+    parrafo(`${subtitulo} — ${String(periodoNum)}° ${periodoNombre}`, {
       bold: true,
       size: 20,
       align: AlignmentType.CENTER,
     }),
     separador(),
-    tablaDatosGenerales(d),
+    tablaDatosGenerales(d, cfg),
     separador(),
     new Table({
       width: { size: ANCHO_TABLA, type: WidthType.DXA },
@@ -256,7 +342,7 @@ export async function generarDocxEspecialBlob(d) {
         }),
         new TableRow({
           children: [
-            celdaTexto(d.objetivoHolistico?.trim() || OBJETIVO_HOLISTICO_ESPECIAL, {
+            celdaTexto(d.objetivoHolistico?.trim() || cfg.objetivoAnual, {
               width: ANCHO_TABLA,
             }),
           ],
@@ -267,14 +353,21 @@ export async function generarDocxEspecialBlob(d) {
           ],
         }),
         new TableRow({
-          children: [celdaTexto(objetivoTrimestre, { width: ANCHO_TABLA })],
+          children: [celdaTexto(objetivoPeriodo, { width: ANCHO_TABLA })],
         }),
       ],
     }),
     separador(),
-    tablaDesarrollo(d.areas ?? []),
-    separador(),
-    tablaAdaptaciones(d.adaptaciones),
+    ...(esEtapas
+      ? [
+          tablaDatosEstudianteVisual(d),
+          separador(),
+          parrafo('III. ESTRATEGIAS METODOLÓGICAS', { bold: true, size: 20 }),
+          separador(),
+          tablaEtapas(d.areas?.[0]?.etapas),
+        ]
+      : [tablaDesarrollo(d.areas ?? [])]),
+    ...(cfg.conAdaptaciones ? [separador(), tablaAdaptaciones(d.adaptaciones)] : []),
     separador(),
     separador(),
     ...(esDif
@@ -321,9 +414,11 @@ export async function generarDocxEspecialBlob(d) {
   })
 
   const blob = await Packer.toBlob(doc)
-  const nombre = esDif
-    ? `Plan_Semestral_Dificultades_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
-    : `PDC_Especial_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
+  const nombre = esEtapas
+    ? `Plan_Pedagogico_Visual_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
+    : esDif
+      ? `Plan_Semestral_Dificultades_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
+      : `PDC_Especial_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
   return { blob, nombre }
 }
 

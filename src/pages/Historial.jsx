@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { usePDC } from '../hooks/usePDC.js'
 import { AREAS_POR_NIVEL, NIVELES, TRIMESTRES } from '../constants/sep.js'
 import { CAMPOS_MODULAR } from '../constants/modular.js'
-import { AREAS_ATENCION, PROGRAMAS } from '../constants/especial.js'
+import { AREAS_GUARDADAS_ESPECIAL } from '../constants/especial.js'
 import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
 import { compartirPDCPorWhatsApp } from '../lib/compartirWhatsApp.js'
@@ -17,7 +17,7 @@ import Badge from '../components/ui/Badge.jsx'
 
 const COLOR_NIVEL = { Inicial: 'amber', Primaria: 'green', Secundaria: 'blue', Modular: 'purple', Especial: 'teal' }
 // En el nivel Modular el "área" guardada es el CAMPO de saberes.
-const AREAS_ESPECIAL = AREAS_ATENCION.flatMap((at) => PROGRAMAS.map((p) => at + ' · ' + p))
+const AREAS_ESPECIAL = AREAS_GUARDADAS_ESPECIAL
 const TODAS_LAS_AREAS = [
   ...new Set([
     ...Object.values(AREAS_POR_NIVEL).flat(),

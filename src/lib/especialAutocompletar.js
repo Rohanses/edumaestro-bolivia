@@ -64,3 +64,42 @@ export async function autoCompletarAreaEspecial({ area, grado, trimestre }) {
 
   return { contenidos, estrategias, materiales, criterios }
 }
+
+/**
+ * Etapas sugeridas para el PLAN PEDAGÓGICO INDIVIDUAL POR ETAPA de
+ * Discapacidad Visual (Guía 2026, 1.3). El banco se guarda con grado='Único'
+ * y eje_articulador = programa (varias áreas se repiten entre programas):
+ *  - titulo → contenido de la etapa
+ *  - descripcion (orientaciones) → actividades
+ *  - notas → objetivo por producto (verbo infinitivo)
+ *  - semana_sugerida 1-2 → banco del 1er semestre · 3-4 → del 2°
+ * Devuelve { etapas: [{ objetivoProducto, contenido, tiempo, actividades,
+ * resultados }] } o null si no hay catálogo.
+ */
+export async function autoCompletarEtapasVisual({ area, programa, semestre }) {
+  await authReady
+  const { data, error } = await supabase
+    .from('cat_contenidos')
+    .select('titulo, descripcion, notas, semana_sugerida')
+    .eq('nivel', 'Especial')
+    .eq('area', area)
+    .eq('grado', 'Único')
+    .eq('eje_articulador', programa)
+    .order('semana_sugerida', { ascending: true, nullsFirst: false })
+  if (error) throw error
+  let temas = data ?? []
+  if (temas.length === 0) return null
+  const delSemestre = temas.filter((t) =>
+    Number(semestre) === 2 ? t.semana_sugerida >= 3 : t.semana_sugerida <= 2,
+  )
+  if (delSemestre.length > 0) temas = delSemestre
+  return {
+    etapas: temas.map((t) => ({
+      objetivoProducto: t.notas?.trim() ?? '',
+      contenido: t.titulo,
+      tiempo: '', // el maestro anota inicio y fin (la etapa no excede 60 días)
+      actividades: t.descripcion?.trim() ?? '',
+      resultados: '',
+    })),
+  }
+}

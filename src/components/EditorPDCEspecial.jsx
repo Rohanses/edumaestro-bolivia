@@ -1,25 +1,36 @@
 import { useState } from 'react'
-import { autoCompletarAreaEspecial } from '../lib/especialAutocompletar.js'
 import {
-  GRADO_DIFICULTADES,
-  OBJETIVO_DIFICULTADES,
-  OBJETIVO_HOLISTICO_ESPECIAL,
-  PROGRAMAS_ESPECIAL,
-} from '../constants/especial.js'
+  autoCompletarAreaEspecial,
+  autoCompletarEtapasVisual,
+} from '../lib/especialAutocompletar.js'
+import { configAtencion } from '../constants/especial.js'
 import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
 import Badge from './ui/Badge.jsx'
 
-// ── Estado vacío del área del PDC especial (Guía 2026, 1.1.2.3) ──────────────
-export const areaEspecialVacia = (area) => ({
-  area,
-  contenidos: '', // contenidos del trimestre (uno por línea)
-  estrategias: '', // estrategias metodológicas
-  materiales: '', // materiales educativos
-  criterios: '', // criterios de evaluación
-  resultados: '', // resultados (se llenan durante/al cierre del trimestre)
+// ── Estado vacío de una etapa del Plan Pedagógico Individual (Guía 2026,
+// 1.3.1.2): cada etapa dura de 30 a 60 días calendario ────────────────────────
+export const etapaVacia = () => ({
+  objetivoProducto: '', // objetivo por producto (verbo infinitivo, operativo)
+  contenido: '',
+  tiempo: '', // fecha de inicio y fin de la etapa (máx. 60 días)
+  actividades: '',
+  resultados: '',
 })
+
+// ── Estado vacío del área según el instrumento de la atención ────────────────
+export const areaEspecialVacia = (area, instrumento) =>
+  instrumento === 'plan-pedagogico-etapas'
+    ? { area, etapas: [etapaVacia()] }
+    : {
+        area,
+        contenidos: '', // contenidos del trimestre (uno por línea)
+        estrategias: '', // estrategias metodológicas
+        materiales: '', // materiales educativos
+        criterios: '', // criterios de evaluación
+        resultados: '', // resultados (se llenan durante/al cierre del trimestre)
+      }
 
 const Campo = ({ etiqueta, ayuda, value, onChange, rows = 3, placeholder = '' }) => (
   <div>
@@ -39,9 +50,13 @@ const Campo = ({ etiqueta, ayuda, value, onChange, rows = 3, placeholder = '' })
 
 /**
  * Editor del PDC del ÁMBITO DE EDUCACIÓN ESPECIAL (modalidad directa en CEE).
- * Formato de la Guía Metodológica 2026: objetivo holístico ANUAL + objetivo del
- * trimestre + por área [contenidos · estrategias metodológicas · materiales ·
- * criterios de evaluación · resultados] + adaptaciones por estudiante.
+ * El instrumento lo decide CONFIG_ATENCION (constants/especial.js):
+ *  - 'pdc-trimestral' y 'plan-semestral-individual': parrilla por área
+ *    [contenidos · estrategias metodológicas · materiales · criterios ·
+ *    resultados] (Guía 2026, 1.1.2.3 y secc. 2).
+ *  - 'plan-pedagogico-etapas' (Discapacidad Visual, Guía 2026, 1.3): etapas de
+ *    30-60 días [objetivo por producto · contenido · tiempo · actividades ·
+ *    resultados].
  *
  * pdc = { objetivoHolistico, objetivoTrimestre, areas: [areaEspecialVacia],
  *         adaptaciones }
@@ -51,32 +66,71 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
   const [autocompletando, setAutocompletando] = useState(false)
   const [aviso, setAviso] = useState(null)
 
-  const esDificultades = datos.area_atencion === 'Dificultades en el Aprendizaje'
-  const programa = PROGRAMAS_ESPECIAL[datos.programa]
+  const cfg = configAtencion(datos.area_atencion)
+  const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
+  const programa = cfg.programas?.[datos.programa]
+  const objetivoPeriodoOficial = cfg.objetivoPeriodo ?? programa?.objetivo ?? ''
   const areaActual = pdc.areas[areaActiva]
-  const periodoNum = Number(esDificultades ? datos.semestre : datos.trimestre)
-  const periodoEtiqueta = esDificultades ? 'semestre' : 'trimestre'
+  const periodoNum = Number(cfg.periodo === 'semestre' ? datos.semestre : datos.trimestre)
+  const periodoEtiqueta = cfg.periodo
 
   const actualizarArea = (parcial) => {
     const nuevas = pdc.areas.map((a, i) => (i === areaActiva ? { ...a, ...parcial } : a))
     onChange({ ...pdc, areas: nuevas })
   }
 
+  const actualizarEtapa = (idx, parcial) => {
+    const etapas = (areaActual.etapas ?? []).map((e, i) =>
+      i === idx ? { ...e, ...parcial } : e,
+    )
+    actualizarArea({ etapas })
+  }
+
+  const agregarEtapa = () => actualizarArea({ etapas: [...(areaActual.etapas ?? []), etapaVacia()] })
+
+  const eliminarEtapa = (idx) =>
+    actualizarArea({ etapas: (areaActual.etapas ?? []).filter((_, i) => i !== idx) })
+
   // ¿El área activa ya tiene algo escrito? (decide si ofrecer «Rehacer todo»)
   const tieneContenido =
     !!areaActual &&
-    ['contenidos', 'estrategias', 'materiales', 'criterios'].some((c) =>
-      areaActual[c]?.trim(),
-    )
+    (esEtapas
+      ? (areaActual.etapas ?? []).some((e) =>
+          ['objetivoProducto', 'contenido', 'actividades'].some((c) => e[c]?.trim()),
+        )
+      : ['contenidos', 'estrategias', 'materiales', 'criterios'].some((c) =>
+          areaActual[c]?.trim(),
+        ))
 
   const onAutocompletar = async (sobrescribir = false) => {
     if (!areaActual || autocompletando) return
     setAutocompletando(true)
     setAviso(null)
     try {
+      if (esEtapas) {
+        const sugerido = await autoCompletarEtapasVisual({
+          area: areaActual.area,
+          programa: datos.programa,
+          semestre: periodoNum,
+        })
+        if (!sugerido) {
+          setAviso({
+            tipo: 'vacio',
+            texto:
+              'El catálogo del currículo específico aún no tiene contenidos para esta área y programa. Llena las etapas a mano (o avísanos para priorizar su carga).',
+          })
+          return
+        }
+        actualizarArea({ etapas: sugerido.etapas })
+        setAviso({
+          tipo: 'ok',
+          texto: `${sugerido.etapas.length} etapas sugeridas para ${areaActual.area} (${periodoNum}° semestre). Elimina las que no correspondan y anota las fechas de cada etapa (máx. 60 días).`,
+        })
+        return
+      }
       const sugerido = await autoCompletarAreaEspecial({
         area: areaActual.area,
-        grado: esDificultades ? GRADO_DIFICULTADES : datos.grado,
+        grado: cfg.grado ?? datos.grado,
         trimestre: periodoNum,
       })
       if (!sugerido) {
@@ -108,6 +162,11 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
 
   const progresoArea = (a) => {
     if (!a) return 0
+    if (esEtapas) {
+      const etapas = a.etapas ?? []
+      const llenas = etapas.filter((e) => e.contenido?.trim() && e.actividades?.trim()).length
+      return etapas.length ? Math.round((llenas / etapas.length) * 100) : 0
+    }
     const celdas = [a.contenidos, a.estrategias, a.materiales, a.criterios]
     const llenas = celdas.filter((c) => c?.trim()).length
     return Math.round((llenas / celdas.length) * 100)
@@ -117,11 +176,16 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
     : 0
 
   const contenidosDelPlan = pdc.areas.flatMap((a) =>
-    String(a.contenidos ?? '')
-      .split('\n')
-      .map((c) => c.trim())
-      .filter(Boolean)
-      .map((c) => ({ area: a.area, titulo: c })),
+    esEtapas
+      ? (a.etapas ?? [])
+          .map((e) => e.contenido?.trim())
+          .filter(Boolean)
+          .map((c) => ({ area: a.area, titulo: c }))
+      : String(a.contenidos ?? '')
+          .split('\n')
+          .map((c) => c.trim())
+          .filter(Boolean)
+          .map((c) => ({ area: a.area, titulo: c })),
   )
 
   if (!areaActual) return null
@@ -136,10 +200,10 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
               PDC Educación Especial · {datos.area_atencion}
             </p>
             <h2 className="text-lg font-semibold leading-tight">
-              {esDificultades ? 'Plan Semestral Individual' : datos.programa}
+              {cfg.titulo ?? datos.programa}
             </h2>
             <p className="text-sm opacity-90">
-              {esDificultades
+              {cfg.individual
                 ? `${datos.estudiante || 'Estudiante'} · ${periodoNum}° semestre`
                 : `${programa?.etiquetaGrado ?? 'Año'} ${datos.grado} · ${periodoNum}° trimestre`}{' '}
               · {pdc.areas.length} área{pdc.areas.length === 1 ? '' : 's'}
@@ -157,7 +221,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         </div>
       </div>
 
-      {/* Objetivo holístico ANUAL + objetivo del trimestre (Guía 2026) */}
+      {/* Objetivo holístico ANUAL + objetivo del periodo (Guía 2026) */}
       <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div>
           <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
@@ -167,7 +231,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
             value={pdc.objetivoHolistico ?? ''}
             onChange={(e) => onChange({ ...pdc, objetivoHolistico: e.target.value })}
             rows={3}
-            placeholder={OBJETIVO_HOLISTICO_ESPECIAL}
+            placeholder={cfg.objetivoAnual}
             className="w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -180,7 +244,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
             value={pdc.objetivoTrimestre ?? ''}
             onChange={(e) => onChange({ ...pdc, objetivoTrimestre: e.target.value })}
             rows={2}
-            placeholder={(esDificultades ? OBJETIVO_DIFICULTADES : programa?.objetivo) ?? 'Objetivo del periodo…'}
+            placeholder={objetivoPeriodoOficial || 'Objetivo del periodo…'}
             className="w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
           <p className="mt-1 text-[11px] text-slate-400">
@@ -203,8 +267,8 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
       {/* Autocompletar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/70 p-3">
         <p className="min-w-0 flex-1 text-xs text-slate-500 leading-snug">
-          Arma la parrilla de <strong>{areaActual.area}</strong> con el catálogo de{' '}
-          {datos.area_atencion}.
+          {esEtapas ? 'Arma las etapas de ' : 'Arma la parrilla de '}
+          <strong>{areaActual.area}</strong> con el catálogo de {datos.area_atencion}.
           {tieneContenido && (
             <>
               {' '}
@@ -213,7 +277,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
           )}
         </p>
         <div className="flex shrink-0 gap-2">
-          {tieneContenido && (
+          {tieneContenido && !esEtapas && (
             <button
               type="button"
               onClick={() => onAutocompletar(false)}
@@ -257,65 +321,141 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         </div>
       )}
 
-      {/* Parrilla del área (Guía 2026): contenidos · estrategias · materiales ·
-          criterios · resultados */}
-      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
-        <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
-          <Icono nombre="libro" className="h-4 w-4" /> Desarrollo del {periodoEtiqueta} ·{' '}
-          {areaActual.area}
-        </p>
-        <Campo
-          etiqueta="Contenidos"
-          ayuda="uno por línea"
-          value={areaActual.contenidos}
-          onChange={(v) => actualizarArea({ contenidos: v })}
-          rows={5}
-          placeholder={'Higiene personal\nVestido\nAlimentación…'}
-        />
-        <Campo
-          etiqueta="Estrategias metodológicas"
-          ayuda="cómo se desarrollan los contenidos"
-          value={areaActual.estrategias}
-          onChange={(v) => actualizarArea({ estrategias: v })}
-          rows={5}
-          placeholder="Orientaciones metodológicas del currículo específico, adaptadas a tu grupo…"
-        />
-        <div className="grid gap-3 sm:grid-cols-2">
+      {esEtapas ? (
+        /* Etapas del Plan Pedagógico Individual (Guía 2026, 1.3.1.2): cada
+           etapa dura de 30 a 60 días calendario */
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+          <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+            <Icono nombre="libro" className="h-4 w-4" /> Estrategias metodológicas por etapa ·{' '}
+            {areaActual.area}
+          </p>
+          {(areaActual.etapas ?? []).map((etapa, i) => (
+            <div key={i} className="rounded-xl border border-border bg-surface/50 p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-slate-600">Etapa {i + 1}</p>
+                {(areaActual.etapas ?? []).length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => eliminarEtapa(i)}
+                    className="text-[11px] text-slate-400 hover:text-danger underline"
+                  >
+                    Eliminar etapa
+                  </button>
+                )}
+              </div>
+              <Campo
+                etiqueta="Objetivo por producto"
+                ayuda="verbo infinitivo, operativo e individual"
+                value={etapa.objetivoProducto}
+                onChange={(v) => actualizarEtapa(i, { objetivoProducto: v })}
+                rows={2}
+                placeholder="Consolidar… / Desarrollar… / Lograr que el estudiante…"
+              />
+              <Campo
+                etiqueta="Contenido"
+                ayuda="del currículo específico o del itinerario aprobado"
+                value={etapa.contenido}
+                onChange={(v) => actualizarEtapa(i, { contenido: v })}
+                rows={2}
+              />
+              <Campo
+                etiqueta="Tiempo"
+                ayuda="fecha de inicio y fin · la etapa no excede 60 días"
+                value={etapa.tiempo}
+                onChange={(v) => actualizarEtapa(i, { tiempo: v })}
+                rows={1}
+                placeholder="03/02 al 31/03"
+              />
+              <Campo
+                etiqueta="Actividades"
+                ayuda="acciones secuenciales y sistemáticas"
+                value={etapa.actividades}
+                onChange={(v) => actualizarEtapa(i, { actividades: v })}
+                rows={4}
+              />
+              <Campo
+                etiqueta="Resultados"
+                ayuda="logros medibles, aplicados en la vida cotidiana; puede quedar vacío al planificar"
+                value={etapa.resultados}
+                onChange={(v) => actualizarEtapa(i, { resultados: v })}
+                rows={2}
+              />
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={agregarEtapa}
+            className="w-full rounded-xl border-2 border-dashed border-border p-2.5 text-sm font-medium text-slate-500 hover:border-primary hover:text-primary transition-colors"
+          >
+            + Añadir etapa
+          </button>
+        </div>
+      ) : (
+        /* Parrilla del área (Guía 2026): contenidos · estrategias · materiales ·
+           criterios · resultados */
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+          <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+            <Icono nombre="libro" className="h-4 w-4" /> Desarrollo del {periodoEtiqueta} ·{' '}
+            {areaActual.area}
+          </p>
           <Campo
-            etiqueta="Materiales educativos"
-            value={areaActual.materiales}
-            onChange={(v) => actualizarArea({ materiales: v })}
-            rows={4}
-            placeholder={'Material concreto\nLáminas y pictogramas…'}
+            etiqueta="Contenidos"
+            ayuda="uno por línea"
+            value={areaActual.contenidos}
+            onChange={(v) => actualizarArea({ contenidos: v })}
+            rows={5}
+            placeholder={'Higiene personal\nVestido\nAlimentación…'}
           />
           <Campo
-            etiqueta="Criterios de evaluación"
-            ayuda="Ser · Saber · Hacer"
-            value={areaActual.criterios}
-            onChange={(v) => actualizarArea({ criterios: v })}
-            rows={4}
-            placeholder={'Participa con interés en…\nReconoce…\nRealiza de forma independiente…'}
+            etiqueta="Estrategias metodológicas"
+            ayuda="cómo se desarrollan los contenidos"
+            value={areaActual.estrategias}
+            onChange={(v) => actualizarArea({ estrategias: v })}
+            rows={5}
+            placeholder="Orientaciones metodológicas del currículo específico, adaptadas a tu grupo…"
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Campo
+              etiqueta="Materiales educativos"
+              value={areaActual.materiales}
+              onChange={(v) => actualizarArea({ materiales: v })}
+              rows={4}
+              placeholder={'Material concreto\nLáminas y pictogramas…'}
+            />
+            <Campo
+              etiqueta="Criterios de evaluación"
+              ayuda="Ser · Saber · Hacer"
+              value={areaActual.criterios}
+              onChange={(v) => actualizarArea({ criterios: v })}
+              rows={4}
+              placeholder={'Participa con interés en…\nReconoce…\nRealiza de forma independiente…'}
+            />
+          </div>
+          <Campo
+            etiqueta="Resultados"
+            ayuda="se registran durante o al cierre del trimestre; puede quedar vacío al planificar"
+            value={areaActual.resultados}
+            onChange={(v) => actualizarArea({ resultados: v })}
+            rows={2}
           />
         </div>
-        <Campo
-          etiqueta="Resultados"
-          ayuda="se registran durante o al cierre del trimestre; puede quedar vacío al planificar"
-          value={areaActual.resultados}
-          onChange={(v) => actualizarArea({ resultados: v })}
-          rows={2}
-        />
-      </div>
+      )}
 
-      {/* Adaptaciones curriculares por estudiante (con diagnóstico) */}
-      <AdaptacionesCurriculares
-        valor={pdc.adaptaciones}
-        onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
-        contenidosDelPlan={contenidosDelPlan}
-      />
-      <p className="-mt-2 px-1 text-[11px] text-slate-400">
-        En Educación Especial las adaptaciones son POR ESTUDIANTE (nombre, edad cronológica,
-        diagnóstico y ajustes razonables) — Guía Metodológica 2026.
-      </p>
+      {/* Adaptaciones curriculares por estudiante (con diagnóstico) — solo en
+          los instrumentos cuyo formato oficial las contempla */}
+      {cfg.conAdaptaciones && (
+        <>
+          <AdaptacionesCurriculares
+            valor={pdc.adaptaciones}
+            onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
+            contenidosDelPlan={contenidosDelPlan}
+          />
+          <p className="-mt-2 px-1 text-[11px] text-slate-400">
+            En Educación Especial las adaptaciones son POR ESTUDIANTE (nombre, edad cronológica,
+            diagnóstico y ajustes razonables) — Guía Metodológica 2026.
+          </p>
+        </>
+      )}
     </div>
   )
 }
