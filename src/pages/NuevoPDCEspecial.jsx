@@ -391,7 +391,7 @@ export default function NuevoPDCEspecial() {
             {cfg.programas && (
               <div>
                 <p className="text-sm font-medium text-slate-700 mb-2">
-                  {esEtapas ? 'Programa del currículo específico' : 'Nivel del currículo específico'}
+                  {cfg.etiquetaProgramas ?? 'Nivel del currículo específico'}
                 </p>
                 <Pills
                   opciones={Object.keys(cfg.programas)}

@@ -11,7 +11,7 @@ import {
   VerticalAlign,
   WidthType,
 } from 'docx'
-import { configAtencion } from '../constants/especial.js'
+import { CAMPO_POR_AREA_PAT, configAtencion } from '../constants/especial.js'
 
 /**
  * Generador del .docx del PDC del ÁMBITO DE EDUCACIÓN ESPECIAL. El instrumento
@@ -120,6 +120,9 @@ function tablaDatosGenerales(d, cfg) {
       ]),
     ],
   }
+  // El Plan Anual Trimestralizado de Auditiva lleva los mismos datos generales
+  // que el PDC trimestral (Nivel · Año de escolaridad · N° estudiantes).
+  filasInstrumento['plan-anual-trimestralizado'] = filasInstrumento['pdc-trimestral']
   return new Table({
     width: { size: ANCHO_TABLA, type: WidthType.DXA },
     rows: [
@@ -197,6 +200,39 @@ function tablaDesarrollo(areas) {
               celdaTexto(a.materiales || '', { width: ANCHOS[3] }),
               celdaTexto(a.criterios || '', { width: ANCHOS[4] }),
               celdaTexto(a.resultados || '', { width: ANCHOS[5] }),
+            ],
+          }),
+      ),
+    ],
+  })
+}
+
+// ── Plan Anual Trimestralizado (Discapacidad Auditiva, Guía 2026 1.4.1.2):
+// una fila por área del Currículo Base, con su campo de saberes ──────────────
+function tablaPAT(areas) {
+  const ANCHOS = [1300, 1500, 3000, 2300, 2366] // = 10466
+  const encabezados = [
+    'CAMPOS',
+    'ÁREAS',
+    'CONTENIDOS Y EJES ARTICULADORES',
+    'OBJETIVO HOLÍSTICO',
+    'ACTIVIDADES',
+  ]
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    rows: [
+      new TableRow({
+        children: encabezados.map((t, i) => celdaEncabezado(t, ANCHOS[i])),
+      }),
+      ...areas.map(
+        (a) =>
+          new TableRow({
+            children: [
+              celdaTexto(CAMPO_POR_AREA_PAT[a.area] ?? '', { width: ANCHOS[0], fill: GRIS }),
+              celdaTexto(a.area, { width: ANCHOS[1], bold: true, fill: GRIS }),
+              celdaTexto(a.contenidos || '', { width: ANCHOS[2] }),
+              celdaTexto(a.objetivoHolistico || '', { width: ANCHOS[3] }),
+              celdaTexto(a.actividades || '', { width: ANCHOS[4] }),
             ],
           }),
       ),
@@ -309,6 +345,7 @@ const limpiar = (s) =>
 export async function generarDocxEspecialBlob(d) {
   const cfg = configAtencion(d.area_atencion)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
+  const esPAT = cfg.instrumento === 'plan-anual-trimestralizado'
   const esDif = cfg.instrumento === 'plan-semestral-individual'
   const separador = () => parrafo('', { size: 12 })
   const periodoNum = cfg.periodo === 'semestre' ? d.semestre : d.trimestre
@@ -318,15 +355,22 @@ export async function generarDocxEspecialBlob(d) {
     cfg.objetivoPeriodo ||
     cfg.programas?.[d.programa]?.objetivo ||
     ''
+  // El encabezado del PAT ya nombra el instrumento; su segunda línea es solo
+  // el trimestre.
   const subtitulo = esEtapas
     ? 'PLAN PEDAGÓGICO INDIVIDUAL'
-    : esDif
-      ? 'PLAN SEMESTRAL'
-      : 'PLAN DE DESARROLLO CURRICULAR'
+    : esPAT
+      ? ''
+      : esDif
+        ? 'PLAN SEMESTRAL'
+        : 'PLAN DE DESARROLLO CURRICULAR'
+  const linea2 = subtitulo
+    ? `${subtitulo} — ${String(periodoNum)}° ${periodoNombre}`
+    : `${String(periodoNum)}° ${periodoNombre}`
 
   const hijos = [
     parrafo(cfg.encabezado, { bold: true, size: 24, align: AlignmentType.CENTER }),
-    parrafo(`${subtitulo} — ${String(periodoNum)}° ${periodoNombre}`, {
+    parrafo(linea2, {
       bold: true,
       size: 20,
       align: AlignmentType.CENTER,
@@ -366,7 +410,9 @@ export async function generarDocxEspecialBlob(d) {
           separador(),
           tablaEtapas(d.areas?.[0]?.etapas),
         ]
-      : [tablaDesarrollo(d.areas ?? [])]),
+      : esPAT
+        ? [tablaPAT(d.areas ?? [])]
+        : [tablaDesarrollo(d.areas ?? [])]),
     ...(cfg.conAdaptaciones ? [separador(), tablaAdaptaciones(d.adaptaciones)] : []),
     separador(),
     separador(),
@@ -416,9 +462,11 @@ export async function generarDocxEspecialBlob(d) {
   const blob = await Packer.toBlob(doc)
   const nombre = esEtapas
     ? `Plan_Pedagogico_Visual_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
-    : esDif
-      ? `Plan_Semestral_Dificultades_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
-      : `PDC_Especial_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
+    : esPAT
+      ? `PAT_Auditiva_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
+      : esDif
+        ? `Plan_Semestral_Dificultades_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
+        : `PDC_Especial_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`
   return { blob, nombre }
 }
 

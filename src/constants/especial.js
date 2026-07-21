@@ -32,6 +32,7 @@ export const AREAS_ATENCION = [
   'Discapacidad Intelectual',
   'Dificultades en el Aprendizaje',
   'Discapacidad Visual',
+  'Discapacidad Auditiva',
 ]
 
 // ── Dificultades en el Aprendizaje (Guía 2026, secc. 2.3) ────────────────────
@@ -209,6 +210,77 @@ export const PROGRAMAS_VISUAL = {
 export const OBJETIVO_HOLISTICO_VISUAL =
   'Desarrollamos capacidades, potencialidades y habilidades de las y los estudiantes con ceguera, baja visión o discapacidad visual múltiple, mediante procesos educativos oportunos y pertinentes basados en el currículo específico, fortaleciendo el sistema Braille, la orientación y movilidad y las actividades de la vida diaria, para lograr su independencia y autonomía personal, familiar y social en el marco del Modelo Educativo Sociocomunitario Productivo.'
 
+// ── Discapacidad Auditiva (Guía 2026, secc. 1.4 + Currículo Específico 2023) ─
+// Instrumento: PLAN ANUAL TRIMESTRALIZADO — grupal, por año de escolaridad,
+// con las áreas del Currículo Base de Educación Regular ajustadas al Currículo
+// Específico para personas sordas (enfoque bilingüe-bicultural: LSB como
+// primera lengua, castellano escrito como segunda). Por trimestre, cada área
+// lleva [Contenidos y ejes articuladores · Objetivo holístico · Actividades].
+// El área de Comunicación y Lenguajes usa el banco específico (nivel Especial,
+// eje_articulador = etapa educativa); las demás, el catálogo regular.
+export const ENCABEZADO_AUDITIVA =
+  'PLAN ANUAL TRIMESTRALIZADO — ATENCIÓN A ESTUDIANTES CON DISCAPACIDAD AUDITIVA'
+
+export const AREA_ESPECIFICA_AUDITIVA = 'Comunicación y Lenguajes'
+
+export const PROGRAMAS_AUDITIVA = {
+  'Educación Primaria Comunitaria Vocacional': {
+    grados: ['1°', '2°', '3°', '4°', '5°', '6°'],
+    etiquetaGrado: 'Año',
+    nivelCatalogo: 'Primaria',
+    edades: 'Currículo Base de Primaria + Currículo Específico de personas sordas',
+    areas: [
+      'Comunicación y Lenguajes',
+      'Valores, Espiritualidades y Religiones',
+      'Ciencias Sociales',
+      'Artes Plásticas y Visuales',
+      'Educación Física y Deportes',
+      'Educación Musical',
+      'Ciencias Naturales',
+      'Matemática',
+      'Técnica Tecnológica',
+    ],
+    objetivo:
+      'Desarrollamos los procesos educativos del Currículo Base de Educación Primaria Comunitaria Vocacional en concordancia con el Currículo Específico para personas sordas, con la Lengua de Señas Boliviana como primera lengua y el castellano escrito como segunda lengua, ajustados con los resultados de la evaluación diagnóstica de las y los estudiantes.',
+  },
+  'Educación Inicial en Familia Comunitaria': {
+    grados: ['1°', '2°'],
+    etiquetaGrado: 'Año',
+    nivelCatalogo: 'Inicial',
+    edades: 'Currículo Base de Inicial escolarizada + Currículo Específico de personas sordas',
+    areas: [
+      'Comunicación y Lenguajes',
+      'Cosmos y Pensamiento',
+      'Comunidad y Sociedad',
+      'Vida Tierra Territorio',
+      'Ciencia Tecnología y Producción',
+    ],
+    objetivo:
+      'Iniciamos la formación escolarizada de las niñas y los niños sordos desde el enfoque bilingüe-bicultural, desarrollando la Lengua de Señas Boliviana, la identidad cultural Sorda y las capacidades de los campos de saberes del Currículo Base de Educación Inicial en Familia Comunitaria.',
+  },
+}
+
+// Campo de saberes de cada área del Plan Anual Trimestralizado (cuadro de la
+// Guía 2026, 1.4.1.2). En Inicial los campos son sus propias áreas.
+export const CAMPO_POR_AREA_PAT = {
+  'Valores, Espiritualidades y Religiones': 'Cosmos y Pensamiento',
+  'Comunicación y Lenguajes': 'Comunidad y Sociedad',
+  'Ciencias Sociales': 'Comunidad y Sociedad',
+  'Artes Plásticas y Visuales': 'Comunidad y Sociedad',
+  'Educación Física y Deportes': 'Comunidad y Sociedad',
+  'Educación Musical': 'Comunidad y Sociedad',
+  'Ciencias Naturales': 'Vida Tierra Territorio',
+  Matemática: 'Ciencia Tecnología y Producción',
+  'Técnica Tecnológica': 'Ciencia Tecnología y Producción',
+  'Cosmos y Pensamiento': 'Cosmos y Pensamiento',
+  'Comunidad y Sociedad': 'Comunidad y Sociedad',
+  'Vida Tierra Territorio': 'Vida Tierra Territorio',
+  'Ciencia Tecnología y Producción': 'Ciencia Tecnología y Producción',
+}
+
+export const OBJETIVO_HOLISTICO_AUDITIVA =
+  'Desarrollamos capacidades comunicativas, cognitivas y productivas de las y los estudiantes sordos mediante el enfoque bilingüe-bicultural, con la Lengua de Señas Boliviana como primera lengua y el castellano escrito como segunda lengua, articulando el Currículo Base con el Currículo Específico y la identidad cultural de la comunidad Sorda, para su formación integral y su participación plena en la familia, la escuela y la comunidad.'
+
 // ── Configuración por área de atención ───────────────────────────────────────
 // Cada atención declara su instrumento oficial y los datos que la página, el
 // editor y el generador .docx necesitan para ramificarse SIN banderas sueltas.
@@ -220,6 +292,7 @@ export const CONFIG_ATENCION = {
     instrumento: 'pdc-trimestral',
     encabezado: ENCABEZADO_ESPECIAL,
     titulo: null, // el editor muestra el programa elegido
+    etiquetaProgramas: 'Nivel del currículo específico',
     periodo: 'trimestre',
     periodos: TRIMESTRES_ESPECIAL,
     programas: PROGRAMAS_ESPECIAL,
@@ -251,6 +324,7 @@ export const CONFIG_ATENCION = {
     titulo: 'Plan Pedagógico Individual por Etapa',
     periodo: 'semestre',
     periodos: SEMESTRES,
+    etiquetaProgramas: 'Programa del currículo específico',
     programas: PROGRAMAS_VISUAL,
     grado: 'Único',
     seleccionUnica: true, // el plan oficial es por UN área-programa
@@ -258,6 +332,20 @@ export const CONFIG_ATENCION = {
     conAdaptaciones: false, // el formato oficial no lleva sección de adaptaciones
     objetivoAnual: OBJETIVO_HOLISTICO_VISUAL,
     nota: 'Plan Pedagógico Individual por Etapa – Área – Programa (Guía 2026): semestral, por estudiante, con etapas de 30 a 60 días.',
+  },
+  'Discapacidad Auditiva': {
+    instrumento: 'plan-anual-trimestralizado',
+    encabezado: ENCABEZADO_AUDITIVA,
+    titulo: 'Plan Anual Trimestralizado',
+    etiquetaProgramas: 'Nivel educativo (Currículo Base + Currículo de personas sordas)',
+    periodo: 'trimestre',
+    periodos: TRIMESTRES_ESPECIAL,
+    programas: PROGRAMAS_AUDITIVA,
+    areaEspecifica: AREA_ESPECIFICA_AUDITIVA,
+    individual: false,
+    conAdaptaciones: false, // el PAT oficial no lleva sección de adaptaciones (el PDC de aula sí)
+    objetivoAnual: OBJETIVO_HOLISTICO_AUDITIVA,
+    nota: 'Plan Anual Trimestralizado (Guía 2026): áreas del Currículo Base ajustadas al Currículo Específico de personas sordas — Comunicación y Lenguajes se desarrolla en LSB (primera lengua) y castellano escrito (segunda lengua).',
   },
 }
 

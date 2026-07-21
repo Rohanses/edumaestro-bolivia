@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  autoCompletarAreaAuditiva,
   autoCompletarAreaEspecial,
   autoCompletarEtapasVisual,
 } from '../lib/especialAutocompletar.js'
@@ -23,14 +24,21 @@ export const etapaVacia = () => ({
 export const areaEspecialVacia = (area, instrumento) =>
   instrumento === 'plan-pedagogico-etapas'
     ? { area, etapas: [etapaVacia()] }
-    : {
-        area,
-        contenidos: '', // contenidos del trimestre (uno por línea)
-        estrategias: '', // estrategias metodológicas
-        materiales: '', // materiales educativos
-        criterios: '', // criterios de evaluación
-        resultados: '', // resultados (se llenan durante/al cierre del trimestre)
-      }
+    : instrumento === 'plan-anual-trimestralizado'
+      ? {
+          area,
+          contenidos: '', // contenidos y ejes articuladores (uno por línea)
+          objetivoHolistico: '', // objetivo holístico del área en el trimestre
+          actividades: '',
+        }
+      : {
+          area,
+          contenidos: '', // contenidos del trimestre (uno por línea)
+          estrategias: '', // estrategias metodológicas
+          materiales: '', // materiales educativos
+          criterios: '', // criterios de evaluación
+          resultados: '', // resultados (se llenan durante/al cierre del trimestre)
+        }
 
 const Campo = ({ etiqueta, ayuda, value, onChange, rows = 3, placeholder = '' }) => (
   <div>
@@ -68,6 +76,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
 
   const cfg = configAtencion(datos.area_atencion)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
+  const esPAT = cfg.instrumento === 'plan-anual-trimestralizado'
   const programa = cfg.programas?.[datos.programa]
   const objetivoPeriodoOficial = cfg.objetivoPeriodo ?? programa?.objetivo ?? ''
   const areaActual = pdc.areas[areaActiva]
@@ -98,9 +107,11 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
       ? (areaActual.etapas ?? []).some((e) =>
           ['objetivoProducto', 'contenido', 'actividades'].some((c) => e[c]?.trim()),
         )
-      : ['contenidos', 'estrategias', 'materiales', 'criterios'].some((c) =>
-          areaActual[c]?.trim(),
-        ))
+      : esPAT
+        ? ['contenidos', 'objetivoHolistico', 'actividades'].some((c) => areaActual[c]?.trim())
+        : ['contenidos', 'estrategias', 'materiales', 'criterios'].some((c) =>
+            areaActual[c]?.trim(),
+          ))
 
   const onAutocompletar = async (sobrescribir = false) => {
     if (!areaActual || autocompletando) return
@@ -125,6 +136,35 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
         setAviso({
           tipo: 'ok',
           texto: `${sugerido.etapas.length} etapas sugeridas para ${areaActual.area} (${periodoNum}° semestre). Elimina las que no correspondan y anota las fechas de cada etapa (máx. 60 días).`,
+        })
+        return
+      }
+      if (esPAT) {
+        const sugerido = await autoCompletarAreaAuditiva({
+          area: areaActual.area,
+          etapa: datos.programa,
+          nivelCatalogo: programa?.nivelCatalogo ?? 'Primaria',
+          grado: datos.grado,
+          trimestre: periodoNum,
+        })
+        if (!sugerido) {
+          setAviso({
+            tipo: 'vacio',
+            texto:
+              'El catálogo aún no tiene contenidos para esta área, año y trimestre. Llena la fila a mano (o avísanos para priorizar su carga).',
+          })
+          return
+        }
+        const conservar = (previo, sug) =>
+          !sobrescribir && previo?.trim() ? previo : (sug ?? '')
+        actualizarArea({
+          contenidos: conservar(areaActual.contenidos, sugerido.contenidos),
+          objetivoHolistico: conservar(areaActual.objetivoHolistico, sugerido.objetivoHolistico),
+          actividades: conservar(areaActual.actividades, sugerido.actividades),
+        })
+        setAviso({
+          tipo: 'ok',
+          texto: `Fila ${sobrescribir ? 'rehecha' : 'armada'} para ${areaActual.area} (${periodoNum}° trimestre) con ${areaActual.area === cfg.areaEspecifica ? 'el currículo específico de personas sordas (LSB y castellano escrito)' : 'el Currículo Base regular'}. Ajusta lo que quieras.`,
         })
         return
       }
@@ -167,7 +207,9 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
       const llenas = etapas.filter((e) => e.contenido?.trim() && e.actividades?.trim()).length
       return etapas.length ? Math.round((llenas / etapas.length) * 100) : 0
     }
-    const celdas = [a.contenidos, a.estrategias, a.materiales, a.criterios]
+    const celdas = esPAT
+      ? [a.contenidos, a.objetivoHolistico, a.actividades]
+      : [a.contenidos, a.estrategias, a.materiales, a.criterios]
     const llenas = celdas.filter((c) => c?.trim()).length
     return Math.round((llenas / celdas.length) * 100)
   }
@@ -267,8 +309,13 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
       {/* Autocompletar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/70 p-3">
         <p className="min-w-0 flex-1 text-xs text-slate-500 leading-snug">
-          {esEtapas ? 'Arma las etapas de ' : 'Arma la parrilla de '}
-          <strong>{areaActual.area}</strong> con el catálogo de {datos.area_atencion}.
+          {esEtapas ? 'Arma las etapas de ' : esPAT ? 'Arma la fila de ' : 'Arma la parrilla de '}
+          <strong>{areaActual.area}</strong>{' '}
+          {esPAT
+            ? areaActual.area === cfg.areaEspecifica
+              ? 'con el currículo específico de personas sordas (LSB · castellano escrito).'
+              : 'con el catálogo del Currículo Base regular.'
+            : `con el catálogo de ${datos.area_atencion}.`}
           {tieneContenido && (
             <>
               {' '}
@@ -389,6 +436,43 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
           >
             + Añadir etapa
           </button>
+        </div>
+      ) : esPAT ? (
+        /* Fila del área en el Plan Anual Trimestralizado (Guía 2026, 1.4.1.2):
+           contenidos y ejes articuladores · objetivo holístico · actividades */
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+          <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+            <Icono nombre="libro" className="h-4 w-4" /> Desarrollo del trimestre ·{' '}
+            {areaActual.area}
+            {areaActual.area === cfg.areaEspecifica && (
+              <span className="normal-case font-normal text-slate-400">
+                · currículo específico de personas sordas (LSB · L2)
+              </span>
+            )}
+          </p>
+          <Campo
+            etiqueta="Contenidos y ejes articuladores"
+            ayuda="uno por línea"
+            value={areaActual.contenidos}
+            onChange={(v) => actualizarArea({ contenidos: v })}
+            rows={6}
+            placeholder={'LSB: Saludos y presentaciones\nCastellano escrito (L2): Sustantivos del entorno…'}
+          />
+          <Campo
+            etiqueta="Objetivo holístico del área"
+            ayuda="del trimestre, en primera persona del plural"
+            value={areaActual.objetivoHolistico}
+            onChange={(v) => actualizarArea({ objetivoHolistico: v })}
+            rows={3}
+            placeholder="Desarrollamos…"
+          />
+          <Campo
+            etiqueta="Actividades"
+            ayuda="con apoyos visuales, LSB y textuado del aula"
+            value={areaActual.actividades}
+            onChange={(v) => actualizarArea({ actividades: v })}
+            rows={5}
+          />
         </div>
       ) : (
         /* Parrilla del área (Guía 2026): contenidos · estrategias · materiales ·

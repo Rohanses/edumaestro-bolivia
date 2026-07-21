@@ -1,4 +1,5 @@
 import { supabase, authReady } from './supabase.js'
+import { fetchContenidos, fetchObjetivoHolistico } from './catalogoQueries.js'
 
 /**
  * Autocompletado del PDC de EDUCACIÓN ESPECIAL para un área curricular.
@@ -20,6 +21,11 @@ export async function autoCompletarAreaEspecial({ area, grado, trimestre }) {
     .eq('nivel', 'Especial')
     .eq('area', area)
     .eq('grado', grado)
+    // Los bancos de DI/Dificultades se cargaron con eje_articulador='' (el
+    // default). Otras atenciones reutilizan nombres de área (p. ej. Auditiva
+    // guarda 'Comunicación y Lenguajes' con eje = etapa educativa): sin este
+    // filtro sus filas contaminarían la parrilla de Independencia Social.
+    .eq('eje_articulador', '')
     .order('semana_sugerida', { ascending: true, nullsFirst: false })
   // Los programas SIN periodos (grado='Único', p. ej. el Plan Semestral de
   // Dificultades en el Aprendizaje) usan el mismo banco todo el año.
@@ -76,6 +82,81 @@ export async function autoCompletarAreaEspecial({ area, grado, trimestre }) {
  * Devuelve { etapas: [{ objetivoProducto, contenido, tiempo, actividades,
  * resultados }] } o null si no hay catálogo.
  */
+/**
+ * Área del PLAN ANUAL TRIMESTRALIZADO de Discapacidad Auditiva (Guía 2026,
+ * 1.4). Doble fuente:
+ *  - Comunicación y Lenguajes → banco específico de personas sordas
+ *    (nivel='Especial', eje_articulador = etapa educativa; titulo con prefijo
+ *    LSB / Castellano escrito (L2); descripcion = orientación metodológica) +
+ *    objetivo holístico del trimestre en cat_objetivos_aprendizaje.
+ *  - Demás áreas → catálogo REGULAR del Currículo Base (nivelCatalogo =
+ *    'Primaria' | 'Inicial'), con actividades tomadas de los momentos
+ *    formativos y la adecuación bilingüe-bicultural.
+ * Devuelve { contenidos, objetivoHolistico, actividades } o null.
+ */
+export async function autoCompletarAreaAuditiva({ area, etapa, nivelCatalogo, grado, trimestre }) {
+  await authReady
+  if (area === 'Comunicación y Lenguajes') {
+    const [contRes, objRes] = await Promise.all([
+      supabase
+        .from('cat_contenidos')
+        .select('titulo, descripcion, semana_sugerida')
+        .eq('nivel', 'Especial')
+        .eq('area', area)
+        .eq('grado', grado)
+        .eq('trimestre', trimestre)
+        .eq('eje_articulador', etapa)
+        .order('semana_sugerida', { ascending: true, nullsFirst: false }),
+      supabase
+        .from('cat_objetivos_aprendizaje')
+        .select('texto')
+        .eq('nivel', 'Especial')
+        .eq('area', area)
+        .eq('grado', grado)
+        .eq('trimestre', trimestre)
+        // notas = etapa educativa (Inicial y Primaria comparten grados 1°-2°)
+        .eq('notas', etapa)
+        .limit(1),
+    ])
+    if (contRes.error) throw contRes.error
+    const temas = contRes.data ?? []
+    if (temas.length === 0) return null
+    return {
+      contenidos: temas.map((t) => t.titulo).filter(Boolean).join('\n'),
+      objetivoHolistico: objRes.data?.[0]?.texto ?? '',
+      actividades: temas
+        .map((t) => t.descripcion?.trim())
+        .filter(Boolean)
+        .join('\n'),
+    }
+  }
+
+  const ctx = { nivel: nivelCatalogo, area, grado, trimestre }
+  const [contenidos, holistico] = await Promise.all([
+    fetchContenidos(ctx),
+    fetchObjetivoHolistico(ctx),
+  ])
+  if (contenidos.length === 0) return null
+  const ejes = [...new Set(contenidos.map((c) => c.eje_articulador).filter(Boolean))]
+  const textoContenidos =
+    contenidos.map((c) => c.titulo).join('\n') +
+    (ejes.length ? `\nEjes articuladores: ${ejes.join(' · ')}` : '')
+  const { data: momentos } = await supabase
+    .from('cat_momentos_formativos')
+    .select('texto')
+    .in('contenido_id', contenidos.map((c) => c.id))
+    .limit(6)
+  const actividades = [
+    ...(momentos ?? []).map((m) => m.texto),
+    'Adecuación bilingüe-bicultural: todas las actividades se desarrollan con apoyos visuales, LSB y textuado del aula (imagen-seña-palabra).',
+  ].join('\n')
+  return {
+    contenidos: textoContenidos,
+    objetivoHolistico: holistico?.texto ?? '',
+    actividades,
+  }
+}
+
 export async function autoCompletarEtapasVisual({ area, programa, semestre }) {
   await authReady
   const { data, error } = await supabase
