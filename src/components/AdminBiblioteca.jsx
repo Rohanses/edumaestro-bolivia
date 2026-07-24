@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
 import Input from './ui/Input.jsx'
@@ -29,6 +29,7 @@ const formNuevo = () => ({ titulo: '', descripcion: '', categoria: 'evaluaciones
 /** Pestaña de la Biblioteca en /admin: subir, editar metadatos y eliminar. */
 export default function AdminBiblioteca() {
   const { toast, confirmar } = useToast()
+  const idBase = useId()
   const [filas, setFilas] = useState(null)
   const [error, setError] = useState('')
   const [nuevo, setNuevo] = useState(null) // form de subida o null
@@ -180,10 +181,14 @@ export default function AdminBiblioteca() {
               ))}
             </Select>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label
+                htmlFor={`${idBase}-descripcion-nueva`}
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
                 Descripción (opcional)
               </label>
               <textarea
+                id={`${idBase}-descripcion-nueva`}
                 className={TEXTAREA_CLS}
                 rows={2}
                 value={nuevo.descripcion}
@@ -235,8 +240,14 @@ export default function AdminBiblioteca() {
               ))}
             </Select>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Descripción</label>
+              <label
+                htmlFor={`${idBase}-descripcion-edicion`}
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
+                Descripción
+              </label>
               <textarea
+                id={`${idBase}-descripcion-edicion`}
                 className={TEXTAREA_CLS}
                 rows={2}
                 value={editando.descripcion ?? ''}

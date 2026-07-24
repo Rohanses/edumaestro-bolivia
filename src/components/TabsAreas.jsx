@@ -23,6 +23,19 @@ export default function TabsAreas({
   completadas = [],
 }) {
   const { confirmar } = useToast()
+
+  // Se usa desde el clic y desde el teclado (Enter/Espacio) del aspa de quitar.
+  const pedirEliminar = async (e, area, i) => {
+    e.stopPropagation()
+    const ok = await confirmar({
+      titulo: 'Quitar área',
+      mensaje: `¿Quitar "${area}" del PDC? Se perderán sus contenidos.`,
+      textoConfirmar: 'Quitar',
+      peligro: true,
+    })
+    if (ok) onEliminar(i)
+  }
+
   if (areas.length === 0) return null
 
   return (
@@ -45,21 +58,21 @@ export default function TabsAreas({
               {completa && <span className="text-success">✓</span>}
               <span className="max-w-[160px] truncate">{a}</span>
               {onEliminar && areas.length > 1 && esActiva && (
+                // No puede ser <button> porque ya está dentro de uno (HTML no
+                // permite anidarlos): se emula con role + tabIndex + teclado.
                 <span
                   role="button"
                   tabIndex={0}
-                  onClick={async (e) => {
-                    e.stopPropagation()
-                    const ok = await confirmar({
-                      titulo: 'Quitar área',
-                      mensaje: `¿Quitar "${a}" del PDC? Se perderán sus contenidos.`,
-                      textoConfirmar: 'Quitar',
-                      peligro: true,
-                    })
-                    if (ok) onEliminar(i)
+                  onClick={(e) => pedirEliminar(e, a, i)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      pedirEliminar(e, a, i)
+                    }
                   }}
                   className="ml-1 rounded-full px-1 text-white/80 hover:bg-white/20 hover:text-white"
                   title="Quitar área"
+                  aria-label={`Quitar ${nombreSingular.toLowerCase()} ${a}`}
                 >
                   ✕
                 </span>

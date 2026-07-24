@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import Card from '../components/ui/Card.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -605,6 +605,7 @@ function Comprobantes() {
 
 function ConfigPago() {
   const { toast } = useToast()
+  const idBase = useId()
   const [cfg, setCfg] = useState(null)
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
@@ -682,10 +683,14 @@ function ConfigPago() {
           onChange={(e) => setCfg({ ...cfg, pro_precio_mes: e.target.value })}
         />
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">
+          <label
+            htmlFor={`${idBase}-instrucciones`}
+            className="block text-sm font-medium text-slate-700 mb-1.5"
+          >
             Instrucciones para el docente
           </label>
           <textarea
+            id={`${idBase}-instrucciones`}
             className={TEXTAREA_CLS}
             rows={4}
             value={cfg.pro_instrucciones ?? ''}
@@ -785,6 +790,7 @@ const filaVacia = () => ({
 
 function BancoAdaptaciones() {
   const { confirmar } = useToast()
+  const idBase = useId()
   const [filas, setFilas] = useState(null)
   const [error, setError] = useState('')
   const [editando, setEditando] = useState(null) // fila o null
@@ -957,8 +963,14 @@ function BancoAdaptaciones() {
               placeholder="Título corto para el selector"
             />
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Adaptación</label>
+              <label
+                htmlFor={`${idBase}-adaptacion`}
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
+                Adaptación
+              </label>
               <textarea
+                id={`${idBase}-adaptacion`}
                 className={TEXTAREA_CLS}
                 rows={3}
                 value={editando.adaptacion}
@@ -966,10 +978,14 @@ function BancoAdaptaciones() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label
+                htmlFor={`${idBase}-criterio`}
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
                 Criterio de evaluación
               </label>
               <textarea
+                id={`${idBase}-criterio`}
                 className={TEXTAREA_CLS}
                 rows={2}
                 value={editando.criterio}

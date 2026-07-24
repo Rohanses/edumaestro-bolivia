@@ -68,7 +68,17 @@ export default function ValoracionEstrellas({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-1">
-        <div className="flex" onMouseLeave={() => setHover(0)}>
+        {/* role="group" da semántica al conjunto de estrellas (cada una ya es un
+            <button> accesible con su aria-label). onMouseLeave solo limpia el
+            resalte del ratón: es decorativo, no cambia el valor guardado, así que
+            no requiere equivalente de teclado. */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+        <div
+          className="flex"
+          role="group"
+          aria-label="Valorar esta secuencia"
+          onMouseLeave={() => setHover(0)}
+        >
           {[1, 2, 3, 4, 5].map((n) => {
             const llena = valorVisible >= n
             return (

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useId } from 'react'
 
 const ANCHO_POR_SIZE = {
   sm: 'max-w-sm',
@@ -8,6 +8,8 @@ const ANCHO_POR_SIZE = {
 }
 
 export default function Modal({ open, onClose, title, children, size = 'md' }) {
+  const tituloId = useId()
+
   useEffect(() => {
     if (!open) return
     const onEsc = (e) => e.key === 'Escape' && onClose?.()
@@ -22,19 +24,30 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
   if (!open) return null
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Fondo: hermano del panel (no su contenedor), así el clic para cerrar no
+          necesita stopPropagation. Va aria-hidden porque es decorativo: quien usa
+          teclado o lector de pantalla cierra con Escape (ver useEffect) o con el
+          botón «Cerrar». */}
       <div
-        className={`glass glass-strong animar-entrada w-full ${ANCHO_POR_SIZE[size] ?? ANCHO_POR_SIZE.md} rounded-2xl p-6`}
-        onClick={(e) => e.stopPropagation()}
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? tituloId : undefined}
+        className={`glass glass-strong animar-entrada relative w-full ${ANCHO_POR_SIZE[size] ?? ANCHO_POR_SIZE.md} rounded-2xl p-6`}
       >
         <div className="flex items-start justify-between mb-4">
-          {title && <h2 className="text-lg font-semibold text-slate-900">{title}</h2>}
+          {title && (
+            <h2 id={tituloId} className="text-lg font-semibold text-slate-900">
+              {title}
+            </h2>
+          )}
           <button
+            type="button"
             onClick={onClose}
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Cerrar"

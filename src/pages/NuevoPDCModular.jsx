@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
@@ -79,6 +79,7 @@ export default function NuevoPDCModular() {
   const { savePDC } = usePDC()
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
+  const idBase = useId()
 
   const [paso, setPaso] = useState(1)
   const [datos, setDatos] = useState(DATOS_INICIALES)
@@ -512,10 +513,14 @@ export default function NuevoPDCModular() {
                 onChange={setDato('fecha_fin')}
               />
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
+                <label
+                  htmlFor={`${idBase}-semanas`}
+                  className="mb-1 block text-sm font-medium text-slate-700"
+                >
                   Semanas del rote
                 </label>
                 <select
+                  id={`${idBase}-semanas`}
                   value={datos.semanas_count}
                   onChange={(e) => setDatos({ ...datos, semanas_count: Number(e.target.value) })}
                   className="w-full rounded-xl border border-border bg-surface p-2.5 text-sm text-slate-800 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -531,8 +536,14 @@ export default function NuevoPDCModular() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">N° de PDC</label>
+                <label
+                  htmlFor={`${idBase}-num-pdc`}
+                  className="mb-1 block text-sm font-medium text-slate-700"
+                >
+                  N° de PDC
+                </label>
                 <select
+                  id={`${idBase}-num-pdc`}
                   value={datos.num_pdc}
                   onChange={(e) => setDatos({ ...datos, num_pdc: Number(e.target.value) })}
                   className="w-full rounded-xl border border-border bg-surface p-2.5 text-sm text-slate-800 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -547,10 +558,14 @@ export default function NuevoPDCModular() {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label
+                htmlFor={`${idBase}-zona`}
+                className="mb-1 block text-sm font-medium text-slate-700"
+              >
                 Zona de intervención (comunidades de la ruta)
               </label>
               <textarea
+                id={`${idBase}-zona`}
                 value={datos.zona_intervencion}
                 onChange={setDato('zona_intervencion')}
                 rows={2}

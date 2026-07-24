@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { guardarSecuenciaPersonal } from '../lib/guardarSecuenciaPersonal.js'
 import { fetchRecursosDeArea } from '../lib/catalogoQueries.js'
@@ -73,6 +73,9 @@ export default function EditorSecuenciaPersonal({
   onGuardada,
 }) {
   const { user } = useAuth()
+  // Prefijo único por instancia: permite asociar cada <label> con su control
+  // (htmlFor/id) sin colisionar si el editor se monta más de una vez.
+  const idBase = useId()
   const [form, setForm] = useState({
     titulo: '',
     descripcion_corta: '',
@@ -196,8 +199,14 @@ export default function EditorSecuenciaPersonal({
         {/* Datos básicos */}
         <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Título *</label>
+            <label
+              htmlFor={`${idBase}-titulo`}
+              className="block text-sm font-medium text-slate-700 mb-1"
+            >
+              Título *
+            </label>
             <input
+              id={`${idBase}-titulo`}
               type="text"
               value={form.titulo}
               onChange={(e) => set('titulo', e.target.value)}
@@ -207,12 +216,24 @@ export default function EditorSecuenciaPersonal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Enfoque *</label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            {/* Grupo de botones, no un control único: se titula con aria-labelledby
+                (un <label> exige un control asociado; aquí no aplica). */}
+            <span
+              id={`${idBase}-enfoque`}
+              className="block text-sm font-medium text-slate-700 mb-1"
+            >
+              Enfoque *
+            </span>
+            <div
+              role="group"
+              aria-labelledby={`${idBase}-enfoque`}
+              className="grid grid-cols-2 sm:grid-cols-3 gap-1.5"
+            >
               {Object.entries(ENFOQUES).map(([key, meta]) => (
                 <button
                   key={key}
                   type="button"
+                  aria-pressed={form.enfoque === key}
                   onClick={() => set('enfoque', key)}
                   className={`rounded-lg border-2 px-2 py-1.5 text-xs font-medium transition-colors flex items-center gap-1.5
                     ${
@@ -230,10 +251,14 @@ export default function EditorSecuenciaPersonal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label
+              htmlFor={`${idBase}-descripcion`}
+              className="block text-sm font-medium text-slate-700 mb-1"
+            >
               Descripción breve (opcional)
             </label>
             <input
+              id={`${idBase}-descripcion`}
               type="text"
               value={form.descripcion_corta}
               onChange={(e) => set('descripcion_corta', e.target.value)}
@@ -250,8 +275,14 @@ export default function EditorSecuenciaPersonal({
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">⏱️ Períodos</label>
+              <label
+                htmlFor={`${idBase}-periodos`}
+                className="block text-xs font-medium text-slate-600 mb-1"
+              >
+                ⏱️ Períodos
+              </label>
               <select
+                id={`${idBase}-periodos`}
                 value={form.duracion_periodos}
                 onChange={(e) => set('duracion_periodos', e.target.value)}
                 className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
@@ -264,8 +295,14 @@ export default function EditorSecuenciaPersonal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">📦 Materiales</label>
+              <label
+                htmlFor={`${idBase}-materiales`}
+                className="block text-xs font-medium text-slate-600 mb-1"
+              >
+                📦 Materiales
+              </label>
               <select
+                id={`${idBase}-materiales`}
                 value={form.materiales_nivel}
                 onChange={(e) => set('materiales_nivel', e.target.value)}
                 className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
@@ -278,8 +315,14 @@ export default function EditorSecuenciaPersonal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">💰 Costo</label>
+              <label
+                htmlFor={`${idBase}-costo`}
+                className="block text-xs font-medium text-slate-600 mb-1"
+              >
+                💰 Costo
+              </label>
               <select
+                id={`${idBase}-costo`}
                 value={form.costo_aprox}
                 onChange={(e) => set('costo_aprox', e.target.value)}
                 className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
@@ -292,10 +335,14 @@ export default function EditorSecuenciaPersonal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label
+                htmlFor={`${idBase}-mes`}
+                className="block text-xs font-medium text-slate-600 mb-1"
+              >
                 📅 Mes sugerido (opcional)
               </label>
               <select
+                id={`${idBase}-mes`}
                 value={form.estacion_mes_sugerido}
                 onChange={(e) => set('estacion_mes_sugerido', e.target.value)}
                 className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"

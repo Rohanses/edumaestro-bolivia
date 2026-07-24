@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useObjetivos } from '../hooks/useCatalogoSEP.js'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
@@ -10,6 +10,7 @@ import Badge from './ui/Badge.jsx'
  */
 export default function SelectorObjetivo({ open, onClose, contexto, valor, onElegir }) {
   const objetivos = useObjetivos(open ? contexto : null)
+  const idBase = useId()
   const [modoPersonal, setModoPersonal] = useState(false)
   const [texto, setTexto] = useState(valor?.texto ?? '')
 
@@ -56,10 +57,14 @@ export default function SelectorObjetivo({ open, onClose, contexto, valor, onEle
 
         {modoPersonal ? (
           <div className="space-y-3">
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor={`${idBase}-objetivo`}
+              className="block text-sm font-medium text-slate-700"
+            >
               Escribe tu propio objetivo de aprendizaje
             </label>
             <textarea
+              id={`${idBase}-objetivo`}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               rows={5}

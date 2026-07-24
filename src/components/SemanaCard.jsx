@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import CeldaSelector from './CeldaSelector.jsx'
 import EnfoqueBadge from './EnfoqueBadge.jsx'
 import Badge from './ui/Badge.jsx'
@@ -23,6 +23,8 @@ export default function SemanaCard({
   const { contenido, secuencia } = semana ?? {}
   const tieneContenido = !!contenido
   const tieneSecuencia = !!secuencia
+  // Único por tarjeta: hay una SemanaCard por semana en la misma pantalla.
+  const idBase = useId()
 
   return (
     <div
@@ -139,8 +141,11 @@ export default function SemanaCard({
           {/* Períodos (solo cuando hay secuencia) */}
           {tieneSecuencia && (
             <div className="flex items-center gap-2 pt-1">
-              <label className="text-xs font-medium text-slate-600">⏱️ Períodos asignados:</label>
+              <label htmlFor={`${idBase}-periodos`} className="text-xs font-medium text-slate-600">
+                ⏱️ Períodos asignados:
+              </label>
               <input
+                id={`${idBase}-periodos`}
                 type="number"
                 min={1}
                 max={20}

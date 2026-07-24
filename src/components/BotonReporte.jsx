@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { reportarSecuencia, MOTIVOS_REPORTE } from '../lib/valoracionesQueries.js'
 import Modal from './ui/Modal.jsx'
@@ -11,6 +11,7 @@ import Button from './ui/Button.jsx'
  */
 export default function BotonReporte({ secuencia, onReportado }) {
   const { user } = useAuth()
+  const idBase = useId()
   const [abierto, setAbierto] = useState(false)
   const [motivo, setMotivo] = useState('inapropiado')
   const [detalle, setDetalle] = useState('')
@@ -66,10 +67,19 @@ export default function BotonReporte({ secuencia, onReportado }) {
             </p>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              {/* Título del grupo de opciones: cada radio ya tiene su propio
+                  <label>, así que aquí corresponde un radiogroup, no un label. */}
+              <span
+                id={`${idBase}-motivo`}
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
                 ¿Cuál es el motivo?
-              </label>
-              <div className="space-y-1.5">
+              </span>
+              <div
+                role="radiogroup"
+                aria-labelledby={`${idBase}-motivo`}
+                className="space-y-1.5"
+              >
                 {Object.entries(MOTIVOS_REPORTE).map(([key, label]) => (
                   <label
                     key={key}
@@ -90,10 +100,14 @@ export default function BotonReporte({ secuencia, onReportado }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label
+                htmlFor={`${idBase}-detalle`}
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
                 Detalle (opcional)
               </label>
               <textarea
+                id={`${idBase}-detalle`}
                 value={detalle}
                 onChange={(e) => setDetalle(e.target.value)}
                 rows={3}

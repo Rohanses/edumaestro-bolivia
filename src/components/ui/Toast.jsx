@@ -68,13 +68,22 @@ export function ToastProvider({ children }) {
       {/* Pila de toasts */}
       <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6">
         {toasts.map((t) => (
+          // El contenedor conserva role="status" para que el lector de pantalla
+          // anuncie el mensaje; descartar es un atajo (además se cierra solo a los
+          // 3,5 s), así que va en un <button> real y funciona con teclado.
           <div
             key={t.id}
             role="status"
-            onClick={() => quitar(t.id)}
-            className={`glass animar-entrada pointer-events-auto w-full max-w-sm cursor-pointer rounded-xl px-4 py-3 text-sm font-medium ${ESTILO[t.tipo] ?? ESTILO.info}`}
+            className={`glass animar-entrada pointer-events-auto w-full max-w-sm rounded-xl text-sm font-medium ${ESTILO[t.tipo] ?? ESTILO.info}`}
           >
-            {t.mensaje}
+            <button
+              type="button"
+              onClick={() => quitar(t.id)}
+              aria-label={`Descartar aviso: ${t.mensaje}`}
+              className="w-full cursor-pointer rounded-xl px-4 py-3 text-left"
+            >
+              {t.mensaje}
+            </button>
           </div>
         ))}
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { fetchConfigPago, fetchMiComprobante, subirComprobante } from '../lib/pagosQueries.js'
 import {
@@ -45,6 +45,7 @@ const TEXTAREA_CLS =
 export default function Suscripcion() {
   const { profile } = useAuth()
   const { toast } = useToast()
+  const idBase = useId()
   const [cfg, setCfg] = useState(null)
   const [mio, setMio] = useState(undefined) // undefined = cargando, null = ninguno
   const [paquetes, setPaquetes] = useState(1)
@@ -356,10 +357,14 @@ export default function Suscripcion() {
                   />
                 </label>
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor={`${idBase}-nota`}
+                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                  >
                     Nota (opcional)
                   </label>
                   <textarea
+                    id={`${idBase}-nota`}
                     className={TEXTAREA_CLS}
                     rows={2}
                     value={nota}

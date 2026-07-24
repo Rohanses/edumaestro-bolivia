@@ -52,7 +52,7 @@ export default [
       // Accesibilidad: el plugin queda activo, pero estas reglas marcan markup existente
       // que requiere una pasada de a11y dedicada (Lighthouse, Nivel 3). Como advertencia
       // para no bloquear el flujo de Nivel 1 (fundamentos) sin perder visibilidad.
-      'jsx-a11y/label-has-associated-control': 'warn',
+      'jsx-a11y/label-has-associated-control': ['warn', { depth: 4 }],
       'jsx-a11y/click-events-have-key-events': 'warn',
       'jsx-a11y/no-static-element-interactions': 'warn',
       'jsx-a11y/no-noninteractive-element-interactions': 'warn',
