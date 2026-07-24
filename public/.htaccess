@@ -35,3 +35,29 @@ DirectoryIndex index.html index.php
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 </IfModule>
+
+# Cabeceras de seguridad. Esta es la ÚNICA copia que se aplica en producción:
+# el sitio se sirve desde Hostinger (LiteSpeed), no desde Vercel, así que las
+# cabeceras de vercel.json nunca llegan al navegador. Mantener ambos archivos
+# sincronizados si algún día se migra el hosting.
+# `always` es necesario para que también se envíen en respuestas de error (4xx/5xx).
+<IfModule mod_headers.c>
+  # Restringe de dónde se puede cargar cada tipo de recurso (XSS, inyecciones).
+  # connect-src fija el proyecto Supabase (REST + Realtime por websocket).
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://rxoytgfxibpdzdxgynkb.supabase.co wss://rxoytgfxibpdzdxgynkb.supabase.co; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
+
+  # Obliga al navegador a usar HTTPS en visitas futuras (complementa el redirect 301).
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+
+  # Impide que el navegador adivine el tipo de contenido (MIME sniffing).
+  Header always set X-Content-Type-Options "nosniff"
+
+  # Anti-clickjacking para navegadores antiguos (frame-ancestors cubre a los modernos).
+  Header always set X-Frame-Options "DENY"
+
+  # No filtrar la ruta completa al navegar a sitios externos.
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Desactiva APIs del navegador que la app no usa.
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+</IfModule>

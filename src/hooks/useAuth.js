@@ -1,4 +1,12 @@
-import { createContext, createElement, useCallback, useContext, useEffect, useState } from 'react'
+import {
+  createContext,
+  createElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { supabase } from '../lib/supabase.js'
 import { LEGAL } from '../constants/legal.js'
 
@@ -132,21 +140,42 @@ export function AuthProvider({ children }) {
 
   const refreshProfile = useCallback(() => fetchProfile(user?.id), [fetchProfile, user])
 
-  const value = {
-    user,
-    profile,
-    loading,
-    signIn,
-    signUp,
-    signInWithGoogle,
-    resetPassword,
-    updatePassword,
-    signOut,
-    eliminarCuenta,
-    refreshProfile,
-    verifySignupCode,
-    resendSignupCode,
-  }
+  // Memoizado: sin esto se crea un objeto nuevo en cada render del provider y
+  // TODOS los consumidores de useAuth() se vuelven a renderizar aunque la sesión
+  // no haya cambiado. Las funciones ya son estables (useCallback), así que el
+  // valor solo cambia cuando cambian user, profile o loading.
+  const value = useMemo(
+    () => ({
+      user,
+      profile,
+      loading,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      resetPassword,
+      updatePassword,
+      signOut,
+      eliminarCuenta,
+      refreshProfile,
+      verifySignupCode,
+      resendSignupCode,
+    }),
+    [
+      user,
+      profile,
+      loading,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      resetPassword,
+      updatePassword,
+      signOut,
+      eliminarCuenta,
+      refreshProfile,
+      verifySignupCode,
+      resendSignupCode,
+    ],
+  )
   return createElement(AuthContext.Provider, { value }, children)
 }
 

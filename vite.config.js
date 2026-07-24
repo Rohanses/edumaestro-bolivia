@@ -4,6 +4,20 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        // Separa las librerías del código de la app. Antes viajaban en un mismo
+        // chunk: al cambiar una línea propia, el usuario volvía a descargar
+        // React + Supabase enteros. Ahora esos archivos conservan su hash entre
+        // despliegues y se sirven desde la caché del navegador.
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-supabase': ['@supabase/supabase-js'],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),

@@ -1,18 +1,31 @@
 name: Desplegar a Hostinger
 
-# Cada push a main: compila la app y sube el dist/ a Hostinger por FTP.
+# Compila la app y sube el dist/ a Hostinger por FTP.
+#
+# NO se dispara directo con el push: espera a que el workflow "CI" (lint + test +
+# build) termine, y solo despliega si salió en verde. Antes ambos corrían en
+# paralelo y un push con los tests rotos se publicaba igual.
 # También se puede lanzar a mano desde la pestaña Actions (workflow_dispatch).
 on:
-  push:
+  workflow_run:
+    workflows: ['CI']
     branches: [main]
+    types: [completed]
   workflow_dispatch:
 
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
+    # En workflow_dispatch no hay workflow_run: el `||` permite el lanzamiento manual.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
+        with:
+          # Con workflow_run, checkout apunta por defecto a la punta de la rama,
+          # que puede no ser el commit que el CI verificó. Fijamos ese commit
+          # exacto para desplegar justo lo que pasó lint + test + build.
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
       - name: Preparar Node 20
         uses: actions/setup-node@v4
