@@ -161,59 +161,110 @@ export async function fetchAdaptaciones({ tipo_nee, ambito } = {}) {
 }
 
 /**
- * Trae una secuencia completa con sus momentos, criterios y recursos resueltos.
- * Útil cuando el docente la elige y queremos armar el PDC.
+ * Trae, en UNA sola consulta, las secuencias de varios contenidos a la vez.
+ * Devuelve un Map<contenidoId, secuencias[]> con cada grupo ordenado por
+ * uso_count desc (evita el N+1 de una consulta por tema en el autocompletado).
  */
-export async function fetchSecuenciaCompleta(secuencia) {
-  const momentosIds = [
-    secuencia.practica_id,
-    secuencia.teoria_id,
-    secuencia.produccion_id,
-    secuencia.valoracion_id,
-  ]
-  const [momentosRaw, criterios, transversales] = await Promise.all([
+export async function fetchSecuenciasPorContenidos(contenidoIds) {
+  const ids = [...new Set((contenidoIds ?? []).filter(Boolean))]
+  if (ids.length === 0) return new Map()
+  await authReady
+  const { data, error } = await supabase
+    .from('cat_secuencias_didacticas')
+    .select(
+      `
+      id, contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      materiales_nivel, costo_aprox, requiere_salir_aula, fuera_aula_descripcion,
+      estacion_mes_sugerido, origen, estado_comunidad,
+      estrellas_promedio, total_votos, total_reportes, uso_count,
+      practica_id, teoria_id, produccion_id, valoracion_id,
+      recursos_sugeridos, criterios_sugeridos, created_by
+    `,
+    )
+    .in('contenido_id', ids)
+    .order('uso_count', { ascending: false })
+  if (error) throw error
+  const mapa = new Map(ids.map((id) => [id, []]))
+  for (const s of data ?? []) {
+    if (mapa.has(s.contenido_id)) mapa.get(s.contenido_id).push(s)
+  }
+  return mapa
+}
+
+/**
+ * Ensambla una lista de secuencias con sus momentos, criterios y recursos
+ * resueltos, usando SOLO 4 consultas en total (momentos, criterios, recursos y
+ * transversales) sin importar cuántas secuencias sean — en vez de 4 por cada
+ * una. Cada resultado tiene la misma forma que devuelve `fetchSecuenciaCompleta`.
+ */
+export async function fetchSecuenciasCompletas(secuencias) {
+  const lista = (secuencias ?? []).filter(Boolean)
+  if (lista.length === 0) return []
+
+  const momentosIds = lista.flatMap((s) => [
+    s.practica_id,
+    s.teoria_id,
+    s.produccion_id,
+    s.valoracion_id,
+  ])
+  const criteriosIds = lista.flatMap((s) => s.criterios_sugeridos ?? [])
+
+  // Momentos y criterios de TODAS las secuencias en una consulta cada uno.
+  const [momentosRaw, criteriosRaw, transversales] = await Promise.all([
     fetchMomentosPorIds(momentosIds),
-    fetchCriteriosPorIds(secuencia.criterios_sugeridos),
+    fetchCriteriosPorIds(criteriosIds),
     fetchRecursosTransversales(),
   ])
+  const mapaMomento = new Map(momentosRaw.map((m) => [m.id, m]))
+  const mapaCriterio = new Map(criteriosRaw.map((c) => [c.id, c]))
 
-  // Resolvemos en una sola consulta TODOS los recursos referenciados: los de
-  // cada momento (recursos_ids) y los sugeridos a nivel de secuencia. Así cada
-  // momento puede llevar SUS recursos y la coherencia recurso↔momento se arma
-  // por construcción (ver lib/coherenciaPDC.js).
-  const idsPorMomento = momentosRaw.flatMap((m) => m.recursos_ids ?? [])
-  const todosIds = [...new Set([...(secuencia.recursos_sugeridos ?? []), ...idsPorMomento])]
-  const recursos = await fetchRecursosPorIds(todosIds)
+  // Todos los recursos referenciados (sugeridos de cada secuencia + los de cada
+  // momento) en una única consulta.
+  const idsRecursos = [
+    ...lista.flatMap((s) => s.recursos_sugeridos ?? []),
+    ...momentosRaw.flatMap((m) => m.recursos_ids ?? []),
+  ]
+  const recursos = await fetchRecursosPorIds([...new Set(idsRecursos)])
   const mapaRec = new Map(recursos.map((r) => [r.id, r]))
   const resolver = (ids) => (ids ?? []).map((id) => mapaRec.get(id)).filter(Boolean)
 
-  const momentos = momentosRaw.map((m) => ({ ...m, recursos: resolver(m.recursos_ids) }))
-  const byMomento = (etiqueta) => momentos.find((m) => m.momento === etiqueta)
+  const momentoDe = (id) => {
+    const m = mapaMomento.get(id)
+    return m ? { ...m, recursos: resolver(m.recursos_ids) } : undefined
+  }
 
-  return {
+  return lista.map((secuencia) => ({
     ...secuencia,
-    practica: byMomento('Práctica'),
-    teoria: byMomento('Teoría'),
-    produccion: byMomento('Producción'),
-    valoracion: byMomento('Valoración'),
-    criterios,
-    // recursos de la secuencia (sugeridos) resueltos — fallback cuando los
-    // momentos aún no tienen recursos_ids poblados en los seeds.
+    practica: momentoDe(secuencia.practica_id),
+    teoria: momentoDe(secuencia.teoria_id),
+    produccion: momentoDe(secuencia.produccion_id),
+    valoracion: momentoDe(secuencia.valoracion_id),
+    criterios: (secuencia.criterios_sugeridos ?? [])
+      .map((id) => mapaCriterio.get(id))
+      .filter(Boolean),
     recursos: resolver(secuencia.recursos_sugeridos),
     recursosTransversales: transversales,
-  }
+  }))
 }
 
-/** Elige las mejores secuencias DISTINTAS de un contenido (oficial o comunidad
- * recomendada), hasta `cantidad`, ya resueltas (completas). */
-async function mejoresSecuencias(contenidoId, cantidad) {
+/**
+ * Trae una secuencia completa con sus momentos, criterios y recursos resueltos.
+ * Útil cuando el docente elige UNA secuencia manualmente. Delega en la versión
+ * en lote para no duplicar la lógica de ensamblado.
+ */
+export async function fetchSecuenciaCompleta(secuencia) {
+  const [completa] = await fetchSecuenciasCompletas([secuencia])
+  return completa
+}
+
+/** Filtra las mejores secuencias DISTINTAS ya traídas (oficial o comunidad
+ * recomendada), hasta `cantidad`. No consulta: recibe las secuencias del grupo. */
+function seleccionarMejores(todas, cantidad) {
   if (cantidad <= 0) return []
-  const todas = await fetchSecuenciasPorContenido(contenidoId)
-  const elegibles = todas.filter(
+  const elegibles = (todas ?? []).filter(
     (s) => s.origen === 'oficial' || (s.origen === 'comunidad' && s.estado_comunidad === 'recomendada'),
   )
-  const fuente = (elegibles.length > 0 ? elegibles : todas).slice(0, cantidad)
-  return Promise.all(fuente.map((s) => fetchSecuenciaCompleta(s)))
+  return (elegibles.length > 0 ? elegibles : todas ?? []).slice(0, cantidad)
 }
 
 /**
@@ -321,13 +372,30 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
 
   // Cuántas semanas recibe cada tema (para no traer secuencias de más).
   const counts = repartirSemanas(lista, 4)
-  const planTemas = await Promise.all(
-    lista.map(async (t, i) => ({
-      contenido: { id: t.id, titulo: t.titulo, descripcion: t.descripcion },
-      secuencias: await mejoresSecuencias(t.id, counts[i]),
-      periodos: t.periodos_sugeridos ?? null,
-    })),
+
+  // Una sola consulta trae las secuencias de TODOS los temas (antes: una por
+  // tema). Se elige por tema las mejores `counts[i]` y luego se resuelven los
+  // momentos/criterios/recursos de todas juntas en lote (antes: 4 consultas por
+  // secuencia). Total del autocompletado: pocas consultas, no proporcional a los
+  // temas × semanas.
+  const secsPorTema = await fetchSecuenciasPorContenidos(lista.map((t) => t.id))
+  const seleccionPorTema = lista.map((t, i) =>
+    seleccionarMejores(secsPorTema.get(t.id) ?? [], counts[i]),
   )
+  const completas = await fetchSecuenciasCompletas(seleccionPorTema.flat())
+
+  // Reparte las secuencias completas de vuelta a cada tema, en el mismo orden.
+  let cursor = 0
+  const planTemas = lista.map((t, i) => {
+    const n = seleccionPorTema[i].length
+    const secuencias = completas.slice(cursor, cursor + n)
+    cursor += n
+    return {
+      contenido: { id: t.id, titulo: t.titulo, descripcion: t.descripcion },
+      secuencias,
+      periodos: t.periodos_sugeridos ?? null,
+    }
+  })
 
   // Fallback: si NINGÚN tema trajo secuencias (nivel sin cat_secuencias, p. ej.
   // Inicial), armamos secuencias sintéticas con los momentos/criterios del campo
