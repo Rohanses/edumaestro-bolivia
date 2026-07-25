@@ -58,10 +58,10 @@ export default [
       'jsx-a11y/no-noninteractive-element-interactions': 'warn',
     },
   },
-  // Scripts de Node (carga de catálogo, utilidades) y archivos de configuración:
-  // contexto Node, no navegador. Cubre también la carpeta de scripts anidada.
+  // Scripts de Node (carga de catálogo, utilidades), archivos de configuración y
+  // pruebas E2E de Playwright: contexto Node (usan process, etc.), no navegador.
   {
-    files: ['**/scripts/**/*.{js,mjs,cjs}', '**/*.config.js', '*.{mjs,cjs}'],
+    files: ['**/scripts/**/*.{js,mjs,cjs}', '**/*.config.js', '*.{mjs,cjs}', 'e2e/**/*.js'],
     languageOptions: {
       globals: { ...globals.node },
     },
