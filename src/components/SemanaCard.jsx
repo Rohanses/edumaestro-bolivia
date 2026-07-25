@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import CeldaSelector from './CeldaSelector.jsx'
 import EnfoqueBadge from './EnfoqueBadge.jsx'
 import Badge from './ui/Badge.jsx'
@@ -17,7 +17,6 @@ export default function SemanaCard({
   onQuitarContenido,
   onElegirSecuencia,
   onQuitarSecuencia,
-  onEditarMomento, // (momento: 'practica'|'teoria'|'produccion'|'valoracion', textoNuevo)
   onCambiarPeriodos,
 }) {
   const { contenido, secuencia } = semana ?? {}

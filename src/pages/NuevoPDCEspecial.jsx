@@ -25,6 +25,7 @@ import Input from '../components/ui/Input.jsx'
 import Icono from '../components/ui/Icono.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import { track } from '../lib/analytics.js'
+import { leerBorradorLocal } from '../lib/borradorLocal.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-especial'
 
@@ -96,32 +97,26 @@ export default function NuevoPDCEspecial() {
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
 
+  // Borrador leído una vez como estado inicial (ver NuevoPDC.jsx): sin efecto
+  // de restauración, sin parpadeo del formulario vacío.
+  const [borradorInicial] = useState(() => {
+    const b = leerBorradorLocal(STORAGE_KEY)
+    return b?.datos && b?.pdc ? b : null
+  })
+
   const [paso, setPaso] = useState(1)
-  const [datos, setDatos] = useState(DATOS_INICIALES)
-  const [pdc, setPdc] = useState(PDC_INICIAL)
+  const [datos, setDatos] = useState(() =>
+    borradorInicial ? { ...DATOS_INICIALES, ...borradorInicial.datos } : DATOS_INICIALES,
+  )
+  const [pdc, setPdc] = useState(() =>
+    borradorInicial ? { ...PDC_INICIAL, ...borradorInicial.pdc } : PDC_INICIAL,
+  )
   const [areaActiva, setAreaActiva] = useState(0)
   const [guardando, setGuardando] = useState(false)
   const [descargando, setDescargando] = useState(false)
   const [error, setError] = useState('')
-  const [borradorRestaurado, setBorradorRestaurado] = useState(false)
-  const [pdcGuardadoId, setPdcGuardadoId] = useState(null)
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const { datos: d, pdc: p, ts, pdcGuardadoId: gid } = JSON.parse(raw)
-        if (d && p && Date.now() - ts < 7 * 24 * 60 * 60 * 1000) {
-          setDatos({ ...DATOS_INICIALES, ...d })
-          setPdc({ ...PDC_INICIAL, ...p })
-          setPdcGuardadoId(gid ?? null)
-          setBorradorRestaurado(true)
-        }
-      }
-    } catch {
-      /* ignorar */
-    }
-  }, [])
+  const [borradorRestaurado, setBorradorRestaurado] = useState(!!borradorInicial)
+  const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
 
   useEffect(() => {
     if (datos.areas_iniciales.length === 0 && pdc.areas.length === 0) return
@@ -134,16 +129,18 @@ export default function NuevoPDCEspecial() {
     return () => clearTimeout(t)
   }, [datos, pdc, pdcGuardadoId])
 
-  useEffect(() => {
-    if (profile) {
-      setDatos((prev) => ({
-        ...prev,
-        distrito: prev.distrito || profile.distrito || '',
-        unidad_educativa: prev.unidad_educativa || profile.unidad_educativa || '',
-        maestro: prev.maestro || profile.nombre_completo || '',
-      }))
-    }
-  }, [profile])
+  // Prellenar desde el perfil (solo campos vacíos), ajustado durante el render
+  // en vez de en un efecto (ver NuevoPDC.jsx).
+  const [prevProfile, setPrevProfile] = useState(null)
+  if (profile && profile !== prevProfile) {
+    setPrevProfile(profile)
+    setDatos((prev) => ({
+      ...prev,
+      distrito: prev.distrito || profile.distrito || '',
+      unidad_educativa: prev.unidad_educativa || profile.unidad_educativa || '',
+      maestro: prev.maestro || profile.nombre_completo || '',
+    }))
+  }
 
   const setDato = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value })
 

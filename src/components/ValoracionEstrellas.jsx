@@ -32,7 +32,9 @@ export default function ValoracionEstrellas({
   const puedeVotar = interactivo && user && !esCreador
 
   useEffect(() => {
-    if (!secuencia?.id || !user || esCreador) return
+    // user?.id (y no user) para que la condición dependa exactamente de lo
+    // declarado en las dependencias del efecto.
+    if (!secuencia?.id || !user?.id || esCreador) return
     fetchMiVoto(secuencia.id).then((v) => setMiVoto(v))
   }, [secuencia?.id, user?.id, esCreador])
 

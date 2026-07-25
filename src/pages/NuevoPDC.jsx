@@ -29,6 +29,7 @@ import Icono from '../components/ui/Icono.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import { track } from '../lib/analytics.js'
+import { leerBorradorLocal } from '../lib/borradorLocal.js'
 
 function Pills({ opciones, valor, onChange, render = (o) => o }) {
   return (
@@ -127,39 +128,33 @@ export default function NuevoPDC() {
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
 
+  // El borrador se lee UNA vez como estado inicial (inicializador perezoso):
+  // sin efecto de restauración no hay parpadeo del formulario vacío ni
+  // setState síncrono en un efecto. leerBorradorLocal valida JSON y vigencia.
+  const [borradorInicial] = useState(() => {
+    const b = leerBorradorLocal(STORAGE_KEY)
+    return b?.datos && b?.pdc ? b : null
+  })
+
   const [paso, setPaso] = useState(1)
-  const [datos, setDatos] = useState(DATOS_INICIALES)
-  const [pdc, setPdc] = useState(PDC_INICIAL)
+  const [datos, setDatos] = useState(() =>
+    borradorInicial ? sanearGrado(borradorInicial.datos) : DATOS_INICIALES,
+  )
+  const [pdc, setPdc] = useState(() =>
+    borradorInicial ? { adaptaciones: adaptacionesVacias(), ...borradorInicial.pdc } : PDC_INICIAL,
+  )
   const [areaActiva, setAreaActiva] = useState(0)
   const [acordeonEst, setAcordeonEst] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
-  const [borradorRestaurado, setBorradorRestaurado] = useState(false)
+  const [borradorRestaurado, setBorradorRestaurado] = useState(!!borradorInicial)
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
   const [evaluacionAbierta, setEvaluacionAbierta] = useState(false)
   // Id del PDC ya guardado para este borrador. Evita re-contar el cupo free al
   // guardar/descargar el MISMO PDC más de una vez (se cuenta una sola vez).
-  const [pdcGuardadoId, setPdcGuardadoId] = useState(null)
+  const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
   const [numPdcTocado, setNumPdcTocado] = useState(false)
-
-  // Auto-cargar borrador del localStorage
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const { datos: d, pdc: p, ts, pdcGuardadoId: gid } = JSON.parse(raw)
-        if (d && p && Date.now() - ts < 7 * 24 * 60 * 60 * 1000) {
-          setDatos(sanearGrado(d))
-          setPdc({ adaptaciones: adaptacionesVacias(), ...p })
-          setPdcGuardadoId(gid ?? null) // conserva el dedupe del cupo tras recargar
-          setBorradorRestaurado(true)
-        }
-      }
-    } catch {
-      /* ignorar */
-    }
-  }, [])
 
   // Auto-guardado debounced
   useEffect(() => {
@@ -173,16 +168,19 @@ export default function NuevoPDC() {
     return () => clearTimeout(t)
   }, [datos, pdc, pdcGuardadoId])
 
-  useEffect(() => {
-    if (profile) {
-      setDatos((prev) => ({
-        ...prev,
-        distrito: prev.distrito || profile.distrito || '',
-        unidad_educativa: prev.unidad_educativa || profile.unidad_educativa || '',
-        maestro: prev.maestro || profile.nombre_completo || '',
-      }))
-    }
-  }, [profile])
+  // Prellenar desde el perfil (solo campos vacíos, sin pisar lo editado).
+  // Patrón oficial "ajustar estado cuando cambia una prop" durante el render:
+  // https://react.dev/learn/you-might-not-need-an-effect
+  const [prevProfile, setPrevProfile] = useState(null)
+  if (profile && profile !== prevProfile) {
+    setPrevProfile(profile)
+    setDatos((prev) => ({
+      ...prev,
+      distrito: prev.distrito || profile.distrito || '',
+      unidad_educativa: prev.unidad_educativa || profile.unidad_educativa || '',
+      maestro: prev.maestro || profile.nombre_completo || '',
+    }))
+  }
 
   // Historial del docente: se usa para autosugerir el N° de PDC.
   useEffect(() => {
@@ -200,14 +198,14 @@ export default function NuevoPDC() {
 
   // Autosugerir el N° de PDC: el siguiente al mayor ya guardado en ese contexto.
   // Solo mientras el docente no lo elija a mano ni venga de un borrador.
-  useEffect(() => {
-    if (numPdcTocado || borradorRestaurado || paso !== 1) return
+  // Estado derivado ajustado durante el render (no en un efecto): converge
+  // porque tras el setDatos, num_pdc === valido y la condición deja de cumplirse.
+  if (!numPdcTocado && !borradorRestaurado && paso === 1) {
     const usados = pdcsDelContexto.map((p) => Number(p.num_pdc)).filter(Number.isFinite)
     const sugerido = usados.length > 0 ? Math.max(...usados) + 1 : 1
     const valido = NUMEROS_PDC.includes(sugerido) ? sugerido : NUMEROS_PDC[NUMEROS_PDC.length - 1]
-    setDatos((prev) => (prev.num_pdc === valido ? prev : { ...prev, num_pdc: valido }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pdcs, datos.nivel, datos.grado, datos.trimestre, numPdcTocado, borradorRestaurado, paso])
+    if (datos.num_pdc !== valido) setDatos((prev) => ({ ...prev, num_pdc: valido }))
+  }
 
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
   const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { repartirSemanas, construirSemanas, expandirEnEspiral } from './planificadorTemas.js'
+import { construirSemanas, expandirEnEspiral } from './planificadorTemas.js'
 
 const mom = (momento, texto) => ({ momento, texto, duracion_aprox: '2 períodos' })
 

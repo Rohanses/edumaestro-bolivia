@@ -779,7 +779,9 @@ export const configAtencion = (atencion, instrumentoId) => {
   const base = CONFIG_ATENCION[atencion] ?? CONFIG_ATENCION['Discapacidad Intelectual']
   const extra = instrumentoId ? base.instrumentos?.[instrumentoId] : null
   if (!extra) return base
-  const { nombre, descripcion, ...overrides } = extra
+  // nombre/descripcion se descartan a propósito (el prefijo _ lo declara):
+  // son metadatos del selector, no configuración que deba pisar la base.
+  const { nombre: _nombre, descripcion: _descripcion, ...overrides } = extra
   return { ...base, ...overrides, instrumento: instrumentoId }
 }
 

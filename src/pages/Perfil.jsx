@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { supabase } from '../lib/supabase.js'
@@ -62,7 +62,12 @@ export default function Perfil() {
     }
   }
 
-  useEffect(() => {
+  // El formulario se rellena cuando llega (o se refresca) el perfil. Patrón
+  // oficial "ajustar estado cuando cambia una prop" durante el render, en vez
+  // de un efecto: https://react.dev/learn/you-might-not-need-an-effect
+  const [prevProfile, setPrevProfile] = useState(null)
+  if (profile !== prevProfile) {
+    setPrevProfile(profile)
     if (profile) {
       setForm({
         nombre_completo: profile.nombre_completo || '',
@@ -70,7 +75,7 @@ export default function Perfil() {
         unidad_educativa: profile.unidad_educativa || '',
       })
     }
-  }, [profile])
+  }
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
