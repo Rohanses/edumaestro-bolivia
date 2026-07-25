@@ -31,6 +31,7 @@ import {
 } from '../lib/adminQueries.js'
 import { planEfectivo, formatoFecha } from '../lib/planes.js'
 import { fetchSugerencias, marcarSugerenciaAtendida } from '../lib/sugerenciasQueries.js'
+import { useCarga } from '../hooks/useCarga.js'
 import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
 
 const TABS = [
@@ -226,23 +227,21 @@ function fechaMasMeses(meses) {
 
 function Usuarios() {
   const { toast } = useToast()
-  const [filas, setFilas] = useState(null)
   const [filtro, setFiltro] = useState('')
-  const [error, setError] = useState('')
   const [editando, setEditando] = useState(null) // {usuario, plan, meses}
   const [guardando, setGuardando] = useState(false)
 
-  const cargar = (f = '') => {
-    setFilas(null)
-    fetchUsuarios(f)
-      .then(setFilas)
-      .catch((e) => setError(e.message))
-  }
-  useEffect(() => cargar(''), [])
+  // `consulta` es lo que realmente se pide (el filtro se aplica al enviar el
+  // formulario); `v` fuerza la recarga tras una mutación.
+  const [consulta, setConsulta] = useState({ f: '', v: 0 })
+  const { data: filas, error } = useCarga(`adm-usuarios:${consulta.f}|${consulta.v}`, () =>
+    fetchUsuarios(consulta.f),
+  )
+  const recargar = () => setConsulta((c) => ({ ...c, v: c.v + 1 }))
 
   const buscar = (e) => {
     e.preventDefault()
-    cargar(filtro)
+    setConsulta((c) => ({ f: filtro, v: c.v + 1 }))
   }
 
   const abrir = (u) =>
@@ -255,7 +254,7 @@ function Usuarios() {
       const saldo = await sumarCreditosUsuario(editando.usuario.id, editando.cantCreditos)
       toast(`Créditos actualizados · saldo: ⚡ ${saldo}`)
       setEditando(null)
-      cargar(filtro)
+      recargar()
     } catch (e) {
       toast(e.message, 'error')
     } finally {
@@ -271,15 +270,17 @@ function Usuarios() {
       await actualizarPlanUsuario(usuario.id, { plan, plan_vence })
       toast(plan === 'free' ? 'Usuario pasado a Free' : `Plan ${plan} activo por ${meses} mes(es)`)
       setEditando(null)
-      cargar(filtro)
+      recargar()
     } catch (e) {
-      setError(e.message)
+      // Error de la MUTACIÓN: va al toast (como sumarCreditos), no al error de
+      // la lista — antes tapaba la tabla entera con la tarjeta de error.
+      toast(e.message, 'error')
     } finally {
       setGuardando(false)
     }
   }
 
-  if (error) return <Card className="p-4 text-sm text-danger">Error: {error}</Card>
+  if (error) return <Card className="p-4 text-sm text-danger">Error: {error.message}</Card>
 
   return (
     <div className="space-y-3">
@@ -472,18 +473,16 @@ function Pagos() {
 function Comprobantes() {
   const { toast, confirmar } = useToast()
   const [estado, setEstado] = useState('pendiente')
-  const [filas, setFilas] = useState(null)
-  const [error, setError] = useState('')
   const [verImg, setVerImg] = useState(null) // url firmada
   const [procesando, setProcesando] = useState(null) // id en curso
 
-  const cargar = () => {
-    setFilas(null)
-    fetchComprobantes(estado)
-      .then(setFilas)
-      .catch((e) => setError(e.message))
-  }
-  useEffect(cargar, [estado])
+  // La clave incluye el estado (cambiarlo recarga solo) y `v` para refrescar
+  // tras aprobar/rechazar.
+  const [version, setVersion] = useState(0)
+  const { data: filas, error } = useCarga(`adm-comprobantes:${estado}|${version}`, () =>
+    fetchComprobantes(estado),
+  )
+  const recargar = () => setVersion((v) => v + 1)
 
   const abrirImagen = async (path) => {
     try {
@@ -504,7 +503,7 @@ function Comprobantes() {
     try {
       await aprobarComprobante(c.id)
       toast('Pro activado ✓')
-      cargar()
+      recargar()
     } catch (e) {
       toast(e.message, 'error')
     } finally {
@@ -524,7 +523,7 @@ function Comprobantes() {
     try {
       await rechazarComprobante(c.id, '')
       toast('Comprobante rechazado')
-      cargar()
+      recargar()
     } catch (e) {
       toast(e.message, 'error')
     } finally {
@@ -532,7 +531,7 @@ function Comprobantes() {
     }
   }
 
-  if (error) return <Card className="p-4 text-sm text-danger">Error: {error}</Card>
+  if (error) return <Card className="p-4 text-sm text-danger">Error: {error.message}</Card>
 
   return (
     <div className="space-y-3">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import {
   fetchContenidos,
   fetchObjetivosAprendizaje,
@@ -6,6 +6,7 @@ import {
   fetchSecuenciasPorContenido,
 } from '../lib/catalogoQueries.js'
 import { supabase } from '../lib/supabase.js'
+import { useCarga } from './useCarga.js'
 
 /**
  * Hook con memoización simple en memoria. Suficiente para una sesión de docente
@@ -25,81 +26,43 @@ const cacheGet = async (key, loader) => {
 // Al iniciar/cerrar sesión, invalidamos el caché para no servir vacíos viejos.
 supabase.auth.onAuthStateChange(() => cache.clear())
 
+// Todos los hooks delegan la carga en useCarga (loading DERIVADO de la clave,
+// sin setState síncrono en efectos). La clave nula desactiva la consulta, así
+// que la guarda de "contexto incompleto" desaparece: el vacío se deriva.
+
+const claveContexto = (prefijo, c) =>
+  c?.nivel && c?.area && c?.grado && c?.trimestre
+    ? `${prefijo}:${c.nivel}:${c.area}:${c.grado}:${c.trimestre}`
+    : null
+
 export function useContenidos(contexto) {
-  const [contenidos, setContenidos] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    if (!contexto?.nivel || !contexto?.area || !contexto?.grado || !contexto?.trimestre) {
-      setContenidos([])
-      return
-    }
-    const key = `cont:${contexto.nivel}:${contexto.area}:${contexto.grado}:${contexto.trimestre}`
-    setLoading(true)
-    setError(null)
-    cacheGet(key, () => fetchContenidos(contexto))
-      .then(setContenidos)
-      .catch(setError)
-      .finally(() => setLoading(false))
-  }, [contexto?.nivel, contexto?.area, contexto?.grado, contexto?.trimestre])
-
-  return { contenidos, loading, error }
+  const clave = claveContexto('cont', contexto)
+  const { data, error, loading } = useCarga(clave, () =>
+    cacheGet(clave, () => fetchContenidos(contexto)),
+  )
+  return { contenidos: data ?? [], loading, error }
 }
 
 export function useObjetivos(contexto) {
-  const [objetivos, setObjetivos] = useState([])
-
-  useEffect(() => {
-    if (!contexto?.nivel || !contexto?.area || !contexto?.grado || !contexto?.trimestre) {
-      setObjetivos([])
-      return
-    }
-    const key = `obj:${contexto.nivel}:${contexto.area}:${contexto.grado}:${contexto.trimestre}`
-    cacheGet(key, () => fetchObjetivosAprendizaje(contexto))
-      .then(setObjetivos)
-      .catch(console.error)
-  }, [contexto?.nivel, contexto?.area, contexto?.grado, contexto?.trimestre])
-
-  return objetivos
+  const clave = claveContexto('obj', contexto)
+  const { data } = useCarga(clave, () => cacheGet(clave, () => fetchObjetivosAprendizaje(contexto)))
+  return data ?? []
 }
 
 export function useSecuencias(contenidoId) {
-  const [secuencias, setSecuencias] = useState([])
-  const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    if (!contenidoId) {
-      setSecuencias([])
-      return
-    }
-    setLoading(true)
-    cacheGet(`sec:${contenidoId}`, () => fetchSecuenciasPorContenido(contenidoId))
-      .then(setSecuencias)
-      .catch(console.error)
-      .finally(() => setLoading(false))
-  }, [contenidoId])
-
-  return { secuencias, loading }
+  const clave = contenidoId ? `sec:${contenidoId}` : null
+  const { data, loading } = useCarga(clave, () =>
+    cacheGet(clave, () => fetchSecuenciasPorContenido(contenidoId)),
+  )
+  return { secuencias: data ?? [], loading }
 }
 
 export function useSecuenciaCompleta(secuencia) {
-  const [completa, setCompleta] = useState(null)
-  const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    if (!secuencia) {
-      setCompleta(null)
-      return
-    }
-    setLoading(true)
-    cacheGet(`seccompl:${secuencia.id}`, () => fetchSecuenciaCompleta(secuencia))
-      .then(setCompleta)
-      .catch(console.error)
-      .finally(() => setLoading(false))
-  }, [secuencia?.id])
-
-  return { completa, loading }
+  const clave = secuencia ? `seccompl:${secuencia.id}` : null
+  const { data, loading } = useCarga(clave, () =>
+    cacheGet(clave, () => fetchSecuenciaCompleta(secuencia)),
+  )
+  return { completa: data, loading }
 }
 
 export function useLimpiarCacheCatalogo() {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Card from '../components/ui/Card.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -10,6 +10,7 @@ import {
   formatoTamano,
 } from '../constants/biblioteca.js'
 import { fetchDocumentos, urlDocumento, registrarDescarga } from '../lib/bibliotecaQueries.js'
+import { useCarga } from '../hooks/useCarga.js'
 
 /**
  * Biblioteca del maestro: formatos y documentos listos para descargar y
@@ -20,26 +21,23 @@ export default function Biblioteca() {
   const { toast } = useToast()
   const [categoria, setCategoria] = useState('')
   const [buscar, setBuscar] = useState('')
-  const [filas, setFilas] = useState(null)
-  const [error, setError] = useState('')
-
-  const cargar = (cat = categoria, q = buscar) => {
-    setFilas(null)
-    fetchDocumentos({ categoria: cat, buscar: q })
-      .then(setFilas)
-      .catch((e) => setError(e.message))
-  }
-  useEffect(() => cargar('', ''), []) // eslint-disable-line react-hooks/exhaustive-deps
+  // La consulta activa (lo que realmente se pide a la BD) vive aparte del input:
+  // el texto se busca al enviar el formulario, no en cada tecla. `v` fuerza la
+  // recarga cuando se repite la misma búsqueda.
+  const [consulta, setConsulta] = useState({ cat: '', q: '', v: 0 })
+  const { data: filas, error } = useCarga(`bib:${consulta.cat}|${consulta.q}|${consulta.v}`, () =>
+    fetchDocumentos({ categoria: consulta.cat, buscar: consulta.q }),
+  )
 
   const elegirCategoria = (id) => {
     const nueva = id === categoria ? '' : id
     setCategoria(nueva)
-    cargar(nueva, buscar)
+    setConsulta((c) => ({ ...c, cat: nueva, v: c.v + 1 }))
   }
 
   const enviarBusqueda = (e) => {
     e.preventDefault()
-    cargar(categoria, buscar)
+    setConsulta((c) => ({ ...c, q: buscar, v: c.v + 1 }))
   }
 
   const descargar = (doc) => {
@@ -105,7 +103,7 @@ export default function Biblioteca() {
       {/* Lista */}
       {error ? (
         <Card className="p-4 text-sm text-danger">
-          No se pudo cargar la biblioteca: {error}
+          No se pudo cargar la biblioteca: {error.message}
         </Card>
       ) : !filas ? (
         <Card className="p-4 text-sm text-slate-500">Cargando documentos…</Card>
