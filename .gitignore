@@ -6,3 +6,9 @@ dev-dist
 *.log
 .DS_Store
 .vercel
+
+# Playwright (artefactos de las pruebas E2E)
+test-results
+playwright-report
+blob-report
+.playwright
