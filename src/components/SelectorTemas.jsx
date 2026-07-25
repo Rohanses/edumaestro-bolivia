@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useContenidos } from '../hooks/useCatalogoSEP.js'
 import Modal from './ui/Modal.jsx'
 
@@ -17,11 +17,15 @@ export default function SelectorTemas({ open, onClose, contexto, seleccionadosId
   const { contenidos, loading } = useContenidos(open ? contexto : null)
   const [sel, setSel] = useState(seleccionadosIds)
 
-  // Re-sincroniza la selección al abrir.
-  useEffect(() => {
+  // Re-sincroniza la selección al abrir. Patrón oficial de React para "ajustar
+  // estado cuando cambia una prop": se hace durante el render comparando con el
+  // valor anterior, en vez de en un efecto (evita un render extra y el aviso
+  // set-state-in-effect). https://react.dev/learn/you-might-not-need-an-effect
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (open) setSel(seleccionadosIds)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  }
 
   if (!open) return null
 
