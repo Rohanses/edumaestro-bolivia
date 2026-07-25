@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
 import Badge from './ui/Badge.jsx'
 import LegalFooter from './LegalFooter.jsx'
+import BotonWhatsAppFlotante from './BotonWhatsAppFlotante.jsx'
 import { creditosDe, esIlimitado } from '../lib/planes.js'
 
 const ITEMS = [
@@ -144,6 +145,8 @@ export default function Layout() {
           <ItemNav key={item.to} item={item} />
         ))}
       </nav>
+
+      <BotonWhatsAppFlotante />
     </div>
   )
 }

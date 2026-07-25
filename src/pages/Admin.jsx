@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import Card from '../components/ui/Card.jsx'
 import Badge from '../components/ui/Badge.jsx'
+import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
 import Select from '../components/ui/Select.jsx'
 import Modal from '../components/ui/Modal.jsx'
@@ -29,12 +30,14 @@ import {
   subirQR,
 } from '../lib/adminQueries.js'
 import { planEfectivo, formatoFecha } from '../lib/planes.js'
+import { fetchSugerencias, marcarSugerenciaAtendida } from '../lib/sugerenciasQueries.js'
 import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
 
 const TABS = [
   { id: 'metricas', label: '📊 Métricas' },
   { id: 'usuarios', label: '👥 Usuarios' },
   { id: 'pagos', label: '💳 Pagos' },
+  { id: 'sugerencias', label: '💬 Sugerencias' },
   { id: 'biblioteca', label: '📚 Biblioteca' },
   { id: 'moderacion', label: '🛡️ Moderación' },
   { id: 'adaptaciones', label: '♿ Adaptaciones' },
@@ -79,6 +82,7 @@ export default function Admin() {
       {tab === 'metricas' && <Metricas />}
       {tab === 'usuarios' && <Usuarios />}
       {tab === 'pagos' && <Pagos />}
+      {tab === 'sugerencias' && <Sugerencias />}
       {tab === 'biblioteca' && <AdminBiblioteca />}
       {tab === 'moderacion' && <Moderacion />}
       {tab === 'adaptaciones' && <BancoAdaptaciones />}
@@ -770,6 +774,100 @@ function Moderacion() {
           </Select>
         </Card>
       ))}
+    </div>
+  )
+}
+
+// ── Buzón de sugerencias ──────────────────────────────────────────────
+const ETIQUETA_TIPO_SUG = {
+  sugerencia: '💡 Sugerencia',
+  problema: '🐞 Problema',
+  contenido: '📄 Contenido',
+  otro: '💬 Otro',
+}
+
+function Sugerencias() {
+  const { toast } = useToast()
+  const [filas, setFilas] = useState(null)
+  const [error, setError] = useState('')
+  const [verAtendidas, setVerAtendidas] = useState(false)
+
+  const cargar = () => {
+    // La limpieza del error va dentro del flujo async (no en el cuerpo síncrono)
+    // para no disparar setState-in-effect cuando cargar() corre desde el useEffect.
+    fetchSugerencias()
+      .then((d) => {
+        setFilas(d)
+        setError('')
+      })
+      .catch((e) => setError(e.message))
+  }
+  useEffect(cargar, [])
+
+  const alternar = async (s) => {
+    try {
+      await marcarSugerenciaAtendida(s.id, !s.atendida)
+      cargar()
+    } catch (e) {
+      toast(e.message, 'error')
+    }
+  }
+
+  if (error) return <Card className="p-4 text-sm text-danger">Error: {error}</Card>
+  if (!filas) return <Card className="p-4 text-sm text-slate-500">Cargando sugerencias…</Card>
+
+  const visibles = verAtendidas ? filas : filas.filter((s) => !s.atendida)
+  const pendientes = filas.filter((s) => !s.atendida).length
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-500">
+          {pendientes} pendiente{pendientes === 1 ? '' : 's'} de {filas.length} en total.
+        </p>
+        <label className="flex items-center gap-2 text-sm text-slate-600">
+          <input
+            type="checkbox"
+            checked={verAtendidas}
+            onChange={(e) => setVerAtendidas(e.target.checked)}
+          />
+          Ver atendidas
+        </label>
+      </div>
+
+      {visibles.length === 0 ? (
+        <Card className="p-6 text-center text-sm text-slate-500">
+          ✅ No hay sugerencias {verAtendidas ? '' : 'pendientes'}.
+        </Card>
+      ) : (
+        visibles.map((s) => (
+          <Card key={s.id} className={`p-4 space-y-2 ${s.atendida ? 'opacity-60' : ''}`}>
+            <div className="flex items-start justify-between gap-3">
+              <Badge variant={s.atendida ? 'gray' : 'amber'} className="shrink-0">
+                {ETIQUETA_TIPO_SUG[s.tipo] ?? '💬 Otro'}
+              </Badge>
+              <span className="text-xs text-slate-400">{formatoFecha(s.created_at)}</span>
+            </div>
+            <p className="whitespace-pre-wrap text-sm text-slate-700">{s.mensaje}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-slate-500">
+                {s.email ? (
+                  <a href={`mailto:${s.email}`} className="text-primary hover:underline">
+                    {s.email}
+                  </a>
+                ) : s.user_id ? (
+                  'Usuario registrado (sin correo alterno)'
+                ) : (
+                  'Anónimo'
+                )}
+              </span>
+              <Button size="sm" variant={s.atendida ? 'secondary' : 'primary'} onClick={() => alternar(s)}>
+                {s.atendida ? 'Marcar pendiente' : 'Marcar atendida'}
+              </Button>
+            </div>
+          </Card>
+        ))
+      )}
     </div>
   )
 }

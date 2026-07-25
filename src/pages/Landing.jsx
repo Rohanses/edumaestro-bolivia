@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
 import LegalFooter from '../components/LegalFooter.jsx'
+import BotonWhatsAppFlotante from '../components/BotonWhatsAppFlotante.jsx'
 import { hrefContactoAdmin } from '../constants/legal.js'
 import { track } from '../lib/analytics.js'
 
@@ -224,9 +225,11 @@ export default function Landing() {
           </p>
         </section>
 
-        {/* Legal (incluye el aviso de no afiliación) */}
+        {/* Legal (incluye contacto, sugerencias y el aviso de no afiliación) */}
         <LegalFooter className="mt-6 mb-2" />
       </div>
+
+      <BotonWhatsAppFlotante mensaje="Hola, quiero información sobre PDCFast Bolivia." />
     </div>
   )
 }
