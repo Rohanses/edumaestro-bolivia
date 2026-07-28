@@ -103,6 +103,16 @@ export default function Perfil() {
       <Card className="p-5">
         <h2 className="text-sm font-semibold text-slate-700 mb-4">Datos personales</h2>
         <form onSubmit={onSubmit} className="space-y-4">
+          {/* Correo de la cuenta: solo lectura (cambiarlo requiere un flujo de
+              auth aparte). Sirve para que el usuario sepa con qué cuenta entró. */}
+          <Input
+            label="Correo (cuenta)"
+            name="email"
+            type="email"
+            value={user?.email || profile?.email || ''}
+            readOnly
+            helper="Es la cuenta con la que iniciaste sesión. No se puede cambiar desde aquí."
+          />
           <Input
             label="Nombre completo"
             name="nombre_completo"
