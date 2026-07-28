@@ -57,6 +57,35 @@
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BOB", "description": "Registro gratuito con 2 créditos de regalo" }
       }
     </script>
+    <!-- Entidad de marca (Organización + Sitio web): le enseña a Google que
+         «PDCFast» / «pdcfaster» es una MARCA real y no un error de tipeo de
+         «pc faster». Cuando existan perfiles sociales oficiales, añadir sus
+         URLs en `sameAs` (es la señal de entidad más fuerte). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://pdcfaster.com/#organizacion",
+            "name": "PDCFast Bolivia",
+            "alternateName": ["PDCFast", "PDC Fast", "PDCFaster", "pdcfaster", "pdcfaster.com"],
+            "url": "https://pdcfaster.com/",
+            "logo": "https://pdcfaster.com/icons/pwa-512x512.png",
+            "description": "Generador de Planes de Desarrollo Curricular (PDC) para maestras y maestros del Sistema Educativo Plurinacional de Bolivia."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://pdcfaster.com/#sitio",
+            "name": "PDCFast Bolivia",
+            "alternateName": ["PDCFast", "pdcfaster", "pdcfaster.com"],
+            "url": "https://pdcfaster.com/",
+            "inLanguage": "es",
+            "publisher": { "@id": "https://pdcfaster.com/#organizacion" }
+          }
+        ]
+      }
+    </script>
     <!-- FAQ estructurado: refleja la sección visible de preguntas frecuentes de la landing -->
     <script type="application/ld+json">
       {
