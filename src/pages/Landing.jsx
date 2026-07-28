@@ -257,6 +257,26 @@ export default function Landing() {
                 Guía práctica: objetivo holístico, momentos, evaluación y descarga en Word.
               </p>
             </a>
+            <a
+              href="/guias/objetivo-holistico/"
+              className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+            >
+              <p className="text-sm font-semibold text-slate-800">
+                Objetivo holístico: cómo redactarlo
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Las cuatro dimensiones del MESCP (Ser, Saber, Hacer, Decidir) con ejemplos.
+              </p>
+            </a>
+            <a
+              href="/guias/pdc-en-word/"
+              className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+            >
+              <p className="text-sm font-semibold text-slate-800">PDC en Word: formato y descarga</p>
+              <p className="mt-1 text-sm text-slate-500">
+                Qué columnas lleva la tabla del PDC y cómo tenerlo listo para imprimir.
+              </p>
+            </a>
           </div>
         </section>
 
