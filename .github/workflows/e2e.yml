@@ -1,0 +1,63 @@
+name: E2E
+
+# Prueba end-to-end del flujo crítico (login → crear PDC → descargar Word →
+# eliminar) con Playwright. Corre en cada push a main y en los PR.
+#
+# ⚠️ Deliberadamente SEPARADO del workflow "CI": el E2E toca Supabase real y una
+# cuenta de pruebas, así que un hipo de red no debe bloquear el deploy (que solo
+# depende de CI = lint + test + build). Este workflow avisa si el flujo crítico
+# se rompió, sin frenar despliegues.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Una sola corrida a la vez: la cuenta de pruebas es compartida y el test crea/
+# borra su propio PDC; evita que dos corridas se pisen.
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Playwright · flujo crítico
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar navegador de Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Correr pruebas E2E
+        run: npm run test:e2e
+        env:
+          # Valores públicos del cliente (publishable key; los datos los protege
+          # RLS). Iguales a los del deploy. El dev server de Vite los necesita.
+          VITE_SUPABASE_URL: https://rxoytgfxibpdzdxgynkb.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_hilF-t5iOUxLf2jQ1HE4tw_aiHM6fFk
+          # Credenciales de la cuenta de pruebas. Si defines los secrets
+          # E2E_EMAIL / E2E_PASSWORD se usan; si no, el spec cae a su default
+          # (cuenta desechable dedicada, ver e2e/README.md).
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+
+      - name: Guardar reporte si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

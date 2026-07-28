@@ -34,10 +34,16 @@ Para ver el navegador: `npm run test:e2e -- --headed`.
 - Es una cuenta **desechable y dedicada**: no contiene datos reales. El test
   borra el PDC que crea, así que no acumula basura.
 
-## Nota sobre CI
+## En CI
 
-Hoy el test **no** corre en el pipeline de deploy (que solo compila y sube por
-FTP). Para integrarlo haría falta instalar el navegador en el runner
-(`npx playwright install --with-deps chromium`) y exponer las variables de
-Supabase; queda como paso siguiente. Mientras tanto, correrlo en local antes de
-tocar el flujo de creación de PDC.
+Corre en GitHub Actions vía `.github/workflows/e2e.yml`, en cada push a `main` y
+en los PR (instala Chromium en el runner y levanta el dev server de Vite).
+
+Está **separado a propósito** del workflow `CI` (lint + test + build): como el
+E2E toca Supabase real y la cuenta de pruebas, un hipo de red no debe bloquear
+el deploy, que solo depende de `CI`. Este workflow avisa si el flujo crítico se
+rompió, sin frenar despliegues. En CI hay 2 reintentos por si acaso.
+
+Credenciales: define los secrets `E2E_EMAIL` / `E2E_PASSWORD` en el repo para
+sobreescribir; si no, se usa el default del spec (cuenta desechable). Las
+variables `VITE_SUPABASE_*` van inline en el workflow (publishable key, pública).
