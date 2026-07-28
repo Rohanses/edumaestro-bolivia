@@ -52,6 +52,25 @@ export function AuthProvider({ children }) {
     }
   }, [fetchProfile])
 
+  // Mantener el perfil fresco al volver el foco a la pestaña o al hacerse visible.
+  // Así, un cambio hecho fuera de esta sesión (p. ej. una recarga de créditos que
+  // hizo el admin) se refleja en cuanto el usuario vuelve a la app, sin recargar la
+  // página. Es barato: relee una sola fila. El setState va en el callback del
+  // evento, no en el cuerpo del efecto.
+  useEffect(() => {
+    const uid = user?.id
+    if (!uid) return
+    const refrescar = () => {
+      if (document.visibilityState === 'visible') fetchProfile(uid)
+    }
+    window.addEventListener('focus', refrescar)
+    document.addEventListener('visibilitychange', refrescar)
+    return () => {
+      window.removeEventListener('focus', refrescar)
+      document.removeEventListener('visibilitychange', refrescar)
+    }
+  }, [user?.id, fetchProfile])
+
   const signIn = useCallback(async ({ email, password }) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw error

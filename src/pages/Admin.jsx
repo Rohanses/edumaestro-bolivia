@@ -32,6 +32,7 @@ import {
 import { planEfectivo, formatoFecha } from '../lib/planes.js'
 import { fetchSugerencias, marcarSugerenciaAtendida } from '../lib/sugerenciasQueries.js'
 import { useCarga } from '../hooks/useCarga.js'
+import { useAuth } from '../hooks/useAuth.js'
 import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
 
 const TABS = [
@@ -227,6 +228,7 @@ function fechaMasMeses(meses) {
 
 function Usuarios() {
   const { toast } = useToast()
+  const { user, refreshProfile } = useAuth()
   const [filtro, setFiltro] = useState('')
   const [editando, setEditando] = useState(null) // {usuario, plan, meses}
   const [guardando, setGuardando] = useState(false)
@@ -253,6 +255,9 @@ function Usuarios() {
     try {
       const saldo = await sumarCreditosUsuario(editando.usuario.id, editando.cantCreditos)
       toast(`Créditos actualizados · saldo: ⚡ ${saldo}`)
+      // Si el admin se recargó a SÍ MISMO, refrescar su perfil para que el contador
+      // de la cabecera (perfil cacheado en useAuth) muestre el saldo nuevo sin F5.
+      if (editando.usuario.id === user?.id) refreshProfile()
       setEditando(null)
       recargar()
     } catch (e) {
