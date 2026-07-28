@@ -225,6 +225,41 @@ export default function Landing() {
           </p>
         </section>
 
+        {/* Guías: páginas de contenido estáticas (HTML puro, indexables) que
+            responden a las búsquedas informativas de los docentes. Son enlaces
+            <a> reales (no rutas de la SPA) para que Google las rastree y les pase
+            autoridad desde la portada. */}
+        <section className="py-8">
+          <h2 className="mb-5 text-center text-xl font-semibold text-slate-900">
+            Guías para tu planificación
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <a
+              href="/guias/que-es-el-pdc/"
+              className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+            >
+              <p className="text-sm font-semibold text-slate-800">
+                ¿Qué es el PDC? Definición y partes
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Qué es el Plan de Desarrollo Curricular, para qué sirve y qué lleva, según la RM N°
+                0001/2026.
+              </p>
+            </a>
+            <a
+              href="/guias/como-hacer-un-pdc-2026/"
+              className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+            >
+              <p className="text-sm font-semibold text-slate-800">
+                Cómo hacer un PDC 2026 paso a paso
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Guía práctica: objetivo holístico, momentos, evaluación y descarga en Word.
+              </p>
+            </a>
+          </div>
+        </section>
+
         {/* Legal (incluye contacto, sugerencias y el aviso de no afiliación) */}
         <LegalFooter className="mt-6 mb-2" />
       </div>
