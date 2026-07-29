@@ -529,11 +529,30 @@ export default function NuevoPDC() {
   const generarOk = puedeGenerar(profile)
   const ilimitado = esIlimitado(profile)
 
+  // Resumen legible del borrador restaurado (nivel · grado · N áreas · % completo)
+  // para el banner de «tienes un PDC sin terminar».
+  const resumenBorrador = () => {
+    const areas = pdc.areas ?? []
+    const nAreas = areas.length || datos.areas_iniciales?.length || 0
+    const partes = [datos.nivel, datos.grado, nAreas ? `${nAreas} área${nAreas === 1 ? '' : 's'}` : null]
+    if (areas.length > 0) {
+      const acum = areas.reduce((acc, a) => {
+        const obj = a.objetivo ? 1 : 0
+        const sem = (a.semanas ?? []).filter((s) => s.secuencia).length
+        return acc + (obj + sem) / 5
+      }, 0)
+      partes.push(`${Math.round((acum / areas.length) * 100)}% completo`)
+    }
+    return partes.filter(Boolean).join(' · ')
+  }
+
   return (
     <div className="max-w-4xl space-y-5">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC</h1>
-        {borradorRestaurado && (
+        {/* En el editor (paso 2) queda un acceso discreto para descartar; en el
+            paso 1 la decisión se toma en el banner de abajo con dos botones. */}
+        {borradorRestaurado && paso === 2 && (
           <button
             type="button"
             onClick={limpiarBorrador}
@@ -552,8 +571,26 @@ export default function NuevoPDC() {
       {paso === 1 && (
         <div className="space-y-4">
           {borradorRestaurado && (
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">
-              💾 Restauramos tu borrador anterior. Continúa donde lo dejaste.
+            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
+              <div className="flex items-start gap-2.5">
+                <span className="text-xl leading-none" aria-hidden="true">
+                  💾
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-amber-900">
+                    Tienes un PDC sin terminar
+                  </p>
+                  <p className="mt-0.5 text-xs text-amber-800">{resumenBorrador()}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => setBorradorRestaurado(false)}>
+                  Seguir donde quedé
+                </Button>
+                <Button size="sm" variant="secondary" onClick={limpiarBorrador}>
+                  Empezar de nuevo
+                </Button>
+              </div>
             </div>
           )}
 
