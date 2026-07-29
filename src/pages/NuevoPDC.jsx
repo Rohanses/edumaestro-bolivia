@@ -31,6 +31,7 @@ import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
+import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 
 function Pills({ opciones, valor, onChange, render = (o) => o }) {
   return (
@@ -147,6 +148,7 @@ export default function NuevoPDC() {
   const [areaActiva, setAreaActiva] = useState(0)
   const [acordeonEst, setAcordeonEst] = useState(false)
   const [guardando, setGuardando] = useState(false)
+  const [entrandoEditor, setEntrandoEditor] = useState(false)
   const [error, setError] = useState('')
   const [borradorRestaurado, setBorradorRestaurado] = useState(!!borradorInicial)
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
@@ -273,7 +275,7 @@ export default function NuevoPDC() {
     setPdcGuardadoId(null) // cambiar de nivel = PDC nuevo → vuelve a contar
   }
 
-  const irAPaso2 = () => {
+  const irAPaso2 = async () => {
     // Solo lo esencial es obligatorio. Las fechas son opcionales (se pueden
     // completar después o a mano en el documento).
     if (!datos.nivel || !datos.grado) {
@@ -285,14 +287,35 @@ export default function NuevoPDC() {
       return
     }
     setError('')
+    setEntrandoEditor(true)
     // Sincronizar pdc.areas con las áreas elegidas, preservando trabajo previo
     const yaExisten = pdc.areas.map((a) => a.area)
     const conservar = pdc.areas.filter((a) => datos.areas_iniciales.includes(a.area))
-    const nuevas = datos.areas_iniciales
-      .filter((a) => !yaExisten.includes(a))
-      .map((a) => areaVacia(a))
+    const nuevosNombres = datos.areas_iniciales.filter((a) => !yaExisten.includes(a))
+    // Pre-cargar un objetivo de aprendizaje por defecto (editable) en cada área
+    // nueva. Así un PDC multi-área no se bloquea al descargar por «falta objetivo»
+    // en un área que el docente aún no abrió; puede cambiarlo con «Elegir el
+    // objetivo». Best-effort: si el catálogo no lo tiene, queda en null.
+    const nuevas = await Promise.all(
+      nuevosNombres.map(async (a) => {
+        const base = areaVacia(a)
+        try {
+          const objs = await fetchObjetivosAprendizaje({
+            nivel: datos.nivel,
+            area: a,
+            grado: datos.grado,
+            trimestre: Number(datos.trimestre),
+          })
+          if (objs[0]) base.objetivo = objs[0]
+        } catch {
+          // sin objetivo por defecto: el docente lo elige a mano
+        }
+        return base
+      }),
+    )
     setPdc({ ...pdc, areas: [...conservar, ...nuevas] })
     setAreaActiva(0)
+    setEntrandoEditor(false)
     setPaso(2)
     track('pdc_paso2', { nivel: datos.nivel })
   }
@@ -717,7 +740,7 @@ export default function NuevoPDC() {
           </Acordeon>
 
           {error && <p className="text-sm text-danger">{error}</p>}
-          <Button size="lg" className="w-full" onClick={irAPaso2}>
+          <Button size="lg" className="w-full" onClick={irAPaso2} loading={entrandoEditor}>
             Continuar al editor
           </Button>
         </div>

@@ -24,13 +24,13 @@ export const NIVEL_ES_MULTIAREA = {
 // una en su PROPIO PDC (las da un maestro especialista), mientras que las
 // troncales las planifica el maestro de aula JUNTAS en un solo PDC. Solo
 // Primaria distingue; en Inicial los 4 campos son todos troncales (integrados).
-// Confirmado con los Planes y Programas / Lineamientos del SEP: Lengua Originaria
-// es troncal (va dentro de Comunicación y Lenguajes) y Valores es de especialidad.
+// Confirmado con los Planes y Programas / Lineamientos del SEP y con un PDC real de
+// ejemplo: Lengua Originaria y Artes Plásticas son troncales (el maestro de aula
+// las planifica junto con las demás), y Valores es de especialidad.
 export const AREAS_ESPECIALIDAD_POR_NIVEL = {
   Primaria: [
     'Educación Física y Deportes',
     'Educación Musical',
-    'Artes Plásticas y Visuales',
     'Técnica Tecnológica',
     'Valores, Espiritualidades y Religiones',
   ],

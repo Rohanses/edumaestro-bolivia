@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import { autoCompletarPorTemas, fetchSecuenciaCompleta } from '../lib/catalogoQueries.js'
+import {
+  autoCompletarPorTemas,
+  fetchSecuenciaCompleta,
+  fetchObjetivosAprendizaje,
+} from '../lib/catalogoQueries.js'
 import { cargaHorariaSemanal } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
@@ -78,6 +82,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
   const [editorPersonalSemana, setEditorPersonalSemana] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const [autocompletando, setAutocompletando] = useState(false)
+  const [completandoTodas, setCompletandoTodas] = useState(false)
   const [avisoAutocomplete, setAvisoAutocomplete] = useState(null)
 
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
@@ -251,6 +256,72 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
     }
   }
 
+  // Completa TODAS las áreas del PDC de una sola vez (multi-área). Para cada área
+  // con temas elegidos, arma su plan (objetivo + holístico + semanas) como el
+  // autocompletar por área; a las que aún no tienen temas al menos les pone un
+  // objetivo por defecto del catálogo (así no bloquean la descarga) y las nombra
+  // para que el docente vaya a elegir sus temas. Respeta lo que ya se llenó.
+  const onCompletarTodas = async () => {
+    if (completandoTodas || autocompletando) return
+    setCompletandoTodas(true)
+    setAvisoAutocomplete(null)
+    try {
+      const sinTemas = []
+      let conPlan = 0
+      const nuevasAreas = await Promise.all(
+        pdc.areas.map(async (a) => {
+          const ctx = {
+            nivel: datos.nivel,
+            area: a.area,
+            grado: datos.grado,
+            trimestre: Number(datos.trimestre),
+          }
+          if (a.temas?.length) {
+            const sugerida = await autoCompletarPorTemas(ctx, a.temas)
+            if (!sugerida) return a
+            conPlan++
+            const titulos = a.temas.map((t) => t.titulo).filter(Boolean)
+            const baseHolistico = sugerida.objetivoHolistico || OBJETIVOS_HOLISTICOS[datos.nivel] || ''
+            return {
+              ...a,
+              objetivo: a.objetivo ?? sugerida.objetivo,
+              objetivoHolistico:
+                a.objetivoHolistico?.trim() || holisticoParaTemas(baseHolistico, titulos),
+              periodos:
+                a.periodos ??
+                cargaHorariaSemanal({ nivel: datos.nivel, area: a.area, grado: datos.grado }) ??
+                null,
+              semanas: sugerida.semanas,
+            }
+          }
+          // Sin temas: al menos garantizar un objetivo por defecto (no bloquea).
+          sinTemas.push(a.area)
+          if (!a.objetivo) {
+            const objs = await fetchObjetivosAprendizaje(ctx)
+            if (objs[0]) return { ...a, objetivo: objs[0] }
+          }
+          return a
+        }),
+      )
+      onChange({ ...pdc, areas: nuevasAreas })
+      const partes = []
+      if (conPlan) partes.push(`${conPlan} área${conPlan === 1 ? '' : 's'} con su plan completo`)
+      if (sinTemas.length) partes.push(`elige temas en: ${sinTemas.join(', ')}`)
+      setAvisoAutocomplete({
+        tipo: sinTemas.length ? 'vacio' : 'ok',
+        texto: partes.length ? `Listo · ${partes.join(' · ')}.` : 'Todo listo.',
+      })
+    } catch (e) {
+      console.error('Completar todas falló:', e)
+      setAvisoAutocomplete({
+        tipo: 'error',
+        texto: 'No pudimos completar todas las áreas. Intenta de nuevo.',
+      })
+    } finally {
+      setCompletandoTodas(false)
+    }
+  }
+
   // ── Progreso por área y global ────────────────────────────────────
   const progresoArea = (a) => {
     if (!a) return 0
@@ -419,8 +490,37 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
             )}
           </div>
 
-          {/* Camino rápido: armar el plan desde los temas elegidos (acción principal) */}
-          {!areaActual.objetivo && !hayAlgunaSecuencia ? (
+          {/* Multi-área: completar TODAS las áreas de una sola vez */}
+          {esMultiarea && pdc.areas.length > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-3">
+              <p className="text-xs leading-snug text-slate-600">
+                ¿Varias áreas en este PDC? <strong>Complétalas todas de una vez</strong> con el
+                catálogo (respeta lo que ya llenaste).
+              </p>
+              <button
+                type="button"
+                onClick={onCompletarTodas}
+                disabled={completandoTodas || autocompletando}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-dark disabled:cursor-wait disabled:opacity-60"
+              >
+                {completandoTodas ? (
+                  <>
+                    <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                    Completando…
+                  </>
+                ) : (
+                  <>
+                    <Icono nombre="rayo" /> Completar todas las áreas
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* Camino rápido: armar el plan desde los temas elegidos (acción principal).
+              Se muestra mientras el área no tenga plan (semanas), aunque ya traiga un
+              objetivo por defecto precargado. */}
+          {!hayAlgunaSecuencia ? (
             // Área vacía → invitación grande y clara
             <div className="rounded-2xl border border-border bg-card p-5 text-center space-y-3">
               <p className="text-2xl" aria-hidden="true">
