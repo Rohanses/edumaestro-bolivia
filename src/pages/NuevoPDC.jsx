@@ -8,6 +8,7 @@ import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
 import {
   OBJETIVOS_HOLISTICOS,
   AREAS_POR_NIVEL,
+  AREAS_ESPECIALIDAD_POR_NIVEL,
   CARGAS_HORARIAS,
   GRADOS_POR_NIVEL,
   NIVELES,
@@ -210,14 +211,45 @@ export default function NuevoPDC() {
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
   const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'
   const areasDelNivel = AREAS_POR_NIVEL[datos.nivel] ?? []
+  // Áreas de especialidad (cada una en su propio PDC) vs troncales (van juntas).
+  const especialidades = AREAS_ESPECIALIDAD_POR_NIVEL[datos.nivel] ?? []
+  const esEspecialidad = (a) => especialidades.includes(a)
+  const troncales = areasDelNivel.filter((a) => !esEspecialidad(a))
+  const hayEspecialidades = especialidades.length > 0
   const setDato = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value })
 
   const toggleAreaInicial = (area) => {
     const ya = datos.areas_iniciales.includes(area)
-    const nuevas = ya
-      ? datos.areas_iniciales.filter((a) => a !== area)
-      : [...datos.areas_iniciales, area]
+    let nuevas
+    if (esEspecialidad(area)) {
+      // Un área de especialidad se planifica SOLA: al marcarla reemplaza toda
+      // la selección; al desmarcarla, queda vacía.
+      nuevas = ya ? [] : [area]
+    } else {
+      // Troncal: se combina con otras troncales, pero nunca con una especialidad
+      // (si había una especialidad marcada, se descarta al elegir un troncal).
+      const soloTroncales = datos.areas_iniciales.filter((a) => !esEspecialidad(a))
+      nuevas = ya ? soloTroncales.filter((a) => a !== area) : [...soloTroncales, area]
+    }
     setDatos({ ...datos, areas_iniciales: nuevas })
+  }
+
+  // Casilla de un área (multi-área). Helper para no duplicar el markup entre los
+  // grupos "troncales" y "especialidad".
+  const botonArea = (a) => {
+    const sel = datos.areas_iniciales.includes(a)
+    return (
+      <button
+        key={a}
+        type="button"
+        onClick={() => toggleAreaInicial(a)}
+        className={`text-left rounded-xl border-2 p-2.5 text-sm font-medium transition-colors
+          ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
+      >
+        <span className="inline-block w-4 mr-1.5">{sel ? '✓' : '○'}</span>
+        {a}
+      </button>
+    )
   }
 
   const cambiarNivel = (nivel) => {
@@ -531,23 +563,34 @@ export default function NuevoPDC() {
               </div>
 
               {esMultiarea ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {areasDelNivel.map((a) => {
-                    const sel = datos.areas_iniciales.includes(a)
-                    return (
-                      <button
-                        key={a}
-                        type="button"
-                        onClick={() => toggleAreaInicial(a)}
-                        className={`text-left rounded-xl border-2 p-2.5 text-sm font-medium transition-colors
-                          ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
-                      >
-                        <span className="inline-block w-4 mr-1.5">{sel ? '✓' : '○'}</span>
-                        {a}
-                      </button>
-                    )
-                  })}
-                </div>
+                hayEspecialidades ? (
+                  <div className="space-y-4">
+                    <div>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        Campos troncales{' '}
+                        <span className="font-normal normal-case text-slate-400">
+                          · se planifican juntos en un mismo PDC
+                        </span>
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{troncales.map(botonArea)}</div>
+                    </div>
+                    <div>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        Áreas de especialidad{' '}
+                        <span className="font-normal normal-case text-slate-400">
+                          · cada una va en su propio PDC
+                        </span>
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {especialidades.map(botonArea)}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {areasDelNivel.map(botonArea)}
+                  </div>
+                )
               ) : (
                 <Select
                   name="area"

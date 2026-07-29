@@ -20,6 +20,22 @@ export const NIVEL_ES_MULTIAREA = {
   Secundaria: false,
 }
 
+// Dentro de un nivel multi-área, las áreas de ESPECIALIDAD se planifican cada
+// una en su PROPIO PDC (las da un maestro especialista), mientras que las
+// troncales las planifica el maestro de aula JUNTAS en un solo PDC. Solo
+// Primaria distingue; en Inicial los 4 campos son todos troncales (integrados).
+// Confirmado con los Planes y Programas / Lineamientos del SEP: Lengua Originaria
+// es troncal (va dentro de Comunicación y Lenguajes) y Valores es de especialidad.
+export const AREAS_ESPECIALIDAD_POR_NIVEL = {
+  Primaria: [
+    'Educación Física y Deportes',
+    'Educación Musical',
+    'Artes Plásticas y Visuales',
+    'Técnica Tecnológica',
+    'Valores, Espiritualidades y Religiones',
+  ],
+}
+
 // En Inicial las "áreas" se llaman campos de saberes y conocimientos.
 export const NOMBRE_AREA_POR_NIVEL = {
   Inicial: 'Campo',
