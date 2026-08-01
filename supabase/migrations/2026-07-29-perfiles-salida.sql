@@ -98,3 +98,56 @@ insert into public.cat_perfiles_salida (nivel, area, grado, texto)
 select 'Secundaria', 'Valores, Espiritualidades y Religiones', null, '• Consolida su identidad espiritual, a partir de las manifestaciones espirituales de las Naciones y Pueblos Indígenas Originarias Campesinas y la diversidad de prácticas religiosas del contexto y del mundo, practicando principios y valores sociocomunitarios, ético y morales que le permitan propiciar el encuentro y diálogo intercultural e interreligioso en la construcción de una sociedad democrática, solidaria, despatriarcalizadora, descolonizadora, inclusiva y libre de violencia.'
 where not exists (select 1 from public.cat_perfiles_salida
                   where nivel='Secundaria' and area='Valores, Espiritualidades y Religiones' and grado is null);
+
+
+-- ── Seed: Primaria (por área) + Inicial (perfil integrado) ──────────────
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Primaria', 'Valores, Espiritualidades y Religiones', null, '• Interactúa en las relaciones interpersonales de acuerdo con las normas, principios y valores sociocomunitarios, expresando emociones y sentimientos propios orientados a valorar las diversas prácticas espirituales y religiosas de sí mismo y de los otros rechazando prejuicios y estereotipos de violencia y discriminación.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Primaria' and area='Valores, Espiritualidades y Religiones' and grado is null);
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Primaria', 'Comunicación y Lenguajes', null, '• Comunica de manera oral y escrita en lengua castellana, originaria y extranjera ideas, sentimientos y pensamientos fundamentados de manera adecuada y coherente, utilizando recursos no verbales y para verbales a partir de la escucha e interpretación de la información de un texto, considerando la situación comunicativa.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Primaria' and area='Comunicación y Lenguajes' and grado is null);
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Primaria', 'Artes Plásticas y Visuales', null, '• Demuestra actitudes de compañerismo, respeto, solidaridad, complementariedad y serenidad al igual que conocimientos, aptitudes y destrezas artísticas: motricidad, sensibilidad, creatividad, inventiva y manejo de materiales alternativos, para el desenvolvimiento artístico-cultural e ingenio para la resolución de problemas.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Primaria' and area='Artes Plásticas y Visuales' and grado is null);
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Primaria', 'Educación Musical', null, '• Desarrolla capacidades perceptivas, emocionales y cognitivas, desde la imaginación, la interpretación, la creación o la recreación de diversos géneros artísticos, formas y estilos de música respetando ritmo, armonía y melodía.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Primaria' and area='Educación Musical' and grado is null);
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Primaria', 'Educación Física y Deportes', null, '• Valora la importancia del deporte, en diferentes disciplinas, actividades recreativas, deportivas con responsabilidad, respeto y equidad, desde la concepción del desarrollo integral de la mente y el cuerpo, estado de salud mental y emocional de carácter formativo y terapéutico, movimiento, pensamiento y sentimiento desde una visión integral holística, desde la comprensión y aplicación de movimientos espacio temporales, coordinación general, hidratación del cuerpo actividades deportivas en general.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Primaria' and area='Educación Física y Deportes' and grado is null);
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Primaria', 'Ciencias Naturales', null, '• Protege y preserva toda manifestación de vida, desde una convivencia equilibrada y armónica con la Madre Tierra, resolviendo problemáticas de su contexto a través de la indagación, el desarrollo de prácticas socioambientales, la comprensión de la relación de interdependencia y la toma de decisiones informadas sobre salud integral.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Primaria' and area='Ciencias Naturales' and grado is null);
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Primaria', 'Ciencias Sociales', null, '• Asume en su cotidianidad los principios y valores constitucionales; sustenta su posición sobre hechos y acontecimientos históricos, aspectos geográficos y relación del ser humano con la sociedad, con pensamiento crítico y argumentos teóricos, prácticos basados en su realidad experiencial, tomando decisiones razonadas que orientan el horizonte de la justicia social, el respeto y convivencia armónica entre las personas y la Madre Tierra.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Primaria' and area='Ciencias Sociales' and grado is null);
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Primaria', 'Matemática', null, '• Analiza y resuelve, con precisión y creatividad, problemas de la vida cotidiana, con el uso de conceptos, procedimientos y operaciones del sistema de números naturales, enteros, racionales, sistemas de medidas, geometría plana, estadística y variación. Recoge, organiza, representa y emite juicios sobre información de fenómenos y situaciones de la vida cotidiana utilizando técnicas, instrumentos básicos de la investigación, así como conceptos, procedimientos y operaciones matemáticos.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Primaria' and area='Matemática' and grado is null);
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Primaria', 'Técnica Tecnológica', null, '• Elabora objetos artesanales a partir de la materia prima de su contexto y describe las vocaciones productivas comunitarias e individuales de su región. Comprende las nociones básicas de la robótica empleando las TICs en procesos de indagación para resolver problemáticas, necesidades y/o demandas de la comunidad. Propone estrategias de cuidado y preservación de los recursos naturales, orientado a reducir la contaminación ambiental, para evitar sobreexplotación de los recursos naturales y la deforestación.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Primaria' and area='Técnica Tecnológica' and grado is null);
+
+insert into public.cat_perfiles_salida (nivel, area, grado, texto)
+select 'Inicial', 'Nivel', null, '• Expresa sentimientos, gustos, ideas de forma gestual y oral en lengua castellana, originaria y extranjera utilizando un vocabulario adecuado e incorporando nuevas palabras, a partir de la escucha y comprensión de mensajes simples, consignas, narraciones en situaciones de la vida cotidiana. • Realiza comparaciones entre elementos del contexto según sus atributos de forma, tamaño, color, longitud, uso y cantidad en diversas situaciones de la vida diaria para identificar, ordenar, agrupar y representar. • Reconoce y expresa distintas emociones y sentimientos, estableciendo relaciones de afecto, colaboración, comprensión, que le permiten convivir armónicamente y desarrollar su identidad personal y cultural. • Explora diversos movimientos y posturas al desplazarse, estableciendo relaciones espaciales, de ubicación, coordinación, velocidad, dirección, equilibrio y lateralidad iniciando la estructuración del esquema corporal. • Realiza tareas por sí mismo de higiene personal, vestimenta, alimentación y organización propias de su edad, fortaleciendo sus habilidades motrices, socioemocionales, la expresión de sus ideas y la toma de decisión.'
+where not exists (select 1 from public.cat_perfiles_salida
+                  where nivel='Inicial' and area='Nivel' and grado is null);
