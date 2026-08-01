@@ -28,6 +28,7 @@ import Icono from '../components/ui/Icono.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
+import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-modular'
 
@@ -99,6 +100,7 @@ export default function NuevoPDCModular() {
   const [areaActiva, setAreaActiva] = useState(0)
   const [guardando, setGuardando] = useState(false)
   const [descargando, setDescargando] = useState(false)
+  const [entrandoEditor, setEntrandoEditor] = useState(false)
   const [error, setError] = useState('')
   const [borradorRestaurado, setBorradorRestaurado] = useState(!!borradorInicial)
   const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
@@ -154,13 +156,14 @@ export default function NuevoPDCModular() {
     setDatos({ ...datos, anios })
   }
 
-  const irAPaso2 = () => {
+  const irAPaso2 = async () => {
     if (!datos.campo) return setError('Elige el campo de saberes y conocimientos.')
     if (datos.areas_iniciales.length === 0)
       return setError('Marca al menos un área del campo para este rote.')
     if (datos.anios.length < 2)
       return setError('El aula multigrado une al menos 2 años de escolaridad.')
     setError('')
+    setEntrandoEditor(true)
     const semanasCount = Number(datos.semanas_count) || SEMANAS_DEFAULT
     // Sincronizar áreas del editor preservando el trabajo previo; realinear
     // años/semanas de cada área si cambiaron en el paso 1.
@@ -192,11 +195,26 @@ export default function NuevoPDCModular() {
     const conservar = pdc.areas
       .filter((a) => datos.areas_iniciales.includes(a.area))
       .map(realinear)
-    const nuevas = datos.areas_iniciales
-      .filter((area) => !conservar.some((a) => a.area === area))
-      .map((area) => areaModularVacia(area, datos.anios, semanasCount))
+    const nuevosNombres = datos.areas_iniciales.filter(
+      (area) => !conservar.some((a) => a.area === area),
+    )
+    // Pre-cargar el perfil de salida del catálogo (las áreas modulares son de
+    // Secundaria). Editable; best-effort si el catálogo no lo tiene.
+    const nuevas = await Promise.all(
+      nuevosNombres.map(async (area) => {
+        const base = areaModularVacia(area, datos.anios, semanasCount)
+        try {
+          const p = await fetchPerfilSalida({ nivel: 'Secundaria', area })
+          if (p) base.perfilSalida = p
+        } catch {
+          // sin perfil por defecto: el maestro lo escribe
+        }
+        return base
+      }),
+    )
     setPdc({ ...pdc, areas: [...conservar, ...nuevas] })
     setAreaActiva(0)
+    setEntrandoEditor(false)
     setPaso(2)
     track('pdc_modular_paso2', { campo: datos.campo })
   }
@@ -582,7 +600,7 @@ export default function NuevoPDCModular() {
           </Card>
 
           {error && <p className="text-sm text-danger">{error}</p>}
-          <Button size="lg" className="w-full" onClick={irAPaso2}>
+          <Button size="lg" className="w-full" onClick={irAPaso2} loading={entrandoEditor}>
             Continuar al editor
           </Button>
         </div>

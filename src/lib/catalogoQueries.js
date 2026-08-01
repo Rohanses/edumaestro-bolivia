@@ -45,6 +45,23 @@ export async function fetchObjetivoHolistico({ nivel, area, grado, trimestre }) 
   return data ?? null
 }
 
+/**
+ * Perfil de salida del contexto. `grado=null` devuelve el perfil DE NIVEL (por
+ * área, aplica a todos los años); un grado concreto, el perfil por año. Devuelve
+ * el texto o null si el catálogo aún no lo tiene.
+ */
+export async function fetchPerfilSalida({ nivel, area, grado = null }) {
+  await authReady
+  let q = supabase.from('cat_perfiles_salida').select('texto').eq('nivel', nivel).eq('area', area)
+  q = grado == null ? q.is('grado', null) : q.eq('grado', grado)
+  const { data, error } = await q.maybeSingle()
+  if (error) {
+    console.warn('Perfil de salida no disponible:', error.message)
+    return null
+  }
+  return data?.texto ?? null
+}
+
 export async function fetchContenidos({ nivel, area, grado, trimestre }) {
   await authReady
   const { data, error } = await supabase

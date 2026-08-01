@@ -348,8 +348,30 @@ export async function generarDocxModularBlob(d) {
   ]
 
   for (const area of d.areas ?? []) {
+    hijos.push(separador())
+    // Perfil de salida del área (Planes y Programas 2023), si está definido.
+    if (area.perfilSalida?.trim()) {
+      hijos.push(
+        new Table({
+          width: { size: ANCHO_TABLA, type: WidthType.DXA },
+          rows: [
+            new TableRow({
+              children: [
+                celdaEncabezado(
+                  `PERFIL DE SALIDA · ${(area.area || '').toUpperCase()}`,
+                  ANCHO_TABLA,
+                ),
+              ],
+            }),
+            new TableRow({
+              children: [celdaTexto(area.perfilSalida.trim(), { width: ANCHO_TABLA })],
+            }),
+          ],
+        }),
+        separador(),
+      )
+    }
     hijos.push(
-      separador(),
       parrafo('1. Desarrollo de contenidos', { bold: true, size: 20 }),
       tablaContenidosArea(area, anios, semanasCount),
       separador(),

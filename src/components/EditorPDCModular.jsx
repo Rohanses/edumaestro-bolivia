@@ -26,6 +26,7 @@ export const areaModularVacia = (area, anios, semanasCount) => ({
   porAnio: Object.fromEntries(anios.map((a) => [a, anioVacio(semanasCount)])),
   semanas: Array.from({ length: semanasCount }, () => semanaModularVacia(anios)),
   ser: '',
+  perfilSalida: '', // precargado del catálogo (perfil de salida de nivel del área)
 })
 
 const Textarea = ({ value, onChange, rows = 2, placeholder = '' }) => (
@@ -281,6 +282,23 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
           {aviso.texto}
         </div>
       )}
+
+      {/* Perfil de salida del área (precargado del catálogo, editable) */}
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
+        <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+          <Icono nombre="bandera" className="h-4 w-4" /> Perfil de salida · {areaActual.area}
+        </p>
+        <p className="text-[11px] text-slate-400 leading-relaxed">
+          Capacidades que el estudiante demuestra al concluir el nivel en esta área (Planes y
+          Programas 2023). Editable.
+        </p>
+        <Textarea
+          value={areaActual.perfilSalida}
+          onChange={(v) => actualizarArea({ perfilSalida: v })}
+          rows={4}
+          placeholder="Perfil de salida del área…"
+        />
+      </div>
 
       {/* 1. Desarrollo de contenidos: por año → objetivo + contenidos por semana */}
       <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
