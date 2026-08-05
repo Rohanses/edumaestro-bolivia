@@ -233,8 +233,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
         ...areaActual,
         objetivo: areaActual.objetivo ?? sugerida.objetivo,
         objetivoHolistico:
-          areaActual.objetivoHolistico?.trim() ||
-          holisticoParaTemas(baseHolistico, titulosTemas),
+          areaActual.objetivoHolistico?.trim() || holisticoParaTemas(baseHolistico, titulosTemas),
         periodos: areaActual.periodos ?? cargaOficial ?? null,
         semanas: sugerida.semanas,
       }
@@ -281,7 +280,8 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
             if (!sugerida) return a
             conPlan++
             const titulos = a.temas.map((t) => t.titulo).filter(Boolean)
-            const baseHolistico = sugerida.objetivoHolistico || OBJETIVOS_HOLISTICOS[datos.nivel] || ''
+            const baseHolistico =
+              sugerida.objetivoHolistico || OBJETIVOS_HOLISTICOS[datos.nivel] || ''
             return {
               ...a,
               objetivo: a.objetivo ?? sugerida.objetivo,
@@ -537,6 +537,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
                 type="button"
                 onClick={onAutocompletarArea}
                 disabled={autocompletando}
+                data-tour="autocompletar"
                 className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-medium text-white transition-[transform,filter] duration-200 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait disabled:hover:translate-y-0"
               >
                 {autocompletando ? (
@@ -566,6 +567,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
                 type="button"
                 onClick={onAutocompletarArea}
                 disabled={autocompletando}
+                data-tour="autocompletar"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-primary/40 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-60 disabled:cursor-wait"
               >
                 {autocompletando ? (

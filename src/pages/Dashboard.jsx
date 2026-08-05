@@ -79,7 +79,7 @@ export default function Dashboard() {
       </header>
 
       <Link to="/nuevo-pdc" className="block">
-        <Button size="lg" className="w-full">
+        <Button size="lg" className="w-full" data-tour="crear-pdc">
           <svg
             className="h-5 w-5"
             fill="none"

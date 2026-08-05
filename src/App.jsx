@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './hooks/useAuth.js'
+import { TourProvider } from './hooks/useTour.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { ToastProvider } from './components/ui/Toast.jsx'
 import Layout from './components/Layout.jsx'
@@ -58,64 +59,66 @@ export default function App() {
       <ToastProvider>
         <BrowserRouter>
           <AuthProvider>
-            <Suspense fallback={<Cargando />}>
-              <Routes>
-                {/* Portada pública: presenta la app a quien llega sin sesión. */}
-                <Route
-                  path="/"
-                  element={
-                    <RutaPublica>
-                      <Landing />
-                    </RutaPublica>
-                  }
-                />
-                <Route
-                  path="/login"
-                  element={
-                    <RutaPublica>
-                      <Login />
-                    </RutaPublica>
-                  }
-                />
-                <Route
-                  path="/register"
-                  element={
-                    <RutaPublica>
-                      <Register />
-                    </RutaPublica>
-                  }
-                />
-                <Route path="/restablecer" element={<RestablecerPassword />} />
-                {/* Páginas legales: accesibles con o sin sesión. */}
-                <Route path="/terminos" element={<Terminos />} />
-                <Route path="/privacidad" element={<Privacidad />} />
-                <Route
-                  element={
-                    <RutaProtegida>
-                      <Layout />
-                    </RutaProtegida>
-                  }
-                >
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/nuevo-pdc" element={<NuevoPDC />} />
-                  <Route path="/nuevo-pdc-modular" element={<NuevoPDCModular />} />
-                  <Route path="/nuevo-pdc-especial" element={<NuevoPDCEspecial />} />
-                  <Route path="/historial" element={<Historial />} />
-                  <Route path="/biblioteca" element={<Biblioteca />} />
-                  <Route path="/perfil" element={<Perfil />} />
-                  <Route path="/suscripcion" element={<Suscripcion />} />
+            <TourProvider>
+              <Suspense fallback={<Cargando />}>
+                <Routes>
+                  {/* Portada pública: presenta la app a quien llega sin sesión. */}
                   <Route
-                    path="/admin"
+                    path="/"
                     element={
-                      <RutaAdmin>
-                        <Admin />
-                      </RutaAdmin>
+                      <RutaPublica>
+                        <Landing />
+                      </RutaPublica>
                     }
                   />
-                </Route>
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
-              </Routes>
-            </Suspense>
+                  <Route
+                    path="/login"
+                    element={
+                      <RutaPublica>
+                        <Login />
+                      </RutaPublica>
+                    }
+                  />
+                  <Route
+                    path="/register"
+                    element={
+                      <RutaPublica>
+                        <Register />
+                      </RutaPublica>
+                    }
+                  />
+                  <Route path="/restablecer" element={<RestablecerPassword />} />
+                  {/* Páginas legales: accesibles con o sin sesión. */}
+                  <Route path="/terminos" element={<Terminos />} />
+                  <Route path="/privacidad" element={<Privacidad />} />
+                  <Route
+                    element={
+                      <RutaProtegida>
+                        <Layout />
+                      </RutaProtegida>
+                    }
+                  >
+                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/nuevo-pdc" element={<NuevoPDC />} />
+                    <Route path="/nuevo-pdc-modular" element={<NuevoPDCModular />} />
+                    <Route path="/nuevo-pdc-especial" element={<NuevoPDCEspecial />} />
+                    <Route path="/historial" element={<Historial />} />
+                    <Route path="/biblioteca" element={<Biblioteca />} />
+                    <Route path="/perfil" element={<Perfil />} />
+                    <Route path="/suscripcion" element={<Suscripcion />} />
+                    <Route
+                      path="/admin"
+                      element={
+                        <RutaAdmin>
+                          <Admin />
+                        </RutaAdmin>
+                      }
+                    />
+                  </Route>
+                  <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                </Routes>
+              </Suspense>
+            </TourProvider>
           </AuthProvider>
         </BrowserRouter>
       </ToastProvider>

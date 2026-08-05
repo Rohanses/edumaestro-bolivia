@@ -595,7 +595,7 @@ export default function NuevoPDC() {
           )}
 
           <Card className="p-5 space-y-4">
-            <div>
+            <div data-tour="nivel">
               <p className="text-sm font-medium text-slate-700 mb-2">Nivel</p>
               <Pills
                 opciones={[...NIVELES, 'Modular', 'Especial']}
@@ -609,7 +609,7 @@ export default function NuevoPDC() {
               </p>
             </div>
 
-            <div>
+            <div data-tour="areas">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-medium text-slate-700">
                   {esMultiarea ? `${nombreSingular}s del PDC` : nombreSingular}
@@ -670,7 +670,7 @@ export default function NuevoPDC() {
               )}
             </div>
 
-            <div className="grid grid-cols-[1fr_auto] gap-3 items-start">
+            <div className="grid grid-cols-[1fr_auto] gap-3 items-start" data-tour="grado">
               <div>
                 <p className="text-sm font-medium text-slate-700 mb-2">Grado</p>
                 <Pills
@@ -777,7 +777,13 @@ export default function NuevoPDC() {
           </Acordeon>
 
           {error && <p className="text-sm text-danger">{error}</p>}
-          <Button size="lg" className="w-full" onClick={irAPaso2} loading={entrandoEditor}>
+          <Button
+            size="lg"
+            className="w-full"
+            onClick={irAPaso2}
+            loading={entrandoEditor}
+            data-tour="continuar"
+          >
             Continuar al editor
           </Button>
         </div>
@@ -811,6 +817,7 @@ export default function NuevoPDC() {
               variant="secondary"
               className="flex-1 sm:flex-none"
               onClick={onAbrirVistaPrevia}
+              data-tour="vista-previa"
             >
               <Icono nombre="ojo" /> Vista previa
             </Button>

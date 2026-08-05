@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
+import { useTour } from '../hooks/tourContext.js'
 import { supabase } from '../lib/supabase.js'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -13,6 +14,7 @@ import { hrefContactoAdmin } from '../constants/legal.js'
 
 export default function Perfil() {
   const { user, profile, signOut, eliminarCuenta, refreshProfile, updatePassword } = useAuth()
+  const { iniciar } = useTour()
   const { toast, confirmar } = useToast()
   const [form, setForm] = useState({ nombre_completo: '', distrito: '', unidad_educativa: '' })
   const [guardando, setGuardando] = useState(false)
@@ -141,6 +143,17 @@ export default function Perfil() {
       </Card>
 
       <Card className="p-5">
+        <h2 className="text-sm font-semibold text-slate-700 mb-1">Guía de la app</h2>
+        <p className="mb-4 text-sm text-slate-500">
+          ¿Primera vez o quieres un repaso? Te acompañamos paso a paso para armar y descargar un
+          PDC.
+        </p>
+        <Button variant="secondary" onClick={() => iniciar('pdc')}>
+          Ver la guía del PDC
+        </Button>
+      </Card>
+
+      <Card className="p-5">
         <h2 className="text-sm font-semibold text-slate-700 mb-4">Cambiar contraseña</h2>
         <form onSubmit={onCambiarPass} className="space-y-4">
           <Input
@@ -162,7 +175,9 @@ export default function Perfil() {
             onChange={(e) => setPass({ ...pass, repetir: e.target.value })}
           />
           {passMsg && (
-            <p className={`text-sm ${passMsg.startsWith('Error') ? 'text-danger' : 'text-success'}`}>
+            <p
+              className={`text-sm ${passMsg.startsWith('Error') ? 'text-danger' : 'text-success'}`}
+            >
               {passMsg}
             </p>
           )}
@@ -207,8 +222,7 @@ export default function Perfil() {
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-slate-600">
-              Cada PDC nuevo usa 1 crédito; sus evaluaciones, actividades y re-descargas son
-              gratis.{' '}
+              Cada PDC nuevo usa 1 crédito; sus evaluaciones, actividades y re-descargas son gratis.{' '}
               {creditos > 0
                 ? `Te quedan ${creditos} crédito${creditos === 1 ? '' : 's'} (no vencen).`
                 : 'Recarga con QR para seguir generando.'}
