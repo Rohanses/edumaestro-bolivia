@@ -16,6 +16,7 @@ const NuevoPDC = lazy(() => import('./pages/NuevoPDC.jsx'))
 const NuevoPDCModular = lazy(() => import('./pages/NuevoPDCModular.jsx'))
 const NuevoPDCEspecial = lazy(() => import('./pages/NuevoPDCEspecial.jsx'))
 const Historial = lazy(() => import('./pages/Historial.jsx'))
+const CuadernoPedagogico = lazy(() => import('./pages/CuadernoPedagogico.jsx'))
 const Biblioteca = lazy(() => import('./pages/Biblioteca.jsx'))
 const Perfil = lazy(() => import('./pages/Perfil.jsx'))
 const Suscripcion = lazy(() => import('./pages/Suscripcion.jsx'))
@@ -103,6 +104,7 @@ export default function App() {
                     <Route path="/nuevo-pdc-modular" element={<NuevoPDCModular />} />
                     <Route path="/nuevo-pdc-especial" element={<NuevoPDCEspecial />} />
                     <Route path="/historial" element={<Historial />} />
+                    <Route path="/cuaderno" element={<CuadernoPedagogico />} />
                     <Route path="/biblioteca" element={<Biblioteca />} />
                     <Route path="/perfil" element={<Perfil />} />
                     <Route path="/suscripcion" element={<Suscripcion />} />
