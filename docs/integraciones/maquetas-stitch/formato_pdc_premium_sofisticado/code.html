@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PDC Faster - Vista Previa de Exportación</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Lora:ital,wght@0,400;0,700;1,400&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .font-serif-doc { font-family: 'Lora', serif; }
+        .font-sans-ui { font-family: 'Inter', sans-serif; }
+        
+        @media print {
+            .no-print { display: none !important; }
+            .print-container { margin: 0 !important; padding: 0 !important; shadow: none !important; }
+            body { background: white; }
+        }
+
+        .paper-shadow {
+            box-shadow: 0 10px 30px -10px rgba(0, 89, 187, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-container": "#c64f00",
+                        "background": "#f9f9ff",
+                        "surface": "#f9f9ff",
+                        "primary-fixed": "#d8e2ff",
+                        "on-secondary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "outline": "#717786",
+                        "primary-container": "#0070ea",
+                        "on-surface-variant": "#414754",
+                        "surface-variant": "#e0e2ed",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f1f3fe",
+                        "on-surface": "#181c23",
+                        "primary": "#0059bb",
+                        "inverse-surface": "#2d3039",
+                        "surface-tint": "#005bc0",
+                        "outline-variant": "#c1c6d7",
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-margin": "24px",
+                        "card-padding": "24px",
+                        "section-padding": "64px",
+                        "unit": "8px",
+                        "gutter": "16px"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface-container-low font-sans-ui text-on-surface antialiased min-h-screen">
+<!-- Top Navigation Bar (Shared Component Logic) -->
+<header class="bg-surface/70 backdrop-blur-xl border-b border-white/30 sticky top-0 z-50 shadow-sm shadow-primary/5 flex justify-between items-center px-6 py-4 w-full no-print">
+<div class="flex items-center gap-4">
+<span class="font-display-lg text-headline-md font-extrabold text-primary tracking-tight">PDC Faster</span>
+<div class="h-6 w-[1px] bg-outline-variant/30 mx-2"></div>
+<nav class="hidden md:flex gap-6">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Dashboard</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-label-md text-label-md" href="#">Export Preview</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Classes</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined p-2 text-on-surface-variant hover:bg-surface-container-low/50 rounded-full transition-all">notifications</button>
+<button class="material-symbols-outlined p-2 text-on-surface-variant hover:bg-surface-container-low/50 rounded-full transition-all">help</button>
+<div class="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-white shadow-sm">
+<img alt="Teacher profile avatar" class="w-full h-full object-cover" data-alt="A professional headshot of a female educator with a warm, confident smile, set against a soft-focus academic background. The lighting is bright and natural, reflecting a modern light-mode UI aesthetic with high-key tones and professional clarity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcVw3inu_fQ8pVNoxSmBuzQVQq9dhlbWFC2k7QeLDfIa1G0cm08GJyQDQK5m9GHDZaEAc6kgIleRzdWiowChP1cShQMpUi0ojAjFp4bgoKGPbz37tYfCn3l6RZs9H4ThWpcu2lyAXC9Pp68v2yyFE2ZIcUhczpRD--dxMfyxPpUPWhwoOsJoWNWLzzFQ3i-jrEoiqKIhHNnt3jmv1g0cTNNU32X0nZl438jQvV5d8mWJ0ak0eENqSVhDIXKPUejgyCVKSKwlwPIl0"/>
+</div>
+</div>
+</header>
+<main class="flex flex-col lg:flex-row gap-8 px-6 py-10 max-w-[1400px] mx-auto items-start justify-center">
+<!-- Action Sidebar (Fixed on Desktop) -->
+<aside class="lg:sticky lg:top-28 w-full lg:w-72 space-y-4 no-print order-2 lg:order-1">
+<div class="glass-panel p-6 rounded-xl shadow-lg shadow-primary/5">
+<h3 class="font-headline-md text-label-md text-on-surface-variant mb-4 uppercase tracking-widest">Acciones de Documento</h3>
+<div class="flex flex-col gap-3">
+<button class="flex items-center justify-center gap-2 bg-primary text-on-primary py-3 px-4 rounded-lg font-label-md text-label-md shadow-md hover:bg-primary-container active:scale-95 transition-all w-full">
+<span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                        Exportar PDF
+                    </button>
+<button class="flex items-center justify-center gap-2 bg-surface border border-outline-variant/50 text-primary py-3 px-4 rounded-lg font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all w-full">
+<span class="material-symbols-outlined text-[20px]">description</span>
+                        Descargar Word
+                    </button>
+</div>
+<hr class="my-6 border-outline-variant/20"/>
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-label-sm text-on-surface-variant">Tamaño de Papel</span>
+<span class="text-label-sm font-bold">Carta (Letter)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-label-sm text-on-surface-variant">Márgenes</span>
+<span class="text-label-sm font-bold">Normal (2.54cm)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-label-sm text-on-surface-variant">Idioma</span>
+<span class="text-label-sm font-bold">Castellano</span>
+</div>
+</div>
+</div>
+<div class="bg-tertiary-container/10 p-5 rounded-xl border border-tertiary-container/20">
+<div class="flex gap-3">
+<span class="material-symbols-outlined text-tertiary">auto_awesome</span>
+<div>
+<p class="text-label-md font-bold text-tertiary">Asistente AI</p>
+<p class="text-body-md text-on-surface-variant text-[13px] leading-tight mt-1">Tu PDC cumple con el 98% de los lineamientos del Ministerio de Educación.</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Document Preview Container -->
+<div class="flex-1 w-full max-w-[816px] mx-auto order-1 lg:order-2">
+<div class="bg-white paper-shadow min-h-[1056px] p-[2.54cm] font-serif-doc text-[#1a1a1a] print-container border border-outline-variant/10">
+<!-- Official Header -->
+<header class="text-center mb-12">
+<div class="flex justify-between items-start mb-6">
+<div class="w-20 h-20 grayscale">
+<img alt="Escudo de Bolivia" class="w-full" data-alt="The official coat of arms of Bolivia, rendered in a formal, high-resolution style suitable for an official academic document. The image is presented in a classic, professional layout, emphasizing institutional authority and national identity with sharp, clean lines and dignified heraldic colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOY1FOxYesHDZ4YR-_0FA6Tt4n5uWRyUVehIvcSIbZVwUEQPczze6Bz-YsGJtmB1j0yKjoihT3a_uewtnQwxNHoe4ZK2-9C40j9-7o9ahJpeEg5yA84VQtVpKqCOS3oTy2062DVzbwn6ktfy0bYbBUbQVTL43yfNdp34T6H5oZp3dTq4EQu20Vx7EjA_RBAEbIJbFPIb8w-6vZig9Q0woaKFWb_nrGH1SPS4QdJtRv8DR7atAsE3wIpgtufiBvFtDtiXbYQ-JWu_g"/>
+</div>
+<div class="text-right text-[10pt] uppercase leading-tight font-bold opacity-80">
+                            Estado Plurinacional de Bolivia<br/>
+                            Ministerio de Educación<br/>
+                            Viceministerio de Educación Regular
+                        </div>
+</div>
+<h1 class="text-[18pt] font-bold uppercase tracking-widest border-b-2 border-black/10 pb-2 inline-block mb-2">Plan de Desarrollo Curricular</h1>
+<p class="text-[11pt] italic">(PDC - Gestión 2024)</p>
+</header>
+<!-- Section: Datos Referenciales -->
+<section class="mb-8">
+<h2 class="text-[12pt] font-bold uppercase mb-4 flex items-center gap-2">
+<span class="w-2 h-2 bg-black rounded-full"></span>
+                        Datos Referenciales
+                    </h2>
+<div class="grid grid-cols-2 gap-x-8 gap-y-3 text-[11pt] border-y border-black/5 py-4 px-2">
+<div class="flex justify-between border-b border-black/5 pb-1">
+<span class="font-bold">Distrito Educativo:</span>
+<span>La Paz 1</span>
+</div>
+<div class="flex justify-between border-b border-black/5 pb-1">
+<span class="font-bold">Unidad Educativa:</span>
+<span>Libertad de América</span>
+</div>
+<div class="flex justify-between border-b border-black/5 pb-1">
+<span class="font-bold">Nivel:</span>
+<span>Secundaria Com. Productiva</span>
+</div>
+<div class="flex justify-between border-b border-black/5 pb-1">
+<span class="font-bold">Año de Escolaridad:</span>
+<span>4to Año</span>
+</div>
+<div class="flex justify-between border-b border-black/5 pb-1">
+<span class="font-bold">Bimestre/Trimestre:</span>
+<span>Segundo Trimestre</span>
+</div>
+<div class="flex justify-between border-b border-black/5 pb-1">
+<span class="font-bold">Campo:</span>
+<span>Cosmos y Pensamiento</span>
+</div>
+<div class="flex justify-between border-b border-black/5 pb-1">
+<span class="font-bold">Área:</span>
+<span>Cosmovisiones y Filosofía</span>
+</div>
+<div class="flex justify-between border-b border-black/5 pb-1">
+<span class="font-bold">Tiempo:</span>
+<span>12 Periodos</span>
+</div>
+</div>
+</section>
+<!-- Section: PSP -->
+<section class="mb-8">
+<h2 class="text-[12pt] font-bold uppercase mb-4 flex items-center gap-2">
+<span class="w-2 h-2 bg-black rounded-full"></span>
+                        Proyecto Socioproductivo (PSP)
+                    </h2>
+<div class="bg-surface-container-lowest border border-black/10 p-4 italic text-[11pt] leading-relaxed">
+                        "Consolidando una cultura de paz y respeto para una vida libre de violencia en la comunidad educativa."
+                    </div>
+</section>
+<!-- Section: Objetivo Holístico -->
+<section class="mb-8">
+<h2 class="text-[12pt] font-bold uppercase mb-4 flex items-center gap-2">
+<span class="w-2 h-2 bg-black rounded-full"></span>
+                        Objetivo Holístico
+                    </h2>
+<p class="text-[11pt] leading-relaxed text-justify px-2">
+                        Fortalecemos los valores de respeto y complementariedad en la comunidad educativa, a través del análisis crítico de las cosmovisiones andino-amazónicas y el pensamiento filosófico universal, mediante la elaboración de ensayos comparativos y debates reflexivos, para promover una convivencia armónica y propositiva dentro del contexto sociocomunitario.
+                    </p>
+</section>
+<!-- Section: Orientaciones Metodológicas -->
+<section class="mb-8">
+<h2 class="text-[12pt] font-bold uppercase mb-4 flex items-center gap-2">
+<span class="w-2 h-2 bg-black rounded-full"></span>
+                        Orientaciones Metodológicas
+                    </h2>
+<div class="space-y-4">
+<div class="bg-surface-container-low/30 border-l-4 border-primary/20 p-4">
+<h3 class="font-bold uppercase text-[10pt] mb-2 text-primary">Práctica</h3>
+<ul class="list-disc ml-5 space-y-1 text-[10.5pt]">
+<li>Observación dirigida de un cortometraje sobre el origen del cosmos.</li>
+<li>Relato de experiencias propias sobre las creencias ancestrales de la familia.</li>
+<li>Lluvia de ideas sobre la importancia de la filosofía en la vida cotidiana.</li>
+</ul>
+</div>
+<div class="bg-surface-container-low/30 border-l-4 border-tertiary/20 p-4">
+<h3 class="font-bold uppercase text-[10pt] mb-2 text-tertiary">Teoría</h3>
+<ul class="list-disc ml-5 space-y-1 text-[10.5pt]">
+<li>Conceptualización de la cosmovisión y su diferencia con la religión.</li>
+<li>Análisis de las principales corrientes filosóficas clásicas.</li>
+<li>Investigación sobre el pensamiento lógico matemático en las culturas precolombinas.</li>
+</ul>
+</div>
+<div class="bg-surface-container-low/30 border-l-4 border-secondary/20 p-4">
+<h3 class="font-bold uppercase text-[10pt] mb-2 text-secondary">Valoración</h3>
+<p class="text-[10.5pt]">Reflexión crítica sobre el impacto de las tecnologías modernas en la pérdida de la identidad cultural y la desvalorización de los saberes ancestrales en la juventud actual.</p>
+</div>
+<div class="bg-surface-container-low/30 border-l-4 border-on-surface-variant/20 p-4">
+<h3 class="font-bold uppercase text-[10pt] mb-2">Producción</h3>
+<p class="text-[10.5pt]">Elaboración de un mural colaborativo que represente la fusión dialéctica entre el conocimiento científico contemporáneo y la sabiduría de las naciones originarias.</p>
+</div>
+</div>
+</section>
+<!-- Section: Criterios de Evaluación -->
+<section class="mb-12">
+<h2 class="text-[12pt] font-bold uppercase mb-4 flex items-center gap-2">
+<span class="w-2 h-2 bg-black rounded-full"></span>
+                        Criterios de Evaluación
+                    </h2>
+<table class="w-full border-collapse border border-black/20 text-[10pt]">
+<thead>
+<tr class="bg-surface-container-low/50">
+<th class="border border-black/20 p-2 text-left w-1/4">Dimensión</th>
+<th class="border border-black/20 p-2 text-left">Criterios de Desempeño</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="border border-black/20 p-3 font-bold align-top">SER</td>
+<td class="border border-black/20 p-3">Manifestación de actitudes de respeto mutuo y responsabilidad social durante las actividades grupales y debates.</td>
+</tr>
+<tr>
+<td class="border border-black/20 p-3 font-bold align-top">SABER</td>
+<td class="border border-black/20 p-3">Identificación precisa de los elementos fundamentales que constituyen una cosmovisión y su relación con la lógica formal.</td>
+</tr>
+<tr>
+<td class="border border-black/20 p-3 font-bold align-top">HACER</td>
+<td class="border border-black/20 p-3">Capacidad de síntesis y coherencia argumentativa en la redacción del ensayo comparativo asignado.</td>
+</tr>
+<tr>
+<td class="border border-black/20 p-3 font-bold align-top">DECIDIR</td>
+<td class="border border-black/20 p-3">Asunción de un compromiso personal para la promoción de la cultura de paz dentro de su entorno escolar.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<!-- Signatures -->
+<section class="mt-20">
+<div class="grid grid-cols-2 gap-24 px-10">
+<div class="text-center">
+<div class="border-t border-black pt-2 text-[10pt]">
+<p class="font-bold">Prof. Roberto Carlos Vaca</p>
+<p>DOCENTE DE ÁREA</p>
+</div>
+</div>
+<div class="text-center">
+<div class="border-t border-black pt-2 text-[10pt]">
+<p class="font-bold">Lic. Ana María Torres</p>
+<p>DIRECCIÓN UNIDAD EDUCATIVA</p>
+</div>
+</div>
+</div>
+</section>
+<footer class="mt-16 text-center text-[8pt] text-on-surface-variant/50 italic border-t border-black/5 pt-4">
+                    Documento generado por la plataforma PDC Faster Education - Prohibida su reproducción sin fines académicos.
+                </footer>
+</div>
+</div>
+</main>
+<!-- Shared Footer -->
+<footer class="w-full py-8 mt-section-padding bg-surface-container-lowest border-t border-outline-variant/30 no-print">
+<div class="flex flex-col md:flex-row justify-between items-center px-container-margin max-w-7xl mx-auto gap-4">
+<span class="font-headline-md text-label-md text-on-surface-variant/70">© 2024 PDC Faster Education. Empowering educators worldwide.</span>
+<div class="flex gap-6">
+<a class="text-label-sm text-on-surface-variant/70 hover:text-primary hover:underline transition-all" href="#">Privacy Policy</a>
+<a class="text-label-sm text-on-surface-variant/70 hover:text-primary hover:underline transition-all" href="#">Terms of Service</a>
+<a class="text-label-sm text-on-surface-variant/70 hover:text-primary hover:underline transition-all" href="#">Contact Support</a>
+</div>
+</div>
+</footer>
+<script>
+        // Simple print command for the PDF button
+        document.querySelector('button:has(.material-symbols-outlined:contains("picture_as_pdf"))').addEventListener('click', () => {
+            window.print();
+        });
+
+        // Add some hover effects to the paper
+        const paper = document.querySelector('.paper-shadow');
+        paper.addEventListener('mouseenter', () => {
+            paper.style.transform = 'translateY(-4px)';
+            paper.style.transition = 'transform 0.3s ease-out, box-shadow 0.3s ease-out';
+            paper.style.boxShadow = '0 20px 40px -15px rgba(0, 89, 187, 0.2)';
+        });
+        paper.addEventListener('mouseleave', () => {
+            paper.style.transform = 'translateY(0)';
+            paper.style.boxShadow = '0 10px 30px -10px rgba(0, 89, 187, 0.15)';
+        });
+
+        // Custom selector helper for icons since :contains is not valid CSS
+        document.querySelectorAll('button').forEach(btn => {
+            if(btn.innerText.includes('Exportar PDF')) {
+                btn.onclick = () => window.print();
+            }
+        });
+    </script>
+</body></html>
