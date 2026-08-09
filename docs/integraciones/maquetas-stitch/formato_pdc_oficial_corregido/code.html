@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PDC Faster - Vista Previa de Documento</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f3fe; /* surface-container-low from config */
+        }
+        .document-paper {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 89, 187, 0.1);
+            margin: 2rem auto;
+            position: relative;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        @media print {
+            body { background: white; }
+            .document-paper { box-shadow: none; margin: 0; }
+            .no-print { display: none; }
+        }
+        .glass-toolbar {
+            background: rgba(249, 249, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(193, 198, 215, 0.3);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#e6e8f3",
+                        "on-tertiary-fixed": "#351000",
+                        "primary-fixed": "#d8e2ff",
+                        "on-secondary-container": "#007354",
+                        "inverse-surface": "#2d3039",
+                        "inverse-on-surface": "#eef0fb",
+                        "tertiary-fixed": "#ffdbcc",
+                        "surface-dim": "#d7d9e5",
+                        "secondary": "#006c4f",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#44dfab",
+                        "on-tertiary-container": "#fffbff",
+                        "on-primary-container": "#fefcff",
+                        "outline": "#717786",
+                        "on-surface-variant": "#414754",
+                        "on-secondary-fixed": "#002116",
+                        "surface-container-low": "#f1f3fe",
+                        "surface-bright": "#f9f9ff",
+                        "on-error": "#ffffff",
+                        "primary": "#0059bb",
+                        "surface-tint": "#005bc0",
+                        "tertiary-fixed-dim": "#ffb695",
+                        "error": "#ba1a1a",
+                        "secondary-container": "#67fcc6",
+                        "surface": "#f9f9ff",
+                        "primary-container": "#0070ea",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#9e3d00",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#181c23",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#001a41",
+                        "on-primary-fixed-variant": "#004493",
+                        "on-error-container": "#93000a",
+                        "surface-container-highest": "#e0e2ed",
+                        "primary-fixed-dim": "#adc7ff",
+                        "on-tertiary-fixed-variant": "#7c2e00",
+                        "on-background": "#181c23",
+                        "inverse-primary": "#adc7ff",
+                        "tertiary-container": "#c64f00",
+                        "on-tertiary": "#ffffff",
+                        "surface-container": "#ebedf9",
+                        "secondary-fixed": "#67fcc6",
+                        "on-secondary-fixed-variant": "#00513a",
+                        "surface-variant": "#e0e2ed",
+                        "background": "#f9f9ff",
+                        "outline-variant": "#c1c6d7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "8px",
+                        "gutter": "16px",
+                        "card-padding": "24px",
+                        "container-margin": "24px",
+                        "section-padding": "64px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-surface-container-low min-h-screen">
+<!-- Top Navigation Bar (Shared Component Logic) -->
+<nav class="bg-surface/70 backdrop-blur-xl border-b border-outline-variant/20 shadow-sm shadow-primary/5 fixed top-0 w-full z-50 flex justify-between items-center px-container-margin py-4 no-print">
+<div class="flex items-center gap-4">
+<span class="font-display-lg text-headline-md font-extrabold text-primary tracking-tight">PDC Faster</span>
+<div class="h-6 w-px bg-outline-variant/30 hidden md:block"></div>
+<span class="font-label-md text-on-surface-variant hidden md:block">Editor de Planificación</span>
+</div>
+<div class="hidden md:flex gap-6 items-center">
+<a class="font-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Dashboard</a>
+<a class="font-label-md text-primary border-b-2 border-primary pb-1" href="#">Recursos</a>
+<a class="font-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Analítica</a>
+</div>
+<div class="flex items-center gap-3">
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-low/50 p-2 rounded-full transition-all">notifications</button>
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary font-bold overflow-hidden shadow-md">
+<img alt="Profile" data-alt="A professional portrait of a smiling female educator in a modern office environment. She wears glasses and a professional blazer. The background is a brightly lit school hallway with a soft focus, emphasizing a clean and high-fidelity SaaS aesthetic with subtle primary blue accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGTjmOT_aLOErmuutbu4GjwX6dRvVVDpJErk3Q3aNtI9myFB437E858oqsq80Lfs9IPbaMTnUZuMAfLoNjg5hC4ths4FTX95hC0ocsvt96GpxlUX_THR75uOOBazfjxY1N0qgrBVkMD6bvPYnMEe8muXxvLjcajosW-S_81AClX5TAMqjJNMjJdz3ql20kQ7dH_erpYZPXWEHMd0ESIQkA-qTvJOpSlJlpoPefy3S3VD-Ib23VCAXIhBb-w70W19Q-tD28edI6rj0"/>
+</div>
+</div>
+</nav>
+<!-- Toolbar / Control Area -->
+<div class="pt-24 pb-8 px-container-margin no-print">
+<div class="max-w-[210mm] mx-auto flex flex-col md:flex-row justify-between items-end md:items-center gap-4">
+<div>
+<h1 class="font-headline-md text-on-surface mb-1">Vista Previa del PDC</h1>
+<p class="font-body-md text-on-surface-variant">Revisa los parámetros de la Ley 070 antes de exportar.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-6 py-2.5 bg-surface-container-highest border border-outline-variant/50 rounded-xl text-primary font-label-md hover:bg-white transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined" style="font-size: 20px;">description</span>
+                    Descargar Word
+                </button>
+<button class="flex items-center gap-2 px-6 py-2.5 bg-primary text-on-primary rounded-xl font-label-md hover:bg-primary-container transition-all active:scale-95 shadow-md shadow-primary/20">
+<span class="material-symbols-outlined" style="font-size: 20px;">picture_as_pdf</span>
+                    Exportar PDF
+                </button>
+</div>
+</div>
+</div>
+<!-- Main Content Canvas -->
+<main class="pb-section-padding px-container-margin overflow-x-auto md:overflow-x-visible">
+<div class="document-paper animate-in fade-in slide-in-from-bottom-4 duration-700" style="width: 215.9mm; min-height: 279.4mm; padding: 25mm; background: white; box-shadow: 0 10px 25px -5px rgba(0, 89, 187, 0.1); margin: 2rem auto; position: relative;">
+<!-- Header: Datos Referenciales -->
+<header class="border-b-2 border-primary/20 pb-6 mb-8">
+<div class="flex justify-between items-start mb-6">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 bg-surface-container-high rounded-lg flex items-center justify-center border border-outline-variant/20 overflow-hidden">
+<img alt="Escudo de Bolivia" data-alt="Official high-resolution emblem of the Plurinational State of Bolivia, rendered in a crisp, professional graphic style. The emblem shows the condor and Andean landscape with clean lines and vibrant traditional colors. It is set against a clean white background suitable for official academic documentation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4rf66930mJr0PZR6Hb1rzC5ma5R30vJYjYaVUJwfanB6aq1kbCJVUtsmJ3bMjAqbdb5sFhLXpM2bTpcYDscKn-ISDHM5_oVawQpMpH5ssonuCzXQs4mnXhjZcZWxks6wbNMeG9NpbtxnktwzUFwzASK6eqqY6H5De7Vkuwjdc9g4irE6bUEL0lKacWaTn_Bg-C2ihy86ASa0VXtfR1BuqWXe3pwCigH2sY_qSR20lfHbg2KorMFwEUBFCuL0lNETlLtanEkReemM"/>
+</div>
+<div>
+<h2 class="font-bold text-lg text-on-surface leading-tight">ESTADO PLURINACIONAL DE BOLIVIA</h2>
+<p class="text-xs text-on-surface-variant font-medium">MINISTERIO DE EDUCACIÓN</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-[10px] text-outline font-bold uppercase tracking-widest">Formulario PDC-001</p>
+<p class="text-[10px] text-outline">Gestión Educativa 2024</p>
+</div>
+</div>
+<div class="text-center mb-8">
+<h1 class="font-bold text-2xl text-primary tracking-tight">PLAN DE DESARROLLO CURRICULAR (PDC)</h1>
+</div>
+<div class="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
+<div class="flex justify-between border-b border-dashed border-outline-variant pb-1">
+<span class="font-bold text-on-surface">Unidad Educativa:</span>
+<span class="text-on-surface-variant">Mariscal Sucre "B"</span>
+</div>
+<div class="flex justify-between border-b border-dashed border-outline-variant pb-1">
+<span class="font-bold text-on-surface">Nivel:</span>
+<span class="text-on-surface-variant">Secundaria Comunitaria Productiva</span>
+</div>
+<div class="flex justify-between border-b border-dashed border-outline-variant pb-1">
+<span class="font-bold text-on-surface">Campo:</span>
+<span class="text-on-surface-variant">Vida Tierra Territorio</span>
+</div>
+<div class="flex justify-between border-b border-dashed border-outline-variant pb-1">
+<span class="font-bold text-on-surface">Área:</span>
+<span class="text-on-surface-variant">Biología - Geografía</span>
+</div>
+<div class="flex justify-between border-b border-dashed border-outline-variant pb-1">
+<span class="font-bold text-on-surface">Año de Escolaridad:</span>
+<span class="text-on-surface-variant">Cuarto Año</span>
+</div>
+<div class="flex justify-between border-b border-dashed border-outline-variant pb-1">
+<span class="font-bold text-on-surface">Trimestre:</span>
+<span class="text-on-surface-variant">Segundo Trimestre</span>
+</div>
+<div class="flex justify-between border-b border-dashed border-outline-variant pb-1">
+<span class="font-bold text-on-surface">Tiempo:</span>
+<span class="text-on-surface-variant">12 Periodos</span>
+</div>
+<div class="flex justify-between border-b border-dashed border-outline-variant pb-1">
+<span class="font-bold text-on-surface">Maestro(a):</span>
+<span class="text-on-surface-variant">Lic. Ricardo Alarcón P.</span>
+</div>
+</div>
+</header>
+<!-- PSP Section -->
+<section class="mb-6">
+<h3 class="font-bold text-on-surface border-l-4 border-primary pl-3 py-1 bg-surface-container-low mb-3">PROYECTO SOCIOPRODUCTIVO (PSP)</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed text-justify">
+                    "Producción de alimentos orgánicos y fortalecimiento de la salud comunitaria para contrarrestar los efectos post-pandemia en la Unidad Educativa."
+                </p>
+</section>
+<!-- Objetivo Holístico -->
+<section class="mb-6">
+<h3 class="font-bold text-on-surface border-l-4 border-primary pl-3 py-1 bg-surface-container-low mb-3">OBJETIVO HOLÍSTICO</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed text-justify">
+<span class="font-bold text-on-surface">(SER)</span> Fortalecemos valores de respeto mutuo y responsabilidad con la Madre Tierra, <span class="font-bold text-on-surface">(SABER)</span> a través del estudio de la anatomía y fisiología del sistema circulatorio humano, <span class="font-bold text-on-surface">(HACER)</span> mediante la realización de experimentos controlados y la elaboración de modelos anatómicos, <span class="font-bold text-on-surface">(DECIDIR)</span> para promover hábitos de vida saludable que contribuyan al bienestar integral de la comunidad educativa.
+                </p>
+</section>
+<!-- Contenidos -->
+<section class="mb-6">
+<h3 class="font-bold text-on-surface border-l-4 border-primary pl-3 py-1 bg-surface-container-low mb-3">CONTENIDOS Y EJES ARTICULADORES</h3>
+<ul class="list-disc list-inside text-sm text-on-surface-variant space-y-1">
+<li>El Sistema Circulatorio: Estructura y función.</li>
+<li>Principales patologías cardiovasculares en la región.</li>
+<li>Prevención de enfermedades mediante la alimentación ancestral.</li>
+<li>Educación en salud ambiental y cuidado del entorno comunitario.</li>
+</ul>
+</section>
+<!-- Orientaciones Metodológicas -->
+<section class="mb-6">
+<h3 class="font-bold text-on-surface border-l-4 border-primary pl-3 py-1 bg-surface-container-low mb-3">ORIENTACIONES METODOLÓGICAS</h3>
+<div class="space-y-4">
+<div>
+<span class="text-xs font-black text-primary tracking-tighter uppercase mr-2">Práctica:</span>
+<p class="text-sm text-on-surface-variant inline">Observación de la frecuencia cardíaca en reposo y después del ejercicio físico. Diálogo sobre saberes locales respecto a plantas medicinales que ayudan a la circulación sanguínea.</p>
+</div>
+<div>
+<span class="text-xs font-black text-primary tracking-tighter uppercase mr-2">Teoría:</span>
+<p class="text-sm text-on-surface-variant inline">Análisis descriptivo de los componentes de la sangre (glóbulos rojos, blancos, plaquetas) y el recorrido de la gran y pequeña circulación mediante herramientas digitales.</p>
+</div>
+<div>
+<span class="text-xs font-black text-primary tracking-tighter uppercase mr-2">Valoración:</span>
+<p class="text-sm text-on-surface-variant inline">Reflexión crítica sobre el impacto del consumo excesivo de grasas saturadas y sal en la salud cardiovascular de los estudiantes y sus familias.</p>
+</div>
+<div>
+<span class="text-xs font-black text-primary tracking-tighter uppercase mr-2">Producción:</span>
+<p class="text-sm text-on-surface-variant inline">Elaboración de una maqueta interactiva del corazón con materiales reciclados y redacción de una cartilla informativa sobre prevención de la hipertensión.</p>
+</div>
+</div>
+</section>
+<!-- Recursos -->
+<section class="mb-6">
+<h3 class="font-bold text-on-surface border-l-4 border-primary pl-3 py-1 bg-surface-container-low mb-3">RECURSOS/MATERIALES</h3>
+<div class="grid grid-cols-3 gap-4 text-sm text-on-surface-variant">
+<div class="p-3 border border-outline-variant rounded-lg">
+<p class="font-bold text-on-surface text-xs mb-1">Analógicos</p>
+<p>Pizarra, marcadores, cuadros didácticos, textos de apoyo.</p>
+</div>
+<div class="p-3 border border-outline-variant rounded-lg">
+<p class="font-bold text-on-surface text-xs mb-1">Producción de Conocimientos</p>
+<p>Plataforma Virtual, simuladores interactivos, microscopio.</p>
+</div>
+<div class="p-3 border border-outline-variant rounded-lg">
+<p class="font-bold text-on-surface text-xs mb-1">De la Vida</p>
+<p>Entorno natural de la U.E., alimentos locales, testimonios.</p>
+</div>
+</div>
+</section>
+<!-- Criterios de Evaluación -->
+<section class="mb-6">
+<h3 class="font-bold text-on-surface border-l-4 border-primary pl-3 py-1 bg-surface-container-low mb-3">CRITERIOS DE EVALUACIÓN</h3>
+<table class="w-full border-collapse border border-outline-variant text-sm">
+<thead>
+<tr class="bg-surface-container-high">
+<th class="border border-outline-variant p-2 w-1/4">DIMENSIÓN</th>
+<th class="border border-outline-variant p-2">CRITERIOS DE EVALUACIÓN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="border border-outline-variant p-2 font-bold text-center">SER</td>
+<td class="border border-outline-variant p-2">Manifiesta responsabilidad y respeto hacia sus compañeros durante el trabajo comunitario en el laboratorio.</td>
+</tr>
+<tr>
+<td class="border border-outline-variant p-2 font-bold text-center">SABER</td>
+<td class="border border-outline-variant p-2">Identifica con precisión las partes del corazón y explica el proceso de intercambio gaseoso en la sangre.</td>
+</tr>
+<tr>
+<td class="border border-outline-variant p-2 font-bold text-center">HACER</td>
+<td class="border border-outline-variant p-2">Diseña y construye el modelo anatómico funcional del sistema circulatorio siguiendo las guías establecidas.</td>
+</tr>
+<tr>
+<td class="border border-outline-variant p-2 font-bold text-center">DECIDIR</td>
+<td class="border border-outline-variant p-2">Asume el compromiso de mejorar sus hábitos alimenticios y comparte la información con su núcleo familiar.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<!-- Producto & Bibliografía -->
+<div class="grid grid-cols-2 gap-8 mb-12">
+<section>
+<h3 class="font-bold text-on-surface border-l-4 border-primary pl-3 py-1 bg-surface-container-low mb-2">PRODUCTO</h3>
+<p class="text-sm text-on-surface-variant">Maqueta interactiva y cartilla informativa sobre el cuidado cardiovascular.</p>
+</section>
+<section>
+<h3 class="font-bold text-on-surface border-l-4 border-primary pl-3 py-1 bg-surface-container-low mb-2">BIBLIOGRAFÍA</h3>
+<p class="text-sm text-on-surface-variant italic">Ministerio de Educación (2024). Planes y Programas de Estudio. Bolivia.</p>
+</section>
+</div>
+<!-- Signatures -->
+<footer class="mt-20">
+<div class="grid grid-cols-3 gap-12 pt-8">
+<div class="text-center">
+<div class="border-t border-on-surface w-full mb-2"></div>
+<p class="text-xs font-bold text-on-surface uppercase">Maestro(a)</p>
+<p class="text-[10px] text-on-surface-variant">Lic. Ricardo Alarcón P.</p>
+</div>
+<div class="text-center">
+<div class="border-t border-on-surface w-full mb-2"></div>
+<p class="text-xs font-bold text-on-surface uppercase">Director(a)</p>
+<p class="text-[10px] text-on-surface-variant">Lic. Mariana Vaca F.</p>
+</div>
+<div class="text-center h-24 border-2 border-dashed border-outline-variant flex items-center justify-center rounded-lg">
+<p class="text-[9px] text-outline-variant font-bold uppercase rotate-12">Sello Unidad Educativa</p>
+</div>
+</div>
+</footer>
+</div>
+</main>
+<!-- Side Feedback / Quick Tips (Floating UI) -->
+<div class="fixed right-8 top-1/2 -translate-y-1/2 w-64 hidden xl:block no-print">
+<div class="bg-white/80 backdrop-blur-md p-card-padding rounded-xl border border-white/40 shadow-xl shadow-primary/5 space-y-4">
+<h4 class="font-bold text-primary flex items-center gap-2">
+<span class="material-symbols-outlined">auto_fix_high</span>
+                Asistente PDC
+            </h4>
+<div class="space-y-3">
+<div class="p-3 bg-secondary-container/20 rounded-lg border border-secondary-container/30">
+<p class="text-xs font-bold text-secondary mb-1">Validación Ley 070</p>
+<p class="text-[11px] text-on-secondary-fixed-variant">Se detectaron las 4 dimensiones requeridas en el objetivo holístico. Cumplimiento: 100%</p>
+</div>
+<div class="p-3 bg-surface-container-high rounded-lg">
+<p class="text-xs font-bold text-on-surface-variant mb-1">Tip de Exportación</p>
+<p class="text-[11px] text-on-surface-variant">Para imprimir en tamaño Carta, asegúrese de ajustar la escala al 100% en los ajustes de impresión.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer (Shared Component) -->
+<footer class="bg-surface-container-lowest dark:bg-on-background w-full py-8 mt-section-padding border-t border-outline-variant/30 no-print">
+<div class="flex flex-col md:flex-row justify-between items-center px-container-margin max-w-7xl mx-auto gap-4">
+<div class="flex items-center gap-3">
+<span class="font-headline-md text-on-surface font-bold">PDC Faster</span>
+<span class="text-on-surface-variant/70 text-sm">© 2024 Bolivia Educación</span>
+</div>
+<div class="flex gap-6">
+<a class="text-label-sm font-label-sm text-on-surface-variant/70 hover:text-primary transition-all" href="#">Términos de Servicio</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant/70 hover:text-primary transition-all" href="#">Privacidad</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant/70 hover:text-primary transition-all" href="#">Soporte Técnico</a>
+</div>
+</div>
+</footer>
+<script>
+        // Simple micro-interaction for buttons
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('mousedown', () => {
+                button.style.transform = 'scale(0.96)';
+            });
+            button.addEventListener('mouseup', () => {
+                button.style.transform = 'scale(1)';
+            });
+            button.addEventListener('mouseleave', () => {
+                button.style.transform = 'scale(1)';
+            });
+        });
+
+        // Trigger PDF export simulation
+        const pdfBtn = document.querySelector('button.bg-primary');
+        pdfBtn.addEventListener('click', () => {
+            window.print();
+        });
+    </script>
+</body></html>

@@ -12,3 +12,6 @@ test-results
 playwright-report
 blob-report
 .playwright
+
+# Material fuente pesado (PDFs oficiales, plantillas, cuadernos) — vive en la PC, NO en git
+_material-fuente
