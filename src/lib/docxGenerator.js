@@ -175,9 +175,14 @@ function tablaDatosReferenciales(d) {
     ['Unidad Educativa', d.unidad_educativa || ''],
   ]
   if (d.nivel !== 'Secundaria') pares.push(['Director/a', d.director || ''])
+  // En Inicial integrado esta casilla muestra el NIVEL (los campos van abajo, junto
+  // al período); en el resto es el área única.
+  const [etiquetaArea, valorArea] = d.esGlobalizado
+    ? ['Nivel', 'Inicial en Familia Comunitaria']
+    : ['Área', d.area || '']
   pares.push(
     ['Maestra/o', d.maestro || ''],
-    ['Área', d.area || ''],
+    [etiquetaArea, valorArea],
     ['Grado y paralelo', d.grado || ''],
     ['Trimestre', d.trimestre ? `${d.trimestre}° Trimestre` : ''],
     ['Carga horaria', d.periodos_semana ? `${d.periodos_semana} períodos/semana` : ''],
@@ -199,21 +204,23 @@ function tablaDatosReferenciales(d) {
     )
   }
 
-  // Última fila: Período | Del ___ Al ___ (colspan 3)
+  // Última fila. En Inicial: Período | Del…Al… | Campos | (lista de campos).
+  // En el resto: Período | Del ___ Al ___ (colspan 3).
+  const periodoTexto = `Del: ${d.fecha_inicio || '___________'}   Al: ${d.fecha_fin || '___________'}`
+  const etiquetaCampos = String(d.campos || '').includes(' / ') ? 'Campos' : 'Campo'
   filas.push(
     new TableRow({
-      children: [
-        celdaEtiqueta('Período', 2000),
-        celda({
-          children: [
-            parrafo(
-              `Del: ${d.fecha_inicio || '___________'}   Al: ${d.fecha_fin || '___________'}`,
-            ),
+      children: d.esGlobalizado
+        ? [
+            celdaEtiqueta('Período', 2000),
+            celda({ children: [parrafo(periodoTexto)], width: 3233 }),
+            celdaEtiqueta(etiquetaCampos, 2000),
+            celda({ children: [parrafo(d.campos || '')], width: 3233 }),
+          ]
+        : [
+            celdaEtiqueta('Período', 2000),
+            celda({ children: [parrafo(periodoTexto)], width: 8466, colSpan: 3 }),
           ],
-          width: 8466,
-          colSpan: 3,
-        }),
-      ],
     }),
   )
 
@@ -324,6 +331,83 @@ function tablaPrincipal(d) {
             ],
             width: ANCHO_TABLA,
             colSpan: 6,
+            fill: GRIS_CLARO,
+          }),
+        ],
+      }),
+    )
+  }
+
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    columnWidths: anchos,
+    borders: BORDES_TABLA,
+    rows: filas,
+  })
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TABLA 2-BIS — DESARROLLO GLOBALIZADO (Inicial): una fila por semana, cada una
+// dedicada a un campo con su propio objetivo de aprendizaje (sin rowSpan).
+// ─────────────────────────────────────────────────────────────────────────────
+
+function tablaGlobalizado(d) {
+  const anchos = [2200, 1800, 3300, 1600, 1566]
+  const semanas = d.semanasGlobalizado ?? []
+  const n = semanas.length || 1
+
+  const encabezado = new TableRow({
+    tableHeader: true,
+    children: [
+      celdaEncabezado('Campos y sus áreas de saberes y conocimientos', anchos[0]),
+      celdaEncabezado('Perfiles de salida', anchos[1]),
+      celdaEncabezado('Momentos del proceso formativo', anchos[2]),
+      celdaEncabezado('Recursos', anchos[3]),
+      celdaEncabezado('Criterios de evaluación', anchos[4]),
+    ],
+  })
+
+  // Primera columna (rowSpan): los campos con sus temas, agrupados una sola vez.
+  const celdaCampos = celda({
+    children: parrafosMulti(d.camposGlobalizado || ''),
+    width: anchos[0],
+    rowSpan: n,
+  })
+
+  const filas = [encabezado]
+  for (let i = 0; i < semanas.length; i++) {
+    const s = semanas[i]
+    const celdas = []
+    if (i === 0) celdas.push(celdaCampos)
+    celdas.push(celda({ children: parrafosMulti(s.perfil || ''), width: anchos[1] }))
+    celdas.push(
+      celda({
+        children: [
+          parrafo(`Semana ${i + 1} · ${s.rotulo || ''}`, { bold: true }),
+          ...parrafosMulti(s.momentos || ''),
+        ],
+        width: anchos[2],
+      }),
+    )
+    celdas.push(celda({ children: parrafosMulti(s.recursos || ''), width: anchos[3] }))
+    celdas.push(celda({ children: parrafosMulti(textoCriterios(s.criterios)), width: anchos[4] }))
+    filas.push(new TableRow({ children: celdas }))
+  }
+
+  if (d._incluirAdaptacion !== false) {
+    filas.push(
+      new TableRow({
+        children: [
+          celda({
+            children: [
+              parrafo(
+                'Adaptaciones curriculares: (Estudiantes con: dificultades en el aprendizaje generales y específicos, o ritmos de aprendizaje distinto y otros)',
+                { bold: true },
+              ),
+              ...parrafosMulti(d.adaptaciones?.general || ''),
+            ],
+            width: ANCHO_TABLA,
+            colSpan: 5,
             fill: GRIS_CLARO,
           }),
         ],
@@ -507,56 +591,74 @@ export async function generarDocxBlob(datos) {
     parrafo('2. Desarrollo', { bold: true, size: 20 }),
   ]
 
-  // Objetivo holístico POR ÁREA, pero sin repetir: si todas las áreas comparten
-  // el mismo (caso típico: caen al de nivel), se imprime UNA sola vez arriba; si
-  // alguna difiere, se imprime dentro de cada área.
-  const holisticoDeArea = (a) => a.objetivoHolistico?.trim() || objetivoHolistico
-  const distintos = [...new Set(areasParaTabla.map(holisticoDeArea).filter(Boolean))]
-  const holisticoUnico = distintos.length <= 1
-  if (holisticoUnico) {
+  if (d.esGlobalizado) {
+    // Inicial GLOBALIZADO: holístico integrado + objetivo del periodo, y una sola
+    // tabla con una fila por semana (por campo o por componente de desarrollo).
     hijos.push(
-      parrafo('Objetivo holístico', { bold: true }),
-      parrafo(distintos[0] || objetivoHolistico, { size: 18 }),
+      parrafo('Objetivo holístico de nivel', { bold: true }),
+      parrafo(d.objetivoHolistico?.trim() || objetivoHolistico, { size: 18 }),
       parrafo(''),
     )
-  }
-
-  // La nota de adaptaciones generales es única del plan: va en la PRIMERA área
-  // con contenido (no en una área vacía que el docente haya agregado sin llenar).
-  const areaTieneContenido = (a) =>
-    Boolean(a.objetivoAprendizaje?.trim()) ||
-    (a.semanas ?? []).some((s) => s?.contenido?.trim() || s?.momentos?.trim())
-  const idxNotaAdapt = Math.max(0, areasParaTabla.findIndex(areaTieneContenido))
-
-  // Una tabla principal por área (con encabezado del nombre del área cuando hay >1).
-  areasParaTabla.forEach((a, i) => {
-    if (areasParaTabla.length > 1) {
+    if (d.objetivoPeriodo?.trim()) {
       hijos.push(
-        parrafo(`Área de saberes y conocimientos: ${a.area || `Área ${i + 1}`}`, {
-          bold: true,
-          size: 20,
-        }),
-      )
-    }
-    if (!holisticoUnico) {
-      hijos.push(
-        parrafo('Objetivo holístico', { bold: true }),
-        parrafo(holisticoDeArea(a), { size: 18 }),
+        parrafo('Objetivo del periodo', { bold: true }),
+        parrafo(d.objetivoPeriodo.trim(), { size: 18 }),
         parrafo(''),
       )
     }
-    hijos.push(
-      tablaPrincipal({
-        ...d,
-        objetivoAprendizaje: a.objetivoAprendizaje,
-        semanas: a.semanas,
-        criterios: a.criterios,
-        // La nota de adaptaciones generales va una sola vez (primera área con contenido).
-        _incluirAdaptacion: i === idxNotaAdapt,
-      }),
-    )
-    hijos.push(parrafo(''))
-  })
+    hijos.push(tablaGlobalizado({ ...d, _incluirAdaptacion: true }), parrafo(''))
+  } else {
+    // Objetivo holístico POR ÁREA, pero sin repetir: si todas las áreas comparten
+    // el mismo (caso típico: caen al de nivel), se imprime UNA sola vez arriba; si
+    // alguna difiere, se imprime dentro de cada área.
+    const holisticoDeArea = (a) => a.objetivoHolistico?.trim() || objetivoHolistico
+    const distintos = [...new Set(areasParaTabla.map(holisticoDeArea).filter(Boolean))]
+    const holisticoUnico = distintos.length <= 1
+    if (holisticoUnico) {
+      hijos.push(
+        parrafo('Objetivo holístico', { bold: true }),
+        parrafo(distintos[0] || objetivoHolistico, { size: 18 }),
+        parrafo(''),
+      )
+    }
+
+    // La nota de adaptaciones generales es única del plan: va en la PRIMERA área
+    // con contenido (no en una área vacía que el docente haya agregado sin llenar).
+    const areaTieneContenido = (a) =>
+      Boolean(a.objetivoAprendizaje?.trim()) ||
+      (a.semanas ?? []).some((s) => s?.contenido?.trim() || s?.momentos?.trim())
+    const idxNotaAdapt = Math.max(0, areasParaTabla.findIndex(areaTieneContenido))
+
+    // Una tabla principal por área (con encabezado del nombre del área cuando hay >1).
+    areasParaTabla.forEach((a, i) => {
+      if (areasParaTabla.length > 1) {
+        hijos.push(
+          parrafo(`Área de saberes y conocimientos: ${a.area || `Área ${i + 1}`}`, {
+            bold: true,
+            size: 20,
+          }),
+        )
+      }
+      if (!holisticoUnico) {
+        hijos.push(
+          parrafo('Objetivo holístico', { bold: true }),
+          parrafo(holisticoDeArea(a), { size: 18 }),
+          parrafo(''),
+        )
+      }
+      hijos.push(
+        tablaPrincipal({
+          ...d,
+          objetivoAprendizaje: a.objetivoAprendizaje,
+          semanas: a.semanas,
+          criterios: a.criterios,
+          // La nota de adaptaciones generales va una sola vez (primera área con contenido).
+          _incluirAdaptacion: i === idxNotaAdapt,
+        }),
+      )
+      hijos.push(parrafo(''))
+    })
+  }
 
   hijos.push(tablaAdaptaciones(d.adaptaciones?.significativas))
 

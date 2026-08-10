@@ -19,6 +19,11 @@ import {
 } from '../constants/sep.js'
 import StepIndicator from '../components/StepIndicator.jsx'
 import EditorPDCTabla, { areaVacia } from '../components/EditorPDCTabla.jsx'
+import {
+  construirSemanasGlobalizado,
+  resumenCampos,
+  objetivosGlobalizado,
+} from '../lib/globalizado.js'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import VistaPreviaPDC from '../components/VistaPreviaPDC.jsx'
 import EvaluacionModal from '../components/EvaluacionModal.jsx'
@@ -210,6 +215,9 @@ export default function NuevoPDC() {
     if (datos.num_pdc !== valido) setDatos((prev) => ({ ...prev, num_pdc: valido }))
   }
 
+  // Inicial arma su PDC integrado (tabla oficial de 5 columnas) al exportar; la
+  // selección de campos/temas usa el editor normal (multi-área).
+  const esInicial = datos.nivel === 'Inicial'
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
   const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'
   const areasDelNivel = AREAS_POR_NIVEL[datos.nivel] ?? []
@@ -339,6 +347,38 @@ export default function NuevoPDC() {
 
   // ── Conversión al formato esperado por docxGenerator (lib compartida) ──
   const aFormatoPDC = () => {
+    const gradoDoc = datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : '')
+    if (esInicial) {
+      // Inicial → tabla oficial de 5 columnas. Regla: 1 campo = 4 semanas (sus
+      // temas); varios campos = 1 semana por campo. Reusa la selección normal.
+      const semanasGlobalizado = construirSemanasGlobalizado(pdc.areas, datos.grado)
+      const { holistico, periodo } = objetivosGlobalizado(pdc.areas)
+      const unir = (k) => [...new Set(semanasGlobalizado.flatMap((s) => s.criterios[k]))]
+      const criterios = { ser: unir('ser'), saber: unir('saber'), hacer: unir('hacer') }
+      const semanasCompat = semanasGlobalizado.map((s) => ({
+        contenido: s.contenido,
+        momentos: s.momentos,
+        recursos: s.recursos,
+        periodos: s.periodos,
+      }))
+      return {
+        ...datos,
+        grado: gradoDoc,
+        area: pdc.areas.length === 1 ? pdc.areas[0].area : 'Educación Inicial (integrado)',
+        // Campos elegidos, para la fila "Campo(s)" de datos referenciales.
+        campos: pdc.areas.map((a) => a.area).join(' / '),
+        esGlobalizado: true,
+        objetivoHolistico: holistico,
+        objetivoPeriodo: periodo,
+        semanasGlobalizado, // lo que consume la tabla oficial
+        camposGlobalizado: resumenCampos(semanasGlobalizado),
+        objetivoAprendizaje: periodo,
+        semanas: semanasCompat,
+        criterios,
+        areas: pdc.areas.map(areaAFormato), // compat: evaluación y revisión de coherencia
+        adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+      }
+    }
     const areasFormato = pdc.areas.map(areaAFormato)
     const primera = areasFormato[0] ?? {
       area: '',
@@ -719,10 +759,18 @@ export default function NuevoPDC() {
             </div>
 
             {datos.nivel === 'Inicial' && (
-              <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 text-xs text-slate-600 leading-relaxed">
-                <strong>Carga horaria de Inicial: {CARGA_INICIAL} horas semanales</strong> —
-                integrada (no por campo), 5 horas pedagógicas diarias según la RM 0001/2026
-                (Art. 7.a), igual en área urbana y rural.
+              <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 text-xs text-slate-600 leading-relaxed space-y-1.5">
+                <p>
+                  <strong>Carga horaria de Inicial: {CARGA_INICIAL} horas semanales</strong> —
+                  integrada (no por campo), 5 horas pedagógicas diarias según la RM 0001/2026
+                  (Art. 7.a), igual en área urbana y rural.
+                </p>
+                <p>
+                  <strong>PDC integrado:</strong> tu documento sale en el formato oficial de Inicial
+                  (una tabla, campos integrados). Si eliges <strong>un solo campo</strong>, tendrás 4
+                  semanas con sus temas; si eliges <strong>varios campos</strong>, cada campo ocupa
+                  una semana.
+                </p>
               </div>
             )}
 

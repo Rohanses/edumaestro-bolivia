@@ -140,8 +140,12 @@ export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar, adve
                 filaDatos('Maestra/o', datos.maestro, 'Área', areas[0]?.area || datos.area || '')}
               {datos.nivel !== 'Secundaria' &&
                 filaDatos(
-                  'Área',
-                  areas.length === 1 ? areas[0]?.area || '' : `${areas.length} áreas`,
+                  datos.esGlobalizado ? 'Nivel' : 'Área',
+                  datos.esGlobalizado
+                    ? 'Inicial en Familia Comunitaria'
+                    : areas.length === 1
+                      ? areas[0]?.area || ''
+                      : `${areas.length} áreas`,
                   'Grado y paralelo',
                   datos.grado,
                 )}
@@ -155,47 +159,74 @@ export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar, adve
                 <td className="border border-slate-300 bg-blue-100 px-2 py-1.5 font-semibold">
                   Período
                 </td>
-                <td className="border border-slate-300 px-2 py-1.5" colSpan={3}>
+                <td
+                  className="border border-slate-300 px-2 py-1.5"
+                  colSpan={datos.esGlobalizado ? 1 : 3}
+                >
                   Del: {datos.fecha_inicio || '___________'} &nbsp;&nbsp; Al:{' '}
                   {datos.fecha_fin || '___________'}
                 </td>
+                {datos.esGlobalizado && (
+                  <>
+                    <td className="border border-slate-300 bg-blue-100 px-2 py-1.5 font-semibold">
+                      {String(datos.campos || '').includes(' / ') ? 'Campos' : 'Campo'}
+                    </td>
+                    <td className="border border-slate-300 px-2 py-1.5">{datos.campos || ''}</td>
+                  </>
+                )}
               </tr>
             </tbody>
           </table>
 
           <p className="font-bold mb-1">2. Desarrollo</p>
 
-          {holisticoUnico && (
+          {(holisticoUnico || datos.esGlobalizado) && (
             <>
-              <p className="font-semibold mb-1">Objetivo holístico</p>
+              <p className="font-semibold mb-1">
+                Objetivo holístico{datos.nivel === 'Inicial' ? ' de nivel' : ''}
+              </p>
               <p className="mb-3 text-justify whitespace-pre-line">
                 {distintosHolisticos[0] || objetivoHolistico}
               </p>
+              {datos.esGlobalizado && datos.objetivoPeriodo?.trim() && (
+                <>
+                  <p className="font-semibold mb-1">Objetivo del periodo</p>
+                  <p className="mb-3 text-justify whitespace-pre-line">{datos.objetivoPeriodo}</p>
+                </>
+              )}
             </>
           )}
 
-          {areas.map((a, idx) => (
-            <div key={idx} className="mb-5">
-              {areas.length > 1 && (
-                <p className="font-bold mb-2 text-blue-900">
-                  Área de saberes y conocimientos: {a.area || `Área ${idx + 1}`}
-                </p>
-              )}
-              {!holisticoUnico && (
-                <>
-                  <p className="font-semibold mb-1">Objetivo holístico</p>
-                  <p className="mb-3 text-justify whitespace-pre-line">
-                    {a.objetivoHolistico?.trim() || objetivoHolistico}
+          {datos.esGlobalizado ? (
+            <TablaGlobalizado
+              semanas={datos.semanasGlobalizado ?? []}
+              campos={datos.camposGlobalizado ?? ''}
+              general={adaptGeneral}
+            />
+          ) : (
+            areas.map((a, idx) => (
+              <div key={idx} className="mb-5">
+                {areas.length > 1 && (
+                  <p className="font-bold mb-2 text-blue-900">
+                    Área de saberes y conocimientos: {a.area || `Área ${idx + 1}`}
                   </p>
-                </>
-              )}
-              <TablaPrincipal
-                area={a}
-                general={adaptGeneral}
-                incluirAdaptacion={idx === idxNotaAdapt}
-              />
-            </div>
-          ))}
+                )}
+                {!holisticoUnico && (
+                  <>
+                    <p className="font-semibold mb-1">Objetivo holístico</p>
+                    <p className="mb-3 text-justify whitespace-pre-line">
+                      {a.objetivoHolistico?.trim() || objetivoHolistico}
+                    </p>
+                  </>
+                )}
+                <TablaPrincipal
+                  area={a}
+                  general={adaptGeneral}
+                  incluirAdaptacion={idx === idxNotaAdapt}
+                />
+              </div>
+            ))
+          )}
 
           <p className="font-bold text-center bg-blue-900 text-white py-1.5 rounded-t-md text-[11px]">
             ADAPTACIONES CURRICULARES SIGNIFICATIVAS
@@ -359,6 +390,101 @@ function TablaPrincipal({ area, general, incluirAdaptacion = true }) {
             </td>
           </tr>
         )}
+      </tbody>
+    </table>
+  )
+}
+
+// Tabla de desarrollo GLOBALIZADO (Inicial): una fila por semana con su rótulo
+// (campo o componente), la primera columna agrupa los campos con rowSpan, y los
+// criterios son cualitativos (sin puntajes).
+function TablaGlobalizado({ semanas, campos = '', general }) {
+  const n = semanas.length || 1
+  const criteriosDe = (c) => {
+    const bloque = (titulo, items) =>
+      items?.length ? (
+        <div key={titulo} className="mb-1.5">
+          <p className="font-semibold">{titulo}:</p>
+          {items.map((x, i) => (
+            <p key={i} className="pl-2">
+              {i + 1}. {x}
+            </p>
+          ))}
+        </div>
+      ) : null
+    return (
+      <>
+        {bloque('SER', c?.ser)}
+        {bloque('SABER', c?.saber)}
+        {bloque('HACER', c?.hacer)}
+      </>
+    )
+  }
+
+  return (
+    <table className="w-full border-collapse text-[10px] table-fixed mb-5">
+      <thead>
+        <tr>
+          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[22%]">
+            Campos y sus áreas de saberes y conocimientos
+          </th>
+          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[17%]">
+            Perfiles de salida
+          </th>
+          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[32%]">
+            Momentos del proceso formativo
+          </th>
+          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[14%]">
+            Recursos
+          </th>
+          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[15%]">
+            Criterios de evaluación
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {semanas.map((s, i) => (
+          <tr key={i} className="align-top">
+            {i === 0 && (
+              <td
+                className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line"
+                rowSpan={n}
+              >
+                {campos}
+              </td>
+            )}
+            <td className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line">
+              {s.perfil}
+            </td>
+            <td className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line">
+              <p className="font-bold">
+                Semana {i + 1} · {s.rotulo}
+              </p>
+              {s.momentos}
+            </td>
+            <td className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line">
+              {s.recursos}
+            </td>
+            <td className="border border-slate-300 px-1.5 py-1.5">{criteriosDe(s.criterios)}</td>
+          </tr>
+        ))}
+        <tr>
+          <td
+            className="border border-slate-300 bg-slate-100 px-1.5 py-1.5 font-semibold"
+            colSpan={5}
+          >
+            Adaptaciones curriculares:{' '}
+            <span className="font-normal italic">
+              (Estudiantes con dificultades en el aprendizaje generales y específicos, ritmos
+              distintos y otros)
+            </span>
+            {general && (
+              <span className="block font-normal not-italic mt-1 whitespace-pre-line">
+                {general}
+              </span>
+            )}
+          </td>
+        </tr>
       </tbody>
     </table>
   )
