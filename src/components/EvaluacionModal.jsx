@@ -42,6 +42,7 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
   const [descargando, setDescargando] = useState(false)
 
   if (!pdc) return null
+  const esInicial = pdc.nivel === 'Inicial'
   const areas = areasDePDC(pdc)
   const hayCriterios = tieneCriterios(areas)
   const hayTemas = tieneTemas(pdc)
@@ -94,12 +95,13 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
           formato={formato}
           setFormato={setFormato}
           escala={escala}
+          esInicial={esInicial}
         />
       )}
       {instrumento === 'actividades' && (
         <ActividadesVista pdc={pdc} variante={variante} setVariante={setVariante} />
       )}
-      {instrumento === 'autoevaluacion' && <AutoevaluacionVista />}
+      {instrumento === 'autoevaluacion' && <AutoevaluacionVista esInicial={esInicial} />}
       {instrumento === 'diagnostico' && <DiagnosticoVista pdc={pdc} />}
 
       <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
@@ -143,11 +145,25 @@ function BandaPonderacion() {
   )
 }
 
-function TrimestralVista({ areas, hayCriterios, formato, setFormato, escala }) {
+function NotaCualitativa() {
+  return (
+    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3">
+      <p className="text-sm font-medium text-amber-900">Evaluación cualitativa (Inicial)</p>
+      <p className="mt-0.5 text-xs leading-snug text-amber-800">
+        En Educación Inicial la evaluación es cualitativa, permanente y formativa (RM N° 0190/2024):
+        se valora el proceso mediante observación, registro y producciones, <strong>sin ponderación
+        numérica</strong>. La rúbrica/lista de cotejo de abajo usa una escala cualitativa.
+      </p>
+    </div>
+  )
+}
+
+function TrimestralVista({ areas, hayCriterios, formato, setFormato, escala, esInicial }) {
+  const Encabezado = esInicial ? NotaCualitativa : BandaPonderacion
   if (!hayCriterios) {
     return (
       <div className="space-y-4">
-        <BandaPonderacion />
+        <Encabezado />
         <p className="text-sm text-slate-600">
           Este PDC todavía no tiene criterios de evaluación. Elige las secuencias en el editor (o
           completa los criterios) y vuelve a intentarlo.
@@ -157,7 +173,7 @@ function TrimestralVista({ areas, hayCriterios, formato, setFormato, escala }) {
   }
   return (
     <div className="space-y-4">
-      <BandaPonderacion />
+      <Encabezado />
       <div>
         <p className="mb-1.5 text-sm font-medium text-slate-700">Formato del instrumento</p>
         <div className="flex flex-wrap gap-2">
@@ -279,14 +295,21 @@ function ActividadesVista({ pdc, variante, setVariante }) {
   )
 }
 
-function AutoevaluacionVista() {
+function AutoevaluacionVista({ esInicial }) {
   const filas = indicadoresAutoevaluacion()
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-600">
         Ficha del estudiante sobre las dimensiones <strong>Ser</strong> y <strong>Decidir</strong>.
-        Vale <strong>5 puntos</strong> y es referente para la nota del maestro (paralela al
-        trimestre).
+        {esInicial ? (
+          <> Es una autoevaluación lúdica y cualitativa, sin puntaje (RM N° 0190/2024).</>
+        ) : (
+          <>
+            {' '}
+            Vale <strong>5 puntos</strong> y es referente para la nota del maestro (paralela al
+            trimestre).
+          </>
+        )}
       </p>
       <div className="max-h-[45vh] overflow-y-auto rounded-xl border border-border">
         <TablaIndicadores filas={filas} columnas={ESCALA_AUTOEVAL} colDimension="Dimensión" />

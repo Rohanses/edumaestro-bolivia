@@ -829,6 +829,8 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
   const areas = areasDePDC(d)
   const cfg = FORMATOS[formato] ?? FORMATOS.rubrica
 
+  // En Inicial la evaluación es CUALITATIVA (RM 0190/2024): sin ponderación numérica.
+  const esInicial = d.nivel === 'Inicial'
   const hijos = [
     parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
       bold: true,
@@ -846,13 +848,24 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
       { bold: true },
     ),
     parrafo(''),
-    parrafo('Ponderación oficial 2026 (RM N° 0001/2026)', { bold: true, size: 18 }),
-    tablaPonderacion(),
-    parrafo('La autoevaluación (Ser y Decidir) se valora en su propio instrumento.', {
-      italics: true,
-      size: 16,
-    }),
-    parrafo(''),
+    ...(esInicial
+      ? [
+          parrafo('Evaluación cualitativa (Reglamento RM N° 0190/2024)', { bold: true, size: 18 }),
+          parrafo(
+            'En Educación Inicial la evaluación es cualitativa, permanente y formativa: se valora el proceso mediante observación, registro anecdótico, lista de cotejo y producciones, sin ponderación numérica. La promoción es automática con seguimiento y acompañamiento.',
+            { size: 16 },
+          ),
+          parrafo(''),
+        ]
+      : [
+          parrafo('Ponderación oficial 2026 (RM N° 0001/2026)', { bold: true, size: 18 }),
+          tablaPonderacion(),
+          parrafo('La autoevaluación (Ser y Decidir) se valora en su propio instrumento.', {
+            italics: true,
+            size: 16,
+          }),
+          parrafo(''),
+        ]),
   ]
 
   areas.forEach((a) => {
@@ -927,10 +940,12 @@ export async function generarYDescargarAutoevaluacion(datos) {
   const hijos = [
     parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', { bold: true, size: 24, align: AlignmentType.CENTER }),
     parrafo('AUTOEVALUACIÓN DEL ESTUDIANTE', { bold: true, size: 22, align: AlignmentType.CENTER }),
-    parrafo('Dimensiones Ser y Decidir · vale 5 puntos · paralela al trimestre', {
-      size: 18,
-      align: AlignmentType.CENTER,
-    }),
+    parrafo(
+      d.nivel === 'Inicial'
+        ? 'Dimensiones Ser y Decidir · autoevaluación cualitativa (sin puntaje)'
+        : 'Dimensiones Ser y Decidir · vale 5 puntos · paralela al trimestre',
+      { size: 18, align: AlignmentType.CENTER },
+    ),
     parrafo(''),
     parrafo(
       `${d.nivel || ''} · ${d.grado || ''}${d.trimestre ? ` · ${d.trimestre}° trimestre` : ''}`,
