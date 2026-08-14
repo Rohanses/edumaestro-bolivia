@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { extraerYoutubeId, urlEmbed, etiquetaSeccion } from './tutorialesQueries.js'
+// Se importa del módulo PURO (no de tutorialesQueries.js): ese carga el cliente
+// de Supabase, que revienta en el Node 20 del CI por falta de WebSocket nativo.
+import { extraerYoutubeId, urlEmbed, etiquetaSeccion } from './youtube.js'
 
 describe('extraerYoutubeId', () => {
   const ID = 'dQw4w9WgXcQ'

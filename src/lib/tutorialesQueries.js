@@ -1,54 +1,23 @@
 import { supabase, authReady } from './supabase.js'
+import { extraerYoutubeId } from './youtube.js'
 
 /**
  * Tutoriales en video. Se guarda sólo el ID de YouTube y se reproduce embebido
  * (no se suben archivos: es gratis y no consume Storage). Lectura para todo
  * autenticado; el CRUD exige is_admin() vía RLS
  * (ver supabase/migrations/2026-08-10-tutoriales.sql).
+ *
+ * Los helpers PUROS (secciones, extraer el id, URLs) viven en `./youtube.js` para
+ * poder testearlos sin cargar el cliente de Supabase; se re-exportan aquí para no
+ * cambiar los imports existentes.
  */
-
-/** Secciones sugeridas para agrupar la lista (el admin puede escribir otra). */
-export const SECCIONES_TUTORIAL = [
-  { id: 'primeros-pasos', etiqueta: 'Primeros pasos' },
-  { id: 'pdc', etiqueta: 'Crear un PDC' },
-  { id: 'cuaderno', etiqueta: 'Cuaderno pedagógico' },
-  { id: 'evaluacion', etiqueta: 'Evaluación' },
-  { id: 'cuenta', etiqueta: 'Cuenta y créditos' },
-  { id: 'general', etiqueta: 'General' },
-]
-
-export const etiquetaSeccion = (id) =>
-  SECCIONES_TUTORIAL.find((s) => s.id === id)?.etiqueta ?? id
-
-/**
- * Extrae el ID de un video de YouTube. Acepta el id pelado o cualquier forma de
- * enlace: watch?v=, youtu.be/, /embed/, /shorts/, /live/ (con o sin parámetros).
- * Devuelve '' si no se reconoce.
- */
-export function extraerYoutubeId(entrada) {
-  const txt = String(entrada ?? '').trim()
-  if (!txt) return ''
-  // Id pelado (11 caracteres del alfabeto de YouTube).
-  if (/^[\w-]{11}$/.test(txt)) return txt
-  const patrones = [
-    /[?&]v=([\w-]{11})/,
-    /youtu\.be\/([\w-]{11})/,
-    /\/embed\/([\w-]{11})/,
-    /\/shorts\/([\w-]{11})/,
-    /\/live\/([\w-]{11})/,
-  ]
-  for (const re of patrones) {
-    const m = txt.match(re)
-    if (m) return m[1]
-  }
-  return ''
-}
-
-/** URL para incrustar en el <iframe> (sin cookies de seguimiento). */
-export const urlEmbed = (youtubeId) => `https://www.youtube-nocookie.com/embed/${youtubeId}`
-
-/** Miniatura del video (para la lista, sin cargar el reproductor). */
-export const urlMiniatura = (youtubeId) => `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
+export {
+  SECCIONES_TUTORIAL,
+  etiquetaSeccion,
+  extraerYoutubeId,
+  urlEmbed,
+  urlMiniatura,
+} from './youtube.js'
 
 /** Tutoriales publicados, ordenados por sección y orden. */
 export async function fetchTutoriales() {
