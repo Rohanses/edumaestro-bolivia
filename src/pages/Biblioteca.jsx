@@ -3,14 +3,10 @@ import Card from '../components/ui/Card.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Input from '../components/ui/Input.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
-import {
-  CATEGORIAS_BIBLIOTECA,
-  etiquetaCategoria,
-  emojiCategoria,
-  formatoTamano,
-} from '../constants/biblioteca.js'
+import { formatoTamano } from '../constants/biblioteca.js'
 import { fetchDocumentos, urlDocumento, registrarDescarga } from '../lib/bibliotecaQueries.js'
 import { useCarga } from '../hooks/useCarga.js'
+import { useCategoriasBiblioteca } from '../hooks/useCategoriasBiblioteca.js'
 
 /**
  * Biblioteca del maestro: formatos y documentos listos para descargar y
@@ -19,6 +15,8 @@ import { useCarga } from '../hooks/useCarga.js'
  */
 export default function Biblioteca() {
   const { toast } = useToast()
+  const { categorias, etiqueta: etiquetaCategoria, emoji: emojiCategoria } =
+    useCategoriasBiblioteca()
   const [categoria, setCategoria] = useState('')
   const [buscar, setBuscar] = useState('')
   // La consulta activa (lo que realmente se pide a la BD) vive aparte del input:
@@ -67,7 +65,7 @@ export default function Biblioteca() {
 
       {/* Categorías */}
       <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {CATEGORIAS_BIBLIOTECA.map((c) => (
+        {categorias.map((c) => (
           <button
             key={c.id}
             type="button"

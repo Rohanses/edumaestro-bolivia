@@ -8,6 +8,9 @@ import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import LegalFooter from '../components/LegalFooter.jsx'
+import FotoPerfil from '../components/FotoPerfil.jsx'
+import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
+import MisDocumentos from '../components/MisDocumentos.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 import { creditosDe, esIlimitado, formatoFecha } from '../lib/planes.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
@@ -103,6 +106,12 @@ export default function Perfil() {
       </p>
 
       <Card className="p-5">
+        <FotoPerfil />
+      </Card>
+
+      <ProgresoPerfil />
+
+      <Card className="p-5">
         <h2 className="text-sm font-semibold text-slate-700 mb-4">Datos personales</h2>
         <form onSubmit={onSubmit} className="space-y-4">
           {/* Correo de la cuenta: solo lectura (cambiarlo requiere un flujo de
@@ -141,6 +150,8 @@ export default function Perfil() {
           </Button>
         </form>
       </Card>
+
+      <MisDocumentos />
 
       <Card className="p-5">
         <h2 className="text-sm font-semibold text-slate-700 mb-1">Guía de la app</h2>

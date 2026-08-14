@@ -5,31 +5,73 @@ import Input from './ui/Input.jsx'
 import Select from './ui/Select.jsx'
 import Modal from './ui/Modal.jsx'
 import { useToast } from './ui/Toast.jsx'
-import {
-  CATEGORIAS_BIBLIOTECA,
-  etiquetaCategoria,
-  emojiCategoria,
-  formatoTamano,
-  EXTENSIONES_PERMITIDAS,
-} from '../constants/biblioteca.js'
+import { formatoTamano, EXTENSIONES_PERMITIDAS } from '../constants/biblioteca.js'
 import {
   fetchDocumentosAdmin,
   subirDocumento,
   actualizarDocumento,
   eliminarDocumento,
   urlDocumento,
+  fetchCategoriasAdmin,
+  crearCategoria,
+  actualizarCategoria,
+  eliminarCategoria,
 } from '../lib/bibliotecaQueries.js'
+import {
+  useCategoriasBiblioteca,
+  invalidarCategorias,
+} from '../hooks/useCategoriasBiblioteca.js'
 
 const TEXTAREA_CLS =
   'w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-slate-800 ' +
   'placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
 
-const formNuevo = () => ({ titulo: '', descripcion: '', categoria: 'evaluaciones', file: null })
+const formNuevo = (categoria = 'evaluaciones') => ({
+  titulo: '',
+  descripcion: '',
+  categoria,
+  file: null,
+})
 
-/** Pestaña de la Biblioteca en /admin: subir, editar metadatos y eliminar. */
+/**
+ * Pestaña de la Biblioteca en /admin. Dos vistas:
+ *  - Documentos: subir, editar metadatos y eliminar.
+ *  - Categorías: crear/editar/activar/borrar las categorías (tabla
+ *    biblioteca_categorias), sin necesidad de un deploy.
+ */
 export default function AdminBiblioteca() {
+  const [vista, setVista] = useState('documentos')
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        {[
+          ['documentos', '📄 Documentos'],
+          ['categorias', '🏷️ Categorías'],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setVista(id)}
+            className={`rounded-xl border-2 px-3 py-1.5 text-sm font-medium transition-colors ${
+              vista === id
+                ? 'border-primary bg-primary/5 text-primary'
+                : 'border-border bg-card text-slate-600 hover:border-primary/50'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {vista === 'documentos' ? <Documentos /> : <Categorias />}
+    </div>
+  )
+}
+
+function Documentos() {
   const { toast, confirmar } = useToast()
   const idBase = useId()
+  const { categorias, etiqueta: etiquetaCategoria, emoji: emojiCategoria } =
+    useCategoriasBiblioteca()
   const [filas, setFilas] = useState(null)
   const [error, setError] = useState('')
   const [nuevo, setNuevo] = useState(null) // form de subida o null
@@ -95,7 +137,7 @@ export default function AdminBiblioteca() {
     <div className="space-y-3">
       <button
         type="button"
-        onClick={() => setNuevo(formNuevo())}
+        onClick={() => setNuevo(formNuevo(categorias[0]?.id ?? 'evaluaciones'))}
         className="w-full rounded-xl bg-primary text-white py-2.5 text-sm font-medium hover:bg-primary-dark"
       >
         + Subir documento
@@ -174,7 +216,7 @@ export default function AdminBiblioteca() {
               value={nuevo.categoria}
               onChange={(e) => setNuevo({ ...nuevo, categoria: e.target.value })}
             >
-              {CATEGORIAS_BIBLIOTECA.map((c) => (
+              {categorias.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.etiqueta}
                 </option>
@@ -233,7 +275,7 @@ export default function AdminBiblioteca() {
               value={editando.categoria}
               onChange={(e) => setEditando({ ...editando, categoria: e.target.value })}
             >
-              {CATEGORIAS_BIBLIOTECA.map((c) => (
+              {categorias.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.etiqueta}
                 </option>
@@ -266,6 +308,240 @@ export default function AdminBiblioteca() {
                 type="button"
                 onClick={guardarEdicion}
                 disabled={guardando || !editando.titulo.trim()}
+                className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+              >
+                {guardando ? 'Guardando…' : 'Guardar'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  )
+}
+
+// ── Categorías de la Biblioteca (CRUD sin deploy) ──────────────────────
+const formCategoria = () => ({ etiqueta: '', emoji: '📎', orden: 100 })
+
+function Categorias() {
+  const { toast, confirmar } = useToast()
+  const [filas, setFilas] = useState(null)
+  const [error, setError] = useState('')
+  const [nueva, setNueva] = useState(null)
+  const [editando, setEditando] = useState(null)
+  const [guardando, setGuardando] = useState(false)
+
+  const cargar = () => {
+    fetchCategoriasAdmin()
+      .then(setFilas)
+      .catch((e) => setError(e.message))
+  }
+  useEffect(cargar, [])
+
+  // Tras cualquier cambio hay que reconstruir la caché del hook, para que el
+  // selector de documentos y la vista del docente vean lo nuevo.
+  const refrescar = () => {
+    invalidarCategorias()
+    cargar()
+  }
+
+  const crear = async () => {
+    setGuardando(true)
+    try {
+      await crearCategoria(nueva)
+      toast('Categoría creada ✓')
+      setNueva(null)
+      refrescar()
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const guardar = async () => {
+    setGuardando(true)
+    try {
+      await actualizarCategoria(editando.id, editando)
+      toast('Categoría actualizada')
+      setEditando(null)
+      refrescar()
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const alternarActiva = async (c) => {
+    try {
+      await actualizarCategoria(c.id, { activa: !c.activa })
+      refrescar()
+    } catch (e) {
+      toast(e.message, 'error')
+    }
+  }
+
+  const borrar = async (c) => {
+    const ok = await confirmar({
+      titulo: 'Eliminar categoría',
+      mensaje: `¿Eliminar la categoría "${c.etiqueta}"? Solo se puede si no tiene documentos.`,
+      textoConfirmar: 'Eliminar',
+      peligro: true,
+    })
+    if (!ok) return
+    try {
+      await eliminarCategoria(c.id)
+      toast('Categoría eliminada')
+      refrescar()
+    } catch (e) {
+      toast(e.message, 'error')
+    }
+  }
+
+  if (error) return <Card className="p-4 text-sm text-danger">Error: {error}</Card>
+  if (!filas) return <Card className="p-4 text-sm text-slate-500">Cargando categorías…</Card>
+
+  return (
+    <div className="space-y-3">
+      <button
+        type="button"
+        onClick={() => setNueva(formCategoria())}
+        className="w-full rounded-xl bg-primary text-white py-2.5 text-sm font-medium hover:bg-primary-dark"
+      >
+        + Nueva categoría
+      </button>
+
+      <p className="text-xs text-slate-500">
+        {filas.length} categorías · las desactivadas no se muestran al docente.
+      </p>
+
+      {filas.map((c) => (
+        <Card key={c.id} className="p-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-slate-800">
+              {c.emoji} {c.etiqueta} {!c.activa && <Badge variant="gray">desactivada</Badge>}
+            </p>
+            <p className="text-[11px] text-slate-400">
+              id: {c.id} · orden: {c.orden}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-1 text-right">
+            <button
+              type="button"
+              onClick={() => setEditando({ ...c })}
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Editar
+            </button>
+            <button
+              type="button"
+              onClick={() => alternarActiva(c)}
+              className="text-xs font-medium text-slate-500 hover:underline"
+            >
+              {c.activa ? 'Desactivar' : 'Activar'}
+            </button>
+            <button
+              type="button"
+              onClick={() => borrar(c)}
+              className="text-xs font-medium text-danger hover:underline"
+            >
+              Eliminar
+            </button>
+          </div>
+        </Card>
+      ))}
+
+      {/* Crear */}
+      <Modal open={!!nueva} onClose={() => setNueva(null)} title="Nueva categoría">
+        {nueva && (
+          <div className="space-y-3">
+            <Input
+              label="Nombre"
+              name="etiqueta"
+              value={nueva.etiqueta}
+              onChange={(e) => setNueva({ ...nueva, etiqueta: e.target.value })}
+              placeholder="Informes y memorias"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <Input
+                label="Emoji"
+                name="emoji"
+                value={nueva.emoji}
+                onChange={(e) => setNueva({ ...nueva, emoji: e.target.value })}
+                placeholder="📎"
+              />
+              <Input
+                label="Orden"
+                name="orden"
+                type="number"
+                value={nueva.orden}
+                onChange={(e) => setNueva({ ...nueva, orden: e.target.value })}
+              />
+            </div>
+            <p className="text-xs text-slate-500">
+              El identificador se genera del nombre (ej. «Informes y memorias» →
+              informes-y-memorias) y no cambia después, para no desvincular los documentos.
+            </p>
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setNueva(null)}
+                className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-slate-600"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={crear}
+                disabled={guardando || !nueva.etiqueta.trim()}
+                className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+              >
+                {guardando ? 'Creando…' : 'Crear'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Editar */}
+      <Modal open={!!editando} onClose={() => setEditando(null)} title="Editar categoría">
+        {editando && (
+          <div className="space-y-3">
+            <Input
+              label="Nombre"
+              name="etiqueta"
+              value={editando.etiqueta}
+              onChange={(e) => setEditando({ ...editando, etiqueta: e.target.value })}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <Input
+                label="Emoji"
+                name="emoji"
+                value={editando.emoji ?? ''}
+                onChange={(e) => setEditando({ ...editando, emoji: e.target.value })}
+              />
+              <Input
+                label="Orden"
+                name="orden"
+                type="number"
+                value={editando.orden}
+                onChange={(e) => setEditando({ ...editando, orden: e.target.value })}
+              />
+            </div>
+            <p className="text-xs text-slate-500">id: {editando.id} (no se puede cambiar)</p>
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditando(null)}
+                className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-slate-600"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={guardar}
+                disabled={guardando || !editando.etiqueta.trim()}
                 className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
               >
                 {guardando ? 'Guardando…' : 'Guardar'}

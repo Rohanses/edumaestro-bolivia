@@ -34,6 +34,7 @@ import { fetchSugerencias, marcarSugerenciaAtendida } from '../lib/sugerenciasQu
 import { useCarga } from '../hooks/useCarga.js'
 import { useAuth } from '../hooks/useAuth.js'
 import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
+import AdminTutoriales from '../components/AdminTutoriales.jsx'
 
 const TABS = [
   { id: 'metricas', label: '📊 Métricas' },
@@ -41,6 +42,7 @@ const TABS = [
   { id: 'pagos', label: '💳 Pagos' },
   { id: 'sugerencias', label: '💬 Sugerencias' },
   { id: 'biblioteca', label: '📚 Biblioteca' },
+  { id: 'tutoriales', label: '🎬 Tutoriales' },
   { id: 'moderacion', label: '🛡️ Moderación' },
   { id: 'adaptaciones', label: '♿ Adaptaciones' },
 ]
@@ -86,6 +88,7 @@ export default function Admin() {
       {tab === 'pagos' && <Pagos />}
       {tab === 'sugerencias' && <Sugerencias />}
       {tab === 'biblioteca' && <AdminBiblioteca />}
+      {tab === 'tutoriales' && <AdminTutoriales />}
       {tab === 'moderacion' && <Moderacion />}
       {tab === 'adaptaciones' && <BancoAdaptaciones />}
     </div>
