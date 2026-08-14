@@ -35,8 +35,11 @@ export const REDES = [
     key: 'tiktok',
     url: REDES_SOCIALES.tiktok,
     etiqueta: 'TikTok',
-    fondo: 'bg-slate-900',
-    anillo: 'focus:ring-slate-900/50',
+    // ⚠️ Negro LITERAL, no `bg-slate-900`: la app remapea la rampa slate por
+    // variables para el modo oscuro, así que slate-900 se vuelve casi blanco y el
+    // ícono (blanco) desaparecía. Ver [[project-diseno-ui]].
+    fondo: 'bg-[#010101]',
+    anillo: 'focus:ring-[#010101]/50',
     texto: 'text-slate-700',
     path: ICONO_TIKTOK,
   },

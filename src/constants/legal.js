@@ -29,7 +29,12 @@ export const CONTACTO_ADMIN = {
 // que Google reconozca «PDCFast» como MARCA y deje de autocorregirla a «podcast»
 // (ver [[project-crecimiento]]). Deja una cadena vacía para ocultar ese botón.
 export const REDES_SOCIALES = {
-  facebook: 'https://www.facebook.com/sensei.bo',
+  // ⚠️ PENDIENTE: falta la URL REAL de la página de Facebook. Se probó
+  // 'https://www.facebook.com/sensei.bo' (deducida del nombre) y lleva a otro
+  // lado: la página aún no tiene nombre de usuario propio. Mientras esté vacía,
+  // el botón NO se muestra (mejor sin enlace que con uno equivocado). Al ponerla,
+  // añadirla también al `sameAs` de index.html.
+  facebook: '',
   tiktok: 'https://www.tiktok.com/@sensei.bo',
 }
 
