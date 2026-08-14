@@ -59,8 +59,9 @@
     </script>
     <!-- Entidad de marca (Organización + Sitio web): le enseña a Google que
          «PDCFast» / «pdcfaster» es una MARCA real y no un error de tipeo de
-         «pc faster». Cuando existan perfiles sociales oficiales, añadir sus
-         URLs en `sameAs` (es la señal de entidad más fuerte). -->
+         «pc faster». `sameAs` con los perfiles sociales oficiales es la señal de
+         entidad más fuerte (mantener sincronizado con REDES_SOCIALES en
+         src/constants/legal.js). -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -72,6 +73,10 @@
             "alternateName": ["PDCFast", "PDC Fast", "PDCFaster", "pdcfaster", "pdcfaster.com"],
             "url": "https://pdcfaster.com/",
             "logo": "https://pdcfaster.com/icons/pwa-512x512.png",
+            "sameAs": [
+              "https://www.facebook.com/sensei.bo",
+              "https://www.tiktok.com/@sensei.bo"
+            ],
             "description": "Generador de Planes de Desarrollo Curricular (PDC) para maestras y maestros del Sistema Educativo Plurinacional de Bolivia."
           },
           {

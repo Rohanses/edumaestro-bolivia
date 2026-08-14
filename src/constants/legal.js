@@ -24,6 +24,15 @@ export const CONTACTO_ADMIN = {
   email: LEGAL.contacto,
 }
 
+// Perfiles sociales oficiales. Se muestran en el pie (LegalFooter) y sus URLs van
+// también en el `sameAs` del JSON-LD de index.html: es la señal más fuerte para
+// que Google reconozca «PDCFast» como MARCA y deje de autocorregirla a «podcast»
+// (ver [[project-crecimiento]]). Deja una cadena vacía para ocultar ese botón.
+export const REDES_SOCIALES = {
+  facebook: 'https://www.facebook.com/sensei.bo',
+  tiktok: 'https://www.tiktok.com/@sensei.bo',
+}
+
 /** Enlace de contacto (WhatsApp si hay número, si no correo) con mensaje. */
 export function hrefContactoAdmin(
   mensaje = 'Hola, quiero activar mi cuenta en PDCFast Bolivia.',
