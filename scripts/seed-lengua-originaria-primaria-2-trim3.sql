@@ -7,6 +7,7 @@ DECLARE
   v_cri_ser1 uuid; v_cri_sab1 uuid; v_cri_hac1 uuid;
   v_cri_ser2 uuid; v_cri_sab2 uuid; v_cri_hac2 uuid;
   v_cri_ser3 uuid; v_cri_sab3 uuid; v_cri_hac3 uuid;
+  v_cri_ser4 uuid; v_cri_sab4 uuid; v_cri_hac4 uuid;
   v_rec1 uuid; v_rec2 uuid; v_rec3 uuid; v_rec4 uuid; v_rec5 uuid; v_rec6 uuid; v_rec7 uuid;
   v_cont1 uuid; v_cont2 uuid; v_cont3 uuid; v_cont4 uuid;
   v_p1 uuid; v_t1 uuid; v_pr1 uuid; v_v1 uuid;
@@ -22,8 +23,15 @@ DECLARE
   v_p11 uuid; v_t11 uuid; v_pr11 uuid; v_v11 uuid;
   v_p12 uuid; v_t12 uuid; v_pr12 uuid; v_v12 uuid;
   v_recs uuid[];
-  v_cris1 uuid[]; v_cris2 uuid[]; v_cris3 uuid[];
+  v_cris1 uuid[]; v_cris2 uuid[]; v_cris3 uuid[]; v_cris4 uuid[];
 BEGIN
+  -- Guarda anti-duplicado: este seed NO es idempotente (son INSERTs planos).
+  -- Si el trimestre ya está sembrado, aborta en vez de duplicar el catálogo.
+  IF EXISTS (SELECT 1 FROM public.cat_contenidos
+              WHERE nivel = 'Primaria' AND area = 'Lengua Originaria'
+                AND grado = '2°' AND trimestre = 3) THEN
+    RAISE EXCEPTION 'Lengua Originaria · Primaria 2° · T3 ya está cargado; no se vuelve a sembrar.';
+  END IF;
   -- ============================================================
   -- OBJETIVOS HOLÍSTICOS
   -- ============================================================
@@ -65,6 +73,13 @@ BEGIN
     ('Primaria','Lengua Originaria','SABER','Comprende el mensaje principal, los personajes y la secuencia de relatos leídos en quechua, realizando inferencias sencillas.','conceptual') RETURNING id INTO v_cri_sab3;
   INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
     ('Primaria','Lengua Originaria','HACER','Lee en voz alta textos en quechua con pronunciación y entonación adecuadas, respondiendo preguntas de comprensión.','procedimental') RETURNING id INTO v_cri_hac3;
+  -- Criterios para Contenido 4
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    ('Primaria','Lengua Originaria','SER','Participa con responsabilidad y orgullo en el festival anual, valorando el trabajo colectivo y el camino recorrido en quechua.','actitudinal') RETURNING id INTO v_cri_ser4;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    ('Primaria','Lengua Originaria','SABER','Selecciona y organiza sus mejores producciones del año en quechua, explicando qué aprendió con cada una.','conceptual') RETURNING id INTO v_cri_sab4;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    ('Primaria','Lengua Originaria','HACER','Presenta ante la comunidad educativa producciones orales y escritas en quechua con fluidez, entonación adecuada y apoyo de materiales.','procedimental') RETURNING id INTO v_cri_hac4;
 
   -- ============================================================
   -- RECURSOS DIDÁCTICOS
@@ -88,6 +103,7 @@ BEGIN
   v_cris1 := ARRAY[v_cri_ser1, v_cri_sab1, v_cri_hac1];
   v_cris2 := ARRAY[v_cri_ser2, v_cri_sab2, v_cri_hac2];
   v_cris3 := ARRAY[v_cri_ser3, v_cri_sab3, v_cri_hac3];
+  v_cris4 := ARRAY[v_cri_ser4, v_cri_sab4, v_cri_hac4];
 
   -- ============================================================
   -- CONTENIDO 1: Producción de textos narrativos y descriptivos
@@ -144,7 +160,7 @@ BEGIN
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Teoría','Planificamos nuestro texto: ¿qué queremos decir? ¿cómo empezamos? ¿qué vocabulario usaremos? Hacemos un esquema sencillo en el cuaderno.','40 min', v_cont1) RETURNING id INTO v_t3;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Producción','Escribimos un texto descriptivo en quechka (10-15 líneas) sobre nuestro tema elegido, siguiendo el plan que hicimos. Incluimos inicio, desarrollo y cierre.','80 min', v_cont1) RETURNING id INTO v_pr3;
+    ('Primaria','Lengua Originaria','Producción','Escribimos un texto descriptivo en quechua (10-15 líneas) sobre nuestro tema elegido, siguiendo el plan que hicimos. Incluimos inicio, desarrollo y cierre.','80 min', v_cont1) RETURNING id INTO v_pr3;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Valoración','Leemos nuestros textos al curso. ¿Quién se animó a escribir más? ¿Qué texto fue el más interesante? Guardamos en la carpeta de logros.','30 min', v_cont1) RETURNING id INTO v_v3;
   INSERT INTO public.cat_secuencias_didacticas
@@ -193,7 +209,7 @@ BEGIN
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Teoría','Compartimos las respuestas. Descubrimos que hay fiestas propias de cada comunidad o región. Aprendemos vocabulario específico de las fiestas que nos contaron.','40 min', v_cont2) RETURNING id INTO v_t5;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Producción','En grupos, preparamos una presentación sobre ''Las fiestas de nuestras familias'' en quechka: escribimos las descripciones y dibujamos.','80 min', v_cont2) RETURNING id INTO v_pr5;
+    ('Primaria','Lengua Originaria','Producción','En grupos, preparamos una presentación sobre ''Las fiestas de nuestras familias'' en quechua: escribimos las descripciones y dibujamos.','80 min', v_cont2) RETURNING id INTO v_pr5;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Valoración','Presentamos al curso. ¿Qué fiesta fue la más interesante? Reflexionamos sobre la diversidad cultural dentro de nuestra propia comunidad.','30 min', v_cont2) RETURNING id INTO v_v5;
   INSERT INTO public.cat_secuencias_didacticas
@@ -232,7 +248,7 @@ BEGIN
   -- ============================================================
   INSERT INTO public.cat_contenidos (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador) VALUES
     ('Primaria','Lengua Originaria','2°',3,
-     ''Ñawinchay: leemos y comprendemos en quechua'',
+     'Ñawinchay: leemos y comprendemos en quechua',
      'Los niños y niñas desarrollan habilidades de comprensión lectora en quechua mediante la lectura de relatos y textos informativos, respondiendo preguntas y realizando inferencias.',
      3, 4,'Educación intracultural e intercultural') RETURNING id INTO v_cont3;
 
@@ -278,11 +294,11 @@ BEGIN
 
   -- Secuencia 3.3 — Enfoque: productiva
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Práctica','Leemos un texto informativo sobre ''La llama y su importancia'' en quechka. Identificamos los datos importantes.','40 min', v_cont3) RETURNING id INTO v_p9;
+    ('Primaria','Lengua Originaria','Práctica','Leemos un texto informativo sobre ''La llama y su importancia'' en quechua. Identificamos los datos importantes.','40 min', v_cont3) RETURNING id INTO v_p9;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Teoría','Aprendemos a hacer un resumen: ¿qué dice el texto en pocas palabras? El docente nos enseña a identificar las ideas principales.','40 min', v_cont3) RETURNING id INTO v_t9;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Producción','Escribimos un resumen de 4-5 oraciones en quechka del texto leído. Luego lo presentamos al grupo como si fuéramos maestros.','80 min', v_cont3) RETURNING id INTO v_pr9;
+    ('Primaria','Lengua Originaria','Producción','Escribimos un resumen de 4-5 oraciones en quechua del texto leído. Luego lo presentamos al grupo como si fuéramos maestros.','80 min', v_cont3) RETURNING id INTO v_pr9;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Valoración','¿Quién hizo el mejor resumen? Reflexionamos: ¿para qué sirve resumir? ¿cómo nos ayuda a comprender mejor?','30 min', v_cont3) RETURNING id INTO v_v9;
   INSERT INTO public.cat_secuencias_didacticas
@@ -323,7 +339,7 @@ BEGIN
     'Revisión de trabajos del año y planificación de la presentación.',
     'productiva', 4, 'basicos', 'bs_10_30', 11,
     false, NULL,
-    v_p10, v_t10, v_pr10, v_v10, v_recs, v_cris1);
+    v_p10, v_t10, v_pr10, v_v10, v_recs, v_cris4);
 
   -- Secuencia 4.2 — Enfoque: integrada
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
@@ -343,7 +359,7 @@ BEGIN
     'Presentación completa de aprendizajes ante la comunidad educativa.',
     'integrada', 4, 'basicos', 'bs_10_30', 11,
     false, NULL,
-    v_p11, v_t11, v_pr11, v_v11, v_recs, v_cris1);
+    v_p11, v_t11, v_pr11, v_v11, v_recs, v_cris4);
 
   -- Secuencia 4.3 — Enfoque: cultural
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
@@ -363,6 +379,6 @@ BEGIN
     'Reflexión del año, compromisos y ceremonia de cierre con la comunidad.',
     'cultural', 4, 'basicos', 'bs_0_10', 11,
     false, NULL,
-    v_p12, v_t12, v_pr12, v_v12, v_recs, v_cris1);
+    v_p12, v_t12, v_pr12, v_v12, v_recs, v_cris4);
 
 END $seed$;
