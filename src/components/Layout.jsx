@@ -1,15 +1,20 @@
+import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
 import Badge from './ui/Badge.jsx'
+import { Avatar } from './FotoPerfil.jsx'
 import LegalFooter from './LegalFooter.jsx'
 import BotonWhatsAppFlotante from './BotonWhatsAppFlotante.jsx'
 import { creditosDe, esIlimitado } from '../lib/planes.js'
 
+// `movil: true` = va en la barra inferior del móvil (máx. 4 + el botón «Más»).
+// El resto se agrupa dentro de «Más» para que la barra no quede apretada.
 const ITEMS = [
   {
     to: '/dashboard',
     etiqueta: 'Inicio',
+    movil: true,
     icono: (
       <path
         strokeLinecap="round"
@@ -21,7 +26,20 @@ const ITEMS = [
   {
     to: '/nuevo-pdc',
     etiqueta: 'Nuevo',
+    movil: true,
     icono: <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />,
+  },
+  {
+    to: '/cuaderno',
+    etiqueta: 'Cuaderno',
+    movil: true,
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"
+      />
+    ),
   },
   {
     to: '/historial',
@@ -35,17 +53,6 @@ const ITEMS = [
     ),
   },
   {
-    to: '/cuaderno',
-    etiqueta: 'Cuaderno',
-    icono: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"
-      />
-    ),
-  },
-  {
     to: '/biblioteca',
     etiqueta: 'Biblioteca',
     icono: (
@@ -53,6 +60,18 @@ const ITEMS = [
         strokeLinecap="round"
         strokeLinejoin="round"
         d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"
+      />
+    ),
+  },
+  {
+    to: '/tutoriales',
+    etiqueta: 'Tutoriales',
+    movil: true,
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"
       />
     ),
   },
@@ -81,10 +100,11 @@ const ADMIN_ITEM = {
   ),
 }
 
-function ItemNav({ item, vertical }) {
+function ItemNav({ item, vertical, onNavegar }) {
   return (
     <NavLink
       to={item.to}
+      onClick={onNavegar}
       className={({ isActive }) =>
         vertical
           ? `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
@@ -113,9 +133,13 @@ function ItemNav({ item, vertical }) {
 
 export default function Layout() {
   const { profile } = useAuth()
+  const [masAbierto, setMasAbierto] = useState(false)
   const ilimitado = esIlimitado(profile)
   const creditos = creditosDe(profile)
   const items = profile?.rol === 'admin' ? [...ITEMS, ADMIN_ITEM] : ITEMS
+  // Móvil: 4 accesos principales en la barra + el resto dentro de «Más».
+  const principales = items.filter((i) => i.movil)
+  const secundarios = items.filter((i) => !i.movil)
 
   return (
     <div className="min-h-screen md:flex">
@@ -128,9 +152,17 @@ export default function Layout() {
           ))}
         </nav>
         <div className="mt-auto px-1.5 pt-4 border-t border-border">
-          <p className="text-sm font-medium text-slate-700 truncate">
-            {profile?.nombre_completo || 'Docente'}
-          </p>
+          <Link to="/perfil" className="flex items-center gap-2" title="Mi perfil">
+            <Avatar
+              url={profile?.avatar_url}
+              nombre={profile?.nombre_completo}
+              email={profile?.email}
+              size={34}
+            />
+            <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">
+              {profile?.nombre_completo || 'Docente'}
+            </p>
+          </Link>
           <Link to="/suscripcion" title="Mis créditos" className="inline-block">
             <Badge
               variant={ilimitado ? 'green' : creditos > 0 ? 'amber' : 'gray'}
@@ -150,11 +182,55 @@ export default function Layout() {
         </div>
       </main>
 
-      {/* Bottom nav móvil */}
+      {/* Panel «Más» (móvil): accesos secundarios agrupados */}
+      {masAbierto && (
+        <>
+          <button
+            type="button"
+            aria-label="Cerrar menú"
+            onClick={() => setMasAbierto(false)}
+            className="fixed inset-0 z-30 bg-slate-900/30 md:hidden"
+          />
+          <div className="glass fixed inset-x-3 bottom-20 z-40 rounded-2xl p-2 shadow-lg md:hidden">
+            <div className="grid grid-cols-3 gap-1">
+              {secundarios.map((item) => (
+                <ItemNav key={item.to} item={item} onNavegar={() => setMasAbierto(false)} />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Bottom nav móvil: 4 principales + «Más» */}
       <nav className="glass fixed bottom-0 inset-x-0 z-40 flex justify-around border-x-0 border-b-0 rounded-none pb-[env(safe-area-inset-bottom)] md:hidden">
-        {items.map((item) => (
-          <ItemNav key={item.to} item={item} />
+        {principales.map((item) => (
+          <ItemNav key={item.to} item={item} onNavegar={() => setMasAbierto(false)} />
         ))}
+        {secundarios.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={masAbierto}
+            onClick={() => setMasAbierto((v) => !v)}
+            className={`flex flex-col items-center gap-0.5 px-3 py-2 text-[11px] font-medium transition-colors ${
+              masAbierto ? 'text-primary' : 'text-slate-500'
+            }`}
+          >
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.8}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm6 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm6 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
+              />
+            </svg>
+            Más
+          </button>
+        )}
       </nav>
 
       <BotonWhatsAppFlotante />
