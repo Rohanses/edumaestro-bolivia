@@ -7,6 +7,7 @@ DECLARE
   v_cri_ser1 uuid; v_cri_sab1 uuid; v_cri_hac1 uuid;
   v_cri_ser2 uuid; v_cri_sab2 uuid; v_cri_hac2 uuid;
   v_cri_ser3 uuid; v_cri_sab3 uuid; v_cri_hac3 uuid;
+  v_cri_ser4 uuid; v_cri_sab4 uuid; v_cri_hac4 uuid;
   v_rec1 uuid; v_rec2 uuid; v_rec3 uuid; v_rec4 uuid; v_rec5 uuid; v_rec6 uuid; v_rec7 uuid; v_rec8 uuid;
   v_cont1 uuid; v_cont2 uuid; v_cont3 uuid; v_cont4 uuid;
   v_p1 uuid; v_t1 uuid; v_pr1 uuid; v_v1 uuid;
@@ -22,8 +23,15 @@ DECLARE
   v_p11 uuid; v_t11 uuid; v_pr11 uuid; v_v11 uuid;
   v_p12 uuid; v_t12 uuid; v_pr12 uuid; v_v12 uuid;
   v_recs uuid[];
-  v_cris1 uuid[]; v_cris2 uuid[]; v_cris3 uuid[];
+  v_cris1 uuid[]; v_cris2 uuid[]; v_cris3 uuid[]; v_cris4 uuid[];
 BEGIN
+  -- Guarda anti-duplicado: este seed NO es idempotente (son INSERTs planos).
+  -- Si el trimestre ya está sembrado, aborta en vez de duplicar el catálogo.
+  IF EXISTS (SELECT 1 FROM public.cat_contenidos
+              WHERE nivel = 'Primaria' AND area = 'Lengua Originaria'
+                AND grado = '1°' AND trimestre = 1) THEN
+    RAISE EXCEPTION 'Lengua Originaria · Primaria 1° · T1 ya está cargado; no se vuelve a sembrar.';
+  END IF;
   -- ============================================================
   -- OBJETIVOS HOLÍSTICOS
   -- ============================================================
@@ -68,6 +76,13 @@ BEGIN
     ('Primaria','Lengua Originaria','SABER','Identifica los números del 1 al 10 en quechua (huk, iskay, kimsa, tawa, pichqa, suqta, qanchis, pusaq, isqun, chunka) y los asocia con cantidades.','conceptual') RETURNING id INTO v_cri_sab3;
   INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
     ('Primaria','Lengua Originaria','HACER','Cuenta elementos del entorno (semillas, piedritas, hojas) utilizando los números en quechua de forma correcta y secuencial.','procedimental') RETURNING id INTO v_cri_hac3;
+  -- Criterios para Contenido 4
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    ('Primaria','Lengua Originaria','SER','Disfruta y valora la tradición oral quechua, escuchando con atención las adivinanzas y canciones que comparten los mayores de la comunidad.','actitudinal') RETURNING id INTO v_cri_ser4;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    ('Primaria','Lengua Originaria','SABER','Reconoce el mensaje de adivinanzas y canciones sencillas en quechua, identificando la respuesta y las palabras clave que la anuncian.','conceptual') RETURNING id INTO v_cri_sab4;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    ('Primaria','Lengua Originaria','HACER','Recita de memoria y canta en quechua adivinanzas y canciones cortas, acompañándolas con gestos, movimiento o dibujos.','procedimental') RETURNING id INTO v_cri_hac4;
 
   -- ============================================================
   -- RECURSOS DIDÁCTICOS
@@ -93,6 +108,7 @@ BEGIN
   v_cris1 := ARRAY[v_cri_ser1, v_cri_sab1, v_cri_hac1];
   v_cris2 := ARRAY[v_cri_ser2, v_cri_sab2, v_cri_hac2];
   v_cris3 := ARRAY[v_cri_ser3, v_cri_sab3, v_cri_hac3];
+  v_cris4 := ARRAY[v_cri_ser4, v_cri_sab4, v_cri_hac4];
 
   -- ============================================================
   -- CONTENIDO 1: Saludos y cortesía en quechua
@@ -178,7 +194,7 @@ BEGIN
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Teoría','Con las láminas de vocabulario, aprendemos: mama (madre), tata (padre), wawa (hermano/a bebé), hatun (grande), uchuy (chico). Para el cuerpo: uma (cabeza), maki (mano), ñawi (ojo), chaki (pie). Repetimos en coro señalando cada parte.','40 min', v_cont2) RETURNING id INTO v_t4;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Producción','Jugamos a ''Simón dice en quechua'': el/la docente dice ''maki hatarichiy'' (levanten las manos), ''ñawita uchuy'' (cierren los ojos). Luego armamos rompecabezas de familia-bodi con palabras en quechua.','80 min', v_cont2) RETURNING id INTO v_pr4;
+    ('Primaria','Lengua Originaria','Producción','Jugamos a ''Simón dice en quechua'': el/la docente dice ''maki hatarichiy'' (levanten las manos), ''ñawita uchuy'' (cierren los ojos). Luego armamos rompecabezas de familia-cuerpo con palabras en quechua.','80 min', v_cont2) RETURNING id INTO v_pr4;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Valoración','Cada niño/a dice una palabra quechua que haya aprendido y señala la parte del cuerpo o persona. Nos felicitamos con ''Allinmi'' (muy bien). Guardamos nuestros trabajos en la carpeta.','30 min', v_cont2) RETURNING id INTO v_v4;
   INSERT INTO public.cat_secuencias_didacticas
@@ -194,9 +210,9 @@ BEGIN
 
   -- Secuencia 2.2 — Enfoque: investigativa
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Práctica','Preguntamos en casa: ¿cómo se dice 'hermano', 'tío', 'abuelo' en quechua? Cada niño/a trae la información. Compartimos en clase y anotamos en el pizarrón lo que descubrimos.','40 min', v_cont2) RETURNING id INTO v_p5;
+    ('Primaria','Lengua Originaria','Práctica','Preguntamos en casa: ¿cómo se dice ''hermano'', ''tío'', ''abuelo'' en quechua? Cada niño/a trae la información. Compartimos en clase y anotamos en el pizarrón lo que descubrimos.','40 min', v_cont2) RETURNING id INTO v_p5;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Teoría','Comparamos lo que trajimos. El/la docente organiza el vocabulario en un cuadro: wawqi (hermano varón), pana (hermana), awicha (abuelo/a), t''ío/tía. Vemos que hay palabras que ya no se usan mucho y otras que sí.','40 min', v_cont2) RETURNING id INTO v_t5;
+    ('Primaria','Lengua Originaria','Teoría','Comparamos lo que trajimos. El/la docente organiza el vocabulario en un cuadro: wawqi (hermano varón), pana (hermana), awicha (abuelo/a), kaka/ipa (tío/tía). Vemos que hay palabras que ya no se usan mucho y otras que sí.','40 min', v_cont2) RETURNING id INTO v_t5;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Producción','Cada niño/a dibuja su árbol familiar y escribe (o intenta) los nombres en quechua de cada miembro. Comentamos: ¿quién se parece a quién? ¿por qué es importante la familia?','80 min', v_cont2) RETURNING id INTO v_pr5;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
@@ -283,13 +299,13 @@ BEGIN
 
   -- Secuencia 3.3 — Enfoque: lúdica
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Práctica','Jugamos a ''la rayuela numérica en quechka'': dibujamos en el piso casillas con los números del 1 al 10 en quechua. Saltamos diciendo el número en voz alta.','40 min', v_cont3) RETURNING id INTO v_p9;
+    ('Primaria','Lengua Originaria','Práctica','Jugamos a ''la rayuela numérica en quechua'': dibujamos en el piso casillas con los números del 1 al 10 en quechua. Saltamos diciendo el número en voz alta.','40 min', v_cont3) RETURNING id INTO v_p9;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Teoría','Cantamos la canción de los números en quechua: ''Huk, iskay, kimsa, tawa...'' con palmas y movimientos. Repetimos hasta memorizar.','40 min', v_cont3) RETURNING id INTO v_t9;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Producción','Jugamos ''Bingo quechua'': cada niño/a tiene un cartón con dibujos. El/la docente saca un número y dice en quechua. Quien tiene la cantidad lo marca. Gritamos ''¡chayan!'' (¡llegó!).','80 min', v_cont3) RETURNING id INTO v_pr9;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Valoración','Revisamos qué aprendimos: ¿hasta qué número contamos en quechka? ¿fue fácil o difícil? Nos despedimos saltando la rayuela una última vez y diciendo los números.','30 min', v_cont3) RETURNING id INTO v_v9;
+    ('Primaria','Lengua Originaria','Valoración','Revisamos qué aprendimos: ¿hasta qué número contamos en quechua? ¿fue fácil o difícil? Nos despedimos saltando la rayuela una última vez y diciendo los números.','30 min', v_cont3) RETURNING id INTO v_v9;
   INSERT INTO public.cat_secuencias_didacticas
     (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
      requiere_salir_aula, fuera_aula_descripcion,
@@ -328,7 +344,7 @@ BEGIN
     'Escucha y producción de adivinanzas sencillas en quechua con apoyo visual.',
     'cultural', 4, 'tecnologicos', 'bs_0_10', 3,
     false, NULL,
-    v_p10, v_t10, v_pr10, v_v10, v_recs, v_cris1);
+    v_p10, v_t10, v_pr10, v_v10, v_recs, v_cris4);
 
   -- Secuencia 4.2 — Enfoque: lúdica
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
@@ -348,7 +364,7 @@ BEGIN
     'Memorización y dramatización de una canción tradicional en quechua.',
     'ludica', 4, 'basicos', 'bs_0_10', 3,
     false, NULL,
-    v_p11, v_t11, v_pr11, v_v11, v_recs, v_cris1);
+    v_p11, v_t11, v_pr11, v_v11, v_recs, v_cris4);
 
   -- Secuencia 4.3 — Enfoque: productiva
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
@@ -356,7 +372,7 @@ BEGIN
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Teoría','Reflexionamos: ¿para qué sirven las adivinanzas y canciones en nuestra cultura? El/la docente explica que son formas de enseñar a los niños sobre la naturaleza y los valores.','40 min', v_cont4) RETURNING id INTO v_t12;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Producción','Preparamos un pequeño ''festival del saber oral'': organizamos un escenario con los dibujos, elegimos quién canta y quién dice la adivinancia. Invitamos a padres/madres si es posible.','80 min', v_cont4) RETURNING id INTO v_pr12;
+    ('Primaria','Lengua Originaria','Producción','Preparamos un pequeño ''festival del saber oral'': organizamos un escenario con los dibujos, elegimos quién canta y quién dice la adivinanza. Invitamos a padres/madres si es posible.','80 min', v_cont4) RETURNING id INTO v_pr12;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Valoración','Realizamos el festival. Al final, cada niño/a dice una palabra en quechua que haya aprendido. Nos llevamos el diploma ''¡Allin yachakuq!'' (¡buen estudiante!).','30 min', v_cont4) RETURNING id INTO v_v12;
   INSERT INTO public.cat_secuencias_didacticas
@@ -368,6 +384,6 @@ BEGIN
     'Preparación y ejecución de un festival comunitario con lo aprendido.',
     'productiva', 4, 'basicos', 'bs_10_30', 3,
     false, NULL,
-    v_p12, v_t12, v_pr12, v_v12, v_recs, v_cris1);
+    v_p12, v_t12, v_pr12, v_v12, v_recs, v_cris4);
 
 END $seed$;

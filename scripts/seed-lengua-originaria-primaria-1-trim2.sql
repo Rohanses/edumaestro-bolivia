@@ -7,6 +7,7 @@ DECLARE
   v_cri_ser1 uuid; v_cri_sab1 uuid; v_cri_hac1 uuid;
   v_cri_ser2 uuid; v_cri_sab2 uuid; v_cri_hac2 uuid;
   v_cri_ser3 uuid; v_cri_sab3 uuid; v_cri_hac3 uuid;
+  v_cri_ser4 uuid; v_cri_sab4 uuid; v_cri_hac4 uuid;
   v_rec1 uuid; v_rec2 uuid; v_rec3 uuid; v_rec4 uuid; v_rec5 uuid; v_rec6 uuid; v_rec7 uuid;
   v_cont1 uuid; v_cont2 uuid; v_cont3 uuid; v_cont4 uuid;
   v_p1 uuid; v_t1 uuid; v_pr1 uuid; v_v1 uuid;
@@ -22,8 +23,15 @@ DECLARE
   v_p11 uuid; v_t11 uuid; v_pr11 uuid; v_v11 uuid;
   v_p12 uuid; v_t12 uuid; v_pr12 uuid; v_v12 uuid;
   v_recs uuid[];
-  v_cris1 uuid[]; v_cris2 uuid[]; v_cris3 uuid[];
+  v_cris1 uuid[]; v_cris2 uuid[]; v_cris3 uuid[]; v_cris4 uuid[];
 BEGIN
+  -- Guarda anti-duplicado: este seed NO es idempotente (son INSERTs planos).
+  -- Si el trimestre ya está sembrado, aborta en vez de duplicar el catálogo.
+  IF EXISTS (SELECT 1 FROM public.cat_contenidos
+              WHERE nivel = 'Primaria' AND area = 'Lengua Originaria'
+                AND grado = '1°' AND trimestre = 2) THEN
+    RAISE EXCEPTION 'Lengua Originaria · Primaria 1° · T2 ya está cargado; no se vuelve a sembrar.';
+  END IF;
   -- ============================================================
   -- OBJETIVOS HOLÍSTICOS
   -- ============================================================
@@ -50,7 +58,7 @@ BEGIN
   INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
     ('Primaria','Lengua Originaria','SER','Muestra interés y respeto por conocer los nombres de alimentos, animales y plantas en quechua, participando activamente en las actividades propuestas.','actitudinal') RETURNING id INTO v_cri_ser1;
   INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
-    ('Primaria','Lengua Originaria','SABER','Identifica y nombra en quechua alimentos (sara, papa, quwi), animales (allku, waka, uwija) y plantas (wayta, ch'uxña) del entorno local.','conceptual') RETURNING id INTO v_cri_sab1;
+    ('Primaria','Lengua Originaria','SABER','Identifica y nombra en quechua alimentos (sara, papa, quwi), animales (allku, waka, uwija) y plantas (wayta, ch''uxña) del entorno local.','conceptual') RETURNING id INTO v_cri_sab1;
   INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
     ('Primaria','Lengua Originaria','HACER','Describe oralmente en quechua los alimentos y animales que conoce, utilizando oraciones simples y vocabulario aprendido.','procedimental') RETURNING id INTO v_cri_hac1;
   INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
@@ -65,6 +73,13 @@ BEGIN
     ('Primaria','Lengua Originaria','SABER','Identifica expresiones de preferencia en quechua: munani (me gusta), manam munanichu (no me gusta), allinmi (está bueno).','conceptual') RETURNING id INTO v_cri_sab3;
   INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
     ('Primaria','Lengua Originaria','HACER','Utiliza las expresiones de gusto y preferencia en quechua en diálogos sencillos con sus compañeros y familiares.','procedimental') RETURNING id INTO v_cri_hac3;
+  -- Criterios para Contenido 4
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    ('Primaria','Lengua Originaria','SER','Asume una actitud de respeto y reciprocidad hacia la Madre Tierra, cuidando las plantas, el agua y el entorno de la escuela.','actitudinal') RETURNING id INTO v_cri_ser4;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    ('Primaria','Lengua Originaria','SABER','Identifica en quechua el vocabulario y las expresiones referidas a la naturaleza y su cuidado (Pachamama, yaku, sach''a, waqaychay).','conceptual') RETURNING id INTO v_cri_sab4;
+  INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido) VALUES
+    ('Primaria','Lengua Originaria','HACER','Expresa en quechua acciones concretas de cuidado del entorno mientras las realiza, y las representa en carteles o dibujos.','procedimental') RETURNING id INTO v_cri_hac4;
 
   -- ============================================================
   -- RECURSOS DIDÁCTICOS
@@ -88,6 +103,7 @@ BEGIN
   v_cris1 := ARRAY[v_cri_ser1, v_cri_sab1, v_cri_hac1];
   v_cris2 := ARRAY[v_cri_ser2, v_cri_sab2, v_cri_hac2];
   v_cris3 := ARRAY[v_cri_ser3, v_cri_sab3, v_cri_hac3];
+  v_cris4 := ARRAY[v_cri_ser4, v_cri_sab4, v_cri_hac4];
 
   -- ============================================================
   -- CONTENIDO 1: Alimentos, animales y plantas en quechua
@@ -309,7 +325,7 @@ BEGIN
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Práctica','Salimos al patio y observamos la tierra, las plantas, el agua. Tocamos la tierra con las manos y decimos ''Pachamama'' (Madre Tierra). El docente cuenta por qué la cuidamos.','40 min', v_cont4) RETURNING id INTO v_p10;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Teoría','Aprendemos expresiones: Pachamama (Madre Tierra), yaku (agua), wayta (flor), sach'a (árbol), inti (sol), killa (luna). Reflexionamos: ¿cómo cuidamos la Pachamama?','40 min', v_cont4) RETURNING id INTO v_t10;
+    ('Primaria','Lengua Originaria','Teoría','Aprendemos expresiones: Pachamama (Madre Tierra), yaku (agua), wayta (flor), sach''a (árbol), inti (sol), killa (luna). Reflexionamos: ¿cómo cuidamos la Pachamama?','40 min', v_cont4) RETURNING id INTO v_t10;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Producción','Escribimos (o copiamos) una promesa a la Pachamama en quechua: ''Yakuta waqaychasaq'' (Cuidaré el agua). La dibujamos y la ponemos en un mural.','80 min', v_cont4) RETURNING id INTO v_pr10;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
@@ -323,15 +339,15 @@ BEGIN
     'Reflexión cultural y producción de promesas de cuidado de la naturaleza.',
     'cultural', 4, 'naturales', 'bs_0_10', 6,
     true, 'Patio escolar para observar y tocar la tierra.',
-    v_p10, v_t10, v_pr10, v_v10, v_recs, v_cris3);
+    v_p10, v_t10, v_pr10, v_v10, v_recs, v_cris4);
 
   -- Secuencia 4.2 — Enfoque: productiva
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Práctica','Recordamos las palabras de la naturaleza. Salimos al patio a observar: ¿qué vemos? ¿plantas, agua, basura?','40 min', v_cont4) RETURNING id INTO v_p11;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Teoría','Dialogamos: ¿cómo está nuestra escuela? ¿Hay basura? ¿las plantas están cuidadas? Aprendemos: ''ch'uya'' (limpio), ''qhill'' (sucio), ''waqaychay'' (cuidar).','40 min', v_cont4) RETURNING id INTO v_t11;
+    ('Primaria','Lengua Originaria','Teoría','Dialogamos: ¿cómo está nuestra escuela? ¿Hay basura? ¿las plantas están cuidadas? Aprendemos: ''ch''uya'' (limpio), ''qhilli'' (sucio), ''waqaychay'' (cuidar).','40 min', v_cont4) RETURNING id INTO v_t11;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Producción','¡Acción! Limpiamos el patio y regamos las plantas mientras decimos en quechua lo que hacemos. ''Ch'uyanchispa waqaychay'' (cuidemos limpiando). Hacemos carteles de cuidado.','80 min', v_cont4) RETURNING id INTO v_pr11;
+    ('Primaria','Lengua Originaria','Producción','¡Acción! Limpiamos el patio y regamos las plantas mientras decimos en quechua lo que hacemos. ''Ch''uyanchispa waqaychay'' (cuidemos limpiando). Hacemos carteles de cuidado.','80 min', v_cont4) RETURNING id INTO v_pr11;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Valoración','Vemos el patio limpio. ¿Cómo nos sentimos? Decimos ''Sulpayki, Pachamama'' (Gracias, Madre Tierra). Nos llevamos el compromiso a casa.','30 min', v_cont4) RETURNING id INTO v_v11;
   INSERT INTO public.cat_secuencias_didacticas
@@ -343,7 +359,7 @@ BEGIN
     'Acción concreta de limpieza y cuidado con expresiones en quechua.',
     'productiva', 4, 'basicos', 'bs_0_10', 6,
     true, 'Limpieza del patio escolar y regado de plantas.',
-    v_p11, v_t11, v_pr11, v_v11, v_recs, v_cris3);
+    v_p11, v_t11, v_pr11, v_v11, v_recs, v_cris4);
 
   -- Secuencia 4.3 — Enfoque: lúdica
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
@@ -363,6 +379,6 @@ BEGIN
     'Canción, juego de repetición y cierre comunitario del trimestre.',
     'ludica', 4, 'naturales', 'bs_0_10', 6,
     false, NULL,
-    v_p12, v_t12, v_pr12, v_v12, v_recs, v_cris3);
+    v_p12, v_t12, v_pr12, v_v12, v_recs, v_cris4);
 
 END $seed$;
