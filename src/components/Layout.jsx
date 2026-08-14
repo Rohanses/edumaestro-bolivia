@@ -5,7 +5,7 @@ import Logo from './Logo.jsx'
 import Badge from './ui/Badge.jsx'
 import { Avatar } from './FotoPerfil.jsx'
 import LegalFooter from './LegalFooter.jsx'
-import BotonWhatsAppFlotante from './BotonWhatsAppFlotante.jsx'
+import BotonesFlotantes from './BotonesFlotantes.jsx'
 import { creditosDe, esIlimitado } from '../lib/planes.js'
 
 // `movil: true` = va en la barra inferior del móvil (máx. 4 + el botón «Más»).
@@ -233,7 +233,7 @@ export default function Layout() {
         )}
       </nav>
 
-      <BotonWhatsAppFlotante />
+      <BotonesFlotantes />
     </div>
   )
 }
