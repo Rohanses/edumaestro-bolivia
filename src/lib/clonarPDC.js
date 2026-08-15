@@ -60,7 +60,6 @@ export function clonarPDCComoBorrador(pdcGuardado) {
                 .split('\n')
                 .filter(Boolean)
                 .map((titulo) => ({ titulo })),
-              recursosTransversales: [],
             }
           : null,
         periodos: s.periodos ? Number(s.periodos) : null,

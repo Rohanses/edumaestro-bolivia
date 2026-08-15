@@ -54,7 +54,7 @@ export async function autoCompletarAreaEspecial({ area, grado, trimestre, eje = 
   const [recRes, critRes] = await Promise.all([
     supabase
       .from('cat_recursos_didacticos')
-      .select('titulo, autor')
+      .select('titulo')
       .eq('nivel', 'Especial')
       .eq('area', area)
       .neq('tipo', 'texto')
@@ -65,9 +65,7 @@ export async function autoCompletarAreaEspecial({ area, grado, trimestre, eje = 
       .eq('nivel', 'Especial')
       .eq('area', area),
   ])
-  const materiales = (recRes.data ?? [])
-    .map((r) => (r.autor ? `${r.titulo} (${r.autor})` : r.titulo))
-    .join('\n')
+  const materiales = (recRes.data ?? []).map((r) => r.titulo).join('\n')
   const criteriosRaw = critRes.data ?? []
   const porDim = (dim, max) =>
     criteriosRaw

@@ -6,7 +6,10 @@ import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
  * ({ area, objetivoAprendizaje, semanas:[{contenido, momentos, recursos, periodos}], criterios }).
  *
  * Los recursos de cada semana se DERIVAN de los momentos de la secuencia
- * (coherencia recurso↔momento); los transversales van aparte, una sola vez.
+ * (coherencia recurso↔momento): son los materiales que el maestro va a usar en
+ * la clase. NO se listan los textos del Ministerio (texto de aprendizaje,
+ * prontuario, cuaderno de trabajo): antes se anteponían a todas las semanas de
+ * todos los PDC y convertían la columna en una bibliografía.
  */
 /**
  * Aplana UNA semana del editor ({ contenido, secuencia, periodos }) al texto que
@@ -16,9 +19,7 @@ import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
 export function semanaAFormato(s) {
   const sec = s?.secuencia
   if (!sec) return { contenido: '', momentos: '', recursos: '', periodos: '' }
-  const recursosTexto = recursosDeSemana(sec).map(formatearRecurso).join('\n')
-  const transversales = (sec.recursosTransversales ?? []).map(formatearRecurso).join('\n')
-  const recursos = [transversales, recursosTexto].filter(Boolean).join('\n')
+  const recursos = recursosDeSemana(sec).map(formatearRecurso).join('\n')
   const momentos = [
     sec.practica?.texto,
     sec.teoria?.texto,

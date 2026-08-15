@@ -34,17 +34,18 @@ const mejorSecuencia = async (contenidoId) => {
 }
 
 // Materiales del área para el bloque de recursos (mismo criterio que el PDC
-// regular: banco por nivel+área, sin los de tipo 'texto').
+// regular: banco por nivel+área, sin los de tipo 'texto' y sin citar al autor —
+// la columna lista materiales de la clase, no bibliografía).
 async function materialesArea(area) {
   const { data, error } = await supabase
     .from('cat_recursos_didacticos')
-    .select('titulo, autor')
+    .select('titulo')
     .eq('nivel', NIVEL_CATALOGO)
     .eq('area', area)
     .neq('tipo', 'texto')
     .limit(10)
   if (error) return []
-  return (data ?? []).map((r) => (r.autor ? `${r.titulo} (${r.autor})` : r.titulo))
+  return (data ?? []).map((r) => r.titulo)
 }
 
 /**

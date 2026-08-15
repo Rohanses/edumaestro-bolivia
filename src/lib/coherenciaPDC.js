@@ -5,11 +5,28 @@
  * formativo y que el documento sea coherente con la RM N°0001/2026.
  */
 
-/** "Texto de Pitágoras — Autor (2020)" a partir de un recurso del catálogo. */
+/**
+ * Nombre del recurso tal como va en la columna Recursos: SOLO el título.
+ *
+ * Antes se imprimía "Balón — Ministerio de Educación (2024)". Esa cita hacía
+ * que la columna se leyera como bibliografía y no como la lista de materiales
+ * que el maestro va a usar en los momentos, que es lo que pide el formato.
+ */
 export function formatearRecurso(r) {
-  if (!r) return ''
-  const cita = r.autor ? ` — ${r.autor}${r.anio ? ` (${r.anio})` : ''}` : ''
-  return `${r.titulo}${cita}`
+  return r ? `${r.titulo}` : ''
+}
+
+/**
+ * Un recurso es "material de aula" si el maestro lo usa durante los momentos:
+ * material concreto, juegos, recursos naturales, audios y videos. Se excluyen
+ * los de tipo 'texto' (cartillas, cuadernos y libros del Ministerio): no son
+ * material que se manipule en la clase y no van en esta columna.
+ *
+ * Los recursos sin `tipo` se conservan: vienen de seeds antiguos y filtrarlos
+ * vaciaría la columna en los PDC que dependen de ellos.
+ */
+export function esMaterialDeAula(r) {
+  return Boolean(r) && r.tipo !== 'texto'
 }
 
 /**
@@ -30,8 +47,9 @@ export function recursosDeSemana(secuencia) {
   const base = porMomento.length > 0 ? porMomento : (secuencia.recursos ?? [])
   const vistos = new Set()
   return base.filter((r) => {
-    const clave = r?.id ?? formatearRecurso(r)
-    if (!r || vistos.has(clave)) return false
+    if (!esMaterialDeAula(r)) return false
+    const clave = r.id ?? formatearRecurso(r)
+    if (vistos.has(clave)) return false
     vistos.add(clave)
     return true
   })
