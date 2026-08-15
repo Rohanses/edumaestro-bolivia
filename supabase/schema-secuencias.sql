@@ -10,8 +10,11 @@ CREATE TABLE IF NOT EXISTS public.cat_secuencias_didacticas (
   contenido_id             uuid NOT NULL REFERENCES public.cat_contenidos(id) ON DELETE CASCADE,
   titulo                   text NOT NULL,                                    -- "Tienda escolar comunitaria"
   descripcion_corta        text DEFAULT '',                                  -- mostrada en la card
+  -- OJO: 'material_concreto' se reemplazó por 'creativa'. Los seis valores de
+  -- aquí deben coincidir con src/constants/enfoques.js: un enfoque que no esté
+  -- en ese archivo entra a la base pero sale sin etiqueta ni color en la app.
   enfoque                  text NOT NULL CHECK (enfoque IN (
-                             'ludica','material_concreto','investigativa',
+                             'ludica','investigativa','creativa',
                              'cultural','productiva','integrada')),
   duracion_periodos        smallint NOT NULL DEFAULT 4,                      -- 2 | 4 | 6
   materiales_nivel         text NOT NULL DEFAULT 'basicos' CHECK (materiales_nivel IN (

@@ -130,7 +130,7 @@ BEGIN
   VALUES (v_cont1,
     'Formamos y copiamos palabras en quechua',
     'Uso de cartones del abecedario para formar palabras y copiar en cuaderno.',
-    'material_concreto', 4, 'basicos', 'bs_10_30', 9,
+    'ludica', 4, 'basicos', 'bs_10_30', 9,
     false, NULL,
     v_p1, v_t1, v_pr1, v_v1, v_recs, v_cris1);
 

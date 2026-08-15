@@ -152,7 +152,7 @@ BEGIN
   VALUES (v_cont1,
     'Describimos objetos con colores en quechua',
     'Clasificación sensorial y formación de frases con colores.',
-    'material_concreto', 4, 'naturales', 'bs_0_10', 3,
+    'investigativa', 4, 'naturales', 'bs_0_10', 3,
     false, NULL,
     v_p2, v_t2, v_pr2, v_v2, v_recs, v_cris1);
 
@@ -201,7 +201,7 @@ BEGIN
   VALUES (v_cont2,
     'Formamos oraciones con tarjetas',
     'Análisis de estructura oracional y producción con tarjetas de palabras.',
-    'material_concreto', 4, 'basicos', 'bs_0_10', 3,
+    'investigativa', 4, 'basicos', 'bs_0_10', 3,
     false, NULL,
     v_p4, v_t4, v_pr4, v_v4, v_recs, v_cris2);
 

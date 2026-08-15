@@ -130,7 +130,7 @@ BEGIN
   VALUES (v_cont1,
     'Escribimos un día en la comunidad',
     'Análisis de texto modelo y producción narrativa de 10-12 líneas.',
-    'material_concreto', 4, 'basicos', 'bs_0_10', 9,
+    'productiva', 4, 'basicos', 'bs_0_10', 9,
     false, NULL,
     v_p1, v_t1, v_pr1, v_v1, v_recs, v_cris1);
 
@@ -288,7 +288,7 @@ BEGIN
   VALUES (v_cont3,
     'Respondemos preguntas en quechua',
     'Lectura silenciosa, preguntas de comprensión e invención de preguntas.',
-    'material_concreto', 4, 'basicos', 'bs_0_10', 9,
+    'investigativa', 4, 'basicos', 'bs_0_10', 9,
     false, NULL,
     v_p8, v_t8, v_pr8, v_v8, v_recs, v_cris3);
 

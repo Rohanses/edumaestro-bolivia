@@ -130,7 +130,7 @@ BEGIN
   VALUES (v_cont1,
     'Nombramos el cuerpo con el muñeco',
     'Identificación de partes del cuerpo con material concreto y dibujo etiquetado.',
-    'material_concreto', 4, 'basicos', 'bs_10_30', 6,
+    'ludica', 4, 'basicos', 'bs_10_30', 6,
     false, NULL,
     v_p1, v_t1, v_pr1, v_v1, v_recs, v_cris1);
 
