@@ -204,7 +204,7 @@ BEGIN
   VALUES (v_cont2,
     'Señalamos y nombramos en quechua',
     'Identificación de familia y cuerpo mediante láminas, fotos y juego de órdenes.',
-    'material_concreto', 4, 'basicos', 'bs_0_10', 3,
+    'ludica', 4, 'basicos', 'bs_0_10', 3,
     false, NULL,
     v_p4, v_t4, v_pr4, v_v4, v_recs, v_cris2);
 
@@ -273,7 +273,7 @@ BEGIN
   VALUES (v_cont3,
     'Contamos con semillas y piedritas',
     'Aprendizaje numérico manipulando material concreto del entorno y juego de mercado.',
-    'material_concreto', 4, 'naturales', 'bs_0_10', 3,
+    'ludica', 4, 'naturales', 'bs_0_10', 3,
     true, 'Salida al patio escolar para recolección de semillas y piedritas.',
     v_p7, v_t7, v_pr7, v_v7, v_recs, v_cris3);
 

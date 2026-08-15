@@ -130,7 +130,7 @@ BEGIN
   VALUES (v_cont1,
     'Conocemos los alimentos en quechua',
     'Exploración sensorial de alimentos reales y clasificación con vocabulario en quechua.',
-    'material_concreto', 4, 'naturales', 'bs_10_30', 6,
+    'investigativa', 4, 'naturales', 'bs_10_30', 6,
     false, NULL,
     v_p1, v_t1, v_pr1, v_v1, v_recs, v_cris1);
 
@@ -268,7 +268,7 @@ BEGIN
   VALUES (v_cont3,
     'Expresamos lo que nos gusta',
     'Uso de munani/manam munanichu con dados de conversación y tarjetas.',
-    'material_concreto', 4, 'basicos', 'bs_0_10', 6,
+    'ludica', 4, 'basicos', 'bs_0_10', 6,
     false, NULL,
     v_p7, v_t7, v_pr7, v_v7, v_recs, v_cris3);
 
