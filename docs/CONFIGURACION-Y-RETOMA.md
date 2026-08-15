@@ -156,6 +156,32 @@ archivos no llegaban al docroot servido.
 ---
 
 ## 6. 📝 Pendientes / decisiones abiertas
+
+### ⏸️ EN PAUSA (2026-08-15) — Lengua Originaria: faltan 2 seeds
+**Cargado en producción:** Primaria 1° T1, T2, T3 y 2° T1 (4 contenidos, 12
+secuencias y 48 momentos cada uno, verificados).
+**Falta:** `scripts/seed-lengua-originaria-primaria-2-trim2.sql` y `-2-trim3.sql`.
+Cada seed trae guarda anti-duplicado, así que re-ejecutar es inofensivo: los ya
+cargados se saltan solos. Dos vías:
+- `.\scripts\cargar-seeds-lengua-originaria.ps1` (pide el token de forma segura).
+- El conector MCP de Supabase, si está encendido en el chat.
+⚠️ Al verificar, **recursos dará 51 y no 44**: la base ya tenía 7 recursos de esa
+área de otro seed. Los demás contadores sí cuadran exactos.
+
+### ⚠️ Deriva repo↔base detectada (2026-08-15)
+`schema-secuencias.sql` decía `material_concreto` como enfoque, pero la base ya
+lo había reemplazado por `creativa`. La app sólo conoce los seis de
+`src/constants/enfoques.js`; un enfoque fuera de esa lista entra a la base pero
+**sale sin etiqueta ni color** en pantalla. Ya corregido, pero conviene cotejar
+el resto de `supabase/*.sql` contra la base antes de fiarse de ellos.
+
+### Revisión del quechua (pendiente, decidido posponer)
+El vocabulario quechua del catálogo de Lengua Originaria **no lo ha revisado un
+hablante nativo**. Ya se corrigieron invenciones (`Pocem`, `qhill`, glosas
+cambiadas). Quedan sin tocar a propósito: `ñawichi (gato - adaptación)` en 1° T2,
+y en 2° T1 la glosa rota `waqaychay (cuchiy)` más la inconsistencia
+`q'illay (sucio)` vs `qhilli (sucio)` de 1° T2.
+
 - **Consistencia con la RM 0001/2026** (análisis 2026-07-05; la app está fuertemente alineada —
   ponderación, estructura del PDC, sin PSP, adaptaciones ✓). Quedan por aplicar:
   1) *Celular en aula (Art. 45)*: reformular a "computadora" 2 momentos de Práctica en
