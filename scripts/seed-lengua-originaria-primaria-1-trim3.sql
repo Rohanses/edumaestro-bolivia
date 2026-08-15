@@ -140,7 +140,7 @@ BEGIN
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Teoría','Reflexionamos: ¿qué pasó? ¿se perdió alguna letra? Practicamos las palabras más difíciles. El docente muestra cómo se escribe correctamente.','40 min', v_cont1) RETURNING id INTO v_t2;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Producción','Jugamos ''bingo de letras en quechua'': cada niño/a tiene un cartón con letras. El docente dice una palabra y marcaos las letras que la componen. Gritamos ''¡qillqay!'' (¡escribe!).','80 min', v_cont1) RETURNING id INTO v_pr2;
+    ('Primaria','Lengua Originaria','Producción','Jugamos ''bingo de letras en quechua'': cada niño/a tiene un cartón con letras. El docente dice una palabra y marcamos las letras que la componen. Gritamos ''¡qillqay!'' (¡escribe!).','80 min', v_cont1) RETURNING id INTO v_pr2;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Valoración','Compartimos lo aprendido: ¿qué palabras sabemos escribir ya? Nos aplaudimos. El cuaderno viaja a casa para practicar.','30 min', v_cont1) RETURNING id INTO v_v2;
   INSERT INTO public.cat_secuencias_didacticas
@@ -191,7 +191,7 @@ BEGIN
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Producción','En parejas, practicamos el diálogo: nos saludamos, preguntamos nombre y de dónde somos, respondemos. Luego cambiamos de pareja.','80 min', v_cont2) RETURNING id INTO v_pr4;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Valoración','Algunos parejas presentan su diálogo al curso. Nos aplaudimos. Comentamos qué fue fácil y qué fue difícil.','30 min', v_cont2) RETURNING id INTO v_v4;
+    ('Primaria','Lengua Originaria','Valoración','Algunas parejas presentan su diálogo al curso. Nos aplaudimos. Comentamos qué fue fácil y qué fue difícil.','30 min', v_cont2) RETURNING id INTO v_v4;
   INSERT INTO public.cat_secuencias_didacticas
     (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
      requiere_salir_aula, fuera_aula_descripcion,
