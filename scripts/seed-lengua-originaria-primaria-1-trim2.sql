@@ -91,7 +91,7 @@ BEGIN
   INSERT INTO public.cat_recursos_didacticos (area, nivel, tipo, titulo, descripcion, autor, anio) VALUES
     ('Lengua Originaria','Primaria','material','Rompecabezas de animales y alimentos','Rompecabezas grandes con piezas de cartón que asocian imagen-animal con palabra en quechua.','Elaboración docente',2025) RETURNING id INTO v_rec3;
   INSERT INTO public.cat_recursos_didacticos (area, nivel, tipo, titulo, descripcion, autor, anio) VALUES
-    ('Lengua Originaria','Primaria','juego','Dado de conversación en quechua','Dado gigado con imágenes que sirven para que los niños expresen gustos y preferencias en quechua.','Material autoconstruido',2025) RETURNING id INTO v_rec4;
+    ('Lengua Originaria','Primaria','juego','Dado de conversación en quechua','Dado gigante con imágenes que sirven para que los niños expresen gustos y preferencias en quechua.','Material autoconstruido',2025) RETURNING id INTO v_rec4;
   INSERT INTO public.cat_recursos_didacticos (area, nivel, tipo, titulo, descripcion, autor, anio) VALUES
     ('Lengua Originaria','Primaria','recurso_natural','Muestras de alimentos del entorno local','Alimentos reales o réplicas (maíz, papa, quinua, chuño) traídos por los niños para trabajar vocabulario.','Comunidad escolar',2025) RETURNING id INTO v_rec5;
   INSERT INTO public.cat_recursos_didacticos (area, nivel, tipo, titulo, descripcion, autor, anio) VALUES
@@ -369,7 +369,7 @@ BEGIN
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Producción','Jugamos ''La Pachamama nos regala'': en círculo, cada niño/a dice algo que la tierra nos da, en quechua: ''Inti'' (sol), ''yaku'' (agua), ''sara'' (maíz). El que repite pierde.','80 min', v_cont4) RETURNING id INTO v_pr12;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Valoración','Cerramos el trimestre con un ''pachamanca simbólico'': compartimos lo que trajimos y damos gracias en quechua. Nos abrazamos como comunidad.','30 min', v_cont4) RETURNING id INTO v_v12;
+    ('Primaria','Lengua Originaria','Valoración','Cerramos el trimestre con un ''pachamanca simbólica'': compartimos lo que trajimos y damos gracias en quechua. Nos abrazamos como comunidad.','30 min', v_cont4) RETURNING id INTO v_v12;
   INSERT INTO public.cat_secuencias_didacticas
     (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos, materiales_nivel, costo_aprox, estacion_mes_sugerido,
      requiere_salir_aula, fuera_aula_descripcion,
