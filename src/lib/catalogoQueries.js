@@ -147,15 +147,6 @@ export async function fetchRecursosPorIds(ids) {
   return data ?? []
 }
 
-export async function fetchRecursosTransversales() {
-  const { data, error } = await supabase
-    .from('cat_recursos_transversales')
-    .select('id, titulo, descripcion, autor, anio')
-    .order('orden', { ascending: true })
-  if (error) throw error
-  return data ?? []
-}
-
 /**
  * Banco de adaptaciones curriculares precargadas (genérico por tipo de NEE).
  * Sin filtros trae todo el banco (~36 filas); con tipo_nee/ambito filtra.
@@ -210,9 +201,9 @@ export async function fetchSecuenciasPorContenidos(contenidoIds) {
 
 /**
  * Ensambla una lista de secuencias con sus momentos, criterios y recursos
- * resueltos, usando SOLO 4 consultas en total (momentos, criterios, recursos y
- * transversales) sin importar cuántas secuencias sean — en vez de 4 por cada
- * una. Cada resultado tiene la misma forma que devuelve `fetchSecuenciaCompleta`.
+ * resueltos, usando SOLO 3 consultas en total (momentos, criterios y recursos)
+ * sin importar cuántas secuencias sean — en vez de 3 por cada una. Cada
+ * resultado tiene la misma forma que devuelve `fetchSecuenciaCompleta`.
  */
 export async function fetchSecuenciasCompletas(secuencias) {
   const lista = (secuencias ?? []).filter(Boolean)
@@ -227,10 +218,9 @@ export async function fetchSecuenciasCompletas(secuencias) {
   const criteriosIds = lista.flatMap((s) => s.criterios_sugeridos ?? [])
 
   // Momentos y criterios de TODAS las secuencias en una consulta cada uno.
-  const [momentosRaw, criteriosRaw, transversales] = await Promise.all([
+  const [momentosRaw, criteriosRaw] = await Promise.all([
     fetchMomentosPorIds(momentosIds),
     fetchCriteriosPorIds(criteriosIds),
-    fetchRecursosTransversales(),
   ])
   const mapaMomento = new Map(momentosRaw.map((m) => [m.id, m]))
   const mapaCriterio = new Map(criteriosRaw.map((c) => [c.id, c]))
@@ -260,7 +250,6 @@ export async function fetchSecuenciasCompletas(secuencias) {
       .map((id) => mapaCriterio.get(id))
       .filter(Boolean),
     recursos: resolver(secuencia.recursos_sugeridos),
-    recursosTransversales: transversales,
   }))
 }
 
@@ -286,10 +275,11 @@ function seleccionarMejores(todas, cantidad) {
 
 /**
  * Materiales del área (conos, colchonetas, material concreto, etc.) desde el
- * banco `cat_recursos_didacticos`. Se excluyen los de tipo 'texto' porque el
- * texto del Ministerio ya va como recurso transversal. Como los momentos/
- * secuencias no traen materiales enganchados, el autocompletado los toma del
- * banco por (nivel, área) y los reparte entre las semanas.
+ * banco `cat_recursos_didacticos`. Se excluyen los de tipo 'texto' (cartillas y
+ * libros del Ministerio): la columna Recursos lista lo que se usa en los
+ * momentos, no bibliografía. Como los momentos/secuencias no traen materiales
+ * enganchados, el autocompletado los toma del banco por (nivel, área) y los
+ * reparte entre las semanas.
  */
 async function fetchMaterialesArea(nivel, area) {
   const { data, error } = await supabase
@@ -359,7 +349,6 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts) {
         valoracion: momento('Valoración', idx),
         criterios,
         recursos: [],
-        recursosTransversales: [],
         duracion_periodos: null,
       })
       idx++

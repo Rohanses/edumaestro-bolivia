@@ -1,18 +1,47 @@
 import { describe, it, expect } from 'vitest'
-import { recursosDeSemana, validarCoherenciaArea, formatearRecurso } from './coherenciaPDC.js'
+import {
+  recursosDeSemana,
+  validarCoherenciaArea,
+  formatearRecurso,
+  esMaterialDeAula,
+} from './coherenciaPDC.js'
 
-const recA = { id: 'a', titulo: 'Balón', autor: 'X', anio: 2020 }
-const recB = { id: 'b', titulo: 'Video atletismo', url: 'http://x' }
+const recA = { id: 'a', titulo: 'Balón', autor: 'X', anio: 2020, tipo: 'material' }
+const recB = { id: 'b', titulo: 'Video atletismo', url: 'http://x', tipo: 'video' }
+const recTexto = {
+  id: 't',
+  titulo: 'Texto de aprendizaje',
+  autor: 'Ministerio de Educación',
+  anio: 2025,
+  tipo: 'texto',
+}
 
 describe('formatearRecurso', () => {
-  it('incluye autor y año cuando existen', () => {
-    expect(formatearRecurso(recA)).toBe('Balón — X (2020)')
+  it('imprime solo el título, sin la cita del autor', () => {
+    expect(formatearRecurso(recA)).toBe('Balón')
   })
-  it('omite la cita cuando no hay autor', () => {
+  it('imprime el título cuando no hay autor', () => {
     expect(formatearRecurso(recB)).toBe('Video atletismo')
   })
   it('tolera recurso nulo', () => {
     expect(formatearRecurso(null)).toBe('')
+  })
+})
+
+describe('esMaterialDeAula', () => {
+  it('excluye los textos del Ministerio', () => {
+    expect(esMaterialDeAula(recTexto)).toBe(false)
+  })
+  it('acepta material, audios y videos', () => {
+    expect(esMaterialDeAula(recA)).toBe(true)
+    expect(esMaterialDeAula(recB)).toBe(true)
+    expect(esMaterialDeAula({ titulo: 'Audio', tipo: 'digital' })).toBe(true)
+  })
+  it('conserva los recursos sin tipo (seeds antiguos y PDC clonados)', () => {
+    expect(esMaterialDeAula({ titulo: 'Aguayo' })).toBe(true)
+  })
+  it('rechaza nulos', () => {
+    expect(esMaterialDeAula(null)).toBe(false)
   })
 })
 
@@ -41,6 +70,17 @@ describe('recursosDeSemana', () => {
 
   it('devuelve [] para secuencia nula', () => {
     expect(recursosDeSemana(null)).toEqual([])
+  })
+
+  it('descarta los textos del Ministerio que traiga un momento', () => {
+    const sec = {
+      practica: { recursos: [recTexto, recA] },
+      teoria: null,
+      produccion: null,
+      valoracion: null,
+      recursos: [],
+    }
+    expect(recursosDeSemana(sec).map((r) => r.id)).toEqual(['a'])
   })
 })
 
