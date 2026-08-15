@@ -34,7 +34,10 @@
 [CmdletBinding()]
 param(
   [switch]$SoloVerificar,
-  [string]$Ref = 'rxoytgfxibpdzdxgynkb'
+  [string]$Ref = 'rxoytgfxibpdzdxgynkb',
+  # Token ya pedido por quien invoca (lo usa aplicar-todo-supabase.ps1 para
+  # preguntarlo una sola vez). Si no viene, se pide acá.
+  [System.Security.SecureString]$Token
 )
 
 $ErrorActionPreference = 'Stop'
@@ -66,10 +69,16 @@ $esperado = [ordered]@{
   secuencias = 72
 }
 
-Write-Host ''
-Write-Host 'Token de acceso de Supabase (no se mostrará al escribirlo).' -ForegroundColor Cyan
-Write-Host 'Sacalo de https://supabase.com/dashboard/account/tokens y revócalo al terminar.' -ForegroundColor DarkGray
-$tokenSeguro = Read-Host -Prompt 'SUPABASE_ACCESS_TOKEN' -AsSecureString
+if ($Token) {
+  $tokenSeguro = $Token
+  $tokenPropio = $false   # lo maneja quien lo pidió; no lo liberamos nosotros
+} else {
+  Write-Host ''
+  Write-Host 'Token de acceso de Supabase (no se mostrará al escribirlo).' -ForegroundColor Cyan
+  Write-Host 'Sacalo de https://supabase.com/dashboard/account/tokens y revócalo al terminar.' -ForegroundColor DarkGray
+  $tokenSeguro = Read-Host -Prompt 'SUPABASE_ACCESS_TOKEN' -AsSecureString
+  $tokenPropio = $true
+}
 if (-not $tokenSeguro -or $tokenSeguro.Length -eq 0) { throw 'No ingresaste ningún token.' }
 
 function Invoke-SqlSupabase {
@@ -181,7 +190,9 @@ try {
   if ($_.ErrorDetails) { Write-Host $_.ErrorDetails.Message -ForegroundColor Red }
   exit 1
 } finally {
-  if ($tokenSeguro) { $tokenSeguro.Dispose() }
+  if ($tokenPropio) {
+    if ($tokenSeguro) { $tokenSeguro.Dispose() }
+    Write-Host "`nRecordá revocar el token: https://supabase.com/dashboard/account/tokens" -ForegroundColor DarkGray
+  }
   Remove-Variable tokenSeguro -ErrorAction SilentlyContinue
-  Write-Host "`nRecordá revocar el token: https://supabase.com/dashboard/account/tokens" -ForegroundColor DarkGray
 }
