@@ -187,7 +187,7 @@ BEGIN
 
   -- Secuencia 2.1 — Enfoque: material_concreto
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Práctica','Repasamos palabras conocidas: mama, tata, wasi, sara, yaku. El docente escribe oraciones sencillas en la pizarma: ''Mamam yapun'' (Mi madre siembra). Leemos juntos.','40 min', v_cont2) RETURNING id INTO v_p4;
+    ('Primaria','Lengua Originaria','Práctica','Repasamos palabras conocidas: mama, tata, wasi, sara, yaku. El docente escribe oraciones sencillas en la pizarra: ''Mamam yapun'' (Mi madre siembra). Leemos juntos.','40 min', v_cont2) RETURNING id INTO v_p4;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Teoría','Analizamos la estructura: sujeto + verbo + complemento. En quechua el orden puede variar. Ej: ''Sara-ta mikhuniy'' (Como maíz). Identificamos las partes en ejemplos.','40 min', v_cont2) RETURNING id INTO v_t4;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
@@ -256,7 +256,7 @@ BEGIN
 
   -- Secuencia 3.1 — Enfoque: cultural
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
-    ('Primaria','Lengua Originaria','Práctica','Invitamos a un sabio/a de la comunidad a narrar un relato en quechua: ''El zorro y la zorrino'' o ''La historia del cóndor''. Escuchamos en círculo con respeto.','40 min', v_cont3) RETURNING id INTO v_p7;
+    ('Primaria','Lengua Originaria','Práctica','Invitamos a un sabio/a de la comunidad a narrar un relato en quechua: ''El zorro y el zorrino'' o ''La historia del cóndor''. Escuchamos en círculo con respeto.','40 min', v_cont3) RETURNING id INTO v_p7;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
     ('Primaria','Lengua Originaria','Teoría','Analizamos el relato: ¿quién/es son los personajes? ¿dónde ocurre? ¿qué problema hay? ¿cómo se resuelve? Identificamos el valor: no ser mentiroso, cuidar a los amigos.','40 min', v_cont3) RETURNING id INTO v_t7;
   INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, duracion_aprox, contenido_id) VALUES
