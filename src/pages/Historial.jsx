@@ -151,12 +151,36 @@ export default function Historial() {
     fetchPDCs()
   }, [fetchPDCs])
 
+  // Un PDC puede cubrir varias áreas (el maestro de aula que además dicta
+  // Educación Física, por ejemplo). La columna `area` guarda sólo la primera
+  // por retrocompatibilidad, así que la lista completa se lee de `pdc_areas`.
+  const areasDePdc = (p) => {
+    const lista = Array.isArray(p.pdc_areas)
+      ? p.pdc_areas.map((a) => a?.area).filter(Boolean)
+      : []
+    return lista.length > 0 ? lista : [p.area].filter(Boolean)
+  }
+
+  // En la lista no cabe el nombre de seis áreas, así que se muestra la primera
+  // y un contador; el detalle completo va en el tooltip.
+  const etiquetaAreas = (p) => {
+    const lista = areasDePdc(p)
+    if (lista.length <= 1) return lista[0] ?? ''
+    return (
+      <span title={lista.join(' · ')}>
+        {lista[0]} <span className="font-normal text-slate-500">+{lista.length - 1}</span>
+      </span>
+    )
+  }
+
   const filtrados = useMemo(
     () =>
       pdcs.filter(
         (p) =>
           (!filtros.nivel || p.nivel === filtros.nivel) &&
-          (!filtros.area || p.area === filtros.area) &&
+          // Coincide si CUALQUIERA de sus áreas es la buscada; si no, un PDC
+          // multi-área desaparecería al filtrar por su segunda área.
+          (!filtros.area || areasDePdc(p).includes(filtros.area)) &&
           (!filtros.trimestre || String(p.trimestre) === filtros.trimestre),
       ),
     [pdcs, filtros],
@@ -315,7 +339,7 @@ export default function Historial() {
               <tbody>
                 {filtrados.map((p) => (
                   <tr key={p.id} className="border-b border-border last:border-0 hover:bg-surface">
-                    <td className="px-4 py-3 font-medium text-slate-800">{p.area}</td>
+                    <td className="px-4 py-3 font-medium text-slate-800">{etiquetaAreas(p)}</td>
                     <td className="px-4 py-3 text-slate-600">{p.grado}</td>
                     <td className="px-4 py-3">
                       <Badge variant={COLOR_NIVEL[p.nivel] ?? 'gray'}>{p.nivel}</Badge>
@@ -340,7 +364,7 @@ export default function Historial() {
               <Card key={p.id} className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-slate-800">{p.area}</p>
+                    <p className="font-semibold text-slate-800">{etiquetaAreas(p)}</p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {p.grado} · {p.trimestre}° trimestre · PDC {p.num_pdc}
                     </p>

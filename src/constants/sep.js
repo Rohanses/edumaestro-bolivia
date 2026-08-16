@@ -20,13 +20,16 @@ export const NIVEL_ES_MULTIAREA = {
   Secundaria: false,
 }
 
-// Dentro de un nivel multi-área, las áreas de ESPECIALIDAD se planifican cada
-// una en su PROPIO PDC (las da un maestro especialista), mientras que las
-// troncales las planifica el maestro de aula JUNTAS en un solo PDC. Solo
-// Primaria distingue; en Inicial los 4 campos son todos troncales (integrados).
-// Confirmado con los Planes y Programas / Lineamientos del SEP y con un PDC real de
-// ejemplo: Lengua Originaria y Artes Plásticas son troncales (el maestro de aula
-// las planifica junto con las demás), y Valores es de especialidad.
+// Reparto HABITUAL de las áreas: las troncales las lleva el maestro de aula y
+// las de ESPECIALIDAD un maestro especialista. Solo Primaria distingue; en
+// Inicial los 4 campos son todos troncales (integrados). Según los Planes y
+// Programas / Lineamientos del SEP y un PDC real de ejemplo, Lengua Originaria
+// y Artes Plásticas son troncales y Valores es de especialidad.
+//
+// ⚠️ Esta lista agrupa la interfaz, NO restringe la selección. El reparto varía
+// por unidad educativa —en escuelas rurales y pequeñas el mismo maestro suele
+// dictar las troncales y además Educación Física o Música—, así que el docente
+// elige las áreas que realmente dicta y todas salen en un solo documento.
 export const AREAS_ESPECIALIDAD_POR_NIVEL = {
   Primaria: [
     'Educación Física y Deportes',
