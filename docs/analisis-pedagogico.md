@@ -48,6 +48,25 @@ Tras revisar 3 PDCs llenos reales:
 - **Secundaria**: 1 PDC = 1 área = 1 docente especialista.
 - **Multigrado**: 1 PDC cubre varios años de escolaridad (1°+2°+3° de Primaria juntos) con contenidos integrados por semana y objetivos diferenciados por año.
 
+> **Precisión (2026-08-16).** Esta descripción se quedaba corta. Según la *Guía
+> integral de planes de clase multigrado* (Bolivia, 2026), **un PDC multigrado no
+> es la suma de varios planes monogrado**: parte de un NÚCLEO COMÚN (experiencia,
+> problema o producto que viven todos los años) y diferencia demanda, mediación y
+> evidencia por año. Implementado en `src/constants/multigrado.js` (escalera de
+> demanda por año y ejes de diferenciación) y `src/lib/multigradoDiferenciacion.js`.
+>
+> Ojo con los tres "multigrado" que la guía pide no confundir:
+> 1. **Multiaño de Inicial/Primaria** — nivel `Multigrado` de la app.
+> 2. **Modalidad de Atención Modular Multigrado de Secundaria** — nivel `Modular`.
+> 3. **Maestros itinerantes de EPJA** (R.M. 0718/2025) — fuera de alcance: es
+>    Educación Alternativa, con sus propios módulos y evaluación.
+>
+> Otro dato de la guía que afecta a TODA la app, no solo a multigrado: en 2026 el
+> uso de celulares está prohibido para estudiantes y docentes durante el
+> desarrollo educativo, así que los recursos deben priorizar material impreso,
+> escritura a mano y material del contexto. Pendiente revisar el orden de
+> prioridad del banco de recursos con ese criterio.
+
 **Decisión:** Opción B (multi-área en Primaria/Inicial, mono-área en Secundaria) confirmada por evidencia oficial.
 
 ---

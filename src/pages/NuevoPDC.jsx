@@ -272,6 +272,12 @@ export default function NuevoPDC() {
       navigate('/nuevo-pdc-especial')
       return
     }
+    // "Multi." = aula multigrado (multiaño) de Primaria: un maestro con varios
+    // años en la misma aula. Flujo propio (años → áreas → núcleo común).
+    if (nivel === 'Multigrado') {
+      navigate('/nuevo-pdc-multigrado')
+      return
+    }
     const grados = GRADOS_POR_NIVEL[nivel] ?? []
     const grado = grados.includes(datos.grado) ? datos.grado : (grados[0] ?? '')
     setDatos({ ...datos, nivel, areas_iniciales: [], grado })
@@ -571,7 +577,11 @@ export default function NuevoPDC() {
   const resumenBorrador = () => {
     const areas = pdc.areas ?? []
     const nAreas = areas.length || datos.areas_iniciales?.length || 0
-    const partes = [datos.nivel, datos.grado, nAreas ? `${nAreas} área${nAreas === 1 ? '' : 's'}` : null]
+    const partes = [
+      datos.nivel,
+      datos.grado,
+      nAreas ? `${nAreas} área${nAreas === 1 ? '' : 's'}` : null,
+    ]
     if (areas.length > 0) {
       const acum = areas.reduce((acc, a) => {
         const obj = a.objetivo ? 1 : 0
@@ -614,9 +624,7 @@ export default function NuevoPDC() {
                   💾
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-amber-900">
-                    Tienes un PDC sin terminar
-                  </p>
+                  <p className="text-sm font-semibold text-amber-900">Tienes un PDC sin terminar</p>
                   <p className="mt-0.5 text-xs text-amber-800">{resumenBorrador()}</p>
                 </div>
               </div>
@@ -635,14 +643,23 @@ export default function NuevoPDC() {
             <div data-tour="nivel">
               <p className="text-sm font-medium text-slate-700 mb-2">Nivel</p>
               <Pills
-                opciones={[...NIVELES, 'Modular', 'Especial']}
+                opciones={[...NIVELES, 'Multigrado', 'Modular', 'Especial']}
                 valor={datos.nivel}
                 onChange={cambiarNivel}
-                render={(n) => (n === 'Modular' ? 'Mod.' : n === 'Especial' ? 'Esp.' : n)}
+                render={(n) =>
+                  n === 'Modular'
+                    ? 'Mod.'
+                    : n === 'Especial'
+                      ? 'Esp.'
+                      : n === 'Multigrado'
+                        ? 'Multi.'
+                        : n
+                }
               />
               <p className="mt-1 text-xs text-slate-500">
-                «Mod.» = Modalidad de Atención Modular Multigrado (Secundaria, aula multigrado por
-                campo) · «Esp.» = Ámbito de Educación Especial (Centros de Educación Especial).
+                «Multi.» = aula multigrado de Primaria (varios años en la misma aula) · «Mod.» =
+                Modalidad de Atención Modular Multigrado (Secundaria, por campo) · «Esp.» = Ámbito
+                de Educación Especial (Centros de Educación Especial).
               </p>
             </div>
 
@@ -669,7 +686,9 @@ export default function NuevoPDC() {
                           · los lleva el maestro de aula
                         </span>
                       </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{troncales.map(botonArea)}</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {troncales.map(botonArea)}
+                      </div>
                     </div>
                     <div>
                       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -762,14 +781,14 @@ export default function NuevoPDC() {
               <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 text-xs text-slate-600 leading-relaxed space-y-1.5">
                 <p>
                   <strong>Carga horaria de Inicial: {CARGA_INICIAL} horas semanales</strong> —
-                  integrada (no por campo), 5 horas pedagógicas diarias según la RM 0001/2026
-                  (Art. 7.a), igual en área urbana y rural.
+                  integrada (no por campo), 5 horas pedagógicas diarias según la RM 0001/2026 (Art.
+                  7.a), igual en área urbana y rural.
                 </p>
                 <p>
                   <strong>PDC integrado:</strong> tu documento sale en el formato oficial de Inicial
-                  (una tabla, campos integrados). Si eliges <strong>un solo campo</strong>, tendrás 4
-                  semanas con sus temas; si eliges <strong>varios campos</strong>, cada campo ocupa
-                  una semana.
+                  (una tabla, campos integrados). Si eliges <strong>un solo campo</strong>, tendrás
+                  4 semanas con sus temas; si eliges <strong>varios campos</strong>, cada campo
+                  ocupa una semana.
                 </p>
               </div>
             )}

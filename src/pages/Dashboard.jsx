@@ -35,8 +35,9 @@ export async function pdcGuardadoAFormato(pdc) {
 }
 
 export async function descargarPDCGuardado(pdc) {
-  // PDC modular multigrado: su payload completo vive en pdc_areas.modular y usa
-  // su propio generador (parrilla años × semanas, A4 apaisado).
+  // Los niveles con formato propio guardan su payload completo en `pdc_areas`
+  // bajo su clave y usan su propio generador (parrillas A4 apaisado). El resto
+  // pasa por el generador estándar.
   if (pdc.nivel === 'Especial' && pdc.pdc_areas?.especial) {
     const { generarYDescargarDocxEspecial } = await import('../lib/docxGeneratorEspecial.js')
     return generarYDescargarDocxEspecial(pdc.pdc_areas.especial)
@@ -44,6 +45,10 @@ export async function descargarPDCGuardado(pdc) {
   if (pdc.nivel === 'Modular' && pdc.pdc_areas?.modular) {
     const { generarYDescargarDocxModular } = await import('../lib/docxGeneratorModular.js')
     return generarYDescargarDocxModular(pdc.pdc_areas.modular)
+  }
+  if (pdc.nivel === 'Multigrado' && pdc.pdc_areas?.multigrado) {
+    const { generarYDescargarDocxMultigrado } = await import('../lib/docxGeneratorMultigrado.js')
+    return generarYDescargarDocxMultigrado(pdc.pdc_areas.multigrado)
   }
   const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
   return generarYDescargarDocx(await pdcGuardadoAFormato(pdc))
