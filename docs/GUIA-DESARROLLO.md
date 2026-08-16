@@ -241,14 +241,40 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
 - Las escrituras admin van directo desde el cliente (anon key) protegidas por **RLS + `is_admin()`**.
 
 ## 11. Planes y pagos
-- Planes: **Free** (3 PDC/mes), **Pro** (Bs. 25/mes, ilimitado), **Institucional** (futuro).
-- Vigencia: `users.plan_vence` (date). Pro activo = `plan='pro' AND plan_vence ≥ hoy`; al vencer
-  el gate lo trata como free (lógica en `src/lib/planes.js`).
-- **Límite freemium (enforced 2026-06-30):** el trigger `BEFORE INSERT` en `pdcs`
-  (`limitar_pdc_free`, en `supabase/migrations/2026-06-30-limite-pdc-free.sql`) bloquea al **4º PDC del
-  mes** de un free (`RAISE EXCEPTION 'limite_free'`) y lleva un contador monotónico
-  (`users.pdcs_mes`/`mes_contador`, no se "refunda" al borrar). Un PDC multiárea = **1**. El frontend
-  (`NuevoPDC.jsx`) además muestra contador y, al llegar al tope, un paywall en vez del editor.
+- Modelo vigente: **créditos** con saldo sin caducidad. Paquete de **20 créditos = Bs. 25**;
+  **2 de bienvenida** al registrarse. El modelo freemium de "3 PDC/mes" quedó obsoleto en 2026-07-02.
+- **Legado:** un plan Pro/Institucional **vigente** sigue ilimitado hasta vencer
+  (`users.plan_vence`); al vencer pasa al modelo de créditos (lógica en `src/lib/planes.js`).
+- **Cuánto cuesta un PDC (desde 2026-08-16):** depende de cuántas **materias** lleve —
+  la primera vale 1 y cada adicional media, con **tope de 4**:
+
+  | Materias | 1 | 2-3 | 4-5 | 6 o más |
+  |---|---|---|---|---|
+  | Créditos | 1 | 2 | 3 | 4 |
+
+  Antes todo PDC costaba 1, sin importar si llevaba una materia o diez. Cobrar 1 **por** materia
+  se descartó: habría subido el precio ×3 sólo a Primaria e Inicial —donde una misma maestra
+  dicta todas las materias del grado— sin tocar a Secundaria, que siempre lleva una.
+- **Dónde vive el cobro:** el trigger `BEFORE INSERT` en `pdcs` (`limitar_pdc_free`) descuenta
+  `costo_creditos_pdc(NEW.pdc_areas)`. Es la **fuente de verdad inviolable**; el frontend sólo
+  anticipa el número. Sin saldo suficiente lanza `sin_creditos` y la app redirige a `/suscripcion`.
+  Ver `supabase/migrations/2026-08-16-creditos-por-materia.sql`.
+- ⚠️ **Al tocar el costo hay que cambiar DOS lugares a la vez:** `costo_creditos_pdc()` en la DB y
+  `costoCreditosPDC()` en `src/lib/planes.js`. Si divergen, la app promete un precio y la DB cobra
+  otro. Los tests de `src/lib/planes.test.js` fijan la tabla de verdad del lado JS.
+- ⚠️ **Contar materias tiene trampa:** `pdcs.pdc_areas` tiene dos formas — *array* (PDC regular
+  multi-área) y *objeto* con las áreas anidadas bajo una clave raíz (`modular`, `especial`,
+  `multigrado`). Contar sólo el array daba 1 a esas filas, cobrando de menos (Modular llega a 4
+  áreas, Especial a 5, Multigrado a 10). `materias_de_pdc()` resuelve ambas y **no** asume los
+  nombres de las claves, para que un flujo nuevo no vuelva a cobrar mal por olvido.
+- **Gratis siempre:** evaluaciones, actividades por tema, cuadernillo y re-descargas de un PDC ya
+  guardado. No insertan en `pdcs`, así que no pasan por el gate. Las herramientas que sí cobran sin
+  insertar (p. ej. el Cuaderno) usan la RPC `gastar_creditos(cantidad, concepto)`.
+- **Revertir el cobro por materias:** `limitar_pdc_free_v1()` conserva el cobro fijo de 1 crédito;
+  basta reapuntar el trigger `trg_limitar_pdc_free` a esa función.
+- **Orden de despliegue obligatorio:** primero el **frontend** (que muestra el costo y valida el
+  saldo contra él) y **después** la migración que activa el cobro. Al revés, la app diría "puedes
+  generar" con saldo insuficiente y la maestra perdería el trabajo al guardar.
 - **Flujo de pago (manual):** el docente ve un **QR fijo** en Perfil ("Hazte Pro"), paga y **sube el
   comprobante** → queda `pendiente` → el admin lo **aprueba** en `/admin → Pagos` (RPC
   `admin_aprobar_comprobante` activa Pro por los meses pagados).

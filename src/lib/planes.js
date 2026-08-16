@@ -21,18 +21,61 @@ export function planEfectivo(profile) {
   return profile.plan
 }
 
-// ── Modelo de CRÉDITOS (2026-07-02) ─────────────────────────────────
-// 1 PDC nuevo guardado = 1 crédito (los derivados son gratis). Saldo sin
-// caducidad; paquete de 20 = Bs. 25; 2 de bienvenida al registrarse.
+// ── Modelo de CRÉDITOS (2026-07-02, cobro por materias 2026-08-16) ──
+// Un PDC nuevo guardado cuesta según cuántas materias lleve (los derivados
+// siguen gratis). Saldo sin caducidad; paquete de 20 = Bs. 25; 2 de
+// bienvenida al registrarse.
 // Legado: un plan Pro/Institucional VIGENTE sigue ilimitado hasta vencer.
 // La fuente de verdad e inviolable es el trigger `limitar_pdc_free` en la DB.
 
 /** Paquete comercial: 20 créditos por pago. */
 export const CREDITOS_POR_PAQUETE = 20
 
+/** Tope de créditos por PDC, por caro que sea (ver COSTO_MAXIMO en la DB). */
+export const COSTO_MAXIMO_PDC = 4
+
 /** Saldo de créditos del perfil (0 si aún no cargó o no tiene). */
 export function creditosDe(profile) {
   return Math.max(0, Number(profile?.creditos ?? 0))
+}
+
+/**
+ * Cuántas materias lleva un PDC, a partir de su `pdc_areas`.
+ *
+ * El campo tiene DOS formas según el flujo que lo creó:
+ *   · array  — PDC regular multi-área: una entrada por materia.
+ *   · objeto — modular/especial/multigrado: las áreas van anidadas bajo una
+ *     única clave raíz, p. ej. {multigrado: {areas: [...]}}.
+ * No se asumen los nombres de las claves raíz para que un flujo nuevo no
+ * quede contando 1 por olvido.
+ */
+export function materiasDePDC(areas) {
+  if (Array.isArray(areas)) return Math.max(1, areas.length)
+  if (areas && typeof areas === 'object') {
+    const anidadas = Object.values(areas)
+      .map((v) => (Array.isArray(v?.areas) ? v.areas.length : 0))
+      .filter((n) => n > 0)
+    return anidadas.length > 0 ? Math.max(1, Math.max(...anidadas)) : 1
+  }
+  return 1
+}
+
+/**
+ * Créditos que cuesta guardar un PDC: la primera materia vale 1 y cada
+ * materia adicional media, con tope de 4.
+ *
+ *   1 materia → 1 · 2-3 → 2 · 4-5 → 3 · 6 o más → 4
+ *
+ * DEBE coincidir con `costo_creditos_pdc()` en la DB (migración
+ * 2026-08-16-creditos-por-materia.sql). Acepta el `pdc_areas` completo o
+ * directamente un número de materias.
+ */
+export function costoCreditosPDC(areasOCantidad) {
+  const n =
+    typeof areasOCantidad === 'number'
+      ? Math.max(1, Math.floor(areasOCantidad))
+      : materiasDePDC(areasOCantidad)
+  return Math.min(1 + Math.ceil((n - 1) / 2), COSTO_MAXIMO_PDC)
 }
 
 /** ¿Genera sin gastar créditos? Admin o plan de pago vigente (legado). */
@@ -41,9 +84,15 @@ export function esIlimitado(profile) {
   return planEfectivo(profile) !== 'free'
 }
 
-/** ¿Puede generar (guardar/descargar) un PDC nuevo ahora mismo? */
-export function puedeGenerar(profile) {
-  return esIlimitado(profile) || creditosDe(profile) > 0
+/**
+ * ¿Puede generar (guardar/descargar) un PDC ahora mismo?
+ *
+ * `costo` es lo que cobrará el trigger. Se comprueba contra el saldo REAL y
+ * no contra "> 0": si no, la maestra armaría un plan de 6 materias con 2
+ * créditos y recién al guardar recibiría `sin_creditos`, perdiendo el trabajo.
+ */
+export function puedeGenerar(profile, costo = 1) {
+  return esIlimitado(profile) || creditosDe(profile) >= Math.max(1, costo)
 }
 
 /** Alias histórico (antes "cuenta activada"): hoy = puede generar. */

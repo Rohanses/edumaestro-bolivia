@@ -32,7 +32,7 @@ import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
 import Select from '../components/ui/Select.jsx'
 import Icono from '../components/ui/Icono.jsx'
-import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
+import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
@@ -509,7 +509,7 @@ export default function NuevoPDC() {
   const onDescargarDesdePrevia = async () => {
     // Cuenta sin activar: puede explorar y armar el plan, pero descargar
     // requiere activación (el trigger de la DB es el backstop real).
-    if (profile && !puedeGenerar(profile) && !pdcGuardadoId) {
+    if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
       toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
       return
     }
@@ -547,7 +547,7 @@ export default function NuevoPDC() {
   }
 
   const onGuardar = async () => {
-    if (profile && !puedeGenerar(profile) && !pdcGuardadoId) {
+    if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
       toast('Te quedaste sin créditos. Recarga con QR en Suscripción para guardar.', 'error')
       return
     }
@@ -567,9 +567,12 @@ export default function NuevoPDC() {
   }
 
   // Sin créditos: puede EXPLORAR el editor completo (elegir temas, ver
-  // sugerencias, armar el plan), pero guardar/descargar un PDC NUEVO gasta 1
-  // crédito. El backstop inviolable está en el trigger `limitar_pdc_free`.
-  const generarOk = puedeGenerar(profile)
+  // sugerencias, armar el plan), pero guardar/descargar un PDC NUEVO gasta
+  // créditos según cuántas materias lleve. El backstop inviolable está en el
+  // trigger `limitar_pdc_free`, que cobra exactamente este mismo costo.
+  const materiasEnPlan = pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
+  const costoCreditos = costoCreditosPDC(materiasEnPlan)
+  const generarOk = puedeGenerar(profile, costoCreditos)
   const ilimitado = esIlimitado(profile)
 
   // Resumen legible del borrador restaurado (nivel · grado · N áreas · % completo)
@@ -874,7 +877,11 @@ export default function NuevoPDC() {
               <p className="w-full text-center text-[11px] text-slate-500">
                 {pdcGuardadoId
                   ? 'Este PDC ya está guardado: re-descargarlo no gasta créditos.'
-                  : `Guardar o descargar este PDC usa 1 crédito · tienes ${creditosDe(profile)}`}
+                  : `Guardar o descargar este PDC usa ⚡${costoCreditos} ${
+                      costoCreditos === 1 ? 'crédito' : 'créditos'
+                    } (${materiasEnPlan} ${
+                      materiasEnPlan === 1 ? 'materia' : 'materias'
+                    }) · tienes ${creditosDe(profile)}`}
               </p>
             )}
             <Button variant="secondary" onClick={() => setPaso(1)}>

@@ -18,7 +18,7 @@ import { useToast } from '../components/ui/Toast.jsx'
 
 // Lo que compra cada crédito (no prometer features inexistentes).
 const BENEFICIOS = [
-  '1 crédito = 1 PDC completo de Inicial, Primaria o Secundaria (multi-área)',
+  '1 crédito = 1 PDC de una materia · 2 créditos hasta 3 materias · 4 como máximo, por completo que sea',
   'Sus evaluaciones, actividades por tema, cuadernillo y re-descargas: GRATIS',
   'Plan sugerido automáticamente desde el catálogo curricular oficial',
   'Adaptaciones curriculares sugeridas según la necesidad educativa',
@@ -135,7 +135,8 @@ export default function Suscripcion() {
       <header>
         <h1 className="text-xl font-semibold text-slate-900">Créditos</h1>
         <p className="text-sm text-slate-500">
-          Cada PDC nuevo usa 1 crédito. Recarga cuando quieras: tu saldo no vence.
+          Cada PDC nuevo usa entre 1 y 4 créditos según cuántas materias lleve. Recarga cuando
+          quieras: tu saldo no vence.
         </p>
       </header>
 

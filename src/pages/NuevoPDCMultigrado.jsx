@@ -34,7 +34,7 @@ import Card from '../components/ui/Card.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
 import Icono from '../components/ui/Icono.jsx'
-import { esIlimitado, puedeGenerar } from '../lib/planes.js'
+import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 
@@ -324,7 +324,7 @@ export default function NuevoPDCMultigrado() {
   }
 
   const onDescargar = async () => {
-    if (profile && !puedeGenerar(profile) && !pdcGuardadoId) {
+    if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
       toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
       return
     }
@@ -344,7 +344,7 @@ export default function NuevoPDCMultigrado() {
   }
 
   const onGuardar = async () => {
-    if (profile && !puedeGenerar(profile) && !pdcGuardadoId) {
+    if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
       toast('Te quedaste sin créditos. Recarga con QR en Suscripción para guardar.', 'error')
       return
     }
@@ -362,7 +362,12 @@ export default function NuevoPDCMultigrado() {
     }
   }
 
-  const generarOk = puedeGenerar(profile)
+  // Cuesta según cuántas materias lleve el plan; el trigger
+  // `limitar_pdc_free` cobra exactamente este mismo costo.
+  const materiasEnPlan =
+    pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
+  const costoCreditos = costoCreditosPDC(materiasEnPlan)
+  const generarOk = puedeGenerar(profile, costoCreditos)
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4 pb-24">
@@ -632,6 +637,17 @@ export default function NuevoPDCMultigrado() {
           descargando={descargando}
           bloqueado={!generarOk && !pdcGuardadoId}
           ilimitado={esIlimitado(profile)}
+          avisoCreditos={
+            !profile || esIlimitado(profile)
+              ? ''
+              : pdcGuardadoId
+                ? 'Este PDC ya está guardado: re-descargarlo no gasta créditos.'
+                : `Guardar o descargar este PDC usa ⚡${costoCreditos} ${
+                    costoCreditos === 1 ? 'crédito' : 'créditos'
+                  } (${materiasEnPlan} ${
+                    materiasEnPlan === 1 ? 'materia' : 'materias'
+                  }) · tienes ${creditosDe(profile)}`
+          }
         />
       )}
     </div>
