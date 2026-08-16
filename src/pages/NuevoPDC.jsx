@@ -221,7 +221,12 @@ export default function NuevoPDC() {
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
   const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'
   const areasDelNivel = AREAS_POR_NIVEL[datos.nivel] ?? []
-  // Áreas de especialidad (cada una en su propio PDC) vs troncales (van juntas).
+  // Troncales y especialidad se muestran en grupos separados porque es la
+  // división habitual (las troncales las lleva el maestro de aula, las de
+  // especialidad un especialista), pero NO se excluyen entre sí: en muchas
+  // unidades —sobre todo rurales y pequeñas— el mismo maestro dicta las
+  // troncales y además Educación Física o Música. El docente arma su PDC
+  // según su carga real y todo sale en un solo documento.
   const especialidades = AREAS_ESPECIALIDAD_POR_NIVEL[datos.nivel] ?? []
   const esEspecialidad = (a) => especialidades.includes(a)
   const troncales = areasDelNivel.filter((a) => !esEspecialidad(a))
@@ -230,17 +235,9 @@ export default function NuevoPDC() {
 
   const toggleAreaInicial = (area) => {
     const ya = datos.areas_iniciales.includes(area)
-    let nuevas
-    if (esEspecialidad(area)) {
-      // Un área de especialidad se planifica SOLA: al marcarla reemplaza toda
-      // la selección; al desmarcarla, queda vacía.
-      nuevas = ya ? [] : [area]
-    } else {
-      // Troncal: se combina con otras troncales, pero nunca con una especialidad
-      // (si había una especialidad marcada, se descarta al elegir un troncal).
-      const soloTroncales = datos.areas_iniciales.filter((a) => !esEspecialidad(a))
-      nuevas = ya ? soloTroncales.filter((a) => a !== area) : [...soloTroncales, area]
-    }
+    const nuevas = ya
+      ? datos.areas_iniciales.filter((a) => a !== area)
+      : [...datos.areas_iniciales, area]
     setDatos({ ...datos, areas_iniciales: nuevas })
   }
 
@@ -669,7 +666,7 @@ export default function NuevoPDC() {
                       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         Campos troncales{' '}
                         <span className="font-normal normal-case text-slate-400">
-                          · se planifican juntos en un mismo PDC
+                          · los lleva el maestro de aula
                         </span>
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{troncales.map(botonArea)}</div>
@@ -678,12 +675,15 @@ export default function NuevoPDC() {
                       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         Áreas de especialidad{' '}
                         <span className="font-normal normal-case text-slate-400">
-                          · cada una va en su propio PDC
+                          · súmalas si también las dictas
                         </span>
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {especialidades.map(botonArea)}
                       </div>
+                      <p className="mt-2 text-xs text-slate-500">
+                        Elige todas las que dictes: van juntas en un mismo documento.
+                      </p>
                     </div>
                   </div>
                 ) : (
