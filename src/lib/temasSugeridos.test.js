@@ -1,71 +1,120 @@
 import { describe, it, expect } from 'vitest'
-import { seleccionInicialTemas, areasEnBlanco, MAX_TEMAS } from './temasSugeridos.js'
+import {
+  temasDeArea,
+  alternarTema,
+  mapaTemasDelPlan,
+  areasSinTemas,
+  MAX_TEMAS,
+} from './temasSugeridos.js'
 
 // El catálogo llega ordenado por semana_sugerida (así lo pide fetchContenidos),
 // así que el orden de esta lista es el orden en que se dictan.
+const mate = [
+  { id: 'm1', titulo: 'Semana 1' },
+  { id: 'm2', titulo: 'Semana 2' },
+  { id: 'm3', titulo: 'Semana 3' },
+  { id: 'm4', titulo: 'Semana 4' },
+  { id: 'm5', titulo: 'Extra' },
+]
 const catalogo = {
-  Matemática: [
-    { id: 'm1', titulo: 'Semana 1' },
-    { id: 'm2', titulo: 'Semana 2' },
-    { id: 'm3', titulo: 'Semana 3' },
-    { id: 'm4', titulo: 'Semana 4' },
-    { id: 'm5', titulo: 'Extra' },
-  ],
+  Matemática: mate,
   'Educación Física y Deportes': [{ id: 'e1', titulo: 'Atletismo' }],
   'Lengua Originaria': [],
 }
 
-describe('seleccionInicialTemas', () => {
+describe('temasDeArea', () => {
   it('propone los primeros temas del catálogo cuando el área está vacía', () => {
-    const sel = seleccionInicialTemas([{ area: 'Matemática' }], catalogo)
-    expect(sel['Matemática']).toEqual(['m1', 'm2', 'm3', 'm4'])
+    const { temas, sugeridos } = temasDeArea({ area: 'Matemática' }, mate)
+    expect(temas.map((t) => t.id)).toEqual(['m1', 'm2', 'm3', 'm4'])
+    expect(sugeridos).toBe(true)
   })
 
   it('no propone más del tope aunque el catálogo tenga más', () => {
-    const sel = seleccionInicialTemas([{ area: 'Matemática' }], catalogo)
-    expect(sel['Matemática']).toHaveLength(MAX_TEMAS)
+    expect(temasDeArea({ area: 'Matemática' }, mate).temas).toHaveLength(MAX_TEMAS)
   })
 
   it('respeta lo que el maestro ya eligió en vez de pisarlo', () => {
-    const areas = [{ area: 'Matemática', temas: [{ id: 'm5' }] }]
-    expect(seleccionInicialTemas(areas, catalogo)['Matemática']).toEqual(['m5'])
+    const area = { area: 'Matemática', temas: [{ id: 'm5', titulo: 'Extra' }] }
+    const { temas, sugeridos } = temasDeArea(area, mate)
+    expect(temas.map((t) => t.id)).toEqual(['m5'])
+    expect(sugeridos).toBe(false)
   })
 
   it('propone lo que haya cuando el catálogo tiene menos que el tope', () => {
-    const sel = seleccionInicialTemas([{ area: 'Educación Física y Deportes' }], catalogo)
-    expect(sel['Educación Física y Deportes']).toEqual(['e1'])
+    const { temas } = temasDeArea({ area: 'x' }, catalogo['Educación Física y Deportes'])
+    expect(temas.map((t) => t.id)).toEqual(['e1'])
   })
 
   it('deja vacía el área sin catálogo, sin romperse', () => {
-    const sel = seleccionInicialTemas([{ area: 'Lengua Originaria' }], catalogo)
-    expect(sel['Lengua Originaria']).toEqual([])
-  })
-
-  it('cubre todas las áreas de un PDC que mezcla troncales y especialidad', () => {
-    const sel = seleccionInicialTemas(
-      [{ area: 'Matemática' }, { area: 'Educación Física y Deportes' }],
-      catalogo,
-    )
-    expect(Object.keys(sel)).toEqual(['Matemática', 'Educación Física y Deportes'])
-  })
-
-  it('tolera listas vacías', () => {
-    expect(seleccionInicialTemas()).toEqual({})
+    expect(temasDeArea({ area: 'Lengua Originaria' }, []).temas).toEqual([])
+    expect(temasDeArea(undefined).temas).toEqual([])
   })
 })
 
-describe('areasEnBlanco', () => {
-  const areas = [{ area: 'Matemática' }, { area: 'Lengua Originaria' }]
-
-  it('avisa del área que el maestro dejó sin temas', () => {
-    const sel = { Matemática: [], 'Lengua Originaria': [] }
-    expect(areasEnBlanco(areas, catalogo, sel)).toEqual(['Matemática'])
+describe('alternarTema', () => {
+  it('agrega el tema respetando el orden del catálogo, no el de los clics', () => {
+    const sel = alternarTema([mate[2]], mate[0], mate)
+    expect(sel.map((t) => t.id)).toEqual(['m1', 'm3'])
   })
 
-  it('NO avisa del área que simplemente no tiene catálogo', () => {
-    // Lengua Originaria no aparece: sin temas que elegir, no es una decisión
-    // del maestro y avisarlo sería ruido.
-    const sel = { Matemática: ['m1'], 'Lengua Originaria': [] }
-    expect(areasEnBlanco(areas, catalogo, sel)).toEqual([])
+  it('quita un tema ya marcado', () => {
+    const sel = alternarTema([mate[0], mate[1]], mate[0], mate)
+    expect(sel.map((t) => t.id)).toEqual(['m2'])
+  })
+
+  it('no deja quitar el último tema', () => {
+    const sel = [mate[0]]
+    expect(alternarTema(sel, mate[0], mate)).toBe(sel)
+  })
+
+  it('no deja pasar del tope', () => {
+    const sel = mate.slice(0, MAX_TEMAS)
+    expect(alternarTema(sel, mate[4], mate)).toBe(sel)
+  })
+
+  it('conserva al final un tema elegido que ya no está en el catálogo', () => {
+    // PDC clonado: el tema viejo sigue siendo parte del plan del maestro.
+    const viejo = { id: 'zz', titulo: 'Tema de otro trimestre' }
+    const sel = alternarTema([viejo], mate[1], mate)
+    expect(sel.map((t) => t.id)).toEqual(['m2', 'zz'])
+  })
+
+  it('ignora un contenido sin id', () => {
+    const sel = [mate[0]]
+    expect(alternarTema(sel, { titulo: 'suelto' }, mate)).toBe(sel)
+  })
+})
+
+describe('mapaTemasDelPlan', () => {
+  it('cubre todas las áreas de un PDC que mezcla troncales y especialidad', () => {
+    const mapa = mapaTemasDelPlan(
+      [{ area: 'Matemática' }, { area: 'Educación Física y Deportes' }],
+      catalogo,
+    )
+    expect(Object.keys(mapa)).toEqual(['Matemática', 'Educación Física y Deportes'])
+    expect(mapa['Educación Física y Deportes'].map((t) => t.id)).toEqual(['e1'])
+  })
+
+  it('manda lo elegido por el maestro donde lo haya y la sugerencia donde no', () => {
+    const areas = [{ area: 'Matemática', temas: [{ id: 'm5' }] }, { area: 'Lengua Originaria' }]
+    const mapa = mapaTemasDelPlan(areas, catalogo)
+    expect(mapa['Matemática'].map((t) => t.id)).toEqual(['m5'])
+    expect(mapa['Lengua Originaria']).toEqual([])
+  })
+
+  it('tolera listas vacías', () => {
+    expect(mapaTemasDelPlan()).toEqual({})
+  })
+})
+
+describe('areasSinTemas', () => {
+  it('nombra solo el área que se quedará sin nada que armar', () => {
+    const areas = [{ area: 'Matemática' }, { area: 'Lengua Originaria' }]
+    expect(areasSinTemas(areas, catalogo)).toEqual(['Lengua Originaria'])
+  })
+
+  it('no nombra un área sin catálogo si el maestro ya le puso temas a mano', () => {
+    const areas = [{ area: 'Lengua Originaria', temas: [{ id: 'x', titulo: 'Saludos' }] }]
+    expect(areasSinTemas(areas, catalogo)).toEqual([])
   })
 })

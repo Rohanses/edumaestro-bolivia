@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Salida GLOBALIZADA de Inicial (formato oficial). No hay editor ni modo aparte:
-// se reutiliza el editor de campos/temas normal (SelectorTemas + autocompletar) y
+// se reutiliza el editor de campos/temas normal (panel de materias + autocompletar) y
 // AQUÍ se transforma lo elegido (pdc.areas) en las filas de la tabla oficial de 5
 // columnas: Campos y áreas · Perfiles de salida · Momentos · Recursos · Criterios.
 //
