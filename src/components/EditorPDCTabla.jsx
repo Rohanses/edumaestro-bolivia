@@ -24,6 +24,7 @@ import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import GuiaObjetivoHolistico from './GuiaObjetivoHolistico.jsx'
 import SelectorTemas from './SelectorTemas.jsx'
+import SelectorTemasPlan from './SelectorTemasPlan.jsx'
 import { holisticoParaTemas } from '../lib/objetivoHolistico.js'
 import Modal from './ui/Modal.jsx'
 import Badge from './ui/Badge.jsx'
@@ -83,6 +84,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
   const [refreshKey, setRefreshKey] = useState(0)
   const [autocompletando, setAutocompletando] = useState(false)
   const [completandoTodas, setCompletandoTodas] = useState(false)
+  const [abrirTemasPlan, setAbrirTemasPlan] = useState(false)
   const [avisoAutocomplete, setAvisoAutocomplete] = useState(null)
 
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
@@ -260,7 +262,15 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
   // autocompletar por área; a las que aún no tienen temas al menos les pone un
   // objetivo por defecto del catálogo (así no bloquean la descarga) y las nombra
   // para que el docente vaya a elegir sus temas. Respeta lo que ya se llenó.
-  const onCompletarTodas = async () => {
+  /**
+   * Arma el plan de TODAS las áreas.
+   *
+   * `mapaTemas` ({ [area]: temas }) llega desde la pantalla de temas: son los
+   * que el maestro acaba de confirmar. Se pasan por parámetro y no por el
+   * estado porque `pdc` todavía no los tiene — el onChange no habría llegado.
+   * Sin mapa (llamada directa) usa los temas ya guardados en cada área.
+   */
+  const onCompletarTodas = async (mapaTemas = null) => {
     if (completandoTodas || autocompletando) return
     setCompletandoTodas(true)
     setAvisoAutocomplete(null)
@@ -275,8 +285,10 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
             grado: datos.grado,
             trimestre: Number(datos.trimestre),
           }
-          if (a.temas?.length) {
-            const sugerida = await autoCompletarPorTemas(ctx, a.temas)
+          const temas = mapaTemas?.[a.area] ?? a.temas
+          if (temas?.length) {
+            a = { ...a, temas }
+            const sugerida = await autoCompletarPorTemas(ctx, temas)
             if (!sugerida) return a
             conPlan++
             const titulos = a.temas.map((t) => t.titulo).filter(Boolean)
@@ -490,32 +502,43 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
             )}
           </div>
 
-          {/* Multi-área: completar TODAS las áreas de una sola vez */}
+          {/* Multi-área: elegir los temas de todas las áreas y armar el PDC de
+              una sola pasada. Antes había un botón «Completar todas las áreas»
+              que en un PDC nuevo no completaba nada, porque sólo servía para
+              las áreas cuyos temas ya se habían elegido una por una. */}
           {esMultiarea && pdc.areas.length > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-3">
               <p className="text-xs leading-snug text-slate-600">
-                ¿Varias áreas en este PDC? <strong>Complétalas todas de una vez</strong> con el
-                catálogo (respeta lo que ya llenaste).
+                Elige los temas de tus {pdc.areas.length} áreas en una sola pantalla y{' '}
+                <strong>armamos el PDC completo</strong> (respeta lo que ya llenaste).
               </p>
               <button
                 type="button"
-                onClick={onCompletarTodas}
+                onClick={() => setAbrirTemasPlan(true)}
                 disabled={completandoTodas || autocompletando}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-dark disabled:cursor-wait disabled:opacity-60"
               >
                 {completandoTodas ? (
                   <>
                     <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
-                    Completando…
+                    Armando…
                   </>
                 ) : (
                   <>
-                    <Icono nombre="rayo" /> Completar todas las áreas
+                    <Icono nombre="rayo" /> Elegir temas y armar el PDC
                   </>
                 )}
               </button>
             </div>
           )}
+
+          <SelectorTemasPlan
+            open={abrirTemasPlan}
+            onClose={() => setAbrirTemasPlan(false)}
+            areas={pdc.areas}
+            datos={datos}
+            onConfirmar={(mapaTemas) => onCompletarTodas(mapaTemas)}
+          />
 
           {/* Camino rápido: armar el plan desde los temas elegidos (acción principal).
               Se muestra mientras el área no tenga plan (semanas), aunque ya traiga un
