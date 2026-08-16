@@ -11,6 +11,7 @@ import { Avatar } from '../components/FotoPerfil.jsx'
 import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
+import AvisoCobroCreditos from '../components/AvisoCobroCreditos.jsx'
 
 // Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
 // generador de .docx. Reutilizado por la descarga y por el compartir por WhatsApp.
@@ -157,6 +158,9 @@ export default function Dashboard() {
 
       {/* Empujón para completar el perfil (se oculta solo cuando está al 100%) */}
       <ProgresoPerfil compacto />
+
+      {/* Cambio de cobro (2026-08-16): se descarta a mano y no vuelve. */}
+      <AvisoCobroCreditos />
 
       {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
       {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}

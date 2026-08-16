@@ -1,4 +1,5 @@
 import { fetchContenidos, autoCompletarPorTemas } from './catalogoQueries.js'
+import { semanaAFormato } from './pdcFormato.js'
 import { SEMANAS_MULTIGRADO } from '../constants/multigrado.js'
 import { ordenarAnios } from './multigradoDiferenciacion.js'
 
@@ -77,13 +78,16 @@ export function momentosDeAnio(areasPlan = [], anio) {
     if (!plan) continue
     const texto = (plan.semanas ?? [])
       .map((s, i) => {
-        const momentos = s.secuencia?.momentos ?? []
-        if (momentos.length === 0) return null
-        const lineas = momentos.map((m) => `· ${m.tipo ?? ''}: ${m.descripcion ?? ''}`.trim())
-        return `Semana ${i + 1}\n${lineas.join('\n')}`
+        // `semanaAFormato` es la MISMA función que usa el PDC regular para
+        // aplanar una semana. Se reutiliza a propósito: el catálogo entrega los
+        // momentos como cuatro propiedades sueltas (practica/teoria/produccion/
+        // valoracion, cada una con `.texto`), no como un arreglo. Leerlo a mano
+        // aquí fue justo lo que dejó el apartado vacío hasta 2026-08-16.
+        const { momentos } = semanaAFormato(s)
+        return momentos ? `Semana ${i + 1}\n${momentos}` : null
       })
       .filter(Boolean)
-      .join('\n')
+      .join('\n\n')
     if (texto) bloques.push(`${a.area.toUpperCase()}\n${texto}`)
   }
   return bloques.join('\n\n')
