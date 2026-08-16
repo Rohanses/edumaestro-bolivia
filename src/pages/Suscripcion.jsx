@@ -167,6 +167,50 @@ export default function Suscripcion() {
         </div>
       )}
 
+      {/* Aviso del cambio de cobro (2026-08-16). Retirar pasada la gestión:
+          para entonces ya nadie recuerda el esquema anterior. */}
+      <Card className="border-primary/30 bg-primary/5 p-5">
+        <h2 className="mb-2 text-sm font-semibold text-slate-800">
+          🆕 Cambió cómo se cobran los créditos
+        </h2>
+        <p className="mb-3 text-sm text-slate-600">
+          Antes cada PDC costaba 1 crédito, llevara una materia o diez. Ahora el costo{' '}
+          <strong>depende de cuántas materias armes</strong>, y tiene tope:
+        </p>
+        <div className="mb-3 overflow-x-auto">
+          <table className="w-full min-w-[320px] border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-slate-500">
+                <th className="py-1.5 pr-3 font-medium">Materias del PDC</th>
+                <th className="py-1.5 font-medium">Cuesta</th>
+              </tr>
+            </thead>
+            <tbody className="text-slate-700">
+              {[
+                ['1 materia', '⚡ 1 crédito'],
+                ['2 o 3 materias', '⚡ 2 créditos'],
+                ['4 o 5 materias', '⚡ 3 créditos'],
+                ['6 o más materias', '⚡ 4 créditos (tope)'],
+              ].map(([materias, costo]) => (
+                <tr key={materias} className="border-b border-border/50 last:border-0">
+                  <td className="py-1.5 pr-3">{materias}</td>
+                  <td className="py-1.5 font-medium">{costo}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mb-2 text-sm text-slate-600">
+          Un plan completo de Primaria con todas sus materias cuesta <strong>4 créditos</strong>, por
+          muchas que sean. Antes de guardar siempre te decimos cuánto va a usar.
+        </p>
+        <p className="text-sm text-slate-600">
+          <strong>Te sumamos 3 créditos de regalo</strong> para que el cambio no te deje a mitad de
+          camino. Y lo de siempre sigue gratis: evaluaciones, actividades, cuadernillo y volver a
+          descargar un PDC que ya guardaste.
+        </p>
+      </Card>
+
       {/* Qué compra cada crédito */}
       <Card className="p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
