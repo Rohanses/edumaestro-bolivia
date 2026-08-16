@@ -99,6 +99,62 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_...
 > Son variables de **compilación**: Vite las incrusta al hacer `build`. En el deploy automático van
 > hardcode en `.github/workflows/deploy.yml` (por eso no hay que configurar nada en Hostinger).
 
+### Probar la app dentro de una sesión de Claude Code en la nube
+
+En el contenedor de Claude Code (web/desktop) **todo el tráfico sale por un proxy de egreso** con
+lista blanca y TLS re-terminado. Sin los tres ajustes de abajo, el navegador no llega a Supabase y
+el flujo completo (login → guardar → descargar) es imposible de probar. Resuelto el 2026-08-16;
+si vuelve a fallar, este es el orden de diagnóstico.
+
+**1. Permitir Supabase en la política de red del entorno.** El entorno por defecto se crea con
+acceso **Trusted**, que solo deja pasar registros de paquetes y GitHub. En
+[claude.ai/code](https://claude.ai/code) → selector de entornos → ícono de ajustes del entorno →
+**Network access** = `Custom` → en **Allowed domains**, una línea por dominio:
+
+```text
+*.supabase.co
+```
+
+El comodín `*.` es obligatorio: poner `supabase.co` a secas **no** cubre el subdominio del
+proyecto. Marca **«Also include default list of common package managers»** o perderás npm.
+El cambio aplica en caliente; no siempre hace falta abrir sesión nueva.
+
+Comprobación rápida (un `401` es éxito: el túnel se abrió y solo falta la apikey):
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' https://rxoytgfxibpdzdxgynkb.supabase.co/rest/v1/
+```
+
+**2. Chromium no hereda la configuración del proxy.** Playwright hay que lanzarlo pasándole el
+proxy y el binario preinstalado del contenedor (el `@playwright/test` del repo espera otro build):
+
+```js
+chromium.launch({
+  args: ['--no-sandbox', '--ssl-version-max=tls1.2'],
+  executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' },
+})
+```
+
+**3. Los dos motivos por los que resetea la conexión.** Si sale `ERR_CONNECTION_RESET` o
+`ERR_CERT_AUTHORITY_INVALID` contra *cualquier* host (pruébalo también contra `docker.io`: si
+falla ahí, no es cosa de Supabase):
+
+- **CA desactualizado.** El proxy regenera su CA al reiniciar y el almacén NSS del navegador queda
+  viejo. Reimpórtalo:
+  ```sh
+  apt-get update -qq && apt-get install -y libnss3-tools
+  certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n ccr-proxy -i /root/.ccr/agent-proxy-ca.crt
+  ```
+- **TLS 1.3.** El MITM del proxy resetea el handshake TLS 1.3 de Chromium. De ahí
+  `--ssl-version-max=tls1.2` en el snippet de arriba. **No** se desactiva la verificación del
+  certificado: sigue validándose contra el CA importado.
+
+> `npm run test:e2e` usa el mismo Chromium, así que dentro del contenedor necesita los mismos
+> ajustes. En tu máquina y en GitHub Actions no hay proxy: corre tal cual.
+
+**Cuenta de pruebas** (ya existe, plan pro hasta 2099): `e2e.playwright@pdcfaster.com` /
+`E2e!PdcFast-2026-kX9m` — ver [`e2e/README.md`](../e2e/README.md).
+
 ## 5. ⭐ Flujo de trabajo para hacer cambios
 **Este es el día a día.** Modificar la app y publicarla:
 ```sh
