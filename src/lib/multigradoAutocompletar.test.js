@@ -1,5 +1,19 @@
-import { describe, it, expect } from 'vitest'
-import { momentosDeAnio, recursosDeAnio, periodosDeAnio } from './multigradoAutocompletar.js'
+import { describe, it, expect, vi } from 'vitest'
+
+// `multigradoAutocompletar.js` importa `catalogoQueries.js`, que a su vez crea
+// el cliente de Supabase AL CARGAR EL MÓDULO. En Node 20 —la versión que fija
+// .nvmrc y usa CI— eso revienta: @supabase/realtime-js exige WebSocket nativo,
+// que llegó en Node 22. Sin este mock el archivo ni siquiera se colecta, y el
+// fallo no aparece en un entorno con Node 22.
+// Aquí sólo se prueban las funciones puras, así que basta con cortar la cadena.
+vi.mock('./catalogoQueries.js', () => ({
+  fetchContenidos: vi.fn(),
+  autoCompletarPorTemas: vi.fn(),
+}))
+
+const { momentosDeAnio, recursosDeAnio, periodosDeAnio } = await import(
+  './multigradoAutocompletar.js'
+)
 
 /**
  * Semana con la forma REAL que devuelve `fetchSecuenciasCompletas`: los momentos

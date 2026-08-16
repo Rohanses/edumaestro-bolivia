@@ -302,6 +302,16 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
      HTML en vivo contra tu `dist/` recién compilado. Si el sitio sirve un hash viejo, no se publicó.
   2. Conéctate por FTP a ver dónde aterriza el login: `curl -u USER:PASS ftp://45.132.157.63/`.
      El login debe caer en el docroot servido (ahí mismo deben estar el `index.html`/`assets/` del sitio).
+- **Tests que importan Supabase revientan en CI (no en tu máquina):** `src/lib/supabase.js` llama a
+  `createClient()` **al cargar el módulo**. En **Node 20** —la versión que fija `.nvmrc` y usa CI—
+  `@supabase/realtime-js` falla con `Node.js 20 detected without native WebSocket support`, porque
+  el WebSocket nativo llegó en Node 22. Si tu Node local es 22, el test pasa en local y **falla en
+  CI**, que además deja el deploy en `skipped`. Un test de funciones puras que importe (aunque sea
+  en cadena) `catalogoQueries.js` debe cortar la cadena:
+  ```js
+  vi.mock('./catalogoQueries.js', () => ({ fetchContenidos: vi.fn(), autoCompletarPorTemas: vi.fn() }))
+  ```
+  Para reproducir CI tal cual: `/opt/node20/bin/node ./node_modules/vitest/vitest.mjs run`.
 - **Caché / Service Worker (PWA):** tras un deploy, si ves contenido viejo, haz **Ctrl+Shift+R**. El
   `.htaccess` ya manda `no-cache` para `index.html` y `sw.js`.
 - **Apóstrofos en SQL (seeds de Inglés):** contracciones como `don't` rompen el SQL. Usa la forma larga
