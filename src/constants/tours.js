@@ -64,19 +64,20 @@ export const GUIA_PDC = [
   {
     id: 'temas',
     target: '#sec-temas',
-    titulo: '4. Elige los temas',
+    titulo: '4. Tus materias y sus temas',
     cuerpo:
-      'Selecciona de 1 a 3 temas del trimestre con el botón «Elegir temas». Son la base con la que la app armará el plan.',
+      'Aquí están las materias que elegiste, cada una con los temas que sugiere el catálogo para este trimestre. Toca una materia para abrirla y marca de 1 a 4 temas: son la base con la que la app armará el plan.',
     colocacion: 'bottom',
   },
   {
     id: 'autocompletar',
     target: '[data-tour="autocompletar"]',
-    titulo: '5. Genera el plan ✨ (¡el paso clave!)',
+    titulo: '5. Arma el plan ✨ (¡el paso clave!)',
     cuerpo:
-      'Este es el botón más importante: pulsa «Generar plan con sugerencias» y la app reparte las semanas y llena el desarrollo por ti según la carga horaria. Luego puedes ajustar lo que quieras.',
+      'Este es el botón más importante: pulsa «Armar mi plan automáticamente» y la app llena el objetivo y las 4 semanas de TODAS tus materias según la carga horaria. Luego puedes revisar y ajustar lo que quieras.',
     colocacion: 'top',
-    bloqueo: 'Si el botón no arma el plan, primero elige de 1 a 3 temas en el paso anterior.',
+    bloqueo:
+      'Si el botón está en espera, aguarda a que terminen de cargar los temas del catálogo (paso anterior).',
   },
   {
     id: 'objetivo',
