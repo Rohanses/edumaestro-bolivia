@@ -1,0 +1,373 @@
+import { tablaIntegracion, rotacionSugerida } from '../lib/multigradoDiferenciacion.js'
+import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
+import Card from './ui/Card.jsx'
+import Button from './ui/Button.jsx'
+import Icono from './ui/Icono.jsx'
+
+/**
+ * Editor del PDC MULTIGRADO de Primaria.
+ *
+ * El orden de la pantalla es el de la decisión pedagógica, no el del documento:
+ * primero el NÚCLEO COMÚN (sin él el plan sería la suma de varios monogrado),
+ * luego el botón que arma todo, y recién después las tablas para revisar y
+ * corregir lo generado.
+ */
+export default function EditorMultigrado({
+  datos,
+  pdc,
+  columnas = [],
+  ejes = [],
+  observaciones = [],
+  armando = false,
+  onChange,
+  onArmar,
+  onVolver,
+  onGuardar,
+  onDescargar,
+  guardando = false,
+  descargando = false,
+  bloqueado = false,
+}) {
+  const set = (parcial) => onChange({ ...pdc, ...parcial })
+  const setColumna = (etiqueta, parcial) =>
+    onChange({
+      ...pdc,
+      porColumna: {
+        ...pdc.porColumna,
+        [etiqueta]: { ...(pdc.porColumna?.[etiqueta] ?? {}), ...parcial },
+      },
+    })
+
+  const hayPlan = Object.keys(pdc.porColumna ?? {}).length > 0
+  const integracion = tablaIntegracion(pdc.areas ?? [], columnas, datos.semanas ?? 4)
+  const rotacion = rotacionSugerida(columnas)
+  const errores = observaciones.filter((o) => o.tipo === 'error')
+  const avisos = observaciones.filter((o) => o.tipo === 'aviso')
+
+  const areaTexto =
+    'w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary'
+
+  return (
+    <div className="space-y-4">
+      {/* Cabecera del aula */}
+      <div className="rounded-2xl bg-primary p-4 text-white shadow-sm">
+        <p className="text-xs font-semibold uppercase tracking-wide opacity-80">
+          PDC N° {datos.num_pdc} · Multigrado
+        </p>
+        <h2 className="text-lg font-semibold leading-tight">
+          {columnas.map((c) => c.etiqueta).join(' · ')}
+        </h2>
+        <p className="text-sm opacity-90">
+          {datos.areas_iniciales.length} áreas · {datos.trimestre}° trimestre
+        </p>
+      </div>
+
+      {/* 1. Núcleo común: la decisión que hace que esto sea multigrado */}
+      <Card>
+        <label htmlFor="mg-nucleo" className="mb-1 block text-sm font-semibold text-slate-900">
+          Núcleo común del plan
+        </label>
+        <p className="mb-2 text-xs text-slate-500">
+          El problema, la experiencia o el producto que viven TODOS los años. De aquí cuelga la
+          diferenciación: cambia la demanda y la evidencia, no el tema.
+          {datos.psp_titulo ? ` Tu PSP es «${datos.psp_titulo}».` : ''}
+        </p>
+        <input
+          id="mg-nucleo"
+          value={pdc.nucleo ?? ''}
+          onChange={(e) => set({ nucleo: e.target.value })}
+          placeholder="Ej.: El agua que usamos: conocerla, medirla y cuidarla"
+          className="w-full rounded-xl border border-border bg-surface p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        />
+
+        <p className="mb-1.5 mt-4 text-sm font-semibold text-slate-900">¿Por dónde diferencias?</p>
+        <div className="flex flex-wrap gap-1.5">
+          {ejes.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              aria-pressed={pdc.eje === e.id}
+              onClick={() => set({ eje: e.id })}
+              title={e.ejemplo}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors
+                ${
+                  pdc.eje === e.id
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-border bg-card text-slate-600 hover:border-primary/50'
+                }`}
+            >
+              {e.diferencia}
+            </button>
+          ))}
+        </div>
+        {ejes.find((e) => e.id === pdc.eje) && (
+          <p className="mt-2 text-xs text-slate-500">
+            Común: {ejes.find((e) => e.id === pdc.eje).comun}. Ejemplo:{' '}
+            {ejes.find((e) => e.id === pdc.eje).ejemplo}
+          </p>
+        )}
+      </Card>
+
+      {/* 2. Armar */}
+      <div className="rounded-2xl border border-border bg-card p-4 text-center">
+        <Button onClick={onArmar} disabled={armando} size={hayPlan ? 'md' : 'lg'}>
+          {armando ? (
+            <>
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              Armando tu plan…
+            </>
+          ) : (
+            <>
+              <Icono nombre="rayo" />{' '}
+              {hayPlan ? 'Volver a armar el plan' : 'Armar mi plan automáticamente'}
+            </>
+          )}
+        </Button>
+        <p className="mx-auto mt-2 max-w-lg text-xs text-slate-500">
+          Traemos del catálogo los contenidos de cada área en cada año y redactamos el objetivo, los
+          momentos y los criterios con la demanda que corresponde a cada año. Después ajustas lo que
+          quieras.
+        </p>
+      </div>
+
+      {(errores.length > 0 || avisos.length > 0) && (
+        <div className="rounded-2xl border border-border bg-card/70 p-3 text-sm">
+          <ul className="space-y-1">
+            {[...errores, ...avisos].map((o, i) => (
+              <li
+                key={i}
+                className={`flex items-start gap-2 ${o.tipo === 'error' ? 'text-danger' : 'text-amber-600'}`}
+              >
+                <span aria-hidden="true">{o.tipo === 'error' ? '⚠' : 'ℹ'}</span>
+                <span>{o.mensaje}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* 3. Objetivo holístico */}
+      <Card>
+        <label htmlFor="mg-holistico" className="mb-1 block text-sm font-semibold text-slate-900">
+          Objetivo holístico
+        </label>
+        <textarea
+          id="mg-holistico"
+          rows={4}
+          value={pdc.objetivoHolistico ?? ''}
+          onChange={(e) => set({ objetivoHolistico: e.target.value })}
+          className={areaTexto}
+        />
+      </Card>
+
+      {/* 4. Integración de contenidos por años */}
+      {hayPlan && (
+        <Card>
+          <h3 className="mb-2 text-sm font-semibold text-slate-900">
+            Integración de contenidos por años
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-xs">
+              <thead>
+                <tr className="bg-surface text-slate-600">
+                  <th className="border border-border p-2 text-left">Semana</th>
+                  <th className="border border-border p-2 text-left">Área</th>
+                  {columnas.map((c) => (
+                    <th key={c.etiqueta} className="border border-border p-2 text-left">
+                      {c.etiqueta}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {integracion.flatMap((s) =>
+                  s.filas.map((f, i) => (
+                    <tr key={`${s.semana}-${f.area}`}>
+                      {i === 0 && (
+                        <td
+                          rowSpan={s.filas.length}
+                          className="border border-border bg-surface p-2 font-medium text-slate-700"
+                        >
+                          Semana {s.semana}
+                        </td>
+                      )}
+                      <td className="border border-border p-2 font-medium text-slate-700">
+                        {f.area}
+                      </td>
+                      {columnas.map((c) => (
+                        <td key={c.etiqueta} className="border border-border p-2 text-slate-600">
+                          {f.porColumna[c.etiqueta] || (
+                            <span className="italic text-slate-400">—</span>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  )),
+                )}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-xs text-slate-500">
+            Un guion significa que el catálogo todavía no tiene contenido para esa área en ese año y
+            trimestre. Puedes completarlo a mano en el documento.
+          </p>
+        </Card>
+      )}
+
+      {/* 5. Desarrollo por año: lo que el maestro revisa y corrige */}
+      {columnas.map((c) => {
+        const bloque = pdc.porColumna?.[c.etiqueta] ?? {}
+        const id = `mg-${c.etiqueta.replace(/[^a-zA-Z0-9]/g, '')}`
+        return (
+          <Card key={c.etiqueta}>
+            <h3 className="mb-2 text-sm font-semibold text-slate-900">{c.etiqueta}</h3>
+            <div className="space-y-3">
+              <div>
+                <label
+                  htmlFor={`${id}-obj`}
+                  className="mb-1 block text-xs font-medium text-slate-600"
+                >
+                  Objetivo de aprendizaje
+                </label>
+                <textarea
+                  id={`${id}-obj`}
+                  rows={3}
+                  value={bloque.objetivo ?? ''}
+                  onChange={(e) => setColumna(c.etiqueta, { objetivo: e.target.value })}
+                  placeholder="Se redacta al armar el plan; puedes reescribirlo."
+                  className={areaTexto}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor={`${id}-mom`}
+                  className="mb-1 block text-xs font-medium text-slate-600"
+                >
+                  Momentos del proceso formativo
+                </label>
+                <textarea
+                  id={`${id}-mom`}
+                  rows={6}
+                  value={bloque.momentos ?? ''}
+                  onChange={(e) => setColumna(c.etiqueta, { momentos: e.target.value })}
+                  className={areaTexto}
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
+                <div>
+                  <label
+                    htmlFor={`${id}-rec`}
+                    className="mb-1 block text-xs font-medium text-slate-600"
+                  >
+                    Recursos (uno por línea)
+                  </label>
+                  <textarea
+                    id={`${id}-rec`}
+                    rows={3}
+                    value={(bloque.recursos ?? []).join('\n')}
+                    onChange={(e) =>
+                      setColumna(c.etiqueta, {
+                        recursos: e.target.value.split('\n').filter((r) => r.trim()),
+                      })
+                    }
+                    className={areaTexto}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor={`${id}-per`}
+                    className="mb-1 block text-xs font-medium text-slate-600"
+                  >
+                    Períodos
+                  </label>
+                  <input
+                    id={`${id}-per`}
+                    type="number"
+                    min="0"
+                    value={bloque.periodos ?? ''}
+                    onChange={(e) => setColumna(c.etiqueta, { periodos: e.target.value })}
+                    className="w-full rounded-xl border border-border bg-surface p-3 text-sm text-slate-800 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {['ser', 'saber', 'hacer'].map((dim) => (
+                  <div key={dim}>
+                    <label
+                      htmlFor={`${id}-${dim}`}
+                      className="mb-1 block text-xs font-medium uppercase text-slate-600"
+                    >
+                      {dim}
+                    </label>
+                    <textarea
+                      id={`${id}-${dim}`}
+                      rows={3}
+                      value={bloque.criterios?.[dim] ?? ''}
+                      onChange={(e) =>
+                        setColumna(c.etiqueta, {
+                          criterios: { ...(bloque.criterios ?? {}), [dim]: e.target.value },
+                        })
+                      }
+                      className={areaTexto}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+        )
+      })}
+
+      {/* 6. Rotación sugerida: no va al documento, es apoyo para dar la clase */}
+      {hayPlan && rotacion.length > 0 && (
+        <Card>
+          <h3 className="mb-1 text-sm font-semibold text-slate-900">
+            Rotación sugerida del bloque
+          </h3>
+          <p className="mb-2 text-xs text-slate-500">
+            Referencia para dar la clase (no se incluye en el documento). Cada grupo recibe atención
+            directa: ninguno queda todo el bloque en trabajo autónomo.
+          </p>
+          <ul className="space-y-1 text-xs text-slate-600">
+            {rotacion.map((f, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="w-20 shrink-0 font-medium text-slate-500">
+                  {f.desde}–{f.hasta} min
+                </span>
+                <span>
+                  <strong>{f.organizacion}.</strong> {f.accion}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {/* 7. Adaptaciones */}
+      <AdaptacionesCurriculares
+        valor={pdc.adaptaciones}
+        onChange={(adaptaciones) => set({ adaptaciones })}
+        contenidosDelPlan={(pdc.areas ?? []).flatMap((a) =>
+          Object.values(a.temasPorAnio ?? {})
+            .flat()
+            .map((t) => ({ area: a.area, titulo: t?.titulo }))
+            .filter((c) => c.titulo),
+        )}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onClick={onVolver} className="text-sm text-primary hover:underline">
+          ← Volver a los datos
+        </button>
+        <div className="flex gap-2">
+          <Button variant="secondary" onClick={onGuardar} disabled={guardando || bloqueado}>
+            <Icono nombre="guardar" /> {guardando ? 'Guardando…' : 'Guardar'}
+          </Button>
+          <Button onClick={onDescargar} disabled={descargando || bloqueado}>
+            <Icono nombre="descargar" /> {descargando ? 'Generando…' : 'Descargar Word'}
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}

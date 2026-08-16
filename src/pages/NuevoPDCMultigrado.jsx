@@ -1,0 +1,639 @@
+import { useEffect, useId, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth.js'
+import { usePDC } from '../hooks/usePDC.js'
+import { useToast } from '../components/ui/Toast.jsx'
+import {
+  ANIOS_MULTIGRADO,
+  EJES_DIFERENCIACION,
+  EJE_POR_DEFECTO,
+  ENCABEZADO_MULTIGRADO,
+  MIN_ESTUDIANTES_RURAL,
+  MODOS_AGRUPAMIENTO,
+  NIVEL_MULTIGRADO,
+  SEMANAS_MULTIGRADO,
+} from '../constants/multigrado.js'
+import { AREAS_POR_NIVEL, OBJETIVOS_HOLISTICOS, TRIMESTRES } from '../constants/sep.js'
+import {
+  columnasDeAnios,
+  criteriosDeColumna,
+  objetivoIntegralDeColumna,
+  validarMultigrado,
+} from '../lib/multigradoDiferenciacion.js'
+import {
+  autoCompletarMultigrado,
+  momentosDeAnio,
+  recursosDeAnio,
+  periodosDeAnio,
+} from '../lib/multigradoAutocompletar.js'
+import EditorMultigrado from '../components/EditorMultigrado.jsx'
+import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
+import StepIndicator from '../components/StepIndicator.jsx'
+import AvisoActivar from '../components/AvisoActivar.jsx'
+import Card from '../components/ui/Card.jsx'
+import Button from '../components/ui/Button.jsx'
+import Input from '../components/ui/Input.jsx'
+import Icono from '../components/ui/Icono.jsx'
+import { esIlimitado, puedeGenerar } from '../lib/planes.js'
+import { track } from '../lib/analytics.js'
+import { leerBorradorLocal } from '../lib/borradorLocal.js'
+
+const STORAGE_KEY = 'edumaestro:borrador-pdc-multigrado'
+
+const DATOS_INICIALES = {
+  nivel: NIVEL_MULTIGRADO,
+  anios: [],
+  matricula: {},
+  areas_iniciales: [],
+  modo_agrupamiento: 'anio',
+  trimestre: 1,
+  num_pdc: 1,
+  fecha_inicio: '',
+  fecha_fin: '',
+  distrito: '',
+  unidad_educativa: '',
+  maestro: '',
+  director: '',
+  psp_titulo: '',
+  psp_actividad: '',
+  curriculo_regionalizado: '',
+  lenguas: '',
+}
+
+const PDC_INICIAL = {
+  nucleo: '',
+  objetivoHolistico: '',
+  eje: EJE_POR_DEFECTO,
+  areas: [],
+  porColumna: {},
+  adaptaciones: adaptacionesVacias(),
+}
+
+/**
+ * PDC del AULA MULTIGRADO de Primaria (multiaño).
+ *
+ * Es el otro multigrado, no el modular de Secundaria: una maestra o maestro con
+ * dos o más años en la misma aula. La diferencia de fondo con el PDC de
+ * Primaria regular es que aquí NO se planifica un plan por año y se los junta:
+ * se parte de un núcleo común y la app diferencia demanda, evidencia y criterios
+ * por año de escolaridad (ver lib/multigradoDiferenciacion.js).
+ */
+export default function NuevoPDCMultigrado() {
+  const { user, profile, refreshProfile } = useAuth()
+  const { savePDC } = usePDC()
+  const { toast, confirmar } = useToast()
+  const navigate = useNavigate()
+  const idBase = useId()
+
+  const [paso, setPaso] = useState(1)
+  const [borradorInicial] = useState(() => {
+    const b = leerBorradorLocal(STORAGE_KEY)
+    return b?.datos && b?.pdc ? b : null
+  })
+  const [datos, setDatos] = useState(() =>
+    borradorInicial ? { ...DATOS_INICIALES, ...borradorInicial.datos } : DATOS_INICIALES,
+  )
+  const [pdc, setPdc] = useState(() =>
+    borradorInicial ? { ...PDC_INICIAL, ...borradorInicial.pdc } : PDC_INICIAL,
+  )
+  const [guardando, setGuardando] = useState(false)
+  const [descargando, setDescargando] = useState(false)
+  const [armando, setArmando] = useState(false)
+  const [error, setError] = useState('')
+  const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+
+  useEffect(() => {
+    if (datos.anios.length === 0) return
+    const t = setTimeout(() => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ datos, pdc, pdcGuardadoId, ts: Date.now() }),
+      )
+    }, 1000)
+    return () => clearTimeout(t)
+  }, [datos, pdc, pdcGuardadoId])
+
+  // Prellenado desde el perfil, ajustado durante el render (ver NuevoPDC.jsx):
+  // así no hace falta un efecto que dispare un segundo render.
+  const [perfilAplicado, setPerfilAplicado] = useState(false)
+  if (profile && !perfilAplicado) {
+    setPerfilAplicado(true)
+    setDatos((prev) => ({
+      ...prev,
+      distrito: prev.distrito || profile.distrito || '',
+      unidad_educativa: prev.unidad_educativa || profile.unidad_educativa || '',
+      maestro: prev.maestro || profile.nombre_completo || '',
+      psp_titulo: prev.psp_titulo || profile.psp_titulo || '',
+    }))
+  }
+
+  const columnas = columnasDeAnios(datos.anios, datos.modo_agrupamiento)
+  const areasDisponibles = AREAS_POR_NIVEL.Primaria ?? []
+
+  const set = (parcial) => setDatos((prev) => ({ ...prev, ...parcial }))
+
+  const toggleAnio = (anio) => {
+    const ya = datos.anios.includes(anio)
+    set({ anios: ya ? datos.anios.filter((a) => a !== anio) : [...datos.anios, anio] })
+  }
+
+  const toggleArea = (area) => {
+    const ya = datos.areas_iniciales.includes(area)
+    set({
+      areas_iniciales: ya
+        ? datos.areas_iniciales.filter((a) => a !== area)
+        : [...datos.areas_iniciales, area],
+    })
+  }
+
+  const irAPaso2 = () => {
+    if (datos.anios.length < 2)
+      return setError('El aula multigrado une al menos 2 años de escolaridad.')
+    if (datos.areas_iniciales.length === 0) return setError('Marca al menos un área para este PDC.')
+    setError('')
+    setPdc((prev) => ({
+      ...prev,
+      objetivoHolistico: prev.objetivoHolistico || OBJETIVOS_HOLISTICOS.Primaria,
+      // Conserva lo ya trabajado de las áreas que siguen marcadas.
+      areas: datos.areas_iniciales.map(
+        (area) => prev.areas.find((a) => a.area === area) ?? { area, temasPorAnio: {} },
+      ),
+    }))
+    setPaso(2)
+    track('pdc_multigrado_paso2', { anios: datos.anios.length })
+  }
+
+  /** Trae el catálogo por área y año y redacta el plan diferenciado. */
+  const armarPlan = async () => {
+    if (armando) return
+    setArmando(true)
+    setError('')
+    try {
+      const areas = await autoCompletarMultigrado({
+        areas: datos.areas_iniciales,
+        anios: datos.anios,
+        trimestre: datos.trimestre,
+        semanas: SEMANAS_MULTIGRADO,
+      })
+      const porColumna = {}
+      for (const c of columnas) {
+        const mayor = c.anios[c.anios.length - 1]
+        const temas = areas.flatMap((a) => a.temasPorAnio?.[mayor] ?? [])
+        const previo = pdc.porColumna?.[c.etiqueta] ?? {}
+        porColumna[c.etiqueta] = {
+          // Respeta lo que el maestro ya escribió; solo llena lo vacío.
+          objetivo:
+            previo.objetivo?.trim() || objetivoIntegralDeColumna(c, { nucleo: pdc.nucleo, temas }),
+          momentos: previo.momentos?.trim() || momentosDeAnio(areas, mayor),
+          recursos: previo.recursos?.length ? previo.recursos : recursosDeAnio(areas, mayor),
+          periodos: previo.periodos ?? periodosDeAnio(areas, mayor),
+          criterios: previo.criterios ?? criteriosDeColumna(c, temas) ?? {},
+        }
+      }
+      setPdc((prev) => ({ ...prev, areas, porColumna }))
+      const conTemas = areas.filter((a) =>
+        Object.values(a.temasPorAnio ?? {}).some((t) => t.length > 0),
+      ).length
+      toast(
+        conTemas > 0
+          ? `Plan armado: ${conTemas} de ${areas.length} áreas con temas del catálogo.`
+          : 'El catálogo aún no cubre estas áreas en estos años. Puedes llenar el plan a mano.',
+        conTemas > 0 ? 'success' : 'info',
+      )
+      track('pdc_multigrado_armado', { areas: areas.length, anios: datos.anios.length })
+    } catch (e) {
+      console.error('Armar multigrado falló:', e)
+      setError('No pudimos cargar el catálogo. Revisa tu conexión e intenta de nuevo.')
+    } finally {
+      setArmando(false)
+    }
+  }
+
+  const limpiarBorrador = async () => {
+    const ok = await confirmar({
+      titulo: 'Descartar el PDC multigrado',
+      mensaje: '¿Descartar el PDC actual y empezar uno nuevo? Esta acción no se puede deshacer.',
+      textoConfirmar: 'Descartar',
+      peligro: true,
+    })
+    if (!ok) return
+    localStorage.removeItem(STORAGE_KEY)
+    setDatos(DATOS_INICIALES)
+    setPdc(PDC_INICIAL)
+    setPdcGuardadoId(null)
+    setPaso(1)
+  }
+
+  // Payload completo del documento (docx + guardado para re-descarga).
+  //
+  // De las áreas solo viaja el título de cada tema: `planPorAnio` trae las
+  // secuencias enteras del catálogo (momentos, criterios, recursos de cada
+  // semana de cada año) y ya se volcaron a `porColumna`. Guardarlas duplicaría
+  // cientos de KB por PDC en la fila de `pdcs` sin que nada las vuelva a leer.
+  const aFormatoMultigrado = () => ({
+    ...datos,
+    semanas: SEMANAS_MULTIGRADO,
+    columnas,
+    nucleo: pdc.nucleo,
+    eje: pdc.eje,
+    objetivoHolistico: pdc.objetivoHolistico?.trim() || OBJETIVOS_HOLISTICOS.Primaria,
+    areas: (pdc.areas ?? []).map((a) => ({
+      area: a.area,
+      temasPorAnio: Object.fromEntries(
+        Object.entries(a.temasPorAnio ?? {}).map(([anio, temas]) => [
+          anio,
+          (temas ?? []).map((t) => ({ id: t.id, titulo: t.titulo })),
+        ]),
+      ),
+    })),
+    porColumna: pdc.porColumna,
+    adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+  })
+
+  const construirPayloadGuardado = () => ({
+    user_id: user.id,
+    nivel: NIVEL_MULTIGRADO,
+    area: datos.areas_iniciales[0] ?? '',
+    grado: datos.anios.join(', '),
+    trimestre: Number(datos.trimestre),
+    num_pdc: Number(datos.num_pdc),
+    periodos_semana: 4,
+    fecha_inicio: datos.fecha_inicio || null,
+    fecha_fin: datos.fecha_fin || null,
+    distrito: datos.distrito,
+    unidad_educativa: datos.unidad_educativa,
+    director: datos.director,
+    maestro: datos.maestro,
+    objetivo_aprendizaje: pdc.porColumna?.[columnas[0]?.etiqueta]?.objetivo ?? '',
+    semanas: null,
+    criterios: null,
+    adaptaciones: pdc.adaptaciones ?? null,
+    texto_generado: '',
+    origen: 'catalogo',
+    pdc_areas: { multigrado: aFormatoMultigrado() },
+  })
+
+  const guardarUnaVez = async () => {
+    if (pdcGuardadoId) return pdcGuardadoId
+    const saved = await savePDC(construirPayloadGuardado())
+    track('pdc_multigrado_guardado', { anios: datos.anios.length })
+    setPdcGuardadoId(saved.id)
+    await refreshProfile()
+    return saved.id
+  }
+
+  const manejarLimite = async (e) => {
+    const msg = String(e?.message)
+    if (
+      !(
+        msg.includes('sin_creditos') ||
+        msg.includes('cuenta_no_activada') ||
+        msg.includes('limite_free')
+      )
+    )
+      return false
+    await refreshProfile()
+    toast('Te quedaste sin créditos. Recarga con QR para continuar.', 'error')
+    navigate('/suscripcion')
+    return true
+  }
+
+  const observaciones = validarMultigrado({
+    anios: datos.anios,
+    nucleo: pdc.nucleo,
+    areas: pdc.areas,
+    columnas,
+  })
+  const errores = observaciones.filter((o) => o.tipo === 'error')
+
+  const validar = () => {
+    if (errores.length > 0) {
+      setError(errores[0].mensaje)
+      toast(errores[0].mensaje, 'error')
+      return false
+    }
+    const sinObjetivo = columnas.find((c) => !pdc.porColumna?.[c.etiqueta]?.objetivo?.trim())
+    if (sinObjetivo) {
+      const msg = `Falta el objetivo de aprendizaje de ${sinObjetivo.etiqueta}.`
+      setError(msg)
+      toast(msg, 'error')
+      return false
+    }
+    setError('')
+    return true
+  }
+
+  const onDescargar = async () => {
+    if (profile && !puedeGenerar(profile) && !pdcGuardadoId) {
+      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
+      return
+    }
+    if (!validar()) return
+    setDescargando(true)
+    try {
+      await guardarUnaVez()
+      const { generarYDescargarDocxMultigrado } = await import('../lib/docxGeneratorMultigrado.js')
+      await generarYDescargarDocxMultigrado(aFormatoMultigrado())
+      track('docx_multigrado_descargado', { anios: datos.anios.length })
+      toast('⬇️ Descargando tu PDC multigrado (también quedó en tu historial)', 'info')
+    } catch (e) {
+      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
+    } finally {
+      setDescargando(false)
+    }
+  }
+
+  const onGuardar = async () => {
+    if (profile && !puedeGenerar(profile) && !pdcGuardadoId) {
+      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para guardar.', 'error')
+      return
+    }
+    if (!validar()) return
+    setGuardando(true)
+    try {
+      await guardarUnaVez()
+      localStorage.removeItem(STORAGE_KEY)
+      toast('✅ PDC multigrado guardado en tu historial')
+      navigate('/historial')
+    } catch (e) {
+      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${e.message}`)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const generarOk = puedeGenerar(profile)
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-4 p-4 pb-24">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC · Multigrado</h1>
+          <p className="truncate text-xs text-slate-500">{ENCABEZADO_MULTIGRADO}</p>
+        </div>
+        <Link to="/dashboard" className="shrink-0 text-sm text-primary hover:underline">
+          Salir
+        </Link>
+      </div>
+
+      <StepIndicator paso={paso} />
+      {profile && !generarOk && <AvisoActivar variant="banner" />}
+
+      {error && (
+        <p className="rounded-xl border border-error bg-error/10 p-3 text-sm text-error">{error}</p>
+      )}
+
+      {paso === 1 ? (
+        <div className="space-y-4">
+          <Card>
+            <p className="mb-3 text-sm text-slate-600">
+              <strong>Aula multigrado (multiaño):</strong> atiendes en la misma aula a dos o más
+              años de escolaridad. El plan parte de un núcleo común y la app diferencia la demanda y
+              la evidencia de cada año.
+            </p>
+
+            <p className="mb-1.5 text-sm font-medium text-slate-700">
+              Años de escolaridad que atiendes
+            </p>
+            <div className="mb-2 flex flex-wrap gap-2">
+              {ANIOS_MULTIGRADO.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  aria-pressed={datos.anios.includes(a)}
+                  onClick={() => toggleAnio(a)}
+                  className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors
+                    ${
+                      datos.anios.includes(a)
+                        ? 'border-primary bg-primary text-white'
+                        : 'border-border bg-card text-slate-600 hover:border-primary/50'
+                    }`}
+                >
+                  {a}
+                </button>
+              ))}
+            </div>
+
+            {datos.anios.length > 0 && (
+              <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {[...datos.anios].sort().map((a) => (
+                  <Input
+                    key={a}
+                    id={`${idBase}-mat-${a}`}
+                    label={`Estudiantes en ${a}`}
+                    type="number"
+                    min="0"
+                    value={datos.matricula?.[a] ?? ''}
+                    onChange={(e) =>
+                      set({ matricula: { ...datos.matricula, [a]: e.target.value } })
+                    }
+                  />
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-slate-500">
+              Referencia 2026: el mínimo rural es de {MIN_ESTUDIANTES_RURAL} estudiantes por año o
+              aula multigrado; en población dispersa o de difícil acceso puede funcionar con menos
+              mediante justificación distrital.
+            </p>
+          </Card>
+
+          <Card>
+            <p className="mb-1.5 text-sm font-medium text-slate-700">
+              Áreas que desarrollas en este PDC
+            </p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {areasDisponibles.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  aria-pressed={datos.areas_iniciales.includes(a)}
+                  onClick={() => toggleArea(a)}
+                  className={`rounded-xl border-2 p-3 text-left text-sm font-medium transition-colors
+                    ${
+                      datos.areas_iniciales.includes(a)
+                        ? 'border-primary bg-primary/5 text-primary'
+                        : 'border-border bg-card text-slate-700 hover:border-primary/40'
+                    }`}
+                >
+                  {datos.areas_iniciales.includes(a) ? '☑' : '☐'} {a}
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          <Card>
+            <p className="mb-1.5 text-sm font-medium text-slate-700">
+              ¿Cómo presentas los años en el documento?
+            </p>
+            <div className="mb-3 grid gap-2 sm:grid-cols-2">
+              {Object.entries(MODOS_AGRUPAMIENTO).map(([id, m]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={datos.modo_agrupamiento === id}
+                  onClick={() => set({ modo_agrupamiento: id })}
+                  className={`rounded-xl border-2 p-3 text-left transition-colors
+                    ${
+                      datos.modo_agrupamiento === id
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border bg-card hover:border-primary/40'
+                    }`}
+                >
+                  <p className="text-sm font-semibold text-slate-900">{m.etiqueta}</p>
+                  <p className="text-xs text-slate-500">{m.ayuda}</p>
+                </button>
+              ))}
+            </div>
+            {columnas.length > 0 && (
+              <p className="text-xs text-slate-500">
+                Saldrán {columnas.length} columna{columnas.length === 1 ? '' : 's'}:{' '}
+                {columnas.map((c) => c.etiqueta).join(' · ')}
+              </p>
+            )}
+          </Card>
+
+          <Card>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <p className="mb-1.5 text-sm font-medium text-slate-700">Trimestre</p>
+                <div className="flex gap-2">
+                  {TRIMESTRES.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={Number(datos.trimestre) === t}
+                      onClick={() => set({ trimestre: t })}
+                      className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors
+                        ${
+                          Number(datos.trimestre) === t
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-border bg-card text-slate-600 hover:border-primary/50'
+                        }`}
+                    >
+                      {t}°
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <Input
+                id={`${idBase}-num`}
+                label="N° de PDC"
+                type="number"
+                min="1"
+                max="9"
+                value={datos.num_pdc}
+                onChange={(e) => set({ num_pdc: e.target.value })}
+              />
+              <Input
+                id={`${idBase}-ini`}
+                label="Fecha de inicio"
+                type="date"
+                value={datos.fecha_inicio}
+                onChange={(e) => set({ fecha_inicio: e.target.value })}
+              />
+              <Input
+                id={`${idBase}-fin`}
+                label="Fecha de conclusión"
+                type="date"
+                value={datos.fecha_fin}
+                onChange={(e) => set({ fecha_fin: e.target.value })}
+              />
+              <Input
+                id={`${idBase}-dis`}
+                label="Distrito educativo"
+                value={datos.distrito}
+                onChange={(e) => set({ distrito: e.target.value })}
+              />
+              <Input
+                id={`${idBase}-ue`}
+                label="Unidad educativa"
+                value={datos.unidad_educativa}
+                onChange={(e) => set({ unidad_educativa: e.target.value })}
+              />
+              <Input
+                id={`${idBase}-mae`}
+                label="Maestra/o"
+                value={datos.maestro}
+                onChange={(e) => set({ maestro: e.target.value })}
+              />
+              <Input
+                id={`${idBase}-dir`}
+                label="Director/a"
+                value={datos.director}
+                onChange={(e) => set({ director: e.target.value })}
+              />
+            </div>
+          </Card>
+
+          <Card>
+            <p className="mb-2 text-sm font-medium text-slate-700">
+              Proyecto Socioproductivo y contexto
+            </p>
+            <p className="mb-3 text-xs text-slate-500">
+              En multigrado el núcleo común suele salir del PSP. Se guarda en tu perfil para no
+              volver a escribirlo en cada PDC.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input
+                id={`${idBase}-psp`}
+                label="Título del PSP"
+                value={datos.psp_titulo}
+                onChange={(e) => set({ psp_titulo: e.target.value })}
+              />
+              <Input
+                id={`${idBase}-pspa`}
+                label="Actividad del plan de acción"
+                value={datos.psp_actividad}
+                onChange={(e) => set({ psp_actividad: e.target.value })}
+              />
+              <Input
+                id={`${idBase}-cur`}
+                label="Currículo regionalizado"
+                value={datos.curriculo_regionalizado}
+                onChange={(e) => set({ curriculo_regionalizado: e.target.value })}
+              />
+              <Input
+                id={`${idBase}-len`}
+                label="Lenguas de trabajo"
+                value={datos.lenguas}
+                onChange={(e) => set({ lenguas: e.target.value })}
+              />
+            </div>
+          </Card>
+
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={limpiarBorrador}
+              className="text-xs text-slate-500 hover:underline"
+            >
+              Descartar y empezar de nuevo
+            </button>
+            <Button onClick={irAPaso2}>
+              <Icono nombre="rayo" /> Continuar al plan
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <EditorMultigrado
+          datos={datos}
+          pdc={pdc}
+          columnas={columnas}
+          ejes={EJES_DIFERENCIACION}
+          observaciones={observaciones}
+          armando={armando}
+          onChange={setPdc}
+          onArmar={armarPlan}
+          onVolver={() => setPaso(1)}
+          onGuardar={onGuardar}
+          onDescargar={onDescargar}
+          guardando={guardando}
+          descargando={descargando}
+          bloqueado={!generarOk && !pdcGuardadoId}
+          ilimitado={esIlimitado(profile)}
+        />
+      )}
+    </div>
+  )
+}
