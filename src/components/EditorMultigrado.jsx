@@ -27,6 +27,7 @@ export default function EditorMultigrado({
   guardando = false,
   descargando = false,
   bloqueado = false,
+  avisoCreditos = '',
 }) {
   const set = (parcial) => onChange({ ...pdc, ...parcial })
   const setColumna = (etiqueta, parcial) =>
@@ -354,6 +355,10 @@ export default function EditorMultigrado({
             .filter((c) => c.titulo),
         )}
       />
+
+      {avisoCreditos && (
+        <p className="text-center text-[11px] text-slate-500">{avisoCreditos}</p>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button type="button" onClick={onVolver} className="text-sm text-primary hover:underline">
