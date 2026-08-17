@@ -20,6 +20,12 @@ import {
   resolverModalidad,
 } from '../constants/especial.js'
 import { etiquetaApoyo } from './evaluacionEspecial.js'
+import {
+  avanceDeTarea,
+  nivelApoyoDeTarea,
+  pasoCritico,
+  pasosConContenido,
+} from './analisisTarea.js'
 
 /**
  * Generador del .docx del PDC del ÁMBITO DE EDUCACIÓN ESPECIAL. El instrumento
@@ -469,6 +475,60 @@ function tablaLineaBase(lineaBase) {
   })
 }
 
+// ── Análisis de tarea por pasos ──────────────────────────────────────────────
+// Una tabla por rutina. El pie de cada una lleva el apoyo de la rutina completa
+// —el del paso que más ayuda necesita— y el paso por donde empezar a enseñar:
+// eso es lo que permite verificar un A.O.C.A. y planificar la retirada del
+// apoyo, y es la razón de que el instrumento acompañe a la evaluación.
+
+function tablaAnalisisTarea(tarea) {
+  const pasos = pasosConContenido(tarea)
+  if (pasos.length === 0) return null
+  const A = [700, 4200, 2400, ANCHO_TABLA - 7300]
+  const { total, independientes } = avanceDeTarea(tarea)
+  const critico = pasoCritico(tarea)
+  const nivel = nivelApoyoDeTarea(tarea)
+
+  const resumen = [
+    `Apoyo de la rutina: ${etiquetaApoyo(nivel) || 'sin observar'}`,
+    `${independientes} de ${total} pasos sin ayuda`,
+    critico ? `Paso a enseñar: ${critico.numero}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    rows: [
+      new TableRow({
+        children: [celdaTexto(tarea.tarea || 'Rutina', { colSpan: 4, fill: GRIS, bold: true })],
+      }),
+      new TableRow({
+        children: [
+          celdaEncabezado('N°', A[0]),
+          celdaEncabezado('PASO (ACCIÓN OBSERVABLE)', A[1]),
+          celdaEncabezado('NIVEL DE APOYO', A[2]),
+          celdaEncabezado('OBSERVACIÓN', A[3]),
+        ],
+      }),
+      ...pasos.map(
+        (p, i) =>
+          new TableRow({
+            children: [
+              celdaTexto(String(i + 1), { width: A[0], align: AlignmentType.CENTER }),
+              celdaTexto(p.paso || '', { width: A[1] }),
+              celdaTexto(etiquetaApoyo(p.nivelApoyo) || 'Sin observar', { width: A[2] }),
+              celdaTexto(p.observacion || '', { width: A[3] }),
+            ],
+          }),
+      ),
+      new TableRow({
+        children: [celdaTexto(resumen, { colSpan: 4, fill: GRIS, size: 16 })],
+      }),
+    ],
+  })
+}
+
 function tablaCriteriosCualitativos(criterios) {
   const filas = (criterios ?? []).filter((c) => String(c?.criterio ?? '').trim())
   if (filas.length === 0) return null
@@ -575,6 +635,11 @@ export async function generarDocxEspecialBlob(d) {
   const esModular = cfg.instrumento === 'plan-modular-semestral'
   const esDif = cfg.instrumento === 'plan-semestral-individual'
   const { conAdaptaciones } = resolverModalidad(cfg, d.modalidad)
+  // Sólo las rutinas con pasos escritos: una rutina a medio empezar no debe
+  // salir como tabla vacía en el documento que se entrega firmado.
+  const rutinasAnalizadas = (d.analisisTarea ?? []).filter(
+    (t) => pasosConContenido(t).length > 0,
+  )
   const separador = () => parrafo('', { size: 12 })
   const periodoNum = cfg.periodo === 'semestre' ? d.semestre : d.trimestre
   const periodoNombre = cfg.periodo === 'semestre' ? 'SEMESTRE' : 'TRIMESTRE'
@@ -673,6 +738,17 @@ export async function generarDocxEspecialBlob(d) {
           separador(),
           parrafo('LÍNEA DE BASE FUNCIONAL', { bold: true, size: 20 }),
           tablaLineaBase(d.lineaBase),
+        ]
+      : []),
+    ...(rutinasAnalizadas.length > 0
+      ? [
+          separador(),
+          parrafo('ANÁLISIS DE TAREA POR PASOS', { bold: true, size: 20 }),
+          parrafo(
+            'El apoyo de la rutina es el del paso que más ayuda necesita: la cadena se domina completa.',
+            { size: 15 },
+          ),
+          ...rutinasAnalizadas.flatMap((t) => [separador(), tablaAnalisisTarea(t)]),
         ]
       : []),
     ...(tablaCriteriosCualitativos(d.criteriosCualitativos)

@@ -16,10 +16,12 @@ import {
   periodosSemanaEspecial,
   resolverModalidad,
 } from '../constants/especial.js'
+import AnalisisTarea from '../components/AnalisisTarea.jsx'
 import EditorPDCEspecial, { areaEspecialVacia } from '../components/EditorPDCEspecial.jsx'
 import EvaluacionEspecial from '../components/EvaluacionEspecial.jsx'
 import { HABILIDADES_LINEA_BASE } from '../constants/evaluacionEspecial.js'
 import { lineaBaseVacia, validarEvaluacionEspecial } from '../lib/evaluacionEspecial.js'
+import { validarAnalisisTarea } from '../lib/analisisTarea.js'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import AvisoActivar from '../components/AvisoActivar.jsx'
@@ -72,6 +74,9 @@ const PDC_INICIAL = {
   // guardado no cambie de forma según el área elegida.
   lineaBase: lineaBaseVacia(HABILIDADES_LINEA_BASE),
   criteriosCualitativos: [],
+  // Análisis de tarea por pasos: acompaña a la evaluación cualitativa y es
+  // opcional (un PDC puede no desglosar ninguna rutina).
+  analisisTarea: [],
 }
 
 function Pills({ opciones, valor, onChange, render = (o) => o }) {
@@ -277,6 +282,7 @@ export default function NuevoPDCEspecial() {
       ? {
           lineaBase: pdc.lineaBase ?? [],
           criteriosCualitativos: pdc.criteriosCualitativos ?? [],
+          analisisTarea: pdc.analisisTarea ?? [],
         }
       : {}),
   })
@@ -348,10 +354,13 @@ export default function NuevoPDCEspecial() {
       return false
     }
     if (conEvaluacionCualitativa) {
-      const obs = validarEvaluacionEspecial({
-        lineaBase: pdc.lineaBase ?? [],
-        criterios: pdc.criteriosCualitativos ?? [],
-      })
+      const obs = [
+        ...validarEvaluacionEspecial({
+          lineaBase: pdc.lineaBase ?? [],
+          criterios: pdc.criteriosCualitativos ?? [],
+        }),
+        ...validarAnalisisTarea(pdc.analisisTarea ?? []),
+      ]
       const err = obs.find((o) => o.tipo === 'error')
       if (err) {
         setError(err.mensaje)
@@ -800,7 +809,13 @@ export default function NuevoPDCEspecial() {
             onAreaActiva={setAreaActiva}
           />
 
-          {conEvaluacionCualitativa && <EvaluacionEspecial pdc={pdc} onChange={setPdc} />}
+          {/* El análisis de tarea va antes: de él salen los criterios. */}
+          {conEvaluacionCualitativa && (
+            <>
+              <AnalisisTarea pdc={pdc} onChange={setPdc} />
+              <EvaluacionEspecial pdc={pdc} onChange={setPdc} />
+            </>
+          )}
 
           {error && <p className="text-sm text-danger px-1">{error}</p>}
 
