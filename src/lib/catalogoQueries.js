@@ -72,6 +72,11 @@ export async function fetchContenidos({ nivel, area, grado, trimestre }) {
     .eq('grado', grado)
     .eq('trimestre', trimestre)
     .order('semana_sugerida', { ascending: true, nullsFirst: false })
+    // Desempate estable dentro de una misma semana: sin él Postgres puede
+    // devolver otro orden en cada consulta, y como cada PDC del trimestre toma
+    // una ventana distinta de esta lista (ver `ventanaDelPdc`), el PDC 2 podría
+    // repetir un contenido del 1 o saltarse otro según la consulta que tocara.
+    .order('titulo', { ascending: true })
   if (error) throw error
   return data ?? []
 }

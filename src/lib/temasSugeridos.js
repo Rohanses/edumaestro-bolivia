@@ -8,6 +8,11 @@
  * ordenados por `semana_sugerida`, así que los primeros son los que el catálogo
  * define para las primeras semanas del trimestre. Tomar los primeros N equivale
  * a "el plan tal como está pensado", y el maestro cambia lo que no sea su caso.
+ *
+ * Cuál sea "los primeros" depende del PDC: un trimestre son unas 12 semanas y
+ * cada PDC cubre 4, así que en un trimestre entran tres. Antes los tres tomaban
+ * los mismos cuatro contenidos y el maestro entregaba tres veces el mismo plan;
+ * ahora el PDC 2 sigue donde terminó el 1, y el 3 donde terminó el 2.
  */
 export const MAX_TEMAS = 4
 
@@ -21,10 +26,16 @@ export const MAX_TEMAS = 4
  * @param area       pdc.areas[i] — { area, temas? }
  * @param contenidos contenidos del catálogo para esa área
  */
-export function temasDeArea(area, contenidos = [], max = MAX_TEMAS) {
+export function ventanaDelPdc(contenidos = [], numPdc = 1, max = MAX_TEMAS) {
+  const n = Math.max(Number(numPdc) || 1, 1)
+  const inicio = (n - 1) * max
+  return (contenidos ?? []).slice(inicio, inicio + max)
+}
+
+export function temasDeArea(area, contenidos = [], max = MAX_TEMAS, numPdc = 1) {
   const propios = (area?.temas ?? []).filter((t) => t?.id)
   if (propios.length > 0) return { temas: propios.slice(0, max), sugeridos: false }
-  return { temas: contenidos.slice(0, max), sugeridos: true }
+  return { temas: ventanaDelPdc(contenidos, numPdc, max), sugeridos: true }
 }
 
 /**
@@ -59,11 +70,11 @@ export function alternarTema(seleccion = [], contenido, catalogo = [], max = MAX
  * si no eligió, los que propone el catálogo. Es exactamente lo que ve en
  * pantalla, así que el plan no puede salir de algo que no vio.
  */
-export function mapaTemasDelPlan(areas = [], contenidosPorArea = {}, max = MAX_TEMAS) {
+export function mapaTemasDelPlan(areas = [], contenidosPorArea = {}, max = MAX_TEMAS, numPdc = 1) {
   const mapa = {}
   for (const a of areas) {
     if (!a?.area) continue
-    mapa[a.area] = temasDeArea(a, contenidosPorArea[a.area] ?? [], max).temas
+    mapa[a.area] = temasDeArea(a, contenidosPorArea[a.area] ?? [], max, numPdc).temas
   }
   return mapa
 }
@@ -72,9 +83,18 @@ export function mapaTemasDelPlan(areas = [], contenidosPorArea = {}, max = MAX_T
  * Áreas que quedarán en blanco al armar el PDC: ni el maestro eligió temas ni
  * el catálogo tiene qué proponerles. Se avisan antes de generar para que sepa
  * cuáles tendrá que llenar a mano.
+ *
+ * También salta cuando el catálogo se queda corto para el PDC pedido: si un
+ * campo tiene 10 contenidos, el PDC 3 alcanza sólo para dos semanas y el 4 para
+ * ninguna. Eso es cierto y hay que decirlo, no rellenarlo repitiendo lo del
+ * PDC anterior.
  */
-export function areasSinTemas(areas = [], contenidosPorArea = {}) {
+export function areasSinTemas(areas = [], contenidosPorArea = {}, numPdc = 1) {
   return areas
-    .filter((a) => a?.area && temasDeArea(a, contenidosPorArea[a.area] ?? []).temas.length === 0)
+    .filter(
+      (a) =>
+        a?.area &&
+        temasDeArea(a, contenidosPorArea[a.area] ?? [], MAX_TEMAS, numPdc).temas.length === 0,
+    )
     .map((a) => a.area)
 }

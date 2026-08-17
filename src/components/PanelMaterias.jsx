@@ -79,7 +79,7 @@ export default function PanelMaterias({
 
   const tienePlan = (a) => !!a?.semanas?.some((s) => s.secuencia)
   const algunPlan = areas.some(tienePlan)
-  const sinTemas = data ? areasSinTemas(areas, catalogo) : []
+  const sinTemas = data ? areasSinTemas(areas, catalogo, datos.num_pdc) : []
 
   const quitar = async (e, a, i) => {
     e.stopPropagation()
@@ -133,7 +133,7 @@ export default function PanelMaterias({
         {areas.map((a, i) => {
           const seleccionada = i === activa
           const contenidos = catalogo[a.area] ?? []
-          const { temas, sugeridos } = temasDeArea(a, contenidos)
+          const { temas, sugeridos } = temasDeArea(a, contenidos, MAX_TEMAS, datos.num_pdc)
           return (
             <div
               key={`${a.area}-${i}`}
@@ -204,7 +204,7 @@ export default function PanelMaterias({
       <div className="text-center">
         <button
           type="button"
-          onClick={() => onGenerarTodo(mapaTemasDelPlan(areas, catalogo))}
+          onClick={() => onGenerarTodo(mapaTemasDelPlan(areas, catalogo, MAX_TEMAS, datos.num_pdc))}
           disabled={generando || loading}
           data-tour="autocompletar"
           className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium text-white transition-[transform,filter] duration-200 disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0
@@ -236,6 +236,7 @@ export default function PanelMaterias({
       <ModalTemas
         area={areaAbierta}
         indice={temasAbiertos}
+        numPdc={datos.num_pdc}
         contenidos={areaAbierta ? (catalogo[areaAbierta.area] ?? []) : []}
         onTemas={onTemas}
         onRehacer={onRehacerArea}
@@ -248,9 +249,11 @@ export default function PanelMaterias({
 
 /** La lista de temas de UNA materia. Vive en una ventana para que la fila de la
  *  materia no cambie de alto según cuántos temas traiga el catálogo. */
-function ModalTemas({ area, indice, contenidos, onTemas, onRehacer, generando, onClose }) {
+function ModalTemas({ area, indice, numPdc, contenidos, onTemas, onRehacer, generando, onClose }) {
   if (!area) return null
-  const { temas } = temasDeArea(area, contenidos)
+  // La preselección es la del PDC que se está armando: el 2 sigue donde
+  // terminó el 1 (ver temasDeArea).
+  const { temas } = temasDeArea(area, contenidos, MAX_TEMAS, numPdc)
   const conPlan = !!area.semanas?.some((s) => s.secuencia)
 
   return (
