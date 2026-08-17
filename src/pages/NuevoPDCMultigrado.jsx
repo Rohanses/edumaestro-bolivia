@@ -54,8 +54,6 @@ const DATOS_INICIALES = {
   unidad_educativa: '',
   maestro: '',
   director: '',
-  psp_titulo: '',
-  psp_actividad: '',
   curriculo_regionalizado: '',
   lenguas: '',
 }
@@ -123,7 +121,6 @@ export default function NuevoPDCMultigrado() {
       distrito: prev.distrito || profile.distrito || '',
       unidad_educativa: prev.unidad_educativa || profile.unidad_educativa || '',
       maestro: prev.maestro || profile.nombre_completo || '',
-      psp_titulo: prev.psp_titulo || profile.psp_titulo || '',
     }))
   }
 
@@ -571,27 +568,14 @@ export default function NuevoPDCMultigrado() {
             </div>
           </Card>
 
+          {/* Sin PSP: la RM 0001/2026 (Art. 5) hace que el PDC sustituya y
+              unifique la intencionalidad del Proyecto Socioproductivo y del
+              Plan de Convivencia Pacífica y Armónica. En multigrado esa
+              intencionalidad la carga el NÚCLEO COMÚN del paso 2, no un
+              instrumento aparte. */}
           <Card>
-            <p className="mb-2 text-sm font-medium text-slate-700">
-              Proyecto Socioproductivo y contexto
-            </p>
-            <p className="mb-3 text-xs text-slate-500">
-              En multigrado el núcleo común suele salir del PSP. Se guarda en tu perfil para no
-              volver a escribirlo en cada PDC.
-            </p>
+            <p className="mb-2 text-sm font-medium text-slate-700">Contexto de la unidad</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Input
-                id={`${idBase}-psp`}
-                label="Título del PSP"
-                value={datos.psp_titulo}
-                onChange={(e) => set({ psp_titulo: e.target.value })}
-              />
-              <Input
-                id={`${idBase}-pspa`}
-                label="Actividad del plan de acción"
-                value={datos.psp_actividad}
-                onChange={(e) => set({ psp_actividad: e.target.value })}
-              />
               <Input
                 id={`${idBase}-cur`}
                 label="Currículo regionalizado"

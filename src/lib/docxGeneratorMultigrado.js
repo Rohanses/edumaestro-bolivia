@@ -148,10 +148,11 @@ function tablaDatosReferenciales(d) {
         ['Trimestre', d.trimestre ? `${d.trimestre}° trimestre` : ''],
         ['Duración', `Del: ${fechaBonita(d.fecha_inicio)}  Al: ${fechaBonita(d.fecha_fin)}`],
       ]),
-      fila([
-        ['Proyecto Socioproductivo', d.psp_titulo],
-        ['Actividad del plan de acción', d.psp_actividad],
-      ]),
+      // Sin fila de PSP: el Art. 5 de la RM 0001/2026 hace que el PDC
+      // SUSTITUYA y unifique la intencionalidad del Proyecto Socioproductivo y
+      // del Plan de Convivencia Pacífica y Armónica. Referenciar un PSP aparte
+      // sería pedir un instrumento que la normativa de esta gestión ya no
+      // contempla; en multigrado esa intencionalidad la carga el núcleo común.
       fila([
         ['Currículo regionalizado', d.curriculo_regionalizado],
         ['Lenguas de trabajo', d.lenguas],
