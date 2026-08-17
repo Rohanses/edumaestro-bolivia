@@ -148,3 +148,64 @@ export const EJE_POR_DEFECTO = 'pregunta'
 // rota la atención directa por grupo.
 export const MINUTOS_BLOQUE = 100
 export const SEMANAS_MULTIGRADO = 4
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EJEMPLOS DE NÚCLEO COMÚN
+//
+// El núcleo es el campo que más traba a la maestra: el editor lo exige y sin él
+// el PDC es la suma de varios planes monogrado, pero redactarlo de cero cuesta.
+// Estos ejemplos son un punto de partida, NO un catálogo para elegir y entregar:
+// un núcleo copiado tal cual no describe ninguna comunidad concreta. La UI los
+// presenta como «adáptalos», y el campo sigue siendo de texto libre.
+//
+// Criterio con el que están escritos (los tres filtros de la guía multigrado):
+//   1. Lo pueden vivir 1° y 6° a la vez  → no es un tema de un solo año.
+//   2. Sale algo tangible                → hay experiencia o producto, no título.
+//   3. Da para exigir distinto por año   → sostiene la escalera de demanda.
+// Forma: sustantivo concreto + qué se hace con él.
+//
+// La categoría «Convivencia» importa desde la RM 0001/2026: el PDC absorbió la
+// intencionalidad del Plan de Convivencia Pacífica y Armónica, y este campo es
+// donde aterriza en multigrado.
+// ─────────────────────────────────────────────────────────────────────────────
+export const NUCLEOS_SUGERIDOS = [
+  {
+    categoria: 'Producción y territorio',
+    ejemplos: [
+      'El huerto escolar: lo sembramos, lo medimos y lo cuidamos entre todos',
+      'La papa de nuestra comunidad: de la siembra a la mesa',
+      'El ganado de la familia: lo contamos, lo alimentamos y lo cuidamos',
+      'La feria de la comunidad: qué vendemos, a cuánto y para quién',
+    ],
+  },
+  {
+    categoria: 'Agua y medio ambiente',
+    ejemplos: [
+      'El agua que usamos: conocerla, medirla y cuidarla',
+      'La basura de nuestra escuela: de dónde viene y a dónde va',
+      'Los árboles de nuestro entorno: los reconocemos, los plantamos y los protegemos',
+    ],
+  },
+  {
+    categoria: 'Cultura y lengua',
+    ejemplos: [
+      'Los saberes de nuestros abuelos: los escuchamos, los escribimos y los compartimos',
+      'Nuestra lengua originaria en la escuela: la hablamos, la escribimos y la enseñamos',
+      'La fiesta de nuestra comunidad: su historia, sus números y sus colores',
+    ],
+  },
+  {
+    categoria: 'Salud y alimentación',
+    ejemplos: [
+      'Lo que comemos cada día: qué nos alimenta y qué nos enferma',
+      'El botiquín de plantas de la comunidad: cuáles son y para qué sirven',
+    ],
+  },
+  {
+    categoria: 'Convivencia',
+    ejemplos: [
+      'El recreo que queremos: acuerdos para jugar sin lastimarnos',
+      'Nuestra aula multigrado: cómo nos ayudamos entre grandes y pequeños',
+    ],
+  },
+]

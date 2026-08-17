@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { tablaIntegracion, rotacionSugerida } from '../lib/multigradoDiferenciacion.js'
+import { NUCLEOS_SUGERIDOS } from '../constants/multigrado.js'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Card from './ui/Card.jsx'
 import Button from './ui/Button.jsx'
@@ -29,6 +31,8 @@ export default function EditorMultigrado({
   bloqueado = false,
   avisoCreditos = '',
 }) {
+  const [ejemplosAbiertos, setEjemplosAbiertos] = useState(false)
+
   const set = (parcial) => onChange({ ...pdc, ...parcial })
   const setColumna = (etiqueta, parcial) =>
     onChange({
@@ -84,6 +88,49 @@ export default function EditorMultigrado({
           placeholder="Ej.: El agua que usamos: conocerla, medirla y cuidarla"
           className="w-full rounded-xl border border-border bg-surface p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
         />
+
+        {/* Ejemplos: colapsados para no tapar el campo en el teléfono, y como
+            filas de texto completo (no pastillas) porque son frases largas.
+            Elegir uno sólo PRELLENA: el campo sigue siendo libre y editable. */}
+        <button
+          type="button"
+          onClick={() => setEjemplosAbiertos((v) => !v)}
+          aria-expanded={ejemplosAbiertos}
+          className="mt-2 text-xs font-medium text-primary hover:underline"
+        >
+          {ejemplosAbiertos ? 'Ocultar ejemplos' : '¿No sabes qué poner? Ver ejemplos'}
+        </button>
+
+        {ejemplosAbiertos && (
+          <div className="mt-2 rounded-xl border border-border bg-surface p-3">
+            <p className="mb-2 text-xs text-slate-500">
+              <strong>Adáptalos a tu comunidad.</strong> Un núcleo copiado tal cual no describe a
+              tus estudiantes: cámbiale el lugar, el producto o la situación.
+            </p>
+            {NUCLEOS_SUGERIDOS.map((grupo) => (
+              <div key={grupo.categoria} className="mb-2 last:mb-0">
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  {grupo.categoria}
+                </p>
+                <div className="flex flex-col gap-1">
+                  {grupo.ejemplos.map((ej) => (
+                    <button
+                      key={ej}
+                      type="button"
+                      onClick={() => {
+                        set({ nucleo: ej })
+                        setEjemplosAbiertos(false)
+                      }}
+                      className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-left text-xs text-slate-700 transition-colors hover:border-primary/50 hover:bg-primary/5"
+                    >
+                      {ej}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         <p className="mb-1.5 mt-4 text-sm font-semibold text-slate-900">¿Por dónde diferencias?</p>
         <div className="flex flex-wrap gap-1.5">
