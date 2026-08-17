@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   AREAS_ATENCION,
   CONFIG_ATENCION,
+  PERIODOS_SEMANA_CEE,
   PROGRAMAS_ESPECIAL,
   anchosParrilla,
   campoDeArea,
@@ -9,6 +10,7 @@ import {
   configAtencion,
   etiquetaColumna,
   instrumentosDe,
+  periodosSemanaEspecial,
 } from '../constants/especial.js'
 
 // Ancho útil de la tabla en A4 vertical con márgenes de 720 dxa (el mismo que
@@ -86,5 +88,37 @@ describe('campo de saberes por área', () => {
 
   it('devuelve cadena vacía para un área desconocida', () => {
     expect(campoDeArea('Área inventada')).toBe('')
+  })
+})
+
+describe('carga horaria de los planes de Educación Especial', () => {
+  it('usa la jornada del CEE y no los periodos de un área de Regular', () => {
+    // En un CEE la jornada son 5 periodos de 45 minutos al día: el plan cubre
+    // esa jornada, no la carga semanal de un área suelta como en Regular.
+    expect(PERIODOS_SEMANA_CEE).toBe(25)
+    const cfg = configAtencion('Discapacidad Intelectual', 'pdc-trimestral')
+    expect(periodosSemanaEspecial(cfg, {})).toBe(PERIODOS_SEMANA_CEE)
+  })
+
+  it('ningún instrumento hereda los 4 periodos del flujo regular', () => {
+    for (const [atencion, instrumento, cfg] of todasLasConfigs()) {
+      expect(
+        periodosSemanaEspecial(cfg, {}),
+        `${atencion} · ${instrumento ?? 'base'} heredó la carga de Regular`,
+      ).toBe(PERIODOS_SEMANA_CEE)
+    }
+  })
+
+  it('el plan por etapas respeta las horas mensuales que declara el docente', () => {
+    // Discapacidad Visual es el único instrumento donde el docente escribe la
+    // carga del estudiante, y la escribe MENSUAL: 16 h/mes son 4 por semana.
+    const cfg = configAtencion('Discapacidad Visual')
+    expect(periodosSemanaEspecial(cfg, { horas_mensuales: '16' })).toBe(4)
+    expect(periodosSemanaEspecial(cfg, { horas_mensuales: '' })).toBe(PERIODOS_SEMANA_CEE)
+  })
+
+  it('nunca guarda cero periodos aunque el docente escriba un número muy bajo', () => {
+    const cfg = configAtencion('Discapacidad Visual')
+    expect(periodosSemanaEspecial(cfg, { horas_mensuales: '1' })).toBe(1)
   })
 })

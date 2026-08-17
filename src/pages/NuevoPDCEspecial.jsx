@@ -13,6 +13,7 @@ import {
   instrumentoPorDefecto,
   instrumentosDe,
   modulosDePrograma,
+  periodosSemanaEspecial,
   resolverModalidad,
 } from '../constants/especial.js'
 import EditorPDCEspecial, { areaEspecialVacia } from '../components/EditorPDCEspecial.jsx'
@@ -289,7 +290,7 @@ export default function NuevoPDCEspecial() {
     grado: cfg.grado ?? datos.grado,
     trimestre: periodoNum,
     num_pdc: Number(datos.num_pdc),
-    periodos_semana: 4,
+    periodos_semana: periodosSemanaEspecial(cfg, datos),
     fecha_inicio: null,
     fecha_fin: null,
     distrito: datos.distrito,
