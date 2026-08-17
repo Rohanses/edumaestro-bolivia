@@ -68,10 +68,14 @@ export default function EditorMultigrado({
         <label htmlFor="mg-nucleo" className="mb-1 block text-sm font-semibold text-slate-900">
           Núcleo común del plan
         </label>
+        {/* El Art. 5 de la RM 0001/2026 hace que el PDC sustituya y unifique la
+            intencionalidad del PSP y del Plan de Convivencia: en multigrado ese
+            peso lo carga este campo, así que la ayuda nombra lo comunitario y la
+            convivencia, no sólo lo académico. */}
         <p className="mb-2 text-xs text-slate-500">
           El problema, la experiencia o el producto que viven TODOS los años. De aquí cuelga la
-          diferenciación: cambia la demanda y la evidencia, no el tema.
-          {datos.psp_titulo ? ` Tu PSP es «${datos.psp_titulo}».` : ''}
+          diferenciación: cambia la demanda y la evidencia, no el tema. Elige algo de la vida de la
+          comunidad: aquí se juega también lo sociocomunitario y la convivencia del curso.
         </p>
         <input
           id="mg-nucleo"
