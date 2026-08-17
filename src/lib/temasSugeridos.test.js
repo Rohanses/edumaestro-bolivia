@@ -4,6 +4,7 @@ import {
   alternarTema,
   mapaTemasDelPlan,
   areasSinTemas,
+  ventanaDelPdc,
   MAX_TEMAS,
 } from './temasSugeridos.js'
 
@@ -116,5 +117,70 @@ describe('areasSinTemas', () => {
   it('no nombra un área sin catálogo si el maestro ya le puso temas a mano', () => {
     const areas = [{ area: 'Lengua Originaria', temas: [{ id: 'x', titulo: 'Saludos' }] }]
     expect(areasSinTemas(areas, catalogo)).toEqual([])
+  })
+})
+
+/**
+ * Un trimestre son unas 12 semanas y cada PDC cubre 4: en un trimestre entran
+ * tres PDC. Si los tres proponen los mismos contenidos, el maestro entrega tres
+ * veces el mismo plan — que es lo que pasaba.
+ */
+describe('cada PDC del trimestre avanza en el catálogo', () => {
+  // Doce contenidos ordenados por semana_sugerida, como los devuelve el catálogo.
+  const doce = Array.from({ length: 12 }, (_, i) => ({ id: `c${i + 1}`, titulo: `Tema ${i + 1}` }))
+
+  it('el PDC 1 toma los primeros cuatro', () => {
+    expect(ventanaDelPdc(doce, 1).map((t) => t.id)).toEqual(['c1', 'c2', 'c3', 'c4'])
+  })
+
+  it('el PDC 2 sigue donde terminó el 1, y el 3 donde terminó el 2', () => {
+    expect(ventanaDelPdc(doce, 2).map((t) => t.id)).toEqual(['c5', 'c6', 'c7', 'c8'])
+    expect(ventanaDelPdc(doce, 3).map((t) => t.id)).toEqual(['c9', 'c10', 'c11', 'c12'])
+  })
+
+  it('los tres PDC del trimestre no repiten ningún contenido', () => {
+    const ids = [1, 2, 3].flatMap((n) => ventanaDelPdc(doce, n).map((t) => t.id))
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('devuelve lo que haya cuando el catálogo no llega a ese PDC', () => {
+    // Cosmos y Pensamiento de 2° de Inicial, 2° trimestre: 10 contenidos. El
+    // PDC 3 alcanza para dos semanas y el 4 para ninguna: hay que decirlo, no
+    // rellenarlo repitiendo lo del PDC anterior.
+    const diez = doce.slice(0, 10)
+    expect(ventanaDelPdc(diez, 3).map((t) => t.id)).toEqual(['c9', 'c10'])
+    expect(ventanaDelPdc(diez, 4)).toEqual([])
+  })
+
+  it('avisa del campo que se queda sin temas en ese PDC', () => {
+    const areas = [{ area: 'Cosmos y Pensamiento' }]
+    const cat = { 'Cosmos y Pensamiento': doce.slice(0, 10) }
+    expect(areasSinTemas(areas, cat, 1)).toEqual([])
+    expect(areasSinTemas(areas, cat, 3)).toEqual([])
+    expect(areasSinTemas(areas, cat, 4)).toEqual(['Cosmos y Pensamiento'])
+  })
+
+  it('el plan que se manda a armar es el del PDC elegido', () => {
+    const areas = [{ area: 'Matemática' }]
+    const cat = { Matemática: doce }
+    expect(mapaTemasDelPlan(areas, cat, MAX_TEMAS, 2).Matemática.map((t) => t.id)).toEqual([
+      'c5',
+      'c6',
+      'c7',
+      'c8',
+    ])
+  })
+
+  it('lo que el maestro eligió manda sobre el número de PDC', () => {
+    const area = { area: 'Matemática', temas: [{ id: 'c1', titulo: 'Tema 1' }] }
+    expect(temasDeArea(area, doce, MAX_TEMAS, 3).temas.map((t) => t.id)).toEqual(['c1'])
+  })
+
+  it('un num_pdc raro no rompe la propuesta', () => {
+    for (const n of [0, -1, null, undefined, NaN, '2']) {
+      expect(Array.isArray(ventanaDelPdc(doce, n))).toBe(true)
+    }
+    expect(ventanaDelPdc(doce, '2').map((t) => t.id)).toEqual(['c5', 'c6', 'c7', 'c8'])
+    expect(ventanaDelPdc(doce, 0).map((t) => t.id)).toEqual(['c1', 'c2', 'c3', 'c4'])
   })
 })
