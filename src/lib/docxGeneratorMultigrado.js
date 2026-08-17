@@ -245,11 +245,15 @@ function tablaIntegracionContenidos(d, columnas) {
 
 // ── 2. Desarrollo por año de escolaridad ─────────────────────────────────────
 function tablaDesarrollo(d, columnas) {
-  const A_ANIO = 1500
-  const A_OBJ = 3400
-  const A_MOM = 4500
-  const A_REC = 2400
-  const A_PER = 900
+  // Los momentos son, con diferencia, la columna con más texto: es la que fija
+  // la altura de cada fila y por lo tanto el largo del documento. Se le da el
+  // ancho que las demás no necesitan —el año son dos palabras y los períodos un
+  // número— para que el mismo contenido ocupe menos hojas.
+  const A_ANIO = 1200
+  const A_OBJ = 2900
+  const A_MOM = 6400
+  const A_REC = 2000
+  const A_PER = 700
   const A_CRI = ANCHO_TABLA - A_ANIO - A_OBJ - A_MOM - A_REC - A_PER
 
   const filas = [
