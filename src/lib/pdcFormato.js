@@ -1,4 +1,5 @@
 import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
+import { cargaHorariaSemanal } from './cargaHoraria.js'
 
 /**
  * Aplana un área del editor ({ area, objetivo, semanas:[{contenido, secuencia, periodos}] })
@@ -55,19 +56,70 @@ export function semanaAFormato(s) {
   }
 }
 
-export function areaAFormato(areaObj) {
-  const semanas = (areaObj.semanas ?? []).map(semanaAFormato)
-  const criteriosSec = areaObj.semanas?.[0]?.secuencia?.criterios ?? []
-  const criterios = {
-    ser: criteriosSec.filter((c) => c.dimension === 'SER').map((c) => c.texto),
-    saber: criteriosSec.filter((c) => c.dimension === 'SABER').map((c) => c.texto),
-    hacer: criteriosSec.filter((c) => c.dimension === 'HACER').map((c) => c.texto),
+/**
+ * Cuántos criterios de evaluación lleva el PDC por dimensión, según la carga
+ * horaria del área (ver `docs/analisis-pedagogico.md` §4.4).
+ *
+ * Un área de 2 h/semana no da para tantos criterios como una de 5, y un solo
+ * criterio por dimensión no alcanza para calificar un trimestre: la RM 0001/2026
+ * reparte 45 puntos en Saber y 40 en Hacer, y esos puntos salen de los criterios
+ * que el PDC declara. DECIDIR no lleva criterio en el PDC (Art. 31.4): se valora
+ * en la autoevaluación.
+ */
+export const cupoCriterios = (periodosSemana) =>
+  Number(periodosSemana) >= 4
+    ? { SER: 2, SABER: 3, HACER: 3 }
+    : { SER: 2, SABER: 2, HACER: 2 }
+
+const clave = (texto) =>
+  String(texto)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9ñ ]/g, '')
+    .trim()
+
+/**
+ * Los criterios de evaluación de un área, tomados de TODAS sus semanas.
+ *
+ * Antes se leían sólo los de la primera semana, así que el PDC salía con un
+ * criterio por dimensión mientras los de las otras tres semanas —tres o cuatro
+ * distintos por dimensión, ya en el plan— se descartaban. Se repiten textos
+ * entre semanas, por eso la deduplicación: dos veces el mismo criterio no
+ * evalúa más.
+ */
+export function criteriosDeArea(areaObj, periodosSemana) {
+  const cupo = cupoCriterios(periodosSemana)
+  const elegidos = { SER: [], SABER: [], HACER: [] }
+  const vistos = { SER: new Set(), SABER: new Set(), HACER: new Set() }
+
+  for (const semana of areaObj?.semanas ?? []) {
+    for (const c of semana?.secuencia?.criterios ?? []) {
+      const dim = c?.dimension
+      const texto = String(c?.texto ?? '').trim()
+      if (!texto || !elegidos[dim] || elegidos[dim].length >= cupo[dim]) continue
+      const k = clave(texto)
+      if (vistos[dim].has(k)) continue
+      vistos[dim].add(k)
+      elegidos[dim].push(texto)
+    }
   }
+  return { ser: elegidos.SER, saber: elegidos.SABER, hacer: elegidos.HACER }
+}
+
+/**
+ * @param opciones `{ nivel, grado, periodosSemana }` para resolver la carga
+ * horaria del área, que es la que fija cuántos criterios entran.
+ */
+export function areaAFormato(areaObj, { nivel, grado, periodosSemana } = {}) {
+  const semanas = (areaObj.semanas ?? []).map(semanaAFormato)
+  const periodos =
+    areaObj.periodos ?? cargaHorariaSemanal({ nivel, area: areaObj.area, grado }) ?? periodosSemana
   return {
     area: areaObj.area,
     objetivoAprendizaje: areaObj.objetivo?.texto ?? '',
     objetivoHolistico: areaObj.objetivoHolistico?.trim() ?? '',
     semanas,
-    criterios,
+    criterios: criteriosDeArea(areaObj, periodos),
   }
 }

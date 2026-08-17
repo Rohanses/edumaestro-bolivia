@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { semanaAFormato, areaAFormato } from './pdcFormato.js'
+import { areaAFormato, criteriosDeArea, cupoCriterios, semanaAFormato } from './pdcFormato.js'
 
 // pdcFormato sólo depende de coherenciaPDC (funciones puras): nada de Supabase,
 // así que el test no arrastra el cliente ni necesita WebSocket en Node 20.
@@ -63,7 +63,7 @@ describe('semanaAFormato — columna Recursos', () => {
 })
 
 describe('areaAFormato', () => {
-  it('reparte los criterios de la primera semana por dimensión', () => {
+  it('reparte los criterios por dimensión', () => {
     const s = semana([material])
     s.secuencia.criterios = [
       { dimension: 'SER', texto: 'Valora…' },
@@ -81,5 +81,111 @@ describe('areaAFormato', () => {
       hacer: ['Utiliza…'],
     })
     expect(area.objetivoAprendizaje).toBe('Desarrollamos…')
+  })
+
+  it('resuelve el cupo con la carga oficial del área', () => {
+    // Comunicación y Lenguajes de 1° de Primaria son 11 h/semana: cupo alto.
+    const area = areaAFormato(
+      { area: 'Comunicación y Lenguajes', semanas: cuatroSemanas() },
+      { nivel: 'Primaria', grado: '1°' },
+    )
+    expect(area.criterios.saber).toHaveLength(3)
+  })
+
+  it('un área de 2 h/semana lleva menos criterios que una de 11', () => {
+    const semanas = cuatroSemanas()
+    const corta = areaAFormato({ area: 'Educación Musical', semanas }, { nivel: 'Primaria', grado: '1°' })
+    const larga = areaAFormato({ area: 'Comunicación y Lenguajes', semanas }, { nivel: 'Primaria', grado: '1°' })
+    expect(corta.criterios.saber.length).toBeLessThan(larga.criterios.saber.length)
+  })
+})
+
+/** Cuatro semanas con criterios distintos, como las trae el catálogo. */
+const cuatroSemanas = () =>
+  [1, 2, 3, 4].map((n) => {
+    const s = semana([material])
+    s.secuencia.criterios = [
+      { dimension: 'SER', texto: `Valora ${n}` },
+      { dimension: 'SABER', texto: `Identifica ${n}` },
+      { dimension: 'HACER', texto: `Utiliza ${n}` },
+    ]
+    return s
+  })
+
+/**
+ * El PDC declara los criterios con que se califica el trimestre: la RM 0001/2026
+ * reparte 45 puntos en Saber y 40 en Hacer, y salen de estos criterios. La
+ * cantidad mínima por carga horaria está en docs/analisis-pedagogico.md §4.4.
+ */
+describe('criteriosDeArea', () => {
+  it('toma los criterios de TODAS las semanas, no sólo los de la primera', () => {
+    // El catálogo trae un criterio por dimensión en cada secuencia; leyendo sólo
+    // la semana 1 el PDC salía con uno por dimensión y descartaba los otros.
+    const c = criteriosDeArea({ semanas: cuatroSemanas() }, 5)
+    expect(c.saber).toEqual(['Identifica 1', 'Identifica 2', 'Identifica 3'])
+    expect(c.hacer).toEqual(['Utiliza 1', 'Utiliza 2', 'Utiliza 3'])
+    expect(c.ser).toEqual(['Valora 1', 'Valora 2'])
+  })
+
+  it('respeta el cupo de un área de pocas horas', () => {
+    const c = criteriosDeArea({ semanas: cuatroSemanas() }, 2)
+    expect(c.ser).toHaveLength(2)
+    expect(c.saber).toHaveLength(2)
+    expect(c.hacer).toHaveLength(2)
+  })
+
+  it('no repite el mismo criterio aunque venga en varias semanas', () => {
+    const semanas = cuatroSemanas()
+    for (const s of semanas) {
+      s.secuencia.criterios = [{ dimension: 'SABER', texto: 'Identifica las partes del texto.' }]
+    }
+    expect(criteriosDeArea({ semanas }, 5).saber).toEqual(['Identifica las partes del texto.'])
+  })
+
+  it('trata como repetido lo que sólo cambia en tildes o mayúsculas', () => {
+    const semanas = cuatroSemanas().slice(0, 2)
+    semanas[0].secuencia.criterios = [{ dimension: 'SABER', texto: 'Identifica la oración.' }]
+    semanas[1].secuencia.criterios = [{ dimension: 'SABER', texto: 'IDENTIFICA LA ORACION' }]
+    expect(criteriosDeArea({ semanas }, 5).saber).toEqual(['Identifica la oración.'])
+  })
+
+  it('no inventa criterios cuando el plan trae menos que el cupo', () => {
+    const c = criteriosDeArea({ semanas: cuatroSemanas().slice(0, 1) }, 5)
+    expect(c).toEqual({ ser: ['Valora 1'], saber: ['Identifica 1'], hacer: ['Utiliza 1'] })
+  })
+
+  it('ignora dimensiones que no van al PDC', () => {
+    const semanas = cuatroSemanas()
+    semanas[0].secuencia.criterios = [
+      { dimension: 'DECIDIR', texto: 'Asume compromiso comunitario.' },
+      { dimension: 'SABER', texto: 'Explica el proceso.' },
+    ]
+    const c = criteriosDeArea({ semanas }, 5)
+    // DECIDIR se valora en la autoevaluación (Art. 31.4), no como criterio.
+    expect(JSON.stringify(c)).not.toContain('compromiso comunitario')
+    expect(c.saber[0]).toBe('Explica el proceso.')
+  })
+
+  it('no revienta sin semanas ni sin criterios', () => {
+    expect(criteriosDeArea({}, 4)).toEqual({ ser: [], saber: [], hacer: [] })
+    expect(criteriosDeArea(undefined, 4)).toEqual({ ser: [], saber: [], hacer: [] })
+  })
+})
+
+describe('cupoCriterios', () => {
+  it('crece con la carga horaria del área', () => {
+    expect(cupoCriterios(2)).toEqual({ SER: 2, SABER: 2, HACER: 2 })
+    expect(cupoCriterios(5)).toEqual({ SER: 2, SABER: 3, HACER: 3 })
+    expect(cupoCriterios(11)).toEqual({ SER: 2, SABER: 3, HACER: 3 })
+  })
+
+  it('nunca deja una dimensión con un solo criterio', () => {
+    // Un criterio por dimensión no alcanza para calificar un trimestre.
+    for (const p of [null, undefined, 0, 1, 2, 4, 12]) {
+      const cupo = cupoCriterios(p)
+      for (const dim of ['SER', 'SABER', 'HACER']) {
+        expect(cupo[dim], `${dim} con ${p} períodos`).toBeGreaterThanOrEqual(2)
+      }
+    }
   })
 })
