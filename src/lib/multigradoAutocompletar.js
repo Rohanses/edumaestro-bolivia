@@ -1,5 +1,6 @@
 import { fetchContenidos, autoCompletarPorTemas } from './catalogoQueries.js'
-import { MOMENTOS_SECUENCIA, momentosDeSecuencia } from './pdcFormato.js'
+import { momentosDeSecuencia } from './pdcFormato.js'
+import { acumular, accionCentral, bloqueDeArea, mapaVacio, topeAccion } from './momentosResumen.js'
 import { SEMANAS_MULTIGRADO } from '../constants/multigrado.js'
 import { ordenarAnios } from './multigradoDiferenciacion.js'
 
@@ -64,60 +65,6 @@ export async function autoCompletarMultigrado({
 }
 
 /**
- * Cuánto de cada momento entra en la columna del documento.
- *
- * Con el texto íntegro del catálogo (≈200 caracteres por momento) un aula de
- * tres años con cuatro áreas producía un PDC de casi 30 hojas, y la maestra lo
- * entrega impreso y firmado a su dirección.
- *
- * El tope depende de CUÁNTOS años atiende el aula, porque cada año repite la
- * columna entera: el documento tiene un presupuesto de hojas y seis años lo
- * consumen tres veces más rápido que dos. Los extremos están acotados —un aula
- * de dos años no necesita recortar casi nada, y una de seis no puede quedarse
- * con frases que ya no dicen qué se hace—.
- */
-const PRESUPUESTO_ACCION = 330
-const MAX_ACCION = 150
-const MIN_ACCION = 70
-
-/** Caracteres por acción según cuántas columnas (años o grupos) lleva el PDC. */
-export function topeAccion(columnas = 1) {
-  const reparto = Math.round(PRESUPUESTO_ACCION / Math.max(Number(columnas) || 1, 1))
-  return Math.min(MAX_ACCION, Math.max(MIN_ACCION, reparto))
-}
-
-// El catálogo cierra cada momento con su propio nombre —«… (Práctica)»—, útil
-// en el PDC regular, donde los cuatro van seguidos sin rótulo. Aquí cada línea
-// ya empieza rotulada, así que el sufijo sólo repetiría la palabra.
-const SUFIJO_MOMENTO = /\s*\((?:Práctica|Teoría|Producción|Valoración)\)\s*$/i
-
-/**
- * La acción central de un momento: lo que el maestro va a hacer, sin la
- * explicación larga. Prefiere cortar en un final de oración —una frase completa
- * se lee mejor que un recorte— y sólo si ninguna cabe recorta en la palabra.
- */
-export function accionCentral(texto, max = MAX_ACCION) {
-  const limpio = String(texto ?? '')
-    .replace(SUFIJO_MOMENTO, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  if (limpio.length <= max) return limpio
-
-  const hasta = limpio.slice(0, max + 1)
-  const fin = Math.max(hasta.lastIndexOf('. '), hasta.lastIndexOf('? '), hasta.lastIndexOf('! '))
-  // Una oración demasiado corta no describe la actividad: mejor el recorte.
-  if (fin > max * 0.4) return limpio.slice(0, fin + 1).trim()
-  const corte = hasta.lastIndexOf(' ')
-  return `${limpio.slice(0, corte > 0 ? corte : max).trim()}…`
-}
-
-/** Une las acciones de las semanas en una línea, sin puntos repetidos. */
-function unirAcciones(acciones) {
-  const linea = acciones.map((a) => a.replace(/\.\s*$/, '')).join('; ')
-  return /[?!…]$/.test(linea) ? linea : `${linea}.`
-}
-
-/**
  * Los momentos del proceso formativo de un año, integrando todas sus áreas.
  *
  * La plantilla multigrado tiene UNA fila por año que reúne el trabajo de todo
@@ -133,27 +80,21 @@ function unirAcciones(acciones) {
  * lo que se recorta es la extensión de cada uno, no el momento.
  */
 export function momentosDeAnio(areasPlan = [], anio, columnas = 1) {
-  const max = topeAccion(columnas)
+  const max = topeAccion(columnas, areasPlan.length)
   const bloques = []
   for (const a of areasPlan) {
     const plan = a.planPorAnio?.[anio]
     if (!plan) continue
 
-    const porMomento = new Map(MOMENTOS_SECUENCIA.map(([, etiqueta]) => [etiqueta, []]))
+    const porMomento = mapaVacio()
     for (const s of plan.semanas ?? []) {
       for (const { momento, texto } of momentosDeSecuencia(s.secuencia)) {
-        const accion = accionCentral(texto, max)
-        const acumuladas = porMomento.get(momento)
-        // Dos semanas del mismo trimestre repiten actividad a menudo; listarla
-        // dos veces alarga el documento sin decir nada nuevo.
-        if (accion && acumuladas && !acumuladas.includes(accion)) acumuladas.push(accion)
+        acumular(porMomento, momento, accionCentral(texto, max))
       }
     }
 
-    const lineas = [...porMomento]
-      .filter(([, acciones]) => acciones.length > 0)
-      .map(([momento, acciones]) => `${momento}: ${unirAcciones(acciones)}`)
-    if (lineas.length > 0) bloques.push(`${a.area.toUpperCase()}\n${lineas.join('\n')}`)
+    const bloque = bloqueDeArea(a.area, porMomento)
+    if (bloque) bloques.push(bloque)
   }
   return bloques.join('\n\n')
 }
@@ -181,3 +122,7 @@ export function periodosDeAnio(areasPlan = [], anio) {
   }
   return total || null
 }
+
+// Reexportadas: viven en `momentosResumen.js` (puro) para que el generador del
+// .docx no arrastre el cliente de Supabase, pero se siguen usando desde aquí.
+export { accionCentral, topeAccion }
