@@ -351,6 +351,14 @@ export default function NuevoPDC() {
   // ── Conversión al formato esperado por docxGenerator (lib compartida) ──
   const aFormatoPDC = () => {
     const gradoDoc = datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : '')
+    // La carga horaria del área decide cuántos criterios de evaluación entran
+    // en el documento (ver cupoCriterios): el grado va sin paralelo, que es
+    // como lo conoce la tabla de carga oficial.
+    const contextoArea = {
+      nivel: datos.nivel,
+      grado: datos.grado,
+      periodosSemana: datos.periodos_semana,
+    }
     if (esInicial) {
       // Inicial → tabla oficial de 5 columnas. Regla: 1 campo = 4 semanas (sus
       // temas); varios campos = 1 semana por campo. Reusa la selección normal.
@@ -378,11 +386,12 @@ export default function NuevoPDC() {
         objetivoAprendizaje: periodo,
         semanas: semanasCompat,
         criterios,
-        areas: pdc.areas.map(areaAFormato), // compat: evaluación y revisión de coherencia
+        // compat: evaluación y revisión de coherencia
+        areas: pdc.areas.map((a) => areaAFormato(a, contextoArea)),
         adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
       }
     }
-    const areasFormato = pdc.areas.map(areaAFormato)
+    const areasFormato = pdc.areas.map((a) => areaAFormato(a, contextoArea))
     const primera = areasFormato[0] ?? {
       area: '',
       objetivoAprendizaje: '',

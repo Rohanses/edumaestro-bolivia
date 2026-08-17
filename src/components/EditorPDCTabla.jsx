@@ -123,7 +123,14 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
           ),
         ]
   const obsArea = areaActual
-    ? validarCoherenciaArea(areaAFormato(areaActual), { periodosSemana: periodosArea })
+    ? validarCoherenciaArea(
+        areaAFormato(areaActual, {
+          nivel: datos.nivel,
+          grado: datos.grado,
+          periodosSemana: periodosArea,
+        }),
+        { periodosSemana: periodosArea },
+      )
     : []
   const erroresArea = obsArea.filter((o) => o.tipo === 'error').length
   const avisosArea = obsArea.filter((o) => o.tipo === 'aviso').length

@@ -23,6 +23,10 @@ correcto escrito en el repositorio: la información estaba, nadie la cruzó.
   lleva sección de PSP.** A nivel de unidad educativa esas actividades pasaron al POA.
 - **RM 0001/2026** — evaluación de Educación Regular: Ser 10 · Saber 45 · Hacer 40 ·
   Autoevaluación 5.
+- **Criterios de evaluación del PDC** — salen de las CUATRO semanas del área, no sólo de la
+  primera, y la carga horaria fija cuántos entran: 2 h/sem → 2·2·2; 4+ h/sem → SER 2 · SABER 3 ·
+  HACER 3 (`docs/analisis-pedagogico.md` §4.4). `DECIDIR` no lleva criterio en el PDC (Art. 31.4):
+  va a la autoevaluación.
 - **RM 0186/2024** — Educación Especial, Modalidad Directa: la evaluación es **cualitativa**
   (`N.A.O.` / `A.O.C.A.` / `A.O.S.A.`), nunca la escala numérica de Regular. `A.O.S.A.` exige
   generalización demostrada (2 ambientes y 2 personas): una ejecución aislada no basta.
