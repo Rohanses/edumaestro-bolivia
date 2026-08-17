@@ -39,6 +39,20 @@ Estas fechas se pueden precargar en el formulario de "Nuevo PDC" como sugerencia
 
 **Implicación en el catálogo:** los momentos formativos y criterios deben integrar componentes sociocomunitario y de convivencia, no solo académicos. El SER puede expresarse en términos de convivencia, no solo de actitud individual.
 
+> **Aplicado en el código (2026-08-17).** El nivel Multigrado había llegado con una sección de
+> Proyecto Socioproductivo —dos campos en el formulario, dos filas en el Word y dos columnas en
+> `users`— que contradecía este mismo artículo, ya escrito aquí desde antes. Se eliminó por
+> completo (migración `2026-08-17-quitar-psp.sql`). En multigrado esa intencionalidad la carga
+> el **núcleo común**, que es obligatorio por `validarMultigrado()`.
+>
+> A nivel de unidad educativa, las actividades del PSP pasaron al **POA**; a nivel de aula las
+> absorbe el PDC. Ambas lecturas son compatibles: el POA es el plan de la escuela, el PDC el
+> del aula.
+>
+> **Lección de proceso:** la información correcta estaba en este archivo y aun así se mezcló lo
+> contrario. Antes de agregar o quitar campos del documento entregable, hay que cruzarlo con
+> esta sección. Por eso existe `CLAUDE.md` en la raíz.
+
 ### 1.4 Multi-área en Primaria e Inicial (CONFIRMADO)
 
 Tras revisar 3 PDCs llenos reales:
