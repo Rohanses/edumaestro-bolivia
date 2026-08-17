@@ -16,17 +16,34 @@ import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
  * usan el documento y la vista previa ({ contenido, momentos, recursos, periodos }).
  * Se reutiliza tanto en el PDC "por área" como en el modo globalizado de Inicial.
  */
+/**
+ * Los cuatro momentos del proceso formativo, en el orden del MESCP y con la
+ * forma REAL que entrega el catálogo: propiedades sueltas de la secuencia, cada
+ * una con `.texto` — no un arreglo `momentos`. Leerlo a mano en cada consumidor
+ * fue lo que dejó el apartado vacío en todos los PDC multigrado hasta el
+ * 2026-08-16, así que la forma del dato se conoce en UN solo lugar.
+ */
+export const MOMENTOS_SECUENCIA = [
+  ['practica', 'Práctica'],
+  ['teoria', 'Teoría'],
+  ['produccion', 'Producción'],
+  ['valoracion', 'Valoración'],
+]
+
+/** [{ momento, texto }] de una secuencia, sin los momentos que vengan vacíos. */
+export function momentosDeSecuencia(sec) {
+  return MOMENTOS_SECUENCIA.map(([clave, momento]) => ({
+    momento,
+    texto: String(sec?.[clave]?.texto ?? '').trim(),
+  })).filter((m) => m.texto)
+}
+
 export function semanaAFormato(s) {
   const sec = s?.secuencia
   if (!sec) return { contenido: '', momentos: '', recursos: '', periodos: '' }
   const recursos = recursosDeSemana(sec).map(formatearRecurso).join('\n')
-  const momentos = [
-    sec.practica?.texto,
-    sec.teoria?.texto,
-    sec.produccion?.texto,
-    sec.valoracion?.texto,
-  ]
-    .filter(Boolean)
+  const momentos = momentosDeSecuencia(sec)
+    .map((m) => m.texto)
     .join('\n\n')
   return {
     contenido: s.contenido?.titulo

@@ -181,7 +181,9 @@ export default function NuevoPDCMultigrado() {
           // Respeta lo que el maestro ya escribió; solo llena lo vacío.
           objetivo:
             previo.objetivo?.trim() || objetivoIntegralDeColumna(c, { nucleo: pdc.nucleo, temas }),
-          momentos: previo.momentos?.trim() || momentosDeAnio(areas, mayor),
+          // Las columnas deciden cuánto se resume cada momento: el documento se
+          // imprime y cada año repite la columna entera (ver topeAccion).
+          momentos: previo.momentos?.trim() || momentosDeAnio(areas, mayor, columnas.length),
           recursos: previo.recursos?.length ? previo.recursos : recursosDeAnio(areas, mayor),
           periodos: previo.periodos ?? periodosDeAnio(areas, mayor),
           criterios: previo.criterios ?? criteriosDeColumna(c, temas) ?? {},
