@@ -14,6 +14,7 @@ import {
 import { ENCABEZADO_MULTIGRADO } from '../constants/multigrado.js'
 import { OBJETIVOS_HOLISTICOS } from '../constants/sep.js'
 import { tablaIntegracion } from './multigradoDiferenciacion.js'
+import { condensarMomentos } from './momentosResumen.js'
 
 /**
  * Generador del .docx del PDC MULTIGRADO de Primaria (aula multiaño).
@@ -284,7 +285,10 @@ function tablaDesarrollo(d, columnas) {
         children: [
           celdaTexto(rotuloColumna(c), { width: A_ANIO, bold: true, align: AlignmentType.CENTER }),
           celdaTexto(bloque.objetivo || '', { width: A_OBJ }),
-          celdaTexto(bloque.momentos || '', { width: A_MOM }),
+          // Los PDC guardados antes del resumen llevan los momentos ya
+          // volcados a texto, semana por semana: se reagrupan aquí para que
+          // re-descargar uno viejo no siga dando un documento de 30 hojas.
+          celdaTexto(condensarMomentos(bloque.momentos, columnas.length), { width: A_MOM }),
           celdaTexto((bloque.recursos ?? []).join('\n'), { width: A_REC }),
           celdaTexto(bloque.periodos != null ? String(bloque.periodos) : '', {
             width: A_PER,
