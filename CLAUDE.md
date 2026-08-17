@@ -62,12 +62,10 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
 - **E2E en rojo** desde antes de la gestión actual de cambios: falla en
   `e2e/flujo-critico.spec.js:89`, esperando los temas del catálogo (2 de 3 pruebas). No lo
   causaron los cambios recientes, pero es la red de seguridad del flujo crítico.
-- **Educación Especial**, siguientes pasos naturales: análisis de tarea por pasos (partir una
-  rutina en pasos observables y registrar el apoyo de cada uno) y vista mensual del PDC
-  —rotulada como *organización temporal del PDC*, porque la Guía Metodológica no contempla un
-  «plan mensual» como instrumento aparte.
-- **`periodos_semana: 4` en el payload de Especial** está heredado del flujo regular. En los
-  CEE la jornada son **cinco periodos diarios de 45 minutos**.
+- **Educación Especial**, siguiente paso natural: vista mensual del PDC —rotulada como
+  *organización temporal del PDC*, porque la Guía Metodológica no contempla un «plan mensual»
+  como instrumento aparte. El análisis de tarea por pasos ya está (`lib/analisisTarea.js`): el
+  apoyo de una rutina es el del paso que más ayuda necesita, nunca el promedio.
 - **Núcleo común de multigrado:** de 4 PDCs reales, 3 tenían un núcleo que no cumple los
   criterios (un tema de materia, dos valores abstractos). Hay sugerencias de un clic, pero
   quizá haga falta que la validación avise —sin bloquear— cuando el núcleo parece un tema.
