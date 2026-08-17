@@ -20,6 +20,35 @@
 export const NIVEL_ESPECIAL = 'Especial'
 export const ETIQUETA_ESPECIAL_CORTA = 'Esp.'
 
+// ── Jornada del Centro de Educación Especial ─────────────────────────────────
+// En Modalidad Directa la jornada son CINCO periodos de 45 minutos al día, de
+// lunes a viernes. El flujo de Educación Regular guarda en
+// `pdcs.periodos_semana` la carga del ÁREA (2, 5, 11 h/sem según la RM); un
+// plan de Especial cubre la jornada del Centro, no un área suelta, así que ese
+// número no se hereda.
+export const PERIODOS_DIARIOS_CEE = 5
+export const PERIODOS_SEMANA_CEE = PERIODOS_DIARIOS_CEE * 5
+export const MINUTOS_POR_PERIODO_CEE = 45
+
+// El Plan Pedagógico por Etapas (Discapacidad Visual) es el único instrumento
+// donde el docente declara la carga del estudiante, y la declara MENSUAL.
+const SEMANAS_DEL_MES = 4
+
+/**
+ * Periodos por semana que se guardan para un plan de Educación Especial.
+ *
+ * Por defecto es la jornada del Centro. Si el instrumento pide horas
+ * pedagógicas mensuales y el docente las escribió, manda su dato: es la carga
+ * real de ese estudiante y contradecirla con la jornada sería inventarle horas.
+ */
+export function periodosSemanaEspecial(cfg, datos = {}) {
+  const mensuales = Number(datos?.horas_mensuales)
+  if (cfg?.instrumento === 'plan-pedagogico-etapas' && mensuales > 0) {
+    return Math.max(1, Math.round(mensuales / SEMANAS_DEL_MES))
+  }
+  return PERIODOS_SEMANA_CEE
+}
+
 export const ENCABEZADO_ESPECIAL =
   'PLAN DE DESARROLLO CURRICULAR — ÁMBITO DE EDUCACIÓN ESPECIAL'
 
