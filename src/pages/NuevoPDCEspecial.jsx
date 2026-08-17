@@ -16,6 +16,9 @@ import {
   resolverModalidad,
 } from '../constants/especial.js'
 import EditorPDCEspecial, { areaEspecialVacia } from '../components/EditorPDCEspecial.jsx'
+import EvaluacionEspecial from '../components/EvaluacionEspecial.jsx'
+import { HABILIDADES_LINEA_BASE } from '../constants/evaluacionEspecial.js'
+import { lineaBaseVacia, validarEvaluacionEspecial } from '../lib/evaluacionEspecial.js'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import AvisoActivar from '../components/AvisoActivar.jsx'
@@ -63,6 +66,11 @@ const PDC_INICIAL = {
   objetivoTrimestre: '',
   areas: [],
   adaptaciones: adaptacionesVacias(),
+  // Evaluación cualitativa de Modalidad Directa (sólo Discapacidad Intelectual;
+  // ver `conEvaluacionCualitativa`). Se inicializa siempre para que el borrador
+  // guardado no cambie de forma según el área elegida.
+  lineaBase: lineaBaseVacia(HABILIDADES_LINEA_BASE),
+  criteriosCualitativos: [],
 }
 
 function Pills({ opciones, valor, onChange, render = (o) => o }) {
@@ -149,6 +157,12 @@ export default function NuevoPDCEspecial() {
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
   const { individual, conAdaptaciones } = resolverModalidad(cfg, datos.modalidad)
   const esModular = cfg.instrumento === 'plan-modular-semestral'
+  // La evaluación cualitativa (N.A.O./A.O.C.A./A.O.S.A.) es de Modalidad
+  // Directa y la guía que la desarrolla es la de Discapacidad Intelectual.
+  // No se aplica al plan por etapas de Visual ni al modular de Técnica, que
+  // tienen instrumentos propios.
+  const conEvaluacionCualitativa =
+    datos.area_atencion === 'Discapacidad Intelectual' && !esEtapas && !esModular
   const programa = cfg.programas?.[datos.programa]
   // En la planificación modular las «áreas» son los MÓDULOS del semestre
   // elegido (1-2 en el primer semestre, 3-4 en el segundo).
@@ -256,6 +270,14 @@ export default function NuevoPDCEspecial() {
     objetivoTrimestre: pdc.objetivoTrimestre?.trim() || objetivoPeriodoOficial,
     areas: pdc.areas,
     adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+    // Sólo viaja donde corresponde: el resto de instrumentos no lleva estos
+    // campos y no deben aparecer vacíos en su documento.
+    ...(conEvaluacionCualitativa
+      ? {
+          lineaBase: pdc.lineaBase ?? [],
+          criteriosCualitativos: pdc.criteriosCualitativos ?? [],
+        }
+      : {}),
   })
 
   const construirPayloadGuardado = () => ({
@@ -323,6 +345,18 @@ export default function NuevoPDCEspecial() {
       toast(msg, 'error')
       setAreaActiva(pdc.areas.indexOf(vacia))
       return false
+    }
+    if (conEvaluacionCualitativa) {
+      const obs = validarEvaluacionEspecial({
+        lineaBase: pdc.lineaBase ?? [],
+        criterios: pdc.criteriosCualitativos ?? [],
+      })
+      const err = obs.find((o) => o.tipo === 'error')
+      if (err) {
+        setError(err.mensaje)
+        toast(err.mensaje, 'error')
+        return false
+      }
     }
     setError('')
     return true
@@ -764,6 +798,8 @@ export default function NuevoPDCEspecial() {
             areaActiva={areaActiva}
             onAreaActiva={setAreaActiva}
           />
+
+          {conEvaluacionCualitativa && <EvaluacionEspecial pdc={pdc} onChange={setPdc} />}
 
           {error && <p className="text-sm text-danger px-1">{error}</p>}
 

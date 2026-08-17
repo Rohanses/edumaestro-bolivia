@@ -19,6 +19,7 @@ import {
   etiquetaColumna,
   resolverModalidad,
 } from '../constants/especial.js'
+import { etiquetaApoyo } from './evaluacionEspecial.js'
 
 /**
  * Generador del .docx del PDC del ÁMBITO DE EDUCACIÓN ESPECIAL. El instrumento
@@ -434,6 +435,79 @@ function tablaEtapas(etapas) {
 }
 
 // ── Adaptaciones curriculares por estudiante ─────────────────────────────────
+// ── Evaluación cualitativa (Modalidad Directa, Discapacidad Intelectual) ─────
+// La R.M. 0186/2024 registra el logro con N.A.O./A.O.C.A./A.O.S.A., no con
+// puntaje: por eso estas tablas reemplazan a la escala numérica de Regular en
+// el documento que se entrega. Sólo se emiten si el plan las trae (el resto de
+// instrumentos de Especial no las usa).
+
+function tablaLineaBase(lineaBase) {
+  const filas = (lineaBase ?? []).filter((l) => String(l?.registro ?? '').trim())
+  if (filas.length === 0) return null
+  const A = [3000, 4200, ANCHO_TABLA - 7200]
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    rows: [
+      new TableRow({
+        children: [
+          celdaEncabezado('HABILIDAD', A[0]),
+          celdaEncabezado('PREGUNTA DE OBSERVACIÓN', A[1]),
+          celdaEncabezado('REGISTRO INICIAL', A[2]),
+        ],
+      }),
+      ...filas.map(
+        (l) =>
+          new TableRow({
+            children: [
+              celdaTexto(l.habilidad || '', { width: A[0], bold: true, fill: GRIS }),
+              celdaTexto(l.pregunta || '', { width: A[1] }),
+              celdaTexto(l.registro || '', { width: A[2] }),
+            ],
+          }),
+      ),
+    ],
+  })
+}
+
+function tablaCriteriosCualitativos(criterios) {
+  const filas = (criterios ?? []).filter((c) => String(c?.criterio ?? '').trim())
+  if (filas.length === 0) return null
+  const A = [3800, 1200, 2200, 1500, ANCHO_TABLA - 8700]
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    rows: [
+      new TableRow({
+        children: [
+          celdaEncabezado('CRITERIO OBSERVABLE', A[0]),
+          celdaEncabezado('DIMENSIÓN', A[1]),
+          celdaEncabezado('NIVEL DE APOYO', A[2]),
+          celdaEncabezado('INDICADOR', A[3]),
+          celdaEncabezado('INSTRUMENTO', A[4]),
+        ],
+      }),
+      ...filas.map((c) => {
+        // La generalización sustenta el indicador: va junto al apoyo para que
+        // quien revisa el plan pueda verificar por qué corresponde ese código.
+        const apoyo = etiquetaApoyo(c.nivelApoyo)
+        const gen = `${c.contextos ?? 0} amb. / ${c.personas ?? 0} pers.`
+        return new TableRow({
+          children: [
+            celdaTexto(c.criterio || '', { width: A[0] }),
+            celdaTexto(c.dimension || '', { width: A[1], align: AlignmentType.CENTER }),
+            celdaTexto(`${apoyo}\n${gen}`, { width: A[2] }),
+            celdaTexto(c.indicador || '', {
+              width: A[3],
+              bold: true,
+              align: AlignmentType.CENTER,
+            }),
+            celdaTexto(c.instrumento || '', { width: A[4] }),
+          ],
+        })
+      }),
+    ],
+  })
+}
+
 function tablaAdaptaciones(adaptaciones) {
   const filas = (adaptaciones?.significativas ?? [])
     .filter((a) => a?.contenido || a?.tipo || a?.adaptacion || a?.criterio)
@@ -594,6 +668,24 @@ export async function generarDocxEspecialBlob(d) {
               ]),
             ]
           : [tablaDesarrollo(d.areas ?? [], cfg)]),
+    ...(tablaLineaBase(d.lineaBase)
+      ? [
+          separador(),
+          parrafo('LÍNEA DE BASE FUNCIONAL', { bold: true, size: 20 }),
+          tablaLineaBase(d.lineaBase),
+        ]
+      : []),
+    ...(tablaCriteriosCualitativos(d.criteriosCualitativos)
+      ? [
+          separador(),
+          parrafo('EVALUACIÓN CUALITATIVA — MODALIDAD DIRECTA', { bold: true, size: 20 }),
+          parrafo(
+            'N.A.O. = No alcanzó los objetivos · A.O.C.A. = Alcanzó con apoyo · A.O.S.A. = Alcanzó sin apoyo (R.M. 0186/2024)',
+            { size: 15 },
+          ),
+          tablaCriteriosCualitativos(d.criteriosCualitativos),
+        ]
+      : []),
     ...(conAdaptaciones ? [separador(), tablaAdaptaciones(d.adaptaciones)] : []),
     separador(),
     separador(),
