@@ -1,0 +1,82 @@
+import json, re, sys
+from collections import OrderedDict, Counter
+
+AREA_PRIM = {
+    'ARTES PLÁSTICAS Y VISUALES': 'Artes Plásticas y Visuales',
+    'ARTES PLASTICAS Y VISUALES': 'Artes Plásticas y Visuales',
+    'CIENCIAS NATURALES': 'Ciencias Naturales',
+    'CIENCIAS SOCIALES': 'Ciencias Sociales',
+    'COMUNICACIÓN Y LENGUAJES': 'Comunicación y Lenguajes',
+    'EDUCACIÓN FÍSICA Y DEPORTES': 'Educación Física y Deportes',
+    'EDUCACIÓN MUSICAL': 'Educación Musical',
+    'MATEMÁTICA': 'Matemática',
+    'TÉCNICA TECNOLÓGICA': 'Técnica Tecnológica',
+    'VALORES ESPIRITUALIDADES Y RELIGIONES': 'Valores, Espiritualidades y Religiones',
+}
+PERIODOS = {
+    ('Primaria','Artes Plásticas y Visuales'):3, ('Primaria','Ciencias Naturales'):4,
+    ('Primaria','Ciencias Sociales'):4, ('Primaria','Comunicación y Lenguajes'):4,
+    ('Primaria','Educación Física y Deportes'):3, ('Primaria','Educación Musical'):3,
+    ('Primaria','Lengua Originaria'):4, ('Primaria','Matemática'):5,
+    ('Primaria','Técnica Tecnológica'):3, ('Primaria','Valores, Espiritualidades y Religiones'):3,
+}
+NOTAS = {'Primaria': 'Planes y Programas Primaria 2023 (RM 1040/2022)',
+         'Secundaria': 'Planes y Programas Secundaria 2023 (RM 1040/2022)'}
+
+def titulo_corto(texto, tope=110):
+    """El título se lee en una lista, así que se recorta en frontera natural;
+    la descripción guarda siempre el enunciado íntegro."""
+    if len(texto) <= tope: return texto.rstrip(' .,;:')
+    corte = max(texto.rfind(sep, 0, tope) for sep in (' ', ',', ';', ':', '('))
+    return texto[:corte if corte > 40 else tope].rstrip(' .,;:(')
+
+def sin_numero_de_pagina(texto, pag):
+    """El PDF imprime el número de página dentro del marco de la tabla y la
+    extracción lo pega al último contenido. Sólo se quita si el número coincide
+    con la página donde está: hay títulos que terminan en número de verdad
+    («Ampliando los números naturales hasta el 100»)."""
+    m = re.search(r'\s+(\d{1,3})\s*\.?$', texto)
+    if m and abs(int(m.group(1)) - (pag - 1)) <= 2:
+        return texto[:m.start()].rstrip(' .,;:')
+    return texto
+
+def filas(archivo, nivel, mapa=None):
+    items = json.load(open(archivo))
+    grupos = OrderedDict()
+    for x in items:
+        area = mapa.get(x['area'], x['area']) if mapa else x['area']
+        texto = sin_numero_de_pagina(' '.join(x['texto'].split()).strip(' .;,'), x['pag'])
+        if len(texto) < 6 or not any(c.isalpha() for c in texto): continue
+        subs = [sin_numero_de_pagina(' '.join(s.split()), x['pag']).strip(' .;,') for s in x['subs']]
+        desc = texto if not subs else texto + ': ' + '; '.join(s for s in subs if s)
+        grupos.setdefault((area, x['anio'], x['trim']), OrderedDict()).setdefault(
+            titulo_corto(texto), desc)
+    salida = []
+    for (area, grado, trim), temas in grupos.items():
+        n = len(temas)
+        for i, (tit, desc) in enumerate(temas.items()):
+            salida.append({
+                'nivel': nivel, 'area': area, 'grado': grado, 'trimestre': trim,
+                'titulo': tit, 'descripcion': desc,
+                'semana': min(4, 1 + i * 4 // max(n, 1)),
+                'periodos': PERIODOS.get((nivel, area), 6),
+                'notas': NOTAS[nivel],
+            })
+    return salida
+
+def sql(fs):
+    q = lambda s: s.replace("'", "''")
+    v = [f"  ('{f['nivel']}', '{q(f['area'])}', '{f['grado']}', {f['trimestre']}::smallint, "
+         f"'{q(f['titulo'])}', '{q(f['descripcion'])}', {f['semana']}::smallint, "
+         f"{f['periodos']}::smallint, '{q(f['notas'])}')" for f in fs]
+    return ',\n'.join(v)
+
+prim = filas('primaria_contenidos.json', 'Primaria', AREA_PRIM)
+sec  = filas('secundaria_contenidos.json', 'Secundaria')
+json.dump(prim + sec, open('filas.json', 'w'), ensure_ascii=False)
+print('Primaria', len(prim), '| Secundaria', len(sec))
+print('títulos >110:', sum(1 for f in prim + sec if len(f['titulo']) > 110))
+print('áreas Primaria:', sorted(set(f['area'] for f in prim)))
+print('áreas Secundaria:', sorted(set(f['area'] for f in sec)))
+open('valores_primaria.sql','w').write(sql(prim))
+open('valores_secundaria.sql','w').write(sql(sec))

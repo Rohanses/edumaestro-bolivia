@@ -1,0 +1,68 @@
+"""Utilidades para leer las tablas de contenidos de los Planes y Programas 2023.
+
+El PDF pone los contenidos en columnas; recortar la página con crop() arrastra
+palabras de la columna vecina, así que una palabra se asigna a la columna donde
+EMPIEZA (su x0), no donde cae su caja.
+"""
+import re
+
+LOMO = {'nóicacudE','airamirP','airatinumoC','lanoicacoV','airadnuceS','avitcudorP',
+        'senalP','samargorP','oidutsE'}
+
+def lineas(page, xa, xb, y0, y1):
+    palabras = [w for w in page.extract_words()
+                if xa <= w['x0'] < xb and y0 <= w['top'] < y1 and w['text'] not in LOMO]
+    palabras.sort(key=lambda w: (round(w['top'] / 4), w['x0']))
+    fuera, actual, tope = [], [], None
+    for w in palabras:
+        if tope is None or abs(w['top'] - tope) <= 4:
+            actual.append(w); tope = w['top'] if tope is None else tope
+        else:
+            fuera.append((tope, ' '.join(x['text'] for x in actual))); actual, tope = [w], w['top']
+    if actual: fuera.append((tope, ' '.join(x['text'] for x in actual)))
+    return [(t, re.sub(r'\s+\d{1,3}$', '', ' '.join(s.split())).strip()) for t, s in fuera]
+
+def unir(previo, nuevo):
+    """Un guion AL FINAL de la línea corta una palabra («mou-» + «se»); el guion del
+    texto («causa- efecto») va en medio y se conserva."""
+    if previo.endswith('-') and nuevo[:1].islower():
+        return previo[:-1] + nuevo
+    return previo + ' ' + nuevo
+
+SUB = ('-', 'ͳ', '–', '—', '‐', '*')
+
+def acumular(items, clave, texto, comp, pag, venia_comp=False):
+    """Clasifica una línea: viñeta = contenido nuevo, subviñeta = subtema,
+    MAYÚSCULAS = componente del área, y cualquier otra = continuación.
+    Devuelve (componente, si_esta_linea_era_componente): los títulos de componente
+    ocupan varias líneas y hay que volver a juntarlos."""
+    b = texto
+    letras = [c for c in b if c.isalpha()]
+    if b[0] == '•':
+        items.append({**clave, 'comp': comp, 'texto': b.lstrip('•').strip(), 'subs': [], 'pag': pag})
+    elif b[0] in SUB and len(b) > 2:
+        if items and _mismo(items[-1], clave): items[-1]['subs'].append(b[1:].strip())
+    elif letras and all(c.isupper() for c in letras):
+        return (unir(comp, b) if venia_comp and comp else b), True
+    elif items and _mismo(items[-1], clave) and len(items[-1]['texto']) < 220:
+        # el tope evita que un anexo suelto («plan de lectura») se pegue al último contenido
+        if items[-1]['subs']: items[-1]['subs'][-1] = unir(items[-1]['subs'][-1], b)
+        else: items[-1]['texto'] = unir(items[-1]['texto'], b)
+    return comp, False
+
+def _mismo(item, clave):
+    return all(item[k] == v for k, v in clave.items())
+
+
+def columnas(cabeceras, verticales):
+    """Límites de las tres columnas de trimestre. Los rótulos van centrados, así que
+    el corte real es la raya vertical que cae en el hueco entre dos rótulos."""
+    def raya(desde, hasta, x_por_defecto):
+        candidatas = [v for v in verticales if desde < v < hasta]
+        return candidatas[len(candidatas) // 2] if candidatas else x_por_defecto
+    (_, x0a, x1a), (_, x0b, x1b), (_, x0c, x1c) = cabeceras
+    # la raya de la izquierda es la del borde de la tabla; las intermedias que a veces
+    # aparecen cerca del rótulo cortarían las viñetas de la primera columna
+    izq = min([v for v in verticales if v >= 40] or [x0a - 75])
+    der = min([v for v in verticales if v >= x1c and v < 780] or [x1c + 80])
+    return [izq, raya(x1a, x0b, (x1a + x0b) / 2), raya(x1b, x0c, (x1b + x0c) / 2), der]
