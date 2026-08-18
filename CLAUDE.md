@@ -23,6 +23,10 @@ correcto escrito en el repositorio: la información estaba, nadie la cruzó.
   lleva sección de PSP.** A nivel de unidad educativa esas actividades pasaron al POA.
 - **RM 0001/2026** — evaluación de Educación Regular: Ser 10 · Saber 45 · Hacer 40 ·
   Autoevaluación 5.
+- **Un trimestre son ~12 semanas = 3 PDC de 4.** Los temas del PDC N salen de una ventana
+  del catálogo (`ventanaDelPdc`), no siempre de los primeros cuatro: antes los tres PDC del
+  trimestre traían los mismos temas. `num_pdc` NO se guarda en el catálogo — cuántos PDC entran
+  en un trimestre lo decide el calendario de cada unidad educativa, no la norma.
 - **Criterios de evaluación del PDC** — salen de las CUATRO semanas del área, no sólo de la
   primera, y la carga horaria fija cuántos entran: 2 h/sem → 2·2·2; 4+ h/sem → SER 2 · SABER 3 ·
   HACER 3 (`docs/analisis-pedagogico.md` §4.4). `DECIDIR` no lleva criterio en el PDC (Art. 31.4):
@@ -56,8 +60,15 @@ las áreas anidadas bajo una clave raíz (`modular`, `especial`, `multigrado`). 
 array da 1 a esas filas. Usa `materias_de_pdc()` / `materiasDePDC()`.
 
 **Verifica en producción bajando los chunks, no confiando en el Action.** El deploy es por FTP
-a Hostinger y ya salió verde sin publicar. Compara el hash de `/assets/index-*.js` del sitio
-en vivo y busca el texto que agregaste dentro del chunk.
+a Hostinger y ya salió verde sin publicar. Baja el chunk del sitio en vivo y busca dentro el
+texto que agregaste — **no compares hashes**: tu build y el del runner generan nombres
+distintos para el mismo código, así que el hash da falsos negativos. Y el chunk correcto casi
+nunca es `index-*.js`: el código va repartido (`NuevoPDC-*.js`, `docxGenerator*-*.js`…).
+
+**El deploy no se dispara con el push:** espera a que el workflow CI termine en verde
+(`workflow_run`). Si CI pasa y el deploy no aparece, lánzalo a mano —admite
+`workflow_dispatch`—. Ya falló dos veces por causas ajenas: un 429 de GitHub al descargar la
+acción de FTP, y un encadenado que no se disparó.
 
 ## Estado y pendientes
 
@@ -73,6 +84,18 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
 - **Núcleo común de multigrado:** de 4 PDCs reales, 3 tenían un núcleo que no cumple los
   criterios (un tema de materia, dos valores abstractos). Hay sugerencias de un clic, pero
   quizá haga falta que la validación avise —sin bloquear— cuando el núcleo parece un tema.
+- **Catálogo de Inicial: nomenclatura.** Estaba escrito con títulos de cuadernillo («Contamos
+  hasta el numeral 7», «Jugamos a ser detectives») y los maestros no encontraban los
+  contenidos con el nombre de la norma. Se agregaron los **291 enunciados oficiales** de 1° y
+  2° (`notas = 'Planes y Programas Inicial 2023 (RM 1040/2022)'`, que es lo que permite
+  distinguirlos y revertir); los de cuadernillo se conservan porque aportan la actividad de
+  aula. **Falta mirar si Primaria y Secundaria tienen el mismo problema** — por cómo está
+  construido el catálogo, es probable.
+- **Extraer contenidos de un PDF oficial:** usa `pdfplumber` y `extract_tables()`, que respeta
+  las tres columnas de trimestre. El texto plano las entremezcla línea a línea y manda
+  contenidos al trimestre equivocado. Ojo con las ligaduras rotas («acti vidades», «ti empo»),
+  con los guiones —hay que distinguir el corte de línea («interrela- ciones») del guion del
+  texto («causa- efecto»)— y con los contenidos que el PDF pega sin punto entre medias.
 - **Conversión de pago:** ~336 usuarios y muy pocas recargas aprobadas. Antes de volver a
   tocar precios conviene mirar la fricción del flujo de recarga (comprobante manual aprobado
   por admin) y los créditos de bienvenida.
