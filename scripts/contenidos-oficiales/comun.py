@@ -18,9 +18,29 @@ def lineas(page, xa, xb, y0, y1):
         if tope is None or abs(w['top'] - tope) <= 4:
             actual.append(w); tope = w['top'] if tope is None else tope
         else:
-            fuera.append((tope, ' '.join(x['text'] for x in actual))); actual, tope = [w], w['top']
-    if actual: fuera.append((tope, ' '.join(x['text'] for x in actual)))
-    return [(t, re.sub(r'\s+\d{1,3}$', '', ' '.join(s.split())).strip()) for t, s in fuera]
+            fuera.append((tope, _limpiar_renglon(actual))); actual, tope = [w], w['top']
+    if actual: fuera.append((tope, _limpiar_renglon(actual)))
+    return [(t, re.sub(r'\s+\d{1,3}$', '', ' '.join(s.split())).strip()) for t, s in fuera if s]
+
+
+def _limpiar_renglon(palabras):
+    """Quita de un renglón lo que en realidad es de la columna vecina.
+
+    El borde entre columnas no es limpio: hay líneas del perfil de salida que se
+    pasan unos puntos y caen dentro de la ventana de los contenidos. Se reconocen
+    por dos formas: quedan ANTES de la viñeta del contenido («de • La alimentación»)
+    o quedan sueltas al final, separadas por el hueco entre columnas («…mujeres. su»).
+    Una viñeta siempre abre renglón, así que nada legítimo la precede.
+    """
+    # un renglón de una sola palabra corta no es un contenido ni una continuación:
+    # es una palabra suelta de la columna vecina («…climático.» y aparte «y»)
+    if len(palabras) == 1 and len(palabras[0]['text']) <= 3: return ''
+    ultima = max((i for i, w in enumerate(palabras) if w['text'] == '•'), default=0)
+    palabras = palabras[ultima:]
+    while len(palabras) > 1 and len(palabras[-1]['text']) <= 3 \
+            and palabras[-1]['x0'] - palabras[-2]['x1'] > 25:
+        palabras = palabras[:-1]
+    return ' '.join(w['text'] for w in palabras)
 
 def unir(previo, nuevo):
     """Un guion AL FINAL de la línea corta una palabra («mou-» + «se»); el guion del

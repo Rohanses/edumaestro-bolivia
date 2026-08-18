@@ -4,13 +4,27 @@ from comun import lineas, acumular
 
 ANIOS = {'PRIMER':'1°','SEGUNDO':'2°','TERCER':'3°','CUARTO':'4°','QUINTO':'5°','SEXTO':'6°'}
 TRIM  = {'primer trimestre':1,'segundo trimestre':2,'tercer trimestre':3}
-# En Primaria la tabla trae dos columnas: perfil de salida y contenidos. La de
-# contenidos empieza en la raya de x≈341 en todo el documento.
-XA, XB, DESDE = 340, 745, 44
+# En Primaria la tabla trae dos columnas: perfil de salida y contenidos. El borde
+# entre ambas NO está siempre en el mismo sitio —va de x≈341 a x≈360— y las rayas
+# de la tabla no lo marcan de forma fiable. Lo que sí es estable son las viñetas:
+# forman dos grupos, el del perfil a la izquierda y el de los contenidos a la
+# derecha. El borde es el arranque del grupo derecho.
+XA_POR_DEFECTO, XB, DESDE = 340, 745, 44
+
+
+def borde_de_contenidos(pagina):
+    xs = sorted(w['x0'] for w in pagina.extract_words() if w['text'] == '•')
+    if not xs: return None
+    grupo = [xs[0]]
+    for x in xs[1:]:
+        if x - grupo[-1] > 40: grupo = [x]      # empieza un grupo más a la derecha
+        else: grupo.append(x)
+    return grupo[0] - 4
 
 pdf = pdfplumber.open('primaria2023.pdf')
 anio = area = trim = comp = None
 venia = False
+xa = XA_POR_DEFECTO
 items = []
 for i, p in enumerate(pdf.pages):
     if i < DESDE: continue
@@ -20,7 +34,8 @@ for i, p in enumerate(pdf.pages):
     for m in p.search(r'ÁREA DE SABERES Y CONOCIMIENTOS?:\s*[^\n]+', regex=True):
         ev.append((m['top'], 'area', m['text'].split(':', 1)[1].strip().rstrip('.')))
     corte = min([m['top'] for m in p.search(r'PLAN DE LECTURA|Año de escolaridad', regex=True)] or [p.height])
-    ev += [(t, 'linea', b) for t, b in lineas(p, XA, XB, 0, corte)]
+    xa = borde_de_contenidos(p) or xa
+    ev += [(t, 'linea', b) for t, b in lineas(p, xa, XB, 0, corte)]
     for _, tipo, val in sorted(ev, key=lambda e: e[0]):
         if tipo == 'anio': anio, trim, comp, venia = val, None, None, False; continue
         if tipo == 'area': area, trim, comp, venia = val, None, None, False; continue
