@@ -12,7 +12,7 @@
 -- área por área y grado por grado contra el documento aparecieron contenidos que
 -- no estaban de ninguna forma («Las leyes de Exvinculación», «Serigrafía», «Calor específico de los cuerpos»).
 --
--- QUÉ HACE: agrega 902 contenidos con el enunciado oficial. NO toca ni borra los
+-- QUÉ HACE: agrega 904 contenidos con el enunciado oficial. NO toca ni borra los
 -- temas que ya existen: los redactados aportan una entrada de aula trabajada y
 -- los oficiales aportan la trazabilidad con la norma. Se complementan.
 --
@@ -191,7 +191,8 @@ FROM (VALUES
   ('Secundaria', 'Química', '3°', 1::smallint, 'Usos y aplicaciones de los óxidos en las industrias Compuestos binarios hidrógenados', 'Usos y aplicaciones de los óxidos en las industrias Compuestos binarios hidrógenados', 2::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '3°', 1::smallint, 'Hidruros metálicos', 'Hidruros metálicos', 2::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '3°', 1::smallint, 'Hidruros No Metálicos: Ácidos Hidrácidos, Hidruros volátiles derivados del amoníaco', 'Hidruros No Metálicos: Ácidos Hidrácidos, Hidruros volátiles derivados del amoníaco', 3::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
-  ('Secundaria', 'Química', '3°', 1::smallint, 'Usos y aplicaciones en la Industria Experiencia práctica productiva Obtención y aplicación de los compuestos', 'Usos y aplicaciones en la Industria Experiencia práctica productiva Obtención y aplicación de los compuestos • Laboratorio: binarios (cal viva y ácido sulfhídrico, amoníaco)', 3::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
+  ('Secundaria', 'Química', '3°', 1::smallint, 'Usos y aplicaciones en la Industria Experiencia práctica productiva', 'Usos y aplicaciones en la Industria Experiencia práctica productiva', 3::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
+  ('Secundaria', 'Química', '3°', 1::smallint, 'Laboratorio: binarios (cal viva y ácido sulfhídrico, amoníaco)', 'Laboratorio: binarios (cal viva y ácido sulfhídrico, amoníaco)', 3::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '3°', 1::smallint, 'Experiencia productiva: Síntesis y reconocimiento del amoniaco en la agroindustria', 'Experiencia productiva: Síntesis y reconocimiento del amoniaco en la agroindustria', 4::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '3°', 1::smallint, 'Experiencia productiva: Cuidado de la salud', 'Experiencia productiva: Cuidado de la salud', 4::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '3°', 2::smallint, 'Hidróxidos dobles', 'Hidróxidos dobles', 1::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
@@ -237,7 +238,8 @@ FROM (VALUES
   ('Secundaria', 'Química', '4°', 2::smallint, 'Clases de Reacciones', 'Clases de Reacciones: Por su mecanismo atómico: Síntesis, descomposición, simple sustitución, doble sustitución; Reacciones por el cambio en el número de oxidación: Redox, No rédox; Reacciones por el cambio de energía calorífica: Exotérmica y endotérmica; Reacciones por su extensión: Reversible e Irreversible', 3::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '4°', 2::smallint, 'Factores que afectan en los procesos productivos en las reacciones Experiencia práctica productiva', 'Factores que afectan en los procesos productivos en las reacciones Experiencia práctica productiva', 3::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '4°', 2::smallint, 'Laboratorio: Demostración de las clases de reacciones químicas', 'Laboratorio: Demostración de las clases de reacciones químicas', 4::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
-  ('Secundaria', 'Química', '4°', 2::smallint, 'Experiencia productiva: Reacción de combustión y su forma de obtención de energía Saberes y conocimientos en', 'Experiencia productiva: Reacción de combustión y su forma de obtención de energía Saberes y conocimientos en los • Experiencia productiva: procesos productivos', 4::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
+  ('Secundaria', 'Química', '4°', 2::smallint, 'Experiencia productiva: Reacción de combustión y su forma de obtención de energía', 'Experiencia productiva: Reacción de combustión y su forma de obtención de energía', 4::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
+  ('Secundaria', 'Química', '4°', 2::smallint, 'Experiencia productiva: procesos productivos', 'Experiencia productiva: procesos productivos', 4::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '4°', 3::smallint, 'Escala redox', 'Escala redox', 1::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '4°', 3::smallint, 'Reglas para determinar números de oxidación compuestos Químicos', 'Reglas para determinar números de oxidación compuestos Químicos', 1::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),
   ('Secundaria', 'Química', '4°', 3::smallint, 'Métodos de igualación', 'Métodos de igualación: Oxidación - Reducción; Ión electrón (ácido, básico); Algebraico Experiencia práctica productiva', 1::smallint, 6::smallint, 'Planes y Programas Secundaria 2023 (RM 1040/2022)'),

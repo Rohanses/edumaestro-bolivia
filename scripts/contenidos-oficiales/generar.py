@@ -40,12 +40,24 @@ def sin_numero_de_pagina(texto, pag):
         return texto[:m.start()].rstrip(' .,;:')
     return texto
 
+# El número de página también se cuela EN MEDIO de un contenido, no sólo al final,
+# cuando el salto de página parte la frase. Son dos casos en 3.686 y van a mano:
+# una regla automática rompería los números que sí son del texto («carrera de
+# rendimiento de 30 a 50 m»).
+INCRUSTADOS = {
+    'Letra “y” como elemento de enlace 46 Texto narrativo: lectura comprensiva y expresión oral':
+        'Letra “y” como elemento de enlace Texto narrativo: lectura comprensiva y expresión oral',
+    'Fase de exposición: uso del lenguaje formal 75 La comunicación':
+        'Fase de exposición: uso del lenguaje formal La comunicación',
+}
+
 def filas(archivo, nivel, mapa=None):
     items = json.load(open(archivo))
     grupos = OrderedDict()
     for x in items:
         area = mapa.get(x['area'], x['area']) if mapa else x['area']
         texto = sin_numero_de_pagina(' '.join(x['texto'].split()).strip(' .;,'), x['pag'])
+        texto = INCRUSTADOS.get(texto, texto)
         if len(texto) < 6 or not any(c.isalpha() for c in texto): continue
         subs = [sin_numero_de_pagina(' '.join(s.split()), x['pag']).strip(' .;,') for s in x['subs']]
         desc = texto if not subs else texto + ': ' + '; '.join(s for s in subs if s)
