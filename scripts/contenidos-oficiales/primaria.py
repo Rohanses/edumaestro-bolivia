@@ -10,6 +10,11 @@ TRIM  = {'primer trimestre':1,'segundo trimestre':2,'tercer trimestre':3}
 # forman dos grupos, el del perfil a la izquierda y el de los contenidos a la
 # derecha. El borde es el arranque del grupo derecho.
 XA_POR_DEFECTO, XB, DESDE = 340, 745, 44
+# La tabla de contenidos por año termina en la 105: de ahí en más el documento
+# trae un anexo narrativo (componentes, habilidades) sin cabecera de área nueva
+# que corte la atribución, y sus viñetas se colaban como si fueran de Técnica
+# Tecnológica 6°.
+HASTA = 106
 
 
 def borde_de_contenidos(pagina):
@@ -27,13 +32,17 @@ venia = False
 xa = XA_POR_DEFECTO
 items = []
 for i, p in enumerate(pdf.pages):
-    if i < DESDE: continue
+    if i < DESDE or i >= HASTA: continue
     ev = []
     for m in p.search(r'4\.\d+\.\s*(Primer|Segundo|Tercer|Cuarto|Quinto|Sexto)\s+año de escolaridad', regex=True):
         ev.append((m['top'], 'anio', ANIOS[re.search(r'4\.\d+\.\s*(\w+)', m['text']).group(1).upper()]))
     for m in p.search(r'ÁREA DE SABERES Y CONOCIMIENTOS?:\s*[^\n]+', regex=True):
         ev.append((m['top'], 'area', m['text'].split(':', 1)[1].strip().rstrip('.')))
-    corte = min([m['top'] for m in p.search(r'PLAN DE LECTURA|Año de escolaridad', regex=True)] or [p.height])
+    # el último ítem de contenidos de la última área a veces linda, en la misma
+    # página, con el arranque de un anexo narrativo (sin cabecera de área que
+    # lo corte) que se seguía leyendo como continuación de ese ítem
+    corte = min([m['top'] for m in p.search(
+        r'PLAN DE LECTURA|Año de escolaridad|CRITERIOS DE FORTALECIMIENTO', regex=True)] or [p.height])
     xa = borde_de_contenidos(p) or xa
     ev += [(t, 'linea', b) for t, b in lineas(p, xa, XB, 0, corte)]
     for _, tipo, val in sorted(ev, key=lambda e: e[0]):
