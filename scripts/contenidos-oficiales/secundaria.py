@@ -69,9 +69,12 @@ for i, p in enumerate(pdf.pages):
         for t, (xa, xb) in enumerate(zip(cols[:3], cols[1:]), start=1):
             clave = {'anio': an, 'area': area_r, 'trim': t}
             comp, venia = None, False
-            for _, b in lineas(p, xa, xb, desde, min(hasta, p.height)):
-                if not b or re.fullmatch(r'(PRIMER|SEGUNDO|TERCER) TRIMESTRE', b): continue
-                comp, venia = acumular(items, clave, b, comp, i, venia)
+            renglones = [(b, x) for _, b, x in lineas(p, xa, xb, desde, min(hasta, p.height))
+                         if b and not re.fullmatch(r'(PRIMER|SEGUNDO|TERCER) TRIMESTRE', b)]
+            vinetas = [x for b, x in renglones if b[0] == '•']
+            x_vineta = min(vinetas) if vinetas else None
+            for b, x in renglones:
+                comp, venia = acumular(items, clave, b, comp, i, venia, x, x_vineta)
 items = [x for x in items if len(x['texto']) > 3]
 json.dump(items, open('secundaria_contenidos.json', 'w'), ensure_ascii=False)
 pares = set((x['area'], x['anio']) for x in items)
