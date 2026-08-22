@@ -44,15 +44,16 @@ for i, p in enumerate(pdf.pages):
     corte = min([m['top'] for m in p.search(
         r'PLAN DE LECTURA|Año de escolaridad|CRITERIOS DE FORTALECIMIENTO', regex=True)] or [p.height])
     xa = borde_de_contenidos(p) or xa
-    ev += [(t, 'linea', b) for t, b in lineas(p, xa, XB, 0, corte)]
+    ev += [(t, 'linea', (b, x)) for t, b, x in lineas(p, xa, XB, 0, corte)]
     for _, tipo, val in sorted(ev, key=lambda e: e[0]):
         if tipo == 'anio': anio, trim, comp, venia = val, None, None, False; continue
         if tipo == 'area': area, trim, comp, venia = val, None, None, False; continue
-        b = val
+        b, x_linea = val
         if not b or b.upper() in ('CONTENIDOS', 'PERFIL DE SALIDA'): continue
         if b.lower() in TRIM: trim, comp, venia = TRIM[b.lower()], None, False; continue
         if not (anio and area and trim): continue
-        comp, venia = acumular(items, {'anio': anio, 'area': area, 'trim': trim}, b, comp, i, venia)
+        comp, venia = acumular(items, {'anio': anio, 'area': area, 'trim': trim}, b, comp, i,
+                               venia, x_linea, xa + 4)
 items = [x for x in items if len(x['texto']) > 3]
 json.dump(items, open('primaria_contenidos.json', 'w'), ensure_ascii=False)
 pares = set((x['area'], x['anio']) for x in items)

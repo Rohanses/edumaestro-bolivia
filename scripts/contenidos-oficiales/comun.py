@@ -20,10 +20,12 @@ def lineas(page, xa, xb, y0, y1):
         else:
             fuera.append((tope, _limpiar_renglon(actual))); actual, tope = [w], w['top']
     if actual: fuera.append((tope, _limpiar_renglon(actual)))
-    return [(t, re.sub(r'\s+\d{1,3}$', '', ' '.join(s.split())).strip()) for t, s in fuera if s]
+    limpias = [(t, re.sub(r'\s+\d{1,3}$', '', ' '.join(s.split())).strip(), x)
+               for t, (s, x) in fuera if s]
+    return limpias
 
 
-def _limpiar_renglon(palabras):
+def _limpiar_renglon(palabras):  # devuelve (texto, x0 del primer término)
     """Quita de un renglón lo que en realidad es de la columna vecina.
 
     El borde entre columnas no es limpio: hay líneas del perfil de salida que se
@@ -34,13 +36,13 @@ def _limpiar_renglon(palabras):
     """
     # un renglón de una sola palabra corta no es un contenido ni una continuación:
     # es una palabra suelta de la columna vecina («…climático.» y aparte «y»)
-    if len(palabras) == 1 and len(palabras[0]['text']) <= 3: return ''
+    if len(palabras) == 1 and len(palabras[0]['text']) <= 3: return '', 0
     ultima = max((i for i, w in enumerate(palabras) if w['text'] == '•'), default=0)
     palabras = palabras[ultima:]
     while len(palabras) > 1 and len(palabras[-1]['text']) <= 3 \
             and palabras[-1]['x0'] - palabras[-2]['x1'] > 25:
         palabras = palabras[:-1]
-    return ' '.join(w['text'] for w in palabras)
+    return ' '.join(w['text'] for w in palabras), palabras[0]['x0']
 
 def unir(previo, nuevo):
     """Un guion AL FINAL de la línea corta una palabra («mou-» + «se»); el guion del
@@ -51,19 +53,40 @@ def unir(previo, nuevo):
 
 SUB = ('-', 'ͳ', '–', '—', '‐', '*')
 
-def acumular(items, clave, texto, comp, pag, venia_comp=False):
+def acumular(items, clave, texto, comp, pag, venia_comp=False, x=None, x_vineta=None):
     """Clasifica una línea: viñeta = contenido nuevo, subviñeta = subtema,
     MAYÚSCULAS = componente del área, y cualquier otra = continuación.
+
+    Con una excepción que cambia el sentido de la jerarquía: en varias áreas
+    (Comunicación de 4° a 6° de Primaria, y de Secundaria) el TEMA va SIN viñeta
+    y las viñetas que le siguen son sus subtemas. Se reconoce por la sangría: el
+    encabezado arranca a la izquierda de donde arrancan las viñetas. Sin esto, el
+    encabezado se pegaba al final del tema anterior («Dubitativas Taller
+    ortográfico: …») y sus subtemas quedaban sueltos como temas de una palabra
+    («Concepto», «Estructura»).
+
     Devuelve (componente, si_esta_linea_era_componente): los títulos de componente
     ocupan varias líneas y hay que volver a juntarlos."""
     b = texto
     letras = [c for c in b if c.isalpha()]
+    # la continuación de una viñeta va sangrada, a la derecha de donde arranca la
+    # viñeta; el encabezado de tema arranca a su misma altura (o un poco antes)
+    encabezado = (x is not None and x_vineta is not None and x <= x_vineta + 3
+                  and len(b) > 3 and b[0] not in SUB and b[0] != '•')
     if b[0] == '•':
-        items.append({**clave, 'comp': comp, 'texto': b.lstrip('•').strip(), 'subs': [], 'pag': pag})
+        nuevo = b.lstrip('•').strip()
+        # si el último ítem es un encabezado de tema, esta viñeta es subtema suyo
+        if items and _mismo(items[-1], clave) and items[-1].get('encabezado'):
+            items[-1]['subs'].append(nuevo)
+        else:
+            items.append({**clave, 'comp': comp, 'texto': nuevo, 'subs': [], 'pag': pag})
     elif b[0] in SUB and len(b) > 2:
         if items and _mismo(items[-1], clave): items[-1]['subs'].append(b[1:].strip())
     elif letras and all(c.isupper() for c in letras):
         return (unir(comp, b) if venia_comp and comp else b), True
+    elif encabezado:
+        items.append({**clave, 'comp': comp, 'texto': b, 'subs': [], 'pag': pag,
+                      'encabezado': True})
     elif items and _mismo(items[-1], clave) and len(items[-1]['texto']) < 220:
         # el tope evita que un anexo suelto («plan de lectura») se pegue al último contenido
         if items[-1]['subs']: items[-1]['subs'][-1] = unir(items[-1]['subs'][-1], b)
