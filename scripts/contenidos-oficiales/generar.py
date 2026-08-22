@@ -49,6 +49,12 @@ INCRUSTADOS = {
         'Letra “y” como elemento de enlace Texto narrativo: lectura comprensiva y expresión oral',
     'Fase de exposición: uso del lenguaje formal 75 La comunicación':
         'Fase de exposición: uso del lenguaje formal La comunicación',
+    # en la página 65 dos subviñetas comparten renglón con la de al lado y arrastran
+    # su marca «ͳ» y una palabra suelta de la columna del perfil
+    'La comunicación y ͳ La comunicación verbal y no verbal':
+        'La comunicación: La comunicación verbal y no verbal',
+    'Coherencia del artículo y el sustantivo los ͳ La coma y el punto a parte':
+        'Coherencia del artículo y el sustantivo; La coma y el punto a parte',
 }
 
 def filas(archivo, nivel, mapa=None):
@@ -59,7 +65,8 @@ def filas(archivo, nivel, mapa=None):
         texto = sin_numero_de_pagina(' '.join(x['texto'].split()).strip(' .;,'), x['pag'])
         texto = INCRUSTADOS.get(texto, texto)
         if len(texto) < 6 or not any(c.isalpha() for c in texto): continue
-        subs = [sin_numero_de_pagina(' '.join(s.split()), x['pag']).strip(' .;,') for s in x['subs']]
+        subs = [INCRUSTADOS.get(s, s) for s in
+                (sin_numero_de_pagina(' '.join(s.split()), x['pag']).strip(' .;,') for s in x['subs'])]
         desc = texto if not subs else texto + ': ' + '; '.join(s for s in subs if s)
         grupos.setdefault((area, x['anio'], x['trim']), OrderedDict()).setdefault(
             titulo_corto(texto), desc)
