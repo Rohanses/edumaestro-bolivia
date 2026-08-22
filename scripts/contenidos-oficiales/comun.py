@@ -85,8 +85,17 @@ def acumular(items, clave, texto, comp, pag, venia_comp=False, x=None, x_vineta=
     elif letras and all(c.isupper() for c in letras):
         return (unir(comp, b) if venia_comp and comp else b), True
     elif encabezado:
-        items.append({**clave, 'comp': comp, 'texto': b, 'subs': [], 'pag': pag,
-                      'encabezado': True})
+        # un encabezado largo ocupa dos renglones y el segundo no va sangrado: se
+        # reconoce porque el primero quedó a media frase y el segundo abre en
+        # minúscula («…inferencial y crítico, y» + «escritura»). Dos encabezados
+        # seguidos de verdad abren en mayúscula («Lengua Originaria (LO)»)
+        previo = items[-1] if items and _mismo(items[-1], clave) else None
+        if (previo and previo.get('encabezado') and not previo['subs']
+                and previo['texto'][-1] not in '.:)' and b[:1].islower()):
+            previo['texto'] = unir(previo['texto'], b)
+        else:
+            items.append({**clave, 'comp': comp, 'texto': b, 'subs': [], 'pag': pag,
+                          'encabezado': True})
     elif items and _mismo(items[-1], clave) and len(items[-1]['texto']) < 220:
         # el tope evita que un anexo suelto («plan de lectura») se pegue al último contenido
         if items[-1]['subs']: items[-1]['subs'][-1] = unir(items[-1]['subs'][-1], b)
