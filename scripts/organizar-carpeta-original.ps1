@@ -1,4 +1,4 @@
-$base = 'C:\Users\king-\OneDrive\Documents\New project\edubolsep-bolivia-docs'
+$base = Join-Path (Split-Path -Parent $PSScriptRoot) '_material-fuente\fuentes-oficiales-sep'
 
 if (-not (Test-Path -LiteralPath $base)) {
   Write-Output "NO EXISTE: $base"

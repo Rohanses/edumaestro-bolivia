@@ -1,8 +1,10 @@
 // Genera public/og-imagen.png (1200×630) para Open Graph / WhatsApp.
 import puppeteer from 'puppeteer-core'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const DESTINO = 'C:/Users/king-/OneDrive/Documents/edubol/edumaestro-bolivia/public/og-imagen.png'
+const DESTINO = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'og-imagen.png')
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   * { margin: 0; box-sizing: border-box; }

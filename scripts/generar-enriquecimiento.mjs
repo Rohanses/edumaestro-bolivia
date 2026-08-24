@@ -4,9 +4,10 @@
 // Uso: node generar-enriquecimiento.mjs <datos.(mjs|json)>  → emite un .sql por área·grado.
 //   .mjs → export const LOTE = [...]   |   .json → { "LOTE": [...] }
 import { readFileSync, writeFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { join, dirname } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const SEEDS = 'C:/Users/king-/OneDrive/Documents/edubol/edumaestro-bolivia/supabase/seeds'
+const SEEDS = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'seeds')
 const ruta = process.argv[2]
 let LOTE
 if (ruta.endsWith('.json')) {
@@ -74,6 +75,6 @@ for (const g of LOTE) {
 
 `
   const sql = cab + g.temas.map((t) => bloque(g, t)).join('\n')
-  writeFileSync(`${SEEDS}/${archivo}`, sql, 'utf8')
+  writeFileSync(join(SEEDS, archivo), sql, 'utf8')
   console.log(`${archivo}: ${g.temas.length} temas`)
 }

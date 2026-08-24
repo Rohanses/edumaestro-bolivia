@@ -2,7 +2,7 @@ $token = $env:SUPABASE_ACCESS_TOKEN
 $ref = "rxoytgfxibpdzdxgynkb"
 $headers = @{ Authorization = "Bearer $token"; "Content-Type" = "application/json; charset=utf-8" }
 $uri = "https://api.supabase.com/v1/projects/$ref/database/query"
-$ids = Get-Content "C:\Users\king-\OneDrive\Documents\edubol\edumaestro-bolivia\scripts\.ids-vida.json" | ConvertFrom-Json
+$ids = Get-Content "$PSScriptRoot\.ids-vida.json" | ConvertFrom-Json
 
 function Crear($contId, $titulo, $descCorta, $enfoque, $duracion, $matNivel, $costo, $salirAula, $fueraDesc, $mesSug,
                $tp, $tt, $tpr, $tv, $recArr, $criArr) {

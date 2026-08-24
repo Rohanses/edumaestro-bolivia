@@ -98,6 +98,6 @@ $ids = @{
   criSer = $idCriSer; criSab = $idCriSab; criHac = $idCriHac
   recCuent = $idRecCuent; recTemp = $idRecTemp; recInstr = $idRecInstr; recPel = $idRecPel
 }
-$ids | ConvertTo-Json | Set-Content "C:\Users\king-\OneDrive\Documents\edubol\edumaestro-bolivia\scripts\.ids-comunidad.json"
+$ids | ConvertTo-Json | Set-Content "$PSScriptRoot\.ids-comunidad.json"
 Write-Output "IDs Comunidad guardados"
 Write-Output "Contenidos: $idCont1 | $idCont2 | $idCont3 | $idCont4"

@@ -1,5 +1,6 @@
-$src = 'C:\Users\king-\OneDrive\Documents\New project\edubolsep-bolivia-docs'
-$dst = 'C:\Users\king-\OneDrive\Documents\edubol\sep-bolivia-docs'
+# La carpeta plana original ya no existe; pásala con -src si aún la tienes en algún respaldo.
+param([string]$src = (Join-Path (Split-Path -Parent $PSScriptRoot) '_material-fuente'))
+$dst = Join-Path (Split-Path -Parent $PSScriptRoot) '_material-fuente\sep-bolivia-docs'
 
 New-Item -ItemType Directory -Force -Path $dst | Out-Null
 $carpetas = @(

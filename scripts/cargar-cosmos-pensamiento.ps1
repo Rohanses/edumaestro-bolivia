@@ -100,5 +100,5 @@ $global:ids = @{
   criSer = $idCriSer; criSab = $idCriSab; criHac = $idCriHac
   recTarj = $idRecTarj; recCar = $idRecCar; recTit = $idRecTit; recAgu = $idRecAgu
 }
-$global:ids | ConvertTo-Json | Set-Content "C:\Users\king-\OneDrive\Documents\edubol\edumaestro-bolivia\scripts\.ids-cosmos.json"
+$global:ids | ConvertTo-Json | Set-Content "$PSScriptRoot\.ids-cosmos.json"
 Write-Output "IDs guardados en .ids-cosmos.json"

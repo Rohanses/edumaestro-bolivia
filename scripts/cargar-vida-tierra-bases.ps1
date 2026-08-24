@@ -96,5 +96,5 @@ $ids = @{
   criSer = $idCriSer; criSab = $idCriSab; criHac = $idCriHac
   recLav = $idRecLav; recDent = $idRecDent; recAlim = $idRecAlim; recSem = $idRecSem; recAgua = $idRecAgua
 }
-$ids | ConvertTo-Json | Set-Content "C:\Users\king-\OneDrive\Documents\edubol\edumaestro-bolivia\scripts\.ids-vida.json"
+$ids | ConvertTo-Json | Set-Content "$PSScriptRoot\.ids-vida.json"
 Write-Output "IDs Vida Tierra guardados"
