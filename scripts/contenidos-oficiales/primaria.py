@@ -1,6 +1,7 @@
 import pdfplumber, json, re
 from collections import Counter
 from comun import lineas, acumular
+from rutas import PDF_PRIMARIA, intermedio
 
 ANIOS = {'PRIMER':'1°','SEGUNDO':'2°','TERCER':'3°','CUARTO':'4°','QUINTO':'5°','SEXTO':'6°'}
 TRIM  = {'primer trimestre':1,'segundo trimestre':2,'tercer trimestre':3}
@@ -26,7 +27,7 @@ def borde_de_contenidos(pagina):
         else: grupo.append(x)
     return grupo[0] - 4
 
-pdf = pdfplumber.open('primaria2023.pdf')
+pdf = pdfplumber.open(PDF_PRIMARIA)
 anio = area = trim = comp = None
 venia = False
 xa = XA_POR_DEFECTO
@@ -55,7 +56,8 @@ for i, p in enumerate(pdf.pages):
         comp, venia = acumular(items, {'anio': anio, 'area': area, 'trim': trim}, b, comp, i,
                                venia, x_linea, xa + 4)
 items = [x for x in items if len(x['texto']) > 3]
-json.dump(items, open('primaria_contenidos.json', 'w'), ensure_ascii=False)
+with intermedio('primaria_contenidos.json').open('w', encoding='utf-8') as archivo:
+    json.dump(items, archivo, ensure_ascii=False)
 pares = set((x['area'], x['anio']) for x in items)
 c = Counter((x['anio'], x['area'], x['trim']) for x in items)
 print('contenidos:', len(items), '| subtemas:', sum(len(x['subs']) for x in items),

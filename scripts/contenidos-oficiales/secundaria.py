@@ -1,6 +1,7 @@
 import pdfplumber, json, re
 from collections import Counter
 from comun import lineas, acumular, columnas
+from rutas import PDF_SECUNDARIA, intermedio
 
 ANIOS = {'PRIMER':'1°','SEGUNDO':'2°','TERCER':'3°','CUARTO':'4°','QUINTO':'5°','SEXTO':'6°'}
 ORDEN = ['1°','2°','3°','4°','5°','6°']
@@ -11,7 +12,7 @@ AREAS = {'2.1':'Biología-Geografía','2.2':'Física','2.3':'Química','2.4':'Ma
          '2.12':'Educación Física y Deportes','2.13':'Cosmovisiones, Filosofía y Psicología',
          '2.14':'Valores, Espiritualidades y Religiones'}
 
-pdf = pdfplumber.open('sec.pdf')
+pdf = pdfplumber.open(PDF_SECUNDARIA)
 items, vistos = [], {}
 area = anio = None; xs = None; abierto = False; colgado = None
 for i, p in enumerate(pdf.pages):
@@ -76,7 +77,8 @@ for i, p in enumerate(pdf.pages):
             for b, x in renglones:
                 comp, venia = acumular(items, clave, b, comp, i, venia, x, x_vineta)
 items = [x for x in items if len(x['texto']) > 3]
-json.dump(items, open('secundaria_contenidos.json', 'w'), ensure_ascii=False)
+with intermedio('secundaria_contenidos.json').open('w', encoding='utf-8') as archivo:
+    json.dump(items, archivo, ensure_ascii=False)
 pares = set((x['area'], x['anio']) for x in items)
 print('contenidos:', len(items), '| subtemas:', sum(len(x['subs']) for x in items), '| pares:', len(pares))
 for a in AREAS.values():

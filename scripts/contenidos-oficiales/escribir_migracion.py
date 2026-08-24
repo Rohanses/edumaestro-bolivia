@@ -1,8 +1,8 @@
-import json, os
-from collections import Counter
+import json
+from rutas import MIGRACIONES, intermedio
 
-fs = json.load(open('filas.json'))
-DEST = '/home/user/edumaestro-bolivia/supabase/migrations'
+with intermedio('filas.json').open(encoding='utf-8') as origen:
+  fs = json.load(origen)
 q = lambda s: s.replace("'", "''")
 
 CAB = """-- ════════════════════════════════════════════════════════════════════
@@ -84,6 +84,6 @@ for nivel, meta in META.items():
     if sufijo: datos['grados'] = ' y '.join(grados) + ' año'
     txt = CAB.format(nivel=nivel, n=len(sub), notas=sub[0]['notas'], valores=vals, **datos)
     nombre = meta['archivo'].replace('.sql', sufijo + '.sql')
-    ruta = os.path.join(DEST, nombre)
-    open(ruta, 'w').write(txt)
-    print(nombre, len(sub), 'filas,', round(os.path.getsize(ruta)/1024), 'KB')
+    ruta = MIGRACIONES / nombre
+    ruta.write_text(txt, encoding='utf-8')
+    print(nombre, len(sub), 'filas,', round(ruta.stat().st_size / 1024), 'KB')
