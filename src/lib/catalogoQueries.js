@@ -84,9 +84,15 @@ export async function fetchContenidos({ nivel, area, grado, trimestre }) {
 
   let q = supabase
     .from('cat_contenidos')
+    // Se trae UNA secuencia por contenido (`limit: 1`) sólo para saber si la
+    // tiene: no interesa cuál. Sin este dato la app no podía distinguir un tema
+    // que arma su semana sola de uno que la deja en blanco — ver el filtro de
+    // `ventanaDelPdc`.
     .select(
-      'id, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, trimestre',
+      'id, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, trimestre, ' +
+        'cat_secuencias_didacticas(id)',
     )
+    .limit(1, { referencedTable: 'cat_secuencias_didacticas' })
     .eq('nivel', nivel)
     .eq('area', area)
     .eq('grado', grado)
@@ -104,7 +110,12 @@ export async function fetchContenidos({ nivel, area, grado, trimestre }) {
     // repetir un contenido del 1 o saltarse otro según la consulta que tocara.
     .order('titulo', { ascending: true })
   if (error) throw error
-  return data ?? []
+  // `tiene_secuencia` se aplana aquí para que nadie aguas abajo tenga que saber
+  // cómo viene el embebido de PostgREST.
+  return (data ?? []).map(({ cat_secuencias_didacticas: secs, ...c }) => ({
+    ...c,
+    tiene_secuencia: (secs?.length ?? 0) > 0,
+  }))
 }
 
 export async function fetchSecuenciasPorContenido(contenidoId) {

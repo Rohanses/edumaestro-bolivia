@@ -209,6 +209,37 @@ describe('cada PDC del trimestre avanza en el catálogo', () => {
     expect(temasDeArea(area, doce, MAX_TEMAS, 3).temas.map((t) => t.id)).toEqual(['c1'])
   })
 
+  // Los enunciados oficiales llegaron sin secuencia didáctica y ordenan
+  // alfabéticamente antes que los curados: se colaban en la propuesta y el PDC
+  // salía con semanas en blanco. Se proponen sólo los que arman su semana.
+  it('no propone contenidos que dejarían la semana en blanco', () => {
+    const mezcla = [
+      { id: 'x1', titulo: 'Oficial A', tiene_secuencia: false },
+      { id: 'c1', titulo: 'Curado 1', tiene_secuencia: true },
+      { id: 'x2', titulo: 'Oficial B', tiene_secuencia: false },
+      { id: 'c2', titulo: 'Curado 2', tiene_secuencia: true },
+      { id: 'c3', titulo: 'Curado 3', tiene_secuencia: true },
+      { id: 'c4', titulo: 'Curado 4', tiene_secuencia: true },
+    ]
+    expect(ventanaDelPdc(mezcla, 1).map((t) => t.id)).toEqual(['c1', 'c2', 'c3', 'c4'])
+  })
+
+  // Si NINGUNO tiene secuencia, mejor proponer algo que el maestro completa
+  // que dejarlo sin propuesta.
+  it('si ninguno arma plan, propone lo que haya', () => {
+    const todos = [
+      { id: 'x1', tiene_secuencia: false },
+      { id: 'x2', tiene_secuencia: false },
+    ]
+    expect(ventanaDelPdc(todos, 1).map((t) => t.id)).toEqual(['x1', 'x2'])
+  })
+
+  // Caché viejo, PDC clonado o tests: sin el dato cuenta como utilizable.
+  it('un contenido sin el dato sigue contando', () => {
+    const sinDato = [{ id: 'a' }, { id: 'b' }]
+    expect(ventanaDelPdc(sinDato, 1).map((t) => t.id)).toEqual(['a', 'b'])
+  })
+
   it('un num_pdc raro no rompe la propuesta', () => {
     for (const n of [0, -1, null, undefined, NaN, '2']) {
       expect(Array.isArray(ventanaDelPdc(doce, n))).toBe(true)
