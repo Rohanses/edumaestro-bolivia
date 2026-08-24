@@ -101,14 +101,62 @@ export async function fetchUsuarios(filtro = '') {
 }
 
 /** Suma (o resta, con cantidad negativa) créditos a un usuario. RPC atómica
- *  gateada por is_admin(); devuelve el saldo resultante. */
-export async function sumarCreditosUsuario(id, cantidad) {
+ *  gateada por is_admin(); devuelve el saldo resultante.
+ *  El saldo nunca baja de 0: si se restan más créditos de los que hay, se
+ *  aplica lo que alcanza y la bitácora guarda ese delta real, no el pedido. */
+export async function sumarCreditosUsuario(id, cantidad, motivo = '') {
   const { data, error } = await supabase.rpc('admin_sumar_creditos', {
     p_user_id: id,
     p_cantidad: Number(cantidad),
+    p_motivo: motivo,
   })
   if (error) throw error
   return data
+}
+
+// ── Bitácora de créditos ──────────────────────────────────────────────
+// Ver supabase/migrations/2026-08-24-creditos-bitacora-y-reversion.sql.
+// Sin este libro no había forma de deshacer nada: el saldo era un entero
+// suelto sin historia.
+
+/** Movimientos de créditos, opcionalmente los de un solo usuario. */
+export async function fetchMovimientosCreditos({ userId = null, limite = 100 } = {}) {
+  await authReady
+  let q = supabase
+    .from('creditos_movimientos')
+    .select(
+      'id, user_id, cantidad, saldo_resultante, tipo, motivo, comprobante_id, revertido_por, created_at, ' +
+        'usuario:users!creditos_movimientos_user_id_fkey(nombre_completo, email)',
+    )
+    .order('created_at', { ascending: false })
+    .limit(limite)
+  if (userId) q = q.eq('user_id', userId)
+  const { data, error } = await q
+  if (error) throw error
+  return data ?? []
+}
+
+/** Deshace un movimiento: aplica el inverso y lo marca como revertido.
+ *  Devuelve el saldo resultante del usuario. */
+export async function revertirMovimiento(movimientoId, motivo = '') {
+  const { data, error } = await supabase.rpc('admin_revertir_movimiento', {
+    p_movimiento_id: movimientoId,
+    p_motivo: motivo,
+  })
+  if (error) throw error
+  return data
+}
+
+/** Deja una solicitud SIN EFECTO. Sirve para los dos casos del admin:
+ *  · pendiente → ya se cobró y activó por fuera de la plataforma (no toca
+ *    créditos, y el docente no ve un «rechazado» que sería falso);
+ *  · aprobado  → deshacer la aprobación, devolviendo los créditos que dio. */
+export async function anularComprobante(id, motivo = '') {
+  const { error } = await supabase.rpc('admin_anular_comprobante', {
+    p_comprobante_id: id,
+    p_motivo: motivo,
+  })
+  if (error) throw error
 }
 
 /** Cambia plan y/o vencimiento de un usuario (gateado por RLS + trigger). */
