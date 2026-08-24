@@ -1,4 +1,5 @@
 import Modal from './ui/Modal.jsx'
+import SelectorFormatoPDC from './SelectorFormatoPDC.jsx'
 import Button from './ui/Button.jsx'
 import { ENCABEZADOS_NIVEL } from '../constants/sep.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
@@ -17,7 +18,15 @@ import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
  *  - onConfirmar: callback "Confirmar y descargar"
  *  - advertencia: texto opcional (borrador incompleto) mostrado arriba en ámbar
  */
-export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar, advertencia = '' }) {
+export default function VistaPreviaPDC({
+  open,
+  onClose,
+  datos,
+  onConfirmar,
+  advertencia = '',
+  formato,
+  onFormato,
+}) {
   if (!datos) return null
   const areas = datos.areas?.length
     ? datos.areas
@@ -277,11 +286,18 @@ export default function VistaPreviaPDC({ open, onClose, datos, onConfirmar, adve
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 justify-end pt-4 border-t border-border mt-4">
-        <Button variant="secondary" onClick={onClose}>
-          ← Volver al editor
-        </Button>
-        <Button onClick={onConfirmar}>⬇️ Descargar .docx</Button>
+      <div className="space-y-3 border-t border-border pt-4 mt-4">
+        {/* El formato se elige aquí y no en el paso de datos: la pregunta sólo
+            tiene sentido cuando el maestro ya ve su plan armado. */}
+        {onFormato && (
+          <SelectorFormatoPDC nivel={datos.nivel} valor={formato} onCambiar={onFormato} />
+        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            ← Volver al editor
+          </Button>
+          <Button onClick={onConfirmar}>⬇️ Descargar .docx</Button>
+        </div>
       </div>
     </Modal>
   )
