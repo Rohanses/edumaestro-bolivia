@@ -24,6 +24,7 @@ import {
   construirSemanasGlobalizado,
   resumenCampos,
   objetivosGlobalizado,
+  perfilDeSalida,
 } from '../lib/globalizado.js'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import VistaPreviaPDC from '../components/VistaPreviaPDC.jsx'
@@ -420,6 +421,10 @@ export default function NuevoPDC() {
       criterios: primera.criterios,
       areas: areasFormato, // nuevo: array completo
       adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+      // Formato elegido: decide si la quinta columna trae períodos o perfiles.
+      formato: formatoElegido,
+      perfilSalida:
+        formatoElegido === 'perfiles' ? perfilDeSalida(primera.area, datos.grado) : '',
     }
   }
 

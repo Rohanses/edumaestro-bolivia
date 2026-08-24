@@ -394,6 +394,13 @@ function ModalTemas({
                           sugerido
                         </span>
                       )}
+                      {/* Enunciado oficial sin secuencia didáctica: es elegible
+                          —para eso se cargó— pero su semana la llena el maestro. */}
+                      {c.tiene_secuencia === false && (
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                          sin plan sugerido
+                        </span>
+                      )}
                     </div>
                     {c.descripcion && (
                       <p className="mt-1 text-xs leading-snug text-slate-600">{c.descripcion}</p>

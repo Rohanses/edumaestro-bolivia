@@ -247,7 +247,11 @@ function textoCriterios(criterios) {
 }
 
 function tablaPrincipal(d) {
-  const anchos = [1400, 1600, 3100, 1700, 600, 2066]
+  // Formato B: misma tabla de 6 columnas, pero la quinta trae los perfiles de
+  // salida en vez de los períodos. Distintas direcciones distritales piden una
+  // u otra; el maestro elige antes de descargar (ver constants/formatosPDC.js).
+  const conPerfiles = d.formato === 'perfiles'
+  const anchos = conPerfiles ? [1400, 1600, 2800, 1500, 1200, 1966] : [1400, 1600, 3100, 1700, 600, 2066]
   const cursivaSemana = d.nivel === 'Secundaria'
 
   const encabezado = new TableRow({
@@ -257,7 +261,7 @@ function tablaPrincipal(d) {
       celdaEncabezado('Contenidos', anchos[1]),
       celdaEncabezado('Momentos del proceso formativo', anchos[2]),
       celdaEncabezado('Recursos', anchos[3]),
-      celdaEncabezado('Períodos', anchos[4]),
+      celdaEncabezado(conPerfiles ? 'Perfiles de salida' : 'Períodos', anchos[4]),
       celdaEncabezado('Criterios de evaluación', anchos[5]),
     ],
   })
@@ -296,13 +300,27 @@ function tablaPrincipal(d) {
     celdas.push(
       celda({ children: parrafosMulti(s.recursos, { italics: cursivaSemana }), width: anchos[3] }),
     )
-    celdas.push(
-      celda({
-        children: [parrafo(String(s.periodos || ''), { align: AlignmentType.CENTER })],
-        width: anchos[4],
-        vAlign: VerticalAlign.CENTER,
-      }),
-    )
+    if (conPerfiles) {
+      // El perfil de salida es del AÑO, no de la semana: se fusiona igual que el
+      // objetivo para no repetir el mismo texto cuatro veces.
+      if (i === 0) {
+        celdas.push(
+          celda({
+            children: parrafosMulti(d.perfilSalida || ''),
+            width: anchos[4],
+            rowSpan: 4,
+          }),
+        )
+      }
+    } else {
+      celdas.push(
+        celda({
+          children: [parrafo(String(s.periodos || ''), { align: AlignmentType.CENTER })],
+          width: anchos[4],
+          vAlign: VerticalAlign.CENTER,
+        }),
+      )
+    }
 
     // Criterios: datos solo en la fila de la Semana 1; filas 2-4 vacías
     celdas.push(

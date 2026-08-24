@@ -26,10 +26,31 @@ export const MAX_TEMAS = 4
  * @param area       pdc.areas[i] — { area, temas? }
  * @param contenidos contenidos del catálogo para esa área
  */
+/**
+ * Sólo los contenidos que pueden armar su semana solos.
+ *
+ * Los enunciados oficiales de los Planes y Programas se cargaron para que el
+ * maestro encuentre los contenidos con el nombre de la norma, pero llegaron SIN
+ * secuencia didáctica. Como ordenan alfabéticamente antes que los curados, se
+ * colaban en la propuesta por defecto y el PDC salía con semanas en blanco:
+ * de 397 contextos sólo 23 generaban un plan completo.
+ *
+ * Siguen estando en la lista para elegirlos a mano —ese era su objetivo— pero
+ * no se proponen solos. Si en un contexto NINGUNO tuviera secuencia, se propone
+ * lo que haya: mejor un plan que el maestro completa que ninguna propuesta.
+ *
+ * `!== false` y no `=== true` a propósito: un contenido sin el dato (caché
+ * viejo, PDC clonado, tests) cuenta como utilizable en vez de desaparecer.
+ */
+const armables = (contenidos = []) => {
+  const conPlan = contenidos.filter((c) => c?.tiene_secuencia !== false)
+  return conPlan.length > 0 ? conPlan : contenidos
+}
+
 export function ventanaDelPdc(contenidos = [], numPdc = 1, max = MAX_TEMAS) {
   const n = Math.max(Number(numPdc) || 1, 1)
   const inicio = (n - 1) * max
-  return (contenidos ?? []).slice(inicio, inicio + max)
+  return armables(contenidos ?? []).slice(inicio, inicio + max)
 }
 
 export function temasDeArea(area, contenidos = [], max = MAX_TEMAS, numPdc = 1) {
