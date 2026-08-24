@@ -35,6 +35,13 @@ export function ventanaDelPdc(contenidos = [], numPdc = 1, max = MAX_TEMAS) {
 export function temasDeArea(area, contenidos = [], max = MAX_TEMAS, numPdc = 1) {
   const propios = (area?.temas ?? []).filter((t) => t?.id)
   if (propios.length > 0) return { temas: propios.slice(0, max), sugeridos: false }
+  // `temasElegidos` distingue «todavía no eligió» de «eligió que ninguno».
+  // Sin esa marca, vaciar la lista devolvía la sugerencia del catálogo y el
+  // maestro veía reaparecer lo que acababa de quitar; por eso antes no se
+  // dejaba quitar el último tema, y de ahí venía el desmarcar uno a uno.
+  // Los PDC guardados antes de esta marca no la traen: lista vacía sin marca
+  // sigue significando «no eligió», así que se les propone como siempre.
+  if (area?.temasElegidos) return { temas: [], sugeridos: false }
   return { temas: ventanaDelPdc(contenidos, numPdc, max), sugeridos: true }
 }
 
@@ -46,15 +53,14 @@ export function temasDeArea(area, contenidos = [], max = MAX_TEMAS, numPdc = 1) 
  * Si un tema elegido no está en el catálogo (PDC clonado, catálogo cambiado) se
  * conserva al final en vez de perderlo.
  *
- * No deja quitar el último tema: un área con la lista vacía volvería a mostrar
- * la sugerencia del catálogo (no distinguimos "no eligió" de "desmarcó todo"),
- * así que el maestro vería reaparecer lo que acaba de quitar. Además un plan
- * sin ningún tema no se puede armar.
+ * Se puede quitar hasta el último tema: quien lo guarda marca además
+ * `temasElegidos`, así que la lista vacía ya no se confunde con "no eligió" y
+ * la sugerencia no reaparece sola (ver `temasDeArea`). Un área sin temas no
+ * genera plan, y `areasSinTemas` lo avisa antes de armar el PDC.
  */
 export function alternarTema(seleccion = [], contenido, catalogo = [], max = MAX_TEMAS) {
   if (!contenido?.id) return seleccion
   const ya = seleccion.some((t) => t?.id === contenido.id)
-  if (ya && seleccion.length <= 1) return seleccion
   if (!ya && seleccion.length >= max) return seleccion
   const ids = new Set(seleccion.map((t) => t?.id))
   if (ya) ids.delete(contenido.id)

@@ -62,15 +62,41 @@ export async function fetchPerfilSalida({ nivel, area, grado = null }) {
   return data?.texto ?? null
 }
 
+/**
+ * Contenidos del catálogo para un contexto.
+ *
+ * `trimestre` acepta un número (1, 2, 3) o un arreglo ([1, 2]). Lo segundo
+ * existe porque el calendario del Ministerio es uno y el de cada unidad
+ * educativa es otro: hay cursos que llegan al 2° trimestre debiendo contenidos
+ * del 1°, y otros que van adelantados. Atar la lista a un solo trimestre
+ * obligaba al maestro a mentir en su plan o a escribir el tema a mano.
+ *
+ * Se devuelve también `trimestre` en cada fila para que la interfaz pueda
+ * marcar de dónde viene cada tema: el PDC se entrega a la dirección, así que
+ * adelantar o recuperar contenido tiene que verse, no colarse.
+ */
 export async function fetchContenidos({ nivel, area, grado, trimestre }) {
   await authReady
-  const { data, error } = await supabase
+  const trimestres = (Array.isArray(trimestre) ? trimestre : [trimestre])
+    .map(Number)
+    .filter((t) => Number.isFinite(t))
+  if (trimestres.length === 0) return []
+
+  let q = supabase
     .from('cat_contenidos')
-    .select('id, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador')
+    .select(
+      'id, titulo, descripcion, semana_sugerida, periodos_sugeridos, eje_articulador, trimestre',
+    )
     .eq('nivel', nivel)
     .eq('area', area)
     .eq('grado', grado)
-    .eq('trimestre', trimestre)
+  q = trimestres.length === 1 ? q.eq('trimestre', trimestres[0]) : q.in('trimestre', trimestres)
+
+  const { data, error } = await q
+    // Con varios trimestres el orden por trimestre va PRIMERO: si no, la
+    // semana 1 del 2° trimestre se mezclaría entre las del 1°, y `ventanaDelPdc`
+    // —que corta por posición— repartiría los PDC sobre una lista entreverada.
+    .order('trimestre', { ascending: true })
     .order('semana_sugerida', { ascending: true, nullsFirst: false })
     // Desempate estable dentro de una misma semana: sin él Postgres puede
     // devolver otro orden en cada consulta, y como cada PDC del trimestre toma

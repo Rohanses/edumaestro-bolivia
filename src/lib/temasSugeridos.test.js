@@ -50,6 +50,36 @@ describe('temasDeArea', () => {
     expect(temasDeArea({ area: 'Lengua Originaria' }, []).temas).toEqual([])
     expect(temasDeArea(undefined).temas).toEqual([])
   })
+
+  // El maestro vació la lista a propósito. Sin la marca, esto devolvía la
+  // sugerencia del catálogo y veía reaparecer justo lo que acababa de quitar.
+  it('respeta que el maestro haya elegido NINGUNO', () => {
+    const area = { area: 'Matemática', temas: [], temasElegidos: true }
+    const { temas, sugeridos } = temasDeArea(area, mate)
+    expect(temas).toEqual([])
+    expect(sugeridos).toBe(false)
+  })
+
+  // Los PDC guardados antes del cambio no traen la marca: lista vacía sigue
+  // significando «no eligió», así que se les propone como siempre.
+  it('a un PDC viejo sin la marca se le sigue proponiendo', () => {
+    const { temas, sugeridos } = temasDeArea({ area: 'Matemática', temas: [] }, mate)
+    expect(temas.map((t) => t.id)).toEqual(['m1', 'm2', 'm3', 'm4'])
+    expect(sugeridos).toBe(true)
+  })
+
+  // El fallback al generar se mantiene: quien nunca entró a elegir recibe la
+  // propuesta del catálogo, no un PDC en blanco.
+  it('el fallback sigue vivo para quien no entró a elegir', () => {
+    const mapa = mapaTemasDelPlan([{ area: 'Matemática' }], { Matemática: mate })
+    expect(mapa['Matemática'].map((t) => t.id)).toEqual(['m1', 'm2', 'm3', 'm4'])
+  })
+
+  // Pero quien vació a propósito queda avisado en vez de recibir temas que no pidió.
+  it('quien vació a propósito sale en areasSinTemas', () => {
+    const areas = [{ area: 'Matemática', temas: [], temasElegidos: true }]
+    expect(areasSinTemas(areas, { Matemática: mate })).toEqual(['Matemática'])
+  })
 })
 
 describe('alternarTema', () => {
@@ -63,9 +93,12 @@ describe('alternarTema', () => {
     expect(sel.map((t) => t.id)).toEqual(['m2'])
   })
 
-  it('no deja quitar el último tema', () => {
-    const sel = [mate[0]]
-    expect(alternarTema(sel, mate[0], mate)).toBe(sel)
+  // Antes se prohibía: con la lista vacía reaparecía la sugerencia del catálogo
+  // porque no se distinguía «no eligió» de «desmarcó todo». Ahora esa marca
+  // existe (`temasElegidos`), así que vaciar es legítimo — y es lo que permite
+  // elegir desde cero en vez de desmarcar los sugeridos uno a uno.
+  it('deja quitar el último tema: vaciar la selección es una decisión válida', () => {
+    expect(alternarTema([mate[0]], mate[0], mate)).toEqual([])
   })
 
   it('no deja pasar del tope', () => {

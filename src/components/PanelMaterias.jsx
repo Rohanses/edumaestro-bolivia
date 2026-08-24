@@ -7,6 +7,7 @@ import {
   alternarTema,
   mapaTemasDelPlan,
   areasSinTemas,
+  ventanaDelPdc,
 } from '../lib/temasSugeridos.js'
 import { useToast } from './ui/Toast.jsx'
 import Modal from './ui/Modal.jsx'
@@ -25,14 +26,20 @@ import Icono from './ui/Icono.jsx'
  * empuja al resto de materias fuera de la pantalla — el problema que veníamos a
  * resolver. La fila mide siempre lo mismo; la ventana crece por dentro.
  *
- * Los temas vienen YA MARCADOS: `fetchContenidos` los devuelve ordenados por
- * `semana_sugerida`, así que los primeros son la secuencia que definió el
- * catálogo. El maestro parte de algo armado y sólo cambia lo que no sea su caso.
+ * Los temas se SEÑALAN, no se marcan. La ventana abría antes con los cuatro
+ * sugeridos ya seleccionados y, como el tope son cuatro, el resto del catálogo
+ * salía deshabilitado: para elegir otra cosa había que desmarcar uno a uno, y
+ * lo que se olvidaba desmarcar viajaba al PDC sin que nadie lo quisiera. Ahora
+ * la sugerencia se ve (borde punteado y etiqueta) y se acepta con un botón,
+ * así que elegir libremente es un clic por tema y no hay nada que deshacer.
+ *
+ * La fila de la materia sí sigue mostrando la sugerencia como texto: es lo que
+ * se usará si el maestro no entra a elegir (ver `temasDeArea`).
  *
  * Props:
- *  - areas: pdc.areas — [{ area, temas, semanas }]
+ *  - areas: pdc.areas — [{ area, temas, temasElegidos, semanas }]
  *  - activa / onCambiar(i): qué materia se está editando abajo (la controla el padre)
- *  - onTemas(i, temas): guarda los temas de una materia
+ *  - onTemas(i, temas, extra): guarda los temas; `extra` lleva `temasElegidos`
  *  - onGenerarTodo(mapaTemas): arma el plan de todas las materias
  *  - onRehacerArea(i, temas): rearma solo esa materia (ya generada)
  *  - onAgregar() / onEliminar(i): gestión de materias, si el nivel lo permite
@@ -54,12 +61,18 @@ export default function PanelMaterias({
 }) {
   const { confirmar } = useToast()
   const [temasAbiertos, setTemasAbiertos] = useState(null) // índice del área en la ventana
+  // Trimestres ADEMÁS del propio del PDC. Vacío por defecto: traer contenido de
+  // otro trimestre es siempre un acto deliberado del maestro, nunca algo que
+  // pase solo. Vive aquí y no en el modal para no perderse al cerrarlo.
+  const [trimestresExtra, setTrimestresExtra] = useState([])
   const plural = nombreSingular === 'Campo' ? 'campos' : 'áreas'
+
+  const trimestres = [Number(datos.trimestre), ...trimestresExtra]
 
   // Los contenidos de TODAS las materias en una sola carga: así cada fila ya
   // muestra sus temas y la ventana abre sin esperar a nada.
   const clave = areas.length
-    ? `panel:${datos.nivel}:${datos.grado}:${datos.trimestre}:${areas.map((a) => a.area).join('|')}`
+    ? `panel:${datos.nivel}:${datos.grado}:${trimestres.join('-')}:${areas.map((a) => a.area).join('|')}`
     : null
   const { data, loading, error } = useCarga(clave, async () => {
     const pares = await Promise.all(
@@ -69,7 +82,7 @@ export default function PanelMaterias({
           nivel: datos.nivel,
           area: a.area,
           grado: datos.grado,
-          trimestre: Number(datos.trimestre),
+          trimestre: trimestres,
         }),
       ]),
     )
@@ -242,6 +255,10 @@ export default function PanelMaterias({
         onRehacer={onRehacerArea}
         generando={generando}
         onClose={() => setTemasAbiertos(null)}
+        trimestrePdc={datos.trimestre}
+        trimestresExtra={trimestresExtra}
+        onTrimestresExtra={setTrimestresExtra}
+        cargandoExtra={loading}
       />
     </div>
   )
@@ -249,34 +266,113 @@ export default function PanelMaterias({
 
 /** La lista de temas de UNA materia. Vive en una ventana para que la fila de la
  *  materia no cambie de alto según cuántos temas traiga el catálogo. */
-function ModalTemas({ area, indice, numPdc, contenidos, onTemas, onRehacer, generando, onClose }) {
+function ModalTemas({
+  area,
+  indice,
+  numPdc,
+  contenidos,
+  onTemas,
+  onRehacer,
+  generando,
+  onClose,
+  trimestrePdc,
+  trimestresExtra,
+  onTrimestresExtra,
+  cargandoExtra,
+}) {
   if (!area) return null
-  // La preselección es la del PDC que se está armando: el 2 sigue donde
-  // terminó el 1 (ver temasDeArea).
-  const { temas } = temasDeArea(area, contenidos, MAX_TEMAS, numPdc)
+  // Lo que el maestro YA eligió. Ojo: aquí no se usa `temasDeArea` a propósito.
+  // Antes la ventana abría con los 4 sugeridos MARCADOS, y como el tope es 4,
+  // todo lo demás salía deshabilitado: para elegir otra cosa había que desmarcar
+  // uno a uno, y lo que se olvidaba desmarcar se colaba en el PDC. Ahora la
+  // sugerencia se SEÑALA pero no se marca, y se acepta con un botón.
+  const elegidos = (area.temas ?? []).filter((t) => t?.id)
+  const sugeridos = ventanaDelPdc(contenidos, numPdc, MAX_TEMAS)
+  const idsSugeridos = new Set(sugeridos.map((c) => c.id))
   const conPlan = !!area.semanas?.some((s) => s.secuencia)
+
+  // Marcar `temasElegidos` en cada guardado: es lo que permite dejar la lista
+  // vacía sin que la sugerencia vuelva sola (ver temasDeArea).
+  const guardar = (temas) => onTemas(indice, temas, { temasElegidos: true })
+
+  const alternarExtra = (t) =>
+    onTrimestresExtra(
+      trimestresExtra.includes(t) ? trimestresExtra.filter((x) => x !== t) : [...trimestresExtra, t],
+    )
+
+  const otrosTrimestres = [1, 2, 3].filter((t) => t !== Number(trimestrePdc))
 
   return (
     <Modal open onClose={onClose} title={area.area} size="lg">
       <div className="flex max-h-[70vh] flex-col">
-        <p className="mb-3 text-sm text-slate-600">
-          Ya marcamos los que sugiere el catálogo, en el orden en que se dictan.{' '}
-          <strong>Cambia lo que no sea tu caso</strong> — de 1 a {MAX_TEMAS} temas ({temas.length}/
-          {MAX_TEMAS}).
-        </p>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-slate-600">
+            Elige de 1 a {MAX_TEMAS} temas —{' '}
+            <strong>
+              {elegidos.length}/{MAX_TEMAS}
+            </strong>
+          </p>
+          <div className="flex gap-2">
+            {sugeridos.length > 0 && (
+              <button
+                type="button"
+                onClick={() => guardar(sugeridos)}
+                className="rounded-lg border border-primary/40 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Usar los {sugeridos.length} sugeridos
+              </button>
+            )}
+            {elegidos.length > 0 && (
+              <button
+                type="button"
+                onClick={() => guardar([])}
+                className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-surface"
+              >
+                Limpiar
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Traer temas de otro trimestre: el calendario del Ministerio es uno y
+            el de cada unidad educativa es otro. Cerrado por defecto. */}
+        {otrosTrimestres.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2">
+            <span className="text-xs text-slate-600">
+              Trimestre {trimestrePdc}. ¿Traer temas de otro?
+            </span>
+            {otrosTrimestres.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => alternarExtra(t)}
+                className={`rounded-lg border px-2 py-0.5 text-xs font-medium transition-colors ${
+                  trimestresExtra.includes(t)
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border text-slate-600 hover:bg-card'
+                }`}
+              >
+                {trimestresExtra.includes(t) ? '✓ ' : '+ '}T{t}
+              </button>
+            ))}
+            {cargandoExtra && <span className="text-xs text-slate-400">cargando…</span>}
+          </div>
+        )}
 
         <div className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1">
           {contenidos.map((c) => {
-            const activo = temas.some((t) => t.id === c.id)
-            const bloqueado = !activo && temas.length >= MAX_TEMAS
+            const activo = elegidos.some((t) => t.id === c.id)
+            const bloqueado = !activo && elegidos.length >= MAX_TEMAS
+            const sugerido = !activo && idsSugeridos.has(c.id)
+            const deOtroTrimestre = c.trimestre != null && Number(c.trimestre) !== Number(trimestrePdc)
             return (
               <button
                 key={c.id}
                 type="button"
-                onClick={() => onTemas(indice, alternarTema(temas, c, contenidos))}
+                onClick={() => guardar(alternarTema(elegidos, c, contenidos))}
                 disabled={bloqueado}
                 className={`w-full rounded-xl border-2 p-3 text-left transition-colors
-                  ${activo ? 'border-primary bg-primary/5' : 'border-border bg-card hover:bg-surface'}
+                  ${activo ? 'border-primary bg-primary/5' : sugerido ? 'border-dashed border-primary/40 bg-card hover:bg-surface' : 'border-border bg-card hover:bg-surface'}
                   ${bloqueado ? 'cursor-not-allowed opacity-50' : ''}`}
               >
                 <div className="flex items-start gap-2">
@@ -284,7 +380,21 @@ function ModalTemas({ area, indice, numPdc, contenidos, onTemas, onRehacer, gene
                     {activo ? '☑' : '☐'}
                   </span>
                   <div className="min-w-0">
-                    <h4 className="text-sm font-semibold text-slate-900">{c.titulo}</h4>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h4 className="text-sm font-semibold text-slate-900">{c.titulo}</h4>
+                      {/* El PDC se entrega a la dirección: adelantar o recuperar
+                          contenido tiene que verse, no colarse. */}
+                      {deOtroTrimestre && (
+                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                          T{c.trimestre}
+                        </span>
+                      )}
+                      {sugerido && (
+                        <span className="text-[10px] font-medium uppercase tracking-wide text-primary/70">
+                          sugerido
+                        </span>
+                      )}
+                    </div>
                     {c.descripcion && (
                       <p className="mt-1 text-xs leading-snug text-slate-600">{c.descripcion}</p>
                     )}
@@ -308,7 +418,7 @@ function ModalTemas({ area, indice, numPdc, contenidos, onTemas, onRehacer, gene
             <button
               type="button"
               onClick={() => {
-                onRehacer(indice, temas)
+                onRehacer(indice, elegidos)
                 onClose()
               }}
               disabled={generando}
