@@ -97,11 +97,19 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   al comparar **área por área y grado por grado** contra el PDF oficial es **contenido que
   falta**: de las palabras propias de la norma, en Primaria falta el 7 % y en Secundaria el
   24 % (Leyes de Exvinculación, serigrafía, calor específico, esqueleto axial…). Los
-  enunciados oficiales ya están extraídos y versionados —810 de Primaria y 2.876 de
-  Secundaria, en `supabase/migrations/2026-08-18-contenidos-oficiales-*.sql`— pero **todavía
-  no aplicados**: hay que correrlos en el SQL Editor (van partidos porque el editor se
-  atraganta). Al aplicarlos cambia la propuesta por defecto de cada PDC: `ventanaDelPdc` toma
-  los 4 primeros de `fetchContenidos`, ordenado por semana y título.
+  enunciados oficiales ya están extraídos y versionados en
+  `supabase/migrations/2026-08-18-contenidos-oficiales-*.sql`. Al aplicarlos cambia la
+  propuesta por defecto de cada PDC: `ventanaDelPdc` toma los 4 primeros de
+  `fetchContenidos`, ordenado por semana y título.
+- **Cargar el catálogo: usa `scripts/contenidos-oficiales/cargar.py`, nunca el MCP.** Cargar
+  por el MCP de Supabase obliga a que el SQL pase por el contexto del modelo —leerlo y volver
+  a escribirlo en la llamada— y cuesta ~20 000 tokens por trozo; los cuatro archivos son
+  ~900 KB. El script manda los datos del disco a la Management API sin que el modelo los vea.
+  Necesita `SUPABASE_ACCESS_TOKEN` (token personal de Supabase, llamado **eduSEN**) definido
+  en las variables de entorno del entorno de nube. Comprueba acceso con `--probar`.
+  **Ya aplicados:** Primaria 1°-6° (667 filas) y Secundaria 1° y 2°. **Falta:** Secundaria
+  3° a 6° — los archivos `-3y4` y `-5y6`. Los INSERT son idempotentes (`WHERE NOT EXISTS`),
+  así que volver a correr cualquier archivo completo no duplica nada.
 - **Extraer contenidos de un PDF oficial:** el pipeline y sus trampas están en
   `scripts/contenidos-oficiales/LEEME.md`. En una línea: `pdfplumber`, nunca texto plano —las
   columnas se entremezclan y mandan contenidos al trimestre equivocado— y nunca `crop()`, que
