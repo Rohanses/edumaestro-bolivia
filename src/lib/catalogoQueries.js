@@ -427,8 +427,25 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
   // secuencia). Total del autocompletado: pocas consultas, no proporcional a los
   // temas × semanas.
   const secsPorTema = await fetchSecuenciasPorContenidos(lista.map((t) => t.id))
+
+  // El reparto pide semanas ANTES de saber cuántas secuencias hay, y casi todo
+  // el catálogo tiene UNA por contenido (Secundaria: 2.700 de 2.700). Pedirle
+  // dos a un tema que tiene una dejaba esa semana en blanco, así que el PDC
+  // sólo salía completo eligiendo exactamente 4 temas. Aquí se recorta cada
+  // cupo a lo que el tema puede dar y el sobrante se ofrece a los que aún
+  // tienen secuencias sin usar.
+  const disponibles = lista.map((t) => (secsPorTema.get(t.id) ?? []).length)
+  const cupos = counts.map((c, i) => Math.min(c, disponibles[i]))
+  let sobra = counts.reduce((a, b) => a + b, 0) - cupos.reduce((a, b) => a + b, 0)
+  for (let i = 0; sobra > 0 && i < cupos.length; i++) {
+    const puede = disponibles[i] - cupos[i]
+    const da = Math.min(puede, sobra)
+    cupos[i] += da
+    sobra -= da
+  }
+
   const seleccionPorTema = lista.map((t, i) =>
-    seleccionarMejores(secsPorTema.get(t.id) ?? [], counts[i]),
+    seleccionarMejores(secsPorTema.get(t.id) ?? [], cupos[i]),
   )
   const completas = await fetchSecuenciasCompletas(seleccionPorTema.flat())
 
@@ -445,14 +462,23 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
     }
   })
 
-  // Fallback: si NINGÚN tema trajo secuencias (nivel sin cat_secuencias, p. ej.
-  // Inicial), armamos secuencias sintéticas con los momentos/criterios del campo
-  // para que las semanas no salgan vacías tras autocompletar.
-  if (planTemas.every((p) => p.secuencias.length === 0)) {
-    const sinteticas = await secuenciasSinteticasSinCatalogo(ctx, counts)
+  // Relleno con secuencias sintéticas de los momentos/criterios del área.
+  //
+  // Antes esto sólo entraba si NINGÚN tema traía secuencias (niveles sin
+  // `cat_secuencias_didacticas`, como Inicial). Pero el caso frecuente es el
+  // PARCIAL: casi todo el catálogo tiene UNA secuencia por contenido
+  // (Secundaria: 2.700 de 2.700), así que con dos temas se llenaban dos
+  // semanas y las otras dos salían en blanco. El PDC sólo salía entero
+  // eligiendo exactamente cuatro temas, cosa que nadie podía adivinar.
+  //
+  // Ahora se rellena lo que falte para llegar a las 4 semanas, repartido entre
+  // los temas que se quedaron cortos respecto a su cupo original.
+  const faltan = counts.map((c, i) => Math.max(0, c - planTemas[i].secuencias.length))
+  if (faltan.some((f) => f > 0)) {
+    const sinteticas = await secuenciasSinteticasSinCatalogo(ctx, faltan)
     if (sinteticas) {
       planTemas.forEach((p, i) => {
-        p.secuencias = sinteticas[i] ?? []
+        p.secuencias = [...p.secuencias, ...(sinteticas[i] ?? [])]
       })
     }
   }
