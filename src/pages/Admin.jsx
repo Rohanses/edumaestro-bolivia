@@ -25,6 +25,9 @@ import {
   urlComprobante,
   aprobarComprobante,
   rechazarComprobante,
+  anularComprobante,
+  fetchMovimientosCreditos,
+  revertirMovimiento,
   fetchConfigAdmin,
   guardarConfig,
   subirQR,
@@ -229,8 +232,30 @@ function fechaMasMeses(meses) {
   return d.toISOString().slice(0, 10)
 }
 
+// Los errores de las RPC de créditos llegan como códigos (así se pueden
+// distinguir sin depender del idioma del mensaje de Postgres). Aquí se
+// traducen a algo que el admin entienda.
+const MENSAJES_CREDITOS = {
+  movimiento_ya_revertido: 'Ese movimiento ya se había deshecho.',
+  no_se_revierte_un_reverso: 'No se puede deshacer un «deshacer». Haz un ajuste manual.',
+  movimiento_sin_efecto: 'Ese movimiento no cambió el saldo, no hay nada que deshacer.',
+  comprobante_ya_anulado: 'Esa solicitud ya estaba anulada.',
+  comprobante_no_encontrado: 'No se encontró la solicitud.',
+  usuario_no_encontrado: 'No se encontró al usuario.',
+  cantidad_invalida: 'La cantidad debe ser distinta de 0 y como mucho 1000.',
+}
+
+// Cómo se rotula cada tipo de asiento en la bitácora.
+const ETIQUETA_MOV = {
+  recarga_manual: 'Recarga manual',
+  aprobacion_comprobante: 'Comprobante aprobado',
+  anulacion_comprobante: 'Aprobación anulada',
+  reverso: 'Movimiento deshecho',
+  ajuste: 'Ajuste / reembolso',
+}
+
 function Usuarios() {
-  const { toast } = useToast()
+  const { toast, confirmar } = useToast()
   const { user, refreshProfile } = useAuth()
   const [filtro, setFiltro] = useState('')
   const [editando, setEditando] = useState(null) // {usuario, plan, meses}
@@ -250,21 +275,71 @@ function Usuarios() {
   }
 
   const abrir = (u) =>
-    setEditando({ usuario: u, plan: u.plan, meses: u.plan === 'free' ? 1 : 1, cantCreditos: 20 })
+    setEditando({
+      usuario: u,
+      plan: u.plan,
+      meses: u.plan === 'free' ? 1 : 1,
+      cantCreditos: 20,
+      motivo: '',
+      histVer: 0, // sube tras cada movimiento para refrescar la bitácora
+    })
 
   // Carga manual de créditos (sin comprobante): RPC atómica solo-admin.
+  // La cantidad puede ser negativa (reembolso, corrección). El saldo nunca
+  // baja de 0, así que el descuento real puede ser menor que el pedido.
   const sumarCreditos = async () => {
     setGuardando(true)
     try {
-      const saldo = await sumarCreditosUsuario(editando.usuario.id, editando.cantCreditos)
+      const saldo = await sumarCreditosUsuario(
+        editando.usuario.id,
+        editando.cantCreditos,
+        editando.motivo,
+      )
       toast(`Créditos actualizados · saldo: ⚡ ${saldo}`)
       // Si el admin se recargó a SÍ MISMO, refrescar su perfil para que el contador
       // de la cabecera (perfil cacheado en useAuth) muestre el saldo nuevo sin F5.
       if (editando.usuario.id === user?.id) refreshProfile()
-      setEditando(null)
+      // No se cierra el modal: el admin suele encadenar (ajustar y comprobar
+      // en la bitácora que quedó bien). Se refresca el saldo mostrado.
+      setEditando((s) => ({
+        ...s,
+        usuario: { ...s.usuario, creditos: saldo },
+        motivo: '',
+        histVer: s.histVer + 1,
+      }))
       recargar()
     } catch (e) {
       toast(e.message, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  // Deshacer un movimiento de la bitácora: aplica el inverso y lo marca.
+  const deshacer = async (mov) => {
+    const signo = mov.cantidad > 0 ? 'quitará' : 'devolverá'
+    const ok = await confirmar({
+      titulo: 'Deshacer movimiento',
+      mensaje: `Se ${signo} ${Math.abs(mov.cantidad)} crédito(s) a ${
+        editando.usuario.nombre_completo || editando.usuario.email
+      }. El movimiento queda marcado como deshecho.`,
+      textoConfirmar: 'Deshacer',
+      peligro: true,
+    })
+    if (!ok) return
+    setGuardando(true)
+    try {
+      const saldo = await revertirMovimiento(mov.id)
+      toast(`Movimiento deshecho · saldo: ⚡ ${saldo}`)
+      if (editando.usuario.id === user?.id) refreshProfile()
+      setEditando((s) => ({
+        ...s,
+        usuario: { ...s.usuario, creditos: saldo },
+        histVer: s.histVer + 1,
+      }))
+      recargar()
+    } catch (e) {
+      toast(MENSAJES_CREDITOS[e.message] ?? e.message, 'error')
     } finally {
       setGuardando(false)
     }
@@ -412,7 +487,9 @@ function Usuarios() {
             </div>
 
             {/* Carga manual de créditos, sin comprobante (regalos, promos,
-                pagos recibidos por otra vía). Negativo = descontar. */}
+                pagos recibidos por otra vía). Negativo = descontar, que es
+                como se hace un reembolso. Todo queda asentado en la bitácora
+                de abajo, y desde ahí se puede deshacer. */}
             <div className="space-y-2 border-t border-border pt-3">
               <p className="text-sm font-medium text-slate-700">
                 Créditos · saldo actual:{' '}
@@ -420,9 +497,25 @@ function Usuarios() {
                   ⚡ {editando.usuario.creditos ?? 0}
                 </span>
               </p>
+              <div className="flex gap-2">
+                {[20, 5, -5, -20].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setEditando({ ...editando, cantCreditos: n })}
+                    className={`flex-1 rounded-lg border py-1.5 text-xs font-medium transition-colors ${
+                      Number(editando.cantCreditos) === n
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-slate-500 hover:bg-surface'
+                    }`}
+                  >
+                    {n > 0 ? `+${n}` : n}
+                  </button>
+                ))}
+              </div>
               <div className="flex items-end gap-2">
                 <Input
-                  label="Cantidad a sumar"
+                  label="Cantidad (negativa = quitar)"
                   name="cantCreditos"
                   type="number"
                   min={-1000}
@@ -435,18 +528,102 @@ function Usuarios() {
                   type="button"
                   onClick={sumarCreditos}
                   disabled={guardando || !Number(editando.cantCreditos)}
-                  className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+                  className={`rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 ${
+                    Number(editando.cantCreditos) < 0
+                      ? 'bg-danger hover:opacity-90'
+                      : 'bg-primary hover:bg-primary-dark'
+                  }`}
                 >
-                  {guardando ? '…' : 'Sumar'}
+                  {guardando ? '…' : Number(editando.cantCreditos) < 0 ? 'Quitar' : 'Sumar'}
                 </button>
               </div>
+              <Input
+                label="Motivo (queda en la bitácora)"
+                name="motivoCredito"
+                value={editando.motivo}
+                onChange={(e) => setEditando({ ...editando, motivo: e.target.value })}
+                placeholder="Ej.: reembolso pedido por el docente"
+              />
               <p className="text-xs text-slate-500">
-                Un paquete = 20. Usa una cantidad negativa para descontar.
+                Un paquete = 20. El saldo nunca baja de 0: si quitas más de lo que tiene, se
+                descuenta hasta 0 y la bitácora guarda lo realmente aplicado.
               </p>
             </div>
+
+            <BitacoraCreditos
+              usuario={editando.usuario}
+              version={editando.histVer}
+              onDeshacer={deshacer}
+              ocupado={guardando}
+            />
           </div>
         )}
       </Modal>
+    </div>
+  )
+}
+
+/** Historial de movimientos de créditos de un usuario, con botón de deshacer.
+ *  Es lo que convierte «no puedo deshacer lo que hice» en algo posible: sin
+ *  este registro el saldo era un entero sin historia. */
+function BitacoraCreditos({ usuario, version, onDeshacer, ocupado }) {
+  const { data: movs, error } = useCarga(`adm-credmov:${usuario.id}|${version}`, () =>
+    fetchMovimientosCreditos({ userId: usuario.id, limite: 30 }),
+  )
+
+  return (
+    <div className="space-y-2 border-t border-border pt-3">
+      <p className="text-sm font-medium text-slate-700">Bitácora de créditos</p>
+
+      {error ? (
+        <p className="text-xs text-danger">No se pudo leer la bitácora: {error.message}</p>
+      ) : !movs ? (
+        <p className="text-xs text-slate-500">Cargando…</p>
+      ) : movs.length === 0 ? (
+        <p className="text-xs text-slate-500">
+          Sin movimientos registrados. Los que hagas desde ahora quedarán aquí.
+        </p>
+      ) : (
+        <ul className="max-h-56 space-y-1.5 overflow-y-auto">
+          {movs.map((m) => {
+            const deshecho = m.revertido_por != null
+            const esReverso = m.tipo === 'reverso' || m.tipo === 'anulacion_comprobante'
+            return (
+              <li
+                key={m.id}
+                className={`flex items-start justify-between gap-2 rounded-lg border border-border p-2 ${
+                  deshecho ? 'opacity-50' : ''
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-slate-700">
+                    <span className={m.cantidad < 0 ? 'text-danger' : 'text-emerald-600'}>
+                      {m.cantidad > 0 ? `+${m.cantidad}` : m.cantidad}
+                    </span>{' '}
+                    · {ETIQUETA_MOV[m.tipo] ?? m.tipo}
+                    {deshecho && ' · deshecho'}
+                  </p>
+                  <p className="truncate text-[11px] text-slate-500">
+                    {formatoFecha(m.created_at?.slice(0, 10))}
+                    {m.saldo_resultante != null && ` · saldo ⚡ ${m.saldo_resultante}`}
+                    {m.motivo && ` · ${m.motivo}`}
+                  </p>
+                </div>
+                {!deshecho && !esReverso && (
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() => onDeshacer(m)}
+                    className="shrink-0 rounded-lg border border-border px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-surface disabled:opacity-60"
+                  >
+                    Deshacer
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }
@@ -539,6 +716,35 @@ function Comprobantes() {
     }
   }
 
+  // Deja la solicitud SIN EFECTO. Cubre los dos casos reales del admin:
+  //  · pendiente → el pago se cobró y se activó por fuera de la plataforma.
+  //    Rechazarla sería mentirle al docente y aprobarla duplicaría créditos.
+  //  · aprobado  → deshacer la aprobación, devolviendo los créditos dados.
+  const anular = async (c) => {
+    const yaAprobado = c.estado === 'aprobado'
+    const ok = await confirmar({
+      titulo: yaAprobado ? 'Deshacer aprobación' : 'Marcar como atendida por fuera',
+      mensaje: yaAprobado
+        ? `Se quitarán los ⚡ ${c.meses * 20} créditos que otorgó esta aprobación a ${
+            c.usuario?.nombre_completo || c.usuario?.email
+          }, y la solicitud quedará anulada.`
+        : 'La solicitud queda anulada, sin sumar créditos y sin marcarla como rechazada. Úsalo cuando ya cobraste y activaste por otro medio.',
+      textoConfirmar: yaAprobado ? 'Deshacer' : 'Anular',
+      peligro: true,
+    })
+    if (!ok) return
+    setProcesando(c.id)
+    try {
+      await anularComprobante(c.id, yaAprobado ? 'Aprobación deshecha por el admin' : '')
+      toast(yaAprobado ? 'Aprobación deshecha ✓' : 'Solicitud anulada ✓')
+      recargar()
+    } catch (e) {
+      toast(MENSAJES_CREDITOS[e.message] ?? e.message, 'error')
+    } finally {
+      setProcesando(null)
+    }
+  }
+
   if (error) return <Card className="p-4 text-sm text-danger">Error: {error.message}</Card>
 
   return (
@@ -547,6 +753,7 @@ function Comprobantes() {
         <option value="pendiente">Pendientes</option>
         <option value="aprobado">Aprobados</option>
         <option value="rechazado">Rechazados</option>
+        <option value="anulado">Anulados</option>
       </Select>
 
       {!filas ? (
@@ -582,24 +789,51 @@ function Comprobantes() {
             </div>
             {c.nota && <p className="text-xs text-slate-500 italic">“{c.nota}”</p>}
             {estado === 'pendiente' && (
-              <div className="flex gap-2 pt-1">
+              <div className="space-y-2 pt-1">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={procesando === c.id}
+                    onClick={() => rechazar(c)}
+                    className="flex-1 rounded-xl border border-border py-2 text-sm font-medium text-danger disabled:opacity-60"
+                  >
+                    Rechazar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={procesando === c.id}
+                    onClick={() => aprobar(c)}
+                    className="flex-1 rounded-xl bg-primary py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+                  >
+                    {procesando === c.id ? '…' : 'Aprobar y sumar créditos'}
+                  </button>
+                </div>
+                {/* Tercera salida: ya se cobró y activó por otro medio. Ni
+                    rechazar (falso para el docente) ni aprobar (duplicaría). */}
                 <button
                   type="button"
                   disabled={procesando === c.id}
-                  onClick={() => rechazar(c)}
-                  className="flex-1 rounded-xl border border-border py-2 text-sm font-medium text-danger disabled:opacity-60"
+                  onClick={() => anular(c)}
+                  className="w-full rounded-xl border border-dashed border-border py-2 text-xs font-medium text-slate-500 hover:bg-surface disabled:opacity-60"
                 >
-                  Rechazar
-                </button>
-                <button
-                  type="button"
-                  disabled={procesando === c.id}
-                  onClick={() => aprobar(c)}
-                  className="flex-1 rounded-xl bg-primary py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
-                >
-                  {procesando === c.id ? '…' : 'Aprobar y sumar créditos'}
+                  Ya la atendí por fuera — anular sin sumar créditos
                 </button>
               </div>
+            )}
+
+            {estado === 'aprobado' && (
+              <button
+                type="button"
+                disabled={procesando === c.id}
+                onClick={() => anular(c)}
+                className="mt-1 w-full rounded-xl border border-border py-2 text-xs font-medium text-danger hover:bg-surface disabled:opacity-60"
+              >
+                {procesando === c.id ? '…' : `Deshacer aprobación (quita ⚡ ${c.meses * 20})`}
+              </button>
+            )}
+
+            {estado === 'anulado' && c.motivo_rechazo && (
+              <p className="pt-1 text-xs text-slate-500">Anulada: {c.motivo_rechazo}</p>
             )}
           </Card>
         ))
