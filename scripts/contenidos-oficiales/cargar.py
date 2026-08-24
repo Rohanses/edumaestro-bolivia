@@ -24,6 +24,14 @@ import subprocess
 import sys
 import tempfile
 
+# El script nació en el contenedor Linux de la nube, donde la salida es UTF-8.
+# En Windows la consola usa cp1252 y el primer «→» de los mensajes reventaba con
+# UnicodeEncodeError ANTES de enviar el primer lote. Se fuerza UTF-8 en la salida
+# para que el script sirva en las dos plataformas.
+for _flujo in (sys.stdout, sys.stderr):
+    if hasattr(_flujo, 'reconfigure'):
+        _flujo.reconfigure(encoding='utf-8', errors='replace')
+
 PROYECTO = os.environ.get('SUPABASE_PROJECT_REF', 'rxoytgfxibpdzdxgynkb')
 API = f'https://api.supabase.com/v1/projects/{PROYECTO}/database/query'
 
@@ -59,7 +67,10 @@ def consultar(sql):
     salida = r.stdout.rsplit('\n', 1)
     codigo = salida[-1].strip() if len(salida) > 1 else '000'
     cuerpo = salida[0] if len(salida) > 1 else r.stdout
-    return codigo == '200', (cuerpo or r.stderr).strip()
+    # La Management API responde 201 a este endpoint, no 200: comparar con '200'
+    # daba «Acceso FALLÓ» aunque el cuerpo trajera el resultado correcto. Se
+    # acepta cualquier 2xx para no volver a atarse a un código concreto.
+    return codigo.startswith('2'), (cuerpo or r.stderr).strip()
 
 
 def partir(ruta):
