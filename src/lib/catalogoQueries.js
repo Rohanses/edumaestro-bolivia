@@ -490,7 +490,10 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
   if (materiales.length > 0) {
     const secs = planTemas.flatMap((p) => p.secuencias)
     if (secs.length > 0) {
-      const porSec = Math.max(1, Math.ceil(materiales.length / secs.length))
+      // Tope de 4 por semana: la columna Recursos debe listar lo necesario para
+      // esa semana, no vaciar el banco del área. Sin tope, Matemática de
+      // Primaria (41 materiales) metía ONCE en una sola casilla.
+      const porSec = Math.min(4, Math.max(1, Math.ceil(materiales.length / secs.length)))
       secs.forEach((s, i) => {
         const slice = materiales.slice(i * porSec, i * porSec + porSec)
         const asignados = slice.length ? slice : materiales.slice(0, porSec)
