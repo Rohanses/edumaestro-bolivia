@@ -89,13 +89,31 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   contenidos con el nombre de la norma. Se agregaron los **291 enunciados oficiales** de 1° y
   2° (`notas = 'Planes y Programas Inicial 2023 (RM 1040/2022)'`, que es lo que permite
   distinguirlos y revertir); los de cuadernillo se conservan porque aportan la actividad de
-  aula. **Falta mirar si Primaria y Secundaria tienen el mismo problema** — por cómo está
-  construido el catálogo, es probable.
-- **Extraer contenidos de un PDF oficial:** usa `pdfplumber` y `extract_tables()`, que respeta
-  las tres columnas de trimestre. El texto plano las entremezcla línea a línea y manda
-  contenidos al trimestre equivocado. Ojo con las ligaduras rotas («acti vidades», «ti empo»),
-  con los guiones —hay que distinguir el corte de línea («interrela- ciones») del guion del
-  texto («causa- efecto»)— y con los contenidos que el PDF pega sin punto entre medias.
+  aula.
+- **Primaria y Secundaria: el problema es otro, y es peor en Secundaria.** Sus temas también
+  son paráfrasis —el encargo pedía «título breve y claro» (`docs/CONTRATO-AMPLIACION-TEMAS.md`)—
+  pero, a diferencia de Inicial, la `descripcion` sí arrastra el vocabulario de la norma y se
+  muestra bajo el título, así que la búsqueda del maestro no se rompe igual. Lo que sí aparece
+  al comparar **área por área y grado por grado** contra el PDF oficial es **contenido que
+  falta**: de las palabras propias de la norma, en Primaria falta el 7 % y en Secundaria el
+  24 % (Leyes de Exvinculación, serigrafía, calor específico, esqueleto axial…). Los
+  enunciados oficiales ya están extraídos y versionados en
+  `supabase/migrations/2026-08-18-contenidos-oficiales-*.sql`. Al aplicarlos cambia la
+  propuesta por defecto de cada PDC: `ventanaDelPdc` toma los 4 primeros de
+  `fetchContenidos`, ordenado por semana y título.
+- **Cargar el catálogo: usa `scripts/contenidos-oficiales/cargar.py`, nunca el MCP.** Cargar
+  por el MCP de Supabase obliga a que el SQL pase por el contexto del modelo —leerlo y volver
+  a escribirlo en la llamada— y cuesta ~20 000 tokens por trozo; los cuatro archivos son
+  ~900 KB. El script manda los datos del disco a la Management API sin que el modelo los vea.
+  Necesita `SUPABASE_ACCESS_TOKEN` (token personal de Supabase, llamado **eduSEN**) definido
+  en las variables de entorno del entorno de nube. Comprueba acceso con `--probar`.
+  **Ya aplicados:** Primaria 1°-6° (667 filas) y Secundaria 1° y 2°. **Falta:** Secundaria
+  3° a 6° — los archivos `-3y4` y `-5y6`. Los INSERT son idempotentes (`WHERE NOT EXISTS`),
+  así que volver a correr cualquier archivo completo no duplica nada.
+- **Extraer contenidos de un PDF oficial:** el pipeline y sus trampas están en
+  `scripts/contenidos-oficiales/LEEME.md`. En una línea: `pdfplumber`, nunca texto plano —las
+  columnas se entremezclan y mandan contenidos al trimestre equivocado— y nunca `crop()`, que
+  arrastra palabras de la columna vecina: una palabra es de la columna donde **empieza**.
 - **Conversión de pago:** ~336 usuarios y muy pocas recargas aprobadas. Antes de volver a
   tocar precios conviene mirar la fricción del flujo de recarga (comprobante manual aprobado
   por admin) y los créditos de bienvenida.
