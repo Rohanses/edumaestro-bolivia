@@ -93,5 +93,5 @@ $ids = @{
   criSer = $idCriSer; criSab = $idCriSab; criHac = $idCriHac
   recNat = $idRecNat; recNum = $idRecNum; recBlo = $idRecBlo; recLup = $idRecLup; recDig = $idRecDig
 }
-$ids | ConvertTo-Json | Set-Content "C:\Users\king-\OneDrive\Documents\edubol\edumaestro-bolivia\scripts\.ids-ciencia.json"
+$ids | ConvertTo-Json | Set-Content "$PSScriptRoot\.ids-ciencia.json"
 Write-Output 'IDs Ciencia guardados'

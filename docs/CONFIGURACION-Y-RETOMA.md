@@ -5,13 +5,14 @@ Documento para **retomar el proyecto en cualquier conversación sin problemas** 
 
 > **App en producción:** https://pdcfaster.com
 > **Repo:** https://github.com/Rohanses/edumaestro-bolivia (rama `main`)
-> **Proyecto real en disco:** `C:\Users\king-\OneDrive\Documents\edubol\edumaestro-bolivia\`
-> (¡ojo! el código NO está en la raíz `edubol`, sino en la subcarpeta `edumaestro-bolivia\`).
+> **Proyecto real en disco:** `C:\dev\edumaestro-bolivia\`
+> (desde el 14-08-2026 el repo salió de OneDrive; esta es la única copia. El material
+> fuente pesado vive en `_material-fuente\`, que está en `.gitignore`).
 
 ---
 
 ## 0. Cómo retomar (lo primero)
-1. Abrir la carpeta del proyecto: `edubol\edumaestro-bolivia\`.
+1. Abrir la carpeta del proyecto: `C:\dev\edumaestro-bolivia\`.
 2. Leer este documento y `docs/GUIA-DESARROLLO.md`.
 3. **Flujo de cualquier cambio de código:** editar `src/` → `git push origin main` → se publica solo
    en ~1–2 min. Los cambios **solo de base de datos** se aplican en Supabase (sección 3), no por push.
