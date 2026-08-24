@@ -30,10 +30,18 @@ supabase.auth.onAuthStateChange(() => cache.clear())
 // sin setState síncrono en efectos). La clave nula desactiva la consulta, así
 // que la guarda de "contexto incompleto" desaparece: el vacío se deriva.
 
-const claveContexto = (prefijo, c) =>
-  c?.nivel && c?.area && c?.grado && c?.trimestre
-    ? `${prefijo}:${c.nivel}:${c.area}:${c.grado}:${c.trimestre}`
+// `trimestre` puede ser un número o un arreglo (ver fetchContenidos). Se
+// normaliza a una cadena ordenada para que [1,2] y [2,1] compartan caché y no
+// se pidan dos veces lo mismo.
+const claveTrimestre = (t) =>
+  Array.isArray(t) ? [...new Set(t.map(Number))].sort((a, b) => a - b).join('-') : String(t ?? '')
+
+const claveContexto = (prefijo, c) => {
+  const tri = claveTrimestre(c?.trimestre)
+  return c?.nivel && c?.area && c?.grado && tri
+    ? `${prefijo}:${c.nivel}:${c.area}:${c.grado}:${tri}`
     : null
+}
 
 export function useContenidos(contexto) {
   const clave = claveContexto('cont', contexto)

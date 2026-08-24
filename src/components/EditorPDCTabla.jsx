@@ -214,11 +214,15 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
 
   // Guarda los temas de una materia y auto-deriva sus períodos/semana desde la
   // carga horaria oficial (si el docente no los fijó a mano).
-  const setTemasDeArea = (i, temas) => {
+  // `extra` trae `temasElegidos: true` cuando la elección viene del maestro en
+  // la ventana de temas. Es lo que distingue «todavía no eligió» de «eligió que
+  // ninguno», y sin ello vaciar la lista devolvía la sugerencia del catálogo.
+  const setTemasDeArea = (i, temas, extra = {}) => {
     const nuevas = pdc.areas.map((a, idx) =>
       idx === i
         ? {
             ...a,
+            ...extra,
             temas,
             periodos:
               a.periodos ??
