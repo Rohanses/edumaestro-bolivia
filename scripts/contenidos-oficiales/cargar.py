@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Carga archivos de migración del catálogo vía la Management API de Supabase.
+
+POR QUÉ existe este script: cargar por el MCP de Supabase obliga a que el SQL pase
+por el contexto del modelo —leer el archivo y volver a escribirlo dentro de la
+llamada— y eso cuesta ~20 000 tokens por trozo. Aquí los datos van del disco a la
+red sin que el modelo los vea: sólo lee el resumen de filas insertadas.
+
+POR QUÉ parte los archivos: cada migración es UN solo INSERT de 200-240 KB con
+cientos de filas en el VALUES. La API rechaza cuerpos de ese tamaño, así que hay
+que repetir cabecera y pie alrededor de lotes de filas. El corte siempre cae en
+una frontera de fila (línea terminada en «),») para no partir un literal SQL.
+
+Uso:
+    export SUPABASE_ACCESS_TOKEN=sbp_...
+    python3 scripts/contenidos-oficiales/cargar.py supabase/migrations/*.sql
+
+    python3 scripts/contenidos-oficiales/cargar.py --probar   # sólo verifica acceso
+"""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+PROYECTO = os.environ.get('SUPABASE_PROJECT_REF', 'rxoytgfxibpdzdxgynkb')
+API = f'https://api.supabase.com/v1/projects/{PROYECTO}/database/query'
+
+# 80 KB por lote: holgado bajo el límite de la API y suficientemente grande para
+# que los tres archivos de Secundaria entren en ~9 peticiones en total.
+TAMANO_LOTE = 80_000
+
+
+def consultar(sql):
+    """Ejecuta SQL contra el proyecto. Devuelve (ok, respuesta_texto)."""
+    token = os.environ.get('SUPABASE_ACCESS_TOKEN')
+    if not token:
+        return False, 'Falta SUPABASE_ACCESS_TOKEN en el entorno'
+
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False,
+                                     encoding='utf-8') as f:
+        json.dump({'query': sql}, f, ensure_ascii=False)
+        payload = f.name
+
+    try:
+        # curl y no urllib: ya está configurado para el proxy y el CA bundle
+        # del contenedor, y ahí urllib falla la verificación TLS.
+        r = subprocess.run(
+            ['curl', '-sS', '-X', 'POST', API,
+             '-H', f'Authorization: Bearer {token}',
+             '-H', 'Content-Type: application/json',
+             '-w', '\n%{http_code}',
+             '--data-binary', f'@{payload}'],
+            capture_output=True, text=True, timeout=300)
+    finally:
+        os.unlink(payload)
+
+    salida = r.stdout.rsplit('\n', 1)
+    codigo = salida[-1].strip() if len(salida) > 1 else '000'
+    cuerpo = salida[0] if len(salida) > 1 else r.stdout
+    return codigo == '200', (cuerpo or r.stderr).strip()
+
+
+def partir(ruta):
+    """Divide un archivo de migración en sentencias INSERT completas."""
+    lineas = open(ruta, encoding='utf-8').read().split('\n')
+
+    ini = fin = None
+    for i, l in enumerate(lineas):
+        if l.startswith('FROM (VALUES'):
+            ini = i
+        elif l.startswith(') AS v(') and ini is not None:
+            fin = i
+            break
+    if ini is None or fin is None:
+        raise SystemExit(f'{ruta}: no encontré el bloque VALUES')
+
+    # La cabecera arranca en el INSERT, no en el comentario del principio:
+    # los comentarios no hacen falta y sólo engordan cada petición.
+    for i in range(ini, -1, -1):
+        if lineas[i].startswith('INSERT INTO'):
+            cabecera = '\n'.join(lineas[i:ini + 1])
+            break
+
+    pie = '\n'.join(lineas[fin:])
+    filas = lineas[ini + 1:fin]
+
+    lotes, actual, peso = [], [], 0
+    for f in filas:
+        actual.append(f)
+        peso += len(f) + 1
+        # Cortar sólo en frontera de fila para no partir un literal a la mitad.
+        if peso >= TAMANO_LOTE and f.rstrip().endswith('),'):
+            lotes.append(actual)
+            actual, peso = [], 0
+    if actual:
+        lotes.append(actual)
+
+    # La última fila de cada lote no lleva coma final.
+    return [cabecera + '\n' + '\n'.join(b).rstrip().rstrip(',') + '\n' + pie
+            for b in lotes]
+
+
+def conteos():
+    ok, r = consultar("""
+        SELECT nivel, count(*) AS filas, count(DISTINCT area) AS areas,
+               count(DISTINCT grado) AS grados
+          FROM public.cat_contenidos
+         WHERE notas LIKE 'Planes y Programas%'
+         GROUP BY nivel ORDER BY nivel
+    """)
+    print('\n=== Catálogo oficial cargado ===')
+    print(r if ok else f'ERROR: {r}')
+
+
+def main():
+    args = sys.argv[1:]
+
+    if not args or '--probar' in args:
+        ok, r = consultar('SELECT 1 AS prueba')
+        print('Acceso OK' if ok else f'Acceso FALLÓ: {r}')
+        if ok and not args:
+            conteos()
+        return 0 if ok else 1
+
+    ok, r = consultar('SELECT 1')
+    if not ok:
+        print(f'No hay acceso a la API: {r}')
+        return 1
+
+    for ruta in args:
+        lotes = partir(ruta)
+        print(f'\n{os.path.basename(ruta)} → {len(lotes)} lote(s)')
+        for i, sql in enumerate(lotes, 1):
+            ok, r = consultar(sql)
+            if ok:
+                print(f'  lote {i}/{len(lotes)}  OK  ({len(sql) // 1024} KB)')
+            else:
+                print(f'  lote {i}/{len(lotes)}  FALLÓ: {r[:400]}')
+                return 1
+
+    conteos()
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
