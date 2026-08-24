@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { formatoValido } from '../constants/formatosPDC.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
@@ -144,6 +145,9 @@ export default function NuevoPDC() {
   })
 
   const [paso, setPaso] = useState(1)
+  // Formato de salida del .docx. Arranca en el de siempre de cada nivel,
+  // así que quien no toque nada recibe exactamente lo que ya recibía.
+  const [formatoSalida, setFormatoSalida] = useState(null)
   const [datos, setDatos] = useState(() =>
     borradorInicial ? sanearGrado(borradorInicial.datos) : DATOS_INICIALES,
   )
@@ -359,7 +363,10 @@ export default function NuevoPDC() {
       grado: datos.grado,
       periodosSemana: datos.periodos_semana,
     }
-    if (esInicial) {
+    // El formato elegido manda: Inicial puede salir en la tabla globalizada (C,
+    // su formato de siempre) o en la de 6 columnas como el resto de niveles.
+    const formatoElegido = formatoValido(formatoSalida, datos.nivel)
+    if (esInicial && formatoElegido === 'globalizado') {
       // Inicial → tabla oficial de 5 columnas. Regla: 1 campo = 4 semanas (sus
       // temas); varios campos = 1 semana por campo. Reusa la selección normal.
       const semanasGlobalizado = construirSemanasGlobalizado(pdc.areas, datos.grado)
@@ -391,6 +398,7 @@ export default function NuevoPDC() {
         adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
       }
     }
+    // Camino comun (Primaria, Secundaria e Inicial en formato A o B).
     const areasFormato = pdc.areas.map((a) => areaAFormato(a, contextoArea))
     const primera = areasFormato[0] ?? {
       area: '',
@@ -924,6 +932,8 @@ export default function NuevoPDC() {
             : ''
         }
         onConfirmar={onDescargarDesdePrevia}
+        formato={formatoValido(formatoSalida, datos.nivel)}
+        onFormato={setFormatoSalida}
       />
       <EvaluacionModal
         open={evaluacionAbierta}
