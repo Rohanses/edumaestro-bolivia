@@ -3,17 +3,29 @@
 Extrae las tablas de contenidos de los **Planes y Programas 2023 (RM 1040/2022)** y
 genera las migraciones que los cargan en `cat_contenidos`.
 
+Los PDF pesados no se versionan. El extractor los busca en las ubicaciones canónicas del
+repositorio:
+
+- `_material-fuente/fuentes-oficiales-sep/01-prioridad-b/programas-primaria/planes-programas-primaria-2023.pdf`
+- `_material-fuente/fuentes-oficiales-sep/01-prioridad-b/programas-secundaria/planes-programas-secundaria-2023.pdf`
+
+Las rutas se resuelven desde el propio script, por lo que el pipeline puede ejecutarse desde
+cualquier directorio y funciona tanto en Windows como en Linux:
+
 ```sh
 pip install pdfplumber
-# los PDF no se versionan; se bajan del sitio del Ministerio
-curl -o primaria2023.pdf https://web.ddechuquisaca.gob.bo/wp-content/uploads/2023/01/Planes-y-programas-Nivel-Primaria-2023.pdf
-curl -o sec.pdf          https://web.ddechuquisaca.gob.bo/wp-content/uploads/2023/01/Planes-y-programas-Nivel-Secundaria-2023.pdf
-
-python3 primaria.py      # → primaria_contenidos.json      (821 contenidos, 426 subtemas)
-python3 secundaria.py    # → secundaria_contenidos.json    (2921 contenidos, 296 subtemas)
-python3 generar.py       # → filas.json (mapea áreas a los nombres de AREAS_POR_NIVEL)
-python3 escribir_migracion.py   # → supabase/migrations/2026-08-18-contenidos-oficiales-*.sql
+python scripts/contenidos-oficiales/primaria.py
+python scripts/contenidos-oficiales/secundaria.py
+python scripts/contenidos-oficiales/generar.py
+python scripts/contenidos-oficiales/escribir_migracion.py
 ```
+
+Los JSON y SQL intermedios quedan junto a los scripts; las migraciones finales se escriben en
+`supabase/migrations/`. Antes de regenerarlas, ejecuta
+`python scripts/contenidos-oficiales/comparar_extraccion.py`: Secundaria debe coincidir exactamente
+con las migraciones versionadas. La copia local de Primaria tiene diferencias de maquetación/cortes
+de línea respecto de la descarga usada originalmente, por lo que su migración ya aplicada no debe
+regenerarse automáticamente desde esa copia.
 
 ## Por qué no se lee el PDF como texto plano
 

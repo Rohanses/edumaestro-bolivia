@@ -16,3 +16,8 @@ blob-report
 # Material fuente pesado (PDFs oficiales, plantillas, cuadernos) — vive en la PC, NO en git
 _material-fuente
 __pycache__/
+
+# Salidas reproducibles del extractor de contenidos oficiales
+scripts/contenidos-oficiales/*_contenidos.json
+scripts/contenidos-oficiales/filas.json
+scripts/contenidos-oficiales/valores_*.sql

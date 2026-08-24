@@ -1,5 +1,6 @@
-import json, re, sys
-from collections import OrderedDict, Counter
+import json, re
+from collections import OrderedDict
+from rutas import intermedio
 
 AREA_PRIM = {
     'ARTES PLÁSTICAS Y VISUALES': 'Artes Plásticas y Visuales',
@@ -58,7 +59,8 @@ INCRUSTADOS = {
 }
 
 def filas(archivo, nivel, mapa=None):
-    items = json.load(open(archivo))
+    with intermedio(archivo).open(encoding='utf-8') as origen:
+        items = json.load(origen)
     grupos = OrderedDict()
     for x in items:
         area = mapa.get(x['area'], x['area']) if mapa else x['area']
@@ -91,11 +93,12 @@ def sql(fs):
     return ',\n'.join(v)
 
 prim = filas('primaria_contenidos.json', 'Primaria', AREA_PRIM)
-sec  = filas('secundaria_contenidos.json', 'Secundaria')
-json.dump(prim + sec, open('filas.json', 'w'), ensure_ascii=False)
+sec = filas('secundaria_contenidos.json', 'Secundaria')
+with intermedio('filas.json').open('w', encoding='utf-8') as salida:
+    json.dump(prim + sec, salida, ensure_ascii=False)
 print('Primaria', len(prim), '| Secundaria', len(sec))
 print('títulos >110:', sum(1 for f in prim + sec if len(f['titulo']) > 110))
 print('áreas Primaria:', sorted(set(f['area'] for f in prim)))
 print('áreas Secundaria:', sorted(set(f['area'] for f in sec)))
-open('valores_primaria.sql','w').write(sql(prim))
-open('valores_secundaria.sql','w').write(sql(sec))
+intermedio('valores_primaria.sql').write_text(sql(prim), encoding='utf-8')
+intermedio('valores_secundaria.sql').write_text(sql(sec), encoding='utf-8')
