@@ -1,19 +1,8 @@
 import json, re
 from collections import OrderedDict
+from comun import AREA_PRIM
 from rutas import intermedio
 
-AREA_PRIM = {
-    'ARTES PLÁSTICAS Y VISUALES': 'Artes Plásticas y Visuales',
-    'ARTES PLASTICAS Y VISUALES': 'Artes Plásticas y Visuales',
-    'CIENCIAS NATURALES': 'Ciencias Naturales',
-    'CIENCIAS SOCIALES': 'Ciencias Sociales',
-    'COMUNICACIÓN Y LENGUAJES': 'Comunicación y Lenguajes',
-    'EDUCACIÓN FÍSICA Y DEPORTES': 'Educación Física y Deportes',
-    'EDUCACIÓN MUSICAL': 'Educación Musical',
-    'MATEMÁTICA': 'Matemática',
-    'TÉCNICA TECNOLÓGICA': 'Técnica Tecnológica',
-    'VALORES ESPIRITUALIDADES Y RELIGIONES': 'Valores, Espiritualidades y Religiones',
-}
 PERIODOS = {
     ('Primaria','Artes Plásticas y Visuales'):3, ('Primaria','Ciencias Naturales'):4,
     ('Primaria','Ciencias Sociales'):4, ('Primaria','Comunicación y Lenguajes'):4,

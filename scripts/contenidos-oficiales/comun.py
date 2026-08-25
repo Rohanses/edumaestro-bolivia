@@ -6,6 +6,23 @@ EMPIEZA (su x0), no donde cae su caja.
 """
 import re
 
+#: Primaria rotula las áreas en MAYÚSCULAS, con y sin tilde. Vive aquí y no en
+#: generar.py porque ese módulo hace su trabajo al importarse: `perfiles.py` sólo
+#: quiere el diccionario y acababa exigiendo los JSON intermedios del pipeline.
+AREA_PRIM = {
+    'ARTES PLÁSTICAS Y VISUALES': 'Artes Plásticas y Visuales',
+    'ARTES PLASTICAS Y VISUALES': 'Artes Plásticas y Visuales',
+    'CIENCIAS NATURALES': 'Ciencias Naturales',
+    'CIENCIAS SOCIALES': 'Ciencias Sociales',
+    'COMUNICACIÓN Y LENGUAJES': 'Comunicación y Lenguajes',
+    'EDUCACIÓN FÍSICA Y DEPORTES': 'Educación Física y Deportes',
+    'EDUCACIÓN MUSICAL': 'Educación Musical',
+    'MATEMÁTICA': 'Matemática',
+    'TÉCNICA TECNOLÓGICA': 'Técnica Tecnológica',
+    'VALORES ESPIRITUALIDADES Y RELIGIONES': 'Valores, Espiritualidades y Religiones',
+}
+
+
 LOMO = {'nóicacudE','airamirP','airatinumoC','lanoicacoV','airadnuceS','avitcudorP',
         'senalP','samargorP','oidutsE'}
 
