@@ -251,7 +251,11 @@ function tablaPrincipal(d) {
   // salida en vez de los períodos. Distintas direcciones distritales piden una
   // u otra; el maestro elige antes de descargar (ver constants/formatosPDC.js).
   const conPerfiles = d.formato === 'perfiles'
-  const anchos = conPerfiles ? [1400, 1600, 2800, 1500, 1200, 1966] : [1400, 1600, 3100, 1700, 600, 2066]
+  const anchos = conPerfiles
+    ? // El perfil oficial son ~900 caracteres de viñetas: necesita ancho real.
+      // Se lo quitamos a Momentos y Recursos, que en formato B ceden espacio.
+      [1200, 1500, 2500, 1300, 2100, 1866]
+    : [1400, 1600, 3100, 1700, 600, 2066]
   const cursivaSemana = d.nivel === 'Secundaria'
 
   const encabezado = new TableRow({
@@ -670,6 +674,9 @@ export async function generarDocxBlob(datos) {
           objetivoAprendizaje: a.objetivoAprendizaje,
           semanas: a.semanas,
           criterios: a.criterios,
+          // El perfil de salida es del ÁREA: cada tabla lleva el suyo. El de `d`
+          // es el respaldo de la ruta de una sola área.
+          perfilSalida: a.perfilSalida ?? d.perfilSalida,
           // La nota de adaptaciones generales va una sola vez (primera área con contenido).
           _incluirAdaptacion: i === idxNotaAdapt,
         }),
