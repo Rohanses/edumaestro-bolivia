@@ -5,6 +5,9 @@ const ANCHO_POR_SIZE = {
   md: 'max-w-md',
   lg: 'max-w-2xl',
   xl: 'max-w-5xl',
+  // Para la vista previa del PDC: la hoja va apaisada y en 5xl obligaba a
+  // desplazarse en horizontal para ver una tabla que en el papel entra.
+  full: 'max-w-[95vw]',
 }
 
 export default function Modal({ open, onClose, title, children, size = 'md' }) {

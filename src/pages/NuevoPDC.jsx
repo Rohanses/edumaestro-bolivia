@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useCarga } from '../hooks/useCarga.js'
 import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
-import { formatoValido } from '../constants/formatosPDC.js'
+import { formatoValido, formatosDeNivel } from '../constants/formatosPDC.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
@@ -30,6 +30,7 @@ import {
 } from '../lib/globalizado.js'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import VistaPreviaPDC from '../components/VistaPreviaPDC.jsx'
+import SelectorFormatoPDC from '../components/SelectorFormatoPDC.jsx'
 import EvaluacionModal from '../components/EvaluacionModal.jsx'
 import Card from '../components/ui/Card.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -452,6 +453,11 @@ export default function NuevoPDC() {
           ? areasFormato.map((a) => ({ ...a, perfilSalida: perfilDeArea(a.area) }))
           : areasFormato,
       adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+      // Carga horaria REAL: la de las áreas del plan, no la global del
+      // formulario. Con varias áreas de distinta carga se listan todas.
+      carga_horaria_texto:
+        [...new Set(areasFormato.map((a) => a.periodos).filter(Boolean))].join(' / ') ||
+        String(datos.periodos_semana || ''),
       // Formato elegido: decide si la quinta columna trae períodos o perfiles.
       formato: formatoElegido,
       perfilSalida: formatoElegido === 'perfiles' ? perfilDeArea(primera.area) : '',
@@ -870,6 +876,20 @@ export default function NuevoPDC() {
             </p>
           </Card>
 
+          {/* Formato del documento. Va AQUÍ y no en la vista previa: el formato
+              decide qué columnas se llenan, así que preguntarlo antes de armar
+              la propuesta evita que el maestro descubra al final que su
+              dirección distrital pedía la otra tabla. */}
+          {formatosDeNivel(datos.nivel).length > 1 && (
+            <Card className="p-5" data-tour="formato">
+              <SelectorFormatoPDC
+                nivel={datos.nivel}
+                valor={formatoActual}
+                onCambiar={setFormatoSalida}
+              />
+            </Card>
+          )}
+
           <Acordeon
             titulo="Establecimiento y otras opciones (opcional)"
             abierto={acordeonEst}
@@ -968,7 +988,6 @@ export default function NuevoPDC() {
         }
         onConfirmar={onDescargarDesdePrevia}
         formato={formatoActual}
-        onFormato={setFormatoSalida}
       />
       <EvaluacionModal
         open={evaluacionAbierta}

@@ -1,8 +1,10 @@
+import { useRef, useState } from 'react'
 import Modal from './ui/Modal.jsx'
-import SelectorFormatoPDC from './SelectorFormatoPDC.jsx'
 import Button from './ui/Button.jsx'
 import { ENCABEZADOS_NIVEL } from '../constants/sep.js'
+import { FORMATOS_PDC, formatoPorDefecto } from '../constants/formatosPDC.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
+import { lineasConVineta } from '../lib/pdcFormato.js'
 
 /**
  * Vista previa fiel del PDC antes de descargar el .docx.
@@ -18,6 +20,13 @@ import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
  *  - onConfirmar: callback "Confirmar y descargar"
  *  - advertencia: texto opcional (borrador incompleto) mostrado arriba en ámbar
  */
+
+// A4 apaisado a 96 dpi (297 mm de ancho). Es la medida del papel, no una caja
+// comoda: mantenerla fija es lo que hace que el zoom signifique algo.
+const ANCHO_HOJA = 1123
+const ZOOM_MIN = 0.4
+const ZOOM_MAX = 1.6
+
 export default function VistaPreviaPDC({
   open,
   onClose,
@@ -25,9 +34,29 @@ export default function VistaPreviaPDC({
   onConfirmar,
   advertencia = '',
   formato,
-  onFormato,
 }) {
+  // En pantalla chica la hoja entera no cabe: se arranca alejado para ver la
+  // tabla completa y que el maestro decida si quiere acercarse.
+  const [zoom, setZoom] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 900 ? 0.5 : 1,
+  )
+  const [obsAbiertas, setObsAbiertas] = useState(false)
+  const marcoRef = useRef(null)
+
   if (!datos) return null
+
+  const ajustarAlAncho = () => {
+    const disponible = marcoRef.current?.clientWidth
+    if (!disponible) return
+    const z = (disponible - 32) / ANCHO_HOJA
+    setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Number(z.toFixed(2)))))
+  }
+
+  const irAlArea = (idx) => {
+    document
+      .getElementById(`previa-area-${idx}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
   const areas = datos.areas?.length
     ? datos.areas
     : [
@@ -36,8 +65,12 @@ export default function VistaPreviaPDC({
           objetivoAprendizaje: datos.objetivoAprendizaje,
           semanas: datos.semanas ?? [],
           criterios: datos.criterios ?? { ser: [], saber: [], hacer: [] },
+          perfilSalida: datos.perfilSalida,
         },
       ]
+  // El formato viaja dentro de `datos` (lo pone aFormatoPDC); el prop queda de
+  // respaldo para quien monte el modal sin pasar por ahi.
+  const formatoId = datos.formato || formato || formatoPorDefecto(datos.nivel)
   const objetivoHolistico = datos.objetivoHolistico?.trim() || ''
   // Holístico sin repetir: si todas las áreas comparten el mismo, va una vez arriba.
   const distintosHolisticos = [
@@ -50,6 +83,17 @@ export default function VistaPreviaPDC({
     Boolean(a.objetivoAprendizaje?.trim()) ||
     (a.semanas ?? []).some((s) => s?.contenido?.trim() || s?.momentos?.trim())
   const idxNotaAdapt = Math.max(0, areas.findIndex(areaTieneContenido))
+  // Temas elegidos pero plan sin armar: la tabla sale con los temas y el resto
+  // en blanco. Se dice con todas las letras en vez de dejar que el maestro
+  // piense que la vista previa está rota, que es lo que parecía.
+  const semanasDe = (a) => a.semanas ?? []
+  const hayTemas = areas.some((a) => semanasDe(a).some((s) => s?.contenido?.trim()))
+  const hayMomentos = areas.some((a) => semanasDe(a).some((s) => s?.momentos?.trim()))
+  const hayObjetivo = areas.some((a) => a.objetivoAprendizaje?.trim())
+  const sinArmar = hayTemas && !hayMomentos
+  // Ni temas, ni momentos, ni objetivo: no hay nada que enseñar. Sin esto la
+  // previa dibujaba la tabla en blanco y parecía estar rota.
+  const vacioTotal = !hayTemas && !hayMomentos && !hayObjetivo
   const adaptGeneral = datos.adaptaciones?.general?.trim() || ''
   const adaptSignificativas = (datos.adaptaciones?.significativas ?? []).filter(
     (e) => e && (e.contenido || e.tipo || e.adaptacion || e.criterio),
@@ -66,45 +110,127 @@ export default function VistaPreviaPDC({
 
   const filaDatos = (et1, v1, et2, v2) => (
     <tr>
-      <td className="border border-slate-300 bg-blue-100 px-2 py-1.5 font-semibold w-[18%]">
+      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold w-[18%]">
         {et1}
       </td>
-      <td className="border border-slate-300 px-2 py-1.5 w-[32%]">{v1 || ''}</td>
-      <td className="border border-slate-300 bg-blue-100 px-2 py-1.5 font-semibold w-[18%]">
+      <td className="border border-[#cbd5e1] px-2 py-1.5 w-[32%]">{v1 || ''}</td>
+      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold w-[18%]">
         {et2}
       </td>
-      <td className="border border-slate-300 px-2 py-1.5 w-[32%]">{v2 || ''}</td>
+      <td className="border border-[#cbd5e1] px-2 py-1.5 w-[32%]">{v2 || ''}</td>
     </tr>
   )
 
   return (
-    <Modal open={open} onClose={onClose} title="Vista previa del PDC" size="xl">
-      <div className="max-h-[75vh] overflow-y-auto -mx-1 px-1">
-        <p className="text-xs text-slate-500 mb-3">
-          Así se verá tu PDC en Word. Revisa antes de descargar.
-        </p>
+    <Modal open={open} onClose={onClose} title="Vista previa del PDC" size="full">
+      {/* Barra de control: en qué formato va a salir, a qué área saltar y
+          cuánto acercarse. */}
+      <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-border pb-3">
+        <span className="rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
+          Formato {FORMATOS_PDC[formatoId]?.letra ?? ''} · {FORMATOS_PDC[formatoId]?.nombre ?? ''}
+        </span>
 
-        {advertencia && (
-          <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-            {advertencia}
+        {areas.length > 1 && (
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="text-xs text-slate-500">Ir a:</span>
+            {areas.map((a, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => irAlArea(idx)}
+                className="rounded-lg border border-border bg-card px-2 py-1 text-[11px] font-medium text-slate-600 hover:border-primary/50 hover:text-primary"
+              >
+                {a.area || `Área ${idx + 1}`}
+              </button>
+            ))}
           </div>
         )}
 
-        {/* ── Revisión de coherencia ─────────────────────────────── */}
-        <div className="mb-4 rounded-xl border border-border bg-card/60 p-3 text-sm">
-          {todas.length === 0 ? (
-            <p className="flex items-center gap-2 font-medium text-success">
-              <span aria-hidden="true">✓</span> Sin observaciones de coherencia.
-            </p>
-          ) : (
-            <>
-              <p className="mb-2 font-medium text-slate-700">
-                Revisión de coherencia:{' '}
-                {errores > 0 && <span className="text-danger">{errores} a corregir</span>}
-                {errores > 0 && avisos > 0 && ' · '}
-                {avisos > 0 && <span className="text-amber-600">{avisos} sugerencia(s)</span>}
-              </p>
-              {obsPorArea.map((obs, idx) =>
+        <div className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(ZOOM_MIN, Number((z - 0.1).toFixed(2))))}
+            className="h-7 w-7 rounded-lg border border-border bg-card text-sm font-bold text-slate-600 hover:border-primary/50"
+            aria-label="Alejar"
+          >
+            −
+          </button>
+          <span className="w-11 text-center text-xs tabular-nums text-slate-500">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(ZOOM_MAX, Number((z + 0.1).toFixed(2))))}
+            className="h-7 w-7 rounded-lg border border-border bg-card text-sm font-bold text-slate-600 hover:border-primary/50"
+            aria-label="Acercar"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            onClick={ajustarAlAncho}
+            className="rounded-lg border border-border bg-card px-2 py-1 text-[11px] font-medium text-slate-600 hover:border-primary/50"
+          >
+            Ajustar
+          </button>
+        </div>
+      </div>
+
+      {advertencia && (
+        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          {advertencia}
+        </div>
+      )}
+
+      {vacioTotal && (
+        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-semibold">Todavía no hay nada que previsualizar.</p>
+          <p className="mt-0.5">
+            Este PDC no tiene temas ni objetivo cargados. Vuelve al editor, elige los temas de cada
+            materia y pulsa «✨ Arma el plan»; entonces esta vista mostrará tu documento.
+          </p>
+        </div>
+      )}
+
+      {sinArmar && (
+        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-semibold">
+            Tus temas están elegidos, pero el plan aún no está armado.
+          </p>
+          <p className="mt-0.5">
+            Por eso ves los temas y el resto de la tabla en blanco: los momentos, los recursos y los
+            criterios se llenan cuando vuelves al editor y pulsas «✨ Arma el plan». Si descargas
+            así, el documento saldrá igual de vacío.
+          </p>
+        </div>
+      )}
+
+      {/* ── Revisión de coherencia, plegada ─────────────────────
+          Abierta ocupaba media pantalla y empujaba el documento fuera de la
+          vista; ahora es una línea que se abre si se quiere el detalle. */}
+      <div className="mb-3 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
+        {todas.length === 0 ? (
+          <p className="flex items-center gap-2 font-medium text-success">
+            <span aria-hidden="true">✓</span> Sin observaciones de coherencia.
+          </p>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setObsAbiertas((v) => !v)}
+              aria-expanded={obsAbiertas}
+              className="flex w-full items-center gap-1.5 text-left font-medium text-slate-700"
+            >
+              <span aria-hidden="true" className="text-xs">
+                {obsAbiertas ? '▾' : '▸'}
+              </span>
+              Revisión de coherencia:{' '}
+              {errores > 0 && <span className="text-danger">{errores} a corregir</span>}
+              {errores > 0 && avisos > 0 && ' · '}
+              {avisos > 0 && <span className="text-amber-600">{avisos} sugerencia(s)</span>}
+            </button>
+            {obsAbiertas &&
+              obsPorArea.map((obs, idx) =>
                 obs.length === 0 ? null : (
                   <div key={idx} className="mb-2 last:mb-0">
                     {areas.length > 1 && (
@@ -126,29 +252,51 @@ export default function VistaPreviaPDC({
                   </div>
                 ),
               )}
-            </>
-          )}
-        </div>
+          </>
+        )}
+      </div>
 
-        {/* ── Vista previa imitando el .docx ─────────────────────── */}
-        <div className="bg-card border-2 border-slate-200 rounded-xl p-5 text-[12px] leading-snug text-slate-900 font-serif">
-          <h2 className="text-center font-bold text-sm mb-1">
-            {ENCABEZADOS_NIVEL[datos.nivel] || ''}
-          </h2>
-          <h3 className="text-center font-bold text-sm mb-4">
-            PLAN DE DESARROLLO CURRICULAR N° {datos.num_pdc || 1}
-          </h3>
+      {/* ── La hoja ─────────────────────────────────────────────
+          El documento se dibuja sobre una hoja del ancho real del papel y se
+          escala con el zoom. A ancho de pantalla la tabla se veía más holgada
+          de lo que sale impresa, y eso engañaba justo en lo que el maestro
+          viene a mirar aquí: si el texto entra en la celda. */}
+      <div
+        ref={marcoRef}
+        className="overflow-auto rounded-xl bg-slate-300/40 p-4"
+        style={{ maxHeight: '60vh' }}
+      >
+        <div style={{ width: 'fit-content', margin: '0 auto' }}>
+          <div
+            style={{
+              width: ANCHO_HOJA,
+              // `zoom` y no `transform: scale`: scale no cambia el espacio que
+              // ocupa el elemento, así que el contenedor no reservaba el alto de
+              // la hoja escalada y no se podía desplazar hasta el final. Medirlo
+              // a mano pedía un ResizeObserver, que sólo se entrega si la página
+              // está pintando: en una pestaña de fondo no dispara nunca.
+              zoom,
+              // Márgenes del documento (≈2 cm): el ancho útil de la tabla tiene
+              // que ser el de verdad, no el del contenedor.
+              padding: '38px 45px',
+            }}
+            className="bg-white text-[12px] leading-snug text-[#0f172a] font-serif shadow-xl"
+          >
+            <h2 className="text-center font-bold text-sm mb-1">
+              {ENCABEZADOS_NIVEL[datos.nivel] || ''}
+            </h2>
+            <h3 className="text-center font-bold text-sm mb-4">
+              PLAN DE DESARROLLO CURRICULAR N° {datos.num_pdc || 1}
+            </h3>
 
-          <p className="font-bold mb-2">1. Datos referenciales</p>
-          <table className="w-full border-collapse mb-4 text-[11px]">
-            <tbody>
-              {filaDatos('Distrito', datos.distrito, 'Unidad Educativa', datos.unidad_educativa)}
-              {datos.nivel !== 'Secundaria' &&
-                filaDatos('Director/a', datos.director, 'Maestra/o', datos.maestro)}
-              {datos.nivel === 'Secundaria' &&
-                filaDatos('Maestra/o', datos.maestro, 'Área', areas[0]?.area || datos.area || '')}
-              {datos.nivel !== 'Secundaria' &&
-                filaDatos(
+            <p className="font-bold mb-2">1. Datos referenciales</p>
+            <table className="w-full border-collapse mb-4 text-[11px]">
+              <tbody>
+                {filaDatos('Distrito', datos.distrito, 'Unidad Educativa', datos.unidad_educativa)}
+                {/* Director/a debajo de Unidad Educativa, en TODOS los niveles:
+                    Secundaria no lo llevaba y la rejilla quedaba coja. */}
+                {filaDatos('Maestra/o', datos.maestro, 'Director/a', datos.director)}
+                {filaDatos(
                   datos.esGlobalizado ? 'Nivel' : 'Área',
                   datos.esGlobalizado
                     ? 'Inicial en Familia Comunitaria'
@@ -158,155 +306,192 @@ export default function VistaPreviaPDC({
                   'Grado y paralelo',
                   datos.grado,
                 )}
-              {filaDatos(
-                'Trimestre',
-                datos.trimestre ? `${datos.trimestre}° Trimestre` : '',
-                'Carga horaria',
-                datos.periodos_semana ? `${datos.periodos_semana} períodos/semana` : '',
-              )}
-              <tr>
-                <td className="border border-slate-300 bg-blue-100 px-2 py-1.5 font-semibold">
-                  Período
-                </td>
-                <td
-                  className="border border-slate-300 px-2 py-1.5"
-                  colSpan={datos.esGlobalizado ? 1 : 3}
-                >
-                  Del: {datos.fecha_inicio || '___________'} &nbsp;&nbsp; Al:{' '}
-                  {datos.fecha_fin || '___________'}
-                </td>
-                {datos.esGlobalizado && (
+                {filaDatos(
+                  'Trimestre',
+                  datos.trimestre ? `${datos.trimestre}° Trimestre` : '',
+                  'Carga horaria',
+                  // La carga REAL del área, la misma con la que se llenó la
+                  // columna de períodos. Antes aquí salía el valor global del
+                  // formulario y el documento se contradecía solo.
+                  datos.carga_horaria_texto || datos.periodos_semana
+                    ? `${datos.carga_horaria_texto || datos.periodos_semana} períodos/semana`
+                    : '',
+                )}
+                <tr>
+                  <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold">
+                    Período
+                  </td>
+                  <td
+                    className="border border-[#cbd5e1] px-2 py-1.5"
+                    colSpan={datos.esGlobalizado ? 1 : 3}
+                  >
+                    Del: {datos.fecha_inicio || '___________'} &nbsp;&nbsp; Al:{' '}
+                    {datos.fecha_fin || '___________'}
+                  </td>
+                  {datos.esGlobalizado && (
+                    <>
+                      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold">
+                        {String(datos.campos || '').includes(' / ') ? 'Campos' : 'Campo'}
+                      </td>
+                      <td className="border border-[#cbd5e1] px-2 py-1.5">{datos.campos || ''}</td>
+                    </>
+                  )}
+                </tr>
+              </tbody>
+            </table>
+
+            <p className="font-bold mb-1">2. Desarrollo</p>
+
+            {(holisticoUnico || datos.esGlobalizado) && (
+              <>
+                <p className="font-semibold mb-1">
+                  Objetivo holístico{datos.nivel === 'Inicial' ? ' de nivel' : ''}
+                </p>
+                <p className="mb-3 text-justify whitespace-pre-line">
+                  {distintosHolisticos[0] || objetivoHolistico}
+                </p>
+                {datos.esGlobalizado && datos.objetivoPeriodo?.trim() && (
                   <>
-                    <td className="border border-slate-300 bg-blue-100 px-2 py-1.5 font-semibold">
-                      {String(datos.campos || '').includes(' / ') ? 'Campos' : 'Campo'}
-                    </td>
-                    <td className="border border-slate-300 px-2 py-1.5">{datos.campos || ''}</td>
+                    <p className="font-semibold mb-1">Objetivo del periodo</p>
+                    <p className="mb-3 text-justify whitespace-pre-line">{datos.objetivoPeriodo}</p>
                   </>
                 )}
-              </tr>
-            </tbody>
-          </table>
+              </>
+            )}
 
-          <p className="font-bold mb-1">2. Desarrollo</p>
-
-          {(holisticoUnico || datos.esGlobalizado) && (
-            <>
-              <p className="font-semibold mb-1">
-                Objetivo holístico{datos.nivel === 'Inicial' ? ' de nivel' : ''}
-              </p>
-              <p className="mb-3 text-justify whitespace-pre-line">
-                {distintosHolisticos[0] || objetivoHolistico}
-              </p>
-              {datos.esGlobalizado && datos.objetivoPeriodo?.trim() && (
-                <>
-                  <p className="font-semibold mb-1">Objetivo del periodo</p>
-                  <p className="mb-3 text-justify whitespace-pre-line">{datos.objetivoPeriodo}</p>
-                </>
-              )}
-            </>
-          )}
-
-          {datos.esGlobalizado ? (
-            <TablaGlobalizado
-              semanas={datos.semanasGlobalizado ?? []}
-              campos={datos.camposGlobalizado ?? ''}
-              general={adaptGeneral}
-            />
-          ) : (
-            areas.map((a, idx) => (
-              <div key={idx} className="mb-5">
-                {areas.length > 1 && (
-                  <p className="font-bold mb-2 text-blue-900">
-                    Área de saberes y conocimientos: {a.area || `Área ${idx + 1}`}
-                  </p>
-                )}
-                {!holisticoUnico && (
-                  <>
-                    <p className="font-semibold mb-1">Objetivo holístico</p>
-                    <p className="mb-3 text-justify whitespace-pre-line">
-                      {a.objetivoHolistico?.trim() || objetivoHolistico}
+            {datos.esGlobalizado ? (
+              <TablaGlobalizado
+                semanas={datos.semanasGlobalizado ?? []}
+                campos={datos.camposGlobalizado ?? ''}
+                general={adaptGeneral}
+              />
+            ) : (
+              areas.map((a, idx) => (
+                <div key={idx} id={`previa-area-${idx}`} className="mb-5 scroll-mt-2">
+                  {areas.length > 1 && (
+                    <p className="font-bold mb-2 text-blue-900">
+                      Área de saberes y conocimientos: {a.area || `Área ${idx + 1}`}
                     </p>
-                  </>
-                )}
-                <TablaPrincipal
-                  area={a}
-                  general={adaptGeneral}
-                  incluirAdaptacion={idx === idxNotaAdapt}
-                />
-              </div>
-            ))
-          )}
+                  )}
+                  {!holisticoUnico && (
+                    <>
+                      <p className="font-semibold mb-1">Objetivo holístico</p>
+                      <p className="mb-3 text-justify whitespace-pre-line">
+                        {a.objetivoHolistico?.trim() || objetivoHolistico}
+                      </p>
+                    </>
+                  )}
+                  <TablaPrincipal
+                    area={a}
+                    formatoId={formatoId}
+                    general={adaptGeneral}
+                    incluirAdaptacion={idx === idxNotaAdapt}
+                  />
+                </div>
+              ))
+            )}
 
-          <p className="font-bold text-center bg-blue-900 text-white py-1.5 rounded-t-md text-[11px]">
-            ADAPTACIONES CURRICULARES SIGNIFICATIVAS
-          </p>
-          <table className="w-full border-collapse text-[10px]">
-            <thead>
-              <tr>
-                <th className="border border-slate-300 bg-blue-100 px-1.5 py-1 w-[22%]">
-                  CONTENIDO
-                </th>
-                <th className="border border-slate-300 bg-blue-100 px-1.5 py-1 w-[24%]">
-                  Discapacidad/TEA/talento/otros
-                </th>
-                <th className="border border-slate-300 bg-blue-100 px-1.5 py-1">Adaptación</th>
-                <th className="border border-slate-300 bg-blue-100 px-1.5 py-1 w-[22%]">
-                  Criterio de evaluación
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {adaptSignificativas.length > 0
-                ? adaptSignificativas.map((e, i) => (
-                    <tr key={i} className="align-top">
-                      <td className="border border-slate-300 px-1.5 py-2 whitespace-pre-line">
-                        {e.contenido}
-                      </td>
-                      <td className="border border-slate-300 px-1.5 py-2 whitespace-pre-line">
-                        <span className="font-semibold">Estudiante {i + 1}:</span> {tipoNEE(e)}
-                      </td>
-                      <td className="border border-slate-300 px-1.5 py-2 whitespace-pre-line">
-                        {e.adaptacion}
-                      </td>
-                      <td className="border border-slate-300 px-1.5 py-2 whitespace-pre-line">
-                        {e.criterio}
-                      </td>
-                    </tr>
-                  ))
-                : [1, 2].map((n) => (
-                    <tr key={n}>
-                      <td className="border border-slate-300 px-1.5 py-3"></td>
-                      <td className="border border-slate-300 px-1.5 py-3">Estudiante {n}:</td>
-                      <td className="border border-slate-300 px-1.5 py-3"></td>
-                      <td className="border border-slate-300 px-1.5 py-3"></td>
-                    </tr>
-                  ))}
-            </tbody>
-          </table>
+            <p className="font-bold text-center bg-blue-900 text-white py-1.5 rounded-t-md text-[11px]">
+              ADAPTACIONES CURRICULARES SIGNIFICATIVAS
+            </p>
+            <table className="w-full border-collapse text-[10px]">
+              <thead>
+                <tr>
+                  <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
+                    CONTENIDO
+                  </th>
+                  <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[24%]">
+                    Discapacidad/TEA/talento/otros
+                  </th>
+                  <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1">Adaptación</th>
+                  <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
+                    Criterio de evaluación
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {adaptSignificativas.length > 0
+                  ? adaptSignificativas.map((e, i) => (
+                      <tr key={i} className="align-top">
+                        <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
+                          {e.contenido}
+                        </td>
+                        <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
+                          <span className="font-semibold">Estudiante {i + 1}:</span> {tipoNEE(e)}
+                        </td>
+                        <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
+                          {e.adaptacion}
+                        </td>
+                        <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
+                          {e.criterio}
+                        </td>
+                      </tr>
+                    ))
+                  : [1, 2].map((n) => (
+                      <tr key={n}>
+                        <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
+                        <td className="border border-[#cbd5e1] px-1.5 py-3">Estudiante {n}:</td>
+                        <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
+                        <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
+                      </tr>
+                    ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-border pt-4 mt-4">
-        {/* El formato se elige aquí y no en el paso de datos: la pregunta sólo
-            tiene sentido cuando el maestro ya ve su plan armado. */}
-        {onFormato && (
-          <SelectorFormatoPDC nivel={datos.nivel} valor={formato} onCambiar={onFormato} />
-        )}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            ← Volver al editor
-          </Button>
-          <Button onClick={onConfirmar}>⬇️ Descargar .docx</Button>
-        </div>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+        <p className="mr-auto text-xs text-slate-500">
+          Así se verá tu PDC en Word, al tamaño del papel. Revisa antes de descargar.
+        </p>
+        <Button variant="secondary" onClick={onClose}>
+          ← Volver al editor
+        </Button>
+        <Button onClick={onConfirmar}>⬇️ Descargar .docx</Button>
       </div>
     </Modal>
   )
 }
 
-function TablaPrincipal({ area, general, incluirAdaptacion = true }) {
+/**
+ * Contenido de una celda: una lista con viñetas cuando trae varios elementos,
+ * un párrafo cuando trae uno solo. Usa `lineasConVineta`, la misma función que
+ * el generador del .docx, para que la previa no separe distinto que el papel.
+ */
+function Celda({ texto }) {
+  const lineas = lineasConVineta(texto)
+  if (lineas.length === 0) return null
+  if (lineas.length === 1) return <p className="whitespace-pre-line">{lineas[0]}</p>
+  return (
+    <>
+      {lineas.map((l, i) => (
+        <p key={i} className="mb-1 last:mb-0 whitespace-pre-line">
+          {l}
+        </p>
+      ))}
+    </>
+  )
+}
+
+// Se exporta para que la ampliación del selector de formato (EjemploFormato)
+// dibuje la MISMA tabla que el documento, y no una imitación que se desfase.
+export function TablaPrincipal({
+  area,
+  formatoId,
+  general,
+  incluirAdaptacion = true,
+  legible = false,
+}) {
   const sem = area.semanas ?? []
   const criterios = area.criterios ?? { ser: [], saber: [], hacer: [] }
   const objetivo = area.objetivoAprendizaje || ''
+  const conPerfiles = formatoId === 'perfiles'
+  // Columnas y anchos salen de FORMATOS_PDC, la MISMA fuente que usa
+  // docxGenerator: asi la previa no puede quedarse con las columnas de un
+  // formato mientras el documento sale con las de otro.
+  const columnas = (FORMATOS_PDC[formatoId] ?? FORMATOS_PDC.periodos).columnas
+  const totalAncho = columnas.reduce((acc, c) => acc + c.ancho, 0)
 
   const renderCriterios = () => {
     const bloque = (titulo, items) =>
@@ -330,27 +515,20 @@ function TablaPrincipal({ area, general, incluirAdaptacion = true }) {
   }
 
   return (
-    <table className="w-full border-collapse text-[10px] table-fixed">
+    <table
+      className={`w-full border-collapse table-fixed ${legible ? 'text-[13px]' : 'text-[10px]'}`}
+    >
       <thead>
         <tr>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[14%]">
-            Objetivo de aprendizaje
-          </th>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[16%]">
-            Contenidos
-          </th>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[30%]">
-            Momentos del proceso formativo
-          </th>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[17%]">
-            Recursos
-          </th>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[6%]">
-            Períodos
-          </th>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[17%]">
-            Criterios de evaluación
-          </th>
+          {columnas.map((c) => (
+            <th
+              key={c.etiqueta}
+              style={{ width: `${(c.ancho / totalAncho) * 100}%` }}
+              className="border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1"
+            >
+              {c.etiqueta}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -359,28 +537,39 @@ function TablaPrincipal({ area, general, incluirAdaptacion = true }) {
           return (
             <tr key={i} className="align-top">
               {i === 0 && (
-                <td
-                  className="border border-slate-300 px-1.5 py-1.5 text-justify whitespace-pre-line"
-                  rowSpan={4}
-                >
-                  {objetivo}
+                <td className="border border-[#cbd5e1] px-1.5 py-1.5 text-justify" rowSpan={4}>
+                  <Celda texto={objetivo} />
                 </td>
               )}
-              <td className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line">
+              <td className="border border-[#cbd5e1] px-1.5 py-1.5 whitespace-pre-line">
                 <p className="font-bold italic">Semana {i + 1}</p>
-                {s.contenido}
+                <Celda texto={s.contenido} />
               </td>
-              <td className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line">
-                {s.momentos}
+              <td className="border border-[#cbd5e1] px-1.5 py-1.5">
+                <Celda texto={s.momentos} />
               </td>
-              <td className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line">
-                {s.recursos}
+              <td className="border border-[#cbd5e1] px-1.5 py-1.5">
+                <Celda texto={s.recursos} />
               </td>
-              <td className="border border-slate-300 px-1.5 py-1.5 text-center align-middle">
-                {s.periodos}
-              </td>
+              {/* Quinta columna: los periodos de cada semana (A) o el perfil
+                  de salida del ano (B), que se fusiona en las 4 semanas porque
+                  es del ano y no de la semana, igual que hace el .docx. */}
+              {conPerfiles ? (
+                i === 0 && (
+                  <td
+                    className="border border-[#cbd5e1] px-1.5 py-1.5 whitespace-pre-line"
+                    rowSpan={4}
+                  >
+                    <Celda texto={area.perfilSalida || ''} />
+                  </td>
+                )
+              ) : (
+                <td className="border border-[#cbd5e1] px-1.5 py-1.5 text-center align-middle">
+                  {s.periodos}
+                </td>
+              )}
               {i === 0 && (
-                <td className="border border-slate-300 px-1.5 py-1.5" rowSpan={4}>
+                <td className="border border-[#cbd5e1] px-1.5 py-1.5" rowSpan={4}>
                   {renderCriterios()}
                 </td>
               )}
@@ -390,7 +579,7 @@ function TablaPrincipal({ area, general, incluirAdaptacion = true }) {
         {incluirAdaptacion && (
           <tr>
             <td
-              className="border border-slate-300 bg-slate-100 px-1.5 py-1.5 font-semibold"
+              className="border border-[#cbd5e1] bg-[#f1f5f9] px-1.5 py-1.5 font-semibold"
               colSpan={6}
             >
               Adaptaciones curriculares:{' '}
@@ -441,19 +630,19 @@ function TablaGlobalizado({ semanas, campos = '', general }) {
     <table className="w-full border-collapse text-[10px] table-fixed mb-5">
       <thead>
         <tr>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[22%]">
+          <th className="border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1 w-[22%]">
             Campos y sus áreas de saberes y conocimientos
           </th>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[17%]">
+          <th className="border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1 w-[17%]">
             Perfiles de salida
           </th>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[32%]">
+          <th className="border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1 w-[32%]">
             Momentos del proceso formativo
           </th>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[14%]">
+          <th className="border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1 w-[14%]">
             Recursos
           </th>
-          <th className="border border-slate-300 bg-blue-900 text-white px-1.5 py-1 w-[15%]">
+          <th className="border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1 w-[15%]">
             Criterios de evaluación
           </th>
         </tr>
@@ -462,31 +651,28 @@ function TablaGlobalizado({ semanas, campos = '', general }) {
         {semanas.map((s, i) => (
           <tr key={i} className="align-top">
             {i === 0 && (
-              <td
-                className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line"
-                rowSpan={n}
-              >
+              <td className="border border-[#cbd5e1] px-1.5 py-1.5 whitespace-pre-line" rowSpan={n}>
                 {campos}
               </td>
             )}
-            <td className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line">
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5 whitespace-pre-line">
               {s.perfil}
             </td>
-            <td className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line">
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5 whitespace-pre-line">
               <p className="font-bold">
                 Semana {i + 1} · {s.rotulo}
               </p>
               {s.momentos}
             </td>
-            <td className="border border-slate-300 px-1.5 py-1.5 whitespace-pre-line">
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5 whitespace-pre-line">
               {s.recursos}
             </td>
-            <td className="border border-slate-300 px-1.5 py-1.5">{criteriosDe(s.criterios)}</td>
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5">{criteriosDe(s.criterios)}</td>
           </tr>
         ))}
         <tr>
           <td
-            className="border border-slate-300 bg-slate-100 px-1.5 py-1.5 font-semibold"
+            className="border border-[#cbd5e1] bg-[#f1f5f9] px-1.5 py-1.5 font-semibold"
             colSpan={5}
           >
             Adaptaciones curriculares:{' '}
