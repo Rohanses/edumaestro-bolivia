@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useCarga } from '../hooks/useCarga.js'
+import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
 import { formatoValido } from '../constants/formatosPDC.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
@@ -353,6 +355,23 @@ export default function NuevoPDC() {
     setBorradorRestaurado(false)
   }
 
+  // Perfiles de salida del catálogo, uno por área. Sólo se piden cuando el
+  // formato los va a usar: son ~900 caracteres por área y no hacen falta en A.
+  // Vienen a nivel de área (`grado` nulo en cat_perfiles_salida), así que no se
+  // consulta por grado.
+  const formatoActual = formatoValido(formatoSalida, datos.nivel)
+  const areasDelPdc = pdc.areas.map((a) => a.area).filter(Boolean)
+  const clavePerfiles =
+    formatoActual === 'perfiles' && areasDelPdc.length
+      ? `perfiles:${datos.nivel}:${areasDelPdc.join('|')}`
+      : null
+  const { data: perfilesPorArea } = useCarga(clavePerfiles, async () => {
+    const pares = await Promise.all(
+      areasDelPdc.map(async (area) => [area, await fetchPerfilSalida({ nivel: datos.nivel, area })]),
+    )
+    return Object.fromEntries(pares)
+  })
+
   // ── Conversión al formato esperado por docxGenerator (lib compartida) ──
   const aFormatoPDC = () => {
     const gradoDoc = datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : '')
@@ -366,7 +385,11 @@ export default function NuevoPDC() {
     }
     // El formato elegido manda: Inicial puede salir en la tabla globalizada (C,
     // su formato de siempre) o en la de 6 columnas como el resto de niveles.
-    const formatoElegido = formatoValido(formatoSalida, datos.nivel)
+    const formatoElegido = formatoActual
+    // Inicial los tiene en constantes y POR GRADO (perfilesInicial.js); Primaria
+    // y Secundaria en cat_perfiles_salida, a nivel de área.
+    const perfilDeArea = (area) =>
+      esInicial ? perfilDeSalida(area, datos.grado) : (perfilesPorArea?.[area] ?? '')
     if (esInicial && formatoElegido === 'globalizado') {
       // Inicial → tabla oficial de 5 columnas. Regla: 1 campo = 4 semanas (sus
       // temas); varios campos = 1 semana por campo. Reusa la selección normal.
@@ -419,12 +442,14 @@ export default function NuevoPDC() {
       objetivoAprendizaje: primera.objetivoAprendizaje,
       semanas: primera.semanas,
       criterios: primera.criterios,
-      areas: areasFormato, // nuevo: array completo
+      areas:
+        formatoElegido === 'perfiles'
+          ? areasFormato.map((a) => ({ ...a, perfilSalida: perfilDeArea(a.area) }))
+          : areasFormato,
       adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
       // Formato elegido: decide si la quinta columna trae períodos o perfiles.
       formato: formatoElegido,
-      perfilSalida:
-        formatoElegido === 'perfiles' ? perfilDeSalida(primera.area, datos.grado) : '',
+      perfilSalida: formatoElegido === 'perfiles' ? perfilDeArea(primera.area) : '',
     }
   }
 
@@ -937,7 +962,7 @@ export default function NuevoPDC() {
             : ''
         }
         onConfirmar={onDescargarDesdePrevia}
-        formato={formatoValido(formatoSalida, datos.nivel)}
+        formato={formatoActual}
         onFormato={setFormatoSalida}
       />
       <EvaluacionModal

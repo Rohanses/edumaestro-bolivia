@@ -16,7 +16,9 @@
  *                            objetivo. Queda para el final.
  *
  * `columnas` es la fuente de verdad de la miniatura: se dibuja desde aquí, así
- * que no puede desfasarse del documento como sí lo haría una imagen fija.
+ * que no puede desfasarse del documento como sí lo haría una imagen fija. Los
+ * `ancho` son los MISMOS twips que usa docxGenerator, para que la proporción
+ * de la miniatura sea la del papel y no una aproximación a ojo.
  */
 
 // El de siempre EN CADA NIVEL: Inicial pasó a la tabla globalizada en agosto y
@@ -37,12 +39,12 @@ export const FORMATOS_PDC = {
     nombre: 'Con períodos',
     resumen: 'El formato de siempre. La quinta columna dice cuántos períodos ocupa cada semana.',
     columnas: [
-      { etiqueta: 'Objetivo de aprendizaje', ancho: 14, fusionada: true },
-      { etiqueta: 'Contenidos', ancho: 16 },
-      { etiqueta: 'Momentos del proceso formativo', ancho: 31 },
-      { etiqueta: 'Recursos', ancho: 17 },
-      { etiqueta: 'Períodos', ancho: 6, destacada: true },
-      { etiqueta: 'Criterios de evaluación', ancho: 16 },
+      { etiqueta: 'Objetivo de aprendizaje', ancho: 1400, fusionada: true },
+      { etiqueta: 'Contenidos', ancho: 1600 },
+      { etiqueta: 'Momentos del proceso formativo', ancho: 3100 },
+      { etiqueta: 'Recursos', ancho: 1700 },
+      { etiqueta: 'Períodos', ancho: 600, destacada: true },
+      { etiqueta: 'Criterios de evaluación', ancho: 2066 },
     ],
     niveles: ['Inicial', 'Primaria', 'Secundaria'],
   },
@@ -54,17 +56,16 @@ export const FORMATOS_PDC = {
     resumen:
       'El mismo que A, pero en vez de los períodos muestra los perfiles de salida del año, tal como vienen en los Planes y Programas.',
     columnas: [
-      { etiqueta: 'Objetivo de aprendizaje', ancho: 14, fusionada: true },
-      { etiqueta: 'Contenidos', ancho: 16 },
-      { etiqueta: 'Momentos del proceso formativo', ancho: 28 },
-      { etiqueta: 'Recursos', ancho: 14 },
-      { etiqueta: 'Perfiles de salida', ancho: 12, destacada: true },
-      { etiqueta: 'Criterios de evaluación', ancho: 16 },
+      { etiqueta: 'Objetivo de aprendizaje', ancho: 1200, fusionada: true },
+      { etiqueta: 'Contenidos', ancho: 1500 },
+      { etiqueta: 'Momentos del proceso formativo', ancho: 2500 },
+      { etiqueta: 'Recursos', ancho: 1300 },
+      { etiqueta: 'Perfiles de salida', ancho: 2100, destacada: true, fusionada: true },
+      { etiqueta: 'Criterios de evaluación', ancho: 1866 },
     ],
-    // Sólo donde hay perfiles cargados. Primaria y Secundaria los tienen en los
-    // Planes y Programas 2023, pero el extractor de contenidos los descarta
-    // (los usa de borde entre columnas), así que faltan por extraer.
-    niveles: ['Inicial'],
+    // Inicial toma los perfiles de constants/perfilesInicial.js (por grado);
+    // Primaria y Secundaria de la tabla cat_perfiles_salida (por área).
+    niveles: ['Inicial', 'Primaria', 'Secundaria'],
   },
 
   globalizado: {
@@ -74,11 +75,11 @@ export const FORMATOS_PDC = {
     resumen:
       'Cinco columnas: la primera agrupa los campos y sus áreas en vez de repetir el objetivo. Una fila por semana.',
     columnas: [
-      { etiqueta: 'Campos y sus áreas de saberes', ancho: 22, fusionada: true },
-      { etiqueta: 'Perfiles de salida', ancho: 18 },
-      { etiqueta: 'Momentos del proceso formativo', ancho: 33 },
-      { etiqueta: 'Recursos', ancho: 16 },
-      { etiqueta: 'Criterios de evaluación', ancho: 11 },
+      { etiqueta: 'Campos y sus áreas de saberes', ancho: 2200, fusionada: true },
+      { etiqueta: 'Perfiles de salida', ancho: 1800 },
+      { etiqueta: 'Momentos del proceso formativo', ancho: 3300 },
+      { etiqueta: 'Recursos', ancho: 1600 },
+      { etiqueta: 'Criterios de evaluación', ancho: 1566 },
     ],
     niveles: ['Inicial'],
   },
