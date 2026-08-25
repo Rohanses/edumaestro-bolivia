@@ -41,7 +41,13 @@ python scripts/contenidos-oficiales/perfiles.py
 
 Escribe `perfiles_por_anio.json` y, con lo de Primaria, la migración
 `supabase/migrations/2026-08-25-perfiles-salida-por-anio-primaria.sql`, que se carga con
-`cargar.py` como todo lo demás. La de Secundaria **ya está aplicada y no se regenera**.
+`cargar.py` como todo lo demás.
+
+Secundaria **ya está cargada**, así que el script avisa si su texto sale distinto del de
+la corrida anterior en vez de dejarlo pasar: la migración del 24-08 es un
+`INSERT ... WHERE NOT EXISTS` y no aplicaría el cambio. Hace falta mirar los cambios uno a
+uno y, si procede, un `UPDATE` aparte —`2026-08-25-perfiles-secundaria-limpiar-lomo.sql`
+es uno de ésos—.
 
 El perfil no está maquetado igual en los dos niveles:
 
@@ -108,6 +114,11 @@ pertenece a la columna donde **empieza** (su `x0`), que es lo que hace `comun.li
   queda al pie de la página anterior. El año se deduce por orden dentro del área.
 - **El área se asigna por posición**, no por página: el epígrafe de la siguiente área suele
   aparecer *debajo* del último año de la anterior.
+- **El lomo va girado, y ésa es la forma de reconocerlo.** Filtrarlo por nombre
+  (`comun.LOMO`) no basta: como el texto va de canto, pdfplumber ordena sus letras por
+  posición y «avitcudorP» sale a veces como «avticudorP». Cuatro perfiles de Secundaria
+  se cargaron con esa palabra dentro del texto. `comun.lineas()` descarta ahora todo lo
+  que venga girado (`upright` falso); la lista de nombres se queda de red.
 - **Basura que se cuela**: el texto vertical del lomo, el número de página dentro del marco
   de la tabla —que sólo se quita si coincide con la página, porque hay títulos que terminan
   en número de verdad («…hasta el 100»)— y el *plan de lectura* al final de cada área.

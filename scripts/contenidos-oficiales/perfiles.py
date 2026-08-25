@@ -311,6 +311,11 @@ def _rejilla(filas, nivel):
 
 
 if __name__ == '__main__':
+    antes = intermedio('perfiles_por_anio.json')
+    previas = {(f['area'], f['grado']): f['texto']
+               for f in json.loads(antes.read_text(encoding='utf-8'))
+               if f['nivel'] == 'Secundaria'} if antes.exists() else {}
+
     todo = {}
     todo.update(de_secundaria())
     todo.update(de_primaria())
@@ -323,6 +328,18 @@ if __name__ == '__main__':
 
     intermedio('perfiles_por_anio.json').write_text(
         json.dumps(filas, ensure_ascii=False, indent=1), encoding='utf-8')
+
+    if previas:
+        movidas = [f"{f['area']} {f['grado']}" for f in filas
+                   if f['nivel'] == 'Secundaria'
+                   and previas.get((f['area'], f['grado']), f['texto']) != f['texto']]
+        if movidas:
+            # Secundaria ya está cargada. Si la copia del PDF que se tiene delante
+            # no es la de entonces, su texto cambia y el JSON deja de coincidir con
+            # lo que hay en la base: hay que mirar los cambios uno a uno y decidir,
+            # porque la migración de Secundaria es un INSERT y no los va a aplicar.
+            print(f'  ⚠ Secundaria: {len(movidas)} perfiles distintos de la corrida anterior')
+            print('    ', ', '.join(movidas[:8]))
 
     print(f'perfiles extraídos: {len(filas)}')
     for nivel in ('Primaria', 'Secundaria'):

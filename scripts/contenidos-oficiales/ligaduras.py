@@ -13,6 +13,12 @@ además se pierde (`ti` en «caracterís cas»), a veces sobrevive pegado a la
 izquierda («gráfi cos») o suelto («Iden fi ca»). Secundaria no lo sufre: su PDF
 usa otra fuente.
 
+**No todas las copias del PDF vienen así.** La descarga oficial de la DDE de
+Chuquisaca extrae limpio, y sobre ella `reparar()` no toca una coma. Eso está
+comprobado en `prueba_perfiles.py` con texto sano de verdad: el módulo sigue aquí
+porque la copia que se tenga delante puede ser la mala, y un texto ya limpio
+tiene que salir intacto pase por donde pase.
+
 No se puede reparar a ojo, porque el hueco de una ligadura perdida y el de un
 espacio de verdad se ven igual. Lo que los distingue es si al pegar los trozos
 —insertando la ligadura— sale una palabra que existe. De ahí el lexicón.
@@ -116,11 +122,20 @@ def lexicon():
 def _pegados(partes):
     """Todas las formas de pegar `partes` insertando una ligadura en cada junta.
 
-    Se prueba primero sin insertar nada («gráfi cos», donde el glifo sobrevivió)
-    y después con cada ligadura, que es el orden de lo más a lo menos seguro."""
+    Pegar SIN insertar nada sólo vale si el glifo sobrevivió y quedó al final de
+    lo de la izquierda («gráfi|cos», «fi|guras», «Identifi|ca»). Un hueco sin
+    rastro de ligadura es un espacio de verdad: sin esta condición bastaba con
+    que el corpus trajera la palabra pegada una vez para que «Abya Yala» se
+    volviera «AbyaYala».
+    """
     formas = [partes[0]]
     for p in partes[1:]:
-        formas = [f + lg + p for f in formas for lg in ('',) + LIGADURAS]
+        siguientes = []
+        for f in formas:
+            if f.lower().endswith(LIGADURAS):
+                siguientes.append(f + p)
+            siguientes += [f + lg + p for lg in LIGADURAS]
+        formas = siguientes
     return formas
 
 
