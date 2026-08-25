@@ -74,14 +74,13 @@ acción de FTP, y un encadenado que no se disparó.
 
 Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
 
-- **Perfiles de salida por año: falta CARGAR, nada más.** En la rama
-  `claude/perfiles-salida-primaria-b96z4s` (no en `main`) quedan dos migraciones generadas y
-  verificadas, pendientes de `cargar.py` —hace falta `SUPABASE_ACCESS_TOKEN`—:
-  `2026-08-25-perfiles-salida-por-anio-primaria.sql` (54 filas, la rejilla completa 9 áreas ×
-  6 años; hoy Primaria tiene 0 perfiles por año y la maestra de 1° ve el del egresado) y
-  `2026-08-25-perfiles-secundaria-limpiar-lomo.sql` (UPDATE de 7 filas; **4 perfiles de
-  Secundaria están cargados con «avticudorP» dentro del texto**, comprobado en la base). La
-  segunda tiene que ser UPDATE: la migración de origen es `INSERT ... WHERE NOT EXISTS`.
+- **Perfiles de salida por año: CARGADOS y verificados en la base (2026-08-25).** Las dos
+  migraciones del 25-08 ya se aplicaron con `cargar.py` (un lote cada una). Primaria pasó de 0
+  a **54 perfiles por año** —la rejilla completa, 9 áreas × 6 años, sin huecos ni duplicados—
+  y ya no queda ninguna fila con «avticudorP» ni con la «y» suelta que arrastraba el lomo. El
+  perfil por área sigue ahí como respaldo de `fetchPerfilSalida`. Que la limpieza de Secundaria
+  fuera un UPDATE no es capricho: la migración de origen es `INSERT ... WHERE NOT EXISTS` y
+  reejecutarla no habría tocado esas filas.
 - **El lomo del PDF va girado, y así se reconoce.** Filtrarlo por nombre no basta: pdfplumber
   ordena las letras giradas por posición y «avitcudorP» sale a veces «avticudorP». Por eso se
   colaron esas 4 filas. `comun.lineas()` descarta ahora todo lo que no venga derecho
