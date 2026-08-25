@@ -27,6 +27,63 @@ con las migraciones versionadas. La copia local de Primaria tiene diferencias de
 de línea respecto de la descarga usada originalmente, por lo que su migración ya aplicada no debe
 regenerarse automáticamente desde esa copia.
 
+## Perfiles de salida por año
+
+`perfiles.py` es un segundo lector sobre los mismos dos PDF. Saca el **perfil de salida
+de cada año**, que no es lo mismo que el que ya había en `cat_perfiles_salida`: aquél es
+el del **egresado del nivel** y, puesto en el PDC de un curso concreto, promete lo que ese
+curso no da.
+
+```sh
+pip install pdfplumber
+python scripts/contenidos-oficiales/perfiles.py
+```
+
+Escribe `perfiles_por_anio.json` y, con lo de Primaria, la migración
+`supabase/migrations/2026-08-25-perfiles-salida-por-anio-primaria.sql`, que se carga con
+`cargar.py` como todo lo demás. La de Secundaria **ya está aplicada y no se regenera**.
+
+El perfil no está maquetado igual en los dos niveles:
+
+- **Secundaria** — una franja a todo el ancho entre «PERFIL DE SALIDA DEL … AÑO» y el
+  «CONTENIDOS DEL … AÑO» que le sigue.
+- **Primaria** — la columna izquierda de la misma tabla de contenidos, sin rótulo propio:
+  el año sale de «4.x. Primer año de escolaridad» y el área del epígrafe «ÁREA DE SABERES
+  Y CONOCIMIENTOS: …».
+
+### Las dos trampas de Primaria
+
+- **Una página no es de un área sola.** El epígrafe de la siguiente aparece a media página,
+  debajo del último logro de la anterior — la misma trampa que ya está apuntada arriba para
+  los contenidos. Quedarse con la última marca y leer la página entera le colgaba a
+  «Matemática 1°» el perfil de Ciencias Naturales, y perdía diez de las 54 casillas, porque
+  el área que quedaba arriba no llegaba a guardarse nunca. Cada marca abre una franja y
+  cierra la de encima.
+- **La fuente no mapea las ligaduras.** `ti`, `fi`, `fl`… se componen en un solo glifo que
+  no llega a Unicode, así que el PDF entrega «Iden fi ca las caracterís cas». El glifo
+  **siempre parte la palabra**; a veces además se pierde. `ligaduras.py` la recompone
+  probando a insertar la ligadura y quedándose sólo con lo que da una palabra del lexicón
+  —que sale de los literales de las migraciones versionadas, castellano oficial del mismo
+  registro—. Lo que no reconoce lo **deja como está y lo delata** al final de la corrida:
+  en un documento normativo, un hueco es mejor que una palabra inventada. Cuando el corpus
+  no da para decidir (o la tilde se fue con el glifo: «coreogra a» → *coreografía*), va a
+  la tabla `REPARACIONES`, que es corta y revisable a propósito. Secundaria no pasa por
+  aquí: su PDF usa otra fuente y su extracción ya está cargada.
+
+### Cómo se comprueba sin el PDF delante
+
+```sh
+pip install pdfplumber reportlab
+python scripts/contenidos-oficiales/prueba_perfiles.py
+```
+
+Arma un PDF de mentira con la maqueta de Primaria —dos columnas y el epígrafe de la segunda
+área a media página— y comprueba que cada área se queda con lo suyo, que no se cuela ni la
+columna de contenidos ni la cabecera de la tabla, y que las ligaduras se reparan. Con el PDF
+oficial delante, lo que hay que mirar es la rejilla que imprime `perfiles.py`: **9 áreas × 6
+años, sin huecos** (en Primaria la norma no deja ninguno) y la lista de ligaduras sin
+resolver.
+
 ## Por qué no se lee el PDF como texto plano
 
 Los contenidos están en columnas y el texto plano las entremezcla línea a línea, así que
