@@ -24,6 +24,7 @@ import {
   planDiagnostico,
 } from './evaluacion.js'
 import { actividadesDePDC } from './actividadesEvaluativas.js'
+import { lineasConVineta } from './pdcFormato.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PARSER — convierte el texto crudo de Claude (formato === SECCIÓN ===)
@@ -125,11 +126,22 @@ const parrafo = (texto, { bold, italics, color, size, align } = {}) =>
     children: [run(texto, { bold, italics, color, size })],
   })
 
-// Texto multilínea → varios párrafos dentro de una celda
+// Texto multilínea → varios párrafos dentro de una celda.
+//
+// `vinetas`: cuando la celda trae una LISTA (recursos, momentos, varios temas),
+// cada elemento sale con «• ». Sin eso las líneas quedaban pegadas y la celda
+// parecía un párrafo corrido: no se distinguía un recurso del siguiente. La
+// regla de qué es lista y qué es párrafo vive en `lineasConVineta`, compartida
+// con la vista previa para que ambas partan el texto igual.
 const parrafosMulti = (texto, opts = {}) => {
+  const { vinetas, ...resto } = opts
+  if (vinetas) {
+    const lineas = lineasConVineta(texto)
+    return lineas.length ? lineas.map((l) => parrafo(l, resto)) : [parrafo('', resto)]
+  }
   const lineas = String(texto || '').split('\n')
-  if (lineas.length === 0) return [parrafo('', opts)]
-  return lineas.map((l) => parrafo(l, opts))
+  if (lineas.length === 0) return [parrafo('', resto)]
+  return lineas.map((l) => parrafo(l, resto))
 }
 
 const celda = ({ children, width, fill, colSpan, rowSpan, vAlign }) =>
@@ -170,22 +182,31 @@ const celdaEtiqueta = (texto, width) =>
 // ─────────────────────────────────────────────────────────────────────────────
 
 function tablaDatosReferenciales(d) {
+  // Director/a va DEBAJO de Unidad Educativa, y en todos los niveles: Secundaria
+  // no lo llevaba y su rejilla quedaba coja (4 datos a la izquierda, 3 a la
+  // derecha). El PDC se entrega firmado a la dirección en todos los niveles, así
+  // que la casilla hace falta siempre. Multigrado y Especial ya lo ubicaban así.
   const pares = [
     ['Distrito', d.distrito || ''],
     ['Unidad Educativa', d.unidad_educativa || ''],
+    ['Maestra/o', d.maestro || ''],
+    ['Director/a', d.director || ''],
   ]
-  if (d.nivel !== 'Secundaria') pares.push(['Director/a', d.director || ''])
   // En Inicial integrado esta casilla muestra el NIVEL (los campos van abajo, junto
   // al período); en el resto es el área única.
   const [etiquetaArea, valorArea] = d.esGlobalizado
     ? ['Nivel', 'Inicial en Familia Comunitaria']
     : ['Área', d.area || '']
   pares.push(
-    ['Maestra/o', d.maestro || ''],
     [etiquetaArea, valorArea],
     ['Grado y paralelo', d.grado || ''],
     ['Trimestre', d.trimestre ? `${d.trimestre}° Trimestre` : ''],
-    ['Carga horaria', d.periodos_semana ? `${d.periodos_semana} períodos/semana` : ''],
+    [
+      'Carga horaria',
+      d.carga_horaria_texto || d.periodos_semana
+        ? `${d.carga_horaria_texto || d.periodos_semana} períodos/semana`
+        : '',
+    ],
   )
 
   const filas = []
@@ -280,7 +301,7 @@ function tablaPrincipal(d) {
     if (i === 0) {
       celdas.push(
         celda({
-          children: parrafosMulti(d.objetivoAprendizaje || ''),
+          children: parrafosMulti(d.objetivoAprendizaje || '', { vinetas: true }),
           width: anchos[0],
           rowSpan: 4,
         }),
@@ -292,17 +313,23 @@ function tablaPrincipal(d) {
       celda({
         children: [
           parrafo(`Semana ${i + 1}`, { bold: true, italics: true }),
-          ...parrafosMulti(s.contenido, { italics: cursivaSemana }),
+          ...parrafosMulti(s.contenido, { italics: cursivaSemana, vinetas: true }),
         ],
         width: anchos[1],
       }),
     )
 
     celdas.push(
-      celda({ children: parrafosMulti(s.momentos, { italics: cursivaSemana }), width: anchos[2] }),
+      celda({
+        children: parrafosMulti(s.momentos, { italics: cursivaSemana, vinetas: true }),
+        width: anchos[2],
+      }),
     )
     celdas.push(
-      celda({ children: parrafosMulti(s.recursos, { italics: cursivaSemana }), width: anchos[3] }),
+      celda({
+        children: parrafosMulti(s.recursos, { italics: cursivaSemana, vinetas: true }),
+        width: anchos[3],
+      }),
     )
     if (conPerfiles) {
       // El perfil de salida es del AÑO, no de la semana: se fusiona igual que el
@@ -310,7 +337,7 @@ function tablaPrincipal(d) {
       if (i === 0) {
         celdas.push(
           celda({
-            children: parrafosMulti(d.perfilSalida || ''),
+            children: parrafosMulti(d.perfilSalida || '', { vinetas: true }),
             width: anchos[4],
             rowSpan: 4,
           }),
@@ -963,7 +990,11 @@ function tablaAutoevaluacion() {
 export async function generarYDescargarAutoevaluacion(datos) {
   const d = datos
   const hijos = [
-    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', { bold: true, size: 24, align: AlignmentType.CENTER }),
+    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
+      bold: true,
+      size: 24,
+      align: AlignmentType.CENTER,
+    }),
     parrafo('AUTOEVALUACIÓN DEL ESTUDIANTE', { bold: true, size: 22, align: AlignmentType.CENTER }),
     parrafo(
       d.nivel === 'Inicial'
@@ -1034,7 +1065,11 @@ export async function generarYDescargarDiagnostico(datos) {
   const plan = planDiagnostico(d)
   const cualitativa = d.nivel === 'Inicial'
   const hijos = [
-    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', { bold: true, size: 24, align: AlignmentType.CENTER }),
+    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
+      bold: true,
+      size: 24,
+      align: AlignmentType.CENTER,
+    }),
     parrafo('EVALUACIÓN DIAGNÓSTICA', { bold: true, size: 22, align: AlignmentType.CENTER }),
     parrafo('Evaluación de inicio de gestión', { size: 18, align: AlignmentType.CENTER }),
     parrafo(''),
@@ -1119,9 +1154,15 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
   const esCuadernillo = variante === 'estudiante'
 
   const hijos = [
-    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', { bold: true, size: 24, align: AlignmentType.CENTER }),
+    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
+      bold: true,
+      size: 24,
+      align: AlignmentType.CENTER,
+    }),
     parrafo(
-      esCuadernillo ? 'CUADERNILLO DE ACTIVIDADES DEL ESTUDIANTE' : 'ACTIVIDADES EVALUATIVAS · GUÍA DEL MAESTRO',
+      esCuadernillo
+        ? 'CUADERNILLO DE ACTIVIDADES DEL ESTUDIANTE'
+        : 'ACTIVIDADES EVALUATIVAS · GUÍA DEL MAESTRO',
       { bold: true, size: 22, align: AlignmentType.CENTER },
     ),
     parrafo(

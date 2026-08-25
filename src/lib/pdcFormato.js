@@ -39,17 +39,47 @@ export function momentosDeSecuencia(sec) {
   })).filter((m) => m.texto)
 }
 
+/**
+ * Parte un texto multilinea en las lineas que lo componen, con vineta.
+ *
+ * POR QUE: en las celdas del PDC —recursos, momentos, contenidos— van varios
+ * elementos separados por saltos de linea, y sin marca quedaban pegados: la
+ * celda parecia un parrafo corrido y no se distinguia un recurso del siguiente.
+ *
+ * Una sola linea NO lleva vineta: un objetivo de aprendizaje es un parrafo, y
+ * una vineta suelta ahi solo estorba. La lista empieza a partir de dos.
+ *
+ * Vive aqui, y no en el generador o en la vista previa, porque las dos tienen
+ * que partir el texto IGUAL: lo que el maestro ve tiene que ser lo que imprime.
+ */
+export function lineasConVineta(texto) {
+  const lineas = String(texto ?? '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+  if (lineas.length < 2) return lineas
+  // Los perfiles de salida ya vienen viñeteados del catalogo: no se duplica.
+  return lineas.map((l) => (/^[•\-–]/.test(l) ? l : `• ${l}`))
+}
+
 export function semanaAFormato(s) {
+  // El tema elegido es un dato que el maestro YA dio: sale aunque el plan no
+  // esté armado todavía. Antes, sin `secuencia` se devolvía todo vacío, así que
+  // quien elegía sus temas y abría la vista previa la veía en blanco y no tenía
+  // cómo saber que le faltaba pulsar «Arma el plan».
+  const contenido = s?.contenido?.titulo
+    ? `${s.contenido.titulo}${s.contenido.descripcion ? `\n${s.contenido.descripcion}` : ''}`
+    : ''
   const sec = s?.secuencia
-  if (!sec) return { contenido: '', momentos: '', recursos: '', periodos: '' }
+  if (!sec) {
+    return { contenido, momentos: '', recursos: '', periodos: String(s?.periodos ?? '') }
+  }
   const recursos = recursosDeSemana(sec).map(formatearRecurso).join('\n')
   const momentos = momentosDeSecuencia(sec)
     .map((m) => m.texto)
     .join('\n\n')
   return {
-    contenido: s.contenido?.titulo
-      ? `${s.contenido.titulo}${s.contenido.descripcion ? `\n${s.contenido.descripcion}` : ''}`
-      : '',
+    contenido,
     momentos,
     recursos,
     periodos: String(s.periodos ?? sec.duracion_periodos ?? ''),
@@ -67,9 +97,7 @@ export function semanaAFormato(s) {
  * en la autoevaluación.
  */
 export const cupoCriterios = (periodosSemana) =>
-  Number(periodosSemana) >= 4
-    ? { SER: 2, SABER: 3, HACER: 3 }
-    : { SER: 2, SABER: 2, HACER: 2 }
+  Number(periodosSemana) >= 4 ? { SER: 2, SABER: 3, HACER: 3 } : { SER: 2, SABER: 2, HACER: 2 }
 
 const clave = (texto) =>
   String(texto)
@@ -121,5 +149,10 @@ export function areaAFormato(areaObj, { nivel, grado, periodosSemana } = {}) {
     objetivoHolistico: areaObj.objetivoHolistico?.trim() ?? '',
     semanas,
     criterios: criteriosDeArea(areaObj, periodos),
+    // La carga con la que se resolvieron los periodos de cada semana. Se expone
+    // porque la fila «Carga horaria» de los datos referenciales mostraba el
+    // valor GLOBAL del formulario (4 por defecto) mientras las semanas traian la
+    // carga oficial del area (6): el mismo documento se contradecia a si mismo.
+    periodos,
   }
 }
