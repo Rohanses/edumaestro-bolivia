@@ -1,0 +1,230 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, render, screen } from '../test/domTesting.js'
+import VistaPreviaPDC from './VistaPreviaPDC.jsx'
+
+// La regla que fija este archivo: la vista previa tiene que dibujar EL FORMATO
+// ELEGIDO. Hasta ahora dibujaba siempre la columna «Períodos», así que quien
+// pedía el formato B veía una previa que no era el documento que descargaba —y
+// estos documentos se entregan firmados a la dirección—.
+
+afterEach(() => {
+  cleanup()
+  document.body.style.overflow = ''
+})
+
+const semana = (n) => ({
+  contenido: `Tema ${n}`,
+  momentos: `Práctica, teoría, valoración y producción de la semana ${n}`,
+  recursos: 'Aguayo, textos del Ministerio',
+  periodos: '4',
+})
+
+const PERFIL = '• Identifica las Leyes de Exvinculación y su efecto en las comunidades'
+
+const areaBase = {
+  area: 'Ciencias Sociales',
+  objetivoAprendizaje: 'Analizamos la historia comunitaria',
+  objetivoHolistico: 'Asumimos principios comunitarios',
+  semanas: [semana(1), semana(2), semana(3), semana(4)],
+  criterios: { ser: ['Respeta a sus pares'], saber: ['Explica el proceso'], hacer: ['Elabora'] },
+  perfilSalida: PERFIL,
+}
+
+const datosCon = (formato, areas = [areaBase]) => ({
+  nivel: 'Primaria',
+  grado: '3°',
+  trimestre: 1,
+  num_pdc: 1,
+  periodos_semana: 4,
+  formato,
+  objetivoHolistico: 'Asumimos principios comunitarios',
+  areas,
+  adaptaciones: { general: '', significativas: [] },
+})
+
+describe('VistaPreviaPDC — la quinta columna sigue al formato elegido', () => {
+  it('formato A (períodos): encabezado «Períodos» y los períodos de cada semana', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(screen.queryByText('Períodos')).toBeTruthy()
+    expect(screen.queryByText('Perfiles de salida')).toBeNull()
+    expect(screen.queryByText(PERFIL)).toBeNull()
+  })
+
+  it('formato B (perfiles): encabezado «Perfiles de salida» y el perfil del año', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('perfiles')}
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(screen.queryByText('Perfiles de salida')).toBeTruthy()
+    expect(screen.queryByText('Períodos')).toBeNull()
+    expect(screen.queryByText(PERFIL)).toBeTruthy()
+  })
+
+  it('el perfil va UNA vez por área, fusionado, y no repetido en las 4 semanas', () => {
+    const { container } = render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('perfiles')}
+        onConfirmar={() => {}}
+      />,
+    )
+    const celdas = [...container.querySelectorAll('td')].filter(
+      (td) => td.textContent.trim() === PERFIL,
+    )
+    expect(celdas).toHaveLength(1)
+    expect(celdas[0].getAttribute('rowspan')).toBe('4')
+  })
+
+  it('sin formato en los datos usa el del prop, y si tampoco hay, el del nivel', () => {
+    const { datos } = { datos: datosCon(undefined) }
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datos}
+        formato="perfiles"
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(screen.queryByText('Perfiles de salida')).toBeTruthy()
+  })
+
+  it('el formato se muestra rotulado para que no haya que adivinarlo', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('perfiles')}
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(screen.queryByText(/Formato B/)).toBeTruthy()
+  })
+})
+
+describe('VistaPreviaPDC — navegación', () => {
+  const dos = [areaBase, { ...areaBase, area: 'Matemática' }]
+
+  it('con varias áreas ofrece un salto por área', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos', dos)}
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Ciencias Sociales' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Matemática' })).toBeTruthy()
+  })
+
+  it('con una sola área no hay saltos que ofrecer', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Ciencias Sociales' })).toBeNull()
+  })
+})
+
+describe('VistaPreviaPDC — plan sin armar', () => {
+  // El síntoma que trajo esto: se eligen los temas, se abre la previa y la tabla
+  // sale en blanco. Sin explicación, parece que la vista previa está rota.
+  const semanaSoloTema = { contenido: 'Tema 1', momentos: '', recursos: '', periodos: '' }
+  const areaSinArmar = { ...areaBase, semanas: [semanaSoloTema, semanaSoloTema] }
+
+  it('avisa cuando hay temas elegidos pero ningún momento', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('perfiles', [areaSinArmar])}
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(screen.queryByText(/el plan aún no está armado/)).toBeTruthy()
+  })
+
+  it('no avisa cuando el plan sí está armado', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('perfiles')}
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(screen.queryByText(/el plan aún no está armado/)).toBeNull()
+  })
+
+  it('los temas elegidos se ven aunque falten los momentos', () => {
+    const { container } = render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('perfiles', [areaSinArmar])}
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(container.textContent).toContain('Tema 1')
+  })
+})
+
+describe('VistaPreviaPDC — datos referenciales', () => {
+  // La rejilla quedaba con 4 datos a la izquierda y 3 a la derecha en
+  // Secundaria, que era el unico nivel sin Director/a.
+  const conDirector = (nivel) => ({
+    ...datosCon('periodos'),
+    nivel,
+    director: 'Prof. Juana Mamani',
+    maestro: 'Prof. Carlos Quispe',
+  })
+
+  for (const nivel of ['Inicial', 'Primaria', 'Secundaria']) {
+    it(`${nivel} lleva Director/a`, () => {
+      render(
+        <VistaPreviaPDC
+          open
+          onClose={() => {}}
+          datos={conDirector(nivel)}
+          onConfirmar={() => {}}
+        />,
+      )
+      expect(screen.queryByText('Director/a')).toBeTruthy()
+      expect(screen.queryByText('Prof. Juana Mamani')).toBeTruthy()
+    })
+  }
+
+  it('las filas de datos van completas: cuatro etiquetas a cada lado', () => {
+    const { container } = render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={conDirector('Secundaria')}
+        onConfirmar={() => {}}
+      />,
+    )
+    // Las cuatro primeras filas son pares etiqueta/valor a dos columnas.
+    const filas = [...container.querySelectorAll('table')][0].querySelectorAll('tr')
+    for (const fila of [...filas].slice(0, 4)) {
+      expect(fila.children).toHaveLength(4)
+    }
+  })
+})

@@ -53,6 +53,17 @@ export const GUIA_PDC = [
     colocacion: 'top',
   },
   {
+    // El formato se elige aquí desde que dejó de preguntarse en la vista previa:
+    // si el tour no lo nombra, la maestra nueva lo pasa de largo y descubre al
+    // final que su dirección distrital pedía la otra tabla.
+    id: 'formato',
+    target: '[data-tour="formato"]',
+    titulo: '4. El formato del documento',
+    cuerpo:
+      'Elige con qué tabla quieres tu PDC: cada dibujo muestra las columnas que tendrá el documento. Si tu dirección distrital te pide los perfiles de salida en vez de los períodos, es aquí donde se cambia.',
+    colocacion: 'top',
+  },
+  {
     id: 'continuar',
     target: '[data-tour="continuar"]',
     titulo: 'Pasa al editor',
@@ -64,7 +75,7 @@ export const GUIA_PDC = [
   {
     id: 'temas',
     target: '#sec-temas',
-    titulo: '4. Tus materias y sus temas',
+    titulo: '5. Tus materias y sus temas',
     cuerpo:
       'Aquí están las materias que elegiste, cada una con los temas que sugiere el catálogo para este trimestre. Toca una materia para abrirla y marca de 1 a 4 temas: son la base con la que la app armará el plan.',
     colocacion: 'bottom',
@@ -72,7 +83,7 @@ export const GUIA_PDC = [
   {
     id: 'autocompletar',
     target: '[data-tour="autocompletar"]',
-    titulo: '5. Arma el plan ✨ (¡el paso clave!)',
+    titulo: '6. Arma el plan ✨ (¡el paso clave!)',
     cuerpo:
       'Este es el botón más importante: pulsa «Armar mi plan automáticamente» y la app llena el objetivo y las 4 semanas de TODAS tus materias según la carga horaria. Luego puedes revisar y ajustar lo que quieras.',
     colocacion: 'top',
@@ -82,7 +93,7 @@ export const GUIA_PDC = [
   {
     id: 'objetivo',
     target: '#sec-objetivo',
-    titulo: '6. Objetivo de aprendizaje',
+    titulo: '7. Objetivo de aprendizaje',
     cuerpo:
       'Revisa o elige el objetivo. Es lo único obligatorio para poder descargar: si falta, la app te avisará antes de bajar el documento.',
     colocacion: 'top',
@@ -92,7 +103,7 @@ export const GUIA_PDC = [
   {
     id: 'semanas',
     target: '#sec-semanas',
-    titulo: '7. Tu plan, semana a semana',
+    titulo: '8. Tu plan, semana a semana',
     cuerpo:
       'Aquí ves el desarrollo por semanas con su contenido y secuencia didáctica. Puedes ajustar cualquier celda si quieres personalizarlo.',
     colocacion: 'top',
@@ -100,7 +111,7 @@ export const GUIA_PDC = [
   {
     id: 'vista-previa',
     target: '[data-tour="vista-previa"]',
-    titulo: '8. Vista previa y descarga',
+    titulo: '9. Vista previa y descarga',
     cuerpo:
       'Cuando estés conforme, abre la «Vista previa» para revisarlo y descargar tu PDC en Word. ¡Y ese es tu primer PDC listo! 🎉',
     colocacion: 'top',
