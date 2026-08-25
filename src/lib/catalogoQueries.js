@@ -46,20 +46,33 @@ export async function fetchObjetivoHolistico({ nivel, area, grado, trimestre }) 
 }
 
 /**
- * Perfil de salida del contexto. `grado=null` devuelve el perfil DE NIVEL (por
- * área, aplica a todos los años); un grado concreto, el perfil por año. Devuelve
- * el texto o null si el catálogo aún no lo tiene.
+ * Perfil de salida del contexto, PREFIRIENDO el del año.
+ *
+ * La tabla guarda dos cosas: el perfil por área (`grado` nulo), que es el del
+ * egresado del nivel, y el de cada año. En el PDC de un curso concreto hay que
+ * imprimir el del año: el de área de Matemática de Secundaria menciona
+ * trigonometría y matemática financiera, y en 1° se ven números enteros y
+ * proporciones — poner ese texto en el documento que el maestro entrega a su
+ * dirección es decir algo falso.
+ *
+ * Se cae al de área cuando el año no está, que no es un fallo sino el caso
+ * normal en las áreas que no existen todos los años (Física y Química empiezan
+ * en 3°, Técnica Tecnológica General no pasa de 3°). Con `grado=null` se pide
+ * directamente el de área.
  */
 export async function fetchPerfilSalida({ nivel, area, grado = null }) {
   await authReady
-  let q = supabase.from('cat_perfiles_salida').select('texto').eq('nivel', nivel).eq('area', area)
-  q = grado == null ? q.is('grado', null) : q.eq('grado', grado)
-  const { data, error } = await q.maybeSingle()
-  if (error) {
-    console.warn('Perfil de salida no disponible:', error.message)
-    return null
+  const pedir = async (g) => {
+    let q = supabase.from('cat_perfiles_salida').select('texto').eq('nivel', nivel).eq('area', area)
+    q = g == null ? q.is('grado', null) : q.eq('grado', g)
+    const { data, error } = await q.maybeSingle()
+    if (error) {
+      console.warn('Perfil de salida no disponible:', error.message)
+      return null
+    }
+    return data?.texto ?? null
   }
-  return data?.texto ?? null
+  return (grado != null && (await pedir(grado))) || pedir(null)
 }
 
 /**

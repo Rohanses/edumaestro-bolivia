@@ -363,11 +363,16 @@ export default function NuevoPDC() {
   const areasDelPdc = pdc.areas.map((a) => a.area).filter(Boolean)
   const clavePerfiles =
     formatoActual === 'perfiles' && areasDelPdc.length
-      ? `perfiles:${datos.nivel}:${areasDelPdc.join('|')}`
+      ? // El grado va en la clave: el perfil es POR AÑO, y sin él 1° y 6°
+        // compartirían el que se hubiera cargado primero.
+        `perfiles:${datos.nivel}:${datos.grado}:${areasDelPdc.join('|')}`
       : null
   const { data: perfilesPorArea } = useCarga(clavePerfiles, async () => {
     const pares = await Promise.all(
-      areasDelPdc.map(async (area) => [area, await fetchPerfilSalida({ nivel: datos.nivel, area })]),
+      areasDelPdc.map(async (area) => [
+        area,
+        await fetchPerfilSalida({ nivel: datos.nivel, area, grado: datos.grado }),
+      ]),
     )
     return Object.fromEntries(pares)
   })
