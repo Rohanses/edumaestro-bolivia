@@ -74,6 +74,18 @@ acción de FTP, y un encadenado que no se disparó.
 
 Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
 
+- **Perfiles de salida por año: falta CARGAR, nada más.** En la rama
+  `claude/perfiles-salida-primaria-b96z4s` (no en `main`) quedan dos migraciones generadas y
+  verificadas, pendientes de `cargar.py` —hace falta `SUPABASE_ACCESS_TOKEN`—:
+  `2026-08-25-perfiles-salida-por-anio-primaria.sql` (54 filas, la rejilla completa 9 áreas ×
+  6 años; hoy Primaria tiene 0 perfiles por año y la maestra de 1° ve el del egresado) y
+  `2026-08-25-perfiles-secundaria-limpiar-lomo.sql` (UPDATE de 7 filas; **4 perfiles de
+  Secundaria están cargados con «avticudorP» dentro del texto**, comprobado en la base). La
+  segunda tiene que ser UPDATE: la migración de origen es `INSERT ... WHERE NOT EXISTS`.
+- **El lomo del PDF va girado, y así se reconoce.** Filtrarlo por nombre no basta: pdfplumber
+  ordena las letras giradas por posición y «avitcudorP» sale a veces «avticudorP». Por eso se
+  colaron esas 4 filas. `comun.lineas()` descarta ahora todo lo que no venga derecho
+  (`upright`); A/B sobre el mismo PDF: la extracción de contenidos sale con hash idéntico.
 - **E2E en rojo** desde antes de la gestión actual de cambios: falla en
   `e2e/flujo-critico.spec.js:89`, esperando los temas del catálogo (2 de 3 pruebas). No lo
   causaron los cambios recientes, pero es la red de seguridad del flujo crítico.
