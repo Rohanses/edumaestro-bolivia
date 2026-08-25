@@ -87,12 +87,17 @@ def partir(ruta):
     if ini is None or fin is None:
         raise SystemExit(f'{ruta}: no encontré el bloque VALUES')
 
-    # La cabecera arranca en el INSERT, no en el comentario del principio:
-    # los comentarios no hacen falta y sólo engordan cada petición.
+    # La cabecera arranca en la sentencia, no en el comentario del principio: los
+    # comentarios no hacen falta y sólo engordan cada petición. Vale UPDATE además
+    # de INSERT porque una migración correctiva sobre filas ya cargadas no puede
+    # ser un INSERT (el de origen lleva WHERE NOT EXISTS y no las tocaría).
+    cabecera = None
     for i in range(ini, -1, -1):
-        if lineas[i].startswith('INSERT INTO'):
+        if lineas[i].startswith(('INSERT INTO', 'UPDATE ')):
             cabecera = '\n'.join(lineas[i:ini + 1])
             break
+    if cabecera is None:
+        raise SystemExit(f'{ruta}: el bloque VALUES no cuelga de un INSERT ni de un UPDATE')
 
     pie = '\n'.join(lineas[fin:])
     filas = lineas[ini + 1:fin]

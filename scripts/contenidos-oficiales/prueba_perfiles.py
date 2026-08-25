@@ -101,6 +101,17 @@ SIN_FUNDIR = (
 )
 
 
+#: Texto que ya está bien y no se puede tocar. Es la comprobación que descubrió
+#: que «Abya Yala» acababa en «AbyaYala»: basta con que el corpus traiga la
+#: palabra pegada una vez para que un espacio de verdad parezca una ligadura.
+#: Secundaria no pasa por `reparar()`, pero su texto sirve de patrón de lo sano.
+LIMPIAS = (
+    'Expresa su espiritualidad a partir de las grandes civilizaciones del Abya Yala',
+    'Demuestra expresión psicomotora y cognitiva, a través de la conceptualización',
+    'Resuelve problemas de adición y sustracción de números naturales',
+)
+
+
 def prueba_ligaduras():
     """Las ligaduras, sobre el texto real, sin necesidad de abrir ningún PDF."""
     fallos = []
@@ -108,6 +119,10 @@ def prueba_ligaduras():
         salio = reparar(roto)
         if salio != sano:
             fallos.append(f'«{roto}» → «{salio}», se esperaba «{sano}»')
+    for texto in LIMPIAS:
+        salio = reparar(texto)
+        if salio != texto:
+            fallos.append(f'texto sano alterado: «{texto}» → «{salio}»')
     for texto, sano in SIN_FUNDIR:
         salio = reparar(texto)
         if salio != sano:

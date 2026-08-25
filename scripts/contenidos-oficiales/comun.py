@@ -23,12 +23,20 @@ AREA_PRIM = {
 }
 
 
+#: El lomo del PDF («Educación Primaria Comunitaria Vocacional» de canto) cae
+#: dentro del marco de la tabla. Se filtraba por nombre, pero la lista no basta:
+#: el texto va girado y pdfplumber ordena sus letras por posición, así que
+#: «avitcudorP» sale a veces como «avticudorP» y se colaba —hay cuatro perfiles
+#: de Secundaria ya cargados que lo llevan impreso—. Lo que no falla es que va
+#: girado: `upright` es False. La lista se queda de red por si alguna palabra del
+#: lomo llegara derecha.
 LOMO = {'nóicacudE','airamirP','airatinumoC','lanoicacoV','airadnuceS','avitcudorP',
         'senalP','samargorP','oidutsE'}
 
 def lineas(page, xa, xb, y0, y1):
     palabras = [w for w in page.extract_words()
-                if xa <= w['x0'] < xb and y0 <= w['top'] < y1 and w['text'] not in LOMO]
+                if xa <= w['x0'] < xb and y0 <= w['top'] < y1
+                and w['upright'] and w['text'] not in LOMO]
     palabras.sort(key=lambda w: (round(w['top'] / 4), w['x0']))
     fuera, actual, tope = [], [], None
     for w in palabras:
