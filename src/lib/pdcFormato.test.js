@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { areaAFormato, criteriosDeArea, cupoCriterios, semanaAFormato } from './pdcFormato.js'
+import {
+  areaAFormato,
+  criteriosDeArea,
+  cupoCriterios,
+  lineasConVineta,
+  semanaAFormato,
+} from './pdcFormato.js'
 
 // pdcFormato sólo depende de coherenciaPDC (funciones puras): nada de Supabase,
 // así que el test no arrastra el cliente ni necesita WebSocket en Node 20.
@@ -47,7 +53,23 @@ describe('semanaAFormato — columna Recursos', () => {
     expect(recursos).toBe('Balones')
   })
 
-  it('devuelve la semana vacía cuando no hay secuencia', () => {
+  it('conserva el TEMA elegido aunque el plan no esté armado (sin secuencia)', () => {
+    // El maestro elige sus temas y recién después pulsa «Arma el plan». Si entre
+    // medias abre la vista previa, tiene que ver sus temas: antes se devolvía
+    // todo vacío y la previa salía en blanco, como si estuviera rota.
+    const sinArmar = {
+      contenido: { titulo: 'Las Leyes de Exvinculación', descripcion: 'Tierras comunitarias' },
+      periodos: 4,
+    }
+    expect(semanaAFormato(sinArmar)).toEqual({
+      contenido: 'Las Leyes de Exvinculación\nTierras comunitarias',
+      momentos: '',
+      recursos: '',
+      periodos: '4',
+    })
+  })
+
+  it('devuelve la semana vacía cuando no hay secuencia NI tema', () => {
     expect(semanaAFormato({ contenido: null })).toEqual({
       contenido: '',
       momentos: '',
@@ -94,8 +116,14 @@ describe('areaAFormato', () => {
 
   it('un área de 2 h/semana lleva menos criterios que una de 11', () => {
     const semanas = cuatroSemanas()
-    const corta = areaAFormato({ area: 'Educación Musical', semanas }, { nivel: 'Primaria', grado: '1°' })
-    const larga = areaAFormato({ area: 'Comunicación y Lenguajes', semanas }, { nivel: 'Primaria', grado: '1°' })
+    const corta = areaAFormato(
+      { area: 'Educación Musical', semanas },
+      { nivel: 'Primaria', grado: '1°' },
+    )
+    const larga = areaAFormato(
+      { area: 'Comunicación y Lenguajes', semanas },
+      { nivel: 'Primaria', grado: '1°' },
+    )
     expect(corta.criterios.saber.length).toBeLessThan(larga.criterios.saber.length)
   })
 })
@@ -187,5 +215,34 @@ describe('cupoCriterios', () => {
         expect(cupo[dim], `${dim} con ${p} períodos`).toBeGreaterThanOrEqual(2)
       }
     }
+  })
+})
+
+describe('lineasConVineta — separación en las celdas', () => {
+  it('viñetea cada elemento cuando hay varios', () => {
+    expect(lineasConVineta(['Cinta métrica', 'Papelógrafos'].join('\n'))).toEqual([
+      '• Cinta métrica',
+      '• Papelógrafos',
+    ])
+  })
+
+  it('un solo elemento va sin viñeta: es un párrafo, no una lista', () => {
+    expect(lineasConVineta('Analizamos la historia comunitaria')).toEqual([
+      'Analizamos la historia comunitaria',
+    ])
+  })
+
+  it('no duplica la viñeta de los perfiles, que ya vienen marcados del catálogo', () => {
+    const perfil = ['• Identifica las Leyes', '• Explica los procesos'].join('\n')
+    expect(lineasConVineta(perfil)).toEqual(['• Identifica las Leyes', '• Explica los procesos'])
+  })
+
+  it('descarta las líneas en blanco que dejan los dobles saltos', () => {
+    expect(lineasConVineta('Uno\n\nDos')).toEqual(['• Uno', '• Dos'])
+  })
+
+  it('sin texto no devuelve nada', () => {
+    expect(lineasConVineta('')).toEqual([])
+    expect(lineasConVineta(null)).toEqual([])
   })
 })
