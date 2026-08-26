@@ -346,7 +346,17 @@ function documentoAulaTaller(d, areas) {
     ['Valoración', 'Aprendizaje basado en el pensamiento', dim('HACER', c.hacer)],
     ['Producción', 'Trabajo comunitario productivo', dim('DECIDIR', c.decidir)],
   ]
-  const textoMomento = (i) => String(sem[i]?.momentos || '').split(SALTO_DOBLE)[i] || ''
+  // Los cuatro momentos son del MISMO modulo, no de semanas distintas: antes se
+  // tomaba «el momento i de la semana i» y con un solo modulo elegido solo se
+  // llenaba la primera fila.
+  //
+  // Y el orden NO coincide: el catalogo los guarda Practica · Teoria ·
+  // PRODUCCION · Valoracion (MOMENTOS_SECUENCIA), mientras que el documento del
+  // centro va Practica · Teoria · VALORACION · Produccion. Sin este mapeo, la
+  // fila de Valoracion mostraba el texto de Produccion.
+  const delModulo = String(sem[0]?.momentos || '').split(SALTO_DOBLE)
+  const ORDEN_DOC = [0, 1, 3, 2]
+  const textoMomento = (i) => delModulo[ORDEN_DOC[i]] || ''
 
   const filas = [
     new TableRow({

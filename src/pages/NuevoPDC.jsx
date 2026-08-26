@@ -394,6 +394,42 @@ export default function NuevoPDC() {
     return Object.fromEntries(pares)
   })
 
+  const MESES = [
+    'ENERO',
+    'FEBRERO',
+    'MARZO',
+    'ABRIL',
+    'MAYO',
+    'JUNIO',
+    'JULIO',
+    'AGOSTO',
+    'SEPTIEMBRE',
+    'OCTUBRE',
+    'NOVIEMBRE',
+    'DICIEMBRE',
+  ]
+
+  /** El mes de una fecha ISO, en mayúsculas, como lo escribe el documento del CEA. */
+  function mesDe(fecha) {
+    const m = /^(\d{4})-(\d{2})/.exec(String(fecha || ''))
+    return m ? MESES[Number(m[2]) - 1] || '' : ''
+  }
+
+  /**
+   * El momento de PRODUCCIÓN del plan, que describe lo que el participante
+   * produce. Es lo que el documento de un CEA pone en la columna «Producto».
+   * El catálogo los guarda en el orden Práctica · Teoría · Producción · Valoración.
+   */
+  function produccionDelPlan(areas) {
+    for (const a of areas ?? []) {
+      for (const s of a.semanas ?? []) {
+        const partes = String(s?.momentos || '').split(String.fromCharCode(10, 10))
+        if (partes[2]?.trim()) return partes[2].trim()
+      }
+    }
+    return ''
+  }
+
   // ── Conversión al formato esperado por docxGenerator (lib compartida) ──
   const aFormatoPDC = () => {
     const gradoDoc = datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : '')
@@ -475,8 +511,16 @@ export default function NuevoPDC() {
       objetivoHolisticoAnual: datos.objetivo_holistico_anual || '',
       actividadesPSP: datos.actividades_psp || '',
       temaGenerador: datos.tema_generador || '',
-      productoModulo: datos.producto_modulo || '',
-      tiempoModulo: datos.tiempo_modulo || '',
+      // Producto y Tiempo se DERIVAN cuando el facilitador no los escribe, para
+      // que la planificación no salga con columnas en blanco:
+      //   · el producto del módulo es lo que describe el momento de PRODUCCIÓN
+      //     («elaboramos el recetario…»), que es exactamente lo que el documento
+      //     del centro pone en esa columna;
+      //   · el tiempo es el mes en que arranca el módulo, como en el ejemplo
+      //     («FEBRERO»).
+      // Lo que escriba el maestro manda siempre.
+      productoModulo: datos.producto_modulo || produccionDelPlan(areasFormato),
+      tiempoModulo: datos.tiempo_modulo || mesDe(datos.fecha_inicio),
       semestreTexto: datos.semestre || '',
       moduloTexto: datos.modulo_numero || '',
       // Carga horaria REAL: la de las áreas del plan, no la global del
