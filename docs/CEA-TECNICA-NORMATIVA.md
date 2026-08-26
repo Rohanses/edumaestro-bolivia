@@ -113,6 +113,30 @@ La formación técnica se planifica con la tabla de seis columnas que usan los c
 Comprobado contra una planificación modular real de un CEA. Meterle a la técnica los diez
 componentes de la humanística sería inventar un instrumento que nadie pide.
 
+## 7 bis. Los dos formatos que circulan, y qué respalda a cada uno
+
+La app ofrece dos plantillas para CEA técnico. No es indecisión: es que las dos circulan y
+ninguna deroga a la otra.
+
+| | Origen | Año | Columnas |
+|---|---|---|---|
+| **Modular** | Planificación real de un CEA en ejercicio | 2026 | Unidad temática · Contenidos mínimos · Metodología · Recursos · Tiempo · Evaluación |
+| **Semestral por módulos** | [Guía Metodológica del Viceministerio](https://www.minedu.gob.bo/files/publicaciones/veaye/GUIA-PLANIFICACION-ALTERNATIVA.pdf), p. 33 | **2018** | Campos de saberes · Tema generador · Módulo y temas · Objetivo holístico del módulo · **Producto** |
+
+**Cuidado con llamar «oficial» a la segunda.** Se comprobó que:
+
+- La Guía es de **2018** y se declara a sí misma «Documento de trabajo».
+- Los **Lineamientos EPJA 2023** describen los componentes del módulo pero **no traen plantilla
+  tabulada**.
+- Los **Planes y Programas Técnicos 2023** traen caracterización, objetivos por nivel y módulos,
+  pero **tampoco traen plantilla**.
+- La **RM 0001/2026** sólo **nombra** el instrumento («Plan Curricular por módulos», Art. 28.I.a.2)
+  y remite a los tres documentos anteriores, sin fijar columnas.
+
+No se encontró una plantilla posterior que la reemplace ni una disposición que la derogue. Por
+eso se ofrece rotulada por su fuente y su año, y la decisión queda en el facilitador, que sabe
+qué le pide su dirección distrital.
+
 ## 8. Qué implica para la aplicación
 
 Pendientes que salen de esta lectura, en orden de valor:
