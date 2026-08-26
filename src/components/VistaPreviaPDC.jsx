@@ -551,13 +551,7 @@ export function TablaPrincipal({
   // los cuatro momentos en filas y la evaluación por dimensiones al lado.
   if (esModular) {
     return (
-      <TablaModular
-        area={area}
-        columnas={columnas}
-        totalAncho={totalAncho}
-        legible={legible}
-        objetivo={objetivo}
-      />
+      <TablaModular area={area} columnas={columnas} totalAncho={totalAncho} legible={legible} />
     )
   }
 
@@ -904,24 +898,15 @@ function PreviaModularCEA({ datos, area, formatoId }) {
  * dimensión de evaluación al lado. DECIDIR incluido, que en el PDC de Educación
  * Regular no lleva criterio pero en EPJA tiene sus propios 10 puntos.
  */
-function TablaModular({ area, columnas, totalAncho, legible, objetivo }) {
-  const sem = area.semanas ?? []
-  const c = area.criterios ?? {}
-  const dim = (etiqueta, items) =>
-    (items ?? []).length ? `${etiqueta}: ${(items ?? []).join(' ')}` : ''
-  const momentosDe = (i) => String(sem[i]?.momentos || '').split(String.fromCharCode(10, 10))
-  const filas = [
-    ['Práctica', dim('SER', c.ser)],
-    ['Teoría', dim('SABER', c.saber)],
-    ['Valoración', dim('HACER', c.hacer)],
-    ['Producción', dim('DECIDIR', c.decidir)],
-  ]
-  const contenidos = sem
-    .map((s) => String(s?.contenido || '').trim())
-    .filter(Boolean)
-    .map((t, i) => `${i + 1}. ${t}`)
-    .join(String.fromCharCode(10))
+function TablaModular({ area, columnas, totalAncho, legible }) {
+  // UNA FILA POR UNIDAD TEMÁTICA, como los otros formatos de CEA: antes la
+  // unidad iba fusionada y los momentos ocupaban cuatro filas del módulo entero,
+  // así que con varias unidades no se sabía cuál correspondía a cuál.
+  const unidades = unidadesDelPlan(area)
+  const n = unidades.length || 1
+  const MOMENTOS = ['Práctica', 'Teoría', 'Valoración', 'Producción']
   const ancho = (i) => `${((columnas[i]?.ancho ?? 0) / totalAncho) * 100}%`
+  const td = 'border border-[#cbd5e1] px-1.5 py-1.5 align-top'
 
   return (
     <table
@@ -941,39 +926,34 @@ function TablaModular({ area, columnas, totalAncho, legible, objetivo }) {
         </tr>
       </thead>
       <tbody>
-        {filas.map(([momento, evaluacion], i) => (
-          <tr key={momento} className="align-top">
-            {i === 0 && (
-              <>
-                <td className="border border-[#cbd5e1] px-1.5 py-1.5 font-semibold" rowSpan={4}>
-                  {objetivo || area.area}
+        {unidades.map((u, i) => {
+          const m = u.momentos
+          const textos = [m.practica, m.teoria, m.valoracion, m.produccion]
+          return (
+            <tr key={i} className="align-top">
+              <td className={td + ' font-semibold'}>{u.titulo}</td>
+              <td className={td}>{u.contenidosMinimos || ''}</td>
+              <td className={td}>
+                {MOMENTOS.map((etiqueta, k) => (
+                  <p key={etiqueta} className="mb-1">
+                    <span className="font-semibold">{etiqueta}:</span> {textos[k]}
+                  </p>
+                ))}
+              </td>
+              <td className={td}>
+                <Celda texto={u.recursos} />
+              </td>
+              {i === 0 && (
+                <td className={td + ' text-center'} rowSpan={n}>
+                  {area.tiempoModulo || ''}
                 </td>
-                <td className="border border-[#cbd5e1] px-1.5 py-1.5" rowSpan={4}>
-                  <Celda texto={contenidos} />
-                </td>
-              </>
-            )}
-            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
-              <Celda texto={momentosDe(i)[i] || momentosDe(0)[i] || ''} />
-            </td>
-            {i === 0 && (
-              <>
-                <td className="border border-[#cbd5e1] px-1.5 py-1.5" rowSpan={4}>
-                  <Celda texto={sem[0]?.recursos || ''} />
-                </td>
-                <td
-                  className="border border-[#cbd5e1] px-1.5 py-1.5 text-center align-middle"
-                  rowSpan={4}
-                >
-                  {sem[0]?.periodos || ''}
-                </td>
-              </>
-            )}
-            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
-              <Celda texto={evaluacion} />
-            </td>
-          </tr>
-        ))}
+              )}
+              <td className={td}>
+                <Celda texto={u.criterios} />
+              </td>
+            </tr>
+          )
+        })}
       </tbody>
     </table>
   )

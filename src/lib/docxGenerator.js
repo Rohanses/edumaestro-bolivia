@@ -617,29 +617,15 @@ function textoCriterios(criterios) {
  * distintas columnas, distinto reparto por fila y distinto contenido.
  */
 const SALTO = String.fromCharCode(10)
-const SALTO_DOBLE = SALTO + SALTO
 
 function tablaModulosCEA(d) {
   const cols = [1800, 2000, 2600, 1700, 900, 1466]
-  const sem = d.semanas ?? []
-  const crit = d.criterios ?? {}
-  const dimension = (etiqueta, items) =>
-    (items ?? []).length ? `${etiqueta}: ${(items ?? []).join(' ')}` : ''
-  // Las cuatro filas son los cuatro momentos, cada uno con su dimension al lado,
-  // que es como esta armado el documento que usan los facilitadores.
-  const filasMomento = [
-    ['Práctica', dimension('SER', crit.ser)],
-    ['Teoría', dimension('SABER', crit.saber)],
-    ['Valoración', dimension('HACER', crit.hacer)],
-    ['Producción', dimension('DECIDIR', crit.decidir)],
-  ]
-  const momentosDe = (i) => String(sem[i]?.momentos || '').split(SALTO_DOBLE)
-  const contenidoDe = () =>
-    sem
-      .map((s) => String(s?.contenido || '').trim())
-      .filter(Boolean)
-      .map((t, i) => `${i + 1}. ${t}`)
-      .join(SALTO)
+  // UNA FILA POR UNIDAD TEMATICA, igual que los otros formatos: antes la unidad
+  // iba fusionada y los cuatro momentos ocupaban cuatro filas del modulo entero,
+  // asi que con varias unidades no se sabia cual correspondia a cual.
+  const unidades = unidadesDelPlan(d)
+  const n = unidades.length || 1
+  const MOMENTOS = ['Práctica', 'Teoría', 'Valoración', 'Producción']
 
   const filas = [
     new TableRow({
@@ -655,44 +641,28 @@ function tablaModulosCEA(d) {
     }),
   ]
 
-  filasMomento.forEach(([momento, evaluacion], i) => {
-    const celdas = []
+  unidades.forEach((u, i) => {
+    const m = u.momentos
+    const metodologia = MOMENTOS.map(
+      (etiqueta, k) => etiqueta + ': ' + [m.practica, m.teoria, m.valoracion, m.produccion][k],
+    ).join(SALTO)
+    const celdas = [
+      celda({ children: parrafosMulti(u.titulo, { bold: true }), width: cols[0] }),
+      celda({ children: parrafosMulti(u.contenidosMinimos || ''), width: cols[1] }),
+      celda({ children: parrafosMulti(metodologia, { vinetas: true }), width: cols[2] }),
+      celda({ children: parrafosMulti(u.recursos, { vinetas: true }), width: cols[3] }),
+    ]
     if (i === 0) {
       celdas.push(
         celda({
-          children: parrafosMulti(d.unidadTematica || d.area || '', { bold: true }),
-          width: cols[0],
-          rowSpan: 4,
-        }),
-        celda({
-          children: parrafosMulti(contenidoDe(), { vinetas: true }),
-          width: cols[1],
-          rowSpan: 4,
-        }),
-      )
-    }
-    const texto = momentosDe(i)[i] || momentosDe(0)[i] || ''
-    celdas.push(
-      celda({ children: parrafosMulti(texto ? `${momento}: ${texto}` : '', {}), width: cols[2] }),
-    )
-    if (i === 0) {
-      celdas.push(
-        celda({
-          children: parrafosMulti(sem[0]?.recursos || '', { vinetas: true }),
-          width: cols[3],
-          rowSpan: 4,
-        }),
-        celda({
-          children: parrafosMulti(
-            [d.fecha_inicio, d.fecha_fin].filter(Boolean).join(' al ') || '',
-            { align: AlignmentType.CENTER },
-          ),
+          children: [parrafo(d.tiempoModulo || '', { align: AlignmentType.CENTER })],
           width: cols[4],
-          rowSpan: 4,
+          rowSpan: n,
+          vAlign: VerticalAlign.CENTER,
         }),
       )
     }
-    celdas.push(celda({ children: parrafosMulti(evaluacion, {}), width: cols[5] }))
+    celdas.push(celda({ children: parrafosMulti(u.criterios, { vinetas: true }), width: cols[5] }))
     filas.push(new TableRow({ children: celdas }))
   })
 
