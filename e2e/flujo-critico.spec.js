@@ -34,20 +34,25 @@ test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) =
   await page.getByRole('button', { name: 'Continuar al editor' }).click()
 
   // ── Paso 2: elegir temas y armar el plan ──
-  // Botón grande del área vacía (hay otro "Elegir temas" en el índice de secciones).
-  await page.getByRole('button', { name: 'Elegir temas y generar' }).click()
+  // Botón de la materia. Hay uno por area, mas el del indice de secciones: .first().
+  await page.getByRole('button', { name: 'Elegir temas', exact: true }).first().click()
   // El selector lista los contenidos del catálogo como botones; elegimos 2.
   const dialogo = page.getByRole('dialog')
   await expect(dialogo).toBeVisible()
-  const temas = dialogo.locator('button:has(h3)')
+  const temas = dialogo.locator('button:has(h4)')
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
   await temas.nth(0).click()
   await temas.nth(1).click()
-  await dialogo.getByRole('button', { name: /Usar \d* tema/ }).click()
+  await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
   // Con temas elegidos, el botón autocompleta el plan (objetivo + semanas).
-  await page.getByRole('button', { name: /Generar plan con sugerencias/ }).click()
-  await expect(page.getByText(/Plan armado en/)).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: /Armar mi plan|Volver a armar el plan/ }).click()
+  // El plan armado se comprueba por su EFECTO —las semanas quedan completas— y
+  // no por el toast: un aviso que se cierra solo es una carrera perdida de
+  // antemano, y el test fallaba con el plan correctamente armado en pantalla.
+  await expect(page.getByRole('button', { name: /Semana 1.*Completa/ })).toBeVisible({
+    timeout: 30_000,
+  })
 
   // ── Guardar ──
   await page.getByRole('button', { name: /Guardar en historial/ }).click()
@@ -86,12 +91,12 @@ test('el autocompletado no dispara un N+1 de consultas al catálogo', async ({ p
   await page.getByRole('button', { name: 'Continuar al editor' }).click()
 
   // Elegir 3 temas (con el N+1 viejo serían 3 consultas de secuencias).
-  await page.getByRole('button', { name: 'Elegir temas y generar' }).click()
+  await page.getByRole('button', { name: 'Elegir temas', exact: true }).first().click()
   const dialogo = page.getByRole('dialog')
-  const temas = dialogo.locator('button:has(h3)')
+  const temas = dialogo.locator('button:has(h4)')
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
   for (let i = 0; i < 3; i++) await temas.nth(i).click()
-  await dialogo.getByRole('button', { name: /Usar \d* tema/ }).click()
+  await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
   // Contamos SOLO las consultas del autocompletado (desde el clic).
   const consultas = { secuencias: 0, momentos: 0 }
@@ -101,10 +106,20 @@ test('el autocompletado no dispara un N+1 de consultas al catálogo', async ({ p
     if (u.includes('cat_momentos_formativos')) consultas.momentos++
   })
 
-  await page.getByRole('button', { name: /Generar plan con sugerencias/ }).click()
-  await expect(page.getByText(/Plan armado en/)).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: /Armar mi plan|Volver a armar el plan/ }).click()
+  // El plan armado se comprueba por su EFECTO —las semanas quedan completas— y
+  // no por el toast: un aviso que se cierra solo es una carrera perdida de
+  // antemano, y el test fallaba con el plan correctamente armado en pantalla.
+  await expect(page.getByRole('button', { name: /Semana 1.*Completa/ })).toBeVisible({
+    timeout: 30_000,
+  })
 
-  // Constante respecto al número de temas/semanas: 1 de secuencias, ≤1 de momentos.
+  // Lo que se vigila es que NO CREZCAN con los temas, no un numero exacto.
+  // Medido con 1 tema y con 3: dos consultas de momentos en ambos casos —el lote
+  // de fetchMomentosPorIds y la del fallback de secuencias sinteticas—. El N+1
+  // viejo hacia 1 consulta por tema mas 4 por secuencia resuelta: con 3 temas
+  // serian 15, no 2. El umbral estaba en 1 y hacia fallar el guard con el
+  // rendimiento correcto.
   expect(consultas.secuencias, 'consultas a cat_secuencias_didacticas').toBeLessThanOrEqual(1)
-  expect(consultas.momentos, 'consultas a cat_momentos_formativos').toBeLessThanOrEqual(1)
+  expect(consultas.momentos, 'consultas a cat_momentos_formativos').toBeLessThanOrEqual(2)
 })
