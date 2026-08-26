@@ -94,22 +94,28 @@ export const FORMATOS_PDC = {
     niveles: ['CEA'],
   },
 
-  // El formato OFICIAL de la Guia Metodologica de Planificacion de Educacion
-  // Alternativa (Viceministerio de Educacion Alternativa y Especial, p. 33):
   // «Planificacion Semestral por Modulos - Educacion Tecnica Tecnologica
-  // Productiva». Es el instrumento que la norma describe, y NO coincide con el
-  // que usan muchos centros: aquel organiza por unidad tematica y momentos;
-  // este organiza por CAMPO de saberes y remata en el PRODUCTO del modulo, que
-  // en formacion productiva es el resultado tangible o intangible del proceso.
+  // Productiva», de la Guia Metodologica para la Planificacion Curricular en los
+  // Centros de Educacion Alternativa (Viceministerio de Educacion Alternativa y
+  // Especial, p. 33).
   //
-  // Se ofrecen los dos porque los dos circulan: el maestro elige el que le pide
-  // su direccion distrital, igual que en Regular elige entre periodos y perfiles.
+  // OJO CON LLAMARLO «OFICIAL»: esa guia es de 2018 y esta marcada como
+  // «Documento de trabajo». Los Lineamientos y los Planes y Programas de 2023
+  // describen los componentes del modulo pero NO traen plantilla tabulada, y la
+  // RM 0001/2026 solo nombra el instrumento. No se encontro una plantilla
+  // posterior que la reemplace ni una que la derogue, asi que se ofrece por su
+  // fuente y su año, sin afirmar vigencia que no se pudo verificar.
+  //
+  // Organiza por CAMPO de saberes y remata en el PRODUCTO del modulo —lo que
+  // distingue a la formacion productiva—, mientras que el formato que usan los
+  // centros organiza por unidad tematica y momentos. Los dos circulan: el
+  // facilitador elige el que le pide su direccion distrital.
   semestral: {
     id: 'semestral',
     letra: 'S',
-    nombre: 'Semestral por módulos (oficial)',
+    nombre: 'Semestral por módulos',
     resumen:
-      'El de la Guía Metodológica del Viceministerio: campos de saberes, tema generador, módulo y temas, objetivo holístico del módulo y producto.',
+      'De la Guía Metodológica del Viceministerio (2018): campos de saberes, tema generador, módulo y temas, objetivo holístico del módulo y producto. Úsalo si tu dirección distrital te pide esta plantilla.',
     columnas: [
       { etiqueta: 'Campos de saberes y conocimientos', ancho: 2000, fusionada: true },
       { etiqueta: 'Tema generador', ancho: 1900 },
