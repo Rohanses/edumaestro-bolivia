@@ -98,6 +98,9 @@ const DATOS_INICIALES = {
   // 2026-07-21 no afecta la carga horaria de Inicial (25 h/sem en ambas zonas).
   zona: 'urbana',
   periodos_semana: 4,
+  // Objetivo General del POA del centro. Sólo lo usa CEA, donde encabeza la
+  // planificación modular junto al objetivo holístico del módulo.
+  objetivo_poa: '',
   fecha_inicio: '',
   fecha_fin: '',
   distrito: '',
@@ -453,6 +456,8 @@ export default function NuevoPDC() {
           ? areasFormato.map((a) => ({ ...a, perfilSalida: perfilDeArea(a.area) }))
           : areasFormato,
       adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+      // El objetivo del POA sólo lo lleva la planificación modular de CEA.
+      objetivoPOA: datos.objetivo_poa || '',
       // Carga horaria REAL: la de las áreas del plan, no la global del
       // formulario. Con varias áreas de distinta carga se listan todas.
       carga_horaria_texto:
@@ -906,6 +911,23 @@ export default function NuevoPDC() {
             />
             <Input label="Director/a" value={datos.director} onChange={setDato('director')} />
             <Input label="Maestra/o" value={datos.maestro} onChange={setDato('maestro')} />
+            {datos.nivel === 'CEA' && (
+              <div>
+                <p className="mb-1 text-sm font-medium text-slate-700">Objetivo General POA</p>
+                <textarea
+                  rows={3}
+                  value={datos.objetivo_poa}
+                  onChange={setDato('objetivo_poa')}
+                  placeholder="El objetivo general del POA de tu centro…"
+                  className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
+                />
+                <p className="mt-1 text-xs text-slate-500">
+                  Es el objetivo de tu centro, no del módulo: va en la planificación junto al
+                  objetivo holístico y suele ser el mismo toda la gestión.
+                </p>
+              </div>
+            )}
+
             <Select
               label="Carga horaria (global)"
               name="periodos_semana"

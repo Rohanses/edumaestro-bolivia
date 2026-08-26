@@ -210,17 +210,38 @@ function documentoModularCEA(d, areas) {
     parrafo(''),
   ]
 
-  if (d.objetivoPOA?.trim()) {
-    hijos.push(
-      parrafo('Objetivo General POA', { bold: true }),
-      parrafo(d.objetivoPOA.trim(), { size: 18 }),
-      parrafo(''),
-    )
-  }
-
+  // El POA y el holistico van en UNA FILA DE DOS CELDAS, como en la
+  // planificacion real, no como parrafos sueltos. La celda del POA se dibuja
+  // SIEMPRE aunque venga vacia: es el espacio donde el facilitador escribe el
+  // objetivo general de su centro, y sin la celda no hay donde ponerlo.
   hijos.push(
-    parrafo('Objetivo Holístico', { bold: true }),
-    parrafo(area.objetivoHolistico?.trim() || d.objetivoHolistico?.trim() || '', { size: 18 }),
+    new Table({
+      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      borders: BORDES_TABLA,
+      rows: [
+        new TableRow({
+          children: [
+            celda({
+              children: [
+                parrafo('Objetivo General POA:', { bold: true }),
+                ...parrafosMulti(d.objetivoPOA || '', { size: 18 }),
+              ],
+              width: 5233,
+            }),
+            celda({
+              children: [
+                parrafo('Objetivo Holístico:', { bold: true }),
+                ...parrafosMulti(
+                  area.objetivoHolistico?.trim() || d.objetivoHolistico?.trim() || '',
+                  { size: 18 },
+                ),
+              ],
+              width: 5233,
+            }),
+          ],
+        }),
+      ],
+    }),
     parrafo(''),
     tablaModulosCEA({ ...d, ...area }),
     parrafo(''),
