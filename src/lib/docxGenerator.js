@@ -182,6 +182,105 @@ const celdaEtiqueta = (texto, width) =>
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * PLANIFICACION SEMESTRAL POR MODULOS, el formato OFICIAL.
+ *
+ * Es el instrumento de la Guia Metodologica de Planificacion de Educacion
+ * Alternativa (Viceministerio de Educacion Alternativa y Especial, p. 33). Se
+ * organiza por CAMPO de saberes y remata en el PRODUCTO del modulo —el
+ * resultado tangible o intangible con que cierra—, que es lo que distingue a la
+ * formacion productiva y que el otro formato no tiene.
+ *
+ * Encima de la tabla van el PSP, el objetivo holistico ANUAL y las actividades:
+ * el modulo se planifica dentro del proyecto del centro, no aislado.
+ */
+function documentoSemestralCEA(d, areas) {
+  const area = areas[0] ?? {}
+  const cols = [2000, 1900, 2600, 2400, 1566]
+  const linea = (etiqueta, valor) => [
+    parrafo(etiqueta, { bold: true }),
+    ...parrafosMulti(valor || '', { size: 18 }),
+    parrafo(''),
+  ]
+  const temas = (area.semanas ?? [])
+    .map((x) => String(x?.contenido || '').trim())
+    .filter(Boolean)
+    .map((t, i) => `${i + 1}. ${t}`)
+    .join(SALTO)
+
+  const filas = [
+    new TableRow({
+      tableHeader: true,
+      children: [
+        celdaEncabezado('Campos de saberes y conocimientos', cols[0]),
+        celdaEncabezado('Tema generador', cols[1]),
+        celdaEncabezado('Módulo y temas', cols[2]),
+        celdaEncabezado('Objetivo holístico del módulo', cols[3]),
+        celdaEncabezado('Producto', cols[4]),
+      ],
+    }),
+    new TableRow({
+      children: [
+        celda({
+          children: parrafosMulti('CIENCIA TECNOLOGÍA Y PRODUCCIÓN', { bold: true }),
+          width: cols[0],
+        }),
+        celda({ children: parrafosMulti(d.temaGenerador || ''), width: cols[1] }),
+        celda({
+          children: [
+            parrafo(d.moduloTexto || '', { bold: true }),
+            ...parrafosMulti(temas, { vinetas: true }),
+          ],
+          width: cols[2],
+        }),
+        celda({
+          children: parrafosMulti(area.objetivoHolistico || d.objetivoHolistico || ''),
+          width: cols[3],
+        }),
+        celda({ children: parrafosMulti(d.productoModulo || ''), width: cols[4] }),
+      ],
+    }),
+  ]
+
+  return [
+    parrafo(d.unidad_educativa || 'Centro de Educación Alternativa', {
+      bold: true,
+      size: 22,
+      align: AlignmentType.CENTER,
+    }),
+    parrafo('PLANIFICACIÓN SEMESTRAL POR MÓDULOS', {
+      bold: true,
+      size: 24,
+      align: AlignmentType.CENTER,
+    }),
+    parrafo('EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA', {
+      bold: true,
+      size: 20,
+      align: AlignmentType.CENTER,
+    }),
+    parrafo(''),
+    parrafo('Datos Referenciales', { bold: true, size: 20 }),
+    tablaDatosReferencialesCEA(d),
+    parrafo(''),
+    ...linea('PSP:', d.psp),
+    ...linea('Objetivo holístico anual:', d.objetivoHolisticoAnual),
+    ...linea('Actividades:', d.actividadesPSP),
+    new Table({
+      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      borders: BORDES_TABLA,
+      rows: filas,
+    }),
+    parrafo(''),
+    parrafo(''),
+    parrafo('_____________________                            _____________________', {
+      align: AlignmentType.CENTER,
+    }),
+    parrafo('Facilitador/a                                                  Director/a', {
+      align: AlignmentType.CENTER,
+    }),
+  ]
+}
+
+/**
  * El documento que entregan los Centros de Educacion Alternativa.
  *
  * Sigue la planificacion modular real de un CEA, no el PDC: encabezado del
@@ -845,6 +944,7 @@ export async function generarDocxBlob(datos) {
   // con el Objetivo General del POA del centro delante del holistico, y sin la
   // tabla de adaptaciones curriculares, que ese documento no lleva.
   if (d.formato === 'modulos') return documentoModularCEA(d, areasParaTabla)
+  if (d.formato === 'semestral') return documentoSemestralCEA(d, areasParaTabla)
 
   const hijos = [
     parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
