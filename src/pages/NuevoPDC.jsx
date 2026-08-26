@@ -109,6 +109,9 @@ const DATOS_INICIALES = {
   actividades_psp: '',
   tema_generador: '',
   producto_modulo: '',
+  // «Tiempo» en la modular es el mes en que se desarrolla; en la de aula/taller
+  // es la duración. El ejemplo del centro pone «FEBRERO» y «Abril».
+  tiempo_modulo: '',
   semestre: '',
   modulo_numero: '',
   fecha_inicio: '',
@@ -473,6 +476,7 @@ export default function NuevoPDC() {
       actividadesPSP: datos.actividades_psp || '',
       temaGenerador: datos.tema_generador || '',
       productoModulo: datos.producto_modulo || '',
+      tiempoModulo: datos.tiempo_modulo || '',
       semestreTexto: datos.semestre || '',
       moduloTexto: datos.modulo_numero || '',
       // Carga horaria REAL: la de las áreas del plan, no la global del
@@ -955,6 +959,13 @@ export default function NuevoPDC() {
                   value={datos.tema_generador}
                   onChange={setDato('tema_generador')}
                   helper="La problemática o potencialidad del contexto que organiza el módulo."
+                />
+                <Input
+                  label="Tiempo"
+                  value={datos.tiempo_modulo}
+                  onChange={setDato('tiempo_modulo')}
+                  placeholder="FEBRERO"
+                  helper="El mes en que se desarrolla el módulo, o su duración."
                 />
                 <Input
                   label="Producto del módulo"

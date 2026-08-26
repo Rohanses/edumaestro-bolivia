@@ -29,7 +29,7 @@ export const FORMATO_POR_DEFECTO = {
   Primaria: 'periodos',
   Secundaria: 'periodos',
   BTH: 'periodos',
-  CEA: 'modulos',
+  CEA: 'modular_semestre',
 }
 
 export const formatoPorDefecto = (nivel) => FORMATO_POR_DEFECTO[nivel] ?? 'periodos'
@@ -94,34 +94,45 @@ export const FORMATOS_PDC = {
     niveles: ['CEA'],
   },
 
-  // «Planificacion Semestral por Modulos - Educacion Tecnica Tecnologica
-  // Productiva», de la Guia Metodologica para la Planificacion Curricular en los
-  // Centros de Educacion Alternativa (Viceministerio de Educacion Alternativa y
-  // Especial, p. 33).
+  // Los DOS instrumentos que usan hoy los CEA, tomados de planificaciones reales
+  // de la gestion 2025 (CEA Villa Montes, con sello del Viceministerio). No
+  // compiten entre si: la MODULAR planifica el modulo completo del semestre y la
+  // de AULA/TALLER planifica como se desarrolla en clase.
   //
-  // OJO CON LLAMARLO «OFICIAL»: esa guia es de 2018 y esta marcada como
-  // «Documento de trabajo». Los Lineamientos y los Planes y Programas de 2023
-  // describen los componentes del modulo pero NO traen plantilla tabulada, y la
-  // RM 0001/2026 solo nombra el instrumento. No se encontro una plantilla
-  // posterior que la reemplace ni una que la derogue, asi que se ofrece por su
-  // fuente y su año, sin afirmar vigencia que no se pudo verificar.
-  //
-  // Organiza por CAMPO de saberes y remata en el PRODUCTO del modulo —lo que
-  // distingue a la formacion productiva—, mientras que el formato que usan los
-  // centros organiza por unidad tematica y momentos. Los dos circulan: el
-  // facilitador elige el que le pide su direccion distrital.
-  semestral: {
-    id: 'semestral',
-    letra: 'S',
-    nombre: 'Semestral por módulos',
+  // SIN PSP, y eso es deliberado: los ejemplos de 2025 encabezan con el «TITULO
+  // DEL PSP» y traen una columna «Actividades articuladas al PSP», pero en 2026
+  // el PSP ya no se maneja —la RM 0001/2026 centralizo la planificacion en el
+  // POA—. Donde iba el PSP va el objetivo del POA del centro, y las actividades
+  // se articulan a el.
+  modular_semestre: {
+    id: 'modular_semestre',
+    letra: 'M',
+    nombre: 'Planificación modular',
     resumen:
-      'De la Guía Metodológica del Viceministerio (2018): campos de saberes, tema generador, módulo y temas, objetivo holístico del módulo y producto. Úsalo si tu dirección distrital te pide esta plantilla.',
+      'El módulo completo del semestre: unidades temáticas, temas generadores, actividades articuladas al POA, producto y tiempo.',
     columnas: [
-      { etiqueta: 'Campos de saberes y conocimientos', ancho: 2000, fusionada: true },
-      { etiqueta: 'Tema generador', ancho: 1900 },
-      { etiqueta: 'Módulo y temas', ancho: 2600 },
-      { etiqueta: 'Objetivo holístico del módulo', ancho: 2400 },
-      { etiqueta: 'Producto', ancho: 1566, destacada: true },
+      { etiqueta: 'Contenidos', ancho: 2400, fusionada: true },
+      { etiqueta: 'Temas generadores', ancho: 2000 },
+      { etiqueta: 'Actividades articuladas al POA', ancho: 2200 },
+      { etiqueta: 'Producto', ancho: 2400, destacada: true },
+      { etiqueta: 'Tiempo', ancho: 1466 },
+    ],
+    niveles: ['CEA'],
+  },
+
+  aula_taller: {
+    id: 'aula_taller',
+    letra: 'T',
+    nombre: 'Planificación aula/taller',
+    resumen:
+      'El desarrollo en clase: unidades temáticas, momentos metodológicos, estrategias con sus técnicas y procedimientos, recursos y criterios por dimensión.',
+    columnas: [
+      { etiqueta: 'Contenidos', ancho: 2200, fusionada: true },
+      { etiqueta: 'Momentos metodológicos', ancho: 1500 },
+      { etiqueta: 'Técnicas', ancho: 1500 },
+      { etiqueta: 'Procedimiento', ancho: 2200 },
+      { etiqueta: 'Recursos materiales', ancho: 1500 },
+      { etiqueta: 'Criterios de evaluación', ancho: 1566 },
     ],
     niveles: ['CEA'],
   },

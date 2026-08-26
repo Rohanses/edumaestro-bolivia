@@ -76,7 +76,8 @@ export default function VistaPreviaPDC({
   const esModularCEA = formatoId === 'modulos'
   // El formato OFICIAL de la Guia Metodologica: por campo de saberes y con el
   // producto del modulo, que es lo que cierra la formacion productiva.
-  const esSemestralCEA = formatoId === 'semestral'
+  const esModularSemestre = formatoId === 'modular_semestre'
+  const esAulaTaller = formatoId === 'aula_taller'
   const objetivoHolistico = datos.objetivoHolistico?.trim() || ''
   // Holístico sin repetir: si todas las áreas comparten el mismo, va una vez arriba.
   const distintosHolisticos = [
@@ -288,8 +289,12 @@ export default function VistaPreviaPDC({
             }}
             className="bg-white text-[12px] leading-snug text-[#0f172a] font-serif shadow-xl"
           >
-            {esSemestralCEA ? (
-              <PreviaSemestralCEA datos={datos} area={areas[0] ?? {}} />
+            {esModularSemestre || esAulaTaller ? (
+              <PreviaPlanificacionCEA
+                datos={datos}
+                area={areas[0] ?? {}}
+                aulaTaller={esAulaTaller}
+              />
             ) : esModularCEA ? (
               <PreviaModularCEA datos={datos} area={areas[0] ?? {}} formatoId={formatoId} />
             ) : (
@@ -642,106 +647,161 @@ export function TablaPrincipal({
 }
 
 /**
- * La planificación semestral por módulos, el formato oficial de la Guía
- * Metodológica: se organiza por CAMPO de saberes y remata en el producto.
+ * Las dos planificaciones que usan hoy los CEA, tomadas de documentos reales de
+ * la gestión 2025: la MODULAR planifica el módulo del semestre y la de
+ * AULA/TALLER cómo se desarrolla en clase. Comparten encabezado.
+ *
+ * Donde los ejemplos de 2025 ponen «TÍTULO DEL PSP» va el objetivo del POA: en
+ * 2026 el PSP ya no se maneja.
  */
-function PreviaSemestralCEA({ datos, area }) {
-  const fila = (et1, v1, et2, v2) => (
-    <tr>
-      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold w-[22%]">
-        {et1}
-      </td>
-      <td className="border border-[#cbd5e1] px-2 py-1.5 w-[28%]">{v1 || ''}</td>
-      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold w-[22%]">
-        {et2}
-      </td>
-      <td className="border border-[#cbd5e1] px-2 py-1.5 w-[28%]">{v2 || ''}</td>
-    </tr>
+function PreviaPlanificacionCEA({ datos, area, aulaTaller }) {
+  const dato = (etiqueta, valor) => (
+    <li className="flex gap-2">
+      <span className="font-semibold">{etiqueta}</span>
+      <span>{valor || ''}</span>
+    </li>
   )
-  const encabezados = [
-    'Campos de saberes y conocimientos',
-    'Tema generador',
-    'Módulo y temas',
-    'Objetivo holístico del módulo',
-    'Producto',
-  ]
-  const temas = (area.semanas ?? [])
+  const unidades = (area.semanas ?? [])
     .map((x) => String(x?.contenido || '').trim())
     .filter(Boolean)
-    .map((t, i) => `${i + 1}. ${t}`)
+    .map((t, i) => 'Unidad temática N° ' + (i + 1) + '. ' + t)
     .join(String.fromCharCode(10))
 
-  const bloque = (etiqueta, valor) => (
-    <p className="mb-2">
-      <span className="font-semibold">{etiqueta}</span>{' '}
-      <span className="whitespace-pre-line">{valor || ''}</span>
-    </p>
-  )
+  const c = area.criterios ?? {}
+  const dim = (etiqueta, items) =>
+    (items ?? []).length ? etiqueta + ': ' + (items ?? []).join(' ') : ''
+  const momentos = [
+    ['Práctica', 'Exploración de conocimientos previos', dim('SER', c.ser)],
+    ['Teoría', 'Aprendizaje basado en problemas', dim('SABER', c.saber)],
+    ['Valoración', 'Aprendizaje basado en el pensamiento', dim('HACER', c.hacer)],
+    ['Producción', 'Trabajo comunitario productivo', dim('DECIDIR', c.decidir)],
+  ]
+  const sem = area.semanas ?? []
+  const textoMomento = (i) =>
+    String(sem[i]?.momentos || '').split(String.fromCharCode(10, 10))[i] || ''
+
+  const th = 'border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1 text-center'
+  const td = 'border border-[#cbd5e1] px-1.5 py-1.5 align-top'
 
   return (
     <>
-      <h2 className="text-center font-bold text-sm">
-        {datos.unidad_educativa || 'Centro de Educación Alternativa'}
+      <h2 className="mb-3 text-center font-bold text-sm underline">
+        {aulaTaller ? 'PLANIFICACIÓN AULA/TALLER' : 'PLANIFICACIÓN MODULAR'}
       </h2>
-      <h3 className="text-center font-bold text-sm">PLANIFICACIÓN SEMESTRAL POR MÓDULOS</h3>
-      <p className="mb-4 text-center font-bold text-[11px]">
-        EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA
-      </p>
 
-      <p className="font-bold mb-2">Datos Referenciales</p>
-      <table className="w-full border-collapse mb-4 text-[11px]">
+      <p className="font-bold">Datos Referenciales:</p>
+      <ul className="mb-3 ml-3 list-disc pl-3 text-[11px]">
+        {dato('Dirección Distrital de Educación:', datos.distrito)}
+        {dato('C.E.A.:', datos.unidad_educativa)}
+        {dato('Director/a:', datos.director)}
+        {dato('Docente:', datos.maestro)}
+        {dato('Nivel:', datos.grado)}
+        {dato('Semestre y Gestión:', datos.semestreTexto)}
+        {dato('Módulo:', datos.moduloTexto)}
+        {aulaTaller && dato('Duración:', datos.tiempoModulo)}
+      </ul>
+
+      <table className="w-full border-collapse text-[11px]">
         <tbody>
-          {fila('Dirección Distrital', datos.distrito, 'C.E.A.', datos.unidad_educativa)}
-          {fila('Director/a', datos.director, 'Facilitador/a', datos.maestro)}
-          {fila('Carrera', area.area || datos.area, 'Nivel', datos.grado)}
-          {fila('Semestre', datos.semestreTexto, 'Módulo', datos.moduloTexto)}
+          <tr>
+            <td
+              className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 text-center font-bold"
+              colSpan={2}
+            >
+              OBJETIVO DEL POA DEL CENTRO
+              <p className="font-normal whitespace-pre-line">{datos.objetivoPOA || ''}</p>
+            </td>
+          </tr>
+          <tr>
+            <th className={th}>Objetivo Holístico</th>
+            <th className={th}>Tema Generador</th>
+          </tr>
+          <tr className="align-top">
+            <td className="border border-[#cbd5e1] px-2 py-1.5 w-1/2 text-justify">
+              {area.objetivoHolistico || datos.objetivoHolistico || ''}
+            </td>
+            <td className="border border-[#cbd5e1] px-2 py-1.5 w-1/2">
+              <Celda texto={datos.temaGenerador || ''} />
+            </td>
+          </tr>
         </tbody>
       </table>
 
-      {bloque('PSP:', datos.psp)}
-      {bloque('Objetivo holístico anual:', datos.objetivoHolisticoAnual)}
-      {bloque('Actividades:', datos.actividadesPSP)}
-
-      <table className="w-full border-collapse table-fixed text-[10px] mt-3">
+      <table className="mt-3 w-full border-collapse table-fixed text-[10px]">
         <thead>
-          <tr>
-            {encabezados.map((e) => (
-              <th key={e} className="border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1">
-                {e}
-              </th>
-            ))}
-          </tr>
+          {aulaTaller ? (
+            <tr>
+              <th className={th}>CONTENIDOS</th>
+              <th className={th}>MOMENTOS METODOLÓGICOS</th>
+              <th className={th}>TÉCNICAS</th>
+              <th className={th}>PROCEDIMIENTO</th>
+              <th className={th}>RECURSOS MATERIALES</th>
+              <th className={th}>CRITERIOS DE EVALUACIÓN</th>
+            </tr>
+          ) : (
+            <tr>
+              <th className={th}>CONTENIDOS</th>
+              <th className={th}>TEMAS GENERADORES</th>
+              <th className={th}>ACTIVIDADES ARTICULADAS AL POA</th>
+              <th className={th}>PRODUCTO</th>
+              <th className={th}>TIEMPO</th>
+            </tr>
+          )}
         </thead>
         <tbody>
-          <tr className="align-top">
-            <td className="border border-[#cbd5e1] px-1.5 py-1.5 font-semibold">
-              CIENCIA TECNOLOGÍA Y PRODUCCIÓN
-            </td>
-            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
-              <Celda texto={datos.temaGenerador || ''} />
-            </td>
-            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
-              <p className="font-semibold">{datos.moduloTexto || ''}</p>
-              <Celda texto={temas} />
-            </td>
-            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
-              <Celda texto={area.objetivoHolistico || datos.objetivoHolistico || ''} />
-            </td>
-            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
-              <Celda texto={datos.productoModulo || ''} />
-            </td>
-          </tr>
+          {aulaTaller ? (
+            momentos.map((m, i) => (
+              <tr key={m[0]} className="align-top">
+                {i === 0 && (
+                  <td className={td} rowSpan={4}>
+                    <Celda texto={unidades} />
+                  </td>
+                )}
+                <td className={td}>
+                  <span className="font-semibold">{m[0]}</span>
+                </td>
+                <td className={td}>{m[1]}</td>
+                <td className={td}>
+                  <Celda texto={textoMomento(i)} />
+                </td>
+                {i === 0 && (
+                  <td className={td} rowSpan={4}>
+                    <Celda texto={sem[0]?.recursos || ''} />
+                  </td>
+                )}
+                <td className={td}>
+                  <Celda texto={m[2]} />
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr className="align-top">
+              <td className={td}>
+                <Celda texto={unidades} />
+              </td>
+              <td className={td}>
+                <Celda texto={datos.temaGenerador || ''} />
+              </td>
+              <td className={td}>
+                <Celda texto={datos.actividadesPSP || ''} />
+              </td>
+              <td className={td}>
+                <Celda texto={datos.productoModulo || ''} />
+              </td>
+              <td className={td + ' text-center'}>{datos.tiempoModulo || ''}</td>
+            </tr>
+          )}
         </tbody>
       </table>
 
       <div className="mt-8 flex justify-around text-center text-[11px]">
         <div>
-          <p>_____________________</p>
-          <p>Facilitador/a</p>
+          <p>………………………………</p>
+          <p className="font-semibold">Firma Facilitador/a</p>
         </div>
         <div>
-          <p>_____________________</p>
-          <p>Director/a</p>
+          <p>………………………………</p>
+          <p className="font-semibold">VoBo. Director/a</p>
         </div>
       </div>
     </>
