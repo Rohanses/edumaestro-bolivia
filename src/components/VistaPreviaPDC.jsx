@@ -661,11 +661,18 @@ function PreviaPlanificacionCEA({ datos, area, aulaTaller }) {
       <span>{valor || ''}</span>
     </li>
   )
-  const unidades = (area.semanas ?? [])
-    .map((x) => String(x?.contenido || '').trim())
+  // Mismo criterio que el generador: si el catálogo ya trae las unidades del
+  // módulo, se usan tal cual; si no, se numeran los módulos elegidos.
+  const lineasContenido = (area.semanas ?? [])
+    .flatMap((x) => String(x?.contenido || '').split(String.fromCharCode(10)))
+    .map((t) => t.trim())
     .filter(Boolean)
-    .map((t, i) => 'Unidad temática N° ' + (i + 1) + '. ' + t)
-    .join(String.fromCharCode(10))
+  const yaSonUnidades = lineasContenido.filter((t) => /^Unidad tem[áa]tica/i.test(t))
+  const unidades = (
+    yaSonUnidades.length
+      ? yaSonUnidades
+      : lineasContenido.map((t, i) => 'Unidad temática N° ' + (i + 1) + '. ' + t)
+  ).join(String.fromCharCode(10))
 
   const c = area.criterios ?? {}
   const dim = (etiqueta, items) =>
