@@ -267,7 +267,108 @@ function textoCriterios(criterios) {
   ].join('\n\n')
 }
 
+/**
+ * Tabla de la PLANIFICACION MODULAR de los Centros de Educacion Alternativa.
+ *
+ * No es una variante del PDC: es otro documento (RM 0001/2026 Alternativa,
+ * art. 28.I.a.2). La unidad tematica encabeza la fila, la metodologia reune los
+ * cuatro momentos y la evaluacion va por dimensiones —con DECIDIR, que en
+ * Educacion Regular no lleva criterio (Art. 31.4) pero en EPJA tiene 10 puntos
+ * propios (RM 0183/2024, art. 13)—.
+ *
+ * Se dibuja aparte y no reusando `tablaPrincipal` porque casi nada coincide:
+ * distintas columnas, distinto reparto por fila y distinto contenido.
+ */
+const SALTO = String.fromCharCode(10)
+const SALTO_DOBLE = SALTO + SALTO
+
+function tablaModulosCEA(d) {
+  const cols = [1800, 2000, 2600, 1700, 900, 1466]
+  const sem = d.semanas ?? []
+  const crit = d.criterios ?? {}
+  const dimension = (etiqueta, items) =>
+    (items ?? []).length ? `${etiqueta}: ${(items ?? []).join(' ')}` : ''
+  // Las cuatro filas son los cuatro momentos, cada uno con su dimension al lado,
+  // que es como esta armado el documento que usan los facilitadores.
+  const filasMomento = [
+    ['Práctica', dimension('SER', crit.ser)],
+    ['Teoría', dimension('SABER', crit.saber)],
+    ['Valoración', dimension('HACER', crit.hacer)],
+    ['Producción', dimension('DECIDIR', crit.decidir)],
+  ]
+  const momentosDe = (i) => String(sem[i]?.momentos || '').split(SALTO_DOBLE)
+  const contenidoDe = () =>
+    sem
+      .map((s) => String(s?.contenido || '').trim())
+      .filter(Boolean)
+      .map((t, i) => `${i + 1}. ${t}`)
+      .join(SALTO)
+
+  const filas = [
+    new TableRow({
+      tableHeader: true,
+      children: [
+        celdaEncabezado('Unidad temática', cols[0]),
+        celdaEncabezado('Contenidos mínimos', cols[1]),
+        celdaEncabezado('Metodología', cols[2]),
+        celdaEncabezado('Recursos educativos', cols[3]),
+        celdaEncabezado('Tiempo', cols[4]),
+        celdaEncabezado('Evaluación', cols[5]),
+      ],
+    }),
+  ]
+
+  filasMomento.forEach(([momento, evaluacion], i) => {
+    const celdas = []
+    if (i === 0) {
+      celdas.push(
+        celda({
+          children: parrafosMulti(d.unidadTematica || d.area || '', { bold: true }),
+          width: cols[0],
+          rowSpan: 4,
+        }),
+        celda({
+          children: parrafosMulti(contenidoDe(), { vinetas: true }),
+          width: cols[1],
+          rowSpan: 4,
+        }),
+      )
+    }
+    const texto = momentosDe(i)[i] || momentosDe(0)[i] || ''
+    celdas.push(
+      celda({ children: parrafosMulti(texto ? `${momento}: ${texto}` : '', {}), width: cols[2] }),
+    )
+    if (i === 0) {
+      celdas.push(
+        celda({
+          children: parrafosMulti(sem[0]?.recursos || '', { vinetas: true }),
+          width: cols[3],
+          rowSpan: 4,
+        }),
+        celda({
+          children: parrafosMulti(
+            [d.fecha_inicio, d.fecha_fin].filter(Boolean).join(' al ') || '',
+            { align: AlignmentType.CENTER },
+          ),
+          width: cols[4],
+          rowSpan: 4,
+        }),
+      )
+    }
+    celdas.push(celda({ children: parrafosMulti(evaluacion, {}), width: cols[5] }))
+    filas.push(new TableRow({ children: celdas }))
+  })
+
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    borders: BORDES_TABLA,
+    rows: filas,
+  })
+}
+
 function tablaPrincipal(d) {
+  // CEA no entrega un PDC sino una planificacion modular: otra tabla entera.
+  if (d.formato === 'modulos') return tablaModulosCEA(d)
   // Formato B: misma tabla de 6 columnas, pero la quinta trae los perfiles de
   // salida en vez de los períodos. Distintas direcciones distritales piden una
   // u otra; el maestro elige antes de descargar (ver constants/formatosPDC.js).
