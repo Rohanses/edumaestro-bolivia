@@ -182,101 +182,215 @@ const celdaEtiqueta = (texto, width) =>
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * PLANIFICACION SEMESTRAL POR MODULOS, el formato OFICIAL.
+ * Encabezado comun de las planificaciones de CEA, tal como llegan de un centro
+ * real (CEA Villa Montes, gestion 2025): los datos referenciales como lista, la
+ * franja del objetivo del centro y la fila de Objetivo Holistico + Tema
+ * Generador.
  *
- * Es el instrumento de la Guia Metodologica de Planificacion de Educacion
- * Alternativa (Viceministerio de Educacion Alternativa y Especial, p. 33). Se
- * organiza por CAMPO de saberes y remata en el PRODUCTO del modulo —el
- * resultado tangible o intangible con que cierra—, que es lo que distingue a la
- * formacion productiva y que el otro formato no tiene.
- *
- * Encima de la tabla van el PSP, el objetivo holistico ANUAL y las actividades:
- * el modulo se planifica dentro del proyecto del centro, no aislado.
+ * Donde los ejemplos de 2025 ponen «TITULO DEL PSP» va el objetivo del POA: en
+ * 2026 el PSP ya no se maneja y la planificacion se centralizo en el POA
+ * (RM 0001/2026, Art. 28).
  */
-function documentoSemestralCEA(d, areas) {
-  const area = areas[0] ?? {}
-  const cols = [2000, 1900, 2600, 2400, 1566]
-  const linea = (etiqueta, valor) => [
-    parrafo(etiqueta, { bold: true }),
-    ...parrafosMulti(valor || '', { size: 18 }),
+function encabezadoCEA(d, area, titulo, extras = []) {
+  const dato = (etiqueta, valor) =>
+    new Paragraph({
+      children: [run('• ' + etiqueta + '  ', { bold: true }), run(valor || '')],
+    })
+  return [
+    parrafo(titulo, { bold: true, size: 26, align: AlignmentType.CENTER }),
+    parrafo(''),
+    parrafo('Datos Referenciales:', { bold: true }),
+    dato('Direccion Distrital de Educacion:', d.distrito),
+    dato('C.E.A.:', d.unidad_educativa),
+    dato('Director/a:', d.director),
+    dato('Docente:', d.maestro),
+    dato('Nivel:', d.grado),
+    dato('Semestre y Gestion:', d.semestreTexto),
+    dato('Modulo:', d.moduloTexto),
+    ...extras.map((x) => dato(x[0], x[1])),
+    parrafo(''),
+    new Table({
+      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      borders: BORDES_TABLA,
+      rows: [
+        new TableRow({
+          children: [
+            celda({
+              children: [
+                parrafo('OBJETIVO DEL POA DEL CENTRO', { bold: true, align: AlignmentType.CENTER }),
+                ...parrafosMulti(d.objetivoPOA || ''),
+              ],
+              width: ANCHO_TABLA,
+              colSpan: 2,
+              fill: AZUL_CLARO,
+            }),
+          ],
+        }),
+        new TableRow({
+          children: [
+            celdaEncabezado('Objetivo Holistico', 5233),
+            celdaEncabezado('Tema Generador', 5233),
+          ],
+        }),
+        new TableRow({
+          children: [
+            celda({
+              children: parrafosMulti(area.objetivoHolistico || d.objetivoHolistico || ''),
+              width: 5233,
+            }),
+            celda({
+              children: parrafosMulti(d.temaGenerador || '', { vinetas: true }),
+              width: 5233,
+            }),
+          ],
+        }),
+      ],
+    }),
     parrafo(''),
   ]
-  const temas = (area.semanas ?? [])
+}
+
+/** Las firmas al pie, como en el documento del centro. */
+function firmasCEA() {
+  return [
+    parrafo(''),
+    parrafo(''),
+    parrafo('_____________________                        _____________________', {
+      align: AlignmentType.CENTER,
+    }),
+    parrafo('Firma Facilitador/a                                  VoBo. Director/a', {
+      align: AlignmentType.CENTER,
+    }),
+  ]
+}
+
+/** Los contenidos del modulo, numerados como «Unidad tematica N° 1…». */
+function unidadesTematicas(area) {
+  return (area.semanas ?? [])
     .map((x) => String(x?.contenido || '').trim())
     .filter(Boolean)
-    .map((t, i) => `${i + 1}. ${t}`)
+    .map((t, i) => 'Unidad temática N° ' + (i + 1) + '. ' + t)
     .join(SALTO)
+}
+
+/**
+ * PLANIFICACION MODULAR: el modulo completo del semestre.
+ * Contenidos · Temas generadores · Actividades articuladas al POA · Producto · Tiempo
+ */
+function documentoModularSemestre(d, areas) {
+  const area = areas[0] ?? {}
+  const cols = [2400, 2000, 2200, 2400, 1466]
+  const fila = new TableRow({
+    children: [
+      celda({
+        children: parrafosMulti(unidadesTematicas(area), { vinetas: true }),
+        width: cols[0],
+      }),
+      celda({ children: parrafosMulti(d.temaGenerador || '', { vinetas: true }), width: cols[1] }),
+      celda({ children: parrafosMulti(d.actividadesPSP || '', { vinetas: true }), width: cols[2] }),
+      celda({ children: parrafosMulti(d.productoModulo || '', { vinetas: true }), width: cols[3] }),
+      celda({
+        children: [parrafo(d.tiempoModulo || '', { align: AlignmentType.CENTER })],
+        width: cols[4],
+        vAlign: VerticalAlign.CENTER,
+      }),
+    ],
+  })
+  return [
+    ...encabezadoCEA(d, area, 'PLANIFICACIÓN MODULAR'),
+    new Table({
+      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      borders: BORDES_TABLA,
+      rows: [
+        new TableRow({
+          tableHeader: true,
+          children: [
+            celdaEncabezado('CONTENIDOS', cols[0]),
+            celdaEncabezado('TEMAS GENERADORES', cols[1]),
+            celdaEncabezado('ACTIVIDADES ARTICULADAS AL POA', cols[2]),
+            celdaEncabezado('PRODUCTO', cols[3]),
+            celdaEncabezado('TIEMPO', cols[4]),
+          ],
+        }),
+        fila,
+      ],
+    }),
+    ...firmasCEA(),
+  ]
+}
+
+/**
+ * PLANIFICACION AULA/TALLER: como se desarrolla el modulo en clase.
+ * Contenidos · Momentos · Tecnicas · Procedimiento · Recursos · Criterios
+ *
+ * Los cuatro momentos van en filas y los criterios por DIMENSION al lado,
+ * DECIDIR incluido: en EPJA esa dimension se evalua con criterio propio.
+ */
+function documentoAulaTaller(d, areas) {
+  const area = areas[0] ?? {}
+  const cols = [2200, 1500, 1500, 2200, 1500, 1566]
+  const sem = area.semanas ?? []
+  const c = area.criterios ?? {}
+  const dim = (etiqueta, items) =>
+    (items ?? []).length ? etiqueta + ': ' + (items ?? []).join(' ') : ''
+  const momentos = [
+    ['Práctica', 'Exploración de conocimientos previos', dim('SER', c.ser)],
+    ['Teoría', 'Aprendizaje basado en problemas', dim('SABER', c.saber)],
+    ['Valoración', 'Aprendizaje basado en el pensamiento', dim('HACER', c.hacer)],
+    ['Producción', 'Trabajo comunitario productivo', dim('DECIDIR', c.decidir)],
+  ]
+  const textoMomento = (i) => String(sem[i]?.momentos || '').split(SALTO_DOBLE)[i] || ''
 
   const filas = [
     new TableRow({
       tableHeader: true,
       children: [
-        celdaEncabezado('Campos de saberes y conocimientos', cols[0]),
-        celdaEncabezado('Tema generador', cols[1]),
-        celdaEncabezado('Módulo y temas', cols[2]),
-        celdaEncabezado('Objetivo holístico del módulo', cols[3]),
-        celdaEncabezado('Producto', cols[4]),
-      ],
-    }),
-    new TableRow({
-      children: [
-        celda({
-          children: parrafosMulti('CIENCIA TECNOLOGÍA Y PRODUCCIÓN', { bold: true }),
-          width: cols[0],
-        }),
-        celda({ children: parrafosMulti(d.temaGenerador || ''), width: cols[1] }),
-        celda({
-          children: [
-            parrafo(d.moduloTexto || '', { bold: true }),
-            ...parrafosMulti(temas, { vinetas: true }),
-          ],
-          width: cols[2],
-        }),
-        celda({
-          children: parrafosMulti(area.objetivoHolistico || d.objetivoHolistico || ''),
-          width: cols[3],
-        }),
-        celda({ children: parrafosMulti(d.productoModulo || ''), width: cols[4] }),
+        celdaEncabezado('CONTENIDOS', cols[0]),
+        celdaEncabezado('MOMENTOS METODOLÓGICOS', cols[1]),
+        celdaEncabezado('TÉCNICAS', cols[2]),
+        celdaEncabezado('PROCEDIMIENTO', cols[3]),
+        celdaEncabezado('RECURSOS MATERIALES', cols[4]),
+        celdaEncabezado('CRITERIOS DE EVALUACIÓN', cols[5]),
       ],
     }),
   ]
+  momentos.forEach((m, i) => {
+    const celdas = []
+    if (i === 0) {
+      celdas.push(
+        celda({
+          children: parrafosMulti(unidadesTematicas(area), { vinetas: true }),
+          width: cols[0],
+          rowSpan: 4,
+        }),
+      )
+    }
+    celdas.push(
+      celda({ children: [parrafo(m[0], { bold: true })], width: cols[1] }),
+      celda({ children: [parrafo(m[1])], width: cols[2] }),
+      celda({ children: parrafosMulti(textoMomento(i)), width: cols[3] }),
+    )
+    if (i === 0) {
+      celdas.push(
+        celda({
+          children: parrafosMulti(sem[0]?.recursos || '', { vinetas: true }),
+          width: cols[4],
+          rowSpan: 4,
+        }),
+      )
+    }
+    celdas.push(celda({ children: parrafosMulti(m[2]), width: cols[5] }))
+    filas.push(new TableRow({ children: celdas }))
+  })
 
   return [
-    parrafo(d.unidad_educativa || 'Centro de Educación Alternativa', {
-      bold: true,
-      size: 22,
-      align: AlignmentType.CENTER,
-    }),
-    parrafo('PLANIFICACIÓN SEMESTRAL POR MÓDULOS', {
-      bold: true,
-      size: 24,
-      align: AlignmentType.CENTER,
-    }),
-    parrafo('EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA', {
-      bold: true,
-      size: 20,
-      align: AlignmentType.CENTER,
-    }),
-    parrafo(''),
-    parrafo('Datos Referenciales', { bold: true, size: 20 }),
-    tablaDatosReferencialesCEA(d),
-    parrafo(''),
-    ...linea('PSP:', d.psp),
-    ...linea('Objetivo holístico anual:', d.objetivoHolisticoAnual),
-    ...linea('Actividades:', d.actividadesPSP),
+    ...encabezadoCEA(d, area, 'PLANIFICACIÓN AULA/TALLER', [['Duración:', d.tiempoModulo]]),
     new Table({
       width: { size: ANCHO_TABLA, type: WidthType.DXA },
       borders: BORDES_TABLA,
       rows: filas,
     }),
-    parrafo(''),
-    parrafo(''),
-    parrafo('_____________________                            _____________________', {
-      align: AlignmentType.CENTER,
-    }),
-    parrafo('Facilitador/a                                                  Director/a', {
-      align: AlignmentType.CENTER,
-    }),
+    ...firmasCEA(),
   ]
 }
 
@@ -944,7 +1058,8 @@ export async function generarDocxBlob(datos) {
   // con el Objetivo General del POA del centro delante del holistico, y sin la
   // tabla de adaptaciones curriculares, que ese documento no lleva.
   if (d.formato === 'modulos') return documentoModularCEA(d, areasParaTabla)
-  if (d.formato === 'semestral') return documentoSemestralCEA(d, areasParaTabla)
+  if (d.formato === 'modular_semestre') return documentoModularSemestre(d, areasParaTabla)
+  if (d.formato === 'aula_taller') return documentoAulaTaller(d, areasParaTabla)
 
   const hijos = [
     parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
