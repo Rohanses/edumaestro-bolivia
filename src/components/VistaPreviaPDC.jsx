@@ -684,8 +684,12 @@ function PreviaPlanificacionCEA({ datos, area, aulaTaller }) {
     ['Producción', 'Trabajo comunitario productivo', dim('DECIDIR', c.decidir)],
   ]
   const sem = area.semanas ?? []
-  const textoMomento = (i) =>
-    String(sem[i]?.momentos || '').split(String.fromCharCode(10, 10))[i] || ''
+  // Los cuatro momentos son del MISMO módulo. Y el orden del catálogo (Práctica ·
+  // Teoría · Producción · Valoración) no es el del documento (Práctica · Teoría ·
+  // Valoración · Producción): sin el mapeo, Valoración mostraba Producción.
+  const delModulo = String(sem[0]?.momentos || '').split(String.fromCharCode(10, 10))
+  const ORDEN_DOC = [0, 1, 3, 2]
+  const textoMomento = (i) => delModulo[ORDEN_DOC[i]] || ''
 
   const th = 'border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1 text-center'
   const td = 'border border-[#cbd5e1] px-1.5 py-1.5 align-top'
