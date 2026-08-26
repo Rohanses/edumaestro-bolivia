@@ -116,6 +116,11 @@ export function unidadesDelPlan(area) {
     for (const u of unidades.length ? unidades : lineas.slice(0, 1)) {
       filas.push({
         titulo: u,
+        // Los contenidos mínimos son el desglose interno de la unidad (1.1, 1.2…).
+        // La Guía de Trabajo de Gastronomía no los publica —da las unidades y su
+        // desarrollo en prosa—, así que la columna queda para que el facilitador
+        // la complete en vez de inventarle subtemas.
+        contenidosMinimos: '',
         momentos: momentosDeUnidad(u, carrera),
         recursos: recursosDeUnidad(carrera),
         criterios: criteriosDeUnidad(u),
