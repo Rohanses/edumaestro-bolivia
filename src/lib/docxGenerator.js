@@ -266,11 +266,18 @@ function firmasCEA() {
 
 /** Los contenidos del modulo, numerados como «Unidad tematica N° 1…». */
 function unidadesTematicas(area) {
-  return (area.semanas ?? [])
-    .map((x) => String(x?.contenido || '').trim())
+  const lineas = (area.semanas ?? [])
+    .flatMap((x) => String(x?.contenido || '').split(SALTO))
+    .map((t) => t.trim())
     .filter(Boolean)
-    .map((t, i) => 'Unidad temática N° ' + (i + 1) + '. ' + t)
-    .join(SALTO)
+  // Si el catalogo ya trae las unidades del modulo (van en `descripcion`, sacadas
+  // de la Guia de Trabajo), se usan tal cual: ya vienen numeradas y con su
+  // enunciado oficial. Numerarlas otra vez daria «Unidad tematica N° 1. Unidad
+  // tematica N° 1…». Si no las trae, se numeran los modulos elegidos, que es lo
+  // unico que hay.
+  const yaSonUnidades = lineas.filter((t) => /^Unidad tem[áa]tica/i.test(t))
+  if (yaSonUnidades.length) return yaSonUnidades.join(SALTO)
+  return lineas.map((t, i) => 'Unidad temática N° ' + (i + 1) + '. ' + t).join(SALTO)
 }
 
 /**
