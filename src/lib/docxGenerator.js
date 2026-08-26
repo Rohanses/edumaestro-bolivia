@@ -624,7 +624,6 @@ function tablaModulosCEA(d) {
   // iba fusionada y los cuatro momentos ocupaban cuatro filas del modulo entero,
   // asi que con varias unidades no se sabia cual correspondia a cual.
   const unidades = unidadesDelPlan(d)
-  const n = unidades.length || 1
   const MOMENTOS = ['Práctica', 'Teoría', 'Valoración', 'Producción']
 
   const filas = [
@@ -641,27 +640,29 @@ function tablaModulosCEA(d) {
     }),
   ]
 
-  unidades.forEach((u, i) => {
+  unidades.forEach((u) => {
     const m = u.momentos
     const metodologia = MOMENTOS.map(
       (etiqueta, k) => etiqueta + ': ' + [m.practica, m.teoria, m.valoracion, m.produccion][k],
     ).join(SALTO)
     const celdas = [
       celda({ children: parrafosMulti(u.titulo, { bold: true }), width: cols[0] }),
-      celda({ children: parrafosMulti(u.contenidosMinimos || ''), width: cols[1] }),
+      celda({
+        children: parrafosMulti(u.contenidosMinimos || '', { vinetas: true }),
+        width: cols[1],
+      }),
       celda({ children: parrafosMulti(metodologia, { vinetas: true }), width: cols[2] }),
       celda({ children: parrafosMulti(u.recursos, { vinetas: true }), width: cols[3] }),
     ]
-    if (i === 0) {
-      celdas.push(
-        celda({
-          children: [parrafo(d.tiempoModulo || '', { align: AlignmentType.CENTER })],
-          width: cols[4],
-          rowSpan: n,
-          vAlign: VerticalAlign.CENTER,
-        }),
-      )
-    }
+    // El TIEMPO va por unidad y no fusionado: cada unidad tematica ocupa lo suyo
+    // dentro del modulo, y el facilitador ajusta el de cada una.
+    celdas.push(
+      celda({
+        children: [parrafo(d.tiempoModulo || '', { align: AlignmentType.CENTER })],
+        width: cols[4],
+        vAlign: VerticalAlign.CENTER,
+      }),
+    )
     celdas.push(celda({ children: parrafosMulti(u.criterios, { vinetas: true }), width: cols[5] }))
     filas.push(new TableRow({ children: celdas }))
   })
