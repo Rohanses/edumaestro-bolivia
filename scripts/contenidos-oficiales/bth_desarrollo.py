@@ -23,6 +23,7 @@ Uso:
 """
 import csv
 import io
+import re
 import os
 import sys
 
@@ -46,10 +47,10 @@ MOMENTOS = {
             'Comparamos las técnicas culinarias aplicadas, identificando en qué cambia el resultado según el método, el corte o la cocción elegida.',
         ],
         'Valoración': [
-            'Reflexionamos sobre la relación entre lo que cocinamos y la salud de quienes lo comen, y sobre nuestra responsabilidad al manipular alimentos.',
-            'Valoramos los saberes alimentarios de nuestras abuelas y abuelos y lo que se pierde cuando dejamos de cocinar con productos locales.',
-            'Analizamos el desperdicio que generamos en el taller y acordamos cómo aprovechar mejor la materia prima.',
-            'Dialogamos sobre el trabajo en equipo en la cocina: cómo la falta de orden o de comunicación afecta al resultado y a la seguridad de todos.',
+            'Reflexionamos sobre la relación entre lo que cocinamos y la salud de quienes lo comen, y nos preguntamos qué aprendimos esta semana y cómo lo aprendimos.',
+            'Valoramos los saberes alimentarios de nuestras abuelas y abuelos, y revisamos qué aprendimos de ellos que no estaba en el recetario.',
+            'Analizamos el desperdicio que generamos en el taller y nos preguntamos qué aprendimos sobre el aprovechamiento de la materia prima.',
+            'Dialogamos sobre el trabajo en equipo en la cocina y cada quien dice qué aprendió de sus compañeros y qué le costó más.',
         ],
         'Producción': [
             'Presentamos la preparación terminada aplicando criterios de montaje y porcionado, y la evaluamos con una ficha de degustación.',
@@ -72,10 +73,10 @@ MOMENTOS = {
             'Comparamos las tecnologías empleadas en distintos modelos de vehículo y qué problema vino a resolver cada una.',
         ],
         'Valoración': [
-            'Reflexionamos sobre la responsabilidad del mecánico: un trabajo mal hecho pone en riesgo la vida de quien conduce y de terceros.',
-            'Analizamos el impacto ambiental de los residuos del taller —aceites, refrigerantes, filtros— y cómo se disponen correctamente.',
-            'Valoramos el orden, la limpieza y el cuidado de la herramienta como parte del oficio y no como un añadido.',
-            'Dialogamos sobre la honestidad al informar al cliente lo que su vehículo necesita y lo que no.',
+            'Reflexionamos sobre la responsabilidad del mecánico —un trabajo mal hecho pone en riesgo la vida de quien conduce— y nos preguntamos qué aprendimos esta semana y cómo lo aprendimos.',
+            'Analizamos el impacto ambiental de los residuos del taller —aceites, refrigerantes, filtros— y revisamos qué aprendimos sobre su disposición correcta.',
+            'Valoramos el orden y el cuidado de la herramienta como parte del oficio, y cada quien dice qué aprendió al respecto durante el trabajo.',
+            'Dialogamos sobre la honestidad al informar al cliente lo que su vehículo necesita, y nos preguntamos qué aprendimos del caso que atendimos.',
         ],
         'Producción': [
             'Elaboramos el informe técnico del trabajo realizado, con el diagnóstico, el procedimiento aplicado y las mediciones registradas.',
@@ -98,10 +99,10 @@ MOMENTOS = {
             'Interpretamos los estados financieros elaborados: qué dice cada cifra sobre la salud del emprendimiento.',
         ],
         'Valoración': [
-            'Reflexionamos sobre la honestidad y la transparencia en el manejo de recursos ajenos, que es lo que sostiene la confianza en esta profesión.',
-            'Analizamos qué consecuencias tiene para una familia o una comunidad un registro contable mal llevado.',
-            'Valoramos el aporte de las iniciativas económicas comunitarias a la vida de nuestro contexto.',
-            'Dialogamos sobre la responsabilidad tributaria como aporte al bien común y no como una carga.',
+            'Reflexionamos sobre la honestidad en el manejo de recursos ajenos, que sostiene la confianza en esta profesión, y nos preguntamos qué aprendimos esta semana y cómo lo aprendimos.',
+            'Analizamos las consecuencias de un registro contable mal llevado para una familia y revisamos qué aprendimos al detectar nuestros propios errores.',
+            'Valoramos el aporte de las iniciativas económicas comunitarias, y cada quien dice qué aprendió del negocio que visitamos.',
+            'Dialogamos sobre la responsabilidad tributaria como aporte al bien común, y nos preguntamos qué aprendimos de la normativa que revisamos.',
         ],
         'Producción': [
             'Elaboramos los registros contables del período con su documentación de respaldo ordenada.',
@@ -286,7 +287,32 @@ def objetivos(carpeta):
     return vals
 
 
+def comprobar_valoraciones():
+    """La Valoracion tiene que cerrar el ciclo metacognitivo.
+
+    `validarCoherenciaArea` marca como ERROR —no aviso— que ninguna semana
+    pregunte al estudiante que aprendio. La primera redaccion reflexionaba sobre
+    valores y se olvidaba de eso, y el PDC de BTH salia en rojo. Se comprueba al
+    generar para no volver a cargarlo mal.
+    """
+    patron = re.compile(r'\(\s*valoraci[oó]n\s*\)|qu[eé]\s+aprend[ií]', re.I)
+    malas = [
+        (carrera, t)
+        for carrera, m in MOMENTOS.items()
+        for t in m['Valoración']
+        if not patron.search(t)
+    ]
+    if malas:
+        for carrera, t in malas:
+            print(f'  {carrera}: {t[:70]}...', file=sys.stderr)
+        raise SystemExit(
+            f'{len(malas)} valoraciones no preguntan que se aprendio: el validador '
+            'de coherencia las marcaria en rojo en el PDC.'
+        )
+
+
 def main():
+    comprobar_valoraciones()
     carpeta, salida = sys.argv[1], sys.argv[2]
     bloques = []
 
