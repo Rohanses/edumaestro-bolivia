@@ -266,6 +266,25 @@ export default function PanelMaterias({
 
 /** La lista de temas de UNA materia. Vive en una ventana para que la fila de la
  *  materia no cambie de alto según cuántos temas traiga el catálogo. */
+/**
+ * Lo que se enseña de la descripción al elegir un tema.
+ *
+ * En Educación Regular es una frase y se muestra tal cual. En CEA es la lista de
+ * unidades temáticas del módulo —hasta catorce, cada una con sus contenidos
+ * mínimos—, y entera no deja ver la lista de módulos.
+ */
+function resumenContenido(descripcion) {
+  const lineas = String(descripcion || '')
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean)
+  const unidades = lineas.filter((x) => /^Unidad tem[áa]tica/i.test(x))
+  if (unidades.length === 0) return descripcion
+  return `${unidades.length} unidades temáticas: ${unidades
+    .map((u) => u.replace(/^Unidad tem[áa]tica N°\s*\d+\.\s*/i, '').split(' :: ')[0])
+    .join(' · ')}`
+}
+
 function ModalTemas({
   area,
   indice,
@@ -297,7 +316,9 @@ function ModalTemas({
 
   const alternarExtra = (t) =>
     onTrimestresExtra(
-      trimestresExtra.includes(t) ? trimestresExtra.filter((x) => x !== t) : [...trimestresExtra, t],
+      trimestresExtra.includes(t)
+        ? trimestresExtra.filter((x) => x !== t)
+        : [...trimestresExtra, t],
     )
 
   const otrosTrimestres = [1, 2, 3].filter((t) => t !== Number(trimestrePdc))
@@ -364,7 +385,8 @@ function ModalTemas({
             const activo = elegidos.some((t) => t.id === c.id)
             const bloqueado = !activo && elegidos.length >= MAX_TEMAS
             const sugerido = !activo && idsSugeridos.has(c.id)
-            const deOtroTrimestre = c.trimestre != null && Number(c.trimestre) !== Number(trimestrePdc)
+            const deOtroTrimestre =
+              c.trimestre != null && Number(c.trimestre) !== Number(trimestrePdc)
             return (
               <button
                 key={c.id}
@@ -403,7 +425,15 @@ function ModalTemas({
                       )}
                     </div>
                     {c.descripcion && (
-                      <p className="mt-1 text-xs leading-snug text-slate-600">{c.descripcion}</p>
+                      // En CEA la descripción es la lista completa de unidades
+                      // temáticas del módulo con su desglose: mostrarla entera
+                      // convertía cada opción del selector en un muro de texto.
+                      // Se resume por lo que el maestro necesita para elegir
+                      // —cuántas unidades trae— y el detalle ya lo ve en el
+                      // documento.
+                      <p className="mt-1 text-xs leading-snug text-slate-600">
+                        {resumenContenido(c.descripcion)}
+                      </p>
                     )}
                     <p className="mt-1.5 flex flex-wrap gap-x-3 text-[11px] text-slate-500">
                       {c.periodos_sugeridos != null && (
