@@ -94,6 +94,32 @@ export const FORMATOS_PDC = {
     niveles: ['CEA'],
   },
 
+  // El formato OFICIAL de la Guia Metodologica de Planificacion de Educacion
+  // Alternativa (Viceministerio de Educacion Alternativa y Especial, p. 33):
+  // «Planificacion Semestral por Modulos - Educacion Tecnica Tecnologica
+  // Productiva». Es el instrumento que la norma describe, y NO coincide con el
+  // que usan muchos centros: aquel organiza por unidad tematica y momentos;
+  // este organiza por CAMPO de saberes y remata en el PRODUCTO del modulo, que
+  // en formacion productiva es el resultado tangible o intangible del proceso.
+  //
+  // Se ofrecen los dos porque los dos circulan: el maestro elige el que le pide
+  // su direccion distrital, igual que en Regular elige entre periodos y perfiles.
+  semestral: {
+    id: 'semestral',
+    letra: 'S',
+    nombre: 'Semestral por módulos (oficial)',
+    resumen:
+      'El de la Guía Metodológica del Viceministerio: campos de saberes, tema generador, módulo y temas, objetivo holístico del módulo y producto.',
+    columnas: [
+      { etiqueta: 'Campos de saberes y conocimientos', ancho: 2000, fusionada: true },
+      { etiqueta: 'Tema generador', ancho: 1900 },
+      { etiqueta: 'Módulo y temas', ancho: 2600 },
+      { etiqueta: 'Objetivo holístico del módulo', ancho: 2400 },
+      { etiqueta: 'Producto', ancho: 1566, destacada: true },
+    ],
+    niveles: ['CEA'],
+  },
+
   globalizado: {
     id: 'globalizado',
     letra: 'C',

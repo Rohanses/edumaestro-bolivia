@@ -101,6 +101,16 @@ const DATOS_INICIALES = {
   // Objetivo General del POA del centro. Sólo lo usa CEA, donde encabeza la
   // planificación modular junto al objetivo holístico del módulo.
   objetivo_poa: '',
+  // Los que pide la planificación SEMESTRAL POR MÓDULOS de la Guía Metodológica
+  // y que no existen en el PDC de Regular. Los escribe el facilitador: salen del
+  // diagnóstico de su centro, no del catálogo.
+  psp: '',
+  objetivo_holistico_anual: '',
+  actividades_psp: '',
+  tema_generador: '',
+  producto_modulo: '',
+  semestre: '',
+  modulo_numero: '',
   fecha_inicio: '',
   fecha_fin: '',
   distrito: '',
@@ -458,6 +468,13 @@ export default function NuevoPDC() {
       adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
       // El objetivo del POA sólo lo lleva la planificación modular de CEA.
       objetivoPOA: datos.objetivo_poa || '',
+      psp: datos.psp || '',
+      objetivoHolisticoAnual: datos.objetivo_holistico_anual || '',
+      actividadesPSP: datos.actividades_psp || '',
+      temaGenerador: datos.tema_generador || '',
+      productoModulo: datos.producto_modulo || '',
+      semestreTexto: datos.semestre || '',
+      moduloTexto: datos.modulo_numero || '',
       // Carga horaria REAL: la de las áreas del plan, no la global del
       // formulario. Con varias áreas de distinta carga se listan todas.
       carga_horaria_texto:
@@ -912,7 +929,50 @@ export default function NuevoPDC() {
             <Input label="Director/a" value={datos.director} onChange={setDato('director')} />
             <Input label="Maestra/o" value={datos.maestro} onChange={setDato('maestro')} />
             {datos.nivel === 'CEA' && (
-              <div>
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    label="Semestre"
+                    value={datos.semestre}
+                    onChange={setDato('semestre')}
+                    placeholder="Primer Semestre"
+                  />
+                  <Input
+                    label="Módulo"
+                    value={datos.modulo_numero}
+                    onChange={setDato('modulo_numero')}
+                    placeholder="MÓDULO I"
+                  />
+                </div>
+                <Input
+                  label="PSP del centro"
+                  value={datos.psp}
+                  onChange={setDato('psp')}
+                  helper="Proyecto Sociocomunitario Productivo: sale del diagnóstico de tu CEA."
+                />
+                <Input
+                  label="Tema generador"
+                  value={datos.tema_generador}
+                  onChange={setDato('tema_generador')}
+                  helper="La problemática o potencialidad del contexto que organiza el módulo."
+                />
+                <Input
+                  label="Producto del módulo"
+                  value={datos.producto_modulo}
+                  onChange={setDato('producto_modulo')}
+                  helper="El resultado tangible o intangible con que cierra el módulo."
+                />
+                <div>
+                  <p className="mb-1 text-sm font-medium text-slate-700">
+                    Objetivo holístico anual
+                  </p>
+                  <textarea
+                    rows={2}
+                    value={datos.objetivo_holistico_anual}
+                    onChange={setDato('objetivo_holistico_anual')}
+                    className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
+                  />
+                </div>
                 <p className="mb-1 text-sm font-medium text-slate-700">Objetivo General POA</p>
                 <textarea
                   rows={3}

@@ -74,6 +74,9 @@ export default function VistaPreviaPDC({
   // CEA no entrega un PDC: su documento tiene otros datos referenciales, lleva
   // el Objetivo General del POA y no lleva adaptaciones curriculares.
   const esModularCEA = formatoId === 'modulos'
+  // El formato OFICIAL de la Guia Metodologica: por campo de saberes y con el
+  // producto del modulo, que es lo que cierra la formacion productiva.
+  const esSemestralCEA = formatoId === 'semestral'
   const objetivoHolistico = datos.objetivoHolistico?.trim() || ''
   // Holístico sin repetir: si todas las áreas comparten el mismo, va una vez arriba.
   const distintosHolisticos = [
@@ -285,7 +288,9 @@ export default function VistaPreviaPDC({
             }}
             className="bg-white text-[12px] leading-snug text-[#0f172a] font-serif shadow-xl"
           >
-            {esModularCEA ? (
+            {esSemestralCEA ? (
+              <PreviaSemestralCEA datos={datos} area={areas[0] ?? {}} />
+            ) : esModularCEA ? (
               <PreviaModularCEA datos={datos} area={areas[0] ?? {}} formatoId={formatoId} />
             ) : (
               <>
@@ -633,6 +638,113 @@ export function TablaPrincipal({
         )}
       </tbody>
     </table>
+  )
+}
+
+/**
+ * La planificación semestral por módulos, el formato oficial de la Guía
+ * Metodológica: se organiza por CAMPO de saberes y remata en el producto.
+ */
+function PreviaSemestralCEA({ datos, area }) {
+  const fila = (et1, v1, et2, v2) => (
+    <tr>
+      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold w-[22%]">
+        {et1}
+      </td>
+      <td className="border border-[#cbd5e1] px-2 py-1.5 w-[28%]">{v1 || ''}</td>
+      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold w-[22%]">
+        {et2}
+      </td>
+      <td className="border border-[#cbd5e1] px-2 py-1.5 w-[28%]">{v2 || ''}</td>
+    </tr>
+  )
+  const encabezados = [
+    'Campos de saberes y conocimientos',
+    'Tema generador',
+    'Módulo y temas',
+    'Objetivo holístico del módulo',
+    'Producto',
+  ]
+  const temas = (area.semanas ?? [])
+    .map((x) => String(x?.contenido || '').trim())
+    .filter(Boolean)
+    .map((t, i) => `${i + 1}. ${t}`)
+    .join(String.fromCharCode(10))
+
+  const bloque = (etiqueta, valor) => (
+    <p className="mb-2">
+      <span className="font-semibold">{etiqueta}</span>{' '}
+      <span className="whitespace-pre-line">{valor || ''}</span>
+    </p>
+  )
+
+  return (
+    <>
+      <h2 className="text-center font-bold text-sm">
+        {datos.unidad_educativa || 'Centro de Educación Alternativa'}
+      </h2>
+      <h3 className="text-center font-bold text-sm">PLANIFICACIÓN SEMESTRAL POR MÓDULOS</h3>
+      <p className="mb-4 text-center font-bold text-[11px]">
+        EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA
+      </p>
+
+      <p className="font-bold mb-2">Datos Referenciales</p>
+      <table className="w-full border-collapse mb-4 text-[11px]">
+        <tbody>
+          {fila('Dirección Distrital', datos.distrito, 'C.E.A.', datos.unidad_educativa)}
+          {fila('Director/a', datos.director, 'Facilitador/a', datos.maestro)}
+          {fila('Carrera', area.area || datos.area, 'Nivel', datos.grado)}
+          {fila('Semestre', datos.semestreTexto, 'Módulo', datos.moduloTexto)}
+        </tbody>
+      </table>
+
+      {bloque('PSP:', datos.psp)}
+      {bloque('Objetivo holístico anual:', datos.objetivoHolisticoAnual)}
+      {bloque('Actividades:', datos.actividadesPSP)}
+
+      <table className="w-full border-collapse table-fixed text-[10px] mt-3">
+        <thead>
+          <tr>
+            {encabezados.map((e) => (
+              <th key={e} className="border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1">
+                {e}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="align-top">
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5 font-semibold">
+              CIENCIA TECNOLOGÍA Y PRODUCCIÓN
+            </td>
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
+              <Celda texto={datos.temaGenerador || ''} />
+            </td>
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
+              <p className="font-semibold">{datos.moduloTexto || ''}</p>
+              <Celda texto={temas} />
+            </td>
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
+              <Celda texto={area.objetivoHolistico || datos.objetivoHolistico || ''} />
+            </td>
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
+              <Celda texto={datos.productoModulo || ''} />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div className="mt-8 flex justify-around text-center text-[11px]">
+        <div>
+          <p>_____________________</p>
+          <p>Facilitador/a</p>
+        </div>
+        <div>
+          <p>_____________________</p>
+          <p>Director/a</p>
+        </div>
+      </div>
+    </>
   )
 }
 
