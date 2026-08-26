@@ -28,36 +28,43 @@
   --glow-primary: 0 8px 24px -8px rgba(0, 61, 165, 0.55);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Inversión de la rampa slate: el texto oscuro se aclara y las
+/* El modo oscuro se activa con data-tema="oscuro" en <html>, que estampa el
+   script de index.html antes del primer pintado: resuelve la preferencia
+   guardada o, si es «sistema», la del sistema operativo. Antes esto era un
+   `@media (prefers-color-scheme: dark)` y no habia forma de elegir desde la
+   app. */
+:root[data-tema='oscuro'] {
+  /* Inversión de la rampa slate: el texto oscuro se aclara y las
        superficies claras se oscurecen automáticamente en toda la app. */
-    --color-slate-50: #0b1220;
-    --color-slate-100: #111b2e;
-    --color-slate-200: #1e2a44;
-    --color-slate-300: #334155;
-    --color-slate-400: #64748b;
-    --color-slate-500: #94a3b8;
-    --color-slate-600: #cbd5e1;
-    --color-slate-700: #dbe3ef;
-    --color-slate-800: #eef2f8;
-    --color-slate-900: #f8fafc;
-    --color-slate-950: #ffffff;
+  --color-slate-50: #0b1220;
+  --color-slate-100: #111b2e;
+  --color-slate-200: #1e2a44;
+  --color-slate-300: #334155;
+  --color-slate-400: #64748b;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #cbd5e1;
+  --color-slate-700: #dbe3ef;
+  --color-slate-800: #eef2f8;
+  --color-slate-900: #f8fafc;
+  --color-slate-950: #ffffff;
 
-    --color-surface: #060a14;
-    --color-border: #233049;
-    --color-card: #101a30;
-    --color-primary-light: #5b8cf5;
+  --color-surface: #060a14;
+  --color-border: #233049;
+  --color-card: #101a30;
+  --color-primary-light: #5b8cf5;
 
-    --glass-bg: rgba(18, 28, 50, 0.58);
-    --glass-border: rgba(148, 163, 184, 0.16);
-    --glass-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.6);
-    --glow-primary: 0 8px 26px -8px rgba(47, 111, 237, 0.6);
-  }
+  --glass-bg: rgba(18, 28, 50, 0.58);
+  --glass-border: rgba(148, 163, 184, 0.16);
+  --glass-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.6);
+  --glow-primary: 0 8px 26px -8px rgba(47, 111, 237, 0.6);
 }
 
 html {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
 }
 
 body {
@@ -79,7 +86,7 @@ body::before {
     radial-gradient(40rem 40rem at 92% 112%, rgba(34, 211, 238, 0.16), transparent 62%);
 }
 
-@media (prefers-color-scheme: dark) {
+:root[data-tema='oscuro'] {
   body::before {
     background:
       radial-gradient(40rem 40rem at 8% -12%, rgba(47, 111, 237, 0.28), transparent 60%),
