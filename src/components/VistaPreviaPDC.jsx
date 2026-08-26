@@ -71,6 +71,9 @@ export default function VistaPreviaPDC({
   // El formato viaja dentro de `datos` (lo pone aFormatoPDC); el prop queda de
   // respaldo para quien monte el modal sin pasar por ahi.
   const formatoId = datos.formato || formato || formatoPorDefecto(datos.nivel)
+  // CEA no entrega un PDC: su documento tiene otros datos referenciales, lleva
+  // el Objetivo General del POA y no lleva adaptaciones curriculares.
+  const esModularCEA = formatoId === 'modulos'
   const objetivoHolistico = datos.objetivoHolistico?.trim() || ''
   // Holístico sin repetir: si todas las áreas comparten el mismo, va una vez arriba.
   const distintosHolisticos = [
@@ -282,161 +285,179 @@ export default function VistaPreviaPDC({
             }}
             className="bg-white text-[12px] leading-snug text-[#0f172a] font-serif shadow-xl"
           >
-            <h2 className="text-center font-bold text-sm mb-1">
-              {ENCABEZADOS_NIVEL[datos.nivel] || ''}
-            </h2>
-            <h3 className="text-center font-bold text-sm mb-4">
-              PLAN DE DESARROLLO CURRICULAR N° {datos.num_pdc || 1}
-            </h3>
-
-            <p className="font-bold mb-2">1. Datos referenciales</p>
-            <table className="w-full border-collapse mb-4 text-[11px]">
-              <tbody>
-                {filaDatos('Distrito', datos.distrito, 'Unidad Educativa', datos.unidad_educativa)}
-                {/* Director/a debajo de Unidad Educativa, en TODOS los niveles:
-                    Secundaria no lo llevaba y la rejilla quedaba coja. */}
-                {filaDatos('Maestra/o', datos.maestro, 'Director/a', datos.director)}
-                {filaDatos(
-                  datos.esGlobalizado ? 'Nivel' : 'Área',
-                  datos.esGlobalizado
-                    ? 'Inicial en Familia Comunitaria'
-                    : areas.length === 1
-                      ? areas[0]?.area || ''
-                      : `${areas.length} áreas`,
-                  'Grado y paralelo',
-                  datos.grado,
-                )}
-                {filaDatos(
-                  'Trimestre',
-                  datos.trimestre ? `${datos.trimestre}° Trimestre` : '',
-                  'Carga horaria',
-                  // La carga REAL del área, la misma con la que se llenó la
-                  // columna de períodos. Antes aquí salía el valor global del
-                  // formulario y el documento se contradecía solo.
-                  datos.carga_horaria_texto || datos.periodos_semana
-                    ? `${datos.carga_horaria_texto || datos.periodos_semana} períodos/semana`
-                    : '',
-                )}
-                <tr>
-                  <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold">
-                    Período
-                  </td>
-                  <td
-                    className="border border-[#cbd5e1] px-2 py-1.5"
-                    colSpan={datos.esGlobalizado ? 1 : 3}
-                  >
-                    Del: {datos.fecha_inicio || '___________'} &nbsp;&nbsp; Al:{' '}
-                    {datos.fecha_fin || '___________'}
-                  </td>
-                  {datos.esGlobalizado && (
-                    <>
-                      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold">
-                        {String(datos.campos || '').includes(' / ') ? 'Campos' : 'Campo'}
-                      </td>
-                      <td className="border border-[#cbd5e1] px-2 py-1.5">{datos.campos || ''}</td>
-                    </>
-                  )}
-                </tr>
-              </tbody>
-            </table>
-
-            <p className="font-bold mb-1">2. Desarrollo</p>
-
-            {(holisticoUnico || datos.esGlobalizado) && (
+            {esModularCEA ? (
+              <PreviaModularCEA datos={datos} area={areas[0] ?? {}} formatoId={formatoId} />
+            ) : (
               <>
-                <p className="font-semibold mb-1">
-                  Objetivo holístico{datos.nivel === 'Inicial' ? ' de nivel' : ''}
-                </p>
-                <p className="mb-3 text-justify whitespace-pre-line">
-                  {distintosHolisticos[0] || objetivoHolistico}
-                </p>
-                {datos.esGlobalizado && datos.objetivoPeriodo?.trim() && (
+                <h2 className="text-center font-bold text-sm mb-1">
+                  {ENCABEZADOS_NIVEL[datos.nivel] || ''}
+                </h2>
+                <h3 className="text-center font-bold text-sm mb-4">
+                  PLAN DE DESARROLLO CURRICULAR N° {datos.num_pdc || 1}
+                </h3>
+
+                <p className="font-bold mb-2">1. Datos referenciales</p>
+                <table className="w-full border-collapse mb-4 text-[11px]">
+                  <tbody>
+                    {filaDatos(
+                      'Distrito',
+                      datos.distrito,
+                      'Unidad Educativa',
+                      datos.unidad_educativa,
+                    )}
+                    {/* Director/a debajo de Unidad Educativa, en TODOS los niveles:
+                    Secundaria no lo llevaba y la rejilla quedaba coja. */}
+                    {filaDatos('Maestra/o', datos.maestro, 'Director/a', datos.director)}
+                    {filaDatos(
+                      datos.esGlobalizado ? 'Nivel' : 'Área',
+                      datos.esGlobalizado
+                        ? 'Inicial en Familia Comunitaria'
+                        : areas.length === 1
+                          ? areas[0]?.area || ''
+                          : `${areas.length} áreas`,
+                      'Grado y paralelo',
+                      datos.grado,
+                    )}
+                    {filaDatos(
+                      'Trimestre',
+                      datos.trimestre ? `${datos.trimestre}° Trimestre` : '',
+                      'Carga horaria',
+                      // La carga REAL del área, la misma con la que se llenó la
+                      // columna de períodos. Antes aquí salía el valor global del
+                      // formulario y el documento se contradecía solo.
+                      datos.carga_horaria_texto || datos.periodos_semana
+                        ? `${datos.carga_horaria_texto || datos.periodos_semana} períodos/semana`
+                        : '',
+                    )}
+                    <tr>
+                      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold">
+                        Período
+                      </td>
+                      <td
+                        className="border border-[#cbd5e1] px-2 py-1.5"
+                        colSpan={datos.esGlobalizado ? 1 : 3}
+                      >
+                        Del: {datos.fecha_inicio || '___________'} &nbsp;&nbsp; Al:{' '}
+                        {datos.fecha_fin || '___________'}
+                      </td>
+                      {datos.esGlobalizado && (
+                        <>
+                          <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold">
+                            {String(datos.campos || '').includes(' / ') ? 'Campos' : 'Campo'}
+                          </td>
+                          <td className="border border-[#cbd5e1] px-2 py-1.5">
+                            {datos.campos || ''}
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  </tbody>
+                </table>
+
+                <p className="font-bold mb-1">2. Desarrollo</p>
+
+                {(holisticoUnico || datos.esGlobalizado) && (
                   <>
-                    <p className="font-semibold mb-1">Objetivo del periodo</p>
-                    <p className="mb-3 text-justify whitespace-pre-line">{datos.objetivoPeriodo}</p>
+                    <p className="font-semibold mb-1">
+                      Objetivo holístico{datos.nivel === 'Inicial' ? ' de nivel' : ''}
+                    </p>
+                    <p className="mb-3 text-justify whitespace-pre-line">
+                      {distintosHolisticos[0] || objetivoHolistico}
+                    </p>
+                    {datos.esGlobalizado && datos.objetivoPeriodo?.trim() && (
+                      <>
+                        <p className="font-semibold mb-1">Objetivo del periodo</p>
+                        <p className="mb-3 text-justify whitespace-pre-line">
+                          {datos.objetivoPeriodo}
+                        </p>
+                      </>
+                    )}
                   </>
                 )}
+
+                {datos.esGlobalizado ? (
+                  <TablaGlobalizado
+                    semanas={datos.semanasGlobalizado ?? []}
+                    campos={datos.camposGlobalizado ?? ''}
+                    general={adaptGeneral}
+                  />
+                ) : (
+                  areas.map((a, idx) => (
+                    <div key={idx} id={`previa-area-${idx}`} className="mb-5 scroll-mt-2">
+                      {areas.length > 1 && (
+                        <p className="font-bold mb-2 text-blue-900">
+                          Área de saberes y conocimientos: {a.area || `Área ${idx + 1}`}
+                        </p>
+                      )}
+                      {!holisticoUnico && (
+                        <>
+                          <p className="font-semibold mb-1">Objetivo holístico</p>
+                          <p className="mb-3 text-justify whitespace-pre-line">
+                            {a.objetivoHolistico?.trim() || objetivoHolistico}
+                          </p>
+                        </>
+                      )}
+                      <TablaPrincipal
+                        area={a}
+                        formatoId={formatoId}
+                        general={adaptGeneral}
+                        incluirAdaptacion={idx === idxNotaAdapt}
+                      />
+                    </div>
+                  ))
+                )}
+
+                <p className="font-bold text-center bg-blue-900 text-white py-1.5 rounded-t-md text-[11px]">
+                  ADAPTACIONES CURRICULARES SIGNIFICATIVAS
+                </p>
+                <table className="w-full border-collapse text-[10px]">
+                  <thead>
+                    <tr>
+                      <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
+                        CONTENIDO
+                      </th>
+                      <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[24%]">
+                        Discapacidad/TEA/talento/otros
+                      </th>
+                      <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1">
+                        Adaptación
+                      </th>
+                      <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
+                        Criterio de evaluación
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {adaptSignificativas.length > 0
+                      ? adaptSignificativas.map((e, i) => (
+                          <tr key={i} className="align-top">
+                            <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
+                              {e.contenido}
+                            </td>
+                            <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
+                              <span className="font-semibold">Estudiante {i + 1}:</span>{' '}
+                              {tipoNEE(e)}
+                            </td>
+                            <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
+                              {e.adaptacion}
+                            </td>
+                            <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
+                              {e.criterio}
+                            </td>
+                          </tr>
+                        ))
+                      : [1, 2].map((n) => (
+                          <tr key={n}>
+                            <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
+                            <td className="border border-[#cbd5e1] px-1.5 py-3">Estudiante {n}:</td>
+                            <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
+                            <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
+                          </tr>
+                        ))}
+                  </tbody>
+                </table>
               </>
             )}
-
-            {datos.esGlobalizado ? (
-              <TablaGlobalizado
-                semanas={datos.semanasGlobalizado ?? []}
-                campos={datos.camposGlobalizado ?? ''}
-                general={adaptGeneral}
-              />
-            ) : (
-              areas.map((a, idx) => (
-                <div key={idx} id={`previa-area-${idx}`} className="mb-5 scroll-mt-2">
-                  {areas.length > 1 && (
-                    <p className="font-bold mb-2 text-blue-900">
-                      Área de saberes y conocimientos: {a.area || `Área ${idx + 1}`}
-                    </p>
-                  )}
-                  {!holisticoUnico && (
-                    <>
-                      <p className="font-semibold mb-1">Objetivo holístico</p>
-                      <p className="mb-3 text-justify whitespace-pre-line">
-                        {a.objetivoHolistico?.trim() || objetivoHolistico}
-                      </p>
-                    </>
-                  )}
-                  <TablaPrincipal
-                    area={a}
-                    formatoId={formatoId}
-                    general={adaptGeneral}
-                    incluirAdaptacion={idx === idxNotaAdapt}
-                  />
-                </div>
-              ))
-            )}
-
-            <p className="font-bold text-center bg-blue-900 text-white py-1.5 rounded-t-md text-[11px]">
-              ADAPTACIONES CURRICULARES SIGNIFICATIVAS
-            </p>
-            <table className="w-full border-collapse text-[10px]">
-              <thead>
-                <tr>
-                  <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
-                    CONTENIDO
-                  </th>
-                  <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[24%]">
-                    Discapacidad/TEA/talento/otros
-                  </th>
-                  <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1">Adaptación</th>
-                  <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
-                    Criterio de evaluación
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {adaptSignificativas.length > 0
-                  ? adaptSignificativas.map((e, i) => (
-                      <tr key={i} className="align-top">
-                        <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
-                          {e.contenido}
-                        </td>
-                        <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
-                          <span className="font-semibold">Estudiante {i + 1}:</span> {tipoNEE(e)}
-                        </td>
-                        <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
-                          {e.adaptacion}
-                        </td>
-                        <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
-                          {e.criterio}
-                        </td>
-                      </tr>
-                    ))
-                  : [1, 2].map((n) => (
-                      <tr key={n}>
-                        <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
-                        <td className="border border-[#cbd5e1] px-1.5 py-3">Estudiante {n}:</td>
-                        <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
-                        <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
-                      </tr>
-                    ))}
-              </tbody>
-            </table>
           </div>
         </div>
       </div>
@@ -612,6 +633,79 @@ export function TablaPrincipal({
         )}
       </tbody>
     </table>
+  )
+}
+
+/**
+ * El documento de CEA en la vista previa: el mismo que sale en Word.
+ *
+ * Se dibuja aparte porque casi nada coincide con el PDC —otros datos
+ * referenciales, Objetivo General del POA, sin adaptaciones curriculares y con
+ * firmas al pie—, y la previa tiene que enseñar lo que se va a imprimir.
+ */
+function PreviaModularCEA({ datos, area, formatoId }) {
+  const fila = (et1, v1, et2, v2) => (
+    <tr>
+      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold w-[22%]">
+        {et1}
+      </td>
+      <td className="border border-[#cbd5e1] px-2 py-1.5 w-[28%]">{v1 || ''}</td>
+      <td className="border border-[#cbd5e1] bg-blue-100 px-2 py-1.5 font-semibold w-[22%]">
+        {et2}
+      </td>
+      <td className="border border-[#cbd5e1] px-2 py-1.5 w-[28%]">{v2 || ''}</td>
+    </tr>
+  )
+  return (
+    <>
+      <h2 className="text-center font-bold text-sm">
+        {datos.unidad_educativa || 'Centro de Educación Alternativa'}
+      </h2>
+      <h3 className="text-center font-bold text-sm">PLANIFICACIÓN MODULAR</h3>
+      <p className="mb-4 text-center font-bold text-[11px]">
+        EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA
+      </p>
+
+      <p className="font-bold mb-2">DATOS REFERENCIALES</p>
+      <table className="w-full border-collapse mb-4 text-[11px]">
+        <tbody>
+          {fila(
+            'Dirección Distrital de Educación',
+            datos.distrito,
+            'C.E.A.',
+            datos.unidad_educativa,
+          )}
+          {fila('Director/a', datos.director, 'Facilitador/a', datos.maestro)}
+          {fila('Carrera', area.area || datos.area, 'Nivel', datos.grado)}
+          {fila('Semestre y Gestión', datos.semestreTexto, 'Módulo', datos.moduloTexto)}
+        </tbody>
+      </table>
+
+      {datos.objetivoPOA?.trim() && (
+        <>
+          <p className="font-semibold mb-1">Objetivo General POA</p>
+          <p className="mb-3 text-justify whitespace-pre-line">{datos.objetivoPOA}</p>
+        </>
+      )}
+
+      <p className="font-semibold mb-1">Objetivo Holístico</p>
+      <p className="mb-3 text-justify whitespace-pre-line">
+        {area.objetivoHolistico?.trim() || datos.objetivoHolistico || ''}
+      </p>
+
+      <TablaPrincipal area={area} formatoId={formatoId} general="" incluirAdaptacion={false} />
+
+      <div className="mt-8 flex justify-around text-center text-[11px]">
+        <div>
+          <p>_____________________</p>
+          <p>Facilitador/a</p>
+        </div>
+        <div>
+          <p>_____________________</p>
+          <p>Director/a</p>
+        </div>
+      </div>
+    </>
   )
 }
 

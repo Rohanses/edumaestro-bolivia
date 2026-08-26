@@ -181,6 +181,102 @@ const celdaEtiqueta = (texto, width) =>
 // TABLA 1 — DATOS REFERENCIALES (4 columnas)
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * El documento que entregan los Centros de Educacion Alternativa.
+ *
+ * Sigue la planificacion modular real de un CEA, no el PDC: encabezado del
+ * centro, datos referenciales del MODULO, Objetivo General del POA —que es del
+ * centro y lo escribe el facilitador—, Objetivo Holistico del modulo, la tabla
+ * de seis columnas y las firmas. No lleva adaptaciones curriculares
+ * significativas: ese apartado es del PDC de Educacion Regular.
+ */
+function documentoModularCEA(d, areas) {
+  const area = areas[0] ?? {}
+  const hijos = [
+    parrafo(d.unidad_educativa || 'Centro de Educación Alternativa', {
+      bold: true,
+      size: 22,
+      align: AlignmentType.CENTER,
+    }),
+    parrafo('PLANIFICACIÓN MODULAR', { bold: true, size: 24, align: AlignmentType.CENTER }),
+    parrafo('EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA', {
+      bold: true,
+      size: 20,
+      align: AlignmentType.CENTER,
+    }),
+    parrafo(''),
+    parrafo('DATOS REFERENCIALES', { bold: true, size: 20 }),
+    tablaDatosReferencialesCEA(d),
+    parrafo(''),
+  ]
+
+  if (d.objetivoPOA?.trim()) {
+    hijos.push(
+      parrafo('Objetivo General POA', { bold: true }),
+      parrafo(d.objetivoPOA.trim(), { size: 18 }),
+      parrafo(''),
+    )
+  }
+
+  hijos.push(
+    parrafo('Objetivo Holístico', { bold: true }),
+    parrafo(area.objetivoHolistico?.trim() || d.objetivoHolistico?.trim() || '', { size: 18 }),
+    parrafo(''),
+    tablaModulosCEA({ ...d, ...area }),
+    parrafo(''),
+    parrafo(''),
+    // Las firmas van al pie, como en el documento que entregan al distrito.
+    parrafo('_____________________                            _____________________', {
+      align: AlignmentType.CENTER,
+    }),
+    parrafo('Facilitador/a                                                  Director/a', {
+      align: AlignmentType.CENTER,
+    }),
+  )
+  return hijos
+}
+
+/**
+ * Datos referenciales de la PLANIFICACION MODULAR de CEA.
+ *
+ * No son los del PDC. El documento que firman los facilitadores identifica el
+ * CENTRO y el MODULO, no el aula: no hay «Grado y paralelo» ni «Trimestre» sino
+ * Nivel tecnico y Semestre, y en vez de «Unidad Educativa» va «C.E.A.». La
+ * persona que ensena es el FACILITADOR, no la maestra.
+ */
+function tablaDatosReferencialesCEA(d) {
+  const pares = [
+    ['Dirección Distrital de Educación', d.distrito || ''],
+    ['C.E.A.', d.unidad_educativa || ''],
+    ['Director/a', d.director || ''],
+    ['Facilitador/a', d.maestro || ''],
+    ['Carrera', d.area || ''],
+    ['Nivel', d.grado || ''],
+    ['Semestre y Gestión', d.semestreTexto || ''],
+    ['Módulo', d.moduloTexto || ''],
+  ]
+  const filas = []
+  for (let i = 0; i < pares.length; i += 2) {
+    const [et1, val1] = pares[i]
+    const [et2, val2] = pares[i + 1] || ['', '']
+    filas.push(
+      new TableRow({
+        children: [
+          celdaEtiqueta(et1, 2400),
+          celda({ children: [parrafo(val1)], width: 2833 }),
+          celdaEtiqueta(et2, 2400),
+          celda({ children: [parrafo(val2)], width: 2833 }),
+        ],
+      }),
+    )
+  }
+  return new Table({
+    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    borders: BORDES_TABLA,
+    rows: filas,
+  })
+}
+
 function tablaDatosReferenciales(d) {
   // Director/a va DEBAJO de Unidad Educativa, y en todos los niveles: Secundaria
   // no lo llevaba y su rejilla quedaba coja (4 datos a la izquierda, 3 a la
@@ -722,6 +818,12 @@ export async function generarDocxBlob(datos) {
             criterios: d.criterios,
           },
         ]
+
+  // CEA entrega una PLANIFICACION MODULAR, no un PDC: cambia el documento
+  // entero, no solo la tabla. Sin datos referenciales de aula, sin «N° de PDC»,
+  // con el Objetivo General del POA del centro delante del holistico, y sin la
+  // tabla de adaptaciones curriculares, que ese documento no lleva.
+  if (d.formato === 'modulos') return documentoModularCEA(d, areasParaTabla)
 
   const hijos = [
     parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
