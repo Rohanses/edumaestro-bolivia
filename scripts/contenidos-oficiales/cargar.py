@@ -60,7 +60,12 @@ def consultar(sql):
              '-H', 'Content-Type: application/json',
              '-w', '\n%{http_code}',
              '--data-binary', f'@{payload}'],
-            capture_output=True, text=True, timeout=300)
+            # encoding explícito: `text=True` decodifica con la codificación del
+            # sistema, que en Windows es cp1252, y la respuesta de la API viene en
+            # UTF-8. Con acentos en los datos el hilo lector reventaba ANTES de
+            # poder leer el resultado, aunque la carga hubiera ido bien.
+            capture_output=True, text=True, encoding='utf-8', errors='replace',
+            timeout=300)
     finally:
         os.unlink(payload)
 

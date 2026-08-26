@@ -63,5 +63,10 @@ export function cargaHorariaSemanal({ nivel, area, grado } = {}) {
   if (nivel === 'Inicial') return CARGA_INICIAL // integrada, igual en zona urbana y rural
   if (nivel === 'Primaria') return cargaPrimaria(area, g)
   if (nivel === 'Secundaria') return cargaSecundaria(area, g)
+  // BTH: la Técnica Tecnológica Especializada tiene su propia carga, la misma
+  // para las tres carreras. El Reglamento BTH (art. 14) la publica en horas
+  // MENSUALES —32 en 4°, 48 en 5° y 6°—; el equivalente semanal es esa cifra
+  // entre cuatro. La app trabaja en períodos por semana.
+  if (nivel === 'BTH') return g === 4 ? 8 : g === 5 || g === 6 ? 12 : null
   return null
 }
