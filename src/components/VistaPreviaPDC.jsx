@@ -681,17 +681,25 @@ function PreviaModularCEA({ datos, area, formatoId }) {
         </tbody>
       </table>
 
-      {datos.objetivoPOA?.trim() && (
-        <>
-          <p className="font-semibold mb-1">Objetivo General POA</p>
-          <p className="mb-3 text-justify whitespace-pre-line">{datos.objetivoPOA}</p>
-        </>
-      )}
-
-      <p className="font-semibold mb-1">Objetivo Holístico</p>
-      <p className="mb-3 text-justify whitespace-pre-line">
-        {area.objetivoHolistico?.trim() || datos.objetivoHolistico || ''}
-      </p>
+      {/* El POA y el holístico van en una fila de dos celdas, como en la
+          planificación real. La del POA se dibuja SIEMPRE aunque esté vacía: es
+          el espacio donde el facilitador escribe el objetivo de su centro. */}
+      <table className="w-full border-collapse mb-4 text-[11px]">
+        <tbody>
+          <tr className="align-top">
+            <td className="border border-[#cbd5e1] px-2 py-2 w-1/2">
+              <p className="font-semibold">Objetivo General POA:</p>
+              <p className="text-justify whitespace-pre-line">{datos.objetivoPOA || ''}</p>
+            </td>
+            <td className="border border-[#cbd5e1] px-2 py-2 w-1/2">
+              <p className="font-semibold">Objetivo Holístico:</p>
+              <p className="text-justify whitespace-pre-line">
+                {area.objetivoHolistico?.trim() || datos.objetivoHolistico || ''}
+              </p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
       <TablaPrincipal area={area} formatoId={formatoId} general="" incluirAdaptacion={false} />
 
