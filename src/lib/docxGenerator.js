@@ -25,6 +25,7 @@ import {
 } from './evaluacion.js'
 import { actividadesDePDC } from './actividadesEvaluativas.js'
 import { lineasConVineta } from './pdcFormato.js'
+import { unidadesDelPlan } from './unidadesCEA.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PARSER — convierte el texto crudo de Claude (formato === SECCIÓN ===)
@@ -264,22 +265,6 @@ function firmasCEA() {
   ]
 }
 
-/** Los contenidos del modulo, numerados como «Unidad tematica N° 1…». */
-function unidadesTematicas(area) {
-  const lineas = (area.semanas ?? [])
-    .flatMap((x) => String(x?.contenido || '').split(SALTO))
-    .map((t) => t.trim())
-    .filter(Boolean)
-  // Si el catalogo ya trae las unidades del modulo (van en `descripcion`, sacadas
-  // de la Guia de Trabajo), se usan tal cual: ya vienen numeradas y con su
-  // enunciado oficial. Numerarlas otra vez daria «Unidad tematica N° 1. Unidad
-  // tematica N° 1…». Si no las trae, se numeran los modulos elegidos, que es lo
-  // unico que hay.
-  const yaSonUnidades = lineas.filter((t) => /^Unidad tem[áa]tica/i.test(t))
-  if (yaSonUnidades.length) return yaSonUnidades.join(SALTO)
-  return lineas.map((t, i) => 'Unidad temática N° ' + (i + 1) + '. ' + t).join(SALTO)
-}
-
 /**
  * PLANIFICACION MODULAR: el modulo completo del semestre.
  * Contenidos · Temas generadores · Actividades articuladas al POA · Producto · Tiempo
@@ -287,40 +272,63 @@ function unidadesTematicas(area) {
 function documentoModularSemestre(d, areas) {
   const area = areas[0] ?? {}
   const cols = [2400, 2000, 2200, 2400, 1466]
-  const fila = new TableRow({
-    children: [
-      celda({
-        children: parrafosMulti(unidadesTematicas(area), { vinetas: true }),
-        width: cols[0],
-      }),
-      celda({ children: parrafosMulti(d.temaGenerador || '', { vinetas: true }), width: cols[1] }),
-      celda({ children: parrafosMulti(d.actividadesPSP || '', { vinetas: true }), width: cols[2] }),
-      celda({ children: parrafosMulti(d.productoModulo || '', { vinetas: true }), width: cols[3] }),
-      celda({
-        children: [parrafo(d.tiempoModulo || '', { align: AlignmentType.CENTER })],
-        width: cols[4],
-        vAlign: VerticalAlign.CENTER,
-      }),
-    ],
+  // UNA FILA POR UNIDAD TEMATICA. Antes iban las nueve juntas en una celda y las
+  // otras columnas quedaban repetidas: en el documento del centro cada unidad
+  // tiene su renglon. Lo que es del MODULO —temas generadores, actividades y
+  // tiempo— se fusiona verticalmente con rowSpan.
+  const unidades = unidadesDelPlan(area)
+  const n = unidades.length || 1
+
+  const filas = [
+    new TableRow({
+      tableHeader: true,
+      children: [
+        celdaEncabezado('CONTENIDOS', cols[0]),
+        celdaEncabezado('TEMAS GENERADORES', cols[1]),
+        celdaEncabezado('ACTIVIDADES ARTICULADAS AL POA', cols[2]),
+        celdaEncabezado('PRODUCTO', cols[3]),
+        celdaEncabezado('TIEMPO', cols[4]),
+      ],
+    }),
+  ]
+
+  unidades.forEach((u, i) => {
+    const celdas = [celda({ children: parrafosMulti(u.titulo), width: cols[0] })]
+    if (i === 0) {
+      celdas.push(
+        celda({
+          children: parrafosMulti(d.temaGenerador || '', { vinetas: true }),
+          width: cols[1],
+          rowSpan: n,
+        }),
+        celda({
+          children: parrafosMulti(d.actividadesPSP || '', { vinetas: true }),
+          width: cols[2],
+          rowSpan: n,
+        }),
+      )
+    }
+    // El producto SI es por unidad: es lo que el participante entrega de ella.
+    celdas.push(celda({ children: parrafosMulti(u.momentos.produccion), width: cols[3] }))
+    if (i === 0) {
+      celdas.push(
+        celda({
+          children: [parrafo(d.tiempoModulo || '', { align: AlignmentType.CENTER })],
+          width: cols[4],
+          rowSpan: n,
+          vAlign: VerticalAlign.CENTER,
+        }),
+      )
+    }
+    filas.push(new TableRow({ children: celdas }))
   })
+
   return [
     ...encabezadoCEA(d, area, 'PLANIFICACIÓN MODULAR'),
     new Table({
       width: { size: ANCHO_TABLA, type: WidthType.DXA },
       borders: BORDES_TABLA,
-      rows: [
-        new TableRow({
-          tableHeader: true,
-          children: [
-            celdaEncabezado('CONTENIDOS', cols[0]),
-            celdaEncabezado('TEMAS GENERADORES', cols[1]),
-            celdaEncabezado('ACTIVIDADES ARTICULADAS AL POA', cols[2]),
-            celdaEncabezado('PRODUCTO', cols[3]),
-            celdaEncabezado('TIEMPO', cols[4]),
-          ],
-        }),
-        fila,
-      ],
+      rows: filas,
     }),
     ...firmasCEA(),
   ]
@@ -336,27 +344,16 @@ function documentoModularSemestre(d, areas) {
 function documentoAulaTaller(d, areas) {
   const area = areas[0] ?? {}
   const cols = [2200, 1500, 1500, 2200, 1500, 1566]
-  const sem = area.semanas ?? []
-  const c = area.criterios ?? {}
-  const dim = (etiqueta, items) =>
-    (items ?? []).length ? etiqueta + ': ' + (items ?? []).join(' ') : ''
-  const momentos = [
-    ['Práctica', 'Exploración de conocimientos previos', dim('SER', c.ser)],
-    ['Teoría', 'Aprendizaje basado en problemas', dim('SABER', c.saber)],
-    ['Valoración', 'Aprendizaje basado en el pensamiento', dim('HACER', c.hacer)],
-    ['Producción', 'Trabajo comunitario productivo', dim('DECIDIR', c.decidir)],
+  // UNA FILA POR UNIDAD TEMATICA, con SU metodologia, SUS recursos y SU
+  // evaluacion. Los cuatro momentos van dentro de la fila, rotulados, en el
+  // orden del documento: Practica · Teoria · Valoracion · Produccion.
+  const unidades = unidadesDelPlan(area)
+  const TECNICAS = [
+    'Exploración de conocimientos previos',
+    'Aprendizaje basado en problemas',
+    'Aprendizaje basado en el pensamiento',
+    'Trabajo comunitario productivo',
   ]
-  // Los cuatro momentos son del MISMO modulo, no de semanas distintas: antes se
-  // tomaba «el momento i de la semana i» y con un solo modulo elegido solo se
-  // llenaba la primera fila.
-  //
-  // Y el orden NO coincide: el catalogo los guarda Practica · Teoria ·
-  // PRODUCCION · Valoracion (MOMENTOS_SECUENCIA), mientras que el documento del
-  // centro va Practica · Teoria · VALORACION · Produccion. Sin este mapeo, la
-  // fila de Valoracion mostraba el texto de Produccion.
-  const delModulo = String(sem[0]?.momentos || '').split(SALTO_DOBLE)
-  const ORDEN_DOC = [0, 1, 3, 2]
-  const textoMomento = (i) => delModulo[ORDEN_DOC[i]] || ''
 
   const filas = [
     new TableRow({
@@ -371,33 +368,26 @@ function documentoAulaTaller(d, areas) {
       ],
     }),
   ]
-  momentos.forEach((m, i) => {
-    const celdas = []
-    if (i === 0) {
-      celdas.push(
-        celda({
-          children: parrafosMulti(unidadesTematicas(area), { vinetas: true }),
-          width: cols[0],
-          rowSpan: 4,
-        }),
-      )
-    }
-    celdas.push(
-      celda({ children: [parrafo(m[0], { bold: true })], width: cols[1] }),
-      celda({ children: [parrafo(m[1])], width: cols[2] }),
-      celda({ children: parrafosMulti(textoMomento(i)), width: cols[3] }),
+
+  unidades.forEach((u) => {
+    const m = u.momentos
+    const momentos = ['Práctica', 'Teoría', 'Valoración', 'Producción']
+    const textos = [m.practica, m.teoria, m.valoracion, m.produccion]
+    filas.push(
+      new TableRow({
+        children: [
+          celda({ children: parrafosMulti(u.titulo), width: cols[0] }),
+          celda({
+            children: momentos.map((x) => parrafo('• ' + x, { bold: true })),
+            width: cols[1],
+          }),
+          celda({ children: TECNICAS.map((x) => parrafo('• ' + x)), width: cols[2] }),
+          celda({ children: parrafosMulti(textos.join(SALTO), { vinetas: true }), width: cols[3] }),
+          celda({ children: parrafosMulti(u.recursos, { vinetas: true }), width: cols[4] }),
+          celda({ children: parrafosMulti(u.criterios, { vinetas: true }), width: cols[5] }),
+        ],
+      }),
     )
-    if (i === 0) {
-      celdas.push(
-        celda({
-          children: parrafosMulti(sem[0]?.recursos || '', { vinetas: true }),
-          width: cols[4],
-          rowSpan: 4,
-        }),
-      )
-    }
-    celdas.push(celda({ children: parrafosMulti(m[2]), width: cols[5] }))
-    filas.push(new TableRow({ children: celdas }))
   })
 
   return [

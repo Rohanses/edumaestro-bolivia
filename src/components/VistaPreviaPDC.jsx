@@ -5,6 +5,7 @@ import { ENCABEZADOS_NIVEL } from '../constants/sep.js'
 import { FORMATOS_PDC, formatoPorDefecto } from '../constants/formatosPDC.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { lineasConVineta } from '../lib/pdcFormato.js'
+import { unidadesDelPlan } from '../lib/unidadesCEA.js'
 
 /**
  * Vista previa fiel del PDC antes de descargar el .docx.
@@ -661,35 +662,18 @@ function PreviaPlanificacionCEA({ datos, area, aulaTaller }) {
       <span>{valor || ''}</span>
     </li>
   )
-  // Mismo criterio que el generador: si el catálogo ya trae las unidades del
-  // módulo, se usan tal cual; si no, se numeran los módulos elegidos.
-  const lineasContenido = (area.semanas ?? [])
-    .flatMap((x) => String(x?.contenido || '').split(String.fromCharCode(10)))
-    .map((t) => t.trim())
-    .filter(Boolean)
-  const yaSonUnidades = lineasContenido.filter((t) => /^Unidad tem[áa]tica/i.test(t))
-  const unidades = (
-    yaSonUnidades.length
-      ? yaSonUnidades
-      : lineasContenido.map((t, i) => 'Unidad temática N° ' + (i + 1) + '. ' + t)
-  ).join(String.fromCharCode(10))
-
-  const c = area.criterios ?? {}
-  const dim = (etiqueta, items) =>
-    (items ?? []).length ? etiqueta + ': ' + (items ?? []).join(' ') : ''
-  const momentos = [
-    ['Práctica', 'Exploración de conocimientos previos', dim('SER', c.ser)],
-    ['Teoría', 'Aprendizaje basado en problemas', dim('SABER', c.saber)],
-    ['Valoración', 'Aprendizaje basado en el pensamiento', dim('HACER', c.hacer)],
-    ['Producción', 'Trabajo comunitario productivo', dim('DECIDIR', c.decidir)],
+  // UNA FILA POR UNIDAD TEMÁTICA, con su metodología, sus recursos y su
+  // evaluación: en el documento del centro cada unidad tiene su renglón, no van
+  // las nueve juntas en una celda.
+  const unidades = unidadesDelPlan(area)
+  const n = unidades.length || 1
+  const TECNICAS = [
+    'Exploración de conocimientos previos',
+    'Aprendizaje basado en problemas',
+    'Aprendizaje basado en el pensamiento',
+    'Trabajo comunitario productivo',
   ]
-  const sem = area.semanas ?? []
-  // Los cuatro momentos son del MISMO módulo. Y el orden del catálogo (Práctica ·
-  // Teoría · Producción · Valoración) no es el del documento (Práctica · Teoría ·
-  // Valoración · Producción): sin el mapeo, Valoración mostraba Producción.
-  const delModulo = String(sem[0]?.momentos || '').split(String.fromCharCode(10, 10))
-  const ORDEN_DOC = [0, 1, 3, 2]
-  const textoMomento = (i) => delModulo[ORDEN_DOC[i]] || ''
+  const MOMENTOS = ['Práctica', 'Teoría', 'Valoración', 'Producción']
 
   const th = 'border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1 text-center'
   const td = 'border border-[#cbd5e1] px-1.5 py-1.5 align-top'
@@ -760,47 +744,62 @@ function PreviaPlanificacionCEA({ datos, area, aulaTaller }) {
           )}
         </thead>
         <tbody>
-          {aulaTaller ? (
-            momentos.map((m, i) => (
-              <tr key={m[0]} className="align-top">
-                {i === 0 && (
-                  <td className={td} rowSpan={4}>
-                    <Celda texto={unidades} />
-                  </td>
-                )}
+          {unidades.map((u, i) =>
+            aulaTaller ? (
+              <tr key={i} className="align-top">
+                <td className={td}>{u.titulo}</td>
                 <td className={td}>
-                  <span className="font-semibold">{m[0]}</span>
+                  {MOMENTOS.map((m) => (
+                    <p key={m} className="font-semibold">
+                      • {m}
+                    </p>
+                  ))}
                 </td>
-                <td className={td}>{m[1]}</td>
                 <td className={td}>
-                  <Celda texto={textoMomento(i)} />
+                  {TECNICAS.map((t) => (
+                    <p key={t}>• {t}</p>
+                  ))}
                 </td>
-                {i === 0 && (
-                  <td className={td} rowSpan={4}>
-                    <Celda texto={sem[0]?.recursos || ''} />
-                  </td>
-                )}
                 <td className={td}>
-                  <Celda texto={m[2]} />
+                  <Celda
+                    texto={[
+                      u.momentos.practica,
+                      u.momentos.teoria,
+                      u.momentos.valoracion,
+                      u.momentos.produccion,
+                    ].join(String.fromCharCode(10))}
+                  />
+                </td>
+                <td className={td}>
+                  <Celda texto={u.recursos} />
+                </td>
+                <td className={td}>
+                  <Celda texto={u.criterios} />
                 </td>
               </tr>
-            ))
-          ) : (
-            <tr className="align-top">
-              <td className={td}>
-                <Celda texto={unidades} />
-              </td>
-              <td className={td}>
-                <Celda texto={datos.temaGenerador || ''} />
-              </td>
-              <td className={td}>
-                <Celda texto={datos.actividadesPSP || ''} />
-              </td>
-              <td className={td}>
-                <Celda texto={datos.productoModulo || ''} />
-              </td>
-              <td className={td + ' text-center'}>{datos.tiempoModulo || ''}</td>
-            </tr>
+            ) : (
+              <tr key={i} className="align-top">
+                <td className={td}>{u.titulo}</td>
+                {i === 0 && (
+                  <>
+                    <td className={td} rowSpan={n}>
+                      <Celda texto={datos.temaGenerador || ''} />
+                    </td>
+                    <td className={td} rowSpan={n}>
+                      <Celda texto={datos.actividadesPSP || ''} />
+                    </td>
+                  </>
+                )}
+                <td className={td}>
+                  <Celda texto={u.momentos.produccion} />
+                </td>
+                {i === 0 && (
+                  <td className={td + ' text-center'} rowSpan={n}>
+                    {datos.tiempoModulo || ''}
+                  </td>
+                )}
+              </tr>
+            ),
           )}
         </tbody>
       </table>
