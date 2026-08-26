@@ -704,7 +704,7 @@ export default function NuevoPDC() {
             <div data-tour="nivel">
               <p className="text-sm font-medium text-slate-700 mb-2">Nivel</p>
               <Pills
-                opciones={[...NIVELES, 'Multigrado', 'Modular', 'Especial']}
+                opciones={[...NIVELES, 'BTH', 'Multigrado', 'Modular', 'Especial']}
                 valor={datos.nivel}
                 onChange={cambiarNivel}
                 render={(n) =>
@@ -718,9 +718,11 @@ export default function NuevoPDC() {
                 }
               />
               <p className="mt-1 text-xs text-slate-500">
-                «Multi.» = aula multigrado de Primaria (varios años en la misma aula) · «Mod.» =
-                Modalidad de Atención Modular Multigrado (Secundaria, por campo) · «Esp.» = Ámbito
-                de Educación Especial (Centros de Educación Especial).
+                «BTH» = Bachillerato Técnico Humanístico: la carrera técnica de 4° a 6° (tus áreas
+                humanísticas se planifican en Secundaria) · «Multi.» = aula multigrado de Primaria
+                (varios años en la misma aula) · «Mod.» = Modalidad de Atención Modular Multigrado
+                (Secundaria, por campo) · «Esp.» = Ámbito de Educación Especial (Centros de
+                Educación Especial).
               </p>
             </div>
 

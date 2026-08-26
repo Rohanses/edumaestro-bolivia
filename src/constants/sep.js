@@ -18,6 +18,8 @@ export const NIVEL_ES_MULTIAREA = {
   Inicial: true,
   Primaria: true,
   Secundaria: false,
+  // Un PDC de BTH es de UNA carrera, como el de Secundaria es de un área.
+  BTH: false,
 }
 
 // Reparto HABITUAL de las áreas: las troncales las lleva el maestro de aula y
@@ -54,6 +56,10 @@ export const GRADOS_POR_NIVEL = {
   Inicial: ['1°', '2°'],
   Primaria: ['1°', '2°', '3°', '4°', '5°', '6°'],
   Secundaria: ['1°', '2°', '3°', '4°', '5°', '6°'],
+  // BTH sólo existe de 4° a 6°: la Técnica Tecnológica ESPECIALIZADA empieza en
+  // 4° (Reglamento BTH, art. 13.b). De 1° a 3° es Técnica General, que ya está
+  // en el catálogo de Secundaria.
+  BTH: ['4°', '5°', '6°'],
 }
 
 export const NUMEROS_PDC = [1, 2, 3]
@@ -64,6 +70,10 @@ export const ENCABEZADOS_NIVEL = {
   Inicial: 'EDUCACIÓN INICIAL EN FAMILIA COMUNITARIA',
   Primaria: 'EDUCACIÓN PRIMARIA COMUNITARIA VOCACIONAL',
   Secundaria: 'PLAN DE DESARROLLO CURRICULAR PARA EDUCACIÓN SECUNDARIA COMUNITARIA PRODUCTIVA',
+  // BTH no es un nivel del sistema educativo: es Secundaria Comunitaria
+  // Productiva con la especialidad técnica, así que su documento lleva el
+  // encabezado de Secundaria (Reglamento BTH, arts. 12.b y 13).
+  BTH: 'PLAN DE DESARROLLO CURRICULAR PARA EDUCACIÓN SECUNDARIA COMUNITARIA PRODUCTIVA',
 }
 
 export const AREAS_POR_NIVEL = {
@@ -101,6 +111,10 @@ export const AREAS_POR_NIVEL = {
     'Artes Plásticas y Visuales',
     'Técnica Tecnológica General',
   ],
+  // Las carreras de Técnica Tecnológica ESPECIALIZADA que hay cargadas. El PDC
+  // de BTH es el de la carrera; las áreas humanísticas del maestro de BTH se
+  // planifican eligiendo el nivel Secundaria, que es donde viven.
+  BTH: ['Gastronomía', 'Mecánica Automotriz', 'Contaduría General'],
 }
 
 export const OBJETIVOS_HOLISTICOS = {

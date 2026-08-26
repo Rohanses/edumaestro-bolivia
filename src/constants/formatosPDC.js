@@ -28,6 +28,7 @@ export const FORMATO_POR_DEFECTO = {
   Inicial: 'globalizado',
   Primaria: 'periodos',
   Secundaria: 'periodos',
+  BTH: 'periodos',
 }
 
 export const formatoPorDefecto = (nivel) => FORMATO_POR_DEFECTO[nivel] ?? 'periodos'
@@ -46,7 +47,7 @@ export const FORMATOS_PDC = {
       { etiqueta: 'Períodos', ancho: 600, destacada: true },
       { etiqueta: 'Criterios de evaluación', ancho: 2066 },
     ],
-    niveles: ['Inicial', 'Primaria', 'Secundaria'],
+    niveles: ['Inicial', 'Primaria', 'Secundaria', 'BTH'],
   },
 
   perfiles: {
@@ -65,7 +66,7 @@ export const FORMATOS_PDC = {
     ],
     // Inicial toma los perfiles de constants/perfilesInicial.js (por grado);
     // Primaria y Secundaria de la tabla cat_perfiles_salida (por área).
-    niveles: ['Inicial', 'Primaria', 'Secundaria'],
+    niveles: ['Inicial', 'Primaria', 'Secundaria', 'BTH'],
   },
 
   globalizado: {
