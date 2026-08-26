@@ -54,7 +54,12 @@
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web",
         "inLanguage": "es",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BOB", "description": "Registro gratuito con 2 créditos de regalo" }
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "BOB",
+          "description": "Registro gratuito con 2 créditos de regalo"
+        }
       }
     </script>
     <!-- Entidad de marca (Organización + Sitio web): le enseña a Google que
@@ -142,6 +147,22 @@
     </script>
   </head>
   <body>
+    <!-- Tema: se resuelve ANTES de pintar para que no haya un parpadeo de tema
+         equivocado al cargar. Lee la preferencia guardada; si es «sistema» (o no
+         hay ninguna), sigue al sistema operativo. El CSS solo mira data-tema. -->
+    <script>
+      ;(function () {
+        try {
+          var elegido = localStorage.getItem('tema') || 'sistema'
+          var oscuro =
+            elegido === 'oscuro' ||
+            (elegido !== 'claro' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro'
+        } catch (e) {
+          document.documentElement.dataset.tema = 'claro'
+        }
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

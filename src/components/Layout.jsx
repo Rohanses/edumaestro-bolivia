@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
+import SelectorTema from './SelectorTema.jsx'
 import Badge from './ui/Badge.jsx'
 import { Avatar } from './FotoPerfil.jsx'
 import LegalFooter from './LegalFooter.jsx'
@@ -151,7 +152,8 @@ export default function Layout() {
             <ItemNav key={item.to} item={item} vertical />
           ))}
         </nav>
-        <div className="mt-auto px-1.5 pt-4 border-t border-border">
+        <SelectorTema className="mt-auto pt-4" />
+        <div className="px-1.5 pt-4 border-t border-border">
           <Link to="/perfil" className="flex items-center gap-2" title="Mi perfil">
             <Avatar
               url={profile?.avatar_url}
@@ -164,10 +166,7 @@ export default function Layout() {
             </p>
           </Link>
           <Link to="/suscripcion" title="Mis créditos" className="inline-block">
-            <Badge
-              variant={ilimitado ? 'green' : creditos > 0 ? 'amber' : 'gray'}
-              className="mt-1"
-            >
+            <Badge variant={ilimitado ? 'green' : creditos > 0 ? 'amber' : 'gray'} className="mt-1">
               {ilimitado ? 'Ilimitado' : `⚡ ${creditos} crédito${creditos === 1 ? '' : 's'}`}
             </Badge>
           </Link>
@@ -197,6 +196,7 @@ export default function Layout() {
                 <ItemNav key={item.to} item={item} onNavegar={() => setMasAbierto(false)} />
               ))}
             </div>
+            <SelectorTema className="mt-2 border-t border-border pt-2" />
           </div>
         </>
       )}
