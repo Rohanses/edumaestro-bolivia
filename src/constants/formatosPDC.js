@@ -29,7 +29,7 @@ export const FORMATO_POR_DEFECTO = {
   Primaria: 'periodos',
   Secundaria: 'periodos',
   BTH: 'periodos',
-  CEA: 'modular_semestre',
+  CEA: 'modulos',
 }
 
 export const formatoPorDefecto = (nivel) => FORMATO_POR_DEFECTO[nivel] ?? 'periodos'
@@ -117,7 +117,11 @@ export const FORMATOS_PDC = {
       { etiqueta: 'Producto', ancho: 2400, destacada: true },
       { etiqueta: 'Tiempo', ancho: 1466 },
     ],
-    niveles: ['CEA'],
+    // FUERA DEL SELECTOR hasta que este pulido: es el unico de los tres que no
+    // se reviso columna por columna, y un facilitador podria elegirlo sin saber
+    // que esta a medias. El codigo que lo dibuja se queda —funciona— y volver a
+    // ofrecerlo es devolver 'CEA' a esta lista.
+    niveles: [],
   },
 
   aula_taller: {
