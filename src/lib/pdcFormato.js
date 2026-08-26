@@ -136,6 +136,33 @@ export function criteriosDeArea(areaObj, periodosSemana) {
 }
 
 /**
+ * Los criterios de la PLANIFICACION MODULAR de CEA: las CUATRO dimensiones.
+ *
+ * Va aparte de `criteriosDeArea` a proposito. En Educacion Regular DECIDIR no
+ * lleva criterio —el Art. 31.4 de la RM 0001/2026 lo manda a la autoevaluacion,
+ * y hay un test que lo fija—, pero el Reglamento de Evaluacion EPJA
+ * (RM 0183/2024, art. 13) le da 10 puntos propios en la formacion tecnica. Meter
+ * DECIDIR en la funcion comun habria cambiado el PDC de todos los niveles para
+ * resolver el caso de uno.
+ */
+export function criteriosModulares(areaObj, periodosSemana) {
+  const base = criteriosDeArea(areaObj, periodosSemana)
+  const vistos = new Set()
+  const decidir = []
+  for (const semana of areaObj?.semanas ?? []) {
+    for (const c of semana?.secuencia?.criterios ?? []) {
+      if (c?.dimension !== 'DECIDIR') continue
+      const texto = String(c?.texto ?? '').trim()
+      const k = clave(texto)
+      if (!texto || vistos.has(k) || decidir.length >= 2) continue
+      vistos.add(k)
+      decidir.push(texto)
+    }
+  }
+  return { ...base, decidir }
+}
+
+/**
  * @param opciones `{ nivel, grado, periodosSemana }` para resolver la carga
  * horaria del área, que es la que fija cuántos criterios entran.
  */
@@ -148,7 +175,10 @@ export function areaAFormato(areaObj, { nivel, grado, periodosSemana } = {}) {
     objetivoAprendizaje: areaObj.objetivo?.texto ?? '',
     objetivoHolistico: areaObj.objetivoHolistico?.trim() ?? '',
     semanas,
-    criterios: criteriosDeArea(areaObj, periodos),
+    // CEA entrega una planificacion modular, cuya evaluacion lleva las cuatro
+    // dimensiones; el resto de niveles, las tres del PDC.
+    criterios:
+      nivel === 'CEA' ? criteriosModulares(areaObj, periodos) : criteriosDeArea(areaObj, periodos),
     // La carga con la que se resolvieron los periodos de cada semana. Se expone
     // porque la fila «Carga horaria» de los datos referenciales mostraba el
     // valor GLOBAL del formulario (4 por defecto) mientras las semanas traian la

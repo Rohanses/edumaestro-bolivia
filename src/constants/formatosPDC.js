@@ -29,6 +29,7 @@ export const FORMATO_POR_DEFECTO = {
   Primaria: 'periodos',
   Secundaria: 'periodos',
   BTH: 'periodos',
+  CEA: 'modulos',
 }
 
 export const formatoPorDefecto = (nivel) => FORMATO_POR_DEFECTO[nivel] ?? 'periodos'
@@ -67,6 +68,30 @@ export const FORMATOS_PDC = {
     // Inicial toma los perfiles de constants/perfilesInicial.js (por grado);
     // Primaria y Secundaria de la tabla cat_perfiles_salida (por área).
     niveles: ['Inicial', 'Primaria', 'Secundaria', 'BTH'],
+  },
+
+  // El documento de CEA NO es un PDC. Los Centros de Educación Alternativa
+  // entregan una PLANIFICACIÓN MODULAR (RM 0001/2026 Alternativa, art. 28.I.a.2)
+  // con otras columnas: la unidad temática encabeza, la metodología reúne los
+  // cuatro momentos y la evaluación va por dimensiones —con DECIDIR, que en
+  // Educación Regular no lleva criterio pero en EPJA tiene 10 puntos propios
+  // (RM 0183/2024, art. 13)—. Los anchos salen del documento real que usan los
+  // facilitadores.
+  modulos: {
+    id: 'modulos',
+    letra: 'M',
+    nombre: 'Planificación modular (CEA)',
+    resumen:
+      'El formato de los Centros de Educación Alternativa: unidad temática, contenidos mínimos, metodología por momentos, recursos, tiempo y evaluación por dimensiones.',
+    columnas: [
+      { etiqueta: 'Unidad temática', ancho: 1800, fusionada: true },
+      { etiqueta: 'Contenidos mínimos', ancho: 2000 },
+      { etiqueta: 'Metodología', ancho: 2600 },
+      { etiqueta: 'Recursos educativos', ancho: 1700 },
+      { etiqueta: 'Tiempo', ancho: 900, destacada: true },
+      { etiqueta: 'Evaluación', ancho: 1466 },
+    ],
+    niveles: ['CEA'],
   },
 
   globalizado: {

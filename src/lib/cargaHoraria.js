@@ -68,5 +68,8 @@ export function cargaHorariaSemanal({ nivel, area, grado } = {}) {
   // MENSUALES —32 en 4°, 48 en 5° y 6°—; el equivalente semanal es esa cifra
   // entre cuatro. La app trabaja en períodos por semana.
   if (nivel === 'BTH') return g === 4 ? 8 : g === 5 || g === 6 ? 12 : null
+  // CEA técnico: cinco períodos diarios de lunes a viernes (RM 0001/2026
+  // Alternativa, art. 31.I). No depende de la carrera ni de la etapa.
+  if (nivel === 'CEA') return 25
   return null
 }

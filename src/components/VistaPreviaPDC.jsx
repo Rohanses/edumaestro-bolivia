@@ -487,6 +487,7 @@ export function TablaPrincipal({
   const criterios = area.criterios ?? { ser: [], saber: [], hacer: [] }
   const objetivo = area.objetivoAprendizaje || ''
   const conPerfiles = formatoId === 'perfiles'
+  const esModular = formatoId === 'modulos'
   // Columnas y anchos salen de FORMATOS_PDC, la MISMA fuente que usa
   // docxGenerator: asi la previa no puede quedarse con las columnas de un
   // formato mientras el documento sale con las de otro.
@@ -511,6 +512,20 @@ export function TablaPrincipal({
         {bloque('SABER', criterios.saber)}
         {bloque('HACER', criterios.hacer)}
       </>
+    )
+  }
+
+  // CEA no entrega un PDC sino una planificación modular: otra tabla entera, con
+  // los cuatro momentos en filas y la evaluación por dimensiones al lado.
+  if (esModular) {
+    return (
+      <TablaModular
+        area={area}
+        columnas={columnas}
+        totalAncho={totalAncho}
+        legible={legible}
+        objetivo={objetivo}
+      />
     )
   }
 
@@ -595,6 +610,86 @@ export function TablaPrincipal({
             </td>
           </tr>
         )}
+      </tbody>
+    </table>
+  )
+}
+
+/**
+ * La planificación modular de CEA: cuatro filas, una por momento, con su
+ * dimensión de evaluación al lado. DECIDIR incluido, que en el PDC de Educación
+ * Regular no lleva criterio pero en EPJA tiene sus propios 10 puntos.
+ */
+function TablaModular({ area, columnas, totalAncho, legible, objetivo }) {
+  const sem = area.semanas ?? []
+  const c = area.criterios ?? {}
+  const dim = (etiqueta, items) =>
+    (items ?? []).length ? `${etiqueta}: ${(items ?? []).join(' ')}` : ''
+  const momentosDe = (i) => String(sem[i]?.momentos || '').split(String.fromCharCode(10, 10))
+  const filas = [
+    ['Práctica', dim('SER', c.ser)],
+    ['Teoría', dim('SABER', c.saber)],
+    ['Valoración', dim('HACER', c.hacer)],
+    ['Producción', dim('DECIDIR', c.decidir)],
+  ]
+  const contenidos = sem
+    .map((s) => String(s?.contenido || '').trim())
+    .filter(Boolean)
+    .map((t, i) => `${i + 1}. ${t}`)
+    .join(String.fromCharCode(10))
+  const ancho = (i) => `${((columnas[i]?.ancho ?? 0) / totalAncho) * 100}%`
+
+  return (
+    <table
+      className={`w-full border-collapse table-fixed ${legible ? 'text-[13px]' : 'text-[10px]'}`}
+    >
+      <thead>
+        <tr>
+          {columnas.map((col, i) => (
+            <th
+              key={col.etiqueta}
+              style={{ width: ancho(i) }}
+              className="border border-[#cbd5e1] bg-blue-900 text-white px-1.5 py-1"
+            >
+              {col.etiqueta}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {filas.map(([momento, evaluacion], i) => (
+          <tr key={momento} className="align-top">
+            {i === 0 && (
+              <>
+                <td className="border border-[#cbd5e1] px-1.5 py-1.5 font-semibold" rowSpan={4}>
+                  {objetivo || area.area}
+                </td>
+                <td className="border border-[#cbd5e1] px-1.5 py-1.5" rowSpan={4}>
+                  <Celda texto={contenidos} />
+                </td>
+              </>
+            )}
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
+              <Celda texto={momentosDe(i)[i] || momentosDe(0)[i] || ''} />
+            </td>
+            {i === 0 && (
+              <>
+                <td className="border border-[#cbd5e1] px-1.5 py-1.5" rowSpan={4}>
+                  <Celda texto={sem[0]?.recursos || ''} />
+                </td>
+                <td
+                  className="border border-[#cbd5e1] px-1.5 py-1.5 text-center align-middle"
+                  rowSpan={4}
+                >
+                  {sem[0]?.periodos || ''}
+                </td>
+              </>
+            )}
+            <td className="border border-[#cbd5e1] px-1.5 py-1.5">
+              <Celda texto={evaluacion} />
+            </td>
+          </tr>
+        ))}
       </tbody>
     </table>
   )

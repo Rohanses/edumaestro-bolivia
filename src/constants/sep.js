@@ -20,6 +20,8 @@ export const NIVEL_ES_MULTIAREA = {
   Secundaria: false,
   // Un PDC de BTH es de UNA carrera, como el de Secundaria es de un área.
   BTH: false,
+  // La planificación de CEA es de UN módulo de una carrera.
+  CEA: false,
 }
 
 // Reparto HABITUAL de las áreas: las troncales las lleva el maestro de aula y
@@ -56,6 +58,10 @@ export const GRADOS_POR_NIVEL = {
   Inicial: ['1°', '2°'],
   Primaria: ['1°', '2°', '3°', '4°', '5°', '6°'],
   Secundaria: ['1°', '2°', '3°', '4°', '5°', '6°'],
+  // CEA técnico: cuatro SEMESTRES correlativos, no años. Son las etapas de la
+  // formación técnica de personas jóvenes y adultas (Planes y Programas Técnicos
+  // EPJA 2023; Reglamento de Evaluación EPJA, art. 18).
+  CEA: ['Técnico Básico', 'Técnico Auxiliar', 'Técnico Medio I', 'Técnico Medio II'],
   // BTH sólo existe de 4° a 6°: la Técnica Tecnológica ESPECIALIZADA empieza en
   // 4° (Reglamento BTH, art. 13.b). De 1° a 3° es Técnica General, que ya está
   // en el catálogo de Secundaria.
@@ -74,6 +80,10 @@ export const ENCABEZADOS_NIVEL = {
   // Productiva con la especialidad técnica, así que su documento lleva el
   // encabezado de Secundaria (Reglamento BTH, arts. 12.b y 13).
   BTH: 'PLAN DE DESARROLLO CURRICULAR PARA EDUCACIÓN SECUNDARIA COMUNITARIA PRODUCTIVA',
+  // CEA no entrega un PDC: entrega una PLANIFICACIÓN MODULAR (RM 0001/2026
+  // Alternativa, art. 28.I.a.2). El encabezado es el del documento real que
+  // firman en los Centros de Educación Alternativa.
+  CEA: 'PLANIFICACIÓN MODULAR · EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA',
 }
 
 export const AREAS_POR_NIVEL = {
@@ -115,6 +125,10 @@ export const AREAS_POR_NIVEL = {
   // de BTH es el de la carrera; las áreas humanísticas del maestro de BTH se
   // planifican eligiendo el nivel Secundaria, que es donde viven.
   BTH: ['Gastronomía', 'Mecánica Automotriz', 'Contaduría General'],
+  // Las carreras técnicas de CEA que hay cargadas. Las áreas humanísticas de
+  // EPJA (Comunicación y Lenguajes, Matemática, Ciencias Naturales y Sociales)
+  // todavía no están en el catálogo.
+  CEA: ['Gastronomía', 'Mecánica Automotriz', 'Contaduría General'],
 }
 
 export const OBJETIVOS_HOLISTICOS = {

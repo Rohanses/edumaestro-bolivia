@@ -69,11 +69,38 @@ PERIODOS_SEMANA_BTH = {
     'SEXTO AÑO DE ESCOLARIDAD': 12,
 }
 
+# CEA tecnico: 25 periodos semanales (RM 0001/2026 Alternativa, art. 31.I: cinco
+# periodos diarios). El CSV trae 100 en `periodos_sugeridos`, que son las HORAS
+# del modulo completo, no de una semana.
+PERIODOS_SEMANA_CEA = 25
 
-def contenidos(filas, nivel):
+# Los nombres llegan como en la malla oficial —en mayusculas y con el año
+# escrito— y NO se quedan en la base: viajan al documento que firma el maestro.
+NOMBRES = {
+    'CUARTO AÑO DE ESCOLARIDAD': '4°',
+    'QUINTO AÑO DE ESCOLARIDAD': '5°',
+    'SEXTO AÑO DE ESCOLARIDAD': '6°',
+    'TÉCNICO BÁSICO': 'Técnico Básico',
+    'TÉCNICO AUXILIAR': 'Técnico Auxiliar',
+    'TÉCNICO MEDIO I': 'Técnico Medio I',
+    'TÉCNICO MEDIO II': 'Técnico Medio II',
+    'GASTRONOMÍA': 'Gastronomía',
+    'MECÁNICA AUTOMOTRIZ': 'Mecánica Automotriz',
+    'CONTADURÍA GENERAL': 'Contaduría General',
+}
+
+
+def bonito(v):
+    s = (v or '').strip()
+    return NOMBRES.get(s, s)
+
+
+def contenidos(filas, nivel, areas=None):
     vals = []
     for f in filas:
         if f['nivel'].strip() != nivel:
+            continue
+        if areas and f['area'].strip() not in areas:
             continue
         titulo = (f['titulo'] or '').strip()
         desc = (f['descripcion'] or '').strip()
@@ -82,12 +109,15 @@ def contenidos(filas, nivel):
         # veces en el documento. Si son iguales, la descripcion se deja vacia.
         if desc == titulo:
             desc = ''
-        periodos = PERIODOS_SEMANA_BTH.get((f['grado'] or '').strip())
+        if nivel == 'CEA':
+            periodos = str(PERIODOS_SEMANA_CEA)
+        else:
+            periodos = PERIODOS_SEMANA_BTH.get((f['grado'] or '').strip())
         if periodos is None:
             periodos = num(f.get('periodos_sugeridos'))
         vals.append(
             '  ({}, {}, {}, {}, {}, {}, {}, {}, {}, {})'.format(
-                lit(f['nivel']), lit(f['area']), lit(f['grado']), num(f['trimestre']),
+                lit(f['nivel']), lit(bonito(f['area'])), lit(bonito(f['grado'])), num(f['trimestre']),
                 lit(titulo), lit(desc), semana_pdc(f['semana_sugerida']), periodos,
                 lit(f.get('eje_articulador')), lit(f['notas']),
             )
@@ -105,14 +135,16 @@ WHERE NOT EXISTS (
     return cab, vals, pie
 
 
-def perfiles(filas, nivel):
+def perfiles(filas, nivel, areas=None):
     vals = []
     for f in filas:
         if f['nivel'].strip() != nivel:
             continue
+        if areas and f['area'].strip() not in areas:
+            continue
         vals.append(
             '  ({}, {}, {}, {}, {})'.format(
-                lit(f['nivel']), lit(f['area']), lit(f['grado']), lit(f['texto']), lit(f['fuente'])
+                lit(f['nivel']), lit(bonito(f['area'])), lit(bonito(f['grado'])), lit(f['texto']), lit(f['fuente'])
             )
         )
     cab = """INSERT INTO public.cat_perfiles_salida
@@ -128,14 +160,16 @@ WHERE NOT EXISTS (
     return cab, vals, pie
 
 
-def holisticos(filas, nivel):
+def holisticos(filas, nivel, areas=None):
     vals = []
     for f in filas:
         if f['nivel'].strip() != nivel:
             continue
+        if areas and f['area'].strip() not in areas:
+            continue
         vals.append(
             '  ({}, {}, {}, {}, {}, {})'.format(
-                lit(f['nivel']), lit(f['area']), lit(f['grado']), num(f['trimestre']),
+                lit(f['nivel']), lit(bonito(f['area'])), lit(bonito(f['grado'])), num(f['trimestre']),
                 lit(f['texto']), lit(f['notas']),
             )
         )
@@ -165,11 +199,13 @@ def main():
     ap.add_argument('salida')
     ap.add_argument('--tipo', default='contenidos', choices=sorted(CONSTRUCTORES))
     ap.add_argument('--cabecera', default='')
+    ap.add_argument('--areas', default='', help='areas a incluir, separadas por |')
     a = ap.parse_args()
 
     fn, patron = CONSTRUCTORES[a.tipo]
     ruta = os.path.join(a.carpeta, patron.format(sufijo=a.nivel.lower()))
-    cab, vals, pie = fn(leer(ruta), a.nivel)
+    areas = set(x.strip() for x in a.areas.split('|') if x.strip()) or None
+    cab, vals, pie = fn(leer(ruta), a.nivel, areas)
     if not vals:
         raise SystemExit(f'{ruta}: ninguna fila de nivel {a.nivel}')
 
