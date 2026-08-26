@@ -113,14 +113,19 @@ export function unidadesDelPlan(area) {
       .map((x) => x.trim())
       .filter(Boolean)
     const unidades = lineas.filter((x) => /^Unidad tem[áa]tica/i.test(x))
-    for (const u of unidades.length ? unidades : lineas.slice(0, 1)) {
+    for (const linea of unidades.length ? unidades : lineas.slice(0, 1)) {
+      // El catálogo guarda «Unidad temática N° 1. Título :: subtema | subtema»:
+      // a la izquierda la unidad, a la derecha sus contenidos mínimos, que son
+      // los subtítulos de la Guía de Trabajo. Hay unidades sin desglose —la guía
+      // no se lo da—, y ahí la columna queda para que la complete el facilitador.
+      const [u, desglose = ''] = linea.split(' :: ')
       filas.push({
-        titulo: u,
-        // Los contenidos mínimos son el desglose interno de la unidad (1.1, 1.2…).
-        // La Guía de Trabajo de Gastronomía no los publica —da las unidades y su
-        // desarrollo en prosa—, así que la columna queda para que el facilitador
-        // la complete en vez de inventarle subtemas.
-        contenidosMinimos: '',
+        titulo: u.trim(),
+        contenidosMinimos: desglose
+          .split('|')
+          .map((x) => x.trim())
+          .filter(Boolean)
+          .join('\n'),
         momentos: momentosDeUnidad(u, carrera),
         recursos: recursosDeUnidad(carrera),
         criterios: criteriosDeUnidad(u),

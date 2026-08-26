@@ -932,7 +932,9 @@ function TablaModular({ area, columnas, totalAncho, legible }) {
           return (
             <tr key={i} className="align-top">
               <td className={td + ' font-semibold'}>{u.titulo}</td>
-              <td className={td}>{u.contenidosMinimos || ''}</td>
+              <td className={td}>
+                <Celda texto={u.contenidosMinimos || ''} />
+              </td>
               <td className={td}>
                 {MOMENTOS.map((etiqueta, k) => (
                   <p key={etiqueta} className="mb-1">
