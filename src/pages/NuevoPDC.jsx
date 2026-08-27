@@ -153,7 +153,7 @@ const sanearGrado = (d) => {
 
 export default function NuevoPDC() {
   const { user, profile, refreshProfile } = useAuth()
-  const { savePDC, pdcs, fetchPDCs } = usePDC()
+  const { savePDC, updatePDC, pdcs, fetchPDCs } = usePDC()
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
 
@@ -611,13 +611,69 @@ export default function NuevoPDC() {
   // Guarda el PDC en el historial UNA sola vez por borrador. El trigger
   // `limitar_pdc_free` de la DB cuenta el cupo free y lanza 'limite_free' al
   // superarlo. Reusar (mismo borrador) no vuelve a insertar ni a contar.
-  const guardarUnaVez = async () => {
-    if (pdcGuardadoId) return pdcGuardadoId
-    const saved = await savePDC(construirPayloadGuardado())
+  const guardarOActualizar = async () => {
+    const payload = construirPayloadGuardado()
+    // Ya guardado: se ACTUALIZA esa misma fila y no se cobra de nuevo, porque
+    // los dos triggers de `pdcs` son sólo de INSERT. Antes no se actualizaba
+    // nunca: el maestro corregía una semana, re-descargaba el .docx corregido y
+    // en su historial seguía la primera versión, que es la que podía volver a
+    // bajar después y llevar a su dirección.
+    if (pdcGuardadoId) {
+      await updatePDC(pdcGuardadoId, payload)
+      return pdcGuardadoId
+    }
+    const saved = await savePDC(payload)
     track('pdc_guardado', { nivel: datos.nivel })
     setPdcGuardadoId(saved.id)
     await refreshProfile() // refresca el cupo (y, si lo agotó, activa el paywall)
     return saved.id
+  }
+
+  /**
+   * La puerta antes de gastar. Descargar y guardar cobran lo mismo y hasta
+   * ahora ninguno preguntaba: el maestro tocaba el botón y se enteraba del
+   * cobro después.
+   *
+   * El costo NO es fijo, va por materias. Por eso el mensaje dice el número
+   * real: si promete 1 crédito y la base descuenta 3, el maestro siente que le
+   * cobraron de más, y con tan pocas recargas esa desconfianza sale cara.
+   *
+   * Sólo interrumpe cuando hay algo que decir: si el PDC ya está pagado, o la
+   * cuenta no gasta créditos, y encima no hay ningún aviso pendiente, no se
+   * pone un modal en medio por gusto.
+   */
+  const confirmarAntesDeGastar = async ({ accion, avisoExtra }) => {
+    const yaPagado = !!pdcGuardadoId
+    const cobra = !yaPagado && !ilimitado
+    if (!cobra && !avisoExtra) return true
+
+    const esDescarga = accion === 'descargar'
+    const partes = []
+    if (avisoExtra) partes.push(avisoExtra)
+    if (cobra) {
+      partes.push(
+        `Se usarán ⚡${costoCreditos} ${costoCreditos === 1 ? 'crédito' : 'créditos'} ` +
+          `(${materiasEnPlan} ${materiasEnPlan === 1 ? 'materia' : 'materias'}). ` +
+          `Te quedan ${creditosDe(profile)}.`,
+      )
+      partes.push(
+        esDescarga
+          ? 'Se descargará el documento y quedará guardado en tu historial. Corregirlo y volver a descargarlo después NO gasta más créditos.'
+          : 'Quedará guardado en tu historial. Corregirlo y descargarlo después NO gasta más créditos.',
+      )
+    } else if (yaPagado) {
+      partes.push('Este PDC ya está pagado: se actualiza en tu historial sin gastar créditos.')
+    }
+
+    return confirmar({
+      titulo: cobra
+        ? `¿Usar ⚡${costoCreditos} ${costoCreditos === 1 ? 'crédito' : 'créditos'}?`
+        : esDescarga
+          ? '¿Descargar el PDC?'
+          : '¿Guardar el PDC?',
+      mensaje: partes.join('\n\n'),
+      textoConfirmar: esDescarga ? 'Sí, descargar' : 'Sí, guardar',
+    })
   }
 
   // Maneja el rechazo del gate freemium de forma uniforme. Devuelve true si era
@@ -652,20 +708,21 @@ export default function NuevoPDC() {
       validarAreasCompletas()
       return
     }
+    // El aviso de las secuencias que faltan viaja DENTRO de la confirmación del
+    // cobro: encadenar dos modales seguidos hace que el segundo se conteste sin
+    // leerlo, y el segundo es justo el que habla de dinero.
     const sinSecuencia = pdc.areas.some((a) => a.semanas.some((s) => !s.secuencia))
-    if (sinSecuencia) {
-      const ok = await confirmar({
-        titulo: 'Faltan secuencias',
-        mensaje: 'Algunas semanas no tienen secuencia elegida. ¿Quieres descargar el PDC igual?',
-        textoConfirmar: 'Descargar igual',
-      })
-      if (!ok) return
-    }
+    const ok = await confirmarAntesDeGastar({
+      accion: 'descargar',
+      avisoExtra: sinSecuencia ? 'Algunas semanas no tienen secuencia elegida.' : '',
+    })
+    if (!ok) return
     // Descargar también GUARDA y CUENTA (cierra el hueco: antes se podía
     // descargar ilimitado sin guardar). Si el cupo free está agotado, el trigger
     // bloquea y NO se descarga.
+    const eraNuevo = !pdcGuardadoId
     try {
-      await guardarUnaVez()
+      await guardarOActualizar()
     } catch (e) {
       setVistaPreviaAbierta(false)
       if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
@@ -675,7 +732,12 @@ export default function NuevoPDC() {
     generarYDescargarDocx(aFormatoPDC())
     track('docx_descargado', { nivel: datos.nivel })
     setVistaPreviaAbierta(false)
-    toast('⬇️ Descargando tu PDC (también quedó guardado en tu historial)', 'info')
+    toast(
+      eraNuevo
+        ? '⬇️ Descargando tu PDC (también quedó guardado en tu historial)'
+        : '⬇️ Descargando tu PDC (tu historial quedó actualizado con estos cambios)',
+      'info',
+    )
   }
 
   const onGuardar = async () => {
@@ -684,12 +746,16 @@ export default function NuevoPDC() {
       return
     }
     if (!validarAreasCompletas()) return
+    // Guardar cobra exactamente igual que descargar: si sólo avisara uno de los
+    // dos, el maestro se llevaría la sorpresa por el otro camino.
+    if (!(await confirmarAntesDeGastar({ accion: 'guardar' }))) return
     setGuardando(true)
     setError('')
     try {
-      await guardarUnaVez()
+      const eraNuevo = !pdcGuardadoId
+      await guardarOActualizar()
       localStorage.removeItem(STORAGE_KEY)
-      toast('✅ PDC guardado en tu historial')
+      toast(eraNuevo ? '✅ PDC guardado en tu historial' : '✅ Historial actualizado')
       navigate('/historial')
     } catch (e) {
       if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${e.message}`)
@@ -1092,7 +1158,7 @@ export default function NuevoPDC() {
             {profile && !ilimitado && (
               <p className="w-full text-center text-[11px] text-slate-500">
                 {pdcGuardadoId
-                  ? 'Este PDC ya está guardado: re-descargarlo no gasta créditos.'
+                  ? 'Este PDC ya está guardado: corregirlo y volver a descargarlo actualiza tu historial sin gastar créditos.'
                   : `Guardar o descargar este PDC usa ⚡${costoCreditos} ${
                       costoCreditos === 1 ? 'crédito' : 'créditos'
                     } (${materiasEnPlan} ${
