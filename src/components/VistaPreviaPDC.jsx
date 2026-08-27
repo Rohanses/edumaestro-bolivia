@@ -130,7 +130,28 @@ export default function VistaPreviaPDC({
   )
 
   return (
-    <Modal open={open} onClose={onClose} title="Vista previa del PDC" size="full">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Vista previa del PDC"
+      size="full"
+      footer={
+        // En movil los botones van a lo ancho y DESCARGAR primero: es la accion
+        // a la que se vino, y en una pantalla estrecha lo primero es lo que se
+        // toca. En pantalla grande vuelve al orden de siempre, a la derecha.
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+          <p className="hidden text-xs text-slate-500 sm:mr-auto sm:block">
+            Así se verá tu PDC en Word, al tamaño del papel. Revisa antes de descargar.
+          </p>
+          <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
+            ← Volver al editor
+          </Button>
+          <Button onClick={onConfirmar} className="w-full sm:w-auto">
+            ⬇️ Descargar .docx
+          </Button>
+        </div>
+      }
+    >
       {/* Barra de control: en qué formato va a salir, a qué área saltar y
           cuánto acercarse. */}
       <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-border pb-3">
@@ -473,15 +494,6 @@ export default function VistaPreviaPDC({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
-        <p className="mr-auto text-xs text-slate-500">
-          Así se verá tu PDC en Word, al tamaño del papel. Revisa antes de descargar.
-        </p>
-        <Button variant="secondary" onClick={onClose}>
-          ← Volver al editor
-        </Button>
-        <Button onClick={onConfirmar}>⬇️ Descargar .docx</Button>
-      </div>
     </Modal>
   )
 }
