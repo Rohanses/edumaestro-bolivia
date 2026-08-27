@@ -56,6 +56,9 @@ test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) =
 
   // ── Guardar ──
   await page.getByRole('button', { name: /Guardar en historial/ }).click()
+  // Guardar gasta créditos, así que pregunta antes (ver
+  // e2e/creditos-y-actualizacion.spec.js).
+  await page.getByRole('dialog').getByRole('button', { name: /Sí, guardar/ }).click()
   await expect(page).toHaveURL(/\/historial/, { timeout: 30_000 })
 
   // El PDC recién guardado aparece: su acción "Descargar" está disponible

@@ -25,11 +25,28 @@ export function usePDC() {
     return data
   }, [])
 
+  // Actualiza un PDC ya guardado. El cobro vive en los triggers de INSERT
+  // (`limitar_pdc_free` y `premiar_referido`), asi que actualizar NO vuelve a
+  // cobrar: es lo que deja corregir el plan sin pagar dos veces. `user_id` se
+  // deja fuera a proposito, para no tocar de quien es la fila.
+  const updatePDC = useCallback(async (id, cambios) => {
+    const { user_id: _ignorado, ...campos } = cambios
+    const { data, error: err } = await supabase
+      .from('pdcs')
+      .update(campos)
+      .eq('id', id)
+      .select()
+      .single()
+    if (err) throw err
+    setPdcs((prev) => prev.map((p) => (p.id === id ? data : p)))
+    return data
+  }, [])
+
   const deletePDC = useCallback(async (id) => {
     const { error: err } = await supabase.from('pdcs').delete().eq('id', id)
     if (err) throw err
     setPdcs((prev) => prev.filter((p) => p.id !== id))
   }, [])
 
-  return { pdcs, loading, error, fetchPDCs, savePDC, deletePDC }
+  return { pdcs, loading, error, fetchPDCs, savePDC, updatePDC, deletePDC }
 }

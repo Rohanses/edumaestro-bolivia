@@ -42,6 +42,8 @@ test('el PDC de Inicial baja del historial en formato globalizado', async ({ pag
   })
 
   await page.getByRole('button', { name: /Guardar en historial/ }).click()
+  // Guardar gasta créditos y pregunta antes.
+  await page.getByRole('dialog').getByRole('button', { name: /Sí, guardar/ }).click()
   await expect(page).toHaveURL(/\/historial/, { timeout: 30_000 })
 
   // ── La descarga del historial, que es donde estaba el fallo ──

@@ -1,7 +1,11 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 export default function Input({ label, helper, error, className = '', id, type, ...props }) {
-  const inputId = id || props.name
+  // Sin `id` ni `name` el `htmlFor` quedaba en undefined y la etiqueta no se
+  // asociaba a nada: en Datos básicos —la primera pantalla del PDC— ningún
+  // campo tenía nombre accesible. `useId` da el respaldo cuando no llega uno.
+  const generado = useId()
+  const inputId = id || props.name || generado
   const esPassword = type === 'password'
   const [visible, setVisible] = useState(false)
   return (
