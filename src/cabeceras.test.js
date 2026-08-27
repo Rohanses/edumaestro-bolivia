@@ -1,0 +1,56 @@
+import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { urlEmbed } from './lib/youtube.js'
+
+/**
+ * La CSP del sitio y el código tienen que ir juntos.
+ *
+ * Las dos veces que se desincronizaron, el fallo salió SÓLO en producción y en
+ * silencio: el .htaccess lo sirve Hostinger, y el dev server de Vite no manda
+ * ninguna cabecera. En local todo se veía bien.
+ *
+ *   · Faltaba `frame-src` → el <iframe> de los tutoriales caía en
+ *     `default-src 'self'` y el navegador lo bloqueaba. La miniatura sí cargaba
+ *     (pasa por `img-src https:`), así que la tarjeta se veía entera y el video
+ *     no salía nunca.
+ *   · Faltaba el hash del script inline que fija el tema antes de pintar →
+ *     bloqueado por `script-src 'self'` desde que se lanzó el selector de tema.
+ *
+ * Estos tests recalculan lo que el navegador va a exigir y lo buscan en las
+ * cabeceras, en vez de confiar en que alguien se acuerde de actualizarlas.
+ */
+const ARCHIVOS = ['public/.htaccess', 'vercel.json']
+
+// Sólo los <script> que se EJECUTAN: los `application/ld+json` son datos y la
+// CSP no los toca.
+function scriptsInline(html) {
+  return [...html.matchAll(/<script(?![^>]*\b(?:src|type)=)[^>]*>([\s\S]*?)<\/script>/g)].map(
+    (m) => m[1],
+  )
+}
+
+const hashCSP = (codigo) =>
+  `'sha256-${createHash('sha256').update(codigo, 'utf8').digest('base64')}'`
+
+describe('la CSP acompaña al código', () => {
+  for (const archivo of ARCHIVOS) {
+    const csp = readFileSync(archivo, 'utf8')
+
+    it(`${archivo} deja incrustar el reproductor de los tutoriales`, () => {
+      // Exige URLs: si no, el comentario del propio .htaccess —que menciona
+      // `frame-src`— se cuela en la captura y el test se engaña solo.
+      const frameSrc = csp.match(/frame-src ((?:https:\/\/[^\s;"]+ ?)+)/)
+      expect(frameSrc, 'falta la directiva frame-src').not.toBeNull()
+      expect(frameSrc[1]).toContain(new URL(urlEmbed('CgG8cEgsmw0')).origin)
+    })
+
+    it(`${archivo} autoriza cada script inline de index.html`, () => {
+      const inline = scriptsInline(readFileSync('index.html', 'utf8'))
+      expect(inline.length, 'se esperaba al menos el script del tema').toBeGreaterThan(0)
+      for (const codigo of inline) {
+        expect(csp, `falta el hash de un <script> inline`).toContain(hashCSP(codigo))
+      }
+    })
+  }
+})
