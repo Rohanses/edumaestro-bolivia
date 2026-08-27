@@ -21,9 +21,10 @@
  * de la miniatura sea la del papel y no una aproximación a ojo.
  */
 
-// El de siempre EN CADA NIVEL: Inicial pasó a la tabla globalizada en agosto y
-// Primaria/Secundaria nunca la usaron. Quien no elija nada recibe exactamente
-// lo que venía recibiendo.
+// El de siempre EN CADA NIVEL. Inicial NO elige: su documento es siempre el
+// globalizado —la tabla oficial de 5 columnas—, así que es su único formato y
+// el selector ni siquiera aparece. Quien tuviera guardado otro id recibe el
+// globalizado igual, porque `formatoValido` cae al de por defecto.
 export const FORMATO_POR_DEFECTO = {
   Inicial: 'globalizado',
   Primaria: 'periodos',
@@ -48,7 +49,7 @@ export const FORMATOS_PDC = {
       { etiqueta: 'Períodos', ancho: 600, destacada: true },
       { etiqueta: 'Criterios de evaluación', ancho: 2066 },
     ],
-    niveles: ['Inicial', 'Primaria', 'Secundaria', 'BTH'],
+    niveles: ['Primaria', 'Secundaria', 'BTH'],
   },
 
   perfiles: {
@@ -65,9 +66,10 @@ export const FORMATOS_PDC = {
       { etiqueta: 'Perfiles de salida', ancho: 2100, destacada: true, fusionada: true },
       { etiqueta: 'Criterios de evaluación', ancho: 1866 },
     ],
-    // Inicial toma los perfiles de constants/perfilesInicial.js (por grado);
-    // Primaria y Secundaria de la tabla cat_perfiles_salida (por área).
-    niveles: ['Inicial', 'Primaria', 'Secundaria', 'BTH'],
+    // Primaria y Secundaria toman los perfiles de cat_perfiles_salida (por área).
+    // Inicial ya no aparece aquí: su documento es SIEMPRE el globalizado, que
+    // trae los perfiles en su propia columna.
+    niveles: ['Primaria', 'Secundaria', 'BTH'],
   },
 
   // El documento de CEA NO es un PDC. Los Centros de Educación Alternativa

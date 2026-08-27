@@ -12,6 +12,7 @@ import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import AvisoCobroCreditos from '../components/AvisoCobroCreditos.jsx'
+import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
 
 // Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
 // generador de .docx. Reutilizado por la descarga y por el compartir por WhatsApp.
@@ -32,6 +33,15 @@ export async function pdcGuardadoAFormato(pdc) {
     objetivoHolistico: parseado.objetivoHolistico,
     semanas: parseado.semanas,
     criterios: parseado.criterios,
+    // `pdc_areas` es como se llama la columna, pero el generador lee `areas`:
+    // sin este puente, un PDC de varias áreas —los de Inicial traen cuatro
+    // campos— se re-descargaba con UNA sola tabla, la de los campos planos.
+    ...(Array.isArray(pdc.pdc_areas) && pdc.pdc_areas.length > 0
+      ? { areas: pdc.pdc_areas }
+      : {}),
+    // El formato elegido y lo que sólo él calcula. Va al final para que mande
+    // sobre lo de arriba: es lo que el maestro vio en la vista previa.
+    ...formatoGuardadoAlDocumento(pdc.formato_salida),
   }
 }
 
