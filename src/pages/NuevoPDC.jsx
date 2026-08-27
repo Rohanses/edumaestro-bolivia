@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useCarga } from '../hooks/useCarga.js'
 import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
 import { formatoValido, formatosDeNivel } from '../constants/formatosPDC.js'
+import { formatoParaGuardar } from '../lib/formatoGuardado.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
@@ -601,6 +602,9 @@ export default function NuevoPDC() {
       texto_generado: '',
       origen: 'catalogo',
       pdc_areas: formato.areas,
+      // Sin esto el historial re-descargaba SIEMPRE la tabla de siempre, aunque
+      // el maestro hubiera elegido otra en la vista previa.
+      formato_salida: formatoParaGuardar(formato),
     }
   }
 
