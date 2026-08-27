@@ -44,7 +44,12 @@ DirectoryIndex index.html index.php
 <IfModule mod_headers.c>
   # Restringe de dónde se puede cargar cada tipo de recurso (XSS, inyecciones).
   # connect-src fija el proyecto Supabase (REST + Realtime por websocket).
-  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://rxoytgfxibpdzdxgynkb.supabase.co wss://rxoytgfxibpdzdxgynkb.supabase.co; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
+  # frame-src es para los TUTORIALES, que se reproducen embebidos: sin él el
+  # iframe cae en `default-src 'self'` y el navegador lo bloquea sin avisar —la
+  # miniatura sí cargaba, porque img-src admite https:, así que la tarjeta se
+  # veía bien y el video no salía nunca—. Si cambia `urlEmbed` en
+  # src/lib/youtube.js, esta lista tiene que cambiar con él: lo fija un test.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://rxoytgfxibpdzdxgynkb.supabase.co wss://rxoytgfxibpdzdxgynkb.supabase.co; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
 
   # Obliga al navegador a usar HTTPS en visitas futuras (complementa el redirect 301).
   Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
