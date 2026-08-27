@@ -10,7 +10,7 @@ const ANCHO_POR_SIZE = {
   full: 'max-w-[95vw]',
 }
 
-export default function Modal({ open, onClose, title, children, size = 'md' }) {
+export default function Modal({ open, onClose, title, children, footer, size = 'md' }) {
   const tituloId = useId()
 
   useEffect(() => {
@@ -27,7 +27,11 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    // `items-start` en movil y centrado desde `sm`: un panel mas alto que la
+    // pantalla y centrado se desborda por ARRIBA y por ABAJO a la vez, y como el
+    // useEffect deja el body en `overflow:hidden` no habia forma de alcanzar lo
+    // que quedaba fuera. En la vista previa eso escondia el boton de descargar.
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
       {/* Fondo: hermano del panel (no su contenedor), así el clic para cerrar no
           necesita stopPropagation. Va aria-hidden porque es decorativo: quien usa
           teclado o lector de pantalla cierra con Escape (ver useEffect) o con el
@@ -37,13 +41,16 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
         onClick={onClose}
         aria-hidden="true"
       />
+      {/* `dvh` y no `vh`: en el navegador movil la barra de direcciones entra y
+          sale al desplazarse, y con `vh` el panel cambia de alto en pleno gesto
+          —era lo que hacia «desaparecer» el boton de volver al editor—. */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? tituloId : undefined}
-        className={`glass glass-strong animar-entrada relative w-full ${ANCHO_POR_SIZE[size] ?? ANCHO_POR_SIZE.md} rounded-2xl p-6`}
+        className={`glass glass-strong animar-entrada relative flex max-h-[calc(100dvh-2rem)] w-full flex-col ${ANCHO_POR_SIZE[size] ?? ANCHO_POR_SIZE.md} rounded-2xl`}
       >
-        <div className="flex items-start justify-between mb-4">
+        <div className="flex items-start justify-between p-6 pb-4">
           {title && (
             <h2 id={tituloId} className="text-lg font-semibold text-slate-900">
               {title}
@@ -52,7 +59,7 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="ml-auto rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Cerrar"
           >
             <svg
@@ -66,7 +73,14 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
             </svg>
           </button>
         </div>
-        {children}
+        {/* El cuerpo es lo unico que se desplaza: asi el `footer` —las acciones—
+            se queda SIEMPRE a la vista, que es lo que en movil no ocurria. */}
+        <div className={`min-h-0 flex-1 overflow-y-auto px-6 ${footer ? '' : 'pb-6'}`}>
+          {children}
+        </div>
+        {footer && (
+          <div className="shrink-0 border-t border-border px-6 py-4">{footer}</div>
+        )}
       </div>
     </div>
   )

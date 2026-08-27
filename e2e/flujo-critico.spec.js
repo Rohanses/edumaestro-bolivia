@@ -123,3 +123,60 @@ test('el autocompletado no dispara un N+1 de consultas al catálogo', async ({ p
   expect(consultas.secuencias, 'consultas a cat_secuencias_didacticas').toBeLessThanOrEqual(1)
   expect(consultas.momentos, 'consultas a cat_momentos_formativos').toBeLessThanOrEqual(2)
 })
+
+// ── En el celular, la vista previa tiene que dejar DESCARGAR ──
+//
+// Lo que se reventó y este test fija: el panel del modal no tenía alto máximo
+// ni desplazamiento propio, y como el modal deja el body en `overflow:hidden`,
+// en una pantalla de celular la barra de acciones quedaba fuera de la pantalla
+// y no había manera de llegar a ella. La maestra veía sólo «Volver al editor»
+// —y al arrastrar para revisar la hoja, perdía también ese— así que entraba a
+// la vista previa y ya no podía ni descargar ni salir.
+test.describe('vista previa en celular', () => {
+  // 360x640: el Android de gama baja que usa la mayoria, y con la barra de
+  // direcciones a la vista. Es donde el panel desbordaba: en una pantalla
+  // alta el modal entra entero y el fallo no se ve.
+  test.use({ viewport: { width: 360, height: 640 } })
+
+  test('el botón de descargar se alcanza y sigue ahí al desplazarse', async ({ page }) => {
+    await login(page)
+
+    await page.goto('/nuevo-pdc')
+    await page.getByRole('button', { name: 'Secundaria', exact: true }).click()
+    await page.getByRole('combobox').selectOption('Matemática')
+    await page.getByRole('button', { name: 'Continuar al editor' }).click()
+
+    await page.getByRole('button', { name: 'Elegir temas', exact: true }).first().click()
+    const dialogo = page.getByRole('dialog')
+    const temas = dialogo.locator('button:has(h4)')
+    await expect(temas.first()).toBeVisible({ timeout: 20_000 })
+    await temas.nth(0).click()
+    await temas.nth(1).click()
+    await temas.nth(2).click()
+    await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
+
+    await page.getByRole('button', { name: /Armar mi plan|Volver a armar el plan/ }).click()
+    await expect(page.getByRole('button', { name: /Semana 1.*Completa/ })).toBeVisible({
+      timeout: 30_000,
+    })
+
+    await page.getByRole('button', { name: /Vista previa/ }).click()
+
+    const previa = page.getByRole('dialog')
+    await expect(previa).toBeVisible()
+    const descargar = previa.getByRole('button', { name: /Descargar \.docx/ })
+    const volver = previa.getByRole('button', { name: /Volver al editor/ })
+
+    // Visible NO basta: Playwright lo da por visible aunque caiga fuera de la
+    // pantalla. Lo que importa es que la maestra pueda tocarlo.
+    await expect(descargar).toBeInViewport()
+    await expect(volver).toBeInViewport()
+
+    // Y al revisar la hoja —que es a lo que se viene— los botones se quedan.
+    await page.mouse.wheel(0, 600)
+    await previa.locator('.overflow-auto').first().hover()
+    await page.mouse.wheel(0, 600)
+    await expect(descargar).toBeInViewport()
+    await expect(volver).toBeInViewport()
+  })
+})
