@@ -4,7 +4,6 @@ import {
   costoCreditosPDC,
   creditosDe,
   esIlimitado,
-  puedeGenerar,
   materiasDePDC,
   puedeGenerar,
 } from './planes.js'
