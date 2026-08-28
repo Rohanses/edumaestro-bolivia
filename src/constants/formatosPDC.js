@@ -170,3 +170,39 @@ export function formatoValido(id, nivel) {
   const f = FORMATOS_PDC[id]
   return f && f.niveles.includes(nivel) ? f.id : formatoPorDefecto(nivel)
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ORIENTACIÓN DEL PAPEL
+//
+// El mismo documento en hoja girada: no cambia el contenido ni las columnas,
+// sólo el ancho que cada una tiene para respirar. Se añadió porque muchas
+// direcciones distritales reciben el PDC apaisado y la app sólo sabía vertical.
+//
+// De momento sólo Educación Regular (Inicial, Primaria, Secundaria). Los demás
+// niveles llegarán después; Modular y Multigrado ya salen apaisados de fábrica,
+// porque su parrilla no cabe de otra forma.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const ORIENTACIONES = [
+  {
+    id: 'vertical',
+    nombre: 'Vertical',
+    resumen: 'La hoja de siempre, en pie.',
+  },
+  {
+    id: 'horizontal',
+    nombre: 'Horizontal',
+    resumen: 'La hoja acostada: las mismas columnas, con más espacio a lo ancho.',
+  },
+]
+
+const NIVELES_CON_ORIENTACION = ['Inicial', 'Primaria', 'Secundaria']
+
+/** ¿Este nivel puede elegir cómo va la hoja? */
+export const puedeElegirOrientacion = (nivel) => NIVELES_CON_ORIENTACION.includes(nivel)
+
+/** La orientación guardada, o la de siempre si no aplica a este nivel. */
+export function orientacionValida(id, nivel) {
+  if (!puedeElegirOrientacion(nivel)) return 'vertical'
+  return ORIENTACIONES.some((o) => o.id === id) ? id : 'vertical'
+}

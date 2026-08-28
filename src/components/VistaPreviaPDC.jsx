@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
 import { ENCABEZADOS_NIVEL } from '../constants/sep.js'
-import { FORMATOS_PDC, formatoPorDefecto } from '../constants/formatosPDC.js'
+import { FORMATOS_PDC, formatoPorDefecto, ORIENTACIONES } from '../constants/formatosPDC.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { lineasConVineta } from '../lib/pdcFormato.js'
 import { unidadesDelPlan } from '../lib/unidadesCEA.js'
@@ -22,9 +22,14 @@ import { unidadesDelPlan } from '../lib/unidadesCEA.js'
  *  - advertencia: texto opcional (borrador incompleto) mostrado arriba en ámbar
  */
 
-// A4 apaisado a 96 dpi (297 mm de ancho). Es la medida del papel, no una caja
-// comoda: mantenerla fija es lo que hace que el zoom signifique algo.
-const ANCHO_HOJA = 1123
+// El ANCHO REAL del papel a 96 dpi: A4 vertical son 210 mm y apaisado 297. Es
+// la medida del papel, no una caja cómoda: mantenerla fiel es lo que hace que
+// el zoom signifique algo y que aquí se vea si el texto entra en la celda.
+//
+// Antes era 1123 SIEMPRE, o sea que la hoja vertical se dibujaba con el ancho de
+// una apaisada: las celdas salían más holgadas en pantalla que en el papel,
+// justo lo contrario de lo que esta pantalla existe para mostrar.
+const ANCHO_HOJA = { vertical: 794, horizontal: 1123 }
 const ZOOM_MIN = 0.4
 const ZOOM_MAX = 1.6
 
@@ -35,7 +40,10 @@ export default function VistaPreviaPDC({
   onConfirmar,
   advertencia = '',
   formato,
+  orientacion = 'vertical',
+  onCambiarOrientacion = null,
 }) {
+  const anchoHoja = ANCHO_HOJA[orientacion] ?? ANCHO_HOJA.vertical
   // En pantalla chica la hoja entera no cabe: se arranca alejado para ver la
   // tabla completa y que el maestro decida si quiere acercarse.
   const [zoom, setZoom] = useState(() =>
@@ -49,7 +57,7 @@ export default function VistaPreviaPDC({
   const ajustarAlAncho = () => {
     const disponible = marcoRef.current?.clientWidth
     if (!disponible) return
-    const z = (disponible - 32) / ANCHO_HOJA
+    const z = (disponible - 32) / anchoHoja
     setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Number(z.toFixed(2)))))
   }
 
@@ -158,6 +166,40 @@ export default function VistaPreviaPDC({
         <span className="rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
           Formato {FORMATOS_PDC[formatoId]?.letra ?? ''} · {FORMATOS_PDC[formatoId]?.nombre ?? ''}
         </span>
+
+        {/* Cómo va la hoja. Va aquí y no en el paso de datos porque no cambia
+            el documento —son las mismas columnas con más espacio— así que lo
+            único que hace falta para decidir es VERLO, y aquí se ve girar. */}
+        {onCambiarOrientacion && (
+          <div
+            className="flex items-center gap-1 rounded-lg border border-border bg-card p-0.5"
+            role="group"
+            aria-label="Orientación de la hoja"
+          >
+            {ORIENTACIONES.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                onClick={() => onCambiarOrientacion(o.id)}
+                aria-pressed={orientacion === o.id}
+                title={o.resumen}
+                className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+                  orientacion === o.id
+                    ? 'bg-primary text-white'
+                    : 'text-slate-600 hover:bg-primary/10 hover:text-primary'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`inline-block rounded-[2px] border-2 border-current ${
+                    o.id === 'vertical' ? 'h-3.5 w-2.5' : 'h-2.5 w-3.5'
+                  }`}
+                />
+                {o.nombre}
+              </button>
+            ))}
+          </div>
+        )}
 
         {areas.length > 1 && (
           <div className="flex flex-wrap items-center gap-1">
@@ -298,7 +340,7 @@ export default function VistaPreviaPDC({
         <div style={{ width: 'fit-content', margin: '0 auto' }}>
           <div
             style={{
-              width: ANCHO_HOJA,
+              width: anchoHoja,
               // `zoom` y no `transform: scale`: scale no cambia el espacio que
               // ocupa el elemento, así que el contenedor no reservaba el alto de
               // la hoja escalada y no se podía desplazar hasta el final. Medirlo
