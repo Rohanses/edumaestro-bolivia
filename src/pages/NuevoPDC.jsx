@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useCarga } from '../hooks/useCarga.js'
 import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
-import { formatoValido, formatosDeNivel } from '../constants/formatosPDC.js'
+import {
+  formatoValido,
+  formatosDeNivel,
+  orientacionValida,
+  puedeElegirOrientacion,
+} from '../constants/formatosPDC.js'
 import { formatoParaGuardar } from '../lib/formatoGuardado.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
@@ -169,6 +174,10 @@ export default function NuevoPDC() {
   // Formato de salida del .docx. Arranca en el de siempre de cada nivel,
   // así que quien no toque nada recibe exactamente lo que ya recibía.
   const [formatoSalida, setFormatoSalida] = useState(null)
+  // Cómo va la hoja. Se elige en la VISTA PREVIA y no aquí: a diferencia del
+  // formato, no decide qué se llena —es el mismo documento— así que el sitio
+  // donde sirve es aquel donde se ve girar la hoja, justo antes de descargar.
+  const [orientacion, setOrientacion] = useState('vertical')
   const [datos, setDatos] = useState(() =>
     borradorInicial ? sanearGrado(borradorInicial.datos) : DATOS_INICIALES,
   )
@@ -378,6 +387,7 @@ export default function NuevoPDC() {
   // Vienen a nivel de área (`grado` nulo en cat_perfiles_salida), así que no se
   // consulta por grado.
   const formatoActual = formatoValido(formatoSalida, datos.nivel)
+  const orientacionActual = orientacionValida(orientacion, datos.nivel)
   const areasDelPdc = pdc.areas.map((a) => a.area).filter(Boolean)
   const clavePerfiles =
     formatoActual === 'perfiles' && areasDelPdc.length
@@ -476,6 +486,7 @@ export default function NuevoPDC() {
         objetivoAprendizaje: periodo,
         semanas: semanasCompat,
         criterios,
+        orientacion: orientacionActual,
         // compat: evaluación y revisión de coherencia
         areas: pdc.areas.map((a) => areaAFormato(a, contextoArea)),
         adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
@@ -531,6 +542,7 @@ export default function NuevoPDC() {
         String(datos.periodos_semana || ''),
       // Formato elegido: decide si la quinta columna trae períodos o perfiles.
       formato: formatoElegido,
+      orientacion: orientacionActual,
       perfilSalida: formatoElegido === 'perfiles' ? perfilDeArea(primera.area) : '',
     }
   }
@@ -1198,6 +1210,8 @@ export default function NuevoPDC() {
         }
         onConfirmar={onDescargarDesdePrevia}
         formato={formatoActual}
+        orientacion={orientacionActual}
+        onCambiarOrientacion={puedeElegirOrientacion(datos.nivel) ? setOrientacion : null}
       />
       <EvaluacionModal
         open={evaluacionAbierta}

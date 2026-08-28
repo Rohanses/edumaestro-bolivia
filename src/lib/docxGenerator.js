@@ -107,6 +107,31 @@ const GRIS_CLARO = 'F2F2F2'
 const GRIS_BORDE = 'CCCCCC'
 const ANCHO_TABLA = 10466
 
+// ── Orientación del papel ────────────────────────────────────────────────────
+// A4, en twips. El apaisado es EL MISMO documento en hoja girada: no cambia el
+// contenido, ni las columnas, ni su proporción; sólo el ancho que cada una
+// tiene para respirar. Muchas direcciones distritales reciben el PDC así.
+const PAGINA = {
+  vertical: { width: 11906, height: 16838 },
+  horizontal: { width: 16838, height: 11906 },
+}
+const MARGEN_PAGINA = 720
+export const anchoUtil = (orientacion) =>
+  (PAGINA[orientacion] ?? PAGINA.vertical).width - MARGEN_PAGINA * 2
+
+// Todo el layout está escrito en twips de A4 VERTICAL, y `ANCHO_TABLA` es
+// exactamente su ancho útil. En apaisado se multiplican TODOS los anchos por el
+// mismo factor: así la tabla conserva las proporciones ya revisadas —que son las
+// que hacen que el texto entre en la celda— y sólo gana espacio.
+//
+// Es una variable de módulo y no un parámetro porque los anchos están repartidos
+// por dos docenas de funciones. `generarDocxBlob` la fija al empezar y la
+// devuelve a 1 al terminar (finally), para que los otros documentos —evaluación,
+// diagnóstico, actividades, que siempre van verticales— no hereden su valor.
+let escalaAncho = 1
+const esc = (n) => Math.round(n * escalaAncho)
+const escLista = (anchos) => anchos.map(esc)
+
 const BORDE = { style: BorderStyle.SINGLE, size: 1, color: GRIS_BORDE }
 const BORDES_TABLA = {
   top: BORDE,
@@ -148,7 +173,7 @@ const parrafosMulti = (texto, opts = {}) => {
 const celda = ({ children, width, fill, colSpan, rowSpan, vAlign }) =>
   new TableCell({
     children,
-    width: width ? { size: width, type: WidthType.DXA } : undefined,
+    width: width ? { size: esc(width), type: WidthType.DXA } : undefined,
     shading: fill ? { type: ShadingType.CLEAR, color: 'auto', fill } : undefined,
     columnSpan: colSpan,
     rowSpan,
@@ -211,7 +236,7 @@ function encabezadoCEA(d, area, titulo, extras = []) {
     ...extras.map((x) => dato(x[0], x[1])),
     parrafo(''),
     new Table({
-      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
       borders: BORDES_TABLA,
       rows: [
         new TableRow({
@@ -326,7 +351,7 @@ function documentoModularSemestre(d, areas) {
   return [
     ...encabezadoCEA(d, area, 'PLANIFICACIÓN MODULAR'),
     new Table({
-      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
       borders: BORDES_TABLA,
       rows: filas,
     }),
@@ -393,7 +418,7 @@ function documentoAulaTaller(d, areas) {
   return [
     ...encabezadoCEA(d, area, 'PLANIFICACIÓN AULA/TALLER', [['Duración:', d.tiempoModulo]]),
     new Table({
-      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
       borders: BORDES_TABLA,
       rows: filas,
     }),
@@ -436,7 +461,7 @@ function documentoModularCEA(d, areas) {
   // objetivo general de su centro, y sin la celda no hay donde ponerlo.
   hijos.push(
     new Table({
-      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
       borders: BORDES_TABLA,
       rows: [
         new TableRow({
@@ -512,7 +537,7 @@ function tablaDatosReferencialesCEA(d) {
     )
   }
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     borders: BORDES_TABLA,
     rows: filas,
   })
@@ -583,8 +608,8 @@ function tablaDatosReferenciales(d) {
   )
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
-    columnWidths: [2000, 3233, 2000, 3233],
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+    columnWidths: escLista([2000, 3233, 2000, 3233]),
     borders: BORDES_TABLA,
     rows: filas,
   })
@@ -668,7 +693,7 @@ function tablaModulosCEA(d) {
   })
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     borders: BORDES_TABLA,
     rows: filas,
   })
@@ -797,8 +822,8 @@ function tablaPrincipal(d) {
   }
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
-    columnWidths: anchos,
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+    columnWidths: escLista(anchos),
     borders: BORDES_TABLA,
     rows: filas,
   })
@@ -874,8 +899,8 @@ function tablaGlobalizado(d) {
   }
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
-    columnWidths: anchos,
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+    columnWidths: escLista(anchos),
     borders: BORDES_TABLA,
     rows: filas,
   })
@@ -982,8 +1007,8 @@ function tablaAdaptaciones(significativas) {
       : [filaEstudianteVacia(1), filaEstudianteVacia(2)]
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
-    columnWidths: anchos,
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+    columnWidths: escLista(anchos),
     borders: BORDES_TABLA,
     rows: [filaTitulo, filaEncabezado, ...filasEstudiantes],
   })
@@ -1012,6 +1037,19 @@ function nombreArchivo(d) {
 /** Construye el .docx del PDC y devuelve { blob, nombre } (sin descargar).
  *  Se reutiliza para descargar Y para compartir el archivo por WhatsApp. */
 export async function generarDocxBlob(datos) {
+  const d = datos
+  // Vertical es el de siempre: su ancho útil es justo ANCHO_TABLA, así que la
+  // escala vale 1 y el documento sale byte a byte como salía.
+  const orientacion = PAGINA[d.orientacion] ? d.orientacion : 'vertical'
+  escalaAncho = anchoUtil(orientacion) / ANCHO_TABLA
+  try {
+    return await armarDocxPDC(d, orientacion)
+  } finally {
+    escalaAncho = 1
+  }
+}
+
+async function armarDocxPDC(datos, orientacion) {
   const d = datos
   const objetivoHolistico = d.objetivoHolistico?.trim() || OBJETIVOS_HOLISTICOS[d.nivel] || ''
 
@@ -1141,8 +1179,13 @@ export async function generarDocxBlob(datos) {
       {
         properties: {
           page: {
-            size: { width: 11906, height: 16838 },
-            margin: { top: 720, right: 720, bottom: 720, left: 720 },
+            size: PAGINA[orientacion],
+            margin: {
+              top: MARGEN_PAGINA,
+              right: MARGEN_PAGINA,
+              bottom: MARGEN_PAGINA,
+              left: MARGEN_PAGINA,
+            },
           },
         },
         children: hijos,
@@ -1217,8 +1260,8 @@ function tablaPonderacion() {
   const cols = [...PONDERACION_2026, { etiqueta: 'Total', puntos: PUNTOS_TOTALES }]
   const ancho = Math.floor(ANCHO_TABLA / cols.length)
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
-    columnWidths: cols.map(() => ancho),
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+    columnWidths: escLista(cols.map(() => ancho)),
     borders: BORDES_TABLA,
     rows: [
       new TableRow({
@@ -1281,8 +1324,8 @@ function tablaEvaluacion(area, formato) {
   })
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
-    columnWidths: anchos,
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+    columnWidths: escLista(anchos),
     borders: BORDES_TABLA,
     rows: filas,
   })
@@ -1396,8 +1439,8 @@ function tablaAutoevaluacion() {
     })
   })
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
-    columnWidths: anchos,
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+    columnWidths: escLista(anchos),
     borders: BORDES_TABLA,
     rows: filas,
   })
@@ -1469,8 +1512,8 @@ function tablaDiagnostico(filas) {
     ),
   ]
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
-    columnWidths: anchos,
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+    columnWidths: escLista(anchos),
     borders: BORDES_TABLA,
     rows,
   })
@@ -1551,8 +1594,8 @@ function tablaActividades(items) {
     ),
   ]
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
-    columnWidths: anchos,
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+    columnWidths: escLista(anchos),
     borders: BORDES_TABLA,
     rows,
   })

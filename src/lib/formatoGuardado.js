@@ -26,11 +26,15 @@ const FORMATO_COMUN = 'periodos'
  */
 export function formatoParaGuardar(d) {
   const id = d?.formato || (d?.esGlobalizado ? 'globalizado' : null)
-  if (!id || id === FORMATO_COMUN) return null
+  // La orientación también hay que recordarla: quien pidió su PDC apaisado
+  // espera bajarlo apaisado del historial, aunque el formato sea el de siempre.
+  const orientacion = d?.orientacion === 'horizontal' ? 'horizontal' : 'vertical'
+  const esElDeSiempre = (!id || id === FORMATO_COMUN) && orientacion === 'vertical'
+  if (esElDeSiempre) return null
 
   // El holístico viaja siempre: la fila lo guarda por área, no a nivel de
   // documento, y el globalizado lo imprime como «Objetivo holístico de nivel».
-  const guardado = { id, objetivoHolistico: d.objetivoHolistico ?? '' }
+  const guardado = { id: id || FORMATO_COMUN, orientacion, objetivoHolistico: d.objetivoHolistico ?? '' }
 
   if (!d.esGlobalizado) return guardado
 
