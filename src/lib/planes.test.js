@@ -4,6 +4,7 @@ import {
   costoCreditosPDC,
   creditosDe,
   esIlimitado,
+  puedeGenerar,
   materiasDePDC,
   puedeGenerar,
 } from './planes.js'
@@ -105,5 +106,38 @@ describe('creditosDe', () => {
     expect(creditosDe({ creditos: -5 })).toBe(0)
     expect(creditosDe({})).toBe(0)
     expect(creditosDe(null)).toBe(0)
+  })
+})
+
+describe('el acceso ilimitado APAGA los créditos', () => {
+  // La regla que costó 12 cuentas con 271 créditos congelados: mientras el
+  // acceso de cortesía esté vigente NO se descuenta nada, así que activarlo
+  // para «acreditar una recarga» deja el saldo intacto y sin usar. Está escrita
+  // igual en la base (`limitar_pdc_free` y `gastar_creditos`); si alguien cambia
+  // una de las dos sin la otra, la app anuncia un precio y la base cobra otro.
+  const hoy = new Date().toISOString().slice(0, 10)
+  const enUnMes = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)
+  const haceUnMes = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
+
+  it('un plan vigente vuelve ilimitado al maestro aunque tenga créditos', () => {
+    expect(esIlimitado({ plan: 'pro', plan_vence: enUnMes, creditos: 22 })).toBe(true)
+  })
+
+  it('vencido el plan, vuelve a gastar sus créditos', () => {
+    expect(esIlimitado({ plan: 'pro', plan_vence: haceUnMes, creditos: 22 })).toBe(false)
+  })
+
+  it('el último día todavía cuenta como vigente', () => {
+    expect(esIlimitado({ plan: 'pro', plan_vence: hoy })).toBe(true)
+  })
+
+  it('sin plan, manda el saldo', () => {
+    expect(esIlimitado({ plan: 'free', creditos: 999 })).toBe(false)
+    expect(puedeGenerar({ plan: 'free', creditos: 3 }, 2)) .toBe(true)
+    expect(puedeGenerar({ plan: 'free', creditos: 1 }, 2)).toBe(false)
+  })
+
+  it('el administrador no gasta nunca', () => {
+    expect(esIlimitado({ rol: 'admin', plan: 'free', creditos: 0 })).toBe(true)
   })
 })

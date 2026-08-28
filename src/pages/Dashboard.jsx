@@ -12,6 +12,7 @@ import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import AvisoCobroCreditos from '../components/AvisoCobroCreditos.jsx'
+import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
 import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
 
 // Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
@@ -170,7 +171,8 @@ export default function Dashboard() {
       <ProgresoPerfil compacto />
 
       {/* Cambio de cobro (2026-08-16): se descarta a mano y no vuelve. */}
-      <AvisoCobroCreditos />
+      <AvisoGraciasFundador profile={profile} />
+          <AvisoCobroCreditos />
 
       {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
       {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
