@@ -255,6 +255,10 @@ const ETIQUETA_MOV = {
   anulacion_comprobante: 'Aprobación anulada',
   reverso: 'Movimiento deshecho',
   ajuste: 'Ajuste / reembolso',
+  venta_directa: 'Venta directa',
+  consumo_pdc: 'PDC descargado',
+  consumo_cuaderno: 'Cuaderno pedagógico',
+  apertura: 'Saldo de apertura',
 }
 
 function Usuarios() {
