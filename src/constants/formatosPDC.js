@@ -178,9 +178,13 @@ export function formatoValido(id, nivel) {
 // sólo el ancho que cada una tiene para respirar. Se añadió porque muchas
 // direcciones distritales reciben el PDC apaisado y la app sólo sabía vertical.
 //
-// De momento sólo Educación Regular (Inicial, Primaria, Secundaria). Los demás
-// niveles llegarán después; Modular y Multigrado ya salen apaisados de fábrica,
-// porque su parrilla no cabe de otra forma.
+// Vale para todos los niveles que arma la página del PDC: Educación Regular
+// (Inicial, Primaria, Secundaria), BTH —que entrega el PDC de Secundaria— y CEA,
+// cuya planificación modular sale de las mismas funciones y por tanto de la
+// misma sección de página.
+//
+// Especial, Modular y Multigrado tienen su propio generador y su propia página,
+// así que se resuelven aparte (ver `orientacion` en sus docxGenerator*).
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const ORIENTACIONES = [
@@ -196,7 +200,7 @@ export const ORIENTACIONES = [
   },
 ]
 
-const NIVELES_CON_ORIENTACION = ['Inicial', 'Primaria', 'Secundaria']
+const NIVELES_CON_ORIENTACION = ['Inicial', 'Primaria', 'Secundaria', 'BTH', 'CEA']
 
 /** ¿Este nivel puede elegir cómo va la hoja? */
 export const puedeElegirOrientacion = (nivel) => NIVELES_CON_ORIENTACION.includes(nivel)

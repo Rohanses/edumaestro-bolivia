@@ -83,6 +83,10 @@ export default function NuevoPDCMultigrado() {
   const navigate = useNavigate()
   const idBase = useId()
 
+  // Cómo va la hoja. Este documento nace horizontal; el maestro puede
+  // girarlo porque su dirección distrital se lo pida. Viaja en el payload,
+  // así que del historial baja igual que se descargó.
+  const [orientacion, setOrientacion] = useState('horizontal')
   const [paso, setPaso] = useState(1)
   const [borradorInicial] = useState(() => {
     const b = leerBorradorLocal(STORAGE_KEY)
@@ -230,6 +234,7 @@ export default function NuevoPDCMultigrado() {
   // semana de cada año) y ya se volcaron a `porColumna`. Guardarlas duplicaría
   // cientos de KB por PDC en la fila de `pdcs` sin que nada las vuelva a leer.
   const aFormatoMultigrado = () => ({
+    orientacion,
     ...datos,
     semanas: SEMANAS_MULTIGRADO,
     columnas,
@@ -619,6 +624,8 @@ export default function NuevoPDCMultigrado() {
           onVolver={() => setPaso(1)}
           onGuardar={onGuardar}
           onDescargar={onDescargar}
+          orientacion={orientacion}
+          onCambiarOrientacion={setOrientacion}
           guardando={guardando}
           descargando={descargando}
           bloqueado={!generarOk && !pdcGuardadoId}

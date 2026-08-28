@@ -39,6 +39,13 @@ const AZUL = '1F4E79'
 const AZUL_CLARO = 'D9E2F3'
 const GRIS = 'F2F2F2'
 const MARGENES = { top: 60, bottom: 60, left: 80, right: 80 }
+import {
+  conEscala,
+  esc,
+  orientacionValidaDocx,
+  propiedadesPagina,
+} from './orientacionDocx.js'
+
 const ANCHO_TABLA = 15398 // A4 apaisado: la parrilla por años es ancha
 
 const run = (text, { bold, italics, color, size } = {}) =>
@@ -55,7 +62,7 @@ const parrafosMulti = (texto, opts = {}) =>
 const celda = ({ children, width, fill, colSpan, rowSpan, vAlign }) =>
   new TableCell({
     children,
-    width: width ? { size: width, type: WidthType.DXA } : undefined,
+    width: width ? { size: esc(width), type: WidthType.DXA } : undefined,
     shading: fill ? { type: ShadingType.CLEAR, color: 'auto', fill } : undefined,
     columnSpan: colSpan,
     rowSpan,
@@ -130,7 +137,7 @@ function tablaDatosReferenciales(d) {
     .join(', ')
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({ children: [celdaEncabezado('DATOS REFERENCIALES', ANCHO_TABLA, 4)] }),
       fila([
@@ -165,7 +172,7 @@ function tablaDatosReferenciales(d) {
 // ── Objetivo holístico + núcleo común ────────────────────────────────────────
 function tablaObjetivo(d) {
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [celdaEncabezado('OBJETIVO HOLÍSTICO', ANCHO_TABLA, 2)],
@@ -241,7 +248,7 @@ function tablaIntegracionContenidos(d, columnas) {
     })
   }
 
-  return new Table({ width: { size: ANCHO_TABLA, type: WidthType.DXA }, rows: filas })
+  return new Table({ width: { size: esc(ANCHO_TABLA), type: WidthType.DXA }, rows: filas })
 }
 
 // ── 2. Desarrollo por año de escolaridad ─────────────────────────────────────
@@ -300,7 +307,7 @@ function tablaDesarrollo(d, columnas) {
     )
   }
 
-  return new Table({ width: { size: ANCHO_TABLA, type: WidthType.DXA }, rows: filas })
+  return new Table({ width: { size: esc(ANCHO_TABLA), type: WidthType.DXA }, rows: filas })
 }
 
 // ── 3. Adaptaciones curriculares ─────────────────────────────────────────────
@@ -319,7 +326,7 @@ function tablaAdaptaciones(adaptaciones) {
         }),
     )
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [celdaEncabezado('ADAPTACIONES CURRICULARES SIGNIFICATIVAS', ANCHO_TABLA, 4)],
@@ -356,6 +363,13 @@ const limpiar = (s) =>
     .replace(/^_+|_+$/g, '')
 
 export async function generarDocxMultigradoBlob(d) {
+  // El layout está escrito en twips de la hoja horizontal: ahí la escala
+  // vale 1 y el documento sale igual que siempre.
+  const orientacion = orientacionValidaDocx(d?.orientacion, 'horizontal')
+  return conEscala(orientacion, ANCHO_TABLA, () => armarDocxMultigrado(d, orientacion))
+}
+
+async function armarDocxMultigrado(d, orientacion) {
   const columnas = d.columnas ?? []
   const separador = () => parrafo('', { size: 12 })
 
@@ -393,10 +407,7 @@ export async function generarDocxMultigradoBlob(d) {
     sections: [
       {
         properties: {
-          page: {
-            size: { width: 16838, height: 11906 }, // A4 apaisado
-            margin: { top: 720, right: 720, bottom: 720, left: 720 },
-          },
+          page: propiedadesPagina(orientacion),
         },
         children: hijos,
       },

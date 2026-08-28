@@ -22,6 +22,7 @@ import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import Card from '../components/ui/Card.jsx'
+import SelectorOrientacion from '../components/SelectorOrientacion.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
 import Icono from '../components/ui/Icono.jsx'
@@ -83,6 +84,10 @@ export default function NuevoPDCModular() {
   const navigate = useNavigate()
   const idBase = useId()
 
+  // Cómo va la hoja. Este documento nace horizontal; el maestro puede
+  // girarlo porque su dirección distrital se lo pida. Viaja en el payload,
+  // así que del historial baja igual que se descargó.
+  const [orientacion, setOrientacion] = useState('horizontal')
   const [paso, setPaso] = useState(1)
   // Borrador leído una vez como estado inicial (ver NuevoPDC.jsx): sin efecto
   // de restauración, sin parpadeo del formulario vacío.
@@ -238,6 +243,7 @@ export default function NuevoPDCModular() {
 
   // Payload completo del documento modular (docx + guardado).
   const aFormatoModular = () => ({
+    orientacion,
     ...datos,
     areasNombres: datos.areas_iniciales,
     objetivoHolistico: pdc.objetivoHolistico?.trim() || OBJETIVO_HOLISTICO_MODULAR,
@@ -635,6 +641,9 @@ export default function NuevoPDCModular() {
                     }) · tienes ${creditosDe(profile)}`}
               </p>
             )}
+            {/* Sin vista previa en este nivel, así que la elección se ofrece
+                junto a la descarga, que es donde el maestro decide. */}
+            <SelectorOrientacion valor={orientacion} onCambiar={setOrientacion} />
             <Button variant="secondary" onClick={() => setPaso(1)}>
               ← Datos básicos
             </Button>

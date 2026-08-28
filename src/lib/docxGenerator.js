@@ -24,6 +24,13 @@ import {
   planDiagnostico,
 } from './evaluacion.js'
 import { actividadesDePDC } from './actividadesEvaluativas.js'
+import {
+  conEscala,
+  esc,
+  escLista,
+  orientacionValidaDocx,
+  propiedadesPagina,
+} from './orientacionDocx.js'
 import { lineasConVineta } from './pdcFormato.js'
 import { unidadesDelPlan } from './unidadesCEA.js'
 
@@ -107,30 +114,8 @@ const GRIS_CLARO = 'F2F2F2'
 const GRIS_BORDE = 'CCCCCC'
 const ANCHO_TABLA = 10466
 
-// ── Orientación del papel ────────────────────────────────────────────────────
-// A4, en twips. El apaisado es EL MISMO documento en hoja girada: no cambia el
-// contenido, ni las columnas, ni su proporción; sólo el ancho que cada una
-// tiene para respirar. Muchas direcciones distritales reciben el PDC así.
-const PAGINA = {
-  vertical: { width: 11906, height: 16838 },
-  horizontal: { width: 16838, height: 11906 },
-}
-const MARGEN_PAGINA = 720
-export const anchoUtil = (orientacion) =>
-  (PAGINA[orientacion] ?? PAGINA.vertical).width - MARGEN_PAGINA * 2
-
-// Todo el layout está escrito en twips de A4 VERTICAL, y `ANCHO_TABLA` es
-// exactamente su ancho útil. En apaisado se multiplican TODOS los anchos por el
-// mismo factor: así la tabla conserva las proporciones ya revisadas —que son las
-// que hacen que el texto entre en la celda— y sólo gana espacio.
-//
-// Es una variable de módulo y no un parámetro porque los anchos están repartidos
-// por dos docenas de funciones. `generarDocxBlob` la fija al empezar y la
-// devuelve a 1 al terminar (finally), para que los otros documentos —evaluación,
-// diagnóstico, actividades, que siempre van verticales— no hereden su valor.
-let escalaAncho = 1
-const esc = (n) => Math.round(n * escalaAncho)
-const escLista = (anchos) => anchos.map(esc)
+// La orientación del papel vive en `orientacionDocx.js`, compartida con los
+// generadores de Especial, Modular y Multigrado.
 
 const BORDE = { style: BorderStyle.SINGLE, size: 1, color: GRIS_BORDE }
 const BORDES_TABLA = {
@@ -1040,13 +1025,8 @@ export async function generarDocxBlob(datos) {
   const d = datos
   // Vertical es el de siempre: su ancho útil es justo ANCHO_TABLA, así que la
   // escala vale 1 y el documento sale byte a byte como salía.
-  const orientacion = PAGINA[d.orientacion] ? d.orientacion : 'vertical'
-  escalaAncho = anchoUtil(orientacion) / ANCHO_TABLA
-  try {
-    return await armarDocxPDC(d, orientacion)
-  } finally {
-    escalaAncho = 1
-  }
+  const orientacion = orientacionValidaDocx(d.orientacion)
+  return conEscala(orientacion, ANCHO_TABLA, () => armarDocxPDC(d, orientacion))
 }
 
 async function armarDocxPDC(datos, orientacion) {
@@ -1178,15 +1158,7 @@ async function armarDocxPDC(datos, orientacion) {
     sections: [
       {
         properties: {
-          page: {
-            size: PAGINA[orientacion],
-            margin: {
-              top: MARGEN_PAGINA,
-              right: MARGEN_PAGINA,
-              bottom: MARGEN_PAGINA,
-              left: MARGEN_PAGINA,
-            },
-          },
+          page: propiedadesPagina(orientacion),
         },
         children: hijos,
       },
