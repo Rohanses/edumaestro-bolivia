@@ -195,6 +195,22 @@ export async function urlComprobante(path) {
 }
 
 /** Aprueba el comprobante y activa Pro por los meses pagados (RPC atómica). */
+/**
+ * Venta directa: el paquete que el admin cobra en persona o por WhatsApp y
+ * acredita a mano. Es una VENTA, no una cortesía, y por eso se asienta con su
+ * propio tipo: `recarga_manual` mezclaba los regalos con lo vendido fuera de la
+ * plataforma y no había forma de cuadrar cuánto entró por cada vía.
+ */
+export async function venderPaquetes(userId, paquetes, nota) {
+  const { data, error } = await supabase.rpc('admin_vender_paquetes', {
+    p_user_id: userId,
+    p_paquetes: Number(paquetes),
+    p_nota: nota ?? '',
+  })
+  if (error) throw error
+  return data
+}
+
 export async function aprobarComprobante(id) {
   const { error } = await supabase.rpc('admin_aprobar_comprobante', { p_comprobante_id: id })
   if (error) throw error

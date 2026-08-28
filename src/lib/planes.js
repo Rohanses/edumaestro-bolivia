@@ -1,6 +1,11 @@
-// Lógica de plan compartida entre vistas (perfil, layout, gate del cliente).
-// La fuente de verdad del gate sigue siendo la Edge Function generar-pdc;
-// esto es sólo para mostrar el estado correcto al usuario.
+// Lógica de plan y créditos compartida entre vistas (perfil, layout, gate del
+// cliente). Esto es sólo para mostrarle el estado correcto al maestro: QUIEN
+// COBRA DE VERDAD es el trigger `limitar_pdc_free` de la base, y para el
+// Cuaderno la RPC `gastar_creditos`.
+//
+// (Aquí decía que la fuente de verdad era la Edge Function `generar-pdc`. No
+// existe: el proyecto no tiene ninguna Edge Function desplegada. Quien fuera a
+// tocar el cobro confiando en ese comentario habría buscado donde no era.)
 
 /** ¿El plan de pago sigue vigente? Pro/Institucional con plan_vence >= hoy. */
 export function planVigente(profile) {
@@ -78,7 +83,14 @@ export function costoCreditosPDC(areasOCantidad) {
   return Math.min(1 + Math.ceil((n - 1) / 2), COSTO_MAXIMO_PDC)
 }
 
-/** ¿Genera sin gastar créditos? Admin o plan de pago vigente (legado). */
+/**
+ * ¿Genera sin gastar créditos? Admin, o acceso ilimitado de cortesía vigente.
+ *
+ * OJO al activarlo: mientras dure, al maestro NO se le descuenta nada y su saldo
+ * queda congelado. No es la forma de acreditar una recarga —para eso están los
+ * créditos— sino un permiso aparte, para convenios. Mezclar las dos cosas dejó
+ * 12 cuentas con 271 créditos que no se iban a gastar nunca.
+ */
 export function esIlimitado(profile) {
   if (profile?.rol === 'admin') return true
   return planEfectivo(profile) !== 'free'

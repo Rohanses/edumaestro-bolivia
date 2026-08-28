@@ -6,6 +6,7 @@ import Input from '../components/ui/Input.jsx'
 import Select from '../components/ui/Select.jsx'
 import Modal from '../components/ui/Modal.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
+import { CREDITOS_POR_PAQUETE, planVigente } from '../lib/planes.js'
 import { TIPOS_NEE } from '../components/AdaptacionesCurriculares.jsx'
 import {
   fetchMetricas,
@@ -21,6 +22,7 @@ import {
   fetchUsuarios,
   actualizarPlanUsuario,
   sumarCreditosUsuario,
+  venderPaquetes,
   fetchComprobantes,
   urlComprobante,
   aprobarComprobante,
@@ -243,6 +245,7 @@ const MENSAJES_CREDITOS = {
   comprobante_no_encontrado: 'No se encontró la solicitud.',
   usuario_no_encontrado: 'No se encontró al usuario.',
   cantidad_invalida: 'La cantidad debe ser distinta de 0 y como mucho 1000.',
+  paquetes_invalidos: 'Los paquetes van de 1 a 50.',
 }
 
 // Cómo se rotula cada tipo de asiento en la bitácora.
@@ -281,6 +284,8 @@ function Usuarios() {
       meses: u.plan === 'free' ? 1 : 1,
       cantCreditos: 20,
       motivo: '',
+      paquetes: 1, // lo habitual: un paquete cobrado por WhatsApp o en mano
+      notaVenta: '',
       histVer: 0, // sube tras cada movimiento para refrescar la bitácora
     })
 
@@ -310,6 +315,33 @@ function Usuarios() {
       recargar()
     } catch (e) {
       toast(e.message, 'error')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  // Venta cobrada fuera de la plataforma (WhatsApp, en mano). Acredita el
+  // paquete completo y queda asentada como VENTA, no como cortesía: es lo que
+  // permite saber después cuánto se vendió por cada vía.
+  const venderDirecto = async () => {
+    setGuardando(true)
+    try {
+      const saldo = await venderPaquetes(
+        editando.usuario.id,
+        editando.paquetes,
+        editando.notaVenta,
+      )
+      toast(`⚡ ${editando.paquetes * CREDITOS_POR_PAQUETE} créditos acreditados · saldo: ${saldo}`)
+      if (editando.usuario.id === user?.id) refreshProfile()
+      setEditando((s) => ({
+        ...s,
+        usuario: { ...s.usuario, creditos: saldo },
+        notaVenta: '',
+        histVer: s.histVer + 1,
+      }))
+      recargar()
+    } catch (e) {
+      toast(MENSAJES_CREDITOS[e.message] ?? e.message, 'error')
     } finally {
       setGuardando(false)
     }
@@ -351,7 +383,11 @@ function Usuarios() {
       const { usuario, plan, meses } = editando
       const plan_vence = plan === 'free' ? null : fechaMasMeses(meses)
       await actualizarPlanUsuario(usuario.id, { plan, plan_vence })
-      toast(plan === 'free' ? 'Usuario pasado a Free' : `Plan ${plan} activo por ${meses} mes(es)`)
+      toast(
+        plan === 'free'
+          ? 'Acceso ilimitado retirado · vuelve a gastar créditos'
+          : `Acceso ilimitado por ${meses} mes(es) · NO consumirá créditos`,
+      )
       setEditando(null)
       recargar()
     } catch (e) {
@@ -436,10 +472,75 @@ function Usuarios() {
       <Modal
         open={!!editando}
         onClose={() => setEditando(null)}
-        title={editando ? `Plan de ${editando.usuario.nombre_completo || editando.usuario.email}` : ''}
+        title={
+          editando ? `Créditos de ${editando.usuario.nombre_completo || editando.usuario.email}` : ''
+        }
       >
         {editando && (
           <div className="space-y-3">
+            {/* Vender un paquete cobrado FUERA de la plataforma. Va primero
+                porque es lo que el admin hace a diario; el acceso ilimitado
+                queda abajo, que es lo excepcional. */}
+            <div className="space-y-2 rounded-xl border border-border bg-surface p-3">
+              <p className="text-sm font-semibold text-slate-800">
+                Vender un paquete{' '}
+                <span className="font-normal text-slate-500">(cobrado por WhatsApp o en mano)</span>
+              </p>
+              <div className="flex gap-2">
+                {[1, 2, 3].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setEditando({ ...editando, paquetes: n })}
+                    className={`flex-1 rounded-lg border py-1.5 text-xs font-medium transition-colors ${
+                      Number(editando.paquetes) === n
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-slate-500 hover:bg-card'
+                    }`}
+                  >
+                    {n} paquete{n === 1 ? '' : 's'} · ⚡{n * CREDITOS_POR_PAQUETE}
+                  </button>
+                ))}
+              </div>
+              <Input
+                label="De dónde vino el pago (queda en la bitácora)"
+                name="notaVenta"
+                value={editando.notaVenta}
+                onChange={(e) => setEditando({ ...editando, notaVenta: e.target.value })}
+                placeholder="Ej.: pago por WhatsApp, QR personal"
+              />
+              <button
+                type="button"
+                onClick={venderDirecto}
+                disabled={guardando || !Number(editando.paquetes)}
+                className="w-full rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+              >
+                {guardando
+                  ? '…'
+                  : `Acreditar ⚡${Number(editando.paquetes) * CREDITOS_POR_PAQUETE} créditos`}
+              </button>
+            </div>
+
+            {/* Acceso ilimitado: NO es una recarga y no consume créditos. Está
+                separado y rotulado a propósito —antes era un simple «Plan» al
+                lado de los créditos, y activarlo dejaba el saldo del maestro
+                congelado sin que nadie se enterara—. */}
+            <div className="space-y-3 rounded-xl border border-amber-300/60 bg-amber-50/60 p-3">
+              <div>
+                <p className="text-sm font-semibold text-slate-800">Acceso ilimitado de cortesía</p>
+                <p className="text-xs text-slate-600">
+                  Para convenios o casos institucionales. Mientras esté vigente,{' '}
+                  <strong>no se le descuenta ningún crédito</strong>: su saldo queda congelado.
+                  Una recarga normal NO necesita esto.
+                </p>
+              </div>
+              {planVigente(editando.usuario) && (editando.usuario.creditos ?? 0) > 0 && (
+                <p className="rounded-lg bg-amber-100 px-2.5 py-2 text-xs font-medium text-amber-900">
+                  ⚠ Ahora mismo tiene acceso ilimitado, así que sus ⚡
+                  {editando.usuario.creditos} créditos no se están usando. Pásalo a «free» para
+                  que empiece a gastarlos.
+                </p>
+              )}
             <Select
               label="Plan"
               name="plan"
@@ -484,6 +585,7 @@ function Usuarios() {
               >
                 {guardando ? 'Guardando…' : 'Guardar'}
               </button>
+            </div>
             </div>
 
             {/* Carga manual de créditos, sin comprobante (regalos, promos,
@@ -680,14 +782,21 @@ function Comprobantes() {
   const aprobar = async (c) => {
     const ok = await confirmar({
       titulo: 'Aprobar pago',
-      mensaje: `Activar Pro por ${c.meses} mes(es) a ${c.usuario?.nombre_completo || c.usuario?.email}.`,
-      textoConfirmar: 'Aprobar',
+      // Decía «Activar Pro por N mes(es)» y al terminar «Pro activado ✓», pero
+      // lo que hace es acreditar los paquetes. Ese texto es el que llevó a
+      // activar además el plan a mano y a dejar el saldo del maestro congelado.
+      mensaje: `Se acreditarán ⚡${(c.meses || 1) * CREDITOS_POR_PAQUETE} créditos (${
+        c.meses || 1
+      } paquete${(c.meses || 1) === 1 ? '' : 's'}) a ${
+        c.usuario?.nombre_completo || c.usuario?.email
+      }.`,
+      textoConfirmar: 'Acreditar'
     })
     if (!ok) return
     setProcesando(c.id)
     try {
       await aprobarComprobante(c.id)
-      toast('Pro activado ✓')
+      toast(`⚡ ${(c.meses || 1) * CREDITOS_POR_PAQUETE} créditos acreditados ✓`)
       recargar()
     } catch (e) {
       toast(e.message, 'error')
