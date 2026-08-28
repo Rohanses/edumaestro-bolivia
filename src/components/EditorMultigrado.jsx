@@ -3,6 +3,7 @@ import { tablaIntegracion, rotacionSugerida } from '../lib/multigradoDiferenciac
 import { NUCLEOS_SUGERIDOS } from '../constants/multigrado.js'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Card from './ui/Card.jsx'
+import SelectorOrientacion from './SelectorOrientacion.jsx'
 import Button from './ui/Button.jsx'
 import Icono from './ui/Icono.jsx'
 
@@ -26,6 +27,8 @@ export default function EditorMultigrado({
   onVolver,
   onGuardar,
   onDescargar,
+  orientacion = 'horizontal',
+  onCambiarOrientacion = null,
   guardando = false,
   descargando = false,
   bloqueado = false,
@@ -415,7 +418,11 @@ export default function EditorMultigrado({
         <button type="button" onClick={onVolver} className="text-sm text-primary hover:underline">
           ← Volver a los datos
         </button>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Sin vista previa en este nivel: la elección va junto a la descarga. */}
+          {onCambiarOrientacion && (
+            <SelectorOrientacion valor={orientacion} onCambiar={onCambiarOrientacion} />
+          )}
           <Button variant="secondary" onClick={onGuardar} disabled={guardando || bloqueado}>
             <Icono nombre="guardar" /> {guardando ? 'Guardando…' : 'Guardar'}
           </Button>

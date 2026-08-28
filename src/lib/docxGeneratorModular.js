@@ -30,6 +30,13 @@ const AZUL = '1F4E79'
 const AZUL_CLARO = 'D9E2F3'
 const GRIS = 'F2F2F2'
 const MARGENES = { top: 60, bottom: 60, left: 80, right: 80 }
+import {
+  conEscala,
+  esc,
+  orientacionValidaDocx,
+  propiedadesPagina,
+} from './orientacionDocx.js'
+
 const ANCHO_TABLA = 15398 // A4 APAISADO con márgenes de 720 dxa (la parrilla es ancha)
 
 const run = (text, { bold, italics, color, size } = {}) =>
@@ -46,7 +53,7 @@ const parrafosMulti = (texto, opts = {}) =>
 const celda = ({ children, width, fill, colSpan, rowSpan, vAlign }) =>
   new TableCell({
     children,
-    width: width ? { size: width, type: WidthType.DXA } : undefined,
+    width: width ? { size: esc(width), type: WidthType.DXA } : undefined,
     shading: fill ? { type: ShadingType.CLEAR, color: 'auto', fill } : undefined,
     columnSpan: colSpan,
     rowSpan,
@@ -92,7 +99,7 @@ function tablaDatosReferenciales(d) {
       ]),
     })
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [celdaEncabezado('DATOS REFERENCIALES', ANCHO_TABLA, 4)],
@@ -151,7 +158,7 @@ function tablaContenidosArea(area, anios, semanasCount) {
   })
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [celdaEncabezado(`ÁREA: ${area.area}`, ANCHO_TABLA, 2 + semanasCount)],
@@ -210,7 +217,7 @@ function tablaComponentesArea(area, anios, semanasCount) {
     })
   }
 
-  return new Table({ width: { size: ANCHO_TABLA, type: WidthType.DXA }, rows: filas })
+  return new Table({ width: { size: esc(ANCHO_TABLA), type: WidthType.DXA }, rows: filas })
 }
 
 // ── 3. Criterios de evaluación (Ser común · Saber/Hacer por año) ─────────────
@@ -219,7 +226,7 @@ function tablaCriteriosArea(area, anios) {
   const anchoAnio = Math.floor((ANCHO_TABLA - ANCHO_DIM) / anios.length)
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [celdaEncabezado('CRITERIOS DE EVALUACIÓN', ANCHO_TABLA, 1 + anios.length)],
@@ -272,7 +279,7 @@ function tablaAdaptaciones(adaptaciones) {
         }),
     )
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [celdaEncabezado('ADAPTACIONES CURRICULARES SIGNIFICATIVAS', ANCHO_TABLA, 4)],
@@ -316,6 +323,13 @@ const limpiar = (s) =>
  *        adaptaciones }
  */
 export async function generarDocxModularBlob(d) {
+  // El layout está escrito en twips de la hoja horizontal: ahí la escala
+  // vale 1 y el documento sale igual que siempre.
+  const orientacion = orientacionValidaDocx(d?.orientacion, 'horizontal')
+  return conEscala(orientacion, ANCHO_TABLA, () => armarDocxModular(d, orientacion))
+}
+
+async function armarDocxModular(d, orientacion) {
   const anios = d.anios ?? []
   const semanasCount = Number(d.semanas_count) || 5
   const separador = () => parrafo('', { size: 12 })
@@ -331,7 +345,7 @@ export async function generarDocxModularBlob(d) {
     tablaDatosReferenciales(d),
     separador(),
     new Table({
-      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
       rows: [
         new TableRow({
           children: [celdaEncabezado('OBJETIVO HOLÍSTICO DE NIVEL', ANCHO_TABLA)],
@@ -353,7 +367,7 @@ export async function generarDocxModularBlob(d) {
     if (area.perfilSalida?.trim()) {
       hijos.push(
         new Table({
-          width: { size: ANCHO_TABLA, type: WidthType.DXA },
+          width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
           rows: [
             new TableRow({
               children: [
@@ -398,11 +412,7 @@ export async function generarDocxModularBlob(d) {
     sections: [
       {
         properties: {
-          page: {
-            // A4 apaisado: la parrilla modular (años × semanas) es ancha.
-            size: { width: 16838, height: 11906 },
-            margin: { top: 720, right: 720, bottom: 720, left: 720 },
-          },
+          page: propiedadesPagina(orientacion),
         },
         children: hijos,
       },

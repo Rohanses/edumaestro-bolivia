@@ -26,6 +26,7 @@ import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import Card from '../components/ui/Card.jsx'
+import SelectorOrientacion from '../components/SelectorOrientacion.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
 import Icono from '../components/ui/Icono.jsx'
@@ -113,6 +114,10 @@ export default function NuevoPDCEspecial() {
 
   // Borrador leído una vez como estado inicial (ver NuevoPDC.jsx): sin efecto
   // de restauración, sin parpadeo del formulario vacío.
+  // Cómo va la hoja. Este documento nace vertical; el maestro puede
+  // girarlo porque su dirección distrital se lo pida. Viaja en el payload,
+  // así que del historial baja igual que se descargó.
+  const [orientacion, setOrientacion] = useState('vertical')
   const [borradorInicial] = useState(() => {
     const b = leerBorradorLocal(STORAGE_KEY)
     return b?.datos && b?.pdc ? b : null
@@ -271,6 +276,7 @@ export default function NuevoPDCEspecial() {
   }
 
   const aFormatoEspecial = () => ({
+    orientacion,
     ...datos,
     objetivoHolistico: pdc.objetivoHolistico?.trim() || cfg.objetivoAnual,
     objetivoTrimestre: pdc.objetivoTrimestre?.trim() || objetivoPeriodoOficial,
@@ -831,6 +837,9 @@ export default function NuevoPDCEspecial() {
                     }) · tienes ${creditosDe(profile)}`}
               </p>
             )}
+            {/* Sin vista previa en este nivel, así que la elección se ofrece
+                junto a la descarga, que es donde el maestro decide. */}
+            <SelectorOrientacion valor={orientacion} onCambiar={setOrientacion} />
             <Button variant="secondary" onClick={() => setPaso(1)}>
               ← Datos básicos
             </Button>

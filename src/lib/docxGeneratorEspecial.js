@@ -47,6 +47,13 @@ const AZUL = '1F4E79'
 const AZUL_CLARO = 'D9E2F3'
 const GRIS = 'F2F2F2'
 const MARGENES = { top: 60, bottom: 60, left: 80, right: 80 }
+import {
+  conEscala,
+  esc,
+  orientacionValidaDocx,
+  propiedadesPagina,
+} from './orientacionDocx.js'
+
 const ANCHO_TABLA = 10466 // A4 vertical con márgenes de 720 dxa
 
 const run = (text, { bold, italics, color, size } = {}) =>
@@ -63,7 +70,7 @@ const parrafosMulti = (texto, opts = {}) =>
 const celda = ({ children, width, fill, colSpan, rowSpan, vAlign }) =>
   new TableCell({
     children,
-    width: width ? { size: width, type: WidthType.DXA } : undefined,
+    width: width ? { size: esc(width), type: WidthType.DXA } : undefined,
     shading: fill ? { type: ShadingType.CLEAR, color: 'auto', fill } : undefined,
     columnSpan: colSpan,
     rowSpan,
@@ -221,7 +228,7 @@ function tablaDatosGenerales(d, cfg) {
           ]),
         ]
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({ children: [celdaEncabezado('I. DATOS GENERALES', ANCHO_TABLA, 4)] }),
       fila([
@@ -251,7 +258,7 @@ function tablaDatosEstudianteVisual(d) {
       ]),
     })
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [
@@ -288,7 +295,7 @@ function tablaDesarrollo(areas, cfg) {
   const ANCHOS = anchosParrilla(cfg, ANCHO_TABLA)
   const iArea = cfg.conCampos ? 1 : 0
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: encabezados.map((t, i) => celdaEncabezado(t, ANCHOS[i])),
@@ -321,7 +328,7 @@ function tablaPAT(areas) {
     'ACTIVIDADES',
   ]
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: encabezados.map((t, i) => celdaEncabezado(t, ANCHOS[i])),
@@ -353,7 +360,7 @@ function tablaSemestralModular(areas) {
     'PRODUCTOS DEL MÓDULO',
   ]
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({ children: encabezados.map((t, i) => celdaEncabezado(t, ANCHOS[i])) }),
       ...areas.map(
@@ -382,7 +389,7 @@ function tablaPlanModular(a) {
     'PRODUCTO',
   ]
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({ children: encabezados.map((t, i) => celdaEncabezado(t, ANCHOS[i])) }),
       new TableRow({
@@ -413,7 +420,7 @@ function tablaEtapas(etapas) {
     (e) => e?.contenido || e?.objetivoProducto || e?.actividades,
   )
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: encabezados.map((t, i) => celdaEncabezado(t, ANCHOS[i])),
@@ -452,7 +459,7 @@ function tablaLineaBase(lineaBase) {
   if (filas.length === 0) return null
   const A = [3000, 4200, ANCHO_TABLA - 7200]
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [
@@ -498,7 +505,7 @@ function tablaAnalisisTarea(tarea) {
     .join(' · ')
 
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [celdaTexto(tarea.tarea || 'Rutina', { colSpan: 4, fill: GRIS, bold: true })],
@@ -534,7 +541,7 @@ function tablaCriteriosCualitativos(criterios) {
   if (filas.length === 0) return null
   const A = [3800, 1200, 2200, 1500, ANCHO_TABLA - 8700]
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [
@@ -583,7 +590,7 @@ function tablaAdaptaciones(adaptaciones) {
         }),
     )
   return new Table({
-    width: { size: ANCHO_TABLA, type: WidthType.DXA },
+    width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
     rows: [
       new TableRow({
         children: [
@@ -628,6 +635,13 @@ const limpiar = (s) =>
  * instrumento) + adaptaciones.
  */
 export async function generarDocxEspecialBlob(d) {
+  // El layout está escrito en twips de la hoja vertical: ahí la escala
+  // vale 1 y el documento sale igual que siempre.
+  const orientacion = orientacionValidaDocx(d?.orientacion, 'vertical')
+  return conEscala(orientacion, ANCHO_TABLA, () => armarDocxEspecial(d, orientacion))
+}
+
+async function armarDocxEspecial(d, orientacion) {
   const cfg = configAtencion(d.area_atencion, d.instrumento)
   const esEtapas = cfg.instrumento === 'plan-pedagogico-etapas'
   const esPAT = cfg.instrumento === 'plan-anual-trimestralizado'
@@ -684,7 +698,7 @@ export async function generarDocxEspecialBlob(d) {
     tablaDatosGenerales(d, cfg),
     separador(),
     new Table({
-      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
       rows: [
         new TableRow({
           children: [celdaEncabezado('II. OBJETIVO HOLÍSTICO ANUAL', ANCHO_TABLA)],
@@ -775,7 +789,7 @@ export async function generarDocxEspecialBlob(d) {
         ]
       : []),
     new Table({
-      width: { size: ANCHO_TABLA, type: WidthType.DXA },
+      width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
       rows: [
         new TableRow({
           children: esDif
@@ -798,10 +812,7 @@ export async function generarDocxEspecialBlob(d) {
     sections: [
       {
         properties: {
-          page: {
-            size: { width: 11906, height: 16838 },
-            margin: { top: 720, right: 720, bottom: 720, left: 720 },
-          },
+          page: propiedadesPagina(orientacion),
         },
         children: hijos,
       },

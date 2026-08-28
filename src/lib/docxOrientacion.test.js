@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import JSZip from 'jszip'
-import { generarDocxBlob, anchoUtil } from './docxGenerator.js'
+import { generarDocxBlob } from './docxGenerator.js'
+import { generarDocxEspecialBlob } from './docxGeneratorEspecial.js'
+import { generarDocxModularBlob } from './docxGeneratorModular.js'
+import { generarDocxMultigradoBlob } from './docxGeneratorMultigrado.js'
+import { anchoUtil } from './orientacionDocx.js'
 
 /**
  * La orientación del papel. Es el MISMO documento en hoja girada: mismas
@@ -65,4 +69,53 @@ describe('orientación del papel', () => {
       alto: 16838,
     })
   })
+})
+
+// Los otros tres niveles tienen su PROPIO generador y su propia hoja de partida:
+// Especial nace vertical; Modular y Multigrado nacen apaisados, porque su
+// parrilla no cabe de otra forma. Los tres tienen que poder girar igual.
+describe('los niveles con generador propio', () => {
+  const VERTICAL = { ancho: 11906, alto: 16838 }
+  const HORIZONTAL = { ancho: 16838, alto: 11906 }
+
+  const casos = [
+    {
+      nombre: 'Especial',
+      generar: generarDocxEspecialBlob,
+      pdc: { areas: [], adaptaciones: null, objetivoHolistico: 'H' },
+      propia: VERTICAL,
+      otra: HORIZONTAL,
+      girada: 'horizontal',
+    },
+    {
+      nombre: 'Modular',
+      generar: generarDocxModularBlob,
+      pdc: { anios: [], areas: [], num_pdc: 1, semanas_count: 4 },
+      propia: HORIZONTAL,
+      otra: VERTICAL,
+      girada: 'vertical',
+    },
+    {
+      nombre: 'Multigrado',
+      generar: generarDocxMultigradoBlob,
+      pdc: { columnas: [], num_pdc: 1 },
+      propia: HORIZONTAL,
+      otra: VERTICAL,
+      girada: 'vertical',
+    },
+  ]
+
+  for (const c of casos) {
+    it(`${c.nombre} conserva su hoja de siempre si no se elige nada`, async () => {
+      const { blob } = await c.generar(c.pdc)
+      const zip = await JSZip.loadAsync(await blob.arrayBuffer())
+      expect(pageSize(await zip.file('word/document.xml').async('string'))).toEqual(c.propia)
+    })
+
+    it(`${c.nombre} puede girar la hoja`, async () => {
+      const { blob } = await c.generar({ ...c.pdc, orientacion: c.girada })
+      const zip = await JSZip.loadAsync(await blob.arrayBuffer())
+      expect(pageSize(await zip.file('word/document.xml').async('string'))).toEqual(c.otra)
+    })
+  }
 })
