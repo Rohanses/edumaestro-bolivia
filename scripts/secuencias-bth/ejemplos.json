@@ -1,0 +1,101 @@
+[
+  {
+    "titulo": "Comunicar para la comunidad: proyecto integrador",
+    "descripcion_corta": "Proyecto comunicativo integrador (revista, radio, blog, recital o campaña) que articula las capacidades del año al servicio de la comunidad.",
+    "enfoque": "productiva",
+    "duracion_periodos": 6,
+    "materiales_nivel": "basicos",
+    "requiere_salir_aula": false,
+    "momentos": [
+      {
+        "momento": "Práctica",
+        "texto": "Conversamos sobre qué le gustaría comunicar al curso a su comunidad: noticias de la escuela, voces de los abuelos, poesía propia, una campaña por un problema local. Los estudiantes proponen ideas de productos comunicativos (revista, radio, blog, recital). Integran todo lo aprendido en el año y eligen, de forma democrática, un proyecto comunicativo. (Práctica)",
+        "duracion_aprox": "2 períodos"
+      },
+      {
+        "momento": "Producción",
+        "texto": "Los estudiantes ejecutan el proyecto comunicativo en equipo: investigan, redactan y editan los contenidos, preparan la parte oral o gráfica y elaboran el producto final (un número de la revista, un programa de radio, una antología, una campaña). Lo difunden en la comunidad educativa y evalúan tanto el producto como el trabajo en equipo. (Producción)",
+        "duracion_aprox": "2 períodos"
+      },
+      {
+        "momento": "Teoría",
+        "texto": "Sistematizamos la PLANIFICACIÓN de un PROYECTO COMUNICATIVO que integre las capacidades del año: la elección del PRODUCTO (revista o periódico escolar, programa de radio, blog, recital, campaña o antología), la distribución de ROLES y el TRABAJO EN EQUIPO, y la aplicación de la INVESTIGACIÓN, la REDACCIÓN, la EDICIÓN y la ORALIDAD. Definimos las fases, la DIFUSIÓN y la evaluación del proceso. (Teoría)",
+        "duracion_aprox": "2 períodos"
+      },
+      {
+        "momento": "Valoración",
+        "texto": "Reflexionamos: ¿Qué aprendí al realizar el proyecto comunicativo? ¿Cómo lo aprendí? ¿Cómo integré la investigación, la escritura y la oralidad? ¿Cómo trabajamos en equipo? ¿De qué manera nuestro producto sirve a la comunidad? Valoramos la comunicación como herramienta de participación, servicio a la comunidad y construcción colectiva al cerrar el tercer grado. (Valoración)",
+        "duracion_aprox": "1 período"
+      }
+    ],
+    "contenido": "Proyecto comunicativo integrador",
+    "area": "Comunicación y Lenguajes",
+    "grado": "3°"
+  },
+  {
+    "titulo": "Solfeo entonado: do re mi.",
+    "descripcion_corta": "Solfeo entonado do re mi (segundas y terceras).",
+    "enfoque": "creativa",
+    "duracion_periodos": 6,
+    "materiales_nivel": "basicos",
+    "requiere_salir_aula": false,
+    "momentos": [
+      {
+        "momento": "Práctica",
+        "texto": "Los estudiantes entonan ejercicios de solfeo con segundas y terceras (Práctica)",
+        "duracion_aprox": "2 períodos"
+      },
+      {
+        "momento": "Producción",
+        "texto": "Cada estudiante interpreta un ejercicio de solfeo entonado (Producción)",
+        "duracion_aprox": "1 período"
+      },
+      {
+        "momento": "Teoría",
+        "texto": "Estudiamos el solfeo entonado do re mi (segundas y terceras) (Teoría)",
+        "duracion_aprox": "2 períodos"
+      },
+      {
+        "momento": "Valoración",
+        "texto": "Reflexionamos: ¿Entoné correctamente? Valoramos la afinación en el solfeo. (Valoración)",
+        "duracion_aprox": "1 período"
+      }
+    ],
+    "contenido": "Solfeo entonado: do re mi",
+    "area": "Educación Musical",
+    "grado": "2°"
+  },
+  {
+    "titulo": "Entonación de himnos y marchas.",
+    "descripcion_corta": "Entonación de himnos y marchas patrióticas y práctica de canciones o himnos.",
+    "enfoque": "cultural",
+    "duracion_periodos": 6,
+    "materiales_nivel": "basicos",
+    "requiere_salir_aula": false,
+    "momentos": [
+      {
+        "momento": "Práctica",
+        "texto": "Los estudiantes entonan himnos y marchas patrióticas (Práctica)",
+        "duracion_aprox": "2 períodos"
+      },
+      {
+        "momento": "Producción",
+        "texto": "Cada estudiante participa en la entonación de un himno o marcha (Producción)",
+        "duracion_aprox": "1 período"
+      },
+      {
+        "momento": "Teoría",
+        "texto": "Estudiamos la entonación de himnos y marchas patrióticas (Teoría)",
+        "duracion_aprox": "2 períodos"
+      },
+      {
+        "momento": "Valoración",
+        "texto": "Reflexionamos: ¿Entoné con identidad? Valoramos los himnos como expresión cívica. (Valoración)",
+        "duracion_aprox": "1 período"
+      }
+    ],
+    "contenido": "Entonación de himnos y marchas",
+    "area": "Educación Musical",
+    "grado": "4°"
+  }
+]
