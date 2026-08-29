@@ -25,15 +25,23 @@ Genera `modulos.json` (los 69 módulos con su carrera, año, trimestre, objetivo
 perfil de egreso) y `ejemplos.json` (tres secuencias reales de Secundaria, como listón de
 calidad). Los datos van de la base al disco **sin pasar por el contexto de ningún modelo**.
 
-**2. Encargar la redacción.** Entrega a la otra IA estos tres archivos:
+**2. Encargar la redacción, UN LOTE POR VEZ.** Entrega a la otra IA tres archivos:
 
 - `PROMPT.md` — el encargo completo: qué es una secuencia, las reglas, el formato exacto y los
-  valores permitidos.
-- `modulos.json` — qué hay que desarrollar.
+  valores permitidos. Va igual en todos los lotes.
+- `lotes/<carrera>--<año>.json` — **sólo el lote de esa tanda**, no los 69.
 - `ejemplos.json` — contra qué se compara la calidad.
 
-Que trabaje **por lotes** (por carrera y año) y devuelva un archivo JSON por lote. Guárdalos en
-`respuestas/`.
+`preparar.py` deja nueve lotes en `lotes/`, uno por carrera y año, de 4 a 18 módulos. Por
+carrera entera no: 36 módulos de Contaduría en una sola tanda salen genéricos al final. Y
+partidos así no hay forma de que se crucen dos carreras.
+
+**Empieza por el más chico** (`gastronomia--4.json`, 4 módulos): se valida y se revisa a ojo en
+un momento, y ahí se ve si el encargo se entendió. Corregir el rumbo tras 4 módulos es barato;
+tras 36, no. El único que conviene partir en dos tandas es `contaduria-general--5.json`, que
+lleva 18.
+
+Guarda cada respuesta en `respuestas/`.
 
 ```sh
 # 3. Validar SIN tocar nada

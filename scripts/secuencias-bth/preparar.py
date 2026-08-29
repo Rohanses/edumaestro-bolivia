@@ -15,7 +15,9 @@ Sólo imprime conteos.
 Necesita SUPABASE_ACCESS_TOKEN, igual que scripts/contenidos-oficiales/cargar.py.
 """
 import json
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -68,6 +70,29 @@ def main():
     (AQUI / 'ejemplos.json').write_text(
         json.dumps(ejemplos, ensure_ascii=False, indent=2), encoding='utf-8')
 
+    # ── Lotes por carrera y AÑO ────────────────────────────────────────────
+    # Se entrega un lote por vez a quien redacta. Por carrera entera no: 36
+    # módulos de Contaduría en una sola tanda salen genéricos al final. Y
+    # partidos así no hay forma de que se crucen dos carreras.
+    lotes = AQUI / 'lotes'
+    lotes.mkdir(exist_ok=True)
+    for viejo_json in lotes.glob('*.json'):
+        viejo_json.unlink()
+
+    def corto(t):
+        t = unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode()
+        return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
+
+    grupos = {}
+    for m in modulos:
+        grupos.setdefault((m['carrera'], m['anio']), []).append(m)
+
+    # Los chicos primero: el primer lote sirve para calibrar antes de los grandes.
+    for (carrera, anio), items in sorted(grupos.items(), key=lambda kv: (len(kv[1]), kv[0])):
+        nombre = f'{corto(carrera)}--{corto(anio)}.json'
+        (lotes / nombre).write_text(json.dumps(items, ensure_ascii=False, indent=2),
+                                    encoding='utf-8')
+
     carreras = sorted({m['carrera'] for m in modulos})
     sin_holistico = sum(1 for m in modulos if not m.get('objetivo_holistico'))
     print(f'modulos.json  → {len(modulos)} módulos · {len(carreras)} carreras')
@@ -76,6 +101,8 @@ def main():
     if sin_holistico:
         print(f'   ⚠ {sin_holistico} sin objetivo holístico de contexto')
     print(f'ejemplos.json → {len(ejemplos)} secuencias de muestra')
+    print(f'lotes/        → {len(grupos)} archivos, de {min(len(v) for v in grupos.values())} '
+          f'a {max(len(v) for v in grupos.values())} módulos cada uno')
 
 
 if __name__ == '__main__':
