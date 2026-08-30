@@ -124,7 +124,19 @@ export const AREAS_POR_NIVEL = {
   // Las carreras de Técnica Tecnológica ESPECIALIZADA que hay cargadas. El PDC
   // de BTH es el de la carrera; las áreas humanísticas del maestro de BTH se
   // planifican eligiendo el nivel Secundaria, que es donde viven.
-  BTH: ['Gastronomía', 'Mecánica Automotriz', 'Contaduría General'],
+  // Van ordenadas por cuánto catálogo tienen detrás, para que el maestro
+  // encuentre primero las que le van a proponer más.
+  BTH: [
+    'Sistemas Informáticos',
+    'Construcción Civil',
+    'Carpintería en Madera y Metal',
+    'Transformación de Alimentos',
+    'Contaduría General',
+    'Química Industrial',
+    'Textiles y Confecciones',
+    'Mecánica Automotriz',
+    'Gastronomía',
+  ],
   // Las carreras técnicas de CEA que hay cargadas. Las áreas humanísticas de
   // EPJA (Comunicación y Lenguajes, Matemática, Ciencias Naturales y Sociales)
   // todavía no están en el catálogo.
