@@ -19,7 +19,7 @@ import {
   AREAS_POR_NIVEL,
   AREAS_ESPECIALIDAD_POR_NIVEL,
   CARGAS_HORARIAS,
-  GRADOS_POR_NIVEL,
+  gradosDe,
   NIVELES,
   NIVEL_ES_MULTIAREA,
   NOMBRE_AREA_POR_NIVEL,
@@ -137,7 +137,7 @@ const STORAGE_KEY = 'edumaestro:borrador-pdc'
 // búsqueda del catálogo. Separamos el número (grado) del paralelo.
 const sanearGrado = (d) => {
   if (!d) return d
-  const grados = GRADOS_POR_NIVEL[d.nivel] ?? GRADOS_POR_NIVEL.Primaria
+  const grados = gradosDe(d.nivel, d.areas_iniciales?.[0] ?? d.area)
   let grado = d.grado ?? ''
   let paralelo = d.paralelo ?? ''
   if (!grados.includes(grado)) {
@@ -312,7 +312,7 @@ export default function NuevoPDC() {
       navigate('/nuevo-pdc-multigrado')
       return
     }
-    const grados = GRADOS_POR_NIVEL[nivel] ?? []
+    const grados = gradosDe(nivel, datos.areas_iniciales?.[0] ?? datos.area)
     const grado = grados.includes(datos.grado) ? datos.grado : (grados[0] ?? '')
     setDatos({ ...datos, nivel, areas_iniciales: [], grado })
     setPdc({ areas: [], adaptaciones: adaptacionesVacias() })
@@ -930,9 +930,18 @@ export default function NuevoPDC() {
                 <Select
                   name="area"
                   value={datos.areas_iniciales[0] ?? ''}
-                  onChange={(e) =>
-                    setDatos({ ...datos, areas_iniciales: e.target.value ? [e.target.value] : [] })
-                  }
+                  onChange={(e) => {
+                    const area = e.target.value
+                    // En CEA las etapas dependen del área —técnica o
+                    // humanística—, así que un grado de la otra rama dejaría el
+                    // formulario en un estado imposible.
+                    const posibles = gradosDe(datos.nivel, area)
+                    setDatos({
+                      ...datos,
+                      areas_iniciales: area ? [area] : [],
+                      grado: posibles.includes(datos.grado) ? datos.grado : (posibles[0] ?? ''),
+                    })
+                  }}
                   required
                 >
                   <option value="">Selecciona un área…</option>
@@ -949,7 +958,7 @@ export default function NuevoPDC() {
               <div>
                 <p className="text-sm font-medium text-slate-700 mb-2">Grado</p>
                 <Pills
-                  opciones={GRADOS_POR_NIVEL[datos.nivel] ?? []}
+                  opciones={gradosDe(datos.nivel, datos.areas_iniciales[0] ?? '')}
                   valor={datos.grado}
                   onChange={(g) => setDatos({ ...datos, grado: g })}
                 />

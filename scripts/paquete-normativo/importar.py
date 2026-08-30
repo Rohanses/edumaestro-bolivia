@@ -53,6 +53,10 @@ CARRERAS = {
     'CARPINTERÍA EN MADERA Y METAL': 'Carpintería en Madera y Metal',
     'QUÍMICA INDUSTRIAL': 'Química Industrial',
     'TEXTILES Y CONFECCIONES': 'Textiles y Confecciones',
+    'COMUNICACIÓN Y LENGUAJES': 'Comunicación y Lenguajes',
+    'MATEMÁTICA': 'Matemática',
+    'CIENCIAS NATURALES': 'Ciencias Naturales',
+    'CIENCIAS SOCIALES': 'Ciencias Sociales',
     'MECÁNICA INDUSTRIAL': 'Mecánica Industrial',
     'ELECTRICIDAD INDUSTRIAL': 'Electricidad Industrial',
     'ELECTRÓNICA': 'Electrónica',
@@ -72,6 +76,23 @@ GRADOS_CEA = {
     'TÉCNICO AUXILIAR': 'Técnico Auxiliar',
     'TÉCNICO MEDIO I': 'Técnico Medio I',
     'TÉCNICO MEDIO II': 'Técnico Medio II',
+    # La ruta humanística de EPJA: cinco etapas por año, no por semestre.
+    'APRENDIZAJES ELEMENTALES (1er. Año)': 'Aprendizajes Elementales (1er. Año)',
+    'APRENDIZAJES AVANZADOS (2do. Año)': 'Aprendizajes Avanzados (2do. Año)',
+    'APRENDIZAJES APLICADOS (3er. Año)': 'Aprendizajes Aplicados (3er. Año)',
+    'APRENDIZAJES COMPLEMENTARIOS (4to. Año)': 'Aprendizajes Complementarios (4to. Año)',
+    'APRENDIZAJES ESPECIALIZADOS (5to. Año)': 'Aprendizajes Especializados (5to. Año)',
+}
+
+# Los periodos semanales que fija la norma para la formación humanística de EPJA:
+# 10 por área activa en Secundaria. En Primaria la carga es integrada y no se
+# desagrega por área, así que se usa el valor operativo del propio paquete.
+PERIODOS_CEA_HUMANISTICA = {
+    'Aprendizajes Elementales (1er. Año)': 4,
+    'Aprendizajes Avanzados (2do. Año)': 4,
+    'Aprendizajes Aplicados (3er. Año)': 10,
+    'Aprendizajes Complementarios (4to. Año)': 10,
+    'Aprendizajes Especializados (5to. Año)': 10,
 }
 
 
@@ -178,6 +199,55 @@ WHERE NOT EXISTS (
 """, len(valores)
 
 
+def contenidos_cea_humanistica(filas):
+    """Las cuatro áreas humanísticas de EPJA, que la aplicación no tenía: hoy CEA
+    sólo sirve para las tres carreras técnicas, y la mayoría de estudiantes de un
+    CEA está en la formación humanística."""
+    propios = [f for f in filas
+               if f['nivel'] == 'CEA'
+               and campo(f, 'grado').startswith('APRENDIZAJES')
+               and normalizar(f)]
+    propios.sort(key=lambda f: (f['area'], f['grado'], int(f['trimestre']),
+                                int(campo(f, 'semana_del_trimestre', 'semana_sugerida') or 1)))
+    valores, orden = [], {}
+    for f in propios:
+        area, grado = normalizar(f)
+        clave = (area, grado, f['trimestre'])
+        orden[clave] = orden.get(clave, 0) + 1
+        semana = (orden[clave] - 1) % 4 + 1
+        desglose = campo(f, 'descripcion')
+        valores.append(
+            f"  ('CEA', {q(area)}, {q(grado)}, {f['trimestre']}, {q(f['titulo'])}, "
+            f"{q(desglose) if desglose else 'NULL'}, {semana}, "
+            f"{PERIODOS_CEA_HUMANISTICA.get(grado, 10)}, NULL, {q(campo(f, 'notas'))})")
+    if not valores:
+        return None, 0
+    cuerpo = ',\n'.join(valores)
+    return f"""-- CEA · la formación humanística, que faltaba entera.
+--
+-- Hasta ahora CEA sólo servía para las tres carreras técnicas, y la mayoría de
+-- estudiantes de un Centro de Educación Alternativa está en la ruta humanística.
+--
+-- Sus etapas se nombran por AÑO («Aprendizajes Aplicados (3er. Año)») y no por
+-- semestre como las técnicas, así que en la aplicación las etapas dependen del
+-- área elegida (ver `gradosDe` en constants/sep.js).
+--
+-- Idempotente: WHERE NOT EXISTS.
+INSERT INTO public.cat_contenidos
+  (nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida,
+   periodos_sugeridos, eje_articulador, notas)
+SELECT v.*
+FROM (VALUES
+{cuerpo}
+) AS v(nivel, area, grado, trimestre, titulo, descripcion, semana_sugerida,
+       periodos_sugeridos, eje_articulador, notas)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.cat_contenidos c
+   WHERE c.nivel = v.nivel AND c.area = v.area AND c.grado = v.grado
+     AND c.titulo = v.titulo);
+""", len(valores)
+
+
 def holisticos(filas):
     valores = []
     for f in filas:
@@ -247,6 +317,7 @@ def main():
 
     trabajos = [
         ('bth-carreras-nuevas', contenidos_bth, leer(paquete / 'contenidos-bth.csv')),
+        ('cea-humanistica', contenidos_cea_humanistica, leer(paquete / 'contenidos-cea.csv')),
         ('holisticos-bth-cea', holisticos, leer(paquete / 'holisticos.csv')),
         ('perfiles-bth-cea', perfiles, leer(paquete / 'perfiles.csv')),
     ]

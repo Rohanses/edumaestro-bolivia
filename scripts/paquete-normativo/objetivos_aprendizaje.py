@@ -29,6 +29,7 @@ sys.path.insert(0, str(AQUI.parent / 'contenidos-oficiales'))
 from cargar import consultar  # noqa: E402
 
 DESTINO = {
+    'CEAhum': AQUI.parents[1] / 'supabase' / 'migrations' / '2026-08-30-cea-humanistica-objetivos.sql',
     'BTH': AQUI.parents[1] / 'supabase' / 'migrations' / '2026-08-30-bth-objetivos-aprendizaje.sql',
     'CEA': AQUI.parents[1] / 'supabase' / 'migrations' / '2026-08-30-cea-objetivos-aprendizaje.sql',
 }
@@ -70,8 +71,25 @@ VALORES_CEA = {
     'Contaduría General': 'la honestidad en el manejo de los recursos de la comunidad',
 }
 
+# Lo que pone en juego cada área humanística en la vida de una persona joven o
+# adulta que vuelve a estudiar. No hay oficio ni taller aquí, así que ni el valor
+# ni los medios pueden ser los de una carrera técnica.
+VALORES_CEA_HUMANISTICA = {
+    'Comunicación y Lenguajes':
+        'el derecho a expresarnos y a ser escuchados en nuestra propia lengua',
+    'Matemática':
+        'la confianza para resolver los cálculos de la vida diaria y del trabajo',
+    'Ciencias Naturales':
+        'el cuidado de nuestra salud y de la Madre Tierra',
+    'Ciencias Sociales':
+        'la memoria de nuestros pueblos y el ejercicio de nuestros derechos',
+}
+
 MEDIOS = ('a través de la práctica en el taller, el estudio de las especificaciones '
           'técnicas y la reflexión sobre nuestro trabajo')
+
+MEDIOS_HUMANISTICA = ('a través del diálogo de saberes, la lectura de nuestra realidad '
+                      'y la puesta en práctica en la familia y la comunidad')
 
 # El propósito sube con la etapa. En CEA sigue la gradación de los perfiles de
 # egreso por nivel de los Lineamientos EPJA: básico → integral → especializado, y
@@ -87,6 +105,17 @@ PROPOSITO = {
         'para especializarnos según los estándares de calidad del oficio.',
     'Técnico Medio II':
         'para gestionar con autonomía nuestros propios emprendimientos comunitarios.',
+    # La ruta humanística de EPJA, según su gradación por año.
+    'Aprendizajes Elementales (1er. Año)':
+        'para asentar las bases que nos abren otras puertas.',
+    'Aprendizajes Avanzados (2do. Año)':
+        'para desenvolvernos con autonomía en la vida diaria.',
+    'Aprendizajes Aplicados (3er. Año)':
+        'para aplicar lo aprendido en la vida y en el trabajo.',
+    'Aprendizajes Complementarios (4to. Año)':
+        'para leer nuestra realidad con criterio propio.',
+    'Aprendizajes Especializados (5to. Año)':
+        'para articular nuestros saberes con la especialidad que elegimos.',
 }
 
 NOTAS = ('Redaccion PDCFast 2026-08-30 para BTH: desarrollo pedagogico, '
@@ -126,7 +155,7 @@ def q(v):
     return "'" + str(v).replace("'", "''") + "'"
 
 
-def generar(nivel, valores_carrera):
+def generar(nivel, valores_carrera, medios=MEDIOS, sufijo=''):
     ok, texto = consultar(f"""
         SELECT area, grado, trimestre,
                json_agg(titulo ORDER BY semana_sugerida, titulo) AS modulos
@@ -148,7 +177,7 @@ def generar(nivel, valores_carrera):
         if len(modulos) > 3:
             listado += ', entre otros del trimestre'
         frase = (f'Fortalecemos {valor}, mientras reconocemos y aplicamos los saberes de '
-                 f'{listado}, {MEDIOS}, {PROPOSITO[fila["grado"]]}')
+                 f'{listado}, {medios}, {PROPOSITO[fila["grado"]]}')
         valores.append(f"  ('{nivel}', {q(fila['area'])}, {q(fila['grado'])}, "
                        f"{fila['trimestre']}, {q(frase)}, {q(NOTAS)})")
 
@@ -174,7 +203,7 @@ WHERE NOT EXISTS (
    WHERE o.nivel = v.nivel AND o.area = v.area AND o.grado = v.grado
      AND o.trimestre = v.trimestre);
 """
-    destino = DESTINO[nivel]
+    destino = DESTINO[nivel + sufijo]
     destino.write_text(sql, encoding='utf-8')
     print(f'{destino.name}: {len(valores)} objetivos para {len(valores_carrera)} carreras')
     if valores:
@@ -185,6 +214,7 @@ WHERE NOT EXISTS (
 def main():
     generar('BTH', VALORES)
     generar('CEA', VALORES_CEA)
+    generar('CEA', VALORES_CEA_HUMANISTICA, MEDIOS_HUMANISTICA, sufijo='hum')
 
 
 if __name__ == '__main__':
