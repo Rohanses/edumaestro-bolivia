@@ -58,9 +58,9 @@ MOMENTOS = {
             'Analizamos las causas de las fallas más comunes en {area} y qué señales permiten anticiparlas antes de que el daño sea mayor.',
         ],
         'Valoración': [
-            'Conversamos sobre qué pasa cuando el apuro le gana a la seguridad, y quién asume el costo de un trabajo mal hecho en la familia de un cliente.',
-            'Reflexionamos sobre el cuidado de la herramienta y del equipo como bien común del curso: lo que se rompe hoy le falta al compañero mañana.',
-            'Valoramos el trabajo del taller de nuestra zona y qué aporta {area} a la economía de la comunidad.',
+            'Evaluamos qué aprendimos esta semana en el taller, cómo lo aprendimos —en qué parte del trabajo se nos hizo claro— y para qué nos sirve cuando el trabajo sea de un cliente real.',
+            'Evaluamos qué aprendimos al buscar la falla, cómo llegamos al diagnóstico y para qué le sirve a la familia que confía su equipo en nuestras manos.',
+            'Evaluamos qué aprendimos sobre la seguridad, cómo cuidamos la herramienta y al compañero, y para qué importa ese cuidado en el taller de nuestra zona.',
         ],
         'Producción': [
             'Entregamos la pieza o el servicio terminado con su ficha de trabajo: qué se hizo, con qué herramienta y qué medidas se verificaron.',
@@ -80,9 +80,9 @@ MOMENTOS = {
             'Comparamos nuestros resultados con los valores de referencia y discutimos a qué se deben las diferencias.',
         ],
         'Valoración': [
-            'Reflexionamos sobre el impacto ambiental de los procesos que estudiamos y sobre el manejo responsable de los residuos.',
-            'Conversamos sobre por qué un dato mal registrado puede llevar a una decisión equivocada, y qué significa la honestidad en el trabajo técnico.',
-            'Valoramos el aporte de {area} a la salud y a la producción de nuestra región.',
+            'Evaluamos qué aprendimos en el ensayo, cómo lo aprendimos al registrar cada medición y para qué sirve un dato bien tomado cuando alguien decide a partir de él.',
+            'Evaluamos qué aprendimos sobre el proceso, cómo interpretamos los resultados y para qué le sirve a la salud y a la producción de nuestra región.',
+            'Evaluamos qué aprendimos sobre el manejo seguro de materiales, cómo lo pusimos en práctica y para qué protege eso al ambiente y a nosotros mismos.',
         ],
         'Producción': [
             'Elaboramos el informe del ensayo con el procedimiento, los datos y la conclusión, en el formato que se usa en el rubro.',
@@ -102,9 +102,9 @@ MOMENTOS = {
             'Conocemos el origen y la historia del plato o de la preparación, y su lugar en la cocina boliviana.',
         ],
         'Valoración': [
-            'Conversamos sobre nuestra responsabilidad con la salud de quien come lo que preparamos, y qué está en juego cuando se descuida la higiene.',
-            'Reflexionamos sobre el aprovechamiento del producto y el desperdicio de alimentos en la cocina.',
-            'Valoramos los saberes culinarios de nuestras abuelas y qué de eso queremos conservar.',
+            'Evaluamos qué aprendimos en la preparación, cómo lo aprendimos al repetir la técnica y para qué nos sirve ante quien va a comer lo que hacemos.',
+            'Evaluamos qué aprendimos sobre la higiene, cómo la sostuvimos durante todo el proceso y para qué es tan seria en la salud de las personas.',
+            'Evaluamos qué aprendimos de nuestros productos regionales, cómo los trabajamos y para qué vale conservar la cocina de nuestras abuelas.',
         ],
         'Producción': [
             'Servimos la preparación terminada con su ficha de receta: ingredientes, cantidades, procedimiento y costo.',
@@ -124,9 +124,9 @@ MOMENTOS = {
             'Comparamos alternativas de solución y discutimos ventajas, costos y límites de cada una.',
         ],
         'Valoración': [
-            'Conversamos sobre el uso responsable de la información y de los datos de otras personas.',
-            'Reflexionamos sobre para qué sirve la tecnología en nuestra comunidad y a quién deja fuera cuando no está disponible.',
-            'Valoramos el trabajo en equipo: lo que uno resuelve solo, el equipo lo sostiene en el tiempo.',
+            'Evaluamos qué aprendimos al construir la solución, cómo la fuimos corrigiendo y para qué le sirve a quien la va a usar.',
+            'Evaluamos qué aprendimos buscando la falla, cómo la localizamos paso a paso y para qué nos sirve esa forma de pensar fuera del aula.',
+            'Evaluamos qué aprendimos sobre el manejo de la información, cómo la cuidamos y para qué importa la confianza de quien nos la entrega.',
         ],
         'Producción': [
             'Entregamos el montaje o el programa funcionando, con la documentación mínima para que otro pueda usarlo.',
@@ -146,9 +146,9 @@ MOMENTOS = {
             'Calculamos las cantidades y los costos que implica lo que proyectamos.',
         ],
         'Valoración': [
-            'Conversamos sobre la responsabilidad de quien construye con la seguridad de las familias que van a habitar la obra.',
-            'Reflexionamos sobre los riesgos laborales en la construcción y sobre lo que cuesta un accidente.',
-            'Valoramos el impacto ambiental de los materiales que elegimos y las alternativas de nuestra región.',
+            'Evaluamos qué aprendimos del elemento constructivo, cómo lo entendimos al medirlo y dibujarlo, y para qué sirve en la seguridad de quienes habitarán la obra.',
+            'Evaluamos qué aprendimos sobre los riesgos del oficio, cómo los prevenimos y para qué importa cada norma que a veces parece un estorbo.',
+            'Evaluamos qué aprendimos al calcular el trabajo, cómo llegamos al costo y para qué le sirve a una familia que quiere construir con lo que tiene.',
         ],
         'Producción': [
             'Entregamos el plano o el elemento constructivo terminado, con sus medidas y su memoria de cálculo.',
@@ -168,9 +168,9 @@ MOMENTOS = {
             'Conocemos los saberes textiles de nuestros pueblos y su técnica, iconografía y significado.',
         ],
         'Valoración': [
-            'Conversamos sobre el valor del trabajo bien hecho y sobre lo que cuesta una prenda cuando se hace con prisa.',
-            'Reflexionamos sobre el aprovechamiento del material y los residuos del taller de confección.',
-            'Valoramos el textil boliviano y lo que aporta a la identidad y a la economía de nuestras familias.',
+            'Evaluamos qué aprendimos de la técnica, cómo la logramos al repetirla y para qué se nota en el acabado de la prenda.',
+            'Evaluamos qué aprendimos al trazar y medir, cómo corregimos lo que no calzaba y para qué sirve la precisión en este oficio.',
+            'Evaluamos qué aprendimos de los saberes textiles de nuestros pueblos, cómo los reconocimos y para qué queremos conservarlos.',
         ],
         'Producción': [
             'Entregamos la prenda o la muestra terminada con su ficha técnica: material, medidas y proceso.',
@@ -190,9 +190,9 @@ MOMENTOS = {
             'Analizamos qué información entrega un estado financiero y qué decisiones permite tomar.',
         ],
         'Valoración': [
-            'Conversamos sobre la honestidad en el manejo de recursos que son de otras personas o de la comunidad.',
-            'Reflexionamos sobre las consecuencias de un registro mal llevado para un emprendimiento familiar.',
-            'Valoramos el aporte de una contabilidad clara a la sostenibilidad de las iniciativas de nuestro entorno.',
+            'Evaluamos qué aprendimos al registrar, cómo entendimos el porqué de cada anotación y para qué le sirve a un emprendimiento saber dónde está parado.',
+            'Evaluamos qué aprendimos al corregir errores, cómo los detectamos y para qué importa esa revisión cuando se maneja plata ajena.',
+            'Evaluamos qué aprendimos sobre la honestidad en el manejo de recursos, cómo se sostiene en la práctica diaria y para qué la necesita nuestra comunidad.',
         ],
         'Producción': [
             'Entregamos los registros del período debidamente organizados y respaldados con sus documentos.',
@@ -212,9 +212,9 @@ MOMENTOS = {
             'Comparamos lo que dicen los saberes de nuestros pueblos con lo que aportan los conocimientos universales.',
         ],
         'Valoración': [
-            'Conversamos sobre para qué nos sirve esto en la vida y en el trabajo, y qué cambia en nosotros al aprenderlo.',
-            'Reflexionamos sobre cómo lo aprendido nos ayuda a ejercer nuestros derechos y a participar en la comunidad.',
-            'Valoramos el saber de nuestros mayores sobre este tema y lo que aporta a nuestra formación.',
+            'Evaluamos qué aprendimos esta semana, cómo lo aprendimos —qué nos ayudó y qué se nos hizo difícil— y para qué nos sirve en la vida y en el trabajo.',
+            'Evaluamos qué aprendimos al escuchar a los demás, cómo cambió lo que pensábamos y para qué nos sirve al participar en nuestra comunidad.',
+            'Evaluamos qué aprendimos de los saberes de nuestros mayores, cómo dialogan con lo que estudiamos y para qué vale sostener esa memoria.',
         ],
         'Producción': [
             'Elaboramos un producto concreto —un texto, un cálculo aplicado, un registro, una propuesta— que muestre lo aprendido.',
@@ -310,6 +310,70 @@ CRITERIOS = {
 }
 
 
+
+# ── Recursos por familia ─────────────────────────────────────────────────────
+# `fetchMaterialesArea` EXCLUYE el tipo «texto» a propósito: la columna Recursos
+# del PDC lista lo que se usa en la mano, no bibliografía. Por eso aquí no hay
+# ningún 'texto'.
+RECURSOS = {
+    'taller': [
+        ('material', 'Juego de herramientas del taller'),
+        ('material', 'Equipo de protección personal (guantes, lentes, mandil)'),
+        ('material', 'Instrumentos de medición: calibrador y micrómetro'),
+        ('digital', 'Manual del fabricante y especificaciones técnicas'),
+        ('material', 'Ficha de registro de trabajo del estudiante'),
+    ],
+    'laboratorio': [
+        ('material', 'Material de vidrio y equipo básico de laboratorio'),
+        ('material', 'Equipo de protección personal y campana de extracción'),
+        ('material', 'Balanza y material de medición volumétrica'),
+        ('digital', 'Hojas de seguridad de los reactivos utilizados'),
+        ('material', 'Bitácora de laboratorio del estudiante'),
+    ],
+    'cocina': [
+        ('material', 'Menaje y utensilios de cocina del taller'),
+        ('material', 'Insumos frescos del mercado local'),
+        ('material', 'Termómetro de cocina y balanza'),
+        ('material', 'Indumentaria de cocina y elementos de higiene'),
+        ('digital', 'Fichas de receta y costeo'),
+    ],
+    'computo': [
+        ('material', 'Equipos de cómputo del laboratorio'),
+        ('material', 'Componentes, cables y conectores para el montaje'),
+        ('material', 'Multímetro e instrumentos de medición'),
+        ('digital', 'Entorno de programación y simulador'),
+        ('digital', 'Documentación técnica y esquemas de la especialidad'),
+    ],
+    'obra': [
+        ('material', 'Instrumentos de medición: cinta, nivel y plomada'),
+        ('material', 'Muestras de materiales de construcción'),
+        ('digital', 'Planos de obra para lectura e interpretación'),
+        ('material', 'Equipo de protección personal para obra'),
+        ('digital', 'Planilla de cómputos métricos y precios locales'),
+    ],
+    'textil': [
+        ('material', 'Máquinas de coser del taller'),
+        ('material', 'Telas, hilos y avíos de confección'),
+        ('material', 'Instrumentos de trazo: cinta métrica, reglas y tizas'),
+        ('digital', 'Moldes y patrones base'),
+        ('material', 'Muestrario de fibras y tejidos'),
+    ],
+    'contable': [
+        ('material', 'Documentos comerciales reales: facturas, recibos y notas'),
+        ('material', 'Libros y formularios contables'),
+        ('digital', 'Planilla electrónica para registros y estados financieros'),
+        ('digital', 'Plan de cuentas y normativa tributaria vigente'),
+        ('material', 'Calculadora'),
+    ],
+    'humanistica': [
+        ('material', 'Materiales del entorno y objetos de la comunidad'),
+        ('material', 'Papelógrafos, tarjetas y material de escritura'),
+        ('digital', 'Mapas, imágenes y material audiovisual del tema'),
+        ('material', 'Testimonios y relatos recogidos en la comunidad'),
+        ('material', 'Material concreto para el trabajo en grupo'),
+    ],
+}
+
 def q(v):
     return "'" + str(v).replace("'", "''") + "'"
 
@@ -326,7 +390,7 @@ def main():
     areas = json.loads(texto)
     familia_de = {a: f for f, lista in FAMILIA.items() for a in lista}
 
-    momentos, criterios, sin_familia = [], [], set()
+    momentos, criterios, recursos, sin_familia = [], [], [], set()
     for fila in areas:
         fam = familia_de.get(fila['area'])
         if not fam:
@@ -337,6 +401,9 @@ def main():
                 momentos.append(
                     f"  ({q(fila['nivel'])}, {q(fila['area'])}, {q(tipo)}, "
                     f"{q(v.replace('{area}', fila['area']))}, {q(NOTAS)})")
+        for tipo, titulo in RECURSOS[fam]:
+            recursos.append(
+                f"  ({q(fila['nivel'])}, {q(fila['area'])}, {q(tipo)}, {q(titulo)}, {q(NOTAS)})")
         for dim, lista in CRITERIOS[fam].items():
             for c in lista:
                 criterios.append(
@@ -344,34 +411,40 @@ def main():
 
     cuerpo_m = ',\n'.join(momentos)
     cuerpo_c = ',\n'.join(criterios)
-    SALIDA.write_text(f"""-- Momentos formativos y criterios POR ÁREA para BTH y CEA.
+    cuerpo_r = ',\n'.join(recursos)
+    SALIDA.write_text(f"""-- Momentos, criterios y recursos POR ÁREA para BTH y CEA.
 --
 -- `catalogoQueries.js` ya tiene la red de seguridad —`secuenciasSinteticasSin-
 -- Catalogo`— que arma las semanas que falten con los momentos y criterios del
--- ÁREA, sin necesidad de una secuencia por contenido. Pero sólo entra si esa
--- área tiene alguno, y BTH y CEA tenían CERO: por eso «Armar mi plan» les dejaba
--- las semanas en blanco.
+-- ÁREA, y `fetchMaterialesArea` que les cuelga los recursos. Pero sólo entran si
+-- el área tiene alguno, y BTH y CEA tenían CERO: por eso «Armar mi plan» dejaba
+-- las semanas en blanco y sin recursos.
 --
--- Tres variantes de cada momento por área, para que la red rote entre ellas y
--- las cuatro semanas no salgan iguales.
+-- Tres variantes de cada momento por área, para que la red rote y las cuatro
+-- semanas no salgan iguales. Escritos por FAMILIA DE OFICIO: no es lo mismo un
+-- taller mecánico que un laboratorio, una cocina, una obra, un aula de cómputo o
+-- la conversación de un curso de personas adultas.
 --
--- Los textos se escribieron por FAMILIA DE OFICIO: no es lo mismo un taller
--- mecánico que un laboratorio, una cocina, una obra, un aula de cómputo o la
--- conversación de un curso de personas adultas. Son andamiaje editable y `notas`
--- lo dice; no son prescripción ministerial.
+-- LA VALORACIÓN ES METACOGNITIVA, y no es un detalle de estilo: el validador de
+-- coherencia exige que alguna semana responda «¿qué aprendí?, ¿cómo lo aprendí?»
+-- y la primera versión de estos textos no lo hacía, así que todo PDC de BTH
+-- salía con un error. Siguen la forma del PDC real: qué / cómo / para qué.
+--
+-- LOS RECURSOS NO LLEVAN TIPO «texto» a propósito: `fetchMaterialesArea` los
+-- excluye, porque esa columna lista lo que se usa en la mano, no bibliografía.
 --
 -- DECIDIR no lleva criterio: en el PDC va a la autoevaluación.
 --
--- Idempotente: no duplica si ya hay momentos de esa área.
+-- Los momentos se reemplazan (la Valoración cambió); sólo los de este andamiaje,
+-- identificados por sus `notas`. Criterios y recursos son idempotentes.
+DELETE FROM public.cat_momentos_formativos
+ WHERE nivel IN ('BTH','CEA') AND notas LIKE 'Andamiaje PDCFast%';
+
 INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, notas)
 SELECT v.*
 FROM (VALUES
 {cuerpo_m}
-) AS v(nivel, area, momento, texto, notas)
-WHERE NOT EXISTS (
-  SELECT 1 FROM public.cat_momentos_formativos m
-   WHERE m.nivel = v.nivel AND m.area = v.area AND m.momento = v.momento
-     AND m.texto = v.texto);
+) AS v(nivel, area, momento, texto, notas);
 
 INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, notas)
 SELECT v.*
@@ -382,10 +455,19 @@ WHERE NOT EXISTS (
   SELECT 1 FROM public.cat_criterios_evaluacion c
    WHERE c.nivel = v.nivel AND c.area = v.area AND c.dimension = v.dimension
      AND c.texto = v.texto);
+
+INSERT INTO public.cat_recursos_didacticos (nivel, area, tipo, titulo, notas)
+SELECT v.*
+FROM (VALUES
+{cuerpo_r}
+) AS v(nivel, area, tipo, titulo, notas)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.cat_recursos_didacticos r
+   WHERE r.nivel = v.nivel AND r.area = v.area AND r.titulo = v.titulo);
 """, encoding='utf-8')
 
-    print(f'{SALIDA.name}: {len(momentos)} momentos y {len(criterios)} criterios '
-          f'para {len(areas) - len(sin_familia)} áreas')
+    print(f'{SALIDA.name}: {len(momentos)} momentos, {len(criterios)} criterios '
+          f'y {len(recursos)} recursos para {len(areas) - len(sin_familia)} áreas')
     if sin_familia:
         print(f'  ⚠ sin familia asignada: {sorted(sin_familia)}')
 
