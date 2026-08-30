@@ -1,4 +1,4 @@
--- Objetivos de aprendizaje de las seis carreras de BTH que no los tenían.
+-- Objetivos de aprendizaje de BTH que faltaban.
 --
 -- Sin objetivo de aprendizaje la aplicación NO deja descargar el PDC. Las tres
 -- carreras originales tenían sus 27; las seis cargadas después tenían cero, así
