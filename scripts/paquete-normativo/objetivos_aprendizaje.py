@@ -28,7 +28,10 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parent / 'contenidos-oficiales'))
 from cargar import consultar  # noqa: E402
 
-DESTINO = AQUI.parents[1] / 'supabase' / 'migrations' / '2026-08-30-bth-objetivos-aprendizaje.sql'
+DESTINO = {
+    'BTH': AQUI.parents[1] / 'supabase' / 'migrations' / '2026-08-30-bth-objetivos-aprendizaje.sql',
+    'CEA': AQUI.parents[1] / 'supabase' / 'migrations' / '2026-08-30-cea-objetivos-aprendizaje.sql',
+}
 
 # Qué pone en juego cada oficio, y a quién afecta. Es el criterio de los tres que
 # ya existían: Mecánica habla de «la seguridad de quienes conducen» y Gastronomía
@@ -49,13 +52,31 @@ VALORES = {
         'el respeto por los saberes textiles de nuestros pueblos y el trabajo bien hecho',
 }
 
+# Las tres carreras de CEA son las mismas de BTH, así que comparten el valor: el
+# oficio pone en juego lo mismo tenga quien lo estudie 16 o 40 años.
+VALORES_CEA = {
+    'Gastronomía': 'la responsabilidad con la salud de quienes comen lo que preparamos',
+    'Mecánica Automotriz': 'la responsabilidad con la seguridad de quienes conducen',
+    'Contaduría General': 'la honestidad en el manejo de los recursos de la comunidad',
+}
+
 MEDIOS = ('a través de la práctica en el taller, el estudio de las especificaciones '
           'técnicas y la reflexión sobre nuestro trabajo')
 
+# El propósito sube con la etapa. En CEA sigue la gradación de los perfiles de
+# egreso por nivel de los Lineamientos EPJA: básico → integral → especializado, y
+# ejecutar → implementar → gestionar.
 PROPOSITO = {
     '4°': 'para iniciarnos con seguridad en el oficio.',
     '5°': 'para ganar destreza en los procesos de la especialidad.',
     '6°': 'para emprender proyectos productivos en nuestra comunidad.',
+    'Técnico Básico': 'para iniciarnos con seguridad en el oficio.',
+    'Técnico Auxiliar':
+        'para trabajar con mayor profundidad y precisión en la especialidad.',
+    'Técnico Medio I':
+        'para especializarnos según los estándares de calidad del oficio.',
+    'Técnico Medio II':
+        'para gestionar con autonomía nuestros propios emprendimientos comunitarios.',
 }
 
 NOTAS = ('Redaccion PDCFast 2026-08-30 para BTH: desarrollo pedagogico, '
@@ -95,12 +116,12 @@ def q(v):
     return "'" + str(v).replace("'", "''") + "'"
 
 
-def main():
-    ok, texto = consultar("""
+def generar(nivel, valores_carrera):
+    ok, texto = consultar(f"""
         SELECT area, grado, trimestre,
                json_agg(titulo ORDER BY semana_sugerida, titulo) AS modulos
           FROM public.cat_contenidos
-         WHERE nivel = 'BTH'
+         WHERE nivel = '{nivel}'
          GROUP BY area, grado, trimestre
          ORDER BY area, grado, trimestre""")
     if not ok:
@@ -109,7 +130,7 @@ def main():
 
     valores = []
     for fila in json.loads(texto):
-        valor = VALORES.get(fila['area'])
+        valor = valores_carrera.get(fila['area'])
         if not valor:  # las tres originales ya tienen los suyos
             continue
         modulos = [bonito(m) for m in fila['modulos']]
@@ -118,10 +139,10 @@ def main():
             listado += ', entre otros del trimestre'
         frase = (f'Fortalecemos {valor}, mientras reconocemos y aplicamos los saberes de '
                  f'{listado}, {MEDIOS}, {PROPOSITO[fila["grado"]]}')
-        valores.append(f"  ('BTH', {q(fila['area'])}, {q(fila['grado'])}, "
+        valores.append(f"  ('{nivel}', {q(fila['area'])}, {q(fila['grado'])}, "
                        f"{fila['trimestre']}, {q(frase)}, {q(NOTAS)})")
 
-    sql = f"""-- Objetivos de aprendizaje de las seis carreras de BTH que no los tenían.
+    sql = f"""-- Objetivos de aprendizaje de {nivel} que faltaban.
 --
 -- Sin objetivo de aprendizaje la aplicación NO deja descargar el PDC. Las tres
 -- carreras originales tenían sus 27; las seis cargadas después tenían cero, así
@@ -143,11 +164,17 @@ WHERE NOT EXISTS (
    WHERE o.nivel = v.nivel AND o.area = v.area AND o.grado = v.grado
      AND o.trimestre = v.trimestre);
 """
-    DESTINO.write_text(sql, encoding='utf-8')
-    print(f'{DESTINO.name}: {len(valores)} objetivos para {len(VALORES)} carreras')
+    destino = DESTINO[nivel]
+    destino.write_text(sql, encoding='utf-8')
+    print(f'{destino.name}: {len(valores)} objetivos para {len(valores_carrera)} carreras')
     if valores:
-        muestra = re.search(r"'(Fortalecemos[^']+)'", valores[0])
-        print(f'\nMuestra:\n  {muestra.group(1)}')
+        muestra = re.search(r"'(Fortalecemos[^']+)'", valores[-1])
+        print(f'   {muestra.group(1)[:160]}...')
+
+
+def main():
+    generar('BTH', VALORES)
+    generar('CEA', VALORES_CEA)
 
 
 if __name__ == '__main__':
