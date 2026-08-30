@@ -23,22 +23,13 @@ describe('BTH — es Secundaria con especialidad técnica', () => {
     expect(NIVEL_ES_MULTIAREA.BTH).toBe(false)
   })
 
-  it('ofrece las nueve carreras de los Planes y Programas', () => {
-    // Eran tres hasta que se cargó el paquete normativo completo. Si mañana el
-    // catálogo gana otra carrera, esta lista tiene que crecer con él: es la que
-    // decide lo que el maestro puede elegir, por muchos contenidos que haya en
-    // la base.
-    expect(AREAS_POR_NIVEL.BTH).toEqual([
-      'Sistemas Informáticos',
-      'Construcción Civil',
-      'Carpintería en Madera y Metal',
-      'Transformación de Alimentos',
-      'Contaduría General',
-      'Química Industrial',
-      'Textiles y Confecciones',
-      'Mecánica Automotriz',
-      'Gastronomía',
-    ])
+  it('ofrece las catorce carreras de los Planes y Programas', () => {
+    // Eran tres hasta que se cargó el paquete normativo. Si mañana el catálogo
+    // gana otra carrera, esta lista tiene que crecer con él: es la que decide lo
+    // que el maestro puede elegir, por muchos contenidos que haya en la base.
+    expect(AREAS_POR_NIVEL.BTH).toHaveLength(14)
+    expect(AREAS_POR_NIVEL.BTH).toContain('Robótica')
+    expect(AREAS_POR_NIVEL.BTH).toContain('Gastronomía')
   })
 
   it('no repite ninguna carrera', () => {

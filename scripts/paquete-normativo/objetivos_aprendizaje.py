@@ -50,6 +50,16 @@ VALORES = {
         'el cuidado de la vida y del medio ambiente en cada proceso del laboratorio',
     'Textiles y Confecciones':
         'el respeto por los saberes textiles de nuestros pueblos y el trabajo bien hecho',
+    'Mecánica Industrial':
+        'la responsabilidad con la seguridad de quienes operan las máquinas',
+    'Electricidad Industrial':
+        'la responsabilidad con la seguridad de quienes usan lo que instalamos',
+    'Electrónica':
+        'la precisión y el cuidado en cada circuito que armamos',
+    'Electromecánica':
+        'la responsabilidad con las máquinas de las que depende el trabajo de otros',
+    'Robótica':
+        'la creatividad puesta al servicio de las necesidades de nuestra comunidad',
 }
 
 # Las tres carreras de CEA son las mismas de BTH, así que comparten el valor: el

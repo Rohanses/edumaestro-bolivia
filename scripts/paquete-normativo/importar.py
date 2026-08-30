@@ -53,6 +53,11 @@ CARRERAS = {
     'CARPINTERÍA EN MADERA Y METAL': 'Carpintería en Madera y Metal',
     'QUÍMICA INDUSTRIAL': 'Química Industrial',
     'TEXTILES Y CONFECCIONES': 'Textiles y Confecciones',
+    'MECÁNICA INDUSTRIAL': 'Mecánica Industrial',
+    'ELECTRICIDAD INDUSTRIAL': 'Electricidad Industrial',
+    'ELECTRÓNICA': 'Electrónica',
+    'ELECTROMECÁNICA': 'Electromecánica',
+    'ROBÓTICA': 'Robótica',
 }
 
 GRADOS_BTH = {
@@ -83,6 +88,17 @@ def leer(ruta):
         return list(csv.DictReader(f, delimiter=';'))
 
 
+def campo(fila, *nombres):
+    """El paquete cambió de esquema en la v2: `semana_sugerida` pasó a
+    `semana_del_trimestre` y `periodos_sugeridos` se partió en `horas_totales` y
+    `periodos_semanales`. Se aceptan los dos para poder recargar entregas viejas."""
+    for n in nombres:
+        v = (fila.get(n) or '').strip()
+        if v:
+            return v
+    return ''
+
+
 def normalizar(fila):
     """Devuelve (area, grado) en el formato de la base, o None si va aparte."""
     area = CARRERAS.get(fila['area'])
@@ -104,18 +120,28 @@ def contenidos_bth(filas):
     """
     propios = [f for f in filas if f['nivel'] == 'BTH' and normalizar(f)]
     propios.sort(key=lambda f: (f['area'], f['grado'], int(f['trimestre']),
-                                int(f['semana_sugerida'] or 1)))
+                                int(campo(f, 'semana_del_trimestre', 'semana_sugerida') or 1),
+                                campo(f, 'codigo')))
 
-    valores, orden = [], {}
+    valores, descripciones, orden = [], [], {}
     for f in propios:
         area, grado = normalizar(f)
         clave = (area, grado, f['trimestre'])
         orden[clave] = orden.get(clave, 0) + 1
         semana = (orden[clave] - 1) % 4 + 1
+        desglose = campo(f, 'descripcion')
+        errata = campo(f, 'nota_fuente')
+        notas = campo(f, 'notas')
+        if errata:
+            notas = f'{notas} · Nota de la fuente: {errata}'.strip(' ·')
         valores.append(
             f"  ('BTH', {q(area)}, {q(grado)}, {f['trimestre']}, {q(f['titulo'])}, "
-            f"NULL, {semana}, {PERIODOS_BTH[grado]}, NULL, {q(f['notas'])})"
+            f"{q(desglose) if desglose else 'NULL'}, {semana}, {PERIODOS_BTH[grado]}, "
+            f"NULL, {q(notas)})"
         )
+        if desglose:
+            descripciones.append(
+                f"  ({q(area)}, {q(grado)}, {q(f['titulo'])}, {q(desglose)})")
     if not valores:
         return None, 0
     cuerpo = ',\n'.join(valores)
