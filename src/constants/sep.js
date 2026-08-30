@@ -54,6 +54,33 @@ export const TRIMESTRES = [1, 2, 3]
 
 // Grados válidos por nivel — DEBEN coincidir exactamente con la columna `grado`
 // del catálogo (cat_contenidos), que usa '1°'..'6°'. El paralelo (A/B/C) va aparte.
+// CEA tiene DOS rutas y cada una nombra sus etapas distinto: la técnica va por
+// semestres correlativos y la humanística por años. Un facilitador de Matemática
+// no debe ver «Técnico Medio I» ni uno de Gastronomía «Aprendizajes Avanzados»,
+// así que las etapas dependen del ÁREA y no sólo del nivel (ver `gradosDe`).
+export const ETAPAS_CEA_TECNICA = [
+  'Técnico Básico',
+  'Técnico Auxiliar',
+  'Técnico Medio I',
+  'Técnico Medio II',
+]
+
+export const ETAPAS_CEA_HUMANISTICA = [
+  'Aprendizajes Elementales (1er. Año)',
+  'Aprendizajes Avanzados (2do. Año)',
+  'Aprendizajes Aplicados (3er. Año)',
+  'Aprendizajes Complementarios (4to. Año)',
+  'Aprendizajes Especializados (5to. Año)',
+]
+
+/** Las cuatro áreas de la formación humanística de EPJA. */
+export const AREAS_CEA_HUMANISTICA = [
+  'Comunicación y Lenguajes',
+  'Matemática',
+  'Ciencias Naturales',
+  'Ciencias Sociales',
+]
+
 export const GRADOS_POR_NIVEL = {
   Inicial: ['1°', '2°'],
   Primaria: ['1°', '2°', '3°', '4°', '5°', '6°'],
@@ -61,7 +88,7 @@ export const GRADOS_POR_NIVEL = {
   // CEA técnico: cuatro SEMESTRES correlativos, no años. Son las etapas de la
   // formación técnica de personas jóvenes y adultas (Planes y Programas Técnicos
   // EPJA 2023; Reglamento de Evaluación EPJA, art. 18).
-  CEA: ['Técnico Básico', 'Técnico Auxiliar', 'Técnico Medio I', 'Técnico Medio II'],
+  CEA: ETAPAS_CEA_TECNICA,
   // BTH sólo existe de 4° a 6°: la Técnica Tecnológica ESPECIALIZADA empieza en
   // 4° (Reglamento BTH, art. 13.b). De 1° a 3° es Técnica General, que ya está
   // en el catálogo de Secundaria.
@@ -145,7 +172,7 @@ export const AREAS_POR_NIVEL = {
   // Las carreras técnicas de CEA que hay cargadas. Las áreas humanísticas de
   // EPJA (Comunicación y Lenguajes, Matemática, Ciencias Naturales y Sociales)
   // todavía no están en el catálogo.
-  CEA: ['Gastronomía', 'Mecánica Automotriz', 'Contaduría General'],
+  CEA: ['Gastronomía', 'Mecánica Automotriz', 'Contaduría General', ...AREAS_CEA_HUMANISTICA],
 }
 
 export const OBJETIVOS_HOLISTICOS = {
@@ -177,4 +204,18 @@ export const CONTENIDOS_SEP = {
     'Juegos tradicionales y recreativos de la comunidad',
     'Higiene y cuidado del cuerpo en la actividad física',
   ],
+}
+
+/**
+ * Las etapas que puede elegir un maestro, según su nivel y su área.
+ *
+ * Sólo CEA necesita el área: sus dos rutas —técnica y humanística— nombran las
+ * etapas de forma distinta y no se mezclan. En los demás niveles el área da
+ * igual y manda `GRADOS_POR_NIVEL`.
+ */
+export function gradosDe(nivel, area = '') {
+  if (nivel === 'CEA') {
+    return AREAS_CEA_HUMANISTICA.includes(area) ? ETAPAS_CEA_HUMANISTICA : ETAPAS_CEA_TECNICA
+  }
+  return GRADOS_POR_NIVEL[nivel] ?? GRADOS_POR_NIVEL.Primaria
 }
