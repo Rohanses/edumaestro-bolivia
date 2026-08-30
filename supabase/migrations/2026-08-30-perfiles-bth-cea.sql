@@ -134,7 +134,61 @@ FROM (VALUES
 • Conoce las operaciones y procesos unitarios de las principales industrias del país.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 78'),
   ('BTH', 'Química Industrial', '6°', '• Conoce y ejecuta el análisis gravimétrico y volumétrico de materias primas, productos en proceso y productos terminados.
 • Conoce la aplicación de la química orgánica y derivados del petróleo para el desarrollo de diferentes productos.
-• Elabora y emprende proyectos productivos, aplicando la química industrial para transformar las materias primas de la región.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 79')
+• Elabora y emprende proyectos productivos, aplicando la química industrial para transformar las materias primas de la región.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 79'),
+  ('BTH', 'Mecánica Industrial', '4°', '• Conoce y opera máquinas y herramientas, aplicando normas de seguridad industrial y equipos de protección personal, considerando las instrucciones de uso de los fabricantes.
+• Trabaja en equipo y se adapta a equipos multidisciplinarios, asumiendo con responsabilidad el rol que le corresponde, haciendo eficiente su participación.
+• Asume una actitud autónoma, dinámica y organizada con capacidad de análisis crítico y emprendedor, considerando en todo momento las potencialidades y necesidades de su contexto.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 81'),
+  ('BTH', 'Mecánica Industrial', '5°', '• Conoce las propiedades y manejo de la materia, desarrollando capacidades orientadas a iniciativas productivas e innovadoras, respondiendo a las necesidades y demandas del contexto.
+• Identifica los conceptos básicos de electricidad y los componentes necesarios para cubrir la demanda de su contexto, asumiendo con responsabilidad su manipulación.
+• Aplica los conceptos básicos de maestranza en la práctica del taller, demostrando responsabilidad, prudencia y resguardo hacia su integridad física y la de sus compañeros.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 82'),
+  ('BTH', 'Mecánica Industrial', '6°', '• Conoce las características de uso del torno industrial y aplica normas básicas de manejo durante su manipulación, demostrando en todo momento responsabilidad en el cuidado y resguardo personal y colectivo.
+• Identifica las herramientas necesarias para el armado y la aplicación práctica en el taller, los productos realizados responden a necesidades del entorno productivo o de su propio contexto.
+• Aplica conocimientos básicos de contabilidad para el cálculo de materia prima e insumos a ser utilizados durante la práctica.
+• Emprende proyectos productivos individuales y comunitarios en mecánica industrial, respondiendo a las demandas, problemáticas y necesidades del contexto, desde las potencialidades y vocaciones productivas locales, regionales y territoriales.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 83'),
+  ('BTH', 'Electricidad Industrial', '4°', '• Identifica las magnitudes eléctricas fundamentales considerando su relación con las diferentes ramas de la electricidad y su apreciación en nuestro entorno.
+• Reconoce las herramientas de uso eléctrico, además de su empleo en el campo laboral, respetando el orden y la seguridad industrial dentro del taller.
+• Emplea el uso adecuado de los diferentes equipos de medida eléctrica, considerando los errores de medición.
+• Realiza el dibujo de especialidad, en base a las normas nacionales e internacionales, tomando en cuenta la simbología eléctrica.
+• Aprecia las propiedades magnéticas y electromagnéticas de los campos magnéticos producidos por inducción magnética.
+• Conoce a plenitud las pilas, baterías y acumuladores, identificando sus partes constitutivas y su principio de funcionamiento.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 85'),
+  ('BTH', 'Electricidad Industrial', '5°', '• Realiza adecuadamente los empalmes, considerando la tipología de cada conductor, sobre la base del análisis de los diferentes circuitos eléctricos.
+• Comprende los fundamentos de la corriente alterna, su generación y las funciones de aplicabilidad, apreciando la impedancia eléctrica en circuitos inductivos y capacitivos.
+• Desarrolla instalaciones eléctricas domiciliarias, considerando las diferentes normas y reglamentos para su instalación, en los distintos esquemas residenciales y arquitectónicos.
+• Emplea la electrónica básica a circuitos eléctricos, desarrollando capacidades productivas e innovadoras, respondiendo a las necesidades del contexto.
+• Desarrolla el lenguaje de programación y el accionamiento de micro controladores, aplicados a la resolución de problemas cotidianos.
+• Utiliza su creatividad en la innovación y la posibilidad de emprendimiento en los diferentes estudios del mercado, considerando el modelo y el plan de negocios.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 86'),
+  ('BTH', 'Electricidad Industrial', '6°', '• Desarrolla adecuadamente el montaje industrial con cuadros de control, considerando los distintos elementos y componentes del tablero eléctrico, para la automatización eléctrica industrial en controladores lógicos programables básicos.
+• Ejecuta el cálculo luminotécnico en instalaciones eléctricas de interior, a partir de los diferentes tipos de luminarias, considerando las especificaciones técnicas del fabricante.
+• Realiza instalaciones eléctricas domiciliarias completas, considerando circuitos de iluminación, tomacorrientes y fuerza, considerando el empleo de las diferentes herramientas del electricista.
+• Realiza el diseño de los diferentes esquemas eléctricos y emplea los conocimientos obtenidos en las prácticas de laboratorio, haciendo el uso de los distintos equipos usados en instalaciones domiciliarias.
+• Conoce los equipos domóticos implementados en casas inteligentes, considerando los distintos tipos de sensores y contadores.
+• Utiliza apropiadamente los equipos y herramientas eléctricas para la reparación de artefactos electrodomésticos e inductivos, ejecutando el cambio de repuestos y accesorios.
+• Emprende proyectos productivos individuales y comunitarios en electricidad industrial, respondiendo a las demandas, problemáticas y necesidades del contexto, desde las potencialidades y vocaciones productivas locales y regionales.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 87'),
+  ('BTH', 'Electrónica', '4°', '• Conoce y aplica normas de seguridad industrial y salud ocupacional en el taller de electrónica.
+• Desarrolla prácticas y procedimientos de primeros auxilios frente a los accidentes laborales más comunes.
+• Conoce y analiza el funcionamiento de los componentes electrónicos, los riesgos en su utilización y adopta criterios para el trabajo seguro, empleando normas de higiene, seguridad industrial y cuidado medioambiental, demostrando responsabilidad, honestidad y trabajo en equipo, basado en valores humanos y equidad de género.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 89'),
+  ('BTH', 'Electrónica', '5°', '• Conoce los circuitos analógicos y digitales, elabora placas electrónicas PCB y analiza dispositivos electrónicos a través de medidas obtenidas por instrumentos electrónicos, demostrando responsabilidad y orden en el taller.
+• Elabora su perfil de grado, brindando respuestas a las demandas, necesidades y potencialidades locales o regionales, mediante emprendimientos productivos y propuestas de innovación con enfoque sociocomunitario productivo, contribuyendo a la reactivación económica y productiva de la región.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 90'),
+  ('BTH', 'Electrónica', '6°', '• Realiza el mantenimiento preventivo y correctivo de dispositivos electrónicos, planifica y desarrolla instalaciones eléctricas en baja tensión, elabora prototipos de electrónica automatizada, integrando conocimientos de robótica y programación con capacidad crítica, contribuyendo a la transformación de la matriz productiva del Estado Plurinacional de Bolivia.
+• Emprende proyectos productivos individuales y comunitarios en el ámbito de la electrónica, respondiendo a las demandas, problemáticas y necesidades del contexto desde las potencialidades y vocaciones productivas locales, regionales y territoriales.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 91'),
+  ('BTH', 'Electromecánica', '4°', '• Aplica técnicas y estrategias de nivel medio en circuitos eléctricos en corriente continua y alterna, detallando la forma de la corriente eléctrica.
+• Realiza circuitos con los componentes eléctricos, electrónicos y mecánicos en dibujo electromecánico, aplicados a proyectos productivos a medianas escalas.
+• Reconoce planos eléctricos, máquinas de torneado y frezado, instalaciones de aire acondicionado y tratamientos térmicos en aluminio.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 92'),
+  ('BTH', 'Electromecánica', '5°', '• Realiza mantenimiento e instalaciones eléctricas domiciliarias, fundamentado en la norma boliviana NB 777, considerando las características de los distintitos circuitos.
+• Aplica técnicas y estrategias de nivel medio de soldadura en arco eléctrico y el manejo de herramientas y máquinas mecánicas de banco.
+• Reconoce los tratamientos térmicos de bajo punto de fusión, considerando las características de los materiales, para el desarrollo del perfil de proyecto productivo.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 93'),
+  ('BTH', 'Electromecánica', '6°', '• Reconoce las diferentes máquinas eléctricas en CA y CC e instalaciones eléctricas industriales que demanda la industria.
+• Reconoce las máquinas de torneado, frezado y refrigeración básica aplicando, el uso con responsabilidad.
+• Realiza circuitos con los componentes eléctricos y mecánicos industriales para el desarrollo moderado de proyectos productivos aplicados a resolver problemas emergentes en la realidad y contexto.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 94'),
+  ('BTH', 'Robótica', '4°', '• Conoce y aplica normas de seguridad industrial.
+• Comprende el funcionamiento y las partes de un robot.
+• Conoce los componentes electrónicos y la electrónica del robot.
+• Utiliza herramientas manuales y Software para el diseño y construcción de robots educativos.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 96'),
+  ('BTH', 'Robótica', '5°', '• El estudiante realizara la programación de robots mediante lenguaje de programación en un computador o dispositivo portátil con el uso de sensores y actuadores, determinando el costo de los materiales necesarios.
+• Aplica los conocimientos de módulos y sensores aplicados a trabajos prácticos para diferentes contextos.
+• Conoce los controladores IDE y otros dispositivos para la automatización aplicada a necesidades del contexto.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 97'),
+  ('BTH', 'Robótica', '6°', '• Diseña y construye robots con grados de libertad.
+• Emprende proyectos productivos individuales y comunitarios de automatización en los procesos productivos del contexto, respondiendo a las demandas, problemáticas y necesidades del contexto desde las potencialidades y vocaciones productivas locales y regionales.', 'Planes y Programas del Bachillerato Técnico Humanístico 2023 (RM 1040/2022), p. impresa 98')
 ) AS v(nivel, area, grado, texto, fuente)
 WHERE NOT EXISTS (
   SELECT 1 FROM public.cat_perfiles_salida p
