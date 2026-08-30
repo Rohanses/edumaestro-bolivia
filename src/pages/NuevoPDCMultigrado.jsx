@@ -31,6 +31,7 @@ import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import Card from '../components/ui/Card.jsx'
+import VistaPreviaDocx from '../components/VistaPreviaDocx.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
 import Icono from '../components/ui/Icono.jsx'
@@ -86,6 +87,7 @@ export default function NuevoPDCMultigrado() {
   // Cómo va la hoja. Este documento nace horizontal; el maestro puede
   // girarlo porque su dirección distrital se lo pida. Viaja en el payload,
   // así que del historial baja igual que se descargó.
+  const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
   const [orientacion, setOrientacion] = useState('horizontal')
   const [paso, setPaso] = useState(1)
   const [borradorInicial] = useState(() => {
@@ -325,6 +327,12 @@ export default function NuevoPDCMultigrado() {
     }
     setError('')
     return true
+  }
+
+  // La previa dibuja el documento REAL, con la misma función que la descarga.
+  const generarPrevia = async (d) => {
+    const { generarDocxMultigradoBlob } = await import('../lib/docxGeneratorMultigrado.js')
+    return generarDocxMultigradoBlob(d)
   }
 
   const onDescargar = async () => {
@@ -624,6 +632,7 @@ export default function NuevoPDCMultigrado() {
           onVolver={() => setPaso(1)}
           onGuardar={onGuardar}
           onDescargar={onDescargar}
+          onVistaPrevia={() => setVistaPreviaAbierta(true)}
           orientacion={orientacion}
           onCambiarOrientacion={setOrientacion}
           guardando={guardando}
@@ -643,6 +652,19 @@ export default function NuevoPDCMultigrado() {
           }
         />
       )}
+      <VistaPreviaDocx
+        open={vistaPreviaAbierta}
+        onClose={() => setVistaPreviaAbierta(false)}
+        datos={vistaPreviaAbierta ? aFormatoMultigrado() : null}
+        generarBlob={generarPrevia}
+        onConfirmar={() => {
+          setVistaPreviaAbierta(false)
+          onDescargar()
+        }}
+        orientacion={orientacion}
+        onCambiarOrientacion={setOrientacion}
+        titulo="Vista previa del PDC multigrado"
+      />
     </div>
   )
 }

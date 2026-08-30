@@ -27,6 +27,7 @@ export default function EditorMultigrado({
   onVolver,
   onGuardar,
   onDescargar,
+  onVistaPrevia = null,
   orientacion = 'horizontal',
   onCambiarOrientacion = null,
   guardando = false,
@@ -422,6 +423,11 @@ export default function EditorMultigrado({
           {/* Sin vista previa en este nivel: la elección va junto a la descarga. */}
           {onCambiarOrientacion && (
             <SelectorOrientacion valor={orientacion} onCambiar={onCambiarOrientacion} />
+          )}
+          {onVistaPrevia && (
+            <Button variant="secondary" onClick={onVistaPrevia} disabled={bloqueado}>
+              <Icono nombre="ojo" /> Vista previa
+            </Button>
           )}
           <Button variant="secondary" onClick={onGuardar} disabled={guardando || bloqueado}>
             <Icono nombre="guardar" /> {guardando ? 'Guardando…' : 'Guardar'}

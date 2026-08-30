@@ -26,6 +26,7 @@ import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import Card from '../components/ui/Card.jsx'
+import VistaPreviaDocx from '../components/VistaPreviaDocx.jsx'
 import SelectorOrientacion from '../components/SelectorOrientacion.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -117,6 +118,7 @@ export default function NuevoPDCEspecial() {
   // Cómo va la hoja. Este documento nace vertical; el maestro puede
   // girarlo porque su dirección distrital se lo pida. Viaja en el payload,
   // así que del historial baja igual que se descargó.
+  const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
   const [orientacion, setOrientacion] = useState('vertical')
   const [borradorInicial] = useState(() => {
     const b = leerBorradorLocal(STORAGE_KEY)
@@ -376,6 +378,13 @@ export default function NuevoPDCEspecial() {
     }
     setError('')
     return true
+  }
+
+  // La previa dibuja el documento REAL: lo genera con la misma función que
+  // la descarga, así lo que se ve no puede diferir de lo que se baja.
+  const generarPrevia = async (d) => {
+    const { generarDocxEspecialBlob } = await import('../lib/docxGeneratorEspecial.js')
+    return generarDocxEspecialBlob(d)
   }
 
   const onDescargar = async () => {
@@ -840,6 +849,13 @@ export default function NuevoPDCEspecial() {
             {/* Sin vista previa en este nivel, así que la elección se ofrece
                 junto a la descarga, que es donde el maestro decide. */}
             <SelectorOrientacion valor={orientacion} onCambiar={setOrientacion} />
+            <Button
+              variant="secondary"
+              className="flex-1 sm:flex-none"
+              onClick={() => setVistaPreviaAbierta(true)}
+            >
+              <Icono nombre="ojo" /> Vista previa
+            </Button>
             <Button variant="secondary" onClick={() => setPaso(1)}>
               ← Datos básicos
             </Button>
@@ -857,6 +873,19 @@ export default function NuevoPDCEspecial() {
           </div>
         </div>
       )}
+      <VistaPreviaDocx
+        open={vistaPreviaAbierta}
+        onClose={() => setVistaPreviaAbierta(false)}
+        datos={vistaPreviaAbierta ? aFormatoEspecial() : null}
+        generarBlob={generarPrevia}
+        onConfirmar={() => {
+          setVistaPreviaAbierta(false)
+          onDescargar()
+        }}
+        orientacion={orientacion}
+        onCambiarOrientacion={setOrientacion}
+        titulo="Vista previa del PDC de Educación Especial"
+      />
     </div>
   )
 }

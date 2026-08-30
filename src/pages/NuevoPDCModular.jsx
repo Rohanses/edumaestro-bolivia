@@ -22,6 +22,7 @@ import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import Card from '../components/ui/Card.jsx'
+import VistaPreviaDocx from '../components/VistaPreviaDocx.jsx'
 import SelectorOrientacion from '../components/SelectorOrientacion.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -87,6 +88,7 @@ export default function NuevoPDCModular() {
   // Cómo va la hoja. Este documento nace horizontal; el maestro puede
   // girarlo porque su dirección distrital se lo pida. Viaja en el payload,
   // así que del historial baja igual que se descargó.
+  const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
   const [orientacion, setOrientacion] = useState('horizontal')
   const [paso, setPaso] = useState(1)
   // Borrador leído una vez como estado inicial (ver NuevoPDC.jsx): sin efecto
@@ -317,6 +319,13 @@ export default function NuevoPDCModular() {
     }
     setError('')
     return true
+  }
+
+  // La previa dibuja el documento REAL: lo genera con la misma función que
+  // la descarga, así lo que se ve no puede diferir de lo que se baja.
+  const generarPrevia = async (d) => {
+    const { generarDocxModularBlob } = await import('../lib/docxGeneratorModular.js')
+    return generarDocxModularBlob(d)
   }
 
   const onDescargar = async () => {
@@ -644,6 +653,13 @@ export default function NuevoPDCModular() {
             {/* Sin vista previa en este nivel, así que la elección se ofrece
                 junto a la descarga, que es donde el maestro decide. */}
             <SelectorOrientacion valor={orientacion} onCambiar={setOrientacion} />
+            <Button
+              variant="secondary"
+              className="flex-1 sm:flex-none"
+              onClick={() => setVistaPreviaAbierta(true)}
+            >
+              <Icono nombre="ojo" /> Vista previa
+            </Button>
             <Button variant="secondary" onClick={() => setPaso(1)}>
               ← Datos básicos
             </Button>
@@ -661,6 +677,19 @@ export default function NuevoPDCModular() {
           </div>
         </div>
       )}
+      <VistaPreviaDocx
+        open={vistaPreviaAbierta}
+        onClose={() => setVistaPreviaAbierta(false)}
+        datos={vistaPreviaAbierta ? aFormatoModular() : null}
+        generarBlob={generarPrevia}
+        onConfirmar={() => {
+          setVistaPreviaAbierta(false)
+          onDescargar()
+        }}
+        orientacion={orientacion}
+        onCambiarOrientacion={setOrientacion}
+        titulo="Vista previa de la planificación modular"
+      />
     </div>
   )
 }
