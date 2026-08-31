@@ -130,3 +130,33 @@ pertenece a la columna donde **empieza** (su `x0`), que es lo que hace `comun.li
 `primaria.py` y `secundaria.py` imprimen la rejilla de áreas × años. Debe estar completa
 (salvo lo que la norma no contempla: Física y Química arrancan en 3°, Técnica Tecnológica
 General llega hasta 3°) y **ningún trimestre puede quedar vacío**.
+
+## El PDF del BTH (`extraer_bth.py`)
+
+Los Planes y Programas del Bachillerato Técnico Humanístico se leen aparte porque su tabla
+es distinta: **tres columnas, una por trimestre**, y dentro de cada una los módulos con su
+desglose. Lo que trajo de nuevo:
+
+- **Los cortes entre columnas se leen de la tabla, no se estiman.** Medidos a ojo desde los
+  encabezados daban 330 y 560; los bordes reales están en 289 y 515. Con los primeros,
+  «ADMINISTRACIÓN» —que empieza en x≈300— caía en la columna de al lado y salía «GEOGRAFÍA
+  TURÍSTICA ADMINISTRACIÓN»: dos módulos de trimestres distintos pegados en uno.
+- **El documento tiene DOS formatos y hay que leer los dos.** Cinco carreras rotulan
+  «MÓDULO n» con desglose numerado; las otras treinta y dos no escriben «MÓDULO» en ninguna
+  parte —el módulo es la línea en mayúsculas y su desglose son las líneas con viñeta—. La
+  gramática se decide **una vez por carrera**: decidiéndola por columna, las páginas de
+  continuación (donde no se repite el rótulo) caen en la otra y Turismo pasaba de sus 14
+  módulos reales a 44 trozos.
+- **La palabra «MÓDULO» suelta no sirve para distinguirlas**: «MÓDULO DE ELASTICIDAD» es un
+  contenido real de Construcción Civil. Hay que exigir su número, y admitir los dos puntos
+  de «MÓDULO: 9», que el documento escribe una sola vez.
+- **Una página puede cerrar un año y abrir el siguiente.** En Agropecuaria, 5° arriba y 6° a
+  media página. Dando la página entera al último año leído se perdían los módulos de arriba.
+  Se parte por la altura del rótulo, y la franja de arriba **no** tiene encabezado propio:
+  su tabla viene abierta de la página anterior.
+
+### Cómo se comprueba que quedó bien
+
+Las cinco carreras del primer formato son verificables contra el propio PDF: contar las
+apariciones de «MÓDULO n» en su rango de páginas debe dar exactamente el número de filas
+extraídas (18, 16, 15, 15 y 14). Y ningún módulo puede quedar sin desglose.

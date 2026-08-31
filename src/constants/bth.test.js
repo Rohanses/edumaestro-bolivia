@@ -23,13 +23,24 @@ describe('BTH — es Secundaria con especialidad técnica', () => {
     expect(NIVEL_ES_MULTIAREA.BTH).toBe(false)
   })
 
-  it('ofrece las catorce carreras de los Planes y Programas', () => {
-    // Eran tres hasta que se cargó el paquete normativo. Si mañana el catálogo
-    // gana otra carrera, esta lista tiene que crecer con él: es la que decide lo
-    // que el maestro puede elegir, por muchos contenidos que haya en la base.
-    expect(AREAS_POR_NIVEL.BTH).toHaveLength(14)
+  it('ofrece las 37 carreras que desarrollan los Planes y Programas', () => {
+    // Eran tres, luego catorce, y el comentario de entonces decía que si el
+    // catálogo ganaba carreras esta lista tenía que crecer con él. Al leer el
+    // documento oficial completo resultó que desarrolla 37: faltaban 23, entre
+    // ellas Turismo y Hotelería, Agropecuaria y las cuatro de música. Un maestro
+    // de esas carreras no encontraba la suya, por mucho contenido que hubiera
+    // en la base: es esta lista la que decide lo que puede elegir.
+    expect(AREAS_POR_NIVEL.BTH).toHaveLength(37)
     expect(AREAS_POR_NIVEL.BTH).toContain('Robótica')
     expect(AREAS_POR_NIVEL.BTH).toContain('Gastronomía')
+    expect(AREAS_POR_NIVEL.BTH).toContain('Turismo y Hotelería')
+    expect(AREAS_POR_NIVEL.BTH).toContain('Instrumento Musical: Percusión')
+  })
+
+  it('lista las carreras alfabéticamente, que es como se busca la propia', () => {
+    // Con catorce daba igual el orden; con 37 no.
+    const ordenadas = [...AREAS_POR_NIVEL.BTH].sort((a, b) => a.localeCompare(b, 'es'))
+    expect(AREAS_POR_NIVEL.BTH).toEqual(ordenadas)
   })
 
   it('no repite ninguna carrera', () => {
