@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
+import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
 
 // ── Inicial: lo que se descarga DEL HISTORIAL es el documento globalizado ──
 //
@@ -11,8 +12,8 @@ import JSZip from 'jszip'
 //
 // Se comprueba sobre el .docx REAL: el documento se descomprime y se busca el
 // encabezado que sólo existe en la tabla globalizada.
-const EMAIL = process.env.E2E_EMAIL || 'e2e.playwright@pdcfaster.com'
-const PASSWORD = process.env.E2E_PASSWORD || 'E2e!PdcFast-2026-kX9m'
+// Credenciales: `e2e/credenciales.js`. NO se escriben aquí (ver ese archivo).
+exigirCredenciales()
 
 const DESTINO = process.env.E2E_DESCARGA || 'test-results/inicial-historial.docx'
 

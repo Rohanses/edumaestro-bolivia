@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
+import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
 
 // ── La hoja horizontal ────────────────────────────────────────────────────────
 //
@@ -11,8 +12,8 @@ import JSZip from 'jszip'
 // Se comprueba sobre el .docx de verdad —el `pgSz` del XML— y en los DOS sitios
 // de los que el maestro lo baja: la vista previa y el historial. Lo segundo es
 // lo que se rompió antes con el formato de Inicial.
-const EMAIL = process.env.E2E_EMAIL || 'e2e.playwright@pdcfaster.com'
-const PASSWORD = process.env.E2E_PASSWORD || 'E2e!PdcFast-2026-kX9m'
+// Credenciales: `e2e/credenciales.js`. NO se escriben aquí (ver ese archivo).
+exigirCredenciales()
 
 const A4_HORIZONTAL = { w: '16838', h: '11906' }
 

@@ -29,8 +29,11 @@ Para ver el navegador: `npm run test:e2e -- --headed`.
 
 - Email: `e2e.playwright@pdcfaster.com` · plan **pro** hasta 2099 (genera PDCs sin
   gastar créditos ni ensuciar la contabilidad real) · email confirmado de fábrica.
-- Las credenciales se pueden sobreescribir por entorno (`E2E_EMAIL`,
-  `E2E_PASSWORD`); el default deja correr el test sin configurar nada localmente.
+- **Las credenciales NO están en el repositorio.** Se leen de `E2E_EMAIL` y
+  `E2E_PASSWORD`, y sin ellas el test no corre. Antes la contraseña estaba
+  escrita en el spec como valor por defecto, «para poder correr el test en local
+  sin configurar nada»: es una cuenta real de producción, y quien clonara el
+  repositorio se la llevaba puesta.
 - Es una cuenta **desechable y dedicada**: no contiene datos reales. El test
   borra el PDC que crea, así que no acumula basura.
 
@@ -44,6 +47,25 @@ E2E toca Supabase real y la cuenta de pruebas, un hipo de red no debe bloquear
 el deploy, que solo depende de `CI`. Este workflow avisa si el flujo crítico se
 rompió, sin frenar despliegues. En CI hay 2 reintentos por si acaso.
 
-Credenciales: define los secrets `E2E_EMAIL` / `E2E_PASSWORD` en el repo para
-sobreescribir; si no, se usa el default del spec (cuenta desechable). Las
-variables `VITE_SUPABASE_*` van inline en el workflow (publishable key, pública).
+### Configurar las credenciales
+
+En **CI**, como secrets del repositorio —el mismo sitio que las del FTP—:
+
+```sh
+gh secret set E2E_EMAIL      # e2e.playwright@pdcfaster.com
+gh secret set E2E_PASSWORD   # la pide sin mostrarla en pantalla
+```
+
+En **local**, en `.env.local` (ignorado por git):
+
+```sh
+E2E_EMAIL=e2e.playwright@pdcfaster.com
+E2E_PASSWORD=...
+```
+
+Si faltan, en CI el E2E falla —ahí tienen que estar, y saltárselo en silencio
+dejaría el flujo crítico sin red sin que nadie lo note— y en local se omite con
+un aviso de cómo configurarlo.
+
+Las variables `VITE_SUPABASE_*` sí van inline en el workflow: la publishable key
+es pública y viaja en el bundle de todas formas; quien protege los datos es RLS.
