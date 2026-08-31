@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { creditosDe, esIlimitado } from '../lib/planes.js'
+import { useRecarga } from '../hooks/recargaContext.js'
 import { track } from '../lib/analytics.js'
 
 /**
@@ -28,7 +28,7 @@ import { track } from '../lib/analytics.js'
  */
 export default function AvisoSaldoAgotado() {
   const { profile } = useAuth()
-  const navigate = useNavigate()
+  const { abrirRecarga } = useRecarga()
   const creditos = creditosDe(profile)
 
   const [anterior, setAnterior] = useState(creditos)
@@ -49,7 +49,9 @@ export default function AvisoSaldoAgotado() {
   const irARecargar = () => {
     track('aviso_saldo_agotado_recargar')
     setCerrado(true)
-    navigate('/suscripcion')
+    // Abre la recarga aquí mismo. Mandarlo a otra página era pedirle que
+    // abandonara lo que acababa de terminar para ir a buscar cómo pagar.
+    abrirRecarga('aviso-agotado')
   }
 
   return (
@@ -75,9 +77,9 @@ export default function AvisoSaldoAgotado() {
           gratis.
         </p>
         <p>
-          Para armar el <strong>siguiente</strong> PDC necesitas recargar.{' '}
-          <strong>Bs. 25 son 20 créditos</strong> —te alcanzan para el trimestre— y ahora
-          entran al instante, apenas subes el comprobante.
+          Para armar el <strong>siguiente</strong> PDC necesitas recargar. Hay paquetes{' '}
+          <strong>desde Bs. 15</strong>, tus créditos no vencen y entran al instante, apenas
+          subes el comprobante.
         </p>
       </div>
     </Modal>

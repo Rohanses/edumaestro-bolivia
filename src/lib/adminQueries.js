@@ -171,18 +171,64 @@ export async function actualizarPlanUsuario(id, { plan, plan_vence }) {
 // ── Comprobantes de pago (revisión admin) ─────────────────────────────
 export async function fetchComprobantes(estado = 'pendiente') {
   await authReady
-  let q = supabase
-    .from('comprobantes_pago')
-    .select(
-      'id, user_id, monto, meses, imagen_path, nota, estado, motivo_rechazo, created_at, ' +
-        'usuario:users!comprobantes_pago_user_id_fkey(nombre_completo, email, plan, plan_vence)',
-    )
-    .order('created_at', { ascending: false })
-    .limit(200)
-  if (estado) q = q.eq('estado', estado)
-  const { data, error } = await q
+  const USUARIO = 'usuario:users!comprobantes_pago_user_id_fkey(nombre_completo, email, plan, plan_vence)'
+  const consulta = (columnas) => {
+    let q = supabase
+      .from('comprobantes_pago')
+      .select(columnas)
+      .order('created_at', { ascending: false })
+      .limit(200)
+    if (estado) q = q.eq('estado', estado)
+    return q
+  }
+  // Con y sin las columnas del catálogo: el frontend se despliega antes que la
+  // migración, y sin este respaldo el panel de pagos quedaría a oscuras justo
+  // en esa ventana.
+  let { data, error } = await consulta(
+    `id, user_id, monto, meses, creditos, paquete_clave, imagen_path, nota, estado, motivo_rechazo, created_at, ${USUARIO}`,
+  )
+  if (error) {
+    ;({ data, error } = await consulta(
+      `id, user_id, monto, meses, imagen_path, nota, estado, motivo_rechazo, created_at, ${USUARIO}`,
+    ))
+  }
   if (error) throw error
   return data ?? []
+}
+
+// ── Catálogo de paquetes ──────────────────────────────────────────────
+/** Todos los paquetes, activos o no (la RLS deja ver los apagados al admin). */
+export async function fetchPaquetesAdmin() {
+  await authReady
+  const { data, error } = await supabase
+    .from('cat_paquetes')
+    .select('clave, nombre, descripcion, creditos, precio, destacado, activo, orden')
+    .order('orden')
+  if (error) throw error
+  return (data ?? []).map((p) => ({ ...p, precio: Number(p.precio) }))
+}
+
+/**
+ * Guarda un paquete. Sólo el admin puede (policy `paquetes_admin`), y lo que
+ * quede aquí es lo que la base cobrará: el precio del comprobante se calcula
+ * desde esta tabla, no desde lo que mande el navegador del maestro.
+ */
+export async function guardarPaquete(p) {
+  const { error } = await supabase.from('cat_paquetes').upsert(
+    {
+      clave: p.clave,
+      nombre: p.nombre,
+      descripcion: p.descripcion ?? '',
+      creditos: Number(p.creditos),
+      precio: Number(p.precio),
+      destacado: !!p.destacado,
+      activo: !!p.activo,
+      orden: Number(p.orden ?? 0),
+      actualizado_at: new Date().toISOString(),
+    },
+    { onConflict: 'clave' },
+  )
+  if (error) throw error
 }
 
 /** URL firmada (temporal) para ver la imagen privada del comprobante. */
@@ -201,12 +247,16 @@ export async function urlComprobante(path) {
  * propio tipo: `recarga_manual` mezclaba los regalos con lo vendido fuera de la
  * plataforma y no había forma de cuadrar cuánto entró por cada vía.
  */
-export async function venderPaquetes(userId, paquetes, nota) {
-  const { data, error } = await supabase.rpc('admin_vender_paquetes', {
+export async function venderPaquetes(userId, paquetes, nota, paqueteClave) {
+  const args = {
     p_user_id: userId,
     p_paquetes: Number(paquetes),
     p_nota: nota ?? '',
-  })
+  }
+  // La clave sólo viaja si hay catálogo: contra la base anterior a la migración
+  // ese parámetro no existe y la RPC entera fallaría.
+  if (paqueteClave) args.p_paquete_clave = paqueteClave
+  const { data, error } = await supabase.rpc('admin_vender_paquetes', args)
   if (error) throw error
   return data
 }

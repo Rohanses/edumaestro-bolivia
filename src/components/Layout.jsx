@@ -8,6 +8,7 @@ import LegalFooter from './LegalFooter.jsx'
 import BotonesFlotantes from './BotonesFlotantes.jsx'
 import SaldoCreditos from './SaldoCreditos.jsx'
 import AvisoSaldoAgotado from './AvisoSaldoAgotado.jsx'
+import RecargaProvider from './RecargaProvider.jsx'
 
 // `movil: true` = va en la barra inferior del móvil (máx. 4 + el botón «Más»).
 // El resto se agrupa dentro de «Más» para que la barra no quede apretada.
@@ -65,9 +66,24 @@ const ITEMS = [
     ),
   },
   {
+    // La única página que puede cobrar no tenía entrada en el menú: se llegaba
+    // sólo tocando la píldora del saldo o cuando saltaba un aviso. Ocupa el
+    // lugar que tenía Tutoriales en la barra del móvil —los tutoriales siguen a
+    // un toque, dentro de «Más»— porque poder pagar pesa más que poder mirar.
+    to: '/suscripcion',
+    etiqueta: 'Créditos',
+    movil: true,
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z"
+      />
+    ),
+  },
+  {
     to: '/tutoriales',
     etiqueta: 'Tutoriales',
-    movil: true,
     icono: (
       <path
         strokeLinecap="round"
@@ -141,6 +157,10 @@ export default function Layout() {
   const secundarios = items.filter((i) => !i.movil)
 
   return (
+    // El modal de recarga vive aquí arriba a propósito: cualquier pantalla de
+    // dentro puede abrirlo con `useRecarga()` sin navegar a otro sitio, que es
+    // lo que hacía perder el hilo —y la compra— a mitad de un PDC.
+    <RecargaProvider>
     <div className="min-h-screen md:flex">
       {/* Sidebar escritorio */}
       <aside className="glass hidden md:flex md:flex-col md:w-60 md:shrink-0 border-y-0 border-l-0 p-4 sticky top-0 h-screen rounded-none">
@@ -239,5 +259,6 @@ export default function Layout() {
 
       <BotonesFlotantes />
     </div>
+    </RecargaProvider>
   )
 }

@@ -7,7 +7,7 @@ import AvisoSaldoAgotado from './AvisoSaldoAgotado.jsx'
 // piezas externas para poder mover ese saldo a mano.
 let perfil = { creditos: 3, plan: 'free', rol: 'docente' }
 vi.mock('../hooks/useAuth.js', () => ({ useAuth: () => ({ profile: perfil }) }))
-vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
+vi.mock('../hooks/recargaContext.js', () => ({ useRecarga: () => ({ abrirRecarga: () => {} }) }))
 vi.mock('../lib/analytics.js', () => ({ track: () => {} }))
 
 const conSaldo = (creditos) => {

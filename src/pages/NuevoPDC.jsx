@@ -10,6 +10,7 @@ import {
 import { formatoParaGuardar } from '../lib/formatoGuardado.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
+import { useRecarga } from '../hooks/recargaContext.js'
 import { usePDC } from '../hooks/usePDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { areaAFormato } from '../lib/pdcFormato.js'
@@ -161,6 +162,7 @@ export default function NuevoPDC() {
   const { savePDC, updatePDC, pdcs, fetchPDCs } = usePDC()
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
+  const { abrirRecarga } = useRecarga()
 
   // El borrador se lee UNA vez como estado inicial (inicializador perezoso):
   // sin efecto de restauración no hay parpadeo del formulario vacío ni
@@ -702,7 +704,7 @@ export default function NuevoPDC() {
       return false
     await refreshProfile() // refresca el saldo → el editor muestra el aviso
     toast('Te quedaste sin créditos. Recarga con QR para continuar.', 'error')
-    navigate('/suscripcion')
+    abrirRecarga('sin-creditos')
     return true
   }
 

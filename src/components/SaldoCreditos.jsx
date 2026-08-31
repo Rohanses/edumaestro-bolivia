@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { creditosDe, esIlimitado } from '../lib/planes.js'
+import { useRecarga } from '../hooks/recargaContext.js'
 
 /**
  * El saldo de créditos, con el color diciendo lo mismo que el número.
@@ -16,6 +16,7 @@ import { creditosDe, esIlimitado } from '../lib/planes.js'
 export default function SaldoCreditos({ profile, className = '' }) {
   const ilimitado = esIlimitado(profile)
   const creditos = creditosDe(profile)
+  const { abrirRecarga } = useRecarga()
 
   // «Pocos» son dos: alcanzan para un PDC de una o dos materias, pero no para
   // el siguiente. Es el momento de avisar, no cuando ya no queda nada.
@@ -28,8 +29,11 @@ export default function SaldoCreditos({ profile, className = '' }) {
   }[nivel]
 
   return (
-    <Link
-      to="/suscripcion"
+    // Abre la recarga ENCIMA de la pantalla en la que esté: tocar el saldo a
+    // mitad de un PDC no debe llevarse por delante el trabajo a medias.
+    <button
+      type="button"
+      onClick={() => abrirRecarga('saldo')}
       title={ilimitado ? 'Acceso ilimitado' : 'Mis créditos · toca para recargar'}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-80 ${estilos} ${className}`}
     >
@@ -44,6 +48,6 @@ export default function SaldoCreditos({ profile, className = '' }) {
           {nivel !== 'ok' && <span className="font-medium">· Recargar</span>}
         </>
       )}
-    </Link>
+    </button>
   )
 }

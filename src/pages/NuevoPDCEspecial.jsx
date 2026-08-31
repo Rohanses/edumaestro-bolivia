@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
+import { useRecarga } from '../hooks/recargaContext.js'
 import { usePDC } from '../hooks/usePDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import {
@@ -112,6 +113,7 @@ export default function NuevoPDCEspecial() {
   const { savePDC } = usePDC()
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
+  const { abrirRecarga } = useRecarga()
 
   // Borrador leído una vez como estado inicial (ver NuevoPDC.jsx): sin efecto
   // de restauración, sin parpadeo del formulario vacío.
@@ -342,7 +344,7 @@ export default function NuevoPDCEspecial() {
       return false
     await refreshProfile()
     toast('Te quedaste sin créditos. Recarga con QR para continuar.', 'error')
-    navigate('/suscripcion')
+    abrirRecarga('sin-creditos')
     return true
   }
 

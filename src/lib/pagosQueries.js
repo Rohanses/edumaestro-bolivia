@@ -28,21 +28,75 @@ export async function fetchConfigPago() {
   }
 }
 
-/** Último comprobante del docente (para mostrar el estado de su solicitud). */
-export async function fetchMiComprobante() {
+/**
+ * Los paquetes a la venta, del más chico al más grande.
+ *
+ * Si la migración del catálogo todavía no está aplicada, devuelve el paquete
+ * de siempre armado con el precio de `app_config`. El orden de despliegue del
+ * proyecto es frontend primero y migración después: sin este respaldo, entre
+ * una cosa y la otra la pantalla de recarga se quedaría sin nada que ofrecer.
+ */
+export async function fetchPaquetes(cfg) {
   await authReady
   const { data, error } = await supabase
-    .from('comprobantes_pago')
-    .select('id, meses, monto, estado, motivo_rechazo, created_at')
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
+    .from('cat_paquetes')
+    .select('clave, nombre, descripcion, creditos, precio, destacado')
+    .eq('activo', true)
+    .order('orden')
+  if (error || !data?.length) {
+    const precio = cfg?.precioMes || (await fetchConfigPago()).precioMes
+    return [
+      {
+        clave: null,
+        nombre: 'Recarga',
+        descripcion: '',
+        creditos: 20,
+        precio,
+        destacado: true,
+      },
+    ]
+  }
+  return data.map((p) => ({ ...p, precio: Number(p.precio) }))
+}
+
+/**
+ * Último comprobante del docente (para mostrar el estado de su solicitud).
+ *
+ * Pide primero las columnas del catálogo y reintenta sin ellas si la migración
+ * todavía no está aplicada: el frontend se despliega antes que la migración, y
+ * un `select` de una columna inexistente devuelve error y dejaría al maestro
+ * sin ver el estado de lo que acaba de pagar.
+ */
+export async function fetchMiComprobante() {
+  await authReady
+  const consulta = (columnas) =>
+    supabase
+      .from('comprobantes_pago')
+      .select(columnas)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+  let { data, error } = await consulta(
+    'id, meses, monto, estado, motivo_rechazo, created_at, creditos, paquete_clave',
+  )
+  if (error) {
+    ;({ data, error } = await consulta('id, meses, monto, estado, motivo_rechazo, created_at'))
+  }
   if (error) throw error
   return data
 }
 
-/** Sube la imagen del comprobante y crea la solicitud en estado 'pendiente'. */
-export async function subirComprobante({ file, meses, monto, nota }) {
+/**
+ * Sube la imagen del comprobante y crea la solicitud en estado 'pendiente'.
+ *
+ * `paqueteClave` viaja sólo como REFERENCIA de qué se compró: cuántos créditos
+ * valen y cuánto cuestan los decide el trigger `fijar_importe_comprobante` con
+ * el catálogo en la mano. El maestro inserta su propia fila (así es la RLS), y
+ * desde que los créditos se acreditan al instante, un `creditos` que viniera
+ * del cliente sería dinero regalado a quien supiera abrir la consola.
+ */
+export async function subirComprobante({ file, meses, monto, nota, paqueteClave }) {
   await authReady
   const {
     data: { user },
@@ -57,13 +111,19 @@ export async function subirComprobante({ file, meses, monto, nota }) {
     .upload(path, file, { upsert: false, contentType: file.type || undefined })
   if (upErr) throw upErr
 
-  const { error: insErr } = await supabase.from('comprobantes_pago').insert({
+  // `paquete_clave` sólo se manda cuando hay catálogo. Si la columna todavía no
+  // existe (frontend desplegado antes que la migración), incluirla haría
+  // fallar el INSERT entero y el maestro no podría recargar.
+  const fila = {
     user_id: user.id,
     imagen_path: path,
     meses,
     monto: monto || null,
     nota: nota || '',
     estado: 'pendiente',
-  })
+  }
+  if (paqueteClave) fila.paquete_clave = paqueteClave
+
+  const { error: insErr } = await supabase.from('comprobantes_pago').insert(fila)
   if (insErr) throw insErr
 }

@@ -47,7 +47,7 @@ const BENEFICIOS = [
 
 const ACTIVACION = [
   { n: 1, d: 'Crea tu cuenta gratis: recibes 2 créditos de regalo (2 PDC completos).' },
-  { n: 2, d: 'Cuando los uses, recarga 20 créditos pagando con QR desde tu app bancaria.' },
+  { n: 2, d: 'Cuando los uses, recarga desde Bs. 15 pagando con QR desde tu app bancaria.' },
   { n: 3, d: 'Cada crédito = 1 PDC con sus evaluaciones y cuadernillos gratis. Tu saldo no vence.' },
 ]
 
