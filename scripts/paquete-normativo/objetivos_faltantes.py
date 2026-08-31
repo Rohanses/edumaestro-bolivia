@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Redacta los objetivos de aprendizaje de las carreras de BTH que no tenían.
+"""Redacta los objetivos de aprendizaje de las carreras que no tenían.
 
 POR QUÉ HACE FALTA: sin objetivo de aprendizaje la aplicación NO deja descargar
 el PDC. Al cargar las 23 carreras que faltaban del documento oficial, un maestro
@@ -11,8 +11,10 @@ Es hermano de `objetivos_aprendizaje.py` y comparte con él el banco de VALORES
 los 207 nuevos suenen igual que los 126 que ya existían. La diferencia es que
 aquél REESCRIBE objetivos existentes y éste INSERTA los que faltan.
 
-    python scripts/paquete-normativo/objetivos_bth_faltantes.py
+    python scripts/paquete-normativo/objetivos_faltantes.py BTH
+    python scripts/paquete-normativo/objetivos_faltantes.py CEA
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -22,17 +24,22 @@ sys.path.insert(0, str(AQUI.parent / 'contenidos-oficiales'))
 from cargar import consultar  # noqa: E402
 from objetivos_aprendizaje import NOTAS, q, redactar  # noqa: E402
 
-SALIDA = AQUI.parents[1] / 'supabase' / 'migrations' / '2026-08-30-bth-objetivos-carreras-restantes.sql'
+MIGRACIONES = AQUI.parents[1] / 'supabase' / 'migrations'
 
 
 def main():
-    ok, texto = consultar("""
+    ap = argparse.ArgumentParser()
+    ap.add_argument('nivel', choices=['BTH', 'CEA'])
+    nivel = ap.parse_args().nivel
+    salida = MIGRACIONES / f'2026-08-30-{nivel.lower()}-objetivos-carreras-restantes.sql'
+
+    ok, texto = consultar(f"""
         SELECT c.area, c.grado, c.trimestre,
                json_agg(c.titulo ORDER BY c.semana_sugerida, c.titulo) AS modulos
           FROM public.cat_contenidos c
-         WHERE c.nivel = 'BTH'
+         WHERE c.nivel = '{nivel}'
            AND NOT EXISTS (SELECT 1 FROM public.cat_objetivos_aprendizaje o
-                            WHERE o.nivel = 'BTH' AND o.area = c.area)
+                            WHERE o.nivel = '{nivel}' AND o.area = c.area)
          GROUP BY c.area, c.grado, c.trimestre
          ORDER BY c.area, c.grado, c.trimestre""")
     if not ok:
@@ -45,14 +52,14 @@ def main():
         except KeyError:
             sin_criterio.add(f['area'])
             continue
-        valores.append(f"  ('BTH', {q(f['area'])}, {q(f['grado'])}, "
+        valores.append(f"  ({q(nivel)}, {q(f['area'])}, {q(f['grado'])}, "
                        f"{f['trimestre']}, {q(frase)}, {q(NOTAS)})")
 
     if sin_criterio:
         raise SystemExit(f'sin VALORES/MEDIOS definidos: {sorted(sin_criterio)}')
 
     cuerpo = ',\n'.join(valores)
-    SALIDA.write_text(f"""-- Objetivos de aprendizaje de las 23 carreras de BTH recién cargadas.
+    salida.write_text(f"""-- Objetivos de aprendizaje de las 23 carreras de BTH recién cargadas.
 --
 -- Sin objetivo de aprendizaje la aplicación NO deja descargar el PDC: un maestro
 -- de Turismo y Hotelería podía armar su plan entero y toparse con un muro justo
@@ -77,7 +84,7 @@ WHERE NOT EXISTS (
      AND o.trimestre = v.trimestre);
 """, encoding='utf-8')
 
-    print(f'{SALIDA.name}: {len(valores)} objetivos')
+    print(f'{salida.name}: {len(valores)} objetivos')
     for v in valores[:2]:
         print('\n ', v.split("', '")[-1][:150])
 

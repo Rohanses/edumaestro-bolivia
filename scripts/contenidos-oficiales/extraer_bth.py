@@ -54,7 +54,9 @@ RE_ANIO = re.compile(
 ANIOS = {'4TO': '4°', 'CUARTO': '4°', '5TO': '5°', 'QUINTO': '5°',
          '6TO': '6°', 'SEXTO': '6°'}
 
-RE_SUBINCISO = re.compile(r'^\d+(\.\d+)*\.?\s+\S')
+# El punto es OBLIGATORIO: sin él, «6 AÑOS» del título «CRECIMIENTO DEL NIÑO
+# HASTA LOS 6 AÑOS» se leía como un contenido numerado y partía el título.
+RE_SUBINCISO = re.compile(r'^\d+(\.\d+)*\.\s+\S')
 # «MÓDULO» seguido de su número, con dos puntos opcionales —el documento escribe
 # «MÓDULO: 9» una sola vez, en Agropecuaria, y sin admitirlos ese módulo se
 # perdía—. La palabra suelta no sirve para reconocer la gramática: «MÓDULO DE

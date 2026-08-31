@@ -19,10 +19,22 @@ describe('CEA tiene dos rutas y no se mezclan', () => {
     expect(gradosDe('CEA')).toEqual(ETAPAS_CEA_TECNICA)
   })
 
-  it('las dos rutas están en el selector de áreas', () => {
+  it('las dos rutas están en el selector: 20 carreras técnicas y 4 humanísticas', () => {
+    // Eran tres técnicas hasta que se leyó entero el documento oficial: los
+    // Planes y Programas de Educación Técnica EPJA 2023 desarrollan 20. Un
+    // maestro de Parvularia o de Medicina Tradicional no encontraba la suya.
     expect(AREAS_POR_NIVEL.CEA).toContain('Gastronomía')
+    expect(AREAS_POR_NIVEL.CEA).toContain('Parvularia')
+    expect(AREAS_POR_NIVEL.CEA).toContain('Medicina Tradicional')
     expect(AREAS_POR_NIVEL.CEA).toContain('Ciencias Naturales')
-    expect(AREAS_POR_NIVEL.CEA).toHaveLength(7)
+    expect(AREAS_POR_NIVEL.CEA).toHaveLength(24)
+  })
+
+  it('las carreras técnicas nuevas van por semestres, no por años', () => {
+    // El riesgo al sumarlas: que cayeran por descarte en la ruta humanística.
+    for (const carrera of ['Parvularia', 'Turismo', 'Medicina Tradicional']) {
+      expect(gradosDe('CEA', carrera)).toEqual(ETAPAS_CEA_TECNICA)
+    }
   })
 
   it('a los demás niveles el área les da igual', () => {

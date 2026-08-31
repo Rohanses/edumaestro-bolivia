@@ -195,10 +195,35 @@ export const AREAS_POR_NIVEL = {
     'Veterinaria y Zootecnia',
     'Viticultura y Enología',
   ],
-  // Las carreras técnicas de CEA que hay cargadas. Las áreas humanísticas de
-  // EPJA (Comunicación y Lenguajes, Matemática, Ciencias Naturales y Sociales)
-  // todavía no están en el catálogo.
-  CEA: ['Gastronomía', 'Mecánica Automotriz', 'Contaduría General', ...AREAS_CEA_HUMANISTICA],
+  // Las 20 carreras técnicas que desarrollan los Planes y Programas de Educación
+  // Técnica EPJA 2023, más las cuatro áreas humanísticas. Eran tres técnicas
+  // hasta que se leyó el documento oficial entero.
+  //
+  // Las técnicas van por semestres y las humanísticas por años: cuál corresponde
+  // lo decide `gradosDe(nivel, area)`, no el nivel.
+  CEA: [
+    'Agropecuaria',
+    'Belleza Integral',
+    'Construcción Civil',
+    'Contaduría General',
+    'Electricidad Industrial',
+    'Electromecánica',
+    'Electrónica',
+    'Entrenador de Prácticas Deportivas',
+    'Fruticultura',
+    'Gastronomía',
+    'Mecánica Automotriz',
+    'Mecánica Industrial',
+    'Medicina Tradicional',
+    'Parvularia',
+    'Secretariado Ejecutivo',
+    'Sistemas Informáticos',
+    'Tecnología de la Información Digital',
+    'Textil y Confección',
+    'Turismo',
+    'Viticultura y Enología',
+    ...AREAS_CEA_HUMANISTICA,
+  ],
 }
 
 export const OBJETIVOS_HOLISTICOS = {
