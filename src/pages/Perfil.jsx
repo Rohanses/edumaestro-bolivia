@@ -19,7 +19,12 @@ export default function Perfil() {
   const { user, profile, signOut, eliminarCuenta, refreshProfile, updatePassword } = useAuth()
   const { iniciar } = useTour()
   const { toast, confirmar } = useToast()
-  const [form, setForm] = useState({ nombre_completo: '', distrito: '', unidad_educativa: '' })
+  const [form, setForm] = useState({
+    nombre_completo: '',
+    telefono: '',
+    distrito: '',
+    unidad_educativa: '',
+  })
   const [guardando, setGuardando] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const [pass, setPass] = useState({ nueva: '', repetir: '' })
@@ -76,6 +81,7 @@ export default function Perfil() {
     if (profile) {
       setForm({
         nombre_completo: profile.nombre_completo || '',
+        telefono: profile.telefono || '',
         distrito: profile.distrito || '',
         unidad_educativa: profile.unidad_educativa || '',
       })
@@ -130,6 +136,17 @@ export default function Perfil() {
             required
             value={form.nombre_completo}
             onChange={onChange}
+          />
+          {/* Opcional, y con el para qué al lado: pedir un teléfono sin decir
+              para qué sirve es la forma más rápida de que nadie lo ponga. */}
+          <Input
+            label="Celular (opcional)"
+            name="telefono"
+            type="tel"
+            inputMode="tel"
+            value={form.telefono}
+            onChange={onChange}
+            helper="Para avisarte cuando se acredite tu recarga y poder ayudarte por WhatsApp."
           />
           <Input label="Distrito" name="distrito" value={form.distrito} onChange={onChange} />
           <Input
