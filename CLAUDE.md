@@ -67,8 +67,11 @@ nunca es `index-*.js`: el código va repartido (`NuevoPDC-*.js`, `docxGenerator*
 
 **El deploy no se dispara con el push:** espera a que el workflow CI termine en verde
 (`workflow_run`). Si CI pasa y el deploy no aparece, lánzalo a mano —admite
-`workflow_dispatch`—. Ya falló dos veces por causas ajenas: un 429 de GitHub al descargar la
-acción de FTP, y un encadenado que no se disparó.
+`workflow_dispatch`—. Ya falló por causas ajenas: un 429 de GitHub al descargar la acción de
+FTP, un encadenado que no se disparó, y **cuatro veces el control socket del FTP de
+Hostinger**, que corta la conexión antes de subir nada. Esto último ya no debería obligar a
+relanzar: el paso de FTP espera hasta dos minutos y reintenta tres veces (2026-08-30). Si aun
+así falla, no es el socket y hay que mirar el log.
 
 ## Estado y pendientes
 
