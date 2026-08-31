@@ -29,11 +29,14 @@ const BENEFICIOS = [
 const PASOS_PAGO = [
   { n: 1, texto: 'Escanea el QR con tu app bancaria y paga los paquetes que quieras.' },
   { n: 2, texto: 'Sube aquí la foto del comprobante (o envíala por WhatsApp).' },
-  { n: 3, texto: 'Verificamos el pago y sumamos los créditos a tu saldo. Te avisamos.' },
+  { n: 3, texto: 'Tus créditos entran al instante. Verificamos el pago después.' },
 ]
 
 const ESTADO_BADGE = {
-  pendiente: { variant: 'amber', texto: 'En revisión' },
+  // «Pendiente» es el estado del comprobante, no el del saldo: los créditos ya
+  // están puestos. Decirle «en revisión» al maestro le haría pensar que todavía
+  // no puede usarlos, que es justo lo que se quería quitar de en medio.
+  pendiente: { variant: 'green', texto: 'Créditos acreditados' },
   aprobado: { variant: 'green', texto: 'Aprobado' },
   rechazado: { variant: 'gray', texto: 'Rechazado' },
 }
@@ -43,7 +46,7 @@ const TEXTAREA_CLS =
   'placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
 
 export default function Suscripcion() {
-  const { profile } = useAuth()
+  const { profile, refreshProfile } = useAuth()
   const { toast } = useToast()
   const idBase = useId()
   const [cfg, setCfg] = useState(null)
@@ -112,14 +115,25 @@ export default function Suscripcion() {
     setError('')
     setEnviando(true)
     try {
+      const saldoAntes = creditosDe(profile)
       await subirComprobante({
         file,
         meses: nPaquetes, // el campo histórico `meses` hoy significa PAQUETES
         monto: cfg ? cfg.precioMes * nPaquetes : null,
         nota,
       })
-      toast('✅ Comprobante enviado. Sumaremos tus créditos apenas verifiquemos el pago.')
-      track('recarga_enviada', { paquetes: nPaquetes })
+      // Los créditos entran al subir el comprobante, no al aprobarlo. Pero no
+      // SIEMPRE: quien ya tiene otro pendiente, o tuvo uno anulado, pasa por la
+      // revisión de antes. Así que se mira el saldo de verdad en vez de
+      // prometer algo que en esos casos no ocurriría.
+      const perfil = await refreshProfile()
+      const sumados = creditosDe(perfil) - saldoAntes
+      toast(
+        sumados > 0
+          ? `✅ ¡Listo! Ya tienes ${sumados} créditos en tu saldo. Puedes seguir ahora mismo.`
+          : '✅ Comprobante enviado. Sumaremos tus créditos apenas verifiquemos el pago.',
+      )
+      track('recarga_enviada', { paquetes: nPaquetes, acreditado: sumados > 0 })
       setFile(null)
       setNota('')
       cargarComprobante()
@@ -369,8 +383,8 @@ export default function Suscripcion() {
 
             {enRevision ? (
               <p className="text-sm text-slate-500">
-                Tu comprobante está en revisión. Sumaremos tus créditos apenas verifiquemos el
-                pago.
+                Ya tienes tus créditos en el saldo y puedes seguir generando. Nos queda
+                verificar el pago con el banco; si hubiera algo raro te escribimos.
               </p>
             ) : (
               <form onSubmit={enviar} className="space-y-3">
