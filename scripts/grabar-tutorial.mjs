@@ -20,6 +20,11 @@ const SALIDA = process.argv[2] || AQUI
 const DESCARGAS = path.join(SALIDA, 'descargas')
 mkdirSync(DESCARGAS, { recursive: true })
 
+// Esta cuenta NO EXISTE hasta que el script la crea, unas líneas más abajo: el
+// correo lleva la marca de tiempo y se registra en el momento. La contraseña de
+// aquí no abre nada de nadie, es la que se le pone a una cuenta desechable que
+// luego se borra. No es un secreto y no hay que sacarla del código —confundirla
+// con una credencial real ya hizo perder tiempo una vez—.
 const EMAIL = `tutorial-demo-${Date.now()}@pdcfaster.com`
 const PASSWORD = 'TutorialDemo2026!'
 const TEMAS = ['Números naturales hasta cuatro cifras', 'Adición y sustracción']

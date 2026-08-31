@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
+import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
 
 // ── Avisar ANTES de cobrar, y que el historial siga al maestro ──
 //
@@ -12,8 +13,8 @@ import JSZip from 'jszip'
 //     cobrar de nuevo. Antes se guardaba una sola vez y para siempre: el maestro
 //     corregía, re-descargaba el .docx corregido, y en su historial seguía la
 //     primera versión —que es la que podía volver a bajar y llevar firmada—.
-const EMAIL = process.env.E2E_EMAIL || 'e2e.playwright@pdcfaster.com'
-const PASSWORD = process.env.E2E_PASSWORD || 'E2e!PdcFast-2026-kX9m'
+// Credenciales: `e2e/credenciales.js`. NO se escriben aquí (ver ese archivo).
+exigirCredenciales()
 const DESTINO = 'test-results/historial-actualizado.docx'
 
 test('avisa antes de cobrar y el historial recoge las correcciones', async ({ page }) => {

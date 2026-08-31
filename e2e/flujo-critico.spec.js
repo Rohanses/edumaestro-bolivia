@@ -1,12 +1,11 @@
 import { test, expect } from '@playwright/test'
+import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
 
 // ── Flujo crítico: login → crear PDC → guardar → descargar Word → eliminar ──
 //
-// Cuenta de pruebas DEDICADA (plan pro, sin datos reales; email confirmado de
-// fábrica). Las credenciales pueden venir por env para el CI; el default deja
-// correr el test localmente sin configuración. Ver e2e/README.md.
-const EMAIL = process.env.E2E_EMAIL || 'e2e.playwright@pdcfaster.com'
-const PASSWORD = process.env.E2E_PASSWORD || 'E2e!PdcFast-2026-kX9m'
+// Cuenta de pruebas DEDICADA (sin datos reales, email confirmado de fábrica).
+// Las credenciales viven en `e2e/credenciales.js` y NO en el repositorio.
+exigirCredenciales()
 
 async function login(page) {
   await page.goto('/login')

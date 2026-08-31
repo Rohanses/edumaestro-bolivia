@@ -152,8 +152,9 @@ falla ahí, no es cosa de Supabase):
 > `npm run test:e2e` usa el mismo Chromium, así que dentro del contenedor necesita los mismos
 > ajustes. En tu máquina y en GitHub Actions no hay proxy: corre tal cual.
 
-**Cuenta de pruebas** (ya existe, plan pro hasta 2099): `e2e.playwright@pdcfaster.com` /
-`E2e!PdcFast-2026-kX9m` — ver [`e2e/README.md`](../e2e/README.md).
+**Cuenta de pruebas** (ya existe, plan pro hasta 2099): `e2e.playwright@pdcfaster.com`. La
+contraseña **no está en el repositorio**: sale de `E2E_PASSWORD` —secret del repositorio en
+CI, `.env.local` en tu máquina—. Cómo configurarla, en [`e2e/README.md`](../e2e/README.md).
 
 ## 5. ⭐ Flujo de trabajo para hacer cambios
 **Este es el día a día.** Modificar la app y publicarla:
