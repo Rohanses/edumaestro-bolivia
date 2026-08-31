@@ -3,11 +3,11 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
 import SelectorTema from './SelectorTema.jsx'
-import Badge from './ui/Badge.jsx'
 import { Avatar } from './FotoPerfil.jsx'
 import LegalFooter from './LegalFooter.jsx'
 import BotonesFlotantes from './BotonesFlotantes.jsx'
-import { creditosDe, esIlimitado } from '../lib/planes.js'
+import SaldoCreditos from './SaldoCreditos.jsx'
+import AvisoSaldoAgotado from './AvisoSaldoAgotado.jsx'
 
 // `movil: true` = va en la barra inferior del móvil (máx. 4 + el botón «Más»).
 // El resto se agrupa dentro de «Más» para que la barra no quede apretada.
@@ -135,8 +135,6 @@ function ItemNav({ item, vertical, onNavegar }) {
 export default function Layout() {
   const { profile } = useAuth()
   const [masAbierto, setMasAbierto] = useState(false)
-  const ilimitado = esIlimitado(profile)
-  const creditos = creditosDe(profile)
   const items = profile?.rol === 'admin' ? [...ITEMS, ADMIN_ITEM] : ITEMS
   // Móvil: 4 accesos principales en la barra + el resto dentro de «Más».
   const principales = items.filter((i) => i.movil)
@@ -165,16 +163,18 @@ export default function Layout() {
               {profile?.nombre_completo || 'Docente'}
             </p>
           </Link>
-          <Link to="/suscripcion" title="Mis créditos" className="inline-block">
-            <Badge variant={ilimitado ? 'green' : creditos > 0 ? 'amber' : 'gray'} className="mt-1">
-              {ilimitado ? 'Ilimitado' : `⚡ ${creditos} crédito${creditos === 1 ? '' : 's'}`}
-            </Badge>
-          </Link>
+          <SaldoCreditos profile={profile} className="mt-1" />
         </div>
       </aside>
 
       {/* Contenido */}
       <main className="flex-1 pb-20 md:pb-8">
+        {/* En móvil la barra lateral no existe (`hidden md:flex`), así que el
+            saldo no se veía en ninguna parte y el maestro sólo se enteraba al
+            chocar con el muro. Esta tira lo pone siempre a la vista. */}
+        <div className="sticky top-0 z-20 flex justify-end border-b border-border bg-card/80 px-4 py-2 backdrop-blur md:hidden">
+          <SaldoCreditos profile={profile} />
+        </div>
         <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
           <Outlet />
           <LegalFooter className="mt-10 mb-2" />
@@ -232,6 +232,10 @@ export default function Layout() {
           </button>
         )}
       </nav>
+
+      {/* Avisa en el momento en que se agota el saldo, venga el gasto del flujo
+          que venga. */}
+      <AvisoSaldoAgotado />
 
       <BotonesFlotantes />
     </div>
