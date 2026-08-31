@@ -35,9 +35,10 @@ FAMILIA = {
                'Carpintería en Madera y Metal'],
     'laboratorio': ['Química Industrial', 'Transformación de Alimentos'],
     'cocina': ['Gastronomía'],
-    'computo': ['Sistemas Informáticos', 'Robótica', 'Electrónica', 'Electricidad Industrial'],
+    'computo': ['Sistemas Informáticos', 'Robótica', 'Electrónica', 'Electricidad Industrial',
+                'Tecnología de la Información Digital'],
     'obra': ['Construcción Civil'],
-    'textil': ['Textiles y Confecciones', 'Tejidos y Telares'],
+    'textil': ['Textiles y Confecciones', 'Tejidos y Telares', 'Textil y Confección'],
     'contable': ['Contaduría General', 'Administración de Empresas', 'Mercadotecnia',
                  'Secretariado Ejecutivo'],
     'humanistica': ['Comunicación y Lenguajes', 'Matemática', 'Ciencias Naturales',
@@ -46,13 +47,17 @@ FAMILIA = {
     # Ninguna de las ocho anteriores les servía: un viñedo no es un taller, y un
     # ensayo de danza no es un aula de cómputo.
     'campo': ['Agropecuaria', 'Agroecología', 'Veterinaria y Zootecnia',
-              'Viticultura y Enología', 'Gestión Ambiental'],
+              'Viticultura y Enología', 'Gestión Ambiental', 'Fruticultura'],
     'escenica': ['Teatro', 'Danza Folklórica', 'Canto', 'Instrumento Musical: Cuerda',
                  'Instrumento Musical: Percusión', 'Instrumento Musical: Viento'],
     'arte': ['Arte y Artesanía', 'Cerámica y Alfarería'],
     'medios': ['Diseño Gráfico', 'Comunicación'],
     'salud': ['Salud y Primeros Auxilios'],
-    'servicio': ['Turismo y Hotelería', 'Belleza Integral'],
+    # Propias de EPJA: ninguna de las anteriores les sirve.
+    'infancia': ['Parvularia'],
+    'ancestral': ['Medicina Tradicional'],
+    'deporte': ['Entrenador de Prácticas Deportivas'],
+    'servicio': ['Turismo y Hotelería', 'Belleza Integral', 'Turismo'],
     'lengua': ['Traductor e Intérprete de Lengua Extranjera: Inglés'],
 }
 
@@ -389,6 +394,72 @@ MOMENTOS = {
             'Armamos nuestro glosario del trimestre con los términos del rubro y su uso en contexto.',
         ],
     },
+    'infancia': {
+        'Práctica': [
+            'Observamos a niñas y niños en su actividad —en el aula, en el juego, en la casa— con la guía del contenido de la semana, y registramos lo que vemos sin adelantar conclusiones.',
+            'Preparamos y aplicamos una actividad para el grupo de edad que nos toca, cuidando el tiempo de atención y el material que ponemos a su alcance.',
+            'Repetimos la actividad con otro grupo y anotamos qué cambió: qué funcionó, qué hubo que ajustar y por qué.',
+        ],
+        'Teoría': [
+            'Estudiamos qué dice la teoría sobre lo que observamos: en qué etapa está el niño, qué se espera a esa edad y qué señala un retraso.',
+            'Contrastamos lo aprendido con la crianza de nuestras familias y comunidades, y anotamos qué coincide y qué no.',
+            'Revisamos los derechos de la niñez que amparan lo que hacemos en {area} y qué obligaciones nos crean.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos al observar, cómo lo aprendimos —qué nos mostró el niño que no decía el libro— y para qué sirve mirar con esa atención.',
+            'Evaluamos qué aprendimos al conducir la actividad, cómo sostuvimos la paciencia y para qué le sirve al niño que confía en nosotros.',
+            'Evaluamos qué aprendimos sobre el respeto a los tiempos de cada niño, cómo lo pusimos en práctica y para qué importa en sus primeros años.',
+        ],
+        'Producción': [
+            'Entregamos el registro de observación del trimestre con lo visto y nuestra interpretación fundamentada.',
+            'Elaboramos la planificación de una actividad completa, con objetivo, material, tiempos y forma de evaluarla.',
+            'Preparamos un material didáctico propio con recursos de nuestro entorno y lo probamos con el grupo.',
+        ],
+    },
+    'ancestral': {
+        'Práctica': [
+            'Trabajamos con las plantas y los preparados del contenido de la semana: los reconocemos, los recolectamos con respeto y los procesamos como enseña el oficio.',
+            'Visitamos a médicos tradicionales o a personas mayores de nuestra comunidad y recogemos, con su permiso, lo que saben del tema de la semana.',
+            'Repetimos la preparación cuidando la proporción, la limpieza y el momento adecuado, y registramos cada paso.',
+        ],
+        'Teoría': [
+            'Estudiamos el fundamento de lo trabajado: qué contiene la planta, para qué se usa, en qué casos no debe usarse.',
+            'Ponemos en diálogo el saber ancestral y el conocimiento académico sobre el mismo problema de salud, sin subordinar uno al otro.',
+            'Revisamos qué protege la norma boliviana sobre {area} y sobre los saberes de las naciones y pueblos indígena originarios.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos esta semana, cómo lo aprendimos —qué nos enseñó quien lleva toda la vida haciéndolo— y para qué le sirve a la salud de nuestra comunidad.',
+            'Evaluamos qué aprendimos sobre el uso responsable de las plantas, cómo cuidamos de dónde salen y para qué importa que no se agoten.',
+            'Evaluamos qué aprendimos sobre el respeto a quien nos consulta, cómo lo sostuvimos y para qué es parte del tratamiento y no un añadido.',
+        ],
+        'Producción': [
+            'Entregamos la ficha de las plantas o preparados trabajados: nombre en nuestra lengua y en castellano, uso, preparación y advertencias.',
+            'Elaboramos un herbario o muestrario del trimestre con lo recolectado y su información.',
+            'Presentamos a la comunidad lo aprendido, devolviendo el saber a quienes nos lo compartieron.',
+        ],
+    },
+    'deporte': {
+        'Práctica': [
+            'Conducimos una sesión con el contenido de la semana: calentamiento, parte central y vuelta a la calma, cuidando la carga que damos a cada persona.',
+            'Observamos a los deportistas en la ejecución del gesto técnico y anotamos qué corregir en cada uno, sin generalizar.',
+            'Repetimos la sesión ajustando lo que no funcionó, y comparamos cómo respondió el grupo la segunda vez.',
+        ],
+        'Teoría': [
+            'Estudiamos el fundamento de lo que entrenamos: qué sistema del cuerpo trabaja, cómo se progresa la carga y cuándo hay que parar.',
+            'Analizamos el reglamento y los principios del juego limpio que rigen la disciplina.',
+            'Revisamos las lesiones más frecuentes en {area} y cómo prevenirlas desde la planificación de la sesión.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos al conducir la sesión, cómo lo aprendimos —qué nos dijo la respuesta del grupo— y para qué sirve cuando entrenamos a gente de nuestra comunidad.',
+            'Evaluamos qué aprendimos al corregir, cómo lo dijimos para que el deportista lo reciba y para qué importa la forma de decirlo.',
+            'Evaluamos qué aprendimos sobre el cuidado del cuerpo ajeno, cómo dosificamos la carga y para qué importa no forzar.',
+        ],
+        'Producción': [
+            'Entregamos la planificación de la sesión con objetivos, tareas, tiempos y criterios de progresión.',
+            'Elaboramos la ficha de seguimiento de los deportistas del trimestre con sus avances.',
+            'Organizamos una actividad deportiva abierta a la comunidad y evaluamos cómo salió.',
+        ],
+    },
 }
 
 # ── Criterios por familia: SER 2 · SABER 3 · HACER 3 ─────────────────────────
@@ -544,6 +615,36 @@ CRITERIOS = {
                   'Traduce resolviendo lo que no tiene equivalente directo',
                   'Entrega su producción escrita revisada'],
     },
+    'infancia': {
+        'SER': ['Asume con paciencia y respeto el ritmo propio de cada niño',
+                'Manifiesta responsabilidad en el cuidado de quienes están a su cargo'],
+        'SABER': ['Explica la etapa de desarrollo en que se encuentra el niño',
+                  'Interpreta lo observado sin adelantar conclusiones',
+                  'Reconoce los derechos de la niñez que amparan su trabajo'],
+        'HACER': ['Planifica y conduce la actividad con material y tiempos adecuados a la edad',
+                  'Registra la observación de forma clara y fundamentada',
+                  'Elabora material didáctico con recursos de su entorno'],
+    },
+    'ancestral': {
+        'SER': ['Asume el respeto por los saberes de los médicos tradicionales y sus comunidades',
+                'Manifiesta cuidado con la persona que le consulta y con lo que le comparte'],
+        'SABER': ['Explica el uso, la preparación y las advertencias de lo que trabaja',
+                  'Interpreta el saber ancestral y el académico sin subordinar uno al otro',
+                  'Reconoce lo que la norma protege sobre los saberes de los pueblos'],
+        'HACER': ['Recolecta y procesa cuidando la proporción, la limpieza y el momento',
+                  'Registra en ficha lo trabajado, con su nombre en la lengua propia',
+                  'Devuelve a la comunidad el saber que ella le compartió'],
+    },
+    'deporte': {
+        'SER': ['Asume el cuidado del cuerpo de quienes entrena',
+                'Manifiesta el juego limpio dentro y fuera de la competencia'],
+        'SABER': ['Explica qué trabaja cada tarea y cómo se progresa la carga',
+                  'Interpreta la respuesta del deportista para ajustar la sesión',
+                  'Reconoce el reglamento y las lesiones frecuentes de la disciplina'],
+        'HACER': ['Conduce la sesión completa dosificando el esfuerzo',
+                  'Corrige el gesto técnico de forma individual y respetuosa',
+                  'Entrega la planificación y el seguimiento de sus deportistas'],
+    },
 }
 
 
@@ -552,6 +653,31 @@ CRITERIOS = {
 # `fetchMaterialesArea` EXCLUYE el tipo «texto» a propósito: la columna Recursos
 # del PDC lista lo que se usa en la mano, no bibliografía. Por eso aquí no hay
 # ningún 'texto'.
+# Sólo para CEA: en EPJA la evaluación lleva las CUATRO dimensiones —DECIDIR
+# tiene 10 puntos propios (RM 0183/2024, art. 13)—, mientras que en Educación
+# Regular DECIDIR no lleva criterio en el PDC y va a la autoevaluación
+# (Art. 31.4). Generarlo para BTH sería un error normativo, no un extra.
+DECIDIR = {
+    'taller': 'Decide qué intervención corresponde y la informa con honestidad, asumiendo lo que implica',
+    'laboratorio': 'Decide a partir de los datos obtenidos y asume la responsabilidad de lo que informa',
+    'cocina': 'Toma decisiones sobre insumos, porciones y precios pensando en la salud de quien come',
+    'computo': 'Decide qué solución conviene al usuario y asume el cuidado de la información que maneja',
+    'obra': 'Decide el procedimiento constructivo asumiendo la seguridad de quienes habitarán la obra',
+    'textil': 'Decide materiales y acabados asumiendo el costo justo de su trabajo',
+    'contable': 'Decide cómo organizar y presentar la información asumiendo su veracidad',
+    'campo': 'Decide cuándo y cómo intervenir en el cultivo o el animal, asumiendo el cuidado de lo vivo',
+    'escenica': 'Decide cómo interpretar asumiendo el compromiso con el grupo y con lo que representa',
+    'arte': 'Decide materiales y acabados asumiendo el valor del oficio que hereda',
+    'medios': 'Decide qué publica y cómo, asumiendo la responsabilidad de su efecto',
+    'salud': 'Decide el orden de la atención y cuándo derivar, asumiendo el límite de su competencia',
+    'servicio': 'Decide cómo resolver la situación del cliente asumiendo el buen nombre de su comunidad',
+    'lengua': 'Decide el registro y la traducción adecuados asumiendo la fidelidad al sentido',
+    'infancia': 'Decide la actividad adecuada a cada niño asumiendo la responsabilidad de su cuidado',
+    'ancestral': 'Decide qué preparado corresponde y cuándo derivar, asumiendo el respeto por el saber recibido',
+    'deporte': 'Decide la carga de cada sesión asumiendo el cuidado del cuerpo de quienes entrena',
+    'humanistica': 'Decide cómo usar lo aprendido en su vida y en su trabajo, y asume esa decisión',
+}
+
 RECURSOS = {
     'taller': [
         ('material', 'Juego de herramientas del taller'),
@@ -658,6 +784,27 @@ RECURSOS = {
         ('material', 'Glosario del estudiante'),
         ('digital', 'Registros de intervenciones orales del curso'),
     ],
+    'infancia': [
+        ('material', 'Aula o ambiente acondicionado para la primera infancia'),
+        ('material', 'Material didáctico y de psicomotricidad'),
+        ('material', 'Ficha de observación y registro del estudiante'),
+        ('digital', 'Normativa de derechos de la niñez'),
+        ('material', 'Recursos del entorno para elaborar material propio'),
+    ],
+    'ancestral': [
+        ('material', 'Plantas medicinales de la región y material de herborización'),
+        ('material', 'Utensilios para la preparación de productos naturales'),
+        ('material', 'Ficha de registro y herbario del estudiante'),
+        ('digital', 'Normativa sobre medicina tradicional y saberes de los pueblos'),
+        ('material', 'Acompañamiento de médicos tradicionales de la comunidad'),
+    ],
+    'deporte': [
+        ('material', 'Espacio deportivo e implementos de la disciplina'),
+        ('material', 'Material de medición: cronómetro, conos, cinta'),
+        ('material', 'Botiquín para atención inmediata'),
+        ('digital', 'Reglamento vigente de la disciplina'),
+        ('material', 'Ficha de planificación y seguimiento de deportistas'),
+    ],
 }
 
 def q(v):
@@ -694,6 +841,12 @@ def main():
             for c in lista:
                 criterios.append(
                     f"  ({q(fila['nivel'])}, {q(fila['area'])}, {q(dim)}, {q(c)}, {q(NOTAS)})")
+        # DECIDIR sólo en CEA: en EPJA tiene 10 puntos propios (RM 0183/2024,
+        # art. 13) y en Educación Regular no lleva criterio en el PDC (Art. 31.4).
+        if fila['nivel'] == 'CEA':
+            criterios.append(
+                f"  ({q(fila['nivel'])}, {q(fila['area'])}, 'DECIDIR', "
+                f"{q(DECIDIR[fam])}, {q(NOTAS)})")
 
     cuerpo_m = ',\n'.join(momentos)
     cuerpo_c = ',\n'.join(criterios)

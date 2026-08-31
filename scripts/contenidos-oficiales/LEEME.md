@@ -160,3 +160,30 @@ desglose. Lo que trajo de nuevo:
 Las cinco carreras del primer formato son verificables contra el propio PDF: contar las
 apariciones de «MÓDULO n» en su rango de páginas debe dar exactamente el número de filas
 extraídas (18, 16, 15, 15 y 14). Y ningún módulo puede quedar sin desglose.
+
+## El PDF de Técnica EPJA (`extraer_cea.py`)
+
+Hermano del de BTH —comparte gramática y casi todas las trampas—, con una tabla de **cuatro
+columnas** que son los cuatro semestres, y que coinciden exactamente con las cuatro etapas
+que ya usa la aplicación: Técnico Básico · Auxiliar · Medio I · Medio II. Lo propio de éste:
+
+- **Hay DOS tablas por carrera y sólo sirve la segunda.** La sección 4 es la malla curricular
+  (módulos con su carga horaria) y la 5 son los contenidos mínimos, que es la que trae el
+  desglose. Leerlas juntas pega el nombre de la malla al del contenido y parte los títulos.
+- **La sección se reconoce por su NÚMERO y su posición, no por su texto.** En Fruticultura el
+  documento titula la sección 5 «5. ORGANIZACIÓN CURRICULAR», repitiendo por error el título
+  de la 4; buscando «CONTENIDOS MÍNIMOS» esa carrera salía con cero módulos.
+- **Los cortes de columna se anclan a los canónicos, no se toman los tres primeros bordes.**
+  La tabla dibuja también bordes internos de celda —en Parvularia hay uno en x=192— y
+  quedarse con ésos partía la primera columna en dos: el título salía desordenado y su
+  «MÓDULO I» se perdía. Se busca el borde real más cercano a cada corte canónico.
+- **El punto del subinciso es obligatorio.** Sin exigirlo, «6 AÑOS» del título «CRECIMIENTO
+  DEL NIÑO HASTA LOS 6 AÑOS» se leía como contenido numerado y cortaba el título ahí.
+
+### Cómo se comprueba que quedó bien
+
+La norma fija **20 módulos por carrera, cinco por semestre**. Diecinueve de las veinte dan
+exactamente eso. La excepción es Gastronomía: el documento **salta del módulo XII al XIV** y
+su Técnico Medio I se queda con cuatro. Es un salto de la fuente, no de la extracción, y por
+eso no se inventa el que falta —es también la explicación del «REPOSTERÍA… II» que parecía
+no tener su «I»: el I está en Técnico Básico—.
