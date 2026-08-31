@@ -37,10 +37,23 @@ FAMILIA = {
     'cocina': ['Gastronomía'],
     'computo': ['Sistemas Informáticos', 'Robótica', 'Electrónica', 'Electricidad Industrial'],
     'obra': ['Construcción Civil'],
-    'textil': ['Textiles y Confecciones'],
-    'contable': ['Contaduría General'],
+    'textil': ['Textiles y Confecciones', 'Tejidos y Telares'],
+    'contable': ['Contaduría General', 'Administración de Empresas', 'Mercadotecnia',
+                 'Secretariado Ejecutivo'],
     'humanistica': ['Comunicación y Lenguajes', 'Matemática', 'Ciencias Naturales',
                     'Ciencias Sociales'],
+    # ── Familias que trajeron las 23 carreras nuevas ────────────────────────
+    # Ninguna de las ocho anteriores les servía: un viñedo no es un taller, y un
+    # ensayo de danza no es un aula de cómputo.
+    'campo': ['Agropecuaria', 'Agroecología', 'Veterinaria y Zootecnia',
+              'Viticultura y Enología', 'Gestión Ambiental'],
+    'escenica': ['Teatro', 'Danza Folklórica', 'Canto', 'Instrumento Musical: Cuerda',
+                 'Instrumento Musical: Percusión', 'Instrumento Musical: Viento'],
+    'arte': ['Arte y Artesanía', 'Cerámica y Alfarería'],
+    'medios': ['Diseño Gráfico', 'Comunicación'],
+    'salud': ['Salud y Primeros Auxilios'],
+    'servicio': ['Turismo y Hotelería', 'Belleza Integral'],
+    'lengua': ['Traductor e Intérprete de Lengua Extranjera: Inglés'],
 }
 
 # ── Tres variantes de cada momento, por familia ──────────────────────────────
@@ -222,6 +235,160 @@ MOMENTOS = {
             'Presentamos al grupo nuestro trabajo y recogemos aportes para mejorarlo.',
         ],
     },
+    'campo': {
+        'Práctica': [
+            'Salimos a la parcela, al establo o al vivero y trabajamos el contenido de la semana sobre lo vivo: observamos, medimos y anotamos en la libreta de campo lo que encontramos.',
+            'Recorremos una unidad productiva de la comunidad y levantamos un diagnóstico de lo que allí se hace, con la guía de observación que preparamos antes.',
+            'Repetimos la labor central del contenido —siembra, manejo, sanidad o cosecha— cuidando el momento oportuno y registrando la fecha y las condiciones del día.',
+        ],
+        'Teoría': [
+            'Estudiamos el fundamento de lo observado: el ciclo, los factores que intervienen y qué dice la técnica sobre el momento y la forma de intervenir.',
+            'Contrastamos la recomendación técnica con el saber de las familias productoras de nuestra zona y anotamos en qué coinciden y en qué no.',
+            'Analizamos qué problemas son más frecuentes en {area} en nuestra región y qué señales permiten anticiparlos.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos en la parcela, cómo lo aprendimos —qué nos mostró lo vivo que no decía el cuaderno— y para qué le sirve a la producción de nuestras familias.',
+            'Evaluamos qué aprendimos del diagnóstico, cómo llegamos a él y para qué le sirve a la unidad productiva que nos abrió sus puertas.',
+            'Evaluamos qué aprendimos sobre el cuidado del suelo, del agua y de los animales, cómo lo pusimos en práctica y para qué importa en el futuro de nuestra comunidad.',
+        ],
+        'Producción': [
+            'Entregamos la libreta de campo del trimestre con los registros fechados y la conclusión de lo observado.',
+            'Elaboramos una ficha técnica de la labor trabajada, en lenguaje claro, para compartirla con las familias productoras.',
+            'Presentamos al curso el resultado de nuestra parcela o de nuestro lote explicando las decisiones que tomamos y por qué.',
+        ],
+    },
+    'escenica': {
+        'Práctica': [
+            'Calentamos cuerpo y voz, y trabajamos el contenido de la semana en el ensayo: repetimos el pasaje o la escena hasta sostenerlo, escuchándonos entre todos.',
+            'Llevamos a la sala una pieza o una danza de nuestra región y la montamos por partes, atendiendo a lo que cada una cuenta.',
+            'Ensayamos ante los compañeros y recibimos observaciones concretas sobre lo que se entiende y lo que todavía no llega.',
+        ],
+        'Teoría': [
+            'Estudiamos de dónde viene lo que interpretamos: su origen, su contexto y qué dice de la gente que lo creó.',
+            'Analizamos la estructura de la obra o de la pieza —sus partes, sus tiempos, sus matices— y qué exige cada una de nosotros.',
+            'Revisamos el vocabulario propio de {area} y las nociones técnicas que necesitamos para hablar de nuestro trabajo con precisión.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos en el ensayo, cómo lo aprendimos —qué cambió cuando escuchamos al grupo— y para qué nos sirve al presentarnos ante nuestra comunidad.',
+            'Evaluamos qué aprendimos de la pieza, cómo la fuimos entendiendo al repetirla y para qué sirve que estas expresiones sigan vivas.',
+            'Evaluamos qué aprendimos sobre la disciplina del ensayo, cómo sostuvimos el compromiso con el grupo y para qué importa cuando se sube al escenario.',
+        ],
+        'Producción': [
+            'Presentamos la pieza montada ante el curso o la comunidad, con la ficha de lo trabajado en el trimestre.',
+            'Registramos en audio o video nuestra interpretación y la acompañamos de una nota sobre su origen y su sentido.',
+            'Elaboramos el programa de mano de nuestra presentación, explicando qué se verá y de dónde viene.',
+        ],
+    },
+    'arte': {
+        'Práctica': [
+            'Trabajamos con el material del contenido de la semana —arcilla, fibra, madera, pigmento— desde la preparación hasta el acabado, cuidando cada paso del proceso.',
+            'Partimos de una pieza tradicional de nuestra región, la estudiamos con las manos y ensayamos nuestra propia versión.',
+            'Repetimos la técnica hasta lograr el acabado que buscamos, comparando nuestra pieza con la del compañero y anotando qué cambió.',
+        ],
+        'Teoría': [
+            'Estudiamos el material y la técnica: de dónde sale, cómo se comporta y por qué el oficio la resuelve de esa manera.',
+            'Conversamos con quienes trabajan este oficio en nuestra zona y recogemos los saberes que no están en ningún manual.',
+            'Analizamos qué distingue una pieza bien hecha en {area} y con qué criterios se la valora.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos con las manos esta semana, cómo lo aprendimos —qué nos enseñó el material cuando no salió— y para qué nos sirve en el oficio.',
+            'Evaluamos qué aprendimos de los saberes de nuestros mayores, cómo los recogimos y para qué importa que no se pierdan.',
+            'Evaluamos qué aprendimos sobre el acabado y el detalle, cómo mejoramos de una pieza a otra y para qué vale el trabajo bien hecho.',
+        ],
+        'Producción': [
+            'Entregamos la pieza terminada con su ficha: material, técnica, tiempos y qué se buscó con ella.',
+            'Montamos una pequeña muestra de lo producido en el trimestre, abierta a la comunidad.',
+            'Elaboramos el costeo de nuestra pieza para saber qué representa venderla en la feria de nuestra zona.',
+        ],
+    },
+    'medios': {
+        'Práctica': [
+            'Recibimos un encargo real —un afiche, una nota, una pieza para una organización de nuestra comunidad— y lo resolvemos aplicando el contenido de la semana.',
+            'Analizamos piezas que circulan en nuestro medio, identificamos qué las hace funcionar y producimos una propia con esos recursos.',
+            'Trabajamos frente al equipo el proceso completo, del boceto al archivo final, cuidando los formatos que exige la entrega.',
+        ],
+        'Teoría': [
+            'Estudiamos los principios detrás de lo que hicimos: qué comunica cada decisión y por qué unas funcionan mejor que otras.',
+            'Revisamos qué responsabilidad tenemos con lo que publicamos: la fuente, el derecho de autor y el efecto de lo que decimos.',
+            'Analizamos casos de {area} en nuestro contexto y discutimos qué los hace claros, honestos o engañosos.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos en el encargo, cómo lo aprendimos —qué nos mostró la crítica del grupo— y para qué le sirve a quien va a recibir el mensaje.',
+            'Evaluamos qué aprendimos al analizar lo que circula, cómo cambió nuestra mirada y para qué nos sirve como público, no sólo como productores.',
+            'Evaluamos qué aprendimos sobre decir la verdad con imágenes y palabras, cómo lo cuidamos en nuestra pieza y para qué importa en nuestra comunidad.',
+        ],
+        'Producción': [
+            'Entregamos la pieza terminada en el formato que pide el encargo, con la memoria de las decisiones que tomamos.',
+            'Publicamos o exponemos lo producido y recogemos qué entendió realmente la gente que lo vio.',
+            'Armamos nuestro portafolio del trimestre con las piezas y su proceso.',
+        ],
+    },
+    'salud': {
+        'Práctica': [
+            'Practicamos el procedimiento de la semana sobre simulador o entre compañeros, siguiendo el protocolo paso a paso y con los tiempos que exige.',
+            'Resolvemos un caso simulado del contexto —un accidente en la casa, en la chacra o en la vía— aplicando la valoración inicial y decidiendo qué hacer primero.',
+            'Repetimos la maniobra hasta ejecutarla con seguridad, verificando con la lista de chequeo que no se salte ningún paso.',
+        ],
+        'Teoría': [
+            'Estudiamos el fundamento del procedimiento: qué le pasa al cuerpo, por qué ese orden y qué signos hay que vigilar.',
+            'Revisamos hasta dónde llega nuestra responsabilidad y cuándo hay que derivar al servicio de salud.',
+            'Analizamos qué emergencias son más frecuentes en nuestra comunidad y cómo prevenirlas.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos al practicar, cómo lo aprendimos —qué nos costó sostener con calma— y para qué sirve cuando delante hay una persona de verdad.',
+            'Evaluamos qué aprendimos del caso simulado, cómo decidimos el orden de la atención y para qué importa esa decisión en los primeros minutos.',
+            'Evaluamos qué aprendimos sobre el cuidado y el respeto a quien atendemos, cómo lo pusimos en práctica y para qué es parte del procedimiento y no un añadido.',
+        ],
+        'Producción': [
+            'Entregamos la ficha del caso atendido: valoración, procedimiento aplicado y derivación.',
+            'Elaboramos un material breve de prevención para nuestra comunidad sobre lo trabajado en el trimestre.',
+            'Presentamos al curso una demostración del procedimiento explicando cada paso y su porqué.',
+        ],
+    },
+    'servicio': {
+        'Práctica': [
+            'Atendemos una situación real o simulada de servicio aplicando el contenido de la semana, cuidando el trato, la presentación y los tiempos.',
+            'Salimos a reconocer lo que ofrece nuestro entorno —un atractivo, un establecimiento, un servicio— y levantamos la información con la ficha que preparamos.',
+            'Repetimos el procedimiento de atención hasta que salga con naturalidad, tomando nota de lo que el compañero observa desde el lugar del cliente.',
+        ],
+        'Teoría': [
+            'Estudiamos el procedimiento y la norma que lo respalda: qué se espera de nosotros, qué derechos tiene quien recibe el servicio.',
+            'Analizamos qué hace que una persona se sienta bien atendida y qué la incomoda, con ejemplos de nuestro propio medio.',
+            'Revisamos lo que distingue a {area} en nuestra región y qué le da valor frente a otros lugares.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos al atender, cómo lo aprendimos —qué nos enseñó ponernos del otro lado— y para qué sirve cuando de nosotros depende cómo se lleva alguien nuestra tierra.',
+            'Evaluamos qué aprendimos del recorrido, cómo miramos lo nuestro con otros ojos y para qué le sirve a quien vive de este rubro en nuestra zona.',
+            'Evaluamos qué aprendimos sobre el respeto a la persona que atendemos, cómo lo sostuvimos y para qué importa en cada detalle del servicio.',
+        ],
+        'Producción': [
+            'Entregamos la ficha del servicio o el registro del recorrido con nuestras observaciones y propuestas.',
+            'Elaboramos una propuesta breve de mejora para un establecimiento o un atractivo de nuestra comunidad.',
+            'Presentamos al curso la simulación del servicio completo y recibimos la evaluación de los compañeros.',
+        ],
+    },
+    'lengua': {
+        'Práctica': [
+            'Escuchamos, leemos y usamos la lengua del contenido de la semana en situaciones reales de comunicación, primero entre nosotros y luego ante el curso.',
+            'Trabajamos con material auténtico —una nota, un audio, un texto de uso corriente— y lo llevamos a nuestra lengua cuidando el sentido, no sólo las palabras.',
+            'Repetimos el intercambio oral hasta sostenerlo con fluidez, corrigiéndonos entre compañeros.',
+        ],
+        'Teoría': [
+            'Estudiamos la estructura y el vocabulario del contenido: cómo se forma, cuándo se usa y en qué se diferencia de nuestra lengua.',
+            'Analizamos qué se pierde y qué se gana al traducir, con ejemplos concretos de lo que trabajamos.',
+            'Revisamos el registro adecuado a cada situación: no se habla igual con un amigo que en una entrevista de trabajo.',
+        ],
+        'Valoración': [
+            'Evaluamos qué aprendimos esta semana, cómo lo aprendimos —qué nos ayudó a perder el miedo a hablar— y para qué nos sirve fuera del aula.',
+            'Evaluamos qué aprendimos al traducir, cómo resolvimos lo que no tenía equivalente y para qué le sirve a quien necesita entender.',
+            'Evaluamos qué aprendimos sobre nuestra propia lengua al compararla con otra, cómo nos cambió la mirada y para qué importa.',
+        ],
+        'Producción': [
+            'Entregamos la traducción o la producción escrita del trimestre, con la revisión de un compañero.',
+            'Grabamos una intervención oral —una presentación, una entrevista simulada— y la acompañamos de su transcripción.',
+            'Armamos nuestro glosario del trimestre con los términos del rubro y su uso en contexto.',
+        ],
+    },
 }
 
 # ── Criterios por familia: SER 2 · SABER 3 · HACER 3 ─────────────────────────
@@ -307,6 +474,76 @@ CRITERIOS = {
                   'Elabora un producto que evidencia lo trabajado',
                   'Comparte y sustenta su trabajo ante el grupo'],
     },
+    'campo': {
+        'SER': ['Asume el cuidado del suelo, del agua y de los seres vivos con los que trabaja',
+                'Manifiesta constancia en el registro y en el seguimiento de la parcela o el lote'],
+        'SABER': ['Explica el ciclo y los factores que intervienen en la producción trabajada',
+                  'Interpreta las señales del cultivo, del suelo o del animal',
+                  'Reconoce los problemas frecuentes de la zona y sus causas'],
+        'HACER': ['Ejecuta la labor en el momento oportuno y con la técnica adecuada',
+                  'Registra en la libreta de campo con fecha y condiciones',
+                  'Entrega el resultado de su parcela o lote con su conclusión'],
+    },
+    'escenica': {
+        'SER': ['Asume el compromiso con el grupo sosteniendo la disciplina del ensayo',
+                'Manifiesta respeto por las expresiones culturales que interpreta'],
+        'SABER': ['Explica el origen y el sentido de la pieza que interpreta',
+                  'Interpreta la estructura de la obra y lo que exige cada parte',
+                  'Reconoce el vocabulario técnico de la especialidad'],
+        'HACER': ['Ejecuta el pasaje o la escena sosteniendo el trabajo de conjunto',
+                  'Aplica las observaciones recibidas en el ensayo siguiente',
+                  'Se presenta ante público con la preparación acordada'],
+    },
+    'arte': {
+        'SER': ['Asume el cuidado del material y del espacio de trabajo',
+                'Manifiesta aprecio por los saberes artesanales de su comunidad'],
+        'SABER': ['Explica el comportamiento del material y el porqué de la técnica',
+                  'Interpreta los criterios con que se valora una pieza bien hecha',
+                  'Reconoce las expresiones propias de su región'],
+        'HACER': ['Ejecuta el proceso completo, de la preparación al acabado',
+                  'Mejora el acabado de una pieza a la siguiente',
+                  'Entrega la pieza terminada con su ficha técnica'],
+    },
+    'medios': {
+        'SER': ['Asume la responsabilidad por la veracidad de lo que publica',
+                'Manifiesta apertura a la crítica sobre su propio trabajo'],
+        'SABER': ['Explica qué comunica cada decisión de su pieza',
+                  'Interpreta críticamente los mensajes que circulan en su medio',
+                  'Reconoce las obligaciones de fuente y derecho de autor'],
+        'HACER': ['Resuelve el encargo en el formato y el plazo pedidos',
+                  'Aplica la crítica recibida en la versión siguiente',
+                  'Entrega la pieza final con la memoria de sus decisiones'],
+    },
+    'salud': {
+        'SER': ['Asume con serenidad y respeto la atención de la persona',
+                'Manifiesta responsabilidad al reconocer el límite de su competencia'],
+        'SABER': ['Explica el fundamento del procedimiento y los signos a vigilar',
+                  'Interpreta la valoración inicial para decidir el orden de la atención',
+                  'Reconoce cuándo corresponde derivar al servicio de salud'],
+        'HACER': ['Ejecuta la maniobra siguiendo el protocolo y sus tiempos',
+                  'Verifica con la lista de chequeo que no falte ningún paso',
+                  'Registra la ficha del caso atendido'],
+    },
+    'servicio': {
+        'SER': ['Asume el respeto y el buen trato con la persona que atiende',
+                'Manifiesta cuidado por la presentación propia y del espacio'],
+        'SABER': ['Explica el procedimiento de atención y la norma que lo respalda',
+                  'Interpreta las necesidades y expectativas de quien recibe el servicio',
+                  'Reconoce el valor de lo que su región ofrece'],
+        'HACER': ['Ejecuta la atención completa cuidando el trato y los tiempos',
+                  'Levanta información del entorno con la ficha correspondiente',
+                  'Presenta una propuesta de mejora fundamentada'],
+    },
+    'lengua': {
+        'SER': ['Asume con confianza el riesgo de expresarse en otra lengua',
+                'Manifiesta respeto por su propia lengua y por la que aprende'],
+        'SABER': ['Explica la estructura y el uso del contenido trabajado',
+                  'Interpreta textos y audios auténticos conservando el sentido',
+                  'Reconoce el registro que pide cada situación'],
+        'HACER': ['Sostiene un intercambio oral con fluidez creciente',
+                  'Traduce resolviendo lo que no tiene equivalente directo',
+                  'Entrega su producción escrita revisada'],
+    },
 }
 
 
@@ -371,6 +608,55 @@ RECURSOS = {
         ('digital', 'Mapas, imágenes y material audiovisual del tema'),
         ('material', 'Testimonios y relatos recogidos en la comunidad'),
         ('material', 'Material concreto para el trabajo en grupo'),
+    ],
+    'campo': [
+        ('material', 'Herramienta de campo y equipo de protección'),
+        ('material', 'Parcela, vivero o unidad pecuaria de la unidad educativa'),
+        ('material', 'Libreta de campo del estudiante'),
+        ('material', 'Insumos y material vegetal o animal de la zona'),
+        ('digital', 'Guías técnicas de producción para la región'),
+    ],
+    'escenica': [
+        ('material', 'Sala o espacio de ensayo con piso adecuado'),
+        ('material', 'Instrumentos, vestuario o utilería según la especialidad'),
+        ('material', 'Equipo de sonido para ensayo y registro'),
+        ('digital', 'Repertorio y partituras o guiones de trabajo'),
+        ('digital', 'Registros audiovisuales de referencia'),
+    ],
+    'arte': [
+        ('material', 'Materia prima de la región: arcilla, fibra, madera o pigmento'),
+        ('material', 'Herramienta del oficio y espacio de trabajo'),
+        ('material', 'Horno, torno o telar según la especialidad'),
+        ('material', 'Ficha técnica y de costeo de la pieza'),
+        ('digital', 'Registro fotográfico de piezas tradicionales de la zona'),
+    ],
+    'medios': [
+        ('material', 'Equipo de cómputo con el software de la especialidad'),
+        ('material', 'Cámara o grabadora para producción propia'),
+        ('digital', 'Banco de piezas del medio local para análisis'),
+        ('digital', 'Guía de derechos de autor y uso de fuentes'),
+        ('material', 'Portafolio del estudiante'),
+    ],
+    'salud': [
+        ('material', 'Maniquí o simulador para práctica de procedimientos'),
+        ('material', 'Botiquín completo e insumos de curación'),
+        ('material', 'Equipo de protección personal y bioseguridad'),
+        ('digital', 'Protocolos de atención vigentes'),
+        ('material', 'Ficha de valoración y registro del caso'),
+    ],
+    'servicio': [
+        ('material', 'Espacio acondicionado para práctica de atención'),
+        ('material', 'Insumos y equipamiento propios del servicio'),
+        ('digital', 'Normativa del rubro y guía de procedimientos'),
+        ('material', 'Ficha de relevamiento del entorno'),
+        ('digital', 'Inventario de atractivos y servicios de la región'),
+    ],
+    'lengua': [
+        ('digital', 'Material auténtico: audios, notas y textos de uso corriente'),
+        ('material', 'Equipo de audio para escucha y grabación'),
+        ('digital', 'Diccionario bilingüe y de uso'),
+        ('material', 'Glosario del estudiante'),
+        ('digital', 'Registros de intervenciones orales del curso'),
     ],
 }
 
@@ -444,7 +730,11 @@ INSERT INTO public.cat_momentos_formativos (nivel, area, momento, texto, notas)
 SELECT v.*
 FROM (VALUES
 {cuerpo_m}
-) AS v(nivel, area, momento, texto, notas);
+) AS v(nivel, area, momento, texto, notas)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.cat_momentos_formativos m
+   WHERE m.nivel = v.nivel AND m.area = v.area AND m.momento = v.momento
+     AND m.texto = v.texto);
 
 INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, notas)
 SELECT v.*

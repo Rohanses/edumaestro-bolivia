@@ -148,26 +148,52 @@ export const AREAS_POR_NIVEL = {
     'Artes Plásticas y Visuales',
     'Técnica Tecnológica General',
   ],
-  // Las carreras de Técnica Tecnológica ESPECIALIZADA que hay cargadas. El PDC
-  // de BTH es el de la carrera; las áreas humanísticas del maestro de BTH se
-  // planifican eligiendo el nivel Secundaria, que es donde viven.
-  // Van ordenadas por cuánto catálogo tienen detrás, para que el maestro
-  // encuentre primero las que le van a proponer más.
+  // Las 37 carreras de Técnica Tecnológica ESPECIALIZADA que desarrollan los
+  // Planes y Programas del BTH 2023. El PDC de BTH es el de la carrera; las
+  // áreas humanísticas del maestro de BTH se planifican eligiendo el nivel
+  // Secundaria, que es donde viven.
+  //
+  // Antes eran catorce y estaban ordenadas por cuánto catálogo tenía cada una
+  // detrás. Con 37 ese orden dejó de servir para lo que servía —encontrar la
+  // propia—, así que van alfabéticas.
   BTH: [
-    'Sistemas Informáticos',
-    'Construcción Civil',
+    'Administración de Empresas',
+    'Agroecología',
+    'Agropecuaria',
+    'Arte y Artesanía',
+    'Belleza Integral',
+    'Canto',
     'Carpintería en Madera y Metal',
-    'Electricidad Industrial',
-    'Transformación de Alimentos',
-    'Electrónica',
+    'Cerámica y Alfarería',
+    'Comunicación',
+    'Construcción Civil',
     'Contaduría General',
-    'Mecánica Industrial',
+    'Danza Folklórica',
+    'Diseño Gráfico',
+    'Electricidad Industrial',
     'Electromecánica',
+    'Electrónica',
+    'Gastronomía',
+    'Gestión Ambiental',
+    'Instrumento Musical: Cuerda',
+    'Instrumento Musical: Percusión',
+    'Instrumento Musical: Viento',
+    'Mecánica Automotriz',
+    'Mecánica Industrial',
+    'Mercadotecnia',
     'Química Industrial',
     'Robótica',
+    'Salud y Primeros Auxilios',
+    'Secretariado Ejecutivo',
+    'Sistemas Informáticos',
+    'Teatro',
+    'Tejidos y Telares',
     'Textiles y Confecciones',
-    'Mecánica Automotriz',
-    'Gastronomía',
+    'Traductor e Intérprete de Lengua Extranjera: Inglés',
+    'Transformación de Alimentos',
+    'Turismo y Hotelería',
+    'Veterinaria y Zootecnia',
+    'Viticultura y Enología',
   ],
   // Las carreras técnicas de CEA que hay cargadas. Las áreas humanísticas de
   // EPJA (Comunicación y Lenguajes, Matemática, Ciencias Naturales y Sociales)
