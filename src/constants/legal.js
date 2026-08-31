@@ -4,8 +4,8 @@
 // asesoría jurídica antes de considerarse definitivos.
 
 export const LEGAL = {
-  version: '1.2',
-  actualizado: '2 de julio de 2026',
+  version: '1.3',
+  actualizado: '31 de agosto de 2026',
   empresa: 'PDCFast Bolivia',
   sitio: 'pdcfaster.com',
   contacto: 'abogadexxx@gmail.com',
