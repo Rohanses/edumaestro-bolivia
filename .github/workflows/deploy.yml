@@ -44,7 +44,26 @@ jobs:
           VITE_SUPABASE_URL: https://rxoytgfxibpdzdxgynkb.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_hilF-t5iOUxLf2jQ1HE4tw_aiHM6fFk
 
+      # ── La subida, con dos reintentos ──────────────────────────────────────
+      #
+      # POR QUÉ: el FTP de Hostinger cierra el control socket al conectar cada
+      # tantos despliegues —«Error: Timeout (control socket)», siempre a los 30 s
+      # justos, que es el plazo por defecto de la acción—. Ha pasado cuatro
+      # veces, dos de ellas el mismo día, y SIEMPRE se resolvió relanzando el job
+      # a mano. Mientras nadie lo relance, un cambio verificado se queda sin
+      # publicar y el repositorio dice que está en producción cuando no lo está.
+      #
+      # `timeout` sube ese plazo a dos minutos, que ya evita buena parte de los
+      # casos, y los reintentos cubren el resto. Reintentar es seguro: la acción
+      # guarda su estado en el servidor (.ftp-deploy-sync-state.json) y continúa
+      # donde se quedó; además estos fallos ocurren ANTES de subir nada.
+      #
+      # Los tres pasos van escritos enteros a propósito: GitHub Actions no admite
+      # anclas de YAML, y una acción compuesta obligaría a pasarle los secretos
+      # igualmente, sin ahorrar casi nada y con un archivo más que leer.
       - name: Subir a Hostinger por FTP
+        id: ftp1
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -58,3 +77,40 @@ jobs:
           # (Históricamente otra cuenta caía en un public_html anidado y los deploys
           # salían verdes sin publicarse; ver docs/GUIA-DESARROLLO.md §13.)
           server-dir: ./
+          timeout: 120000
+
+      - name: Esperar antes del segundo intento
+        if: steps.ftp1.outcome == 'failure'
+        run: |
+          echo "El primer intento falló (suele ser el control socket de Hostinger)."
+          sleep 60
+
+      - name: Subir a Hostinger por FTP — segundo intento
+        id: ftp2
+        if: steps.ftp1.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./
+          timeout: 120000
+
+      - name: Esperar antes del tercer intento
+        if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        run: sleep 120
+
+      # Sin `continue-on-error`: si este también falla, el despliegue falla de
+      # verdad y hay que mirar qué pasa, que ya no será el socket.
+      - name: Subir a Hostinger por FTP — tercer intento
+        if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./
+          timeout: 120000
