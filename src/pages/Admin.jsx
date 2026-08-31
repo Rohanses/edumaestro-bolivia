@@ -33,8 +33,10 @@ import {
   fetchConfigAdmin,
   guardarConfig,
   subirQR,
+  fetchPaquetesAdmin,
+  guardarPaquete,
 } from '../lib/adminQueries.js'
-import { planEfectivo, formatoFecha } from '../lib/planes.js'
+import { planEfectivo, formatoFecha, precioPorCredito } from '../lib/planes.js'
 import { fetchSugerencias, marcarSugerenciaAtendida } from '../lib/sugerenciasQueries.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -228,6 +230,22 @@ function Desglose({ titulo, datos }) {
 // ── Gestión de usuarios ───────────────────────────────────────────────
 const PLAN_BADGE = { free: 'gray', pro: 'amber', institucional: 'blue' }
 
+/** Lo que va a acreditar la venta directa, según el paquete elegido. */
+function creditosVenta(editando, paquetes) {
+  const p = paquetes.find((x) => x.clave === editando?.paqueteClave)
+  if (p) return p.creditos * Math.max(1, Number(editando.paquetes) || 1)
+  return Math.max(1, Number(editando?.paquetes) || 1) * CREDITOS_POR_PAQUETE
+}
+
+/**
+ * Cuántos créditos vale un comprobante. Los anteriores al catálogo no guardaban
+ * el dato: valían 20 por unidad, igual que sigue calculando la base para un
+ * comprobante sin paquete.
+ */
+function creditosDeComprobante(c) {
+  return c?.creditos ?? Math.max(1, Number(c?.meses ?? 1)) * CREDITOS_POR_PAQUETE
+}
+
 function fechaMasMeses(meses) {
   const d = new Date()
   d.setMonth(d.getMonth() + Number(meses || 0))
@@ -265,6 +283,10 @@ function Usuarios() {
   const { toast, confirmar } = useToast()
   const { user, refreshProfile } = useAuth()
   const [filtro, setFiltro] = useState('')
+  // El catálogo de paquetes, para vender exactamente lo mismo que compra el
+  // maestro por su cuenta. Si la migración aún no está, queda en [] y el modal
+  // vuelve a los paquetes de 20 de siempre.
+  const [paquetes, setPaquetes] = useState([])
   const [editando, setEditando] = useState(null) // {usuario, plan, meses}
   const [guardando, setGuardando] = useState(false)
 
@@ -275,6 +297,12 @@ function Usuarios() {
     fetchUsuarios(consulta.f),
   )
   const recargar = () => setConsulta((c) => ({ ...c, v: c.v + 1 }))
+
+  useEffect(() => {
+    fetchPaquetesAdmin()
+      .then((ps) => setPaquetes(ps.filter((p) => p.activo)))
+      .catch(() => setPaquetes([]))
+  }, [])
 
   const buscar = (e) => {
     e.preventDefault()
@@ -289,6 +317,7 @@ function Usuarios() {
       cantCreditos: 20,
       motivo: '',
       paquetes: 1, // lo habitual: un paquete cobrado por WhatsApp o en mano
+      paqueteClave: (paquetes.find((p) => p.destacado) ?? paquetes[0])?.clave ?? null,
       notaVenta: '',
       histVer: 0, // sube tras cada movimiento para refrescar la bitácora
     })
@@ -334,8 +363,9 @@ function Usuarios() {
         editando.usuario.id,
         editando.paquetes,
         editando.notaVenta,
+        editando.paqueteClave,
       )
-      toast(`⚡ ${editando.paquetes * CREDITOS_POR_PAQUETE} créditos acreditados · saldo: ${saldo}`)
+      toast(`⚡ ${creditosVenta(editando, paquetes)} créditos acreditados · saldo: ${saldo}`)
       if (editando.usuario.id === user?.id) refreshProfile()
       setEditando((s) => ({
         ...s,
@@ -491,20 +521,38 @@ function Usuarios() {
                 <span className="font-normal text-slate-500">(cobrado por WhatsApp o en mano)</span>
               </p>
               <div className="flex gap-2">
-                {[1, 2, 3].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => setEditando({ ...editando, paquetes: n })}
-                    className={`flex-1 rounded-lg border py-1.5 text-xs font-medium transition-colors ${
-                      Number(editando.paquetes) === n
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border text-slate-500 hover:bg-card'
-                    }`}
-                  >
-                    {n} paquete{n === 1 ? '' : 's'} · ⚡{n * CREDITOS_POR_PAQUETE}
-                  </button>
-                ))}
+                {paquetes.length > 0
+                  ? paquetes.map((p) => (
+                      <button
+                        key={p.clave}
+                        type="button"
+                        onClick={() =>
+                          setEditando({ ...editando, paqueteClave: p.clave, paquetes: 1 })
+                        }
+                        className={`flex-1 rounded-lg border py-1.5 text-xs font-medium transition-colors ${
+                          editando.paqueteClave === p.clave
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-border text-slate-500 hover:bg-card'
+                        }`}
+                      >
+                        {p.nombre} · ⚡{p.creditos}
+                        <span className="block text-[10px] font-normal">Bs. {p.precio}</span>
+                      </button>
+                    ))
+                  : [1, 2, 3].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setEditando({ ...editando, paquetes: n })}
+                        className={`flex-1 rounded-lg border py-1.5 text-xs font-medium transition-colors ${
+                          Number(editando.paquetes) === n
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-border text-slate-500 hover:bg-card'
+                        }`}
+                      >
+                        {n} paquete{n === 1 ? '' : 's'} · ⚡{n * CREDITOS_POR_PAQUETE}
+                      </button>
+                    ))}
               </div>
               <Input
                 label="De dónde vino el pago (queda en la bitácora)"
@@ -519,9 +567,7 @@ function Usuarios() {
                 disabled={guardando || !Number(editando.paquetes)}
                 className="w-full rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
               >
-                {guardando
-                  ? '…'
-                  : `Acreditar ⚡${Number(editando.paquetes) * CREDITOS_POR_PAQUETE} créditos`}
+                {guardando ? '…' : `Acreditar ⚡${creditosVenta(editando, paquetes)} créditos`}
               </button>
             </div>
 
@@ -789,9 +835,7 @@ function Comprobantes() {
       // Decía «Activar Pro por N mes(es)» y al terminar «Pro activado ✓», pero
       // lo que hace es acreditar los paquetes. Ese texto es el que llevó a
       // activar además el plan a mano y a dejar el saldo del maestro congelado.
-      mensaje: `Se acreditarán ⚡${(c.meses || 1) * CREDITOS_POR_PAQUETE} créditos (${
-        c.meses || 1
-      } paquete${(c.meses || 1) === 1 ? '' : 's'}) a ${
+      mensaje: `Se acreditarán ⚡${creditosDeComprobante(c)} créditos a ${
         c.usuario?.nombre_completo || c.usuario?.email
       }.`,
       textoConfirmar: 'Acreditar'
@@ -800,7 +844,7 @@ function Comprobantes() {
     setProcesando(c.id)
     try {
       await aprobarComprobante(c.id)
-      toast(`⚡ ${(c.meses || 1) * CREDITOS_POR_PAQUETE} créditos acreditados ✓`)
+      toast(`⚡ ${creditosDeComprobante(c)} créditos acreditados ✓`)
       recargar()
     } catch (e) {
       toast(e.message, 'error')
@@ -838,7 +882,7 @@ function Comprobantes() {
     const ok = await confirmar({
       titulo: yaAprobado ? 'Deshacer aprobación' : 'Marcar como atendida por fuera',
       mensaje: yaAprobado
-        ? `Se quitarán los ⚡ ${c.meses * 20} créditos que otorgó esta aprobación a ${
+        ? `Se quitarán los ⚡ ${creditosDeComprobante(c)} créditos que otorgó esta aprobación a ${
             c.usuario?.nombre_completo || c.usuario?.email
           }, y la solicitud quedará anulada.`
         : 'La solicitud queda anulada, sin sumar créditos y sin marcarla como rechazada. Úsalo cuando ya cobraste y activaste por otro medio.',
@@ -886,7 +930,7 @@ function Comprobantes() {
                 <p className="text-xs text-slate-500 truncate">{c.usuario?.email}</p>
               </div>
               <Badge variant="blue" className="shrink-0">
-                {c.meses} paquete{c.meses === 1 ? '' : 's'} · ⚡ {c.meses * 20}
+                {c.paquete_clave ? `${c.paquete_clave} · ` : ''}⚡ {creditosDeComprobante(c)}
               </Badge>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
@@ -941,7 +985,9 @@ function Comprobantes() {
                 onClick={() => anular(c)}
                 className="mt-1 w-full rounded-xl border border-border py-2 text-xs font-medium text-danger hover:bg-surface disabled:opacity-60"
               >
-                {procesando === c.id ? '…' : `Deshacer aprobación (quita ⚡ ${c.meses * 20})`}
+                {procesando === c.id
+                  ? '…'
+                  : `Deshacer aprobación (quita ⚡ ${creditosDeComprobante(c)})`}
               </button>
             )}
 
@@ -958,6 +1004,126 @@ function Comprobantes() {
         )}
       </Modal>
     </div>
+  )
+}
+
+/**
+ * Los paquetes que ve el maestro, editables sin tocar código.
+ *
+ * Lo que se guarda aquí es lo que la base COBRA: el comprobante calcula sus
+ * créditos y su monto desde esta tabla (`fijar_importe_comprobante`), así que
+ * cambiar un precio aquí cambia el precio de verdad, no sólo el cartel.
+ */
+function EditorPaquetes() {
+  const { toast } = useToast()
+  const [filas, setFilas] = useState(null)
+  const [guardando, setGuardando] = useState(null) // clave en curso
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    fetchPaquetesAdmin()
+      .then(setFilas)
+      .catch((e) => setError(e.message))
+  }, [])
+
+  const editar = (clave, campo, valor) =>
+    setFilas((fs) => fs.map((f) => (f.clave === clave ? { ...f, [campo]: valor } : f)))
+
+  const guardar = async (fila) => {
+    setGuardando(fila.clave)
+    try {
+      await guardarPaquete(fila)
+      toast(`Paquete «${fila.nombre}» guardado`)
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setGuardando(null)
+    }
+  }
+
+  // Sin catálogo (migración sin aplicar) no se muestra nada: el precio único de
+  // abajo sigue rigiendo y el panel no promete algo que la base no tiene.
+  if (error || !filas?.length) return null
+
+  return (
+    <Card className="p-4 space-y-3">
+      <div>
+        <p className="text-sm font-semibold text-slate-700">Paquetes de créditos</p>
+        <p className="text-xs text-slate-500">
+          Lo que el maestro elige al recargar. Apagar uno lo retira de la venta sin borrarlo.
+        </p>
+      </div>
+      {filas.map((f) => (
+        <div key={f.clave} className="space-y-2 rounded-xl border border-border bg-surface p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              value={f.nombre}
+              onChange={(e) => editar(f.clave, 'nombre', e.target.value)}
+              aria-label={`Nombre del paquete ${f.clave}`}
+              className="min-w-[7rem] flex-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-sm font-medium text-slate-800"
+            />
+            <label className="flex items-center gap-1 text-xs text-slate-600">
+              ⚡
+              <input
+                type="number"
+                min={1}
+                value={f.creditos}
+                onChange={(e) => editar(f.clave, 'creditos', e.target.value)}
+                aria-label={`Créditos del paquete ${f.clave}`}
+                className="w-16 rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
+              />
+            </label>
+            <label className="flex items-center gap-1 text-xs text-slate-600">
+              Bs.
+              <input
+                type="number"
+                min={0}
+                value={f.precio}
+                onChange={(e) => editar(f.clave, 'precio', e.target.value)}
+                aria-label={`Precio del paquete ${f.clave}`}
+                className="w-20 rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
+              />
+            </label>
+            <span className="text-xs text-slate-500">
+              = Bs. {precioPorCredito(f).toFixed(2)}/crédito
+            </span>
+          </div>
+          <input
+            value={f.descripcion ?? ''}
+            onChange={(e) => editar(f.clave, 'descripcion', e.target.value)}
+            placeholder="Descripción corta que se lee bajo el precio"
+            aria-label={`Descripción del paquete ${f.clave}`}
+            className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-slate-600"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-1.5 text-xs text-slate-600">
+              <input
+                type="checkbox"
+                checked={!!f.activo}
+                onChange={(e) => editar(f.clave, 'activo', e.target.checked)}
+              />
+              A la venta
+            </label>
+            <label className="flex items-center gap-1.5 text-xs text-slate-600">
+              <input
+                type="checkbox"
+                checked={!!f.destacado}
+                onChange={(e) => editar(f.clave, 'destacado', e.target.checked)}
+              />
+              Recomendado
+            </label>
+            <button
+              type="button"
+              onClick={() => guardar(f)}
+              disabled={guardando === f.clave}
+              className="ml-auto rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+            >
+              {guardando === f.clave ? '…' : 'Guardar'}
+            </button>
+          </div>
+        </div>
+      ))}
+    </Card>
   )
 }
 
@@ -1008,6 +1174,8 @@ function ConfigPago() {
 
   return (
     <div className="space-y-3">
+      <EditorPaquetes />
+
       <Card className="p-4 space-y-3">
         <p className="text-sm font-semibold text-slate-700">QR de pago</p>
         {cfg.pro_qr_path && (
@@ -1033,8 +1201,11 @@ function ConfigPago() {
       </Card>
 
       <Card className="p-4 space-y-3">
+        {/* Precio de respaldo: es lo que cobra un comprobante que llega SIN
+            paquete (los de antes del catálogo, o uno recibido por otra vía).
+            El precio que ve el maestro sale de los paquetes de arriba. */}
         <Input
-          label="Precio por mes (Bs.)"
+          label="Precio de respaldo por 20 créditos (Bs.)"
           name="precio"
           type="number"
           value={cfg.pro_precio_mes ?? ''}

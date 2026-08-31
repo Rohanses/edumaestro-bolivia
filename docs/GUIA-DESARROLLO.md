@@ -242,8 +242,18 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
 - Las escrituras admin van directo desde el cliente (anon key) protegidas por **RLS + `is_admin()`**.
 
 ## 11. Planes y pagos
-- Modelo vigente: **créditos** con saldo sin caducidad. Paquete de **20 créditos = Bs. 25**;
-  **2 de bienvenida** al registrarse. El modelo freemium de "3 PDC/mes" quedó obsoleto en 2026-07-02.
+- Modelo vigente: **créditos** con saldo sin caducidad y **2 de bienvenida** al registrarse. El
+  modelo freemium de "3 PDC/mes" quedó obsoleto en 2026-07-02.
+- **Paquetes (tabla `cat_paquetes`, editables en `/admin → Pagos`):** Esencial ⚡10 Bs. 15 ·
+  Completo ⚡20 Bs. 25 (destacado, el precio de siempre) · Máximo ⚡50 Bs. 50. La escala baja el
+  Bs./crédito con el tamaño (1,50 → 1,25 → 1,00) y `src/lib/paquetes.test.js` la fija: si un
+  cambio de precio rompe la progresión, el que compra más pagaría más por crédito.
+- ⚠️ **El maestro elige la tarjeta, NO el precio.** `comprobantes_pago` es una tabla donde el
+  propio docente inserta su fila (RLS), y desde que los créditos se acreditan al instante, un
+  `creditos` que viniera del cliente sería dinero regalado. El trigger `fijar_importe_comprobante`
+  recalcula créditos y monto desde `cat_paquetes` e ignora lo que llegue.
+- `app_config.pro_precio_mes` sigue existiendo como **precio de respaldo**: es lo que vale un
+  comprobante sin paquete (los anteriores al catálogo o los que llegan por otra vía).
 - **Legado:** un plan Pro/Institucional **vigente** sigue ilimitado hasta vencer
   (`users.plan_vence`); al vencer pasa al modelo de créditos (lógica en `src/lib/planes.js`).
 - **Cuánto cuesta un PDC (desde 2026-08-16):** depende de cuántas **materias** lleve —
@@ -258,7 +268,8 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
   dicta todas las materias del grado— sin tocar a Secundaria, que siempre lleva una.
 - **Dónde vive el cobro:** el trigger `BEFORE INSERT` en `pdcs` (`limitar_pdc_free`) descuenta
   `costo_creditos_pdc(NEW.pdc_areas)`. Es la **fuente de verdad inviolable**; el frontend sólo
-  anticipa el número. Sin saldo suficiente lanza `sin_creditos` y la app redirige a `/suscripcion`.
+  anticipa el número. Sin saldo suficiente lanza `sin_creditos` y la app **abre el modal de
+  recarga encima** (`useRecarga()`), sin sacar al maestro del PDC a medias.
   Ver `supabase/migrations/2026-08-16-creditos-por-materia.sql`.
 - ⚠️ **Al tocar el costo hay que cambiar DOS lugares a la vez:** `costo_creditos_pdc()` en la DB y
   `costoCreditosPDC()` en `src/lib/planes.js`. Si divergen, la app promete un precio y la DB cobra
@@ -276,9 +287,11 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
 - **Orden de despliegue obligatorio:** primero el **frontend** (que muestra el costo y valida el
   saldo contra él) y **después** la migración que activa el cobro. Al revés, la app diría "puedes
   generar" con saldo insuficiente y la maestra perdería el trabajo al guardar.
-- **Flujo de pago (manual):** el docente ve un **QR fijo** en Perfil ("Hazte Pro"), paga y **sube el
-  comprobante** → queda `pendiente` → el admin lo **aprueba** en `/admin → Pagos` (RPC
-  `admin_aprobar_comprobante` activa Pro por los meses pagados).
+- **Flujo de pago (manual):** el modal de recarga (`components/RecargaProvider.jsx`) lleva tres
+  pasos —elegir paquete → pagar el QR → subir el comprobante— y se abre desde el menú «Créditos»,
+  la píldora del saldo, el aviso de saldo agotado y el muro al guardar. Los créditos entran **al
+  subir** (trigger `anticipar_creditos_comprobante`, tope 60); el admin confirma después en
+  `/admin → Pagos` y `admin_aprobar_comprobante` acredita sólo lo que el anticipo no cubrió.
 - Configurable desde el panel (tabla `app_config`): **QR de pago**, **precio**, **instrucciones**.
 - Buckets Storage: `comprobantes` (privado) y `publico` (el QR).
 

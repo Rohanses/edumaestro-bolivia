@@ -28,13 +28,44 @@ export function planEfectivo(profile) {
 
 // ── Modelo de CRÉDITOS (2026-07-02, cobro por materias 2026-08-16) ──
 // Un PDC nuevo guardado cuesta según cuántas materias lleve (los derivados
-// siguen gratis). Saldo sin caducidad; paquete de 20 = Bs. 25; 2 de
+// siguen gratis). Saldo sin caducidad; los paquetes viven en `cat_paquetes`; 2 de
 // bienvenida al registrarse.
 // Legado: un plan Pro/Institucional VIGENTE sigue ilimitado hasta vencer.
 // La fuente de verdad e inviolable es el trigger `limitar_pdc_free` en la DB.
 
-/** Paquete comercial: 20 créditos por pago. */
+/**
+ * Paquete comercial de siempre: 20 créditos por pago.
+ *
+ * Desde el catálogo `cat_paquetes` hay tres tamaños y el precio lo pone la
+ * base. Esta constante sobrevive como RESPALDO —y sólo para eso—: es lo que
+ * vale un comprobante que llegó sin paquete (los nueve anteriores al catálogo,
+ * o uno enviado por WhatsApp). Debe coincidir con el `* 20` de
+ * `fijar_importe_comprobante()`.
+ */
 export const CREDITOS_POR_PAQUETE = 20
+
+/**
+ * Bs. por crédito. Es el número que de verdad compara dos paquetes, y el que
+ * el maestro no debería tener que calcular de cabeza.
+ */
+export function precioPorCredito(paquete) {
+  const creditos = Number(paquete?.creditos) || 0
+  if (creditos <= 0) return 0
+  return Number(paquete.precio) / creditos
+}
+
+/**
+ * Cuánto se ahorra un paquete frente al MÁS CARO por crédito, en porcentaje
+ * entero. Se compara contra el más caro y no contra el destacado porque el
+ * ahorro tiene que crecer con el tamaño: si la referencia fuera el del medio,
+ * el pequeño mostraría un ahorro negativo.
+ */
+export function ahorroPorcentaje(paquete, paquetes) {
+  const referencia = Math.max(...(paquetes ?? []).map(precioPorCredito), 0)
+  const propio = precioPorCredito(paquete)
+  if (!referencia || !propio || propio >= referencia) return 0
+  return Math.round((1 - propio / referencia) * 100)
+}
 
 /** Tope de créditos por PDC, por caro que sea (ver COSTO_MAXIMO en la DB). */
 export const COSTO_MAXIMO_PDC = 4

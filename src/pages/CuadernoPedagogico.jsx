@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import * as XLSX from "xlsx-js-style";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useAuth } from "../hooks/useAuth.js";
+import { useRecarga } from "../hooks/recargaContext.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { creditosDe, esIlimitado } from "../lib/planes.js";
 import { gastarCreditos } from "../lib/herramientasQueries.js";
@@ -1127,7 +1127,7 @@ export default function CuadernoPedagogico() {
 function CuadernoEditor({ userId }) {
   const { profile, refreshProfile } = useAuth();
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const { abrirRecarga } = useRecarga();
   const ilimitado = esIlimitado(profile);
 
   const storageKey = userId ? STORAGE_PREFIX + userId : null;
@@ -1347,7 +1347,7 @@ function CuadernoEditor({ userId }) {
         `Exportar el cuaderno cuesta ${COSTO_CUADERNO} créditos y no te alcanza. Recarga en Suscripción.`,
         "error",
       );
-      navigate("/suscripcion");
+      abrirRecarga('sin-creditos');
       return false;
     }
     setCobrando(true);
