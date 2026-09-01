@@ -742,8 +742,21 @@ export default function NuevoPDC() {
       if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
       return
     }
-    const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
-    generarYDescargarDocx(aFormatoPDC())
+    // El aviso va DESPUÉS de que el archivo exista, y el fallo se cuenta.
+    // Antes esta llamada no se esperaba ni se atrapaba: cuando el generador
+    // reventaba —y con CEA reventaba siempre— la promesa se rechazaba en
+    // silencio y el maestro leía «Descargando tu PDC» habiendo pagado su
+    // crédito, sin recibir nada. Un error al generar tiene que verse.
+    try {
+      const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
+      await generarYDescargarDocx(aFormatoPDC())
+    } catch (e) {
+      setVistaPreviaAbierta(false)
+      setError(`No se pudo generar el documento: ${e.message}`)
+      toast('No se pudo generar el documento. Tu plan quedó guardado; vuelve a intentarlo.', 'error')
+      track('docx_error', { nivel: datos.nivel, mensaje: String(e?.message ?? e).slice(0, 120) })
+      return
+    }
     track('docx_descargado', { nivel: datos.nivel })
     setVistaPreviaAbierta(false)
     toast(
