@@ -1,0 +1,77 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, render, screen } from '../test/domTesting.js'
+import AdminTablero from './AdminTablero.jsx'
+
+/**
+ * El tablero sustituye a unos contadores que seguían midiendo el plan Pro,
+ * muerto desde el 28-08. Lo que se le pide es que diga DÓNDE se cae la gente:
+ * de 630 registrados, 307 nunca hicieron un PDC y 194 guardaron sin descargar.
+ */
+const DATOS = {
+  usuarios: 630,
+  usuarios_30d: 572,
+  pdcs: 731,
+  pdcs_30d: 400,
+  comprobantes_pendientes: 2,
+  reportes_abiertos: 1,
+  embudo: {
+    registrados: 630,
+    empezaron: 534,
+    guardaron: 325,
+    descargaron: 123,
+    sin_saldo: 66,
+    pagaron: 11,
+  },
+  altas_dia: [
+    { d: '2026-08-30', n: 0 },
+    { d: '2026-08-31', n: 12 },
+    { d: '2026-09-01', n: 4 },
+  ],
+  pdcs_dia: [{ d: '2026-09-01', n: 7 }],
+  pdcs_por_nivel: { Primaria: 400, Secundaria: 300, CEA: 31 },
+  dinero: { bs_mes: 75, bs_total: 175, vendidos: 140, regalados: 1200, consumidos: 900, en_circulacion: 440 },
+}
+
+afterEach(cleanup)
+
+describe('AdminTablero', () => {
+  it('mide cada paso del embudo contra el anterior, que es donde está el agujero', () => {
+    render(<AdminTablero datos={DATOS} />)
+    // 325 guardaron de 534 que empezaron = 61 %
+    expect(screen.getByText('61%')).toBeTruthy()
+    // 123 descargaron de 325 = 38 %
+    expect(screen.getByText('38%')).toBeTruthy()
+  })
+
+  // Quedarse sin créditos no es una fuga del embudo sino el momento de vender:
+  // medirlo contra el paso anterior daría un porcentaje que no significa nada.
+  it('no calcula porcentaje sobre el muro de los créditos', () => {
+    const { container } = render(<AdminTablero datos={DATOS} />)
+    const fila = [...container.querySelectorAll('div')].find((d) =>
+      d.textContent?.startsWith('Se quedan sin créditos'),
+    )
+    expect(fila.textContent).toContain('66')
+    expect(fila.textContent).not.toMatch(/\d+%/)
+  })
+
+  it('muestra el dinero del mes y los créditos sin gastar', () => {
+    render(<AdminTablero datos={DATOS} />)
+    expect(screen.getByText('75')).toBeTruthy()
+    expect(screen.getByText(/Bs\. 175 en total/)).toBeTruthy()
+    expect(screen.getByText(/En circulación/)).toBeTruthy()
+  })
+
+  // Un día sin altas tiene que ocupar su sitio: si se omitiera, la curva uniría
+  // dos picos separados por una semana muerta y parecería actividad sostenida.
+  it('pinta también los días vacíos de la serie', () => {
+    const { container } = render(<AdminTablero datos={DATOS} />)
+    const barras = container.querySelectorAll('[title^="2026-08-30"]')
+    expect(barras.length).toBe(1)
+  })
+
+  it('mientras no llegan los datos no pinta cifras inventadas', () => {
+    const { container } = render(<AdminTablero datos={null} />)
+    expect(container.textContent).toBe('')
+  })
+})

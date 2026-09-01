@@ -6,6 +6,50 @@ import { supabase, authReady } from './supabase.js'
  * Ver supabase/admin-schema.sql.
  */
 
+/**
+ * Usuarios de un SEGMENTO, con lo que cada uno HIZO (PDC, último uso,
+ * descargas, créditos comprados y gastados).
+ *
+ * Va por RPC y no por `select` porque la actividad se agrega en la base: traer
+ * 630 usuarios con sus PDC y sus eventos para agrupar en el navegador mueve
+ * diez veces más datos por la red que devolver el agregado hecho.
+ */
+export async function fetchUsuariosPanel(segmento = 'todos', filtro = '') {
+  await authReady
+  const { data, error } = await supabase.rpc('admin_usuarios_panel', {
+    p_segmento: segmento,
+    p_filtro: filtro ?? '',
+    p_limite: 200,
+  })
+  // Antes de la migración la RPC no existe: el panel cae a la lista de siempre.
+  if (error) return null
+  return data ?? []
+}
+
+/** Cuánta gente hay en cada segmento (los números de los chips). */
+export async function fetchConteoSegmentos() {
+  await authReady
+  const { data, error } = await supabase.rpc('admin_conteo_segmentos')
+  if (error) return {}
+  return data ?? {}
+}
+
+/** Tablero: embudo, series de 30 días, reparto por nivel y dinero. */
+export async function fetchTablero() {
+  await authReady
+  const { data, error } = await supabase.rpc('admin_tablero')
+  if (error) return null
+  return data
+}
+
+/** Tablero de ventas: mes contra mes, embudo del pago, cohortes y a quién escribir. */
+export async function fetchVentas() {
+  await authReady
+  const { data, error } = await supabase.rpc('admin_ventas')
+  if (error) return null
+  return data
+}
+
 /** Métricas del negocio en una sola llamada (RPC gateada por is_admin). */
 export async function fetchMetricas() {
   await authReady

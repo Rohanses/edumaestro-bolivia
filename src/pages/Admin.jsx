@@ -20,6 +20,10 @@ import {
   eliminarAdaptacion,
   PLANES_USUARIO,
   fetchUsuarios,
+  fetchUsuariosPanel,
+  fetchConteoSegmentos,
+  fetchTablero,
+  fetchVentas,
   actualizarPlanUsuario,
   sumarCreditosUsuario,
   venderPaquetes,
@@ -49,8 +53,11 @@ import { useCarga } from '../hooks/useCarga.js'
 import { useAuth } from '../hooks/useAuth.js'
 import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
 import AdminTutoriales from '../components/AdminTutoriales.jsx'
+import AdminTablero from '../components/AdminTablero.jsx'
+import AdminVentas from '../components/AdminVentas.jsx'
 
 const TABS = [
+  { id: 'ventas', label: '💰 Ventas' },
   { id: 'metricas', label: '📊 Métricas' },
   { id: 'usuarios', label: '👥 Usuarios' },
   { id: 'pagos', label: '💳 Pagos' },
@@ -61,6 +68,31 @@ const TABS = [
   { id: 'adaptaciones', label: '♿ Adaptaciones' },
 ]
 
+// Los segmentos del panel. El orden es el del trabajo diario: primero a quién
+// hay que escribirle hoy, después el fondo del embudo, y al final el archivo.
+const SEGMENTOS = [
+  { clave: 'todos', etiqueta: 'Todos' },
+  { clave: 'sin_creditos', etiqueta: '⚡ Sin créditos' },
+  { clave: 'pocos_creditos', etiqueta: 'Le quedan 1-2' },
+  { clave: 'sin_pdc', etiqueta: 'Nunca hizo un PDC' },
+  { clave: 'sin_descargar', etiqueta: 'Guardó y no descargó' },
+  { clave: 'compradores', etiqueta: '💳 Compradores' },
+  { clave: 'activos', etiqueta: 'Activos (7 días)' },
+  { clave: 'nuevos', etiqueta: 'Nuevos (7 días)' },
+  { clave: 'dormidos', etiqueta: '💤 Dormidos' },
+]
+
+/** «hace 3 días», para leer la actividad de un vistazo. */
+function haceCuanto(iso) {
+  if (!iso) return null
+  const dias = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)
+  if (dias <= 0) return 'hoy'
+  if (dias === 1) return 'ayer'
+  if (dias < 30) return `hace ${dias} días`
+  const meses = Math.floor(dias / 30)
+  return `hace ${meses} ${meses === 1 ? 'mes' : 'meses'}`
+}
+
 const CATEGORIAS = ['acceso', 'metodologia', 'contenido', 'evaluacion']
 const AMBITOS = ['significativa', 'general']
 const NIVELES = ['Inicial', 'Primaria', 'Secundaria']
@@ -70,7 +102,7 @@ const TEXTAREA_CLS =
   'placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
 
 export default function Admin() {
-  const [tab, setTab] = useState('metricas')
+  const [tab, setTab] = useState('ventas')
   return (
     <div className="space-y-4">
       <div>
@@ -96,6 +128,8 @@ export default function Admin() {
           </button>
         ))}
       </div>
+
+      {tab === 'ventas' && <Ventas />}
 
       {tab === 'metricas' && <Metricas />}
       {tab === 'usuarios' && <Usuarios />}
@@ -128,9 +162,35 @@ const ETIQUETA_EVENTO = {
   recarga_enviada: 'Recargas enviadas',
 }
 
+/**
+ * Pestaña de ventas. Es la primera del panel a propósito: con 630 registrados y
+ * 10 pagos, lo que hay que mirar cada mañana no es cuánta gente entró sino a
+ * quién conviene escribirle hoy.
+ */
+function Ventas() {
+  const [datos, setDatos] = useState(null)
+  const [sinRpc, setSinRpc] = useState(false)
+
+  useEffect(() => {
+    // `null` significa que la migración todavía no está aplicada; el panel lo
+    // dice en vez de fingir un tablero vacío.
+    fetchVentas().then((d) => (d ? setDatos(d) : setSinRpc(true)))
+  }, [])
+
+  if (sinRpc) {
+    return (
+      <Card className="p-4 text-sm text-slate-500">
+        El tablero de ventas necesita la migración <code>2026-09-01-tablero-de-ventas.sql</code>.
+      </Card>
+    )
+  }
+  return <AdminVentas datos={datos} />
+}
+
 function Metricas() {
   const [data, setData] = useState(null)
   const [embudo, setEmbudo] = useState(null)
+  const [tablero, setTablero] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -138,6 +198,9 @@ function Metricas() {
       .then(setData)
       .catch((e) => setError(e.message))
     fetchEventosResumen().then(setEmbudo)
+    // Devuelve null mientras la migracion no este aplicada: el panel de
+    // siempre sigue debajo y nadie se queda sin datos.
+    fetchTablero().then(setTablero)
   }, [])
 
   if (error)
@@ -164,6 +227,8 @@ function Metricas() {
 
   return (
     <div className="space-y-4">
+      {tablero && <AdminTablero datos={tablero} />}
+
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {tarjetas.map((t) => (
           <Card key={t.label} className="p-4">
@@ -299,9 +364,14 @@ function Usuarios() {
 
   // `consulta` es lo que realmente se pide (el filtro se aplica al enviar el
   // formulario); `v` fuerza la recarga tras una mutación.
-  const [consulta, setConsulta] = useState({ f: '', v: 0 })
-  const { data: filas, error } = useCarga(`adm-usuarios:${consulta.f}|${consulta.v}`, () =>
-    fetchUsuarios(consulta.f),
+  const [consulta, setConsulta] = useState({ f: '', v: 0, seg: 'todos' })
+  const [conteos, setConteos] = useState({})
+  // La lista viene de la RPC con la actividad de cada uno; si esa RPC todavía
+  // no existe (frontend desplegado antes que la migración) se cae a la lista
+  // plana de siempre, que es la que había hasta hoy.
+  const { data: filas, error } = useCarga(
+    `adm-usuarios:${consulta.seg}|${consulta.f}|${consulta.v}`,
+    async () => (await fetchUsuariosPanel(consulta.seg, consulta.f)) ?? fetchUsuarios(consulta.f),
   )
   const recargar = () => setConsulta((c) => ({ ...c, v: c.v + 1 }))
 
@@ -311,10 +381,16 @@ function Usuarios() {
       .catch(() => setPaquetes([]))
   }, [])
 
+  useEffect(() => {
+    fetchConteoSegmentos().then(setConteos)
+  }, [consulta.v])
+
   const buscar = (e) => {
     e.preventDefault()
-    setConsulta((c) => ({ f: filtro, v: c.v + 1 }))
+    setConsulta((c) => ({ ...c, f: filtro, v: c.v + 1 }))
   }
+
+  const elegirSegmento = (seg) => setConsulta((c) => ({ ...c, seg, v: c.v + 1 }))
 
   const abrir = (u) =>
     setEditando({
@@ -444,6 +520,29 @@ function Usuarios() {
 
   return (
     <div className="space-y-3">
+      {/* Segmentos: la lista plana no decía a quién había que escribir hoy.
+          Cada chip es una lista de trabajo, y el número sale de la base. */}
+      <div className="flex flex-wrap gap-1.5">
+        {SEGMENTOS.map((sg) => (
+          <button
+            key={sg.clave}
+            type="button"
+            onClick={() => elegirSegmento(sg.clave)}
+            aria-pressed={consulta.seg === sg.clave}
+            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              consulta.seg === sg.clave
+                ? 'border-primary bg-primary text-white'
+                : 'border-border text-slate-600 hover:bg-card'
+            }`}
+          >
+            {sg.etiqueta}
+            {conteos[sg.clave] !== undefined && (
+              <span className="ml-1 opacity-70">{conteos[sg.clave]}</span>
+            )}
+          </button>
+        ))}
+      </div>
+
       <form onSubmit={buscar} className="flex gap-2">
         <Input
           name="filtro"
@@ -470,40 +569,85 @@ function Usuarios() {
           {filas.map((u) => {
             const ef = planEfectivo(u)
             const vencido = u.plan !== 'free' && ef === 'free'
+            // `pdcs_total` sólo llega por la RPC nueva; con la lista plana de
+            // respaldo la ficha se queda como estaba, sin inventar actividad.
+            const conActividad = u.pdcs_total !== undefined
             return (
-              <Card key={u.id} className="p-3 flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-800 truncate">
-                    {u.nombre_completo || 'Sin nombre'}
-                  </p>
-                  <p className="text-xs text-slate-500 truncate">{u.email}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <Badge variant={PLAN_BADGE[ef]}>{ef}</Badge>
-                    {u.rol !== 'docente' && (
-                      <span className="text-[10px] font-semibold uppercase text-primary">
-                        {u.rol}
-                      </span>
+              <Card key={u.id} className="p-3 space-y-2">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-800">
+                      {u.nombre_completo || 'Sin nombre'}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">{u.email}</p>
+                    {u.unidad_educativa && (
+                      <p className="truncate text-[11px] text-slate-400">{u.unidad_educativa}</p>
                     )}
-                    {u.plan_vence && (
-                      <span className={`text-[11px] ${vencido ? 'text-danger' : 'text-slate-400'}`}>
-                        {vencido ? 'venció' : 'vence'} {formatoFecha(u.plan_vence)}
-                      </span>
-                    )}
-                    <span className="text-[11px] font-medium text-amber-600">
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span
+                      className={`text-xs font-semibold ${
+                        (u.creditos ?? 0) === 0
+                          ? 'text-danger'
+                          : (u.creditos ?? 0) <= 2
+                            ? 'text-amber-600'
+                            : 'text-slate-600'
+                      }`}
+                    >
                       ⚡ {u.creditos ?? 0}
                     </span>
-                    <span className="text-[11px] text-slate-400">
-                      · alta {formatoFecha(u.created_at?.slice(0, 10))}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => abrir(u)}
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
+                      Créditos
+                    </button>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => abrir(u)}
-                  className="shrink-0 text-xs font-medium text-primary hover:underline"
-                >
-                  Plan / créditos
-                </button>
+
+                {conActividad && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                    <span className={u.pdcs_total > 0 ? 'text-slate-600' : 'text-danger'}>
+                      {u.pdcs_total} PDC
+                    </span>
+                    <span className={u.descargas > 0 ? 'text-slate-600' : 'text-amber-600'}>
+                      {u.descargas} descarga{Number(u.descargas) === 1 ? '' : 's'}
+                    </span>
+                    {u.creditos_comprados > 0 && (
+                      <span className="font-semibold text-success">
+                        compró ⚡{u.creditos_comprados}
+                      </span>
+                    )}
+                    <span>gastó ⚡{u.creditos_gastados ?? 0}</span>
+                    <span>{haceCuanto(u.ultimo_pdc) ?? 'nunca creó un PDC'}</span>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={PLAN_BADGE[ef]}>{ef}</Badge>
+                  {u.rol !== 'docente' && (
+                    <span className="text-[10px] font-semibold uppercase text-primary">{u.rol}</span>
+                  )}
+                  {u.plan_vence && (
+                    <span className={`text-[11px] ${vencido ? 'text-danger' : 'text-slate-400'}`}>
+                      {vencido ? 'venció' : 'vence'} {formatoFecha(u.plan_vence)}
+                    </span>
+                  )}
+                  <span className="text-[11px] text-slate-400">
+                    alta {formatoFecha(u.created_at?.slice(0, 10))}
+                  </span>
+                  {u.telefono && (
+                    <a
+                      href={hrefWhatsAppSoporte({ telefono: u.telefono, mensaje: '' })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-medium text-[#25D366] hover:underline"
+                    >
+                      WhatsApp
+                    </a>
+                  )}
+                </div>
               </Card>
             )
           })}
