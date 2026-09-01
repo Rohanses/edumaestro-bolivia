@@ -967,23 +967,49 @@ function tablaAdaptaciones(significativas) {
     })
 
   // Fila con los datos cargados desde la app.
+  //
+  // Se conservan las CUATRO columnas del formato que la unidad educativa ya
+  // recibe firmado; lo que la guía 2026 añade —barrera, momento, responsable e
+  // indicador— entra DENTRO de las celdas que le corresponden. Cambiar la
+  // cuadrícula habría obligado a cada dirección a aceptar un documento distinto
+  // del que venían aprobando, y la RM no impone una cuadrícula nacional.
   const filaEstudianteLlena = (e, n) => {
     const tipo = e.tipo === 'Otro' ? e.tipoOtro || 'Otro' : e.tipo || ''
+    // Columna 2: quién y ante qué barrera. La barrera es el motivo de la
+    // adaptación, así que acompaña a la necesidad y no al ajuste.
+    const identificacion = [parrafo(`Estudiante ${n}:`, { bold: true }), ...parrafosMulti(tipo)]
+    if (e.barrera) {
+      identificacion.push(parrafo(`Barrera: ${e.barrera}`, { size: 16 }))
+    }
+    // Columna 3: el ajuste, con cuándo entra y quién lo prepara.
+    const ajuste = parrafosMulti(e.adaptacion || '')
+    const pie = [
+      e.momento && `Momento: ${e.momento}`,
+      e.responsable && `Responsable: ${e.responsable}`,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    if (pie) ajuste.push(parrafo(pie, { size: 16 }))
+    // Columna 4: el criterio y cómo se comprobará que el apoyo sirvió.
+    const evaluacion = parrafosMulti(e.criterio || '')
+    if (e.indicador) evaluacion.push(parrafo(`Indicador: ${e.indicador}`, { size: 16 }))
+
     return new TableRow({
       children: [
         celda({ children: parrafosMulti(e.contenido || ''), width: anchos[0] }),
-        celda({
-          children: [parrafo(`Estudiante ${n}:`, { bold: true }), ...parrafosMulti(tipo)],
-          width: anchos[1],
-        }),
-        celda({ children: parrafosMulti(e.adaptacion || ''), width: anchos[2] }),
-        celda({ children: parrafosMulti(e.criterio || ''), width: anchos[3] }),
+        celda({ children: identificacion, width: anchos[1] }),
+        celda({ children: ajuste, width: anchos[2] }),
+        celda({ children: evaluacion, width: anchos[3] }),
       ],
     })
   }
 
   const lista = Array.isArray(significativas)
-    ? significativas.filter((e) => e && (e.contenido || e.tipo || e.adaptacion || e.criterio))
+    ? significativas.filter(
+        (e) =>
+          e &&
+          (e.contenido || e.tipo || e.adaptacion || e.criterio || e.barrera || e.indicador),
+      )
     : []
 
   const filasEstudiantes =

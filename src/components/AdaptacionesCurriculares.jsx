@@ -17,12 +17,19 @@ import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
  * valor = { general: string, significativas: [{ contenido, tipo, tipoOtro, adaptacion, criterio }] }
  */
 
+// Los grupos que nombra la RM 0001/2026: discapacidad (art. 34), talento
+// extraordinario (art. 36), dificultades de aprendizaje generales y específicas
+// (art. 35), TEA (art. 37) y vulnerabilidad o desventaja social (art. 38). Las
+// situaciones temporales —enfermedad, embarazo, duelo, movilidad— también
+// generan necesidades educativas y faltaban en la lista.
 export const TIPOS_NEE = [
   'Discapacidad',
-  'Talento extraordinario',
-  'TDAH',
-  'TEA',
   'Dificultad de aprendizaje',
+  'TEA',
+  'TDAH',
+  'Talento extraordinario',
+  'Vulnerabilidad',
+  'Situación temporal',
   'Otro',
 ]
 
@@ -32,23 +39,49 @@ const ICONO_NEE = {
   TDAH: '⚡',
   TEA: '🧩',
   'Dificultad de aprendizaje': '📚',
+  Vulnerabilidad: '🏠',
+  'Situación temporal': '⏳',
   Otro: '✏️',
 }
 
+// En el orden de la REGLA DE MÍNIMA ALTERACIÓN: primero lo que permite alcanzar
+// el mismo objetivo sin tocarlo, y sólo al final lo que altera el alcance. Los
+// tres últimos exigen justificación, coordinación y seguimiento.
 const CAT_LABEL = {
   acceso: 'Acceso',
+  organizacion: 'Organización',
   metodologia: 'Metodología',
-  contenido: 'Contenido',
+  tiempo: 'Tiempo',
+  materiales: 'Materiales',
   evaluacion: 'Evaluación',
+  enriquecimiento: 'Enriquecimiento',
+  priorizacion: 'Priorización',
+  contenido: 'Contenido',
 }
 
+/** Las que cambian el alcance del aprendizaje, no sólo cómo se accede a él. */
+const CAT_ALTERA_ALCANCE = ['priorizacion', 'contenido']
+
+// Los cuatro momentos metodológicos del PDC. La guía pide decir en cuál entra
+// la adaptación: «tiempo adicional» no significa lo mismo en la práctica que en
+// la producción.
+const MOMENTOS_ADAPTACION = ['Práctica', 'Teoría', 'Valoración', 'Producción', 'Evaluación']
+
 export const adaptacionesVacias = () => ({ general: '', significativas: [] })
+// `barrera`, `momento`, `responsable` e `indicador` son los que pide la guía
+// 2026 (§8): sin ellos una adaptación no se puede aplicar ni comprobar. Van
+// después de los campos de siempre para que un PDC guardado antes siga
+// abriéndose igual: los que falten quedan vacíos.
 const estudianteVacio = () => ({
   contenido: '',
   tipo: '',
   tipoOtro: '',
   adaptacion: '',
   criterio: '',
+  barrera: '',
+  momento: '',
+  responsable: '',
+  indicador: '',
 })
 
 const TEXTAREA_CLS =
@@ -106,13 +139,22 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
     actualizar(i, {
       adaptacion: fundir(e.adaptacion, sug.adaptacion),
       criterio: sug.criterio ? fundir(e.criterio, sug.criterio) : e.criterio,
+      barrera: sug.barrera ? fundir(e.barrera ?? '', sug.barrera) : (e.barrera ?? ''),
+      indicador: sug.indicador ? fundir(e.indicador ?? '', sug.indicador) : (e.indicador ?? ''),
     })
   }
 
   // Funde TODAS las sugerencias dadas sobre el texto base de cada campo.
-  const fundirSugerencias = (sugs, baseAdapt = '', baseCrit = '') => ({
-    adaptacion: sugs.reduce((acc, s) => fundir(acc, s.adaptacion), baseAdapt),
-    criterio: sugs.reduce((acc, s) => (s.criterio ? fundir(acc, s.criterio) : acc), baseCrit),
+  const fundirSugerencias = (sugs, base = {}) => ({
+    adaptacion: sugs.reduce((acc, s) => fundir(acc, s.adaptacion), base.adaptacion ?? ''),
+    criterio: sugs.reduce((acc, s) => (s.criterio ? fundir(acc, s.criterio) : acc), base.criterio ?? ''),
+    // La barrera y el indicador viajan con la sugerencia: son la mitad que
+    // convierte «más tiempo» en una adaptación que se puede comprobar.
+    barrera: sugs.reduce((acc, s) => (s.barrera ? fundir(acc, s.barrera) : acc), base.barrera ?? ''),
+    indicador: sugs.reduce(
+      (acc, s) => (s.indicador ? fundir(acc, s.indicador) : acc),
+      base.indicador ?? '',
+    ),
   })
 
   // Elegir el tipo de NEE. Si Adaptación y Criterio están vacíos, autocompleta
@@ -129,7 +171,7 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
     const e = significativas[i]
     const sugs = banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === e.tipo)
     if (!sugs.length) return
-    actualizar(i, fundirSugerencias(sugs, e.adaptacion ?? '', e.criterio ?? ''))
+    actualizar(i, fundirSugerencias(sugs, e))
   }
 
   const cuantos = (general.trim() ? 1 : 0) + significativas.length
@@ -194,9 +236,18 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
             <p className="text-sm font-medium text-slate-700">
               Adaptaciones significativas por estudiante
             </p>
-            <p className="text-xs text-slate-500 mb-3">
-              Estudiantes con discapacidad, talento extraordinario, TDAH, TEA u otra necesidad
-              educativa.
+            <p className="text-xs text-slate-500 mb-2">
+              Estudiantes con discapacidad, dificultades de aprendizaje, TEA, talento
+              extraordinario, vulnerabilidad o una situación temporal.
+            </p>
+            {/* Dos reglas de la guía 2026 que se olvidan justo aquí: el PDC
+                circula por dirección y distrito, y empezar por lo que menos
+                altera el currículo es lo que manda el reglamento. */}
+            <p className="mb-3 rounded-lg bg-surface px-3 py-2 text-[11px] text-slate-500">
+              Usa iniciales o un código, no el nombre completo ni el diagnóstico clínico. Y empieza
+              por lo que no toca el objetivo —acceso, organización, metodología, tiempo,
+              materiales, evaluación—: sólo si eso no alcanza se prioriza o se cambia un contenido,
+              con respaldo y coordinación.
             </p>
 
             {significativas.length === 0 && (
@@ -325,6 +376,20 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                                 <p className="mt-1 line-clamp-2 text-xs text-slate-500">
                                   {sug.adaptacion}
                                 </p>
+                                {/* La barrera es lo que hace elegible una
+                                    sugerencia: se adapta ante una barrera
+                                    concreta, no ante un diagnóstico. */}
+                                {sug.barrera && (
+                                  <p className="mt-1 text-[11px] text-slate-400">
+                                    Resuelve: {sug.barrera}
+                                  </p>
+                                )}
+                                {CAT_ALTERA_ALCANCE.includes(sug.categoria) && (
+                                  <p className="mt-1 text-[11px] font-medium text-amber-600">
+                                    ⚠ Cambia el alcance del aprendizaje: requiere respaldo y
+                                    coordinación con el CEE.
+                                  </p>
+                                )}
                               </button>
                             )
                           })}
@@ -365,7 +430,31 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                       </Select>
                     )}
 
-                    {/* 4) Adaptación y criterio */}
+                    {/* 4) La barrera primero: se adapta ante una barrera
+                        observable, no ante una etiqueta diagnóstica. */}
+                    <div>
+                      <label
+                        htmlFor={`adapt-barrera-${i}`}
+                        className="block text-sm font-medium text-slate-700 mb-1.5"
+                      >
+                        Barrera observada o potencialidad
+                      </label>
+                      <textarea
+                        id={`adapt-barrera-${i}`}
+                        className={TEXTAREA_CLS}
+                        rows={2}
+                        value={e.barrera ?? ''}
+                        onChange={(ev) => actualizar(i, { barrera: ev.target.value })}
+                        placeholder="Ej.: pierde pasos cuando la consigna es larga y sólo oral, aunque comprende el contenido"
+                      />
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        Describe qué se observa en la tarea, no el diagnóstico. «Tiene dislexia» no
+                        dice qué adaptar; «comprende al escuchar, pierde información al leer
+                        párrafos largos» sí.
+                      </p>
+                    </div>
+
+                    {/* 5) Adaptación y criterio */}
                     <div>
                       <label
                         htmlFor={`adapt-adaptacion-${i}`}
@@ -398,6 +487,53 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                         onChange={(ev) => actualizar(i, { criterio: ev.target.value })}
                         placeholder="Cómo se evaluará a este estudiante"
                       />
+                    </div>
+
+                    {/* 5) Lo que pide la guía 2026 para que la adaptación se
+                        pueda aplicar y comprobar: en qué momento entra, quién
+                        la prepara y cómo se sabrá si funcionó. */}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Select
+                        label="¿En qué momento se aplica?"
+                        name={`adapt-momento-${i}`}
+                        value={e.momento ?? ''}
+                        onChange={(ev) => actualizar(i, { momento: ev.target.value })}
+                      >
+                        <option value="">Todo el desarrollo</option>
+                        {MOMENTOS_ADAPTACION.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </Select>
+                      <Input
+                        label="¿Quién la prepara?"
+                        name={`adapt-resp-${i}`}
+                        value={e.responsable ?? ''}
+                        onChange={(ev) => actualizar(i, { responsable: ev.target.value })}
+                        placeholder="Ej.: maestra de área, maestro de apoyo del CEE"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`adapt-indicador-${i}`}
+                        className="block text-sm font-medium text-slate-700 mb-1.5"
+                      >
+                        ¿Cómo sabremos si funcionó?
+                      </label>
+                      <textarea
+                        id={`adapt-indicador-${i}`}
+                        className={TEXTAREA_CLS}
+                        rows={2}
+                        value={e.indicador ?? ''}
+                        onChange={(ev) => actualizar(i, { indicador: ev.target.value })}
+                        placeholder="Ej.: ejecuta los tres pasos con una sola señal de apoyo"
+                      />
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        Sin un indicador observable no hay forma de decidir si el apoyo se
+                        mantiene, se ajusta o se retira.
+                      </p>
                     </div>
                   </div>
                 )

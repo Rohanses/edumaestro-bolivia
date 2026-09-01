@@ -210,15 +210,21 @@ export async function fetchRecursosPorIds(ids) {
  */
 export async function fetchAdaptaciones({ tipo_nee, ambito } = {}) {
   await authReady
-  let q = supabase
-    .from('cat_adaptaciones')
-    .select(
-      'id, tipo_nee, subtipo, ambito, categoria, nivel, area, etiqueta, adaptacion, criterio, orden',
-    )
-    .order('orden', { ascending: true })
-  if (tipo_nee) q = q.eq('tipo_nee', tipo_nee)
-  if (ambito) q = q.eq('ambito', ambito)
-  const { data, error } = await q
+  const consulta = (columnas) => {
+    let q = supabase
+      .from('cat_adaptaciones')
+      .select(columnas)
+      .order('orden', { ascending: true })
+    if (tipo_nee) q = q.eq('tipo_nee', tipo_nee)
+    if (ambito) q = q.eq('ambito', ambito)
+    return q
+  }
+  const BASE = 'id, tipo_nee, subtipo, ambito, categoria, nivel, area, etiqueta, adaptacion, criterio, orden'
+  // `barrera` e `indicador` son lo que convierte una lista genérica en una
+  // adaptación evaluable (guía 2026, §5 y §7). Si la migración todavía no está
+  // aplicada, el banco sigue sirviendo sin ellas.
+  let { data, error } = await consulta(`${BASE}, barrera, indicador`)
+  if (error) ({ data, error } = await consulta(BASE))
   if (error) throw error
   return data ?? []
 }
