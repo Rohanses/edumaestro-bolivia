@@ -9,6 +9,8 @@ import BotonesFlotantes from './BotonesFlotantes.jsx'
 import SaldoCreditos from './SaldoCreditos.jsx'
 import AvisoSaldoAgotado from './AvisoSaldoAgotado.jsx'
 import RecargaProvider from './RecargaProvider.jsx'
+import AyudaProvider from './AyudaProvider.jsx'
+import AvisoRespuestaSoporte from './AvisoRespuestaSoporte.jsx'
 
 // `movil: true` = va en la barra inferior del móvil (máx. 4 + el botón «Más»).
 // El resto se agrupa dentro de «Más» para que la barra no quede apretada.
@@ -93,6 +95,20 @@ const ITEMS = [
     ),
   },
   {
+    // Soporte con entrada propia: el buzón vivía sólo en el pie de página y en
+    // toda la vida del producto llegó UN mensaje. Quien tiene un problema no
+    // baja a buscarlo; y quien recibe respuesta necesita dónde volver a leerla.
+    to: '/ayuda',
+    etiqueta: 'Ayuda',
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M8.625 9.75a.375.375 0 1 1 .75 0 .375.375 0 0 1-.75 0Zm3.375 0a.375.375 0 1 1 .75 0 .375.375 0 0 1-.75 0Zm3.375 0a.375.375 0 1 1 .75 0 .375.375 0 0 1-.75 0ZM4.5 5.25h15a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 3.75V15.75H4.5a1.5 1.5 0 0 1-1.5-1.5v-7.5a1.5 1.5 0 0 1 1.5-1.5Z"
+      />
+    ),
+  },
+  {
     to: '/perfil',
     etiqueta: 'Perfil',
     icono: (
@@ -161,6 +177,7 @@ export default function Layout() {
     // dentro puede abrirlo con `useRecarga()` sin navegar a otro sitio, que es
     // lo que hacía perder el hilo —y la compra— a mitad de un PDC.
     <RecargaProvider>
+    <AyudaProvider>
     <div className="min-h-screen md:flex">
       {/* Sidebar escritorio */}
       <aside className="glass hidden md:flex md:flex-col md:w-60 md:shrink-0 border-y-0 border-l-0 p-4 sticky top-0 h-screen rounded-none">
@@ -196,6 +213,9 @@ export default function Layout() {
           <SaldoCreditos profile={profile} />
         </div>
         <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
+          {/* Responder no sirve de nada si el maestro no se entera: no vuelve
+              solo a mirar la pantalla de ayuda. */}
+          <AvisoRespuestaSoporte />
           <Outlet />
           <LegalFooter className="mt-10 mb-2" />
         </div>
@@ -259,6 +279,7 @@ export default function Layout() {
 
       <BotonesFlotantes />
     </div>
+    </AyudaProvider>
     </RecargaProvider>
   )
 }

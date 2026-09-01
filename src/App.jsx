@@ -22,6 +22,7 @@ const Biblioteca = lazy(() => import('./pages/Biblioteca.jsx'))
 const Tutoriales = lazy(() => import('./pages/Tutoriales.jsx'))
 const Perfil = lazy(() => import('./pages/Perfil.jsx'))
 const Suscripcion = lazy(() => import('./pages/Suscripcion.jsx'))
+const CentroAyuda = lazy(() => import('./pages/CentroAyuda.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const Terminos = lazy(() => import('./pages/Terminos.jsx'))
 const Privacidad = lazy(() => import('./pages/Privacidad.jsx'))
@@ -112,6 +113,7 @@ export default function App() {
                     <Route path="/tutoriales" element={<Tutoriales />} />
                     <Route path="/perfil" element={<Perfil />} />
                     <Route path="/suscripcion" element={<Suscripcion />} />
+                    <Route path="/ayuda" element={<CentroAyuda />} />
                     <Route
                       path="/admin"
                       element={

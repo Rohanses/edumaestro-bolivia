@@ -11,6 +11,7 @@ import { formatoParaGuardar } from '../lib/formatoGuardado.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
+import { useAyuda } from '../hooks/ayudaContext.js'
 import { usePDC } from '../hooks/usePDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { areaAFormato } from '../lib/pdcFormato.js'
@@ -163,6 +164,7 @@ export default function NuevoPDC() {
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
   const { abrirRecarga } = useRecarga()
+  const { abrirAyuda } = useAyuda()
 
   // El borrador se lee UNA vez como estado inicial (inicializador perezoso):
   // sin efecto de restauración no hay parpadeo del formulario vacío ni
@@ -1188,7 +1190,34 @@ export default function NuevoPDC() {
             onAreaActiva={setAreaActiva}
           />
 
-          {error && <p className="text-sm text-danger px-1">{error}</p>}
+          {error && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <p className="text-sm text-danger">{error}</p>
+              {/* El único momento en que el maestro tiene el problema delante.
+                  Antes de esto, avisar exigía bajar al pie de página: en un año
+                  llegó un solo mensaje. */}
+              <button
+                type="button"
+                onClick={() =>
+                  abrirAyuda({
+                    tipo: 'problema',
+                    contexto: {
+                      accion: 'guardar o descargar el PDC',
+                      nivel: datos.nivel,
+                      area: pdc.areas.map((a) => a.area).join(', '),
+                      grado: datos.grado,
+                      trimestre: datos.trimestre,
+                      pdcId: pdcGuardadoId ?? '',
+                      error,
+                    },
+                  })
+                }
+                className="text-xs font-medium text-primary underline hover:no-underline"
+              >
+                Avisar al equipo →
+              </button>
+            </div>
+          )}
 
           <div className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-3 flex flex-wrap gap-2">
             {profile && !ilimitado && (
