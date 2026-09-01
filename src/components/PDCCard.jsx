@@ -2,17 +2,23 @@ import { useState } from 'react'
 import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
 import Button from './ui/Button.jsx'
+import { useToast } from './ui/Toast.jsx'
 
 const COLOR_NIVEL = { Inicial: 'amber', Primaria: 'green', Secundaria: 'blue', Modular: 'purple', Especial: 'teal' }
 
 export default function PDCCard({ pdc, onDownload }) {
   const [descargando, setDescargando] = useState(false)
+  const { toast } = useToast()
 
   const onClickDescargar = async () => {
     if (descargando) return
     setDescargando(true)
     try {
       await onDownload?.(pdc)
+    } catch (e) {
+      // Sin esto el fallo se tragaba entero: el spinner se apagaba y no bajaba
+      // nada, que es indistinguible de una descarga que sí ocurrió.
+      toast(`No se pudo descargar: ${e.message}`, 'error')
     } finally {
       setDescargando(false)
     }

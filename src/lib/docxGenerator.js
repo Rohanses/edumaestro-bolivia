@@ -1010,6 +1010,11 @@ function nombreArchivo(d) {
       .replace(/[̀-ͯ]/g, '')
       .replace(/[^a-zA-Z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
+  // CEA no entrega un PDC sino una planificación modular, y su documento no
+  // lleva «N° de PDC»: sin esto el archivo salía como «…_T1_Nundefined.docx».
+  if (d.nivel === 'CEA') {
+    return `Plan-Modular_${limpiar(d.area)}_${limpiar(d.grado)}_T${d.trimestre}.docx`
+  }
   return `PDC_${limpiar(d.area)}_${limpiar(d.grado)}_${limpiar(d.nivel)}_T${d.trimestre}_N${d.num_pdc}.docx`
 }
 
@@ -1053,9 +1058,26 @@ async function armarDocxPDC(datos, orientacion) {
   // entero, no solo la tabla. Sin datos referenciales de aula, sin «N° de PDC»,
   // con el Objetivo General del POA del centro delante del holistico, y sin la
   // tabla de adaptaciones curriculares, que ese documento no lleva.
-  if (d.formato === 'modulos') return documentoModularCEA(d, areasParaTabla)
-  if (d.formato === 'modular_semestre') return documentoModularSemestre(d, areasParaTabla)
-  if (d.formato === 'aula_taller') return documentoAulaTaller(d, areasParaTabla)
+  // Las tres devuelven los HIJOS del documento, no el documento: hay que
+  // empaquetarlas igual que el camino normal.
+  //
+  // Devolverlas tal cual era el motivo de que **ningún documento de CEA se
+  // pudiera descargar**. `generarDocxBlob` entregaba un array, el
+  // `const { blob, nombre } = …` de `generarYDescargarDocx` sacaba dos
+  // `undefined` y `URL.createObjectURL(undefined)` reventaba. Como la llamada
+  // en el editor no esperaba la promesa ni la atrapaba, el fallo no se veía por
+  // ninguna parte: el maestro pagaba su crédito, leía «⬇️ Descargando tu PDC» y
+  // no recibía archivo. Lo tapaba que la vista previa dibuja su propio HTML, así
+  // que en pantalla el documento se veía entero.
+  const hijosCEA =
+    d.formato === 'modulos'
+      ? documentoModularCEA(d, areasParaTabla)
+      : d.formato === 'modular_semestre'
+        ? documentoModularSemestre(d, areasParaTabla)
+        : d.formato === 'aula_taller'
+          ? documentoAulaTaller(d, areasParaTabla)
+          : null
+  if (hijosCEA) return empaquetar(hijosCEA, orientacion, d)
 
   const hijos = [
     parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
@@ -1149,6 +1171,17 @@ async function armarDocxPDC(datos, orientacion) {
 
   hijos.push(tablaAdaptaciones(d.adaptaciones?.significativas))
 
+  return empaquetar(hijos, orientacion, d)
+}
+
+/**
+ * De la lista de párrafos y tablas al `.docx` listo para descargar.
+ *
+ * Está aparte porque hay DOS caminos que terminan aquí —el PDC y los tres
+ * formatos de CEA— y el de CEA no lo hacía: devolvía los hijos sueltos y el
+ * archivo no llegaba a existir.
+ */
+async function empaquetar(hijos, orientacion, d) {
   const doc = new Document({
     styles: {
       default: {
