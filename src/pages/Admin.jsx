@@ -37,7 +37,14 @@ import {
   guardarPaquete,
 } from '../lib/adminQueries.js'
 import { planEfectivo, formatoFecha, precioPorCredito } from '../lib/planes.js'
-import { fetchSugerencias, marcarSugerenciaAtendida } from '../lib/sugerenciasQueries.js'
+import {
+  ESTADOS_REPORTE,
+  fetchHiloReporte,
+  fetchSugerencias,
+  responderComoAdmin,
+} from '../lib/sugerenciasQueries.js'
+import { resumenContexto } from '../lib/contextoReporte.js'
+import { hrefWhatsAppSoporte } from '../lib/soporteWhatsApp.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { useAuth } from '../hooks/useAuth.js'
 import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
@@ -1315,10 +1322,14 @@ function Sugerencias() {
   const { toast } = useToast()
   const [filas, setFilas] = useState(null)
   const [error, setError] = useState('')
-  const [verAtendidas, setVerAtendidas] = useState(false)
+  const [filtro, setFiltro] = useState('abiertos')
+  const [abierto, setAbierto] = useState(null) // id del reporte desplegado
+  const [hilo, setHilo] = useState([])
+  const [respuesta, setRespuesta] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
   const cargar = () => {
-    // La limpieza del error va dentro del flujo async (no en el cuerpo síncrono)
+    // La limpieza del error va dentro del flujo async (no en el cuerpo sincrono)
     // para no disparar setState-in-effect cuando cargar() corre desde el useEffect.
     fetchSugerencias()
       .then((d) => {
@@ -1329,69 +1340,158 @@ function Sugerencias() {
   }
   useEffect(cargar, [])
 
-  const alternar = async (s) => {
+  const abrirHilo = async (s) => {
+    if (abierto === s.id) {
+      setAbierto(null)
+      return
+    }
+    setAbierto(s.id)
+    setRespuesta('')
+    setHilo(await fetchHiloReporte(s.id))
+  }
+
+  // Responder y mover el estado van JUNTOS a proposito: responder sin cambiar el
+  // estado es como se llena una bandeja de pendientes que ya estan atendidos.
+  const responder = async (s, estado) => {
+    if (enviando) return
+    setEnviando(true)
     try {
-      await marcarSugerenciaAtendida(s.id, !s.atendida)
+      await responderComoAdmin(s.id, respuesta, estado)
+      setRespuesta('')
+      setHilo(await fetchHiloReporte(s.id))
       cargar()
+      toast(estado === 'resuelto' ? 'Respondido y marcado resuelto ✓' : 'Respuesta enviada ✓')
     } catch (e) {
       toast(e.message, 'error')
+    } finally {
+      setEnviando(false)
     }
   }
 
   if (error) return <Card className="p-4 text-sm text-danger">Error: {error}</Card>
-  if (!filas) return <Card className="p-4 text-sm text-slate-500">Cargando sugerencias…</Card>
+  if (!filas) return <Card className="p-4 text-sm text-slate-500">Cargando mensajes…</Card>
 
-  const visibles = verAtendidas ? filas : filas.filter((s) => !s.atendida)
-  const pendientes = filas.filter((s) => !s.atendida).length
+  const estadoDe = (s) => s.estado ?? (s.atendida ? 'resuelto' : 'nuevo')
+  const abiertos = filas.filter((s) => !['resuelto', 'cerrado'].includes(estadoDe(s)))
+  const visibles = filtro === 'abiertos' ? abiertos : filas
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-slate-500">
-          {pendientes} pendiente{pendientes === 1 ? '' : 's'} de {filas.length} en total.
+          {abiertos.length} sin resolver de {filas.length} en total.
         </p>
-        <label className="flex items-center gap-2 text-sm text-slate-600">
-          <input
-            type="checkbox"
-            checked={verAtendidas}
-            onChange={(e) => setVerAtendidas(e.target.checked)}
-          />
-          Ver atendidas
-        </label>
+        <Select label="" name="filtro" value={filtro} onChange={(e) => setFiltro(e.target.value)}>
+          <option value="abiertos">Sin resolver</option>
+          <option value="todos">Todos</option>
+        </Select>
       </div>
 
       {visibles.length === 0 ? (
         <Card className="p-6 text-center text-sm text-slate-500">
-          ✅ No hay sugerencias {verAtendidas ? '' : 'pendientes'}.
+          ✅ No hay mensajes {filtro === 'abiertos' ? 'sin resolver' : ''}.
         </Card>
       ) : (
-        visibles.map((s) => (
-          <Card key={s.id} className={`p-4 space-y-2 ${s.atendida ? 'opacity-60' : ''}`}>
-            <div className="flex items-start justify-between gap-3">
-              <Badge variant={s.atendida ? 'gray' : 'amber'} className="shrink-0">
-                {ETIQUETA_TIPO_SUG[s.tipo] ?? '💬 Otro'}
-              </Badge>
-              <span className="text-xs text-slate-400">{formatoFecha(s.created_at)}</span>
-            </div>
-            <p className="whitespace-pre-wrap text-sm text-slate-700">{s.mensaje}</p>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-slate-500">
-                {s.email ? (
-                  <a href={`mailto:${s.email}`} className="text-primary hover:underline">
+        visibles.map((s) => {
+          const estado = ESTADOS_REPORTE[estadoDe(s)] ?? ESTADOS_REPORTE.nuevo
+          const quien = s.usuario?.nombre_completo || s.usuario?.email || s.email || 'Anónimo'
+          return (
+            <Card key={s.id} className="p-4 space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Badge variant="blue" className="mr-2">
+                    {ETIQUETA_TIPO_SUG[s.tipo] ?? '💬 Otro'}
+                  </Badge>
+                  <span className="text-xs text-slate-500">{quien}</span>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Badge variant={estado.variant}>{estado.etiqueta}</Badge>
+                  <span className="text-xs text-slate-400">{formatoFecha(s.created_at)}</span>
+                </div>
+              </div>
+
+              <p className="whitespace-pre-wrap text-sm text-slate-700">{s.mensaje}</p>
+
+              {/* Lo que la app capturo sola: evita las tres idas y vueltas de
+                  «¿en que pantalla?», «¿que nivel?», «¿desde el celular?». */}
+              {s.contexto && (
+                <p className="rounded-lg bg-surface px-2.5 py-1.5 text-[11px] text-slate-500">
+                  {resumenContexto(s.contexto)}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <button
+                  type="button"
+                  onClick={() => abrirHilo(s)}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {abierto === s.id ? 'Ocultar conversación' : 'Responder'}
+                </button>
+                {hrefWhatsAppSoporte(s) && (
+                  <a
+                    href={hrefWhatsAppSoporte(s)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[#25D366] hover:underline"
+                  >
+                    Responder por WhatsApp
+                  </a>
+                )}
+                {s.email && (
+                  <a href={`mailto:${s.email}`} className="text-slate-500 hover:underline">
                     {s.email}
                   </a>
-                ) : s.user_id ? (
-                  'Usuario registrado (sin correo alterno)'
-                ) : (
-                  'Anónimo'
                 )}
-              </span>
-              <Button size="sm" variant={s.atendida ? 'secondary' : 'primary'} onClick={() => alternar(s)}>
-                {s.atendida ? 'Marcar pendiente' : 'Marcar atendida'}
-              </Button>
-            </div>
-          </Card>
-        ))
+              </div>
+
+              {abierto === s.id && (
+                <div className="space-y-2 border-t border-border pt-3">
+                  {hilo.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`rounded-xl px-3 py-2 text-sm ${
+                        m.es_admin
+                          ? 'border border-primary/30 bg-primary/5 text-slate-700'
+                          : 'bg-surface text-slate-600'
+                      }`}
+                    >
+                      <p className="mb-0.5 text-[11px] font-semibold text-slate-500">
+                        {m.es_admin ? 'Equipo' : quien} · {formatoFecha(m.created_at)}
+                      </p>
+                      <p className="whitespace-pre-wrap">{m.mensaje}</p>
+                    </div>
+                  ))}
+                  <textarea
+                    className={TEXTAREA_CLS}
+                    rows={3}
+                    value={respuesta}
+                    onChange={(e) => setRespuesta(e.target.value)}
+                    placeholder="Tu respuesta al maestro. La verá en la app, en Ayuda."
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => responder(s, 'en_curso')}
+                      loading={enviando}
+                      disabled={!respuesta.trim()}
+                    >
+                      Responder
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => responder(s, 'resuelto')}
+                      loading={enviando}
+                    >
+                      {respuesta.trim() ? 'Responder y resolver' : 'Marcar resuelto'}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </Card>
+          )
+        })
       )}
     </div>
   )
