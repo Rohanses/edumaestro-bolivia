@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { cleanup, fireEvent, render, screen } from '../../test/domTesting.js'
 import CampoBusqueda from './CampoBusqueda.jsx'
 import Resaltado from './Resaltado.jsx'
-import { buscarTemas, terminosDe } from '../../lib/buscarTemas.js'
+import { buscarEnCatalogo, terminosDe } from '../../lib/buscarTemas.js'
 
 afterEach(cleanup)
 
@@ -84,7 +84,8 @@ describe('la lista filtrada, tal como la ve el maestro', () => {
 
   function Lista() {
     const [busqueda, setBusqueda] = useState('')
-    const visibles = buscarTemas(CATALOGO, busqueda)
+    const { porTitulo, rescatados } = buscarEnCatalogo(CATALOGO, busqueda)
+    const visibles = [...porTitulo, ...rescatados]
     const terminos = terminosDe(busqueda)
     return (
       <div>
@@ -112,7 +113,8 @@ describe('la lista filtrada, tal como la ve el maestro', () => {
     expect(container.querySelector('mark').textContent).toBe('Fraccion')
   })
 
-  it('encuentra por la palabra de la norma, que vive en la descripción', () => {
+  // La lista sale limpia por titulo, pero la palabra de la norma se rescata.
+  it('rescata por la palabra de la norma, que vive en la descripción', () => {
     const { container } = render(<Lista />)
     fireEvent.change(campo(), { target: { value: 'exvinculacion' } })
     expect([...container.querySelectorAll('li')].map((l) => l.textContent)).toEqual([

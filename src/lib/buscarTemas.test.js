@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   buscarTemas,
+  buscarEnCatalogo,
   terminosDe,
   semanaPedida,
   normalizar,
@@ -11,9 +12,9 @@ import {
  * El buscador de temas del catálogo.
  *
  * Lo que se prueba aquí es lo que decide si el maestro encuentra su tema: que
- * la tilde no lo esconda, que la palabra de la norma —que vive en la
- * descripción y no en el título— lo saque igual, y que dos palabras sueltas en
- * cualquier orden basten.
+ * la tilde no lo esconda —escriba o no la escriba—, que la lista salga limpia
+ * porque se busca por el TÍTULO, y que la palabra de la norma, que vive en la
+ * descripción, siga rescatándose cuando ningún título responde.
  */
 const CATALOGO = [
   {
@@ -79,9 +80,10 @@ describe('encontrar el tema', () => {
     expect(ids(buscarTemas(CATALOGO, 'pacifico'))).toContain(1)
   })
 
-  // El título es una paráfrasis; la palabra de la norma está en la descripción.
-  it('encuentra por una palabra que sólo está en la descripción', () => {
-    expect(ids(buscarTemas(CATALOGO, 'exvinculación'))).toEqual([2])
+  // Sólo el título: la descripción entra en la segunda pasada, no aquí.
+  it('no mezcla en la lista lo que sólo aparece en la descripción', () => {
+    expect(ids(buscarTemas(CATALOGO, 'exvinculación'))).toEqual([])
+    expect(ids(buscarTemas(CATALOGO, 'litoral'))).toEqual([])
   })
 
   it('busca por varias palabras sueltas, en cualquier orden', () => {
@@ -110,9 +112,44 @@ describe('encontrar el tema', () => {
     expect(ids(buscarTemas(CATALOGO, 'semana 9'))).toEqual([])
   })
 
+  // Al revés también: quien SÍ escribe la tilde tiene que encontrar el catálogo
+  // aunque esté escrito sin ella.
+  it('encuentra escribiendo con tilde un catálogo sin tildes', () => {
+    const sinTildes = [{ id: 7, titulo: 'La Guerra del Pacifico' }]
+    expect(ids(buscarTemas(sinTildes, 'Pacífico'))).toEqual([7])
+  })
+
   it('no rompe con un catálogo vacío ni con campos faltantes', () => {
     expect(buscarTemas([], 'algo')).toEqual([])
     expect(buscarTemas([{ id: 9, titulo: 'Solo título' }], 'titulo')).toHaveLength(1)
+  })
+})
+
+describe('el rescate por la descripción', () => {
+  // La lista sale limpia —sólo títulos— pero el vocabulario de la norma, que
+  // sólo vive en la descripción, no puede quedar inalcanzable.
+  it('si ningún título responde, busca en la descripción y lo devuelve aparte', () => {
+    const r = buscarEnCatalogo(CATALOGO, 'exvinculación')
+    expect(ids(r.porTitulo)).toEqual([])
+    expect(ids(r.rescatados)).toEqual([2])
+  })
+
+  it('si el título ya respondió, no rescata nada: la lista no se ensucia', () => {
+    const r = buscarEnCatalogo(CATALOGO, 'pacifico')
+    expect(ids(r.porTitulo)).toEqual([1, 4])
+    expect(r.rescatados).toEqual([])
+  })
+
+  it('sin consulta devuelve el catálogo entero y ningún rescate', () => {
+    const r = buscarEnCatalogo(CATALOGO, '')
+    expect(ids(r.porTitulo)).toEqual([1, 2, 3, 4, 5])
+    expect(r.rescatados).toEqual([])
+  })
+
+  it('cuando no hay nada en ningún lado, los dos grupos quedan vacíos', () => {
+    const r = buscarEnCatalogo(CATALOGO, 'zzz mineria')
+    expect(r.porTitulo).toEqual([])
+    expect(r.rescatados).toEqual([])
   })
 })
 
