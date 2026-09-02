@@ -1,5 +1,9 @@
+import { useMemo, useState } from 'react'
 import { useContenidos } from '../hooks/useCatalogoSEP.js'
+import { buscarTemas, terminosDe } from '../lib/buscarTemas.js'
 import Modal from './ui/Modal.jsx'
+import CampoBusqueda from './ui/CampoBusqueda.jsx'
+import Resaltado from './ui/Resaltado.jsx'
 
 /**
  * Modal para elegir el contenido de UNA semana del PDC.
@@ -7,6 +11,11 @@ import Modal from './ui/Modal.jsx'
  */
 export default function SelectorContenido({ open, onClose, contexto, valorId, onElegir }) {
   const { contenidos, loading } = useContenidos(open ? contexto : null)
+  // Misma búsqueda que en la ventana de temas del panel: el maestro que llena
+  // una semana suelta busca igual que el que elige los temas del PDC.
+  const [busqueda, setBusqueda] = useState('')
+  const visibles = useMemo(() => buscarTemas(contenidos, busqueda), [contenidos, busqueda])
+  const terminos = useMemo(() => terminosDe(busqueda), [busqueda])
 
   if (!open) return null
 
@@ -25,7 +34,23 @@ export default function SelectorContenido({ open, onClose, contexto, valorId, on
           </p>
         ) : (
           <div className="space-y-2">
-            {contenidos.map((c) => (
+            {contenidos.length > 5 && (
+              <CampoBusqueda
+                className="mb-1"
+                valor={busqueda}
+                onCambiar={setBusqueda}
+                etiqueta="Buscar un contenido"
+                placeholder="Buscar un contenido…"
+                ayuda={`${contenidos.length} contenidos · escribe una palabra o «semana 3»`}
+                resultado={busqueda ? `${visibles.length} de ${contenidos.length} contenidos` : ''}
+              />
+            )}
+            {busqueda && visibles.length === 0 && (
+              <p className="py-6 text-center text-sm text-slate-500">
+                Ningún contenido dice «{busqueda}». Prueba con una palabra sola y sin tildes.
+              </p>
+            )}
+            {visibles.map((c) => (
               <button
                 key={c.id}
                 type="button"
@@ -41,9 +66,13 @@ export default function SelectorContenido({ open, onClose, contexto, valorId, on
                     Semana sugerida: {c.semana_sugerida}
                   </span>
                 )}
-                <h3 className="font-semibold text-sm text-slate-900 mt-0.5">{c.titulo}</h3>
+                <h3 className="font-semibold text-sm text-slate-900 mt-0.5">
+                  <Resaltado texto={c.titulo} terminos={terminos} />
+                </h3>
                 {c.descripcion && (
-                  <p className="text-xs text-slate-600 mt-1 leading-snug">{c.descripcion}</p>
+                  <p className="text-xs text-slate-600 mt-1 leading-snug">
+                    <Resaltado texto={c.descripcion} terminos={terminos} />
+                  </p>
                 )}
                 {c.eje_articulador && (
                   <p className="text-[11px] text-slate-500 mt-1.5">🧭 {c.eje_articulador}</p>

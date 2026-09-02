@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { fetchContenidos } from '../lib/catalogoQueries.js'
+import { buscarTemas, terminosDe } from '../lib/buscarTemas.js'
 import { useCarga } from '../hooks/useCarga.js'
 import {
   MAX_TEMAS,
@@ -12,6 +13,8 @@ import {
 import { useToast } from './ui/Toast.jsx'
 import Modal from './ui/Modal.jsx'
 import Icono from './ui/Icono.jsx'
+import CampoBusqueda from './ui/CampoBusqueda.jsx'
+import Resaltado from './ui/Resaltado.jsx'
 
 /**
  * Las materias del PDC, una por fila, con su botón para elegir temas.
@@ -247,6 +250,7 @@ export default function PanelMaterias({
       </div>
 
       <ModalTemas
+        key={areaAbierta?.area ?? 'ninguna'}
         area={areaAbierta}
         indice={temasAbiertos}
         numPdc={datos.num_pdc}
@@ -299,6 +303,14 @@ function ModalTemas({
   onTrimestresExtra,
   cargandoExtra,
 }) {
+  // El buscador: con doce temas por trimestre —y hasta treinta y seis si el
+  // maestro suma los otros dos—, quien ya sabe qué busca no tenía forma de
+  // escribirlo y le tocaba desplazarse y leer.
+  const [busqueda, setBusqueda] = useState('')
+  const visibles = useMemo(() => buscarTemas(contenidos, busqueda), [contenidos, busqueda])
+  const terminos = useMemo(() => terminosDe(busqueda), [busqueda])
+
+  // Los hooks van antes de la salida temprana; el resto, después.
   if (!area) return null
   // Lo que el maestro YA eligió. Ojo: aquí no se usa `temasDeArea` a propósito.
   // Antes la ventana abría con los 4 sugeridos MARCADOS, y como el tope es 4,
@@ -380,8 +392,45 @@ function ModalTemas({
           </div>
         )}
 
+        {/* Con cinco temas o menos el buscador es un estorbo: se ven todos de
+            un vistazo. */}
+        {contenidos.length > 5 && (
+          <CampoBusqueda
+            className="mb-3"
+            valor={busqueda}
+            onCambiar={setBusqueda}
+            etiqueta={`Buscar un tema de ${area.area}`}
+            placeholder="Buscar un tema…"
+            ayuda={`${contenidos.length} temas · escribe una palabra (sin tildes) o «semana 3»`}
+            resultado={
+              busqueda
+                ? `${visibles.length} de ${contenidos.length} temas`
+                : ''
+            }
+          />
+        )}
+
         <div className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1">
-          {contenidos.map((c) => {
+          {busqueda && visibles.length === 0 && (
+            <div className="rounded-xl border border-dashed border-border p-6 text-center">
+              <p className="text-sm text-slate-600">
+                Ningún tema de <strong>{area.area}</strong> dice «{busqueda}».
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Prueba con una palabra sola y sin tildes
+                {otrosTrimestres.length > 0 && ', o trae los temas de otro trimestre con los botones de arriba'}
+                .
+              </p>
+              <button
+                type="button"
+                onClick={() => setBusqueda('')}
+                className="mt-3 rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Ver los {contenidos.length} temas
+              </button>
+            </div>
+          )}
+          {visibles.map((c) => {
             const activo = elegidos.some((t) => t.id === c.id)
             const bloqueado = !activo && elegidos.length >= MAX_TEMAS
             const sugerido = !activo && idsSugeridos.has(c.id)
@@ -403,7 +452,9 @@ function ModalTemas({
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h4 className="text-sm font-semibold text-slate-900">{c.titulo}</h4>
+                      <h4 className="text-sm font-semibold text-slate-900">
+                        <Resaltado texto={c.titulo} terminos={terminos} />
+                      </h4>
                       {/* El PDC se entrega a la dirección: adelantar o recuperar
                           contenido tiene que verse, no colarse. */}
                       {deOtroTrimestre && (
@@ -432,7 +483,7 @@ function ModalTemas({
                       // —cuántas unidades trae— y el detalle ya lo ve en el
                       // documento.
                       <p className="mt-1 text-xs leading-snug text-slate-600">
-                        {resumenContenido(c.descripcion)}
+                        <Resaltado texto={resumenContenido(c.descripcion)} terminos={terminos} />
                       </p>
                     )}
                     <p className="mt-1.5 flex flex-wrap gap-x-3 text-[11px] text-slate-500">
