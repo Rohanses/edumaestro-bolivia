@@ -23,7 +23,7 @@ import {
   indicadoresAutoevaluacion,
   planDiagnostico,
 } from './evaluacion.js'
-import { actividadesDePDC } from './actividadesEvaluativas.js'
+import { actividadesDePDC, esCualitativo } from './actividadesEvaluativas.js'
 import {
   conEscala,
   esc,
@@ -1592,12 +1592,13 @@ export async function generarYDescargarDiagnostico(datos) {
 // imprimible del estudiante. Ver src/lib/actividadesEvaluativas.js.
 // ─────────────────────────────────────────────────────────────────────────────
 
-function tablaActividades(items) {
-  const anchoN = 700
-  const anchoDim = 1500
-  const anchoTipo = 2200
-  const anchoEnun = ANCHO_TABLA - anchoN - anchoDim - anchoTipo
-  const anchos = [anchoN, anchoDim, anchoTipo, anchoEnun]
+function tablaActividades(items, { conPuntos = true } = {}) {
+  const anchoN = 600
+  const anchoDim = 1400
+  const anchoTipo = 2000
+  const anchoPts = conPuntos ? 800 : 0
+  const anchoEnun = ANCHO_TABLA - anchoN - anchoDim - anchoTipo - anchoPts
+  const anchos = [anchoN, anchoDim, anchoTipo, anchoEnun, anchoPts]
   const rows = [
     new TableRow({
       tableHeader: true,
@@ -1606,6 +1607,10 @@ function tablaActividades(items) {
         celdaEncabezado('Dimensión', anchos[1]),
         celdaEncabezado('Tipo', anchos[2]),
         celdaEncabezado('Actividad evaluativa', anchos[3]),
+        // El maestro tenía que repartir los 100 puntos a mano aunque la app ya
+        // conoce la ponderación de la RM 0001/2026. En Inicial no hay columna:
+        // la valoración es cualitativa (RM 0190/2024).
+        ...(conPuntos ? [celdaEncabezado('Pts.', anchos[4])] : []),
       ],
     }),
     ...items.map(
@@ -1617,22 +1622,75 @@ function tablaActividades(items) {
               width: anchos[0],
               vAlign: VerticalAlign.CENTER,
             }),
-            celda({ children: [parrafo(it.dimension, { bold: true })], width: anchos[1] }),
+            celda({
+              children: [
+                parrafo(it.dimension, { bold: true }),
+                // Decidir no lleva criterio en el PDC de Regular (Art. 31.4):
+                // sus actividades se registran en la autoevaluación.
+                ...(it.enAutoevaluacion ? [parrafo('(autoevaluación)', { size: 14 })] : []),
+              ],
+              width: anchos[1],
+            }),
             celda({ children: [parrafo(it.tipo)], width: anchos[2] }),
             celda({ children: parrafosMulti(it.enunciado), width: anchos[3] }),
+            ...(conPuntos
+              ? [
+                  celda({
+                    children: [
+                      parrafo(it.puntos != null ? String(it.puntos) : '', {
+                        align: AlignmentType.CENTER,
+                        bold: true,
+                      }),
+                    ],
+                    width: anchos[4],
+                    vAlign: VerticalAlign.CENTER,
+                  }),
+                ]
+              : []),
           ],
         }),
     ),
   ]
   return new Table({
     width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
-    columnWidths: escLista(anchos),
+    columnWidths: escLista(conPuntos ? anchos : anchos.slice(0, 4)),
     borders: BORDES_TABLA,
     rows,
   })
 }
 
 const LINEA_RESPUESTA = '_'.repeat(90) // renglón para responder en el cuadernillo
+
+/**
+ * El espacio que necesita cada actividad, según lo que pide.
+ *
+ * Dos renglones para todo era el mismo hueco para «menciona tres elementos» que
+ * para «dibuja y escribe» o «elabora una maqueta»: en el primero sobra papel y
+ * en los otros el estudiante escribe en el margen.
+ */
+function espacioDeRespuesta(it) {
+  const t = `${it.tipo ?? ''} ${it.enunciado ?? ''}`.toLowerCase()
+  // Lo que se dibuja, se crea o se construye necesita un recuadro, no renglones.
+  if (/dibuj|maqueta|afiche|mapa|esquema|l[ií]nea de tiempo|crea |creación|obra/.test(t)) {
+    return [
+      parrafo(''),
+      parrafo(LINEA_RESPUESTA, { color: 'CCCCCC', size: 16 }),
+      parrafo(''),
+      parrafo(''),
+      parrafo(LINEA_RESPUESTA, { color: 'CCCCCC', size: 16 }),
+    ]
+  }
+  // Lo que se hace fuera de la hoja —ejecutar, presentar, entrevistar— sólo
+  // necesita dónde anotar la constancia.
+  if (/ejecuta|presenta|expone|entrevista|observa|realiza|organiza|practica/.test(t)) {
+    return [parrafo(LINEA_RESPUESTA, { color: '999999', size: 16 })]
+  }
+  // Lo que se argumenta necesita más renglones que lo que se enumera.
+  const largo = /explica|fundamenta|argumenta|describe|comenta|redacta|texto|párrafo/.test(t)
+  return Array.from({ length: largo ? 4 : 2 }, () =>
+    parrafo(LINEA_RESPUESTA, { color: '999999', size: 16 }),
+  )
+}
 
 /**
  * Genera y descarga las actividades evaluativas del PDC (.docx).
@@ -1642,7 +1700,14 @@ const LINEA_RESPUESTA = '_'.repeat(90) // renglón para responder en el cuaderni
 export async function generarYDescargarActividades(datos, { variante = 'maestro' } = {}) {
   const d = datos
   const porArea = actividadesDePDC(d)
-  const esCuadernillo = variante === 'estudiante'
+  // En Inicial no hay cuadernillo: el niño todavía no lee ni escribe, así que
+  // la variante «para el estudiante» es en realidad la GUÍA DE OBSERVACIÓN de
+  // la maestra —mismas situaciones, valoración cualitativa y espacio para
+  // anotar la evidencia—. Entregarle renglones a un niño de cuatro años era
+  // darle un documento sin destinatario.
+  const cualitativo = esCualitativo(d.nivel)
+  const esObservacion = variante === 'estudiante' && cualitativo
+  const esCuadernillo = variante === 'estudiante' && !cualitativo
 
   const hijos = [
     parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
@@ -1651,9 +1716,11 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
       align: AlignmentType.CENTER,
     }),
     parrafo(
-      esCuadernillo
-        ? 'CUADERNILLO DE ACTIVIDADES DEL ESTUDIANTE'
-        : 'ACTIVIDADES EVALUATIVAS · GUÍA DEL MAESTRO',
+      esObservacion
+        ? 'GUÍA DE OBSERVACIÓN DE LA MAESTRA O MAESTRO'
+        : esCuadernillo
+          ? 'CUADERNILLO DE ACTIVIDADES DEL ESTUDIANTE'
+          : 'ACTIVIDADES EVALUATIVAS · GUÍA DEL MAESTRO',
       { bold: true, size: 22, align: AlignmentType.CENTER },
     ),
     parrafo(
@@ -1662,7 +1729,19 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
     ),
     parrafo(''),
   ]
-  if (esCuadernillo) {
+  if (esObservacion) {
+    hijos.push(
+      parrafo('Niña/o: ______________________________________  Fecha: ______________', {
+        size: 18,
+      }),
+      parrafo(
+        'Propón cada situación durante la jornada y registra lo observado. La valoración es ' +
+          'cualitativa y permanente (RM N° 0190/2024): no lleva puntaje.',
+        { italics: true, size: 16 },
+      ),
+      parrafo(''),
+    )
+  } else if (esCuadernillo) {
     hijos.push(
       parrafo('Estudiante: ______________________________________  Fecha: ______________', {
         size: 18,
@@ -1672,7 +1751,14 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
   } else {
     hijos.push(
       parrafo(
-        'Batería de 10 a 15 actividades por tema, alineadas a las dimensiones Ser · Saber · Hacer · Decidir. Selecciona, adapta o amplía las que apliques con tu grupo.',
+        cualitativo
+          ? 'Situaciones de aprendizaje por tema, elegidas según el campo y la edad. En Inicial la ' +
+            'valoración es cualitativa y permanente (RM N° 0190/2024): se observa el proceso, sin ' +
+            'puntaje. Selecciona, adapta o amplía las que apliques con tu grupo.'
+          : 'Batería de 10 a 15 actividades por tema, elegidas según el área y el año de escolaridad. ' +
+            'El puntaje sigue la RM 0001/2026 —Ser 10 · Saber 45 · Hacer 40— y los ítems de Decidir se ' +
+            'registran en la autoevaluación (5 pts): cada tema suma 100. Selecciona, adapta o amplía ' +
+            'las actividades que apliques con tu grupo.',
         { italics: true, size: 16 },
       ),
       parrafo(''),
@@ -1685,15 +1771,31 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
     }
     a.temas.forEach((t) => {
       hijos.push(parrafo(`Tema: ${t.tema}`, { bold: true, size: 18 }))
-      if (esCuadernillo) {
+      if (esObservacion) {
+        // Una situación por bloque: qué proponer, cómo valorarlo y dónde anotar
+        // lo que se vio. La escala es la cualitativa de Inicial.
         t.items.forEach((it) => {
           hijos.push(parrafo(`${it.n}. ${it.enunciado}`, { size: 18 }))
-          hijos.push(parrafo(LINEA_RESPUESTA, { color: '999999', size: 16 }))
-          hijos.push(parrafo(LINEA_RESPUESTA, { color: '999999', size: 16 }))
+          hijos.push(
+            parrafo('Valoración:   ☐ Lo logra    ☐ En proceso    ☐ Con apoyo', {
+              size: 16,
+              color: '444444',
+            }),
+          )
+          hijos.push(parrafo(`Evidencia observada: ${LINEA_RESPUESTA}`, { color: '999999', size: 16 }))
+          hijos.push(parrafo(''))
+        })
+      } else if (esCuadernillo) {
+        t.items.forEach((it) => {
+          // El puntaje a la vista: el estudiante sabe cuánto vale cada consigna
+          // y el maestro no tiene que anotarlo a mano en cada hoja.
+          const pts = it.puntos != null ? `  (${it.puntos} pts)` : ''
+          hijos.push(parrafo(`${it.n}. ${it.enunciado}${pts}`, { size: 18 }))
+          hijos.push(...espacioDeRespuesta(it))
           hijos.push(parrafo(''))
         })
       } else {
-        hijos.push(tablaActividades(t.items))
+        hijos.push(tablaActividades(t.items, { conPuntos: !cualitativo }))
         hijos.push(parrafo(''))
       }
     })

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
 import { useToast } from './ui/Toast.jsx'
@@ -14,17 +14,39 @@ import {
   planDiagnostico,
 } from '../lib/evaluacion.js'
 import { actividadesDePDC, tieneTemas } from '../lib/actividadesEvaluativas.js'
+import { track } from '../lib/analytics.js'
 
-const INSTRUMENTOS = [
-  { key: 'trimestral', etiqueta: 'Evaluación trimestral' },
-  { key: 'actividades', etiqueta: 'Actividades por tema' },
-  { key: 'autoevaluacion', etiqueta: 'Autoevaluación' },
-  { key: 'diagnostico', etiqueta: 'Diagnóstico' },
+// Los cinco documentos que salen del PDC, agrupados por para qué sirven. Antes
+// estaban en una fila plana bajo el rótulo «Evaluación», y ahí dentro había
+// cosas que no lo son: el diagnóstico es de inicio de gestión, y las
+// actividades y el cuadernillo son material de aula.
+const GRUPOS = [
+  {
+    titulo: '📋 Para evaluar',
+    instrumentos: [
+      { key: 'trimestral', etiqueta: 'Evaluación trimestral', pie: 'Rúbrica o lista de cotejo' },
+      { key: 'autoevaluacion', etiqueta: 'Autoevaluación', pie: 'La llena el estudiante' },
+      { key: 'diagnostico', etiqueta: 'Diagnóstico', pie: 'Al iniciar la gestión' },
+    ],
+  },
+  {
+    titulo: '✏️ Para el aula',
+    instrumentos: [
+      { key: 'actividades', etiqueta: 'Actividades por tema', pie: '10 a 15 por cada tema' },
+    ],
+  },
 ]
 
 const VARIANTES_ACTIVIDADES = [
   { key: 'maestro', etiqueta: 'Guía del maestro' },
   { key: 'estudiante', etiqueta: 'Cuadernillo del estudiante' },
+]
+
+// En Inicial el niño todavía no lee ni escribe: la variante «para el
+// estudiante» es la guía de observación de la maestra.
+const VARIANTES_INICIAL = [
+  { key: 'maestro', etiqueta: 'Guía del maestro' },
+  { key: 'estudiante', etiqueta: 'Guía de observación' },
 ]
 
 /**
@@ -40,6 +62,14 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
   const [formato, setFormato] = useState('rubrica')
   const [variante, setVariante] = useState('maestro')
   const [descargando, setDescargando] = useState(false)
+
+  // Estos instrumentos son el valor GRATIS que la app promete, y no se estaba
+  // midiendo ni uno solo: no había forma de saber si el maestro los abre. Va
+  // antes del `return null` porque un hook no puede quedar detrás de una salida.
+  const nivelPdc = pdc?.nivel
+  useEffect(() => {
+    if (open && nivelPdc !== undefined) track('evaluacion_abierta', { nivel: nivelPdc })
+  }, [open, nivelPdc])
 
   if (!pdc) return null
   const esInicial = pdc.nivel === 'Inicial'
@@ -57,8 +87,18 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
       else if (instrumento === 'actividades')
         await docx.generarYDescargarActividades(pdc, { variante })
       else await docx.generarYDescargarEvaluacion(pdc, { formato })
+      track('evaluacion_descargada', {
+        instrumento,
+        variante: instrumento === 'actividades' ? variante : undefined,
+        nivel: pdc?.nivel,
+      })
       toast('⬇️ Descargando el documento', 'info')
       onClose?.()
+    } catch (e) {
+      // Sin este catch el fallo se veía igual que ayer con CEA: el spinner se
+      // apaga, no baja ningún archivo y nadie se entera de nada.
+      toast(`No se pudo generar el documento: ${e.message}`, 'error')
+      track('evaluacion_error', { instrumento, mensaje: String(e?.message ?? e).slice(0, 120) })
     } finally {
       setDescargando(false)
     }
@@ -69,22 +109,35 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
     (instrumento !== 'actividades' || hayTemas)
 
   return (
-    <Modal open={open} onClose={onClose} title="📋 Generar evaluación" size="xl">
-      {/* Selector de instrumento */}
-      <div className="mb-4 flex flex-wrap gap-2">
-        {INSTRUMENTOS.map((it) => (
-          <button
-            key={it.key}
-            type="button"
-            onClick={() => setInstrumento(it.key)}
-            className={`rounded-xl border-2 px-3 py-2 text-sm font-medium transition-colors ${
-              instrumento === it.key
-                ? 'border-primary bg-primary/5 text-primary'
-                : 'border-border bg-card text-slate-600 hover:border-primary/50'
-            }`}
-          >
-            {it.etiqueta}
-          </button>
+    <Modal open={open} onClose={onClose} title="📄 Materiales del PDC" size="xl">
+      <p className="mb-3 text-xs text-slate-500">
+        Documentos que salen de este plan. Ninguno cuesta créditos: descárgalos las veces que
+        necesites.
+      </p>
+
+      {/* Selector agrupado por para qué sirve cada documento */}
+      <div className="mb-4 space-y-3">
+        {GRUPOS.map((g) => (
+          <div key={g.titulo}>
+            <p className="mb-1.5 text-xs font-semibold text-slate-500">{g.titulo}</p>
+            <div className="flex flex-wrap gap-2">
+              {g.instrumentos.map((it) => (
+                <button
+                  key={it.key}
+                  type="button"
+                  onClick={() => setInstrumento(it.key)}
+                  className={`rounded-xl border-2 px-3 py-2 text-left text-sm font-medium transition-colors ${
+                    instrumento === it.key
+                      ? 'border-primary bg-primary/5 text-primary'
+                      : 'border-border bg-card text-slate-600 hover:border-primary/50'
+                  }`}
+                >
+                  {it.etiqueta}
+                  <span className="block text-[11px] font-normal opacity-70">{it.pie}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
 
@@ -99,7 +152,7 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
         />
       )}
       {instrumento === 'actividades' && (
-        <ActividadesVista pdc={pdc} variante={variante} setVariante={setVariante} />
+        <ActividadesVista pdc={pdc} variante={variante} setVariante={setVariante} esInicial={esInicial} />
       )}
       {instrumento === 'autoevaluacion' && <AutoevaluacionVista esInicial={esInicial} />}
       {instrumento === 'diagnostico' && <DiagnosticoVista pdc={pdc} />}
@@ -216,7 +269,7 @@ function TrimestralVista({ areas, hayCriterios, formato, setFormato, escala, esI
   )
 }
 
-function ActividadesVista({ pdc, variante, setVariante }) {
+function ActividadesVista({ pdc, variante, setVariante, esInicial }) {
   const porArea = actividadesDePDC(pdc)
   if (porArea.length === 0) {
     return (
@@ -228,15 +281,25 @@ function ActividadesVista({ pdc, variante, setVariante }) {
   }
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-600">
-        Batería de <strong>10 a 15 actividades por tema</strong> (preguntas, ejercicios y productos)
-        derivada de tu PDC, cubriendo <strong>Ser · Saber · Hacer · Decidir</strong>. Descárgala como
-        guía tuya o como cuadernillo imprimible para repartir.
-      </p>
+      {esInicial ? (
+        <p className="text-sm text-slate-600">
+          <strong>10 a 15 situaciones por tema</strong>, elegidas según el campo y la edad. En
+          Inicial la valoración es <strong>cualitativa</strong> (RM N° 0190/2024) y las niñas y
+          niños todavía no escriben: por eso la segunda variante no es un cuadernillo sino tu{' '}
+          <strong>guía de observación</strong>, con escala y espacio para registrar la evidencia.
+        </p>
+      ) : (
+        <p className="text-sm text-slate-600">
+          Batería de <strong>10 a 15 actividades por tema</strong> elegidas según el{' '}
+          <strong>área</strong> y el <strong>año de escolaridad</strong>, con su puntaje según la
+          RM 0001/2026 (Ser 10 · Saber 45 · Hacer 40, y Decidir en la autoevaluación): cada tema
+          suma 100. Descárgala como guía tuya o como cuadernillo imprimible.
+        </p>
+      )}
       <div>
         <p className="mb-1.5 text-sm font-medium text-slate-700">Formato del documento</p>
         <div className="flex flex-wrap gap-2">
-          {VARIANTES_ACTIVIDADES.map((v) => (
+          {(esInicial ? VARIANTES_INICIAL : VARIANTES_ACTIVIDADES).map((v) => (
             <button
               key={v.key}
               type="button"

@@ -273,7 +273,7 @@ export default function Historial() {
       </AccionBtn>
       {/* La evaluación derivada aún no aplica a los formatos con parrilla propia */}
       {!['Modular', 'Especial', 'Multigrado'].includes(p.nivel) && (
-        <AccionBtn etiqueta="Evaluar" onClick={() => setAEvaluar(p)}>
+        <AccionBtn etiqueta="Materiales" onClick={() => setAEvaluar(p)}>
           <svg
             className="h-4.5 w-4.5"
             fill="none"
