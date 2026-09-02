@@ -8,14 +8,18 @@
  *
  * LAS TRES COSAS QUE LO HACEN SERVIR EN BOLIVIA:
  *
- * 1. SIN TILDES Y SIN MAYÚSCULAS. Nadie escribe «División» con tilde en un
- *    buscador, y muchos teclados de celular no las ponen solas.
- * 2. TAMBIÉN EN LA DESCRIPCIÓN. Los títulos del catálogo son paráfrasis («título
- *    breve y claro» pedía el encargo), pero la descripción sí arrastra el
- *    vocabulario de la norma. Quien busca «Exvinculación» lo encuentra ahí, no
- *    en el título.
+ * 1. SIN TILDES Y SIN MAYÚSCULAS, en los dos sentidos: se normaliza lo que se
+ *    escribe Y el texto del catálogo, así que «division» encuentra «División» y
+ *    «división» encuentra un catálogo escrito sin tilde. Nadie pone tildes en un
+ *    buscador, y menos en el teclado del celular.
+ * 2. BUSCA EN EL TÍTULO, que es lo que se lee en la lista: así siempre se ve
+ *    por qué salió cada resultado. La descripción entra sólo como RESCATE —si
+ *    el título no devuelve nada—, y esos resultados van aparte y rotulados. Con
+ *    eso se sigue encontrando «Exvinculación», una palabra de la norma que sólo
+ *    vive en la descripción, sin ensuciar la lista cuando el título ya
+ *    respondió.
  * 3. POR PALABRAS SUELTAS Y EN CUALQUIER ORDEN. «guerra pacifico» encuentra «La
- *    Guerra del Pacífico», y cada palabra puede caer en un campo distinto.
+ *    Guerra del Pacífico», y tienen que estar todas.
  *
  * Además entiende «semana 3»: el maestro que está llenando una semana concreta
  * pregunta por ella, no por su contenido.
@@ -67,22 +71,23 @@ const contiene = (texto, termino) => raices(termino).some((r) => texto.includes(
 /**
  * Cuánto pesa un contenido para estos términos, o 0 si le falta alguno.
  *
- * El puntaje ordena por dónde apareció: un tema que se LLAMA así va antes que
- * uno que lo menciona de pasada en su descripción.
+ * Por defecto SÓLO mira el título: es lo que el maestro lee en la lista, así que
+ * así siempre se ve por qué salió cada resultado. `enDescripcion` es la segunda
+ * pasada, la de rescate.
  */
-export function puntajeDe(contenido, terminos) {
+export function puntajeDe(contenido, terminos, { enDescripcion = false } = {}) {
   const titulo = normalizar(contenido?.titulo)
-  const descripcion = normalizar(contenido?.descripcion)
-  const eje = normalizar(contenido?.eje_articulador)
+  const descripcion = enDescripcion ? normalizar(contenido?.descripcion) : ''
+  const eje = enDescripcion ? normalizar(contenido?.eje_articulador) : ''
   let total = 0
 
   for (const t of terminos) {
     let punto = 0
     if (titulo.startsWith(t)) punto = 100
-    else if (new RegExp(`\\b${t}`).test(titulo)) punto = 70
+    else if (new RegExp(`\b${t}`).test(titulo)) punto = 70
     else if (contiene(titulo, t)) punto = 45
-    else if (contiene(descripcion, t)) punto = 15
-    else if (contiene(eje, t)) punto = 8
+    else if (enDescripcion && contiene(descripcion, t)) punto = 15
+    else if (enDescripcion && contiene(eje, t)) punto = 8
     // Un solo término sin aparecer descarta el contenido: así «guerra pacifico»
     // no devuelve todas las guerras del catálogo.
     if (punto === 0) return 0
@@ -96,7 +101,7 @@ export function puntajeDe(contenido, terminos) {
  * Sin consulta devuelve la lista tal cual: el orden del catálogo es el de las
  * semanas, y es el que vale cuando no se busca nada.
  */
-export function buscarTemas(contenidos = [], consulta = '') {
+export function buscarTemas(contenidos = [], consulta = '', { enDescripcion = false } = {}) {
   const terminos = terminosDe(consulta)
   const semana = semanaPedida(consulta)
   if (terminos.length === 0 && semana == null) return contenidos
@@ -105,14 +110,28 @@ export function buscarTemas(contenidos = [], consulta = '') {
   contenidos.forEach((c, orden) => {
     if (semana != null && Number(c?.semana_sugerida) !== semana) return
     // «semana 3» a secas ya es la búsqueda entera: no exige además la palabra.
-    const soloSemana = semana != null && terminos.every((t) => 'semana'.startsWith(t) || /^\d+$/.test(t))
-    const puntaje = soloSemana ? 1 : puntajeDe(c, terminos)
+    const soloSemana =
+      semana != null && terminos.every((t) => 'semana'.startsWith(t) || /^[0-9]+$/.test(t))
+    const puntaje = soloSemana ? 1 : puntajeDe(c, terminos, { enDescripcion })
     if (puntaje > 0) resultados.push({ c, puntaje, orden })
   })
 
   return resultados
     .sort((a, b) => b.puntaje - a.puntaje || a.orden - b.orden)
     .map((r) => r.c)
+}
+
+/**
+ * La búsqueda completa tal como la ve el maestro, en dos grupos:
+ *   · `porTitulo`  — lo que se LLAMA así. Es la lista de siempre.
+ *   · `rescatados` — sólo cuando el título no devolvió NADA: los que mencionan
+ *                    lo buscado en su descripción. Van aparte y rotulados,
+ *                    porque si no, el maestro no entiende por qué salieron.
+ */
+export function buscarEnCatalogo(contenidos = [], consulta = '') {
+  const porTitulo = buscarTemas(contenidos, consulta)
+  if (porTitulo.length > 0 || !String(consulta).trim()) return { porTitulo, rescatados: [] }
+  return { porTitulo, rescatados: buscarTemas(contenidos, consulta, { enDescripcion: true }) }
 }
 
 /**

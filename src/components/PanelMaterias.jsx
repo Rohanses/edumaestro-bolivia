@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { fetchContenidos } from '../lib/catalogoQueries.js'
-import { buscarTemas, terminosDe } from '../lib/buscarTemas.js'
+import { buscarEnCatalogo, terminosDe } from '../lib/buscarTemas.js'
 import { useCarga } from '../hooks/useCarga.js'
 import {
   MAX_TEMAS,
@@ -260,6 +260,7 @@ export default function PanelMaterias({
         generando={generando}
         onClose={() => setTemasAbiertos(null)}
         trimestrePdc={datos.trimestre}
+        datos={datos}
         trimestresExtra={trimestresExtra}
         onTrimestresExtra={setTrimestresExtra}
         cargandoExtra={loading}
@@ -302,15 +303,45 @@ function ModalTemas({
   trimestresExtra,
   onTrimestresExtra,
   cargandoExtra,
+  datos,
 }) {
   // El buscador: con doce temas por trimestre —y hasta treinta y seis si el
   // maestro suma los otros dos—, quien ya sabe qué busca no tenía forma de
   // escribirlo y le tocaba desplazarse y leer.
   const [busqueda, setBusqueda] = useState('')
-  const visibles = useMemo(() => buscarTemas(contenidos, busqueda), [contenidos, busqueda])
+  const hayBusqueda = busqueda.trim().length > 0
+  const { porTitulo, rescatados } = useMemo(
+    () => buscarEnCatalogo(contenidos, busqueda),
+    [contenidos, busqueda],
+  )
   const terminos = useMemo(() => terminosDe(busqueda), [busqueda])
 
-  // Los hooks van antes de la salida temprana; el resto, después.
+  // Los trimestres que NO están cargados. Se piden en cuanto el maestro escribe
+  // la primera letra —no al abrir— para no llenar la lista con contenido que no
+  // le toca este trimestre; quien no busca no paga la consulta.
+  const otrosTrimestres = [1, 2, 3].filter(
+    (t) => t !== Number(trimestrePdc) && !trimestresExtra.includes(t),
+  )
+  const claveOtros =
+    hayBusqueda && area && otrosTrimestres.length > 0
+      ? `otrosT:${datos?.nivel}:${datos?.grado}:${area.area}:${otrosTrimestres.join('-')}`
+      : null
+  const { data: catalogoOtros, loading: buscandoEnOtros } = useCarga(claveOtros, () =>
+    fetchContenidos({
+      nivel: datos?.nivel,
+      area: area.area,
+      grado: datos?.grado,
+      trimestre: otrosTrimestres,
+    }),
+  )
+
+  const enOtrosTrimestres = useMemo(() => {
+    const yaEstan = new Set((contenidos ?? []).map((c) => c.id))
+    const fuera = (catalogoOtros ?? []).filter((c) => !yaEstan.has(c.id))
+    const encontrados = buscarEnCatalogo(fuera, busqueda)
+    return [...encontrados.porTitulo, ...encontrados.rescatados]
+  }, [catalogoOtros, contenidos, busqueda])
+
   if (!area) return null
   // Lo que el maestro YA eligió. Ojo: aquí no se usa `temasDeArea` a propósito.
   // Antes la ventana abría con los 4 sugeridos MARCADOS, y como el tope es 4,
@@ -325,6 +356,21 @@ function ModalTemas({
   // Marcar `temasElegidos` en cada guardado: es lo que permite dejar la lista
   // vacía sin que la sugerencia vuelva sola (ver temasDeArea).
   const guardar = (temas) => onTemas(indice, temas, { temasElegidos: true })
+  const alternar = (c, catalogo) => guardar(alternarTema(elegidos, c, catalogo))
+
+  /**
+   * Elegir un tema que salió de otro trimestre deja ese trimestre ACTIVADO,
+   * igual que si el maestro hubiera pulsado su botón: así el panel lo recarga y
+   * todo lo que viene después —la propuesta, el orden de las semanas, el plan—
+   * trabaja sobre el mismo catálogo que él ve en pantalla.
+   */
+  const elegirDeOtroTrimestre = (c) => {
+    const t = Number(c.trimestre)
+    if (Number.isFinite(t) && !trimestresExtra.includes(t)) {
+      onTrimestresExtra([...trimestresExtra, t])
+    }
+    alternar(c, [...contenidos, ...enOtrosTrimestres])
+  }
 
   const alternarExtra = (t) =>
     onTrimestresExtra(
@@ -333,7 +379,24 @@ function ModalTemas({
         : [...trimestresExtra, t],
     )
 
-  const otrosTrimestres = [1, 2, 3].filter((t) => t !== Number(trimestrePdc))
+  const otrosParaBotones = [1, 2, 3].filter((t) => t !== Number(trimestrePdc))
+  const nada = porTitulo.length === 0 && rescatados.length === 0 && enOtrosTrimestres.length === 0
+
+  const tarjeta = (c, onClick) => {
+    const activo = elegidos.some((t) => t.id === c.id)
+    return (
+      <TarjetaTema
+        key={c.id}
+        contenido={c}
+        activo={activo}
+        bloqueado={!activo && elegidos.length >= MAX_TEMAS}
+        sugerido={!activo && idsSugeridos.has(c.id)}
+        trimestrePdc={trimestrePdc}
+        terminos={terminos}
+        onClick={onClick}
+      />
+    )
+  }
 
   return (
     <Modal open onClose={onClose} title={area.area} size="lg">
@@ -369,12 +432,12 @@ function ModalTemas({
 
         {/* Traer temas de otro trimestre: el calendario del Ministerio es uno y
             el de cada unidad educativa es otro. Cerrado por defecto. */}
-        {otrosTrimestres.length > 0 && (
+        {otrosParaBotones.length > 0 && (
           <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-surface px-3 py-2">
             <span className="text-xs text-slate-600">
               Trimestre {trimestrePdc}. ¿Traer temas de otro?
             </span>
-            {otrosTrimestres.map((t) => (
+            {otrosParaBotones.map((t) => (
               <button
                 key={t}
                 type="button"
@@ -392,8 +455,8 @@ function ModalTemas({
           </div>
         )}
 
-        {/* Con cinco temas o menos el buscador es un estorbo: se ven todos de
-            un vistazo. */}
+        {/* Con cinco temas o menos el buscador es un estorbo: se ven todos de un
+            vistazo. */}
         {contenidos.length > 5 && (
           <CampoBusqueda
             className="mb-3"
@@ -401,25 +464,62 @@ function ModalTemas({
             onCambiar={setBusqueda}
             etiqueta={`Buscar un tema de ${area.area}`}
             placeholder="Buscar un tema…"
-            ayuda={`${contenidos.length} temas · escribe una palabra (sin tildes) o «semana 3»`}
+            ayuda={`${contenidos.length} temas · busca por el título, sin tildes, o «semana 3»`}
             resultado={
-              busqueda
-                ? `${visibles.length} de ${contenidos.length} temas`
+              hayBusqueda
+                ? `${porTitulo.length} de ${contenidos.length} temas` +
+                  (enOtrosTrimestres.length > 0
+                    ? ` · ${enOtrosTrimestres.length} en otros trimestres`
+                    : '')
                 : ''
             }
           />
         )}
 
         <div className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1">
-          {busqueda && visibles.length === 0 && (
+          {porTitulo.map((c) => tarjeta(c, () => alternar(c, contenidos)))}
+
+          {/* El rescate: ningún título dice eso, pero alguno lo menciona en su
+              descripción, que es donde vive el vocabulario de la norma. Va
+              rotulado, o el maestro no entiende por qué salió. */}
+          {rescatados.length > 0 && (
+            <>
+              <p className="px-1 pt-2 text-[11px] font-medium text-slate-500">
+                Ningún título dice «{busqueda.trim()}»,{' '}
+                {rescatados.length === 1 ? 'pero éste lo menciona' : 'pero éstos lo mencionan'} en
+                su descripción:
+              </p>
+              {rescatados.map((c) => tarjeta(c, () => alternar(c, contenidos)))}
+            </>
+          )}
+
+          {buscandoEnOtros && (
+            <p className="px-1 pt-2 text-[11px] text-slate-400">
+              Buscando también en los otros trimestres…
+            </p>
+          )}
+
+          {/* Lo que existe en el año pero no en este trimestre. Aparte y con su
+              etiqueta: el PDC se entrega a la dirección, así que adelantar o
+              recuperar contenido tiene que verse. */}
+          {enOtrosTrimestres.length > 0 && (
+            <>
+              <p className="px-1 pt-2 text-[11px] font-medium text-slate-500">
+                También en otros trimestres ({enOtrosTrimestres.length}). Al elegir uno se suma su
+                trimestre a tu lista.
+              </p>
+              {enOtrosTrimestres.map((c) => tarjeta(c, () => elegirDeOtroTrimestre(c)))}
+            </>
+          )}
+
+          {hayBusqueda && nada && !buscandoEnOtros && (
             <div className="rounded-xl border border-dashed border-border p-6 text-center">
               <p className="text-sm text-slate-600">
-                Ningún tema de <strong>{area.area}</strong> dice «{busqueda}».
+                Ningún tema de <strong>{area.area}</strong> dice «{busqueda.trim()}», en ninguno de
+                los tres trimestres.
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Prueba con una palabra sola y sin tildes
-                {otrosTrimestres.length > 0 && ', o trae los temas de otro trimestre con los botones de arriba'}
-                .
+                Prueba con una palabra sola: el buscador no distingue tildes ni mayúsculas.
               </p>
               <button
                 type="button"
@@ -430,73 +530,6 @@ function ModalTemas({
               </button>
             </div>
           )}
-          {visibles.map((c) => {
-            const activo = elegidos.some((t) => t.id === c.id)
-            const bloqueado = !activo && elegidos.length >= MAX_TEMAS
-            const sugerido = !activo && idsSugeridos.has(c.id)
-            const deOtroTrimestre =
-              c.trimestre != null && Number(c.trimestre) !== Number(trimestrePdc)
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => guardar(alternarTema(elegidos, c, contenidos))}
-                disabled={bloqueado}
-                className={`w-full rounded-xl border-2 p-3 text-left transition-colors
-                  ${activo ? 'border-primary bg-primary/5' : sugerido ? 'border-dashed border-primary/40 bg-card hover:bg-surface' : 'border-border bg-card hover:bg-surface'}
-                  ${bloqueado ? 'cursor-not-allowed opacity-50' : ''}`}
-              >
-                <div className="flex items-start gap-2">
-                  <span className="mt-0.5" aria-hidden="true">
-                    {activo ? '☑' : '☐'}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <h4 className="text-sm font-semibold text-slate-900">
-                        <Resaltado texto={c.titulo} terminos={terminos} />
-                      </h4>
-                      {/* El PDC se entrega a la dirección: adelantar o recuperar
-                          contenido tiene que verse, no colarse. */}
-                      {deOtroTrimestre && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
-                          T{c.trimestre}
-                        </span>
-                      )}
-                      {sugerido && (
-                        <span className="text-[10px] font-medium uppercase tracking-wide text-primary/70">
-                          sugerido
-                        </span>
-                      )}
-                      {/* Enunciado oficial sin secuencia didáctica: es elegible
-                          —para eso se cargó— pero su semana la llena el maestro. */}
-                      {c.tiene_secuencia === false && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
-                          sin plan sugerido
-                        </span>
-                      )}
-                    </div>
-                    {c.descripcion && (
-                      // En CEA la descripción es la lista completa de unidades
-                      // temáticas del módulo con su desglose: mostrarla entera
-                      // convertía cada opción del selector en un muro de texto.
-                      // Se resume por lo que el maestro necesita para elegir
-                      // —cuántas unidades trae— y el detalle ya lo ve en el
-                      // documento.
-                      <p className="mt-1 text-xs leading-snug text-slate-600">
-                        <Resaltado texto={resumenContenido(c.descripcion)} terminos={terminos} />
-                      </p>
-                    )}
-                    <p className="mt-1.5 flex flex-wrap gap-x-3 text-[11px] text-slate-500">
-                      {c.periodos_sugeridos != null && (
-                        <span>⏱ {c.periodos_sugeridos} períodos</span>
-                      )}
-                      {c.eje_articulador && <span>🧭 {c.eje_articulador}</span>}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            )
-          })}
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
@@ -525,5 +558,78 @@ function ModalTemas({
         </div>
       </div>
     </Modal>
+  )
+}
+
+/**
+ * Una opción de la lista de temas. Sale de la ventana porque ahora se pinta en
+ * tres sitios: los temas del trimestre, los rescatados por su descripción y los
+ * de otros trimestres.
+ */
+function TarjetaTema({
+  contenido: c,
+  activo,
+  bloqueado,
+  sugerido,
+  trimestrePdc,
+  terminos,
+  onClick,
+}) {
+  const deOtroTrimestre = c.trimestre != null && Number(c.trimestre) !== Number(trimestrePdc)
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={bloqueado}
+      className={`w-full rounded-xl border-2 p-3 text-left transition-colors
+        ${activo ? 'border-primary bg-primary/5' : sugerido ? 'border-dashed border-primary/40 bg-card hover:bg-surface' : 'border-border bg-card hover:bg-surface'}
+        ${bloqueado ? 'cursor-not-allowed opacity-50' : ''}`}
+    >
+      <div className="flex items-start gap-2">
+        <span className="mt-0.5" aria-hidden="true">
+          {activo ? '☑' : '☐'}
+        </span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h4 className="text-sm font-semibold text-slate-900">
+              <Resaltado texto={c.titulo} terminos={terminos} />
+            </h4>
+            {/* El PDC se entrega a la dirección: adelantar o recuperar contenido
+                tiene que verse, no colarse. */}
+            {deOtroTrimestre && (
+              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                T{c.trimestre}
+              </span>
+            )}
+            {sugerido && (
+              <span className="text-[10px] font-medium uppercase tracking-wide text-primary/70">
+                sugerido
+              </span>
+            )}
+            {/* Enunciado oficial sin secuencia didáctica: es elegible —para eso
+                se cargó— pero su semana la llena el maestro. */}
+            {c.tiene_secuencia === false && (
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                sin plan sugerido
+              </span>
+            )}
+          </div>
+          {c.descripcion && (
+            // En CEA la descripción es la lista completa de unidades temáticas
+            // del módulo con su desglose: mostrarla entera convertía cada opción
+            // del selector en un muro de texto. Se resume por lo que el maestro
+            // necesita para elegir —cuántas unidades trae— y el detalle ya lo ve
+            // en el documento.
+            <p className="mt-1 text-xs leading-snug text-slate-600">
+              <Resaltado texto={resumenContenido(c.descripcion)} terminos={terminos} />
+            </p>
+          )}
+          <p className="mt-1.5 flex flex-wrap gap-x-3 text-[11px] text-slate-500">
+            {c.periodos_sugeridos != null && <span>⏱ {c.periodos_sugeridos} períodos</span>}
+            {c.eje_articulador && <span>🧭 {c.eje_articulador}</span>}
+          </p>
+        </div>
+      </div>
+    </button>
   )
 }
