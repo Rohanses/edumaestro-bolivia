@@ -7,6 +7,7 @@ import { formatoTamano } from '../constants/biblioteca.js'
 import { fetchDocumentos, urlDocumento, registrarDescarga } from '../lib/bibliotecaQueries.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { useCategoriasBiblioteca } from '../hooks/useCategoriasBiblioteca.js'
+import FichasGeneradas from '../components/FichasGeneradas.jsx'
 
 /**
  * Biblioteca del maestro: formatos y documentos listos para descargar y
@@ -62,6 +63,11 @@ export default function Biblioteca() {
           Formatos y documentos listos para descargar y rellenar. Descarga libre para tu cuenta.
         </p>
       </div>
+
+      {/* Fichas que se arman al vuelo con los datos del maestro. Van arriba
+          porque son las únicas que están siempre disponibles: el resto de la
+          biblioteca depende de que alguien haya subido el archivo. */}
+      <FichasGeneradas />
 
       {/* Categorías */}
       <div className="flex gap-1.5 overflow-x-auto pb-1">
