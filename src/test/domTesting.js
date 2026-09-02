@@ -114,6 +114,20 @@ export const fireEvent = {
       el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
     })
   },
+  // Escribir en un input controlado por React: hay que pasar por el setter
+  // nativo, porque React guarda el valor anterior en el nodo y si no, ignora
+  // el evento por considerar que nada cambió.
+  change(el, { target: { value = '' } = {} } = {}) {
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(
+        el.constructor.prototype,
+        'value',
+      )?.set
+      if (setter) setter.call(el, value)
+      else el.value = value
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+  },
   keyDown(target, init = {}) {
     act(() => {
       target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }))
