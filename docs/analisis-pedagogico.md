@@ -62,8 +62,8 @@ Tras revisar 3 PDCs llenos reales:
 - **Secundaria**: 1 PDC = 1 área = 1 docente especialista.
 - **Multigrado**: 1 PDC cubre varios años de escolaridad (1°+2°+3° de Primaria juntos) con contenidos integrados por semana y objetivos diferenciados por año.
 
-> **Precisión (2026-08-16).** Esta descripción se quedaba corta. Según la *Guía
-> integral de planes de clase multigrado* (Bolivia, 2026), **un PDC multigrado no
+> **Precisión (2026-08-16, fuente actualizada el 2026-09-03).** Esta descripción se quedaba
+> corta. Según `docs/referencias/pdc-multigrado-2026.md` §3 —apoyado en la RM 0001/2026—, **un PDC multigrado no
 > es la suma de varios planes monogrado**: parte de un NÚCLEO COMÚN (experiencia,
 > problema o producto que viven todos los años) y diferencia demanda, mediación y
 > evidencia por año. Implementado en `src/constants/multigrado.js` (escalera de

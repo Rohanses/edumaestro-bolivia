@@ -139,7 +139,10 @@ export function tablaIntegracion(areas = [], columnas = [], semanas = 4) {
 }
 
 /**
- * El plan de rotación de un bloque (guía §7.1): apertura y cierre comunes, y en
+ * El plan de rotación de un bloque, según la matriz operativa de
+ * `docs/referencias/pdc-multigrado-2026.md` §12 —atención simultánea al abrir y
+ * al cerrar, directa a un grupo mientras los demás trabajan solos—: apertura y
+ * cierre comunes, y en
  * medio la atención directa pasando por cada columna. Existe para evitar el
  * error de "dejar a un grupo siempre autónomo": todas las columnas aparecen.
  *
@@ -202,8 +205,11 @@ export function rotacionSugerida(columnas = [], minutos = MINUTOS_BLOQUE) {
 }
 
 /**
- * Las observaciones de calidad propias del multigrado (guía §13.2, errores
- * frecuentes). Devuelve el mismo formato que `validarCoherenciaArea`:
+ * Las observaciones de calidad propias del multigrado. Salen de las dos listas
+ * de errores frecuentes que hay en el repositorio: «Errores que deben evitarse»
+ * de `docs/referencias/plan-clase-multigrado-2026.md` y el Anexo A de
+ * `docs/referencias/pdc-multigrado-2026.md`. Devuelve el mismo formato que
+ * `validarCoherenciaArea`:
  * { tipo: 'error' | 'aviso', mensaje }.
  */
 export function validarMultigrado({
