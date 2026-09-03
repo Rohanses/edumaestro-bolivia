@@ -314,6 +314,7 @@ export default function NuevoPDCMultigrado() {
     nucleo: pdc.nucleo,
     areas: pdc.areas,
     columnas,
+    porColumna: pdc.porColumna,
   })
   const errores = observaciones.filter((o) => o.tipo === 'error')
 

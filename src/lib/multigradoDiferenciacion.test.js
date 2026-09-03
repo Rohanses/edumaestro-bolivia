@@ -207,6 +207,17 @@ describe('validarMultigrado', () => {
     expect(falta.campo).toBe('mg-nucleo')
   })
 
+  // De la lista de errores frecuentes: un criterio que no se puede observar no
+  // sirve para retroalimentar ni para sostener la nota ante la dirección.
+  it('avisa de los criterios que no se pueden observar', () => {
+    const obs = validarMultigrado({
+      anios: ['1°', '2°'],
+      nucleo: 'El agua que usamos: conocerla, medirla y cuidarla',
+      porColumna: { '1°': { criterios: { ser: ['Participa adecuadamente en el grupo'] } } },
+    })
+    expect(obs.some((o) => o.tipo === 'aviso' && /observar/.test(o.mensaje))).toBe(true)
+  })
+
   it('exige el núcleo común', () => {
     const obs = validarMultigrado({ ...base, nucleo: '   ' })
     expect(obs.some((o) => o.tipo === 'error' && /núcleo común/.test(o.mensaje))).toBe(true)
