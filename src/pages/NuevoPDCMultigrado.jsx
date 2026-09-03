@@ -106,6 +106,9 @@ export default function NuevoPDCMultigrado() {
   const [descargando, setDescargando] = useState(false)
   const [armando, setArmando] = useState(false)
   const [error, setError] = useState('')
+  // Se enciende con el primer intento de armar, guardar o descargar: antes de
+  // eso, lo que falta todavía no es un error.
+  const [intentado, setIntentado] = useState(false)
   const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
 
   useEffect(() => {
@@ -315,6 +318,7 @@ export default function NuevoPDCMultigrado() {
   const errores = observaciones.filter((o) => o.tipo === 'error')
 
   const validar = () => {
+    setIntentado(true)
     if (errores.length > 0) {
       setError(errores[0].mensaje)
       toast(errores[0].mensaje, 'error')
@@ -628,6 +632,7 @@ export default function NuevoPDCMultigrado() {
           columnas={columnas}
           ejes={EJES_DIFERENCIACION}
           observaciones={observaciones}
+          intentado={intentado}
           armando={armando}
           onChange={setPdc}
           onArmar={armarPlan}
