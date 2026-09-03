@@ -40,61 +40,73 @@ const GANCHOS = [
     clave: 'agua',
     patron: /\bagua|rio\b|rios\b|lluvia|riego|vertiente|pozo|hidr/,
     nucleo: 'El agua que usamos: conocerla, medirla y cuidarla',
+    producto: 'Un mural con nuestros compromisos para cuidar el agua',
   },
   {
     clave: 'plantas',
     patron: /planta|semilla|siembra|cultivo|huerto|hoja|raiz|flor|arbol|forestal|quinua|papa\b|maiz/,
     nucleo: 'El huerto de la escuela: lo sembramos, lo medimos y lo cuidamos entre todos',
+    producto: 'El huerto sembrado, con su cartel de cuidados',
   },
   {
     clave: 'animales',
     patron: /animal|ganado|oveja|llama|vaca|gallina|cuy|pez|insecto|fauna|cria/,
     nucleo: 'Los animales de la comunidad: los conocemos, los cuidamos y explicamos para qué sirven',
+    producto: 'Un álbum del aula con los animales de la comunidad',
   },
   {
     clave: 'alimentacion',
     patron: /aliment|nutric|comida|desayuno|dieta|salud|higiene|cuerpo|enfermedad/,
     nucleo: 'Lo que comemos cada día: lo reconocemos, lo comparamos y proponemos mejorarlo',
+    producto: 'Un menú saludable de la semana, hecho por el curso',
   },
   {
     clave: 'residuos',
     patron: /basura|residuo|reciclaj|contamina|limpieza|desecho/,
     nucleo: 'La basura de nuestra escuela: de dónde viene, cuánta es y a dónde va',
+    producto: 'Los basureros separadores del aula, con su letrero',
   },
   {
     clave: 'familia',
     patron: /familia|comunidad|barrio|vecino|autoridad|oficio|trabajo|convivencia|norma/,
     nucleo: 'La vida de nuestra comunidad: quiénes la hacen, cómo se organiza y cómo la cuidamos',
+    producto: 'Un mapa parlante de la comunidad',
   },
   {
     clave: 'fiesta',
     patron: /fiesta|costumbre|tradicion|danza|musica|ritual|calendario|ancestral|saber propio|abuelo/,
     nucleo: 'La fiesta de nuestra comunidad: su historia, sus números y sus colores',
+    producto: 'Un periódico mural de la fiesta',
   },
   {
     clave: 'mercado',
     patron: /mercado|feria|comercio|dinero|moneda|compra|venta|precio|intercambio/,
     nucleo: 'La feria de la comunidad: qué se vende, a cuánto y para quién',
+    producto: 'La feria del aula, con sus precios y sus cuentas',
   },
   {
     clave: 'territorio',
     patron: /territorio|paisaje|piso ecologic|region|mapa|espacio geografic|altiplano|valle|llano|departamento/,
     nucleo: 'El lugar donde vivimos: lo recorremos, lo dibujamos y explicamos cómo cuidarlo',
+    producto: 'La maqueta o el croquis de nuestro lugar',
   },
   {
     clave: 'tecnologia',
     patron: /herramienta|artefacto|tecnolog|maquina|construcc|artesan|origami|tejido/,
     nucleo: 'Las herramientas de nuestra casa: para qué sirven, cómo se usan y cómo se cuidan',
+    producto: 'La exposición de herramientas con sus tarjetas de uso seguro',
   },
   {
     clave: 'lengua',
     patron: /lengua originaria|aymara|quechua|guarani|bilingue|idioma originario/,
     nucleo: 'Nuestra lengua originaria en la escuela: la hablamos, la escribimos y la enseñamos',
+    producto: 'Los carteles del aula en las dos lenguas',
   },
   {
     clave: 'escuela',
     patron: /escuela|aula|recreo|companero|juego|deporte|respeto|acuerdo/,
     nucleo: 'El recreo que queremos: acuerdos para jugar y cuidarnos entre grandes y pequeños',
+    producto: 'El cartel de acuerdos del recreo, firmado por el curso',
   },
 ]
 
@@ -160,6 +172,10 @@ export function sugerirNucleos(areas = [], anios = []) {
     const listaAreas = [...x.areas]
     return {
       nucleo: x.gancho.nucleo,
+      // El producto común es lo que amarra la diferenciación: cada año aporta
+      // algo distinto AL MISMO resultado, y por eso el plan no se parte en tres
+      // (§7 de docs/referencias/pdc-multigrado-2026.md).
+      producto: x.gancho.producto ?? '',
       anios: listaAnios,
       areas: listaAreas,
       porque:

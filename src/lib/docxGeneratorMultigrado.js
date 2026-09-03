@@ -36,6 +36,9 @@ import { condensarMomentos } from './momentosResumen.js'
  */
 
 const AZUL = '1F4E79'
+// Salto de línea dentro de una celda del documento.
+const SALTO = '\n'
+
 const AZUL_CLARO = 'D9E2F3'
 const GRIS = 'F2F2F2'
 const MARGENES = { top: 60, bottom: 60, left: 80, right: 80 }
@@ -180,7 +183,15 @@ function tablaObjetivo(d) {
       new TableRow({
         children: [
           celdaTexto('Núcleo común', { width: 2600, fill: AZUL_CLARO, bold: true }),
-          celdaTexto(d.nucleo || '', { width: ANCHO_TABLA - 2600 }),
+          // El producto común va en la misma celda y no en una fila aparte: es
+          // parte de la situación articuladora —lo que cada año aporta a un
+          // mismo resultado— y la plantilla oficial no tiene más filas aquí.
+          celdaTexto(
+            [d.nucleo || '', d.productoComun ? `Producto común: ${d.productoComun}` : '']
+              .filter(Boolean)
+              .join(SALTO),
+            { width: ANCHO_TABLA - 2600 },
+          ),
         ],
       }),
       new TableRow({

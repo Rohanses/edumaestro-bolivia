@@ -58,6 +58,15 @@ describe('sugerir el núcleo desde los contenidos del plan', () => {
     expect(sugerirNucleos([{ area: 'Matemática', temasPorAnio: {} }], ['1°'])).toEqual([])
   })
 
+  // El producto común es lo que amarra la diferenciación: cada año aporta algo
+  // distinto AL MISMO resultado. Si la sugerencia no lo trae, el maestro se
+  // queda otra vez con tres trabajos que no se juntan.
+  it('cada sugerencia trae su producto común', () => {
+    for (const s of sugerirNucleos(AREAS, ['1°', '2°', '3°'])) {
+      expect(s.producto.length).toBeGreaterThan(10)
+    }
+  })
+
   it('nunca propone más de tres', () => {
     expect(sugerirNucleos(AREAS, ['1°', '2°', '3°']).length).toBeLessThanOrEqual(3)
   })

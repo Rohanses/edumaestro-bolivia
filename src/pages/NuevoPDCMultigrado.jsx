@@ -62,6 +62,7 @@ const DATOS_INICIALES = {
 
 const PDC_INICIAL = {
   nucleo: '',
+  productoComun: '',
   objetivoHolistico: '',
   eje: EJE_POR_DEFECTO,
   areas: [],
@@ -246,6 +247,7 @@ export default function NuevoPDCMultigrado() {
     semanas: SEMANAS_MULTIGRADO,
     columnas,
     nucleo: pdc.nucleo,
+    productoComun: pdc.productoComun,
     eje: pdc.eje,
     objetivoHolistico: pdc.objetivoHolistico?.trim() || OBJETIVOS_HOLISTICOS.Primaria,
     areas: (pdc.areas ?? []).map((a) => ({
