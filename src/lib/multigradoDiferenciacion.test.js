@@ -198,6 +198,15 @@ describe('validarMultigrado', () => {
     expect(obs.some((o) => o.tipo === 'error' && /2 años/.test(o.mensaje))).toBe(true)
   })
 
+  // El mensaje dice QUÉ HACER y trae el campo al que llevar el foco: antes
+  // enunciaba la falta y dejaba al maestro buscando dónde escribirla.
+  it('el error del núcleo dice qué escribir y señala su campo', () => {
+    const obs = validarMultigrado({ anios: ['1°', '2°'], nucleo: '   ' })
+    const falta = obs.find((o) => o.tipo === 'error' && /núcleo común/.test(o.mensaje))
+    expect(falta.mensaje).toMatch(/^Escribe/)
+    expect(falta.campo).toBe('mg-nucleo')
+  })
+
   it('exige el núcleo común', () => {
     const obs = validarMultigrado({ ...base, nucleo: '   ' })
     expect(obs.some((o) => o.tipo === 'error' && /núcleo común/.test(o.mensaje))).toBe(true)

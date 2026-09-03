@@ -220,7 +220,8 @@ export function validarMultigrado({ anios = [], nucleo = '', areas = [], columna
     obs.push({
       tipo: 'error',
       mensaje:
-        'Falta el núcleo común (problema, experiencia o producto). Sin él, el PDC es la suma de varios planes monogrado.',
+        'Escribe el núcleo común: el problema, la experiencia o el producto que viven todos los años. Sin él, el PDC sería la suma de varios planes monogrado.',
+      campo: 'mg-nucleo',
     })
   }
 

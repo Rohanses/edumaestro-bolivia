@@ -21,6 +21,11 @@ export default function EditorMultigrado({
   columnas = [],
   ejes = [],
   observaciones = [],
+  // Hasta que el maestro intenta avanzar, un campo vacío no es un error: es un
+  // campo que todavía no llenó. Antes el editor abría con "Falta el núcleo
+  // común" en rojo sin que hubiera podido escribir una letra, y eso se lee como
+  // que la app está rota.
+  intentado = false,
   armando = false,
   onChange,
   onArmar,
@@ -50,8 +55,17 @@ export default function EditorMultigrado({
   const hayPlan = Object.keys(pdc.porColumna ?? {}).length > 0
   const integracion = tablaIntegracion(pdc.areas ?? [], columnas, datos.semanas ?? 4)
   const rotacion = rotacionSugerida(columnas)
-  const errores = observaciones.filter((o) => o.tipo === 'error')
+  const errores = intentado ? observaciones.filter((o) => o.tipo === 'error') : []
   const avisos = observaciones.filter((o) => o.tipo === 'aviso')
+
+  /** Lleva el foco al campo que falta: el mensaje sin el campo obliga a buscarlo. */
+  const irAlCampo = (o) => {
+    if (!o.campo) return
+    if (o.campo === 'mg-nucleo') setEjemplosAbiertos(true)
+    const el = document.getElementById(o.campo)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el?.focus({ preventScroll: true })
+  }
 
   const areaTexto =
     'w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary'
@@ -74,7 +88,8 @@ export default function EditorMultigrado({
       {/* 1. Núcleo común: la decisión que hace que esto sea multigrado */}
       <Card>
         <label htmlFor="mg-nucleo" className="mb-1 block text-sm font-semibold text-slate-900">
-          Núcleo común del plan
+          Núcleo común del plan <span className="text-danger">*</span>
+          <span className="ml-1 text-xs font-normal text-slate-500">(obligatorio)</span>
         </label>
         {/* El Art. 5 de la RM 0001/2026 hace que el PDC sustituya y unifique la
             intencionalidad del PSP y del Plan de Convivencia: en multigrado ese
@@ -87,6 +102,8 @@ export default function EditorMultigrado({
         </p>
         <input
           id="mg-nucleo"
+          aria-required="true"
+          aria-invalid={intentado && !String(pdc.nucleo ?? '').trim() ? 'true' : undefined}
           value={pdc.nucleo ?? ''}
           onChange={(e) => set({ nucleo: e.target.value })}
           placeholder="Ej.: El agua que usamos: conocerla, medirla y cuidarla"
@@ -195,7 +212,17 @@ export default function EditorMultigrado({
                 className={`flex items-start gap-2 ${o.tipo === 'error' ? 'text-danger' : 'text-amber-600'}`}
               >
                 <span aria-hidden="true">{o.tipo === 'error' ? '⚠' : 'ℹ'}</span>
-                <span>{o.mensaje}</span>
+                {o.campo ? (
+                  <button
+                    type="button"
+                    onClick={() => irAlCampo(o)}
+                    className="text-left underline decoration-dotted underline-offset-2 hover:opacity-80"
+                  >
+                    {o.mensaje} <span className="whitespace-nowrap">→ ir al campo</span>
+                  </button>
+                ) : (
+                  <span>{o.mensaje}</span>
+                )}
               </li>
             ))}
           </ul>
