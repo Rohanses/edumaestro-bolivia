@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { fetchContenidos } from '../lib/catalogoQueries.js'
 import { buscarEnCatalogo, terminosDe } from '../lib/buscarTemas.js'
+import { expandirModulos } from '../lib/contenidosModulares.js'
 import { useCarga } from '../hooks/useCarga.js'
 import {
   MAX_TEMAS,
@@ -91,7 +92,15 @@ export default function PanelMaterias({
     )
     return Object.fromEntries(pares)
   })
-  const catalogo = data ?? {}
+  // En BTH y CEA la unidad del catálogo es el módulo, y un trimestre trae uno o
+  // dos: la ventana de temas se veía casi vacía. Los temas que el módulo lleva
+  // dentro se abren aquí, para que se puedan elegir como en cualquier área.
+  const catalogo = useMemo(() => {
+    const crudo = data ?? {}
+    return Object.fromEntries(
+      Object.entries(crudo).map(([area, lista]) => [area, expandirModulos(lista, datos.nivel)]),
+    )
+  }, [data, datos.nivel])
 
   const tienePlan = (a) => !!a?.semanas?.some((s) => s.secuencia)
   const algunPlan = areas.some(tienePlan)
@@ -583,7 +592,9 @@ function TarjetaTema({
       disabled={bloqueado}
       className={`w-full rounded-xl border-2 p-3 text-left transition-colors
         ${activo ? 'border-primary bg-primary/5' : sugerido ? 'border-dashed border-primary/40 bg-card hover:bg-surface' : 'border-border bg-card hover:bg-surface'}
-        ${bloqueado ? 'cursor-not-allowed opacity-50' : ''}`}
+        ${bloqueado ? 'cursor-not-allowed opacity-50' : ''}
+        ${c.esModulo ? 'border-dashed bg-surface/60' : ''}
+        ${c.idModulo ? 'ml-4 w-[calc(100%-1rem)]' : ''}`}
     >
       <div className="flex items-start gap-2">
         <span className="mt-0.5" aria-hidden="true">
@@ -594,6 +605,14 @@ function TarjetaTema({
             <h4 className="text-sm font-semibold text-slate-900">
               <Resaltado texto={c.titulo} terminos={terminos} />
             </h4>
+            {/* En BTH y CEA la unidad de la norma es el módulo y los temas van
+                dentro: sin distinguirlos, el maestro elige el contenedor
+                creyendo que elige un tema. */}
+            {c.esModulo && (
+              <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                MÓDULO · {c.temasDentro} temas dentro
+              </span>
+            )}
             {/* El PDC se entrega a la dirección: adelantar o recuperar contenido
                 tiene que verse, no colarse. */}
             {deOtroTrimestre && (
@@ -614,6 +633,9 @@ function TarjetaTema({
               </span>
             )}
           </div>
+          {c.modulo && (
+            <p className="mt-0.5 text-[11px] text-slate-500">del módulo: {c.modulo}</p>
+          )}
           {c.descripcion && (
             // En CEA la descripción es la lista completa de unidades temáticas
             // del módulo con su desglose: mostrarla entera convertía cada opción

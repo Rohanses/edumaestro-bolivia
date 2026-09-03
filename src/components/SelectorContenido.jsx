@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useContenidos } from '../hooks/useCatalogoSEP.js'
 import { buscarEnCatalogo, terminosDe } from '../lib/buscarTemas.js'
+import { expandirModulos } from '../lib/contenidosModulares.js'
 import Modal from './ui/Modal.jsx'
 import CampoBusqueda from './ui/CampoBusqueda.jsx'
 import Resaltado from './ui/Resaltado.jsx'
@@ -14,7 +15,13 @@ import Resaltado from './ui/Resaltado.jsx'
  * trimestres se piden en cuanto se escribe, y salen aparte y rotulados.
  */
 export default function SelectorContenido({ open, onClose, contexto, valorId, onElegir }) {
-  const { contenidos, loading } = useContenidos(open ? contexto : null)
+  const { contenidos: crudos, loading } = useContenidos(open ? contexto : null)
+  // Igual que en la ventana de temas: en BTH y CEA el módulo se abre en los
+  // temas que lleva dentro.
+  const contenidos = useMemo(
+    () => expandirModulos(crudos, contexto?.nivel),
+    [crudos, contexto?.nivel],
+  )
   const [busqueda, setBusqueda] = useState('')
   const hayBusqueda = busqueda.trim().length > 0
 
