@@ -235,7 +235,11 @@ export async function fetchAdaptaciones({ tipo_nee, ambito } = {}) {
  * uso_count desc (evita el N+1 de una consulta por tema en el autocompletado).
  */
 export async function fetchSecuenciasPorContenidos(contenidoIds) {
-  const ids = [...new Set((contenidoIds ?? []).filter(Boolean))]
+  // Sólo ids REALES del catálogo. Los temas que se abren de un módulo de BTH o
+  // CEA llevan un id compuesto («4321#2») que no existe en la tabla: mandarlo
+  // hacía fallar la consulta entera —Postgres no puede comparar ese texto con
+  // la columna— y el PDC salía sin ninguna semana.
+  const ids = [...new Set((contenidoIds ?? []).filter((id) => id != null && !String(id).includes('#')))]
   if (ids.length === 0) return new Map()
   await authReady
   const { data, error } = await supabase
@@ -445,7 +449,10 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
   // momentos/criterios/recursos de todas juntas en lote (antes: 4 consultas por
   // secuencia). Total del autocompletado: pocas consultas, no proporcional a los
   // temas × semanas.
-  const secsPorTema = await fetchSecuenciasPorContenidos(lista.map((t) => t.id))
+  // Un tema abierto de un módulo no existe en el catálogo, pero su módulo sí:
+  // de ahí salen sus secuencias.
+  const idCatalogo = (t) => t.idModulo ?? t.id
+  const secsPorTema = await fetchSecuenciasPorContenidos(lista.map(idCatalogo))
 
   // El reparto pide semanas ANTES de saber cuántas secuencias hay, y casi todo
   // el catálogo tiene UNA por contenido (Secundaria: 2.700 de 2.700). Pedirle
@@ -453,7 +460,7 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
   // sólo salía completo eligiendo exactamente 4 temas. Aquí se recorta cada
   // cupo a lo que el tema puede dar y el sobrante se ofrece a los que aún
   // tienen secuencias sin usar.
-  const disponibles = lista.map((t) => (secsPorTema.get(t.id) ?? []).length)
+  const disponibles = lista.map((t) => (secsPorTema.get(idCatalogo(t)) ?? []).length)
   const cupos = counts.map((c, i) => Math.min(c, disponibles[i]))
   let sobra = counts.reduce((a, b) => a + b, 0) - cupos.reduce((a, b) => a + b, 0)
   for (let i = 0; sobra > 0 && i < cupos.length; i++) {
@@ -463,9 +470,16 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
     sobra -= da
   }
 
-  const seleccionPorTema = lista.map((t, i) =>
-    seleccionarMejores(secsPorTema.get(t.id) ?? [], cupos[i]),
-  )
+  // `usadas` evita que dos temas salidos del MISMO módulo se lleven la misma
+  // secuencia y el PDC repita la semana; al que se queda sin, le entra el
+  // relleno sintético de más abajo.
+  const usadas = new Set()
+  const seleccionPorTema = lista.map((t, i) => {
+    const libres = (secsPorTema.get(idCatalogo(t)) ?? []).filter((s) => !usadas.has(s.id))
+    const elegidas = seleccionarMejores(libres, cupos[i])
+    elegidas.forEach((s) => usadas.add(s.id ?? s))
+    return elegidas
+  })
   const completas = await fetchSecuenciasCompletas(seleccionPorTema.flat())
 
   // Reparte las secuencias completas de vuelta a cada tema, en el mismo orden.

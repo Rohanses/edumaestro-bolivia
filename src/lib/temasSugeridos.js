@@ -43,8 +43,13 @@ export const MAX_TEMAS = 4
  * viejo, PDC clonado, tests) cuenta como utilizable en vez de desaparecer.
  */
 const armables = (contenidos = []) => {
-  const conPlan = contenidos.filter((c) => c?.tiene_secuencia !== false)
-  return conPlan.length > 0 ? conPlan : contenidos
+  // El MÓDULO de BTH y CEA no se propone: es el contenedor de los temas que
+  // vienen justo detrás (ver `contenidosModulares.js`). Proponerlo gastaría uno
+  // de los cuatro huecos en algo que el maestro no planifica por semana.
+  const sinContenedores = contenidos.filter((c) => !c?.esModulo)
+  const lista = sinContenedores.length > 0 ? sinContenedores : contenidos
+  const conPlan = lista.filter((c) => c?.tiene_secuencia !== false)
+  return conPlan.length > 0 ? conPlan : lista
 }
 
 export function ventanaDelPdc(contenidos = [], numPdc = 1, max = MAX_TEMAS) {

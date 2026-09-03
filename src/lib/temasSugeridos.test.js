@@ -248,3 +248,30 @@ describe('cada PDC del trimestre avanza en el catálogo', () => {
     expect(ventanaDelPdc(doce, 0).map((t) => t.id)).toEqual(['c1', 'c2', 'c3', 'c4'])
   })
 })
+
+describe('la propuesta por defecto en BTH y CEA', () => {
+  // El módulo es el contenedor de los temas que vienen detrás: proponerlo
+  // gastaría uno de los cuatro huecos en algo que no se planifica por semana.
+  it('no propone los módulos, sino los temas que llevan dentro', () => {
+    const lista = [
+      { id: 1, titulo: 'MÓDULO SEGURIDAD', esModulo: true, tiene_secuencia: false },
+      { id: '1#1', titulo: 'Seguridad y salud ocupacional', idModulo: 1, tiene_secuencia: false },
+      { id: '1#2', titulo: 'Primeros auxilios', idModulo: 1, tiene_secuencia: false },
+      { id: 2, titulo: 'MÓDULO METROLOGÍA', esModulo: true, tiene_secuencia: false },
+      { id: '2#1', titulo: 'Fundamentos de la metrología', idModulo: 2, tiene_secuencia: false },
+      { id: '2#2', titulo: 'Instrumentos de medición', idModulo: 2, tiene_secuencia: false },
+    ]
+    const propuesta = ventanaDelPdc(lista, 1, MAX_TEMAS)
+    expect(propuesta).toHaveLength(4)
+    expect(propuesta.some((c) => c.esModulo)).toBe(false)
+  })
+
+  // En Educación Regular no hay módulos y todo sigue igual que siempre.
+  it('sin módulos, la propuesta no cambia', () => {
+    const lista = [
+      { id: 1, titulo: 'Tema uno' },
+      { id: 2, titulo: 'Tema dos' },
+    ]
+    expect(ventanaDelPdc(lista, 1, MAX_TEMAS).map((c) => c.id)).toEqual([1, 2])
+  })
+})
