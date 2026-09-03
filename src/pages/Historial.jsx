@@ -138,6 +138,7 @@ export default function Historial() {
           datos: m,
           pdc: {
             nucleo: m.nucleo ?? '',
+            productoComun: m.productoComun ?? '',
             objetivoHolistico: m.objetivoHolistico ?? '',
             eje: m.eje ?? 'pregunta',
             areas: m.areas ?? [],

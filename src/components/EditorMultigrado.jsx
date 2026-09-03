@@ -133,10 +133,15 @@ export default function EditorMultigrado({
                 <button
                   key={s.nucleo}
                   type="button"
-                  onClick={() => set({ nucleo: s.nucleo })}
+                  onClick={() => set({ nucleo: s.nucleo, productoComun: s.producto ?? '' })}
                   className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-left text-xs text-slate-700 transition-colors hover:border-primary/50 hover:bg-primary/10"
                 >
                   {s.nucleo}
+                  {s.producto && (
+                    <span className="mt-0.5 block text-[11px] text-slate-600">
+                      Producto: {s.producto}
+                    </span>
+                  )}
                   <span className="mt-0.5 block text-[11px] text-slate-500">{s.porque}</span>
                 </button>
               ))}
@@ -200,6 +205,30 @@ export default function EditorMultigrado({
             ))}
           </div>
         )}
+
+        {/* El producto común: lo que cada año aporta a un MISMO resultado. Es lo
+            que impide que la diferenciación se convierta en tres trabajos
+            distintos que no se juntan nunca (§7 de la referencia del PDC
+            multigrado 2026). Opcional: si el maestro no lo pone, el plan sigue
+            siendo válido. */}
+        <label
+          htmlFor="mg-producto"
+          className="mb-1 mt-4 block text-sm font-semibold text-slate-900"
+        >
+          Producto común <span className="text-xs font-normal text-slate-500">(opcional)</span>
+        </label>
+        <p className="mb-2 text-xs text-slate-500">
+          El resultado al que todos aportan, cada año con lo suyo: un mural, una feria, un mapa
+          parlante. Es lo que hace que los tres años estén haciendo lo mismo aunque cada uno
+          entregue algo distinto.
+        </p>
+        <input
+          id="mg-producto"
+          value={pdc.productoComun ?? ''}
+          onChange={(e) => set({ productoComun: e.target.value })}
+          placeholder="Ej.: Un mural con nuestros compromisos para cuidar el agua"
+          className="w-full rounded-xl border border-border bg-surface p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        />
 
         <p className="mb-1.5 mt-4 text-sm font-semibold text-slate-900">¿Por dónde diferencias?</p>
         <div className="flex flex-wrap gap-1.5">
