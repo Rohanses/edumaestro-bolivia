@@ -206,7 +206,13 @@ export function rotacionSugerida(columnas = [], minutos = MINUTOS_BLOQUE) {
  * frecuentes). Devuelve el mismo formato que `validarCoherenciaArea`:
  * { tipo: 'error' | 'aviso', mensaje }.
  */
-export function validarMultigrado({ anios = [], nucleo = '', areas = [], columnas = [] } = {}) {
+export function validarMultigrado({
+  anios = [],
+  nucleo = '',
+  areas = [],
+  columnas = [],
+  porColumna = {},
+} = {}) {
   const obs = []
 
   if (ordenarAnios(anios).length < 2) {
@@ -248,6 +254,25 @@ export function validarMultigrado({ anios = [], nucleo = '', areas = [], columna
     obs.push({
       tipo: 'aviso',
       mensaje: `${a.area} tiene más de 4 temas en algún año. Con tantos contenidos la cobertura queda superficial.`,
+    })
+  }
+
+  // «Criterios vagos» es uno de los errores frecuentes de la bibliografía de
+  // multigrado (docs/referencias/plan-clase-multigrado-2026.md): un criterio que
+  // dice «comprende bien» no se puede observar, así que no sirve ni para
+  // retroalimentar ni para sostener una nota ante la dirección.
+  const VAGOS = /\b(comprende bien|participa adecuadamente|trabaja bien|lo hace bien|es responsable|se porta bien|cumple adecuadamente|entiende bien)\b/i
+  const conCriterioVago = Object.entries(porColumna)
+    .filter(([, v]) =>
+      Object.values(v?.criterios ?? {}).some((lista) =>
+        (Array.isArray(lista) ? lista : [lista]).some((c) => VAGOS.test(String(c ?? ''))),
+      ),
+    )
+    .map(([etiqueta]) => etiqueta)
+  if (conCriterioVago.length > 0) {
+    obs.push({
+      tipo: 'aviso',
+      mensaje: `Hay criterios sin nada que observar en ${conCriterioVago.join(', ')} («comprende bien», «participa adecuadamente»). Escribe qué hace el estudiante que se pueda ver.`,
     })
   }
 

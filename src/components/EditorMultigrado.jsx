@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { tablaIntegracion, rotacionSugerida } from '../lib/multigradoDiferenciacion.js'
+import { sugerirNucleos, evaluarNucleo } from '../lib/multigradoNucleo.js'
 import { NUCLEOS_SUGERIDOS } from '../constants/multigrado.js'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Card from './ui/Card.jsx'
@@ -41,6 +42,14 @@ export default function EditorMultigrado({
   avisoCreditos = '',
 }) {
   const [ejemplosAbiertos, setEjemplosAbiertos] = useState(false)
+  // Sugerencias sacadas de los contenidos que el maestro YA tiene en el plan:
+  // el núcleo es lo más difícil de inventar delante de un campo vacío, y la app
+  // sabe qué temas comparten sus años.
+  const sugerencias = useMemo(
+    () => sugerirNucleos(pdc.areas ?? [], datos.anios ?? []),
+    [pdc.areas, datos.anios],
+  )
+  const avisosNucleo = useMemo(() => evaluarNucleo(pdc.nucleo ?? ''), [pdc.nucleo])
 
   const set = (parcial) => onChange({ ...pdc, ...parcial })
   const setColumna = (etiqueta, parcial) =>
@@ -110,6 +119,41 @@ export default function EditorMultigrado({
           className="w-full rounded-xl border border-border bg-surface p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
         />
 
+        {/* Lo que la app puede responder sola: qué asunto comparten los años
+            que atiende. Cada propuesta dice de dónde sale —en qué años y áreas
+            aparece—, porque una sugerencia sin motivo es tan ciega como el
+            campo vacío. */}
+        {sugerencias.length > 0 && (
+          <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+            <p className="mb-2 text-xs font-semibold text-primary">
+              Salen de tus propios contenidos:
+            </p>
+            <div className="flex flex-col gap-1.5">
+              {sugerencias.map((s) => (
+                <button
+                  key={s.nucleo}
+                  type="button"
+                  onClick={() => set({ nucleo: s.nucleo })}
+                  className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-left text-xs text-slate-700 transition-colors hover:border-primary/50 hover:bg-primary/10"
+                >
+                  {s.nucleo}
+                  <span className="mt-0.5 block text-[11px] text-slate-500">{s.porque}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Los reparos al núcleo escrito. Nunca bloquean: la app no puede
+            decidir que la comunidad del maestro no vive eso, sólo advertir de
+            los errores que se repiten en los PDC reales. */}
+        {avisosNucleo.map((a, i) => (
+          <p key={i} className="mt-2 flex items-start gap-1.5 text-xs text-amber-700">
+            <span aria-hidden="true">ℹ</span>
+            <span>{a.mensaje}</span>
+          </p>
+        ))}
+
         {/* Ejemplos: colapsados para no tapar el campo en el teléfono, y como
             filas de texto completo (no pastillas) porque son frases largas.
             Elegir uno sólo PRELLENA: el campo sigue siendo libre y editable. */}
@@ -119,7 +163,11 @@ export default function EditorMultigrado({
           aria-expanded={ejemplosAbiertos}
           className="mt-2 text-xs font-medium text-primary hover:underline"
         >
-          {ejemplosAbiertos ? 'Ocultar ejemplos' : '¿No sabes qué poner? Ver ejemplos'}
+          {ejemplosAbiertos
+            ? 'Ocultar ejemplos'
+            : sugerencias.length > 0
+              ? 'Ver más ejemplos'
+              : '¿No sabes qué poner? Ver ejemplos'}
         </button>
 
         {ejemplosAbiertos && (
