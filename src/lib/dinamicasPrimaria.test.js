@@ -1,0 +1,322 @@
+import { Buffer } from 'node:buffer'
+import { describe, it, expect } from 'vitest'
+import {
+  dinamicasDeTema,
+  dinamicasDePDC,
+  asuntoDeTema,
+  enLetras,
+  TIPOS,
+} from './dinamicasPrimaria.js'
+import { construirDinamicas, nombreDinamicas } from './dinamicasPrimariaPDF.js'
+
+/**
+ * Las hojas de trabajo de Primaria.
+ *
+ * Lo que estos tests defienden es lo que se le pidió al motor: que la hoja sea
+ * RESOLUBLE por un niño y CORREGIBLE por el maestro. Una dinámica de unir con
+ * las dos columnas en el mismo orden, una fila de «marca el intruso» sin
+ * intruso o una clave de coloreado que no cubre todas las celdas son hojas que
+ * se imprimen, se reparten y no se pueden hacer.
+ *
+ * Y se mira el PDF de verdad —bytes y contenido—, no que la función «no lance»:
+ * ésa fue la lección de la descarga de CEA.
+ */
+
+// Un barrido por áreas y asuntos: si un generador olvida un tipo o devuelve
+// datos incoherentes, sale aquí y no en el aula.
+const TEMAS = [
+  ['Matemática', 'Multiplicación de números de dos cifras'],
+  ['Matemática', 'La división exacta'],
+  ['Matemática', 'Adición de números naturales'],
+  ['Matemática', 'Sustracción con reagrupación'],
+  ['Matemática', 'Fracciones propias e impropias'],
+  ['Matemática', 'Figuras geométricas planas'],
+  ['Matemática', 'Medidas de longitud'],
+  ['Matemática', 'Los números hasta el 20'],
+  ['Comunicación y Lenguajes', 'Las vocales y sus sonidos'],
+  ['Comunicación y Lenguajes', 'El sustantivo y el adjetivo'],
+  ['Comunicación y Lenguajes', 'El cuento y sus partes'],
+  ['Ciencias Naturales', 'Los seres vivos de mi comunidad'],
+  ['Ciencias Naturales', 'Los órganos de los sentidos'],
+  ['Ciencias Naturales', 'El ciclo del agua'],
+  ['Ciencias Sociales', 'Los oficios de mi comunidad'],
+  ['Ciencias Sociales', 'Los departamentos de Bolivia'],
+  ['Ciencias Sociales', 'La independencia de Bolivia'],
+  ['Artes Plásticas y Visuales', 'Los colores primarios'],
+  ['Educación Física y Deportes', 'El calentamiento y el juego'],
+  ['Técnica Tecnológica', 'Las herramientas y su uso'],
+  ['Valores, Espiritualidad y Religiones', 'La convivencia en el aula'],
+]
+
+const todas = (grado = '3.ro') =>
+  TEMAS.flatMap(([area, tema]) =>
+    dinamicasDeTema(tema, { area, nivel: 'Primaria', grado }).map((d) => ({ area, tema, d })),
+  )
+
+describe('el asunto que trata el tema', () => {
+  it('reconoce de qué va el tema dentro de su área', () => {
+    expect(asuntoDeTema('Matemática', 'Multiplicación de dos cifras').asunto).toBe('multiplicacion')
+    expect(asuntoDeTema('Matemática', 'Fracciones equivalentes').asunto).toBe('fraccion')
+    expect(asuntoDeTema('Comunicación y Lenguajes', 'Las sílabas').asunto).toBe('letras')
+    expect(asuntoDeTema('Ciencias Sociales', 'La Guerra del Chaco').asunto).toBe('historia')
+  })
+
+  // El mismo tropiezo que ya cazó el test de las actividades: «Educación Física»
+  // contiene «física», que es patrón de Matemática.
+  it('no manda Educación Física a Matemática', () => {
+    const { familia } = asuntoDeTema('Educación Física y Deportes', 'El futsal')
+    expect(familia).toBe('fisica')
+  })
+
+  it('sin palabra reconocible, el año decide: 1° cuenta y 5° opera', () => {
+    expect(asuntoDeTema('Matemática', 'Repaso general', 'primaria_baja').asunto).toBe('numeracion')
+    expect(asuntoDeTema('Matemática', 'Repaso general', 'primaria_alta').asunto).toBe(
+      'multiplicacion',
+    )
+  })
+
+  it('escribe los números con letras hasta el 999', () => {
+    expect(enLetras(7)).toBe('siete')
+    expect(enLetras(21)).toBe('veintiuno')
+    expect(enLetras(45)).toBe('cuarenta y cinco')
+    expect(enLetras(100)).toBe('cien')
+    expect(enLetras(342)).toBe('trescientos cuarenta y dos')
+  })
+})
+
+describe('cada tema trae sus cinco dinámicas', () => {
+  it('las cinco, y siempre en el mismo orden', () => {
+    for (const [area, tema] of TEMAS) {
+      const d = dinamicasDeTema(tema, { area, nivel: 'Primaria', grado: '3.ro' })
+      expect(d.map((x) => x.tipo), `${area} · ${tema}`).toEqual(TIPOS)
+    }
+  })
+
+  // Reimprimir la hoja tiene que dar la MISMA hoja: si no, el niño que faltó
+  // recibe otro ejercicio que el de sus compañeros.
+  it('el mismo tema da siempre la misma hoja', () => {
+    const a = dinamicasDeTema('Multiplicación por 3', { area: 'Matemática', grado: '4.to' })
+    const b = dinamicasDeTema('Multiplicación por 3', { area: 'Matemática', grado: '4.to' })
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b))
+  })
+
+  it('dos temas distintos no dan la misma hoja', () => {
+    const a = dinamicasDeTema('Multiplicación por 3', { area: 'Matemática', grado: '4.to' })
+    const b = dinamicasDeTema('Multiplicación por 7', { area: 'Matemática', grado: '4.to' })
+    expect(JSON.stringify(a)).not.toBe(JSON.stringify(b))
+  })
+
+  it('toda dinámica lleva consigna y respuesta', () => {
+    for (const { area, tema, d } of todas()) {
+      expect(d.consigna.length, `${area} · ${tema} · ${d.tipo}`).toBeGreaterThan(10)
+      expect(d.respuesta.length, `${area} · ${tema} · ${d.tipo}`).toBeGreaterThan(2)
+    }
+  })
+})
+
+describe('las dinámicas se pueden resolver', () => {
+  // Con las dos columnas en el mismo orden, las flechas salen paralelas y se
+  // acierta sin leer nada.
+  it('unir desordena la columna derecha', () => {
+    for (const { area, tema, d } of todas()) {
+      if (d.tipo !== 'unir') continue
+      expect(d.pares.length, `${area} · ${tema}`).toBeGreaterThanOrEqual(4)
+      expect(d.ordenDerecha, `${area} · ${tema}`).toHaveLength(d.pares.length)
+      expect(new Set(d.ordenDerecha).size).toBe(d.pares.length)
+      expect(d.ordenDerecha.some((v, i) => v === i), `${area} · ${tema}`).toBe(false)
+    }
+  })
+
+  // Con dos filas que responden lo mismo, la flecha tiene dos destinos validos
+  // y el maestro corrige mal a quien acerto.
+  it('unir no repite ni la izquierda ni la derecha', () => {
+    for (const { area, tema, d } of todas()) {
+      if (d.tipo !== 'unir') continue
+      const izq = d.pares.map((p) => JSON.stringify(p.izq))
+      const der = d.pares.map((p) => p.der.texto)
+      expect(new Set(izq).size, `${area} · ${tema}`).toBe(izq.length)
+      expect(new Set(der).size, `${area} · ${tema}`).toBe(der.length)
+    }
+  })
+
+  // La misma multiplicacion en cuatro ejercicios de la misma hoja delata la
+  // plantilla y no ensena nada nuevo.
+  it('una hoja de matemática no repite la misma operación', () => {
+    for (const tema of ['Multiplicación de dos cifras', 'Adición de números naturales']) {
+      const d = dinamicasDeTema(tema, { area: 'Matemática', grado: '4.to' })
+      const operaciones = d.flatMap((x) =>
+        x.tipo === 'unir'
+          ? x.pares.map((p) => p.izq.texto)
+          : x.tipo === 'colorear'
+            ? x.celdas.map((c) => c.texto)
+            : x.tipo === 'ordenar'
+              ? x.elementos.map((e) => e.texto)
+              : x.tipo === 'encerrar'
+                ? x.items.map((i) => i.texto.split(' = ')[0])
+                : x.filas.flatMap((f) => f.items.map((i) => i.texto.split(' = ')[0])),
+      )
+      expect(new Set(operaciones).size, tema).toBe(operaciones.length)
+    }
+  })
+
+  // El titulo manda sobre el ano: «de dos cifras» en 3° pide dos cifras.
+  it('el título puede pedir números de dos cifras', () => {
+    const [unir] = dinamicasDeTema('Multiplicación de dos cifras', {
+      area: 'Matemática',
+      grado: '3.ro',
+    })
+    expect(unir.pares.every((p) => Number(p.izq.texto.split(' × ')[0]) >= 11)).toBe(true)
+  })
+
+  it('encerrar tiene qué encerrar y qué dejar', () => {
+    for (const { area, tema, d } of todas()) {
+      if (d.tipo !== 'encerrar') continue
+      const ok = d.items.filter((i) => i.ok).length
+      expect(ok, `${area} · ${tema}`).toBeGreaterThan(0)
+      expect(d.items.length - ok, `${area} · ${tema}`).toBeGreaterThan(0)
+    }
+  })
+
+  // Una fila con dos intrusos —o con ninguno— no tiene respuesta correcta.
+  it('cada fila de marcar tiene exactamente un intruso', () => {
+    for (const { area, tema, d } of todas()) {
+      if (d.tipo !== 'marcar') continue
+      for (const [i, fila] of d.filas.entries()) {
+        const intrusos = fila.items.filter((it) => it.intruso).length
+        expect(intrusos, `${area} · ${tema} · fila ${i + 1}`).toBe(1)
+      }
+    }
+  })
+
+  it('la clave de colorear cubre todas las celdas', () => {
+    for (const { area, tema, d } of todas()) {
+      if (d.tipo !== 'colorear' || d.modo === 'fraccion') continue
+      const colores = new Set(d.clave.map((c) => c.color))
+      for (const celda of d.celdas) {
+        expect(colores.has(celda.color), `${area} · ${tema} · ${celda.texto}`).toBe(true)
+      }
+    }
+  })
+
+  it('ordenar no deja empates: siempre hay un orden único', () => {
+    for (const { area, tema, d } of todas()) {
+      if (d.tipo !== 'ordenar') continue
+      const valores = d.elementos.map((e) => e.valor)
+      expect(valores.every((v) => typeof v === 'number'), `${area} · ${tema}`).toBe(true)
+      expect(new Set(valores).size, `${area} · ${tema}`).toBe(valores.length)
+    }
+  })
+
+  // Lo que hace que la hoja de matemática no sea una plantilla: los números son
+  // de verdad y la clave los verifica.
+  it('las operaciones de matemática están bien calculadas', () => {
+    const casos = [
+      ['Multiplicación de dos cifras', (a, b) => a * b, '×'],
+      ['La división exacta', (a, b) => a / b, '÷'],
+      ['Adición de números', (a, b) => a + b, '+'],
+      ['Sustracción de números', (a, b) => a - b, '−'],
+    ]
+    for (const [tema, operar, signo] of casos) {
+      const [unir] = dinamicasDeTema(tema, { area: 'Matemática', grado: '5.to' })
+      expect(unir.tipo).toBe('unir')
+      for (const p of unir.pares) {
+        const [a, b] = p.izq.texto.split(` ${signo} `).map(Number)
+        expect(operar(a, b), `${tema}: ${p.izq.texto}`).toBe(Number(p.der.texto))
+      }
+    }
+  })
+
+  it('en encerrar, las operaciones marcadas como malas están realmente mal', () => {
+    const [, encerrar] = dinamicasDeTema('Multiplicación por 6', {
+      area: 'Matemática',
+      grado: '4.to',
+    })
+    expect(encerrar.tipo).toBe('encerrar')
+    for (const it of encerrar.items) {
+      const [izq, der] = it.texto.split(' = ')
+      const [a, b] = izq.split(' × ').map(Number)
+      expect(a * b === Number(der), it.texto).toBe(it.ok)
+    }
+  })
+
+  // 1°-3° no maneja números de tres cifras ni multiplicaciones de dos.
+  it('el año fija la magnitud: 1° trabaja con números pequeños', () => {
+    const [unir] = dinamicasDeTema('Adición hasta el 20', { area: 'Matemática', grado: '1.ro' })
+    for (const p of unir.pares) {
+      const [a, b] = p.izq.texto.split(' + ').map(Number)
+      expect(Math.max(a, b)).toBeLessThanOrEqual(12)
+    }
+  })
+})
+
+describe('las hojas del PDC', () => {
+  const pdc = {
+    nivel: 'Primaria',
+    grado: '3.ro',
+    pdc_areas: [
+      {
+        area: 'Matemática',
+        semanas: [
+          { contenido: 'Multiplicación de dos cifras\nCon material concreto' },
+          { contenido: 'Multiplicación de dos cifras\nRepetido, se ignora' },
+          { contenido: 'Figuras geométricas planas' },
+        ],
+      },
+      {
+        area: 'Comunicación y Lenguajes',
+        semanas: [{ contenido: 'El cuento y sus partes' }],
+      },
+    ],
+  }
+
+  it('saca un juego de dinámicas por cada tema, sin repetir temas', () => {
+    const hojas = dinamicasDePDC(pdc, pdc.pdc_areas)
+    expect(hojas).toHaveLength(2)
+    expect(hojas[0].temas.map((t) => t.tema)).toEqual([
+      'Multiplicación de dos cifras',
+      'Figuras geométricas planas',
+    ])
+    expect(hojas[0].temas[0].dinamicas).toHaveLength(5)
+  })
+
+  it('el PDF sale con sus hojas, sus dibujos y la clave al final', async () => {
+    const doc = await construirDinamicas(pdc, pdc.pdc_areas, {
+      maestro: 'Prof. Rosa Mamani',
+      unidad_educativa: 'U.E. Simon Bolivar',
+    })
+    const bytes = Buffer.from(doc.output('arraybuffer'))
+    const texto = bytes.toString('latin1')
+
+    expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')
+    // Tres temas, dos hojas cada uno como mínimo, más la clave.
+    expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(4)
+    expect(texto).toContain('HOJA DE TRABAJO')
+    expect(texto).toContain('UNE CON UNA FLECHA')
+    expect(texto).toContain('COLOREA')
+    expect(texto).toContain('CLAVE DE RESPUESTAS')
+    expect(texto).toContain('Rosa Mamani')
+    expect(texto).toContain('Simon Bolivar')
+  })
+
+  it('se puede pedir una sola área', async () => {
+    const doc = await construirDinamicas(pdc, pdc.pdc_areas, { area: 'Comunicación y Lenguajes' })
+    const texto = Buffer.from(doc.output('arraybuffer')).toString('latin1')
+    expect(texto).toContain('cuento')
+    expect(texto).not.toContain('Figuras geom')
+  })
+
+  // El toast decía «Descargando» y no bajaba nada: sin temas hay que fallar de
+  // frente, no entregar un PDF vacío.
+  it('avisa cuando el PDC no tiene temas', async () => {
+    await expect(
+      construirDinamicas({ nivel: 'Primaria', grado: '2.do' }, [{ area: 'Matemática' }], {}),
+    ).rejects.toThrow(/temas/i)
+  })
+
+  it('nombra el archivo sin acentos ni espacios', () => {
+    expect(nombreDinamicas({ area: 'Comunicación y Lenguajes', grado: '3.ro' })).toBe(
+      'Dinamicas-Primaria-Comunicacion-y-Lenguajes-3-ro.pdf',
+    )
+    expect(nombreDinamicas({})).toBe('Dinamicas-Primaria.pdf')
+  })
+})
