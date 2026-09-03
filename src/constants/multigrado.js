@@ -12,8 +12,15 @@
 //    (R.M. 1040/2022) — perfiles y contenidos por año y trimestre.
 //  • R.M. 0001/2026 — gestión 2026: aula rural/multigrado, evaluación,
 //    prohibición de celulares durante el desarrollo educativo.
-//  • Guía integral de planes de clase multigrado (Bolivia, 2026) — ruta de
-//    planificación, diferenciación, rotación y errores frecuentes.
+//  • docs/referencias/pdc-multigrado-2026.md — apoyado en normativa boliviana
+//    verificable (RM 0001/2026, RM 0190/2024, ABC del Currículo, Currículo Base
+//    y Regionalizado). De ahí salen la gradualidad, la matriz de atención y la
+//    lista de verificación.
+//  • docs/referencias/plan-clase-multigrado-2026.md — material de plan de clase
+//    (atención simultánea/directa/indirecta, rotación, errores frecuentes). NO
+//    es normativa: sus referencias pedagógicas son de Perú y UNESCO.
+//  • El PDC multigrado oficial LLENO (U.E. Jesús de Manquiri) y su plantilla,
+//    en _material-fuente/…/00-prioridad-a/: son el formato que se entrega.
 //  • Plantilla_Multigrado_2026.docx — formato del documento que se entrega.
 //
 // REGLA CENTRAL de la modalidad: un PDC multigrado NO es la suma de varios
@@ -52,7 +59,9 @@ export const MODOS_AGRUPAMIENTO = {
   },
 }
 
-// Agrupamiento por nivel de demanda (guía §6.3). Un año que no caiga en ningún
+// Agrupamiento por nivel de demanda: es como agrupa el ejemplo de
+// diferenciación del Anexo B de `docs/referencias/pdc-multigrado-2026.md`
+// (1.º-2.º, 3.º-4.º, 5.º-6.º). Un año que no caiga en ningún
 // grupo —no debería pasar— se muestra solo.
 export const GRUPOS_POR_NIVEL = [
   { etiqueta: '1° y 2°', anios: ['1°', '2°'] },
@@ -63,8 +72,10 @@ export const GRUPOS_POR_NIVEL = [
 /**
  * La ESCALERA DE DEMANDA por año de escolaridad.
  *
- * De la guía §5 Paso 3 (niveles de demanda y evidencia esperada para 1°-3°),
- * §11 (4°-6°) y §8.2 (matriz de criterios diferenciados, de donde sale el Ser).
+ * La progresión —reconocer y representar → describir, relacionar y comparar →
+ * analizar, argumentar y proponer— es la «Comprobación de gradualidad» de
+ * `docs/referencias/pdc-multigrado-2026.md` §9, y los contenidos y perfiles de
+ * cada año salen de los Planes y Programas de Primaria 2023 (RM 1040/2022).
  *
  * Es lo que permite generar el plan diferenciado SIN inventar nada: un mismo
  * contenido del catálogo, leído con los verbos y la evidencia del año, produce
@@ -104,7 +115,11 @@ export const DEMANDA_POR_ANIO = {
 }
 
 /**
- * Los cinco ejes de diferenciación (guía §4.1): qué se mantiene COMÚN para toda
+ * Los cinco ejes de diferenciación. Son lo que `docs/referencias/
+ * pdc-multigrado-2026.md` §3 exige que varíe entre años —«la profundidad del
+ * conocimiento, el razonamiento solicitado, el tipo de producto, la autonomía y
+ * el apoyo requerido»—, y no sólo la cantidad de ejercicios: qué se mantiene
+ * COMÚN para toda
  * el aula y qué cambia por año. El maestro elige uno al armar el plan; queda
  * escrito en las orientaciones metodológicas para que el director vea el
  * criterio, y evita el error de "el mismo ejercicio para todos".
@@ -144,7 +159,10 @@ export const EJES_DIFERENCIACION = [
 
 export const EJE_POR_DEFECTO = 'pregunta'
 
-// Bloque modelo de la guía §7.1. La apertura y el cierre son comunes; en medio
+// Bloque modelo, según la matriz operativa de atención multigrado
+// (`docs/referencias/pdc-multigrado-2026.md` §12): el inicio y el cierre son
+// simultáneos con todo el grupo y en medio el maestro rota. La apertura y el
+// cierre son comunes; en medio
 // rota la atención directa por grupo.
 export const MINUTOS_BLOQUE = 100
 export const SEMANAS_MULTIGRADO = 4
