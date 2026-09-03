@@ -24,8 +24,19 @@
  */
 
 import { familiaDeArea, cicloDe } from './actividadesEvaluativas.js'
+// Sólo datos: qué se puede señalar en cada diagrama. El dibujo en sí vive allá
+// y necesita el documento; esto no.
+import { puntosDiagrama } from './dinamicasDiagramas.js'
 
-export const TIPOS = ['unir', 'encerrar', 'marcar', 'colorear', 'ordenar']
+export const TIPOS = [
+  'senalar',
+  'unir',
+  'encerrar',
+  'marcar',
+  'colorear',
+  'ordenar',
+  'opcion',
+]
 
 // ── Azar determinista ───────────────────────────────────────────────────────
 // Sin esto, dos temas del mismo asunto darían la misma hoja y el paquete se
@@ -87,6 +98,17 @@ const ASUNTOS = {
     ['naturaleza', /agua|aire|suelo|clima|reciclaj|residuo|energ|ciclo|contamina|basura|tierra|planeta/i],
     ['seresvivos', /animal|planta|ser vivo|vegetal|h[aá]bitat|semilla|flor|[aá]rbol|insecto|ecosistema/i],
   ],
+  fisica: [
+    ['deporte', /f[uú]tbol|futsal|b[aá]squet|baloncesto|voleibol|v[oó]ley|voleo|tenis de mesa|paleta|deporte de conjunto|t[aá]ctica|dribling|finta|pase|recepci[oó]n|conducci[oó]n|saque|remate|bloqueo/i],
+    ['atletismo', /atletism|carrera|salto|lanzamiento|velocidad|resistencia|arrancada|relevo|marcha/i],
+    ['gimnasia', /gimnas|equilibri|coordinaci|flexibilidad|elasticidad|postura|acrobac|rol adelante|antropom/i],
+    ['salud', /higien|aliment|salud|nutrici|hidrata|descanso|primeros auxilios|lesion|frecuencia card|respiraci|relajaci/i],
+    ['juegos', /juego|ronda|tradicional|popular|recreativ|cooperativ|pre.?deportiv/i],
+  ],
+  artes: [
+    ['notacion', /nota|pentagrama|clave de sol|figura musical|ritmo|comp[aá]s|solfeo|lectura musical|melod|canto|cancion/i],
+    ['instrumento', /instrumento|quena|zampo|charango|flauta|bombo|tarka|pinkillo|ejecuci[oó]n|tocar/i],
+  ],
   sociales: [
     ['historia', /historia|independen|colonia|inca|tiwanaku|revoluci|guerra|efem[eé]rid|fecha c[ií]vic|h[eé]roe/i],
     ['geografia', /geograf|departamento|mapa|regi[oó]n|piso ecol|bolivia|altiplano|valle|llano|frontera/i],
@@ -99,6 +121,8 @@ const POR_DEFECTO = {
   comunicacion: { primaria_baja: 'letras', primaria_alta: 'texto' },
   naturales: { primaria_baja: 'seresvivos', primaria_alta: 'naturaleza' },
   sociales: { primaria_baja: 'comunidad', primaria_alta: 'geografia' },
+  fisica: { primaria_baja: 'juegos', primaria_alta: 'deporte' },
+  artes: { primaria_baja: 'artes', primaria_alta: 'artes' },
 }
 
 /** El asunto concreto que trata el tema, dentro de la familia de su área. */
@@ -919,6 +943,437 @@ function dinamicasDeTexto(ctx) {
   }
 }
 
+// ── Educación Física: el gesto técnico, no generalidades ────────────────────
+// Los 274 temas del área son gestos concretos —«dribling en movimiento», «golpe
+// de revés», «voleo de dedos»—, y su desglose oficial habla de pase, recepción,
+// conducción, bote, arrancada y juego limpio. Una hoja que preguntara «une el
+// deporte con su pelota» no serviría para ninguno de ellos: por eso el DEPORTE
+// del título decide los ítems, y la dinámica de ordenar son los PASOS del gesto,
+// que es como se enseña y como se corrige.
+const DEPORTES = {
+  futbol: {
+    patron: /f[uú]tbol|futsal/i,
+    nombre: 'fútbol',
+    gestos: [
+      ['el pase', 'con el interior del pie'],
+      ['la conducción', 'llevando el balón cerca del pie'],
+      ['el remate', 'con el empeine'],
+      ['la recepción', 'amortiguando el balón'],
+      ['el saque de banda', 'con las dos manos'],
+      ['el cabeceo', 'con la frente'],
+    ],
+    pasos: [
+      ['Miro a mi compañero', 1],
+      ['Apoyo el pie de base', 2],
+      ['Golpeo el balón con el interior', 3],
+      ['Acompaño el movimiento', 4],
+    ],
+    pasosDe: 'pase',
+    propios: ['el arco', 'el balón', 'el árbitro', 'la cancha', 'el arquero', 'el córner', 'la tarjeta amarilla'],
+    ajenos: ['el aro', 'la red', 'la raqueta', 'la mesa'],
+    ataque: ['el remate', 'el pase al área', 'el desmarque'],
+    defensa: ['el achique', 'la marca', 'el despeje'],
+    preguntas: [
+      { texto: 'El pase con el interior se hace con…', opciones: ['la punta', 'el interior del pie', 'el talón'], correcta: 1 },
+      { texto: 'El saque de banda se hace con…', opciones: ['una mano', 'las dos manos', 'el pie'], correcta: 1 },
+      { texto: 'Un equipo de futsal juega con…', opciones: ['5 jugadores', '9 jugadores', '11 jugadores'], correcta: 0 },
+      { texto: 'Tocar el balón con la mano (sin ser arquero) es…', opciones: ['gol', 'falta', 'saque'], correcta: 1 },
+    ],
+  },
+  basquet: {
+    patron: /b[aá]squet|baloncesto|mini b[aá]squet/i,
+    nombre: 'básquet',
+    gestos: [
+      ['el bote (dribling)', 'con la palma y los dedos'],
+      ['el pase de pecho', 'con las dos manos desde el pecho'],
+      ['el tiro', 'soltando con la muñeca'],
+      ['la finta', 'cambiando de dirección'],
+      ['la recepción', 'con las manos listas'],
+      ['el rebote', 'saltando con los dos pies'],
+    ],
+    pasos: [
+      ['Boto el balón sin mirarlo', 1],
+      ['Me detengo con los dos pies', 2],
+      ['Apunto al aro', 3],
+      ['Suelto con la muñeca', 4],
+    ],
+    pasosDe: 'tiro al aro',
+    propios: ['el aro', 'el tablero', 'la línea de tiro libre', 'el balón', 'la zona de tres puntos', 'el pivote', 'la canasta'],
+    ajenos: ['el arco', 'la red', 'la paleta', 'el testimonio'],
+    ataque: ['el tiro', 'el pase al pivote', 'la entrada a canasta'],
+    defensa: ['la marca al hombre', 'el rebote defensivo', 'el bloqueo'],
+    diagrama: 'canchaBasquet',
+    zonas: [
+      { color: 'rojo', regla: 'la ZONA de tiro libre' },
+      { color: 'azul', regla: 'el ARO y el tablero' },
+      { color: 'verde', regla: 'lo que queda FUERA de la línea de tres' },
+    ],
+    preguntas: [
+      { texto: 'Un tiro desde fuera del arco grande vale…', opciones: ['1 punto', '2 puntos', '3 puntos'], correcta: 2 },
+      { texto: 'Botar el balón se llama…', opciones: ['dribling', 'saque', 'remate'], correcta: 0 },
+      { texto: 'Un equipo de básquet juega con…', opciones: ['5 jugadores', '7 jugadores', '11 jugadores'], correcta: 0 },
+      { texto: 'Caminar sin botar el balón es…', opciones: ['legal', 'falta', 'punto'], correcta: 1 },
+    ],
+  },
+  voley: {
+    patron: /voleibol|v[oó]ley|voleo/i,
+    nombre: 'voleibol',
+    gestos: [
+      ['el voleo de dedos', 'con los dedos sobre la frente'],
+      ['el voleo de antebrazos', 'con los brazos juntos y extendidos'],
+      ['el saque', 'golpeando con la palma'],
+      ['el remate', 'saltando y golpeando arriba'],
+      ['el bloqueo', 'con las manos sobre la red'],
+    ],
+    pasos: [
+      ['Me ubico debajo del balón', 1],
+      ['Flexiono las rodillas', 2],
+      ['Toco con los dedos sobre la frente', 3],
+      ['Extiendo brazos y piernas', 4],
+    ],
+    pasosDe: 'voleo de dedos',
+    propios: ['la red', 'la zona de saque', 'el balón', 'la rotación', 'el líbero', 'los tres toques', 'la línea de ataque'],
+    ajenos: ['el arco', 'el aro', 'la mesa', 'el testimonio'],
+    ataque: ['el remate', 'el saque potente', 'la colocación'],
+    defensa: ['el bloqueo', 'la recepción del saque', 'la cobertura'],
+    preguntas: [
+      { texto: 'El voleo de dedos se toca…', opciones: ['con la palma', 'con los dedos', 'con el puño'], correcta: 1 },
+      { texto: 'Cada equipo puede tocar el balón…', opciones: ['una vez', 'dos veces', 'tres veces'], correcta: 2 },
+      { texto: 'La pelota se juega por encima de…', opciones: ['la red', 'el arco', 'la mesa'], correcta: 0 },
+      { texto: 'Un equipo de voleibol tiene en cancha…', opciones: ['6 jugadores', '5 jugadores', '11 jugadores'], correcta: 0 },
+    ],
+  },
+  tenisMesa: {
+    patron: /tenis de mesa|ping|paleta|raqueta/i,
+    nombre: 'tenis de mesa',
+    gestos: [
+      ['el golpe de derecha (drive)', 'con la cara delantera de la paleta'],
+      ['el golpe de revés', 'cruzando el brazo al otro lado'],
+      ['el saque', 'lanzando la pelota antes de golpear'],
+      ['el efecto', 'rozando la pelota al golpear'],
+      ['la posición de espera', 'con las rodillas flexionadas'],
+    ],
+    pasos: [
+      ['Sostengo la paleta con firmeza', 1],
+      ['Espero con las rodillas flexionadas', 2],
+      ['Giro el tronco hacia la pelota', 3],
+      ['Golpeo y vuelvo al centro', 4],
+    ],
+    pasosDe: 'golpe de derecha',
+    propios: ['la paleta', 'la mesa', 'la red baja', 'la pelota liviana', 'el bote en la mesa', 'los once puntos', 'el saque cruzado'],
+    ajenos: ['el arco', 'el aro', 'el testimonio', 'la valla'],
+    ataque: ['el remate', 'el saque con efecto', 'el golpe cruzado'],
+    defensa: ['el bloqueo', 'la devolución alta', 'el corte'],
+    preguntas: [
+      { texto: 'El golpe de revés cruza el brazo…', opciones: ['al otro lado del cuerpo', 'hacia atrás', 'hacia arriba'], correcta: 0 },
+      { texto: 'Un set de tenis de mesa se gana con…', opciones: ['11 puntos', '15 puntos', '21 puntos'], correcta: 0 },
+      { texto: 'La pelota debe botar…', opciones: ['en la red', 'en la mesa del rival', 'fuera'], correcta: 1 },
+      { texto: 'Se juega con…', opciones: ['raqueta grande', 'paleta', 'guante'], correcta: 1 },
+    ],
+  },
+}
+
+/** El deporte del que habla el tema; si no lo dice, se trabaja el que sea. */
+function deporteDe(titulo) {
+  for (const d of Object.values(DEPORTES)) if (d.patron.test(String(titulo ?? ''))) return d
+  return DEPORTES.futbol
+}
+
+function dinamicasDeDeporte(ctx) {
+  const { rnd, titulo } = ctx
+  const d = deporteDe(titulo)
+  const gestos = tomar(d.gestos, 5, rnd)
+
+  return {
+    unir: {
+      tipo: 'unir',
+      consigna: `Une cada movimiento del ${d.nombre} con la forma correcta de hacerlo.`,
+      pares: gestos.map(([a, b]) => ({ izq: { texto: a }, der: { texto: b } })),
+    },
+    // El desglose oficial insiste en «juego limpio, cooperación y respeto a las
+    // reglas»: es contenido del área, no un añadido moral.
+    encerrar: {
+      tipo: 'encerrar',
+      consigna: 'Encierra en un círculo lo que es JUEGO LIMPIO.',
+      items: barajar(
+        [
+          { texto: 'saludar al rival', ok: true },
+          { texto: 'respetar al árbitro', ok: true },
+          { texto: 'pasar el balón al compañero', ok: true },
+          { texto: 'aceptar la derrota', ok: true },
+          { texto: 'ayudar a quien se cayó', ok: true },
+          { texto: 'empujar al rival', ok: false },
+          { texto: 'reclamar a gritos', ok: false },
+          { texto: 'hacer trampa', ok: false },
+          { texto: 'burlarse del que falla', ok: false },
+        ],
+        rnd,
+      ),
+    },
+    ordenar: {
+      tipo: 'ordenar',
+      consigna: `Ordena los pasos del ${d.pasosDe}: escribe 1, 2, 3 y 4.`,
+      elementos: d.pasos.map(([texto, valor]) => ({ texto, valor })),
+    },
+    senalar: d.diagrama
+      ? {
+          tipo: 'senalar',
+          consigna: `Escribe el número de cada parte en su casilla de la cancha de ${d.nombre}.`,
+          diagrama: d.diagrama,
+        }
+      : undefined,
+    opcion: d.preguntas?.length
+      ? {
+          tipo: 'opcion',
+          consigna: 'Encierra el inciso correcto.',
+          preguntas: d.preguntas,
+        }
+      : undefined,
+    colorear: d.diagrama
+      ? {
+          tipo: 'colorear',
+          modo: 'diagrama',
+          consigna: 'Colorea la cancha siguiendo la clave.',
+          diagrama: d.diagrama,
+          clave: d.zonas ?? [],
+        }
+      : {
+      tipo: 'colorear',
+      consigna: `Colorea cada acción del ${d.nombre} según para qué sirve.`,
+      clave: [
+        { color: 'rojo', regla: 'si es de ATAQUE' },
+        { color: 'azul', regla: 'si es de DEFENSA' },
+      ],
+      celdas: barajar(
+        [
+          ...d.ataque.map((t) => ({ texto: t, color: 'rojo' })),
+          ...d.defensa.map((t) => ({ texto: t, color: 'azul' })),
+        ],
+        rnd,
+      ),
+    },
+    marcar: {
+      tipo: 'marcar',
+      consigna: `En cada fila, marca con una X lo que NO es del ${d.nombre}.`,
+      filas: [0, 1, 2, 3].map((f) => {
+        const propios = barajar(d.propios, generador(semillaDe(d.nombre + f))).slice(0, 3)
+        const ajeno = d.ajenos[f % d.ajenos.length]
+        return {
+          items: barajar(
+            [...propios.map((t) => ({ texto: t })), { texto: ajeno, intruso: true }],
+            rnd,
+          ),
+        }
+      }),
+    },
+  }
+}
+
+// ── Música: el pentagrama y el instrumento ──────────────────────────────────
+// De los 38 diagnósticos oficiales, la notación aparece en 7 y el instrumento
+// con su ejecución en 12: son LO que se evalúa en el área. Y la consigna «PINTA
+// SOLO LA CLAVE DE SOL» está literalmente en uno de ellos, así que la hoja
+// tiene que poder dibujar un pentagrama de verdad.
+const PULSOS = [
+  ['la redonda', '4 pulsos'],
+  ['la blanca', '2 pulsos'],
+  ['la negra', '1 pulso'],
+  ['la corchea', 'medio pulso'],
+]
+
+function dinamicasDeNotacion(ctx) {
+  const { rnd } = ctx
+  return {
+    senalar: {
+      tipo: 'senalar',
+      consigna: 'Escribe el número de cada parte en su casilla del pentagrama.',
+      diagrama: 'pentagrama',
+      opcionesDiagrama: {
+        notas: [
+          { x: 0.35, grado: 2, figura: 'negra' },
+          { x: 0.5, grado: 4, figura: 'blanca' },
+          { x: 0.66, grado: 6, figura: 'redonda' },
+        ],
+      },
+    },
+    unir: {
+      tipo: 'unir',
+      consigna: 'Une cada figura musical con lo que dura.',
+      pares: PULSOS.map(([a, b]) => ({ izq: { texto: a }, der: { texto: b } })),
+    },
+    // La consigna del diagnóstico oficial, tal cual.
+    colorear: {
+      tipo: 'colorear',
+      modo: 'diagrama',
+      consigna: 'Colorea sobre el pentagrama siguiendo la clave.',
+      diagrama: 'pentagrama',
+      opcionesDiagrama: {
+        notas: [
+          { x: 0.32, grado: 3, figura: 'negra' },
+          { x: 0.45, grado: 5, figura: 'negra' },
+          { x: 0.58, grado: 2, figura: 'blanca' },
+          { x: 0.72, grado: 7, figura: 'redonda' },
+        ],
+      },
+      clave: [
+        { color: 'rojo', regla: 'la CLAVE DE SOL' },
+        { color: 'azul', regla: 'las figuras NEGRAS (1 pulso)' },
+        { color: 'verde', regla: 'la figura que dura 4 pulsos' },
+      ],
+    },
+    ordenar: {
+      tipo: 'ordenar',
+      consigna: 'Ordena las figuras de la que MÁS dura a la que menos: 1, 2, 3 y 4.',
+      elementos: [
+        { texto: 'la redonda', valor: 1 },
+        { texto: 'la blanca', valor: 2 },
+        { texto: 'la negra', valor: 3 },
+        { texto: 'la corchea', valor: 4 },
+      ],
+    },
+    marcar: {
+      tipo: 'marcar',
+      consigna: 'En cada fila, marca con una X lo que NO pertenece al grupo.',
+      filas: [
+        { items: [{ texto: 'redonda' }, { texto: 'blanca' }, { texto: 'negra' }, { texto: 'trompeta', intruso: true }] },
+        { items: [{ texto: 'do' }, { texto: 're' }, { texto: 'mi' }, { texto: 'rojo', intruso: true }] },
+        { items: [{ texto: 'pentagrama' }, { texto: 'clave de sol' }, { texto: 'compás' }, { texto: 'cancha', intruso: true }] },
+        { items: [{ texto: 'quena' }, { texto: 'zampoña' }, { texto: 'charango' }, { texto: 'pelota', intruso: true }] },
+      ],
+    },
+    opcion: {
+      tipo: 'opcion',
+      consigna: 'Encierra el inciso correcto.',
+      preguntas: barajar(
+        [
+          {
+            texto: '¿Cuántas líneas tiene el pentagrama?',
+            opciones: ['cuatro', 'cinco', 'seis'],
+            correcta: 1,
+          },
+          {
+            texto: 'La figura que dura 1 pulso es…',
+            opciones: ['la negra', 'la redonda', 'la blanca'],
+            correcta: 0,
+          },
+          {
+            texto: '¿Dónde se escribe la clave de sol?',
+            opciones: ['al final', 'al principio', 'en el medio'],
+            correcta: 1,
+          },
+          {
+            texto: 'La quena es un instrumento de…',
+            opciones: ['cuerda', 'percusión', 'viento'],
+            correcta: 2,
+          },
+        ],
+        rnd,
+      ),
+    },
+  }
+}
+
+function dinamicasDeInstrumento(ctx) {
+  const { rnd } = ctx
+  return {
+    senalar: {
+      tipo: 'senalar',
+      consigna: 'Escribe el número de cada parte en su casilla de la quena.',
+      diagrama: 'quena',
+      opcionesDiagrama: { tapados: [1, 2, 3] },
+    },
+    unir: {
+      tipo: 'unir',
+      consigna: 'Une cada instrumento con la forma de hacerlo sonar.',
+      pares: tomar(
+        [
+          ['la quena', 'soplando por la embocadura'],
+          ['el charango', 'rasgueando las cuerdas'],
+          ['el bombo', 'golpeando el parche'],
+          ['la zampoña', 'soplando sus tubos'],
+          ['la matraca', 'agitándola'],
+          ['el piano', 'pulsando las teclas'],
+        ],
+        5,
+        rnd,
+      ).map(([a, b]) => ({ izq: { texto: a }, der: { texto: b } })),
+    },
+    encerrar: {
+      tipo: 'encerrar',
+      consigna: 'Encierra en un círculo los instrumentos de VIENTO.',
+      items: barajar(
+        [
+          { texto: 'quena', ok: true },
+          { texto: 'zampoña', ok: true },
+          { texto: 'pinkillo', ok: true },
+          { texto: 'tarka', ok: true },
+          { texto: 'charango', ok: false },
+          { texto: 'bombo', ok: false },
+          { texto: 'guitarra', ok: false },
+          { texto: 'matraca', ok: false },
+        ],
+        rnd,
+      ),
+    },
+    colorear: {
+      tipo: 'colorear',
+      consigna: 'Colorea cada instrumento según su familia.',
+      clave: [
+        { color: 'azul', regla: 'si es de VIENTO' },
+        { color: 'rojo', regla: 'si es de CUERDA' },
+        { color: 'verde', regla: 'si es de PERCUSIÓN' },
+      ],
+      celdas: [
+        { texto: 'quena', color: 'azul' },
+        { texto: 'charango', color: 'rojo' },
+        { texto: 'bombo', color: 'verde' },
+        { texto: 'zampoña', color: 'azul' },
+        { texto: 'guitarra', color: 'rojo' },
+        { texto: 'caja', color: 'verde' },
+        { texto: 'tarka', color: 'azul' },
+        { texto: 'violín', color: 'rojo' },
+        { texto: 'matraca', color: 'verde' },
+      ],
+    },
+    ordenar: {
+      tipo: 'ordenar',
+      consigna: 'Ordena los pasos para tocar tu quena: escribe 1, 2, 3 y 4.',
+      elementos: [
+        { texto: 'reviso que esté limpia', valor: 1 },
+        { texto: 'tapo los agujeros que indica la nota', valor: 2 },
+        { texto: 'soplo suave por la embocadura', valor: 3 },
+        { texto: 'la guardo en su funda', valor: 4 },
+      ],
+    },
+    opcion: {
+      tipo: 'opcion',
+      consigna: 'Encierra el inciso correcto.',
+      preguntas: [
+        {
+          texto: 'La quena tiene, al frente…',
+          opciones: ['cuatro agujeros', 'seis agujeros', 'ocho agujeros'],
+          correcta: 1,
+        },
+        {
+          texto: 'El agujero de atrás se tapa con…',
+          opciones: ['el pulgar', 'el codo', 'la lengua'],
+          correcta: 0,
+        },
+        {
+          texto: 'El charango es un instrumento de…',
+          opciones: ['viento', 'cuerda', 'percusión'],
+          correcta: 1,
+        },
+        {
+          texto: 'Para que suene más agudo, tapo…',
+          opciones: ['menos agujeros', 'más agujeros', 'ninguno'],
+          correcta: 0,
+        },
+      ],
+    },
+  }
+}
+
 /**
  * Los asuntos «de lista»: los que se arman con pares del banco. Naturales,
  * Sociales, Artes, Educación Física y Técnica funcionan igual, sólo cambia la
@@ -960,6 +1415,218 @@ function dinamicasDeLista(ctx, cfg) {
 }
 
 const LISTAS = {
+  atletismo: {
+    pares: [
+      ['la carrera de 30 m', 'la velocidad'],
+      ['la carrera de relevo', 'el trabajo en equipo'],
+      ['el salto de longitud', 'la potencia de las piernas'],
+      ['el lanzamiento', 'la fuerza de los brazos'],
+      ['la carrera larga', 'la resistencia'],
+      ['la arrancada', 'la reacción rápida'],
+    ],
+    consignaUnir: 'Une cada prueba del atletismo con lo que pone a prueba.',
+    consignaEncerrar: 'Encierra en un círculo lo que se hace en una carrera de relevo.',
+    encerrar: [
+      { texto: 'entregar el testimonio', ok: true },
+      { texto: 'esperar en mi zona', ok: true },
+      { texto: 'correr por mi carril', ok: true },
+      { texto: 'mirar hacia atrás para recibir', ok: true },
+      { texto: 'salir antes del disparo', ok: false },
+      { texto: 'empujar al del carril de al lado', ok: false },
+      { texto: 'cortar camino', ok: false },
+      { texto: 'soltar el testimonio al piso', ok: false },
+    ],
+    consignaColorear: 'Colorea cada prueba según su tipo.',
+    clave: [
+      { color: 'rojo', regla: 'si es CARRERA' },
+      { color: 'azul', regla: 'si es SALTO' },
+      { color: 'verde', regla: 'si es LANZAMIENTO' },
+    ],
+    celdas: [
+      { texto: '30 metros', color: 'rojo' },
+      { texto: 'salto largo', color: 'azul' },
+      { texto: 'lanzar la pelota', color: 'verde' },
+      { texto: 'relevo 4x50', color: 'rojo' },
+      { texto: 'salto alto', color: 'azul' },
+      { texto: 'lanzar el disco', color: 'verde' },
+      { texto: 'carrera larga', color: 'rojo' },
+      { texto: 'salto de rana', color: 'azul' },
+      { texto: 'lanzar la bala', color: 'verde' },
+    ],
+    consignaOrdenar: 'Ordena la arrancada y la carrera: escribe 1, 2, 3 y 4.',
+    ordenar: [
+      { texto: '«A sus puestos»', valor: 1 },
+      { texto: '«Listos»', valor: 2 },
+      { texto: 'el disparo y la salida', valor: 3 },
+      { texto: 'la llegada a la meta', valor: 4 },
+    ],
+    marcar: [
+      [['correr'], ['saltar'], ['lanzar'], ['leer', true]],
+      [['arrancada'], ['relevo'], ['meta'], ['aro', true]],
+      [['velocidad'], ['resistencia'], ['potencia'], ['ortografía', true]],
+      [['pista'], ['carril'], ['testimonio'], ['paleta', true]],
+    ],
+  },
+  gimnasia: {
+    pares: [
+      ['pararse en un pie', 'el equilibrio'],
+      ['el rol adelante', 'la coordinación'],
+      ['tocarme los pies', 'la flexibilidad'],
+      ['caminar sobre la línea', 'el equilibrio dinámico'],
+      ['saltar la cuerda', 'el ritmo'],
+      ['la vela', 'la fuerza del abdomen'],
+    ],
+    consignaUnir: 'Une cada ejercicio con la capacidad que desarrolla.',
+    consignaEncerrar: 'Encierra en un círculo la postura CORRECTA al hacer gimnasia.',
+    encerrar: [
+      { texto: 'espalda recta', ok: true },
+      { texto: 'rodillas flexionadas al caer', ok: true },
+      { texto: 'mirada al frente', ok: true },
+      { texto: 'calentar antes', ok: true },
+      { texto: 'espalda encorvada', ok: false },
+      { texto: 'caer con las piernas rígidas', ok: false },
+      { texto: 'girar el cuello de golpe', ok: false },
+      { texto: 'empezar sin calentar', ok: false },
+    ],
+    consignaColorear: 'Colorea cada ejercicio según lo que trabaja.',
+    clave: [
+      { color: 'azul', regla: 'si es EQUILIBRIO' },
+      { color: 'verde', regla: 'si es FLEXIBILIDAD' },
+      { color: 'rojo', regla: 'si es FUERZA' },
+    ],
+    celdas: [
+      { texto: 'pararse en un pie', color: 'azul' },
+      { texto: 'tocarme los pies', color: 'verde' },
+      { texto: 'la plancha', color: 'rojo' },
+      { texto: 'la viga', color: 'azul' },
+      { texto: 'abrir las piernas', color: 'verde' },
+      { texto: 'trepar', color: 'rojo' },
+      { texto: 'caminar en la línea', color: 'azul' },
+      { texto: 'el puente', color: 'verde' },
+      { texto: 'colgarse de la barra', color: 'rojo' },
+    ],
+    consignaOrdenar: 'Ordena los pasos del rol adelante: escribe 1, 2, 3 y 4.',
+    ordenar: [
+      { texto: 'me agacho y apoyo las manos', valor: 1 },
+      { texto: 'esconde la cabeza (mentón al pecho)', valor: 2 },
+      { texto: 'ruedo sobre la espalda', valor: 3 },
+      { texto: 'me levanto sin usar las manos', valor: 4 },
+    ],
+    marcar: [
+      [['equilibrio'], ['flexibilidad'], ['coordinación'], ['multiplicación', true]],
+      [['colchoneta'], ['barra'], ['viga'], ['balón de fútbol', true]],
+      [['calentar'], ['estirar'], ['respirar'], ['gritar', true]],
+      [['rol adelante'], ['la vela'], ['el puente'], ['el penal', true]],
+    ],
+  },
+  juegos: {
+    // Juegos tradicionales bolivianos: están en el desglose oficial («juegos
+    // motores, tradicionales y populares») y son los que el niño reconoce.
+    pares: [
+      ['el wichi wichi', 'una cuerda'],
+      ['la thunkuña', 'una piedrita y tiza'],
+      ['el trompo', 'un cordel'],
+      ['las canicas', 'bolitas de vidrio'],
+      ['la liga', 'una liga larga'],
+      ['la pesca pesca', 'sólo las manos'],
+    ],
+    consignaUnir: 'Une cada juego tradicional con lo que se necesita para jugarlo.',
+    consignaEncerrar: 'Encierra en un círculo lo que hace un buen compañero de juego.',
+    encerrar: [
+      { texto: 'esperar su turno', ok: true },
+      { texto: 'invitar a quien está solo', ok: true },
+      { texto: 'cumplir la regla acordada', ok: true },
+      { texto: 'avisar si alguien se lastima', ok: true },
+      { texto: 'hacer trampa', ok: false },
+      { texto: 'dejar afuera al que juega mal', ok: false },
+      { texto: 'cambiar la regla a mitad del juego', ok: false },
+      { texto: 'burlarse del que pierde', ok: false },
+    ],
+    consignaColorear: 'Colorea cada juego según lo que se hace en él.',
+    clave: [
+      { color: 'rojo', regla: 'si hay que CORRER' },
+      { color: 'azul', regla: 'si hay que SALTAR' },
+      { color: 'verde', regla: 'si hay que tener PUNTERÍA' },
+    ],
+    celdas: [
+      { texto: 'pesca pesca', color: 'rojo' },
+      { texto: 'thunkuña', color: 'azul' },
+      { texto: 'canicas', color: 'verde' },
+      { texto: 'las chapadas', color: 'rojo' },
+      { texto: 'la liga', color: 'azul' },
+      { texto: 'el trompo', color: 'verde' },
+      { texto: 'la carrera de costales', color: 'rojo' },
+      { texto: 'el wichi wichi', color: 'azul' },
+      { texto: 'tumbar latas', color: 'verde' },
+    ],
+    consignaOrdenar: 'Ordena cómo se organiza un juego: escribe 1, 2, 3 y 4.',
+    ordenar: [
+      { texto: 'nos ponemos de acuerdo en las reglas', valor: 1 },
+      { texto: 'formamos los equipos', valor: 2 },
+      { texto: 'jugamos respetando los turnos', valor: 3 },
+      { texto: 'guardamos el material', valor: 4 },
+    ],
+    marcar: [
+      [['wichi wichi'], ['thunkuña'], ['trompo'], ['tarea', true]],
+      [['turno'], ['regla'], ['equipo'], ['nota', true]],
+      [['cuerda'], ['canicas'], ['tiza'], ['cuaderno', true]],
+      [['correr'], ['saltar'], ['esconderse'], ['dormir', true]],
+    ],
+  },
+  salud: {
+    // Vocabulario del desglose oficial: lavado de manos, aseo después de clase,
+    // hábitos de consumo de alimentos, hidratación.
+    pares: [
+      ['lavarse las manos', 'evitar enfermedades'],
+      ['tomar agua', 'reponer lo que sudamos'],
+      ['calentar antes', 'no lesionarse'],
+      ['dormir bien', 'recuperar fuerzas'],
+      ['desayunar', 'tener energía para la clase'],
+      ['asearse después de clase', 'volver limpio al aula'],
+    ],
+    consignaUnir: 'Une cada hábito con para qué sirve.',
+    consignaEncerrar: 'Encierra en un círculo lo que cuida tu cuerpo al hacer deporte.',
+    encerrar: [
+      { texto: 'calentar', ok: true },
+      { texto: 'hidratarse', ok: true },
+      { texto: 'usar ropa cómoda', ok: true },
+      { texto: 'avisar si me duele algo', ok: true },
+      { texto: 'jugar con el estómago muy lleno', ok: false },
+      { texto: 'tomar gaseosa en el recreo', ok: false },
+      { texto: 'seguir jugando lastimado', ok: false },
+      { texto: 'quedarme con la ropa sudada', ok: false },
+    ],
+    consignaColorear: 'Colorea cada alimento según lo que le da a tu cuerpo.',
+    clave: [
+      { color: 'amarillo', regla: 'si da ENERGÍA' },
+      { color: 'rojo', regla: 'si ayuda a CRECER' },
+      { color: 'verde', regla: 'si PROTEGE (vitaminas)' },
+    ],
+    celdas: [
+      { texto: 'papa', color: 'amarillo' },
+      { texto: 'huevo', color: 'rojo' },
+      { texto: 'naranja', color: 'verde' },
+      { texto: 'arroz', color: 'amarillo' },
+      { texto: 'queso', color: 'rojo' },
+      { texto: 'zanahoria', color: 'verde' },
+      { texto: 'chuño', color: 'amarillo' },
+      { texto: 'carne', color: 'rojo' },
+      { texto: 'manzana', color: 'verde' },
+    ],
+    consignaOrdenar: 'Ordena tu clase de Educación Física: escribe 1, 2, 3 y 4.',
+    ordenar: [
+      { texto: 'calentamiento', valor: 1 },
+      { texto: 'el juego o ejercicio', valor: 2 },
+      { texto: 'vuelta a la calma e hidratación', valor: 3 },
+      { texto: 'aseo antes de volver al aula', valor: 4 },
+    ],
+    marcar: [
+      [['agua'], ['fruta'], ['verdura'], ['gaseosa', true]],
+      [['lavarse las manos'], ['bañarse'], ['peinarse'], ['ensuciarse', true]],
+      [['calentar'], ['estirar'], ['hidratarse'], ['fumar', true]],
+      [['dormir 8 horas'], ['desayunar'], ['jugar al aire libre'], ['trasnochar', true]],
+    ],
+  },
   seresvivos: {
     pares: [
       ['la llama', 'pasto'],
@@ -1433,6 +2100,9 @@ const LISTAS = {
 }
 
 const GENERADORES = {
+  deporte: dinamicasDeDeporte,
+  notacion: dinamicasDeNotacion,
+  instrumento: dinamicasDeInstrumento,
   suma: (ctx) => dinamicasDeOperacion('suma', { ...ctx, nombreAsunto: 'suma' }),
   resta: (ctx) => dinamicasDeOperacion('resta', { ...ctx, nombreAsunto: 'resta' }),
   multiplicacion: (ctx) => dinamicasDeOperacion('multiplicacion', { ...ctx, nombreAsunto: 'multiplicación' }),
@@ -1461,7 +2131,20 @@ function solucionDe(d) {
   }
   if (d.tipo === 'colorear') {
     if (d.modo === 'fraccion') return d.figuras.map((f) => `${f.etiqueta}: ${f.pintar} de ${f.partes} partes`).join('  ·  ')
+    // Sobre un diagrama la clave YA es la respuesta: se corrige mirando qué
+    // zona quedó de cada color.
+    if (d.modo === 'diagrama') return d.clave.map((c) => `${c.regla} → ${c.color}`).join('  ·  ')
     return d.celdas.map((c) => `${c.texto}: ${c.color}`).join('  ·  ')
+  }
+  if (d.tipo === 'senalar') {
+    return puntosDiagrama(d.diagrama)
+      .map((p, i) => `${i + 1} = ${p.nombre}`)
+      .join('  ·  ')
+  }
+  if (d.tipo === 'opcion') {
+    return d.preguntas
+      .map((p, i) => `${i + 1}. ${'abc'[p.correcta]}) ${p.opciones[p.correcta]}`)
+      .join('  ·  ')
   }
   if (d.tipo === 'ordenar') {
     return [...d.elementos]

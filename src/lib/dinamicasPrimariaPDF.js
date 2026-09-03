@@ -1,5 +1,6 @@
 import { dinamicasDePDC, FIGURAS } from './dinamicasPrimaria.js'
 import { dibujarFigura, dibujarPuntos, dibujarFraccion } from './dinamicasPrimariaFiguras.js'
+import { dibujarDiagrama, altoDiagrama, anchoDiagrama, puntosDiagrama } from './dinamicasDiagramas.js'
 
 /**
  * HOJAS DE TRABAJO DE PRIMARIA, en PDF, a partir de los temas del PDC.
@@ -26,6 +27,8 @@ const GRIS_SUAVE = [148, 163, 184]
 // Un color por tipo de dinámica: la maestra reconoce la actividad antes de leer
 // la consigna, y el niño también.
 const COLOR_TIPO = {
+  senalar: [13, 148, 136],
+  opcion: [99, 102, 241],
   unir: [59, 130, 246],
   encerrar: [16, 150, 100],
   marcar: [239, 68, 68],
@@ -34,6 +37,8 @@ const COLOR_TIPO = {
 }
 
 const ROTULO_TIPO = {
+  senalar: 'SEÑALA EN EL DIBUJO',
+  opcion: 'ENCIERRA LA CORRECTA',
   unir: 'UNE CON UNA FLECHA',
   encerrar: 'ENCIERRA',
   marcar: 'MARCA CON UNA X',
@@ -84,10 +89,21 @@ function altoDe(d) {
   if (d.tipo === 'encerrar') return cab + Math.ceil(d.items.length / 5) * FILA.encerrar(d)
   if (d.tipo === 'marcar') return cab + d.filas.length * FILA.marcar(d)
   if (d.tipo === 'colorear') {
+    if (d.modo === 'diagrama') {
+      const ancho = anchoDiagrama(d.diagrama, W - M * 2)
+      return cab + d.clave.length * 5 + altoDiagrama(d.diagrama, ancho) + 10
+    }
     if (d.modo === 'fraccion') return cab + 36
     return cab + 6 + d.clave.length * 5 + Math.ceil(d.celdas.length / 3) * FILA.colorear(d)
   }
   if (d.tipo === 'ordenar') return cab + (esVertical(d) ? d.elementos.length * 11 + 4 : 30)
+  // El diagrama manda: se dibuja a la mitad del ancho útil y su alto sale de su
+  // propia proporción, que no es la misma en una cancha que en un pentagrama.
+  if (d.tipo === 'senalar') {
+    const ancho = anchoDiagrama(d.diagrama, W - M * 2, 0.5)
+    return cab + Math.max(altoDiagrama(d.diagrama, ancho) + 6, 34)
+  }
+  if (d.tipo === 'opcion') return cab + d.preguntas.length * 12 + 2
   return 40
 }
 
@@ -230,7 +246,11 @@ function dibujarDinamica(doc, d, y, estado) {
   d.numero = ++estado.numero
   const yc = cabecera(doc, d, y + 5)
   const fin =
-    d.tipo === 'unir'
+    d.tipo === 'senalar'
+      ? pintarSenalar(doc, d, yc)
+      : d.tipo === 'opcion'
+        ? pintarOpcion(doc, d, yc)
+        : d.tipo === 'unir'
       ? pintarUnir(doc, d, yc)
       : d.tipo === 'encerrar'
         ? pintarEncerrar(doc, d, yc)
@@ -242,8 +262,30 @@ function dibujarDinamica(doc, d, y, estado) {
   return fin + 3
 }
 
+/**
+ * El tamaño de letra más grande con el que el texto entra COMPLETO.
+ *
+ * Antes se fijaba la letra por el número de caracteres y se cortaba a dos
+ * líneas: «el lanzamiento» salía partido a mitad de palabra («el lanzami /
+ * ento») y «la potencia de las piernas» perdía la última palabra. En una hoja
+ * que el niño tiene que leer solo, eso no es un detalle estético: es un
+ * ejercicio sin enunciado. Ahora se prueba de 10 a 6 pt y se exige que quepa la
+ * palabra más larga —no sólo la línea— antes de dar por bueno un tamaño.
+ */
+function ajustarTexto(doc, texto, ancho, maxLineas = 3) {
+  const palabras = String(texto ?? '').split(/\s+/).filter(Boolean)
+  for (let fs = 10; fs >= 6; fs -= 0.5) {
+    doc.setFontSize(fs)
+    const cabeLaMasLarga = palabras.every((p) => doc.getTextWidth(p) <= ancho)
+    const lineas = doc.splitTextToSize(String(texto ?? ''), ancho)
+    if (cabeLaMasLarga && lineas.length <= maxLineas) return lineas
+  }
+  doc.setFontSize(6)
+  return doc.splitTextToSize(String(texto ?? ''), ancho)
+}
+
 /** Dibuja lo que lleve el ítem: figura, puntos, fracción o su texto. */
-function elemento(doc, item, cx, cy, tam, color) {
+function elemento(doc, item, cx, cy, tam, color, ancho) {
   if (item.figura === 'puntos') {
     dibujarPuntos(doc, item.cantidad, cx, cy, tam, color ?? GRIS)
     return
@@ -259,12 +301,75 @@ function elemento(doc, item, cx, cy, tam, color) {
     return
   }
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(String(item.texto ?? '').length > 16 ? 8 : 10)
   doc.setTextColor(...(color ?? GRIS))
-  const lineas = doc.splitTextToSize(String(item.texto ?? ''), tam * 2.3)
-  doc.text(lineas.slice(0, 2), cx, cy + 1 - (Math.min(lineas.length, 2) - 1) * 2, {
-    align: 'center',
+  const lineas = ajustarTexto(doc, item.texto, ancho ?? tam * 2.3)
+  const alto = doc.getFontSize() * 0.352 * 1.15
+  doc.text(lineas, cx, cy + 1 - ((lineas.length - 1) * alto) / 2, { align: 'center' })
+}
+
+/**
+ * «Señala en el dibujo»: el diagrama a la izquierda con casillas vacías y, a la
+ * derecha, la lista numerada. El niño escribe el número en su casilla.
+ *
+ * Las casillas van VACÍAS y la lista numerada, no al revés: si el número
+ * estuviera ya en el dibujo no quedaría nada que resolver.
+ */
+function pintarSenalar(doc, d, y) {
+  const color = COLOR_TIPO.senalar
+  const anchoD = anchoDiagrama(d.diagrama, W - M * 2, 0.5)
+  const x0 = M + 4
+  const alto = dibujarDiagrama(doc, d.diagrama, x0, y + 2, anchoD, d.opcionesDiagrama ?? {})
+  const puntos = puntosDiagrama(d.diagrama)
+
+  // Casilla en cada punto de anclaje del diagrama.
+  puntos.forEach((p) => {
+    const cx = x0 + anchoD * p.x
+    const cy = y + 2 + alto * p.y
+    doc.setDrawColor(...color)
+    doc.setLineWidth(0.6)
+    doc.setFillColor(255, 255, 255)
+    doc.roundedRect(cx - 3, cy - 3, 6, 6, 1.2, 1.2, 'FD')
   })
+
+  // La lista, a la derecha.
+  const xl = x0 + anchoD + 8
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9)
+  puntos.forEach((p, i) => {
+    const cy = y + 8 + i * 8
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(...color)
+    doc.text(`${i + 1}.`, xl, cy)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(...GRIS)
+    doc.text(recortar(doc, p.nombre, W - M - xl - 10), xl + 6, cy)
+  })
+  return y + Math.max(alto + 4, puntos.length * 8 + 4)
+}
+
+/** Opción múltiple: el tipo más usado en los diagnósticos oficiales (7 de 38). */
+function pintarOpcion(doc, d, y) {
+  const color = COLOR_TIPO.opcion
+  d.preguntas.forEach((p, i) => {
+    const cy = y + i * 12 + 4
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(8.6)
+    doc.setTextColor(...GRIS)
+    doc.text(`${i + 1}) ${recortar(doc, p.texto, W - M * 2 - 14)}`, M + 4, cy)
+
+    const ancho = (W - M * 2 - 12) / p.opciones.length
+    p.opciones.forEach((o, j) => {
+      const x = M + 8 + j * ancho
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8)
+      doc.setTextColor(...color)
+      doc.text(`${'abc'[j]})`, x, cy + 5.5)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(...GRIS)
+      doc.text(recortar(doc, o, ancho - 12), x + 6, cy + 5.5)
+    })
+  })
+  return y + d.preguntas.length * 12
 }
 
 function pintarUnir(doc, d, y) {
@@ -282,7 +387,7 @@ function pintarUnir(doc, d, y) {
     doc.setLineWidth(0.5)
     doc.setFillColor(255, 255, 255)
     doc.roundedRect(xIzq, cy - caja / 2, anchoCaja, caja, 2, 2, 'FD')
-    elemento(doc, p.izq, xIzq + anchoCaja / 2, cy, caja - 2, GRIS)
+    elemento(doc, p.izq, xIzq + anchoCaja / 2, cy, caja - 2, GRIS, anchoCaja - 6)
 
     // El punto de salida y el de llegada: entre ellos va la flecha del niño.
     doc.setFillColor(...color)
@@ -295,7 +400,7 @@ function pintarUnir(doc, d, y) {
     doc.setDrawColor(...aclarar(color, 0.55))
     doc.setFillColor(255, 255, 255)
     doc.roundedRect(xDer, cy - caja / 2, anchoCaja, caja, 2, 2, 'FD')
-    elemento(doc, par.der, xDer + anchoCaja / 2, cy, caja - 2, GRIS)
+    elemento(doc, par.der, xDer + anchoCaja / 2, cy, caja - 2, GRIS, anchoCaja - 6)
   })
 
   return y + d.pares.length * alto
@@ -308,7 +413,7 @@ function pintarEncerrar(doc, d, y) {
   d.items.forEach((it, i) => {
     const cx = M + 4 + (i % cols) * anchoC + anchoC / 2
     const cy = y + Math.floor(i / cols) * altoC + altoC / 2 - 1
-    elemento(doc, it, cx, cy, altoC - 9, GRIS)
+    elemento(doc, it, cx, cy, altoC - 9, GRIS, anchoC - 4)
   })
   return y + Math.ceil(d.items.length / cols) * altoC
 }
@@ -330,13 +435,39 @@ function pintarMarcar(doc, d, y) {
       doc.setLineWidth(0.4)
       doc.setFillColor(255, 255, 255)
       doc.roundedRect(x + 2, cy - (alto - 5) / 2, ancho - 4, alto - 5, 2, 2, 'FD')
-      elemento(doc, it, x + ancho / 2, cy, alto - 8, GRIS)
+      elemento(doc, it, x + ancho / 2, cy, alto - 8, GRIS, ancho - 8)
     })
   })
   return y + d.filas.length * alto
 }
 
 function pintarColorear(doc, d, y) {
+  // Sobre un diagrama: la clave arriba y el dibujo grande debajo, hueco para
+  // que se pueda pintar dentro.
+  if (d.modo === 'diagrama') {
+    let yc = y
+    d.clave.forEach((c) => {
+      const rgb = COLORES[c.color] ?? GRIS
+      doc.setFillColor(...rgb)
+      doc.setDrawColor(...rgb)
+      doc.roundedRect(M + 4, yc - 2.6, 4, 4, 1, 1, 'FD')
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8)
+      doc.setTextColor(...GRIS)
+      doc.text(`${c.color.toUpperCase()}: ${c.regla}`, M + 11, yc + 0.7)
+      yc += 5
+    })
+    const anchoD = anchoDiagrama(d.diagrama, W - M * 2)
+    const alto = dibujarDiagrama(
+      doc,
+      d.diagrama,
+      M + (W - M * 2 - anchoD) / 2,
+      yc + 3,
+      anchoD,
+      d.opcionesDiagrama ?? {},
+    )
+    return yc + alto + 6
+  }
   if (d.modo === 'fraccion') {
     const ancho = (W - M * 2) / d.figuras.length
     d.figuras.forEach((f, i) => {
@@ -375,7 +506,7 @@ function pintarColorear(doc, d, y) {
     doc.setLineWidth(0.6)
     doc.setFillColor(255, 255, 255)
     doc.roundedRect(x + 2, yy, anchoC - 4, altoC - 3, 2, 2, 'FD')
-    elemento(doc, c, x + anchoC / 2, yy + (altoC - 3) / 2, altoC - 7, GRIS)
+    elemento(doc, c, x + anchoC / 2, yy + (altoC - 3) / 2, altoC - 7, GRIS, anchoC - 8)
   })
   return yc + Math.ceil(d.celdas.length / cols) * altoC
 }
@@ -417,7 +548,7 @@ function pintarOrdenar(doc, d, y) {
     doc.setLineWidth(0.5)
     doc.setFillColor(255, 255, 255)
     doc.roundedRect(cx - ancho / 2 + 3, y + 10, ancho - 6, 14, 2, 2, 'FD')
-    elemento(doc, e, cx, y + 17, 10, GRIS)
+    elemento(doc, e, cx, y + 17, 10, GRIS, ancho - 10)
   })
   if (d.pista) {
     doc.setFont('helvetica', 'normal')
