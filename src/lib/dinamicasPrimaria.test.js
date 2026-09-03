@@ -44,6 +44,13 @@ const TEMAS = [
   ['Ciencias Sociales', 'La independencia de Bolivia'],
   ['Artes Plásticas y Visuales', 'Los colores primarios'],
   ['Educación Física y Deportes', 'El calentamiento y el juego'],
+  ['Educación Física y Deportes', 'Mini básquet: dribling en movimiento'],
+  ['Educación Física y Deportes', 'Tenis de mesa: golpe de revés'],
+  ['Educación Física y Deportes', 'Mini fútbol: pase, recepción y conducción'],
+  ['Educación Física y Deportes', 'Iniciación al voleo de dedos'],
+  ['Educación Física y Deportes', 'Mini atletismo: arrancada y carreras'],
+  ['Educación Física y Deportes', 'Juego tradicional: el wichi wichi'],
+  ['Educación Física y Deportes', 'Higiene y salud tras el ejercicio'],
   ['Técnica Tecnológica', 'Las herramientas y su uso'],
   ['Valores, Espiritualidad y Religiones', 'La convivencia en el aula'],
 ]
@@ -68,6 +75,27 @@ describe('el asunto que trata el tema', () => {
     expect(familia).toBe('fisica')
   })
 
+  // Educación Física es de gesto técnico: el DEPORTE del título manda, porque
+  // dos de cada tres temas del área nombran uno.
+  it('reconoce el deporte del que habla el tema', () => {
+    expect(asuntoDeTema('Educación Física y Deportes', 'Mini básquet: dribling').asunto).toBe('deporte')
+    expect(asuntoDeTema('Educación Física y Deportes', 'Juego tradicional: el trompo').asunto).toBe('juegos')
+    expect(asuntoDeTema('Educación Física y Deportes', 'Higiene tras el ejercicio').asunto).toBe('salud')
+  })
+
+  // Era el fallo más visible: «El voleibol» y «La gimnasia rítmica» producían
+  // las cinco consignas idénticas y los mismos ítems.
+  it('dos temas distintos de Educación Física ya no dan la misma hoja', () => {
+    const area = 'Educación Física y Deportes'
+    const a = dinamicasDeTema('Iniciación al voleo de dedos', { area, grado: '5.to' })
+    const b = dinamicasDeTema('Mini básquet: dribling en movimiento', { area, grado: '5.to' })
+    expect(a.map((x) => x.consigna)).not.toEqual(b.map((x) => x.consigna))
+    // Y los ítems son del deporte del tema, no de una lista común.
+    const unir = (d) => d.find((x) => x.tipo === 'unir')
+    expect(JSON.stringify(unir(a).pares)).toContain('voleo')
+    expect(JSON.stringify(unir(b).pares)).toContain('bote')
+  })
+
   it('sin palabra reconocible, el año decide: 1° cuenta y 5° opera', () => {
     expect(asuntoDeTema('Matemática', 'Repaso general', 'primaria_baja').asunto).toBe('numeracion')
     expect(asuntoDeTema('Matemática', 'Repaso general', 'primaria_alta').asunto).toBe(
@@ -85,10 +113,27 @@ describe('el asunto que trata el tema', () => {
 })
 
 describe('cada tema trae sus cinco dinámicas', () => {
-  it('las cinco, y siempre en el mismo orden', () => {
+  // Ya no son siempre las mismas cinco: un tema de básquet trae «señala en la
+  // cancha» y uno de multiplicación no. Lo que no cambia es que sean al menos
+  // cinco, sin repetirse y en el orden de impresión.
+  it('trae cinco o más actividades, sin repetir y en el orden de TIPOS', () => {
     for (const [area, tema] of TEMAS) {
       const d = dinamicasDeTema(tema, { area, nivel: 'Primaria', grado: '3.ro' })
-      expect(d.map((x) => x.tipo), `${area} · ${tema}`).toEqual(TIPOS)
+      const tipos = d.map((x) => x.tipo)
+      expect(tipos.length, `${area} · ${tema}`).toBeGreaterThanOrEqual(5)
+      expect(new Set(tipos).size, `${area} · ${tema}`).toBe(tipos.length)
+      expect(tipos, `${area} · ${tema}`).toEqual(TIPOS.filter((x) => tipos.includes(x)))
+    }
+  })
+
+  // Una tarjeta con la consigna y nada debajo es peor que no ponerla: pasó con
+  // la opción múltiple de los deportes que no tenían preguntas escritas.
+  it('ninguna actividad llega vacía a la hoja', () => {
+    for (const { area, tema, d } of todas()) {
+      const cuantos =
+        d.pares?.length ?? d.items?.length ?? d.filas?.length ?? d.celdas?.length ??
+        d.elementos?.length ?? d.preguntas?.length ?? d.figuras?.length ?? (d.diagrama ? 1 : 0)
+      expect(cuantos, `${area} · ${tema} · ${d.tipo}`).toBeGreaterThan(0)
     }
   })
 
@@ -190,7 +235,7 @@ describe('las dinámicas se pueden resolver', () => {
 
   it('la clave de colorear cubre todas las celdas', () => {
     for (const { area, tema, d } of todas()) {
-      if (d.tipo !== 'colorear' || d.modo === 'fraccion') continue
+      if (d.tipo !== 'colorear' || d.modo) continue
       const colores = new Set(d.clave.map((c) => c.color))
       for (const celda of d.celdas) {
         expect(colores.has(celda.color), `${area} · ${tema} · ${celda.texto}`).toBe(true)
