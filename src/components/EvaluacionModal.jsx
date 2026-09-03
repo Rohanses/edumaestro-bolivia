@@ -14,6 +14,8 @@ import {
   planDiagnostico,
 } from '../lib/evaluacion.js'
 import { actividadesDePDC, tieneTemas } from '../lib/actividadesEvaluativas.js'
+import { dinamicasDePDC } from '../lib/dinamicasPrimaria.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { track } from '../lib/analytics.js'
 
 // Los cinco documentos que salen del PDC, agrupados por para qué sirven. Antes
@@ -33,9 +35,24 @@ const GRUPOS = [
     titulo: '✏️ Para el aula',
     instrumentos: [
       { key: 'actividades', etiqueta: 'Actividades por tema', pie: '10 a 15 por cada tema' },
+      {
+        key: 'dinamicas',
+        etiqueta: 'Dinámicas para imprimir',
+        pie: 'Unir, encerrar, colorear…',
+        // Sólo Primaria: en Inicial el niño todavía no lee la consigna y en
+        // Secundaria estas dinámicas no corresponden a la edad.
+        niveles: ['Primaria'],
+      },
     ],
   },
 ]
+
+/** Los instrumentos que aplican a este nivel. */
+const gruposDe = (nivel) =>
+  GRUPOS.map((g) => ({
+    ...g,
+    instrumentos: g.instrumentos.filter((i) => !i.niveles || i.niveles.includes(nivel)),
+  })).filter((g) => g.instrumentos.length > 0)
 
 const VARIANTES_ACTIVIDADES = [
   { key: 'maestro', etiqueta: 'Guía del maestro' },
@@ -58,9 +75,13 @@ const VARIANTES_INICIAL = [
  */
 export default function EvaluacionModal({ open, onClose, pdc }) {
   const { toast } = useToast()
+  const { profile } = useAuth()
   const [instrumento, setInstrumento] = useState('trimestral')
   const [formato, setFormato] = useState('rubrica')
   const [variante, setVariante] = useState('maestro')
+  // Qué área lleva las hojas de trabajo. Un PDC de cuatro áreas con cuatro temas
+  // cada una son unas treinta y cinco hojas: imprimir eso sin querer se paga.
+  const [areaDinamicas, setAreaDinamicas] = useState('')
   const [descargando, setDescargando] = useState(false)
 
   // Estos instrumentos son el valor GRATIS que la app promete, y no se estaba
@@ -81,6 +102,20 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
   const onDescargar = async () => {
     setDescargando(true)
     try {
+      // Las dinámicas son el único material del PDC que sale en PDF: se imprime
+      // y se resuelve a mano, y Word no dibuja una fracción pintada.
+      if (instrumento === 'dinamicas') {
+        const { descargarDinamicas } = await import('../lib/dinamicasPrimariaPDF.js')
+        await descargarDinamicas(pdc, areas, {
+          area: areaDinamicas || areas[0]?.area,
+          maestro: profile?.nombre_completo ?? '',
+          unidad_educativa: profile?.unidad_educativa ?? '',
+        })
+        track('evaluacion_descargada', { instrumento, nivel: pdc?.nivel })
+        toast('⬇️ Descargando tus hojas de trabajo', 'info')
+        onClose?.()
+        return
+      }
       const docx = await import('../lib/docxGenerator.js')
       if (instrumento === 'autoevaluacion') await docx.generarYDescargarAutoevaluacion(pdc)
       else if (instrumento === 'diagnostico') await docx.generarYDescargarDiagnostico(pdc)
@@ -106,7 +141,8 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
 
   const puedeDescargar =
     (instrumento !== 'trimestral' || hayCriterios) &&
-    (instrumento !== 'actividades' || hayTemas)
+    (instrumento !== 'actividades' || hayTemas) &&
+    (instrumento !== 'dinamicas' || hayTemas)
 
   return (
     <Modal open={open} onClose={onClose} title="📄 Materiales del PDC" size="xl">
@@ -117,7 +153,7 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
 
       {/* Selector agrupado por para qué sirve cada documento */}
       <div className="mb-4 space-y-3">
-        {GRUPOS.map((g) => (
+        {gruposDe(pdc.nivel).map((g) => (
           <div key={g.titulo}>
             <p className="mb-1.5 text-xs font-semibold text-slate-500">{g.titulo}</p>
             <div className="flex flex-wrap gap-2">
@@ -154,6 +190,14 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
       {instrumento === 'actividades' && (
         <ActividadesVista pdc={pdc} variante={variante} setVariante={setVariante} esInicial={esInicial} />
       )}
+      {instrumento === 'dinamicas' && (
+        <DinamicasVista
+          pdc={pdc}
+          areas={areas}
+          areaElegida={areaDinamicas || areas[0]?.area}
+          onArea={setAreaDinamicas}
+        />
+      )}
       {instrumento === 'autoevaluacion' && <AutoevaluacionVista esInicial={esInicial} />}
       {instrumento === 'diagnostico' && <DiagnosticoVista pdc={pdc} />}
 
@@ -163,7 +207,7 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
         </Button>
         {puedeDescargar && (
           <Button loading={descargando} onClick={onDescargar}>
-            ⬇️ Descargar .docx
+            ⬇️ Descargar {instrumento === 'dinamicas' ? 'PDF' : '.docx'}
           </Button>
         )}
       </div>
@@ -453,4 +497,98 @@ function TablaIndicadores({ filas, columnas, colDimension = 'Dimensión' }) {
       </tbody>
     </table>
   )
+}
+
+/**
+ * Las hojas de trabajo de Primaria, antes de imprimirlas.
+ *
+ * La vista previa enseña las CONSIGNAS de verdad —las mismas que van al PDF—,
+ * no un ejemplo: son lo que el maestro necesita para decidir si esa hoja le
+ * sirve para su tema. Los dibujos no se pueden mostrar aquí porque se trazan
+ * dentro del PDF, así que se dice cuántas hojas salen y con qué actividades.
+ */
+function DinamicasVista({ pdc, areas, areaElegida, onArea }) {
+  const porArea = dinamicasDePDC(pdc, areas)
+  if (porArea.length === 0) {
+    return (
+      <p className="text-sm text-slate-600">
+        Este PDC todavía no tiene temas en sus semanas. Elige los contenidos en el editor y vuelve
+        a intentarlo.
+      </p>
+    )
+  }
+
+  const actual = porArea.find((a) => a.area === areaElegida) ?? porArea[0]
+  // Dos hojas por tema más la clave: el maestro imprime y paga las copias, así
+  // que el número tiene que estar a la vista antes de descargar.
+  const hojas = actual.temas.length * 2 + 1
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-600">
+        Hojas de trabajo <strong>para el estudiante</strong>, en PDF, con los temas de este plan:
+        unir con flechas, encerrar, marcar, colorear y ordenar. Los ejercicios salen del{' '}
+        <strong>tema y del año</strong> —si el tema es de multiplicación, salen multiplicaciones—, y
+        al final va una <strong>clave de respuestas</strong> que no se entrega al estudiante.
+      </p>
+
+      {porArea.length > 1 && (
+        <div>
+          <p className="mb-1.5 text-sm font-medium text-slate-700">Área</p>
+          <div className="flex flex-wrap gap-2">
+            {porArea.map((a) => (
+              <button
+                key={a.area}
+                type="button"
+                onClick={() => onArea(a.area)}
+                className={`rounded-xl border-2 px-3 py-1.5 text-sm font-medium transition-colors ${
+                  a.area === actual.area
+                    ? 'border-primary bg-primary/5 text-primary'
+                    : 'border-border bg-card text-slate-600 hover:border-primary/50'
+                }`}
+              >
+                {a.area}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500">
+            Un área por descarga: las cuatro juntas serían más de treinta hojas.
+          </p>
+        </div>
+      )}
+
+      <p className="text-xs text-slate-500">
+        {actual.temas.length} {actual.temas.length === 1 ? 'tema' : 'temas'} · unas {hojas} hojas
+        (dos por tema y la clave).
+      </p>
+
+      <div className="max-h-[45vh] space-y-3 overflow-y-auto rounded-xl border border-border p-2">
+        {actual.temas.map(({ tema, dinamicas }, i) => (
+          <div key={i}>
+            <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {tema}
+            </p>
+            <ol className="space-y-1">
+              {dinamicas.map((d, j) => (
+                <li key={j} className="flex gap-2 px-1 text-[12px]">
+                  <span className="w-20 shrink-0 font-semibold text-primary">
+                    {ROTULO_DINAMICA[d.tipo]}
+                  </span>
+                  <span className="text-slate-700">{d.consigna}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const ROTULO_DINAMICA = {
+  unir: 'Une',
+  encerrar: 'Encierra',
+  marcar: 'Marca',
+  colorear: 'Colorea',
+  ordenar: 'Ordena',
 }

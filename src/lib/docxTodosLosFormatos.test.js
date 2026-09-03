@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer'
 import { describe, it, expect } from 'vitest'
 import { generarDocxBlob } from './docxGenerator.js'
 import { generarDocxEspecialBlob } from './docxGeneratorEspecial.js'
@@ -6,6 +7,8 @@ import { generarDocxMultigradoBlob } from './docxGeneratorMultigrado.js'
 
 /**
  * Que TODOS los documentos se puedan descargar. Uno por formato, sin excepción.
+ * Los once .docx y, desde que existen las hojas de trabajo de Primaria, también
+ * el único material que sale en PDF.
  *
  * POR QUÉ EXISTE ESTE ARCHIVO. Los tres formatos de CEA estuvieron rotos sin que
  * nadie lo notara: devolvían la lista de párrafos en vez del archivo, la
@@ -158,4 +161,28 @@ describe('todos los formatos producen un archivo descargable', () => {
       expect(archivo).not.toContain('undefined')
     })
   }
+})
+
+/**
+ * Las dinámicas de Primaria son el único material del PDC en PDF. Se prueba
+ * aparte porque no es un .docx: lo que se mira es que el archivo empiece por
+ * %PDF- y pese lo que pesa una hoja con sus dibujos.
+ */
+describe('las hojas de trabajo de Primaria', () => {
+  it('entregan un PDF con contenido y un nombre limpio', async () => {
+    const { construirDinamicas, nombreDinamicas } = await import('./dinamicasPrimariaPDF.js')
+    const doc = await construirDinamicas(REGULAR, REGULAR.areas, {
+      area: 'Matemática',
+      maestro: 'Docente de prueba',
+      unidad_educativa: 'U.E. de prueba',
+    })
+    const bytes = Buffer.from(doc.output('arraybuffer'))
+    expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')
+    expect(bytes.length, 'el PDF salió vacío').toBeGreaterThan(20000)
+
+    const archivo = nombreDinamicas({ area: 'Matemática', grado: REGULAR.grado })
+    expect(archivo).toMatch(/\.pdf$/)
+    // El nombre viaja al disco del maestro: un `undefined` ahí ya pasó una vez.
+    expect(archivo).not.toContain('undefined')
+  })
 })
