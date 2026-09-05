@@ -159,6 +159,9 @@ describe('todos los formatos producen un archivo descargable', () => {
       expect(archivo).toMatch(/\.docx$/)
       // El nombre viaja al disco del maestro: un `undefined` ahí ya pasó una vez.
       expect(archivo).not.toContain('undefined')
+      // Y un hueco vacío también: el PDC de Inicial no tiene un área única
+      // —la tabla globalizada junta los cuatro campos— y salía «PDC__2_…».
+      expect(archivo, `${nombre}: hueco vacío en el nombre`).not.toMatch(/__|_\./)
     })
   }
 })

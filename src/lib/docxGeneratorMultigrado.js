@@ -427,7 +427,9 @@ async function armarDocxMultigrado(d, orientacion) {
 
   const blob = await Packer.toBlob(doc)
   const anios = (d.anios ?? []).map((a) => a.replace('°', '')).join('-')
-  const nombre = `PDC_Multigrado_${anios || 'aula'}_T${d.trimestre ?? 1}_N${d.num_pdc ?? 1}_${limpiar(d.unidad_educativa)}.docx`
+  // La unidad educativa es opcional: sin ella el nombre terminaba en «_.docx».
+  const ue = limpiar(d.unidad_educativa)
+  const nombre = `PDC_Multigrado_${anios || 'aula'}_T${d.trimestre ?? 1}_N${d.num_pdc ?? 1}${ue ? `_${ue}` : ''}.docx`
   return { blob, nombre }
 }
 

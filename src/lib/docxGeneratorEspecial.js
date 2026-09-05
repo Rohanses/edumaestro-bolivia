@@ -840,7 +840,9 @@ async function armarDocxEspecial(d, orientacion) {
             ? `PDC_Fisica_${limpiar(d.modalidad || 'Individual')}_${limpiar(d.programa)}_S${d.semestre ?? 1}.docx`
             : esDif
               ? `Plan_Semestral_Dificultades_${limpiar(d.estudiante || 'estudiante')}_S${d.semestre ?? 1}.docx`
-              : `PDC_Especial_${limpiar(d.programa)}_${limpiar(d.grado)}_T${d.trimestre ?? 1}.docx`)
+              : // El grado no se pide en todas las atenciones: sin él el nombre
+                // salía con el hueco («…Discapacidad-Intelectual__T1.docx»).
+                `${['PDC', 'Especial', limpiar(d.programa), limpiar(d.grado)].filter(Boolean).join('_')}_T${d.trimestre ?? 1}.docx`)
   return { blob, nombre }
 }
 

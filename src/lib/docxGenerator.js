@@ -1038,10 +1038,14 @@ function nombreArchivo(d) {
       .replace(/^-+|-+$/g, '')
   // CEA no entrega un PDC sino una planificación modular, y su documento no
   // lleva «N° de PDC»: sin esto el archivo salía como «…_T1_Nundefined.docx».
+  // Las partes vacías se caen en vez de dejar su hueco. El PDC de Inicial no
+  // tiene un área única —la tabla globalizada junta los cuatro campos— y salía
+  // como «PDC__2_Inicial_T1_N1.docx», con el doble guión a la vista.
+  const unir = (...partes) => partes.map(limpiar).filter(Boolean).join('_')
   if (d.nivel === 'CEA') {
-    return `Plan-Modular_${limpiar(d.area)}_${limpiar(d.grado)}_T${d.trimestre}.docx`
+    return `${unir('Plan-Modular', d.area, d.grado)}_T${d.trimestre}.docx`
   }
-  return `PDC_${limpiar(d.area)}_${limpiar(d.grado)}_${limpiar(d.nivel)}_T${d.trimestre}_N${d.num_pdc}.docx`
+  return `${unir('PDC', d.area, d.grado, d.nivel)}_T${d.trimestre}_N${d.num_pdc}.docx`
 }
 
 /**
