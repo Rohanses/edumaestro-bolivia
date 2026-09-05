@@ -42,7 +42,27 @@ const TEMAS = [
   ['Ciencias Sociales', 'Los oficios de mi comunidad'],
   ['Ciencias Sociales', 'Los departamentos de Bolivia'],
   ['Ciencias Sociales', 'La independencia de Bolivia'],
+  // Artes Plásticas y Técnica eran las dos áreas que seguían dando la MISMA
+  // lista fija para sus 246 temas. Éstos salen del catálogo tal cual está.
   ['Artes Plásticas y Visuales', 'Los colores primarios'],
+  ['Artes Plásticas y Visuales', 'El círculo cromático y las sensaciones del color'],
+  ['Artes Plásticas y Visuales', 'Técnicas de sombreado: liso, achurado, puntillismo'],
+  ['Artes Plásticas y Visuales', 'Manejo de los instrumentos del dibujo artístico'],
+  ['Artes Plásticas y Visuales', 'Escultura y modelado de flora y fauna'],
+  ['Artes Plásticas y Visuales', 'Pintura de témpera sobre venesta, temática bodegón'],
+  ['Artes Plásticas y Visuales', 'Composiciones artísticas a través del collage'],
+  ['Artes Plásticas y Visuales', 'Diseños ancestrales: pictogramas y petroglifos'],
+  ['Artes Plásticas y Visuales', 'Dibujo infantil bidimensional: animales, vegetación y personas'],
+  ['Educación Musical', 'El pentagrama y la clave de sol'],
+  ['Educación Musical', 'Ejecución de la quena'],
+  ['Técnica Tecnológica', 'Partes elementales de la computadora y sus funciones'],
+  ['Técnica Tecnológica', 'El procesador de textos Word'],
+  ['Técnica Tecnológica', 'Navegadores de internet y sus beneficios'],
+  ['Técnica Tecnológica', 'Seguridad informática: antivirus y cortafuegos'],
+  ['Técnica Tecnológica', 'Construyo un robot móvil con energía'],
+  ['Técnica Tecnológica', 'Juguetes y origami del contexto'],
+  ['Técnica Tecnológica', 'Conservación y transformación de alimentos'],
+  ['Técnica Tecnológica', 'Tecnologías de los pueblos en las artesanías'],
   ['Educación Física y Deportes', 'El calentamiento y el juego'],
   ['Educación Física y Deportes', 'Mini básquet: dribling en movimiento'],
   ['Educación Física y Deportes', 'Tenis de mesa: golpe de revés'],
@@ -94,6 +114,66 @@ describe('el asunto que trata el tema', () => {
     const unir = (d) => d.find((x) => x.tipo === 'unir')
     expect(JSON.stringify(unir(a).pares)).toContain('voleo')
     expect(JSON.stringify(unir(b).pares)).toContain('bote')
+  })
+
+  /**
+   * Artes Plásticas y Técnica Tecnológica daban la misma hoja para sus 246
+   * temas: la lista fija de su familia. El maestro de 3° veía las mismas cinco
+   * consignas en «El collage» y en «Los ángulos con el transportador».
+   */
+  it('Artes Plásticas reconoce de qué va cada tema', () => {
+    const a = 'Artes Plásticas y Visuales'
+    expect(asuntoDeTema(a, 'El círculo cromático y las sensaciones del color').asunto).toBe('color')
+    expect(asuntoDeTema(a, 'Técnicas de sombreado: liso, achurado').asunto).toBe('luzsombra')
+    expect(asuntoDeTema(a, 'Escultura y modelado de flora y fauna').asunto).toBe('modelado')
+    expect(asuntoDeTema(a, 'Composiciones artísticas a través del collage').asunto).toBe('manualidades')
+    expect(asuntoDeTema(a, 'Diseños ancestrales: pictogramas y petroglifos').asunto).toBe('culturas')
+    expect(asuntoDeTema(a, 'Pintura de bodegón').asunto).toBe('pintura')
+  })
+
+  // «Instrumento» significa la quena en Música y el compás en Plástica: sin el
+  // dibujo técnico por delante, «Manejo de los instrumentos del dibujo
+  // artístico» salía preguntando cómo se sopla una zampoña.
+  it('los instrumentos del dibujo no acaban siendo una quena', () => {
+    const a = 'Artes Plásticas y Visuales'
+    expect(asuntoDeTema(a, 'Manejo de los instrumentos del dibujo artístico').asunto).toBe('geometrico')
+    expect(asuntoDeTema(a, 'Diseños decorativos con instrumentos geométricos').asunto).toBe('geometrico')
+    expect(asuntoDeTema(a, 'Los ángulos con el transportador').asunto).toBe('geometrico')
+    // Y Música sigue yendo a lo suyo.
+    expect(asuntoDeTema('Educación Musical', 'Ejecución de la quena').asunto).toBe('instrumento')
+    expect(asuntoDeTema('Educación Musical', 'El pentagrama').asunto).toBe('notacion')
+  })
+
+  // Las dos áreas comparten familia; el área es lo que las separa. Sin esto,
+  // un tema de canto sin palabra reconocible preguntaba por los primarios.
+  it('separa la plástica de la música aunque compartan familia', () => {
+    expect(asuntoDeTema('Artes Plásticas y Visuales', 'Trabajo libre').familia).toBe('plastica')
+    expect(asuntoDeTema('Educación Musical', 'Trabajo libre').familia).toBe('artes')
+    expect(asuntoDeTema('Educación Musical', 'Trabajo libre').asunto).toBe('notacion')
+  })
+
+  it('Técnica Tecnológica ya no manda todos sus temas a la misma lista', () => {
+    const a = 'Técnica Tecnológica'
+    expect(asuntoDeTema(a, 'Partes elementales de la computadora').asunto).toBe('computadora')
+    expect(asuntoDeTema(a, 'El procesador de textos Word').asunto).toBe('programas')
+    expect(asuntoDeTema(a, 'Navegadores de internet y sus beneficios').asunto).toBe('internet')
+    expect(asuntoDeTema(a, 'Seguridad informática: antivirus').asunto).toBe('seguridad')
+    expect(asuntoDeTema(a, 'Construyo un robot móvil con energía').asunto).toBe('robotica')
+    expect(asuntoDeTema(a, 'Conservación y transformación de alimentos').asunto).toBe('alimentos')
+    expect(asuntoDeTema(a, 'Herramientas y su uso en el hogar').asunto).toBe('herramientas')
+  })
+
+  // Lo que se pedía arreglar, dicho como lo vive el maestro: dos temas
+  // distintos del área, dos hojas distintas.
+  it('dos temas distintos de Artes o de Técnica ya no dan la misma hoja', () => {
+    for (const [area, uno, otro] of [
+      ['Artes Plásticas y Visuales', 'El collage', 'Los ángulos con el transportador'],
+      ['Técnica Tecnológica', 'Partes de la computadora', 'Construyo un robot móvil'],
+    ]) {
+      const a = dinamicasDeTema(uno, { area, grado: '3.ro' })
+      const b = dinamicasDeTema(otro, { area, grado: '3.ro' })
+      expect(a.map((x) => x.consigna), area).not.toEqual(b.map((x) => x.consigna))
+    }
   })
 
   it('sin palabra reconocible, el año decide: 1° cuenta y 5° opera', () => {
@@ -239,6 +319,29 @@ describe('las dinámicas se pueden resolver', () => {
       const colores = new Set(d.clave.map((c) => c.color))
       for (const celda of d.celdas) {
         expect(colores.has(celda.color), `${area} · ${tema} · ${celda.texto}`).toBe(true)
+      }
+    }
+  })
+
+  /**
+   * La misma palabra no puede pedir dos colores distintos.
+   *
+   * Lo destapó el piloto del círculo cromático: la clave mezclaba temperatura
+   * con origen —«ROJO si es CÁLIDO» junto a «AMARILLO si es PRIMARIO»— y el
+   * rojo quedaba con dos respuestas buenas. Que la clave cubra las celdas no
+   * basta: puede cubrirlas DE MÁS, y entonces la hoja no se puede corregir.
+   */
+  it('en colorear, cada palabra pide un solo color', () => {
+    for (const { area, tema, d } of todas()) {
+      if (d.tipo !== 'colorear' || d.modo) continue
+      const porTexto = new Map()
+      for (const celda of d.celdas) {
+        const previo = porTexto.get(celda.texto)
+        expect(
+          previo === undefined || previo === celda.color,
+          `${area} · ${tema} · «${celda.texto}» pide ${previo} y ${celda.color}`,
+        ).toBe(true)
+        porTexto.set(celda.texto, celda.color)
       }
     }
   })

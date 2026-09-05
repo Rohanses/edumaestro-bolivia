@@ -223,6 +223,56 @@ function quena(doc, x, y, w, h, opciones = {}) {
   doc.text('atrás', cx - w * 0.42, primero + (ultimo - primero) * 0.2 + 3)
 }
 
+// Los primarios y el sector que ocupan. Entre dos primarios va siempre el
+// secundario que sale de mezclarlos: es lo que hace resoluble la hoja sin haber
+// memorizado nada.
+const PRIMARIOS = [
+  { nombre: 'ROJO', sector: 0 },
+  { nombre: 'AMARILLO', sector: 2 },
+  { nombre: 'AZUL', sector: 4 },
+]
+
+/**
+ * Círculo cromático de seis sectores, con los tres primarios rotulados y los
+ * tres secundarios en blanco.
+ *
+ * Es como se enseña y como se puede resolver: el niño deduce que en el hueco
+ * entre ROJO y AMARILLO va el naranja porque los tiene a los lados, no porque
+ * se lo sepa de memoria. Da servicio a nueve temas del catálogo de Primaria
+ * («El círculo cromático y las sensaciones del color», «Obtención de los
+ * colores del círculo cromático», «Saturación del color»…).
+ */
+function circuloCromatico(doc, x, y, w, h, { sinRotulos = false } = {}) {
+  const cx = x + w / 2
+  const cy = y + h / 2
+  const R = Math.min(w, h) * 0.46
+  const r = R * 0.4
+  const paso = Math.PI / 3
+
+  doc.setDrawColor(...TRAZO)
+  doc.setLineWidth(0.7)
+  doc.circle(cx, cy, R, 'S')
+  doc.circle(cx, cy, r, 'S')
+
+  // Los radios van en el BORDE de cada sector —a medio paso de su centro—; si
+  // fueran por el centro, la raya partiría el rótulo en dos.
+  for (let i = 0; i < 6; i++) {
+    const a = -Math.PI / 2 + paso * (i + 0.5)
+    doc.line(cx + r * Math.cos(a), cy + r * Math.sin(a), cx + R * Math.cos(a), cy + R * Math.sin(a))
+  }
+
+  if (sinRotulos) return
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(7.5)
+  doc.setTextColor(...TRAZO)
+  const rm = (R + r) / 2
+  for (const { nombre, sector } of PRIMARIOS) {
+    const a = -Math.PI / 2 + paso * sector
+    // El +0.9 centra la línea de texto en el anillo: jsPDF ancla en la base.
+    doc.text(nombre, cx + rm * Math.cos(a), cy + rm * Math.sin(a) + 0.9, { align: 'center' })
+  }
+}
+
 // ── El repertorio ───────────────────────────────────────────────────────────
 const DIAGRAMAS = {
   canchaBasquet: {
@@ -248,6 +298,18 @@ const DIAGRAMAS = {
       { nombre: 'la primera línea', x: 0.3, y: 1 },
       { nombre: 'el cuarto espacio', x: 0.5, y: 0.12 },
       { nombre: 'la doble barra final', x: 0.96, y: 0.5 },
+    ],
+  },
+  circuloCromatico: {
+    dibujar: circuloCromatico,
+    proporcion: 1,
+    anchoRel: 0.4,
+    // Los tres secundarios, en el centro de su anillo. El radio medio es
+    // 0.322·w (entre 0.46·w y 0.184·w), y de ahí salen estos relativos.
+    puntos: [
+      { nombre: 'el color NARANJA', x: 0.779, y: 0.339 },
+      { nombre: 'el color VERDE', x: 0.5, y: 0.822 },
+      { nombre: 'el color VIOLETA', x: 0.221, y: 0.339 },
     ],
   },
   quena: {
