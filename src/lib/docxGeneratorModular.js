@@ -420,7 +420,10 @@ async function armarDocxModular(d, orientacion) {
   })
 
   const blob = await Packer.toBlob(doc)
-  const nombre = `PDC_Modular_${limpiar(d.campo)}_Rote${d.rote ?? 1}_N${d.num_pdc ?? 1}.docx`
+  // Sin campo el nombre salía «PDC_Modular__Rote1_N1.docx», con el hueco a la
+  // vista en el disco del maestro.
+  const campo = limpiar(d.campo)
+  const nombre = `PDC_Modular${campo ? `_${campo}` : ''}_Rote${d.rote ?? 1}_N${d.num_pdc ?? 1}.docx`
   return { blob, nombre }
 }
 
