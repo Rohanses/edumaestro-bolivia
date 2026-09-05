@@ -125,10 +125,51 @@ export async function fetchContenidos({ nivel, area, grado, trimestre }) {
   if (error) throw error
   // `tiene_secuencia` se aplana aquí para que nadie aguas abajo tenga que saber
   // cómo viene el embebido de PostgREST.
-  return (data ?? []).map(({ cat_secuencias_didacticas: secs, ...c }) => ({
+  const contenidos = (data ?? []).map(({ cat_secuencias_didacticas: secs, ...c }) => ({
     ...c,
     tiene_secuencia: (secs?.length ?? 0) > 0,
   }))
+  return sinDuplicados(contenidos)
+}
+
+/**
+ * Un mismo contenido oficial, cargado dos veces con distinta tipografía.
+ *
+ * Pasó al ampliar el catálogo: el lote nuevo escribió «La inclusión» donde el
+ * viejo tenía «La inclusion», o «El Vivir Bien» donde había «El Vivir bien».
+ * Son la misma unidad de la norma, pero el maestro las ve como dos temas y
+ * puede gastar DOS de sus cuatro huecos —y dos semanas del PDC— en lo mismo.
+ *
+ * Se limpia al leer y no en la base: son datos del catálogo oficial y borrar
+ * filas no se deshace. Además así queda cubierto cualquier duplicado que entre
+ * en la próxima carga.
+ *
+ * De cada par se conserva el de DESCRIPCIÓN MÁS LARGA: es donde vive el
+ * vocabulario de la norma —lo que el maestro busca y lo que alimenta la
+ * propuesta—, así que ante dos títulos equivalentes gana el que trae más plan
+ * detrás. A igualdad, manda el orden del catálogo, que ya viene resuelto.
+ */
+export function sinDuplicados(contenidos) {
+  const clave = (c) =>
+    String(c?.titulo ?? '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim()
+  const largo = (c) => String(c?.descripcion ?? '').length
+
+  const mejorPorClave = new Map()
+  for (const c of contenidos) {
+    const k = clave(c)
+    if (!k) continue
+    const previo = mejorPorClave.get(k)
+    if (!previo || largo(c) > largo(previo)) mejorPorClave.set(k, c)
+  }
+  // Se devuelve en el orden original —el de `semana_sugerida`, del que depende
+  // `ventanaDelPdc`— y no en el de aparición en el mapa.
+  const elegidos = new Set(mejorPorClave.values())
+  return contenidos.filter((c) => elegidos.has(c))
 }
 
 export async function fetchSecuenciasPorContenido(contenidoId) {
