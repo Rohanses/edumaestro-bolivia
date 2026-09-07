@@ -124,4 +124,27 @@ describe('la lista de plantillas', () => {
     // El botón para volver a abrirla sigue ahí.
     expect(screen.queryByRole('button', { name: /Plantillas/i })).toBeTruthy()
   })
+
+  // El mismo lenguaje que los botones de necesidad educativa: se ve cuál está
+  // puesta sin tener que leer el párrafo y compararlo a ojo.
+  it('la elegida se ve marcada al reabrir la lista', async () => {
+    await montar({ ...adaptacionesVacias(), general: BANCO[0].adaptacion })
+    // El primero con ese nombre es el botón que abre la lista, que ahora se
+    // llama como la plantilla puesta; los de dentro llevan `aria-pressed`.
+    fireEvent.click(screen.getAllByRole('button', { name: /Más tiempo/i })[0])
+    const opciones = screen
+      .getAllByRole('button')
+      .filter((b) => b.getAttribute('aria-pressed') !== null)
+    expect(opciones).toHaveLength(BANCO.length)
+    const marcadas = opciones.filter((b) => b.getAttribute('aria-pressed') === 'true')
+    expect(marcadas).toHaveLength(1)
+    expect(marcadas[0].textContent).toContain('Más tiempo en las actividades')
+  })
+
+  // Sin abrir la lista se sabe cuál está puesta.
+  it('el botón nombra la plantilla elegida', async () => {
+    await montar({ ...adaptacionesVacias(), general: BANCO[1].adaptacion })
+    expect(screen.queryByRole('button', { name: /Apoyo individualizado/i })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Plantillas \(2\)/i })).toBeNull()
+  })
 })
