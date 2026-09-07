@@ -293,6 +293,27 @@ describe('las dinámicas se pueden resolver', () => {
     expect(unir.pares.every((p) => Number(p.izq.texto.split(' × ')[0]) >= 11)).toBe(true)
   })
 
+  /**
+   * La misma palabra no puede estar en las dos columnas de «une con flecha».
+   *
+   * Lo destapó el mapa: «une cada departamento con su capital» ponía «La Paz»
+   * a la izquierda y «La Paz» a la derecha —en cinco de los nueve el
+   * departamento y su capital se llaman igual— y el niño no sabe si es una
+   * trampa o un error de la hoja.
+   */
+  it('unir no repite el mismo texto en las dos columnas', () => {
+    for (const { area, tema, d } of todas()) {
+      if (d.tipo !== 'unir') continue
+      const izq = new Set(d.pares.map((p) => p.izq?.texto).filter(Boolean))
+      for (const p of d.pares) {
+        expect(
+          izq.has(p.der?.texto),
+          `${area} · ${tema} · «${p.der?.texto}» está en las dos columnas`,
+        ).toBe(false)
+      }
+    }
+  })
+
   it('encerrar tiene qué encerrar y qué dejar', () => {
     for (const { area, tema, d } of todas()) {
       if (d.tipo !== 'encerrar') continue
