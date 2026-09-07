@@ -4,6 +4,12 @@ import Input from './ui/Input.jsx'
 import Select from './ui/Select.jsx'
 import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
 import { temasDeAdaptacion, alternarTemaAdaptado } from '../lib/adaptacionesTemas.js'
+import {
+  fundir,
+  alternarPlantilla,
+  plantillaMarcada,
+  plantillaElegida,
+} from '../lib/adaptacionesPlantillas.js'
 
 /**
  * Sección plegable para llenar las adaptaciones curriculares del PDC.
@@ -90,13 +96,6 @@ const TEXTAREA_CLS =
   'placeholder:text-slate-400 transition-shadow resize-y ' +
   'focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
 
-/** Une texto nuevo con el existente: si está vacío lo coloca, si no lo agrega al final. */
-const fundir = (actual, nuevo) => {
-  const a = (actual ?? '').trim()
-  if (!a) return nuevo
-  if (a.includes(nuevo.trim())) return actual
-  return `${a}\n${nuevo}`
-}
 
 export default function AdaptacionesCurriculares({ valor, onChange, contenidosDelPlan = [] }) {
   const [abierto, setAbierto] = useState(false)
@@ -225,9 +224,13 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
             />
             {plantillasGenerales.length > 0 && (
               <BancoDesplegable
-                titulo={`Plantillas (${plantillasGenerales.length})`}
+                titulo={
+                  plantillaElegida(general, plantillasGenerales)?.etiqueta ??
+                  `Plantillas (${plantillasGenerales.length})`
+                }
                 items={plantillasGenerales}
-                onElegir={(p) => setGeneral(fundir(general, p.adaptacion))}
+                estaMarcada={(p) => plantillaMarcada(general, p)}
+                onElegir={(p) => setGeneral(alternarPlantilla(general, p, plantillasGenerales))}
               />
             )}
           </div>
@@ -623,11 +626,15 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
  * así que el maestro no veía el resultado de lo que había pulsado y volvía a
  * pulsar. Cerrarla deja a la vista lo aplicado; para poner otra, se reabre.
  */
-function BancoDesplegable({ titulo, items, onElegir, conCategoria = false }) {
+function BancoDesplegable({ titulo, items, onElegir, estaMarcada, conCategoria = false }) {
   const [open, setOpen] = useState(false)
+  // Al elegir se cierra: quedarse abierta tapaba el campo donde acaba de
+  // escribirse el texto. Al desmarcar se queda abierta, para poder poner otra
+  // sin volver a desplegar.
   const elegir = (it) => {
+    const yaEstaba = estaMarcada?.(it)
     onElegir(it)
-    setOpen(false)
+    if (!yaEstaba) setOpen(false)
   }
   return (
     <div className="mt-2">
@@ -649,24 +656,47 @@ function BancoDesplegable({ titulo, items, onElegir, conCategoria = false }) {
       </button>
       {open && (
         <div className="mt-2 space-y-1.5">
-          {items.map((it) => (
-            <button
-              key={it.id}
-              type="button"
-              onClick={() => elegir(it)}
-              className="w-full text-left rounded-lg border border-border bg-card px-3 py-2 hover:border-primary hover:bg-primary/5 transition-colors"
-            >
-              <div className="flex items-center gap-2">
-                {conCategoria && it.categoria && (
-                  <span className="shrink-0 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold uppercase px-1.5 py-0.5">
-                    {CAT_LABEL[it.categoria] ?? it.categoria}
+          {items.map((it) => {
+            // Mismo lenguaje visual que los botones de necesidad educativa:
+            // borde de 2 y fondo del primario cuando está elegido.
+            const marcada = Boolean(estaMarcada?.(it))
+            return (
+              <button
+                key={it.id}
+                type="button"
+                aria-pressed={estaMarcada ? marcada : undefined}
+                onClick={() => elegir(it)}
+                className={`w-full text-left rounded-lg border-2 px-3 py-2 transition-colors ${
+                  marcada
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border bg-card hover:border-primary/50'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {conCategoria && it.categoria && (
+                    <span className="shrink-0 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold uppercase px-1.5 py-0.5">
+                      {CAT_LABEL[it.categoria] ?? it.categoria}
+                    </span>
+                  )}
+                  <span
+                    className={`text-xs font-semibold ${marcada ? 'text-primary' : 'text-slate-700'}`}
+                  >
+                    {it.etiqueta}
                   </span>
-                )}
-                <span className="text-xs font-semibold text-slate-700">{it.etiqueta}</span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500 line-clamp-2">{it.adaptacion}</p>
-            </button>
-          ))}
+                  {marcada && (
+                    <span className="ml-auto shrink-0 text-xs font-semibold text-primary">
+                      ✓ Elegida
+                    </span>
+                  )}
+                </div>
+                <p
+                  className={`mt-1 text-xs line-clamp-2 ${marcada ? 'text-primary/80' : 'text-slate-500'}`}
+                >
+                  {it.adaptacion}
+                </p>
+              </button>
+            )
+          })}
         </div>
       )}
     </div>
