@@ -54,6 +54,7 @@ const SELECTOR_ROL = {
   dialog: '[role="dialog"]',
   status: '[role="status"]',
   heading: 'h1,h2,h3,h4,h5,h6,[role="heading"]',
+  checkbox: 'input[type="checkbox"],[role="checkbox"]',
 }
 
 function queryAllByRole(root, role, opts = {}) {
