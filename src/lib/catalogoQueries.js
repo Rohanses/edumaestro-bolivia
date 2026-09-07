@@ -567,10 +567,21 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
       // Tope de 4 por semana: la columna Recursos debe listar lo necesario para
       // esa semana, no vaciar el banco del área. Sin tope, Matemática de
       // Primaria (41 materiales) metía ONCE en una sola casilla.
-      const porSec = Math.min(4, Math.max(1, Math.ceil(materiales.length / secs.length)))
+      //
+      // Se reparte con el RESTO en las primeras semanas, no en trozos iguales:
+      // con seis materiales y cuatro semanas, los trozos de dos dejaban la
+      // cuarta vacía y el respaldo le devolvía los de la primera, así que el PDC
+      // de Contaduría repetía «facturas, recibos y notas» en la 1 y en la 4.
+      const base = Math.floor(materiales.length / secs.length)
+      const resto = materiales.length % secs.length
+      let cursor = 0
       secs.forEach((s, i) => {
-        const slice = materiales.slice(i * porSec, i * porSec + porSec)
-        const asignados = slice.length ? slice : materiales.slice(0, porSec)
+        const cuantos = Math.min(4, base + (i < resto ? 1 : 0))
+        let asignados = materiales.slice(cursor, cursor + cuantos)
+        cursor += cuantos
+        // Con menos materiales que semanas alguna quedaría en blanco: ahí sí se
+        // repite, pero desplazando para no dar siempre el mismo.
+        if (asignados.length === 0) asignados = [materiales[i % materiales.length]]
         s.recursos = [...(s.recursos ?? []), ...asignados]
       })
     }
