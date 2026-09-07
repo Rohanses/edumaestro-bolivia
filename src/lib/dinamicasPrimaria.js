@@ -27,6 +27,7 @@ import { familiaDeArea, cicloDe } from './actividadesEvaluativas.js'
 // Sólo datos: qué se puede señalar en cada diagrama. El dibujo en sí vive allá
 // y necesita el documento; esto no.
 import { puntosDiagrama } from './dinamicasDiagramas.js'
+import { DEPARTAMENTOS } from './mapaBolivia.js'
 
 export const TIPOS = [
   'senalar',
@@ -1406,6 +1407,123 @@ function dinamicasDeInstrumento(ctx) {
           correcta: 0,
         },
       ],
+    },
+  }
+}
+
+/**
+ * La geografía de Bolivia, que es el asunto con más temas de toda Primaria:
+ * 306 de Ciencias Sociales hablan de departamentos, regiones o límites.
+ *
+ * Se apoya en el mapa porque es el material propio del área: un listado de
+ * nueve nombres no enseña dónde está cada uno, y «señala Santa Cruz» sólo se
+ * puede preguntar sobre un dibujo.
+ */
+// Un rasgo por departamento, de los que un niño de Primaria reconoce y puede
+// comprobar en su texto: la capital cuando se llama distinto, y si no, aquello
+// por lo que el departamento es conocido.
+const RASGOS_DEPARTAMENTO = [
+  ['Pando', 'Cobija, su capital, en la frontera norte'],
+  ['Beni', 'Trinidad, su capital, entre llanuras y ríos'],
+  ['Chuquisaca', 'Sucre, la capital de Bolivia'],
+  ['Potosí', 'el Cerro Rico y el salar de Uyuni'],
+  ['Oruro', 'su Carnaval, Patrimonio de la Humanidad'],
+  ['La Paz', 'la sede de gobierno y el lago Titicaca'],
+  ['Santa Cruz', 'el departamento más extenso del país'],
+  ['Cochabamba', 'el Cristo de la Concordia'],
+  ['Tarija', 'los viñedos y el extremo sur'],
+]
+
+function dinamicasDeGeografia(ctx) {
+  const { rnd } = ctx
+  const deps = Object.values(DEPARTAMENTOS)
+  // De norte a sur: en el mapa la y crece hacia abajo, que es hacia el sur.
+  const norteASur = [...deps].sort((a, b) => a.centro[1] - b.centro[1])
+
+  return {
+    senalar: {
+      tipo: 'senalar',
+      consigna: 'Escribe el número de cada departamento en su casilla del mapa.',
+      diagrama: 'mapaBolivia',
+      opcionesDiagrama: { nombresVisibles: false },
+    },
+    unir: {
+      tipo: 'unir',
+      // NO se une con la capital a secas: en cinco de los nueve el
+      // departamento y su capital se llaman igual, y el mismo nombre en las
+      // dos columnas parece un error de la hoja. Se une con lo que de verdad
+      // lo distingue, y la capital entra ahí cuando su nombre es otro.
+      consigna: 'Une cada departamento con lo que le corresponde.',
+      pares: tomar(RASGOS_DEPARTAMENTO, 5, rnd).map(([a, b]) => ({
+        izq: { texto: a },
+        der: { texto: b },
+      })),
+    },
+    encerrar: {
+      tipo: 'encerrar',
+      consigna: 'Encierra en un círculo los departamentos del ALTIPLANO.',
+      items: barajar(
+        deps.map((d) => ({ texto: d.nombre, ok: d.region === 'altiplano' })),
+        rnd,
+      ),
+    },
+    colorear: {
+      tipo: 'colorear',
+      consigna: 'Colorea cada departamento según la región donde está.',
+      clave: [
+        { color: 'rojo', regla: 'si está en el ALTIPLANO' },
+        { color: 'verde', regla: 'si está en el VALLE' },
+        { color: 'amarillo', regla: 'si está en el LLANO' },
+      ],
+      celdas: deps.map((d) => ({
+        texto: d.nombre,
+        color: { altiplano: 'rojo', valle: 'verde', llano: 'amarillo' }[d.region],
+      })),
+    },
+    ordenar: {
+      tipo: 'ordenar',
+      consigna: 'Ordena estos departamentos de NORTE a SUR: escribe 1, 2, 3 y 4.',
+      elementos: tomar(norteASur, 4, rnd)
+        .sort((a, b) => a.centro[1] - b.centro[1])
+        .map((d, i) => ({ texto: d.nombre, valor: i + 1 })),
+    },
+    opcion: {
+      tipo: 'opcion',
+      consigna: 'Encierra el inciso correcto.',
+      preguntas: [
+        {
+          texto: 'Bolivia tiene…',
+          opciones: ['siete departamentos', 'nueve departamentos', 'doce departamentos'],
+          correcta: 1,
+        },
+        {
+          texto: 'El departamento más al norte es…',
+          opciones: ['Pando', 'Tarija', 'Oruro'],
+          correcta: 0,
+        },
+        {
+          texto: 'La capital de Chuquisaca es…',
+          opciones: ['Potosí', 'Sucre', 'Tarija'],
+          correcta: 1,
+        },
+        {
+          texto: 'Santa Cruz, Beni y Pando están en…',
+          opciones: ['el altiplano', 'el valle', 'el llano'],
+          correcta: 2,
+        },
+      ],
+    },
+    marcar: {
+      tipo: 'marcar',
+      consigna: 'En cada fila, marca con una X el que no corresponde al grupo.',
+      filas: [
+        [['La Paz'], ['Oruro'], ['Potosí'], ['Beni', true]],
+        [['Cobija'], ['Trinidad'], ['Sucre'], ['Bolivia', true]],
+        [['altiplano'], ['valle'], ['llano'], ['océano', true]],
+        [['Pando'], ['Beni'], ['Santa Cruz'], ['Cusco', true]],
+      ].map((fila) => ({
+        items: fila.map(([texto, intruso]) => ({ texto, intruso: Boolean(intruso) })),
+      })),
     },
   }
 }
@@ -3085,6 +3203,7 @@ const GENERADORES = {
   notacion: dinamicasDeNotacion,
   instrumento: dinamicasDeInstrumento,
   color: dinamicasDeColor,
+  geografia: dinamicasDeGeografia,
   suma: (ctx) => dinamicasDeOperacion('suma', { ...ctx, nombreAsunto: 'suma' }),
   resta: (ctx) => dinamicasDeOperacion('resta', { ...ctx, nombreAsunto: 'resta' }),
   multiplicacion: (ctx) => dinamicasDeOperacion('multiplicacion', { ...ctx, nombreAsunto: 'multiplicación' }),

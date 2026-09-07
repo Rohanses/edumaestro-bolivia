@@ -17,6 +17,8 @@
  * actividad no repite coordenadas que el dibujo ya conoce.
  */
 
+import { DEPARTAMENTOS, PROPORCION_BOLIVIA } from './mapaBolivia.js'
+
 const TRAZO = [51, 65, 85]
 const SUAVE = [148, 163, 184]
 
@@ -223,6 +225,55 @@ function quena(doc, x, y, w, h, opciones = {}) {
   doc.text('atrás', cx - w * 0.42, primero + (ultimo - primero) * 0.2 + 3)
 }
 
+/**
+ * El mapa de Bolivia con sus nueve departamentos.
+ *
+ * Es el dibujo que más temas sirve de todo Primaria: 306 de Ciencias Sociales
+ * hablan de departamentos, regiones, pisos ecológicos o límites, y hasta ahora
+ * sólo podían preguntarse con texto. Un mapa que el niño colorea y señala es
+ * exactamente el material con el que se enseña esta área.
+ *
+ * El contorno NO se dibuja a ojo: sale de los límites oficiales, simplificado
+ * (ver `mapaBolivia.js`). Un mapa inventado se lo caza cualquier maestro de
+ * Sociales, y esto se entrega firmado.
+ */
+function mapaBolivia(doc, x, y, w, h, { rotulados = [], nombresVisibles = true } = {}) {
+  const escala = ([px, py]) => [x + px * w, y + py * h]
+
+  doc.setDrawColor(...TRAZO)
+  doc.setLineWidth(0.55)
+  // Sin la unión redondeada, cada vértice cerrado del contorno dispara su
+  // remate en punta y la frontera sale con dientes de sierra: se vio en el
+  // primer tiro, sobre todo entre La Paz y Beni.
+  doc.setLineJoin('round')
+  doc.setLineCap('round')
+  for (const dep of Object.values(DEPARTAMENTOS)) {
+    trazar(doc, dep.contorno.map(escala), true)
+  }
+  doc.setLineJoin('miter')
+  doc.setLineCap('butt')
+
+  if (!nombresVisibles) return
+  doc.setFont('helvetica', 'bold')
+  doc.setTextColor(...TRAZO)
+  for (const [clave, dep] of Object.entries(DEPARTAMENTOS)) {
+    if (rotulados.length > 0 && !rotulados.includes(clave)) continue
+    // El nombre no va en el centro geométrico sino donde el departamento es
+    // más ancho: el centroide de Chuquisaca cae en su parte estrecha y el
+    // rótulo quedaba reducido a una «C».
+    const [cx, cy] = escala(dep.rotulo ?? dep.centro)
+    const disponible = w * (dep.anchoRel ?? 0.2)
+    let tam = 6.5
+    doc.setFontSize(tam)
+    while (tam > 4.5 && doc.getTextWidth(dep.nombre) > disponible) {
+      tam -= 0.5
+      doc.setFontSize(tam)
+    }
+    const texto = doc.getTextWidth(dep.nombre) > disponible ? dep.nombre[0] : dep.nombre
+    doc.text(texto, cx, cy + tam * 0.12, { align: 'center' })
+  }
+}
+
 // Los primarios y el sector que ocupan. Entre dos primarios va siempre el
 // secundario que sale de mezclarlos: es lo que hace resoluble la hoja sin haber
 // memorizado nada.
@@ -298,6 +349,24 @@ const DIAGRAMAS = {
       { nombre: 'la primera línea', x: 0.3, y: 1 },
       { nombre: 'el cuarto espacio', x: 0.5, y: 0.12 },
       { nombre: 'la doble barra final', x: 0.96, y: 0.5 },
+    ],
+  },
+  mapaBolivia: {
+    dibujar: mapaBolivia,
+    proporcion: PROPORCION_BOLIVIA,
+    anchoRel: 0.46,
+    // Los cuatro que un niño de Primaria ubica primero, repartidos por el país
+    // para que las casillas no se amontonen. Salen del centro de cada
+    // departamento, que el propio mapa ya conoce.
+    puntos: [
+      { nombre: 'La Paz', x: DEPARTAMENTOS.lapaz.centro[0], y: DEPARTAMENTOS.lapaz.centro[1] },
+      { nombre: 'Beni', x: DEPARTAMENTOS.beni.centro[0], y: DEPARTAMENTOS.beni.centro[1] },
+      {
+        nombre: 'Santa Cruz',
+        x: DEPARTAMENTOS.santacruz.centro[0],
+        y: DEPARTAMENTOS.santacruz.centro[1],
+      },
+      { nombre: 'Tarija', x: DEPARTAMENTOS.tarija.centro[0], y: DEPARTAMENTOS.tarija.centro[1] },
     ],
   },
   circuloCromatico: {
