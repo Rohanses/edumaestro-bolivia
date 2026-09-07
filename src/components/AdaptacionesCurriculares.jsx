@@ -3,6 +3,7 @@ import Card from './ui/Card.jsx'
 import Input from './ui/Input.jsx'
 import Select from './ui/Select.jsx'
 import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
+import { temasDeAdaptacion, alternarTemaAdaptado } from '../lib/adaptacionesTemas.js'
 
 /**
  * Sección plegable para llenar las adaptaciones curriculares del PDC.
@@ -269,7 +270,12 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                 const sugerencias = e.tipo
                   ? banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === e.tipo)
                   : []
-                const contenidoEnPlan = contenidosDelPlan.some((c) => c.titulo === e.contenido)
+                const temasAdaptados = temasDeAdaptacion(e)
+                // Los que el maestro eligió y ya no están en el plan: se siguen
+                // mostrando para poder desmarcarlos, no se borran solos.
+                const fueraDelPlan = temasAdaptados.filter(
+                  (t) => !contenidosDelPlan.some((c) => c.titulo === t),
+                )
                 // El contenido se ancla a los temas del plan. Texto libre SOLO como
                 // respaldo cuando el plan todavía no tiene temas elegidos.
                 const usarLibre = contenidosDelPlan.length === 0
@@ -413,21 +419,75 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                         placeholder="Contenido al que se adapta"
                       />
                     ) : (
-                      <Select
-                        label="Tema del plan"
-                        name={`adapt-cont-${i}`}
-                        helper="Avanza el mismo tema que el resto; abajo describe solo la adaptación y el criterio."
-                        value={contenidoEnPlan ? e.contenido : ''}
-                        onChange={(ev) => actualizar(i, { contenido: ev.target.value })}
-                      >
-                        <option value="">Selecciona un tema del plan…</option>
-                        {contenidosDelPlan.map((c, idx) => (
-                          <option key={idx} value={c.titulo}>
-                            {c.area ? `${c.area} — ` : ''}
-                            {c.titulo}
-                          </option>
-                        ))}
-                      </Select>
+                      /* Un estudiante puede necesitar adaptación en varios temas
+                         del trimestre, no en uno solo: por eso son casillas y no
+                         una lista desplegable. */
+                      <fieldset className="min-w-0">
+                        <legend className="block text-sm font-medium text-slate-700">
+                          Temas del plan que se adaptan
+                        </legend>
+                        <p className="text-xs text-slate-500 mb-1.5">
+                          Marca todos los que necesite. Avanza los mismos temas que el resto; abajo
+                          describes la adaptación y el criterio.
+                        </p>
+                        <div className="space-y-1.5">
+                          {contenidosDelPlan.map((c, idx) => {
+                            const marcado = temasAdaptados.includes(c.titulo)
+                            return (
+                              <label
+                                key={idx}
+                                className={`flex cursor-pointer items-start gap-2.5 rounded-lg border-2 px-3 py-2 text-xs transition-colors ${
+                                  marcado
+                                    ? 'border-primary bg-primary/5'
+                                    : 'border-border bg-card hover:border-primary/50'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                                  checked={marcado}
+                                  onChange={() =>
+                                    actualizar(i, {
+                                      contenido: alternarTemaAdaptado(e, c.titulo, contenidosDelPlan),
+                                    })
+                                  }
+                                />
+                                <span className={marcado ? 'text-primary' : 'text-slate-600'}>
+                                  {c.area && (
+                                    <span className="font-semibold">{c.area} — </span>
+                                  )}
+                                  {c.titulo}
+                                </span>
+                              </label>
+                            )
+                          })}
+                          {fueraDelPlan.map((t) => (
+                            <label
+                              key={t}
+                              className="flex cursor-pointer items-start gap-2.5 rounded-lg border-2 border-amber-300 bg-amber-50 px-3 py-2 text-xs"
+                            >
+                              <input
+                                type="checkbox"
+                                className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                                checked
+                                onChange={() =>
+                                  actualizar(i, {
+                                    contenido: alternarTemaAdaptado(e, t, contenidosDelPlan),
+                                  })
+                                }
+                              />
+                              <span className="text-amber-800">
+                                {t} <span className="font-semibold">(ya no está en el plan)</span>
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                        <p className="mt-1.5 text-xs text-slate-500">
+                          {temasAdaptados.length === 0
+                            ? 'Todavía no marcaste ningún tema.'
+                            : `${temasAdaptados.length} de ${contenidosDelPlan.length} temas marcados.`}
+                        </p>
+                      </fieldset>
                     )}
 
                     {/* 4) La barrera primero: se adapta ante una barrera
@@ -555,11 +615,20 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
 }
 
 /**
- * Desplegable reutilizable que lista piezas del banco. Al hacer clic en una,
- * llama onElegir(item) y deja el panel abierto para encadenar varias.
+ * Desplegable que lista piezas del banco. Al elegir una, llama onElegir(item) y
+ * CIERRA la lista.
+ *
+ * Antes quedaba abierta para poder encadenar varias, pero la plantilla se elige
+ * de una en una: la lista tapaba el campo donde acababa de escribirse el texto,
+ * así que el maestro no veía el resultado de lo que había pulsado y volvía a
+ * pulsar. Cerrarla deja a la vista lo aplicado; para poner otra, se reabre.
  */
 function BancoDesplegable({ titulo, items, onElegir, conCategoria = false }) {
   const [open, setOpen] = useState(false)
+  const elegir = (it) => {
+    onElegir(it)
+    setOpen(false)
+  }
   return (
     <div className="mt-2">
       <button
@@ -584,7 +653,7 @@ function BancoDesplegable({ titulo, items, onElegir, conCategoria = false }) {
             <button
               key={it.id}
               type="button"
-              onClick={() => onElegir(it)}
+              onClick={() => elegir(it)}
               className="w-full text-left rounded-lg border border-border bg-card px-3 py-2 hover:border-primary hover:bg-primary/5 transition-colors"
             >
               <div className="flex items-center gap-2">
