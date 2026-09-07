@@ -403,6 +403,12 @@ async function fetchMaterialesArea(nivel, area) {
 }
 
 /**
+ * El id con el que buscar en el catálogo. Un tema abierto de un módulo de BTH o
+ * CEA no existe como fila —su id compone el del módulo—, pero su módulo sí.
+ */
+const idCatalogo = (t) => t?.idModulo ?? t?.id
+
+/**
  * Fallback para niveles cargados SIN `cat_secuencias_didacticas` (p. ej. Inicial,
  * que usa el formato "4 campos": momentos y criterios por campo, sin secuencias).
  * Trae los momentos y criterios del campo (nivel+area) y construye, para cada
@@ -410,11 +416,11 @@ async function fetchMaterialesArea(nivel, area) {
  * la misma forma que `fetchSecuenciaCompleta` (para que `areaAFormato` las lea).
  * Devuelve un array paralelo a `counts` (o null si no hay momentos).
  */
-async function secuenciasSinteticasSinCatalogo(ctx, counts) {
+async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
   const [momRes, critRes] = await Promise.all([
     supabase
       .from('cat_momentos_formativos')
-      .select('momento, texto')
+      .select('momento, texto, contenido_id, recursos_ids')
       .eq('nivel', ctx.nivel)
       .eq('area', ctx.area),
     supabase
@@ -427,32 +433,61 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts) {
   if (momentos.length === 0) return null
   const criteriosRaw = critRes.data ?? []
 
-  const pool = (tipo) => momentos.filter((m) => m.momento === tipo)
-  const pools = {
-    Práctica: pool('Práctica'),
-    Teoría: pool('Teoría'),
-    Producción: pool('Producción'),
-    Valoración: pool('Valoración'),
+  // Los recursos que enganchan los propios momentos, en una sola consulta.
+  const mapaRec = new Map(
+    (await fetchRecursosPorIds([...new Set(momentos.flatMap((m) => m.recursos_ids ?? []))])).map(
+      (r) => [r.id, r],
+    ),
+  )
+
+  /**
+   * El momento del CONTENIDO manda; el del área respalda.
+   *
+   * Los momentos del área están escritos para servir a toda la carrera, así que
+   * hablan en abstracto («registramos las operaciones del contenido de la
+   * semana»). Cuando un módulo tiene los suyos —atados por `contenido_id`—
+   * nombran lo que se está viendo esa semana, y son los que deben salir.
+   */
+  const poolsDe = (contenidoId) => {
+    const propios = contenidoId ? momentos.filter((m) => m.contenido_id === contenidoId) : []
+    const genericos = momentos.filter((m) => !m.contenido_id)
+    const del = (tipo) => {
+      const mios = propios.filter((m) => m.momento === tipo)
+      return mios.length > 0 ? mios : genericos.filter((m) => m.momento === tipo)
+    }
+    return {
+      Práctica: del('Práctica'),
+      Teoría: del('Teoría'),
+      Producción: del('Producción'),
+      Valoración: del('Valoración'),
+    }
   }
+
   const tomar = (dim, max) => criteriosRaw.filter((c) => c.dimension === dim).slice(0, max)
   const criterios = [...tomar('SER', 2), ...tomar('SABER', 3), ...tomar('HACER', 3)]
-  const momento = (tipo, i) => {
+  const momento = (pools, tipo, i) => {
     const arr = pools[tipo]
-    return arr.length ? { texto: arr[i % arr.length].texto, recursos: [] } : null
+    if (!arr.length) return null
+    const m = arr[i % arr.length]
+    return {
+      texto: m.texto,
+      recursos: (m.recursos_ids ?? []).map((id) => mapaRec.get(id)).filter(Boolean),
+    }
   }
 
   let idx = 0
-  return counts.map((cnt) => {
+  return counts.map((cnt, t) => {
+    const pools = poolsDe(idCatalogo(temas[t] ?? {}))
     const secs = []
     for (let w = 0; w < (cnt ?? 0); w++) {
       secs.push({
         id: `sintetica-${ctx.area}-${idx}`,
         titulo: 'Actividades sugeridas',
         origen: 'oficial',
-        practica: momento('Práctica', idx),
-        teoria: momento('Teoría', idx),
-        produccion: momento('Producción', idx),
-        valoracion: momento('Valoración', idx),
+        practica: momento(pools, 'Práctica', idx),
+        teoria: momento(pools, 'Teoría', idx),
+        produccion: momento(pools, 'Producción', idx),
+        valoracion: momento(pools, 'Valoración', idx),
         criterios,
         recursos: [],
         duracion_periodos: null,
@@ -492,7 +527,6 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
   // temas × semanas.
   // Un tema abierto de un módulo no existe en el catálogo, pero su módulo sí:
   // de ahí salen sus secuencias.
-  const idCatalogo = (t) => t.idModulo ?? t.id
   const secsPorTema = await fetchSecuenciasPorContenidos(lista.map(idCatalogo))
 
   // El reparto pide semanas ANTES de saber cuántas secuencias hay, y casi todo
@@ -549,7 +583,7 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
   // los temas que se quedaron cortos respecto a su cupo original.
   const faltan = counts.map((c, i) => Math.max(0, c - planTemas[i].secuencias.length))
   if (faltan.some((f) => f > 0)) {
-    const sinteticas = await secuenciasSinteticasSinCatalogo(ctx, faltan)
+    const sinteticas = await secuenciasSinteticasSinCatalogo(ctx, faltan, lista)
     if (sinteticas) {
       planTemas.forEach((p, i) => {
         p.secuencias = [...p.secuencias, ...(sinteticas[i] ?? [])]
