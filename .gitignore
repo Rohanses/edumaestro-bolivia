@@ -24,3 +24,5 @@ scripts/contenidos-oficiales/valores_*.sql
 
 # Listas de usuarios para campanas: datos personales, no se versionan.
 scripts/ventas/salida/
+public/ocr/
+supabase/.temp/

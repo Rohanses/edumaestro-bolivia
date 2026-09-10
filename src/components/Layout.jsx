@@ -16,6 +16,16 @@ import AvisoRespuestaSoporte from './AvisoRespuestaSoporte.jsx'
 // El resto se agrupa dentro de «Más» para que la barra no quede apretada.
 const ITEMS = [
   {
+    to: '/seguimiento',
+    etiqueta: 'Mi aula',
+    icono: <path strokeLinecap="round" strokeLinejoin="round" d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 21v-3a8 8 0 0 1 16 0v3M4 11l-2 3m18-3 2 3" />,
+  },
+  {
+    to: '/familias',
+    etiqueta: 'Familias',
+    icono: <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18v13h-8l-5 4v-4H3V4Zm4 5h10M7 13h6" />,
+  },
+  {
     to: '/dashboard',
     etiqueta: 'Inicio',
     movil: true,
