@@ -68,6 +68,22 @@ export async function eliminar(userId, id) {
     await tx.store.put({ ...old, deleted: true, dirty: true, mutation_id: crypto.randomUUID() })
   await tx.done
 }
+export async function cambiarPapelera(userId, ids, deleted) {
+  const db = await dbFor(userId)
+  const tx = db.transaction('records', 'readwrite')
+  for (const id of new Set(ids)) {
+    const row = await tx.store.get(id)
+    if (row)
+      await tx.store.put({
+        ...row,
+        deleted,
+        dirty: true,
+        mutation_id: crypto.randomUUID(),
+        updated_at: new Date().toISOString(),
+      })
+  }
+  await tx.done
+}
 export async function guardarArchivo(userId, id, file) {
   await (await dbFor(userId)).put('files', file, id)
 }

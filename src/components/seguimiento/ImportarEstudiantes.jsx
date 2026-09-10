@@ -5,6 +5,7 @@ import { revisarEstudiantes } from '../../lib/seguimiento/domain.js'
 
 export default function ImportarEstudiantes({ students, onImport }) {
   const [rows, setRows] = useState([]),
+    [namesText, setNamesText] = useState(''),
     [busy, setBusy] = useState(false),
     [status, setStatus] = useState(''),
     [error, setError] = useState(''),
@@ -20,6 +21,10 @@ export default function ImportarEstudiantes({ students, onImport }) {
       const result = []
       for (const file of files) {
         const parsed = await leerDocumento(file, setStatus)
+        if (parsed.students.some((r) => r.requiresSelection)) {
+          setNamesText((previous) => [previous, parsed.text].filter(Boolean).join('\n'))
+          continue
+        }
         result.push(
           ...parsed.students.map((r) => ({
             ...r,
@@ -76,7 +81,7 @@ export default function ImportarEstudiantes({ students, onImport }) {
   return (
     <section className="space-y-4">
       <div className="rounded-2xl border border-primary/20 bg-card p-5 space-y-3">
-        <h2 className="text-xl font-semibold">Incorporar estudiantes</h2>
+        <h2 className="text-xl font-semibold">1. Cargar la lista de estudiantes</h2>
         <p className="text-sm text-slate-600">
           Carga una lista o fotografía sus páginas. El original se procesa en tu equipo. Revisa
           todas las filas antes de incorporarlas.
@@ -144,8 +149,66 @@ export default function ImportarEstudiantes({ students, onImport }) {
           {error}
         </p>
       )}
+      {namesText && (
+        <section className="rounded-xl border border-primary/20 bg-card p-4 space-y-3">
+          <h3 className="font-semibold">2. Dejar únicamente los nombres</h3>
+          <p className="text-sm">
+            No se reconoció una tabla de estudiantes. Borra títulos, sellos y otros textos. Deja un
+            nombre completo por línea; todavía no se ha registrado a nadie.
+          </p>
+          <label className="block text-sm">
+            Nombres para revisar
+            <textarea
+              className="block w-full border rounded-lg p-3 mt-2"
+              rows={10}
+              value={namesText}
+              onChange={(e) => setNamesText(e.target.value)}
+            />
+          </label>
+          <Button
+            onClick={() => {
+              setRows((previous) => [
+                ...previous,
+                ...namesText
+                  .split(/\r?\n/)
+                  .map((name) => name.trim().replace(/^\d+[.)\s-]+/, ''))
+                  .filter(Boolean)
+                  .map((name) => ({
+                    key: crypto.randomUUID(),
+                    name,
+                    group: defaultGroup,
+                    include: true,
+                  })),
+              ])
+              setNamesText('')
+            }}
+          >
+            Crear filas para revisar
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setNamesText('')
+              setStatus('Escaneo descartado.')
+            }}
+          >
+            Descartar texto escaneado
+          </Button>
+        </section>
+      )}
       {rows.length > 0 && (
         <>
+          <h3 className="font-semibold">3. Revisar y guardar</h3>
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() => {
+              setRows([])
+              setStatus('Borrador descartado. No se incorporaron estudiantes.')
+            }}
+          >
+            Descartar toda la lista sin guardar
+          </Button>
           <div className="flex gap-3 items-end flex-wrap">
             <label className="text-sm">
               Curso y paralelo para esta lista
