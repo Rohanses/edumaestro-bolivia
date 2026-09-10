@@ -142,6 +142,18 @@ export default function DocumentosAgenda({ userId, documents, students, onSave, 
           <Button type="submit" loading={busy}>
             Confirmar documento y agenda
           </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => {
+              setDraft(null)
+              setOriginal(null)
+              setMessage('Escaneo descartado sin guardar.')
+            }}
+          >
+            Descartar escaneo
+          </Button>
         </form>
       )}
       {documents

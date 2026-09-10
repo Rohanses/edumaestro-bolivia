@@ -1,6 +1,18 @@
 import 'fake-indexeddb/auto'
 import { expect, it, vi } from 'vitest'
-import { guardar, listar, eliminar, sincronizar } from './store.js'
+import { guardar, listar, eliminar, sincronizar, cambiarPapelera } from './store.js'
+
+it('retira y restaura una selección sin perder identidad ni evidencias', async () => {
+  const student = await guardar('trash-test', 'student', { name: 'Nombre OCR' })
+  const evidence = await guardar('trash-test', 'evidence', { studentId: student.id })
+  await cambiarPapelera('trash-test', [student.id], true)
+  expect((await listar('trash-test')).map((r) => r.id)).toEqual([evidence.id])
+  expect((await listar('trash-test', true)).find((r) => r.id === student.id).dirty).toBe(true)
+  await cambiarPapelera('trash-test', [student.id], false)
+  expect((await listar('trash-test')).find((r) => r.id === student.id).payload.name).toBe(
+    'Nombre OCR',
+  )
+})
 
 it.each([false, true])('acepta la respuesta del servidor como arreglo: %s', async (array) => {
   const userId = `sync-${array}`

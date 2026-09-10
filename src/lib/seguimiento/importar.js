@@ -53,7 +53,7 @@ export function estudiantesDeTexto(text, filename = '') {
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean)
-    .map((name) => ({ name, group: '', rude: '', birthDate: '' }))
+    .map((name) => ({ name, group: '', rude: '', birthDate: '', requiresSelection: true }))
 }
 async function reconocer(image, onProgress) {
   const { createWorker } = await import('tesseract.js')

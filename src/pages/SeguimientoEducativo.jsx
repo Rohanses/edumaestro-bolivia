@@ -12,6 +12,7 @@ import {
   resolverConflicto,
   porTipo,
   importarLote,
+  cambiarPapelera,
 } from '../lib/seguimiento/store.js'
 import {
   hoy,
@@ -28,6 +29,7 @@ const Perfil = lazy(() => import('../components/seguimiento/PerfilDesarrollo.jsx
 const Documentos = lazy(() => import('../components/seguimiento/DocumentosAgenda.jsx'))
 const Concrecion = lazy(() => import('../components/seguimiento/Concrecion.jsx'))
 const EditarEstudiante = lazy(() => import('../components/seguimiento/EditarEstudiante.jsx'))
+const GestionRegistros = lazy(() => import('../components/seguimiento/GestionRegistros.jsx'))
 
 export default function SeguimientoEducativo() {
   const { user } = useAuth()
@@ -273,6 +275,18 @@ export function EspacioEducativo({ userId, client }) {
       <Suspense fallback={<p role="status">Abriendo sección…</p>}>
         {tab === 'Estudiantes' && (
           <>
+            <GestionRegistros
+              records={records.filter((r) => r.kind === 'student')}
+              onChange={async (ids, deleted) => {
+                await cambiarPapelera(userId, ids, deleted)
+                await refresh()
+                setMessage(
+                  deleted
+                    ? 'Registros movidos a la papelera. Puedes restaurarlos.'
+                    : 'Registros restaurados.',
+                )
+              }}
+            />
             {editingStudent && (
               <EditarEstudiante
                 key={editingStudent.id}
@@ -460,13 +474,22 @@ export function EspacioEducativo({ userId, client }) {
           />
         )}
         {tab === 'Documentos' && (
-          <Documentos
-            userId={userId}
-            documents={porTipo(records, 'document')}
-            students={students}
-            onSave={save}
-            client={client}
-          />
+          <>
+            <GestionRegistros
+              records={records.filter((r) => r.kind === 'document')}
+              onChange={async (ids, deleted) => {
+                await cambiarPapelera(userId, ids, deleted)
+                await refresh()
+              }}
+            />
+            <Documentos
+              userId={userId}
+              documents={porTipo(records, 'document')}
+              students={students}
+              onSave={save}
+              client={client}
+            />
+          </>
         )}
         {tab === 'Cuaderno' && student && (
           <section className="space-y-4">
