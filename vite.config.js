@@ -45,19 +45,20 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
+        globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,woff2}'],
+        globIgnores: ['ocr/**'],
         cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
         runtimeCaching: [
           {
-            // Llamadas a Supabase (REST, Auth, Storage): la red primero, caché como respaldo offline
+            // Las respuestas autenticadas no deben sobrevivir en una caché compartida
+            // entre cuentas. El módulo educativo usa su cola local por usuario.
             urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'supabase-api',
-              networkTimeoutSeconds: 10,
-              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+            handler: 'NetworkOnly',
+          },
+          {
+            urlPattern: /\/ocr\//,
+            handler: 'CacheFirst',
+            options: { cacheName: 'ocr-assets-v1', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 } },
           },
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
