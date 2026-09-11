@@ -18,6 +18,8 @@ const NuevoPDCMultigrado = lazy(() => import('./pages/NuevoPDCMultigrado.jsx'))
 const NuevoPDCEspecial = lazy(() => import('./pages/NuevoPDCEspecial.jsx'))
 const Historial = lazy(() => import('./pages/Historial.jsx'))
 const CuadernoPedagogico = lazy(() => import('./pages/CuadernoPedagogico.jsx'))
+const SeguimientoEducativo = lazy(() => import('./pages/SeguimientoEducativo.jsx'))
+const PortalFamilias = lazy(() => import('./pages/PortalFamilias.jsx'))
 const Biblioteca = lazy(() => import('./pages/Biblioteca.jsx'))
 const Tutoriales = lazy(() => import('./pages/Tutoriales.jsx'))
 const Perfil = lazy(() => import('./pages/Perfil.jsx'))
@@ -109,6 +111,25 @@ export default function App() {
                     <Route path="/nuevo-pdc-especial" element={<NuevoPDCEspecial />} />
                     <Route path="/historial" element={<Historial />} />
                     <Route path="/cuaderno" element={<CuadernoPedagogico />} />
+                    {/* En prueba: el seguimiento educativo sale primero sólo para
+                        la cuenta de administración. Cuando esté rodado se saca de
+                        aquí y se pone junto a las demás rutas del maestro. */}
+                    <Route
+                      path="/seguimiento"
+                      element={
+                        <RutaAdmin>
+                          <SeguimientoEducativo />
+                        </RutaAdmin>
+                      }
+                    />
+                    <Route
+                      path="/familias"
+                      element={
+                        <RutaAdmin>
+                          <PortalFamilias />
+                        </RutaAdmin>
+                      }
+                    />
                     <Route path="/biblioteca" element={<Biblioteca />} />
                     <Route path="/tutoriales" element={<Tutoriales />} />
                     <Route path="/perfil" element={<Perfil />} />
