@@ -50,8 +50,26 @@ export default defineConfig({
         cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
         runtimeCaching: [
           {
-            // Las respuestas autenticadas no deben sobrevivir en una caché compartida
-            // entre cuentas. El módulo educativo usa su cola local por usuario.
+            // EL CATÁLOGO SÍ SE GUARDA, y va primero: workbox aplica la primera
+            // regla que case. Las tablas `cat_*` traen el currículo oficial —el
+            // mismo para todas y todos— y son lo que el maestro nota sin señal:
+            // sin esto, abrir el PDC con datos móviles flojos deja la ventana de
+            // temas en blanco. No hay aquí ningún dato de nadie.
+            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/cat_/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'catalogo-sep',
+              networkTimeoutSeconds: 10,
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // TODO LO DEMÁS, NO. Aquí viajan los PDC, el perfil, los créditos,
+            // los comprobantes y el seguimiento educativo: respuestas
+            // AUTENTICADAS que no pueden sobrevivir en una caché compartida —en
+            // la sala de profesores o en un cibercafé, el siguiente en entrar
+            // vería lo del anterior—.
             urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
             handler: 'NetworkOnly',
           },
