@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import * as XLSX from "xlsx-js-style";
@@ -1416,6 +1417,7 @@ function CuadernoEditor({ userId }) {
     <div className="flex w-full flex-col gap-5 text-slate-900">
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Generador de cuaderno pedagógico</h1>
+        <Link to="/seguimiento" className="mt-3 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white">Abrir seguimiento continuo: asistencia, evaluaciones e informes</Link>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           Carga una lista SIE en PDF o Markdown, revisa los cursos y completa únicamente los datos que el archivo no contiene.
         </p>
