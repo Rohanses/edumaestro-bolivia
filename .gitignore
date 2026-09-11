@@ -26,3 +26,4 @@ scripts/contenidos-oficiales/valores_*.sql
 scripts/ventas/salida/
 public/ocr/
 supabase/.temp/
+e2e/private/

@@ -101,6 +101,20 @@ export default function PerfilDesarrollo({ student, goals, supports, onSave, onD
             </p>
             <p className="text-sm">Punto de partida: {g.baseline}</p>
             <p className="text-sm">Revisar: {g.reviewDate}</p>
+            {g.approvedAt && (
+              <details>
+                <summary>Apoyo de clase y revisiones{g.withdrawn ? ' · Retirado' : ''}</summary>
+                <p>
+                  {g.lessonDate}: {g.support}
+                </p>
+                <p>Qué observar: {g.reviewCriterion}</p>
+                {(g.reviews || []).map((r) => (
+                  <p key={r.id}>
+                    {r.date} · {r.result}: {r.observation}. Condiciones: {r.conditions}
+                  </p>
+                ))}
+              </details>
+            )}
             <Button
               variant="ghost"
               onClick={() => onSave('goal', { ...g, achieved: !g.achieved }, g.id)}

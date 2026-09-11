@@ -157,7 +157,12 @@ export function informeFamiliar(student, evidencias, objetivos, asistencias, per
       registros: a.length,
     },
     objetivos: objetivos
-      .filter((v) => v.studentId === student.id)
+      .filter(
+        (v) =>
+          v.studentId === student.id &&
+          !v.withdrawn &&
+          (!v.sourceAssessmentId || v.shareFamily === true),
+      )
       .map(({ domain, objective, activity, home, reviewDate, achieved }) => ({
         domain,
         objective,

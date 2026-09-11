@@ -116,6 +116,11 @@ export async function exportarCuaderno({ students, attendance, evidence, goals, 
       'Apoyo en casa',
       'Revisar',
       'Alcanzado',
+      'Apoyo en clase',
+      'Clase vinculada',
+      'Qué observar',
+      'Evaluación de origen',
+      'Estado del apoyo',
     ],
     ...goals
       .filter((g) => ids.has(g.studentId))
@@ -128,7 +133,36 @@ export async function exportarCuaderno({ students, attendance, evidence, goals, 
         g.home,
         g.reviewDate,
         g.achieved ? 'Sí' : 'En seguimiento',
+        g.support || '',
+        g.lessonDate || '',
+        g.reviewCriterion || '',
+        g.sourceAssessmentId || '',
+        g.withdrawn ? 'Retirado' : g.approvedAt ? 'Aprobado' : '',
       ]),
+  ])
+  sheet('Revisión de apoyos', [
+    [
+      'Estudiante',
+      'Objetivo',
+      'Clase',
+      'Fecha revisión',
+      'Resultado',
+      'Condiciones',
+      'Observación',
+    ],
+    ...goals
+      .filter((g) => ids.has(g.studentId) && g.period === period)
+      .flatMap((g) =>
+        (g.reviews || []).map((r) => [
+          names[g.studentId],
+          g.objective,
+          g.lessonDate,
+          r.date,
+          r.result,
+          r.conditions,
+          r.observation,
+        ]),
+      ),
   ])
   sheet('Concreción curricular', [
     [
@@ -144,6 +178,11 @@ export async function exportarCuaderno({ students, attendance, evidence, goals, 
       'Evidencia',
       'Adaptaciones',
       'Reflexión',
+      'Objetivo de aprendizaje',
+      'Próximo paso',
+      'Cierre guardado',
+      'Actividades originales del PDC',
+      'Materiales del PDC',
     ],
     ...lessons
       .filter((l) => l.period === period)
@@ -160,6 +199,11 @@ export async function exportarCuaderno({ students, attendance, evidence, goals, 
         l.evidence,
         l.adaptations,
         l.reflection,
+        l.learningObjective || '',
+        l.nextStep || '',
+        l.closedAt || '',
+        l.sourceMoments || '',
+        l.resources || '',
       ]),
   ])
   sheet('Lectura del informe', [
@@ -258,6 +302,8 @@ export async function exportarGuia(lesson) {
     ['Objetivo holístico del PDC', 'objective'],
     ['Objetivo de aprendizaje', 'learningObjective'],
     ['Contenido', 'content'],
+    ['Actividades originales del PDC', 'sourceMoments'],
+    ['Materiales del PDC', 'resources'],
     ['Práctica', 'practica'],
     ['Teoría', 'teoria'],
     ['Valoración', 'valoracion'],
@@ -265,6 +311,7 @@ export async function exportarGuia(lesson) {
     ['Evidencia y criterio', 'evidence'],
     ['Adaptaciones y seguridad', 'adaptations'],
     ['Reflexión después de la clase', 'reflection'],
+    ['Próximo paso', 'nextStep'],
   ]) {
     children.push(
       new Paragraph({ text: label, heading: HeadingLevel.HEADING_2 }),

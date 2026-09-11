@@ -14,7 +14,9 @@ test('registro, asistencia, evaluación y exportación sin conexión', async ({ 
   await page.getByRole('button', { name: 'Ana Ejemplo: A', exact: true }).click()
   await expect(page.getByText('Estado: A', { exact: true })).toBeVisible()
   await page.reload()
+  await page.getByRole('button', { name: 'Clase', exact: true }).click()
   await expect(page.getByText('Estado: A', { exact: true })).toBeVisible()
+  await page.getByText('Más herramientas', { exact: true }).click()
   await page.getByRole('button', { name: 'Evaluaciones', exact: true }).click()
   await page.getByLabel('Actividad y criterio observado').fill('Recorrer una línea con control')
   await page.getByLabel('Ámbito', { exact: true }).selectOption('Equilibrio')
@@ -54,6 +56,7 @@ test('escáner OCR local propone texto y mantiene la fecha de agenda pendiente',
     .png()
     .toBuffer()
   await page.goto('/e2e/seguimiento-harness.html')
+  await page.getByText('Más herramientas', { exact: true }).click()
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
   await page
     .getByLabel('Cargar documento', { exact: true })
@@ -94,13 +97,11 @@ test('Word tabulado conserva las columnas de la lista', async ({ page }) => {
   )
   await page.goto('/e2e/seguimiento-harness.html')
   await page.getByRole('button', { name: 'Incorporar estudiantes', exact: true }).click()
-  await page
-    .getByLabel('Cargar Excel, CSV, PDF o Word (.docx)')
-    .setInputFiles({
-      name: 'lista.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      buffer: file,
-    })
+  await page.getByLabel('Cargar Excel, CSV, PDF o Word (.docx)').setInputFiles({
+    name: 'lista.docx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    buffer: file,
+  })
   await expect(
     page.getByRole('button', { name: 'Confirmar e incorporar 1 estudiantes' }),
   ).toBeVisible()

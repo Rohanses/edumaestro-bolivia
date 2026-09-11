@@ -17,10 +17,19 @@ const ALIAS = {
   birthDate: ['fecha de nacimiento', 'fecha nacimiento', 'nacimiento'],
   rude: ['rude', 'codigo rude'],
 }
-export function tablaEstudiantes(rows) {
+export function tablaEstudiantes(rows, sheetName = '') {
   const headerIndex = rows.findIndex((r) => r.some((c) => ALIAS.name.includes(normalizar(c))))
   if (headerIndex < 0) return []
   const header = rows[headerIndex].map(normalizar)
+  const coursePattern = /^([1-6])\s*[.º°]*\s*([A-Z])$/i
+  const headingCourse = rows
+    .slice(0, headerIndex)
+    .flat()
+    .map(String)
+    .map((cell) => cell.match(/\bcurso\s*:\s*([1-6]\s*[.º°]*\s*[A-Z])\b/i)?.[1])
+    .find(Boolean)
+  const course = (headingCourse || sheetName.trim()).match(coursePattern)
+  const fallbackGroup = course ? `${course[1]} ${course[2].toUpperCase()}` : ''
   const index = Object.fromEntries(
     Object.entries(ALIAS).map(([k, aliases]) => [k, header.findIndex((c) => aliases.includes(c))]),
   )
@@ -29,10 +38,11 @@ export function tablaEstudiantes(rows) {
     .filter((r) => r[index.name] != null && String(r[index.name]).trim())
     .map((r) => ({
       name: [r[index.surname], r[index.name]].filter(Boolean).join(' ').trim(),
-      group: [r[index.group], r[index.parallel]]
-        .filter((v) => v != null && v !== '')
-        .join(' ')
-        .trim(),
+      group:
+        [r[index.group], r[index.parallel]]
+          .filter((v) => v != null && v !== '')
+          .join(' ')
+          .trim() || fallbackGroup,
       birthDate: fecha(r[index.birthDate]),
       rude: String(r[index.rude] ?? '').trim(),
     }))
@@ -99,7 +109,7 @@ export async function leerDocumento(file, onProgress) {
     })
     return {
       text: sheets.map((s) => s.rows.map((r) => r.join('\t')).join('\n')).join('\n'),
-      students: sheets.flatMap((s) => tablaEstudiantes(s.rows)),
+      students: sheets.flatMap((s) => tablaEstudiantes(s.rows, s.name)),
       sheets: sheets.map((s) => s.name),
     }
   }
