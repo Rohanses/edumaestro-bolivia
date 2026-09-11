@@ -4,9 +4,17 @@ import { useAuth } from '../hooks/useAuth.js'
 import { supabase } from '../lib/supabase.js'
 import Button from '../components/ui/Button.jsx'
 import Field from '../components/seguimiento/Field.jsx'
+import InicioAula from '../components/seguimiento/InicioAula.jsx'
+import {
+  ActividadClase,
+  ObservarGrupo,
+  CierreClase,
+} from '../components/seguimiento/RecorridoClase.jsx'
+import '../components/seguimiento/aula.css'
 import {
   listar,
   guardar,
+  guardarCalendario,
   eliminar,
   sincronizar,
   resolverConflicto,
@@ -30,6 +38,8 @@ const Documentos = lazy(() => import('../components/seguimiento/DocumentosAgenda
 const Concrecion = lazy(() => import('../components/seguimiento/Concrecion.jsx'))
 const EditarEstudiante = lazy(() => import('../components/seguimiento/EditarEstudiante.jsx'))
 const GestionRegistros = lazy(() => import('../components/seguimiento/GestionRegistros.jsx'))
+const EvaluacionInicial = lazy(() => import('../components/seguimiento/EvaluacionInicial.jsx'))
+const PlanTrimestre = lazy(() => import('../components/seguimiento/PlanTrimestre.jsx'))
 
 export default function SeguimientoEducativo() {
   const { user } = useAuth()
@@ -37,7 +47,7 @@ export default function SeguimientoEducativo() {
 }
 export function EspacioEducativo({ userId, client }) {
   const [records, setRecords] = useState([]),
-    [tab, setTab] = useState('Clase'),
+    [tab, setTab] = useState('Hoy'),
     [group, setGroup] = useState(''),
     [studentId, setStudentId] = useState(''),
     [date, setDate] = useState(hoy),
@@ -81,6 +91,15 @@ export function EspacioEducativo({ userId, client }) {
     currentGroup = groups.includes(group) ? group : groups[0] || '',
     course = students.filter((s) => s.group === currentGroup)
   const student = course.find((s) => s.id === studentId) || course[0]
+  const lesson = lessons.find(
+    (l) => l.group === currentGroup && l.date === date && l.period === period,
+  )
+  function navigate(target) {
+    setTab(target)
+    setCamera(false)
+    setEditing(null)
+    setReport(null)
+  }
   const pending = records.filter((r) => r.dirty).length
   async function action(fn) {
     setError('')
@@ -126,14 +145,14 @@ export function EspacioEducativo({ userId, client }) {
     if (student) setReport(informeFamiliar(student, evidence, goals, attendance, period))
   }
   return (
-    <main className="max-w-6xl mx-auto space-y-5 pb-12">
+    <main className="aula-shell max-w-6xl mx-auto space-y-5 pb-12">
       <header className="flex flex-wrap justify-between gap-4 items-start">
         <div>
           <p className="text-xs font-semibold tracking-widest uppercase text-primary">
             Educación física · seguimiento individual
           </p>
-          <h1 className="text-3xl font-bold mt-1">Mi aula en movimiento</h1>
-          <p className="text-sm text-slate-600 mt-2">Observar, acompañar y ajustar la enseñanza.</p>
+          <h1 className="text-3xl font-bold mt-1">Mi aula</h1>
+          <p className="text-sm text-slate-600 mt-2">Cada clase cuenta. Cada estudiante importa.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" loading={busy} onClick={sync}>
@@ -186,81 +205,79 @@ export function EspacioEducativo({ userId, client }) {
           ))}
         </section>
       )}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="border-b-2 border-primary/40 py-3">
-          <strong className="text-2xl">{students.length}</strong>
-          <p className="text-xs">Estudiantes registrados</p>
-        </div>
-        <div className="border-b-2 border-primary/40 py-3">
-          <strong className="text-2xl">{groups.length}</strong>
-          <p className="text-xs">Cursos</p>
-        </div>
-        <div className="border-b-2 border-primary/40 py-3">
-          <strong className="text-2xl">{evidence.length}</strong>
-          <p className="text-xs">Evidencias de aprendizaje</p>
-        </div>
-      </div>
-      <nav
-        aria-label="Secciones de seguimiento"
-        className="flex gap-1 overflow-x-auto border-b border-primary/15"
-      >
-        {[
-          'Clase',
-          'Estudiantes',
-          'Evaluaciones',
-          'Desarrollo',
-          'Cuaderno',
-          'Guía de clase',
-          'Documentos',
-        ].map((name) => (
+      <nav aria-label="Secciones de seguimiento" className="aula-navigation">
+        {['Hoy', 'Clase', 'Estudiantes', 'Cuaderno'].map((name) => (
           <button
             key={name}
-            onClick={() => {
-              setTab(name)
-              setCamera(false)
-              setEditing(null)
-              setReport(null)
-            }}
+            onClick={() => navigate(name)}
             aria-current={tab === name ? 'page' : undefined}
-            className={`px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 ${tab === name ? 'border-primary text-primary' : 'border-transparent text-slate-600'}`}
           >
             {name}
           </button>
         ))}
+        <details className="aula-tools">
+          <summary>Más herramientas</summary>
+          <div>
+            {[
+              'Evaluación inicial',
+              'Plan del trimestre',
+              'Evaluaciones',
+              'Desarrollo',
+              'Guía de clase',
+              'Documentos',
+            ].map((name) => (
+              <button
+                key={name}
+                aria-current={tab === name ? 'page' : undefined}
+                onClick={(e) => {
+                  navigate(name)
+                  e.currentTarget.closest('details').open = false
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </details>
       </nav>
       {students.length > 0 && tab !== 'Estudiantes' && (
-        <div className="grid sm:grid-cols-3 gap-3">
-          <Field
-            label="Curso"
-            value={currentGroup}
-            options={groups}
-            onChange={(e) => {
-              setGroup(e.target.value)
-              setStudentId('')
-              setReport(null)
-              setCamera(false)
-            }}
-          />
-          <Field
-            label="Fecha de clase"
-            type="date"
-            value={date}
-            required
-            onChange={(e) => {
-              setDate(e.target.value)
-              setCamera(false)
-            }}
-          />
-          <Field
-            label="Periodo"
-            value={period}
-            options={['trimestre-1', 'trimestre-2', 'trimestre-3']}
-            onChange={(e) => {
-              setPeriod(e.target.value)
-              setReport(null)
-            }}
-          />
-        </div>
+        <details key={tab} className="aula-settings" open={tab !== 'Hoy'}>
+          <summary>
+            Fecha y periodo · {date} · {period.replace('trimestre-', 'Trimestre ')}
+          </summary>
+          <div className="aula-context grid sm:grid-cols-3 gap-3">
+            <Field
+              label="Curso"
+              value={currentGroup}
+              options={groups}
+              onChange={(e) => {
+                setGroup(e.target.value)
+                setStudentId('')
+                setReport(null)
+                setCamera(false)
+              }}
+            />
+            <Field
+              label="Fecha de clase"
+              type="date"
+              value={date}
+              required
+              onChange={(e) => {
+                setDate(e.target.value)
+                setCamera(false)
+              }}
+            />
+            <Field
+              label="Periodo"
+              value={period}
+              options={['trimestre-1', 'trimestre-2', 'trimestre-3']}
+              onChange={(e) => {
+                setPeriod(e.target.value)
+                setReport(null)
+              }}
+            />
+          </div>
+        </details>
       )}
       {!students.length && tab !== 'Estudiantes' && (
         <section className="rounded-2xl bg-card border border-primary/15 p-8 space-y-4">
@@ -273,20 +290,122 @@ export function EspacioEducativo({ userId, client }) {
         </section>
       )}
       <Suspense fallback={<p role="status">Abriendo sección…</p>}>
+        {tab === 'Plan del trimestre' && currentGroup && (
+          <PlanTrimestre
+            key={currentGroup + period}
+            group={currentGroup}
+            period={period}
+            date={date}
+            client={client}
+            lessons={lessons}
+            onSave={async (sessions) => {
+              await guardarCalendario(userId, sessions)
+              await refresh()
+            }}
+          />
+        )}
+        {tab === 'Evaluación inicial' && course.length > 0 && (
+          <EvaluacionInicial
+            lessons={lessons}
+            goals={goals}
+            key={currentGroup + period}
+            students={course}
+            date={date}
+            period={period}
+            evidence={evidence}
+            onSave={save}
+          />
+        )}
+        {students.length > 0 && tab === 'Hoy' && (
+          <InicioAula
+            groups={groups}
+            currentGroup={currentGroup}
+            students={students}
+            attendance={attendance}
+            evidence={evidence}
+            lessons={lessons}
+            date={date}
+            period={period}
+            onGroup={setGroup}
+            onNavigate={navigate}
+          />
+        )}
+        {course.length > 0 && ['Clase', 'Actividad', 'Observar', 'Cierre'].includes(tab) && (
+          <nav className="aula-class-steps" aria-label="Pasos de la clase">
+            {[
+              ['Clase', 'Asistencia'],
+              ['Actividad', 'Actividad'],
+              ['Observar', 'Observar'],
+              ['Cierre', 'Cerrar'],
+            ].map(([target, label], i) => (
+              <button
+                key={target}
+                aria-current={tab === target ? 'step' : undefined}
+                onClick={() => navigate(target)}
+              >
+                <span>{i + 1}</span>
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
+        {course.length > 0 && tab === 'Actividad' && (
+          <ActividadClase
+            goals={goals}
+            students={course}
+            key={currentGroup + date + period}
+            lesson={lesson}
+            group={currentGroup}
+            date={date}
+            period={period}
+            onSave={save}
+            onNavigate={navigate}
+          />
+        )}
+        {course.length > 0 && tab === 'Observar' && (
+          <ObservarGrupo
+            key={currentGroup + date + period}
+            course={course}
+            date={date}
+            period={period}
+            lesson={lesson}
+            evidence={evidence}
+            onSave={save}
+            onNavigate={navigate}
+          />
+        )}
+        {course.length > 0 && tab === 'Cierre' && (
+          <CierreClase
+            key={currentGroup + date + period}
+            lesson={lesson}
+            course={course}
+            attendance={attendance}
+            evidence={evidence}
+            group={currentGroup}
+            date={date}
+            period={period}
+            onSave={save}
+            onNavigate={navigate}
+          />
+        )}
+
         {tab === 'Estudiantes' && (
           <>
-            <GestionRegistros
-              records={records.filter((r) => r.kind === 'student')}
-              onChange={async (ids, deleted) => {
-                await cambiarPapelera(userId, ids, deleted)
-                await refresh()
-                setMessage(
-                  deleted
-                    ? 'Registros movidos a la papelera. Puedes restaurarlos.'
-                    : 'Registros restaurados.',
-                )
-              }}
-            />
+            <details className="aula-maintenance">
+              <summary>Corregir registros o abrir la papelera</summary>
+              <GestionRegistros
+                records={records.filter((r) => r.kind === 'student')}
+                onChange={async (ids, deleted) => {
+                  await cambiarPapelera(userId, ids, deleted)
+                  await refresh()
+                  setMessage(
+                    deleted
+                      ? 'Registros movidos a la papelera. Puedes restaurarlos.'
+                      : 'Registros restaurados.',
+                  )
+                }}
+              />
+            </details>
             {editingStudent && (
               <EditarEstudiante
                 key={editingStudent.id}
@@ -343,7 +462,14 @@ export function EspacioEducativo({ userId, client }) {
           </>
         )}
         {tab === 'Clase' && course.length > 0 && (
-          <section className="space-y-4">
+          <section className="aula-panel space-y-4">
+            <div className="aula-section-heading">
+              <div>
+                <p className="aula-eyebrow">EMPEZAMOS POR EL GRUPO</p>
+                <h2>¿Quiénes nos acompañan hoy?</h2>
+              </div>
+              <Button onClick={() => navigate('Actividad')}>Continuar: actividad →</Button>
+            </div>
             <div className="flex flex-wrap gap-3">
               <Button disabled={!date} onClick={() => setCamera((v) => !v)}>
                 {camera ? 'Cerrar cámara' : 'Abrir cámara para asistencia'}
@@ -431,8 +557,15 @@ export function EspacioEducativo({ userId, client }) {
                       <br />
                       {e.activity} · {e.status}
                     </p>
-                    <Button variant="ghost" onClick={() => setEditing(e)}>
-                      Corregir
+                    <Button
+                      variant="ghost"
+                      onClick={() =>
+                        e.assessmentType === 'inicial'
+                          ? navigate('Evaluación inicial')
+                          : setEditing(e)
+                      }
+                    >
+                      {e.assessmentType === 'inicial' ? 'Abrir evaluación inicial' : 'Corregir'}
                     </Button>
                   </div>
                 ))}

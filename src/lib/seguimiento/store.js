@@ -1,4 +1,5 @@
 import { openDB } from 'idb'
+import { validarCalendario } from './planTrimestre.js'
 
 const KINDS = ['student', 'attendance', 'evidence', 'goal', 'lesson', 'document', 'support']
 const dbs = new Map()
@@ -31,6 +32,29 @@ export async function importarLote(userId, students) {
       owner_id: userId,
       kind: 'student',
       payload: { ...student, id, qrToken: crypto.randomUUID() },
+      revision: 0,
+      mutation_id: crypto.randomUUID(),
+      dirty: true,
+      deleted: false,
+      updated_at: new Date().toISOString(),
+    })
+  }
+  await tx.done
+}
+export async function guardarCalendario(userId, lessons) {
+  const db = await dbFor(userId),
+    tx = db.transaction('records', 'readwrite')
+  const existing = (await tx.store.getAll())
+    .filter((r) => r.kind === 'lesson' && !r.deleted)
+    .map((r) => r.payload)
+  validarCalendario(lessons, existing)
+  for (const lesson of lessons) {
+    const id = crypto.randomUUID()
+    await tx.store.add({
+      id,
+      owner_id: userId,
+      kind: 'lesson',
+      payload: { ...lesson, id },
       revision: 0,
       mutation_id: crypto.randomUUID(),
       dirty: true,

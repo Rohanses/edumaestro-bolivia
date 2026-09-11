@@ -20,7 +20,7 @@ export const REFERENCIAS = [
     id: 'mabc3',
     name: 'Movement ABC-3',
     domains: ['Motricidad fina', 'Equilibrio', 'Motricidad gruesa'],
-    age: 'Consultar bandas de edad de la edición local',
+    age: 'Edición consultada: 3 a 25 años; revisar banda, idioma y normas aplicables',
     use: 'Referencia especializada',
     source:
       'https://www.pearsonassessments.com/en-us/Store/Professional-Assessments/Motor-Sensory/Movement-Assessment-Battery-for-Children-Third-Edition/p/P100051002',
@@ -39,13 +39,13 @@ export const REFERENCIAS = [
     minMonths: 60,
     maxMonths: 191,
     use: 'Detección inicial con familia',
-    source:
-      'https://canchild.ca/diagnoses/developmental-coordination-disorder/frequently-asked-questions/',
+    source: 'https://www.dcdq.ca/faq.html',
     evidence:
       'Cuestionario familiar de coordinación motriz. Una preocupación requiere valoración adicional.',
     limits: 'No diagnostica. Seleccionar traducción validada y verificar condiciones de uso.',
     resources: 'Familia informante; interpretación según el manual.',
-    license: 'Consultar al titular antes de integrar sus preguntas.',
+    license:
+      'El titular permite reproducir materiales íntegros, sin cambios, con atribución y sin cobro por esos materiales. Las traducciones requieren permiso. No se han integrado sus ítems aquí.',
   },
   {
     id: 'yfit',
@@ -69,7 +69,7 @@ export const REFERENCIAS = [
     domains: ['Condición física', 'Participación y bienestar'],
     age: 'Grados 5.º y 8.º del sistema finlandés',
     use: 'Modelo de seguimiento',
-    source: 'https://www.oph.fi/en/move',
+    source: 'https://www.oph.fi/en/move-0',
     evidence: 'Sistema nacional de seguimiento y devolución a estudiantes, familias y escuela.',
     limits: 'Modelo organizativo; sus referencias no se importan como normas locales.',
     resources: 'Retroalimentación comprensible y coordinación escolar.',

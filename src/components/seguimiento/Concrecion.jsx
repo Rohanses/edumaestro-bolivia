@@ -8,7 +8,7 @@ export default function Concrecion({ group, date, period, lessons, onSave, clien
   const [pdcs, setPdcs] = useState([]),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
-  const [draft, setDraft] = useState({
+  const [draft, setDraft] = useState(() => ({
     group,
     date,
     period,
@@ -22,7 +22,8 @@ export default function Concrecion({ group, date, period, lessons, onSave, clien
     evidence: '',
     adaptations: '',
     reflection: '',
-  })
+    ...lessons.find((lesson) => lesson.date === date && lesson.period === period),
+  }))
   async function load() {
     setBusy(true)
     setError('')
