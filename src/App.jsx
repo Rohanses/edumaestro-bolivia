@@ -111,8 +111,25 @@ export default function App() {
                     <Route path="/nuevo-pdc-especial" element={<NuevoPDCEspecial />} />
                     <Route path="/historial" element={<Historial />} />
                     <Route path="/cuaderno" element={<CuadernoPedagogico />} />
-                    <Route path="/seguimiento" element={<SeguimientoEducativo />} />
-                    <Route path="/familias" element={<PortalFamilias />} />
+                    {/* En prueba: el seguimiento educativo sale primero sólo para
+                        la cuenta de administración. Cuando esté rodado se saca de
+                        aquí y se pone junto a las demás rutas del maestro. */}
+                    <Route
+                      path="/seguimiento"
+                      element={
+                        <RutaAdmin>
+                          <SeguimientoEducativo />
+                        </RutaAdmin>
+                      }
+                    />
+                    <Route
+                      path="/familias"
+                      element={
+                        <RutaAdmin>
+                          <PortalFamilias />
+                        </RutaAdmin>
+                      }
+                    />
                     <Route path="/biblioteca" element={<Biblioteca />} />
                     <Route path="/tutoriales" element={<Tutoriales />} />
                     <Route path="/perfil" element={<Perfil />} />

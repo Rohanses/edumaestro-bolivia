@@ -16,16 +16,6 @@ import AvisoRespuestaSoporte from './AvisoRespuestaSoporte.jsx'
 // El resto se agrupa dentro de «Más» para que la barra no quede apretada.
 const ITEMS = [
   {
-    to: '/seguimiento',
-    etiqueta: 'Mi aula',
-    icono: <path strokeLinecap="round" strokeLinejoin="round" d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 21v-3a8 8 0 0 1 16 0v3M4 11l-2 3m18-3 2 3" />,
-  },
-  {
-    to: '/familias',
-    etiqueta: 'Familias',
-    icono: <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18v13h-8l-5 4v-4H3V4Zm4 5h10M7 13h6" />,
-  },
-  {
     to: '/dashboard',
     etiqueta: 'Inicio',
     movil: true,
@@ -131,6 +121,22 @@ const ITEMS = [
   },
 ]
 
+// EN PRUEBA: el seguimiento educativo se muestra sólo a la cuenta de
+// administración mientras se rueda. Al abrirlo a las maestras y maestros, estos
+// dos vuelven a ITEMS y las rutas dejan de envolverse en `RutaAdmin` (App.jsx).
+const ITEMS_ADMIN = [
+  {
+    to: '/seguimiento',
+    etiqueta: 'Mi aula',
+    icono: <path strokeLinecap="round" strokeLinejoin="round" d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 21v-3a8 8 0 0 1 16 0v3M4 11l-2 3m18-3 2 3" />,
+  },
+  {
+    to: '/familias',
+    etiqueta: 'Familias',
+    icono: <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18v13h-8l-5 4v-4H3V4Zm4 5h10M7 13h6" />,
+  },
+]
+
 const ADMIN_ITEM = {
   to: '/admin',
   etiqueta: 'Admin',
@@ -177,7 +183,7 @@ function ItemNav({ item, vertical, onNavegar }) {
 export default function Layout() {
   const { profile } = useAuth()
   const [masAbierto, setMasAbierto] = useState(false)
-  const items = profile?.rol === 'admin' ? [...ITEMS, ADMIN_ITEM] : ITEMS
+  const items = profile?.rol === 'admin' ? [...ITEMS_ADMIN, ...ITEMS, ADMIN_ITEM] : ITEMS
   // Móvil: 4 accesos principales en la barra + el resto dentro de «Más».
   const principales = items.filter((i) => i.movil)
   const secundarios = items.filter((i) => !i.movil)
