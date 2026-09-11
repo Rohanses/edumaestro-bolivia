@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="es-BO">
+<head>
+<meta charset="utf-8">
+<title>Ficha de evaluación motriz inicial · 6.º de primaria</title>
+<style>
+  @page { size: A4; margin: 11mm 10mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 8.8pt;
+    line-height: 1.25;
+    color: #111;
+    background: #fff;
+  }
+  .hoja { max-width: 190mm; margin: 0 auto; padding: 1mm 0; }
+  .salto { break-before: page; page-break-before: always; }
+
+  /* ---- Cabecera ---- */
+  .marca {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2.2px solid #111; padding-bottom: 2mm; margin-bottom: 2.4mm;
+  }
+  .marca h1 { font-size: 12.4pt; margin: 0 0 .6mm; letter-spacing: -.2px; }
+  .marca p { margin: 0; font-size: 8pt; color: #555; }
+  .rayo { font-size: 20pt; line-height: 1; }
+  .sello { text-align: right; font-size: 7.6pt; color: #555; }
+
+  /* ---- Bloques de datos ---- */
+  .datos { border: 1.2px solid #111; padding: 1.8mm 2.4mm; margin-bottom: 2.2mm; }
+  .datos h2 { font-size: 9pt; margin: 0 0 1.4mm; text-transform: uppercase; letter-spacing: .4px; }
+  .rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.3mm 3mm; }
+  .campo { font-size: 8.2pt; }
+  /* sólo el rótulo del campo va en bloque; la casilla .c y las rayas siguen en línea */
+  .campo > span:not(.c):not(.raya) { display: block; color: #444; font-size: 7.4pt; text-transform: uppercase; letter-spacing: .3px; }
+  .linea { border-bottom: 1px dotted #444; height: 4.2mm; }
+  .ancho2 { grid-column: span 2; }
+  .ancho3 { grid-column: span 3; }
+  .ancho4 { grid-column: span 4; }
+  .opts { font-size: 8.2pt; }
+  .opts b { font-weight: 600; }
+  .opts label { display: inline-block; margin: .3mm 2.6mm .3mm 0; white-space: nowrap; }
+
+  /* ---- Casilla marcable ---- */
+  .c {
+    display: inline-block; width: 3.6mm; height: 3.6mm;
+    border: 1.1px solid #111; border-radius: 1px;
+    margin-right: 1.2mm; vertical-align: -.4mm; flex: none;
+  }
+
+  /* ---- Prueba ---- */
+  .bloque-tit {
+    background: #111; color: #fff; padding: 1.2mm 3mm; margin: 2.4mm 0 1.8mm;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .bloque-tit h2 { font-size: 10pt; margin: 0; text-transform: uppercase; letter-spacing: .6px; }
+  .bloque-tit em { font-style: normal; font-size: 8pt; opacity: .85; }
+  .prueba {
+    border: 1.1px solid #111; margin-bottom: 1.8mm;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .prueba > header {
+    display: flex; align-items: center; gap: 2mm;
+    background: #f0f0f0; border-bottom: 1.1px solid #111; padding: .9mm 2.5mm;
+  }
+  .cod {
+    background: #111; color: #fff; font-weight: 700; font-size: 8.5pt;
+    padding: .5mm 1.8mm; border-radius: 1.5px;
+  }
+  .prueba h3 { font-size: 9.6pt; margin: 0; flex: 1; }
+  .intentos { font-size: 7.8pt; color: #333; white-space: nowrap; }
+  .cuerpo { display: flex; gap: 2.5mm; padding: 1.4mm 2.2mm; }
+  .dibujo { flex: none; width: 45mm; }
+  .dibujo svg { width: 100%; height: auto; display: block; }
+  .texto { flex: 1; min-width: 0; }
+  .texto p { margin: 0 0 .8mm; }
+  .texto b { font-weight: 600; }
+  .consigna { font-style: italic; color: #222; }
+  ul.opciones { list-style: none; margin: 1mm 0 0; padding: 0; }
+  ul.opciones li { display: flex; align-items: flex-start; gap: 0; margin-bottom: .55mm; font-size: 8.2pt; }
+  .pt {
+    display: inline-block; min-width: 4.6mm; text-align: center; font-weight: 700;
+    border: 1px solid #111; margin-right: 1.5mm; font-size: 7.8pt; flex: none;
+  }
+  .no .pt { border-style: dashed; font-weight: 600; }
+  .motivo { border-bottom: 1px dotted #666; flex: 1; margin-left: 1mm; }
+
+  /* ---- Puntaje ---- */
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+  th, td { border: 1.1px solid #111; padding: 1.1mm 1.8mm; text-align: left; }
+  th { background: #f0f0f0; font-size: 8pt; text-transform: uppercase; letter-spacing: .3px; }
+  td.num, th.num { text-align: center; width: 17mm; }
+  .caja { border: 1.1px solid #111; height: 7mm; }
+  .total td { background: #f0f0f0; font-weight: 700; }
+  .interp td:first-child { font-weight: 700; white-space: nowrap; }
+  .aviso {
+    border: 1.5px solid #111; padding: 1.8mm 2.4mm; margin-top: 2.2mm; font-size: 7.9pt; background: #fafafa;
+  }
+  .aviso h3 { margin: 0 0 1.5mm; font-size: 9pt; text-transform: uppercase; letter-spacing: .4px; }
+  .aviso p { margin: 0 0 1mm; }
+  .aviso p:last-child { margin-bottom: 0; }
+  .firmas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 6mm; font-size: 8pt; text-align: center; }
+  .firmas div { border-top: 1px solid #111; padding-top: 1.2mm; }
+  .nota-pie { font-size: 7.4pt; color: #555; margin-top: 3mm; text-align: center; }
+  .materiales { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6mm 3mm; font-size: 8pt; margin-top: 1mm; }
+  .materiales li { display: flex; align-items: flex-start; }
+  ul.mat { list-style: none; margin: 0; padding: 0; }
+  .escritura { border: 1.1px solid #111; padding: 1.8mm 2.4mm; margin-top: 2.2mm; }
+  .escritura h3 { margin: 0 0 2mm; font-size: 9pt; text-transform: uppercase; letter-spacing: .4px; }
+  .reng { border-bottom: 1px dotted #444; height: 5.2mm; }
+</style>
+</head>
+<body>
+
+<!-- ================= HOJA 1 ================= -->
+<div class="hoja">
+
+  <div class="marca">
+    <div style="display:flex;align-items:center;gap:3mm">
+      <span class="rayo">⚡</span>
+      <div>
+        <h1>Evaluación motriz inicial · 6.º de primaria</h1>
+        <p>Área de Educación Física y Deportes · Observación de inicio de gestión · Registro educativo, sin calificación</p>
+      </div>
+    </div>
+    <div class="sello">
+      PDCFast Bolivia<br>
+      Versión 6P-1.0<br>
+      Hoja 1 de 8
+    </div>
+  </div>
+
+  <!-- DATOS DEL ESTUDIANTE -->
+  <div class="datos">
+    <h2>1 · Datos del estudiante</h2>
+    <div class="rejilla">
+      <div class="campo ancho3"><span>Apellidos y nombres</span><div class="linea"></div></div>
+      <div class="campo"><span>Código / RUDE</span><div class="linea"></div></div>
+
+      <div class="campo"><span>Fecha de nacimiento</span><div class="linea"></div></div>
+      <div class="campo"><span>Edad (años y meses)</span><div class="linea"></div></div>
+      <div class="campo ancho2 opts"><span>Sexo</span>
+        <label><span class="c"></span>Femenino</label> &nbsp;
+        <label><span class="c"></span>Masculino</label>
+      </div>
+
+      <div class="campo ancho2"><span>Unidad educativa</span><div class="linea"></div></div>
+      <div class="campo"><span>Distrito / municipio</span><div class="linea"></div></div>
+      <div class="campo"><span>Curso y paralelo</span><div class="linea"></div></div>
+
+      <div class="campo ancho2"><span>Maestra o maestro que observa</span><div class="linea"></div></div>
+      <div class="campo"><span>Fecha de aplicación</span><div class="linea"></div></div>
+      <div class="campo"><span>Hora de inicio</span><div class="linea"></div></div>
+    </div>
+  </div>
+
+  <!-- CONDICIONES -->
+  <div class="datos">
+    <h2>2 · Condiciones de la observación <em style="font-weight:400;text-transform:none;letter-spacing:0;font-size:8pt;color:#555">— se registran, no restan puntaje</em></h2>
+    <div class="rejilla">
+      <div class="campo ancho2 opts"><span>Lugar</span>
+        <label><span class="c"></span>Cancha de cemento</label>
+        <label><span class="c"></span>Patio de tierra</label>
+        <label><span class="c"></span>Coliseo o techado</label>
+        <label><span class="c"></span>Aula</label>
+      </div>
+      <div class="campo ancho2 opts"><span>Altura del establecimiento</span>
+        <label><span class="c"></span>Menos de 1.000 m</label>
+        <label><span class="c"></span>1.000 a 2.500 m</label>
+        <label><span class="c"></span>2.500 a 3.500 m</label>
+        <label><span class="c"></span>Más de 3.500 m</label>
+      </div>
+
+      <div class="campo ancho2 opts"><span>Calzado y ropa</span>
+        <label><span class="c"></span>Deportiva</label>
+        <label><span class="c"></span>De calle</label>
+        <label><span class="c"></span>Uniforme escolar</label>
+      </div>
+      <div class="campo ancho2 opts"><span>Apoyos que usa habitualmente</span>
+        <label><span class="c"></span>Ninguno</label>
+        <label><span class="c"></span>Lentes</label>
+        <label><span class="c"></span>Audífono</label>
+        <label><span class="c"></span>Apoyo de movilidad</label>
+        <label><span class="c"></span>Otro: ____________</label>
+      </div>
+
+      <div class="campo ancho2 opts"><span>Mano que usa para escribir y lanzar</span>
+        <label><span class="c"></span>Derecha</label>
+        <label><span class="c"></span>Izquierda</label>
+        <label><span class="c"></span>Cambia según la tarea</label>
+      </div>
+      <div class="campo ancho2 opts"><span>Pie con el que patea</span>
+        <label><span class="c"></span>Derecho</label>
+        <label><span class="c"></span>Izquierdo</label>
+        <label><span class="c"></span>Cambia según la tarea</label>
+      </div>
+
+      <div class="campo ancho4 opts"><span>Condición de salud informada por la familia que limite la actividad física</span>
+        <label><span class="c"></span>No informa ninguna</label>
+        <label><span class="c"></span>Sí, informa:</label>
+        <span class="raya" style="display:inline-block;border-bottom:1px dotted #444;width:80mm;height:4mm"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATERIALES -->
+  <div class="datos">
+    <h2>3 · Materiales para todo el circuito</h2>
+    <ul class="mat materiales">
+      <li><span class="c"></span>6 conos (o botellas con arena)</li>
+      <li><span class="c"></span>Tiza o cinta para marcar líneas</li>
+      <li><span class="c"></span>Flexómetro o cuerda de 10 m marcada</li>
+      <li><span class="c"></span>1 pelota de básquet N.º 5</li>
+      <li><span class="c"></span>1 pelota de goma de 18 a 20 cm</li>
+      <li><span class="c"></span>1 pelota de fútbol N.º 4</li>
+      <li><span class="c"></span>1 pelota pequeña (tenis o trapo)</li>
+      <li><span class="c"></span>Cartón de 50 × 50 cm como blanco</li>
+      <li><span class="c"></span>Cronómetro (celular) y silbato</li>
+      <li><span class="c"></span>1 silla y 1 mesa</li>
+      <li><span class="c"></span>Cordón de 60 cm y tarjeta con 5 orificios</li>
+      <li><span class="c"></span>Hojas y lápiz (hoja 3)</li>
+    </ul>
+    <p style="margin:2mm 0 0;font-size:8pt;color:#444">
+      <b>Organización.</b> Los bloques A y B se aplican en la cancha por estaciones, mientras el resto del curso
+      realiza una actividad conocida; los bloques C y D, en el aula. Un curso de 30 a 35 estudiantes se cubre en
+      tres clases. Demostrar la tarea antes de cada intento y comprobar que se entendió. Detener ante dolor o malestar.
+    </p>
+  </div>
+
+</div>
+
+<!-- ================= HOJA 2 · BLOQUE A ================= -->
+<div class="hoja salto">
+
+  <div class="marca">
+    <div style="display:flex;align-items:center;gap:3mm">
+      <span class="rayo">⚡</span>
+      <div>
+        <h1>Bloque A · Moverse uno mismo</h1>
+        <p>Motricidad gruesa: desplazamiento, salto y estabilidad · En la cancha</p>
+      </div>
+    </div>
+    <div class="sello">
+      Estudiante: ______________________<br>
+      6.º ____ · Fecha: ____________<br>
+      Hoja 2 de 8
+    </div>
+  </div>
+
+  <!-- BLOQUE A -->
+  <div class="bloque-tit">
+    <h2>Bloque A · Moverse uno mismo</h2>
+    <em>Motricidad gruesa: desplazamiento, salto y estabilidad · 4 tareas · 0 a 8 puntos</em>
+  </div>
+
+  <!-- A1 -->
+  <article class="prueba">
+    <header><span class="cod">A1</span><h3>Equilibrio dinámico con carga</h3><span class="intentos">2 intentos</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <!-- carril -->
+          <line x1="14" y1="82" x2="226" y2="82"/>
+          <line x1="14" y1="90" x2="226" y2="90"/>
+          <line x1="14" y1="78" x2="14" y2="94" stroke-width="3"/>
+          <line x1="226" y1="78" x2="226" y2="94" stroke-width="3"/>
+          <!-- niño -->
+          <circle cx="96" cy="26" r="8"/>
+          <line x1="96" y1="34" x2="96" y2="60"/>
+          <line x1="96" y1="60" x2="88" y2="82"/>
+          <line x1="96" y1="60" x2="104" y2="82"/>
+          <line x1="96" y1="42" x2="112" y2="38"/>
+          <line x1="96" y1="42" x2="112" y2="52"/>
+          <circle cx="120" cy="45" r="9" fill="#fff"/>
+          <!-- flecha -->
+          <line x1="130" y1="70" x2="180" y2="70" stroke-dasharray="5 4"/>
+          <path d="M174 65 L181 70 L174 75"/>
+          <!-- cota -->
+          <line x1="14" y1="99" x2="226" y2="99" stroke-width="1"/>
+          <text x="112" y="14" font-size="12" font-family="Arial" stroke="none" fill="#111">4 m · carril 5 cm</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> línea recta de 4 m marcada con tiza, de 5 cm de ancho. El estudiante lleva la pelota de básquet con las dos manos, a la altura del pecho.</p>
+        <p class="consigna">«Recorra la línea de punta a punta sin pisar fuera, mirando al frente, sin correr.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Recorre los 4 m completos en los dos intentos, sin pisar fuera.</li>
+          <li><span class="c"></span><span class="pt">1</span>Completa el recorrido una sola vez, o pisa fuera una o dos veces.</li>
+          <li><span class="c"></span><span class="pt">0</span>Pisa fuera más de dos veces o no llega al final.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- A2 -->
+  <article class="prueba">
+    <header><span class="cod">A2</span><h3>Salto horizontal y freno</h3><span class="intentos">2 intentos</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="10" y1="88" x2="230" y2="88"/>
+          <line x1="40" y1="76" x2="40" y2="96" stroke-width="3"/>
+          <line x1="160" y1="76" x2="160" y2="96" stroke-width="3"/>
+          <path d="M46 84 Q100 24 156 84" stroke-dasharray="5 4"/>
+          <!-- niño saliendo -->
+          <circle cx="28" cy="46" r="7"/>
+          <line x1="28" y1="53" x2="28" y2="70"/>
+          <line x1="28" y1="70" x2="22" y2="88"/>
+          <line x1="28" y1="70" x2="34" y2="88"/>
+          <line x1="28" y1="58" x2="16" y2="52"/>
+          <line x1="28" y1="58" x2="40" y2="52"/>
+          <!-- niño aterrizando -->
+          <circle cx="186" cy="46" r="7"/>
+          <line x1="186" y1="53" x2="186" y2="70"/>
+          <line x1="186" y1="70" x2="180" y2="88"/>
+          <line x1="186" y1="70" x2="192" y2="88"/>
+          <line x1="186" y1="58" x2="176" y2="66"/>
+          <line x1="186" y1="58" x2="196" y2="66"/>
+          <text x="66" y="102" font-size="11" font-family="Arial" stroke="none" fill="#111">1,20 m</text>
+          <text x="176" y="34" font-size="11" font-family="Arial" stroke="none" fill="#111">quieto 3 s</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> línea de partida y una marca a 1,20 m. Se salta con los dos pies juntos, sin carrera previa. <b>No se busca la distancia máxima.</b></p>
+        <p class="consigna">«Salte con los dos pies y pase la marca. Al caer, quédese quieto mientras cuento hasta tres.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Pasa la marca en los dos intentos y se sostiene 3 s sin pasos extra.</li>
+          <li><span class="c"></span><span class="pt">1</span>Pasa la marca una vez, o necesita pasos o apoyo de manos para no caer.</li>
+          <li><span class="c"></span><span class="pt">0</span>No pasa la marca en ninguno de los dos intentos.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- A3 -->
+  <article class="prueba">
+    <header><span class="cod">A3</span><h3>Carrera en slalom, ida y vuelta</h3><span class="intentos">2 intentos</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="30" x2="18" y2="90" stroke-width="3"/>
+          <path d="M22 60 Q60 26 84 60 Q108 94 132 60 Q156 26 180 60 Q204 94 218 70" stroke-dasharray="5 4"/>
+          <g fill="#fff">
+            <path d="M78 72 L84 50 L90 72 Z"/><path d="M126 72 L132 50 L138 72 Z"/>
+            <path d="M174 72 L180 50 L186 72 Z"/><path d="M54 72 L60 50 L66 72 Z"/>
+          </g>
+          <path d="M212 64 L219 70 L212 76"/>
+          <text x="24" y="22" font-size="11" font-family="Arial" stroke="none" fill="#111">salida</text>
+          <text x="88" y="96" font-size="11" font-family="Arial" stroke="none" fill="#111">2 m entre conos</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> 4 conos en línea, separados 2 m; el primero a 3 m de la salida. Se corre en zigzag, se gira en el último cono y se vuelve.</p>
+        <p class="consigna">«Corra esquivando todos los conos, gire en el último y vuelva por el mismo camino.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Completa ida y vuelta en carrera continua, sin derribar ni saltarse conos.</li>
+          <li><span class="c"></span><span class="pt">1</span>Completa el recorrido pero derriba o saltea un cono, o se detiene para girar.</li>
+          <li><span class="c"></span><span class="pt">0</span>No completa el recorrido, o derriba o saltea dos o más conos.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- A4 -->
+  <article class="prueba">
+    <header><span class="cod">A4</span><h3>Giro sobre el eje y continuidad</h3><span class="intentos">2 intentos</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="12" y1="88" x2="228" y2="88"/>
+          <line x1="96" y1="78" x2="96" y2="96" stroke-width="3"/>
+          <!-- niño corriendo -->
+          <circle cx="34" cy="46" r="7"/>
+          <line x1="34" y1="53" x2="34" y2="70"/>
+          <line x1="34" y1="70" x2="24" y2="88"/>
+          <line x1="34" y1="70" x2="44" y2="86"/>
+          <line x1="34" y1="58" x2="22" y2="62"/>
+          <line x1="34" y1="58" x2="46" y2="52"/>
+          <line x1="52" y1="60" x2="82" y2="60" stroke-dasharray="4 4"/>
+          <!-- giro -->
+          <path d="M128 44 a22 22 0 1 1 -18 12" stroke-dasharray="5 4"/>
+          <path d="M104 50 L110 58 L118 54"/>
+          <text x="100" y="34" font-size="11" font-family="Arial" stroke="none" fill="#111">360°</text>
+          <!-- cono final -->
+          <path d="M198 74 L206 48 L214 74 Z" fill="#fff"/>
+          <line x1="150" y1="66" x2="188" y2="66" stroke-dasharray="4 4"/>
+          <path d="M182 61 L189 66 L182 71"/>
+          <text x="176" y="100" font-size="11" font-family="Arial" stroke="none" fill="#111">5 m</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> corriendo suave, al pisar la marca se gira 360° sobre el propio eje y se sigue corriendo 5 m hasta el cono, sin detenerse.</p>
+        <p class="consigna">«Corra despacio, al llegar a la raya dé una vuelta completa y siga corriendo hasta el cono.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Gira completo y sigue corriendo sin detenerse ni tambalearse, en los dos intentos.</li>
+          <li><span class="c"></span><span class="pt">1</span>Gira, pero se detiene, se tambalea o corrige la dirección antes de seguir.</li>
+          <li><span class="c"></span><span class="pt">0</span>No completa el giro o pierde el equilibrio de forma notoria.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<!-- ================= HOJA 2 ================= -->
+<div class="hoja salto">
+
+  <div class="marca">
+    <div style="display:flex;align-items:center;gap:3mm">
+      <span class="rayo">⚡</span>
+      <div>
+        <h1>Bloque B · Mover objetos</h1>
+        <p>Coordinación con la mano y con el pie · 4 tareas · 0 a 8 puntos</p>
+      </div>
+    </div>
+    <div class="sello">
+      Estudiante: ______________________<br>
+      6.º ____ · Fecha: ____________<br>
+      Hoja 3 de 8
+    </div>
+  </div>
+
+  <!-- B1 -->
+  <article class="prueba">
+    <header><span class="cod">B1</span><h3>Lanzar a un blanco vertical</h3><span class="intentos">6 intentos, sin ensayo previo</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="10" y1="92" x2="230" y2="92"/>
+          <!-- niño lanzando -->
+          <circle cx="34" cy="40" r="7"/>
+          <line x1="34" y1="47" x2="34" y2="68"/>
+          <line x1="34" y1="68" x2="26" y2="92"/>
+          <line x1="34" y1="68" x2="44" y2="92"/>
+          <line x1="34" y1="52" x2="22" y2="60"/>
+          <line x1="34" y1="52" x2="44" y2="34"/>
+          <circle cx="48" cy="28" r="5"/>
+          <!-- trayectoria -->
+          <path d="M56 26 Q120 6 168 34" stroke-dasharray="5 4"/>
+          <!-- blanco -->
+          <rect x="168" y="30" width="46" height="40" fill="#fff"/>
+          <line x1="176" y1="38" x2="206" y2="62"/>
+          <line x1="206" y1="38" x2="176" y2="62"/>
+          <line x1="191" y1="70" x2="191" y2="92" stroke-width="3"/>
+          <line x1="20" y1="98" x2="186" y2="98" stroke-width="1"/>
+          <text x="88" y="104" font-size="11" font-family="Arial" stroke="none" fill="#111">6 m</text>
+          <text x="164" y="24" font-size="11" font-family="Arial" stroke="none" fill="#111">50 × 50 cm, a 1,5 m</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> cartón de 50 × 50 cm colgado a 1,5 m del suelo. Se lanza la pelota pequeña por encima del hombro desde 6 m.</p>
+        <p class="consigna">«Lance por encima del hombro y trate de dar en el cartón. Tiene seis tiros.»</p>
+        <p><b>Aciertos:</b> <span style="letter-spacing:3px">□ □ □ □ □ □</span> &nbsp; Total: ______ de 6</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>5 o 6 aciertos.</li>
+          <li><span class="c"></span><span class="pt">1</span>3 o 4 aciertos.</li>
+          <li><span class="c"></span><span class="pt">0</span>2 aciertos o menos.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- B2 -->
+  <article class="prueba">
+    <header><span class="cod">B2</span><h3>Atrapar con las dos manos</h3><span class="intentos">6 intentos</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="10" y1="92" x2="230" y2="92"/>
+          <!-- lanzador -->
+          <circle cx="30" cy="40" r="7"/>
+          <line x1="30" y1="47" x2="30" y2="68"/>
+          <line x1="30" y1="68" x2="22" y2="92"/>
+          <line x1="30" y1="68" x2="38" y2="92"/>
+          <line x1="30" y1="52" x2="20" y2="60"/>
+          <line x1="30" y1="52" x2="42" y2="44"/>
+          <!-- trayectoria recta -->
+          <path d="M50 44 Q120 26 182 48" stroke-dasharray="5 4"/>
+          <circle cx="118" cy="32" r="7"/>
+          <!-- receptor -->
+          <circle cx="206" cy="40" r="7"/>
+          <line x1="206" y1="47" x2="206" y2="68"/>
+          <line x1="206" y1="68" x2="198" y2="92"/>
+          <line x1="206" y1="68" x2="214" y2="92"/>
+          <line x1="206" y1="52" x2="192" y2="48"/>
+          <line x1="206" y1="52" x2="220" y2="48"/>
+          <text x="96" y="104" font-size="11" font-family="Arial" stroke="none" fill="#111">5 m · a la altura del pecho</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> la maestra o un compañero lanza la pelota de goma desde 5 m, directo al pecho, sin rebote. Se atrapa solo con las manos, sin apoyarla en el cuerpo.</p>
+        <p class="consigna">«Atrape la pelota solo con las manos, sin pegarla al pecho.»</p>
+        <p><b>Atrapadas:</b> <span style="letter-spacing:3px">□ □ □ □ □ □</span> &nbsp; Total: ______ de 6</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>5 o 6 atrapadas limpias.</li>
+          <li><span class="c"></span><span class="pt">1</span>3 o 4 atrapadas.</li>
+          <li><span class="c"></span><span class="pt">0</span>2 o menos, o necesita apoyar la pelota en el cuerpo casi siempre.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- B3 -->
+  <article class="prueba">
+    <header><span class="cod">B3</span><h3>Botar la pelota caminando</h3><span class="intentos">2 intentos</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="12" y1="92" x2="228" y2="92"/>
+          <line x1="20" y1="82" x2="20" y2="98" stroke-width="3"/>
+          <line x1="220" y1="82" x2="220" y2="98" stroke-width="3"/>
+          <circle cx="52" cy="34" r="7"/>
+          <line x1="52" y1="41" x2="52" y2="62"/>
+          <line x1="52" y1="62" x2="44" y2="84"/>
+          <line x1="52" y1="62" x2="62" y2="84"/>
+          <line x1="52" y1="46" x2="40" y2="52"/>
+          <line x1="52" y1="46" x2="66" y2="58"/>
+          <path d="M70 62 Q84 92 98 66 Q112 92 126 66 Q140 92 154 66" stroke-dasharray="4 4"/>
+          <circle cx="70" cy="62" r="6" fill="#fff"/>
+          <circle cx="126" cy="66" r="6" fill="#fff"/>
+          <circle cx="182" cy="66" r="6" fill="#fff"/>
+          <path d="M160 66 Q168 92 178 68" stroke-dasharray="4 4"/>
+          <text x="96" y="104" font-size="11" font-family="Arial" stroke="none" fill="#111">10 m caminando rápido</text>
+          <text x="30" y="20" font-size="11" font-family="Arial" stroke="none" fill="#111">una sola mano</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> recorrer 10 m caminando rápido mientras se bota la pelota de básquet con una sola mano, sin agarrarla.</p>
+        <p class="consigna">«Camine rápido hasta la otra raya botando la pelota con una sola mano, sin agarrarla.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Recorre los 10 m con control en los dos intentos.</li>
+          <li><span class="c"></span><span class="pt">1</span>Recorre al menos la mitad, o pierde la pelota una vez y la recupera.</li>
+          <li><span class="c"></span><span class="pt">0</span>Pierde el control más de una vez, o no logra botar y caminar a la vez.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- B4 -->
+  <article class="prueba">
+    <header><span class="cod">B4</span><h3>Conducir la pelota con el pie</h3><span class="intentos">2 intentos</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <line x1="16" y1="34" x2="16" y2="88" stroke-width="3"/>
+          <path d="M22 62 Q54 30 82 62 Q110 94 138 62 Q166 30 194 62 Q210 78 220 68" stroke-dasharray="5 4"/>
+          <g fill="#fff">
+            <path d="M52 74 L58 54 L64 74 Z"/><path d="M104 74 L110 54 L116 74 Z"/>
+            <path d="M156 74 L162 54 L168 74 Z"/><path d="M188 74 L194 54 L200 74 Z"/>
+          </g>
+          <circle cx="28" cy="70" r="7" fill="#fff"/>
+          <path d="M214 62 L221 68 L214 74"/>
+          <text x="20" y="26" font-size="11" font-family="Arial" stroke="none" fill="#111">salida</text>
+          <text x="88" y="100" font-size="11" font-family="Arial" stroke="none" fill="#111">4 conos a 2 m · ida y vuelta</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> los mismos 4 conos separados 2 m. Se conduce la pelota de fútbol en zigzag, ida y vuelta, con cualquier pie.</p>
+        <p class="consigna">«Lleve la pelota con el pie esquivando los conos, gire al final y vuelva.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Completa ida y vuelta con la pelota bajo control, sin derribar conos.</li>
+          <li><span class="c"></span><span class="pt">1</span>Completa el recorrido pero pierde la pelota una vez o derriba un cono.</li>
+          <li><span class="c"></span><span class="pt">0</span>No completa el recorrido, o pierde la pelota dos o más veces.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <div class="escritura">
+    <h3>Lo que se vio en la cancha</h3>
+    <div class="reng"></div>
+    <div class="reng"></div>
+    <p style="margin:1.5mm 0 0;font-size:7.6pt;color:#555">
+      Escribir hechos observables («se detiene antes de girar», «bota mirando la pelota»), no juicios sobre la persona.
+    </p>
+  </div>
+
+</div>
+
+<!-- ================= HOJA 3 ================= -->
+<div class="hoja salto">
+
+  <div class="marca">
+    <div style="display:flex;align-items:center;gap:3mm">
+      <span class="rayo">⚡</span>
+      <div>
+        <h1>Bloque C · Motricidad fina</h1>
+        <p>Motricidad fina y visomotricidad · En mesa · 3 tareas · 0 a 6 puntos</p>
+      </div>
+    </div>
+    <div class="sello">
+      Estudiante: ______________________<br>
+      6.º ____ · Fecha: ____________<br>
+      Hoja 4 de 8
+    </div>
+  </div>
+
+  <div class="bloque-tit">
+    <h2>Bloque C · Motricidad fina y visomotricidad</h2>
+    <em>En mesa · 3 tareas · 0 a 6 puntos</em>
+  </div>
+
+  <!-- C1 -->
+  <article class="prueba">
+    <header><span class="cod">C1</span><h3>Precisión manual: pasar el cordón</h3><span class="intentos">1 intento · 60 segundos</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <rect x="30" y="30" width="180" height="46" rx="4" fill="#fff"/>
+          <circle cx="60" cy="53" r="5" fill="#fff"/>
+          <circle cx="96" cy="53" r="5" fill="#fff"/>
+          <circle cx="132" cy="53" r="5" fill="#fff"/>
+          <circle cx="168" cy="53" r="5" fill="#fff"/>
+          <circle cx="196" cy="53" r="5" fill="#fff"/>
+          <path d="M44 66 Q60 40 96 66 Q132 40 168 66 Q186 44 200 40" stroke-width="2.2"/>
+          <text x="44" y="22" font-size="11" font-family="Arial" stroke="none" fill="#111">5 orificios · alternando arriba y abajo</text>
+          <text x="30" y="94" font-size="11" font-family="Arial" stroke="none" fill="#111">cordón de 60 cm</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> tarjeta de cartón con 5 orificios en línea. Se pasa el cordón por todos, alternando: por arriba, por abajo, por arriba…</p>
+        <p class="consigna">«Pase el cordón por los cinco huecos, uno por arriba y el siguiente por abajo, hasta terminar.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Los 5 orificios en el orden pedido, dentro del minuto.</li>
+          <li><span class="c"></span><span class="pt">1</span>3 o 4 orificios, o los 5 fuera de tiempo o sin respetar la alternancia.</li>
+          <li><span class="c"></span><span class="pt">0</span>2 orificios o menos.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- C2 -->
+  <article class="prueba">
+    <header><span class="cod">C2</span><h3>Coordinación de las dos manos: doblar</h3><span class="intentos">1 intento</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <rect x="18" y="24" width="64" height="60" fill="#fff"/>
+          <line x1="50" y1="24" x2="50" y2="84" stroke-dasharray="4 4"/>
+          <path d="M92 54 L118 54" /><path d="M112 48 L119 54 L112 60"/>
+          <rect x="128" y="24" width="44" height="60" fill="#fff"/>
+          <line x1="128" y1="54" x2="172" y2="54" stroke-dasharray="4 4"/>
+          <path d="M182 54 L206 54"/><path d="M200 48 L207 54 L200 60"/>
+          <rect x="212" y="38" width="22" height="32" fill="#fff"/>
+          <text x="18" y="98" font-size="11" font-family="Arial" stroke="none" fill="#111">hoja entera</text>
+          <text x="180" y="98" font-size="11" font-family="Arial" stroke="none" fill="#111">en cuatro</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> una hoja tamaño carta sobre la mesa. Se dobla por la mitad, se marca el doblez, y se vuelve a doblar por la mitad.</p>
+        <p class="consigna">«Doble la hoja por la mitad haciendo coincidir los bordes, marque el doblez y dóblela otra vez.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Los bordes coinciden en los dos dobleces (diferencia menor al ancho de un dedo).</li>
+          <li><span class="c"></span><span class="pt">1</span>Los bordes coinciden en un solo doblez.</li>
+          <li><span class="c"></span><span class="pt">0</span>No coinciden en ninguno, o no sostiene la hoja mientras dobla.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- C3 -->
+  <article class="prueba">
+    <header><span class="cod">C3</span><h3>Control del trazo dentro del carril</h3><span class="intentos">1 intento</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <path d="M20 34 Q70 -2 118 34 Q166 70 218 30"/>
+          <path d="M20 56 Q70 20 118 56 Q166 92 218 52"/>
+          <path d="M20 45 Q70 9 118 45 Q166 81 218 41" stroke-dasharray="3 4" stroke-width="1.6"/>
+          <line x1="20" y1="34" x2="20" y2="56" stroke-width="3"/>
+          <line x1="218" y1="30" x2="218" y2="52" stroke-width="3"/>
+          <text x="20" y="82" font-size="11" font-family="Arial" stroke="none" fill="#111">carril de 1 cm de ancho · sin levantar el lápiz</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> hoja con un carril curvo de 1 cm de ancho impreso (ver hoja 4). Se traza con lápiz una línea continua por dentro.</p>
+        <p class="consigna">«Trace una línea por dentro del camino, de principio a fin, sin levantar el lápiz y sin salirse.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>No se sale, o se sale una sola vez.</li>
+          <li><span class="c"></span><span class="pt">1</span>Se sale dos o tres veces.</li>
+          <li><span class="c"></span><span class="pt">0</span>Se sale cuatro veces o más, o levanta el lápiz repetidamente.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<!-- ================= HOJA 5 · BLOQUE D ================= -->
+<div class="hoja salto">
+
+  <div class="marca">
+    <div style="display:flex;align-items:center;gap:3mm">
+      <span class="rayo">⚡</span>
+      <div>
+        <h1>Bloque D · Espacio, lateralidad y ritmo</h1>
+        <p>Consignas verbales · En el aula · Dos o tres minutos por estudiante</p>
+      </div>
+    </div>
+    <div class="sello">
+      Estudiante: ______________________<br>
+      6.º ____ · Fecha: ____________<br>
+      Hoja 5 de 8
+    </div>
+  </div>
+
+  <div class="bloque-tit">
+    <h2>Bloque D · Espacio, lateralidad y ritmo</h2>
+    <em>Consignas verbales · 3 tareas · 0 a 6 puntos</em>
+  </div>
+
+  <!-- D1 -->
+  <article class="prueba">
+    <header><span class="cod">D1</span><h3>Derecha e izquierda en la otra persona</h3><span class="intentos">4 consignas</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <circle cx="62" cy="32" r="10"/>
+          <line x1="62" y1="42" x2="62" y2="70"/>
+          <line x1="62" y1="70" x2="52" y2="94"/>
+          <line x1="62" y1="70" x2="72" y2="94"/>
+          <line x1="62" y1="50" x2="42" y2="58"/>
+          <line x1="62" y1="50" x2="86" y2="46"/>
+          <circle cx="178" cy="32" r="10"/>
+          <line x1="178" y1="42" x2="178" y2="70"/>
+          <line x1="178" y1="70" x2="168" y2="94"/>
+          <line x1="178" y1="70" x2="188" y2="94"/>
+          <line x1="178" y1="50" x2="154" y2="46"/>
+          <line x1="178" y1="50" x2="198" y2="58"/>
+          <path d="M90 46 L150 46" stroke-dasharray="5 4"/>
+          <path d="M144 41 L151 46 L144 51"/>
+          <text x="86" y="30" font-size="11" font-family="Arial" stroke="none" fill="#111">frente a frente</text>
+          <text x="88" y="66" font-size="11" font-family="Arial" stroke="none" fill="#111">cruzado</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> de pie, frente al estudiante, a un paso de distancia. Cuatro consignas, una por vez, sin corregir entre ellas:</p>
+        <p style="font-size:8.3pt">1. «Levante su mano derecha.» · 2. «Tóquese la oreja izquierda.» · 3. «Toque mi mano derecha.» · 4. «Señale mi pie izquierdo.»</p>
+        <p><b>Aciertos:</b> <span style="letter-spacing:3px">□ □ □ □</span> &nbsp; Total: ______ de 4</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Las 4 correctas.</li>
+          <li><span class="c"></span><span class="pt">1</span>2 o 3 correctas (en 6.º suele fallar solo lo cruzado, 3 y 4).</li>
+          <li><span class="c"></span><span class="pt">0</span>1 o ninguna correcta.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- D2 -->
+  <article class="prueba">
+    <header><span class="cod">D2</span><h3>Ubicar objetos en el espacio</h3><span class="intentos">4 consignas</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <!-- silla -->
+          <rect x="96" y="46" width="44" height="8" fill="#fff"/>
+          <line x1="100" y1="54" x2="100" y2="86"/>
+          <line x1="136" y1="54" x2="136" y2="86"/>
+          <line x1="136" y1="46" x2="136" y2="18"/>
+          <rect x="132" y="18" width="8" height="28" fill="#fff"/>
+          <!-- conos -->
+          <path d="M40 84 L48 60 L56 84 Z" fill="#fff"/>
+          <path d="M180 84 L188 60 L196 84 Z" fill="#fff"/>
+          <path d="M110 34 L116 16 L122 34 Z" fill="#fff"/>
+          <line x1="20" y1="90" x2="220" y2="90"/>
+          <text x="28" y="102" font-size="11" font-family="Arial" stroke="none" fill="#111">izquierda</text>
+          <text x="98" y="102" font-size="11" font-family="Arial" stroke="none" fill="#111">silla</text>
+          <text x="172" y="102" font-size="11" font-family="Arial" stroke="none" fill="#111">derecha</text>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> una silla y tres conos en el piso. Cuatro consignas, una por vez:</p>
+        <p style="font-size:8.3pt">1. «Ponga un cono a la derecha de la silla.» · 2. «Ponga un cono detrás de la silla.» · 3. «Ponga el tercer cono entre la silla y la pared.» · 4. «Siéntese en la silla y dígame de qué lado le queda la ventana.»</p>
+        <p><b>Aciertos:</b> <span style="letter-spacing:3px">□ □ □ □</span> &nbsp; Total: ______ de 4</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Las 4 correctas.</li>
+          <li><span class="c"></span><span class="pt">1</span>2 o 3 correctas.</li>
+          <li><span class="c"></span><span class="pt">0</span>1 o ninguna correcta.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- D3 -->
+  <article class="prueba">
+    <header><span class="cod">D3</span><h3>Reproducir un ritmo</h3><span class="intentos">2 secuencias</span></header>
+    <div class="cuerpo">
+      <div class="dibujo">
+        <svg viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg" stroke="#111" fill="none" stroke-width="2" stroke-linecap="round">
+          <text x="14" y="26" font-size="12" font-family="Arial" stroke="none" fill="#111">1.ª secuencia</text>
+          <g fill="#111"><circle cx="30" cy="46" r="7"/><circle cx="52" cy="46" r="7"/><circle cx="96" cy="46" r="7"/><circle cx="140" cy="46" r="7"/><circle cx="162" cy="46" r="7"/><circle cx="184" cy="46" r="7"/></g>
+          <line x1="72" y1="36" x2="72" y2="56" stroke-width="1.5"/>
+          <line x1="118" y1="36" x2="118" y2="56" stroke-width="1.5"/>
+          <text x="14" y="82" font-size="12" font-family="Arial" stroke="none" fill="#111">palmas, y después con pasos</text>
+          <path d="M196 46 L216 46" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
+      <div class="texto">
+        <p><b>Montaje:</b> la maestra marca con palmas una secuencia de 6 golpes con dos pausas (por ejemplo: dos palmas · una palma · tres palmas). El estudiante la repite con palmas y luego la reproduce caminando, un paso por golpe. Después, una segunda secuencia distinta.</p>
+        <p class="consigna">«Escuche y repita igual con las palmas. Ahora hágalo caminando, un paso por cada palmada.»</p>
+        <ul class="opciones">
+          <li><span class="c"></span><span class="pt">2</span>Reproduce las dos secuencias completas, con palmas y con pasos.</li>
+          <li><span class="c"></span><span class="pt">1</span>Reproduce una secuencia, o las dos solo con palmas y no con pasos.</li>
+          <li><span class="c"></span><span class="pt">0</span>No reproduce ninguna secuencia completa.</li>
+          <li class="no"><span class="c"></span><span class="pt">NO</span>No observado. Motivo:<span class="motivo"></span></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<!-- ================= HOJA 4 ================= -->
+<div class="hoja salto">
+
+  <div class="marca">
+    <div style="display:flex;align-items:center;gap:3mm">
+      <span class="rayo">⚡</span>
+      <div>
+        <h1>Resultado y lectura de la ficha</h1>
+        <p>Suma por bloque, qué sugiere cada resultado y qué se practica después</p>
+      </div>
+    </div>
+    <div class="sello">
+      Estudiante: ______________________<br>
+      6.º ____ · Fecha: ____________<br>
+      Hoja 6 de 8
+    </div>
+  </div>
+
+  <!-- SUMA -->
+  <table>
+    <tr>
+      <th>Bloque</th>
+      <th class="num">Tareas<br>observadas</th>
+      <th class="num">Puntaje<br>obtenido</th>
+      <th class="num">Posible</th>
+      <th>Referencia del bloque</th>
+    </tr>
+    <tr>
+      <td><b>A ·</b> Moverse uno mismo <span style="color:#555">(A1-A4)</span></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num">8</td>
+      <td>6 a 8 esperado en 6.º · 4 a 5 en desarrollo · 0 a 3 necesita apoyo</td>
+    </tr>
+    <tr>
+      <td><b>B ·</b> Mover objetos <span style="color:#555">(B1-B4)</span></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num">8</td>
+      <td>6 a 8 esperado en 6.º · 4 a 5 en desarrollo · 0 a 3 necesita apoyo</td>
+    </tr>
+    <tr>
+      <td><b>C ·</b> Motricidad fina <span style="color:#555">(C1-C3)</span></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num">6</td>
+      <td>5 a 6 esperado en 6.º · 3 a 4 en desarrollo · 0 a 2 necesita apoyo</td>
+    </tr>
+    <tr>
+      <td><b>D ·</b> Espacio, lateralidad y ritmo <span style="color:#555">(D1-D3)</span></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num">6</td>
+      <td>5 a 6 esperado en 6.º · 3 a 4 en desarrollo · 0 a 2 necesita apoyo</td>
+    </tr>
+    <tr class="total">
+      <td>TOTAL</td>
+      <td class="num"><div class="caja"></div> de 14</td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num">28</td>
+      <td>Con tareas no observadas, el total se lee sobre las efectivamente observadas.</td>
+    </tr>
+  </table>
+
+  <!-- INTERPRETACIÓN -->
+  <h3 style="font-size:9.5pt;text-transform:uppercase;letter-spacing:.4px;margin:4mm 0 2mm">Qué sugiere el puntaje total</h3>
+  <table class="interp">
+    <tr>
+      <td>21 a 28</td>
+      <td>Resuelve las tareas propuestas para su curso. <b>Qué sigue:</b> subir la exigencia dentro de la misma clase —más distancia, menos tiempo, pelota más chica— y darle tareas de apoyo a compañeros.</td>
+    </tr>
+    <tr>
+      <td>12 a 20</td>
+      <td>Resuelve una parte. <b>Qué sigue:</b> mirar en qué bloque están los ceros y los unos y elegir <b>dos</b> tareas para practicar en las próximas cuatro clases. No se trabajan las catorce a la vez.</td>
+    </tr>
+    <tr>
+      <td>0 a 11</td>
+      <td>La mayoría de las tareas todavía no se resuelven como se propusieron. <b>Qué sigue:</b> revisar primero si la consigna se entendió y si el material era el adecuado; volver a observar dos tareas con material más fácil antes de sacar conclusiones.</td>
+    </tr>
+  </table>
+
+  <p style="font-size:8.2pt;margin:2mm 0 0;color:#333">
+    <b>El perfil vale más que el total.</b> Un mismo total de 16 puntos significa cosas distintas si los ceros están en
+    el bloque B (coordinación con la pelota, se entrena rápido con más oportunidades de práctica) o en el bloque D
+    (orientación y ritmo, que aparece también al escribir y al ordenar el cuaderno). Por eso los cuatro bloques se
+    leen por separado y <b>no se promedian entre sí</b>.
+  </p>
+
+  <!-- QUÉ SE PRACTICA -->
+  <div class="escritura">
+    <h3>Dos tareas elegidas para practicar</h3>
+    <div class="rejilla" style="grid-template-columns:1fr 1fr;gap:3mm">
+      <div class="campo"><span>Tarea 1 (código y nombre)</span><div class="linea"></div></div>
+      <div class="campo"><span>Tarea 2 (código y nombre)</span><div class="linea"></div></div>
+      <div class="campo"><span>Qué se va a cambiar (distancia, tamaño, ayuda)</span><div class="linea"></div></div>
+      <div class="campo"><span>Qué se va a cambiar (distancia, tamaño, ayuda)</span><div class="linea"></div></div>
+      <div class="campo"><span>Fecha para volver a observar</span><div class="linea"></div></div>
+      <div class="campo"><span>Fecha para volver a observar</span><div class="linea"></div></div>
+    </div>
+  </div>
+
+  <!-- AVISO -->
+  <div class="aviso">
+    <h3>Qué es y qué no es esta ficha</h3>
+    <p><b>No es una nota.</b> Es una observación de inicio. No entra en la ponderación Ser 10 · Saber 45 · Hacer 40 ·
+      Autoevaluación 5 de la RM 0001/2026, y su puntaje no se convierte a escala numérica.</p>
+    <p><b>No es un diagnóstico.</b> Un desempeño motor no identifica autismo, TDAH ni dificultad de aprendizaje, y no
+      dice nada sobre la inteligencia del estudiante. Ante una preocupación que se repite, documentar ejemplos
+      concretos y conversar con la dirección y la familia para pedir orientación profesional.</p>
+    <p><b>Los cortes son propios de este instrumento.</b> No provienen de baremos poblacionales bolivianos: son umbrales
+      de trabajo pendientes de pilotaje. Comparar el puntaje de un estudiante contra el de otro curso, otra unidad
+      educativa u otra altura no tiene sustento.</p>
+    <p><b>Una tarea no realizada no es un cero.</b> Se marca «no observado» con el motivo. Si se cambió el material, la
+      distancia o la ayuda, se anota: un resultado obtenido en otras condiciones no se compara como si fuera el mismo.</p>
+  </div>
+
+  <div class="firmas">
+    <div>Maestra o maestro de Educación Física</div>
+    <div>Dirección</div>
+    <div>Madre, padre o tutora/tutor</div>
+  </div>
+
+  <p class="nota-pie">
+    PDCFast Bolivia · pdcfaster.com · Ficha de evaluación motriz inicial, 6.º de primaria · Versión 6P-1.0 ·
+    Instrumento educativo original, pendiente de revisión profesional y pilotaje.
+  </p>
+
+  <!-- CARRIL PARA C3 -->
+  <div style="break-before:page;page-break-before:always">
+    <h2 style="font-size:11pt;margin:0 0 2mm">Hoja del estudiante · Tarea C3</h2>
+    <p style="font-size:8.6pt;margin:0 0 4mm">
+      Nombre: ____________________________________________ &nbsp;&nbsp; 6.º ____ &nbsp;&nbsp; Fecha: ______________
+      <br><b>Consigna:</b> trace una línea por dentro del camino, de principio a fin, sin levantar el lápiz y sin salirse.
+    </p>
+    <svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto" stroke="#111" fill="none" stroke-width="2">
+      <path d="M40 90 Q160 10 280 90 Q400 170 520 70 Q610 -5 660 60"/>
+      <path d="M40 128 Q160 48 280 128 Q400 208 520 108 Q610 33 660 98"/>
+      <line x1="40" y1="90" x2="40" y2="128" stroke-width="4"/>
+      <line x1="660" y1="60" x2="660" y2="98" stroke-width="4"/>
+      <text x="46" y="150" font-size="15" font-family="Arial" stroke="none" fill="#111">inicio</text>
+      <text x="612" y="122" font-size="15" font-family="Arial" stroke="none" fill="#111">fin</text>
+      <path d="M40 220 Q160 150 280 226 Q400 300 520 206 Q610 138 660 196"/>
+      <path d="M40 258 Q160 188 280 264 Q400 338 520 244 Q610 176 660 234"/>
+      <line x1="40" y1="220" x2="40" y2="258" stroke-width="4"/>
+      <line x1="660" y1="196" x2="660" y2="234" stroke-width="4"/>
+      <text x="46" y="282" font-size="15" font-family="Arial" stroke="none" fill="#111">segundo intento, solo si se pidió repetir</text>
+    </svg>
+  </div>
+
+</div>
+
+<!-- ================= HOJA 8 · REGISTRO COMPACTO ================= -->
+<div class="hoja salto">
+  <style>
+    .reg th, .reg td { padding: .7mm 1.4mm; font-size: 8.1pt; }
+    .reg .mk { width: 8mm; text-align: center; }
+    .reg .mk .c { margin: 0; }
+  </style>
+
+  <div class="marca">
+    <div style="display:flex;align-items:center;gap:3mm">
+      <span class="rayo">⚡</span>
+      <div>
+        <h1>Hoja de registro · una por estudiante</h1>
+        <p>Las hojas 1 a 7 se imprimen <b>una sola vez</b> y sirven de guía; esta se imprime para cada estudiante</p>
+      </div>
+    </div>
+    <div class="sello">
+      PDCFast Bolivia<br>
+      Versión 6P-1.0<br>
+      Hoja 8 de 8
+    </div>
+  </div>
+
+  <div class="datos">
+    <div class="rejilla">
+      <div class="campo ancho2"><span>Apellidos y nombres</span><div class="linea"></div></div>
+      <div class="campo"><span>Curso y paralelo</span><div class="linea"></div></div>
+      <div class="campo"><span>Fecha</span><div class="linea"></div></div>
+      <div class="campo ancho2"><span>Maestra o maestro</span><div class="linea"></div></div>
+      <div class="campo ancho2 opts"><span>Condiciones</span>
+        <label><span class="c"></span>Cancha</label>
+        <label><span class="c"></span>Patio</label>
+        <label><span class="c"></span>Aula</label>
+        <label><span class="c"></span>Ropa deportiva</label>
+        <label><span class="c"></span>Usa apoyos</label>
+      </div>
+    </div>
+  </div>
+
+  <table class="reg">
+    <tr>
+      <th style="text-align:center">Cód.</th>
+      <th>Tarea</th>
+      <th>Criterio de 2 puntos</th>
+      <th style="text-align:center">Aciertos</th>
+      <th class="mk">2</th><th class="mk">1</th><th class="mk">0</th><th class="mk">NO</th>
+    </tr>
+      <tr style="border-top:2px solid #111">
+        <td style="font-weight:700;text-align:center">A1</td>
+        <td>Equilibrio dinámico con carga</td>
+        <td style="color:#444;font-size:7.6pt">4 m en la línea con la pelota, sin pisar fuera</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">A2</td>
+        <td>Salto horizontal y freno</td>
+        <td style="color:#444;font-size:7.6pt">Pasa 1,20 m y se sostiene 3 s</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">A3</td>
+        <td>Carrera en slalom, ida y vuelta</td>
+        <td style="color:#444;font-size:7.6pt">Sin derribar ni saltear conos</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">A4</td>
+        <td>Giro sobre el eje y continuidad</td>
+        <td style="color:#444;font-size:7.6pt">Gira 360° y sigue corriendo</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr style="border-top:2px solid #111">
+        <td style="font-weight:700;text-align:center">B1</td>
+        <td>Lanzar a blanco vertical, 6 m</td>
+        <td style="color:#444;font-size:7.6pt">5 o 6 aciertos</td>
+        <td style="text-align:center;font-size:7.6pt">___ de 6</td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">B2</td>
+        <td>Atrapar con las dos manos, 5 m</td>
+        <td style="color:#444;font-size:7.6pt">5 o 6 atrapadas</td>
+        <td style="text-align:center;font-size:7.6pt">___ de 6</td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">B3</td>
+        <td>Botar caminando, 10 m</td>
+        <td style="color:#444;font-size:7.6pt">Recorre 10 m con control</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">B4</td>
+        <td>Conducir con el pie en slalom</td>
+        <td style="color:#444;font-size:7.6pt">Ida y vuelta con control</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr style="border-top:2px solid #111">
+        <td style="font-weight:700;text-align:center">C1</td>
+        <td>Pasar el cordón por 5 orificios</td>
+        <td style="color:#444;font-size:7.6pt">Los 5 en orden, en 60 s</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">C2</td>
+        <td>Doblar la hoja en cuatro</td>
+        <td style="color:#444;font-size:7.6pt">Bordes coinciden en los dos dobleces</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">C3</td>
+        <td>Trazo dentro del carril</td>
+        <td style="color:#444;font-size:7.6pt">Se sale una vez o ninguna</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr style="border-top:2px solid #111">
+        <td style="font-weight:700;text-align:center">D1</td>
+        <td>Derecha-izquierda en el otro</td>
+        <td style="color:#444;font-size:7.6pt">Las 4 consignas correctas</td>
+        <td style="text-align:center;font-size:7.6pt">___ de 4</td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">D2</td>
+        <td>Ubicar objetos en el espacio</td>
+        <td style="color:#444;font-size:7.6pt">Las 4 consignas correctas</td>
+        <td style="text-align:center;font-size:7.6pt">___ de 4</td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+      <tr>
+        <td style="font-weight:700;text-align:center">D3</td>
+        <td>Reproducir un ritmo</td>
+        <td style="color:#444;font-size:7.6pt">2 secuencias, con palmas y con pasos</td>
+        <td style="text-align:center;font-size:7.6pt"></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+        <td class="mk"><span class="c"></span></td>
+      </tr>
+  </table>
+
+  <table style="margin-top:2.5mm">
+    <tr>
+      <th>Bloque</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">D</th><th class="num">TOTAL</th>
+      <th>Referencia</th>
+    </tr>
+    <tr>
+      <td>Puntaje obtenido</td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num"><div class="caja"></div></td>
+      <td class="num"><div class="caja"></div></td>
+      <td style="font-size:7.9pt">A y B: 6-8 esperado · 4-5 en desarrollo · 0-3 apoyo<br>C y D: 5-6 esperado · 3-4 en desarrollo · 0-2 apoyo</td>
+    </tr>
+    <tr>
+      <td>Puntaje posible <span style="color:#555">(descontando «no observado»)</span></td>
+      <td class="num">8</td><td class="num">8</td><td class="num">6</td><td class="num">6</td><td class="num">28</td>
+      <td style="font-size:7.9pt">Total: 21-28 resuelve lo de su curso · 12-20 resuelve una parte · 0-11 revisar consigna y material</td>
+    </tr>
+  </table>
+
+  <div class="escritura">
+    <h3>Dos tareas para practicar y cuándo se vuelve a observar</h3>
+    <div class="rejilla" style="grid-template-columns:1fr 1fr;gap:3mm">
+      <div class="campo"><span>Tarea 1 · qué se cambia (distancia, tamaño, ayuda)</span><div class="linea"></div></div>
+      <div class="campo"><span>Tarea 2 · qué se cambia (distancia, tamaño, ayuda)</span><div class="linea"></div></div>
+      <div class="campo"><span>Fecha para volver a observar</span><div class="linea"></div></div>
+      <div class="campo"><span>Fecha para volver a observar</span><div class="linea"></div></div>
+    </div>
+    <div class="reng" style="margin-top:1.5mm"></div>
+    <div class="reng"></div>
+  </div>
+
+  <p style="font-size:7.6pt;color:#444;margin-top:2mm;border-top:1px solid #111;padding-top:1.5mm">
+    <b>No es una nota</b> y no se convierte a escala numérica (RM 0001/2026). <b>No es un diagnóstico.</b>
+    Una tarea no realizada se marca «NO» con el motivo al reverso y <b>no vale cero</b>: se descuenta del puntaje posible.
+    Los cortes son propios de este instrumento y están pendientes de pilotaje; no son baremos bolivianos.
+  </p>
+</div>
+
+</body>
+</html>
