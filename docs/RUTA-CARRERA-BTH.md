@@ -128,7 +128,14 @@ tema, cada semana recibe un tema distinto y, como los cuatro tipos se ordenan
 igual, la Práctica y la Valoración de esa semana hablan **del mismo tema**.
 Requisito: insertarlos **agrupados por tema y en el mismo orden** en los cuatro
 tipos, porque PostgREST devuelve sin `ORDER BY` y el orden que llega es el de
-inserción. Contaduría se quedó con cuatro por módulo; conviene revisarla. Los transversales —Primeros auxilios,
+inserción. Contaduría se quedó con cuatro por módulo y **se corrigió el 12-09-2026**: además
+de la repetición, 17 de sus 36 módulos no tenían NINGÚN momento propio y tres
+trimestres enteros —4°·T1, 5°·T1 y 6°·T1— se armaban con los del área.
+
+⚠️ **Un solo momento propio es PEOR que ninguno.** `poolsDe` prefiere el del
+módulo: con uno, esas semanas repiten siempre el mismo texto; sin ninguno, caen
+a los del área, que son seis o siete y al menos rotan. Si a un módulo se le
+escribe un momento propio, hay que escribirle varios. Los transversales —Primeros auxilios,
 Números reales, Inglés comercial, Estadística— se dejan con los del área: para
 ellos son apropiados, no son contenido de la especialidad.
 
