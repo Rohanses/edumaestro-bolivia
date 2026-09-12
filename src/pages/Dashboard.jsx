@@ -126,16 +126,16 @@ function TarjetaAccion({ to, titulo, descripcion, icono, destacada = false, ...r
 }
 
 export default function Dashboard() {
-  const { profile } = useAuth()
+  const { user, profile, identidad } = useAuth()
   const { pdcs, loading, fetchPDCs } = usePDC()
 
   useEffect(() => {
-    fetchPDCs({ limit: 6 })
-  }, [fetchPDCs])
+    fetchPDCs({ limit: 6, userId: user?.id })
+  }, [fetchPDCs, user?.id])
 
   const ilimitado = esIlimitado(profile)
   const creditos = creditosDe(profile)
-  const nombre = profile?.nombre_completo?.split(' ')[0] || 'docente'
+  const nombre = identidad?.nombre_completo?.split(' ')[0] || 'docente'
 
   return (
     <div className="space-y-5">
@@ -148,16 +148,16 @@ export default function Dashboard() {
       <header className="flex items-center gap-3">
         <Link to="/perfil" title="Mi perfil" className="shrink-0">
           <Avatar
-            url={profile?.avatar_url}
-            nombre={profile?.nombre_completo}
-            email={profile?.email}
+            url={identidad?.avatar_url}
+            nombre={identidad?.nombre_completo}
+            email={identidad?.email}
             size={52}
           />
         </Link>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-semibold text-slate-900">Hola, {nombre} 👋</h1>
           <p className="truncate text-sm text-slate-500">
-            {profile?.unidad_educativa || 'Este es tu espacio de trabajo'}
+            {identidad?.unidad_educativa || 'Este es tu espacio de trabajo'}
           </p>
         </div>
         <Link to="/suscripcion" title="Mis créditos" className="shrink-0">

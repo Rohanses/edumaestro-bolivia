@@ -18,6 +18,13 @@ export default function SaldoCreditos({ profile, className = '' }) {
   const creditos = creditosDe(profile)
   const { abrirRecarga } = useRecarga()
 
+  // SIN PERFIL NO SE PINTA NINGÚN NÚMERO. `creditosDe(null)` devuelve 0, así
+  // que mientras el perfil no llega —y sin señal no llega nunca— la cabecera le
+  // decía «⚡0» en rojo a quien tiene veinte créditos, y lo empujaba a recargar
+  // algo que ya tenía pagado. Un saldo que no sabemos no se muestra. (Va debajo
+  // de los hooks: React exige que se llamen siempre en el mismo orden.)
+  if (!profile) return null
+
   // «Pocos» son dos: alcanzan para un PDC de una o dos materias, pero no para
   // el siguiente. Es el momento de avisar, no cuando ya no queda nada.
   const nivel = ilimitado ? 'ok' : creditos === 0 ? 'cero' : creditos <= 2 ? 'poco' : 'ok'

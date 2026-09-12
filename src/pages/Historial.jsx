@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePDC } from '../hooks/usePDC.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { AREAS_POR_NIVEL, NIVELES, TRIMESTRES } from '../constants/sep.js'
 import { CAMPOS_MODULAR } from '../constants/modular.js'
 import { AREAS_GUARDADAS_ESPECIAL } from '../constants/especial.js'
@@ -62,6 +63,7 @@ function AccionBtn({ etiqueta, onClick, tono = 'primary', cargando = false, chil
 }
 
 export default function Historial() {
+  const { user } = useAuth()
   const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
   const navigate = useNavigate()
   const { toast } = useToast()
@@ -177,8 +179,8 @@ export default function Historial() {
   }
 
   useEffect(() => {
-    fetchPDCs()
-  }, [fetchPDCs])
+    fetchPDCs({ userId: user?.id })
+  }, [fetchPDCs, user?.id])
 
   // Un PDC puede cubrir varias áreas (el maestro de aula que además dicta
   // Educación Física, por ejemplo). La columna `area` guarda sólo la primera
@@ -199,6 +201,16 @@ export default function Historial() {
       </span>
     )
   }
+
+  // `_local` lo pone `respaldoLocal.leerPDCs()`: la lista vino del respaldo.
+  const deRespaldo = pdcs.length > 0 && pdcs.every((p) => p._local)
+  const guardadoEn =
+    deRespaldo && pdcs[0]._guardadoEn
+      ? new Date(pdcs[0]._guardadoEn).toLocaleDateString('es-BO', {
+          day: 'numeric',
+          month: 'long',
+        })
+      : null
 
   const filtrados = useMemo(
     () =>
@@ -336,6 +348,17 @@ export default function Historial() {
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-semibold text-slate-900">Historial de PDCs</h1>
+
+      {/* Lo que se está viendo salió del respaldo del equipo, no del servidor.
+          Se dice para que nadie crea que perdió un PDC que guardó en otro lado:
+          descargar funciona igual, y no vuelve a cobrar créditos. */}
+      {deRespaldo && (
+        <Card className="border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <strong className="font-semibold">Sin conexión.</strong> Estos son los PDC guardados en
+          este equipo{guardadoEn ? ` el ${guardadoEn}` : ''}. Puedes descargarlos en Word; si
+          creaste alguno desde otro equipo, aparecerá cuando vuelva la señal.
+        </Card>
+      )}
 
       {/* Filtros */}
       <div className="grid grid-cols-3 gap-3">
