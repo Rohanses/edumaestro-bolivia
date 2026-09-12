@@ -1,21 +1,50 @@
 import { useCallback, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { guardarPDCs, leerPDCs } from '../lib/respaldoLocal.js'
 
 export function usePDC() {
   const [pdcs, setPdcs] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
-  const fetchPDCs = useCallback(async ({ limit } = {}) => {
+  /**
+   * Trae el historial y lo deja guardado en el equipo del maestro.
+   *
+   * POR QUÉ IMPORTA: `descargarPDCGuardado()` arma el .docx entero en el
+   * navegador y volver a descargar no cobra créditos (el cobro está en el
+   * trigger de INSERT). Con esto, el maestro sin señal todavía puede sacar el
+   * PDC que tiene que entregar firmado.
+   */
+  const fetchPDCs = useCallback(async ({ limit, userId } = {}) => {
     setLoading(true)
     setError(null)
     let query = supabase.from('pdcs').select('*').order('created_at', { ascending: false })
     if (limit) query = query.limit(limit)
-    const { data, error: err } = await query
-    if (err) setError(err)
-    else setPdcs(data ?? [])
+
+    let data = null
+    let err = null
+    try {
+      ;({ data, error: err } = await query)
+    } catch (e) {
+      err = e // sin red, supabase-js puede lanzar en vez de devolver error
+    }
+
+    if (!err && data) {
+      setPdcs(data)
+      // `reemplazar` sólo con la lista completa: con `limit` se barrería el
+      // resto del historial del respaldo.
+      guardarPDCs(userId, data, { reemplazar: !limit }).catch(() => {})
+      setLoading(false)
+      return data
+    }
+
+    // No llegó. Antes esto dejaba la pantalla vacía con un error; ahora se
+    // muestra lo guardado y la vista avisa de que es el respaldo.
+    const guardados = await leerPDCs(userId).catch(() => [])
+    if (guardados.length > 0) setPdcs(guardados)
+    else setError(err)
     setLoading(false)
-    return data ?? []
+    return guardados
   }, [])
 
   const savePDC = useCallback(async (pdc) => {

@@ -9,21 +9,44 @@ import {
 } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { LEGAL } from '../constants/legal.js'
+import { guardarPerfil, leerPerfil, olvidarTodo } from '../lib/respaldoLocal.js'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
+  // Quién es el maestro cuando no hay señal. VA APARTE de `profile` a
+  // propósito: mezclarlos haría que el saldo, el plan y el tour de bienvenida
+  // decidieran con un perfil al que le faltan campos. Esto sólo se pinta.
+  const [perfilLocal, setPerfilLocal] = useState(null)
   const [loading, setLoading] = useState(true)
 
   const fetchProfile = useCallback(async (userId) => {
     if (!userId) {
       setProfile(null)
+      setPerfilLocal(null)
       return null
     }
-    const { data } = await supabase.from('users').select('*').eq('id', userId).single()
+    let data = null
+    try {
+      ;({ data } = await supabase.from('users').select('*').eq('id', userId).single())
+    } catch {
+      data = null // sin red, supabase-js puede lanzar en vez de devolver error
+    }
     setProfile(data ?? null)
+    if (data) {
+      // Se guarda la identidad para la próxima vez que abra sin señal. No se
+      // espera: que el respaldo tarde no puede retrasar la pantalla.
+      guardarPerfil(userId, data).catch(() => {})
+      setPerfilLocal(null)
+    } else {
+      // No llegó el perfil (casi siempre, no hay señal). Recuperamos quién es
+      // para que la cabecera no lo trate como un desconocido.
+      leerPerfil(userId)
+        .then(setPerfilLocal)
+        .catch(() => {})
+    }
     return data
   }, [])
 
@@ -133,17 +156,24 @@ export function AuthProvider({ children }) {
     if (error) throw error
   }, [])
 
+  // Al cerrar sesión se borra el respaldo de esta cuenta. En la sala de
+  // profesores o el cibercafé, lo que queda en el equipo después de irse tiene
+  // que ser nada: es lo que hace que guardar en local sea aceptable.
   const signOut = useCallback(async () => {
+    await olvidarTodo(user?.id)
+    setPerfilLocal(null)
     await supabase.auth.signOut()
-  }, [])
+  }, [user?.id])
 
   // Elimina la cuenta del usuario y todos sus datos (RPC SECURITY DEFINER que
   // borra de auth.users; cascada a users/pdcs/comprobantes). Luego cierra sesión.
   const eliminarCuenta = useCallback(async () => {
     const { error } = await supabase.rpc('eliminar_mi_cuenta')
     if (error) throw error
+    await olvidarTodo(user?.id)
+    setPerfilLocal(null)
     await supabase.auth.signOut()
-  }, [])
+  }, [user?.id])
 
   // Confirmación de correo por código OTP (la plantilla "Confirm signup" debe usar {{ .Token }})
   const verifySignupCode = useCallback(async (email, token) => {
@@ -167,6 +197,10 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       profile,
+      perfilLocal,
+      // Para PINTAR quién es: el del servidor si llegó, si no el guardado.
+      // Nunca para decidir por saldo ni por plan.
+      identidad: profile ?? perfilLocal,
       loading,
       signIn,
       signUp,
@@ -182,6 +216,7 @@ export function AuthProvider({ children }) {
     [
       user,
       profile,
+      perfilLocal,
       loading,
       signIn,
       signUp,

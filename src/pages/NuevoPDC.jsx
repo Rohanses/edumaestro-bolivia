@@ -230,8 +230,8 @@ export default function NuevoPDC() {
 
   // Historial del docente: se usa para autosugerir el N° de PDC.
   useEffect(() => {
-    fetchPDCs()
-  }, [fetchPDCs])
+    fetchPDCs({ userId: user?.id })
+  }, [fetchPDCs, user?.id])
 
   // PDCs previos del mismo nivel·grado·trimestre (el grado guardado puede
   // incluir paralelo: "1° A" → startsWith).

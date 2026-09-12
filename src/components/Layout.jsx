@@ -7,6 +7,7 @@ import { Avatar } from './FotoPerfil.jsx'
 import LegalFooter from './LegalFooter.jsx'
 import BotonesFlotantes from './BotonesFlotantes.jsx'
 import SaldoCreditos from './SaldoCreditos.jsx'
+import AvisoSinConexion from './AvisoSinConexion.jsx'
 import AvisoSaldoAgotado from './AvisoSaldoAgotado.jsx'
 import RecargaProvider from './RecargaProvider.jsx'
 import AyudaProvider from './AyudaProvider.jsx'
@@ -181,7 +182,10 @@ function ItemNav({ item, vertical, onNavegar }) {
 }
 
 export default function Layout() {
-  const { profile } = useAuth()
+  // `identidad` es el perfil del servidor, o el guardado en el equipo cuando no
+  // hay señal. Sólo para PINTAR quién es: el saldo sigue mirando `profile`, que
+  // es lo único que sabe de verdad cuánto tiene.
+  const { profile, identidad } = useAuth()
   const [masAbierto, setMasAbierto] = useState(false)
   const items = profile?.rol === 'admin' ? [...ITEMS_ADMIN, ...ITEMS, ADMIN_ITEM] : ITEMS
   // Móvil: 4 accesos principales en la barra + el resto dentro de «Más».
@@ -207,13 +211,13 @@ export default function Layout() {
         <div className="px-1.5 pt-4 border-t border-border">
           <Link to="/perfil" className="flex items-center gap-2" title="Mi perfil">
             <Avatar
-              url={profile?.avatar_url}
-              nombre={profile?.nombre_completo}
-              email={profile?.email}
+              url={identidad?.avatar_url}
+              nombre={identidad?.nombre_completo}
+              email={identidad?.email}
               size={34}
             />
             <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">
-              {profile?.nombre_completo || 'Docente'}
+              {identidad?.nombre_completo || 'Docente'}
             </p>
           </Link>
           <SaldoCreditos profile={profile} className="mt-1" />
@@ -222,6 +226,7 @@ export default function Layout() {
 
       {/* Contenido */}
       <main className="flex-1 pb-20 md:pb-8">
+        <AvisoSinConexion />
         {/* En móvil la barra lateral no existe (`hidden md:flex`), así que el
             saldo no se veía en ninguna parte y el maestro sólo se enteraba al
             chocar con el muro. Esta tira lo pone siempre a la vista. */}
