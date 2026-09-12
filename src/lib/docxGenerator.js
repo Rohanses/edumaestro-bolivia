@@ -1045,7 +1045,12 @@ function nombreArchivo(d) {
   if (d.nivel === 'CEA') {
     return `${unir('Plan-Modular', d.area, d.grado)}_T${d.trimestre}.docx`
   }
-  return `${unir('PDC', d.area, d.grado, d.nivel)}_T${d.trimestre}_N${d.num_pdc}.docx`
+  // Sin N° de PDC el sufijo se cae entero, en vez de dejar «…_T1_Nundefined».
+  // Hoy los 992 PDC guardados traen `num_pdc`, así que esto no le ha pasado a
+  // nadie; pero es la misma forma de fallar que ya se arregló para CEA, y el
+  // maestro que la encontrara recibiría un archivo con «undefined» en el nombre.
+  const n = d.num_pdc ? `_N${d.num_pdc}` : ''
+  return `${unir('PDC', d.area, d.grado, d.nivel)}_T${d.trimestre}${n}.docx`
 }
 
 /**

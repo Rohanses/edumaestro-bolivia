@@ -69,4 +69,14 @@ describe('el momento del módulo llega al documento', () => {
     expect(plano).not.toContain('DECIDIR')
     expect(plano).toContain('(Práctica)')
   })
+
+  it('sin N° de PDC el nombre no dice «undefined»', async () => {
+    // `_N${d.num_pdc}` dejaba «PDC_…_T1_Nundefined.docx». Los 992 PDC guardados
+    // traen su número, así que nunca llegó a un maestro, pero es la misma forma
+    // de fallar que ya se había arreglado para CEA.
+    const { num_pdc: _sin, ...planSinNumero } = plan
+    const { nombre } = await generarDocxBlob(planSinNumero)
+    expect(nombre).not.toContain('undefined')
+    expect(nombre).toBe('PDC_Mecanica-Automotriz_6_BTH_T1.docx')
+  })
 })
