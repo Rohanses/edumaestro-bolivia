@@ -89,3 +89,15 @@ describe('las fechas sin clase se muestran en rangos', () => {
     ])
   })
 })
+
+describe('el trimestre en curso', () => {
+  it('el que contiene la fecha; entre trimestres, el que viene; al final del año, el último', async () => {
+    const { periodoActual, rangosPorDefecto } = await import('./calendarioEscolar.js')
+    const periodos = [{ id: 'trimestre-1' }, { id: 'trimestre-2' }, { id: 'trimestre-3' }]
+    const rangos = rangosPorDefecto('regular', '2026')
+    expect(periodoActual(periodos, rangos, '2026-09-13')).toBe('trimestre-3')
+    expect(periodoActual(periodos, rangos, '2026-05-09')).toBe('trimestre-2')
+    expect(periodoActual(periodos, rangos, '2026-01-15')).toBe('trimestre-1')
+    expect(periodoActual(periodos, rangos, '2026-12-20')).toBe('trimestre-3')
+  })
+})

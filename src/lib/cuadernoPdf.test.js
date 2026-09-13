@@ -1,0 +1,52 @@
+import { describe, it, expect } from 'vitest'
+import { crearCuadernoPdf, disenoRegistro } from './cuadernoPdf.js'
+
+// Carta horizontal: 279,4 mm menos 7 mm de margen a cada lado.
+const CARTA = 279.4 - 14
+const ancho = (d, nFechas) =>
+  d.W.num + d.W.nombre + 4 * d.W.resumen + d.dims.reduce((s, x) => s + x.items.length, 0) * d.W.item +
+  3 * d.W.prom + d.W.auto + d.W.nota + d.W.valor + (d.fechasEnHoja ? nFechas * d.anchoFecha : 0)
+
+describe('la hoja de registro en carta, como el registro real', () => {
+  it('16 clases del trimestre caben en la hoja y lo que sobra ensancha los nombres', () => {
+    const d = disenoRegistro({ anchoUtil: CARTA, nFechas: 16, criterios: {} })
+    expect(d.fechasEnHoja).toBe(true)
+    expect(d.W.nombre).toBeGreaterThan(52)
+    expect(ancho(d, 16)).toBeLessThanOrEqual(CARTA + 0.01)
+  })
+
+  it('con clases diarias la asistencia no cabe y va aparte, por mes', () => {
+    const d = disenoRegistro({ anchoUtil: CARTA, nFechas: 60, criterios: {} })
+    expect(d.fechasEnHoja).toBe(false)
+    expect(ancho(d, 60)).toBeLessThanOrEqual(CARTA + 0.01)
+  })
+
+  it('trae al menos 2 criterios de Ser y 3 de Saber y de Hacer, y todos los de los PDC', () => {
+    const vacio = disenoRegistro({ anchoUtil: CARTA, nFechas: 12, criterios: {} })
+    expect(vacio.dims.map((x) => x.items.length)).toEqual([2, 3, 3])
+    const criterios = { ser: ['a', 'b', 'c'], saber: ['d', 'e', 'f', 'g'], hacer: ['h'] }
+    const lleno = disenoRegistro({ anchoUtil: CARTA, nFechas: 12, criterios })
+    expect(lleno.dims.map((x) => x.items.length)).toEqual([3, 4, 3])
+    expect(lleno.dims.map((x) => x.peso)).toEqual([10, 45, 40])
+  })
+})
+
+describe('el cuaderno en PDF', () => {
+  const alumnos = (n) => Array.from({ length: n }, (_, i) => ({ name: `ESTUDIANTE NÚMERO ${i + 1}`, rude: String(i), gender: 'F', ci: '', birthDate: '2016-01-01' }))
+  const curso = (id, n) => ({ id, label: `Primaria · ${id}`, level: 'Primaria', grade: '5', parallel: id, shift: 'MAÑANA', students: alumnos(n) })
+  const fechas = Array.from({ length: 16 }, (_, i) => `2026-09-${String(i + 1).padStart(2, '0')}`)
+
+  it('un trimestre: portada y una hoja de registro por curso, aunque tenga 40 estudiantes', () => {
+    const grupos = [curso('A', 40), curso('B', 25)]
+    const doc = crearCuadernoPdf({
+      config: { gestion: '2026', area: 'Matemática' },
+      selectedGroups: grupos,
+      calendarMap: { A: { 'trimestre-3': fechas }, B: { 'trimestre-3': fechas } },
+      periods: [{ id: 'trimestre-3', label: 'Trimestre 3' }],
+      planes: null,
+      diasPorCurso: { A: [1], B: [1] },
+      opciones: { hoja: 'carta', filiacion: false, avance: false, centralizador: true },
+    })
+    expect(doc.getNumberOfPages()).toBe(3)
+  })
+})

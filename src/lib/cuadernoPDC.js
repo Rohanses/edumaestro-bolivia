@@ -20,8 +20,13 @@ import { normalizeText } from './sieParser.js'
 /** RM 0001/2026: Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5. */
 export const PESOS = { ser: 10, saber: 45, hacer: 40, autoevaluacion: 5 }
 
-/** Cada criterio se califica de 1 a 10 (decisión del usuario, 2026-09-13). */
-export const NOTA_CRITERIO_MAX = 10
+/**
+ * Cada criterio se califica SOBRE EL PUNTAJE DE SU DIMENSIÓN: un criterio de Ser
+ * sobre 10, uno de Saber sobre 45, uno de Hacer sobre 40, y la dimensión es el
+ * promedio. Así lo llevan los registros reales de las unidades educativas (el
+ * usuario compartió el suyo, 2026-09-13) y así lo pidió; antes se calificaba de
+ * 1 a 10 y la app convertía.
+ */
 
 /** Reglamento de Evaluación del Desarrollo Curricular, Art. 50 y 57. */
 export const ESCALA_CUALITATIVA = [
@@ -41,17 +46,17 @@ export const valoracionCualitativa = (nota) => {
 export const formulaValoracion = (celda) =>
   `IF(${celda}="","",IF(${celda}<=50,"ED",IF(${celda}<=68,"DA",IF(${celda}<=84,"DO","DP"))))`
 
-/** El puntaje de una dimensión: el promedio de sus criterios (1-10) llevado a su peso. */
+/** El puntaje de una dimensión: el promedio de sus criterios, redondeado y sin pasar su peso. */
 export function puntajeDimension(notas = [], peso) {
   const validas = notas.map(Number).filter((n) => Number.isFinite(n) && n > 0)
   if (!validas.length) return null
   const promedio = validas.reduce((a, b) => a + b, 0) / validas.length
-  return Math.round((promedio / NOTA_CRITERIO_MAX) * peso * 10) / 10
+  return Math.min(Math.round(promedio), peso)
 }
 
 /** Cómo se explica la calificación, igual en la app, el Excel y el PDF. */
 export const EXPLICACION_CALIFICACION =
-  'Cada criterio se califica de 1 a 10. La nota de cada dimensión es el promedio de sus criterios convertido a su peso: Ser sobre 10, Saber sobre 45 y Hacer sobre 40 (por ejemplo, un promedio de 8 en Saber da 36). La autoevaluación va sobre 5 y la nota final sobre 100. Valoración: ED hasta 50 · DA de 51 a 68 · DO de 69 a 84 · DP de 85 a 100.'
+  'Cada criterio se califica sobre el puntaje de su dimensión: los de Ser sobre 10, los de Saber sobre 45 y los de Hacer sobre 40. La nota de cada dimensión es el promedio de sus criterios (por ejemplo, 45 y 40 en Saber dan 43). La autoevaluación va sobre 5 y la nota trimestral es la suma, sobre 100. Valoración: ED hasta 50 · DA de 51 a 68 · DO de 69 a 84 · DP de 85 a 100.'
 
 const sinTildes = (s) =>
   normalizeText(s)
@@ -86,23 +91,32 @@ export function areaDelPDC(pdc, area) {
  * Los PDC de un curso en un trimestre, por N° (el más reciente si el mismo N°
  * se guardó varias veces). Coinciden nivel, grado, trimestre y área; el
  * paralelo sólo cuenta si el PDC lo lleva escrito.
+ *
+ * Si a un N° le falta PDC pero otro paralelo del mismo grado lo tiene, se usa
+ * ése y queda marcado con `deParalelo`: quien dicta la misma área en 4° A, B y C
+ * arma un PDC para el grado (caso real: sólo tenía «4° C»), no uno por paralelo.
  */
 export function pdcsDelCurso(pdcs = [], curso, { periodoId, area }) {
   const trimestre = numeroTrimestre(periodoId)
   const porNumero = { 1: null, 2: null, 3: null }
-  const candidatos = pdcs
+  const miParalelo = String(curso?.parallel ?? '').toUpperCase()
+  const delGrado = pdcs
     .filter(
       (p) =>
         Number(p.trimestre) === trimestre &&
         mismoNivel(p.nivel, curso?.level) &&
         numeroGrado(p.grado) === numeroGrado(curso?.grade) &&
-        (!paraleloDe(p.grado) || !curso?.parallel || paraleloDe(p.grado) === String(curso.parallel).toUpperCase()) &&
         areaDelPDC(p, area),
     )
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
-  for (const p of candidatos) {
+  const propio = (p) => !paraleloDe(p.grado) || !miParalelo || paraleloDe(p.grado) === miParalelo
+  for (const p of delGrado.filter(propio)) {
     const n = Number(p.num_pdc)
     if (n in porNumero && !porNumero[n]) porNumero[n] = p
+  }
+  for (const p of delGrado.filter((x) => !propio(x))) {
+    const n = Number(p.num_pdc)
+    if (n in porNumero && !porNumero[n]) porNumero[n] = { ...p, deParalelo: paraleloDe(p.grado) }
   }
   return porNumero
 }
@@ -220,4 +234,25 @@ export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], a
     criterios,
     totalCriterios: criterios.ser.length + criterios.saber.length + criterios.hacer.length,
   }
+}
+
+/**
+ * El campo de saberes del área, para la cabecera del registro. El mapa de
+ * `constants/especial.js` sólo trae los nombres del Currículo Base de Primaria;
+ * las áreas de Secundaria (Física, Química, Lengua Extranjera…) se reconocen por
+ * sus palabras. '' si no se reconoce: la cabecera deja la línea para escribirlo.
+ */
+const CAMPOS_POR_PALABRA = [
+  [/cosmovision|filosof|psicolog|valores|espiritualidad|religion|cosmos/, 'Cosmos y Pensamiento'],
+  [/matematic|tecnic|tecnolog|informatic|ciencia tecnologia/, 'Ciencia Tecnología y Producción'],
+  // «Educación Física» antes que «Física»: la de Secundaria es Vida Tierra Territorio.
+  [/educacion fisica|deport/, 'Comunidad y Sociedad'],
+  [/naturales|biolog|geograf|fisica|quimic|vida tierra/, 'Vida Tierra Territorio'],
+  [/comunica|lengua|literatura|sociales|historia|artes|plastic|musica|educacion fisica|deport|comunidad y sociedad/, 'Comunidad y Sociedad'],
+]
+
+export function campoDelArea(area) {
+  const a = sinTildes(area)
+  if (!a) return ''
+  return CAMPOS_POR_PALABRA.find(([re]) => re.test(a))?.[1] ?? ''
 }

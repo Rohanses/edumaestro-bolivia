@@ -36,11 +36,16 @@ const pdc = (extra = {}) => ({
   ...extra,
 })
 
-describe('la calificación: cada criterio de 1 a 10, convertido a su peso', () => {
-  it('un promedio de 8 en Saber da 36 sobre 45', () => {
-    expect(puntajeDimension([8, 8], 45)).toBe(36)
-    expect(puntajeDimension([10, 6], 40)).toBe(32)
-    expect(puntajeDimension([7], 10)).toBe(7)
+describe('la calificación: cada criterio sobre el puntaje de su dimensión', () => {
+  it('la dimensión es el promedio de sus criterios, como en el registro real', () => {
+    // Filas del registro que compartió el usuario: Ser 8 y 10 → 9; Saber 45 y 40 → 43.
+    expect(puntajeDimension([8, 10], 10)).toBe(9)
+    expect(puntajeDimension([45, 40], 45)).toBe(43)
+    expect(puntajeDimension([40, 35], 40)).toBe(38)
+  })
+
+  it('un promedio nunca pasa el peso de la dimensión', () => {
+    expect(puntajeDimension([50], 45)).toBe(45)
   })
 
   it('sin notas no hay puntaje (no es un cero)', () => {
@@ -77,12 +82,17 @@ describe('qué PDC corresponde a cada curso', () => {
     expect(r[3]).toBeNull()
   })
 
-  it('el paralelo sólo cuenta si el PDC lo lleva escrito', () => {
+  it('el PDC del propio paralelo va primero; si falta, se usa el de otro paralelo, marcado', () => {
     const deB = pdc({ grado: '2° B' })
-    const sinParalelo = pdc({ grado: '2°', num_pdc: 2 })
-    const r = pdcsDelCurso([deB, sinParalelo], curso, { periodoId: 'trimestre-3', area: 'Matemática' })
-    expect(r[1]).toBeNull()
-    expect(r[2].id).toBe(sinParalelo.id)
+    const deA = pdc({ grado: '2° A', num_pdc: 2 })
+    const deB2 = pdc({ grado: '2° B', num_pdc: 2 })
+    const r = pdcsDelCurso([deB, deA, deB2], curso, { periodoId: 'trimestre-3', area: 'Matemática' })
+    // PDC 1: sólo existe el de 2° B → se usa, marcado.
+    expect(r[1].id).toBe(deB.id)
+    expect(r[1].deParalelo).toBe('B')
+    // PDC 2: existe el de 2° A → gana el propio.
+    expect(r[2].id).toBe(deA.id)
+    expect(r[2].deParalelo).toBeUndefined()
   })
 
   it('un PDC de BTH sirve para un curso de Secundaria', () => {
@@ -139,5 +149,22 @@ describe('lo que llega al cuaderno', () => {
 
   it('sin ningún PDC ese trimestre, el cuaderno sigue como antes', () => {
     expect(planDelTrimestre({ pdcs: [], curso, periodoId: 'trimestre-3', rango: T3, area: 'Matemática' })).toBeNull()
+  })
+})
+
+describe('el campo de saberes sale del área', () => {
+  it('reconoce las áreas de Primaria y de Secundaria', async () => {
+    const { campoDelArea } = await import('./cuadernoPDC.js')
+    expect(campoDelArea('Educación Física y Deportes')).toBe('Comunidad y Sociedad')
+    expect(campoDelArea('Física')).toBe('Vida Tierra Territorio')
+    expect(campoDelArea('Química')).toBe('Vida Tierra Territorio')
+    expect(campoDelArea('Biología - Geografía')).toBe('Vida Tierra Territorio')
+    expect(campoDelArea('Lengua Extranjera')).toBe('Comunidad y Sociedad')
+    expect(campoDelArea('Matemática')).toBe('Ciencia Tecnología y Producción')
+    expect(campoDelArea('Técnica Tecnológica General')).toBe('Ciencia Tecnología y Producción')
+    expect(campoDelArea('Cosmovisiones, Filosofía y Psicología')).toBe('Cosmos y Pensamiento')
+    expect(campoDelArea('Valores, Espiritualidades y Religiones')).toBe('Cosmos y Pensamiento')
+    expect(campoDelArea('Educación Musical')).toBe('Comunidad y Sociedad')
+    expect(campoDelArea('')).toBe('')
   })
 })

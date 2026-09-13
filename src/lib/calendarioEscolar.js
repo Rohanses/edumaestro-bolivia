@@ -143,3 +143,19 @@ export function agruparRangos(fechas = []) {
   }
   return rangos
 }
+
+/**
+ * El periodo en curso según la fecha: el que la contiene; entre dos periodos, el
+ * que viene; antes del primero, el primero; después del último, el último.
+ * Decide qué trimestre trae marcado el cuaderno: quien entra a trabajar en el 3er
+ * trimestre no necesita los dos anteriores (pedido del usuario, 2026-09-13).
+ */
+export function periodoActual(periodos = [], rangos = {}, hoy = new Date()) {
+  const iso = typeof hoy === 'string' ? hoy : aISO(hoy)
+  const conFechas = periodos.filter((p) => desdeISO(rangos[p.id]?.inicio) && desdeISO(rangos[p.id]?.fin))
+  if (!conFechas.length) return periodos[0]?.id ?? null
+  const dentro = conFechas.find((p) => iso >= rangos[p.id].inicio && iso <= rangos[p.id].fin)
+  if (dentro) return dentro.id
+  const siguiente = conFechas.find((p) => iso < rangos[p.id].inicio)
+  return (siguiente ?? conFechas.at(-1)).id
+}
