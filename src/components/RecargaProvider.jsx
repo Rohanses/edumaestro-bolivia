@@ -93,7 +93,7 @@ function ModalRecarga({ origen, onClose }) {
         paso,
         origen,
         con_saldo: (profile?.creditos ?? 0) > 0,
-        paquete: elegido?.id ?? null,
+        paquete: elegido?.clave ?? null,
       })
     }
     onClose()
