@@ -738,12 +738,16 @@ export default function NuevoPDC() {
     // Cuenta sin activar: puede explorar y armar el plan, pero descargar
     // requiere activación (el trigger de la DB es el backstop real).
     if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
+      track('descarga_bloqueada', { motivo: 'sin_creditos', nivel: datos.nivel })
       toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
       return
     }
     // La vista previa acepta borradores a medias, pero descargar no: cerrar el
     // modal y llevar al docente al área que le falta el objetivo.
     if (areasSinObjetivo.length > 0) {
+      // Se cuenta dónde se traba quien no llega a descargar: de 294 maestros
+      // nuevos que entraron al editor con créditos, ninguno dejó rastro de por qué.
+      track('descarga_bloqueada', { motivo: 'sin_objetivo', nivel: datos.nivel })
       setVistaPreviaAbierta(false)
       validarAreasCompletas()
       return
@@ -756,7 +760,14 @@ export default function NuevoPDC() {
       accion: 'descargar',
       avisoExtra: sinSecuencia ? 'Algunas semanas no tienen secuencia elegida.' : '',
     })
-    if (!ok) return
+    if (!ok) {
+      track('cobro_cancelado', {
+        accion: 'descargar',
+        nivel: datos.nivel,
+        sin_secuencia: sinSecuencia,
+      })
+      return
+    }
     // Generar el .docx tarda (carga diferida de `docx`): el botón tiene que
     // decir que está trabajando, o se pulsa dos veces.
     setDescargando(true)
@@ -841,7 +852,10 @@ export default function NuevoPDC() {
     if (!validarAreasCompletas()) return
     // Guardar cobra exactamente igual que descargar: si sólo avisara uno de los
     // dos, el maestro se llevaría la sorpresa por el otro camino.
-    if (!(await confirmarAntesDeGastar({ accion: 'guardar' }))) return
+    if (!(await confirmarAntesDeGastar({ accion: 'guardar' }))) {
+      track('cobro_cancelado', { accion: 'guardar', nivel: datos.nivel })
+      return
+    }
     setGuardando(true)
     setError('')
     try {
