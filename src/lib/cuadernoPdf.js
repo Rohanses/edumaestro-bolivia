@@ -74,7 +74,9 @@ const edadDe = (fechaNac, gestion) => {
  * lleva sólo los totales de asistencia y la asistencia va en hojas por mes.
  */
 export function disenoRegistro({ anchoUtil, nFechas, criterios }) {
-  const minimos = { ser: 2, saber: 3, hacer: 3 }
+  // 5 casillas en Saber y Hacer aunque el PDC traiga menos criterios: el maestro
+  // suma evaluaciones durante el trimestre y en carta sobra ancho (pedido del usuario).
+  const minimos = { ser: 2, saber: 5, hacer: 5 }
   const dims = ['ser', 'saber', 'hacer'].map((clave) => {
     const lista = criterios?.[clave] ?? []
     const n = Math.max(lista.length, minimos[clave])
