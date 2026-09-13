@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import * as XLSX from "xlsx-js-style";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
 import { useAuth } from "../hooks/useAuth.js";
 import { usePDC } from "../hooks/usePDC.js";
 import { track } from "../lib/analytics.js";
@@ -14,21 +12,22 @@ import {
   fechasDeClase,
   fechasSinClase,
   feriadosNacionales,
+  periodoActual,
   rangosOficiales,
   rangosPorDefecto,
 } from "../lib/calendarioEscolar.js";
 import { agregarCurso, cursoDesdeTexto } from "../lib/listaPegada.js";
 import { cursosDesdeHojas, reconocerInstitucion } from "../lib/listaExcel.js";
 import {
-  ESCALA_CUALITATIVA,
   EXPLICACION_CALIFICACION,
-  NOTA_CRITERIO_MAX,
   PESOS,
   areasEnPDCs,
+  campoDelArea,
   formulaValoracion,
   pdcsDelCurso,
   planDelTrimestre,
 } from "../lib/cuadernoPDC.js";
+import { crearCuadernoPdf } from "../lib/cuadernoPdf.js";
 import { useRecarga } from "../hooks/recargaContext.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { creditosDe, esIlimitado } from "../lib/planes.js";
@@ -74,7 +73,18 @@ const INITIAL_CONFIG = {
   horarioPorCurso: false,
   sinClase: [],
   feriadosQuitados: [],
+  // Qué trimestres lleva el cuaderno. null = el trimestre en curso: quien entra a
+  // trabajar en el 3er trimestre no necesita los dos anteriores.
+  trimestres: null,
+  hoja: "carta",
+  conFiliacion: true,
+  conAvance: true,
 };
+
+// Los datos de la unidad educativa se recuerdan en el equipo aunque la lista no
+// se guarde: no son de los estudiantes y cambian una vez por gestión.
+const DATOS_UE = ["distrito", "institucion", "codigo", "director", "maestro"];
+const UE_PREFIX = "cuaderno_datos_ue_v1:";
 
 const XLSX_COLORS = {
   navy: "1F4E78",
@@ -128,16 +138,6 @@ function getPeriods(system) {
     { id: "trimestre-2", label: "Trimestre 2" },
     { id: "trimestre-3", label: "Trimestre 3" },
   ];
-}
-
-function levelCategory(level) {
-  const value = normalizeText(level).toLowerCase();
-  if (value.includes("secundaria")) return "secundaria";
-  if (value.includes("primaria")) return "primaria";
-  if (value.includes("inicial")) return "inicial";
-  if (value.includes("especial")) return "especial";
-  if (value.includes("alternativa") || value.includes("epja")) return "epja";
-  return "otro";
 }
 
 function detectSystem(groups) {
@@ -465,7 +465,8 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
 
 // Las columnas de nota de un curso en un trimestre. Con PDC: los criterios de
 // sus PDC 1-3 por dimensión. Sin PDC: las columnas genéricas de siempre. En los
-// dos casos cada columna se califica de 1 a 10 (ver EXPLICACION_CALIFICACION).
+// dos casos cada columna se califica sobre el puntaje de su dimensión (ver
+// EXPLICACION_CALIFICACION).
 function columnasEvaluacion(plan) {
   if (plan && plan.totalCriterios > 0) {
     // «PDC 1.2» = segundo criterio del PDC 1 en esa dimensión; si el PDC trae uno
@@ -537,7 +538,7 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes) {
     const head = vacia();
     head[0] = "N°"; head[1] = "RUDE"; head[2] = "APELLIDOS Y NOMBRES";
     d.dims.forEach((dim) => {
-      dim.items.forEach((item) => { head[item.col] = `${dim.nombre} · ${item.etiqueta} (1-10)`; });
+      dim.items.forEach((item) => { head[item.col] = `${dim.nombre} · ${item.etiqueta} (sobre ${dim.peso})`; });
       head[dim.prom] = `${dim.nombre} (${dim.peso})`;
     });
     head[d.auto] = "AUTOEVAL. (5)"; head[d.nota] = "NOTA (100)"; head[d.valor] = "VALORACIÓN";
@@ -581,7 +582,7 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes) {
       d.dims.forEach((dim) => {
         const primero = cel(dim.items[0].col, r);
         const ultimo = cel(dim.items.at(-1).col, r);
-        put(dim.prom, r, `IFERROR(ROUND(AVERAGE(${primero}:${ultimo})/${NOTA_CRITERIO_MAX}*${dim.peso},1),"")`);
+        put(dim.prom, r, `IFERROR(MIN(ROUND(AVERAGE(${primero}:${ultimo}),0),${dim.peso}),"")`);
       });
       const partes = [...d.dims.map((dim) => cel(dim.prom, r)), cel(d.auto, r)];
       put(d.nota, r, `IF(COUNT(${partes.join(",")})=0,"",ROUND(SUM(${partes.join(",")}),0))`);
@@ -789,38 +790,8 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   XLSX.writeFile(workbook, `cuaderno-pedagogico-${safeFileName(institution)}-${config.gestion}.xlsx`);
 }
 
-// Paleta del cuaderno (tomada del PDF de referencia): banda de título azul
-// marino, cabeceras celestes, bandas suaves por sección y rayado de filas.
-const COLOR = {
-  navy: [31, 78, 120], // #1f4e78
-  headBlue: [217, 234, 247], // #d9eaf7
-  bandBlue: [221, 235, 247], // #ddebf7
-  bandGreen: [226, 240, 217], // #e2f0d9
-  bandAmber: [255, 242, 204], // #fff2cc
-  text: [31, 41, 55], // #1f2937
-  white: [255, 255, 255],
-  muted: [102, 112, 133], // #667085
-  stripe: [246, 249, 252],
-  line: [203, 213, 225],
-};
-
-// Estilos comunes de tabla: cabecera celeste con texto oscuro + rayado suave.
-const TABLA_HEAD = { fillColor: COLOR.headBlue, textColor: COLOR.text, fontStyle: "bold", lineColor: COLOR.line };
-const TABLA_ALT = { fillColor: COLOR.stripe };
-
-function pdfHeader(doc, title, subtitle = "") {
-  const width = doc.internal.pageSize.getWidth();
-  doc.setFillColor(...COLOR.navy);
-  doc.rect(10, 10, width - 20, 12, "F");
-  doc.setTextColor(...COLOR.white);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(13);
-  doc.text(title, width / 2, 18, { align: "center" });
-  doc.setTextColor(...COLOR.muted);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  if (subtitle) doc.text(subtitle, width / 2, 27, { align: "center" });
-}
+// El número de grado («4° C» → «4»), para ofrecer primero los PDC del mismo grado.
+const gradoDe = (grado) => String(grado ?? "").match(/\d{1,2}/)?.[0] ?? "";
 
 // Edad aproximada a la gestión, a partir del año de la fecha de nacimiento.
 function edadDe(birthDate, gestion) {
@@ -828,387 +799,6 @@ function edadDe(birthDate, gestion) {
   if (!y) return "";
   const e = Number(gestion) - Number(y[1]);
   return e > 0 && e < 120 ? String(e) : "";
-}
-
-// Día(s) programado(s) de un curso, legible (ej. "Lunes, Miércoles").
-function diasLabel(groupDays, groupId) {
-  const dias = groupDays?.[groupId] || [];
-  return (
-    dias
-      .map((d) => WEEKDAYS.find((w) => w.value === d)?.label)
-      .filter(Boolean)
-      .join(", ") || "—"
-  );
-}
-
-// Renderiza una sección (asistencia/evaluación de un trimestre) apilando los
-// cursos como sub-bloques en páginas compartidas: los cursos con pocos
-// estudiantes se agrupan en la misma hoja y solo se salta de página cuando no
-// cabe. El encabezado de sección se re-dibuja en cada página (didDrawPage).
-function seccionFlujo(doc, titulo, subtitulo, bloques, band = COLOR.bandBlue) {
-  const alto = doc.internal.pageSize.getHeight();
-  const ancho = doc.internal.pageSize.getWidth();
-  let y = 0;
-  let nivelActual = null;
-
-  // Abre una página nueva con el encabezado de sección y el divisor del nivel.
-  // Cada NIVEL (Inicial/Primaria/Secundaria) empieza en su propia hoja: al
-  // agrupar cursos con pocos estudiantes NUNCA se mezclan niveles distintos.
-  const abrirPaginaNivel = (nivel) => {
-    doc.addPage("a4", "landscape");
-    pdfHeader(doc, titulo, subtitulo);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9.5);
-    doc.setTextColor(...COLOR.navy);
-    doc.text(`NIVEL: ${nivel.toUpperCase()}`, 10, 31);
-    doc.setDrawColor(...COLOR.navy);
-    doc.setLineWidth(0.4);
-    doc.line(10, 32.5, ancho - 10, 32.5);
-    y = 39;
-  };
-
-  for (const b of bloques) {
-    if (b.level !== nivelActual) {
-      abrirPaginaNivel(b.level); // cambio de nivel → hoja nueva
-      nivelActual = b.level;
-    } else if (y + 20 > alto - 12) {
-      abrirPaginaNivel(b.level); // continuación del MISMO nivel en otra hoja
-    }
-    // Banda de color por curso con su etiqueta.
-    doc.setFillColor(...band);
-    doc.rect(10, y - 4, ancho - 20, 6, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8);
-    doc.setTextColor(...COLOR.text);
-    doc.text(b.subHeader, 12, y);
-    autoTable(doc, {
-      startY: y + 3.5,
-      margin: { top: 30, bottom: 12, left: 10, right: 10 },
-      theme: "grid",
-      head: b.head,
-      body: b.body,
-      styles: b.styles,
-      headStyles: TABLA_HEAD,
-      alternateRowStyles: TABLA_ALT,
-      columnStyles: b.columnStyles,
-      didParseCell: b.didParseCell,
-      didDrawCell: b.didDrawCell,
-      didDrawPage: () => pdfHeader(doc, titulo, subtitulo),
-    });
-    y = doc.lastAutoTable.finalY + 7;
-  }
-}
-
-function exportPdf({ config, data, selectedGroups, groupDays, calendarMap, periods, planes }) {
-  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  const institution = config.institucion || data.institution.name || "PENDIENTE DE VALIDACIÓN";
-  const totalEst = selectedGroups.reduce((sum, group) => sum + group.students.length, 0);
-
-  // Orden estable por NIVEL (Inicial → Primaria → Secundaria → …) y luego por
-  // grado/paralelo, para que los cursos de un mismo nivel queden contiguos y el
-  // agrupado por nivel funcione sin importar el orden de selección.
-  const rankNivel = (lvl) =>
-    ({ inicial: 0, primaria: 1, secundaria: 2, especial: 3, epja: 4 })[levelCategory(lvl)] ?? 5;
-  const grupos = [...selectedGroups].sort(
-    (a, b) =>
-      rankNivel(a.level) - rankNivel(b.level) ||
-      Number(a.grade) - Number(b.grade) ||
-      String(a.parallel).localeCompare(String(b.parallel)),
-  );
-
-  // 1) Portada
-  pdfHeader(doc, "CUADERNO PEDAGÓGICO DIGITAL", `${institution} - Gestión ${config.gestion}`);
-  autoTable(doc, {
-    startY: 34,
-    theme: "grid",
-    head: [["Campo", "Información"]],
-    body: [
-      ["Sistema", SYSTEM_OPTIONS.find((item) => item.value === config.sistema)?.label],
-      ["Código SIE", pending(config.codigo || data.institution.code)],
-      ["Distrito", pending(config.distrito)],
-      ["Director/a", pending(config.director)],
-      ["Maestro/a", pending(config.maestro)],
-      ["Área / materia", pending(config.area)],
-      ["Cursos consolidados", selectedGroups.length],
-      ["Estudiantes", totalEst],
-      ["Archivo fuente", data.fileName],
-    ],
-    styles: { fontSize: 8, cellPadding: 2 },
-    headStyles: TABLA_HEAD,
-    alternateRowStyles: TABLA_ALT,
-  });
-
-  // 2) Configuración y calendario
-  doc.addPage("a4", "landscape");
-  pdfHeader(
-    doc,
-    "CONFIGURACIÓN Y CALENDARIO DE CLASES",
-    periods
-      .map((p) => {
-        const r = config.rangosEfectivos?.[p.id] || {};
-        return r.inicio ? `${p.label}: ${formatDate(r.inicio)} al ${formatDate(r.fin)}` : p.label;
-      })
-      .join(" · "),
-  );
-  autoTable(doc, {
-    startY: 34,
-    theme: "grid",
-    head: [["Curso", "Día(s) programado(s)", ...periods.map((p) => p.label)]],
-    body: grupos.map((group) => [
-      group.label,
-      diasLabel(groupDays, group.id),
-      ...periods.map((p) => calendarMap[group.id]?.[p.id]?.length || 0),
-    ]),
-    styles: { fontSize: 8, cellPadding: 1.6 },
-    headStyles: TABLA_HEAD,
-    alternateRowStyles: TABLA_ALT,
-  });
-
-  // 3) Filiación por curso (separada por nivel) con datos del estudiante y tutor.
-  const bloquesFil = grupos.map((group) => ({
-    level: group.level,
-    subHeader: `${group.label} | Turno ${group.shift} | ${group.students.length} estudiante(s)`,
-    head: [
-      ["N°", "Apellidos y nombres", "Gén.", "C.I.", "RUDE", "Fecha nac.", "Edad", "PP.FF. / Tutor", "Parent.", "Teléfono", "Dirección", "Matrícula"],
-    ],
-    body: group.students.map((student, index) => [
-      index + 1,
-      student.name,
-      student.gender,
-      student.ci,
-      student.rude,
-      student.birthDate,
-      edadDe(student.birthDate, config.gestion),
-      "",
-      "",
-      "",
-      "",
-      student.enrollment,
-    ]),
-    styles: { fontSize: 5.5, cellPadding: 0.8, overflow: "linebreak" },
-    columnStyles: {
-      1: { cellWidth: 32, halign: "left" },
-      4: { cellWidth: 26 },
-      7: { halign: "left" },
-      10: { halign: "left" },
-    },
-  }));
-  seccionFlujo(
-    doc,
-    "HOJA DE FILIACIÓN - POR CURSO",
-    "Datos del estudiante y del apoderado (los campos vacíos los completa el maestro)",
-    bloquesFil,
-    COLOR.bandBlue,
-  );
-
-  // 4) Asistencia por período: cada curso con sus fechas + totales A/F/R/L y días.
-  const CONTADOR_PALABRAS = ["ASISTENCIAS", "FALTAS", "RETRASOS", "LICENCIAS", "DÍAS TRAB."];
-  periods.forEach((period) => {
-    const bloques = grupos.map((group) => {
-      const dates = calendarMap[group.id]?.[period.id] || [];
-      const plan = planes?.[group.id]?.[period.id];
-      const temas = dates.map((date) => plan?.temaPorFecha?.[date]);
-      return {
-        level: group.level,
-        subHeader: `${group.label} | ${diasLabel(groupDays, group.id)} | Turno ${group.shift} | ${group.students.length} estudiante(s)`,
-        // Cabecera de 2 filas. La 1ª (alta) aprovecha el espacio como el ejemplo:
-        //  · sobre N°/Apellidos → CAMPO, ÁREA y el título de ACTIVIDAD.
-        //  · sobre cada fecha → espacio vertical vacío para el tema del día.
-        //  · sobre cada contador → su palabra completa en vertical (didDrawCell).
-        head: [
-          [
-            {
-              content: `CAMPO: ______________________\nÁREA: ${pending(config.area)}\nAÑO DE ESCOLARIDAD: ${group.grade}°   PARALELO: ${group.parallel}   TURNO: ${group.shift}\n${plan ? "TEMA DEL DÍA (de tus PDC, arriba de cada fecha)" : "ACTIVIDAD / TEMA DEL DÍA (vertical arriba de cada fecha)"}`,
-              colSpan: 3,
-              styles: { halign: "left", valign: "top", fontSize: 5.5 },
-            },
-            ...dates.map(() => ""),
-            "",
-            "",
-            "",
-            "",
-            "",
-          ],
-          ["N°", "Apellidos y nombres", "G.", ...dates.map(formatDate), "A", "F", "R", "L", "Días"],
-        ],
-        body: group.students.map((student, index) => [
-          index + 1,
-          student.name,
-          student.gender,
-          ...dates.map(() => ""),
-          "",
-          "",
-          "",
-          "",
-          "",
-        ]),
-        styles: { fontSize: 5.6, cellPadding: 1, halign: "center" },
-        columnStyles: { 1: { cellWidth: 44, halign: "left" } },
-        // La 1ª fila de cabecera es alta (espacio para escribir/leer vertical).
-        didParseCell: (d) => {
-          if (d.section === "head" && d.row.index === 0) {
-            d.cell.styles.minCellHeight = temas.some(Boolean) ? 44 : 30;
-            d.cell.styles.valign = "middle";
-          }
-        },
-        // Dibuja las palabras completas de los contadores en VERTICAL (90°)
-        // sobre A/F/R/L/Días (las 5 últimas columnas de la fila 0).
-        didDrawCell: (d) => {
-          if (d.section !== "head" || d.row.index !== 0) return;
-          // Tema del día sobre cada fecha (columnas 3 … 3+fechas-1).
-          const tema = temas[d.column.index - 3];
-          if (tema) {
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(4.2);
-            doc.setTextColor(...COLOR.text);
-            const texto = `PDC${tema.num}·S${tema.semana} ${tema.tema}`;
-            doc.text(texto.length > 44 ? `${texto.slice(0, 43)}…` : texto, d.cell.x + d.cell.width / 2 + 1, d.cell.y + d.cell.height - 1.2, {
-              angle: 90,
-              baseline: "middle",
-            });
-            return;
-          }
-          const total = d.table.columns.length;
-          const desde = total - 5;
-          if (d.column.index < desde) return;
-          const palabra = CONTADOR_PALABRAS[d.column.index - desde];
-          if (!palabra) return;
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(6);
-          doc.setTextColor(...COLOR.text);
-          doc.text(palabra, d.cell.x + d.cell.width / 2 + 1.6, d.cell.y + d.cell.height - 1.5, {
-            angle: 90,
-            baseline: "middle",
-          });
-        },
-      };
-    });
-    seccionFlujo(
-      doc,
-      "REGISTRO DE ASISTENCIA - TODOS LOS CURSOS",
-      `${period.label} · A=asist. F=falta R=retraso L=licencia`,
-      bloques,
-      COLOR.bandGreen,
-    );
-  });
-
-  // 5) Evaluación por período: con PDC, los criterios de sus PDC 1-3 por
-  //    dimensión; sin PDC, las columnas genéricas. Cada columna va de 1 a 10.
-  periods.forEach((period) => {
-    const bloques = grupos.map((group) => {
-      const d = disenoEvaluacion(planes?.[group.id]?.[period.id]);
-      const temaPorColumna = {};
-      d.dims.forEach((dim) => dim.items.forEach((item) => { temaPorColumna[item.col - 1] = item.tema; }));
-      return {
-        level: group.level,
-        subHeader: `${group.label} | ${group.students.length} estudiante(s)${d.dePDC ? " | criterios de tus PDC" : ""}`,
-        head: [
-          [
-            { content: "N°", rowSpan: 2 },
-            { content: "Apellidos y nombres", rowSpan: 2 },
-            ...d.dims.map((dim) => ({ content: `${dim.nombre} (${dim.peso})`, colSpan: dim.items.length + 1 })),
-            { content: "Auto (5)", rowSpan: 2 },
-            { content: "Nota (100)", rowSpan: 2 },
-            { content: "Valor.", rowSpan: 2 },
-            { content: "P. extra", rowSpan: 2 },
-            { content: "Situación", rowSpan: 2 },
-          ],
-          d.dims.flatMap((dim) => [...dim.items.map((item) => item.etiqueta), "Prom."]),
-        ],
-        body: group.students.map((student, index) => [
-          index + 1,
-          student.name,
-          ...Array(d.total - 3).fill(""),
-        ]),
-        styles: { fontSize: 5.6, cellPadding: 1, halign: "center" },
-        columnStyles: { 1: { cellWidth: 44, halign: "left" } },
-        // Fila de sub-etiquetas alta: arriba de cada columna va el criterio del
-        // PDC (en vertical) o el espacio para anotar a mano lo evaluado.
-        didParseCell: (cell) => {
-          if (cell.section === "head" && cell.row.index === 1) {
-            cell.cell.styles.minCellHeight = d.dePDC ? 46 : 30;
-            cell.cell.styles.valign = "bottom";
-          }
-        },
-        didDrawCell: (cell) => {
-          if (cell.section !== "head" || cell.row.index !== 1) return;
-          const tema = temaPorColumna[cell.column.index];
-          if (!tema) return;
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(4);
-          doc.setTextColor(...COLOR.text);
-          doc.text(tema.length > 52 ? `${tema.slice(0, 51)}…` : tema, cell.cell.x + cell.cell.width / 2 + 1, cell.cell.y + cell.cell.height - 5, {
-            angle: 90,
-            baseline: "middle",
-          });
-        },
-      };
-    });
-    seccionFlujo(
-      doc,
-      "CUADRO DE EVALUACIÓN - TODOS LOS CURSOS",
-      `${period.label} · cada criterio de 1 a 10 · Ser/10 · Saber/45 · Hacer/40 · Auto/5 · ${ESCALA_CUALITATIVA.map((e) => `${e.sigla} ${e.desde ? `${e.desde}-` : "hasta "}${e.hasta}`).join(" · ")}`,
-      bloques,
-      COLOR.bandAmber,
-    );
-  });
-
-  // 6) Avance / actividades del docente: registro del desarrollo curricular por
-  //    fecha, a página completa (anchos que suman 277 mm = todo el ancho útil).
-  const bloquesAct = grupos.map((group) => {
-    const filas = periods.flatMap((period) =>
-      (planes?.[group.id]?.[period.id]?.avance || []).map((a) => [
-        `${period.label.replace("Trimestre ", "T")} · PDC ${a.num} · S${a.semana}\n${formatDate(a.desde)} al ${formatDate(a.hasta)}`,
-        pending(config.area),
-        a.tienePdc ? a.contenido : "PDC por armar",
-        a.objetivo,
-        a.actividad,
-        "",
-        "",
-        "",
-      ]),
-    );
-    return {
-    level: group.level,
-    subHeader: `${group.label} | ${pending(config.area)}`,
-    head: [
-      ["Fecha", "Campo / Área", "Contenido / Tema", "Objetivo", "Actividad desarrollada", "Evidencia", "Estado", "Observaciones"],
-    ],
-    body: filas.length ? filas : Array.from({ length: 14 }, () => ["", "", "", "", "", "", "", ""]),
-    styles: { fontSize: 7, cellPadding: 1.8, minCellHeight: 7 },
-    columnStyles: {
-      0: { cellWidth: 20 },
-      1: { cellWidth: 28, halign: "left" },
-      2: { cellWidth: 38, halign: "left" },
-      3: { cellWidth: 43, halign: "left" },
-      4: { cellWidth: 54, halign: "left" },
-      5: { cellWidth: 34, halign: "left" },
-      6: { cellWidth: 22, halign: "left" },
-      7: { cellWidth: 38, halign: "left" },
-    },
-  };
-  });
-  seccionFlujo(
-    doc,
-    "AVANCE / ACTIVIDADES DEL DOCENTE",
-    planes ? "Desglose de tus PDC por semana: marca el estado y la evidencia de cada una" : "Registro del desarrollo curricular por fecha (para llenar a mano)",
-    bloquesAct,
-    COLOR.bandBlue,
-  );
-
-  // Pie de página en todas las páginas: etiqueta + numeración.
-  const totalPages = doc.getNumberOfPages();
-  const w = doc.internal.pageSize.getWidth();
-  const h = doc.internal.pageSize.getHeight();
-  for (let page = 1; page <= totalPages; page += 1) {
-    doc.setPage(page);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(100, 116, 139);
-    doc.text("Cuaderno Pedagógico Digital", 10, h - 6);
-    doc.text(`Página ${page} de ${totalPages}`, w - 10, h - 6, { align: "right" });
-  }
-  doc.save(`cuaderno-pedagogico-${safeFileName(institution)}-${config.gestion}.pdf`);
 }
 
 function Field({ label, value, onChange, type = "text", placeholder = "", min, max }) {
@@ -1300,6 +890,8 @@ function CuadernoEditor({ userId }) {
   const storageKey = userId ? STORAGE_PREFIX + userId : null;
   // Lee el guardado del equipo una sola vez para sembrar el estado inicial.
   const guardado = useMemo(() => leerGuardado(storageKey), [storageKey]);
+  const ueKey = userId ? UE_PREFIX + userId : null;
+  const datosUE = useMemo(() => leerGuardado(ueKey), [ueKey]);
 
   // La lista cargada actual ya se pagó: no vuelve a cobrar al re-exportar ni al
   // pedir el otro formato. Se reinicia al cargar una lista SIE distinta.
@@ -1312,7 +904,7 @@ function CuadernoEditor({ userId }) {
   const [data, setData] = useState(guardado?.data ?? null);
   // Un guardado de antes del calendario por trimestres no trae sus campos: se
   // completan con los de ahora en vez de romper.
-  const [config, setConfig] = useState({ ...INITIAL_CONFIG, ...(guardado?.config ?? {}) });
+  const [config, setConfig] = useState({ ...INITIAL_CONFIG, ...(datosUE ?? {}), ...(guardado?.config ?? {}) });
   const [selectedGroupIds, setSelectedGroupIds] = useState(guardado?.selectedGroupIds ?? []);
   const [groupDays, setGroupDays] = useState(guardado?.groupDays ?? {});
   const [calendarMode, setCalendarMode] = useState(guardado?.calendarMode ?? "automatico");
@@ -1362,6 +954,14 @@ function CuadernoEditor({ userId }) {
     }));
   }
 
+  // Recuerda los datos de la unidad educativa en este equipo (sólo escribe).
+  const firmaUE = DATOS_UE.map((campo) => config[campo] ?? "").join("|");
+  useEffect(() => {
+    if (!ueKey || !firmaUE.replaceAll("|", "")) return;
+    const valores = firmaUE.split("|");
+    escribirGuardado(ueKey, Object.fromEntries(DATOS_UE.map((campo, i) => [campo, valores[i]])));
+  }, [ueKey, firmaUE]);
+
   // Sincroniza el guardado local (solo ESCRIBE al sistema externo; sin setState).
   useEffect(() => {
     if (!storageKey) return;
@@ -1403,6 +1003,12 @@ function CuadernoEditor({ userId }) {
       ),
     [periods, config.rangos, rangosDef],
   );
+  // Los periodos que lleva el cuaderno: los elegidos, o el que está en curso.
+  const periodoEnCurso = useMemo(() => periodoActual(periods, rangos, new Date()), [periods, rangos]);
+  const periodosCuaderno = useMemo(() => {
+    const elegidos = periods.filter((period) => (config.trimestres || []).includes(period.id));
+    return elegidos.length ? elegidos : periods.filter((period) => period.id === periodoEnCurso);
+  }, [periods, config.trimestres, periodoEnCurso]);
   const feriados = useMemo(() => feriadosNacionales(config.gestion), [config.gestion]);
   const sinClase = useMemo(
     () => fechasSinClase({ gestion: config.gestion, quitados: config.feriadosQuitados, agregadas: config.sinClase }),
@@ -1466,7 +1072,7 @@ function CuadernoEditor({ userId }) {
     () => [...new Set(selectedGroups.flatMap((group) => areasEnPDCs(pdcs || [], group)))],
     [pdcs, selectedGroups],
   );
-  const hayPDC = Object.values(planes).some((porPeriodo) => Object.values(porPeriodo).some((x) => x.plan));
+  const hayPDC = Object.values(planes).some((porPeriodo) => periodosCuaderno.some((period) => porPeriodo[period.id]?.plan));
 
   const calendarMap = useMemo(() => {
     if (calendarMode === "automatico") return automaticCalendar;
@@ -1488,13 +1094,25 @@ function CuadernoEditor({ userId }) {
   // Selección de vista previa DERIVADA: si la elegida dejó de ser válida (cambió
   // el sistema o los cursos), cae al primer valor disponible sin usar efectos.
   const previewGroup = selectedGroups.find((group) => group.id === previewGroupId) || selectedGroups[0];
-  const previewPeriodEfectivo = periods.some((period) => period.id === previewPeriodId)
+  const previewPeriodEfectivo = periodosCuaderno.some((period) => period.id === previewPeriodId)
     ? previewPeriodId
-    : periods[0].id;
+    : periodosCuaderno[0]?.id;
   const previewDates = previewGroup ? calendarMap[previewGroup.id]?.[previewPeriodEfectivo] || [] : [];
 
   function updateConfig(field, value) {
     setConfig((current) => ({ ...current, [field]: value }));
+  }
+
+  function alternarTrimestre(periodId) {
+    setConfig((current) => {
+      const actuales = periods
+        .filter((period) => (current.trimestres || []).includes(period.id))
+        .map((period) => period.id);
+      const base = actuales.length ? actuales : [periodoEnCurso];
+      const siguiente = base.includes(periodId) ? base.filter((id) => id !== periodId) : [...base, periodId];
+      // Nunca queda vacío: quitar el último no tiene sentido para un cuaderno.
+      return { ...current, trimestres: siguiente.length ? siguiente : base };
+    });
   }
 
   function nuevaListaCargada() {
@@ -1674,7 +1292,7 @@ function CuadernoEditor({ userId }) {
       return false;
     }
     const withoutDates = selectedGroups.some((group) =>
-      periods.some((period) => !(calendarMap[group.id]?.[period.id]?.length > 0)),
+      periodosCuaderno.some((period) => !(calendarMap[group.id]?.[period.id]?.length > 0)),
     );
     if (withoutDates) {
       setError("Hay cursos o periodos sin clases. Elige qué días das clase y revisa las fechas de cada periodo (paso 2).");
@@ -1721,7 +1339,8 @@ function CuadernoEditor({ userId }) {
   // archivos ya descargados NO se tocan (son del docente).
   function limpiarDatos() {
     setData(null);
-    setConfig(INITIAL_CONFIG);
+    // Los datos de la unidad educativa se quedan: no son de los estudiantes.
+    setConfig((current) => ({ ...INITIAL_CONFIG, ...Object.fromEntries(DATOS_UE.map((campo) => [campo, current[campo]])) }));
     setPrefillDe(null);
     setSelectedGroupIds([]);
     setGroupDays({});
@@ -1737,7 +1356,12 @@ function CuadernoEditor({ userId }) {
   }
 
   // Lo que necesitan los exportadores del calendario, ya resuelto.
-  const configParaExportar = { ...config, rangosEfectivos: rangos, totalSinClase: sinClase.size };
+  const configParaExportar = {
+    ...config,
+    campo: campoDelArea(config.area),
+    rangosEfectivos: rangos,
+    totalSinClase: sinClase.size,
+  };
   const totalEstudiantes = selectedGroups.reduce((sum, group) => sum + group.students.length, 0);
 
   function planesParaExportar() {
@@ -1745,7 +1369,7 @@ function CuadernoEditor({ userId }) {
     const result = {};
     selectedGroups.forEach((group) => {
       result[group.id] = {};
-      periods.forEach((period) => {
+      periodosCuaderno.forEach((period) => {
         const x = planes[group.id]?.[period.id];
         result[group.id][period.id] = x?.plan
           ? planDelTrimestre({
@@ -1767,10 +1391,37 @@ function CuadernoEditor({ userId }) {
     if (!validateBeforeExport()) return;
     if (!(await asegurarPago())) return;
     const planesExport = planesParaExportar();
-    const args = { config: configParaExportar, data, selectedGroups, groupDays: diasPorCurso, calendarMap, periods, planes: planesExport };
+    const args = {
+      config: configParaExportar,
+      data,
+      selectedGroups,
+      groupDays: diasPorCurso,
+      calendarMap,
+      periods: periodosCuaderno,
+      planes: planesExport,
+    };
     if (formato === "excel") exportWorkbook(args);
-    else exportPdf(args);
-    track("cuaderno_exportado", { formato, cursos: selectedGroups.length, estudiantes: totalEstudiantes, con_pdc: Boolean(planesExport) });
+    else {
+      const doc = crearCuadernoPdf({
+        config: configParaExportar,
+        selectedGroups,
+        calendarMap,
+        periods: periodosCuaderno,
+        planes: planesExport,
+        diasPorCurso,
+        opciones: { hoja: config.hoja, filiacion: config.conFiliacion, avance: config.conAvance, centralizador: true },
+      });
+      const institucion = config.institucion || data.institution.name || "institucion";
+      doc.save(`cuaderno-pedagogico-${safeFileName(institucion)}-${config.gestion}.pdf`);
+    }
+    track("cuaderno_exportado", {
+      formato,
+      cursos: selectedGroups.length,
+      estudiantes: totalEstudiantes,
+      con_pdc: Boolean(planesExport),
+      trimestres: periodosCuaderno.length,
+      hoja: formato === "pdf" ? config.hoja : undefined,
+    });
     setYaExporto(true);
   }
 
@@ -1784,6 +1435,14 @@ function CuadernoEditor({ userId }) {
   ].filter(([, value]) => !normalizeText(value));
 
   const oficiales = rangosOficiales(config.sistema, config.gestion);
+  // RM 0001/2026, Art. 4: el 2.º trimestre incluye 10 días de descanso pedagógico
+  // sin fechas fijas. Si no se descuentan, el cuaderno trae clases que no habrá.
+  const rangoT2 = rangos["trimestre-2"];
+  const faltaDescanso =
+    config.sistema === "regular" &&
+    periodosCuaderno.some((period) => period.id === "trimestre-2") &&
+    rangoT2?.inicio &&
+    !(config.sinClase || []).some((f) => f >= rangoT2.inicio && f <= rangoT2.fin);
   const primerCurso = selectedGroups[0];
   const rangosSinClase = agruparRangos(config.sinClase || []);
   const botonSecundario =
@@ -2025,6 +1684,41 @@ function CuadernoEditor({ userId }) {
       {data ? (
         <>
           <Section title="Paso 2 · Días de clase" description="Con los días que das clase, la app pone las fechas reales de asistencia de cada trimestre.">
+            {periods.length > 1 ? (
+              <div className="mb-5">
+                <p className="text-sm font-medium text-slate-700">
+                  ¿Qué {config.sistema === "epja" ? "semestres" : "trimestres"} lleva tu cuaderno?
+                </p>
+                <p className="mb-2 text-xs text-slate-500">
+                  Si empezaste a trabajar a mitad de año, deja sólo los que te tocan. Marcamos el que está en curso.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {periods.map((period) => {
+                    const activo = periodosCuaderno.some((p) => p.id === period.id);
+                    return (
+                      <button
+                        key={period.id}
+                        type="button"
+                        aria-pressed={activo}
+                        onClick={() => alternarTrimestre(period.id)}
+                        className={chip(activo)}
+                      >
+                        {period.label}
+                        {period.id === periodoEnCurso ? " · en curso" : ""}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    aria-pressed={periodosCuaderno.length === periods.length}
+                    onClick={() => updateConfig("trimestres", periods.map((period) => period.id))}
+                    className={chip(periodosCuaderno.length === periods.length)}
+                  >
+                    Todo el año
+                  </button>
+                </div>
+              </div>
+            ) : null}
             {calendarMode === "automatico" ? (
               <div className="space-y-5">
                 <div>
@@ -2083,7 +1777,7 @@ function CuadernoEditor({ userId }) {
                         : "Revisa las fechas con la resolución de calendario de esta gestión."}
                   </p>
                   <div className="grid gap-3 sm:grid-cols-3">
-                    {periods.map((period) => {
+                    {periodosCuaderno.map((period) => {
                       const clases = primerCurso ? automaticCalendar[primerCurso.id]?.[period.id]?.length ?? 0 : 0;
                       return (
                         <div key={period.id} className="rounded-lg border border-slate-200 p-3">
@@ -2107,6 +1801,12 @@ function CuadernoEditor({ userId }) {
                     Los feriados nacionales ya están descontados; toca uno si en tu unidad sí hay clases.
                     Agrega el descanso pedagógico y los feriados de tu departamento.
                   </p>
+                  {faltaDescanso ? (
+                    <p className="mb-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+                      El segundo trimestre trae 10 días de descanso pedagógico que la resolución no fija (RM 0001/2026, Art. 4).
+                      Cuando tu distrito anuncie las fechas, agrégalas abajo para que no salgan como clases.
+                    </p>
+                  ) : null}
                   <div className="flex flex-wrap gap-1.5">
                     {feriados.map((f) => {
                       const quitado = (config.feriadosQuitados || []).includes(f.fecha);
@@ -2154,7 +1854,7 @@ function CuadernoEditor({ userId }) {
                   <div key={group.id} className="rounded-lg border border-slate-200 p-3">
                     <p className="mb-3 text-sm font-medium">{group.label}</p>
                     <div className="grid gap-3 lg:grid-cols-2">
-                      {periods.map((period) => {
+                      {periodosCuaderno.map((period) => {
                         const key = `${group.id}__${period.id}`;
                         return (
                           <label key={period.id} className="flex flex-col gap-1.5 text-sm text-slate-700">
@@ -2220,9 +1920,12 @@ function CuadernoEditor({ userId }) {
                         <div key={group.id} className="rounded-lg border border-slate-200 p-3">
                           <p className="mb-2 text-sm font-medium">{group.label}</p>
                           <div className="space-y-1.5">
-                            {periods.map((period) => {
+                            {periodosCuaderno.map((period) => {
                               const x = planes[group.id]?.[period.id];
-                              const candidatos = (pdcs || []).filter((p) => `${p.trimestre}` === `${period.id.match(/\d+/)?.[0]}`);
+                              const delTrimestre = (pdcs || []).filter((p) => `${p.trimestre}` === `${period.id.match(/\d+/)?.[0]}`);
+                              const mismoGrado = (p) => gradoDe(p.grado) === gradoDe(group.grade);
+                              const delGrado = delTrimestre.filter(mismoGrado);
+                              const otros = delTrimestre.filter((p) => !mismoGrado(p));
                               return (
                                 <div key={period.id} className="flex flex-wrap items-center gap-2 text-xs">
                                   <span className="w-24 shrink-0 font-medium text-slate-600">{period.label}</span>
@@ -2232,6 +1935,11 @@ function CuadernoEditor({ userId }) {
                                     return (
                                       <label key={num} className={`flex items-center gap-1 rounded-lg border px-2 py-1 ${elegido ? "border-success/50 bg-success/5 text-success" : "border-dashed border-slate-300 text-slate-500"}`}>
                                         <span className="font-semibold">{elegido ? "✓" : "·"} PDC {num}</span>
+                                        {elegido?.deParalelo ? (
+                                          <span className="text-[10px] text-slate-500" title="No hay PDC de este paralelo: se usa el del mismo grado">
+                                            de {elegido.grado}
+                                          </span>
+                                        ) : null}
                                         <select
                                           aria-label={`${group.label}, ${period.label}, PDC ${num}`}
                                           value={clave in eleccionesPDC ? eleccionesPDC[clave] : elegido?.id ?? ""}
@@ -2239,11 +1947,20 @@ function CuadernoEditor({ userId }) {
                                           className="max-w-40 bg-transparent text-[11px] text-slate-700 outline-none"
                                         >
                                           <option value="">{elegido ? "Ninguno" : "Falta"}</option>
-                                          {candidatos.map((p) => (
-                                            <option key={p.id} value={p.id}>
-                                              {`${p.area} · ${p.grado} · N° ${p.num_pdc}`}
-                                            </option>
-                                          ))}
+                                          {delGrado.length ? (
+                                            <optgroup label={`De ${gradoDe(group.grade)}°`}>
+                                              {delGrado.map((p) => (
+                                                <option key={p.id} value={p.id}>{`${p.area} · ${p.grado} · N° ${p.num_pdc}`}</option>
+                                              ))}
+                                            </optgroup>
+                                          ) : null}
+                                          {otros.length ? (
+                                            <optgroup label="Otros grados">
+                                              {otros.map((p) => (
+                                                <option key={p.id} value={p.id}>{`${p.area} · ${p.grado} · N° ${p.num_pdc}`}</option>
+                                              ))}
+                                            </optgroup>
+                                          ) : null}
                                         </select>
                                       </label>
                                     );
@@ -2311,7 +2028,7 @@ function CuadernoEditor({ userId }) {
                 <label className="flex flex-col gap-1.5 text-sm">
                   <span className="font-medium text-slate-700">Periodo</span>
                   <select value={previewPeriodEfectivo} onChange={(event) => setPreviewPeriodId(event.target.value)} className="rounded-lg border border-slate-300 bg-card px-3 py-2">
-                    {periods.map((period) => <option key={period.id} value={period.id}>{period.label}</option>)}
+                    {periodosCuaderno.map((period) => <option key={period.id} value={period.id}>{period.label}</option>)}
                   </select>
                 </label>
               </div>
@@ -2341,8 +2058,40 @@ function CuadernoEditor({ userId }) {
               )}
             </details>
 
+            <div className="mb-4 rounded-lg border border-slate-200 p-3">
+              <p className="text-sm font-medium text-slate-800">El PDF</p>
+              <p className="mt-1 text-xs text-slate-500">
+                Como el registro de evaluación de las unidades educativas: asistencia, criterios de tus PDC, promedios,
+                autoevaluación, nota trimestral y valoración en una sola hoja por curso y trimestre.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-700">
+                <label className="flex items-center gap-2">
+                  <span className="font-medium">Hoja</span>
+                  <select
+                    value={config.hoja}
+                    onChange={(event) => updateConfig("hoja", event.target.value)}
+                    className="rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm"
+                  >
+                    <option value="carta">Carta</option>
+                    <option value="oficio">Oficio</option>
+                    <option value="a4">A4</option>
+                  </select>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input type="checkbox" checked={config.conFiliacion} onChange={(event) => updateConfig("conFiliacion", event.target.checked)} className="h-4 w-4 accent-primary" />
+                  Hoja de filiación
+                </label>
+                {usarPDC && hayPDC ? (
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input type="checkbox" checked={config.conAvance} onChange={(event) => updateConfig("conAvance", event.target.checked)} className="h-4 w-4 accent-primary" />
+                    Avance de contenidos de tus PDC
+                  </label>
+                ) : null}
+              </div>
+            </div>
+
             <p className="mb-3 text-sm text-slate-700">
-              {selectedGroups.length} curso(s) · {totalEstudiantes} estudiante(s)
+              {selectedGroups.length} curso(s) · {totalEstudiantes} estudiante(s) · {periodosCuaderno.map((period) => period.label).join(", ")}
             </p>
             <div className="flex flex-wrap gap-3">
               <button type="button" onClick={() => exportar("excel")} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 disabled:opacity-60">

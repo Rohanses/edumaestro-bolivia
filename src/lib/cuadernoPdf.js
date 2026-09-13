@@ -1,0 +1,479 @@
+import { jsPDF } from 'jspdf'
+import autoTable from 'jspdf-autotable'
+import { ESCALA_CUALITATIVA, PESOS } from './cuadernoPDC.js'
+import { desdeISO } from './calendarioEscolar.js'
+
+/**
+ * El PDF del cuaderno pedagógico, con el formato de los registros reales.
+ *
+ * POR QUÉ. El cuaderno de 7 cursos salía en 86 páginas A4: los tres trimestres
+ * aunque el maestro empezara en el tercero, una sección por tipo (asistencia,
+ * evaluación, avance) con los cursos partidos entre páginas, cabeceras que
+ * ocupaban un tercio de la hoja y criterios en letra de 4 puntos. El usuario
+ * compartió el registro que usa su unidad educativa: UNA hoja carta por curso y
+ * trimestre con la asistencia y las notas juntas. Ése es el modelo.
+ *
+ * El orden es por curso —cada curso con su filiación, sus registros, su avance y
+ * su centralizador—, que es como el maestro lo imprime y lo archiva.
+ *
+ * Unidades en milímetros. La fuente estándar del PDF no trae «→» ni «☐»: no se
+ * usan (desordenan la línea entera).
+ */
+
+export const HOJAS = {
+  carta: { format: 'letter', nombre: 'Carta' },
+  oficio: { format: [215.9, 355.6], nombre: 'Oficio' },
+  a4: { format: 'a4', nombre: 'A4' },
+}
+
+const M = 7 // margen
+const COLOR = {
+  titulo: [214, 190, 92], // banda del título, como el registro real
+  tituloTexto: [40, 40, 40],
+  cabecera: [224, 236, 232],
+  grupo: [206, 224, 218],
+  promedio: [238, 232, 205],
+  nota: [248, 236, 170],
+  texto: [31, 41, 55],
+  linea: [150, 160, 160],
+  raya: [246, 249, 248],
+  suave: [110, 118, 130],
+}
+
+const MESES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE']
+const DIAS = ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá']
+const ORDINAL_PERIODO = { 1: 'PRIMER', 2: 'SEGUNDO', 3: 'TERCER' }
+
+const txt = (v) => String(v ?? '').trim()
+const ddmm = (iso) => {
+  const d = desdeISO(iso)
+  return d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` : ''
+}
+const nombrePeriodo = (periodo) => {
+  const n = Number(String(periodo?.id ?? '').match(/\d+/)?.[0])
+  const tipo = /semestre/.test(periodo?.id ?? '') ? 'SEMESTRE' : 'TRIMESTRE'
+  return `${ORDINAL_PERIODO[n] ?? n} ${tipo}`
+}
+const cursoCorto = (g) => (g.grade && g.grade !== 'PENDIENTE' ? `${g.grade}° ${g.parallel === 'PENDIENTE' ? '' : g.parallel}`.trim() : g.label)
+const RANGO_NIVEL = (nivel) => {
+  const n = txt(nivel).toLowerCase()
+  if (n.includes('inicial')) return 0
+  if (n.includes('primari')) return 1
+  if (n.includes('secundari')) return 2
+  return 3
+}
+const edadDe = (fechaNac, gestion) => {
+  const y = String(fechaNac ?? '').match(/(\d{4})/)
+  const e = y ? Number(gestion) - Number(y[1]) : 0
+  return e > 0 && e < 120 ? String(e) : ''
+}
+
+/**
+ * El reparto del ancho de la hoja de registro. Puro, para probarlo sin dibujar.
+ * Si las fechas de clase no caben a 3 mm cada una (clases diarias), la hoja
+ * lleva sólo los totales de asistencia y la asistencia va en hojas por mes.
+ */
+export function disenoRegistro({ anchoUtil, nFechas, criterios }) {
+  const minimos = { ser: 2, saber: 3, hacer: 3 }
+  const dims = ['ser', 'saber', 'hacer'].map((clave) => {
+    const lista = criterios?.[clave] ?? []
+    const n = Math.max(lista.length, minimos[clave])
+    return {
+      clave,
+      nombre: clave.toUpperCase(),
+      peso: PESOS[clave],
+      items: Array.from({ length: n }, (_, i) => lista[i] ?? ''),
+    }
+  })
+  const W = { num: 6, nombre: 52, resumen: 4.3, item: 5, prom: 6.3, auto: 6, nota: 7.5, valor: 6.5 }
+  const k = dims.reduce((s, d) => s + d.items.length, 0)
+  const fijo = W.num + W.nombre + 4 * W.resumen + k * W.item + 3 * W.prom + W.auto + W.nota + W.valor
+  const libre = anchoUtil - fijo
+  const MIN_FECHA = 3
+  const fechasEnHoja = nFechas > 0 && nFechas * MIN_FECHA <= libre
+  const anchoFecha = fechasEnHoja ? Math.min(5.5, libre / nFechas) : 0
+  let sobrante = libre - anchoFecha * (fechasEnHoja ? nFechas : 0)
+  // Lo que sobra ensancha el nombre (hasta 80 mm) y después las columnas de nota.
+  const extraNombre = Math.max(0, Math.min(sobrante, 80 - W.nombre))
+  sobrante -= extraNombre
+  const extraItem = sobrante > 0 ? Math.min(sobrante / k, 4) : 0
+  return {
+    dims,
+    fechasEnHoja,
+    anchoFecha,
+    W: { ...W, nombre: W.nombre + extraNombre, item: W.item + extraItem },
+  }
+}
+
+function bandaTitulo(doc, titulo, subtitulo = '') {
+  const ancho = doc.internal.pageSize.getWidth()
+  doc.setFillColor(...COLOR.titulo)
+  doc.rect(M, M, ancho - 2 * M, 8, 'F')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(12)
+  doc.setTextColor(...COLOR.tituloTexto)
+  doc.text(titulo, ancho / 2, M + 5.6, { align: 'center', charSpace: 0.6 })
+  if (subtitulo) {
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(6.5)
+    doc.setTextColor(...COLOR.suave)
+    doc.text(subtitulo, ancho / 2, M + 11, { align: 'center' })
+  }
+  return M + (subtitulo ? 13 : 10)
+}
+
+/** Texto vertical dentro de una celda, en hasta dos renglones, recortado si no entra. */
+function textoVertical(doc, texto, cell, { tamano = 5, negrita = false } = {}) {
+  const t = txt(texto)
+  if (!t) return
+  doc.setFont('helvetica', negrita ? 'bold' : 'normal')
+  doc.setFontSize(tamano)
+  doc.setTextColor(...COLOR.texto)
+  const largo = cell.height - 2
+  const altoLinea = (tamano * 0.3528) * 1.15
+  const renglones = Math.max(1, Math.min(2, Math.floor((cell.width - 0.6) / altoLinea)))
+  let lineas = doc.splitTextToSize(t, largo)
+  if (lineas.length > renglones) {
+    lineas = lineas.slice(0, renglones)
+    lineas[renglones - 1] = `${lineas[renglones - 1].replace(/\s*\S{0,3}$/, '')}…`
+  }
+  const bloque = lineas.length * altoLinea
+  lineas.forEach((l, i) => {
+    const x = cell.x + cell.width / 2 - bloque / 2 + altoLinea * (i + 0.8)
+    doc.text(l, x, cell.y + cell.height - 1, { angle: 90 })
+  })
+}
+
+function infoCurso(curso, config) {
+  return [
+    `UNIDAD EDUCATIVA: ${txt(config.institucion) || '________________'}`,
+    `NIVEL: ${txt(curso.level)}   TURNO: ${txt(curso.shift) === 'PENDIENTE' ? '______' : txt(curso.shift)}`,
+    `GESTIÓN: ${txt(config.gestion)}   CÓD. SIE: ${txt(config.codigo) || '________'}`,
+    `CAMPO: ${txt(config.campo) || '________________'}`,
+    `ÁREA: ${txt(config.area) || '________________'}`,
+    `CURSO: ${cursoCorto(curso)}`,
+    `MAESTRO(A): ${txt(config.maestro) || '________________'}`,
+    `DIRECTOR(A): ${txt(config.director) || '________________'}`,
+  ].join('\n')
+}
+
+const ESCALA = ESCALA_CUALITATIVA.map((e) => `${e.sigla} ${e.desde ? `${e.desde}-${e.hasta}` : `hasta ${e.hasta}`}`).join(' · ')
+
+/** La hoja de registro de un curso en un periodo: asistencia y evaluación juntas. */
+function paginaRegistro(doc, { curso, periodo, fechas, plan, config }) {
+  const ancho = doc.internal.pageSize.getWidth()
+  const alto = doc.internal.pageSize.getHeight()
+  const criterios = plan?.totalCriterios
+    ? Object.fromEntries(['ser', 'saber', 'hacer'].map((k) => [k, plan.criterios[k].map((c) => `PDC ${c.num}: ${c.texto}`)]))
+    : null
+  const d = disenoRegistro({ anchoUtil: ancho - 2 * M, nFechas: fechas.length, criterios })
+  const titulo = `REGISTRO DE EVALUACIÓN (${nombrePeriodo(periodo)})`
+  const leyenda = `A asistió · F falta · L licencia · R retraso   |   Cada criterio sobre el puntaje de su dimensión; la dimensión es el promedio   |   ${ESCALA}`
+  const y0 = bandaTitulo(doc, titulo, leyenda)
+
+  // Columnas, en orden, con su ancho y su rótulo vertical.
+  const cols = [{ w: d.W.num }, { w: d.W.nombre }]
+  const vertical = {} // índice de columna → rótulo de la fila alta
+  const tipo = {} // índice → 'prom' | 'nota' | 'valor' (para el color)
+  const fechasHoja = d.fechasEnHoja ? fechas : []
+  fechasHoja.forEach((f) => {
+    const dia = DIAS[desdeISO(f)?.getDay() ?? 0]
+    vertical[cols.length] = `${ddmm(f)} ${dia}`
+    cols.push({ w: d.anchoFecha })
+  })
+  ;['Faltas con licencia', 'Faltas sin licencia', 'Retrasos', 'Asistencias'].forEach((r) => {
+    vertical[cols.length] = r
+    cols.push({ w: d.W.resumen })
+  })
+  const inicioEval = cols.length
+  d.dims.forEach((dim) => {
+    dim.items.forEach((item) => {
+      vertical[cols.length] = item
+      cols.push({ w: d.W.item })
+    })
+    vertical[cols.length] = `PROMEDIO ${dim.nombre} (${dim.peso} PTS)`
+    tipo[cols.length] = 'prom'
+    cols.push({ w: d.W.prom })
+  })
+  const colAuto = cols.length
+  cols.push({ w: d.W.auto })
+  const colNota = cols.length
+  tipo[colNota] = 'nota'
+  cols.push({ w: d.W.nota })
+  const colValor = cols.length
+  tipo[colValor] = 'valor'
+  cols.push({ w: d.W.valor })
+  const nEval = colAuto - inicioEval
+
+  const altoFilaAlta = criterios ? 36 : 26
+
+  // Meses sobre las fechas.
+  const meses = []
+  fechasHoja.forEach((f) => {
+    const m = MESES[desdeISO(f).getMonth()]
+    if (meses.at(-1)?.m === m) meses.at(-1).n += 1
+    else meses.push({ m, n: 1 })
+  })
+
+  const grupo = (content, colSpan, extra = {}) => ({ content, colSpan, styles: { fillColor: COLOR.grupo, fontStyle: 'bold', halign: 'center', ...extra } })
+  const head = [
+    [
+      { content: infoCurso(curso, config), colSpan: 2, rowSpan: 3, styles: { halign: 'left', valign: 'top', fontSize: 6, fontStyle: 'normal', fillColor: [255, 255, 255] } },
+      grupo(d.fechasEnHoja ? 'ASISTENCIA' : 'ASISTENCIA (detalle por mes al final)', fechasHoja.length + 4),
+      grupo('EVALUACIÓN MAESTRO(A)', nEval),
+      grupo('EST.', 1),
+      { content: '', rowSpan: 4, styles: { fillColor: COLOR.nota } },
+      { content: '', rowSpan: 4, styles: { fillColor: COLOR.nota } },
+    ],
+    [
+      ...meses.map((x) => grupo(x.n >= 3 ? x.m : x.m.slice(0, 3), x.n, { fontSize: 4.8 })),
+      grupo('AUS.', 2, { fontSize: 4.8 }),
+      grupo('ASIST.', 2, { fontSize: 4.8 }),
+      ...d.dims.map((dim) => grupo(dim.nombre, dim.items.length + 1)),
+      { content: '', rowSpan: 3 },
+    ],
+    // La fila de rótulos verticales va SIN celdas que abarquen varias filas: con
+    // ellas autoTable reparte la altura sobrante entre las filas de arriba y los
+    // rótulos quedan cortos. Debajo, una fila fina con «N°» y el nombre.
+    cols.slice(2, colAuto).map((_, i) => ({ content: '', styles: tipo[i + 2] === 'prom' ? { fillColor: COLOR.promedio } : {} })),
+    ['N°', { content: 'APELLIDOS Y NOMBRES', styles: { halign: 'center' } }, ...cols.slice(2, colAuto).map((_, i) => ({ content: '', styles: tipo[i + 2] === 'prom' ? { fillColor: COLOR.promedio } : {} }))],
+  ]
+
+  const n = curso.students.length || 1
+  // Las filas de grupo miden algo más que su mínimo (texto y relleno): se cuenta
+  // con holgura para que el último estudiante no salte solo a otra hoja.
+  const altoCabecera = 6 + 6 + altoFilaAlta + 5
+  const disponible = alto - y0 - altoCabecera - 12
+  const altoFila = Math.max(3.3, Math.min(4.8, disponible / n))
+  const fuente = altoFila < 3.8 ? 5.6 : 6.3
+
+  autoTable(doc, {
+    startY: y0,
+    margin: { left: M, right: M, top: M + 13, bottom: 9 },
+    theme: 'grid',
+    tableWidth: cols.reduce((s, c) => s + c.w, 0),
+    head,
+    body: curso.students.map((s, i) => [i + 1, s.name, ...Array(cols.length - 2).fill('')]),
+    showHead: 'everyPage',
+    rowPageBreak: 'avoid',
+    styles: { fontSize: fuente, cellPadding: 0.5, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto, valign: 'middle', halign: 'center', minCellHeight: altoFila, overflow: 'ellipsize' },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', fontSize: 5.4, minCellHeight: 4.2 },
+    alternateRowStyles: { fillColor: COLOR.raya },
+    columnStyles: Object.fromEntries(cols.map((c, i) => [i, { cellWidth: c.w, ...(i === 1 ? { halign: 'left' } : {}) }])),
+    didParseCell: (data) => {
+      if (data.section === 'head' && data.row.index === 2) data.cell.styles.minCellHeight = altoFilaAlta
+      if (data.section === 'head' && data.row.index === 3) data.cell.styles.minCellHeight = 3.6
+      if (data.section === 'body') {
+        if (tipo[data.column.index] === 'prom') data.cell.styles.fillColor = COLOR.promedio
+        if (tipo[data.column.index] === 'nota') data.cell.styles.fillColor = COLOR.nota
+      }
+    },
+    didDrawCell: (data) => {
+      if (data.section !== 'head') return
+      const c = data.column.index
+      if (data.row.index === 2 && vertical[c] !== undefined) {
+        const esFecha = c >= 2 && c < 2 + fechasHoja.length
+        textoVertical(doc, vertical[c], data.cell, { tamano: esFecha ? 4.8 : tipo[c] === 'prom' ? 4.8 : 4.6, negrita: tipo[c] === 'prom' })
+      }
+      if (data.row.index === 1 && c === colAuto) textoVertical(doc, 'AUTOEVALUACIÓN (5 PTS)', data.cell, { tamano: 5, negrita: true })
+      if (data.row.index === 0 && c === colNota) textoVertical(doc, 'NOTA TRIMESTRAL (100 PTS)', data.cell, { tamano: 5.4, negrita: true })
+      if (data.row.index === 0 && c === colValor) textoVertical(doc, 'VALORACIÓN', data.cell, { tamano: 5.4, negrita: true })
+    },
+    didDrawPage: (data) => {
+      if (data.pageNumber > 1) bandaTitulo(doc, titulo, `${leyenda}   ·   ${curso.label} (continuación)`)
+    },
+  })
+  return d.fechasEnHoja
+}
+
+/** Asistencia de un mes, cuando las fechas no caben en la hoja de registro. */
+function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato }) {
+  const porMes = new Map()
+  fechas.forEach((f) => {
+    const m = desdeISO(f).getMonth()
+    if (!porMes.has(m)) porMes.set(m, [])
+    porMes.get(m).push(f)
+  })
+  for (const [mes, lista] of porMes) {
+    doc.addPage(formato, 'landscape')
+    const y0 = bandaTitulo(doc, `CONTROL DE ASISTENCIA · ${MESES[mes]} (${nombrePeriodo(periodo)})`, `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · A asistió · F falta · L licencia · R retraso`)
+    const ancho = doc.internal.pageSize.getWidth() - 2 * M
+    const wFecha = Math.min(7, (ancho - 6 - 60 - 4 * 6) / lista.length)
+    autoTable(doc, {
+      startY: y0,
+      margin: { left: M, right: M, top: M + 13, bottom: 9 },
+      theme: 'grid',
+      head: [['N°', 'APELLIDOS Y NOMBRES', ...lista.map((f) => `${ddmm(f).slice(0, 2)}\n${DIAS[desdeISO(f).getDay()]}`), 'A', 'F', 'L', 'R']],
+      body: curso.students.map((s, i) => [i + 1, s.name, ...Array(lista.length + 4).fill('')]),
+      showHead: 'everyPage',
+      styles: { fontSize: 6, cellPadding: 0.5, halign: 'center', lineColor: COLOR.linea, lineWidth: 0.1, minCellHeight: 4, overflow: 'ellipsize' },
+      headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: COLOR.raya },
+      columnStyles: { 0: { cellWidth: 6 }, 1: { cellWidth: 60, halign: 'left' }, ...Object.fromEntries(lista.map((_, i) => [i + 2, { cellWidth: wFecha }])) },
+    })
+  }
+}
+
+function paginaFiliacion(doc, { curso, config }) {
+  const alto = doc.internal.pageSize.getHeight()
+  const y0 = bandaTitulo(doc, 'HOJA DE FILIACIÓN', `${config.institucion || ''} · ${curso.label} · Turno ${curso.shift} · Gestión ${config.gestion}`)
+  const n = curso.students.length || 1
+  const altoFila = Math.max(3.6, Math.min(6, (alto - y0 - 8 - 12) / n))
+  autoTable(doc, {
+    startY: y0,
+    margin: { left: M, right: M, top: M + 13, bottom: 9 },
+    theme: 'grid',
+    head: [['N°', 'APELLIDOS Y NOMBRES', 'GÉN.', 'C.I.', 'RUDE', 'FECHA NAC.', 'EDAD', 'PADRE, MADRE O TUTOR', 'TELÉFONO', 'DIRECCIÓN', 'OBSERVACIONES']],
+    body: curso.students.map((s, i) => [i + 1, s.name, s.gender, s.ci, s.rude, s.birthDate, edadDe(s.birthDate, config.gestion), '', '', '', '']),
+    showHead: 'everyPage',
+    rowPageBreak: 'avoid',
+    styles: { fontSize: 6.2, cellPadding: 0.6, lineColor: COLOR.linea, lineWidth: 0.1, minCellHeight: altoFila, valign: 'middle', overflow: 'ellipsize' },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', halign: 'center' },
+    alternateRowStyles: { fillColor: COLOR.raya },
+    columnStyles: { 0: { cellWidth: 6, halign: 'center' }, 1: { cellWidth: 62 }, 2: { cellWidth: 8, halign: 'center' }, 3: { cellWidth: 18 }, 4: { cellWidth: 24 }, 5: { cellWidth: 16 }, 6: { cellWidth: 8, halign: 'center' } },
+  })
+}
+
+function paginaAvance(doc, { curso, periodo, plan, config }) {
+  const y0 = bandaTitulo(doc, `AVANCE DE CONTENIDOS (${nombrePeriodo(periodo)})`, `${config.area || ''} · ${curso.label} · De tus PDC: marca el estado y la evidencia de cada semana`)
+  const body = []
+  for (const num of [1, 2, 3]) {
+    const semanas = plan.avance.filter((a) => a.num === num)
+    if (!semanas.length) continue
+    const pdc = plan.porNumero?.[num]
+    const cabecera = pdc
+      ? `PDC ${num}${pdc.deParalelo ? ` (de ${pdc.grado})` : ''} · ${ddmm(semanas[0].desde)} al ${ddmm(semanas.at(-1).hasta)}${semanas[0].objetivo ? `   ·   Objetivo: ${semanas[0].objetivo}` : ''}`
+      : `PDC ${num} · ${ddmm(semanas[0].desde)} al ${ddmm(semanas.at(-1).hasta)} · todavía no está armado`
+    body.push([{ content: cabecera, colSpan: 6, styles: { fillColor: COLOR.grupo, fontStyle: 'bold', halign: 'left' } }])
+    semanas.forEach((a) => body.push([`Semana ${a.semana}`, `${ddmm(a.desde)} al ${ddmm(a.hasta)}`, a.contenido, a.actividad, '', 'Avanzado / Parcial / Pendiente']))
+  }
+  autoTable(doc, {
+    startY: y0,
+    margin: { left: M, right: M, top: M + 13, bottom: 9 },
+    theme: 'grid',
+    head: [['SEMANA', 'FECHAS', 'CONTENIDO', 'ACTIVIDAD PLANIFICADA', 'EVIDENCIA', 'ESTADO']],
+    body,
+    showHead: 'everyPage',
+    rowPageBreak: 'avoid',
+    styles: { fontSize: 6.4, cellPadding: 0.9, lineColor: COLOR.linea, lineWidth: 0.1, valign: 'middle', textColor: COLOR.texto },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', halign: 'center' },
+    columnStyles: { 0: { cellWidth: 14 }, 1: { cellWidth: 20 }, 2: { cellWidth: 60 }, 4: { cellWidth: 40 }, 5: { cellWidth: 24, fontSize: 5.2, textColor: COLOR.suave } },
+  })
+}
+
+function paginaCentralizador(doc, { curso, periods, config }) {
+  const alto = doc.internal.pageSize.getHeight()
+  const y0 = bandaTitulo(doc, 'CENTRALIZADOR DE CALIFICACIONES', `${config.area || ''} · ${curso.label} · Gestión ${config.gestion} · ${ESCALA}`)
+  const n = curso.students.length || 1
+  autoTable(doc, {
+    startY: y0,
+    margin: { left: M, right: M, top: M + 13, bottom: 9 },
+    theme: 'grid',
+    head: [['N°', 'APELLIDOS Y NOMBRES', ...periods.map((p) => nombrePeriodo(p)), 'PROMEDIO ANUAL', 'VALORACIÓN', 'OBSERVACIONES']],
+    body: curso.students.map((s, i) => [i + 1, s.name, ...Array(periods.length + 3).fill('')]),
+    showHead: 'everyPage',
+    rowPageBreak: 'avoid',
+    styles: { fontSize: 6.4, cellPadding: 0.6, halign: 'center', lineColor: COLOR.linea, lineWidth: 0.1, minCellHeight: Math.max(3.8, Math.min(6, (alto - y0 - 20) / n)), overflow: 'ellipsize' },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: COLOR.raya },
+    columnStyles: { 0: { cellWidth: 6 }, 1: { cellWidth: 70, halign: 'left' } },
+  })
+}
+
+function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones }) {
+  const ancho = doc.internal.pageSize.getWidth()
+  doc.setFillColor(...COLOR.titulo)
+  doc.rect(M, M, ancho - 2 * M, 22, 'F')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(22)
+  doc.setTextColor(...COLOR.tituloTexto)
+  doc.text('CUADERNO PEDAGÓGICO', ancho / 2, M + 11, { align: 'center', charSpace: 1 })
+  doc.setFontSize(11)
+  doc.text(`GESTIÓN ${txt(config.gestion)} · ${periods.map(nombrePeriodo).join(' · ')}`, ancho / 2, M + 18, { align: 'center' })
+
+  const dato = (e, v) => [e, txt(v) || '______________________________']
+  autoTable(doc, {
+    startY: M + 28,
+    margin: { left: M + 20, right: M + 20 },
+    theme: 'plain',
+    body: [
+      dato('Unidad educativa', config.institucion),
+      dato('Código SIE', config.codigo),
+      dato('Distrito educativo', config.distrito),
+      dato('Director(a)', config.director),
+      dato('Maestro(a)', config.maestro),
+      dato('Campo', config.campo),
+      dato('Área', config.area),
+    ],
+    styles: { fontSize: 11, cellPadding: 1.4, textColor: COLOR.texto },
+    columnStyles: { 0: { cellWidth: 50, fontStyle: 'bold' } },
+  })
+
+  const diasTexto = (id) => (diasPorCurso?.[id] ?? []).map((d) => ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][d]).join(', ')
+  autoTable(doc, {
+    startY: doc.lastAutoTable.finalY + 6,
+    margin: { left: M + 20, right: M + 20 },
+    theme: 'grid',
+    head: [['Curso', 'Turno', 'Estudiantes', 'Días de clase', ...periods.map((p) => `Clases ${nombrePeriodo(p).toLowerCase()}`)]],
+    body: grupos.map((g) => [g.label, g.shift, g.students.length, diasTexto(g.id), ...periods.map((p) => calendarMap[g.id]?.[p.id]?.length ?? 0)]),
+    styles: { fontSize: 9, cellPadding: 1.2, halign: 'center', lineColor: COLOR.linea, lineWidth: 0.1 },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold' },
+    columnStyles: { 0: { halign: 'left' } },
+  })
+  const partes = ['la hoja de registro (asistencia y evaluación) de cada trimestre']
+  if (opciones.filiacion) partes.unshift('la filiación')
+  if (opciones.avance) partes.push('el avance de contenidos de tus PDC')
+  if (opciones.centralizador && periods.length > 1) partes.push('el centralizador')
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9)
+  doc.setTextColor(...COLOR.suave)
+  doc.text(`Cada curso lleva ${partes.join(', ')}.`, M + 20, doc.lastAutoTable.finalY + 7)
+}
+
+/**
+ * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
+ * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, centralizador }
+ */
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, opciones = {} }) {
+  const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
+  const grupos = [...selectedGroups].sort(
+    (a, b) => RANGO_NIVEL(a.level) - RANGO_NIVEL(b.level) || Number(a.grade) - Number(b.grade) || String(a.parallel).localeCompare(String(b.parallel)),
+  )
+  portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones })
+
+  for (const curso of grupos) {
+    if (opciones.filiacion) {
+      doc.addPage(hoja.format, 'landscape')
+      paginaFiliacion(doc, { curso, config })
+    }
+    for (const periodo of periods) {
+      const fechas = calendarMap[curso.id]?.[periodo.id] ?? []
+      const plan = planes?.[curso.id]?.[periodo.id] ?? null
+      doc.addPage(hoja.format, 'landscape')
+      const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config })
+      if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format })
+      if (opciones.avance && plan) {
+        doc.addPage(hoja.format, 'landscape')
+        paginaAvance(doc, { curso, periodo, plan, config })
+      }
+    }
+    if (opciones.centralizador && periods.length > 1) {
+      doc.addPage(hoja.format, 'landscape')
+      paginaCentralizador(doc, { curso, periods, config })
+    }
+  }
+
+  const total = doc.getNumberOfPages()
+  const w = doc.internal.pageSize.getWidth()
+  const h = doc.internal.pageSize.getHeight()
+  for (let p = 1; p <= total; p += 1) {
+    doc.setPage(p)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(6.5)
+    doc.setTextColor(...COLOR.suave)
+    if (p > 1) doc.text('Firma y sello del maestro(a): ____________________', M, h - 3.5)
+    doc.text(`Página ${p} de ${total}`, w - M, h - 3.5, { align: 'right' })
+  }
+  return doc
+}
