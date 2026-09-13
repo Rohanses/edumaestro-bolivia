@@ -60,7 +60,15 @@ export const areaVacia = (area) => ({
  *  - areaActiva / onAreaActiva: pestaña activa, controlada por el padre (así la
  *    validación de NuevoPDC puede saltar al área que le falta algo)
  */
-export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, onAreaActiva }) {
+export default function EditorPDCTabla({
+  datos,
+  pdc,
+  onChange,
+  areaActiva = 0,
+  onAreaActiva,
+  pdcsDelMaestro = [],
+  pdcGuardadoId = null,
+}) {
   const setAreaActiva = onAreaActiva ?? (() => {})
   const [selectorObjetivoAbierto, setSelectorObjetivoAbierto] = useState(false)
   const [semanaContenidoAbierta, setSemanaContenidoAbierta] = useState(null)
@@ -491,6 +499,8 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
             onEliminar={esMultiarea ? eliminarArea : null}
             nombreSingular={nombreSingular}
             datos={datos}
+            pdcsDelMaestro={pdcsDelMaestro}
+            pdcGuardadoId={pdcGuardadoId}
             generando={completandoTodas || autocompletando}
             preguntarTemas
           />
