@@ -1,0 +1,223 @@
+import { areasDelPlan } from './seguimiento/concrecion.js'
+import { aISO, desdeISO } from './calendarioEscolar.js'
+import { normalizeText } from './sieParser.js'
+
+/**
+ * El cuaderno pedagógico conectado a los PDC del maestro.
+ *
+ * POR QUÉ. El Art. 6 de la RM 0001/2026 hace del cuaderno «el único instrumento
+ * donde se registrará el avance de contenidos, criterios de evaluación,
+ * programación de evaluaciones y resultados». Esos contenidos y criterios ya
+ * están en los PDC que el maestro armó en la app —tres por trimestre, uno por
+ * mes—, pero el cuaderno los pedía otra vez a mano: el tema del día en blanco,
+ * el avance en filas vacías y la evaluación con columnas genéricas.
+ *
+ * Aquí se decide, sin tocar la pantalla ni los archivos: qué PDC corresponde a
+ * cada curso y trimestre, en qué PDC y semana cae cada fecha de clase, y qué
+ * criterios se califican.
+ */
+
+/** RM 0001/2026: Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5. */
+export const PESOS = { ser: 10, saber: 45, hacer: 40, autoevaluacion: 5 }
+
+/** Cada criterio se califica de 1 a 10 (decisión del usuario, 2026-09-13). */
+export const NOTA_CRITERIO_MAX = 10
+
+/** Reglamento de Evaluación del Desarrollo Curricular, Art. 50 y 57. */
+export const ESCALA_CUALITATIVA = [
+  { sigla: 'ED', nombre: 'En desarrollo', desde: 0, hasta: 50 },
+  { sigla: 'DA', nombre: 'Desarrollo aceptable', desde: 51, hasta: 68 },
+  { sigla: 'DO', nombre: 'Desarrollo óptimo', desde: 69, hasta: 84 },
+  { sigla: 'DP', nombre: 'Desarrollo pleno', desde: 85, hasta: 100 },
+]
+
+export const valoracionCualitativa = (nota) => {
+  if (nota === null || nota === undefined || nota === '' || Number.isNaN(Number(nota))) return ''
+  const n = Math.round(Number(nota))
+  return (ESCALA_CUALITATIVA.find((e) => n <= e.hasta) ?? ESCALA_CUALITATIVA.at(-1)).sigla
+}
+
+/** La misma escala como fórmula de Excel sobre la celda de la nota. */
+export const formulaValoracion = (celda) =>
+  `IF(${celda}="","",IF(${celda}<=50,"ED",IF(${celda}<=68,"DA",IF(${celda}<=84,"DO","DP"))))`
+
+/** El puntaje de una dimensión: el promedio de sus criterios (1-10) llevado a su peso. */
+export function puntajeDimension(notas = [], peso) {
+  const validas = notas.map(Number).filter((n) => Number.isFinite(n) && n > 0)
+  if (!validas.length) return null
+  const promedio = validas.reduce((a, b) => a + b, 0) / validas.length
+  return Math.round((promedio / NOTA_CRITERIO_MAX) * peso * 10) / 10
+}
+
+/** Cómo se explica la calificación, igual en la app, el Excel y el PDF. */
+export const EXPLICACION_CALIFICACION =
+  'Cada criterio se califica de 1 a 10. La nota de cada dimensión es el promedio de sus criterios convertido a su peso: Ser sobre 10, Saber sobre 45 y Hacer sobre 40 (por ejemplo, un promedio de 8 en Saber da 36). La autoevaluación va sobre 5 y la nota final sobre 100. Valoración: ED hasta 50 · DA de 51 a 68 · DO de 69 a 84 · DP de 85 a 100.'
+
+const sinTildes = (s) =>
+  normalizeText(s)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+
+const numeroGrado = (g) => String(g ?? '').match(/\d{1,2}/)?.[0] ?? ''
+const paraleloDe = (g) => String(g ?? '').match(/\d{1,2}\s*[°º]?\s*([A-Za-z])(?![A-Za-z])/)?.[1]?.toUpperCase() ?? ''
+
+/** El nivel del SIE («Secundaria Comunitaria Productiva») frente al del PDC («Secundaria», «BTH»…). */
+function mismoNivel(nivelPdc, nivelCurso) {
+  const p = sinTildes(nivelPdc)
+  const c = sinTildes(nivelCurso)
+  if (!p || !c) return true
+  if (c.includes(p)) return true
+  if (p === 'bth') return c.includes('secundaria')
+  if (p === 'multigrado') return c.includes('primaria')
+  return false
+}
+
+const numeroTrimestre = (periodoId) => Number(String(periodoId ?? '').match(/\d+/)?.[0]) || null
+
+/** El área del PDC que corresponde al cuaderno (o la única, si el PDC tiene una). */
+export function areaDelPDC(pdc, area) {
+  const areas = areasDelPlan(pdc)
+  if (!area) return areas.length === 1 ? areas[0] : null
+  return areas.find((a) => sinTildes(a?.area) === sinTildes(area)) ?? null
+}
+
+/**
+ * Los PDC de un curso en un trimestre, por N° (el más reciente si el mismo N°
+ * se guardó varias veces). Coinciden nivel, grado, trimestre y área; el
+ * paralelo sólo cuenta si el PDC lo lleva escrito.
+ */
+export function pdcsDelCurso(pdcs = [], curso, { periodoId, area }) {
+  const trimestre = numeroTrimestre(periodoId)
+  const porNumero = { 1: null, 2: null, 3: null }
+  const candidatos = pdcs
+    .filter(
+      (p) =>
+        Number(p.trimestre) === trimestre &&
+        mismoNivel(p.nivel, curso?.level) &&
+        numeroGrado(p.grado) === numeroGrado(curso?.grade) &&
+        (!paraleloDe(p.grado) || !curso?.parallel || paraleloDe(p.grado) === String(curso.parallel).toUpperCase()) &&
+        areaDelPDC(p, area),
+    )
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+  for (const p of candidatos) {
+    const n = Number(p.num_pdc)
+    if (n in porNumero && !porNumero[n]) porNumero[n] = p
+  }
+  return porNumero
+}
+
+/** Las áreas que aparecen en los PDC de un curso (para elegir de qué área es el cuaderno). */
+export function areasEnPDCs(pdcs = [], curso) {
+  const nombres = new Map()
+  for (const p of pdcs) {
+    if (!mismoNivel(p.nivel, curso?.level) || numeroGrado(p.grado) !== numeroGrado(curso?.grade)) continue
+    for (const a of areasDelPlan(p)) if (a?.area) nombres.set(sinTildes(a.area), a.area)
+  }
+  return [...nombres.values()]
+}
+
+const dias = (a, b) => Math.round((desdeISO(b) - desdeISO(a)) / 86400000)
+const sumar = (iso, n) => {
+  const d = desdeISO(iso)
+  return aISO(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n))
+}
+
+/**
+ * Parte el trimestre en tramos de PDC y semana. Cada PDC ocupa un tercio del
+ * trimestre, salvo que traiga fechas propias creíbles (dentro del trimestre y de
+ * hasta 45 días: hay PDC guardados con las fechas del trimestre entero). Cada
+ * tramo de PDC se reparte en sus 4 semanas.
+ */
+export function tramosDelTrimestre({ inicio, fin }, porNumero = {}) {
+  if (!desdeISO(inicio) || !desdeISO(fin) || fin < inicio) return []
+  const total = dias(inicio, fin) + 1
+  const tramos = []
+  for (const num of [1, 2, 3]) {
+    let desde = sumar(inicio, Math.floor(((num - 1) * total) / 3))
+    let hasta = num === 3 ? fin : sumar(inicio, Math.floor((num * total) / 3) - 1)
+    const p = porNumero[num]
+    const propias =
+      p?.fecha_inicio && p?.fecha_fin && p.fecha_inicio >= inicio && p.fecha_fin <= fin && p.fecha_fin >= p.fecha_inicio
+    if (propias && dias(p.fecha_inicio, p.fecha_fin) <= 45) {
+      desde = p.fecha_inicio
+      hasta = p.fecha_fin
+    }
+    const largo = dias(desde, hasta) + 1
+    for (let s = 1; s <= 4; s += 1) {
+      tramos.push({
+        num,
+        semana: s,
+        desde: sumar(desde, Math.floor(((s - 1) * largo) / 4)),
+        hasta: s === 4 ? hasta : sumar(desde, Math.floor((s * largo) / 4) - 1),
+      })
+    }
+  }
+  return tramos
+}
+
+/** La primera línea del contenido, sin viñetas: lo que cabe arriba de una fecha. */
+export const tituloContenido = (contenido) =>
+  String(typeof contenido === 'string' ? contenido : (contenido?.titulo ?? ''))
+    .split('\n')
+    .map((l) => l.replace(/^[\s•\-*]+/, '').trim())
+    .find(Boolean) ?? ''
+
+const primeraOracion = (texto, max = 180) => {
+  const limpio = String(texto ?? '')
+    .split('\n')
+    .map((l) => l.replace(/^[\s•\-*]+/, '').trim())
+    .find(Boolean) ?? ''
+  return limpio.length > max ? `${limpio.slice(0, max - 1)}…` : limpio
+}
+
+/**
+ * Todo lo que el cuaderno necesita de los PDC de un curso en un trimestre.
+ * `null` si el curso no tiene ningún PDC ese trimestre.
+ */
+export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], area, elegidos }) {
+  const porNumero = elegidos ?? pdcsDelCurso(pdcs, curso, { periodoId, area })
+  if (![1, 2, 3].some((n) => porNumero[n])) return null
+  const tramos = tramosDelTrimestre(rango ?? {}, porNumero)
+
+  const semanaDe = (num, semana) => areaDelPDC(porNumero[num], area)?.semanas?.[semana - 1] ?? null
+
+  const avance = tramos.map((t) => {
+    const pdc = porNumero[t.num]
+    const a = areaDelPDC(pdc, area)
+    const sem = semanaDe(t.num, t.semana)
+    return {
+      ...t,
+      tienePdc: Boolean(pdc),
+      contenido: pdc ? tituloContenido(sem?.contenido) : '',
+      objetivo: primeraOracion(a?.objetivoAprendizaje ?? pdc?.objetivo_aprendizaje, 160),
+      actividad: pdc ? primeraOracion(sem?.momentos, 180) : '',
+    }
+  })
+
+  const temaPorFecha = {}
+  for (const f of fechas) {
+    const t = avance.find((x) => f >= x.desde && f <= x.hasta)
+    if (t?.contenido) temaPorFecha[f] = { num: t.num, semana: t.semana, tema: t.contenido }
+  }
+
+  const criterios = { ser: [], saber: [], hacer: [] }
+  for (const num of [1, 2, 3]) {
+    const a = areaDelPDC(porNumero[num], area)
+    for (const dim of Object.keys(criterios)) {
+      for (const texto of a?.criterios?.[dim] ?? []) {
+        const t = normalizeText(typeof texto === 'string' ? texto : texto?.texto)
+        if (t && !criterios[dim].some((c) => c.texto === t)) criterios[dim].push({ num, texto: t })
+      }
+    }
+  }
+
+  return {
+    porNumero,
+    faltan: [1, 2, 3].filter((n) => !porNumero[n]),
+    avance,
+    temaPorFecha,
+    criterios,
+    totalCriterios: criterios.ser.length + criterios.saber.length + criterios.hacer.length,
+  }
+}
