@@ -41,13 +41,17 @@ export const FORMATOS_PDC = {
     letra: 'A',
     nombre: 'Con períodos',
     resumen: 'El formato de siempre. La quinta columna dice cuántos períodos ocupa cada semana.',
+    // Contenidos era la columna más angosta con el texto más largo: cada semana
+    // se estiraba hacia abajo mientras Recursos quedaba en blanco. Medido sobre
+    // PDC reales, así un PDC de un área baja de 3 hojas a 2. Estos anchos son
+    // los del Word Y los de la vista previa: se definen sólo aquí.
     columnas: [
-      { etiqueta: 'Objetivo de aprendizaje', ancho: 1400, fusionada: true },
-      { etiqueta: 'Contenidos', ancho: 1600 },
-      { etiqueta: 'Momentos del proceso formativo', ancho: 3100 },
-      { etiqueta: 'Recursos', ancho: 1700 },
+      { etiqueta: 'Objetivo de aprendizaje', ancho: 1350, fusionada: true },
+      { etiqueta: 'Contenidos', ancho: 2300 },
+      { etiqueta: 'Momentos del proceso formativo', ancho: 3050 },
+      { etiqueta: 'Recursos', ancho: 1350 },
       { etiqueta: 'Períodos', ancho: 600, destacada: true },
-      { etiqueta: 'Criterios de evaluación', ancho: 2066 },
+      { etiqueta: 'Criterios de evaluación', ancho: 1816 },
     ],
     niveles: ['Primaria', 'Secundaria', 'BTH'],
   },

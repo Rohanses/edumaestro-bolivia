@@ -7,6 +7,7 @@ import SelectorOrientacion from './SelectorOrientacion.jsx'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { lineasConVineta } from '../lib/pdcFormato.js'
 import { unidadesDelPlan } from '../lib/unidadesCEA.js'
+import { estudiantesConAdaptacion } from '../lib/adaptacionesTemas.js'
 
 /**
  * Vista previa fiel del PDC antes de descargar el .docx.
@@ -112,9 +113,7 @@ export default function VistaPreviaPDC({
   // previa dibujaba la tabla en blanco y parecía estar rota.
   const vacioTotal = !hayTemas && !hayMomentos && !hayObjetivo
   const adaptGeneral = datos.adaptaciones?.general?.trim() || ''
-  const adaptSignificativas = (datos.adaptaciones?.significativas ?? []).filter(
-    (e) => e && (e.contenido || e.tipo || e.adaptacion || e.criterio),
-  )
+  const adaptSignificativas = estudiantesConAdaptacion(datos.adaptaciones?.significativas)
   const tipoNEE = (e) => (e.tipo === 'Otro' ? e.tipoOtro || 'Otro' : e.tipo || '')
 
   // Revisión de coherencia (recursos↔momentos, valoración, criterios, etc.)
@@ -172,11 +171,7 @@ export default function VistaPreviaPDC({
             el documento —son las mismas columnas con más espacio— así que lo
             único que hace falta para decidir es VERLO, y aquí se ve girar. */}
         {onCambiarOrientacion && (
-          <SelectorOrientacion
-            valor={orientacion}
-            onCambiar={onCambiarOrientacion}
-            etiqueta=""
-          />
+          <SelectorOrientacion valor={orientacion} onCambiar={onCambiarOrientacion} etiqueta="" />
         )}
 
         {areas.length > 1 && (
@@ -459,29 +454,31 @@ export default function VistaPreviaPDC({
                   ))
                 )}
 
-                <p className="font-bold text-center bg-blue-900 text-white py-1.5 rounded-t-md text-[11px]">
-                  ADAPTACIONES CURRICULARES SIGNIFICATIVAS
-                </p>
-                <table className="w-full border-collapse text-[10px]">
-                  <thead>
-                    <tr>
-                      <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
-                        CONTENIDO
-                      </th>
-                      <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[24%]">
-                        Discapacidad/TEA/talento/otros
-                      </th>
-                      <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1">
-                        Adaptación
-                      </th>
-                      <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
-                        Criterio de evaluación
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {adaptSignificativas.length > 0
-                      ? adaptSignificativas.map((e, i) => (
+                {/* Como en el Word: sin estudiantes, la tabla no se imprime. */}
+                {adaptSignificativas.length > 0 && (
+                  <>
+                    <p className="font-bold text-center bg-blue-900 text-white py-1.5 rounded-t-md text-[11px]">
+                      ADAPTACIONES CURRICULARES SIGNIFICATIVAS
+                    </p>
+                    <table className="w-full border-collapse text-[10px]">
+                      <thead>
+                        <tr>
+                          <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
+                            CONTENIDO
+                          </th>
+                          <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[24%]">
+                            Discapacidad/TEA/talento/otros
+                          </th>
+                          <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1">
+                            Adaptación
+                          </th>
+                          <th className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1 w-[22%]">
+                            Criterio de evaluación
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {adaptSignificativas.map((e, i) => (
                           <tr key={i} className="align-top">
                             <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
                               {e.contenido}
@@ -497,23 +494,16 @@ export default function VistaPreviaPDC({
                               {e.criterio}
                             </td>
                           </tr>
-                        ))
-                      : [1, 2].map((n) => (
-                          <tr key={n}>
-                            <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
-                            <td className="border border-[#cbd5e1] px-1.5 py-3">Estudiante {n}:</td>
-                            <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
-                            <td className="border border-[#cbd5e1] px-1.5 py-3"></td>
-                          </tr>
                         ))}
-                  </tbody>
-                </table>
+                      </tbody>
+                    </table>
+                  </>
+                )}
               </>
             )}
           </div>
         </div>
       </div>
-
     </Modal>
   )
 }

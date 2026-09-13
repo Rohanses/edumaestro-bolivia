@@ -37,3 +37,16 @@ export function alternarTemaAdaptado(estudiante, titulo, contenidosDelPlan = [])
     ...siguientes.filter((t) => !orden.includes(t)),
   ].join('\n')
 }
+
+/**
+ * Los estudiantes que de verdad tienen algo escrito. Lo usan el Word y la vista
+ * previa: si no hay ninguno, la tabla de adaptaciones significativas no se
+ * imprime. Sus filas en blanco solas ocupaban una hoja casi vacía al final.
+ */
+export const estudiantesConAdaptacion = (significativas) =>
+  Array.isArray(significativas)
+    ? significativas.filter(
+        (e) =>
+          e && (e.contenido || e.tipo || e.adaptacion || e.criterio || e.barrera || e.indicador),
+      )
+    : []

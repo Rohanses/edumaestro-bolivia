@@ -32,6 +32,8 @@ import {
   propiedadesPagina,
 } from './orientacionDocx.js'
 import { lineasConVineta } from './pdcFormato.js'
+import { FORMATOS_PDC } from '../constants/formatosPDC.js'
+import { estudiantesConAdaptacion } from './adaptacionesTemas.js'
 import { unidadesDelPlan } from './unidadesCEA.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -691,11 +693,8 @@ function tablaPrincipal(d) {
   // salida en vez de los períodos. Distintas direcciones distritales piden una
   // u otra; el maestro elige antes de descargar (ver constants/formatosPDC.js).
   const conPerfiles = d.formato === 'perfiles'
-  const anchos = conPerfiles
-    ? // El perfil oficial son ~900 caracteres de viñetas: necesita ancho real.
-      // Se lo quitamos a Momentos y Recursos, que en formato B ceden espacio.
-      [1200, 1500, 2500, 1300, 2100, 1866]
-    : [1400, 1600, 3100, 1700, 600, 2066]
+  // Los anchos viven en FORMATOS_PDC para que la vista previa dibuje lo mismo.
+  const anchos = FORMATOS_PDC[conPerfiles ? 'perfiles' : 'periodos'].columnas.map((c) => c.ancho)
   const cursivaSemana = d.nivel === 'Secundaria'
 
   const encabezado = new TableRow({
@@ -955,17 +954,6 @@ function tablaAdaptaciones(significativas) {
     ],
   })
 
-  // Fila vacía (cuando no se llenó nada): se conserva el formato anterior.
-  const filaEstudianteVacia = (n) =>
-    new TableRow({
-      children: [
-        celda({ children: [parrafo(''), parrafo('')], width: anchos[0] }),
-        celda({ children: [parrafo(`Estudiante ${n}:`), parrafo('')], width: anchos[1] }),
-        celda({ children: [parrafo(''), parrafo('')], width: anchos[2] }),
-        celda({ children: [parrafo(''), parrafo('')], width: anchos[3] }),
-      ],
-    })
-
   // Fila con los datos cargados desde la app.
   //
   // Se conservan las CUATRO columnas del formato que la unidad educativa ya
@@ -1004,18 +992,9 @@ function tablaAdaptaciones(significativas) {
     })
   }
 
-  const lista = Array.isArray(significativas)
-    ? significativas.filter(
-        (e) =>
-          e &&
-          (e.contenido || e.tipo || e.adaptacion || e.criterio || e.barrera || e.indicador),
-      )
-    : []
+  const lista = estudiantesConAdaptacion(significativas)
 
-  const filasEstudiantes =
-    lista.length > 0
-      ? lista.map((e, i) => filaEstudianteLlena(e, i + 1))
-      : [filaEstudianteVacia(1), filaEstudianteVacia(2)]
+  const filasEstudiantes = lista.map((e, i) => filaEstudianteLlena(e, i + 1))
 
   return new Table({
     width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
@@ -1204,7 +1183,10 @@ async function armarDocxPDC(datos, orientacion) {
     })
   }
 
-  hijos.push(tablaAdaptaciones(d.adaptaciones?.significativas))
+  // Sin estudiantes no se imprime: sus filas en blanco ocupaban una hoja casi vacía.
+  if (estudiantesConAdaptacion(d.adaptaciones?.significativas).length > 0) {
+    hijos.push(tablaAdaptaciones(d.adaptaciones?.significativas))
+  }
 
   return empaquetar(hijos, orientacion, d)
 }

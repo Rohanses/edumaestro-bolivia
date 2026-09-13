@@ -97,9 +97,12 @@ describe('adaptaciones curriculares en el documento', () => {
     expect(texto).toContain('No alcanza el material desde su silla.')
   })
 
-  it('sin adaptaciones el documento conserva la tabla en blanco de siempre', async () => {
+  it('sin estudiantes no imprime la tabla vacía, que se llevaba una hoja casi en blanco', async () => {
     const texto = await textoDelDocx(base)
-    expect(texto).toContain('ADAPTACIONES CURRICULARES SIGNIFICATIVAS')
-    expect(texto).toContain('Estudiante 1:')
+    expect(texto).not.toContain('ADAPTACIONES CURRICULARES SIGNIFICATIVAS')
+    expect(texto).not.toContain('Estudiante 1:')
+    // Un estudiante sin nada escrito tampoco cuenta: es una tarjeta abierta y abandonada.
+    const conVacio = { ...base, adaptaciones: { general: '', significativas: [{ contenido: '' }] } }
+    expect(await textoDelDocx(conVacio)).not.toContain('ADAPTACIONES CURRICULARES SIGNIFICATIVAS')
   })
 })
