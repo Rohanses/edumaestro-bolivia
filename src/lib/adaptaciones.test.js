@@ -106,3 +106,24 @@ describe('adaptaciones curriculares en el documento', () => {
     expect(await textoDelDocx(conVacio)).not.toContain('ADAPTACIONES CURRICULARES SIGNIFICATIVAS')
   })
 })
+
+describe('la necesidad con su subtipo', () => {
+  it('el documento dice «Discapacidad visual», no sólo «Discapacidad»', async () => {
+    const datos = {
+      ...base,
+      adaptaciones: {
+        general: '',
+        significativas: [{ tipo: 'Discapacidad', subtipo: 'Visual', adaptacion: 'Material en braille.' }],
+      },
+    }
+    expect(await textoDelDocx(datos)).toContain('Discapacidad visual')
+  })
+
+  it('una tarjeta con sólo los temas marcados no se imprime como estudiante', async () => {
+    const datos = {
+      ...base,
+      adaptaciones: { general: '', significativas: [{ contenido: 'Multiplicación', tipo: '' }] },
+    }
+    expect(await textoDelDocx(datos)).not.toContain('ADAPTACIONES CURRICULARES SIGNIFICATIVAS')
+  })
+})

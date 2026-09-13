@@ -7,7 +7,7 @@ import SelectorOrientacion from './SelectorOrientacion.jsx'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { lineasConVineta } from '../lib/pdcFormato.js'
 import { unidadesDelPlan } from '../lib/unidadesCEA.js'
-import { estudiantesConAdaptacion } from '../lib/adaptacionesTemas.js'
+import { estudiantesConAdaptacion, nombreNecesidad } from '../lib/adaptacionesTemas.js'
 
 /**
  * Vista previa fiel del PDC antes de descargar el .docx.
@@ -114,7 +114,7 @@ export default function VistaPreviaPDC({
   const vacioTotal = !hayTemas && !hayMomentos && !hayObjetivo
   const adaptGeneral = datos.adaptaciones?.general?.trim() || ''
   const adaptSignificativas = estudiantesConAdaptacion(datos.adaptaciones?.significativas)
-  const tipoNEE = (e) => (e.tipo === 'Otro' ? e.tipoOtro || 'Otro' : e.tipo || '')
+  const tipoNEE = nombreNecesidad
 
   // Revisión de coherencia (recursos↔momentos, valoración, criterios, etc.)
   const obsPorArea = areas.map((a) =>

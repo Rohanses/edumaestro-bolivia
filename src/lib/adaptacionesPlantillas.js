@@ -1,9 +1,10 @@
 /**
- * Las plantillas de adaptaciones generales: una sola a la vez, marcada.
+ * Las plantillas de adaptaciones generales: se marcan y desmarcan, varias a la vez.
  *
- * Se comportan como los botones de necesidad educativa —excluyentes y con el
- * estado a la vista— porque es la misma clase de elección. Antes se apilaban:
- * cada clic añadía un párrafo más y nada indicaba cuál se había puesto.
+ * Antes se apilaban sin que nada indicara cuál se había puesto, y por eso se
+ * hicieron excluyentes. Ahora cada una se ve marcada, así que ese motivo ya no
+ * existe, y el DPA combina por naturaleza —presentar de varias formas Y dejar
+ * responder de varias formas—: 12 maestros ya las juntaban a mano (2026-09-13).
  *
  * NO SE GUARDA NINGÚN CAMPO NUEVO. Que una plantilla esté marcada se DEDUCE de
  * que su texto esté en el campo: así la marca sobrevive a cerrar y reabrir el
@@ -46,17 +47,10 @@ export function quitarPlantilla(texto, plantilla) {
     .replace(/^\s+|\s+$/g, '')
 }
 
-/**
- * Marca esta plantilla y desmarca la que estuviera puesta; si ya estaba
- * marcada, la quita.
- */
-export function alternarPlantilla(texto, plantilla, todas = []) {
+/** Marca esta plantilla sin tocar las demás; si ya estaba marcada, la quita. */
+export function alternarPlantilla(texto, plantilla) {
   if (plantillaMarcada(texto, plantilla)) return quitarPlantilla(texto, plantilla)
-  const sinLasOtras = todas.reduce(
-    (acc, otra) => (otra === plantilla ? acc : quitarPlantilla(acc, otra)),
-    String(texto ?? ''),
-  )
-  return fundir(sinLasOtras, plantilla?.adaptacion)
+  return fundir(String(texto ?? ''), plantilla?.adaptacion)
 }
 
 /** La plantilla puesta ahora mismo, para nombrarla en el botón. */
