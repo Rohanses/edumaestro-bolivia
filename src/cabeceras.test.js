@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { urlEmbed } from './lib/youtube.js'
+import { API_CONTRASENAS_FILTRADAS } from './lib/contrasenaFiltrada.js'
 
 /**
  * La CSP del sitio y el código tienen que ir juntos.
@@ -43,6 +44,17 @@ describe('la CSP acompaña al código', () => {
       const frameSrc = csp.match(/frame-src ((?:https:\/\/[^\s;"]+ ?)+)/)
       expect(frameSrc, 'falta la directiva frame-src').not.toBeNull()
       expect(frameSrc[1]).toContain(new URL(urlEmbed('CgG8cEgsmw0')).origin)
+    })
+
+    it(`${archivo} deja consultar las contraseñas filtradas`, () => {
+      // Sin esto la comprobación de src/lib/contrasenaFiltrada.js falla sólo en
+      // producción y, como se diseñó para no bloquear si el servicio no
+      // responde, dejaría pasar cualquier contraseña sin que nadie lo note.
+      // Anclado a `'self'`: el comentario del .htaccess también dice
+      // «connect-src» y, sin el ancla, el test leería el comentario.
+      const connectSrc = csp.match(/connect-src ('self'[^;"]+)/)
+      expect(connectSrc, 'falta la directiva connect-src').not.toBeNull()
+      expect(connectSrc[1]).toContain(new URL(API_CONTRASENAS_FILTRADAS).origin)
     })
 
     it(`${archivo} autoriza cada script inline de index.html`, () => {

@@ -43,7 +43,10 @@ DirectoryIndex index.html index.php
 # `always` es necesario para que también se envíen en respuestas de error (4xx/5xx).
 <IfModule mod_headers.c>
   # Restringe de dónde se puede cargar cada tipo de recurso (XSS, inyecciones).
-  # connect-src fija el proyecto Supabase (REST + Realtime por websocket).
+  # connect-src fija el proyecto Supabase (REST + Realtime por websocket) y Have I
+  # Been Pwned (api.pwnedpasswords.com), que comprueba si una contraseña está
+  # filtrada (src/lib/contrasenaFiltrada.js). Sin él, sólo en producción, la
+  # comprobación falla en silencio y deja pasar cualquier contraseña.
   # El hash de script-src es el script INLINE de index.html que fija el tema
   # claro/oscuro antes de pintar (evita el parpadeo). `script-src 'self'` lo
   # bloqueaba en produccion —en el dev server no hay CSP, asi que el tema se veia
@@ -54,7 +57,7 @@ DirectoryIndex index.html index.php
   # miniatura sí cargaba, porque img-src admite https:, así que la tarjeta se
   # veía bien y el video no salía nunca—. Si cambia `urlEmbed` en
   # src/lib/youtube.js, esta lista tiene que cambiar con él: lo fija un test.
-  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'none'; script-src 'self' 'sha256-XevO5PDLNj6njEdrfdwT7gNXbLhi7qo8NL5foRqkJaM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://rxoytgfxibpdzdxgynkb.supabase.co wss://rxoytgfxibpdzdxgynkb.supabase.co; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'none'; script-src 'self' 'sha256-XevO5PDLNj6njEdrfdwT7gNXbLhi7qo8NL5foRqkJaM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://rxoytgfxibpdzdxgynkb.supabase.co wss://rxoytgfxibpdzdxgynkb.supabase.co https://api.pwnedpasswords.com; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
 
   # Obliga al navegador a usar HTTPS en visitas futuras (complementa el redirect 301).
   Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"

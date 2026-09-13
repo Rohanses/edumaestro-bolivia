@@ -6,6 +6,7 @@ import Logo from '../components/Logo.jsx'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
+import { avisoContrasenaFiltrada, traducirErrorContrasena, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
 
 // Página de destino del enlace de recuperación. Supabase establece una sesión
 // de recuperación al cargar (detectSessionInUrl); con ella, updateUser permite
@@ -50,11 +51,16 @@ export default function RestablecerPassword() {
     }
     setLoading(true)
     try {
+      const aviso = avisoContrasenaFiltrada(await vecesFiltrada(password))
+      if (aviso) {
+        setError(aviso)
+        return
+      }
       await updatePassword(password)
       setOk(true)
       setTimeout(() => navigate('/dashboard', { replace: true }), 1500)
     } catch (err) {
-      setError(err.message)
+      setError(traducirErrorContrasena(err))
     } finally {
       setLoading(false)
     }

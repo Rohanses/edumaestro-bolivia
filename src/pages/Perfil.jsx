@@ -14,6 +14,7 @@ import MisDocumentos from '../components/MisDocumentos.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 import { creditosDe, esIlimitado, formatoFecha } from '../lib/planes.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
+import { avisoContrasenaFiltrada, traducirErrorContrasena, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
 
 export default function Perfil() {
   const { user, profile, signOut, eliminarCuenta, refreshProfile, updatePassword } = useAuth()
@@ -62,11 +63,16 @@ export default function Perfil() {
     }
     setCambiandoPass(true)
     try {
+      const aviso = avisoContrasenaFiltrada(await vecesFiltrada(pass.nueva))
+      if (aviso) {
+        setPassMsg(`Error: ${aviso}`)
+        return
+      }
       await updatePassword(pass.nueva)
       setPassMsg('Contraseña actualizada correctamente.')
       setPass({ nueva: '', repetir: '' })
     } catch (err) {
-      setPassMsg(`Error: ${err.message}`)
+      setPassMsg(`Error: ${traducirErrorContrasena(err)}`)
     } finally {
       setCambiandoPass(false)
     }
