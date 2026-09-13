@@ -8,6 +8,7 @@ import { CAMPOS_MODULAR } from '../constants/modular.js'
 import { AREAS_GUARDADAS_ESPECIAL } from '../constants/especial.js'
 import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
+import { borradorSiguiente } from '../lib/siguientePDC.js'
 import { compartirPDCPorWhatsApp } from '../lib/compartirWhatsApp.js'
 import EvaluacionModal from '../components/EvaluacionModal.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
@@ -67,7 +68,7 @@ export default function Historial() {
   const { user } = useAuth()
   const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
   const navigate = useNavigate()
-  const { toast } = useToast()
+  const { toast, confirmar } = useToast()
   const [filtros, setFiltros] = useState({ nivel: '', area: '', trimestre: '' })
   const [aEliminar, setAEliminar] = useState(null)
   const [eliminando, setEliminando] = useState(false)
@@ -112,6 +113,24 @@ export default function Historial() {
     } finally {
       setCompartiendoId(null)
     }
+  }
+
+  // El siguiente PDC abre el paso 1 con todo puesto menos los temas. Si había un
+  // borrador sin guardar se pregunta antes: se reemplaza.
+  const abrirSiguiente = async (p) => {
+    const b = borradorSiguiente(p)
+    if (!b) return
+    if (localStorage.getItem('edumaestro:borrador-pdc')) {
+      const ok = await confirmar({
+        titulo: `Crear el PDC N° ${b.datos.num_pdc}`,
+        mensaje: 'Tienes un PDC sin terminar en el editor y se va a reemplazar. ¿Seguimos?',
+        textoConfirmar: 'Sí, crear',
+      })
+      if (!ok) return
+    }
+    localStorage.setItem('edumaestro:borrador-pdc', JSON.stringify(b))
+    track('pdc_siguiente_abierto', { desde: 'historial', nivel: p.nivel })
+    navigate('/nuevo-pdc')
   }
 
   const confirmarClonar = () => {
@@ -303,6 +322,22 @@ export default function Historial() {
               strokeLinejoin="round"
               d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"
             />
+          </svg>
+        </AccionBtn>
+      )}
+      {borradorSiguiente(p) && (
+        <AccionBtn
+          etiqueta={`PDC ${borradorSiguiente(p).datos.num_pdc} →`}
+          onClick={() => abrirSiguiente(p)}
+        >
+          <svg
+            className="h-4.5 w-4.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
         </AccionBtn>
       )}

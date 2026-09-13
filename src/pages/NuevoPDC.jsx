@@ -8,6 +8,7 @@ import {
   puedeElegirOrientacion,
 } from '../constants/formatosPDC.js'
 import { formatoParaGuardar } from '../lib/formatoGuardado.js'
+import { admiteSiguiente, borradorSiguiente, numeroSiguiente } from '../lib/siguientePDC.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
@@ -182,11 +183,11 @@ export default function NuevoPDC() {
   const [paso, setPaso] = useState(1)
   // Formato de salida del .docx. Arranca en el de siempre de cada nivel,
   // así que quien no toque nada recibe exactamente lo que ya recibía.
-  const [formatoSalida, setFormatoSalida] = useState(null)
+  const [formatoSalida, setFormatoSalida] = useState(borradorInicial?.formato ?? null)
   // Cómo va la hoja. Se elige en la VISTA PREVIA y no aquí: a diferencia del
   // formato, no decide qué se llena —es el mismo documento— así que el sitio
   // donde sirve es aquel donde se ve girar la hoja, justo antes de descargar.
-  const [orientacion, setOrientacion] = useState('vertical')
+  const [orientacion, setOrientacion] = useState(borradorInicial?.orientacion ?? 'vertical')
   const [datos, setDatos] = useState(() =>
     borradorInicial ? sanearGrado(borradorInicial.datos) : DATOS_INICIALES,
   )
@@ -202,7 +203,14 @@ export default function NuevoPDC() {
   const [verOtrasModalidades, setVerOtrasModalidades] = useState(false)
   const [entrandoEditor, setEntrandoEditor] = useState(false)
   const [error, setError] = useState('')
-  const [borradorRestaurado, setBorradorRestaurado] = useState(!!borradorInicial)
+  // El siguiente PDC llega como borrador pero no es «un PDC sin terminar»: no se
+  // ofrece descartarlo y el N° se sigue sugiriendo con el historial a la vista.
+  const [borradorRestaurado, setBorradorRestaurado] = useState(
+    !!borradorInicial && !borradorInicial.siguienteDe,
+  )
+  const [siguienteDe, setSiguienteDe] = useState(borradorInicial?.siguienteDe ?? null)
+  // Tras descargar se ofrece el PDC que sigue.
+  const [yaDescargado, setYaDescargado] = useState(false)
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
   const [evaluacionAbierta, setEvaluacionAbierta] = useState(false)
   // Id del PDC ya guardado para este borrador. Evita re-contar el cupo free al
@@ -380,6 +388,7 @@ export default function NuevoPDC() {
     setPdc({ ...pdc, areas: [...conservar, ...nuevas] })
     setAreaActiva(0)
     setEntrandoEditor(false)
+    setSiguienteDe(null)
     setPaso(2)
     track('pdc_paso2', { nivel: datos.nivel })
   }
@@ -781,11 +790,15 @@ export default function NuevoPDC() {
     } catch (e) {
       setVistaPreviaAbierta(false)
       setError(`No se pudo generar el documento: ${e.message}`)
-      toast('No se pudo generar el documento. Tu plan quedó guardado; vuelve a intentarlo.', 'error')
+      toast(
+        'No se pudo generar el documento. Tu plan quedó guardado; vuelve a intentarlo.',
+        'error',
+      )
       track('docx_error', { nivel: datos.nivel, mensaje: String(e?.message ?? e).slice(0, 120) })
       return
     }
     track('docx_descargado', { nivel: datos.nivel })
+    setYaDescargado(true)
     setVistaPreviaAbierta(false)
     toast(
       eraNuevo
@@ -793,6 +806,31 @@ export default function NuevoPDC() {
         : '⬇️ Descargando tu PDC (tu historial quedó actualizado con estos cambios)',
       'info',
     )
+  }
+
+  // El PDC que sigue a este, sin salir del editor: los mismos datos, áreas,
+  // adaptaciones, formato y hoja; los temas y las semanas empiezan de cero.
+  const numSiguiente = admiteSiguiente(datos) ? numeroSiguiente(datos) : null
+  const irAlSiguiente = () => {
+    const siguiente = borradorSiguiente({
+      ...datos,
+      grado: datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : ''),
+      pdc_areas: pdc.areas.map((a) => ({ area: a.area })),
+      adaptaciones: pdc.adaptaciones,
+      formato_salida: { id: formatoActual, orientacion: orientacionActual },
+    })
+    if (!siguiente) return
+    track('pdc_siguiente_abierto', { desde: 'descarga', nivel: datos.nivel })
+    setDatos(sanearGrado({ ...datos, ...siguiente.datos }))
+    setPdc(siguiente.pdc)
+    setSiguienteDe(siguiente.siguienteDe)
+    setPdcGuardadoId(null)
+    setNumPdcTocado(false)
+    setBorradorRestaurado(false)
+    setYaDescargado(false)
+    setAreaActiva(0)
+    setPaso(1)
+    window.scrollTo({ top: 0 })
   }
 
   const onGuardar = async () => {
@@ -873,6 +911,19 @@ export default function NuevoPDC() {
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
         <div className="space-y-4">
+          {siguienteDe && (
+            <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+              <p className="text-sm font-semibold text-slate-900">
+                PDC N° {datos.num_pdc} · {datos.trimestre}° trimestre
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Copiamos tus datos, {datos.areas_iniciales.length === 1 ? 'tu área' : 'tus áreas'},
+                tus adaptaciones y el formato del PDC N° {siguienteDe.num_pdc}. Revisa el número y
+                el trimestre, pulsa «Armar mi plan» y elige los temas nuevos.
+              </p>
+            </div>
+          )}
+
           {borradorRestaurado && (
             <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
               <div className="flex items-start gap-2.5">
@@ -910,10 +961,10 @@ export default function NuevoPDC() {
               {verOtrasModalidades || !NIVELES.includes(datos.nivel) ? (
                 <p className="mt-1 text-xs text-slate-500">
                   «BTH» = Bachillerato Técnico Humanístico: la carrera técnica de 4° a 6° (tus áreas
-                  humanísticas se planifican en Secundaria) · «CEA» = Centro de Educación Alternativa ·
-                  «Multigrado» = varios años de Primaria en la misma aula · «Modular» = Modalidad de
-                  Atención Modular Multigrado (Secundaria, por campo) · «Especial» = Centros de
-                  Educación Especial.
+                  humanísticas se planifican en Secundaria) · «CEA» = Centro de Educación
+                  Alternativa · «Multigrado» = varios años de Primaria en la misma aula · «Modular»
+                  = Modalidad de Atención Modular Multigrado (Secundaria, por campo) · «Especial» =
+                  Centros de Educación Especial.
                 </p>
               ) : (
                 <button
@@ -1064,7 +1115,6 @@ export default function NuevoPDC() {
                 </p>
               </div>
             )}
-
           </Card>
 
           {/* Formato del documento. Va AQUÍ y no en la vista previa: el formato
@@ -1263,6 +1313,18 @@ export default function NuevoPDC() {
             )}
             {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
                 directo se llevaba siempre la vertical sin saber que había otra. */}
+            {yaDescargado && numSiguiente && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
+                <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
+                <Button size="sm" onClick={irAlSiguiente}>
+                  Crear el PDC N° {numSiguiente.num_pdc}
+                  {numSiguiente.trimestre !== Number(datos.trimestre)
+                    ? ` del ${numSiguiente.trimestre}° trimestre`
+                    : ''}{' '}
+                  →
+                </Button>
+              </div>
+            )}
             {puedeElegirOrientacion(datos.nivel) && (
               <div className="flex justify-center">
                 <SelectorOrientacion valor={orientacionActual} onCambiar={setOrientacion} />
@@ -1285,7 +1347,11 @@ export default function NuevoPDC() {
               >
                 <Icono nombre="ojo" /> Vista previa
               </Button>
-              <Button variant="secondary" className="flex-1 sm:flex-none" onClick={onAbrirEvaluacion}>
+              <Button
+                variant="secondary"
+                className="flex-1 sm:flex-none"
+                onClick={onAbrirEvaluacion}
+              >
                 <Icono nombre="portapapeles" /> Evaluación
               </Button>
             </div>
