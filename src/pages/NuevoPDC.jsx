@@ -37,6 +37,7 @@ import {
   perfilDeSalida,
 } from '../lib/globalizado.js'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
+import SelectorOrientacion from '../components/SelectorOrientacion.jsx'
 import VistaPreviaPDC from '../components/VistaPreviaPDC.jsx'
 import SelectorFormatoPDC from '../components/SelectorFormatoPDC.jsx'
 import EvaluacionModal from '../components/EvaluacionModal.jsx'
@@ -1259,6 +1260,13 @@ export default function NuevoPDC() {
                       materiasEnPlan === 1 ? 'materia' : 'materias'
                     }) · tienes ${creditosDe(profile)}`}
               </p>
+            )}
+            {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
+                directo se llevaba siempre la vertical sin saber que había otra. */}
+            {puedeElegirOrientacion(datos.nivel) && (
+              <div className="flex justify-center">
+                <SelectorOrientacion valor={orientacionActual} onCambiar={setOrientacion} />
+              </div>
             )}
             <div className="flex flex-wrap gap-2">
               <Button
