@@ -85,6 +85,17 @@ function ModalRecarga({ origen, onClose }) {
   }, [abierto, paquetes])
 
   const cerrar = () => {
+    // De ~27 maestros sin saldo que abrían la recarga, 6 enviaban comprobante y
+    // no se sabía en qué paso se iban: elegir el paquete, pagar o subir la foto.
+    // Con saldo se abre mucho por curiosidad (tocar el saldo), así que va aparte.
+    if (paso !== 'listo') {
+      track('recarga_cerrada', {
+        paso,
+        origen,
+        con_saldo: (profile?.creditos ?? 0) > 0,
+        paquete: elegido?.id ?? null,
+      })
+    }
     onClose()
     // Se reinicia después de cerrar para que el maestro no vea el modal
     // «rebobinarse» durante la animación de salida.
