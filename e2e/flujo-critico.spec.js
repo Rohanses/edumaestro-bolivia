@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
+import { botonArmar, esperarPlanArmado, irAlEditor } from './editor.js'
 
 // ── Flujo crítico: login → crear PDC → guardar → descargar Word → eliminar ──
 //
@@ -30,7 +31,7 @@ test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) =
   // Área única en Secundaria → <select>. Grado (1°) y trimestre (1) por defecto
   // ya apuntan a un contexto con catálogo completo.
   await page.getByRole('combobox').selectOption('Matemática')
-  await page.getByRole('button', { name: 'Continuar al editor' }).click()
+  await irAlEditor(page)
 
   // ── Paso 2: elegir temas y armar el plan ──
   // Botón de la materia. Hay uno por area, mas el del indice de secciones: .first().
@@ -45,16 +46,14 @@ test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) =
   await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
   // Con temas elegidos, el botón autocompleta el plan (objetivo + semanas).
-  await page.getByRole('button', { name: /Armar mi plan|Volver a armar el plan/ }).click()
+  await botonArmar(page).click()
   // El plan armado se comprueba por su EFECTO —las semanas quedan completas— y
   // no por el toast: un aviso que se cierra solo es una carrera perdida de
   // antemano, y el test fallaba con el plan correctamente armado en pantalla.
-  await expect(page.getByRole('button', { name: /Semana 1.*Completa/ })).toBeVisible({
-    timeout: 30_000,
-  })
+  await esperarPlanArmado(page)
 
   // ── Guardar ──
-  await page.getByRole('button', { name: /Guardar en historial/ }).click()
+  await page.getByRole('button', { name: /guardar en historial/i }).click()
   // Guardar gasta créditos, así que pregunta antes (ver
   // e2e/creditos-y-actualizacion.spec.js).
   await page.getByRole('dialog').getByRole('button', { name: /Sí, guardar/ }).click()
@@ -90,7 +89,7 @@ test('el autocompletado no dispara un N+1 de consultas al catálogo', async ({ p
   await page.goto('/nuevo-pdc')
   await page.getByRole('button', { name: 'Secundaria', exact: true }).click()
   await page.getByRole('combobox').selectOption('Matemática')
-  await page.getByRole('button', { name: 'Continuar al editor' }).click()
+  await irAlEditor(page)
 
   // Elegir 3 temas (con el N+1 viejo serían 3 consultas de secuencias).
   await page.getByRole('button', { name: 'Elegir temas', exact: true }).first().click()
@@ -108,13 +107,11 @@ test('el autocompletado no dispara un N+1 de consultas al catálogo', async ({ p
     if (u.includes('cat_momentos_formativos')) consultas.momentos++
   })
 
-  await page.getByRole('button', { name: /Armar mi plan|Volver a armar el plan/ }).click()
+  await botonArmar(page).click()
   // El plan armado se comprueba por su EFECTO —las semanas quedan completas— y
   // no por el toast: un aviso que se cierra solo es una carrera perdida de
   // antemano, y el test fallaba con el plan correctamente armado en pantalla.
-  await expect(page.getByRole('button', { name: /Semana 1.*Completa/ })).toBeVisible({
-    timeout: 30_000,
-  })
+  await esperarPlanArmado(page)
 
   // Lo que se vigila es que NO CREZCAN con los temas, no un numero exacto.
   // Medido con 1 tema y con 3: dos consultas de momentos en ambos casos —el lote
@@ -146,7 +143,7 @@ test.describe('vista previa en celular', () => {
     await page.goto('/nuevo-pdc')
     await page.getByRole('button', { name: 'Secundaria', exact: true }).click()
     await page.getByRole('combobox').selectOption('Matemática')
-    await page.getByRole('button', { name: 'Continuar al editor' }).click()
+    await irAlEditor(page)
 
     await page.getByRole('button', { name: 'Elegir temas', exact: true }).first().click()
     const dialogo = page.getByRole('dialog')
@@ -157,10 +154,8 @@ test.describe('vista previa en celular', () => {
     await temas.nth(2).click()
     await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
-    await page.getByRole('button', { name: /Armar mi plan|Volver a armar el plan/ }).click()
-    await expect(page.getByRole('button', { name: /Semana 1.*Completa/ })).toBeVisible({
-      timeout: 30_000,
-    })
+    await botonArmar(page).click()
+    await esperarPlanArmado(page)
 
     await page.getByRole('button', { name: /Vista previa/ }).click()
 

@@ -66,54 +66,44 @@ export const GUIA_PDC = [
   {
     id: 'continuar',
     target: '[data-tour="continuar"]',
-    titulo: 'Pasa al editor',
-    cuerpo: 'Con estos datos basta para empezar. Pulsa «Continuar al editor» para armar el plan.',
+    titulo: 'Arma tu plan',
+    cuerpo: 'Con estos datos basta. Pulsa «Armar mi plan»: la app lo arma sola con los temas del catálogo.',
     colocacion: 'top',
-    interaccion: 'Pulsa «Continuar al editor»…',
+    interaccion: 'Pulsa «Armar mi plan»…',
     bloqueo: '¿No avanza? Primero debes elegir al menos un área (más arriba) para poder continuar.',
   },
   {
+    // El plan se arma solo al entrar: la guía ya no espera a que el maestro
+    // encuentre «el paso clave», le cuenta qué pasó y qué puede cambiar.
     id: 'temas',
     target: '#sec-temas',
-    titulo: '5. Tus materias y sus temas',
+    titulo: '5. Tu plan ya se está armando ✨',
     cuerpo:
-      'Aquí están las materias que elegiste, cada una con los temas que sugiere el catálogo para este trimestre. Toca una materia para abrirla y marca de 1 a 4 temas: son la base con la que la app armará el plan.',
+      'Cada materia trae los temas que sugiere el catálogo para este trimestre y con ellos se armaron el objetivo y las 4 semanas. Si quieres otros temas, toca la materia, cámbialos y pulsa «Volver a armar el plan».',
     colocacion: 'bottom',
   },
   {
-    id: 'autocompletar',
-    target: '[data-tour="autocompletar"]',
-    titulo: '6. Arma el plan ✨ (¡el paso clave!)',
+    id: 'adaptaciones',
+    target: '#sec-adaptaciones',
+    titulo: '6. Adaptaciones curriculares',
     cuerpo:
-      'Este es el botón más importante: pulsa «Armar mi plan automáticamente» y la app llena el objetivo y las 4 semanas de TODAS tus materias según la carga horaria. Luego puedes revisar y ajustar lo que quieras.',
-    colocacion: 'top',
-    bloqueo:
-      'Si el botón está en espera, aguarda a que terminen de cargar los temas del catálogo (paso anterior).',
-  },
-  {
-    id: 'objetivo',
-    target: '#sec-objetivo',
-    titulo: '7. Objetivo de aprendizaje',
-    cuerpo:
-      'Revisa o elige el objetivo. Es lo único obligatorio para poder descargar: si falta, la app te avisará antes de bajar el documento.',
-    colocacion: 'top',
-    bloqueo:
-      'Para descargar necesitas un objetivo elegido. Usa «Elegir el objetivo» si está vacío.',
-  },
-  {
-    id: 'semanas',
-    target: '#sec-semanas',
-    titulo: '8. Tu plan, semana a semana',
-    cuerpo:
-      'Aquí ves el desarrollo por semanas con su contenido y secuencia didáctica. Puedes ajustar cualquier celda si quieres personalizarlo.',
+      'Si algún estudiante necesita apoyo, elige para quién y qué necesita: la adaptación se llena sola con el banco oficial. Si nadie lo necesita, sigue de largo.',
     colocacion: 'top',
   },
   {
-    id: 'vista-previa',
-    target: '[data-tour="vista-previa"]',
-    titulo: '9. Vista previa y descarga',
+    id: 'plan',
+    target: '#sec-plan',
+    titulo: '7. Objetivos y semanas',
     cuerpo:
-      'Cuando estés conforme, abre la «Vista previa» para revisarlo y descargar tu PDC en Word. ¡Y ese es tu primer PDC listo! 🎉',
+      'Aquí está tu plan resumido. Tócalo para ver o ajustar el objetivo y cada semana. Si a una materia le falta el objetivo, se abre solo: es lo único obligatorio para descargar.',
+    colocacion: 'top',
+  },
+  {
+    id: 'descargar',
+    target: '[data-tour="descargar"]',
+    titulo: '8. Descarga tu PDC',
+    cuerpo:
+      'Cuando estés conforme, pulsa «Descargar Word». Si quieres mirarlo antes, usa «Vista previa». ¡Y ese es tu primer PDC listo! 🎉',
     colocacion: 'top',
   },
 ]

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { track } from '../lib/analytics.js'
+import { areasPorRevisar, resumenArea } from '../lib/editorPlan.js'
 import {
   autoCompletarPorTemas,
   fetchSecuenciaCompleta,
@@ -44,20 +46,6 @@ export const areaVacia = (area) => ({
   semanas: SEMANAS_VACIAS(),
 })
 
-// Índice para revisar el plan ya armado (la página es larga). Sólo aparece
-// DESPUÉS de generar: antes no hay nada que revisar y competía por la atención
-// con lo único que el maestro tiene que hacer, que es elegir sus temas y pulsar
-// «Armar mi plan».
-const SECCIONES_INDICE = [
-  ['sec-temas', 'libro', 'Temas'],
-  ['sec-holistico', 'sol', 'Holístico'],
-  ['sec-objetivo', 'bandera', 'Objetivo'],
-  ['sec-semanas', 'calendario', 'Semanas'],
-  ['sec-adaptaciones', 'corazon', 'Adaptaciones'],
-]
-const irASeccion = (id) =>
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-
 /**
  * Editor visual del PDC en formato "tabla viva" multi-área.
  * - Para Secundaria: una sola área.
@@ -85,6 +73,12 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
   const [autocompletando, setAutocompletando] = useState(false)
   const [completandoTodas, setCompletandoTodas] = useState(false)
   const [avisoAutocomplete, setAvisoAutocomplete] = useState(null)
+  // Sección «Tu plan» (objetivos y semanas). `null` = la decide la app; ver
+  // `planVisible` más abajo.
+  const [planAbierto, setPlanAbierto] = useState(null)
+  // Si ya terminó el primer armado de esta visita: hasta entonces, que falten
+  // semanas es lo normal y no hay nada que abrir.
+  const [armadoTerminado, setArmadoTerminado] = useState(false)
 
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
   const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'
@@ -103,6 +97,13 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
   // ¿Ya se armó algo en el PDC? De esto depende que aparezca el índice de
   // revisión: el maestro sólo necesita esas secciones cuando hay plan que mirar.
   const hayPlanGenerado = pdc.areas.some((a) => a.semanas?.some((s) => s.secuencia))
+  // Lo que falta en alguna materia NO se puede plegar: el objetivo es obligatorio
+  // para descargar y una semana sin plan sale en blanco. Si todo está completo, la
+  // sección queda plegada y el maestro la abre si quiere editar.
+  const porRevisar = areasPorRevisar(pdc.areas)
+  const generandoAhora = completandoTodas || autocompletando
+  const faltaAlgo = !generandoAhora && (armadoTerminado || hayPlanGenerado) && porRevisar.length > 0
+  const planVisible = faltaAlgo || (planAbierto ?? false)
   // Períodos/semana del área: el manual del área, o la carga horaria oficial,
   // o el valor global del PDC como último respaldo.
   const cargaOficial = cargaHorariaSemanal({
@@ -308,7 +309,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
    * estado porque `pdc` todavía no los tiene — el onChange no habría llegado.
    * Sin mapa (llamada directa) usa los temas ya guardados en cada área.
    */
-  const onCompletarTodas = async (mapaTemas = null) => {
+  const onCompletarTodas = async (mapaTemas = null, { automatico = false } = {}) => {
     if (completandoTodas || autocompletando) return
     setCompletandoTodas(true)
     setAvisoAutocomplete(null)
@@ -354,6 +355,15 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
         }),
       )
       onChange({ ...pdc, areas: nuevasAreas })
+      track('pdc_plan_armado', { nivel: datos.nivel, automatico, areas: nuevasAreas.length })
+      if (automatico && conPlan && !sinTemas.length) {
+        setAvisoAutocomplete({
+          tipo: 'ok',
+          texto:
+            'Tu plan ya está armado con los temas sugeridos. Si cambias algún tema, vuelve a armarlo; si no, ya puedes descargarlo.',
+        })
+        return
+      }
       const partes = []
       if (conPlan) partes.push(`${conPlan} área${conPlan === 1 ? '' : 's'} con su plan completo`)
       if (sinTemas.length)
@@ -370,6 +380,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
       })
     } finally {
       setCompletandoTodas(false)
+      setArmadoTerminado(true)
     }
   }
 
@@ -481,6 +492,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
             nombreSingular={nombreSingular}
             datos={datos}
             generando={completandoTodas || autocompletando}
+            armarAlCargar
           />
           {avisoAutocomplete && (
             <div
@@ -496,146 +508,166 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
             </div>
           )}
 
-          {/* Índice de revisión: aparece con el plan ya armado, para que el
-              maestro verifique cada parte y cambie lo que no sea de su agrado. */}
-          {hayPlanGenerado && (
-            <div className="rounded-2xl border border-border bg-card/70 p-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Revisa tu plan
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {SECCIONES_INDICE.map(([id, icono, etiqueta]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => irASeccion(id)}
-                    className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-primary hover:text-primary"
-                  >
-                    <Icono nombre={icono} className="h-3.5 w-3.5" />
-                    {etiqueta}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          {/* Adaptaciones justo debajo del plan armado: es lo único que el
+              maestro suele tener que decidir a mano después de armar. */}
+          <div id="sec-adaptaciones">
+            <AdaptacionesCurriculares
+              valor={pdc.adaptaciones}
+              onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
+              contenidosDelPlan={contenidosDelPlan}
+            />
+          </div>
 
-          {/* Revisión de coherencia en vivo (aparece al elegir secuencias) */}
-          {hayAlgunaSecuencia && (
-            <div className="rounded-2xl border border-border bg-card/70 p-3 text-sm">
-              {obsArea.length === 0 ? (
-                <p className="flex items-center gap-2 font-medium text-success">
-                  <span aria-hidden="true">✓</span> {areaActual.area}: sin observaciones de
-                  coherencia.
-                </p>
-              ) : (
-                <>
-                  <p className="mb-1.5 font-medium text-slate-700">
-                    Revisión de coherencia ·{' '}
-                    {erroresArea > 0 && (
-                      <span className="text-danger">{erroresArea} a corregir</span>
-                    )}
-                    {erroresArea > 0 && avisosArea > 0 && ' · '}
-                    {avisosArea > 0 && (
-                      <span className="text-amber-600">{avisosArea} sugerencia(s)</span>
-                    )}
-                  </p>
-                  <ul className="space-y-1">
-                    {obsArea.map((o, i) => (
-                      <li
-                        key={i}
-                        className={`flex items-start gap-2 ${o.tipo === 'error' ? 'text-danger' : 'text-amber-600'}`}
-                      >
-                        <span aria-hidden="true">{o.tipo === 'error' ? '⚠' : 'ℹ'}</span>
-                        <span>{o.mensaje}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Objetivo holístico del área activa (por nivel·área·grado·trimestre) */}
-          <div id="sec-holistico" className="rounded-2xl border border-border bg-card p-4">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
-                <Icono nombre="sol" className="h-4 w-4" /> Objetivo holístico · {areaActual.area}
-              </p>
-              {!areaActual.objetivoHolistico?.trim() && (
-                <span className="text-[11px] text-slate-400">
-                  Si lo dejas vacío, se usa el de nivel
+          {/* «Tu plan»: objetivos y semanas, PLEGADO. De 4.936 semanas de 822 PDC
+              de un mes, ninguna tenía una secuencia elegida a mano: el maestro
+              arma y descarga. Se abre sola si a alguna materia le falta algo. */}
+          <div id="sec-plan" className="rounded-2xl border border-border bg-card">
+            <button
+              type="button"
+              onClick={() => !faltaAlgo && setPlanAbierto(!planVisible)}
+              aria-expanded={planVisible}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+            >
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
+                  <Icono nombre="calendario" className="h-4 w-4" /> Tu plan · objetivos y semanas
+                </span>
+                <span
+                  className={`mt-0.5 block truncate text-xs ${faltaAlgo ? 'text-amber-700' : 'text-slate-500'}`}
+                >
+                  {generandoAhora
+                    ? 'Armando tu plan…'
+                    : faltaAlgo
+                      ? `Revisa: ${porRevisar.join(', ')}`
+                      : pdc.areas.length === 1
+                        ? resumenArea(pdc.areas[0])
+                        : `${pdc.areas.length} ${nombreSingular === 'Campo' ? 'campos' : 'áreas'} con objetivo y semanas`}
+                </span>
+              </span>
+              {!faltaAlgo && (
+                <span className="shrink-0 text-xs font-medium text-primary">
+                  {planVisible ? 'Ocultar' : 'Ver o editar'}
                 </span>
               )}
-            </div>
-            <textarea
-              value={areaActual.objetivoHolistico ?? ''}
-              onChange={(e) => actualizarArea({ objetivoHolistico: e.target.value })}
-              rows={4}
-              placeholder={OBJETIVOS_HOLISTICOS[datos.nivel] ?? 'Redacta el objetivo holístico…'}
-              className="w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-            />
-            <GuiaObjetivoHolistico
-              texto={areaActual.objetivoHolistico}
-              nivel={datos.nivel}
-              temas={temasDelArea}
-            />
-          </div>
+            </button>
 
-          {/* Objetivo de aprendizaje del área activa */}
-          <div id="sec-objetivo" className="rounded-2xl border border-border bg-card p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
-              <Icono nombre="bandera" className="h-4 w-4" /> Objetivo de aprendizaje ·{' '}
-              {areaActual.area}
-            </p>
-            <CeldaSelector
-              vacio={!areaActual.objetivo}
-              textoBoton="Elegir el objetivo"
-              icono={<Icono nombre="bandera" />}
-              onClick={() => setSelectorObjetivoAbierto(true)}
-              onQuitar={areaActual.objetivo ? () => actualizarArea({ objetivo: null }) : undefined}
-            >
-              {areaActual.objetivo && (
-                <p className="leading-relaxed">{areaActual.objetivo.texto}</p>
+            {planVisible && (
+              <div className="space-y-4 border-t border-border p-3">
+                {esMultiarea && pdc.areas.length > 1 && (
+                  <p className="px-1 text-xs text-slate-500">
+                    Mostrando <strong>{areaActual.area}</strong>. Para ver otra, tócala en la lista
+                    de arriba.
+                  </p>
+                )}
+              {/* Revisión de coherencia en vivo (aparece al elegir secuencias) */}
+              {hayAlgunaSecuencia && (
+                <div className="rounded-2xl border border-border bg-card/70 p-3 text-sm">
+                  {obsArea.length === 0 ? (
+                    <p className="flex items-center gap-2 font-medium text-success">
+                      <span aria-hidden="true">✓</span> {areaActual.area}: sin observaciones de
+                      coherencia.
+                    </p>
+                  ) : (
+                    <>
+                      <p className="mb-1.5 font-medium text-slate-700">
+                        Revisión de coherencia ·{' '}
+                        {erroresArea > 0 && (
+                          <span className="text-danger">{erroresArea} a corregir</span>
+                        )}
+                        {erroresArea > 0 && avisosArea > 0 && ' · '}
+                        {avisosArea > 0 && (
+                          <span className="text-amber-600">{avisosArea} sugerencia(s)</span>
+                        )}
+                      </p>
+                      <ul className="space-y-1">
+                        {obsArea.map((o, i) => (
+                          <li
+                            key={i}
+                            className={`flex items-start gap-2 ${o.tipo === 'error' ? 'text-danger' : 'text-amber-600'}`}
+                          >
+                            <span aria-hidden="true">{o.tipo === 'error' ? '⚠' : 'ℹ'}</span>
+                            <span>{o.mensaje}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
               )}
-            </CeldaSelector>
-          </div>
 
-          {/* Semanas del área activa */}
-          <div id="sec-semanas">
-            <h3 className="mb-2 flex items-center gap-1.5 px-1 text-sm font-semibold text-slate-700">
-              <Icono nombre="calendario" /> Desarrollo por semanas
-            </h3>
-            <div className="space-y-2">
-              {[1, 2, 3, 4].map((n) => (
-                <SemanaCard
-                  key={`${areaActiva}-${n}`}
-                  numero={n}
-                  semana={areaActual.semanas[n - 1]}
-                  expandido={semanaExpandida === n}
-                  onToggle={() => setSemanaExpandida(semanaExpandida === n ? 0 : n)}
-                  onElegirContenido={() => setSemanaContenidoAbierta(n)}
-                  onQuitarContenido={() =>
-                    actualizarSemana(n, { contenido: null, secuencia: null })
-                  }
-                  onElegirSecuencia={() => setSemanaSecuenciaAbierta(n)}
-                  onQuitarSecuencia={() => actualizarSemana(n, { secuencia: null })}
-                  onCambiarPeriodos={(periodos) => actualizarSemana(n, { periodos })}
+              {/* Objetivo holístico del área activa (por nivel·área·grado·trimestre) */}
+              <div id="sec-holistico" className="rounded-2xl border border-border bg-card p-4">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+                    <Icono nombre="sol" className="h-4 w-4" /> Objetivo holístico · {areaActual.area}
+                  </p>
+                  {!areaActual.objetivoHolistico?.trim() && (
+                    <span className="text-[11px] text-slate-400">
+                      Si lo dejas vacío, se usa el de nivel
+                    </span>
+                  )}
+                </div>
+                <textarea
+                  value={areaActual.objetivoHolistico ?? ''}
+                  onChange={(e) => actualizarArea({ objetivoHolistico: e.target.value })}
+                  rows={4}
+                  placeholder={OBJETIVOS_HOLISTICOS[datos.nivel] ?? 'Redacta el objetivo holístico…'}
+                  className="w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
-              ))}
-            </div>
+                <GuiaObjetivoHolistico
+                  texto={areaActual.objetivoHolistico}
+                  nivel={datos.nivel}
+                  temas={temasDelArea}
+                />
+              </div>
+
+              {/* Objetivo de aprendizaje del área activa */}
+              <div id="sec-objetivo" className="rounded-2xl border border-border bg-card p-4">
+                <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+                  <Icono nombre="bandera" className="h-4 w-4" /> Objetivo de aprendizaje ·{' '}
+                  {areaActual.area}
+                </p>
+                <CeldaSelector
+                  vacio={!areaActual.objetivo}
+                  textoBoton="Elegir el objetivo"
+                  icono={<Icono nombre="bandera" />}
+                  onClick={() => setSelectorObjetivoAbierto(true)}
+                  onQuitar={areaActual.objetivo ? () => actualizarArea({ objetivo: null }) : undefined}
+                >
+                  {areaActual.objetivo && (
+                    <p className="leading-relaxed">{areaActual.objetivo.texto}</p>
+                  )}
+                </CeldaSelector>
+              </div>
+
+              {/* Semanas del área activa */}
+              <div id="sec-semanas">
+                <h3 className="mb-2 flex items-center gap-1.5 px-1 text-sm font-semibold text-slate-700">
+                  <Icono nombre="calendario" /> Desarrollo por semanas
+                </h3>
+                <div className="space-y-2">
+                  {[1, 2, 3, 4].map((n) => (
+                    <SemanaCard
+                      key={`${areaActiva}-${n}`}
+                      numero={n}
+                      semana={areaActual.semanas[n - 1]}
+                      expandido={semanaExpandida === n}
+                      onToggle={() => setSemanaExpandida(semanaExpandida === n ? 0 : n)}
+                      onElegirContenido={() => setSemanaContenidoAbierta(n)}
+                      onQuitarContenido={() =>
+                        actualizarSemana(n, { contenido: null, secuencia: null })
+                      }
+                      onElegirSecuencia={() => setSemanaSecuenciaAbierta(n)}
+                      onQuitarSecuencia={() => actualizarSemana(n, { secuencia: null })}
+                      onCambiarPeriodos={(periodos) => actualizarSemana(n, { periodos })}
+                    />
+                  ))}
+                </div>
+              </div>
+              </div>
+            )}
           </div>
         </>
-      )}
-
-      {/* Adaptaciones curriculares — nivel PDC (una sección para todo el plan) */}
-      {pdc.areas.length > 0 && (
-        <div id="sec-adaptaciones">
-          <AdaptacionesCurriculares
-            valor={pdc.adaptaciones}
-            onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
-            contenidosDelPlan={contenidosDelPlan}
-          />
-        </div>
       )}
 
       {/* Modal: agregar nueva área */}

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
+import { botonArmar, esperarPlanArmado, irAlEditor } from './editor.js'
 
 // ── Avisar ANTES de cobrar, y que el historial siga al maestro ──
 //
@@ -29,7 +30,7 @@ test('avisa antes de cobrar y el historial recoge las correcciones', async ({ pa
   await page.goto('/nuevo-pdc')
   await page.getByRole('button', { name: 'Secundaria', exact: true }).click()
   await page.getByRole('combobox').selectOption('Matemática')
-  await page.getByRole('button', { name: 'Continuar al editor' }).click()
+  await irAlEditor(page)
 
   await page.getByRole('button', { name: 'Elegir temas', exact: true }).first().click()
   const selector = page.getByRole('dialog')
@@ -37,10 +38,8 @@ test('avisa antes de cobrar y el historial recoge las correcciones', async ({ pa
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
   await temas.nth(0).click()
   await selector.getByRole('button', { name: 'Listo', exact: true }).click()
-  await page.getByRole('button', { name: /Armar mi plan|Volver a armar el plan/ }).click()
-  await expect(page.getByRole('button', { name: /Semana 1.*Completa/ })).toBeVisible({
-    timeout: 30_000,
-  })
+  await botonArmar(page).click()
+  await esperarPlanArmado(page)
 
   // ── 1. Pregunta antes de cobrar, y NO cobra si se dice que no ──
   await page.getByRole('button', { name: /Vista previa/ }).click()
@@ -63,9 +62,9 @@ test('avisa antes de cobrar y el historial recoge las correcciones', async ({ pa
   // ── 3. Corrige un dato y vuelve a descargar: ya no cobra ──
   await page.getByRole('button', { name: '← Datos básicos' }).click()
   // Los datos del establecimiento viven en un acordeón, cerrado por defecto.
-  await page.getByRole('button', { name: /Establecimiento y otras opciones/ }).click()
+  await page.getByRole('button', { name: /Datos del documento/ }).click()
   await page.getByLabel('Director/a').fill(marca)
-  await page.getByRole('button', { name: 'Continuar al editor' }).click()
+  await irAlEditor(page)
   await page.getByRole('button', { name: /Vista previa/ }).click()
   const [segunda] = await Promise.all([
     page.waitForEvent('download', { timeout: 60_000 }),

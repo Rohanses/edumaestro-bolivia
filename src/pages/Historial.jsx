@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePDC } from '../hooks/usePDC.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { track } from '../lib/analytics.js'
 import { AREAS_POR_NIVEL, NIVELES, TRIMESTRES } from '../constants/sep.js'
 import { CAMPOS_MODULAR } from '../constants/modular.js'
 import { AREAS_GUARDADAS_ESPECIAL } from '../constants/especial.js'
@@ -82,6 +83,9 @@ export default function Historial() {
     setDescargandoId(p.id)
     try {
       await descargarPDCGuardado(p)
+      // Sin esto el embudo medía mal: quien guardaba y bajaba el Word después
+      // desde aquí contaba como «guardó pero nunca descargó».
+      track('docx_descargado_historial', { nivel: p.nivel })
       toast('⬇️ Descargando tu PDC en Word', 'info')
     } catch (e) {
       toast(`No se pudo descargar: ${e.message}`, 'error')

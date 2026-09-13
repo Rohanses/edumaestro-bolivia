@@ -3,14 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '../test/domTesting.js'
 
 /**
- * Las dos cosas que el maestro pidió de esta ventana.
+ * Las adaptaciones curriculares, simplificadas.
  *
- * 1) Un estudiante puede necesitar adaptación en VARIOS temas del trimestre.
- *    Se elegía uno solo, así que quien trabaja cuatro temas tenía que repetir
- *    al estudiante cuatro veces o dejar fuera su plan.
- * 2) La lista de plantillas se quedaba ABIERTA al elegir una, tapando el campo
- *    donde acababa de escribirse el texto: el maestro no veía el resultado de
- *    lo que había pulsado.
+ * Lo que se sigue protegiendo:
+ *  1) Un estudiante puede necesitar adaptación en VARIOS temas del trimestre.
+ *  2) Las plantillas del curso se ven marcadas y aplican su texto.
+ *
+ * Lo nuevo: elegir la necesidad es la única decisión obligatoria. El resto se
+ * llena solo desde el banco oficial y se marcan todos los temas del plan; los
+ * nueve campos de la guía siguen en «Ver y editar detalles».
  */
 
 const BANCO = [
@@ -25,6 +26,17 @@ const BANCO = [
     ambito: 'general',
     etiqueta: 'Apoyo individualizado',
     adaptacion: 'Se acompaña de forma individual durante la práctica.',
+  },
+  {
+    id: 's1',
+    ambito: 'significativa',
+    tipo_nee: 'TDAH',
+    etiqueta: 'Consignas cortas',
+    adaptacion: 'Se dan las consignas de a una y por escrito.',
+    criterio: 'Completa la tarea con apoyo visual.',
+    barrera: 'Pierde pasos con consignas largas.',
+    indicador: 'Termina la tarea con una sola señal.',
+    categoria: 'metodologia',
   },
 ]
 
@@ -44,22 +56,25 @@ const PLAN = [
 
 afterEach(cleanup)
 
-/** Monta la ventana ya desplegada, con un estudiante y el banco cargado. */
+/** Monta el componente con el banco ya cargado. Devuelve el estado vivo. */
 async function montar(valorInicial) {
   const estado = { valor: valorInicial }
+  let volverAPintar = () => {}
   const onChange = vi.fn((v) => {
     estado.valor = v
+    volverAPintar()
   })
-  render(
-    <AdaptacionesCurriculares valor={estado.valor} onChange={onChange} contenidosDelPlan={PLAN} />,
+  const pintar = () => (
+    <AdaptacionesCurriculares valor={estado.valor} onChange={onChange} contenidosDelPlan={PLAN} />
   )
-  fireEvent.click(screen.getByRole('button', { name: /Adaptaciones curriculares/i }))
-  // El banco se pide al abrir la sección.
+  const { rerender } = render(pintar())
+  volverAPintar = () => rerender(pintar())
+  // El banco se pide al montar.
   await act(async () => {})
   return { estado, onChange }
 }
 
-const estudiante = (contenido = '') => ({
+const estudiante = (contenido = '', extra = {}) => ({
   contenido,
   tipo: '',
   tipoOtro: '',
@@ -69,11 +84,58 @@ const estudiante = (contenido = '') => ({
   momento: '',
   responsable: '',
   indicador: '',
+  ...extra,
+})
+
+const abrirDetalles = () =>
+  fireEvent.click(screen.getByRole('button', { name: /Ver y editar detalles/i }))
+
+describe('el recorrido corto', () => {
+  it('sin adaptaciones pregunta para quién, con dos botones', async () => {
+    await montar(adaptacionesVacias())
+    expect(screen.queryByText(/Algún estudiante necesita apoyo/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Para todo el curso/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Para un estudiante/i })).toBeTruthy()
+  })
+
+  it('elegir la necesidad llena la adaptación desde el banco y marca todos los temas', async () => {
+    const { estado } = await montar(adaptacionesVacias())
+    fireEvent.click(screen.getByRole('button', { name: /Para un estudiante/i }))
+    fireEvent.click(screen.getByRole('button', { name: /TDAH/ }))
+
+    const e = estado.valor.significativas[0]
+    expect(e.tipo).toBe('TDAH')
+    expect(e.adaptacion).toContain('consignas de a una')
+    expect(e.criterio).toContain('apoyo visual')
+    // La barrera y el indicador también: sin ellos no se puede comprobar.
+    expect(e.barrera).toContain('consignas largas')
+    expect(e.indicador).toContain('una sola señal')
+    expect(e.contenido).toBe('La multiplicación\nLa división\nFracciones')
+    // Y se resume sin tener que abrir nada.
+    expect(screen.queryByText(/todos los temas del plan/)).toBeTruthy()
+  })
+
+  it('no pisa los temas que el maestro ya había marcado', async () => {
+    const { estado } = await montar({
+      ...adaptacionesVacias(),
+      significativas: [estudiante('Fracciones')],
+    })
+    fireEvent.click(screen.getByRole('button', { name: /TDAH/ }))
+    expect(estado.valor.significativas[0].contenido).toBe('Fracciones')
+  })
+
+  it('sin sugerencias para esa necesidad abre los detalles para escribirla', async () => {
+    await montar({ ...adaptacionesVacias(), significativas: [estudiante()] })
+    fireEvent.click(screen.getByRole('button', { name: /Talento extraordinario/ }))
+    expect(screen.getByRole('button', { name: /Ocultar detalles/i })).toBeTruthy()
+    expect(screen.getAllByRole('checkbox')).toHaveLength(PLAN.length)
+  })
 })
 
 describe('elegir varios temas para adaptar', () => {
   it('ofrece una casilla por cada tema del plan, no una lista de uno', async () => {
     await montar({ ...adaptacionesVacias(), significativas: [estudiante()] })
+    abrirDetalles()
     const casillas = screen.getAllByRole('checkbox')
     expect(casillas).toHaveLength(PLAN.length)
     expect(casillas.every((c) => !c.checked)).toBe(true)
@@ -81,12 +143,12 @@ describe('elegir varios temas para adaptar', () => {
   })
 
   it('marcar un segundo tema no reemplaza al primero', async () => {
-    const { estado, onChange } = await montar({
+    const { estado } = await montar({
       ...adaptacionesVacias(),
       significativas: [estudiante('La multiplicación')],
     })
+    abrirDetalles()
     fireEvent.click(screen.getAllByRole('checkbox')[1])
-    expect(onChange).toHaveBeenCalled()
     expect(estado.valor.significativas[0].contenido).toBe('La multiplicación\nLa división')
   })
 
@@ -95,6 +157,7 @@ describe('elegir varios temas para adaptar', () => {
       ...adaptacionesVacias(),
       significativas: [estudiante('La multiplicación\nFracciones')],
     })
+    abrirDetalles()
     expect(screen.queryByText(/2 de 3 temas marcados/)).toBeTruthy()
   })
 
@@ -103,48 +166,39 @@ describe('elegir varios temas para adaptar', () => {
       ...adaptacionesVacias(),
       significativas: [estudiante('La multiplicación\nLa división')],
     })
+    abrirDetalles()
     fireEvent.click(screen.getAllByRole('checkbox')[0])
     expect(estado.valor.significativas[0].contenido).toBe('La división')
   })
 })
 
-describe('la lista de plantillas', () => {
-  it('se cierra sola al elegir una, y deja el texto aplicado', async () => {
+describe('las plantillas para todo el curso', () => {
+  it('están a la vista y aplican su texto al tocarlas, sin lista que tape nada', async () => {
     const { estado } = await montar(adaptacionesVacias())
+    fireEvent.click(screen.getByRole('button', { name: /Para todo el curso/i }))
 
-    fireEvent.click(screen.getByRole('button', { name: /Plantillas/i }))
     const opcion = screen.getByRole('button', { name: /Más tiempo en las actividades/i })
-    expect(opcion).toBeTruthy()
-
+    expect(opcion.getAttribute('aria-pressed')).toBe('false')
     fireEvent.click(opcion)
-    // La plantilla se aplicó…
+
     expect(estado.valor.general).toContain('tiempo adicional')
-    // …y la lista ya no está delante.
-    expect(screen.queryByRole('button', { name: /Más tiempo en las actividades/i })).toBeNull()
-    // El botón para volver a abrirla sigue ahí.
-    expect(screen.queryByRole('button', { name: /Plantillas/i })).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: /Más tiempo en las actividades/i }).getAttribute('aria-pressed'),
+    ).toBe('true')
   })
 
-  // El mismo lenguaje que los botones de necesidad educativa: se ve cuál está
-  // puesta sin tener que leer el párrafo y compararlo a ojo.
-  it('la elegida se ve marcada al reabrir la lista', async () => {
+  it('la que ya está puesta se ve marcada al abrir', async () => {
     await montar({ ...adaptacionesVacias(), general: BANCO[0].adaptacion })
-    // El primero con ese nombre es el botón que abre la lista, que ahora se
-    // llama como la plantilla puesta; los de dentro llevan `aria-pressed`.
-    fireEvent.click(screen.getAllByRole('button', { name: /Más tiempo/i })[0])
-    const opciones = screen
+    const marcadas = screen
       .getAllByRole('button')
-      .filter((b) => b.getAttribute('aria-pressed') !== null)
-    expect(opciones).toHaveLength(BANCO.length)
-    const marcadas = opciones.filter((b) => b.getAttribute('aria-pressed') === 'true')
+      .filter((b) => b.getAttribute('aria-pressed') === 'true')
     expect(marcadas).toHaveLength(1)
     expect(marcadas[0].textContent).toContain('Más tiempo en las actividades')
   })
 
-  // Sin abrir la lista se sabe cuál está puesta.
-  it('el botón nombra la plantilla elegida', async () => {
-    await montar({ ...adaptacionesVacias(), general: BANCO[1].adaptacion })
-    expect(screen.queryByRole('button', { name: /Apoyo individualizado/i })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Plantillas \(2\)/i })).toBeNull()
+  it('tocar otra vez la desmarca y quita su texto', async () => {
+    const { estado } = await montar({ ...adaptacionesVacias(), general: BANCO[0].adaptacion })
+    fireEvent.click(screen.getByRole('button', { name: /Más tiempo en las actividades/i }))
+    expect(estado.valor.general).not.toContain('tiempo adicional')
   })
 })

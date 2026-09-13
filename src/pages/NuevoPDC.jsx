@@ -51,6 +51,10 @@ import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 
+// Modalidades que no son el PDC de aula de todos los días. Van detrás de
+// «Otras modalidades»: juntas son menos del 5 % de los PDC.
+const OTRAS_MODALIDADES = ['BTH', 'CEA', 'Multigrado', 'Modular', 'Especial']
+
 function Pills({ opciones, valor, onChange, render = (o) => o }) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -191,6 +195,10 @@ export default function NuevoPDC() {
   const [areaActiva, setAreaActiva] = useState(0)
   const [acordeonEst, setAcordeonEst] = useState(false)
   const [guardando, setGuardando] = useState(false)
+  const [descargando, setDescargando] = useState(false)
+  // BTH, CEA, multigrado, modular y especial suman menos del 5 % de los PDC:
+  // quedan detrás de un toque para no llenar de siglas la primera decisión.
+  const [verOtrasModalidades, setVerOtrasModalidades] = useState(false)
   const [entrandoEditor, setEntrandoEditor] = useState(false)
   const [error, setError] = useState('')
   const [borradorRestaurado, setBorradorRestaurado] = useState(!!borradorInicial)
@@ -201,6 +209,12 @@ export default function NuevoPDC() {
   const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
   const [numPdcTocado, setNumPdcTocado] = useState(false)
+
+  // Cuántos abren «Nuevo PDC». Sin esto no había forma de saber cuántos se
+  // quedaban en el paso 1: el primer evento del embudo era llegar al editor.
+  useEffect(() => {
+    track('pdc_nuevo_abierto')
+  }, [])
 
   // Auto-guardado debounced
   useEffect(() => {
@@ -733,6 +747,17 @@ export default function NuevoPDC() {
       avisoExtra: sinSecuencia ? 'Algunas semanas no tienen secuencia elegida.' : '',
     })
     if (!ok) return
+    // Generar el .docx tarda (carga diferida de `docx`): el botón tiene que
+    // decir que está trabajando, o se pulsa dos veces.
+    setDescargando(true)
+    try {
+      await guardarYDescargar()
+    } finally {
+      setDescargando(false)
+    }
+  }
+
+  const guardarYDescargar = async () => {
     // Descargar también GUARDA y CUENTA (cierra el hueco: antes se podía
     // descargar ilimitado sin guardar). Si el cupo free está agotado, el trigger
     // bloquea y NO se descarga.
@@ -873,27 +898,31 @@ export default function NuevoPDC() {
             <div data-tour="nivel">
               <p className="text-sm font-medium text-slate-700 mb-2">Nivel</p>
               <Pills
-                opciones={[...NIVELES, 'BTH', 'CEA', 'Multigrado', 'Modular', 'Especial']}
+                opciones={
+                  verOtrasModalidades || !NIVELES.includes(datos.nivel)
+                    ? [...NIVELES, ...OTRAS_MODALIDADES]
+                    : NIVELES
+                }
                 valor={datos.nivel}
                 onChange={cambiarNivel}
-                render={(n) =>
-                  n === 'Modular'
-                    ? 'Mod.'
-                    : n === 'Especial'
-                      ? 'Esp.'
-                      : n === 'Multigrado'
-                        ? 'Multi.'
-                        : n
-                }
               />
-              <p className="mt-1 text-xs text-slate-500">
-                «BTH» = Bachillerato Técnico Humanístico: la carrera técnica de 4° a 6° (tus áreas
-                humanísticas se planifican en Secundaria) · «CEA» = Centro de Educación Alternativa:
-                planificación modular de las carreras técnicas · «Multi.» = aula multigrado de
-                Primaria (varios años en la misma aula) · «Mod.» = Modalidad de Atención Modular
-                Multigrado (Secundaria, por campo) · «Esp.» = Ámbito de Educación Especial (Centros
-                de Educación Especial).
-              </p>
+              {verOtrasModalidades || !NIVELES.includes(datos.nivel) ? (
+                <p className="mt-1 text-xs text-slate-500">
+                  «BTH» = Bachillerato Técnico Humanístico: la carrera técnica de 4° a 6° (tus áreas
+                  humanísticas se planifican en Secundaria) · «CEA» = Centro de Educación Alternativa ·
+                  «Multigrado» = varios años de Primaria en la misma aula · «Modular» = Modalidad de
+                  Atención Modular Multigrado (Secundaria, por campo) · «Especial» = Centros de
+                  Educación Especial.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setVerOtrasModalidades(true)}
+                  className="mt-2 text-xs font-medium text-primary hover:underline"
+                >
+                  Otras modalidades: BTH, CEA, multigrado, modular o especial
+                </button>
+              )}
             </div>
 
             <div data-tour="areas">
@@ -1035,26 +1064,6 @@ export default function NuevoPDC() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                label="Fecha inicio"
-                name="fecha_inicio"
-                type="date"
-                value={datos.fecha_inicio}
-                onChange={setDato('fecha_inicio')}
-              />
-              <Input
-                label="Fecha fin"
-                name="fecha_fin"
-                type="date"
-                value={datos.fecha_fin}
-                onChange={setDato('fecha_fin')}
-              />
-            </div>
-            <p className="text-xs text-slate-500">
-              Las fechas son opcionales: puedes completarlas más tarde o escribirlas a mano en el
-              documento.
-            </p>
           </Card>
 
           {/* Formato del documento. Va AQUÍ y no en la vista previa: el formato
@@ -1072,10 +1081,26 @@ export default function NuevoPDC() {
           )}
 
           <Acordeon
-            titulo="Establecimiento y otras opciones (opcional)"
+            titulo="Datos del documento: fechas, unidad educativa y director (opcional)"
             abierto={acordeonEst}
             onToggle={() => setAcordeonEst(!acordeonEst)}
           >
+            <div className="grid grid-cols-2 gap-3">
+              <Input
+                label="Fecha inicio"
+                name="fecha_inicio"
+                type="date"
+                value={datos.fecha_inicio}
+                onChange={setDato('fecha_inicio')}
+              />
+              <Input
+                label="Fecha fin"
+                name="fecha_fin"
+                type="date"
+                value={datos.fecha_fin}
+                onChange={setDato('fecha_fin')}
+              />
+            </div>
             <Input label="Distrito" value={datos.distrito} onChange={setDato('distrito')} />
             <Input
               label="Unidad educativa"
@@ -1174,7 +1199,7 @@ export default function NuevoPDC() {
             loading={entrandoEditor}
             data-tour="continuar"
           >
-            Continuar al editor
+            Armar mi plan →
           </Button>
         </div>
       )}
@@ -1219,35 +1244,60 @@ export default function NuevoPDC() {
             </div>
           )}
 
-          <div className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-3 flex flex-wrap gap-2">
+          {/* Lo que el maestro vino a buscar es el Word, y el botón principal era
+              «Guardar en historial»: la descarga vivía dentro de «Vista previa».
+              Descargar ya guarda y cobra lo mismo, así que es el botón principal;
+              guardar sin descargar queda como enlace. */}
+          <div className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-3 space-y-2">
             {profile && !ilimitado && (
-              <p className="w-full text-center text-[11px] text-slate-500">
+              <p className="text-center text-[11px] text-slate-500">
                 {pdcGuardadoId
-                  ? 'Este PDC ya está guardado: corregirlo y volver a descargarlo actualiza tu historial sin gastar créditos.'
-                  : `Guardar o descargar este PDC usa ⚡${costoCreditos} ${
+                  ? 'Este PDC ya está guardado: corregirlo y volver a descargarlo no gasta créditos.'
+                  : `Descargar este PDC usa ⚡${costoCreditos} ${
                       costoCreditos === 1 ? 'crédito' : 'créditos'
                     } (${materiasEnPlan} ${
                       materiasEnPlan === 1 ? 'materia' : 'materias'
                     }) · tienes ${creditosDe(profile)}`}
               </p>
             )}
-            <Button variant="secondary" onClick={() => setPaso(1)}>
-              ← Datos básicos
-            </Button>
-            <Button
-              variant="secondary"
-              className="flex-1 sm:flex-none"
-              onClick={onAbrirVistaPrevia}
-              data-tour="vista-previa"
-            >
-              <Icono nombre="ojo" /> Vista previa
-            </Button>
-            <Button variant="secondary" className="flex-1 sm:flex-none" onClick={onAbrirEvaluacion}>
-              <Icono nombre="portapapeles" /> Evaluación
-            </Button>
-            <Button className="flex-1 sm:flex-none" loading={guardando} onClick={onGuardar}>
-              <Icono nombre="guardar" /> Guardar en historial
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                className="flex-1 min-w-[10rem]"
+                loading={descargando}
+                onClick={onDescargarDesdePrevia}
+                data-tour="descargar"
+              >
+                <Icono nombre="descargar" /> Descargar Word
+              </Button>
+              <Button
+                variant="secondary"
+                className="flex-1 sm:flex-none"
+                onClick={onAbrirVistaPrevia}
+                data-tour="vista-previa"
+              >
+                <Icono nombre="ojo" /> Vista previa
+              </Button>
+              <Button variant="secondary" className="flex-1 sm:flex-none" onClick={onAbrirEvaluacion}>
+                <Icono nombre="portapapeles" /> Evaluación
+              </Button>
+            </div>
+            <div className="flex items-center justify-between px-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setPaso(1)}
+                className="text-slate-500 hover:text-primary"
+              >
+                ← Datos básicos
+              </button>
+              <button
+                type="button"
+                onClick={onGuardar}
+                disabled={guardando}
+                className="text-slate-500 hover:text-primary disabled:opacity-50"
+              >
+                {guardando ? 'Guardando…' : 'Sólo guardar en historial'}
+              </button>
+            </div>
           </div>
         </div>
       )}

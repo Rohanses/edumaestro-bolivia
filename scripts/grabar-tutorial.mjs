@@ -229,7 +229,7 @@ try {
   await escribir(page, 'input[name="paralelo"]', 'A')
   await tapPillSeccion(page, 'Trimestre', '1°')
   await espera(600)
-  await tapTexto(page, 'button', 'Continuar al editor')
+  await tapTexto(page, 'button', 'Armar mi plan →')
   await espera(1800)
 
   // ── ESCENA 4: temas + plan sugerido ───────────────────────────────
