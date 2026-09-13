@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useTour } from '../hooks/tourContext.js'
 import { useAyuda } from '../hooks/ayudaContext.js'
 import {
   ESTADOS_REPORTE,
@@ -45,6 +47,7 @@ const YA_CORREGIDO = [
 
 export default function CentroAyuda() {
   const { abrirAyuda } = useAyuda()
+  const { iniciar } = useTour()
   const { toast } = useToast()
   const [reportes, setReportes] = useState(null)
   const [abierto, setAbierto] = useState(null) // id del reporte desplegado
@@ -91,12 +94,33 @@ export default function CentroAyuda() {
   return (
     <div className="max-w-2xl space-y-5">
       <header>
-        <h1 className="text-xl font-semibold text-slate-900">Ayuda y mejoras</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Ayuda</h1>
         <p className="text-sm text-slate-500">
-          Si algo no funciona o falta un contenido, escríbenos. Te respondemos aquí mismo y
-          puedes seguir la conversación.
+          Aprende a usar la app o escríbenos si algo no funciona. Te respondemos aquí mismo.
         </p>
       </header>
+
+      {/* Los tutoriales tenían su propia entrada en el menú; ahora se llega desde
+          aquí, que es donde busca quien no sabe cómo hacer algo. */}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Link
+          to="/tutoriales"
+          className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary"
+        >
+          <p className="text-sm font-semibold text-slate-800">🎬 Videos tutoriales</p>
+          <p className="text-xs text-slate-500">Videos cortos, paso a paso.</p>
+        </Link>
+        <button
+          type="button"
+          onClick={() => iniciar('pdc')}
+          className="rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-primary"
+        >
+          <p className="text-sm font-semibold text-slate-800">🧭 Guía en vivo</p>
+          <p className="text-xs text-slate-500">Te acompañamos a armar y descargar un PDC.</p>
+        </button>
+      </div>
+
+      <h2 className="text-sm font-semibold text-slate-700">¿Algo no funciona?</h2>
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button className="flex-1" size="lg" onClick={() => abrirAyuda({ tipo: 'problema' })}>

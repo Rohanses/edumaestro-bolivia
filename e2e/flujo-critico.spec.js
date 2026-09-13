@@ -19,7 +19,7 @@ async function login(page) {
 
 test('el docente inicia sesión y ve su dashboard', async ({ page }) => {
   await login(page)
-  await expect(page.getByRole('link', { name: 'Nuevo', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Nuevo PDC', exact: true })).toBeVisible()
 })
 
 test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) => {

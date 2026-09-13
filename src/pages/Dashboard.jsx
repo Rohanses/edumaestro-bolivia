@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
@@ -14,6 +14,8 @@ import AvisoActivar from '../components/AvisoActivar.jsx'
 import AvisoCobroCreditos from '../components/AvisoCobroCreditos.jsx'
 import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
 import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
+import { areasDePDC, nombreTrimestre, proximoPDC } from '../lib/misPDC.js'
+import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 
 // Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
 // generador de .docx. Reutilizado por la descarga y por el compartir por WhatsApp.
@@ -37,9 +39,7 @@ export async function pdcGuardadoAFormato(pdc) {
     // `pdc_areas` es como se llama la columna, pero el generador lee `areas`:
     // sin este puente, un PDC de varias áreas —los de Inicial traen cuatro
     // campos— se re-descargaba con UNA sola tabla, la de los campos planos.
-    ...(Array.isArray(pdc.pdc_areas) && pdc.pdc_areas.length > 0
-      ? { areas: pdc.pdc_areas }
-      : {}),
+    ...(Array.isArray(pdc.pdc_areas) && pdc.pdc_areas.length > 0 ? { areas: pdc.pdc_areas } : {}),
     // El formato elegido y lo que sólo él calcula. Va al final para que mande
     // sobre lo de arriba: es lo que el maestro vio en la vista previa.
     ...formatoGuardadoAlDocumento(pdc.formato_salida),
@@ -109,7 +109,13 @@ function TarjetaAccion({ to, titulo, descripcion, icono, destacada = false, ...r
           destacada ? 'bg-white/20' : 'bg-primary/10 text-primary'
         }`}
       >
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.8}
+        >
           {icono}
         </svg>
       </span>
@@ -128,10 +134,17 @@ function TarjetaAccion({ to, titulo, descripcion, icono, destacada = false, ...r
 export default function Dashboard() {
   const { user, profile, identidad } = useAuth()
   const { pdcs, loading, fetchPDCs } = usePDC()
+  const abrirSiguientePDC = useAbrirSiguientePDC()
 
+  // Doce alcanzan para saber qué le toca: se mira sólo el trimestre más reciente.
   useEffect(() => {
-    fetchPDCs({ limit: 6, userId: user?.id })
+    fetchPDCs({ limit: 12, userId: user?.id })
   }, [fetchPDCs, user?.id])
+
+  // Lo primero que ve quien ya trabaja con la app: el PDC que le falta. Antes el
+  // Inicio mostraba las mismas cuatro tarjetas a quien llegaba por primera vez y
+  // a quien ya llevaba el trimestre a medias.
+  const toca = useMemo(() => proximoPDC(pdcs), [pdcs])
 
   const ilimitado = esIlimitado(profile)
   const creditos = creditosDe(profile)
@@ -172,10 +185,32 @@ export default function Dashboard() {
 
       {/* Cambio de cobro (2026-08-16): se descarta a mano y no vuelve. */}
       <AvisoGraciasFundador profile={profile} />
-          <AvisoCobroCreditos />
+      <AvisoCobroCreditos />
 
       {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
       {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
+
+      {toca && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-primary/30 bg-primary/5 p-4">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">Te toca</p>
+            <p className="text-base font-semibold text-slate-900">
+              PDC {toca.siguiente.datos.num_pdc} de {areasDePDC(toca.fila.pdcs[0]).join(', ')}
+            </p>
+            <p className="text-sm text-slate-500">
+              {toca.fila.grado} · {nombreTrimestre(toca.siguiente.datos.trimestre)} · con tus datos
+              y adaptaciones ya puestos
+            </p>
+          </div>
+          <Button
+            onClick={() =>
+              abrirSiguientePDC(toca.siguiente, { desde: 'inicio', nivel: toca.fila.nivel })
+            }
+          >
+            Crear PDC {toca.siguiente.datos.num_pdc} →
+          </Button>
+        </Card>
+      )}
 
       {/* Accesos rápidos a las herramientas */}
       <section>
@@ -212,10 +247,10 @@ export default function Dashboard() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-700">Últimos PDCs</h2>
+          <h2 className="text-sm font-semibold text-slate-700">Tus últimos PDC</h2>
           {pdcs.length > 0 && (
             <Link to="/historial" className="text-sm font-medium text-primary hover:underline">
-              Ver todo el historial →
+              Ver todos en Mis PDC →
             </Link>
           )}
         </div>
@@ -266,7 +301,7 @@ export default function Dashboard() {
           </Card>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {pdcs.map((pdc) => (
+            {pdcs.slice(0, 4).map((pdc) => (
               <PDCCard key={pdc.id} pdc={pdc} onDownload={descargarPDCGuardado} />
             ))}
           </div>
