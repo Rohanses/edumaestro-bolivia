@@ -6,6 +6,18 @@ import * as XLSX from "xlsx-js-style";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useAuth } from "../hooks/useAuth.js";
+import { usePDC } from "../hooks/usePDC.js";
+import { track } from "../lib/analytics.js";
+import {
+  agruparRangos,
+  expandirRango,
+  fechasDeClase,
+  fechasSinClase,
+  feriadosNacionales,
+  rangosOficiales,
+  rangosPorDefecto,
+} from "../lib/calendarioEscolar.js";
+import { agregarCurso, cursoDesdeTexto } from "../lib/listaPegada.js";
 import { useRecarga } from "../hooks/recargaContext.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { creditosDe, esIlimitado } from "../lib/planes.js";
@@ -44,9 +56,13 @@ const INITIAL_CONFIG = {
   director: "",
   maestro: "",
   area: "",
-  fechaInicial: "2026-02-02",
-  sesionesPorPeriodo: 18,
-  fechasExcluidas: "",
+  // Sólo lo que el maestro cambió de las fechas de cada periodo; lo demás sale
+  // de la RM (ver calendarioEscolar.js).
+  rangos: {},
+  diasClase: [],
+  horarioPorCurso: false,
+  sinClase: [],
+  feriadosQuitados: [],
 };
 
 const XLSX_COLORS = {
@@ -158,43 +174,6 @@ async function readInputFile(file) {
   throw new Error("Formato no compatible. Utiliza un archivo PDF o Markdown (.md).");
 }
 
-function parseExcludedDates(rawValue) {
-  return new Set(
-    rawValue
-      .split(/[\s,;]+/)
-      .map((item) => parseDateInput(item))
-      .filter(Boolean)
-      .map(toIsoDate),
-  );
-}
-
-function generateCalendar({ startDate, periods, sessions, weekdays, excludedDates }) {
-  const start = parseDateInput(startDate);
-  if (!start || !weekdays.length || sessions < 1) {
-    return Object.fromEntries(periods.map((period) => [period.id, []]));
-  }
-
-  const result = {};
-  let cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-  const excluded = parseExcludedDates(excludedDates);
-  const weekdaySet = new Set(weekdays);
-
-  for (const period of periods) {
-    const dates = [];
-    let guard = 0;
-    while (dates.length < sessions && guard < 730) {
-      const iso = toIsoDate(cursor);
-      if (weekdaySet.has(cursor.getDay()) && !excluded.has(iso)) {
-        dates.push(iso);
-      }
-      cursor.setDate(cursor.getDate() + 1);
-      guard += 1;
-    }
-    result[period.id] = dates;
-  }
-  return result;
-}
-
 function safeFileName(value) {
   return slug(value || "cuaderno-pedagogico") || "cuaderno-pedagogico";
 }
@@ -302,12 +281,15 @@ function addConfigurationSheet(workbook, config, selectedGroups, groupDays, cale
     ["CONFIGURACIÓN Y CALENDARIO DE CLASES", "", "", "", ""],
     ["Campo", "Valor", "", "", ""],
     ["Sistema", SYSTEM_OPTIONS.find((item) => item.value === config.sistema)?.label],
-    ["Fecha inicial", config.fechaInicial],
-    ["Sesiones por periodo", Number(config.sesionesPorPeriodo)],
-    ["Fechas excluidas", config.fechasExcluidas || "Ninguna"],
+    ...periods.map((period) => {
+      const r = config.rangosEfectivos?.[period.id] || {};
+      return [period.label, r.inicio ? `${formatDate(r.inicio)} al ${formatDate(r.fin)}` : pending("")];
+    }),
+    ["Fechas sin clase", `${config.totalSinClase || 0} (feriados nacionales y las agregadas)`],
     ["", "", "", "", ""],
-    ["Curso", "Días programados", ...periods.map((period) => period.label)],
+    ["Curso", "Días de clase", ...periods.map((period) => `Clases · ${period.label}`)],
   ];
+  const filaCursos = rows.length - 1;
   selectedGroups.forEach((group) => {
     rows.push([
       group.label,
@@ -317,10 +299,10 @@ function addConfigurationSheet(workbook, config, selectedGroups, groupDays, cale
   });
   const sheet = makeStyledSheet(rows, {
     titleRows: [0],
-    headerRows: [1, 7],
+    headerRows: [1, filaCursos],
     widths: [42, 24, ...periods.map(() => 18)],
     merges: [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }],
-    freeze: { xSplit: 0, ySplit: 8 },
+    freeze: { xSplit: 0, ySplit: filaCursos + 1 },
   });
   XLSX.utils.book_append_sheet(workbook, sheet, "CONFIGURACION");
 }
@@ -789,7 +771,6 @@ function exportPdf({ config, data, selectedGroups, groupDays, calendarMap, perio
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const institution = config.institucion || data.institution.name || "PENDIENTE DE VALIDACIÓN";
   const totalEst = selectedGroups.reduce((sum, group) => sum + group.students.length, 0);
-  const unidadPeriodo = periods[0].label.split(" ")[0].toLowerCase(); // "trimestre" | "semestre"
 
   // Orden estable por NIVEL (Inicial → Primaria → Secundaria → …) y luego por
   // grado/paralelo, para que los cursos de un mismo nivel queden contiguos y el
@@ -830,7 +811,12 @@ function exportPdf({ config, data, selectedGroups, groupDays, calendarMap, perio
   pdfHeader(
     doc,
     "CONFIGURACIÓN Y CALENDARIO DE CLASES",
-    `Fecha inicial ${config.fechaInicial} · ${config.sesionesPorPeriodo} sesiones por ${unidadPeriodo}`,
+    periods
+      .map((p) => {
+        const r = config.rangosEfectivos?.[p.id] || {};
+        return r.inicio ? `${p.label}: ${formatDate(r.inicio)} al ${formatDate(r.fin)}` : p.label;
+      })
+      .join(" · "),
   );
   autoTable(doc, {
     startY: 34,
@@ -1126,10 +1112,12 @@ export default function CuadernoPedagogico() {
 }
 
 function CuadernoEditor({ userId }) {
-  const { profile, refreshProfile } = useAuth();
+  const { profile, identidad, refreshProfile } = useAuth();
+  const { pdcs, fetchPDCs } = usePDC();
   const { toast } = useToast();
   const { abrirRecarga } = useRecarga();
   const ilimitado = esIlimitado(profile);
+  const esAdmin = profile?.rol === "admin";
 
   const storageKey = userId ? STORAGE_PREFIX + userId : null;
   // Lee el guardado del equipo una sola vez para sembrar el estado inicial.
@@ -1144,7 +1132,9 @@ function CuadernoEditor({ userId }) {
   const [yaExporto, setYaExporto] = useState(false);
 
   const [data, setData] = useState(guardado?.data ?? null);
-  const [config, setConfig] = useState(guardado?.config ?? INITIAL_CONFIG);
+  // Un guardado de antes del calendario por trimestres no trae sus campos: se
+  // completan con los de ahora en vez de romper.
+  const [config, setConfig] = useState({ ...INITIAL_CONFIG, ...(guardado?.config ?? {}) });
   const [selectedGroupIds, setSelectedGroupIds] = useState(guardado?.selectedGroupIds ?? []);
   const [groupDays, setGroupDays] = useState(guardado?.groupDays ?? {});
   const [calendarMode, setCalendarMode] = useState(guardado?.calendarMode ?? "automatico");
@@ -1154,6 +1144,40 @@ function CuadernoEditor({ userId }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  // Cómo se carga la lista: la nómina del SIE en PDF o pegada a mano.
+  const [modoLista, setModoLista] = useState("pdf");
+  const [pegado, setPegado] = useState({ nivel: "Secundaria", grado: "", paralelo: "", turno: "Mañana", texto: "" });
+  const [sinClaseDesde, setSinClaseDesde] = useState("");
+  const [sinClaseHasta, setSinClaseHasta] = useState("");
+
+  // Nadie exportó un cuaderno desde que se registran los cobros (24-08-2026) y
+  // no había forma de saber si lo abrían y dónde lo dejaban.
+  useEffect(() => {
+    track("cuaderno_abierto");
+  }, []);
+
+  // El último PDC trae el director y el área, que el perfil no guarda.
+  useEffect(() => {
+    if (userId) fetchPDCs({ limit: 1, userId });
+  }, [fetchPDCs, userId]);
+
+  // Prellenar con lo que la app ya sabe (sólo campos vacíos, sin pisar lo
+  // escrito). Ajuste de estado durante el render, sin efecto: el patrón de React
+  // para derivar de datos que llegan después.
+  const ultimoPdc = pdcs?.[0];
+  const fuentePrefill = `${identidad?.id ?? ""}|${ultimoPdc?.id ?? ""}`;
+  const [prefillDe, setPrefillDe] = useState(null);
+  if ((identidad || ultimoPdc) && prefillDe !== fuentePrefill) {
+    setPrefillDe(fuentePrefill);
+    setConfig((c) => ({
+      ...c,
+      institucion: c.institucion || identidad?.unidad_educativa || ultimoPdc?.unidad_educativa || "",
+      distrito: c.distrito || identidad?.distrito || ultimoPdc?.distrito || "",
+      maestro: c.maestro || identidad?.nombre_completo || ultimoPdc?.maestro || "",
+      director: c.director || ultimoPdc?.director || "",
+      area: c.area || ultimoPdc?.area || "",
+    }));
+  }
 
   // Sincroniza el guardado local (solo ESCRIBE al sistema externo; sin setState).
   useEffect(() => {
@@ -1187,20 +1211,43 @@ function CuadernoEditor({ userId }) {
     [data, selectedGroupIds],
   );
 
+  // ── Calendario por trimestres ──
+  const rangosDef = useMemo(() => rangosPorDefecto(config.sistema, config.gestion), [config.sistema, config.gestion]);
+  const rangos = useMemo(
+    () =>
+      Object.fromEntries(
+        periods.map((period) => [period.id, config.rangos?.[period.id] ?? rangosDef[period.id] ?? { inicio: "", fin: "" }]),
+      ),
+    [periods, config.rangos, rangosDef],
+  );
+  const feriados = useMemo(() => feriadosNacionales(config.gestion), [config.gestion]);
+  const sinClase = useMemo(
+    () => fechasSinClase({ gestion: config.gestion, quitados: config.feriadosQuitados, agregadas: config.sinClase }),
+    [config.gestion, config.feriadosQuitados, config.sinClase],
+  );
+  const diasPorCurso = useMemo(
+    () =>
+      Object.fromEntries(
+        (data?.groups || []).map((group) => [
+          group.id,
+          config.horarioPorCurso ? groupDays[group.id] || [] : config.diasClase,
+        ]),
+      ),
+    [data, config.horarioPorCurso, config.diasClase, groupDays],
+  );
 
   const automaticCalendar = useMemo(() => {
     const result = {};
     selectedGroups.forEach((group) => {
-      result[group.id] = generateCalendar({
-        startDate: config.fechaInicial,
-        periods,
-        sessions: Number(config.sesionesPorPeriodo),
-        weekdays: groupDays[group.id] || [],
-        excludedDates: config.fechasExcluidas,
-      });
+      result[group.id] = Object.fromEntries(
+        periods.map((period) => [
+          period.id,
+          fechasDeClase({ ...rangos[period.id], dias: diasPorCurso[group.id] || [], sinClase }),
+        ]),
+      );
     });
     return result;
-  }, [selectedGroups, config.fechaInicial, config.sesionesPorPeriodo, config.fechasExcluidas, periods, groupDays]);
+  }, [selectedGroups, periods, rangos, diasPorCurso, sinClase]);
 
   const calendarMap = useMemo(() => {
     if (calendarMode === "automatico") return automaticCalendar;
@@ -1231,13 +1278,18 @@ function CuadernoEditor({ userId }) {
     setConfig((current) => ({ ...current, [field]: value }));
   }
 
+  function nuevaListaCargada() {
+    setCuadernoPagado(false); // lista nueva = vuelve a cobrar al exportar
+    setYaExporto(false);
+  }
+
   async function handleFile(file) {
     if (!file) return;
     setBusy(true);
     setError("");
     setMessage("");
-    setCuadernoPagado(false); // lista nueva = vuelve a cobrar al exportar
-    setYaExporto(false);
+    nuevaListaCargada();
+    const origen = file.name.split(".").pop()?.toLowerCase() || "archivo";
     try {
       const lines = await readInputFile(file);
       const parsed = parseSieLines(lines, file.name);
@@ -1246,28 +1298,46 @@ function CuadernoEditor({ userId }) {
       setConfig((current) => ({
         ...current,
         sistema: detectedSystem,
-        institucion: current.institucion || parsed.institution.name,
-        codigo: current.codigo || parsed.institution.code,
+        // La nómina manda sobre el perfil: es el dato oficial de la unidad.
+        institucion: parsed.institution.name || current.institucion,
+        codigo: parsed.institution.code || current.codigo,
       }));
       const ids = parsed.groups.map((group) => group.id);
       setSelectedGroupIds(ids);
       setPreviewGroupId(ids[0] || "");
-      setGroupDays(
-        Object.fromEntries(
-          parsed.groups.map((group, index) => [group.id, [WEEKDAYS[index % 5].value]]),
-        ),
-      );
       setManualDates({});
       setMessage(
         parsed.students.length
           ? `Se detectaron ${parsed.students.length} estudiantes en ${parsed.groups.length} curso(s).`
-          : "El archivo fue leído, pero necesita revisión manual.",
+          : "El archivo fue leído, pero no encontramos estudiantes. Prueba pegando la lista.",
       );
+      track("cuaderno_lista_cargada", { origen, cursos: parsed.groups.length, estudiantes: parsed.students.length });
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "No se pudo procesar el archivo.");
+      track("cuaderno_lista_error", { origen });
     } finally {
       setBusy(false);
     }
+  }
+
+  function agregarListaPegada() {
+    const { grupo, descartadas } = cursoDesdeTexto(pegado.texto, pegado);
+    if (!grupo.students.length) {
+      setError("No encontramos nombres en lo que pegaste. Pon un estudiante por línea.");
+      return;
+    }
+    const nuevo = agregarCurso(data, grupo);
+    setData(nuevo);
+    nuevaListaCargada();
+    setSelectedGroupIds((ids) => [...new Set([...ids, grupo.id])]);
+    setPegado((p) => ({ ...p, texto: "", paralelo: "" }));
+    setError("");
+    setMessage(
+      `Se agregó ${grupo.label} con ${grupo.students.length} estudiante(s).` +
+        (descartadas ? ` ${descartadas} línea(s) no parecían un nombre y se omitieron.` : "") +
+        " Si tienes otro curso, pégalo también.",
+    );
+    track("cuaderno_lista_cargada", { origen: "pegada", cursos: nuevo.groups.length, estudiantes: grupo.students.length });
   }
 
   function toggleGroup(groupId) {
@@ -1278,34 +1348,43 @@ function CuadernoEditor({ userId }) {
     );
   }
 
-  function selectOnlySecondary() {
-    const secondaryIds = (data?.groups || [])
-      .filter((group) => levelCategory(group.level) === "secundaria")
-      .map((group) => group.id);
-    setSelectedGroupIds(secondaryIds);
-    setPreviewGroupId(secondaryIds[0] || "");
-  }
+  const alternarDia = (lista, day) => (lista.includes(day) ? lista.filter((d) => d !== day) : [...lista, day]);
 
   function toggleWeekday(groupId, day) {
-    setGroupDays((current) => {
-      const existing = current[groupId] || [];
+    setGroupDays((current) => ({ ...current, [groupId]: alternarDia(current[groupId] || [], day) }));
+  }
+
+  function cambiarRango(periodId, campo, valor) {
+    setConfig((current) => ({
+      ...current,
+      rangos: { ...current.rangos, [periodId]: { ...rangos[periodId], [campo]: valor } },
+    }));
+  }
+
+  function alternarFeriado(fecha) {
+    setConfig((current) => {
+      const quitados = current.feriadosQuitados || [];
       return {
         ...current,
-        [groupId]: existing.includes(day)
-          ? existing.filter((value) => value !== day)
-          : [...existing, day],
+        feriadosQuitados: quitados.includes(fecha) ? quitados.filter((f) => f !== fecha) : [...quitados, fecha],
       };
     });
   }
 
-  function applyFirstScheduleToAll() {
-    const first = selectedGroups[0];
-    if (!first) return;
-    const days = groupDays[first.id] || [];
-    setGroupDays((current) => ({
-      ...current,
-      ...Object.fromEntries(selectedGroups.map((group) => [group.id, [...days]])),
-    }));
+  function agregarSinClase() {
+    const fechas = expandirRango(sinClaseDesde, sinClaseHasta);
+    if (!fechas.length) {
+      toast("Elige la fecha (y, si es un periodo, hasta cuándo).", "error");
+      return;
+    }
+    setConfig((current) => ({ ...current, sinClase: [...new Set([...(current.sinClase || []), ...fechas])] }));
+    setSinClaseDesde("");
+    setSinClaseHasta("");
+  }
+
+  function quitarSinClase(desde, hasta) {
+    const fuera = new Set(expandirRango(desde, hasta));
+    setConfig((current) => ({ ...current, sinClase: (current.sinClase || []).filter((f) => !fuera.has(f)) }));
   }
 
   function copyAutomaticToManual() {
@@ -1321,18 +1400,18 @@ function CuadernoEditor({ userId }) {
 
   function validateBeforeExport() {
     if (!data) {
-      setError("Primero carga una lista SIE en PDF o Markdown.");
+      setError("Primero carga la lista de estudiantes.");
       return false;
     }
     if (!selectedGroups.length) {
-      setError("Selecciona al menos un curso.");
+      setError("Marca al menos un curso.");
       return false;
     }
     const withoutDates = selectedGroups.some((group) =>
       periods.some((period) => !(calendarMap[group.id]?.[period.id]?.length > 0)),
     );
     if (withoutDates) {
-      setError("Hay cursos o periodos sin fechas. Configura los días de clase o introduce fechas manuales.");
+      setError("Hay cursos o periodos sin clases. Elige qué días das clase y revisa las fechas de cada periodo (paso 2).");
       return false;
     }
     setError("");
@@ -1377,6 +1456,7 @@ function CuadernoEditor({ userId }) {
   function limpiarDatos() {
     setData(null);
     setConfig(INITIAL_CONFIG);
+    setPrefillDe(null);
     setSelectedGroupIds([]);
     setGroupDays({});
     setManualDates({});
@@ -1390,17 +1470,17 @@ function CuadernoEditor({ userId }) {
     toast("Datos borrados de la app", "info");
   }
 
-  async function handleExcelExport() {
-    if (!validateBeforeExport()) return;
-    if (!(await asegurarPago())) return;
-    exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods });
-    setYaExporto(true);
-  }
+  // Lo que necesitan los exportadores del calendario, ya resuelto.
+  const configParaExportar = { ...config, rangosEfectivos: rangos, totalSinClase: sinClase.size };
+  const totalEstudiantes = selectedGroups.reduce((sum, group) => sum + group.students.length, 0);
 
-  async function handlePdfExport() {
+  async function exportar(formato) {
     if (!validateBeforeExport()) return;
     if (!(await asegurarPago())) return;
-    exportPdf({ config, data, selectedGroups, groupDays, calendarMap, periods });
+    const args = { config: configParaExportar, data, selectedGroups, groupDays: diasPorCurso, calendarMap, periods };
+    if (formato === "excel") exportWorkbook(args);
+    else exportPdf(args);
+    track("cuaderno_exportado", { formato, cursos: selectedGroups.length, estudiantes: totalEstudiantes });
     setYaExporto(true);
   }
 
@@ -1413,13 +1493,28 @@ function CuadernoEditor({ userId }) {
     ["Área / materia", config.area],
   ].filter(([, value]) => !normalizeText(value));
 
+  const oficiales = rangosOficiales(config.sistema, config.gestion);
+  const primerCurso = selectedGroups[0];
+  const rangosSinClase = agruparRangos(config.sinClase || []);
+  const botonSecundario =
+    "rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary";
+  const chip = (activo) =>
+    activo
+      ? "rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-white"
+      : "rounded-full border border-slate-300 bg-card px-3 py-1.5 text-xs text-slate-700 hover:border-primary";
+
   return (
     <div className="flex w-full flex-col gap-5 text-slate-900">
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Generador de cuaderno pedagógico</h1>
-        <Link to="/seguimiento" className="mt-3 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white">Abrir seguimiento continuo: asistencia, evaluaciones e informes</Link>
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Cuaderno pedagógico</h1>
+        {/* El seguimiento educativo está cerrado a administración: el enlace
+            también (ver seguimientoSoloAdmin.test.js). */}
+        {esAdmin ? (
+          <Link to="/seguimiento" className="mt-3 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white">Abrir seguimiento continuo: asistencia, evaluaciones e informes</Link>
+        ) : null}
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          Carga una lista SIE en PDF o Markdown, revisa los cursos y completa únicamente los datos que el archivo no contiene.
+          En tres pasos: tu lista de estudiantes, los días que das clase y la descarga en Excel y PDF,
+          con asistencia por fecha real y evaluación de cada trimestre.
         </p>
         <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-500">
           <span aria-hidden="true">🔒</span>
@@ -1431,30 +1526,101 @@ function CuadernoEditor({ userId }) {
         </p>
       </div>
 
-      <Section
-        title="1. Cargar lista de estudiantes"
-        description="El procesamiento ocurre en el navegador. Los PDF escaneados sin texto necesitan OCR antes de cargarse."
-      >
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center transition hover:border-primary">
-          <span className="rounded-full bg-primary p-3 text-white"><UploadIcon /></span>
-          <span className="font-medium">{busy ? "Procesando archivo..." : "Seleccionar PDF o archivo Markdown"}</span>
-          <span className="text-xs text-slate-500">Formatos admitidos: .pdf y .md</span>
-          <input
-            type="file"
-            accept=".pdf,.md,.markdown,application/pdf,text/markdown,text/plain"
-            disabled={busy}
-            onChange={(event) => handleFile(event.target.files?.[0])}
-            className="sr-only"
-          />
-        </label>
+      <Section title="Paso 1 · Tu lista de estudiantes" description="Sube la nómina del SIE o pega la lista que ya tienes.">
+        <div className="mb-4 grid grid-cols-2 gap-2" role="group" aria-label="Cómo cargar la lista">
+          {[
+            ["pdf", "📄 Subir nómina del SIE"],
+            ["pegar", "📋 Pegar o escribir la lista"],
+          ].map(([valor, etiqueta]) => (
+            <button
+              key={valor}
+              type="button"
+              aria-pressed={modoLista === valor}
+              onClick={() => setModoLista(valor)}
+              className={
+                modoLista === valor
+                  ? "rounded-lg border-2 border-primary bg-primary/5 px-3 py-2 text-sm font-semibold text-primary"
+                  : "rounded-lg border-2 border-slate-200 bg-card px-3 py-2 text-sm font-medium text-slate-600 hover:border-primary/50"
+              }
+            >
+              {etiqueta}
+            </button>
+          ))}
+        </div>
+
+        {modoLista === "pdf" ? (
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center transition hover:border-primary">
+            <span className="rounded-full bg-primary p-3 text-white"><UploadIcon /></span>
+            <span className="font-medium">{busy ? "Procesando archivo..." : "Seleccionar el PDF de la nómina"}</span>
+            <span className="text-xs text-slate-500">
+              La lista «Estudiantes inscritos» del SIE, con texto seleccionable (.pdf o .md).
+            </span>
+            <input
+              type="file"
+              accept=".pdf,.md,.markdown,application/pdf,text/markdown,text/plain"
+              disabled={busy}
+              onChange={(event) => handleFile(event.target.files?.[0])}
+              className="sr-only"
+            />
+          </label>
+        ) : (
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-4">
+              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
+                <span className="font-medium">Nivel</span>
+                <select
+                  value={pegado.nivel}
+                  onChange={(event) => setPegado((p) => ({ ...p, nivel: event.target.value }))}
+                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
+                >
+                  {["Inicial", "Primaria", "Secundaria", "Educación Alternativa", "Educación Especial"].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <Field label="Año / grado" value={pegado.grado} onChange={(value) => setPegado((p) => ({ ...p, grado: value }))} placeholder="Ej. 3" />
+              <Field label="Paralelo" value={pegado.paralelo} onChange={(value) => setPegado((p) => ({ ...p, paralelo: value }))} placeholder="Ej. A" />
+              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
+                <span className="font-medium">Turno</span>
+                <select
+                  value={pegado.turno}
+                  onChange={(event) => setPegado((p) => ({ ...p, turno: event.target.value }))}
+                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
+                >
+                  {["Mañana", "Tarde", "Noche"].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label className="flex flex-col gap-1.5 text-sm text-slate-700">
+              <span className="font-medium">Estudiantes (uno por línea)</span>
+              <textarea
+                rows={8}
+                value={pegado.texto}
+                onChange={(event) => setPegado((p) => ({ ...p, texto: event.target.value }))}
+                placeholder={"Mamani Quispe Juan Carlos\nChoque Flores Ana María\n…\n\nPuedes pegar las columnas de un Excel: el N°, el RUDE y el carnet se reconocen solos."}
+                className="resize-y rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={agregarListaPegada}
+              disabled={!pegado.texto.trim()}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
+            >
+              Agregar este curso
+            </button>
+          </div>
+        )}
 
         {message ? (
-          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800">
+          <div className="mt-4 rounded-lg border border-success/40 bg-success/5 px-3 py-2 text-sm text-slate-800">
             {message}
           </div>
         ) : null}
         {error ? (
-          <div role="alert" className="mt-4 rounded-lg border border-slate-400 bg-slate-100 px-3 py-2 text-sm font-medium text-slate-900">
+          <div role="alert" className="mt-4 rounded-lg border border-danger/40 bg-danger/5 px-3 py-2 text-sm font-medium text-danger">
             {error}
           </div>
         ) : null}
@@ -1463,7 +1629,7 @@ function CuadernoEditor({ userId }) {
             {data.warnings.map((warning) => <li key={warning}>{warning}</li>)}
           </ul>
         ) : null}
-        {data?.estructura?.length ? (
+        {modoLista === "pdf" && data?.estructura?.length ? (
           <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
             <summary className="cursor-pointer font-medium text-slate-700">
               🔎 Texto detectado (sin datos de estudiantes) — {data.groups.length} curso(s)
@@ -1477,76 +1643,21 @@ function CuadernoEditor({ userId }) {
             </pre>
           </details>
         ) : null}
-      </Section>
 
-      {data ? (
-        <>
-          <section className="rounded-xl border border-slate-200 bg-card p-4 shadow-sm sm:p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={guardarEnEquipo}
-                  onChange={(event) => setGuardarEnEquipo(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-primary"
-                />
-                <span>
-                  <span className="font-medium">Guardar esta lista en este equipo</span>
-                  <span className="mt-0.5 block text-xs text-slate-500">
-                    {guardarEnEquipo
-                      ? "Guardada solo en este navegador y atada a tu cuenta. No la uses en computadoras compartidas."
-                      : "Apagado: los datos se borran al exportar y cerrar. Actívalo solo en tu equipo personal."}
-                  </span>
-                </span>
-              </label>
-              <button
-                type="button"
-                onClick={limpiarDatos}
-                className="shrink-0 rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:border-danger hover:text-danger"
-              >
-                Borrar datos ahora
-              </button>
-            </div>
-          </section>
-
-          <Section title="2. Datos generales" description="Los campos vacíos se exportan como PENDIENTE DE VALIDACIÓN.">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="Gestión" value={config.gestion} onChange={(value) => updateConfig("gestion", value)} />
-              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
-                <span className="font-medium">Sistema educativo</span>
-                <select
-                  value={config.sistema}
-                  onChange={(event) => updateConfig("sistema", event.target.value)}
-                  className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-                >
-                  {SYSTEM_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
-              </label>
-              <Field label="Distrito educativo" value={config.distrito} onChange={(value) => updateConfig("distrito", value)} placeholder="Pendiente si no está en el PDF" />
-              <Field label="Unidad educativa / CEA" value={config.institucion} onChange={(value) => updateConfig("institucion", value)} />
-              <Field label="Código SIE" value={config.codigo} onChange={(value) => updateConfig("codigo", value)} />
-              <Field label="Director/a" value={config.director} onChange={(value) => updateConfig("director", value)} />
-              <Field label="Maestro/a" value={config.maestro} onChange={(value) => updateConfig("maestro", value)} />
-              <Field label="Área / materia" value={config.area} onChange={(value) => updateConfig("area", value)} placeholder="Ej. Educación Musical" />
-            </div>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
-              <span className="rounded-full border border-slate-200 px-3 py-1">Archivo: {data.fileName}</span>
-              <span className="rounded-full border border-slate-200 px-3 py-1">Cursos: {data.groups.length}</span>
-              <span className="rounded-full border border-slate-200 px-3 py-1">Estudiantes: {data.students.length}</span>
-            </div>
-          </Section>
-
-          <Section title="3. Seleccionar cursos" description="Solo los cursos marcados formarán parte del cuaderno exportado.">
-            <div className="mb-3 flex flex-wrap gap-2">
-              <button type="button" onClick={() => setSelectedGroupIds(data.groups.map((group) => group.id))} className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90">
-                Seleccionar todos
-              </button>
-              <button type="button" onClick={selectOnlySecondary} className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary">
-                Solo secundaria
-              </button>
-              <button type="button" onClick={() => setSelectedGroupIds([])} className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary">
-                Limpiar selección
-              </button>
+        {data ? (
+          <div className="mt-5 border-t border-slate-200 pt-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-slate-800">
+                Cursos del cuaderno ({selectedGroups.length} de {data.groups.length})
+              </p>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setSelectedGroupIds(data.groups.map((group) => group.id))} className={botonSecundario}>
+                  Todos
+                </button>
+                <button type="button" onClick={() => setSelectedGroupIds([])} className={botonSecundario}>
+                  Ninguno
+                </button>
+              </div>
             </div>
             <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
               {data.groups.map((group) => (
@@ -1559,49 +1670,164 @@ function CuadernoEditor({ userId }) {
                 </label>
               ))}
             </div>
-          </Section>
 
-          <Section title="4. Calendario de clases" description="Las fechas de asistencia se calculan por curso. No se utilizan etiquetas S01, S02, etc.">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Field label="Fecha inicial" type="date" value={config.fechaInicial} onChange={(value) => updateConfig("fechaInicial", value)} />
-              <Field label="Sesiones por periodo" type="number" min="1" max="100" value={config.sesionesPorPeriodo} onChange={(value) => updateConfig("sesionesPorPeriodo", value)} />
-              <div className="sm:col-span-2">
-                <Field label="Fechas excluidas" value={config.fechasExcluidas} onChange={(value) => updateConfig("fechasExcluidas", value)} placeholder="YYYY-MM-DD, separadas por coma" />
-              </div>
+            <div className="mt-4 flex flex-col gap-3 rounded-lg bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={guardarEnEquipo}
+                  onChange={(event) => setGuardarEnEquipo(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-primary"
+                />
+                <span>
+                  <span className="font-medium">Guardar esta lista en este equipo</span>
+                  <span className="mt-0.5 block text-xs text-slate-500">
+                    {guardarEnEquipo
+                      ? "Guardada solo en este navegador y atada a tu cuenta. No la uses en computadoras compartidas."
+                      : "Apagado: los datos se borran al cerrar. Actívalo solo en tu equipo personal."}
+                  </span>
+                </span>
+              </label>
+              <button
+                type="button"
+                onClick={limpiarDatos}
+                className="shrink-0 rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:border-danger hover:text-danger"
+              >
+                Borrar datos ahora
+              </button>
             </div>
+          </div>
+        ) : null}
+      </Section>
 
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" onClick={() => setCalendarMode("automatico")} className={calendarMode === "automatico" ? "rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white" : "rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-medium text-slate-700"}>
-                Calendario automático
-              </button>
-              <button type="button" onClick={copyAutomaticToManual} className={calendarMode === "manual" ? "rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white" : "rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-medium text-slate-700"}>
-                Editar fechas manualmente
-              </button>
-              <button type="button" onClick={applyFirstScheduleToAll} className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary">
-                Aplicar primer horario a todos
-              </button>
-            </div>
-
+      {data ? (
+        <>
+          <Section title="Paso 2 · Días de clase" description="Con los días que das clase, la app pone las fechas reales de asistencia de cada trimestre.">
             {calendarMode === "automatico" ? (
-              <div className="mt-4 space-y-3">
-                {selectedGroups.map((group) => (
-                  <div key={group.id} className="rounded-lg border border-slate-200 p-3">
-                    <p className="mb-2 text-sm font-medium">{group.label}</p>
+              <div className="space-y-5">
+                <div>
+                  <p className="mb-2 text-sm font-medium text-slate-700">¿Qué días das clase?</p>
+                  {!config.horarioPorCurso ? (
                     <div className="flex flex-wrap gap-2">
-                      {WEEKDAYS.map((day) => {
-                        const active = (groupDays[group.id] || []).includes(day.value);
-                        return (
-                          <button key={day.value} type="button" onClick={() => toggleWeekday(group.id, day.value)} className={active ? "rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-white" : "rounded-full border border-slate-300 bg-card px-3 py-1.5 text-xs text-slate-700"}>
-                            {day.short}
-                          </button>
-                        );
-                      })}
+                      {WEEKDAYS.map((day) => (
+                        <button
+                          key={day.value}
+                          type="button"
+                          aria-pressed={config.diasClase.includes(day.value)}
+                          onClick={() => updateConfig("diasClase", alternarDia(config.diasClase, day.value))}
+                          className={chip(config.diasClase.includes(day.value))}
+                        >
+                          {day.label}
+                        </button>
+                      ))}
                     </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {selectedGroups.map((group) => (
+                        <div key={group.id} className="rounded-lg border border-slate-200 p-3">
+                          <p className="mb-2 text-sm font-medium">{group.label}</p>
+                          <div className="flex flex-wrap gap-2">
+                            {WEEKDAYS.map((day) => {
+                              const active = (groupDays[group.id] || []).includes(day.value);
+                              return (
+                                <button key={day.value} type="button" aria-pressed={active} onClick={() => toggleWeekday(group.id, day.value)} className={chip(active)}>
+                                  {day.short}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+                    <input
+                      type="checkbox"
+                      checked={config.horarioPorCurso}
+                      onChange={(event) => updateConfig("horarioPorCurso", event.target.checked)}
+                      className="h-4 w-4 accent-primary"
+                    />
+                    Cada curso tiene días distintos
+                  </label>
+                </div>
+
+                <div>
+                  <p className="text-sm font-medium text-slate-700">Fechas de cada {config.sistema === "epja" ? "semestre" : "trimestre"}</p>
+                  <p className="mb-2 text-xs text-slate-500">
+                    {oficiales
+                      ? "Según la RM 0001/2026. Cámbialas si tu unidad educativa tiene otro calendario."
+                      : config.sistema === "epja"
+                        ? "Pon las fechas del calendario de tu CEA."
+                        : "Revisa las fechas con la resolución de calendario de esta gestión."}
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {periods.map((period) => {
+                      const clases = primerCurso ? automaticCalendar[primerCurso.id]?.[period.id]?.length ?? 0 : 0;
+                      return (
+                        <div key={period.id} className="rounded-lg border border-slate-200 p-3">
+                          <p className="text-sm font-semibold text-slate-800">{period.label}</p>
+                          <div className="mt-2 grid grid-cols-2 gap-2">
+                            <Field label="Desde" type="date" value={rangos[period.id]?.inicio || ""} onChange={(value) => cambiarRango(period.id, "inicio", value)} />
+                            <Field label="Hasta" type="date" value={rangos[period.id]?.fin || ""} onChange={(value) => cambiarRango(period.id, "fin", value)} />
+                          </div>
+                          <p className={`mt-2 text-xs ${clases ? "text-slate-600" : "text-amber-700"}`}>
+                            {clases ? `${clases} clases${config.horarioPorCurso && primerCurso ? ` en ${primerCurso.label}` : ""}` : "Sin clases: elige los días de arriba"}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
+                </div>
+
+                <div>
+                  <p className="text-sm font-medium text-slate-700">Fechas sin clase</p>
+                  <p className="mb-2 text-xs text-slate-500">
+                    Los feriados nacionales ya están descontados; toca uno si en tu unidad sí hay clases.
+                    Agrega el descanso pedagógico y los feriados de tu departamento.
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {feriados.map((f) => {
+                      const quitado = (config.feriadosQuitados || []).includes(f.fecha);
+                      return (
+                        <button
+                          key={f.fecha}
+                          type="button"
+                          aria-pressed={!quitado}
+                          onClick={() => alternarFeriado(f.fecha)}
+                          title={quitado ? "Hay clases ese día: toca para descontarlo" : "Toca si en tu unidad sí hay clases"}
+                          className={`rounded-lg border px-2 py-1 text-[11px] ${quitado ? "border-slate-200 text-slate-400 line-through" : "border-amber-300 bg-amber-50 text-amber-800"}`}
+                        >
+                          {formatDate(f.fecha)} · {f.nombre}
+                        </button>
+                      );
+                    })}
+                    {rangosSinClase.map((r) => (
+                      <span key={r.desde} className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/5 px-2 py-1 text-[11px] text-primary">
+                        {r.desde === r.hasta ? formatDate(r.desde) : `${formatDate(r.desde)} al ${formatDate(r.hasta)}`}
+                        <button type="button" onClick={() => quitarSinClase(r.desde, r.hasta)} aria-label="Quitar" className="font-bold hover:text-danger">
+                          ✕
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-end gap-2">
+                    <Field label="Sin clase el" type="date" value={sinClaseDesde} onChange={setSinClaseDesde} />
+                    <Field label="Hasta (si son varios días)" type="date" value={sinClaseHasta} onChange={setSinClaseHasta} />
+                    <button type="button" onClick={agregarSinClase} className={botonSecundario}>
+                      Agregar
+                    </button>
+                  </div>
+                </div>
+
+                <button type="button" onClick={copyAutomaticToManual} className="text-xs font-medium text-primary hover:underline">
+                  Prefiero escribir las fechas una por una
+                </button>
               </div>
             ) : (
-              <div className="mt-4 space-y-4">
+              <div className="space-y-4">
+                <button type="button" onClick={() => setCalendarMode("automatico")} className={botonSecundario}>
+                  ← Volver al calendario automático
+                </button>
                 {selectedGroups.map((group) => (
                   <div key={group.id} className="rounded-lg border border-slate-200 p-3">
                     <p className="mb-3 text-sm font-medium">{group.label}</p>
@@ -1628,73 +1854,94 @@ function CuadernoEditor({ userId }) {
             )}
           </Section>
 
-          <Section title="5. Vista previa" description="Comprueba las fechas y estudiantes antes de exportar.">
-            <div className="mb-4 grid gap-3 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium text-slate-700">Curso</span>
-                <select value={previewGroup?.id || ""} onChange={(event) => setPreviewGroupId(event.target.value)} className="rounded-lg border border-slate-300 bg-card px-3 py-2">
-                  {selectedGroups.map((group) => <option key={group.id} value={group.id}>{group.label}</option>)}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium text-slate-700">Periodo</span>
-                <select value={previewPeriodEfectivo} onChange={(event) => setPreviewPeriodId(event.target.value)} className="rounded-lg border border-slate-300 bg-card px-3 py-2">
-                  {periods.map((period) => <option key={period.id} value={period.id}>{period.label}</option>)}
-                </select>
-              </label>
-            </div>
+          <Section title="Paso 3 · Descargar" description="Excel editable y PDF listo para imprimir.">
+            <details open={missingFields.length > 0} className="mb-4 rounded-lg border border-slate-200 p-3">
+              <summary className="cursor-pointer text-sm font-medium text-slate-800">
+                Datos del cuaderno{" "}
+                <span className={missingFields.length ? "text-amber-700" : "text-success"}>
+                  {missingFields.length ? `· ${missingFields.length} por completar` : "· completos"}
+                </span>
+              </summary>
+              <p className="mt-2 text-xs text-slate-500">
+                Tomamos lo que ya sabemos de tu perfil y de tu último PDC. Lo que quede vacío sale como PENDIENTE DE VALIDACIÓN.
+              </p>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Gestión" value={config.gestion} onChange={(value) => updateConfig("gestion", value)} />
+                <label className="flex flex-col gap-1.5 text-sm text-slate-700">
+                  <span className="font-medium">Sistema educativo</span>
+                  <select
+                    value={config.sistema}
+                    onChange={(event) => updateConfig("sistema", event.target.value)}
+                    className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    {SYSTEM_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                </label>
+                <Field label="Distrito educativo" value={config.distrito} onChange={(value) => updateConfig("distrito", value)} />
+                <Field label="Unidad educativa / CEA" value={config.institucion} onChange={(value) => updateConfig("institucion", value)} />
+                <Field label="Código SIE" value={config.codigo} onChange={(value) => updateConfig("codigo", value)} />
+                <Field label="Director/a" value={config.director} onChange={(value) => updateConfig("director", value)} />
+                <Field label="Maestro/a" value={config.maestro} onChange={(value) => updateConfig("maestro", value)} />
+                <Field label="Área / materia" value={config.area} onChange={(value) => updateConfig("area", value)} placeholder="Ej. Educación Musical" />
+              </div>
+            </details>
 
-            {previewGroup ? (
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
-                <table className="min-w-full border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-[#0f172a] text-white">
-                      <th className="whitespace-nowrap border-r border-white/15 px-2 py-2 text-left">N°</th>
-                      <th className="whitespace-nowrap border-r border-white/15 px-2 py-2 text-left">RUDE</th>
-                      <th className="min-w-56 border-r border-white/15 px-2 py-2 text-left">Apellidos y nombres</th>
-                      {previewDates.map((date) => <th key={date} className="whitespace-nowrap border-r border-white/15 px-2 py-2 text-center">{formatDate(date)}</th>)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {previewGroup.students.map((student, index) => (
-                      <tr key={student.rude} className="border-t border-slate-200">
-                        <td className="px-2 py-2">{index + 1}</td>
-                        <td className="whitespace-nowrap px-2 py-2 font-mono">{student.rude}</td>
-                        <td className="px-2 py-2">{student.name}</td>
-                        {previewDates.map((date) => <td key={date} className="min-w-12 border-l border-slate-200 px-2 py-2" />)}
+            <details className="mb-4 rounded-lg border border-slate-200 p-3">
+              <summary className="cursor-pointer text-sm font-medium text-slate-800">Ver la asistencia de un curso antes de descargar</summary>
+              <div className="my-3 grid gap-3 sm:grid-cols-2">
+                <label className="flex flex-col gap-1.5 text-sm">
+                  <span className="font-medium text-slate-700">Curso</span>
+                  <select value={previewGroup?.id || ""} onChange={(event) => setPreviewGroupId(event.target.value)} className="rounded-lg border border-slate-300 bg-card px-3 py-2">
+                    {selectedGroups.map((group) => <option key={group.id} value={group.id}>{group.label}</option>)}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1.5 text-sm">
+                  <span className="font-medium text-slate-700">Periodo</span>
+                  <select value={previewPeriodEfectivo} onChange={(event) => setPreviewPeriodId(event.target.value)} className="rounded-lg border border-slate-300 bg-card px-3 py-2">
+                    {periods.map((period) => <option key={period.id} value={period.id}>{period.label}</option>)}
+                  </select>
+                </label>
+              </div>
+              {previewGroup ? (
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="min-w-full border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-[#0f172a] text-white">
+                        <th className="whitespace-nowrap border-r border-white/15 px-2 py-2 text-left">N°</th>
+                        <th className="min-w-56 border-r border-white/15 px-2 py-2 text-left">Apellidos y nombres</th>
+                        {previewDates.map((date) => <th key={date} className="whitespace-nowrap border-r border-white/15 px-2 py-2 text-center">{formatDate(date)}</th>)}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="rounded-lg border border-slate-200 p-4 text-sm text-slate-600">Selecciona al menos un curso.</p>
-            )}
-          </Section>
+                    </thead>
+                    <tbody>
+                      {previewGroup.students.map((student, index) => (
+                        <tr key={`${student.rude}-${index}`} className="border-t border-slate-200">
+                          <td className="px-2 py-2">{index + 1}</td>
+                          <td className="px-2 py-2">{student.name}</td>
+                          {previewDates.map((date) => <td key={date} className="min-w-12 border-l border-slate-200 px-2 py-2" />)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="rounded-lg border border-slate-200 p-4 text-sm text-slate-600">Marca al menos un curso.</p>
+              )}
+            </details>
 
-          <Section title="6. Exportar cuaderno" description="Excel editable y PDF listo para imprimir o archivar.">
-            <div className="mb-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-slate-200 p-3">
-                <p className="text-xs text-slate-500">Cursos seleccionados</p>
-                <p className="mt-1 text-xl font-semibold">{selectedGroups.length}</p>
-              </div>
-              <div className="rounded-lg border border-slate-200 p-3">
-                <p className="text-xs text-slate-500">Estudiantes</p>
-                <p className="mt-1 text-xl font-semibold">{selectedGroups.reduce((sum, group) => sum + group.students.length, 0)}</p>
-              </div>
-              <div className="rounded-lg border border-slate-200 p-3">
-                <p className="text-xs text-slate-500">Datos pendientes</p>
-                <p className="mt-1 text-xl font-semibold">{missingFields.length}</p>
-              </div>
-            </div>
+            <p className="mb-3 text-sm text-slate-700">
+              {selectedGroups.length} curso(s) · {totalEstudiantes} estudiante(s)
+            </p>
             <div className="flex flex-wrap gap-3">
-              <button type="button" onClick={handleExcelExport} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 disabled:opacity-60">
+              <button type="button" onClick={() => exportar("excel")} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 disabled:opacity-60">
                 <DocumentIcon /> Descargar Excel
               </button>
-              <button type="button" onClick={handlePdfExport} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
+              <button type="button" onClick={() => exportar("pdf")} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
                 <DocumentIcon /> Descargar PDF
               </button>
             </div>
+            {error ? (
+              <p role="alert" className="mt-3 text-sm font-medium text-danger">{error}</p>
+            ) : null}
             <p className="mt-3 text-xs text-slate-500">
               {ilimitado
                 ? "Tu plan es ilimitado: exportar no consume créditos."
