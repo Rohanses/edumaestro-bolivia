@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
+import { botonArmar, esperarPlanArmado, irAlEditor } from './editor.js'
 
 // ── Inicial: lo que se descarga DEL HISTORIAL es el documento globalizado ──
 //
@@ -28,7 +29,7 @@ test('el PDC de Inicial baja del historial en formato globalizado', async ({ pag
   await page.getByRole('button', { name: 'Inicial', exact: true }).click()
   // Un solo campo: la regla del globalizado da 4 semanas con sus temas.
   await page.getByRole('button', { name: /Comunidad y Sociedad/ }).click()
-  await page.getByRole('button', { name: 'Continuar al editor' }).click()
+  await irAlEditor(page)
 
   await page.getByRole('button', { name: 'Elegir temas', exact: true }).first().click()
   const dialogo = page.getByRole('dialog')
@@ -37,12 +38,10 @@ test('el PDC de Inicial baja del historial en formato globalizado', async ({ pag
   await temas.nth(0).click()
   await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
-  await page.getByRole('button', { name: /Armar mi plan|Volver a armar el plan/ }).click()
-  await expect(page.getByRole('button', { name: /Semana 1.*Completa/ })).toBeVisible({
-    timeout: 30_000,
-  })
+  await botonArmar(page).click()
+  await esperarPlanArmado(page)
 
-  await page.getByRole('button', { name: /Guardar en historial/ }).click()
+  await page.getByRole('button', { name: /guardar en historial/i }).click()
   // Guardar gasta créditos y pregunta antes.
   await page.getByRole('dialog').getByRole('button', { name: /Sí, guardar/ }).click()
   await expect(page).toHaveURL(/\/historial/, { timeout: 30_000 })

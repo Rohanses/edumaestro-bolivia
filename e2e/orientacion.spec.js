@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
+import { botonArmar, esperarPlanArmado, irAlEditor } from './editor.js'
 
 // ── La hoja horizontal ────────────────────────────────────────────────────────
 //
@@ -34,17 +35,15 @@ test('el PDC se puede descargar con la hoja horizontal', async ({ page }) => {
   await page.goto('/nuevo-pdc')
   await page.getByRole('button', { name: 'Secundaria', exact: true }).click()
   await page.getByRole('combobox').selectOption('Matemática')
-  await page.getByRole('button', { name: 'Continuar al editor' }).click()
+  await irAlEditor(page)
   await page.getByRole('button', { name: 'Elegir temas', exact: true }).first().click()
   const selector = page.getByRole('dialog')
   const temas = selector.locator('button:has(h4)')
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
   await temas.nth(0).click()
   await selector.getByRole('button', { name: 'Listo', exact: true }).click()
-  await page.getByRole('button', { name: /Armar mi plan|Volver a armar el plan/ }).click()
-  await expect(page.getByRole('button', { name: /Semana 1.*Completa/ })).toBeVisible({
-    timeout: 30_000,
-  })
+  await botonArmar(page).click()
+  await esperarPlanArmado(page)
 
   // ── Se elige en la vista previa, que es donde se ve girar la hoja ──
   await page.getByRole('button', { name: /Vista previa/ }).click()

@@ -1,18 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import Card from './ui/Card.jsx'
 import Input from './ui/Input.jsx'
 import Select from './ui/Select.jsx'
 import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
 import { temasDeAdaptacion, alternarTemaAdaptado } from '../lib/adaptacionesTemas.js'
-import {
-  fundir,
-  alternarPlantilla,
-  plantillaMarcada,
-  plantillaElegida,
-} from '../lib/adaptacionesPlantillas.js'
+import { fundir, alternarPlantilla, plantillaMarcada } from '../lib/adaptacionesPlantillas.js'
 
 /**
- * Sección plegable para llenar las adaptaciones curriculares del PDC.
+ * Las adaptaciones curriculares del PDC (ver el componente, más abajo).
  * Es a nivel de PDC (una sola sección para todo el plan), igual que el
  * documento oficial SEP. Si se deja vacía, el documento sale como antes.
  *
@@ -97,43 +92,70 @@ const TEXTAREA_CLS =
   'focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
 
 
+/**
+ * Todos los temas del plan, en su orden, en el formato en que se guardan (una
+ * línea por tema, ver `adaptacionesTemas.js`).
+ */
+const todosLosTemas = (contenidosDelPlan) =>
+  contenidosDelPlan
+    .map((c) => c?.titulo)
+    .filter(Boolean)
+    .join('\n')
+
+/**
+ * Las adaptaciones curriculares del PDC.
+ *
+ * POR QUÉ ASÍ. De 822 PDC de un mes, 97 llevaban adaptaciones, pero sólo 30
+ * llenaban la barrera y 11 dejaban a un estudiante sin la necesidad elegida: el
+ * formulario pedía nueve campos por estudiante y se abandonaba a medias. Ahora
+ * el recorrido corto es UNA decisión —la necesidad— y todo lo demás se llena
+ * solo desde el banco oficial; los nueve campos siguen ahí, en «Ver y editar
+ * detalles», y llegan al documento igual que antes.
+ */
 export default function AdaptacionesCurriculares({ valor, onChange, contenidosDelPlan = [] }) {
-  const [abierto, setAbierto] = useState(false)
   const [banco, setBanco] = useState([])
+  const [verGeneral, setVerGeneral] = useState(false)
+  // Qué estudiantes tienen los detalles abiertos (por índice).
+  const [detallesAbiertos, setDetallesAbiertos] = useState({})
   const v = valor ?? adaptacionesVacias()
   const general = v.general ?? ''
   const significativas = v.significativas ?? []
 
-  // Cargar el banco la primera vez que se abre la sección (lazy).
+  // El banco se pide al montar: la sección ya no está plegada y elegir la
+  // necesidad tiene que poder autocompletar en el acto.
   useEffect(() => {
-    if (!abierto || banco.length > 0) return
     let activo = true
     fetchAdaptaciones()
       .then((rows) => {
-        if (activo) setBanco(rows)
+        if (activo) setBanco(rows ?? [])
       })
       .catch((e) => console.warn('No se pudo cargar el banco de adaptaciones:', e?.message))
     return () => {
       activo = false
     }
-  }, [abierto, banco.length])
+  }, [])
 
   const plantillasGenerales = banco.filter((a) => a.ambito === 'general')
+  const mostrarGeneral = verGeneral || general.trim().length > 0
 
   const setGeneral = (texto) => onChange({ ...v, general: texto })
   const setSignificativas = (lista) => onChange({ ...v, significativas: lista })
-  // Al agregar un estudiante, si el plan tiene un único tema lo prefijamos: el
-  // estudiante avanza el MISMO tema que el resto.
+
   const agregar = () => {
-    const base = estudianteVacio()
-    if (contenidosDelPlan.length === 1) base.contenido = contenidosDelPlan[0].titulo
-    setSignificativas([...significativas, base])
+    setSignificativas([...significativas, estudianteVacio()])
   }
-  const quitar = (i) => setSignificativas(significativas.filter((_, idx) => idx !== i))
+  const quitar = (i) => {
+    setSignificativas(significativas.filter((_, idx) => idx !== i))
+    setDetallesAbiertos({})
+  }
   const actualizar = (i, parcial) =>
     setSignificativas(significativas.map((e, idx) => (idx === i ? { ...e, ...parcial } : e)))
+  const alternarDetalles = (i) => setDetallesAbiertos((d) => ({ ...d, [i]: !d[i] }))
 
-  // Aplica una sugerencia del banco a un estudiante (funde con lo ya escrito).
+  const sugerenciasDe = (tipo) =>
+    banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === tipo)
+
+  // Suma una sugerencia del banco a lo ya escrito.
   const aplicarSugerencia = (i, sug) => {
     const e = significativas[i]
     actualizar(i, {
@@ -144,12 +166,12 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
     })
   }
 
-  // Funde TODAS las sugerencias dadas sobre el texto base de cada campo.
+  // Funde TODAS las sugerencias dadas sobre el texto base de cada campo. La
+  // barrera y el indicador viajan con la sugerencia: son la mitad que convierte
+  // «más tiempo» en una adaptación que se puede comprobar.
   const fundirSugerencias = (sugs, base = {}) => ({
     adaptacion: sugs.reduce((acc, s) => fundir(acc, s.adaptacion), base.adaptacion ?? ''),
     criterio: sugs.reduce((acc, s) => (s.criterio ? fundir(acc, s.criterio) : acc), base.criterio ?? ''),
-    // La barrera y el indicador viajan con la sugerencia: son la mitad que
-    // convierte «más tiempo» en una adaptación que se puede comprobar.
     barrera: sugs.reduce((acc, s) => (s.barrera ? fundir(acc, s.barrera) : acc), base.barrera ?? ''),
     indicador: sugs.reduce(
       (acc, s) => (s.indicador ? fundir(acc, s.indicador) : acc),
@@ -157,548 +179,440 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
     ),
   })
 
-  // Elegir el tipo de NEE. Si Adaptación y Criterio están vacíos, autocompleta
-  // con todos los presembrados del banco para ese tipo (editable después).
+  /**
+   * Elegir la necesidad es la ÚNICA decisión obligatoria. Si la adaptación y el
+   * criterio están vacíos, se llenan con el banco oficial de ese tipo; si no hay
+   * ningún tema marcado, se marcan todos los del plan (el estudiante avanza los
+   * mismos temas que el curso). Todo queda editable en los detalles.
+   */
   const elegirTipo = (i, t) => {
     const e = significativas[i]
-    const sugs = banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === t)
+    const sugs = sugerenciasDe(t)
     const vacio = !(e.adaptacion ?? '').trim() && !(e.criterio ?? '').trim()
-    actualizar(i, vacio && sugs.length ? { tipo: t, ...fundirSugerencias(sugs) } : { tipo: t })
+    const cambios = { tipo: t }
+    if (vacio && sugs.length) Object.assign(cambios, fundirSugerencias(sugs))
+    if (!temasDeAdaptacion(e).length && contenidosDelPlan.length) {
+      cambios.contenido = todosLosTemas(contenidosDelPlan)
+    }
+    actualizar(i, cambios)
+    // Sin banco para ese tipo —o «Otro»— no hay nada que autocompletar: los
+    // detalles se abren porque ahí es donde se escribe.
+    if (!sugs.length) setDetallesAbiertos((d) => ({ ...d, [i]: true }))
   }
 
-  // Botón "Autocompletar": funde todos los presembrados del tipo actual sobre lo ya escrito.
   const autocompletar = (i) => {
     const e = significativas[i]
-    const sugs = banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === e.tipo)
+    const sugs = sugerenciasDe(e.tipo)
     if (!sugs.length) return
     actualizar(i, fundirSugerencias(sugs, e))
   }
 
   const cuantos = (general.trim() ? 1 : 0) + significativas.length
+  const nada = !mostrarGeneral && significativas.length === 0
 
   return (
     <Card className="overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setAbierto(!abierto)}
-        className="w-full flex items-center justify-between px-4 py-3 text-left"
-      >
-        <span className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-          ♿ Adaptaciones curriculares
-          <span className="font-normal text-slate-400">(opcional)</span>
-          {cuantos > 0 && (
-            <span className="inline-flex items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5">
-              {cuantos}
-            </span>
-          )}
-        </span>
-        <svg
-          className={`h-4 w-4 text-slate-400 transition-transform ${abierto ? 'rotate-180' : ''}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-        </svg>
-      </button>
+      <div className="px-4 pt-3 pb-4 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+            ♿ Adaptaciones curriculares
+            <span className="font-normal text-slate-400">(opcional)</span>
+            {cuantos > 0 && (
+              <span className="inline-flex items-center justify-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                {cuantos}
+              </span>
+            )}
+          </h3>
+        </div>
 
-      {abierto && (
-        <div className="px-4 pb-4 pt-4 space-y-5 border-t border-border">
-          {/* Adaptaciones generales (texto) */}
+        {nada && (
+          <p className="-mt-2 text-sm text-slate-600">¿Algún estudiante necesita apoyo? Elige para quién.</p>
+        )}
+
+        {/* Para todo el curso: las plantillas a la vista, se marcan y desmarcan.
+            Antes vivían en una lista desplegable que tapaba el texto recién
+            escrito. */}
+        {mostrarGeneral && (
           <div>
-            <label htmlFor="adapt-general" className="block text-sm font-medium text-slate-700 mb-1">
-              Adaptaciones generales
-            </label>
-            <p className="text-xs text-slate-500 mb-2">
-              Para estudiantes con dificultades de aprendizaje generales o específicas, o con ritmos
-              de aprendizaje distintos.
+            <p className="text-sm font-medium text-slate-700">Para todo el curso</p>
+            <p className="mb-2 text-xs text-slate-500">
+              Toca las que vas a aplicar; puedes elegir varias y ajustar el texto.
             </p>
+            {plantillasGenerales.length > 0 && (
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {plantillasGenerales.map((p) => {
+                  const marcada = plantillaMarcada(general, p)
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={marcada}
+                      title={p.adaptacion}
+                      onClick={() => setGeneral(alternarPlantilla(general, p, plantillasGenerales))}
+                      className={`rounded-lg border-2 px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        marcada
+                          ? 'border-primary bg-primary/5 text-primary'
+                          : 'border-border bg-card text-slate-600 hover:border-primary/50'
+                      }`}
+                    >
+                      {marcada ? '✓ ' : ''}
+                      {p.etiqueta}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
             <textarea
-              id="adapt-general"
+              aria-label="Adaptaciones para todo el curso"
               className={TEXTAREA_CLS}
               rows={3}
               value={general}
               onChange={(e) => setGeneral(e.target.value)}
-              placeholder="Ej: Se brindará más tiempo en las actividades, apoyo individualizado y material complementario para estudiantes con ritmo de aprendizaje más lento…"
+              placeholder="O escribe la tuya: más tiempo en las actividades, apoyo individual, material complementario…"
             />
-            {plantillasGenerales.length > 0 && (
-              <BancoDesplegable
-                titulo={
-                  plantillaElegida(general, plantillasGenerales)?.etiqueta ??
-                  `Plantillas (${plantillasGenerales.length})`
-                }
-                items={plantillasGenerales}
-                estaMarcada={(p) => plantillaMarcada(general, p)}
-                onElegir={(p) => setGeneral(alternarPlantilla(general, p, plantillasGenerales))}
-              />
-            )}
           </div>
+        )}
 
-          {/* Adaptaciones significativas (por estudiante) */}
-          <div>
-            <p className="text-sm font-medium text-slate-700">
-              Adaptaciones significativas por estudiante
+        {/* Por estudiante */}
+        {significativas.length > 0 && (
+          <div className="space-y-3">
+            <p className="rounded-lg bg-surface px-3 py-2 text-[11px] text-slate-500">
+              Usa iniciales o un código, no el nombre ni el diagnóstico clínico. Y empieza por lo
+              que no toca el objetivo —acceso, tiempo, materiales, evaluación—: sólo si eso no
+              alcanza se prioriza o se cambia un contenido, con respaldo y coordinación.
             </p>
-            <p className="text-xs text-slate-500 mb-2">
-              Estudiantes con discapacidad, dificultades de aprendizaje, TEA, talento
-              extraordinario, vulnerabilidad o una situación temporal.
-            </p>
-            {/* Dos reglas de la guía 2026 que se olvidan justo aquí: el PDC
-                circula por dirección y distrito, y empezar por lo que menos
-                altera el currículo es lo que manda el reglamento. */}
-            <p className="mb-3 rounded-lg bg-surface px-3 py-2 text-[11px] text-slate-500">
-              Usa iniciales o un código, no el nombre completo ni el diagnóstico clínico. Y empieza
-              por lo que no toca el objetivo —acceso, organización, metodología, tiempo,
-              materiales, evaluación—: sólo si eso no alcanza se prioriza o se cambia un contenido,
-              con respaldo y coordinación.
-            </p>
+            {significativas.map((e, i) => (
+              <TarjetaEstudiante
+                key={i}
+                numero={i + 1}
+                estudiante={e}
+                contenidosDelPlan={contenidosDelPlan}
+                sugerencias={e.tipo ? sugerenciasDe(e.tipo) : []}
+                detalles={!!detallesAbiertos[i]}
+                onDetalles={() => alternarDetalles(i)}
+                onQuitar={() => quitar(i)}
+                onTipo={(t) => elegirTipo(i, t)}
+                onCambiar={(parcial) => actualizar(i, parcial)}
+                onSugerencia={(sug) => aplicarSugerencia(i, sug)}
+                onAutocompletar={() => autocompletar(i)}
+              />
+            ))}
+          </div>
+        )}
 
-            {significativas.length === 0 && (
-              <div className="rounded-xl border border-dashed border-border bg-card/50 p-4 text-center">
-                <p className="text-2xl" aria-hidden="true">
-                  ♿
-                </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Agrega un estudiante con necesidad educativa específica.
-                </p>
-                <p className="text-xs text-slate-500">
-                  Eliges la necesidad y la app te sugiere adaptaciones del banco oficial.
-                </p>
-              </div>
-            )}
-
-            <div className="space-y-3">
-              {significativas.map((e, i) => {
-                const sugerencias = e.tipo
-                  ? banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === e.tipo)
-                  : []
-                const temasAdaptados = temasDeAdaptacion(e)
-                // Los que el maestro eligió y ya no están en el plan: se siguen
-                // mostrando para poder desmarcarlos, no se borran solos.
-                const fueraDelPlan = temasAdaptados.filter(
-                  (t) => !contenidosDelPlan.some((c) => c.titulo === t),
-                )
-                // El contenido se ancla a los temas del plan. Texto libre SOLO como
-                // respaldo cuando el plan todavía no tiene temas elegidos.
-                const usarLibre = contenidosDelPlan.length === 0
-                const yaAplicada = (sug) =>
-                  (e.adaptacion ?? '').includes((sug.adaptacion ?? '').trim())
-                return (
-                  <div key={i} className="rounded-xl border border-border bg-card/60 p-3 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-500">
-                        Estudiante {i + 1}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => quitar(i)}
-                        className="text-xs font-medium text-danger hover:underline"
-                      >
-                        Quitar
-                      </button>
-                    </div>
-
-                    {/* 1) Necesidad educativa — chips */}
-                    <div>
-                      <p className="block text-sm font-medium text-slate-700 mb-1.5">
-                        ¿Qué necesidad educativa tiene?
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {TIPOS_NEE.map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            onClick={() => elegirTipo(i, t)}
-                            className={`inline-flex items-center gap-1.5 rounded-lg border-2 px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                              e.tipo === t
-                                ? 'border-primary bg-primary/5 text-primary'
-                                : 'border-border bg-card text-slate-600 hover:border-primary/50'
-                            }`}
-                          >
-                            <span aria-hidden="true">{ICONO_NEE[t]}</span>
-                            {t}
-                          </button>
-                        ))}
-                      </div>
-                      {e.tipo === 'Otro' && (
-                        <Input
-                          className="mt-2"
-                          label="Especifica cuál"
-                          name={`adapt-otro-${i}`}
-                          value={e.tipoOtro}
-                          onChange={(ev) => actualizar(i, { tipoOtro: ev.target.value })}
-                          placeholder="Especifica la necesidad"
-                        />
-                      )}
-                    </div>
-
-                    {/* 2) Sugerencias del banco — visibles, un toque las aplica */}
-                    {e.tipo && sugerencias.length > 0 && (
-                      <div>
-                        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-medium text-slate-600">
-                            💡 Sugerencias para {e.tipo}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => autocompletar(i)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-primary/90"
-                          >
-                            ✨ Autocompletar con el banco
-                          </button>
-                        </div>
-                        <p className="mb-1.5 text-[11px] text-slate-400">
-                          Se rellena solo al elegir la necesidad; toca una sugerencia para sumarla por
-                          separado.
-                        </p>
-                        <div className="grid gap-1.5">
-                          {sugerencias.map((sug) => {
-                            const aplicada = yaAplicada(sug)
-                            return (
-                              <button
-                                key={sug.id}
-                                type="button"
-                                onClick={() => aplicarSugerencia(i, sug)}
-                                aria-pressed={aplicada}
-                                className={`w-full rounded-lg border px-3 py-2 text-left transition-colors ${
-                                  aplicada
-                                    ? 'border-success bg-success/5'
-                                    : 'border-border bg-card hover:border-primary hover:bg-primary/5'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2">
-                                  {sug.categoria && (
-                                    <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
-                                      {CAT_LABEL[sug.categoria] ?? sug.categoria}
-                                    </span>
-                                  )}
-                                  <span className="text-xs font-semibold text-slate-700">
-                                    {sug.etiqueta}
-                                  </span>
-                                  {aplicada && (
-                                    <span className="ml-auto shrink-0 text-xs font-semibold text-success">
-                                      ✓ aplicada
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="mt-1 line-clamp-2 text-xs text-slate-500">
-                                  {sug.adaptacion}
-                                </p>
-                                {/* La barrera es lo que hace elegible una
-                                    sugerencia: se adapta ante una barrera
-                                    concreta, no ante un diagnóstico. */}
-                                {sug.barrera && (
-                                  <p className="mt-1 text-[11px] text-slate-400">
-                                    Resuelve: {sug.barrera}
-                                  </p>
-                                )}
-                                {CAT_ALTERA_ALCANCE.includes(sug.categoria) && (
-                                  <p className="mt-1 text-[11px] font-medium text-amber-600">
-                                    ⚠ Cambia el alcance del aprendizaje: requiere respaldo y
-                                    coordinación con el CEE.
-                                  </p>
-                                )}
-                              </button>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    )}
-                    {e.tipo && sugerencias.length === 0 && (
-                      <p className="text-xs text-slate-400 italic">
-                        No hay sugerencias en el banco para este tipo. Descríbela abajo.
-                      </p>
-                    )}
-
-                    {/* 3) Contenido del plan (el estudiante avanza el MISMO tema) */}
-                    {usarLibre ? (
-                      <Input
-                        label="Contenido"
-                        name={`adapt-cont-${i}`}
-                        helper="Aún no hay temas en el plan; elígelos arriba para anclar la adaptación."
-                        value={e.contenido}
-                        onChange={(ev) => actualizar(i, { contenido: ev.target.value })}
-                        placeholder="Contenido al que se adapta"
-                      />
-                    ) : (
-                      /* Un estudiante puede necesitar adaptación en varios temas
-                         del trimestre, no en uno solo: por eso son casillas y no
-                         una lista desplegable. */
-                      <fieldset className="min-w-0">
-                        <legend className="block text-sm font-medium text-slate-700">
-                          Temas del plan que se adaptan
-                        </legend>
-                        <p className="text-xs text-slate-500 mb-1.5">
-                          Marca todos los que necesite. Avanza los mismos temas que el resto; abajo
-                          describes la adaptación y el criterio.
-                        </p>
-                        <div className="space-y-1.5">
-                          {contenidosDelPlan.map((c, idx) => {
-                            const marcado = temasAdaptados.includes(c.titulo)
-                            return (
-                              <label
-                                key={idx}
-                                className={`flex cursor-pointer items-start gap-2.5 rounded-lg border-2 px-3 py-2 text-xs transition-colors ${
-                                  marcado
-                                    ? 'border-primary bg-primary/5'
-                                    : 'border-border bg-card hover:border-primary/50'
-                                }`}
-                              >
-                                <input
-                                  type="checkbox"
-                                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                                  checked={marcado}
-                                  onChange={() =>
-                                    actualizar(i, {
-                                      contenido: alternarTemaAdaptado(e, c.titulo, contenidosDelPlan),
-                                    })
-                                  }
-                                />
-                                <span className={marcado ? 'text-primary' : 'text-slate-600'}>
-                                  {c.area && (
-                                    <span className="font-semibold">{c.area} — </span>
-                                  )}
-                                  {c.titulo}
-                                </span>
-                              </label>
-                            )
-                          })}
-                          {fueraDelPlan.map((t) => (
-                            <label
-                              key={t}
-                              className="flex cursor-pointer items-start gap-2.5 rounded-lg border-2 border-amber-300 bg-amber-50 px-3 py-2 text-xs"
-                            >
-                              <input
-                                type="checkbox"
-                                className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                                checked
-                                onChange={() =>
-                                  actualizar(i, {
-                                    contenido: alternarTemaAdaptado(e, t, contenidosDelPlan),
-                                  })
-                                }
-                              />
-                              <span className="text-amber-800">
-                                {t} <span className="font-semibold">(ya no está en el plan)</span>
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                        <p className="mt-1.5 text-xs text-slate-500">
-                          {temasAdaptados.length === 0
-                            ? 'Todavía no marcaste ningún tema.'
-                            : `${temasAdaptados.length} de ${contenidosDelPlan.length} temas marcados.`}
-                        </p>
-                      </fieldset>
-                    )}
-
-                    {/* 4) La barrera primero: se adapta ante una barrera
-                        observable, no ante una etiqueta diagnóstica. */}
-                    <div>
-                      <label
-                        htmlFor={`adapt-barrera-${i}`}
-                        className="block text-sm font-medium text-slate-700 mb-1.5"
-                      >
-                        Barrera observada o potencialidad
-                      </label>
-                      <textarea
-                        id={`adapt-barrera-${i}`}
-                        className={TEXTAREA_CLS}
-                        rows={2}
-                        value={e.barrera ?? ''}
-                        onChange={(ev) => actualizar(i, { barrera: ev.target.value })}
-                        placeholder="Ej.: pierde pasos cuando la consigna es larga y sólo oral, aunque comprende el contenido"
-                      />
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        Describe qué se observa en la tarea, no el diagnóstico. «Tiene dislexia» no
-                        dice qué adaptar; «comprende al escuchar, pierde información al leer
-                        párrafos largos» sí.
-                      </p>
-                    </div>
-
-                    {/* 5) Adaptación y criterio */}
-                    <div>
-                      <label
-                        htmlFor={`adapt-adaptacion-${i}`}
-                        className="block text-sm font-medium text-slate-700 mb-1.5"
-                      >
-                        Adaptación
-                      </label>
-                      <textarea
-                        id={`adapt-adaptacion-${i}`}
-                        className={TEXTAREA_CLS}
-                        rows={2}
-                        value={e.adaptacion}
-                        onChange={(ev) => actualizar(i, { adaptacion: ev.target.value })}
-                        placeholder="Qué se adapta y cómo: acceso, contenido, metodología, evaluación…"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor={`adapt-criterio-${i}`}
-                        className="block text-sm font-medium text-slate-700 mb-1.5"
-                      >
-                        Criterio de evaluación
-                      </label>
-                      <textarea
-                        id={`adapt-criterio-${i}`}
-                        className={TEXTAREA_CLS}
-                        rows={2}
-                        value={e.criterio}
-                        onChange={(ev) => actualizar(i, { criterio: ev.target.value })}
-                        placeholder="Cómo se evaluará a este estudiante"
-                      />
-                    </div>
-
-                    {/* 5) Lo que pide la guía 2026 para que la adaptación se
-                        pueda aplicar y comprobar: en qué momento entra, quién
-                        la prepara y cómo se sabrá si funcionó. */}
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <Select
-                        label="¿En qué momento se aplica?"
-                        name={`adapt-momento-${i}`}
-                        value={e.momento ?? ''}
-                        onChange={(ev) => actualizar(i, { momento: ev.target.value })}
-                      >
-                        <option value="">Todo el desarrollo</option>
-                        {MOMENTOS_ADAPTACION.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </Select>
-                      <Input
-                        label="¿Quién la prepara?"
-                        name={`adapt-resp-${i}`}
-                        value={e.responsable ?? ''}
-                        onChange={(ev) => actualizar(i, { responsable: ev.target.value })}
-                        placeholder="Ej.: maestra de área, maestro de apoyo del CEE"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor={`adapt-indicador-${i}`}
-                        className="block text-sm font-medium text-slate-700 mb-1.5"
-                      >
-                        ¿Cómo sabremos si funcionó?
-                      </label>
-                      <textarea
-                        id={`adapt-indicador-${i}`}
-                        className={TEXTAREA_CLS}
-                        rows={2}
-                        value={e.indicador ?? ''}
-                        onChange={(ev) => actualizar(i, { indicador: ev.target.value })}
-                        placeholder="Ej.: ejecuta los tres pasos con una sola señal de apoyo"
-                      />
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        Sin un indicador observable no hay forma de decidir si el apoyo se
-                        mantiene, se ajusta o se retira.
-                      </p>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-
+        <div className="flex flex-wrap gap-2">
+          {!mostrarGeneral && (
             <button
               type="button"
-              onClick={agregar}
-              className="mt-3 w-full rounded-xl border-2 border-dashed border-border py-2 text-sm font-medium text-slate-600 hover:border-primary hover:text-primary transition-colors"
+              onClick={() => setVerGeneral(true)}
+              className="flex-1 rounded-xl border-2 border-dashed border-border px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-primary hover:text-primary"
             >
-              + Agregar estudiante
+              + Para todo el curso
             </button>
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={agregar}
+            className="flex-1 rounded-xl border-2 border-dashed border-border px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-primary hover:text-primary"
+          >
+            {significativas.length ? '+ Otro estudiante' : '+ Para un estudiante'}
+          </button>
         </div>
-      )}
+      </div>
     </Card>
   )
 }
 
-/**
- * Desplegable que lista piezas del banco. Al elegir una, llama onElegir(item) y
- * CIERRA la lista.
- *
- * Antes quedaba abierta para poder encadenar varias, pero la plantilla se elige
- * de una en una: la lista tapaba el campo donde acababa de escribirse el texto,
- * así que el maestro no veía el resultado de lo que había pulsado y volvía a
- * pulsar. Cerrarla deja a la vista lo aplicado; para poner otra, se reabre.
- */
-function BancoDesplegable({ titulo, items, onElegir, estaMarcada, conCategoria = false }) {
-  const [open, setOpen] = useState(false)
-  // Al elegir se cierra: quedarse abierta tapaba el campo donde acaba de
-  // escribirse el texto. Al desmarcar se queda abierta, para poder poner otra
-  // sin volver a desplegar.
-  const elegir = (it) => {
-    const yaEstaba = estaMarcada?.(it)
-    onElegir(it)
-    if (!yaEstaba) setOpen(false)
-  }
+/** Un estudiante: la necesidad arriba, el resultado resumido y los detalles plegados. */
+function TarjetaEstudiante({
+  numero,
+  estudiante: e,
+  contenidosDelPlan,
+  sugerencias,
+  detalles,
+  onDetalles,
+  onQuitar,
+  onTipo,
+  onCambiar,
+  onSugerencia,
+  onAutocompletar,
+}) {
+  const temasAdaptados = temasDeAdaptacion(e)
+  // Los que el maestro eligió y ya no están en el plan: se siguen mostrando para
+  // poder desmarcarlos, no se borran solos.
+  const fueraDelPlan = temasAdaptados.filter((t) => !contenidosDelPlan.some((c) => c.titulo === t))
+  const usarLibre = contenidosDelPlan.length === 0
+  const yaAplicada = (sug) => (e.adaptacion ?? '').includes((sug.adaptacion ?? '').trim())
+  const alcance =
+    temasAdaptados.length === 0
+      ? 'ningún tema marcado'
+      : contenidosDelPlan.length && temasAdaptados.length >= contenidosDelPlan.length
+        ? 'todos los temas del plan'
+        : `${temasAdaptados.length} ${temasAdaptados.length === 1 ? 'tema' : 'temas'}`
+
   return (
-    <div className="mt-2">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-      >
-        💡 {titulo}
-        <svg
-          className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
+    <div className="space-y-3 rounded-xl border border-border bg-card/60 p-3">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-semibold text-slate-500">
+          Estudiante {numero}
+          {e.tipo ? ` · ${e.tipo === 'Otro' && e.tipoOtro ? e.tipoOtro : e.tipo}` : ''}
+        </span>
+        <button
+          type="button"
+          onClick={onQuitar}
+          className="text-xs font-medium text-danger hover:underline"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-        </svg>
-      </button>
-      {open && (
-        <div className="mt-2 space-y-1.5">
-          {items.map((it) => {
-            // Mismo lenguaje visual que los botones de necesidad educativa:
-            // borde de 2 y fondo del primario cuando está elegido.
-            const marcada = Boolean(estaMarcada?.(it))
-            return (
-              <button
-                key={it.id}
-                type="button"
-                aria-pressed={estaMarcada ? marcada : undefined}
-                onClick={() => elegir(it)}
-                className={`w-full text-left rounded-lg border-2 px-3 py-2 transition-colors ${
-                  marcada
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border bg-card hover:border-primary/50'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  {conCategoria && it.categoria && (
-                    <span className="shrink-0 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold uppercase px-1.5 py-0.5">
-                      {CAT_LABEL[it.categoria] ?? it.categoria}
-                    </span>
-                  )}
-                  <span
-                    className={`text-xs font-semibold ${marcada ? 'text-primary' : 'text-slate-700'}`}
-                  >
-                    {it.etiqueta}
-                  </span>
-                  {marcada && (
-                    <span className="ml-auto shrink-0 text-xs font-semibold text-primary">
-                      ✓ Elegida
-                    </span>
-                  )}
-                </div>
-                <p
-                  className={`mt-1 text-xs line-clamp-2 ${marcada ? 'text-primary/80' : 'text-slate-500'}`}
-                >
-                  {it.adaptacion}
-                </p>
-              </button>
-            )
-          })}
+          Quitar
+        </button>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-sm font-medium text-slate-700">¿Qué necesita?</p>
+        <div className="flex flex-wrap gap-1.5">
+          {TIPOS_NEE.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => onTipo(t)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border-2 px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                e.tipo === t
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-border bg-card text-slate-600 hover:border-primary/50'
+              }`}
+            >
+              <span aria-hidden="true">{ICONO_NEE[t]}</span>
+              {t}
+            </button>
+          ))}
+        </div>
+        {e.tipo === 'Otro' && (
+          <Input
+            className="mt-2"
+            label="Especifica cuál"
+            value={e.tipoOtro}
+            onChange={(ev) => onCambiar({ tipoOtro: ev.target.value })}
+            placeholder="Especifica la necesidad"
+          />
+        )}
+      </div>
+
+      {/* El resultado en corto: lo que va a salir en el documento. */}
+      {e.tipo && (e.adaptacion || e.criterio) && !detalles && (
+        <div className="space-y-1.5 rounded-lg border border-success/40 bg-success/5 px-3 py-2">
+          <p className="text-xs font-medium text-success">
+            ✓ Lista con el banco oficial · se aplica en {alcance}
+          </p>
+          {e.adaptacion && (
+            <p className="line-clamp-3 text-xs text-slate-700">
+              <span className="font-semibold">Adaptación: </span>
+              {e.adaptacion}
+            </p>
+          )}
+          {e.criterio && (
+            <p className="line-clamp-2 text-xs text-slate-700">
+              <span className="font-semibold">Criterio: </span>
+              {e.criterio}
+            </p>
+          )}
         </div>
       )}
+
+      <button
+        type="button"
+        onClick={onDetalles}
+        aria-expanded={detalles}
+        className="text-xs font-medium text-primary hover:underline"
+      >
+        {detalles ? 'Ocultar detalles' : 'Ver y editar detalles'}
+      </button>
+
+      {detalles && (
+        <div className="space-y-3 border-t border-border pt-3">
+          {sugerencias.length > 0 && (
+            <div>
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-medium text-slate-600">💡 Más sugerencias para {e.tipo}</p>
+                <button
+                  type="button"
+                  onClick={onAutocompletar}
+                  className="rounded-lg border border-primary/40 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                >
+                  Sumar todas
+                </button>
+              </div>
+              <div className="grid gap-1.5">
+                {sugerencias.map((sug) => {
+                  const aplicada = yaAplicada(sug)
+                  return (
+                    <button
+                      key={sug.id}
+                      type="button"
+                      onClick={() => onSugerencia(sug)}
+                      aria-pressed={aplicada}
+                      className={`w-full rounded-lg border px-3 py-2 text-left transition-colors ${
+                        aplicada
+                          ? 'border-success bg-success/5'
+                          : 'border-border bg-card hover:border-primary hover:bg-primary/5'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        {sug.categoria && (
+                          <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
+                            {CAT_LABEL[sug.categoria] ?? sug.categoria}
+                          </span>
+                        )}
+                        <span className="text-xs font-semibold text-slate-700">{sug.etiqueta}</span>
+                        {aplicada && (
+                          <span className="ml-auto shrink-0 text-xs font-semibold text-success">✓ aplicada</span>
+                        )}
+                      </div>
+                      {CAT_ALTERA_ALCANCE.includes(sug.categoria) && (
+                        <p className="mt-1 text-[11px] font-medium text-amber-600">
+                          ⚠ Cambia el alcance del aprendizaje: requiere respaldo y coordinación con el
+                          CEE.
+                        </p>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {usarLibre ? (
+            <Input
+              label="Contenido"
+              helper="Aún no hay temas en el plan; elígelos arriba para anclar la adaptación."
+              value={e.contenido}
+              onChange={(ev) => onCambiar({ contenido: ev.target.value })}
+              placeholder="Contenido al que se adapta"
+            />
+          ) : (
+            // Un estudiante puede necesitar adaptación en varios temas del
+            // trimestre: por eso son casillas y no una lista desplegable.
+            <fieldset className="min-w-0">
+              <legend className="block text-sm font-medium text-slate-700">
+                Temas del plan que se adaptan
+              </legend>
+              <div className="mt-1.5 space-y-1.5">
+                {contenidosDelPlan.map((c, idx) => {
+                  const marcado = temasAdaptados.includes(c.titulo)
+                  return (
+                    <label
+                      key={idx}
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-lg border-2 px-3 py-2 text-xs transition-colors ${
+                        marcado ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary/50'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                        checked={marcado}
+                        onChange={() =>
+                          onCambiar({ contenido: alternarTemaAdaptado(e, c.titulo, contenidosDelPlan) })
+                        }
+                      />
+                      <span className={marcado ? 'text-primary' : 'text-slate-600'}>
+                        {c.area && <span className="font-semibold">{c.area} — </span>}
+                        {c.titulo}
+                      </span>
+                    </label>
+                  )
+                })}
+                {fueraDelPlan.map((t) => (
+                  <label
+                    key={t}
+                    className="flex cursor-pointer items-start gap-2.5 rounded-lg border-2 border-amber-300 bg-amber-50 px-3 py-2 text-xs"
+                  >
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                      checked
+                      onChange={() =>
+                        onCambiar({ contenido: alternarTemaAdaptado(e, t, contenidosDelPlan) })
+                      }
+                    />
+                    <span className="text-amber-800">
+                      {t} <span className="font-semibold">(ya no está en el plan)</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-slate-500">
+                {temasAdaptados.length === 0
+                  ? 'Todavía no marcaste ningún tema.'
+                  : `${temasAdaptados.length} de ${contenidosDelPlan.length} temas marcados.`}
+              </p>
+            </fieldset>
+          )}
+
+          <CampoTexto
+            etiqueta="Barrera observada o potencialidad"
+            valor={e.barrera ?? ''}
+            onCambiar={(t) => onCambiar({ barrera: t })}
+            placeholder="Ej.: pierde pasos cuando la consigna es larga y sólo oral, aunque comprende el contenido"
+            ayuda="Qué se observa en la tarea, no el diagnóstico: «comprende al escuchar, pierde información al leer párrafos largos»."
+          />
+          <CampoTexto
+            etiqueta="Adaptación"
+            valor={e.adaptacion ?? ''}
+            onCambiar={(t) => onCambiar({ adaptacion: t })}
+            placeholder="Qué se adapta y cómo: acceso, contenido, metodología, evaluación…"
+          />
+          <CampoTexto
+            etiqueta="Criterio de evaluación"
+            valor={e.criterio ?? ''}
+            onCambiar={(t) => onCambiar({ criterio: t })}
+            placeholder="Cómo se evaluará a este estudiante"
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Select
+              label="¿En qué momento se aplica?"
+              value={e.momento ?? ''}
+              onChange={(ev) => onCambiar({ momento: ev.target.value })}
+            >
+              <option value="">Todo el desarrollo</option>
+              {MOMENTOS_ADAPTACION.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </Select>
+            <Input
+              label="¿Quién la prepara?"
+              value={e.responsable ?? ''}
+              onChange={(ev) => onCambiar({ responsable: ev.target.value })}
+              placeholder="Ej.: maestra de área, maestro de apoyo del CEE"
+            />
+          </div>
+          <CampoTexto
+            etiqueta="¿Cómo sabremos si funcionó?"
+            valor={e.indicador ?? ''}
+            onCambiar={(t) => onCambiar({ indicador: t })}
+            placeholder="Ej.: ejecuta los tres pasos con una sola señal de apoyo"
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function CampoTexto({ etiqueta, valor, onCambiar, placeholder, ayuda }) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
+        {etiqueta}
+      </label>
+      <textarea
+        id={id}
+        className={TEXTAREA_CLS}
+        rows={2}
+        value={valor}
+        onChange={(ev) => onCambiar(ev.target.value)}
+        placeholder={placeholder}
+      />
+      {ayuda && <p className="mt-1 text-[11px] text-slate-500">{ayuda}</p>}
     </div>
   )
 }

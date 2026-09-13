@@ -1,0 +1,30 @@
+import { expect } from '@playwright/test'
+
+// ── Pasos del editor de PDC que comparten varias pruebas ──
+//
+// Viven juntos porque la pantalla cambió una vez y hubo que tocar cinco specs:
+// el botón del paso 1 pasó de «Continuar al editor» a «Armar mi plan →» y el
+// plan (objetivo y semanas) quedó plegado bajo «Tu plan · objetivos y semanas».
+
+/** Del paso 1 (datos básicos) al editor. Al entrar, el plan se arma solo. */
+export async function irAlEditor(page) {
+  await page.getByRole('button', { name: /^Armar mi plan →$/ }).click()
+}
+
+/**
+ * Espera a que las semanas queden completas, abriendo la sección del plan si
+ * está plegada. Se reintenta porque la sección puede plegarse sola al terminar
+ * de armar: abrirla una vez durante el armado no garantiza verla después.
+ */
+export async function esperarPlanArmado(page) {
+  const seccion = page.getByRole('button', { name: /Tu plan · objetivos y semanas/ })
+  const semana1 = page.getByRole('button', { name: /Semana 1.*Completa/ })
+  await expect(async () => {
+    if ((await seccion.getAttribute('aria-expanded')) === 'false') await seccion.click()
+    await expect(semana1).toBeVisible({ timeout: 3_000 })
+  }).toPass({ timeout: 45_000 })
+}
+
+/** El botón que arma (o vuelve a armar) el plan con los temas elegidos. */
+export const botonArmar = (page) =>
+  page.getByRole('button', { name: /Armar mi plan automáticamente|Volver a armar el plan/ })

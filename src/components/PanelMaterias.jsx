@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { fetchContenidos } from '../lib/catalogoQueries.js'
 import { buscarEnCatalogo, terminosDe } from '../lib/buscarTemas.js'
 import { expandirModulos } from '../lib/contenidosModulares.js'
 import { useCarga } from '../hooks/useCarga.js'
+import { debeArmarseSolo } from '../lib/editorPlan.js'
 import {
   MAX_TEMAS,
   temasDeArea,
@@ -49,6 +50,8 @@ import Resaltado from './ui/Resaltado.jsx'
  *  - onAgregar() / onEliminar(i): gestión de materias, si el nivel lo permite
  *  - datos: { nivel, grado, trimestre }
  *  - generando: hay una generación en curso
+ *  - armarAlCargar: arma el plan solo en cuanto el catálogo carga (ver
+ *    `debeArmarseSolo`). Lo pide el editor regular; los demás no lo pasan.
  */
 export default function PanelMaterias({
   areas = [],
@@ -62,6 +65,7 @@ export default function PanelMaterias({
   nombreSingular = 'Área',
   datos,
   generando = false,
+  armarAlCargar = false,
 }) {
   const { confirmar } = useToast()
   const [temasAbiertos, setTemasAbiertos] = useState(null) // índice del área en la ventana
@@ -104,6 +108,24 @@ export default function PanelMaterias({
 
   const tienePlan = (a) => !!a?.semanas?.some((s) => s.secuencia)
   const algunPlan = areas.some(tienePlan)
+
+  // El plan se arma solo con los temas sugeridos en cuanto el catálogo carga.
+  // Antes había que encontrar el botón «Armar mi plan», y la guía de bienvenida
+  // tenía que señalarlo como «¡el paso clave!». Una sola vez por visita, y nunca
+  // encima de un plan que ya existe (ver `debeArmarseSolo`).
+  const yaIntentoArmar = useRef(false)
+  useEffect(() => {
+    if (!armarAlCargar) return
+    const listo = debeArmarseSolo({
+      areas,
+      cargando: loading || !data,
+      generando,
+      yaIntentado: yaIntentoArmar.current,
+    })
+    if (!listo) return
+    yaIntentoArmar.current = true
+    onGenerarTodo(mapaTemasDelPlan(areas, catalogo, MAX_TEMAS, datos.num_pdc), { automatico: true })
+  }, [armarAlCargar, areas, loading, data, generando, catalogo, datos.num_pdc, onGenerarTodo])
   const sinTemas = data ? areasSinTemas(areas, catalogo, datos.num_pdc) : []
 
   const quitar = async (e, a, i) => {
