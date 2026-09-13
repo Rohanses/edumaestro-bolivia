@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { fetchContenidos } from '../lib/catalogoQueries.js'
 import { buscarEnCatalogo, terminosDe } from '../lib/buscarTemas.js'
 import { expandirModulos } from '../lib/contenidosModulares.js'
 import { useCarga } from '../hooks/useCarga.js'
-import { debeArmarseSolo } from '../lib/editorPlan.js'
+import { debePreguntarTemas } from '../lib/editorPlan.js'
 import {
   MAX_TEMAS,
   temasDeArea,
@@ -50,8 +50,8 @@ import Resaltado from './ui/Resaltado.jsx'
  *  - onAgregar() / onEliminar(i): gestión de materias, si el nivel lo permite
  *  - datos: { nivel, grado, trimestre }
  *  - generando: hay una generación en curso
- *  - armarAlCargar: arma el plan solo en cuanto el catálogo carga (ver
- *    `debeArmarseSolo`). Lo pide el editor regular; los demás no lo pasan.
+ *  - preguntarTemas: antes de armar, pregunta si usar los temas sugeridos o
+ *    elegirlos (ver `debePreguntarTemas`). Lo pide el editor regular.
  */
 export default function PanelMaterias({
   areas = [],
@@ -65,7 +65,7 @@ export default function PanelMaterias({
   nombreSingular = 'Área',
   datos,
   generando = false,
-  armarAlCargar = false,
+  preguntarTemas = false,
 }) {
   const { confirmar } = useToast()
   const [temasAbiertos, setTemasAbiertos] = useState(null) // índice del área en la ventana
@@ -109,23 +109,6 @@ export default function PanelMaterias({
   const tienePlan = (a) => !!a?.semanas?.some((s) => s.secuencia)
   const algunPlan = areas.some(tienePlan)
 
-  // El plan se arma solo con los temas sugeridos en cuanto el catálogo carga.
-  // Antes había que encontrar el botón «Armar mi plan», y la guía de bienvenida
-  // tenía que señalarlo como «¡el paso clave!». Una sola vez por visita, y nunca
-  // encima de un plan que ya existe (ver `debeArmarseSolo`).
-  const yaIntentoArmar = useRef(false)
-  useEffect(() => {
-    if (!armarAlCargar) return
-    const listo = debeArmarseSolo({
-      areas,
-      cargando: loading || !data,
-      generando,
-      yaIntentado: yaIntentoArmar.current,
-    })
-    if (!listo) return
-    yaIntentoArmar.current = true
-    onGenerarTodo(mapaTemasDelPlan(areas, catalogo, MAX_TEMAS, datos.num_pdc), { automatico: true })
-  }, [armarAlCargar, areas, loading, data, generando, catalogo, datos.num_pdc, onGenerarTodo])
   const sinTemas = data ? areasSinTemas(areas, catalogo, datos.num_pdc) : []
 
   const quitar = async (e, a, i) => {
@@ -137,6 +120,15 @@ export default function PanelMaterias({
       peligro: true,
     })
     if (ok) onEliminar(i)
+  }
+
+  const armar = (opciones) =>
+    onGenerarTodo(mapaTemasDelPlan(areas, catalogo, MAX_TEMAS, datos.num_pdc), opciones)
+  const preguntar = preguntarTemas && !generando && debePreguntarTemas(areas)
+  // Empieza por la primera materia a la que todavía no le eligió temas.
+  const elegirMisTemas = () => {
+    const i = areas.findIndex((a) => !a.temasElegidos)
+    abrirTemas(i < 0 ? 0 : i)
   }
 
   const abrirTemas = (i) => {
@@ -248,37 +240,76 @@ export default function PanelMaterias({
         </p>
       )}
 
-      <div className="text-center">
-        <button
-          type="button"
-          onClick={() => onGenerarTodo(mapaTemasDelPlan(areas, catalogo, MAX_TEMAS, datos.num_pdc))}
-          disabled={generando || loading}
+      {/* Armar el plan solo al entrar atrasaba al maestro que venía con sus temas
+          pensados: tenía que esperar el armado con los sugeridos y rehacerlo.
+          Ahora se le pregunta; si no quiere elegir, los sugeridos están a un toque. */}
+      {preguntar ? (
+        <div
           data-tour="autocompletar"
-          className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium text-white transition-[transform,filter] duration-200 disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0
+          className="rounded-2xl border border-primary/30 bg-primary/5 p-4 text-center"
+        >
+          <p className="text-sm font-semibold text-slate-800">¿Con qué temas armamos tu plan?</p>
+          <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
+            Puedes elegir tus temas del catálogo o usar los que sugerimos para este trimestre.
+            Después ajustas lo que quieras.
+          </p>
+          <div className="mt-3 flex flex-col justify-center gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={elegirMisTemas}
+              disabled={loading}
+              className="rounded-xl border-2 border-primary bg-card px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 disabled:cursor-wait disabled:opacity-60"
+            >
+              Elegir mis temas
+            </button>
+            <button
+              type="button"
+              onClick={() => armar({ automatico: true })}
+              disabled={loading}
+              className="btn-grad inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-60"
+            >
+              <Icono nombre="rayo" className="h-4 w-4" />
+              Usar los temas sugeridos
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={() => armar()}
+            disabled={generando || loading}
+            data-tour="autocompletar"
+            className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium text-white transition-[transform,filter] duration-200 disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0
             ${
               algunPlan
                 ? 'bg-primary px-4 py-2 text-sm hover:bg-primary-dark'
                 : 'btn-grad px-6 py-3 text-base hover:-translate-y-0.5 active:scale-[0.98]'
             }`}
-        >
-          {generando ? (
-            <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              Armando tu plan…
-            </>
-          ) : (
-            <>
-              <Icono nombre="rayo" className={algunPlan ? 'h-4 w-4' : 'h-5 w-5'} />
-              {algunPlan ? 'Volver a armar el plan' : 'Armar mi plan automáticamente'}
-            </>
-          )}
-        </button>
-        <p className="mx-auto mt-2 max-w-md text-xs text-slate-500">
-          {algunPlan
-            ? 'Reemplaza las semanas con las sugerencias del catálogo. Tu objetivo holístico y tus adaptaciones se conservan.'
-            : `Armamos el objetivo y las 4 semanas de ${areas.length === 1 ? 'tu ' + nombreSingular.toLowerCase() : `tus ${areas.length} ${plural}`} con los temas de arriba. Después ajustas lo que quieras.`}
-        </p>
-      </div>
+          >
+            {generando ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                Armando tu plan…
+              </>
+            ) : (
+              <>
+                <Icono nombre="rayo" className={algunPlan ? 'h-4 w-4' : 'h-5 w-5'} />
+                {algunPlan
+                  ? 'Volver a armar el plan'
+                  : preguntarTemas
+                    ? 'Armar mi plan'
+                    : 'Armar mi plan automáticamente'}
+              </>
+            )}
+          </button>
+          <p className="mx-auto mt-2 max-w-md text-xs text-slate-500">
+            {algunPlan
+              ? 'Reemplaza las semanas con las sugerencias del catálogo. Tu objetivo holístico y tus adaptaciones se conservan.'
+              : `Armamos el objetivo y las 4 semanas de ${areas.length === 1 ? 'tu ' + nombreSingular.toLowerCase() : `tus ${areas.length} ${plural}`} con los temas de arriba${areas.length > 1 ? ' (las que no elijas usan los sugeridos)' : ''}. Después ajustas lo que quieras.`}
+          </p>
+        </div>
+      )}
 
       <ModalTemas
         key={areaAbierta?.area ?? 'ninguna'}
@@ -655,9 +686,7 @@ function TarjetaTema({
               </span>
             )}
           </div>
-          {c.modulo && (
-            <p className="mt-0.5 text-[11px] text-slate-500">del módulo: {c.modulo}</p>
-          )}
+          {c.modulo && <p className="mt-0.5 text-[11px] text-slate-500">del módulo: {c.modulo}</p>}
           {c.descripcion && (
             // En CEA la descripción es la lista completa de unidades temáticas
             // del módulo con su desglose: mostrarla entera convertía cada opción

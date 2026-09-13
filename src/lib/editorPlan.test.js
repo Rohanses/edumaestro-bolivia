@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { areasPorRevisar, debeArmarseSolo, resumenArea, tienePlan } from './editorPlan.js'
+import { areasPorRevisar, debePreguntarTemas, resumenArea, tienePlan } from './editorPlan.js'
 
 const semana = (conSecuencia) => ({ contenido: null, secuencia: conSecuencia ? { id: 's' } : null })
 const area = (nombre, { objetivo = true, armadas = 4 } = {}) => ({
@@ -8,30 +8,22 @@ const area = (nombre, { objetivo = true, armadas = 4 } = {}) => ({
   semanas: [0, 1, 2, 3].map((i) => semana(i < armadas)),
 })
 
-describe('el plan se arma solo al entrar al editor', () => {
-  const listo = { cargando: false, generando: false, yaIntentado: false }
-
-  it('se arma cuando ninguna materia tiene plan y el catálogo ya cargó', () => {
-    expect(debeArmarseSolo({ ...listo, areas: [area('Matemática', { armadas: 0 })] })).toBe(true)
+describe('antes de armar se pregunta con qué temas', () => {
+  it('pregunta cuando ninguna materia tiene plan ni temas elegidos', () => {
+    expect(debePreguntarTemas([area('Matemática', { armadas: 0 })])).toBe(true)
   })
 
-  it('NO pisa un borrador o una vuelta desde «Datos básicos» que ya traen plan', () => {
-    const areas = [area('Matemática'), area('Física', { armadas: 0 })]
-    expect(debeArmarseSolo({ ...listo, areas })).toBe(false)
+  it('NO pregunta sobre un borrador o una vuelta desde «Datos básicos» que ya traen plan', () => {
+    expect(debePreguntarTemas([area('Matemática'), area('Física', { armadas: 0 })])).toBe(false)
   })
 
-  it('no se arma mientras el catálogo carga: saldría sin temas', () => {
-    expect(debeArmarseSolo({ ...listo, cargando: true, areas: [area('A', { armadas: 0 })] })).toBe(false)
+  it('NO vuelve a preguntar si ya eligió temas en alguna materia: toca armar', () => {
+    const conTemas = { ...area('Física', { armadas: 0 }), temasElegidos: ['t1'] }
+    expect(debePreguntarTemas([area('Matemática', { armadas: 0 }), conTemas])).toBe(false)
   })
 
-  it('no se arma dos veces en la misma visita ni encima de otra generación', () => {
-    const areas = [area('A', { armadas: 0 })]
-    expect(debeArmarseSolo({ ...listo, yaIntentado: true, areas })).toBe(false)
-    expect(debeArmarseSolo({ ...listo, generando: true, areas })).toBe(false)
-  })
-
-  it('sin materias no hay nada que armar', () => {
-    expect(debeArmarseSolo({ ...listo, areas: [] })).toBe(false)
+  it('sin materias no hay nada que preguntar', () => {
+    expect(debePreguntarTemas([])).toBe(false)
   })
 })
 

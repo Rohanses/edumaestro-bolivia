@@ -114,7 +114,6 @@ const todosLosTemas = (contenidosDelPlan) =>
  */
 export default function AdaptacionesCurriculares({ valor, onChange, contenidosDelPlan = [] }) {
   const [banco, setBanco] = useState([])
-  const [verGeneral, setVerGeneral] = useState(false)
   // Qué estudiantes tienen los detalles abiertos (por índice).
   const [detallesAbiertos, setDetallesAbiertos] = useState({})
   const v = valor ?? adaptacionesVacias()
@@ -136,7 +135,6 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
   }, [])
 
   const plantillasGenerales = banco.filter((a) => a.ambito === 'general')
-  const mostrarGeneral = verGeneral || general.trim().length > 0
 
   const setGeneral = (texto) => onChange({ ...v, general: texto })
   const setSignificativas = (lista) => onChange({ ...v, significativas: lista })
@@ -208,7 +206,6 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
   }
 
   const cuantos = (general.trim() ? 1 : 0) + significativas.length
-  const nada = !mostrarGeneral && significativas.length === 0
 
   return (
     <Card className="overflow-hidden">
@@ -225,14 +222,10 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
           </h3>
         </div>
 
-        {nada && (
-          <p className="-mt-2 text-sm text-slate-600">¿Algún estudiante necesita apoyo? Elige para quién.</p>
-        )}
-
-        {/* Para todo el curso: las plantillas a la vista, se marcan y desmarcan.
-            Antes vivían en una lista desplegable que tapaba el texto recién
-            escrito. */}
-        {mostrarGeneral && (
+        {/* Para todo el curso: las nueve plantillas SIEMPRE a la vista, se marcan y
+            desmarcan. Antes vivían en una lista desplegable que tapaba el texto
+            recién escrito, y después detrás de un botón donde nadie las encontraba. */}
+        {plantillasGenerales.length > 0 || general.trim() ? (
           <div>
             <p className="text-sm font-medium text-slate-700">Para todo el curso</p>
             <p className="mb-2 text-xs text-slate-500">
@@ -265,13 +258,13 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
             <textarea
               aria-label="Adaptaciones para todo el curso"
               className={TEXTAREA_CLS}
-              rows={3}
+              rows={2}
               value={general}
               onChange={(e) => setGeneral(e.target.value)}
               placeholder="O escribe la tuya: más tiempo en las actividades, apoyo individual, material complementario…"
             />
           </div>
-        )}
+        ) : null}
 
         {/* Por estudiante */}
         {significativas.length > 0 && (
@@ -300,20 +293,14 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2">
-          {!mostrarGeneral && (
-            <button
-              type="button"
-              onClick={() => setVerGeneral(true)}
-              className="flex-1 rounded-xl border-2 border-dashed border-border px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-primary hover:text-primary"
-            >
-              + Para todo el curso
-            </button>
+        <div>
+          {significativas.length === 0 && (
+            <p className="mb-2 text-sm text-slate-600">¿Algún estudiante necesita un apoyo propio?</p>
           )}
           <button
             type="button"
             onClick={agregar}
-            className="flex-1 rounded-xl border-2 border-dashed border-border px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-primary hover:text-primary"
+            className="w-full rounded-xl border-2 border-dashed border-border px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-primary hover:text-primary"
           >
             {significativas.length ? '+ Otro estudiante' : '+ Para un estudiante'}
           </button>

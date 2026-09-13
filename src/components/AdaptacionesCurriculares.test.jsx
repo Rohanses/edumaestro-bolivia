@@ -91,10 +91,12 @@ const abrirDetalles = () =>
   fireEvent.click(screen.getByRole('button', { name: /Ver y editar detalles/i }))
 
 describe('el recorrido corto', () => {
-  it('sin adaptaciones pregunta para quién, con dos botones', async () => {
+  it('sin adaptaciones muestra las plantillas del curso y el botón para un estudiante', async () => {
     await montar(adaptacionesVacias())
-    expect(screen.queryByText(/Algún estudiante necesita apoyo/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Para todo el curso/i })).toBeTruthy()
+    // Las plantillas no se esconden detrás de ningún botón: así se perdieron una vez.
+    expect(screen.getByRole('button', { name: /Más tiempo en las actividades/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Apoyo individualizado/i })).toBeTruthy()
+    expect(screen.queryByText(/necesita un apoyo propio/)).toBeTruthy()
     expect(screen.getByRole('button', { name: /Para un estudiante/i })).toBeTruthy()
   })
 
@@ -175,7 +177,6 @@ describe('elegir varios temas para adaptar', () => {
 describe('las plantillas para todo el curso', () => {
   it('están a la vista y aplican su texto al tocarlas, sin lista que tape nada', async () => {
     const { estado } = await montar(adaptacionesVacias())
-    fireEvent.click(screen.getByRole('button', { name: /Para todo el curso/i }))
 
     const opcion = screen.getByRole('button', { name: /Más tiempo en las actividades/i })
     expect(opcion.getAttribute('aria-pressed')).toBe('false')
