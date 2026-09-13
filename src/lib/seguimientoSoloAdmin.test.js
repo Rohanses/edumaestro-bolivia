@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 
 /**
@@ -45,4 +45,29 @@ describe('las dos pantallas nuevas son sólo para administración', () => {
     expect(layout).toContain("to: '/familias'")
     expect(layout).toMatch(/rol === 'admin'[\s\S]{0,80}ITEMS_ADMIN/)
   })
+})
+
+describe('ningún enlace lleva a los maestros hasta el seguimiento', () => {
+  // El Cuaderno pedagógico tuvo un botón «Abrir seguimiento continuo» a la vista
+  // de todos desde el 9 de septiembre: el cerrojo de la ruta los devolvía al
+  // Inicio, pero el módulo quedaba anunciado y el botón parecía roto.
+  const carpetas = ['src/pages', 'src/components']
+  const archivos = carpetas.flatMap((c) =>
+    readdirSync(c)
+      .filter((f) => f.endsWith('.jsx'))
+      .map((f) => `${c}/${f}`),
+  )
+
+  for (const archivo of archivos) {
+    if (/SeguimientoEducativo|Familias|Layout/.test(archivo)) continue
+    const codigo = readFileSync(archivo, 'utf8')
+    const usos = [...codigo.matchAll(/["'`]\/(seguimiento|familias)["'`]/g)]
+    if (!usos.length) continue
+    it(`${archivo} sólo enlaza al seguimiento para administración`, () => {
+      for (const u of usos) {
+        const antes = codigo.slice(Math.max(0, u.index - 300), u.index)
+        expect(antes, `enlace a /${u[1]} sin comprobar el rol`).toMatch(/esAdmin|rol === ['"]admin['"]/)
+      }
+    })
+  }
 })
