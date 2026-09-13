@@ -21,12 +21,12 @@ describe('la hoja de registro en carta, como el registro real', () => {
     expect(ancho(d, 60)).toBeLessThanOrEqual(CARTA + 0.01)
   })
 
-  it('trae al menos 2 criterios de Ser y 3 de Saber y de Hacer, y todos los de los PDC', () => {
+  it('trae al menos 2 casillas de Ser y 5 de Saber y de Hacer, y todos los de los PDC', () => {
     const vacio = disenoRegistro({ anchoUtil: CARTA, nFechas: 12, criterios: {} })
-    expect(vacio.dims.map((x) => x.items.length)).toEqual([2, 3, 3])
-    const criterios = { ser: ['a', 'b', 'c'], saber: ['d', 'e', 'f', 'g'], hacer: ['h'] }
+    expect(vacio.dims.map((x) => x.items.length)).toEqual([2, 5, 5])
+    const criterios = { ser: ['a', 'b', 'c'], saber: ['d', 'e', 'f', 'g', 'i', 'j'], hacer: ['h'] }
     const lleno = disenoRegistro({ anchoUtil: CARTA, nFechas: 12, criterios })
-    expect(lleno.dims.map((x) => x.items.length)).toEqual([3, 4, 3])
+    expect(lleno.dims.map((x) => x.items.length)).toEqual([3, 6, 5])
     expect(lleno.dims.map((x) => x.peso)).toEqual([10, 45, 40])
   })
 })
