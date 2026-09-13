@@ -1276,6 +1276,8 @@ export default function NuevoPDC() {
             datos={datos}
             pdc={pdc}
             onChange={setPdc}
+            pdcsDelMaestro={pdcs}
+            pdcGuardadoId={pdcGuardadoId}
             areaActiva={areaActiva}
             onAreaActiva={setAreaActiva}
           />

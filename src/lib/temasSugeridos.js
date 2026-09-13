@@ -14,6 +14,8 @@
  * los mismos cuatro contenidos y el maestro entregaba tres veces el mismo plan;
  * ahora el PDC 2 sigue donde terminó el 1, y el 3 donde terminó el 2.
  */
+import { dondeSeTrabajo } from './temasTrabajados.js'
+
 export const MAX_TEMAS = 4
 
 /**
@@ -52,13 +54,21 @@ const armables = (contenidos = []) => {
   return conPlan.length > 0 ? conPlan : lista
 }
 
-export function ventanaDelPdc(contenidos = [], numPdc = 1, max = MAX_TEMAS) {
+export function ventanaDelPdc(contenidos = [], numPdc = 1, max = MAX_TEMAS, usados = null) {
   const n = Math.max(Number(numPdc) || 1, 1)
   const inicio = (n - 1) * max
-  return armables(contenidos ?? []).slice(inicio, inicio + max)
+  const lista = armables(contenidos ?? [])
+  if (!usados?.size) return lista.slice(inicio, inicio + max)
+  // Los temas ya trabajados en otro PDC no se proponen: desde donde empieza la
+  // ventana de este PDC se toman los siguientes que no se hayan trabajado. Si el
+  // PDC 1 usó otros temas que los sugeridos, el PDC 2 no los repite.
+  return lista
+    .slice(inicio)
+    .filter((c) => !dondeSeTrabajo(c, usados))
+    .slice(0, max)
 }
 
-export function temasDeArea(area, contenidos = [], max = MAX_TEMAS, numPdc = 1) {
+export function temasDeArea(area, contenidos = [], max = MAX_TEMAS, numPdc = 1, usados = null) {
   const propios = (area?.temas ?? []).filter((t) => t?.id)
   if (propios.length > 0) return { temas: propios.slice(0, max), sugeridos: false }
   // `temasElegidos` distingue «todavía no eligió» de «eligió que ninguno».
@@ -68,7 +78,7 @@ export function temasDeArea(area, contenidos = [], max = MAX_TEMAS, numPdc = 1) 
   // Los PDC guardados antes de esta marca no la traen: lista vacía sin marca
   // sigue significando «no eligió», así que se les propone como siempre.
   if (area?.temasElegidos) return { temas: [], sugeridos: false }
-  return { temas: ventanaDelPdc(contenidos, numPdc, max), sugeridos: true }
+  return { temas: ventanaDelPdc(contenidos, numPdc, max, usados), sugeridos: true }
 }
 
 /**
@@ -102,11 +112,23 @@ export function alternarTema(seleccion = [], contenido, catalogo = [], max = MAX
  * si no eligió, los que propone el catálogo. Es exactamente lo que ve en
  * pantalla, así que el plan no puede salir de algo que no vio.
  */
-export function mapaTemasDelPlan(areas = [], contenidosPorArea = {}, max = MAX_TEMAS, numPdc = 1) {
+export function mapaTemasDelPlan(
+  areas = [],
+  contenidosPorArea = {},
+  max = MAX_TEMAS,
+  numPdc = 1,
+  usadosPorArea = {},
+) {
   const mapa = {}
   for (const a of areas) {
     if (!a?.area) continue
-    mapa[a.area] = temasDeArea(a, contenidosPorArea[a.area] ?? [], max, numPdc).temas
+    mapa[a.area] = temasDeArea(
+      a,
+      contenidosPorArea[a.area] ?? [],
+      max,
+      numPdc,
+      usadosPorArea[a.area],
+    ).temas
   }
   return mapa
 }
@@ -121,12 +143,13 @@ export function mapaTemasDelPlan(areas = [], contenidosPorArea = {}, max = MAX_T
  * ninguna. Eso es cierto y hay que decirlo, no rellenarlo repitiendo lo del
  * PDC anterior.
  */
-export function areasSinTemas(areas = [], contenidosPorArea = {}, numPdc = 1) {
+export function areasSinTemas(areas = [], contenidosPorArea = {}, numPdc = 1, usadosPorArea = {}) {
   return areas
     .filter(
       (a) =>
         a?.area &&
-        temasDeArea(a, contenidosPorArea[a.area] ?? [], MAX_TEMAS, numPdc).temas.length === 0,
+        temasDeArea(a, contenidosPorArea[a.area] ?? [], MAX_TEMAS, numPdc, usadosPorArea[a.area])
+          .temas.length === 0,
     )
     .map((a) => a.area)
 }

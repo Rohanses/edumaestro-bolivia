@@ -4,6 +4,8 @@ import { buscarEnCatalogo, terminosDe } from '../lib/buscarTemas.js'
 import { expandirModulos } from '../lib/contenidosModulares.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { debePreguntarTemas } from '../lib/editorPlan.js'
+import { dondeSeTrabajo, temasYaTrabajados } from '../lib/temasTrabajados.js'
+import { nombreTrimestre } from '../lib/misPDC.js'
 import {
   MAX_TEMAS,
   temasDeArea,
@@ -66,6 +68,8 @@ export default function PanelMaterias({
   datos,
   generando = false,
   preguntarTemas = false,
+  pdcsDelMaestro = [],
+  pdcGuardadoId = null,
 }) {
   const { confirmar } = useToast()
   const [temasAbiertos, setTemasAbiertos] = useState(null) // índice del área en la ventana
@@ -109,7 +113,37 @@ export default function PanelMaterias({
   const tienePlan = (a) => !!a?.semanas?.some((s) => s.secuencia)
   const algunPlan = areas.some(tienePlan)
 
-  const sinTemas = data ? areasSinTemas(areas, catalogo, datos.num_pdc) : []
+  // Los temas que el maestro ya trabajó en sus otros PDC de este grado, por área:
+  // no se proponen y en la ventana salen bloqueados (ver temasTrabajados.js).
+  const usadosPorArea = useMemo(
+    () =>
+      Object.fromEntries(
+        areas.map((a) => [
+          a.area,
+          temasYaTrabajados(pdcsDelMaestro, {
+            nivel: datos.nivel,
+            area: a.area,
+            grado: datos.grado,
+            paralelo: datos.paralelo,
+            trimestre: datos.trimestre,
+            numPdc: datos.num_pdc,
+            excluirId: pdcGuardadoId,
+          }),
+        ]),
+      ),
+    [
+      areas,
+      pdcsDelMaestro,
+      datos.nivel,
+      datos.grado,
+      datos.paralelo,
+      datos.trimestre,
+      datos.num_pdc,
+      pdcGuardadoId,
+    ],
+  )
+
+  const sinTemas = data ? areasSinTemas(areas, catalogo, datos.num_pdc, usadosPorArea) : []
 
   const quitar = async (e, a, i) => {
     e.stopPropagation()
@@ -123,7 +157,10 @@ export default function PanelMaterias({
   }
 
   const armar = (opciones) =>
-    onGenerarTodo(mapaTemasDelPlan(areas, catalogo, MAX_TEMAS, datos.num_pdc), opciones)
+    onGenerarTodo(
+      mapaTemasDelPlan(areas, catalogo, MAX_TEMAS, datos.num_pdc, usadosPorArea),
+      opciones,
+    )
   const preguntar = preguntarTemas && !generando && debePreguntarTemas(areas)
   // Empieza por la primera materia a la que todavía no le eligió temas.
   const elegirMisTemas = () => {
@@ -172,7 +209,13 @@ export default function PanelMaterias({
         {areas.map((a, i) => {
           const seleccionada = i === activa
           const contenidos = catalogo[a.area] ?? []
-          const { temas, sugeridos } = temasDeArea(a, contenidos, MAX_TEMAS, datos.num_pdc)
+          const { temas, sugeridos } = temasDeArea(
+            a,
+            contenidos,
+            MAX_TEMAS,
+            datos.num_pdc,
+            usadosPorArea[a.area],
+          )
           return (
             <div
               key={`${a.area}-${i}`}
@@ -326,6 +369,7 @@ export default function PanelMaterias({
         trimestresExtra={trimestresExtra}
         onTrimestresExtra={setTrimestresExtra}
         cargandoExtra={loading}
+        usados={areaAbierta ? usadosPorArea[areaAbierta.area] : null}
       />
     </div>
   )
@@ -366,6 +410,7 @@ function ModalTemas({
   onTrimestresExtra,
   cargandoExtra,
   datos,
+  usados,
 }) {
   // El buscador: con doce temas por trimestre —y hasta treinta y seis si el
   // maestro suma los otros dos—, quien ya sabe qué busca no tenía forma de
@@ -411,7 +456,7 @@ function ModalTemas({
   // uno a uno, y lo que se olvidaba desmarcar se colaba en el PDC. Ahora la
   // sugerencia se SEÑALA pero no se marca, y se acepta con un botón.
   const elegidos = (area.temas ?? []).filter((t) => t?.id)
-  const sugeridos = ventanaDelPdc(contenidos, numPdc, MAX_TEMAS)
+  const sugeridos = ventanaDelPdc(contenidos, numPdc, MAX_TEMAS, usados)
   const idsSugeridos = new Set(sugeridos.map((c) => c.id))
   const conPlan = !!area.semanas?.some((s) => s.secuencia)
 
@@ -451,8 +496,9 @@ function ModalTemas({
         key={c.id}
         contenido={c}
         activo={activo}
-        bloqueado={!activo && elegidos.length >= MAX_TEMAS}
+        bloqueado={!activo && (elegidos.length >= MAX_TEMAS || Boolean(dondeSeTrabajo(c, usados)))}
         sugerido={!activo && idsSugeridos.has(c.id)}
+        trabajadoEn={dondeSeTrabajo(c, usados)}
         trimestrePdc={trimestrePdc}
         terminos={terminos}
         onClick={onClick}
@@ -491,6 +537,13 @@ function ModalTemas({
             )}
           </div>
         </div>
+
+        {usados?.size > 0 && (
+          <p className="mb-3 rounded-xl bg-surface px-3 py-2 text-xs text-slate-600">
+            Los temas que ya trabajaste en tus otros PDC de este grado salen bloqueados, para que no
+            los repitas.
+          </p>
+        )}
 
         {/* Traer temas de otro trimestre: el calendario del Ministerio es uno y
             el de cada unidad educativa es otro. Cerrado por defecto. */}
@@ -636,6 +689,7 @@ function TarjetaTema({
   trimestrePdc,
   terminos,
   onClick,
+  trabajadoEn = null,
 }) {
   const deOtroTrimestre = c.trimestre != null && Number(c.trimestre) !== Number(trimestrePdc)
   return (
@@ -676,6 +730,12 @@ function TarjetaTema({
             {sugerido && (
               <span className="text-[10px] font-medium uppercase tracking-wide text-primary/70">
                 sugerido
+              </span>
+            )}
+            {trabajadoEn && (
+              <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                Ya trabajado · PDC {trabajadoEn.num}
+                {trabajadoEn.trimestre ? ` · ${nombreTrimestre(trabajadoEn.trimestre)}` : ''}
               </span>
             )}
             {/* Enunciado oficial sin secuencia didáctica: es elegible —para eso
