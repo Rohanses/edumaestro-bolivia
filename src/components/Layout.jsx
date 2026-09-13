@@ -15,6 +15,12 @@ import AvisoRespuestaSoporte from './AvisoRespuestaSoporte.jsx'
 
 // `movil: true` = va en la barra inferior del móvil (máx. 4 + el botón «Más»).
 // El resto se agrupa dentro de «Más» para que la barra no quede apretada.
+//
+// `grupo` ordena la barra lateral en tres bloques. POR QUÉ (2026-09-13): la barra
+// del móvil llevaba Cuaderno y Créditos y dejaba «Historial» dentro de «Más»,
+// cuando ahí viven la descarga de lo ya hecho y el siguiente PDC —lo que hace
+// volver al maestro cada trimestre—. El Cuaderno casi no aparece en los cobros y
+// los Créditos se abren tocando el saldo, que está siempre a la vista arriba.
 const ITEMS = [
   {
     to: '/dashboard',
@@ -30,25 +36,17 @@ const ITEMS = [
   },
   {
     to: '/nuevo-pdc',
-    etiqueta: 'Nuevo',
+    etiqueta: 'Nuevo PDC',
+    etiquetaCorta: 'Nuevo',
+    grupo: 'planificar',
     movil: true,
     icono: <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />,
   },
   {
-    to: '/cuaderno',
-    etiqueta: 'Cuaderno',
-    movil: true,
-    icono: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"
-      />
-    ),
-  },
-  {
     to: '/historial',
-    etiqueta: 'Historial',
+    etiqueta: 'Mis PDC',
+    grupo: 'planificar',
+    movil: true,
     icono: (
       <path
         strokeLinecap="round"
@@ -58,8 +56,21 @@ const ITEMS = [
     ),
   },
   {
+    to: '/cuaderno',
+    etiqueta: 'Cuaderno',
+    grupo: 'herramientas',
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"
+      />
+    ),
+  },
+  {
     to: '/biblioteca',
     etiqueta: 'Biblioteca',
+    grupo: 'herramientas',
     icono: (
       <path
         strokeLinecap="round"
@@ -69,13 +80,12 @@ const ITEMS = [
     ),
   },
   {
-    // La única página que puede cobrar no tenía entrada en el menú: se llegaba
-    // sólo tocando la píldora del saldo o cuando saltaba un aviso. Ocupa el
-    // lugar que tenía Tutoriales en la barra del móvil —los tutoriales siguen a
-    // un toque, dentro de «Más»— porque poder pagar pesa más que poder mirar.
+    // La única página que puede cobrar no tenía entrada en el menú. Estuvo en la
+    // barra del móvil; desde que el saldo está siempre a la vista arriba (y abre
+    // la recarga), va en «Mi cuenta» y su lugar en la barra lo ocupa «Mis PDC».
     to: '/suscripcion',
     etiqueta: 'Créditos',
-    movil: true,
+    grupo: 'cuenta',
     icono: (
       <path
         strokeLinecap="round"
@@ -85,22 +95,14 @@ const ITEMS = [
     ),
   },
   {
-    to: '/tutoriales',
-    etiqueta: 'Tutoriales',
-    icono: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"
-      />
-    ),
-  },
-  {
     // Soporte con entrada propia: el buzón vivía sólo en el pie de página y en
     // toda la vida del producto llegó UN mensaje. Quien tiene un problema no
     // baja a buscarlo; y quien recibe respuesta necesita dónde volver a leerla.
     to: '/ayuda',
+    // Con los tutoriales dentro: eran dos entradas para lo mismo, y «Ayuda» sola
+    // la abrió una persona en un mes.
     etiqueta: 'Ayuda',
+    grupo: 'cuenta',
     icono: (
       <path
         strokeLinecap="round"
@@ -112,6 +114,7 @@ const ITEMS = [
   {
     to: '/perfil',
     etiqueta: 'Perfil',
+    grupo: 'cuenta',
     icono: (
       <path
         strokeLinecap="round"
@@ -129,18 +132,31 @@ const ITEMS_ADMIN = [
   {
     to: '/seguimiento',
     etiqueta: 'Mi aula',
-    icono: <path strokeLinecap="round" strokeLinejoin="round" d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 21v-3a8 8 0 0 1 16 0v3M4 11l-2 3m18-3 2 3" />,
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 21v-3a8 8 0 0 1 16 0v3M4 11l-2 3m18-3 2 3"
+      />
+    ),
   },
   {
     to: '/familias',
     etiqueta: 'Familias',
-    icono: <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18v13h-8l-5 4v-4H3V4Zm4 5h10M7 13h6" />,
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 4h18v13h-8l-5 4v-4H3V4Zm4 5h10M7 13h6"
+      />
+    ),
   },
 ]
 
 const ADMIN_ITEM = {
   to: '/admin',
   etiqueta: 'Admin',
+  grupo: 'cuenta',
   icono: (
     <path
       strokeLinecap="round"
@@ -149,6 +165,13 @@ const ADMIN_ITEM = {
     />
   ),
 }
+
+// Los bloques de la barra lateral, en orden. Lo que no tiene grupo va arriba.
+const GRUPOS = [
+  { id: 'planificar', titulo: 'Planificar' },
+  { id: 'herramientas', titulo: 'Herramientas' },
+  { id: 'cuenta', titulo: 'Mi cuenta' },
+]
 
 function ItemNav({ item, vertical, onNavegar }) {
   return (
@@ -176,7 +199,7 @@ function ItemNav({ item, vertical, onNavegar }) {
       >
         {item.icono}
       </svg>
-      {item.etiqueta}
+      {vertical ? item.etiqueta : (item.etiquetaCorta ?? item.etiqueta)}
     </NavLink>
   )
 }
@@ -197,110 +220,124 @@ export default function Layout() {
     // dentro puede abrirlo con `useRecarga()` sin navegar a otro sitio, que es
     // lo que hacía perder el hilo —y la compra— a mitad de un PDC.
     <RecargaProvider>
-    <AyudaProvider>
-    <div className="min-h-screen md:flex">
-      {/* Sidebar escritorio */}
-      <aside className="glass hidden md:flex md:flex-col md:w-60 md:shrink-0 border-y-0 border-l-0 p-4 sticky top-0 h-screen rounded-none">
-        <Logo size={40} conNombre className="mb-8 px-1" />
-        <nav className="flex flex-col gap-1">
-          {items.map((item) => (
-            <ItemNav key={item.to} item={item} vertical />
-          ))}
-        </nav>
-        <SelectorTema className="mt-auto pt-4" />
-        <div className="px-1.5 pt-4 border-t border-border">
-          <Link to="/perfil" className="flex items-center gap-2" title="Mi perfil">
-            <Avatar
-              url={identidad?.avatar_url}
-              nombre={identidad?.nombre_completo}
-              email={identidad?.email}
-              size={34}
-            />
-            <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">
-              {identidad?.nombre_completo || 'Docente'}
-            </p>
-          </Link>
-          <SaldoCreditos profile={profile} className="mt-1" />
-        </div>
-      </aside>
+      <AyudaProvider>
+        <div className="min-h-screen md:flex">
+          {/* Sidebar escritorio */}
+          <aside className="glass hidden md:flex md:flex-col md:w-60 md:shrink-0 border-y-0 border-l-0 p-4 sticky top-0 h-screen rounded-none">
+            <Logo size={40} conNombre className="mb-8 px-1" />
+            <nav className="flex flex-col gap-1 overflow-y-auto">
+              {items
+                .filter((item) => !item.grupo)
+                .map((item) => (
+                  <ItemNav key={item.to} item={item} vertical />
+                ))}
+              {GRUPOS.map((g) => (
+                <div key={g.id} className="mt-3 flex flex-col gap-1">
+                  <p className="px-3.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                    {g.titulo}
+                  </p>
+                  {items
+                    .filter((item) => item.grupo === g.id)
+                    .map((item) => (
+                      <ItemNav key={item.to} item={item} vertical />
+                    ))}
+                </div>
+              ))}
+            </nav>
+            <SelectorTema className="mt-auto pt-4" />
+            <div className="px-1.5 pt-4 border-t border-border">
+              <Link to="/perfil" className="flex items-center gap-2" title="Mi perfil">
+                <Avatar
+                  url={identidad?.avatar_url}
+                  nombre={identidad?.nombre_completo}
+                  email={identidad?.email}
+                  size={34}
+                />
+                <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">
+                  {identidad?.nombre_completo || 'Docente'}
+                </p>
+              </Link>
+              <SaldoCreditos profile={profile} className="mt-1" />
+            </div>
+          </aside>
 
-      {/* Contenido */}
-      <main className="flex-1 pb-20 md:pb-8">
-        <AvisoSinConexion />
-        {/* En móvil la barra lateral no existe (`hidden md:flex`), así que el
+          {/* Contenido */}
+          <main className="flex-1 pb-20 md:pb-8">
+            <AvisoSinConexion />
+            {/* En móvil la barra lateral no existe (`hidden md:flex`), así que el
             saldo no se veía en ninguna parte y el maestro sólo se enteraba al
             chocar con el muro. Esta tira lo pone siempre a la vista. */}
-        <div className="sticky top-0 z-20 flex justify-end border-b border-border bg-card/80 px-4 py-2 backdrop-blur md:hidden">
-          <SaldoCreditos profile={profile} />
-        </div>
-        <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
-          {/* Responder no sirve de nada si el maestro no se entera: no vuelve
-              solo a mirar la pantalla de ayuda. */}
-          <AvisoRespuestaSoporte />
-          <Outlet />
-          <LegalFooter className="mt-10 mb-2" />
-        </div>
-      </main>
-
-      {/* Panel «Más» (móvil): accesos secundarios agrupados */}
-      {masAbierto && (
-        <>
-          <button
-            type="button"
-            aria-label="Cerrar menú"
-            onClick={() => setMasAbierto(false)}
-            className="fixed inset-0 z-30 bg-slate-900/30 md:hidden"
-          />
-          <div className="glass fixed inset-x-3 bottom-20 z-40 rounded-2xl p-2 shadow-lg md:hidden">
-            <div className="grid grid-cols-3 gap-1">
-              {secundarios.map((item) => (
-                <ItemNav key={item.to} item={item} onNavegar={() => setMasAbierto(false)} />
-              ))}
+            <div className="sticky top-0 z-20 flex justify-end border-b border-border bg-card/80 px-4 py-2 backdrop-blur md:hidden">
+              <SaldoCreditos profile={profile} />
             </div>
-            <SelectorTema className="mt-2 border-t border-border pt-2" />
-          </div>
-        </>
-      )}
+            <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
+              {/* Responder no sirve de nada si el maestro no se entera: no vuelve
+              solo a mirar la pantalla de ayuda. */}
+              <AvisoRespuestaSoporte />
+              <Outlet />
+              <LegalFooter className="mt-10 mb-2" />
+            </div>
+          </main>
 
-      {/* Bottom nav móvil: 4 principales + «Más» */}
-      <nav className="glass fixed bottom-0 inset-x-0 z-40 flex justify-around border-x-0 border-b-0 rounded-none pb-[env(safe-area-inset-bottom)] md:hidden">
-        {principales.map((item) => (
-          <ItemNav key={item.to} item={item} onNavegar={() => setMasAbierto(false)} />
-        ))}
-        {secundarios.length > 0 && (
-          <button
-            type="button"
-            aria-expanded={masAbierto}
-            onClick={() => setMasAbierto((v) => !v)}
-            className={`flex flex-col items-center gap-0.5 px-3 py-2 text-[11px] font-medium transition-colors ${
-              masAbierto ? 'text-primary' : 'text-slate-500'
-            }`}
-          >
-            <svg
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={1.8}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm6 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm6 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
+          {/* Panel «Más» (móvil): accesos secundarios agrupados */}
+          {masAbierto && (
+            <>
+              <button
+                type="button"
+                aria-label="Cerrar menú"
+                onClick={() => setMasAbierto(false)}
+                className="fixed inset-0 z-30 bg-slate-900/30 md:hidden"
               />
-            </svg>
-            Más
-          </button>
-        )}
-      </nav>
+              <div className="glass fixed inset-x-3 bottom-20 z-40 rounded-2xl p-2 shadow-lg md:hidden">
+                <div className="grid grid-cols-3 gap-1">
+                  {secundarios.map((item) => (
+                    <ItemNav key={item.to} item={item} onNavegar={() => setMasAbierto(false)} />
+                  ))}
+                </div>
+                <SelectorTema className="mt-2 border-t border-border pt-2" />
+              </div>
+            </>
+          )}
 
-      {/* Avisa en el momento en que se agota el saldo, venga el gasto del flujo
+          {/* Bottom nav móvil: 4 principales + «Más» */}
+          <nav className="glass fixed bottom-0 inset-x-0 z-40 flex justify-around border-x-0 border-b-0 rounded-none pb-[env(safe-area-inset-bottom)] md:hidden">
+            {principales.map((item) => (
+              <ItemNav key={item.to} item={item} onNavegar={() => setMasAbierto(false)} />
+            ))}
+            {secundarios.length > 0 && (
+              <button
+                type="button"
+                aria-expanded={masAbierto}
+                onClick={() => setMasAbierto((v) => !v)}
+                className={`flex flex-col items-center gap-0.5 px-3 py-2 text-[11px] font-medium transition-colors ${
+                  masAbierto ? 'text-primary' : 'text-slate-500'
+                }`}
+              >
+                <svg
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm6 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm6 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
+                  />
+                </svg>
+                Más
+              </button>
+            )}
+          </nav>
+
+          {/* Avisa en el momento en que se agota el saldo, venga el gasto del flujo
           que venga. */}
-      <AvisoSaldoAgotado />
+          <AvisoSaldoAgotado />
 
-      <BotonesFlotantes />
-    </div>
-    </AyudaProvider>
+          <BotonesFlotantes />
+        </div>
+      </AyudaProvider>
     </RecargaProvider>
   )
 }

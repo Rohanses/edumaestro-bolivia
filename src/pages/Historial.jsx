@@ -3,17 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { usePDC } from '../hooks/usePDC.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { track } from '../lib/analytics.js'
-import { AREAS_POR_NIVEL, NIVELES, TRIMESTRES } from '../constants/sep.js'
-import { CAMPOS_MODULAR } from '../constants/modular.js'
-import { AREAS_GUARDADAS_ESPECIAL } from '../constants/especial.js'
 import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
-import { borradorSiguiente } from '../lib/siguientePDC.js'
+import { agruparPDCs, areasDePDC, masReciente, nombreTrimestre } from '../lib/misPDC.js'
+import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 import { compartirPDCPorWhatsApp } from '../lib/compartirWhatsApp.js'
 import EvaluacionModal from '../components/EvaluacionModal.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 import Card from '../components/ui/Card.jsx'
-import Select from '../components/ui/Select.jsx'
 import Modal from '../components/ui/Modal.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
@@ -26,15 +23,6 @@ const COLOR_NIVEL = {
   Modular: 'purple',
   Especial: 'teal',
 }
-// En el nivel Modular el "área" guardada es el CAMPO de saberes.
-const AREAS_ESPECIAL = AREAS_GUARDADAS_ESPECIAL
-const TODAS_LAS_AREAS = [
-  ...new Set([
-    ...Object.values(AREAS_POR_NIVEL).flat(),
-    ...Object.keys(CAMPOS_MODULAR),
-    ...AREAS_ESPECIAL,
-  ]),
-]
 
 const TONO_ACCION = {
   primary: 'text-primary hover:bg-primary/10',
@@ -68,8 +56,13 @@ export default function Historial() {
   const { user } = useAuth()
   const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
   const navigate = useNavigate()
-  const { toast, confirmar } = useToast()
-  const [filtros, setFiltros] = useState({ nivel: '', area: '', trimestre: '' })
+  const { toast } = useToast()
+  const abrirSiguientePDC = useAbrirSiguientePDC()
+  const [busqueda, setBusqueda] = useState('')
+  // Qué PDC tiene sus acciones abiertas y qué trimestres están desplegados.
+  // `null` = lo de entrada: el PDC más reciente y su trimestre.
+  const [seleccionadoId, setSeleccionadoId] = useState(null)
+  const [abiertos, setAbiertos] = useState(null)
   const [aEliminar, setAEliminar] = useState(null)
   const [eliminando, setEliminando] = useState(false)
   const [aClonar, setAClonar] = useState(null)
@@ -113,24 +106,6 @@ export default function Historial() {
     } finally {
       setCompartiendoId(null)
     }
-  }
-
-  // El siguiente PDC abre el paso 1 con todo puesto menos los temas. Si había un
-  // borrador sin guardar se pregunta antes: se reemplaza.
-  const abrirSiguiente = async (p) => {
-    const b = borradorSiguiente(p)
-    if (!b) return
-    if (localStorage.getItem('edumaestro:borrador-pdc')) {
-      const ok = await confirmar({
-        titulo: `Crear el PDC N° ${b.datos.num_pdc}`,
-        mensaje: 'Tienes un PDC sin terminar en el editor y se va a reemplazar. ¿Seguimos?',
-        textoConfirmar: 'Sí, crear',
-      })
-      if (!ok) return
-    }
-    localStorage.setItem('edumaestro:borrador-pdc', JSON.stringify(b))
-    track('pdc_siguiente_abierto', { desde: 'historial', nivel: p.nivel })
-    navigate('/nuevo-pdc')
   }
 
   const confirmarClonar = () => {
@@ -205,18 +180,10 @@ export default function Historial() {
     fetchPDCs({ userId: user?.id })
   }, [fetchPDCs, user?.id])
 
-  // Un PDC puede cubrir varias áreas (el maestro de aula que además dicta
-  // Educación Física, por ejemplo). La columna `area` guarda sólo la primera
-  // por retrocompatibilidad, así que la lista completa se lee de `pdc_areas`.
-  const areasDePdc = (p) => {
-    const lista = Array.isArray(p.pdc_areas) ? p.pdc_areas.map((a) => a?.area).filter(Boolean) : []
-    return lista.length > 0 ? lista : [p.area].filter(Boolean)
-  }
-
   // En la lista no cabe el nombre de seis áreas, así que se muestra la primera
   // y un contador; el detalle completo va en el tooltip.
   const etiquetaAreas = (p) => {
-    const lista = areasDePdc(p)
+    const lista = areasDePDC(p)
     if (lista.length <= 1) return lista[0] ?? ''
     return (
       <span title={lista.join(' · ')}>
@@ -235,42 +202,28 @@ export default function Historial() {
         })
       : null
 
-  const filtrados = useMemo(
-    () =>
-      pdcs.filter(
-        (p) =>
-          (!filtros.nivel || p.nivel === filtros.nivel) &&
-          // Coincide si CUALQUIERA de sus áreas es la buscada; si no, un PDC
-          // multi-área desaparecería al filtrar por su segunda área.
-          (!filtros.area || areasDePdc(p).includes(filtros.area)) &&
-          (!filtros.trimestre || String(p.trimestre) === filtros.trimestre),
-      ),
-    [pdcs, filtros],
-  )
-
-  // El filtro de área se encadena al nivel: solo lista las áreas de ese nivel
-  // (todas si no hay nivel elegido) y se limpia si deja de pertenecer. En el
-  // nivel Modular las "áreas" son los campos de saberes.
-  const areasDeNivel = (nivel) =>
-    nivel === 'Modular'
-      ? Object.keys(CAMPOS_MODULAR)
-      : nivel === 'Especial'
-        ? AREAS_ESPECIAL
-        : nivel === 'Multigrado'
-          ? AREAS_POR_NIVEL.Primaria
-          : (AREAS_POR_NIVEL[nivel] ?? [])
-  const areasFiltrables = filtros.nivel ? areasDeNivel(filtros.nivel) : TODAS_LAS_AREAS
-
-  const onFiltro = (e) => {
-    const { name, value } = e.target
-    setFiltros((prev) => {
-      const next = { ...prev, [name]: value }
-      if (name === 'nivel' && next.area) {
-        const validas = value ? areasDeNivel(value) : TODAS_LAS_AREAS
-        if (!validas.includes(next.area)) next.area = ''
-      }
-      return next
-    })
+  // La búsqueda sólo aparece con muchos PDC: con pocos, los grupos ya se ven.
+  const termino = busqueda
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+  const coincide = (p) =>
+    !termino ||
+    [...areasDePDC(p), p.grado, p.nivel]
+      .join(' ')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .includes(termino)
+  const bloques = useMemo(() => agruparPDCs(pdcs.filter(coincide)), [pdcs, termino]) // eslint-disable-line react-hooks/exhaustive-deps
+  const seleccionado = seleccionadoId ?? masReciente(pdcs)?.id ?? null
+  const abiertosAhora = abiertos ?? new Set(bloques[0] ? [bloques[0].clave] : [])
+  const alternarBloque = (clave) => {
+    const nuevo = new Set(abiertosAhora)
+    if (nuevo.has(clave)) nuevo.delete(clave)
+    else nuevo.add(clave)
+    setAbiertos(nuevo)
   }
 
   const confirmarEliminar = async () => {
@@ -325,22 +278,6 @@ export default function Historial() {
           </svg>
         </AccionBtn>
       )}
-      {borradorSiguiente(p) && (
-        <AccionBtn
-          etiqueta={`PDC ${borradorSiguiente(p).datos.num_pdc} →`}
-          onClick={() => abrirSiguiente(p)}
-        >
-          <svg
-            className="h-4.5 w-4.5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-        </AccionBtn>
-      )}
       <AccionBtn etiqueta="Clonar" tono="slate" onClick={() => setAClonar(p)}>
         <svg
           className="h-4.5 w-4.5"
@@ -386,7 +323,12 @@ export default function Historial() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-semibold text-slate-900">Historial de PDCs</h1>
+      <div>
+        <h1 className="text-xl font-semibold text-slate-900">Mis PDC</h1>
+        <p className="text-sm text-slate-500">
+          Ordenados por trimestre: en cada materia ves qué PDC tienes y creas el que sigue.
+        </p>
+      </div>
 
       {/* Lo que se está viendo salió del respaldo del equipo, no del servidor.
           Se dice para que nadie crea que perdió un PDC que guardó en otro lado:
@@ -399,47 +341,20 @@ export default function Historial() {
         </Card>
       )}
 
-      {/* Filtros */}
-      <div className="grid grid-cols-3 gap-3">
-        <Select
-          name="nivel"
-          value={filtros.nivel}
-          onChange={onFiltro}
-          aria-label="Filtrar por nivel"
-        >
-          <option value="">Nivel: todos</option>
-          {[...NIVELES, 'Multigrado', 'Modular', 'Especial'].map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </Select>
-        <Select name="area" value={filtros.area} onChange={onFiltro} aria-label="Filtrar por área">
-          <option value="">Área: todas</option>
-          {areasFiltrables.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </Select>
-        <Select
-          name="trimestre"
-          value={filtros.trimestre}
-          onChange={onFiltro}
-          aria-label="Filtrar por trimestre"
-        >
-          <option value="">Trimestre: todos</option>
-          {TRIMESTRES.map((t) => (
-            <option key={t} value={t}>
-              {t}° trimestre
-            </option>
-          ))}
-        </Select>
-      </div>
+      {pdcs.length > 6 && (
+        <input
+          type="search"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="Buscar materia, grado o nivel"
+          aria-label="Buscar en mis PDC"
+          className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+        />
+      )}
 
       {loading ? (
         <Card className="h-48 animate-pulse bg-slate-100" />
-      ) : filtrados.length === 0 ? (
+      ) : bloques.length === 0 ? (
         <Card className="p-10 text-center">
           <p className="font-medium text-slate-700 mb-1">
             {pdcs.length === 0 ? 'Aún no tienes ningún PDC' : 'Sin resultados'}
@@ -447,7 +362,7 @@ export default function Historial() {
           <p className="text-sm text-slate-500">
             {pdcs.length === 0
               ? 'Crea tu primer Plan de Desarrollo Curricular en minutos.'
-              : 'Ningún PDC coincide con los filtros seleccionados.'}
+              : 'Ningún PDC coincide con lo que buscaste.'}
           </p>
           {pdcs.length === 0 && (
             <Button className="mt-4" onClick={() => navigate('/nuevo-pdc')}>
@@ -456,66 +371,124 @@ export default function Historial() {
           )}
         </Card>
       ) : (
-        <>
-          {/* Escritorio: tabla */}
-          <Card className="hidden overflow-x-auto md:block">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-slate-500">
-                  <th className="px-4 py-3 font-medium">Área</th>
-                  <th className="px-4 py-3 font-medium">Grado</th>
-                  <th className="px-4 py-3 font-medium">Nivel</th>
-                  <th className="px-4 py-3 font-medium">Trimestre</th>
-                  <th className="px-4 py-3 font-medium">N° PDC</th>
-                  <th className="px-4 py-3 font-medium">Fecha</th>
-                  <th className="px-4 py-3 font-medium text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtrados.map((p) => (
-                  <tr key={p.id} className="border-b border-border last:border-0 hover:bg-surface">
-                    <td className="px-4 py-3 font-medium text-slate-800">{etiquetaAreas(p)}</td>
-                    <td className="px-4 py-3 text-slate-600">{p.grado}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant={COLOR_NIVEL[p.nivel] ?? 'gray'}>{p.nivel}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">{p.trimestre}°</td>
-                    <td className="px-4 py-3 text-slate-600">PDC {p.num_pdc}</td>
-                    <td className="px-4 py-3 text-slate-500">
-                      {new Date(p.created_at).toLocaleDateString('es-BO')}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-0.5">{acciones(p)}</div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
+        <div className="space-y-4">
+          {bloques.map((b, iBloque) => {
+            const abierto = abiertosAhora.has(b.clave)
+            const conGestion = bloques.some((o) => o.gestion !== b.gestion)
+            return (
+              <section key={b.clave} className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => alternarBloque(b.clave)}
+                  aria-expanded={abierto}
+                  className="flex w-full items-center justify-between gap-2 px-1 text-left"
+                >
+                  <h2 className="text-sm font-semibold text-slate-800">
+                    {nombreTrimestre(b.trimestre)}
+                    {conGestion ? ` · ${b.gestion}` : ''}
+                    {iBloque === 0 && !termino && (
+                      <span className="ml-2 text-xs font-normal text-primary">el más reciente</span>
+                    )}
+                  </h2>
+                  <span className="text-xs text-slate-500">
+                    {b.total} PDC {abierto ? '▾' : '▸'}
+                  </span>
+                </button>
 
-          {/* Móvil: tarjetas */}
-          <div className="space-y-3 md:hidden">
-            {filtrados.map((p) => (
-              <Card key={p.id} className="p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-semibold text-slate-800">{etiquetaAreas(p)}</p>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {p.grado} · {p.trimestre}° trimestre · PDC {p.num_pdc}
-                    </p>
-                  </div>
-                  <Badge variant={COLOR_NIVEL[p.nivel] ?? 'gray'}>{p.nivel}</Badge>
-                </div>
-                <p className="mt-1 text-xs text-slate-400">
-                  {new Date(p.created_at).toLocaleDateString('es-BO')}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
-                  {acciones(p)}
-                </div>
-              </Card>
-            ))}
-          </div>
-        </>
+                {abierto &&
+                  b.filas.map((f) => {
+                    const elegido = f.pdcs.find((p) => p.id === seleccionado)
+                    return (
+                      <Card key={f.clave} className="p-3.5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-800">
+                              {etiquetaAreas(f.pdcs[0])}
+                            </p>
+                            <p className="text-xs text-slate-500">{f.grado}</p>
+                          </div>
+                          <Badge variant={COLOR_NIVEL[f.nivel] ?? 'gray'}>{f.nivel}</Badge>
+                        </div>
+
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                          {f.numeros.map(({ num, versiones }) => {
+                            const activo = versiones.some((p) => p.id === seleccionado)
+                            return (
+                              <button
+                                key={num}
+                                type="button"
+                                aria-pressed={activo}
+                                onClick={() => setSeleccionadoId(activo ? '' : versiones[0].id)}
+                                className={`rounded-lg border-2 px-2.5 py-1 text-xs font-semibold transition-colors ${
+                                  activo
+                                    ? 'border-primary bg-primary text-white'
+                                    : 'border-success/50 bg-success/5 text-success hover:border-success'
+                                }`}
+                              >
+                                ✓ PDC {num}
+                                {versiones.length > 1 ? ` (${versiones.length})` : ''}
+                              </button>
+                            )
+                          })}
+                          {f.siguiente && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                abrirSiguientePDC(f.siguiente, { desde: 'mis_pdc', nivel: f.nivel })
+                              }
+                              className="rounded-lg border-2 border-dashed border-primary/50 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/10"
+                            >
+                              + Crear PDC {f.siguiente.datos.num_pdc}
+                              {f.siguiente.datos.trimestre !== b.trimestre
+                                ? ` del ${nombreTrimestre(f.siguiente.datos.trimestre)}`
+                                : ''}
+                            </button>
+                          )}
+                        </div>
+
+                        {elegido && (
+                          <div className="mt-3 border-t border-border pt-3">
+                            <p className="mb-2 text-xs text-slate-500">
+                              PDC {elegido.num_pdc} · guardado el{' '}
+                              {new Date(elegido.created_at).toLocaleDateString('es-BO')}
+                            </p>
+                            {/* Si el mismo N° se guardó varias veces, se puede elegir la versión. */}
+                            {(() => {
+                              const versiones =
+                                f.numeros.find((x) => x.num === Number(elegido.num_pdc))
+                                  ?.versiones ?? []
+                              return versiones.length > 1 ? (
+                                <div className="mb-2 flex flex-wrap gap-1">
+                                  {versiones.map((v, iv) => (
+                                    <button
+                                      key={v.id}
+                                      type="button"
+                                      aria-pressed={v.id === elegido.id}
+                                      onClick={() => setSeleccionadoId(v.id)}
+                                      className={`rounded-md px-2 py-0.5 text-[11px] ${
+                                        v.id === elegido.id
+                                          ? 'bg-slate-700 text-white'
+                                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                      }`}
+                                    >
+                                      {iv === 0
+                                        ? 'La última'
+                                        : new Date(v.created_at).toLocaleDateString('es-BO')}
+                                    </button>
+                                  ))}
+                                </div>
+                              ) : null
+                            })()}
+                            <div className="flex flex-wrap gap-1">{acciones(elegido)}</div>
+                          </div>
+                        )}
+                      </Card>
+                    )
+                  })}
+              </section>
+            )
+          })}
+        </div>
       )}
 
       {/* Generar evaluación */}
