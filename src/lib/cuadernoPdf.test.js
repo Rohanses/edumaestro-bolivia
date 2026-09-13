@@ -15,6 +15,16 @@ describe('la hoja de registro en carta, como el registro real', () => {
     expect(ancho(d, 16)).toBeLessThanOrEqual(CARTA + 0.01)
   })
 
+  it('con 2 clases por semana el trimestre más largo (31 fechas) sigue en la misma hoja', () => {
+    for (const n of [25, 27, 31, 36]) {
+      const d = disenoRegistro({ anchoUtil: CARTA, nFechas: n, criterios: {} })
+      expect(d.fechasEnHoja).toBe(true)
+      expect(d.anchoFecha).toBeGreaterThanOrEqual(2.6)
+      expect(d.W.nombre).toBeGreaterThanOrEqual(44)
+      expect(ancho(d, n)).toBeLessThanOrEqual(CARTA + 0.01)
+    }
+  })
+
   it('con clases diarias la asistencia no cabe y va aparte, por mes', () => {
     const d = disenoRegistro({ anchoUtil: CARTA, nFechas: 60, criterios: {} })
     expect(d.fechasEnHoja).toBe(false)

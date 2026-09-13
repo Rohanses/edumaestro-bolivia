@@ -87,24 +87,38 @@ export function disenoRegistro({ anchoUtil, nFechas, criterios }) {
       items: Array.from({ length: n }, (_, i) => lista[i] ?? ''),
     }
   })
-  const W = { num: 6, nombre: 52, resumen: 4.3, item: 5, prom: 6.3, auto: 6, nota: 7.5, valor: 6.5 }
   const k = dims.reduce((s, d) => s + d.items.length, 0)
-  const fijo = W.num + W.nombre + 4 * W.resumen + k * W.item + 3 * W.prom + W.auto + W.nota + W.valor
-  const libre = anchoUtil - fijo
-  const MIN_FECHA = 3
-  const fechasEnHoja = nFechas > 0 && nFechas * MIN_FECHA <= libre
-  const anchoFecha = fechasEnHoja ? Math.min(5.5, libre / nFechas) : 0
-  let sobrante = libre - anchoFecha * (fechasEnHoja ? nFechas : 0)
-  // Lo que sobra ensancha el nombre (hasta 80 mm) y después las columnas de nota.
-  const extraNombre = Math.max(0, Math.min(sobrante, 80 - W.nombre))
-  sobrante -= extraNombre
-  const extraItem = sobrante > 0 ? Math.min(sobrante / k, 4) : 0
-  return {
-    dims,
-    fechasEnHoja,
-    anchoFecha,
-    W: { ...W, nombre: W.nombre + extraNombre, item: W.item + extraItem },
+  const fijoDe = (W) => W.num + W.nombre + 4 * W.resumen + k * W.item + 3 * W.prom + W.auto + W.nota + W.valor
+  const NORMAL = { num: 6, nombre: 52, resumen: 4.3, item: 5, prom: 6.3, auto: 6, nota: 7.5, valor: 6.5 }
+  // Con 2 clases por semana el 2.º trimestre llega a ~31 fechas: antes de mandar
+  // la asistencia a otra hoja se angostan el nombre y las casillas de nota, y la
+  // fecha baja de 3 a 2,6 mm: sigue entrando una letra (A, F, L, R).
+  const cabe = (W, min) => nFechas * min <= anchoUtil - fijoDe(W)
+  const W = cabe(NORMAL, 3) ? { ...NORMAL } : { ...NORMAL, nombre: 44, item: 4.4 }
+  const minFecha = cabe(W, 3) ? 3 : 2.6
+  const fechasEnHoja = nFechas > 0 && cabe(W, minFecha)
+  const nF = fechasEnHoja ? nFechas : 0
+  let anchoFecha = fechasEnHoja ? minFecha : 0
+  let sobrante = anchoUtil - fijoDe(W) - nF * anchoFecha
+  const tomar = (quiero) => {
+    const x = Math.max(0, Math.min(sobrante, quiero))
+    sobrante -= x
+    return x
   }
+  // El sobrante se reparte por turnos, para que nada quede apretado mientras otra
+  // columna sobra: fechas, casillas, nombre, fechas otra vez, nombre, casillas.
+  const fechasHasta = (mm) => {
+    if (nF) anchoFecha += tomar((mm - anchoFecha) * nF) / nF
+  }
+  fechasHasta(3.2)
+  W.item += tomar((NORMAL.item - W.item) * k) / k
+  W.nombre += tomar(NORMAL.nombre - W.nombre)
+  fechasHasta(4)
+  W.nombre += tomar(66 - W.nombre)
+  fechasHasta(5.5)
+  W.nombre += tomar(80 - W.nombre)
+  W.item += tomar(4 * k) / k
+  return { dims, fechasEnHoja, anchoFecha, W }
 }
 
 function bandaTitulo(doc, titulo, subtitulo = '') {
@@ -248,6 +262,11 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config }) {
   const disponible = alto - y0 - altoCabecera - 12
   const altoFila = Math.max(3.3, Math.min(4.8, disponible / n))
   const fuente = altoFila < 3.8 ? 5.6 : 6.3
+  // El nombre más largo entra entero: con muchas fechas la columna se angosta y
+  // la letra baja lo necesario (nunca de 4,6 pt) en vez de cortar el apellido.
+  doc.setFont('helvetica', 'normal')
+  const unidadesMax = Math.max(1, ...curso.students.map((s) => doc.getStringUnitWidth(txt(s.name))))
+  const fuenteNombre = Math.max(4.6, Math.min(fuente, ((d.W.nombre - 1.2) * doc.internal.scaleFactor) / unidadesMax))
 
   autoTable(doc, {
     startY: y0,
@@ -261,7 +280,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config }) {
     styles: { fontSize: fuente, cellPadding: 0.5, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto, valign: 'middle', halign: 'center', minCellHeight: altoFila, overflow: 'ellipsize' },
     headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', fontSize: 5.4, minCellHeight: 4.2 },
     alternateRowStyles: { fillColor: COLOR.raya },
-    columnStyles: Object.fromEntries(cols.map((c, i) => [i, { cellWidth: c.w, ...(i === 1 ? { halign: 'left' } : {}) }])),
+    columnStyles: Object.fromEntries(cols.map((c, i) => [i, { cellWidth: c.w, ...(i === 1 ? { halign: 'left', fontSize: fuenteNombre } : {}) }])),
     didParseCell: (data) => {
       if (data.section === 'head' && data.row.index === 2) data.cell.styles.minCellHeight = altoFilaAlta
       if (data.section === 'head' && data.row.index === 3) data.cell.styles.minCellHeight = 3.6
