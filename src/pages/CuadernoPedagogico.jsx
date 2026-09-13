@@ -18,6 +18,7 @@ import {
   rangosPorDefecto,
 } from "../lib/calendarioEscolar.js";
 import { agregarCurso, cursoDesdeTexto } from "../lib/listaPegada.js";
+import { cursosDesdeHojas, reconocerInstitucion } from "../lib/listaExcel.js";
 import {
   ESCALA_CUALITATIVA,
   EXPLICACION_CALIFICACION,
@@ -1509,8 +1510,9 @@ function CuadernoEditor({ userId }) {
     nuevaListaCargada();
     const origen = file.name.split(".").pop()?.toLowerCase() || "archivo";
     try {
-      const lines = await readInputFile(file);
-      const parsed = parseSieLines(lines, file.name);
+      const parsed = ["xlsx", "xls", "csv", "ods"].includes(origen)
+        ? await leerListaExcel(file)
+        : parseSieLines(await readInputFile(file), file.name);
       setData(parsed);
       const detectedSystem = detectSystem(parsed.groups);
       setConfig((current) => ({
@@ -1527,7 +1529,7 @@ function CuadernoEditor({ userId }) {
       setMessage(
         parsed.students.length
           ? `Se detectaron ${parsed.students.length} estudiantes en ${parsed.groups.length} curso(s).`
-          : "El archivo fue leído, pero no encontramos estudiantes. Prueba pegando la lista.",
+          : "El archivo fue leído, pero no encontramos estudiantes. Revisa que tenga una columna de nombres o prueba pegando la lista.",
       );
       track("cuaderno_lista_cargada", { origen, cursos: parsed.groups.length, estudiantes: parsed.students.length });
     } catch (caughtError) {
@@ -1536,6 +1538,52 @@ function CuadernoEditor({ userId }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  // La lista del maestro en Excel o CSV: cada hoja se lee como filas y los
+  // cursos se reconocen solos (ver listaExcel.js). Todo en el navegador.
+  async function leerListaExcel(file) {
+    // Valores crudos (raw) y fechas como fecha: formateado, un RUDE numérico sale
+    // «8.09812E+13». textoCelda lo escribe entero.
+    const libro = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: "array", cellDates: true });
+    const hojas = libro.SheetNames.map((nombre) => ({
+      nombre,
+      filas: XLSX.utils.sheet_to_json(libro.Sheets[nombre], { header: 1, defval: "", raw: true, blankrows: true }),
+    }));
+    const { grupos, avisos } = cursosDesdeHojas(hojas);
+    return {
+      fileName: file.name,
+      institution: reconocerInstitucion(hojas),
+      groups: grupos,
+      students: grupos.flatMap((grupo) => grupo.students),
+      warnings: avisos,
+      estructura: [],
+    };
+  }
+
+  // Completar a mano el nivel, grado o paralelo de un curso que no se reconoció
+  // del todo. El id no cambia: la selección y los datos del curso se conservan.
+  function corregirCurso(groupId, cambios) {
+    setData((current) => {
+      if (!current) return current;
+      const groups = current.groups.map((group) => {
+        if (group.id !== groupId) return group;
+        const level = cambios.level ?? group.level;
+        const grade = String(cambios.grade ?? group.grade).replace(/[^0-9]/g, "") || "PENDIENTE";
+        const parallel = String(cambios.parallel ?? group.parallel).toUpperCase().slice(0, 1) || "PENDIENTE";
+        const conGrado = grade !== "PENDIENTE";
+        return {
+          ...group,
+          level,
+          grade,
+          parallel,
+          label: conGrado ? `${level} · ${grade}° ${parallel === "PENDIENTE" ? "" : parallel}`.trim() : `${level} · curso sin grado`,
+          porConfirmar: !conGrado || level === "Nivel por confirmar",
+          students: group.students.map((s) => ({ ...s, level, grade: conGrado ? grade : "", parallel: parallel === "PENDIENTE" ? "" : parallel })),
+        };
+      });
+      return { ...current, groups, students: groups.flatMap((group) => group.students) };
+    });
   }
 
   function agregarListaPegada() {
@@ -1771,7 +1819,7 @@ function CuadernoEditor({ userId }) {
       <Section title="Paso 1 · Tu lista de estudiantes" description="Sube la nómina del SIE o pega la lista que ya tienes.">
         <div className="mb-4 grid grid-cols-2 gap-2" role="group" aria-label="Cómo cargar la lista">
           {[
-            ["pdf", "📄 Subir nómina del SIE"],
+            ["pdf", "📄 Subir archivo (SIE o Excel)"],
             ["pegar", "📋 Pegar o escribir la lista"],
           ].map(([valor, etiqueta]) => (
             <button
@@ -1793,13 +1841,13 @@ function CuadernoEditor({ userId }) {
         {modoLista === "pdf" ? (
           <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center transition hover:border-primary">
             <span className="rounded-full bg-primary p-3 text-white"><UploadIcon /></span>
-            <span className="font-medium">{busy ? "Procesando archivo..." : "Seleccionar el PDF de la nómina"}</span>
+            <span className="font-medium">{busy ? "Procesando archivo..." : "Seleccionar la nómina del SIE o tu Excel"}</span>
             <span className="text-xs text-slate-500">
-              La lista «Estudiantes inscritos» del SIE, con texto seleccionable (.pdf o .md).
+              PDF «Estudiantes inscritos» del SIE, o tu lista en Excel (.xlsx) o CSV. Los cursos y los nombres se reconocen solos.
             </span>
             <input
               type="file"
-              accept=".pdf,.md,.markdown,application/pdf,text/markdown,text/plain"
+              accept=".pdf,.md,.markdown,.xlsx,.xls,.csv,.ods,application/pdf,text/markdown,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
               disabled={busy}
               onChange={(event) => handleFile(event.target.files?.[0])}
               className="sr-only"
@@ -1903,13 +1951,45 @@ function CuadernoEditor({ userId }) {
             </div>
             <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
               {data.groups.map((group) => (
-                <label key={group.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 hover:border-primary">
-                  <input type="checkbox" checked={selectedGroupIds.includes(group.id)} onChange={() => toggleGroup(group.id)} className="mt-1 h-4 w-4 accent-primary" />
-                  <span className="min-w-0">
-                    <span className="block font-medium">{group.label}</span>
-                    <span className="text-xs text-slate-500">{group.students.length} estudiante(s) · Turno {group.shift}</span>
-                  </span>
-                </label>
+                <div key={group.id} className={`rounded-lg border p-3 ${group.porConfirmar ? "border-amber-300 bg-amber-50" : "border-slate-200"}`}>
+                  <label className="flex cursor-pointer items-start gap-3 hover:text-primary">
+                    <input type="checkbox" checked={selectedGroupIds.includes(group.id)} onChange={() => toggleGroup(group.id)} className="mt-1 h-4 w-4 accent-primary" />
+                    <span className="min-w-0">
+                      <span className="block font-medium">{group.label}</span>
+                      <span className="text-xs text-slate-500">{group.students.length} estudiante(s) · Turno {group.shift}</span>
+                    </span>
+                  </label>
+                  {group.porConfirmar ? (
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      <select
+                        aria-label={`Nivel de ${group.label}`}
+                        value={group.level}
+                        onChange={(event) => corregirCurso(group.id, { level: event.target.value })}
+                        className="rounded-md border border-amber-300 bg-card px-2 py-1 text-xs"
+                      >
+                        <option value="Nivel por confirmar">Nivel…</option>
+                        {["Inicial", "Primaria", "Secundaria"].map((n) => (
+                          <option key={n} value={n}>{n}</option>
+                        ))}
+                      </select>
+                      <input
+                        aria-label={`Grado de ${group.label}`}
+                        placeholder="Grado"
+                        inputMode="numeric"
+                        defaultValue={group.grade === "PENDIENTE" ? "" : group.grade}
+                        onBlur={(event) => corregirCurso(group.id, { grade: event.target.value })}
+                        className="rounded-md border border-amber-300 bg-card px-2 py-1 text-xs"
+                      />
+                      <input
+                        aria-label={`Paralelo de ${group.label}`}
+                        placeholder="Paralelo"
+                        defaultValue={group.parallel === "PENDIENTE" ? "" : group.parallel}
+                        onBlur={(event) => corregirCurso(group.id, { parallel: event.target.value })}
+                        className="rounded-md border border-amber-300 bg-card px-2 py-1 text-xs"
+                      />
+                    </div>
+                  ) : null}
+                </div>
               ))}
             </div>
 

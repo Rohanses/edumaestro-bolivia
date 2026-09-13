@@ -40,10 +40,40 @@ export function leerLinea(linea) {
 }
 
 /**
+ * Arma un curso con la MISMA forma que la nómina del SIE. Lo usan la lista
+ * pegada y el Excel. estudiantes = [{ nombre, rude?, ci?, genero?, nacimiento? }]
+ * curso = { nivel, grado, paralelo, turno }
+ */
+export function armarCurso(estudiantes = [], { nivel = 'Secundaria', grado = '', paralelo = '', turno = '' } = {}) {
+  const level = normalizeText(nivel) || 'PENDIENTE DE VALIDACIÓN'
+  const grade = normalizeText(grado).replace(/[°º]/g, '')
+  const parallel = normalizeText(paralelo).toUpperCase()
+  const shift = normalizeText(turno).toUpperCase() || 'PENDIENTE'
+  const id = `lista-${slug(`${level}-${grade}-${parallel}-${shift}`) || 'curso'}`
+  const label = grade ? `${level} · ${grade}° ${parallel}`.trim() : `${level} · curso sin grado`
+
+  const students = estudiantes.map((e) => ({
+    rude: e.rude ?? '',
+    ci: e.ci ?? '',
+    name: e.nombre,
+    gender: normalizeText(e.genero ?? '').toUpperCase().slice(0, 1),
+    birthDate: e.nacimiento ?? '',
+    enrollment: 'EFECTIVO',
+    level,
+    grade,
+    parallel,
+    shift,
+    groupId: id,
+  }))
+
+  return { id, level, grade: grade || 'PENDIENTE', parallel: parallel || 'PENDIENTE', shift, label, students }
+}
+
+/**
  * Arma un curso a partir del texto pegado.
  * curso = { nivel, grado, paralelo, turno }
  */
-export function cursoDesdeTexto(texto, { nivel = 'Secundaria', grado = '', paralelo = '', turno = '' } = {}) {
+export function cursoDesdeTexto(texto, curso = {}) {
   const lineas = String(texto ?? '').split(/\r?\n/)
   const vistos = new Set()
   const estudiantes = []
@@ -60,32 +90,7 @@ export function cursoDesdeTexto(texto, { nivel = 'Secundaria', grado = '', paral
     vistos.add(clave)
     estudiantes.push(e)
   }
-
-  const level = normalizeText(nivel) || 'PENDIENTE DE VALIDACIÓN'
-  const grade = normalizeText(grado).replace(/[°º]/g, '')
-  const parallel = normalizeText(paralelo).toUpperCase()
-  const shift = normalizeText(turno).toUpperCase() || 'PENDIENTE'
-  const id = `lista-${slug(`${level}-${grade}-${parallel}-${shift}`) || 'curso'}`
-  const label = grade ? `${level} · ${grade}° ${parallel}`.trim() : `${level} · curso sin grado`
-
-  const students = estudiantes.map((e) => ({
-    rude: e.rude,
-    ci: e.ci,
-    name: e.nombre,
-    gender: '',
-    birthDate: '',
-    enrollment: 'EFECTIVO',
-    level,
-    grade,
-    parallel,
-    shift,
-    groupId: id,
-  }))
-
-  return {
-    grupo: { id, level, grade: grade || 'PENDIENTE', parallel: parallel || 'PENDIENTE', shift, label, students },
-    descartadas,
-  }
+  return { grupo: armarCurso(estudiantes, curso), descartadas }
 }
 
 /**
