@@ -1,0 +1,143 @@
+import { describe, it, expect } from 'vitest'
+import {
+  ESCALA_CUALITATIVA,
+  formulaValoracion,
+  pdcsDelCurso,
+  planDelTrimestre,
+  puntajeDimension,
+  tramosDelTrimestre,
+  valoracionCualitativa,
+} from './cuadernoPDC.js'
+
+const curso = { level: 'Secundaria Comunitaria Productiva', grade: '2', parallel: 'A' }
+const T3 = { inicio: '2026-09-01', fin: '2026-12-02' }
+
+let n = 0
+const pdc = (extra = {}) => ({
+  id: `p${++n}`,
+  nivel: 'Secundaria',
+  grado: '2°',
+  trimestre: 3,
+  num_pdc: 1,
+  created_at: `2026-09-${String(n).padStart(2, '0')}T10:00:00Z`,
+  pdc_areas: [
+    {
+      area: 'Matemática',
+      objetivoAprendizaje: 'Resolvemos problemas con fracciones.',
+      criterios: { ser: ['Coopera en el grupo'], saber: ['Explica fracciones', 'Compara fracciones'], hacer: ['Resuelve problemas'] },
+      semanas: [
+        { contenido: 'Fracciones equivalentes\n• Simplificación', momentos: 'Partimos de repartir pan.' },
+        { contenido: 'Suma de fracciones' },
+        { contenido: 'Resta de fracciones' },
+        { contenido: 'Problemas' },
+      ],
+    },
+  ],
+  ...extra,
+})
+
+describe('la calificación: cada criterio de 1 a 10, convertido a su peso', () => {
+  it('un promedio de 8 en Saber da 36 sobre 45', () => {
+    expect(puntajeDimension([8, 8], 45)).toBe(36)
+    expect(puntajeDimension([10, 6], 40)).toBe(32)
+    expect(puntajeDimension([7], 10)).toBe(7)
+  })
+
+  it('sin notas no hay puntaje (no es un cero)', () => {
+    expect(puntajeDimension([], 45)).toBeNull()
+    expect(puntajeDimension(['', null], 45)).toBeNull()
+  })
+
+  it('la valoración sigue el Reglamento de Evaluación (Art. 50)', () => {
+    expect(ESCALA_CUALITATIVA.map((e) => [e.sigla, e.hasta])).toEqual([
+      ['ED', 50],
+      ['DA', 68],
+      ['DO', 84],
+      ['DP', 100],
+    ])
+    expect([50, 51, 68, 69, 84, 85, 100].map(valoracionCualitativa)).toEqual(['ED', 'DA', 'DA', 'DO', 'DO', 'DP', 'DP'])
+    expect(valoracionCualitativa('')).toBe('')
+    expect(formulaValoracion('P5')).toBe('IF(P5="","",IF(P5<=50,"ED",IF(P5<=68,"DA",IF(P5<=84,"DO","DP"))))')
+  })
+})
+
+describe('qué PDC corresponde a cada curso', () => {
+  it('coinciden nivel, grado, trimestre y área, y se usa la última versión de cada N°', () => {
+    const viejo = pdc({ num_pdc: 1, created_at: '2026-09-01T00:00:00Z' })
+    const nuevo = pdc({ num_pdc: 1, created_at: '2026-09-20T00:00:00Z' })
+    const dos = pdc({ num_pdc: 2 })
+    const otroGrado = pdc({ grado: '3°', num_pdc: 3 })
+    const otroTrimestre = pdc({ trimestre: 2, num_pdc: 3 })
+    const r = pdcsDelCurso([viejo, nuevo, dos, otroGrado, otroTrimestre], curso, {
+      periodoId: 'trimestre-3',
+      area: 'Matemática',
+    })
+    expect(r[1].id).toBe(nuevo.id)
+    expect(r[2].id).toBe(dos.id)
+    expect(r[3]).toBeNull()
+  })
+
+  it('el paralelo sólo cuenta si el PDC lo lleva escrito', () => {
+    const deB = pdc({ grado: '2° B' })
+    const sinParalelo = pdc({ grado: '2°', num_pdc: 2 })
+    const r = pdcsDelCurso([deB, sinParalelo], curso, { periodoId: 'trimestre-3', area: 'Matemática' })
+    expect(r[1]).toBeNull()
+    expect(r[2].id).toBe(sinParalelo.id)
+  })
+
+  it('un PDC de BTH sirve para un curso de Secundaria', () => {
+    const r = pdcsDelCurso([pdc({ nivel: 'BTH' })], curso, { periodoId: 'trimestre-3', area: 'Matemática' })
+    expect(r[1]).not.toBeNull()
+  })
+})
+
+describe('el trimestre repartido en PDC y semanas', () => {
+  it('cada PDC ocupa un tercio del trimestre y cada tercio sus 4 semanas', () => {
+    const tramos = tramosDelTrimestre(T3, {})
+    expect(tramos).toHaveLength(12)
+    expect(tramos[0]).toMatchObject({ num: 1, semana: 1, desde: '2026-09-01' })
+    expect(tramos.at(-1)).toMatchObject({ num: 3, semana: 4, hasta: '2026-12-02' })
+    // Sin huecos ni solapes entre tramos.
+    for (let i = 1; i < tramos.length; i += 1) expect(tramos[i].desde > tramos[i - 1].hasta).toBe(true)
+  })
+
+  it('usa las fechas propias del PDC si son creíbles; las del trimestre entero, no', () => {
+    const propias = pdc({ fecha_inicio: '2026-09-07', fecha_fin: '2026-10-02' })
+    expect(tramosDelTrimestre(T3, { 1: propias })[0].desde).toBe('2026-09-07')
+    const trimestreEntero = pdc({ fecha_inicio: '2026-09-01', fecha_fin: '2026-12-02' })
+    expect(tramosDelTrimestre(T3, { 1: trimestreEntero })[3].hasta < '2026-10-15').toBe(true)
+  })
+})
+
+describe('lo que llega al cuaderno', () => {
+  const plan = planDelTrimestre({
+    pdcs: [pdc({ num_pdc: 1 }), pdc({ num_pdc: 2 })],
+    curso,
+    periodoId: 'trimestre-3',
+    rango: T3,
+    fechas: ['2026-09-02', '2026-09-09', '2026-10-05'],
+    area: 'Matemática',
+  })
+
+  it('el tema de cada fecha sale de la semana del PDC que le toca', () => {
+    expect(plan.temaPorFecha['2026-09-02']).toEqual({ num: 1, semana: 1, tema: 'Fracciones equivalentes' })
+    expect(plan.temaPorFecha['2026-09-09'].semana).toBe(2)
+  })
+
+  it('el avance trae las 12 semanas y marca las del PDC que falta', () => {
+    expect(plan.avance).toHaveLength(12)
+    expect(plan.faltan).toEqual([3])
+    expect(plan.avance.filter((a) => !a.tienePdc)).toHaveLength(4)
+    expect(plan.avance[0].actividad).toBe('Partimos de repartir pan.')
+  })
+
+  it('los criterios son los de los PDC, sin repetir el mismo texto', () => {
+    // Los dos PDC traen los mismos criterios: cada uno cuenta una vez.
+    expect(plan.criterios.saber.map((c) => c.texto)).toEqual(['Explica fracciones', 'Compara fracciones'])
+    expect(plan.totalCriterios).toBe(4)
+  })
+
+  it('sin ningún PDC ese trimestre, el cuaderno sigue como antes', () => {
+    expect(planDelTrimestre({ pdcs: [], curso, periodoId: 'trimestre-3', rango: T3, area: 'Matemática' })).toBeNull()
+  })
+})
