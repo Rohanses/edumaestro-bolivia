@@ -9,21 +9,18 @@
 export const tienePlan = (area) => !!area?.semanas?.some((s) => s?.secuencia)
 
 /**
- * ¿Se arma el plan solo al entrar al editor?
+ * ¿Se le pregunta al maestro con qué temas armar el plan?
  *
- * POR QUÉ SOLO. «Armar mi plan automáticamente» era el paso clave y había que
- * encontrarlo: la guía de bienvenida tenía que marcarlo como «¡el paso clave!».
- * Los temas ya vienen sugeridos por el catálogo, así que no hay nada que decidir
- * antes: se arma y el maestro revisa. No cobra: el crédito se usa al descargar.
+ * POR QUÉ SE PREGUNTA. Primero el plan se armaba solo con los temas sugeridos
+ * al entrar, y eso atrasaba al maestro que ya traía sus temas pensados: tenía
+ * que esperar ese armado y rehacerlo. Ahora elige: sus temas o los sugeridos.
  *
- * CUÁNDO NO. Sólo si NINGUNA materia tiene plan: un borrador restaurado o una
- * vuelta desde «Datos básicos» ya traen su plan, y rearmarlo pisaría lo que el
- * maestro ajustó. Tampoco mientras el catálogo carga —se armaría sin temas— ni
- * dos veces en la misma visita.
+ * CUÁNDO NO. Si alguna materia ya tiene plan (un borrador restaurado o una
+ * vuelta desde «Datos básicos») o si ya eligió temas en alguna: entonces lo que
+ * toca es el botón de armar, no volver a preguntar.
  */
-export function debeArmarseSolo({ areas = [], cargando, generando, yaIntentado }) {
-  if (yaIntentado || cargando || generando) return false
-  return areas.length > 0 && !areas.some(tienePlan)
+export function debePreguntarTemas(areas = []) {
+  return areas.length > 0 && !areas.some(tienePlan) && !areas.some((a) => a?.temasElegidos)
 }
 
 /**

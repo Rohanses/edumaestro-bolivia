@@ -67,19 +67,17 @@ export const GUIA_PDC = [
     id: 'continuar',
     target: '[data-tour="continuar"]',
     titulo: 'Arma tu plan',
-    cuerpo: 'Con estos datos basta. Pulsa «Armar mi plan»: la app lo arma sola con los temas del catálogo.',
+    cuerpo: 'Con estos datos basta. Pulsa «Armar mi plan» para elegir los temas y armarlo.',
     colocacion: 'top',
     interaccion: 'Pulsa «Armar mi plan»…',
     bloqueo: '¿No avanza? Primero debes elegir al menos un área (más arriba) para poder continuar.',
   },
   {
-    // El plan se arma solo al entrar: la guía ya no espera a que el maestro
-    // encuentre «el paso clave», le cuenta qué pasó y qué puede cambiar.
     id: 'temas',
     target: '#sec-temas',
-    titulo: '5. Tu plan ya se está armando ✨',
+    titulo: '5. Elige tus temas ✨',
     cuerpo:
-      'Cada materia trae los temas que sugiere el catálogo para este trimestre y con ellos se armaron el objetivo y las 4 semanas. Si quieres otros temas, toca la materia, cámbialos y pulsa «Volver a armar el plan».',
+      'Pulsa «Elegir mis temas» para escogerlos del catálogo, o «Usar los temas sugeridos» y la app arma el objetivo y las 4 semanas en el acto. Después ajustas lo que quieras.',
     colocacion: 'bottom',
   },
   {

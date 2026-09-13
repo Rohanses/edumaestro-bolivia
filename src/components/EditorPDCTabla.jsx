@@ -492,7 +492,7 @@ export default function EditorPDCTabla({ datos, pdc, onChange, areaActiva = 0, o
             nombreSingular={nombreSingular}
             datos={datos}
             generando={completandoTodas || autocompletando}
-            armarAlCargar
+            preguntarTemas
           />
           {avisoAutocomplete && (
             <div
