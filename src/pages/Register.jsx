@@ -8,6 +8,7 @@ import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
 import LegalFooter from '../components/LegalFooter.jsx'
+import { avisoContrasenaFiltrada, traducirErrorContrasena, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
 
 export default function Register() {
   const { signUp, verifySignupCode, resendSignupCode } = useAuth()
@@ -46,6 +47,13 @@ export default function Register() {
     setAviso('')
     setLoading(true)
     try {
+      // Antes de crear la cuenta: si la contraseña ya circula en filtraciones,
+      // se pide otra. Si la comprobación no responde, se sigue (ver el módulo).
+      const aviso = avisoContrasenaFiltrada(await vecesFiltrada(form.password))
+      if (aviso) {
+        setError(aviso)
+        return
+      }
       const data = await signUp({ ...form, ref_codigo: localStorage.getItem('pdcfast_ref') || '' })
       if (data.session) {
         // Confirmación de correo desactivada en Supabase: entrar directo
@@ -56,7 +64,7 @@ export default function Register() {
         setFase('codigo')
       }
     } catch (err) {
-      setError(err.message)
+      setError(traducirErrorContrasena(err))
     } finally {
       setLoading(false)
     }
