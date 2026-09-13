@@ -34,8 +34,9 @@ const ORDINALES = {
 
 const NIVELES = [
   [/inicial/, 'Inicial'],
-  [/primaria|\bprim\b/, 'Primaria'],
-  [/secundaria|\bsec\b/, 'Secundaria'],
+  // «Nivel: Primario» también se escribe así.
+  [/primari[ao]|\bprim\b/, 'Primaria'],
+  [/secundari[ao]|\bsec\b/, 'Secundaria'],
 ]
 
 const TURNOS = [
@@ -44,50 +45,70 @@ const TURNOS = [
   [/noche|nocturno/, 'NOCHE'],
 ]
 
+// «Tercer trimestre», «1er semestre»: un periodo, no un curso. Un registro con el
+// título «REGISTRO DE EVALUACIÓN — TERCER TRIMESTRE» juntaba todos los cursos en
+// un falso «3°».
+const PERIODOS_RE = /\b(\d\s*(?:er|ro|do|to|°|º)?|primer|primero|segundo|tercer|tercero|cuarto)\s+(trimestre|semestre|bimestre|periodo|parcial|lugar)\b/g
+
+const SUFIJO = '(?:°|º|ro|do|er|to|vo|mo|avo)'
+
 /**
  * Reconoce un curso en un texto: «3° A», «3ro "B"», «Tercero de Secundaria A»,
- * «Curso: 5to B», «Año de escolaridad: 2 Paralelo: C». Con `estricto` exige una
- * marca de curso (°, ordinal o palabra clave): una fila «1 MAMANI ANA» no es un
- * curso. El nombre de una hoja se lee sin esa exigencia («3A»).
+ * «Curso: 5to B», «Curso: 6A», «Año de escolaridad: 2 Paralelo: C». Con `estricto`
+ * exige una marca de curso (°, ordinal o palabra clave): una fila «1 MAMANI ANA»
+ * no es un curso. El nombre de una hoja se lee sin esa exigencia («3A»).
+ *
+ * `fuerte` dice si el curso vino nombrado («Curso: 6A», «3°»); un ordinal suelto
+ * («Tercero») es débil y no le gana al nombre de la hoja.
  */
 export function reconocerCurso(texto, { estricto = true } = {}) {
-  const t = sinTildes(texto).replace(/["'“”‘’]/g, ' ')
-  if (!t) return null
-  let grado = null
-  let conMarca = false
+  const completo = sinTildes(texto).replace(/["'“”‘’]/g, ' ')
+  if (!completo) return null
+  // Un renglón con varios campos («Unidad Educativa: … A | Nivel: … | Curso: 6A»):
+  // el curso se busca en el campo que lo nombra, para no tomar la «A» del nombre
+  // de la unidad educativa como paralelo.
+  const campoCurso = completo.split('|').find((c) => /\b(curso|grado|paralelo|ano de escolaridad)\b/.test(c))
+  const t = ` ${(campoCurso ?? completo).replace(PERIODOS_RE, ' ')} `
 
-  const escolaridad = t.match(/(?:ano de escolaridad|grado|curso|ano)\s*[:.-]?\s*(\d{1,2})\b/)
-  const numMarcado = t.match(/\b(\d)\s*(?:°|º|ro|do|er|to|vo|mo|avo)(?![a-z])/)
-  const palabra = Object.keys(ORDINALES).find((o) => new RegExp(`\\b${o}\\b`).test(t))
+  let grado = null
+  let fuerte = false
+  let resto = ''
+
+  const escolaridad = t.match(/(?:ano de escolaridad|grado|curso|ano)\s*[:.-]?\s*(\d{1,2})(?!\d)/)
+  const numMarcado = t.match(new RegExp(`(?<!\\d)(\\d)\\s*${SUFIJO}(?![a-z])`))
+  const palabra = Object.keys(ORDINALES)
+    .map((o) => ({ o, m: t.match(new RegExp(`\\b${o}\\b`)) }))
+    .filter((x) => x.m)
+    .sort((a, b) => a.m.index - b.m.index)[0]
+
   if (escolaridad) {
     grado = Number(escolaridad[1])
-    conMarca = true
+    fuerte = true
+    resto = t.slice(escolaridad.index + escolaridad[0].length)
   } else if (numMarcado) {
     grado = Number(numMarcado[1])
-    conMarca = true
+    fuerte = true
+    resto = t.slice(numMarcado.index + numMarcado[0].length)
   } else if (palabra) {
-    grado = ORDINALES[palabra]
-    conMarca = true
+    grado = ORDINALES[palabra.o]
+    resto = t.slice(palabra.m.index + palabra.o.length)
   } else if (!estricto) {
     const suelto = t.match(/^\s*(\d)\s*[-_ ]?\s*([a-f])?\s*$/)
-    if (suelto) grado = Number(suelto[1])
+    if (suelto) {
+      grado = Number(suelto[1])
+      resto = ` ${suelto[2] ?? ''} `
+    }
   }
   if (!grado || grado < 1 || grado > 6) return null
-  if (estricto && !conMarca && !/\b(curso|grado|paralelo)\b/.test(t)) return null
 
-  // El paralelo: una letra sola después del grado, o tras «paralelo».
-  let paralelo = t.match(/paralelo\s*[:.-]?\s*([a-f])\b/)?.[1] ?? ''
-  if (!paralelo) {
-    const tras = t
-      .replace(/(?:ano de escolaridad|grado|curso|ano)\s*[:.-]?\s*\d{1,2}/, ' ')
-      .replace(/\b\d\s*(?:°|º|ro|do|er|to|vo|mo|avo)?/, ' ')
-      .replace(new RegExp(`\\b(${Object.keys(ORDINALES).join('|')})\\b`), ' ')
-      .replace(/\b(de|del|la|el|nivel|educacion|comunitaria|productiva|vocacional|en familia|inicial|primaria|secundaria|sec|prim|turno|manana|tarde|noche|nocturno|paralelo)\b/g, ' ')
-    paralelo = tras.match(/(?:^|\s|-)([a-f])(?:\s|$)/)?.[1] ?? ''
-  }
-  const nivel = NIVELES.find(([re]) => re.test(t))?.[1] ?? ''
-  const turno = TURNOS.find(([re]) => re.test(t))?.[1] ?? ''
-  return { grado: String(grado), paralelo: paralelo.toUpperCase(), nivel, turno }
+  // El paralelo: tras «paralelo», o la letra que va justo después del grado.
+  const paralelo =
+    t.match(/paralelo\s*[:.-]?\s*([a-f])(?![a-z])/)?.[1] ??
+    resto.match(new RegExp(`^\\s*${SUFIJO}?\\s*(?:de\\s+(?:educacion\\s+)?(?:inicial|primaria|secundaria)\\s*)?-?\\s*([a-f])(?![a-z])`))?.[1] ??
+    ''
+  const nivel = NIVELES.find(([re]) => re.test(completo))?.[1] ?? ''
+  const turno = TURNOS.find(([re]) => re.test(completo))?.[1] ?? ''
+  return { grado: String(grado), paralelo: paralelo.toUpperCase(), nivel, turno, fuerte }
 }
 
 const RE_ENCABEZADO = {
@@ -258,7 +279,9 @@ export function cursosDesdeHojas(hojas = [], { nivelPorDefecto = '' } = {}) {
       .map((f) => NIVELES.find(([re]) => re.test(sinTildes(textoFila(f))))?.[1])
       .find(Boolean)
 
-    let cursoActual = cursoArriba ?? cursoHoja
+    // Lo nombrado arriba («Curso: 6A») manda; si arriba sólo hay un ordinal suelto,
+    // manda el nombre de la hoja.
+    let cursoActual = (cursoArriba?.fuerte ? cursoArriba : null) ?? cursoHoja ?? cursoArriba
     for (let r = enc ? enc.fila + 1 : 0; r < filas.length; r += 1) {
       const fila = filas[r]
       const texto = textoFila(fila)

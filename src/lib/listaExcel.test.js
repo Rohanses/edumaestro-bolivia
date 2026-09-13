@@ -133,3 +133,42 @@ describe('las celdas numéricas y de fecha', () => {
     expect(textoCelda(null)).toBe('')
   })
 })
+
+describe('un registro con el curso en la cabecera (caso real, 2026-09-13)', () => {
+  // Siete hojas «6A»…«4C». Arriba de cada una: el título del trimestre y un renglón
+  // «Unidad Educativa: … A | Nivel: Primario | … | Curso: 6A». Se juntaban los 229
+  // estudiantes en un falso «3°» por el «TERCER TRIMESTRE».
+  const hoja = (curso, n) => ({
+    nombre: curso,
+    filas: [
+      ['REGISTRO DE EVALUACIÓN — TERCER TRIMESTRE'],
+      [],
+      [`Unidad Educativa: Juan Herschel A | Nivel: Primario | Turno: Mañana | Gestión: 2026 | Área: Educación Física y Deportes | Curso: ${curso}`],
+      [],
+      ['N°', 'APELLIDOS Y NOMBRES', 'SEM 1', 'PRESENTES', 'SER 1', 'PROM. SER', 'NOTA FINAL'],
+      ...Array.from({ length: n }, (_, i) => [i + 1, `Mamani Prueba ${['Ana', 'Luis', 'Rosa', 'Juan'][i]}`, '', 0, '', '', '']),
+    ],
+  })
+
+  it('cada hoja es su curso, con su paralelo y el nivel «Primario» reconocido', () => {
+    const { grupos, avisos } = cursosDesdeHojas([hoja('6A', 3), hoja('6B', 2), hoja('4C', 4)])
+    expect(grupos.map((g) => [g.label, g.students.length])).toEqual([
+      ['Primaria · 4° C', 4],
+      ['Primaria · 6° A', 3],
+      ['Primaria · 6° B', 2],
+    ])
+    expect(grupos.every((g) => !g.porConfirmar)).toBe(true)
+    expect(avisos).toEqual([])
+  })
+
+  it('el trimestre no es un curso, y la «A» del nombre de la unidad no es el paralelo', () => {
+    expect(reconocerCurso('REGISTRO DE EVALUACIÓN — TERCER TRIMESTRE')).toBeNull()
+    expect(reconocerCurso('3er trimestre')).toBeNull()
+    expect(reconocerCurso('Unidad Educativa: Juan Herschel A | Nivel: Primario | Curso: 6B')).toMatchObject({
+      grado: '6',
+      paralelo: 'B',
+      nivel: 'Primaria',
+      fuerte: true,
+    })
+  })
+})
