@@ -38,6 +38,45 @@ const BANCO = [
     indicador: 'Termina la tarea con una sola señal.',
     categoria: 'metodologia',
   },
+  {
+    id: 'v1',
+    ambito: 'significativa',
+    tipo_nee: 'Discapacidad',
+    subtipo: 'Visual',
+    categoria: 'acceso',
+    orden: 10,
+    etiqueta: 'Material en macrotipo o braille',
+    adaptacion: 'Material en braille o macrotipo.',
+    criterio: 'Accede al mismo contenido que el grupo.',
+    barrera: 'El material impreso estándar no es legible.',
+    indicador: 'Trabaja con el material desde el inicio.',
+  },
+  {
+    id: 'v2',
+    ambito: 'significativa',
+    tipo_nee: 'Discapacidad',
+    subtipo: 'Visual',
+    categoria: 'priorizacion',
+    orden: 11,
+    etiqueta: 'Priorizar lo esencial',
+    adaptacion: 'Se priorizan los aprendizajes esenciales.',
+    criterio: 'Logra lo esencial.',
+    barrera: 'No llega a todo el contenido del trimestre.',
+    indicador: 'Logra los aprendizajes priorizados.',
+  },
+  {
+    id: 'a1',
+    ambito: 'significativa',
+    tipo_nee: 'Discapacidad',
+    subtipo: 'Auditiva',
+    categoria: 'acceso',
+    orden: 20,
+    etiqueta: 'Lengua de Señas Boliviana',
+    adaptacion: 'Intérprete de lengua de señas.',
+    criterio: 'Accede a la explicación completa.',
+    barrera: 'La explicación hablada no le llega.',
+    indicador: 'Pregunta durante la clase.',
+  },
 ]
 
 vi.mock('../lib/catalogoQueries.js', () => ({
@@ -201,5 +240,47 @@ describe('las plantillas para todo el curso', () => {
     const { estado } = await montar({ ...adaptacionesVacias(), general: BANCO[0].adaptacion })
     fireEvent.click(screen.getByRole('button', { name: /Más tiempo en las actividades/i }))
     expect(estado.valor.general).not.toContain('tiempo adicional')
+  })
+})
+
+describe('se elige la barrera, no la etiqueta', () => {
+  const barrera = (texto) => screen.getByRole('button', { name: new RegExp(texto) })
+
+  it('discapacidad pregunta cuál antes de ofrecer nada', async () => {
+    const { estado } = await montar({ ...adaptacionesVacias(), significativas: [estudiante()] })
+    fireEvent.click(screen.getByRole('button', { name: /Discapacidad/ }))
+    expect(screen.queryByText('¿Cuál?')).toBeTruthy()
+    expect(screen.queryByText('¿Qué le cuesta en clase?')).toBeNull()
+    expect(estado.valor.significativas[0].adaptacion).toBe('')
+  })
+
+  it('un estudiante con discapacidad visual no recibe lengua de señas', async () => {
+    const { estado } = await montar({ ...adaptacionesVacias(), significativas: [estudiante()] })
+    fireEvent.click(screen.getByRole('button', { name: /Discapacidad/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Visual' }))
+    const e = estado.valor.significativas[0]
+    expect(e.subtipo).toBe('Visual')
+    expect(e.adaptacion).toContain('braille')
+    expect(e.adaptacion).not.toContain('señas')
+    expect(barrera('material impreso estándar').getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('lo que cambia el alcance se ofrece aparte y sin marcar', async () => {
+    const { estado } = await montar({ ...adaptacionesVacias(), significativas: [estudiante()] })
+    fireEvent.click(screen.getByRole('button', { name: /Discapacidad/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Visual' }))
+    expect(screen.queryByText(/cambian el alcance/)).toBeTruthy()
+    expect(barrera('No llega a todo el contenido').getAttribute('aria-pressed')).toBe('false')
+    expect(estado.valor.significativas[0].adaptacion).not.toContain('priorizan')
+  })
+
+  it('tocar una barrera marcada la quita con sus textos', async () => {
+    const { estado } = await montar({ ...adaptacionesVacias(), significativas: [estudiante()] })
+    fireEvent.click(screen.getByRole('button', { name: /Discapacidad/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Visual' }))
+    fireEvent.click(barrera('material impreso estándar'))
+    const e = estado.valor.significativas[0]
+    expect(e.adaptacion).not.toContain('braille')
+    expect(e.indicador).not.toContain('desde el inicio')
   })
 })

@@ -33,7 +33,7 @@ import {
 } from './orientacionDocx.js'
 import { lineasConVineta } from './pdcFormato.js'
 import { FORMATOS_PDC } from '../constants/formatosPDC.js'
-import { estudiantesConAdaptacion } from './adaptacionesTemas.js'
+import { estudiantesConAdaptacion, nombreNecesidad } from './adaptacionesTemas.js'
 import { unidadesDelPlan } from './unidadesCEA.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -962,7 +962,7 @@ function tablaAdaptaciones(significativas) {
   // cuadrícula habría obligado a cada dirección a aceptar un documento distinto
   // del que venían aprobando, y la RM no impone una cuadrícula nacional.
   const filaEstudianteLlena = (e, n) => {
-    const tipo = e.tipo === 'Otro' ? e.tipoOtro || 'Otro' : e.tipo || ''
+    const tipo = nombreNecesidad(e)
     // Columna 2: quién y ante qué barrera. La barrera es el motivo de la
     // adaptación, así que acompaña a la necesidad y no al ajuste.
     const identificacion = [parrafo(`Estudiante ${n}:`, { bold: true }), ...parrafosMulti(tipo)]

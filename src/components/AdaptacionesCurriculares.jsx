@@ -4,7 +4,15 @@ import Input from './ui/Input.jsx'
 import Select from './ui/Select.jsx'
 import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
 import { temasDeAdaptacion, alternarTemaAdaptado } from '../lib/adaptacionesTemas.js'
-import { fundir, alternarPlantilla, plantillaMarcada } from '../lib/adaptacionesPlantillas.js'
+import { alternarPlantilla, plantillaMarcada } from '../lib/adaptacionesPlantillas.js'
+import {
+  alteraAlcance,
+  alternarBarrera,
+  barreraMarcada,
+  barrerasDe,
+  elegirNecesidad,
+  subtiposDe,
+} from '../lib/adaptacionesBanco.js'
 
 /**
  * Las adaptaciones curriculares del PDC (ver el componente, más abajo).
@@ -16,7 +24,7 @@ import { fundir, alternarPlantilla, plantillaMarcada } from '../lib/adaptaciones
  * en cliente. Si el banco no carga (offline / sin datos), el formulario sigue
  * funcionando de forma 100% manual.
  *
- * valor = { general: string, significativas: [{ contenido, tipo, tipoOtro, adaptacion, criterio }] }
+ * valor = { general: string, significativas: [{ contenido, tipo, subtipo, tipoOtro, adaptacion, criterio, … }] }
  */
 
 // Los grupos que nombra la RM 0001/2026: discapacidad (art. 34), talento
@@ -61,9 +69,6 @@ const CAT_LABEL = {
   contenido: 'Contenido',
 }
 
-/** Las que cambian el alcance del aprendizaje, no sólo cómo se accede a él. */
-const CAT_ALTERA_ALCANCE = ['priorizacion', 'contenido']
-
 // Los cuatro momentos metodológicos del PDC. La guía pide decir en cuál entra
 // la adaptación: «tiempo adicional» no significa lo mismo en la práctica que en
 // la producción.
@@ -77,6 +82,9 @@ export const adaptacionesVacias = () => ({ general: '', significativas: [] })
 const estudianteVacio = () => ({
   contenido: '',
   tipo: '',
+  // Visual, auditiva… o dislexia, discalculia…: sin él las barreras de todos los
+  // subtipos se mezclaban (braille y lengua de señas para el mismo estudiante).
+  subtipo: '',
   tipoOtro: '',
   adaptacion: '',
   criterio: '',
@@ -90,7 +98,6 @@ const TEXTAREA_CLS =
   'w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-slate-800 ' +
   'placeholder:text-slate-400 transition-shadow resize-y ' +
   'focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
-
 
 /**
  * Todos los temas del plan, en su orden, en el formato en que se guardan (una
@@ -150,59 +157,34 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
     setSignificativas(significativas.map((e, idx) => (idx === i ? { ...e, ...parcial } : e)))
   const alternarDetalles = (i) => setDetallesAbiertos((d) => ({ ...d, [i]: !d[i] }))
 
-  const sugerenciasDe = (tipo) =>
-    banco.filter((a) => a.ambito === 'significativa' && a.tipo_nee === tipo)
-
-  // Suma una sugerencia del banco a lo ya escrito.
-  const aplicarSugerencia = (i, sug) => {
-    const e = significativas[i]
-    actualizar(i, {
-      adaptacion: fundir(e.adaptacion, sug.adaptacion),
-      criterio: sug.criterio ? fundir(e.criterio, sug.criterio) : e.criterio,
-      barrera: sug.barrera ? fundir(e.barrera ?? '', sug.barrera) : (e.barrera ?? ''),
-      indicador: sug.indicador ? fundir(e.indicador ?? '', sug.indicador) : (e.indicador ?? ''),
-    })
-  }
-
-  // Funde TODAS las sugerencias dadas sobre el texto base de cada campo. La
-  // barrera y el indicador viajan con la sugerencia: son la mitad que convierte
-  // «más tiempo» en una adaptación que se puede comprobar.
-  const fundirSugerencias = (sugs, base = {}) => ({
-    adaptacion: sugs.reduce((acc, s) => fundir(acc, s.adaptacion), base.adaptacion ?? ''),
-    criterio: sugs.reduce((acc, s) => (s.criterio ? fundir(acc, s.criterio) : acc), base.criterio ?? ''),
-    barrera: sugs.reduce((acc, s) => (s.barrera ? fundir(acc, s.barrera) : acc), base.barrera ?? ''),
-    indicador: sugs.reduce(
-      (acc, s) => (s.indicador ? fundir(acc, s.indicador) : acc),
-      base.indicador ?? '',
-    ),
-  })
-
   /**
-   * Elegir la necesidad es la ÚNICA decisión obligatoria. Si la adaptación y el
-   * criterio están vacíos, se llenan con el banco oficial de ese tipo; si no hay
-   * ningún tema marcado, se marcan todos los del plan (el estudiante avanza los
-   * mismos temas que el curso). Todo queda editable en los detalles.
+   * Elegir la necesidad (y su subtipo) es lo único obligatorio. Rehace lo que
+   * venía del banco, marca las dos barreras que menos alteran y, si no hay temas
+   * marcados, marca todos los del plan: el estudiante avanza los mismos temas que
+   * el curso. Ver `elegirNecesidad`.
    */
-  const elegirTipo = (i, t) => {
+  const elegir = (i, eleccion) => {
     const e = significativas[i]
-    const sugs = sugerenciasDe(t)
-    const vacio = !(e.adaptacion ?? '').trim() && !(e.criterio ?? '').trim()
-    const cambios = { tipo: t }
-    if (vacio && sugs.length) Object.assign(cambios, fundirSugerencias(sugs))
+    const nuevo = elegirNecesidad(e, banco, eleccion)
     if (!temasDeAdaptacion(e).length && contenidosDelPlan.length) {
-      cambios.contenido = todosLosTemas(contenidosDelPlan)
+      nuevo.contenido = todosLosTemas(contenidosDelPlan)
     }
-    actualizar(i, cambios)
-    // Sin banco para ese tipo —o «Otro»— no hay nada que autocompletar: los
-    // detalles se abren porque ahí es donde se escribe.
-    if (!sugs.length) setDetallesAbiertos((d) => ({ ...d, [i]: true }))
+    actualizar(i, nuevo)
+    // Sin barreras en el banco para esa elección —«Otro», o un subtipo sin
+    // filas— no hay nada que marcar: los detalles se abren porque ahí se escribe.
+    const listo = !subtiposDe(banco, nuevo.tipo).length || nuevo.subtipo
+    if (listo && !barrerasDe(banco, nuevo.tipo, nuevo.subtipo).length) {
+      setDetallesAbiertos((d) => ({ ...d, [i]: true }))
+    }
   }
-
-  const autocompletar = (i) => {
+  const elegirTipo = (i, tipo) => {
+    if (significativas[i]?.tipo === tipo) return
+    elegir(i, { tipo, subtipo: '' })
+  }
+  const elegirSubtipo = (i, subtipo) => elegir(i, { tipo: significativas[i].tipo, subtipo })
+  const tocarBarrera = (i, sug) => {
     const e = significativas[i]
-    const sugs = sugerenciasDe(e.tipo)
-    if (!sugs.length) return
-    actualizar(i, fundirSugerencias(sugs, e))
+    actualizar(i, alternarBarrera(e, sug, barrerasDe(banco, e.tipo, e.subtipo)))
   }
 
   const cuantos = (general.trim() ? 1 : 0) + significativas.length
@@ -280,14 +262,15 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
                 numero={i + 1}
                 estudiante={e}
                 contenidosDelPlan={contenidosDelPlan}
-                sugerencias={e.tipo ? sugerenciasDe(e.tipo) : []}
+                subtipos={subtiposDe(banco, e.tipo)}
+                barreras={barrerasDe(banco, e.tipo, e.subtipo)}
                 detalles={!!detallesAbiertos[i]}
                 onDetalles={() => alternarDetalles(i)}
                 onQuitar={() => quitar(i)}
                 onTipo={(t) => elegirTipo(i, t)}
+                onSubtipo={(st) => elegirSubtipo(i, st)}
+                onBarrera={(sug) => tocarBarrera(i, sug)}
                 onCambiar={(parcial) => actualizar(i, parcial)}
-                onSugerencia={(sug) => aplicarSugerencia(i, sug)}
-                onAutocompletar={() => autocompletar(i)}
               />
             ))}
           </div>
@@ -295,7 +278,9 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
 
         <div>
           {significativas.length === 0 && (
-            <p className="mb-2 text-sm text-slate-600">¿Algún estudiante necesita un apoyo propio?</p>
+            <p className="mb-2 text-sm text-slate-600">
+              ¿Algún estudiante necesita un apoyo propio?
+            </p>
           )}
           <button
             type="button"
@@ -315,21 +300,25 @@ function TarjetaEstudiante({
   numero,
   estudiante: e,
   contenidosDelPlan,
-  sugerencias,
+  subtipos,
+  barreras,
   detalles,
   onDetalles,
   onQuitar,
   onTipo,
+  onSubtipo,
+  onBarrera,
   onCambiar,
-  onSugerencia,
-  onAutocompletar,
 }) {
   const temasAdaptados = temasDeAdaptacion(e)
   // Los que el maestro eligió y ya no están en el plan: se siguen mostrando para
   // poder desmarcarlos, no se borran solos.
   const fueraDelPlan = temasAdaptados.filter((t) => !contenidosDelPlan.some((c) => c.titulo === t))
   const usarLibre = contenidosDelPlan.length === 0
-  const yaAplicada = (sug) => (e.adaptacion ?? '').includes((sug.adaptacion ?? '').trim())
+  const faltaSubtipo = subtipos.length > 0 && !e.subtipo
+  const comunes = barreras.filter((b) => !alteraAlcance(b))
+  const alteran = barreras.filter(alteraAlcance)
+  const marcadas = barreras.filter((b) => barreraMarcada(e, b)).length
   const alcance =
     temasAdaptados.length === 0
       ? 'ningún tema marcado'
@@ -343,6 +332,7 @@ function TarjetaEstudiante({
         <span className="text-xs font-semibold text-slate-500">
           Estudiante {numero}
           {e.tipo ? ` · ${e.tipo === 'Otro' && e.tipoOtro ? e.tipoOtro : e.tipo}` : ''}
+          {e.subtipo ? ` · ${e.subtipo}` : ''}
         </span>
         <button
           type="button"
@@ -383,11 +373,92 @@ function TarjetaEstudiante({
         )}
       </div>
 
+      {subtipos.length > 0 && (
+        <div>
+          <p className="mb-1.5 text-sm font-medium text-slate-700">¿Cuál?</p>
+          <div className="flex flex-wrap gap-1.5">
+            {subtipos.map((st) => (
+              <button
+                key={st}
+                type="button"
+                aria-pressed={e.subtipo === st}
+                onClick={() => onSubtipo(st)}
+                className={`rounded-lg border-2 px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  e.subtipo === st
+                    ? 'border-primary bg-primary/5 text-primary'
+                    : 'border-border bg-card text-slate-600 hover:border-primary/50'
+                }`}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Las barreras: lo que se ve en clase, no el diagnóstico. Vienen marcadas
+          las dos que menos alteran; cada una trae su adaptación, su criterio y su
+          indicador. */}
+      {e.tipo && !faltaSubtipo && barreras.length > 0 && (
+        <div>
+          <p className="text-sm font-medium text-slate-700">¿Qué le cuesta en clase?</p>
+          <p className="mb-1.5 text-xs text-slate-500">
+            Marca lo que observas. Cada una trae su adaptación y cómo comprobar si funcionó.
+          </p>
+          <div className="grid gap-1.5">
+            {[...comunes, ...alteran].map((b, idx) => {
+              const marcada = barreraMarcada(e, b)
+              return (
+                <div key={b.id ?? idx}>
+                  {idx === comunes.length && (
+                    <p className="mb-1.5 mt-2 text-[11px] font-medium text-amber-700">
+                      ⚠ Estas cambian el alcance del aprendizaje: sólo con respaldo y coordinación
+                      con dirección o el CEE.
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    aria-pressed={marcada}
+                    onClick={() => onBarrera(b)}
+                    className={`flex w-full items-start gap-2.5 rounded-lg border-2 px-3 py-2 text-left transition-colors ${
+                      marcada
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border bg-card hover:border-primary/50'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] ${
+                        marcada ? 'border-primary bg-primary text-white' : 'border-slate-300'
+                      }`}
+                    >
+                      {marcada ? '✓' : ''}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-medium text-slate-800">
+                        {b.barrera || b.etiqueta}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] text-slate-500">
+                        {CAT_LABEL[b.categoria] ?? b.categoria} · {b.etiqueta}
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       {/* El resultado en corto: lo que va a salir en el documento. */}
       {e.tipo && (e.adaptacion || e.criterio) && !detalles && (
         <div className="space-y-1.5 rounded-lg border border-success/40 bg-success/5 px-3 py-2">
           <p className="text-xs font-medium text-success">
-            ✓ Lista con el banco oficial · se aplica en {alcance}
+            ✓{' '}
+            {marcadas > 0
+              ? `${marcadas} ${marcadas === 1 ? 'adaptación' : 'adaptaciones'} del banco oficial`
+              : 'Adaptación escrita'}{' '}
+            · se aplica en {alcance}
           </p>
           {e.adaptacion && (
             <p className="line-clamp-3 text-xs text-slate-700">
@@ -415,57 +486,6 @@ function TarjetaEstudiante({
 
       {detalles && (
         <div className="space-y-3 border-t border-border pt-3">
-          {sugerencias.length > 0 && (
-            <div>
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-medium text-slate-600">💡 Más sugerencias para {e.tipo}</p>
-                <button
-                  type="button"
-                  onClick={onAutocompletar}
-                  className="rounded-lg border border-primary/40 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10"
-                >
-                  Sumar todas
-                </button>
-              </div>
-              <div className="grid gap-1.5">
-                {sugerencias.map((sug) => {
-                  const aplicada = yaAplicada(sug)
-                  return (
-                    <button
-                      key={sug.id}
-                      type="button"
-                      onClick={() => onSugerencia(sug)}
-                      aria-pressed={aplicada}
-                      className={`w-full rounded-lg border px-3 py-2 text-left transition-colors ${
-                        aplicada
-                          ? 'border-success bg-success/5'
-                          : 'border-border bg-card hover:border-primary hover:bg-primary/5'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        {sug.categoria && (
-                          <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
-                            {CAT_LABEL[sug.categoria] ?? sug.categoria}
-                          </span>
-                        )}
-                        <span className="text-xs font-semibold text-slate-700">{sug.etiqueta}</span>
-                        {aplicada && (
-                          <span className="ml-auto shrink-0 text-xs font-semibold text-success">✓ aplicada</span>
-                        )}
-                      </div>
-                      {CAT_ALTERA_ALCANCE.includes(sug.categoria) && (
-                        <p className="mt-1 text-[11px] font-medium text-amber-600">
-                          ⚠ Cambia el alcance del aprendizaje: requiere respaldo y coordinación con el
-                          CEE.
-                        </p>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-
           {usarLibre ? (
             <Input
               label="Contenido"
@@ -488,7 +508,9 @@ function TarjetaEstudiante({
                     <label
                       key={idx}
                       className={`flex cursor-pointer items-start gap-2.5 rounded-lg border-2 px-3 py-2 text-xs transition-colors ${
-                        marcado ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary/50'
+                        marcado
+                          ? 'border-primary bg-primary/5'
+                          : 'border-border bg-card hover:border-primary/50'
                       }`}
                     >
                       <input
@@ -496,7 +518,9 @@ function TarjetaEstudiante({
                         className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
                         checked={marcado}
                         onChange={() =>
-                          onCambiar({ contenido: alternarTemaAdaptado(e, c.titulo, contenidosDelPlan) })
+                          onCambiar({
+                            contenido: alternarTemaAdaptado(e, c.titulo, contenidosDelPlan),
+                          })
                         }
                       />
                       <span className={marcado ? 'text-primary' : 'text-slate-600'}>

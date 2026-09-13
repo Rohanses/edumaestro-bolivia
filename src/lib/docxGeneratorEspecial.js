@@ -1,3 +1,4 @@
+import { nombreNecesidad } from './adaptacionesTemas.js'
 import {
   AlignmentType,
   Document,
@@ -583,7 +584,7 @@ function tablaAdaptaciones(adaptaciones) {
         new TableRow({
           children: [
             celdaTexto(a.contenido || '', { width: 2600 }),
-            celdaTexto(a.tipo === 'Otro' ? a.tipoOtro || 'Otro' : a.tipo || '', { width: 2600 }),
+            celdaTexto(nombreNecesidad(a), { width: 2600 }),
             celdaTexto(a.adaptacion || '', { width: 2666 }),
             celdaTexto(a.criterio || '', { width: 2600 }),
           ],

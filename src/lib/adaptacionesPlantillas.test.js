@@ -38,13 +38,16 @@ describe('elegir una plantilla', () => {
     expect(plantillaElegida(t, TODAS)).toBe(TIEMPO)
   })
 
-  it('sólo una a la vez: la segunda sustituye a la primera', () => {
+  it('se pueden marcar varias: la segunda se suma a la primera', () => {
     const uno = alternarPlantilla('', TIEMPO, TODAS)
     const dos = alternarPlantilla(uno, APOYO, TODAS)
     expect(dos).toContain(APOYO.adaptacion)
-    expect(dos).not.toContain(TIEMPO.adaptacion)
-    expect(plantillaMarcada(dos, TIEMPO)).toBe(false)
-    expect(plantillaElegida(dos, TODAS)).toBe(APOYO)
+    expect(dos).toContain(TIEMPO.adaptacion)
+    expect(plantillaMarcada(dos, TIEMPO)).toBe(true)
+    // Quitar una deja la otra.
+    const tres = alternarPlantilla(dos, TIEMPO, TODAS)
+    expect(tres).toBe(APOYO.adaptacion)
+    expect(plantillaElegida(tres, TODAS)).toBe(APOYO)
   })
 
   it('volver a pulsarla la quita', () => {
@@ -55,12 +58,12 @@ describe('elegir una plantilla', () => {
 })
 
 describe('lo que escribió el maestro no se toca', () => {
-  it('cambiar de plantilla conserva su texto', () => {
+  it('sumar otra plantilla conserva su texto', () => {
     const uno = fundir(alternarPlantilla('', TIEMPO, TODAS), PROPIO)
     const dos = alternarPlantilla(uno, APOYO, TODAS)
     expect(dos).toContain(PROPIO)
     expect(dos).toContain(APOYO.adaptacion)
-    expect(dos).not.toContain(TIEMPO.adaptacion)
+    expect(dos).toContain(TIEMPO.adaptacion)
   })
 
   it('quitar la plantilla deja lo suyo solo, sin líneas en blanco de sobra', () => {
