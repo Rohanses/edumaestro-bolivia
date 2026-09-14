@@ -792,13 +792,11 @@ function TarjetaTema({
                 {trabajadoEn.trimestre ? ` · ${nombreTrimestre(trabajadoEn.trimestre)}` : ''}
               </span>
             )}
-            {/* Enunciado oficial sin secuencia didáctica: es elegible —para eso
-                se cargó— pero su semana la llena el maestro. */}
-            {c.tiene_secuencia === false && (
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
-                sin plan sugerido
-              </span>
-            )}
+            {/* Aquí iba «sin plan sugerido» en los temas sin secuencia propia en el
+                catálogo. Confundía (lo señaló el usuario, 2026-09-13) y además era
+                falso: al armar, esa semana se llena con los momentos formativos del
+                área (`secuenciasSinteticasSinCatalogo`), que tienen todas las áreas
+                de Primaria y Secundaria. El maestro no tiene nada distinto que hacer. */}
           </div>
           {c.modulo && <p className="mt-0.5 text-[11px] text-slate-500">del módulo: {c.modulo}</p>}
           {c.descripcion && (
