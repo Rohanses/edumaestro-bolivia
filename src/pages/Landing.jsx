@@ -46,7 +46,7 @@ const BENEFICIOS = [
 ]
 
 const ACTIVACION = [
-  { n: 1, d: 'Crea tu cuenta gratis: recibes 2 créditos de regalo (2 PDC completos).' },
+  { n: 1, d: 'Crea tu cuenta gratis: recibes 4 créditos de regalo, suficientes para un PDC completo de cualquier nivel.' },
   { n: 2, d: 'Cuando los uses, recarga desde Bs. 15 pagando con QR desde tu app bancaria.' },
   { n: 3, d: 'Cada crédito = 1 PDC con sus evaluaciones y cuadernillos gratis. Tu saldo no vence.' },
 ]
@@ -69,7 +69,7 @@ const FAQ = [
   },
   {
     q: '¿Cuánto cuesta usar PDCFast?',
-    a: 'Crear tu cuenta es gratis y recibes 2 créditos de regalo (2 PDC completos con sus evaluaciones). Después puedes recargar créditos pagando con QR desde tu app bancaria; tu saldo no vence.',
+    a: 'Crear tu cuenta es gratis y recibes 4 créditos de regalo: alcanzan para un PDC completo de Inicial o Primaria con todas sus áreas, o para 4 PDC de una materia, con sus evaluaciones. Después puedes recargar créditos pagando con QR desde tu app bancaria; tu saldo no vence.',
   },
   {
     q: '¿PDCFast se escribe igual que «podcast»?',

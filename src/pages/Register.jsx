@@ -9,6 +9,7 @@ import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
 import LegalFooter from '../components/LegalFooter.jsx'
 import { avisoContrasenaFiltrada, traducirErrorContrasena, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
+import { CREDITOS_BIENVENIDA } from '../lib/planes.js'
 
 export default function Register() {
   const { signUp, verifySignupCode, resendSignupCode } = useAuth()
@@ -117,8 +118,8 @@ export default function Register() {
             <Card className="p-6">
               <h1 className="text-xl font-semibold text-slate-900 mb-1">Crea tu cuenta</h1>
               <p className="text-sm text-slate-500 mb-5">
-                Regístrate y recibe <strong>2 créditos gratis</strong> para crear tus primeros
-                PDC.
+                Regístrate y recibe <strong>{CREDITOS_BIENVENIDA} créditos gratis</strong>: alcanzan
+                para un PDC completo de cualquier nivel.
               </p>
               <form onSubmit={onSubmit} className="space-y-4">
                 <Input

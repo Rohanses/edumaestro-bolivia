@@ -1,4 +1,5 @@
 import { supabase, authReady } from './supabase.js'
+import { CREDITOS_BIENVENIDA } from './planes.js'
 
 /**
  * Programa de referidos. El código y los conteos viven en la DB
@@ -16,4 +17,4 @@ export const enlaceReferido = (codigo) => `https://pdcfaster.com/register?ref=${
 
 export const mensajeReferido = (codigo) =>
   `Te recomiendo PDCFast Bolivia: arma tu PDC en minutos y lo descargas en Word. ` +
-  `Regístrate con mi enlace y recibes 2 créditos gratis: ${enlaceReferido(codigo)}`
+  `Regístrate con mi enlace y recibes ${CREDITOS_BIENVENIDA} créditos gratis: ${enlaceReferido(codigo)}`
