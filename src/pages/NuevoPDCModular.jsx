@@ -32,6 +32,7 @@ import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
+import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-modular'
 
@@ -93,6 +94,7 @@ export default function NuevoPDCModular() {
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
   const [orientacion, setOrientacion] = useState('horizontal')
   const [paso, setPaso] = useState(1)
+  useArribaAlCambiarPaso(paso)
   // Borrador leído una vez como estado inicial (ver NuevoPDC.jsx): sin efecto
   // de restauración, sin parpadeo del formulario vacío.
   const [borradorInicial] = useState(() => {

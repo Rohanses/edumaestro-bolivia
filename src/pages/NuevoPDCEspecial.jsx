@@ -35,6 +35,7 @@ import Icono from '../components/ui/Icono.jsx'
 import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
+import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-especial'
 
@@ -128,6 +129,7 @@ export default function NuevoPDCEspecial() {
   })
 
   const [paso, setPaso] = useState(1)
+  useArribaAlCambiarPaso(paso)
   const [datos, setDatos] = useState(() =>
     borradorInicial ? { ...DATOS_INICIALES, ...borradorInicial.datos } : DATOS_INICIALES,
   )
