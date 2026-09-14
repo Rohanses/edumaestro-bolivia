@@ -39,6 +39,7 @@ import Icono from '../components/ui/Icono.jsx'
 import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
+import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-multigrado'
 
@@ -93,6 +94,7 @@ export default function NuevoPDCMultigrado() {
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
   const [orientacion, setOrientacion] = useState('horizontal')
   const [paso, setPaso] = useState(1)
+  useArribaAlCambiarPaso(paso)
   const [borradorInicial] = useState(() => {
     const b = leerBorradorLocal(STORAGE_KEY)
     return b?.datos && b?.pdc ? b : null

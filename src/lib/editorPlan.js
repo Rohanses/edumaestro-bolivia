@@ -41,3 +41,15 @@ export function resumenArea(area) {
   if (semanas === 0) return 'sin semanas armadas'
   return `objetivo y ${semanas} ${semanas === 1 ? 'semana' : 'semanas'}`
 }
+
+/**
+ * Las materias que saldrían EN BLANCO: ninguna semana tiene tema ni secuencia.
+ *
+ * POR QUÉ. El objetivo de aprendizaje se pone solo al entrar al editor, así que
+ * pedir el objetivo ya no frenaba nada: un maestro guardó y descargó su PDC 2 de
+ * 4° sin pulsar «Armar mi plan» y se llevó un documento vacío (y pagó por él).
+ * Una semana con el tema elegido a mano, aunque sin secuencia, sí cuenta.
+ */
+export function areasSinPlan(areas = []) {
+  return areas.filter((a) => !a?.semanas?.some((s) => s?.contenido || s?.secuencia)).map((a) => a.area)
+}
