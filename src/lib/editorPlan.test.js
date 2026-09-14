@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { areasPorRevisar, areasSinPlan, debePreguntarTemas, resumenArea, tienePlan } from './editorPlan.js'
+import { areasPorRevisar, areasSinPlan, debePreguntarTemas, pdcSinArmar, resumenArea, tienePlan } from './editorPlan.js'
 
 const semana = (conSecuencia) => ({ contenido: null, secuencia: conSecuencia ? { id: 's' } : null })
 const area = (nombre, { objetivo = true, armadas = 4 } = {}) => ({
@@ -54,6 +54,12 @@ describe('un PDC sin armar no se guarda ni se descarga', () => {
     expect(areasSinPlan([area('Matemática'), area('Educación Física y Deportes', { armadas: 0 })])).toEqual([
       'Educación Física y Deportes',
     ])
+  })
+
+  it('frena sólo si TODAS están vacías: una sin catálogo se deja en blanco a propósito', () => {
+    expect(pdcSinArmar([area('Educación Física y Deportes', { armadas: 0 })])).toBe(true)
+    expect(pdcSinArmar([area('Matemática'), area('Lengua Originaria', { armadas: 0 })])).toBe(false)
+    expect(pdcSinArmar([])).toBe(false)
   })
 
   it('una semana con el tema elegido a mano cuenta, aunque no tenga secuencia', () => {
