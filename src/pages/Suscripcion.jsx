@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import { fetchConfigPago, fetchMiComprobante, fetchPaquetes } from '../lib/pagosQueries.js'
-import { CREDITOS_POR_PAQUETE, creditosDe, esIlimitado, formatoFecha } from '../lib/planes.js'
+import { CREDITOS_BIENVENIDA, CREDITOS_POR_PAQUETE, creditosDe, esIlimitado, formatoFecha } from '../lib/planes.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
 import { fetchMisReferidos, enlaceReferido, mensajeReferido } from '../lib/referidosQueries.js'
 import Card from '../components/ui/Card.jsx'
@@ -205,7 +205,7 @@ export default function Suscripcion() {
             </Badge>
           </div>
           <p className="text-sm text-slate-600">
-            Comparte tu enlace: tu colega recibe <strong>2 créditos gratis</strong> al
+            Comparte tu enlace: tu colega recibe <strong>{CREDITOS_BIENVENIDA} créditos gratis</strong> al
             registrarse, y cuando cree su primer PDC, <strong>tú ganas 1 crédito</strong>.
           </p>
           <div className="flex gap-2">

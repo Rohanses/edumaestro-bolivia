@@ -28,8 +28,8 @@ export function planEfectivo(profile) {
 
 // ── Modelo de CRÉDITOS (2026-07-02, cobro por materias 2026-08-16) ──
 // Un PDC nuevo guardado cuesta según cuántas materias lleve (los derivados
-// siguen gratis). Saldo sin caducidad; los paquetes viven en `cat_paquetes`; 2 de
-// bienvenida al registrarse.
+// siguen gratis). Saldo sin caducidad; los paquetes viven en `cat_paquetes`;
+// CREDITOS_BIENVENIDA al registrarse.
 // Legado: un plan Pro/Institucional VIGENTE sigue ilimitado hasta vencer.
 // La fuente de verdad e inviolable es el trigger `limitar_pdc_free` en la DB.
 
@@ -43,6 +43,19 @@ export function planEfectivo(profile) {
  * `fijar_importe_comprobante()`.
  */
 export const CREDITOS_POR_PAQUETE = 20
+
+/**
+ * Créditos de regalo al registrarse (una vez por correo).
+ *
+ * Eran 2, y un PDC de Inicial o Primaria con todas sus áreas cuesta 3 o 4: el
+ * maestro de esos niveles no podía probar ni uno. De los PDC guardados hasta el
+ * 13-09-2026, 45 de 57 de Inicial y 52 de 190 de Primaria costaban más de 2.
+ * Con 4 alcanza el más caro (`COSTO_MAXIMO_PDC`).
+ *
+ * DEBE coincidir con `v_creditos` en `handle_new_user()` de la base: lo vigila
+ * `bienvenida.test.js`.
+ */
+export const CREDITOS_BIENVENIDA = 4
 
 /**
  * Bs. por crédito. Es el número que de verdad compara dos paquetes, y el que

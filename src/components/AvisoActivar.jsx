@@ -3,7 +3,7 @@ import { hrefContactoAdmin } from '../constants/legal.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 
 /**
- * Aviso de "sin créditos": el docente agotó su saldo (o los 2 de bienvenida)
+ * Aviso de "sin créditos": el docente agotó su saldo (o los de bienvenida)
  * y necesita recargar para generar PDC nuevos. Sus PDC anteriores y derivados
  * (evaluaciones, re-descargas) siguen disponibles.
  * variant: 'pantalla' (bloque grande) | 'banner' (compacto).
