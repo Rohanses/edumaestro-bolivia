@@ -56,7 +56,7 @@ export function puntajeDimension(notas = [], peso) {
 
 /** Cómo se explica la calificación, igual en la app, el Excel y el PDF. */
 export const EXPLICACION_CALIFICACION =
-  'Cada criterio se califica sobre el puntaje de su dimensión: los de Ser sobre 10, los de Saber sobre 45 y los de Hacer sobre 40. La nota de cada dimensión es el promedio de sus criterios (por ejemplo, 45 y 40 en Saber dan 43). La autoevaluación va sobre 5 y la nota trimestral es la suma, sobre 100. Valoración: ED hasta 50 · DA de 51 a 68 · DO de 69 a 84 · DP de 85 a 100.'
+  'El SER empieza con Asistencia (se calcula sola: la licencia no descuenta, cada falta sin licencia sí, y 3 retrasos cuentan como una falta) y Participación, las dos sobre 10. Cada criterio se califica sobre el puntaje de su dimensión: los de Ser sobre 10, los de Saber sobre 45 y los de Hacer sobre 40. La nota de cada dimensión es el promedio de sus criterios (por ejemplo, 45 y 40 en Saber dan 43). La autoevaluación va sobre 5 y la nota trimestral es la suma, sobre 100. Valoración: ED hasta 50 · DA de 51 a 68 · DO de 69 a 84 · DP de 85 a 100.'
 
 const sinTildes = (s) =>
   normalizeText(s)
@@ -256,3 +256,33 @@ export function campoDelArea(area) {
   if (!a) return ''
   return CAMPOS_POR_PALABRA.find(([re]) => re.test(a))?.[1] ?? ''
 }
+
+/**
+ * Las dos primeras columnas del SER, antes de los criterios de Ser de los PDC.
+ *
+ * POR QUÉ. El Reglamento de Evaluación dice que la asistencia «será parte de la
+ * valoración» (Art. 26) y los cuadernos reales ponen «Asistencia a clases» como
+ * primera columna del SER. La participación era del DECIDIR (Art. 31.4), que la
+ * RM 0001/2026 juntó con el SER en sus 10 puntos. Lo pidió el usuario (14-09-2026):
+ * los criterios de los PDC se quedan, estas dos se agregan delante.
+ */
+export const COLUMNAS_FIJAS_SER = [
+  { clave: 'asistencia', etiqueta: 'ASISTENCIA', texto: 'Asistencia y puntualidad (L no descuenta · 3 R = 1 F)' },
+  { clave: 'participacion', etiqueta: 'PARTICIPACIÓN', texto: 'Participación en clase' },
+]
+
+/**
+ * La asistencia sobre 10. La licencia no descuenta (falta justificada, Art. 26.III),
+ * cada falta sin licencia descuenta una clase y cada 3 retrasos cuentan como una
+ * falta (regla acordada con el usuario). Sobre las clases registradas.
+ */
+export function puntajeAsistencia({ clases = 0, faltas = 0, retrasos = 0 } = {}) {
+  const n = Number(clases) || 0
+  if (n <= 0) return null
+  const descuento = (Number(faltas) || 0) + Math.floor((Number(retrasos) || 0) / 3)
+  return Math.max(0, Math.round((PESOS.ser * (n - descuento)) / n))
+}
+
+/** La misma regla como fórmula de Excel, sobre las celdas de clases, faltas y retrasos. */
+export const formulaAsistencia = (clases, faltas, retrasos) =>
+  `IF(N(${clases})=0,"",MAX(0,ROUND(${PESOS.ser}*(${clases}-N(${faltas})-INT(N(${retrasos})/3))/${clases},0)))`

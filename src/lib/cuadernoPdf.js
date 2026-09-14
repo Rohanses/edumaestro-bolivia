@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { ESCALA_CUALITATIVA, PESOS } from './cuadernoPDC.js'
+import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS } from './cuadernoPDC.js'
 import { desdeISO } from './calendarioEscolar.js'
 
 /**
@@ -80,11 +80,13 @@ export function disenoRegistro({ anchoUtil, nFechas, criterios }) {
   const dims = ['ser', 'saber', 'hacer'].map((clave) => {
     const lista = criterios?.[clave] ?? []
     const n = Math.max(lista.length, minimos[clave])
+    const items = Array.from({ length: n }, (_, i) => lista[i] ?? '')
     return {
       clave,
       nombre: clave.toUpperCase(),
       peso: PESOS[clave],
-      items: Array.from({ length: n }, (_, i) => lista[i] ?? ''),
+      // El SER abre con Asistencia y Participación; después, los criterios de Ser.
+      items: clave === 'ser' ? [...COLUMNAS_FIJAS_SER.map((c) => `${c.etiqueta} (10 PTS)`), ...items] : items,
     }
   })
   const k = dims.reduce((s, d) => s + d.items.length, 0)
@@ -184,7 +186,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config }) {
     : null
   const d = disenoRegistro({ anchoUtil: ancho - 2 * M, nFechas: fechas.length, criterios })
   const titulo = `REGISTRO DE EVALUACIÓN (${nombrePeriodo(periodo)})`
-  const leyenda = `A asistió · F falta · L licencia · R retraso   |   Cada criterio sobre el puntaje de su dimensión; la dimensión es el promedio   |   ${ESCALA}`
+  const leyenda = `A asistió · F falta · L licencia · R retraso   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   Cada criterio sobre el puntaje de su dimensión; la dimensión es el promedio   |   ${ESCALA}`
   const y0 = bandaTitulo(doc, titulo, leyenda)
 
   // Columnas, en orden, con su ancho y su rótulo vertical.
@@ -203,8 +205,9 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config }) {
   })
   const inicioEval = cols.length
   d.dims.forEach((dim) => {
-    dim.items.forEach((item) => {
+    dim.items.forEach((item, i) => {
       vertical[cols.length] = item
+      if (dim.clave === 'ser' && i < COLUMNAS_FIJAS_SER.length) tipo[cols.length] = 'fija'
       cols.push({ w: d.W.item })
     })
     vertical[cols.length] = `PROMEDIO ${dim.nombre} (${dim.peso} PTS)`
@@ -294,7 +297,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config }) {
       const c = data.column.index
       if (data.row.index === 2 && vertical[c] !== undefined) {
         const esFecha = c >= 2 && c < 2 + fechasHoja.length
-        textoVertical(doc, vertical[c], data.cell, { tamano: esFecha ? 4.8 : tipo[c] === 'prom' ? 4.8 : 4.6, negrita: tipo[c] === 'prom' })
+        textoVertical(doc, vertical[c], data.cell, { tamano: esFecha || tipo[c] === 'prom' || tipo[c] === 'fija' ? 4.8 : 4.6, negrita: tipo[c] === 'prom' || tipo[c] === 'fija' })
       }
       if (data.row.index === 1 && c === colAuto) textoVertical(doc, 'AUTOEVALUACIÓN (5 PTS)', data.cell, { tamano: 5, negrita: true })
       if (data.row.index === 0 && c === colNota) textoVertical(doc, 'NOTA TRIMESTRAL (100 PTS)', data.cell, { tamano: 5.4, negrita: true })

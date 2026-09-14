@@ -168,3 +168,16 @@ describe('el campo de saberes sale del área', () => {
     expect(campoDelArea('')).toBe('')
   })
 })
+
+describe('la asistencia en el SER', () => {
+  it('licencia no descuenta, falta sí, y 3 retrasos son una falta', async () => {
+    const { puntajeAsistencia, formulaAsistencia, COLUMNAS_FIJAS_SER } = await import('./cuadernoPDC.js')
+    // El ejemplo acordado con el usuario: 16 clases, 2 F y 3 R → 13/16 → 8.
+    expect(puntajeAsistencia({ clases: 16, faltas: 2, retrasos: 3 })).toBe(8)
+    expect(puntajeAsistencia({ clases: 16, faltas: 0, retrasos: 2 })).toBe(10)
+    expect(puntajeAsistencia({ clases: 10, faltas: 20 })).toBe(0)
+    expect(puntajeAsistencia({ clases: 0 })).toBeNull()
+    expect(formulaAsistencia('A1', 'B1', 'C1')).toBe('IF(N(A1)=0,"",MAX(0,ROUND(10*(A1-N(B1)-INT(N(C1)/3))/A1,0)))')
+    expect(COLUMNAS_FIJAS_SER.map((c) => c.clave)).toEqual(['asistencia', 'participacion'])
+  })
+})
