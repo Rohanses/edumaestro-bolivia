@@ -4,10 +4,13 @@
  * auto-restaure.
  *
  * pdcGuardado: registro de la tabla pdcs.
+ * reemplazar: el borrador ACTUALIZA ese mismo PDC al guardar en vez de crear
+ *   otro. Lo usa el cuaderno para volver a armar un PDC que se guardó vacío: ya
+ *   se cobró, y rehacerlo no debe cobrar de nuevo ni dejar un duplicado.
  */
 const STORAGE_KEY = 'edumaestro:borrador-pdc'
 
-export function clonarPDCComoBorrador(pdcGuardado) {
+export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false } = {}) {
   const areas =
     Array.isArray(pdcGuardado.pdc_areas) && pdcGuardado.pdc_areas.length > 0
       ? pdcGuardado.pdc_areas
@@ -74,8 +77,10 @@ export function clonarPDCComoBorrador(pdcGuardado) {
     trimestre: Number(pdcGuardado.trimestre) || 1,
     num_pdc: Number(pdcGuardado.num_pdc) || 1,
     periodos_semana: Number(pdcGuardado.periodos_semana) || 4,
-    fecha_inicio: '', // nuevo período — el usuario lo elige
-    fecha_fin: '',
+    // Un clon es para otro período: fechas en blanco. Si se reemplaza el mismo
+    // PDC, sus fechas siguen valiendo.
+    fecha_inicio: reemplazar ? pdcGuardado.fecha_inicio || '' : '',
+    fecha_fin: reemplazar ? pdcGuardado.fecha_fin || '' : '',
     distrito: pdcGuardado.distrito || '',
     unidad_educativa: pdcGuardado.unidad_educativa || '',
     director: pdcGuardado.director || '',
@@ -84,6 +89,11 @@ export function clonarPDCComoBorrador(pdcGuardado) {
 
   localStorage.setItem(
     STORAGE_KEY,
-    JSON.stringify({ datos, pdc: { areas: areasEditor }, ts: Date.now() }),
+    JSON.stringify({
+      datos,
+      pdc: { areas: areasEditor },
+      ...(reemplazar ? { pdcGuardadoId: pdcGuardado.id } : {}),
+      ts: Date.now(),
+    }),
   )
 }

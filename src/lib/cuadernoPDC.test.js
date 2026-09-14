@@ -95,6 +95,22 @@ describe('qué PDC corresponde a cada curso', () => {
     expect(r[2].deParalelo).toBeUndefined()
   })
 
+  it('un PDC vacío se detecta y sólo se elige si no hay otro con contenido para ese N°', async () => {
+    const { pdcVacio } = await import('./cuadernoPDC.js')
+    const vacio = pdc({
+      num_pdc: 2,
+      created_at: '2026-09-30T00:00:00Z',
+      pdc_areas: [{ area: 'Matemática', criterios: { ser: [], saber: [], hacer: [] }, semanas: [{ contenido: '' }, {}, {}, {}] }],
+    })
+    const lleno = pdc({ num_pdc: 2, created_at: '2026-09-01T00:00:00Z' })
+    expect(pdcVacio(vacio, 'Matemática')).toBe(true)
+    expect(pdcVacio(lleno, 'Matemática')).toBe(false)
+    // El vacío es más reciente, pero gana el que tiene contenido.
+    expect(pdcsDelCurso([vacio, lleno], curso, { periodoId: 'trimestre-3', area: 'Matemática' })[2].id).toBe(lleno.id)
+    // Si es el único, se elige igual (y la pantalla lo marca en rojo).
+    expect(pdcsDelCurso([vacio], curso, { periodoId: 'trimestre-3', area: 'Matemática' })[2].id).toBe(vacio.id)
+  })
+
   it('un PDC de BTH sirve para un curso de Secundaria', () => {
     const r = pdcsDelCurso([pdc({ nivel: 'BTH' })], curso, { periodoId: 'trimestre-3', area: 'Matemática' })
     expect(r[1]).not.toBeNull()
