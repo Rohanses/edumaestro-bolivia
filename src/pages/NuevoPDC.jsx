@@ -53,7 +53,7 @@ import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
-import { areasSinPlan } from '../lib/editorPlan.js'
+import { EVENTO_FALTA_ARMAR, pdcSinArmar } from '../lib/editorPlan.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
 // «Otras modalidades»: juntas son menos del 5 % de los PDC.
@@ -587,15 +587,12 @@ export default function NuevoPDC() {
       setError('Agrega al menos una área al PDC.')
       return false
     }
-    const vacia = pdc.areas.findIndex((a) => areasSinPlan([a]).length > 0)
-    if (vacia >= 0) {
-      const msg = `Falta armar el plan de ${pdc.areas[vacia].area}: elige los temas y pulsa «Armar mi plan».`
+    if (pdcSinArmar(pdc.areas)) {
+      const msg = 'Todavía no armaste tu plan: pulsa «Armar mi plan», el botón que señala la manito.'
       setError(msg)
       toast(msg, 'error')
-      setAreaActiva(vacia)
-      setTimeout(() => {
-        document.getElementById('sec-temas')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 100)
+      // El panel de materias lleva la pantalla al botón y lo señala.
+      window.dispatchEvent(new Event(EVENTO_FALTA_ARMAR))
       return false
     }
     const idx = pdc.areas.findIndex((a) => !a.objetivo)
@@ -617,8 +614,8 @@ export default function NuevoPDC() {
 
   // Áreas a las que aún les falta el objetivo (para avisar en la vista previa).
   const areasSinObjetivo = pdc.areas.filter((a) => !a.objetivo).map((a) => a.area)
-  // Áreas que saldrían en blanco: nadie armó su plan.
-  const areasVacias = areasSinPlan(pdc.areas)
+  // Nadie armó el plan: el documento saldría en blanco.
+  const sinArmar = pdcSinArmar(pdc.areas)
 
   // La vista previa se puede abrir con el plan A MEDIAS (para "ver cómo va"):
   // solo descargar exige que cada área tenga su objetivo.
@@ -761,7 +758,7 @@ export default function NuevoPDC() {
     }
     // La vista previa acepta borradores a medias, pero descargar no: cerrar el
     // modal y llevar al docente al área que le falta el objetivo.
-    if (areasVacias.length > 0) {
+    if (sinArmar) {
       track('descarga_bloqueada', { motivo: 'sin_plan', nivel: datos.nivel })
       setVistaPreviaAbierta(false)
       validarAreasCompletas()
@@ -1420,8 +1417,8 @@ export default function NuevoPDC() {
         onClose={() => setVistaPreviaAbierta(false)}
         datos={vistaPreviaAbierta ? aFormatoPDC() : null}
         advertencia={
-          areasVacias.length > 0
-            ? `Borrador incompleto: falta armar el plan de ${areasVacias.join(', ')}. Podrás descargar cuando lo armes.`
+          sinArmar
+            ? 'Borrador vacío: todavía no armaste tu plan. Cierra la vista previa y pulsa «Armar mi plan».'
             : areasSinObjetivo.length > 0
             ? `Borrador incompleto: falta el objetivo de aprendizaje en ${areasSinObjetivo.join(', ')}. Podrás descargar cuando lo completes.`
             : ''

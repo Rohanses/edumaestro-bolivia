@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { fetchContenidos } from '../lib/catalogoQueries.js'
 import { buscarEnCatalogo, terminosDe } from '../lib/buscarTemas.js'
 import { expandirModulos } from '../lib/contenidosModulares.js'
 import { useCarga } from '../hooks/useCarga.js'
-import { debePreguntarTemas } from '../lib/editorPlan.js'
+import { EVENTO_FALTA_ARMAR, debePreguntarTemas } from '../lib/editorPlan.js'
 import { dondeSeTrabajo, temasYaTrabajados } from '../lib/temasTrabajados.js'
 import { nombreTrimestre } from '../lib/misPDC.js'
 import {
@@ -19,6 +19,33 @@ import Modal from './ui/Modal.jsx'
 import Icono from './ui/Icono.jsx'
 import CampoBusqueda from './ui/CampoBusqueda.jsx'
 import Resaltado from './ui/Resaltado.jsx'
+
+/** Lleva la pantalla hasta el botón de armar el plan (o la pregunta de temas). */
+function llevarAlBoton() {
+  setTimeout(() => {
+    document.getElementById('senal-armar')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, 120)
+}
+
+/**
+ * La manito que señala el botón que falta pulsar. Rebota sólo si el sistema no
+ * pide reducir el movimiento; el texto dice lo mismo para quien no la vea.
+ */
+function Senal({ texto, fuerte = false }) {
+  return (
+    <p
+      role="status"
+      className={`mt-2 flex flex-col items-center gap-0.5 font-semibold ${
+        fuerte ? 'text-base text-amber-700' : 'text-sm text-primary'
+      }`}
+    >
+      <span aria-hidden="true" className="text-3xl leading-none motion-safe:animate-bounce">
+        👆
+      </span>
+      {texto}
+    </p>
+  )
+}
 
 /**
  * Las materias del PDC, una por fila, con su botón para elegir temas.
@@ -78,6 +105,17 @@ export default function PanelMaterias({
   // pase solo. Vive aquí y no en el modal para no perderse al cerrarlo.
   const [trimestresExtra, setTrimestresExtra] = useState([])
   const plural = nombreSingular === 'Campo' ? 'campos' : 'áreas'
+  // Cuántas veces la página pidió señalar el botón de armar (quiso guardar o
+  // descargar sin plan). Cambia la `key` de la señal para repetir la animación.
+  const [llamados, setLlamados] = useState(0)
+  useEffect(() => {
+    const alFaltarArmar = () => {
+      setLlamados((n) => n + 1)
+      llevarAlBoton()
+    }
+    window.addEventListener(EVENTO_FALTA_ARMAR, alFaltarArmar)
+    return () => window.removeEventListener(EVENTO_FALTA_ARMAR, alFaltarArmar)
+  }, [])
 
   const trimestres = [Number(datos.trimestre), ...trimestresExtra]
 
@@ -166,6 +204,13 @@ export default function PanelMaterias({
   const elegirMisTemas = () => {
     const i = areas.findIndex((a) => !a.temasElegidos)
     abrirTemas(i < 0 ? 0 : i)
+  }
+
+  // Al cerrar la ventana de temas sin plan armado, lo que sigue es el botón de
+  // armar: se lleva la pantalla hasta él (en el celular queda fuera de la vista).
+  const cerrarTemas = () => {
+    setTemasAbiertos(null)
+    if (!algunPlan) llevarAlBoton()
   }
 
   const abrirTemas = (i) => {
@@ -288,8 +333,11 @@ export default function PanelMaterias({
           Ahora se le pregunta; si no quiere elegir, los sugeridos están a un toque. */}
       {preguntar ? (
         <div
+          id="senal-armar"
           data-tour="autocompletar"
-          className="rounded-2xl border border-primary/30 bg-primary/5 p-4 text-center"
+          className={`rounded-2xl border bg-primary/5 p-4 text-center ${
+            llamados ? 'border-accent ring-4 ring-accent/40' : 'border-primary/30'
+          }`}
         >
           <p className="text-sm font-semibold text-slate-800">¿Con qué temas armamos tu plan?</p>
           <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
@@ -315,9 +363,10 @@ export default function PanelMaterias({
               Usar los temas sugeridos
             </button>
           </div>
+          {llamados > 0 && <Senal key={llamados} texto="Elige una de estas dos opciones" />}
         </div>
       ) : (
-        <div className="text-center">
+        <div id="senal-armar" className="text-center">
           <button
             type="button"
             onClick={() => armar()}
@@ -328,7 +377,7 @@ export default function PanelMaterias({
               algunPlan
                 ? 'bg-primary px-4 py-2 text-sm hover:bg-primary-dark'
                 : 'btn-grad px-6 py-3 text-base hover:-translate-y-0.5 active:scale-[0.98]'
-            }`}
+            } ${!algunPlan && llamados ? 'outline-4 outline-offset-4 outline-amber-400' : ''}`}
           >
             {generando ? (
               <>
@@ -346,6 +395,11 @@ export default function PanelMaterias({
               </>
             )}
           </button>
+          {/* Sin plan, la manito señala el botón siempre: elegir temas y pulsar
+              «Listo» no arma nada, y un maestro guardó así su PDC vacío. */}
+          {!algunPlan && !generando && (
+            <Senal key={llamados} texto="Toca aquí para armar tu plan" fuerte={llamados > 0} />
+          )}
           <p className="mx-auto mt-2 max-w-md text-xs text-slate-500">
             {algunPlan
               ? 'Reemplaza las semanas con las sugerencias del catálogo. Tu objetivo holístico y tus adaptaciones se conservan.'
@@ -363,7 +417,7 @@ export default function PanelMaterias({
         onTemas={onTemas}
         onRehacer={onRehacerArea}
         generando={generando}
-        onClose={() => setTemasAbiertos(null)}
+        onClose={cerrarTemas}
         trimestrePdc={datos.trimestre}
         datos={datos}
         trimestresExtra={trimestresExtra}
