@@ -26,10 +26,12 @@ import {
   campoDelArea,
   formulaAsistencia,
   formulaValoracion,
+  pdcVacio,
   pdcsDelCurso,
   planDelTrimestre,
 } from "../lib/cuadernoPDC.js";
 import { crearCuadernoPdf } from "../lib/cuadernoPdf.js";
+import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
 import { useRecarga } from "../hooks/recargaContext.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { creditosDe, esIlimitado } from "../lib/planes.js";
@@ -901,7 +903,7 @@ export default function CuadernoPedagogico() {
 function CuadernoEditor({ userId }) {
   const { profile, identidad, refreshProfile } = useAuth();
   const { pdcs, fetchPDCs } = usePDC();
-  const { toast } = useToast();
+  const { toast, confirmar } = useToast();
   const { abrirRecarga } = useRecarga();
   const ilimitado = esIlimitado(profile);
   const esAdmin = profile?.rol === "admin";
@@ -952,7 +954,15 @@ function CuadernoEditor({ userId }) {
   // Los PDC del maestro: el último trae el director y el área, que el perfil no
   // guarda, y todos juntos son los que se conectan con el cuaderno (paso 3).
   useEffect(() => {
-    if (userId) fetchPDCs({ userId });
+    if (!userId) return undefined;
+    fetchPDCs({ userId });
+    // El PDC vacío se vuelve a armar en otra pestaña: al regresar, se releen los
+    // PDC para que el cuaderno ya lo tome lleno.
+    const alVolver = () => {
+      if (document.visibilityState === "visible") fetchPDCs({ userId });
+    };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => document.removeEventListener("visibilitychange", alVolver);
   }, [fetchPDCs, userId]);
 
   // Prellenar con lo que la app ya sabe (sólo campos vacíos, sin pisar lo
@@ -1132,6 +1142,23 @@ function CuadernoEditor({ userId }) {
       // Nunca queda vacío: quitar el último no tiene sentido para un cuaderno.
       return { ...current, trimestres: siguiente.length ? siguiente : base };
     });
+  }
+
+  // Vuelve a armar un PDC que se guardó vacío. Se abre en OTRA pestaña: la lista
+  // del cuaderno vive en memoria y salir de aquí la perdería.
+  async function volverAArmar(pdc) {
+    const editorRegular = Array.isArray(pdc.pdc_areas);
+    if (editorRegular && localStorage.getItem("edumaestro:borrador-pdc")) {
+      const ok = await confirmar({
+        titulo: "Tienes un PDC a medias",
+        mensaje: "Para volver a armar este PDC se reemplaza el borrador que tienes abierto en «Nuevo PDC». ¿Seguir?",
+        textoConfirmar: "Seguir",
+      });
+      if (!ok) return;
+    }
+    if (editorRegular) clonarPDCComoBorrador(pdc, { reemplazar: true });
+    window.open(editorRegular ? "/nuevo-pdc" : "/historial", "_blank", "noopener");
+    track("cuaderno_rearmar_pdc", { num: pdc.num_pdc });
   }
 
   function nuevaListaCargada() {
@@ -1951,9 +1978,16 @@ function CuadernoEditor({ userId }) {
                                   {[1, 2, 3].map((num) => {
                                     const clave = `${group.id}|${period.id}|${num}`;
                                     const elegido = x?.elegidos?.[num];
+                                    const vacio = pdcVacio(elegido, config.area);
+                                    const estilo = !elegido
+                                      ? "border-dashed border-slate-300 text-slate-500"
+                                      : vacio
+                                        ? "border-danger/60 bg-danger/5 text-danger"
+                                        : "border-success/50 bg-success/5 text-success";
                                     return (
-                                      <label key={num} className={`flex items-center gap-1 rounded-lg border px-2 py-1 ${elegido ? "border-success/50 bg-success/5 text-success" : "border-dashed border-slate-300 text-slate-500"}`}>
-                                        <span className="font-semibold">{elegido ? "✓" : "·"} PDC {num}</span>
+                                      <div key={num} className={`flex flex-wrap items-center gap-1 rounded-lg border px-2 py-1 ${estilo}`}>
+                                        <span className="font-semibold">{!elegido ? "·" : vacio ? "✕" : "✓"} PDC {num}</span>
+                                        {vacio ? <span className="text-[10px] font-semibold">vacío</span> : null}
                                         {elegido?.deParalelo ? (
                                           <span className="text-[10px] text-slate-500" title="No hay PDC de este paralelo: se usa el del mismo grado">
                                             de {elegido.grado}
@@ -1969,19 +2003,32 @@ function CuadernoEditor({ userId }) {
                                           {delGrado.length ? (
                                             <optgroup label={`De ${gradoDe(group.grade)}°`}>
                                               {delGrado.map((p) => (
-                                                <option key={p.id} value={p.id}>{`${p.area} · ${p.grado} · N° ${p.num_pdc}`}</option>
+                                                <option key={p.id} value={p.id}>{`${p.area} · ${p.grado} · N° ${p.num_pdc}${pdcVacio(p, config.area) ? " (vacío)" : ""}`}</option>
                                               ))}
                                             </optgroup>
                                           ) : null}
                                           {otros.length ? (
                                             <optgroup label="Otros grados">
                                               {otros.map((p) => (
-                                                <option key={p.id} value={p.id}>{`${p.area} · ${p.grado} · N° ${p.num_pdc}`}</option>
+                                                <option key={p.id} value={p.id}>{`${p.area} · ${p.grado} · N° ${p.num_pdc}${pdcVacio(p, config.area) ? " (vacío)" : ""}`}</option>
                                               ))}
                                             </optgroup>
                                           ) : null}
                                         </select>
-                                      </label>
+                                        {vacio ? (
+                                          <span className="flex w-full items-center gap-2 pt-0.5 text-[11px]">
+                                            <span className="text-danger">Se guardó sin armar.</span>
+                                            <span className="text-slate-500">Elige otro en la lista o</span>
+                                            <button
+                                              type="button"
+                                              onClick={() => volverAArmar(elegido)}
+                                              className="rounded-md bg-danger px-2 py-0.5 font-semibold text-white hover:bg-danger/90"
+                                            >
+                                              Volver a armarlo
+                                            </button>
+                                          </span>
+                                        ) : null}
+                                      </div>
                                     );
                                   })}
                                   {x?.plan ? (

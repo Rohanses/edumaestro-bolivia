@@ -365,9 +365,9 @@ function paginaAvance(doc, { curso, periodo, plan, config }) {
     const semanas = plan.avance.filter((a) => a.num === num)
     if (!semanas.length) continue
     const pdc = plan.porNumero?.[num]
-    const cabecera = pdc
+    const cabecera = pdc && semanas[0].tienePdc
       ? `PDC ${num}${pdc.deParalelo ? ` (de ${pdc.grado})` : ''} · ${ddmm(semanas[0].desde)} al ${ddmm(semanas.at(-1).hasta)}${semanas[0].objetivo ? `   ·   Objetivo: ${semanas[0].objetivo}` : ''}`
-      : `PDC ${num} · ${ddmm(semanas[0].desde)} al ${ddmm(semanas.at(-1).hasta)} · todavía no está armado`
+      : `PDC ${num} · ${ddmm(semanas[0].desde)} al ${ddmm(semanas.at(-1).hasta)} · ${pdc ? 'se guardó vacío: vuelve a armarlo' : 'todavía no está armado'}`
     body.push([{ content: cabecera, colSpan: 6, styles: { fillColor: COLOR.grupo, fontStyle: 'bold', halign: 'left' } }])
     semanas.forEach((a) => body.push([`Semana ${a.semana}`, `${ddmm(a.desde)} al ${ddmm(a.hasta)}`, a.contenido, a.actividad, '', 'Avanzado / Parcial / Pendiente']))
   }

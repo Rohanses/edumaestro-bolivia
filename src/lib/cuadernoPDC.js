@@ -88,6 +88,21 @@ export function areaDelPDC(pdc, area) {
 }
 
 /**
+ * ¿El PDC salió vacío para esta área? Ninguna semana tiene tema ni actividad y no
+ * trae criterios. Pasa cuando se guardó sin pulsar «Armar mi plan» (el usuario
+ * tenía así su PDC 2 de 4°): en el cuaderno dejaba el avance y los criterios en
+ * blanco sin que nada lo advirtiera.
+ */
+export function pdcVacio(pdc, area) {
+  if (!pdc) return false
+  const a = areaDelPDC(pdc, area)
+  if (!a) return true
+  const conSemana = (a.semanas ?? []).some((s) => tituloContenido(s?.contenido) || String(s?.momentos ?? '').trim())
+  const conCriterios = ['ser', 'saber', 'hacer'].some((d) => (a.criterios?.[d] ?? []).some((c) => normalizeText(typeof c === 'string' ? c : c?.texto)))
+  return !conSemana && !conCriterios
+}
+
+/**
  * Los PDC de un curso en un trimestre, por N° (el más reciente si el mismo N°
  * se guardó varias veces). Coinciden nivel, grado, trimestre y área; el
  * paralelo sólo cuenta si el PDC lo lleva escrito.
@@ -95,6 +110,9 @@ export function areaDelPDC(pdc, area) {
  * Si a un N° le falta PDC pero otro paralelo del mismo grado lo tiene, se usa
  * ése y queda marcado con `deParalelo`: quien dicta la misma área en 4° A, B y C
  * arma un PDC para el grado (caso real: sólo tenía «4° C»), no uno por paralelo.
+ *
+ * Un PDC vacío sólo se elige si no hay otro con contenido para ese N°: primero
+ * los llenos (propios, luego de otro paralelo), después los vacíos.
  */
 export function pdcsDelCurso(pdcs = [], curso, { periodoId, area }) {
   const trimestre = numeroTrimestre(periodoId)
@@ -110,13 +128,18 @@ export function pdcsDelCurso(pdcs = [], curso, { periodoId, area }) {
     )
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
   const propio = (p) => !paraleloDe(p.grado) || !miParalelo || paraleloDe(p.grado) === miParalelo
-  for (const p of delGrado.filter(propio)) {
-    const n = Number(p.num_pdc)
-    if (n in porNumero && !porNumero[n]) porNumero[n] = p
-  }
-  for (const p of delGrado.filter((x) => !propio(x))) {
-    const n = Number(p.num_pdc)
-    if (n in porNumero && !porNumero[n]) porNumero[n] = { ...p, deParalelo: paraleloDe(p.grado) }
+  const lleno = (p) => !pdcVacio(p, area)
+  const tandas = [
+    delGrado.filter((p) => propio(p) && lleno(p)),
+    delGrado.filter((p) => !propio(p) && lleno(p)),
+    delGrado.filter((p) => propio(p) && !lleno(p)),
+    delGrado.filter((p) => !propio(p) && !lleno(p)),
+  ]
+  for (const tanda of tandas) {
+    for (const p of tanda) {
+      const n = Number(p.num_pdc)
+      if (n in porNumero && !porNumero[n]) porNumero[n] = propio(p) ? p : { ...p, deParalelo: paraleloDe(p.grado) }
+    }
   }
   return porNumero
 }
@@ -202,7 +225,8 @@ export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], a
     const sem = semanaDe(t.num, t.semana)
     return {
       ...t,
-      tienePdc: Boolean(pdc),
+      // Un PDC vacío cuenta como por armar: su avance saldría en blanco.
+      tienePdc: Boolean(pdc) && !pdcVacio(pdc, area),
       contenido: pdc ? tituloContenido(sem?.contenido) : '',
       objetivo: primeraOracion(a?.objetivoAprendizaje ?? pdc?.objetivo_aprendizaje, 160),
       actividad: pdc ? primeraOracion(sem?.momentos, 180) : '',
@@ -228,7 +252,7 @@ export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], a
 
   return {
     porNumero,
-    faltan: [1, 2, 3].filter((n) => !porNumero[n]),
+    faltan: [1, 2, 3].filter((n) => !porNumero[n] || pdcVacio(porNumero[n], area)),
     avance,
     temaPorFecha,
     criterios,
