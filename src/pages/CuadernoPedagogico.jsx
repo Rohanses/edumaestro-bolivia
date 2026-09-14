@@ -19,10 +19,12 @@ import {
 import { agregarCurso, cursoDesdeTexto } from "../lib/listaPegada.js";
 import { cursosDesdeHojas, reconocerInstitucion } from "../lib/listaExcel.js";
 import {
+  COLUMNAS_FIJAS_SER,
   EXPLICACION_CALIFICACION,
   PESOS,
   areasEnPDCs,
   campoDelArea,
+  formulaAsistencia,
   formulaValoracion,
   pdcsDelCurso,
   planDelTrimestre,
@@ -362,6 +364,8 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
   const headerRows = [];
   const titleRows = [0];
   const bloques = []; // { b0: fila superior del formulario, nd }
+  // Dónde quedó cada estudiante: la hoja de evaluación calcula su asistencia de aquí.
+  const filas = {};
 
   selectedGroups.forEach((group) => {
     titleRows.push(rows.length);
@@ -384,7 +388,9 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
     bloques.push({ b0, nd: dates.length, temas });
     headerRows.push(rows.length);
     rows.push(["N°", "RUDE", "C.I.", "APELLIDOS Y NOMBRES", "G.", ...dates.map(formatDate), "A", "F", "R", "L", "DÍAS"]);
+    filas[group.id] = { nd: dates.length, filas: [] };
     group.students.forEach((student, index) => {
+      filas[group.id].filas.push(rows.length);
       rows.push([
         index + 1,
         `⁠${student.rude}`,
@@ -460,7 +466,9 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
   });
   sheet["!rows"] = rowHeights;
 
-  XLSX.utils.book_append_sheet(workbook, sheet, `ASIST ${period.label.match(/\d+/)?.[0] || "1"}`);
+  const hoja = `ASIST ${period.label.match(/\d+/)?.[0] || "1"}`;
+  XLSX.utils.book_append_sheet(workbook, sheet, hoja);
+  return { hoja, filas };
 }
 
 // Las columnas de nota de un curso en un trimestre. Con PDC: los criterios de
@@ -468,6 +476,8 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
 // dos casos cada columna se califica sobre el puntaje de su dimensión (ver
 // EXPLICACION_CALIFICACION).
 function columnasEvaluacion(plan) {
+  // El SER abre siempre con Asistencia y Participación (ver COLUMNAS_FIJAS_SER).
+  const fijasSer = COLUMNAS_FIJAS_SER.map((c) => ({ etiqueta: c.etiqueta, tema: c.texto, clave: c.clave }));
   if (plan && plan.totalCriterios > 0) {
     // «PDC 1.2» = segundo criterio del PDC 1 en esa dimensión; si el PDC trae uno
     // solo, basta «PDC 1».
@@ -481,10 +491,10 @@ function columnasEvaluacion(plan) {
         return { etiqueta: varios ? `PDC ${c.num}.${porPdc[c.num]}` : `PDC ${c.num}`, tema: c.texto };
       });
     };
-    return { ser: dim("ser", "SER"), saber: dim("saber", "SABER"), hacer: dim("hacer", "HACER"), dePDC: true };
+    return { ser: [...fijasSer, ...dim("ser", "SER")], saber: dim("saber", "SABER"), hacer: dim("hacer", "HACER"), dePDC: true };
   }
   return {
-    ser: [{ etiqueta: "ASIST.", tema: "" }, { etiqueta: "RESP.", tema: "" }],
+    ser: [...fijasSer, { etiqueta: "RESP.", tema: "" }],
     saber: [{ etiqueta: "EV. 1", tema: "" }, { etiqueta: "EV. 2", tema: "" }],
     hacer: [{ etiqueta: "TRAB. 1", tema: "" }, { etiqueta: "TRAB. 2", tema: "" }],
     dePDC: false,
@@ -508,7 +518,7 @@ function disenoEvaluacion(plan) {
   return { dePDC: cols.dePDC, dims, auto: c, nota: c + 1, valor: c + 2, extra: c + 3, situacion: c + 4, total: c + 5 };
 }
 
-function addEvaluationSheet(workbook, period, selectedGroups, config, planes) {
+function addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia) {
   const disenos = selectedGroups.map((group) => disenoEvaluacion(planes?.[group.id]?.[period.id]));
   const NCOL = Math.max(16, ...disenos.map((d) => d.total));
   const vacia = () => Array(NCOL).fill("");
@@ -553,7 +563,7 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes) {
       notas[group.id].push(XLSX.utils.encode_col(d.nota) + (rows.length + 1));
       rows.push(fila);
     });
-    bloques.push({ d, desde, hasta: rows.length - 1, act: actRows.at(-1) });
+    bloques.push({ d, desde, hasta: rows.length - 1, act: actRows.at(-1), group });
   });
 
   const merges = titleRows.map((row) => ({ s: { r: row, c: 0 }, e: { r: row, c: NCOL - 1 } }));
@@ -577,8 +587,17 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes) {
   const aNota = cel(0, filaNota);
   sheet[aNota].s = { font: { sz: 9, italic: true }, alignment: { wrapText: true, vertical: "center" }, fill: { fgColor: { rgb: XLSX_COLORS.pending } } };
 
-  bloques.forEach(({ d, desde, hasta, act }) => {
+  bloques.forEach(({ d, desde, hasta, act, group }) => {
+    // La asistencia sobre 10 sale de la hoja de asistencia del mismo trimestre.
+    const colAsist = d.dims[0].items.find((item) => item.clave === "asistencia")?.col;
+    const enAsist = asistencia?.filas?.[group.id];
     for (let r = desde; r <= hasta; r += 1) {
+      const filaAsist = enAsist?.filas?.[r - desde];
+      if (colAsist != null && filaAsist != null) {
+        const ref = (c) => `'${asistencia.hoja}'!${XLSX.utils.encode_col(c)}${filaAsist + 1}`;
+        const nd = enAsist.nd;
+        put(colAsist, r, formulaAsistencia(ref(9 + nd), ref(6 + nd), ref(7 + nd)));
+      }
       d.dims.forEach((dim) => {
         const primero = cel(dim.items[0].col, r);
         const ultimo = cel(dim.items.at(-1).col, r);
@@ -777,8 +796,8 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   addFiliationSheet(workbook, selectedGroups, config);
   const evaluaciones = {};
   periods.forEach((period) => {
-    addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes);
-    evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes);
+    const asistencia = addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes);
+    evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia);
   });
   addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones);
   addProgressSheet(workbook, selectedGroups, config, periods, planes);
