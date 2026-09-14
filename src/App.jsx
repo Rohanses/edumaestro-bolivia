@@ -5,6 +5,7 @@ import { TourProvider } from './hooks/useTour.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { ToastProvider } from './components/ui/Toast.jsx'
 import Layout from './components/Layout.jsx'
+import ActualizarAlCambiarDePantalla from './components/ActualizarAlCambiarDePantalla.jsx'
 
 // Páginas con carga diferida (code-splitting): cada ruta es su propio chunk.
 const Landing = lazy(() => import('./pages/Landing.jsx'))
@@ -64,6 +65,7 @@ export default function App() {
     <ErrorBoundary>
       <ToastProvider>
         <BrowserRouter>
+          <ActualizarAlCambiarDePantalla />
           <AuthProvider>
             <TourProvider>
               <Suspense fallback={<Cargando />}>

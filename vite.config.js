@@ -22,7 +22,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt' y no 'autoUpdate': con autoUpdate la versión nueva recargaba la
+      // página en cuanto llegaba, aunque el maestro estuviera a mitad del cuaderno.
+      // Cuándo aplicarla lo decide `src/lib/versionNueva.js`.
+      registerType: 'prompt',
       includeAssets: ['icons/*.png'],
       manifest: {
         name: 'PDCFast Bolivia',
