@@ -23,6 +23,7 @@ import {
   EXPLICACION_CALIFICACION,
   PESOS,
   areasEnPDCs,
+  coincidenciaArea,
   campoDelArea,
   formulaAsistencia,
   formulaValoracion,
@@ -32,6 +33,7 @@ import {
 } from "../lib/cuadernoPDC.js";
 import { crearCuadernoPdf } from "../lib/cuadernoPdf.js";
 import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
+import { CLAVE_BORRADOR_PDC, borradorNuevoPDC, guardarBorradorNuevoPDC } from "../lib/borradorNuevoPDC.js";
 import { useRecarga } from "../hooks/recargaContext.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { creditosDe, esIlimitado } from "../lib/planes.js";
@@ -811,6 +813,11 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   XLSX.writeFile(workbook, `cuaderno-pedagogico-${safeFileName(institution)}-${config.gestion}.xlsx`);
 }
 
+// El nombre del área tal como está escrito en el PDC (para explicar el aviso
+// de «área parecida»: el cuaderno dice una cosa y el PDC otra).
+const areaDelPdcElegido = (pdc) =>
+  (Array.isArray(pdc?.pdc_areas) ? pdc.pdc_areas : []).map((a) => a?.area).filter(Boolean).join(", ") || pdc?.area || "";
+
 // El número de grado («4° C» → «4»), para ofrecer primero los PDC del mismo grado.
 const gradoDe = (grado) => String(grado ?? "").match(/\d{1,2}/)?.[0] ?? "";
 
@@ -940,8 +947,8 @@ function CuadernoEditor({ userId }) {
   const [pegado, setPegado] = useState({ nivel: "Secundaria", grado: "", paralelo: "", turno: "Mañana", texto: "" });
   // Conectar los PDC: encendido de entrada. `eleccionesPDC` guarda sólo lo que el
   // maestro cambió a mano: "curso|periodo|N°" → id del PDC, o "" para ninguno.
-  const [usarPDC, setUsarPDC] = useState(true);
-  const [eleccionesPDC, setEleccionesPDC] = useState({});
+  const [usarPDC, setUsarPDC] = useState(guardado?.usarPDC ?? true);
+  const [eleccionesPDC, setEleccionesPDC] = useState(guardado?.eleccionesPDC ?? {});
   const [sinClaseDesde, setSinClaseDesde] = useState("");
   const [sinClaseHasta, setSinClaseHasta] = useState("");
 
@@ -1002,6 +1009,10 @@ function CuadernoEditor({ userId }) {
         groupDays,
         calendarMode,
         manualDates,
+        // Lo que el maestro cambió a mano en el paso 3: rehacerlo en cada visita
+        // era el trabajo que más se repetía.
+        usarPDC,
+        eleccionesPDC,
       });
     } else {
       localStorage.removeItem(storageKey);
@@ -1015,6 +1026,8 @@ function CuadernoEditor({ userId }) {
     groupDays,
     calendarMode,
     manualDates,
+    usarPDC,
+    eleccionesPDC,
   ]);
 
   const periods = useMemo(() => getPeriods(config.sistema), [config.sistema]);
@@ -1144,21 +1157,53 @@ function CuadernoEditor({ userId }) {
     });
   }
 
-  // Vuelve a armar un PDC que se guardó vacío. Se abre en OTRA pestaña: la lista
-  // del cuaderno vive en memoria y salir de aquí la perdería.
-  async function volverAArmar(pdc) {
-    const editorRegular = Array.isArray(pdc.pdc_areas);
-    if (editorRegular && localStorage.getItem("edumaestro:borrador-pdc")) {
+  // El editor se abre en OTRA pestaña: la lista del cuaderno vive en memoria y
+  // salir de aquí la perdería. Si ya hay un borrador a medias, se avisa antes.
+  async function abrirEditor(dejarBorrador, ruta = "/nuevo-pdc") {
+    if (localStorage.getItem(CLAVE_BORRADOR_PDC)) {
       const ok = await confirmar({
         titulo: "Tienes un PDC a medias",
-        mensaje: "Para volver a armar este PDC se reemplaza el borrador que tienes abierto en «Nuevo PDC». ¿Seguir?",
+        mensaje: "Se reemplazará el borrador que tienes abierto en «Nuevo PDC». ¿Seguir?",
         textoConfirmar: "Seguir",
       });
-      if (!ok) return;
+      if (!ok) return false;
     }
-    if (editorRegular) clonarPDCComoBorrador(pdc, { reemplazar: true });
-    window.open(editorRegular ? "/nuevo-pdc" : "/historial", "_blank", "noopener");
-    track("cuaderno_rearmar_pdc", { num: pdc.num_pdc });
+    dejarBorrador();
+    window.open(ruta, "_blank", "noopener");
+    return true;
+  }
+
+  // Vuelve a armar un PDC que se guardó vacío, sobre ese mismo PDC (no cobra).
+  async function volverAArmar(pdc) {
+    if (!Array.isArray(pdc.pdc_areas)) {
+      window.open("/historial", "_blank", "noopener");
+      return;
+    }
+    const abierto = await abrirEditor(() => clonarPDCComoBorrador(pdc, { reemplazar: true }));
+    if (abierto) track("cuaderno_rearmar_pdc", { num: pdc.num_pdc });
+  }
+
+  // Crea el PDC que falta con lo que el cuaderno ya sabe: nivel, grado, área,
+  // trimestre y N°. Antes sólo decía «Falta» y había que escribirlo todo.
+  async function crearElQueFalta(group, period, num) {
+    const borrador = borradorNuevoPDC({
+      nivel: group.level,
+      grado: group.grade,
+      paralelo: group.parallel,
+      area: config.area,
+      trimestre: period.id,
+      numPdc: num,
+      config,
+    });
+    if (!borrador) {
+      toast("Para crear el PDC falta saber el área del cuaderno (paso 3).", "error");
+      return;
+    }
+    const abierto = await abrirEditor(() => guardarBorradorNuevoPDC(borrador));
+    if (abierto) {
+      track("cuaderno_crear_pdc", { num });
+      toast("Abrimos «Nuevo PDC» en otra pestaña con tus datos puestos. Al volver, el cuaderno lo toma solo.", "info");
+    }
   }
 
   function nuevaListaCargada() {
@@ -1979,6 +2024,7 @@ function CuadernoEditor({ userId }) {
                                     const clave = `${group.id}|${period.id}|${num}`;
                                     const elegido = x?.elegidos?.[num];
                                     const vacio = pdcVacio(elegido, config.area);
+                                    const porParecido = Boolean(elegido) && coincidenciaArea(elegido, config.area) === "parecida";
                                     const estilo = !elegido
                                       ? "border-dashed border-slate-300 text-slate-500"
                                       : vacio
@@ -1988,6 +2034,14 @@ function CuadernoEditor({ userId }) {
                                       <div key={num} className={`flex flex-wrap items-center gap-1 rounded-lg border px-2 py-1 ${estilo}`}>
                                         <span className="font-semibold">{!elegido ? "·" : vacio ? "✕" : "✓"} PDC {num}</span>
                                         {vacio ? <span className="text-[10px] font-semibold">vacío</span> : null}
+                                        {porParecido && !vacio ? (
+                                          <span
+                                            className="text-[10px] text-amber-700"
+                                            title={`Tu PDC dice «${areaDelPdcElegido(elegido)}» y el cuaderno «${config.area}»`}
+                                          >
+                                            área parecida
+                                          </span>
+                                        ) : null}
                                         {elegido?.deParalelo ? (
                                           <span className="text-[10px] text-slate-500" title="No hay PDC de este paralelo: se usa el del mismo grado">
                                             de {elegido.grado}
@@ -2015,6 +2069,15 @@ function CuadernoEditor({ userId }) {
                                             </optgroup>
                                           ) : null}
                                         </select>
+                                        {!elegido && config.area ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => crearElQueFalta(group, period, num)}
+                                            className="rounded-md border border-primary/40 px-1.5 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/10"
+                                          >
+                                            Crear el PDC {num}
+                                          </button>
+                                        ) : null}
                                         {vacio ? (
                                           <span className="flex w-full items-center gap-2 pt-0.5 text-[11px]">
                                             <span className="text-danger">Se guardó sin armar.</span>

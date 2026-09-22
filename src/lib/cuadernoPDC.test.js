@@ -145,9 +145,10 @@ describe('lo que llega al cuaderno', () => {
     area: 'Matemática',
   })
 
-  it('el tema de cada fecha sale de la semana del PDC que le toca', () => {
+  it('el tema de cada fecha sale de la clase que le toca, no del día del calendario', () => {
+    // Tres clases repartidas en las 12 semanas: la 1.ª abre el PDC 1 y la 2.ª el PDC 2.
     expect(plan.temaPorFecha['2026-09-02']).toEqual({ num: 1, semana: 1, tema: 'Fracciones equivalentes' })
-    expect(plan.temaPorFecha['2026-09-09'].semana).toBe(2)
+    expect(plan.temaPorFecha['2026-09-09']).toMatchObject({ num: 2, semana: 1 })
   })
 
   it('el avance trae las 12 semanas y marca las del PDC que falta', () => {
@@ -195,5 +196,56 @@ describe('la asistencia en el SER', () => {
     expect(puntajeAsistencia({ clases: 0 })).toBeNull()
     expect(formulaAsistencia('A1', 'B1', 'C1')).toBe('IF(N(A1)=0,"",MAX(0,ROUND(10*(A1-N(B1)-INT(N(C1)/3))/A1,0)))')
     expect(COLUMNAS_FIJAS_SER.map((c) => c.clave)).toEqual(['asistencia', 'participacion'])
+  })
+})
+
+describe('el trimestre repartido por clases', () => {
+  const fechas = (n) => Array.from({ length: n }, (_, i) => `2026-09-${String(i + 1).padStart(2, '0')}`)
+
+  it('13 clases: una por semana y la sobrante en la última', async () => {
+    const { tramosPorClases } = await import('./cuadernoPDC.js')
+    const t = tramosPorClases(fechas(13))
+    expect(t).toHaveLength(12)
+    expect(t.map((x) => x.fechas.length).reduce((a, b) => a + b, 0)).toBe(13)
+    expect(t.map((x) => x.fechas.length).every((n) => n >= 1)).toBe(true)
+    expect(t[0]).toMatchObject({ num: 1, semana: 1 })
+    expect(t.at(-1)).toMatchObject({ num: 3, semana: 4 })
+    // Ninguna clase se pierde ni se repite, y van en orden.
+    expect(t.flatMap((x) => x.fechas)).toEqual(fechas(13))
+  })
+
+  it('con menos clases que semanas, algunas semanas quedan sin fecha', async () => {
+    const { tramosPorClases } = await import('./cuadernoPDC.js')
+    const t = tramosPorClases(fechas(8))
+    expect(t.filter((x) => x.fechas.length === 0)).toHaveLength(4)
+    expect(t.flatMap((x) => x.fechas)).toEqual(fechas(8))
+  })
+
+  it('el tema del día sale de la clase que le toca, no del día del calendario', async () => {
+    const { planDelTrimestre } = await import('./cuadernoPDC.js')
+    const plan = planDelTrimestre({
+      pdcs: [pdc({ num_pdc: 1 }), pdc({ num_pdc: 2 }), pdc({ num_pdc: 3 })],
+      curso,
+      periodoId: 'trimestre-3',
+      rango: T3,
+      fechas: fechas(12),
+      area: 'Matemática',
+    })
+    // 12 clases → una por semana: la 5.ª clase es la semana 1 del PDC 2.
+    expect(plan.temaPorFecha['2026-09-05']).toMatchObject({ num: 2, semana: 1 })
+    expect(plan.temaPorFecha['2026-09-12']).toMatchObject({ num: 3, semana: 4 })
+  })
+})
+
+describe('el área del PDC y la del cuaderno', () => {
+  it('acepta el nombre largo y el corto, pero no dos áreas distintas', async () => {
+    const { coincidenciaArea, areaDelPDC } = await import('./cuadernoPDC.js')
+    const deEF = pdc({ pdc_areas: [{ area: 'Educación Física', semanas: [], criterios: {} }] })
+    expect(coincidenciaArea(deEF, 'Educación Física y Deportes')).toBe('parecida')
+    expect(areaDelPDC(deEF, 'Educación Física y Deportes')?.area).toBe('Educación Física')
+    expect(coincidenciaArea(pdc(), 'Matemática')).toBe('exacta')
+    const deSociales = pdc({ pdc_areas: [{ area: 'Ciencias Sociales', semanas: [], criterios: {} }] })
+    expect(coincidenciaArea(deSociales, 'Ciencias Naturales')).toBeNull()
+    expect(areaDelPDC(deSociales, 'Ciencias Naturales')).toBeNull()
   })
 })

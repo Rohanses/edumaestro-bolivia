@@ -80,11 +80,40 @@ function mismoNivel(nivelPdc, nivelCurso) {
 
 const numeroTrimestre = (periodoId) => Number(String(periodoId ?? '').match(/\d+/)?.[0]) || null
 
+const nombreArea = (s) => sinTildes(s).replace(/\s+/g, ' ').trim()
+
+/**
+ * Cómo coincide el área del PDC con la del cuaderno: 'exacta', 'parecida' o null.
+ *
+ * POR QUÉ ADMITE PARECIDAS. El nombre lo escribe el catálogo de cada nivel y el
+ * maestro ve otro en su cuaderno: «Educación Física» y «Educación Física y
+ * Deportes», «Comunicación y Lenguaje» y «Comunicación y Lenguajes». Con
+ * igualdad exacta esos PDC no aparecían y el maestro no entendía por qué.
+ * Sólo cuenta si un nombre EMPIEZA por el otro, para no juntar «Ciencias
+ * Sociales» con «Ciencias Naturales»; la pantalla avisa cuando fue por parecido.
+ */
+export function coincidenciaArea(pdc, area) {
+  const objetivo = nombreArea(area)
+  const nombres = areasDelPlan(pdc).map((a) => nombreArea(a?.area)).filter(Boolean)
+  if (!objetivo) return nombres.length === 1 ? 'exacta' : null
+  if (nombres.some((n) => n === objetivo)) return 'exacta'
+  if (nombres.some((n) => n.startsWith(objetivo) || objetivo.startsWith(n))) return 'parecida'
+  return null
+}
+
 /** El área del PDC que corresponde al cuaderno (o la única, si el PDC tiene una). */
 export function areaDelPDC(pdc, area) {
   const areas = areasDelPlan(pdc)
   if (!area) return areas.length === 1 ? areas[0] : null
-  return areas.find((a) => sinTildes(a?.area) === sinTildes(area)) ?? null
+  const objetivo = nombreArea(area)
+  return (
+    areas.find((a) => nombreArea(a?.area) === objetivo) ??
+    areas.find((a) => {
+      const n = nombreArea(a?.area)
+      return n && (n.startsWith(objetivo) || objetivo.startsWith(n))
+    }) ??
+    null
+  )
 }
 
 /**
@@ -193,6 +222,33 @@ export function tramosDelTrimestre({ inicio, fin }, porNumero = {}) {
   return tramos
 }
 
+/**
+ * Los 12 tramos (3 PDC × 4 semanas) repartidos por CLASES, no por días del
+ * calendario. Decisión del usuario (22-09-2026): el reparto por días daba la
+ * semana equivocada a quien tiene feriados o clases salteadas. Con 13 clases en
+ * el trimestre, las 12 semanas reciben 1 clase y una recibe 2; con menos de 12
+ * clases, algunas semanas quedan sin fecha (y eso se ve en el avance).
+ */
+export function tramosPorClases(fechas = []) {
+  const n = fechas.length
+  // Cada clase cae en su semana por posición: la primera clase SIEMPRE es la
+  // semana 1 del PDC 1, aunque haya menos clases que semanas.
+  const porTramo = Array.from({ length: 12 }, () => [])
+  fechas.forEach((f, i) => porTramo[Math.min(11, Math.floor((i * 12) / Math.max(n, 1)))].push(f))
+  const tramos = []
+  for (let k = 0; k < 12; k += 1) {
+    const propias = porTramo[k]
+    tramos.push({
+      num: Math.floor(k / 4) + 1,
+      semana: (k % 4) + 1,
+      fechas: propias,
+      desde: propias[0] ?? '',
+      hasta: propias.at(-1) ?? '',
+    })
+  }
+  return tramos
+}
+
 /** La primera línea del contenido, sin viñetas: lo que cabe arriba de una fecha. */
 export const tituloContenido = (contenido) =>
   String(typeof contenido === 'string' ? contenido : (contenido?.titulo ?? ''))
@@ -215,7 +271,9 @@ const primeraOracion = (texto, max = 180) => {
 export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], area, elegidos }) {
   const porNumero = elegidos ?? pdcsDelCurso(pdcs, curso, { periodoId, area })
   if (![1, 2, 3].some((n) => porNumero[n])) return null
-  const tramos = tramosDelTrimestre(rango ?? {}, porNumero)
+  // Con las clases a la vista, el reparto va por clases; sin ellas (la pantalla
+  // pregunta antes de tener el calendario), por días del trimestre.
+  const tramos = fechas.length ? tramosPorClases(fechas) : tramosDelTrimestre(rango ?? {}, porNumero)
 
   const semanaDe = (num, semana) => areaDelPDC(porNumero[num], area)?.semanas?.[semana - 1] ?? null
 
@@ -235,7 +293,7 @@ export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], a
 
   const temaPorFecha = {}
   for (const f of fechas) {
-    const t = avance.find((x) => f >= x.desde && f <= x.hasta)
+    const t = avance.find((x) => (x.fechas ? x.fechas.includes(f) : f >= x.desde && f <= x.hasta))
     if (t?.contenido) temaPorFecha[f] = { num: t.num, semana: t.semana, tema: t.contenido }
   }
 
