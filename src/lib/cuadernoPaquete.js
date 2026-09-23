@@ -25,6 +25,7 @@ const CAMPOS = [
   'usarPDC',
   'eleccionesPDC',
   'marcas',
+  'notas',
 ]
 
 /** Un resumen corto para poder decir qué hay guardado sin descargarlo entero. */
