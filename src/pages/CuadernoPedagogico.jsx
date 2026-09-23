@@ -119,6 +119,9 @@ const INITIAL_CONFIG = {
   hoja: "carta",
   conHorario: true,
   conFiliacion: true,
+  // Una hoja por clase con el plan del día y la lista para marcar. Encendido:
+  // es lo que el maestro lleva a la cancha cada semana.
+  conClases: true,
   conAvance: true,
 };
 
@@ -1835,6 +1838,7 @@ function CuadernoEditor({ userId }) {
           horario: config.conHorario,
           filiacion: config.conFiliacion,
           avance: config.conAvance,
+          clases: config.conClases,
           centralizador: true,
         },
       });
@@ -2779,10 +2783,16 @@ function CuadernoEditor({ userId }) {
                   Hoja de filiación
                 </label>
                 {usarPDC && hayPDC ? (
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input type="checkbox" checked={config.conAvance} onChange={(event) => updateConfig("conAvance", event.target.checked)} className="h-4 w-4 accent-primary" />
-                    Avance de contenidos de tus PDC
-                  </label>
+                  <>
+                    <label className="flex cursor-pointer items-center gap-2">
+                      <input type="checkbox" checked={config.conAvance} onChange={(event) => updateConfig("conAvance", event.target.checked)} className="h-4 w-4 accent-primary" />
+                      Avance de contenidos de tus PDC
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2">
+                      <input type="checkbox" checked={config.conClases} onChange={(event) => updateConfig("conClases", event.target.checked)} className="h-4 w-4 accent-primary" />
+                      Una hoja por clase (plan del día y lista para marcar)
+                    </label>
+                  </>
                 ) : null}
               </div>
             </details>
