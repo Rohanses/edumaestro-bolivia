@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { dispositivoActual } from './dispositivo.js'
 
 /**
  * Analytics de embudo, primera parte: eventos mínimos en nuestra propia DB
@@ -10,12 +11,15 @@ import { supabase } from './supabase.js'
  */
 export function track(evento, detalles = {}) {
   try {
+    // Con qué aparato se hizo cada cosa: es lo que decide si la app se diseña
+    // para el pulgar o para el ratón, y no identifica a nadie (ver dispositivo.js).
+    const conAparato = { dispositivo: dispositivoActual(), ...detalles }
     supabase.auth
       .getSession()
       .then(({ data: { session } }) =>
         supabase.from('eventos_uso').insert({
           evento,
-          detalles,
+          detalles: conAparato,
           user_id: session?.user?.id ?? null,
         }),
       )

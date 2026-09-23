@@ -52,25 +52,20 @@ test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) =
   // antemano, y el test fallaba con el plan correctamente armado en pantalla.
   await esperarPlanArmado(page)
 
-  // ── Guardar ──
-  await page.getByRole('button', { name: /guardar en historial/i }).click()
-  // Guardar gasta créditos, así que pregunta antes (ver
-  // e2e/creditos-y-actualizacion.spec.js).
-  await page.getByRole('dialog').getByRole('button', { name: /Sí, guardar/ }).click()
-  await expect(page).toHaveURL(/\/historial/, { timeout: 30_000 })
-
-  // El PDC recién guardado aparece: su acción "Descargar" está disponible
-  // (verificar por la acción evita falsos positivos con el <option> del filtro).
-  const btnDescargar = page.getByRole('button', { name: 'Descargar' }).first()
-  await expect(btnDescargar).toBeVisible({ timeout: 20_000 })
-
   // ── Descargar el Word (capturamos la descarga real) ──
+  // Desde 2026-09-23 guardar es GRATIS y el crédito se cobra al descargar: el
+  // flujo crítico termina en el botón grande del editor, no en el historial.
   const descarga = page.waitForEvent('download', { timeout: 45_000 })
-  await btnDescargar.click()
+  await page.getByRole('button', { name: /Descargar mi PDC/i }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Sí, descargar/ }).click()
   const archivo = await descarga
   expect(archivo.suggestedFilename()).toMatch(/\.docx$/)
 
   // ── Eliminar del historial (deja la cuenta limpia) ──
+  await page.goto('/historial')
+  await expect(page.getByRole('button', { name: 'Descargar' }).first()).toBeVisible({
+    timeout: 20_000,
+  })
   await page.getByRole('button', { name: 'Eliminar' }).first().click()
   const modal = page.getByRole('dialog')
   await expect(modal.getByText('Eliminar PDC')).toBeVisible()

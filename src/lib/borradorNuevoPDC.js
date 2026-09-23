@@ -75,3 +75,11 @@ export function guardarBorradorNuevoPDC(borrador) {
     return false
   }
 }
+
+/**
+ * Deja en este equipo un borrador que vino de la cuenta, para que «Nuevo PDC»
+ * lo abra donde el maestro lo dejó (aunque haya sido en otro aparato).
+ */
+export function restaurarBorradorDeCuenta({ id, payload }) {
+  return guardarBorradorNuevoPDC({ ...payload, borradorId: id, ts: Date.now() })
+}

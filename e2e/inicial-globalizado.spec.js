@@ -41,10 +41,12 @@ test('el PDC de Inicial baja del historial en formato globalizado', async ({ pag
   await botonArmar(page).click()
   await esperarPlanArmado(page)
 
-  await page.getByRole('button', { name: /guardar en historial/i }).click()
-  // Guardar gasta créditos y pregunta antes.
-  await page.getByRole('dialog').getByRole('button', { name: /Sí, guardar/ }).click()
-  await expect(page).toHaveURL(/\/historial/, { timeout: 30_000 })
+  // Guardar es gratis desde 2026-09-23; el crédito se cobra al descargar, así
+  // que el PDC llega al historial descargándolo desde el editor.
+  await page.getByRole('button', { name: /Descargar mi PDC/i }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Sí, descargar/ }).click()
+  await page.waitForEvent('download', { timeout: 60_000 })
+  await page.goto('/historial')
 
   // ── La descarga del historial, que es donde estaba el fallo ──
   const btnDescargar = page.getByRole('button', { name: 'Descargar' }).first()
