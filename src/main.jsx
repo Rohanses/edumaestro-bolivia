@@ -2,12 +2,16 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App.jsx'
-import { versionNuevaLista } from './lib/versionNueva.js'
+import { conectarServiceWorker, versionNuevaLista } from './lib/versionNueva.js'
 import './index.css'
 
 // Retirar la caché REST antigua: las respuestas autenticadas no se comparten
 // entre sesiones. La persistencia educativa está separada por usuario en IndexedDB.
 if ('caches' in globalThis) caches.delete('supabase-api').catch(() => {})
+
+// ¿Ya había una versión guardada mandando? Si no, ésta es la primera visita del
+// equipo: se instala la app y no hay nada que recargar.
+const veniaDeOtraVersion = Boolean(navigator.serviceWorker?.controller)
 
 // La versión nueva se busca al abrir, cada media hora y CADA VEZ que el maestro
 // vuelve a la app (antes sólo cada hora: seguía viendo la versión vieja). Cuando
@@ -15,11 +19,31 @@ if ('caches' in globalThis) caches.delete('supabase-api').catch(() => {})
 // pantalla con trabajo a medias.
 const actualizarSW = registerSW({
   immediate: true,
+  // Red de seguridad: si alguna versión llegara a quedarse en espera, esto la
+  // destraba. Desde 2026-09-23 el service worker se activa solo (`skipWaiting`),
+  // así que la señal de siempre es la de `onRegisteredSW`, no ésta.
   onNeedRefresh() {
     versionNuevaLista(() => actualizarSW(true), window.location.pathname)
   },
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return
+    conectarServiceWorker({ registration, forzar: () => actualizarSW(true) })
+
+    // CUÁL ES LA SEÑAL. Como el service worker nuevo ya no espera permiso para
+    // tomar el mando, nunca pasa por «en espera»: se instala y se activa. Así que
+    // lo que avisa de que hay versión nueva es que un worker distinto del que
+    // manda llegue a `activated`. Desde ahí la página vieja sigue en pantalla
+    // —no se le arrebata el control— hasta que recarguemos cuando convenga.
+    registration.addEventListener('updatefound', () => {
+      const entrante = registration.installing
+      if (!entrante || !veniaDeOtraVersion) return
+      entrante.addEventListener('statechange', () => {
+        if (entrante.state === 'activated') {
+          versionNuevaLista(() => window.location.reload(), window.location.pathname)
+        }
+      })
+    })
+
     const buscar = () => {
       if (navigator.onLine !== false) registration.update().catch(() => {})
     }

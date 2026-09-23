@@ -20,6 +20,8 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.es2021,
+        // Vite lo reemplaza al compilar con la fecha y el commit de esta versión.
+        __VERSION_APP__: 'readonly',
       },
       parserOptions: {
         ecmaFeatures: { jsx: true },
