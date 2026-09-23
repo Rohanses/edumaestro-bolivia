@@ -1903,7 +1903,7 @@ function CuadernoEditor({ userId }) {
         </p>
       </div>
 
-      <Section title="Paso 1 · Tu lista de estudiantes" description="Sube la nómina del SIE o pega la lista que ya tienes.">
+      <Section title="1 · Mis estudiantes" description="Sube tu lista del SIE o de Excel, o pega los nombres. Se guarda en tu cuenta.">
         <div className="mb-4 grid grid-cols-2 gap-2" role="group" aria-label="Cómo cargar la lista">
           {[
             ["pdf", "📄 Subir archivo (SIE o Excel)"],
@@ -2143,7 +2143,7 @@ function CuadernoEditor({ userId }) {
 
       {data ? (
         <>
-          <Section title="Paso 2 · Días de clase" description="Con los días que das clase, la app pone las fechas reales de asistencia de cada trimestre.">
+          <Section title="2 · Mis clases" description="Marca los días que das clase. Con eso la app arma las fechas de asistencia de todo el trimestre.">
             {periods.length > 1 ? (
               <div className="mb-5">
                 <p className="text-sm font-medium text-slate-700">
@@ -2227,9 +2227,11 @@ function CuadernoEditor({ userId }) {
                   </label>
                 </div>
 
-                <div>
-                  <p className="text-sm font-medium text-slate-700">Tu horario</p>
-                  <p className="mb-2 text-xs text-slate-500">
+                <details className="rounded-lg border border-slate-200 p-3">
+                  <summary className="cursor-pointer text-sm font-medium text-slate-700">
+                    Mi horario <span className="font-normal text-slate-400">· opcional</span>
+                  </summary>
+                  <p className="mb-2 mt-2 text-xs text-slate-500">
                     La hora de cada clase. El cuaderno la imprime como hoja de horario, que la RM 0001/2026 (Art. 6)
                     pide junto a la filiación y la asistencia, y con ella revisa tu carga horaria. Puedes dejarlo en
                     blanco: el cuaderno funciona igual con los días.
@@ -2290,10 +2292,14 @@ function CuadernoEditor({ userId }) {
                       );
                     })}
                   </div>
-                </div>
+                </details>
 
-                <div>
-                  <p className="text-sm font-medium text-slate-700">Fechas de cada {config.sistema === "epja" ? "semestre" : "trimestre"}</p>
+                <details className="rounded-lg border border-slate-200 p-3">
+                  <summary className="cursor-pointer text-sm font-medium text-slate-700">
+                    Fechas de cada {config.sistema === "epja" ? "semestre" : "trimestre"}{" "}
+                    <span className="font-normal text-slate-400">· ya vienen de la RM</span>
+                  </summary>
+                  <div className="mt-2">
                   <p className="mb-2 text-xs text-slate-500">
                     {oficiales
                       ? "Según la RM 0001/2026. Cámbialas si tu unidad educativa tiene otro calendario."
@@ -2318,7 +2324,8 @@ function CuadernoEditor({ userId }) {
                       );
                     })}
                   </div>
-                </div>
+                  </div>
+                </details>
 
                 <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2345,9 +2352,11 @@ function CuadernoEditor({ userId }) {
                   </p>
                 </div>
 
-                <div>
-                  <p className="text-sm font-medium text-slate-700">Fechas sin clase</p>
-                  <p className="mb-2 text-xs text-slate-500">
+                <details className="rounded-lg border border-slate-200 p-3">
+                  <summary className="cursor-pointer text-sm font-medium text-slate-700">
+                    Días sin clase <span className="font-normal text-slate-400">· feriados y descanso</span>
+                  </summary>
+                  <p className="mb-2 mt-2 text-xs text-slate-500">
                     Los feriados nacionales ya están descontados; toca uno si en tu unidad sí hay clases.
                     Agrega el descanso pedagógico y los feriados de tu departamento.
                   </p>
@@ -2389,11 +2398,10 @@ function CuadernoEditor({ userId }) {
                       Agregar
                     </button>
                   </div>
-                </div>
-
-                <button type="button" onClick={copyAutomaticToManual} className="text-xs font-medium text-primary hover:underline">
-                  Prefiero escribir las fechas una por una
-                </button>
+                  <button type="button" onClick={copyAutomaticToManual} className="mt-3 block text-xs font-medium text-primary hover:underline">
+                    Prefiero escribir las fechas una por una
+                  </button>
+                </details>
               </div>
             ) : (
               <div className="space-y-4">
@@ -2427,7 +2435,7 @@ function CuadernoEditor({ userId }) {
           </Section>
 
           <Section
-            title="Paso 3 · Tus PDC del trimestre"
+            title="3 · Mis PDC"
             description="Cada trimestre lleva tres PDC. Con ellos el cuaderno trae el tema de cada clase, el avance semana por semana y los criterios que vas a calificar."
           >
             {!porTrimestres ? (
@@ -2572,7 +2580,7 @@ function CuadernoEditor({ userId }) {
             )}
           </Section>
 
-          <Section title="Paso 4 · Descargar" description="Excel editable y PDF listo para imprimir.">
+          <Section title="4 · Listo para imprimir" description="El PDF para imprimir y firmar, y el Excel para llenar en la computadora.">
             <details open={missingFields.length > 0} className="mb-4 rounded-lg border border-slate-200 p-3">
               <summary className="cursor-pointer text-sm font-medium text-slate-800">
                 Datos del cuaderno{" "}
@@ -2646,9 +2654,11 @@ function CuadernoEditor({ userId }) {
               )}
             </details>
 
-            <div className="mb-4 rounded-lg border border-slate-200 p-3">
-              <p className="text-sm font-medium text-slate-800">El PDF</p>
-              <p className="mt-1 text-xs text-slate-500">
+            <details className="mb-4 rounded-lg border border-slate-200 p-3">
+              <summary className="cursor-pointer text-sm font-medium text-slate-800">
+                Más opciones <span className="font-normal text-slate-400">· tamaño de hoja y qué hojas incluir</span>
+              </summary>
+              <p className="mt-2 text-xs text-slate-500">
                 Como el registro de evaluación de las unidades educativas: asistencia, criterios de tus PDC, promedios,
                 autoevaluación, nota trimestral y valoración en una sola hoja por curso y trimestre.
               </p>
@@ -2680,20 +2690,20 @@ function CuadernoEditor({ userId }) {
                   </label>
                 ) : null}
               </div>
-            </div>
+            </details>
 
             <p className="mb-3 text-sm text-slate-700">
               {selectedGroups.length} curso(s) · {totalEstudiantes} estudiante(s) · {periodosCuaderno.map((period) => period.label).join(", ")}
             </p>
             <div className="flex flex-wrap gap-3">
-              <button type="button" onClick={() => exportar("excel")} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 disabled:opacity-60">
-                <DocumentIcon /> Descargar Excel
+              <button type="button" onClick={() => exportar("pdf")} disabled={cobrando} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 disabled:opacity-60 sm:w-auto">
+                <DocumentIcon /> Descargar el cuaderno (PDF)
+              </button>
+              <button type="button" onClick={() => exportar("excel")} disabled={cobrando} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-3 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60 sm:w-auto">
+                <DocumentIcon /> Descargar el Excel
               </button>
               <button type="button" onClick={descargarCredenciales} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
                 <DocumentIcon /> Credenciales con QR
-              </button>
-              <button type="button" onClick={() => exportar("pdf")} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
-                <DocumentIcon /> Descargar PDF
               </button>
             </div>
             {error ? (

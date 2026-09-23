@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
@@ -16,6 +16,9 @@ import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
 import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
 import { areasDePDC, nombreTrimestre, proximoPDC } from '../lib/misPDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
+import { listarBorradores } from '../lib/pdcBorradoresQueries.js'
+import { restaurarBorradorDeCuenta } from '../lib/borradorNuevoPDC.js'
+import { useNavigate } from 'react-router-dom'
 
 // Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
 // generador de .docx. Reutilizado por la descarga y por el compartir por WhatsApp.
@@ -135,6 +138,24 @@ export default function Dashboard() {
   const { user, profile, identidad } = useAuth()
   const { pdcs, loading, fetchPDCs } = usePDC()
   const abrirSiguientePDC = useAbrirSiguientePDC()
+  const navigate = useNavigate()
+
+  // Lo primero que quiere ver quien dejó algo a medias: el PDC sin terminar.
+  // Guardar dejó de cobrar (2026-09-23) y estos borradores viven en su cuenta.
+  const [borradores, setBorradores] = useState([])
+  useEffect(() => {
+    if (!user?.id) return
+    listarBorradores()
+      .then((lista) => setBorradores(lista.slice(0, 2)))
+      .catch(() => {
+        /* sin red: el Inicio sigue mostrando lo demás */
+      })
+  }, [user?.id])
+
+  const seguirBorrador = (b) => {
+    restaurarBorradorDeCuenta({ id: b.id, payload: b.payload })
+    navigate('/nuevo-pdc')
+  }
 
   // Doce alcanzan para saber qué le toca: se mira sólo el trimestre más reciente.
   useEffect(() => {
@@ -190,6 +211,34 @@ export default function Dashboard() {
       {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
       {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
 
+      {/* Antes que nada, lo que quedó a medias: es trabajo ya hecho que se
+          pierde si no se ve al entrar. */}
+      {borradores.map((b) => {
+        const d = b.payload?.datos ?? {}
+        const areas = (b.payload?.pdc?.areas ?? []).map((a) => a.area).filter(Boolean)
+        return (
+          <Card key={b.id} className="border-amber-300 bg-amber-50 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+              Lo dejaste a medias
+            </p>
+            <p className="text-base font-semibold text-slate-900">
+              {areas[0] ?? 'Tu PDC'}
+              {areas.length > 1 ? ` +${areas.length - 1}` : ''}
+            </p>
+            <p className="text-sm text-slate-600">
+              {[d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
+                d.trimestre && nombreTrimestre(d.trimestre),
+                d.num_pdc && `PDC ${d.num_pdc}`]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+            <Button className="mt-3 w-full sm:w-auto" onClick={() => seguirBorrador(b)}>
+              Seguir donde lo dejé →
+            </Button>
+          </Card>
+        )
+      })}
+
       {toca && (
         <Card className="flex flex-wrap items-center justify-between gap-3 border-primary/30 bg-primary/5 p-4">
           <div className="min-w-0">
@@ -212,14 +261,16 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* Accesos rápidos a las herramientas */}
+      {/* Las dos cosas que el maestro viene a hacer. Antes eran cuatro tarjetas
+          del mismo tamaño —biblioteca y tutoriales incluidos— y en el celular
+          empujaban abajo lo importante; ahora ésas viven en el menú. */}
       <section>
         <h2 className="sr-only">Herramientas</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <TarjetaAccion
             to="/nuevo-pdc"
             titulo="Crear PDC"
-            descripcion="Arma tu plan y descárgalo en Word."
+            descripcion="Armas tu plan y lo descargas en Word. Guardar no cuesta créditos."
             icono={ICONOS.mas}
             destacada
             data-tour="crear-pdc"
@@ -227,21 +278,17 @@ export default function Dashboard() {
           <TarjetaAccion
             to="/cuaderno"
             titulo="Cuaderno pedagógico"
-            descripcion="Importa tu nómina SIE y genera el cuaderno."
+            descripcion="Tu lista, tu horario, la asistencia y las notas."
             icono={ICONOS.cuaderno}
           />
-          <TarjetaAccion
-            to="/biblioteca"
-            titulo="Biblioteca"
-            descripcion="Formatos y documentos listos para descargar."
-            icono={ICONOS.libro}
-          />
-          <TarjetaAccion
-            to="/tutoriales"
-            titulo="Guías y tutoriales"
-            descripcion="Videos cortos para sacarle provecho a la app."
-            icono={ICONOS.play}
-          />
+        </div>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <Link to="/biblioteca" className="font-medium text-primary hover:underline">
+            Biblioteca de formatos →
+          </Link>
+          <Link to="/tutoriales" className="font-medium text-primary hover:underline">
+            Guías y tutoriales →
+          </Link>
         </div>
       </section>
 
