@@ -41,9 +41,10 @@ export default function Privacidad() {
             <strong>Cuaderno pedagógico (opcional):</strong> la lista de su curso —nombres, RUDE, C.I.
             y fecha de nacimiento, según lo que traiga la nómina que usted cargue—, su horario, las
             asistencias que registre y la configuración de su cuaderno. Esta información{' '}
-            <strong>sólo se guarda en nuestros servidores si usted lo activa</strong> («Guardar en mi
-            cuenta»), para poder abrir su cuaderno desde otro dispositivo. Si no lo activa, permanece
-            únicamente en el navegador de su equipo.
+            <strong>se guarda en su cuenta</strong> para que pueda abrir su cuaderno desde cualquier
+            dispositivo. La primera vez que ocurre se lo avisamos, y puede{' '}
+            <strong>desactivarlo en el propio cuaderno</strong> («Mi cuaderno va con mi cuenta»): en
+            ese caso permanece únicamente en el navegador de su equipo.
           </li>
           <li>
             <strong>Datos técnicos mínimos:</strong> los necesarios para mantener su sesión iniciada.
@@ -52,7 +53,7 @@ export default function Privacidad() {
         <p>
           El Servicio está dirigido a docentes. <strong>No recolectamos datos de estudiantes por
           nuestra cuenta</strong>: los únicos datos de estudiantes que pueden llegar a nuestros
-          servidores son los que usted decida guardar con el cuaderno pedagógico, y quedan{' '}
+          servidores son los que usted cargue en el cuaderno pedagógico, y quedan{' '}
           <strong>accesibles únicamente para usted</strong>: ningún otro docente ni la administración
           del Servicio puede consultarlos. Usted es responsable de contar con la autorización de su
           unidad educativa para tratar esa información. Puede borrarla en cualquier momento desde el
