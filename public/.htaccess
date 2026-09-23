@@ -71,6 +71,7 @@ DirectoryIndex index.html index.php
   # No filtrar la ruta completa al navegar a sitios externos.
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
-  # Desactiva APIs del navegador que la app no usa.
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  # Desactiva APIs del navegador que la app no usa. La cámara SÍ: se usa para
+  # pasar lista con el QR de la credencial del estudiante (sólo en este sitio).
+  Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=(), interest-cohort=()"
 </IfModule>

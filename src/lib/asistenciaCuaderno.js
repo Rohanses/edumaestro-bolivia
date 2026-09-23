@@ -1,0 +1,153 @@
+/**
+ * Pasar lista en el cuaderno: credenciales con QR, marcas del día y qué clase
+ * toca ahora.
+ *
+ * POR QUÉ. El cuaderno imprimía la asistencia en blanco y el maestro la llenaba
+ * a mano, hoja por hoja, y después volvía a copiarla al Excel. Aquí se pasa
+ * lista con la cámara (o con el dedo) y las marcas viajan solas al registro y a
+ * la nota de asistencia del SER.
+ *
+ * Nada de esto sale del equipo por sí solo: el guardado en la cuenta es un
+ * interruptor aparte (decisión del usuario, 22-09-2026).
+ *
+ * Este archivo no toca la pantalla ni la base: son las reglas, para poder
+ * probarlas.
+ */
+
+import { bloquesDeCurso, aMinutos } from './horarioCuaderno.js'
+
+/** Las marcas del registro, en el orden en que se ofrecen. */
+export const MARCAS = [
+  { clave: 'A', nombre: 'Asistió', color: 'success' },
+  { clave: 'R', nombre: 'Retraso', color: 'amber' },
+  { clave: 'L', nombre: 'Licencia', color: 'slate' },
+  { clave: 'F', nombre: 'Falta', color: 'danger' },
+]
+
+export const esMarca = (m) => MARCAS.some((x) => x.clave === m)
+
+/** Lo que lleva escrito el QR de la credencial. */
+export const PREFIJO_QR = 'pdcfaster:est:'
+
+const limpio = (v) =>
+  String(v ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase()
+
+/**
+ * La identidad del estudiante dentro del cuaderno: su RUDE si lo tiene y, si no,
+ * su nombre con el curso. No es un dato nuevo, es lo que ya está en la lista.
+ */
+export const claveEstudiante = (student, curso) =>
+  limpio(student?.rude) && limpio(student.rude) !== 'PENDIENTE'
+    ? `R:${limpio(student.rude)}`
+    : `N:${limpio(student?.name)}|${limpio(curso?.grade)}${limpio(curso?.parallel)}`
+
+/**
+ * El código que va impreso en el QR. Es un resumen (SHA-256) de la clave, no la
+ * clave: la credencial se puede perder y no debe llevar escrito el RUDE ni el
+ * nombre del estudiante. Es estable: volver a subir la misma lista da el mismo
+ * código, así que las credenciales impresas siguen sirviendo.
+ */
+export async function codigoDeEstudiante(student, curso) {
+  const datos = new TextEncoder().encode(claveEstudiante(student, curso))
+  const resumen = await crypto.subtle.digest('SHA-256', datos)
+  return [...new Uint8Array(resumen)]
+    .slice(0, 8)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
+
+/** El texto completo del QR de un estudiante. */
+export const textoQR = (codigo) => `${PREFIJO_QR}${codigo}`
+
+/** Los códigos de todos los estudiantes de un curso: código → clave. */
+export async function codigosDelCurso(curso) {
+  const pares = await Promise.all(
+    (curso?.students ?? []).map(async (s) => [await codigoDeEstudiante(s, curso), claveEstudiante(s, curso)]),
+  )
+  return Object.fromEntries(pares)
+}
+
+/**
+ * Lee lo que devolvió la cámara. Devuelve la clave del estudiante o lanza un
+ * error con un mensaje que el maestro entienda: en la cancha no sirve un
+ * «undefined».
+ */
+export function leerQR(texto, codigos = {}) {
+  const crudo = String(texto ?? '').trim()
+  if (!crudo.startsWith(PREFIJO_QR)) throw new Error('Ese QR no es una credencial de PDCFast.')
+  const clave = codigos[crudo.slice(PREFIJO_QR.length)]
+  if (!clave) throw new Error('La credencial no es de este curso.')
+  return clave
+}
+
+/** Pone una marca sin tocar lo anterior (estado inmutable de React). */
+export function ponerMarca(marcas, { cursoId, fecha, clave, marca }) {
+  if (!cursoId || !fecha || !clave) return marcas
+  const dia = { ...(marcas?.[cursoId]?.[fecha] ?? {}) }
+  if (marca) dia[clave] = marca
+  else delete dia[clave]
+  return { ...marcas, [cursoId]: { ...(marcas?.[cursoId] ?? {}), [fecha]: dia } }
+}
+
+/** Marca a todos los que no tienen nada puesto (el botón «los demás asistieron»). */
+export function completarDia(marcas, { cursoId, fecha, curso, marca = 'A' }) {
+  let salida = marcas
+  for (const s of curso?.students ?? []) {
+    const clave = claveEstudiante(s, curso)
+    if (!marcas?.[cursoId]?.[fecha]?.[clave]) salida = ponerMarca(salida, { cursoId, fecha, clave, marca })
+  }
+  return salida
+}
+
+/** Cuántas A, F, R y L lleva cada estudiante del curso en las fechas dadas. */
+export function resumenDelCurso(marcas, { cursoId, curso, fechas = [] }) {
+  const porEstudiante = {}
+  for (const s of curso?.students ?? []) {
+    const clave = claveEstudiante(s, curso)
+    const cuenta = { A: 0, F: 0, R: 0, L: 0, dias: 0 }
+    for (const f of fechas) {
+      const m = marcas?.[cursoId]?.[f]?.[clave]
+      if (!esMarca(m)) continue
+      cuenta[m] += 1
+      cuenta.dias += 1
+    }
+    porEstudiante[clave] = cuenta
+  }
+  return porEstudiante
+}
+
+/** Cuántas fechas de este curso ya tienen alguna marca puesta. */
+export const fechasPasadas = (marcas, cursoId, fechas = []) =>
+  fechas.filter((f) => Object.keys(marcas?.[cursoId]?.[f] ?? {}).length > 0)
+
+/**
+ * Qué clase toca. Con el horario escrito, el curso cuya hora contiene este
+ * momento; si ninguna, la siguiente de hoy; si ya terminaron, la última de hoy.
+ * Sin horario, el primer curso que tenga clase hoy. null si hoy no hay clase.
+ */
+export function claseAhora({ grupos = [], diasPorCurso = {}, horasPorCurso = {}, ahora = new Date() }) {
+  const dia = ahora.getDay()
+  const minutos = ahora.getHours() * 60 + ahora.getMinutes()
+  const deHoy = []
+  for (const g of grupos) {
+    const bloques = bloquesDeCurso({ dias: diasPorCurso[g.id] ?? [], horas: horasPorCurso[g.id] ?? {}, turno: g.shift })
+    for (const b of bloques) {
+      if (b.dia !== dia) continue
+      deHoy.push({ grupo: g, bloque: b, inicio: aMinutos(b.inicio), fin: aMinutos(b.fin) })
+    }
+  }
+  if (!deHoy.length) return null
+  const conHora = deHoy.filter((x) => x.inicio !== null).sort((a, b) => a.inicio - b.inicio)
+  if (!conHora.length) return { grupo: deHoy[0].grupo, bloque: deHoy[0].bloque, estado: 'sin-hora' }
+  const ahoraMismo = conHora.find((x) => minutos >= x.inicio && (x.fin === null || minutos <= x.fin))
+  if (ahoraMismo) return { grupo: ahoraMismo.grupo, bloque: ahoraMismo.bloque, estado: 'en-curso' }
+  const siguiente = conHora.find((x) => minutos < x.inicio)
+  if (siguiente) return { grupo: siguiente.grupo, bloque: siguiente.bloque, estado: 'siguiente' }
+  const ultima = conHora.at(-1)
+  return { grupo: ultima.grupo, bloque: ultima.bloque, estado: 'terminada' }
+}

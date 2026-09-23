@@ -41,6 +41,13 @@ import {
 } from "../lib/borradorNuevoPDC.js";
 import { cargaHorariaSemanal } from "../lib/cargaHoraria.js";
 import {
+  claseAhora,
+  claveEstudiante,
+  fechasPasadas,
+} from "../lib/asistenciaCuaderno.js";
+import PasarLista from "../components/PasarLista.jsx";
+import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
+import {
   avisoCarga,
   bloquesDeCurso,
   nombreDia,
@@ -425,7 +432,7 @@ function addFiliationSheet(workbook, selectedGroups, config) {
   XLSX.utils.book_append_sheet(workbook, sheet, "FILIACION");
 }
 
-function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes) {
+function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes, marcas) {
   const EXTRA = 28;
   const rows = [[`REGISTRO DE ASISTENCIA - ${period.label.toUpperCase()}`, ...Array(EXTRA).fill("")]];
   const headerRows = [];
@@ -458,13 +465,15 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
     filas[group.id] = { nd: dates.length, filas: [] };
     group.students.forEach((student, index) => {
       filas[group.id].filas.push(rows.length);
+      // Lo que ya se pasó por la app viene escrito; lo demás, en blanco.
+      const clave = claveEstudiante(student, group);
       rows.push([
         index + 1,
         `⁠${student.rude}`,
         `⁠${student.ci}`,
         student.name,
         student.gender,
-        ...dates.map(() => ""),
+        ...dates.map((fecha) => marcas?.[group.id]?.[fecha]?.[clave] ?? ""),
         "", "", "", "", "",
       ]);
     });
@@ -856,7 +865,7 @@ function addRulesSheet(workbook, data) {
   XLSX.utils.book_append_sheet(workbook, sheet, "NORMATIVA");
 }
 
-function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial }) {
+function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial, marcas }) {
   const workbook = XLSX.utils.book_new();
   addCoverSheet(workbook, config, data, selectedGroups);
   addConfigurationSheet(workbook, config, selectedGroups, groupDays, calendarMap, periods);
@@ -864,7 +873,7 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   addFiliationSheet(workbook, selectedGroups, config);
   const evaluaciones = {};
   periods.forEach((period) => {
-    const asistencia = addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes);
+    const asistencia = addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes, marcas);
     evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia);
   });
   addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones);
@@ -1011,6 +1020,9 @@ function CuadernoEditor({ userId }) {
   const [pegado, setPegado] = useState({ nivel: "Secundaria", grado: "", paralelo: "", turno: "Mañana", texto: "" });
   // Conectar los PDC: encendido de entrada. `eleccionesPDC` guarda sólo lo que el
   // maestro cambió a mano: "curso|periodo|N°" → id del PDC, o "" para ninguno.
+  // Las asistencias pasadas con el QR o con el dedo: { curso: { fecha: { estudiante: 'A' } } }.
+  const [marcas, setMarcas] = useState(guardado?.marcas ?? {});
+  const [listaAbierta, setListaAbierta] = useState(false);
   const [usarPDC, setUsarPDC] = useState(guardado?.usarPDC ?? true);
   const [eleccionesPDC, setEleccionesPDC] = useState(guardado?.eleccionesPDC ?? {});
   const [sinClaseDesde, setSinClaseDesde] = useState("");
@@ -1077,6 +1089,7 @@ function CuadernoEditor({ userId }) {
         // era el trabajo que más se repetía.
         usarPDC,
         eleccionesPDC,
+        marcas,
       });
     } else {
       localStorage.removeItem(storageKey);
@@ -1092,6 +1105,7 @@ function CuadernoEditor({ userId }) {
     manualDates,
     usarPDC,
     eleccionesPDC,
+    marcas,
   ]);
 
   const periods = useMemo(() => getPeriods(config.sistema), [config.sistema]);
@@ -1210,7 +1224,7 @@ function CuadernoEditor({ userId }) {
   }
 
   // El horario: qué hora tiene cada curso en cada uno de sus días.
-  const horasPorCurso = config.horas ?? {};
+  const horasPorCurso = useMemo(() => config.horas ?? {}, [config.horas]);
   const cargaOficial = (curso) =>
     cargaHorariaSemanal({ nivel: nivelDelEditor(curso.level), area: config.area, grado: curso.grade });
 
@@ -1236,6 +1250,26 @@ function CuadernoEditor({ userId }) {
       return { ...current, horas };
     });
   }
+
+  // Qué clase toca ahora, según el horario: el modal abre con ese curso.
+  const sugerenciaClase = useMemo(
+    () => claseAhora({ grupos: selectedGroups, diasPorCurso, horasPorCurso, ahora: new Date() }),
+    [selectedGroups, diasPorCurso, horasPorCurso],
+  );
+  const fechasPorCurso = useMemo(
+    () =>
+      Object.fromEntries(
+        selectedGroups.map((group) => [
+          group.id,
+          periodosCuaderno.flatMap((period) => calendarMap[group.id]?.[period.id] ?? []),
+        ]),
+      ),
+    [selectedGroups, periodosCuaderno, calendarMap],
+  );
+  const totalPasadas = selectedGroups.reduce(
+    (suma, group) => suma + fechasPasadas(marcas, group.id, fechasPorCurso[group.id] ?? []).length,
+    0,
+  );
 
   function alternarTrimestre(periodId) {
     setConfig((current) => {
@@ -1529,6 +1563,7 @@ function CuadernoEditor({ userId }) {
     setGroupDays({});
     setManualDates({});
     setCalendarMode("automatico");
+    setMarcas({});
     setCuadernoPagado(false);
     setYaExporto(false);
     setMessage("");
@@ -1584,6 +1619,7 @@ function CuadernoEditor({ userId }) {
       planes: planesExport,
       horasPorCurso,
       cargaOficial,
+      marcas,
     };
     if (formato === "excel") exportWorkbook(args);
     else {
@@ -1596,6 +1632,7 @@ function CuadernoEditor({ userId }) {
         diasPorCurso,
         horasPorCurso,
         cargaOficial,
+        marcas,
         opciones: {
           hoja: config.hoja,
           horario: config.conHorario,
@@ -1616,6 +1653,23 @@ function CuadernoEditor({ userId }) {
       hoja: formato === "pdf" ? config.hoja : undefined,
     });
     setYaExporto(true);
+  }
+
+  // Las credenciales con QR: van con la lista ya desbloqueada, como los demás
+  // formatos, y el QR sólo lleva un código (nunca el RUDE ni el nombre).
+  async function descargarCredenciales() {
+    if (!validateBeforeExport()) return;
+    if (!(await asegurarPago())) return;
+    setCobrando(true);
+    try {
+      const doc = await crearCredencialesPdf({ config: configParaExportar, grupos: selectedGroups });
+      doc.save(`credenciales-${safeFileName(config.institucion || "curso")}-${config.gestion}.pdf`);
+      track("cuaderno_credenciales", { cursos: selectedGroups.length, estudiantes: totalEstudiantes });
+    } catch (e) {
+      toast(`No se pudieron crear las credenciales: ${e.message}`, "error");
+    } finally {
+      setCobrando(false);
+    }
   }
 
   const missingFields = [
@@ -2053,6 +2107,31 @@ function CuadernoEditor({ userId }) {
                   </div>
                 </div>
 
+                <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-slate-800">Pasar lista</p>
+                      <p className="text-xs text-slate-500">
+                        Con la cámara y el QR de la credencial, o marcando con el dedo. Lo que pases aquí sale
+                        impreso en el registro y calcula la nota de asistencia del SER.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setListaAbierta(true)}
+                      className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+                    >
+                      Pasar lista de hoy
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    {totalPasadas
+                      ? `${totalPasadas} ${totalPasadas === 1 ? "clase pasada" : "clases pasadas"} en este equipo.`
+                      : "Todavía no pasaste ninguna lista."}
+                    {" "}Las credenciales se imprimen desde el paso 4.
+                  </p>
+                </div>
+
                 <div>
                   <p className="text-sm font-medium text-slate-700">Fechas sin clase</p>
                   <p className="mb-2 text-xs text-slate-500">
@@ -2397,6 +2476,9 @@ function CuadernoEditor({ userId }) {
               <button type="button" onClick={() => exportar("excel")} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 disabled:opacity-60">
                 <DocumentIcon /> Descargar Excel
               </button>
+              <button type="button" onClick={descargarCredenciales} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
+                <DocumentIcon /> Credenciales con QR
+              </button>
               <button type="button" onClick={() => exportar("pdf")} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
                 <DocumentIcon /> Descargar PDF
               </button>
@@ -2433,6 +2515,17 @@ function CuadernoEditor({ userId }) {
             ) : null}
           </Section>
         </>
+      ) : null}
+      {listaAbierta ? (
+        <PasarLista
+          abierto={listaAbierta}
+          onCerrar={() => setListaAbierta(false)}
+          cursos={selectedGroups}
+          fechasPorCurso={fechasPorCurso}
+          marcas={marcas}
+          onMarcas={setMarcas}
+          sugerencia={sugerenciaClase}
+        />
       ) : null}
     </div>
   );

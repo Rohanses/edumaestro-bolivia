@@ -1,0 +1,189 @@
+import { useState } from 'react'
+import Modal from './ui/Modal.jsx'
+import CameraQR from './seguimiento/CameraQR.jsx'
+import { useToast } from './ui/Toast.jsx'
+import {
+  MARCAS,
+  claveEstudiante,
+  codigosDelCurso,
+  completarDia,
+  leerQR,
+  ponerMarca,
+} from '../lib/asistenciaCuaderno.js'
+import { useCarga } from '../hooks/useCarga.js'
+
+/**
+ * Pasar lista de una clase: con la cámara (QR de la credencial) o con el dedo.
+ *
+ * POR QUÉ LAS DOS FORMAS. El QR es rápido con el curso entero, pero siempre hay
+ * quien olvida el carnet, llega tarde o tiene licencia: sin la lista al lado, el
+ * maestro se queda a medias y vuelve al papel.
+ *
+ * Lo que se marca aquí NO sale del equipo: viaja al registro y al Excel cuando
+ * el maestro exporta, y sólo se guarda si activó «Guardar esta lista en este
+ * equipo».
+ */
+export default function PasarLista({
+  abierto,
+  onCerrar,
+  cursos = [],
+  fechasPorCurso = {},
+  marcas = {},
+  onMarcas,
+  sugerencia,
+}) {
+  const { toast } = useToast()
+  const [cursoId, setCursoId] = useState(sugerencia?.grupo?.id ?? cursos[0]?.id ?? '')
+  const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
+  const fechas = fechasPorCurso[curso?.id] ?? []
+
+  // Por defecto, la clase de hoy; si hoy no toca, la última clase que ya pasó.
+  const hoy = new Date().toISOString().slice(0, 10)
+  const porDefecto = fechas.includes(hoy) ? hoy : [...fechas].reverse().find((f) => f <= hoy) || fechas[0] || hoy
+  const [fecha, setFecha] = useState(porDefecto)
+  const [camara, setCamara] = useState(false)
+  const [ultimo, setUltimo] = useState('')
+
+  // Los códigos del QR de este curso (un resumen por estudiante).
+  const { data: codigos } = useCarga(curso ? `codigos:${curso.id}:${curso.students?.length ?? 0}` : null, () =>
+    codigosDelCurso(curso),
+  )
+
+  // Sin useMemo a propósito: son cuentas sobre una lista de curso (decenas de
+  // estudiantes) y el compilador de React ya memoiza lo que haga falta.
+  const delDia = marcas?.[curso?.id]?.[fecha] ?? {}
+  const puestas = (curso?.students ?? []).filter((s) => delDia[claveEstudiante(s, curso)]).length
+
+  const marcar = (estudiante, marca) => {
+    const clave = claveEstudiante(estudiante, curso)
+    onMarcas(ponerMarca(marcas, { cursoId: curso.id, fecha, clave, marca: delDia[clave] === marca ? '' : marca }))
+  }
+
+  const alEscanear = async (texto) => {
+    const clave = leerQR(texto, codigos ?? {}) // lanza con un mensaje entendible
+    const estudiante = (curso.students ?? []).find((s) => claveEstudiante(s, curso) === clave)
+    const yaEstaba = delDia[clave]
+    onMarcas(ponerMarca(marcas, { cursoId: curso.id, fecha, clave, marca: 'A' }))
+    setUltimo(estudiante?.name ?? '')
+    return yaEstaba ? `${estudiante?.name}: ya estaba marcado.` : `${estudiante?.name}: asistió.`
+  }
+
+  const completar = (marca) => {
+    onMarcas(completarDia(marcas, { cursoId: curso.id, fecha, curso, marca }))
+    toast(marca === 'A' ? 'Los que faltaban quedaron como asistieron.' : 'Los que faltaban quedaron como falta.', 'info')
+  }
+
+  if (!curso) return null
+
+  return (
+    <Modal open={abierto} onClose={onCerrar} title="Pasar lista" size="lg">
+      <div className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium text-slate-700">Curso</span>
+            <select
+              value={curso.id}
+              onChange={(event) => setCursoId(event.target.value)}
+              className="rounded-lg border border-slate-300 bg-card px-3 py-2"
+            >
+              {cursos.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium text-slate-700">Clase del</span>
+            <select
+              value={fecha}
+              onChange={(event) => setFecha(event.target.value)}
+              className="rounded-lg border border-slate-300 bg-card px-3 py-2"
+            >
+              {(fechas.length ? fechas : [fecha]).map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                  {f === hoy ? ' · hoy' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {sugerencia?.grupo?.id === curso.id && sugerencia.estado === 'en-curso' ? (
+          <p className="rounded-lg bg-success/10 px-3 py-1.5 text-xs text-success">
+            Según tu horario, ahora mismo te toca este curso.
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCamara((v) => !v)}
+            className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+          >
+            {camara ? 'Cerrar la cámara' : 'Leer credenciales con la cámara'}
+          </button>
+          <button
+            type="button"
+            onClick={() => completar('A')}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:border-primary hover:text-primary"
+          >
+            Los demás asistieron
+          </button>
+          <span className="text-xs text-slate-500">
+            {puestas} de {curso.students.length} marcados
+          </span>
+        </div>
+
+        {camara ? (
+          <div className="rounded-lg border border-slate-200 p-2">
+            <CameraQR onScan={alEscanear} onClose={() => setCamara(false)} />
+            {ultimo ? <p className="mt-1 text-center text-xs text-success">Último: {ultimo}</p> : null}
+          </div>
+        ) : null}
+
+        <div className="max-h-80 overflow-y-auto rounded-lg border border-slate-200">
+          {curso.students.map((estudiante, i) => {
+            const clave = claveEstudiante(estudiante, curso)
+            const puesta = delDia[clave]
+            return (
+              <div
+                key={clave}
+                className={`flex items-center gap-2 border-b border-slate-100 px-2 py-1.5 text-sm last:border-0 ${
+                  puesta ? 'bg-slate-50' : ''
+                }`}
+              >
+                <span className="w-6 shrink-0 text-xs text-slate-400">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate">{estudiante.name}</span>
+                <div className="flex shrink-0 gap-1">
+                  {MARCAS.map((m) => (
+                    <button
+                      key={m.clave}
+                      type="button"
+                      aria-pressed={puesta === m.clave}
+                      title={m.nombre}
+                      onClick={() => marcar(estudiante, m.clave)}
+                      className={`h-7 w-7 rounded-md border text-xs font-bold ${
+                        puesta === m.clave
+                          ? 'border-primary bg-primary text-white'
+                          : 'border-slate-300 text-slate-500 hover:border-primary hover:text-primary'
+                      }`}
+                    >
+                      {m.clave}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <p className="text-xs text-slate-500">
+          A asistió · R retraso · L licencia · F falta. La nota de asistencia del SER se calcula sola: la licencia no
+          descuenta y 3 retrasos cuentan como una falta.
+        </p>
+      </div>
+    </Modal>
+  )
+}
