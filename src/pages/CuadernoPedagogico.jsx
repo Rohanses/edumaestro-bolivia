@@ -33,7 +33,20 @@ import {
 } from "../lib/cuadernoPDC.js";
 import { crearCuadernoPdf } from "../lib/cuadernoPdf.js";
 import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
-import { CLAVE_BORRADOR_PDC, borradorNuevoPDC, guardarBorradorNuevoPDC } from "../lib/borradorNuevoPDC.js";
+import {
+  CLAVE_BORRADOR_PDC,
+  borradorNuevoPDC,
+  guardarBorradorNuevoPDC,
+  nivelDelEditor,
+} from "../lib/borradorNuevoPDC.js";
+import { cargaHorariaSemanal } from "../lib/cargaHoraria.js";
+import {
+  avisoCarga,
+  bloquesDeCurso,
+  nombreDia,
+  periodosSemana,
+  rejillaHorario,
+} from "../lib/horarioCuaderno.js";
 import { useRecarga } from "../hooks/recargaContext.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { creditosDe, esIlimitado } from "../lib/planes.js";
@@ -77,12 +90,16 @@ const INITIAL_CONFIG = {
   rangos: {},
   diasClase: [],
   horarioPorCurso: false,
+  // Hora de cada clase por curso y día: { [cursoId]: { [dia]: { inicio, fin } } }.
+  // Vacío = el cuaderno funciona con los días, como antes del horario.
+  horas: {},
   sinClase: [],
   feriadosQuitados: [],
   // Qué trimestres lleva el cuaderno. null = el trimestre en curso: quien entra a
   // trabajar en el 3er trimestre no necesita los dos anteriores.
   trimestres: null,
   hoja: "carta",
+  conHorario: true,
   conFiliacion: true,
   conAvance: true,
 };
@@ -322,6 +339,52 @@ function addConfigurationSheet(workbook, config, selectedGroups, groupDays, cale
     freeze: { xSplit: 0, ySplit: filaCursos + 1 },
   });
   XLSX.utils.book_append_sheet(workbook, sheet, "CONFIGURACION");
+}
+
+// La hoja de horario: la pide el Art. 6 de la RM 0001/2026. Sólo se agrega si
+// el maestro escribió alguna hora.
+function addScheduleSheet(workbook, selectedGroups, config, diasPorCurso, horasPorCurso, cargaOficial) {
+  const porCurso = selectedGroups.map((group) => ({
+    label: group.label,
+    curso: group,
+    bloques: bloquesDeCurso({ dias: diasPorCurso?.[group.id] ?? [], horas: horasPorCurso?.[group.id] ?? {}, turno: group.shift }),
+  }));
+  const rejilla = rejillaHorario(porCurso);
+  if (rejilla.vacia) return;
+
+  const ancho = rejilla.dias.length + 1;
+  const rows = [[`HORARIO DE CLASES - ${pending(config.area)}`, ...Array(Math.max(5, ancho) - 1).fill("")]];
+  const titleRows = [0];
+  const headerRows = [rows.length];
+  rows.push(["Hora", ...rejilla.dias.map(nombreDia)]);
+  rejilla.filas.forEach((f) => rows.push([`${f.inicio} a ${f.fin}`, ...rejilla.dias.map((d) => f.porDia[d] || "")]));
+
+  rows.push([]);
+  titleRows.push(rows.length);
+  rows.push(["CARGA HORARIA POR CURSO", ...Array(Math.max(5, ancho) - 1).fill("")]);
+  headerRows.push(rows.length);
+  rows.push(["Curso", "Turno", "Días", "Periodos por semana", "Carga oficial", "Observación"]);
+  porCurso.forEach(({ label, curso, bloques }) => {
+    const periodos = periodosSemana(bloques);
+    const oficial = cargaOficial?.(curso) ?? null;
+    const aviso = avisoCarga({ periodos, oficial });
+    rows.push([
+      label,
+      curso.shift,
+      bloques.map((b) => `${nombreDia(b.dia).slice(0, 3)}${b.inicio ? ` ${b.inicio}-${b.fin}` : ""}`).join(" · "),
+      periodos || "",
+      oficial ?? "",
+      aviso ? `${aviso.faltan ? "Faltan" : "Sobran"} ${Math.abs(aviso.diferencia)} periodos` : "",
+    ]);
+  });
+
+  const sheet = makeStyledSheet(rows, {
+    titleRows,
+    headerRows,
+    widths: [26, ...Array(Math.max(5, ancho) - 1).fill(20)],
+    merges: titleRows.map((row) => ({ s: { r: row, c: 0 }, e: { r: row, c: Math.max(5, ancho) - 1 } })),
+  });
+  XLSX.utils.book_append_sheet(workbook, sheet, "HORARIO");
 }
 
 function addFiliationSheet(workbook, selectedGroups, config) {
@@ -793,10 +856,11 @@ function addRulesSheet(workbook, data) {
   XLSX.utils.book_append_sheet(workbook, sheet, "NORMATIVA");
 }
 
-function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes }) {
+function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial }) {
   const workbook = XLSX.utils.book_new();
   addCoverSheet(workbook, config, data, selectedGroups);
   addConfigurationSheet(workbook, config, selectedGroups, groupDays, calendarMap, periods);
+  addScheduleSheet(workbook, selectedGroups, config, groupDays, horasPorCurso, cargaOficial);
   addFiliationSheet(workbook, selectedGroups, config);
   const evaluaciones = {};
   periods.forEach((period) => {
@@ -1145,6 +1209,34 @@ function CuadernoEditor({ userId }) {
     setConfig((current) => ({ ...current, [field]: value }));
   }
 
+  // El horario: qué hora tiene cada curso en cada uno de sus días.
+  const horasPorCurso = config.horas ?? {};
+  const cargaOficial = (curso) =>
+    cargaHorariaSemanal({ nivel: nivelDelEditor(curso.level), area: config.area, grado: curso.grade });
+
+  function cambiarHora(groupId, dia, campo, valor) {
+    setConfig((current) => {
+      const horas = { ...(current.horas ?? {}) };
+      const delCurso = { ...(horas[groupId] ?? {}) };
+      delCurso[dia] = { ...(delCurso[dia] ?? {}), [campo]: valor };
+      horas[groupId] = delCurso;
+      return { ...current, horas };
+    });
+  }
+
+  // La mayoría da la misma hora todos sus días: copiarla evita escribirla 5 veces.
+  function copiarHoraATodos(groupId, dia) {
+    setConfig((current) => {
+      const horas = { ...(current.horas ?? {}) };
+      const delCurso = { ...(horas[groupId] ?? {}) };
+      const base = delCurso[dia];
+      if (!base?.inicio) return current;
+      for (const d of diasPorCurso[groupId] ?? []) delCurso[d] = { ...base };
+      horas[groupId] = delCurso;
+      return { ...current, horas };
+    });
+  }
+
   function alternarTrimestre(periodId) {
     setConfig((current) => {
       const actuales = periods
@@ -1490,6 +1582,8 @@ function CuadernoEditor({ userId }) {
       calendarMap,
       periods: periodosCuaderno,
       planes: planesExport,
+      horasPorCurso,
+      cargaOficial,
     };
     if (formato === "excel") exportWorkbook(args);
     else {
@@ -1500,7 +1594,15 @@ function CuadernoEditor({ userId }) {
         periods: periodosCuaderno,
         planes: planesExport,
         diasPorCurso,
-        opciones: { hoja: config.hoja, filiacion: config.conFiliacion, avance: config.conAvance, centralizador: true },
+        horasPorCurso,
+        cargaOficial,
+        opciones: {
+          hoja: config.hoja,
+          horario: config.conHorario,
+          filiacion: config.conFiliacion,
+          avance: config.conAvance,
+          centralizador: true,
+        },
       });
       const institucion = config.institucion || data.institution.name || "institucion";
       doc.save(`cuaderno-pedagogico-${safeFileName(institucion)}-${config.gestion}.pdf`);
@@ -1859,6 +1961,71 @@ function CuadernoEditor({ userId }) {
                 </div>
 
                 <div>
+                  <p className="text-sm font-medium text-slate-700">Tu horario</p>
+                  <p className="mb-2 text-xs text-slate-500">
+                    La hora de cada clase. El cuaderno la imprime como hoja de horario, que la RM 0001/2026 (Art. 6)
+                    pide junto a la filiación y la asistencia, y con ella revisa tu carga horaria. Puedes dejarlo en
+                    blanco: el cuaderno funciona igual con los días.
+                  </p>
+                  <div className="space-y-2">
+                    {selectedGroups.map((group) => {
+                      const bloques = bloquesDeCurso({
+                        dias: diasPorCurso[group.id] ?? [],
+                        horas: horasPorCurso[group.id] ?? {},
+                        turno: group.shift,
+                      });
+                      const periodos = periodosSemana(bloques);
+                      const aviso = avisoCarga({ periodos, oficial: cargaOficial(group) });
+                      if (!bloques.length) return null;
+                      return (
+                        <div key={group.id} className="rounded-lg border border-slate-200 p-3">
+                          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-sm font-medium">{group.label}</p>
+                            <p className={`text-xs ${aviso ? "text-amber-700" : "text-slate-500"}`}>
+                              {periodos ? `${periodos} periodos por semana` : "Sin horas escritas"}
+                              {aviso
+                                ? ` · la carga oficial del área es ${aviso.oficial}: ${aviso.faltan ? "faltan" : "sobran"} ${Math.abs(aviso.diferencia)}`
+                                : ""}
+                            </p>
+                          </div>
+                          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            {bloques.map((bloque, i) => (
+                              <div key={bloque.dia} className="flex items-end gap-1.5 rounded-lg bg-slate-50 p-2">
+                                <span className="w-16 shrink-0 pb-2 text-xs font-medium text-slate-600">
+                                  {nombreDia(bloque.dia)}
+                                </span>
+                                <Field
+                                  label="Desde"
+                                  type="time"
+                                  value={horasPorCurso[group.id]?.[bloque.dia]?.inicio ?? ""}
+                                  onChange={(value) => cambiarHora(group.id, bloque.dia, "inicio", value)}
+                                />
+                                <Field
+                                  label="Hasta"
+                                  type="time"
+                                  value={horasPorCurso[group.id]?.[bloque.dia]?.fin ?? ""}
+                                  onChange={(value) => cambiarHora(group.id, bloque.dia, "fin", value)}
+                                />
+                                {i === 0 && bloques.length > 1 ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => copiarHoraATodos(group.id, bloque.dia)}
+                                    title="Usar esta hora en los demás días de este curso"
+                                    className="shrink-0 rounded-lg border border-slate-300 px-2 py-2 text-[11px] text-slate-600 hover:border-primary hover:text-primary"
+                                  >
+                                    Igual
+                                  </button>
+                                ) : null}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
                   <p className="text-sm font-medium text-slate-700">Fechas de cada {config.sistema === "epja" ? "semestre" : "trimestre"}</p>
                   <p className="mb-2 text-xs text-slate-500">
                     {oficiales
@@ -2205,6 +2372,10 @@ function CuadernoEditor({ userId }) {
                     <option value="oficio">Oficio</option>
                     <option value="a4">A4</option>
                   </select>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input type="checkbox" checked={config.conHorario} onChange={(event) => updateConfig("conHorario", event.target.checked)} className="h-4 w-4 accent-primary" />
+                  Hoja de horario
                 </label>
                 <label className="flex cursor-pointer items-center gap-2">
                   <input type="checkbox" checked={config.conFiliacion} onChange={(event) => updateConfig("conFiliacion", event.target.checked)} className="h-4 w-4 accent-primary" />
