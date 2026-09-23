@@ -2,6 +2,8 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, puntajeAsistencia } from './cuadernoPDC.js'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
+import { clasesDelPeriodo, rotuloDeClase } from './clasesDelMes.js'
+import { comoSeMarca } from './productosEvaluables.js'
 import { desdeISO } from './calendarioEscolar.js'
 import { avisoCarga, bloquesDeCurso, nombreDia, periodosSemana, rejillaHorario } from './horarioCuaderno.js'
 
@@ -401,6 +403,90 @@ function paginaFiliacion(doc, { curso, config }) {
   })
 }
 
+/**
+ * La hoja de UNA clase: el plan del día arriba y la lista del curso abajo, con
+ * una casilla por producto evaluable.
+ *
+ * POR QUÉ ASÍ. El maestro la lleva a la cancha y marca con lápiz mientras da
+ * clase; después vacía los datos en la app o la archiva. Las tres casillas son
+ * Hacer, Saber y Ser: la nota deja de salir sólo de los ejercicios.
+ */
+function paginaClase(doc, { curso, clase, config, periodo }) {
+  const alto = doc.internal.pageSize.getHeight()
+  const ancho = doc.internal.pageSize.getWidth()
+  const y0 = bandaTitulo(
+    doc,
+    `CLASE ${clase.numero} · ${ddmm(clase.fecha)}`,
+    `${config.area || ''} · ${curso.label} · ${rotuloDeClase(clase)} · ${nombrePeriodo(periodo)}`,
+  )
+
+  // El plan del día: lo que ya dice el PDC, sin inventar nada.
+  autoTable(doc, {
+    startY: y0,
+    margin: { left: M, right: M },
+    theme: 'plain',
+    body: [
+      ['Tema', clase.tema || '____________________________________________'],
+      ['Objetivo', clase.objetivo || '____________________________________________'],
+      ['Qué hacemos', clase.actividad || '____________________________________________'],
+    ],
+    styles: { fontSize: 8, cellPadding: 0.8, textColor: COLOR.texto, valign: 'top' },
+    columnStyles: { 0: { cellWidth: 26, fontStyle: 'bold' }, 1: { cellWidth: ancho - 2 * M - 26 } },
+  })
+
+  // Qué se evalúa hoy y cómo se marca.
+  const productos = (clase.productos ?? []).filter(Boolean)
+  autoTable(doc, {
+    startY: doc.lastAutoTable.finalY + 2,
+    margin: { left: M, right: M },
+    theme: 'grid',
+    head: [['Se evalúa hoy', 'Qué hace el estudiante', 'Dónde', 'Se marca']],
+    body: productos.map((p) => [
+      `${p.dimension.toUpperCase()} · ${p.titulo}`,
+      p.consigna,
+      p.donde,
+      comoSeMarca(p),
+    ]),
+    styles: { fontSize: 7.5, cellPadding: 0.9, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', fontSize: 7.5 },
+    columnStyles: { 0: { cellWidth: 46, fontStyle: 'bold' }, 2: { cellWidth: 18, halign: 'center' }, 3: { cellWidth: 20, halign: 'center' } },
+  })
+
+  // La lista, para marcar en la cancha.
+  // Una clase, una hoja: si la lista no entra, se aprieta la fila antes que
+  // partir el curso en dos páginas (el maestro lleva UNA hoja a la cancha).
+  const n = curso.students.length || 1
+  const inicio = doc.lastAutoTable.finalY + 2.5
+  // 21 mm de descuento: la cabecera de dos renglones (~9) más el pie (~12).
+  const altoFila = Math.max(3, Math.min(7, (alto - inicio - 21) / n))
+  const fuenteLista = altoFila < 4 ? 6.2 : 7
+  autoTable(doc, {
+    startY: inicio,
+    margin: { left: M, right: M, top: M + 13, bottom: 9 },
+    theme: 'grid',
+    head: [
+      [
+        'N°',
+        'APELLIDOS Y NOMBRES',
+        ...productos.map((p) => `${p.titulo}
+(${comoSeMarca(p)})`),
+        'OBSERVACIÓN',
+      ],
+    ],
+    body: curso.students.map((s, i) => [i + 1, s.name, ...productos.map(() => ''), '']),
+    showHead: 'everyPage',
+    rowPageBreak: 'avoid',
+    styles: { fontSize: fuenteLista, cellPadding: 0.4, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto, minCellHeight: altoFila, valign: 'middle', overflow: 'ellipsize' },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', fontSize: 6.5, valign: 'middle', halign: 'center' },
+    alternateRowStyles: { fillColor: COLOR.raya },
+    columnStyles: {
+      0: { cellWidth: 7, halign: 'center' },
+      1: { cellWidth: 62 },
+      ...Object.fromEntries(productos.map((_, i) => [i + 2, { cellWidth: 26, halign: 'center' }])),
+    },
+  })
+}
+
 function paginaAvance(doc, { curso, periodo, plan, config }) {
   const y0 = bandaTitulo(doc, `AVANCE DE CONTENIDOS (${nombrePeriodo(periodo)})`, `${config.area || ''} · ${curso.label} · De tus PDC: marca el estado y la evidencia de cada semana`)
   const body = []
@@ -555,7 +641,7 @@ function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opci
 
 /**
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
- * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, centralizador, horario }
+ * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
  */
 export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, opciones = {} }) {
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
@@ -587,6 +673,13 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       if (opciones.avance && plan) {
         doc.addPage(hoja.format, 'landscape')
         paginaAvance(doc, { curso, periodo, plan, config })
+      }
+      // Una hoja por clase: el plan del día y la lista para marcar en la cancha.
+      if (opciones.clases && plan && fechas.length) {
+        for (const clase of clasesDelPeriodo({ plan, fechas, curso, area: config.area })) {
+          doc.addPage(hoja.format, 'landscape')
+          paginaClase(doc, { curso, clase, config, periodo })
+        }
       }
     }
     if (opciones.centralizador && periods.length > 1) {
