@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AVISO_NO_AFILIACION, LEGAL, CONTACTO_ADMIN, hrefContactoAdmin } from '../constants/legal.js'
 import { REDES } from '../constants/redes.js'
 import SugerenciaModal from './SugerenciaModal.jsx'
+import VersionDeLaApp from './VersionDeLaApp.jsx'
 
 /**
  * Pie legal reutilizable: contacto (WhatsApp + correo + buzón de sugerencias),
@@ -88,6 +89,7 @@ export default function LegalFooter({ className = '' }) {
         <p className="mt-1">
           © {new Date().getFullYear()} {LEGAL.empresa}
         </p>
+        <VersionDeLaApp className="mt-2" />
       </footer>
 
       <SugerenciaModal open={sugAbierta} onClose={() => setSugAbierta(false)} />

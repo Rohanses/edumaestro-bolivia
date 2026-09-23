@@ -1,9 +1,23 @@
+import { execSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Qué versión es ésta, para que se pueda VER en la app. Sin esto, «no me llegan
+// los cambios» no se puede comprobar ni desmentir: el maestro mira la misma
+// pantalla y no sabe si está viendo lo de hoy o lo de la semana pasada.
+const versionApp = (() => {
+  const fecha = new Date().toISOString().slice(0, 10).split('-').reverse().join('-')
+  try {
+    return `${fecha} · ${execSync('git rev-parse --short HEAD').toString().trim()}`
+  } catch {
+    return fecha
+  }
+})()
+
 export default defineConfig({
+  define: { __VERSION_APP__: JSON.stringify(versionApp) },
   build: {
     rollupOptions: {
       output: {
@@ -51,6 +65,25 @@ export default defineConfig({
         globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,woff2}'],
         globIgnores: ['ocr/**'],
         cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
+        // EL SERVICE WORKER NUEVO SE ACTIVA SOLO, Y ESTO NO ES OPCIONAL.
+        //
+        // Con 'prompt' a secas, la versión nueva se instala y queda EN ESPERA
+        // hasta que la app le manda la orden de tomar el mando. Pero esa orden la
+        // manda código que viaja en la versión nueva: un equipo que no abrió la
+        // app desde que se puso 'prompt' (13-09-2026) corre el código anterior,
+        // que espera otra señal y nunca la manda. Resultado: baja la versión
+        // nueva en cada visita, la deja en la sala de espera y no la estrena
+        // NUNCA. Le pasó al celular del usuario (23-09-2026) y a todo maestro que
+        // no hubiera entrado en esos diez días.
+        //
+        // `skipWaiting` lo arregla en el único lugar al que un equipo trabado
+        // llega: el propio sw.js, que se vuelve a bajar siempre. Y va SIN
+        // `clientsClaim` a propósito: el service worker nuevo manda desde la
+        // siguiente carga, pero no le arrebata el control a una pestaña abierta,
+        // así que nadie pierde el cuaderno ni el PDC a medias. Cuándo recargar lo
+        // sigue decidiendo `src/lib/versionNueva.js`.
+        skipWaiting: true,
+        clientsClaim: false,
         runtimeCaching: [
           {
             // EL CATÁLOGO SÍ SE GUARDA, y va primero: workbox aplica la primera
