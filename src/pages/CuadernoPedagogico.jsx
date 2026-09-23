@@ -1346,6 +1346,25 @@ function CuadernoEditor({ userId }) {
     return () => clearTimeout(id);
   }, [enMiCuenta, userId, firmaPaquete, toast]);
 
+  // Se pregunta UNA vez, al cargar la lista: el maestro quiere abrir su cuaderno
+  // en el celular, pero aquí hay nombres y RUDE de menores y esa subida la tiene
+  // que decidir él, no la app por su cuenta.
+  async function ofrecerGuardarEnCuenta() {
+    if (!userId || !syncKey) return;
+    if (localStorage.getItem(syncKey) !== null) return; // ya eligió alguna vez
+    const ok = await confirmar({
+      titulo: "¿Guardar tu cuaderno en tu cuenta?",
+      mensaje:
+        "Así lo abres desde el celular y desde la computadora con la misma cuenta: tu lista, tu horario y tus asistencias. " +
+        "Se guarda sólo para ti —nadie más lo ve, ni la administración— y puedes borrarlo cuando quieras. " +
+        "Si prefieres que no salga de este equipo, elige «Sólo en este equipo».",
+      textoConfirmar: "Guardar en mi cuenta",
+      textoCancelar: "Sólo en este equipo",
+    });
+    if (ok) await cambiarEnMiCuenta(true);
+    else localStorage.setItem(syncKey, "0");
+  }
+
   async function cambiarEnMiCuenta(encendido) {
     setEnMiCuenta(encendido);
     if (syncKey) localStorage.setItem(syncKey, encendido ? "1" : "0");
@@ -1491,6 +1510,7 @@ function CuadernoEditor({ userId }) {
       const ids = parsed.groups.map((group) => group.id);
       setSelectedGroupIds(ids);
       setPreviewGroupId(ids[0] || "");
+      ofrecerGuardarEnCuenta();
       setManualDates({});
       setMessage(
         parsed.students.length
@@ -1563,6 +1583,7 @@ function CuadernoEditor({ userId }) {
     nuevaListaCargada();
     setSelectedGroupIds((ids) => [...new Set([...ids, grupo.id])]);
     setPegado((p) => ({ ...p, texto: "", paralelo: "" }));
+    ofrecerGuardarEnCuenta();
     setError("");
     setMessage(
       `Se agregó ${grupo.label} con ${grupo.students.length} estudiante(s).` +
