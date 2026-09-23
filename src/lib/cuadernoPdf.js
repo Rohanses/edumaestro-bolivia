@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS } from './cuadernoPDC.js'
+import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, puntajeAsistencia } from './cuadernoPDC.js'
+import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { desdeISO } from './calendarioEscolar.js'
 import { avisoCarga, bloquesDeCurso, nombreDia, periodosSemana, rejillaHorario } from './horarioCuaderno.js'
 
@@ -178,8 +179,31 @@ function infoCurso(curso, config) {
 
 const ESCALA = ESCALA_CUALITATIVA.map((e) => `${e.sigla} ${e.desde ? `${e.desde}-${e.hasta}` : `hasta ${e.hasta}`}`).join(' · ')
 
+/**
+ * Lo que ya se pasó por la app para un estudiante: sus marcas por fecha, sus
+ * totales y la nota de asistencia. Vacío si el maestro todavía no pasó lista.
+ */
+function asistenciaDe(marcasCurso, estudiante, curso, fechas) {
+  const clave = claveEstudiante(estudiante, curso)
+  const marcas = fechas.map((f) => {
+    const m = marcasCurso?.[f]?.[clave]
+    return esMarca(m) ? m : ''
+  })
+  const cuantas = (x) => marcas.filter((m) => m === x).length
+  const clases = marcas.filter(Boolean).length
+  return {
+    marcas,
+    L: cuantas('L'),
+    F: cuantas('F'),
+    R: cuantas('R'),
+    A: cuantas('A'),
+    clases,
+    nota: clases ? puntajeAsistencia({ clases, faltas: cuantas('F'), retrasos: cuantas('R') }) : null,
+  }
+}
+
 /** La hoja de registro de un curso en un periodo: asistencia y evaluación juntas. */
-function paginaRegistro(doc, { curso, periodo, fechas, plan, config }) {
+function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso }) {
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const criterios = plan?.totalCriterios
@@ -278,7 +302,22 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config }) {
     theme: 'grid',
     tableWidth: cols.reduce((s, c) => s + c.w, 0),
     head,
-    body: curso.students.map((s, i) => [i + 1, s.name, ...Array(cols.length - 2).fill('')]),
+    body: curso.students.map((s, i) => {
+      const fila = [i + 1, s.name, ...Array(cols.length - 2).fill('')]
+      const a = asistenciaDe(marcasCurso, s, curso, fechasHoja)
+      // Las marcas ya pasadas por la app se imprimen; lo que falte queda en
+      // blanco para llenarlo a mano, como siempre.
+      a.marcas.forEach((m, k) => { fila[2 + k] = m })
+      const base = 2 + fechasHoja.length
+      if (a.clases) {
+        fila[base] = a.L || ''
+        fila[base + 1] = a.F || ''
+        fila[base + 2] = a.R || ''
+        fila[base + 3] = a.A || ''
+        if (a.nota !== null) fila[inicioEval] = a.nota
+      }
+      return fila
+    }),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
     styles: { fontSize: fuente, cellPadding: 0.5, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto, valign: 'middle', halign: 'center', minCellHeight: altoFila, overflow: 'ellipsize' },
@@ -312,7 +351,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config }) {
 }
 
 /** Asistencia de un mes, cuando las fechas no caben en la hoja de registro. */
-function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato }) {
+function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato, marcasCurso }) {
   const porMes = new Map()
   fechas.forEach((f) => {
     const m = desdeISO(f).getMonth()
@@ -329,7 +368,10 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
       margin: { left: M, right: M, top: M + 13, bottom: 9 },
       theme: 'grid',
       head: [['N°', 'APELLIDOS Y NOMBRES', ...lista.map((f) => `${ddmm(f).slice(0, 2)}\n${DIAS[desdeISO(f).getDay()]}`), 'A', 'F', 'L', 'R']],
-      body: curso.students.map((s, i) => [i + 1, s.name, ...Array(lista.length + 4).fill('')]),
+      body: curso.students.map((s, i) => {
+        const a = asistenciaDe(marcasCurso, s, curso, lista)
+        return [i + 1, s.name, ...a.marcas, a.A || '', a.F || '', a.L || '', a.R || '']
+      }),
       showHead: 'everyPage',
       styles: { fontSize: 6, cellPadding: 0.5, halign: 'center', lineColor: COLOR.linea, lineWidth: 0.1, minCellHeight: 4, overflow: 'ellipsize' },
       headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold' },
@@ -515,7 +557,7 @@ function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opci
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, centralizador, horario }
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, opciones = {} }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, opciones = {} }) {
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
   const grupos = [...selectedGroups].sort(
@@ -539,8 +581,9 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       const fechas = calendarMap[curso.id]?.[periodo.id] ?? []
       const plan = planes?.[curso.id]?.[periodo.id] ?? null
       doc.addPage(hoja.format, 'landscape')
-      const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config })
-      if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format })
+      const marcasCurso = marcas?.[curso.id] ?? null
+      const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso })
+      if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
       if (opciones.avance && plan) {
         doc.addPage(hoja.format, 'landscape')
         paginaAvance(doc, { curso, periodo, plan, config })

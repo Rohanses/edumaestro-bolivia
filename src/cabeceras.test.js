@@ -66,3 +66,19 @@ describe('la CSP acompaña al código', () => {
     })
   }
 })
+
+describe('los permisos del navegador', () => {
+  for (const archivo of ['public/.htaccess', 'vercel.json']) {
+    it(`${archivo} deja usar la cámara sólo en este sitio, y nada más`, () => {
+      const texto = readFileSync(archivo, 'utf8')
+      // En .htaccess la política va en la misma línea; en vercel.json, en el
+      // "value" de la línea siguiente. Basta con buscar la política entera.
+      const politica = texto.match(/camera=\([^)]*\)[^"\n]*/)?.[0] ?? ''
+      // La cámara pasa lista con el QR de la credencial (2026-09-22). Micrófono y
+      // ubicación siguen apagados: la app no los usa y un permiso de más se cuela.
+      expect(politica, archivo).toContain('camera=(self)')
+      expect(politica, archivo).toContain('microphone=()')
+      expect(politica, archivo).toContain('geolocation=()')
+    })
+  }
+})
