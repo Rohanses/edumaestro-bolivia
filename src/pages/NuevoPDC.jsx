@@ -51,6 +51,7 @@ import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
+import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { EVENTO_FALTA_ARMAR, pdcSinArmar } from '../lib/editorPlan.js'
@@ -220,6 +221,10 @@ export default function NuevoPDC() {
   // Id del PDC ya guardado para este borrador. Evita re-contar el cupo free al
   // guardar/descargar el MISMO PDC más de una vez (se cuenta una sola vez).
   const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+  // El PDC a medias vive en la cuenta del maestro, gratis: así lo sigue desde
+  // el celular o la computadora. Sólo entra al historial —y cobra— al descargar.
+  const [borradorId, setBorradorId] = useState(borradorInicial?.borradorId ?? null)
+  const [guardandoBorrador, setGuardandoBorrador] = useState(false)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
   const [numPdcTocado, setNumPdcTocado] = useState(false)
 
@@ -235,11 +240,11 @@ export default function NuevoPDC() {
     const t = setTimeout(() => {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ datos, pdc, pdcGuardadoId, ts: Date.now() }),
+        JSON.stringify({ datos, pdc, pdcGuardadoId, borradorId, ts: Date.now() }),
       )
     }, 1000)
     return () => clearTimeout(t)
-  }, [datos, pdc, pdcGuardadoId])
+  }, [datos, pdc, pdcGuardadoId, borradorId])
 
   // Prellenar desde el perfil (solo campos vacíos, sin pisar lo editado).
   // Patrón oficial "ajustar estado cuando cambia una prop" durante el render:
@@ -406,6 +411,11 @@ export default function NuevoPDC() {
     })
     if (!ok) return
     localStorage.removeItem(STORAGE_KEY)
+    // El PDC ya está en el historial: el borrador de la cuenta sobra.
+    if (borradorId) {
+      borrarBorrador(borradorId).catch(() => {})
+      setBorradorId(null)
+    }
     setDatos(DATOS_INICIALES)
     setPdc(PDC_INICIAL)
     setAreaActiva(0)
@@ -684,9 +694,9 @@ export default function NuevoPDC() {
   }
 
   /**
-   * La puerta antes de gastar. Descargar y guardar cobran lo mismo y hasta
-   * ahora ninguno preguntaba: el maestro tocaba el botón y se enteraba del
-   * cobro después.
+   * La puerta antes de gastar. Desde 2026-09-23 sólo cobra DESCARGAR: guardar
+   * es gratis (el PDC queda como borrador en la cuenta). Antes cobraban los dos
+   * y 238 maestros pagaron por un PDC que nunca llegaron a llevarse.
    *
    * El costo NO es fijo, va por materias. Por eso el mensaje dice el número
    * real: si promete 1 crédito y la base descuenta 3, el maestro siente que le
@@ -864,28 +874,59 @@ export default function NuevoPDC() {
     window.scrollTo({ top: 0 })
   }
 
+  /**
+   * Guarda el PDC a medias en la cuenta. GRATIS.
+   *
+   * POR QUÉ. De 425 maestros que guardaban en 60 días, sólo 187 se llevaban el
+   * Word: 238 creían haber terminado al guardar, y el crédito ya se les había
+   * cobrado. Ahora guardar no cobra nada y el crédito se cobra al descargar.
+   */
+  const guardarEnMiCuenta = async ({ avisar = true } = {}) => {
+    if (!profile?.id) return null
+    // Si ya está en el historial (o sea, ya se descargó y se pagó), el borrador
+    // no tiene sentido: ese PDC se actualiza en su propia fila.
+    if (pdcGuardadoId) {
+      if (avisar) toast('Este PDC ya está en tu historial: se guardan tus correcciones.', 'info')
+      return pdcGuardadoId
+    }
+    const payload = { datos, pdc, formato: formatoSalida, orientacion, ts: Date.now() }
+    const id = await guardarBorrador({ id: borradorId, userId: profile.id, payload })
+    if (id !== borradorId) setBorradorId(id)
+    return id
+  }
+
+  // Sube el borrador solo, unos segundos después de cada cambio, mientras el
+  // maestro trabaja. Sin botones: lo que hace en el celular sigue en la PC.
+  const firmaBorrador =
+    paso === 2 && profile?.id && !pdcGuardadoId && pdc.areas?.length
+      ? JSON.stringify({ datos, pdc })
+      : ''
+  useEffect(() => {
+    if (!firmaBorrador) return undefined
+    const id = setTimeout(() => {
+      setGuardandoBorrador(true)
+      guardarEnMiCuenta({ avisar: false })
+        .catch(() => {
+          /* sin red: queda el borrador local y se reintenta al siguiente cambio */
+        })
+        .finally(() => setGuardandoBorrador(false))
+    }, 5000)
+    return () => clearTimeout(id)
+    // `guardarEnMiCuenta` se rehace en cada render; la firma es lo que decide.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firmaBorrador])
+
   const onGuardar = async () => {
-    if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
-      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para guardar.', 'error')
-      return
-    }
     if (!validarAreasCompletas()) return
-    // Guardar cobra exactamente igual que descargar: si sólo avisara uno de los
-    // dos, el maestro se llevaría la sorpresa por el otro camino.
-    if (!(await confirmarAntesDeGastar({ accion: 'guardar' }))) {
-      track('cobro_cancelado', { accion: 'guardar', nivel: datos.nivel })
-      return
-    }
     setGuardando(true)
     setError('')
     try {
-      const eraNuevo = !pdcGuardadoId
-      await guardarOActualizar()
-      localStorage.removeItem(STORAGE_KEY)
-      toast(eraNuevo ? '✅ PDC guardado en tu historial' : '✅ Historial actualizado')
+      await guardarEnMiCuenta({ avisar: false })
+      toast('Guardado. Puedes seguirlo desde tu celular o tu computadora.', 'exito')
+      track('pdc_borrador_guardado', { nivel: datos.nivel })
       navigate('/historial')
     } catch (e) {
-      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${e.message}`)
+      setError(`No se pudo guardar: ${e.message}`)
     } finally {
       setGuardando(false)
     }
@@ -1336,6 +1377,17 @@ export default function NuevoPDC() {
               Descargar ya guarda y cobra lo mismo, así que es el botón principal;
               guardar sin descargar queda como enlace. */}
           <div className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-3 space-y-2">
+            {/* Que se vea que su trabajo está a salvo: guardar dejó de ser un
+                botón y sin esto el maestro no sabe si quedó algo. */}
+            {profile && !pdcGuardadoId ? (
+              <p className="text-center text-[11px] text-slate-400">
+                {guardandoBorrador
+                  ? 'Guardando en tu cuenta…'
+                  : borradorId
+                    ? 'Guardado en tu cuenta: puedes seguir desde tu celular o tu computadora.'
+                    : 'Se guarda solo mientras trabajas.'}
+              </p>
+            ) : null}
             {profile && !ilimitado && (
               <p className="text-center text-[11px] text-slate-500">
                 {pdcGuardadoId
@@ -1373,7 +1425,7 @@ export default function NuevoPDC() {
                 onClick={onDescargarDesdePrevia}
                 data-tour="descargar"
               >
-                <Icono nombre="descargar" /> Descargar Word
+                <Icono nombre="descargar" /> Descargar mi PDC
               </Button>
               <Button
                 variant="secondary"
@@ -1405,7 +1457,7 @@ export default function NuevoPDC() {
                 disabled={guardando}
                 className="text-slate-500 hover:text-primary disabled:opacity-50"
               >
-                {guardando ? 'Guardando…' : 'Sólo guardar en historial'}
+                {guardando ? 'Guardando…' : 'Guardar y seguir después'}
               </button>
             </div>
           </div>

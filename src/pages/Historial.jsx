@@ -6,6 +6,8 @@ import { track } from '../lib/analytics.js'
 import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
 import { agruparPDCs, areasDePDC, masReciente, nombreTrimestre } from '../lib/misPDC.js'
+import { borrarBorrador, listarBorradores } from '../lib/pdcBorradoresQueries.js'
+import { restaurarBorradorDeCuenta } from '../lib/borradorNuevoPDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 import { compartirPDCPorWhatsApp } from '../lib/compartirWhatsApp.js'
 import EvaluacionModal from '../components/EvaluacionModal.jsx'
@@ -56,7 +58,7 @@ export default function Historial() {
   const { user } = useAuth()
   const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
   const navigate = useNavigate()
-  const { toast } = useToast()
+  const { toast, confirmar } = useToast()
   const abrirSiguientePDC = useAbrirSiguientePDC()
   const [busqueda, setBusqueda] = useState('')
   // Qué PDC tiene sus acciones abiertas y qué trimestres están desplegados.
@@ -179,6 +181,35 @@ export default function Historial() {
   useEffect(() => {
     fetchPDCs({ userId: user?.id })
   }, [fetchPDCs, user?.id])
+
+  // Los PDC sin terminar viven aparte (no cuestan créditos hasta descargarlos) y
+  // se muestran arriba: son en los que el maestro estaba trabajando.
+  const [borradores, setBorradores] = useState([])
+  useEffect(() => {
+    if (!user?.id) return
+    listarBorradores()
+      .then(setBorradores)
+      .catch(() => {
+        /* sin red: sólo se ven los PDC terminados */
+      })
+  }, [user?.id])
+
+  const seguirBorrador = (b) => {
+    restaurarBorradorDeCuenta({ id: b.id, payload: b.payload })
+    navigate('/nuevo-pdc')
+  }
+
+  const descartarBorrador = async (b) => {
+    const ok = await confirmar({
+      titulo: 'Descartar este PDC',
+      mensaje: '¿Borrar el PDC sin terminar? No se puede deshacer.',
+      textoConfirmar: 'Descartar',
+      peligro: true,
+    })
+    if (!ok) return
+    await borrarBorrador(b.id).catch(() => {})
+    setBorradores((lista) => lista.filter((x) => x.id !== b.id))
+  }
 
   // En la lista no cabe el nombre de seis áreas, así que se muestra la primera
   // y un contador; el detalle completo va en el tooltip.
@@ -338,6 +369,55 @@ export default function Historial() {
           <strong className="font-semibold">Sin conexión.</strong> Estos son los PDC guardados en
           este equipo{guardadoEn ? ` el ${guardadoEn}` : ''}. Puedes descargarlos en Word; si
           creaste alguno desde otro equipo, aparecerá cuando vuelva la señal.
+        </Card>
+      )}
+
+      {/* Sin terminar: gratis hasta que se descargan, y siguen desde cualquier
+          equipo. Antes se cobraba al guardar y 238 maestros pagaron por un PDC
+          que nunca se llevaron. */}
+      {borradores.length > 0 && (
+        <Card className="p-4">
+          <h2 className="text-sm font-semibold text-slate-700">Sin terminar</h2>
+          <p className="mb-2 text-xs text-slate-500">
+            Los tienes guardados en tu cuenta y no gastaron créditos. Sigue donde los dejaste.
+          </p>
+          <ul className="divide-y divide-border">
+            {borradores.map((b) => {
+              const d = b.payload?.datos ?? {}
+              const areas = (b.payload?.pdc?.areas ?? []).map((a) => a.area).filter(Boolean)
+              return (
+                <li key={b.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+                  <span className="min-w-0 flex-1">
+                    <span className="font-medium text-slate-800">
+                      {areas[0] ?? 'PDC'}
+                      {areas.length > 1 ? ` +${areas.length - 1}` : ''}
+                    </span>
+                    <span className="block text-xs text-slate-500">
+                      {[d.nivel, d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
+                        d.trimestre && `${nombreTrimestre(d.trimestre)}`,
+                        d.num_pdc && `PDC ${d.num_pdc}`]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => seguirBorrador(b)}
+                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark"
+                  >
+                    Seguir
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => descartarBorrador(b)}
+                    className="rounded-lg border border-border px-2.5 py-1.5 text-xs text-slate-500 hover:border-danger hover:text-danger"
+                  >
+                    Descartar
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         </Card>
       )}
 
