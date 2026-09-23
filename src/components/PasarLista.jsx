@@ -11,6 +11,8 @@ import {
   ponerMarca,
 } from '../lib/asistenciaCuaderno.js'
 import { useCarga } from '../hooks/useCarga.js'
+import EvaluarClase from './EvaluarClase.jsx'
+import { clasesDelPeriodo } from '../lib/clasesDelMes.js'
 
 /**
  * Pasar lista de una clase: con la cámara (QR de la credencial) o con el dedo.
@@ -31,6 +33,11 @@ export default function PasarLista({
   marcas = {},
   onMarcas,
   sugerencia,
+  planes = {},
+  periodos = [],
+  area = '',
+  notas = {},
+  onNotas,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(sugerencia?.grupo?.id ?? cursos[0]?.id ?? '')
@@ -43,6 +50,21 @@ export default function PasarLista({
   const [fecha, setFecha] = useState(porDefecto)
   const [camara, setCamara] = useState(false)
   const [ultimo, setUltimo] = useState('')
+  // Dos cosas se hacen en la misma clase: pasar lista y evaluar lo del día.
+  const [vista, setVista] = useState('asistencia')
+
+  // La ficha de esta clase (tema y qué se evalúa) sale del PDC del periodo al
+  // que pertenece la fecha elegida.
+  const claseDeHoy = (() => {
+    for (const p of periodos) {
+      const suyas = p.fechas ?? []
+      if (!suyas.includes(fecha)) continue
+      const plan = planes?.[curso?.id]?.[p.id]
+      if (!plan) return null
+      return clasesDelPeriodo({ plan, fechas: suyas, curso, area }).find((c) => c.fecha === fecha) ?? null
+    }
+    return null
+  })()
 
   // Los códigos del QR de este curso (un resumen por estudiante).
   const { data: codigos } = useCarga(curso ? `codigos:${curso.id}:${curso.students?.length ?? 0}` : null, () =>
@@ -110,6 +132,29 @@ export default function PasarLista({
           </label>
         </div>
 
+        <div className="flex gap-1.5">
+          {[
+            ['asistencia', 'Pasar lista'],
+            ['evaluar', 'Evaluar la clase'],
+          ].map(([id, texto]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={vista === id}
+              onClick={() => setVista(id)}
+              className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold ${
+                vista === id ? 'bg-primary text-white' : 'border border-border bg-card text-slate-600'
+              }`}
+            >
+              {texto}
+            </button>
+          ))}
+        </div>
+
+        {vista === 'evaluar' ? (
+          <EvaluarClase curso={curso} fecha={fecha} clase={claseDeHoy} notas={notas} onNotas={onNotas} />
+        ) : (
+        <>
         {sugerencia?.grupo?.id === curso.id && sugerencia.estado === 'en-curso' ? (
           <p className="rounded-lg bg-success/10 px-3 py-1.5 text-xs text-success">
             Según tu horario, ahora mismo te toca este curso.
@@ -183,6 +228,8 @@ export default function PasarLista({
           A asistió · R retraso · L licencia · F falta. La nota de asistencia del SER se calcula sola: la licencia no
           descuenta y 3 retrasos cuentan como una falta.
         </p>
+        </>
+        )}
       </div>
     </Modal>
   )

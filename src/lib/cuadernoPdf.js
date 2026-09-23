@@ -4,6 +4,7 @@ import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, puntajeAsistencia } from
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { clasesDelPeriodo, rotuloDeClase } from './clasesDelMes.js'
 import { comoSeMarca } from './productosEvaluables.js'
+import { textoDeMarca } from './notasDeClase.js'
 import { desdeISO } from './calendarioEscolar.js'
 import { avisoCarga, bloquesDeCurso, nombreDia, periodosSemana, rejillaHorario } from './horarioCuaderno.js'
 
@@ -411,7 +412,7 @@ function paginaFiliacion(doc, { curso, config }) {
  * clase; después vacía los datos en la app o la archiva. Las tres casillas son
  * Hacer, Saber y Ser: la nota deja de salir sólo de los ejercicios.
  */
-function paginaClase(doc, { curso, clase, config, periodo }) {
+function paginaClase(doc, { curso, clase, config, periodo, notasCurso }) {
   const alto = doc.internal.pageSize.getHeight()
   const ancho = doc.internal.pageSize.getWidth()
   const y0 = bandaTitulo(
@@ -473,7 +474,11 @@ function paginaClase(doc, { curso, clase, config, periodo }) {
         'OBSERVACIÓN',
       ],
     ],
-    body: curso.students.map((s, i) => [i + 1, s.name, ...productos.map(() => ''), '']),
+    // Lo que ya se marcó en la app sale impreso; lo demás, en blanco para el lápiz.
+    body: curso.students.map((s, i) => {
+      const suyas = notasCurso?.[clase.fecha]?.[claveEstudiante(s, curso)] ?? {}
+      return [i + 1, s.name, ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
+    }),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
     styles: { fontSize: fuenteLista, cellPadding: 0.4, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto, minCellHeight: altoFila, valign: 'middle', overflow: 'ellipsize' },
@@ -643,7 +648,7 @@ function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opci
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, opciones = {} }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, opciones = {} }) {
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
   const grupos = [...selectedGroups].sort(
@@ -678,7 +683,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       if (opciones.clases && plan && fechas.length) {
         for (const clase of clasesDelPeriodo({ plan, fechas, curso, area: config.area })) {
           doc.addPage(hoja.format, 'landscape')
-          paginaClase(doc, { curso, clase, config, periodo })
+          paginaClase(doc, { curso, clase, config, periodo, notasCurso: notas?.[curso.id] ?? null })
         }
       }
     }

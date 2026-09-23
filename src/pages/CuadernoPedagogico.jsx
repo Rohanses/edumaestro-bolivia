@@ -1057,6 +1057,8 @@ function CuadernoEditor({ userId }) {
   // maestro cambió a mano: "curso|periodo|N°" → id del PDC, o "" para ninguno.
   // Las asistencias pasadas con el QR o con el dedo: { curso: { fecha: { estudiante: 'A' } } }.
   const [marcas, setMarcas] = useState(guardado?.marcas ?? {});
+  // Lo evaluado en cada clase: { curso: { fecha: { estudiante: { producto: valor } } } }.
+  const [notas, setNotas] = useState(guardado?.notas ?? {});
   const [listaAbierta, setListaAbierta] = useState(false);
   // Qué paso está abierto. `null` = todavía no lo eligió y manda el primero
   // que esté sin terminar: al volver, el maestro cae donde se quedó.
@@ -1135,6 +1137,7 @@ function CuadernoEditor({ userId }) {
         usarPDC,
         eleccionesPDC,
         marcas,
+        notas,
       });
     } else {
       localStorage.removeItem(storageKey);
@@ -1151,6 +1154,7 @@ function CuadernoEditor({ userId }) {
     usarPDC,
     eleccionesPDC,
     marcas,
+    notas,
   ]);
 
   const periods = useMemo(() => getPeriods(config.sistema), [config.sistema]);
@@ -1311,6 +1315,39 @@ function CuadernoEditor({ userId }) {
       ),
     [selectedGroups, periodosCuaderno, calendarMap],
   );
+  // Para «Evaluar la clase»: los periodos con sus fechas y el plan de cada curso.
+  const periodosConFechas = useMemo(
+    () =>
+      periodosCuaderno.map((period) => ({
+        ...period,
+        fechas: [...new Set(selectedGroups.flatMap((g) => calendarMap[g.id]?.[period.id] ?? []))].sort(),
+      })),
+    [periodosCuaderno, selectedGroups, calendarMap],
+  );
+  const planesParaPasarLista = useMemo(
+    () =>
+      Object.fromEntries(
+        selectedGroups.map((group) => [
+          group.id,
+          Object.fromEntries(
+            periodosCuaderno.map((period) => [
+              period.id,
+              planDelTrimestre({
+                pdcs,
+                curso: group,
+                periodoId: period.id,
+                rango: rangos[period.id],
+                fechas: calendarMap[group.id]?.[period.id] ?? [],
+                area: config.area,
+                elegidos: planes[group.id]?.[period.id]?.elegidos,
+              }),
+            ]),
+          ),
+        ]),
+      ),
+    [selectedGroups, periodosCuaderno, pdcs, rangos, calendarMap, config.area, planes],
+  );
+
   const totalPasadas = selectedGroups.reduce(
     (suma, group) => suma + fechasPasadas(marcas, group.id, fechasPorCurso[group.id] ?? []).length,
     0,
@@ -1386,8 +1423,9 @@ function CuadernoEditor({ userId }) {
         usarPDC,
         eleccionesPDC,
         marcas,
+        notas,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -1753,6 +1791,7 @@ function CuadernoEditor({ userId }) {
     setManualDates({});
     setCalendarMode("automatico");
     setMarcas({});
+    setNotas({});
     setCuadernoPagado(false);
     setYaExporto(false);
     setMessage("");
@@ -1833,6 +1872,7 @@ function CuadernoEditor({ userId }) {
         horasPorCurso,
         cargaOficial,
         marcas,
+        notas,
         opciones: {
           hoja: config.hoja,
           horario: config.conHorario,
@@ -2853,6 +2893,11 @@ function CuadernoEditor({ userId }) {
           marcas={marcas}
           onMarcas={setMarcas}
           sugerencia={sugerenciaClase}
+          planes={planesParaPasarLista}
+          periodos={periodosConFechas}
+          area={config.area}
+          notas={notas}
+          onNotas={setNotas}
         />
       ) : null}
     </div>

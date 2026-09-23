@@ -1,0 +1,219 @@
+import { useState } from 'react'
+import CameraQR from './seguimiento/CameraQR.jsx'
+import { useToast } from './ui/Toast.jsx'
+import { useCarga } from '../hooks/useCarga.js'
+import { claveEstudiante, codigosDelCurso, leerQR } from '../lib/asistenciaCuaderno.js'
+import { completarClase, ponerNota, puntajePorDimension } from '../lib/notasDeClase.js'
+import { comoSeMarca } from '../lib/productosEvaluables.js'
+
+/**
+ * Marcar lo que se evalúa en una clase, rápido.
+ *
+ * POR QUÉ ASÍ. Son tres cosas por 37 estudiantes en 80 minutos de cancha. Nadie
+ * marca 111 casillas una por una, así que:
+ *   · se marca POR EXCEPCIÓN: «todos cumplieron» y después los pocos que no;
+ *   · el conteo va con un número y un «+», no con diez casillas;
+ *   · se evalúa UNA cosa a la vez, para no buscar al estudiante tres veces;
+ *   · y con la credencial: escaneas y marcas sólo a ése.
+ *
+ * Lo marcado vive en el cuaderno del maestro (y en su cuenta, si la tiene
+ * encendida) y se imprime en la hoja de la clase.
+ */
+export default function EvaluarClase({ curso, fecha, clase, notas, onNotas }) {
+  const { toast } = useToast()
+  const productos = (clase?.productos ?? []).filter(Boolean)
+  const [cual, setCual] = useState(0)
+  const [camara, setCamara] = useState(false)
+  const [ultimo, setUltimo] = useState('')
+  const producto = productos[cual]
+
+  const { data: codigos } = useCarga(
+    curso && camara ? `codigos:${curso.id}:${curso.students?.length ?? 0}` : null,
+    () => codigosDelCurso(curso),
+  )
+
+  if (!producto) {
+    return (
+      <p className="rounded-xl border border-border bg-card p-4 text-sm text-slate-600">
+        Esta clase todavía no tiene qué evaluar: conecta tus PDC en el paso 3 y vuelve.
+      </p>
+    )
+  }
+
+  const delDia = notas?.[curso.id]?.[fecha] ?? {}
+  const marcados = curso.students.filter((s) => delDia[claveEstudiante(s, curso)]?.[producto.id] !== undefined).length
+
+  const marcar = (estudiante, valor) =>
+    onNotas(
+      ponerNota(notas, {
+        cursoId: curso.id,
+        fecha,
+        clave: claveEstudiante(estudiante, curso),
+        productoId: producto.id,
+        valor,
+      }),
+    )
+
+  const todos = () => {
+    onNotas(
+      completarClase(notas, {
+        cursoId: curso.id,
+        fecha,
+        curso,
+        producto,
+        claveDe: (e) => claveEstudiante(e, curso),
+      }),
+    )
+    toast('Listo: los que faltaban quedaron con lo esperado. Ahora marca sólo las excepciones.', 'info')
+  }
+
+  const alEscanear = async (texto) => {
+    const clave = leerQR(texto, codigos ?? {})
+    const estudiante = curso.students.find((s) => claveEstudiante(s, curso) === clave)
+    setUltimo(estudiante?.name ?? '')
+    return `${estudiante?.name}: márcalo abajo, está resaltado.`
+  }
+
+  // Botones de marcar según cómo se mide el producto.
+  const opciones =
+    producto.medicion === 'cotejo'
+      ? [
+          { valor: 'S', etiqueta: 'Sí' },
+          { valor: 'P', etiqueta: 'En proceso' },
+          { valor: 'N', etiqueta: 'No' },
+        ]
+      : producto.medicion === 'niveles'
+        ? [
+            { valor: '1', etiqueta: '1' },
+            { valor: '2', etiqueta: '2' },
+            { valor: '3', etiqueta: '3' },
+          ]
+        : null
+
+  return (
+    <div className="space-y-3">
+      {/* Qué se evalúa: una cosa a la vez */}
+      <div className="flex flex-wrap gap-1.5">
+        {productos.map((p, i) => (
+          <button
+            key={p.id}
+            type="button"
+            aria-pressed={i === cual}
+            onClick={() => setCual(i)}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+              i === cual ? 'bg-primary text-white' : 'border border-border bg-card text-slate-600'
+            }`}
+          >
+            {p.dimension.toUpperCase()} · {p.titulo}
+          </button>
+        ))}
+      </div>
+
+      <div className="rounded-xl border border-accent/40 bg-accent-soft/60 p-3">
+        <p className="text-sm font-semibold text-slate-800">{producto.titulo}</p>
+        <p className="text-xs text-slate-600">{producto.consigna}</p>
+        <p className="mt-1 text-xs text-slate-500">
+          Se marca: {comoSeMarca(producto)} · {marcados} de {curso.students.length} marcados
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={todos}
+            className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+          >
+            {producto.medicion === 'conteo' ? `Todos lograron ${producto.meta}` : 'Todos cumplieron'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCamara((v) => !v)}
+            className="rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary"
+          >
+            {camara ? 'Cerrar la cámara' : 'Buscar con la credencial'}
+          </button>
+        </div>
+      </div>
+
+      {camara ? (
+        <div className="rounded-xl border border-border p-2">
+          <CameraQR onScan={alEscanear} onClose={() => setCamara(false)} />
+        </div>
+      ) : null}
+
+      <div className="max-h-96 overflow-y-auto rounded-xl border border-border">
+        {curso.students.map((estudiante, i) => {
+          const clave = claveEstudiante(estudiante, curso)
+          const valor = delDia[clave]?.[producto.id]
+          const resaltado = ultimo && estudiante.name === ultimo
+          const total = puntajePorDimension({ notas, cursoId: curso.id, clave, clases: [clase] })
+          return (
+            <div
+              key={clave}
+              className={`flex flex-wrap items-center gap-2 border-b border-border px-2 py-2 text-sm last:border-0 ${
+                resaltado ? 'bg-accent-soft' : valor !== undefined ? 'bg-slate-50' : ''
+              }`}
+            >
+              <span className="w-6 shrink-0 text-xs text-slate-400">{i + 1}</span>
+              <span className="min-w-0 flex-1 truncate">{estudiante.name}</span>
+
+              {producto.medicion === 'conteo' ? (
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label={`Quitar uno a ${estudiante.name}`}
+                    onClick={() => marcar(estudiante, String(Math.max(0, (Number(valor) || 0) - 1)))}
+                    className="h-9 w-9 rounded-lg border border-border text-lg font-bold text-slate-500 hover:border-primary hover:text-primary"
+                  >
+                    −
+                  </button>
+                  <input
+                    inputMode="numeric"
+                    value={valor ?? ''}
+                    onChange={(event) => marcar(estudiante, event.target.value.replace(/\D/g, ''))}
+                    placeholder="—"
+                    aria-label={`Cuántas logró ${estudiante.name}`}
+                    className="h-9 w-12 rounded-lg border border-border bg-card text-center text-sm"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Sumar uno a ${estudiante.name}`}
+                    onClick={() =>
+                      marcar(estudiante, String(Math.min(producto.meta, (Number(valor) || 0) + 1)))
+                    }
+                    className="h-9 w-9 rounded-lg border border-border text-lg font-bold text-slate-500 hover:border-primary hover:text-primary"
+                  >
+                    +
+                  </button>
+                </div>
+              ) : (
+                <div className="flex shrink-0 gap-1">
+                  {opciones.map((o) => (
+                    <button
+                      key={o.valor}
+                      type="button"
+                      aria-pressed={valor === o.valor}
+                      onClick={() => marcar(estudiante, valor === o.valor ? '' : o.valor)}
+                      className={`h-9 rounded-lg border px-2.5 text-xs font-semibold ${
+                        valor === o.valor
+                          ? 'border-primary bg-primary text-white'
+                          : 'border-border text-slate-500 hover:border-primary hover:text-primary'
+                      }`}
+                    >
+                      {o.etiqueta}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <span className="w-full text-[11px] text-slate-400 sm:w-auto">
+                {['ser', 'saber', 'hacer']
+                  .filter((d) => total[d] !== null)
+                  .map((d) => `${d} ${total[d]}`)
+                  .join(' · ')}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
