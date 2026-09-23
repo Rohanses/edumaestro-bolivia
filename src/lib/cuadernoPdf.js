@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS } from './cuadernoPDC.js'
 import { desdeISO } from './calendarioEscolar.js'
+import { avisoCarga, bloquesDeCurso, nombreDia, periodosSemana, rejillaHorario } from './horarioCuaderno.js'
 
 /**
  * El PDF del cuaderno pedagógico, con el formato de los registros reales.
@@ -404,6 +405,62 @@ function paginaCentralizador(doc, { curso, periods, config }) {
   })
 }
 
+/**
+ * La hoja de horario. La pide el Art. 6 de la RM 0001/2026 junto con la
+ * filiación, la asistencia y los centralizadores. Sólo se imprime si el maestro
+ * escribió alguna hora: una rejilla vacía no le sirve a nadie.
+ */
+function paginaHorario(doc, { config, grupos, diasPorCurso, horasPorCurso, cargaOficial }) {
+  const porCurso = grupos.map((g) => ({
+    label: cursoCorto(g),
+    curso: g,
+    bloques: bloquesDeCurso({ dias: diasPorCurso?.[g.id] ?? [], horas: horasPorCurso?.[g.id] ?? {}, turno: g.shift }),
+  }))
+  const rejilla = rejillaHorario(porCurso)
+  if (rejilla.vacia) return false
+
+  const y0 = bandaTitulo(
+    doc,
+    'HORARIO DE CLASES',
+    `${config.institucion || ''} · ${config.area || ''} · Gestión ${config.gestion} · Hora pedagógica de 40 minutos (35 en el turno noche)`,
+  )
+  autoTable(doc, {
+    startY: y0,
+    margin: { left: M, right: M },
+    theme: 'grid',
+    head: [['Hora', ...rejilla.dias.map(nombreDia)]],
+    body: rejilla.filas.map((f) => [`${f.inicio} a ${f.fin}`, ...rejilla.dias.map((d) => f.porDia[d] || '')]),
+    styles: { fontSize: 9, cellPadding: 1.6, halign: 'center', valign: 'middle', lineColor: COLOR.linea, lineWidth: 0.1, minCellHeight: 9 },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold' },
+    columnStyles: { 0: { cellWidth: 34, fontStyle: 'bold', fillColor: COLOR.raya } },
+  })
+
+  // Debajo, la carga semanal de cada curso frente a la oficial del área.
+  autoTable(doc, {
+    startY: doc.lastAutoTable.finalY + 6,
+    margin: { left: M, right: M },
+    theme: 'grid',
+    head: [['Curso', 'Turno', 'Días', 'Periodos por semana', 'Carga horaria oficial', 'Observación']],
+    body: porCurso.map(({ label, curso, bloques }) => {
+      const periodos = periodosSemana(bloques)
+      const oficial = cargaOficial?.(curso) ?? null
+      const aviso = avisoCarga({ periodos, oficial })
+      return [
+        label,
+        curso.shift,
+        bloques.map((b) => `${nombreDia(b.dia).slice(0, 3)}${b.inicio ? ` ${b.inicio}` : ''}`).join(' · '),
+        periodos || '',
+        oficial ?? '',
+        aviso ? `${aviso.faltan ? 'Faltan' : 'Sobran'} ${Math.abs(aviso.diferencia)}` : '',
+      ]
+    }),
+    styles: { fontSize: 8.5, cellPadding: 1.2, halign: 'center', lineColor: COLOR.linea, lineWidth: 0.1 },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold' },
+    columnStyles: { 0: { halign: 'left' }, 2: { halign: 'left' }, 5: { textColor: COLOR.suave } },
+  })
+  return true
+}
+
 function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones }) {
   const ancho = doc.internal.pageSize.getWidth()
   doc.setFillColor(...COLOR.titulo)
@@ -456,15 +513,22 @@ function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opci
 
 /**
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
- * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, centralizador }
+ * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, centralizador, horario }
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, opciones = {} }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, opciones = {} }) {
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
   const grupos = [...selectedGroups].sort(
     (a, b) => RANGO_NIVEL(a.level) - RANGO_NIVEL(b.level) || Number(a.grade) - Number(b.grade) || String(a.parallel).localeCompare(String(b.parallel)),
   )
   portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones })
+  if (opciones.horario !== false) {
+    doc.addPage(hoja.format, 'landscape')
+    // Sin horas escritas no hay hoja: se descarta la página en blanco.
+    if (!paginaHorario(doc, { config, grupos, diasPorCurso, horasPorCurso, cargaOficial })) {
+      doc.deletePage(doc.getNumberOfPages())
+    }
+  }
 
   for (const curso of grupos) {
     if (opciones.filiacion) {
