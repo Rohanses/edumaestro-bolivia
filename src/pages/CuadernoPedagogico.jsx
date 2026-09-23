@@ -48,6 +48,16 @@ import {
 import PasarLista from "../components/PasarLista.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import {
+  descripcionRespaldo,
+  desempaquetarCuaderno,
+  empaquetarCuaderno,
+} from "../lib/cuadernoPaquete.js";
+import {
+  borrarRespaldoCuaderno,
+  guardarRespaldoCuaderno,
+  leerRespaldoCuaderno,
+} from "../lib/cuadernoRespaldoQueries.js";
+import {
   avisoCarga,
   bloquesDeCurso,
   nombreDia,
@@ -115,6 +125,9 @@ const INITIAL_CONFIG = {
 // se guarde: no son de los estudiantes y cambian una vez por gestión.
 const DATOS_UE = ["distrito", "institucion", "codigo", "director", "maestro"];
 const UE_PREFIX = "cuaderno_datos_ue_v1:";
+// Quién encendió el guardado en su cuenta. Se recuerda por maestro y equipo:
+// el interruptor es suyo, no una configuración de la app.
+const SYNC_PREFIX = "cuaderno_en_mi_cuenta_v1:";
 
 const XLSX_COLORS = {
   navy: "1F4E78",
@@ -1023,6 +1036,11 @@ function CuadernoEditor({ userId }) {
   // Las asistencias pasadas con el QR o con el dedo: { curso: { fecha: { estudiante: 'A' } } }.
   const [marcas, setMarcas] = useState(guardado?.marcas ?? {});
   const [listaAbierta, setListaAbierta] = useState(false);
+  // Guardar el cuaderno en la cuenta (apagado por defecto: son datos de menores).
+  const syncKey = userId ? SYNC_PREFIX + userId : null;
+  const [enMiCuenta, setEnMiCuenta] = useState(() => (syncKey ? localStorage.getItem(syncKey) === "1" : false));
+  const [respaldoNube, setRespaldoNube] = useState(null); // { resumen, actualizado_en }
+  const [sincronizando, setSincronizando] = useState(false);
   const [usarPDC, setUsarPDC] = useState(guardado?.usarPDC ?? true);
   const [eleccionesPDC, setEleccionesPDC] = useState(guardado?.eleccionesPDC ?? {});
   const [sinClaseDesde, setSinClaseDesde] = useState("");
@@ -1281,6 +1299,119 @@ function CuadernoEditor({ userId }) {
       // Nunca queda vacío: quitar el último no tiene sentido para un cuaderno.
       return { ...current, trimestres: siguiente.length ? siguiente : base };
     });
+  }
+
+  // ¿Hay un cuaderno guardado en la cuenta? Se pregunta al entrar para poder
+  // ofrecerlo en el equipo donde todavía no hay nada (el caso del celular).
+  useEffect(() => {
+    if (!userId) return;
+    let vivo = true;
+    leerRespaldoCuaderno()
+      .then((fila) => {
+        if (vivo && fila?.payload) setRespaldoNube({ resumen: fila.payload.resumen, actualizado_en: fila.actualizado_en });
+      })
+      .catch(() => {
+        /* sin red o sin respaldo: el cuaderno sigue funcionando en el equipo */
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [userId]);
+
+  // Sube el cuaderno cuando cambia algo, con calma: son ~300 KB y el maestro
+  // escribe seguido. Sólo si él encendió el interruptor.
+  const paquete = useMemo(
+    () =>
+      empaquetarCuaderno({
+        data,
+        config,
+        selectedGroupIds,
+        groupDays,
+        calendarMode,
+        manualDates,
+        usarPDC,
+        eleccionesPDC,
+        marcas,
+      }),
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas],
+  );
+  const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
+  useEffect(() => {
+    if (!enMiCuenta || !userId || !firmaPaquete) return undefined;
+    const id = setTimeout(() => {
+      guardarRespaldoCuaderno(userId, JSON.parse(firmaPaquete))
+        .then(() => setRespaldoNube({ resumen: JSON.parse(firmaPaquete).resumen, actualizado_en: new Date().toISOString() }))
+        .catch((e) => toast(e.message, "error"));
+    }, 4000);
+    return () => clearTimeout(id);
+  }, [enMiCuenta, userId, firmaPaquete, toast]);
+
+  async function cambiarEnMiCuenta(encendido) {
+    setEnMiCuenta(encendido);
+    if (syncKey) localStorage.setItem(syncKey, encendido ? "1" : "0");
+    if (!userId) return;
+    if (encendido) {
+      if (!paquete) return;
+      setSincronizando(true);
+      try {
+        await guardarRespaldoCuaderno(userId, paquete);
+        setRespaldoNube({ resumen: paquete.resumen, actualizado_en: new Date().toISOString() });
+        toast("Tu cuaderno quedó guardado en tu cuenta: ábrelo desde cualquier equipo.", "exito");
+        track("cuaderno_sync_encendido", { cursos: paquete.resumen.cursos });
+      } catch (e) {
+        toast(e.message, "error");
+        setEnMiCuenta(false);
+        if (syncKey) localStorage.setItem(syncKey, "0");
+      } finally {
+        setSincronizando(false);
+      }
+      return;
+    }
+    const ok = await confirmar({
+      titulo: "Quitarlo de tu cuenta",
+      mensaje: "¿Borramos el cuaderno guardado en tu cuenta? Seguirá en este equipo, pero los demás equipos dejarán de verlo.",
+      textoConfirmar: "Borrar de mi cuenta",
+      peligro: true,
+    });
+    if (!ok) return;
+    try {
+      await borrarRespaldoCuaderno(userId);
+      setRespaldoNube(null);
+      toast("Tu cuaderno ya no está guardado en tu cuenta.", "info");
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
+  // Trae a este equipo el cuaderno que está en la cuenta.
+  async function traerDeMiCuenta() {
+    setSincronizando(true);
+    try {
+      const fila = await leerRespaldoCuaderno();
+      const estado = desempaquetarCuaderno(fila?.payload);
+      if (!estado) {
+        toast("No encontramos un cuaderno guardado en tu cuenta.", "error");
+        return;
+      }
+      setData(estado.data ?? null);
+      setConfig((current) => ({ ...current, ...(estado.config ?? {}) }));
+      setSelectedGroupIds(estado.selectedGroupIds ?? []);
+      setGroupDays(estado.groupDays ?? {});
+      setCalendarMode(estado.calendarMode ?? "automatico");
+      setManualDates(estado.manualDates ?? {});
+      setUsarPDC(estado.usarPDC ?? true);
+      setEleccionesPDC(estado.eleccionesPDC ?? {});
+      setMarcas(estado.marcas ?? {});
+      setCuadernoPagado(false);
+      setEnMiCuenta(true);
+      if (syncKey) localStorage.setItem(syncKey, "1");
+      toast("Listo: este es el cuaderno que guardaste en tu cuenta.", "exito");
+      track("cuaderno_sync_traido", { cursos: estado.data?.groups?.length ?? 0 });
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setSincronizando(false);
+    }
   }
 
   // El editor se abre en OTRA pestaña: la lista del cuaderno vive en memoria y
@@ -1570,6 +1701,17 @@ function CuadernoEditor({ userId }) {
     setError("");
     setGuardarEnEquipo(false);
     if (storageKey) localStorage.removeItem(storageKey);
+    // Borrar los datos incluye lo guardado en la cuenta: si no, el cuaderno
+    // volvería solo en el siguiente equipo y nadie entendería por qué.
+    if (enMiCuenta && userId) {
+      setEnMiCuenta(false);
+      if (syncKey) localStorage.setItem(syncKey, "0");
+      borrarRespaldoCuaderno(userId)
+        .then(() => setRespaldoNube(null))
+        .catch(() => {
+          /* sin red: se reintenta al apagar el interruptor */
+        });
+    }
     toast("Datos borrados de la app", "info");
   }
 
@@ -1916,6 +2058,23 @@ function CuadernoEditor({ userId }) {
                   </span>
                 </span>
               </label>
+              <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={enMiCuenta}
+                  onChange={(event) => cambiarEnMiCuenta(event.target.checked)}
+                  disabled={sincronizando || !userId}
+                  className="mt-0.5 h-4 w-4 accent-primary"
+                />
+                <span>
+                  <span className="font-medium">Guardar en mi cuenta</span>
+                  <span className="mt-0.5 block text-xs text-slate-500">
+                    {enMiCuenta
+                      ? "Tu lista, tu horario y tus asistencias se abren en cualquier equipo donde entres con tu cuenta."
+                      : "Apagado: el cuaderno vive sólo en este equipo. Enciéndelo para verlo también en el celular."}
+                  </span>
+                </span>
+              </label>
               <button
                 type="button"
                 onClick={limpiarDatos}
@@ -1927,6 +2086,21 @@ function CuadernoEditor({ userId }) {
           </div>
         ) : null}
       </Section>
+
+      {!data && respaldoNube ? (
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+          <p className="text-sm font-semibold text-slate-800">Tienes un cuaderno guardado en tu cuenta</p>
+          <p className="mt-1 text-xs text-slate-600">{descripcionRespaldo(respaldoNube.resumen, respaldoNube.actualizado_en)}</p>
+          <button
+            type="button"
+            onClick={traerDeMiCuenta}
+            disabled={sincronizando}
+            className="mt-3 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+          >
+            {sincronizando ? "Trayendo…" : "Traerlo a este equipo"}
+          </button>
+        </div>
+      ) : null}
 
       {data ? (
         <>
