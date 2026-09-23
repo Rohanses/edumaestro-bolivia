@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -125,9 +125,12 @@ const INITIAL_CONFIG = {
 // se guarde: no son de los estudiantes y cambian una vez por gestión.
 const DATOS_UE = ["distrito", "institucion", "codigo", "director", "maestro"];
 const UE_PREFIX = "cuaderno_datos_ue_v1:";
-// Quién encendió el guardado en su cuenta. Se recuerda por maestro y equipo:
-// el interruptor es suyo, no una configuración de la app.
+// El cuaderno va con la cuenta: el maestro entra desde la computadora o el
+// celular y encuentra lo suyo. Esta clave sólo guarda si alguien lo APAGÓ, y
+// la otra, cuándo subió este equipo por última vez (para saber quién manda
+// cuando dos equipos tienen versiones distintas).
 const SYNC_PREFIX = "cuaderno_en_mi_cuenta_v1:";
+const SYNC_TS_PREFIX = "cuaderno_subido_en_v1:";
 
 const XLSX_COLORS = {
   navy: "1F4E78",
@@ -1016,6 +1019,9 @@ function CuadernoEditor({ userId }) {
   const [yaExporto, setYaExporto] = useState(false);
 
   const [data, setData] = useState(guardado?.data ?? null);
+  // Si este equipo ya traía una lista guardada, lo de la cuenta sólo entra
+  // cuando es más nuevo (si no, se pisaría el trabajo recién hecho aquí).
+  const hayDatosLocales = useRef(Boolean(guardado?.data?.groups?.length));
   // Un guardado de antes del calendario por trimestres no trae sus campos: se
   // completan con los de ahora en vez de romper.
   const [config, setConfig] = useState({ ...INITIAL_CONFIG, ...(datosUE ?? {}), ...(guardado?.config ?? {}) });
@@ -1038,7 +1044,9 @@ function CuadernoEditor({ userId }) {
   const [listaAbierta, setListaAbierta] = useState(false);
   // Guardar el cuaderno en la cuenta (apagado por defecto: son datos de menores).
   const syncKey = userId ? SYNC_PREFIX + userId : null;
-  const [enMiCuenta, setEnMiCuenta] = useState(() => (syncKey ? localStorage.getItem(syncKey) === "1" : false));
+  const tsKey = userId ? SYNC_TS_PREFIX + userId : null;
+  // Encendido salvo que el maestro lo haya apagado: sus datos van con su cuenta.
+  const [enMiCuenta, setEnMiCuenta] = useState(() => (syncKey ? localStorage.getItem(syncKey) !== "0" : true));
   const [respaldoNube, setRespaldoNube] = useState(null); // { resumen, actualizado_en }
   const [sincronizando, setSincronizando] = useState(false);
   const [usarPDC, setUsarPDC] = useState(guardado?.usarPDC ?? true);
@@ -1301,22 +1309,49 @@ function CuadernoEditor({ userId }) {
     });
   }
 
-  // ¿Hay un cuaderno guardado en la cuenta? Se pregunta al entrar para poder
-  // ofrecerlo en el equipo donde todavía no hay nada (el caso del celular).
+  // Deja en pantalla un cuaderno que vino de la cuenta (o de otro equipo).
+  const aplicarCuaderno = useCallback(
+    (estado, deLaCuenta) => {
+      setData(estado.data ?? null);
+      setConfig((current) => ({ ...current, ...(estado.config ?? {}) }));
+      setSelectedGroupIds(estado.selectedGroupIds ?? []);
+      setGroupDays(estado.groupDays ?? {});
+      setCalendarMode(estado.calendarMode ?? "automatico");
+      setManualDates(estado.manualDates ?? {});
+      setUsarPDC(estado.usarPDC ?? true);
+      setEleccionesPDC(estado.eleccionesPDC ?? {});
+      setMarcas(estado.marcas ?? {});
+      setCuadernoPagado(false);
+      if (deLaCuenta) {
+        toast("Trajimos tu cuaderno de tu cuenta: la lista, el horario y las asistencias.", "exito");
+        track("cuaderno_sync_traido", { cursos: estado.data?.groups?.length ?? 0 });
+      }
+    },
+    [toast],
+  );
+
+  // Al entrar, el cuaderno de la cuenta baja SOLO: es lo que el maestro espera al
+  // abrir el celular después de haber trabajado en la computadora. Se trae si
+  // este equipo no tiene nada, o si lo de la cuenta es más nuevo que lo último
+  // que subió este equipo (o sea, viene de otro aparato).
+  const yaBusque = useRef(false);
   useEffect(() => {
-    if (!userId) return;
-    let vivo = true;
+    if (!userId || yaBusque.current) return;
+    yaBusque.current = true;
     leerRespaldoCuaderno()
       .then((fila) => {
-        if (vivo && fila?.payload) setRespaldoNube({ resumen: fila.payload.resumen, actualizado_en: fila.actualizado_en });
+        if (!fila?.payload) return;
+        setRespaldoNube({ resumen: fila.payload.resumen, actualizado_en: fila.actualizado_en });
+        const subidoAqui = tsKey ? localStorage.getItem(tsKey) : null;
+        const masNuevo = !subidoAqui || String(fila.actualizado_en) > subidoAqui;
+        const estado = desempaquetarCuaderno(fila.payload);
+        if (!estado) return;
+        if (!hayDatosLocales.current || masNuevo) aplicarCuaderno(estado, true);
       })
       .catch(() => {
-        /* sin red o sin respaldo: el cuaderno sigue funcionando en el equipo */
+        /* sin red: se trabaja con lo de este equipo y se sube cuando vuelva */
       });
-    return () => {
-      vivo = false;
-    };
-  }, [userId]);
+  }, [userId, tsKey, aplicarCuaderno]);
 
   // Sube el cuaderno cuando cambia algo, con calma: son ~300 KB y el maestro
   // escribe seguido. Sólo si él encendió el interruptor.
@@ -1340,30 +1375,26 @@ function CuadernoEditor({ userId }) {
     if (!enMiCuenta || !userId || !firmaPaquete) return undefined;
     const id = setTimeout(() => {
       guardarRespaldoCuaderno(userId, JSON.parse(firmaPaquete))
-        .then(() => setRespaldoNube({ resumen: JSON.parse(firmaPaquete).resumen, actualizado_en: new Date().toISOString() }))
+        .then(() => {
+          const ahora = new Date().toISOString();
+          if (tsKey) localStorage.setItem(tsKey, ahora);
+          setRespaldoNube({ resumen: JSON.parse(firmaPaquete).resumen, actualizado_en: ahora });
+          // La primera vez se dice en voz alta qué acaba de pasar: aquí hay
+          // nombres y RUDE de estudiantes y el maestro tiene que saberlo.
+          if (syncKey && localStorage.getItem(syncKey) === null) {
+            localStorage.setItem(syncKey, "1");
+            toast(
+              "Tu cuaderno queda guardado en tu cuenta: ábrelo desde el celular o la computadora. Puedes apagarlo en el paso 1.",
+              "info",
+            );
+          }
+        })
         .catch((e) => toast(e.message, "error"));
     }, 4000);
     return () => clearTimeout(id);
-  }, [enMiCuenta, userId, firmaPaquete, toast]);
+  }, [enMiCuenta, userId, firmaPaquete, toast, syncKey, tsKey]);
 
-  // Se pregunta UNA vez, al cargar la lista: el maestro quiere abrir su cuaderno
-  // en el celular, pero aquí hay nombres y RUDE de menores y esa subida la tiene
-  // que decidir él, no la app por su cuenta.
-  async function ofrecerGuardarEnCuenta() {
-    if (!userId || !syncKey) return;
-    if (localStorage.getItem(syncKey) !== null) return; // ya eligió alguna vez
-    const ok = await confirmar({
-      titulo: "¿Guardar tu cuaderno en tu cuenta?",
-      mensaje:
-        "Así lo abres desde el celular y desde la computadora con la misma cuenta: tu lista, tu horario y tus asistencias. " +
-        "Se guarda sólo para ti —nadie más lo ve, ni la administración— y puedes borrarlo cuando quieras. " +
-        "Si prefieres que no salga de este equipo, elige «Sólo en este equipo».",
-      textoConfirmar: "Guardar en mi cuenta",
-      textoCancelar: "Sólo en este equipo",
-    });
-    if (ok) await cambiarEnMiCuenta(true);
-    else localStorage.setItem(syncKey, "0");
-  }
+  // Deja en pantalla un cuaderno que vino de la cuenta (o de otro equipo).
 
   async function cambiarEnMiCuenta(encendido) {
     setEnMiCuenta(encendido);
@@ -1412,20 +1443,9 @@ function CuadernoEditor({ userId }) {
         toast("No encontramos un cuaderno guardado en tu cuenta.", "error");
         return;
       }
-      setData(estado.data ?? null);
-      setConfig((current) => ({ ...current, ...(estado.config ?? {}) }));
-      setSelectedGroupIds(estado.selectedGroupIds ?? []);
-      setGroupDays(estado.groupDays ?? {});
-      setCalendarMode(estado.calendarMode ?? "automatico");
-      setManualDates(estado.manualDates ?? {});
-      setUsarPDC(estado.usarPDC ?? true);
-      setEleccionesPDC(estado.eleccionesPDC ?? {});
-      setMarcas(estado.marcas ?? {});
-      setCuadernoPagado(false);
+      aplicarCuaderno(estado, true);
       setEnMiCuenta(true);
       if (syncKey) localStorage.setItem(syncKey, "1");
-      toast("Listo: este es el cuaderno que guardaste en tu cuenta.", "exito");
-      track("cuaderno_sync_traido", { cursos: estado.data?.groups?.length ?? 0 });
     } catch (e) {
       toast(e.message, "error");
     } finally {
@@ -1510,7 +1530,6 @@ function CuadernoEditor({ userId }) {
       const ids = parsed.groups.map((group) => group.id);
       setSelectedGroupIds(ids);
       setPreviewGroupId(ids[0] || "");
-      ofrecerGuardarEnCuenta();
       setManualDates({});
       setMessage(
         parsed.students.length
@@ -1583,7 +1602,6 @@ function CuadernoEditor({ userId }) {
     nuevaListaCargada();
     setSelectedGroupIds((ids) => [...new Set([...ids, grupo.id])]);
     setPegado((p) => ({ ...p, texto: "", paralelo: "" }));
-    ofrecerGuardarEnCuenta();
     setError("");
     setMessage(
       `Se agregó ${grupo.label} con ${grupo.students.length} estudiante(s).` +
@@ -2088,11 +2106,11 @@ function CuadernoEditor({ userId }) {
                   className="mt-0.5 h-4 w-4 accent-primary"
                 />
                 <span>
-                  <span className="font-medium">Guardar en mi cuenta</span>
+                  <span className="font-medium">Mi cuaderno va con mi cuenta</span>
                   <span className="mt-0.5 block text-xs text-slate-500">
                     {enMiCuenta
-                      ? "Tu lista, tu horario y tus asistencias se abren en cualquier equipo donde entres con tu cuenta."
-                      : "Apagado: el cuaderno vive sólo en este equipo. Enciéndelo para verlo también en el celular."}
+                      ? "Encendido: tu lista, tu horario y tus asistencias aparecen solas al entrar desde el celular o la computadora."
+                      : "Apagado: el cuaderno vive sólo en este equipo y no lo verás en otro aparato."}
                   </span>
                 </span>
               </label>
