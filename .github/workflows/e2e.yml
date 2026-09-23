@@ -23,6 +23,10 @@ jobs:
   e2e:
     name: Playwright · flujo crítico
     runs-on: ubuntu-latest
+    # A `env` sí se le puede pasar un secret; a un `if` de paso, no siempre.
+    # Aquí sólo viaja el SÍ/NO, nunca la contraseña.
+    env:
+      HAY_CUENTA: ${{ secrets.E2E_EMAIL != '' && secrets.E2E_PASSWORD != '' }}
     steps:
       - name: Clonar el repositorio
         uses: actions/checkout@v4
@@ -38,6 +42,24 @@ jobs:
 
       - name: Instalar navegador de Playwright
         run: npx playwright install --with-deps chromium
+
+      # Faltar los secrets no puede tumbar la corrida entera —pasó: diez días en
+      # rojo fijo y NINGÚN spec corriendo, ni los seis que no necesitan cuenta—,
+      # pero tampoco puede pasar desapercibido. Se avisa aquí, donde se ve.
+      - name: Avisar si falta la cuenta de pruebas
+        if: env.HAY_CUENTA != 'true'
+        run: |
+          echo "::warning title=E2E sin cuenta de pruebas::El flujo crítico (login → crear PDC → descargar Word → eliminar) NO se está probando. Define los secrets E2E_EMAIL y E2E_PASSWORD."
+          {
+            echo "## ⚠️ El flujo crítico no se probó"
+            echo
+            echo "Faltan los secrets \`E2E_EMAIL\` y \`E2E_PASSWORD\`, así que se omitieron las pruebas que"
+            echo "necesitan la cuenta: **login, crear un PDC, descargar el Word y eliminarlo**."
+            echo "El resto de las pruebas sí corrió y lo que ves abajo es real."
+            echo
+            echo 'Para activarlas: `gh secret set E2E_EMAIL` y `gh secret set E2E_PASSWORD`.'
+            echo "Cómo, en \`e2e/README.md\`."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Correr pruebas E2E
         run: npm run test:e2e
