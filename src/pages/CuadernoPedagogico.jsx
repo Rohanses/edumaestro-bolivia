@@ -46,6 +46,7 @@ import {
   fechasPasadas,
 } from "../lib/asistenciaCuaderno.js";
 import PasarLista from "../components/PasarLista.jsx";
+import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import {
   descripcionRespaldo,
@@ -935,16 +936,28 @@ function Field({ label, value, onChange, type = "text", placeholder = "", min, m
   );
 }
 
-function Section({ title, description, children }) {
-  return (
-    <section className="rounded-xl border border-slate-200 bg-card p-4 shadow-sm sm:p-5">
-      <div className="mb-4">
-        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-        {description ? <p className="mt-1 text-sm text-slate-600">{description}</p> : null}
-      </div>
-      {children}
-    </section>
+// «Jueves» o «Lun, Jue» — los días que el maestro da clase, para el resumen del
+// paso. Con horarios distintos por curso se dice así, sin listarlos todos.
+function diasLegibles(diasPorCurso, grupos) {
+  const juntos = new Set(grupos.flatMap((g) => diasPorCurso[g.id] ?? []));
+  const distintos = grupos.some(
+    (g) => (diasPorCurso[g.id] ?? []).length !== juntos.size,
   );
+  if (distintos) return "Horario por curso";
+  return (
+    [...juntos]
+      .sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
+      .map((d) => WEEKDAYS.find((w) => w.value === d)?.label)
+      .filter(Boolean)
+      .join(", ") || "Sin días elegidos"
+  );
+}
+
+/** Cuántas clases tiene el primer curso en los trimestres elegidos. */
+function primerCursoConClases(grupos, periodos, calendarMap) {
+  const g = grupos[0];
+  if (!g) return 0;
+  return periodos.reduce((n, p) => n + (calendarMap[g.id]?.[p.id]?.length ?? 0), 0);
 }
 
 function UploadIcon() {
@@ -1042,6 +1055,9 @@ function CuadernoEditor({ userId }) {
   // Las asistencias pasadas con el QR o con el dedo: { curso: { fecha: { estudiante: 'A' } } }.
   const [marcas, setMarcas] = useState(guardado?.marcas ?? {});
   const [listaAbierta, setListaAbierta] = useState(false);
+  // Qué paso está abierto. `null` = todavía no lo eligió y manda el primero
+  // que esté sin terminar: al volver, el maestro cae donde se quedó.
+  const [pasoAbierto, setPasoAbierto] = useState(null);
   // Guardar el cuaderno en la cuenta (apagado por defecto: son datos de menores).
   const syncKey = userId ? SYNC_PREFIX + userId : null;
   const tsKey = userId ? SYNC_TS_PREFIX + userId : null;
@@ -1862,6 +1878,63 @@ function CuadernoEditor({ userId }) {
     ["Área / materia", config.area],
   ].filter(([, value]) => !normalizeText(value));
 
+  // El estado de cada paso: lo que se ve en la lista sin abrir nada.
+  const conFechas =
+    selectedGroups.length > 0 &&
+    selectedGroups.every((group) =>
+      periodosCuaderno.some((period) => (calendarMap[group.id]?.[period.id]?.length ?? 0) > 0),
+    );
+  const clasesPrimerCurso = primerCursoConClases(selectedGroups, periodosCuaderno, calendarMap);
+  const pdcConectados = selectedGroups.reduce(
+    (n, group) => n + periodosCuaderno.filter((period) => planes[group.id]?.[period.id]?.plan).length,
+    0,
+  );
+  const pasos = [
+    {
+      numero: 1,
+      titulo: "Mis estudiantes",
+      descripcion: "Sube tu lista del SIE o de Excel, o pega los nombres.",
+      listo: selectedGroups.length > 0,
+      resumen: selectedGroups.length
+        ? `${selectedGroups.length} ${selectedGroups.length === 1 ? "curso" : "cursos"} · ${totalEstudiantes} estudiantes`
+        : "",
+    },
+    {
+      numero: 2,
+      titulo: "Mis clases",
+      descripcion: "Marca los días que das clase y pasa la lista.",
+      listo: conFechas,
+      resumen: conFechas
+        ? `${diasLegibles(diasPorCurso, selectedGroups)} · ${clasesPrimerCurso} clases${totalPasadas ? ` · ${totalPasadas} pasadas` : ""}`
+        : "",
+    },
+    {
+      numero: 3,
+      titulo: "Mis PDC",
+      descripcion: "De ellos salen el tema del día y los criterios que calificas.",
+      listo: !usarPDC || pdcConectados > 0,
+      resumen: !usarPDC
+        ? "Sin conectar: el cuaderno sale en blanco"
+        : pdcConectados
+          ? `${pdcConectados} ${pdcConectados === 1 ? "trimestre conectado" : "trimestres conectados"}`
+          : "",
+    },
+    {
+      numero: 4,
+      titulo: "Listo para imprimir",
+      descripcion: "El PDF para firmar y el Excel para llenar.",
+      listo: yaExporto,
+      resumen: yaExporto ? "Descargado" : "",
+    },
+  ];
+  // El primero sin terminar, mientras el maestro no toque otro.
+  const pasoActivo = pasoAbierto ?? (pasos.find((p) => !p.listo)?.numero ?? 4);
+  const verPaso = (numero) => setPasoAbierto(numero === pasoActivo ? null : numero);
+  const irAlPaso = (numero) => {
+    setPasoAbierto(numero);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const oficiales = rangosOficiales(config.sistema, config.gestion);
   // RM 0001/2026, Art. 4: el 2.º trimestre incluye 10 días de descanso pedagógico
   // sin fechas fijas. Si no se descuentan, el cuaderno trae clases que no habrá.
@@ -1903,7 +1976,11 @@ function CuadernoEditor({ userId }) {
         </p>
       </div>
 
-      <Section title="1 · Mis estudiantes" description="Sube tu lista del SIE o de Excel, o pega los nombres. Se guarda en tu cuenta.">
+      <PasoCuaderno
+        {...pasos[0]}
+        abierto={pasoActivo === 1}
+        onAbrir={() => verPaso(1)}
+      >
         <div className="mb-4 grid grid-cols-2 gap-2" role="group" aria-label="Cómo cargar la lista">
           {[
             ["pdf", "📄 Subir archivo (SIE o Excel)"],
@@ -2124,7 +2201,14 @@ function CuadernoEditor({ userId }) {
             </div>
           </div>
         ) : null}
-      </Section>
+        <button
+          type="button"
+          onClick={() => irAlPaso(2)}
+          className="mt-4 w-full rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-dark sm:w-auto"
+        >
+          Continuar: mis clases →
+        </button>
+      </PasoCuaderno>
 
       {!data && respaldoNube ? (
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
@@ -2143,7 +2227,7 @@ function CuadernoEditor({ userId }) {
 
       {data ? (
         <>
-          <Section title="2 · Mis clases" description="Marca los días que das clase. Con eso la app arma las fechas de asistencia de todo el trimestre.">
+          <PasoCuaderno {...pasos[1]} abierto={pasoActivo === 2} onAbrir={() => verPaso(2)}>
             {periods.length > 1 ? (
               <div className="mb-5">
                 <p className="text-sm font-medium text-slate-700">
@@ -2432,12 +2516,16 @@ function CuadernoEditor({ userId }) {
                 ))}
               </div>
             )}
-          </Section>
+            <button
+              type="button"
+              onClick={() => irAlPaso(3)}
+              className="mt-4 w-full rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-dark sm:w-auto"
+            >
+              Continuar: mis PDC →
+            </button>
+          </PasoCuaderno>
 
-          <Section
-            title="3 · Mis PDC"
-            description="Cada trimestre lleva tres PDC. Con ellos el cuaderno trae el tema de cada clase, el avance semana por semana y los criterios que vas a calificar."
-          >
+          <PasoCuaderno {...pasos[2]} abierto={pasoActivo === 3} onAbrir={() => verPaso(3)}>
             {!porTrimestres ? (
               <p className="text-sm text-slate-600">La conexión con los PDC es para el calendario por trimestres de Educación Regular.</p>
             ) : (
@@ -2578,9 +2666,16 @@ function CuadernoEditor({ userId }) {
                 ) : null}
               </div>
             )}
-          </Section>
+            <button
+              type="button"
+              onClick={() => irAlPaso(4)}
+              className="mt-4 w-full rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-dark sm:w-auto"
+            >
+              Continuar: descargar →
+            </button>
+          </PasoCuaderno>
 
-          <Section title="4 · Listo para imprimir" description="El PDF para imprimir y firmar, y el Excel para llenar en la computadora.">
+          <PasoCuaderno {...pasos[3]} abierto={pasoActivo === 4} onAbrir={() => verPaso(4)}>
             <details open={missingFields.length > 0} className="mb-4 rounded-lg border border-slate-200 p-3">
               <summary className="cursor-pointer text-sm font-medium text-slate-800">
                 Datos del cuaderno{" "}
@@ -2736,7 +2831,7 @@ function CuadernoEditor({ userId }) {
                 ) : null}
               </div>
             ) : null}
-          </Section>
+          </PasoCuaderno>
         </>
       ) : null}
       {listaAbierta ? (
