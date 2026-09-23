@@ -1,6 +1,10 @@
 # Pruebas E2E (Playwright)
 
-Cubren el **flujo crítico** de la app end-to-end, en un navegador real:
+Diez specs. **Cuatro necesitan la cuenta de pruebas** y seis no (usan harness o
+pantallas públicas), así que la falta de credenciales sólo apaga esos cuatro.
+
+Los cuatro cubren el **flujo crítico** de la app end-to-end, en un navegador
+real:
 
 > iniciar sesión → crear un PDC (elegir área/temas, autocompletar el plan) →
 > guardarlo en el historial → **descargar el Word** → eliminarlo.
@@ -63,9 +67,19 @@ E2E_EMAIL=e2e.playwright@pdcfaster.com
 E2E_PASSWORD=...
 ```
 
-Si faltan, en CI el E2E falla —ahí tienen que estar, y saltárselo en silencio
-dejaría el flujo crítico sin red sin que nadie lo note— y en local se omite con
-un aviso de cómo configurarlo.
+Si faltan, se omiten **sólo los cuatro specs que necesitan la cuenta**
+(`flujo-critico`, `inicial-globalizado`, `orientacion`,
+`creditos-y-actualizacion`). Los otros seis corren igual y dan señal de verdad,
+y el workflow avisa de lo que quedó sin cubrir: un `::warning::` en el job y un
+resumen al abrir el run.
+
+> **Antes esto reventaba en CI a propósito**, para que faltar los secrets no
+> pasara desapercibido. Salió al revés: lanzar en el cuerpo del módulo tumba la
+> corrida ENTERA de Playwright, no sólo ese archivo, así que del 13 al 23 de
+> septiembre de 2026 no corrió **ninguna** prueba —ni las seis que no necesitan
+> cuenta— y el check pasó diez días en rojo fijo. Un check siempre rojo deja de
+> mirarse, y encima escondía que el resto tampoco se estaba probando. Si vuelves
+> a tocar `exigirCredenciales()`, que no lance: avisa.
 
 Las variables `VITE_SUPABASE_*` sí van inline en el workflow: la publishable key
 es pública y viaja en el bundle de todas formas; quien protege los datos es RLS.
