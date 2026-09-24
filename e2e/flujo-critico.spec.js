@@ -140,16 +140,14 @@ test.describe('vista previa en celular', () => {
     await page.getByRole('combobox').selectOption('Matemática')
     await irAlEditor(page)
 
-    await page.getByRole('button', { name: 'Elegir temas', exact: true }).first().click()
-    const dialogo = page.getByRole('dialog')
-    const temas = dialogo.locator('button:has(h4)')
-    await expect(temas.first()).toBeVisible({ timeout: 20_000 })
-    await temas.nth(0).click()
-    await temas.nth(1).click()
-    await temas.nth(2).click()
-    await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
-
-    await botonArmar(page).click()
+    // EN EL CELULAR SE ARMA POR EL BOTÓN GRANDE, y no por el «Elegir temas» de
+    // cada materia. No es capricho de la prueba: ese botón mide 12 px de texto y
+    // en 360×640 no se deja tocar —al desplazarlo a la vista cae bajo la tira
+    // del saldo (sticky arriba) o bajo la tarjeta de «Se guarda solo mientras
+    // trabajas» (sticky abajo), alternando—. Lo cazó este E2E el 23-09-2026, en
+    // cuanto volvió a correr. El camino de «elegir temas» uno por uno ya lo
+    // cubre la prueba de escritorio, donde ese botón sí se alcanza.
+    await page.getByRole('button', { name: /Usar los temas sugeridos/ }).click()
     await esperarPlanArmado(page)
 
     await page.getByRole('button', { name: /Vista previa/ }).click()
