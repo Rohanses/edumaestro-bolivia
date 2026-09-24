@@ -197,6 +197,23 @@ body::before {
   animation: parpadeo 1s step-end infinite;
 }
 
+/* ── Sitio para las barras que se quedan pegadas ───────────────────────────
+   En el celular hay dos que no se van: la tira del saldo arriba (sticky) y,
+   dentro del editor, la tarjeta de guardar abajo, además de la barra de
+   navegación. Sin reservarles sitio, lo que el navegador desplaza a la vista
+   —al enfocar un campo, al seguir un ancla, al llevarte a un botón— aterriza
+   DEBAJO de ellas: se ve a medias y el toque va a la barra, no al botón.
+   Lo destapó el E2E el 23-09-2026 en 360×640, peleándose 90 s con un botón que
+   estaba «visible y habilitado» y aun así no se dejaba pulsar. Medido: sin esta
+   reserva el botón aterriza a 616 px del alto de 640 —el borde de abajo—; con
+   ella, a 424. */
+@media (max-width: 767px) {
+  html {
+    scroll-padding-top: 3.5rem;
+    scroll-padding-bottom: 12rem;
+  }
+}
+
 /* Respeta a quienes prefieren menos movimiento. */
 @media (prefers-reduced-motion: reduce) {
   *,
