@@ -18,6 +18,8 @@
  *   cuadros · cancha · tabla · sopa · vf · lineas
  */
 
+import { MOLDES } from './moldes.js'
+
 export const FAMILIA_VOLEIBOL = {
   id: 'voleibol',
   nombre: 'Voleibol',
@@ -27,7 +29,7 @@ export const FAMILIA_VOLEIBOL = {
   // (5°) es de vóley aunque no lo diga, pero «saque» suelto no basta: el tenis
   // de mesa también saca, y ése dice «Tenis de mesa: servicio (saque)».
   temas: /v[oó]le[iy]|voleo|mini v[oó]ley|^saques?:/i,
-  reparto: { cancha: 56, aula: 24 },
+  molde: MOLDES.deportes,
 }
 
 const G4 = [
@@ -44,7 +46,8 @@ const G4 = [
       'Saque en parejas a 4-5 m, sin cuerda (9 min).',
       'Saque por encima de la cuerda desde media cancha: 10 intentos cada uno (10 min).',
     ],
-    juego: '«Bombardeo»: dos equipos sacan a la vez; gana el que deja más balones en el campo contrario.',
+    juego:
+      '«Bombardeo»: dos equipos sacan a la vez; gana el que deja más balones en el campo contrario.',
     evaluacion: {
       hacer1: { que: 'Saques que pasan la cuerda', medicion: 'conteo', meta: 10 },
       hacer2: { que: 'Saca en el juego desde detrás de la línea', medicion: 'cotejo' },
@@ -132,7 +135,8 @@ const G4 = [
       'Estación 3: antebrazo en parejas (8 min).',
       'Estación 4: saque, recepción y pase en tríos (8 min).',
     ],
-    juego: 'Mini vóley 3 contra 3 en media cancha: el balón se toca 2 veces en tu campo antes de pasarlo.',
+    juego:
+      'Mini vóley 3 contra 3 en media cancha: el balón se toca 2 veces en tu campo antes de pasarlo.',
     evaluacion: {
       hacer1: { que: 'Hace la secuencia saque, recepción y pase', medicion: 'cotejo' },
       hacer2: { que: 'Aplica los 2 toques en el juego', medicion: 'niveles' },
@@ -440,7 +444,8 @@ const G6 = [
       'Estación 3: remate sencillo (8 min).',
       'Estación 4: cobertura del ataque (8 min).',
     ],
-    juego: '6 contra 6 (o 4 contra 4): cada equipo escribe su plan antes del partido y el maestro mira si lo cumple.',
+    juego:
+      '6 contra 6 (o 4 contra 4): cada equipo escribe su plan antes del partido y el maestro mira si lo cumple.',
     evaluacion: {
       hacer1: { que: 'Cumple las acciones del plan', medicion: 'cotejo' },
       hacer2: { que: 'Pasa de atacar a defender a tiempo', medicion: 'niveles' },
@@ -490,7 +495,11 @@ const G6 = [
         {
           tipo: 'lineas',
           instrucciones: ['Responde con tus palabras.'],
-          rotulos: ['La mejor jugada de mi equipo:', '¿Qué falló del plan?', '¿Qué cambiamos en el tiempo muerto?'],
+          rotulos: [
+            'La mejor jugada de mi equipo:',
+            '¿Qué falló del plan?',
+            '¿Qué cambiamos en el tiempo muerto?',
+          ],
           lineas: 3,
         },
       ],

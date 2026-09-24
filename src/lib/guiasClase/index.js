@@ -1,5 +1,9 @@
 import { clasesDelPeriodo } from '../clasesDelMes.js'
 import { FAMILIA_VOLEIBOL, GUIAS_VOLEIBOL } from './voleibol.js'
+import { FAMILIA_FUTBOL, GUIAS_FUTBOL } from './futbol.js'
+import { FAMILIA_AJEDREZ, GUIAS_AJEDREZ } from './ajedrez.js'
+import { FAMILIA_TENIS_MESA, GUIAS_TENIS_MESA } from './tenisMesa.js'
+import { FAMILIA_BALONMANO, FAMILIA_FERIA, GUIAS_BALONMANO, GUIAS_FERIA } from './balonmanoFeria.js'
 
 /**
  * Qué guía de clase le toca a cada clase de un mes.
@@ -11,10 +15,19 @@ import { FAMILIA_VOLEIBOL, GUIAS_VOLEIBOL } from './voleibol.js'
  * gana la que ocupa en la progresión el mismo lugar que la clase en el mes: la
  * 1.ª clase, la 1.ª guía. Así las cuatro clases avanzan y ninguna se repite.
  *
- * Hoy hay una familia (Voleibol, Ed. Física 4°-6°). Las demás se suman a
- * FAMILIAS con la misma forma.
+ * Una familia por archivo (voleibol.js, futbol.js…), todas de Ed. Física 4°-6°;
+ * se suman a FAMILIAS con la misma forma.
  */
-export const FAMILIAS = [{ ...FAMILIA_VOLEIBOL, guias: GUIAS_VOLEIBOL }]
+// El orden importa cuando un tema casa con dos: la feria nombra deportes en su
+// descripción, pero su TÍTULO sólo dice «feria», así que va primero sin riesgo.
+export const FAMILIAS = [
+  { ...FAMILIA_FERIA, guias: GUIAS_FERIA },
+  { ...FAMILIA_AJEDREZ, guias: GUIAS_AJEDREZ },
+  { ...FAMILIA_TENIS_MESA, guias: GUIAS_TENIS_MESA },
+  { ...FAMILIA_VOLEIBOL, guias: GUIAS_VOLEIBOL },
+  { ...FAMILIA_BALONMANO, guias: GUIAS_BALONMANO },
+  { ...FAMILIA_FUTBOL, guias: GUIAS_FUTBOL },
+]
 
 const gradoNum = (grado) => Number(String(grado ?? '').match(/\d+/)?.[0]) || 0
 
@@ -50,14 +63,27 @@ export function guiasDelMes({ clases = [], area, grado } = {}) {
       Math.abs(x.i - posicion) < Math.abs(mejor.i - posicion) ? x : mejor,
     )
     usadas.add(elegida.guia.id)
-    return { ...elegida.guia, familia: familia.nombre, reparto: familia.reparto }
+    return { ...elegida.guia, familia: familia.nombre, molde: familia.molde }
   })
 }
 
 /** ¿Hay guías para al menos una clase de este mes? */
 export const hayGuiasEnElMes = (args) => guiasDelMes(args).some(Boolean)
 
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
 const nombreMes = (iso) => {
   const m = Number(String(iso ?? '').split('-')[1])
   return m ? MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1) : ''
