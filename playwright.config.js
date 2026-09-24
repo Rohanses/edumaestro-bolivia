@@ -1,4 +1,15 @@
 import { defineConfig, devices } from '@playwright/test'
+import { loadEnv } from 'vite'
+
+// LAS CREDENCIALES DE `.env.local` HAY QUE CARGARLAS A MANO. El README decía
+// desde el principio que se ponen ahí, pero Playwright no lee ese archivo —lo
+// lee Vite, y sólo para el dev server—, así que en una máquina local los specs
+// que necesitan cuenta se omitían en silencio por mucho que estuvieran puestas
+// (23-09-2026). Se copian sólo estas dos, y sólo si no vienen ya del entorno:
+// en CI mandan los secrets.
+const local = loadEnv('', process.cwd(), '')
+process.env.E2E_EMAIL ||= local.E2E_EMAIL ?? ''
+process.env.E2E_PASSWORD ||= local.E2E_PASSWORD ?? ''
 
 // Pruebas E2E del flujo crítico contra el dev server de Vite.
 // Requiere `.env.local` con VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY (Vite las
