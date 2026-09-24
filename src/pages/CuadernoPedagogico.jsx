@@ -1919,8 +1919,8 @@ function CuadernoEditor({ userId }) {
   }
 
   // El cuadernillo de actividades y la guía del maestro de un mes (ver
-  // lib/cuadernilloPdf.js). Por ahora hay guías para Voleibol de Ed. Física
-  // 4°-6°: sólo se ofrecen los meses cuyos temas las tienen.
+  // lib/cuadernilloPdf.js). Por ahora hay guías para Ed. Física de 4° a 6° de
+  // Primaria: sólo se ofrecen los meses cuyos temas las tienen.
   function abrirCuadernillo() {
     const planesExport = planesParaExportar();
     const opciones = [];
@@ -2906,7 +2906,7 @@ function CuadernoEditor({ userId }) {
                   </button>
                 ) : cuadernillo.opciones.length === 0 ? (
                   <p className="mt-2 text-sm text-slate-700">
-                    Por ahora hay guías para <strong>Voleibol</strong> de Educación Física, de 4° a 6°. Cuando uno de tus PDC tenga esos temas, aparecerá aquí.
+                    Por ahora hay guías para <strong>Educación Física de 4° a 6°</strong> de Primaria. Cuando tengas un PDC de esa área y esos cursos, aparecerá aquí.
                   </p>
                 ) : (
                   <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
