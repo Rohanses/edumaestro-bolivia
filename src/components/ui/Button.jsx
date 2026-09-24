@@ -1,3 +1,5 @@
+import Logo from '../Logo.jsx'
+
 const VARIANTES = {
   primary: 'btn-grad text-white focus-visible:ring-primary/50',
   secondary: 'glass text-slate-700 hover:bg-card focus-visible:ring-primary/30',
@@ -35,7 +37,7 @@ export default function Button({
       {...props}
     >
       {loading && (
-        <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+        <Logo size={17} girando />
       )}
       {children}
     </button>

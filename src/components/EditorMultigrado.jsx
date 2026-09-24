@@ -4,6 +4,7 @@ import { sugerirNucleos, evaluarNucleo } from '../lib/multigradoNucleo.js'
 import { NUCLEOS_SUGERIDOS } from '../constants/multigrado.js'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Card from './ui/Card.jsx'
+import Logo from './Logo.jsx'
 import SelectorOrientacion from './SelectorOrientacion.jsx'
 import Button from './ui/Button.jsx'
 import Icono from './ui/Icono.jsx'
@@ -263,7 +264,7 @@ export default function EditorMultigrado({
         <Button onClick={onArmar} disabled={armando} size={hayPlan ? 'md' : 'lg'}>
           {armando ? (
             <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              <Logo size={17} girando />
               Armando tu plan…
             </>
           ) : (

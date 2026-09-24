@@ -6,6 +6,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { ToastProvider } from './components/ui/Toast.jsx'
 import Layout from './components/Layout.jsx'
 import ActualizarAlCambiarDePantalla from './components/ActualizarAlCambiarDePantalla.jsx'
+import Logo from './components/Logo.jsx'
 
 // Páginas con carga diferida (code-splitting): cada ruta es su propio chunk.
 const Landing = lazy(() => import('./pages/Landing.jsx'))
@@ -30,10 +31,12 @@ const Admin = lazy(() => import('./pages/Admin.jsx'))
 const Terminos = lazy(() => import('./pages/Terminos.jsx'))
 const Privacidad = lazy(() => import('./pages/Privacidad.jsx'))
 
+// Mientras la app arranca gira el propio logo, no un disco anónimo: el maestro
+// ve la marca trabajando en vez de una rueda de espera cualquiera.
 function Cargando() {
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+      <Logo size={56} girando />
     </div>
   )
 }
