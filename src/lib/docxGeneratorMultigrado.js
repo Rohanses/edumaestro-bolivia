@@ -1,3 +1,4 @@
+import { sufijoPDC } from './temasPdc.js'
 import { nombreNecesidad } from './adaptacionesTemas.js'
 import {
   AlignmentType,
@@ -430,7 +431,8 @@ async function armarDocxMultigrado(d, orientacion) {
   const anios = (d.anios ?? []).map((a) => a.replace('°', '')).join('-')
   // La unidad educativa es opcional: sin ella el nombre terminaba en «_.docx».
   const ue = limpiar(d.unidad_educativa)
-  const nombre = `PDC_Multigrado_${anios || 'aula'}_T${d.trimestre ?? 1}_N${d.num_pdc ?? 1}${ue ? `_${ue}` : ''}.docx`
+  // El núcleo común abreviado distingue un PDC multigrado de otro del mismo N°.
+  const nombre = `PDC_Multigrado_${anios || 'aula'}_T${d.trimestre ?? 1}_N${d.num_pdc ?? 1}${sufijoPDC(d, { conNumero: false })}${ue ? `_${ue}` : ''}.docx`
   return { blob, nombre }
 }
 

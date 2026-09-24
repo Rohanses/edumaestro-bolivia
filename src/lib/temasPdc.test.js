@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { resumenTemas, temasAbreviados, temasParaArchivo } from './temasPdc.js'
+import {
+  resumenTemas,
+  sufijoPDC,
+  temasAbreviados,
+  temasDeDatos,
+  temasParaArchivo,
+} from './temasPdc.js'
 
 const voley = [
   'Voleibol: el saque bajo',
@@ -51,5 +57,28 @@ describe('los temas de un PDC, abreviados', () => {
   it('sin temas, nada', () => {
     expect(resumenTemas([])).toBe('')
     expect(temasParaArchivo([{ titulo: '' }])).toBe('')
+  })
+})
+
+describe('los temas de un PDC en cada forma en que llega', () => {
+  const semanas = voley.map((contenido) => ({ contenido }))
+
+  it('la fila guardada, los datos del editor y el formato plano dan lo mismo', () => {
+    const fila = { num_pdc: 2, pdc_areas: [{ area: 'EF', semanas }] }
+    const editor = { num_pdc: 2, areas: [{ area: 'EF', semanas }] }
+    const plano = { num_pdc: 2, semanas }
+    for (const d of [fila, editor, plano])
+      expect(sufijoPDC(d)).toBe('_N2_Voleibol-saque-voleo-torneo')
+  })
+
+  it('el modular trae sus contenidos por año; el multigrado, su núcleo común', () => {
+    const modular = { areas: [{ porAnio: { '1°': { contenidos: ['La célula y sus partes'] } } }] }
+    expect(temasDeDatos(modular)).toEqual(['La célula y sus partes'])
+    expect(sufijoPDC({ num_pdc: 1, nucleo: 'El agua en nuestra comunidad' })).toBe('_N1_agua')
+  })
+
+  it('pdc_areas como objeto (modular, especial) no rompe nada', () => {
+    expect(temasDeDatos({ pdc_areas: { modular: {} } })).toEqual([])
+    expect(sufijoPDC({ num_pdc: 3, pdc_areas: { especial: {} } })).toBe('_N3')
   })
 })

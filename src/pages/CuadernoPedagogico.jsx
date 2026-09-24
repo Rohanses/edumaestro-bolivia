@@ -50,7 +50,8 @@ import {
 import PasarLista from "../components/PasarLista.jsx";
 import HoyEnClase from "../components/HoyEnClase.jsx";
 import { clasesDeHoy, proximaClase } from "../lib/hoyEnClase.js";
-import { resumenTemas } from "../lib/temasPdc.js";
+import { resumenTemas, temasParaArchivo } from "../lib/temasPdc.js";
+import { nombreCuaderno } from "../lib/nombreCuaderno.js";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
@@ -247,6 +248,7 @@ async function readInputFile(file) {
 function safeFileName(value) {
   return slug(value || "cuaderno-pedagogico") || "cuaderno-pedagogico";
 }
+
 
 function pending(value) {
   return normalizeText(value) || "PENDIENTE DE VALIDACIÓN";
@@ -911,8 +913,7 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   addPendingSheet(workbook, config, data);
   addRulesSheet(workbook, data);
 
-  const institution = config.institucion || data.institution.name || "institucion";
-  XLSX.writeFile(workbook, `cuaderno-pedagogico-${safeFileName(institution)}-${config.gestion}.xlsx`);
+  XLSX.writeFile(workbook, nombreCuaderno("cuaderno-pedagogico", { config, grupos: selectedGroups, periodos: periods, ext: "xlsx" }));
 }
 
 // El nombre del área tal como está escrito en el PDC (para explicar el aviso
@@ -1917,8 +1918,7 @@ function CuadernoEditor({ userId }) {
           centralizador: true,
         },
       });
-      const institucion = config.institucion || data.institution.name || "institucion";
-      doc.save(`cuaderno-pedagogico-${safeFileName(institucion)}-${config.gestion}.pdf`);
+      doc.save(nombreCuaderno("cuaderno-pedagogico", { config, grupos: selectedGroups, periodos: periodosCuaderno }));
     }
     track("cuaderno_exportado", {
       formato,
@@ -1939,7 +1939,7 @@ function CuadernoEditor({ userId }) {
     setCobrando(true);
     try {
       const doc = await crearCredencialesPdf({ config: configParaExportar, grupos: selectedGroups });
-      doc.save(`credenciales-${safeFileName(config.institucion || "curso")}-${config.gestion}.pdf`);
+      doc.save(nombreCuaderno("credenciales", { config, grupos: selectedGroups }));
       track("cuaderno_credenciales", { cursos: selectedGroups.length, estudiantes: totalEstudiantes });
     } catch (e) {
       toast(`No se pudieron crear las credenciales: ${e.message}`, "error");
@@ -1995,7 +1995,9 @@ function CuadernoEditor({ userId }) {
         notasCurso: notas?.[group.id],
         cierres: cierres?.[group.id],
       });
-      doc.save(`registro-detallado-${safeFileName(group.label)}.pdf`);
+      // Con la fecha: el registro detallado cambia con cada nota, y el de hoy no
+      // es el de la semana pasada.
+      doc.save(`${nombreCuaderno("registro-detallado", { config, grupos: [group] }).replace(/\.pdf$/, "")}-al-${aISO(new Date())}.pdf`);
       track("registro_detallado_descargado", { estudiantes: group.students.length });
     } catch (e) {
       toast(`No se pudo crear el registro detallado: ${e.message}`, "error");
@@ -2050,7 +2052,8 @@ function CuadernoEditor({ userId }) {
             ? await crearPaginaDelDiaPdf({ curso, clase, guia: clase.guia, mes: mes?.etiqueta ?? "" })
             : crearHojaDelDiaPdf({ config: configParaExportar, curso, clase, periodo, notasCurso: notas?.[curso.id], hoja: config.hoja });
       const nombre = { guia: "guia", pagina: "cuadernillo-pagina", lista: "lista-evaluar" }[tipo];
-      doc.save(`${nombre}-${safeFileName(curso.label)}-${clase.fecha}.pdf`);
+      const temas = temasParaArchivo([clase.guia?.titulo ?? clase.tema]);
+      doc.save(`${nombre}-${slug(`${curso.grade}${curso.parallel ?? ""}`)}-${clase.fecha}${temas ? `-${temas}` : ""}.pdf`);
       track("hoy_descargado", { tipo });
     } catch (e) {
       toast(`No se pudo crear el PDF: ${e.message}`, "error");
@@ -2080,7 +2083,8 @@ function CuadernoEditor({ userId }) {
       const args = { config: configParaExportar, curso: mes.curso, clases: mes.clases, guias: mes.guias, mes: mes.etiqueta.split(" · ").slice(1).join(" · ") };
       const doc = tipo === "guia" ? await crearGuiaMaestroPdf(args) : await crearCuadernilloPdf(args);
       const nombre = tipo === "guia" ? "guia-de-clase" : "cuadernillo";
-      doc.save(`${nombre}-${safeFileName(mes.etiqueta)}.pdf`);
+      const temas = temasParaArchivo(mes.clases.map((c) => c.tema));
+      doc.save(`${nombre}-${safeFileName(mes.etiqueta)}${temas ? `-${temas}` : ""}.pdf`);
       track("cuadernillo_descargado", { tipo, estudiantes: mes.curso.students.length, clases: mes.clases.length });
     } catch (e) {
       toast(`No se pudo crear el PDF: ${e.message}`, "error");

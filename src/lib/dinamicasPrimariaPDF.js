@@ -1,3 +1,4 @@
+import { sufijoPDC } from './temasPdc.js'
 import { dinamicasDePDC, FIGURAS } from './dinamicasPrimaria.js'
 import { dibujarFigura, dibujarPuntos, dibujarFraccion } from './dinamicasPrimariaFiguras.js'
 import { dibujarDiagrama, altoDiagrama, anchoDiagrama, puntosDiagrama } from './dinamicasDiagramas.js'
@@ -650,7 +651,7 @@ function hojaDeClaves(doc, hojas, datos) {
 }
 
 /** Nombre del archivo, sin acentos ni espacios. */
-export function nombreDinamicas({ area, grado } = {}) {
+export function nombreDinamicas({ area, grado, pdc } = {}) {
   const limpio = (t) =>
     String(t ?? '')
       .normalize('NFD')
@@ -658,13 +659,15 @@ export function nombreDinamicas({ area, grado } = {}) {
       .replace(/[^A-Za-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
   const partes = ['Dinamicas-Primaria', limpio(area), limpio(grado)].filter(Boolean)
-  return `${partes.join('-')}.pdf`
+  // El trimestre, el N° y los temas: las hojas de cada PDC ya no se llaman igual.
+  const t = pdc?.trimestre ? `-T${pdc.trimestre}` : ''
+  return `${partes.join('-')}${t}${sufijoPDC(pdc).replace(/_/g, '-')}.pdf`
 }
 
 /** Genera las hojas y las descarga. */
 export async function descargarDinamicas(pdc, areas, datos = {}) {
   const doc = await construirDinamicas(pdc, areas, datos)
-  doc.save(nombreDinamicas({ area: datos.area, grado: pdc?.grado }))
+  doc.save(nombreDinamicas({ area: datos.area, grado: pdc?.grado, pdc }))
 }
 
 // Se reexporta para que el modal pinte la vista previa sin importar dos módulos.
