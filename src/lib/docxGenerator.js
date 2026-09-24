@@ -1,3 +1,4 @@
+import { temasParaArchivo } from './temasPdc.js'
 import {
   AlignmentType,
   BorderStyle,
@@ -1029,7 +1030,12 @@ function nombreArchivo(d) {
   // nadie; pero es la misma forma de fallar que ya se arregló para CEA, y el
   // maestro que la encontrara recibiría un archivo con «undefined» en el nombre.
   const n = d.num_pdc ? `_N${d.num_pdc}` : ''
-  return `${unir('PDC', d.area, d.grado, d.nivel)}_T${d.trimestre}${n}.docx`
+  // Los temas abreviados al final: en la carpeta de descargas, dos PDC del mismo
+  // N° («…_T3_N2.docx» y «…_T3_N2 (1).docx») no se distinguían (pedido del
+  // usuario, 24-09-2026). Con varias áreas se toman sus semanas en orden.
+  const semanas = d.areas?.length ? d.areas.flatMap((a) => a?.semanas ?? []) : (d.semanas ?? [])
+  const temas = temasParaArchivo(semanas.map((s) => s?.contenido))
+  return `${unir('PDC', d.area, d.grado, d.nivel)}_T${d.trimestre}${n}${temas ? `_${temas}` : ''}.docx`
 }
 
 /**
