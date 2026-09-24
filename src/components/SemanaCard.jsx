@@ -18,6 +18,7 @@ export default function SemanaCard({
   onElegirSecuencia,
   onQuitarSecuencia,
   onCambiarPeriodos,
+  periodosPorDefecto,
 }) {
   const { contenido, secuencia } = semana ?? {}
   const tieneContenido = !!contenido
@@ -148,7 +149,11 @@ export default function SemanaCard({
                 type="number"
                 min={1}
                 max={20}
-                value={semana.periodos ?? secuencia.duracion_periodos ?? 4}
+                // El valor por defecto sale de la carga horaria OFICIAL del área
+                // (`periodosDeLaSemana`), no de lo que declare la secuencia: el
+                // catálogo trae ese número puesto por lote y casi nunca coincide
+                // con la norma. Esta casilla es la columna «Períodos» del PDC.
+                value={semana.periodos ?? periodosPorDefecto ?? secuencia.duracion_periodos ?? 4}
                 onChange={(e) => onCambiarPeriodos?.(Number(e.target.value))}
                 className="w-16 rounded-lg border border-border bg-card px-2 py-1 text-sm text-center"
               />
