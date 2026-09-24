@@ -1,0 +1,162 @@
+import { fechaLarga, horarioDe } from '../lib/hoyEnClase.js'
+import { nombreDia } from '../lib/horarioCuaderno.js'
+import { desdeISO } from '../lib/calendarioEscolar.js'
+
+/**
+ * «Hoy es jueves: te toca 5° A»: lo del día, arriba del cuaderno.
+ *
+ * POR QUÉ. El usuario lo pidió (24-09-2026): cada mañana el maestro no quiere
+ * recorrer los cuatro pasos del cuaderno, quiere trabajar el día —pasar lista,
+ * imprimir la guía, la lista para evaluar y la página del cuadernillo, y
+ * evaluar—. Todo lo demás sigue abajo, igual que antes.
+ */
+const ESTADO = {
+  'en-curso': { texto: 'Ahora', clase: 'bg-success/15 text-success' },
+  siguiente: { texto: 'Después', clase: 'bg-primary/10 text-primary' },
+  terminada: { texto: 'Ya pasó', clase: 'bg-slate-100 text-slate-500' },
+  'sin-hora': { texto: 'Hoy', clase: 'bg-primary/10 text-primary' },
+}
+
+function Boton({ children, onClick, principal = false, disabled = false, titulo }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={titulo}
+      className={`rounded-xl px-3 py-2 text-sm font-semibold disabled:opacity-50 ${
+        principal
+          ? 'bg-primary text-white hover:bg-primary/90'
+          : 'border border-border bg-card text-slate-700 hover:border-primary hover:text-primary'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+export default function HoyEnClase({
+  items = [],
+  ahora = new Date(),
+  proxima,
+  avanceDe,
+  onPasarLista,
+  onDescargar,
+  ocupado = false,
+}) {
+  const conClase = items.filter((x) => !x.sinClaseHoy)
+
+  return (
+    <section
+      className="rounded-2xl border border-primary/30 bg-primary/5 p-4"
+      aria-labelledby="hoy-titulo"
+    >
+      <h2 id="hoy-titulo" className="text-lg font-bold text-slate-800">
+        Hoy, {fechaLarga(ahora)}
+      </h2>
+
+      {conClase.length === 0 ? (
+        <p className="mt-1 text-sm text-slate-600">
+          {items.length
+            ? 'Según tu calendario hoy no hay clases (feriado o descanso).'
+            : 'Hoy no tienes clases.'}
+          {proxima
+            ? ` La próxima: ${nombreDia(desdeISO(proxima.fecha).getDay()).toLowerCase()} ${proxima.fecha
+                .slice(8)
+                .replace(/^0/, '')} con ${proxima.curso.label}.`
+            : ''}
+        </p>
+      ) : (
+        <p className="mt-1 text-sm text-slate-600">
+          {conClase.length === 1
+            ? `Te toca ${conClase[0].curso.label}.`
+            : `Te tocan ${conClase.length} cursos: ${conClase.map((x) => x.curso.label).join(', ')}.`}
+        </p>
+      )}
+
+      <div className="mt-3 space-y-3">
+        {conClase.map((item) => {
+          const { curso, clase, bloque, estado, mes } = item
+          const e = ESTADO[estado] ?? ESTADO['sin-hora']
+          const avance = avanceDe?.(item) ?? {}
+          const conGuia = Boolean(clase?.guia)
+          return (
+            <article
+              key={curso.id}
+              className="rounded-xl border border-border bg-card p-3 shadow-sm"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-base font-bold text-slate-800">{curso.label}</span>
+                {horarioDe(bloque) ? (
+                  <span className="text-sm text-slate-500">{horarioDe(bloque)}</span>
+                ) : null}
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${e.clase}`}>
+                  {e.texto}
+                </span>
+              </div>
+              {clase ? (
+                <p className="mt-1 text-sm text-slate-700">
+                  <span className="text-slate-500">
+                    Clase {clase.numero} de {mes?.etiqueta ?? 'este mes'}:
+                  </span>{' '}
+                  {clase.guia?.titulo ?? clase.tema ?? 'sin tema'}
+                </p>
+              ) : (
+                <p className="mt-1 text-sm text-slate-500">
+                  Sin PDC conectado para hoy: puedes pasar lista igual. Conecta el PDC en el paso 3
+                  para tener la guía y las notas.
+                </p>
+              )}
+              <p className="mt-1 text-xs text-slate-500">
+                {[
+                  avance.lista
+                    ? `Lista: ${avance.lista} de ${curso.students.length}`
+                    : 'Lista sin pasar',
+                  clase?.productos?.length
+                    ? avance.evaluados
+                      ? `Evaluados: ${avance.evaluados} de ${curso.students.length}`
+                      : 'Sin evaluar'
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Boton principal onClick={() => onPasarLista(item, 'asistencia')}>
+                  Pasar lista
+                </Boton>
+                {clase?.productos?.length ? (
+                  <Boton onClick={() => onPasarLista(item, 'evaluar')}>Evaluar</Boton>
+                ) : null}
+                {conGuia ? (
+                  <Boton disabled={ocupado} onClick={() => onDescargar('guia', item)}>
+                    Guía de hoy (PDF)
+                  </Boton>
+                ) : null}
+                {clase ? (
+                  <Boton
+                    disabled={ocupado}
+                    onClick={() => onDescargar('lista', item)}
+                    titulo="La lista del curso con las casillas de lo que se evalúa hoy, para marcar en la cancha"
+                  >
+                    Lista para evaluar (PDF)
+                  </Boton>
+                ) : null}
+                {conGuia ? (
+                  <Boton disabled={ocupado} onClick={() => onDescargar('pagina', item)}>
+                    Página del cuadernillo (PDF)
+                  </Boton>
+                ) : null}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+      <p className="mt-3 text-xs text-slate-500">
+        Todo lo demás —el calendario, los PDC, el cuadernillo del mes, el cierre y el registro—
+        sigue abajo.
+      </p>
+    </section>
+  )
+}

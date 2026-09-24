@@ -13,6 +13,7 @@ import {
 import { useCarga } from '../hooks/useCarga.js'
 import EvaluarClase from './EvaluarClase.jsx'
 import { clasesDelPeriodo } from '../lib/clasesDelMes.js'
+import { aISO } from '../lib/calendarioEscolar.js'
 
 /**
  * Pasar lista de una clase: con la cámara (QR de la credencial) o con el dedo.
@@ -40,22 +41,26 @@ export default function PasarLista({
   onNotas,
   metas = {},
   onMetas,
+  desde = null,
 }) {
   const { toast } = useToast()
-  const [cursoId, setCursoId] = useState(sugerencia?.grupo?.id ?? cursos[0]?.id ?? '')
+  const [cursoId, setCursoId] = useState(
+    desde?.cursoId ?? sugerencia?.grupo?.id ?? cursos[0]?.id ?? '',
+  )
   const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
   const fechas = fechasPorCurso[curso?.id] ?? []
 
   // Por defecto, la clase de hoy; si hoy no toca, la última clase que ya pasó.
-  const hoy = new Date().toISOString().slice(0, 10)
+  // La fecha LOCAL: con toISOString, en Bolivia después de las 20:00 ya era mañana.
+  const hoy = aISO(new Date())
   const porDefecto = fechas.includes(hoy)
     ? hoy
     : [...fechas].reverse().find((f) => f <= hoy) || fechas[0] || hoy
-  const [fecha, setFecha] = useState(porDefecto)
+  const [fecha, setFecha] = useState(desde?.fecha ?? porDefecto)
   const [camara, setCamara] = useState(false)
   const [ultimo, setUltimo] = useState('')
   // Dos cosas se hacen en la misma clase: pasar lista y evaluar lo del día.
-  const [vista, setVista] = useState('asistencia')
+  const [vista, setVista] = useState(desde?.vista ?? 'asistencia')
 
   // La ficha de esta clase (tema y qué se evalúa) sale del PDC del periodo al
   // que pertenece la fecha elegida.

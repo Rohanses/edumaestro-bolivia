@@ -4,6 +4,7 @@ import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 import { claveEstudiante, codigosDelCurso, leerQR } from '../lib/asistenciaCuaderno.js'
 import { huecosDelMes, ponerNota } from '../lib/notasDeClase.js'
+import { aISO } from '../lib/calendarioEscolar.js'
 
 /**
  * El cierre del mes: revisar los cuadernillos, ver lo que falta y confirmar.
@@ -90,7 +91,7 @@ export default function CierreDelMes({
   const confirmar = () => {
     onCierres((c) => ({
       ...c,
-      [curso.id]: { ...(c?.[curso.id] ?? {}), [mes.id]: new Date().toISOString().slice(0, 10) },
+      [curso.id]: { ...(c?.[curso.id] ?? {}), [mes.id]: aISO(new Date()) },
     }))
     toast(`${mes.etiqueta} confirmado: sus promedios ya van al registro oficial.`, 'exito')
   }
