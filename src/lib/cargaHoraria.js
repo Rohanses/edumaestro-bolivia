@@ -58,28 +58,6 @@ function cargaSecundaria(area, g) {
 // Inicial: 5 horas pedagógicas al día × 5 días (RM 0001/2026, Art. 7.a).
 export const CARGA_INICIAL = 25
 
-/**
- * Cuántos períodos ocupa UNA SEMANA del PDC en un área.
- *
- * MANDA LA CARGA HORARIA OFICIAL, no lo que traiga la secuencia del catálogo.
- * Las secuencias llevan ese número puesto por lote —4 en casi toda Primaria, 6
- * en casi toda Secundaria— sin mirar el área: de las 4.127 del catálogo, sólo
- * 272 coincidían con la carga que fija la norma (medido el 23-09-2026). Y ese
- * número no se queda en la pantalla: es la columna «Períodos» del PDC que el
- * maestro entrega firmado a su dirección, donde significa, literalmente,
- * cuántos períodos ocupa esa semana.
- *
- * El caso que lo destapó: Educación Física de Primaria son 2 períodos a la
- * semana y las secuencias decían 3 o 4. El maestro entregaba un plan con una
- * carga horaria que no le corresponde.
- *
- * Sigue siendo editable: esto es sólo el valor con el que llega la casilla, y
- * una unidad educativa puede repartir su carga de otra forma.
- */
-export function periodosDeLaSemana({ nivel, area, grado, secuencia } = {}) {
-  return cargaHorariaSemanal({ nivel, area, grado }) ?? secuencia?.duracion_periodos ?? 4
-}
-
 export function cargaHorariaSemanal({ nivel, area, grado } = {}) {
   const g = gradoNum(grado)
   if (nivel === 'Inicial') return CARGA_INICIAL // integrada, igual en zona urbana y rural

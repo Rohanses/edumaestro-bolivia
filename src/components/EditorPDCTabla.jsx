@@ -6,7 +6,7 @@ import {
   fetchSecuenciaCompleta,
   fetchObjetivosAprendizaje,
 } from '../lib/catalogoQueries.js'
-import { cargaHorariaSemanal, periodosDeLaSemana } from '../lib/cargaHoraria.js'
+import { cargaHorariaSemanal } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { invalidarSecuenciasContenido } from '../hooks/useCatalogoSEP.js'
@@ -195,14 +195,7 @@ export default function EditorPDCTabla({
     const completa = await fetchSecuenciaCompleta(secuencia)
     actualizarSemana(semanaSecuenciaAbierta, {
       secuencia: completa,
-      // La carga oficial del área manda sobre lo que declare la secuencia: ver
-      // `periodosDeLaSemana`. Esta casilla acaba en el PDC que se entrega.
-      periodos: periodosDeLaSemana({
-        nivel: datos.nivel,
-        area: areaActual.area,
-        grado: datos.grado,
-        secuencia: completa,
-      }),
+      periodos: completa.duracion_periodos,
     })
     setSemanaSecuenciaAbierta(null)
   }
@@ -220,16 +213,7 @@ export default function EditorPDCTabla({
     const completa = await fetchSecuenciaCompleta(secuenciaGuardada)
     const nuevasSem = areaActual.semanas.map((s, i) =>
       i + 1 === editorPersonalSemana
-        ? {
-            ...s,
-            secuencia: completa,
-            periodos: periodosDeLaSemana({
-              nivel: datos.nivel,
-              area: areaActual.area,
-              grado: datos.grado,
-              secuencia: completa,
-            }),
-          }
+        ? { ...s, secuencia: completa, periodos: completa.duracion_periodos }
         : s,
     )
     actualizarArea({ semanas: nuevasSem })
@@ -686,12 +670,6 @@ export default function EditorPDCTabla({
                       onElegirSecuencia={() => setSemanaSecuenciaAbierta(n)}
                       onQuitarSecuencia={() => actualizarSemana(n, { secuencia: null })}
                       onCambiarPeriodos={(periodos) => actualizarSemana(n, { periodos })}
-                      periodosPorDefecto={periodosDeLaSemana({
-                        nivel: datos.nivel,
-                        area: areaActual.area,
-                        grado: datos.grado,
-                        secuencia: areaActual.semanas[n - 1]?.secuencia,
-                      })}
                     />
                   ))}
                 </div>

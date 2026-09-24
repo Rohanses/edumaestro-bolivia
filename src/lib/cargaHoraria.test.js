@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { CARGA_INICIAL, cargaHorariaSemanal, periodosDeLaSemana } from './cargaHoraria.js'
+import { CARGA_INICIAL, cargaHorariaSemanal } from './cargaHoraria.js'
 
 describe('carga horaria de Inicial (RM 0001/2026, Art. 7.a)', () => {
   it('son 25 h/semana: 5 horas pedagógicas diarias', () => {
@@ -36,57 +36,5 @@ describe('carga horaria de Primaria y Secundaria (sin cambios)', () => {
 
   it('devuelve null cuando el nivel no se reconoce', () => {
     expect(cargaHorariaSemanal({ nivel: 'Especial', grado: '1°' })).toBeNull()
-  })
-})
-
-describe('los períodos de cada semana salen de la carga oficial', () => {
-  /**
-   * POR QUÉ ESTA REGLA. La columna «Períodos» del PDC significa, literalmente,
-   * cuántos períodos ocupa esa semana, y el documento se entrega firmado. Las
-   * secuencias del catálogo traen ese número puesto por lote —4 en casi toda
-   * Primaria, 6 en casi toda Secundaria— sin mirar el área: de las 4.127 del
-   * catálogo, sólo 272 coincidían con la norma (medido el 23-09-2026).
-   */
-  it('Ed. Física de Primaria son 2, aunque la secuencia diga 3 o 4', () => {
-    const contexto = { nivel: 'Primaria', area: 'Educación Física y Deportes', grado: '5°' }
-    expect(periodosDeLaSemana({ ...contexto, secuencia: { duracion_periodos: 3 } })).toBe(2)
-    expect(periodosDeLaSemana({ ...contexto, secuencia: { duracion_periodos: 4 } })).toBe(2)
-  })
-
-  it('Comunicación y Lenguajes de Primaria son 11 en 1°-3°: ahí la secuencia se queda CORTA', () => {
-    expect(
-      periodosDeLaSemana({
-        nivel: 'Primaria',
-        area: 'Comunicación y Lenguajes',
-        grado: '2°',
-        secuencia: { duracion_periodos: 4 },
-      }),
-    ).toBe(11)
-  })
-
-  it('Matemática de Secundaria son 5, no los 6 que dice todo el catálogo', () => {
-    expect(
-      periodosDeLaSemana({
-        nivel: 'Secundaria',
-        area: 'Matemática',
-        grado: '3°',
-        secuencia: { duracion_periodos: 6 },
-      }),
-    ).toBe(5)
-  })
-
-  it('sin carga conocida se respeta lo que traiga la secuencia', () => {
-    expect(
-      periodosDeLaSemana({
-        nivel: 'Secundaria',
-        area: 'Física',
-        grado: '1°', // no se imparte hasta 3°: la norma no dice nada
-        secuencia: { duracion_periodos: 6 },
-      }),
-    ).toBe(6)
-  })
-
-  it('sin nada de nada, 4: un número con el que el maestro puede seguir', () => {
-    expect(periodosDeLaSemana({})).toBe(4)
   })
 })
