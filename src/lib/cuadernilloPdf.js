@@ -785,3 +785,18 @@ export async function crearGuiaMaestroPdf({ config = {}, curso, clases = [], gui
   })
   return doc
 }
+
+/**
+ * Sólo la página del cuadernillo de UNA clase, para el día: el maestro que no
+ * imprimió el cuadernillo del mes fotocopia la de hoy y la reparte.
+ */
+export async function crearPaginaDelDiaPdf({ curso, clase, guia, mes = '' }) {
+  const { jsPDF } = await import('jspdf')
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  paginaActividad(doc, {
+    clase,
+    guia,
+    pie: `${txt(curso?.label)} · ${guia?.familia ?? ''} · ${mes}`,
+  })
+  return doc
+}

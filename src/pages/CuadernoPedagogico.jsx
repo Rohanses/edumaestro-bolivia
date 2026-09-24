@@ -8,6 +8,7 @@ import { usePDC } from "../hooks/usePDC.js";
 import { track } from "../lib/analytics.js";
 import {
   agruparRangos,
+  aISO,
   expandirRango,
   fechasDeClase,
   fechasSinClase,
@@ -31,7 +32,7 @@ import {
   pdcsDelCurso,
   planDelTrimestre,
 } from "../lib/cuadernoPDC.js";
-import { crearCuadernoPdf } from "../lib/cuadernoPdf.js";
+import { crearCuadernoPdf, crearHojaDelDiaPdf } from "../lib/cuadernoPdf.js";
 import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
 import {
   CLAVE_BORRADOR_PDC,
@@ -46,9 +47,11 @@ import {
   fechasPasadas,
 } from "../lib/asistenciaCuaderno.js";
 import PasarLista from "../components/PasarLista.jsx";
+import HoyEnClase from "../components/HoyEnClase.jsx";
+import { clasesDeHoy, proximaClase } from "../lib/hoyEnClase.js";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
-import { crearCuadernilloPdf, crearGuiaMaestroPdf } from "../lib/cuadernilloPdf.js";
+import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
 import { mesesConGuias, mesesDelCurso } from "../lib/clasesDelMes.js";
 import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import CierreDelMes from "../components/CierreDelMes.jsx";
@@ -1072,6 +1075,9 @@ function CuadernoEditor({ userId }) {
   // Las metas que ajustó por curso: { curso: { producto: número } }.
   const [metas, setMetas] = useState(guardado?.metas ?? {});
   const [listaAbierta, setListaAbierta] = useState(false);
+  // Desde «Hoy» la pantalla de pasar lista abre en ese curso, esa fecha y esa
+  // pestaña (lista o evaluar); desde el paso 2, en la clase que sugiere el horario.
+  const [listaDesde, setListaDesde] = useState(null);
   // Qué paso está abierto. `null` = todavía no lo eligió y manda el primero
   // que esté sin terminar: al volver, el maestro cae donde se quedó.
   const [pasoAbierto, setPasoAbierto] = useState(null);
@@ -1994,6 +2000,53 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // El día del maestro (ver lib/hoyEnClase.js y components/HoyEnClase.jsx).
+  const ahora = new Date();
+  const fechasDe = (group) => periodosCuaderno.flatMap((period) => calendarMap[group.id]?.[period.id] ?? []);
+  const itemsHoy = selectedGroups.length
+    ? clasesDeHoy({
+        grupos: selectedGroups,
+        diasPorCurso,
+        horasPorCurso,
+        mesesDe: usarPDC ? mesesDe : () => [],
+        fechasDe,
+        ahora,
+      })
+    : [];
+  const proxima = itemsHoy.some((x) => !x.sinClaseHoy) ? null : proximaClase({ grupos: selectedGroups, fechasDe, ahora });
+  const avanceDe = ({ curso, clase }) => {
+    const fecha = clase?.fecha ?? aISO(ahora);
+    return {
+      lista: Object.keys(marcas?.[curso.id]?.[fecha] ?? {}).length,
+      evaluados: Object.keys(notas?.[curso.id]?.[fecha] ?? {}).length,
+    };
+  };
+  function abrirListaDesdeHoy({ curso, clase }, vista) {
+    setListaDesde({ cursoId: curso.id, fecha: clase?.fecha ?? aISO(ahora), vista });
+    setListaAbierta(true);
+  }
+  async function descargarDelDia(tipo, { curso, clase, mes }) {
+    if (!clase) return;
+    if (!(await asegurarPago())) return;
+    setCobrando(true);
+    try {
+      const periodo = periodosCuaderno.find((p) => p.id === mes?.periodoId);
+      const doc =
+        tipo === "guia"
+          ? await crearGuiaMaestroPdf({ config: configParaExportar, curso, clases: [clase], guias: [clase.guia] })
+          : tipo === "pagina"
+            ? await crearPaginaDelDiaPdf({ curso, clase, guia: clase.guia, mes: mes?.etiqueta ?? "" })
+            : crearHojaDelDiaPdf({ config: configParaExportar, curso, clase, periodo, notasCurso: notas?.[curso.id], hoja: config.hoja });
+      const nombre = { guia: "guia", pagina: "cuadernillo-pagina", lista: "lista-evaluar" }[tipo];
+      doc.save(`${nombre}-${safeFileName(curso.label)}-${clase.fecha}.pdf`);
+      track("hoy_descargado", { tipo });
+    } catch (e) {
+      toast(`No se pudo crear el PDF: ${e.message}`, "error");
+    } finally {
+      setCobrando(false);
+    }
+  }
+
   // Meses con notas que todavía no se confirmaron: no llegan al registro oficial.
   const mesesSinConfirmar =
     usarPDC && hayPDC
@@ -2124,12 +2177,24 @@ function CuadernoEditor({ userId }) {
         <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-500">
           <span aria-hidden="true">🔒</span>
           <span>
-            Tus datos se procesan <strong>solo en tu navegador</strong>: no se suben ni se guardan
-            en ningún servidor. Al cerrar o cambiar de pestaña se borran solos, salvo que actives
-            «Guardar en este equipo».
+            Tus datos se procesan <strong>en tu navegador</strong> y sólo se guardan si tú lo
+            activas: en este equipo o en tu cuenta, para abrir tu cuaderno también desde el celular.
+            Sólo tú los ves.
           </span>
         </p>
       </div>
+
+      {itemsHoy.length || proxima ? (
+        <HoyEnClase
+          items={itemsHoy}
+          ahora={ahora}
+          proxima={proxima}
+          avanceDe={avanceDe}
+          onPasarLista={abrirListaDesdeHoy}
+          onDescargar={descargarDelDia}
+          ocupado={cobrando}
+        />
+      ) : null}
 
       <PasoCuaderno
         {...pasos[0]}
@@ -2577,7 +2642,10 @@ function CuadernoEditor({ userId }) {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setListaAbierta(true)}
+                      onClick={() => {
+                        setListaDesde(null);
+                        setListaAbierta(true);
+                      }}
                       className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
                     >
                       Pasar lista de hoy
@@ -3068,6 +3136,7 @@ function CuadernoEditor({ userId }) {
           marcas={marcas}
           onMarcas={setMarcas}
           sugerencia={sugerenciaClase}
+          desde={listaDesde}
           planes={planesParaPasarLista}
           periodos={periodosConFechas}
           area={config.area}

@@ -673,6 +673,17 @@ function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opci
 }
 
 /**
+ * La hoja de UNA clase —la guía del día y la lista para marcar—, para
+ * imprimirla la mañana de la clase sin bajar el cuaderno entero.
+ */
+export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, hoja = 'carta' }) {
+  const formato = (HOJAS[hoja] ?? HOJAS.carta).format
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: formato })
+  paginaClase(doc, { curso, clase, config, periodo, notasCurso })
+  return doc
+}
+
+/**
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
  */

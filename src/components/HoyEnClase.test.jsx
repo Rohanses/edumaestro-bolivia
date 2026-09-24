@@ -1,0 +1,67 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '../test/domTesting.js'
+import HoyEnClase from './HoyEnClase.jsx'
+
+afterEach(cleanup)
+
+const ahora = new Date(2026, 9, 1, 8, 30) // jueves 1 de octubre
+const curso = { id: 'c5', label: '5° A', students: [{ name: 'A' }, { name: 'B' }] }
+const clase = {
+  fecha: '2026-10-01',
+  numero: 2,
+  tema: 'Fútbol: el cabeceo técnico',
+  guia: { titulo: 'El cabeceo técnico' },
+  productos: [{ id: 'x:hacer1' }],
+}
+const item = {
+  curso,
+  clase,
+  mes: { etiqueta: 'PDC 1 · Octubre' },
+  bloque: { inicio: '08:00', fin: '09:20' },
+  estado: 'en-curso',
+}
+
+describe('hoy en clase', () => {
+  it('dice el día, el curso, la hora y la clase del PDC', () => {
+    render(<HoyEnClase items={[item]} ahora={ahora} />)
+    expect(screen.getByRole('heading', { name: 'Hoy, Jueves 1 de octubre' })).toBeTruthy()
+    expect(screen.getByText('Te toca 5° A.')).toBeTruthy()
+    expect(screen.getByText('08:00–09:20')).toBeTruthy()
+    expect(screen.getByText('El cabeceo técnico')).toBeTruthy()
+  })
+
+  it('con guía, todo lo del día a un clic', () => {
+    const onPasarLista = vi.fn()
+    const onDescargar = vi.fn()
+    render(
+      <HoyEnClase
+        items={[item]}
+        ahora={ahora}
+        onPasarLista={onPasarLista}
+        onDescargar={onDescargar}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Pasar lista' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Evaluar' }))
+    expect(onPasarLista.mock.calls.map((c) => c[1])).toEqual(['asistencia', 'evaluar'])
+    for (const nombre of [
+      'Guía de hoy (PDF)',
+      'Lista para evaluar (PDF)',
+      'Página del cuadernillo (PDF)',
+    ])
+      fireEvent.click(screen.getByRole('button', { name: nombre }))
+    expect(onDescargar.mock.calls.map((c) => c[0])).toEqual(['guia', 'lista', 'pagina'])
+  })
+
+  it('sin PDC para hoy, igual se puede pasar lista', () => {
+    render(<HoyEnClase items={[{ ...item, clase: null }]} ahora={ahora} onPasarLista={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Pasar lista' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Evaluar' })).toBeNull()
+  })
+
+  it('sin clases hoy, dice cuál es la próxima', () => {
+    render(<HoyEnClase items={[]} ahora={ahora} proxima={{ curso, fecha: '2026-10-05' }} />)
+    expect(screen.getByText(/La próxima: lunes 5 con 5° A\./)).toBeTruthy()
+  })
+})
