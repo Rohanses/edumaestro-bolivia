@@ -44,7 +44,7 @@ describe('qué guía le toca a cada clase', () => {
   it('un tema fuera de la familia se queda sin guía, y el resto sigue', () => {
     const mes = clases([
       'Voleibol: posiciones y rotación',
-      'Mini atletismo: obstáculos',
+      'Repaso libre que escribió el maestro',
       'Voleo: colocación y precisión',
     ])
     const ids = guiasDelMes({ clases: mes, area: EF, grado: '5' }).map((g) => g?.id ?? null)
@@ -101,6 +101,7 @@ describe('el contenido que ve el estudiante', () => {
       'arco',
       'campo',
       'mesa',
+      'diagrama',
     ]
     for (const g of todas)
       for (const b of g.pagina.bloques) expect(tipos, `${g.id}: ${b.tipo}`).toContain(b.tipo)
@@ -219,16 +220,17 @@ describe('los meses que ofrece el cuaderno', () => {
     area: EF,
   })
 
-  it('sólo el mes de vóley, con sus 4 clases numeradas desde 1 y una guía cada una', () => {
+  it('un mes por PDC, con sus clases numeradas desde 1 y la guía de cada una', () => {
     const meses = mesesConGuias({
       periodos: [{ id: 'trimestre-2', plan, fechas }],
       curso,
       area: EF,
     })
-    expect(meses).toHaveLength(1)
-    expect(meses[0].etiqueta).toMatch(/^PDC 2 · /)
-    expect(meses[0].clases.map((c) => c.numero)).toEqual([1, 2, 3, 4])
-    expect(meses[0].guias.map((g) => g.id)).toEqual([
+    // Los tres PDC tienen guías (atletismo, vóley, básquet); se mira el de vóley.
+    expect(meses.map((m) => m.etiqueta.split(' · ')[0])).toEqual(['PDC 1', 'PDC 2', 'PDC 3'])
+    const voley = meses[1]
+    expect(voley.clases.map((c) => c.numero)).toEqual([1, 2, 3, 4])
+    expect(voley.guias.map((g) => g.id)).toEqual([
       'vo4-saque',
       'vo4-voleo',
       'vo4-fundamentos',
@@ -304,6 +306,62 @@ const CATALOGO_T3 = {
     'Tenis de mesa: desplazamiento y posicionamiento',
   ],
 }
+
+const CATALOGO_T2 = {
+  4: [
+    'Mini atletismo: relevos, resistencia, salto triple, salto largo y lanzamiento del vortex',
+    'Mini atletismo: saltos y lanzamiento del vortex',
+    'Salto de longitud: carrera y batida',
+    'Lanzamiento del vortex: técnica de vuelo',
+    'Mini baloncesto: pase, recepción y dribling',
+    'Mini Baloncesto: Posiciones y desplazamientos, pase, recepción y dribling con reglas específicas del deporte',
+    'Mini baloncesto: dribling en movimiento',
+    'Mini baloncesto: pase y recepción en carrera',
+    'Técnica de carrera de velocidad',
+    'Voleibol: el saque bajo',
+    'Mini torneo de vóley: cooperación y normas',
+  ],
+  5: [
+    'Mini atletismo: obstáculos y resistencia',
+    'Resistencia: relevos de larga distancia',
+    'Mini baloncesto: fintas de movimiento',
+    'Mini baloncesto: movimientos y cambios de dirección',
+    'Básquet: cambios de dirección rápidos',
+    'Atletismo: superación de obstáculos',
+    'Básquet: táctica ofensiva básica',
+    'Saques: fuerza y dirección',
+    'Mini torneo: vóley integral',
+  ],
+  6: [
+    'Atletismo: resistencia y estrategia de carrera',
+    'Mini atletismo: perfeccionamiento técnico',
+    'Atletismo: perfeccionamiento de saltos',
+    'Baloncesto: sistemas y táctica ofensiva y defensiva',
+    'Básquet: sistemas de juego ofensivos',
+    'Atletismo: perfeccionamiento técnico final',
+    'Atletismo: técnica de carrera con obstáculos',
+    'Básquet: tácticas defensivas',
+    'Voleibol: táctica defensiva',
+  ],
+}
+
+describe('el 2.º trimestre del catálogo tiene guía para cada tema', () => {
+  for (const [grado, temas] of Object.entries(CATALOGO_T2)) {
+    it(`${grado}°: todos los temas caen en una familia`, () => {
+      for (const tema of temas)
+        expect(familiaDeTema({ area: EF, grado, tema }), tema).not.toBeNull()
+    })
+  }
+
+  it('la táctica defensiva del vóley no se va al básquet, ni al revés', () => {
+    expect(familiaDeTema({ area: EF, grado: '6', tema: 'Voleibol: táctica defensiva' })?.id).toBe(
+      'voleibol',
+    )
+    expect(familiaDeTema({ area: EF, grado: '6', tema: 'Básquet: tácticas defensivas' })?.id).toBe(
+      'baloncesto',
+    )
+  })
+})
 
 describe('el 3.er trimestre del catálogo tiene guía para cada tema', () => {
   for (const [grado, temas] of Object.entries(CATALOGO_T3)) {

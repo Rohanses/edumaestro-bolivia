@@ -3,6 +3,8 @@ import { FAMILIA_VOLEIBOL, GUIAS_VOLEIBOL } from './voleibol.js'
 import { FAMILIA_FUTBOL, GUIAS_FUTBOL } from './futbol.js'
 import { FAMILIA_AJEDREZ, GUIAS_AJEDREZ } from './ajedrez.js'
 import { FAMILIA_TENIS_MESA, GUIAS_TENIS_MESA } from './tenisMesa.js'
+import { FAMILIA_ATLETISMO, GUIAS_ATLETISMO } from './atletismo.js'
+import { FAMILIA_BALONCESTO, GUIAS_BALONCESTO } from './baloncesto.js'
 import { FAMILIA_BALONMANO, FAMILIA_FERIA, GUIAS_BALONMANO, GUIAS_FERIA } from './balonmanoFeria.js'
 
 /**
@@ -25,6 +27,8 @@ export const FAMILIAS = [
   { ...FAMILIA_AJEDREZ, guias: GUIAS_AJEDREZ },
   { ...FAMILIA_TENIS_MESA, guias: GUIAS_TENIS_MESA },
   { ...FAMILIA_VOLEIBOL, guias: GUIAS_VOLEIBOL },
+  { ...FAMILIA_BALONCESTO, guias: GUIAS_BALONCESTO },
+  { ...FAMILIA_ATLETISMO, guias: GUIAS_ATLETISMO },
   { ...FAMILIA_BALONMANO, guias: GUIAS_BALONMANO },
   { ...FAMILIA_FUTBOL, guias: GUIAS_FUTBOL },
 ]
