@@ -15,5 +15,9 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{js,jsx}'],
+    // Las pruebas que generan PDF (con QR y tablas) tardan 1-2 s solas, pero con
+    // las ~100 suites en paralelo pasaban de los 5 s por defecto y fallaban al
+    // azar. 15 s sigue cortando un test colgado.
+    testTimeout: 15_000,
   },
 })
