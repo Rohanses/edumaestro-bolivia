@@ -100,7 +100,8 @@ function bloqueCuadros(doc, bloque, y) {
 
 function bloqueLineas(doc, bloque, y) {
   const anchoUtil = doc.internal.pageSize.getWidth() - 2 * M
-  if (!bloque.rotulos?.length) return lineasParaEscribir(doc, M, y - 3, anchoUtil, bloque.lineas ?? 2)
+  if (!bloque.rotulos?.length)
+    return lineasParaEscribir(doc, M, y - 3, anchoUtil, bloque.lineas ?? 2)
   let yy = y
   doc.setFontSize(10.5)
   for (const rotulo of bloque.rotulos) {
@@ -148,7 +149,10 @@ function bloqueVF(doc, bloque, y) {
   bloque.frases.forEach((frase, i) => {
     doc.setFont('helvetica', 'normal')
     doc.setTextColor(...NEGRO)
-    const partes = doc.splitTextToSize(`${String.fromCharCode(97 + i)}) ${frase}`, ancho - 2 * M - 30)
+    const partes = doc.splitTextToSize(
+      `${String.fromCharCode(97 + i)}) ${frase}`,
+      ancho - 2 * M - 30,
+    )
     doc.text(partes, M, yy + 4)
     for (const [k, letra] of ['V', 'F'].entries()) {
       const x = ancho - M - 24 + k * 13
@@ -244,7 +248,8 @@ export function armarSopa(palabras, lado = 12, semilla = 'sopa') {
     }
   }
   const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-  for (const fila of grilla) for (let j = 0; j < lado; j += 1) if (!fila[j]) fila[j] = ABC[Math.floor(r() * ABC.length)]
+  for (const fila of grilla)
+    for (let j = 0; j < lado; j += 1) if (!fila[j]) fila[j] = ABC[Math.floor(r() * ABC.length)]
   return { grilla, colocadas }
 }
 
@@ -259,7 +264,11 @@ function bloqueSopa(doc, bloque, y) {
   doc.setFontSize(13)
   doc.setTextColor(...NEGRO)
   grilla.forEach((fila, i) =>
-    fila.forEach((letra, j) => doc.text(letra, M + j * celda + celda / 2, y + i * celda + celda / 2 + 1.8, { align: 'center' })),
+    fila.forEach((letra, j) =>
+      doc.text(letra, M + j * celda + celda / 2, y + i * celda + celda / 2 + 1.8, {
+        align: 'center',
+      }),
+    ),
   )
   const xl = M + lado * celda + 10
   doc.setFont('helvetica', 'bold')
@@ -273,6 +282,158 @@ function bloqueSopa(doc, bloque, y) {
   return y + lado * celda + 8
 }
 
+/**
+ * Tablero de ajedrez con coordenadas. Las piezas van como LETRA en un círculo
+ * (R rey, D dama, T torre, A alfil, C caballo, P peón): Helvetica no trae los
+ * símbolos de ajedrez y la letra se lee igual en una fotocopia. Blancas en
+ * círculo vacío, negras en círculo relleno.
+ *
+ * piezas: [['e1', 'R', 'b'], ['e8', 'R', 'n']] · marcas: ['e4'] (una X suave)
+ */
+function bloqueTablero(doc, bloque, y) {
+  const ancho = doc.internal.pageSize.getWidth()
+  const c = 8.5
+  const lado = 8 * c
+  const x = (ancho - lado) / 2
+  const casilla = (coord) => {
+    const col = coord.charCodeAt(0) - 97
+    const fila = Number(coord[1]) - 1
+    return { cx: x + col * c + c / 2, cy: y + (7 - fila) * c + c / 2 }
+  }
+  for (let f = 0; f < 8; f += 1) {
+    for (let k = 0; k < 8; k += 1) {
+      // a1 es oscura: (col + fila) par desde abajo.
+      const oscura = (k + (7 - f)) % 2 === 0
+      if (oscura) {
+        doc.setFillColor(205, 210, 216)
+        doc.rect(x + k * c, y + f * c, c, c, 'F')
+      }
+    }
+  }
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(0.5)
+  doc.rect(x, y, lado, lado)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.setTextColor(...GRIS)
+  for (let k = 0; k < 8; k += 1) {
+    doc.text(String.fromCharCode(97 + k), x + k * c + c / 2, y + lado + 4, { align: 'center' })
+    doc.text(String(8 - k), x - 3, y + k * c + c / 2 + BASE, { align: 'center' })
+  }
+  for (const coord of bloque.marcas ?? []) {
+    const { cx, cy } = casilla(coord)
+    doc.setDrawColor(...GRIS)
+    doc.setLineWidth(0.4)
+    doc.line(cx - 2, cy - 2, cx + 2, cy + 2)
+    doc.line(cx - 2, cy + 2, cx + 2, cy - 2)
+  }
+  for (const [coord, letra, color] of bloque.piezas ?? []) {
+    const { cx, cy } = casilla(coord)
+    doc.setDrawColor(...NEGRO)
+    doc.setLineWidth(0.4)
+    if (color === 'n') {
+      doc.setFillColor(...NEGRO)
+      doc.circle(cx, cy, 3.3, 'FD')
+      doc.setTextColor(255, 255, 255)
+    } else {
+      doc.setFillColor(255, 255, 255)
+      doc.circle(cx, cy, 3.3, 'FD')
+      doc.setTextColor(...NEGRO)
+    }
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(8.5)
+    doc.text(letra, cx, cy + 1.1, { align: 'center' })
+  }
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(7.5)
+  doc.setTextColor(...GRIS)
+  doc.text('R rey · D dama · T torre · A alfil · C caballo · P peón', ancho / 2, y + lado + 9, {
+    align: 'center',
+  })
+  return y + lado + 14
+}
+
+/** El arco visto de frente, en 6 zonas con su casilla: para apuntar el remate. */
+function bloqueArco(doc, bloque, y) {
+  const ancho = doc.internal.pageSize.getWidth()
+  const w = 120
+  const h = 50
+  const x = (ancho - w) / 2
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(1.4)
+  doc.line(x, y + h, x, y)
+  doc.line(x, y, x + w, y)
+  doc.line(x + w, y, x + w, y + h)
+  doc.setLineWidth(0.3)
+  doc.setLineDashPattern([2, 1.5], 0)
+  doc.line(x + w / 3, y, x + w / 3, y + h)
+  doc.line(x + (2 * w) / 3, y, x + (2 * w) / 3, y + h)
+  doc.line(x, y + h / 2, x + w, y + h / 2)
+  doc.setLineDashPattern([], 0)
+  for (let f = 0; f < 2; f += 1) {
+    for (let k = 0; k < 3; k += 1) doc.circle(x + (k + 0.5) * (w / 3), y + (f + 0.5) * (h / 2), 4.5)
+  }
+  doc.setLineWidth(0.6)
+  doc.line(x - 12, y + h, x + w + 12, y + h)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.setTextColor(...GRIS)
+  doc.text('el arco visto de frente', ancho / 2, y + h + 5, { align: 'center' })
+  return y + h + 11
+}
+
+/** Una cancha entera vista desde arriba, con sus áreas: para dibujar jugadas. */
+function bloqueCampo(doc, bloque, y0) {
+  const y = y0 + 5
+  const ancho = doc.internal.pageSize.getWidth()
+  const w = 150
+  const h = 80
+  const x = (ancho - w) / 2
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(0.5)
+  doc.rect(x, y, w, h)
+  doc.line(x + w / 2, y, x + w / 2, y + h)
+  doc.circle(x + w / 2, y + h / 2, 10)
+  // Las áreas del arquero, en semicírculo como en fútbol de salón.
+  doc.rect(x, y + h / 2 - 20, 18, 40)
+  doc.rect(x + w - 18, y + h / 2 - 20, 18, 40)
+  doc.setLineWidth(1.2)
+  doc.line(x, y + h / 2 - 7, x, y + h / 2 + 7)
+  doc.line(x + w, y + h / 2 - 7, x + w, y + h / 2 + 7)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.setTextColor(...GRIS)
+  // La flecha va dibujada: Helvetica no tiene «→».
+  doc.text('mi equipo ataca hacia este lado', x + w - 14, y - 2, { align: 'right' })
+  doc.setLineWidth(0.4)
+  doc.line(x + w - 12, y - 3, x + w - 2, y - 3)
+  doc.line(x + w - 4.5, y - 4.5, x + w - 2, y - 3)
+  doc.line(x + w - 4.5, y - 1.5, x + w - 2, y - 3)
+  return y + h + 8
+}
+
+/** La mesa de tenis vista desde arriba: la red al medio y la línea central. */
+function bloqueMesa(doc, bloque, y) {
+  const ancho = doc.internal.pageSize.getWidth()
+  const w = 130
+  const h = 72
+  const x = (ancho - w) / 2
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(0.6)
+  doc.rect(x, y, w, h)
+  doc.setLineWidth(0.25)
+  doc.line(x, y + h / 2, x + w, y + h / 2)
+  doc.setLineWidth(1.4)
+  doc.line(x + w / 2, y - 4, x + w / 2, y + h + 4)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.setTextColor(...GRIS)
+  doc.text('red', x + w / 2 + 2, y - 2)
+  doc.text('mi lado', x + w / 4, y + h + 5, { align: 'center' })
+  doc.text('lado del rival', x + (3 * w) / 4, y + h + 5, { align: 'center' })
+  return y + h + 11
+}
+
 const BLOQUES = {
   cuadros: bloqueCuadros,
   lineas: bloqueLineas,
@@ -280,6 +441,10 @@ const BLOQUES = {
   vf: bloqueVF,
   cancha: bloqueCancha,
   sopa: bloqueSopa,
+  tablero: bloqueTablero,
+  arco: bloqueArco,
+  campo: bloqueCampo,
+  mesa: bloqueMesa,
 }
 
 /** El recuadro del maestro al pie: es la nota de Saber de esa página. */
@@ -304,12 +469,19 @@ function revisado(doc) {
 // ── Páginas ─────────────────────────────────────────────────────────────────
 
 function paginaActividad(doc, { clase, guia, pie }) {
-  cabeceraPagina(doc, { izquierda: pie, derecha: `Clase ${clase.numero} · Fecha: ${ddmm(clase.fecha)}` })
+  cabeceraPagina(doc, {
+    izquierda: pie,
+    derecha: `Clase ${clase.numero} · Fecha: ${ddmm(clase.fecha)}`,
+  })
   let y = titulo(doc, `Clase ${clase.numero} · ${guia.pagina.titulo}`, M + 6)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
   doc.setTextColor(...GRIS)
-  doc.text(doc.splitTextToSize(`Hoy en la cancha: ${guia.titulo}`, doc.internal.pageSize.getWidth() - 2 * M), M, y + 1)
+  doc.text(
+    doc.splitTextToSize(`Hoy aprendemos: ${guia.titulo}`, doc.internal.pageSize.getWidth() - 2 * M),
+    M,
+    y + 1,
+  )
   y += 9
   for (const bloque of guia.pagina.bloques) {
     y = consignas(doc, bloque.instrucciones ?? [], y)
@@ -322,7 +494,14 @@ function paginaBitacora(doc, { clases, guias, pie }) {
   const ancho = doc.internal.pageSize.getWidth()
   cabeceraPagina(doc, { izquierda: pie, derecha: 'Bitácora' })
   let y = titulo(doc, 'Mi bitácora deportiva', M + 6)
-  y = consignas(doc, ['Al terminar cada clase, anota tu marca.', 'Tómate el pulso 15 segundos y multiplícalo por 4.'], y + 4)
+  y = consignas(
+    doc,
+    [
+      'Al terminar cada clase, anota tu marca.',
+      'Tómate el pulso 15 segundos y multiplícalo por 4.',
+    ],
+    y + 4,
+  )
   const cols = [
     { t: 'Clase', w: 16 },
     { t: 'Fecha', w: 20 },
@@ -367,7 +546,14 @@ async function paginaPortada(doc, { estudiante, curso, config, mes, familia, QRC
   const ancho = doc.internal.pageSize.getWidth()
   doc.setDrawColor(...NEGRO)
   doc.setLineWidth(0.8)
-  doc.roundedRect(M - 4, M - 4, ancho - 2 * (M - 4), doc.internal.pageSize.getHeight() - 2 * (M - 4), 4, 4)
+  doc.roundedRect(
+    M - 4,
+    M - 4,
+    ancho - 2 * (M - 4),
+    doc.internal.pageSize.getHeight() - 2 * (M - 4),
+    4,
+    4,
+  )
   let y = titulo(doc, 'Mi cuadernillo de', M + 20, 22)
   y = titulo(doc, 'Educación Física', y + 4, 28)
   doc.setFont('helvetica', 'normal')
@@ -380,7 +566,12 @@ async function paginaPortada(doc, { estudiante, curso, config, mes, familia, QRC
   const lado = 50
   doc.addImage(qr, 'PNG', (ancho - lado) / 2, y + 22, lado, lado)
   doc.setFontSize(9)
-  doc.text('Tu maestro/a escanea este código para revisar tu trabajo.', ancho / 2, y + 22 + lado + 6, { align: 'center' })
+  doc.text(
+    'Tu maestro/a escanea este código para revisar tu trabajo.',
+    ancho / 2,
+    y + 22 + lado + 6,
+    { align: 'center' },
+  )
 
   let yy = y + 22 + lado + 22
   const filas = [
@@ -396,14 +587,22 @@ async function paginaPortada(doc, { estudiante, curso, config, mes, familia, QRC
     doc.setTextColor(...NEGRO)
     doc.text(`${rotulo}:`, M + 6, yy)
     doc.setFont('helvetica', 'normal')
-    doc.text(doc.splitTextToSize(valor || '______________________________', ancho - 2 * M - 52), M + 48, yy)
+    doc.text(
+      doc.splitTextToSize(valor || '______________________________', ancho - 2 * M - 52),
+      M + 48,
+      yy,
+    )
     yy += 10
   }
   yy += 6
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(11)
   doc.text('Para cuidar tu cuadernillo', M + 6, yy)
-  consignas(doc, ['Tráelo a cada clase.', 'Escribe y dibuja con lápiz.', 'No arranques hojas.'], yy + 7)
+  consignas(
+    doc,
+    ['Tráelo a cada clase.', 'Escribe y dibuja con lápiz.', 'No arranques hojas.'],
+    yy + 7,
+  )
 }
 
 function paginaInstrucciones(doc, { curso, n, paginasInterior, mes }) {
@@ -441,26 +640,14 @@ const MEDICION = {
   niveles: 'nivel 1, 2 o 3',
 }
 
-function molde({ cancha, aula }) {
-  // El molde de 80 min de la familia (docs/guias-clase/VOLEIBOL-4-6.md). Los
-  // minutos de cancha son los que el reparto deja a los ejercicios y al juego.
-  const practica = cancha - 10 - 3 - 11
-  const cuaderno = aula - 3 - 4
+/** Los tramos del molde con su horario: «0–3», «3–13»… */
+function horario(molde) {
   let t = 0
-  const tramo = (min, parte, donde) => {
-    const fila = [`${t}–${t + min}`, parte, donde]
-    t += min
+  return molde.map((tramo) => {
+    const fila = { ...tramo, rango: `${t}–${t + tramo.min}` }
+    t += tramo.min
     return fila
-  }
-  return [
-    tramo(3, 'Saludo, asistencia (QR) y reto del día', 'patio'),
-    tramo(10, 'Calentamiento dirigido al gesto del día', 'cancha'),
-    tramo(practica, 'Ejercicios en progresión', 'cancha'),
-    tramo(11, 'Juego aplicado', 'cancha'),
-    tramo(3, 'Vuelta a la calma y pulso', 'cancha'),
-    tramo(cuaderno, 'Cuadernillo: página de la clase', 'aula'),
-    tramo(4, 'Cierre: ¿qué aprendí? · ¿cómo me porté?', 'aula'),
-  ]
+  })
 }
 
 function paginaGuia(doc, { clase, guia, curso, config }) {
@@ -480,7 +667,8 @@ function paginaGuia(doc, { clase, guia, curso, config }) {
   // El reparto de los 80 minutos, en una tabla corta. Letra grande: la guía
   // se lee de pie, en la cancha.
   doc.setFontSize(10)
-  for (const [min, parte, donde] of molde(guia.reparto)) {
+  const tramos = horario(guia.molde)
+  for (const { rango: min, parte, donde } of tramos) {
     doc.setTextColor(...NEGRO)
     doc.setFont('helvetica', 'bold')
     doc.text(min, M, y)
@@ -508,33 +696,55 @@ function paginaGuia(doc, { clase, guia, curso, config }) {
     y += 3.5
   }
   seccion('Reto del día', guia.reto)
-  seccion('Calentamiento (10 min)', guia.calentamiento)
-  seccion('Ejercicios', guia.ejercicios.map((e, i) => `${i + 1}. ${e}`))
-  seccion('Juego aplicado (11 min)', guia.juego)
-  seccion('Cuadernillo', `Página «${guia.pagina.titulo}». Se trabaja en el aula y se revisa a fin de mes (Saber).`)
+  // Una sección por tramo con contenido propio, con los minutos del molde.
+  for (const tramo of tramos) {
+    const cuerpo = tramo.campo && guia[tramo.campo]
+    if (!cuerpo) continue
+    seccion(
+      `${tramo.parte} (${tramo.min} min)`,
+      Array.isArray(cuerpo) ? cuerpo.map((e, i) => `${i + 1}. ${e}`) : cuerpo,
+    )
+  }
+  seccion(
+    'Cuadernillo',
+    `Página «${guia.pagina.titulo}». Se trabaja en el aula y se revisa a fin de mes (Saber).`,
+  )
 
   const ev = guia.evaluacion
   const fila = (dim, e) =>
     `${dim}: ${e.que} — ${MEDICION[e.medicion]}${e.meta ? `, meta ${e.meta} (ajústala a tu curso)` : ''}`
-  seccion('Qué se registra hoy', [fila('Hacer 1', ev.hacer1), fila('Hacer 2', ev.hacer2), fila('Ser', ev.ser)])
+  seccion('Qué se registra hoy', [
+    fila('Hacer 1', ev.hacer1),
+    fila('Hacer 2', ev.hacer2),
+    fila('Ser', ev.ser),
+  ])
   seccion('Si llueve o no hay cancha', guia.lluvia)
 }
 
 // ── Lo que se exporta ─────────────────────────────────────────────────────
 
-const conGuia = (clases, guias) => clases.map((clase, i) => ({ clase, guia: guias[i] })).filter((x) => x.guia)
+const conGuia = (clases, guias) =>
+  clases.map((clase, i) => ({ clase, guia: guias[i] })).filter((x) => x.guia)
 
 /**
  * El cuadernillo de un curso para un mes: instrucciones de impresión, una
  * portada con QR por estudiante y el interior (una página por clase + la
  * bitácora), que es igual para todos.
  */
-export async function crearCuadernilloPdf({ config = {}, curso, clases = [], guias = [], mes = '' }) {
+export async function crearCuadernilloPdf({
+  config = {},
+  curso,
+  clases = [],
+  guias = [],
+  mes = '',
+}) {
   const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
   const pares = conGuia(clases, guias)
   const estudiantes = curso?.students ?? []
-  const familia = pares[0]?.guia?.familia ?? ''
+  // Un mes puede mezclar deportes (fútbol una semana, ajedrez la otra): se
+  // nombran todos, en el orden en que aparecen.
+  const familia = [...new Set(pares.map((p) => p.guia.familia))].join(' · ')
   const pie = `${txt(curso?.label)} · ${familia} · ${mes}`
 
   paginaInstrucciones(doc, { curso, n: estudiantes.length, paginasInterior: pares.length + 1, mes })

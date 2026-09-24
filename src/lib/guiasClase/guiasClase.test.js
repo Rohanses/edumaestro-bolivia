@@ -1,21 +1,29 @@
 import { describe, expect, it } from 'vitest'
-import { familiaDeTema, guiasDelMes, mesesConGuias } from './index.js'
+import { FAMILIAS, familiaDeTema, guiasDelMes, mesesConGuias } from './index.js'
+import { MOLDES, repartoDe } from './moldes.js'
 import { planDelTrimestre } from '../cuadernoPDC.js'
 import { GUIAS_VOLEIBOL } from './voleibol.js'
 import { armarSopa, crearCuadernilloPdf, crearGuiaMaestroPdf } from '../cuadernilloPdf.js'
 
 const EF = 'Educación Física y Deportes'
-const clases = (temas) => temas.map((tema, i) => ({ numero: i + 1, fecha: `2026-05-0${i + 1}`, tema }))
+const clases = (temas) =>
+  temas.map((tema, i) => ({ numero: i + 1, fecha: `2026-05-0${i + 1}`, tema }))
 
 describe('qué guía le toca a cada clase', () => {
-  it('sólo Ed. Física de 4° a 6°, y sólo con temas de vóley', () => {
-    expect(familiaDeTema({ area: EF, grado: '5', tema: 'Voleibol: posiciones y rotación' })?.id).toBe('voleibol')
+  it('sólo Ed. Física de 4° a 6°, y cada tema a su deporte', () => {
+    expect(
+      familiaDeTema({ area: EF, grado: '5', tema: 'Voleibol: posiciones y rotación' })?.id,
+    ).toBe('voleibol')
     expect(familiaDeTema({ area: EF, grado: '3', tema: 'Voleibol: el saque bajo' })).toBeNull()
     expect(familiaDeTema({ area: 'Matemática', grado: '5', tema: 'Voleibol' })).toBeNull()
     // El tenis de mesa también «saca»: no es vóley.
-    expect(familiaDeTema({ area: EF, grado: '5', tema: 'Tenis de mesa: servicio (saque)' })).toBeNull()
+    expect(
+      familiaDeTema({ area: EF, grado: '5', tema: 'Tenis de mesa: servicio (saque)' })?.id,
+    ).toBe('tenis-mesa')
     // Y el tema de 5° que no nombra al vóley, pero lo es.
-    expect(familiaDeTema({ area: EF, grado: '5', tema: 'Saques: fuerza y dirección' })?.id).toBe('voleibol')
+    expect(familiaDeTema({ area: EF, grado: '5', tema: 'Saques: fuerza y dirección' })?.id).toBe(
+      'voleibol',
+    )
   })
 
   it('el PDC de 4° en su orden: cada clase su guía, ninguna repetida', () => {
@@ -34,27 +42,40 @@ describe('qué guía le toca a cada clase', () => {
   })
 
   it('un tema fuera de la familia se queda sin guía, y el resto sigue', () => {
-    const mes = clases(['Voleibol: posiciones y rotación', 'Mini atletismo: obstáculos', 'Voleo: colocación y precisión'])
+    const mes = clases([
+      'Voleibol: posiciones y rotación',
+      'Mini atletismo: obstáculos',
+      'Voleo: colocación y precisión',
+    ])
     const ids = guiasDelMes({ clases: mes, area: EF, grado: '5' }).map((g) => g?.id ?? null)
     expect(ids).toEqual(['vo5-rotacion', null, 'vo5-colocacion'])
   })
 
   it('el mismo tema en 4 clases no repite la guía: avanza por la progresión', () => {
-    const mes = clases(Array(4).fill('Voleibol: Sistemas de juego, táctica ofensiva y defensiva acorde a reglas de juego'))
+    const mes = clases(
+      Array(4).fill(
+        'Voleibol: Sistemas de juego, táctica ofensiva y defensiva acorde a reglas de juego',
+      ),
+    )
     const ids = guiasDelMes({ clases: mes, area: EF, grado: '6' }).map((g) => g.id)
     expect(new Set(ids).size).toBe(4)
   })
 })
 
 describe('el contenido que ve el estudiante', () => {
-  const todas = Object.values(GUIAS_VOLEIBOL).flat()
+  const todas = FAMILIAS.flatMap((f) => Object.values(f.guias).flat())
 
-  it('12 guías, 4 por grado, cada una con su página y su evaluación completa', () => {
-    expect(todas).toHaveLength(12)
+  it('cada guía tiene su página y su evaluación completa, y su id no se repite', () => {
+    expect(new Set(todas.map((g) => g.id)).size).toBe(todas.length)
     for (const g of todas) {
       expect(g.pagina.bloques.length, g.id).toBeGreaterThan(0)
       expect(g.evaluacion.hacer1 && g.evaluacion.hacer2 && g.evaluacion.ser, g.id).toBeTruthy()
+      expect(g.lluvia, g.id).toBeTruthy()
     }
+  })
+
+  it('Voleibol: 4 guías por grado', () => {
+    expect(Object.values(GUIAS_VOLEIBOL).map((l) => l.length)).toEqual([4, 4, 4])
   })
 
   /**
@@ -64,7 +85,25 @@ describe('el contenido que ve el estudiante', () => {
   it('las consignas son frases cortas, un paso por línea', () => {
     for (const g of todas)
       for (const b of g.pagina.bloques)
-        for (const c of b.instrucciones ?? []) expect(c.length, `${g.id}: ${c}`).toBeLessThanOrEqual(75)
+        for (const c of b.instrucciones ?? [])
+          expect(c.length, `${g.id}: ${c}`).toBeLessThanOrEqual(75)
+  })
+
+  it('cada bloque es de un tipo que el PDF sabe dibujar', () => {
+    const tipos = [
+      'cuadros',
+      'lineas',
+      'tabla',
+      'vf',
+      'cancha',
+      'sopa',
+      'tablero',
+      'arco',
+      'campo',
+      'mesa',
+    ]
+    for (const g of todas)
+      for (const b of g.pagina.bloques) expect(tipos, `${g.id}: ${b.tipo}`).toContain(b.tipo)
   })
 
   it('la sopa de letras trae todas sus palabras y sale igual en cada descarga', () => {
@@ -74,7 +113,11 @@ describe('el contenido que ve el estudiante', () => {
     expect(armarSopa(palabras).grilla).toEqual(a.grilla)
     const filas = a.grilla.map((f) => f.join(''))
     const columnas = a.grilla[0].map((_, j) => a.grilla.map((f) => f[j]).join(''))
-    for (const p of palabras) expect([...filas, ...columnas].some((l) => l.includes(p)), p).toBe(true)
+    for (const p of palabras)
+      expect(
+        [...filas, ...columnas].some((l) => l.includes(p)),
+        p,
+      ).toBe(true)
   })
 })
 
@@ -101,7 +144,13 @@ describe('los PDF', () => {
    * interior, que es lo barato.
    */
   it('cuadernillo: instrucciones + una portada por estudiante + 4 clases + bitácora', async () => {
-    const doc = await crearCuadernilloPdf({ config: { area: EF }, curso, clases: mes, guias, mes: 'PDC 2' })
+    const doc = await crearCuadernilloPdf({
+      config: { area: EF },
+      curso,
+      clases: mes,
+      guias,
+      mes: 'PDC 2',
+    })
     expect(doc.getNumberOfPages()).toBe(1 + 2 + 4 + 1)
   })
 
@@ -112,7 +161,14 @@ describe('los PDF', () => {
 })
 
 describe('los meses que ofrece el cuaderno', () => {
-  const curso = { id: 'c4', level: 'Primaria', grade: '4', parallel: 'A', label: '4° A', students: [] }
+  const curso = {
+    id: 'c4',
+    level: 'Primaria',
+    grade: '4',
+    parallel: 'A',
+    label: '4° A',
+    students: [],
+  }
   const T2 = { inicio: '2026-05-04', fin: '2026-08-28' }
   const pdc = (num, temas) => ({
     id: `p${num}`,
@@ -137,14 +193,24 @@ describe('los meses que ofrece el cuaderno', () => {
   })
   const plan = planDelTrimestre({
     pdcs: [
-      pdc(1, ['Mini atletismo: saltos', 'Salto de longitud: carrera y batida', 'Técnica de carrera de velocidad', 'Mini atletismo: relevos']),
+      pdc(1, [
+        'Mini atletismo: saltos',
+        'Salto de longitud: carrera y batida',
+        'Técnica de carrera de velocidad',
+        'Mini atletismo: relevos',
+      ]),
       pdc(2, [
         'Voleibol: el saque bajo',
         'Voleibol: voleo de dedos y antebrazo',
         'Voleibol: voleo alto, bajo y saques',
         'Mini torneo de vóley: cooperación y normas',
       ]),
-      pdc(3, ['Mini baloncesto: pase y recepción', 'Mini baloncesto: dribling en movimiento', 'Mini baloncesto: pase', 'Mini baloncesto: juego']),
+      pdc(3, [
+        'Mini baloncesto: pase y recepción',
+        'Mini baloncesto: dribling en movimiento',
+        'Mini baloncesto: pase',
+        'Mini baloncesto: juego',
+      ]),
     ],
     curso,
     periodoId: 'trimestre-2',
@@ -154,10 +220,116 @@ describe('los meses que ofrece el cuaderno', () => {
   })
 
   it('sólo el mes de vóley, con sus 4 clases numeradas desde 1 y una guía cada una', () => {
-    const meses = mesesConGuias({ periodos: [{ id: 'trimestre-2', plan, fechas }], curso, area: EF })
+    const meses = mesesConGuias({
+      periodos: [{ id: 'trimestre-2', plan, fechas }],
+      curso,
+      area: EF,
+    })
     expect(meses).toHaveLength(1)
     expect(meses[0].etiqueta).toMatch(/^PDC 2 · /)
     expect(meses[0].clases.map((c) => c.numero)).toEqual([1, 2, 3, 4])
-    expect(meses[0].guias.map((g) => g.id)).toEqual(['vo4-saque', 'vo4-voleo', 'vo4-fundamentos', 'vo4-torneo'])
+    expect(meses[0].guias.map((g) => g.id)).toEqual([
+      'vo4-saque',
+      'vo4-voleo',
+      'vo4-fundamentos',
+      'vo4-torneo',
+    ])
+  })
+})
+
+describe('el reparto de los 80 minutos (decisión del usuario, 24-09-2026)', () => {
+  it('cada molde dura 80 minutos: 2 períodos de 40', () => {
+    for (const [nombre, molde] of Object.entries(MOLDES))
+      expect(
+        molde.reduce((t, x) => t + x.min, 0),
+        nombre,
+      ).toBe(80)
+  })
+
+  it('deportes 70/30, ajedrez 30/70 y salud cerca de 50/50', () => {
+    expect(repartoDe(MOLDES.deportes)).toEqual({ cancha: 56, aula: 24 })
+    expect(repartoDe(MOLDES.ajedrez)).toEqual({ cancha: 24, aula: 56 })
+    const salud = repartoDe(MOLDES.salud)
+    expect(Math.abs(salud.cancha - salud.aula)).toBeLessThanOrEqual(8)
+  })
+})
+
+/**
+ * Los temas REALES del catálogo (consultados el 24-09-2026): si uno se queda
+ * sin familia, el maestro que lo elija no verá guía para esa clase.
+ */
+const CATALOGO_T3 = {
+  4: [
+    'Fútbol de salón: finta, regate y portero',
+    'La finta: engaño táctico',
+    'Ajedrez: defensa y ataque',
+    'Balonmano (handball): juego de equipo',
+    'El portero: reflejos y seguridad',
+    'Ajedrez: jugadas extraordinarias',
+    'Ajedrez: torneo de convivencia',
+    'Balonmano: fundamentos básicos',
+    'Balonmano: trabajo de equipo',
+    'Feria deportiva final',
+    'Fútbol de salón: el regate',
+    'Deportes de conjunto Balonmano (Handball), juego recreativo de equipo',
+    'Deportes de mesa: Ajedrez, jugadas extraordinarias, entre niñas y niños',
+  ],
+  5: [
+    'Ajedrez: jaque y cómo evitarlo',
+    'Fútbol: el cabeceo técnico',
+    'Mini fútbol: golpeo, cabeceo y remate',
+    'Ajedrez: enroque y táctica',
+    'Fútbol: remate y técnica de finalización',
+    'Tenis de mesa: iniciación',
+    'Ajedrez: movimientos especiales, jaque y enroques',
+    'Tenis de mesa: servicio (saque)',
+    'Torneo final de ajedrez',
+    'Feria integradora de logros anuales',
+    'Fútbol: golpeo de precisión',
+    'Tenis de mesa: golpe de revés',
+    'Ajedrez: tablero, valor de las piezas, movimientos especiales, jaque, enroques, mates básicos y notación',
+  ],
+  6: [
+    'Ajedrez: jaque mate básico',
+    'Fútbol: sistemas y táctica ofensiva y defensiva',
+    'Fútbol: técnica de cabeceo táctico',
+    'Ajedrez: notación algebraica simple',
+    'Fútbol: remate técnico y potencia',
+    'Tenis de mesa y su reglamento',
+    'Ajedrez: jaque, enroques, mates y notación',
+    'Tenis de mesa: iniciación a efectos básicos',
+    'Torneo final de ajedrez',
+    'Feria de clausura deportiva',
+    'Fútbol: técnica de golpeo avanzado',
+    'Tenis de mesa: desplazamiento y posicionamiento',
+  ],
+}
+
+describe('el 3.er trimestre del catálogo tiene guía para cada tema', () => {
+  for (const [grado, temas] of Object.entries(CATALOGO_T3)) {
+    it(`${grado}°: todos los temas caen en una familia`, () => {
+      for (const tema of temas)
+        expect(familiaDeTema({ area: EF, grado, tema }), tema).not.toBeNull()
+    })
+  }
+
+  it('cada tema cae en la familia que le corresponde', () => {
+    const familia = (tema, grado = '5') => familiaDeTema({ area: EF, grado, tema })?.id
+    expect(familia('Torneo final de ajedrez')).toBe('ajedrez')
+    expect(familia('Tenis de mesa: servicio (saque)')).toBe('tenis-mesa')
+    expect(familia('El portero: reflejos y seguridad', '4')).toBe('futbol')
+    expect(familia('Feria integradora de logros anuales')).toBe('feria')
+    expect(familia('Balonmano: fundamentos básicos', '4')).toBe('balonmano')
+  })
+
+  it('un mes que mezcla fútbol y ajedrez da a cada clase la guía de su deporte', () => {
+    const mes = clases([
+      'La finta: engaño táctico',
+      'Ajedrez: defensa y ataque',
+      'El portero: reflejos y seguridad',
+      'Ajedrez: jugadas extraordinarias',
+    ])
+    const ids = guiasDelMes({ clases: mes, area: EF, grado: '4' }).map((g) => g.id)
+    expect(ids).toEqual(['fu4-finta', 'aj4-ataque', 'fu4-portero', 'aj4-extraordinarias'])
   })
 })
