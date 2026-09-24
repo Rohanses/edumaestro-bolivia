@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
-import Logo from '../components/Logo.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
@@ -173,11 +172,6 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-5">
-      {/* Marca: sólo en móvil (en escritorio ya está en la barra lateral) */}
-      <div className="md:hidden">
-        <Logo size={32} conNombre />
-      </div>
-
       {/* Cabecera personal: foto + saludo + créditos */}
       <header className="flex items-center gap-3">
         <Link to="/perfil" title="Mi perfil" className="shrink-0">
