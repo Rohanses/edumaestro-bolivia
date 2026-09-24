@@ -58,6 +58,43 @@ function cargaSecundaria(area, g) {
 // Inicial: 5 horas pedagógicas al día × 5 días (RM 0001/2026, Art. 7.a).
 export const CARGA_INICIAL = 25
 
+/**
+ * Cuántos períodos ocupa UNA SEMANA del PDC en un área.
+ *
+ * MANDA LA CARGA HORARIA OFICIAL, no lo que traiga la secuencia del catálogo.
+ * Las secuencias llevan ese número puesto por lote —4 en casi toda Primaria, 6
+ * en casi toda Secundaria— sin mirar el área: de las 4.127 del catálogo, sólo
+ * 272 coincidían con la carga que fija la norma (medido el 23-09-2026). Y ese
+ * número no se queda en la pantalla: es la columna «Períodos» del PDC que el
+ * maestro entrega firmado a su dirección, donde significa, literalmente,
+ * cuántos períodos ocupa esa semana.
+ *
+ * El caso que lo destapó: Educación Física de Primaria son 2 períodos a la
+ * semana y las secuencias decían 3 o 4. El maestro entregaba un plan con una
+ * carga horaria que no le corresponde.
+ *
+ * Sigue siendo editable: esto es sólo el valor con el que llega la casilla, y
+ * una unidad educativa puede repartir su carga de otra forma.
+ *
+ * PRIMARIA Y SECUNDARIA, que son los niveles cuya carga por área fija la
+ * norma (Lineamientos Curriculares 2023, Cuadros 4 y 5, en horas al MES: lo
+ * rotula así la RM 0244/2023, Art. 14). Y la Guía del PDC de Secundaria (p. 15)
+ * dice qué va en la casilla: «los periodos por semana de acuerdo al área de
+ * saberes y conocimientos y año de escolaridad».
+ *
+ * Ojo, verificado el 24-09-2026: en Secundaria los totales de los Lineamientos
+ * no caben en las 30 horas semanales de la RM 0001/2026 (Art. 7.b), ni quitando
+ * Técnica, que desde 3° va en horario alterno (RM 0244/2023, Art. 15). Eso es
+ * cosa del horario del colegio, no de la casilla, y por eso sigue editable.
+ */
+export function periodosDeLaSemana({ nivel, area, grado, secuencia } = {}) {
+  const oficial =
+    nivel === 'Primaria' || nivel === 'Secundaria'
+      ? cargaHorariaSemanal({ nivel, area, grado })
+      : null
+  return oficial ?? secuencia?.duracion_periodos ?? 4
+}
+
 export function cargaHorariaSemanal({ nivel, area, grado } = {}) {
   const g = gradoNum(grado)
   if (nivel === 'Inicial') return CARGA_INICIAL // integrada, igual en zona urbana y rural
