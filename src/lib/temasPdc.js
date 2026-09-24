@@ -143,3 +143,43 @@ export function temasParaArchivo(temas, max = 40) {
   }
   return salida
 }
+
+/**
+ * Los temas de un PDC en cualquiera de las formas en que llega a un generador:
+ * la fila guardada (`pdc_areas` como lista), los datos del editor (`areas` con
+ * sus `semanas`), el formato plano (`semanas`), el modular (contenidos por año)
+ * y el multigrado (su núcleo común, que es lo que lo distingue).
+ *
+ * Ojo: en modular, especial y multigrado `pdc_areas` es un OBJETO, no una lista
+ * (ver CLAUDE.md): por eso se mira `Array.isArray` antes de recorrerlo.
+ */
+export function temasDeDatos(d) {
+  if (!d) return []
+  const areas =
+    (Array.isArray(d.pdc_areas) && d.pdc_areas.length && d.pdc_areas) ||
+    (Array.isArray(d.areas) && d.areas.length && d.areas) ||
+    []
+  const deArea = (a) => {
+    const semanas = (a?.semanas ?? []).map((s) => s?.contenido ?? s?.tema).filter(Boolean)
+    if (semanas.length) return semanas
+    const porAnio = Object.values(a?.porAnio ?? {}).flatMap((x) => x?.contenidos ?? [])
+    if (porAnio.filter(Boolean).length) return porAnio
+    return (a?.temas ?? []).map((t) => t?.titulo ?? t)
+  }
+  let temas = areas.flatMap(deArea).filter(Boolean)
+  if (!temas.length) temas = (d.semanas ?? []).map((s) => s?.contenido).filter(Boolean)
+  if (!temas.length && d.nucleo) temas = [d.nucleo]
+  return temas
+}
+
+/**
+ * Lo que distingue un documento de otro del mismo trimestre: «_N2_Voleibol-
+ * saque-voleo-torneo». Sin esto, las evaluaciones de los PDC 1, 2 y 3 se
+ * llamaban igual y el celular avisaba que se estaba bajando «el mismo archivo»
+ * (pedido del usuario, 24-09-2026).
+ */
+export function sufijoPDC(d, { conNumero = true } = {}) {
+  const n = conNumero && d?.num_pdc ? `_N${d.num_pdc}` : ''
+  const temas = temasParaArchivo(temasDeDatos(d))
+  return `${n}${temas ? `_${temas}` : ''}`
+}

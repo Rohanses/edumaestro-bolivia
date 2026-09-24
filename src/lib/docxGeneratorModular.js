@@ -1,3 +1,4 @@
+import { sufijoPDC } from './temasPdc.js'
 import { nombreNecesidad } from './adaptacionesTemas.js'
 import {
   AlignmentType,
@@ -424,7 +425,8 @@ async function armarDocxModular(d, orientacion) {
   // Sin campo el nombre salía «PDC_Modular__Rote1_N1.docx», con el hueco a la
   // vista en el disco del maestro.
   const campo = limpiar(d.campo)
-  const nombre = `PDC_Modular${campo ? `_${campo}` : ''}_Rote${d.rote ?? 1}_N${d.num_pdc ?? 1}.docx`
+  // Con sus contenidos al final: dos PDC del mismo rote no se confundían en descargas.
+  const nombre = `PDC_Modular${campo ? `_${campo}` : ''}_Rote${d.rote ?? 1}_N${d.num_pdc ?? 1}${sufijoPDC(d, { conNumero: false })}.docx`
   return { blob, nombre }
 }
 

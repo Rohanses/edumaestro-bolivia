@@ -67,7 +67,7 @@ describe('descarga de los documentos de CEA', () => {
   // lleva «N° de PDC»: el archivo salía como «…_T1_Nundefined.docx».
   it('nombra el archivo como plan modular y sin número de PDC', async () => {
     const { nombre } = await generarDocxBlob(planCEA('modulos'))
-    expect(nombre).toBe('Plan-Modular_Parvularia_Tecnico-Basico_T1.docx')
+    expect(nombre).toBe('Plan-Modular_Parvularia_Tecnico-Basico_T1_Cuidados-Teorias.docx')
     expect(nombre).not.toContain('undefined')
   })
 
