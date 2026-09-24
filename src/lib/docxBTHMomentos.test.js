@@ -56,7 +56,8 @@ describe('el momento del módulo llega al documento', () => {
     const zip = await JSZip.loadAsync(await blob.arrayBuffer())
     const xml = await zip.file('word/document.xml').async('string')
     const plano = xml.replace(/<[^>]+>/g, '')
-    expect(nombre).toBe('PDC_Mecanica-Automotriz_6_BTH_T1_N1.docx')
+    // Con el tema al final: dos PDC del mismo N° ya no se confunden en descargas.
+    expect(nombre).toBe('PDC_Mecanica-Automotriz_6_BTH_T1_N1_Motores.docx')
     // El momento llega entero, con su etiqueta y sus tildes.
     expect(plano).toContain('registramos el consumo de aceite para diagnosticar su desgaste. (Práctica)')
     // La Valoración lleva las dos caras: el juicio y la metacognición.
@@ -77,6 +78,6 @@ describe('el momento del módulo llega al documento', () => {
     const { num_pdc: _sin, ...planSinNumero } = plan
     const { nombre } = await generarDocxBlob(planSinNumero)
     expect(nombre).not.toContain('undefined')
-    expect(nombre).toBe('PDC_Mecanica-Automotriz_6_BTH_T1.docx')
+    expect(nombre).toBe('PDC_Mecanica-Automotriz_6_BTH_T1_Motores.docx')
   })
 })

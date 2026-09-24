@@ -23,6 +23,7 @@ import {
   COLUMNAS_FIJAS_SER,
   EXPLICACION_CALIFICACION,
   PESOS,
+  areaDelPDC,
   areasEnPDCs,
   coincidenciaArea,
   campoDelArea,
@@ -49,6 +50,7 @@ import {
 import PasarLista from "../components/PasarLista.jsx";
 import HoyEnClase from "../components/HoyEnClase.jsx";
 import { clasesDeHoy, proximaClase } from "../lib/hoyEnClase.js";
+import { resumenTemas } from "../lib/temasPdc.js";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
@@ -2000,6 +2002,16 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // Cómo se nombra un PDC en la lista del paso 3: N°, grado y sus temas
+  // abreviados. Antes decía «Educación Física · 5° · N° 2» y dos PDC del mismo
+  // número no se distinguían.
+  const temasDePDC = (p) => (areaDelPDC(p, config.area)?.semanas ?? []).map((sem) => sem?.contenido);
+  const etiquetaPDC = (p) => {
+    const temas = resumenTemas(temasDePDC(p), 60);
+    const area = config.area ? "" : `${p.area} · `;
+    return `N° ${p.num_pdc} · ${area}${p.grado}${temas ? ` · ${temas}` : ""}${pdcVacio(p, config.area) ? " (vacío)" : ""}`;
+  };
+
   // El día del maestro (ver lib/hoyEnClase.js y components/HoyEnClase.jsx).
   const ahora = new Date();
   const fechasDe = (group) => periodosCuaderno.flatMap((period) => calendarMap[group.id]?.[period.id] ?? []);
@@ -2791,7 +2803,14 @@ function CuadernoEditor({ userId }) {
                           <div className="space-y-1.5">
                             {periodosCuaderno.map((period) => {
                               const x = planes[group.id]?.[period.id];
-                              const delTrimestre = (pdcs || []).filter((p) => `${p.trimestre}` === `${period.id.match(/\d+/)?.[0]}`);
+                              // Sólo los PDC de la materia del cuaderno: la lista mostraba
+                              // los de todas las áreas del trimestre (pedido del usuario,
+                              // 24-09-2026). Sin área elegida todavía, se ven todos.
+                              const delTrimestre = (pdcs || []).filter(
+                                (p) =>
+                                  `${p.trimestre}` === `${period.id.match(/\d+/)?.[0]}` &&
+                                  (!config.area || coincidenciaArea(p, config.area)),
+                              );
                               const mismoGrado = (p) => gradoDe(p.grado) === gradoDe(group.grade);
                               const delGrado = delTrimestre.filter(mismoGrado);
                               const otros = delTrimestre.filter((p) => !mismoGrado(p));
@@ -2810,7 +2829,9 @@ function CuadernoEditor({ userId }) {
                                         : "border-success/50 bg-success/5 text-success";
                                     return (
                                       <div key={num} className={`flex flex-wrap items-center gap-1 rounded-lg border px-2 py-1 ${estilo}`}>
-                                        <span className="font-semibold">{!elegido ? "·" : vacio ? "✕" : "✓"} PDC {num}</span>
+                                        <span className="font-semibold" title={elegido ? etiquetaPDC(elegido) : undefined}>
+                                          {!elegido ? "·" : vacio ? "✕" : "✓"} PDC {num}
+                                        </span>
                                         {vacio ? <span className="text-[10px] font-semibold">vacío</span> : null}
                                         {porParecido && !vacio ? (
                                           <span
@@ -2829,20 +2850,20 @@ function CuadernoEditor({ userId }) {
                                           aria-label={`${group.label}, ${period.label}, PDC ${num}`}
                                           value={clave in eleccionesPDC ? eleccionesPDC[clave] : elegido?.id ?? ""}
                                           onChange={(event) => setEleccionesPDC((current) => ({ ...current, [clave]: event.target.value }))}
-                                          className="max-w-40 bg-transparent text-[11px] text-slate-700 outline-none"
+                                          className="max-w-56 bg-transparent text-[11px] text-slate-700 outline-none"
                                         >
                                           <option value="">{elegido ? "Ninguno" : "Falta"}</option>
                                           {delGrado.length ? (
                                             <optgroup label={`De ${gradoDe(group.grade)}°`}>
                                               {delGrado.map((p) => (
-                                                <option key={p.id} value={p.id}>{`${p.area} · ${p.grado} · N° ${p.num_pdc}${pdcVacio(p, config.area) ? " (vacío)" : ""}`}</option>
+                                                <option key={p.id} value={p.id}>{etiquetaPDC(p)}</option>
                                               ))}
                                             </optgroup>
                                           ) : null}
                                           {otros.length ? (
                                             <optgroup label="Otros grados">
                                               {otros.map((p) => (
-                                                <option key={p.id} value={p.id}>{`${p.area} · ${p.grado} · N° ${p.num_pdc}${pdcVacio(p, config.area) ? " (vacío)" : ""}`}</option>
+                                                <option key={p.id} value={p.id}>{etiquetaPDC(p)}</option>
                                               ))}
                                             </optgroup>
                                           ) : null}
