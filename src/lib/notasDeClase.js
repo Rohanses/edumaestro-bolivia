@@ -53,7 +53,8 @@ export function ponerNota(notas, { cursoId, fecha, clave, productoId, valor }) {
  */
 export function completarClase(notas, { cursoId, fecha, curso, producto, claveDe }) {
   if (!producto) return notas
-  const valor = producto.medicion === 'conteo' ? String(producto.meta ?? '') : POR_DEFECTO[producto.medicion]
+  const valor =
+    producto.medicion === 'conteo' ? String(producto.meta ?? '') : POR_DEFECTO[producto.medicion]
   if (!valor) return notas
   let salida = notas
   for (const estudiante of curso?.students ?? []) {
@@ -97,6 +98,77 @@ export const marcadosEnClase = (notas, cursoId, fecha) =>
 export function textoDeMarca(producto, marca) {
   if (marca === '' || marca === null || marca === undefined) return ''
   if (producto?.medicion === 'conteo') return `${marca}/${producto.meta}`
-  if (producto?.medicion === 'cotejo') return { S: 'Sí', P: 'En proceso', N: 'No' }[String(marca).toUpperCase()] ?? ''
+  if (producto?.medicion === 'cotejo')
+    return { S: 'Sí', P: 'En proceso', N: 'No' }[String(marca).toUpperCase()] ?? ''
   return String(marca)
+}
+
+// ── Del registro detallado al registro oficial ───────────────────────────────
+
+const promedio = (lista) => (lista.length ? lista.reduce((a, b) => a + b, 0) / lista.length : null)
+// 0,7 × 45 da 31,4999… en coma flotante: sin el ajuste, un 31,5 bajaba a 31.
+const redondear = (x) => Math.round(x + 1e-9)
+
+/**
+ * Las casillas del registro oficial de UN estudiante: cada criterio del PDC con
+ * el promedio de sus notas, en puntos de su dimensión (Ser/10, Saber/45,
+ * Hacer/40). Es el «registro aparte» que pidió el usuario (24-09-2026): el
+ * registro oficial tiene pocas casillas y un trimestre deja unas 16 notas por
+ * mes; aquí se guardan todas y a la casilla va su promedio.
+ *
+ * Sólo cuentan los meses CONFIRMADOS en el cierre de mes: nada llega al
+ * registro sin el visto bueno del maestro.
+ *
+ * @returns { ser: { [criterio]: puntos }, saber, hacer, promedio: { ser, saber, hacer } }
+ */
+export function casillasDelRegistro({ notasCurso, clave, clases = [], confirmado = () => true }) {
+  const acum = { ser: {}, saber: {}, hacer: {} }
+  for (const clase of clases) {
+    if (!confirmado(clase)) continue
+    const delDia = notasCurso?.[clase.fecha]?.[clave]
+    if (!delDia) continue
+    for (const p of clase.productos ?? []) {
+      if (p?.criterio === null || p?.criterio === undefined || !acum[p.dimension]) continue
+      const f = fraccion(p, delDia[p.id])
+      if (f === null) continue
+      ;(acum[p.dimension][p.criterio] ??= []).push(f)
+    }
+  }
+  const salida = { promedio: {} }
+  for (const [dim, porCriterio] of Object.entries(acum)) {
+    salida[dim] = Object.fromEntries(
+      Object.entries(porCriterio).map(([k, lista]) => [k, redondear(promedio(lista) * PESOS[dim])]),
+    )
+    const valores = Object.values(salida[dim])
+    salida.promedio[dim] = valores.length ? redondear(promedio(valores)) : null
+  }
+  return salida
+}
+
+/**
+ * Lo que falta en un mes, estudiante por estudiante, para el cierre: las notas
+ * sin poner en clases a las que SÍ vino (falta y licencia no cuentan: no se le
+ * puede pedir lo que no vio) y las páginas del cuadernillo sin revisar.
+ */
+export function huecosDelMes({ clases = [], curso, notasCurso, marcasCurso, claveDe }) {
+  return (curso?.students ?? []).map((estudiante) => {
+    const clave = claveDe(estudiante)
+    let faltas = 0
+    const notas = []
+    const paginas = []
+    for (const clase of clases) {
+      const asistencia = marcasCurso?.[clase.fecha]?.[clave]
+      if (asistencia === 'F' || asistencia === 'L') {
+        faltas += asistencia === 'F' ? 1 : 0
+        continue
+      }
+      const delDia = notasCurso?.[clase.fecha]?.[clave] ?? {}
+      for (const p of clase.productos ?? []) {
+        if (delDia[p.id] !== undefined && delDia[p.id] !== '') continue
+        if (p.cuadernillo) paginas.push(clase.numero)
+        else notas.push({ fecha: clase.fecha, producto: p.titulo })
+      }
+    }
+    return { estudiante, clave, faltas, notas, paginas }
+  })
 }

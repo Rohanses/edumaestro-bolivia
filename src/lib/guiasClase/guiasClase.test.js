@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FAMILIAS, familiaDeTema, guiasDelMes, mesesConGuias } from './index.js'
+import { FAMILIAS, familiaDeTema, guiasDelMes } from './index.js'
+import { mesesConGuias } from '../clasesDelMes.js'
 import { MOLDES, repartoDe } from './moldes.js'
 import { GUIAS_SALUD } from './salud.js'
 import { planDelTrimestre } from '../cuadernoPDC.js'

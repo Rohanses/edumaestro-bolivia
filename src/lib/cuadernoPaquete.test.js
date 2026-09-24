@@ -32,7 +32,12 @@ describe('lo que se guarda en la cuenta', () => {
   })
 
   it('no viaja nada del cobro ni del saldo', () => {
-    const p = empaquetarCuaderno({ ...estado, cuadernoPagado: true, creditos: 99, profile: { id: 'x' } })
+    const p = empaquetarCuaderno({
+      ...estado,
+      cuadernoPagado: true,
+      creditos: 99,
+      profile: { id: 'x' },
+    })
     expect(p.cuadernoPagado).toBeUndefined()
     expect(p.creditos).toBeUndefined()
     expect(p.profile).toBeUndefined()
@@ -49,7 +54,10 @@ describe('lo que se guarda en la cuenta', () => {
       estudiantes: 2,
       area: 'Educación Física y Deportes',
     })
-    expect(resumenDelCuaderno({ ...estado, selectedGroupIds: [] })).toMatchObject({ cursos: 2, estudiantes: 3 })
+    expect(resumenDelCuaderno({ ...estado, selectedGroupIds: [] })).toMatchObject({
+      cursos: 2,
+      estudiantes: 3,
+    })
   })
 
   it('vuelve tal como se fue, y un paquete que no se entiende no pisa lo local', () => {
@@ -63,9 +71,27 @@ describe('lo que se guarda en la cuenta', () => {
   })
 
   it('describe el respaldo para que el maestro sepa qué va a traer', () => {
-    const texto = descripcionRespaldo({ cursos: 7, estudiantes: 229, area: 'Ed. Física' }, '2026-09-22T18:30:00Z')
+    const texto = descripcionRespaldo(
+      { cursos: 7, estudiantes: 229, area: 'Ed. Física' },
+      '2026-09-22T18:30:00Z',
+    )
     expect(texto).toContain('7 cursos')
     expect(texto).toContain('229 estudiantes')
     expect(texto).toMatch(/guardado el/)
+  })
+})
+
+describe('las notas, los cierres y las metas viajan y vuelven', () => {
+  it('lo evaluado vuelve entero de la cuenta', () => {
+    const estado = {
+      data: { groups: [{ id: 'g1', students: [] }] },
+      notas: { g1: { '2026-10-05': { e1: { 'x:hacer1': '7' } } } },
+      cierres: { g1: { 'trimestre-3-1': '2026-10-30' } },
+      metas: { g1: { 'x:hacer1': 6 } },
+    }
+    const vuelta = desempaquetarCuaderno(empaquetarCuaderno(estado))
+    expect(vuelta.notas).toEqual(estado.notas)
+    expect(vuelta.cierres).toEqual(estado.cierres)
+    expect(vuelta.metas).toEqual(estado.metas)
   })
 })

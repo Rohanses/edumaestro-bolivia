@@ -49,7 +49,9 @@ import PasarLista from "../components/PasarLista.jsx";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf } from "../lib/cuadernilloPdf.js";
-import { mesesConGuias } from "../lib/guiasClase/index.js";
+import { mesesConGuias, mesesDelCurso } from "../lib/clasesDelMes.js";
+import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
+import CierreDelMes from "../components/CierreDelMes.jsx";
 import {
   descripcionRespaldo,
   desempaquetarCuaderno,
@@ -1064,6 +1066,11 @@ function CuadernoEditor({ userId }) {
   const [marcas, setMarcas] = useState(guardado?.marcas ?? {});
   // Lo evaluado en cada clase: { curso: { fecha: { estudiante: { producto: valor } } } }.
   const [notas, setNotas] = useState(guardado?.notas ?? {});
+  // Los meses que el maestro confirmó en el cierre: { curso: { mes: fecha } }.
+  // Sólo esos llegan al registro oficial.
+  const [cierres, setCierres] = useState(guardado?.cierres ?? {});
+  // Las metas que ajustó por curso: { curso: { producto: número } }.
+  const [metas, setMetas] = useState(guardado?.metas ?? {});
   const [listaAbierta, setListaAbierta] = useState(false);
   // Qué paso está abierto. `null` = todavía no lo eligió y manda el primero
   // que esté sin terminar: al volver, el maestro cae donde se quedó.
@@ -1143,6 +1150,8 @@ function CuadernoEditor({ userId }) {
         eleccionesPDC,
         marcas,
         notas,
+        cierres,
+        metas,
       });
     } else {
       localStorage.removeItem(storageKey);
@@ -1160,6 +1169,8 @@ function CuadernoEditor({ userId }) {
     eleccionesPDC,
     marcas,
     notas,
+    cierres,
+    metas,
   ]);
 
   const periods = useMemo(() => getPeriods(config.sistema), [config.sistema]);
@@ -1382,6 +1393,11 @@ function CuadernoEditor({ userId }) {
       setUsarPDC(estado.usarPDC ?? true);
       setEleccionesPDC(estado.eleccionesPDC ?? {});
       setMarcas(estado.marcas ?? {});
+      // Las notas viajaban a la cuenta pero no volvían: en el otro equipo el
+      // cuaderno quedaba sin ellas y, al guardar, las borraba también de la cuenta.
+      setNotas(estado.notas ?? {});
+      setCierres(estado.cierres ?? {});
+      setMetas(estado.metas ?? {});
       setCuadernoPagado(false);
       if (deLaCuenta) {
         toast("Trajimos tu cuaderno de tu cuenta: la lista, el horario y las asistencias.", "exito");
@@ -1429,8 +1445,10 @@ function CuadernoEditor({ userId }) {
         eleccionesPDC,
         marcas,
         notas,
+        cierres,
+        metas,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -1797,6 +1815,8 @@ function CuadernoEditor({ userId }) {
     setCalendarMode("automatico");
     setMarcas({});
     setNotas({});
+    setCierres({});
+    setMetas({});
     setCuadernoPagado(false);
     setYaExporto(false);
     setMessage("");
@@ -1878,6 +1898,8 @@ function CuadernoEditor({ userId }) {
         cargaOficial,
         marcas,
         notas,
+        cierres,
+        metas,
         opciones: {
           hoja: config.hoja,
           horario: config.conHorario,
@@ -1921,21 +1943,67 @@ function CuadernoEditor({ userId }) {
   // El cuadernillo de actividades y la guía del maestro de un mes (ver
   // lib/cuadernilloPdf.js). Por ahora hay guías para Ed. Física de 4° a 6° de
   // Primaria: sólo se ofrecen los meses cuyos temas las tienen.
+  // Los periodos de un curso con su plan, como los usan la pantalla de evaluar,
+  // el cuadernillo y el cierre: los MISMOS planes, para que cada fecha tenga la
+  // misma guía y la misma casilla en todos lados.
+  const periodosDeCurso = (group) =>
+    periodosCuaderno.map((period) => ({
+      id: period.id,
+      plan: planesParaPasarLista?.[group.id]?.[period.id] ?? null,
+      fechas: calendarMap[group.id]?.[period.id] || [],
+    }));
+  const mesesDe = (group) =>
+    mesesDelCurso({
+      periodos: periodosDeCurso(group),
+      curso: group,
+      area: config.area,
+      notasCurso: notas?.[group.id],
+      metas: metas?.[group.id],
+    });
+
   function abrirCuadernillo() {
-    const planesExport = planesParaExportar();
     const opciones = [];
     selectedGroups.forEach((group) => {
-      const periodos = periodosCuaderno.map((period) => ({
-        id: period.id,
-        plan: planesExport?.[group.id]?.[period.id] ?? null,
-        fechas: calendarMap[group.id]?.[period.id] || [],
-      }));
-      for (const mes of mesesConGuias({ periodos, curso: group, area: config.area })) {
+      const meses = mesesConGuias({
+        periodos: periodosDeCurso(group),
+        curso: group,
+        area: config.area,
+        notasCurso: notas?.[group.id],
+        metas: metas?.[group.id],
+      });
+      for (const mes of meses) {
         opciones.push({ ...mes, id: `${group.id}|${mes.id}`, etiqueta: `${group.label} · ${mes.etiqueta}`, curso: group });
       }
     });
     setCuadernillo({ opciones, elegido: opciones[0]?.id ?? "" });
   }
+
+  function descargarDetallado(group) {
+    try {
+      const doc = crearRegistroDetalladoPdf({
+        config: configParaExportar,
+        curso: group,
+        meses: mesesDe(group),
+        notasCurso: notas?.[group.id],
+        cierres: cierres?.[group.id],
+      });
+      doc.save(`registro-detallado-${safeFileName(group.label)}.pdf`);
+      track("registro_detallado_descargado", { estudiantes: group.students.length });
+    } catch (e) {
+      toast(`No se pudo crear el registro detallado: ${e.message}`, "error");
+    }
+  }
+
+  // Meses con notas que todavía no se confirmaron: no llegan al registro oficial.
+  const mesesSinConfirmar =
+    usarPDC && hayPDC
+      ? selectedGroups.flatMap((group) =>
+          mesesDe(group)
+            .filter((m) => !cierres?.[group.id]?.[m.id])
+            .filter((m) => m.clases.some((c) => Object.keys(notas?.[group.id]?.[c.fecha] ?? {}).length))
+            .map((m) => `${group.label} · ${m.etiqueta}`),
+        )
+      : [];
 
   async function descargarCuadernillo(tipo) {
     const mes = cuadernillo?.opciones.find((o) => o.id === cuadernillo.elegido);
@@ -2926,6 +2994,38 @@ function CuadernoEditor({ userId }) {
                 )}
               </div>
             ) : null}
+            {usarPDC && hayPDC ? (
+              <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <summary className="cursor-pointer text-sm font-semibold text-slate-800">
+                  Cierre del mes: revisar cuadernillos y confirmar notas
+                  {mesesSinConfirmar.length ? ` · ${mesesSinConfirmar.length} mes(es) por confirmar` : ""}
+                </summary>
+                <p className="mt-1 text-xs text-slate-600">
+                  Todas las notas de cada clase quedan en el registro detallado. Al confirmar un mes, su promedio pasa
+                  a las casillas del registro oficial: una por criterio del PDC.
+                </p>
+                <div className="mt-3">
+                  <CierreDelMes
+                    cursos={selectedGroups}
+                    mesesDe={mesesDe}
+                    notas={notas}
+                    onNotas={setNotas}
+                    marcas={marcas}
+                    cierres={cierres}
+                    onCierres={setCierres}
+                    onDescargarDetallado={descargarDetallado}
+                  />
+                </div>
+              </details>
+            ) : null}
+            {mesesSinConfirmar.length ? (
+              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Estos meses tienen notas sin confirmar y no aparecerán en el registro oficial:{" "}
+                {mesesSinConfirmar.slice(0, 4).join(" · ")}
+                {mesesSinConfirmar.length > 4 ? ` y ${mesesSinConfirmar.length - 4} más` : ""}. Confírmalos en el
+                cierre del mes.
+              </p>
+            ) : null}
             {error ? (
               <p role="alert" className="mt-3 text-sm font-medium text-danger">{error}</p>
             ) : null}
@@ -2973,6 +3073,8 @@ function CuadernoEditor({ userId }) {
           area={config.area}
           notas={notas}
           onNotas={setNotas}
+          metas={metas}
+          onMetas={setMetas}
         />
       ) : null}
     </div>

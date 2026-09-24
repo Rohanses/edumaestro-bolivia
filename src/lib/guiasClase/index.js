@@ -1,4 +1,3 @@
-import { clasesDelPeriodo } from '../clasesDelMes.js'
 import { FAMILIA_VOLEIBOL, GUIAS_VOLEIBOL } from './voleibol.js'
 import { FAMILIA_FUTBOL, GUIAS_FUTBOL } from './futbol.js'
 import { FAMILIA_AJEDREZ, GUIAS_AJEDREZ } from './ajedrez.js'
@@ -89,6 +88,68 @@ export function guiasDelMes({ clases = [], area, grado } = {}) {
 /** ¿Hay guías para al menos una clase de este mes? */
 export const hayGuiasEnElMes = (args) => guiasDelMes(args).some(Boolean)
 
+/**
+ * La meta de una actividad para UN curso: la que el maestro ajustó, o la de la
+ * guía. La guía da un punto de partida (decisión del usuario, 24-09-2026: «que
+ * se pueda ajustar por curso»), porque 10 voleos seguidos es poco en un 6° y
+ * mucho en un 4° que nunca tocó un balón.
+ */
+export const metaDe = (id, metaGuia, metas) => {
+  const propia = Number(metas?.[id])
+  return propia > 0 ? propia : metaGuia
+}
+
+/** La guía con las metas del curso ya puestas: lo que imprimen la guía y el cuadernillo. */
+export function guiaConMetas(guia, metas) {
+  if (!guia) return guia
+  const evaluacion = Object.fromEntries(
+    Object.entries(guia.evaluacion).map(([k, e]) => [
+      k,
+      e.meta ? { ...e, meta: metaDe(`${guia.id}:${k}`, e.meta, metas) } : e,
+    ]),
+  )
+  return { ...guia, evaluacion }
+}
+
+/**
+ * Lo que se evalúa en una clase con guía, con la forma de los productos del
+ * registro rápido: así la pantalla, la hoja del día y el registro miden LO MISMO
+ * que dice la guía. Antes eran dos listas distintas: la guía pedía «saques que
+ * pasan la cuerda» y la pantalla proponía otra cosa del catálogo general.
+ *
+ * Cuatro notas: Hacer 1 y Hacer 2 en la cancha, el Saber es la página del
+ * cuadernillo (se revisa a fin de mes) y el Ser, el comportamiento del día.
+ */
+export function productosDeGuia(guia, metas) {
+  if (!guia) return []
+  const g = guiaConMetas(guia, metas)
+  const e = g.evaluacion
+  const producto = (clave, dimension, donde, extra) => ({
+    id: `${g.id}:${clave}`,
+    guia: g.id,
+    dimension,
+    donde,
+    medicion: e[clave]?.medicion ?? 'niveles',
+    meta: e[clave]?.meta,
+    metaGuia: guia.evaluacion[clave]?.meta,
+    titulo: e[clave]?.que,
+    consigna: g.titulo,
+    ...extra,
+  })
+  return [
+    producto('hacer1', 'hacer', 'cancha'),
+    producto('hacer2', 'hacer', 'cancha'),
+    producto('saber', 'saber', 'cuadernillo', {
+      medicion: 'niveles',
+      meta: undefined,
+      titulo: `Cuadernillo: «${g.pagina.titulo}»`,
+      consigna: 'La página del cuadernillo de esta clase. Se revisa a fin de mes: 1, 2 o 3.',
+      cuadernillo: true,
+    }),
+    producto('ser', 'ser', 'cancha'),
+  ]
+}
+
 const MESES = [
   'enero',
   'febrero',
@@ -108,37 +169,4 @@ const nombreMes = (iso) => {
   return m ? MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1) : ''
 }
 
-/**
- * Los meses de un curso que ya tienen guías: uno por PDC, porque un PDC es un
- * mes de clases. Cada mes trae sus clases renumeradas desde 1 —en el
- * cuadernillo, «Clase 1» es la primera del mes, no la del trimestre— y la guía
- * de cada una.
- *
- * @param periodos [{ id, label, plan, fechas }] del curso, como los arma el cuaderno
- */
-export function mesesConGuias({ periodos = [], curso, area } = {}) {
-  const meses = []
-  for (const periodo of periodos) {
-    if (!periodo.plan || !periodo.fechas?.length) continue
-    const todas = clasesDelPeriodo({ plan: periodo.plan, fechas: periodo.fechas, curso, area })
-    const porPdc = new Map()
-    for (const clase of todas) {
-      if (!clase.num) continue
-      if (!porPdc.has(clase.num)) porPdc.set(clase.num, [])
-      porPdc.get(clase.num).push(clase)
-    }
-    for (const [num, lista] of porPdc) {
-      const clases = lista.map((clase, i) => ({ ...clase, numero: i + 1 }))
-      const guias = guiasDelMes({ clases, area, grado: curso?.grade })
-      if (!guias.some(Boolean)) continue
-      const mes = nombreMes(clases[0].fecha)
-      meses.push({
-        id: `${periodo.id}-${num}`,
-        etiqueta: `PDC ${num}${mes ? ` · ${mes}` : ''}`,
-        clases,
-        guias,
-      })
-    }
-  }
-  return meses
-}
+export { nombreMes }

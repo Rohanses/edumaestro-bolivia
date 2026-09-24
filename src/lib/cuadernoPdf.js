@@ -2,9 +2,9 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, puntajeAsistencia } from './cuadernoPDC.js'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
-import { clasesDelPeriodo, rotuloDeClase } from './clasesDelMes.js'
+import { clasesDelPeriodo, idDelMes, rotuloDeClase } from './clasesDelMes.js'
 import { comoSeMarca } from './productosEvaluables.js'
-import { textoDeMarca } from './notasDeClase.js'
+import { casillasDelRegistro, textoDeMarca } from './notasDeClase.js'
 import { desdeISO } from './calendarioEscolar.js'
 import { avisoCarga, bloquesDeCurso, nombreDia, periodosSemana, rejillaHorario } from './horarioCuaderno.js'
 
@@ -206,7 +206,7 @@ function asistenciaDe(marcasCurso, estudiante, curso, fechas) {
 }
 
 /** La hoja de registro de un curso en un periodo: asistencia y evaluación juntas. */
-function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso }) {
+function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe }) {
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const criterios = plan?.totalCriterios
@@ -232,12 +232,16 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso
     cols.push({ w: d.W.resumen })
   })
   const inicioEval = cols.length
+  const primeraDe = {} // dimensión → índice de su primera casilla de criterio
+  const promedioDe = {}
   d.dims.forEach((dim) => {
+    primeraDe[dim.clave] = cols.length + (dim.clave === 'ser' ? COLUMNAS_FIJAS_SER.length : 0)
     dim.items.forEach((item, i) => {
       vertical[cols.length] = item
       if (dim.clave === 'ser' && i < COLUMNAS_FIJAS_SER.length) tipo[cols.length] = 'fija'
       cols.push({ w: d.W.item })
     })
+    promedioDe[dim.clave] = cols.length
     vertical[cols.length] = `PROMEDIO ${dim.nombre} (${dim.peso} PTS)`
     tipo[cols.length] = 'prom'
     cols.push({ w: d.W.prom })
@@ -318,6 +322,16 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso
         fila[base + 2] = a.R || ''
         fila[base + 3] = a.A || ''
         if (a.nota !== null) fila[inicioEval] = a.nota
+      }
+      // Cada casilla de criterio con el promedio de sus notas (sólo de los meses
+      // confirmados). El promedio de Ser queda a mano: lleva la Participación,
+      // que se pone a mano.
+      const c = casillasDe?.(s)
+      if (c) {
+        for (const dim of ['ser', 'saber', 'hacer']) {
+          for (const [k, v] of Object.entries(c[dim] ?? {})) fila[primeraDe[dim] + Number(k)] = v
+          if (dim !== 'ser' && c.promedio[dim] !== null) fila[promedioDe[dim]] = c.promedio[dim]
+        }
       }
       return fila
     }),
@@ -426,12 +440,26 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso }) {
     startY: y0,
     margin: { left: M, right: M },
     theme: 'plain',
-    body: [
-      ['Tema', clase.tema || '____________________________________________'],
-      ['Objetivo', clase.objetivo || '____________________________________________'],
-      ['Qué hacemos', clase.actividad || '____________________________________________'],
-    ],
-    styles: { fontSize: 8, cellPadding: 0.8, textColor: COLOR.texto, valign: 'top' },
+    // Con guía, la hoja del día lleva la guía de 80 minutos: antes eran dos
+    // papeles para la misma clase (esta hoja y la «guía del maestro»).
+    body: clase.guia
+      ? [
+          ['Tema', clase.tema || clase.guia.titulo],
+          ['Reto del día', clase.guia.reto],
+          ['Calentamiento', clase.guia.calentamiento],
+          ['Ejercicios', clase.guia.ejercicios.map((e, i) => `${i + 1}. ${e}`).join('   ')],
+          ...(clase.guia.juego ? [['Juego', clase.guia.juego]] : []),
+          ...(clase.guia.partidas ? [['Partidas', clase.guia.partidas]] : []),
+          ...(clase.guia.aula ? [['En el aula', clase.guia.aula]] : []),
+          ['Cuadernillo', `Página «${clase.guia.pagina.titulo}»`],
+          ['Si llueve', clase.guia.lluvia],
+        ]
+      : [
+          ['Tema', clase.tema || '____________________________________________'],
+          ['Objetivo', clase.objetivo || '____________________________________________'],
+          ['Qué hacemos', clase.actividad || '____________________________________________'],
+        ],
+    styles: { fontSize: clase.guia ? 7.2 : 8, cellPadding: clase.guia ? 0.5 : 0.8, textColor: COLOR.texto, valign: 'top' },
     columnStyles: { 0: { cellWidth: 26, fontStyle: 'bold' }, 1: { cellWidth: ancho - 2 * M - 26 } },
   })
 
@@ -648,7 +676,7 @@ function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opci
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, opciones = {} }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, opciones = {} }) {
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
   const grupos = [...selectedGroups].sort(
@@ -673,7 +701,15 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       const plan = planes?.[curso.id]?.[periodo.id] ?? null
       doc.addPage(hoja.format, 'landscape')
       const marcasCurso = marcas?.[curso.id] ?? null
-      const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso })
+      const notasCurso = notas?.[curso.id] ?? null
+      const clases = plan && fechas.length
+        ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id] })
+        : []
+      const confirmado = (clase) => Boolean(clase.num && cierres?.[curso.id]?.[idDelMes(periodo.id, clase.num)])
+      const casillasDe = clases.length
+        ? (s) => casillasDelRegistro({ notasCurso, clave: claveEstudiante(s, curso), clases, confirmado })
+        : null
+      const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe })
       if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
       if (opciones.avance && plan) {
         doc.addPage(hoja.format, 'landscape')
@@ -681,9 +717,9 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       }
       // Una hoja por clase: el plan del día y la lista para marcar en la cancha.
       if (opciones.clases && plan && fechas.length) {
-        for (const clase of clasesDelPeriodo({ plan, fechas, curso, area: config.area })) {
+        for (const clase of clases) {
           doc.addPage(hoja.format, 'landscape')
-          paginaClase(doc, { curso, clase, config, periodo, notasCurso: notas?.[curso.id] ?? null })
+          paginaClase(doc, { curso, clase, config, periodo, notasCurso })
         }
       }
     }

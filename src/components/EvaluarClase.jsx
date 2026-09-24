@@ -19,7 +19,7 @@ import { comoSeMarca } from '../lib/productosEvaluables.js'
  * Lo marcado vive en el cuaderno del maestro (y en su cuenta, si la tiene
  * encendida) y se imprime en la hoja de la clase.
  */
-export default function EvaluarClase({ curso, fecha, clase, notas, onNotas }) {
+export default function EvaluarClase({ curso, fecha, clase, notas, onNotas, onMeta }) {
   const { toast } = useToast()
   const productos = (clase?.productos ?? []).filter(Boolean)
   const [cual, setCual] = useState(0)
@@ -41,7 +41,9 @@ export default function EvaluarClase({ curso, fecha, clase, notas, onNotas }) {
   }
 
   const delDia = notas?.[curso.id]?.[fecha] ?? {}
-  const marcados = curso.students.filter((s) => delDia[claveEstudiante(s, curso)]?.[producto.id] !== undefined).length
+  const marcados = curso.students.filter(
+    (s) => delDia[claveEstudiante(s, curso)]?.[producto.id] !== undefined,
+  ).length
 
   const marcar = (estudiante, valor) =>
     onNotas(
@@ -64,7 +66,10 @@ export default function EvaluarClase({ curso, fecha, clase, notas, onNotas }) {
         claveDe: (e) => claveEstudiante(e, curso),
       }),
     )
-    toast('Listo: los que faltaban quedaron con lo esperado. Ahora marca sólo las excepciones.', 'info')
+    toast(
+      'Listo: los que faltaban quedaron con lo esperado. Ahora marca sólo las excepciones.',
+      'info',
+    )
   }
 
   const alEscanear = async (texto) => {
@@ -115,13 +120,39 @@ export default function EvaluarClase({ curso, fecha, clase, notas, onNotas }) {
         <p className="mt-1 text-xs text-slate-500">
           Se marca: {comoSeMarca(producto)} · {marcados} de {curso.students.length} marcados
         </p>
+        {producto.cuadernillo ? (
+          <p className="mt-1 text-xs text-slate-500">
+            Es la página del cuadernillo: puedes calificarla aquí o todas juntas en el cierre del
+            mes.
+          </p>
+        ) : null}
+        {producto.medicion === 'conteo' && onMeta ? (
+          // La meta es de ESTE curso: 10 voleos es poco para un 6° y mucho para
+          // un 4° que empieza (decisión del usuario, 24-09-2026).
+          <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
+            Meta de este curso:
+            <input
+              type="number"
+              min="1"
+              inputMode="numeric"
+              value={producto.meta ?? ''}
+              onChange={(event) => onMeta(producto.id, event.target.value.replace(/\D/g, ''))}
+              className="h-8 w-16 rounded-lg border border-border bg-card px-2 text-center text-sm"
+            />
+            {producto.metaGuia && Number(producto.meta) !== Number(producto.metaGuia) ? (
+              <span className="text-slate-400">(la guía propone {producto.metaGuia})</span>
+            ) : null}
+          </label>
+        ) : null}
         <div className="mt-2 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={todos}
             className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
           >
-            {producto.medicion === 'conteo' ? `Todos lograron ${producto.meta}` : 'Todos cumplieron'}
+            {producto.medicion === 'conteo'
+              ? `Todos lograron ${producto.meta}`
+              : 'Todos cumplieron'}
           </button>
           <button
             type="button"
@@ -160,7 +191,9 @@ export default function EvaluarClase({ curso, fecha, clase, notas, onNotas }) {
                   <button
                     type="button"
                     aria-label={`Quitar uno a ${estudiante.name}`}
-                    onClick={() => marcar(estudiante, String(Math.max(0, (Number(valor) || 0) - 1)))}
+                    onClick={() =>
+                      marcar(estudiante, String(Math.max(0, (Number(valor) || 0) - 1)))
+                    }
                     className="h-9 w-9 rounded-lg border border-border text-lg font-bold text-slate-500 hover:border-primary hover:text-primary"
                   >
                     −

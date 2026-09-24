@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clasesDelPeriodo, rotuloDeClase } from './clasesDelMes.js'
+import { clasesDelPeriodo, criterioDe, mesesDelCurso, rotuloDeClase } from './clasesDelMes.js'
 import { planDelTrimestre } from './cuadernoPDC.js'
 
 const curso = { level: 'Primaria', grade: '5', parallel: 'A' }
@@ -18,7 +18,10 @@ const pdc = (num, tema) => ({
       area,
       objetivoAprendizaje: 'Desarrollamos habilidades del voleibol en juegos cooperativos.',
       criterios: { ser: ['Coopera'], saber: ['Reconoce las reglas'], hacer: ['Ejecuta el voleo'] },
-      semanas: [1, 2, 3, 4].map((s) => ({ contenido: `${tema} ${s}`, momentos: `Practicamos ${tema} en parejas, semana ${s}.` })),
+      semanas: [1, 2, 3, 4].map((s) => ({
+        contenido: `${tema} ${s}`,
+        momentos: `Practicamos ${tema} en parejas, semana ${s}.`,
+      })),
     },
   ],
 })
@@ -26,7 +29,11 @@ const pdc = (num, tema) => ({
 // Doce clases: una por semana, como el usuario (2 periodos por semana).
 const fechas = Array.from({ length: 12 }, (_, i) => `2026-09-${String(i + 1).padStart(2, '0')}`)
 const plan = planDelTrimestre({
-  pdcs: [pdc(1, 'Voleibol: el voleo'), pdc(2, 'Voleibol: el saque'), pdc(3, 'Voleibol: el partido')],
+  pdcs: [
+    pdc(1, 'Voleibol: el voleo'),
+    pdc(2, 'Voleibol: el saque'),
+    pdc(3, 'Voleibol: el partido'),
+  ],
   curso,
   periodoId: 'trimestre-3',
   rango: T3,
@@ -45,18 +52,90 @@ describe('el cronograma diario que sale del PDC mensual', () => {
     expect(rotuloDeClase(clases[4])).toBe('PDC 2 · semana 1')
   })
 
-  it('cada clase trae lo que se evalúa ese día: cuerpo, cuaderno y actitud', () => {
+  it('con guía, cada clase evalúa lo que dice la guía: 2 de Hacer, el cuadernillo y el Ser', () => {
     for (const clase of clases) {
-      expect(clase.productos).toHaveLength(3)
-      expect(clase.productos.map((p) => p.dimension)).toEqual(['hacer', 'saber', 'ser'])
+      expect(clase.guia, clase.tema).toBeTruthy()
+      expect(clase.productos.map((p) => p.dimension)).toEqual(['hacer', 'hacer', 'saber', 'ser'])
+      expect(clase.productos.every((p) => p.id.startsWith(`${clase.guia.id}:`))).toBe(true)
+      expect(clase.productos[2].cuadernillo).toBe(true)
     }
   })
 
   it('las cuatro clases de un mismo PDC no evalúan siempre lo mismo', () => {
     const delMes = clases.slice(0, 4).map((c) => c.productos[0].id)
-    expect(new Set(delMes).size).toBeGreaterThan(1)
+    expect(new Set(delMes).size).toBe(4)
   })
 
+  it('sin guía para el tema, sigue el catálogo general: cuerpo, cuaderno y actitud', () => {
+    const sinGuia = clasesDelPeriodo({ plan, fechas, curso, area: 'Matemática' })
+    expect(sinGuia[0].guia).toBeNull()
+    expect(sinGuia[0].productos.map((p) => p.dimension)).toEqual(['hacer', 'saber', 'ser'])
+  })
+
+  /**
+   * Hubo una semana (23 al 24-09-2026) en que el registro rápido evaluaba con
+   * el catálogo general. Esas notas no se pierden: la clase ya marcada sigue
+   * con sus casillas de entonces.
+   */
+  it('una clase ya evaluada con el catálogo lo conserva', () => {
+    // 'ef-voleo' es del catálogo de Ed. Física y es lo que proponía la 1.ª clase.
+    const notasCurso = { [fechas[0]]: { est1: { 'ef-voleo': '5' } } }
+    const despues = clasesDelPeriodo({ plan, fechas, curso, area, notasCurso })
+    expect(despues[0].guia).toBeNull()
+    expect(despues[0].productos.some((p) => p.id === 'ef-voleo')).toBe(true)
+    expect(despues[1].guia).toBeTruthy() // las demás, con su guía
+  })
+
+  it('la meta que el maestro ajustó para su curso manda sobre la de la guía', () => {
+    const conteo = clases.flatMap((c) => c.productos).find((p) => p.medicion === 'conteo')
+    const ajustada = clasesDelPeriodo({ plan, fechas, curso, area, metas: { [conteo.id]: 4 } })
+    const mismo = ajustada.flatMap((c) => c.productos).find((p) => p.id === conteo.id)
+    expect(mismo.meta).toBe(4)
+    expect(mismo.metaGuia).toBe(conteo.meta)
+  })
+})
+
+describe('cada nota va a un criterio del PDC, que es su casilla en el registro', () => {
+  const planConCriterios = {
+    criterios: {
+      ser: [
+        { num: 1, texto: 'S1' },
+        { num: 1, texto: 'S2' },
+        { num: 2, texto: 'S3' },
+      ],
+      saber: [{ num: 1, texto: 'A' }],
+      hacer: [],
+    },
+  }
+
+  it('con 2 criterios y 4 clases: las dos primeras al 1.º y las dos últimas al 2.º', () => {
+    const indices = [0, 1, 2, 3].map((posicion) =>
+      criterioDe(planConCriterios, { num: 1, dimension: 'ser', posicion, total: 4 }),
+    )
+    expect(indices).toEqual([0, 0, 1, 1])
+  })
+
+  it('el índice es el del registro: el criterio del PDC 2 es la casilla 3', () => {
+    expect(criterioDe(planConCriterios, { num: 2, dimension: 'ser', posicion: 0, total: 4 })).toBe(
+      2,
+    )
+  })
+
+  it('sin criterio en el PDC, la nota no tiene casilla', () => {
+    expect(
+      criterioDe(planConCriterios, { num: 1, dimension: 'hacer', posicion: 0, total: 4 }),
+    ).toBeNull()
+  })
+
+  it('los meses del curso renumeran sus clases desde 1', () => {
+    const meses = mesesDelCurso({ periodos: [{ id: 'trimestre-3', plan, fechas }], curso, area })
+    expect(meses).toHaveLength(3)
+    expect(meses[1].id).toBe('trimestre-3-2')
+    expect(meses[1].clases.map((c) => c.numero)).toEqual([1, 2, 3, 4])
+  })
+})
+
+describe('bordes', () => {
   it('sin fechas no hay cronograma, y sin PDC la ficha lo dice', () => {
     expect(clasesDelPeriodo({ plan, fechas: [], curso, area })).toEqual([])
     expect(rotuloDeClase({})).toBe('Sin PDC conectado')
