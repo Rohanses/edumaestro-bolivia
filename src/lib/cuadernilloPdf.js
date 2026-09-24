@@ -1,4 +1,5 @@
 import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
+import { anchoDiagrama, dibujarDiagrama } from './dinamicasDiagramas.js'
 
 /**
  * El cuadernillo de actividades del estudiante y la guía del maestro de un mes.
@@ -434,6 +435,14 @@ function bloqueMesa(doc, bloque, y) {
   return y + h + 11
 }
 
+/** Un dibujo de las dinámicas de Primaria (la cancha de básquet…), centrado. */
+function bloqueDiagrama(doc, bloque, y) {
+  const util = doc.internal.pageSize.getWidth() - 2 * M
+  const ancho = anchoDiagrama(bloque.nombre, util, 0.7)
+  const alto = dibujarDiagrama(doc, bloque.nombre, M + (util - ancho) / 2, y, ancho)
+  return y + alto + 8
+}
+
 const BLOQUES = {
   cuadros: bloqueCuadros,
   lineas: bloqueLineas,
@@ -445,6 +454,7 @@ const BLOQUES = {
   arco: bloqueArco,
   campo: bloqueCampo,
   mesa: bloqueMesa,
+  diagrama: bloqueDiagrama,
 }
 
 /** El recuadro del maestro al pie: es la nota de Saber de esa página. */
