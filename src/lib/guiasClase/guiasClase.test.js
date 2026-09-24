@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FAMILIAS, familiaDeTema, guiasDelMes, mesesConGuias } from './index.js'
 import { MOLDES, repartoDe } from './moldes.js'
+import { GUIAS_SALUD } from './salud.js'
 import { planDelTrimestre } from '../cuadernoPDC.js'
 import { GUIAS_VOLEIBOL } from './voleibol.js'
 import { armarSopa, crearCuadernilloPdf, crearGuiaMaestroPdf } from '../cuadernilloPdf.js'
@@ -344,6 +345,108 @@ const CATALOGO_T2 = {
     'Voleibol: táctica defensiva',
   ],
 }
+
+const CATALOGO_T1 = {
+  4: [
+    'Ejercicios físicos',
+    'Hidratación: el agua es vida',
+    'Medidas antropométricas (Peso, talla): Nutrición, hidratación y hábitos de higiene en las actividades',
+    'Nutrición, hidratación y respiración',
+    'Posiciones gimnásticas básicas',
+    'Capacidades condicionales y coordinativas',
+    'Capacidades condicionales, coordinativas y flexibilidad, Juegos de control y conciencia corporal',
+    'Capacidades condicionales: fuerza explosiva',
+    'Juego tradicional: el salto de cuerda grupal',
+    'Capacidades coordinativas: equilibrio dinámico',
+    'Gimnasia educativa',
+    'Gimnasia educativa: posiciones y voces de mando',
+    'Velocidad de reacción: el juego de la bandera',
+    'Capacidades coordinativas: ritmo',
+    'Gimnasia: voces de mando y orden',
+    'Posiciones Fundamentales, Derivadas y movimientos, voces de mando: etapas de las voces de mando, voz de mando',
+    'Sistemas de respiración profunda en reposo y actividad',
+    'Nutrición y energía en el deporte',
+  ],
+  5: [
+    'Gimnasia: secuencias de giros',
+    'Hidratación efectiva en actividades prolongadas',
+    'Medidas antropométricas: Peso y talla: nutrición, hidratación y hábitos de higiene en las actividades',
+    'Nutrición, hidratación y respiración en el deporte',
+    'Capacidades condicionales y juegos cooperativos',
+    'Ejercicios físicos de: capacidades condicionales, (resistencia, velocidad, fuerza y flexibilidad)',
+    'Formaciones gimnásticas en equipo',
+    'Respiración diafragmática para el control del estrés',
+    'Gimnasia educativa: El Ejercicio Físico y su tratamiento metodológico',
+    'Gimnasia educativa: orden, giros y formaciones',
+    'Orden y disciplina en la clase',
+    'Resistencia: la carrera de larga distancia',
+    'Ejercicios de orden, posiciones, alineaciones, giros, traslados, formaciones, filas, columnas, círculos',
+    'El balance energético en el joven deportista',
+    'Juego: la pisada en equipo',
+    'Juegos cooperativos: rescate de territorio',
+  ],
+  6: [
+    'Alimentación, hidratación y respiración',
+    'Hidratación avanzada y termorregulación',
+    'Medidas antropométricas (peso, talla), hábitos de higiene en las actividades deportivas, nutrición',
+    'Rodamientos: técnica y seguridad',
+    'Equilibrio estático, dinámico en actividades físicas y pre-deportivas: hidratación del cuerpo antes, durante',
+    'Equilibrio y gimnasia rítmica y artística',
+    'Fisiología de la respiración en esfuerzo',
+    'Procesos formativos en colchoneta',
+    'Equilibrio estático y dinámico avanzado',
+    'Gimnasia rítmica, artística, expresión corporal, escénica',
+    'Gimnasia: secuencias de movimiento libre',
+    'Rodamientos y procesos formativos en colchonetas',
+    'Evaluación física global',
+    'Gimnasia rítmica y folclore',
+    'Metabolismo y energía deportiva',
+    'Procesos formativos: Ejercicios a manos libres, familiarización en colchonetas, posiciones de equilibrio',
+  ],
+}
+
+describe('el 1.er trimestre del catálogo tiene guía para cada tema', () => {
+  for (const [grado, temas] of Object.entries(CATALOGO_T1)) {
+    it(`${grado}°: todos los temas caen en una familia`, () => {
+      for (const tema of temas)
+        expect(familiaDeTema({ area: EF, grado, tema }), tema).not.toBeNull()
+    })
+  }
+
+  it('los temas que se pisan caen en su familia', () => {
+    const familia = (tema, grado) => familiaDeTema({ area: EF, grado, tema })?.id
+    expect(
+      familia(
+        'Ejercicios de orden, posiciones, alineaciones, giros, traslados, formaciones, filas, columnas, círculos',
+        '5',
+      ),
+    ).toBe('gimnasia')
+    expect(
+      familia(
+        'Equilibrio estático, dinámico en actividades físicas y pre-deportivas: hidratación del cuerpo antes, durante',
+        '6',
+      ),
+    ).toBe('capacidades')
+    expect(familia('Capacidades condicionales y juegos cooperativos', '5')).toBe('capacidades')
+    expect(familia('Juego tradicional: el salto de cuerda grupal', '4')).toBe('juegos')
+    expect(familia('Nutrición, hidratación y respiración', '4')).toBe('salud')
+  })
+
+  it('la clase de peso y talla recibe su guía aunque el título nombre la hidratación', () => {
+    const mes = clases([
+      'Medidas antropométricas (Peso, talla): Nutrición, hidratación y hábitos de higiene en las actividades',
+      'Hidratación: el agua es vida',
+    ])
+    expect(guiasDelMes({ clases: mes, area: EF, grado: '4' }).map((g) => g.id)).toEqual([
+      'sa4-medidas',
+      'sa4-hidratacion',
+    ])
+  })
+
+  it('en salud, el aula tiene su propio tramo y la guía lo trae', () => {
+    for (const g of Object.values(GUIAS_SALUD).flat()) expect(g.aula, g.id).toBeTruthy()
+  })
+})
 
 describe('el 2.º trimestre del catálogo tiene guía para cada tema', () => {
   for (const [grado, temas] of Object.entries(CATALOGO_T2)) {

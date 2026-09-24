@@ -5,6 +5,14 @@ import { FAMILIA_AJEDREZ, GUIAS_AJEDREZ } from './ajedrez.js'
 import { FAMILIA_TENIS_MESA, GUIAS_TENIS_MESA } from './tenisMesa.js'
 import { FAMILIA_ATLETISMO, GUIAS_ATLETISMO } from './atletismo.js'
 import { FAMILIA_BALONCESTO, GUIAS_BALONCESTO } from './baloncesto.js'
+import { FAMILIA_GIMNASIA, GUIAS_GIMNASIA } from './gimnasia.js'
+import { FAMILIA_SALUD, GUIAS_SALUD } from './salud.js'
+import {
+  FAMILIA_CAPACIDADES,
+  FAMILIA_JUEGOS,
+  GUIAS_CAPACIDADES,
+  GUIAS_JUEGOS,
+} from './capacidadesJuegos.js'
 import { FAMILIA_BALONMANO, FAMILIA_FERIA, GUIAS_BALONMANO, GUIAS_FERIA } from './balonmanoFeria.js'
 
 /**
@@ -31,6 +39,13 @@ export const FAMILIAS = [
   { ...FAMILIA_ATLETISMO, guias: GUIAS_ATLETISMO },
   { ...FAMILIA_BALONMANO, guias: GUIAS_BALONMANO },
   { ...FAMILIA_FUTBOL, guias: GUIAS_FUTBOL },
+  // Gimnasia antes que capacidades: «Ejercicios de orden, posiciones…» es de
+  // gimnasia aunque diga «ejercicios». Capacidades antes que salud: «Equilibrio
+  // estático… hidratación del cuerpo» es de equilibrio aunque nombre el agua.
+  { ...FAMILIA_GIMNASIA, guias: GUIAS_GIMNASIA },
+  { ...FAMILIA_CAPACIDADES, guias: GUIAS_CAPACIDADES },
+  { ...FAMILIA_JUEGOS, guias: GUIAS_JUEGOS },
+  { ...FAMILIA_SALUD, guias: GUIAS_SALUD },
 ]
 
 const gradoNum = (grado) => Number(String(grado ?? '').match(/\d+/)?.[0]) || 0
