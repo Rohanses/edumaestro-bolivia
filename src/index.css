@@ -204,14 +204,64 @@ body::before {
    —al enfocar un campo, al seguir un ancla, al llevarte a un botón— aterriza
    DEBAJO de ellas: se ve a medias y el toque va a la barra, no al botón.
    Lo destapó el E2E el 23-09-2026 en 360×640, peleándose 90 s con un botón que
-   estaba «visible y habilitado» y aun así no se dejaba pulsar. Medido: sin esta
-   reserva el botón aterriza a 616 px del alto de 640 —el borde de abajo—; con
-   ella, a 424. */
+   estaba «visible y habilitado» y aun así no se dejaba pulsar. */
 @media (max-width: 767px) {
   html {
     scroll-padding-top: 3.5rem;
     scroll-padding-bottom: 12rem;
   }
+}
+
+/* ── Logo con volumen ────────────────────────────────────────────────────────
+   El relieve son capas apiladas en profundidad: nada de librerías 3D, que
+   habrían pesado más que el chunk de Excel. El giro lo mueve la tarjeta
+   gráfica, no el procesador, y sólo ocurre cuando significa algo (ver
+   src/components/Logo.jsx). El bloque de «reducir movimiento» de más abajo lo
+   deja quieto sin quitarle el relieve. */
+.logo3d-escena {
+  perspective: 260px;
+}
+.logo3d-placa {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(8deg) rotateY(-16deg);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.logo3d-escena:hover .logo3d-placa {
+  transform: rotateX(8deg) rotateY(18deg);
+}
+.logo3d-capa,
+.logo3d-cara {
+  position: absolute;
+  inset: 0;
+  border-radius: 25%;
+}
+.logo3d-frente {
+  background: linear-gradient(145deg, #1f63ea, #07286b);
+  box-shadow:
+    inset 0 2px 7px rgb(255 255 255 / 0.28),
+    inset 0 -6px 12px rgb(0 0 0 / 0.35);
+}
+.logo3d-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes logo3d-vuelta {
+  from {
+    transform: rotateX(8deg) rotateY(-16deg);
+  }
+  to {
+    transform: rotateX(8deg) rotateY(344deg);
+  }
+}
+.logo3d-bienvenida {
+  animation: logo3d-vuelta 1.25s cubic-bezier(0.45, 0.05, 0.3, 1) 1;
+}
+.logo3d-trabajando {
+  animation: logo3d-vuelta 1.5s linear infinite;
 }
 
 /* Respeta a quienes prefieren menos movimiento. */

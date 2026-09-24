@@ -74,8 +74,11 @@ jobs:
           E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
 
-      - name: Guardar reporte si algo falla
-        if: failure()
+      # Se guarda SIEMPRE, no sólo al fallar: algunas pruebas toman capturas para
+      # poder MIRAR la pantalla —así se vio que la marca no aparecía dentro de la
+      # app en el celular— y una prueba en verde también tiene algo que enseñar.
+      - name: Guardar el reporte y las capturas
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report

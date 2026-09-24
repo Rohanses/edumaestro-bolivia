@@ -32,6 +32,19 @@
         "--strictPort"
       ],
       "port": 4173
+    },
+    {
+      "name": "edumaestro-compilado-red",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--port",
+        "4174",
+        "--strictPort",
+        "--host"
+      ],
+      "port": 4174
     }
   ]
 }

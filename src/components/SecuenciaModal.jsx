@@ -3,6 +3,7 @@ import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
 import EnfoqueBadge from './EnfoqueBadge.jsx'
 import IndicadoresSecuencia from './IndicadoresSecuencia.jsx'
+import Logo from './Logo.jsx'
 import ValoracionEstrellas from './ValoracionEstrellas.jsx'
 import BotonReporte from './BotonReporte.jsx'
 
@@ -83,7 +84,7 @@ export default function SecuenciaModal({ open, secuencia, onClose, onUsar, selec
 
         {loading ? (
           <div className="h-40 flex items-center justify-center">
-            <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <Logo size={38} girando />
           </div>
         ) : (
           <div className="space-y-3">

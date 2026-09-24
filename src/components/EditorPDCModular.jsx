@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { autoCompletarAreaModular } from '../lib/modularAutocompletar.js'
 import { OBJETIVO_HOLISTICO_MODULAR, trimestreModular } from '../constants/modular.js'
 import TabsAreas from './TabsAreas.jsx'
+import Logo from './Logo.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
 import Badge from './ui/Badge.jsx'
@@ -258,7 +259,7 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
           >
             {autocompletando ? (
               <>
-                <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                <Logo size={17} girando />
                 Generando…
               </>
             ) : (

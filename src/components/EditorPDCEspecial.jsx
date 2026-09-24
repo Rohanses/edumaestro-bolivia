@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Logo from './Logo.jsx'
 import {
   autoCompletarAreaAuditiva,
   autoCompletarAreaEspecial,
@@ -404,7 +405,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
           >
             {autocompletando ? (
               <>
-                <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                <Logo size={17} girando />
                 Generando…
               </>
             ) : (

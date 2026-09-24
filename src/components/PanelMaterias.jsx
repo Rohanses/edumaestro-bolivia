@@ -3,6 +3,7 @@ import { fetchContenidos } from '../lib/catalogoQueries.js'
 import { buscarEnCatalogo, terminosDe } from '../lib/buscarTemas.js'
 import { expandirModulos } from '../lib/contenidosModulares.js'
 import { useCarga } from '../hooks/useCarga.js'
+import Logo from './Logo.jsx'
 import { EVENTO_FALTA_ARMAR, debePreguntarTemas } from '../lib/editorPlan.js'
 import { dondeSeTrabajo, temasYaTrabajados } from '../lib/temasTrabajados.js'
 import { nombreTrimestre } from '../lib/misPDC.js'
@@ -381,7 +382,7 @@ export default function PanelMaterias({
           >
             {generando ? (
               <>
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                <Logo size={17} girando />
                 Armando tu plan…
               </>
             ) : (
