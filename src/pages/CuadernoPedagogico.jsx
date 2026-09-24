@@ -48,6 +48,8 @@ import {
 import PasarLista from "../components/PasarLista.jsx";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
+import { crearCuadernilloPdf, crearGuiaMaestroPdf } from "../lib/cuadernilloPdf.js";
+import { mesesConGuias } from "../lib/guiasClase/index.js";
 import {
   descripcionRespaldo,
   desempaquetarCuaderno,
@@ -1030,6 +1032,9 @@ function CuadernoEditor({ userId }) {
   // pedir el otro formato. Se reinicia al cargar una lista SIE distinta.
   const [cuadernoPagado, setCuadernoPagado] = useState(false);
   const [cobrando, setCobrando] = useState(false);
+  // El cuadernillo del estudiante: la lista de meses se calcula al abrirlo, no
+  // en cada render, porque sale de rearmar los planes de todos los cursos.
+  const [cuadernillo, setCuadernillo] = useState(null);
   // Guardado local opt-in (apagado salvo que ya hubiera algo guardado en el equipo).
   const [guardarEnEquipo, setGuardarEnEquipo] = useState(guardado != null);
   const [yaExporto, setYaExporto] = useState(false);
@@ -1908,6 +1913,44 @@ function CuadernoEditor({ userId }) {
       track("cuaderno_credenciales", { cursos: selectedGroups.length, estudiantes: totalEstudiantes });
     } catch (e) {
       toast(`No se pudieron crear las credenciales: ${e.message}`, "error");
+    } finally {
+      setCobrando(false);
+    }
+  }
+
+  // El cuadernillo de actividades y la guía del maestro de un mes (ver
+  // lib/cuadernilloPdf.js). Por ahora hay guías para Voleibol de Ed. Física
+  // 4°-6°: sólo se ofrecen los meses cuyos temas las tienen.
+  function abrirCuadernillo() {
+    const planesExport = planesParaExportar();
+    const opciones = [];
+    selectedGroups.forEach((group) => {
+      const periodos = periodosCuaderno.map((period) => ({
+        id: period.id,
+        plan: planesExport?.[group.id]?.[period.id] ?? null,
+        fechas: calendarMap[group.id]?.[period.id] || [],
+      }));
+      for (const mes of mesesConGuias({ periodos, curso: group, area: config.area })) {
+        opciones.push({ ...mes, id: `${group.id}|${mes.id}`, etiqueta: `${group.label} · ${mes.etiqueta}`, curso: group });
+      }
+    });
+    setCuadernillo({ opciones, elegido: opciones[0]?.id ?? "" });
+  }
+
+  async function descargarCuadernillo(tipo) {
+    const mes = cuadernillo?.opciones.find((o) => o.id === cuadernillo.elegido);
+    if (!mes) return;
+    if (!validateBeforeExport()) return;
+    if (!(await asegurarPago())) return;
+    setCobrando(true);
+    try {
+      const args = { config: configParaExportar, curso: mes.curso, clases: mes.clases, guias: mes.guias, mes: mes.etiqueta.split(" · ").slice(1).join(" · ") };
+      const doc = tipo === "guia" ? await crearGuiaMaestroPdf(args) : await crearCuadernilloPdf(args);
+      const nombre = tipo === "guia" ? "guia-de-clase" : "cuadernillo";
+      doc.save(`${nombre}-${safeFileName(mes.etiqueta)}.pdf`);
+      track("cuadernillo_descargado", { tipo, estudiantes: mes.curso.students.length, clases: mes.clases.length });
+    } catch (e) {
+      toast(`No se pudo crear el PDF: ${e.message}`, "error");
     } finally {
       setCobrando(false);
     }
@@ -2851,6 +2894,38 @@ function CuadernoEditor({ userId }) {
                 <DocumentIcon /> Credenciales con QR
               </button>
             </div>
+            {usarPDC && hayPDC ? (
+              <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <p className="text-sm font-semibold text-slate-800">Cuadernillo del estudiante y guía de clase</p>
+                <p className="mt-1 text-xs text-slate-600">
+                  De tu PDC del mes: una página de actividades por clase para que el estudiante trabaje, con su QR en la portada, y la guía de 80 minutos para ti.
+                </p>
+                {!cuadernillo ? (
+                  <button type="button" onClick={abrirCuadernillo} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary">
+                    <DocumentIcon /> Ver los meses disponibles
+                  </button>
+                ) : cuadernillo.opciones.length === 0 ? (
+                  <p className="mt-2 text-sm text-slate-700">
+                    Por ahora hay guías para <strong>Voleibol</strong> de Educación Física, de 4° a 6°. Cuando uno de tus PDC tenga esos temas, aparecerá aquí.
+                  </p>
+                ) : (
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <label className="sr-only" htmlFor="mes-cuadernillo">Mes</label>
+                    <select id="mes-cuadernillo" value={cuadernillo.elegido} onChange={(event) => setCuadernillo((c) => ({ ...c, elegido: event.target.value }))} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
+                      {cuadernillo.opciones.map((o) => (
+                        <option key={o.id} value={o.id}>{o.etiqueta}</option>
+                      ))}
+                    </select>
+                    <button type="button" onClick={() => descargarCuadernillo("cuadernillo")} disabled={cobrando} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
+                      <DocumentIcon /> Cuadernillo (PDF)
+                    </button>
+                    <button type="button" onClick={() => descargarCuadernillo("guia")} disabled={cobrando} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
+                      <DocumentIcon /> Guía del maestro (PDF)
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : null}
             {error ? (
               <p role="alert" className="mt-3 text-sm font-medium text-danger">{error}</p>
             ) : null}

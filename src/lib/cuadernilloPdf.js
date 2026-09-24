@@ -1,0 +1,567 @@
+import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
+
+/**
+ * El cuadernillo de actividades del estudiante y la guía del maestro de un mes.
+ *
+ * POR QUÉ. La idea es del usuario (24-09-2026): que la parte «de aula» de cada
+ * clase no dependa de lo que el estudiante copie en su cuaderno, sino que
+ * venga impresa, igual para todos, y se revise una vez al mes. Todos hacen la
+ * misma actividad en el mismo formato, así que revisar 40 es rápido y la nota
+ * es pareja; y el padre ve qué trabajó su hijo.
+ *
+ * EL QR SÓLO VA EN LA PORTADA. Es la única página distinta por estudiante: el
+ * interior es igual para todos y se FOTOCOPIA, que es lo barato. Con un QR en
+ * cada página habría que imprimir 40 × 6 hojas distintas. El maestro escanea la
+ * portada y la app abre a ese estudiante con sus páginas.
+ *
+ * Todo en blanco y negro y con dibujos de línea: se colorea y se fotocopia.
+ * Las consignas van en frases cortas y numeradas, de tú (pedido del usuario).
+ */
+
+const M = 16 // margen
+const NEGRO = [20, 24, 32]
+const GRIS = [95, 105, 120]
+const LINEA = [150, 158, 168]
+// jsPDF ancla el texto en la base: esto lo baja para centrarlo en una casilla.
+const BASE = 1.2
+
+const txt = (v) => String(v ?? '').trim()
+const ddmm = (iso) => {
+  const [, m, d] = String(iso ?? '').split('-')
+  return d && m ? `${d}/${m}` : '____'
+}
+
+// ── Piezas ──────────────────────────────────────────────────────────────────
+
+function cabeceraPagina(doc, { izquierda, derecha }) {
+  const ancho = doc.internal.pageSize.getWidth()
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.setTextColor(...GRIS)
+  doc.text(izquierda, M, M - 6)
+  doc.text(derecha, ancho - M, M - 6, { align: 'right' })
+  doc.setDrawColor(...LINEA)
+  doc.setLineWidth(0.2)
+  doc.line(M, M - 4, ancho - M, M - 4)
+}
+
+function titulo(doc, texto, y, tam = 16) {
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(tam)
+  doc.setTextColor(...NEGRO)
+  doc.text(texto, M, y)
+  return y + tam * 0.45
+}
+
+/** Las consignas: numeradas, grandes, una por línea. */
+function consignas(doc, lista, y) {
+  const ancho = doc.internal.pageSize.getWidth() - 2 * M
+  doc.setFontSize(11)
+  doc.setTextColor(...NEGRO)
+  let yy = y
+  lista.forEach((linea, i) => {
+    doc.setFont('helvetica', 'bold')
+    doc.text(`${i + 1}.`, M, yy)
+    doc.setFont('helvetica', 'normal')
+    const partes = doc.splitTextToSize(linea, ancho - 7)
+    doc.text(partes, M + 7, yy)
+    yy += partes.length * 5.2
+  })
+  return yy + 2
+}
+
+function lineasParaEscribir(doc, x, y, ancho, n, sep = 9) {
+  doc.setDrawColor(...LINEA)
+  doc.setLineWidth(0.25)
+  for (let i = 1; i <= n; i += 1) doc.line(x, y + i * sep, x + ancho, y + i * sep)
+  return y + n * sep + 3
+}
+
+// ── Bloques de una página del cuadernillo ──────────────────────────────────
+
+function bloqueCuadros(doc, bloque, y) {
+  const anchoUtil = doc.internal.pageSize.getWidth() - 2 * M
+  const n = bloque.cuadros.length
+  const sep = 5
+  const ancho = n === 1 ? Math.min(90, anchoUtil) : (anchoUtil - sep * (n - 1)) / n
+  const alto = n === 1 ? 55 : 62
+  bloque.cuadros.forEach((rotulo, i) => {
+    const x = M + i * (ancho + sep)
+    doc.setDrawColor(...NEGRO)
+    doc.setLineWidth(0.4)
+    doc.roundedRect(x, y, ancho, alto, 2, 2)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(9.5)
+    doc.setTextColor(...NEGRO)
+    doc.text(doc.splitTextToSize(rotulo, ancho), x + ancho / 2, y + alto + 5, { align: 'center' })
+  })
+  return y + alto + 12
+}
+
+function bloqueLineas(doc, bloque, y) {
+  const anchoUtil = doc.internal.pageSize.getWidth() - 2 * M
+  if (!bloque.rotulos?.length) return lineasParaEscribir(doc, M, y - 3, anchoUtil, bloque.lineas ?? 2)
+  let yy = y
+  doc.setFontSize(10.5)
+  for (const rotulo of bloque.rotulos) {
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(...NEGRO)
+    doc.text(rotulo, M, yy + 2)
+    yy = lineasParaEscribir(doc, M, yy + 1, anchoUtil, 1, 8) + 3
+  }
+  return yy
+}
+
+function bloqueTabla(doc, bloque, y) {
+  const anchoUtil = doc.internal.pageSize.getWidth() - 2 * M
+  const cols = bloque.columnas.length
+  const anchoCol = anchoUtil / cols
+  const altoCab = 9
+  const altoFila = 14
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(0.3)
+  doc.setFontSize(10)
+  bloque.columnas.forEach((c, j) => {
+    doc.setFillColor(235, 238, 242)
+    doc.rect(M + j * anchoCol, y, anchoCol, altoCab, 'FD')
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(...NEGRO)
+    doc.text(c, M + j * anchoCol + 2, y + altoCab / 2 + BASE)
+  })
+  bloque.filas.forEach((fila, i) => {
+    const yf = y + altoCab + i * altoFila
+    fila.forEach((celda, j) => {
+      doc.rect(M + j * anchoCol, yf, anchoCol, altoFila)
+      if (celda) {
+        doc.setFont('helvetica', j === 0 ? 'bold' : 'normal')
+        doc.text(doc.splitTextToSize(celda, anchoCol - 4), M + j * anchoCol + 2, yf + 5.5)
+      }
+    })
+  })
+  return y + altoCab + bloque.filas.length * altoFila + 6
+}
+
+function bloqueVF(doc, bloque, y) {
+  const ancho = doc.internal.pageSize.getWidth()
+  let yy = y
+  doc.setFontSize(10.5)
+  bloque.frases.forEach((frase, i) => {
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(...NEGRO)
+    const partes = doc.splitTextToSize(`${String.fromCharCode(97 + i)}) ${frase}`, ancho - 2 * M - 30)
+    doc.text(partes, M, yy + 4)
+    for (const [k, letra] of ['V', 'F'].entries()) {
+      const x = ancho - M - 24 + k * 13
+      doc.setDrawColor(...NEGRO)
+      doc.setLineWidth(0.35)
+      doc.rect(x, yy, 7, 7)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8)
+      doc.setTextColor(...GRIS)
+      doc.text(letra, x + 8.5, yy + 5)
+      doc.setFontSize(10.5)
+    }
+    yy += Math.max(10, partes.length * 5 + 4)
+  })
+  return yy + 2
+}
+
+/** Media cancha vista desde arriba, con las 6 zonas vacías para completar. */
+function bloqueCancha(doc, bloque, y) {
+  const ancho = doc.internal.pageSize.getWidth()
+  const w = 110
+  const h = 80
+  const x = (ancho - w) / 2
+  // La cuerda arriba: es lo que el niño ve de frente en la cancha.
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(1.2)
+  doc.line(x - 6, y + 6, x + w + 6, y + 6)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(8)
+  doc.setTextColor(...GRIS)
+  doc.text('RED o CUERDA', ancho / 2, y + 3.5, { align: 'center' })
+  const y0 = y + 8
+  doc.setLineWidth(0.5)
+  doc.rect(x, y0, w, h)
+  // La línea de ataque separa la fila de adelante de la de atrás.
+  doc.setLineDashPattern([2, 1.5], 0)
+  doc.line(x, y0 + h / 3, x + w, y0 + h / 3)
+  doc.line(x + w / 3, y0, x + w / 3, y0 + h)
+  doc.line(x + (2 * w) / 3, y0, x + (2 * w) / 3, y0 + h)
+  doc.setLineDashPattern([], 0)
+  // Una casilla por zona para escribir el número o el nombre.
+  for (let f = 0; f < 2; f += 1) {
+    for (let c = 0; c < 3; c += 1) {
+      const cx = x + (c + 0.5) * (w / 3)
+      const cy = f === 0 ? y0 + h / 6 : y0 + h / 3 + h / 3
+      doc.setLineWidth(0.3)
+      doc.circle(cx, cy, 5)
+    }
+  }
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.text('adelante', x - 2, y0 + h / 6, { align: 'right' })
+  doc.text('atrás', x - 2, y0 + (2 * h) / 3, { align: 'right' })
+  doc.text('línea de fondo · aquí se saca', ancho / 2, y0 + h + 5, { align: 'center' })
+  return y0 + h + 12
+}
+
+// Un generador con semilla: la misma sopa sale igual en cada descarga, así la
+// hoja fotocopiada y la del maestro coinciden.
+function azar(semilla) {
+  let s = 0
+  for (const ch of semilla) s = (s * 31 + ch.charCodeAt(0)) >>> 0
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0
+    return s / 2 ** 32
+  }
+}
+
+const sinTildes = (p) => p.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
+
+/** Arma la sopa: sólo horizontal y vertical, que es lo que lee un niño de 9 años. */
+export function armarSopa(palabras, lado = 12, semilla = 'sopa') {
+  const r = azar(semilla + palabras.join())
+  const grilla = Array.from({ length: lado }, () => Array(lado).fill(''))
+  const colocadas = []
+  for (const original of [...palabras].sort((a, b) => b.length - a.length)) {
+    const p = sinTildes(original)
+    if (p.length > lado) continue
+    for (let intento = 0; intento < 200; intento += 1) {
+      const vertical = r() < 0.5
+      const fila = Math.floor(r() * (vertical ? lado - p.length + 1 : lado))
+      const col = Math.floor(r() * (vertical ? lado : lado - p.length + 1))
+      const cabe = [...p].every((letra, k) => {
+        const actual = grilla[fila + (vertical ? k : 0)][col + (vertical ? 0 : k)]
+        return actual === '' || actual === letra
+      })
+      if (!cabe) continue
+      ;[...p].forEach((letra, k) => {
+        grilla[fila + (vertical ? k : 0)][col + (vertical ? 0 : k)] = letra
+      })
+      colocadas.push(original)
+      break
+    }
+  }
+  const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  for (const fila of grilla) for (let j = 0; j < lado; j += 1) if (!fila[j]) fila[j] = ABC[Math.floor(r() * ABC.length)]
+  return { grilla, colocadas }
+}
+
+function bloqueSopa(doc, bloque, y) {
+  const lado = 12
+  const celda = 8
+  const { grilla, colocadas } = armarSopa(bloque.palabras, lado)
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(0.4)
+  doc.rect(M, y, lado * celda, lado * celda)
+  doc.setFont('courier', 'bold')
+  doc.setFontSize(13)
+  doc.setTextColor(...NEGRO)
+  grilla.forEach((fila, i) =>
+    fila.forEach((letra, j) => doc.text(letra, M + j * celda + celda / 2, y + i * celda + celda / 2 + 1.8, { align: 'center' })),
+  )
+  const xl = M + lado * celda + 10
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(10)
+  doc.text('Palabras:', xl, y + 5)
+  doc.setFont('helvetica', 'normal')
+  colocadas.forEach((p, k) => {
+    doc.rect(xl, y + 10 + k * 8, 4, 4)
+    doc.text(p, xl + 7, y + 13.3 + k * 8)
+  })
+  return y + lado * celda + 8
+}
+
+const BLOQUES = {
+  cuadros: bloqueCuadros,
+  lineas: bloqueLineas,
+  tabla: bloqueTabla,
+  vf: bloqueVF,
+  cancha: bloqueCancha,
+  sopa: bloqueSopa,
+}
+
+/** El recuadro del maestro al pie: es la nota de Saber de esa página. */
+function revisado(doc) {
+  const ancho = doc.internal.pageSize.getWidth()
+  const alto = doc.internal.pageSize.getHeight()
+  const y = alto - M - 10
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(0.3)
+  doc.roundedRect(ancho - M - 88, y, 88, 12, 1.5, 1.5)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(8.5)
+  doc.setTextColor(...NEGRO)
+  doc.text('Revisado por mi maestro/a:', ancho - M - 85, y + 7.5)
+  ;['1', '2', '3'].forEach((n, i) => {
+    const x = ancho - M - 38 + i * 11
+    doc.circle(x + 3, y + 6, 3.4)
+    doc.text(n, x + 3, y + 7.2, { align: 'center' })
+  })
+}
+
+// ── Páginas ─────────────────────────────────────────────────────────────────
+
+function paginaActividad(doc, { clase, guia, pie }) {
+  cabeceraPagina(doc, { izquierda: pie, derecha: `Clase ${clase.numero} · Fecha: ${ddmm(clase.fecha)}` })
+  let y = titulo(doc, `Clase ${clase.numero} · ${guia.pagina.titulo}`, M + 6)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9)
+  doc.setTextColor(...GRIS)
+  doc.text(doc.splitTextToSize(`Hoy en la cancha: ${guia.titulo}`, doc.internal.pageSize.getWidth() - 2 * M), M, y + 1)
+  y += 9
+  for (const bloque of guia.pagina.bloques) {
+    y = consignas(doc, bloque.instrucciones ?? [], y)
+    y = BLOQUES[bloque.tipo](doc, bloque, y + 2)
+  }
+  revisado(doc)
+}
+
+function paginaBitacora(doc, { clases, guias, pie }) {
+  const ancho = doc.internal.pageSize.getWidth()
+  cabeceraPagina(doc, { izquierda: pie, derecha: 'Bitácora' })
+  let y = titulo(doc, 'Mi bitácora deportiva', M + 6)
+  y = consignas(doc, ['Al terminar cada clase, anota tu marca.', 'Tómate el pulso 15 segundos y multiplícalo por 4.'], y + 4)
+  const cols = [
+    { t: 'Clase', w: 16 },
+    { t: 'Fecha', w: 20 },
+    { t: 'Mi marca de hoy', w: ancho - 2 * M - 16 - 20 - 30 },
+    { t: 'Mi pulso', w: 30 },
+  ]
+  const altoFila = 20
+  let x = M
+  doc.setFontSize(10)
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(0.3)
+  for (const c of cols) {
+    doc.setFillColor(235, 238, 242)
+    doc.rect(x, y, c.w, 9, 'FD')
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(...NEGRO)
+    doc.text(c.t, x + 2, y + 5.7)
+    x += c.w
+  }
+  clases.forEach((clase, i) => {
+    const yf = y + 9 + i * altoFila
+    let xx = M
+    cols.forEach((c) => {
+      doc.rect(xx, yf, c.w, altoFila)
+      xx += c.w
+    })
+    doc.setFont('helvetica', 'bold')
+    doc.text(String(clase.numero), M + 8, yf + 11, { align: 'center' })
+    doc.setFont('helvetica', 'normal')
+    doc.text(ddmm(clase.fecha), M + 18, yf + 11)
+    doc.setFontSize(9)
+    doc.setTextColor(...GRIS)
+    const pista = guias[i]?.pagina?.bitacora ?? ''
+    doc.text(doc.splitTextToSize(pista, cols[2].w - 4), M + 38, yf + 8)
+    doc.setFontSize(10)
+    doc.setTextColor(...NEGRO)
+  })
+  revisado(doc)
+}
+
+async function paginaPortada(doc, { estudiante, curso, config, mes, familia, QRCode }) {
+  const ancho = doc.internal.pageSize.getWidth()
+  doc.setDrawColor(...NEGRO)
+  doc.setLineWidth(0.8)
+  doc.roundedRect(M - 4, M - 4, ancho - 2 * (M - 4), doc.internal.pageSize.getHeight() - 2 * (M - 4), 4, 4)
+  let y = titulo(doc, 'Mi cuadernillo de', M + 20, 22)
+  y = titulo(doc, 'Educación Física', y + 4, 28)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(14)
+  doc.setTextColor(...GRIS)
+  doc.text(`${familia} · ${mes}`, M, y + 6)
+
+  const codigo = await codigoDeEstudiante(estudiante, curso)
+  const qr = await QRCode.toDataURL(textoQR(codigo), { margin: 0, width: 360 })
+  const lado = 50
+  doc.addImage(qr, 'PNG', (ancho - lado) / 2, y + 22, lado, lado)
+  doc.setFontSize(9)
+  doc.text('Tu maestro/a escanea este código para revisar tu trabajo.', ancho / 2, y + 22 + lado + 6, { align: 'center' })
+
+  let yy = y + 22 + lado + 22
+  const filas = [
+    ['Nombre', txt(estudiante.name)],
+    ['Curso', txt(curso.label)],
+    ['Unidad educativa', txt(config.institucion)],
+    ['Maestro/a', txt(config.maestro)],
+    ['Gestión', txt(config.gestion)],
+  ]
+  for (const [rotulo, valor] of filas) {
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(11)
+    doc.setTextColor(...NEGRO)
+    doc.text(`${rotulo}:`, M + 6, yy)
+    doc.setFont('helvetica', 'normal')
+    doc.text(doc.splitTextToSize(valor || '______________________________', ancho - 2 * M - 52), M + 48, yy)
+    yy += 10
+  }
+  yy += 6
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(11)
+  doc.text('Para cuidar tu cuadernillo', M + 6, yy)
+  consignas(doc, ['Tráelo a cada clase.', 'Escribe y dibuja con lápiz.', 'No arranques hojas.'], yy + 7)
+}
+
+function paginaInstrucciones(doc, { curso, n, paginasInterior, mes }) {
+  cabeceraPagina(doc, { izquierda: `${curso.label} · ${mes}`, derecha: 'Para el maestro/a' })
+  let y = titulo(doc, 'Cómo imprimir este cuadernillo', M + 8)
+  y = consignas(
+    doc,
+    [
+      `Imprime las portadas: páginas 2 a ${n + 1}. Hay una por estudiante, cada una con su QR.`,
+      `Imprime el interior una sola vez: páginas ${n + 2} a ${n + 1 + paginasInterior}.`,
+      `Fotocopia el interior ${n} veces, en blanco y negro. Si puedes, a doble cara.`,
+      'Engrapa cada portada con su interior y reparte.',
+      'A fin de mes, escanea la portada y califica cada página: 1, 2 o 3 en el recuadro de abajo.',
+    ],
+    y + 4,
+  )
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9)
+  doc.setTextColor(...GRIS)
+  doc.text(
+    doc.splitTextToSize(
+      'El código QR no lleva el RUDE ni datos del estudiante: sólo un código que tu cuaderno reconoce.',
+      doc.internal.pageSize.getWidth() - 2 * M,
+    ),
+    M,
+    y + 4,
+  )
+}
+
+// ── Guía del maestro ───────────────────────────────────────────────────────
+
+const MEDICION = {
+  conteo: 'cuántas logra',
+  cotejo: 'Sí · En proceso · No',
+  niveles: 'nivel 1, 2 o 3',
+}
+
+function molde({ cancha, aula }) {
+  // El molde de 80 min de la familia (docs/guias-clase/VOLEIBOL-4-6.md). Los
+  // minutos de cancha son los que el reparto deja a los ejercicios y al juego.
+  const practica = cancha - 10 - 3 - 11
+  const cuaderno = aula - 3 - 4
+  let t = 0
+  const tramo = (min, parte, donde) => {
+    const fila = [`${t}–${t + min}`, parte, donde]
+    t += min
+    return fila
+  }
+  return [
+    tramo(3, 'Saludo, asistencia (QR) y reto del día', 'patio'),
+    tramo(10, 'Calentamiento dirigido al gesto del día', 'cancha'),
+    tramo(practica, 'Ejercicios en progresión', 'cancha'),
+    tramo(11, 'Juego aplicado', 'cancha'),
+    tramo(3, 'Vuelta a la calma y pulso', 'cancha'),
+    tramo(cuaderno, 'Cuadernillo: página de la clase', 'aula'),
+    tramo(4, 'Cierre: ¿qué aprendí? · ¿cómo me porté?', 'aula'),
+  ]
+}
+
+function paginaGuia(doc, { clase, guia, curso, config }) {
+  const ancho = doc.internal.pageSize.getWidth()
+  const util = ancho - 2 * M
+  cabeceraPagina(doc, {
+    izquierda: `Guía del maestro/a · ${txt(config.area)} · ${txt(curso.label)}`,
+    derecha: `Clase ${clase.numero} · ${ddmm(clase.fecha)}`,
+  })
+  let y = titulo(doc, `Clase ${clase.numero} · ${guia.titulo}`, M + 6, 14)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8.5)
+  doc.setTextColor(...GRIS)
+  doc.text(doc.splitTextToSize(`Tema del PDC: ${txt(clase.tema)}`, util), M, y + 1)
+  y += 8
+
+  // El reparto de los 80 minutos, en una tabla corta. Letra grande: la guía
+  // se lee de pie, en la cancha.
+  doc.setFontSize(10)
+  for (const [min, parte, donde] of molde(guia.reparto)) {
+    doc.setTextColor(...NEGRO)
+    doc.setFont('helvetica', 'bold')
+    doc.text(min, M, y)
+    doc.setFont('helvetica', 'normal')
+    doc.text(parte, M + 16, y)
+    doc.setTextColor(...GRIS)
+    doc.text(donde, M + util, y, { align: 'right' })
+    y += 5.4
+  }
+  y += 3
+
+  const seccion = (rotulo, cuerpo) => {
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(11.5)
+    doc.setTextColor(...NEGRO)
+    doc.text(rotulo, M, y)
+    y += 5.6
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(10.5)
+    for (const linea of Array.isArray(cuerpo) ? cuerpo : [cuerpo]) {
+      const partes = doc.splitTextToSize(linea, util - 4)
+      doc.text(partes, M + 3, y)
+      y += partes.length * 5 + 1
+    }
+    y += 3.5
+  }
+  seccion('Reto del día', guia.reto)
+  seccion('Calentamiento (10 min)', guia.calentamiento)
+  seccion('Ejercicios', guia.ejercicios.map((e, i) => `${i + 1}. ${e}`))
+  seccion('Juego aplicado (11 min)', guia.juego)
+  seccion('Cuadernillo', `Página «${guia.pagina.titulo}». Se trabaja en el aula y se revisa a fin de mes (Saber).`)
+
+  const ev = guia.evaluacion
+  const fila = (dim, e) =>
+    `${dim}: ${e.que} — ${MEDICION[e.medicion]}${e.meta ? `, meta ${e.meta} (ajústala a tu curso)` : ''}`
+  seccion('Qué se registra hoy', [fila('Hacer 1', ev.hacer1), fila('Hacer 2', ev.hacer2), fila('Ser', ev.ser)])
+  seccion('Si llueve o no hay cancha', guia.lluvia)
+}
+
+// ── Lo que se exporta ─────────────────────────────────────────────────────
+
+const conGuia = (clases, guias) => clases.map((clase, i) => ({ clase, guia: guias[i] })).filter((x) => x.guia)
+
+/**
+ * El cuadernillo de un curso para un mes: instrucciones de impresión, una
+ * portada con QR por estudiante y el interior (una página por clase + la
+ * bitácora), que es igual para todos.
+ */
+export async function crearCuadernilloPdf({ config = {}, curso, clases = [], guias = [], mes = '' }) {
+  const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const pares = conGuia(clases, guias)
+  const estudiantes = curso?.students ?? []
+  const familia = pares[0]?.guia?.familia ?? ''
+  const pie = `${txt(curso?.label)} · ${familia} · ${mes}`
+
+  paginaInstrucciones(doc, { curso, n: estudiantes.length, paginasInterior: pares.length + 1, mes })
+  for (const estudiante of estudiantes) {
+    doc.addPage('letter', 'portrait')
+    await paginaPortada(doc, { estudiante, curso, config, mes, familia, QRCode })
+  }
+  for (const { clase, guia } of pares) {
+    doc.addPage('letter', 'portrait')
+    paginaActividad(doc, { clase, guia, pie })
+  }
+  doc.addPage('letter', 'portrait')
+  paginaBitacora(doc, {
+    clases: pares.map((p) => p.clase),
+    guias: pares.map((p) => p.guia),
+    pie,
+  })
+  return doc
+}
+
+/** La guía del maestro: una página por clase del mes. */
+export async function crearGuiaMaestroPdf({ config = {}, curso, clases = [], guias = [] }) {
+  const { jsPDF } = await import('jspdf')
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  conGuia(clases, guias).forEach(({ clase, guia }, i) => {
+    if (i > 0) doc.addPage('letter', 'portrait')
+    paginaGuia(doc, { clase, guia, curso, config })
+  })
+  return doc
+}
