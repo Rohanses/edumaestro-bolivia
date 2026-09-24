@@ -6,7 +6,8 @@
  * `cuadernoRespaldoQueries.js`.
  *
  * QUÉ VIAJA. La lista de estudiantes, la configuración, el horario, el
- * calendario, las asistencias y las elecciones de PDC: el maestro pidió abrir su
+ * calendario, las asistencias, las notas, los cierres de mes y las metas por
+ * curso, y las elecciones de PDC: el maestro pidió abrir su
  * cuaderno en el celular tal como lo dejó en la computadora (22-09-2026).
  *
  * QUÉ NO. Nada que no sea suyo ni pueda reconstruirse: el saldo de créditos, el
@@ -15,7 +16,7 @@
 
 export const VERSION_PAQUETE = 1
 
-const CAMPOS = [
+export const CAMPOS = [
   'data',
   'config',
   'selectedGroupIds',
@@ -26,6 +27,10 @@ const CAMPOS = [
   'eleccionesPDC',
   'marcas',
   'notas',
+  // El cierre de cada mes y las metas por curso (24-09-2026): sin ellos, en el
+  // otro equipo los meses confirmados volvían a estar abiertos.
+  'cierres',
+  'metas',
 ]
 
 /** Un resumen corto para poder decir qué hay guardado sin descargarlo entero. */

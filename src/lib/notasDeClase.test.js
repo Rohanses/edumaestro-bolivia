@@ -6,6 +6,8 @@ import {
   ponerNota,
   puntajePorDimension,
   textoDeMarca,
+  casillasDelRegistro,
+  huecosDelMes,
 } from './notasDeClase.js'
 
 const hacer = { id: 'ef-voleo', dimension: 'hacer', medicion: 'conteo', meta: 10 }
@@ -17,21 +19,42 @@ const claveDe = (e) => `N:${e.name}`
 
 describe('marcar la clase sin perder 80 minutos', () => {
   it('«todos cumplieron» no pisa lo que el maestro ya marcó', () => {
-    let notas = ponerNota({}, { cursoId: 'c1', fecha: clase.fecha, clave: 'N:DOS', productoId: ser.id, valor: 'N' })
-    notas = completarClase(notas, { cursoId: 'c1', fecha: clase.fecha, curso, producto: ser, claveDe })
+    let notas = ponerNota(
+      {},
+      { cursoId: 'c1', fecha: clase.fecha, clave: 'N:DOS', productoId: ser.id, valor: 'N' },
+    )
+    notas = completarClase(notas, {
+      cursoId: 'c1',
+      fecha: clase.fecha,
+      curso,
+      producto: ser,
+      claveDe,
+    })
     expect(notas.c1[clase.fecha]['N:UNO'][ser.id]).toBe('S')
     expect(notas.c1[clase.fecha]['N:DOS'][ser.id]).toBe('N')
     expect(marcadosEnClase(notas, 'c1', clase.fecha)).toBe(3)
   })
 
   it('en el conteo, «todos cumplieron» pone la meta', () => {
-    const notas = completarClase({}, { cursoId: 'c1', fecha: clase.fecha, curso, producto: hacer, claveDe })
+    const notas = completarClase(
+      {},
+      { cursoId: 'c1', fecha: clase.fecha, curso, producto: hacer, claveDe },
+    )
     expect(notas.c1[clase.fecha]['N:UNO'][hacer.id]).toBe('10')
   })
 
   it('borrar una marca la quita, y al quedar vacío el estudiante sale del día', () => {
-    let notas = ponerNota({}, { cursoId: 'c1', fecha: clase.fecha, clave: 'N:UNO', productoId: hacer.id, valor: '7' })
-    notas = ponerNota(notas, { cursoId: 'c1', fecha: clase.fecha, clave: 'N:UNO', productoId: hacer.id, valor: '' })
+    let notas = ponerNota(
+      {},
+      { cursoId: 'c1', fecha: clase.fecha, clave: 'N:UNO', productoId: hacer.id, valor: '7' },
+    )
+    notas = ponerNota(notas, {
+      cursoId: 'c1',
+      fecha: clase.fecha,
+      clave: 'N:UNO',
+      productoId: hacer.id,
+      valor: '',
+    })
     expect(marcadosEnClase(notas, 'c1', clase.fecha)).toBe(0)
   })
 })
@@ -51,9 +74,24 @@ describe('de la marca al puntaje', () => {
   })
 
   it('cada dimensión se promedia sobre su peso de la RM (Ser 10 · Saber 45 · Hacer 40)', () => {
-    let notas = ponerNota({}, { cursoId: 'c1', fecha: clase.fecha, clave: 'N:UNO', productoId: hacer.id, valor: '8' })
-    notas = ponerNota(notas, { cursoId: 'c1', fecha: clase.fecha, clave: 'N:UNO', productoId: saber.id, valor: '5' })
-    notas = ponerNota(notas, { cursoId: 'c1', fecha: clase.fecha, clave: 'N:UNO', productoId: ser.id, valor: 'P' })
+    let notas = ponerNota(
+      {},
+      { cursoId: 'c1', fecha: clase.fecha, clave: 'N:UNO', productoId: hacer.id, valor: '8' },
+    )
+    notas = ponerNota(notas, {
+      cursoId: 'c1',
+      fecha: clase.fecha,
+      clave: 'N:UNO',
+      productoId: saber.id,
+      valor: '5',
+    })
+    notas = ponerNota(notas, {
+      cursoId: 'c1',
+      fecha: clase.fecha,
+      clave: 'N:UNO',
+      productoId: ser.id,
+      valor: 'P',
+    })
     const p = puntajePorDimension({ notas, cursoId: 'c1', clave: 'N:UNO', clases: [clase] })
     expect(p.hacer).toBe(32) // 8/10 de 40
     expect(p.saber).toBe(45) // 5/5 de 45
@@ -70,5 +108,68 @@ describe('de la marca al puntaje', () => {
     expect(textoDeMarca(ser, 'P')).toBe('En proceso')
     expect(textoDeMarca({ medicion: 'niveles' }, '3')).toBe('3')
     expect(textoDeMarca(hacer, '')).toBe('')
+  })
+})
+
+describe('del registro detallado al registro oficial', () => {
+  const clases = [
+    {
+      fecha: '2026-10-05',
+      numero: 1,
+      productos: [
+        { id: 'g:hacer1', dimension: 'hacer', medicion: 'conteo', meta: 10, criterio: 0 },
+        { id: 'g:saber', dimension: 'saber', medicion: 'niveles', criterio: 0, cuadernillo: true },
+        { id: 'g:ser', dimension: 'ser', medicion: 'cotejo', criterio: 1 },
+      ],
+    },
+    {
+      fecha: '2026-10-12',
+      numero: 2,
+      productos: [
+        { id: 'h:hacer1', dimension: 'hacer', medicion: 'conteo', meta: 10, criterio: 0 },
+      ],
+    },
+  ]
+  const notasCurso = {
+    '2026-10-05': { e1: { 'g:hacer1': '10', 'g:saber': '2', 'g:ser': 'S' } },
+    '2026-10-12': { e1: { 'h:hacer1': '5' } },
+  }
+
+  it('cada casilla es el promedio de su criterio, en puntos de la dimensión', () => {
+    const c = casillasDelRegistro({ notasCurso, clave: 'e1', clases })
+    // Hacer: (10/10 + 5/10) / 2 = 0,75 de 40 = 30
+    expect(c.hacer).toEqual({ 0: 30 })
+    // Saber: nivel 2 = 0,7 de 45 = 32
+    expect(c.saber).toEqual({ 0: 32 })
+    expect(c.ser).toEqual({ 1: 10 })
+    expect(c.promedio).toEqual({ ser: 10, saber: 32, hacer: 30 })
+  })
+
+  it('sólo cuentan los meses confirmados: nada llega sin el visto bueno', () => {
+    const c = casillasDelRegistro({
+      notasCurso,
+      clave: 'e1',
+      clases,
+      confirmado: (clase) => clase.numero === 2,
+    })
+    expect(c.hacer).toEqual({ 0: 20 })
+    expect(c.saber).toEqual({})
+    expect(c.promedio.saber).toBeNull()
+  })
+
+  it('los huecos del mes no le piden nada a quien faltó', () => {
+    const curso = { students: [{ name: 'A' }, { name: 'B' }] }
+    const marcasCurso = { '2026-10-05': { B: 'F' } }
+    const notas = { '2026-10-05': { A: { 'g:hacer1': '7' } } }
+    const [a, b] = huecosDelMes({
+      clases: clases.slice(0, 1),
+      curso,
+      notasCurso: notas,
+      marcasCurso,
+      claveDe: (e) => e.name,
+    })
+    expect(a.paginas).toEqual([1]) // falta revisar su página del cuadernillo
+    expect(a.notas.map((n) => n.producto)).toHaveLength(1) // el Ser
+    expect(b).toMatchObject({ faltas: 1, notas: [], paginas: [] })
   })
 })

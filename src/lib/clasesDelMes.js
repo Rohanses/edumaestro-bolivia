@@ -1,4 +1,11 @@
 import { productosParaClase } from './productosEvaluables.js'
+import {
+  guiaConMetas,
+  guiasDelMes,
+  metaDe,
+  nombreMes,
+  productosDeGuia,
+} from './guiasClase/index.js'
 
 /**
  * El cronograma diario que sale del PDC mensual.
@@ -10,8 +17,12 @@ import { productosParaClase } from './productosEvaluables.js'
  *
  * Aquí cada FECHA de clase se convierte en una ficha: qué tema toca, qué se
  * hace y qué se evalúa ese día, con su forma de medir. No inventa contenido: el
- * tema y la actividad salen de la semana del PDC; lo único que agrega es el
- * producto evaluable, que se elige del catálogo y el maestro puede cambiar.
+ * tema y la actividad salen de la semana del PDC.
+ *
+ * UNA SOLA FUENTE DE «QUÉ SE EVALÚA» (24-09-2026). Si la clase tiene guía, se
+ * evalúa lo que dice la guía —la misma que el maestro lleva impresa—; si no, lo
+ * del catálogo general. Y cada nota queda atada a un CRITERIO del PDC, que es
+ * la casilla del registro oficial donde termina promediada.
  */
 
 const primeraLinea = (texto, max = 220) => {
@@ -24,34 +35,165 @@ const primeraLinea = (texto, max = 220) => {
 }
 
 /**
+ * El criterio del PDC al que va una nota: el índice en `plan.criterios[dim]`,
+ * que es el orden de las casillas del registro oficial.
+ *
+ * Las clases del mes se reparten en orden entre los criterios de esa dimensión
+ * de su PDC: con 2 criterios y 4 clases, las dos primeras evidencian el
+ * primero y las dos últimas el segundo. Los criterios del PDC salen de sus
+ * cuatro semanas en orden (docs/analisis-pedagogico.md §4.4), así que el
+ * reparto sigue al contenido.
+ */
+export function criterioDe(plan, { num, dimension, posicion, total }) {
+  const lista = plan?.criterios?.[dimension] ?? []
+  const delPdc = lista.map((c, i) => ({ c, i })).filter((x) => x.c.num === num)
+  if (!delPdc.length || !total) return null
+  return delPdc[Math.min(delPdc.length - 1, Math.floor((posicion * delPdc.length) / total))].i
+}
+
+/** El mes (el PDC) de una clase, como lo nombra el cuaderno: «trimestre-3-2». */
+export const idDelMes = (periodoId, num) => `${periodoId}-${num}`
+
+/**
  * Las clases de un curso en un periodo, en orden.
  *
- * @param plan   lo que devuelve `planDelTrimestre` (trae avance y temaPorFecha)
- * @param fechas las fechas de clase de ese curso en el periodo
- * @param curso  para saber el grado (el ciclo decide qué se le puede pedir)
- * @param area   el área del cuaderno
+ * @param plan       lo que devuelve `planDelTrimestre` (avance y criterios)
+ * @param fechas     las fechas de clase de ese curso en el periodo
+ * @param curso      para saber el grado
+ * @param area       el área del cuaderno
+ * @param notasCurso lo ya marcado en el curso: una clase evaluada con el
+ *                   catálogo viejo lo conserva, para no perder esas notas
+ * @param metas      las metas que el maestro ajustó para ESTE curso
  */
-export function clasesDelPeriodo({ plan, fechas = [], curso, area } = {}) {
+export function clasesDelPeriodo({ plan, fechas = [], curso, area, notasCurso, metas } = {}) {
   if (!fechas.length) return []
-  const usados = []
-  return fechas.map((fecha, i) => {
-    const tramo = plan?.avance?.find((a) => (a.fechas ? a.fechas.includes(fecha) : fecha >= a.desde && fecha <= a.hasta))
-    const tema = tramo?.contenido ?? ''
-    const productos = productosParaClase({ area, grado: curso?.grade, tema, usados })
-    for (const p of productos) if (p) usados.push(p.id)
+  const base = fechas.map((fecha, i) => {
+    const tramo = plan?.avance?.find((a) =>
+      a.fechas ? a.fechas.includes(fecha) : fecha >= a.desde && fecha <= a.hasta,
+    )
     return {
       numero: i + 1,
       fecha,
       num: tramo?.num ?? null,
       semana: tramo?.semana ?? null,
-      tema,
+      tema: tramo?.contenido ?? '',
       objetivo: tramo?.objetivo ?? '',
       actividad: primeraLinea(tramo?.actividad),
       tienePdc: Boolean(tramo?.tienePdc),
+    }
+  })
+
+  // Cada PDC es un mes: la posición de la clase en SU mes decide la guía (para
+  // que las cuatro avancen sin repetirse) y el criterio.
+  const porMes = new Map()
+  base.forEach((c, i) => {
+    const k = c.num ?? 'sin'
+    if (!porMes.has(k)) porMes.set(k, [])
+    porMes.get(k).push(i)
+  })
+  const guiaDe = new Array(base.length).fill(null)
+  const posDe = new Array(base.length).fill(0)
+  const totalDe = new Array(base.length).fill(0)
+  for (const [num, indices] of porMes) {
+    const delMes = indices.map((i) => base[i])
+    const guias = num === 'sin' ? [] : guiasDelMes({ clases: delMes, area, grado: curso?.grade })
+    indices.forEach((i, k) => {
+      guiaDe[i] = guias[k] ?? null
+      posDe[i] = k
+      totalDe[i] = indices.length
+    })
+  }
+
+  const usados = []
+  return base.map((clase, i) => {
+    const catalogo = productosParaClase({ area, grado: curso?.grade, tema: clase.tema, usados })
+    for (const p of catalogo) if (p) usados.push(p.id)
+    const guia = guiaDe[i]
+    // Si la clase ya se evaluó con el catálogo, sigue con él: cambiarle las
+    // casillas dejaría sus notas sin producto al que pertenecer.
+    const marcados = new Set(
+      Object.values(notasCurso?.[clase.fecha] ?? {}).flatMap((porProducto) =>
+        Object.keys(porProducto ?? {}),
+      ),
+    )
+    const yaConCatalogo = [...marcados].some((id) => catalogo.some((p) => p?.id === id))
+    const conGuia = guia && !yaConCatalogo
+    const productos = (
+      conGuia
+        ? productosDeGuia(guia, metas)
+        : catalogo
+            .filter(Boolean)
+            .map((p) => ({ ...p, meta: metaDe(p.id, p.meta, metas), metaGuia: p.meta }))
+    ).map((p) => ({
+      ...p,
+      criterio: criterioDe(plan, {
+        num: clase.num,
+        dimension: p.dimension,
+        posicion: posDe[i],
+        total: totalDe[i],
+      }),
+    }))
+    return {
+      ...clase,
+      numeroEnMes: posDe[i] + 1,
+      guia: conGuia ? guiaConMetas(guia, metas) : null,
       productos,
     }
   })
 }
+
+/**
+ * Los meses (PDC) de un curso, con sus clases renumeradas desde 1: en el
+ * cuadernillo y en el cierre, «Clase 1» es la primera del mes, no la del
+ * trimestre.
+ *
+ * @param periodos [{ id, plan, fechas }] del curso, como los arma el cuaderno
+ * @param soloConGuia true para el cuadernillo: sólo los meses que tienen guías
+ */
+export function mesesDelCurso({
+  periodos = [],
+  curso,
+  area,
+  notasCurso,
+  metas,
+  soloConGuia = false,
+} = {}) {
+  const meses = []
+  for (const periodo of periodos) {
+    if (!periodo.plan || !periodo.fechas?.length) continue
+    const todas = clasesDelPeriodo({
+      plan: periodo.plan,
+      fechas: periodo.fechas,
+      curso,
+      area,
+      notasCurso,
+      metas,
+    })
+    const porPdc = new Map()
+    for (const clase of todas) {
+      if (!clase.num) continue
+      if (!porPdc.has(clase.num)) porPdc.set(clase.num, [])
+      porPdc.get(clase.num).push({ ...clase, numero: clase.numeroEnMes })
+    }
+    for (const [num, clases] of porPdc) {
+      const guias = clases.map((c) => c.guia)
+      if (soloConGuia && !guias.some(Boolean)) continue
+      const mes = nombreMes(clases[0].fecha)
+      meses.push({
+        id: idDelMes(periodo.id, num),
+        periodoId: periodo.id,
+        num,
+        etiqueta: `PDC ${num}${mes ? ` · ${mes}` : ''}`,
+        clases,
+        guias,
+      })
+    }
+  }
+  return meses
+}
+
+/** Los meses con guías: los que ofrecen cuadernillo y guía del maestro. */
+export const mesesConGuias = (args) => mesesDelCurso({ ...args, soloConGuia: true })
 
 /** «PDC 2 · semana 3» o «Sin PDC» para la cabecera de la ficha. */
 export const rotuloDeClase = (clase) =>
