@@ -68,6 +68,7 @@ export default function EditorPDCTabla({
   onAreaActiva,
   pdcsDelMaestro = [],
   pdcGuardadoId = null,
+  necesidadesCuaderno = [],
 }) {
   const setAreaActiva = onAreaActiva ?? (() => {})
   const [selectorObjetivoAbierto, setSelectorObjetivoAbierto] = useState(false)
@@ -541,6 +542,7 @@ export default function EditorPDCTabla({
               valor={pdc.adaptaciones}
               onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
               contenidosDelPlan={contenidosDelPlan}
+              desdeCuaderno={necesidadesCuaderno}
             />
           </div>
 

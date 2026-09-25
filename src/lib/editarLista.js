@@ -62,15 +62,32 @@ function moverClave(porCurso, cursoId, vieja, nueva) {
   return { ...porCurso, [cursoId]: delCurso }
 }
 
-/** Mueve varias claves a la vez: al cambiar el grado o el paralelo de un curso. */
-export function reclavar({ marcas, notas }, cursoId, pares = []) {
+/** Lo mismo para lo que va directo por estudiante, sin fecha (las necesidades). */
+function moverClavePlana(porCurso, cursoId, vieja, nueva) {
+  const delCurso = porCurso?.[cursoId]
+  if (!delCurso?.[vieja] || vieja === nueva) return porCurso
+  const { [vieja]: suyo, ...resto } = delCurso
+  return { ...porCurso, [cursoId]: { [nueva]: suyo, ...resto } }
+}
+
+/**
+ * Mueve varias claves a la vez: al cambiar el grado o el paralelo de un curso.
+ * Las casillas del registro de papel van por periodo en vez de por fecha, con
+ * la misma forma; las necesidades, directo por estudiante. Sin moverlas, al
+ * corregir un nombre sus notas y su necesidad quedaban huérfanas.
+ */
+export function reclavar({ marcas, notas, casillas, nee }, cursoId, pares = []) {
   let m = marcas
   let n = notas
+  let c = casillas
+  let e = nee
   for (const [vieja, nueva] of pares) {
     m = moverClave(m, cursoId, vieja, nueva)
     n = moverClave(n, cursoId, vieja, nueva)
+    c = moverClave(c, cursoId, vieja, nueva)
+    e = moverClavePlana(e, cursoId, vieja, nueva)
   }
-  return { marcas: m, notas: n }
+  return { marcas: m, notas: n, casillas: c, nee: e }
 }
 
 const conCursos = (data, groups) => ({
@@ -86,10 +103,13 @@ const porNombre = (a, b) => a.name.localeCompare(b.name, 'es')
  * Corrige nombre y/o RUDE de un estudiante, moviendo lo marcado a su clave nueva.
  * @returns { data, marcas, notas, cambioClave }
  */
-export function editarEstudiante({ data, marcas, notas }, { cursoId, indice, cambios = {} }) {
+export function editarEstudiante(
+  { data, marcas, notas, casillas, nee },
+  { cursoId, indice, cambios = {} },
+) {
   const curso = data?.groups?.find((g) => g.id === cursoId)
   const antes = curso?.students?.[indice]
-  if (!antes) return { data, marcas, notas, cambioClave: false }
+  if (!antes) return { data, marcas, notas, casillas, nee, cambioClave: false }
   const despues = {
     ...antes,
     ...(cambios.nombre !== undefined ? { name: limpiarNombre(cambios.nombre) || antes.name } : {}),
@@ -102,7 +122,7 @@ export function editarEstudiante({ data, marcas, notas }, { cursoId, indice, cam
       ? { ...g, students: g.students.map((s, i) => (i === indice ? despues : s)) }
       : g,
   )
-  const movido = reclavar({ marcas, notas }, cursoId, [[vieja, nueva]])
+  const movido = reclavar({ marcas, notas, casillas, nee }, cursoId, [[vieja, nueva]])
   return { data: conCursos(data, groups), ...movido, cambioClave: vieja !== nueva }
 }
 

@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest'
+import { claveEstudiante } from './asistenciaCuaderno.js'
+import {
+  cursosDeTodasLasUnidades,
+  cursosDelPdc,
+  listaConNee,
+  necesidadesParaPdc,
+  adaptacionesDelCuaderno,
+  nombreNecesidad,
+  ponerNee,
+  quitarNee,
+} from './neeCuaderno.js'
+
+const curso = (id, grade, parallel, nombres, level = 'Primaria') => ({
+  id,
+  label: `${level} ${grade}° ${parallel}`,
+  level,
+  grade,
+  parallel,
+  students: nombres.map((name) => ({ name, rude: '' })),
+})
+const c5a = curso('c5a', '5', 'A', ['APAZA ANA', 'BLANCO LUIS', 'CHOQUE EVA'])
+const c5b = curso('c5b', '5', 'B', ['DIAZ JUAN'])
+const c6a = curso('c6a', '6', 'A', ['FLORES RUTH'])
+const clave = (i, c = c5a) => claveEstudiante(c.students[i], c)
+
+describe('la lista de estudiantes con necesidades educativas', () => {
+  it('se marca, se corrige y se quita sin tocar a los demás', () => {
+    let nee = ponerNee({}, { cursoId: 'c5a', clave: clave(1), datos: { tipo: 'TDAH' } })
+    nee = ponerNee(nee, {
+      cursoId: 'c5a',
+      clave: clave(2),
+      datos: { tipo: 'Discapacidad', subtipo: 'Visual' },
+    })
+    nee = ponerNee(nee, { cursoId: 'c5a', clave: clave(1), datos: { apoyo: 'Se sienta adelante' } })
+    expect(nee.c5a[clave(1)]).toEqual({ tipo: 'TDAH', apoyo: 'Se sienta adelante' })
+    nee = quitarNee(nee, { cursoId: 'c5a', clave: clave(1) })
+    expect(Object.keys(nee.c5a)).toEqual([clave(2)])
+  })
+
+  it('sale por curso, en el orden de la lista y con su número', () => {
+    const nee = { c5a: { [clave(2)]: { tipo: 'TEA' }, [clave(0)]: { tipo: 'TDAH' } } }
+    const [bloque] = listaConNee({ grupos: [c5a, c5b], nee, claveDe: claveEstudiante })
+    expect(bloque.curso.id).toBe('c5a')
+    expect(bloque.estudiantes.map((e) => [e.numero, e.nombre])).toEqual([
+      [1, 'APAZA ANA'],
+      [3, 'CHOQUE EVA'],
+    ])
+  })
+
+  it('la necesidad se nombra por categoría, con lo escrito en «Otro»', () => {
+    expect(nombreNecesidad({ tipo: 'Discapacidad', subtipo: 'Visual' })).toBe(
+      'Discapacidad · Visual',
+    )
+    expect(nombreNecesidad({ tipo: 'Otro', tipoOtro: 'Migración reciente' })).toBe(
+      'Migración reciente',
+    )
+  })
+})
+
+describe('del cuaderno al PDC', () => {
+  it('el PDC de 5° A trae sólo 5° A; el de 5° sin paralelo, todos los 5°', () => {
+    expect(
+      cursosDelPdc([c5a, c5b, c6a], { nivel: 'Primaria', grado: '5°', paralelo: 'A' }),
+    ).toEqual([c5a])
+    expect(cursosDelPdc([c5a, c5b, c6a], { nivel: 'Primaria', grado: '5°' })).toEqual([c5a, c5b])
+    expect(cursosDelPdc([c5a], { nivel: 'Secundaria', grado: '5°' })).toEqual([])
+  })
+
+  it('al PDC pasa la necesidad y el apoyo, NUNCA el nombre (el PDC se entrega)', () => {
+    const nee = { [clave(2)]: { tipo: 'Discapacidad', subtipo: 'Visual', apoyo: 'Letra grande' } }
+    const r = necesidadesParaPdc({
+      cursos: [{ curso: c5a, nee }],
+      claveDe: claveEstudiante,
+      pdc: { nivel: 'Primaria', grado: '5°', paralelo: 'A' },
+    })
+    expect(r).toEqual([
+      {
+        curso: 'Primaria 5° A',
+        tipo: 'Discapacidad',
+        subtipo: 'Visual',
+        tipoOtro: '',
+        apoyo: 'Letra grande',
+      },
+    ])
+    expect(JSON.stringify(r)).not.toContain('CHOQUE')
+  })
+
+  it('dos unidades con el mismo curso no se pisan las necesidades', () => {
+    const otra = curso('c5a', '5', 'A', ['GOMEZ PIA'])
+    const estado = {
+      config: { institucion: 'U.E. Bolívar' },
+      data: { groups: [c5a] },
+      nee: { c5a: { [clave(0)]: { tipo: 'TDAH' } } },
+      unidades: {
+        otras: {
+          u2: {
+            nombre: 'U.E. Junín',
+            estado: {
+              data: { groups: [otra] },
+              nee: { c5a: { [claveEstudiante(otra.students[0], otra)]: { tipo: 'TEA' } } },
+            },
+          },
+        },
+      },
+    }
+    const r = necesidadesParaPdc({
+      cursos: cursosDeTodasLasUnidades(estado),
+      claveDe: claveEstudiante,
+      pdc: { nivel: 'Primaria', grado: '5°', paralelo: 'A' },
+    })
+    expect(r.map((x) => [x.tipo, x.curso])).toEqual([
+      ['TDAH', 'Primaria 5° A · U.E. Bolívar'],
+      ['TEA', 'Primaria 5° A · U.E. Junín'],
+    ])
+  })
+})
+
+describe('el PDC trae del cuaderno las adaptaciones', () => {
+  const vacio = () => ({
+    contenido: '',
+    tipo: '',
+    subtipo: '',
+    tipoOtro: '',
+    adaptacion: '',
+    criterio: '',
+  })
+
+  it('una por estudiante, con su necesidad, sus apoyos y todos los temas del plan', () => {
+    const [a, b] = adaptacionesDelCuaderno(
+      [
+        { tipo: 'TDAH', subtipo: '', apoyo: 'Se sienta adelante' },
+        { tipo: 'Otro', tipoOtro: 'Hospitalización', apoyo: '' },
+      ],
+      { banco: [], temas: 'Voleibol · Fútbol', vacio },
+    )
+    expect(a).toMatchObject({
+      tipo: 'TDAH',
+      adaptacion: 'Se sienta adelante',
+      contenido: 'Voleibol · Fútbol',
+      origen: 'cuaderno',
+    })
+    expect(b).toMatchObject({ tipo: 'Otro', tipoOtro: 'Hospitalización', adaptacion: '' })
+    // Nada del cuaderno que identifique al estudiante.
+    expect(JSON.stringify([a, b])).not.toMatch(/N:|R:/)
+  })
+})

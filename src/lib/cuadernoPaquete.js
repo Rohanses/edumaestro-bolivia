@@ -35,12 +35,17 @@ export const CAMPOS = [
   'metas',
   // Lo pasado del registro en papel (25-09-2026): notas por casilla.
   'casillas',
+  // Los estudiantes con necesidades educativas (25-09-2026).
+  'nee',
   // Los cuadernos de las OTRAS unidades educativas del maestro (ver
   // unidadesCuaderno.js): viajan junto al activo para no perderse.
   'unidades',
   // Qué lista se pagó: sin esto, en otro equipo se cobraba otra vez la misma.
   'listaPagada',
 ]
+
+/** Dónde guarda el cuaderno cada maestro en su equipo (+ su id). Lo lee también el PDC. */
+export const PREFIJO_CUADERNO = 'cuaderno_pedagogico_v1:'
 
 /** Un resumen corto para poder decir qué hay guardado sin descargarlo entero. */
 export function resumenDelCuaderno(estado = {}) {
