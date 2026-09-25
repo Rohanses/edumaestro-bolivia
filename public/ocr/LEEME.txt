@@ -1,0 +1,6 @@
+Esta carpeta se queda a propósito, casi vacía.
+
+Aquí vivía el OCR del seguimiento educativo («Mi aula»), retirado el 25-09-2026.
+Si desaparece del build, la acción de FTP intenta borrar la carpeta del servidor
+con la ruta absoluta «/ocr», Hostinger responde 550 y el deploy falla al final,
+sin guardar su registro: todos los deploys siguientes fallarían igual.
