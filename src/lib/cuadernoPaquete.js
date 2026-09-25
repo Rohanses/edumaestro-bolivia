@@ -33,6 +33,8 @@ export const CAMPOS = [
   // otro equipo los meses confirmados volvían a estar abiertos.
   'cierres',
   'metas',
+  // Lo pasado del registro en papel (25-09-2026): notas por casilla.
+  'casillas',
   // Los cuadernos de las OTRAS unidades educativas del maestro (ver
   // unidadesCuaderno.js): viajan junto al activo para no perderse.
   'unidades',

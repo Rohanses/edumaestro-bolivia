@@ -60,6 +60,8 @@ import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
 import { mesesConGuias, mesesDelCurso } from "../lib/clasesDelMes.js";
 import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
+import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
+import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
 import CierreDelMes from "../components/CierreDelMes.jsx";
 import {
   descripcionRespaldo,
@@ -585,7 +587,24 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
 // sus PDC 1-3 por dimensión. Sin PDC: las columnas genéricas de siempre. En los
 // dos casos cada columna se califica sobre el puntaje de su dimensión (ver
 // EXPLICACION_CALIFICACION).
-function columnasEvaluacion(plan) {
+function columnasEvaluacion(plan, minimos = null) {
+  const cols = columnasBase(plan);
+  if (!minimos) return cols;
+  // Con notas pasadas del papel, las mismas casillas que el registro oficial
+  // (ver lib/registroEnPapel.js): si no, una nota de «Saber 4» no tendría dónde ir.
+  const rellenar = (lista, n, nombre, desde = 0) => {
+    const faltan = Math.max(0, n - (lista.length - desde));
+    return [...lista, ...Array.from({ length: faltan }, (_, i) => ({ etiqueta: `${nombre} ${lista.length - desde + i + 1}`, tema: "" }))];
+  };
+  return {
+    ...cols,
+    ser: rellenar(cols.ser, minimos.ser, "SER", COLUMNAS_FIJAS_SER.length),
+    saber: rellenar(cols.saber, minimos.saber, "SABER"),
+    hacer: rellenar(cols.hacer, minimos.hacer, "HACER"),
+  };
+}
+
+function columnasBase(plan) {
   // El SER abre siempre con Asistencia y Participación (ver COLUMNAS_FIJAS_SER).
   const fijasSer = COLUMNAS_FIJAS_SER.map((c) => ({ etiqueta: c.etiqueta, tema: c.texto, clave: c.clave }));
   if (plan && plan.totalCriterios > 0) {
@@ -618,8 +637,8 @@ const DIMENSIONES = [
 ];
 
 /** Posición de cada columna para un curso: la usan el Excel y el PDF. */
-function disenoEvaluacion(plan) {
-  const cols = columnasEvaluacion(plan);
+function disenoEvaluacion(plan, minimos = null) {
+  const cols = columnasEvaluacion(plan, minimos);
   let c = 3;
   const dims = DIMENSIONES.map(([clave, nombre, peso]) => {
     const items = cols[clave].map((item) => ({ ...item, col: c++ }));
@@ -628,8 +647,11 @@ function disenoEvaluacion(plan) {
   return { dePDC: cols.dePDC, dims, auto: c, nota: c + 1, valor: c + 2, extra: c + 3, situacion: c + 4, total: c + 5 };
 }
 
-function addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia) {
-  const disenos = selectedGroups.map((group) => disenoEvaluacion(planes?.[group.id]?.[period.id]));
+function addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas) {
+  const disenos = selectedGroups.map((group) => {
+    const plan = planes?.[group.id]?.[period.id];
+    return disenoEvaluacion(plan, hayCasillas(casillas, group.id, period.id) ? cuantasCasillas(plan?.criterios) : null);
+  });
   const NCOL = Math.max(16, ...disenos.map((d) => d.total));
   const vacia = () => Array(NCOL).fill("");
   const rows = [[`CUADRO DE EVALUACIÓN - ${period.label.toUpperCase()}`, ...Array(NCOL - 1).fill("")]];
@@ -713,6 +735,22 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
         const ultimo = cel(dim.items.at(-1).col, r);
         put(dim.prom, r, `IFERROR(MIN(ROUND(AVERAGE(${primero}:${ultimo}),0),${dim.peso}),"")`);
       });
+      // Lo pasado del papel: el promedio de cada casilla, ya calculado.
+      const delPapel = casillas?.[group.id]?.[period.id]?.[claveEstudiante(group.students[r - desde], group)];
+      if (delPapel) {
+        const escribir = (col, valor) => {
+          if (col == null || valor === null) return;
+          const a = cel(col, r);
+          sheet[a] = { t: "n", v: valor, s: sheet[a]?.s };
+        };
+        const fijas = COLUMNAS_FIJAS_SER.length;
+        escribir(d.dims[0].items.find((item) => item.clave === "participacion")?.col, valorDeCasilla(delPapel.participacion, "participacion"));
+        d.dims.forEach((dim) => {
+          const desdeItem = dim.clave === "ser" ? fijas : 0;
+          dim.items.slice(desdeItem).forEach((item, k) => escribir(item.col, valorDeCasilla(delPapel[`${dim.clave}:${k}`], `${dim.clave}:${k}`)));
+        });
+        escribir(d.auto, valorDeCasilla(delPapel.auto, "auto"));
+      }
       const partes = [...d.dims.map((dim) => cel(dim.prom, r)), cel(d.auto, r)];
       put(d.nota, r, `IF(COUNT(${partes.join(",")})=0,"",ROUND(SUM(${partes.join(",")}),0))`);
       put(d.valor, r, formulaValoracion(cel(d.nota, r)), "s");
@@ -899,7 +937,7 @@ function addRulesSheet(workbook, data) {
   XLSX.utils.book_append_sheet(workbook, sheet, "NORMATIVA");
 }
 
-function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial, marcas }) {
+function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial, marcas, casillas }) {
   const workbook = XLSX.utils.book_new();
   addCoverSheet(workbook, config, data, selectedGroups);
   addConfigurationSheet(workbook, config, selectedGroups, groupDays, calendarMap, periods);
@@ -908,7 +946,7 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   const evaluaciones = {};
   periods.forEach((period) => {
     const asistencia = addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes, marcas);
-    evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia);
+    evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas);
   });
   addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones);
   addProgressSheet(workbook, selectedGroups, config, periods, planes);
@@ -1084,6 +1122,9 @@ function CuadernoEditor({ userId }) {
   const [cierres, setCierres] = useState(guardado?.cierres ?? {});
   // Las metas que ajustó por curso: { curso: { producto: número } }.
   const [metas, setMetas] = useState(guardado?.metas ?? {});
+  // Lo pasado del registro en papel, casilla por casilla (lib/registroEnPapel.js).
+  const [casillas, setCasillas] = useState(guardado?.casillas ?? {});
+  const [papelAbierto, setPapelAbierto] = useState(false);
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
@@ -1173,6 +1214,7 @@ function CuadernoEditor({ userId }) {
         notas,
         cierres,
         metas,
+        casillas,
         unidades,
         listaPagada,
       });
@@ -1194,6 +1236,7 @@ function CuadernoEditor({ userId }) {
     notas,
     cierres,
     metas,
+    casillas,
     unidades,
     listaPagada,
   ]);
@@ -1423,6 +1466,7 @@ function CuadernoEditor({ userId }) {
       setNotas(estado.notas ?? {});
       setCierres(estado.cierres ?? {});
       setMetas(estado.metas ?? {});
+      setCasillas(estado.casillas ?? {});
       setUnidades(estado.unidades ?? SIN_UNIDADES);
       setListaPagada(estado.listaPagada ?? "");
       if (deLaCuenta) {
@@ -1473,10 +1517,11 @@ function CuadernoEditor({ userId }) {
         notas,
         cierres,
         metas,
+        casillas,
         unidades,
         listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, unidades, listaPagada],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -1892,6 +1937,7 @@ function CuadernoEditor({ userId }) {
     notas,
     cierres,
     metas,
+    casillas,
     listaPagada,
   });
   // Pone en pantalla el cuaderno de otra unidad, entero: lo que no traiga vuelve
@@ -1909,6 +1955,7 @@ function CuadernoEditor({ userId }) {
     setNotas(estado.notas ?? {});
     setCierres(estado.cierres ?? {});
     setMetas(estado.metas ?? {});
+    setCasillas(estado.casillas ?? {});
     setListaPagada(estado.listaPagada ?? "");
     setYaExporto(false);
     setCuadernillo(null);
@@ -2019,6 +2066,7 @@ function CuadernoEditor({ userId }) {
       horasPorCurso,
       cargaOficial,
       marcas,
+      casillas,
     };
     if (formato === "excel") exportWorkbook(args);
     else {
@@ -2035,6 +2083,7 @@ function CuadernoEditor({ userId }) {
         notas,
         cierres,
         metas,
+        casillas,
         opciones: {
           hoja: config.hoja,
           horario: config.conHorario,
@@ -2829,6 +2878,28 @@ function CuadernoEditor({ userId }) {
                   </p>
                 </div>
 
+                {/* Para quien empezó el trimestre en papel (pedido del usuario,
+                    25-09-2026): la asistencia de las clases pasadas y las notas
+                    por casilla, de golpe y con el teclado. */}
+                <div className="rounded-lg border border-slate-200 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-slate-800">¿Llevas tu registro en papel?</p>
+                      <p className="text-xs text-slate-500">
+                        Pasa la asistencia de las clases que ya dictaste y las notas de cada casilla. Varias notas en
+                        una casilla se promedian solas.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPapelAbierto(true)}
+                      className="shrink-0 rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                    >
+                      Pasar mi registro de papel
+                    </button>
+                  </div>
+                </div>
+
                 <details className="rounded-lg border border-slate-200 p-3">
                   <summary className="cursor-pointer text-sm font-medium text-slate-700">
                     Días sin clase <span className="font-normal text-slate-400">· feriados y descanso</span>
@@ -3315,6 +3386,20 @@ function CuadernoEditor({ userId }) {
           onAgregar={(nuevo) => agregarALista(editandoLista, nuevo)}
           onQuitar={(indice) => quitarDeLista(editandoLista, indice)}
           onCorregirCurso={(cambios) => corregirCurso(editandoLista, cambios)}
+        />
+      ) : null}
+      {papelAbierto ? (
+        <RegistroEnPapel
+          abierto={papelAbierto}
+          onCerrar={() => setPapelAbierto(false)}
+          cursos={selectedGroups}
+          periodos={periodosCuaderno}
+          calendarMap={calendarMap}
+          planes={planesParaPasarLista}
+          marcas={marcas}
+          onMarcas={setMarcas}
+          casillas={casillas}
+          onCasillas={setCasillas}
         />
       ) : null}
       {listaAbierta ? (

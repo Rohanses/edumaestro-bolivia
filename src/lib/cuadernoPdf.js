@@ -1,10 +1,11 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, puntajeAsistencia } from './cuadernoPDC.js'
+import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, puntajeAsistencia, valoracionCualitativa } from './cuadernoPDC.js'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { clasesDelPeriodo, idDelMes, rotuloDeClase } from './clasesDelMes.js'
 import { comoSeMarca } from './productosEvaluables.js'
 import { casillasDelRegistro, textoDeMarca } from './notasDeClase.js'
+import { combinarCasillas } from './registroEnPapel.js'
 import { desdeISO } from './calendarioEscolar.js'
 import { avisoCarga, bloquesDeCurso, nombreDia, periodosSemana, rejillaHorario } from './horarioCuaderno.js'
 
@@ -326,11 +327,19 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso
       // Cada casilla de criterio con el promedio de sus notas (sólo de los meses
       // confirmados). El promedio de Ser queda a mano: lleva la Participación,
       // que se pone a mano.
-      const c = casillasDe?.(s)
+      // Con lo pasado del papel también la Participación, la autoevaluación y,
+      // si está todo, la nota del trimestre (ver lib/registroEnPapel.js).
+      const c = casillasDe?.(s, a.nota)
       if (c) {
         for (const dim of ['ser', 'saber', 'hacer']) {
           for (const [k, v] of Object.entries(c[dim] ?? {})) fila[primeraDe[dim] + Number(k)] = v
-          if (dim !== 'ser' && c.promedio[dim] !== null) fila[promedioDe[dim]] = c.promedio[dim]
+          if (c.promedio[dim] !== null && c.promedio[dim] !== undefined) fila[promedioDe[dim]] = c.promedio[dim]
+        }
+        if (c.participacion !== null && c.participacion !== undefined) fila[inicioEval + 1] = c.participacion
+        if (c.auto !== null && c.auto !== undefined) fila[colAuto] = c.auto
+        if (c.nota !== null && c.nota !== undefined) {
+          fila[colNota] = c.nota
+          fila[colValor] = valoracionCualitativa(c.nota)
         }
       }
       return fila
@@ -693,7 +702,7 @@ export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, 
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, opciones = {} }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, opciones = {} }) {
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
   const grupos = [...selectedGroups].sort(
@@ -723,8 +732,16 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
         ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id] })
         : []
       const confirmado = (clase) => Boolean(clase.num && cierres?.[curso.id]?.[idDelMes(periodo.id, clase.num)])
-      const casillasDe = clases.length
-        ? (s) => casillasDelRegistro({ notasCurso, clave: claveEstudiante(s, curso), clases, confirmado })
+      const delPapel = casillas?.[curso.id]?.[periodo.id] ?? null
+      const casillasDe = clases.length || delPapel
+        ? (s, asistencia) => {
+            const clave = claveEstudiante(s, curso)
+            return combinarCasillas({
+              auto: clases.length ? casillasDelRegistro({ notasCurso, clave, clases, confirmado }) : null,
+              manual: delPapel?.[clave],
+              asistencia,
+            })
+          }
         : null
       const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe })
       if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
