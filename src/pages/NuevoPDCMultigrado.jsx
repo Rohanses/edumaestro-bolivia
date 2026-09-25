@@ -40,6 +40,7 @@ import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
+import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-multigrado'
 
@@ -112,18 +113,34 @@ export default function NuevoPDCMultigrado() {
   // Se enciende con el primer intento de armar, guardar o descargar: antes de
   // eso, lo que falta todavía no es un error.
   const [intentado, setIntentado] = useState(false)
-  const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+  const [idGuardado, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+  // Si tras descargar cambia el curso, el N° o las materias, ya es OTRO PDC:
+  // se guarda aparte y cobra, en vez de quedarse con el anterior. Ver identidadPDC.js.
+  const [identidadGuardada, setIdentidadGuardada] = useState(() =>
+    borradorInicial?.pdcGuardadoId
+      ? (borradorInicial.identidadGuardada ?? identidadPDC(borradorInicial.datos))
+      : null,
+  )
+  const identidadActual = identidadPDC(datos)
+  const pdcGuardadoId =
+    idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
 
   useEffect(() => {
     if (datos.anios.length === 0) return
     const t = setTimeout(() => {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ datos, pdc, pdcGuardadoId, ts: Date.now() }),
+        JSON.stringify({
+          datos,
+          pdc,
+          pdcGuardadoId: idGuardado,
+          identidadGuardada,
+          ts: Date.now(),
+        }),
       )
     }, 1000)
     return () => clearTimeout(t)
-  }, [datos, pdc, pdcGuardadoId])
+  }, [datos, pdc, idGuardado, identidadGuardada])
 
   // Prellenado desde el perfil, ajustado durante el render (ver NuevoPDC.jsx):
   // así no hace falta un efecto que dispare un segundo render.
@@ -293,6 +310,7 @@ export default function NuevoPDCMultigrado() {
     const saved = await savePDC(construirPayloadGuardado())
     track('pdc_multigrado_guardado', { anios: datos.anios.length })
     setPdcGuardadoId(saved.id)
+    setIdentidadGuardada(identidadActual)
     await refreshProfile()
     return saved.id
   }
@@ -387,8 +405,7 @@ export default function NuevoPDCMultigrado() {
 
   // Cuesta según cuántas materias lleve el plan; el trigger
   // `limitar_pdc_free` cobra exactamente este mismo costo.
-  const materiasEnPlan =
-    pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
+  const materiasEnPlan = pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
   const costoCreditos = costoCreditosPDC(materiasEnPlan)
   const generarOk = puedeGenerar(profile, costoCreditos)
 

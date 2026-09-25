@@ -164,9 +164,11 @@ function ModalRecarga({ origen, onClose }) {
         origen,
       })
     } catch (err) {
-      setError(err.message === 'paquete_no_disponible'
-        ? 'Ese paquete ya no está disponible. Vuelve a elegir uno.'
-        : err.message)
+      setError(
+        err.message === 'paquete_no_disponible'
+          ? 'Ese paquete ya no está disponible. Vuelve a elegir uno.'
+          : err.message,
+      )
     } finally {
       setEnviando(false)
     }
@@ -245,8 +247,8 @@ function ModalRecarga({ origen, onClose }) {
                   Descargar QR
                 </Button>
                 <p className="text-xs text-slate-500">
-                  Descárgalo si vas a pagar desde este mismo teléfono: tu app bancaria puede
-                  leer el QR desde la galería.
+                  Descárgalo si vas a pagar desde este mismo teléfono: tu app bancaria puede leer el
+                  QR desde la galería.
                 </p>
               </div>
             ) : (
@@ -285,8 +287,8 @@ function ModalRecarga({ origen, onClose }) {
           <form onSubmit={enviar} className="space-y-3">
             <p className="text-sm text-slate-600">
               Sube la foto o captura del pago de <strong>Bs. {elegido?.precio}</strong>. Tus{' '}
-              <strong>⚡ {elegido?.creditos} créditos</strong> entran de inmediato; verificamos
-              el pago después.
+              <strong>⚡ {elegido?.creditos} créditos</strong> entran de inmediato; verificamos el
+              pago después.
             </p>
             <label className="block">
               <span className="text-sm font-medium text-slate-700">Foto del comprobante</span>
@@ -346,9 +348,17 @@ function ModalRecarga({ origen, onClose }) {
                   {acreditados} créditos ya están en tu saldo
                 </p>
                 <p className="text-sm text-slate-600">
-                  Puedes seguir donde estabas ahora mismo. Nos queda verificar el pago con el
-                  banco; si hubiera algo raro te escribimos.
+                  Puedes seguir donde estabas ahora mismo. Nos queda verificar el pago con el banco;
+                  si hubiera algo raro te escribimos.
                 </p>
+                {/* Al instante entran hasta 20 (tope contra comprobantes falsos
+                    en cuentas recién creadas); el resto, al aprobarse. */}
+                {elegido?.creditos > acreditados ? (
+                  <p className="text-sm text-slate-600">
+                    Los otros <strong>{elegido.creditos - acreditados}</strong> llegan apenas
+                    confirmemos el pago.
+                  </p>
+                ) : null}
               </>
             ) : (
               <>

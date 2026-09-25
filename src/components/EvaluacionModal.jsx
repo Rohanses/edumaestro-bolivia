@@ -17,6 +17,7 @@ import { actividadesDePDC, tieneTemas } from '../lib/actividadesEvaluativas.js'
 import { dinamicasDePDC } from '../lib/dinamicasPrimaria.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { track } from '../lib/analytics.js'
+import { instrumentoInicial, porQueNoSeDescarga } from '../lib/materialesPdc.js'
 
 // Los cinco documentos que salen del PDC, agrupados por para qué sirven. Antes
 // estaban en una fila plana bajo el rótulo «Evaluación», y ahí dentro había
@@ -76,7 +77,7 @@ const VARIANTES_INICIAL = [
 export default function EvaluacionModal({ open, onClose, pdc }) {
   const { toast } = useToast()
   const { profile } = useAuth()
-  const [instrumento, setInstrumento] = useState('trimestral')
+  const [instrumento, setInstrumento] = useState(() => instrumentoInicial(pdc))
   const [formato, setFormato] = useState('rubrica')
   const [variante, setVariante] = useState('maestro')
   // Qué área lleva las hojas de trabajo. Un PDC de cuatro áreas con cuatro temas
@@ -87,6 +88,16 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
   // Estos instrumentos son el valor GRATIS que la app promete, y no se estaba
   // midiendo ni uno solo: no había forma de saber si el maestro los abre. Va
   // antes del `return null` porque un hook no puede quedar detrás de una salida.
+  // Cada vez que se abre, se empieza por un documento que SÍ se puede bajar.
+  // Antes abría siempre en la evaluación trimestral, que necesita los criterios
+  // del plan armado: sin ellos el botón de descargar ni aparecía. De 69 maestros
+  // que abrían esta ventana, 22 bajaban algo (auditoría 25-09-2026).
+  const [abiertoAntes, setAbiertoAntes] = useState(false)
+  if (open !== abiertoAntes) {
+    setAbiertoAntes(open)
+    if (open) setInstrumento(instrumentoInicial(pdc))
+  }
+
   const nivelPdc = pdc?.nivel
   useEffect(() => {
     if (open && nivelPdc !== undefined) track('evaluacion_abierta', { nivel: nivelPdc })
@@ -139,10 +150,7 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
     }
   }
 
-  const puedeDescargar =
-    (instrumento !== 'trimestral' || hayCriterios) &&
-    (instrumento !== 'actividades' || hayTemas) &&
-    (instrumento !== 'dinamicas' || hayTemas)
+  const faltaAlgo = porQueNoSeDescarga(instrumento, { hayCriterios, hayTemas })
 
   return (
     <Modal open={open} onClose={onClose} title="📄 Materiales del PDC" size="xl">
@@ -188,7 +196,12 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
         />
       )}
       {instrumento === 'actividades' && (
-        <ActividadesVista pdc={pdc} variante={variante} setVariante={setVariante} esInicial={esInicial} />
+        <ActividadesVista
+          pdc={pdc}
+          variante={variante}
+          setVariante={setVariante}
+          esInicial={esInicial}
+        />
       )}
       {instrumento === 'dinamicas' && (
         <DinamicasVista
@@ -205,12 +218,15 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
         <Button variant="secondary" onClick={onClose}>
           Cerrar
         </Button>
-        {puedeDescargar && (
-          <Button loading={descargando} onClick={onDescargar}>
-            ⬇️ Descargar {instrumento === 'dinamicas' ? 'PDF' : '.docx'}
-          </Button>
-        )}
+        <Button loading={descargando} disabled={!!faltaAlgo} onClick={onDescargar}>
+          ⬇️ Descargar {instrumento === 'dinamicas' ? 'PDF' : '.docx'}
+        </Button>
       </div>
+      {faltaAlgo ? (
+        <p role="status" className="mt-2 text-right text-xs text-slate-500">
+          {faltaAlgo}
+        </p>
+      ) : null}
     </Modal>
   )
 }
@@ -248,8 +264,9 @@ function NotaCualitativa() {
       <p className="text-sm font-medium text-amber-900">Evaluación cualitativa (Inicial)</p>
       <p className="mt-0.5 text-xs leading-snug text-amber-800">
         En Educación Inicial la evaluación es cualitativa, permanente y formativa (RM N° 0190/2024):
-        se valora el proceso mediante observación, registro y producciones, <strong>sin ponderación
-        numérica</strong>. La rúbrica/lista de cotejo de abajo usa una escala cualitativa.
+        se valora el proceso mediante observación, registro y producciones,{' '}
+        <strong>sin ponderación numérica</strong>. La rúbrica/lista de cotejo de abajo usa una
+        escala cualitativa.
       </p>
     </div>
   )
@@ -262,8 +279,9 @@ function TrimestralVista({ areas, hayCriterios, formato, setFormato, escala, esI
       <div className="space-y-4">
         <Encabezado />
         <p className="text-sm text-slate-600">
-          Este PDC todavía no tiene criterios de evaluación. Elige las secuencias en el editor (o
-          completa los criterios) y vuelve a intentarlo.
+          Este PDC todavía no tiene criterios de evaluación, y la rúbrica sale de ellos. Pulsa
+          «Armar mi plan» en el editor (o completa los criterios) y vuelve aquí. Mientras tanto, la
+          autoevaluación y el diagnóstico ya se pueden descargar.
         </p>
       </div>
     )
@@ -335,9 +353,9 @@ function ActividadesVista({ pdc, variante, setVariante, esInicial }) {
       ) : (
         <p className="text-sm text-slate-600">
           Batería de <strong>10 a 15 actividades por tema</strong> elegidas según el{' '}
-          <strong>área</strong> y el <strong>año de escolaridad</strong>, con su puntaje según la
-          RM 0001/2026 (Ser 10 · Saber 45 · Hacer 40, y Decidir en la autoevaluación): cada tema
-          suma 100. Descárgala como guía tuya o como cuadernillo imprimible.
+          <strong>área</strong> y el <strong>año de escolaridad</strong>, con su puntaje según la RM
+          0001/2026 (Ser 10 · Saber 45 · Hacer 40, y Decidir en la autoevaluación): cada tema suma
+          100. Descárgala como guía tuya o como cuadernillo imprimible.
         </p>
       )}
       <div>
@@ -512,8 +530,8 @@ function DinamicasVista({ pdc, areas, areaElegida, onArea }) {
   if (porArea.length === 0) {
     return (
       <p className="text-sm text-slate-600">
-        Este PDC todavía no tiene temas en sus semanas. Elige los contenidos en el editor y vuelve
-        a intentarlo.
+        Este PDC todavía no tiene temas en sus semanas. Elige los contenidos en el editor y vuelve a
+        intentarlo.
       </p>
     )
   }

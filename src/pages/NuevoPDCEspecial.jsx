@@ -36,6 +36,7 @@ import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
+import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-especial'
 
@@ -141,18 +142,34 @@ export default function NuevoPDCEspecial() {
   const [descargando, setDescargando] = useState(false)
   const [error, setError] = useState('')
   const [borradorRestaurado, setBorradorRestaurado] = useState(!!borradorInicial)
-  const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+  const [idGuardado, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+  // Si tras descargar cambia el curso, el N° o las materias, ya es OTRO PDC:
+  // se guarda aparte y cobra, en vez de quedarse con el anterior. Ver identidadPDC.js.
+  const [identidadGuardada, setIdentidadGuardada] = useState(() =>
+    borradorInicial?.pdcGuardadoId
+      ? (borradorInicial.identidadGuardada ?? identidadPDC(borradorInicial.datos))
+      : null,
+  )
+  const identidadActual = identidadPDC(datos)
+  const pdcGuardadoId =
+    idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
 
   useEffect(() => {
     if (datos.areas_iniciales.length === 0 && pdc.areas.length === 0) return
     const t = setTimeout(() => {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ datos, pdc, pdcGuardadoId, ts: Date.now() }),
+        JSON.stringify({
+          datos,
+          pdc,
+          pdcGuardadoId: idGuardado,
+          identidadGuardada,
+          ts: Date.now(),
+        }),
       )
     }, 1000)
     return () => clearTimeout(t)
-  }, [datos, pdc, pdcGuardadoId])
+  }, [datos, pdc, idGuardado, identidadGuardada])
 
   // Prellenar desde el perfil (solo campos vacíos), ajustado durante el render
   // en vez de en un efecto (ver NuevoPDC.jsx).
@@ -330,6 +347,7 @@ export default function NuevoPDCEspecial() {
     const saved = await savePDC(construirPayloadGuardado())
     track('pdc_especial_guardado', { programa: datos.programa })
     setPdcGuardadoId(saved.id)
+    setIdentidadGuardada(identidadActual)
     await refreshProfile()
     return saved.id
   }
@@ -352,9 +370,7 @@ export default function NuevoPDCEspecial() {
 
   const validar = () => {
     const vacia = pdc.areas.find((a) =>
-      esEtapas
-        ? !(a.etapas ?? []).some((e) => e.contenido?.trim())
-        : !a.contenidos?.trim(),
+      esEtapas ? !(a.etapas ?? []).some((e) => e.contenido?.trim()) : !a.contenidos?.trim(),
     )
     if (vacia) {
       const msg = esEtapas
@@ -433,8 +449,7 @@ export default function NuevoPDCEspecial() {
 
   // Cuesta según cuántas materias lleve el plan; el trigger
   // `limitar_pdc_free` cobra exactamente este mismo costo.
-  const materiasEnPlan =
-    pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
+  const materiasEnPlan = pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
   const costoCreditos = costoCreditosPDC(materiasEnPlan)
   const generarOk = puedeGenerar(profile, costoCreditos)
   const ilimitado = esIlimitado(profile)
@@ -471,9 +486,9 @@ export default function NuevoPDCEspecial() {
 
           <Card className="p-5 space-y-4">
             <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 text-xs text-slate-600 leading-relaxed">
-              <strong>Ámbito de Educación Especial (modalidad directa):</strong> planificación
-              para Centros de Educación Especial según la Guía Metodológica 2026, con el
-              currículo específico del área de atención.{' '}
+              <strong>Ámbito de Educación Especial (modalidad directa):</strong> planificación para
+              Centros de Educación Especial según la Guía Metodológica 2026, con el currículo
+              específico del área de atención.{' '}
               <Link to="/nuevo-pdc" className="text-primary underline">
                 ¿Buscabas el PDC regular?
               </Link>
@@ -533,8 +548,8 @@ export default function NuevoPDCEspecial() {
                   ))}
                 </datalist>
                 <p className="mt-1 text-xs text-slate-500">
-                  De dónde se priorizan y adecúan los objetivos y contenidos del itinerario
-                  (puedes combinar varios).
+                  De dónde se priorizan y adecúan los objetivos y contenidos del itinerario (puedes
+                  combinar varios).
                 </p>
               </div>
             )}
@@ -723,9 +738,7 @@ export default function NuevoPDCEspecial() {
                   {!cfg.seleccionUnica && (
                     <button
                       type="button"
-                      onClick={() =>
-                        setDatos({ ...datos, areas_iniciales: [...areasDelPrograma] })
-                      }
+                      onClick={() => setDatos({ ...datos, areas_iniciales: [...areasDelPrograma] })}
                       className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-slate-500 hover:border-primary hover:text-primary"
                     >
                       Todas
@@ -770,8 +783,8 @@ export default function NuevoPDCEspecial() {
               )}
               {esModular && (
                 <p className="mt-1 text-xs text-slate-500">
-                  La Guía 2026 pide presentar el Plan Semestral Modular y las DOS
-                  planificaciones modulares del semestre: marca ambos módulos.
+                  La Guía 2026 pide presentar el Plan Semestral Modular y las DOS planificaciones
+                  modulares del semestre: marca ambos módulos.
                 </p>
               )}
               {cfg.instrumento === 'pdc-trimestral' &&
