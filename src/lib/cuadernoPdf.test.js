@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { crearCuadernoPdf, disenoRegistro } from './cuadernoPdf.js'
+import { crearCuadernoPdf, crearHojaDelDiaPdf, disenoRegistro } from './cuadernoPdf.js'
+import { claveEstudiante } from './asistenciaCuaderno.js'
 
 // Carta horizontal: 279,4 mm menos 7 mm de margen a cada lado.
 const CARTA = 279.4 - 14
@@ -60,5 +61,23 @@ describe('el cuaderno en PDF', () => {
       opciones: { hoja: 'carta', filiacion: false, avance: false, centralizador: true },
     })
     expect(doc.getNumberOfPages()).toBe(3)
+  })
+
+  it('la hoja del día trae la asistencia que ya se pasó en la app', () => {
+    // Pedido del usuario (25-09-2026): pasó lista y la hoja del día salía vacía.
+    const c = curso('A', 3)
+    const [a, b] = c.students
+    const marcasCurso = { '2026-09-24': { [claveEstudiante(a, c)]: 'F', [claveEstudiante(b, c)]: 'L' } }
+    const doc = crearHojaDelDiaPdf({
+      config: { area: 'Educación Física' },
+      curso: c,
+      clase: { numero: 4, fecha: '2026-09-24', tema: 'Voleibol', productos: [] },
+      periodo: { id: 'trimestre-3', label: 'Trimestre 3' },
+      marcasCurso,
+    })
+    const pdf = doc.output()
+    expect(pdf).toContain('(ASIST.) Tj')
+    expect(pdf).toContain('(F) Tj')
+    expect(pdf).toContain('(L) Tj')
   })
 })

@@ -2119,6 +2119,7 @@ function CuadernoEditor({ userId }) {
         curso: group,
         meses: mesesDe(group),
         notasCurso: notas?.[group.id],
+        marcasCurso: marcas?.[group.id],
         cierres: cierres?.[group.id],
       });
       // Con la fecha: el registro detallado cambia con cada nota, y el de hoy no
@@ -2176,7 +2177,7 @@ function CuadernoEditor({ userId }) {
           ? await crearGuiaMaestroPdf({ config: configParaExportar, curso, clases: [clase], guias: [clase.guia] })
           : tipo === "pagina"
             ? await crearPaginaDelDiaPdf({ curso, clase, guia: clase.guia, mes: mes?.etiqueta ?? "" })
-            : crearHojaDelDiaPdf({ config: configParaExportar, curso, clase, periodo, notasCurso: notas?.[curso.id], hoja: config.hoja });
+            : crearHojaDelDiaPdf({ config: configParaExportar, curso, clase, periodo, notasCurso: notas?.[curso.id], marcasCurso: marcas?.[curso.id], hoja: config.hoja });
       const nombre = { guia: "guia", pagina: "cuadernillo-pagina", lista: "lista-evaluar" }[tipo];
       const temas = temasParaArchivo([clase.guia?.titulo ?? clase.tema]);
       doc.save(`${nombre}-${slug(`${curso.grade}${curso.parallel ?? ""}`)}-${clase.fecha}${temas ? `-${temas}` : ""}.pdf`);

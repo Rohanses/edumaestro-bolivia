@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { claveEstudiante } from './asistenciaCuaderno.js'
+import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { puntajePorDimension, textoDeMarca } from './notasDeClase.js'
 
 /**
@@ -46,7 +46,7 @@ function siglas(productos) {
   })
 }
 
-function paginaMes(doc, { config, curso, mes, notasCurso, confirmadoEl }) {
+function paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmadoEl }) {
   const ancho = doc.internal.pageSize.getWidth()
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(11)
@@ -60,7 +60,7 @@ function paginaMes(doc, { config, curso, mes, notasCurso, confirmadoEl }) {
     : 'Mes SIN confirmar: sus notas todavía no van al registro oficial.'
   doc.text(`${config.institucion || ''} · ${config.area || ''} · ${estado}`, M, M + 6.5)
   doc.text(
-    'H = Hacer · Sa = Saber (cuadernillo) · Se = Ser · Conteo: logradas/meta · S sí, P en proceso, N no · Niveles: 1, 2, 3',
+    'As = asistencia (A, F, R, L) · H = Hacer · Sa = Saber (cuadernillo) · Se = Ser · Conteo: logradas/meta · S sí, P en proceso, N no · Niveles: 1, 2, 3',
     M,
     M + 10,
   )
@@ -72,7 +72,9 @@ function paginaMes(doc, { config, curso, mes, notasCurso, confirmadoEl }) {
       { content: 'APELLIDOS Y NOMBRES', rowSpan: 2 },
       ...clases.map((c) => ({
         content: `Clase ${c.numero} · ${ddmm(c.fecha)}`,
-        colSpan: c.productos.length,
+        // +1: la asistencia de ese día abre cada clase. Antes no salía aquí y
+        // el maestro que pasaba lista en la app no la encontraba al exportar.
+        colSpan: c.productos.length + 1,
         styles: { halign: 'center' },
       })),
       {
@@ -81,19 +83,23 @@ function paginaMes(doc, { config, curso, mes, notasCurso, confirmadoEl }) {
         styles: { halign: 'center', fillColor: COLOR.mes },
       },
     ],
-    [...clases.flatMap((c) => siglas(c.productos)), 'Ser /10', 'Saber /45', 'Hacer /40'],
+    [...clases.flatMap((c) => ['As', ...siglas(c.productos)]), 'Ser /10', 'Saber /45', 'Hacer /40'],
   ]
   const body = curso.students.map((s, i) => {
     const clave = claveEstudiante(s, curso)
-    const notas = clases.flatMap((c) =>
-      c.productos.map((p) => marcaCorta(p, notasCurso?.[c.fecha]?.[clave]?.[p.id])),
-    )
+    const notas = clases.flatMap((c) => {
+      const asistencia = marcasCurso?.[c.fecha]?.[clave]
+      return [
+        esMarca(asistencia) ? asistencia : '',
+        ...c.productos.map((p) => marcaCorta(p, notasCurso?.[c.fecha]?.[clave]?.[p.id])),
+      ]
+    })
     // El promedio del mes no depende de los criterios: un PDC sin criterios
     // también tiene notas que promediar.
     const prom = puntajePorDimension({ notas: { c: notasCurso }, cursoId: 'c', clave, clases })
     return [i + 1, s.name, ...notas, prom.ser ?? '', prom.saber ?? '', prom.hacer ?? '']
   })
-  const nNotas = clases.reduce((t, c) => t + c.productos.length, 0)
+  const nNotas = clases.reduce((t, c) => t + c.productos.length + 1, 0)
   const anchoNota = Math.min(12, (ancho - 2 * M - 7 - 58 - 3 * 12) / Math.max(1, nNotas))
   autoTable(doc, {
     startY: M + 13,
@@ -140,13 +146,14 @@ export function crearRegistroDetalladoPdf({
   curso,
   meses = [],
   notasCurso,
+  marcasCurso,
   cierres = {},
 }) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' })
   const conClases = meses.filter((m) => m.clases.some((c) => c.productos?.length))
   conClases.forEach((mes, i) => {
     if (i > 0) doc.addPage('letter', 'landscape')
-    paginaMes(doc, { config, curso, mes, notasCurso, confirmadoEl: cierres?.[mes.id] })
+    paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmadoEl: cierres?.[mes.id] })
   })
   return doc
 }

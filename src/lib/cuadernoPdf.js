@@ -426,7 +426,7 @@ function paginaFiliacion(doc, { curso, config }) {
  * clase; después vacía los datos en la app o la archiva. Las tres casillas son
  * Hacer, Saber y Ser: la nota deja de salir sólo de los ejercicios.
  */
-function paginaClase(doc, { curso, clase, config, periodo, notasCurso }) {
+function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso }) {
   const alto = doc.internal.pageSize.getHeight()
   const ancho = doc.internal.pageSize.getWidth()
   const y0 = bandaTitulo(
@@ -497,15 +497,20 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso }) {
       [
         'N°',
         'APELLIDOS Y NOMBRES',
+        'ASIST.',
         ...productos.map((p) => `${p.titulo}
 (${comoSeMarca(p)})`),
         'OBSERVACIÓN',
       ],
     ],
-    // Lo que ya se marcó en la app sale impreso; lo demás, en blanco para el lápiz.
+    // Lo que ya se marcó en la app sale impreso —la asistencia del día y las
+    // notas—; lo demás, en blanco para el lápiz. Antes la asistencia no salía:
+    // el maestro pasaba lista en la app y la hoja del día la traía vacía.
     body: curso.students.map((s, i) => {
-      const suyas = notasCurso?.[clase.fecha]?.[claveEstudiante(s, curso)] ?? {}
-      return [i + 1, s.name, ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
+      const clave = claveEstudiante(s, curso)
+      const suyas = notasCurso?.[clase.fecha]?.[clave] ?? {}
+      const marca = marcasCurso?.[clase.fecha]?.[clave]
+      return [i + 1, s.name, esMarca(marca) ? marca : '', ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
     }),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
@@ -515,7 +520,8 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso }) {
     columnStyles: {
       0: { cellWidth: 7, halign: 'center' },
       1: { cellWidth: 62 },
-      ...Object.fromEntries(productos.map((_, i) => [i + 2, { cellWidth: 26, halign: 'center' }])),
+      2: { cellWidth: 11, halign: 'center', fontStyle: 'bold' },
+      ...Object.fromEntries(productos.map((_, i) => [i + 3, { cellWidth: 26, halign: 'center' }])),
     },
   })
 }
@@ -676,10 +682,10 @@ function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opci
  * La hoja de UNA clase —la guía del día y la lista para marcar—, para
  * imprimirla la mañana de la clase sin bajar el cuaderno entero.
  */
-export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, hoja = 'carta' }) {
+export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, marcasCurso, hoja = 'carta' }) {
   const formato = (HOJAS[hoja] ?? HOJAS.carta).format
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: formato })
-  paginaClase(doc, { curso, clase, config, periodo, notasCurso })
+  paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso })
   return doc
 }
 
@@ -730,7 +736,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       if (opciones.clases && plan && fechas.length) {
         for (const clase of clases) {
           doc.addPage(hoja.format, 'landscape')
-          paginaClase(doc, { curso, clase, config, periodo, notasCurso })
+          paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso })
         }
       }
     }
