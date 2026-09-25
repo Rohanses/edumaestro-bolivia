@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { crearRegistroDetalladoPdf } from './registroDetalladoPdf.js'
+import { claveEstudiante } from './asistenciaCuaderno.js'
 
 describe('el registro detallado', () => {
   const curso = {
@@ -28,5 +29,18 @@ describe('el registro detallado', () => {
       cierres: { m1: '2026-10-30' },
     })
     expect(doc.getNumberOfPages()).toBe(2)
+  })
+
+  it('trae la asistencia pasada en la app, clase por clase', () => {
+    const marcasCurso = { '2026-10-05': { [claveEstudiante(curso.students[0], curso)]: 'R' } }
+    const doc = crearRegistroDetalladoPdf({
+      curso,
+      meses: [{ id: 'm1', etiqueta: 'PDC 1', clases: [clase('2026-10-05')] }],
+      notasCurso: {},
+      marcasCurso,
+    })
+    const pdf = doc.output()
+    expect(pdf).toContain('(As) Tj')
+    expect(pdf).toContain('(R) Tj')
   })
 })
