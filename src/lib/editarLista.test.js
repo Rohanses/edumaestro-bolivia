@@ -59,6 +59,19 @@ describe('corregir un estudiante', () => {
     expect(r.notas.c5['2026-10-01'][nueva]).toEqual({ 'x:hacer1': '7' })
   })
 
+  it('también se lleva sus notas del registro de papel y su necesidad educativa', () => {
+    const vieja = claveEstudiante(curso.students[1], curso)
+    const casillas = { c5: { 'trimestre-3': { [vieja]: { 'saber:0': '40' } } } }
+    const nee = { c5: { [vieja]: { tipo: 'TDAH' } } }
+    const r = editarEstudiante(
+      { data, marcas: {}, notas: {}, casillas, nee },
+      { cursoId: 'c5', indice: 1, cambios: { nombre: 'mamani ana' } },
+    )
+    const nueva = claveEstudiante(r.data.groups[0].students[1], curso)
+    expect(r.casillas.c5['trimestre-3']).toEqual({ [nueva]: { 'saber:0': '40' } })
+    expect(r.nee.c5).toEqual({ [nueva]: { tipo: 'TDAH' } })
+  })
+
   it('con RUDE, corregir el nombre no toca su clave', () => {
     const r = editarEstudiante(
       { data, marcas: {}, notas: {} },

@@ -96,7 +96,7 @@ const PLAN = [
 afterEach(cleanup)
 
 /** Monta el componente con el banco ya cargado. Devuelve el estado vivo. */
-async function montar(valorInicial) {
+async function montar(valorInicial, desdeCuaderno = []) {
   const estado = { valor: valorInicial }
   let volverAPintar = () => {}
   const onChange = vi.fn((v) => {
@@ -104,7 +104,12 @@ async function montar(valorInicial) {
     volverAPintar()
   })
   const pintar = () => (
-    <AdaptacionesCurriculares valor={estado.valor} onChange={onChange} contenidosDelPlan={PLAN} />
+    <AdaptacionesCurriculares
+      valor={estado.valor}
+      onChange={onChange}
+      contenidosDelPlan={PLAN}
+      desdeCuaderno={desdeCuaderno}
+    />
   )
   const { rerender } = render(pintar())
   volverAPintar = () => rerender(pintar())
@@ -282,5 +287,24 @@ describe('se elige la barrera, no la etiqueta', () => {
     const e = estado.valor.significativas[0]
     expect(e.adaptacion).not.toContain('braille')
     expect(e.indicador).not.toContain('desde el inicio')
+  })
+})
+
+describe('lo anotado en el cuaderno', () => {
+  // Pedido del usuario (25-09-2026): anotar una vez en el cuaderno quién tiene
+  // una necesidad, y que el PDC de su curso lo traiga.
+  it('ofrece traer las necesidades del curso y las agrega con el banco, sin nombres', async () => {
+    const { estado } = await montar({ general: '', significativas: [] }, [
+      { curso: 'Primaria 5° A', tipo: 'TDAH', subtipo: '', tipoOtro: '', apoyo: 'Se sienta adelante' },
+    ])
+    expect(screen.getByText(/En tu cuaderno, Primaria 5° A tiene 1 estudiante/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Traerlos a este PDC' }))
+    const [e] = estado.valor.significativas
+    expect(e.tipo).toBe('TDAH')
+    expect(e.origen).toBe('cuaderno')
+    expect(e.adaptacion).toContain('Se sienta adelante')
+    expect(e.adaptacion).toContain('Se dan las consignas de a una')
+    // Traídos una vez, el aviso ya no se ofrece de nuevo.
+    expect(screen.queryByRole('button', { name: 'Traerlos a este PDC' })).toBeNull()
   })
 })

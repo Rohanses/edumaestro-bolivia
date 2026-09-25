@@ -13,6 +13,7 @@ import {
   elegirNecesidad,
   subtiposDe,
 } from '../lib/adaptacionesBanco.js'
+import { adaptacionesDelCuaderno, nombreNecesidad } from '../lib/neeCuaderno.js'
 
 /**
  * Las adaptaciones curriculares del PDC (ver el componente, más abajo).
@@ -119,7 +120,12 @@ const todosLosTemas = (contenidosDelPlan) =>
  * solo desde el banco oficial; los nueve campos siguen ahí, en «Ver y editar
  * detalles», y llegan al documento igual que antes.
  */
-export default function AdaptacionesCurriculares({ valor, onChange, contenidosDelPlan = [] }) {
+export default function AdaptacionesCurriculares({
+  valor,
+  onChange,
+  contenidosDelPlan = [],
+  desdeCuaderno = [],
+}) {
   const [banco, setBanco] = useState([])
   // Qué estudiantes tienen los detalles abiertos (por índice).
   const [detallesAbiertos, setDetallesAbiertos] = useState({})
@@ -189,6 +195,21 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
 
   const cuantos = (general.trim() ? 1 : 0) + significativas.length
 
+  // Lo anotado en el cuaderno para este curso (ver lib/neeCuaderno.js): se
+  // ofrece mientras no se haya traído, y llega sin nombres.
+  const yaTraidos = significativas.filter((e) => e.origen === 'cuaderno').length
+  const traerDelCuaderno = () => {
+    setSignificativas([
+      ...significativas,
+      ...adaptacionesDelCuaderno(desdeCuaderno, {
+        banco,
+        temas: todosLosTemas(contenidosDelPlan),
+        vacio: estudianteVacio,
+      }),
+    ])
+  }
+  const cursosCuaderno = [...new Set(desdeCuaderno.map((n) => n.curso))].join(', ')
+
   return (
     <Card className="overflow-hidden">
       <div className="px-4 pt-3 pb-4 space-y-4">
@@ -203,6 +224,35 @@ export default function AdaptacionesCurriculares({ valor, onChange, contenidosDe
             )}
           </h3>
         </div>
+
+        {desdeCuaderno.length > 0 && !yaTraidos ? (
+          <div className="rounded-xl border border-primary/40 bg-primary/5 p-3">
+            <p className="text-sm font-medium text-slate-800">
+              🧩 En tu cuaderno, {cursosCuaderno}{' '}
+              {desdeCuaderno.length === 1
+                ? 'tiene 1 estudiante'
+                : `tiene ${desdeCuaderno.length} estudiantes`}{' '}
+              con necesidades educativas
+            </p>
+            <p className="mt-0.5 text-xs text-slate-600">
+              {desdeCuaderno.map((n) => nombreNecesidad(n)).join(' · ')}. Tráelos con sus
+              adaptaciones sugeridas; al PDC no pasa ningún nombre.
+            </p>
+            <button
+              type="button"
+              onClick={traerDelCuaderno}
+              className="mt-2 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary/90"
+            >
+              Traerlos a este PDC
+            </button>
+          </div>
+        ) : null}
+        {yaTraidos ? (
+          <p className="text-xs text-slate-500">
+            🧩 {yaTraidos} {yaTraidos === 1 ? 'estudiante traído' : 'estudiantes traídos'} de tu
+            cuaderno. Revisa sus adaptaciones abajo.
+          </p>
+        ) : null}
 
         {/* Para todo el curso: las nueve plantillas SIEMPRE a la vista, se marcan y
             desmarcan. Antes vivían en una lista desplegable que tapaba el texto

@@ -31,6 +31,7 @@ export const CAMPOS_UNIDAD = [
   'cierres',
   'metas',
   'casillas',
+  'nee',
   'listaPagada',
 ]
 

@@ -56,6 +56,7 @@ import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { EVENTO_FALTA_ARMAR, pdcSinArmar } from '../lib/editorPlan.js'
 import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import { useNeeDelCuaderno } from '../hooks/useNeeDelCuaderno.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
 // «Otras modalidades»: juntas son menos del 5 % de los PDC.
@@ -236,6 +237,14 @@ export default function NuevoPDC() {
   const [guardandoBorrador, setGuardandoBorrador] = useState(false)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
   const [numPdcTocado, setNumPdcTocado] = useState(false)
+
+  // Los estudiantes con necesidades que el maestro anotó en su cuaderno para
+  // este curso: la sección de adaptaciones ofrece traerlos (sin nombres).
+  const necesidadesCuaderno = useNeeDelCuaderno(profile?.id, {
+    nivel: datos.nivel,
+    grado: datos.grado,
+    paralelo: datos.paralelo,
+  })
 
   // Cuántos abren «Nuevo PDC». Sin esto no había forma de saber cuántos se
   // quedaban en el paso 1: el primer evento del embudo era llegar al editor.
@@ -1370,6 +1379,7 @@ export default function NuevoPDC() {
             pdcGuardadoId={pdcGuardadoId}
             areaActiva={areaActiva}
             onAreaActiva={setAreaActiva}
+            necesidadesCuaderno={necesidadesCuaderno}
           />
 
           {error && (

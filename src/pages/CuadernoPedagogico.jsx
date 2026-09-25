@@ -62,11 +62,15 @@ import { mesesConGuias, mesesDelCurso } from "../lib/clasesDelMes.js";
 import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
+import EstudiantesNee from "../components/EstudiantesNee.jsx";
+import { listaConNee, nombreNecesidad } from "../lib/neeCuaderno.js";
+import { crearListaNeePdf } from "../lib/neePdf.js";
 import CierreDelMes from "../components/CierreDelMes.jsx";
 import {
   descripcionRespaldo,
   desempaquetarCuaderno,
   empaquetarCuaderno,
+  PREFIJO_CUADERNO,
 } from "../lib/cuadernoPaquete.js";
 import {
   borrarRespaldoCuaderno,
@@ -1033,7 +1037,7 @@ function DocumentIcon() {
 // ── Guardado LOCAL opcional (solo en este equipo, atado al usuario) ──────────
 // Los datos NUNCA van al servidor. Si el docente activa "Guardar en este
 // equipo", la lista queda en el localStorage de ESTE navegador bajo su id.
-const STORAGE_PREFIX = "cuaderno_pedagogico_v1:";
+const STORAGE_PREFIX = PREFIJO_CUADERNO;
 
 function leerGuardado(key) {
   if (!key) return null;
@@ -1125,6 +1129,9 @@ function CuadernoEditor({ userId }) {
   // Lo pasado del registro en papel, casilla por casilla (lib/registroEnPapel.js).
   const [casillas, setCasillas] = useState(guardado?.casillas ?? {});
   const [papelAbierto, setPapelAbierto] = useState(false);
+  // Los estudiantes con necesidades educativas, por curso (lib/neeCuaderno.js).
+  const [nee, setNee] = useState(guardado?.nee ?? {});
+  const [neeAbierto, setNeeAbierto] = useState(null);
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
@@ -1215,6 +1222,7 @@ function CuadernoEditor({ userId }) {
         cierres,
         metas,
         casillas,
+        nee,
         unidades,
         listaPagada,
       });
@@ -1237,6 +1245,7 @@ function CuadernoEditor({ userId }) {
     cierres,
     metas,
     casillas,
+    nee,
     unidades,
     listaPagada,
   ]);
@@ -1467,6 +1476,7 @@ function CuadernoEditor({ userId }) {
       setCierres(estado.cierres ?? {});
       setMetas(estado.metas ?? {});
       setCasillas(estado.casillas ?? {});
+      setNee(estado.nee ?? {});
       setUnidades(estado.unidades ?? SIN_UNIDADES);
       setListaPagada(estado.listaPagada ?? "");
       if (deLaCuenta) {
@@ -1518,10 +1528,11 @@ function CuadernoEditor({ userId }) {
         cierres,
         metas,
         casillas,
+        nee,
         unidades,
         listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, unidades, listaPagada],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -1733,9 +1744,11 @@ function CuadernoEditor({ userId }) {
         .map((st) => [claveEstudiante(st, antes), claveEstudiante(st, despues)])
         .filter(([a, b]) => a !== b);
       if (pares.length) {
-        const movido = reclavar({ marcas, notas }, groupId, pares);
+        const movido = reclavar({ marcas, notas, casillas, nee }, groupId, pares);
         setMarcas(movido.marcas);
         setNotas(movido.notas);
+        setCasillas(movido.casillas);
+        setNee(movido.nee);
       }
     }
     setData((current) => {
@@ -1786,10 +1799,12 @@ function CuadernoEditor({ userId }) {
   }
 
   function editarEnLista(cursoId, indice, cambios) {
-    const r = editarEstudiante({ data, marcas, notas }, { cursoId, indice, cambios });
+    const r = editarEstudiante({ data, marcas, notas, casillas, nee }, { cursoId, indice, cambios });
     setData(r.data);
     setMarcas(r.marcas);
     setNotas(r.notas);
+    setCasillas(r.casillas);
+    setNee(r.nee);
     return r;
   }
 
@@ -1938,6 +1953,7 @@ function CuadernoEditor({ userId }) {
     cierres,
     metas,
     casillas,
+    nee,
     listaPagada,
   });
   // Pone en pantalla el cuaderno de otra unidad, entero: lo que no traiga vuelve
@@ -1956,6 +1972,7 @@ function CuadernoEditor({ userId }) {
     setCierres(estado.cierres ?? {});
     setMetas(estado.metas ?? {});
     setCasillas(estado.casillas ?? {});
+    setNee(estado.nee ?? {});
     setListaPagada(estado.listaPagada ?? "");
     setYaExporto(false);
     setCuadernillo(null);
@@ -1998,6 +2015,10 @@ function CuadernoEditor({ userId }) {
     setNotas({});
     setCierres({});
     setMetas({});
+    // Las notas del papel y las necesidades son datos de los estudiantes: se van
+    // con la lista (la de salud, sobre todo, no puede quedar en el equipo).
+    setCasillas({});
+    setNee({});
     setUnidades(SIN_UNIDADES);
     setListaPagada("");
     setYaExporto(false);
@@ -2159,6 +2180,18 @@ function CuadernoEditor({ userId }) {
       }
     });
     setCuadernillo({ opciones, elegido: opciones[0]?.id ?? "" });
+  }
+
+  const listaNee = listaConNee({ grupos: data?.groups ?? [], nee, claveDe: claveEstudiante });
+  const totalNee = listaNee.reduce((t, x) => t + x.estudiantes.length, 0);
+  function descargarListaNee() {
+    try {
+      const doc = crearListaNeePdf({ config: configParaExportar, grupos: data?.groups ?? [], nee });
+      doc.save(nombreCuaderno("estudiantes-con-necesidades", { config, grupos: data?.groups ?? [] }));
+      track("nee_lista_descargada", { estudiantes: totalNee });
+    } catch (e) {
+      toast(`No se pudo crear la lista: ${e.message}`, "error");
+    }
   }
 
   function descargarDetallado(group) {
@@ -2594,6 +2627,47 @@ function CuadernoEditor({ userId }) {
                   ) : null}
                 </div>
               ))}
+            </div>
+
+            {/* Los estudiantes con necesidades educativas (pedido del usuario,
+                25-09-2026): se anotan una vez aquí y el PDC del curso los trae. */}
+            <div className="mt-4 rounded-lg border border-slate-200 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium text-slate-800">🧩 Estudiantes con necesidades educativas</p>
+                  <p className="text-xs text-slate-500">
+                    {totalNee
+                      ? `${totalNee} ${totalNee === 1 ? "estudiante marcado" : "estudiantes marcados"}. Al hacer el PDC de su curso, sus adaptaciones se sugieren solas.`
+                      : "Marca a quienes necesitan adaptaciones curriculares: al hacer el PDC de su curso, se sugieren solas."}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  {totalNee ? (
+                    <button type="button" onClick={descargarListaNee} className={botonSecundario}>
+                      Descargar lista (PDF)
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setNeeAbierto(data.groups[0]?.id ?? "")}
+                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                  >
+                    {totalNee ? "Ver y editar" : "Marcar estudiantes"}
+                  </button>
+                </div>
+              </div>
+              {listaNee.length ? (
+                <ul className="mt-2 space-y-1 text-xs">
+                  {listaNee.map(({ curso, estudiantes }) => (
+                    <li key={curso.id}>
+                      <button type="button" onClick={() => setNeeAbierto(curso.id)} className="text-left hover:text-primary">
+                        <strong>{curso.label}:</strong>{" "}
+                        {estudiantes.map((e) => `${e.nombre} (${nombreNecesidad(e)})`).join(" · ")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
 
             <div className="mt-4 flex flex-col gap-3 rounded-lg bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
@@ -3386,6 +3460,16 @@ function CuadernoEditor({ userId }) {
           onAgregar={(nuevo) => agregarALista(editandoLista, nuevo)}
           onQuitar={(indice) => quitarDeLista(editandoLista, indice)}
           onCorregirCurso={(cambios) => corregirCurso(editandoLista, cambios)}
+        />
+      ) : null}
+      {neeAbierto !== null && data?.groups?.length ? (
+        <EstudiantesNee
+          abierto
+          onCerrar={() => setNeeAbierto(null)}
+          cursos={data.groups}
+          cursoInicial={neeAbierto}
+          nee={nee}
+          onNee={setNee}
         />
       ) : null}
       {papelAbierto ? (
