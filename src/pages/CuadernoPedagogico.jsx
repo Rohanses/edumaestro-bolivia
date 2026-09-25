@@ -17,7 +17,7 @@ import {
   rangosOficiales,
   rangosPorDefecto,
 } from "../lib/calendarioEscolar.js";
-import { agregarCurso, cursoDesdeTexto } from "../lib/listaPegada.js";
+import { cursoDesdeTexto } from "../lib/listaPegada.js";
 import { cursosDesdeHojas, reconocerInstitucion } from "../lib/listaExcel.js";
 import {
   COLUMNAS_FIJAS_SER,
@@ -49,6 +49,8 @@ import {
 } from "../lib/asistenciaCuaderno.js";
 import PasarLista from "../components/PasarLista.jsx";
 import HoyEnClase from "../components/HoyEnClase.jsx";
+import EditorLista from "../components/EditorLista.jsx";
+import { agregarEstudiante, dudasDelCurso, editarEstudiante, quitarEstudiante, reclavar, sumarCurso } from "../lib/editarLista.js";
 import { clasesDeHoy, proximaClase } from "../lib/hoyEnClase.js";
 import { resumenTemas, temasParaArchivo } from "../lib/temasPdc.js";
 import { nombreCuaderno } from "../lib/nombreCuaderno.js";
@@ -1078,6 +1080,8 @@ function CuadernoEditor({ userId }) {
   // Las metas que ajustó por curso: { curso: { producto: número } }.
   const [metas, setMetas] = useState(guardado?.metas ?? {});
   const [listaAbierta, setListaAbierta] = useState(false);
+  // El curso cuya lista se está corrigiendo (ver components/EditorLista.jsx).
+  const [editandoLista, setEditandoLista] = useState(null);
   // Desde «Hoy» la pantalla de pasar lista abre en ese curso, esa fecha y esa
   // pestaña (lista o evaluar); desde el paso 2, en la clase que sugiere el horario.
   const [listaDesde, setListaDesde] = useState(null);
@@ -1658,6 +1662,22 @@ function CuadernoEditor({ userId }) {
   // Completar a mano el nivel, grado o paralelo de un curso que no se reconoció
   // del todo. El id no cambia: la selección y los datos del curso se conservan.
   function corregirCurso(groupId, cambios) {
+    // Sin RUDE, la clave del estudiante lleva el grado y el paralelo: al
+    // corregirlos, su asistencia y sus notas se mueven a la clave nueva.
+    const antes = data?.groups?.find((g) => g.id === groupId);
+    if (antes) {
+      const grade = String(cambios.grade ?? antes.grade).replace(/[^0-9]/g, "");
+      const parallel = String(cambios.parallel ?? antes.parallel).toUpperCase().slice(0, 1);
+      const despues = { ...antes, grade: grade || antes.grade, parallel: parallel || antes.parallel };
+      const pares = antes.students
+        .map((st) => [claveEstudiante(st, antes), claveEstudiante(st, despues)])
+        .filter(([a, b]) => a !== b);
+      if (pares.length) {
+        const movido = reclavar({ marcas, notas }, groupId, pares);
+        setMarcas(movido.marcas);
+        setNotas(movido.notas);
+      }
+    }
     setData((current) => {
       if (!current) return current;
       const groups = current.groups.map((group) => {
@@ -1686,18 +1706,50 @@ function CuadernoEditor({ userId }) {
       setError("No encontramos nombres en lo que pegaste. Pon un estudiante por línea.");
       return;
     }
-    const nuevo = agregarCurso(data, grupo);
+    // Si el curso ya estaba, se suman los que faltaban: antes se reemplazaba
+    // entero y quien pegaba sus tres estudiantes nuevos perdía a los demás.
+    const yaEstaba = data?.groups?.some((g) => g.id === grupo.id);
+    const { data: nuevo, agregados } = sumarCurso(data, grupo);
     setData(nuevo);
-    nuevaListaCargada();
+    if (!yaEstaba) nuevaListaCargada();
     setSelectedGroupIds((ids) => [...new Set([...ids, grupo.id])]);
     setPegado((p) => ({ ...p, texto: "", paralelo: "" }));
     setError("");
     setMessage(
-      `Se agregó ${grupo.label} con ${grupo.students.length} estudiante(s).` +
+      (yaEstaba
+        ? `${grupo.label} ya estaba: se sumaron ${agregados} estudiante(s) que faltaban.`
+        : `Se agregó ${grupo.label} con ${grupo.students.length} estudiante(s).`) +
         (descartadas ? ` ${descartadas} línea(s) no parecían un nombre y se omitieron.` : "") +
         " Si tienes otro curso, pégalo también.",
     );
     track("cuaderno_lista_cargada", { origen: "pegada", cursos: nuevo.groups.length, estudiantes: grupo.students.length });
+  }
+
+  function editarEnLista(cursoId, indice, cambios) {
+    const r = editarEstudiante({ data, marcas, notas }, { cursoId, indice, cambios });
+    setData(r.data);
+    setMarcas(r.marcas);
+    setNotas(r.notas);
+    return r;
+  }
+
+  function agregarALista(cursoId, nuevo) {
+    const d = agregarEstudiante(data, cursoId, nuevo);
+    if (!d) return false;
+    setData(d);
+    track("cuaderno_estudiante_agregado");
+    return true;
+  }
+
+  async function quitarDeLista(cursoId, indice) {
+    const alumno = data?.groups?.find((g) => g.id === cursoId)?.students?.[indice];
+    const ok = await confirmar({
+      titulo: "Quitar de la lista",
+      mensaje: `¿Quitamos a ${alumno?.name ?? "este estudiante"} de la lista? Lo que tenga marcado no se borra: si lo vuelves a agregar con el mismo nombre o RUDE, reaparece.`,
+      textoConfirmar: "Quitar",
+      peligro: true,
+    });
+    if (ok) setData(quitarEstudiante(data, cursoId, indice));
   }
 
   function toggleGroup(groupId) {
@@ -2113,6 +2165,12 @@ function CuadernoEditor({ userId }) {
     (n, group) => n + periodosCuaderno.filter((period) => planes[group.id]?.[period.id]?.plan).length,
     0,
   );
+  // Los nombres que parecen mal leídos se cuentan en el resumen del paso: al
+  // cargar la lista el paso se cierra, y quedaban escondidos adentro.
+  const nombresPorRevisar = selectedGroups.reduce(
+    (total, group) => total + dudasDelCurso(group).filter((d) => d.length).length,
+    0,
+  );
   const pasos = [
     {
       numero: 1,
@@ -2120,7 +2178,8 @@ function CuadernoEditor({ userId }) {
       descripcion: "Sube tu lista del SIE o de Excel, o pega los nombres.",
       listo: selectedGroups.length > 0,
       resumen: selectedGroups.length
-        ? `${selectedGroups.length} ${selectedGroups.length === 1 ? "curso" : "cursos"} · ${totalEstudiantes} estudiantes`
+        ? `${selectedGroups.length} ${selectedGroups.length === 1 ? "curso" : "cursos"} · ${totalEstudiantes} estudiantes` +
+          (nombresPorRevisar ? ` · ${nombresPorRevisar} ${nombresPorRevisar === 1 ? "nombre" : "nombres"} por revisar` : "")
         : "",
     },
     {
@@ -2359,6 +2418,20 @@ function CuadernoEditor({ userId }) {
                       <span className="text-xs text-slate-500">{group.students.length} estudiante(s) · Turno {group.shift}</span>
                     </span>
                   </label>
+                  {(() => {
+                    const porRevisar = dudasDelCurso(group).filter((d) => d.length).length;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setEditandoLista(group.id)}
+                        className={`mt-2 w-full rounded-md border px-2 py-1.5 text-xs font-medium ${
+                          porRevisar ? "border-amber-400 bg-amber-100 text-amber-900" : "border-slate-300 text-slate-700 hover:border-primary hover:text-primary"
+                        }`}
+                      >
+                        {porRevisar ? `Revisar ${porRevisar} nombre(s) · ver y corregir estudiantes` : "Ver, corregir o agregar estudiantes"}
+                      </button>
+                    );
+                  })()}
                   {group.porConfirmar ? (
                     <div className="mt-2 grid grid-cols-3 gap-2">
                       <select
@@ -3151,6 +3224,17 @@ function CuadernoEditor({ userId }) {
             ) : null}
           </PasoCuaderno>
         </>
+      ) : null}
+      {editandoLista ? (
+        <EditorLista
+          abierto
+          onCerrar={() => setEditandoLista(null)}
+          curso={data?.groups?.find((g) => g.id === editandoLista)}
+          onEditar={(indice, cambios) => editarEnLista(editandoLista, indice, cambios)}
+          onAgregar={(nuevo) => agregarALista(editandoLista, nuevo)}
+          onQuitar={(indice) => quitarDeLista(editandoLista, indice)}
+          onCorregirCurso={(cambios) => corregirCurso(editandoLista, cambios)}
+        />
       ) : null}
       {listaAbierta ? (
         <PasarLista
