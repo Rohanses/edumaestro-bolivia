@@ -1,0 +1,172 @@
+import { claveEstudiante } from './asistenciaCuaderno.js'
+import { leerLinea } from './listaPegada.js'
+import { normalizeText } from './sieParser.js'
+
+/**
+ * Corregir la lista de un curso después de cargarla.
+ *
+ * POR QUÉ. El usuario cargó sus listas y «muchos estudiantes salieron con algún
+ * error», y además le faltaban estudiantes, pero el cuaderno no tenía dónde
+ * verlos, corregirlos ni agregarlos (24-09-2026). Pegar de nuevo el curso
+ * tampoco servía: REEMPLAZABA el curso entero con lo pegado.
+ *
+ * LO DELICADO: la asistencia, las notas y el QR de cada estudiante cuelgan de su
+ * clave, que es el RUDE o —si no tiene— el nombre con el curso
+ * (`claveEstudiante`). Corregir el nombre de alguien sin RUDE le cambiaba la
+ * clave y dejaba huérfano todo lo marcado. Aquí cada cambio de clave MUEVE lo
+ * marcado de la clave vieja a la nueva.
+ */
+
+/** Por qué un nombre parece mal leído. [] si se ve bien. */
+export function dudasDelNombre(nombre, { repetido = false } = {}) {
+  const n = normalizeText(nombre)
+  const dudas = []
+  if (!n || /pendiente/i.test(n)) return ['sin nombre']
+  if (/\d/.test(n)) dudas.push('tiene números')
+  if (/[^A-ZÁÉÍÓÚÑÜ .'-]/i.test(n)) dudas.push('tiene símbolos raros')
+  const palabras = n.split(/\s+/).filter((p) => p.replace(/[^A-ZÁÉÍÓÚÑÜ]/gi, '').length > 1)
+  if (palabras.length < 2) dudas.push('le falta apellido o nombre')
+  if (n.length > 60) dudas.push('es demasiado largo: ¿se juntaron dos?')
+  if (repetido) dudas.push('está repetido')
+  return dudas
+}
+
+/** Las dudas de cada estudiante del curso, por índice. */
+export function dudasDelCurso(curso) {
+  const cuenta = new Map()
+  for (const s of curso?.students ?? []) {
+    const k = normalizeText(s.name).toUpperCase()
+    cuenta.set(k, (cuenta.get(k) ?? 0) + 1)
+  }
+  return (curso?.students ?? []).map((s) =>
+    dudasDelNombre(s.name, { repetido: cuenta.get(normalizeText(s.name).toUpperCase()) > 1 }),
+  )
+}
+
+// El nombre como lo escribe la nómina del SIE: mayúsculas, sin dobles espacios.
+const limpiarNombre = (nombre) => normalizeText(nombre).replace(/\s+/g, ' ').toUpperCase()
+
+/** Mueve lo marcado (asistencia o notas) de un estudiante de una clave a otra. */
+function moverClave(porCurso, cursoId, vieja, nueva) {
+  if (!porCurso?.[cursoId] || vieja === nueva) return porCurso
+  const delCurso = {}
+  for (const [fecha, delDia] of Object.entries(porCurso[cursoId])) {
+    if (!delDia?.[vieja]) {
+      delCurso[fecha] = delDia
+      continue
+    }
+    const { [vieja]: suyo, ...resto } = delDia
+    // Si la clave nueva ya tenía algo ese día, gana lo que ya estaba.
+    delCurso[fecha] = { [nueva]: suyo, ...resto }
+  }
+  return { ...porCurso, [cursoId]: delCurso }
+}
+
+/** Mueve varias claves a la vez: al cambiar el grado o el paralelo de un curso. */
+export function reclavar({ marcas, notas }, cursoId, pares = []) {
+  let m = marcas
+  let n = notas
+  for (const [vieja, nueva] of pares) {
+    m = moverClave(m, cursoId, vieja, nueva)
+    n = moverClave(n, cursoId, vieja, nueva)
+  }
+  return { marcas: m, notas: n }
+}
+
+const conCursos = (data, groups) => ({
+  ...data,
+  groups,
+  students: groups.flatMap((g) => g.students),
+})
+
+// La nómina del SIE viene en orden alfabético: lo agregado se pone en su lugar.
+const porNombre = (a, b) => a.name.localeCompare(b.name, 'es')
+
+/**
+ * Corrige nombre y/o RUDE de un estudiante, moviendo lo marcado a su clave nueva.
+ * @returns { data, marcas, notas, cambioClave }
+ */
+export function editarEstudiante({ data, marcas, notas }, { cursoId, indice, cambios = {} }) {
+  const curso = data?.groups?.find((g) => g.id === cursoId)
+  const antes = curso?.students?.[indice]
+  if (!antes) return { data, marcas, notas, cambioClave: false }
+  const despues = {
+    ...antes,
+    ...(cambios.nombre !== undefined ? { name: limpiarNombre(cambios.nombre) || antes.name } : {}),
+    ...(cambios.rude !== undefined ? { rude: normalizeText(cambios.rude).toUpperCase() } : {}),
+  }
+  const vieja = claveEstudiante(antes, curso)
+  const nueva = claveEstudiante(despues, curso)
+  const groups = data.groups.map((g) =>
+    g.id === cursoId
+      ? { ...g, students: g.students.map((s, i) => (i === indice ? despues : s)) }
+      : g,
+  )
+  const movido = reclavar({ marcas, notas }, cursoId, [[vieja, nueva]])
+  return { data: conCursos(data, groups), ...movido, cambioClave: vieja !== nueva }
+}
+
+/** Agrega un estudiante al curso, en su lugar alfabético. null si el nombre no sirve. */
+export function agregarEstudiante(data, cursoId, { nombre, rude = '' }) {
+  const curso = data?.groups?.find((g) => g.id === cursoId)
+  const leido = leerLinea(`${nombre} ${rude}`)
+  if (!curso || !leido) return null
+  const nuevo = {
+    rude: leido.rude || normalizeText(rude).toUpperCase(),
+    ci: leido.ci ?? '',
+    name: limpiarNombre(leido.nombre),
+    gender: '',
+    birthDate: '',
+    enrollment: 'EFECTIVO',
+    level: curso.level,
+    grade: curso.grade === 'PENDIENTE' ? '' : curso.grade,
+    parallel: curso.parallel === 'PENDIENTE' ? '' : curso.parallel,
+    shift: curso.shift,
+    groupId: curso.id,
+    agregadoAMano: true,
+  }
+  const groups = data.groups.map((g) =>
+    g.id === cursoId ? { ...g, students: [...g.students, nuevo].sort(porNombre) } : g,
+  )
+  return conCursos(data, groups)
+}
+
+/** Quita un estudiante del curso. Lo que tenía marcado se conserva por si vuelve. */
+export function quitarEstudiante(data, cursoId, indice) {
+  const groups = data.groups.map((g) =>
+    g.id === cursoId ? { ...g, students: g.students.filter((_, i) => i !== indice) } : g,
+  )
+  return conCursos(data, groups)
+}
+
+/**
+ * Suma un curso pegado a lo ya cargado. Si el curso YA EXISTE, agrega sólo los
+ * estudiantes que no estaban (por RUDE o por nombre), en vez de reemplazarlo:
+ * quien pegaba los tres que le faltaban perdía a los otros treinta.
+ * @returns { data, agregados }
+ */
+export function sumarCurso(data, grupo) {
+  const base = data ?? {
+    fileName: 'Lista pegada',
+    institution: { name: '', code: '' },
+    groups: [],
+    students: [],
+    warnings: [],
+    estructura: [],
+  }
+  const existente = base.groups.find((g) => g.id === grupo.id)
+  if (!existente) {
+    const groups = [...base.groups, grupo]
+    return { data: conCursos(base, groups), agregados: grupo.students.length }
+  }
+  const ya = new Set(
+    existente.students.flatMap((s) => [s.rude, limpiarNombre(s.name)].filter(Boolean)),
+  )
+  const nuevos = grupo.students.filter(
+    (s) => !(s.rude && ya.has(s.rude)) && !ya.has(limpiarNombre(s.name)),
+  )
+  const groups = base.groups.map((g) =>
+    g.id === grupo.id ? { ...g, students: [...g.students, ...nuevos].sort(porNombre) } : g,
+  )
+  return { data: conCursos(base, groups), agregados: nuevos.length }
+}
