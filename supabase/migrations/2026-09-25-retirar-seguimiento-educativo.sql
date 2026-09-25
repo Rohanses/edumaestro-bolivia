@@ -34,4 +34,8 @@ DROP SCHEMA IF EXISTS edu_private CASCADE;
 DROP POLICY IF EXISTS edu_document_read ON storage.objects;
 DROP POLICY IF EXISTS edu_document_insert ON storage.objects;
 DROP POLICY IF EXISTS edu_document_update ON storage.objects;
-DELETE FROM storage.buckets WHERE id = 'edu-documents';
+
+-- El bucket `edu-documents` (vacío, privado y ya sin políticas: nadie puede
+-- leer ni escribir) NO se borra aquí: Supabase prohíbe borrar de las tablas de
+-- storage por SQL (storage.protect_delete) y la migración entera se deshace.
+-- Se elimina desde el panel: Storage → edu-documents → Delete bucket.
