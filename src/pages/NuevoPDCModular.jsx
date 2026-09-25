@@ -33,6 +33,7 @@ import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
+import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-modular'
 
@@ -114,18 +115,34 @@ export default function NuevoPDCModular() {
   const [entrandoEditor, setEntrandoEditor] = useState(false)
   const [error, setError] = useState('')
   const [borradorRestaurado, setBorradorRestaurado] = useState(!!borradorInicial)
-  const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+  const [idGuardado, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+  // Si tras descargar cambia el curso, el N° o las materias, ya es OTRO PDC:
+  // se guarda aparte y cobra, en vez de quedarse con el anterior. Ver identidadPDC.js.
+  const [identidadGuardada, setIdentidadGuardada] = useState(() =>
+    borradorInicial?.pdcGuardadoId
+      ? (borradorInicial.identidadGuardada ?? identidadPDC(borradorInicial.datos))
+      : null,
+  )
+  const identidadActual = identidadPDC(datos)
+  const pdcGuardadoId =
+    idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
 
   useEffect(() => {
     if (!datos.campo) return
     const t = setTimeout(() => {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ datos, pdc, pdcGuardadoId, ts: Date.now() }),
+        JSON.stringify({
+          datos,
+          pdc,
+          pdcGuardadoId: idGuardado,
+          identidadGuardada,
+          ts: Date.now(),
+        }),
       )
     }, 1000)
     return () => clearTimeout(t)
-  }, [datos, pdc, pdcGuardadoId])
+  }, [datos, pdc, idGuardado, identidadGuardada])
 
   // Prellenar desde el perfil (solo campos vacíos), ajustado durante el render
   // en vez de en un efecto (ver NuevoPDC.jsx).
@@ -203,9 +220,7 @@ export default function NuevoPDCModular() {
         periodos: a.semanas?.[i]?.periodos ?? 2,
       })),
     })
-    const conservar = pdc.areas
-      .filter((a) => datos.areas_iniciales.includes(a.area))
-      .map(realinear)
+    const conservar = pdc.areas.filter((a) => datos.areas_iniciales.includes(a.area)).map(realinear)
     const nuevosNombres = datos.areas_iniciales.filter(
       (area) => !conservar.some((a) => a.area === area),
     )
@@ -290,6 +305,7 @@ export default function NuevoPDCModular() {
     const saved = await savePDC(construirPayloadGuardado())
     track('pdc_modular_guardado', { campo: datos.campo })
     setPdcGuardadoId(saved.id)
+    setIdentidadGuardada(identidadActual)
     await refreshProfile()
     return saved.id
   }
@@ -374,8 +390,7 @@ export default function NuevoPDCModular() {
 
   // Cuesta según cuántas materias lleve el plan; el trigger
   // `limitar_pdc_free` cobra exactamente este mismo costo.
-  const materiasEnPlan =
-    pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
+  const materiasEnPlan = pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
   const costoCreditos = costoCreditosPDC(materiasEnPlan)
   const generarOk = puedeGenerar(profile, costoCreditos)
   const ilimitado = esIlimitado(profile)
@@ -529,8 +544,8 @@ export default function NuevoPDCModular() {
               />
               {rote && (
                 <p className="mt-1 text-xs text-slate-500">
-                  Los temas del catálogo se sugieren del {trimestreModular(datos)}° trimestre
-                  (según las fechas del rote).
+                  Los temas del catálogo se sugieren del {trimestreModular(datos)}° trimestre (según
+                  las fechas del rote).
                 </p>
               )}
             </div>
@@ -613,7 +628,11 @@ export default function NuevoPDCModular() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Input label="Distrito educativo" value={datos.distrito} onChange={setDato('distrito')} />
+              <Input
+                label="Distrito educativo"
+                value={datos.distrito}
+                onChange={setDato('distrito')}
+              />
               <Input
                 label="Unidad educativa"
                 value={datos.unidad_educativa}

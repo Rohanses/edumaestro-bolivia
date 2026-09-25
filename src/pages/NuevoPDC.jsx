@@ -55,6 +55,7 @@ import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { EVENTO_FALTA_ARMAR, pdcSinArmar } from '../lib/editorPlan.js'
+import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
 // «Otras modalidades»: juntas son menos del 5 % de los PDC.
@@ -220,7 +221,15 @@ export default function NuevoPDC() {
   const [evaluacionAbierta, setEvaluacionAbierta] = useState(false)
   // Id del PDC ya guardado para este borrador. Evita re-contar el cupo free al
   // guardar/descargar el MISMO PDC más de una vez (se cuenta una sola vez).
-  const [pdcGuardadoId, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+  const [idGuardado, setPdcGuardadoId] = useState(borradorInicial?.pdcGuardadoId ?? null)
+  // Qué PDC es el que se guardó (curso, trimestre, N°, materias). Si el maestro
+  // lo cambia después de descargar, ya es otro documento: se guarda aparte y
+  // cobra, en vez de pisar el anterior en su historial. Ver identidadPDC.js.
+  const [identidadGuardada, setIdentidadGuardada] = useState(() =>
+    borradorInicial?.pdcGuardadoId
+      ? (borradorInicial.identidadGuardada ?? identidadPDC(sanearGrado(borradorInicial.datos)))
+      : null,
+  )
   // El PDC a medias vive en la cuenta del maestro, gratis: así lo sigue desde
   // el celular o la computadora. Sólo entra al historial —y cobra— al descargar.
   const [borradorId, setBorradorId] = useState(borradorInicial?.borradorId ?? null)
@@ -234,17 +243,30 @@ export default function NuevoPDC() {
     track('pdc_nuevo_abierto')
   }, [])
 
+  const identidadActual = identidadPDC(datos)
+  const pdcGuardadoId =
+    idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
+  // Ya se descargó uno, pero lo que hay en pantalla es otro PDC.
+  const esOtroPdc = !!idGuardado && !pdcGuardadoId
+
   // Auto-guardado debounced
   useEffect(() => {
     if (!datos.areas_iniciales?.length) return
     const t = setTimeout(() => {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ datos, pdc, pdcGuardadoId, borradorId, ts: Date.now() }),
+        JSON.stringify({
+          datos,
+          pdc,
+          pdcGuardadoId: idGuardado,
+          identidadGuardada,
+          borradorId,
+          ts: Date.now(),
+        }),
       )
     }, 1000)
     return () => clearTimeout(t)
-  }, [datos, pdc, pdcGuardadoId, borradorId])
+  }, [datos, pdc, idGuardado, identidadGuardada, borradorId])
 
   // Prellenar desde el perfil (solo campos vacíos, sin pisar lo editado).
   // Patrón oficial "ajustar estado cuando cambia una prop" durante el render:
@@ -598,7 +620,8 @@ export default function NuevoPDC() {
       return false
     }
     if (pdcSinArmar(pdc.areas)) {
-      const msg = 'Todavía no armaste tu plan: pulsa «Armar mi plan», el botón que señala la manito.'
+      const msg =
+        'Todavía no armaste tu plan: pulsa «Armar mi plan», el botón que señala la manito.'
       setError(msg)
       toast(msg, 'error')
       // El panel de materias lleva la pantalla al botón y lo señala.
@@ -687,8 +710,9 @@ export default function NuevoPDC() {
       return pdcGuardadoId
     }
     const saved = await savePDC(payload)
-    track('pdc_guardado', { nivel: datos.nivel })
+    track('pdc_guardado', { nivel: datos.nivel, ...(esOtroPdc ? { tras_cambiar: true } : {}) })
     setPdcGuardadoId(saved.id)
+    setIdentidadGuardada(identidadActual)
     await refreshProfile() // refresca el cupo (y, si lo agotó, activa el paywall)
     return saved.id
   }
@@ -713,6 +737,11 @@ export default function NuevoPDC() {
 
     const esDescarga = accion === 'descargar'
     const partes = []
+    if (esOtroPdc && cobra)
+      partes.push(
+        'Cambiaste el curso, el trimestre, el N° de PDC o las materias: es un PDC nuevo. ' +
+          'El que descargaste antes se queda tal cual en tu historial.',
+      )
     if (avisoExtra) partes.push(avisoExtra)
     if (cobra) {
       partes.push(
@@ -1472,8 +1501,8 @@ export default function NuevoPDC() {
           sinArmar
             ? 'Borrador vacío: todavía no armaste tu plan. Cierra la vista previa y pulsa «Armar mi plan».'
             : areasSinObjetivo.length > 0
-            ? `Borrador incompleto: falta el objetivo de aprendizaje en ${areasSinObjetivo.join(', ')}. Podrás descargar cuando lo completes.`
-            : ''
+              ? `Borrador incompleto: falta el objetivo de aprendizaje en ${areasSinObjetivo.join(', ')}. Podrás descargar cuando lo completes.`
+              : ''
         }
         onConfirmar={onDescargarDesdePrevia}
         formato={formatoActual}

@@ -104,10 +104,18 @@ describe('Materiales del PDC · dinámicas de Primaria', () => {
     expect(toast).toHaveBeenCalledWith(expect.stringContaining('No se pudo'), 'error')
   })
 
-  it('sin temas en las semanas no deja descargar', () => {
+  it('sin temas en las semanas no deja descargar, y dice qué falta', () => {
     const vacio = { ...PDC, pdc_areas: [{ area: 'Matemática', semanas: [], criterios: {} }] }
     render(<EvaluacionModal open onClose={() => {}} pdc={vacio} />)
     fireEvent.click(boton('Dinámicas para imprimir'))
-    expect(screen.queryByRole('button', { name: /Descargar/ })).toBeNull()
+    expect(screen.getByRole('button', { name: /Descargar/ }).disabled).toBe(true)
+    expect(screen.getByRole('status').textContent).toMatch(/elige los temas/)
+  })
+
+  it('sin plan armado abre en un documento que sí se descarga', () => {
+    const vacio = { ...PDC, pdc_areas: [{ area: 'Matemática', semanas: [], criterios: {} }] }
+    render(<EvaluacionModal open onClose={() => {}} pdc={vacio} />)
+    // Antes abría en la rúbrica trimestral, sin botón y sin explicar por qué.
+    expect(screen.getByRole('button', { name: /Descargar/ }).disabled).toBe(false)
   })
 })
