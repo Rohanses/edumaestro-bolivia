@@ -50,6 +50,8 @@ import {
 import PasarLista from "../components/PasarLista.jsx";
 import HoyEnClase from "../components/HoyEnClase.jsx";
 import EditorLista from "../components/EditorLista.jsx";
+import SelectorUnidad from "../components/SelectorUnidad.jsx";
+import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
 import { agregarEstudiante, dudasDelCurso, editarEstudiante, quitarEstudiante, reclavar, sumarCurso } from "../lib/editarLista.js";
 import { clasesDeHoy, proximaClase } from "../lib/hoyEnClase.js";
 import { resumenTemas, temasParaArchivo } from "../lib/temasPdc.js";
@@ -1040,7 +1042,11 @@ function CuadernoEditor({ userId }) {
 
   // La lista cargada actual ya se pagó: no vuelve a cobrar al re-exportar ni al
   // pedir el otro formato. Se reinicia al cargar una lista SIE distinta.
-  const [cuadernoPagado, setCuadernoPagado] = useState(false);
+  // Qué lista se pagó (la firma de sus cursos). Se guarda con el cuaderno: antes
+  // el pago vivía sólo mientras la página estaba abierta, y al recargar —o al
+  // volver al día siguiente a imprimir la guía de «Hoy»— se cobraba otra vez la
+  // misma lista. La regla es 5 créditos por lista cargada.
+  const [listaPagada, setListaPagada] = useState(guardado?.listaPagada ?? "");
   const [cobrando, setCobrando] = useState(false);
   // El cuadernillo del estudiante: la lista de meses se calcula al abrirlo, no
   // en cada render, porque sale de rearmar los planes de todos los cursos.
@@ -1050,6 +1056,7 @@ function CuadernoEditor({ userId }) {
   const [yaExporto, setYaExporto] = useState(false);
 
   const [data, setData] = useState(guardado?.data ?? null);
+  const cuadernoPagado = Boolean(listaPagada) && listaPagada === firmaLista(data);
   // Si este equipo ya traía una lista guardada, lo de la cuenta sólo entra
   // cuando es más nuevo (si no, se pisaría el trabajo recién hecho aquí).
   const hayDatosLocales = useRef(Boolean(guardado?.data?.groups?.length));
@@ -1079,6 +1086,9 @@ function CuadernoEditor({ userId }) {
   const [cierres, setCierres] = useState(guardado?.cierres ?? {});
   // Las metas que ajustó por curso: { curso: { producto: número } }.
   const [metas, setMetas] = useState(guardado?.metas ?? {});
+  // Los cuadernos de las otras unidades educativas del maestro (ver
+  // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
+  const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
   const [listaAbierta, setListaAbierta] = useState(false);
   // El curso cuya lista se está corrigiendo (ver components/EditorLista.jsx).
   const [editandoLista, setEditandoLista] = useState(null);
@@ -1149,7 +1159,7 @@ function CuadernoEditor({ userId }) {
   // Sincroniza el guardado local (solo ESCRIBE al sistema externo; sin setState).
   useEffect(() => {
     if (!storageKey) return;
-    if (guardarEnEquipo && data) {
+    if (guardarEnEquipo && (data || hayOtrasConLista(unidades))) {
       escribirGuardado(storageKey, {
         data,
         config,
@@ -1165,6 +1175,8 @@ function CuadernoEditor({ userId }) {
         notas,
         cierres,
         metas,
+        unidades,
+        listaPagada,
       });
     } else {
       localStorage.removeItem(storageKey);
@@ -1184,6 +1196,8 @@ function CuadernoEditor({ userId }) {
     notas,
     cierres,
     metas,
+    unidades,
+    listaPagada,
   ]);
 
   const periods = useMemo(() => getPeriods(config.sistema), [config.sistema]);
@@ -1411,7 +1425,8 @@ function CuadernoEditor({ userId }) {
       setNotas(estado.notas ?? {});
       setCierres(estado.cierres ?? {});
       setMetas(estado.metas ?? {});
-      setCuadernoPagado(false);
+      setUnidades(estado.unidades ?? SIN_UNIDADES);
+      setListaPagada(estado.listaPagada ?? "");
       if (deLaCuenta) {
         toast("Trajimos tu cuaderno de tu cuenta: la lista, el horario y las asistencias.", "exito");
         track("cuaderno_sync_traido", { cursos: estado.data?.groups?.length ?? 0 });
@@ -1460,8 +1475,10 @@ function CuadernoEditor({ userId }) {
         notas,
         cierres,
         metas,
+        unidades,
+        listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -1596,7 +1613,7 @@ function CuadernoEditor({ userId }) {
   }
 
   function nuevaListaCargada() {
-    setCuadernoPagado(false); // lista nueva = vuelve a cobrar al exportar
+    // Una lista nueva vuelve a cobrar sola: cambia su firma (ver `cuadernoPagado`).
     setYaExporto(false);
   }
 
@@ -1845,7 +1862,7 @@ function CuadernoEditor({ userId }) {
     setCobrando(true);
     try {
       await gastarCreditos(COSTO_CUADERNO, "cuaderno");
-      setCuadernoPagado(true);
+      setListaPagada(firmaLista(data));
       await refreshProfile();
       toast(`Cuaderno desbloqueado · ${COSTO_CUADERNO} créditos usados`, "exito");
       return true;
@@ -1863,6 +1880,64 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // ── Unidades educativas ──────────────────────────────────────────────────
+  const estadoActual = () => ({
+    data,
+    config,
+    selectedGroupIds,
+    groupDays,
+    calendarMode,
+    manualDates,
+    usarPDC,
+    eleccionesPDC,
+    marcas,
+    notas,
+    cierres,
+    metas,
+    listaPagada,
+  });
+  // Pone en pantalla el cuaderno de otra unidad, entero: lo que no traiga vuelve
+  // a su valor de fábrica (si no, quedaba algo de la unidad anterior).
+  function cargarUnidad(estado) {
+    setData(estado.data ?? null);
+    setConfig({ ...INITIAL_CONFIG, ...(estado.config ?? {}) });
+    setSelectedGroupIds(estado.selectedGroupIds ?? []);
+    setGroupDays(estado.groupDays ?? {});
+    setCalendarMode(estado.calendarMode ?? "automatico");
+    setManualDates(estado.manualDates ?? {});
+    setUsarPDC(estado.usarPDC ?? true);
+    setEleccionesPDC(estado.eleccionesPDC ?? {});
+    setMarcas(estado.marcas ?? {});
+    setNotas(estado.notas ?? {});
+    setCierres(estado.cierres ?? {});
+    setMetas(estado.metas ?? {});
+    setListaPagada(estado.listaPagada ?? "");
+    setYaExporto(false);
+    setCuadernillo(null);
+    setEditandoLista(null);
+    setListaDesde(null);
+    setPasoAbierto(null);
+    setMessage("");
+    setError("");
+  }
+  function aplicarCambioDeUnidad(r, accion) {
+    if (!r) return;
+    cargarUnidad(r.cargar);
+    setUnidades(r.unidades);
+    track("cuaderno_unidad", { accion, unidades: Object.keys(r.unidades.otras).length + 1 });
+  }
+  const cambiarUnidad = (id) => aplicarCambioDeUnidad(cambiarDeUnidad({ actual: estadoActual(), unidades }, id), "cambiar");
+  const nuevaUnidad = (nombre) => aplicarCambioDeUnidad(agregarUnidad({ actual: estadoActual(), unidades }, nombre), "agregar");
+  async function quitarUnidad() {
+    const ok = await confirmar({
+      titulo: "Quitar esta unidad educativa",
+      mensaje: `¿Quitamos el cuaderno de ${nombreUnidad(estadoActual())}? Se borran su lista, su asistencia y sus notas. Lo que ya descargaste no se toca.`,
+      textoConfirmar: "Quitar la unidad",
+      peligro: true,
+    });
+    if (ok) aplicarCambioDeUnidad(quitarUnidadActiva({ unidades }), "quitar");
+  }
+
   // Borra la lista de la app (memoria) y del guardado local si lo hubiera. Los
   // archivos ya descargados NO se tocan (son del docente).
   function limpiarDatos() {
@@ -1878,7 +1953,8 @@ function CuadernoEditor({ userId }) {
     setNotas({});
     setCierres({});
     setMetas({});
-    setCuadernoPagado(false);
+    setUnidades(SIN_UNIDADES);
+    setListaPagada("");
     setYaExporto(false);
     setMessage("");
     setError("");
@@ -2258,6 +2334,17 @@ function CuadernoEditor({ userId }) {
           </span>
         </p>
       </div>
+
+      {data || Object.keys(unidades.otras).length ? (
+        <SelectorUnidad
+          nombre={nombreUnidad({ config, data })}
+          otras={Object.entries(unidades.otras).map(([id, u]) => ({ id, nombre: u.nombre }))}
+          onCambiar={cambiarUnidad}
+          onAgregar={nuevaUnidad}
+          onQuitar={quitarUnidad}
+          onRenombrar={(nombre) => updateConfig("institucion", nombre)}
+        />
+      ) : null}
 
       {itemsHoy.length || proxima ? (
         <HoyEnClase

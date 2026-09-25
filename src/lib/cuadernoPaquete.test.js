@@ -95,3 +95,17 @@ describe('las notas, los cierres y las metas viajan y vuelven', () => {
     expect(vuelta.metas).toEqual(estado.metas)
   })
 })
+
+describe('las otras unidades educativas viajan con el cuaderno', () => {
+  const otras = { activa: 'u2', otras: { u1: { nombre: 'U.E. Bolívar', estado: { data: { groups: [{ id: 'g' }] } } } } }
+
+  it('una unidad recién creada, todavía sin lista, no deja atrás a las demás', () => {
+    const paquete = empaquetarCuaderno({ config: { institucion: 'U.E. Junín' }, unidades: otras })
+    expect(paquete).not.toBeNull()
+    expect(desempaquetarCuaderno(paquete).unidades).toEqual(otras)
+  })
+
+  it('sin lista en ninguna unidad no hay nada que subir', () => {
+    expect(empaquetarCuaderno({ config: {}, unidades: { activa: 'u1', otras: {} } })).toBeNull()
+  })
+})

@@ -1,0 +1,128 @@
+import { useState } from 'react'
+
+/**
+ * Con qué unidad educativa se trabaja el cuaderno, arriba de todo.
+ *
+ * POR QUÉ. Muchos maestros dan clases en más de una unidad educativa (pedido
+ * del usuario, 24-09-2026). Cada una tiene su propio cuaderno —lista, horario,
+ * PDC, notas y la tarjeta «Hoy»— y aquí se cambia de una a otra. Quien trabaja
+ * en una sola apenas lo nota: ve el nombre de su unidad y un enlace discreto.
+ */
+export default function SelectorUnidad({
+  nombre,
+  otras = [],
+  onCambiar,
+  onAgregar,
+  onQuitar,
+  onRenombrar,
+}) {
+  const [modo, setModo] = useState(null) // null | 'agregar' | 'renombrar'
+  const [texto, setTexto] = useState('')
+
+  const abrir = (m) => {
+    setModo(m)
+    setTexto(m === 'renombrar' ? nombre : '')
+  }
+  const enviar = (event) => {
+    event.preventDefault()
+    if (!texto.trim()) return
+    if (modo === 'agregar') onAgregar(texto.trim())
+    else onRenombrar(texto.trim())
+    setModo(null)
+  }
+
+  return (
+    <section
+      className="rounded-xl border border-border bg-card p-3"
+      aria-label="Unidad educativa del cuaderno"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-slate-600">Unidad educativa:</span>
+        {otras.length ? (
+          <select
+            aria-label="Cambiar de unidad educativa"
+            value="__activa"
+            onChange={(event) => onCambiar(event.target.value)}
+            className="rounded-lg border border-slate-300 bg-card px-3 py-1.5 text-sm font-semibold text-slate-800"
+          >
+            <option value="__activa">{nombre}</option>
+            {otras.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.nombre}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <strong className="text-sm text-slate-800">{nombre}</strong>
+        )}
+        <button
+          type="button"
+          onClick={() => abrir('renombrar')}
+          className="text-xs font-medium text-slate-500 underline hover:text-primary"
+        >
+          Cambiar nombre
+        </button>
+        <span className="flex-1" />
+        <button
+          type="button"
+          onClick={() => abrir('agregar')}
+          className="rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+        >
+          + Otra unidad educativa
+        </button>
+        {otras.length ? (
+          <button
+            type="button"
+            onClick={onQuitar}
+            className="rounded-lg border border-border px-3 py-1.5 text-xs text-slate-500 hover:border-danger hover:text-danger"
+          >
+            Quitar esta
+          </button>
+        ) : null}
+      </div>
+
+      {!otras.length && !modo ? (
+        <p className="mt-1 text-xs text-slate-500">
+          ¿Trabajas también en otra unidad educativa? Cada una tiene su propio cuaderno: su lista,
+          su horario, sus notas y lo de «Hoy».
+        </p>
+      ) : null}
+
+      {modo ? (
+        <form onSubmit={enviar} className="mt-2 flex flex-wrap items-center gap-2">
+          <input
+            aria-label={
+              modo === 'agregar'
+                ? 'Nombre de la otra unidad educativa'
+                : 'Nombre de esta unidad educativa'
+            }
+            placeholder="Ej. U.E. Simón Bolívar"
+            value={texto}
+            onChange={(event) => setTexto(event.target.value)}
+            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-card px-3 py-1.5 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={!texto.trim()}
+            className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
+          >
+            {modo === 'agregar' ? 'Crear su cuaderno' : 'Guardar'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setModo(null)}
+            className="rounded-lg border border-border px-3 py-1.5 text-sm text-slate-600"
+          >
+            Cancelar
+          </button>
+          {modo === 'agregar' ? (
+            <p className="w-full text-xs text-slate-500">
+              Empieza vacío: carga su lista y sus días de clase. El cuaderno de {nombre} queda
+              guardado tal cual, y vuelves a él desde aquí.
+            </p>
+          ) : null}
+        </form>
+      ) : null}
+    </section>
+  )
+}
