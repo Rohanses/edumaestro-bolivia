@@ -9,8 +9,7 @@ import { openDB, deleteDB } from 'idb'
  * profesores el siguiente en entrar veía lo del anterior. Ver
  * `src/cacheOffline.test.js`, esa línea no se toca.
  *
- * Aquí el aislamiento está en el NOMBRE DE LA BASE —una por `userId`, como el
- * registro de seguimiento (`lib/seguimiento/store.js`)—, así que sin sesión no
+ * Aquí el aislamiento está en el NOMBRE DE LA BASE —una por `userId`—, así que sin sesión no
  * hay nada que abrir, y `olvidarTodo()` la borra entera al cerrar sesión. Y a
  * diferencia de una caché, aquí entra sólo lo que esté escrito abajo: es una
  * lista de lo que SÍ se guarda, no de lo que no.

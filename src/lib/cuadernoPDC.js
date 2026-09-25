@@ -1,4 +1,4 @@
-import { areasDelPlan } from './seguimiento/concrecion.js'
+import { areasDelPlan } from './areasDelPlan.js'
 import { aISO, desdeISO } from './calendarioEscolar.js'
 import { normalizeText } from './sieParser.js'
 

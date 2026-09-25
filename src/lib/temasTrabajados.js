@@ -1,4 +1,4 @@
-import { areasDelPlan } from './seguimiento/concrecion.js'
+import { areasDelPlan } from './areasDelPlan.js'
 
 /**
  * Los temas que el maestro ya trabajó en sus otros PDC.

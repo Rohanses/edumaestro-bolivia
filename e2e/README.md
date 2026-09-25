@@ -1,7 +1,7 @@
 # Pruebas E2E (Playwright)
 
-Diez specs. **Cuatro necesitan la cuenta de pruebas** y seis no (usan harness o
-pantallas públicas), así que la falta de credenciales sólo apaga esos cuatro.
+Las specs que necesitan la cuenta de pruebas se omiten solas si faltan las credenciales; las
+demás usan pantallas públicas y corren siempre.
 
 Los cuatro cubren el **flujo crítico** de la app end-to-end, en un navegador
 real:

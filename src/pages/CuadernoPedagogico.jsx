@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import * as XLSX from "xlsx-js-style";
@@ -1032,7 +1031,6 @@ function CuadernoEditor({ userId }) {
   const { toast, confirmar } = useToast();
   const { abrirRecarga } = useRecarga();
   const ilimitado = esIlimitado(profile);
-  const esAdmin = profile?.rol === "admin";
 
   const storageKey = userId ? STORAGE_PREFIX + userId : null;
   // Lee el guardado del equipo una sola vez para sembrar el estado inicial.
@@ -2316,11 +2314,6 @@ function CuadernoEditor({ userId }) {
     <div className="flex w-full flex-col gap-5 text-slate-900">
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Cuaderno pedagógico</h1>
-        {/* El seguimiento educativo está cerrado a administración: el enlace
-            también (ver seguimientoSoloAdmin.test.js). */}
-        {esAdmin ? (
-          <Link to="/seguimiento" className="mt-3 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white">Abrir seguimiento continuo: asistencia, evaluaciones e informes</Link>
-        ) : null}
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           En cuatro pasos: tu lista de estudiantes, los días que das clase, tus PDC del trimestre y la
           descarga en Excel y PDF, con el tema de cada clase, el avance y la evaluación por criterios.
