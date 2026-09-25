@@ -1,3 +1,5 @@
+import { hayOtrasConLista } from './unidadesCuaderno.js'
+
 /**
  * Qué del cuaderno se guarda en la cuenta del maestro y cómo vuelve.
  *
@@ -10,8 +12,8 @@
  * curso, y las elecciones de PDC: el maestro pidió abrir su
  * cuaderno en el celular tal como lo dejó en la computadora (22-09-2026).
  *
- * QUÉ NO. Nada que no sea suyo ni pueda reconstruirse: el saldo de créditos, el
- * cobro de la lista y los PDC (que ya están en su historial).
+ * QUÉ NO. Nada que no sea suyo ni pueda reconstruirse: el saldo de créditos y
+ * los PDC (que ya están en su historial). Sí viaja QUÉ lista está pagada.
  */
 
 export const VERSION_PAQUETE = 1
@@ -31,6 +33,11 @@ export const CAMPOS = [
   // otro equipo los meses confirmados volvían a estar abiertos.
   'cierres',
   'metas',
+  // Los cuadernos de las OTRAS unidades educativas del maestro (ver
+  // unidadesCuaderno.js): viajan junto al activo para no perderse.
+  'unidades',
+  // Qué lista se pagó: sin esto, en otro equipo se cobraba otra vez la misma.
+  'listaPagada',
 ]
 
 /** Un resumen corto para poder decir qué hay guardado sin descargarlo entero. */
@@ -49,7 +56,9 @@ export function resumenDelCuaderno(estado = {}) {
 
 /** Lo que se sube. `null` si no hay lista: un respaldo vacío sólo estorba. */
 export function empaquetarCuaderno(estado = {}) {
-  if (!estado.data?.groups?.length) return null
+  // Sin lista en la unidad activa sólo se sube si otra unidad tiene la suya:
+  // recién creada una unidad nueva, el paquete no puede dejar de llevar las demás.
+  if (!estado.data?.groups?.length && !hayOtrasConLista(estado.unidades)) return null
   const paquete = { version: VERSION_PAQUETE, resumen: resumenDelCuaderno(estado) }
   for (const campo of CAMPOS) if (estado[campo] !== undefined) paquete[campo] = estado[campo]
   return paquete
@@ -63,7 +72,7 @@ export function empaquetarCuaderno(estado = {}) {
 export function desempaquetarCuaderno(paquete) {
   if (!paquete || typeof paquete !== 'object') return null
   if (Number(paquete.version) > VERSION_PAQUETE) return null
-  if (!paquete.data?.groups?.length) return null
+  if (!paquete.data?.groups?.length && !hayOtrasConLista(paquete.unidades)) return null
   const estado = {}
   for (const campo of CAMPOS) if (paquete[campo] !== undefined) estado[campo] = paquete[campo]
   return estado

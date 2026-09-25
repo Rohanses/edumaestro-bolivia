@@ -39,3 +39,19 @@ describe('el nombre de los archivos del cuaderno', () => {
     expect(nombre).toBe('credenciales-ed-fisica-4a-4b-4c-y-3-mas-2026.pdf')
   })
 })
+
+describe('con dos unidades educativas', () => {
+  it('el mismo curso de dos escuelas ya no se llama igual', () => {
+    const base = { area: 'Educación Física', gestion: '2026' }
+    const a = nombreCuaderno('cuaderno-pedagogico', {
+      config: { ...base, institucion: 'U.E. Simón Bolívar B' },
+      grupos: [{ grade: '5', parallel: 'A' }],
+    })
+    const b = nombreCuaderno('cuaderno-pedagogico', {
+      config: { ...base, institucion: 'Unidad Educativa Junín' },
+      grupos: [{ grade: '5', parallel: 'A' }],
+    })
+    expect(a).toBe('cuaderno-pedagogico-simon-bolivar-ed-fisica-5a-2026.pdf')
+    expect(b).toBe('cuaderno-pedagogico-junin-ed-fisica-5a-2026.pdf')
+  })
+})
