@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import CameraQR from './seguimiento/CameraQR.jsx'
+import CameraQR from './CameraQR.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 import { claveEstudiante, codigosDelCurso, leerQR } from '../lib/asistenciaCuaderno.js'

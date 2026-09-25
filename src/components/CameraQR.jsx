@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import Button from '../ui/Button.jsx'
+import Button from './ui/Button.jsx'
 
 export default function CameraQR({ onScan, onClose }) {
   const video = useRef(null),

@@ -63,7 +63,6 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,woff2}'],
-        globIgnores: ['ocr/**'],
         cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
         // EL SERVICE WORKER NUEVO SE ACTIVA SOLO, Y ESTO NO ES OPCIONAL.
         //
@@ -102,17 +101,12 @@ export default defineConfig({
           },
           {
             // TODO LO DEMÁS, NO. Aquí viajan los PDC, el perfil, los créditos,
-            // los comprobantes y el seguimiento educativo: respuestas
+            // los comprobantes y los cuadernos: respuestas
             // AUTENTICADAS que no pueden sobrevivir en una caché compartida —en
             // la sala de profesores o en un cibercafé, el siguiente en entrar
             // vería lo del anterior—.
             urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
             handler: 'NetworkOnly',
-          },
-          {
-            urlPattern: /\/ocr\//,
-            handler: 'CacheFirst',
-            options: { cacheName: 'ocr-assets-v1', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 } },
           },
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,

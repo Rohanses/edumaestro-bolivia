@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Modal from './ui/Modal.jsx'
-import CameraQR from './seguimiento/CameraQR.jsx'
+import CameraQR from './CameraQR.jsx'
 import { useToast } from './ui/Toast.jsx'
 import {
   MARCAS,

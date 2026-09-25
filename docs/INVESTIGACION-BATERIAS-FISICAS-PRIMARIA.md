@@ -3,7 +3,7 @@
 Investigación de referencia. 11 de septiembre de 2026.
 
 Documento **separado** de [`BASE-EVALUACION-MOTRIZ.md`](BASE-EVALUACION-MOTRIZ.md), que describe lo ya
-implementado (18 ítems propios en `src/lib/seguimiento/evaluacionInicial.js`). Aquí está el mapa de
+implementado (18 ítems propios en `src/lib/seguimiento/evaluacionInicial.js` (retirado el 25-09-2026 junto con «Mi aula»; está en git hasta `4b6179f`)). Aquí está el mapa de
 instrumentos existentes, qué mide cada uno, qué cuesta, qué se puede usar y qué no, y una propuesta
 de evaluación inicial de aula para primaria en Bolivia.
 

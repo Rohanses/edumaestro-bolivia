@@ -147,6 +147,6 @@ Misma estructura, mismos códigos, misma escala; cambia la **exigencia** de cada
    debe seguir diciéndolo.
 3. Medir el tiempo real de aplicación en un curso completo; si las tres clases no alcanzan, se recorta
    el bloque C antes que el A o el B.
-4. Llevarlo al producto: catálogo de tareas en `src/lib/seguimiento/evaluacionInicial.js` (reemplaza
+4. Llevarlo al producto: catálogo de tareas en `src/lib/seguimiento/evaluacionInicial.js` (retirado el 25-09-2026 junto con «Mi aula»; está en git hasta `4b6179f`) (reemplaza
    los 18 ítems), generación del PDF con jsPDF como en `src/lib/fichaDiagnosticoInicial.js`, y los
    dibujos como funciones de dibujo vectorial, al modo de `src/lib/dinamicasPrimaria.js`.
