@@ -80,4 +80,32 @@ describe('el cuaderno en PDF', () => {
     expect(pdf).toContain('(F) Tj')
     expect(pdf).toContain('(L) Tj')
   })
+
+  it('las notas pasadas del papel salen en el registro oficial, con la nota del trimestre', () => {
+    const c = curso('A', 2)
+    const [a] = c.students
+    const clave = claveEstudiante(a, c)
+    const casillas = {
+      A: {
+        'trimestre-3': {
+          [clave]: { participacion: '9', 'ser:0': '10', 'saber:0': '40 44', 'hacer:0': '36', auto: '5' },
+        },
+      },
+    }
+    const doc = crearCuadernoPdf({
+      config: { gestion: '2026', area: 'Matemática' },
+      selectedGroups: [c],
+      calendarMap: { A: { 'trimestre-3': fechas } },
+      periods: [{ id: 'trimestre-3', label: 'Trimestre 3' }],
+      planes: null,
+      diasPorCurso: { A: [1] },
+      casillas,
+      opciones: { hoja: 'carta', centralizador: false },
+    })
+    const pdf = doc.output()
+    // Saber: 40 y 44 → 42. Sin asistencia pasada, el Ser es 9 y 10 → 10 (9,5).
+    expect(pdf).toContain('(42) Tj')
+    expect(pdf).toContain(`(${10 + 42 + 36 + 5}) Tj`)
+    expect(pdf).toContain('(DP) Tj')
+  })
 })

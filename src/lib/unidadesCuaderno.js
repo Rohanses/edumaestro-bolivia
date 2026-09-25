@@ -30,6 +30,7 @@ export const CAMPOS_UNIDAD = [
   'notas',
   'cierres',
   'metas',
+  'casillas',
   'listaPagada',
 ]
 
