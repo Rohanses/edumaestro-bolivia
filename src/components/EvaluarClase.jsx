@@ -184,10 +184,14 @@ export default function EvaluarClase({ curso, fecha, clase, notas, onNotas, onMe
               }`}
             >
               <span className="w-6 shrink-0 text-xs text-slate-400">{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate">{estudiante.name}</span>
+              {/* El nombre entero en su línea: en el celular se cortaba para dejar
+                  lugar a los botones (el usuario, 28-09-2026). */}
+              <span className="min-w-0 flex-1 basis-[calc(100%-2rem)] break-words leading-snug sm:basis-0">
+                {estudiante.name}
+              </span>
 
               {producto.medicion === 'conteo' ? (
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1 pl-8 sm:pl-0">
                   <button
                     type="button"
                     aria-label={`Quitar uno a ${estudiante.name}`}
@@ -218,7 +222,7 @@ export default function EvaluarClase({ curso, fecha, clase, notas, onNotas, onMe
                   </button>
                 </div>
               ) : (
-                <div className="flex shrink-0 gap-1">
+                <div className="flex shrink-0 flex-wrap gap-1 pl-8 sm:pl-0">
                   {opciones.map((o) => (
                     <button
                       key={o.valor}
@@ -237,12 +241,14 @@ export default function EvaluarClase({ curso, fecha, clase, notas, onNotas, onMe
                 </div>
               )}
 
-              <span className="w-full text-[11px] text-slate-400 sm:w-auto">
-                {['ser', 'saber', 'hacer']
-                  .filter((d) => total[d] !== null)
-                  .map((d) => `${d} ${total[d]}`)
-                  .join(' · ')}
-              </span>
+              {['ser', 'saber', 'hacer'].some((d) => total[d] !== null) ? (
+                <span className="w-full pl-8 text-[11px] text-slate-400 sm:w-auto sm:pl-0">
+                  {['ser', 'saber', 'hacer']
+                    .filter((d) => total[d] !== null)
+                    .map((d) => `${d} ${total[d]}`)
+                    .join(' · ')}
+                </span>
+              ) : null}
             </div>
           )
         })}
