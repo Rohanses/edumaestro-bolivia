@@ -93,3 +93,21 @@ describe('A o R según la tanda y el horario', () => {
     expect(tanda(true, new Date(2026, 9, 2, 8, 1))).toBe('R')
   })
 })
+
+describe('cada curso con su tanda y su horario, el mismo día', () => {
+  // Pedido del usuario (28-09-2026): 5° A a las 08:00 y 6° B a las 10:00.
+  it('a las 10:03, 6° B abre su primera tanda en A aunque 5° A ya tenga todo', () => {
+    const marcas = ponerMarca({}, { cursoId: '5A', fecha: '2026-10-01', clave: 'e1', marca: 'A' })
+    const horas = { '5A': { 4: { inicio: '08:00' } }, '6B': { 4: { inicio: '10:00' } } }
+    const ahora = new Date(2026, 9, 1, 10, 3)
+    const tanda = (curso) =>
+      marcaDeLaTanda({
+        yaHayMarcas: Object.keys(marcas?.[curso]?.['2026-10-01'] ?? {}).length > 0,
+        horas: horas[curso],
+        fecha: '2026-10-01',
+        ahora,
+      })
+    expect(tanda('6B')).toBe('A')
+    expect(tanda('5A')).toBe('R') // una tanda nueva de 5° A, dos horas después
+  })
+})
