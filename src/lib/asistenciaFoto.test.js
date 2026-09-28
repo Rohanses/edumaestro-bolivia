@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   claveEstudiante,
   codigosDelCurso,
+  marcaDeLaTanda,
   marcarDesdeFoto,
   ponerMarca,
   registrarLectura,
@@ -65,5 +66,30 @@ describe('con la cámara, cada lectura registra la asistencia una sola vez', () 
     expect(registrarLectura(m1, { cursoId: 'c', fecha: 'f', clave: 'e1' })).toBeNull()
     const conRetraso = ponerMarca({}, { cursoId: 'c', fecha: 'f', clave: 'e2', marca: 'R' })
     expect(registrarLectura(conRetraso, { cursoId: 'c', fecha: 'f', clave: 'e2' })).toBeNull()
+  })
+})
+
+describe('A o R según la tanda y el horario', () => {
+  // Jueves 01-10-2026, clase de 08:00 a 09:20 (día 4 = jueves).
+  const horas = { 4: { inicio: '08:00', fin: '09:20' } }
+  const a = (h, m) => new Date(2026, 9, 1, h, m)
+  const tanda = (yaHayMarcas, ahora, extra = {}) =>
+    marcaDeLaTanda({ yaHayMarcas, horas, fecha: '2026-10-01', ahora, ...extra })
+
+  it('la primera tanda del día es asistencia aunque se lea tarde', () => {
+    expect(tanda(false, a(8, 20))).toBe('A')
+  })
+
+  it('las siguientes son retraso sólo pasados los 5 minutos del inicio', () => {
+    expect(tanda(true, a(8, 4))).toBe('A')
+    expect(tanda(true, a(8, 5))).toBe('A')
+    expect(tanda(true, a(8, 6))).toBe('R')
+  })
+
+  it('sin hora en el horario, o de otro día, la segunda tanda queda como retraso', () => {
+    expect(
+      marcaDeLaTanda({ yaHayMarcas: true, horas: {}, fecha: '2026-10-01', ahora: a(8, 1) }),
+    ).toBe('R')
+    expect(tanda(true, new Date(2026, 9, 2, 8, 1))).toBe('R')
   })
 })
