@@ -154,7 +154,12 @@ export default function PasarLista({
             <span className="font-medium text-slate-700">Curso</span>
             <select
               value={curso.id}
-              onChange={(event) => setCursoId(event.target.value)}
+              onChange={(event) => {
+                // Cada curso tiene su propia tanda y su propio horario: la
+                // cámara abierta para otro curso no sirve para éste.
+                setCamara(false)
+                setCursoId(event.target.value)
+              }}
               className="rounded-lg border border-slate-300 bg-card px-3 py-2"
             >
               {cursos.map((c) => (
@@ -168,7 +173,10 @@ export default function PasarLista({
             <span className="font-medium text-slate-700">Clase del</span>
             <select
               value={fecha}
-              onChange={(event) => setFecha(event.target.value)}
+              onChange={(event) => {
+                setCamara(false)
+                setFecha(event.target.value)
+              }}
               className="rounded-lg border border-slate-300 bg-card px-3 py-2"
             >
               {(fechas.length ? fechas : [fecha]).map((f) => (
@@ -225,6 +233,9 @@ export default function PasarLista({
             ) : null}
 
             <FotoDeLaMesa
+              // Otro curso u otro día empieza de cero: su primera tanda, sin
+              // el resultado de la foto anterior.
+              key={`${curso.id}|${fecha}`}
               horas={horasPorCurso[curso.id]}
               curso={curso}
               fecha={fecha}
