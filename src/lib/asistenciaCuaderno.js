@@ -186,3 +186,13 @@ export function marcarDesdeFoto({ marcas, cursoId, fecha, curso, textos = [], co
   const faltan = (curso?.students ?? []).filter((s) => !salida?.[cursoId]?.[fecha]?.[claveEstudiante(s, curso)])
   return { marcas: salida, marcados, yaEstaban, ajenos, faltan }
 }
+
+/**
+ * Una lectura de credencial registra la asistencia UNA vez: si el estudiante ya
+ * tiene su marca de ese día (A, R, L o F), no se toca. Devuelve `null` en ese
+ * caso, para que quien llama no guarde nada.
+ */
+export function registrarLectura(marcas, { cursoId, fecha, clave, marca = 'A' }) {
+  if (marcas?.[cursoId]?.[fecha]?.[clave]) return null
+  return ponerMarca(marcas, { cursoId, fecha, clave, marca })
+}

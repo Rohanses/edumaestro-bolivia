@@ -4,6 +4,7 @@ import {
   codigosDelCurso,
   marcarDesdeFoto,
   ponerMarca,
+  registrarLectura,
   textoQR,
 } from './asistenciaCuaderno.js'
 
@@ -53,5 +54,16 @@ describe('la asistencia con una foto de las credenciales en la mesa', () => {
     })
     expect(tarde.marcas.c5a.f[claveEstudiante(curso.students[3], curso)]).toBe('R')
     expect(tarde.faltan).toEqual([])
+  })
+})
+
+describe('con la cámara, cada lectura registra la asistencia una sola vez', () => {
+  // Pedido del usuario (28-09-2026): una vez llenada, no tiene por qué repetir.
+  it('la primera lectura marca A; las siguientes no tocan nada, tampoco un retraso', () => {
+    const m1 = registrarLectura({}, { cursoId: 'c', fecha: 'f', clave: 'e1' })
+    expect(m1.c.f.e1).toBe('A')
+    expect(registrarLectura(m1, { cursoId: 'c', fecha: 'f', clave: 'e1' })).toBeNull()
+    const conRetraso = ponerMarca({}, { cursoId: 'c', fecha: 'f', clave: 'e2', marca: 'R' })
+    expect(registrarLectura(conRetraso, { cursoId: 'c', fecha: 'f', clave: 'e2' })).toBeNull()
   })
 })

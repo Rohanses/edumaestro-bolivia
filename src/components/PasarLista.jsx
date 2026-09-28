@@ -10,6 +10,7 @@ import {
   completarDia,
   leerQR,
   ponerMarca,
+  registrarLectura,
 } from '../lib/asistenciaCuaderno.js'
 import { useCarga } from '../hooks/useCarga.js'
 import EvaluarClase from './EvaluarClase.jsx'
@@ -114,10 +115,20 @@ export default function PasarLista({
   const alEscanear = async (texto) => {
     const clave = leerQR(texto, codigos ?? {}) // lanza con un mensaje entendible
     const estudiante = (curso.students ?? []).find((s) => claveEstudiante(s, curso) === clave)
-    const yaEstaba = delDia[clave]
-    onMarcas(ponerMarca(marcas, { cursoId: curso.id, fecha, clave, marca: 'A' }))
+    // Una lectura registra la asistencia UNA vez (pedido del usuario,
+    // 28-09-2026): a quien ya tiene su marca de hoy no se le vuelve a escribir.
+    // Antes se reescribía con A —un retraso pasaba a asistió— y cada lectura
+    // repetida guardaba el cuaderno entero otra vez.
+    const nuevas = registrarLectura(marcas, { cursoId: curso.id, fecha, clave })
+    if (!nuevas) return `${estudiante?.name}: ya tenía su asistencia (${delDia[clave]}).`
+    onMarcas(nuevas)
     setUltimo(estudiante?.name ?? '')
-    return yaEstaba ? `${estudiante?.name}: ya estaba marcado.` : `${estudiante?.name}: asistió.`
+    // Con la lista completa, la cámara ya no tiene nada que hacer.
+    if (puestas + 1 >= (curso.students?.length ?? 0)) {
+      setCamara(false)
+      toast('Lista completa: todos tienen su asistencia de hoy.', 'exito')
+    }
+    return `${estudiante?.name}: asistió.`
   }
 
   const completar = (marca) => {
