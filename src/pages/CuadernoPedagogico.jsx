@@ -3503,6 +3503,7 @@ function CuadernoEditor({ userId }) {
           onNotas={setNotas}
           metas={metas}
           onMetas={setMetas}
+          horasPorCurso={horasPorCurso}
         />
       ) : null}
     </div>

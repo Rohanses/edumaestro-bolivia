@@ -196,3 +196,31 @@ export function registrarLectura(marcas, { cursoId, fecha, clave, marca = 'A' })
   if (marcas?.[cursoId]?.[fecha]?.[clave]) return null
   return ponerMarca(marcas, { cursoId, fecha, clave, marca })
 }
+
+/** Minutos después del inicio de la clase en que una llegada ya es retraso. */
+export const TOLERANCIA_RETRASO = 5
+
+/**
+ * Qué marca una tanda de lecturas (una foto, o una vez que se abre la cámara).
+ *
+ * La regla del usuario (28-09-2026): la PRIMERA tanda del día es asistencia,
+ * sin retrasos, aunque se lea tarde; las SIGUIENTES son retraso si ya pasaron
+ * los 5 minutos desde el inicio de esa clase según su horario. Se decide por
+ * tanda y no por lectura: si no, en la primera foto todos menos el primero
+ * saldrían con retraso.
+ *
+ * Sin hora en el horario o pasando lista de otro día no se puede saber: la
+ * segunda tanda queda como retraso (`sinHora`), que es lo que el maestro
+ * cambia a mano si no corresponde.
+ */
+export function marcaDeLaTanda({ yaHayMarcas, horas, fecha, ahora = new Date(), sinHora = 'R' }) {
+  if (!yaHayMarcas) return 'A'
+  const [a, m, d] = String(fecha ?? '').split('-').map(Number)
+  const dia = new Date(a, (m || 1) - 1, d || 1)
+  const esHoy =
+    dia.getFullYear() === ahora.getFullYear() && dia.getMonth() === ahora.getMonth() && dia.getDate() === ahora.getDate()
+  const inicio = aMinutos(horas?.[dia.getDay()]?.inicio)
+  if (!esHoy || inicio === null) return sinHora
+  const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes()
+  return minutosAhora > inicio + TOLERANCIA_RETRASO ? 'R' : 'A'
+}

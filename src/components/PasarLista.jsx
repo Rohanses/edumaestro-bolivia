@@ -9,6 +9,7 @@ import {
   codigosDelCurso,
   completarDia,
   leerQR,
+  marcaDeLaTanda,
   ponerMarca,
   registrarLectura,
 } from '../lib/asistenciaCuaderno.js'
@@ -44,6 +45,7 @@ export default function PasarLista({
   metas = {},
   onMetas,
   desde = null,
+  horasPorCurso = {},
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -59,6 +61,7 @@ export default function PasarLista({
     ? hoy
     : [...fechas].reverse().find((f) => f <= hoy) || fechas[0] || hoy
   const [fecha, setFecha] = useState(desde?.fecha ?? porDefecto)
+  const [marcaCamara, setMarcaCamara] = useState('A')
   const [camara, setCamara] = useState(false)
   const [ultimo, setUltimo] = useState('')
   // Dos cosas se hacen en la misma clase: pasar lista y evaluar lo del día.
@@ -119,7 +122,7 @@ export default function PasarLista({
     // 28-09-2026): a quien ya tiene su marca de hoy no se le vuelve a escribir.
     // Antes se reescribía con A —un retraso pasaba a asistió— y cada lectura
     // repetida guardaba el cuaderno entero otra vez.
-    const nuevas = registrarLectura(marcas, { cursoId: curso.id, fecha, clave })
+    const nuevas = registrarLectura(marcas, { cursoId: curso.id, fecha, clave, marca: marcaCamara })
     if (!nuevas) return `${estudiante?.name}: ya tenía su asistencia (${delDia[clave]}).`
     onMarcas(nuevas)
     setUltimo(estudiante?.name ?? '')
@@ -128,7 +131,7 @@ export default function PasarLista({
       setCamara(false)
       toast('Lista completa: todos tienen su asistencia de hoy.', 'exito')
     }
-    return `${estudiante?.name}: asistió.`
+    return `${estudiante?.name}: ${marcaCamara === 'R' ? 'retraso' : 'asistió'}.`
   }
 
   const completar = (marca) => {
@@ -222,6 +225,7 @@ export default function PasarLista({
             ) : null}
 
             <FotoDeLaMesa
+              horas={horasPorCurso[curso.id]}
               curso={curso}
               fecha={fecha}
               codigos={codigos}
@@ -232,7 +236,21 @@ export default function PasarLista({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setCamara((v) => !v)}
+                onClick={() => {
+                  // Lo que marca esta tanda se decide al abrir la cámara (ver
+                  // marcaDeLaTanda): la primera del día es asistencia aunque
+                  // se lea tarde; una que se abre después, retraso pasados los
+                  // 5 minutos de la clase.
+                  if (!camara)
+                    setMarcaCamara(
+                      marcaDeLaTanda({
+                        yaHayMarcas: puestas > 0,
+                        horas: horasPorCurso[curso.id],
+                        fecha,
+                      }),
+                    )
+                  setCamara((v) => !v)
+                }}
                 className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
               >
                 {camara ? 'Cerrar la cámara' : 'Leer de una en una con la cámara'}
@@ -251,6 +269,19 @@ export default function PasarLista({
 
             {camara ? (
               <div className="rounded-lg border border-slate-200 p-2">
+                <p className="mb-1 text-center text-xs text-slate-600">
+                  Esta lectura marca{' '}
+                  <strong className={marcaCamara === 'R' ? 'text-amber-600' : 'text-success'}>
+                    {marcaCamara === 'R' ? 'retraso (R)' : 'asistió (A)'}
+                  </strong>{' '}
+                  <button
+                    type="button"
+                    onClick={() => setMarcaCamara((m) => (m === 'R' ? 'A' : 'R'))}
+                    className="ml-1 rounded border border-border px-1.5 py-0.5 text-[11px] hover:border-primary hover:text-primary"
+                  >
+                    Cambiar a {marcaCamara === 'R' ? 'A' : 'R'}
+                  </button>
+                </p>
                 <CameraQR
                   onScan={alEscanear}
                   onClose={() => setCamara(false)}

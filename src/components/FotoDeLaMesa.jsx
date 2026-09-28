@@ -1,5 +1,11 @@
-import { useRef, useState } from 'react'
-import { marcarDesdeFoto, ponerMarca, claveEstudiante } from '../lib/asistenciaCuaderno.js'
+import { useEffect, useRef, useState } from 'react'
+import {
+  claveEstudiante,
+  marcaDeLaTanda,
+  marcarDesdeFoto,
+  ponerMarca,
+  TOLERANCIA_RETRASO,
+} from '../lib/asistenciaCuaderno.js'
 import { leerQRsDeFoto } from '../lib/leerVariosQR.js'
 import { track } from '../lib/analytics.js'
 
@@ -9,18 +15,32 @@ import { track } from '../lib/analytics.js'
  *
  * Se usa la cámara del propio celular (el `input` con `capture`), no la de la
  * página: saca la foto a resolución completa y con su enfoque, que es lo que
- * hace legibles los QR de 3 cm. La primera foto marca «asistió»; la siguiente,
- * por defecto, «retraso»: son los que dejaron la tarjeta después.
+ * hace legibles los QR de 3 cm. Qué marca cada foto lo decide
+ * `marcaDeLaTanda` con el horario: la primera del día, asistió; las siguientes,
+ * retraso si ya pasaron los 5 minutos del inicio de la clase. El maestro lo ve
+ * antes de sacarla y puede cambiarlo.
  */
-export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas }) {
+export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas, horas }) {
   const entrada = useRef(null)
   const [leyendo, setLeyendo] = useState(false)
   const [resultado, setResultado] = useState(null)
   const [error, setError] = useState('')
-  const marcaSiguiente = resultado ? 'R' : 'A'
+  // Lo que el maestro eligió a mano para la próxima foto (null = automático).
+  const [forzada, setForzada] = useState(null)
+  // El reloj avanza: lo que dice «esta foto marcará» tiene que cambiar solo al
+  // pasar los 5 minutos, sin que el maestro toque nada.
+  const [ahora, setAhora] = useState(() => new Date())
+  useEffect(() => {
+    const t = setInterval(() => setAhora(new Date()), 20000)
+    return () => clearInterval(t)
+  }, [])
   // Con todos marcados no hay nada más que leer: la asistencia se llena una vez.
   const delDia = marcas?.[curso.id]?.[fecha] ?? {}
   const completa = (curso.students ?? []).every((s) => delDia[claveEstudiante(s, curso)])
+  const automatica = (momento) =>
+    marcaDeLaTanda({ yaHayMarcas: Object.keys(delDia).length > 0, horas, fecha, ahora: momento })
+  const marcaSiguiente = forzada ?? automatica(ahora)
+  const inicio = horas?.[new Date(`${fecha}T12:00:00`).getDay()]?.inicio
 
   const alElegirFoto = async (event) => {
     const archivo = event.target.files?.[0]
@@ -28,6 +48,8 @@ export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas }
     if (!archivo || !codigos) return
     setLeyendo(true)
     setError('')
+    // Se decide al sacar la foto, con la hora de ese momento.
+    const marca = forzada ?? automatica(new Date())
     try {
       const { textos, metodo } = await leerQRsDeFoto(archivo)
       const r = marcarDesdeFoto({
@@ -37,15 +59,15 @@ export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas }
         curso,
         textos,
         codigos,
-        marca: marcaSiguiente,
+        marca,
       })
       onMarcas(r.marcas)
-      setResultado({ ...r, marca: marcaSiguiente, leidos: textos.length })
+      setResultado({ ...r, marca, leidos: textos.length })
       track('asistencia_foto', {
         leidos: textos.length,
         marcados: r.marcados.length,
         metodo,
-        marca: marcaSiguiente,
+        marca,
       })
       if (!textos.length) {
         setError(
@@ -91,10 +113,34 @@ export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas }
             📸 Foto de las credenciales en tu mesa
           </p>
           <p className="text-xs text-slate-600">
-            {resultado
-              ? 'La siguiente foto marca retraso: son los que dejaron su tarjeta después.'
+            {Object.keys(delDia).length
+              ? 'Los que dejen su tarjeta ahora:'
               : 'Que cada uno deje su credencial en tu mesa, sin taparse. Una foto de cerca y quedan todos.'}
           </p>
+          {!completa ? (
+            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-700">
+              <span>
+                Esta foto marca{' '}
+                <strong className={marcaSiguiente === 'R' ? 'text-amber-600' : 'text-success'}>
+                  {marcaSiguiente === 'R' ? 'retraso (R)' : 'asistió (A)'}
+                </strong>
+                {forzada
+                  ? ' (elegido por ti)'
+                  : !Object.keys(delDia).length
+                    ? ' · es la primera del día'
+                    : inicio
+                      ? ` · clase de las ${inicio}, retraso pasados ${TOLERANCIA_RETRASO} min`
+                      : ' · este curso no tiene hora en tu horario'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setForzada(marcaSiguiente === 'R' ? 'A' : 'R')}
+                className="rounded border border-border px-1.5 py-0.5 text-[11px] text-slate-600 hover:border-primary hover:text-primary"
+              >
+                Cambiar a {marcaSiguiente === 'R' ? 'A' : 'R'}
+              </button>
+            </p>
+          ) : null}
         </div>
         <button
           type="button"
@@ -107,7 +153,7 @@ export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas }
             : completa
               ? '✓ Lista completa'
               : resultado
-                ? 'Otra foto (llegaron tarde)'
+                ? 'Otra foto'
                 : 'Sacar la foto'}
         </button>
       </div>
