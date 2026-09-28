@@ -18,6 +18,9 @@ export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas }
   const [resultado, setResultado] = useState(null)
   const [error, setError] = useState('')
   const marcaSiguiente = resultado ? 'R' : 'A'
+  // Con todos marcados no hay nada más que leer: la asistencia se llena una vez.
+  const delDia = marcas?.[curso.id]?.[fecha] ?? {}
+  const completa = (curso.students ?? []).every((s) => delDia[claveEstudiante(s, curso)])
 
   const alElegirFoto = async (event) => {
     const archivo = event.target.files?.[0]
@@ -95,15 +98,17 @@ export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas }
         </div>
         <button
           type="button"
-          disabled={leyendo || !codigos}
+          disabled={leyendo || !codigos || completa}
           onClick={() => entrada.current?.click()}
           className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
         >
           {leyendo
             ? 'Leyendo la foto…'
-            : resultado
-              ? 'Otra foto (llegaron tarde)'
-              : 'Sacar la foto'}
+            : completa
+              ? '✓ Lista completa'
+              : resultado
+                ? 'Otra foto (llegaron tarde)'
+                : 'Sacar la foto'}
         </button>
       </div>
 
