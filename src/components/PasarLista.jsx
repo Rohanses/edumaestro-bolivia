@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import CameraQR from './CameraQR.jsx'
+import FotoDeLaMesa from './FotoDeLaMesa.jsx'
 import { useToast } from './ui/Toast.jsx'
 import {
   MARCAS,
@@ -209,13 +210,21 @@ export default function PasarLista({
               </p>
             ) : null}
 
+            <FotoDeLaMesa
+              curso={curso}
+              fecha={fecha}
+              codigos={codigos}
+              marcas={marcas}
+              onMarcas={onMarcas}
+            />
+
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setCamara((v) => !v)}
-                className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+                className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
               >
-                {camara ? 'Cerrar la cámara' : 'Leer credenciales con la cámara'}
+                {camara ? 'Cerrar la cámara' : 'Leer de una en una con la cámara'}
               </button>
               <button
                 type="button"
@@ -231,7 +240,11 @@ export default function PasarLista({
 
             {camara ? (
               <div className="rounded-lg border border-slate-200 p-2">
-                <CameraQR onScan={alEscanear} onClose={() => setCamara(false)} />
+                <CameraQR
+                  onScan={alEscanear}
+                  onClose={() => setCamara(false)}
+                  repetirTras={Infinity}
+                />
                 {ultimo ? (
                   <p className="mt-1 text-center text-xs text-success">Último: {ultimo}</p>
                 ) : null}
