@@ -151,3 +151,38 @@ export function claseAhora({ grupos = [], diasPorCurso = {}, horasPorCurso = {},
   const ultima = conHora.at(-1)
   return { grupo: ultima.grupo, bloque: ultima.bloque, estado: 'terminada' }
 }
+
+/**
+ * La asistencia de una foto de la mesa: los que dejaron su credencial.
+ *
+ * Sólo se marca a quien no tiene nada puesto ese día: si el maestro ya le puso
+ * una licencia a mano, la foto no la pisa. Con `marca: 'R'` sirve para la
+ * segunda foto, la de los que llegaron tarde.
+ * @returns { marcas, marcados, yaEstaban, ajenos, faltan }
+ */
+export function marcarDesdeFoto({ marcas, cursoId, fecha, curso, textos = [], codigos = {}, marca = 'A' }) {
+  let salida = marcas
+  const marcados = []
+  const yaEstaban = []
+  let ajenos = 0
+  const vistos = new Set()
+  for (const texto of textos) {
+    let clave
+    try {
+      clave = leerQR(texto, codigos)
+    } catch {
+      ajenos += 1
+      continue
+    }
+    if (vistos.has(clave)) continue
+    vistos.add(clave)
+    const estudiante = (curso?.students ?? []).find((s) => claveEstudiante(s, curso) === clave)
+    if (salida?.[cursoId]?.[fecha]?.[clave]) yaEstaban.push(estudiante?.name ?? clave)
+    else {
+      salida = ponerMarca(salida, { cursoId, fecha, clave, marca })
+      marcados.push(estudiante?.name ?? clave)
+    }
+  }
+  const faltan = (curso?.students ?? []).filter((s) => !salida?.[cursoId]?.[fecha]?.[claveEstudiante(s, curso)])
+  return { marcas: salida, marcados, yaEstaban, ajenos, faltan }
+}
