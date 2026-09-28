@@ -311,13 +311,18 @@ export default function PasarLista({
                 return (
                   <div
                     key={clave}
-                    className={`flex items-center gap-2 border-b border-slate-100 px-2 py-1.5 text-sm last:border-0 ${
+                    className={`flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-slate-100 px-2 py-1.5 text-sm last:border-0 ${
                       puesta ? 'bg-slate-50' : ''
                     }`}
                   >
                     <span className="w-6 shrink-0 text-xs text-slate-400">{i + 1}</span>
-                    <span className="min-w-0 flex-1 truncate">{estudiante.name}</span>
-                    <div className="flex shrink-0 gap-1">
+                    {/* El nombre entero: en el celular la fila cortaba en «APAZA
+                        MAMAN…» y no se sabía a quién se marcaba. Ahí va en su propia
+                        línea y los botones, grandes, debajo; en pantalla ancha, al lado. */}
+                    <span className="min-w-0 flex-1 basis-[calc(100%-2rem)] break-words leading-snug sm:basis-0">
+                      {estudiante.name}
+                    </span>
+                    <div className="grid w-full grid-cols-4 gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0">
                       {MARCAS.map((m) => (
                         <button
                           key={m.clave}
@@ -325,7 +330,7 @@ export default function PasarLista({
                           aria-pressed={puesta === m.clave}
                           title={m.nombre}
                           onClick={() => marcar(estudiante, m.clave)}
-                          className={`h-7 w-7 rounded-md border text-xs font-bold ${
+                          className={`h-8 rounded-md border text-sm font-bold sm:h-7 sm:w-7 sm:text-xs ${
                             puesta === m.clave
                               ? 'border-primary bg-primary text-white'
                               : 'border-slate-300 text-slate-500 hover:border-primary hover:text-primary'

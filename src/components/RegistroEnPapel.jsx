@@ -45,7 +45,7 @@ function moverFoco(event) {
   // texto («35 40»); sólo saltan de casilla con la casilla vacía.
   if (
     (event.key === 'ArrowRight' || event.key === 'ArrowLeft') &&
-    tabla === 'notas' &&
+    tabla !== 'asistencia' &&
     event.currentTarget.value
   )
     return
@@ -80,6 +80,8 @@ export default function RegistroEnPapel({
   const [periodoElegido, setPeriodoElegido] = useState('')
   const periodo = conFechas.find((p) => p.id === periodoElegido) ?? enCurso
   const [vista, setVista] = useState('asistencia')
+  // En el celular se ve una columna a la vez; la planilla entera, a pedido.
+  const [verPlanilla, setVerPlanilla] = useState(false)
 
   if (!curso) return null
   // Sólo las clases que ya pasaron: el papel no tiene nada de las que vienen.
@@ -221,11 +223,17 @@ export default function RegistroEnPapel({
       </div>
 
       {vista === 'asistencia' ? (
-        <p className="mt-2 text-xs text-slate-500">
-          Escribe <strong>A</strong>, <strong>F</strong>, <strong>R</strong> o <strong>L</strong>:
-          al escribir baja solo al siguiente, como copiando la columna del papel. «Todos A» marca
-          presentes a los que no tienen nada, y corriges sólo las faltas.
-        </p>
+        <>
+          <p className={`mt-2 text-xs text-slate-500 ${verPlanilla ? '' : 'hidden sm:block'}`}>
+            Escribe <strong>A</strong>, <strong>F</strong>, <strong>R</strong> o <strong>L</strong>:
+            al escribir baja solo al siguiente, como copiando la columna del papel. «Todos A» marca
+            presentes a los que no tienen nada, y corriges sólo las faltas.
+          </p>
+          <p className={`mt-2 text-xs text-slate-500 sm:hidden ${verPlanilla ? 'hidden' : ''}`}>
+            Elige la clase con las flechas, toca «Todos A» y corrige sólo a los que faltaron o
+            llegaron tarde.
+          </p>
+        </>
       ) : (
         <p className="mt-2 text-xs text-slate-500">
           Una nota o varias en la misma casilla, separadas por espacio (<strong>35 40 38</strong>):
@@ -240,154 +248,196 @@ export default function RegistroEnPapel({
           {curso.label}.
         </p>
       ) : (
-        <div className="mt-3 max-h-[62dvh] overflow-auto rounded-xl border border-border">
-          <table className="w-max border-collapse text-xs">
-            <thead className="sticky top-0 z-10 bg-surface">
-              <tr>
-                <th className="sticky left-0 z-20 w-7 bg-surface px-2 py-1 text-left">N°</th>
-                <th className="sticky left-7 z-20 min-w-36 bg-surface sm:min-w-48 px-2 py-1 text-left">
-                  Apellidos y nombres
-                </th>
-                {vista === 'asistencia' ? (
-                  <>
-                    {fechas.map((f) => (
-                      <th key={f} className="border-l border-border px-0.5 py-1 font-medium">
-                        <div>{ddmm(f)}</div>
-                        <button
-                          type="button"
-                          title="Marca A a los que no tienen nada ese día"
-                          onClick={() =>
-                            onMarcas(completarDia(marcas, { cursoId: curso.id, fecha: f, curso }))
-                          }
-                          className="mt-0.5 rounded bg-success/10 px-1 text-[10px] font-semibold text-success hover:bg-success/20"
-                        >
-                          todos A
-                        </button>
-                      </th>
-                    ))}
-                    {['A', 'F', 'R', 'L'].map((x) => (
-                      <th key={x} className="border-l border-border px-1.5">
-                        {x}
-                      </th>
-                    ))}
-                    <th
-                      className="border-l border-border px-1.5"
-                      title="Asistencia sobre 10 (L no descuenta · 3 R = 1 F)"
-                    >
-                      /10
-                    </th>
-                  </>
-                ) : (
-                  <>
-                    <th
-                      className="border-l border-border px-1.5"
-                      title={COLUMNAS_FIJAS_SER[0].texto}
-                    >
-                      Asist.
-                    </th>
-                    {columnas.map((c, i) =>
-                      c.prom ? (
-                        <th key={`p${i}`} className="border-l border-border bg-primary/10 px-1.5">
-                          {c.prom === 'ser'
-                            ? 'SER /10'
-                            : c.prom === 'saber'
-                              ? 'SABER /45'
-                              : 'HACER /40'}
+        <>
+          {!verPlanilla ? (
+            <div className="sm:hidden">
+              <PorColumna
+                vista={vista}
+                curso={curso}
+                fechas={fechas}
+                marcasCurso={marcasCurso}
+                editables={editables}
+                delPeriodo={delPeriodo}
+                onMarca={(fecha, clave, marca) =>
+                  onMarcas(ponerMarca(marcas, { cursoId: curso.id, fecha, clave, marca }))
+                }
+                onTodosA={(fecha) =>
+                  onMarcas(completarDia(marcas, { cursoId: curso.id, fecha, curso }))
+                }
+                onEscribir={(clave, campo, texto) =>
+                  onCasillas(
+                    ponerCasilla(casillas, {
+                      cursoId: curso.id,
+                      periodoId: periodo.id,
+                      clave,
+                      campo,
+                      texto,
+                    }),
+                  )
+                }
+              />
+            </div>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setVerPlanilla((v) => !v)}
+            className="mt-2 text-xs font-medium text-primary underline sm:hidden"
+          >
+            {verPlanilla
+              ? 'Volver a una columna a la vez'
+              : 'Ver toda la planilla (promedios y nota)'}
+          </button>
+          <div
+            className={`${verPlanilla ? '' : 'hidden sm:block'} mt-3 max-h-[62dvh] overflow-auto rounded-xl border border-border`}
+          >
+            <table className="w-max border-collapse text-xs">
+              <thead className="sticky top-0 z-10 bg-surface">
+                <tr>
+                  <th className="sticky left-0 z-20 w-7 bg-surface px-2 py-1 text-left">N°</th>
+                  <th className="sticky left-7 z-20 min-w-36 bg-surface sm:min-w-48 px-2 py-1 text-left">
+                    Apellidos y nombres
+                  </th>
+                  {vista === 'asistencia' ? (
+                    <>
+                      {fechas.map((f) => (
+                        <th key={f} className="border-l border-border px-0.5 py-1 font-medium">
+                          <div>{ddmm(f)}</div>
+                          <button
+                            type="button"
+                            title="Marca A a los que no tienen nada ese día"
+                            onClick={() =>
+                              onMarcas(completarDia(marcas, { cursoId: curso.id, fecha: f, curso }))
+                            }
+                            className="mt-0.5 rounded bg-success/10 px-1 text-[10px] font-semibold text-success hover:bg-success/20"
+                          >
+                            todos A
+                          </button>
                         </th>
-                      ) : (
-                        <th
-                          key={c.campo}
-                          title={c.ayuda || undefined}
-                          className="border-l border-border px-1 font-medium"
-                        >
-                          {c.rotulo}
-                          {c.ayuda ? <span className="text-primary"> •</span> : null}
+                      ))}
+                      {['A', 'F', 'R', 'L'].map((x) => (
+                        <th key={x} className="border-l border-border px-1.5">
+                          {x}
                         </th>
-                      ),
-                    )}
-                    <th className="border-l border-border bg-primary/10 px-1.5">NOTA</th>
-                    <th className="border-l border-border px-1.5">Val.</th>
-                  </>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {curso.students.map((s, fila) => {
-                const clave = claveEstudiante(s, curso)
-                const asist = asistenciaDe(clave)
-                return (
-                  <tr key={clave} className="odd:bg-card even:bg-surface">
-                    <td className="sticky left-0 z-[2] w-7 bg-inherit px-2 text-slate-500">
-                      {fila + 1}
-                    </td>
-                    <td className="sticky left-7 z-[2] bg-inherit px-2 py-0.5 whitespace-nowrap">
-                      {s.name}
-                    </td>
-                    {vista === 'asistencia' ? (
-                      <>
-                        {fechas.map((f, col) => {
-                          const m = marcasCurso?.[f]?.[clave] ?? ''
-                          return (
-                            <td key={f} className="border-l border-border p-0 text-center">
-                              <input
-                                aria-label={`${s.name}, ${ddmm(f)}`}
-                                data-tabla="asistencia"
-                                data-fila={fila}
-                                data-col={col}
-                                value={m}
-                                onChange={(event) =>
-                                  escribirMarca(f, clave, event.target.value, fila, col)
-                                }
-                                onKeyDown={moverFoco}
-                                onFocus={(event) => event.target.select()}
-                                className={`h-6 w-7 bg-transparent text-center font-semibold uppercase outline-none focus:bg-primary/10 ${
-                                  m === 'F'
-                                    ? 'text-danger'
-                                    : m === 'R'
-                                      ? 'text-amber-600'
-                                      : m === 'L'
-                                        ? 'text-slate-500'
-                                        : 'text-success'
-                                }`}
-                              />
+                      ))}
+                      <th
+                        className="border-l border-border px-1.5"
+                        title="Asistencia sobre 10 (L no descuenta · 3 R = 1 F)"
+                      >
+                        /10
+                      </th>
+                    </>
+                  ) : (
+                    <>
+                      <th
+                        className="border-l border-border px-1.5"
+                        title={COLUMNAS_FIJAS_SER[0].texto}
+                      >
+                        Asist.
+                      </th>
+                      {columnas.map((c, i) =>
+                        c.prom ? (
+                          <th key={`p${i}`} className="border-l border-border bg-primary/10 px-1.5">
+                            {c.prom === 'ser'
+                              ? 'SER /10'
+                              : c.prom === 'saber'
+                                ? 'SABER /45'
+                                : 'HACER /40'}
+                          </th>
+                        ) : (
+                          <th
+                            key={c.campo}
+                            title={c.ayuda || undefined}
+                            className="border-l border-border px-1 font-medium"
+                          >
+                            {c.rotulo}
+                            {c.ayuda ? <span className="text-primary"> •</span> : null}
+                          </th>
+                        ),
+                      )}
+                      <th className="border-l border-border bg-primary/10 px-1.5">NOTA</th>
+                      <th className="border-l border-border px-1.5">Val.</th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {curso.students.map((s, fila) => {
+                  const clave = claveEstudiante(s, curso)
+                  const asist = asistenciaDe(clave)
+                  return (
+                    <tr key={clave} className="odd:bg-card even:bg-surface">
+                      <td className="sticky left-0 z-[2] w-7 bg-inherit px-2 text-slate-500">
+                        {fila + 1}
+                      </td>
+                      <td className="sticky left-7 z-[2] bg-inherit px-2 py-0.5 whitespace-nowrap">
+                        {s.name}
+                      </td>
+                      {vista === 'asistencia' ? (
+                        <>
+                          {fechas.map((f, col) => {
+                            const m = marcasCurso?.[f]?.[clave] ?? ''
+                            return (
+                              <td key={f} className="border-l border-border p-0 text-center">
+                                <input
+                                  aria-label={`${s.name}, ${ddmm(f)}`}
+                                  data-tabla="asistencia"
+                                  data-fila={fila}
+                                  data-col={col}
+                                  value={m}
+                                  onChange={(event) =>
+                                    escribirMarca(f, clave, event.target.value, fila, col)
+                                  }
+                                  onKeyDown={moverFoco}
+                                  onFocus={(event) => event.target.select()}
+                                  className={`h-6 w-7 bg-transparent text-center font-semibold uppercase outline-none focus:bg-primary/10 ${
+                                    m === 'F'
+                                      ? 'text-danger'
+                                      : m === 'R'
+                                        ? 'text-amber-600'
+                                        : m === 'L'
+                                          ? 'text-slate-500'
+                                          : 'text-success'
+                                  }`}
+                                />
+                              </td>
+                            )
+                          })}
+                          {['A', 'F', 'R', 'L'].map((x) => (
+                            <td key={x} className="border-l border-border px-1.5 text-center">
+                              {asist[x] || ''}
                             </td>
-                          )
-                        })}
-                        {['A', 'F', 'R', 'L'].map((x) => (
-                          <td key={x} className="border-l border-border px-1.5 text-center">
-                            {asist[x] || ''}
+                          ))}
+                          <td className="border-l border-border px-1.5 text-center font-semibold">
+                            {asist.nota ?? ''}
                           </td>
-                        ))}
-                        <td className="border-l border-border px-1.5 text-center font-semibold">
-                          {asist.nota ?? ''}
-                        </td>
-                      </>
-                    ) : (
-                      <FilaNotas
-                        columnas={columnas}
-                        editables={editables}
-                        fila={fila}
-                        suyas={delPeriodo[clave] ?? {}}
-                        asistencia={asist.nota}
-                        onEscribir={(campo, texto) =>
-                          onCasillas(
-                            ponerCasilla(casillas, {
-                              cursoId: curso.id,
-                              periodoId: periodo.id,
-                              clave,
-                              campo,
-                              texto,
-                            }),
-                          )
-                        }
-                      />
-                    )}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                        </>
+                      ) : (
+                        <FilaNotas
+                          columnas={columnas}
+                          editables={editables}
+                          fila={fila}
+                          suyas={delPeriodo[clave] ?? {}}
+                          asistencia={asist.nota}
+                          onEscribir={(campo, texto) =>
+                            onCasillas(
+                              ponerCasilla(casillas, {
+                                cursoId: curso.id,
+                                periodoId: periodo.id,
+                                clave,
+                                campo,
+                                texto,
+                              }),
+                            )
+                          }
+                        />
+                      )}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
       {vista === 'notas' && errores.length ? (
         <div
@@ -458,5 +508,157 @@ function FilaNotas({ columnas, editables, fila, suyas, asistencia, onEscribir })
       </td>
       <td className="border-l border-border px-1.5 text-center">{valoracionCualitativa(r.nota)}</td>
     </>
+  )
+}
+
+const MARCAS_BOTON = [
+  ['A', 'Asistió', 'border-success bg-success text-white'],
+  ['R', 'Retraso', 'border-amber-500 bg-amber-500 text-white'],
+  ['L', 'Licencia', 'border-slate-500 bg-slate-500 text-white'],
+  ['F', 'Falta', 'border-danger bg-danger text-white'],
+]
+
+/**
+ * Una columna a la vez, para el celular: una fecha (o una casilla de nota) y la
+ * lista con los nombres COMPLETOS. En una pantalla de celular la planilla
+ * entera dejaba ver la columna de nombres y apenas un pedazo de las casillas
+ * (el usuario, 28-09-2026: «no podía ver nombres de forma amable»).
+ */
+function PorColumna({
+  vista,
+  curso,
+  fechas,
+  marcasCurso,
+  editables,
+  delPeriodo,
+  onMarca,
+  onTodosA,
+  onEscribir,
+}) {
+  const [iFecha, setIFecha] = useState(Math.max(0, fechas.length - 1))
+  const [iCampo, setICampo] = useState(0)
+  const esAsistencia = vista === 'asistencia'
+  const total = esAsistencia ? fechas.length : editables.length
+  const i = Math.min(esAsistencia ? iFecha : iCampo, Math.max(0, total - 1))
+  const mover = (d) => {
+    const nuevo = Math.min(total - 1, Math.max(0, i + d))
+    if (esAsistencia) setIFecha(nuevo)
+    else setICampo(nuevo)
+  }
+  const fecha = fechas[i]
+  const campo = editables[i]
+  const flecha =
+    'grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-lg text-slate-600 disabled:opacity-30'
+
+  return (
+    <div className="mt-3 space-y-2">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Anterior"
+          disabled={i <= 0}
+          onClick={() => mover(-1)}
+          className={flecha}
+        >
+          ‹
+        </button>
+        <select
+          aria-label={esAsistencia ? 'Fecha' : 'Casilla'}
+          value={i}
+          onChange={(e) => (esAsistencia ? setIFecha : setICampo)(Number(e.target.value))}
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-card px-2 py-2 text-sm font-semibold"
+        >
+          {esAsistencia
+            ? fechas.map((f, k) => (
+                <option key={f} value={k}>
+                  Clase del {ddmm(f)}
+                </option>
+              ))
+            : editables.map((c, k) => (
+                <option key={c.campo} value={k}>
+                  {c.rotulo} (sobre {topeDe(c.campo)})
+                </option>
+              ))}
+        </select>
+        <button
+          type="button"
+          aria-label="Siguiente"
+          disabled={i >= total - 1}
+          onClick={() => mover(1)}
+          className={flecha}
+        >
+          ›
+        </button>
+      </div>
+      {esAsistencia ? (
+        <button
+          type="button"
+          onClick={() => onTodosA(fecha)}
+          className="w-full rounded-lg border border-success/50 bg-success/10 px-3 py-2 text-sm font-semibold text-success"
+        >
+          Todos A en esta clase (a los que no tienen nada)
+        </button>
+      ) : campo?.ayuda ? (
+        <p className="rounded-lg bg-surface px-2 py-1 text-xs text-slate-600">{campo.ayuda}</p>
+      ) : null}
+
+      <ul className="divide-y divide-border rounded-xl border border-border">
+        {curso.students.map((s, fila) => {
+          const clave = claveEstudiante(s, curso)
+          if (esAsistencia) {
+            const m = marcasCurso?.[fecha]?.[clave] ?? ''
+            return (
+              <li key={clave} className="px-3 py-2">
+                <p className="text-sm leading-snug text-slate-800">
+                  <span className="mr-1.5 text-xs text-slate-400">{fila + 1}</span>
+                  {s.name}
+                </p>
+                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                  {MARCAS_BOTON.map(([letra, nombre, activo]) => (
+                    <button
+                      key={letra}
+                      type="button"
+                      aria-pressed={m === letra}
+                      aria-label={`${s.name}: ${nombre}`}
+                      onClick={() => onMarca(fecha, clave, m === letra ? '' : letra)}
+                      className={`rounded-lg border py-1.5 text-sm font-bold ${
+                        m === letra ? activo : 'border-border bg-card text-slate-500'
+                      }`}
+                    >
+                      {letra}
+                    </button>
+                  ))}
+                </div>
+              </li>
+            )
+          }
+          const texto = delPeriodo?.[clave]?.[campo.campo] ?? ''
+          const problema = texto ? problemaDeCasilla(texto, campo.campo) : ''
+          return (
+            <li key={clave} className="flex items-center gap-2 px-3 py-2">
+              <p className="min-w-0 flex-1 text-sm leading-snug text-slate-800">
+                <span className="mr-1.5 text-xs text-slate-400">{fila + 1}</span>
+                {s.name}
+                {problema ? <span className="block text-xs text-danger">{problema}</span> : null}
+              </p>
+              <input
+                aria-label={`${s.name}: ${campo.rotulo}`}
+                inputMode="decimal"
+                enterKeyHint="next"
+                value={texto}
+                data-tabla="columna"
+                data-fila={fila}
+                data-col={0}
+                onChange={(e) => onEscribir(clave, campo.campo, e.target.value)}
+                onKeyDown={moverFoco}
+                className={`w-20 shrink-0 rounded-lg border px-2 py-1.5 text-center text-sm ${
+                  problema ? 'border-danger text-danger' : 'border-slate-300'
+                }`}
+              />
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
