@@ -54,7 +54,7 @@ import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
-import { EVENTO_FALTA_ARMAR, pdcSinArmar } from '../lib/editorPlan.js'
+import { EVENTO_FALTA_ARMAR, areasSinPlan, pdcSinArmar } from '../lib/editorPlan.js'
 import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
 import { useNeeDelCuaderno } from '../hooks/useNeeDelCuaderno.js'
 
@@ -824,9 +824,22 @@ export default function NuevoPDC() {
     // cobro: encadenar dos modales seguidos hace que el segundo se conteste sin
     // leerlo, y el segundo es justo el que habla de dinero.
     const sinSecuencia = pdc.areas.some((a) => a.semanas.some((s) => !s.secuencia))
+    // Una materia entera sin temas sale EN BLANCO. Sólo se bloquea cuando lo
+    // están todas (Lengua Originaria se deja vacía a propósito), así que en los
+    // PDC de varias materias se escapaba sin aviso: el 12 % de sus materias
+    // desde el 13-09-2026 (medido el 28-09).
+    const vacias = areasSinPlan(pdc.areas)
+    const avisos = [
+      vacias.length
+        ? `${vacias.join(', ')} ${vacias.length === 1 ? 'va' : 'van'} sin temas: ${vacias.length === 1 ? 'saldrá' : 'saldrán'} en blanco. Si no fue a propósito, cancela, elige sus temas y pulsa «Armar mi plan».`
+        : '',
+      sinSecuencia ? 'Algunas semanas no tienen secuencia elegida.' : '',
+    ].filter(Boolean)
+    if (vacias.length)
+      track('descarga_con_materia_vacia', { materias: vacias.length, nivel: datos.nivel })
     const ok = await confirmarAntesDeGastar({
       accion: 'descargar',
-      avisoExtra: sinSecuencia ? 'Algunas semanas no tienen secuencia elegida.' : '',
+      avisoExtra: avisos.join(' '),
     })
     if (!ok) {
       track('cobro_cancelado', {
