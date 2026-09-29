@@ -5,8 +5,9 @@ import { areasDelPlan } from './areasDelPlan.js'
  *
  * POR QUÉ. Nada impedía elegir en el PDC 2 un tema que ya se desarrolló en el
  * PDC 1, y el maestro se confundía o repetía un tema ya trabajado (pedido del
- * usuario, 2026-09-13). Ahora esos temas se muestran bloqueados y nunca se
- * proponen.
+ * usuario, 2026-09-13). Esos temas nunca se PROPONEN solos. Primero salían
+ * bloqueados; desde el 28-09-2026 se marcan y, al elegirlos, se pregunta si se
+ * quiere volver a usarlos: bloquearlos perjudicaba (hay temas que se retoman).
  *
  * QUÉ CUENTA COMO «OTRO PDC»: de la misma gestión, nivel, área y grado, en
  * cualquier trimestre. El paralelo sólo separa si los dos PDC lo traen escrito
