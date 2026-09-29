@@ -6,6 +6,8 @@ import {
   ponerCasilla,
   problemaDeCasilla,
   valorDeCasilla,
+  autoevaluacionDesdeFicha,
+  tablaFicha,
 } from './registroEnPapel.js'
 
 describe('pasar el registro de papel: las casillas', () => {
@@ -88,5 +90,23 @@ describe('el registro oficial con lo del papel', () => {
     const r = combinarCasillas({ auto: null, manual: { 'saber:0': '40', 'saber:1': '99' } })
     expect(r.saber).toEqual({ 0: 40 })
     expect(r.promedio.saber).toBe(40)
+  })
+})
+
+describe('la autoevaluación desde la ficha del estudiante', () => {
+  it('2 por «Siempre» y 1 por «A veces», de 12 a 5 puntos', () => {
+    expect(autoevaluacionDesdeFicha(12)).toBe(5)
+    expect(autoevaluacionDesdeFicha(11)).toBe(5)
+    expect(autoevaluacionDesdeFicha(9)).toBe(4)
+    expect(autoevaluacionDesdeFicha(6)).toBe(3)
+    expect(autoevaluacionDesdeFicha(0)).toBe(0)
+    expect(autoevaluacionDesdeFicha(40)).toBe(5)
+  })
+
+  it('la tabla para el maestro cubre de 0 a 12 sin huecos', () => {
+    const tabla = tablaFicha()
+    expect(tabla[0]).toEqual({ nota: 5, desde: 11, hasta: 12 })
+    expect(tabla.at(-1)).toEqual({ nota: 0, desde: 0, hasta: 1 })
+    expect(tabla.reduce((t, x) => t + x.hasta - x.desde + 1, 0)).toBe(13)
   })
 })

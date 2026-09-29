@@ -8,8 +8,10 @@ import {
   valoracionCualitativa,
 } from '../lib/cuadernoPDC.js'
 import {
+  PUNTOS_FICHA,
   combinarCasillas,
   cuantasCasillas,
+  tablaFicha,
   ponerCasilla,
   problemaDeCasilla,
   topeDe,
@@ -73,6 +75,7 @@ export default function RegistroEnPapel({
   onMarcas,
   casillas = {},
   onCasillas,
+  vistaInicial = 'asistencia',
 }) {
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
   const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
@@ -84,7 +87,7 @@ export default function RegistroEnPapel({
     conFechas[0]
   const [periodoElegido, setPeriodoElegido] = useState('')
   const periodo = conFechas.find((p) => p.id === periodoElegido) ?? enCurso
-  const [vista, setVista] = useState('asistencia')
+  const [vista, setVista] = useState(vistaInicial)
   // En el celular se ve una columna a la vez; la planilla entera, a pedido.
   const [verPlanilla, setVerPlanilla] = useState(false)
 
@@ -209,7 +212,8 @@ export default function RegistroEnPapel({
         <div role="tablist" className="ml-auto flex rounded-lg border border-border p-0.5">
           {[
             ['asistencia', 'Asistencia'],
-            ['notas', 'Notas por casilla'],
+            ['notas', 'Notas'],
+            ['auto', 'Autoevaluación'],
           ].map(([id, nombre]) => (
             <button
               key={id}
@@ -239,7 +243,7 @@ export default function RegistroEnPapel({
             llegaron tarde.
           </p>
         </>
-      ) : (
+      ) : vista === 'auto' ? null : (
         <p className="mt-2 text-xs text-slate-500">
           Una nota o varias en la misma casilla, separadas por espacio (<strong>35 40 38</strong>):
           se promedian solas. Ser y Participación sobre 10, Saber sobre 45, Hacer sobre 40,
@@ -247,12 +251,29 @@ export default function RegistroEnPapel({
         </p>
       )}
 
-      {vista === 'notas' && evaluacionCualitativa(curso) ? (
+      {vista !== 'asistencia' && evaluacionCualitativa(curso) ? (
         <p className="mt-6 rounded-lg bg-surface p-3 text-center text-sm text-slate-600">
           En Educación Inicial la evaluación es <strong>cualitativa</strong>: no lleva notas. El
           registro de {curso.label} sale con columnas para escribir sus logros, lo que está en
           proceso y los apoyos.
         </p>
+      ) : vista === 'auto' && periodo ? (
+        <Autoevaluacion
+          curso={curso}
+          periodo={periodo}
+          delPeriodo={delPeriodo}
+          onEscribir={(clave, texto) =>
+            onCasillas(
+              ponerCasilla(casillas, {
+                cursoId: curso.id,
+                periodoId: periodo.id,
+                clave,
+                campo: 'auto',
+                texto,
+              }),
+            )
+          }
+        />
       ) : !periodo || (vista === 'asistencia' && !fechas.length) ? (
         <p className="mt-6 text-center text-sm text-slate-500">
           Este trimestre todavía no tiene clases pasadas con los días que elegiste para{' '}
@@ -666,6 +687,72 @@ function PorColumna({
                   problema ? 'border-danger text-danger' : 'border-slate-300'
                 }`}
               />
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+/**
+ * La autoevaluación del trimestre: 5 puntos, de Ser y Decidir, que pone el
+ * propio estudiante (RM 0001/2026, Art. 29). Antes sólo se podía escribir en
+ * una casilla de la planilla; aquí, un toque por estudiante, y la tabla para
+ * pasar la ficha de «Materiales» a los 5 puntos. Va a la misma casilla que la
+ * planilla, así que sale en el registro oficial, el Excel y la nota del
+ * trimestre.
+ */
+function Autoevaluacion({ curso, periodo, delPeriodo, onEscribir }) {
+  const tabla = tablaFicha()
+  const puestas = curso.students.filter((s) => delPeriodo?.[claveEstudiante(s, curso)]?.auto).length
+  return (
+    <div className="mt-3 space-y-2">
+      <div className="rounded-lg bg-surface p-2 text-xs text-slate-600">
+        <p>
+          Toca los puntos que se dio cada estudiante (sobre 5) en el {periodo.label.toLowerCase()}.
+          Con la ficha de «Materiales del PDC»: suma <strong>2 por cada «Siempre»</strong> y{' '}
+          <strong>1 por cada «A veces»</strong> (de 0 a {PUNTOS_FICHA}).
+        </p>
+        <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-medium text-slate-700">
+          {tabla.map((t) => (
+            <span key={t.nota}>
+              {t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`} → {t.nota}
+            </span>
+          ))}
+        </p>
+      </div>
+      <p className="text-xs text-slate-500">
+        {puestas} de {curso.students.length} con autoevaluación.
+      </p>
+      <ul className="divide-y divide-border rounded-xl border border-border">
+        {curso.students.map((s, fila) => {
+          const clave = claveEstudiante(s, curso)
+          const actual = String(delPeriodo?.[clave]?.auto ?? '').trim()
+          return (
+            <li key={clave} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-2">
+              <p className="min-w-0 flex-1 basis-[calc(100%-2rem)] text-sm leading-snug text-slate-800 sm:basis-0">
+                <span className="mr-1.5 text-xs text-slate-400">{fila + 1}</span>
+                {s.name}
+              </p>
+              <div className="grid w-full grid-cols-6 gap-1 sm:flex sm:w-auto">
+                {[0, 1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={actual === String(n)}
+                    aria-label={`${s.name}: ${n} de 5`}
+                    onClick={() => onEscribir(clave, actual === String(n) ? '' : String(n))}
+                    className={`h-9 rounded-lg border text-sm font-bold sm:w-9 ${
+                      actual === String(n)
+                        ? 'border-primary bg-primary text-white'
+                        : 'border-border bg-card text-slate-500'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
             </li>
           )
         })}
