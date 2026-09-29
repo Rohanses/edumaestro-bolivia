@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import { claveEstudiante, completarDia, esMarca, ponerMarca } from '../lib/asistenciaCuaderno.js'
-import { COLUMNAS_FIJAS_SER, puntajeAsistencia, valoracionCualitativa } from '../lib/cuadernoPDC.js'
+import {
+  COLUMNAS_FIJAS_SER,
+  evaluacionCualitativa,
+  puntajeAsistencia,
+  valoracionCualitativa,
+} from '../lib/cuadernoPDC.js'
 import {
   combinarCasillas,
   cuantasCasillas,
@@ -242,7 +247,13 @@ export default function RegistroEnPapel({
         </p>
       )}
 
-      {!periodo || (vista === 'asistencia' && !fechas.length) ? (
+      {vista === 'notas' && evaluacionCualitativa(curso) ? (
+        <p className="mt-6 rounded-lg bg-surface p-3 text-center text-sm text-slate-600">
+          En Educación Inicial la evaluación es <strong>cualitativa</strong>: no lleva notas. El
+          registro de {curso.label} sale con columnas para escribir sus logros, lo que está en
+          proceso y los apoyos.
+        </p>
+      ) : !periodo || (vista === 'asistencia' && !fechas.length) ? (
         <p className="mt-6 text-center text-sm text-slate-500">
           Este trimestre todavía no tiene clases pasadas con los días que elegiste para{' '}
           {curso.label}.

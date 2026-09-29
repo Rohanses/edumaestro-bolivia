@@ -36,6 +36,14 @@ export const ESCALA_CUALITATIVA = [
   { sigla: 'DP', nombre: 'Desarrollo pleno', desde: 85, hasta: 100 },
 ]
 
+/**
+ * ¿Este curso se evalúa SIN puntaje? En Educación Inicial la evaluación es sólo
+ * cualitativa (Reglamento de Evaluación; Libreta Escolar Electrónica). El PDC de
+ * Inicial ya lo respetaba; el cuaderno le armaba el registro de Primaria, con
+ * Ser 10 · Saber 45 · Hacer 40 (análisis de evaluación, 28-09-2026).
+ */
+export const evaluacionCualitativa = (curso) => /inicial/i.test(String(curso?.level ?? ''))
+
 export const valoracionCualitativa = (nota) => {
   if (nota === null || nota === undefined || nota === '' || Number.isNaN(Number(nota))) return ''
   const n = Math.round(Number(nota))

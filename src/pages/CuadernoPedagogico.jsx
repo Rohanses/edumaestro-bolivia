@@ -22,6 +22,7 @@ import {
   COLUMNAS_FIJAS_SER,
   EXPLICACION_CALIFICACION,
   PESOS,
+  evaluacionCualitativa,
   areaDelPDC,
   areasEnPDCs,
   coincidenciaArea,
@@ -648,7 +649,10 @@ function disenoEvaluacion(plan, minimos = null) {
     const items = cols[clave].map((item) => ({ ...item, col: c++ }));
     return { clave, nombre, peso, items, prom: c++ };
   });
-  return { dePDC: cols.dePDC, dims, auto: c, nota: c + 1, valor: c + 2, extra: c + 3, situacion: c + 4, total: c + 5 };
+  // «Recuperación» reemplazó a «P. EXTRA» (análisis de evaluación, 28-09-2026): la
+  // RM 0001/2026 (Art. 50) pide actividades de recuperación y reforzamiento, no
+  // sumar puntos. La nota recuperada REEMPLAZA a la del trimestre; no se suma.
+  return { dePDC: cols.dePDC, dims, auto: c, nota: c + 1, recuperacion: c + 2, final: c + 3, valor: c + 4, situacion: c + 5, total: c + 6 };
 }
 
 function addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas) {
@@ -671,6 +675,24 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
 
   selectedGroups.forEach((group, g) => {
     const d = disenos[g];
+    // Inicial: sin puntaje (ver evaluacionCualitativa). Tres columnas para
+    // escribir, como la Libreta de Inicial; sin fórmulas ni centralizador.
+    if (evaluacionCualitativa(group)) {
+      titleRows.push(rows.length);
+      rows.push([`${group.label} | ${pending(config.area)} | EVALUACIÓN CUALITATIVA (Inicial, sin puntaje)`, ...Array(NCOL - 1).fill("")]);
+      const head = vacia();
+      head[0] = "N°"; head[1] = "RUDE"; head[2] = "APELLIDOS Y NOMBRES";
+      head[3] = "LOGROS (lo que ya hace)"; head[4] = "EN PROCESO (lo que aún necesita)"; head[5] = "APOYOS Y RECOMENDACIONES";
+      headerRows.push(rows.length);
+      rows.push(head);
+      notas[group.id] = [];
+      group.students.forEach((student, index) => {
+        const fila = vacia();
+        fila[0] = index + 1; fila[1] = `⁠${student.rude}`; fila[2] = student.name;
+        rows.push(fila);
+      });
+      return;
+    }
     titleRows.push(rows.length);
     rows.push([
       `${group.label} | ${pending(config.area)}${d.dePDC ? " | criterios de tus PDC del trimestre" : ""}`,
@@ -687,8 +709,9 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
       dim.items.forEach((item) => { head[item.col] = `${dim.nombre} · ${item.etiqueta} (sobre ${dim.peso})`; });
       head[dim.prom] = `${dim.nombre} (${dim.peso})`;
     });
-    head[d.auto] = "AUTOEVAL. (5)"; head[d.nota] = "NOTA (100)"; head[d.valor] = "VALORACIÓN";
-    head[d.extra] = "P. EXTRA"; head[d.situacion] = "SITUACIÓN";
+    head[d.auto] = "AUTOEVAL. (5)"; head[d.nota] = "NOTA (100)";
+    head[d.recuperacion] = "RECUPERACIÓN (nueva nota, reemplaza)"; head[d.final] = "NOTA FINAL (100)";
+    head[d.valor] = "VALORACIÓN"; head[d.situacion] = "SITUACIÓN";
     headerRows.push(rows.length);
     rows.push(head);
     const desde = rows.length;
@@ -696,7 +719,7 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
     group.students.forEach((student, index) => {
       const fila = vacia();
       fila[0] = index + 1; fila[1] = `⁠${student.rude}`; fila[2] = student.name;
-      notas[group.id].push(XLSX.utils.encode_col(d.nota) + (rows.length + 1));
+      notas[group.id].push(XLSX.utils.encode_col(d.final) + (rows.length + 1));
       rows.push(fila);
     });
     bloques.push({ d, desde, hasta: rows.length - 1, act: actRows.at(-1), group });
@@ -724,6 +747,7 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
   sheet[aNota].s = { font: { sz: 9, italic: true }, alignment: { wrapText: true, vertical: "center" }, fill: { fgColor: { rgb: XLSX_COLORS.pending } } };
 
   bloques.forEach(({ d, desde, hasta, act, group }) => {
+    if (evaluacionCualitativa(group)) return;
     // La asistencia sobre 10 sale de la hoja de asistencia del mismo trimestre.
     const colAsist = d.dims[0].items.find((item) => item.clave === "asistencia")?.col;
     const enAsist = asistencia?.filas?.[group.id];
@@ -734,10 +758,19 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
         const nd = enAsist.nd;
         put(colAsist, r, formulaAsistencia(ref(9 + nd), ref(6 + nd), ref(7 + nd)));
       }
+      const colParticipacion = d.dims[0].items.find((item) => item.clave === "participacion")?.col;
       d.dims.forEach((dim) => {
         const primero = cel(dim.items[0].col, r);
         const ultimo = cel(dim.items.at(-1).col, r);
-        put(dim.prom, r, `IFERROR(MIN(ROUND(AVERAGE(${primero}:${ultimo}),0),${dim.peso}),"")`);
+        const promedio = `IFERROR(MIN(ROUND(AVERAGE(${primero}:${ultimo}),0),${dim.peso}),"")`;
+        // El SER lleva la Participación, que sólo pone el maestro: sin ella su
+        // promedio queda en blanco, igual que en el PDF. Antes el Excel lo
+        // calculaba con la asistencia sola y los dos documentos no coincidían.
+        put(
+          dim.prom,
+          r,
+          dim.clave === "ser" && colParticipacion != null ? `IF(${cel(colParticipacion, r)}="","",${promedio})` : promedio,
+        );
       });
       // Lo pasado del papel: el promedio de cada casilla, ya calculado.
       const delPapel = casillas?.[group.id]?.[period.id]?.[claveEstudiante(group.students[r - desde], group)];
@@ -756,9 +789,14 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
         escribir(d.auto, valorDeCasilla(delPapel.auto, "auto"));
       }
       const partes = [...d.dims.map((dim) => cel(dim.prom, r)), cel(d.auto, r)];
-      put(d.nota, r, `IF(COUNT(${partes.join(",")})=0,"",ROUND(SUM(${partes.join(",")}),0))`);
-      put(d.valor, r, formulaValoracion(cel(d.nota, r)), "s");
-      put(d.situacion, r, `IF(${cel(d.nota, r)}="","",IF(${cel(d.nota, r)}+N(${cel(d.extra, r)})>=51,"APROBADO","REPROBADO"))`, "s");
+      // La nota del trimestre sólo con las CUATRO partes. Antes sumaba lo que
+      // hubiera: con la asistencia sola ponía «nota 10 · REPROBADO» a todo el
+      // curso a mitad de trimestre.
+      put(d.nota, r, `IF(COUNT(${partes.join(",")})<${partes.length},"",ROUND(SUM(${partes.join(",")}),0))`);
+      const rec = cel(d.recuperacion, r);
+      put(d.final, r, `IF(N(${rec})>0,MIN(100,ROUND(${rec},0)),${cel(d.nota, r)})`);
+      put(d.valor, r, formulaValoracion(cel(d.final, r)), "s");
+      put(d.situacion, r, `IF(${cel(d.final, r)}="","",IF(${cel(d.final, r)}>=51,"APROBADO","REPROBADO"))`, "s");
     }
     // Criterio o tema en vertical sobre cada columna de nota.
     rowHeights[act] = { hpt: d.dePDC ? 150 : 100 };
@@ -788,7 +826,7 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
 function addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones = {}) {
   const rows = [
     ["CENTRALIZADOR DE CALIFICACIONES", "", "", "", "", "", "", "", "", ""],
-    ["N°", "RUDE", "APELLIDOS Y NOMBRES", "CURSO", ...periods.map((period) => period.label), "PROMEDIO FINAL", "VALORACIÓN", "OBSERVACIONES"],
+    ["N°", "RUDE", "APELLIDOS Y NOMBRES", "CURSO", ...periods.map((period) => period.label), "PROMEDIO ANUAL", "VALORACIÓN", "SITUACIÓN"],
   ];
   const refs = [];
   let number = 1;
@@ -819,10 +857,16 @@ function addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones = {
       celdas.push(a);
     });
     if (!celdas.length) return;
+    // El promedio ANUAL es el de los tres trimestres (Reglamento, Art. 58): con
+    // uno o dos no es anual. Antes promediaba los que hubiera en el archivo y,
+    // exportando sólo el 3.º, su nota salía como «promedio final».
     const aProm = XLSX.utils.encode_col(4 + periods.length) + (r + 1);
-    sheet[aProm] = { t: "n", f: `IFERROR(ROUND(AVERAGE(${celdas.join(",")}),0),"")`, v: 0, s: sheet[aProm]?.s };
+    sheet[aProm] = { t: "n", f: `IF(COUNT(${celdas.join(",")})<3,"",ROUND(AVERAGE(${celdas.join(",")}),0))`, v: 0, s: sheet[aProm]?.s };
     const aVal = XLSX.utils.encode_col(5 + periods.length) + (r + 1);
     sheet[aVal] = { t: "s", f: formulaValoracion(aProm), v: "", s: sheet[aVal]?.s };
+    // Menos de 51 de promedio anual en un área retiene el año (Art. 58.a).
+    const aSit = XLSX.utils.encode_col(6 + periods.length) + (r + 1);
+    sheet[aSit] = { t: "s", f: `IF(${aProm}="","",IF(${aProm}<51,"RETENIDO (menos de 51 en el área)","PROMOVIDO"))`, v: "", s: sheet[aSit]?.s };
   });
   XLSX.utils.book_append_sheet(workbook, sheet, "CENTRALIZADOR");
 }

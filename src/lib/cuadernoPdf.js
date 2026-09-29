@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, puntajeAsistencia, valoracionCualitativa } from './cuadernoPDC.js'
+import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, evaluacionCualitativa, puntajeAsistencia, valoracionCualitativa } from './cuadernoPDC.js'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { clasesDelPeriodo, idDelMes, rotuloDeClase } from './clasesDelMes.js'
 import { comoSeMarca } from './productosEvaluables.js'
@@ -562,7 +562,14 @@ function paginaAvance(doc, { curso, periodo, plan, config }) {
   })
 }
 
-function paginaCentralizador(doc, { curso, periods, config }) {
+/**
+ * El centralizador del curso: la nota de cada trimestre, el promedio anual y la
+ * situación. Antes salía vacío. El promedio anual es el de los TRES trimestres
+ * (Reglamento, Art. 58): con uno o dos queda en blanco, y menos de 51 retiene el
+ * año en el área.
+ * @param notaDe { [periodoId]: { [claveEstudiante]: nota del trimestre | null } }
+ */
+function paginaCentralizador(doc, { curso, periods, config, notaDe = {} }) {
   const alto = doc.internal.pageSize.getHeight()
   const y0 = bandaTitulo(doc, 'CENTRALIZADOR DE CALIFICACIONES', `${config.area || ''} · ${curso.label} · Gestión ${config.gestion} · ${ESCALA}`)
   const n = curso.students.length || 1
@@ -571,13 +578,57 @@ function paginaCentralizador(doc, { curso, periods, config }) {
     margin: { left: M, right: M, top: M + 13, bottom: 9 },
     theme: 'grid',
     head: [['N°', 'APELLIDOS Y NOMBRES', ...periods.map((p) => nombrePeriodo(p)), 'PROMEDIO ANUAL', 'VALORACIÓN', 'OBSERVACIONES']],
-    body: curso.students.map((s, i) => [i + 1, s.name, ...Array(periods.length + 3).fill('')]),
+    body: curso.students.map((s, i) => {
+      const clave = claveEstudiante(s, curso)
+      const trimestres = periods.map((p) => notaDe?.[p.id]?.[clave] ?? null)
+      const completos = periods.length === 3 && trimestres.every((n) => n !== null)
+      const anual = completos ? Math.round(trimestres.reduce((t, n) => t + n, 0) / 3 + 1e-9) : null
+      return [
+        i + 1,
+        s.name,
+        ...trimestres.map((n) => (n === null ? '' : n)),
+        anual ?? '',
+        anual === null ? '' : valoracionCualitativa(anual),
+        anual === null ? '' : anual < 51 ? 'RETENIDO en el área (menos de 51)' : 'PROMOVIDO',
+      ]
+    }),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
     styles: { fontSize: 6.4, cellPadding: 0.6, halign: 'center', lineColor: COLOR.linea, lineWidth: 0.1, minCellHeight: Math.max(3.8, Math.min(6, (alto - y0 - 20) / n)), overflow: 'ellipsize' },
     headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold' },
     alternateRowStyles: { fillColor: COLOR.raya },
     columnStyles: { 0: { cellWidth: 6 }, 1: { cellWidth: 70, halign: 'left' } },
+  })
+}
+
+/**
+ * El registro de un curso de Inicial: asistencia y evaluación CUALITATIVA, sin
+ * puntaje (ver evaluacionCualitativa). Tres columnas para escribir —logros, en
+ * proceso, apoyos—, como la Libreta de Inicial.
+ */
+function paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso }) {
+  const alto = doc.internal.pageSize.getHeight()
+  const y0 = bandaTitulo(
+    doc,
+    `REGISTRO DE EVALUACIÓN CUALITATIVA (${nombrePeriodo(periodo)})`,
+    `${config.area || ''} · ${curso.label} · Educación Inicial: la evaluación es cualitativa, sin puntaje. La asistencia por mes va en las hojas siguientes.`,
+  )
+  const n = curso.students.length || 1
+  autoTable(doc, {
+    startY: y0,
+    margin: { left: M, right: M, top: M + 13, bottom: 9 },
+    theme: 'grid',
+    head: [['N°', 'APELLIDOS Y NOMBRES', 'ASISTENCIA', 'LOGROS (lo que ya hace)', 'EN PROCESO (lo que aún necesita)', 'APOYOS Y RECOMENDACIONES']],
+    body: curso.students.map((s, i) => {
+      const a = asistenciaDe(marcasCurso, s, curso, fechas)
+      return [i + 1, s.name, a.clases ? `A ${a.A + a.R} · F ${a.F} · L ${a.L}` : '', '', '', '']
+    }),
+    showHead: 'everyPage',
+    rowPageBreak: 'avoid',
+    styles: { fontSize: 6.8, cellPadding: 0.8, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto, valign: 'middle', minCellHeight: Math.max(5, Math.min(9, (alto - y0 - 20) / n)) },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', halign: 'center' },
+    alternateRowStyles: { fillColor: COLOR.raya },
+    columnStyles: { 0: { cellWidth: 7, halign: 'center' }, 1: { cellWidth: 62 }, 2: { cellWidth: 24, halign: 'center' } },
   })
 }
 
@@ -718,6 +769,9 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
   }
 
   for (const curso of grupos) {
+    const cualitativo = evaluacionCualitativa(curso)
+    // La nota de cada trimestre, para el centralizador.
+    const notaDe = {}
     if (opciones.filiacion) {
       doc.addPage(hoja.format, 'landscape')
       paginaFiliacion(doc, { curso, config })
@@ -743,8 +797,19 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
             })
           }
         : null
-      const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe })
-      if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+      if (cualitativo) {
+        paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
+        if (fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+      } else {
+        const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe })
+        if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+        notaDe[periodo.id] = Object.fromEntries(
+          curso.students.map((s) => {
+            const a = asistenciaDe(marcasCurso, s, curso, fechas)
+            return [claveEstudiante(s, curso), casillasDe?.(s, a.nota)?.nota ?? null]
+          }),
+        )
+      }
       if (opciones.avance && plan) {
         doc.addPage(hoja.format, 'landscape')
         paginaAvance(doc, { curso, periodo, plan, config })
@@ -757,9 +822,9 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
         }
       }
     }
-    if (opciones.centralizador && periods.length > 1) {
+    if (opciones.centralizador && periods.length > 1 && !cualitativo) {
       doc.addPage(hoja.format, 'landscape')
-      paginaCentralizador(doc, { curso, periods, config })
+      paginaCentralizador(doc, { curso, periods, config, notaDe })
     }
   }
 

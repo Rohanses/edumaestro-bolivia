@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { puntajePorDimension, textoDeMarca } from './notasDeClase.js'
+import { evaluacionCualitativa } from './cuadernoPDC.js'
 
 /**
  * El registro detallado: TODAS las notas de un mes, clase por clase.
@@ -66,6 +67,9 @@ function paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmad
   )
 
   const clases = mes.clases.filter((c) => c.productos?.length)
+  // En Inicial no hay puntaje: el registro detallado guarda las observaciones
+  // de cada clase, sin promedios sobre 10, 45 y 40 (ver evaluacionCualitativa).
+  const conPromedio = !evaluacionCualitativa(curso)
   const head = [
     [
       { content: 'N°', rowSpan: 2 },
@@ -77,13 +81,20 @@ function paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmad
         colSpan: c.productos.length + 1,
         styles: { halign: 'center' },
       })),
-      {
-        content: 'PROMEDIO DEL MES',
-        colSpan: 3,
-        styles: { halign: 'center', fillColor: COLOR.mes },
-      },
+      ...(conPromedio
+        ? [
+            {
+              content: 'PROMEDIO DEL MES',
+              colSpan: 3,
+              styles: { halign: 'center', fillColor: COLOR.mes },
+            },
+          ]
+        : []),
     ],
-    [...clases.flatMap((c) => ['As', ...siglas(c.productos)]), 'Ser /10', 'Saber /45', 'Hacer /40'],
+    [
+      ...clases.flatMap((c) => ['As', ...siglas(c.productos)]),
+      ...(conPromedio ? ['Ser /10', 'Saber /45', 'Hacer /40'] : []),
+    ],
   ]
   const body = curso.students.map((s, i) => {
     const clave = claveEstudiante(s, curso)
@@ -96,6 +107,7 @@ function paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmad
     })
     // El promedio del mes no depende de los criterios: un PDC sin criterios
     // también tiene notas que promediar.
+    if (!conPromedio) return [i + 1, s.name, ...notas]
     const prom = puntajePorDimension({ notas: { c: notasCurso }, cursoId: 'c', clave, clases })
     return [i + 1, s.name, ...notas, prom.ser ?? '', prom.saber ?? '', prom.hacer ?? '']
   })
