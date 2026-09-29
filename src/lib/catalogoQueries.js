@@ -1,5 +1,6 @@
 import { supabase, authReady } from './supabase.js'
 import { repartirSemanas, construirSemanas } from './planificadorTemas.js'
+import { elegirMomento, indexar, momentoNeutro } from './momentosPorTema.js'
 
 /**
  * Queries al catálogo SEP en Supabase.
@@ -408,6 +409,9 @@ async function fetchMaterialesArea(nivel, area) {
  */
 const idCatalogo = (t) => t?.idModulo ?? t?.id
 
+/** Hasta cuántos momentos genéricos por tipo se consideran «escritos en abstracto» (ver `momento`). */
+const MAX_GENERICOS_ABSTRACTOS = 12
+
 /**
  * Fallback para niveles cargados SIN `cat_secuencias_didacticas` (p. ej. Inicial,
  * que usa el formato "4 campos": momentos y criterios por campo, sin secuencias).
@@ -465,29 +469,55 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
 
   const tomar = (dim, max) => criteriosRaw.filter((c) => c.dimension === dim).slice(0, max)
   const criterios = [...tomar('SER', 2), ...tomar('SABER', 3), ...tomar('HACER', 3)]
-  const momento = (pools, tipo, i) => {
-    const arr = pools[tipo]
-    if (!arr.length) return null
-    const m = arr[i % arr.length]
-    return {
+  const conRecursos = (m) =>
+    m && {
       texto: m.texto,
       recursos: (m.recursos_ids ?? []).map((id) => mapaRec.get(id)).filter(Boolean),
     }
+
+  // Los genéricos del área, indexados una vez por tipo de momento, para elegir
+  // por parecido con el tema (ver momentosPorTema.js). Antes se tomaban por
+  // turno y una semana de voleibol recibía la práctica de ajedrez.
+  const TIPOS = ['Práctica', 'Teoría', 'Producción', 'Valoración']
+  const genericosPor = Object.fromEntries(
+    TIPOS.map((tipo) => [tipo, indexar(momentos.filter((m) => !m.contenido_id && m.momento === tipo))]),
+  )
+  const usados = new Set()
+  const momento = (pools, tipo, i, tema, propio) => {
+    // Los momentos propios del tema ya hablan de él: se usan como siempre.
+    if (propio) {
+      const arr = pools[tipo]
+      if (arr.length) return conRecursos(arr[i % arr.length])
+    }
+    const elegido = elegirMomento(genericosPor[tipo], tema, usados)
+    if (elegido) return conRecursos(elegido)
+    // Nada se parece. Un área con POCOS genéricos (una carrera de BTH o CEA) los
+    // escribió en abstracto para servir a todos sus módulos: por turno, como
+    // siempre. Una con MUCHOS (Educación Física: 215 por momento) los tiene de
+    // temas concretos, y uno por turno sería de otro tema: ahí, el neutro.
+    const genericos = genericosPor[tipo].items
+    if (genericos.length && genericos.length <= MAX_GENERICOS_ABSTRACTOS) {
+      return conRecursos(genericos[i % genericos.length].m)
+    }
+    return conRecursos(momentoNeutro(tipo, tema, ctx))
   }
 
   let idx = 0
   return counts.map((cnt, t) => {
-    const pools = poolsDe(idCatalogo(temas[t] ?? {}))
+    const idTema = idCatalogo(temas[t] ?? {})
+    const pools = poolsDe(idTema)
+    const tema = temas[t] ?? {}
+    const tienePropios = (tipo) => idTema != null && pools[tipo].some((m) => m.contenido_id === idTema)
     const secs = []
     for (let w = 0; w < (cnt ?? 0); w++) {
       secs.push({
         id: `sintetica-${ctx.area}-${idx}`,
         titulo: 'Actividades sugeridas',
         origen: 'oficial',
-        practica: momento(pools, 'Práctica', idx),
-        teoria: momento(pools, 'Teoría', idx),
-        produccion: momento(pools, 'Producción', idx),
-        valoracion: momento(pools, 'Valoración', idx),
+        practica: momento(pools, 'Práctica', idx, tema, tienePropios('Práctica')),
+        teoria: momento(pools, 'Teoría', idx, tema, tienePropios('Teoría')),
+        produccion: momento(pools, 'Producción', idx, tema, tienePropios('Producción')),
+        valoracion: momento(pools, 'Valoración', idx, tema, tienePropios('Valoración')),
         criterios,
         recursos: [],
         duracion_periodos: null,
