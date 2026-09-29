@@ -471,6 +471,7 @@ function ModalTemas({
   // maestro suma los otros dos—, quien ya sabe qué busca no tenía forma de
   // escribirlo y le tocaba desplazarse y leer.
   const [busqueda, setBusqueda] = useState('')
+  const { confirmar } = useToast()
   const hayBusqueda = busqueda.trim().length > 0
   const { porTitulo, rescatados } = useMemo(
     () => buscarEnCatalogo(contenidos, busqueda),
@@ -546,17 +547,36 @@ function ModalTemas({
 
   const tarjeta = (c, onClick) => {
     const activo = elegidos.some((t) => t.id === c.id)
+    const trabajadoEn = dondeSeTrabajo(c, usados)
+    // Un tema ya trabajado en otro PDC se AVISA y se deja elegir (pedido del
+    // usuario, 28-09-2026: bloquearlo perjudicaba —hay temas que se retoman o
+    // se refuerzan—). Antes salía deshabilitado.
+    const alElegir = async () => {
+      if (!activo && trabajadoEn) {
+        const ok = await confirmar({
+          titulo: 'Este tema ya lo usaste',
+          mensaje: `Ya trabajaste «${c.titulo}» en tu PDC ${trabajadoEn.num}${
+            trabajadoEn.trimestre
+              ? ` del ${nombreTrimestre(trabajadoEn.trimestre).toLowerCase()}`
+              : ''
+          }. ¿Quieres volver a usarlo en este PDC?`,
+          textoConfirmar: 'Sí, usarlo otra vez',
+        })
+        if (!ok) return
+      }
+      onClick()
+    }
     return (
       <TarjetaTema
         key={c.id}
         contenido={c}
         activo={activo}
-        bloqueado={!activo && (elegidos.length >= MAX_TEMAS || Boolean(dondeSeTrabajo(c, usados)))}
+        bloqueado={!activo && elegidos.length >= MAX_TEMAS}
         sugerido={!activo && idsSugeridos.has(c.id)}
-        trabajadoEn={dondeSeTrabajo(c, usados)}
+        trabajadoEn={trabajadoEn}
         trimestrePdc={trimestrePdc}
         terminos={terminos}
-        onClick={onClick}
+        onClick={alElegir}
       />
     )
   }
@@ -595,8 +615,8 @@ function ModalTemas({
 
         {usados?.size > 0 && (
           <p className="mb-3 rounded-xl bg-surface px-3 py-2 text-xs text-slate-600">
-            Los temas que ya trabajaste en tus otros PDC de este grado salen bloqueados, para que no
-            los repitas.
+            Los temas que ya trabajaste en tus otros PDC de este grado llevan la marca «Ya
+            trabajado». Puedes volver a usarlos: te preguntaremos antes, por si fue sin querer.
           </p>
         )}
 
