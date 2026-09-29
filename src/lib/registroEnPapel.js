@@ -163,3 +163,27 @@ export function combinarCasillas({ auto, manual, asistencia = null }) {
 /** ¿Hay algo escrito del papel en este curso y periodo? */
 export const hayCasillas = (casillas, cursoId, periodoId) =>
   Object.values(casillas?.[cursoId]?.[periodoId] ?? {}).some((c) => Object.keys(c ?? {}).length)
+
+/**
+ * La ficha de autoevaluación (la de «Materiales del PDC») tiene 6 frases, 3 de
+ * Ser y 3 de Decidir, con «Siempre / A veces / Aún no». Se cuenta 2 por cada
+ * «Siempre» y 1 por cada «A veces» (de 0 a 12) y se lleva a los 5 puntos de la
+ * autoevaluación (RM 0001/2026, Art. 29).
+ */
+export const PUNTOS_FICHA = 12
+export const autoevaluacionDesdeFicha = (puntos) => {
+  const p = Math.max(0, Math.min(PUNTOS_FICHA, Number(puntos) || 0))
+  return Math.round((p * 5) / PUNTOS_FICHA + 1e-9)
+}
+
+/** La tabla para el maestro: qué nota sobre 5 da cada suma de la ficha. */
+export function tablaFicha() {
+  const tramos = []
+  for (let p = 0; p <= PUNTOS_FICHA; p++) {
+    const nota = autoevaluacionDesdeFicha(p)
+    const ultimo = tramos.at(-1)
+    if (ultimo?.nota === nota) ultimo.hasta = p
+    else tramos.push({ nota, desde: p, hasta: p })
+  }
+  return tramos.reverse()
+}

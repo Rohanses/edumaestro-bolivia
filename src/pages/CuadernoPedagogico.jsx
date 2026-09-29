@@ -3010,10 +3010,31 @@ function CuadernoEditor({ userId }) {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setPapelAbierto(true)}
+                      onClick={() => setPapelAbierto("asistencia")}
                       className="shrink-0 rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
                     >
                       Pasar mi registro de papel
+                    </button>
+                  </div>
+                </div>
+
+                {/* La autoevaluación (5 pts, Ser y Decidir, RM 0001/2026 Art. 29):
+                    antes sólo se escribía en una casilla de la planilla. */}
+                <div className="rounded-lg border border-slate-200 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-slate-800">Autoevaluación del trimestre</p>
+                      <p className="text-xs text-slate-500">
+                        Los 5 puntos que se da cada estudiante (Ser y Decidir): un toque por estudiante, con la tabla
+                        para pasar la ficha de «Materiales».
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPapelAbierto("auto")}
+                      className="shrink-0 rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                    >
+                      Cargar autoevaluación
                     </button>
                   </div>
                 </div>
@@ -3518,7 +3539,8 @@ function CuadernoEditor({ userId }) {
       ) : null}
       {papelAbierto ? (
         <RegistroEnPapel
-          abierto={papelAbierto}
+          abierto
+          vistaInicial={papelAbierto}
           onCerrar={() => setPapelAbierto(false)}
           cursos={selectedGroups}
           periodos={periodosCuaderno}

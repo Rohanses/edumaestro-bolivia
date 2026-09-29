@@ -1,4 +1,5 @@
 import { sufijoPDC } from './temasPdc.js'
+import { PUNTOS_FICHA, tablaFicha } from './registroEnPapel.js'
 import {
   AlignmentType,
   BorderStyle,
@@ -1501,6 +1502,18 @@ export async function generarYDescargarAutoevaluacion(datos) {
     tablaAutoevaluacion(),
     parrafo(''),
     parrafo(`Escala: ${ESCALA_AUTOEVAL.join(' · ')}.`, { italics: true, size: 16 }),
+    parrafo(''),
+    // La misma cuenta que la pantalla «Autoevaluación» del cuaderno
+    // (autoevaluacionDesdeFicha): con la ficha en la mano, el maestro sólo
+    // copia el número de la última casilla.
+    parrafo(
+      `Para la maestra o el maestro: 2 por cada «Siempre» y 1 por cada «A veces» = ____ de ${PUNTOS_FICHA}   →   ` +
+        tablaFicha()
+          .map((t) => `${t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`}: ${t.nota}`)
+          .join(' · ') +
+        '   →   Autoevaluación: ____ / 5',
+      { size: 16 },
+    ),
   ]
   const areaAuto = d.area || (Array.isArray(d.pdc_areas) ? d.pdc_areas[0]?.area : d.areas?.[0]?.area)
   const nombre = `Autoevaluacion_${[limpiarNombre(areaAuto), limpiarNombre(d.grado)].filter(Boolean).join('_')}_T${d.trimestre || ''}${sufijoPDC(d)}.docx`
