@@ -768,7 +768,7 @@ export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, 
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, opciones = {} }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, trabajos = {}, opciones = {} }) {
   const marcaDe = marcaAdaptada(nee, claveEstudiante)
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
@@ -799,7 +799,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       const marcasCurso = marcas?.[curso.id] ?? null
       const notasCurso = notas?.[curso.id] ?? null
       const clases = plan && fechas.length
-        ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id] })
+        ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id], trabajos: trabajos?.[curso.id] })
         : []
       const confirmado = (clase) => Boolean(clase.num && cierres?.[curso.id]?.[idDelMes(periodo.id, clase.num)])
       const delPapel = casillas?.[curso.id]?.[periodo.id] ?? null

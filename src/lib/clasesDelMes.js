@@ -51,6 +51,21 @@ export function criterioDe(plan, { num, dimension, posicion, total }) {
   return delPdc[Math.min(delPdc.length - 1, Math.floor((posicion * delPdc.length) / total))].i
 }
 
+/**
+ * Un trabajo o presentación registrado a mano, como casilla de su clase. El
+ * puntaje «sobre X» se mide como un conteo con meta X: 16 sobre 20 vale 0,8,
+ * igual que 8 voleos de 10.
+ */
+export const productoDeTrabajo = (t) => ({
+  id: `trabajo:${t.id}`,
+  titulo: t.titulo,
+  consigna: 'Trabajo o presentación registrado a mano.',
+  dimension: t.dimension,
+  medicion: t.medicion === 'puntaje' ? 'conteo' : 'cotejo',
+  meta: t.medicion === 'puntaje' ? Number(t.sobre) || 10 : undefined,
+  trabajo: true,
+})
+
 /** El mes (el PDC) de una clase, como lo nombra el cuaderno: «trimestre-3-2». */
 export const idDelMes = (periodoId, num) => `${periodoId}-${num}`
 
@@ -64,8 +79,19 @@ export const idDelMes = (periodoId, num) => `${periodoId}-${num}`
  * @param notasCurso lo ya marcado en el curso: una clase evaluada con el
  *                   catálogo viejo lo conserva, para no perder esas notas
  * @param metas      las metas que el maestro ajustó para ESTE curso
+ * @param trabajos   los trabajos y presentaciones que el maestro registró a mano
+ *                   para ESTE curso (lib/trabajosCuaderno.js): entran como una
+ *                   casilla más de la clase de su fecha
  */
-export function clasesDelPeriodo({ plan, fechas = [], curso, area, notasCurso, metas } = {}) {
+export function clasesDelPeriodo({
+  plan,
+  fechas = [],
+  curso,
+  area,
+  notasCurso,
+  metas,
+  trabajos = [],
+} = {}) {
   if (!fechas.length) return []
   const base = fechas.map((fecha, i) => {
     const tramo = plan?.avance?.find((a) =>
@@ -124,15 +150,17 @@ export function clasesDelPeriodo({ plan, fechas = [], curso, area, notasCurso, m
         : catalogo
             .filter(Boolean)
             .map((p) => ({ ...p, meta: metaDe(p.id, p.meta, metas), metaGuia: p.meta }))
-    ).map((p) => ({
-      ...p,
-      criterio: criterioDe(plan, {
-        num: clase.num,
-        dimension: p.dimension,
-        posicion: posDe[i],
-        total: totalDe[i],
-      }),
-    }))
+    )
+      .concat(trabajos.filter((t) => t.fecha === clase.fecha).map(productoDeTrabajo))
+      .map((p) => ({
+        ...p,
+        criterio: criterioDe(plan, {
+          num: clase.num,
+          dimension: p.dimension,
+          posicion: posDe[i],
+          total: totalDe[i],
+        }),
+      }))
     return {
       ...clase,
       numeroEnMes: posDe[i] + 1,
@@ -156,6 +184,7 @@ export function mesesDelCurso({
   area,
   notasCurso,
   metas,
+  trabajos = [],
   soloConGuia = false,
 } = {}) {
   const meses = []
@@ -168,6 +197,7 @@ export function mesesDelCurso({
       area,
       notasCurso,
       metas,
+      trabajos,
     })
     const porPdc = new Map()
     for (const clase of todas) {

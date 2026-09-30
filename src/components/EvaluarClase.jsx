@@ -25,6 +25,7 @@ export default function EvaluarClase({
   fecha,
   clase,
   plan = null,
+  productoInicial,
   nee = {},
   onNee,
   notas,
@@ -33,7 +34,12 @@ export default function EvaluarClase({
 }) {
   const { toast } = useToast()
   const productos = (clase?.productos ?? []).filter(Boolean)
-  const [cual, setCual] = useState(0)
+  const [cual, setCual] = useState(() =>
+    Math.max(
+      0,
+      productos.findIndex((p) => p.id === productoInicial),
+    ),
+  )
   const [camara, setCamara] = useState(false)
   const [ultimo, setUltimo] = useState('')
   const [fichaAbierta, setFichaAbierta] = useState(null)
@@ -130,7 +136,11 @@ export default function EvaluarClase({
         <p className="text-sm font-semibold text-slate-800">{producto.titulo}</p>
         <p className="text-xs text-slate-600">{producto.consigna}</p>
         <p className="mt-1 text-xs text-slate-500">
-          Se marca: {comoSeMarca(producto)} · {marcados} de {curso.students.length} marcados
+          Se marca:{' '}
+          {producto.trabajo && producto.medicion === 'conteo'
+            ? `puntaje sobre ${producto.meta}`
+            : comoSeMarca(producto)}{' '}
+          · {marcados} de {curso.students.length} marcados
         </p>
         {producto.cuadernillo ? (
           <p className="mt-1 text-xs text-slate-500">
@@ -138,7 +148,7 @@ export default function EvaluarClase({
             mes.
           </p>
         ) : null}
-        {producto.medicion === 'conteo' && onMeta ? (
+        {producto.medicion === 'conteo' && onMeta && !producto.trabajo ? (
           // La meta es de ESTE curso: 10 voleos es poco para un 6° y mucho para
           // un 4° que empieza (decisión del usuario, 24-09-2026).
           <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
@@ -162,9 +172,11 @@ export default function EvaluarClase({
             onClick={todos}
             className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
           >
-            {producto.medicion === 'conteo'
-              ? `Todos lograron ${producto.meta}`
-              : 'Todos cumplieron'}
+            {producto.trabajo && producto.medicion === 'conteo'
+              ? `Todos con ${producto.meta} de ${producto.meta}`
+              : producto.medicion === 'conteo'
+                ? `Todos lograron ${producto.meta}`
+                : 'Todos cumplieron'}
           </button>
           <button
             type="button"

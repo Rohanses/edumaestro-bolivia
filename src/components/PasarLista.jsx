@@ -17,7 +17,7 @@ import { useCarga } from '../hooks/useCarga.js'
 import EvaluarClase from './EvaluarClase.jsx'
 import FichaNee from './FichaNee.jsx'
 import { ausenciaEn, nombreMotivo } from '../lib/ausenciasCuaderno.js'
-import { clasesDelPeriodo } from '../lib/clasesDelMes.js'
+import { clasesDelPeriodo, productoDeTrabajo } from '../lib/clasesDelMes.js'
 import { aISO } from '../lib/calendarioEscolar.js'
 
 /**
@@ -51,6 +51,7 @@ export default function PasarLista({
   nee = {},
   onNee,
   ausencias = {},
+  trabajos = {},
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -93,7 +94,7 @@ export default function PasarLista({
       const suyas = (p.fechas ?? []).filter((f) => fechas.includes(f))
       if (!suyas.includes(fecha)) continue
       const plan = planes?.[curso?.id]?.[p.id]
-      if (!plan) return null
+      if (!plan) break
       return (
         clasesDelPeriodo({
           plan,
@@ -102,11 +103,21 @@ export default function PasarLista({
           area,
           notasCurso: notas?.[curso?.id],
           metas: metas?.[curso?.id],
+          trabajos: trabajos?.[curso?.id],
         }).find((c) => c.fecha === fecha) ?? null
       )
     }
-    return null
+    // Sin PDC para esa fecha igual se puede calificar un trabajo registrado a
+    // mano: la nota se guarda y cuenta cuando se conecte el PDC.
+    const suyos = (trabajos?.[curso?.id] ?? []).filter((t) => t.fecha === fecha)
+    return suyos.length ? { fecha, productos: suyos.map(productoDeTrabajo) } : null
   })()
+  // «jue 01/10 · hoy ✓»: la fecha ISO sola no decía qué día era ni si ya se pasó.
+  const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+  const rotuloFecha = (f) =>
+    `${DIAS[new Date(`${f}T12:00:00`).getDay()]} ${f.slice(8, 10)}/${f.slice(5, 7)}${
+      f === hoy ? ' · hoy' : ''
+    }${Object.keys(marcas?.[curso?.id]?.[f] ?? {}).length ? ' ✓' : ''}`
 
   // Los códigos del QR de este curso (un resumen por estudiante).
   const { data: codigos } = useCarga(
@@ -197,8 +208,7 @@ export default function PasarLista({
             >
               {(fechas.length ? fechas : [fecha]).map((f) => (
                 <option key={f} value={f}>
-                  {f}
-                  {f === hoy ? ' · hoy' : ''}
+                  {rotuloFecha(f)}
                 </option>
               ))}
             </select>
@@ -230,7 +240,11 @@ export default function PasarLista({
           <EvaluarClase
             curso={curso}
             fecha={fecha}
+            // Otra fecha u otro curso: vuelve a la primera casilla (o a la del
+            // trabajo que se abrió desde «Trabajos y presentaciones»).
+            key={`${curso.id}|${fecha}`}
             clase={claseDeHoy}
+            productoInicial={desde?.fecha === fecha ? desde?.producto : undefined}
             plan={planDeLaFecha}
             nee={nee}
             onNee={onNee}

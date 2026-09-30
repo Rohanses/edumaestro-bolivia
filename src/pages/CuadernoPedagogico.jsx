@@ -59,7 +59,7 @@ import { nombreCuaderno } from "../lib/nombreCuaderno.js";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
-import { clasesDelPeriodo, mesesConGuias, mesesDelCurso } from "../lib/clasesDelMes.js";
+import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso } from "../lib/clasesDelMes.js";
 import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
@@ -67,6 +67,11 @@ import EstudiantesNee from "../components/EstudiantesNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import { useLocation } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
+import { casillasParaExcel } from "../lib/casillasExport.js";
+import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
+import CargaManual from "../components/CargaManual.jsx";
+import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
+import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
 import { LEYENDA_ADAPTADA, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
 import { crearListaNeePdf } from "../lib/neePdf.js";
 import { crearInformeNeePdf } from "../lib/informeNeePdf.js";
@@ -1188,6 +1193,12 @@ function CuadernoEditor({ userId }) {
   // Estudiantes ausentes por un tiempo y sus tareas (lib/ausenciasCuaderno.js).
   const [ausencias, setAusencias] = useState(guardado?.ausencias ?? {});
   const [ausenciasAbierto, setAusenciasAbierto] = useState(null);
+  // Trabajos y presentaciones calificados a mano (lib/trabajosCuaderno.js).
+  const [trabajos, setTrabajos] = useState(guardado?.trabajos ?? {});
+  const [trabajosAbierto, setTrabajosAbierto] = useState(false);
+  // Dos zonas (revisión del recorrido, 30-09-2026): lo de cada día y lo que se
+  // prepara una vez o se descarga al cerrar. Con la lista lista, se abre en el día.
+  const [zona, setZona] = useState(guardado?.data && guardado?.selectedGroupIds?.length ? "dia" : "preparar");
   const [neeAbierto, setNeeAbierto] = useState(null);
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
@@ -1283,6 +1294,7 @@ function CuadernoEditor({ userId }) {
         casillas,
         nee,
         ausencias,
+        trabajos,
         unidades,
         listaPagada,
       });
@@ -1307,6 +1319,7 @@ function CuadernoEditor({ userId }) {
     casillas,
     nee,
     ausencias,
+    trabajos,
     unidades,
     listaPagada,
   ]);
@@ -1567,6 +1580,7 @@ function CuadernoEditor({ userId }) {
       setCasillas(estado.casillas ?? {});
       setNee(estado.nee ?? {});
       setAusencias(estado.ausencias ?? {});
+      setTrabajos(estado.trabajos ?? {});
       setUnidades(estado.unidades ?? SIN_UNIDADES);
       setListaPagada(estado.listaPagada ?? "");
       if (deLaCuenta) {
@@ -1620,10 +1634,11 @@ function CuadernoEditor({ userId }) {
         casillas,
         nee,
         ausencias,
+        trabajos,
         unidades,
         listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, unidades, listaPagada],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -2048,6 +2063,7 @@ function CuadernoEditor({ userId }) {
     casillas,
     nee,
     ausencias,
+    trabajos,
     listaPagada,
   });
   // Pone en pantalla el cuaderno de otra unidad, entero: lo que no traiga vuelve
@@ -2068,6 +2084,7 @@ function CuadernoEditor({ userId }) {
     setCasillas(estado.casillas ?? {});
     setNee(estado.nee ?? {});
       setAusencias(estado.ausencias ?? {});
+      setTrabajos(estado.trabajos ?? {});
     setListaPagada(estado.listaPagada ?? "");
     setYaExporto(false);
     setCuadernillo(null);
@@ -2115,6 +2132,7 @@ function CuadernoEditor({ userId }) {
     setCasillas({});
     setNee({});
     setAusencias({});
+    setTrabajos({});
     setUnidades(SIN_UNIDADES);
     setListaPagada("");
     setYaExporto(false);
@@ -2172,6 +2190,33 @@ function CuadernoEditor({ userId }) {
     if (!validateBeforeExport()) return;
     if (!(await asegurarPago())) return;
     const planesExport = planesParaExportar();
+    // El Excel con lo de las clases (notas, tareas, trabajos de meses
+    // confirmados) junto con lo del papel, igual que el PDF (casillasExport.js).
+    const casillasExcel = Object.fromEntries(
+      selectedGroups.map((group) => [
+        group.id,
+        Object.fromEntries(
+          periodosCuaderno.map((period) => {
+            const plan = planesExport?.[group.id]?.[period.id];
+            const fechas = calendarMap[group.id]?.[period.id] ?? [];
+            const clases = plan && fechas.length
+              ? clasesDelPeriodo({ plan, fechas, curso: group, area: config.area, notasCurso: notas?.[group.id], metas: metas?.[group.id], trabajos: trabajos?.[group.id] })
+              : [];
+            return [
+              period.id,
+              casillasParaExcel({
+                curso: group,
+                manual: casillas?.[group.id]?.[period.id],
+                clases,
+                notasCurso: notas?.[group.id],
+                confirmado: (clase) => Boolean(clase.num && cierres?.[group.id]?.[idDelMes(period.id, clase.num)]),
+                claveDe: claveEstudiante,
+              }),
+            ];
+          }),
+        ),
+      ]),
+    );
     const args = {
       config: configParaExportar,
       data,
@@ -2186,8 +2231,9 @@ function CuadernoEditor({ userId }) {
       casillas,
       nee,
       ausencias,
+      trabajos,
     };
-    if (formato === "excel") exportWorkbook(args);
+    if (formato === "excel") exportWorkbook({ ...args, casillas: casillasExcel });
     else {
       const doc = crearCuadernoPdf({
         config: configParaExportar,
@@ -2204,6 +2250,7 @@ function CuadernoEditor({ userId }) {
         metas,
         casillas,
         nee,
+        trabajos,
         opciones: {
           hoja: config.hoja,
           horario: config.conHorario,
@@ -2266,6 +2313,7 @@ function CuadernoEditor({ userId }) {
         area: config.area,
         notasCurso: notas?.[group.id],
         metas: metas?.[group.id],
+        trabajos: trabajos?.[group.id],
       }),
     );
   const totalAusentes = Object.values(ausencias ?? {}).reduce((t, x) => t + Object.keys(x ?? {}).length, 0);
@@ -2276,6 +2324,7 @@ function CuadernoEditor({ userId }) {
       area: config.area,
       notasCurso: notas?.[group.id],
       metas: metas?.[group.id],
+      trabajos: trabajos?.[group.id],
     });
 
   function abrirCuadernillo() {
@@ -2537,13 +2586,61 @@ function CuadernoEditor({ userId }) {
       ? "rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-white"
       : "rounded-full border border-slate-300 bg-card px-3 py-1.5 text-xs text-slate-700 hover:border-primary";
 
+  // Lo que conviene hacer ahora (lib/avisosCuaderno.js), cada cosa con su botón.
+  const avisos = avisosDelCuaderno({
+    grupos: selectedGroups,
+    periodos: periodosCuaderno,
+    planDe: (g, p) => planesParaPasarLista?.[g.id]?.[p.id] ?? null,
+    fechasDe: (g) => fechasPorCurso[g.id] ?? [],
+    clasesDe,
+    marcas,
+    notas,
+    ausencias,
+    claveDe: claveEstudiante,
+    usarPDC,
+    mesesSinConfirmar,
+    ahora,
+  });
+  function alAviso(aviso) {
+    const group = selectedGroups.find((g) => g.id === aviso.cursoId);
+    if (aviso.tipo === "pdc" && group) {
+      const period = periodosCuaderno.find((p) => p.id === aviso.periodoId);
+      if (period) crearElQueFalta(group, period, aviso.num);
+    } else if (aviso.tipo === "lista") {
+      setListaDesde({ cursoId: aviso.cursoId, fecha: aviso.fecha, vista: "asistencia" });
+      setListaAbierta(true);
+    } else if (aviso.tipo === "tareas") {
+      setAusenciasAbierto(aviso.cursoId);
+    } else if (aviso.tipo === "calendario") {
+      setZona("preparar");
+      irAlPaso(2);
+    } else if (aviso.tipo === "confirmar") {
+      setZona("preparar");
+      irAlPaso(4);
+    }
+  }
+  // «Pasar lo que anoté a mano» (components/CargaManual.jsx).
+  function alCargarAMano(tipo) {
+    if (tipo === "asistencia" || tipo === "notas") {
+      setListaDesde({ vista: tipo === "notas" ? "evaluar" : "asistencia" });
+      setListaAbierta(true);
+    } else if (tipo === "trabajo") setTrabajosAbierto(true);
+    else if (tipo === "papel") setPapelAbierto("asistencia");
+    else if (tipo === "auto") setPapelAbierto("auto");
+  }
+  function calificarTrabajo(cursoId, fecha, producto) {
+    setTrabajosAbierto(false);
+    setListaDesde({ cursoId, fecha, vista: "evaluar", producto });
+    setListaAbierta(true);
+  }
+
   return (
     <div className="flex w-full flex-col gap-5 text-slate-900">
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Cuaderno pedagógico</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          En cuatro pasos: tu lista de estudiantes, los días que das clase, tus PDC del trimestre y la
-          descarga en Excel y PDF, con el tema de cada clase, el avance y la evaluación por criterios.
+          <strong>Día a día</strong>: pasar lista, evaluar y cargar lo que anotaste a mano.{" "}
+          <strong>Preparar y exportar</strong>: tu lista, tus clases, tus PDC y la descarga del registro.
         </p>
         <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-500">
           <span aria-hidden="true">🔒</span>
@@ -2566,23 +2663,156 @@ function CuadernoEditor({ userId }) {
         />
       ) : null}
 
-      {itemsHoy.length || proxima ? (
-        <HoyEnClase
-          items={itemsHoy}
-          ahora={ahora}
-          proxima={proxima}
-          avanceDe={avanceDe}
-          onPasarLista={abrirListaDesdeHoy}
-          onDescargar={descargarDelDia}
-          ocupado={cobrando}
-          conNeeDe={(curso) =>
-            (curso.students ?? []).flatMap((s) => {
-              const n = nee?.[curso.id]?.[claveEstudiante(s, curso)];
-              return n?.tipo ? [{ nombre: s.name, necesidad: nombreNecesidad(n) }] : [];
-            })
-          }
-        />
+      {data ? (
+        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-card p-1.5" role="tablist" aria-label="Zonas del cuaderno">
+          {[
+            ["dia", "📅 Día a día"],
+            ["preparar", "⚙️ Preparar y exportar"],
+          ].map(([id, texto]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={zona === id}
+              onClick={() => setZona(id)}
+              className={`rounded-xl px-3 py-2.5 text-sm font-semibold ${zona === id ? "bg-primary text-white" : "text-slate-600 hover:bg-primary/5"}`}
+            >
+              {texto}
+            </button>
+          ))}
+        </div>
       ) : null}
+
+      {data && zona === "dia" ? (
+        selectedGroups.length ? (
+          <>
+            {itemsHoy.length || proxima ? (
+              <HoyEnClase
+                items={itemsHoy}
+                ahora={ahora}
+                proxima={proxima}
+                avanceDe={avanceDe}
+                onPasarLista={abrirListaDesdeHoy}
+                onDescargar={descargarDelDia}
+                ocupado={cobrando}
+                conNeeDe={(curso) =>
+                  (curso.students ?? []).flatMap((s) => {
+                    const n = nee?.[curso.id]?.[claveEstudiante(s, curso)];
+                    return n?.tipo ? [{ nombre: s.name, necesidad: nombreNecesidad(n) }] : [];
+                  })
+                }
+              />
+            ) : null}
+
+            <AvisosCuaderno avisos={avisos} onAccion={alAviso} />
+
+            <CargaManual
+              onElegir={alCargarAMano}
+              trabajos={Object.values(trabajos ?? {}).reduce((t, x) => t + (x?.length ?? 0), 0)}
+            />
+
+            <div>
+            {/* Los estudiantes con necesidades educativas (pedido del usuario,
+                25-09-2026): se anotan una vez aquí y el PDC del curso los trae. */}
+            <div className="mt-4 rounded-lg border border-slate-200 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium text-slate-800">🧩 Estudiantes con necesidades educativas</p>
+                  <p className="text-xs text-slate-500">
+                    {totalNee
+                      ? `${totalNee} ${totalNee === 1 ? "estudiante marcado" : "estudiantes marcados"}. Al hacer el PDC de su curso, sus adaptaciones se sugieren solas.`
+                      : "Marca a quienes necesitan adaptaciones curriculares: al hacer el PDC de su curso, se sugieren solas."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {totalNee ? (
+                    <button type="button" onClick={descargarListaNee} className={botonSecundario}>
+                      Descargar lista (PDF)
+                    </button>
+                  ) : null}
+                  {totalNee && periods.length ? (
+                    <span className="flex items-center gap-1">
+                      <select
+                        aria-label="Trimestre del informe"
+                        value={periodoInforme || periodoEnCurso || periods[0].id}
+                        onChange={(event) => setPeriodoInforme(event.target.value)}
+                        className="rounded-lg border border-slate-300 bg-card px-2 py-2 text-sm"
+                      >
+                        {periods.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={descargarInformesNee}
+                        title="Una hoja por estudiante: necesidad, adaptaciones de sus PDC, asistencia, seguimiento y firmas"
+                        className={botonSecundario}
+                      >
+                        Informes del trimestre (PDF)
+                      </button>
+                    </span>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setNeeAbierto(data.groups[0]?.id ?? "")}
+                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                  >
+                    {totalNee ? "Ver y editar" : "Marcar estudiantes"}
+                  </button>
+                </div>
+              </div>
+              {listaNee.length ? (
+                <ul className="mt-2 space-y-1 text-xs">
+                  {listaNee.map(({ curso, estudiantes }) => (
+                    <li key={curso.id}>
+                      <button type="button" onClick={() => setNeeAbierto(curso.id)} className="text-left hover:text-primary">
+                        <strong>{curso.label}:</strong>{" "}
+                        {estudiantes.map((e) => `${e.nombre} (${nombreNecesidad(e)})`).join(" · ")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+
+            {selectedGroups.length ? (
+              <div className="mt-4 rounded-lg border border-slate-200 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-medium text-slate-800">✈️ Ausencias y tareas a distancia</p>
+                    <p className="text-xs text-slate-500">
+                      {totalAusentes
+                        ? `${totalAusentes} ${totalAusentes === 1 ? "estudiante ausente" : "estudiantes ausentes"}: registra lo que te devuelven y va a su nota del trimestre.`
+                        : "¿Alguien de viaje o en el hospital? Su asistencia queda con licencia y le mandas la tarea por WhatsApp."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAusenciasAbierto(selectedGroups[0]?.id ?? "")}
+                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                  >
+                    {totalAusentes ? "Ver ausencias" : "Registrar una ausencia"}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            </div>
+          </>
+        ) : (
+          <div className="rounded-xl border border-border bg-card p-4 text-sm text-slate-600">
+            Primero carga tu lista y elige tus cursos en «Preparar y exportar».{" "}
+            <button type="button" onClick={() => setZona("preparar")} className="font-semibold text-primary underline">
+              Ir a preparar
+            </button>
+          </div>
+        )
+      ) : null}
+
+      {!data || zona === "preparar" ? (
+        <>
 
       <PasoCuaderno
         {...pasos[0]}
@@ -2778,93 +3008,6 @@ function CuadernoEditor({ userId }) {
                 </div>
               ))}
             </div>
-
-            {/* Los estudiantes con necesidades educativas (pedido del usuario,
-                25-09-2026): se anotan una vez aquí y el PDC del curso los trae. */}
-            <div className="mt-4 rounded-lg border border-slate-200 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="text-sm font-medium text-slate-800">🧩 Estudiantes con necesidades educativas</p>
-                  <p className="text-xs text-slate-500">
-                    {totalNee
-                      ? `${totalNee} ${totalNee === 1 ? "estudiante marcado" : "estudiantes marcados"}. Al hacer el PDC de su curso, sus adaptaciones se sugieren solas.`
-                      : "Marca a quienes necesitan adaptaciones curriculares: al hacer el PDC de su curso, se sugieren solas."}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {totalNee ? (
-                    <button type="button" onClick={descargarListaNee} className={botonSecundario}>
-                      Descargar lista (PDF)
-                    </button>
-                  ) : null}
-                  {totalNee && periods.length ? (
-                    <span className="flex items-center gap-1">
-                      <select
-                        aria-label="Trimestre del informe"
-                        value={periodoInforme || periodoEnCurso || periods[0].id}
-                        onChange={(event) => setPeriodoInforme(event.target.value)}
-                        className="rounded-lg border border-slate-300 bg-card px-2 py-2 text-sm"
-                      >
-                        {periods.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.label}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={descargarInformesNee}
-                        title="Una hoja por estudiante: necesidad, adaptaciones de sus PDC, asistencia, seguimiento y firmas"
-                        className={botonSecundario}
-                      >
-                        Informes del trimestre (PDF)
-                      </button>
-                    </span>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => setNeeAbierto(data.groups[0]?.id ?? "")}
-                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
-                  >
-                    {totalNee ? "Ver y editar" : "Marcar estudiantes"}
-                  </button>
-                </div>
-              </div>
-              {listaNee.length ? (
-                <ul className="mt-2 space-y-1 text-xs">
-                  {listaNee.map(({ curso, estudiantes }) => (
-                    <li key={curso.id}>
-                      <button type="button" onClick={() => setNeeAbierto(curso.id)} className="text-left hover:text-primary">
-                        <strong>{curso.label}:</strong>{" "}
-                        {estudiantes.map((e) => `${e.nombre} (${nombreNecesidad(e)})`).join(" · ")}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-
-            {selectedGroups.length ? (
-              <div className="mt-4 rounded-lg border border-slate-200 p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-medium text-slate-800">✈️ Ausencias y tareas a distancia</p>
-                    <p className="text-xs text-slate-500">
-                      {totalAusentes
-                        ? `${totalAusentes} ${totalAusentes === 1 ? "estudiante ausente" : "estudiantes ausentes"}: registra lo que te devuelven y va a su nota del trimestre.`
-                        : "¿Alguien de viaje o en el hospital? Su asistencia queda con licencia y le mandas la tarea por WhatsApp."}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setAusenciasAbierto(selectedGroups[0]?.id ?? "")}
-                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
-                  >
-                    {totalAusentes ? "Ver ausencias" : "Registrar una ausencia"}
-                  </button>
-                </div>
-              </div>
-            ) : null}
 
             <div className="mt-4 flex flex-col gap-3 rounded-lg bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
               <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-700">
@@ -3146,49 +3289,6 @@ function CuadernoEditor({ userId }) {
                       : "Todavía no pasaste ninguna lista."}
                     {" "}Las credenciales se imprimen desde el paso 4.
                   </p>
-                </div>
-
-                {/* Para quien empezó el trimestre en papel (pedido del usuario,
-                    25-09-2026): la asistencia de las clases pasadas y las notas
-                    por casilla, de golpe y con el teclado. */}
-                <div className="rounded-lg border border-slate-200 p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-medium text-slate-800">¿Llevas tu registro en papel?</p>
-                      <p className="text-xs text-slate-500">
-                        Pasa la asistencia de las clases que ya dictaste y las notas de cada casilla. Varias notas en
-                        una casilla se promedian solas.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setPapelAbierto("asistencia")}
-                      className="shrink-0 rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
-                    >
-                      Pasar mi registro de papel
-                    </button>
-                  </div>
-                </div>
-
-                {/* La autoevaluación (5 pts, Ser y Decidir, RM 0001/2026 Art. 29):
-                    antes sólo se escribía en una casilla de la planilla. */}
-                <div className="rounded-lg border border-slate-200 p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-medium text-slate-800">Autoevaluación del trimestre</p>
-                      <p className="text-xs text-slate-500">
-                        Los 5 puntos que se da cada estudiante (Ser y Decidir): un toque por estudiante, con la tabla
-                        para pasar la ficha de «Materiales».
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setPapelAbierto("auto")}
-                      className="shrink-0 rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
-                    >
-                      Cargar autoevaluación
-                    </button>
-                  </div>
                 </div>
 
                 <details className="rounded-lg border border-slate-200 p-3">
@@ -3668,6 +3768,21 @@ function CuadernoEditor({ userId }) {
           </PasoCuaderno>
         </>
       ) : null}
+        </>
+      ) : null}
+      {trabajosAbierto && selectedGroups.length ? (
+        <TrabajosCuaderno
+          abierto
+          onCerrar={() => setTrabajosAbierto(false)}
+          cursos={selectedGroups}
+          fechasDe={(g) => fechasPorCurso[g.id] ?? []}
+          trabajos={trabajos}
+          onTrabajos={setTrabajos}
+          notas={notas}
+          onNotas={setNotas}
+          onCalificar={calificarTrabajo}
+        />
+      ) : null}
       {editandoLista ? (
         <EditorLista
           abierto
@@ -3742,6 +3857,7 @@ function CuadernoEditor({ userId }) {
           nee={nee}
           onNee={setNee}
           ausencias={ausencias}
+          trabajos={trabajos}
         />
       ) : null}
     </div>
