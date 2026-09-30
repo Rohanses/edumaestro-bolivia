@@ -111,9 +111,15 @@ describe('el cuaderno en PDF', () => {
 })
 
 describe('la hoja de cada clase', () => {
-  // Pensada para cursos de hasta 40 (usuario, 30-09-2026): una clase, UNA hoja,
-  // legible y con espacio para escribir a lápiz.
-  it.each([20, 32, 35, 40])('con %i estudiantes, 12 clases son 12 hojas', (n) => {
+  // Una columna, cómoda para leer y escribir a lápiz (usuario, 30-09-2026):
+  // hasta 30 en UNA hoja por clase; si son más, la lista sigue en otra hoja
+  // antes que apretar filas que ya no se pueden llenar.
+  it.each([
+    [20, 12],
+    [30, 12],
+    [35, 24],
+    [40, 24],
+  ])('con %i estudiantes, 12 clases son %i hojas', (n, hojas) => {
     const students = Array.from({ length: n }, (_, i) => ({ name: `MAMANI QUISPE JUAN CARLOS ${i + 1}` }))
     const curso = { id: 'a', label: '5° A', level: 'Primaria', grade: '5', parallel: 'A', students }
     const fechas = Array.from({ length: 12 }, (_, i) => new Date(2026, 8, 7 + 7 * i, 12).toISOString().slice(0, 10))
@@ -131,6 +137,6 @@ describe('la hoja de cada clase', () => {
         diasPorCurso: { a: [1] },
         opciones: { hoja: 'carta', horario: false, filiacion: false, avance: false, clases },
       }).getNumberOfPages()
-    expect(paginas(true) - paginas(false)).toBe(12)
+    expect(paginas(true) - paginas(false)).toBe(hojas)
   })
 })
