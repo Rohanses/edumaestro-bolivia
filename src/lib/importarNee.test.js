@@ -119,3 +119,78 @@ describe('paralelos de cualquier letra', () => {
     expect(leerLinea('Choque Luis, 3° Y, autismo')).toMatchObject({ grado: '3', paralelo: 'Y' })
   })
 })
+
+describe('una lista en tabla, como las que manda la dirección en PDF', () => {
+  // Nombres inventados: los de la lista real del usuario no entran al repositorio.
+  const tabla = [
+    'Lista de estudiantes con discapacidad y dificultades de aprendizaje',
+    'N.º Curso Estudiante Diagnóstico o dificultad reportada Certificación o respaldo',
+    '1 4.º A Pérez Soliz Maicol Grado leve. Discapacidad intelectual y Certificado IDAI',
+    'psicológica.',
+    '2 4.º B Ticona Ruiz Esequiel Dificultad de aprendizaje. Certificado IDAI 2024',
+    '3 4.º B Flores Kevin Dificultad de aprendizaje. Autismo tipo 1, déficit de',
+    'atención en tratamiento.',
+    'Lista de estudiantes con problemas de aprendizaje',
+    'Lista independiente según el dictado.',
+    'N.º Curso Estudiante Observaciones',
+    '1 4.º A Peres Maicol Corroborar nombre completo.',
+    '2 5.º A Rojas Brayan',
+  ].join('\n')
+  const grupos = [
+    curso('a4', '4', 'A', [['PEREZ SOLIZ MAYCOL']]),
+    curso('b4', '4', 'B', [
+      ['TICONA RUIZ EZEQUIEL'],
+      ['FLORES CHOQUE KEVIN'],
+      ['FLORES MAMANI KEVIN'],
+    ]),
+    curso('a5', '5', 'A', [['ROJAS LIMA BRAYAN']]),
+  ]
+
+  it('lee cada fila aunque ocupe varios renglones, con «4.º A» y la necesidad del título', () => {
+    const filas = leerLista(tabla)
+    expect(filas.map((f) => [f.grado, f.paralelo, f.nombre])).toEqual([
+      ['4', 'A', 'PEREZ SOLIZ MAICOL'],
+      ['4', 'B', 'TICONA RUIZ ESEQUIEL'],
+      ['4', 'B', 'FLORES KEVIN'],
+      ['4', 'A', 'PERES MAICOL'],
+      ['5', 'A', 'ROJAS BRAYAN'],
+    ])
+    expect(filas[0].necesidad).toEqual({ tipo: 'Discapacidad', subtipo: 'Intelectual' })
+    expect(filas[1].necesidad).toEqual({ tipo: 'Dificultad de aprendizaje', subtipo: 'General' })
+    expect(filas[2].necesidad.tipo).toBe('TEA') // autismo antes que déficit de atención
+    expect(filas[4].necesidad).toEqual({ tipo: 'Dificultad de aprendizaje', subtipo: 'General' })
+  })
+
+  it('con el nombre mal escrito, propone al MÁS PARECIDO de su curso; el repetido se marca una vez', () => {
+    const r = emparejar(leerLista(tabla), { grupos, claveDe })
+    expect(r[0]).toMatchObject({ eleccion: { nombre: 'PEREZ SOLIZ MAYCOL' } })
+    expect(r[1]).toMatchObject({ eleccion: { nombre: 'TICONA RUIZ EZEQUIEL' } }) // Esequiel → Ezequiel
+    // Dos «Flores … Kevin» igual de parecidos: no se elige por el maestro.
+    expect(r[2]).toMatchObject({ estado: 'dudoso', eleccion: null })
+    expect(r[2].opciones).toHaveLength(2)
+    expect(r[3].estado).toBe('repetido') // «Peres Maicol» es el mismo de la fila 1
+    expect(r[4]).toMatchObject({ eleccion: { nombre: 'ROJAS LIMA BRAYAN' } })
+    const { marcados } = aplicar({}, r)
+    expect(marcados).toBe(3)
+  })
+
+  it('reconoce «dificultad de aprendizaje» con sus espacios (antes sólo la escrita junta)', () => {
+    expect(reconocerNecesidad('Dificultad de aprendizaje.')).toEqual({
+      tipo: 'Dificultad de aprendizaje',
+      subtipo: 'General',
+    })
+    expect(reconocerNecesidad('problemas de aprendizaje')?.tipo).toBe('Dificultad de aprendizaje')
+  })
+})
+
+describe('fuera de su curso', () => {
+  it('si en su curso no hay nadie parecido, muestra los de otros cursos pero no elige', () => {
+    const grupos = [
+      curso('a4', '4', 'A', [['PEREZ LUNA ANA']]),
+      curso('b4', '4', 'B', [['QUISPE ROJAS EVA']]),
+    ]
+    const [r] = emparejar(leerLista('Quispe Rojas Eva, 4.º A, TDAH'), { grupos, claveDe })
+    expect(r).toMatchObject({ estado: 'dudoso', fueraDeSuCurso: true, eleccion: null })
+    expect(r.opciones[0].nombre).toBe('QUISPE ROJAS EVA')
+  })
+})

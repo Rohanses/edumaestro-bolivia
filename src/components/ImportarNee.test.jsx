@@ -37,7 +37,7 @@ describe('importar la lista de la dirección', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: /Buscar en mis cursos/ }))
     expect(screen.getByText('1 encontrados')).toBeTruthy()
-    expect(screen.getByText('1 para elegir')).toBeTruthy()
+    expect(screen.getByText('1 parecidos, revísalos')).toBeTruthy()
     expect(screen.getByText('1 no encontrados')).toBeTruthy()
     // El dudoso: se elige el de 5° B.
     fireEvent.change(document.querySelector('[aria-label="¿Quién es?"]'), {
