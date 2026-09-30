@@ -109,3 +109,28 @@ describe('el cuaderno en PDF', () => {
     expect(pdf).toContain('(DP) Tj')
   })
 })
+
+describe('la hoja de cada clase', () => {
+  // Pensada para cursos de hasta 40 (usuario, 30-09-2026): una clase, UNA hoja,
+  // legible y con espacio para escribir a lápiz.
+  it.each([20, 32, 35, 40])('con %i estudiantes, 12 clases son 12 hojas', (n) => {
+    const students = Array.from({ length: n }, (_, i) => ({ name: `MAMANI QUISPE JUAN CARLOS ${i + 1}` }))
+    const curso = { id: 'a', label: '5° A', level: 'Primaria', grade: '5', parallel: 'A', students }
+    const fechas = Array.from({ length: 12 }, (_, i) => new Date(2026, 8, 7 + 7 * i, 12).toISOString().slice(0, 10))
+    const avance = fechas.map((f, i) => ({ num: Math.floor(i / 4) + 1, semana: (i % 4) + 1, contenido: 'Voleibol: voleo de dedos', tienePdc: true, fechas: [f] }))
+    const criterios = { ser: [], saber: [], hacer: [] }
+    for (const num of [1, 2, 3]) for (const d of ['ser', 'saber', 'hacer']) criterios[d].push({ num, texto: 'c' })
+    const plan = { porNumero: { 1: {}, 2: {}, 3: {} }, faltan: [], avance, temaPorFecha: {}, criterios, totalCriterios: 9 }
+    const paginas = (clases) =>
+      crearCuadernoPdf({
+        config: { gestion: '2026', area: 'Educación Física', sistema: 'trimestral' },
+        selectedGroups: [curso],
+        calendarMap: { a: { t3: fechas } },
+        periods: [{ id: 't3', label: 'Tercer trimestre' }],
+        planes: { a: { t3: plan } },
+        diasPorCurso: { a: [1] },
+        opciones: { hoja: 'carta', horario: false, filiacion: false, avance: false, clases },
+      }).getNumberOfPages()
+    expect(paginas(true) - paginas(false)).toBe(12)
+  })
+})

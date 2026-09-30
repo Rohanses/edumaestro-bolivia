@@ -485,65 +485,128 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
     columnStyles: { 0: { cellWidth: 26, fontStyle: 'bold' }, 1: { cellWidth: ancho - 2 * M - 26 } },
   })
 
-  // Qué se evalúa hoy y cómo se marca.
+  // Qué se evalúa hoy y cómo se marca. Cada casilla lleva un rótulo corto
+  // («HACER 1», «SABER») que es el mismo de la columna de la lista: así la
+  // lista puede tener columnas angostas y seguir diciendo qué es cada una.
   const productos = (clase.productos ?? []).filter(Boolean)
+  const cuantosDe = (d) => productos.filter((p) => p.dimension === d).length
+  const vistos = {}
+  const cortos = productos.map((p) => {
+    vistos[p.dimension] = (vistos[p.dimension] ?? 0) + 1
+    const dim = p.dimension.toUpperCase()
+    return cuantosDe(p.dimension) > 1 ? `${dim} ${vistos[p.dimension]}` : dim
+  })
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 2,
     margin: { left: M, right: M },
     theme: 'grid',
     head: [['Se evalúa hoy', 'Qué hace el estudiante', 'Dónde', 'Se marca']],
-    body: productos.map((p) => [
-      `${p.dimension.toUpperCase()} · ${p.titulo}`,
-      p.consigna,
-      p.donde,
-      comoSeMarca(p),
-    ]),
+    body: productos.map((p, i) => [`${cortos[i]} · ${p.titulo}`, p.consigna, p.donde, comoSeMarca(p)]),
     styles: { fontSize: 7.5, cellPadding: 0.9, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto },
     headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', fontSize: 7.5 },
     columnStyles: { 0: { cellWidth: 46, fontStyle: 'bold' }, 2: { cellWidth: 18, halign: 'center' }, 3: { cellWidth: 20, halign: 'center' } },
   })
 
-  // La lista, para marcar en la cancha.
-  // Una clase, una hoja: si la lista no entra, se aprieta la fila antes que
-  // partir el curso en dos páginas (el maestro lleva UNA hoja a la cancha).
+  // La lista, para marcar en la cancha: UNA hoja por clase (el maestro lleva
+  // una hoja a la cancha) y que se lea y se pueda escribir a lápiz.
+  //
+  // Antes, con 35 estudiantes o más la lista se pasaba a una segunda hoja; y
+  // apretar las filas para que entrara las dejaba de menos de 3 mm, ilegibles e
+  // imposibles de llenar a mano (usuario, 30-09-2026). Ahora: si en una columna
+  // la fila queda de 4,5 mm o más, una columna con «Observación»; si no, la
+  // lista se parte en DOS columnas lado a lado en la misma hoja (es apaisada),
+  // con filas de 4,5 mm o más y la letra de siempre.
   const n = curso.students.length || 1
   const inicio = doc.lastAutoTable.finalY + 2.5
-  // 21 mm de descuento: la cabecera de dos renglones (~9) más el pie (~12).
-  const altoFila = Math.max(3, Math.min(7, (alto - inicio - 21) / n))
-  const fuenteLista = altoFila < 4 ? 6.2 : 7
+  const util = ancho - 2 * M
+  const altoRenglon = (f) => f * 0.3528 * 1.15
+  const disponible = (renglonesCabecera) => alto - inicio - (renglonesCabecera * altoRenglon(6.5) + 1.2) - 11
+  const filaDe = (s, i) => {
+    const clave = claveEstudiante(s, curso)
+    const suyas = notasCurso?.[clase.fecha]?.[clave] ?? {}
+    const marca = marcasCurso?.[clase.fecha]?.[clave]
+    // Lo marcado en la app sale impreso; lo demás, en blanco para el lápiz.
+    return [i + 1, s.name, esMarca(marca) ? marca : '', ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
+  }
+  const estilos = (altoFila) => ({
+    fontSize: 7,
+    cellPadding: 0.4,
+    lineColor: COLOR.linea,
+    lineWidth: 0.1,
+    textColor: COLOR.texto,
+    minCellHeight: altoFila,
+    valign: 'middle',
+    overflow: 'ellipsize',
+  })
+  const cabecera = { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', fontSize: 6.5, valign: 'middle', halign: 'center' }
+
+  doc.setFontSize(6.5)
+  const titulos = productos.map((p, i) => `${cortos[i]} · ${p.titulo}\n(${comoSeMarca(p)})`)
+  const renglones1 = Math.max(2, ...titulos.map((t) => doc.splitTextToSize(t, 25).length))
+  const fila1 = Math.min(7, disponible(renglones1) / n)
+
+  if (fila1 >= 4.5) {
+    autoTable(doc, {
+      startY: inicio,
+      margin: { left: M, right: M, top: M + 13, bottom: 9 },
+      theme: 'grid',
+      head: [['N°', 'APELLIDOS Y NOMBRES', 'ASIST.', ...titulos, 'OBSERVACIÓN']],
+      body: curso.students.map(filaDe),
+      showHead: 'everyPage',
+      rowPageBreak: 'avoid',
+      styles: estilos(fila1),
+      headStyles: cabecera,
+      alternateRowStyles: { fillColor: COLOR.raya },
+      columnStyles: {
+        0: { cellWidth: 7, halign: 'center' },
+        1: { cellWidth: 62 },
+        2: { cellWidth: 11, halign: 'center', fontStyle: 'bold' },
+        ...Object.fromEntries(productos.map((_, i) => [i + 3, { cellWidth: 26, halign: 'center' }])),
+      },
+    })
+    return
+  }
+
+  // Dos columnas: la mitad del curso a cada lado, con los rótulos cortos.
+  const k = productos.length
+  const mitad = Math.ceil(n / 2)
+  const anchoMarca = k >= 5 ? 11 : 12
+  const anchoObs = 12
+  const separacion = 3
+  const anchoNombre = Math.max(34, Math.floor((util - separacion) / 2 - (6 + 8 + anchoMarca * k + anchoObs)))
+  const fila2 = Math.max(3.6, Math.min(7, disponible(2) / mitad))
+  const lado = (i) => (curso.students[i] ? filaDe(curso.students[i], i) : Array(k + 4).fill(''))
+  const porLado = k + 4 // N°, nombre, asist., marcas, obs.
+  const encabezado = ['N°', 'APELLIDOS Y NOMBRES', 'A', ...productos.map((p, i) => `${cortos[i]}\n(${comoSeMarca(p)})`), 'OBS.']
+  const columnasLado = (desde) => ({
+    [desde]: { cellWidth: 6, halign: 'center' },
+    [desde + 1]: { cellWidth: anchoNombre },
+    [desde + 2]: { cellWidth: 8, halign: 'center', fontStyle: 'bold' },
+    ...Object.fromEntries(productos.map((_, i) => [desde + 3 + i, { cellWidth: anchoMarca, halign: 'center' }])),
+    [desde + 3 + k]: { cellWidth: anchoObs },
+  })
   autoTable(doc, {
     startY: inicio,
     margin: { left: M, right: M, top: M + 13, bottom: 9 },
     theme: 'grid',
-    head: [
-      [
-        'N°',
-        'APELLIDOS Y NOMBRES',
-        'ASIST.',
-        ...productos.map((p) => `${p.titulo}
-(${comoSeMarca(p)})`),
-        'OBSERVACIÓN',
-      ],
-    ],
-    // Lo que ya se marcó en la app sale impreso —la asistencia del día y las
-    // notas—; lo demás, en blanco para el lápiz. Antes la asistencia no salía:
-    // el maestro pasaba lista en la app y la hoja del día la traía vacía.
-    body: curso.students.map((s, i) => {
-      const clave = claveEstudiante(s, curso)
-      const suyas = notasCurso?.[clase.fecha]?.[clave] ?? {}
-      const marca = marcasCurso?.[clase.fecha]?.[clave]
-      return [i + 1, s.name, esMarca(marca) ? marca : '', ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
-    }),
+    head: [[...encabezado, '', ...encabezado]],
+    body: Array.from({ length: mitad }, (_, r) => [...lado(r), '', ...lado(r + mitad)]),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
-    styles: { fontSize: fuenteLista, cellPadding: 0.4, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto, minCellHeight: altoFila, valign: 'middle', overflow: 'ellipsize' },
-    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', fontSize: 6.5, valign: 'middle', halign: 'center' },
+    styles: estilos(fila2),
+    headStyles: { ...cabecera, fontSize: 6 },
     alternateRowStyles: { fillColor: COLOR.raya },
     columnStyles: {
-      0: { cellWidth: 7, halign: 'center' },
-      1: { cellWidth: 62 },
-      2: { cellWidth: 11, halign: 'center', fontStyle: 'bold' },
-      ...Object.fromEntries(productos.map((_, i) => [i + 3, { cellWidth: 26, halign: 'center' }])),
+      ...columnasLado(0),
+      [porLado]: { cellWidth: separacion },
+      ...columnasLado(porLado + 1),
+    },
+    // La columna del medio es sólo aire: sin bordes ni raya.
+    didParseCell: (data) => {
+      if (data.column.index === porLado) {
+        data.cell.styles.lineWidth = 0
+        data.cell.styles.fillColor = [255, 255, 255]
+      }
     },
   })
 }
