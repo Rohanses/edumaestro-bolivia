@@ -80,6 +80,13 @@ describe('el registro oficial con lo del papel', () => {
     expect(r.nota).toBeNull()
   })
 
+  it('con el Ser de las clases no hace falta escribir la Participación', () => {
+    const auto = { ser: { 0: 8, 1: 10 }, saber: { 0: 40 }, hacer: { 0: 36 }, promedio: {} }
+    const r = combinarCasillas({ auto, manual: { auto: '5' }, asistencia: 9 })
+    expect(r.promedio.ser).toBe(9) // 9, 8, 10
+    expect(r.nota).toBe(9 + 40 + 36 + 5)
+  })
+
   it('lo de las clases y lo del papel en la misma casilla se promedian juntos', () => {
     const auto = { ser: {}, saber: { 0: 45 }, hacer: {}, promedio: {} }
     const r = combinarCasillas({ auto, manual: { 'saber:0': '35' } })

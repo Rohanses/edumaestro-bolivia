@@ -2,7 +2,7 @@ const BOTON = {
   pdc: 'Crear el PDC',
   lista: 'Pasar esa lista',
   tareas: 'Anotar entregas',
-  confirmar: 'Confirmar',
+  confirmar: 'Cerrar el PDC',
   calendario: 'Poner mis clases',
 }
 

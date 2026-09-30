@@ -72,6 +72,9 @@ import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
 import CargaManual from "../components/CargaManual.jsx";
 import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
 import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
+import NotasTrimestre from "../components/NotasTrimestre.jsx";
+import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
+import { crearFichasAutoevaluacionPdf } from "../lib/fichasAutoevaluacionPdf.js";
 import { LEYENDA_ADAPTADA, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
 import { crearListaNeePdf } from "../lib/neePdf.js";
 import { crearInformeNeePdf } from "../lib/informeNeePdf.js";
@@ -774,13 +777,17 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
         const primero = cel(dim.items[0].col, r);
         const ultimo = cel(dim.items.at(-1).col, r);
         const promedio = `IFERROR(MIN(ROUND(AVERAGE(${primero}:${ultimo}),0),${dim.peso}),"")`;
-        // El SER lleva la Participación, que sólo pone el maestro: sin ella su
-        // promedio queda en blanco, igual que en el PDF. Antes el Excel lo
-        // calculaba con la asistencia sola y los dos documentos no coincidían.
+        // El SER: con la asistencia SOLA queda en blanco (ponía 10 a todo el
+        // curso a mitad de trimestre); con Participación o con algún criterio de
+        // Ser de las clases, se calcula. La misma regla que el PDF
+        // (combinarCasillas, registroEnPapel.js).
+        const conAlgoDeSer = [colParticipacion, ...dim.items.filter((item) => item.clave !== "asistencia" && item.clave !== "participacion").map((item) => item.col)]
+          .filter((c) => c != null)
+          .map((c) => cel(c, r));
         put(
           dim.prom,
           r,
-          dim.clave === "ser" && colParticipacion != null ? `IF(${cel(colParticipacion, r)}="","",${promedio})` : promedio,
+          dim.clave === "ser" && conAlgoDeSer.length ? `IF(COUNT(${conAlgoDeSer.join(",")})=0,"",${promedio})` : promedio,
         );
       });
       // Lo pasado del papel: el promedio de cada casilla, ya calculado.
@@ -1196,6 +1203,7 @@ function CuadernoEditor({ userId }) {
   // Trabajos y presentaciones calificados a mano (lib/trabajosCuaderno.js).
   const [trabajos, setTrabajos] = useState(guardado?.trabajos ?? {});
   const [trabajosAbierto, setTrabajosAbierto] = useState(false);
+  const [notasAbierto, setNotasAbierto] = useState(false);
   // Dos zonas (revisión del recorrido, 30-09-2026): lo de cada día y lo que se
   // prepara una vez o se descarga al cerrar. Con la lista lista, se abre en el día.
   const [zona, setZona] = useState(guardado?.data && guardado?.selectedGroupIds?.length ? "dia" : "preparar");
@@ -2628,6 +2636,37 @@ function CuadernoEditor({ userId }) {
     else if (tipo === "papel") setPapelAbierto("asistencia");
     else if (tipo === "auto") setPapelAbierto("auto");
   }
+  // Las notas del trimestre para verlas en el cuaderno (lib/notasDelTrimestre.js):
+  // la misma cuenta que el registro que se descarga.
+  function calcularNotas(curso, periodo) {
+    const fechas = calendarMap[curso.id]?.[periodo.id] ?? [];
+    const plan = planesParaPasarLista?.[curso.id]?.[periodo.id] ?? null;
+    const clases = plan && fechas.length
+      ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso: notas?.[curso.id], metas: metas?.[curso.id], trabajos: trabajos?.[curso.id] })
+      : [];
+    return notasDelTrimestre({
+      curso,
+      clases,
+      fechas,
+      notasCurso: notas?.[curso.id],
+      marcasCurso: marcas?.[curso.id],
+      manual: casillas?.[curso.id]?.[periodo.id],
+      confirmado: (clase) => Boolean(clase.num && cierres?.[curso.id]?.[idDelMes(periodo.id, clase.num)]),
+      claveDe: claveEstudiante,
+    });
+  }
+  function descargarFichasAutoevaluacion(curso, periodo) {
+    try {
+      const doc = crearFichasAutoevaluacionPdf({ config: configParaExportar, curso, periodo });
+      doc.save(nombreCuaderno(`autoevaluacion-${periodo.id}`, { config, grupos: [curso] }));
+      track("autoevaluacion_fichas", { estudiantes: curso.students.length });
+    } catch (e) {
+      toast(`No se pudieron crear las fichas: ${e.message}`, "error");
+    }
+  }
+  const conPuntaje = selectedGroups.some((g) => !evaluacionCualitativa(g));
+  const periodoDeNotas = periodosCuaderno.find((p) => p.id === periodoEnCurso)?.id ?? periodosCuaderno[0]?.id;
+
   function calificarTrabajo(cursoId, fecha, producto) {
     setTrabajosAbierto(false);
     setListaDesde({ cursoId, fecha, vista: "evaluar", producto });
@@ -2705,6 +2744,27 @@ function CuadernoEditor({ userId }) {
             ) : null}
 
             <AvisosCuaderno avisos={avisos} onAccion={alAviso} />
+
+            {conPuntaje ? (
+              <section className="rounded-2xl border border-border bg-card p-4" aria-labelledby="eval-trimestre">
+                <h2 id="eval-trimestre" className="text-base font-bold text-slate-800">📊 Evaluación del trimestre</h2>
+                <p className="text-xs text-slate-500">
+                  Cada PDC (mes) se evalúa por sus criterios y se cierra con su resultado. La nota final es del trimestre:
+                  Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5, que se toma una sola vez por trimestre.
+                </p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                  <button type="button" onClick={() => setNotasAbierto(true)} className="rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">
+                    Ver notas del trimestre
+                  </button>
+                  <button type="button" onClick={() => setPapelAbierto("auto")} className="rounded-xl border border-primary/40 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10">
+                    Cargar autoevaluación
+                  </button>
+                  <button type="button" onClick={() => { setZona("preparar"); irAlPaso(4); }} className="rounded-xl border border-border px-3 py-2.5 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary">
+                    Cierre del PDC
+                  </button>
+                </div>
+              </section>
+            ) : null}
 
             <CargaManual
               onElegir={alCargarAMano}
@@ -3706,12 +3766,13 @@ function CuadernoEditor({ userId }) {
             {usarPDC && hayPDC ? (
               <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <summary className="cursor-pointer text-sm font-semibold text-slate-800">
-                  Cierre del mes: revisar cuadernillos y confirmar notas
-                  {mesesSinConfirmar.length ? ` · ${mesesSinConfirmar.length} mes(es) por confirmar` : ""}
+                  Cierre del PDC (cada mes): revisar cuadernillos, ver el resultado y confirmar
+                  {mesesSinConfirmar.length ? ` · ${mesesSinConfirmar.length} por confirmar` : ""}
                 </summary>
                 <p className="mt-1 text-xs text-slate-600">
-                  Todas las notas de cada clase quedan en el registro detallado. Al confirmar un mes, su promedio pasa
-                  a las casillas del registro oficial: una por criterio del PDC.
+                  Cada PDC es un mes y se evalúa por sus criterios. Todas las notas de cada clase quedan en el registro
+                  detallado; al confirmar el PDC, su promedio pasa a las casillas del registro oficial (una por criterio)
+                  y ves quiénes necesitan reforzamiento. La autoevaluación es del trimestre, no de cada PDC.
                 </p>
                 <div className="mt-3">
                   <CierreDelMes
@@ -3729,10 +3790,10 @@ function CuadernoEditor({ userId }) {
             ) : null}
             {mesesSinConfirmar.length ? (
               <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                Estos meses tienen notas sin confirmar y no aparecerán en el registro oficial:{" "}
+                Estos PDC tienen notas sin confirmar y no aparecerán en el registro oficial:{" "}
                 {mesesSinConfirmar.slice(0, 4).join(" · ")}
                 {mesesSinConfirmar.length > 4 ? ` y ${mesesSinConfirmar.length - 4} más` : ""}. Confírmalos en el
-                cierre del mes.
+                cierre del PDC.
               </p>
             ) : null}
             {error ? (
@@ -3769,6 +3830,26 @@ function CuadernoEditor({ userId }) {
         </>
       ) : null}
         </>
+      ) : null}
+      {notasAbierto && selectedGroups.length ? (
+        <NotasTrimestre
+          abierto
+          onCerrar={() => setNotasAbierto(false)}
+          cursos={selectedGroups.filter((g) => !evaluacionCualitativa(g))}
+          periodos={periodosCuaderno}
+          periodoInicial={periodoDeNotas}
+          calcular={calcularNotas}
+          onAutoevaluacion={() => {
+            setNotasAbierto(false);
+            setPapelAbierto("auto");
+          }}
+          onFichas={descargarFichasAutoevaluacion}
+          onConfirmar={() => {
+            setNotasAbierto(false);
+            setZona("preparar");
+            irAlPaso(4);
+          }}
+        />
       ) : null}
       {trabajosAbierto && selectedGroups.length ? (
         <TrabajosCuaderno

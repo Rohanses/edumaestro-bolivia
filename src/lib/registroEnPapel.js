@@ -145,9 +145,13 @@ export function combinarCasillas({ auto, manual, asistencia = null }) {
     const valores = Object.values(salida[dim])
     salida.promedio[dim] = valores.length ? redondear(promedio(valores)) : null
   }
-  // El SER lleva la Participación, que sólo pone el maestro: sin ella su
-  // promedio queda para completar a mano, como hasta ahora.
-  if (salida.participacion !== null) {
+  // El SER: asistencia, Participación (si el maestro la puso) y los criterios de
+  // Ser de las clases. Antes exigía la Participación y, aunque el maestro hubiera
+  // marcado el Ser de las 12 clases del trimestre, la nota trimestral salía en
+  // blanco hasta escribirla a mano estudiante por estudiante (revisión del
+  // 30-09-2026). La asistencia SOLA sigue sin bastar: a mitad de trimestre
+  // ponía 10 en Ser a todo el curso.
+  if (salida.participacion !== null || Object.keys(salida.ser).length) {
     const ser = [asistencia, salida.participacion, ...Object.values(salida.ser)].filter(
       (v) => v !== null && v !== undefined,
     )

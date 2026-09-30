@@ -45,11 +45,32 @@ export const AUTOEVALUACION_INDICADORES = {
   ],
 }
 
-/** Filas del instrumento de autoevaluación (Ser + Decidir) con la escala. */
-export function indicadoresAutoevaluacion() {
+/**
+ * Las de Educación Física, en lo que el estudiante vive en la cancha. Las
+ * generales («Pienso de forma crítica y propongo mejoras a mi realidad») no le
+ * dicen nada a un niño de 4° después de un partido (revisión del 30-09-2026).
+ * Siguen siendo 3 de Ser y 3 de Decidir: la cuenta de la ficha (12 → 5) no cambia.
+ */
+export const AUTOEVALUACION_EF = {
+  ser: [
+    'Respeto las reglas y a mis compañeros, gane o pierda.',
+    'Ayudo a mis compañeros y trabajo en equipo.',
+    'Cuido mi cuerpo: caliento, tomo agua y aviso si algo me duele.',
+  ],
+  decidir: [
+    'Participo en todas las actividades, aunque me cuesten.',
+    'Cuido y ordeno el material deportivo sin que me lo pidan.',
+    'Hago actividad física también fuera de la escuela.',
+  ],
+}
+const ES_EF = /educaci[oó]n f[ií]sica|deport/i
+
+/** Filas del instrumento de autoevaluación (Ser + Decidir) con la escala; propias del área si las hay. */
+export function indicadoresAutoevaluacion(area = '') {
+  const fuente = ES_EF.test(String(area ?? '')) ? AUTOEVALUACION_EF : AUTOEVALUACION_INDICADORES
   return [
-    ...AUTOEVALUACION_INDICADORES.ser.map((texto) => ({ dimension: 'Ser', texto })),
-    ...AUTOEVALUACION_INDICADORES.decidir.map((texto) => ({ dimension: 'Decidir', texto })),
+    ...fuente.ser.map((texto) => ({ dimension: 'Ser', texto })),
+    ...fuente.decidir.map((texto) => ({ dimension: 'Decidir', texto })),
   ]
 }
 
@@ -101,7 +122,11 @@ export function areasDePDC(pdc) {
   if (fuente) {
     // Spread para preservar campos extra (temas, objetivoAprendizaje) que usa el
     // diagnóstico; area y criterios quedan garantizados con defaults.
-    return fuente.map((a) => ({ ...a, area: a.area ?? '', criterios: a.criterios ?? criteriosVacios() }))
+    return fuente.map((a) => ({
+      ...a,
+      area: a.area ?? '',
+      criterios: a.criterios ?? criteriosVacios(),
+    }))
   }
   return [
     {
