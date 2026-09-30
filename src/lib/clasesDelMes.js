@@ -1,6 +1,7 @@
 import { productosParaClase } from './productosEvaluables.js'
 import {
   guiaConMetas,
+  guiaPorId,
   guiasDelMes,
   metaDe,
   nombreMes,
@@ -134,7 +135,15 @@ export function clasesDelPeriodo({
   return base.map((clase, i) => {
     const catalogo = productosParaClase({ area, grado: curso?.grade, tema: clase.tema, usados })
     for (const p of catalogo) if (p) usados.push(p.id)
-    const guia = guiaDe[i]
+    // Una clase que YA se evaluó con una guía la conserva aunque el PDC cambie
+    // de tema: sus notas están atadas a las casillas de esa guía y, si la guía
+    // cambiaba, quedaban sin casilla y se perdían sin aviso (30-09-2026). Las
+    // clases sin notas sí toman la guía del PDC nuevo.
+    const conNotas = Object.values(notasCurso?.[clase.fecha] ?? {}).flatMap((porProducto) =>
+      Object.keys(porProducto ?? {}),
+    )
+    const evaluadaCon = conNotas.map((id) => guiaPorId(id.split(':')[0])).find(Boolean)
+    const guia = evaluadaCon ?? guiaDe[i]
     // Si la clase ya se evaluó con el catálogo, sigue con él: cambiarle las
     // casillas dejaría sus notas sin producto al que pertenecer.
     const marcados = new Set(

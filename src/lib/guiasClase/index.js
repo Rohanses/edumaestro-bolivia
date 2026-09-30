@@ -47,6 +47,20 @@ export const FAMILIAS = [
   { ...FAMILIA_SALUD, guias: GUIAS_SALUD },
 ]
 
+/**
+ * Una guía por su id, con su familia: la de una clase que ya se evaluó con ella
+ * (ver clasesDelPeriodo). null si no existe.
+ */
+export function guiaPorId(id) {
+  if (!id) return null
+  for (const f of FAMILIAS)
+    for (const lista of Object.values(f.guias ?? {})) {
+      const guia = lista.find((g) => g.id === id)
+      if (guia) return { ...guia, familia: f.nombre, molde: f.molde }
+    }
+  return null
+}
+
 const gradoNum = (grado) => Number(String(grado ?? '').match(/\d+/)?.[0]) || 0
 
 /** La familia de un tema, o null si todavía no hay guías para él. */

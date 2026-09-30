@@ -141,3 +141,54 @@ describe('bordes', () => {
     expect(rotuloDeClase({})).toBe('Sin PDC conectado')
   })
 })
+
+describe('cambiar el PDC después de haber evaluado', () => {
+  const curso = { id: 'c', grade: '5', level: 'Primaria', students: [{ name: 'ANA' }] }
+  const fechas = ['2026-10-01', '2026-10-08']
+  const plan = (tema) => ({
+    avance: fechas.map((f, i) => ({
+      num: 1,
+      semana: i + 1,
+      contenido: tema,
+      tienePdc: true,
+      fechas: [f],
+    })),
+    criterios: {
+      ser: [{ num: 1, texto: 's' }],
+      saber: [{ num: 1, texto: 'a' }],
+      hacer: [{ num: 1, texto: 'h' }],
+    },
+  })
+  const antes = clasesDelPeriodo({
+    plan: plan('Voleibol: voleo de dedos'),
+    fechas,
+    curso,
+    area: 'Educación Física',
+  })
+
+  it('la clase sin notas toma la guía del PDC nuevo', () => {
+    const despues = clasesDelPeriodo({
+      plan: plan('Baloncesto: el dribling'),
+      fechas,
+      curso,
+      area: 'Educación Física',
+    })
+    expect(antes[1].guia.familia).not.toBe(despues[1].guia.familia)
+  })
+
+  it('la clase ya evaluada conserva su guía: sus notas no se pierden', () => {
+    const p = antes[0].productos[0]
+    const notasCurso = { [fechas[0]]: { ana: { [p.id]: 'S' } } }
+    const despues = clasesDelPeriodo({
+      plan: plan('Baloncesto: el dribling'),
+      fechas,
+      curso,
+      area: 'Educación Física',
+      notasCurso,
+    })
+    expect(despues[0].guia.id).toBe(antes[0].guia.id)
+    expect(despues[0].productos.some((x) => x.id === p.id)).toBe(true)
+    // La de la semana siguiente, sin notas, sí cambió.
+    expect(despues[1].guia.id).not.toBe(antes[1].guia.id)
+  })
+})
