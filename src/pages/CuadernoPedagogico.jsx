@@ -64,6 +64,7 @@ import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
 import EstudiantesNee from "../components/EstudiantesNee.jsx";
+import ImportarNee from "../components/ImportarNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
@@ -265,6 +266,19 @@ async function readInputFile(file) {
     return (await file.text()).split(/\r?\n/);
   }
   throw new Error("Formato no compatible. Utiliza un archivo PDF o Markdown (.md).");
+}
+
+// La lista de estudiantes con discapacidad que da la dirección: PDF, Excel o
+// texto, en líneas (ver lib/importarNee.js). Las celdas de Excel van separadas
+// por tabulador, como al pegarlas.
+async function leerArchivoLista(file) {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  if (["xlsx", "xls", "csv"].includes(extension)) {
+    const libro = XLSX.read(await file.arrayBuffer(), { type: "array" });
+    return libro.SheetNames.flatMap((hoja) => XLSX.utils.sheet_to_csv(libro.Sheets[hoja], { FS: "\t" }).split(/\r?\n/));
+  }
+  if (extension === "pdf") return extractPdfLines(file);
+  return (await file.text()).split(/\r?\n/);
 }
 
 function safeFileName(value) {
@@ -1213,6 +1227,7 @@ function CuadernoEditor({ userId }) {
   // prepara una vez o se descarga al cerrar. Con la lista lista, se abre en el día.
   const [zona, setZona] = useState(guardado?.data && guardado?.selectedGroupIds?.length ? "dia" : "preparar");
   const [neeAbierto, setNeeAbierto] = useState(null);
+  const [importarNeeAbierto, setImportarNeeAbierto] = useState(false);
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
@@ -2831,6 +2846,14 @@ function CuadernoEditor({ userId }) {
                   ) : null}
                   <button
                     type="button"
+                    onClick={() => setImportarNeeAbierto(true)}
+                    title="Pega o sube la lista de la dirección: se marcan todos de una vez"
+                    className={botonSecundario}
+                  >
+                    📋 Importar una lista
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setNeeAbierto(data.groups[0]?.id ?? "")}
                     className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
                   >
@@ -3911,6 +3934,16 @@ function CuadernoEditor({ userId }) {
           onNotas={setNotas}
           clasesDe={clasesDe}
           nee={nee}
+        />
+      ) : null}
+      {importarNeeAbierto && data?.groups?.length ? (
+        <ImportarNee
+          abierto
+          onCerrar={() => setImportarNeeAbierto(false)}
+          grupos={data.groups}
+          nee={nee}
+          onNee={setNee}
+          leerArchivo={leerArchivoLista}
         />
       ) : null}
       {neeAbierto !== null && data?.groups?.length ? (
