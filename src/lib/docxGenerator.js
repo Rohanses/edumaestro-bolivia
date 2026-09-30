@@ -1428,7 +1428,7 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
 // AUTOEVALUACIÓN del estudiante (Ser + Decidir, 5 pts) — Reglamento Art. 29
 // ─────────────────────────────────────────────────────────────────────────────
 
-function tablaAutoevaluacion() {
+function tablaAutoevaluacion(area = '') {
   const anchoDim = 1400
   const anchoInd = 5400
   const anchoEscala = Math.floor((ANCHO_TABLA - anchoDim - anchoInd) / ESCALA_AUTOEVAL.length)
@@ -1443,7 +1443,7 @@ function tablaAutoevaluacion() {
       ],
     }),
   ]
-  const filasPorDim = indicadoresAutoevaluacion()
+  const filasPorDim = indicadoresAutoevaluacion(area)
   ;['Ser', 'Decidir'].forEach((dim) => {
     const items = filasPorDim.filter((f) => f.dimension === dim)
     items.forEach((row, idx) => {
@@ -1477,6 +1477,7 @@ function tablaAutoevaluacion() {
 /** Genera y descarga la ficha de autoevaluación del estudiante (.docx). */
 export async function generarYDescargarAutoevaluacion(datos) {
   const d = datos
+  const areaAuto = d.area || (Array.isArray(d.pdc_areas) ? d.pdc_areas[0]?.area : d.areas?.[0]?.area)
   const hijos = [
     parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
       bold: true,
@@ -1487,7 +1488,7 @@ export async function generarYDescargarAutoevaluacion(datos) {
     parrafo(
       d.nivel === 'Inicial'
         ? 'Dimensiones Ser y Decidir · autoevaluación cualitativa (sin puntaje)'
-        : 'Dimensiones Ser y Decidir · vale 5 puntos · paralela al trimestre',
+        : 'Dimensiones Ser y Decidir · vale 5 puntos · UNA vez por trimestre',
       { size: 18, align: AlignmentType.CENTER },
     ),
     parrafo(''),
@@ -1502,7 +1503,7 @@ export async function generarYDescargarAutoevaluacion(datos) {
       size: 16,
     }),
     parrafo(''),
-    tablaAutoevaluacion(),
+    tablaAutoevaluacion(areaAuto),
     parrafo(''),
     parrafo(`Escala: ${ESCALA_AUTOEVAL.join(' · ')}.`, { italics: true, size: 16 }),
     parrafo(''),
@@ -1518,8 +1519,9 @@ export async function generarYDescargarAutoevaluacion(datos) {
       { size: 16 },
     ),
   ]
-  const areaAuto = d.area || (Array.isArray(d.pdc_areas) ? d.pdc_areas[0]?.area : d.areas?.[0]?.area)
-  const nombre = `Autoevaluacion_${[limpiarNombre(areaAuto), limpiarNombre(d.grado)].filter(Boolean).join('_')}_T${d.trimestre || ''}${sufijoPDC(d)}.docx`
+  // Sin el N° de PDC: la autoevaluación es del trimestre, no de cada PDC, y el
+  // «PDC1» en el nombre hacía creer que había que tomarla tres veces.
+  const nombre = `Autoevaluacion_${[limpiarNombre(areaAuto), limpiarNombre(d.grado)].filter(Boolean).join('_')}_T${d.trimestre || ''}.docx`
   await descargarDocx(documentoA4(hijos), nombre)
 }
 

@@ -1,0 +1,214 @@
+import { useState } from 'react'
+import Modal from './ui/Modal.jsx'
+import { APROBACION } from '../lib/notasDelTrimestre.js'
+
+const color = (n, tope = 100) =>
+  n === null || n === undefined
+    ? 'text-slate-400'
+    : (n * 100) / tope < APROBACION
+      ? 'font-semibold text-danger'
+      : 'text-slate-800'
+const ver = (n) => (n === null || n === undefined ? '—' : n)
+
+/**
+ * Las notas del trimestre en el cuaderno (lib/notasDelTrimestre.js): la de
+ * cada PDC, la trimestral y la autoevaluación, sin descargar nada.
+ *
+ * @param calcular (curso, periodo) → lo de `notasDelTrimestre`
+ */
+export default function NotasTrimestre({
+  abierto,
+  onCerrar,
+  cursos = [],
+  periodos = [],
+  periodoInicial,
+  calcular,
+  onAutoevaluacion,
+  onFichas,
+  onConfirmar,
+}) {
+  const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
+  const [periodoId, setPeriodoId] = useState(periodoInicial ?? periodos[0]?.id ?? '')
+  const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
+  const periodo = periodos.find((p) => p.id === periodoId) ?? periodos[0]
+  if (!curso || !periodo) return null
+  const { pdcs, filas, resumen } = calcular(curso, periodo)
+  const sinConfirmar = pdcs.filter((p) => !p.confirmado)
+
+  return (
+    <Modal open={abierto} onClose={onCerrar} title="📊 Notas del trimestre" size="xl">
+      <div className="flex flex-wrap gap-2">
+        <select
+          aria-label="Curso"
+          value={curso.id}
+          onChange={(event) => setCursoId(event.target.value)}
+          className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-semibold"
+        >
+          {cursos.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+        {periodos.length > 1 ? (
+          <select
+            aria-label="Trimestre"
+            value={periodo.id}
+            onChange={(event) => setPeriodoId(event.target.value)}
+            className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm"
+          >
+            {periodos.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        ) : null}
+      </div>
+
+      <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
+        <p className="rounded-lg bg-slate-50 px-3 py-2">
+          <strong className="text-base text-slate-800">{ver(resumen.promedio)}</strong> promedio del
+          curso · {resumen.conNota} de {resumen.estudiantes} con nota
+        </p>
+        <p className="rounded-lg bg-slate-50 px-3 py-2">
+          <strong className={`text-base ${resumen.debajo ? 'text-danger' : 'text-slate-800'}`}>
+            {resumen.debajo}
+          </strong>{' '}
+          por debajo de {APROBACION}
+        </p>
+        <p className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+          <span>
+            <strong className="text-base text-slate-800">{resumen.sinAutoevaluacion}</strong> sin
+            autoevaluación
+          </span>
+          <span className="flex shrink-0 gap-1">
+            {onFichas ? (
+              <button
+                type="button"
+                onClick={() => onFichas(curso, periodo)}
+                title="Una ficha por estudiante con su nombre, dos por hoja"
+                className="rounded-md border border-border bg-card px-2 py-1 font-medium text-slate-700"
+              >
+                Fichas (PDF)
+              </button>
+            ) : null}
+            {resumen.sinAutoevaluacion ? (
+              <button
+                type="button"
+                onClick={onAutoevaluacion}
+                className="rounded-md border border-primary/40 px-2 py-1 font-semibold text-primary"
+              >
+                Cargar
+              </button>
+            ) : null}
+          </span>
+        </p>
+      </div>
+
+      {sinConfirmar.length ? (
+        <p className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-xs text-slate-700">
+          <span className="flex-1">
+            {sinConfirmar.map((p) => `PDC ${p.num}`).join(', ')} sin confirmar: su nota se ve aquí
+            como provisional (*), pero todavía no entra a la nota del trimestre.
+          </span>
+          <button
+            type="button"
+            onClick={onConfirmar}
+            className="rounded-md border border-primary/40 bg-card px-2 py-1 font-semibold text-primary"
+          >
+            Ir al cierre del PDC
+          </button>
+        </p>
+      ) : null}
+
+      {/* Celular: una tarjeta por estudiante. */}
+      <ul className="mt-3 space-y-2 sm:hidden">
+        {filas.map((f) => (
+          <li key={f.clave} className="rounded-xl border border-border p-3">
+            <p className="flex items-start justify-between gap-2">
+              <span className="text-sm font-medium text-slate-800">
+                {f.numero}. {f.nombre}
+              </span>
+              <span className={`shrink-0 text-lg ${color(f.nota)}`}>
+                {ver(f.nota)}
+                {f.valoracion ? (
+                  <span className="ml-1 text-xs font-normal text-slate-500">{f.valoracion}</span>
+                ) : null}
+              </span>
+            </p>
+            <p className="mt-1 text-xs text-slate-600">
+              {f.porPdc.map((p, k) => (
+                <span key={p.num}>
+                  {k ? ' · ' : ''}PDC {p.num}:{' '}
+                  <span className={color(p.nota)}>
+                    {ver(p.nota)}
+                    {pdcs.find((x) => x.num === p.num)?.confirmado ? '' : '*'}
+                  </span>
+                </span>
+              ))}
+            </p>
+            <p className="text-xs text-slate-500">
+              Ser {ver(f.ser)} · Saber {ver(f.saber)} · Hacer {ver(f.hacer)} · Autoev. {ver(f.auto)}
+              {f.faltan.length ? (
+                <span className="text-accent"> · falta: {f.faltan.join(', ')}</span>
+              ) : null}
+            </p>
+          </li>
+        ))}
+      </ul>
+
+      {/* Pantalla ancha: la tabla. */}
+      <div className="mt-3 hidden overflow-x-auto sm:block">
+        <table className="w-full border-collapse text-xs">
+          <thead>
+            <tr className="bg-slate-100 text-slate-600">
+              <th className="px-2 py-1.5 text-left">N°</th>
+              <th className="px-2 py-1.5 text-left">Estudiante</th>
+              {pdcs.map((p) => (
+                <th key={p.num} className="px-2 py-1.5">
+                  PDC {p.num}
+                  {p.confirmado ? '' : '*'}
+                </th>
+              ))}
+              <th className="px-2 py-1.5">Ser /10</th>
+              <th className="px-2 py-1.5">Saber /45</th>
+              <th className="px-2 py-1.5">Hacer /40</th>
+              <th className="px-2 py-1.5">Autoev. /5</th>
+              <th className="px-2 py-1.5">Nota</th>
+              <th className="px-2 py-1.5">Val.</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filas.map((f) => (
+              <tr key={f.clave} className="border-b border-border">
+                <td className="px-2 py-1.5 text-slate-400">{f.numero}</td>
+                <td className="px-2 py-1.5">{f.nombre}</td>
+                {f.porPdc.map((p) => (
+                  <td key={p.num} className={`px-2 py-1.5 text-center ${color(p.nota)}`}>
+                    {ver(p.nota)}
+                  </td>
+                ))}
+                <td className={`px-2 py-1.5 text-center ${color(f.ser, 10)}`}>{ver(f.ser)}</td>
+                <td className={`px-2 py-1.5 text-center ${color(f.saber, 45)}`}>{ver(f.saber)}</td>
+                <td className={`px-2 py-1.5 text-center ${color(f.hacer, 40)}`}>{ver(f.hacer)}</td>
+                <td className="px-2 py-1.5 text-center">{ver(f.auto)}</td>
+                <td className={`px-2 py-1.5 text-center text-sm ${color(f.nota)}`}>
+                  {ver(f.nota)}
+                </td>
+                <td className="px-2 py-1.5 text-center">{f.valoracion}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-3 text-[11px] leading-4 text-slate-500">
+        PDC: la nota de cada mes sobre 100 (Ser, Saber y Hacer), para seguir el proceso; en rojo,
+        menos de {APROBACION}: conviene reforzar en el siguiente PDC. Nota del trimestre: Ser 10 +
+        Saber 45 + Hacer 40 + Autoevaluación 5, con los PDC confirmados y lo pasado del papel. Es la
+        misma cuenta del registro que descargas.
+      </p>
+    </Modal>
+  )
+}

@@ -85,7 +85,7 @@ describe('el cierre del mes', () => {
     expect(
       JSON.parse(document.querySelector('[data-testid="cierres"]').textContent).c4['trimestre-3-1'],
     ).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    fireEvent.click(screen.getByRole('button', { name: 'Reabrir el mes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Reabrir el PDC' }))
     expect(
       JSON.parse(document.querySelector('[data-testid="cierres"]').textContent).c4['trimestre-3-1'],
     ).toBeUndefined()

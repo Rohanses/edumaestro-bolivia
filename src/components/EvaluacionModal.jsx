@@ -27,8 +27,12 @@ const GRUPOS = [
   {
     titulo: '📋 Para evaluar',
     instrumentos: [
-      { key: 'trimestral', etiqueta: 'Evaluación trimestral', pie: 'Rúbrica o lista de cotejo' },
-      { key: 'autoevaluacion', etiqueta: 'Autoevaluación', pie: 'La llena el estudiante' },
+      {
+        key: 'trimestral',
+        etiqueta: 'Evaluación del PDC',
+        pie: 'Rúbrica de los criterios de este PDC',
+      },
+      { key: 'autoevaluacion', etiqueta: 'Autoevaluación', pie: 'Del trimestre: una sola vez' },
       { key: 'diagnostico', etiqueta: 'Diagnóstico', pie: 'Al iniciar la gestión' },
     ],
   },
@@ -211,7 +215,9 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
           onArea={setAreaDinamicas}
         />
       )}
-      {instrumento === 'autoevaluacion' && <AutoevaluacionVista esInicial={esInicial} />}
+      {instrumento === 'autoevaluacion' && (
+        <AutoevaluacionVista esInicial={esInicial} area={areas[0]?.area} />
+      )}
       {instrumento === 'diagnostico' && <DiagnosticoVista pdc={pdc} />}
 
       <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
@@ -420,8 +426,8 @@ function ActividadesVista({ pdc, variante, setVariante, esInicial }) {
   )
 }
 
-function AutoevaluacionVista({ esInicial }) {
-  const filas = indicadoresAutoevaluacion()
+function AutoevaluacionVista({ esInicial, area }) {
+  const filas = indicadoresAutoevaluacion(area)
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-600">
@@ -431,8 +437,9 @@ function AutoevaluacionVista({ esInicial }) {
         ) : (
           <>
             {' '}
-            Vale <strong>5 puntos</strong> y es referente para la nota del maestro (paralela al
-            trimestre).
+            Vale <strong>5 puntos</strong> y se toma <strong>una sola vez por trimestre</strong>, no
+            en cada PDC. Desde el Cuaderno puedes imprimirla con el nombre de cada estudiante y
+            cargar sus puntos.
           </>
         )}
       </p>

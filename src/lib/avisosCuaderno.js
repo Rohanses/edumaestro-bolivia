@@ -106,16 +106,14 @@ export function avisosDelCuaderno({
     }
   }
 
-  // 4. Meses con notas que no llegan al registro hasta confirmarlos.
+  // 4. PDC (meses) con notas que no llegan al registro hasta confirmarlos.
   if (mesesSinConfirmar.length)
     avisos.push({
       tipo: 'confirmar',
       prioridad: 4,
-      texto: `${mesesSinConfirmar.length} ${
-        mesesSinConfirmar.length === 1
-          ? 'mes con notas sin confirmar'
-          : 'meses con notas sin confirmar'
-      }: no llegan al registro oficial hasta que los confirmes.`,
+      texto: `${mesesSinConfirmar.length} PDC con notas sin confirmar (${mesesSinConfirmar
+        .slice(0, 3)
+        .join(', ')}): no llegan a la nota del trimestre hasta que cierres cada PDC.`,
     })
 
   return avisos.sort((a, b) => a.prioridad - b.prioridad)
