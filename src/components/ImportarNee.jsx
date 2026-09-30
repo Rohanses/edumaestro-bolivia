@@ -40,7 +40,8 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
     setRevision(
       emparejar(filas, { grupos, claveDe: claveEstudiante }).map((x) => ({
         ...x,
-        incluir: x.estado === 'ok' && Boolean(x.fila.necesidad),
+        incluir:
+          (x.estado === 'ok' || x.estado === 'dudoso') && Boolean(x.eleccion && x.fila.necesidad),
       })),
     )
   }
@@ -129,7 +130,16 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
             {grupo('dudoso').length ? (
               <>
                 {' '}
-                · <strong className="text-accent">{grupo('dudoso').length} para elegir</strong>
+                ·{' '}
+                <strong className="text-accent">
+                  {grupo('dudoso').length} parecidos, revísalos
+                </strong>
+              </>
+            ) : null}
+            {grupo('repetido').length ? (
+              <>
+                {' '}
+                · <span className="text-slate-500">{grupo('repetido').length} repetidos</span>
               </>
             ) : null}
             {grupo('no').length ? (
@@ -149,11 +159,15 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
                     ? 'border-success/40'
                     : x.estado === 'dudoso'
                       ? 'border-accent/60 bg-accent-soft/40'
-                      : 'border-danger/40 bg-danger/5'
+                      : x.estado === 'repetido'
+                        ? 'border-border bg-slate-50 opacity-70'
+                        : 'border-danger/40 bg-danger/5'
                 }`}
               >
                 <div className="flex items-start gap-2">
-                  {x.estado !== 'no' ? (
+                  {x.estado === 'repetido' ? (
+                    <span className="mt-0.5 text-slate-400">=</span>
+                  ) : x.estado !== 'no' ? (
                     <input
                       type="checkbox"
                       aria-label={`Marcar a ${x.fila.nombre}`}
@@ -174,30 +188,44 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
                           · {x.eleccion.cursoLabel}
                         </span>
                       </p>
+                    ) : x.estado === 'repetido' ? (
+                      <p className="text-xs text-slate-500">
+                        {x.eleccion.nombre} ({x.eleccion.cursoLabel}) ya está más arriba en la
+                        lista: se marca una sola vez, con lo que dice la primera.
+                      </p>
                     ) : x.estado === 'dudoso' ? (
-                      <select
-                        aria-label="¿Quién es?"
-                        value={claveOpcion(x.eleccion)}
-                        onChange={(event) => {
-                          const eleccion =
-                            x.opciones.find((o) => claveOpcion(o) === event.target.value) ?? null
-                          cambiar(i, { eleccion, incluir: Boolean(eleccion && x.fila.necesidad) })
-                        }}
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm"
-                      >
-                        <option value="">¿Quién es? Elige…</option>
-                        {x.opciones.map((o) => (
-                          <option key={claveOpcion(o)} value={claveOpcion(o)}>
-                            {o.nombre} · {o.cursoLabel}
-                          </option>
-                        ))}
-                      </select>
+                      <>
+                        <p className="text-xs text-accent">
+                          {x.eleccion
+                            ? 'El más parecido de su curso. Revisa que sea él o ella:'
+                            : x.fueraDeSuCurso
+                              ? 'En su curso no hay nadie parecido. ¿Es alguno de estos, de otro curso?'
+                              : 'Hay más de uno parecido. Elige quién es:'}
+                        </p>
+                        <select
+                          aria-label="¿Quién es?"
+                          value={claveOpcion(x.eleccion)}
+                          onChange={(event) => {
+                            const eleccion =
+                              x.opciones.find((o) => claveOpcion(o) === event.target.value) ?? null
+                            cambiar(i, { eleccion, incluir: Boolean(eleccion && x.fila.necesidad) })
+                          }}
+                          className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm"
+                        >
+                          <option value="">¿Quién es? Elige…</option>
+                          {x.opciones.map((o) => (
+                            <option key={claveOpcion(o)} value={claveOpcion(o)}>
+                              {o.nombre} · {o.cursoLabel}
+                            </option>
+                          ))}
+                        </select>
+                      </>
                     ) : (
                       <p className="text-xs text-danger">
                         No está en tus cursos del cuaderno: revisa el nombre o agrégalo a su curso.
                       </p>
                     )}
-                    {x.estado !== 'no' ? (
+                    {x.estado !== 'no' && x.estado !== 'repetido' ? (
                       x.fila.necesidad ? (
                         <p className="text-xs text-primary">{nombreNecesidad(x.fila.necesidad)}</p>
                       ) : (
