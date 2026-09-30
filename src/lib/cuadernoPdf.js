@@ -1,3 +1,4 @@
+import { LEYENDA_ADAPTADA, marcaAdaptada } from './neeCuaderno.js'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, evaluacionCualitativa, puntajeAsistencia, valoracionCualitativa } from './cuadernoPDC.js'
@@ -129,6 +130,16 @@ export function disenoRegistro({ anchoUtil, nFechas, criterios }) {
   return { dims, fechasEnHoja, anchoFecha, W }
 }
 
+/** Una línea bajo la última tabla dibujada (o al pie de la hoja, si no cabe). */
+function notaAlPie(doc, texto) {
+  const alto = doc.internal.pageSize.getHeight()
+  doc.setFont('helvetica', 'italic')
+  doc.setFontSize(6)
+  doc.setTextColor(...COLOR.texto)
+  doc.text(txt(texto), M, Math.min((doc.lastAutoTable?.finalY ?? alto) + 3.5, alto - 4))
+  doc.setFont('helvetica', 'normal')
+}
+
 function bandaTitulo(doc, titulo, subtitulo = '') {
   const ancho = doc.internal.pageSize.getWidth()
   doc.setFillColor(...COLOR.titulo)
@@ -207,7 +218,7 @@ function asistenciaDe(marcasCurso, estudiante, curso, fechas) {
 }
 
 /** La hoja de registro de un curso en un periodo: asistencia y evaluación juntas. */
-function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe }) {
+function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe, marcaDe = () => '' }) {
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const criterios = plan?.totalCriterios
@@ -215,6 +226,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso
     : null
   const d = disenoRegistro({ anchoUtil: ancho - 2 * M, nFechas: fechas.length, criterios })
   const titulo = `REGISTRO DE EVALUACIÓN (${nombrePeriodo(periodo)})`
+  const conAdaptada = curso.students.some((s) => marcaDe(s, curso))
   const leyenda = `A asistió · F falta · L licencia · R retraso   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   Cada criterio sobre el puntaje de su dimensión; la dimensión es el promedio   |   ${ESCALA}`
   const y0 = bandaTitulo(doc, titulo, leyenda)
 
@@ -301,7 +313,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso
   // El nombre más largo entra entero: con muchas fechas la columna se angosta y
   // la letra baja lo necesario (nunca de 4,6 pt) en vez de cortar el apellido.
   doc.setFont('helvetica', 'normal')
-  const unidadesMax = Math.max(1, ...curso.students.map((s) => doc.getStringUnitWidth(txt(s.name))))
+  const unidadesMax = Math.max(1, ...curso.students.map((s) => doc.getStringUnitWidth(txt(s.name + marcaDe(s, curso)))))
   const fuenteNombre = Math.max(4.6, Math.min(fuente, ((d.W.nombre - 1.2) * doc.internal.scaleFactor) / unidadesMax))
 
   autoTable(doc, {
@@ -311,7 +323,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso
     tableWidth: cols.reduce((s, c) => s + c.w, 0),
     head,
     body: curso.students.map((s, i) => {
-      const fila = [i + 1, s.name, ...Array(cols.length - 2).fill('')]
+      const fila = [i + 1, s.name + marcaDe(s, curso), ...Array(cols.length - 2).fill('')]
       const a = asistenciaDe(marcasCurso, s, curso, fechasHoja)
       // Las marcas ya pasadas por la app se imprimen; lo que falte queda en
       // blanco para llenarlo a mano, como siempre.
@@ -373,6 +385,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso
       if (data.pageNumber > 1) bandaTitulo(doc, titulo, `${leyenda}   ·   ${curso.label} (continuación)`)
     },
   })
+  if (conAdaptada) notaAlPie(doc, LEYENDA_ADAPTADA)
   return d.fechasEnHoja
 }
 
@@ -569,8 +582,9 @@ function paginaAvance(doc, { curso, periodo, plan, config }) {
  * año en el área.
  * @param notaDe { [periodoId]: { [claveEstudiante]: nota del trimestre | null } }
  */
-function paginaCentralizador(doc, { curso, periods, config, notaDe = {} }) {
+function paginaCentralizador(doc, { curso, periods, config, notaDe = {}, marcaDe = () => '' }) {
   const alto = doc.internal.pageSize.getHeight()
+  const conAdaptada = curso.students.some((s) => marcaDe(s, curso))
   const y0 = bandaTitulo(doc, 'CENTRALIZADOR DE CALIFICACIONES', `${config.area || ''} · ${curso.label} · Gestión ${config.gestion} · ${ESCALA}`)
   const n = curso.students.length || 1
   autoTable(doc, {
@@ -585,7 +599,7 @@ function paginaCentralizador(doc, { curso, periods, config, notaDe = {} }) {
       const anual = completos ? Math.round(trimestres.reduce((t, n) => t + n, 0) / 3 + 1e-9) : null
       return [
         i + 1,
-        s.name,
+        s.name + marcaDe(s, curso),
         ...trimestres.map((n) => (n === null ? '' : n)),
         anual ?? '',
         anual === null ? '' : valoracionCualitativa(anual),
@@ -599,6 +613,7 @@ function paginaCentralizador(doc, { curso, periods, config, notaDe = {} }) {
     alternateRowStyles: { fillColor: COLOR.raya },
     columnStyles: { 0: { cellWidth: 6 }, 1: { cellWidth: 70, halign: 'left' } },
   })
+  if (conAdaptada) notaAlPie(doc, LEYENDA_ADAPTADA)
 }
 
 /**
@@ -753,7 +768,8 @@ export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, 
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, opciones = {} }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, opciones = {} }) {
+  const marcaDe = marcaAdaptada(nee, claveEstudiante)
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
   const grupos = [...selectedGroups].sort(
@@ -801,7 +817,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
         paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
         if (fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
       } else {
-        const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe })
+        const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe, marcaDe })
         if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
         notaDe[periodo.id] = Object.fromEntries(
           curso.students.map((s) => {
@@ -824,7 +840,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
     }
     if (opciones.centralizador && periods.length > 1 && !cualitativo) {
       doc.addPage(hoja.format, 'landscape')
-      paginaCentralizador(doc, { curso, periods, config, notaDe })
+      paginaCentralizador(doc, { curso, periods, config, notaDe, marcaDe })
     }
   }
 

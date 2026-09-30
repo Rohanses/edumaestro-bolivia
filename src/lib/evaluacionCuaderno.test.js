@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { crearCuadernoPdf } from './cuadernoPdf.js'
 import { claveEstudiante } from './asistenciaCuaderno.js'
 import { evaluacionCualitativa } from './cuadernoPDC.js'
+import { marcaAdaptada } from './neeCuaderno.js'
 
 /**
  * El sistema de evaluación del cuaderno contra la norma (análisis del
@@ -99,5 +100,57 @@ describe('el centralizador', () => {
     const pdf = pdfCon(casillasDe([completa(40, 36), completa(40, 36), {}], [{}, {}, {}]))
     expect(pdf).not.toContain('PROMOVIDO')
     expect(pdf).not.toContain('RETENIDO')
+  })
+})
+
+describe('la evaluación adaptada en el registro', () => {
+  const curso = {
+    id: 'p5',
+    label: 'Primaria 5° A',
+    level: 'Primaria',
+    grade: '5',
+    parallel: 'A',
+    students: alumnos(['ANA', 'LUIS', 'EVA']),
+  }
+  const [ana, luis, eva] = curso.students
+  const nee = {
+    p5: {
+      [claveEstudiante(ana, curso)]: { tipo: 'TDAH' },
+      [claveEstudiante(luis, curso)]: { tipo: 'Discapacidad', alcance: 'acceso' },
+    },
+  }
+
+  it('marca con * sólo a quien tiene adaptación significativa, no a los de acceso', () => {
+    const marca = marcaAdaptada(nee, claveEstudiante)
+    expect(marca(ana, curso)).toBe(' *')
+    expect(marca(luis, curso)).toBe('')
+    expect(marca(eva, curso)).toBe('')
+  })
+
+  it('el registro y el centralizador llevan la marca y su explicación', () => {
+    const pdf = crearCuadernoPdf({
+      config: { gestion: '2026', area: 'Matemática' },
+      selectedGroups: [curso],
+      calendarMap: { p5: Object.fromEntries(trimestres.map((t) => [t.id, fechas])) },
+      periods: trimestres,
+      planes: null,
+      diasPorCurso: { p5: [1] },
+      nee,
+      opciones: { hoja: 'carta', centralizador: true },
+    }).output()
+    expect(pdf).toContain('ANA *')
+    expect(pdf).not.toContain('LUIS *')
+    expect(pdf).toContain('adaptaci')
+    const sin = crearCuadernoPdf({
+      config: { gestion: '2026', area: 'Matemática' },
+      selectedGroups: [curso],
+      calendarMap: { p5: Object.fromEntries(trimestres.map((t) => [t.id, fechas])) },
+      periods: trimestres,
+      planes: null,
+      diasPorCurso: { p5: [1] },
+      opciones: { hoja: 'carta', centralizador: true },
+    }).output()
+    expect(sin).not.toContain('ANA *')
+    expect(sin).not.toContain('curricular significativa')
   })
 })
