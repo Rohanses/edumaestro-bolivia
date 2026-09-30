@@ -4,7 +4,14 @@ import { TIPOS_NEE } from './AdaptacionesCurriculares.jsx'
 import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
 import { subtiposDe } from '../lib/adaptacionesBanco.js'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
-import { nombreNecesidad, ponerNee, quitarNee, resumenSeguimiento } from '../lib/neeCuaderno.js'
+import {
+  ALCANCES,
+  esDeAcceso,
+  nombreNecesidad,
+  ponerNee,
+  quitarNee,
+  resumenSeguimiento,
+} from '../lib/neeCuaderno.js'
 import { useToast } from './ui/Toast.jsx'
 
 const sinTildes = (t) =>
@@ -133,6 +140,7 @@ export default function EstudiantesNee({
                 {n?.tipo ? (
                   <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
                     {nombreNecesidad(n)}
+                    {esDeAcceso(n) ? ' · acceso' : ''}
                   </span>
                 ) : (
                   <span className="shrink-0 text-xs text-slate-400">
@@ -187,6 +195,32 @@ export default function EstudiantesNee({
                   ) : null}
                   {n?.tipo ? (
                     <>
+                      {/* Decide dónde va en el PDC: los de acceso, a la adaptación
+                          de todo el curso; los significativos, a la tabla. */}
+                      <div className="grid gap-1.5 sm:grid-cols-2">
+                        {ALCANCES.map((a) => {
+                          const elegido = (esDeAcceso(n) ? 'acceso' : 'significativa') === a.valor
+                          return (
+                            <button
+                              key={a.valor}
+                              type="button"
+                              aria-pressed={elegido}
+                              onClick={() => cambiar(clave, { alcance: a.valor })}
+                              className={`rounded-lg border px-2 py-1.5 text-left text-xs ${
+                                elegido
+                                  ? 'border-primary bg-primary/10 text-slate-800'
+                                  : 'border-border bg-card text-slate-600 hover:border-primary/50'
+                              }`}
+                            >
+                              <span className="block font-semibold">
+                                {elegido ? '✓ ' : ''}
+                                {a.etiqueta}
+                              </span>
+                              <span className="block text-[11px] text-slate-500">{a.ayuda}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
                       <textarea
                         aria-label="Apoyos que le sirven"
                         rows={2}

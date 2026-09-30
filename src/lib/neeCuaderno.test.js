@@ -84,6 +84,7 @@ describe('del cuaderno al PDC', () => {
         subtipo: 'Visual',
         tipoOtro: '',
         apoyo: 'Letra grande',
+        alcance: 'significativa',
       },
     ])
     expect(JSON.stringify(r)).not.toContain('CHOQUE')
@@ -129,23 +130,49 @@ describe('el PDC trae del cuaderno las adaptaciones', () => {
     criterio: '',
   })
 
-  it('una por estudiante, con su necesidad, sus apoyos y todos los temas del plan', () => {
-    const [a, b] = adaptacionesDelCuaderno(
+  it('los significativos: UNA fila por necesidad, con cuántos son y los apoyos de todos', () => {
+    const { significativas, general } = adaptacionesDelCuaderno(
       [
         { tipo: 'TDAH', subtipo: '', apoyo: 'Se sienta adelante' },
+        { tipo: 'TDAH', subtipo: '', apoyo: 'Consignas cortas' },
+        { tipo: 'TDAH', subtipo: '', apoyo: 'se sienta adelante' },
         { tipo: 'Otro', tipoOtro: 'Hospitalización', apoyo: '' },
       ],
       { banco: [], temas: 'Voleibol · Fútbol', vacio },
     )
-    expect(a).toMatchObject({
+    expect(general).toBe('')
+    expect(significativas).toHaveLength(2)
+    expect(significativas[0]).toMatchObject({
       tipo: 'TDAH',
-      adaptacion: 'Se sienta adelante',
+      cantidad: 3,
+      adaptacion: 'Se sienta adelante; Consignas cortas',
       contenido: 'Voleibol · Fútbol',
       origen: 'cuaderno',
     })
-    expect(b).toMatchObject({ tipo: 'Otro', tipoOtro: 'Hospitalización', adaptacion: '' })
-    // Nada del cuaderno que identifique al estudiante.
-    expect(JSON.stringify([a, b])).not.toMatch(/N:|R:/)
+    expect(significativas[1]).toMatchObject({
+      tipo: 'Otro',
+      tipoOtro: 'Hospitalización',
+      cantidad: 1,
+      adaptacion: '',
+    })
+  })
+
+  it('los de sólo acceso van a la adaptación de TODO el curso, no a la tabla', () => {
+    const { significativas, general } = adaptacionesDelCuaderno(
+      [
+        { tipo: 'Discapacidad', subtipo: 'Visual', apoyo: 'Letra grande', alcance: 'acceso' },
+        { tipo: 'Discapacidad', subtipo: 'Visual', apoyo: 'Adelante', alcance: 'acceso' },
+        { tipo: 'TDAH', apoyo: '', alcance: 'acceso' },
+        { tipo: 'Dificultad de aprendizaje', subtipo: 'Dislexia', alcance: 'significativa' },
+      ],
+      { banco: [], temas: '', vacio },
+    )
+    expect(significativas.map((e) => e.tipo)).toEqual(['Dificultad de aprendizaje'])
+    expect(general).toBe(
+      'Apoyos de acceso —\n' +
+        'Discapacidad visual (2 estudiantes): Letra grande; Adelante.\n' +
+        'TDAH (1 estudiante): apoyos de acceso.',
+    )
   })
 })
 
@@ -238,6 +265,15 @@ describe('la ficha 🧩 en la clase', () => {
       pdc: { nivel: 'Primaria', grado: '5', paralelo: 'A' },
     })
     expect(JSON.stringify(alPdc)).not.toMatch(/Se cansó|APAZA|seguimiento/)
+  })
+
+  it('a quien sólo necesita acceso le muestra la general, no la fila de otro', () => {
+    const r = adaptacionDelDia({
+      plan,
+      fecha: '2026-10-01',
+      necesidad: { ...visual, alcance: 'acceso' },
+    })
+    expect(r).toMatchObject({ adaptacion: '', general: 'Trabajo en parejas' })
   })
 
   it('a quien no está marcado no se le anota seguimiento', () => {

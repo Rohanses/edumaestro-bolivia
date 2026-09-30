@@ -3,7 +3,7 @@ import Card from './ui/Card.jsx'
 import Input from './ui/Input.jsx'
 import Select from './ui/Select.jsx'
 import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
-import { temasDeAdaptacion, alternarTemaAdaptado } from '../lib/adaptacionesTemas.js'
+import { temasDeAdaptacion, alternarTemaAdaptado, etiquetaFila } from '../lib/adaptacionesTemas.js'
 import { alternarPlantilla, plantillaMarcada } from '../lib/adaptacionesPlantillas.js'
 import {
   alteraAlcance,
@@ -13,7 +13,7 @@ import {
   elegirNecesidad,
   subtiposDe,
 } from '../lib/adaptacionesBanco.js'
-import { adaptacionesDelCuaderno, nombreNecesidad } from '../lib/neeCuaderno.js'
+import { adaptacionesDelCuaderno } from '../lib/neeCuaderno.js'
 
 /**
  * Las adaptaciones curriculares del PDC (ver el componente, más abajo).
@@ -196,19 +196,31 @@ export default function AdaptacionesCurriculares({
   const cuantos = (general.trim() ? 1 : 0) + significativas.length
 
   // Lo anotado en el cuaderno para este curso (ver lib/neeCuaderno.js): se
-  // ofrece mientras no se haya traído, y llega sin nombres.
-  const yaTraidos = significativas.filter((e) => e.origen === 'cuaderno').length
+  // ofrece mientras no se haya traído, y llega sin nombres. `delCuaderno`
+  // recuerda que ya se trajo aunque todos fueran de sólo acceso (y no haya
+  // ninguna fila significativa que lo diga).
+  const yaTraidos = v.delCuaderno || significativas.some((e) => e.origen === 'cuaderno')
   const traerDelCuaderno = () => {
-    setSignificativas([
-      ...significativas,
-      ...adaptacionesDelCuaderno(desdeCuaderno, {
-        banco,
-        temas: todosLosTemas(contenidosDelPlan),
-        vacio: estudianteVacio,
-      }),
-    ])
+    const traido = adaptacionesDelCuaderno(desdeCuaderno, {
+      banco,
+      temas: todosLosTemas(contenidosDelPlan),
+      vacio: estudianteVacio,
+    })
+    onChange({
+      ...v,
+      general: [general.trim(), traido.general].filter(Boolean).join('\n'),
+      significativas: [...significativas, ...traido.significativas],
+      delCuaderno: true,
+    })
   }
   const cursosCuaderno = [...new Set(desdeCuaderno.map((n) => n.curso))].join(', ')
+  const deAcceso = desdeCuaderno.filter((n) => n.alcance === 'acceso').length
+  const conSignificativa = desdeCuaderno.length - deAcceso
+  const filasSignificativas = new Set(
+    desdeCuaderno
+      .filter((n) => n.alcance !== 'acceso')
+      .map((n) => [n.tipo, n.subtipo, n.tipoOtro].join('|')),
+  ).size
 
   return (
     <Card className="overflow-hidden">
@@ -235,8 +247,15 @@ export default function AdaptacionesCurriculares({
               con necesidades educativas
             </p>
             <p className="mt-0.5 text-xs text-slate-600">
-              {desdeCuaderno.map((n) => nombreNecesidad(n)).join(' · ')}. Tráelos con sus
-              adaptaciones sugeridas; al PDC no pasa ningún nombre.
+              {[
+                conSignificativa
+                  ? `${conSignificativa} con adaptación significativa → ${filasSignificativas} ${filasSignificativas === 1 ? 'fila' : 'filas'} en la tabla, una por necesidad`
+                  : '',
+                deAcceso ? `${deAcceso} con sólo apoyos de acceso → a «Para todo el curso»` : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              . Al PDC no pasa ningún nombre.
             </p>
             <button
               type="button"
@@ -249,8 +268,8 @@ export default function AdaptacionesCurriculares({
         ) : null}
         {yaTraidos ? (
           <p className="text-xs text-slate-500">
-            🧩 {yaTraidos} {yaTraidos === 1 ? 'estudiante traído' : 'estudiantes traídos'} de tu
-            cuaderno. Revisa sus adaptaciones abajo.
+            🧩 Traídos de tu cuaderno: los apoyos de acceso están en «Para todo el curso» y las
+            adaptaciones significativas, abajo, una por necesidad. Revísalos.
           </p>
         ) : null}
 
@@ -380,7 +399,7 @@ function TarjetaEstudiante({
     <div className="space-y-3 rounded-xl border border-border bg-card/60 p-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-500">
-          Estudiante {numero}
+          {etiquetaFila(e, numero - 1)}
           {e.tipo ? ` · ${e.tipo === 'Otro' && e.tipoOtro ? e.tipoOtro : e.tipo}` : ''}
           {e.subtipo ? ` · ${e.subtipo}` : ''}
         </span>
@@ -392,6 +411,22 @@ function TarjetaEstudiante({
           Quitar
         </button>
       </div>
+      {/* Varios estudiantes con la misma necesidad comparten UNA fila: la
+          tabla repetía lo mismo por cada uno. Sin nombres, sólo cuántos. */}
+      <label className="flex items-center gap-2 text-xs text-slate-600">
+        Estudiantes con esta necesidad:
+        <input
+          type="number"
+          min="1"
+          inputMode="numeric"
+          aria-label="Cuántos estudiantes comparten esta adaptación"
+          value={e.cantidad ?? 1}
+          onChange={(ev) =>
+            onCambiar({ cantidad: Math.max(1, Number(ev.target.value.replace(/\D/g, '')) || 1) })
+          }
+          className="h-8 w-16 rounded-lg border border-border bg-card px-2 text-center text-sm"
+        />
+      </label>
 
       <div>
         <p className="mb-1.5 text-sm font-medium text-slate-700">¿Qué necesita?</p>

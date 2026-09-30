@@ -83,9 +83,8 @@ vi.mock('../lib/catalogoQueries.js', () => ({
   fetchAdaptaciones: () => Promise.resolve(BANCO),
 }))
 
-const { default: AdaptacionesCurriculares, adaptacionesVacias } = await import(
-  './AdaptacionesCurriculares.jsx'
-)
+const { default: AdaptacionesCurriculares, adaptacionesVacias } =
+  await import('./AdaptacionesCurriculares.jsx')
 
 const PLAN = [
   { area: 'Matemática', titulo: 'La multiplicación' },
@@ -228,7 +227,9 @@ describe('las plantillas para todo el curso', () => {
 
     expect(estado.valor.general).toContain('tiempo adicional')
     expect(
-      screen.getByRole('button', { name: /Más tiempo en las actividades/i }).getAttribute('aria-pressed'),
+      screen
+        .getByRole('button', { name: /Más tiempo en las actividades/i })
+        .getAttribute('aria-pressed'),
     ).toBe('true')
   })
 
@@ -295,7 +296,13 @@ describe('lo anotado en el cuaderno', () => {
   // una necesidad, y que el PDC de su curso lo traiga.
   it('ofrece traer las necesidades del curso y las agrega con el banco, sin nombres', async () => {
     const { estado } = await montar({ general: '', significativas: [] }, [
-      { curso: 'Primaria 5° A', tipo: 'TDAH', subtipo: '', tipoOtro: '', apoyo: 'Se sienta adelante' },
+      {
+        curso: 'Primaria 5° A',
+        tipo: 'TDAH',
+        subtipo: '',
+        tipoOtro: '',
+        apoyo: 'Se sienta adelante',
+      },
     ])
     expect(screen.getByText(/En tu cuaderno, Primaria 5° A tiene 1 estudiante/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Traerlos a este PDC' }))
@@ -305,6 +312,32 @@ describe('lo anotado en el cuaderno', () => {
     expect(e.adaptacion).toContain('Se sienta adelante')
     expect(e.adaptacion).toContain('Se dan las consignas de a una')
     // Traídos una vez, el aviso ya no se ofrece de nuevo.
+    expect(screen.queryByRole('button', { name: 'Traerlos a este PDC' })).toBeNull()
+  })
+
+  // Pedido del usuario (30-09-2026): en un curso real hay varios.
+  it('con varios: acceso al curso entero, una fila por necesidad compartida', async () => {
+    const n = (tipo, alcance, apoyo = '') => ({
+      curso: 'Primaria 5° A',
+      tipo,
+      subtipo: '',
+      tipoOtro: '',
+      apoyo,
+      alcance,
+    })
+    const { estado } = await montar({ general: 'Más tiempo', significativas: [] }, [
+      n('TDAH', 'significativa', 'Consignas cortas'),
+      n('TDAH', 'significativa'),
+      n('TDAH', 'significativa'),
+      n('Talento extraordinario', 'acceso', 'Retos extra'),
+    ])
+    expect(screen.getByText(/3 con adaptación significativa → 1 fila/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Traerlos a este PDC' }))
+    expect(estado.valor.significativas).toHaveLength(1)
+    expect(estado.valor.significativas[0]).toMatchObject({ tipo: 'TDAH', cantidad: 3 })
+    expect(estado.valor.general).toMatch(/^Más tiempo\nApoyos de acceso —\n/)
+    expect(estado.valor.general).toContain('(1 estudiante): Retos extra.')
+    expect(screen.getByText(/3 estudiantes · TDAH/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Traerlos a este PDC' })).toBeNull()
   })
 })

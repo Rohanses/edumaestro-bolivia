@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { listaConNee, nombreNecesidad } from './neeCuaderno.js'
+import { esDeAcceso, listaConNee, nombreNecesidad } from './neeCuaderno.js'
 import { claveEstudiante } from './asistenciaCuaderno.js'
 
 /**
@@ -58,7 +58,12 @@ export function crearListaNeePdf({ config = {}, grupos = [], nee = {} }) {
         ],
         ['N°', 'APELLIDOS Y NOMBRES', 'NECESIDAD EDUCATIVA', 'APOYOS QUE LE SIRVEN'],
       ],
-      body: estudiantes.map((e) => [e.numero, e.nombre, nombreNecesidad(e), e.apoyo ?? '']),
+      body: estudiantes.map((e) => [
+        e.numero,
+        e.nombre,
+        `${nombreNecesidad(e)}\n${esDeAcceso(e) ? 'Sólo apoyos de acceso' : 'Adaptación significativa'}`,
+        e.apoyo ?? '',
+      ]),
       styles: {
         fontSize: 8.5,
         cellPadding: 1.4,
