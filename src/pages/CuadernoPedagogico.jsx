@@ -66,6 +66,7 @@ import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
 import EstudiantesNee from "../components/EstudiantesNee.jsx";
 import { LEYENDA_ADAPTADA, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
 import { crearListaNeePdf } from "../lib/neePdf.js";
+import { crearInformeNeePdf } from "../lib/informeNeePdf.js";
 import CierreDelMes from "../components/CierreDelMes.jsx";
 import {
   descripcionRespaldo,
@@ -1135,6 +1136,7 @@ function CuadernoEditor({ userId }) {
   // misma lista. La regla es 5 créditos por lista cargada.
   const [listaPagada, setListaPagada] = useState(guardado?.listaPagada ?? "");
   const [cobrando, setCobrando] = useState(false);
+  const [periodoInforme, setPeriodoInforme] = useState("");
   // El cuadernillo del estudiante: la lista de meses se calcula al abrirlo, no
   // en cada render, porque sale de rearmar los planes de todos los cursos.
   const [cuadernillo, setCuadernillo] = useState(null);
@@ -2243,6 +2245,36 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // El informe del trimestre por estudiante (lib/informeNeePdf.js): por defecto
+  // el trimestre en curso.
+  function descargarInformesNee() {
+    const periodo = periods.find((p) => p.id === (periodoInforme || periodoEnCurso)) ?? periods[0];
+    if (!periodo) return;
+    try {
+      const cursos = listaNee.map(({ curso }) => {
+        const fechas = calendarMap[curso.id]?.[periodo.id] ?? [];
+        return {
+          curso,
+          fechas,
+          plan: planDelTrimestre({
+            pdcs,
+            curso,
+            periodoId: periodo.id,
+            rango: rangos[periodo.id],
+            fechas,
+            area: config.area,
+            elegidos: planes[curso.id]?.[periodo.id]?.elegidos,
+          }),
+        };
+      });
+      const { doc, hojas } = crearInformeNeePdf({ config: configParaExportar, periodo, cursos, nee, marcas });
+      doc.save(nombreCuaderno(`informes-adaptacion-${periodo.id}`, { config, grupos: listaNee.map((x) => x.curso) }));
+      track("nee_informe_descargado", { estudiantes: hojas });
+    } catch (e) {
+      toast(`No se pudo crear el informe: ${e.message}`, "error");
+    }
+  }
+
   function descargarDetallado(group) {
     try {
       const doc = crearRegistroDetalladoPdf({
@@ -2697,11 +2729,35 @@ function CuadernoEditor({ userId }) {
                       : "Marca a quienes necesitan adaptaciones curriculares: al hacer el PDC de su curso, se sugieren solas."}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {totalNee ? (
                     <button type="button" onClick={descargarListaNee} className={botonSecundario}>
                       Descargar lista (PDF)
                     </button>
+                  ) : null}
+                  {totalNee && periods.length ? (
+                    <span className="flex items-center gap-1">
+                      <select
+                        aria-label="Trimestre del informe"
+                        value={periodoInforme || periodoEnCurso || periods[0].id}
+                        onChange={(event) => setPeriodoInforme(event.target.value)}
+                        className="rounded-lg border border-slate-300 bg-card px-2 py-2 text-sm"
+                      >
+                        {periods.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={descargarInformesNee}
+                        title="Una hoja por estudiante: necesidad, adaptaciones de sus PDC, asistencia, seguimiento y firmas"
+                        className={botonSecundario}
+                      >
+                        Informes del trimestre (PDF)
+                      </button>
+                    </span>
                   ) : null}
                   <button
                     type="button"

@@ -231,9 +231,13 @@ export function adaptacionDelDia({ plan, fecha, necesidad }) {
   const tramo = (plan.avance ?? []).find((x) =>
     x.fechas ? x.fechas.includes(fecha) : fecha >= x.desde && fecha <= x.hasta,
   )
-  const pdc = tramo ? plan.porNumero?.[tramo.num] : null
+  return adaptacionDelPdc(tramo ? plan.porNumero?.[tramo.num] : null, necesidad)
+}
+
+/** Lo que un PDC trae para una necesidad (ver `adaptacionDelDia`). */
+export function adaptacionDelPdc(pdc, necesidad) {
   const a = pdc?.adaptaciones
-  if (!a) return null
+  if (!a || !necesidad?.tipo) return null
   const igual = (x, y) => limpio(x) === limpio(y)
   // Quien sólo necesita apoyos de acceso está en la adaptación general del
   // curso, no en la tabla: buscarle una fila le mostraría la de otro.
