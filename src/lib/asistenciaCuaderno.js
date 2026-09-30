@@ -160,7 +160,7 @@ export function claseAhora({ grupos = [], diasPorCurso = {}, horasPorCurso = {},
  * segunda foto, la de los que llegaron tarde.
  * @returns { marcas, marcados, yaEstaban, ajenos, faltan }
  */
-export function marcarDesdeFoto({ marcas, cursoId, fecha, curso, textos = [], codigos = {}, marca = 'A' }) {
+export function marcarDesdeFoto({ marcas, cursoId, fecha, curso, textos = [], codigos = {}, marca = 'A', pisarLicencia = () => false }) {
   let salida = marcas
   const marcados = []
   const yaEstaban = []
@@ -177,7 +177,10 @@ export function marcarDesdeFoto({ marcas, cursoId, fecha, curso, textos = [], co
     if (vistos.has(clave)) continue
     vistos.add(clave)
     const estudiante = (curso?.students ?? []).find((s) => claveEstudiante(s, curso) === clave)
-    if (salida?.[cursoId]?.[fecha]?.[clave]) yaEstaban.push(estudiante?.name ?? clave)
+    // La licencia de una ausencia larga sí se pisa (`pisarLicencia`): si su
+    // tarjeta está en la mesa, volvió. La puesta a mano por un día, no.
+    const antes = salida?.[cursoId]?.[fecha]?.[clave]
+    if (antes && !(antes === 'L' && pisarLicencia(clave))) yaEstaban.push(estudiante?.name ?? clave)
     else {
       salida = ponerMarca(salida, { cursoId, fecha, clave, marca })
       marcados.push(estudiante?.name ?? clave)
@@ -192,10 +195,18 @@ export function marcarDesdeFoto({ marcas, cursoId, fecha, curso, textos = [], co
  * tiene su marca de ese día (A, R, L o F), no se toca. Devuelve `null` en ese
  * caso, para que quien llama no guarde nada.
  */
-export function registrarLectura(marcas, { cursoId, fecha, clave, marca = 'A' }) {
-  if (marcas?.[cursoId]?.[fecha]?.[clave]) return null
+export function registrarLectura(marcas, { cursoId, fecha, clave, marca = 'A', pisarLicencia = false }) {
+  const antes = marcas?.[cursoId]?.[fecha]?.[clave]
+  if (antes && !(antes === 'L' && pisarLicencia)) return null
   return ponerMarca(marcas, { cursoId, fecha, clave, marca })
 }
+
+/**
+ * ¿Ya hubo una tanda de lecturas hoy? Las licencias NO cuentan: se ponen de
+ * antemano (un estudiante de viaje tiene L en todas sus clases) y, contadas
+ * como tanda, la primera foto del día marcaba retraso a todo el curso.
+ */
+export const hayLecturasDelDia = (delDia) => Object.values(delDia ?? {}).some((m) => m && m !== 'L')
 
 /** Minutos después del inicio de la clase en que una llegada ya es retraso. */
 export const TOLERANCIA_RETRASO = 5

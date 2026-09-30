@@ -12,6 +12,7 @@ import {
   ponerAusencia,
   ponerEntregaSemana,
   quitarAusencia,
+  quitarLicenciasDesde,
   resumenEntregas,
   semanasDeLaAusencia,
 } from '../lib/ausenciasCuaderno.js'
@@ -68,12 +69,25 @@ export default function AusenciasCuaderno({
       hasta: form.hasta,
       reducida: form.reducida,
     }
+    const fechas = clases.map((c) => c.fecha)
+    const anterior = ausencias?.[curso.id]?.[form.clave]
     onAusencias(ponerAusencia(ausencias, { cursoId: curso.id, clave: form.clave, datos }))
+    // Al cambiar las fechas, las licencias que venían de la ausencia anterior
+    // y todavía no llegaron se quitan; después se ponen las de las fechas nuevas.
+    const limpias = anterior
+      ? quitarLicenciasDesde(marcas, {
+          cursoId: curso.id,
+          clave: form.clave,
+          fechas,
+          ausencia: anterior,
+          desde: aISO(new Date()),
+        })
+      : marcas
     onMarcas(
-      licenciasDeLaAusencia(marcas, {
+      licenciasDeLaAusencia(limpias, {
         cursoId: curso.id,
         clave: form.clave,
-        fechas: clases.map((c) => c.fecha),
+        fechas,
         ausencia: datos,
       }),
     )
@@ -110,10 +124,20 @@ export default function AusenciasCuaderno({
   const quitar = async (s, clave) => {
     const ok = await confirmar({
       titulo: 'Quitar la ausencia',
-      mensaje: `${s.name} vuelve a clases. Las licencias y las entregas ya anotadas se quedan en el registro.`,
-      textoConfirmar: 'Quitar',
+      mensaje: `${s.name} vuelve a clases. Las licencias de los días que ya pasaron y las entregas anotadas se quedan; las de los días que vienen se quitan.`,
+      textoConfirmar: 'Volvió',
     })
-    if (ok) onAusencias(quitarAusencia(ausencias, { cursoId: curso.id, clave }))
+    if (!ok) return
+    onMarcas(
+      quitarLicenciasDesde(marcas, {
+        cursoId: curso.id,
+        clave,
+        fechas: clases.map((c) => c.fecha),
+        ausencia: delCurso[clave],
+        desde: aISO(new Date()),
+      }),
+    )
+    onAusencias(quitarAusencia(ausencias, { cursoId: curso.id, clave }))
   }
 
   return (

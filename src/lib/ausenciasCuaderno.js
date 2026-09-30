@@ -159,3 +159,18 @@ export function ponerEntregaSemana(notas, { cursoId, clave, semana, dimension, v
     salida = ponerEntrega(salida, { cursoId, fecha: c.fecha, clave, dimension, valor })
   return salida
 }
+
+/**
+ * Quita las licencias que la ausencia puso desde `desde` en adelante: al volver
+ * antes, o al acortarla, esos días ya no son de licencia. Las pasadas se
+ * quedan (sí faltó) y sólo se tocan las L: lo que el maestro marcó, no.
+ */
+export function quitarLicenciasDesde(marcas, { cursoId, clave, fechas = [], ausencia, desde }) {
+  let salida = marcas
+  for (const fecha of fechas) {
+    if (fecha < desde || !dentro(ausencia, fecha)) continue
+    if (salida?.[cursoId]?.[fecha]?.[clave] === 'L')
+      salida = ponerMarca(salida, { cursoId, fecha, clave, marca: '' })
+  }
+  return salida
+}

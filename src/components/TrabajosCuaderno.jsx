@@ -36,6 +36,7 @@ export default function TrabajosCuaderno({
   notas = {},
   onNotas,
   onCalificar,
+  fechaConPdc,
 }) {
   const { toast, confirmar } = useToast()
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
@@ -137,6 +138,12 @@ export default function TrabajosCuaderno({
             </select>
           )}
         </label>
+        {fecha && fechaConPdc && !fechaConPdc(curso, fecha) ? (
+          <p className="rounded-lg bg-accent-soft px-2 py-1.5 text-xs text-slate-700">
+            Esa clase no tiene PDC conectado: la nota se guarda, pero cuenta en el registro cuando
+            conectes su PDC (Preparar y exportar → paso 3).
+          </p>
+        ) : null}
         <div className="grid gap-1.5 sm:grid-cols-3" role="group" aria-label="Dimensión">
           {DIMENSIONES_TRABAJO.map((d) => (
             <button

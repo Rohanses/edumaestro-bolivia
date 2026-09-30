@@ -8,6 +8,7 @@ import {
   claveEstudiante,
   codigosDelCurso,
   completarDia,
+  hayLecturasDelDia,
   leerQR,
   marcaDeLaTanda,
   ponerMarca,
@@ -149,7 +150,14 @@ export default function PasarLista({
     // 28-09-2026): a quien ya tiene su marca de hoy no se le vuelve a escribir.
     // Antes se reescribía con A —un retraso pasaba a asistió— y cada lectura
     // repetida guardaba el cuaderno entero otra vez.
-    const nuevas = registrarLectura(marcas, { cursoId: curso.id, fecha, clave, marca: marcaCamara })
+    const nuevas = registrarLectura(marcas, {
+      cursoId: curso.id,
+      fecha,
+      clave,
+      marca: marcaCamara,
+      // Con ausencia larga registrada, escanear quiere decir que volvió.
+      pisarLicencia: Boolean(ausenciaEn(ausencias, curso.id, clave, fecha)),
+    })
     if (!nuevas) return `${estudiante?.name}: ya tenía su asistencia (${delDia[clave]}).`
     onMarcas(nuevas)
     setUltimo(estudiante?.name ?? '')
@@ -275,6 +283,7 @@ export default function PasarLista({
               codigos={codigos}
               marcas={marcas}
               onMarcas={onMarcas}
+              pisarLicencia={(clave) => Boolean(ausenciaEn(ausencias, curso.id, clave, fecha))}
             />
 
             <div className="flex flex-wrap items-center gap-2">
@@ -288,7 +297,7 @@ export default function PasarLista({
                   if (!camara)
                     setMarcaCamara(
                       marcaDeLaTanda({
-                        yaHayMarcas: puestas > 0,
+                        yaHayMarcas: hayLecturasDelDia(delDia),
                         horas: horasPorCurso[curso.id],
                         fecha,
                       }),

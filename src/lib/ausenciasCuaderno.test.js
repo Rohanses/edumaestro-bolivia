@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { claveEstudiante } from './asistenciaCuaderno.js'
+import { claveEstudiante, hayLecturasDelDia, registrarLectura } from './asistenciaCuaderno.js'
 import {
   ausenciaEn,
   entregaDe,
@@ -7,6 +7,7 @@ import {
   ponerAusencia,
   ponerEntregaSemana,
   quitarAusencia,
+  quitarLicenciasDesde,
   resumenEntregas,
   semanasDeLaAusencia,
 } from './ausenciasCuaderno.js'
@@ -140,5 +141,47 @@ describe('corregir el nombre', () => {
   it('mueve su ausencia a la clave nueva', () => {
     const r = reclavar({ ausencias: { c5: { vieja: viaje } } }, 'c5', [['vieja', 'nueva']])
     expect(r.ausencias.c5).toEqual({ nueva: viaje })
+  })
+})
+
+describe('vuelve antes', () => {
+  it('se quitan las licencias de los días que vienen, no las pasadas ni lo marcado a mano', () => {
+    const marcas = {
+      c5: {
+        '2026-10-01': { [k(ana)]: 'L' },
+        '2026-10-03': { [k(ana)]: 'L' },
+        '2026-10-08': { [k(ana)]: 'L', [k(luis)]: 'L' },
+      },
+    }
+    const r = quitarLicenciasDesde(marcas, {
+      cursoId: 'c5',
+      clave: k(ana),
+      fechas: clases.map((c) => c.fecha),
+      ausencia: viaje,
+      desde: '2026-10-03',
+    })
+    expect(r.c5['2026-10-01'][k(ana)]).toBe('L')
+    expect(r.c5['2026-10-03'][k(ana)]).toBeUndefined()
+    expect(r.c5['2026-10-08'][k(ana)]).toBeUndefined()
+    expect(r.c5['2026-10-08'][k(luis)]).toBe('L')
+  })
+
+  it('si escanea su credencial, la licencia de la ausencia pasa a asistencia', () => {
+    const marcas = { c5: { '2026-10-03': { [k(ana)]: 'L' } } }
+    const lectura = { cursoId: 'c5', fecha: '2026-10-03', clave: k(ana), marca: 'A' }
+    // Una licencia a mano (un permiso de un día) no se pisa…
+    expect(registrarLectura(marcas, lectura)).toBeNull()
+    // …la de una ausencia larga sí: escaneó, volvió.
+    const r = registrarLectura(marcas, { ...lectura, pisarLicencia: true })
+    expect(r.c5['2026-10-03'][k(ana)]).toBe('A')
+    // Lo que no es licencia no se pisa: una lectura repetida no cambia nada.
+    expect(
+      registrarLectura(r, { cursoId: 'c5', fecha: '2026-10-03', clave: k(ana), marca: 'R' }),
+    ).toBeNull()
+  })
+
+  it('las licencias no cuentan como tanda: la primera foto del día sigue siendo asistencia', () => {
+    expect(hayLecturasDelDia({ [k(ana)]: 'L' })).toBe(false)
+    expect(hayLecturasDelDia({ [k(ana)]: 'L', [k(luis)]: 'A' })).toBe(true)
   })
 })
