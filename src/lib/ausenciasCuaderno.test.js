@@ -10,6 +10,7 @@ import {
   quitarLicenciasDesde,
   resumenEntregas,
   semanasDeLaAusencia,
+  tareaDeLaSemana,
 } from './ausenciasCuaderno.js'
 import { casillasDelRegistro, puntajePorDimension, tareaId } from './notasDeClase.js'
 import { reclavar } from './editarLista.js'
@@ -66,8 +67,8 @@ describe('ausencias largas', () => {
   it('la tarea va por semana: dos clases de la misma semana son UNA tarea', () => {
     const semanas = semanasDeLaAusencia(clases, viaje)
     expect(semanas.map((s) => [s.numero, s.tema, s.clases.length, s.entrega])).toEqual([
-      [1, 'Fracciones', 2, '2026-10-03'],
-      [2, 'Decimales', 1, '2026-10-08'],
+      [1, 'Fracciones', 2, '2026-10-04'], // el domingo de esa semana
+      [2, 'Decimales', 1, '2026-10-11'],
     ])
   })
 })
@@ -183,5 +184,70 @@ describe('vuelve antes', () => {
   it('las licencias no cuentan como tanda: la primera foto del día sigue siendo asistencia', () => {
     expect(hayLecturasDelDia({ [k(ana)]: 'L' })).toBe(false)
     expect(hayLecturasDelDia({ [k(ana)]: 'L', [k(luis)]: 'A' })).toBe(true)
+  })
+})
+
+describe('la tarea de cada semana', () => {
+  const opciones = { area: 'Matemática', nivel: 'Primaria', grado: '5' }
+  const clase = { tema: 'Fracciones', descripcion: 'Fracciones equivalentes en la vida cotidiana.' }
+
+  it('dice qué va a aprender y trae Aprendo, Practico y Reflexiono del banco del área', () => {
+    const t = tareaDeLaSemana(clase, opciones)
+    expect(t.aprender).toBe('Fracciones equivalentes en la vida cotidiana.')
+    expect(t.aprendo.length).toBe(2)
+    expect(t.practico[0]).toMatch(/Fracciones/)
+    expect(t.reflexiono.length).toBe(2)
+    expect(t.foto.length).toBeGreaterThan(0)
+  })
+
+  it('cada semana trae actividades distintas', () => {
+    const a = tareaDeLaSemana(clase, { ...opciones, indice: 0 })
+    const b = tareaDeLaSemana(clase, { ...opciones, indice: 1 })
+    expect(a.aprendo[0]).not.toBe(b.aprendo[0])
+  })
+
+  it('con carga reducida, lo esencial; por salud, sin esfuerzo físico', () => {
+    expect(tareaDeLaSemana(clase, { ...opciones, reducida: true }).aprendo.length).toBe(1)
+    const guia = {
+      titulo: 'El saque bajo',
+      reto: '¿?',
+      calentamiento: 'Movilidad',
+      lluvia: 'Saque con un globo',
+      pagina: { titulo: 'Así se saca', bitacora: 'x' },
+    }
+    const ef = { tema: 'Voleibol: el saque', guia }
+    const enCasa = tareaDeLaSemana(ef, { area: 'Educación Física' })
+    expect(enCasa.practico.join(' ')).toMatch(/globo/)
+    expect(enCasa.conCuadernillo).toBe(true)
+    const sinEsfuerzo = tareaDeLaSemana(ef, { area: 'Educación Física', salud: true })
+    expect(sinEsfuerzo.practico.join(' ')).toMatch(/Sin esfuerzo físico/)
+    expect(sinEsfuerzo.practico.join(' ')).not.toMatch(/Calienta/)
+  })
+})
+
+describe('Educación Física en casa', () => {
+  it('la práctica usa la meta de la guía, no los textos de cancha, y salta las páginas de equipo', () => {
+    const guia = {
+      titulo: 'El saque bajo',
+      reto: '¿?',
+      calentamiento: 'Al sonar el silbato…',
+      lluvia: 'En el aula',
+      evaluacion: { hacer1: { que: 'Saques que pasan la cuerda', medicion: 'conteo', meta: 10 } },
+      pagina: { titulo: 'Así se saca', bloques: [] },
+    }
+    const t = tareaDeLaSemana({ tema: 'Voleibol', guia }, { area: 'Educación Física' })
+    expect(t.practico.join(' ')).toMatch(/intenta 10 veces/)
+    expect(t.practico.join(' ')).not.toMatch(/silbato/)
+    const torneo = {
+      ...guia,
+      pagina: {
+        titulo: 'Informe del torneo',
+        bloques: [{ instrucciones: ['¿Cómo salió mi equipo?'] }],
+      },
+    }
+    expect(
+      tareaDeLaSemana({ tema: 'Voleibol', guia: torneo }, { area: 'Educación Física' })
+        .conCuadernillo,
+    ).toBe(false)
   })
 })
