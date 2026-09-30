@@ -35,7 +35,7 @@ import {
 } from './orientacionDocx.js'
 import { lineasConVineta } from './pdcFormato.js'
 import { FORMATOS_PDC } from '../constants/formatosPDC.js'
-import { estudiantesConAdaptacion, nombreNecesidad } from './adaptacionesTemas.js'
+import { estudiantesConAdaptacion, etiquetaFila, nombreNecesidad } from './adaptacionesTemas.js'
 import { unidadesDelPlan } from './unidadesCEA.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -967,7 +967,10 @@ function tablaAdaptaciones(significativas) {
     const tipo = nombreNecesidad(e)
     // Columna 2: quién y ante qué barrera. La barrera es el motivo de la
     // adaptación, así que acompaña a la necesidad y no al ajuste.
-    const identificacion = [parrafo(`Estudiante ${n}:`, { bold: true }), ...parrafosMulti(tipo)]
+    const identificacion = [
+      parrafo(`${etiquetaFila(e, n - 1)}:`, { bold: true }),
+      ...parrafosMulti(tipo),
+    ]
     if (e.barrera) {
       identificacion.push(parrafo(`Barrera: ${e.barrera}`, { size: 16 }))
     }

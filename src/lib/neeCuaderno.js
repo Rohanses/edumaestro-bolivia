@@ -1,4 +1,5 @@
 import { elegirNecesidad } from './adaptacionesBanco.js'
+import { nombreNecesidad as necesidadEnDocumento } from './adaptacionesTemas.js'
 
 /**
  * Los estudiantes con necesidades educativas, en el cuaderno.
@@ -15,8 +16,31 @@ import { elegirNecesidad } from './adaptacionesBanco.js'
  * necesita para adaptar y es un dato de salud de un menor. El nombre se queda
  * en el cuaderno del maestro; al PDC —que se entrega— pasa sólo la necesidad.
  *
- * nee = { [cursoId]: { [claveEstudiante]: { tipo, subtipo, tipoOtro, apoyo } } }
+ * nee = { [cursoId]: { [claveEstudiante]: { tipo, subtipo, tipoOtro, apoyo, alcance } } }
+ *
+ * `alcance` separa dos cosas que la tabla del PDC confundía (30-09-2026):
+ *   · 'acceso': aprende lo mismo que el curso y sólo cambia el cómo (ubicación,
+ *     letra grande, más tiempo). Va a la adaptación GENERAL del curso.
+ *   · 'significativa': cambia qué aprende o cómo se le evalúa. Va a la tabla de
+ *     adaptaciones curriculares SIGNIFICATIVAS, que se llama así en el formato.
+ * Sin elegir cuenta como significativa: así se trataba antes y un PDC hecho con
+ * esa lista no cambia al volver a traerla.
  */
+
+export const ALCANCES = [
+  {
+    valor: 'acceso',
+    etiqueta: 'Sólo apoyos de acceso',
+    ayuda: 'Aprende lo mismo que el curso; cambia el cómo (ubicación, material, tiempo).',
+  },
+  {
+    valor: 'significativa',
+    etiqueta: 'Adaptación significativa',
+    ayuda: 'Se ajusta qué aprende o cómo se le evalúa.',
+  },
+]
+
+export const esDeAcceso = (n) => n?.alcance === 'acceso'
 
 /** Anotar (o corregir) la necesidad de un estudiante. */
 export function ponerNee(nee, { cursoId, clave, datos }) {
@@ -112,6 +136,7 @@ export function necesidadesParaPdc({ cursos = [], claveDe, pdc }) {
           subtipo: n.subtipo ?? '',
           tipoOtro: n.tipoOtro ?? '',
           apoyo: n.apoyo ?? '',
+          alcance: esDeAcceso(n) ? 'acceso' : 'significativa',
         })),
     )
 }
@@ -133,20 +158,60 @@ export function cursosDeTodasLasUnidades(estado) {
 }
 
 /**
- * Las adaptaciones por estudiante que el PDC arma con lo del cuaderno: la
- * necesidad elegida como si el maestro la hubiera tocado (mismas barreras
- * sugeridas del banco), sus apoyos al frente de la adaptación y todos los temas
- * del plan marcados. `origen` deja saber que ya se trajeron, sin guardar nombres.
+ * Lo que el PDC arma con lo del cuaderno, pensado para un curso con VARIOS
+ * estudiantes con necesidades (pedido del usuario, 30-09-2026):
+ *
+ *   · los de sólo acceso se juntan en la adaptación GENERAL del curso, una
+ *     línea por necesidad con sus apoyos, sin nombres;
+ *   · los significativos van en UNA fila por necesidad («3 estudiantes»), no
+ *     una por estudiante: tres TDAH eran tres filas casi iguales. Cada fila
+ *     toma la necesidad como si el maestro la hubiera tocado (mismas barreras
+ *     del banco), los apoyos de todos al frente y todos los temas del plan.
+ *
+ * Lo particular de cada uno se queda en el cuaderno, con su nombre y su
+ * seguimiento; el 🧩 de la clase encuentra la fila por la necesidad.
+ *
+ * @returns { significativas: [...filas], general: 'texto para sumar' }
  */
 export function adaptacionesDelCuaderno(necesidades = [], { banco = [], temas = '', vacio }) {
-  return necesidades.map((n) => {
-    const e = elegirNecesidad(vacio(), banco, { tipo: n.tipo, subtipo: n.subtipo ?? '' })
-    if (n.tipoOtro) e.tipoOtro = n.tipoOtro
+  const grupos = new Map()
+  for (const n of necesidades) {
+    const k = [
+      esDeAcceso(n) ? 'a' : 's',
+      limpio(n.tipo),
+      limpio(n.subtipo),
+      limpio(n.tipoOtro),
+    ].join('|')
+    if (!grupos.has(k)) grupos.set(k, { n, cantidad: 0, apoyos: [] })
+    const g = grupos.get(k)
+    g.cantidad++
     const apoyo = String(n.apoyo ?? '').trim()
-    if (apoyo) e.adaptacion = [apoyo, e.adaptacion].filter((t) => String(t ?? '').trim()).join('\n')
-    if (temas) e.contenido = temas
-    return { ...e, origen: 'cuaderno' }
-  })
+    if (apoyo && !g.apoyos.some((x) => limpio(x) === limpio(apoyo))) g.apoyos.push(apoyo)
+  }
+  const todos = [...grupos.values()]
+
+  const significativas = todos
+    .filter((g) => !esDeAcceso(g.n))
+    .map(({ n, cantidad, apoyos }) => {
+      const e = elegirNecesidad(vacio(), banco, { tipo: n.tipo, subtipo: n.subtipo ?? '' })
+      if (n.tipoOtro) e.tipoOtro = n.tipoOtro
+      if (apoyos.length)
+        e.adaptacion = [apoyos.join('; '), e.adaptacion]
+          .filter((t) => String(t ?? '').trim())
+          .join('\n')
+      if (temas) e.contenido = temas
+      return { ...e, cantidad, origen: 'cuaderno' }
+    })
+
+  const general = todos
+    .filter((g) => esDeAcceso(g.n))
+    .map(({ n, cantidad, apoyos }) => {
+      const quien = `${necesidadEnDocumento(n)} (${cantidad} ${cantidad === 1 ? 'estudiante' : 'estudiantes'})`
+      return apoyos.length ? `${quien}: ${apoyos.join('; ')}.` : `${quien}: apoyos de acceso.`
+    })
+    .join('\n')
+
+  return { significativas, general: general ? `Apoyos de acceso —\n${general}` : '' }
 }
 
 /**
@@ -170,7 +235,11 @@ export function adaptacionDelDia({ plan, fecha, necesidad }) {
   const a = pdc?.adaptaciones
   if (!a) return null
   const igual = (x, y) => limpio(x) === limpio(y)
-  const delTipo = (a.significativas ?? []).filter((e) => e?.tipo && igual(e.tipo, necesidad.tipo))
+  // Quien sólo necesita apoyos de acceso está en la adaptación general del
+  // curso, no en la tabla: buscarle una fila le mostraría la de otro.
+  const delTipo = esDeAcceso(necesidad)
+    ? []
+    : (a.significativas ?? []).filter((e) => e?.tipo && igual(e.tipo, necesidad.tipo))
   // Con subtipo en los dos lados, que coincida: la adaptación de baja visión no
   // le sirve a quien tiene discapacidad auditiva.
   const e =

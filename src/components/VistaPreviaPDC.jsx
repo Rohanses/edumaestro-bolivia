@@ -7,7 +7,11 @@ import SelectorOrientacion from './SelectorOrientacion.jsx'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { lineasConVineta } from '../lib/pdcFormato.js'
 import { unidadesDelPlan } from '../lib/unidadesCEA.js'
-import { estudiantesConAdaptacion, nombreNecesidad } from '../lib/adaptacionesTemas.js'
+import {
+  estudiantesConAdaptacion,
+  etiquetaFila,
+  nombreNecesidad,
+} from '../lib/adaptacionesTemas.js'
 
 /**
  * Vista previa fiel del PDC antes de descargar el .docx.
@@ -484,7 +488,7 @@ export default function VistaPreviaPDC({
                               {e.contenido}
                             </td>
                             <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">
-                              <span className="font-semibold">Estudiante {i + 1}:</span>{' '}
+                              <span className="font-semibold">{etiquetaFila(e, i)}:</span>{' '}
                               {tipoNEE(e)}
                             </td>
                             <td className="border border-[#cbd5e1] px-1.5 py-2 whitespace-pre-line">

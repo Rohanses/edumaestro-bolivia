@@ -46,10 +46,28 @@ export function alternarTemaAdaptado(estudiante, titulo, contenidosDelPlan = [])
 export function nombreNecesidad(e) {
   if (!e) return ''
   const tipo = e.tipo === 'Otro' ? e.tipoOtro || 'Otro' : e.tipo || ''
-  const sub = String(e.subtipo ?? '').trim().toLowerCase()
+  const sub = String(e.subtipo ?? '')
+    .trim()
+    .toLowerCase()
   if (!tipo || !sub) return tipo
   return e.tipo === 'Discapacidad' ? `${tipo} ${sub}` : `${tipo} (${sub})`
 }
+
+/**
+ * Cómo se rotula una fila de la tabla: «Estudiante 2» o, si varios comparten la
+ * necesidad y la adaptación, «3 estudiantes». Una fila por necesidad, no por
+ * estudiante: con tres TDAH en el curso la tabla repetía tres veces lo mismo.
+ */
+export function etiquetaFila(e, i) {
+  const n = Number(e?.cantidad) || 1
+  return n > 1 ? `${n} estudiantes` : `Estudiante ${i + 1}`
+}
+
+/** La necesidad con cuántos la comparten, para las tablas sin columna de rótulo. */
+export const necesidadConCantidad = (e) =>
+  (Number(e?.cantidad) || 1) > 1
+    ? `${nombreNecesidad(e)} (${e.cantidad} estudiantes)`
+    : nombreNecesidad(e)
 
 /**
  * Los estudiantes que de verdad tienen algo escrito. Lo usan el Word y la vista
