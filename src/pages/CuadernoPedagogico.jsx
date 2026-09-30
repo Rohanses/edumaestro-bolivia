@@ -2475,6 +2475,12 @@ function CuadernoEditor({ userId }) {
           onPasarLista={abrirListaDesdeHoy}
           onDescargar={descargarDelDia}
           ocupado={cobrando}
+          conNeeDe={(curso) =>
+            (curso.students ?? []).flatMap((s) => {
+              const n = nee?.[curso.id]?.[claveEstudiante(s, curso)];
+              return n?.tipo ? [{ nombre: s.name, necesidad: nombreNecesidad(n) }] : [];
+            })
+          }
         />
       ) : null}
 
@@ -3570,6 +3576,8 @@ function CuadernoEditor({ userId }) {
           metas={metas}
           onMetas={setMetas}
           horasPorCurso={horasPorCurso}
+          nee={nee}
+          onNee={setNee}
         />
       ) : null}
     </div>

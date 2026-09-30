@@ -148,3 +148,83 @@ export function adaptacionesDelCuaderno(necesidades = [], { banco = [], temas = 
     return { ...e, origen: 'cuaderno' }
   })
 }
+
+/**
+ * La adaptación que el PDC de esa clase trae para la necesidad del estudiante.
+ *
+ * POR QUÉ. La adaptación se escribe en el PDC, que se entrega sin nombres, y
+ * el maestro la necesita en la clase, frente a SU estudiante (pedido del
+ * usuario, 30-09-2026). El puente es la necesidad: la del cuaderno contra las
+ * del PDC que cubre esa fecha. Si el PDC no trae una para esa necesidad, queda
+ * la adaptación general del curso, si la hay.
+ *
+ * @param plan  lo de `planDelTrimestre` del curso y el periodo de la fecha
+ * @returns { adaptacion, criterio, momento, general } o null
+ */
+export function adaptacionDelDia({ plan, fecha, necesidad }) {
+  if (!plan || !necesidad?.tipo) return null
+  const tramo = (plan.avance ?? []).find((x) =>
+    x.fechas ? x.fechas.includes(fecha) : fecha >= x.desde && fecha <= x.hasta,
+  )
+  const pdc = tramo ? plan.porNumero?.[tramo.num] : null
+  const a = pdc?.adaptaciones
+  if (!a) return null
+  const igual = (x, y) => limpio(x) === limpio(y)
+  const delTipo = (a.significativas ?? []).filter((e) => e?.tipo && igual(e.tipo, necesidad.tipo))
+  // Con subtipo en los dos lados, que coincida: la adaptación de baja visión no
+  // le sirve a quien tiene discapacidad auditiva.
+  const e =
+    delTipo.find((x) => necesidad.subtipo && igual(x.subtipo, necesidad.subtipo)) ??
+    delTipo.find((x) => !necesidad.subtipo || !x.subtipo)
+  const general = String(a.general ?? '').trim()
+  const texto = (v) => String(v ?? '').trim()
+  if (!e && !general) return null
+  return {
+    adaptacion: texto(e?.adaptacion),
+    criterio: texto(e?.criterio),
+    momento: texto(e?.momento),
+    general,
+  }
+}
+
+/**
+ * Cómo le fue con la adaptación en una clase: «bien», «medias» o «no», y una
+ * línea opcional. Vive dentro de la necesidad del estudiante, así que viaja y
+ * se mueve con ella (respaldo, cambio de lista) y NUNCA pasa al PDC:
+ * `necesidadesParaPdc` copia sólo la necesidad y los apoyos.
+ */
+export const RESULTADOS = [
+  { valor: 'bien', etiqueta: 'Funcionó', icono: '✓' },
+  { valor: 'medias', etiqueta: 'A medias', icono: '~' },
+  { valor: 'no', etiqueta: 'No funcionó', icono: '✗' },
+]
+
+export function ponerSeguimiento(nee, { cursoId, clave, fecha, resultado, nota }) {
+  const n = nee?.[cursoId]?.[clave]
+  if (!n?.tipo || !fecha) return nee ?? {}
+  const previo = n.seguimiento?.[fecha] ?? {}
+  const nuevo = {
+    ...previo,
+    ...(resultado !== undefined ? { resultado } : {}),
+    ...(nota !== undefined ? { nota } : {}),
+  }
+  const { [fecha]: _fuera, ...resto } = n.seguimiento ?? {}
+  const vacio = !nuevo.resultado && !String(nuevo.nota ?? '').trim()
+  return ponerNee(nee, {
+    cursoId,
+    clave,
+    datos: { seguimiento: vacio ? resto : { ...resto, [fecha]: nuevo } },
+  })
+}
+
+/** Cuántas clases funcionó, a medias y no, y la última anotación. */
+export function resumenSeguimiento(n) {
+  const cuenta = { bien: 0, medias: 0, no: 0 }
+  const fechas = Object.keys(n?.seguimiento ?? {}).sort()
+  for (const f of fechas) {
+    const r = n.seguimiento[f]?.resultado
+    if (r in cuenta) cuenta[r]++
+  }
+  const ultima = fechas.length ? { fecha: fechas.at(-1), ...n.seguimiento[fechas.at(-1)] } : null
+  return { ...cuenta, clases: fechas.length, ultima }
+}
