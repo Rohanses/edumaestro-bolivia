@@ -16,6 +16,7 @@ import {
 import { useCarga } from '../hooks/useCarga.js'
 import EvaluarClase from './EvaluarClase.jsx'
 import FichaNee from './FichaNee.jsx'
+import { ausenciaEn, nombreMotivo } from '../lib/ausenciasCuaderno.js'
 import { clasesDelPeriodo } from '../lib/clasesDelMes.js'
 import { aISO } from '../lib/calendarioEscolar.js'
 
@@ -49,6 +50,7 @@ export default function PasarLista({
   horasPorCurso = {},
   nee = {},
   onNee,
+  ausencias = {},
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -339,6 +341,14 @@ export default function PasarLista({
                     <span className="min-w-0 flex-1 basis-[calc(100%-4rem)] break-words leading-snug sm:basis-0">
                       {estudiante.name}
                     </span>
+                    {ausenciaEn(ausencias, curso.id, clave, fecha) ? (
+                      // Para no marcarle falta a quien avisó que no viene.
+                      <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] text-slate-700">
+                        ✈️ {nombreMotivo(ausencias[curso.id][clave].motivo)} hasta el{' '}
+                        {ausencias[curso.id][clave].hasta.slice(8, 10)}/
+                        {ausencias[curso.id][clave].hasta.slice(5, 7)}
+                      </span>
+                    ) : null}
                     <FichaNee.Boton
                       necesidad={neeDelCurso[clave]}
                       nombre={estudiante.name}

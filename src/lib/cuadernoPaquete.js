@@ -37,6 +37,8 @@ export const CAMPOS = [
   'casillas',
   // Los estudiantes con necesidades educativas (25-09-2026).
   'nee',
+  // Estudiantes ausentes por un tiempo y sus tareas (30-09-2026).
+  'ausencias',
   // Los cuadernos de las OTRAS unidades educativas del maestro (ver
   // unidadesCuaderno.js): viajan junto al activo para no perderse.
   'unidades',

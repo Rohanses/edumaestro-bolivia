@@ -76,18 +76,20 @@ function moverClavePlana(porCurso, cursoId, vieja, nueva) {
  * la misma forma; las necesidades, directo por estudiante. Sin moverlas, al
  * corregir un nombre sus notas y su necesidad quedaban huérfanas.
  */
-export function reclavar({ marcas, notas, casillas, nee }, cursoId, pares = []) {
+export function reclavar({ marcas, notas, casillas, nee, ausencias }, cursoId, pares = []) {
   let m = marcas
   let n = notas
   let c = casillas
   let e = nee
+  let au = ausencias
   for (const [vieja, nueva] of pares) {
     m = moverClave(m, cursoId, vieja, nueva)
     n = moverClave(n, cursoId, vieja, nueva)
     c = moverClave(c, cursoId, vieja, nueva)
     e = moverClavePlana(e, cursoId, vieja, nueva)
+    au = moverClavePlana(au, cursoId, vieja, nueva)
   }
-  return { marcas: m, notas: n, casillas: c, nee: e }
+  return { marcas: m, notas: n, casillas: c, nee: e, ausencias: au }
 }
 
 const conCursos = (data, groups) => ({
@@ -104,12 +106,12 @@ const porNombre = (a, b) => a.name.localeCompare(b.name, 'es')
  * @returns { data, marcas, notas, cambioClave }
  */
 export function editarEstudiante(
-  { data, marcas, notas, casillas, nee },
+  { data, marcas, notas, casillas, nee, ausencias },
   { cursoId, indice, cambios = {} },
 ) {
   const curso = data?.groups?.find((g) => g.id === cursoId)
   const antes = curso?.students?.[indice]
-  if (!antes) return { data, marcas, notas, casillas, nee, cambioClave: false }
+  if (!antes) return { data, marcas, notas, casillas, nee, ausencias, cambioClave: false }
   const despues = {
     ...antes,
     ...(cambios.nombre !== undefined ? { name: limpiarNombre(cambios.nombre) || antes.name } : {}),
@@ -122,7 +124,7 @@ export function editarEstudiante(
       ? { ...g, students: g.students.map((s, i) => (i === indice ? despues : s)) }
       : g,
   )
-  const movido = reclavar({ marcas, notas, casillas, nee }, cursoId, [[vieja, nueva]])
+  const movido = reclavar({ marcas, notas, casillas, nee, ausencias }, cursoId, [[vieja, nueva]])
   return { data: conCursos(data, groups), ...movido, cambioClave: vieja !== nueva }
 }
 
