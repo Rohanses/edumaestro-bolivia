@@ -1,5 +1,6 @@
 import { ponerMarca } from './asistenciaCuaderno.js'
 import { ponerNota, tareaId } from './notasDeClase.js'
+import { actividadesDeTema } from './actividadesEvaluativas.js'
 
 /**
  * Estudiantes que faltan por semanas: de viaje, en el hospital, con reposo.
@@ -52,6 +53,13 @@ export function quitarAusencia(ausencias, { cursoId, clave }) {
   return { ...ausencias, [cursoId]: resto }
 }
 
+/** El domingo de la semana de una fecha (la misma, si ya es domingo). */
+export function domingoDe(iso) {
+  const d = new Date(`${iso}T12:00:00`)
+  d.setDate(d.getDate() + ((7 - d.getDay()) % 7))
+  return d.toISOString().slice(0, 10)
+}
+
 /** Si la fecha cae dentro de la ausencia (con las dos puntas). */
 export const dentro = (a, fecha) =>
   Boolean(a?.desde && fecha && fecha >= a.desde && (!a.hasta || fecha <= a.hasta))
@@ -100,32 +108,126 @@ export function resumenEntregas({ notasCurso, clave, clases = [] }) {
 }
 
 /**
- * Las actividades de la tarea de una semana, en palabras para la familia. No
- * inventa contenido: sale del tema, la actividad de la semana del PDC y lo que
- * se evaluaba en la clase. Con carga reducida (salud) sólo lo esencial.
+ * La tarea de UNA semana, para hacerla en casa (pedido del usuario, 30-09-2026:
+ * «que se mejoren las tareas»). Antes eran tres renglones genéricos —«lee o
+ * pide que te expliquen el tema»— y la misma consigna de la clase aunque
+ * hiciera falta cancha y compañeros.
+ *
+ *   · Lo que va a aprender: la descripción del tema en el PDC (el vocabulario
+ *     de la norma), para que la familia sepa de qué se trata.
+ *   · APRENDO (Saber), PRACTICO (Hacer) y REFLEXIONO (Ser): lo mismo que se
+ *     anota después al recibir las fotos, así la foto se califica sola.
+ *   · Educación Física con guía de clase: la página del cuadernillo va al final
+ *     del PDF y la práctica es la versión «si llueve» de la guía, pensada para
+ *     hacerla sin cancha. Sin guía: el banco de actividades del área, eligiendo
+ *     las que se hacen en casa («con datos de tu tienda o tu casa»).
+ *   · Salud: nada de esfuerzo físico, y con carga reducida, lo esencial.
+ *
+ * No inventa el contenido: sale del PDC, la guía y el banco de actividades.
  */
-export function actividadesDeTarea(clase, { reducida = false } = {}) {
+/** ¿La página del cuadernillo de esta guía se puede hacer sin el grupo? */
+export const paginaSirveEnCasa = (guia) =>
+  Boolean(guia?.pagina) && !/torneo|mi equipo|partido/i.test(JSON.stringify(guia.pagina))
+
+export function tareaDeLaSemana(
+  clase,
+  { reducida = false, salud = false, area = '', nivel = '', grado = '', indice = 0 } = {},
+) {
   const tema = String(clase?.tema ?? '').trim() || 'el tema de la semana'
-  const productos = (clase?.productos ?? []).filter(Boolean)
-  const saber = productos.find((p) => p.dimension === 'saber')
-  const hacer = productos.find((p) => p.dimension === 'hacer')
-  const lista = [
-    {
-      dimension: 'saber',
-      texto: `Lee o pide que te expliquen «${tema}» y escribe en tu cuaderno con tus palabras lo más importante (5 a 8 líneas o un dibujo con nombres).`,
-    },
-  ]
-  if (saber?.consigna && !reducida) lista.push({ dimension: 'saber', texto: saber.consigna })
-  lista.push({
-    dimension: 'hacer',
-    texto:
-      hacer?.consigna && !reducida
-        ? `${hacer.consigna} Si no se puede hacer en casa, dibuja o explica cómo lo harías.`
-        : `Haz un ejemplo, dibujo o práctica sencilla de «${tema}» y guárdalo para la foto.`,
-  })
-  if (clase?.actividad && !reducida)
-    lista.push({ dimension: 'hacer', texto: `Idea de la clase: ${clase.actividad}` })
-  return lista
+  const guia = clase?.guia ?? null
+  const aprender =
+    String(clase?.descripcion ?? '').trim() ||
+    (guia ? `${guia.titulo}. ${guia.reto}` : '') ||
+    `Qué es «${tema}», para qué sirve y cómo se usa en la vida diaria.`
+
+  const banco = actividadesDeTema(tema, { area, nivel, grado }).filter(
+    (a) => a.tipo !== 'Criterio del PDC',
+  )
+  // Cada semana, otras actividades: con el mismo orden todas las semanas la
+  // tarea se volvía «lo mismo con otro tema».
+  const rotar = (lista) => lista.map((_, k) => lista[(k + indice) % lista.length])
+  const de = (dim, tipos) =>
+    rotar(tipos)
+      .map((t) => banco.find((a) => a.dimension === dim && a.tipo === t))
+      .find(Boolean) ?? banco.find((a) => a.dimension === dim)
+
+  const aprendo = []
+  const practico = []
+  const reflexiono = []
+  const foto = []
+
+  // La página del cuadernillo sólo si se hace SIN el grupo: «Informe del
+  // torneo» o «¿Cómo salió mi equipo?» no los puede llenar quien no estuvo.
+  const paginaEnCasa = paginaSirveEnCasa(guia)
+  if (guia) {
+    if (paginaEnCasa) {
+      aprendo.push(
+        `Completa la página «${guia.pagina.titulo}» del cuadernillo (está al final de estas hojas).`,
+      )
+      foto.push(`la página «${guia.pagina.titulo}» completa`)
+    } else {
+      const a = de('Saber', ['Pregunta abierta', 'Respuesta corta'])
+      if (a) aprendo.push(a.enunciado)
+      foto.push('la hoja o el cuaderno con lo que escribiste')
+    }
+    // La práctica, con la meta de la guía y lo que hay en una casa. Los textos
+    // de la guía son para la cancha («al sonar el silbato», «los capitanes…»).
+    const meta = guia.evaluacion?.hacer1
+    if (salud) {
+      practico.push(
+        `Sin esfuerzo físico: pide que te muestren cómo se hace «${guia.titulo}» (en un video o un dibujo) y explícalo con tus palabras o con un dibujo.`,
+      )
+      foto.push('tu explicación o tu dibujo')
+    } else {
+      practico.push(
+        'Calienta 5 minutos: mueve cuello, hombros, brazos, cintura, rodillas y tobillos, y trota 1 minuto en tu lugar.',
+      )
+      practico.push(
+        `Practica «${guia.titulo}» con lo que tengas en casa (un globo, una pelota de papel o de trapo, una pared o un blanco en el suelo)${
+          meta?.medicion === 'conteo' && meta.meta
+            ? `: intenta ${meta.meta} veces y anota cuántas lograste: ___ de ${meta.meta}.`
+            : meta?.que
+              ? `. Fíjate en esto: ${meta.que.toLowerCase()}.`
+              : '.'
+        }`,
+      )
+      foto.push('una foto o un video corto de tu práctica')
+    }
+  } else {
+    const saber = ['Pregunta abierta', 'Respuesta corta', 'Procedimiento', 'Error frecuente']
+    const a1 = de('Saber', saber)
+    if (a1) aprendo.push(a1.enunciado)
+    if (!reducida) {
+      const a2 = rotar(saber)
+        .map((t) => banco.find((a) => a.dimension === 'Saber' && a.tipo === t))
+        .find((a) => a && a !== a1)
+      if (a2) aprendo.push(a2.enunciado)
+    }
+    const h = de('Hacer', ['Problema del contexto', 'Aplicación', 'Resolución'])
+    if (h)
+      practico.push(salud ? `${h.enunciado} Hazlo con calma, sin esfuerzo físico.` : h.enunciado)
+    foto.push('la hoja o el cuaderno con lo que escribiste', 'lo que hiciste o practicaste')
+  }
+
+  const r = de('Decidir', ['Utilidad', 'Compromiso'])
+  reflexiono.push(r?.enunciado ?? `Cuenta en qué te sirve lo que aprendiste de «${tema}».`)
+  reflexiono.push(
+    rotar([
+      'Cuéntale a alguien de tu casa lo que aprendiste esta semana.',
+      'Escribe una pregunta que le harías a tu maestro(a) sobre este tema.',
+      'Escribe qué fue lo más fácil y lo más difícil de esta semana.',
+    ])[0],
+  )
+
+  return {
+    tema,
+    aprender,
+    aprendo,
+    practico,
+    reflexiono,
+    foto,
+    conCuadernillo: Boolean(paginaEnCasa),
+  }
 }
 
 /**
@@ -145,7 +247,9 @@ export function semanasDeLaAusencia(clases = [], ausencia) {
     }
     s.clases.push(clase)
   }
-  return semanas.map((s, i) => ({ ...s, numero: i + 1, entrega: s.clases.at(-1).fecha }))
+  // Las fotos, hasta el DOMINGO de esa semana: con la fecha de la última clase,
+  // la primera semana vencía el mismo día en que empezaba la ausencia.
+  return semanas.map((s, i) => ({ ...s, numero: i + 1, entrega: domingoDe(s.clases.at(-1).fecha) }))
 }
 
 /** La entrega anotada de una semana y dimensión (la de su primera clase). */

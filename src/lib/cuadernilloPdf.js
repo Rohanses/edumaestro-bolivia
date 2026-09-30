@@ -478,7 +478,8 @@ function revisado(doc) {
 
 // ── Páginas ─────────────────────────────────────────────────────────────────
 
-function paginaActividad(doc, { clase, guia, pie }) {
+/** La página del cuadernillo de una clase, en un PDF ya abierto (la usan también las tareas a distancia). */
+export function paginaActividad(doc, { clase, guia, pie }) {
   cabeceraPagina(doc, {
     izquierda: pie,
     derecha: `Clase ${clase.numero} · Fecha: ${ddmm(clase.fecha)}`,

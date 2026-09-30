@@ -104,6 +104,7 @@ export function clasesDelPeriodo({
       num: tramo?.num ?? null,
       semana: tramo?.semana ?? null,
       tema: tramo?.contenido ?? '',
+      descripcion: tramo?.descripcion ?? '',
       objetivo: tramo?.objetivo ?? '',
       actividad: primeraLinea(tramo?.actividad),
       tienePdc: Boolean(tramo?.tienePdc),

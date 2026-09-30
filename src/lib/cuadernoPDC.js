@@ -264,6 +264,15 @@ export const tituloContenido = (contenido) =>
     .map((l) => l.replace(/^[\s•\-*]+/, '').trim())
     .find(Boolean) ?? ''
 
+/** Lo que sigue al título de un contenido del PDC: su descripción, en una línea. */
+export const descripcionContenido = (contenido) =>
+  String(typeof contenido === 'string' ? contenido : (contenido?.descripcion ?? ''))
+    .split('\n')
+    .slice(typeof contenido === 'string' ? 1 : 0)
+    .map((l) => l.replace(/^[\s•\-*]+/, '').trim())
+    .filter(Boolean)
+    .join(' ')
+
 const primeraOracion = (texto, max = 180) => {
   const limpio = String(texto ?? '')
     .split('\n')
@@ -294,6 +303,7 @@ export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], a
       // Un PDC vacío cuenta como por armar: su avance saldría en blanco.
       tienePdc: Boolean(pdc) && !pdcVacio(pdc, area),
       contenido: pdc ? tituloContenido(sem?.contenido) : '',
+      descripcion: pdc ? descripcionContenido(sem?.contenido) : '',
       objetivo: primeraOracion(a?.objetivoAprendizaje ?? pdc?.objetivo_aprendizaje, 160),
       actividad: pdc ? primeraOracion(sem?.momentos, 180) : '',
     }
