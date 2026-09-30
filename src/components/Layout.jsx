@@ -59,6 +59,9 @@ const ITEMS = [
     to: '/cuaderno',
     etiqueta: 'Cuaderno',
     grupo: 'herramientas',
+    // En la barra del celular: es donde se pasa lista y se evalúa cada día, y
+    // escondido en «Más» costaba llegar (revisión del recorrido, 30-09-2026).
+    movil: true,
     icono: (
       <path
         strokeLinecap="round"

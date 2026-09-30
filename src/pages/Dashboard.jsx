@@ -10,6 +10,7 @@ import { Avatar } from '../components/FotoPerfil.jsx'
 import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
+import HoyEnInicio from '../components/HoyEnInicio.jsx'
 import AvisoCobroCreditos from '../components/AvisoCobroCreditos.jsx'
 import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
 import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
@@ -232,6 +233,9 @@ export default function Dashboard() {
           </Card>
         )
       })}
+
+      {/* Lo del día primero: al abrir la app, a pasar lista (ver lib/resumenHoy.js). */}
+      <HoyEnInicio userId={profile?.id ?? user?.id} />
 
       {toca && (
         <Card className="flex flex-wrap items-center justify-between gap-3 border-primary/30 bg-primary/5 p-4">

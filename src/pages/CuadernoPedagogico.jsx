@@ -65,6 +65,8 @@ import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnP
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
 import EstudiantesNee from "../components/EstudiantesNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
+import { useLocation } from "react-router-dom";
+import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
 import { LEYENDA_ADAPTADA, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
 import { crearListaNeePdf } from "../lib/neePdf.js";
 import { crearInformeNeePdf } from "../lib/informeNeePdf.js";
@@ -1122,6 +1124,8 @@ function CuadernoEditor({ userId }) {
   const { toast, confirmar } = useToast();
   const { abrirRecarga } = useRecarga();
   const ilimitado = esIlimitado(profile);
+  // Desde Inicio, «Pasar lista» llega con el curso: la lista se abre de una.
+  const desdeInicio = useLocation().state?.pasarLista ?? null;
 
   const storageKey = userId ? STORAGE_PREFIX + userId : null;
   // Lee el guardado del equipo una sola vez para sembrar el estado inicial.
@@ -1188,12 +1192,14 @@ function CuadernoEditor({ userId }) {
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
-  const [listaAbierta, setListaAbierta] = useState(false);
+  const [listaAbierta, setListaAbierta] = useState(Boolean(desdeInicio));
   // El curso cuya lista se está corrigiendo (ver components/EditorLista.jsx).
   const [editandoLista, setEditandoLista] = useState(null);
   // Desde «Hoy» la pantalla de pasar lista abre en ese curso, esa fecha y esa
   // pestaña (lista o evaluar); desde el paso 2, en la clase que sugiere el horario.
-  const [listaDesde, setListaDesde] = useState(null);
+  const [listaDesde, setListaDesde] = useState(
+    desdeInicio ? { cursoId: desdeInicio, fecha: aISO(new Date()), vista: "asistencia" } : null,
+  );
   // Qué paso está abierto. `null` = todavía no lo eligió y manda el primero
   // que esté sin terminar: al volver, el maestro cae donde se quedó.
   const [pasoAbierto, setPasoAbierto] = useState(null);
@@ -1463,6 +1469,34 @@ function CuadernoEditor({ userId }) {
       ),
     [selectedGroups, periodosCuaderno, calendarMap],
   );
+  // Lo de hoy para Inicio (lib/resumenHoy.js): se guarda y se borra con el
+  // cuaderno del equipo. Sólo ESCRIBE al almacenamiento; sin setState.
+  useEffect(() => {
+    if (!userId) return;
+    const clave = PREFIJO_HOY + userId;
+    try {
+      if (!guardarEnEquipo || !selectedGroups.length) {
+        localStorage.removeItem(clave);
+        return;
+      }
+      localStorage.setItem(
+        clave,
+        JSON.stringify(
+          armarResumenHoy({
+            grupos: selectedGroups,
+            fechasDe: (g) => fechasPorCurso[g.id] ?? [],
+            diasPorCurso,
+            horasPorCurso,
+            marcas,
+            ausencias,
+            claveDe: claveEstudiante,
+          }),
+        ),
+      );
+    } catch {
+      /* almacenamiento bloqueado: Inicio simplemente no muestra el día */
+    }
+  }, [userId, guardarEnEquipo, selectedGroups, fechasPorCurso, diasPorCurso, horasPorCurso, marcas, ausencias]);
   // Para «Evaluar la clase»: los periodos con sus fechas y el plan de cada curso.
   const periodosConFechas = useMemo(
     () =>
