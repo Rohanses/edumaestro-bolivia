@@ -306,10 +306,15 @@ export default function NuevoPDC() {
   )
 
   // Autosugerir el N° de PDC: el siguiente al mayor ya guardado en ese contexto.
-  // Solo mientras el docente no lo elija a mano ni venga de un borrador.
+  // Solo mientras el docente no lo elija a mano ni venga de un borrador, y NUNCA
+  // con este PDC ya guardado: al volver a «Datos básicos» para corregir algo
+  // tras descargar, el propio PDC recién guardado contaba como «el mayor», el
+  // N° saltaba de 1 a 2 y la siguiente descarga lo tomaba por otro PDC: cobraba
+  // otro crédito y guardaba un PDC 2 que no existía (desde el 25-09-2026, cuando
+  // se empezó a distinguir un PDC de otro; lo destapó el E2E, 30-09-2026).
   // Estado derivado ajustado durante el render (no en un efecto): converge
   // porque tras el setDatos, num_pdc === valido y la condición deja de cumplirse.
-  if (!numPdcTocado && !borradorRestaurado && paso === 1) {
+  if (!numPdcTocado && !borradorRestaurado && !idGuardado && paso === 1) {
     const usados = pdcsDelContexto.map((p) => Number(p.num_pdc)).filter(Number.isFinite)
     const sugerido = usados.length > 0 ? Math.max(...usados) + 1 : 1
     const valido = NUMEROS_PDC.includes(sugerido) ? sugerido : NUMEROS_PDC[NUMEROS_PDC.length - 1]

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
-import { botonArmar, esperarPlanArmado, irAlEditor } from './editor.js'
+import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
 
 // ── Inicial: lo que se descarga DEL HISTORIAL es el documento globalizado ──
 //
@@ -35,7 +35,7 @@ test('el PDC de Inicial baja del historial en formato globalizado', async ({ pag
   const dialogo = page.getByRole('dialog')
   const temas = dialogo.locator('button:has(h4)')
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
-  await temas.nth(0).click()
+  await elegirTema(page, temas.nth(0))
   await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
   await botonArmar(page).click()

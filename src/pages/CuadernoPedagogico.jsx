@@ -667,10 +667,12 @@ function disenoEvaluacion(plan, minimos = null) {
   return { dePDC: cols.dePDC, dims, auto: c, nota: c + 1, recuperacion: c + 2, final: c + 3, valor: c + 4, situacion: c + 5, total: c + 6 };
 }
 
-function addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas, marcaDe = () => "") {
+function addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas, marcaDe = () => "", papel = casillas) {
   const disenos = selectedGroups.map((group) => {
     const plan = planes?.[group.id]?.[period.id];
-    return disenoEvaluacion(plan, hayCasillas(casillas, group.id, period.id) ? cuantasCasillas(plan?.criterios) : null);
+    // Las casillas extra del papel sólo si se pasó algo del papel: con las notas
+    // de clase solas, el Excel tiene las columnas de los criterios, como el PDF.
+    return disenoEvaluacion(plan, hayCasillas(papel, group.id, period.id) ? cuantasCasillas(plan?.criterios) : null);
   });
   const NCOL = Math.max(16, ...disenos.map((d) => d.total));
   const vacia = () => Array(NCOL).fill("");
@@ -1003,7 +1005,7 @@ function addRulesSheet(workbook, data) {
   XLSX.utils.book_append_sheet(workbook, sheet, "NORMATIVA");
 }
 
-function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial, marcas, casillas, nee }) {
+function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial, marcas, casillas, casillasPapel, nee }) {
   const marcaDe = marcaAdaptada(nee, claveEstudiante);
   const workbook = XLSX.utils.book_new();
   addCoverSheet(workbook, config, data, selectedGroups);
@@ -1013,7 +1015,7 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   const evaluaciones = {};
   periods.forEach((period) => {
     const asistencia = addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes, marcas);
-    evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas, marcaDe);
+    evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas, marcaDe, casillasPapel ?? casillas);
   });
   addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones, marcaDe);
   addProgressSheet(workbook, selectedGroups, config, periods, planes);
@@ -2248,7 +2250,7 @@ function CuadernoEditor({ userId }) {
       ausencias,
       trabajos,
     };
-    if (formato === "excel") exportWorkbook({ ...args, casillas: casillasExcel });
+    if (formato === "excel") exportWorkbook({ ...args, casillas: casillasExcel, casillasPapel: casillas });
     else {
       const doc = crearCuadernoPdf({
         config: configParaExportar,

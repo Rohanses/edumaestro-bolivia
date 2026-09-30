@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
-import { botonArmar, esperarPlanArmado, irAlEditor } from './editor.js'
+import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
 
 // ── Flujo crítico: login → crear PDC → guardar → descargar Word → eliminar ──
 //
@@ -41,7 +41,7 @@ test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) =
   await expect(dialogo).toBeVisible()
   const temas = dialogo.locator('button:has(h4)')
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
-  await temas.nth(0).click()
+  await elegirTema(page, temas.nth(0))
   await temas.nth(1).click()
   await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
@@ -91,7 +91,7 @@ test('el autocompletado no dispara un N+1 de consultas al catálogo', async ({ p
   const dialogo = page.getByRole('dialog')
   const temas = dialogo.locator('button:has(h4)')
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
-  for (let i = 0; i < 3; i++) await temas.nth(i).click()
+  for (let i = 0; i < 3; i++) await elegirTema(page, temas.nth(i))
   await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
   // Contamos SOLO las consultas del autocompletado (desde el clic).
