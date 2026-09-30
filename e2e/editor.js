@@ -29,3 +29,16 @@ export async function esperarPlanArmado(page) {
 /** El botón que arma (o vuelve a armar) el plan una vez elegidos los temas. */
 export const botonArmar = (page) =>
   page.getByRole('button', { name: /^Armar mi plan$|Volver a armar el plan/ })
+
+/**
+ * Elige un tema en la ventana de temas. Si la cuenta de pruebas ya lo usó en
+ * otro PDC, la app pregunta «Este tema ya lo usaste… ¿volver a usarlo?» (desde
+ * el 28-09-2026 avisa en vez de bloquear) y se responde que sí: sin esto, el
+ * aviso tapaba «Listo» y el flujo crítico quedaba en rojo cada vez que un
+ * PDC de una corrida anterior había quedado guardado.
+ */
+export async function elegirTema(page, tema) {
+  await tema.click()
+  const otraVez = page.getByRole('button', { name: 'Sí, usarlo otra vez' })
+  if (await otraVez.isVisible({ timeout: 1_500 }).catch(() => false)) await otraVez.click()
+}

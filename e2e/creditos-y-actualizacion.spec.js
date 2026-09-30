@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
-import { botonArmar, esperarPlanArmado, irAlEditor } from './editor.js'
+import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
 
 // ── Avisar ANTES de cobrar, y que el historial siga al maestro ──
 //
@@ -36,7 +36,7 @@ test('avisa antes de cobrar y el historial recoge las correcciones', async ({ pa
   const selector = page.getByRole('dialog')
   const temas = selector.locator('button:has(h4)')
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
-  await temas.nth(0).click()
+  await elegirTema(page, temas.nth(0))
   await selector.getByRole('button', { name: 'Listo', exact: true }).click()
   await botonArmar(page).click()
   await esperarPlanArmado(page)
