@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { paginaSirveEnCasa, semanasDeLaAusencia, tareaDeLaSemana } from './ausenciasCuaderno.js'
 import { paginaActividad } from './cuadernilloPdf.js'
+import { altoDiagrama, dibujarDiagrama, puntosDiagrama } from './dinamicasDiagramas.js'
 
 /**
  * Las tareas para un estudiante que no está viniendo, para mandar por WhatsApp.
@@ -30,6 +31,98 @@ const COLOR = {
 const txt = (v) => String(v ?? '').trim()
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 const recortar = (t, max) => (t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t)
+
+// ── Gráficos (pedido del usuario, 30-09-2026: «hasta gráficos podrías usar») ──
+// Dibujados con líneas: la fuente del PDF no trae emojis ni símbolos.
+
+/** Un libro abierto: APRENDO. */
+function iconoLibro(doc, x, y) {
+  doc.setDrawColor(...COLOR.semana)
+  doc.setLineWidth(0.35)
+  doc.lines(
+    [
+      [2.2, -0.7],
+      [2.2, 0.7],
+      [0, 3],
+      [-2.2, -0.7],
+      [-2.2, 0.7],
+      [0, -3],
+    ],
+    x,
+    y - 2.6,
+    [1, 1],
+    'S',
+    true,
+  )
+  doc.line(x + 2.2, y - 3.3, x + 2.2, y + 0.4)
+}
+/** Una pelota (Educación Física) o un lápiz: PRACTICO. */
+function iconoPractico(doc, x, y, esFisica) {
+  doc.setDrawColor(...COLOR.semana)
+  doc.setLineWidth(0.35)
+  if (esFisica) {
+    doc.circle(x + 2, y - 1.4, 1.9, 'S')
+    doc.line(x + 0.1, y - 1.4, x + 3.9, y - 1.4)
+    doc.line(x + 2, y - 3.3, x + 2, y + 0.5)
+  } else {
+    doc.lines(
+      [
+        [3.2, -3.2],
+        [0.8, 0.8],
+        [-3.2, 3.2],
+        [-1.2, 0.4],
+        [0.4, -1.2],
+      ],
+      x + 0.4,
+      y + 0.2,
+      [1, 1],
+      'S',
+      true,
+    )
+  }
+}
+/** Un foco: REFLEXIONO. */
+function iconoFoco(doc, x, y) {
+  doc.setDrawColor(...COLOR.semana)
+  doc.setLineWidth(0.35)
+  doc.circle(x + 2, y - 2, 1.7, 'S')
+  doc.line(x + 1.3, y - 0.3, x + 1.3, y + 0.6)
+  doc.line(x + 2.7, y - 0.3, x + 2.7, y + 0.6)
+  doc.line(x + 1.3, y + 0.6, x + 2.7, y + 0.6)
+}
+/** Una carita para «¿Cómo me fue?»: feliz (1), seria (0) o triste (-1). */
+function carita(doc, cx, cy, animo) {
+  doc.setDrawColor(...COLOR.texto)
+  doc.setLineWidth(0.3)
+  doc.circle(cx, cy, 3, 'S')
+  doc.setFillColor(...COLOR.texto)
+  doc.circle(cx - 1, cy - 0.8, 0.35, 'F')
+  doc.circle(cx + 1, cy - 0.8, 0.35, 'F')
+  if (animo === 0) doc.line(cx - 1.2, cy + 1.1, cx + 1.2, cy + 1.1)
+  else {
+    // Una curva de Bézier: hacia abajo es sonrisa, hacia arriba, tristeza.
+    const c = animo > 0 ? 1.1 : -1.1
+    doc.lines([[0.8, c, 1.6, c, 2.4, 0]], cx - 1.2, cy + (animo > 0 ? 0.8 : 1.6), [1, 1], 'S')
+  }
+}
+
+/**
+ * Un dibujo del tema, cuando la app tiene uno: la cancha de básquet, el mapa de
+ * Bolivia, el pentagrama, la quena o el círculo de colores (los mismos de las
+ * dinámicas de Primaria). Con él va una actividad de señalar en el dibujo.
+ */
+const DIBUJOS = [
+  [/b[aá]squet|baloncesto/i, 'canchaBasquet'],
+  [/bolivia|departament|geograf|pisos ecol|regiones de|mapa/i, 'mapaBolivia'],
+  [
+    /pentagrama|notas musicales|clave de sol|lectura musical|figuras musicales|escritura musical/i,
+    'pentagrama',
+  ],
+  [/quena|zampo|sikus?|instrumentos? de viento/i, 'quena'],
+  [/colores?\b|c[ií]rculo crom[aá]tico/i, 'circuloCromatico'],
+]
+export const dibujoDelTema = (tema) =>
+  DIBUJOS.find(([re]) => re.test(String(tema ?? '')))?.[1] ?? null
 
 export function crearTareasPdf({
   config = {},
@@ -82,12 +175,27 @@ export function crearTareasPdf({
     doc.text(lineas, M + 10, y)
     y += lineas.length * 4 + 1.6
   }
-  const seccion = (titulo, items) => {
+  const esFisica = /educaci[oó]n f[ií]sica|deport/i.test(String(config.area ?? ''))
+  // Cuánto ocupa la tarjeta de una semana, para no partirla entre dos hojas.
+  const lineasDe = (texto, ancho, tam) => {
+    doc.setFontSize(tam)
+    return doc.splitTextToSize(texto, ancho).length
+  }
+  const altoTarjeta = (t, dibujo) => {
+    let h = 6 + lineasDe(`Lo que vas a aprender: ${t.aprender}`, util, 9) * 3.8 + 2.4
+    if (dibujo) h += Math.max(altoDiagrama(dibujo, 48), 14) + 11 + (dibujo === 'pentagrama' ? 5 : 0)
+    for (const lista of [t.aprendo, t.practico, t.reflexiono])
+      if (lista.length)
+        h += 5.6 + lista.reduce((a, x) => a + lineasDe(x, util - 12, 9.5) * 4 + 1.6, 0)
+    return h + lineasDe(`Foto: ${t.foto.join(', ')}`, util, 9) * 3.8 + 1.4 + 11.5
+  }
+  const seccion = (titulo, items, icono) => {
     if (!items.length) return
     asegurar(12)
     doc.setFillColor(...COLOR.seccion)
     doc.rect(M, y - 3.6, util, 5.2, 'F')
-    escribir(titulo, { negrita: true, tam: 9, sangria: 2 })
+    icono?.(M + 1.5, y + 0.2)
+    escribir(titulo, { negrita: true, tam: 9, sangria: 8 })
     y += 0.4
     for (const t of items) tarea(t)
   }
@@ -145,25 +253,68 @@ export function crearTareasPdf({
   if (txt(apoyos)) escribir(`Lo que le ayuda: ${txt(apoyos)}`, { sangria: 2, cursiva: true })
   y += 3
 
+  // Las tareas de cada semana, antes de dibujar: la nota del cuadernillo y el
+  // «cuando vuelvas» van arriba (al final dejaban una hoja casi vacía).
+  const tareas = semanas.map((s) =>
+    tareaDeLaSemana(s.clases[0], { ...opciones, indice: s.numero - 1 }),
+  )
+  const conCuadernillo = []
+  semanas.forEach((s, i) => {
+    if (!tareas[i].conCuadernillo) return
+    for (const c of reducida ? s.clases.slice(0, 1) : s.clases)
+      if (paginaSirveEnCasa(c.guia)) conCuadernillo.push(c)
+  })
+
   // ── Para el estudiante ──
   escribir(`Para ti, ${nombre}`, { negrita: true, tam: 11 })
   escribir(
-    'Te extrañamos en clase. Estas son tus tareas, semana por semana. Hazlas con calma, marca cada casilla al terminar y manda tus fotos al final de cada semana.',
+    `Te extrañamos en clase. Estas son tus tareas, semana por semana. Hazlas con calma, marca cada casilla al terminar y manda tus fotos al final de cada semana.${
+      conCuadernillo.length
+        ? ` Al final de estas hojas ${conCuadernillo.length === 1 ? 'está la página' : `están las ${conCuadernillo.length} páginas`} del cuadernillo para completar.`
+        : ''
+    } Cuando vuelvas, trae tu cuaderno con todo lo que hiciste.`,
   )
+  // «Mi avance»: un círculo por semana para pintar al mandar las fotos.
+  if (semanas.length) {
+    asegurar(18)
+    y += 4
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(9)
+    doc.setTextColor(...COLOR.texto)
+    doc.text('Mi avance:', M, y + 1)
+    const paso = Math.min(24, (util - 30) / semanas.length)
+    semanas.forEach((s, i) => {
+      const cx = M + 30 + i * paso
+      doc.setDrawColor(...COLOR.semana)
+      doc.setLineWidth(0.5)
+      doc.circle(cx, y, 4, 'S')
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8)
+      doc.setTextColor(...COLOR.semana)
+      doc.text(`S${s.numero}`, cx, y + 1.1, { align: 'center' })
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(6.5)
+      doc.setTextColor(...COLOR.suave)
+      doc.text(ddmm(s.entrega), cx, y + 7.5, { align: 'center' })
+    })
+    y += 12
+    escribir('Pinta el círculo de la semana cuando mandes tus fotos.', {
+      cursiva: true,
+      tam: 8.5,
+      color: COLOR.suave,
+    })
+  }
   y += 3
 
   if (!semanas.length)
     escribir('No hay clases en esas fechas según el calendario del cuaderno.', { sangria: 2 })
 
-  const conCuadernillo = []
-  for (const s of semanas) {
-    const t = tareaDeLaSemana(s.clases[0], { ...opciones, indice: s.numero - 1 })
-    if (t.conCuadernillo)
-      for (const c of reducida ? s.clases.slice(0, 1) : s.clases)
-        if (paginaSirveEnCasa(c.guia)) conCuadernillo.push(c)
+  semanas.forEach((s, i) => {
+    const t = tareas[i]
 
-    // Cabecera de la semana: una tarjeta que no empiece al pie de la hoja.
-    asegurar(40)
+    // La tarjeta entera en una hoja, si cabe: partida, el «¿Cómo me fue?»
+    // quedaba solo arriba de la hoja siguiente.
+    asegurar(Math.min(altoTarjeta(t, dibujoDelTema(t.tema)), alto - 16 - (M + 4)))
     doc.setFillColor(...COLOR.semana)
     doc.rect(M, y - 4.5, util, 7, 'F')
     doc.setFont('helvetica', 'bold')
@@ -178,32 +329,63 @@ export function crearTareasPdf({
       color: COLOR.suave,
     })
     y += 1
-    seccion('APRENDO', t.aprendo)
-    seccion('PRACTICO', t.practico)
-    seccion('REFLEXIONO', t.reflexiono)
+    // Un dibujo del tema, si hay: a la izquierda el dibujo, a la derecha qué
+    // señalar en él. Suma una actividad de APRENDO.
+    const dibujo = dibujoDelTema(t.tema)
+    const aprendo = [...t.aprendo]
+    if (dibujo) {
+      const anchoDibujo = 48
+      const altoDibujo = altoDiagrama(dibujo, anchoDibujo)
+      asegurar(altoDibujo + 10)
+      y += 3
+      dibujarDiagrama(doc, dibujo, M + 4, y, anchoDibujo, {
+        nombresVisibles: dibujo !== 'mapaBolivia',
+      })
+      const puntos = puntosDiagrama(dibujo).map((p) => p.nombre)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(9)
+      doc.setTextColor(...COLOR.texto)
+      doc.text('Mira el dibujo:', M + anchoDibujo + 10, y + 4)
+      doc.setFont('helvetica', 'normal')
+      doc.text(
+        doc.splitTextToSize(
+          `marca con una X y escribe dónde está: ${puntos.join(', ')}.`,
+          util - anchoDibujo - 12,
+        ),
+        M + anchoDibujo + 10,
+        y + 9,
+      )
+      // La clave de sol sobresale por debajo del pentagrama: más aire.
+      y += Math.max(altoDibujo, 14) + (dibujo === 'pentagrama' ? 13 : 8)
+      if (puntos.length) aprendo.push('Completa el dibujo de arriba: marca y nombra cada parte.')
+    }
+    seccion('APRENDO', aprendo, (x, yy) => iconoLibro(doc, x, yy))
+    seccion('PRACTICO', t.practico, (x, yy) => iconoPractico(doc, x, yy, esFisica))
+    seccion('REFLEXIONO', t.reflexiono, (x, yy) => iconoFoco(doc, x, yy))
+    // La foto y las caritas, siempre juntas.
+    asegurar(20)
     escribir(`Foto para tu maestro(a): ${t.foto.join(', ')}.`, { negrita: true, tam: 9 })
 
-    // ¿Cómo me fue? Tres casillas para que el estudiante se evalúe.
-    asegurar(7)
-    doc.setFont('helvetica', 'normal')
+    // ¿Cómo me fue? Tres caritas para encerrar: se entienden sin leer.
+    asegurar(10)
+    y += 1.5
+    doc.setFont('helvetica', 'bold')
     doc.setFontSize(9)
     doc.setTextColor(...COLOR.texto)
-    doc.text('¿Cómo me fue?', M, y)
-    let x = M + 26
-    for (const opcion of ['Lo hice solo(a)', 'Con ayuda', 'Me faltó']) {
-      doc.rect(x, y - 3, 3.4, 3.4)
-      doc.text(opcion, x + 5, y)
-      x += doc.getTextWidth(opcion) + 14
+    doc.text('¿Cómo me fue? Encierra una carita:', M, y + 1)
+    let x = M + 62
+    doc.setFont('helvetica', 'normal')
+    for (const [animo, opcion] of [
+      [1, 'Lo hice solo(a)'],
+      [0, 'Con ayuda'],
+      [-1, 'Me faltó'],
+    ]) {
+      carita(doc, x, y, animo)
+      doc.text(opcion, x + 4.5, y + 1)
+      x += doc.getTextWidth(opcion) + 16
     }
-    y += 9
-  }
-
-  escribir('Cuando vuelvas, trae tu cuaderno con todo lo que hiciste.', { negrita: true })
-  if (conCuadernillo.length)
-    escribir(
-      `Al final de estas hojas están ${conCuadernillo.length === 1 ? 'la página' : `las ${conCuadernillo.length} páginas`} del cuadernillo para completar.`,
-      { cursiva: true, tam: 9 },
-    )
+    y += 10
+  })
 
   // Pie de las hojas de la tarea (las del cuadernillo llevan el suyo).
   const hojasTarea = doc.getNumberOfPages()
