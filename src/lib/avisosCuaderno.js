@@ -19,6 +19,7 @@ export function avisosDelCuaderno({
   periodos = [],
   planDe,
   fechasDe,
+  fechasDePeriodo,
   clasesDe,
   marcas = {},
   notas = {},
@@ -48,7 +49,23 @@ export function avisosDelCuaderno({
     if (usarPDC) {
       for (const p of periodos) {
         const plan = planDe?.(g, p)
+        // Ningún PDC en el trimestre que viene: antes no se decía nada, porque
+        // sólo se avisaba del que faltaba entre los tres.
+        if (!plan && (fechasDePeriodo?.(g, p) ?? []).some((f) => f >= hoy)) {
+          avisos.push({
+            tipo: 'pdc',
+            prioridad: 1,
+            cursoId: g.id,
+            periodoId: p.id,
+            num: 1,
+            texto: `${g.label}: no tiene ningún PDC conectado para ${p.label ?? 'este trimestre'}.`,
+          })
+          break
+        }
         const tramo = plan?.avance?.find((t) => (t.fechas ?? []).some((f) => f >= hoy))
+        // Sólo el trimestre en curso: si su PDC está, no se salta al siguiente
+        // a reclamar uno que todavía no toca.
+        if (tramo?.tienePdc) break
         if (tramo && !tramo.tienePdc) {
           const desde = (tramo.fechas ?? []).find((f) => f >= hoy)
           avisos.push({
@@ -83,8 +100,11 @@ export function avisosDelCuaderno({
     }
 
     // 3. Tareas a distancia cuya foto ya debía llegar y no se anotó.
-    const clases = clasesDe?.(g) ?? []
-    for (const s of g.students ?? []) {
+    // Las clases sólo se arman si el curso tiene ausentes: armarlas cuesta y
+    // los avisos se calculan en cada toque de la pantalla.
+    const conAusencia = Object.keys(ausencias?.[g.id] ?? {}).length > 0
+    const clases = conAusencia ? (clasesDe?.(g) ?? []) : []
+    for (const s of conAusencia ? (g.students ?? []) : []) {
       const clave = claveDe(s, g)
       const a = ausencias?.[g.id]?.[clave]
       if (!a) continue

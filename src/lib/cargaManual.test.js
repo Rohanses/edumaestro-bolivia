@@ -178,3 +178,37 @@ describe('sin calendario', () => {
     expect(avisos).toEqual([expect.objectContaining({ tipo: 'calendario', cursoId: 'c5' })])
   })
 })
+
+describe('un curso sin ningún PDC en el trimestre', () => {
+  it('avisa y ofrece crear el PDC 1', () => {
+    const avisos = avisosDelCuaderno({
+      grupos: [curso],
+      periodos: [{ id: 't3', label: '3er trimestre' }],
+      planDe: () => null,
+      fechasDe: () => ['2026-10-15'],
+      fechasDePeriodo: () => ['2026-10-15'],
+      marcas: {},
+      claveDe: claveEstudiante,
+      ahora: new Date(2026, 9, 9),
+    })
+    expect(avisos[0]).toMatchObject({ tipo: 'pdc', num: 1, periodoId: 't3' })
+    expect(avisos[0].texto).toMatch(/ningún PDC/)
+  })
+})
+
+describe('el trimestre que viene todavía no se reclama', () => {
+  it('con el PDC del trimestre en curso, no pide el del siguiente', () => {
+    const avisos = avisosDelCuaderno({
+      grupos: [curso],
+      periodos: [{ id: 't2' }, { id: 't3' }],
+      planDe: (g, p) =>
+        p.id === 't2' ? { avance: [{ num: 3, tienePdc: true, fechas: ['2026-08-20'] }] } : null,
+      fechasDe: () => ['2026-08-20', '2026-09-20'],
+      fechasDePeriodo: (g, p) => (p.id === 't2' ? ['2026-08-20'] : ['2026-09-20']),
+      marcas: { c5: { '2026-08-20': { x: 'A' } } },
+      claveDe: claveEstudiante,
+      ahora: new Date(2026, 7, 19),
+    })
+    expect(avisos.filter((a) => a.tipo === 'pdc')).toEqual([])
+  })
+})

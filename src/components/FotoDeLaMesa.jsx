@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   claveEstudiante,
+  hayLecturasDelDia,
   marcaDeLaTanda,
   marcarDesdeFoto,
   ponerMarca,
@@ -20,7 +21,15 @@ import { track } from '../lib/analytics.js'
  * retraso si ya pasaron los 5 minutos del inicio de la clase. El maestro lo ve
  * antes de sacarla y puede cambiarlo.
  */
-export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas, horas }) {
+export default function FotoDeLaMesa({
+  curso,
+  fecha,
+  codigos,
+  marcas,
+  onMarcas,
+  horas,
+  pisarLicencia,
+}) {
   const entrada = useRef(null)
   const [leyendo, setLeyendo] = useState(false)
   const [resultado, setResultado] = useState(null)
@@ -38,7 +47,7 @@ export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas, 
   const delDia = marcas?.[curso.id]?.[fecha] ?? {}
   const completa = (curso.students ?? []).every((s) => delDia[claveEstudiante(s, curso)])
   const automatica = (momento) =>
-    marcaDeLaTanda({ yaHayMarcas: Object.keys(delDia).length > 0, horas, fecha, ahora: momento })
+    marcaDeLaTanda({ yaHayMarcas: hayLecturasDelDia(delDia), horas, fecha, ahora: momento })
   const marcaSiguiente = forzada ?? automatica(ahora)
   const inicio = horas?.[new Date(`${fecha}T12:00:00`).getDay()]?.inicio
 
@@ -60,6 +69,7 @@ export default function FotoDeLaMesa({ curso, fecha, codigos, marcas, onMarcas, 
         textos,
         codigos,
         marca,
+        pisarLicencia,
       })
       onMarcas(r.marcas)
       setResultado({ ...r, marca, leidos: textos.length })

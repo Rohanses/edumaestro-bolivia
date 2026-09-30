@@ -65,7 +65,7 @@ import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnP
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
 import EstudiantesNee from "../components/EstudiantesNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
 import { casillasParaExcel } from "../lib/casillasExport.js";
 import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
@@ -1132,12 +1132,13 @@ export default function CuadernoPedagogico() {
 
 function CuadernoEditor({ userId }) {
   const { profile, identidad, refreshProfile } = useAuth();
-  const { pdcs, fetchPDCs } = usePDC();
+  const { pdcs, fetchPDCs, loading: cargandoPdcs } = usePDC();
   const { toast, confirmar } = useToast();
   const { abrirRecarga } = useRecarga();
   const ilimitado = esIlimitado(profile);
   // Desde Inicio, «Pasar lista» llega con el curso: la lista se abre de una.
   const desdeInicio = useLocation().state?.pasarLista ?? null;
+  const navigate = useNavigate();
 
   const storageKey = userId ? STORAGE_PREFIX + userId : null;
   // Lee el guardado del equipo una sola vez para sembrar el estado inicial.
@@ -1244,9 +1245,11 @@ function CuadernoEditor({ userId }) {
 
   // Los PDC del maestro: el último trae el director y el área, que el perfil no
   // guarda, y todos juntos son los que se conectan con el cuaderno (paso 3).
+  // Si ya llegaron una vez: antes de eso, «no tiene ningún PDC» sería falso.
+  const [pdcsListos, setPdcsListos] = useState(false);
   useEffect(() => {
     if (!userId) return undefined;
-    fetchPDCs({ userId });
+    fetchPDCs({ userId }).finally(() => setPdcsListos(true));
     // El PDC vacío se vuelve a armar en otra pestaña: al regresar, se releen los
     // PDC para que el cuaderno ya lo tome lleno.
     const alVolver = () => {
@@ -1492,13 +1495,15 @@ function CuadernoEditor({ userId }) {
       ),
     [selectedGroups, periodosCuaderno, calendarMap],
   );
-  // Lo de hoy para Inicio (lib/resumenHoy.js): se guarda y se borra con el
-  // cuaderno del equipo. Sólo ESCRIBE al almacenamiento; sin setState.
+  // Lo de hoy para Inicio (lib/resumenHoy.js). Se guarda si el cuaderno se
+  // guarda en el equipo O va con la cuenta: sólo con lo primero, quien usaba la
+  // cuenta (lo normal: viene encendido) nunca veía su día en Inicio. No lleva
+  // nombres de estudiantes. Sólo ESCRIBE al almacenamiento; sin setState.
   useEffect(() => {
     if (!userId) return;
     const clave = PREFIJO_HOY + userId;
     try {
-      if (!guardarEnEquipo || !selectedGroups.length) {
+      if ((!guardarEnEquipo && !enMiCuenta) || !selectedGroups.length) {
         localStorage.removeItem(clave);
         return;
       }
@@ -1519,7 +1524,7 @@ function CuadernoEditor({ userId }) {
     } catch {
       /* almacenamiento bloqueado: Inicio simplemente no muestra el día */
     }
-  }, [userId, guardarEnEquipo, selectedGroups, fechasPorCurso, diasPorCurso, horasPorCurso, marcas, ausencias]);
+  }, [userId, guardarEnEquipo, enMiCuenta, selectedGroups, fechasPorCurso, diasPorCurso, horasPorCurso, marcas, ausencias]);
   // Para «Evaluar la clase»: los periodos con sus fechas y el plan de cada curso.
   const periodosConFechas = useMemo(
     () =>
@@ -2606,12 +2611,14 @@ function CuadernoEditor({ userId }) {
     periodos: periodosCuaderno,
     planDe: (g, p) => planesParaPasarLista?.[g.id]?.[p.id] ?? null,
     fechasDe: (g) => fechasPorCurso[g.id] ?? [],
+    fechasDePeriodo: (g, p) => calendarMap[g.id]?.[p.id] ?? [],
     clasesDe,
     marcas,
     notas,
     ausencias,
     claveDe: claveEstudiante,
-    usarPDC,
+    // Mientras llegan los PDC, «no tiene ningún PDC» sería mentira un segundo.
+    usarPDC: usarPDC && pdcsListos && !cargandoPdcs,
     mesesSinConfirmar,
     ahora,
   });
@@ -3868,6 +3875,12 @@ function CuadernoEditor({ userId }) {
           notas={notas}
           onNotas={setNotas}
           onCalificar={calificarTrabajo}
+          fechaConPdc={(g, fecha) =>
+            periodosCuaderno.some((p) => {
+              const tramo = planesParaPasarLista?.[g.id]?.[p.id]?.avance?.find((t) => (t.fechas ?? []).includes(fecha));
+              return Boolean(tramo?.tienePdc);
+            })
+          }
         />
       ) : null}
       {editandoLista ? (
@@ -3926,7 +3939,11 @@ function CuadernoEditor({ userId }) {
       {listaAbierta ? (
         <PasarLista
           abierto={listaAbierta}
-          onCerrar={() => setListaAbierta(false)}
+          onCerrar={() => {
+            setListaAbierta(false);
+            // Si vino de Inicio, se olvida: al recargar, la lista se volvía a abrir sola.
+            if (desdeInicio) navigate("/cuaderno", { replace: true, state: null });
+          }}
           cursos={selectedGroups}
           fechasPorCurso={fechasPorCurso}
           marcas={marcas}
