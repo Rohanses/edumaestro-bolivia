@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CameraQR from './CameraQR.jsx'
+import FichaNee from './FichaNee.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 import { claveEstudiante, codigosDelCurso, leerQR } from '../lib/asistenciaCuaderno.js'
@@ -19,12 +20,23 @@ import { comoSeMarca } from '../lib/productosEvaluables.js'
  * Lo marcado vive en el cuaderno del maestro (y en su cuenta, si la tiene
  * encendida) y se imprime en la hoja de la clase.
  */
-export default function EvaluarClase({ curso, fecha, clase, notas, onNotas, onMeta }) {
+export default function EvaluarClase({
+  curso,
+  fecha,
+  clase,
+  plan = null,
+  nee = {},
+  onNee,
+  notas,
+  onNotas,
+  onMeta,
+}) {
   const { toast } = useToast()
   const productos = (clase?.productos ?? []).filter(Boolean)
   const [cual, setCual] = useState(0)
   const [camara, setCamara] = useState(false)
   const [ultimo, setUltimo] = useState('')
+  const [fichaAbierta, setFichaAbierta] = useState(null)
   const producto = productos[cual]
 
   const { data: codigos } = useCarga(
@@ -186,9 +198,15 @@ export default function EvaluarClase({ curso, fecha, clase, notas, onNotas, onMe
               <span className="w-6 shrink-0 text-xs text-slate-400">{i + 1}</span>
               {/* El nombre entero en su línea: en el celular se cortaba para dejar
                   lugar a los botones (el usuario, 28-09-2026). */}
-              <span className="min-w-0 flex-1 basis-[calc(100%-2rem)] break-words leading-snug sm:basis-0">
+              <span className="min-w-0 flex-1 basis-[calc(100%-4rem)] break-words leading-snug sm:basis-0">
                 {estudiante.name}
               </span>
+              <FichaNee.Boton
+                necesidad={nee?.[curso.id]?.[clave]}
+                nombre={estudiante.name}
+                abierta={fichaAbierta === clave}
+                onClick={() => setFichaAbierta((a) => (a === clave ? null : clave))}
+              />
 
               {producto.medicion === 'conteo' ? (
                 <div className="flex shrink-0 items-center gap-1 pl-8 sm:pl-0">
@@ -248,6 +266,19 @@ export default function EvaluarClase({ curso, fecha, clase, notas, onNotas, onMe
                     .map((d) => `${d} ${total[d]}`)
                     .join(' · ')}
                 </span>
+              ) : null}
+              {fichaAbierta === clave ? (
+                <div className="w-full pl-8">
+                  <FichaNee.Panel
+                    necesidad={nee?.[curso.id]?.[clave]}
+                    plan={plan}
+                    fecha={fecha}
+                    nee={nee}
+                    onNee={onNee}
+                    cursoId={curso.id}
+                    clave={clave}
+                  />
+                </div>
               ) : null}
             </div>
           )

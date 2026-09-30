@@ -43,6 +43,7 @@ export default function HoyEnClase({
   onPasarLista,
   onDescargar,
   ocupado = false,
+  conNeeDe,
 }) {
   const conClase = items.filter((x) => !x.sinClaseHoy)
 
@@ -80,6 +81,7 @@ export default function HoyEnClase({
           const e = ESTADO[estado] ?? ESTADO['sin-hora']
           const avance = avanceDe?.(item) ?? {}
           const conGuia = Boolean(clase?.guia)
+          const conNee = conNeeDe?.(curso) ?? []
           return (
             <article
               key={curso.id}
@@ -107,6 +109,15 @@ export default function HoyEnClase({
                   para tener la guía y las notas.
                 </p>
               )}
+              {conNee.length ? (
+                // Quiénes necesitan su adaptación, antes de entrar: su ficha
+                // (apoyos, adaptación de hoy, cómo le fue) se abre con el 🧩 en
+                // la lista.
+                <p className="mt-1 text-xs text-slate-700">
+                  🧩 Con adaptaciones:{' '}
+                  {conNee.map((x) => `${x.nombre} (${x.necesidad})`).join(' · ')}
+                </p>
+              ) : null}
               <p className="mt-1 text-xs text-slate-500">
                 {[
                   avance.lista

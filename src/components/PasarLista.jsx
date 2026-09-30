@@ -15,6 +15,7 @@ import {
 } from '../lib/asistenciaCuaderno.js'
 import { useCarga } from '../hooks/useCarga.js'
 import EvaluarClase from './EvaluarClase.jsx'
+import FichaNee from './FichaNee.jsx'
 import { clasesDelPeriodo } from '../lib/clasesDelMes.js'
 import { aISO } from '../lib/calendarioEscolar.js'
 
@@ -46,6 +47,8 @@ export default function PasarLista({
   onMetas,
   desde = null,
   horasPorCurso = {},
+  nee = {},
+  onNee,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -66,6 +69,17 @@ export default function PasarLista({
   const [ultimo, setUltimo] = useState('')
   // Dos cosas se hacen en la misma clase: pasar lista y evaluar lo del día.
   const [vista, setVista] = useState(desde?.vista ?? 'asistencia')
+  const [fichaAbierta, setFichaAbierta] = useState(null)
+
+  // El PDC del periodo al que pertenece la fecha elegida: de él salen la ficha
+  // de la clase y las adaptaciones de los estudiantes con 🧩.
+  const planDeLaFecha = (() => {
+    for (const p of periodos) {
+      if ((p.fechas ?? []).includes(fecha)) return planes?.[curso?.id]?.[p.id] ?? null
+    }
+    return null
+  })()
+  const neeDelCurso = nee?.[curso?.id] ?? {}
 
   // La ficha de esta clase (tema y qué se evalúa) sale del PDC del periodo al
   // que pertenece la fecha elegida.
@@ -215,6 +229,9 @@ export default function PasarLista({
             curso={curso}
             fecha={fecha}
             clase={claseDeHoy}
+            plan={planDeLaFecha}
+            nee={nee}
+            onNee={onNee}
             notas={notas}
             onNotas={onNotas}
             onMeta={(productoId, meta) =>
@@ -319,9 +336,15 @@ export default function PasarLista({
                     {/* El nombre entero: en el celular la fila cortaba en «APAZA
                         MAMAN…» y no se sabía a quién se marcaba. Ahí va en su propia
                         línea y los botones, grandes, debajo; en pantalla ancha, al lado. */}
-                    <span className="min-w-0 flex-1 basis-[calc(100%-2rem)] break-words leading-snug sm:basis-0">
+                    <span className="min-w-0 flex-1 basis-[calc(100%-4rem)] break-words leading-snug sm:basis-0">
                       {estudiante.name}
                     </span>
+                    <FichaNee.Boton
+                      necesidad={neeDelCurso[clave]}
+                      nombre={estudiante.name}
+                      abierta={fichaAbierta === clave}
+                      onClick={() => setFichaAbierta((a) => (a === clave ? null : clave))}
+                    />
                     <div className="grid w-full grid-cols-4 gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0">
                       {MARCAS.map((m) => (
                         <button
@@ -340,6 +363,19 @@ export default function PasarLista({
                         </button>
                       ))}
                     </div>
+                    {fichaAbierta === clave ? (
+                      <div className="w-full pl-8">
+                        <FichaNee.Panel
+                          necesidad={neeDelCurso[clave]}
+                          plan={planDeLaFecha}
+                          fecha={fecha}
+                          nee={nee}
+                          onNee={onNee}
+                          cursoId={curso.id}
+                          clave={clave}
+                        />
+                      </div>
+                    ) : null}
                   </div>
                 )
               })}

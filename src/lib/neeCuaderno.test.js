@@ -9,6 +9,9 @@ import {
   nombreNecesidad,
   ponerNee,
   quitarNee,
+  adaptacionDelDia,
+  ponerSeguimiento,
+  resumenSeguimiento,
 } from './neeCuaderno.js'
 
 const curso = (id, grade, parallel, nombres, level = 'Primaria') => ({
@@ -143,5 +146,105 @@ describe('el PDC trae del cuaderno las adaptaciones', () => {
     expect(b).toMatchObject({ tipo: 'Otro', tipoOtro: 'Hospitalización', adaptacion: '' })
     // Nada del cuaderno que identifique al estudiante.
     expect(JSON.stringify([a, b])).not.toMatch(/N:|R:/)
+  })
+})
+
+describe('la ficha 🧩 en la clase', () => {
+  const pdc1 = {
+    adaptaciones: {
+      general: 'Trabajo en parejas',
+      significativas: [
+        {
+          tipo: 'Discapacidad',
+          subtipo: 'Auditiva',
+          adaptacion: 'Consignas escritas en la pizarra',
+        },
+        {
+          tipo: 'Discapacidad',
+          subtipo: 'Visual',
+          adaptacion: 'Material en letra grande',
+          criterio: 'Lee con lupa',
+        },
+      ],
+    },
+  }
+  const pdc2 = { adaptaciones: { general: '', significativas: [] } }
+  const plan = {
+    porNumero: { 1: pdc1, 2: pdc2 },
+    avance: [
+      { num: 1, semana: 1, fechas: ['2026-10-01', '2026-10-02'] },
+      { num: 2, semana: 1, fechas: ['2026-10-20'] },
+    ],
+  }
+  const visual = { tipo: 'Discapacidad', subtipo: 'Visual' }
+
+  it('trae la adaptación del PDC de ESA fecha y de SU necesidad, no la de otro subtipo', () => {
+    expect(adaptacionDelDia({ plan, fecha: '2026-10-02', necesidad: visual })).toMatchObject({
+      adaptacion: 'Material en letra grande',
+      criterio: 'Lee con lupa',
+    })
+  })
+
+  it('sin una para su necesidad queda la general del curso; sin nada, null', () => {
+    const r = adaptacionDelDia({ plan, fecha: '2026-10-01', necesidad: { tipo: 'TDAH' } })
+    expect(r).toMatchObject({ adaptacion: '', general: 'Trabajo en parejas' })
+    expect(adaptacionDelDia({ plan, fecha: '2026-10-20', necesidad: visual })).toBeNull()
+    expect(adaptacionDelDia({ plan: null, fecha: '2026-10-01', necesidad: visual })).toBeNull()
+  })
+
+  it('el seguimiento se anota por clase, se borra al vaciarlo y NUNCA pasa al PDC', () => {
+    let nee = ponerNee(
+      {},
+      { cursoId: 'c5a', clave: clave(0), datos: { ...visual, apoyo: 'Adelante' } },
+    )
+    nee = ponerSeguimiento(nee, {
+      cursoId: 'c5a',
+      clave: clave(0),
+      fecha: '2026-10-01',
+      resultado: 'bien',
+    })
+    nee = ponerSeguimiento(nee, {
+      cursoId: 'c5a',
+      clave: clave(0),
+      fecha: '2026-10-02',
+      resultado: 'no',
+      nota: 'Se cansó',
+    })
+    nee = ponerSeguimiento(nee, {
+      cursoId: 'c5a',
+      clave: clave(0),
+      fecha: '2026-10-02',
+      nota: 'Se cansó rápido',
+    })
+    const r = resumenSeguimiento(nee.c5a[clave(0)])
+    expect(r).toMatchObject({ bien: 1, medias: 0, no: 1, clases: 2 })
+    expect(r.ultima).toMatchObject({
+      fecha: '2026-10-02',
+      resultado: 'no',
+      nota: 'Se cansó rápido',
+    })
+
+    nee = ponerSeguimiento(nee, {
+      cursoId: 'c5a',
+      clave: clave(0),
+      fecha: '2026-10-01',
+      resultado: '',
+    })
+    expect(Object.keys(nee.c5a[clave(0)].seguimiento)).toEqual(['2026-10-02'])
+
+    const alPdc = necesidadesParaPdc({
+      cursos: [{ curso: c5a, nee: nee.c5a, unidad: '' }],
+      claveDe: claveEstudiante,
+      pdc: { nivel: 'Primaria', grado: '5', paralelo: 'A' },
+    })
+    expect(JSON.stringify(alPdc)).not.toMatch(/Se cansó|APAZA|seguimiento/)
+  })
+
+  it('a quien no está marcado no se le anota seguimiento', () => {
+    const nee = ponerSeguimiento(
+      {},
+      { cursoId: 'c5a', clave: clave(1), fecha: '2026-10-01', resultado: 'bien' },
+    )
+    expect(nee).toEqual({})
   })
 })

@@ -4,7 +4,8 @@ import { TIPOS_NEE } from './AdaptacionesCurriculares.jsx'
 import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
 import { subtiposDe } from '../lib/adaptacionesBanco.js'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
-import { nombreNecesidad, ponerNee, quitarNee } from '../lib/neeCuaderno.js'
+import { nombreNecesidad, ponerNee, quitarNee, resumenSeguimiento } from '../lib/neeCuaderno.js'
+import { useToast } from './ui/Toast.jsx'
 
 const sinTildes = (t) =>
   String(t ?? '')
@@ -32,6 +33,7 @@ export default function EstudiantesNee({
   const [abiertoClave, setAbiertoClave] = useState(null)
   const [busqueda, setBusqueda] = useState('')
   const [banco, setBanco] = useState([])
+  const { confirmar } = useToast()
   const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
 
   useEffect(() => {
@@ -117,6 +119,7 @@ export default function EstudiantesNee({
           const n = delCurso[clave]
           const abierta = abiertoClave === clave
           const subtipos = n?.tipo ? subtiposDe(banco, n.tipo) : []
+          const seg = resumenSeguimiento(n)
           return (
             <li key={clave} className={n?.tipo ? 'bg-primary/5' : ''}>
               <button
@@ -192,9 +195,27 @@ export default function EstudiantesNee({
                         onChange={(event) => cambiar(clave, { apoyo: event.target.value })}
                         className="w-full rounded-lg border border-slate-300 bg-card px-3 py-1.5 text-sm"
                       />
+                      {seg.clases ? (
+                        <p className="text-xs text-slate-500">
+                          Seguimiento en {seg.clases} {seg.clases === 1 ? 'clase' : 'clases'}: ✓
+                          funcionó {seg.bien} · ~ a medias {seg.medias} · ✗ no {seg.no}
+                          {seg.ultima?.nota ? ` · Última: «${seg.ultima.nota}»` : ''}
+                        </p>
+                      ) : null}
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
+                          // Quitar la marca borra también su seguimiento clase a clase.
+                          if (
+                            seg.clases &&
+                            !(await confirmar({
+                              titulo: 'Quitar la marca',
+                              mensaje: `Se borra también el seguimiento de ${s.name} (${seg.clases} clases anotadas).`,
+                              textoConfirmar: 'Quitar',
+                              peligro: true,
+                            }))
+                          )
+                            return
                           onNee(quitarNee(nee, { cursoId: curso.id, clave }))
                           setAbiertoClave(null)
                         }}
