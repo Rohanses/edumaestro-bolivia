@@ -1154,8 +1154,10 @@ function CuadernoEditor({ userId }) {
   const [listaPagada, setListaPagada] = useState(guardado?.listaPagada ?? "");
   const [cobrando, setCobrando] = useState(false);
   const [periodoInforme, setPeriodoInforme] = useState("");
-  // El cuadernillo del estudiante: la lista de meses se calcula al abrirlo, no
-  // en cada render, porque sale de rearmar los planes de todos los cursos.
+  // El cuadernillo del estudiante: sólo qué mes se eligió. Los meses con sus
+  // guías se calculan EN VIVO (ver `opcionesCuadernillo`): antes se guardaban al
+  // abrir la sección y, si el maestro cambiaba el PDC después, seguía bajando
+  // la guía vieja (pedido del usuario, 30-09-2026).
   const [cuadernillo, setCuadernillo] = useState(null);
   // Guardado local opt-in (apagado salvo que ya hubiera algo guardado en el equipo).
   const [guardarEnEquipo, setGuardarEnEquipo] = useState(guardado != null);
@@ -2335,7 +2337,7 @@ function CuadernoEditor({ userId }) {
       trabajos: trabajos?.[group.id],
     });
 
-  function abrirCuadernillo() {
+  function opcionesDelCuadernillo() {
     const opciones = [];
     selectedGroups.forEach((group) => {
       const meses = mesesConGuias({
@@ -2349,8 +2351,12 @@ function CuadernoEditor({ userId }) {
         opciones.push({ ...mes, id: `${group.id}|${mes.id}`, etiqueta: `${group.label} · ${mes.etiqueta}`, curso: group });
       }
     });
-    setCuadernillo({ opciones, elegido: opciones[0]?.id ?? "" });
+    return opciones;
   }
+  function abrirCuadernillo() {
+    setCuadernillo({ elegido: opcionesDelCuadernillo()[0]?.id ?? "" });
+  }
+  const opcionesCuadernillo = cuadernillo ? opcionesDelCuadernillo() : [];
 
   const listaNee = listaConNee({ grupos: data?.groups ?? [], nee, claveDe: claveEstudiante });
   const totalNee = listaNee.reduce((t, x) => t + x.estudiantes.length, 0);
@@ -2484,7 +2490,7 @@ function CuadernoEditor({ userId }) {
       : [];
 
   async function descargarCuadernillo(tipo) {
-    const mes = cuadernillo?.opciones.find((o) => o.id === cuadernillo.elegido);
+    const mes = opcionesCuadernillo.find((o) => o.id === cuadernillo?.elegido) ?? opcionesCuadernillo[0];
     if (!mes) return;
     if (!validateBeforeExport()) return;
     if (!(await asegurarPago())) return;
@@ -3741,7 +3747,7 @@ function CuadernoEditor({ userId }) {
                   <button type="button" onClick={abrirCuadernillo} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary">
                     <DocumentIcon /> Ver los meses disponibles
                   </button>
-                ) : cuadernillo.opciones.length === 0 ? (
+                ) : opcionesCuadernillo.length === 0 ? (
                   <p className="mt-2 text-sm text-slate-700">
                     Por ahora hay guías para <strong>Educación Física de 4° a 6°</strong> de Primaria. Cuando tengas un PDC de esa área y esos cursos, aparecerá aquí.
                   </p>
@@ -3749,7 +3755,7 @@ function CuadernoEditor({ userId }) {
                   <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
                     <label className="sr-only" htmlFor="mes-cuadernillo">Mes</label>
                     <select id="mes-cuadernillo" value={cuadernillo.elegido} onChange={(event) => setCuadernillo((c) => ({ ...c, elegido: event.target.value }))} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
-                      {cuadernillo.opciones.map((o) => (
+                      {opcionesCuadernillo.map((o) => (
                         <option key={o.id} value={o.id}>{o.etiqueta}</option>
                       ))}
                     </select>
