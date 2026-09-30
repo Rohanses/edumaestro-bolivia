@@ -3,6 +3,7 @@ import autoTable from 'jspdf-autotable'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { puntajePorDimension, textoDeMarca } from './notasDeClase.js'
 import { evaluacionCualitativa } from './cuadernoPDC.js'
+import { LEYENDA_ADAPTADA } from './neeCuaderno.js'
 
 /**
  * El registro detallado: TODAS las notas de un mes, clase por clase.
@@ -47,7 +48,7 @@ function siglas(productos) {
   })
 }
 
-function paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmadoEl }) {
+function paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmadoEl, marcaDe }) {
   const ancho = doc.internal.pageSize.getWidth()
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(11)
@@ -107,9 +108,10 @@ function paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmad
     })
     // El promedio del mes no depende de los criterios: un PDC sin criterios
     // también tiene notas que promediar.
-    if (!conPromedio) return [i + 1, s.name, ...notas]
+    const nombre = s.name + marcaDe(s, curso)
+    if (!conPromedio) return [i + 1, nombre, ...notas]
     const prom = puntajePorDimension({ notas: { c: notasCurso }, cursoId: 'c', clave, clases })
-    return [i + 1, s.name, ...notas, prom.ser ?? '', prom.saber ?? '', prom.hacer ?? '']
+    return [i + 1, nombre, ...notas, prom.ser ?? '', prom.saber ?? '', prom.hacer ?? '']
   })
   const nNotas = clases.reduce((t, c) => t + c.productos.length + 1, 0)
   const anchoNota = Math.min(12, (ancho - 2 * M - 7 - 58 - 3 * 12) / Math.max(1, nNotas))
@@ -146,6 +148,13 @@ function paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmad
       [nNotas + 4]: { cellWidth: 12, fillColor: COLOR.mes, fontStyle: 'bold' },
     },
   })
+  if (curso.students.some((s) => marcaDe(s, curso))) {
+    doc.setFont('helvetica', 'italic')
+    doc.setFontSize(6)
+    const alto = doc.internal.pageSize.getHeight()
+    doc.text(LEYENDA_ADAPTADA, M, Math.min(doc.lastAutoTable.finalY + 3.5, alto - 4))
+    doc.setFont('helvetica', 'normal')
+  }
 }
 
 /**
@@ -160,12 +169,21 @@ export function crearRegistroDetalladoPdf({
   notasCurso,
   marcasCurso,
   cierres = {},
+  marcaDe = () => '',
 }) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' })
   const conClases = meses.filter((m) => m.clases.some((c) => c.productos?.length))
   conClases.forEach((mes, i) => {
     if (i > 0) doc.addPage('letter', 'landscape')
-    paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmadoEl: cierres?.[mes.id] })
+    paginaMes(doc, {
+      config,
+      curso,
+      mes,
+      notasCurso,
+      marcasCurso,
+      confirmadoEl: cierres?.[mes.id],
+      marcaDe,
+    })
   })
   return doc
 }

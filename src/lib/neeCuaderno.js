@@ -297,3 +297,24 @@ export function resumenSeguimiento(n) {
   const ultima = fechas.length ? { fecha: fechas.at(-1), ...n.seguimiento[fechas.at(-1)] } : null
   return { ...cuenta, clases: fechas.length, ultima }
 }
+
+/**
+ * La marca del registro para quien se evalúa con adaptación significativa.
+ *
+ * POR QUÉ. Su nota se pone con el criterio adaptado del PDC, no con el del
+ * curso. Sin marca, quien revisa el registro ve un 70 igual que cualquier otro
+ * y no sabe que responde a otro criterio. Los de sólo acceso no se marcan: se
+ * evalúan con el mismo criterio que el curso.
+ *
+ * @returns (estudiante, curso) → ' *' o ''
+ */
+export const MARCA_ADAPTADA = ' *'
+export const LEYENDA_ADAPTADA =
+  '* Evaluado con adaptación curricular significativa: su nota responde al criterio adaptado de su PDC.'
+
+export function marcaAdaptada(nee, claveDe) {
+  return (s, curso) => {
+    const n = nee?.[curso?.id]?.[claveDe(s, curso)]
+    return n?.tipo && !esDeAcceso(n) ? MARCA_ADAPTADA : ''
+  }
+}

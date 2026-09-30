@@ -64,7 +64,7 @@ import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
 import EstudiantesNee from "../components/EstudiantesNee.jsx";
-import { listaConNee, nombreNecesidad } from "../lib/neeCuaderno.js";
+import { LEYENDA_ADAPTADA, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
 import { crearListaNeePdf } from "../lib/neePdf.js";
 import CierreDelMes from "../components/CierreDelMes.jsx";
 import {
@@ -655,7 +655,7 @@ function disenoEvaluacion(plan, minimos = null) {
   return { dePDC: cols.dePDC, dims, auto: c, nota: c + 1, recuperacion: c + 2, final: c + 3, valor: c + 4, situacion: c + 5, total: c + 6 };
 }
 
-function addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas) {
+function addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas, marcaDe = () => "") {
   const disenos = selectedGroups.map((group) => {
     const plan = planes?.[group.id]?.[period.id];
     return disenoEvaluacion(plan, hayCasillas(casillas, group.id, period.id) ? cuantasCasillas(plan?.criterios) : null);
@@ -669,7 +669,9 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
   // La explicación va arriba de la hoja: el maestro no tiene que adivinar sobre
   // cuánto calificar cada criterio.
   const filaNota = rows.length;
-  rows.push([EXPLICACION_CALIFICACION, ...Array(NCOL - 1).fill("")]);
+  // Quien se evalúa con adaptación significativa lleva «*» (ver marcaAdaptada).
+  const conAdaptada = selectedGroups.some((g) => g.students.some((s) => marcaDe(s, g)));
+  rows.push([EXPLICACION_CALIFICACION + (conAdaptada ? ` ${LEYENDA_ADAPTADA}` : ""), ...Array(NCOL - 1).fill("")]);
   const notas = {};
   const bloques = [];
 
@@ -718,7 +720,7 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
     notas[group.id] = [];
     group.students.forEach((student, index) => {
       const fila = vacia();
-      fila[0] = index + 1; fila[1] = `⁠${student.rude}`; fila[2] = student.name;
+      fila[0] = index + 1; fila[1] = `⁠${student.rude}`; fila[2] = student.name + marcaDe(student, group);
       notas[group.id].push(XLSX.utils.encode_col(d.final) + (rows.length + 1));
       rows.push(fila);
     });
@@ -823,7 +825,7 @@ function addEvaluationSheet(workbook, period, selectedGroups, config, planes, as
 
 // El centralizador toma la nota de cada trimestre de su hoja de evaluación: antes
 // eran columnas vacías que el maestro copiaba a mano.
-function addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones = {}) {
+function addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones = {}, marcaDe = () => "") {
   const rows = [
     ["CENTRALIZADOR DE CALIFICACIONES", "", "", "", "", "", "", "", "", ""],
     ["N°", "RUDE", "APELLIDOS Y NOMBRES", "CURSO", ...periods.map((period) => period.label), "PROMEDIO ANUAL", "VALORACIÓN", "SITUACIÓN"],
@@ -832,7 +834,7 @@ function addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones = {
   let number = 1;
   selectedGroups.forEach((group) => {
     group.students.forEach((student, index) => {
-      rows.push([number, `⁠${student.rude}`, student.name, `${student.grade}° ${student.parallel}`, ...periods.map(() => ""), "", "", ""]);
+      rows.push([number, `⁠${student.rude}`, student.name + marcaDe(student, group), `${student.grade}° ${student.parallel}`, ...periods.map(() => ""), "", "", ""]);
       refs.push({ r: rows.length - 1, groupId: group.id, index });
       number += 1;
     });
@@ -985,7 +987,8 @@ function addRulesSheet(workbook, data) {
   XLSX.utils.book_append_sheet(workbook, sheet, "NORMATIVA");
 }
 
-function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial, marcas, casillas }) {
+function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial, marcas, casillas, nee }) {
+  const marcaDe = marcaAdaptada(nee, claveEstudiante);
   const workbook = XLSX.utils.book_new();
   addCoverSheet(workbook, config, data, selectedGroups);
   addConfigurationSheet(workbook, config, selectedGroups, groupDays, calendarMap, periods);
@@ -994,9 +997,9 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   const evaluaciones = {};
   periods.forEach((period) => {
     const asistencia = addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes, marcas);
-    evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas);
+    evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas, marcaDe);
   });
-  addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones);
+  addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones, marcaDe);
   addProgressSheet(workbook, selectedGroups, config, periods, planes);
   addStatisticsSheet(workbook, selectedGroups);
   addPendingSheet(workbook, config, data);
@@ -2132,6 +2135,7 @@ function CuadernoEditor({ userId }) {
       cargaOficial,
       marcas,
       casillas,
+      nee,
     };
     if (formato === "excel") exportWorkbook(args);
     else {
@@ -2149,6 +2153,7 @@ function CuadernoEditor({ userId }) {
         cierres,
         metas,
         casillas,
+        nee,
         opciones: {
           hoja: config.hoja,
           horario: config.conHorario,
@@ -2247,6 +2252,7 @@ function CuadernoEditor({ userId }) {
         notasCurso: notas?.[group.id],
         marcasCurso: marcas?.[group.id],
         cierres: cierres?.[group.id],
+        marcaDe: marcaAdaptada(nee, claveEstudiante),
       });
       // Con la fecha: el registro detallado cambia con cada nota, y el de hoy no
       // es el de la semana pasada.
