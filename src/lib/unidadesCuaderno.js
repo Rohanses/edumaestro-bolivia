@@ -33,6 +33,7 @@ export const CAMPOS_UNIDAD = [
   'casillas',
   'nee',
   'ausencias',
+  'trabajos',
   'listaPagada',
 ]
 

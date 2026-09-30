@@ -39,6 +39,8 @@ export const CAMPOS = [
   'nee',
   // Estudiantes ausentes por un tiempo y sus tareas (30-09-2026).
   'ausencias',
+  // Trabajos y presentaciones calificados a mano (30-09-2026).
+  'trabajos',
   // Los cuadernos de las OTRAS unidades educativas del maestro (ver
   // unidadesCuaderno.js): viajan junto al activo para no perderse.
   'unidades',
