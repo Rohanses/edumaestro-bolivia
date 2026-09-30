@@ -35,6 +35,43 @@ export function fraccion(producto, marca) {
   return v ?? null
 }
 
+/**
+ * Las tareas a distancia (lib/ausenciasCuaderno.js): quien estuvo de viaje o en
+ * el hospital no hizo lo de la clase, hizo la tarea del mes. Su entrega se
+ * marca por dimensión con esta clave, en la MISMA fecha de la clase, y cuenta
+ * para el criterio del PDC que evaluaba esa clase: así llega al registro y al
+ * centralizador como cualquier otra nota (pedido del usuario, 30-09-2026).
+ */
+export const tareaId = (dimension) => `tarea:${dimension}`
+const DIMENSIONES = ['ser', 'saber', 'hacer']
+
+/**
+ * Lo que cuenta de un estudiante en una clase: sus productos o, en la dimensión
+ * donde entregó una tarea a distancia, la tarea en su lugar.
+ * @returns [{ producto, marca }]
+ */
+export function loDeLaClase(clase, delDia) {
+  const salida = []
+  for (const dimension of DIMENSIONES) {
+    const tarea = delDia?.[tareaId(dimension)]
+    const propios = (clase?.productos ?? []).filter((p) => p?.dimension === dimension)
+    if (tarea !== undefined && tarea !== '') {
+      salida.push({
+        producto: {
+          id: tareaId(dimension),
+          dimension,
+          medicion: 'cotejo',
+          criterio: propios[0]?.criterio ?? null,
+        },
+        marca: tarea,
+      })
+    } else {
+      for (const p of propios) salida.push({ producto: p, marca: delDia?.[p.id] })
+    }
+  }
+  return salida
+}
+
 /** Pone una marca sin tocar lo demás (estado inmutable de React). */
 export function ponerNota(notas, { cursoId, fecha, clave, productoId, valor }) {
   if (!cursoId || !fecha || !clave || !productoId) return notas
@@ -75,9 +112,8 @@ export function puntajePorDimension({ notas, cursoId, clave, clases = [] }) {
   for (const clase of clases) {
     const delDia = notas?.[cursoId]?.[clase.fecha]?.[clave]
     if (!delDia) continue
-    for (const producto of clase.productos ?? []) {
-      if (!producto) continue
-      const f = fraccion(producto, delDia[producto.id])
+    for (const { producto, marca } of loDeLaClase(clase, delDia)) {
+      const f = fraccion(producto, marca)
       if (f !== null) suma[producto.dimension]?.push(f)
     }
   }
@@ -127,9 +163,9 @@ export function casillasDelRegistro({ notasCurso, clave, clases = [], confirmado
     if (!confirmado(clase)) continue
     const delDia = notasCurso?.[clase.fecha]?.[clave]
     if (!delDia) continue
-    for (const p of clase.productos ?? []) {
+    for (const { producto: p, marca } of loDeLaClase(clase, delDia)) {
       if (p?.criterio === null || p?.criterio === undefined || !acum[p.dimension]) continue
-      const f = fraccion(p, delDia[p.id])
+      const f = fraccion(p, marca)
       if (f === null) continue
       ;(acum[p.dimension][p.criterio] ??= []).push(f)
     }

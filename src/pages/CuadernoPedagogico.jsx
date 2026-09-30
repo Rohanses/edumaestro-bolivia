@@ -59,11 +59,12 @@ import { nombreCuaderno } from "../lib/nombreCuaderno.js";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
-import { mesesConGuias, mesesDelCurso } from "../lib/clasesDelMes.js";
+import { clasesDelPeriodo, mesesConGuias, mesesDelCurso } from "../lib/clasesDelMes.js";
 import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
 import EstudiantesNee from "../components/EstudiantesNee.jsx";
+import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import { LEYENDA_ADAPTADA, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
 import { crearListaNeePdf } from "../lib/neePdf.js";
 import { crearInformeNeePdf } from "../lib/informeNeePdf.js";
@@ -1180,6 +1181,9 @@ function CuadernoEditor({ userId }) {
   const [papelAbierto, setPapelAbierto] = useState(false);
   // Los estudiantes con necesidades educativas, por curso (lib/neeCuaderno.js).
   const [nee, setNee] = useState(guardado?.nee ?? {});
+  // Estudiantes ausentes por un tiempo y sus tareas (lib/ausenciasCuaderno.js).
+  const [ausencias, setAusencias] = useState(guardado?.ausencias ?? {});
+  const [ausenciasAbierto, setAusenciasAbierto] = useState(null);
   const [neeAbierto, setNeeAbierto] = useState(null);
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
@@ -1272,6 +1276,7 @@ function CuadernoEditor({ userId }) {
         metas,
         casillas,
         nee,
+        ausencias,
         unidades,
         listaPagada,
       });
@@ -1295,6 +1300,7 @@ function CuadernoEditor({ userId }) {
     metas,
     casillas,
     nee,
+    ausencias,
     unidades,
     listaPagada,
   ]);
@@ -1526,6 +1532,7 @@ function CuadernoEditor({ userId }) {
       setMetas(estado.metas ?? {});
       setCasillas(estado.casillas ?? {});
       setNee(estado.nee ?? {});
+      setAusencias(estado.ausencias ?? {});
       setUnidades(estado.unidades ?? SIN_UNIDADES);
       setListaPagada(estado.listaPagada ?? "");
       if (deLaCuenta) {
@@ -1578,10 +1585,11 @@ function CuadernoEditor({ userId }) {
         metas,
         casillas,
         nee,
+        ausencias,
         unidades,
         listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, unidades, listaPagada],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -1793,11 +1801,12 @@ function CuadernoEditor({ userId }) {
         .map((st) => [claveEstudiante(st, antes), claveEstudiante(st, despues)])
         .filter(([a, b]) => a !== b);
       if (pares.length) {
-        const movido = reclavar({ marcas, notas, casillas, nee }, groupId, pares);
+        const movido = reclavar({ marcas, notas, casillas, nee, ausencias }, groupId, pares);
         setMarcas(movido.marcas);
         setNotas(movido.notas);
         setCasillas(movido.casillas);
         setNee(movido.nee);
+        setAusencias(movido.ausencias);
       }
     }
     setData((current) => {
@@ -1848,12 +1857,13 @@ function CuadernoEditor({ userId }) {
   }
 
   function editarEnLista(cursoId, indice, cambios) {
-    const r = editarEstudiante({ data, marcas, notas, casillas, nee }, { cursoId, indice, cambios });
+    const r = editarEstudiante({ data, marcas, notas, casillas, nee, ausencias }, { cursoId, indice, cambios });
     setData(r.data);
     setMarcas(r.marcas);
     setNotas(r.notas);
     setCasillas(r.casillas);
     setNee(r.nee);
+    setAusencias(r.ausencias);
     return r;
   }
 
@@ -2003,6 +2013,7 @@ function CuadernoEditor({ userId }) {
     metas,
     casillas,
     nee,
+    ausencias,
     listaPagada,
   });
   // Pone en pantalla el cuaderno de otra unidad, entero: lo que no traiga vuelve
@@ -2022,6 +2033,7 @@ function CuadernoEditor({ userId }) {
     setMetas(estado.metas ?? {});
     setCasillas(estado.casillas ?? {});
     setNee(estado.nee ?? {});
+      setAusencias(estado.ausencias ?? {});
     setListaPagada(estado.listaPagada ?? "");
     setYaExporto(false);
     setCuadernillo(null);
@@ -2068,6 +2080,7 @@ function CuadernoEditor({ userId }) {
     // con la lista (la de salud, sobre todo, no puede quedar en el equipo).
     setCasillas({});
     setNee({});
+    setAusencias({});
     setUnidades(SIN_UNIDADES);
     setListaPagada("");
     setYaExporto(false);
@@ -2138,6 +2151,7 @@ function CuadernoEditor({ userId }) {
       marcas,
       casillas,
       nee,
+      ausencias,
     };
     if (formato === "excel") exportWorkbook(args);
     else {
@@ -2207,6 +2221,20 @@ function CuadernoEditor({ userId }) {
       plan: planesParaPasarLista?.[group.id]?.[period.id] ?? null,
       fechas: calendarMap[group.id]?.[period.id] || [],
     }));
+  // Todas las clases del curso en los trimestres del cuaderno, con o sin PDC:
+  // una ausencia puede caer en semanas todavía sin plan.
+  const clasesDe = (group) =>
+    periodosDeCurso(group).flatMap((p) =>
+      clasesDelPeriodo({
+        plan: p.plan,
+        fechas: p.fechas,
+        curso: group,
+        area: config.area,
+        notasCurso: notas?.[group.id],
+        metas: metas?.[group.id],
+      }),
+    );
+  const totalAusentes = Object.values(ausencias ?? {}).reduce((t, x) => t + Object.keys(x ?? {}).length, 0);
   const mesesDe = (group) =>
     mesesDelCurso({
       periodos: periodosDeCurso(group),
@@ -2781,6 +2809,28 @@ function CuadernoEditor({ userId }) {
                 </ul>
               ) : null}
             </div>
+
+            {selectedGroups.length ? (
+              <div className="mt-4 rounded-lg border border-slate-200 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-medium text-slate-800">✈️ Ausencias y tareas a distancia</p>
+                    <p className="text-xs text-slate-500">
+                      {totalAusentes
+                        ? `${totalAusentes} ${totalAusentes === 1 ? "estudiante ausente" : "estudiantes ausentes"}: registra lo que te devuelven y va a su nota del trimestre.`
+                        : "¿Alguien de viaje o en el hospital? Su asistencia queda con licencia y le mandas la tarea por WhatsApp."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAusenciasAbierto(selectedGroups[0]?.id ?? "")}
+                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                  >
+                    {totalAusentes ? "Ver ausencias" : "Registrar una ausencia"}
+                  </button>
+                </div>
+              </div>
+            ) : null}
 
             <div className="mt-4 flex flex-col gap-3 rounded-lg bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
               <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-700">
@@ -3595,6 +3645,23 @@ function CuadernoEditor({ userId }) {
           onCorregirCurso={(cambios) => corregirCurso(editandoLista, cambios)}
         />
       ) : null}
+      {ausenciasAbierto !== null && selectedGroups.length ? (
+        <AusenciasCuaderno
+          abierto
+          onCerrar={() => setAusenciasAbierto(null)}
+          cursos={selectedGroups}
+          cursoInicial={ausenciasAbierto}
+          config={configParaExportar}
+          ausencias={ausencias}
+          onAusencias={setAusencias}
+          marcas={marcas}
+          onMarcas={setMarcas}
+          notas={notas}
+          onNotas={setNotas}
+          clasesDe={clasesDe}
+          nee={nee}
+        />
+      ) : null}
       {neeAbierto !== null && data?.groups?.length ? (
         <EstudiantesNee
           abierto
@@ -3640,6 +3707,7 @@ function CuadernoEditor({ userId }) {
           horasPorCurso={horasPorCurso}
           nee={nee}
           onNee={setNee}
+          ausencias={ausencias}
         />
       ) : null}
     </div>

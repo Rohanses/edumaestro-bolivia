@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest'
+import { claveEstudiante } from './asistenciaCuaderno.js'
+import {
+  ausenciaEn,
+  entregaDe,
+  licenciasDeLaAusencia,
+  ponerAusencia,
+  ponerEntregaSemana,
+  quitarAusencia,
+  resumenEntregas,
+  semanasDeLaAusencia,
+} from './ausenciasCuaderno.js'
+import { casillasDelRegistro, puntajePorDimension, tareaId } from './notasDeClase.js'
+import { reclavar } from './editarLista.js'
+import { crearTareasPdf } from './tareasAusenciaPdf.js'
+
+const curso = {
+  id: 'c5',
+  label: 'Primaria 5° A',
+  grade: '5',
+  parallel: 'A',
+  students: [{ name: 'APAZA ANA' }, { name: 'BLANCO LUIS' }],
+}
+const [ana, luis] = curso.students
+const k = (s) => claveEstudiante(s, curso)
+const producto = (id, dimension, criterio) => ({ id, dimension, medicion: 'cotejo', criterio })
+const clase = (fecha, num, semana, tema) => ({
+  fecha,
+  num,
+  semana,
+  tema,
+  productos: [producto('h1', 'hacer', 0), producto('s1', 'saber', 0), producto('r1', 'ser', 0)],
+})
+const clases = [
+  clase('2026-10-01', 2, 1, 'Fracciones'),
+  clase('2026-10-03', 2, 1, 'Fracciones'),
+  clase('2026-10-08', 2, 2, 'Decimales'),
+  clase('2026-10-15', 2, 3, 'Porcentajes'),
+]
+const viaje = { motivo: 'viaje', desde: '2026-10-01', hasta: '2026-10-10' }
+
+describe('ausencias largas', () => {
+  it('se anota y se quita, y dice si una fecha cae dentro', () => {
+    let a = ponerAusencia({}, { cursoId: 'c5', clave: k(ana), datos: viaje })
+    expect(ausenciaEn(a, 'c5', k(ana), '2026-10-10')).toMatchObject({ motivo: 'viaje' })
+    expect(ausenciaEn(a, 'c5', k(ana), '2026-10-11')).toBeNull()
+    a = quitarAusencia(a, { cursoId: 'c5', clave: k(ana) })
+    expect(a.c5).toEqual({})
+  })
+
+  it('sus clases quedan con licencia; la falta puesta antes pasa a L y lo que vino se respeta', () => {
+    const marcas = { c5: { '2026-10-01': { [k(ana)]: 'F' }, '2026-10-03': { [k(ana)]: 'A' } } }
+    const r = licenciasDeLaAusencia(marcas, {
+      cursoId: 'c5',
+      clave: k(ana),
+      fechas: clases.map((c) => c.fecha),
+      ausencia: viaje,
+    })
+    expect(r.c5['2026-10-01'][k(ana)]).toBe('L')
+    expect(r.c5['2026-10-03'][k(ana)]).toBe('A')
+    expect(r.c5['2026-10-08'][k(ana)]).toBe('L')
+    expect(r.c5['2026-10-15']?.[k(ana)]).toBeUndefined()
+  })
+
+  it('la tarea va por semana: dos clases de la misma semana son UNA tarea', () => {
+    const semanas = semanasDeLaAusencia(clases, viaje)
+    expect(semanas.map((s) => [s.numero, s.tema, s.clases.length, s.entrega])).toEqual([
+      [1, 'Fracciones', 2, '2026-10-03'],
+      [2, 'Decimales', 1, '2026-10-08'],
+    ])
+  })
+})
+
+describe('las entregas llegan a la nota del trimestre', () => {
+  const semanas = semanasDeLaAusencia(clases, viaje)
+  let notas = {}
+  for (const d of ['saber', 'hacer', 'ser'])
+    notas = ponerEntregaSemana(notas, {
+      cursoId: 'c5',
+      clave: k(ana),
+      semana: semanas[0],
+      dimension: d,
+      valor: 'S',
+    })
+  notas = ponerEntregaSemana(notas, {
+    cursoId: 'c5',
+    clave: k(ana),
+    semana: semanas[1],
+    dimension: 'saber',
+    valor: 'P',
+  })
+
+  it('se anota en todas las clases de la semana y se lee de vuelta', () => {
+    expect(notas.c5['2026-10-03'][k(ana)][tareaId('saber')]).toBe('S')
+    expect(entregaDe(notas.c5, k(ana), semanas[1], 'saber')).toBe('P')
+    expect(
+      resumenEntregas({
+        notasCurso: notas.c5,
+        clave: k(ana),
+        clases: semanas.map((s) => s.clases[0]),
+      }),
+    ).toMatchObject({ completas: 1, incompletas: 1, pendientes: 0 })
+  })
+
+  it('cuenta en la casilla del criterio de esa clase, como una nota de clase', () => {
+    const c = casillasDelRegistro({ notasCurso: notas.c5, clave: k(ana), clases })
+    // Saber: S, S, P → (1 + 1 + 0,6) / 3 × 45 = 39
+    expect(c.saber[0]).toBe(39)
+    expect(c.hacer[0]).toBe(40)
+    expect(puntajePorDimension({ notas, cursoId: 'c5', clave: k(ana), clases }).saber).toBe(39)
+  })
+
+  it('no toca la nota de los compañeros que sí vinieron', () => {
+    const conLuis = {
+      c5: { ...notas.c5, '2026-10-01': { ...notas.c5['2026-10-01'], [k(luis)]: { s1: 'N' } } },
+    }
+    expect(casillasDelRegistro({ notasCurso: conLuis.c5, clave: k(luis), clases }).saber[0]).toBe(0)
+  })
+})
+
+describe('el PDF de tareas', () => {
+  it('va a la familia con la parte del estudiante, sin decir el motivo', () => {
+    const pdf = crearTareasPdf({
+      config: { area: 'Matemática', maestro: 'Juan Pérez' },
+      curso,
+      estudiante: ana,
+      ausencia: { ...viaje, motivo: 'salud', reducida: true },
+      clases,
+    }).output()
+    expect(pdf).toContain('Para la familia')
+    expect(pdf).toContain('Para ti, APAZA ANA')
+    expect(pdf).toContain('Fracciones')
+    expect(pdf).toContain('15 minutos')
+    expect(pdf).not.toMatch(/hospital|salud/i)
+    expect(pdf).not.toContain('Porcentajes')
+  })
+})
+
+describe('corregir el nombre', () => {
+  it('mueve su ausencia a la clave nueva', () => {
+    const r = reclavar({ ausencias: { c5: { vieja: viaje } } }, 'c5', [['vieja', 'nueva']])
+    expect(r.ausencias.c5).toEqual({ nueva: viaje })
+  })
+})
