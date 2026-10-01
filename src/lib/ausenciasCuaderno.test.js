@@ -4,6 +4,7 @@ import {
   ausenciaEn,
   entregaDe,
   licenciasDeLaAusencia,
+  listaDeAusentes,
   ponerAusencia,
   ponerEntregaSemana,
   quitarAusencia,
@@ -328,5 +329,34 @@ describe('Educación Física de Primaria, en casa', () => {
     expect(practica('Fútbol: técnica básica', { salud: true })).toMatch(/Sin esfuerzo físico/)
     expect(practica('Fútbol: técnica básica', { salud: true })).not.toMatch(/Calienta/)
     expect(practica('Ajedrez: el enroque', { salud: true })).toMatch(/partida/)
+  })
+})
+
+describe('la lista de todos los que tienen permiso', () => {
+  it('junta todos los cursos: primero los que faltan ahora, luego los que debían volver', () => {
+    const otro = {
+      id: 'c6',
+      label: '6° B',
+      grade: '6',
+      parallel: 'B',
+      students: [{ name: 'CRUZ EVA' }],
+    }
+    const eva = otro.students[0]
+    const ausencias = {
+      c5: {
+        [k(ana)]: { motivo: 'viaje', desde: '2026-09-01', hasta: '2026-09-20' },
+        [k(luis)]: { motivo: 'salud', desde: '2026-10-10', hasta: '2026-10-30' },
+      },
+      c6: {
+        [claveEstudiante(eva, otro)]: { motivo: 'salud', desde: '2026-09-25', hasta: '2026-10-15' },
+      },
+    }
+    const lista = listaDeAusentes({ cursos: [curso, otro], ausencias, hoy: '2026-10-01' })
+    expect(lista.map((x) => [x.s.name, x.curso.label, x.estado])).toEqual([
+      ['CRUZ EVA', '6° B', 'ahora'],
+      ['APAZA ANA', 'Primaria 5° A', 'vencida'],
+      ['BLANCO LUIS', 'Primaria 5° A', 'proxima'],
+    ])
+    expect(listaDeAusentes({ cursos: [curso], ausencias: {}, hoy: '2026-10-01' })).toEqual([])
   })
 })

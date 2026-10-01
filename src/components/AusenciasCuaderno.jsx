@@ -7,6 +7,7 @@ import {
   ENTREGAS,
   MOTIVOS,
   entregaDe,
+  listaDeAusentes,
   licenciasDeLaAusencia,
   nombreMotivo,
   ponerAusencia,
@@ -21,6 +22,12 @@ import { compartirPdf } from '../lib/compartirPdf.js'
 import { aISO } from '../lib/calendarioEscolar.js'
 
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
+
+const ESTADOS = {
+  ahora: { etiqueta: 'Con permiso ahora', clase: 'bg-primary/10 text-primary' },
+  vencida: { etiqueta: 'Ya debía volver', clase: 'bg-accent-soft text-slate-700' },
+  proxima: { etiqueta: 'Se va pronto', clase: 'bg-slate-100 text-slate-600' },
+}
 const input = 'rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm'
 
 /**
@@ -46,6 +53,10 @@ export default function AusenciasCuaderno({
   const [cursoId, setCursoId] = useState(cursoInicial ?? cursos[0]?.id ?? '')
   const [form, setForm] = useState(null)
   const [entregasDe, setEntregasDe] = useState(null)
+  const hoy = aISO(new Date())
+  const todos = listaDeAusentes({ cursos, ausencias, hoy })
+  // Si hay ausentes, se abre en la lista de todos: es lo primero que se quiere saber.
+  const [vista, setVista] = useState(todos.length ? 'todos' : 'curso')
   const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
   if (!curso) return null
 
@@ -147,269 +158,332 @@ export default function AusenciasCuaderno({
         tarea por WhatsApp y anotas lo que te devuelve en fotos. Esas notas van a su registro del
         trimestre.
       </p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <select
-          aria-label="Curso"
-          value={curso.id}
-          onChange={(event) => {
-            setCursoId(event.target.value)
-            setForm(null)
-            setEntregasDe(null)
-          }}
-          className={`${input} font-semibold`}
-        >
-          {cursos.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label}
-            </option>
-          ))}
-        </select>
-        {!form ? (
+      <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+        {[
+          ['todos', `Todos (${todos.length})`],
+          ['curso', 'Por curso'],
+        ].map(([valor, etiqueta]) => (
           <button
+            key={valor}
             type="button"
-            onClick={nuevo}
-            className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+            aria-pressed={vista === valor}
+            onClick={() => setVista(valor)}
+            className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+              vista === valor ? 'bg-card text-primary shadow-sm' : 'text-slate-600'
+            }`}
           >
-            + Registrar una ausencia
+            {etiqueta}
           </button>
-        ) : null}
+        ))}
       </div>
 
-      {form ? (
-        <div className="mt-3 space-y-2 rounded-xl border border-primary/40 bg-primary/5 p-3">
-          <select
-            aria-label="Estudiante"
-            value={form.clave}
-            onChange={(event) => setForm({ ...form, clave: event.target.value })}
-            className={`${input} w-full`}
-          >
-            <option value="">¿Quién?</option>
-            {curso.students.map((s) => (
-              <option key={claveEstudiante(s, curso)} value={claveEstudiante(s, curso)}>
-                {s.name}
-              </option>
+      {vista === 'todos' ? (
+        todos.length ? (
+          <ul className="mt-3 space-y-1.5">
+            {todos.map(({ s, curso: c, clave, a, estado }) => (
+              <li key={`${c.id}|${clave}`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCursoId(c.id)
+                    setForm(null)
+                    setEntregasDe(clave)
+                    setVista('curso')
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-left hover:border-primary"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-slate-800">
+                      {s.name}
+                    </span>
+                    <span className="block text-xs text-slate-500">
+                      {c.label} · {nombreMotivo(a.motivo)} · {ddmm(a.desde)} al {ddmm(a.hasta)}
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${ESTADOS[estado].clase}`}
+                  >
+                    {ESTADOS[estado].etiqueta}
+                  </span>
+                </button>
+              </li>
             ))}
-          </select>
-          <div className="grid grid-cols-3 gap-1.5">
-            {MOTIVOS.map((m) => (
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-slate-500">
+            Nadie tiene permiso por ahora. Para anotar uno, ve a «Por curso».
+          </p>
+        )
+      ) : null}
+
+      {vista === 'curso' ? (
+        <>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Curso"
+              value={curso.id}
+              onChange={(event) => {
+                setCursoId(event.target.value)
+                setForm(null)
+                setEntregasDe(null)
+              }}
+              className={`${input} font-semibold`}
+            >
+              {cursos.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            {!form ? (
               <button
-                key={m.valor}
                 type="button"
-                aria-pressed={form.motivo === m.valor}
-                onClick={() =>
-                  setForm({
-                    ...form,
-                    motivo: m.valor,
-                    // Quien está enfermo no puede con la carga de siempre.
-                    reducida: m.valor === 'salud' ? true : form.reducida,
-                  })
-                }
-                className={`rounded-lg border px-2 py-2 text-xs font-semibold ${
-                  form.motivo === m.valor
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-border bg-card text-slate-600'
-                }`}
+                onClick={nuevo}
+                className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
               >
-                {m.etiqueta}
+                + Registrar una ausencia
               </button>
-            ))}
+            ) : null}
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1 text-xs text-slate-600">
-              Desde
-              <input
-                type="date"
-                value={form.desde}
-                onChange={(event) => setForm({ ...form, desde: event.target.value })}
-                className={input}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-xs text-slate-600">
-              Hasta (aproximado)
-              <input
-                type="date"
-                value={form.hasta}
-                min={form.desde}
-                onChange={(event) => setForm({ ...form, hasta: event.target.value })}
-                className={input}
-              />
-            </label>
-          </div>
-          <label className="flex items-start gap-2 text-xs text-slate-700">
-            <input
-              type="checkbox"
-              checked={form.reducida}
-              onChange={(event) => setForm({ ...form, reducida: event.target.checked })}
-              className="mt-0.5 h-4 w-4 accent-primary"
-            />
-            <span>
-              <strong>Carga reducida</strong>: sólo lo esencial de cada semana (para salud u
-              hospital).
-            </span>
-          </label>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setForm(null)}
-              className="rounded-lg border border-border px-3 py-2 text-sm"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={guardar}
-              className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white"
-            >
-              Guardar
-            </button>
-          </div>
-        </div>
-      ) : null}
 
-      {conAusencia.length === 0 && !form ? (
-        <p className="mt-4 text-sm text-slate-500">Nadie ausente en {curso.label}.</p>
-      ) : null}
-
-      <ul className="mt-3 space-y-2">
-        {conAusencia.map(({ s, clave }) => {
-          const a = delCurso[clave]
-          const semanas = semanasDeLaAusencia(clases, a)
-          const resumen = resumenEntregas({
-            notasCurso: notas?.[curso.id],
-            clave,
-            clases: semanas.map((x) => x.clases[0]),
-          })
-          const sinPdc = semanas.some((x) => !x.clases[0]?.productos?.length)
-          const abiertas = entregasDe === clave
-          return (
-            <li key={clave} className="rounded-xl border border-border bg-card p-3">
-              <p className="text-sm font-semibold text-slate-800">{s.name}</p>
-              <p className="text-xs text-slate-500">
-                {nombreMotivo(a.motivo)} · {ddmm(a.desde)} al {ddmm(a.hasta)}
-                {a.reducida ? ' · carga reducida' : ''} · {semanas.length}{' '}
-                {semanas.length === 1 ? 'semana' : 'semanas'} de tareas
-                {semanas.length
-                  ? ` · entregó ${resumen.completas + resumen.incompletas} de ${semanas.length}`
-                  : ''}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
+          {form ? (
+            <div className="mt-3 space-y-2 rounded-xl border border-primary/40 bg-primary/5 p-3">
+              <select
+                aria-label="Estudiante"
+                value={form.clave}
+                onChange={(event) => setForm({ ...form, clave: event.target.value })}
+                className={`${input} w-full`}
+              >
+                <option value="">¿Quién?</option>
+                {curso.students.map((s) => (
+                  <option key={claveEstudiante(s, curso)} value={claveEstudiante(s, curso)}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <div className="grid grid-cols-3 gap-1.5">
+                {MOTIVOS.map((m) => (
+                  <button
+                    key={m.valor}
+                    type="button"
+                    aria-pressed={form.motivo === m.valor}
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        motivo: m.valor,
+                        // Quien está enfermo no puede con la carga de siempre.
+                        reducida: m.valor === 'salud' ? true : form.reducida,
+                      })
+                    }
+                    className={`rounded-lg border px-2 py-2 text-xs font-semibold ${
+                      form.motivo === m.valor
+                        ? 'border-primary bg-primary text-white'
+                        : 'border-border bg-card text-slate-600'
+                    }`}
+                  >
+                    {m.etiqueta}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="flex flex-col gap-1 text-xs text-slate-600">
+                  Desde
+                  <input
+                    type="date"
+                    value={form.desde}
+                    onChange={(event) => setForm({ ...form, desde: event.target.value })}
+                    className={input}
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs text-slate-600">
+                  Hasta (aproximado)
+                  <input
+                    type="date"
+                    value={form.hasta}
+                    min={form.desde}
+                    onChange={(event) => setForm({ ...form, hasta: event.target.value })}
+                    className={input}
+                  />
+                </label>
+              </div>
+              <label className="flex items-start gap-2 text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={form.reducida}
+                  onChange={(event) => setForm({ ...form, reducida: event.target.checked })}
+                  className="mt-0.5 h-4 w-4 accent-primary"
+                />
+                <span>
+                  <strong>Carga reducida</strong>: sólo lo esencial de cada semana (para salud u
+                  hospital).
+                </span>
+              </label>
+              <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => enviar(s, clave, a, 'compartir')}
-                  className="rounded-lg bg-success px-3 py-2 text-xs font-semibold text-white"
+                  onClick={() => setForm(null)}
+                  className="rounded-lg border border-border px-3 py-2 text-sm"
                 >
-                  Enviar tareas por WhatsApp
+                  Cancelar
                 </button>
                 <button
                   type="button"
-                  onClick={() => enviar(s, clave, a, 'descargar')}
-                  className="rounded-lg border border-border px-3 py-2 text-xs font-medium"
+                  onClick={guardar}
+                  className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white"
                 >
-                  Descargar PDF
-                </button>
-                <button
-                  type="button"
-                  aria-expanded={abiertas}
-                  onClick={() => setEntregasDe(abiertas ? null : clave)}
-                  className="rounded-lg border border-primary/40 px-3 py-2 text-xs font-semibold text-primary"
-                >
-                  {abiertas ? 'Cerrar entregas' : 'Registrar entregas'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm({
-                      clave,
-                      motivo: a.motivo,
-                      desde: a.desde,
-                      hasta: a.hasta,
-                      reducida: Boolean(a.reducida),
-                    })
-                  }
-                  className="rounded-lg border border-border px-3 py-2 text-xs"
-                >
-                  Cambiar fechas
-                </button>
-                <button
-                  type="button"
-                  onClick={() => quitar(s, clave)}
-                  className="px-1 text-xs font-medium text-danger hover:underline"
-                >
-                  Volvió
+                  Guardar
                 </button>
               </div>
+            </div>
+          ) : null}
 
-              {abiertas ? (
-                <div className="mt-3 space-y-2">
-                  {sinPdc ? (
-                    <p className="rounded-lg bg-accent-soft px-2 py-1.5 text-xs text-slate-700">
-                      Hay semanas sin PDC conectado: su entrega se guarda, pero sólo cuenta en el
-                      registro cuando conectes el PDC de esas semanas (paso 3).
-                    </p>
-                  ) : null}
-                  {semanas.map((sem) => (
-                    <div key={sem.clave} className="rounded-lg border border-border p-2">
-                      <p className="text-xs font-semibold text-slate-700">
-                        Semana {sem.numero}: {sem.tema || 'sin tema'}{' '}
-                        <span className="font-normal text-slate-400">
-                          · foto hasta el {ddmm(sem.entrega)}
-                        </span>
-                      </p>
-                      <div className="mt-1.5 space-y-1.5">
-                        {DIMENSIONES_TAREA.map((d) => {
-                          const valor = entregaDe(notas?.[curso.id], clave, sem, d.dimension)
-                          return (
-                            <div
-                              key={d.dimension}
-                              className="flex flex-wrap items-center gap-x-2 gap-y-1"
-                            >
-                              <span className="w-full text-[11px] text-slate-500 sm:w-40">
-                                <strong className="text-slate-700">{d.etiqueta}</strong> · {d.que}
-                              </span>
-                              <div className="grid flex-1 grid-cols-3 gap-1">
-                                {ENTREGAS.map((e) => (
-                                  <button
-                                    key={e.valor}
-                                    type="button"
-                                    aria-pressed={valor === e.valor}
-                                    onClick={() =>
-                                      onNotas(
-                                        ponerEntregaSemana(notas, {
-                                          cursoId: curso.id,
-                                          clave,
-                                          semana: sem,
-                                          dimension: d.dimension,
-                                          valor: valor === e.valor ? '' : e.valor,
-                                        }),
-                                      )
-                                    }
-                                    className={`h-9 rounded-lg border text-xs font-semibold ${
-                                      valor === e.valor
-                                        ? 'border-primary bg-primary text-white'
-                                        : 'border-border bg-card text-slate-600'
-                                    }`}
-                                  >
-                                    {e.corta} {e.etiqueta}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                  <p className="text-[11px] text-slate-500">
-                    Completa = como si hubiera cumplido en clase · Incompleta = en proceso · No
-                    entregó = 0 en esa casilla. Sin marcar, la semana no cuenta ni a favor ni en
-                    contra.
+          {conAusencia.length === 0 && !form ? (
+            <p className="mt-4 text-sm text-slate-500">Nadie ausente en {curso.label}.</p>
+          ) : null}
+
+          <ul className="mt-3 space-y-2">
+            {conAusencia.map(({ s, clave }) => {
+              const a = delCurso[clave]
+              const semanas = semanasDeLaAusencia(clases, a)
+              const resumen = resumenEntregas({
+                notasCurso: notas?.[curso.id],
+                clave,
+                clases: semanas.map((x) => x.clases[0]),
+              })
+              const sinPdc = semanas.some((x) => !x.clases[0]?.productos?.length)
+              const abiertas = entregasDe === clave
+              return (
+                <li key={clave} className="rounded-xl border border-border bg-card p-3">
+                  <p className="text-sm font-semibold text-slate-800">{s.name}</p>
+                  <p className="text-xs text-slate-500">
+                    {nombreMotivo(a.motivo)} · {ddmm(a.desde)} al {ddmm(a.hasta)}
+                    {a.reducida ? ' · carga reducida' : ''} · {semanas.length}{' '}
+                    {semanas.length === 1 ? 'semana' : 'semanas'} de tareas
+                    {semanas.length
+                      ? ` · entregó ${resumen.completas + resumen.incompletas} de ${semanas.length}`
+                      : ''}
                   </p>
-                </div>
-              ) : null}
-            </li>
-          )
-        })}
-      </ul>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => enviar(s, clave, a, 'compartir')}
+                      className="rounded-lg bg-success px-3 py-2 text-xs font-semibold text-white"
+                    >
+                      Enviar tareas por WhatsApp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => enviar(s, clave, a, 'descargar')}
+                      className="rounded-lg border border-border px-3 py-2 text-xs font-medium"
+                    >
+                      Descargar PDF
+                    </button>
+                    <button
+                      type="button"
+                      aria-expanded={abiertas}
+                      onClick={() => setEntregasDe(abiertas ? null : clave)}
+                      className="rounded-lg border border-primary/40 px-3 py-2 text-xs font-semibold text-primary"
+                    >
+                      {abiertas ? 'Cerrar entregas' : 'Registrar entregas'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          clave,
+                          motivo: a.motivo,
+                          desde: a.desde,
+                          hasta: a.hasta,
+                          reducida: Boolean(a.reducida),
+                        })
+                      }
+                      className="rounded-lg border border-border px-3 py-2 text-xs"
+                    >
+                      Cambiar fechas
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => quitar(s, clave)}
+                      className="px-1 text-xs font-medium text-danger hover:underline"
+                    >
+                      Volvió
+                    </button>
+                  </div>
+
+                  {abiertas ? (
+                    <div className="mt-3 space-y-2">
+                      {sinPdc ? (
+                        <p className="rounded-lg bg-accent-soft px-2 py-1.5 text-xs text-slate-700">
+                          Hay semanas sin PDC conectado: su entrega se guarda, pero sólo cuenta en
+                          el registro cuando conectes el PDC de esas semanas (paso 3).
+                        </p>
+                      ) : null}
+                      {semanas.map((sem) => (
+                        <div key={sem.clave} className="rounded-lg border border-border p-2">
+                          <p className="text-xs font-semibold text-slate-700">
+                            Semana {sem.numero}: {sem.tema || 'sin tema'}{' '}
+                            <span className="font-normal text-slate-400">
+                              · foto hasta el {ddmm(sem.entrega)}
+                            </span>
+                          </p>
+                          <div className="mt-1.5 space-y-1.5">
+                            {DIMENSIONES_TAREA.map((d) => {
+                              const valor = entregaDe(notas?.[curso.id], clave, sem, d.dimension)
+                              return (
+                                <div
+                                  key={d.dimension}
+                                  className="flex flex-wrap items-center gap-x-2 gap-y-1"
+                                >
+                                  <span className="w-full text-[11px] text-slate-500 sm:w-40">
+                                    <strong className="text-slate-700">{d.etiqueta}</strong> ·{' '}
+                                    {d.que}
+                                  </span>
+                                  <div className="grid flex-1 grid-cols-3 gap-1">
+                                    {ENTREGAS.map((e) => (
+                                      <button
+                                        key={e.valor}
+                                        type="button"
+                                        aria-pressed={valor === e.valor}
+                                        onClick={() =>
+                                          onNotas(
+                                            ponerEntregaSemana(notas, {
+                                              cursoId: curso.id,
+                                              clave,
+                                              semana: sem,
+                                              dimension: d.dimension,
+                                              valor: valor === e.valor ? '' : e.valor,
+                                            }),
+                                          )
+                                        }
+                                        className={`h-9 rounded-lg border text-xs font-semibold ${
+                                          valor === e.valor
+                                            ? 'border-primary bg-primary text-white'
+                                            : 'border-border bg-card text-slate-600'
+                                        }`}
+                                      >
+                                        {e.corta} {e.etiqueta}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                      <p className="text-[11px] text-slate-500">
+                        Completa = como si hubiera cumplido en clase · Incompleta = en proceso · No
+                        entregó = 0 en esa casilla. Sin marcar, la semana no cuenta ni a favor ni en
+                        contra.
+                      </p>
+                    </div>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      ) : null}
     </Modal>
   )
 }
