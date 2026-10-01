@@ -265,7 +265,7 @@ describe('la tarea de cada semana', () => {
 })
 
 describe('Educación Física en casa', () => {
-  it('la práctica usa la meta de la guía, no los textos de cancha, y salta las páginas de equipo', () => {
+  it('la práctica es la de su deporte en casa, no los textos de cancha, y salta las páginas de equipo', () => {
     const guia = {
       titulo: 'El saque bajo',
       reto: '¿?',
@@ -275,7 +275,8 @@ describe('Educación Física en casa', () => {
       pagina: { titulo: 'Así se saca', bloques: [] },
     }
     const t = tareaDeLaSemana({ tema: 'Voleibol', guia }, { area: 'Educación Física' })
-    expect(t.practico.join(' ')).toMatch(/Haz 10 intentos/)
+    expect(t.practico.join(' ')).toMatch(/globo/)
+    expect(t.practico.join(' ')).toMatch(/Anota tu mejor marca/)
     expect(t.practico.join(' ')).not.toMatch(/silbato/)
     const torneo = {
       ...guia,
@@ -288,5 +289,44 @@ describe('Educación Física en casa', () => {
       tareaDeLaSemana({ tema: 'Voleibol', guia: torneo }, { area: 'Educación Física' })
         .conCuadernillo,
     ).toBe(false)
+  })
+})
+
+describe('Educación Física de Primaria, en casa', () => {
+  const ef = { area: 'Educación Física y Deportes', nivel: 'Primaria' }
+  const practica = (tema, opciones = {}) =>
+    tareaDeLaSemana({ tema }, { ...ef, grado: '5', ...opciones }).practico.join(' ')
+
+  it('cada deporte con su práctica casera: nada de «El enroque con un globo»', () => {
+    expect(practica('Ajedrez: el enroque')).toMatch(/partida/)
+    expect(practica('Ajedrez: el enroque')).not.toMatch(/globo|Calienta/)
+    expect(practica('Fútbol: técnica básica')).toMatch(/zapatos como arco/)
+    expect(practica('Mini básquet: sistemas de juego básico')).toMatch(/balde/)
+    expect(practica('Salud comunitaria y nutrición')).toMatch(/altura/)
+    expect(practica('Carrera con obstáculos')).toMatch(/sin tocarlos/)
+    expect(practica('Lanzamiento del vortex')).toMatch(/Lánzala/)
+    expect(practica('Juegos motores tradicionales y populares')).toMatch(/jugaba de niño/)
+  })
+
+  it('la familia de la guía manda sobre el título: «juegos cooperativos» de capacidades', () => {
+    const guia = { titulo: 'Capacidades en juegos cooperativos', familia: 'Capacidades físicas' }
+    const t = tareaDeLaSemana({ tema: 'x', guia }, { ...ef, grado: '5' })
+    expect(t.practico.join(' ')).toMatch(/sentadillas/)
+  })
+
+  it('siempre dice qué anotar, y lo que se anota es lo que se ve en el video', () => {
+    for (const tema of ['Voleibol: el saque', 'Equilibrio en un pie', 'Algo sin nombre conocido'])
+      expect(practica(tema)).toMatch(/Anota/)
+  })
+
+  it('los pequeños hacen menos repeticiones y no hacen rollos', () => {
+    expect(practica('Fútbol: técnica básica', { grado: '2' })).toMatch(/5 veces/)
+    expect(practica('Gimnasia básica', { grado: '1' })).not.toMatch(/rollos/)
+  })
+
+  it('enfermo: sin esfuerzo físico, salvo lo que se hace sentado como el ajedrez', () => {
+    expect(practica('Fútbol: técnica básica', { salud: true })).toMatch(/Sin esfuerzo físico/)
+    expect(practica('Fútbol: técnica básica', { salud: true })).not.toMatch(/Calienta/)
+    expect(practica('Ajedrez: el enroque', { salud: true })).toMatch(/partida/)
   })
 })
