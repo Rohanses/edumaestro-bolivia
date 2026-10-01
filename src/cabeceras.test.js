@@ -82,3 +82,11 @@ describe('los permisos del navegador', () => {
     })
   }
 })
+
+describe('los tipos de archivo en Hostinger', () => {
+  it('los .mjs salen como JavaScript: si no, con nosniff no corre el lector de PDF', () => {
+    // pdfjs lo trae como pdf.worker.min-*.mjs; Hostinger lo mandaba como
+    // text/plain y en el sitio no se podía leer ningún PDF (2026-10-01).
+    expect(readFileSync('public/.htaccess', 'utf8')).toMatch(/AddType\s+text\/javascript\s+\.mjs/)
+  })
+})

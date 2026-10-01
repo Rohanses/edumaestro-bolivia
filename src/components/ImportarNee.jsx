@@ -112,7 +112,9 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
               {leyendo ? 'Leyendo…' : 'Subir Excel o PDF'}
               <input
                 type="file"
-                accept=".xlsx,.xls,.csv,.pdf,.txt"
+                // Con los tipos además de las extensiones: Android deja elegir
+                // así los archivos de WhatsApp que llegan sin extensión.
+                accept=".xlsx,.xls,.csv,.pdf,.txt,application/pdf,text/plain,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 className="sr-only"
                 onChange={alSubir}
               />
