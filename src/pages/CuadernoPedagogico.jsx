@@ -272,7 +272,14 @@ async function readInputFile(file) {
 // texto, en líneas (ver lib/importarNee.js). Las celdas de Excel van separadas
 // por tabulador, como al pegarlas.
 async function leerArchivoLista(file) {
-  const extension = file.name.split(".").pop()?.toLowerCase();
+  let extension = file.name.includes(".") ? file.name.split(".").pop()?.toLowerCase() : "";
+  // En Android, lo que llega de WhatsApp a veces viene sin extensión: se
+  // reconoce por el tipo o por los primeros bytes (%PDF, y PK del Excel).
+  if (!["pdf", "xlsx", "xls", "csv", "txt"].includes(extension)) {
+    const inicio = new TextDecoder().decode(new Uint8Array(await file.slice(0, 4).arrayBuffer()));
+    if (file.type === "application/pdf" || inicio.startsWith("%PDF")) extension = "pdf";
+    else if (/sheet|excel/.test(file.type) || inicio.startsWith("PK")) extension = "xlsx";
+  }
   if (["xlsx", "xls", "csv"].includes(extension)) {
     const libro = XLSX.read(await file.arrayBuffer(), { type: "array" });
     return libro.SheetNames.flatMap((hoja) => XLSX.utils.sheet_to_csv(libro.Sheets[hoja], { FS: "\t" }).split(/\r?\n/));

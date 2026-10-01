@@ -4,6 +4,14 @@
 # Asegurar que index.html sea la página de inicio (no un default.php residual)
 DirectoryIndex index.html index.php
 
+# Tipos de archivo. Hostinger servía los .mjs como text/plain y, con nosniff, el
+# navegador se negaba a correr el lector de PDF (pdf.worker.min-*.mjs): en el
+# sitio no se podía subir ningún PDF al cuaderno, en el dev server sí (2026-10-01).
+<IfModule mod_mime.c>
+  AddType text/javascript .mjs
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
 # Forzar HTTPS
 <IfModule mod_rewrite.c>
   RewriteEngine On
