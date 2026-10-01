@@ -245,6 +245,12 @@ export function crearTareasPdf({
       : 'Organicen 20 a 30 minutos al día, siempre a la misma hora si se puede.',
     'Acompañen sin hacer la tarea por él o ella: lean juntos, pregunten «¿qué entendiste?» y dejen que lo escriba con sus palabras.',
     'Cada semana tiene casillas: que las marque al terminar cada actividad.',
+    // Practica solo en casa: lo que en la cancha cuida el maestro.
+    ...(esFisica
+      ? [
+          'Para la práctica: un lugar despejado, sin muebles ni vidrios cerca, ropa cómoda y agua. Si algo le duele, que pare.',
+        ]
+      : []),
     'Al terminar cada semana, manden por WhatsApp las fotos que pide la tarjeta. Pongan en cada hoja el nombre y la fecha.',
     'Si no tienen impresora, copien las actividades en el cuaderno: vale igual.',
     'Si algo no se entiende o no se puede hacer en casa, avísenme por mensaje: lo adaptamos.',

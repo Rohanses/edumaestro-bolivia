@@ -1,5 +1,6 @@
 import { ponerMarca } from './asistenciaCuaderno.js'
 import { ponerNota, tareaId } from './notasDeClase.js'
+import { CALENTAR, practicaEnCasa } from './efEnCasa.js'
 
 /**
  * Estudiantes que faltan por semanas: de viaje, en el hospital, con reposo.
@@ -200,17 +201,11 @@ const PRACTICA = {
     `Dibuja los pasos de ${t}: paso 1, paso 2 y paso 3, con una oración en cada uno.`,
     `Busca en tu casa un objeto o una herramienta de ${t}. Dibújalo y escribe para qué sirve.`,
   ],
-  fisica: (t) => [
-    `Practica ${t} 10 minutos en un lugar despejado de tu casa o tu patio.`,
-    `Enseña a alguien de tu casa lo que practicaste de ${t} y háganlo juntos 3 veces.`,
-  ],
   general: (t) => [
     `Haz un dibujo de ${t} y escribe debajo 2 oraciones sobre lo que dibujaste.`,
     `Busca en tu casa o tu barrio un ejemplo de ${t}. Dibújalo y escribe qué es.`,
   ],
 }
-
-const CALENTAR = 'Calienta 5 minutos: mueve brazos, cintura y piernas, y trota en tu lugar.'
 
 export function tareaDeLaSemana(
   clase,
@@ -221,7 +216,9 @@ export function tareaDeLaSemana(
   const aprender =
     String(clase?.descripcion ?? '').trim() ||
     (guia ? `${guia.titulo}. ${guia.reto}` : '') ||
-    `Qué es «${tema}», para qué sirve y cómo se usa en la vida diaria.`
+    (familiaDeArea(area) === 'fisica'
+      ? `Practicar «${tema}» en casa: moverte, divertirte y mejorar cada semana.`
+      : `Qué es «${tema}», para qué sirve y cómo se usa en la vida diaria.`)
   // Un título largo dentro de cada consigna la vuelve un párrafo.
   const t = tema.length > 45 ? 'el tema de esta semana' : `«${tema}»`
   const p = esPequeno(nivel, grado)
@@ -238,7 +235,12 @@ export function tareaDeLaSemana(
   // La página del cuadernillo sólo si se hace SIN el grupo: «Informe del
   // torneo» o «¿Cómo salió mi equipo?» no los puede llenar quien no estuvo.
   const paginaEnCasa = paginaSirveEnCasa(guia)
-  if (guia) {
+  if (familia === 'fisica') {
+    // La práctica de casa de su deporte o juego (efEnCasa.js): con una sola
+    // fórmula salía «Practica «El enroque» con un globo».
+    const casa = practicaEnCasa({ tema, familia: guia?.familia, titulo: guia?.titulo, pequeno: p })
+    const titulo = guia?.titulo ?? tema
+    const nombre = titulo.length > 45 ? 'lo de esta semana' : `«${titulo}»`
     if (paginaEnCasa) {
       aprendo.push(
         `Completa la página «${guia.pagina.titulo}» del cuadernillo (está al final de estas hojas).`,
@@ -246,67 +248,71 @@ export function tareaDeLaSemana(
       foto.push(`la página «${guia.pagina.titulo}»`)
     } else {
       aprendo.push(
-        `En tu cuaderno, dibuja cómo se hace «${guia.titulo}» y escribe 2 consejos para hacerlo bien.`,
+        p
+          ? `Dibújate practicando ${nombre}.`
+          : `En tu cuaderno, dibuja cómo se hace ${nombre} y escribe 2 consejos.`,
       )
-      foto.push('tu dibujo con los consejos')
+      if (!reducida)
+        aprendo.push(
+          p
+            ? 'Cuéntale a alguien de tu casa qué dibujaste y cómo se hace.'
+            : 'Escribe 2 cuidados para practicar sin lastimarte.',
+        )
+      foto.push('tu dibujo')
     }
-    const meta = guia.evaluacion?.hacer1
-    if (salud) {
+    if (salud && !casa.quieto) {
       practico.push(
-        `Sin esfuerzo físico: mira cómo se hace «${guia.titulo}» en un video o pide que te lo muestren.`,
-        'Explícalo con tus palabras a alguien de tu casa.',
+        `Sin esfuerzo físico: mira cómo se hace ${nombre} en un video o pide que te lo muestren.`,
+        'Cuéntale a alguien de tu casa cómo se hace, paso a paso.',
       )
     } else {
-      // Los textos de la guía son para la cancha («al sonar el silbato»): aquí,
-      // lo que hay en una casa y la meta de la guía, contada.
-      practico.push(
-        CALENTAR,
-        `Practica «${guia.titulo}» con un globo, una pelota de papel o de trapo, o contra una pared.`,
-      )
-      if (meta?.medicion === 'conteo' && meta.meta)
-        practico.push(
-          `Haz ${meta.meta} intentos y anota cuántos te salieron bien: ___ de ${meta.meta}.`,
-        )
-      else if (meta?.que) practico.push(`Fíjate en esto: ${meta.que.toLowerCase()}.`)
-      foto.push('una foto o un video corto de tu práctica')
+      if (!casa.quieto) practico.push(CALENTAR)
+      practico.push(...(reducida ? casa.pasos.slice(0, 1) : casa.pasos), casa.anotar)
+      foto.push(casa.quieto ? 'una foto de lo que anotaste' : 'un video corto de tu práctica')
     }
-  } else {
-    aprendo.push(
-      toca([
-        `Lee «Lo que vas a aprender» con alguien de tu casa. ${
-          p ? 'Dibuja lo que entendiste.' : 'En tu cuaderno, escribe 3 cosas que aprendiste.'
-        }`,
-        p
-          ? `Pide a alguien de tu casa que te cuente sobre ${t}. Dibuja lo que te contó.`
-          : 'En tu cuaderno, completa: «Aprendí que ______. Un ejemplo es ______.»',
-      ]),
+    reflexiono.push(
+      p
+        ? 'Cuéntale a alguien de tu casa cómo te sentiste al practicar.'
+        : 'Completa: «Al practicar me sentí ______ porque ______.»',
     )
     if (!reducida)
-      aprendo.push(
-        p
-          ? `Dile a alguien de tu casa 2 cosas que aprendiste de ${t}.`
-          : toca(
-              [
-                `Escribe 2 preguntas sobre ${t} y respóndelas con ayuda de tu familia.`,
-                `Escribe con tus palabras qué es ${t}, en 3 oraciones.`,
-              ],
-              1,
-            ),
+      reflexiono.push(
+        toca([
+          'Practica con alguien de tu casa y pídele que firme aquí: ____________',
+          // La carita ya está al pie de la tarjeta: aquí, en palabras.
+          p
+            ? 'Dile a alguien de tu casa qué te salió mejor.'
+            : 'Escribe qué te salió mejor y qué quieres mejorar.',
+        ]),
       )
-    if (salud) {
-      // En Educación Física, nada que pida moverse; lo demás ya se hace quieto.
-      practico.push(
-        familia === 'fisica'
-          ? `Sin esfuerzo físico: dibuja cómo se hace ${t} y escribe 2 consejos para hacerlo bien.`
-          : toca(PRACTICA[familia](t, p)),
-      )
-    } else {
-      if (familia === 'fisica') practico.push(CALENTAR)
-      practico.push(toca(PRACTICA[familia](t, p)))
-    }
-    foto.push(p ? 'tus dibujos de esta semana' : 'las hojas de tu cuaderno de esta semana')
-    if (familia === 'fisica' && !salud) foto.push('un video corto de tu práctica')
+    return { tema, aprender, aprendo, practico, reflexiono, foto, conCuadernillo: paginaEnCasa }
   }
+
+  aprendo.push(
+    toca([
+      `Lee «Lo que vas a aprender» con alguien de tu casa. ${
+        p ? 'Dibuja lo que entendiste.' : 'En tu cuaderno, escribe 3 cosas que aprendiste.'
+      }`,
+      p
+        ? `Pide a alguien de tu casa que te cuente sobre ${t}. Dibuja lo que te contó.`
+        : 'En tu cuaderno, completa: «Aprendí que ______. Un ejemplo es ______.»',
+    ]),
+  )
+  if (!reducida)
+    aprendo.push(
+      p
+        ? `Dile a alguien de tu casa 2 cosas que aprendiste de ${t}.`
+        : toca(
+            [
+              `Escribe 2 preguntas sobre ${t} y respóndelas con ayuda de tu familia.`,
+              `Escribe con tus palabras qué es ${t}, en 3 oraciones.`,
+            ],
+            1,
+          ),
+    )
+  // Fuera de Educación Física todo se hace quieto: sirve igual a quien está enfermo.
+  practico.push(toca(PRACTICA[familia](t, p)))
+  foto.push(p ? 'tus dibujos de esta semana' : 'las hojas de tu cuaderno de esta semana')
 
   reflexiono.push(
     p
