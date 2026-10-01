@@ -1,4 +1,4 @@
-import { ponerMarca } from './asistenciaCuaderno.js'
+import { claveEstudiante, ponerMarca } from './asistenciaCuaderno.js'
 import { ponerNota, tareaId } from './notasDeClase.js'
 import { CALENTAR, practicaEnCasa } from './efEnCasa.js'
 
@@ -386,4 +386,32 @@ export function quitarLicenciasDesde(marcas, { cursoId, clave, fechas = [], ause
       salida = ponerMarca(salida, { cursoId, fecha, clave, marca: '' })
   }
   return salida
+}
+
+/**
+ * Todos los que tienen permiso, de todos los cursos (pedido del usuario,
+ * 01-10-2026: «visualizar una lista de los que están con ese permiso»). Por
+ * curso había que ir abriendo uno por uno para saber quién faltaba.
+ * Primero los que están fuera ahora, después los que ya debían volver (para
+ * marcar «Volvió») y al final los que se van más adelante.
+ */
+export function listaDeAusentes({ cursos = [], ausencias = {}, hoy }) {
+  const orden = { ahora: 0, vencida: 1, proxima: 2 }
+  return cursos
+    .flatMap((curso) =>
+      (curso.students ?? [])
+        .map((s) => ({ s, curso, clave: claveEstudiante(s, curso) }))
+        .filter(({ clave }) => ausencias?.[curso.id]?.[clave])
+        .map((x) => {
+          const a = ausencias[x.curso.id][x.clave]
+          const estado = hoy < a.desde ? 'proxima' : a.hasta && hoy > a.hasta ? 'vencida' : 'ahora'
+          return { ...x, a, estado }
+        }),
+    )
+    .sort(
+      (x, y) =>
+        orden[x.estado] - orden[y.estado] ||
+        String(x.a.hasta).localeCompare(String(y.a.hasta)) ||
+        x.s.name.localeCompare(y.s.name),
+    )
 }
