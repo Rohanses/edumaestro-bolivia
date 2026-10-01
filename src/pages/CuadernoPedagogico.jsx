@@ -1204,6 +1204,9 @@ function CuadernoEditor({ userId }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  // El error que se arregla en «Mis clases»: lleva un botón para ir. Se guarda
+  // el texto, no un sí/no, para que otro error no herede el botón.
+  const [errorMisClases, setErrorMisClases] = useState("");
   // Cómo se carga la lista: la nómina del SIE en PDF o pegada a mano.
   const [modoLista, setModoLista] = useState("pdf");
   const [pegado, setPegado] = useState({ nivel: "Secundaria", grado: "", paralelo: "", turno: "Mañana", texto: "" });
@@ -2041,11 +2044,21 @@ function CuadernoEditor({ userId }) {
       setError("Marca al menos un curso.");
       return false;
     }
-    const withoutDates = selectedGroups.some((group) =>
-      periodosCuaderno.some((period) => !(calendarMap[group.id]?.[period.id]?.length > 0)),
-    );
-    if (withoutDates) {
-      setError("Hay cursos o periodos sin clases. Elige qué días das clase y revisa las fechas de cada periodo (paso 2).");
+    // Qué curso y qué trimestre, y por qué (pedido del usuario, 01-10-2026: «no
+    // me deja descargar» desde el celular). El aviso genérico «hay cursos o
+    // periodos sin clases» salía debajo de los botones, fuera de la pantalla,
+    // y no decía qué arreglar: parecía que la descarga no andaba.
+    const faltan = selectedGroups.flatMap((group) => {
+      const sinDias = !(diasPorCurso[group.id]?.length > 0);
+      const periodos = periodosCuaderno.filter((period) => !(calendarMap[group.id]?.[period.id]?.length > 0));
+      if (!periodos.length) return [];
+      return [sinDias ? `${group.label} (sin días de clase marcados)` : `${group.label} (${periodos.map((p) => p.label).join(", ")} sin fechas)`];
+    });
+    if (faltan.length) {
+      const texto = `Para descargar, marca qué días das clase en «Mis clases». Falta: ${faltan.slice(0, 4).join(" · ")}${faltan.length > 4 ? ` y ${faltan.length - 4} más` : ""}.`;
+      setError(texto);
+      setErrorMisClases(texto);
+      toast(texto, "error");
       return false;
     }
     setError("");
@@ -2228,6 +2241,16 @@ function CuadernoEditor({ userId }) {
   async function exportar(formato) {
     if (!validateBeforeExport()) return;
     if (!(await asegurarPago())) return;
+    // Sin esto, un error al armar el archivo no avisaba nada: el botón
+    // simplemente no descargaba.
+    try {
+      exportarArchivo(formato);
+    } catch (e) {
+      toast(`No se pudo crear el ${formato === "excel" ? "Excel" : "PDF"}: ${e.message}`, "error");
+    }
+  }
+
+  function exportarArchivo(formato) {
     const planesExport = planesParaExportar();
     // El Excel con lo de las clases (notas, tareas, trabajos de meses
     // confirmados) junto con lo del papel, igual que el PDF (casillasExport.js).
@@ -3842,7 +3865,14 @@ function CuadernoEditor({ userId }) {
               </p>
             ) : null}
             {error ? (
-              <p role="alert" className="mt-3 text-sm font-medium text-danger">{error}</p>
+              <div role="alert" className="mt-3 rounded-lg border border-danger/40 bg-danger/5 px-3 py-2 text-sm font-medium text-danger">
+                {error}
+                {error === errorMisClases ? (
+                  <button type="button" onClick={() => irAlPaso(2)} className="mt-2 block rounded-lg bg-danger px-3 py-2 text-sm font-semibold text-white">
+                    Ir a «Mis clases» →
+                  </button>
+                ) : null}
+              </div>
             ) : null}
             <p className="mt-3 text-xs text-slate-500">
               {ilimitado
