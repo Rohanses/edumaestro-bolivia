@@ -1,6 +1,5 @@
 import { ponerMarca } from './asistenciaCuaderno.js'
 import { ponerNota, tareaId } from './notasDeClase.js'
-import { actividadesDeTema } from './actividadesEvaluativas.js'
 
 /**
  * Estudiantes que faltan por semanas: de viaje, en el hospital, con reposo.
@@ -108,26 +107,110 @@ export function resumenEntregas({ notasCurso, clave, clases = [] }) {
 }
 
 /**
- * La tarea de UNA semana, para hacerla en casa (pedido del usuario, 30-09-2026:
- * «que se mejoren las tareas»). Antes eran tres renglones genéricos —«lee o
- * pide que te expliquen el tema»— y la misma consigna de la clase aunque
- * hiciera falta cancha y compañeros.
+ * La tarea de UNA semana, para hacerla en casa (pedidos del usuario, 30-09-2026:
+ * «que se mejoren las tareas» y luego «consignas más sencillas de hacer y
+ * claras»). Las del banco de actividades eran preguntas de examen —«Menciona 4
+ * elementos o características de…», «Propón una acción concreta…»— y un niño
+ * solo en casa no sabe por dónde empezar.
+ *
+ * Cada consigna es UNA acción: empieza con el verbo, dice cuánto («3 cosas»,
+ * «5 oraciones») y dónde («en tu cuaderno»), y cuando hay que escribir trae la
+ * frase empezada para completar. A los más pequeños (Inicial y Primaria 1°-3°)
+ * se les pide dibujar y contar más que escribir.
  *
  *   · Lo que va a aprender: la descripción del tema en el PDC (el vocabulario
  *     de la norma), para que la familia sepa de qué se trata.
  *   · APRENDO (Saber), PRACTICO (Hacer) y REFLEXIONO (Ser): lo mismo que se
  *     anota después al recibir las fotos, así la foto se califica sola.
  *   · Educación Física con guía de clase: la página del cuadernillo va al final
- *     del PDF y la práctica es la versión «si llueve» de la guía, pensada para
- *     hacerla sin cancha. Sin guía: el banco de actividades del área, eligiendo
- *     las que se hacen en casa («con datos de tu tienda o tu casa»).
+ *     del PDF y la práctica usa la meta de la guía con lo que hay en una casa.
  *   · Salud: nada de esfuerzo físico, y con carga reducida, lo esencial.
- *
- * No inventa el contenido: sale del PDC, la guía y el banco de actividades.
  */
 /** ¿La página del cuadernillo de esta guía se puede hacer sin el grupo? */
 export const paginaSirveEnCasa = (guia) =>
   Boolean(guia?.pagina) && !/torneo|mi equipo|partido/i.test(JSON.stringify(guia.pagina))
+
+/** El área, en la familia de consignas que le queda. */
+function familiaDeArea(area) {
+  const a = String(area ?? '')
+  if (/educaci[oó]n f[ií]sica|deport/i.test(a)) return 'fisica'
+  if (/matem/i.test(a)) return 'matematica'
+  if (/extranjera|ingl[eé]s/i.test(a)) return 'idioma'
+  if (/comunicaci|lenguaje|lengua|literatura/i.test(a)) return 'lengua'
+  if (/naturales|biolog|qu[ií]mica|f[ií]sica|geograf|vida tierra/i.test(a)) return 'naturales'
+  if (/m[uú]sic/i.test(a)) return 'musica'
+  if (/arte|pl[aá]stic|visual/i.test(a)) return 'artes'
+  if (/t[eé]cnic|tecnol/i.test(a)) return 'tecnica'
+  if (/social|historia|cosmovisi|valores|espiritual|religi|filosof/i.test(a)) return 'sociales'
+  return 'general'
+}
+
+const esPequeno = (nivel, grado) =>
+  /inicial/i.test(String(nivel ?? '')) ||
+  (/primaria/i.test(String(nivel ?? '')) && Number(String(grado ?? '').match(/\d/)?.[0]) <= 3)
+
+/**
+ * PRACTICO por área: algo que se hace en casa y deja algo que fotografiar.
+ * `t` es el tema ya entre comillas; `p`, si es de los pequeños.
+ */
+const PRACTICA = {
+  matematica: (t, p) =>
+    p
+      ? [
+          `Con piedritas, porotos o tapas, arma 5 ejemplos de ${t}. Dibújalos en tu cuaderno.`,
+          'Busca en tu casa cosas para contar o medir. Dibuja 3 y escribe su número.',
+        ]
+      : [
+          `Inventa 3 ejercicios de ${t} y resuélvelos en tu cuaderno. Encierra cada respuesta.`,
+          `Escribe un problema de ${t} con precios de tu tienda o tu casa, y resuélvelo.`,
+        ],
+  lengua: (t, p) =>
+    p
+      ? [
+          `Dibuja algo de ${t} y díctale a alguien de tu casa una oración para escribir debajo.`,
+          'Lee en voz alta a alguien de tu casa un cuento corto y cuéntale de qué trataba.',
+        ]
+      : [
+          `Escribe 5 oraciones usando lo que aprendiste de ${t}. Subraya lo más importante.`,
+          `Escribe un texto de 5 renglones sobre ${t} y léelo en voz alta a alguien de tu casa.`,
+        ],
+  idioma: (t) => [
+    `Escribe 5 palabras o frases de ${t} en el idioma, con su dibujo al lado.`,
+    `Di en voz alta 5 frases de ${t} a alguien de tu casa y enséñale a decir una.`,
+  ],
+  naturales: (t, p) => [
+    `Haz un dibujo grande de ${t} y escribe el nombre de 3 partes.`,
+    p
+      ? `Busca en tu casa o tu patio un ejemplo de ${t}. Dibújalo y cuéntale a alguien qué es.`
+      : `Busca en tu casa o tu patio un ejemplo de ${t}. Dibújalo y escribe 2 cosas que observaste.`,
+  ],
+  sociales: (t) => [
+    `Pregunta a un familiar mayor qué sabe de ${t}. Escribe 3 cosas que te contó.`,
+    `Haz un dibujo de ${t} y escribe debajo 2 datos importantes.`,
+  ],
+  artes: (t) => [
+    `Haz un dibujo o un trabajo de ${t} con lo que tengas en casa (lápices, papel, hojas, tela).`,
+    `Haz un trabajo de ${t} y escribe debajo qué materiales usaste.`,
+  ],
+  musica: (t) => [
+    `Escucha una canción y practica ${t} con ella 3 veces.`,
+    `Muestra a alguien de tu casa lo que practicaste de ${t}. Que te grabe un video corto.`,
+  ],
+  tecnica: (t) => [
+    `Dibuja los pasos de ${t}: paso 1, paso 2 y paso 3, con una oración en cada uno.`,
+    `Busca en tu casa un objeto o una herramienta de ${t}. Dibújalo y escribe para qué sirve.`,
+  ],
+  fisica: (t) => [
+    `Practica ${t} 10 minutos en un lugar despejado de tu casa o tu patio.`,
+    `Enseña a alguien de tu casa lo que practicaste de ${t} y háganlo juntos 3 veces.`,
+  ],
+  general: (t) => [
+    `Haz un dibujo de ${t} y escribe debajo 2 oraciones sobre lo que dibujaste.`,
+    `Busca en tu casa o tu barrio un ejemplo de ${t}. Dibújalo y escribe qué es.`,
+  ],
+}
+
+const CALENTAR = 'Calienta 5 minutos: mueve brazos, cintura y piernas, y trota en tu lugar.'
 
 export function tareaDeLaSemana(
   clase,
@@ -139,17 +222,13 @@ export function tareaDeLaSemana(
     String(clase?.descripcion ?? '').trim() ||
     (guia ? `${guia.titulo}. ${guia.reto}` : '') ||
     `Qué es «${tema}», para qué sirve y cómo se usa en la vida diaria.`
-
-  const banco = actividadesDeTema(tema, { area, nivel, grado }).filter(
-    (a) => a.tipo !== 'Criterio del PDC',
-  )
+  // Un título largo dentro de cada consigna la vuelve un párrafo.
+  const t = tema.length > 45 ? 'el tema de esta semana' : `«${tema}»`
+  const p = esPequeno(nivel, grado)
+  const familia = familiaDeArea(area)
   // Cada semana, otras actividades: con el mismo orden todas las semanas la
   // tarea se volvía «lo mismo con otro tema».
-  const rotar = (lista) => lista.map((_, k) => lista[(k + indice) % lista.length])
-  const de = (dim, tipos) =>
-    rotar(tipos)
-      .map((t) => banco.find((a) => a.dimension === dim && a.tipo === t))
-      .find(Boolean) ?? banco.find((a) => a.dimension === dim)
+  const toca = (lista, k = 0) => lista[(indice + k) % lista.length]
 
   const aprendo = []
   const practico = []
@@ -164,60 +243,84 @@ export function tareaDeLaSemana(
       aprendo.push(
         `Completa la página «${guia.pagina.titulo}» del cuadernillo (está al final de estas hojas).`,
       )
-      foto.push(`la página «${guia.pagina.titulo}» completa`)
+      foto.push(`la página «${guia.pagina.titulo}»`)
     } else {
-      const a = de('Saber', ['Pregunta abierta', 'Respuesta corta'])
-      if (a) aprendo.push(a.enunciado)
-      foto.push('la hoja o el cuaderno con lo que escribiste')
+      aprendo.push(
+        `En tu cuaderno, dibuja cómo se hace «${guia.titulo}» y escribe 2 consejos para hacerlo bien.`,
+      )
+      foto.push('tu dibujo con los consejos')
     }
-    // La práctica, con la meta de la guía y lo que hay en una casa. Los textos
-    // de la guía son para la cancha («al sonar el silbato», «los capitanes…»).
     const meta = guia.evaluacion?.hacer1
     if (salud) {
       practico.push(
-        `Sin esfuerzo físico: pide que te muestren cómo se hace «${guia.titulo}» (en un video o un dibujo) y explícalo con tus palabras o con un dibujo.`,
+        `Sin esfuerzo físico: mira cómo se hace «${guia.titulo}» en un video o pide que te lo muestren.`,
+        'Explícalo con tus palabras a alguien de tu casa.',
       )
-      foto.push('tu explicación o tu dibujo')
     } else {
+      // Los textos de la guía son para la cancha («al sonar el silbato»): aquí,
+      // lo que hay en una casa y la meta de la guía, contada.
       practico.push(
-        'Calienta 5 minutos: mueve cuello, hombros, brazos, cintura, rodillas y tobillos, y trota 1 minuto en tu lugar.',
+        CALENTAR,
+        `Practica «${guia.titulo}» con un globo, una pelota de papel o de trapo, o contra una pared.`,
       )
-      practico.push(
-        `Practica «${guia.titulo}» con lo que tengas en casa (un globo, una pelota de papel o de trapo, una pared o un blanco en el suelo)${
-          meta?.medicion === 'conteo' && meta.meta
-            ? `: intenta ${meta.meta} veces y anota cuántas lograste: ___ de ${meta.meta}.`
-            : meta?.que
-              ? `. Fíjate en esto: ${meta.que.toLowerCase()}.`
-              : '.'
-        }`,
-      )
+      if (meta?.medicion === 'conteo' && meta.meta)
+        practico.push(
+          `Haz ${meta.meta} intentos y anota cuántos te salieron bien: ___ de ${meta.meta}.`,
+        )
+      else if (meta?.que) practico.push(`Fíjate en esto: ${meta.que.toLowerCase()}.`)
       foto.push('una foto o un video corto de tu práctica')
     }
   } else {
-    const saber = ['Pregunta abierta', 'Respuesta corta', 'Procedimiento', 'Error frecuente']
-    const a1 = de('Saber', saber)
-    if (a1) aprendo.push(a1.enunciado)
-    if (!reducida) {
-      const a2 = rotar(saber)
-        .map((t) => banco.find((a) => a.dimension === 'Saber' && a.tipo === t))
-        .find((a) => a && a !== a1)
-      if (a2) aprendo.push(a2.enunciado)
+    aprendo.push(
+      toca([
+        `Lee «Lo que vas a aprender» con alguien de tu casa. ${
+          p ? 'Dibuja lo que entendiste.' : 'En tu cuaderno, escribe 3 cosas que aprendiste.'
+        }`,
+        p
+          ? `Pide a alguien de tu casa que te cuente sobre ${t}. Dibuja lo que te contó.`
+          : 'En tu cuaderno, completa: «Aprendí que ______. Un ejemplo es ______.»',
+      ]),
+    )
+    if (!reducida)
+      aprendo.push(
+        p
+          ? `Dile a alguien de tu casa 2 cosas que aprendiste de ${t}.`
+          : toca(
+              [
+                `Escribe 2 preguntas sobre ${t} y respóndelas con ayuda de tu familia.`,
+                `Escribe con tus palabras qué es ${t}, en 3 oraciones.`,
+              ],
+              1,
+            ),
+      )
+    if (salud) {
+      // En Educación Física, nada que pida moverse; lo demás ya se hace quieto.
+      practico.push(
+        familia === 'fisica'
+          ? `Sin esfuerzo físico: dibuja cómo se hace ${t} y escribe 2 consejos para hacerlo bien.`
+          : toca(PRACTICA[familia](t, p)),
+      )
+    } else {
+      if (familia === 'fisica') practico.push(CALENTAR)
+      practico.push(toca(PRACTICA[familia](t, p)))
     }
-    const h = de('Hacer', ['Problema del contexto', 'Aplicación', 'Resolución'])
-    if (h)
-      practico.push(salud ? `${h.enunciado} Hazlo con calma, sin esfuerzo físico.` : h.enunciado)
-    foto.push('la hoja o el cuaderno con lo que escribiste', 'lo que hiciste o practicaste')
+    foto.push(p ? 'tus dibujos de esta semana' : 'las hojas de tu cuaderno de esta semana')
+    if (familia === 'fisica' && !salud) foto.push('un video corto de tu práctica')
   }
 
-  const r = de('Decidir', ['Utilidad', 'Compromiso'])
-  reflexiono.push(r?.enunciado ?? `Cuenta en qué te sirve lo que aprendiste de «${tema}».`)
   reflexiono.push(
-    rotar([
-      'Cuéntale a alguien de tu casa lo que aprendiste esta semana.',
-      'Escribe una pregunta que le harías a tu maestro(a) sobre este tema.',
-      'Escribe qué fue lo más fácil y lo más difícil de esta semana.',
-    ])[0],
+    p
+      ? 'Dile a alguien de tu casa para qué te sirve lo que aprendiste.'
+      : 'Completa: «Esto me sirve para ______.»',
   )
+  if (!reducida)
+    reflexiono.push(
+      toca([
+        'Cuéntale a alguien de tu casa lo que aprendiste y pídele que firme aquí: ____________',
+        'Escribe qué fue lo más fácil y qué fue lo más difícil de esta semana.',
+        'Escribe una pregunta que quieras hacerle a tu maestro(a).',
+      ]),
+    )
 
   return {
     tema,

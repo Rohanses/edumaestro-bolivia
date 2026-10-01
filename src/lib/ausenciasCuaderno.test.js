@@ -191,7 +191,7 @@ describe('la tarea de cada semana', () => {
   const opciones = { area: 'Matemática', nivel: 'Primaria', grado: '5' }
   const clase = { tema: 'Fracciones', descripcion: 'Fracciones equivalentes en la vida cotidiana.' }
 
-  it('dice qué va a aprender y trae Aprendo, Practico y Reflexiono del banco del área', () => {
+  it('dice qué va a aprender y trae Aprendo, Practico y Reflexiono', () => {
     const t = tareaDeLaSemana(clase, opciones)
     expect(t.aprender).toBe('Fracciones equivalentes en la vida cotidiana.')
     expect(t.aprendo.length).toBe(2)
@@ -204,6 +204,45 @@ describe('la tarea de cada semana', () => {
     const a = tareaDeLaSemana(clase, { ...opciones, indice: 0 })
     const b = tareaDeLaSemana(clase, { ...opciones, indice: 1 })
     expect(a.aprendo[0]).not.toBe(b.aprendo[0])
+  })
+
+  it('las consignas son sencillas: una acción corta, que dice cuánto, sin preguntas de examen', () => {
+    const areas = [
+      ['Matemática', 'Primaria', '2'],
+      ['Matemática', 'Secundaria', '3'],
+      ['Comunicación y Lenguajes', 'Primaria', '5'],
+      ['Ciencias Naturales', 'Primaria', '4'],
+      ['Ciencias Sociales', 'Secundaria', '1'],
+      ['Educación Musical', 'Secundaria', '2'],
+      ['Educación Física y Deportes', 'Primaria', '6'],
+      ['Técnica Tecnológica', 'Secundaria', '4'],
+    ]
+    for (const [area, nivel, grado] of areas)
+      for (const indice of [0, 1, 2])
+        for (const salud of [false, true]) {
+          const t = tareaDeLaSemana(clase, { area, nivel, grado, indice, salud })
+          for (const c of [...t.aprendo, ...t.practico, ...t.reflexiono]) {
+            expect(c.length).toBeLessThanOrEqual(110)
+            expect(c).not.toMatch(/elementos o características|fundamenta|acción concreta/i)
+          }
+        }
+  })
+
+  it('a los pequeños se les pide dibujar y contar, no redactar', () => {
+    const t = tareaDeLaSemana(clase, { area: 'Matemática', nivel: 'Primaria', grado: '2°' })
+    expect([...t.aprendo, ...t.practico].join(' ')).toMatch(/Dibuja|Dibújalos/)
+    expect(t.aprendo.join(' ')).not.toMatch(/Escribe con tus palabras/)
+  })
+
+  it('Matemática práctica ejercicios y Lenguaje escribe: cada área, lo suyo', () => {
+    const mate = tareaDeLaSemana(clase, { area: 'Matemática', nivel: 'Primaria', grado: '5' })
+    expect(mate.practico[0]).toMatch(/ejercicios|problema/)
+    const leng = tareaDeLaSemana(clase, {
+      area: 'Comunicación y Lenguajes',
+      nivel: 'Primaria',
+      grado: '5',
+    })
+    expect(leng.practico[0]).toMatch(/oraciones|renglones/)
   })
 
   it('con carga reducida, lo esencial; por salud, sin esfuerzo físico', () => {
@@ -236,7 +275,7 @@ describe('Educación Física en casa', () => {
       pagina: { titulo: 'Así se saca', bloques: [] },
     }
     const t = tareaDeLaSemana({ tema: 'Voleibol', guia }, { area: 'Educación Física' })
-    expect(t.practico.join(' ')).toMatch(/intenta 10 veces/)
+    expect(t.practico.join(' ')).toMatch(/Haz 10 intentos/)
     expect(t.practico.join(' ')).not.toMatch(/silbato/)
     const torneo = {
       ...guia,
