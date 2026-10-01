@@ -347,9 +347,12 @@ export function crearTareasPdf({
       doc.setTextColor(...COLOR.texto)
       doc.text('Mira el dibujo:', M + anchoDibujo + 10, y + 4)
       doc.setFont('helvetica', 'normal')
+      // En el mapa los nombres no están: se escriben. En los demás se ven, y
+      // basta con encontrarlos.
+      const sinNombres = dibujo === 'mapaBolivia'
       doc.text(
         doc.splitTextToSize(
-          `marca con una X y escribe dónde está: ${puntos.join(', ')}.`,
+          `${sinNombres ? 'escribe en su lugar el nombre de' : 'encierra en un círculo'}: ${puntos.join(', ')}.`,
           util - anchoDibujo - 12,
         ),
         M + anchoDibujo + 10,
@@ -357,7 +360,12 @@ export function crearTareasPdf({
       )
       // La clave de sol sobresale por debajo del pentagrama: más aire.
       y += Math.max(altoDibujo, 14) + (dibujo === 'pentagrama' ? 13 : 8)
-      if (puntos.length) aprendo.push('Completa el dibujo de arriba: marca y nombra cada parte.')
+      if (puntos.length)
+        aprendo.push(
+          sinNombres
+            ? 'En el mapa de arriba, escribe cada nombre en su lugar.'
+            : 'En el dibujo de arriba, encierra cada parte de la lista.',
+        )
     }
     seccion('APRENDO', aprendo, (x, yy) => iconoLibro(doc, x, yy))
     seccion('PRACTICO', t.practico, (x, yy) => iconoPractico(doc, x, yy, esFisica))
