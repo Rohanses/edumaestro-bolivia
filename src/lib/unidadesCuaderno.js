@@ -36,6 +36,8 @@ export const CAMPOS_UNIDAD = [
   'trabajos',
   // Proyectos de demostración de fin de trimestre (02-10-2026).
   'proyectos',
+  // La evaluación de logros de cada trimestre (02-10-2026).
+  'logros',
   'listaPagada',
 ]
 
