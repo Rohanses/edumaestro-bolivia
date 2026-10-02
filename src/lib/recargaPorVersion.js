@@ -39,3 +39,27 @@ export function recargarUnaVez({
   ;(recargar ?? (() => globalThis.location.reload()))()
   return true
 }
+
+/**
+ * Para los botones de descarga: si falló porque la pantalla es de una versión
+ * que ya no está en el servidor, avisa y actualiza la app en vez de mostrar el
+ * error. Devuelve true si se ocupó.
+ *
+ * POR QUÉ. En el cuaderno la app no se actualiza sola (hay trabajo abierto) y
+ * cada despliegue borra los archivos viejos: el maestro con el cuaderno
+ * abierto desde antes no podía bajar los cuadernillos ni las credenciales,
+ * que cargan aparte la librería de QR, mientras el cuaderno en PDF sí salía
+ * (02-10-2026, «en el celular no, en la computadora sí»).
+ */
+export function siEsVersionVieja(error, { avisar } = {}) {
+  if (!esErrorDeVersion(error)) return false
+  avisar?.(
+    'Hay una versión nueva de la app y se está actualizando. Cuando cargue, vuelve a tocar el botón.',
+  )
+  setTimeout(() => {
+    // Si ya se recargó hace poco y sigue fallando, lo guardado está viejo: se
+    // limpia y se baja de nuevo (los datos del maestro no se tocan).
+    if (!recargarUnaVez()) import('./versionNueva.js').then((m) => m.recargarDesdeCero())
+  }, 1800)
+  return true
+}

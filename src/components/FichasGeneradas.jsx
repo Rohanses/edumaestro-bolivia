@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
 import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
 import Button from './ui/Button.jsx'
@@ -59,6 +60,7 @@ export default function FichasGeneradas() {
       toast('⬇️ Descargando tu ficha en PDF', 'info')
     } catch (e) {
       // El mismo error silencioso que tuvo la descarga de CEA: aquí se ve.
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
       toast(`No se pudo generar la ficha: ${e.message}`, 'error')
       track('ficha_error', { ficha: ficha.clave, mensaje: String(e?.message ?? e).slice(0, 120) })
     } finally {
@@ -95,9 +97,7 @@ export default function FichasGeneradas() {
                     label={f.opciones.etiqueta}
                     name={`op-${f.clave}`}
                     value={opciones[f.clave] ?? f.opciones.valores[0]}
-                    onChange={(e) =>
-                      setOpciones((o) => ({ ...o, [f.clave]: e.target.value }))
-                    }
+                    onChange={(e) => setOpciones((o) => ({ ...o, [f.clave]: e.target.value }))}
                     className="w-40"
                   >
                     {f.opciones.valores.map((v) => (

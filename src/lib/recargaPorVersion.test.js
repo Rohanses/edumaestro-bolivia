@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { esErrorDeVersion, recargarUnaVez } from './recargaPorVersion.js'
+import { esErrorDeVersion, recargarUnaVez, siEsVersionVieja } from './recargaPorVersion.js'
 
 const almacen = () => {
   const datos = {}
@@ -30,5 +30,21 @@ describe('la pantalla de una versión que ya no está en el servidor', () => {
     // Pasado el minuto, otro despliegue puede volver a necesitarlo.
     expect(recargarUnaVez({ ahora: 1_070_000, almacen: a, recargar })).toBe(true)
     expect(recargar).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('las descargas con la app vieja abierta', () => {
+  // 02-10-2026: en el celular, con el cuaderno abierto desde antes de publicar,
+  // los cuadernillos y las credenciales (cargan aparte la librería de QR) fallaban.
+  it('avisa que se actualiza en vez de mostrar el error; los demás errores siguen igual', () => {
+    vi.useFakeTimers()
+    const avisar = vi.fn()
+    expect(
+      siEsVersionVieja(new TypeError('Failed to fetch dynamically imported module: x'), { avisar }),
+    ).toBe(true)
+    expect(avisar.mock.calls[0][0]).toMatch(/versión nueva/)
+    expect(siEsVersionVieja(new Error('Sin créditos'), { avisar })).toBe(false)
+    expect(avisar).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
   })
 })

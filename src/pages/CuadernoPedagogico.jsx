@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { siEsVersionVieja } from "../lib/recargaPorVersion.js";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import * as XLSX from "xlsx-js-style";
@@ -2297,6 +2298,7 @@ function CuadernoEditor({ userId }) {
     try {
       exportarArchivo(formato);
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el ${formato === "excel" ? "Excel" : "PDF"}: ${e.message}`, "error");
     }
   }
@@ -2404,6 +2406,7 @@ function CuadernoEditor({ userId }) {
       doc.save(nombreCuaderno("credenciales", { config, grupos: selectedGroups }));
       track("cuaderno_credenciales", { cursos: selectedGroups.length, estudiantes: totalEstudiantes });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudieron crear las credenciales: ${e.message}`, "error");
     } finally {
       setCobrando(false);
@@ -2476,6 +2479,7 @@ function CuadernoEditor({ userId }) {
       doc.save(nombreCuaderno("estudiantes-con-necesidades", { config, grupos: data?.groups ?? [] }));
       track("nee_lista_descargada", { estudiantes: totalNee });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear la lista: ${e.message}`, "error");
     }
   }
@@ -2506,6 +2510,7 @@ function CuadernoEditor({ userId }) {
       doc.save(nombreCuaderno(`informes-adaptacion-${periodo.id}`, { config, grupos: listaNee.map((x) => x.curso) }));
       track("nee_informe_descargado", { estudiantes: hojas });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el informe: ${e.message}`, "error");
     }
   }
@@ -2526,6 +2531,7 @@ function CuadernoEditor({ userId }) {
       doc.save(`${nombreCuaderno("registro-detallado", { config, grupos: [group] }).replace(/\.pdf$/, "")}-al-${aISO(new Date())}.pdf`);
       track("registro_detallado_descargado", { estudiantes: group.students.length });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el registro detallado: ${e.message}`, "error");
     }
   }
@@ -2571,6 +2577,7 @@ function CuadernoEditor({ userId }) {
       });
       toast("⬇️ Descargando el PDC en Word", "info");
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo descargar el PDC: ${e.message}`, "error");
     } finally {
       setDescargandoPdc(null);
@@ -2638,6 +2645,7 @@ function CuadernoEditor({ userId }) {
       doc.save(`demostracion-${slug(proyecto.nombre || "proyecto")}-${proyecto.fecha}.pdf`);
       track("demostracion_descargada", { estilo: proyecto.estilo, cursos: cursos.length, minutos: proyecto.minutos });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el plan: ${e.message}`, "error");
     }
   }
@@ -2723,6 +2731,7 @@ function CuadernoEditor({ userId }) {
         huella: huellaDe([1, 2, 3].map((n) => casillero(curso, periodo.id, n))),
       });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear la evaluación: ${e.message}`, "error");
     }
   }
@@ -2753,6 +2762,7 @@ function CuadernoEditor({ userId }) {
         huella: huellaDe([casillero(curso, mes.periodoId, mes.num)]),
       });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear la evaluación: ${e.message}`, "error");
     }
   }
@@ -2825,6 +2835,7 @@ function CuadernoEditor({ userId }) {
       doc.save(`${nombre}-${slug(`${curso.grade}${curso.parallel ?? ""}`)}-${clase.fecha}${temas ? `-${temas}` : ""}.pdf`);
       track("hoy_descargado", { tipo });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el PDF: ${e.message}`, "error");
     } finally {
       setCobrando(false);
@@ -2864,6 +2875,7 @@ function CuadernoEditor({ userId }) {
         huella: huellaDe([casillero(mes.curso, mes.periodoId, mes.num)]),
       });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el PDF: ${e.message}`, "error");
     } finally {
       setCobrando(false);
@@ -3030,6 +3042,7 @@ function CuadernoEditor({ userId }) {
       doc.save(nombreCuaderno(`autoevaluacion-${periodo.id}`, { config, grupos: [curso] }));
       track("autoevaluacion_fichas", { estudiantes: curso.students.length });
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudieron crear las fichas: ${e.message}`, "error");
     }
   }

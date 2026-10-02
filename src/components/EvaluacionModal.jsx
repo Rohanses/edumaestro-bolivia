@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
 import { useToast } from './ui/Toast.jsx'
@@ -147,6 +148,7 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
     } catch (e) {
       // Sin este catch el fallo se veía igual que ayer con CEA: el spinner se
       // apaga, no baja ningún archivo y nadie se entera de nada.
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
       toast(`No se pudo generar el documento: ${e.message}`, 'error')
       track('evaluacion_error', { instrumento, mensaje: String(e?.message ?? e).slice(0, 120) })
     } finally {
