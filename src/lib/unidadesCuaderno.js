@@ -34,6 +34,8 @@ export const CAMPOS_UNIDAD = [
   'nee',
   'ausencias',
   'trabajos',
+  // Proyectos de demostración de fin de trimestre (02-10-2026).
+  'proyectos',
   'listaPagada',
 ]
 

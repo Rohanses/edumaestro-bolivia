@@ -41,6 +41,8 @@ export const CAMPOS = [
   'ausencias',
   // Trabajos y presentaciones calificados a mano (30-09-2026).
   'trabajos',
+  // Proyectos de demostración de fin de trimestre (02-10-2026).
+  'proyectos',
   // Los cuadernos de las OTRAS unidades educativas del maestro (ver
   // unidadesCuaderno.js): viajan junto al activo para no perderse.
   'unidades',
