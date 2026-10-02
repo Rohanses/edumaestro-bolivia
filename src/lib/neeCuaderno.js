@@ -115,9 +115,19 @@ export function cursosDelPdc(grupos = [], { nivel, grado, paralelo } = {}) {
 /**
  * Las necesidades que el PDC debería atender: una por estudiante marcado en
  * esos cursos, SIN el nombre (el PDC se entrega a la dirección).
- * @param cursos los de `cursosDeTodasLasUnidades`: [{ curso, nee, unidad }]
+ *
+ * También los que tienen permiso largo (viaje, salud) en las fechas del PDC
+ * (pedido del usuario, 01-10-2026): su trabajo a distancia es una adaptación
+ * de «Situación temporal» —la Guía de adaptaciones 2026 la trae: continuidad a
+ * distancia, plazos y reincorporación— y antes no quedaba escrita en ningún
+ * PDC. Van con `ausencia: true`; de la ausencia sólo pasa si es de carga
+ * reducida, nunca el motivo ni las fechas.
+ *
+ * @param cursos  los de `cursosDeTodasLasUnidades`: [{ curso, nee, ausencias, unidad }]
+ * @param ventana { desde, hasta } ISO: las fechas del PDC. Sin ella no entra
+ *                ninguna ausencia (no se sabe si cae en este PDC).
  */
-export function necesidadesParaPdc({ cursos = [], claveDe, pdc }) {
+export function necesidadesParaPdc({ cursos = [], claveDe, pdc, ventana }) {
   const delPdc = new Set(
     cursosDelPdc(
       cursos.map((x) => x.curso),
@@ -139,6 +149,30 @@ export function necesidadesParaPdc({ cursos = [], claveDe, pdc }) {
           alcance: esDeAcceso(n) ? 'acceso' : 'significativa',
         })),
     )
+    .concat(
+      ventana?.desde && ventana?.hasta
+        ? cursos
+            .filter((x) => delPdc.has(x.curso))
+            .flatMap(({ curso, ausencias, unidad }) =>
+              (curso.students ?? [])
+                .map((s) => ausencias?.[claveDe(s, curso)])
+                .filter(
+                  (a) =>
+                    a?.desde && a.desde <= ventana.hasta && (a.hasta || a.desde) >= ventana.desde,
+                )
+                .map((a) => ({
+                  curso: unidad ? `${curso.label} · ${unidad}` : curso.label,
+                  tipo: 'Situación temporal',
+                  subtipo: '',
+                  tipoOtro: '',
+                  apoyo: '',
+                  alcance: 'significativa',
+                  ausencia: true,
+                  reducida: Boolean(a.reducida) || a.motivo === 'salud',
+                })),
+            )
+        : [],
+    )
 }
 
 /**
@@ -149,7 +183,12 @@ export function cursosDeTodasLasUnidades(estado) {
   const salida = []
   const sumar = (e, unidad) => {
     for (const curso of e?.data?.groups ?? [])
-      salida.push({ curso, nee: e?.nee?.[curso.id] ?? {}, unidad })
+      salida.push({
+        curso,
+        nee: e?.nee?.[curso.id] ?? {},
+        ausencias: e?.ausencias?.[curso.id] ?? {},
+        unidad,
+      })
   }
   const hayOtras = Object.keys(estado?.unidades?.otras ?? {}).length > 0
   sumar(estado, hayOtras ? String(estado?.config?.institucion ?? '').trim() : '')
@@ -173,7 +212,59 @@ export function cursosDeTodasLasUnidades(estado) {
  *
  * @returns { significativas: [...filas], general: 'texto para sumar' }
  */
+// El orden de los grupos en la RM 0001/2026 (arts. 34 a 38) y luego lo
+// temporal: la tabla sale en ese orden y no en el que se anotó cada estudiante.
+const ORDEN_NEE = [
+  'Discapacidad',
+  'Dificultad de aprendizaje',
+  'TEA',
+  'TDAH',
+  'Talento extraordinario',
+  'Vulnerabilidad',
+  'Situación temporal',
+  'Otro',
+]
+const ordenDe = (tipo) => {
+  const i = ORDEN_NEE.findIndex((t) => limpio(t) === limpio(tipo))
+  return i < 0 ? ORDEN_NEE.length : i
+}
+
+/**
+ * La fila de los que trabajan a distancia: lo que de verdad se hace con ellos
+ * en el cuaderno (tareas semanales, fotos, licencia), dicho como adaptación.
+ */
+function filaDeAusentes(ausentes, { banco, temas, vacio }) {
+  const e = elegirNecesidad(vacio(), banco, { tipo: 'Situación temporal', subtipo: '' })
+  const reducida = ausentes.some((a) => a.reducida)
+  return {
+    ...e,
+    tipo: 'Situación temporal',
+    subtipo: 'Ausencia prolongada, trabajo a distancia',
+    barrera: 'No asiste a clases por un tiempo: la ausencia física corta el contacto con la clase.',
+    adaptacion: [
+      'Continuidad a distancia: cada semana se envía a la familia la tarea del tema (Aprendo, Practico y Reflexiono) y la devuelve en fotos hasta el domingo.',
+      'Sus días de ausencia quedan con licencia: no descuentan en la asistencia del Ser.',
+      reducida
+        ? 'Para quien está en reposo: carga reducida a lo esencial y sin esfuerzo físico.'
+        : '',
+      'Al volver, plan de reincorporación sin acumular tareas atrasadas.',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    criterio:
+      'Se evalúa con las entregas semanales, por dimensión (Ser, Saber y Hacer): completa, incompleta o no entregó, con los mismos criterios del PDC.',
+    indicador: 'Entrega al menos una tarea por semana durante la ausencia.',
+    responsable: 'Maestro(a) de área, con la familia',
+    momento: '',
+    contenido: temas || e.contenido,
+    cantidad: ausentes.length,
+    origen: 'cuaderno',
+  }
+}
+
 export function adaptacionesDelCuaderno(necesidades = [], { banco = [], temas = '', vacio }) {
+  const ausentes = necesidades.filter((n) => n.ausencia)
+  necesidades = necesidades.filter((n) => !n.ausencia)
   const grupos = new Map()
   for (const n of necesidades) {
     const k = [
@@ -202,9 +293,12 @@ export function adaptacionesDelCuaderno(necesidades = [], { banco = [], temas = 
       if (temas) e.contenido = temas
       return { ...e, cantidad, origen: 'cuaderno' }
     })
+    .concat(ausentes.length ? [filaDeAusentes(ausentes, { banco, temas, vacio })] : [])
+    .sort((x, y) => ordenDe(x.tipo) - ordenDe(y.tipo))
 
   const general = todos
     .filter((g) => esDeAcceso(g.n))
+    .sort((x, y) => ordenDe(x.n.tipo) - ordenDe(y.n.tipo))
     .map(({ n, cantidad, apoyos }) => {
       const quien = `${necesidadEnDocumento(n)} (${cantidad} ${cantidad === 1 ? 'estudiante' : 'estudiantes'})`
       return apoyos.length ? `${quien}: ${apoyos.join('; ')}.` : `${quien}: apoyos de acceso.`

@@ -244,6 +244,8 @@ export default function NuevoPDC() {
     nivel: datos.nivel,
     grado: datos.grado,
     paralelo: datos.paralelo,
+    fechaInicio: datos.fecha_inicio,
+    fechaFin: datos.fecha_fin,
   })
 
   // Cuántos abren «Nuevo PDC». Sin esto no había forma de saber cuántos se

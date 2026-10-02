@@ -125,8 +125,12 @@ export default function AdaptacionesCurriculares({
   onChange,
   contenidosDelPlan = [],
   desdeCuaderno = [],
+  autoTraer = false,
 }) {
   const [banco, setBanco] = useState([])
+  // Hasta que el banco responde (o falla), no se trae nada solo: las filas
+  // saldrían sin sus barreras.
+  const [bancoListo, setBancoListo] = useState(false)
   // Qué estudiantes tienen los detalles abiertos (por índice).
   const [detallesAbiertos, setDetallesAbiertos] = useState({})
   const v = valor ?? adaptacionesVacias()
@@ -142,6 +146,9 @@ export default function AdaptacionesCurriculares({
         if (activo) setBanco(rows ?? [])
       })
       .catch((e) => console.warn('No se pudo cargar el banco de adaptaciones:', e?.message))
+      .finally(() => {
+        if (activo) setBancoListo(true)
+      })
     return () => {
       activo = false
     }
@@ -200,7 +207,7 @@ export default function AdaptacionesCurriculares({
   // recuerda que ya se trajo aunque todos fueran de sólo acceso (y no haya
   // ninguna fila significativa que lo diga).
   const yaTraidos = v.delCuaderno || significativas.some((e) => e.origen === 'cuaderno')
-  const traerDelCuaderno = () => {
+  const traerDelCuaderno = ({ solo = false } = {}) => {
     const traido = adaptacionesDelCuaderno(desdeCuaderno, {
       banco,
       temas: todosLosTemas(contenidosDelPlan),
@@ -211,16 +218,35 @@ export default function AdaptacionesCurriculares({
       general: [general.trim(), traido.general].filter(Boolean).join('\n'),
       significativas: [...significativas, ...traido.significativas],
       delCuaderno: true,
+      traidoSolo: solo,
     })
   }
+
+  // Se llena SOLO (pedido del usuario, 01-10-2026: «que se llenen las
+  // adaptaciones por curso de acuerdo a las necesidades que ya se saben»): en
+  // un PDC nuevo, con la sección vacía y lo del cuaderno a mano. Nunca encima
+  // de lo que el maestro escribió, ni otra vez si ya lo quitó.
+  const vacia = !general.trim() && significativas.length === 0
+  const toca =
+    autoTraer && bancoListo && desdeCuaderno.length > 0 && vacia && !yaTraidos && !v.sinCuaderno
+  useEffect(() => {
+    if (toca) traerDelCuaderno({ solo: true })
+    // traerDelCuaderno cambia en cada render; lo que decide es `toca`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toca])
+  const deshacerTraido = () => onChange({ ...adaptacionesVacias(), sinCuaderno: true })
+
+  const necesidades = desdeCuaderno.filter((n) => !n.ausencia)
+  const ausentes = desdeCuaderno.length - necesidades.length
   const cursosCuaderno = [...new Set(desdeCuaderno.map((n) => n.curso))].join(', ')
-  const deAcceso = desdeCuaderno.filter((n) => n.alcance === 'acceso').length
-  const conSignificativa = desdeCuaderno.length - deAcceso
-  const filasSignificativas = new Set(
-    desdeCuaderno
-      .filter((n) => n.alcance !== 'acceso')
-      .map((n) => [n.tipo, n.subtipo, n.tipoOtro].join('|')),
-  ).size
+  const deAcceso = necesidades.filter((n) => n.alcance === 'acceso').length
+  const conSignificativa = necesidades.length - deAcceso
+  const filasSignificativas =
+    new Set(
+      necesidades
+        .filter((n) => n.alcance !== 'acceso')
+        .map((n) => [n.tipo, n.subtipo, n.tipoOtro].join('|')),
+    ).size + (ausentes ? 1 : 0)
 
   return (
     <Card className="overflow-hidden">
@@ -241,15 +267,21 @@ export default function AdaptacionesCurriculares({
           <div className="rounded-xl border border-primary/40 bg-primary/5 p-3">
             <p className="text-sm font-medium text-slate-800">
               🧩 En tu cuaderno, {cursosCuaderno}{' '}
-              {desdeCuaderno.length === 1
-                ? 'tiene 1 estudiante'
-                : `tiene ${desdeCuaderno.length} estudiantes`}{' '}
-              con necesidades educativas
+              {[
+                necesidades.length
+                  ? `${necesidades.length === 1 ? 'tiene 1 estudiante' : `tiene ${necesidades.length} estudiantes`} con necesidades educativas`
+                  : '',
+                ausentes
+                  ? `${ausentes} ${ausentes === 1 ? 'estudiante trabaja' : 'estudiantes trabajan'} a distancia en estas fechas`
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' y ')}
             </p>
             <p className="mt-0.5 text-xs text-slate-600">
               {[
-                conSignificativa
-                  ? `${conSignificativa} con adaptación significativa → ${filasSignificativas} ${filasSignificativas === 1 ? 'fila' : 'filas'} en la tabla, una por necesidad`
+                conSignificativa || ausentes
+                  ? `${filasSignificativas} ${filasSignificativas === 1 ? 'fila' : 'filas'} en la tabla, una por necesidad${ausentes ? ' (el trabajo a distancia va como «Situación temporal»)' : ''}`
                   : '',
                 deAcceso ? `${deAcceso} con sólo apoyos de acceso → a «Para todo el curso»` : '',
               ]
@@ -259,7 +291,7 @@ export default function AdaptacionesCurriculares({
             </p>
             <button
               type="button"
-              onClick={traerDelCuaderno}
+              onClick={() => traerDelCuaderno()}
               className="mt-2 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary/90"
             >
               Traerlos a este PDC
@@ -267,10 +299,28 @@ export default function AdaptacionesCurriculares({
           </div>
         ) : null}
         {yaTraidos ? (
-          <p className="text-xs text-slate-500">
-            🧩 Traídos de tu cuaderno: los apoyos de acceso están en «Para todo el curso» y las
-            adaptaciones significativas, abajo, una por necesidad. Revísalos.
-          </p>
+          <div className="rounded-xl border border-success/40 bg-success/5 px-3 py-2 text-xs text-slate-700">
+            <p>
+              🧩 {v.traidoSolo ? 'Llenado solo desde tu cuaderno' : 'Traídos de tu cuaderno'}: los
+              apoyos de acceso están en «Para todo el curso» y las adaptaciones significativas,
+              abajo, una por necesidad y en el orden de la norma
+              {significativas.some(
+                (e) => e.origen === 'cuaderno' && e.tipo === 'Situación temporal',
+              )
+                ? ', con el trabajo a distancia al final'
+                : ''}
+              . Sin nombres. Revísalos.
+            </p>
+            {v.traidoSolo ? (
+              <button
+                type="button"
+                onClick={deshacerTraido}
+                className="mt-1 font-semibold text-danger hover:underline"
+              >
+                No lo quiero en este PDC
+              </button>
+            ) : null}
+          </div>
         ) : null}
 
         {/* Para todo el curso: las nueve plantillas SIEMPRE a la vista, se marcan y
