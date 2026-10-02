@@ -6,7 +6,8 @@ import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { clasesDelPeriodo, idDelMes, rotuloDeClase } from './clasesDelMes.js'
 import { comoSeMarca } from './productosEvaluables.js'
 import { casillasDelRegistro, textoDeMarca } from './notasDeClase.js'
-import { combinarCasillas } from './registroEnPapel.js'
+import { PUNTOS_FICHA, combinarCasillas, tablaFicha, valorDeCasilla } from './registroEnPapel.js'
+import { indicadoresAutoevaluacion } from './evaluacion.js'
 import { desdeISO } from './calendarioEscolar.js'
 import { avisoCarga, bloquesDeCurso, nombreDia, periodosSemana, rejillaHorario } from './horarioCuaderno.js'
 
@@ -418,6 +419,76 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
       columnStyles: { 0: { cellWidth: 6 }, 1: { cellWidth: 60, halign: 'left' }, ...Object.fromEntries(lista.map((_, i) => [i + 2, { cellWidth: wFecha }])) },
     })
   }
+}
+
+/**
+ * El registro de la AUTOEVALUACIÓN del trimestre, una hoja por curso (pedido
+ * del usuario, 02-10-2026: «que también salga impresa del cuaderno»).
+ *
+ * POR QUÉ. La RM 0001/2026 (Art. 6) pide que el cuaderno pedagógico contenga
+ * «autoevaluaciones de los estudiantes», y el registro sólo traía la columna
+ * de los 5 puntos. Aquí van las seis frases de Ser y Decidir con casillas para
+ * marcar lo que cada estudiante respondió en su ficha, la suma y la nota: la
+ * misma cuenta de la ficha (2 por «Siempre», 1 por «A veces», de 0 a 12 → 5).
+ * Si la autoevaluación ya se cargó en la app, la nota sale impresa.
+ */
+function paginaAutoevaluacion(doc, { curso, periodo, config, notaDe = () => null }) {
+  const ancho = doc.internal.pageSize.getWidth()
+  const alto = doc.internal.pageSize.getHeight()
+  const y0 = bandaTitulo(
+    doc,
+    `REGISTRO DE AUTOEVALUACIÓN · ${String(periodo.label ?? '').toUpperCase()}`,
+    `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · Gestión ${config.gestion || ''}`,
+  )
+  const frases = indicadoresAutoevaluacion(config.area)
+  const codigos = frases.map((f, i) => `${f.dimension === 'Ser' ? 'S' : 'D'}${(i % 3) + 1}`)
+  const n = curso.students.length || 1
+  const leyenda = 24
+  const altoFila = Math.max(3.6, Math.min(6, (alto - y0 - 8 - 12 - leyenda) / n))
+  autoTable(doc, {
+    startY: y0,
+    margin: { left: M, right: M, top: M + 13, bottom: 9 },
+    theme: 'grid',
+    head: [['N°', 'APELLIDOS Y NOMBRES', ...codigos, `SUMA (0-${PUNTOS_FICHA})`, 'NOTA (5)']],
+    body: curso.students.map((s, i) => {
+      const nota = notaDe(s)
+      return [i + 1, s.name, ...codigos.map(() => ''), '', nota ?? '']
+    }),
+    showHead: 'everyPage',
+    rowPageBreak: 'avoid',
+    styles: { fontSize: 6.8, cellPadding: 0.6, lineColor: COLOR.linea, lineWidth: 0.1, minCellHeight: altoFila, valign: 'middle', overflow: 'ellipsize' },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', halign: 'center' },
+    alternateRowStyles: { fillColor: COLOR.raya },
+    columnStyles: {
+      0: { cellWidth: 7, halign: 'center' },
+      // El nombre se lleva lo que sobra: la tabla ocupa todo el ancho.
+      1: { cellWidth: ancho - 2 * M - 7 - codigos.length * 16 - 20 - 18 },
+      ...Object.fromEntries(codigos.map((_, k) => [k + 2, { cellWidth: 16, halign: 'center' }])),
+      [codigos.length + 2]: { cellWidth: 20, halign: 'center' },
+      [codigos.length + 3]: { cellWidth: 18, halign: 'center', fontStyle: 'bold' },
+    },
+  })
+  let y = Math.min(doc.lastAutoTable.finalY + 4, alto - leyenda - 2)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(6.8)
+  doc.setTextColor(...COLOR.texto)
+  doc.text('Frases de la ficha (marca en la casilla: S = Siempre · A = A veces · N = Aún no):', M, y)
+  doc.setFont('helvetica', 'normal')
+  const mitad = (ancho - 2 * M) / 2
+  frases.forEach((f, i) => {
+    const col = i < 3 ? 0 : 1
+    doc.text(`${codigos[i]} (${f.dimension}): ${f.texto}`, M + col * mitad, y + 3.6 + (i % 3) * 3.2, { maxWidth: mitad - 4 })
+  })
+  y += 3.6 + 3 * 3.2 + 1.5
+  const cuenta = tablaFicha()
+    .map((t) => `${t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`} = ${t.nota}`)
+    .join(' · ')
+  doc.text(
+    `Suma: 2 por cada S y 1 por cada A (de 0 a ${PUNTOS_FICHA}). Nota sobre 5: ${cuenta}. Orientada a Ser y Decidir; se toma una vez por trimestre, junto a la evaluación de logros (Reglamento de Evaluación, Art. 29).`,
+    M,
+    y,
+    { maxWidth: ancho - 2 * M },
+  )
 }
 
 function paginaFiliacion(doc, { curso, config }) {
@@ -834,6 +905,17 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
             return [claveEstudiante(s, curso), casillasDe?.(s, a.nota)?.nota ?? null]
           }),
         )
+      }
+      // La autoevaluación del trimestre, dentro del cuaderno (RM 0001/2026,
+      // Art. 6): llena si se cargó, en blanco para llenar a mano si no.
+      if (opciones.autoevaluacion !== false && !cualitativo) {
+        doc.addPage(hoja.format, 'landscape')
+        paginaAutoevaluacion(doc, {
+          curso,
+          periodo,
+          config,
+          notaDe: (s) => valorDeCasilla(delPapel?.[claveEstudiante(s, curso)]?.auto, 'auto'),
+        })
       }
       if (opciones.avance && plan) {
         doc.addPage(hoja.format, 'landscape')

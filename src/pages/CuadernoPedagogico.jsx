@@ -2332,6 +2332,8 @@ function CuadernoEditor({ userId }) {
           horario: config.conHorario,
           filiacion: config.conFiliacion,
           avance: config.conAvance,
+          // Los cuadernos guardados antes no lo tienen: sale salvo que se quite.
+          autoevaluacion: config.conAutoevaluacion !== false,
           clases: config.conClases,
           centralizador: true,
         },
@@ -3887,6 +3889,10 @@ function CuadernoEditor({ userId }) {
                 <label className="flex cursor-pointer items-center gap-2">
                   <input type="checkbox" checked={config.conFiliacion} onChange={(event) => updateConfig("conFiliacion", event.target.checked)} className="h-4 w-4 accent-primary" />
                   Hoja de filiación
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input type="checkbox" checked={config.conAutoevaluacion !== false} onChange={(event) => updateConfig("conAutoevaluacion", event.target.checked)} className="h-4 w-4 accent-primary" />
+                  Registro de autoevaluación de cada trimestre
                 </label>
                 {usarPDC && hayPDC ? (
                   <>
