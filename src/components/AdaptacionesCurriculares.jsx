@@ -10,6 +10,7 @@ import {
   alternarBarrera,
   barreraMarcada,
   barrerasDe,
+  deLasAreas,
   elegirNecesidad,
   subtiposDe,
 } from '../lib/adaptacionesBanco.js'
@@ -154,7 +155,10 @@ export default function AdaptacionesCurriculares({
     }
   }, [])
 
-  const plantillasGenerales = banco.filter((a) => a.ambito === 'general')
+  // Las áreas del plan: las adaptaciones propias de un área (Educación Física)
+  // sólo se ofrecen en su PDC.
+  const areas = [...new Set(contenidosDelPlan.map((c) => c?.area).filter(Boolean))]
+  const plantillasGenerales = banco.filter((a) => a.ambito === 'general' && deLasAreas(a, areas))
 
   const setGeneral = (texto) => onChange({ ...v, general: texto })
   const setSignificativas = (lista) => onChange({ ...v, significativas: lista })
@@ -178,7 +182,7 @@ export default function AdaptacionesCurriculares({
    */
   const elegir = (i, eleccion) => {
     const e = significativas[i]
-    const nuevo = elegirNecesidad(e, banco, eleccion)
+    const nuevo = elegirNecesidad(e, banco, { ...eleccion, areas })
     if (!temasDeAdaptacion(e).length && contenidosDelPlan.length) {
       nuevo.contenido = todosLosTemas(contenidosDelPlan)
     }
@@ -186,7 +190,7 @@ export default function AdaptacionesCurriculares({
     // Sin barreras en el banco para esa elección —«Otro», o un subtipo sin
     // filas— no hay nada que marcar: los detalles se abren porque ahí se escribe.
     const listo = !subtiposDe(banco, nuevo.tipo).length || nuevo.subtipo
-    if (listo && !barrerasDe(banco, nuevo.tipo, nuevo.subtipo).length) {
+    if (listo && !barrerasDe(banco, nuevo.tipo, nuevo.subtipo, { areas }).length) {
       setDetallesAbiertos((d) => ({ ...d, [i]: true }))
     }
   }
@@ -197,7 +201,7 @@ export default function AdaptacionesCurriculares({
   const elegirSubtipo = (i, subtipo) => elegir(i, { tipo: significativas[i].tipo, subtipo })
   const tocarBarrera = (i, sug) => {
     const e = significativas[i]
-    actualizar(i, alternarBarrera(e, sug, barrerasDe(banco, e.tipo, e.subtipo)))
+    actualizar(i, alternarBarrera(e, sug, barrerasDe(banco, e.tipo, e.subtipo, { areas })))
   }
 
   const cuantos = (general.trim() ? 1 : 0) + significativas.length
@@ -212,6 +216,7 @@ export default function AdaptacionesCurriculares({
       banco,
       temas: todosLosTemas(contenidosDelPlan),
       vacio: estudianteVacio,
+      areas,
     })
     onChange({
       ...v,
@@ -382,7 +387,7 @@ export default function AdaptacionesCurriculares({
                 estudiante={e}
                 contenidosDelPlan={contenidosDelPlan}
                 subtipos={subtiposDe(banco, e.tipo)}
-                barreras={barrerasDe(banco, e.tipo, e.subtipo)}
+                barreras={barrerasDe(banco, e.tipo, e.subtipo, { areas })}
                 detalles={!!detallesAbiertos[i]}
                 onDetalles={() => alternarDetalles(i)}
                 onQuitar={() => quitar(i)}

@@ -48,7 +48,16 @@ const BANCO = [
   { id: 'general', ambito: 'general', tipo_nee: 'Otro', adaptacion: 'Para todo el curso.' },
 ]
 
-const vacio = { tipo: '', subtipo: '', adaptacion: '', criterio: '', barrera: '', indicador: '', momento: '', responsable: '' }
+const vacio = {
+  tipo: '',
+  subtipo: '',
+  adaptacion: '',
+  criterio: '',
+  barrera: '',
+  indicador: '',
+  momento: '',
+  responsable: '',
+}
 
 describe('primero el subtipo, después las barreras', () => {
   it('discapacidad pregunta cuál, en el orden de la guía', () => {
@@ -133,5 +142,35 @@ describe('cambiar de opinión', () => {
     e = { ...e, ...alternarBarrera(e, otra, [prueba, otra]) }
     e = { ...e, ...alternarBarrera(e, prueba, [prueba, otra]) }
     expect(e.criterio).toBe('Se evalúa el mismo aprendizaje que al resto del curso.')
+  })
+})
+
+describe('las adaptaciones de un área', () => {
+  // Pedido del usuario (02-10-2026): en Educación Física la barrera está en la
+  // cancha; las del aula («respuesta oral en vez de escrita») no le dicen nada.
+  const banco = [
+    fila('aula1', 'TDAH', '', 'acceso', 91, { area: '' }),
+    fila('aula2', 'TDAH', '', 'organizacion', 90, { area: '' }),
+    fila('ef1', 'TDAH', '', 'organizacion', 230, { area: 'Educación Física' }),
+    fila('ef2', 'TDAH', '', 'metodologia', 231, { area: 'Educación Física' }),
+  ]
+
+  it('las de Educación Física sólo salen en su PDC', () => {
+    const ids = (areas) => barrerasDe(banco, 'TDAH', '', { areas }).map((b) => b.id)
+    expect(ids(['Matemática'])).toEqual(['aula1', 'aula2'])
+    expect(ids(['Educación Física y Deportes'])).toEqual(['aula1', 'aula2', 'ef1', 'ef2'])
+    expect(ids([])).toEqual(['aula1', 'aula2'])
+  })
+
+  it('en su PDC se marcan primero las de la cancha', () => {
+    const e = elegirNecesidad({ adaptacion: '', criterio: '' }, banco, {
+      tipo: 'TDAH',
+      areas: ['Educación Física y Deportes'],
+    })
+    const marcadas = banco.filter((b) => barreraMarcada(e, b)).map((b) => b.id)
+    expect(marcadas).toEqual(['ef1', 'ef2'])
+    expect(
+      preseleccion(barrerasDe(banco, 'TDAH', '', { areas: ['Matemática'] })).map((b) => b.id),
+    ).toEqual(['aula1', 'aula2'])
   })
 })

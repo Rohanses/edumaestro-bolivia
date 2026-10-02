@@ -30,6 +30,12 @@ describe('reconoce la necesidad como la escribe una dirección', () => {
     ['TDAH', 'TDAH', ''],
     ['dislexia', 'Dificultad de aprendizaje', 'Dislexia'],
     ['altas capacidades', 'Talento extraordinario', ''],
+    // Ley 223: mental o psíquica, y múltiple cuando son dos (02-10-2026).
+    ['Discapacidad psicológica y motora', 'Discapacidad', 'Múltiple'],
+    ['discapacidad múltiple', 'Discapacidad', 'Múltiple'],
+    ['discapacidad psíquica', 'Discapacidad', 'Mental o psíquica'],
+    ['retraso psicomotor', 'Discapacidad', 'Física o motora'],
+    ['retraso mental leve', 'Discapacidad', 'Intelectual'],
   ])('«%s»', (texto, tipo, subtipo) => {
     expect(reconocerNecesidad(texto)).toEqual({ tipo, subtipo })
   })

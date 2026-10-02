@@ -45,15 +45,26 @@ const RECONOCER = [
   [/TALENTO|SUPERDOTAD|ALTAS CAPACIDADES/, { tipo: 'Talento extraordinario', subtipo: '' }],
   [/CIEG|CEGUERA|BAJA VISION|VISUAL|INVIDENTE/, { tipo: 'Discapacidad', subtipo: 'Visual' }],
   [/SORD|HIPOACUS|AUDITIV/, { tipo: 'Discapacidad', subtipo: 'Auditiva' }],
+  // Dos condiciones a la vez: discapacidad múltiple (Ley 223). La lista real
+  // decía «psicológica y motora» y quedaba como sólo motora (02-10-2026).
+  [
+    /MULTIPLE|(PSIQUI|PSICOLOG|PSICOSOCIAL|MENTAL)[A-Z]*( Y |, ?)(FISIC|MOTOR)|(FISIC|MOTOR)[A-Z]*( Y |, ?)(PSIQUI|PSICOLOG|PSICOSOCIAL|MENTAL)/,
+    { tipo: 'Discapacidad', subtipo: 'Múltiple' },
+  ],
   [
     /INTELECTUAL|COGNITIV|SINDROME DE DOWN|\bDOWN\b|RETRASO MENTAL/,
     { tipo: 'Discapacidad', subtipo: 'Intelectual' },
+  ],
+  // Después de «retraso mental», que es intelectual. «Retraso psicomotor» no
+  // entra aquí: es motor.
+  [
+    /PSIQUI|PSICOLOG|PSICOSOCIAL|MENTAL/,
+    { tipo: 'Discapacidad', subtipo: 'Mental o psíquica' },
   ],
   [
     /FISIC|MOTOR|MOTRIZ|PARALISIS|SILLA DE RUEDAS|AMPUTA/,
     { tipo: 'Discapacidad', subtipo: 'Física o motora' },
   ],
-  [/MULTIPLE/, { tipo: 'Discapacidad', subtipo: '' }],
   [/DISCAPACI/, { tipo: 'Discapacidad', subtipo: '' }],
 ]
 
