@@ -67,6 +67,7 @@ import EstudiantesNee from "../components/EstudiantesNee.jsx";
 import ImportarNee from "../components/ImportarNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
+import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
 import { ensayosDelProyecto } from "../lib/demostracion.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
@@ -1237,6 +1238,9 @@ function CuadernoEditor({ userId }) {
   // Los proyectos de demostración de fin de trimestre (02-10-2026).
   const [proyectos, setProyectos] = useState(guardado?.proyectos ?? {});
   const [proyectoAbierto, setProyectoAbierto] = useState(false);
+  // La evaluación de logros de cada trimestre (02-10-2026): no suma a la nota.
+  const [logros, setLogros] = useState(guardado?.logros ?? {});
+  const [logrosAbierto, setLogrosAbierto] = useState(false);
   const [trabajosAbierto, setTrabajosAbierto] = useState(false);
   const [notasAbierto, setNotasAbierto] = useState(false);
   // Dos zonas (revisión del recorrido, 30-09-2026): lo de cada día y lo que se
@@ -1343,6 +1347,7 @@ function CuadernoEditor({ userId }) {
         ausencias,
         trabajos,
         proyectos,
+        logros,
         unidades,
         listaPagada,
       });
@@ -1369,6 +1374,7 @@ function CuadernoEditor({ userId }) {
     ausencias,
     trabajos,
     proyectos,
+    logros,
     unidades,
     listaPagada,
   ]);
@@ -1633,6 +1639,7 @@ function CuadernoEditor({ userId }) {
       setAusencias(estado.ausencias ?? {});
       setTrabajos(estado.trabajos ?? {});
       setProyectos(estado.proyectos ?? {});
+      setLogros(estado.logros ?? {});
       setUnidades(estado.unidades ?? SIN_UNIDADES);
       setListaPagada(estado.listaPagada ?? "");
       if (deLaCuenta) {
@@ -1688,10 +1695,11 @@ function CuadernoEditor({ userId }) {
         ausencias,
         trabajos,
         proyectos,
+        logros,
         unidades,
         listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, proyectos, unidades, listaPagada],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, proyectos, logros, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -2128,6 +2136,7 @@ function CuadernoEditor({ userId }) {
     ausencias,
     trabajos,
     proyectos,
+    logros,
     listaPagada,
   });
   // Pone en pantalla el cuaderno de otra unidad, entero: lo que no traiga vuelve
@@ -2150,6 +2159,7 @@ function CuadernoEditor({ userId }) {
       setAusencias(estado.ausencias ?? {});
       setTrabajos(estado.trabajos ?? {});
       setProyectos(estado.proyectos ?? {});
+      setLogros(estado.logros ?? {});
     setListaPagada(estado.listaPagada ?? "");
     setYaExporto(false);
     setCuadernillo(null);
@@ -2199,6 +2209,7 @@ function CuadernoEditor({ userId }) {
     setAusencias({});
     setTrabajos({});
     setProyectos({});
+    setLogros({});
     setUnidades(SIN_UNIDADES);
     setListaPagada("");
     setYaExporto(false);
@@ -2594,6 +2605,32 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // La evaluación de logros del trimestre (lib/evaluacionLogros.js).
+  const demostracionDe = (curso, periodo) => {
+    const r = rangos[periodo.id];
+    return Object.values(proyectos ?? {}).find((p) => p.cursoIds?.includes(curso.id) && p.fecha && r?.inicio && p.fecha >= r.inicio && p.fecha <= r.fin) ?? null;
+  };
+  async function descargarLogros({ curso, periodo, items, fecha, conDemostracion }) {
+    if (!(await asegurarPago())) return;
+    try {
+      const { crearEvaluacionLogrosPdf } = await import("../lib/evaluacionLogrosPdf.js");
+      const doc = crearEvaluacionLogrosPdf({
+        config: configParaExportar,
+        curso,
+        periodo,
+        items,
+        fecha,
+        conDemostracion,
+        delPeriodo: logros?.[curso.id]?.[periodo.id] ?? {},
+        claveDe: claveEstudiante,
+      });
+      doc.save(nombreCuaderno(`evaluacion-de-logros-${periodo.id}`, { config, grupos: [curso] }));
+      track("logros_descargados", { estudiantes: curso.students.length, items: items.length, demostracion: conDemostracion });
+    } catch (e) {
+      toast(`No se pudo crear la evaluación: ${e.message}`, "error");
+    }
+  }
+
   async function descargarDelDia(tipo, { curso, clase, mes }) {
     if (!clase) return;
     if (!(await asegurarPago())) return;
@@ -2908,6 +2945,9 @@ function CuadernoEditor({ userId }) {
                   </button>
                   <button type="button" onClick={() => { setZona("preparar"); irAlPaso(4); }} className="rounded-xl border border-border px-3 py-2.5 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary">
                     Cierre del PDC
+                  </button>
+                  <button type="button" onClick={() => setLogrosAbierto(true)} className="rounded-xl border border-primary/40 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10">
+                    Evaluación de logros
                   </button>
                 </div>
               </section>
@@ -4126,6 +4166,21 @@ function CuadernoEditor({ userId }) {
           onNotas={setNotas}
           clasesDe={clasesDe}
           nee={nee}
+        />
+      ) : null}
+      {logrosAbierto && selectedGroups.length ? (
+        <EvaluacionLogros
+          abierto
+          onCerrar={() => setLogrosAbierto(false)}
+          cursos={selectedGroups}
+          periodos={periodosCuaderno}
+          periodoInicial={periodosCuaderno.some((p) => p.id === periodoEnCurso) ? periodoEnCurso : undefined}
+          planDe={(curso, periodo) => planesParaPasarLista?.[curso.id]?.[periodo.id] ?? null}
+          fechasDe={(curso, periodo) => calendarMap[curso.id]?.[periodo.id] ?? []}
+          demostracionDe={demostracionDe}
+          logros={logros}
+          onLogros={setLogros}
+          onDescargar={descargarLogros}
         />
       ) : null}
       {proyectoAbierto && selectedGroups.length ? (
