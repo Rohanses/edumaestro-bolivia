@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { esErrorDeVersion, recargarUnaVez } from '../lib/recargaPorVersion.js'
 
 // Límite de errores global. Captura cualquier excepción no controlada durante
 // el renderizado del árbol de React y muestra un mensaje amable en lugar de
@@ -15,6 +16,9 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    // La pantalla es de una versión que ya no está en el servidor: con recargar
+    // basta, sin pasar por «Algo salió mal» (ver lib/recargaPorVersion.js).
+    if (esErrorDeVersion(error) && recargarUnaVez()) return
     // En producción aquí se enviaría el error a un servicio de monitoreo (Nivel 2).
     console.error('Error no controlado en la aplicación:', error, info)
   }

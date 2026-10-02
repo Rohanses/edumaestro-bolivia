@@ -89,4 +89,13 @@ describe('los tipos de archivo en Hostinger', () => {
     // text/plain y en el sitio no se podía leer ningún PDF (2026-10-01).
     expect(readFileSync('public/.htaccess', 'utf8')).toMatch(/AddType\s+text\/javascript\s+\.mjs/)
   })
+
+  it('un archivo de /assets/ que no existe da 404, no la portada', () => {
+    // Con la portada, la pantalla de una versión anterior recibía HTML en lugar
+    // de JavaScript y no se daba cuenta de que tenía que recargar (02-10-2026).
+    const texto = readFileSync('public/.htaccess', 'utf8')
+    const regla = texto.indexOf('RewriteRule ^assets/ - [R=404,L]')
+    expect(regla).toBeGreaterThan(-1)
+    expect(regla).toBeLessThan(texto.indexOf('RewriteRule . /index.html'))
+  })
 })
