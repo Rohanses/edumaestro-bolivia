@@ -45,6 +45,8 @@ export const CAMPOS = [
   'proyectos',
   // La evaluación de logros de cada trimestre (02-10-2026).
   'logros',
+  // Qué documentos se descargaron y con qué versión de sus PDC (02-10-2026).
+  'descargas',
   // Los cuadernos de las OTRAS unidades educativas del maestro (ver
   // unidadesCuaderno.js): viajan junto al activo para no perderse.
   'unidades',

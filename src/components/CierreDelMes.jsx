@@ -160,6 +160,22 @@ export default function CierreDelMes({
         </label>
       </div>
 
+      {/* A la vista en las dos pestañas: dentro de «Lo que falta» no se encontraba. */}
+      {onDescargarEvaluacion ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2">
+          <p className="text-xs text-slate-700">
+            Para la última clase del mes: circuito, preguntas y planilla con nombres.
+          </p>
+          <button
+            type="button"
+            onClick={() => onDescargarEvaluacion(curso, mes)}
+            className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary/90"
+          >
+            Evaluación de cierre (PDF)
+          </button>
+        </div>
+      ) : null}
+
       <div className="flex gap-2" role="group" aria-label="Qué hacer en el cierre">
         {[
           ['revisar', `Revisar cuadernillos (${paginas.length} páginas)`],
@@ -350,15 +366,6 @@ export default function CierreDelMes({
             >
               Registro detallado (PDF)
             </button>
-            {onDescargarEvaluacion ? (
-              <button
-                type="button"
-                onClick={() => onDescargarEvaluacion(curso, mes)}
-                className="rounded-xl border border-primary/40 bg-card px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
-              >
-                Evaluación de cierre (PDF)
-              </button>
-            ) : null}
           </div>
         </>
       )}

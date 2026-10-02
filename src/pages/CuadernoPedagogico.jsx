@@ -70,6 +70,9 @@ import ImportarNee from "../components/ImportarNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
 import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
+import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
+import { documentosDesactualizados, huellaDe, olvidarDescarga, registrarDescarga } from "../lib/documentosVinculados.js";
+import { fechaSugerida, itemsDeLogros } from "../lib/evaluacionLogros.js";
 import { ensayosDelProyecto } from "../lib/demostracion.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
@@ -1243,6 +1246,9 @@ function CuadernoEditor({ userId }) {
   // La evaluación de logros de cada trimestre (02-10-2026): no suma a la nota.
   const [logros, setLogros] = useState(guardado?.logros ?? {});
   const [logrosAbierto, setLogrosAbierto] = useState(false);
+  // Qué documentos se descargaron y con qué versión de cada PDC (02-10-2026):
+  // si el PDC cambia después, el documento aparece «por actualizar».
+  const [descargas, setDescargas] = useState(guardado?.descargas ?? {});
   const [trabajosAbierto, setTrabajosAbierto] = useState(false);
   const [notasAbierto, setNotasAbierto] = useState(false);
   // Dos zonas (revisión del recorrido, 30-09-2026): lo de cada día y lo que se
@@ -1287,13 +1293,18 @@ function CuadernoEditor({ userId }) {
   // Si ya llegaron una vez: antes de eso, «no tiene ningún PDC» sería falso.
   const [pdcsListos, setPdcsListos] = useState(false);
   const [descargandoPdc, setDescargandoPdc] = useState(null);
+  // Cuándo se leyeron los PDC por última vez: «Actualizado al…» en el paso 4.
+  const [pdcsLeidosEn, setPdcsLeidosEn] = useState(null);
   useEffect(() => {
     if (!userId) return undefined;
-    fetchPDCs({ userId }).finally(() => setPdcsListos(true));
+    fetchPDCs({ userId }).finally(() => {
+      setPdcsListos(true);
+      setPdcsLeidosEn(new Date());
+    });
     // El PDC vacío se vuelve a armar en otra pestaña: al regresar, se releen los
     // PDC para que el cuaderno ya lo tome lleno.
     const alVolver = () => {
-      if (document.visibilityState === "visible") fetchPDCs({ userId });
+      if (document.visibilityState === "visible") fetchPDCs({ userId }).finally(() => setPdcsLeidosEn(new Date()));
     };
     document.addEventListener("visibilitychange", alVolver);
     return () => document.removeEventListener("visibilitychange", alVolver);
@@ -1350,6 +1361,7 @@ function CuadernoEditor({ userId }) {
         trabajos,
         proyectos,
         logros,
+        descargas,
         unidades,
         listaPagada,
       });
@@ -1377,6 +1389,7 @@ function CuadernoEditor({ userId }) {
     trabajos,
     proyectos,
     logros,
+    descargas,
     unidades,
     listaPagada,
   ]);
@@ -1646,6 +1659,7 @@ function CuadernoEditor({ userId }) {
       setTrabajos(estado.trabajos ?? {});
       setProyectos(estado.proyectos ?? {});
       setLogros(estado.logros ?? {});
+      setDescargas(estado.descargas ?? {});
       setUnidades(estado.unidades ?? SIN_UNIDADES);
       setListaPagada(estado.listaPagada ?? "");
       if (deLaCuenta) {
@@ -1702,10 +1716,11 @@ function CuadernoEditor({ userId }) {
         trabajos,
         proyectos,
         logros,
+        descargas,
         unidades,
         listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, proyectos, logros, unidades, listaPagada],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, proyectos, logros, descargas, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -2145,6 +2160,7 @@ function CuadernoEditor({ userId }) {
     trabajos,
     proyectos,
     logros,
+    descargas,
     listaPagada,
   });
   // Pone en pantalla el cuaderno de otra unidad, entero: lo que no traiga vuelve
@@ -2168,6 +2184,7 @@ function CuadernoEditor({ userId }) {
       setTrabajos(estado.trabajos ?? {});
       setProyectos(estado.proyectos ?? {});
       setLogros(estado.logros ?? {});
+      setDescargas(estado.descargas ?? {});
     setListaPagada(estado.listaPagada ?? "");
     setYaExporto(false);
     setCuadernillo(null);
@@ -2218,6 +2235,7 @@ function CuadernoEditor({ userId }) {
     setTrabajos({});
     setProyectos({});
     setLogros({});
+    setDescargas({});
     setUnidades(SIN_UNIDADES);
     setListaPagada("");
     setYaExporto(false);
@@ -2366,6 +2384,11 @@ function CuadernoEditor({ userId }) {
       con_pdc: Boolean(planesExport),
       trimestres: periodosCuaderno.length,
       hoja: formato === "pdf" ? config.hoja : undefined,
+    });
+    registrar(`cuaderno-${formato}`, {
+      tipo: `cuaderno-${formato}`,
+      etiqueta: formato === "excel" ? "El cuaderno en Excel" : "El cuaderno en PDF",
+      huella: huellaDe(selectedGroups.flatMap((g) => periodosCuaderno.flatMap((pe) => [1, 2, 3].map((n) => casillero(g, pe.id, n))))),
     });
     setYaExporto(true);
   }
@@ -2540,6 +2563,12 @@ function CuadernoEditor({ userId }) {
       const { descargarPDCGuardado } = await import("./Dashboard.jsx");
       await descargarPDCGuardado(p);
       track("docx_descargado_cuaderno", { nivel: p.nivel });
+      registrar(`pdc|${p.id}`, {
+        tipo: "pdc",
+        pdcId: p.id,
+        etiqueta: `PDC N° ${p.num_pdc} · ${p.grado} en Word`,
+        huella: huellaDe([{ clave: `pdc:${p.id}`, pdc: p }]),
+      });
       toast("⬇️ Descargando el PDC en Word", "info");
     } catch (e) {
       toast(`No se pudo descargar el PDC: ${e.message}`, "error");
@@ -2613,6 +2642,58 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // Los casilleros de PDC de un documento y su huella (lib/documentosVinculados.js).
+  const casillero = (group, periodoId, num) => ({
+    clave: `${group.id}|${periodoId}|${num}`,
+    pdc: planes[group.id]?.[periodoId]?.elegidos?.[num] ?? null,
+  });
+  const pdcEnCasillero = (clave) => {
+    if (clave.startsWith("pdc:")) return (pdcs || []).find((p) => p.id === clave.slice(4)) ?? null;
+    const [g, periodoId, num] = clave.split("|");
+    return planes[g]?.[periodoId]?.elegidos?.[num] ?? null;
+  };
+  const nombreDeCasillero = (clave) => {
+    if (clave.startsWith("pdc:")) return "el PDC";
+    const [g, , num] = clave.split("|");
+    return `el PDC ${num} de ${selectedGroups.find((x) => x.id === g)?.label ?? "su curso"}`;
+  };
+  const registrar = (clave, registro) => setDescargas((d) => registrarDescarga(d, { clave, ...registro }));
+  // Sólo con los PDC ya leídos: antes, todo parecería «ya no está».
+  const documentosViejos = pdcsListos && !cargandoPdcs
+    ? documentosDesactualizados({ descargas, pdcEn: pdcEnCasillero, numDe: nombreDeCasillero })
+    : [];
+  async function volverADescargar(d) {
+    const olvidar = (motivo) => {
+      toast(motivo, "info");
+      setDescargas((x) => olvidarDescarga(x, d.clave));
+    };
+    const curso = selectedGroups.find((g) => g.id === d.cursoId);
+    if (d.tipo === "cuaderno-pdf") return exportar("pdf");
+    if (d.tipo === "cuaderno-excel") return exportar("excel");
+    if (d.tipo === "guia" || d.tipo === "cuadernillo") return descargarCuadernillo(d.tipo, d.mesId);
+    if (d.tipo === "cierre") {
+      const mes = curso ? mesesDe(curso).find((m) => m.id === d.mesId) : null;
+      return mes ? descargarCierre(curso, mes) : olvidar("Ese PDC ya no tiene clases en el cuaderno: lo quité de la lista.");
+    }
+    if (d.tipo === "logros") {
+      const periodo = periodosCuaderno.find((x) => x.id === d.periodoId);
+      if (!curso || !periodo) return olvidar("Ese curso o trimestre ya no está en el cuaderno: lo quité de la lista.");
+      const demo = demostracionDe(curso, periodo);
+      return descargarLogros({
+        curso,
+        periodo,
+        items: itemsDeLogros(planesParaPasarLista?.[curso.id]?.[periodo.id] ?? null),
+        fecha: fechaSugerida(calendarMap[curso.id]?.[periodo.id] ?? [], { demostracion: demo?.fecha }),
+        conDemostracion: Boolean(demo),
+      });
+    }
+    if (d.tipo === "pdc") {
+      const p = (pdcs || []).find((x) => x.id === d.pdcId);
+      return p ? descargarPdc(p) : olvidar("Ese PDC ya no existe en tu historial: lo quité de la lista.");
+    }
+    return undefined;
+  }
+
   // La evaluación de logros del trimestre (lib/evaluacionLogros.js).
   const demostracionDe = (curso, periodo) => {
     const r = rangos[periodo.id];
@@ -2634,6 +2715,13 @@ function CuadernoEditor({ userId }) {
       });
       doc.save(nombreCuaderno(`evaluacion-de-logros-${periodo.id}`, { config, grupos: [curso] }));
       track("logros_descargados", { estudiantes: curso.students.length, items: items.length, demostracion: conDemostracion });
+      registrar(`logros|${curso.id}|${periodo.id}`, {
+        tipo: "logros",
+        cursoId: curso.id,
+        periodoId: periodo.id,
+        etiqueta: `Evaluación de logros · ${curso.label} · ${periodo.label}`,
+        huella: huellaDe([1, 2, 3].map((n) => casillero(curso, periodo.id, n))),
+      });
     } catch (e) {
       toast(`No se pudo crear la evaluación: ${e.message}`, "error");
     }
@@ -2657,6 +2745,13 @@ function CuadernoEditor({ userId }) {
       const doc = crearEvaluacionCierrePdf({ config: configParaExportar, curso, mes, evaluacion });
       doc.save(nombreCuaderno(`evaluacion-de-cierre-${slug(mes.etiqueta)}`, { config, grupos: [curso] }));
       track("cierre_pdc_descargado", { estaciones: evaluacion.estaciones.length, preguntas: evaluacion.preguntas.length });
+      registrar(`cierre|${curso.id}|${mes.id}`, {
+        tipo: "cierre",
+        cursoId: curso.id,
+        mesId: mes.id,
+        etiqueta: `Evaluación de cierre · ${curso.label} · ${mes.etiqueta}`,
+        huella: huellaDe([casillero(curso, mes.periodoId, mes.num)]),
+      });
     } catch (e) {
       toast(`No se pudo crear la evaluación: ${e.message}`, "error");
     }
@@ -2746,8 +2841,10 @@ function CuadernoEditor({ userId }) {
         )
       : [];
 
-  async function descargarCuadernillo(tipo) {
-    const mes = opcionesCuadernillo.find((o) => o.id === cuadernillo?.elegido) ?? opcionesCuadernillo[0];
+  async function descargarCuadernillo(tipo, mesId) {
+    const mes = mesId
+      ? opcionesDelCuadernillo().find((o) => o.id === mesId)
+      : (opcionesCuadernillo.find((o) => o.id === cuadernillo?.elegido) ?? opcionesCuadernillo[0]);
     if (!mes) return;
     if (!validateBeforeExport()) return;
     if (!(await asegurarPago())) return;
@@ -2759,6 +2856,12 @@ function CuadernoEditor({ userId }) {
       const temas = temasParaArchivo(mes.clases.map((c) => c.tema));
       doc.save(`${nombre}-${safeFileName(mes.etiqueta)}${temas ? `-${temas}` : ""}.pdf`);
       track("cuadernillo_descargado", { tipo, estudiantes: mes.curso.students.length, clases: mes.clases.length });
+      registrar(`${tipo}|${mes.id}`, {
+        tipo,
+        mesId: mes.id,
+        etiqueta: `${tipo === "guia" ? "Guía del maestro" : "Cuadernillo"} · ${mes.etiqueta}`,
+        huella: huellaDe([casillero(mes.curso, mes.periodoId, mes.num)]),
+      });
     } catch (e) {
       toast(`No se pudo crear el PDF: ${e.message}`, "error");
     } finally {
@@ -2990,6 +3093,11 @@ function CuadernoEditor({ userId }) {
       {data && zona === "dia" ? (
         selectedGroups.length ? (
           <>
+            <DocumentosPorActualizar
+              documentos={documentosViejos}
+              onDescargar={volverADescargar}
+              onOlvidar={(d) => setDescargas((x) => olvidarDescarga(x, d.clave))}
+            />
             {itemsHoy.length || proxima ? (
               <HoyEnClase
                 items={itemsHoy}
@@ -4039,6 +4147,11 @@ function CuadernoEditor({ userId }) {
               </div>
             </details>
 
+            <DocumentosPorActualizar
+              documentos={documentosViejos}
+              onDescargar={volverADescargar}
+              onOlvidar={(d) => setDescargas((x) => olvidarDescarga(x, d.clave))}
+            />
             {problemasPdc.length ? (
               <div role="alert" className="mb-4 rounded-xl border border-danger/50 bg-danger/5 p-3">
                 <p className="text-sm font-semibold text-danger">
@@ -4082,6 +4195,23 @@ function CuadernoEditor({ userId }) {
               </div>
             ) : null}
 
+            {usarPDC && pdcsLeidosEn ? (
+              <p className="mb-2 text-xs text-slate-500">
+                Todo se arma al descargar con tus PDC al {pdcsLeidosEn.toLocaleDateString("es-BO", { day: "2-digit", month: "2-digit" })}, {pdcsLeidosEn.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })} ·{" "}
+                <button
+                  type="button"
+                  onClick={() =>
+                    fetchPDCs({ userId }).finally(() => {
+                      setPdcsLeidosEn(new Date());
+                      toast("Listo: tus PDC están al día.", "exito");
+                    })
+                  }
+                  className="font-semibold text-primary underline"
+                >
+                  Actualizar ahora
+                </button>
+              </p>
+            ) : null}
             <p className="mb-3 text-sm text-slate-700">
               {selectedGroups.length} curso(s) · {totalEstudiantes} estudiante(s) · {periodosCuaderno.map((period) => period.label).join(", ")}
             </p>
