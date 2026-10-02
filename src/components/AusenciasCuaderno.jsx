@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
 import Modal from './ui/Modal.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
@@ -128,6 +129,7 @@ export default function AusenciasCuaderno({
       if (r === 'descargado' && modo !== 'descargar')
         toast('Este equipo no comparte archivos: se descargó el PDF para adjuntarlo.', 'info')
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
       toast(`No se pudo crear la tarea: ${e.message}`, 'error')
     }
   }

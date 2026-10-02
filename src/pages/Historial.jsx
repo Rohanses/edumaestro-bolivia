@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
 import { useNavigate } from 'react-router-dom'
 import { usePDC } from '../hooks/usePDC.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -84,6 +85,7 @@ export default function Historial() {
       track('docx_descargado_historial', { nivel: p.nivel })
       toast('⬇️ Descargando tu PDC en Word', 'info')
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
       toast(`No se pudo descargar: ${e.message}`, 'error')
     } finally {
       setDescargandoId(null)
@@ -104,6 +106,7 @@ export default function Historial() {
         toast('📄 Documento enviado a WhatsApp', 'exito')
       }
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
       toast(`No se pudo compartir: ${e.message}`, 'error')
     } finally {
       setCompartiendoId(null)
@@ -393,9 +396,12 @@ export default function Historial() {
                       {areas.length > 1 ? ` +${areas.length - 1}` : ''}
                     </span>
                     <span className="block text-xs text-slate-500">
-                      {[d.nivel, d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
+                      {[
+                        d.nivel,
+                        d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
                         d.trimestre && `${nombreTrimestre(d.trimestre)}`,
-                        d.num_pdc && `PDC ${d.num_pdc}`]
+                        d.num_pdc && `PDC ${d.num_pdc}`,
+                      ]
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
