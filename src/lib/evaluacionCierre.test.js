@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { writeFileSync } from 'node:fs'
 import { evaluacionDeCierre } from './evaluacionCierre.js'
 import { crearEvaluacionCierrePdf } from './evaluacionCierrePdf.js'
 import { guiaPorId } from './guiasClase/index.js'
@@ -66,7 +65,5 @@ describe('la evaluación de cierre de cada PDC', () => {
     expect(texto).toContain('EVALUACI')
     expect(texto).toContain('QUISPE ANA')
     expect(texto).toContain('Lo que aprend')
-    if (process.env.MUESTRA)
-      writeFileSync(process.env.MUESTRA, Buffer.from(doc.output('arraybuffer')))
   })
 })
