@@ -45,6 +45,8 @@ const ORDEN_SUBTIPOS = [
   'Auditiva',
   'Física o motora',
   'Intelectual',
+  'Mental o psíquica',
+  'Múltiple',
   'Dislexia',
   'Discalculia',
   'Disgrafía',
@@ -82,12 +84,30 @@ export function subtiposDe(banco, tipo) {
 }
 
 /**
+ * ¿Esta fila del banco sirve para el PDC? Las filas sin área son de todas; las de
+ * un área (las de Educación Física: la barrera está en la cancha, no en el aula)
+ * sólo cuando el PDC la lleva. Sin `areas` no se filtra: sirve para reconocer
+ * todo lo que vino del banco al cambiar de necesidad.
+ */
+export const especificaDeArea = (a) => Boolean(limpio(a?.area))
+export function deLasAreas(a, areas) {
+  if (!especificaDeArea(a) || !Array.isArray(areas)) return true
+  const de = normalizar(a.area)
+  return areas.some((x) => {
+    const n = normalizar(x)
+    return Boolean(n) && (n.includes(de) || de.includes(n))
+  })
+}
+
+/**
  * Las barreras para un estudiante, en orden de mínima alteración. Si la necesidad
  * tiene subtipos y todavía no se eligió, no hay barreras que ofrecer: mezclar los
  * subtipos es justo el error que se corrige.
+ *
+ * @param areas las del PDC; las filas de otra área no se ofrecen
  */
-export function barrerasDe(banco, tipo, subtipo) {
-  const filas = deTipo(banco, tipo)
+export function barrerasDe(banco, tipo, subtipo, { areas } = {}) {
+  const filas = deTipo(banco, tipo).filter((a) => deLasAreas(a, areas))
   const conSubtipo = subtiposDe(banco, tipo).length > 0
   const elegidas = conSubtipo
     ? subtipo
@@ -153,9 +173,14 @@ export function quitarTodas(e, sugs = []) {
   return CAMPOS.reduce((acc, c) => ({ ...acc, [c]: actual[c] ?? '' }), {})
 }
 
-/** Las barreras que se marcan de entrada: las primeras que no alteran el alcance. */
+/**
+ * Las barreras que se marcan de entrada: las primeras que no alteran el alcance,
+ * y antes las propias del área —en Educación Física, las de la cancha—.
+ */
 export const preseleccion = (sugs = [], n = PRESELECCION) =>
-  sugs.filter((s) => !alteraAlcance(s)).slice(0, n)
+  [...sugs.filter((s) => !alteraAlcance(s))]
+    .sort((a, b) => Number(especificaDeArea(b)) - Number(especificaDeArea(a)))
+    .slice(0, n)
 
 /**
  * El momento sugerido: si todo lo marcado es de evaluación, se aplica en la
@@ -164,7 +189,9 @@ export const preseleccion = (sugs = [], n = PRESELECCION) =>
  */
 export function momentoSugerido(e, sugs = []) {
   const marcadas = sugs.filter((s) => barreraMarcada(e, s))
-  return marcadas.length > 0 && marcadas.every((s) => s.categoria === 'evaluacion') ? 'Evaluación' : ''
+  return marcadas.length > 0 && marcadas.every((s) => s.categoria === 'evaluacion')
+    ? 'Evaluación'
+    : ''
 }
 
 /**
@@ -172,10 +199,10 @@ export function momentoSugerido(e, sugs = []) {
  * banco: quita las barreras de la elección anterior, conserva lo escrito a mano y,
  * si la adaptación queda vacía, marca las que menos alteran de la nueva.
  */
-export function elegirNecesidad(e, banco, { tipo = e?.tipo ?? '', subtipo = '' } = {}) {
+export function elegirNecesidad(e, banco, { tipo = e?.tipo ?? '', subtipo = '', areas } = {}) {
   const anteriores = barrerasDe(banco, e?.tipo, e?.subtipo)
   let nuevo = { ...e, tipo, subtipo, ...quitarTodas(e, anteriores) }
-  const nuevas = barrerasDe(banco, tipo, subtipo)
+  const nuevas = barrerasDe(banco, tipo, subtipo, { areas })
   if (!limpio(nuevo.adaptacion) && !limpio(nuevo.criterio)) {
     for (const s of preseleccion(nuevas)) nuevo = { ...nuevo, ...ponerBarrera(nuevo, s) }
     if (!limpio(nuevo.momento)) nuevo.momento = momentoSugerido(nuevo, nuevas)

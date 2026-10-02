@@ -233,8 +233,8 @@ const ordenDe = (tipo) => {
  * La fila de los que trabajan a distancia: lo que de verdad se hace con ellos
  * en el cuaderno (tareas semanales, fotos, licencia), dicho como adaptación.
  */
-function filaDeAusentes(ausentes, { banco, temas, vacio }) {
-  const e = elegirNecesidad(vacio(), banco, { tipo: 'Situación temporal', subtipo: '' })
+function filaDeAusentes(ausentes, { banco, temas, vacio, areas }) {
+  const e = elegirNecesidad(vacio(), banco, { tipo: 'Situación temporal', subtipo: '', areas })
   const reducida = ausentes.some((a) => a.reducida)
   return {
     ...e,
@@ -262,7 +262,10 @@ function filaDeAusentes(ausentes, { banco, temas, vacio }) {
   }
 }
 
-export function adaptacionesDelCuaderno(necesidades = [], { banco = [], temas = '', vacio }) {
+export function adaptacionesDelCuaderno(
+  necesidades = [],
+  { banco = [], temas = '', vacio, areas = [] },
+) {
   const ausentes = necesidades.filter((n) => n.ausencia)
   necesidades = necesidades.filter((n) => !n.ausencia)
   const grupos = new Map()
@@ -284,7 +287,7 @@ export function adaptacionesDelCuaderno(necesidades = [], { banco = [], temas = 
   const significativas = todos
     .filter((g) => !esDeAcceso(g.n))
     .map(({ n, cantidad, apoyos }) => {
-      const e = elegirNecesidad(vacio(), banco, { tipo: n.tipo, subtipo: n.subtipo ?? '' })
+      const e = elegirNecesidad(vacio(), banco, { tipo: n.tipo, subtipo: n.subtipo ?? '', areas })
       if (n.tipoOtro) e.tipoOtro = n.tipoOtro
       if (apoyos.length)
         e.adaptacion = [apoyos.join('; '), e.adaptacion]
@@ -293,7 +296,7 @@ export function adaptacionesDelCuaderno(necesidades = [], { banco = [], temas = 
       if (temas) e.contenido = temas
       return { ...e, cantidad, origen: 'cuaderno' }
     })
-    .concat(ausentes.length ? [filaDeAusentes(ausentes, { banco, temas, vacio })] : [])
+    .concat(ausentes.length ? [filaDeAusentes(ausentes, { banco, temas, vacio, areas })] : [])
     .sort((x, y) => ordenDe(x.tipo) - ordenDe(y.tipo))
 
   const general = todos
