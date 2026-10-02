@@ -1,3 +1,5 @@
+import { criteriosDelPdc } from './cuadernoPDC.js'
+
 /**
  * La evaluación de logros de aprendizaje del TRIMESTRE (pedido del usuario,
  * 02-10-2026).
@@ -38,7 +40,8 @@ export function itemsDeLogros(plan) {
   const items = []
   for (const num of [1, 2, 3]) {
     for (const dimension of ['hacer', 'saber']) {
-      const c = (plan?.criterios?.[dimension] ?? []).find((x) => x.num === num)
+      // También los que el PDC repite de otro: si no, ese PDC quedaba sin punto.
+      const c = criteriosDelPdc(plan, num, dimension)[0]
       if (c) items.push({ id: `p${num}-${dimension}`, pdc: num, dimension, texto: c.texto })
     }
   }

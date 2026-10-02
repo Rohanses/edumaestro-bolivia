@@ -192,3 +192,98 @@ describe('cambiar el PDC después de haber evaluado', () => {
     expect(despues[1].guia.id).not.toBe(antes[1].guia.id)
   })
 })
+
+describe('las notas ya puestas y los cambios del PDC', async () => {
+  // Auditoría del 02-10-2026, a pedido del usuario: «que con cualquier
+  // modificación de PDC no se toquen las asistencias y notas ya hechas».
+  const { planDelTrimestre } = await import('./cuadernoPDC.js')
+  const { casillasDelRegistro } = await import('./notasDeClase.js')
+  const A = 'Matemática'
+  const pdcDe = (id, num, criterios) => ({
+    id,
+    nivel: 'Primaria',
+    grado: '6°',
+    trimestre: 3,
+    num_pdc: num,
+    created_at: '2026-09-01',
+    pdc_areas: [
+      {
+        area: A,
+        criterios,
+        semanas: [1, 2, 3, 4].map((i) => ({ contenido: `Tema ${i}`, momentos: 'x' })),
+      },
+    ],
+  })
+  const cursoX = {
+    id: 'c',
+    level: 'Primaria',
+    grade: '6',
+    parallel: 'A',
+    students: [{ name: 'ANA' }],
+  }
+  const fechasX = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date('2026-09-01T12:00:00')
+    d.setDate(d.getDate() + 7 * i)
+    return d.toISOString().slice(0, 10)
+  })
+  const armar = (elegidos, notasCurso = {}) => {
+    const plan = planDelTrimestre({
+      pdcs: Object.values(elegidos).filter(Boolean),
+      curso: cursoX,
+      periodoId: 'trimestre-3',
+      fechas: fechasX,
+      area: A,
+      elegidos,
+    })
+    const clases = clasesDelPeriodo({ plan, fechas: fechasX, curso: cursoX, area: A, notasCurso })
+    return { clases, registro: casillasDelRegistro({ notasCurso, clave: 'k', clases }).promedio }
+  }
+  const notasDelPdc2 = (clases) =>
+    Object.fromEntries(
+      clases
+        .filter((c) => c.num === 2)
+        .map((c) => [
+          c.fecha,
+          {
+            k: Object.fromEntries(
+              c.productos.map((p) => [
+                p.id,
+                p.medicion === 'cotejo' ? 'S' : p.medicion === 'niveles' ? '3' : '10',
+              ]),
+            ),
+          },
+        ]),
+    )
+
+  it('un criterio repetido entre PDC (el mismo de Ser) no deja fuera las notas del segundo', () => {
+    const p1 = pdcDe('p1', 1, { ser: ['Respeta las normas'], saber: ['s1'], hacer: ['h1'] })
+    const p2 = pdcDe('p2', 2, { ser: ['Respeta las normas'], saber: ['s2'], hacer: ['h2'] })
+    const notas = notasDelPdc2(armar({ 1: p1, 2: p2, 3: null }).clases)
+    expect(armar({ 1: p1, 2: p2, 3: null }, notas).registro).toEqual({
+      ser: 10,
+      saber: 45,
+      hacer: 40,
+    })
+  })
+
+  it('editar o reemplazar el PDC no borra ni cambia las notas guardadas', () => {
+    const C = { ser: ['a'], saber: ['b', 'c'], hacer: ['d', 'e'] }
+    const p2 = pdcDe('p2', 2, C)
+    const notas = notasDelPdc2(armar({ 1: null, 2: p2, 3: null }).clases)
+    const copia = JSON.stringify(notas)
+    const otro = pdcDe('otro', 2, { ser: ['x'], saber: ['y'], hacer: ['z'] })
+    expect(armar({ 1: null, 2: otro, 3: null }, notas).registro).toEqual({
+      ser: 10,
+      saber: 45,
+      hacer: 40,
+    })
+    // Quitarlo: las notas siguen guardadas y vuelven al registro al conectarlo de nuevo.
+    expect(armar({ 1: null, 2: null, 3: null }, notas).registro.saber).toBeNull()
+    expect(armar({ 1: null, 2: p2, 3: null }, notas).registro).toEqual({
+      ser: 10,
+      saber: 45,
+      hacer: 40,
+    })
+    expect(JSON.stringify(notas)).toBe(copia)
+  })
+})

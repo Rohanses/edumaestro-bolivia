@@ -408,4 +408,11 @@ describe('la revisión de los PDC antes de descargar', async () => {
     expect(r.map((x) => [x.tipo, x.num])).toEqual([['falta', 2]])
     expect(r[0].texto).toMatch(/no hay uno de Primaria 6°/)
   })
+
+  it('si faltan PDC en un mes con notas, avisa que siguen guardadas', () => {
+    const pdcs = [pdc('p1', 1, '2026-09-01', '2026-09-22')]
+    const notasCurso = { [fechas[5]]: { k: { x: 'S' } }, [fechas[6]]: { k: { x: 'S' } } }
+    const r = revisarPdcsDelCurso({ curso, periodo, plan: plan(pdcs), pdcs, area: EF, notasCurso })
+    expect(r[0].texto).toMatch(/notas en 2 clases de esas fechas: están guardadas/)
+  })
 })

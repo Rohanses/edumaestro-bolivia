@@ -1,4 +1,5 @@
 import { actividadesDeTema } from './actividadesEvaluativas.js'
+import { criteriosDelPdc } from './cuadernoPDC.js'
 
 /**
  * La evaluación de CIERRE de un PDC: la última clase del mes (pedido del
@@ -41,7 +42,8 @@ const MEDIDA = {
 export function evaluacionDeCierre({ mes, plan, area = '', nivel = '', grado = '' }) {
   const clases = mes?.clases ?? []
   const guias = unicos(clases.map((c) => c.guia).filter(Boolean), (g) => g.id ?? g.titulo)
-  const delPdc = (dim) => (plan?.criterios?.[dim] ?? []).filter((c) => c.num === mes?.num)
+  // También los que el PDC repite de otro (el mismo criterio de Ser en todos).
+  const delPdc = (dim) => criteriosDelPdc(plan, mes?.num, dim).map(({ num, texto }) => ({ num, texto }))
 
   const estaciones = guias.length
     ? guias.slice(0, 4).map((g) => {

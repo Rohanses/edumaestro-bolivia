@@ -1,4 +1,5 @@
 import { productosParaClase } from './productosEvaluables.js'
+import { criteriosDelPdc } from './cuadernoPDC.js'
 import {
   guiaConMetas,
   guiaPorId,
@@ -46,8 +47,8 @@ const primeraLinea = (texto, max = 220) => {
  * reparto sigue al contenido.
  */
 export function criterioDe(plan, { num, dimension, posicion, total }) {
-  const lista = plan?.criterios?.[dimension] ?? []
-  const delPdc = lista.map((c, i) => ({ c, i })).filter((x) => x.c.num === num)
+  // Con los criterios que el PDC repite de otro: si no, sus notas se perdían.
+  const delPdc = criteriosDelPdc(plan, num, dimension)
   if (!delPdc.length || !total) return null
   return delPdc[Math.min(delPdc.length - 1, Math.floor((posicion * delPdc.length) / total))].i
 }

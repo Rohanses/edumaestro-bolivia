@@ -2784,6 +2784,7 @@ function CuadernoEditor({ userId }) {
               plan: planesParaPasarLista?.[group.id]?.[period.id] ?? null,
               pdcs: pdcs || [],
               area: config.area,
+              notasCurso: notas?.[group.id],
             }).map((x) => ({ ...x, group, period })),
           ),
         )
