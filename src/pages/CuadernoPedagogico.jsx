@@ -66,6 +66,8 @@ import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
 import EstudiantesNee from "../components/EstudiantesNee.jsx";
 import ImportarNee from "../components/ImportarNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
+import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
+import { ensayosDelProyecto } from "../lib/demostracion.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
 import { casillasParaExcel } from "../lib/casillasExport.js";
@@ -1232,6 +1234,9 @@ function CuadernoEditor({ userId }) {
   const [ausenciasAbierto, setAusenciasAbierto] = useState(null);
   // Trabajos y presentaciones calificados a mano (lib/trabajosCuaderno.js).
   const [trabajos, setTrabajos] = useState(guardado?.trabajos ?? {});
+  // Los proyectos de demostración de fin de trimestre (02-10-2026).
+  const [proyectos, setProyectos] = useState(guardado?.proyectos ?? {});
+  const [proyectoAbierto, setProyectoAbierto] = useState(false);
   const [trabajosAbierto, setTrabajosAbierto] = useState(false);
   const [notasAbierto, setNotasAbierto] = useState(false);
   // Dos zonas (revisión del recorrido, 30-09-2026): lo de cada día y lo que se
@@ -1337,6 +1342,7 @@ function CuadernoEditor({ userId }) {
         nee,
         ausencias,
         trabajos,
+        proyectos,
         unidades,
         listaPagada,
       });
@@ -1362,6 +1368,7 @@ function CuadernoEditor({ userId }) {
     nee,
     ausencias,
     trabajos,
+    proyectos,
     unidades,
     listaPagada,
   ]);
@@ -1625,6 +1632,7 @@ function CuadernoEditor({ userId }) {
       setNee(estado.nee ?? {});
       setAusencias(estado.ausencias ?? {});
       setTrabajos(estado.trabajos ?? {});
+      setProyectos(estado.proyectos ?? {});
       setUnidades(estado.unidades ?? SIN_UNIDADES);
       setListaPagada(estado.listaPagada ?? "");
       if (deLaCuenta) {
@@ -1679,10 +1687,11 @@ function CuadernoEditor({ userId }) {
         nee,
         ausencias,
         trabajos,
+        proyectos,
         unidades,
         listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, unidades, listaPagada],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, proyectos, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -2118,6 +2127,7 @@ function CuadernoEditor({ userId }) {
     nee,
     ausencias,
     trabajos,
+    proyectos,
     listaPagada,
   });
   // Pone en pantalla el cuaderno de otra unidad, entero: lo que no traiga vuelve
@@ -2139,6 +2149,7 @@ function CuadernoEditor({ userId }) {
     setNee(estado.nee ?? {});
       setAusencias(estado.ausencias ?? {});
       setTrabajos(estado.trabajos ?? {});
+      setProyectos(estado.proyectos ?? {});
     setListaPagada(estado.listaPagada ?? "");
     setYaExporto(false);
     setCuadernillo(null);
@@ -2187,6 +2198,7 @@ function CuadernoEditor({ userId }) {
     setNee({});
     setAusencias({});
     setTrabajos({});
+    setProyectos({});
     setUnidades(SIN_UNIDADES);
     setListaPagada("");
     setYaExporto(false);
@@ -2554,6 +2566,31 @@ function CuadernoEditor({ userId }) {
   };
   const ausentesEnLaClase = (curso) => (clase) =>
     (curso.students ?? []).filter((s) => ausenciaEn(ausencias, curso.id, claveEstudiante(s, curso), clase.fecha)).map((s) => s.name);
+
+  // El plan de la demostración (lib/demostracion.js): ensayos en las clases
+  // de cada curso, con sus estudiantes con 🧩 por nombre (es del maestro).
+  async function descargarDemostracion(proyecto) {
+    if (!(await asegurarPago())) return;
+    try {
+      const { crearDemostracionPdf } = await import("../lib/demostracionPdf.js");
+      const cursos = selectedGroups.filter((g) => proyecto.cursoIds.includes(g.id));
+      const doc = crearDemostracionPdf({
+        proyecto,
+        config: configParaExportar,
+        cursos,
+        ensayosDe: (curso) => ensayosDelProyecto({ fechas: fechasDe(curso), fecha: proyecto.fecha, cuantos: proyecto.ensayos }),
+        neeDe: (curso) =>
+          (curso.students ?? []).flatMap((s) => {
+            const n = nee?.[curso.id]?.[claveEstudiante(s, curso)];
+            return n?.tipo ? [{ nombre: s.name, necesidad: nombreNecesidad(n) }] : [];
+          }),
+      });
+      doc.save(`demostracion-${slug(proyecto.nombre || "proyecto")}-${proyecto.fecha}.pdf`);
+      track("demostracion_descargada", { estilo: proyecto.estilo, cursos: cursos.length, minutos: proyecto.minutos });
+    } catch (e) {
+      toast(`No se pudo crear el plan: ${e.message}`, "error");
+    }
+  }
 
   async function descargarDelDia(tipo, { curso, clase, mes }) {
     if (!clase) return;
@@ -2970,6 +3007,28 @@ function CuadernoEditor({ userId }) {
                     className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
                   >
                     {totalAusentes ? "Ver ausencias" : "Registrar una ausencia"}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            {selectedGroups.length ? (
+              <div className="mt-4 rounded-lg border border-slate-200 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-medium text-slate-800">🎭 Proyecto de demostración</p>
+                    <p className="text-xs text-slate-500">
+                      {Object.keys(proyectos ?? {}).length
+                        ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ")
+                        : "La demostración de fin de trimestre: los ensayos en tus clases, la coreografía y su evaluación."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setProyectoAbierto(true)}
+                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                  >
+                    {Object.keys(proyectos ?? {}).length ? "Ver el proyecto" : "Armar el proyecto"}
                   </button>
                 </div>
               </div>
@@ -4061,6 +4120,17 @@ function CuadernoEditor({ userId }) {
           onNotas={setNotas}
           clasesDe={clasesDe}
           nee={nee}
+        />
+      ) : null}
+      {proyectoAbierto && selectedGroups.length ? (
+        <ProyectoDemostracion
+          abierto
+          onCerrar={() => setProyectoAbierto(false)}
+          cursos={selectedGroups}
+          fechasDe={fechasDe}
+          proyectos={proyectos}
+          onProyectos={setProyectos}
+          onDescargar={descargarDemostracion}
         />
       ) : null}
       {importarNeeAbierto && data?.groups?.length ? (
