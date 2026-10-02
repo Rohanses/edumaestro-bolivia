@@ -1,5 +1,6 @@
 import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
 import { anchoDiagrama, dibujarDiagrama } from './dinamicasDiagramas.js'
+import { enCanchaDe, momentoDelTramo, preguntasDeCierre } from './guiasClase/enCancha.js'
 
 /**
  * El cuadernillo de actividades del estudiante y la guía del maestro de un mes.
@@ -661,13 +662,25 @@ function horario(molde) {
   })
 }
 
-function paginaGuia(doc, { clase, guia, curso, config }) {
+/**
+ * La guía de UNA clase. Puede ocupar más de una hoja: con el material, las
+ * claves, los errores y los estudiantes con adaptación ya no entra en una, y
+ * partirla a la fuerza en letra chica no se lee de pie en la cancha.
+ *
+ * @param nee   los estudiantes del curso con necesidades, con la adaptación
+ *              del PDC para esa fecha (ver CuadernoPedagogico)
+ * @param ausentes los que tienen permiso ese día (hacen la tarea a distancia)
+ */
+function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [] }) {
   const ancho = doc.internal.pageSize.getWidth()
+  const alto = doc.internal.pageSize.getHeight()
   const util = ancho - 2 * M
-  cabeceraPagina(doc, {
-    izquierda: `Guía del maestro/a · ${txt(config.area)} · ${txt(curso.label)}`,
-    derecha: `Clase ${clase.numero} · ${ddmm(clase.fecha)}`,
-  })
+  const cabecera = () =>
+    cabeceraPagina(doc, {
+      izquierda: `Guía del maestro/a · ${txt(config.area)} · ${txt(curso.label)}`,
+      derecha: `Clase ${clase.numero} · ${ddmm(clase.fecha)}`,
+    })
+  cabecera()
   let y = titulo(doc, `Clase ${clase.numero} · ${guia.titulo}`, M + 6, 14)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8.5)
@@ -675,23 +688,34 @@ function paginaGuia(doc, { clase, guia, curso, config }) {
   doc.text(doc.splitTextToSize(`Tema del PDC: ${txt(clase.tema)}`, util), M, y + 1)
   y += 8
 
-  // El reparto de los 80 minutos, en una tabla corta. Letra grande: la guía
-  // se lee de pie, en la cancha.
+  const asegurar = (necesario) => {
+    if (y + necesario <= alto - M) return
+    doc.addPage('letter', 'portrait')
+    cabecera()
+    y = M + 6
+  }
+
+  // El reparto de los 80 minutos, con el momento del PDC al que corresponde
+  // cada parte. Letra grande: la guía se lee de pie, en la cancha.
   doc.setFontSize(10)
   const tramos = horario(guia.molde)
-  for (const { rango: min, parte, donde } of tramos) {
+  for (const tramo of tramos) {
+    const momento = momentoDelTramo(tramo)
     doc.setTextColor(...NEGRO)
     doc.setFont('helvetica', 'bold')
-    doc.text(min, M, y)
+    doc.text(tramo.rango, M, y)
     doc.setFont('helvetica', 'normal')
-    doc.text(parte, M + 16, y)
+    doc.text(tramo.parte, M + 16, y)
     doc.setTextColor(...GRIS)
-    doc.text(donde, M + util, y, { align: 'right' })
+    doc.text(`${momento ? `${momento} · ` : ''}${tramo.donde}`, M + util, y, { align: 'right' })
     y += 5.4
   }
   y += 3
 
-  const seccion = (rotulo, cuerpo) => {
+  const seccion = (rotulo, cuerpo, { vinetas = false } = {}) => {
+    const lineas = (Array.isArray(cuerpo) ? cuerpo : [cuerpo]).filter((l) => txt(l))
+    if (!lineas.length) return
+    asegurar(14)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(11.5)
     doc.setTextColor(...NEGRO)
@@ -699,13 +723,18 @@ function paginaGuia(doc, { clase, guia, curso, config }) {
     y += 5.6
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(10.5)
-    for (const linea of Array.isArray(cuerpo) ? cuerpo : [cuerpo]) {
-      const partes = doc.splitTextToSize(linea, util - 4)
+    for (const linea of lineas) {
+      const partes = doc.splitTextToSize(`${vinetas ? '•  ' : ''}${linea}`, util - 4)
+      asegurar(partes.length * 5 + 1)
       doc.text(partes, M + 3, y)
       y += partes.length * 5 + 1
     }
     y += 3.5
   }
+
+  const cancha = enCanchaDe(guia, curso?.students?.length)
+  // Lo primero que se lee: qué llevar. Se prepara ANTES de salir a la cancha.
+  if (cancha) seccion('Antes de la clase: material', cancha.material, { vinetas: true })
   seccion('Reto del día', guia.reto)
   // Una sección por tramo con contenido propio, con los minutos del molde.
   for (const tramo of tramos) {
@@ -716,6 +745,29 @@ function paginaGuia(doc, { clase, guia, curso, config }) {
       Array.isArray(cuerpo) ? cuerpo.map((e, i) => `${i + 1}. ${e}`) : cuerpo,
     )
   }
+  if (cancha) {
+    seccion('Puntos clave para enseñar', cancha.claves, { vinetas: true })
+    seccion('Errores frecuentes y cómo corregirlos', cancha.errores, { vinetas: true })
+    seccion('Para que nadie se quede fuera', [
+      `Más fácil: ${cancha.facil}`,
+      `Más difícil: ${cancha.dificil}`,
+    ])
+  }
+  // Con nombre: la guía es del maestro, como la lista. Al PDC no pasa ninguno.
+  seccion(
+    'Estudiantes con adaptación en esta clase',
+    nee.map(
+      (e) =>
+        `${e.nombre} (${e.necesidad}): ${e.adaptacion || e.apoyo || e.general || 'revisa su adaptación en el PDC.'}`,
+    ),
+    { vinetas: true },
+  )
+  seccion(
+    'Con permiso hoy (hacen la tarea a distancia)',
+    ausentes.length ? [ausentes.join(', ')] : [],
+  )
+  if (cancha) seccion('Seguridad', cancha.seguridad, { vinetas: true })
+  seccion('Preguntas para el cierre', preguntasDeCierre(guia), { vinetas: true })
   seccion(
     'Cuadernillo',
     `Página «${guia.pagina.titulo}». Se trabaja en el aula y se revisa a fin de mes (Saber).`,
@@ -777,12 +829,19 @@ export async function crearCuadernilloPdf({
 }
 
 /** La guía del maestro: una página por clase del mes. */
-export async function crearGuiaMaestroPdf({ config = {}, curso, clases = [], guias = [] }) {
+export async function crearGuiaMaestroPdf({
+  config = {},
+  curso,
+  clases = [],
+  guias = [],
+  neeDe = () => [],
+  ausentesDe = () => [],
+}) {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
   conGuia(clases, guias).forEach(({ clase, guia }, i) => {
     if (i > 0) doc.addPage('letter', 'portrait')
-    paginaGuia(doc, { clase, guia, curso, config })
+    paginaGuia(doc, { clase, guia, curso, config, nee: neeDe(clase), ausentes: ausentesDe(clase) })
   })
   return doc
 }
