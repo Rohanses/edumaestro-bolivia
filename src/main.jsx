@@ -3,11 +3,18 @@ import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App.jsx'
 import { conectarServiceWorker, versionNuevaLista } from './lib/versionNueva.js'
+import { recargarUnaVez } from './lib/recargaPorVersion.js'
 import './index.css'
 
 // Retirar la caché REST antigua: las respuestas autenticadas no se comparten
 // entre sesiones. La persistencia educativa está separada por usuario en IndexedDB.
 if ('caches' in globalThis) caches.delete('supabase-api').catch(() => {})
+
+// Una pantalla de una versión que ya no está en el servidor: recargar trae la
+// nueva (ver lib/recargaPorVersion.js). Vite avisa así cuando falla la precarga.
+window.addEventListener('vite:preloadError', (event) => {
+  if (recargarUnaVez()) event.preventDefault()
+})
 
 // ¿Ya había una versión guardada mandando? Si no, ésta es la primera visita del
 // equipo: se instala la app y no hay nada que recargar.

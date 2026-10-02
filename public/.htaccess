@@ -24,6 +24,11 @@ DirectoryIndex index.html index.php
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
+  # Un archivo de /assets/ que no existe es de una versión anterior: 404, no la
+  # portada. Con la portada el navegador recibía HTML en lugar de JavaScript y
+  # la app no podía darse cuenta de que tenía que recargar (02-10-2026).
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^assets/ - [R=404,L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]
