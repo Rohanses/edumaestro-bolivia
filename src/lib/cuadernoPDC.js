@@ -386,3 +386,84 @@ export function puntajeAsistencia({ clases = 0, faltas = 0, retrasos = 0 } = {})
 /** La misma regla como fórmula de Excel, sobre las celdas de clases, faltas y retrasos. */
 export const formulaAsistencia = (clases, faltas, retrasos) =>
   `IF(N(${clases})=0,"",MAX(0,ROUND(${PESOS.ser}*(${clases}-N(${faltas})-INT(N(${retrasos})/3))/${clases},0)))`
+
+const ddmmCorto = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
+const seCruzan = (a1, a2, b1, b2) => Boolean(a1 && a2 && b1 && b2 && a1 <= b2 && b1 <= a2)
+
+/**
+ * Qué está mal en los PDC de un curso y trimestre, antes de descargar el
+ * cuaderno, y cómo se arregla (pedido del usuario, 02-10-2026: «en sexto A y B
+ * salen vacíos los avances del PDC 2; debería salirme una advertencia en rojo y
+ * la plataforma guiarme a la solución»).
+ *
+ * El caso que lo destapó: el PDC del 11/09 al 09/10 estaba guardado como N° 3,
+ * así que el casillero del PDC 2 quedaba vacío y el del 3 traía el de octubre.
+ * Si un PDC del curso tiene fechas que caen en las de otro número, se ofrece
+ * usarlo ahí con un toque.
+ *
+ * @param plan el de `planDelTrimestre` CON las fechas del curso (el del PDF)
+ * @returns [{ tipo, num, texto, pdc?, candidato? }]
+ *   tipo: 'numero' | 'falta' | 'vacio' | 'area' | 'nivel' | 'semanas'
+ */
+export function revisarPdcsDelCurso({ curso, periodo, plan, pdcs = [], area }) {
+  if (!plan) return []
+  const problemas = []
+  const trimestre = numeroTrimestre(periodo?.id)
+  const delCurso = pdcs.filter(
+    (p) =>
+      Number(p.trimestre) === trimestre &&
+      mismoNivel(p.nivel, curso?.level) &&
+      numeroGrado(p.grado) === numeroGrado(curso?.grade) &&
+      !pdcVacio(p, area),
+  )
+  const usados = new Set(
+    [1, 2, 3].map((n) => plan.porNumero?.[n]?.id).filter(Boolean),
+  )
+  for (const num of [1, 2, 3]) {
+    const semanas = (plan.avance ?? []).filter((a) => a.num === num)
+    if (!semanas.length) continue
+    const desde = semanas.find((s) => s.desde)?.desde ?? ''
+    const hasta = [...semanas].reverse().find((s) => s.hasta)?.hasta ?? ''
+    const fechas = desde ? ` (del ${ddmmCorto(desde)} al ${ddmmCorto(hasta)})` : ''
+    const pdc = plan.porNumero?.[num]
+    if (!pdc) {
+      // ¿Hay uno del curso con otro número cuyas fechas caen aquí?
+      const candidato = delCurso.find(
+        (p) => Number(p.num_pdc) !== num && seCruzan(p.fecha_inicio, p.fecha_fin, desde, hasta),
+      )
+      if (candidato) {
+        problemas.push({
+          tipo: 'numero',
+          num,
+          candidato,
+          texto: `Tu PDC N° ${candidato.num_pdc} va del ${ddmmCorto(candidato.fecha_inicio)} al ${ddmmCorto(candidato.fecha_fin)}: en tu calendario, esas fechas son del PDC ${num}${usados.has(candidato.id) ? `, y ahora ocupa el lugar del PDC ${candidato.num_pdc}` : ''}.`,
+        })
+      } else {
+        problemas.push({ tipo: 'falta', num, texto: `Falta el PDC ${num}${fechas}: su avance sale vacío.` })
+      }
+      continue
+    }
+    if (!mismoNivel(pdc.nivel, curso?.level)) {
+      problemas.push({ tipo: 'nivel', num, pdc, texto: `El PDC ${num} que elegiste es de ${pdc.nivel} ${pdc.grado}, y este curso es de ${curso?.level}.` })
+      continue
+    }
+    if (pdcVacio(pdc, area)) {
+      const tieneOtraArea = areasDelPlan(pdc).some((a) => a?.area)
+      problemas.push(
+        tieneOtraArea && !areaDelPDC(pdc, area)
+          ? { tipo: 'area', num, pdc, texto: `El PDC ${num} no tiene ${area || 'el área del cuaderno'}: es de ${areasDelPlan(pdc).map((a) => a.area).filter(Boolean).join(', ')}.` }
+          : { tipo: 'vacio', num, pdc, texto: `El PDC ${num}${fechas} se guardó sin armar: su avance sale vacío.` },
+      )
+      continue
+    }
+    const sinTema = semanas.filter((s) => !s.contenido).map((s) => s.semana)
+    if (sinTema.length)
+      problemas.push({
+        tipo: 'semanas',
+        num,
+        pdc,
+        texto: `En el PDC ${num}, ${sinTema.length === 1 ? `la semana ${sinTema[0]} no tiene` : `las semanas ${sinTema.join(', ')} no tienen`} tema.`,
+      })
+  }
+  return problemas
+}
