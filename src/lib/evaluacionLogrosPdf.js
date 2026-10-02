@@ -1,6 +1,11 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { RESULTADOS_LOGRO, comoSeEvalua, listaDeNivelacion } from './evaluacionLogros.js'
+import {
+  RESULTADOS_LOGRO,
+  comoSeEvalua,
+  esDeEducacionFisica,
+  listaDeNivelacion,
+} from './evaluacionLogros.js'
 
 /**
  * La evaluación de logros del trimestre en PDF (ver lib/evaluacionLogros.js):
@@ -108,7 +113,7 @@ export function crearEvaluacionLogrosPdf({
         String(it.pdc),
         DIMENSION[it.dimension],
         it.texto,
-        comoSeEvalua(it, { conDemostracion }),
+        comoSeEvalua(it, { conDemostracion, area: config.area }),
       ]),
       columnStyles: {
         0: { cellWidth: 9, halign: 'center', fontStyle: 'bold' },
@@ -134,19 +139,33 @@ export function crearEvaluacionLogrosPdf({
           ],
           ['65-80', 'Cierre: qué logramos este trimestre y qué vamos a reforzar.'],
         ]
-      : [
-          ['0-10', 'Calentamiento.'],
-          [
-            '10-45',
-            'Circuito de estaciones prácticas (Hacer): el maestro observa y marca en la planilla.',
+      : esDeEducacionFisica(config.area)
+        ? [
+            ['0-10', 'Calentamiento.'],
+            [
+              '10-45',
+              'Circuito de estaciones prácticas (Hacer): el maestro observa y marca en la planilla.',
+            ],
+            ['45-60', 'Preguntas cortas de Saber, orales o escritas.'],
+            [
+              '60-75',
+              'Autoevaluación: cada uno llena su ficha (la autoevaluación va junto a esta evaluación).',
+            ],
+            ['75-80', 'Cierre: qué logramos este trimestre y qué vamos a reforzar.'],
+          ]
+        : [
+            ['0-10', 'Inicio: recordamos lo trabajado en los tres PDC del trimestre.'],
+            [
+              '10-45',
+              'Tarea práctica (Hacer): cada uno la resuelve o la produce; el maestro observa y marca en la planilla.',
+            ],
+            ['45-60', 'Preguntas cortas de Saber, orales o escritas.'],
+            [
+              '60-75',
+              'Autoevaluación: cada uno llena su ficha (la autoevaluación va junto a esta evaluación).',
+            ],
+            ['75-80', 'Cierre: qué logramos este trimestre y qué vamos a reforzar.'],
           ],
-          ['45-60', 'Preguntas cortas de Saber, orales o escritas.'],
-          [
-            '60-75',
-            'Autoevaluación: cada uno llena su ficha (la autoevaluación va junto a esta evaluación).',
-          ],
-          ['75-80', 'Cierre: qué logramos este trimestre y qué vamos a reforzar.'],
-        ],
     columnStyles: { 0: { cellWidth: 18, halign: 'center' } },
   })
   if (conDemostracion)

@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import { esDeEducacionFisica } from './evaluacionLogros.js'
 
 /**
  * La evaluación de cierre de un PDC en PDF (ver lib/evaluacionCierre.js): para
@@ -25,6 +26,7 @@ export function crearEvaluacionCierrePdf({ config = {}, curso, mes, evaluacion }
   const alto = doc.internal.pageSize.getHeight()
   const util = ancho - 2 * M
   const { estaciones, preguntas, ser, fecha } = evaluacion
+  const fisica = esDeEducacionFisica(config.area)
   let y = M
 
   const titulo = (texto) => {
@@ -86,19 +88,27 @@ export function crearEvaluacionCierrePdf({ config = {}, curso, mes, evaluacion }
   titulo('La clase (80 min)')
   tabla({
     head: [['Minutos', 'Qué se hace']],
+    // En Educación Física, circuito en la cancha; en las demás áreas, tarea en el aula.
     body: [
-      ['0-10', 'Calentamiento y explicación de las estaciones.'],
-      [
-        '10-45',
-        'Circuito de estaciones prácticas (Hacer): el maestro observa y marca en la planilla.',
-      ],
+      fisica
+        ? ['0-10', 'Calentamiento y explicación de las estaciones.']
+        : ['0-10', 'Inicio: recordamos lo trabajado en el PDC.'],
+      fisica
+        ? [
+            '10-45',
+            'Circuito de estaciones prácticas (Hacer): el maestro observa y marca en la planilla.',
+          ]
+        : [
+            '10-45',
+            'Tareas prácticas (Hacer): cada uno las resuelve o las produce; el maestro observa y marca en la planilla.',
+          ],
       ['45-65', 'Preguntas de Saber: hoja del estudiante, o de forma oral para quien lo necesite.'],
       ['65-80', 'Cierre: qué aprendimos en este PDC y qué reforzamos en el siguiente.'],
     ],
     columnStyles: { 0: { cellWidth: 18, halign: 'center' } },
   })
 
-  titulo('Hacer: estaciones del circuito')
+  titulo(fisica ? 'Hacer: estaciones del circuito' : 'Hacer: tareas prácticas')
   if (estaciones.length)
     tabla({
       head: [['', 'Qué demuestra', 'Cómo se mide']],
