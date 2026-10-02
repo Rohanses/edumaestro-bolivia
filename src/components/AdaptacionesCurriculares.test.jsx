@@ -95,7 +95,7 @@ const PLAN = [
 afterEach(cleanup)
 
 /** Monta el componente con el banco ya cargado. Devuelve el estado vivo. */
-async function montar(valorInicial, desdeCuaderno = []) {
+async function montar(valorInicial, desdeCuaderno = [], { autoTraer = false } = {}) {
   const estado = { valor: valorInicial }
   let volverAPintar = () => {}
   const onChange = vi.fn((v) => {
@@ -108,6 +108,7 @@ async function montar(valorInicial, desdeCuaderno = []) {
       onChange={onChange}
       contenidosDelPlan={PLAN}
       desdeCuaderno={desdeCuaderno}
+      autoTraer={autoTraer}
     />
   )
   const { rerender } = render(pintar())
@@ -331,7 +332,7 @@ describe('lo anotado en el cuaderno', () => {
       n('TDAH', 'significativa'),
       n('Talento extraordinario', 'acceso', 'Retos extra'),
     ])
-    expect(screen.getByText(/3 con adaptación significativa → 1 fila/)).toBeTruthy()
+    expect(screen.getByText(/1 fila en la tabla, una por necesidad/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Traerlos a este PDC' }))
     expect(estado.valor.significativas).toHaveLength(1)
     expect(estado.valor.significativas[0]).toMatchObject({ tipo: 'TDAH', cantidad: 3 })
@@ -339,5 +340,66 @@ describe('lo anotado en el cuaderno', () => {
     expect(estado.valor.general).toContain('(1 estudiante): Retos extra.')
     expect(screen.getByText(/3 estudiantes · TDAH/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Traerlos a este PDC' })).toBeNull()
+  })
+
+  // Pedido del usuario (01-10-2026): que se llenen solas, por curso, con lo que
+  // ya está en la lista; y que entren los que trabajan a distancia.
+  const n = (tipo, extra = {}) => ({
+    curso: 'Primaria 5° A',
+    tipo,
+    subtipo: '',
+    tipoOtro: '',
+    apoyo: '',
+    alcance: 'significativa',
+    ...extra,
+  })
+
+  it('en un PDC nuevo se llena sola, en el orden de la norma, y se puede quitar', async () => {
+    const { estado } = await montar(
+      adaptacionesVacias(),
+      [
+        n('Situación temporal', { ausencia: true, reducida: true }),
+        n('TDAH', { apoyo: 'Consignas cortas' }),
+        n('Discapacidad', { subtipo: 'Visual' }),
+      ],
+      { autoTraer: true },
+    )
+    const tipos = estado.valor.significativas.map((e) => e.tipo)
+    expect(tipos).toEqual(['Discapacidad', 'TDAH', 'Situación temporal'])
+    expect(estado.valor.traidoSolo).toBe(true)
+    const distancia = estado.valor.significativas[2]
+    expect(distancia.adaptacion).toContain('Continuidad a distancia')
+    expect(distancia.adaptacion).toContain('carga reducida')
+    expect(distancia.criterio).toContain('entregas semanales')
+    expect(screen.getByText(/Llenado solo desde tu cuaderno/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'No lo quiero en este PDC' }))
+    expect(estado.valor.significativas).toHaveLength(0)
+    // Quitado una vez, no vuelve a llenarse solo; queda el botón para traerlo.
+    await act(async () => {})
+    expect(estado.valor.significativas).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'Traerlos a este PDC' })).toBeTruthy()
+  })
+
+  it('no se llena sola encima de lo escrito, ni en un PDC ya guardado', async () => {
+    const escrito = { general: 'Más tiempo', significativas: [] }
+    const a = await montar(escrito, [n('TDAH')], { autoTraer: true })
+    expect(a.estado.valor).toBe(escrito)
+    cleanup()
+    const b = await montar(adaptacionesVacias(), [n('TDAH')], { autoTraer: false })
+    expect(b.estado.valor.significativas).toHaveLength(0)
+  })
+
+  it('los ausentes cuentan aparte y van en una sola fila de «Situación temporal»', async () => {
+    await montar(adaptacionesVacias(), [
+      n('TDAH'),
+      n('Situación temporal', { ausencia: true }),
+      n('Situación temporal', { ausencia: true }),
+    ])
+    expect(
+      screen.getByText(
+        /1 estudiante con necesidades educativas y 2 estudiantes trabajan a distancia/,
+      ),
+    ).toBeTruthy()
+    expect(screen.getByText(/2 filas en la tabla/)).toBeTruthy()
   })
 })

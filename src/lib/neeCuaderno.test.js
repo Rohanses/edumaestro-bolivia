@@ -284,3 +284,62 @@ describe('la ficha 🧩 en la clase', () => {
     expect(nee).toEqual({})
   })
 })
+
+describe('los que trabajan a distancia, en el PDC', () => {
+  const estado = {
+    data: { groups: [c5a] },
+    nee: { c5a: { [clave(0)]: { tipo: 'TDAH' } } },
+    ausencias: {
+      c5a: {
+        [clave(1)]: { motivo: 'salud', desde: '2026-10-05', hasta: '2026-10-30' },
+        [clave(2)]: { motivo: 'viaje', desde: '2026-08-01', hasta: '2026-08-20' },
+      },
+    },
+  }
+  const pdc = { nivel: 'Primaria', grado: '5°', paralelo: 'A' }
+
+  it('entran sólo los que faltan en las fechas del PDC, sin motivo ni nombre', () => {
+    const r = necesidadesParaPdc({
+      cursos: cursosDeTodasLasUnidades(estado),
+      claveDe: claveEstudiante,
+      pdc,
+      ventana: { desde: '2026-10-01', hasta: '2026-10-31' },
+    })
+    expect(r.map((x) => [x.tipo, Boolean(x.ausencia)])).toEqual([
+      ['TDAH', false],
+      ['Situación temporal', true],
+    ])
+    expect(r[1].reducida).toBe(true)
+    expect(JSON.stringify(r)).not.toMatch(/salud|BLANCO|2026-10-05/)
+  })
+
+  it('sin las fechas del PDC no entra ninguna ausencia', () => {
+    const r = necesidadesParaPdc({
+      cursos: cursosDeTodasLasUnidades(estado),
+      claveDe: claveEstudiante,
+      pdc,
+    })
+    expect(r.map((x) => x.tipo)).toEqual(['TDAH'])
+  })
+
+  it('una fila para todos, con su trabajo a distancia, y al final de la tabla', () => {
+    const { significativas } = adaptacionesDelCuaderno(
+      [
+        { tipo: 'Situación temporal', ausencia: true, reducida: false },
+        { tipo: 'TDAH' },
+        { tipo: 'Situación temporal', ausencia: true, reducida: false },
+        { tipo: 'Discapacidad', subtipo: 'Visual' },
+      ],
+      { banco: [], temas: 'Fracciones', vacio: () => ({ contenido: '', tipo: '', subtipo: '' }) },
+    )
+    expect(significativas.map((e) => [e.tipo, e.cantidad])).toEqual([
+      ['Discapacidad', 1],
+      ['TDAH', 1],
+      ['Situación temporal', 2],
+    ])
+    const fila = significativas[2]
+    expect(fila.adaptacion).toContain('Continuidad a distancia')
+    expect(fila.adaptacion).not.toContain('reposo')
+    expect(fila.contenido).toBe('Fracciones')
+  })
+})

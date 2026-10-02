@@ -11,8 +11,19 @@ import { cursosDeTodasLasUnidades, necesidadesParaPdc } from '../lib/neeCuaderno
  * Se lee lo guardado en el equipo y, si no hay nada, lo guardado en la cuenta:
  * hay quien arma el cuaderno en la computadora y el PDC en el celular. Sin
  * cuaderno, o sin red, no hay nada que ofrecer y el PDC sigue como siempre.
+ *
+ * Trae también a los que tienen permiso en las fechas del PDC (`ausencia:
+ * true`). Las fechas son las que el maestro puso en el PDC; sin ellas, las
+ * próximas cinco semanas desde hoy: el PDC se arma para el mes que viene.
  */
-export function useNeeDelCuaderno(userId, { nivel, grado, paralelo } = {}) {
+export function ventanaDelPdc({ fechaInicio, fechaFin, hoy = new Date() } = {}) {
+  if (fechaInicio && fechaFin && fechaFin >= fechaInicio)
+    return { desde: fechaInicio, hasta: fechaFin }
+  const iso = (d) => d.toISOString().slice(0, 10)
+  return { desde: iso(hoy), hasta: iso(new Date(hoy.getTime() + 35 * 86400000)) }
+}
+
+export function useNeeDelCuaderno(userId, { nivel, grado, paralelo, fechaInicio, fechaFin } = {}) {
   const { data: estado } = useCarga(userId ? `cuaderno-nee:${userId}` : null, async () => {
     try {
       const local = JSON.parse(localStorage.getItem(PREFIJO_CUADERNO + userId) ?? 'null')
@@ -32,5 +43,6 @@ export function useNeeDelCuaderno(userId, { nivel, grado, paralelo } = {}) {
     cursos: cursosDeTodasLasUnidades(estado),
     claveDe: claveEstudiante,
     pdc: { nivel, grado, paralelo },
+    ventana: ventanaDelPdc({ fechaInicio, fechaFin }),
   })
 }
