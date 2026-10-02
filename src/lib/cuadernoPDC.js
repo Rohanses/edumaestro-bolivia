@@ -76,7 +76,7 @@ const numeroGrado = (g) => String(g ?? '').match(/\d{1,2}/)?.[0] ?? ''
 const paraleloDe = (g) => String(g ?? '').match(/\d{1,2}\s*[°º]?\s*([A-Za-z])(?![A-Za-z])/)?.[1]?.toUpperCase() ?? ''
 
 /** El nivel del SIE («Secundaria Comunitaria Productiva») frente al del PDC («Secundaria», «BTH»…). */
-function mismoNivel(nivelPdc, nivelCurso) {
+export function mismoNivel(nivelPdc, nivelCurso) {
   const p = sinTildes(nivelPdc)
   const c = sinTildes(nivelCurso)
   if (!p || !c) return true
@@ -409,9 +409,10 @@ export function revisarPdcsDelCurso({ curso, periodo, plan, pdcs = [], area }) {
   if (!plan) return []
   const problemas = []
   const trimestre = numeroTrimestre(periodo?.id)
+  // De cualquier trimestre: un PDC guardado en el trimestre equivocado se
+  // reconoce por sus fechas igual que uno guardado con el número equivocado.
   const delCurso = pdcs.filter(
     (p) =>
-      Number(p.trimestre) === trimestre &&
       mismoNivel(p.nivel, curso?.level) &&
       numeroGrado(p.grado) === numeroGrado(curso?.grade) &&
       !pdcVacio(p, area),
@@ -429,17 +430,24 @@ export function revisarPdcsDelCurso({ curso, periodo, plan, pdcs = [], area }) {
     if (!pdc) {
       // ¿Hay uno del curso con otro número cuyas fechas caen aquí?
       const candidato = delCurso.find(
-        (p) => Number(p.num_pdc) !== num && seCruzan(p.fecha_inicio, p.fecha_fin, desde, hasta),
+        (p) =>
+          (Number(p.num_pdc) !== num || Number(p.trimestre) !== trimestre) &&
+          seCruzan(p.fecha_inicio, p.fecha_fin, desde, hasta),
       )
       if (candidato) {
+        const otroTrimestre = Number(candidato.trimestre) !== trimestre
         problemas.push({
           tipo: 'numero',
           num,
           candidato,
-          texto: `Tu PDC N° ${candidato.num_pdc} va del ${ddmmCorto(candidato.fecha_inicio)} al ${ddmmCorto(candidato.fecha_fin)}: en tu calendario, esas fechas son del PDC ${num}${usados.has(candidato.id) ? `, y ahora ocupa el lugar del PDC ${candidato.num_pdc}` : ''}.`,
+          texto: `Tu PDC N° ${candidato.num_pdc}${otroTrimestre ? ` (guardado en el ${candidato.trimestre}.er trimestre)` : ''} va del ${ddmmCorto(candidato.fecha_inicio)} al ${ddmmCorto(candidato.fecha_fin)}: en tu calendario, esas fechas son del PDC ${num}${usados.has(candidato.id) ? `, y ahora ocupa el lugar del PDC ${candidato.num_pdc}` : ''}.`,
         })
       } else {
-        problemas.push({ tipo: 'falta', num, texto: `Falta el PDC ${num}${fechas}: su avance sale vacío.` })
+        problemas.push({
+          tipo: 'falta',
+          num,
+          texto: `Falta el PDC ${num}${fechas}: no hay uno de ${curso?.level ?? 'este nivel'} ${numeroGrado(curso?.grade)}° en tu historial para esas fechas, y su avance sale vacío.`,
+        })
       }
       continue
     }

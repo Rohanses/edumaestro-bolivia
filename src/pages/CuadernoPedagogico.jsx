@@ -31,6 +31,7 @@ import {
   formulaValoracion,
   pdcVacio,
   pdcsDelCurso,
+  mismoNivel,
   planDelTrimestre,
   revisarPdcsDelCurso,
 } from "../lib/cuadernoPDC.js";
@@ -1442,7 +1443,11 @@ function CuadernoEditor({ userId }) {
         const elegidos = { ...auto };
         [1, 2, 3].forEach((num) => {
           const clave = `${group.id}|${period.id}|${num}`;
-          if (clave in eleccionesPDC) elegidos[num] = pdcs.find((p) => p.id === eleccionesPDC[clave]) ?? null;
+          if (!(clave in eleccionesPDC)) return;
+          const elegido = pdcs.find((p) => p.id === eleccionesPDC[clave]) ?? null;
+          // Uno de otro nivel no se usa: queda el que le toca solo (y se avisa).
+          if (elegido && !mismoNivel(elegido.nivel, group.level)) return;
+          elegidos[num] = elegido;
         });
         result[group.id][period.id] = {
           elegidos,
@@ -2659,8 +2664,23 @@ function CuadernoEditor({ userId }) {
 
   // Lo que está mal en los PDC de cada curso, con su arreglo (02-10-2026: «el
   // avance del PDC 2 sale vacío; que me avise en rojo y me guíe»).
-  const problemasPdc =
-    usarPDC && hayPDC && porTrimestres
+  const deOtroNivel =
+    usarPDC && porTrimestres
+      ? selectedGroups.flatMap((group) =>
+          periodosCuaderno.flatMap((period) =>
+            [1, 2, 3].flatMap((num) => {
+              const clave = `${group.id}|${period.id}|${num}`;
+              const p = clave in eleccionesPDC ? (pdcs || []).find((x) => x.id === eleccionesPDC[clave]) : null;
+              return p && !mismoNivel(p.nivel, group.level)
+                ? [{ group, period, num, tipo: "otroNivel", clave, texto: `Habías elegido para el PDC ${num} uno de ${p.nivel} ${p.grado}, y este curso es de ${group.level}: ya no se usa.` }]
+                : [];
+            }),
+          ),
+        )
+      : [];
+  const problemasPdc = [
+    ...deOtroNivel,
+    ...(usarPDC && hayPDC && porTrimestres
       ? selectedGroups.flatMap((group) =>
           periodosCuaderno.flatMap((period) =>
             revisarPdcsDelCurso({
@@ -2672,7 +2692,13 @@ function CuadernoEditor({ userId }) {
             }).map((x) => ({ ...x, group, period })),
           ),
         )
-      : [];
+      : []),
+  ];
+  const quitarEleccion = (clave) =>
+    setEleccionesPDC((actual) => {
+      const { [clave]: _fuera, ...resto } = actual;
+      return resto;
+    });
   // Usar un PDC con otro número en el lugar que le corresponde por fechas; si
   // ocupaba su propio lugar, ese queda libre (y avisará que falta).
   function usarComo({ group, period, num, candidato }) {
@@ -3760,9 +3786,12 @@ function CuadernoEditor({ userId }) {
                               // Sólo los PDC de la materia del cuaderno: la lista mostraba
                               // los de todas las áreas del trimestre (pedido del usuario,
                               // 24-09-2026). Sin área elegida todavía, se ven todos.
+                              // Sólo del nivel del curso: uno de Secundaria en Primaria
+                              // dejaba el avance vacío (02-10-2026).
                               const delTrimestre = (pdcs || []).filter(
                                 (p) =>
                                   `${p.trimestre}` === `${period.id.match(/\d+/)?.[0]}` &&
+                                  mismoNivel(p.nivel, group.level) &&
                                   (!config.area || coincidenciaArea(p, config.area)),
                               );
                               const mismoGrado = (p) => gradoDe(p.grado) === gradoDe(group.grade);
@@ -3820,6 +3849,10 @@ function CuadernoEditor({ userId }) {
                                                 <option key={p.id} value={p.id}>{etiquetaPDC(p)}</option>
                                               ))}
                                             </optgroup>
+                                          ) : null}
+                                          {/* El que se usó por sus fechas aunque esté guardado en otro trimestre. */}
+                                          {elegido && !delTrimestre.some((p) => p.id === elegido.id) ? (
+                                            <option value={elegido.id}>{etiquetaPDC(elegido)} (guardado en otro trimestre)</option>
                                           ) : null}
                                         </select>
                                         {elegido && !vacio ? (
@@ -4018,6 +4051,11 @@ function CuadernoEditor({ userId }) {
                         <strong>{x.group.label} · {x.period.label}:</strong> {x.texto}
                       </p>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {x.tipo === "otroNivel" ? (
+                          <button type="button" onClick={() => quitarEleccion(x.clave)} className="rounded-md bg-danger px-2.5 py-1 font-semibold text-white">
+                            Quitarlo de la lista
+                          </button>
+                        ) : null}
                         {x.tipo === "numero" ? (
                           <button type="button" onClick={() => usarComo(x)} className="rounded-md bg-danger px-2.5 py-1 font-semibold text-white">
                             Usarlo como PDC {x.num}
