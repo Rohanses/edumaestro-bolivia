@@ -32,6 +32,7 @@ import {
   pdcVacio,
   pdcsDelCurso,
   planDelTrimestre,
+  revisarPdcsDelCurso,
 } from "../lib/cuadernoPDC.js";
 import { crearCuadernoPdf, crearHojaDelDiaPdf } from "../lib/cuadernoPdf.js";
 import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
@@ -2656,6 +2657,35 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // Lo que está mal en los PDC de cada curso, con su arreglo (02-10-2026: «el
+  // avance del PDC 2 sale vacío; que me avise en rojo y me guíe»).
+  const problemasPdc =
+    usarPDC && hayPDC && porTrimestres
+      ? selectedGroups.flatMap((group) =>
+          periodosCuaderno.flatMap((period) =>
+            revisarPdcsDelCurso({
+              curso: group,
+              periodo: period,
+              plan: planesParaPasarLista?.[group.id]?.[period.id] ?? null,
+              pdcs: pdcs || [],
+              area: config.area,
+            }).map((x) => ({ ...x, group, period })),
+          ),
+        )
+      : [];
+  // Usar un PDC con otro número en el lugar que le corresponde por fechas; si
+  // ocupaba su propio lugar, ese queda libre (y avisará que falta).
+  function usarComo({ group, period, num, candidato }) {
+    const delPlan = planesParaPasarLista?.[group.id]?.[period.id]?.porNumero ?? {};
+    setEleccionesPDC((actual) => {
+      const nuevo = { ...actual, [`${group.id}|${period.id}|${num}`]: candidato.id };
+      const propio = Number(candidato.num_pdc);
+      if (propio !== num && delPlan[propio]?.id === candidato.id) nuevo[`${group.id}|${period.id}|${propio}`] = "";
+      return nuevo;
+    });
+    toast(`Listo: el PDC del ${String(candidato.fecha_inicio).slice(8, 10)}/${String(candidato.fecha_inicio).slice(5, 7)} queda como PDC ${num} de ${group.label}.`, "exito");
+  }
+
   async function descargarDelDia(tipo, { curso, clase, mes }) {
     if (!clase) return;
     if (!(await asegurarPago())) return;
@@ -3975,6 +4005,44 @@ function CuadernoEditor({ userId }) {
                 ) : null}
               </div>
             </details>
+
+            {problemasPdc.length ? (
+              <div role="alert" className="mb-4 rounded-xl border border-danger/50 bg-danger/5 p-3">
+                <p className="text-sm font-semibold text-danger">
+                  Antes de descargar: {problemasPdc.length === 1 ? "hay 1 PDC que no va a salir bien" : `hay ${problemasPdc.length} PDC que no van a salir bien`} en el avance
+                </p>
+                <ul className="mt-2 space-y-2">
+                  {problemasPdc.map((x) => (
+                    <li key={`${x.group.id}|${x.period.id}|${x.num}|${x.tipo}`} className="rounded-lg bg-card p-2 text-xs text-slate-700">
+                      <p>
+                        <strong>{x.group.label} · {x.period.label}:</strong> {x.texto}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {x.tipo === "numero" ? (
+                          <button type="button" onClick={() => usarComo(x)} className="rounded-md bg-danger px-2.5 py-1 font-semibold text-white">
+                            Usarlo como PDC {x.num}
+                          </button>
+                        ) : null}
+                        {x.tipo === "falta" && config.area ? (
+                          <button type="button" onClick={() => crearElQueFalta(x.group, x.period, x.num)} className="rounded-md bg-danger px-2.5 py-1 font-semibold text-white">
+                            Crear el PDC {x.num}
+                          </button>
+                        ) : null}
+                        {x.tipo === "vacio" || x.tipo === "semanas" ? (
+                          <button type="button" onClick={() => volverAArmar(x.pdc)} className="rounded-md bg-danger px-2.5 py-1 font-semibold text-white">
+                            {x.tipo === "vacio" ? "Volver a armarlo" : "Completar el PDC"}
+                          </button>
+                        ) : null}
+                        <button type="button" onClick={() => irAlPaso(3)} className="rounded-md border border-danger/40 px-2.5 py-1 font-semibold text-danger">
+                          {x.tipo === "falta" || x.tipo === "numero" ? "Elegir uno en «Mis PDC»" : "Elegir otro en «Mis PDC»"}
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-[11px] text-slate-500">Puedes descargar igual: esas semanas saldrán marcadas en rojo en el avance.</p>
+              </div>
+            ) : null}
 
             <p className="mb-3 text-sm text-slate-700">
               {selectedGroups.length} curso(s) · {totalEstudiantes} estudiante(s) · {periodosCuaderno.map((period) => period.label).join(", ")}

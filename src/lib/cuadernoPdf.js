@@ -637,9 +637,22 @@ function paginaAvance(doc, { curso, periodo, plan, config }) {
     const pdc = plan.porNumero?.[num]
     const cabecera = pdc && semanas[0].tienePdc
       ? `PDC ${num}${pdc.deParalelo ? ` (de ${pdc.grado})` : ''} · ${ddmm(semanas[0].desde)} al ${ddmm(semanas.at(-1).hasta)}${semanas[0].objetivo ? `   ·   Objetivo: ${semanas[0].objetivo}` : ''}`
-      : `PDC ${num} · ${ddmm(semanas[0].desde)} al ${ddmm(semanas.at(-1).hasta)} · ${pdc ? 'se guardó vacío: vuelve a armarlo' : 'todavía no está armado'}`
-    body.push([{ content: cabecera, colSpan: 6, styles: { fillColor: COLOR.grupo, fontStyle: 'bold', halign: 'left' } }])
-    semanas.forEach((a) => body.push([`Semana ${a.semana}`, `${ddmm(a.desde)} al ${ddmm(a.hasta)}`, a.contenido, a.actividad, '', 'Avanzado / Parcial / Pendiente']))
+      : `PDC ${num} · ${ddmm(semanas[0].desde)} al ${ddmm(semanas.at(-1).hasta)} · FALTA: ${pdc ? 'se guardó vacío, vuelve a armarlo' : 'todavía no está armado'} (revisa «Listo para imprimir» en el cuaderno)`
+    // En rojo lo que falta: en blanco parecía un error del cuaderno (02-10-2026).
+    const falta = !(pdc && semanas[0].tienePdc)
+    body.push([{ content: cabecera, colSpan: 6, styles: { fillColor: falta ? [253, 226, 226] : COLOR.grupo, textColor: falta ? [180, 30, 30] : COLOR.texto, fontStyle: 'bold', halign: 'left' } }])
+    semanas.forEach((a) => {
+      const vacia = !a.contenido
+      const rojo = { textColor: [180, 30, 30], fontStyle: 'italic' }
+      body.push([
+        `Semana ${a.semana}`,
+        `${ddmm(a.desde)} al ${ddmm(a.hasta)}`,
+        vacia ? { content: falta ? 'Falta el PDC' : 'Sin tema en el PDC', styles: rojo } : a.contenido,
+        a.actividad,
+        '',
+        'Avanzado / Parcial / Pendiente',
+      ])
+    })
   }
   autoTable(doc, {
     startY: y0,
