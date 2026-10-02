@@ -2631,6 +2631,29 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // La evaluación de cierre de un PDC (lib/evaluacionCierre.js): la última clase del mes.
+  async function descargarCierre(curso, mes) {
+    if (!(await asegurarPago())) return;
+    try {
+      const [{ evaluacionDeCierre }, { crearEvaluacionCierrePdf }] = await Promise.all([
+        import("../lib/evaluacionCierre.js"),
+        import("../lib/evaluacionCierrePdf.js"),
+      ]);
+      const evaluacion = evaluacionDeCierre({
+        mes,
+        plan: planesParaPasarLista?.[curso.id]?.[mes.periodoId] ?? null,
+        area: config.area,
+        nivel: curso.level,
+        grado: curso.grade,
+      });
+      const doc = crearEvaluacionCierrePdf({ config: configParaExportar, curso, mes, evaluacion });
+      doc.save(nombreCuaderno(`evaluacion-de-cierre-${slug(mes.etiqueta)}`, { config, grupos: [curso] }));
+      track("cierre_pdc_descargado", { estaciones: evaluacion.estaciones.length, preguntas: evaluacion.preguntas.length });
+    } catch (e) {
+      toast(`No se pudo crear la evaluación: ${e.message}`, "error");
+    }
+  }
+
   async function descargarDelDia(tipo, { curso, clase, mes }) {
     if (!clase) return;
     if (!(await asegurarPago())) return;
@@ -4047,6 +4070,7 @@ function CuadernoEditor({ userId }) {
                     cierres={cierres}
                     onCierres={setCierres}
                     onDescargarDetallado={descargarDetallado}
+                    onDescargarEvaluacion={descargarCierre}
                   />
                 </div>
               </details>
