@@ -316,12 +316,20 @@ export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], a
   }
 
   const criterios = { ser: [], saber: [], hacer: [] }
+  // Qué criterios tiene CADA PDC (posiciones en `criterios`), aunque el texto se
+  // repita entre PDC. Antes un criterio repetido —el mismo de Ser en el PDC 1 y
+  // el 2, lo más común— quedaba sólo como del 1, y las notas de ese criterio en
+  // las clases del 2 no entraban al registro (auditoría del 02-10-2026).
+  const porPdc = { 1: { ser: [], saber: [], hacer: [] }, 2: { ser: [], saber: [], hacer: [] }, 3: { ser: [], saber: [], hacer: [] } }
   for (const num of [1, 2, 3]) {
     const a = areaDelPDC(porNumero[num], area)
     for (const dim of Object.keys(criterios)) {
       for (const texto of a?.criterios?.[dim] ?? []) {
         const t = normalizeText(typeof texto === 'string' ? texto : texto?.texto)
-        if (t && !criterios[dim].some((c) => c.texto === t)) criterios[dim].push({ num, texto: t })
+        if (!t) continue
+        let i = criterios[dim].findIndex((c) => c.texto === t)
+        if (i < 0) i = criterios[dim].push({ num, texto: t }) - 1
+        if (!porPdc[num][dim].includes(i)) porPdc[num][dim].push(i)
       }
     }
   }
@@ -332,8 +340,21 @@ export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], a
     avance,
     temaPorFecha,
     criterios,
+    porPdc,
     totalCriterios: criterios.ser.length + criterios.saber.length + criterios.hacer.length,
   }
+}
+
+/**
+ * Los criterios de UN PDC en una dimensión, con su posición en el registro
+ * del trimestre: también los que repite de otro PDC (ver `porPdc`).
+ * @returns [{ i, num, texto }]
+ */
+export function criteriosDelPdc(plan, num, dim) {
+  const lista = plan?.criterios?.[dim] ?? []
+  const indices = plan?.porPdc?.[num]?.[dim]
+  if (!indices) return lista.map((c, i) => ({ ...c, i })).filter((c) => c.num === num)
+  return indices.map((i) => ({ ...lista[i], i }))
 }
 
 /**
@@ -405,7 +426,7 @@ const seCruzan = (a1, a2, b1, b2) => Boolean(a1 && a2 && b1 && b2 && a1 <= b2 &&
  * @returns [{ tipo, num, texto, pdc?, candidato? }]
  *   tipo: 'numero' | 'falta' | 'vacio' | 'area' | 'nivel' | 'semanas'
  */
-export function revisarPdcsDelCurso({ curso, periodo, plan, pdcs = [], area }) {
+export function revisarPdcsDelCurso({ curso, periodo, plan, pdcs = [], area, notasCurso }) {
   if (!plan) return []
   const problemas = []
   const trimestre = numeroTrimestre(periodo?.id)
@@ -426,6 +447,14 @@ export function revisarPdcsDelCurso({ curso, periodo, plan, pdcs = [], area }) {
     const desde = semanas.find((s) => s.desde)?.desde ?? ''
     const hasta = [...semanas].reverse().find((s) => s.hasta)?.hasta ?? ''
     const fechas = desde ? ` (del ${ddmmCorto(desde)} al ${ddmmCorto(hasta)})` : ''
+    // Las notas ya puestas en esas clases siguen guardadas, pero sin PDC no
+    // tienen criterio y no entran al registro: que se sepa (02-10-2026).
+    const conNotas = semanas
+      .flatMap((s) => s.fechas ?? [])
+      .filter((f) => Object.keys(notasCurso?.[f] ?? {}).length).length
+    const avisoNotas = conNotas
+      ? ` Ya pusiste notas en ${conNotas} ${conNotas === 1 ? 'clase' : 'clases'} de esas fechas: están guardadas y entran al registro en cuanto lo conectes.`
+      : ''
     const pdc = plan.porNumero?.[num]
     if (!pdc) {
       // ¿Hay uno del curso con otro número cuyas fechas caen aquí?
@@ -440,13 +469,13 @@ export function revisarPdcsDelCurso({ curso, periodo, plan, pdcs = [], area }) {
           tipo: 'numero',
           num,
           candidato,
-          texto: `Tu PDC N° ${candidato.num_pdc}${otroTrimestre ? ` (guardado en el ${candidato.trimestre}.er trimestre)` : ''} va del ${ddmmCorto(candidato.fecha_inicio)} al ${ddmmCorto(candidato.fecha_fin)}: en tu calendario, esas fechas son del PDC ${num}${usados.has(candidato.id) ? `, y ahora ocupa el lugar del PDC ${candidato.num_pdc}` : ''}.`,
+          texto: `Tu PDC N° ${candidato.num_pdc}${otroTrimestre ? ` (guardado en el ${candidato.trimestre}.er trimestre)` : ''} va del ${ddmmCorto(candidato.fecha_inicio)} al ${ddmmCorto(candidato.fecha_fin)}: en tu calendario, esas fechas son del PDC ${num}${usados.has(candidato.id) ? `, y ahora ocupa el lugar del PDC ${candidato.num_pdc}` : ''}.${avisoNotas}`,
         })
       } else {
         problemas.push({
           tipo: 'falta',
           num,
-          texto: `Falta el PDC ${num}${fechas}: no hay uno de ${curso?.level ?? 'este nivel'} ${numeroGrado(curso?.grade)}° en tu historial para esas fechas, y su avance sale vacío.`,
+          texto: `Falta el PDC ${num}${fechas}: no hay uno de ${curso?.level ?? 'este nivel'} ${numeroGrado(curso?.grade)}° en tu historial para esas fechas, y su avance sale vacío.${avisoNotas}`,
         })
       }
       continue
@@ -460,7 +489,7 @@ export function revisarPdcsDelCurso({ curso, periodo, plan, pdcs = [], area }) {
       problemas.push(
         tieneOtraArea && !areaDelPDC(pdc, area)
           ? { tipo: 'area', num, pdc, texto: `El PDC ${num} no tiene ${area || 'el área del cuaderno'}: es de ${areasDelPlan(pdc).map((a) => a.area).filter(Boolean).join(', ')}.` }
-          : { tipo: 'vacio', num, pdc, texto: `El PDC ${num}${fechas} se guardó sin armar: su avance sale vacío.` },
+          : { tipo: 'vacio', num, pdc, texto: `El PDC ${num}${fechas} se guardó sin armar: su avance sale vacío.${avisoNotas}` },
       )
       continue
     }
