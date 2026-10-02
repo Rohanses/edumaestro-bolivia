@@ -49,11 +49,16 @@ export function itemsDeLogros(plan) {
  * Cómo se toma cada punto: el Hacer, en una estación práctica (o en la
  * demostración); el Saber, con una pregunta corta, oral o escrita.
  */
-export function comoSeEvalua(item, { conDemostracion = false } = {}) {
+export const esDeEducacionFisica = (area) =>
+  /educaci[oó]n f[ií]sica|deport/i.test(String(area ?? ''))
+
+export function comoSeEvalua(item, { conDemostracion = false, area = '' } = {}) {
   if (item.dimension === 'hacer')
     return conDemostracion
       ? 'Se observa en la demostración y en sus ensayos.'
-      : 'Estación práctica: lo demuestra en un circuito, de a uno o en grupos pequeños.'
+      : esDeEducacionFisica(area)
+        ? 'Estación práctica: lo demuestra en un circuito, de a uno o en grupos pequeños.'
+        : 'Tarea práctica: lo resuelve o lo produce en clase, y el maestro observa cómo lo hace.'
   return 'Pregunta corta: lo explica con sus palabras, de forma oral o escrita, o señalando en un dibujo.'
 }
 

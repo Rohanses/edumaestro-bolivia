@@ -174,3 +174,20 @@ describe('las adaptaciones de un área', () => {
     ).toEqual(['aula1', 'aula2'])
   })
 })
+
+describe('las del área en un PDC de varias áreas', () => {
+  // Auditoría del 02-10-2026: en un PDC de Primaria con cinco áreas, las de la
+  // cancha no deben marcarse antes que las del aula.
+  const banco = [
+    fila('aula1', 'TDAH', '', 'acceso', 91, { area: '' }),
+    fila('aula2', 'TDAH', '', 'organizacion', 90, { area: '' }),
+    fila('ef1', 'TDAH', '', 'organizacion', 230, { area: 'Educación Física' }),
+  ]
+  it('con varias áreas manda la mínima alteración, no el área', () => {
+    const e = elegirNecesidad({ adaptacion: '', criterio: '' }, banco, {
+      tipo: 'TDAH',
+      areas: ['Matemática', 'Educación Física y Deportes'],
+    })
+    expect(banco.filter((b) => barreraMarcada(e, b)).map((b) => b.id)).toEqual(['aula1', 'aula2'])
+  })
+})

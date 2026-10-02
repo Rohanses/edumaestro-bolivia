@@ -122,3 +122,24 @@ describe('pegar un curso que ya existe', () => {
     expect(nuevo.groups).toHaveLength(2)
   })
 })
+
+describe('la evaluación de logros acompaña al estudiante', () => {
+  // Auditoría del 02-10-2026: al corregir un nombre, sus marcas de la evaluación
+  // de logros del trimestre quedaban con la clave vieja.
+  it('al corregir el nombre, sus marcas pasan a la clave nueva', () => {
+    const vieja = claveEstudiante(curso.students[1], curso)
+    const logros = { c5: { 'trimestre-1': { [vieja]: { 'p1-hacer': 'N' } } } }
+    const r = editarEstudiante(
+      { data, logros },
+      { cursoId: 'c5', indice: 1, cambios: { nombre: 'MAMANI ANA' } },
+    )
+    const nueva = claveEstudiante(r.data.groups[0].students[1], r.data.groups[0])
+    expect(r.cambioClave).toBe(true)
+    expect(r.logros.c5['trimestre-1'][nueva]).toEqual({ 'p1-hacer': 'N' })
+    expect(r.logros.c5['trimestre-1'][vieja]).toBeUndefined()
+  })
+
+  it('sin logros todavía, no se rompe', () => {
+    expect(reclavar({}, 'c5', [['a', 'b']]).logros).toBeUndefined()
+  })
+})

@@ -1911,12 +1911,13 @@ function CuadernoEditor({ userId }) {
         .map((st) => [claveEstudiante(st, antes), claveEstudiante(st, despues)])
         .filter(([a, b]) => a !== b);
       if (pares.length) {
-        const movido = reclavar({ marcas, notas, casillas, nee, ausencias }, groupId, pares);
+        const movido = reclavar({ marcas, notas, casillas, nee, ausencias, logros }, groupId, pares);
         setMarcas(movido.marcas);
         setNotas(movido.notas);
         setCasillas(movido.casillas);
         setNee(movido.nee);
         setAusencias(movido.ausencias);
+        setLogros(movido.logros);
       }
     }
     setData((current) => {
@@ -1967,13 +1968,14 @@ function CuadernoEditor({ userId }) {
   }
 
   function editarEnLista(cursoId, indice, cambios) {
-    const r = editarEstudiante({ data, marcas, notas, casillas, nee, ausencias }, { cursoId, indice, cambios });
+    const r = editarEstudiante({ data, marcas, notas, casillas, nee, ausencias, logros }, { cursoId, indice, cambios });
     setData(r.data);
     setMarcas(r.marcas);
     setNotas(r.notas);
     setCasillas(r.casillas);
     setNee(r.nee);
     setAusencias(r.ausencias);
+    setLogros(r.logros);
     return r;
   }
 
@@ -3077,7 +3079,9 @@ function CuadernoEditor({ userId }) {
               </div>
             ) : null}
 
-            {selectedGroups.length ? (
+            {/* Sólo Educación Física por ahora: los estilos son de cancha. Música,
+                Artes Plásticas y ferias quedan pendientes (decisión del usuario). */}
+            {selectedGroups.length && /educaci[oó]n f[ií]sica|deport/i.test(config.area ?? "") ? (
               <div className="mt-4 rounded-lg border border-slate-200 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -4205,6 +4209,7 @@ function CuadernoEditor({ userId }) {
           logros={logros}
           onLogros={setLogros}
           onDescargar={descargarLogros}
+          area={config.area}
         />
       ) : null}
       {proyectoAbierto && selectedGroups.length ? (

@@ -38,6 +38,7 @@ export default function EvaluacionLogros({
   logros = {},
   onLogros,
   onDescargar,
+  area = '',
 }) {
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
   const [periodoId, setPeriodoId] = useState(periodoInicial ?? periodos.at(-1)?.id ?? '')
@@ -132,7 +133,7 @@ export default function EvaluacionLogros({
                 <li key={it.id}>
                   <strong>P{i + 1}</strong> · PDC {it.pdc} · {DIMENSION[it.dimension]}: {it.texto}{' '}
                   <span className="text-slate-500">
-                    — {comoSeEvalua(it, { conDemostracion: Boolean(demo) })}
+                    — {comoSeEvalua(it, { conDemostracion: Boolean(demo), area })}
                   </span>
                 </li>
               ))}

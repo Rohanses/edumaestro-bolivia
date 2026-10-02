@@ -177,9 +177,9 @@ export function quitarTodas(e, sugs = []) {
  * Las barreras que se marcan de entrada: las primeras que no alteran el alcance,
  * y antes las propias del área —en Educación Física, las de la cancha—.
  */
-export const preseleccion = (sugs = [], n = PRESELECCION) =>
+export const preseleccion = (sugs = [], n = PRESELECCION, { preferirArea = true } = {}) =>
   [...sugs.filter((s) => !alteraAlcance(s))]
-    .sort((a, b) => Number(especificaDeArea(b)) - Number(especificaDeArea(a)))
+    .sort((a, b) => (preferirArea ? Number(especificaDeArea(b)) - Number(especificaDeArea(a)) : 0))
     .slice(0, n)
 
 /**
@@ -204,7 +204,11 @@ export function elegirNecesidad(e, banco, { tipo = e?.tipo ?? '', subtipo = '', 
   let nuevo = { ...e, tipo, subtipo, ...quitarTodas(e, anteriores) }
   const nuevas = barrerasDe(banco, tipo, subtipo, { areas })
   if (!limpio(nuevo.adaptacion) && !limpio(nuevo.criterio)) {
-    for (const s of preseleccion(nuevas)) nuevo = { ...nuevo, ...ponerBarrera(nuevo, s) }
+    // Las de un área se marcan primero sólo si el PDC es de esa área sola: en un
+    // PDC de Primaria con cinco áreas, las de la cancha no son las primeras.
+    const preferirArea = !Array.isArray(areas) || areas.length === 1
+    for (const s of preseleccion(nuevas, PRESELECCION, { preferirArea }))
+      nuevo = { ...nuevo, ...ponerBarrera(nuevo, s) }
     if (!limpio(nuevo.momento)) nuevo.momento = momentoSugerido(nuevo, nuevas)
     if (nuevas.length && !limpio(nuevo.responsable)) nuevo.responsable = 'Maestra/o de aula'
   }

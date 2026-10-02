@@ -104,3 +104,21 @@ describe('la evaluación de logros del trimestre', () => {
     expect(texto).toContain('EVA')
   })
 })
+
+describe('cada área con sus palabras', () => {
+  // Auditoría del 02-10-2026: en Matemática no hay «circuito» ni «calentamiento».
+  it('fuera de Educación Física, el Hacer es una tarea práctica', async () => {
+    const { comoSeEvalua } = await import('./evaluacionLogros.js')
+    const it = { dimension: 'hacer' }
+    expect(comoSeEvalua(it, { area: 'Matemática' })).toMatch(/Tarea práctica/)
+    expect(comoSeEvalua(it, { area: 'Educación Física y Deportes' })).toMatch(/circuito/)
+    const doc = crearEvaluacionLogrosPdf({
+      config: { area: 'Matemática' },
+      curso,
+      periodo: { id: 'trimestre-1', label: 'Trimestre 1' },
+      items: itemsDeLogros(plan),
+      claveDe: claveEstudiante,
+    })
+    expect(doc.output()).not.toContain('Calentamiento')
+  })
+})
