@@ -1274,6 +1274,7 @@ function CuadernoEditor({ userId }) {
   // guarda, y todos juntos son los que se conectan con el cuaderno (paso 3).
   // Si ya llegaron una vez: antes de eso, «no tiene ningún PDC» sería falso.
   const [pdcsListos, setPdcsListos] = useState(false);
+  const [descargandoPdc, setDescargandoPdc] = useState(null);
   useEffect(() => {
     if (!userId) return undefined;
     fetchPDCs({ userId }).finally(() => setPdcsListos(true));
@@ -2482,6 +2483,37 @@ function CuadernoEditor({ userId }) {
     return `N° ${p.num_pdc} · ${area}${p.grado}${temas ? ` · ${temas}` : ""}${pdcVacio(p, config.area) ? " (vacío)" : ""}`;
   };
 
+  // Los PDC conectados al cuaderno, uno por cada PDC distinto, para bajarlos en
+  // Word desde aquí (pedido del usuario, 01-10-2026): el maestro los imprime
+  // junto con el cuaderno y antes tenía que ir a buscarlos a «Mis PDC». Bajar
+  // un PDC guardado no cuesta créditos: ya los gastó al guardarse.
+  const pdcsDelCuaderno = [];
+  if (usarPDC && porTrimestres) {
+    for (const period of periodosCuaderno)
+      for (const num of [1, 2, 3])
+        for (const group of selectedGroups) {
+          const p = planes[group.id]?.[period.id]?.elegidos?.[num];
+          if (!p || pdcVacio(p, config.area)) continue;
+          const ya = pdcsDelCuaderno.find((x) => x.pdc.id === p.id);
+          if (ya) ya.cursos.push(group.label);
+          else pdcsDelCuaderno.push({ pdc: p, num, periodo: period.label, cursos: [group.label] });
+        }
+  }
+  async function descargarPdc(p) {
+    if (descargandoPdc) return;
+    setDescargandoPdc(p.id);
+    try {
+      const { descargarPDCGuardado } = await import("./Dashboard.jsx");
+      await descargarPDCGuardado(p);
+      track("docx_descargado_cuaderno", { nivel: p.nivel });
+      toast("⬇️ Descargando el PDC en Word", "info");
+    } catch (e) {
+      toast(`No se pudo descargar el PDC: ${e.message}`, "error");
+    } finally {
+      setDescargandoPdc(null);
+    }
+  }
+
   // El día del maestro (ver lib/hoyEnClase.js y components/HoyEnClase.jsx).
   const ahora = new Date();
   const fechasDe = (group) => periodosCuaderno.flatMap((period) => calendarMap[group.id]?.[period.id] ?? []);
@@ -3616,6 +3648,17 @@ function CuadernoEditor({ userId }) {
                                             </optgroup>
                                           ) : null}
                                         </select>
+                                        {elegido && !vacio ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => descargarPdc(elegido)}
+                                            disabled={Boolean(descargandoPdc)}
+                                            aria-label={`Descargar en Word el PDC ${num} de ${group.label}, ${period.label}`}
+                                            className="rounded-md border border-success/40 px-1.5 py-0.5 text-[10px] font-semibold text-success hover:bg-success/10 disabled:opacity-60"
+                                          >
+                                            {descargandoPdc === elegido.id ? "…" : "⬇ Word"}
+                                          </button>
+                                        ) : null}
                                         {!elegido && config.area ? (
                                           <button
                                             type="button"
@@ -3799,6 +3842,37 @@ function CuadernoEditor({ userId }) {
                 <DocumentIcon /> Credenciales con QR
               </button>
             </div>
+            {pdcsDelCuaderno.length ? (
+              <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <p className="text-sm font-semibold text-slate-800">Los PDC de este cuaderno</p>
+                <p className="mt-1 text-xs text-slate-600">
+                  Los que conectaste en «Mis PDC», en Word, para imprimirlos con el cuaderno. No cuestan créditos.
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {pdcsDelCuaderno.map(({ pdc, num, periodo, cursos }) => (
+                    <li key={pdc.id} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-slate-800">
+                          PDC {num} · {periodo}
+                        </span>
+                        <span className="block truncate text-xs text-slate-500">
+                          {cursos.join(", ")} · {resumenTemas(temasDePDC(pdc), 70) || pdc.grado}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => descargarPdc(pdc)}
+                        disabled={Boolean(descargandoPdc)}
+                        aria-label={`Descargar en Word el PDC ${num} de ${periodo}`}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-card px-3 py-2 text-xs font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60"
+                      >
+                        <DocumentIcon /> {descargandoPdc === pdc.id ? "Preparando…" : "Word"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {usarPDC && hayPDC ? (
               <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-sm font-semibold text-slate-800">Cuadernillo del estudiante y guía de clase</p>
