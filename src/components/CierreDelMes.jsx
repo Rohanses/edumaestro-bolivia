@@ -28,6 +28,7 @@ export default function CierreDelMes({
   cierres,
   onCierres,
   onDescargarDetallado,
+  onDescargarEvaluacion,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
@@ -349,6 +350,15 @@ export default function CierreDelMes({
             >
               Registro detallado (PDF)
             </button>
+            {onDescargarEvaluacion ? (
+              <button
+                type="button"
+                onClick={() => onDescargarEvaluacion(curso, mes)}
+                className="rounded-xl border border-primary/40 bg-card px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+              >
+                Evaluación de cierre (PDF)
+              </button>
+            ) : null}
           </div>
         </>
       )}
