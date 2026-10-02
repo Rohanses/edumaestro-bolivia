@@ -384,4 +384,28 @@ describe('la revisión de los PDC antes de descargar', async () => {
     const pdcs = [pdc('p1', 1, '', ''), pdc('p2', 2, '', ''), pdc('p3', 3, '', '')]
     expect(revisarPdcsDelCurso({ curso, periodo, plan: plan(pdcs), pdcs, area: EF })).toEqual([])
   })
+
+  it('un PDC guardado en otro trimestre se reconoce por sus fechas', () => {
+    const pdcs = [
+      pdc('p1', 1, '2026-09-01', '2026-09-22'),
+      pdc('t2', 2, '2026-09-29', '2026-10-20', { trimestre: 2 }),
+      pdc('p3', 3, '2026-11-03', '2026-11-24'),
+    ]
+    const r = revisarPdcsDelCurso({ curso, periodo, plan: plan(pdcs), pdcs, area: EF })
+    expect(r).toHaveLength(1)
+    expect(r[0]).toMatchObject({ tipo: 'numero', num: 2 })
+    expect(r[0].candidato.id).toBe('t2')
+    expect(r[0].texto).toMatch(/guardado en el 2\.er trimestre/)
+  })
+
+  it('uno de Secundaria nunca se ofrece para un curso de Primaria', () => {
+    const pdcs = [
+      pdc('p1', 1, '2026-09-01', '2026-09-22'),
+      pdc('s2', 2, '2026-09-29', '2026-10-20', { nivel: 'Secundaria' }),
+      pdc('p3', 3, '2026-11-03', '2026-11-24'),
+    ]
+    const r = revisarPdcsDelCurso({ curso, periodo, plan: plan(pdcs), pdcs, area: EF })
+    expect(r.map((x) => [x.tipo, x.num])).toEqual([['falta', 2]])
+    expect(r[0].texto).toMatch(/no hay uno de Primaria 6°/)
+  })
 })
