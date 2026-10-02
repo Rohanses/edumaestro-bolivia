@@ -56,7 +56,7 @@ export function guiaPorId(id) {
   for (const f of FAMILIAS)
     for (const lista of Object.values(f.guias ?? {})) {
       const guia = lista.find((g) => g.id === id)
-      if (guia) return { ...guia, familia: f.nombre, molde: f.molde }
+      if (guia) return { ...guia, familia: f.nombre, familiaId: f.id, molde: f.molde }
     }
   return null
 }
@@ -95,7 +95,7 @@ export function guiasDelMes({ clases = [], area, grado } = {}) {
       Math.abs(x.i - posicion) < Math.abs(mejor.i - posicion) ? x : mejor,
     )
     usadas.add(elegida.guia.id)
-    return { ...elegida.guia, familia: familia.nombre, molde: familia.molde }
+    return { ...elegida.guia, familia: familia.nombre, familiaId: familia.id, molde: familia.molde }
   })
 }
 

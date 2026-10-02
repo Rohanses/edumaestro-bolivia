@@ -76,7 +76,8 @@ import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { crearFichasAutoevaluacionPdf } from "../lib/fichasAutoevaluacionPdf.js";
-import { LEYENDA_ADAPTADA, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
+import { LEYENDA_ADAPTADA, adaptacionDelDia, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
+import { ausenciaEn } from "../lib/ausenciasCuaderno.js";
 import { crearListaNeePdf } from "../lib/neePdf.js";
 import { crearInformeNeePdf } from "../lib/informeNeePdf.js";
 import CierreDelMes from "../components/CierreDelMes.jsx";
@@ -2539,6 +2540,21 @@ function CuadernoEditor({ userId }) {
     setListaDesde({ cursoId: curso.id, fecha: clase?.fecha ?? aISO(ahora), vista });
     setListaAbierta(true);
   }
+  // Para la guía del maestro: quién de este curso tiene 🧩 y qué le toca ese día
+  // según el PDC, y quién está con permiso (pedido del usuario, 02-10-2026).
+  const neeEnLaClase = (curso) => (clase) => {
+    const periodo = periodosConFechas.find((p) => p.fechas.includes(clase.fecha));
+    const plan = periodo ? planesParaPasarLista?.[curso.id]?.[periodo.id] : null;
+    return (curso.students ?? []).flatMap((s) => {
+      const n = nee?.[curso.id]?.[claveEstudiante(s, curso)];
+      if (!n?.tipo) return [];
+      const a = adaptacionDelDia({ plan, fecha: clase.fecha, necesidad: n });
+      return [{ nombre: s.name, necesidad: nombreNecesidad(n), apoyo: n.apoyo ?? "", adaptacion: a?.adaptacion ?? "", general: a?.general ?? "" }];
+    });
+  };
+  const ausentesEnLaClase = (curso) => (clase) =>
+    (curso.students ?? []).filter((s) => ausenciaEn(ausencias, curso.id, claveEstudiante(s, curso), clase.fecha)).map((s) => s.name);
+
   async function descargarDelDia(tipo, { curso, clase, mes }) {
     if (!clase) return;
     if (!(await asegurarPago())) return;
@@ -2547,7 +2563,7 @@ function CuadernoEditor({ userId }) {
       const periodo = periodosCuaderno.find((p) => p.id === mes?.periodoId);
       const doc =
         tipo === "guia"
-          ? await crearGuiaMaestroPdf({ config: configParaExportar, curso, clases: [clase], guias: [clase.guia] })
+          ? await crearGuiaMaestroPdf({ config: configParaExportar, curso, clases: [clase], guias: [clase.guia], neeDe: neeEnLaClase(curso), ausentesDe: ausentesEnLaClase(curso) })
           : tipo === "pagina"
             ? await crearPaginaDelDiaPdf({ curso, clase, guia: clase.guia, mes: mes?.etiqueta ?? "" })
             : crearHojaDelDiaPdf({ config: configParaExportar, curso, clase, periodo, notasCurso: notas?.[curso.id], marcasCurso: marcas?.[curso.id], hoja: config.hoja });
@@ -2581,7 +2597,7 @@ function CuadernoEditor({ userId }) {
     setCobrando(true);
     try {
       const args = { config: configParaExportar, curso: mes.curso, clases: mes.clases, guias: mes.guias, mes: mes.etiqueta.split(" · ").slice(1).join(" · ") };
-      const doc = tipo === "guia" ? await crearGuiaMaestroPdf(args) : await crearCuadernilloPdf(args);
+      const doc = tipo === "guia" ? await crearGuiaMaestroPdf({ ...args, neeDe: neeEnLaClase(mes.curso), ausentesDe: ausentesEnLaClase(mes.curso) }) : await crearCuadernilloPdf(args);
       const nombre = tipo === "guia" ? "guia-de-clase" : "cuadernillo";
       const temas = temasParaArchivo(mes.clases.map((c) => c.tema));
       doc.save(`${nombre}-${safeFileName(mes.etiqueta)}${temas ? `-${temas}` : ""}.pdf`);

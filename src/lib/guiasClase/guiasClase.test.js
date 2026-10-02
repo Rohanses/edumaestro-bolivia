@@ -157,9 +157,12 @@ describe('los PDF', () => {
     expect(doc.getNumberOfPages()).toBe(1 + 2 + 4 + 1)
   })
 
-  it('guía del maestro: una página por clase', async () => {
+  // Desde el 02-10-2026 trae material, claves, errores, variantes y seguridad:
+  // cada clase empieza en su hoja y no pasa de dos.
+  it('guía del maestro: cada clase en su hoja, a lo más dos', async () => {
     const doc = await crearGuiaMaestroPdf({ config: { area: EF }, curso, clases: mes, guias })
-    expect(doc.getNumberOfPages()).toBe(4)
+    expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(4)
+    expect(doc.getNumberOfPages()).toBeLessThanOrEqual(8)
   })
 })
 
