@@ -38,6 +38,8 @@ export const CAMPOS_UNIDAD = [
   'proyectos',
   // La evaluación de logros de cada trimestre (02-10-2026).
   'logros',
+  // Qué documentos se descargaron y con qué versión de sus PDC (02-10-2026).
+  'descargas',
   'listaPagada',
 ]
 
