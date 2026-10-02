@@ -5,8 +5,15 @@ import { claveEstudiante } from './asistenciaCuaderno.js'
 // Carta horizontal: 279,4 mm menos 7 mm de margen a cada lado.
 const CARTA = 279.4 - 14
 const ancho = (d, nFechas) =>
-  d.W.num + d.W.nombre + 4 * d.W.resumen + d.dims.reduce((s, x) => s + x.items.length, 0) * d.W.item +
-  3 * d.W.prom + d.W.auto + d.W.nota + d.W.valor + (d.fechasEnHoja ? nFechas * d.anchoFecha : 0)
+  d.W.num +
+  d.W.nombre +
+  4 * d.W.resumen +
+  d.dims.reduce((s, x) => s + x.items.length, 0) * d.W.item +
+  3 * d.W.prom +
+  d.W.auto +
+  d.W.nota +
+  d.W.valor +
+  (d.fechasEnHoja ? nFechas * d.anchoFecha : 0)
 
 describe('la hoja de registro en carta, como el registro real', () => {
   it('16 clases del trimestre caben en la hoja y lo que sobra ensancha los nombres', () => {
@@ -45,8 +52,23 @@ describe('la hoja de registro en carta, como el registro real', () => {
 })
 
 describe('el cuaderno en PDF', () => {
-  const alumnos = (n) => Array.from({ length: n }, (_, i) => ({ name: `ESTUDIANTE NÚMERO ${i + 1}`, rude: String(i), gender: 'F', ci: '', birthDate: '2016-01-01' }))
-  const curso = (id, n) => ({ id, label: `Primaria · ${id}`, level: 'Primaria', grade: '5', parallel: id, shift: 'MAÑANA', students: alumnos(n) })
+  const alumnos = (n) =>
+    Array.from({ length: n }, (_, i) => ({
+      name: `ESTUDIANTE NÚMERO ${i + 1}`,
+      rude: String(i),
+      gender: 'F',
+      ci: '',
+      birthDate: '2016-01-01',
+    }))
+  const curso = (id, n) => ({
+    id,
+    label: `Primaria · ${id}`,
+    level: 'Primaria',
+    grade: '5',
+    parallel: id,
+    shift: 'MAÑANA',
+    students: alumnos(n),
+  })
   const fechas = Array.from({ length: 16 }, (_, i) => `2026-09-${String(i + 1).padStart(2, '0')}`)
 
   it('un trimestre: portada y una hoja de registro por curso, aunque tenga 40 estudiantes', () => {
@@ -58,16 +80,45 @@ describe('el cuaderno en PDF', () => {
       periods: [{ id: 'trimestre-3', label: 'Trimestre 3' }],
       planes: null,
       diasPorCurso: { A: [1], B: [1] },
-      opciones: { hoja: 'carta', filiacion: false, avance: false, centralizador: true },
+      opciones: {
+        hoja: 'carta',
+        filiacion: false,
+        avance: false,
+        centralizador: true,
+        autoevaluacion: false,
+      },
     })
     expect(doc.getNumberOfPages()).toBe(3)
+  })
+
+  it('la autoevaluación del trimestre sale en el cuaderno, con la nota si ya se cargó', () => {
+    // Pedido del usuario (02-10-2026) y RM 0001/2026, Art. 6: el cuaderno lleva
+    // las autoevaluaciones de los estudiantes.
+    const c = curso('A', 3)
+    const [a] = c.students
+    const doc = crearCuadernoPdf({
+      config: { gestion: '2026', area: 'Educación Física y Deportes' },
+      selectedGroups: [c],
+      calendarMap: { A: { 'trimestre-3': fechas } },
+      periods: [{ id: 'trimestre-3', label: 'Trimestre 3' }],
+      planes: null,
+      diasPorCurso: { A: [1] },
+      casillas: { A: { 'trimestre-3': { [claveEstudiante(a, c)]: { auto: '4' } } } },
+      opciones: { hoja: 'carta', filiacion: false, avance: false },
+    })
+    expect(doc.getNumberOfPages()).toBe(3)
+    const texto = doc.output()
+    expect(texto).toContain('REGISTRO DE AUTOEVALUACI')
+    expect(texto).toContain('Respeto las reglas')
   })
 
   it('la hoja del día trae la asistencia que ya se pasó en la app', () => {
     // Pedido del usuario (25-09-2026): pasó lista y la hoja del día salía vacía.
     const c = curso('A', 3)
     const [a, b] = c.students
-    const marcasCurso = { '2026-09-24': { [claveEstudiante(a, c)]: 'F', [claveEstudiante(b, c)]: 'L' } }
+    const marcasCurso = {
+      '2026-09-24': { [claveEstudiante(a, c)]: 'F', [claveEstudiante(b, c)]: 'L' },
+    }
     const doc = crearHojaDelDiaPdf({
       config: { area: 'Educación Física' },
       curso: c,
@@ -88,7 +139,13 @@ describe('el cuaderno en PDF', () => {
     const casillas = {
       A: {
         'trimestre-3': {
-          [clave]: { participacion: '9', 'ser:0': '10', 'saber:0': '40 44', 'hacer:0': '36', auto: '5' },
+          [clave]: {
+            participacion: '9',
+            'ser:0': '10',
+            'saber:0': '40 44',
+            'hacer:0': '36',
+            auto: '5',
+          },
         },
       },
     }
@@ -120,13 +177,31 @@ describe('la hoja de cada clase', () => {
     [35, 24],
     [40, 24],
   ])('con %i estudiantes, 12 clases son %i hojas', (n, hojas) => {
-    const students = Array.from({ length: n }, (_, i) => ({ name: `MAMANI QUISPE JUAN CARLOS ${i + 1}` }))
+    const students = Array.from({ length: n }, (_, i) => ({
+      name: `MAMANI QUISPE JUAN CARLOS ${i + 1}`,
+    }))
     const curso = { id: 'a', label: '5° A', level: 'Primaria', grade: '5', parallel: 'A', students }
-    const fechas = Array.from({ length: 12 }, (_, i) => new Date(2026, 8, 7 + 7 * i, 12).toISOString().slice(0, 10))
-    const avance = fechas.map((f, i) => ({ num: Math.floor(i / 4) + 1, semana: (i % 4) + 1, contenido: 'Voleibol: voleo de dedos', tienePdc: true, fechas: [f] }))
+    const fechas = Array.from({ length: 12 }, (_, i) =>
+      new Date(2026, 8, 7 + 7 * i, 12).toISOString().slice(0, 10),
+    )
+    const avance = fechas.map((f, i) => ({
+      num: Math.floor(i / 4) + 1,
+      semana: (i % 4) + 1,
+      contenido: 'Voleibol: voleo de dedos',
+      tienePdc: true,
+      fechas: [f],
+    }))
     const criterios = { ser: [], saber: [], hacer: [] }
-    for (const num of [1, 2, 3]) for (const d of ['ser', 'saber', 'hacer']) criterios[d].push({ num, texto: 'c' })
-    const plan = { porNumero: { 1: {}, 2: {}, 3: {} }, faltan: [], avance, temaPorFecha: {}, criterios, totalCriterios: 9 }
+    for (const num of [1, 2, 3])
+      for (const d of ['ser', 'saber', 'hacer']) criterios[d].push({ num, texto: 'c' })
+    const plan = {
+      porNumero: { 1: {}, 2: {}, 3: {} },
+      faltan: [],
+      avance,
+      temaPorFecha: {},
+      criterios,
+      totalCriterios: 9,
+    }
     const paginas = (clases) =>
       crearCuadernoPdf({
         config: { gestion: '2026', area: 'Educación Física', sistema: 'trimestral' },
