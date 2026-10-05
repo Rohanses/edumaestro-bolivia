@@ -489,7 +489,7 @@ export default function NuevoPDCEspecial() {
               <strong>Ámbito de Educación Especial (modalidad directa):</strong> planificación para
               Centros de Educación Especial según la Guía Metodológica 2026, con el currículo
               específico del área de atención.{' '}
-              <Link to="/nuevo-pdc" className="text-primary underline">
+              <Link to="/nuevo-pdc" className="inline-block py-1.5 text-primary underline">
                 ¿Buscabas el PDC regular?
               </Link>
             </div>

@@ -143,7 +143,7 @@ export default function Suscripcion() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-primary hover:underline"
+                className="inline-block py-1.5 font-medium text-primary hover:underline"
               >
                 Escríbenos y coordinamos →
               </a>

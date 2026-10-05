@@ -53,7 +53,7 @@ export default function AvisoActivar({ variant = 'pantalla' }) {
           href={hrefContactoAdmin()}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm font-medium text-primary hover:underline"
+          className="inline-block py-2 text-sm font-medium text-primary hover:underline"
         >
           o escríbenos por WhatsApp
         </a>

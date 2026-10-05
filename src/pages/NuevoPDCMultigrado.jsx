@@ -416,7 +416,7 @@ export default function NuevoPDCMultigrado() {
           <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC · Multigrado</h1>
           <p className="truncate text-xs text-slate-500">{ENCABEZADO_MULTIGRADO}</p>
         </div>
-        <Link to="/dashboard" className="shrink-0 text-sm text-primary hover:underline">
+        <Link to="/dashboard" className="shrink-0 px-2 py-2.5 text-sm text-primary hover:underline">
           Salir
         </Link>
       </div>

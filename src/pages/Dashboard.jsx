@@ -12,7 +12,6 @@ import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import HoyEnInicio from '../components/HoyEnInicio.jsx'
-import AvisoCobroCreditos from '../components/AvisoCobroCreditos.jsx'
 import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
 import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
 import { areasDePDC, nombreTrimestre, proximoPDC } from '../lib/misPDC.js'
@@ -212,9 +211,7 @@ export default function Dashboard() {
       {/* Empujón para completar el perfil (se oculta solo cuando está al 100%) */}
       <ProgresoPerfil compacto />
 
-      {/* Cambio de cobro (2026-08-16): se descarta a mano y no vuelve. */}
       <AvisoGraciasFundador profile={profile} />
-      <AvisoCobroCreditos />
 
       {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
       {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
@@ -295,11 +292,11 @@ export default function Dashboard() {
             icono={ICONOS.cuaderno}
           />
         </div>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <Link to="/biblioteca" className="font-medium text-primary hover:underline">
+        <div className="mt-1 flex flex-wrap gap-x-5 text-sm">
+          <Link to="/biblioteca" className="inline-block py-2 font-medium text-primary hover:underline">
             Biblioteca de formatos →
           </Link>
-          <Link to="/tutoriales" className="font-medium text-primary hover:underline">
+          <Link to="/tutoriales" className="inline-block py-2 font-medium text-primary hover:underline">
             Guías y tutoriales →
           </Link>
         </div>
@@ -309,7 +306,7 @@ export default function Dashboard() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-700">Tus últimos PDC</h2>
           {pdcs.length > 0 && (
-            <Link to="/historial" className="text-sm font-medium text-primary hover:underline">
+            <Link to="/historial" className="inline-block py-2 text-sm font-medium text-primary hover:underline">
               Ver todos en Mis PDC →
             </Link>
           )}
