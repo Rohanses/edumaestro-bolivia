@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { nombreOrientacion, orientacionDe, orientacionPreferida } from '../lib/formatoPreferido.js'
+import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
 import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
 import { useNavigate } from 'react-router-dom'
 import { usePDC } from '../hooks/usePDC.js'
@@ -56,7 +58,10 @@ function AccionBtn({ etiqueta, onClick, tono = 'primary', cargando = false, chil
 }
 
 export default function Historial() {
-  const { user } = useAuth()
+  const { user, profile, refreshProfile } = useAuth()
+  // La hoja de todos los PDC: la recién elegida o la de la cuenta.
+  const [hojaElegida, setHojaElegida] = useState(null)
+  const hoja = hojaElegida ?? orientacionPreferida() ?? profile?.formato_pdc ?? null
   const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
   const navigate = useNavigate()
   const { toast, confirmar } = useToast()
@@ -364,6 +369,46 @@ export default function Historial() {
         </p>
       </div>
 
+      {/* Un solo formato de hoja para todos (05-10-2026): antes cada PDC salía
+          como se guardó, unos verticales y otros horizontales. */}
+      <Card className="flex flex-wrap items-center justify-between gap-2 p-3">
+        <span className="text-sm text-slate-700">
+          <strong>Hoja de todos tus PDC</strong>
+          <span className="block text-xs text-slate-500">
+            {hoja
+              ? 'Todos se descargan así, también los ya guardados.'
+              : 'Elige una y todos se descargarán igual.'}
+          </span>
+        </span>
+        <span className="flex gap-1" role="group" aria-label="Hoja de todos tus PDC">
+          {['vertical', 'horizontal'].map((o) => (
+            <button
+              key={o}
+              type="button"
+              aria-pressed={hoja === o}
+              onClick={() =>
+                (setHojaElegida(o), guardarOrientacionPreferida(user?.id, o))
+                  .then(() => {
+                    refreshProfile?.()
+                    toast(
+                      `Listo: todos tus PDC se descargan en hoja ${nombreOrientacion(o).toLowerCase()}.`,
+                      'exito',
+                    )
+                  })
+                  .catch((e) => toast(`No se pudo guardar: ${e.message}`, 'error'))
+              }
+              className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${
+                hoja === o
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-border bg-card text-slate-600'
+              }`}
+            >
+              {nombreOrientacion(o)}
+            </button>
+          ))}
+        </span>
+      </Card>
+
       {/* Lo que se está viendo salió del respaldo del equipo, no del servidor.
           Se dice para que nadie crea que perdió un PDC que guardó en otro lado:
           descargar funciona igual, y no vuelve a cobrar créditos. */}
@@ -536,7 +581,10 @@ export default function Historial() {
                           <div className="mt-3 border-t border-border pt-3">
                             <p className="mb-2 text-xs text-slate-500">
                               PDC {elegido.num_pdc} · guardado el{' '}
-                              {new Date(elegido.created_at).toLocaleDateString('es-BO')}
+                              {new Date(elegido.created_at).toLocaleDateString('es-BO')} · hoja{' '}
+                              <strong>
+                                {nombreOrientacion(orientacionDe(elegido, hoja)).toLowerCase()}
+                              </strong>
                             </p>
                             {/* Si el mismo N° se guardó varias veces, se puede elegir la versión. */}
                             {(() => {
