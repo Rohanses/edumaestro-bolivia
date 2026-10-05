@@ -58,7 +58,7 @@ export default function SelectorUnidad({
         <button
           type="button"
           onClick={() => abrir('renombrar')}
-          className="text-xs font-medium text-slate-500 underline hover:text-primary"
+          className="py-2 text-xs font-medium text-slate-500 underline hover:text-primary"
         >
           Cambiar nombre
         </button>

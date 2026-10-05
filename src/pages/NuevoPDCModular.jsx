@@ -431,7 +431,7 @@ export default function NuevoPDCModular() {
               <strong>Modalidad de Atención Modular Multigrado:</strong> un maestro por campo de
               saberes atiende varios años de escolaridad a la vez, rotando entre comunidades por
               bimestres (4 rotes por gestión).{' '}
-              <Link to="/nuevo-pdc" className="text-primary underline">
+              <Link to="/nuevo-pdc" className="inline-block py-1.5 text-primary underline">
                 ¿Buscabas el PDC regular?
               </Link>
             </div>

@@ -39,7 +39,7 @@ export default function VersionDeLaApp({ className = '' }) {
           type="button"
           onClick={buscar}
           disabled={estado === 'buscando'}
-          className="underline hover:text-primary disabled:opacity-60"
+          className="py-1.5 underline hover:text-primary disabled:opacity-60"
         >
           {versionEsperando() ? 'Aplicar la versión nueva' : 'Buscar la versión nueva'}
         </button>

@@ -226,7 +226,7 @@ export default function CentroAyuda() {
           href={hrefContactoAdmin('Hola, tengo una consulta sobre PDCFast Bolivia.')}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-primary hover:underline"
+          className="inline-block py-1.5 font-medium text-primary hover:underline"
         >
           Escríbenos por chat →
         </a>

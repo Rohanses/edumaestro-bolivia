@@ -271,7 +271,7 @@ export default function Perfil() {
               href={hrefContactoAdmin()}
               target="_blank"
               rel="noopener noreferrer"
-              className="block text-sm font-medium text-primary hover:underline"
+              className="block py-2 text-sm font-medium text-primary hover:underline"
             >
               o escríbenos por WhatsApp
             </a>

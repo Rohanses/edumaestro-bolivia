@@ -18,6 +18,8 @@ const STORAGE_KEY = 'edumaestro:gracias-fundador-visto'
  * vuelve. Retirar el componente cuando ya no quede nadie por avisar.
  */
 export default function AvisoGraciasFundador({ profile }) {
+  // La hora, una vez al montar: llamarla en cada render no es puro.
+  const [ahora] = useState(() => Date.now())
   const [visible, setVisible] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEY) !== '1'
@@ -27,7 +29,11 @@ export default function AvisoGraciasFundador({ profile }) {
     }
   })
 
-  if (!profile?.gracias_fundador_at || !visible) return null
+  // Treinta días y se retira solo (revisión del 05-10-2026): se guardaba como
+  // visto en ESTE equipo, así que volvía en cada celular nuevo, para siempre.
+  const vigente =
+    ahora - new Date(profile?.gracias_fundador_at ?? 0).getTime() < 30 * 24 * 3600 * 1000
+  if (!profile?.gracias_fundador_at || !vigente || !visible) return null
 
   const descartar = () => {
     try {
