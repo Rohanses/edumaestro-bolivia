@@ -59,7 +59,8 @@ import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { EVENTO_FALTA_ARMAR, areasSinPlan, pdcSinArmar } from '../lib/editorPlan.js'
 import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
-import { useNeeDelCuaderno } from '../hooks/useNeeDelCuaderno.js'
+import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
+import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
 import { documentosConElPdc } from '../lib/documentosVinculados.js'
 
@@ -267,13 +268,32 @@ export default function NuevoPDC() {
 
   // Los estudiantes con necesidades que el maestro anotó en su cuaderno para
   // este curso: la sección de adaptaciones ofrece traerlos (sin nombres).
-  const necesidadesCuaderno = useNeeDelCuaderno(profile?.id, {
+  const cuadernoGuardado = useCuadernoGuardado(profile?.id)
+  const necesidadesCuaderno = necesidadesDelCuaderno(cuadernoGuardado, {
     nivel: datos.nivel,
     grado: datos.grado,
     paralelo: datos.paralelo,
     fechaInicio: datos.fecha_inicio,
     fechaFin: datos.fecha_fin,
   })
+
+  // Un PDC para todos los paralelos del grado, solo (05-10-2026: «que de forma
+  // automática sólo se elabore un PDC para todos los paralelos de un mismo
+  // curso»). Si el cuaderno tiene 4° A, B y C y el paralelo está vacío —o es el
+  // que se puso solo para otro grado—, se propone «A, B y C». Un paralelo
+  // elegido a mano (o el de un PDC que se está corrigiendo) no se toca.
+  const paralelosCuaderno = paralelosDelGrado(cuadernoGuardado, {
+    nivel: datos.nivel,
+    grado: datos.grado,
+  })
+  const paraTodos = paralelosCuaderno.length > 1 ? textoParalelos(paralelosCuaderno) : ''
+  const [paraleloPuesto, setParaleloPuesto] = useState(null)
+  if (paraTodos && paraTodos !== paraleloPuesto) {
+    setParaleloPuesto(paraTodos)
+    if (!String(datos.paralelo ?? '').trim() || datos.paralelo === paraleloPuesto)
+      setDatos((prev) => ({ ...prev, paralelo: paraTodos }))
+  }
+  const unoPorParalelo = paralelosDe(`1° ${datos.paralelo ?? ''}`).length === 1
 
   // Cuántos abren «Nuevo PDC». Sin esto no había forma de saber cuántos se
   // quedaban en el paso 1: el primer evento del embudo era llegar al editor.
@@ -1245,21 +1265,75 @@ export default function NuevoPDC() {
                   onChange={(g) => setDatos({ ...datos, grado: g })}
                 />
               </div>
-              <div>
-                <Input
-                  label="Paralelo"
-                  name="paralelo"
-                  placeholder="A"
-                  value={datos.paralelo}
-                  onChange={setDato('paralelo')}
-                  className="w-28"
-                />
-                {/* Un plan para todos los paralelos del grado (05-10-2026). */}
-                <p className="mt-1 max-w-[9rem] text-[11px] leading-tight text-slate-500">
-                  ¿Para varios? Escribe «A, B y C».
-                </p>
-              </div>
+              {paraTodos ? null : (
+                <div>
+                  <Input
+                    label="Paralelo"
+                    name="paralelo"
+                    placeholder="A"
+                    value={datos.paralelo}
+                    onChange={setDato('paralelo')}
+                    className="w-28"
+                  />
+                  {/* Un plan para todos los paralelos del grado (05-10-2026). */}
+                  <p className="mt-1 max-w-[9rem] text-[11px] leading-tight text-slate-500">
+                    ¿Para varios? Escribe «A, B y C».
+                  </p>
+                </div>
+              )}
             </div>
+            {paraTodos ? (
+              // El cuaderno tiene varios paralelos de este grado: un PDC para
+              // todos (lo de siempre) o uno por paralelo, como antes.
+              <div
+                role="group"
+                aria-label="Paralelos"
+                className="rounded-xl border border-border p-3"
+              >
+                <p className="text-sm font-medium text-slate-700">Paralelos</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={!unoPorParalelo}
+                    onClick={() => setDatos({ ...datos, paralelo: paraTodos })}
+                    className={`rounded-lg px-3 py-2 text-sm font-semibold ${!unoPorParalelo ? 'bg-primary text-white' : 'border border-border text-slate-700'}`}
+                  >
+                    Uno para {paraTodos}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={unoPorParalelo}
+                    onClick={() =>
+                      unoPorParalelo || setDatos({ ...datos, paralelo: paralelosCuaderno[0] })
+                    }
+                    className={`rounded-lg px-3 py-2 text-sm font-semibold ${unoPorParalelo ? 'bg-primary text-white' : 'border border-border text-slate-700'}`}
+                  >
+                    Por paralelo
+                  </button>
+                </div>
+                {unoPorParalelo ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs text-slate-600">¿Cuál?</span>
+                    {paralelosCuaderno.map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        aria-pressed={datos.paralelo.trim().toUpperCase() === l}
+                        onClick={() => setDatos({ ...datos, paralelo: l })}
+                        className={`h-8 w-8 rounded-md text-sm font-semibold ${datos.paralelo.trim().toUpperCase() === l ? 'bg-primary text-white' : 'border border-border text-slate-700'}`}
+                      >
+                        {l}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs text-slate-600">
+                    Un solo PDC: el cuaderno lo usa en los {paralelosCuaderno.length} paralelos. Las
+                    notas y la asistencia siguen siendo de cada uno.
+                  </p>
+                )}
+              </div>
+            ) : null}
 
             <div>
               <p className="text-sm font-medium text-slate-700 mb-2">Trimestre</p>

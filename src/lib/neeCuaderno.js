@@ -422,3 +422,18 @@ export function marcaAdaptada(nee, claveDe) {
     return n?.tipo && !esDeAcceso(n) ? MARCA_ADAPTADA : ''
   }
 }
+
+/**
+ * Los paralelos que el maestro tiene de un grado en su cuaderno: [A, B, C].
+ * Con dos o más, el PDC se propone para todos ellos (05-10-2026: «que de forma
+ * automática sólo se elabore un PDC para todos los paralelos de un mismo
+ * curso»; se puede pasar a uno por paralelo).
+ */
+export function paralelosDelGrado(estado, { nivel, grado } = {}) {
+  if (!estado) return []
+  const cursos = cursosDelPdc(
+    cursosDeTodasLasUnidades(estado).map((x) => x.curso),
+    { nivel, grado, paralelo: '' },
+  )
+  return [...new Set(cursos.map((c) => limpio(c.parallel)).filter((x) => /^[A-Z]$/.test(x)))].sort()
+}

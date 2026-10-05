@@ -23,8 +23,9 @@ export function ventanaDelPdc({ fechaInicio, fechaFin, hoy = new Date() } = {}) 
   return { desde: iso(hoy), hasta: iso(new Date(hoy.getTime() + 35 * 86400000)) }
 }
 
-export function useNeeDelCuaderno(userId, { nivel, grado, paralelo, fechaInicio, fechaFin } = {}) {
-  const { data: estado } = useCarga(userId ? `cuaderno-nee:${userId}` : null, async () => {
+/** El cuaderno guardado del maestro: el del equipo o, si no hay, el de la cuenta. */
+export function useCuadernoGuardado(userId) {
+  const { data } = useCarga(userId ? `cuaderno-nee:${userId}` : null, async () => {
     try {
       const local = JSON.parse(localStorage.getItem(PREFIJO_CUADERNO + userId) ?? 'null')
       if (local?.data?.groups?.length) return local
@@ -38,6 +39,14 @@ export function useNeeDelCuaderno(userId, { nivel, grado, paralelo, fechaInicio,
       return null
     }
   })
+  return data ?? null
+}
+
+/** Las necesidades del cuaderno para el curso de este PDC (sin nombres). */
+export function necesidadesDelCuaderno(
+  estado,
+  { nivel, grado, paralelo, fechaInicio, fechaFin } = {},
+) {
   if (!estado) return []
   return necesidadesParaPdc({
     cursos: cursosDeTodasLasUnidades(estado),
@@ -45,4 +54,8 @@ export function useNeeDelCuaderno(userId, { nivel, grado, paralelo, fechaInicio,
     pdc: { nivel, grado, paralelo },
     ventana: ventanaDelPdc({ fechaInicio, fechaFin }),
   })
+}
+
+export function useNeeDelCuaderno(userId, datos = {}) {
+  return necesidadesDelCuaderno(useCuadernoGuardado(userId), datos)
 }
