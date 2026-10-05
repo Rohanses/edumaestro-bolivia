@@ -797,6 +797,12 @@ export default function NuevoPDC() {
       return pdcGuardadoId
     }
     const saved = await savePDC(payload)
+    // Ya está en el historial: el borrador de la cuenta sobra. Antes quedaba y el
+    // Inicio seguía diciendo «Lo dejaste a medias» por un PDC ya descargado.
+    if (borradorId) {
+      borrarBorrador(borradorId).catch(() => {})
+      setBorradorId(null)
+    }
     track('pdc_guardado', { nivel: datos.nivel, ...(esOtroPdc ? { tras_cambiar: true } : {}) })
     setPdcGuardadoId(saved.id)
     setIdentidadGuardada(identidadActual)

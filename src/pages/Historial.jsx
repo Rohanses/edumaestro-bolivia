@@ -10,6 +10,7 @@ import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
 import { agruparPDCs, areasDePDC, masReciente, nombreTrimestre } from '../lib/misPDC.js'
 import { borrarBorrador, listarBorradores } from '../lib/pdcBorradoresQueries.js'
+import { borradoresVigentes, copiasDe } from '../lib/borradoresVigentes.js'
 import { restaurarBorradorDeCuenta } from '../lib/borradorNuevoPDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 import { compartirPDCPorWhatsApp } from '../lib/compartirWhatsApp.js'
@@ -215,9 +216,15 @@ export default function Historial() {
       peligro: true,
     })
     if (!ok) return
-    await borrarBorrador(b.id).catch(() => {})
-    setBorradores((lista) => lista.filter((x) => x.id !== b.id))
+    // Con él se van sus copias viejas del mismo PDC, que no se muestran: si no,
+    // la siguiente aparecería en su lugar.
+    const fuera = [b, ...copiasDe(b, borradores)].map((x) => x.id)
+    await Promise.all(fuera.map((id) => borrarBorrador(id).catch(() => {})))
+    setBorradores((lista) => lista.filter((x) => !fuera.includes(x.id)))
   }
+
+  // Sólo los de verdad a medias (lib/borradoresVigentes.js).
+  const sinTerminar = borradoresVigentes(borradores, pdcs)
 
   // En la lista no cabe el nombre de seis áreas, así que se muestra la primera
   // y un contador; el detalle completo va en el tooltip.
@@ -377,7 +384,7 @@ export default function Historial() {
           <span className="block text-xs text-slate-500">
             {hoja
               ? 'Todos se descargan así, también los ya guardados.'
-              : 'Elige una y todos se descargarán igual.'}
+              : 'Por ahora cada uno sale como lo guardaste. Elige una y todos saldrán igual.'}
           </span>
         </span>
         <span className="flex gap-1" role="group" aria-label="Hoja de todos tus PDC">
@@ -423,14 +430,14 @@ export default function Historial() {
       {/* Sin terminar: gratis hasta que se descargan, y siguen desde cualquier
           equipo. Antes se cobraba al guardar y 238 maestros pagaron por un PDC
           que nunca se llevaron. */}
-      {borradores.length > 0 && (
+      {sinTerminar.length > 0 && (
         <Card className="p-4">
           <h2 className="text-sm font-semibold text-slate-700">Sin terminar</h2>
           <p className="mb-2 text-xs text-slate-500">
             Los tienes guardados en tu cuenta y no gastaron créditos. Sigue donde los dejaste.
           </p>
           <ul className="divide-y divide-border">
-            {borradores.map((b) => {
+            {sinTerminar.map((b) => {
               const d = b.payload?.datos ?? {}
               const areas = (b.payload?.pdc?.areas ?? []).map((a) => a.area).filter(Boolean)
               return (

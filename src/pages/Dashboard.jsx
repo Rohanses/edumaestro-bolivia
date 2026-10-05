@@ -18,6 +18,7 @@ import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
 import { areasDePDC, nombreTrimestre, proximoPDC } from '../lib/misPDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 import { listarBorradores } from '../lib/pdcBorradoresQueries.js'
+import { borradoresVigentes, hayBorradorDe } from '../lib/borradoresVigentes.js'
 import { restaurarBorradorDeCuenta } from '../lib/borradorNuevoPDC.js'
 import { useNavigate } from 'react-router-dom'
 
@@ -150,7 +151,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!user?.id) return
     listarBorradores()
-      .then((lista) => setBorradores(lista.slice(0, 2)))
+      .then(setBorradores)
       .catch(() => {
         /* sin red: el Inicio sigue mostrando lo demás */
       })
@@ -169,7 +170,15 @@ export default function Dashboard() {
   // Lo primero que ve quien ya trabaja con la app: el PDC que le falta. Antes el
   // Inicio mostraba las mismas cuatro tarjetas a quien llegaba por primera vez y
   // a quien ya llevaba el trimestre a medias.
-  const toca = useMemo(() => proximoPDC(pdcs), [pdcs])
+  // Sólo los de verdad a medias: no los ya descargados ni las copias del mismo
+  // PDC (lib/borradoresVigentes.js). Y si el que «toca» ya está empezado, se
+  // ofrece seguirlo, no crearlo otra vez.
+  const aMedias = borradoresVigentes(borradores, pdcs).slice(0, 2)
+  const tocaSinBorrador = useMemo(() => proximoPDC(pdcs), [pdcs])
+  const toca =
+    tocaSinBorrador && !hayBorradorDe(aMedias, tocaSinBorrador.siguiente.datos)
+      ? tocaSinBorrador
+      : null
 
   const ilimitado = esIlimitado(profile)
   const creditos = creditosDe(profile)
@@ -212,7 +221,7 @@ export default function Dashboard() {
 
       {/* Antes que nada, lo que quedó a medias: es trabajo ya hecho que se
           pierde si no se ve al entrar. */}
-      {borradores.map((b) => {
+      {aMedias.map((b) => {
         const d = b.payload?.datos ?? {}
         const areas = (b.payload?.pdc?.areas ?? []).map((a) => a.area).filter(Boolean)
         return (
@@ -225,9 +234,11 @@ export default function Dashboard() {
               {areas.length > 1 ? ` +${areas.length - 1}` : ''}
             </p>
             <p className="text-sm text-slate-600">
-              {[d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
+              {[
+                d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
                 d.trimestre && nombreTrimestre(d.trimestre),
-                d.num_pdc && `PDC ${d.num_pdc}`]
+                d.num_pdc && `PDC ${d.num_pdc}`,
+              ]
                 .filter(Boolean)
                 .join(' · ')}
             </p>
