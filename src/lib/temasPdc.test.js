@@ -82,3 +82,18 @@ describe('los temas de un PDC en cada forma en que llega', () => {
     expect(sufijoPDC({ num_pdc: 3, pdc_areas: { especial: {} } })).toBe('_N3')
   })
 })
+
+describe('el nombre del archivo con formas raras de PDC', () => {
+  // 05-10-2026: en multigrado `semanas` es un número; el nombre del archivo
+  // reventaba y con él la vista previa y la descarga.
+  it('multigrado: `semanas` es un número y sale el núcleo común', () => {
+    const d = {
+      num_pdc: 1,
+      semanas: 4,
+      nucleo: 'El agua que usamos',
+      areas: [{ area: 'Matemática', semanas: 4, porAnio: { '1°': { contenidos: 'no lista' } } }],
+    }
+    expect(() => sufijoPDC(d)).not.toThrow()
+    expect(temasDeDatos(d)).toEqual(['El agua que usamos'])
+  })
+})
