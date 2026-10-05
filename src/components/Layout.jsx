@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { ponerOrientacionPreferida } from '../lib/formatoPreferido.js'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
@@ -184,6 +185,8 @@ export default function Layout() {
   // hay señal. Sólo para PINTAR quién es: el saldo sigue mirando `profile`, que
   // es lo único que sabe de verdad cuánto tiene.
   const { profile, identidad } = useAuth()
+  // El formato de hoja de todos los PDC (formatoPreferido.js), de la cuenta.
+  useEffect(() => ponerOrientacionPreferida(profile?.formato_pdc), [profile?.formato_pdc])
   const [masAbierto, setMasAbierto] = useState(false)
   const items = profile?.rol === 'admin' ? [...ITEMS, ADMIN_ITEM] : ITEMS
   // Móvil: 4 accesos principales en la barra + el resto dentro de «Más».

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { orientacionPreferida } from '../lib/formatoPreferido.js'
+import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
 import {
@@ -194,7 +196,16 @@ export default function NuevoPDC() {
   // Cómo va la hoja. Se elige en la VISTA PREVIA y no aquí: a diferencia del
   // formato, no decide qué se llena —es el mismo documento— así que el sitio
   // donde sirve es aquel donde se ve girar la hoja, justo antes de descargar.
-  const [orientacion, setOrientacion] = useState(borradorInicial?.orientacion ?? 'vertical')
+  const [orientacion, setOrientacion] = useState(
+    orientacionPreferida() ?? borradorInicial?.orientacion ?? 'vertical',
+  )
+  // Elegir la hoja aquí cambia la de TODOS los PDC (formatoPreferido.js).
+  const cambiarOrientacion = (valor) => {
+    setOrientacion(valor)
+    guardarOrientacionPreferida(user?.id, valor)
+      .then(() => refreshProfile?.())
+      .catch(() => {})
+  }
   const [datos, setDatos] = useState(() =>
     borradorInicial ? sanearGrado(borradorInicial.datos) : DATOS_INICIALES,
   )
@@ -467,7 +478,11 @@ export default function NuevoPDC() {
   // Vienen a nivel de área (`grado` nulo en cat_perfiles_salida), así que no se
   // consulta por grado.
   const formatoActual = formatoValido(formatoSalida, datos.nivel)
-  const orientacionActual = orientacionValida(orientacion, datos.nivel)
+  // La de la cuenta manda: todos los PDC con la misma hoja (formatoPreferido.js).
+  const orientacionActual = orientacionValida(
+    orientacionPreferida() ?? profile?.formato_pdc ?? orientacion,
+    datos.nivel,
+  )
   const areasDelPdc = pdc.areas.map((a) => a.area).filter(Boolean)
   const clavePerfiles =
     formatoActual === 'perfiles' && areasDelPdc.length
@@ -1474,7 +1489,7 @@ export default function NuevoPDC() {
             )}
             {puedeElegirOrientacion(datos.nivel) && (
               <div className="flex justify-center">
-                <SelectorOrientacion valor={orientacionActual} onCambiar={setOrientacion} />
+                <SelectorOrientacion valor={orientacionActual} onCambiar={cambiarOrientacion} />
               </div>
             )}
             <div className="flex flex-wrap gap-2">
@@ -1537,7 +1552,7 @@ export default function NuevoPDC() {
         onConfirmar={onDescargarDesdePrevia}
         formato={formatoActual}
         orientacion={orientacionActual}
-        onCambiarOrientacion={puedeElegirOrientacion(datos.nivel) ? setOrientacion : null}
+        onCambiarOrientacion={puedeElegirOrientacion(datos.nivel) ? cambiarOrientacion : null}
       />
       <EvaluacionModal
         open={evaluacionAbierta}

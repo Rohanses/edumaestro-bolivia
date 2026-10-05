@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { orientacionDe } from '../lib/formatoPreferido.js'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
@@ -46,6 +47,9 @@ export async function pdcGuardadoAFormato(pdc) {
     // El formato elegido y lo que sólo él calcula. Va al final para que mande
     // sobre lo de arriba: es lo que el maestro vio en la vista previa.
     ...formatoGuardadoAlDocumento(pdc.formato_salida),
+    // El formato de hoja de la cuenta manda sobre el guardado en el PDC: así
+    // todos salen iguales (05-10-2026). Sin preferencia, el del PDC.
+    orientacion: orientacionDe(pdc),
   }
 }
 
