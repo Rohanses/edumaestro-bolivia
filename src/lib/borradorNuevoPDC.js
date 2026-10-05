@@ -11,7 +11,8 @@
  */
 export const CLAVE_BORRADOR_PDC = 'edumaestro:borrador-pdc'
 
-const SEMANAS_VACIAS = () => [0, 1, 2, 3].map(() => ({ contenido: null, secuencia: null, periodos: null }))
+const SEMANAS_VACIAS = () =>
+  [0, 1, 2, 3].map(() => ({ contenido: null, secuencia: null, periodos: null }))
 
 /** El nivel del SIE («Primaria Comunitaria Vocacional») como lo nombra el editor. */
 export function nivelDelEditor(nivel) {
@@ -58,7 +59,14 @@ export function borradorNuevoPDC({ nivel, grado, paralelo, area, trimestre, numP
     },
     pdc: {
       areas: [
-        { area, objetivo: null, objetivoHolistico: '', temas: [], periodos: null, semanas: SEMANAS_VACIAS() },
+        {
+          area,
+          objetivo: null,
+          objetivoHolistico: '',
+          temas: [],
+          periodos: null,
+          semanas: SEMANAS_VACIAS(),
+        },
       ],
     },
     ts: Date.now(),
@@ -81,5 +89,18 @@ export function guardarBorradorNuevoPDC(borrador) {
  * lo abra donde el maestro lo dejó (aunque haya sido en otro aparato).
  */
 export function restaurarBorradorDeCuenta({ id, payload }) {
-  return guardarBorradorNuevoPDC({ ...payload, borradorId: id, ts: Date.now() })
+  // El multigrado tiene su editor y su borrador (05-10-2026): devuelve a dónde ir.
+  if (payload?.tipo === 'multigrado') {
+    try {
+      localStorage.setItem(
+        'edumaestro:borrador-pdc-multigrado',
+        JSON.stringify({ ...payload, borradorId: id, ts: Date.now() }),
+      )
+    } catch {
+      /* sin almacenamiento: se abre el editor vacío */
+    }
+    return '/nuevo-pdc-multigrado'
+  }
+  guardarBorradorNuevoPDC({ ...payload, borradorId: id, ts: Date.now() })
+  return '/nuevo-pdc'
 }

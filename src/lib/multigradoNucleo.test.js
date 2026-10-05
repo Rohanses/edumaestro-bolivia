@@ -115,3 +115,21 @@ describe('revisar el núcleo escrito', () => {
     }
   })
 })
+
+describe('el núcleo copiado de un tema del plan', () => {
+  it('avisa cuando el núcleo es uno de los temas, aunque no suene a materia', () => {
+    const avisos = evaluarNucleo('Los pisos ecológicos de mi región', [
+      'Los pisos ecológicos de mi región',
+      'Seres vivos',
+    ])
+    expect(avisos.some((a) => /es uno de los temas del plan/.test(a.mensaje))).toBe(true)
+  })
+
+  it('no avisa por eso si el núcleo es una experiencia de la comunidad', () => {
+    const avisos = evaluarNucleo('El agua que usamos: conocerla, medirla y cuidarla', [
+      'El agua',
+      'Seres vivos',
+    ])
+    expect(avisos.some((a) => /es uno de los temas del plan/.test(a.mensaje))).toBe(false)
+  })
+})

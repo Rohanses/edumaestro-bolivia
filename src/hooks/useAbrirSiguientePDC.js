@@ -2,8 +2,7 @@ import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useToast } from '../components/ui/Toast.jsx'
 import { track } from '../lib/analytics.js'
-
-const CLAVE_BORRADOR = 'edumaestro:borrador-pdc'
+import { claveDelBorrador, rutaDelBorrador } from '../lib/siguientePDC.js'
 
 /**
  * Abre el siguiente PDC en el editor a partir de su borrador (`borradorSiguiente`).
@@ -18,7 +17,9 @@ export function useAbrirSiguientePDC() {
   return useCallback(
     async (borrador, { desde, nivel } = {}) => {
       if (!borrador) return
-      if (localStorage.getItem(CLAVE_BORRADOR)) {
+      // Cada editor tiene su borrador: el multigrado va al suyo (05-10-2026).
+      const clave = claveDelBorrador(borrador)
+      if (localStorage.getItem(clave)) {
         const ok = await confirmar({
           titulo: `Crear el PDC N° ${borrador.datos.num_pdc}`,
           mensaje: 'Tienes un PDC sin terminar en el editor y se va a reemplazar. ¿Seguimos?',
@@ -26,9 +27,9 @@ export function useAbrirSiguientePDC() {
         })
         if (!ok) return
       }
-      localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ ...borrador, ts: Date.now() }))
+      localStorage.setItem(clave, JSON.stringify({ ...borrador, ts: Date.now() }))
       track('pdc_siguiente_abierto', { desde, nivel })
-      navigate('/nuevo-pdc')
+      navigate(rutaDelBorrador(borrador))
     },
     [navigate, confirmar],
   )

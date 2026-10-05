@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { admiteSiguiente, borradorSiguiente, numeroSiguiente } from './siguientePDC.js'
+import {
+  admiteSiguiente,
+  borradorSiguiente,
+  numeroSiguiente,
+  rutaDelBorrador,
+} from './siguientePDC.js'
 
 const guardado = {
   nivel: 'Secundaria',
@@ -89,5 +94,47 @@ describe('qué pasa al siguiente PDC', () => {
       expect(admiteSiguiente({ nivel })).toBe(false)
       expect(borradorSiguiente({ ...guardado, nivel })).toBeNull()
     }
+  })
+})
+
+// 05-10-2026: el multigrado también ofrece su siguiente PDC, en su editor.
+describe('el siguiente PDC multigrado', () => {
+  const multigrado = {
+    nivel: 'Multigrado',
+    trimestre: 1,
+    num_pdc: 1,
+    pdc_areas: {
+      multigrado: {
+        anios: ['1°', '2°'],
+        matricula: { '1°': '6' },
+        areas_iniciales: ['Matemática'],
+        modo_agrupamiento: 'anio',
+        trimestre: 1,
+        num_pdc: 1,
+        distrito: 'D1',
+        unidad_educativa: 'UE',
+        nucleo: 'El agua que usamos',
+        eje: 'pregunta',
+        orientacion: 'vertical',
+        adaptaciones: { general: 'Ubicarlo adelante.', significativas: [] },
+      },
+    },
+  }
+
+  it('copia años, áreas, datos y adaptaciones, pero no el núcleo', () => {
+    expect(admiteSiguiente(multigrado)).toBe(true)
+    const b = borradorSiguiente(multigrado)
+    expect(b.tipo).toBe('multigrado')
+    expect(b.datos).toMatchObject({
+      anios: ['1°', '2°'],
+      areas_iniciales: ['Matemática'],
+      num_pdc: 2,
+      trimestre: 1,
+      distrito: 'D1',
+    })
+    expect(b.pdc.nucleo).toBe('')
+    expect(b.pdc.adaptaciones.general).toBe('Ubicarlo adelante.')
+    expect(b.orientacion).toBe('vertical')
+    expect(rutaDelBorrador(b)).toBe('/nuevo-pdc-multigrado')
   })
 })

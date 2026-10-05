@@ -157,8 +157,7 @@ export default function Dashboard() {
   }, [user?.id])
 
   const seguirBorrador = (b) => {
-    restaurarBorradorDeCuenta({ id: b.id, payload: b.payload })
-    navigate('/nuevo-pdc')
+    navigate(restaurarBorradorDeCuenta({ id: b.id, payload: b.payload }))
   }
 
   // Doce alcanzan para saber qué le toca: se mira sólo el trimestre más reciente.
@@ -232,7 +231,9 @@ export default function Dashboard() {
             </p>
             <p className="text-sm text-slate-600">
               {[
-                d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
+                d.anios?.length
+                  ? `Multigrado ${d.anios.join(', ')}`
+                  : d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
                 d.trimestre && nombreTrimestre(d.trimestre),
                 d.num_pdc && `PDC ${d.num_pdc}`,
               ]
@@ -293,10 +294,16 @@ export default function Dashboard() {
           />
         </div>
         <div className="mt-1 flex flex-wrap gap-x-5 text-sm">
-          <Link to="/biblioteca" className="inline-block py-2 font-medium text-primary hover:underline">
+          <Link
+            to="/biblioteca"
+            className="inline-block py-2 font-medium text-primary hover:underline"
+          >
             Biblioteca de formatos →
           </Link>
-          <Link to="/tutoriales" className="inline-block py-2 font-medium text-primary hover:underline">
+          <Link
+            to="/tutoriales"
+            className="inline-block py-2 font-medium text-primary hover:underline"
+          >
             Guías y tutoriales →
           </Link>
         </div>
@@ -306,7 +313,10 @@ export default function Dashboard() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-700">Tus últimos PDC</h2>
           {pdcs.length > 0 && (
-            <Link to="/historial" className="inline-block py-2 text-sm font-medium text-primary hover:underline">
+            <Link
+              to="/historial"
+              className="inline-block py-2 text-sm font-medium text-primary hover:underline"
+            >
               Ver todos en Mis PDC →
             </Link>
           )}
