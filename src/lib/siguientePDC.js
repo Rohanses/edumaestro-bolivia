@@ -19,7 +19,57 @@ import { NUMEROS_PDC, TRIMESTRES } from '../constants/sep.js'
 /** Los niveles cuyo PDC se arma en NuevoPDC. Los de formato propio tienen su editor. */
 const NIVELES_REGULARES = ['Inicial', 'Primaria', 'Secundaria', 'BTH', 'CEA']
 
-export const admiteSiguiente = (pdc) => NIVELES_REGULARES.includes(pdc?.nivel)
+export const admiteSiguiente = (pdc) =>
+  NIVELES_REGULARES.includes(pdc?.nivel) ||
+  (pdc?.nivel === 'Multigrado' && Boolean(pdc?.pdc_areas?.multigrado))
+
+/** Dónde vive el borrador de cada editor y a qué página lleva. */
+export const BORRADOR_MULTIGRADO = 'edumaestro:borrador-pdc-multigrado'
+export const rutaDelBorrador = (b) =>
+  b?.tipo === 'multigrado' ? '/nuevo-pdc-multigrado' : '/nuevo-pdc'
+export const claveDelBorrador = (b) =>
+  b?.tipo === 'multigrado' ? BORRADOR_MULTIGRADO : 'edumaestro:borrador-pdc'
+
+/**
+ * El siguiente PDC multigrado (05-10-2026): los mismos años, áreas, matrícula,
+ * forma de presentar los años, eje de diferenciación, datos de la unidad y
+ * adaptaciones. El núcleo común NO se copia: cada PDC parte de otra
+ * experiencia de la comunidad, y copiarlo entregaría el mismo plan.
+ */
+export function siguienteMultigrado(m, siguiente) {
+  if (!m || !siguiente) return null
+  return {
+    tipo: 'multigrado',
+    datos: {
+      nivel: 'Multigrado',
+      anios: m.anios ?? [],
+      matricula: m.matricula ?? {},
+      areas_iniciales: m.areas_iniciales ?? (m.areas ?? []).map((a) => a.area),
+      modo_agrupamiento: m.modo_agrupamiento ?? 'anio',
+      ...siguiente,
+      fecha_inicio: '',
+      fecha_fin: '',
+      distrito: m.distrito ?? '',
+      unidad_educativa: m.unidad_educativa ?? '',
+      maestro: m.maestro ?? '',
+      director: m.director ?? '',
+      curriculo_regionalizado: m.curriculo_regionalizado ?? '',
+      lenguas: m.lenguas ?? '',
+    },
+    pdc: {
+      nucleo: '',
+      productoComun: '',
+      objetivoHolistico: m.objetivoHolistico ?? '',
+      eje: m.eje,
+      areas: [],
+      porColumna: {},
+      adaptaciones: m.adaptaciones ?? { general: '', significativas: [] },
+    },
+    orientacion: m.orientacion ?? 'horizontal',
+    siguienteDe: { num_pdc: Number(m.num_pdc) || 1, trimestre: Number(m.trimestre) || 1 },
+    ts: Date.now(),
+  }
+}
 
 /**
  * El número y el trimestre que siguen. Después del último PDC del trimestre se
@@ -51,6 +101,7 @@ export function borradorSiguiente(p) {
   if (!admiteSiguiente(p)) return null
   const siguiente = numeroSiguiente(p)
   if (!siguiente) return null
+  if (p.nivel === 'Multigrado') return siguienteMultigrado(p.pdc_areas.multigrado, siguiente)
   return {
     datos: {
       nivel: p.nivel,

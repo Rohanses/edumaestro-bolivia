@@ -1,5 +1,11 @@
+// @vitest-environment happy-dom
 import { describe, it, expect } from 'vitest'
-import { borradorNuevoPDC, gradoDelEditor, nivelDelEditor } from './borradorNuevoPDC.js'
+import {
+  borradorNuevoPDC,
+  gradoDelEditor,
+  nivelDelEditor,
+  restaurarBorradorDeCuenta,
+} from './borradorNuevoPDC.js'
 
 describe('el PDC que falta se abre ya configurado', () => {
   it('traduce el nivel y el grado del SIE a lo que usa el editor', () => {
@@ -39,6 +45,27 @@ describe('el PDC que falta se abre ya configurado', () => {
   it('sin nivel, grado o área no se ofrece: el editor abriría en blanco', () => {
     expect(borradorNuevoPDC({ nivel: 'Primaria', grado: '4', area: '' })).toBeNull()
     expect(borradorNuevoPDC({ nivel: '', grado: '4', area: 'Matemática' })).toBeNull()
-    expect(borradorNuevoPDC({ nivel: 'Primaria', grado: 'PENDIENTE', area: 'Matemática' })).toBeNull()
+    expect(
+      borradorNuevoPDC({ nivel: 'Primaria', grado: 'PENDIENTE', area: 'Matemática' }),
+    ).toBeNull()
+  })
+})
+
+describe('seguir un PDC sin terminar de la cuenta', () => {
+  it('el multigrado vuelve a su editor, con su borrador', () => {
+    const ruta = restaurarBorradorDeCuenta({
+      id: 'b1',
+      payload: { tipo: 'multigrado', datos: { anios: ['1°', '2°'] }, pdc: { nucleo: 'x' } },
+    })
+    expect(ruta).toBe('/nuevo-pdc-multigrado')
+    const guardado = JSON.parse(localStorage.getItem('edumaestro:borrador-pdc-multigrado'))
+    expect(guardado.borradorId).toBe('b1')
+    expect(guardado.datos.anios).toEqual(['1°', '2°'])
+  })
+
+  it('el regular sigue yendo a «Nuevo PDC»', () => {
+    expect(restaurarBorradorDeCuenta({ id: 'b2', payload: { datos: {}, pdc: {} } })).toBe(
+      '/nuevo-pdc',
+    )
   })
 })

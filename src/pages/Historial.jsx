@@ -204,8 +204,7 @@ export default function Historial() {
   }, [user?.id])
 
   const seguirBorrador = (b) => {
-    restaurarBorradorDeCuenta({ id: b.id, payload: b.payload })
-    navigate('/nuevo-pdc')
+    navigate(restaurarBorradorDeCuenta({ id: b.id, payload: b.payload }))
   }
 
   const descartarBorrador = async (b) => {
@@ -450,7 +449,9 @@ export default function Historial() {
                     <span className="block text-xs text-slate-500">
                       {[
                         d.nivel,
-                        d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
+                        d.anios?.length
+                          ? d.anios.join(', ')
+                          : d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
                         d.trimestre && `${nombreTrimestre(d.trimestre)}`,
                         d.num_pdc && `PDC ${d.num_pdc}`,
                       ]

@@ -27,8 +27,13 @@ const areasDelBorrador = (b) => {
 }
 
 /** Qué PDC es: nivel, grado (sin paralelo), trimestre y N°. */
-const curso = ({ nivel, grado, trimestre, num_pdc }) =>
-  [limpio(nivel), numero(grado), String(trimestre ?? ''), String(num_pdc ?? '')].join('|')
+const curso = ({ nivel, grado, anios, trimestre, num_pdc }) =>
+  [
+    limpio(nivel),
+    numero(grado || (Array.isArray(anios) ? anios.join(',') : '')),
+    String(trimestre ?? ''),
+    String(num_pdc ?? ''),
+  ].join('|')
 const materias = (lista) => [...new Set(lista.map(limpio))].sort().join('+')
 
 export function claveDeBorrador(b) {

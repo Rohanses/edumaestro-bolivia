@@ -208,15 +208,26 @@ const CON_ACCIONES = /\b\w+(ar|er|ir|arla|erla|irla|arlo|amos|emos|imos)\b|:\s*\
  * repiten en los PDC reales.
  * → [{ tipo:'aviso', mensaje, campo:'mg-nucleo' }]
  */
-export function evaluarNucleo(nucleo = '') {
+export function evaluarNucleo(nucleo = '', temas = []) {
   const texto = String(nucleo).trim()
   if (!texto) return []
   const plano = normalizar(texto)
   const palabras = plano.split(/\s+/).filter((p) => p.length > 2 && !VACIAS.has(p))
   const avisos = []
   const aviso = (mensaje) => avisos.push({ tipo: 'aviso', mensaje, campo: 'mg-nucleo' })
+  // Copiado de un tema del plan (05-10-2026): es el error que más se vio en los
+  // PDC reales, y la lista de palabras de materia no lo atrapa siempre.
+  const sinSignos = (t) => normalizar(t).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim()
+  const temaIgual = temas.find((t) => {
+    const x = sinSignos(t)
+    return x.length > 3 && x === sinSignos(texto)
+  })
 
-  if (DE_MATERIA.test(plano)) {
+  if (temaIgual) {
+    aviso(
+      `«${texto}» es uno de los temas del plan («${temaIgual}»). El núcleo es la experiencia de la comunidad de la que cuelgan TODOS los temas, no uno de ellos.`,
+    )
+  } else if (DE_MATERIA.test(plano)) {
     aviso(
       `«${texto}» parece un tema de materia. El núcleo es la experiencia de la que cuelgan TODAS las áreas: de un tema de una sola materia salen otra vez planes monogrado.`,
     )

@@ -41,8 +41,16 @@ import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
+import { orientacionPreferida } from '../lib/formatoPreferido.js'
+import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
+import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
+import { numeroSiguiente, siguienteMultigrado } from '../lib/siguientePDC.js'
+import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-multigrado'
+// Fuera del componente: la regla de pureza de React no distingue un manejador del render.
+const ahora = () => Date.now()
 
 const DATOS_INICIALES = {
   nivel: NIVEL_MULTIGRADO,
@@ -83,7 +91,7 @@ const PDC_INICIAL = {
  */
 export default function NuevoPDCMultigrado() {
   const { user, profile, refreshProfile } = useAuth()
-  const { savePDC } = usePDC()
+  const { savePDC, updatePDC } = usePDC()
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
   const { abrirRecarga } = useRecarga()
@@ -93,13 +101,27 @@ export default function NuevoPDCMultigrado() {
   // girarlo porque su dirección distrital se lo pida. Viaja en el payload,
   // así que del historial baja igual que se descargó.
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
-  const [orientacion, setOrientacion] = useState('horizontal')
   const [paso, setPaso] = useState(1)
   useArribaAlCambiarPaso(paso)
   const [borradorInicial] = useState(() => {
     const b = leerBorradorLocal(STORAGE_KEY)
     return b?.datos && b?.pdc ? b : null
   })
+  // La hoja que el maestro eligió para TODOS sus PDC (formatoPreferido.js);
+  // sin preferencia, la del borrador o la apaisada de siempre.
+  const [orientacion, setOrientacion] = useState(
+    () => orientacionPreferida() ?? borradorInicial?.orientacion ?? 'horizontal',
+  )
+  const cambiarOrientacion = (valor) => {
+    setOrientacion(valor)
+    guardarOrientacionPreferida(user?.id, valor)
+      .then(() => refreshProfile?.())
+      .catch(() => {})
+  }
+  // El PDC a medias en la cuenta del maestro, gratis (como en el regular).
+  const [borradorId, setBorradorId] = useState(borradorInicial?.borradorId ?? null)
+  const [siguienteDe, setSiguienteDe] = useState(borradorInicial?.siguienteDe ?? null)
+  const [yaDescargado, setYaDescargado] = useState(false)
   const [datos, setDatos] = useState(() =>
     borradorInicial ? { ...DATOS_INICIALES, ...borradorInicial.datos } : DATOS_INICIALES,
   )
@@ -135,12 +157,28 @@ export default function NuevoPDCMultigrado() {
           pdc,
           pdcGuardadoId: idGuardado,
           identidadGuardada,
+          borradorId,
+          orientacion,
+          siguienteDe,
           ts: Date.now(),
         }),
       )
     }, 1000)
     return () => clearTimeout(t)
-  }, [datos, pdc, idGuardado, identidadGuardada])
+  }, [datos, pdc, idGuardado, identidadGuardada, borradorId, orientacion, siguienteDe])
+
+  // Los estudiantes con necesidades que el maestro anotó en su cuaderno para los
+  // años de esta aula (sin nombres): las adaptaciones ofrecen traerlos.
+  const cuadernoGuardado = useCuadernoGuardado(profile?.id)
+  const necesidadesCuaderno = datos.anios.flatMap((anio) =>
+    necesidadesDelCuaderno(cuadernoGuardado, {
+      nivel: 'Primaria',
+      grado: anio,
+      paralelo: '',
+      fechaInicio: datos.fecha_inicio,
+      fechaFin: datos.fecha_fin,
+    }),
+  )
 
   // Prellenado desde el perfil, ajustado durante el render (ver NuevoPDC.jsx):
   // así no hace falta un efecto que dispare un segundo render.
@@ -248,6 +286,9 @@ export default function NuevoPDCMultigrado() {
     })
     if (!ok) return
     localStorage.removeItem(STORAGE_KEY)
+    if (borradorId) borrarBorrador(borradorId).catch(() => {})
+    setBorradorId(null)
+    setSiguienteDe(null)
     setDatos(DATOS_INICIALES)
     setPdc(PDC_INICIAL)
     setPdcGuardadoId(null)
@@ -305,9 +346,20 @@ export default function NuevoPDCMultigrado() {
     pdc_areas: { multigrado: aFormatoMultigrado() },
   })
 
+  // La primera vez inserta (y el trigger cobra); después ACTUALIZA esa fila. Antes
+  // devolvía el id sin guardar: el maestro corregía, re-descargaba el Word bueno
+  // y en «Mis PDC» quedaba la primera versión (05-10-2026).
   const guardarUnaVez = async () => {
-    if (pdcGuardadoId) return pdcGuardadoId
+    if (pdcGuardadoId) {
+      await updatePDC(pdcGuardadoId, construirPayloadGuardado())
+      return pdcGuardadoId
+    }
     const saved = await savePDC(construirPayloadGuardado())
+    // Ya está en el historial: el borrador de la cuenta sobra.
+    if (borradorId) {
+      borrarBorrador(borradorId).catch(() => {})
+      setBorradorId(null)
+    }
     track('pdc_multigrado_guardado', { anios: datos.anios.length })
     setPdcGuardadoId(saved.id)
     setIdentidadGuardada(identidadActual)
@@ -377,31 +429,69 @@ export default function NuevoPDCMultigrado() {
       await generarYDescargarDocxMultigrado(aFormatoMultigrado())
       track('docx_multigrado_descargado', { anios: datos.anios.length })
       toast('⬇️ Descargando tu PDC multigrado (también quedó en tu historial)', 'info')
+      setYaDescargado(true)
     } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
       if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
     } finally {
       setDescargando(false)
     }
   }
 
+  // Guardar es GRATIS, como en el PDC regular desde el 23-09: el PDC a medias
+  // queda en la cuenta y se cobra sólo al descargar. Antes guardar cobraba y lo
+  // mandaba al historial aunque estuviera a medias.
   const onGuardar = async () => {
-    if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
-      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para guardar.', 'error')
-      return
-    }
-    if (!validar()) return
+    if (!profile?.id) return
     setGuardando(true)
     try {
-      await guardarUnaVez()
-      localStorage.removeItem(STORAGE_KEY)
-      toast('✅ PDC multigrado guardado en tu historial')
+      if (pdcGuardadoId) {
+        await updatePDC(pdcGuardadoId, construirPayloadGuardado())
+        toast('Se guardaron tus correcciones en «Mis PDC».', 'exito')
+      } else {
+        const id = await guardarBorrador({
+          id: borradorId,
+          userId: profile.id,
+          payload: { tipo: 'multigrado', datos, pdc, orientacion },
+        })
+        setBorradorId(id)
+        // Al instante, no en el guardado de cada segundo: enseguida se sale a
+        // «Mis PDC» y, al volver, hay que saber qué borrador borrar al descargar.
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ datos, pdc, borradorId: id, orientacion, siguienteDe, ts: ahora() }),
+          )
+        } catch {
+          /* sin almacenamiento: el borrador sigue en la cuenta */
+        }
+        toast('Guardado en tu cuenta, sin gastar créditos. Lo sigues desde «Mis PDC».', 'exito')
+      }
+      track('pdc_multigrado_guardado', { anios: datos.anios.length, en_cuenta: !pdcGuardadoId })
       navigate('/historial')
     } catch (e) {
-      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${e.message}`)
+      setError(`No se pudo guardar: ${e.message}`)
     } finally {
       setGuardando(false)
     }
   }
+
+  // El PDC que sigue, con todo lo que no cambia (siguientePDC.js).
+  const irAlSiguiente = () => {
+    const b = siguienteMultigrado(aFormatoMultigrado(), numeroSiguiente(datos))
+    if (!b) return
+    setDatos({ ...DATOS_INICIALES, ...b.datos })
+    setPdc({ ...PDC_INICIAL, ...b.pdc })
+    setPdcGuardadoId(null)
+    setIdentidadGuardada(null)
+    setBorradorId(null)
+    setSiguienteDe(b.siguienteDe)
+    setYaDescargado(false)
+    setIntentado(false)
+    setPaso(1)
+    track('pdc_siguiente_abierto', { desde: 'editor', nivel: NIVEL_MULTIGRADO })
+  }
+  const siguiente = numeroSiguiente(datos)
 
   // Cuesta según cuántas materias lleve el plan; el trigger
   // `limitar_pdc_free` cobra exactamente este mismo costo.
@@ -430,6 +520,18 @@ export default function NuevoPDCMultigrado() {
 
       {paso === 1 ? (
         <div className="space-y-4">
+          {siguienteDe ? (
+            <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+              <p className="text-sm font-semibold text-slate-900">
+                PDC N° {datos.num_pdc} · {datos.trimestre}° trimestre
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Copiamos los años, las áreas, tus datos y las adaptaciones del PDC N°{' '}
+                {siguienteDe.num_pdc}. Revisa el número y el trimestre, y en el plan escribe el
+                núcleo común nuevo.
+              </p>
+            </div>
+          ) : null}
           <Card>
             <p className="mb-3 text-sm text-slate-600">
               <strong>Aula multigrado (multiaño):</strong> atiendes en la misma aula a dos o más
@@ -663,7 +765,9 @@ export default function NuevoPDCMultigrado() {
           onDescargar={onDescargar}
           onVistaPrevia={() => setVistaPreviaAbierta(true)}
           orientacion={orientacion}
-          onCambiarOrientacion={setOrientacion}
+          onCambiarOrientacion={cambiarOrientacion}
+          necesidadesCuaderno={necesidadesCuaderno}
+          autoTraer={!pdcGuardadoId}
           guardando={guardando}
           descargando={descargando}
           bloqueado={!generarOk && !pdcGuardadoId}
@@ -673,7 +777,7 @@ export default function NuevoPDCMultigrado() {
               ? ''
               : pdcGuardadoId
                 ? 'Este PDC ya está guardado: re-descargarlo no gasta créditos.'
-                : `Guardar o descargar este PDC usa ⚡${costoCreditos} ${
+                : `Guardar es gratis. Descargar este PDC usa ⚡${costoCreditos} ${
                     costoCreditos === 1 ? 'crédito' : 'créditos'
                   } (${materiasEnPlan} ${
                     materiasEnPlan === 1 ? 'materia' : 'materias'
@@ -681,6 +785,15 @@ export default function NuevoPDCMultigrado() {
           }
         />
       )}
+      {paso === 2 && yaDescargado && siguiente ? (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-primary/30 bg-primary/5 p-4">
+          <p className="text-sm text-slate-700">
+            ¿Sigue el <strong>PDC {siguiente.num_pdc}</strong>? Copiamos los años, las áreas, tus
+            datos y las adaptaciones; tú pones el núcleo común nuevo.
+          </p>
+          <Button onClick={irAlSiguiente}>Crear el PDC {siguiente.num_pdc} →</Button>
+        </Card>
+      ) : null}
       <VistaPreviaDocx
         open={vistaPreviaAbierta}
         onClose={() => setVistaPreviaAbierta(false)}
@@ -691,7 +804,7 @@ export default function NuevoPDCMultigrado() {
           onDescargar()
         }}
         orientacion={orientacion}
-        onCambiarOrientacion={setOrientacion}
+        onCambiarOrientacion={cambiarOrientacion}
         titulo="Vista previa del PDC multigrado"
       />
     </div>

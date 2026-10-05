@@ -41,6 +41,9 @@ export default function EditorMultigrado({
   descargando = false,
   bloqueado = false,
   avisoCreditos = '',
+  // Lo anotado en el cuaderno para los años de esta aula (sin nombres).
+  necesidadesCuaderno = [],
+  autoTraer = false,
 }) {
   const [ejemplosAbiertos, setEjemplosAbiertos] = useState(false)
   // Sugerencias sacadas de los contenidos que el maestro YA tiene en el plan:
@@ -50,7 +53,19 @@ export default function EditorMultigrado({
     () => sugerirNucleos(pdc.areas ?? [], datos.anios ?? []),
     [pdc.areas, datos.anios],
   )
-  const avisosNucleo = useMemo(() => evaluarNucleo(pdc.nucleo ?? ''), [pdc.nucleo])
+  const avisosNucleo = useMemo(
+    () =>
+      evaluarNucleo(
+        pdc.nucleo ?? '',
+        (pdc.areas ?? []).flatMap((a) =>
+          Object.values(a.temasPorAnio ?? {})
+            .flat()
+            .map((t) => t?.titulo)
+            .filter(Boolean),
+        ),
+      ),
+    [pdc.nucleo, pdc.areas],
+  )
 
   const set = (parcial) => onChange({ ...pdc, ...parcial })
   const setColumna = (etiqueta, parcial) =>
@@ -508,6 +523,8 @@ export default function EditorMultigrado({
       <AdaptacionesCurriculares
         valor={pdc.adaptaciones}
         onChange={(adaptaciones) => set({ adaptaciones })}
+        desdeCuaderno={necesidadesCuaderno}
+        autoTraer={autoTraer}
         contenidosDelPlan={(pdc.areas ?? []).flatMap((a) =>
           Object.values(a.temasPorAnio ?? {})
             .flat()
@@ -516,9 +533,7 @@ export default function EditorMultigrado({
         )}
       />
 
-      {avisoCreditos && (
-        <p className="text-center text-[11px] text-slate-500">{avisoCreditos}</p>
-      )}
+      {avisoCreditos && <p className="text-center text-[11px] text-slate-500">{avisoCreditos}</p>}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button type="button" onClick={onVolver} className="text-sm text-primary hover:underline">
@@ -530,11 +545,11 @@ export default function EditorMultigrado({
             <SelectorOrientacion valor={orientacion} onCambiar={onCambiarOrientacion} />
           )}
           {onVistaPrevia && (
-            <Button variant="secondary" onClick={onVistaPrevia} disabled={bloqueado}>
+            <Button variant="secondary" onClick={onVistaPrevia}>
               <Icono nombre="ojo" /> Vista previa
             </Button>
           )}
-          <Button variant="secondary" onClick={onGuardar} disabled={guardando || bloqueado}>
+          <Button variant="secondary" onClick={onGuardar} disabled={guardando}>
             <Icono nombre="guardar" /> {guardando ? 'Guardando…' : 'Guardar'}
           </Button>
           <Button onClick={onDescargar} disabled={descargando || bloqueado}>
