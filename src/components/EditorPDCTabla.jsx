@@ -23,6 +23,7 @@ import SelectorContenido from './SelectorContenido.jsx'
 import SelectorSecuencia from './SelectorSecuencia.jsx'
 import EditorSecuenciaPersonal from './EditorSecuenciaPersonal.jsx'
 import PanelMaterias from './PanelMaterias.jsx'
+import { cuantosDelPlan, recordarCuantos } from '../lib/temasPorPdc.js'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import GuiaObjetivoHolistico from './GuiaObjetivoHolistico.jsx'
 import { holisticoParaTemas } from '../lib/objetivoHolistico.js'
@@ -520,6 +521,11 @@ export default function EditorPDCTabla({
             pdcGuardadoId={pdcGuardadoId}
             generando={completandoTodas || autocompletando}
             preguntarTemas
+            cuantos={cuantosDelPlan(pdc)}
+            onCuantos={(n) => {
+              recordarCuantos(n)
+              onChange({ ...pdc, temasPorPdc: n })
+            }}
           />
           {avisoAutocomplete && (
             <div

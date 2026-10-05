@@ -36,6 +36,7 @@ export async function autoCompletarMultigrado({
   semanas = SEMANAS_MULTIGRADO,
   numPdc = 1,
   temasElegidos = null,
+  cuantos = semanas,
 }) {
   const aniosOrdenados = ordenarAnios(anios)
   if (areas.length === 0 || aniosOrdenados.length === 0) return []
@@ -52,7 +53,7 @@ export async function autoCompletarMultigrado({
         const elegidos = temasElegidos?.[area]?.[anio]
         const temas = elegidos
           ? elegidos.slice(0, semanas)
-          : ventanaDelPdc(await fetchContenidos(ctx), numPdc, semanas)
+          : ventanaDelPdc(await fetchContenidos(ctx), numPdc, cuantos)
         // Sin contenidos en el catálogo el área/año queda para llenar a mano:
         // es información honesta, no un error que deba tumbar la generación.
         const plan = temas.length > 0 ? await autoCompletarPorTemas(ctx, temas) : null

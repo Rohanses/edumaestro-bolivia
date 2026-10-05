@@ -18,6 +18,7 @@ import {
 import { useToast } from './ui/Toast.jsx'
 import Modal from './ui/Modal.jsx'
 import Icono from './ui/Icono.jsx'
+import CuantosTemas from './CuantosTemas.jsx'
 import CampoBusqueda from './ui/CampoBusqueda.jsx'
 import Resaltado from './ui/Resaltado.jsx'
 
@@ -98,6 +99,9 @@ export default function PanelMaterias({
   preguntarTemas = false,
   pdcsDelMaestro = [],
   pdcGuardadoId = null,
+  // Cuántos temas se SUGIEREN por PDC (lib/temasPorPdc.js); a mano, hasta 4.
+  cuantos = MAX_TEMAS,
+  onCuantos = null,
 }) {
   const { confirmar } = useToast()
   const [temasAbiertos, setTemasAbiertos] = useState(null) // índice del área en la ventana
@@ -182,7 +186,7 @@ export default function PanelMaterias({
     ],
   )
 
-  const sinTemas = data ? areasSinTemas(areas, catalogo, datos.num_pdc, usadosPorArea) : []
+  const sinTemas = data ? areasSinTemas(areas, catalogo, datos.num_pdc, usadosPorArea, cuantos) : []
 
   const quitar = async (e, a, i) => {
     e.stopPropagation()
@@ -197,7 +201,7 @@ export default function PanelMaterias({
 
   const armar = (opciones) =>
     onGenerarTodo(
-      mapaTemasDelPlan(areas, catalogo, MAX_TEMAS, datos.num_pdc, usadosPorArea),
+      mapaTemasDelPlan(areas, catalogo, cuantos, datos.num_pdc, usadosPorArea),
       opciones,
     )
   const preguntar = preguntarTemas && !generando && debePreguntarTemas(areas)
@@ -251,6 +255,14 @@ export default function PanelMaterias({
         </p>
       )}
 
+      {onCuantos && (
+        <CuantosTemas
+          valor={cuantos}
+          onCambiar={onCuantos}
+          className="rounded-xl border border-border bg-surface p-2.5"
+        />
+      )}
+
       <div className="space-y-1.5">
         {areas.map((a, i) => {
           const seleccionada = i === activa
@@ -258,7 +270,7 @@ export default function PanelMaterias({
           const { temas, sugeridos } = temasDeArea(
             a,
             contenidos,
-            MAX_TEMAS,
+            cuantos,
             datos.num_pdc,
             usadosPorArea[a.area],
           )
@@ -425,6 +437,7 @@ export default function PanelMaterias({
         onTrimestresExtra={setTrimestresExtra}
         cargandoExtra={loading}
         usados={areaAbierta ? usadosPorArea[areaAbierta.area] : null}
+        cuantos={cuantos}
       />
     </div>
   )
@@ -466,6 +479,7 @@ function ModalTemas({
   cargandoExtra,
   datos,
   usados,
+  cuantos = MAX_TEMAS,
 }) {
   // El buscador: con doce temas por trimestre —y hasta treinta y seis si el
   // maestro suma los otros dos—, quien ya sabe qué busca no tenía forma de
@@ -512,7 +526,7 @@ function ModalTemas({
   // uno a uno, y lo que se olvidaba desmarcar se colaba en el PDC. Ahora la
   // sugerencia se SEÑALA pero no se marca, y se acepta con un botón.
   const elegidos = (area.temas ?? []).filter((t) => t?.id)
-  const sugeridos = ventanaDelPdc(contenidos, numPdc, MAX_TEMAS, usados)
+  const sugeridos = ventanaDelPdc(contenidos, numPdc, cuantos, usados)
   const idsSugeridos = new Set(sugeridos.map((c) => c.id))
   const conPlan = !!area.semanas?.some((s) => s.secuencia)
 

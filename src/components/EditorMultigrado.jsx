@@ -15,6 +15,7 @@ import Button from './ui/Button.jsx'
 import Icono from './ui/Icono.jsx'
 import SelectorTemasMultigrado from './SelectorTemasMultigrado.jsx'
 import SugerenciasCampo from './SugerenciasCampo.jsx'
+import CuantosTemas from './CuantosTemas.jsx'
 import {
   PRODUCTOS_COMUNES,
   holisticoDesdeNucleo,
@@ -63,6 +64,8 @@ export default function EditorMultigrado({
   // Los objetivos oficiales del catálogo para estos años y áreas.
   objetivosCatalogo = null,
   objetivoHolisticoBase = '',
+  cuantos = 4,
+  onCuantos = null,
 }) {
   const [elegirTemas, setElegirTemas] = useState(null) // { area, anio }
   const [ejemplosAbiertos, setEjemplosAbiertos] = useState(false)
@@ -141,6 +144,13 @@ export default function EditorMultigrado({
             Ya vienen los del catálogo para el PDC {datos.num_pdc} de este trimestre. Cámbialos si
             tu aula va por otro lado: de estos temas salen el plan y las sugerencias del núcleo.
           </p>
+          {onCuantos && (
+            <CuantosTemas
+              valor={cuantos}
+              onCambiar={onCuantos}
+              className="mb-3 rounded-xl border border-border bg-surface p-2.5"
+            />
+          )}
           {cargandoCatalogo && !catalogo ? (
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <Logo size={15} girando /> Trayendo los temas del catálogo…
@@ -200,7 +210,13 @@ export default function EditorMultigrado({
               elegirTemas.anio
             ] ?? []
           }
-          sugeridos={sugeridosDe(catalogo, elegirTemas.area, elegirTemas.anio, datos.num_pdc)}
+          sugeridos={sugeridosDe(
+            catalogo,
+            elegirTemas.area,
+            elegirTemas.anio,
+            datos.num_pdc,
+            cuantos,
+          )}
           onGuardar={(temas) => {
             onTemas(elegirTemas.area, elegirTemas.anio, temas)
             setElegirTemas(null)

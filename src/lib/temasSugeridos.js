@@ -70,7 +70,9 @@ export function ventanaDelPdc(contenidos = [], numPdc = 1, max = MAX_TEMAS, usad
 
 export function temasDeArea(area, contenidos = [], max = MAX_TEMAS, numPdc = 1, usados = null) {
   const propios = (area?.temas ?? []).filter((t) => t?.id)
-  if (propios.length > 0) return { temas: propios.slice(0, max), sugeridos: false }
+  // Lo elegido a mano manda y no se recorta con la cantidad SUGERIDA (`max`):
+  // ésa sólo decide cuántos se proponen (05-10-2026).
+  if (propios.length > 0) return { temas: propios.slice(0, MAX_TEMAS), sugeridos: false }
   // `temasElegidos` distingue «todavía no eligió» de «eligió que ninguno».
   // Sin esa marca, vaciar la lista devolvía la sugerencia del catálogo y el
   // maestro veía reaparecer lo que acababa de quitar; por eso antes no se
@@ -143,13 +145,19 @@ export function mapaTemasDelPlan(
  * ninguna. Eso es cierto y hay que decirlo, no rellenarlo repitiendo lo del
  * PDC anterior.
  */
-export function areasSinTemas(areas = [], contenidosPorArea = {}, numPdc = 1, usadosPorArea = {}) {
+export function areasSinTemas(
+  areas = [],
+  contenidosPorArea = {},
+  numPdc = 1,
+  usadosPorArea = {},
+  max = MAX_TEMAS,
+) {
   return areas
     .filter(
       (a) =>
         a?.area &&
-        temasDeArea(a, contenidosPorArea[a.area] ?? [], MAX_TEMAS, numPdc, usadosPorArea[a.area])
-          .temas.length === 0,
+        temasDeArea(a, contenidosPorArea[a.area] ?? [], max, numPdc, usadosPorArea[a.area]).temas
+          .length === 0,
     )
     .map((a) => a.area)
 }

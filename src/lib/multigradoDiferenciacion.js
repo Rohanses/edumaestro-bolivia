@@ -7,6 +7,7 @@
  * —el error que la guía llama "mismo ejercicio para todos" o "un PDC distinto
  * por cada curso"—, así que conviene tenerla bajo test.
  */
+import { repartirSemanas } from './planificadorTemas.js'
 import {
   ANIOS_MULTIGRADO,
   DEMANDA_POR_ANIO,
@@ -119,6 +120,18 @@ export function objetivoIntegralDeColumna(columna, { nucleo = '', temas = [] } =
  * @param semanas  cuántas semanas cubre el PDC
  * @returns [{ semana, filas: [{ area, porColumna: { etiqueta: 'título' } }] }]
  */
+/** El tema que toca en la semana `i` (desde 0), repartiendo como el plan. */
+function temaDeLaSemana(temas = [], i, semanas) {
+  if (temas.length >= semanas) return temas[i]
+  const cupos = repartirSemanas(temas, semanas)
+  let hasta = 0
+  for (let k = 0; k < temas.length; k += 1) {
+    hasta += cupos[k]
+    if (i < hasta) return temas[k]
+  }
+  return undefined
+}
+
 export function tablaIntegracion(areas = [], columnas = [], semanas = 4) {
   return Array.from({ length: semanas }, (_, i) => ({
     semana: i + 1,
@@ -126,9 +139,11 @@ export function tablaIntegracion(areas = [], columnas = [], semanas = 4) {
       area: a.area,
       porColumna: Object.fromEntries(
         columnas.map((c) => {
-          // De los años de la columna, el primero que tenga tema esa semana.
+          // De los años de la columna, el primero que tenga tema esa semana. Con
+          // menos temas que semanas, cada tema ocupa varias (como en el plan):
+          // antes las semanas 3 y 4 salían con un guion si había dos temas.
           for (const anio of c.anios) {
-            const tema = (a.temasPorAnio?.[anio] ?? [])[i]
+            const tema = temaDeLaSemana(a.temasPorAnio?.[anio] ?? [], i, semanas)
             if (tema?.titulo) return [c.etiqueta, tema.titulo]
           }
           return [c.etiqueta, '']
