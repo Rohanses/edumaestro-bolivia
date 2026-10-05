@@ -1,6 +1,11 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { etiquetaDeGrupo, gruposDeParalelos } from './paralelos.js'
+import {
+  conNotasDeOtroPdc,
+  etiquetaDeGrupo,
+  gruposDeParalelos,
+  unirPlanesDeParalelos,
+} from './paralelos.js'
 import { crearEvaluacionLogrosPdf } from './evaluacionLogrosPdf.js'
 
 const curso = (id, grade, parallel, level = 'primaria') => ({
@@ -52,5 +57,38 @@ describe('paralelos de un mismo grado', () => {
       delPeriodoDe: () => ({}),
     })
     expect(tres.getNumberOfPages()).toBe(uno.getNumberOfPages() + 2)
+  })
+})
+
+describe('un mismo PDC para los paralelos', () => {
+  const a = { id: 'a', label: '4° A' }
+  const b = { id: 'b', label: '4° B' }
+  const grupo = { clave: 'todos|primaria|4', cursos: [a, b] }
+  const pdc = (id) => ({ id })
+  const planes = {
+    a: { t1: { elegidos: { 1: pdc('pa1'), 2: pdc('pa2') } } },
+    b: { t1: { elegidos: { 1: pdc('pb1'), 3: pdc('pb3') } } },
+  }
+  const rehacer = (curso, periodoId, elegidos) => ({
+    curso: curso.id,
+    ids: Object.values(elegidos).map((p) => p.id),
+  })
+
+  it('apagado, cada paralelo sigue con los suyos', () => {
+    expect(unirPlanesDeParalelos(planes, [grupo], {}, rehacer)).toEqual(planes)
+  })
+
+  it('encendido, el B usa los del A; donde el A no tiene, queda el suyo', () => {
+    const r = unirPlanesDeParalelos(planes, [grupo], { [grupo.clave]: true }, rehacer)
+    expect(r.b.t1.elegidos[1].id).toBe('pa1')
+    expect(r.b.t1.elegidos[2].id).toBe('pa2')
+    expect(r.b.t1.elegidos[3].id).toBe('pb3')
+    expect(r.b.t1.plan.curso).toBe('b')
+    expect(r.a).toBe(planes.a)
+  })
+
+  it('avisa qué paralelos ya tienen notas con otro PDC', () => {
+    expect(conNotasDeOtroPdc(planes, grupo, { b: { '2026-10-01': {} } })).toEqual([b])
+    expect(conNotasDeOtroPdc(planes, grupo, {})).toEqual([])
   })
 })
