@@ -29,13 +29,21 @@ const ddmm = (iso) => {
 export function crearEvaluacionLogrosPdf({
   config = {},
   curso,
+  cursos,
+  etiqueta,
   periodo,
   items = [],
   fecha = '',
   conDemostracion = false,
   delPeriodo = {},
+  delPeriodoDe,
   claveDe,
 }) {
+  // Varios paralelos con los mismos PDC (05-10-2026): lo que se evalúa una vez;
+  // planilla y nivelación, una por paralelo.
+  const lista = (cursos?.length ? cursos : [curso]).filter(Boolean)
+  const nombre = etiqueta || curso?.label || lista[0]?.label || ''
+  const marcasDe = (c) => (delPeriodoDe ? delPeriodoDe(c) : delPeriodo)
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
@@ -83,7 +91,7 @@ export function crearEvaluacionLogrosPdf({
   y += 10
   tabla({
     body: [
-      ['Curso', curso?.label ?? '', 'Trimestre', periodo?.label ?? ''],
+      ['Curso', nombre, 'Trimestre', periodo?.label ?? ''],
       ['Área', config.area ?? '', 'Fecha', ddmm(fecha)],
       ['Maestro/a', config.maestro ?? '', 'Unidad educativa', config.institucion ?? ''],
     ],
@@ -178,31 +186,44 @@ export function crearEvaluacionLogrosPdf({
     { tam: 9 },
   )
 
-  const nivelar = listaDeNivelacion({ curso, items, delPeriodo, claveDe })
-  const aNivelar = new Set(nivelar.map((n) => n.clave))
+  const nivelar = lista.flatMap((c) =>
+    listaDeNivelacion({ curso: c, items, delPeriodo: marcasDe(c), claveDe }).map((n) => ({
+      ...n,
+      curso: c,
+    })),
+  )
 
-  // ── La planilla ──
-  doc.addPage('letter', 'portrait')
-  y = M + 2
-  titulo(`Planilla · ${curso?.label ?? ''} · ${periodo?.label ?? ''}`)
-  tabla({
-    head: [['N°', 'APELLIDOS Y NOMBRES', ...items.map((_, i) => `P${i + 1}`), 'NIVELAR']],
-    body: (curso?.students ?? []).map((s, i) => {
-      const r = delPeriodo?.[claveDe(s, curso)] ?? {}
-      return [
-        i + 1,
-        s.name,
-        ...items.map((it) => r[it.id] ?? ''),
-        aNivelar.has(claveDe(s, curso)) ? 'Sí' : '',
-      ]
-    }),
-    styles: { fontSize: 7.5, cellPadding: 0.9, textColor: NEGRO, lineWidth: 0.1, minCellHeight: 5 },
-    columnStyles: {
-      0: { cellWidth: 8, halign: 'center' },
-      ...Object.fromEntries(items.map((_, k) => [k + 2, { cellWidth: 12, halign: 'center' }])),
-      [items.length + 2]: { cellWidth: 18, halign: 'center' },
-    },
-  })
+  // ── La planilla (una por paralelo) ──
+  for (const c of lista) {
+    const aNivelar = new Set(nivelar.filter((n) => n.curso === c).map((n) => n.clave))
+    doc.addPage('letter', 'portrait')
+    y = M + 2
+    titulo(`Planilla · ${c?.label ?? ''} · ${periodo?.label ?? ''}`)
+    tabla({
+      head: [['N°', 'APELLIDOS Y NOMBRES', ...items.map((_, i) => `P${i + 1}`), 'NIVELAR']],
+      body: (c?.students ?? []).map((s, i) => {
+        const r = marcasDe(c)?.[claveDe(s, c)] ?? {}
+        return [
+          i + 1,
+          s.name,
+          ...items.map((it) => r[it.id] ?? ''),
+          aNivelar.has(claveDe(s, c)) ? 'Sí' : '',
+        ]
+      }),
+      styles: {
+        fontSize: 7.5,
+        cellPadding: 0.9,
+        textColor: NEGRO,
+        lineWidth: 0.1,
+        minCellHeight: 5,
+      },
+      columnStyles: {
+        0: { cellWidth: 8, halign: 'center' },
+        ...Object.fromEntries(items.map((_, k) => [k + 2, { cellWidth: 12, halign: 'center' }])),
+        [items.length + 2]: { cellWidth: 18, halign: 'center' },
+      },
+    })
+  }
 
   // ── Nivelación ──
   titulo('Lista de nivelación')
@@ -210,7 +231,7 @@ export function crearEvaluacionLogrosPdf({
     tabla({
       head: [['Estudiante', 'Qué reforzar']],
       body: nivelar.map((n) => [
-        n.estudiante.name,
+        lista.length > 1 ? `${n.estudiante.name} (${n.curso.label})` : n.estudiante.name,
         n.puntos.map((p) => `${DIMENSION[p.dimension]} (PDC ${p.pdc}): ${p.texto}`).join('\n'),
       ]),
       columnStyles: { 0: { cellWidth: 55 } },
@@ -236,12 +257,9 @@ export function crearEvaluacionLogrosPdf({
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(7.5)
     doc.setTextColor(...GRIS)
-    doc.text(
-      `Evaluación de logros · ${curso?.label ?? ''} · Hoja ${i} de ${total}`,
-      ancho / 2,
-      alto - 6,
-      { align: 'center' },
-    )
+    doc.text(`Evaluación de logros · ${nombre} · Hoja ${i} de ${total}`, ancho / 2, alto - 6, {
+      align: 'center',
+    })
   }
   return doc
 }

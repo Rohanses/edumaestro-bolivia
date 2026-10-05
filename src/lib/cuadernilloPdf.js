@@ -797,23 +797,38 @@ const conGuia = (clases, guias) =>
 export async function crearCuadernilloPdf({
   config = {},
   curso,
+  cursos,
+  etiqueta,
   clases = [],
   guias = [],
   mes = '',
 }) {
   const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
-  const pares = conGuia(clases, guias)
-  const estudiantes = curso?.students ?? []
+  // Varios paralelos del grado (05-10-2026): una portada con QR por estudiante
+  // de cada paralelo, y el interior UNA vez, igual para todos. Las fechas de
+  // las clases cambian de un paralelo a otro: se dejan para escribirlas.
+  const lista = (cursos?.length ? cursos : [curso]).filter(Boolean)
+  const varios = lista.length > 1
+  const nombre = etiqueta || curso?.label || lista[0]?.label
+  const pares = conGuia(varios ? clases.map((c) => ({ ...c, fecha: '' })) : clases, guias)
+  const estudiantes = lista.flatMap((c) =>
+    (c.students ?? []).map((estudiante) => ({ estudiante, curso: c })),
+  )
   // Un mes puede mezclar deportes (fútbol una semana, ajedrez la otra): se
   // nombran todos, en el orden en que aparecen.
   const familia = [...new Set(pares.map((p) => p.guia.familia))].join(' · ')
-  const pie = `${txt(curso?.label)} · ${familia} · ${mes}`
+  const pie = `${txt(nombre)} · ${familia} · ${mes}`
 
-  paginaInstrucciones(doc, { curso, n: estudiantes.length, paginasInterior: pares.length + 1, mes })
-  for (const estudiante of estudiantes) {
+  paginaInstrucciones(doc, {
+    curso: { ...(lista[0] ?? {}), label: nombre },
+    n: estudiantes.length,
+    paginasInterior: pares.length + 1,
+    mes,
+  })
+  for (const { estudiante, curso: suCurso } of estudiantes) {
     doc.addPage('letter', 'portrait')
-    await paginaPortada(doc, { estudiante, curso, config, mes, familia, QRCode })
+    await paginaPortada(doc, { estudiante, curso: suCurso, config, mes, familia, QRCode })
   }
   for (const { clase, guia } of pares) {
     doc.addPage('letter', 'portrait')
@@ -832,6 +847,7 @@ export async function crearCuadernilloPdf({
 export async function crearGuiaMaestroPdf({
   config = {},
   curso,
+  etiqueta,
   clases = [],
   guias = [],
   neeDe = () => [],
@@ -841,7 +857,17 @@ export async function crearGuiaMaestroPdf({
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
   conGuia(clases, guias).forEach(({ clase, guia }, i) => {
     if (i > 0) doc.addPage('letter', 'portrait')
-    paginaGuia(doc, { clase, guia, curso, config, nee: neeDe(clase), ausentes: ausentesDe(clase) })
+    // Una guía para los paralelos del grado (05-10-2026): con su nombre y sin
+    // la fecha, que cambia de un paralelo a otro. El material va por clase:
+    // se cuenta con el primer paralelo (cada uno tiene la suya).
+    paginaGuia(doc, {
+      clase: etiqueta ? { ...clase, fecha: '' } : clase,
+      guia,
+      curso: etiqueta ? { ...curso, label: etiqueta } : curso,
+      config,
+      nee: neeDe(clase),
+      ausentes: ausentesDe(clase),
+    })
   })
   return doc
 }

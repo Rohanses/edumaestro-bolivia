@@ -17,7 +17,7 @@ import { PUNTOS_FICHA, tablaFicha } from './registroEnPapel.js'
 const M = 12
 const txt = (v) => String(v ?? '').trim()
 
-export function crearFichasAutoevaluacionPdf({ config = {}, curso, periodo }) {
+export function crearFichasAutoevaluacionPdf({ config = {}, curso, cursos, periodo }) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
@@ -27,7 +27,17 @@ export function crearFichasAutoevaluacionPdf({ config = {}, curso, periodo }) {
     .map((t) => `${t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`}: ${t.nota}`)
     .join(' · ')
 
-  ;(curso?.students ?? []).forEach((s, i) => {
+  // Varios paralelos del grado en un solo PDF (05-10-2026): cada ficha con su
+  // curso, y cada paralelo empieza hoja nueva para repartirlas por curso.
+  const lista = (cursos?.length ? cursos : [curso]).filter(Boolean)
+  const todos = []
+  for (const c of lista) {
+    if (todos.length % 2) todos.push(null)
+    for (const s of c.students ?? []) todos.push({ s, c })
+  }
+  todos.forEach((x, i) => {
+    if (!x) return
+    const { s, c: curso } = x
     if (i > 0 && i % 2 === 0) doc.addPage('letter', 'portrait')
     const y0 = i % 2 === 0 ? M : mitad + 4
     doc.setTextColor(31, 41, 55)
@@ -46,7 +56,7 @@ export function crearFichasAutoevaluacionPdf({ config = {}, curso, periodo }) {
     )
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(10)
-    doc.text(`${i + 1}. ${txt(s.name)}`, M, y0 + 16)
+    doc.text(`${(curso.students ?? []).indexOf(s) + 1}. ${txt(s.name)}`, M, y0 + 16)
     doc.setFont('helvetica', 'italic')
     doc.setFontSize(8)
     doc.text(

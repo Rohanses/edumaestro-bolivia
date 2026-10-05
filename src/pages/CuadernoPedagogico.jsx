@@ -70,6 +70,7 @@ import EstudiantesNee from "../components/EstudiantesNee.jsx";
 import ImportarNee from "../components/ImportarNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
+import { etiquetaDeGrupo, gruposDeParalelos } from "../lib/paralelos.js";
 import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
 import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
@@ -2466,7 +2467,32 @@ function CuadernoEditor({ userId }) {
         opciones.push({ ...mes, id: `${group.id}|${mes.id}`, etiqueta: `${group.label} · ${mes.etiqueta}`, curso: group });
       }
     });
-    return opciones;
+    // El grado entero cuando sus paralelos usan el MISMO PDC ese mes (05-10-2026):
+    // un solo cuadernillo y una sola guía, que se avanza igual en los tres.
+    const delGrado = [];
+    for (const grupo of gruposDeParalelos(selectedGroups)) {
+      const porMes = new Map();
+      for (const o of opciones.filter((x) => grupo.cursos.some((c) => c.id === x.curso.id))) {
+        const pdcId = planes[o.curso.id]?.[o.periodoId]?.elegidos?.[o.num]?.id ?? "";
+        const k = `${o.periodoId}|${o.num}|${pdcId}`;
+        if (!pdcId) continue;
+        if (!porMes.has(k)) porMes.set(k, []);
+        porMes.get(k).push(o);
+      }
+      for (const [, mismos] of porMes) {
+        if (mismos.length < 2) continue;
+        const cursos = mismos.map((o) => o.curso);
+        const primero = mismos[0];
+        delGrado.push({
+          ...primero,
+          id: `todos|${cursos.map((c) => c.id).join("+")}|${primero.periodoId}|${primero.num}`,
+          etiqueta: `${etiquetaDeGrupo(cursos)} (todos) · ${primero.etiqueta.split(" · ").slice(1).join(" · ")}`,
+          cursos,
+          meses: mismos,
+        });
+      }
+    }
+    return [...delGrado, ...opciones];
   }
   function abrirCuadernillo() {
     setCuadernillo({ elegido: opcionesDelCuadernillo()[0]?.id ?? "" });
@@ -2709,7 +2735,8 @@ function CuadernoEditor({ userId }) {
     const r = rangos[periodo.id];
     return Object.values(proyectos ?? {}).find((p) => p.cursoIds?.includes(curso.id) && p.fecha && r?.inicio && p.fecha >= r.inicio && p.fecha <= r.fin) ?? null;
   };
-  async function descargarLogros({ curso, periodo, items, fecha, conDemostracion }) {
+  async function descargarLogros({ curso, cursos, periodo, items, fecha, conDemostracion }) {
+    const lista = cursos?.length ? cursos : [curso];
     if (!(await asegurarPago())) return;
     try {
       const { crearEvaluacionLogrosPdf } = await import("../lib/evaluacionLogrosPdf.js");
@@ -2720,10 +2747,12 @@ function CuadernoEditor({ userId }) {
         items,
         fecha,
         conDemostracion,
-        delPeriodo: logros?.[curso.id]?.[periodo.id] ?? {},
+        cursos: lista,
+        etiqueta: lista.length > 1 ? etiquetaDeGrupo(lista) : undefined,
+        delPeriodoDe: (c) => logros?.[c.id]?.[periodo.id] ?? {},
         claveDe: claveEstudiante,
       });
-      doc.save(nombreCuaderno(`evaluacion-de-logros-${periodo.id}`, { config, grupos: [curso] }));
+      doc.save(nombreCuaderno(`evaluacion-de-logros-${periodo.id}`, { config, grupos: lista }));
       track("logros_descargados", { estudiantes: curso.students.length, items: items.length, demostracion: conDemostracion });
       registrar(`logros|${curso.id}|${periodo.id}`, {
         tipo: "logros",
@@ -2753,8 +2782,20 @@ function CuadernoEditor({ userId }) {
         nivel: curso.level,
         grado: curso.grade,
       });
-      const doc = crearEvaluacionCierrePdf({ config: configParaExportar, curso, mes, evaluacion });
-      doc.save(nombreCuaderno(`evaluacion-de-cierre-${slug(mes.etiqueta)}`, { config, grupos: [curso] }));
+      // Los paralelos del grado con el MISMO PDC ese mes van en el mismo PDF
+      // (05-10-2026): una planilla por paralelo.
+      const pdcDe = (c) => planes[c.id]?.[mes.periodoId]?.elegidos?.[mes.num]?.id ?? "";
+      const grupo = gruposDeParalelos(selectedGroups).find((g) => g.cursos.some((c) => c.id === curso.id));
+      const hermanos = grupo && pdcDe(curso) ? grupo.cursos.filter((c) => pdcDe(c) === pdcDe(curso)) : [curso];
+      const doc = crearEvaluacionCierrePdf({
+        config: configParaExportar,
+        curso,
+        cursos: hermanos,
+        etiqueta: hermanos.length > 1 ? etiquetaDeGrupo(hermanos) : undefined,
+        mes,
+        evaluacion,
+      });
+      doc.save(nombreCuaderno(`evaluacion-de-cierre-${slug(mes.etiqueta)}`, { config, grupos: hermanos }));
       track("cierre_pdc_descargado", { estaciones: evaluacion.estaciones.length, preguntas: evaluacion.preguntas.length });
       registrar(`cierre|${curso.id}|${mes.id}`, {
         tipo: "cierre",
@@ -2864,17 +2905,28 @@ function CuadernoEditor({ userId }) {
     if (!(await asegurarPago())) return;
     setCobrando(true);
     try {
-      const args = { config: configParaExportar, curso: mes.curso, clases: mes.clases, guias: mes.guias, mes: mes.etiqueta.split(" · ").slice(1).join(" · ") };
-      const doc = tipo === "guia" ? await crearGuiaMaestroPdf({ ...args, neeDe: neeEnLaClase(mes.curso), ausentesDe: ausentesEnLaClase(mes.curso) }) : await crearCuadernilloPdf(args);
+      const varios = mes.cursos?.length > 1;
+      const etiqueta = varios ? etiquetaDeGrupo(mes.cursos) : undefined;
+      const args = { config: configParaExportar, curso: mes.curso, cursos: mes.cursos, etiqueta, clases: mes.clases, guias: mes.guias, mes: mes.etiqueta.split(" · ").slice(1).join(" · ") };
+      // Con varios paralelos, la guía nombra a los 🧩 y a los con permiso de cada
+      // uno, con su curso: la clase N° k de cada paralelo cae en otra fecha.
+      const deCadaParalelo = (de) => (clase) =>
+        varios
+          ? mes.meses.flatMap((m) => {
+              const suya = m.clases.find((c) => c.numero === clase.numero) ?? clase;
+              return de(m.curso)(suya).map((x) => (typeof x === "string" ? `${x} (${m.curso.label})` : { ...x, nombre: `${x.nombre} (${m.curso.label})` }));
+            })
+          : de(mes.curso)(clase);
+      const doc = tipo === "guia" ? await crearGuiaMaestroPdf({ ...args, neeDe: deCadaParalelo(neeEnLaClase), ausentesDe: deCadaParalelo(ausentesEnLaClase) }) : await crearCuadernilloPdf(args);
       const nombre = tipo === "guia" ? "guia-de-clase" : "cuadernillo";
       const temas = temasParaArchivo(mes.clases.map((c) => c.tema));
       doc.save(`${nombre}-${safeFileName(mes.etiqueta)}${temas ? `-${temas}` : ""}.pdf`);
-      track("cuadernillo_descargado", { tipo, estudiantes: mes.curso.students.length, clases: mes.clases.length });
+      track("cuadernillo_descargado", { tipo, estudiantes: (mes.cursos ?? [mes.curso]).reduce((t, c) => t + c.students.length, 0), clases: mes.clases.length, paralelos: mes.cursos?.length ?? 1 });
       registrar(`${tipo}|${mes.id}`, {
         tipo,
         mesId: mes.id,
         etiqueta: `${tipo === "guia" ? "Guía del maestro" : "Cuadernillo"} · ${mes.etiqueta}`,
-        huella: huellaDe([casillero(mes.curso, mes.periodoId, mes.num)]),
+        huella: huellaDe((mes.cursos ?? [mes.curso]).map((c) => casillero(c, mes.periodoId, mes.num))),
       });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
@@ -3039,27 +3091,30 @@ function CuadernoEditor({ userId }) {
     });
   }
   // El registro de autoevaluación del curso, solo (05-10-2026: «debe ser imprimible»).
-  function descargarRegistroAutoevaluacion(curso, periodo) {
+  // Un curso o los paralelos de un grado (05-10-2026): un solo PDF.
+  function descargarRegistroAutoevaluacion(cursoOGrupo, periodo) {
+    const lista = Array.isArray(cursoOGrupo) ? cursoOGrupo : [cursoOGrupo];
     try {
       const doc = crearRegistroAutoevaluacionPdf({
         config: configParaExportar,
-        curso,
+        cursos: lista,
         periodo,
-        casillasPeriodo: casillas?.[curso.id]?.[periodo.id],
+        casillasDe: (c) => casillas?.[c.id]?.[periodo.id],
         hoja: config.hoja,
       });
-      doc.save(nombreCuaderno(`registro-autoevaluacion-${periodo.id}`, { config, grupos: [curso] }));
-      track("autoevaluacion_registro", { estudiantes: curso.students.length });
+      doc.save(nombreCuaderno(`registro-autoevaluacion-${periodo.id}`, { config, grupos: lista }));
+      track("autoevaluacion_registro", { estudiantes: lista.reduce((t, c) => t + c.students.length, 0), paralelos: lista.length });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el registro: ${e.message}`, "error");
     }
   }
-  function descargarFichasAutoevaluacion(curso, periodo) {
+  function descargarFichasAutoevaluacion(cursoOGrupo, periodo) {
+    const lista = Array.isArray(cursoOGrupo) ? cursoOGrupo : [cursoOGrupo];
     try {
-      const doc = crearFichasAutoevaluacionPdf({ config: configParaExportar, curso, periodo });
-      doc.save(nombreCuaderno(`autoevaluacion-${periodo.id}`, { config, grupos: [curso] }));
-      track("autoevaluacion_fichas", { estudiantes: curso.students.length });
+      const doc = crearFichasAutoevaluacionPdf({ config: configParaExportar, cursos: lista, periodo });
+      doc.save(nombreCuaderno(`autoevaluacion-${periodo.id}`, { config, grupos: lista }));
+      track("autoevaluacion_fichas", { estudiantes: lista.reduce((t, c) => t + c.students.length, 0), paralelos: lista.length });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudieron crear las fichas: ${e.message}`, "error");
@@ -4473,6 +4528,7 @@ function CuadernoEditor({ userId }) {
           abierto
           onCerrar={() => setAutoImprimirAbierto(false)}
           cursos={selectedGroups.filter((g) => !evaluacionCualitativa(g))}
+          grupos={gruposDeParalelos(selectedGroups.filter((g) => !evaluacionCualitativa(g)))}
           periodos={periodosCuaderno}
           periodoInicial={periodoDeNotas}
           onFichas={descargarFichasAutoevaluacion}
@@ -4492,6 +4548,7 @@ function CuadernoEditor({ userId }) {
           logros={logros}
           onLogros={setLogros}
           onDescargar={descargarLogros}
+          grupos={gruposDeParalelos(selectedGroups)}
           area={config.area}
           onFichasAutoevaluacion={descargarFichasAutoevaluacion}
         />

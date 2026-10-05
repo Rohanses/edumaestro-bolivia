@@ -30,6 +30,7 @@ export default function EvaluacionLogros({
   abierto,
   onCerrar,
   cursos = [],
+  grupos = [],
   periodos = [],
   periodoInicial,
   planDe,
@@ -41,25 +42,50 @@ export default function EvaluacionLogros({
   area = '',
   onFichasAutoevaluacion,
 }) {
-  const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
+  // Por defecto el grado entero si tiene varios paralelos (05-10-2026).
+  const [cursoId, setCursoId] = useState(grupos[0]?.clave ?? cursos[0]?.id ?? '')
   const [periodoId, setPeriodoId] = useState(periodoInicial ?? periodos.at(-1)?.id ?? '')
   const [descargando, setDescargando] = useState(false)
-  const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
+  const grupo = grupos.find((g) => g.clave === cursoId)
+  const curso = grupo ? grupo.cursos[0] : (cursos.find((c) => c.id === cursoId) ?? cursos[0])
   const periodo = periodos.find((p) => p.id === periodoId) ?? periodos[0]
   if (!curso || !periodo) return null
 
   const items = itemsDeLogros(planDe(curso, periodo))
+  // Del grado, sólo los paralelos con lo mismo que evaluar (los mismos PDC).
+  const firma = (lista) => lista.map((i) => `${i.id}:${i.texto}`).join('|')
+  const elegidos = grupo
+    ? grupo.cursos.filter((c) => firma(itemsDeLogros(planDe(c, periodo))) === firma(items))
+    : [curso]
   const demo = demostracionDe(curso, periodo)
   const fecha = fechaSugerida(fechasDe(curso, periodo), { demostracion: demo?.fecha })
-  const delPeriodo = logros?.[curso.id]?.[periodo.id] ?? {}
-  const avance = avanceDeLogros({ curso, items, delPeriodo, claveDe: claveEstudiante })
-  const nivelar = listaDeNivelacion({ curso, items, delPeriodo, claveDe: claveEstudiante })
+  const delPeriodoDe = (c) => logros?.[c.id]?.[periodo.id] ?? {}
+  const avance = elegidos
+    .map((c) =>
+      avanceDeLogros({ curso: c, items, delPeriodo: delPeriodoDe(c), claveDe: claveEstudiante }),
+    )
+    .reduce(
+      (t, a) => ({
+        completos: t.completos + a.completos,
+        parciales: t.parciales + a.parciales,
+        total: t.total + a.total,
+      }),
+      { completos: 0, parciales: 0, total: 0 },
+    )
+  const nivelar = elegidos.flatMap((c) =>
+    listaDeNivelacion({
+      curso: c,
+      items,
+      delPeriodo: delPeriodoDe(c),
+      claveDe: claveEstudiante,
+    }).map((x) => ({ ...x, curso: c })),
+  )
 
-  const marcar = (clave, itemId) => {
-    const actual = delPeriodo?.[clave]?.[itemId] ?? ''
+  const marcar = (c, clave, itemId) => {
+    const actual = delPeriodoDe(c)?.[clave]?.[itemId] ?? ''
     onLogros(
       ponerLogro(logros, {
-        cursoId: curso.id,
+        cursoId: c.id,
         periodoId: periodo.id,
         clave,
         itemId,
@@ -70,7 +96,14 @@ export default function EvaluacionLogros({
   const descargar = async () => {
     setDescargando(true)
     try {
-      await onDescargar({ curso, periodo, items, fecha, conDemostracion: Boolean(demo) })
+      await onDescargar({
+        curso,
+        cursos: elegidos,
+        periodo,
+        items,
+        fecha,
+        conDemostracion: Boolean(demo),
+      })
     } finally {
       setDescargando(false)
     }
@@ -90,10 +123,15 @@ export default function EvaluacionLogros({
       <div className="mt-3 flex flex-wrap gap-2">
         <select
           aria-label="Curso"
-          value={curso.id}
+          value={grupo ? grupo.clave : curso.id}
           onChange={(e) => setCursoId(e.target.value)}
           className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-semibold"
         >
+          {grupos.map((g) => (
+            <option key={g.clave} value={g.clave}>
+              {g.etiqueta} (todos)
+            </option>
+          ))}
           {cursos.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
@@ -147,33 +185,41 @@ export default function EvaluacionLogros({
             {avance.parciales ? ` · ${avance.parciales} a medias` : ''}.
           </p>
           <ul className="mt-2 max-h-[45vh] space-y-1.5 overflow-y-auto">
-            {curso.students.map((s, n) => {
-              const clave = claveEstudiante(s, curso)
-              return (
-                <li key={clave} className="rounded-lg border border-border bg-card px-2 py-1.5">
-                  <p className="truncate text-xs font-medium text-slate-800">
-                    {n + 1}. {s.name}
-                  </p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {items.map((it, i) => {
-                      const v = delPeriodo?.[clave]?.[it.id] ?? ''
-                      return (
-                        <button
-                          key={it.id}
-                          type="button"
-                          aria-label={`${s.name}, P${i + 1}: ${v || 'sin marcar'}`}
-                          onClick={() => marcar(clave, it.id)}
-                          className={`h-8 w-12 rounded-md border text-[11px] font-bold ${COLOR[v]}`}
-                        >
-                          P{i + 1}
-                          {v ? ` ${v}` : ''}
-                        </button>
-                      )
-                    })}
-                  </div>
+            {elegidos.flatMap((c) => [
+              elegidos.length > 1 ? (
+                <li key={`t-${c.id}`} className="pt-1 text-xs font-semibold text-primary">
+                  {c.label}
                 </li>
-              )
-            })}
+              ) : null,
+              ...c.students.map((s, n) => {
+                const clave = claveEstudiante(s, c)
+                const delPeriodo = delPeriodoDe(c)
+                return (
+                  <li key={clave} className="rounded-lg border border-border bg-card px-2 py-1.5">
+                    <p className="truncate text-xs font-medium text-slate-800">
+                      {n + 1}. {s.name}
+                    </p>
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {items.map((it, i) => {
+                        const v = delPeriodo?.[clave]?.[it.id] ?? ''
+                        return (
+                          <button
+                            key={it.id}
+                            type="button"
+                            aria-label={`${s.name}, P${i + 1}: ${v || 'sin marcar'}`}
+                            onClick={() => marcar(c, clave, it.id)}
+                            className={`h-8 w-12 rounded-md border text-[11px] font-bold ${COLOR[v]}`}
+                          >
+                            P{i + 1}
+                            {v ? ` ${v}` : ''}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </li>
+                )
+              }),
+            ])}
           </ul>
 
           {nivelar.length ? (
@@ -183,8 +229,9 @@ export default function EvaluacionLogros({
               </p>
               <ul className="mt-1 space-y-0.5">
                 {nivelar.map((x) => (
-                  <li key={x.clave}>
-                    {x.estudiante.name}:{' '}
+                  <li key={`${x.curso.id}|${x.clave}`}>
+                    {x.estudiante.name}
+                    {elegidos.length > 1 ? ` (${x.curso.label})` : ''}:{' '}
                     {x.puntos.map((p) => `P${items.indexOf(p) + 1}`).join(', ')}
                   </li>
                 ))}
@@ -200,7 +247,7 @@ export default function EvaluacionLogros({
           En la misma clase va la autoevaluación:{' '}
           <button
             type="button"
-            onClick={() => onFichasAutoevaluacion(curso, periodo)}
+            onClick={() => onFichasAutoevaluacion(elegidos, periodo)}
             className="font-semibold text-primary underline"
           >
             fichas para imprimir (PDF)
