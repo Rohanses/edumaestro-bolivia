@@ -1,6 +1,16 @@
 import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
 import { anchoDiagrama, dibujarDiagrama } from './dinamicasDiagramas.js'
 import { enCanchaDe, momentoDelTramo, preguntasDeCierre } from './guiasClase/enCancha.js'
+import { glosarioDe } from './cartillas/glosario.js'
+import { armarSopa } from './cartillas/pasatiempos.js'
+import {
+  complementoEnPagina,
+  paginaJuegos,
+  respuestasComplemento,
+  respuestasDeJuegos,
+} from './cartillas/paginaJuegos.js'
+
+export { armarSopa }
 
 /**
  * El cuadernillo de actividades del estudiante y la guía del maestro de un mes.
@@ -16,7 +26,10 @@ import { enCanchaDe, momentoDelTramo, preguntasDeCierre } from './guiasClase/enC
  * cada página habría que imprimir 40 × 6 hojas distintas. El maestro escanea la
  * portada y la app abre a ese estudiante con sus páginas.
  *
- * Todo en blanco y negro y con dibujos de línea: se colorea y se fotocopia.
+ * Dibujos de línea, para colorear. Desde el 05-10-2026 cada deporte tiene su
+ * color (franja del título, números, recuadros) y cada clase suma al reverso la
+ * página «¡Juego y aprendo!» (cartillas/paginaJuegos.js). Los colores son tonos
+ * medios: en una fotocopia en blanco y negro quedan en gris y todo se lee.
  * Las consignas van en frases cortas y numeradas, de tú (pedido del usuario).
  */
 
@@ -55,15 +68,23 @@ function titulo(doc, texto, y, tam = 16) {
   return y + tam * 0.45
 }
 
-/** Las consignas: numeradas, grandes, una por línea. */
-function consignas(doc, lista, y) {
+/** Las consignas: numeradas, grandes, una por línea. Con color, el número va en un círculo. */
+function consignas(doc, lista, y, color = null) {
   const ancho = doc.internal.pageSize.getWidth() - 2 * M
   doc.setFontSize(11)
   doc.setTextColor(...NEGRO)
   let yy = y
   lista.forEach((linea, i) => {
     doc.setFont('helvetica', 'bold')
-    doc.text(`${i + 1}.`, M, yy)
+    if (color) {
+      doc.setFillColor(...color)
+      doc.circle(M + 2.2, yy - 1.3, 2.6, 'F')
+      doc.setFontSize(9)
+      doc.setTextColor(255, 255, 255)
+      doc.text(String(i + 1), M + 2.2, yy - 0.2, { align: 'center' })
+      doc.setFontSize(11)
+      doc.setTextColor(...NEGRO)
+    } else doc.text(`${i + 1}.`, M, yy)
     doc.setFont('helvetica', 'normal')
     const partes = doc.splitTextToSize(linea, ancho - 7)
     doc.text(partes, M + 7, yy)
@@ -210,49 +231,6 @@ function bloqueCancha(doc, bloque, y) {
   doc.text('atrás', x - 2, y0 + (2 * h) / 3, { align: 'right' })
   doc.text('línea de fondo · aquí se saca', ancho / 2, y0 + h + 5, { align: 'center' })
   return y0 + h + 12
-}
-
-// Un generador con semilla: la misma sopa sale igual en cada descarga, así la
-// hoja fotocopiada y la del maestro coinciden.
-function azar(semilla) {
-  let s = 0
-  for (const ch of semilla) s = (s * 31 + ch.charCodeAt(0)) >>> 0
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0
-    return s / 2 ** 32
-  }
-}
-
-const sinTildes = (p) => p.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
-
-/** Arma la sopa: sólo horizontal y vertical, que es lo que lee un niño de 9 años. */
-export function armarSopa(palabras, lado = 12, semilla = 'sopa') {
-  const r = azar(semilla + palabras.join())
-  const grilla = Array.from({ length: lado }, () => Array(lado).fill(''))
-  const colocadas = []
-  for (const original of [...palabras].sort((a, b) => b.length - a.length)) {
-    const p = sinTildes(original)
-    if (p.length > lado) continue
-    for (let intento = 0; intento < 200; intento += 1) {
-      const vertical = r() < 0.5
-      const fila = Math.floor(r() * (vertical ? lado - p.length + 1 : lado))
-      const col = Math.floor(r() * (vertical ? lado : lado - p.length + 1))
-      const cabe = [...p].every((letra, k) => {
-        const actual = grilla[fila + (vertical ? k : 0)][col + (vertical ? 0 : k)]
-        return actual === '' || actual === letra
-      })
-      if (!cabe) continue
-      ;[...p].forEach((letra, k) => {
-        grilla[fila + (vertical ? k : 0)][col + (vertical ? 0 : k)] = letra
-      })
-      colocadas.push(original)
-      break
-    }
-  }
-  const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-  for (const fila of grilla)
-    for (let j = 0; j < lado; j += 1) if (!fila[j]) fila[j] = ABC[Math.floor(r() * ABC.length)]
-  return { grilla, colocadas }
 }
 
 function bloqueSopa(doc, bloque, y) {
@@ -459,12 +437,12 @@ const BLOQUES = {
 }
 
 /** El recuadro del maestro al pie: es la nota de Saber de esa página. */
-function revisado(doc) {
+function revisado(doc, color = NEGRO) {
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const y = alto - M - 10
-  doc.setDrawColor(...NEGRO)
-  doc.setLineWidth(0.3)
+  doc.setDrawColor(...color)
+  doc.setLineWidth(0.5)
   doc.roundedRect(ancho - M - 88, y, 88, 12, 1.5, 1.5)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(8.5)
@@ -485,21 +463,43 @@ export function paginaActividad(doc, { clase, guia, pie }) {
     izquierda: pie,
     derecha: `Clase ${clase.numero} · Fecha: ${ddmm(clase.fecha)}`,
   })
-  let y = titulo(doc, `Clase ${clase.numero} · ${guia.pagina.titulo}`, M + 6)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  doc.setTextColor(...GRIS)
+  const { color } = glosarioDe(guia)
+  const util = doc.internal.pageSize.getWidth() - 2 * M
+  doc.setFillColor(...color)
+  doc.roundedRect(M, M - 1, util, 12, 3, 3, 'F')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(15)
+  doc.setTextColor(255, 255, 255)
   doc.text(
-    doc.splitTextToSize(`Hoy aprendemos: ${guia.titulo}`, doc.internal.pageSize.getWidth() - 2 * M),
-    M,
-    y + 1,
+    doc.splitTextToSize(`Clase ${clase.numero} · ${guia.pagina.titulo}`, util - 10)[0],
+    M + 5,
+    M + 7,
   )
-  y += 9
+  let y = M + 17
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9.5)
+  doc.setTextColor(...color)
+  doc.text(doc.splitTextToSize(`Hoy aprendemos: ${guia.titulo}`, util), M, y)
+  y += 8
   for (const bloque of guia.pagina.bloques) {
-    y = consignas(doc, bloque.instrucciones ?? [], y)
+    y = consignas(doc, bloque.instrucciones ?? [], y, color)
     y = BLOQUES[bloque.tipo](doc, bloque, y + 2)
   }
-  revisado(doc)
+  // Lo que sobra de hoja, con un pasatiempo más: antes quedaba media página en blanco.
+  const conComplemento = complementoEnPagina(
+    doc,
+    { guia, clase, color },
+    y + 2,
+    doc.internal.pageSize.getHeight() - M - 14,
+  )
+  revisado(doc, color)
+  return conComplemento
+}
+
+/** La página de juegos de una clase, en el reverso. */
+function reversoDeJuegos(doc, { clase, guia, pie }) {
+  doc.addPage('letter', 'portrait')
+  paginaJuegos(doc, { clase, guia, pie, cabecera: cabeceraPagina, revisado })
 }
 
 function paginaBitacora(doc, { clases, guias, pie }) {
@@ -625,7 +625,7 @@ function paginaInstrucciones(doc, { curso, n, paginasInterior, mes }) {
     [
       `Imprime las portadas: páginas 2 a ${n + 1}. Hay una por estudiante, cada una con su QR.`,
       `Imprime el interior una sola vez: páginas ${n + 2} a ${n + 1 + paginasInterior}.`,
-      `Fotocopia el interior ${n} veces, en blanco y negro. Si puedes, a doble cara.`,
+      `Fotocopia el interior ${n} veces, A DOBLE CARA: cada clase lleva atrás su página «¡Juego y aprendo!». Sale bien en blanco y negro; a color, mejor.`,
       'Engrapa cada portada con su interior y reparte.',
       'A fin de mes, escanea la portada y califica cada página: 1, 2 o 3 en el recuadro de abajo.',
     ],
@@ -671,7 +671,7 @@ function horario(molde) {
  *              del PDC para esa fecha (ver CuadernoPedagogico)
  * @param ausentes los que tienen permiso ese día (hacen la tarea a distancia)
  */
-function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [] }) {
+function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], conComplemento }) {
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const util = ancho - 2 * M
@@ -768,10 +768,17 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [] }
   )
   if (cancha) seccion('Seguridad', cancha.seguridad, { vinetas: true })
   seccion('Preguntas para el cierre', preguntasDeCierre(guia), { vinetas: true })
+  const juegos = respuestasDeJuegos(guia, clase)
   seccion(
     'Cuadernillo',
-    `Página «${guia.pagina.titulo}». Se trabaja en el aula y se revisa a fin de mes (Saber).`,
+    `Página «${guia.pagina.titulo}» y, al reverso, «¡Juego y aprendo!»: dibujo para colorear y ${juegos.nombre.toLowerCase()}. Se trabaja en el aula y se revisa a fin de mes (Saber).`,
   )
+  seccion('Respuestas del cuadernillo', [
+    ...(conComplemento
+      ? respuestasComplemento(guia, clase).map((r) => `«¡Y algo más!»: ${r}`)
+      : []),
+    ...juegos.lineas.map((r) => `${juegos.nombre}: ${r}`),
+  ])
 
   const ev = guia.evaluacion
   const fila = (dim, e) =>
@@ -823,7 +830,7 @@ export async function crearCuadernilloPdf({
   paginaInstrucciones(doc, {
     curso: { ...(lista[0] ?? {}), label: nombre },
     n: estudiantes.length,
-    paginasInterior: pares.length + 1,
+    paginasInterior: pares.length * 2 + 1,
     mes,
   })
   for (const { estudiante, curso: suCurso } of estudiantes) {
@@ -833,6 +840,7 @@ export async function crearCuadernilloPdf({
   for (const { clase, guia } of pares) {
     doc.addPage('letter', 'portrait')
     paginaActividad(doc, { clase, guia, pie })
+    reversoDeJuegos(doc, { clase, guia, pie })
   }
   doc.addPage('letter', 'portrait')
   paginaBitacora(doc, {
@@ -855,6 +863,14 @@ export async function crearGuiaMaestroPdf({
 }) {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  // Si el «¡Y algo más!» entra en la página de la clase depende de lo que trae
+  // la página: se arma en una hoja de prueba para saber si dar su respuesta.
+  const entra = (clase, guia) =>
+    paginaActividad(new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' }), {
+      clase,
+      guia,
+      pie: '',
+    })
   conGuia(clases, guias).forEach(({ clase, guia }, i) => {
     if (i > 0) doc.addPage('letter', 'portrait')
     // Una guía para los paralelos del grado (05-10-2026): con su nombre y sin
@@ -867,6 +883,7 @@ export async function crearGuiaMaestroPdf({
       config,
       nee: neeDe(clase),
       ausentes: ausentesDe(clase),
+      conComplemento: entra(clase, guia),
     })
   })
   return doc
@@ -879,10 +896,8 @@ export async function crearGuiaMaestroPdf({
 export async function crearPaginaDelDiaPdf({ curso, clase, guia, mes = '' }) {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
-  paginaActividad(doc, {
-    clase,
-    guia,
-    pie: `${txt(curso?.label)} · ${guia?.familia ?? ''} · ${mes}`,
-  })
+  const pie = `${txt(curso?.label)} · ${guia?.familia ?? ''} · ${mes}`
+  paginaActividad(doc, { clase, guia, pie })
+  reversoDeJuegos(doc, { clase, guia, pie })
   return doc
 }
