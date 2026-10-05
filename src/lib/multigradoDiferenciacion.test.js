@@ -147,9 +147,17 @@ describe('tablaIntegracion', () => {
     expect(tabla[0].filas[0].porColumna).toEqual({ '1°': 'Conteo', '3°': 'Medición' })
   })
 
-  it('deja la celda vacía cuando ese año no tiene tema esa semana', () => {
+  // 05-10-2026: con menos temas que semanas, cada tema ocupa varias, como en el
+  // plan (repartirSemanas). Antes esa semana salía con un guion.
+  it('un año con menos temas que semanas reparte su tema en las semanas', () => {
     const tabla = tablaIntegracion(areas, columnas, 2)
-    expect(tabla[1].filas[0].porColumna).toEqual({ '1°': 'Comparación', '3°': '' })
+    expect(tabla[1].filas[0].porColumna).toEqual({ '1°': 'Comparación', '3°': 'Medición' })
+  })
+
+  it('deja la celda vacía cuando ese año no tiene ningún tema', () => {
+    const sinTemas = [{ area: 'Matemática', temasPorAnio: { '1°': [{ titulo: 'Conteo' }] } }]
+    const tabla = tablaIntegracion(sinTemas, columnas, 2)
+    expect(tabla[0].filas[0].porColumna['3°']).toBe('')
   })
 })
 
