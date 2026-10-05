@@ -3,6 +3,7 @@ import { momentosDeSecuencia } from './pdcFormato.js'
 import { acumular, accionCentral, bloqueDeArea, mapaVacio, topeAccion } from './momentosResumen.js'
 import { SEMANAS_MULTIGRADO } from '../constants/multigrado.js'
 import { ordenarAnios } from './multigradoDiferenciacion.js'
+import { ventanaDelPdc } from './temasSugeridos.js'
 
 /**
  * Arma el PDC MULTIGRADO desde el catálogo de Primaria.
@@ -24,6 +25,8 @@ const NIVEL_CATALOGO = 'Primaria'
  * @param anios     años atendidos en el aula, p. ej. ['1°','2°','3°']
  * @param trimestre 1-3
  * @param semanas   semanas que cubre el PDC (4 por defecto)
+ * @param numPdc    N° del PDC: decide la ventana de temas (el 2 no repite los del 1)
+ * @param temasElegidos { [área]: { [año]: contenidos } } los que eligió el maestro
  * @returns [{ area, temasPorAnio: {año: [contenidos]}, planPorAnio: {año: plan} }]
  */
 export async function autoCompletarMultigrado({
@@ -31,6 +34,8 @@ export async function autoCompletarMultigrado({
   anios = [],
   trimestre,
   semanas = SEMANAS_MULTIGRADO,
+  numPdc = 1,
+  temasElegidos = null,
 }) {
   const aniosOrdenados = ordenarAnios(anios)
   if (areas.length === 0 || aniosOrdenados.length === 0) return []
@@ -41,8 +46,13 @@ export async function autoCompletarMultigrado({
     pares.map(async ({ area, anio }) => {
       const ctx = { nivel: NIVEL_CATALOGO, area, grado: anio, trimestre: Number(trimestre) }
       try {
-        const contenidos = await fetchContenidos(ctx)
-        const temas = contenidos.slice(0, semanas)
+        // Los que eligió (o la preselección que aceptó) mandan; si no hay, la
+        // ventana de ESTE PDC: antes eran siempre los primeros del trimestre y
+        // el PDC 2 y el 3 repetían los temas del 1 (05-10-2026).
+        const elegidos = temasElegidos?.[area]?.[anio]
+        const temas = elegidos
+          ? elegidos.slice(0, semanas)
+          : ventanaDelPdc(await fetchContenidos(ctx), numPdc, semanas)
         // Sin contenidos en el catálogo el área/año queda para llenar a mano:
         // es información honesta, no un error que deba tumbar la generación.
         const plan = temas.length > 0 ? await autoCompletarPorTemas(ctx, temas) : null

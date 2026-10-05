@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'react'
-import { tablaIntegracion, rotacionSugerida } from '../lib/multigradoDiferenciacion.js'
+import {
+  criteriosDeColumna,
+  objetivoIntegralDeColumna,
+  rotacionSugerida,
+  tablaIntegracion,
+} from '../lib/multigradoDiferenciacion.js'
 import { sugerirNucleos, evaluarNucleo } from '../lib/multigradoNucleo.js'
 import { NUCLEOS_SUGERIDOS } from '../constants/multigrado.js'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
@@ -8,6 +13,13 @@ import Logo from './Logo.jsx'
 import SelectorOrientacion from './SelectorOrientacion.jsx'
 import Button from './ui/Button.jsx'
 import Icono from './ui/Icono.jsx'
+import SelectorTemasMultigrado from './SelectorTemasMultigrado.jsx'
+import SugerenciasCampo from './SugerenciasCampo.jsx'
+import {
+  PRODUCTOS_COMUNES,
+  holisticoDesdeNucleo,
+  sugeridosDe,
+} from '../lib/multigradoSugerencias.js'
 
 /**
  * Editor del PDC MULTIGRADO de Primaria.
@@ -44,7 +56,15 @@ export default function EditorMultigrado({
   // Lo anotado en el cuaderno para los años de esta aula (sin nombres).
   necesidadesCuaderno = [],
   autoTraer = false,
+  // Temas: el catálogo de cada área y año, y elegirlos (05-10-2026).
+  catalogo = null,
+  cargandoCatalogo = false,
+  onTemas = null,
+  // Los objetivos oficiales del catálogo para estos años y áreas.
+  objetivosCatalogo = null,
+  objetivoHolisticoBase = '',
 }) {
+  const [elegirTemas, setElegirTemas] = useState(null) // { area, anio }
   const [ejemplosAbiertos, setEjemplosAbiertos] = useState(false)
   // Sugerencias sacadas de los contenidos que el maestro YA tiene en el plan:
   // el núcleo es lo más difícil de inventar delante de un campo vacío, y la app
@@ -68,6 +88,8 @@ export default function EditorMultigrado({
   )
 
   const set = (parcial) => onChange({ ...pdc, ...parcial })
+  const temasDeColumna = (c) =>
+    (pdc.areas ?? []).flatMap((a) => a.temasPorAnio?.[c.anios[c.anios.length - 1]] ?? [])
   const setColumna = (etiqueta, parcial) =>
     onChange({
       ...pdc,
@@ -109,6 +131,83 @@ export default function EditorMultigrado({
           {datos.areas_iniciales.length} áreas · {datos.trimestre}° trimestre
         </p>
       </div>
+
+      {/* 0. Los temas de cada año, ya propuestos: de ellos salen las
+          sugerencias del núcleo, así que van antes. */}
+      {onTemas && (
+        <Card>
+          <h3 className="mb-1 text-sm font-semibold text-slate-900">Temas de cada año</h3>
+          <p className="mb-3 text-xs text-slate-500">
+            Ya vienen los del catálogo para el PDC {datos.num_pdc} de este trimestre. Cámbialos si
+            tu aula va por otro lado: de estos temas salen el plan y las sugerencias del núcleo.
+          </p>
+          {cargandoCatalogo && !catalogo ? (
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <Logo size={15} girando /> Trayendo los temas del catálogo…
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {(pdc.areas ?? []).map((a) => (
+                <div key={a.area}>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    {a.area}
+                  </p>
+                  <ul className="space-y-1.5">
+                    {[...(datos.anios ?? [])].sort().map((anio) => {
+                      const temas = a.temasPorAnio?.[anio] ?? []
+                      return (
+                        <li
+                          key={anio}
+                          className="flex flex-wrap items-start gap-2 rounded-xl border border-border bg-surface p-2"
+                        >
+                          <span className="w-8 shrink-0 pt-0.5 text-sm font-semibold text-slate-700">
+                            {anio}
+                          </span>
+                          <span className="min-w-0 flex-1 text-xs text-slate-700">
+                            {temas.length ? (
+                              temas.map((t) => t.titulo).join(' · ')
+                            ) : (
+                              <span className="italic text-slate-400">Sin temas del catálogo</span>
+                            )}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setElegirTemas({ area: a.area, anio })}
+                            className="shrink-0 rounded-lg border border-primary/40 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+                          >
+                            {temas.length ? 'Cambiar' : 'Elegir'}
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* Fuera de la tarjeta: con su fondo de vidrio, la ventana quedaba atrapada adentro. */}
+      {elegirTemas && (
+        <SelectorTemasMultigrado
+          abierto
+          area={elegirTemas.area}
+          anio={elegirTemas.anio}
+          contenidos={catalogo?.[elegirTemas.area]?.[elegirTemas.anio] ?? []}
+          elegidos={
+            (pdc.areas ?? []).find((a) => a.area === elegirTemas.area)?.temasPorAnio?.[
+              elegirTemas.anio
+            ] ?? []
+          }
+          sugeridos={sugeridosDe(catalogo, elegirTemas.area, elegirTemas.anio, datos.num_pdc)}
+          onGuardar={(temas) => {
+            onTemas(elegirTemas.area, elegirTemas.anio, temas)
+            setElegirTemas(null)
+          }}
+          onCerrar={() => setElegirTemas(null)}
+        />
+      )}
 
       {/* 1. Núcleo común: la decisión que hace que esto sea multigrado */}
       <Card>
@@ -245,6 +344,15 @@ export default function EditorMultigrado({
           placeholder="Ej.: Un mural con nuestros compromisos para cuidar el agua"
           className="w-full rounded-xl border border-border bg-surface p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
         />
+        <SugerenciasCampo
+          opciones={[
+            ...sugerencias
+              .filter((s) => s.producto)
+              .map((s) => ({ texto: s.producto, detalle: `Va con «${s.nucleo}»` })),
+            ...PRODUCTOS_COMUNES.map((texto) => ({ texto })),
+          ]}
+          onUsar={(texto) => set({ productoComun: texto })}
+        />
 
         <p className="mb-1.5 mt-4 text-sm font-semibold text-slate-900">¿Por dónde diferencias?</p>
         <div className="flex flex-wrap gap-1.5">
@@ -290,9 +398,9 @@ export default function EditorMultigrado({
           )}
         </Button>
         <p className="mx-auto mt-2 max-w-lg text-xs text-slate-500">
-          Traemos del catálogo los contenidos de cada área en cada año y redactamos el objetivo, los
-          momentos y los criterios con la demanda que corresponde a cada año. Después ajustas lo que
-          quieras.
+          Con los temas de arriba redactamos el objetivo, los momentos y los criterios con la
+          demanda que corresponde a cada año. Después ajustas lo que quieras: casi todos los campos
+          traen sugerencias.
         </p>
       </div>
 
@@ -333,6 +441,21 @@ export default function EditorMultigrado({
           value={pdc.objetivoHolistico ?? ''}
           onChange={(e) => set({ objetivoHolistico: e.target.value })}
           className={areaTexto}
+        />
+        <SugerenciasCampo
+          opciones={[
+            pdc.nucleo?.trim()
+              ? { texto: holisticoDesdeNucleo(pdc.nucleo), detalle: 'Armado desde tu núcleo común' }
+              : null,
+            ...(objetivosCatalogo?.holisticos ?? []).map((o) => ({
+              texto: o.texto,
+              detalle: `Oficial de ${o.area} · ${o.anio}`,
+            })),
+            objetivoHolisticoBase
+              ? { texto: objetivoHolisticoBase, detalle: 'El de Primaria (general)' }
+              : null,
+          ].filter(Boolean)}
+          onUsar={(texto) => set({ objetivoHolistico: texto })}
         />
       </Card>
 
@@ -413,6 +536,24 @@ export default function EditorMultigrado({
                   placeholder="Se redacta al armar el plan; puedes reescribirlo."
                   className={areaTexto}
                 />
+                <SugerenciasCampo
+                  opciones={[
+                    {
+                      texto: objetivoIntegralDeColumna(c, {
+                        nucleo: pdc.nucleo,
+                        temas: temasDeColumna(c),
+                      }),
+                      detalle: 'Con tu núcleo común y los temas de este año',
+                    },
+                    ...c.anios.flatMap((anio) =>
+                      (objetivosCatalogo?.aprendizaje?.[anio] ?? []).map((o) => ({
+                        texto: o.texto,
+                        detalle: `Oficial de ${o.area} · ${anio}`,
+                      })),
+                    ),
+                  ].filter((o) => o.texto && o.texto !== bloque.objetivo)}
+                  onUsar={(texto) => setColumna(c.etiqueta, { objetivo: texto })}
+                />
               </div>
               <div>
                 <label
@@ -485,6 +626,17 @@ export default function EditorMultigrado({
                         })
                       }
                       className={areaTexto}
+                    />
+                    <SugerenciasCampo
+                      titulo="Sugerencia"
+                      opciones={[
+                        { texto: criteriosDeColumna(c, temasDeColumna(c))?.[dim] ?? '' },
+                      ].filter((o) => o.texto && o.texto !== bloque.criterios?.[dim])}
+                      onUsar={(texto) =>
+                        setColumna(c.etiqueta, {
+                          criterios: { ...(bloque.criterios ?? {}), [dim]: texto },
+                        })
+                      }
                     />
                   </div>
                 ))}
