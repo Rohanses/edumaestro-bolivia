@@ -12,6 +12,7 @@ import {
   adaptacionDelDia,
   ponerSeguimiento,
   resumenSeguimiento,
+  paralelosDelGrado,
 } from './neeCuaderno.js'
 
 const curso = (id, grade, parallel, nombres, level = 'Primaria') => ({
@@ -345,5 +346,31 @@ describe('los que trabajan a distancia, en el PDC', () => {
     expect(fila.adaptacion).toContain('Continuidad a distancia')
     expect(fila.adaptacion).not.toContain('reposo')
     expect(fila.contenido).toBe('Fracciones')
+  })
+})
+
+describe('paralelos del grado en el cuaderno', () => {
+  const grupo = (id, grade, parallel, level = 'Primaria Comunitaria Vocacional') => ({
+    id,
+    grade,
+    parallel,
+    level,
+    students: [],
+  })
+  it('trae los paralelos del grado, de todas las unidades, sin repetir', () => {
+    const estado = {
+      data: { groups: [grupo('1', '4°', 'C'), grupo('2', '4°', 'A'), grupo('3', '5°', 'B')] },
+      unidades: {
+        otras: {
+          u2: {
+            nombre: 'Otra',
+            estado: { data: { groups: [grupo('4', '4°', 'B'), grupo('5', '4°', 'A')] } },
+          },
+        },
+      },
+    }
+    expect(paralelosDelGrado(estado, { nivel: 'Primaria', grado: '4°' })).toEqual(['A', 'B', 'C'])
+    expect(paralelosDelGrado(estado, { nivel: 'Secundaria', grado: '4°' })).toEqual([])
+    expect(paralelosDelGrado(null, { nivel: 'Primaria', grado: '4°' })).toEqual([])
   })
 })
