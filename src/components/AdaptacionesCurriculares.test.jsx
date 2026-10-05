@@ -402,4 +402,30 @@ describe('lo anotado en el cuaderno', () => {
     ).toBeTruthy()
     expect(screen.getByText(/2 filas en la tabla/)).toBeTruthy()
   })
+
+  // 05-10-2026: el PDC pasa a ser de «4° A, B y C» y 4° B tiene otra necesidad.
+  it('ya traídas, ofrece sumar sólo las necesidades que el PDC todavía no cubre', async () => {
+    const tdah = { curso: 'Primaria 4° A', tipo: 'TDAH', subtipo: '', tipoOtro: '', apoyo: '' }
+    const otra = { curso: 'Primaria 4° B', tipo: 'TDAH', subtipo: '', tipoOtro: '', apoyo: '' }
+    const { estado } = await montar({ general: '', significativas: [] }, [tdah])
+    fireEvent.click(screen.getByRole('button', { name: 'Traerlos a este PDC' }))
+    expect(screen.queryByText(/todavía no cubre/)).toBeNull()
+    cleanup()
+    const conDislexia = {
+      curso: 'Primaria 4° B',
+      tipo: 'Dificultades en el aprendizaje',
+      subtipo: '',
+      tipoOtro: '',
+      apoyo: 'Lectura en voz alta',
+    }
+    const r = await montar(estado.valor, [tdah, otra, conDislexia])
+    expect(screen.getByText(/todavía no cubre/)).toBeTruthy()
+    expect(screen.getByText(/Primaria 4° B/)).toBeTruthy()
+    const antes = r.estado.valor.significativas.length
+    fireEvent.click(screen.getByRole('button', { name: 'Agregarlas a este PDC' }))
+    // Sólo la que faltaba: el TDAH ya tenía su fila.
+    expect(r.estado.valor.significativas).toHaveLength(antes + 1)
+    expect(r.estado.valor.significativas.at(-1).tipo).toBe('Dificultades en el aprendizaje')
+    expect(screen.queryByText(/todavía no cubre/)).toBeNull()
+  })
 })

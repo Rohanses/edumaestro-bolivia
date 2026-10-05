@@ -10,7 +10,7 @@
  */
 const STORAGE_KEY = 'edumaestro:borrador-pdc'
 
-export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false } = {}) {
+export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado } = {}) {
   const areas =
     Array.isArray(pdcGuardado.pdc_areas) && pdcGuardado.pdc_areas.length > 0
       ? pdcGuardado.pdc_areas
@@ -73,7 +73,8 @@ export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false } = {}) 
   const datos = {
     nivel: pdcGuardado.nivel,
     areas_iniciales: areasEditor.map((a) => a.area),
-    grado: pdcGuardado.grado || '',
+    // `grado` cambia a quién va el PDC: «4° A» → «4° A, B y C» (05-10-2026).
+    grado: grado || pdcGuardado.grado || '',
     trimestre: Number(pdcGuardado.trimestre) || 1,
     num_pdc: Number(pdcGuardado.num_pdc) || 1,
     periodos_semana: Number(pdcGuardado.periodos_semana) || 4,
@@ -91,7 +92,13 @@ export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false } = {}) 
     STORAGE_KEY,
     JSON.stringify({
       datos,
-      pdc: { areas: areasEditor },
+      // Las adaptaciones también: sin esto, «volver a armar» un PDC las borraba.
+      pdc: {
+        areas: areasEditor,
+        ...(reemplazar && pdcGuardado.adaptaciones
+          ? { adaptaciones: pdcGuardado.adaptaciones }
+          : {}),
+      },
       ...(reemplazar ? { pdcGuardadoId: pdcGuardado.id } : {}),
       ts: Date.now(),
     }),

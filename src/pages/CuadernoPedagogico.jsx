@@ -88,7 +88,7 @@ import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { crearFichasAutoevaluacionPdf } from "../lib/fichasAutoevaluacionPdf.js";
-import { LEYENDA_ADAPTADA, adaptacionDelDia, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
+import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
 import { ausenciaEn } from "../lib/ausenciasCuaderno.js";
 import { crearListaNeePdf } from "../lib/neePdf.js";
 import { crearInformeNeePdf } from "../lib/informeNeePdf.js";
@@ -1842,6 +1842,24 @@ function CuadernoEditor({ userId }) {
     }
     const abierto = await abrirEditor(() => clonarPDCComoBorrador(pdc, { reemplazar: true }));
     if (abierto) track("cuaderno_rearmar_pdc", { num: pdc.num_pdc });
+  }
+
+  // El PDC compartido del grado, abierto para «4° A, B y C»: en el editor las
+  // necesidades de los tres paralelos aparecen para agregarlas (05-10-2026).
+  async function completarParaTodos(pdc, grupo) {
+    if (!Array.isArray(pdc.pdc_areas)) {
+      window.open("/historial", "_blank", "noopener");
+      return;
+    }
+    const numero = String(pdc.grado ?? "").match(/\d+/)?.[0] ?? "";
+    const letras = grupo.cursos.map((c) => String(c.parallel ?? "").trim()).filter(Boolean);
+    const abierto = await abrirEditor(() =>
+      clonarPDCComoBorrador(pdc, { reemplazar: true, grado: `${numero}° ${textoParalelos(letras)}` }),
+    );
+    if (abierto) {
+      track("cuaderno_completar_adaptaciones", { paralelos: letras.length });
+      toast("Abrimos el PDC en otra pestaña, ya para todos los paralelos. En «Adaptaciones» toca «Agregarlas a este PDC» y descárgalo: no se cobra otra vez.", "info");
+    }
   }
 
   // Crea el PDC que falta con lo que el cuaderno ya sabe: nivel, grado, área,
@@ -4045,7 +4063,7 @@ function CuadernoEditor({ userId }) {
                       return (
                         <div key={grupo.clave} className="rounded-xl border border-primary/30 bg-primary/5 p-3">
                           <p className="text-sm font-semibold text-slate-800">{grupo.etiqueta}: ¿un mismo PDC para los {grupo.cursos.length} paralelos?</p>
-                          <p className="mt-0.5 text-xs text-slate-600">Se avanza igual en todos. Las notas y la asistencia siguen siendo de cada paralelo.</p>
+                          <p className="mt-0.5 text-xs text-slate-600">Se avanza igual en todos. Las notas, la asistencia y la lista de estudiantes con necesidades siguen siendo de cada paralelo.</p>
                           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`PDC de ${grupo.etiqueta}`}>
                             <button type="button" aria-pressed={juntos} onClick={() => cambiar(true)} className={chip(juntos)}>
                               Uno para todos (el de {primero.label})
@@ -4054,6 +4072,21 @@ function CuadernoEditor({ userId }) {
                               Cada paralelo el suyo
                             </button>
                           </div>
+                          {juntos
+                            ? adaptacionesQueFaltan({ grupo, planes, periodos: periodosCuaderno, nee, claveDe: claveEstudiante }).map((x) => (
+                                <div key={`${x.periodoId}|${x.num}`} role="alert" className="mt-2 rounded-lg border border-danger/50 bg-card p-2 text-xs text-slate-700">
+                                  <p>
+                                    <strong className="text-danger">
+                                      {periodosCuaderno.find((p) => p.id === x.periodoId)?.label} · PDC {x.num}:
+                                    </strong>{" "}
+                                    el de {primero.label} no trae adaptación para {x.faltan.map((f) => `${f.curso}: ${f.necesidad} (${f.cuantos})`).join(" · ")}. La guía no la encuentra y el PDC que entregas no la menciona.
+                                  </p>
+                                  <button type="button" onClick={() => completarParaTodos(x.pdc, grupo)} className="mt-1.5 rounded-md bg-danger px-2.5 py-1 font-semibold text-white">
+                                    Completar el PDC {x.num} para los {grupo.cursos.length}
+                                  </button>
+                                </div>
+                              ))
+                            : null}
                         </div>
                       );
                     })}

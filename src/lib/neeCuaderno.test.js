@@ -13,6 +13,8 @@ import {
   ponerSeguimiento,
   resumenSeguimiento,
   paralelosDelGrado,
+  pdcCubre,
+  adaptacionesQueFaltan,
 } from './neeCuaderno.js'
 
 const curso = (id, grade, parallel, nombres, level = 'Primaria') => ({
@@ -372,5 +374,45 @@ describe('paralelos del grado en el cuaderno', () => {
     expect(paralelosDelGrado(estado, { nivel: 'Primaria', grado: '4°' })).toEqual(['A', 'B', 'C'])
     expect(paralelosDelGrado(estado, { nivel: 'Secundaria', grado: '4°' })).toEqual([])
     expect(paralelosDelGrado(null, { nivel: 'Primaria', grado: '4°' })).toEqual([])
+  })
+})
+
+describe('adaptaciones con un mismo PDC para los paralelos', () => {
+  const auditiva = { tipo: 'Discapacidad', subtipo: 'Auditiva', alcance: 'significativa' }
+  const visual = { tipo: 'Discapacidad', subtipo: 'Visual', alcance: 'significativa' }
+  const lentes = { tipo: 'Discapacidad', subtipo: 'Visual', alcance: 'acceso' }
+  const pdcA = {
+    id: 'p1',
+    adaptaciones: {
+      general: '',
+      significativas: [{ tipo: 'Discapacidad', subtipo: 'Visual', adaptacion: 'Letra grande.' }],
+    },
+  }
+
+  it('el PDC cubre una necesidad si trae una fila de su tipo y subtipo', () => {
+    expect(pdcCubre(pdcA, visual)).toBe(true)
+    expect(pdcCubre(pdcA, auditiva)).toBe(false)
+    expect(pdcCubre({ adaptaciones: { general: 'Ubicarlo adelante.' } }, lentes)).toBe(true)
+    expect(pdcCubre({ adaptaciones: { general: '' } }, lentes)).toBe(false)
+  })
+
+  it('dice qué paralelo tiene necesidades que el PDC del A no cubre, sin nombres', () => {
+    const cursos = [
+      { id: 'a', label: '4° A', students: [{ name: 'ANA' }] },
+      { id: 'b', label: '4° B', students: [{ name: 'LUIS' }, { name: 'EVA' }] },
+    ]
+    const nee = { a: { ANA: visual }, b: { LUIS: auditiva, EVA: auditiva } }
+    const planes = { a: { t3: { elegidos: { 2: pdcA } } }, b: { t3: { elegidos: { 2: pdcA } } } }
+    const r = adaptacionesQueFaltan({
+      grupo: { cursos },
+      planes,
+      periodos: [{ id: 't3' }],
+      nee,
+      claveDe: (s) => s.name,
+    })
+    expect(r).toHaveLength(1)
+    expect(r[0].num).toBe(2)
+    expect(r[0].faltan).toEqual([{ curso: '4° B', necesidad: expect.any(String), cuantos: 2 }])
+    expect(JSON.stringify(r[0].faltan)).not.toMatch(/LUIS|EVA/)
   })
 })

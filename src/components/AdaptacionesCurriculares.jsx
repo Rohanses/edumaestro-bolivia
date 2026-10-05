@@ -14,7 +14,7 @@ import {
   elegirNecesidad,
   subtiposDe,
 } from '../lib/adaptacionesBanco.js'
-import { adaptacionesDelCuaderno } from '../lib/neeCuaderno.js'
+import { adaptacionesDelCuaderno, nombreNecesidad, pdcCubre } from '../lib/neeCuaderno.js'
 
 /**
  * Las adaptaciones curriculares del PDC (ver el componente, más abajo).
@@ -242,6 +242,34 @@ export default function AdaptacionesCurriculares({
   const deshacerTraido = () => onChange({ ...adaptacionesVacias(), sinCuaderno: true })
 
   const necesidades = desdeCuaderno.filter((n) => !n.ausencia)
+  // Ya traídas, pero el cuaderno tiene necesidades que este PDC no cubre: las de
+  // otro paralelo cuando el PDC pasó a ser de «4° A, B y C» (05-10-2026), o un
+  // estudiante anotado después. Se suman sólo ésas, sin tocar lo escrito.
+  const nuevas = yaTraidos ? necesidades.filter((n) => !pdcCubre({ adaptaciones: v }, n)) : []
+  const resumenNuevas = [
+    ...nuevas
+      .reduce((m, n) => {
+        const k = `${n.curso}: ${nombreNecesidad(n)}`
+        return m.set(k, (m.get(k) ?? 0) + 1)
+      }, new Map())
+      .entries(),
+  ]
+    .map(([k, c]) => `${k} (${c})`)
+    .join(' · ')
+  const agregarNuevas = () => {
+    const traido = adaptacionesDelCuaderno(nuevas, {
+      banco,
+      temas: todosLosTemas(contenidosDelPlan),
+      vacio: estudianteVacio,
+      areas,
+    })
+    onChange({
+      ...v,
+      general: [general.trim(), traido.general].filter(Boolean).join('\n'),
+      significativas: [...significativas, ...traido.significativas],
+      delCuaderno: true,
+    })
+  }
   const ausentes = desdeCuaderno.length - necesidades.length
   const cursosCuaderno = [...new Set(desdeCuaderno.map((n) => n.curso))].join(', ')
   const deAcceso = necesidades.filter((n) => n.alcance === 'acceso').length
@@ -300,6 +328,25 @@ export default function AdaptacionesCurriculares({
               className="mt-2 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary/90"
             >
               Traerlos a este PDC
+            </button>
+          </div>
+        ) : null}
+        {nuevas.length ? (
+          <div role="alert" className="rounded-xl border border-danger/50 bg-danger/5 p-3">
+            <p className="text-sm font-medium text-slate-800">
+              🧩 Tu cuaderno tiene{' '}
+              {nuevas.length === 1 ? '1 estudiante' : `${nuevas.length} estudiantes`} con
+              necesidades que este PDC todavía no cubre
+            </p>
+            <p className="mt-0.5 text-xs text-slate-600">
+              {resumenNuevas}. Al PDC no pasa ningún nombre.
+            </p>
+            <button
+              type="button"
+              onClick={agregarNuevas}
+              className="mt-2 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary/90"
+            >
+              Agregarlas a este PDC
             </button>
           </div>
         ) : null}
