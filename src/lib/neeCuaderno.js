@@ -437,3 +437,61 @@ export function paralelosDelGrado(estado, { nivel, grado } = {}) {
   )
   return [...new Set(cursos.map((c) => limpio(c.parallel)).filter((x) => /^[A-Z]$/.test(x)))].sort()
 }
+
+/**
+ * ¿El PDC trae algo escrito para esta necesidad? Las significativas, una fila de
+ * su tipo con la adaptación; las de acceso, la adaptación general del curso (o
+ * una fila de su tipo). Es lo mismo que busca `adaptacionDelPdc`.
+ */
+export function pdcCubre(pdc, necesidad) {
+  const a = pdc?.adaptaciones
+  if (!necesidad?.tipo) return true
+  if (!a) return false
+  const igual = (x, y) => limpio(x) === limpio(y)
+  const filas = (a.significativas ?? []).filter(
+    (e) => e?.tipo && igual(e.tipo, necesidad.tipo) && String(e.adaptacion ?? '').trim(),
+  )
+  const fila =
+    filas.find((x) => necesidad.subtipo && igual(x.subtipo, necesidad.subtipo)) ??
+    filas.find((x) => !necesidad.subtipo || !x.subtipo)
+  if (fila) return true
+  return esDeAcceso(necesidad) && Boolean(String(a.general ?? '').trim())
+}
+
+/**
+ * Con «un mismo PDC para los paralelos» (05-10-2026), lo que el PDC compartido
+ * no cubre: el de 4° A se hizo pensando en los estudiantes de 4° A, y si 4° B
+ * tiene a alguien con otra necesidad, ni la guía encuentra su adaptación ni el
+ * PDC que se entrega a la dirección la menciona. Sin nombres: el aviso dice el
+ * curso, la necesidad y cuántos.
+ *
+ * @returns [{ periodoId, num, pdc, faltan: [{ curso, necesidad, cuantos }] }]
+ */
+export function adaptacionesQueFaltan({ grupo, planes = {}, periodos = [], nee = {}, claveDe }) {
+  const primero = grupo?.cursos?.[0]
+  if (!primero) return []
+  const salida = []
+  for (const periodo of periodos) {
+    for (const num of [1, 2, 3]) {
+      const pdc = planes[primero.id]?.[periodo.id]?.elegidos?.[num]
+      if (!pdc) continue
+      const cuenta = new Map()
+      for (const curso of grupo.cursos)
+        for (const s of curso.students ?? []) {
+          const n = nee?.[curso.id]?.[claveDe(s, curso)]
+          if (!n?.tipo || pdcCubre(pdc, n)) continue
+          const k = `${curso.label}|${nombreNecesidad(n)}`
+          const x = cuenta.get(k) ?? {
+            curso: curso.label,
+            necesidad: nombreNecesidad(n),
+            cuantos: 0,
+          }
+          x.cuantos += 1
+          cuenta.set(k, x)
+        }
+      if (cuenta.size)
+        salida.push({ periodoId: periodo.id, num, pdc, faltan: [...cuenta.values()] })
+    }
+  }
+  return salida
+}
