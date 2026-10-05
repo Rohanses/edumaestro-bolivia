@@ -20,7 +20,18 @@ const ddmm = (iso) => {
   return d && m ? `${d}/${m}` : '____'
 }
 
-export function crearEvaluacionCierrePdf({ config = {}, curso, mes, evaluacion }) {
+export function crearEvaluacionCierrePdf({
+  config = {},
+  curso,
+  cursos,
+  etiqueta,
+  mes,
+  evaluacion,
+}) {
+  // Varios paralelos con el mismo PDC (05-10-2026): el instrumento una vez y
+  // una planilla por paralelo.
+  const lista = (cursos?.length ? cursos : [curso]).filter(Boolean)
+  const nombre = etiqueta || curso?.label || lista[0]?.label || ''
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
@@ -72,7 +83,7 @@ export function crearEvaluacionCierrePdf({ config = {}, curso, mes, evaluacion }
   y += 10
   tabla({
     body: [
-      ['Curso', curso?.label ?? '', 'Área', config.area ?? ''],
+      ['Curso', nombre, 'Área', config.area ?? ''],
       ['Fecha', `${ddmm(fecha)} (última clase del PDC)`, 'Maestro/a', config.maestro ?? ''],
     ],
     columnStyles: {
@@ -133,35 +144,39 @@ export function crearEvaluacionCierrePdf({ config = {}, curso, mes, evaluacion }
     color: GRIS,
   })
 
-  // ── Planilla ──
-  doc.addPage('letter', 'portrait')
-  y = M + 2
-  titulo(`Planilla · ${curso?.label ?? ''} · ${mes?.etiqueta ?? ''}`)
-  tabla({
-    head: [
-      [
-        'N°',
-        'APELLIDOS Y NOMBRES',
-        ...estaciones.map((_, i) => `E${i + 1}`),
-        `SABER (${preguntas.length})`,
-        'SER',
+  // ── Planilla (una por paralelo) ──
+  for (const c of lista) {
+    doc.addPage('letter', 'portrait')
+    y = M + 2
+    titulo(`Planilla · ${c?.label ?? ''} · ${mes?.etiqueta ?? ''}`)
+    tabla({
+      head: [
+        [
+          'N°',
+          'APELLIDOS Y NOMBRES',
+          ...estaciones.map((_, i) => `E${i + 1}`),
+          `SABER (${preguntas.length})`,
+          'SER',
+        ],
       ],
-    ],
-    body: (curso?.students ?? []).map((s, i) => [
-      i + 1,
-      s.name,
-      ...estaciones.map(() => ''),
-      '',
-      '',
-    ]),
-    styles: { fontSize: 7.5, cellPadding: 0.9, textColor: NEGRO, lineWidth: 0.1, minCellHeight: 5 },
-    columnStyles: {
-      0: { cellWidth: 8, halign: 'center' },
-      ...Object.fromEntries(estaciones.map((_, k) => [k + 2, { cellWidth: 14, halign: 'center' }])),
-      [estaciones.length + 2]: { cellWidth: 18, halign: 'center' },
-      [estaciones.length + 3]: { cellWidth: 14, halign: 'center' },
-    },
-  })
+      body: (c?.students ?? []).map((s, i) => [i + 1, s.name, ...estaciones.map(() => ''), '', '']),
+      styles: {
+        fontSize: 7.5,
+        cellPadding: 0.9,
+        textColor: NEGRO,
+        lineWidth: 0.1,
+        minCellHeight: 5,
+      },
+      columnStyles: {
+        0: { cellWidth: 8, halign: 'center' },
+        ...Object.fromEntries(
+          estaciones.map((_, k) => [k + 2, { cellWidth: 14, halign: 'center' }]),
+        ),
+        [estaciones.length + 2]: { cellWidth: 18, halign: 'center' },
+        [estaciones.length + 3]: { cellWidth: 14, halign: 'center' },
+      },
+    })
+  }
 
   // ── Hoja del estudiante (para fotocopiar) ──
   if (preguntas.length) {
@@ -203,7 +218,7 @@ export function crearEvaluacionCierrePdf({ config = {}, curso, mes, evaluacion }
     doc.setFontSize(7.5)
     doc.setTextColor(...GRIS)
     doc.text(
-      `Evaluación de cierre · ${curso?.label ?? ''} · ${mes?.etiqueta ?? ''} · Hoja ${i} de ${total}`,
+      `Evaluación de cierre · ${nombre} · ${mes?.etiqueta ?? ''} · Hoja ${i} de ${total}`,
       ancho / 2,
       alto - 6,
       { align: 'center' },

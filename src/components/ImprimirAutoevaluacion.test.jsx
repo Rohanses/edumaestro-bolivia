@@ -37,7 +37,31 @@ describe('imprimir la autoevaluación del trimestre', () => {
     expect(document.body.textContent).toMatch(/\(2 fichas\)/)
     fireEvent.click(screen.getByText('Fichas para los estudiantes'))
     fireEvent.click(screen.getByText('Registro del curso'))
-    expect(onFichas).toHaveBeenCalledWith(cursos[1], periodos[1])
-    expect(onRegistro).toHaveBeenCalledWith(cursos[1], periodos[1])
+    expect(onFichas).toHaveBeenCalledWith([cursos[1]], periodos[1])
+    expect(onRegistro).toHaveBeenCalledWith([cursos[1]], periodos[1])
+  })
+
+  it('con varios paralelos, por defecto sale UN documento con los tres', () => {
+    const onFichas = vi.fn()
+    const cursos = [
+      { id: 'a', label: '4° A', students: [{ name: 'ANA' }] },
+      { id: 'b', label: '4° B', students: [{ name: 'LUIS' }] },
+      { id: 'c', label: '4° C', students: [{ name: 'EVA' }] },
+    ]
+    const periodos = [{ id: 't1', label: 'Trimestre 1' }]
+    render(
+      <ImprimirAutoevaluacion
+        abierto
+        onCerrar={() => {}}
+        cursos={cursos}
+        grupos={[{ clave: 'todos|primaria|4', etiqueta: '4° A, B y C', cursos }]}
+        periodos={periodos}
+        onFichas={onFichas}
+        onRegistro={() => {}}
+      />,
+    )
+    expect(document.body.textContent).toMatch(/\(3 fichas\)/)
+    fireEvent.click(screen.getByText('Fichas para los estudiantes'))
+    expect(onFichas).toHaveBeenCalledWith(cursos, periodos[0])
   })
 })

@@ -863,20 +863,26 @@ export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, 
  * imprimible»). Es la misma hoja que va dentro del cuaderno, con la nota de
  * quien ya la cargó y el lugar de la firma.
  */
-export function crearRegistroAutoevaluacionPdf({ config, curso, periodo, casillasPeriodo, hoja = 'carta' }) {
+export function crearRegistroAutoevaluacionPdf({ config, curso, cursos, periodo, casillasPeriodo, casillasDe, hoja = 'carta' }) {
   const formato = (HOJAS[hoja] ?? HOJAS.carta).format
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: formato })
-  paginaAutoevaluacion(doc, {
-    curso,
-    periodo,
-    config,
-    notaDe: (s) => valorDeCasilla(casillasPeriodo?.[claveEstudiante(s, curso)]?.auto, 'auto'),
+  // Varios paralelos del grado: una hoja por paralelo en el mismo PDF (05-10-2026).
+  const lista = (cursos?.length ? cursos : [curso]).filter(Boolean)
+  lista.forEach((c, i) => {
+    if (i > 0) doc.addPage(formato, 'landscape')
+    const delCurso = casillasDe ? casillasDe(c) : casillasPeriodo
+    paginaAutoevaluacion(doc, {
+      curso: c,
+      periodo,
+      config,
+      notaDe: (s) => valorDeCasilla(delCurso?.[claveEstudiante(s, c)]?.auto, 'auto'),
+    })
+    const alto = doc.internal.pageSize.getHeight()
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(7)
+    doc.setTextColor(...COLOR.suave)
+    doc.text('Firma y sello del maestro(a): ____________________', M, alto - 4)
   })
-  const alto = doc.internal.pageSize.getHeight()
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(7)
-  doc.setTextColor(...COLOR.suave)
-  doc.text('Firma y sello del maestro(a): ____________________', M, alto - 4)
   return doc
 }
 
