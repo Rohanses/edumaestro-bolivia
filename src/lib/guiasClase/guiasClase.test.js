@@ -146,7 +146,8 @@ describe('los PDF', () => {
    * Portada por estudiante, interior una sola vez: así el maestro fotocopia el
    * interior, que es lo barato.
    */
-  it('cuadernillo: instrucciones + una portada por estudiante + 4 clases + bitácora', async () => {
+  // Desde el 05-10-2026 cada clase lleva al reverso «¡Juego y aprendo!».
+  it('cuadernillo: instrucciones + una portada por estudiante + 4 clases con su reverso + bitácora', async () => {
     const doc = await crearCuadernilloPdf({
       config: { area: EF },
       curso,
@@ -154,7 +155,7 @@ describe('los PDF', () => {
       guias,
       mes: 'PDC 2',
     })
-    expect(doc.getNumberOfPages()).toBe(1 + 2 + 4 + 1)
+    expect(doc.getNumberOfPages()).toBe(1 + 2 + 4 * 2 + 1)
   })
 
   // Desde el 02-10-2026 trae material, claves, errores, variantes y seguridad:
