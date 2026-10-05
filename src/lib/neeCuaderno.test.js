@@ -68,6 +68,10 @@ describe('del cuaderno al PDC', () => {
     ).toEqual([c5a])
     expect(cursosDelPdc([c5a, c5b, c6a], { nivel: 'Primaria', grado: '5°' })).toEqual([c5a, c5b])
     expect(cursosDelPdc([c5a], { nivel: 'Secundaria', grado: '5°' })).toEqual([])
+    // Un PDC para varios paralelos (05-10-2026).
+    expect(
+      cursosDelPdc([c5a, c5b, c6a], { nivel: 'Primaria', grado: '5°', paralelo: 'A, B' }),
+    ).toEqual([c5a, c5b])
   })
 
   it('al PDC pasa la necesidad y el apoyo, NUNCA el nombre (el PDC se entrega)', () => {

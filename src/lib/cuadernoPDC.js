@@ -73,7 +73,29 @@ const sinTildes = (s) =>
     .toLowerCase()
 
 const numeroGrado = (g) => String(g ?? '').match(/\d{1,2}/)?.[0] ?? ''
-const paraleloDe = (g) => String(g ?? '').match(/\d{1,2}\s*[°º]?\s*([A-Za-z])(?![A-Za-z])/)?.[1]?.toUpperCase() ?? ''
+/**
+ * Los paralelos de un PDC: «4° A» → [A]; «4° A, B y C» → [A, B, C]; «4°» → [].
+ * Un PDC sirve para todos los paralelos que nombra, o para todos si no nombra
+ * ninguno (pedido del usuario, 05-10-2026: «se avanza lo mismo con los tres
+ * paralelos; lo único diferente son las notas y las asistencias»).
+ */
+export function paralelosDe(g) {
+  const resto = String(g ?? '').replace(/^\D*\d{1,2}\s*[°º]?\s*/, '')
+  return [
+    ...new Set(
+      resto
+        .split(/\s*(?:,|;|\/|\s+y\s+|\s+e\s+|\s+)\s*/)
+        .map((x) => x.trim().toUpperCase())
+        .filter((x) => /^[A-Z]$/.test(x)),
+    ),
+  ]
+}
+/** «A», «A y B», «A, B y C»: como se escriben varios paralelos. */
+export function textoParalelos(lista = []) {
+  if (lista.length <= 1) return lista.join('')
+  return `${lista.slice(0, -1).join(', ')} y ${lista.at(-1)}`
+}
+const paraleloDe = (g) => paralelosDe(g).join(', ')
 
 /** El nivel del SIE («Secundaria Comunitaria Productiva») frente al del PDC («Secundaria», «BTH»…). */
 export function mismoNivel(nivelPdc, nivelCurso) {
@@ -164,7 +186,11 @@ export function pdcsDelCurso(pdcs = [], curso, { periodoId, area }) {
         areaDelPDC(p, area),
     )
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
-  const propio = (p) => !paraleloDe(p.grado) || !miParalelo || paraleloDe(p.grado) === miParalelo
+  // Propio si no nombra paralelo o si el del curso está entre los que nombra.
+  const propio = (p) => {
+    const suyos = paralelosDe(p.grado)
+    return !suyos.length || !miParalelo || suyos.includes(miParalelo)
+  }
   const lleno = (p) => !pdcVacio(p, area)
   const tandas = [
     delGrado.filter((p) => propio(p) && lleno(p)),

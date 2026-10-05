@@ -416,3 +416,26 @@ describe('la revisión de los PDC antes de descargar', async () => {
     expect(r[0].texto).toMatch(/notas en 2 clases de esas fechas: están guardadas/)
   })
 })
+
+describe('un PDC para varios paralelos', () => {
+  // Pedido del usuario (05-10-2026): un mismo plan para 4° A, B y C.
+  const pdc = (grado) => ({
+    id: grado,
+    nivel: 'Primaria',
+    grado,
+    trimestre: 3,
+    num_pdc: 1,
+    created_at: '2026-09-01',
+    pdc_areas: [{ area: 'Matemática', criterios: { ser: ['a'] }, semanas: [{ contenido: 'x' }] }],
+  })
+  const curso = (p) => ({ id: p, level: 'Primaria', grade: '4', parallel: p })
+  it('«4° A, B y C» es propio de A, B y C, y no de D', () => {
+    const pdcs = [pdc('4° A, B y C')]
+    for (const p of ['A', 'B', 'C']) {
+      const r = pdcsDelCurso(pdcs, curso(p), { periodoId: 'trimestre-3', area: 'Matemática' })
+      expect(r[1]?.deParalelo, p).toBeUndefined()
+    }
+    const d = pdcsDelCurso(pdcs, curso('D'), { periodoId: 'trimestre-3', area: 'Matemática' })
+    expect(d[1].deParalelo).toBe('A, B, C')
+  })
+})

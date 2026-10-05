@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { paralelosDe, textoParalelos } from '../lib/cuadernoPDC.js'
 import { orientacionPreferida } from '../lib/formatoPreferido.js'
 import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
 import { useCarga } from '../hooks/useCarga.js'
@@ -169,6 +170,19 @@ const sanearGrado = (d) => {
     }
   }
   return { ...d, grado, paralelo }
+}
+
+/**
+ * El grado como va en el documento: «4° A», o «4° A, B y C» si el PDC es para
+ * varios paralelos (05-10-2026: un mismo plan para todos los paralelos del
+ * grado; el cuaderno lo usa en cada uno). Lo que no se reconoce como paralelos
+ * se deja tal cual.
+ */
+function gradoConParalelo(d) {
+  const texto = String(d?.paralelo ?? '').trim()
+  if (!texto) return d.grado
+  const lista = paralelosDe(`1° ${texto}`)
+  return `${d.grado} ${lista.length ? textoParalelos(lista) : texto}`
 }
 
 export default function NuevoPDC() {
@@ -538,7 +552,7 @@ export default function NuevoPDC() {
 
   // ── Conversión al formato esperado por docxGenerator (lib compartida) ──
   const aFormatoPDC = () => {
-    const gradoDoc = datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : '')
+    const gradoDoc = gradoConParalelo(datos)
     // La carga horaria del área decide cuántos criterios de evaluación entran
     // en el documento (ver cupoCriterios): el grado va sin paralelo, que es
     // como lo conoce la tabla de carga oficial.
@@ -599,7 +613,7 @@ export default function NuevoPDC() {
       ...datos,
       // Para el documento/vista previa combinamos grado + paralelo ("1° A").
       // (El catálogo usa datos.grado limpio aparte, vía EditorPDCTabla.)
-      grado: datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : ''),
+      grado: gradoConParalelo(datos),
       area: primera.area, // retrocompatibilidad
       // El holístico ahora es por área (viaja en `areas`); este nivel-PDC es
       // sólo respaldo para la ruta de una sola área / retrocompatibilidad.
@@ -703,7 +717,7 @@ export default function NuevoPDC() {
       user_id: user.id,
       nivel: datos.nivel,
       area: formato.area,
-      grado: datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : ''),
+      grado: gradoConParalelo(datos),
       trimestre: Number(datos.trimestre),
       num_pdc: Number(datos.num_pdc),
       periodos_semana: Number(datos.periodos_semana),
@@ -928,7 +942,7 @@ export default function NuevoPDC() {
   const irAlSiguiente = () => {
     const siguiente = borradorSiguiente({
       ...datos,
-      grado: datos.grado + (datos.paralelo?.trim() ? ` ${datos.paralelo.trim()}` : ''),
+      grado: gradoConParalelo(datos),
       pdc_areas: pdc.areas.map((a) => ({ area: a.area })),
       adaptaciones: pdc.adaptaciones,
       formato_salida: { id: formatoActual, orientacion: orientacionActual },
@@ -1209,14 +1223,20 @@ export default function NuevoPDC() {
                   onChange={(g) => setDatos({ ...datos, grado: g })}
                 />
               </div>
-              <Input
-                label="Paralelo"
-                name="paralelo"
-                placeholder="A"
-                value={datos.paralelo}
-                onChange={setDato('paralelo')}
-                className="w-20"
-              />
+              <div>
+                <Input
+                  label="Paralelo"
+                  name="paralelo"
+                  placeholder="A"
+                  value={datos.paralelo}
+                  onChange={setDato('paralelo')}
+                  className="w-28"
+                />
+                {/* Un plan para todos los paralelos del grado (05-10-2026). */}
+                <p className="mt-1 max-w-[9rem] text-[11px] leading-tight text-slate-500">
+                  ¿Para varios? Escribe «A, B y C».
+                </p>
+              </div>
             </div>
 
             <div>

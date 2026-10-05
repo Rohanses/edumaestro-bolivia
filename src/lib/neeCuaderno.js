@@ -1,3 +1,4 @@
+import { paralelosDe } from './cuadernoPDC.js'
 import { elegirNecesidad } from './adaptacionesBanco.js'
 import { nombreNecesidad as necesidadEnDocumento } from './adaptacionesTemas.js'
 
@@ -103,12 +104,14 @@ const limpio = (v) =>
 export function cursosDelPdc(grupos = [], { nivel, grado, paralelo } = {}) {
   const g = soloNumero(grado)
   if (!g) return []
+  // Uno o varios paralelos: «A», o «A, B y C» si el PDC es para todos ellos.
+  const lista = paralelosDe(`1° ${paralelo ?? ''}`)
   const p = limpio(paralelo)
   return grupos.filter(
     (c) =>
       soloNumero(c.grade) === g &&
       (!nivel || !c.level || limpio(c.level).startsWith(limpio(nivel).slice(0, 4))) &&
-      (!p || limpio(c.parallel) === p),
+      (!p || (lista.length ? lista.includes(limpio(c.parallel)) : limpio(c.parallel) === p)),
   )
 }
 
