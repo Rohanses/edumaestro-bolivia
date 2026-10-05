@@ -35,6 +35,7 @@ import {
   mismoNivel,
   planDelTrimestre,
   revisarPdcsDelCurso,
+  textoParalelos,
 } from "../lib/cuadernoPDC.js";
 import { crearCuadernoPdf, crearHojaDelDiaPdf, crearRegistroAutoevaluacionPdf } from "../lib/cuadernoPdf.js";
 import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
@@ -70,7 +71,7 @@ import EstudiantesNee from "../components/EstudiantesNee.jsx";
 import ImportarNee from "../components/ImportarNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
-import { etiquetaDeGrupo, gruposDeParalelos } from "../lib/paralelos.js";
+import { conNotasDeOtroPdc, etiquetaDeGrupo, gruposDeParalelos, unirPlanesDeParalelos } from "../lib/paralelos.js";
 import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
 import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
@@ -1448,6 +1449,11 @@ function CuadernoEditor({ userId }) {
     return result;
   }, [selectedGroups, periods, rangos, diasPorCurso, sinClase]);
 
+  // Con «un mismo PDC para los paralelos», el curso que manda (el A) o null.
+  const primeroDe = (group) => {
+    const grupo = gruposDeParalelos(selectedGroups).find((g) => config.paralelosJuntos?.[g.clave] && g.cursos.some((c) => c.id === group.id));
+    return grupo && grupo.cursos[0].id !== group.id ? grupo.cursos[0] : null;
+  };
   // Los PDC de cada curso por trimestre (sólo en los sistemas por trimestre).
   const porTrimestres = config.sistema !== "epja";
   const planes = useMemo(() => {
@@ -1480,8 +1486,11 @@ function CuadernoEditor({ userId }) {
         };
       });
     });
-    return result;
-  }, [porTrimestres, pdcs, selectedGroups, periods, config.area, eleccionesPDC, rangos]);
+    // «Un mismo PDC para los paralelos» (paso 3): 4° B y 4° C usan los del A.
+    return unirPlanesDeParalelos(result, gruposDeParalelos(selectedGroups), config.paralelosJuntos, (curso, periodoId, elegidos) =>
+      planDelTrimestre({ pdcs, curso, periodoId, rango: rangos[periodoId], fechas: [], area: config.area, elegidos }),
+    );
+  }, [porTrimestres, pdcs, selectedGroups, periods, config.area, config.paralelosJuntos, eleccionesPDC, rangos]);
   const areasSugeridas = useMemo(
     () => [...new Set(selectedGroups.flatMap((group) => areasEnPDCs(pdcs || [], group)))],
     [pdcs, selectedGroups],
@@ -1838,10 +1847,12 @@ function CuadernoEditor({ userId }) {
   // Crea el PDC que falta con lo que el cuaderno ya sabe: nivel, grado, área,
   // trimestre y N°. Antes sólo decía «Falta» y había que escribirlo todo.
   async function crearElQueFalta(group, period, num) {
+    // Con «un mismo PDC para los paralelos», el que falta se crea para todos.
+    const juntos = gruposDeParalelos(selectedGroups).find((g) => config.paralelosJuntos?.[g.clave] && g.cursos.some((c) => c.id === group.id));
     const borrador = borradorNuevoPDC({
       nivel: group.level,
       grado: group.grade,
-      paralelo: group.parallel,
+      paralelo: juntos ? textoParalelos(juntos.cursos.map((c) => String(c.parallel ?? "").trim()).filter(Boolean)) : group.parallel,
       area: config.area,
       trimestre: period.id,
       numPdc: num,
@@ -4008,10 +4019,52 @@ function CuadernoEditor({ userId }) {
                       <p className="mt-1">{EXPLICACION_CALIFICACION}</p>
                     </div>
 
+                    {gruposDeParalelos(selectedGroups).map((grupo) => {
+                      const juntos = Boolean(config.paralelosJuntos?.[grupo.clave]);
+                      const primero = grupo.cursos[0];
+                      const cambiar = async (activar) => {
+                        if (activar) {
+                          const conNotas = conNotasDeOtroPdc(planes, grupo, notas);
+                          if (conNotas.length) {
+                            const ok = await confirmar({
+                              titulo: `Un mismo PDC para ${grupo.etiqueta}`,
+                              mensaje: `${conNotas.map((c) => c.label).join(" y ")} ya ${conNotas.length === 1 ? "tiene" : "tienen"} notas con su propio PDC. Desde ahora usará${conNotas.length === 1 ? "" : "n"} el de ${primero.label}: las notas no se borran, pero quedan con los criterios del PDC de ${primero.label}. ¿Seguimos?`,
+                              textoConfirmar: "Sí, el mismo PDC",
+                            });
+                            if (!ok) return;
+                          }
+                        }
+                        updateConfig("paralelosJuntos", { ...(config.paralelosJuntos ?? {}), [grupo.clave]: activar });
+                        toast(
+                          activar
+                            ? `Listo: ${grupo.etiqueta} usan los PDC de ${primero.label}. El cuadernillo, la guía y las evaluaciones salen en un solo documento.`
+                            : `Listo: cada paralelo de ${grupo.etiqueta} vuelve a usar su propio PDC.`,
+                          "exito",
+                        );
+                      };
+                      return (
+                        <div key={grupo.clave} className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+                          <p className="text-sm font-semibold text-slate-800">{grupo.etiqueta}: ¿un mismo PDC para los {grupo.cursos.length} paralelos?</p>
+                          <p className="mt-0.5 text-xs text-slate-600">Se avanza igual en todos. Las notas y la asistencia siguen siendo de cada paralelo.</p>
+                          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`PDC de ${grupo.etiqueta}`}>
+                            <button type="button" aria-pressed={juntos} onClick={() => cambiar(true)} className={chip(juntos)}>
+                              Uno para todos (el de {primero.label})
+                            </button>
+                            <button type="button" aria-pressed={!juntos} onClick={() => cambiar(false)} className={chip(!juntos)}>
+                              Cada paralelo el suyo
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+
                     <div className="space-y-2">
                       {selectedGroups.map((group) => (
                         <div key={group.id} className="rounded-lg border border-slate-200 p-3">
-                          <p className="mb-2 text-sm font-medium">{group.label}</p>
+                          <p className="mb-2 text-sm font-medium">
+                            {group.label}
+                            {primeroDe(group) ? <span className="ml-1.5 text-xs font-normal text-primary">· usa los PDC de {primeroDe(group).label}</span> : null}
+                          </p>
                           <div className="space-y-1.5">
                             {periodosCuaderno.map((period) => {
                               const x = planes[group.id]?.[period.id];
@@ -4065,6 +4118,7 @@ function CuadernoEditor({ userId }) {
                                           aria-label={`${group.label}, ${period.label}, PDC ${num}`}
                                           value={clave in eleccionesPDC ? eleccionesPDC[clave] : elegido?.id ?? ""}
                                           onChange={(event) => setEleccionesPDC((current) => ({ ...current, [clave]: event.target.value }))}
+                                          disabled={Boolean(primeroDe(group))}
                                           className="max-w-56 bg-transparent text-[11px] text-slate-700 outline-none"
                                         >
                                           <option value="">{elegido ? "Ninguno" : "Falta"}</option>
@@ -4098,7 +4152,7 @@ function CuadernoEditor({ userId }) {
                                             {descargandoPdc === elegido.id ? "…" : "⬇ Word"}
                                           </button>
                                         ) : null}
-                                        {!elegido && config.area ? (
+                                        {!elegido && config.area && !primeroDe(group) ? (
                                           <button
                                             type="button"
                                             onClick={() => crearElQueFalta(group, period, num)}

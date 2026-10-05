@@ -21,7 +21,9 @@ export function gruposDeParalelos(cursos = []) {
   return [...porGrado.entries()]
     .filter(([, lista]) => lista.length > 1)
     .map(([k, lista]) => {
-      const ordenados = [...lista].sort((a, b) => String(a.parallel).localeCompare(String(b.parallel)))
+      const ordenados = [...lista].sort((a, b) =>
+        String(a.parallel).localeCompare(String(b.parallel)),
+      )
       return { clave: `todos|${k}`, etiqueta: etiquetaDeGrupo(ordenados), cursos: ordenados }
     })
 }
@@ -36,4 +38,52 @@ export function etiquetaDeGrupo(cursos = []) {
     '',
   )
   return `${base} ${textoParalelos(letras)}`.trim()
+}
+
+/**
+ * «Un mismo PDC para 4° A, B y C» en el cuaderno (pedido del usuario,
+ * 05-10-2026): los paralelos de un grado marcado usan los PDC del primero (el A).
+ * Sirve con lo que el maestro ya tiene: si hizo un PDC por paralelo, desde ahora
+ * cuenta el de 4° A en los tres, y el cuadernillo, la guía y las evaluaciones
+ * salen en un solo documento. Donde el primero no tiene PDC, cada uno sigue con
+ * el suyo. Notas y asistencia no se tocan: son de cada paralelo.
+ *
+ * @param planes   { [cursoId]: { [periodoId]: { elegidos, plan } } }
+ * @param juntos   { [clave del grupo]: true }
+ * @param rehacer  (curso, periodoId, elegidos) → plan
+ */
+export function unirPlanesDeParalelos(planes, grupos = [], juntos = {}, rehacer) {
+  const salida = { ...planes }
+  for (const grupo of grupos) {
+    if (!juntos?.[grupo.clave]) continue
+    const [primero, ...resto] = grupo.cursos
+    for (const curso of resto) {
+      salida[curso.id] = Object.fromEntries(
+        Object.entries(planes[curso.id] ?? {}).map(([periodoId, x]) => {
+          const delPrimero = planes[primero.id]?.[periodoId]?.elegidos ?? {}
+          const elegidos = { ...(x?.elegidos ?? {}) }
+          for (const num of [1, 2, 3]) if (delPrimero[num]) elegidos[num] = delPrimero[num]
+          return [
+            periodoId,
+            { elegidos, plan: rehacer(curso, periodoId, elegidos), deParalelo: primero.label },
+          ]
+        }),
+      )
+    }
+  }
+  return salida
+}
+
+/** Los paralelos de un grupo que tienen notas con un PDC distinto del que usarían juntos. */
+export function conNotasDeOtroPdc(planes, grupo, notas = {}) {
+  const [primero, ...resto] = grupo.cursos
+  return resto.filter((c) => {
+    if (!Object.keys(notas?.[c.id] ?? {}).length) return false
+    return Object.entries(planes[c.id] ?? {}).some(([periodoId, x]) => {
+      const delPrimero = planes[primero.id]?.[periodoId]?.elegidos ?? {}
+      return [1, 2, 3].some(
+        (n) => delPrimero[n] && x?.elegidos?.[n] && delPrimero[n].id !== x.elegidos[n].id,
+      )
+    })
+  })
 }
