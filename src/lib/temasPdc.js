@@ -159,15 +159,24 @@ export function temasDeDatos(d) {
     (Array.isArray(d.pdc_areas) && d.pdc_areas.length && d.pdc_areas) ||
     (Array.isArray(d.areas) && d.areas.length && d.areas) ||
     []
+  // `semanas` no siempre es una lista: en multigrado es CUÁNTAS semanas (4).
+  // Sin este cuidado el nombre del archivo reventaba y, con él, la vista previa
+  // y la descarga del PDC multigrado (05-10-2026).
+  const lista = (x) => (Array.isArray(x) ? x : [])
   const deArea = (a) => {
-    const semanas = (a?.semanas ?? []).map((s) => s?.contenido ?? s?.tema).filter(Boolean)
+    const semanas = lista(a?.semanas)
+      .map((s) => s?.contenido ?? s?.tema)
+      .filter(Boolean)
     if (semanas.length) return semanas
-    const porAnio = Object.values(a?.porAnio ?? {}).flatMap((x) => x?.contenidos ?? [])
+    const porAnio = Object.values(a?.porAnio ?? {}).flatMap((x) => lista(x?.contenidos))
     if (porAnio.filter(Boolean).length) return porAnio
-    return (a?.temas ?? []).map((t) => t?.titulo ?? t)
+    return lista(a?.temas).map((t) => t?.titulo ?? t)
   }
   let temas = areas.flatMap(deArea).filter(Boolean)
-  if (!temas.length) temas = (d.semanas ?? []).map((s) => s?.contenido).filter(Boolean)
+  if (!temas.length)
+    temas = lista(d.semanas)
+      .map((s) => s?.contenido)
+      .filter(Boolean)
   if (!temas.length && d.nucleo) temas = [d.nucleo]
   return temas
 }
