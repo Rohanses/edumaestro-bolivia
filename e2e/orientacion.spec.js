@@ -32,6 +32,16 @@ test('el PDC se puede descargar con la hoja horizontal', async ({ page }) => {
   await page.getByRole('button', { name: 'Ingresar', exact: true }).click()
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 })
 
+  // La hoja elegida vale para TODOS los PDC y se guarda en la cuenta: la corrida
+  // anterior la dejó en horizontal. Se arranca desde vertical, a mano, igual
+  // que lo haría el maestro en «Mis PDC».
+  await page.goto('/historial')
+  await page
+    .getByRole('group', { name: 'Hoja de todos tus PDC' })
+    .getByRole('button', { name: 'Vertical' })
+    .click()
+  await expect(page.getByText(/todos tus PDC se descargan en hoja vertical/)).toBeVisible()
+
   await page.goto('/nuevo-pdc')
   await page.getByRole('button', { name: 'Secundaria', exact: true }).click()
   await page.getByRole('combobox').selectOption('Matemática')

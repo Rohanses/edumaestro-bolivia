@@ -4093,7 +4093,7 @@ function CuadernoEditor({ userId }) {
                                             onClick={() => descargarPdc(elegido)}
                                             disabled={Boolean(descargandoPdc)}
                                             aria-label={`Descargar en Word el PDC ${num} de ${group.label}, ${period.label}`}
-                                            className="rounded-md border border-success/40 px-1.5 py-0.5 text-[10px] font-semibold text-success hover:bg-success/10 disabled:opacity-60"
+                                            className="rounded-md border border-success/40 px-2.5 py-1.5 text-xs font-semibold text-success hover:bg-success/10 disabled:opacity-60"
                                           >
                                             {descargandoPdc === elegido.id ? "…" : "⬇ Word"}
                                           </button>
@@ -4102,7 +4102,7 @@ function CuadernoEditor({ userId }) {
                                           <button
                                             type="button"
                                             onClick={() => crearElQueFalta(group, period, num)}
-                                            className="rounded-md border border-primary/40 px-1.5 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/10"
+                                            className="rounded-md border border-primary/40 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
                                           >
                                             Crear el PDC {num}
                                           </button>
