@@ -39,6 +39,7 @@ export default function EvaluacionLogros({
   onLogros,
   onDescargar,
   area = '',
+  onFichasAutoevaluacion,
 }) {
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
   const [periodoId, setPeriodoId] = useState(periodoInicial ?? periodos.at(-1)?.id ?? '')
@@ -193,6 +194,19 @@ export default function EvaluacionLogros({
         </>
       )}
 
+      {/* La autoevaluación se toma en la misma clase (Reglamento, Art. 29). */}
+      {onFichasAutoevaluacion ? (
+        <p className="mt-3 text-xs text-slate-600">
+          En la misma clase va la autoevaluación:{' '}
+          <button
+            type="button"
+            onClick={() => onFichasAutoevaluacion(curso, periodo)}
+            className="font-semibold text-primary underline"
+          >
+            fichas para imprimir (PDF)
+          </button>
+        </p>
+      ) : null}
       <div className="mt-3 flex justify-end">
         <button
           type="button"
