@@ -2514,8 +2514,8 @@ function CuadernoEditor({ userId }) {
 
   // El informe del trimestre por estudiante (lib/informeNeePdf.js): por defecto
   // el trimestre en curso.
-  function descargarInformesNee() {
-    const periodo = periods.find((p) => p.id === (periodoInforme || periodoEnCurso)) ?? periods[0];
+  function descargarInformesNee(periodoId) {
+    const periodo = periods.find((p) => p.id === (periodoId || periodoInforme || periodoEnCurso)) ?? periods[0];
     if (!periodo) return;
     try {
       const cursos = listaNee.map(({ curso }) => {
@@ -2537,6 +2537,12 @@ function CuadernoEditor({ userId }) {
       const { doc, hojas } = crearInformeNeePdf({ config: configParaExportar, periodo, cursos, nee, marcas });
       doc.save(nombreCuaderno(`informes-adaptacion-${periodo.id}`, { config, grupos: listaNee.map((x) => x.curso) }));
       track("nee_informe_descargado", { estudiantes: hojas });
+      registrar(`informes-nee|${periodo.id}`, {
+        tipo: "informes-nee",
+        periodoId: periodo.id,
+        etiqueta: `Informes de adaptación · ${periodo.label}`,
+        huella: huellaDe(listaNee.flatMap(({ curso }) => [1, 2, 3].map((n) => casillero(curso, periodo.id, n)))),
+      });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el informe: ${e.message}`, "error");
@@ -2693,6 +2699,8 @@ function CuadernoEditor({ userId }) {
     const [g, , num] = clave.split("|");
     return `el PDC ${num} de ${selectedGroups.find((x) => x.id === g)?.label ?? "su curso"}`;
   };
+  // Volver a leer los PDC (y, con ellos, qué documentos quedaron viejos).
+  const releerPdcs = () => fetchPDCs({ userId }).finally(() => setPdcsLeidosEn(new Date()));
   const registrar = (clave, registro) => setDescargas((d) => registrarDescarga(d, { clave, ...registro }));
   // Sólo con los PDC ya leídos: antes, todo parecería «ya no está».
   const documentosViejos = pdcsListos && !cargandoPdcs
@@ -2704,9 +2712,22 @@ function CuadernoEditor({ userId }) {
       setDescargas((x) => olvidarDescarga(x, d.clave));
     };
     const curso = selectedGroups.find((g) => g.id === d.cursoId);
+    // Los paralelos con que se armó (05-10-2026); los de antes, sólo su curso.
+    const cursos = (d.cursoIds ?? [d.cursoId]).map((id) => selectedGroups.find((g) => g.id === id)).filter(Boolean);
     if (d.tipo === "cuaderno-pdf") return exportar("pdf");
     if (d.tipo === "cuaderno-excel") return exportar("excel");
-    if (d.tipo === "guia" || d.tipo === "cuadernillo") return descargarCuadernillo(d.tipo, d.mesId);
+    if (d.tipo === "guia" || d.tipo === "cuadernillo") {
+      if (opcionesDelCuadernillo().some((o) => o.id === d.mesId)) return descargarCuadernillo(d.tipo, d.mesId);
+      // El grado entero ya no comparte PDC ese mes (o el mes ya no está): cada
+      // paralelo se baja aparte desde «Cuadernillo».
+      return olvidar("Ese mes ya no sale igual que cuando lo bajaste (cambió el PDC de algún paralelo): descárgalo de nuevo desde «Cuadernillo».");
+    }
+    if (d.tipo === "informes-nee") return descargarInformesNee(d.periodoId);
+    if (d.tipo === "dia") {
+      const mes = curso ? mesesDe(curso).find((m) => m.id === d.mesId) : null;
+      const clase = mes?.clases.find((c) => c.fecha === d.fecha_clase);
+      return clase ? descargarDelDia(d.dia, { curso, clase, mes }) : olvidar("Esa clase ya no está en el cuaderno: la quité de la lista.");
+    }
     if (d.tipo === "cierre") {
       const mes = curso ? mesesDe(curso).find((m) => m.id === d.mesId) : null;
       return mes ? descargarCierre(curso, mes) : olvidar("Ese PDC ya no tiene clases en el cuaderno: lo quité de la lista.");
@@ -2717,6 +2738,7 @@ function CuadernoEditor({ userId }) {
       const demo = demostracionDe(curso, periodo);
       return descargarLogros({
         curso,
+        cursos,
         periodo,
         items: itemsDeLogros(planesParaPasarLista?.[curso.id]?.[periodo.id] ?? null),
         fecha: fechaSugerida(calendarMap[curso.id]?.[periodo.id] ?? [], { demostracion: demo?.fecha }),
@@ -2754,12 +2776,13 @@ function CuadernoEditor({ userId }) {
       });
       doc.save(nombreCuaderno(`evaluacion-de-logros-${periodo.id}`, { config, grupos: lista }));
       track("logros_descargados", { estudiantes: curso.students.length, items: items.length, demostracion: conDemostracion });
-      registrar(`logros|${curso.id}|${periodo.id}`, {
+      registrar(`logros|${lista.map((c) => c.id).join("+")}|${periodo.id}`, {
         tipo: "logros",
         cursoId: curso.id,
+        cursoIds: lista.map((c) => c.id),
         periodoId: periodo.id,
-        etiqueta: `Evaluación de logros · ${curso.label} · ${periodo.label}`,
-        huella: huellaDe([1, 2, 3].map((n) => casillero(curso, periodo.id, n))),
+        etiqueta: `Evaluación de logros · ${etiquetaDeGrupo(lista)} · ${periodo.label}`,
+        huella: huellaDe(lista.flatMap((c) => [1, 2, 3].map((n) => casillero(c, periodo.id, n)))),
       });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
@@ -2797,12 +2820,12 @@ function CuadernoEditor({ userId }) {
       });
       doc.save(nombreCuaderno(`evaluacion-de-cierre-${slug(mes.etiqueta)}`, { config, grupos: hermanos }));
       track("cierre_pdc_descargado", { estaciones: evaluacion.estaciones.length, preguntas: evaluacion.preguntas.length });
-      registrar(`cierre|${curso.id}|${mes.id}`, {
+      registrar(`cierre|${hermanos.map((c) => c.id).join("+")}|${mes.id}`, {
         tipo: "cierre",
         cursoId: curso.id,
         mesId: mes.id,
-        etiqueta: `Evaluación de cierre · ${curso.label} · ${mes.etiqueta}`,
-        huella: huellaDe([casillero(curso, mes.periodoId, mes.num)]),
+        etiqueta: `Evaluación de cierre · ${etiquetaDeGrupo(hermanos)} · ${mes.etiqueta.split(" · ").slice(1).join(" · ") || mes.etiqueta}`,
+        huella: huellaDe(hermanos.map((c) => casillero(c, mes.periodoId, mes.num))),
       });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
@@ -2877,6 +2900,16 @@ function CuadernoEditor({ userId }) {
       const temas = temasParaArchivo([clase.guia?.titulo ?? clase.tema]);
       doc.save(`${nombre}-${slug(`${curso.grade}${curso.parallel ?? ""}`)}-${clase.fecha}${temas ? `-${temas}` : ""}.pdf`);
       track("hoy_descargado", { tipo });
+      if (mes)
+        registrar(`dia|${tipo}|${curso.id}|${clase.fecha}`, {
+          tipo: "dia",
+          dia: tipo,
+          cursoId: curso.id,
+          mesId: mes.id,
+          fecha_clase: clase.fecha,
+          etiqueta: `${{ guia: "Guía del día", pagina: "Página del cuadernillo", lista: "Lista para evaluar" }[tipo]} · ${curso.label} · ${clase.fecha.slice(8, 10)}/${clase.fecha.slice(5, 7)}`,
+          huella: huellaDe([casillero(curso, mes.periodoId, mes.num)]),
+        });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el PDF: ${e.message}`, "error");
@@ -3273,7 +3306,7 @@ function CuadernoEditor({ userId }) {
                       </select>
                       <button
                         type="button"
-                        onClick={descargarInformesNee}
+                        onClick={() => descargarInformesNee()}
                         title="Una hoja por estudiante: necesidad, adaptaciones de sus PDC, asistencia, seguimiento y firmas"
                         className={botonSecundario}
                       >
@@ -4291,12 +4324,7 @@ function CuadernoEditor({ userId }) {
                 Todo se arma al descargar con tus PDC al {pdcsLeidosEn.toLocaleDateString("es-BO", { day: "2-digit", month: "2-digit" })}, {pdcsLeidosEn.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })} ·{" "}
                 <button
                   type="button"
-                  onClick={() =>
-                    fetchPDCs({ userId }).finally(() => {
-                      setPdcsLeidosEn(new Date());
-                      toast("Listo: tus PDC están al día.", "exito");
-                    })
-                  }
+                  onClick={() => releerPdcs().then(() => toast("Listo: tus PDC están al día.", "exito"))}
                   className="font-semibold text-primary underline"
                 >
                   Actualizar ahora
