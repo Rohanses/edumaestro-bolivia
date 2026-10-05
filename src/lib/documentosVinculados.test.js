@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  documentosConElPdc,
   documentosDesactualizados,
   huellaDe,
   olvidarDescarga,
@@ -63,5 +64,24 @@ describe('documentos por actualizar', () => {
     expect(Object.keys(otra)).toEqual(['guia|x'])
     expect(otra['guia|x'].huella).toEqual({})
     expect(olvidarDescarga(otra, 'guia|x')).toEqual({})
+  })
+})
+
+describe('qué documentos se hicieron con un PDC', () => {
+  it('los busca en todas las unidades del cuaderno', () => {
+    const estado = {
+      descargas: {
+        'guia|m1': { huella: { 'a|t1|1': { id: 'p1', v: 'x' } } },
+        'logros|a|t1': { huella: { 'a|t1|1': { id: 'p9', v: 'x' }, 'a|t1|2': null } },
+      },
+      unidades: {
+        otras: {
+          u2: { estado: { descargas: { 'cierre|b|m': { huella: { 'b|t1|1': { id: 'p1' } } } } } },
+        },
+      },
+    }
+    expect(documentosConElPdc(estado, 'p1')).toHaveLength(2)
+    expect(documentosConElPdc(estado, 'p2')).toEqual([])
+    expect(documentosConElPdc(null, 'p1')).toEqual([])
   })
 })

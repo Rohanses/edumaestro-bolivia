@@ -72,3 +72,21 @@ export function documentosDesactualizados({ descargas = {}, pdcEn, numDe = (c) =
     .filter(Boolean)
     .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))
 }
+
+/**
+ * Los documentos ya descargados (de todas las unidades del cuaderno) que se
+ * armaron con este PDC. Para avisar en el editor, al corregirlo, sin esperar a
+ * que el maestro abra el cuaderno (05-10-2026).
+ */
+export function documentosConElPdc(estado, pdcId) {
+  if (!estado || !pdcId) return []
+  const todas = [
+    estado.descargas,
+    ...Object.values(estado.unidades?.otras ?? {}).map((u) => u?.estado?.descargas),
+  ]
+  return todas.flatMap((descargas) =>
+    Object.values(descargas ?? {}).filter((d) =>
+      Object.values(d?.huella ?? {}).some((h) => h?.id === pdcId),
+    ),
+  )
+}

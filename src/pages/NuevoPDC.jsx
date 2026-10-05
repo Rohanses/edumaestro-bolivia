@@ -60,6 +60,8 @@ import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { EVENTO_FALTA_ARMAR, areasSinPlan, pdcSinArmar } from '../lib/editorPlan.js'
 import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
 import { useNeeDelCuaderno } from '../hooks/useNeeDelCuaderno.js'
+import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
+import { documentosConElPdc } from '../lib/documentosVinculados.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
 // «Otras modalidades»: juntas son menos del 5 % de los PDC.
@@ -740,6 +742,25 @@ export default function NuevoPDC() {
     }
   }
 
+  // Corregir un PDC deja viejos los papeles del cuaderno hechos con él
+  // (cuadernillo, guía, evaluaciones): se avisa aquí mismo, al guardar, y el
+  // cuaderno los ofrece para bajarlos de nuevo de un toque. Sólo lo guardado en
+  // este equipo: sin red ni esperas.
+  const avisarDocumentosDelCuaderno = (pdcId) => {
+    let estado = null
+    try {
+      estado = JSON.parse(localStorage.getItem(PREFIJO_CUADERNO + profile?.id) ?? 'null')
+    } catch {
+      return
+    }
+    const n = documentosConElPdc(estado, pdcId).length
+    if (n)
+      toast(
+        `Este PDC está en ${n === 1 ? '1 documento' : `${n} documentos`} del cuaderno que ya descargaste. En el cuaderno te aparecen${n === 1 ? '' : ' todos'} para bajarlos de nuevo con un toque.`,
+        'info',
+      )
+  }
+
   // Guarda el PDC en el historial UNA sola vez por borrador. El trigger
   // `limitar_pdc_free` de la DB cuenta el cupo free y lanza 'limite_free' al
   // superarlo. Reusar (mismo borrador) no vuelve a insertar ni a contar.
@@ -752,6 +773,7 @@ export default function NuevoPDC() {
     // bajar después y llevar a su dirección.
     if (pdcGuardadoId) {
       await updatePDC(pdcGuardadoId, payload)
+      avisarDocumentosDelCuaderno(pdcGuardadoId)
       return pdcGuardadoId
     }
     const saved = await savePDC(payload)
