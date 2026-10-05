@@ -47,6 +47,12 @@ import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
 import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
 import { numeroSiguiente, siguienteMultigrado } from '../lib/siguientePDC.js'
 import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
+import { useCarga } from '../hooks/useCarga.js'
+import {
+  cargarCatalogoMultigrado,
+  cargarObjetivosMultigrado,
+  preseleccionar,
+} from '../lib/multigradoSugerencias.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-multigrado'
 // Fuera del componente: la regla de pureza de React no distingue un manejador del render.
@@ -194,6 +200,56 @@ export default function NuevoPDCMultigrado() {
   }
 
   const columnas = columnasDeAnios(datos.anios, datos.modo_agrupamiento)
+
+  // Los temas ya propuestos al entrar al plan (05-10-2026): el catálogo de cada
+  // área en cada año, y la ventana del N° de PDC (multigradoSugerencias.js).
+  const claveCatalogo =
+    paso === 2 && datos.anios.length > 0 && datos.areas_iniciales.length > 0
+      ? `mg-cat:${[...datos.areas_iniciales].sort().join('+')}|${[...datos.anios].sort().join('+')}|${datos.trimestre}`
+      : null
+  const { data: catalogo, loading: cargandoCatalogo } = useCarga(claveCatalogo, () =>
+    cargarCatalogoMultigrado({
+      areas: datos.areas_iniciales,
+      anios: datos.anios,
+      trimestre: datos.trimestre,
+    }),
+  )
+  const { data: objetivosCatalogo } = useCarga(
+    claveCatalogo ? `${claveCatalogo}|obj|${datos.num_pdc}` : null,
+    () =>
+      cargarObjetivosMultigrado({
+        areas: datos.areas_iniciales,
+        anios: datos.anios,
+        trimestre: datos.trimestre,
+        numPdc: datos.num_pdc,
+      }),
+  )
+  const clavePreseleccion = catalogo ? `${claveCatalogo}|${datos.num_pdc}` : null
+  const [preseleccionHecha, setPreseleccionHecha] = useState(null)
+  if (clavePreseleccion && clavePreseleccion !== preseleccionHecha) {
+    setPreseleccionHecha(clavePreseleccion)
+    setPdc((prev) => ({ ...prev, areas: preseleccionar(prev.areas, catalogo, datos.num_pdc) }))
+  }
+  // Elegir a mano los temas de un área en un año: ésos ya no se proponen solos.
+  const cambiarTemas = (area, anio, temas) => {
+    setPdc((prev) => ({
+      ...prev,
+      areas: prev.areas.map((a) =>
+        a.area === area
+          ? {
+              ...a,
+              temasPorAnio: { ...(a.temasPorAnio ?? {}), [anio]: temas },
+              elegidos: { ...(a.elegidos ?? {}), [anio]: true },
+            }
+          : a,
+      ),
+    }))
+    if (Object.keys(pdc.porColumna ?? {}).length)
+      toast(
+        'Cambiaste los temas: vuelve a armar el plan para que el objetivo, los momentos y los criterios los tomen.',
+        'info',
+      )
+  }
   const areasDisponibles = AREAS_POR_NIVEL.Primaria ?? []
 
   const set = (parcial) => setDatos((prev) => ({ ...prev, ...parcial }))
@@ -235,11 +291,26 @@ export default function NuevoPDCMultigrado() {
     setArmando(true)
     setError('')
     try {
-      const areas = await autoCompletarMultigrado({
+      const enPantalla = Object.fromEntries(
+        (pdc.areas ?? []).map((a) => [
+          a.area,
+          Object.fromEntries(
+            Object.entries(a.temasPorAnio ?? {}).filter(([, t]) => (t ?? []).length > 0),
+          ),
+        ]),
+      )
+      const armadas = await autoCompletarMultigrado({
         areas: datos.areas_iniciales,
         anios: datos.anios,
         trimestre: datos.trimestre,
         semanas: SEMANAS_MULTIGRADO,
+        numPdc: datos.num_pdc,
+        temasElegidos: enPantalla,
+      })
+      // Lo que el maestro eligió a mano sigue marcado después de armar.
+      const areas = armadas.map((a) => {
+        const antes = (pdc.areas ?? []).find((x) => x.area === a.area)
+        return { ...a, elegidos: antes?.elegidos, ventanaDe: antes?.ventanaDe }
       })
       const porColumna = {}
       for (const c of columnas) {
@@ -768,6 +839,11 @@ export default function NuevoPDCMultigrado() {
           onCambiarOrientacion={cambiarOrientacion}
           necesidadesCuaderno={necesidadesCuaderno}
           autoTraer={!pdcGuardadoId}
+          catalogo={catalogo}
+          cargandoCatalogo={cargandoCatalogo}
+          onTemas={cambiarTemas}
+          objetivosCatalogo={objetivosCatalogo}
+          objetivoHolisticoBase={OBJETIVOS_HOLISTICOS.Primaria}
           guardando={guardando}
           descargando={descargando}
           bloqueado={!generarOk && !pdcGuardadoId}
