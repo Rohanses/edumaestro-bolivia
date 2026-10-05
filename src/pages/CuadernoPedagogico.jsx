@@ -36,7 +36,7 @@ import {
   planDelTrimestre,
   revisarPdcsDelCurso,
 } from "../lib/cuadernoPDC.js";
-import { crearCuadernoPdf, crearHojaDelDiaPdf } from "../lib/cuadernoPdf.js";
+import { crearCuadernoPdf, crearHojaDelDiaPdf, crearRegistroAutoevaluacionPdf } from "../lib/cuadernoPdf.js";
 import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
 import {
   CLAVE_BORRADOR_PDC,
@@ -71,6 +71,7 @@ import ImportarNee from "../components/ImportarNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
 import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
+import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
 import { documentosDesactualizados, huellaDe, olvidarDescarga, registrarDescarga } from "../lib/documentosVinculados.js";
 import { fechaSugerida, itemsDeLogros } from "../lib/evaluacionLogros.js";
@@ -1247,6 +1248,7 @@ function CuadernoEditor({ userId }) {
   // La evaluación de logros de cada trimestre (02-10-2026): no suma a la nota.
   const [logros, setLogros] = useState(guardado?.logros ?? {});
   const [logrosAbierto, setLogrosAbierto] = useState(false);
+  const [autoImprimirAbierto, setAutoImprimirAbierto] = useState(false);
   // Qué documentos se descargaron y con qué versión de cada PDC (02-10-2026):
   // si el PDC cambia después, el documento aparece «por actualizar».
   const [descargas, setDescargas] = useState(guardado?.descargas ?? {});
@@ -3036,6 +3038,23 @@ function CuadernoEditor({ userId }) {
       claveDe: claveEstudiante,
     });
   }
+  // El registro de autoevaluación del curso, solo (05-10-2026: «debe ser imprimible»).
+  function descargarRegistroAutoevaluacion(curso, periodo) {
+    try {
+      const doc = crearRegistroAutoevaluacionPdf({
+        config: configParaExportar,
+        curso,
+        periodo,
+        casillasPeriodo: casillas?.[curso.id]?.[periodo.id],
+        hoja: config.hoja,
+      });
+      doc.save(nombreCuaderno(`registro-autoevaluacion-${periodo.id}`, { config, grupos: [curso] }));
+      track("autoevaluacion_registro", { estudiantes: curso.students.length });
+    } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
+      toast(`No se pudo crear el registro: ${e.message}`, "error");
+    }
+  }
   function descargarFichasAutoevaluacion(curso, periodo) {
     try {
       const doc = crearFichasAutoevaluacionPdf({ config: configParaExportar, curso, periodo });
@@ -3151,6 +3170,9 @@ function CuadernoEditor({ userId }) {
                   </button>
                   <button type="button" onClick={() => setLogrosAbierto(true)} className="rounded-xl border border-primary/40 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10">
                     Evaluación de logros
+                  </button>
+                  <button type="button" onClick={() => setAutoImprimirAbierto(true)} className="rounded-xl border border-primary/40 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10">
+                    Imprimir autoevaluación
                   </button>
                 </div>
               </section>
@@ -4446,6 +4468,17 @@ function CuadernoEditor({ userId }) {
           nee={nee}
         />
       ) : null}
+      {autoImprimirAbierto && selectedGroups.length ? (
+        <ImprimirAutoevaluacion
+          abierto
+          onCerrar={() => setAutoImprimirAbierto(false)}
+          cursos={selectedGroups.filter((g) => !evaluacionCualitativa(g))}
+          periodos={periodosCuaderno}
+          periodoInicial={periodoDeNotas}
+          onFichas={descargarFichasAutoevaluacion}
+          onRegistro={descargarRegistroAutoevaluacion}
+        />
+      ) : null}
       {logrosAbierto && selectedGroups.length ? (
         <EvaluacionLogros
           abierto
@@ -4460,6 +4493,7 @@ function CuadernoEditor({ userId }) {
           onLogros={setLogros}
           onDescargar={descargarLogros}
           area={config.area}
+          onFichasAutoevaluacion={descargarFichasAutoevaluacion}
         />
       ) : null}
       {proyectoAbierto && selectedGroups.length ? (

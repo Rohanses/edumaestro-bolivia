@@ -214,4 +214,25 @@ describe('la hoja de cada clase', () => {
       }).getNumberOfPages()
     expect(paginas(true) - paginas(false)).toBe(hojas)
   })
+
+  it('el registro de autoevaluación se imprime solo, con la nota de quien ya la cargó', async () => {
+    // Pedido del usuario (05-10-2026): «la autoevaluación trimestral debe ser imprimible».
+    const { crearRegistroAutoevaluacionPdf } = await import('./cuadernoPdf.js')
+    const c = {
+      id: 'A',
+      label: 'Primaria 6° A',
+      students: Array.from({ length: 30 }, (_, i) => ({ name: `ESTUDIANTE ${i + 1}` })),
+    }
+    const [a] = c.students
+    const doc = crearRegistroAutoevaluacionPdf({
+      config: { area: 'Educación Física y Deportes', gestion: '2026' },
+      curso: c,
+      periodo: { id: 'trimestre-3', label: 'Trimestre 3' },
+      casillasPeriodo: { [claveEstudiante(a, c)]: { auto: '4' } },
+    })
+    expect(doc.getNumberOfPages()).toBe(1)
+    const texto = doc.output()
+    expect(texto).toContain('REGISTRO DE AUTOEVALUACI')
+    expect(texto).toContain('Firma y sello')
+  })
 })

@@ -858,6 +858,29 @@ export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, 
 }
 
 /**
+ * El registro de autoevaluación de UN curso y trimestre, solo, para imprimir
+ * (pedido del usuario, 05-10-2026: «la autoevaluación trimestral debe ser
+ * imprimible»). Es la misma hoja que va dentro del cuaderno, con la nota de
+ * quien ya la cargó y el lugar de la firma.
+ */
+export function crearRegistroAutoevaluacionPdf({ config, curso, periodo, casillasPeriodo, hoja = 'carta' }) {
+  const formato = (HOJAS[hoja] ?? HOJAS.carta).format
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: formato })
+  paginaAutoevaluacion(doc, {
+    curso,
+    periodo,
+    config,
+    notaDe: (s) => valorDeCasilla(casillasPeriodo?.[claveEstudiante(s, curso)]?.auto, 'auto'),
+  })
+  const alto = doc.internal.pageSize.getHeight()
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(7)
+  doc.setTextColor(...COLOR.suave)
+  doc.text('Firma y sello del maestro(a): ____________________', M, alto - 4)
+  return doc
+}
+
+/**
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
  */
