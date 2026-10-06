@@ -14,7 +14,8 @@ import {
   NIVEL_MULTIGRADO,
   SEMANAS_MULTIGRADO,
 } from '../constants/multigrado.js'
-import { AREAS_POR_NIVEL, OBJETIVOS_HOLISTICOS, TRIMESTRES } from '../constants/sep.js'
+import { AREAS_POR_NIVEL, OBJETIVOS_HOLISTICOS, TRIMESTRES, sinCatalogo } from '../constants/sep.js'
+import AreasSinCatalogo from '../components/AreasSinCatalogo.jsx'
 import {
   columnasDeAnios,
   criteriosDeColumna,
@@ -664,23 +665,30 @@ export default function NuevoPDCMultigrado() {
               Áreas que desarrollas en este PDC
             </p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {areasDisponibles.map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  aria-pressed={datos.areas_iniciales.includes(a)}
-                  onClick={() => toggleArea(a)}
-                  className={`rounded-xl border-2 p-3 text-left text-sm font-medium transition-colors
+              {areasDisponibles
+                .filter((a) => !sinCatalogo(a))
+                .map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    aria-pressed={datos.areas_iniciales.includes(a)}
+                    onClick={() => toggleArea(a)}
+                    className={`rounded-xl border-2 p-3 text-left text-sm font-medium transition-colors
                     ${
                       datos.areas_iniciales.includes(a)
                         ? 'border-primary bg-primary/5 text-primary'
                         : 'border-border bg-card text-slate-700 hover:border-primary/40'
                     }`}
-                >
-                  {datos.areas_iniciales.includes(a) ? '☑' : '☐'} {a}
-                </button>
-              ))}
+                  >
+                    {datos.areas_iniciales.includes(a) ? '☑' : '☐'} {a}
+                  </button>
+                ))}
             </div>
+            <AreasSinCatalogo
+              disponibles={areasDisponibles}
+              elegidas={datos.areas_iniciales}
+              onToggle={toggleArea}
+            />
           </Card>
 
           <Card>

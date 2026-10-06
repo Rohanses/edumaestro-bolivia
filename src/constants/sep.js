@@ -132,6 +132,19 @@ export function encabezadoDeNivel(nivel, grado) {
   return ENCABEZADOS_NIVEL[nivel] || ''
 }
 
+/**
+ * Áreas que la norma exige pero para las que el catálogo casi no tiene contenidos.
+ * Lengua Originaria depende de la lengua de cada región (más de 30) y no hay una
+ * fuente oficial única con que llenarla; decisión del usuario (2026-09-05 y
+ * 2026-10-06): no se quita, pero va al margen, con un botón pequeño y avisando.
+ */
+export const AREAS_SIN_CATALOGO = ['Lengua Originaria']
+export const sinCatalogo = (area) => AREAS_SIN_CATALOGO.includes(area)
+// Hay unos pocos temas (Primaria 1° y 2°, en quechua; Secundaria 1° y 2°): por
+// eso «casi», no «ninguno».
+export const avisoSinCatalogo = (area) =>
+  `Casi no tenemos contenidos de ${area} (solo unos pocos de 1.° y 2.°): puedes incluirla, pero lo más probable es que sus temas, objetivos y semanas los escribas tú.`
+
 export const AREAS_POR_NIVEL = {
   Inicial: [
     'Cosmos y Pensamiento',

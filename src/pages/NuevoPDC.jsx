@@ -52,7 +52,10 @@ import {
   NOMBRE_AREA_POR_NIVEL,
   NUMEROS_PDC,
   TRIMESTRES,
+  avisoSinCatalogo,
+  sinCatalogo,
 } from '../constants/sep.js'
+import AreasSinCatalogo from '../components/AreasSinCatalogo.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import EditorPDCTabla, { areaVacia } from '../components/EditorPDCTabla.jsx'
 import {
@@ -403,7 +406,10 @@ export default function NuevoPDC() {
   const esInicial = datos.nivel === 'Inicial'
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
   const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'
-  const areasDelNivel = AREAS_POR_NIVEL[datos.nivel] ?? []
+  // Las áreas sin contenidos (Lengua Originaria) van al margen, no en la lista.
+  const todasLasAreas = AREAS_POR_NIVEL[datos.nivel] ?? []
+  const areasDelNivel = todasLasAreas.filter((a) => !sinCatalogo(a))
+  const areasSinContenidos = todasLasAreas.filter(sinCatalogo)
   // Troncales y especialidad se muestran en grupos separados porque es la
   // división habitual (las troncales las lleva el maestro de aula, las de
   // especialidad un especialista), pero NO se excluyen entre sí: en muchas
@@ -1349,7 +1355,29 @@ export default function NuevoPDC() {
                       {a}
                     </option>
                   ))}
+                  {areasSinContenidos.length > 0 && (
+                    <optgroup label="Casi sin contenidos">
+                      {areasSinContenidos.map((a) => (
+                        <option key={a} value={a}>
+                          {a} (los temas los escribes tú)
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </Select>
+              )}
+              {esMultiarea ? (
+                <AreasSinCatalogo
+                  disponibles={todasLasAreas}
+                  elegidas={datos.areas_iniciales}
+                  onToggle={toggleAreaInicial}
+                />
+              ) : (
+                sinCatalogo(datos.areas_iniciales[0]) && (
+                  <p className="mt-1 text-xs text-amber-700">
+                    ⚠ {avisoSinCatalogo(datos.areas_iniciales[0])}
+                  </p>
+                )
               )}
             </div>
 

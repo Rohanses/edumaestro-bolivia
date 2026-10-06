@@ -18,6 +18,8 @@ import {
   SEMANAS_MIN,
   trimestreModular,
 } from '../constants/modular.js'
+import { sinCatalogo } from '../constants/sep.js'
+import AreasSinCatalogo from '../components/AreasSinCatalogo.jsx'
 import EditorPDCModular, { areaModularVacia } from '../components/EditorPDCModular.jsx'
 import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
@@ -473,22 +475,29 @@ export default function NuevoPDCModular() {
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {areasDelCampo.map((a) => {
-                    const sel = datos.areas_iniciales.includes(a)
-                    return (
-                      <button
-                        key={a}
-                        type="button"
-                        onClick={() => toggleArea(a)}
-                        className={`text-left rounded-xl border-2 p-2.5 text-sm font-medium transition-colors
+                  {areasDelCampo
+                    .filter((a) => !sinCatalogo(a))
+                    .map((a) => {
+                      const sel = datos.areas_iniciales.includes(a)
+                      return (
+                        <button
+                          key={a}
+                          type="button"
+                          onClick={() => toggleArea(a)}
+                          className={`text-left rounded-xl border-2 p-2.5 text-sm font-medium transition-colors
                           ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
-                      >
-                        <span className="inline-block w-4 mr-1.5">{sel ? '✓' : '○'}</span>
-                        {a}
-                      </button>
-                    )
-                  })}
+                        >
+                          <span className="inline-block w-4 mr-1.5">{sel ? '✓' : '○'}</span>
+                          {a}
+                        </button>
+                      )
+                    })}
                 </div>
+                <AreasSinCatalogo
+                  disponibles={areasDelCampo}
+                  elegidas={datos.areas_iniciales}
+                  onToggle={toggleArea}
+                />
               </div>
             )}
 
