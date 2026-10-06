@@ -14,6 +14,7 @@ import {
   mapaTemasDelPlan,
   areasSinTemas,
   ventanaDelPdc,
+  topeSugerido,
 } from '../lib/temasSugeridos.js'
 import { useToast } from './ui/Toast.jsx'
 import Modal from './ui/Modal.jsx'
@@ -544,7 +545,12 @@ function ModalTemas({
   // uno a uno, y lo que se olvidaba desmarcar se colaba en el PDC. Ahora la
   // sugerencia se SEÑALA pero no se marca, y se acepta con un botón.
   const elegidos = (area.temas ?? []).filter((t) => t?.id)
-  const sugeridos = ventanaDelPdc(contenidos, numPdc, cuantos, usados)
+  const sugeridos = ventanaDelPdc(
+    contenidos,
+    numPdc,
+    topeSugerido(area.area, datos?.nivel, cuantos),
+    usados,
+  )
   const idsSugeridos = new Set(sugeridos.map((c) => c.id))
   const conPlan = !!area.semanas?.some((s) => s.secuencia)
 
