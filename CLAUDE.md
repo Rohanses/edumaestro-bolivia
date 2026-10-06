@@ -121,9 +121,13 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   ~900 KB. El script manda los datos del disco a la Management API sin que el modelo los vea.
   Necesita `SUPABASE_ACCESS_TOKEN` (token personal de Supabase, llamado **eduSEN**) definido
   en las variables de entorno del entorno de nube. Comprueba acceso con `--probar`.
-  **Ya aplicados:** Primaria 1°-6° (667 filas) y Secundaria 1° y 2°. **Falta:** Secundaria
-  3° a 6° — los archivos `-3y4` y `-5y6`. Los INSERT son idempotentes (`WHERE NOT EXISTS`),
-  así que volver a correr cualquier archivo completo no duplica nada.
+  **Todo aplicado:** Primaria 1°-6° (667 filas) y Secundaria 1° a 6°. Comprobado el
+  2026-10-06 fila por fila: las 1668 de `-3y4` y `-5y6` están en la base; 1640 con la nota
+  oficial y 28 que ya existían con el mismo título (de la Ampliación 2026), que el
+  `WHERE NOT EXISTS` saltó a propósito. Los INSERT son idempotentes, así que volver a correr
+  cualquier archivo completo no duplica nada. Ojo: el `SUPABASE_ACCESS_TOKEN` del equipo de
+  Windows es uno de los revocados el 31-08 (da `Unauthorized`); hace falta uno nuevo para
+  volver a usar el script.
 - **Extraer contenidos de un PDF oficial:** el pipeline y sus trampas están en
   `scripts/contenidos-oficiales/LEEME.md`. En una línea: `pdfplumber`, nunca texto plano —las
   columnas se entremezclan y mandan contenidos al trimestre equivocado— y nunca `crop()`, que
