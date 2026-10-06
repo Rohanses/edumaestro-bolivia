@@ -19,6 +19,7 @@ import { useToast } from './ui/Toast.jsx'
 import Modal from './ui/Modal.jsx'
 import Icono from './ui/Icono.jsx'
 import CuantosTemas from './CuantosTemas.jsx'
+import { esCeaTecnica, modulosDeEtapa } from '../lib/ceaSemestral.js'
 import CampoBusqueda from './ui/CampoBusqueda.jsx'
 import Resaltado from './ui/Resaltado.jsx'
 
@@ -122,7 +123,13 @@ export default function PanelMaterias({
     return () => window.removeEventListener(EVENTO_FALTA_ARMAR, alFaltarArmar)
   }, [])
 
-  const trimestres = [Number(datos.trimestre), ...trimestresExtra]
+  // CEA técnico (06-10-2026): `trimestre` es el semestre de la gestión y
+  // `num_pdc` el módulo. Se traen los módulos de todo el año de la etapa y se
+  // abre sólo el elegido; sus temas son los del PDC de ese mes.
+  const ceaTecnica = esCeaTecnica(datos)
+  const trimestres = ceaTecnica ? [1, 2, 3] : [Number(datos.trimestre), ...trimestresExtra]
+  // La ventana de temas no se corre por el N°: en CEA ya es el módulo.
+  const numVentana = ceaTecnica ? 1 : datos.num_pdc
 
   // Los contenidos de TODAS las materias en una sola carga: así cada fila ya
   // muestra sus temas y la ventana abre sin esperar a nada.
@@ -149,9 +156,13 @@ export default function PanelMaterias({
   const catalogo = useMemo(() => {
     const crudo = data ?? {}
     return Object.fromEntries(
-      Object.entries(crudo).map(([area, lista]) => [area, expandirModulos(lista, datos.nivel)]),
+      Object.entries(crudo).map(([area, lista]) => {
+        if (!ceaTecnica) return [area, expandirModulos(lista, datos.nivel)]
+        const modulo = modulosDeEtapa(lista)[Number(datos.num_pdc) - 1]
+        return [area, modulo ? expandirModulos([modulo.contenido], datos.nivel) : []]
+      }),
     )
-  }, [data, datos.nivel])
+  }, [data, datos.nivel, datos.num_pdc, ceaTecnica])
 
   const tienePlan = (a) => !!a?.semanas?.some((s) => s.secuencia)
   const algunPlan = areas.some(tienePlan)
@@ -186,7 +197,7 @@ export default function PanelMaterias({
     ],
   )
 
-  const sinTemas = data ? areasSinTemas(areas, catalogo, datos.num_pdc, usadosPorArea, cuantos) : []
+  const sinTemas = data ? areasSinTemas(areas, catalogo, numVentana, usadosPorArea, cuantos) : []
 
   const quitar = async (e, a, i) => {
     e.stopPropagation()
@@ -200,10 +211,7 @@ export default function PanelMaterias({
   }
 
   const armar = (opciones) =>
-    onGenerarTodo(
-      mapaTemasDelPlan(areas, catalogo, cuantos, datos.num_pdc, usadosPorArea),
-      opciones,
-    )
+    onGenerarTodo(mapaTemasDelPlan(areas, catalogo, cuantos, numVentana, usadosPorArea), opciones)
   const preguntar = preguntarTemas && !generando && debePreguntarTemas(areas)
   // Empieza por la primera materia a la que todavía no le eligió temas.
   const elegirMisTemas = () => {
@@ -271,7 +279,7 @@ export default function PanelMaterias({
             a,
             contenidos,
             cuantos,
-            datos.num_pdc,
+            numVentana,
             usadosPorArea[a.area],
           )
           return (
@@ -425,7 +433,7 @@ export default function PanelMaterias({
         key={areaAbierta?.area ?? 'ninguna'}
         area={areaAbierta}
         indice={temasAbiertos}
-        numPdc={datos.num_pdc}
+        numPdc={numVentana}
         contenidos={areaAbierta ? (catalogo[areaAbierta.area] ?? []) : []}
         onTemas={onTemas}
         onRehacer={onRehacerArea}

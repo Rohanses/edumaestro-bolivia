@@ -89,6 +89,18 @@ export function guardarBorradorNuevoPDC(borrador) {
  * lo abra donde el maestro lo dejó (aunque haya sido en otro aparato).
  */
 export function restaurarBorradorDeCuenta({ id, payload }) {
+  // El plan semestral de CEA, a su página (06-10-2026).
+  if (payload?.tipo === 'cea-semestral') {
+    try {
+      localStorage.setItem(
+        'edumaestro:borrador-cea-semestral',
+        JSON.stringify({ ...payload, borradorId: id, ts: Date.now() }),
+      )
+    } catch {
+      /* sin almacenamiento: se abre la página vacía */
+    }
+    return '/plan-semestral-cea'
+  }
   // El multigrado tiene su editor y su borrador (05-10-2026): devuelve a dónde ir.
   if (payload?.tipo === 'multigrado') {
     try {

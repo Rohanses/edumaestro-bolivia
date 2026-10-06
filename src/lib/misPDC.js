@@ -1,4 +1,5 @@
 import { borradorSiguiente } from './siguientePDC.js'
+import { esPlanSemestral } from './ceaSemestral.js'
 
 /**
  * «Mis PDC»: el historial ordenado como lo piensa el maestro.
@@ -37,7 +38,14 @@ export function agruparPDCs(pdcs = []) {
     const trimestre = Number(p.trimestre) || 1
     const claveBloque = `${gestion}-${trimestre}`
     if (!bloques.has(claveBloque)) {
-      bloques.set(claveBloque, { clave: claveBloque, gestion, trimestre, filas: new Map(), total: 0, ultimo: 0 })
+      bloques.set(claveBloque, {
+        clave: claveBloque,
+        gestion,
+        trimestre,
+        filas: new Map(),
+        total: 0,
+        ultimo: 0,
+      })
     }
     const b = bloques.get(claveBloque)
     b.total += 1
@@ -46,7 +54,14 @@ export function agruparPDCs(pdcs = []) {
     const areas = areasDePDC(p)
     const claveFila = [p.nivel, areas.join('|'), String(p.grado ?? '').trim()].join('·')
     if (!b.filas.has(claveFila)) {
-      b.filas.set(claveFila, { clave: claveFila, nivel: p.nivel, areas, grado: p.grado ?? '', pdcs: [], ultimo: 0 })
+      b.filas.set(claveFila, {
+        clave: claveFila,
+        nivel: p.nivel,
+        areas,
+        grado: p.grado ?? '',
+        pdcs: [],
+        ultimo: 0,
+      })
     }
     const f = b.filas.get(claveFila)
     f.pdcs.push(p)
@@ -71,7 +86,8 @@ export function agruparPDCs(pdcs = []) {
             .map(([num, versiones]) => ({ num, versiones }))
           // El que sigue sale del N° más alto guardado. Si ese N° ya existe en el
           // siguiente casillero no se ofrece: ya lo hizo.
-          const mayor = numeros.at(-1)?.versiones[0]
+          const mayor = [...numeros].reverse().find((x) => !esPlanSemestral(x.versiones[0]))
+            ?.versiones[0]
           const siguiente = mayor ? borradorSiguiente(mayor) : null
           const yaExiste =
             siguiente &&

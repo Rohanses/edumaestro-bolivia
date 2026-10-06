@@ -17,6 +17,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 const NuevoPDC = lazy(() => import('./pages/NuevoPDC.jsx'))
 const NuevoPDCModular = lazy(() => import('./pages/NuevoPDCModular.jsx'))
 const NuevoPDCMultigrado = lazy(() => import('./pages/NuevoPDCMultigrado.jsx'))
+const NuevoPlanSemestralCEA = lazy(() => import('./pages/NuevoPlanSemestralCEA.jsx'))
 const NuevoPDCEspecial = lazy(() => import('./pages/NuevoPDCEspecial.jsx'))
 const Historial = lazy(() => import('./pages/Historial.jsx'))
 const CuadernoPedagogico = lazy(() => import('./pages/CuadernoPedagogico.jsx'))
@@ -111,6 +112,7 @@ export default function App() {
                     <Route path="/nuevo-pdc" element={<NuevoPDC />} />
                     <Route path="/nuevo-pdc-modular" element={<NuevoPDCModular />} />
                     <Route path="/nuevo-pdc-multigrado" element={<NuevoPDCMultigrado />} />
+                    <Route path="/plan-semestral-cea" element={<NuevoPlanSemestralCEA />} />
                     <Route path="/nuevo-pdc-especial" element={<NuevoPDCEspecial />} />
                     <Route path="/historial" element={<Historial />} />
                     <Route path="/cuaderno" element={<CuadernoPedagogico />} />
