@@ -15,7 +15,9 @@ import {
   NIVEL_ES_MULTIAREA,
   NOMBRE_AREA_POR_NIVEL,
   OBJETIVOS_HOLISTICOS,
+  sinCatalogo,
 } from '../constants/sep.js'
+import AreasSinCatalogo from './AreasSinCatalogo.jsx'
 import CeldaSelector from './CeldaSelector.jsx'
 import SemanaCard from './SemanaCard.jsx'
 import SelectorObjetivo from './SelectorObjetivo.jsx'
@@ -733,7 +735,7 @@ export default function EditorPDCTabla({
             PDC:
           </p>
           <div className="grid grid-cols-1 gap-2">
-            {areasDisponibles.map((a) => (
+            {areasDisponibles.filter((a) => !sinCatalogo(a)).map((a) => (
               <button
                 key={a}
                 type="button"
@@ -746,6 +748,13 @@ export default function EditorPDCTabla({
                 {a}
               </button>
             ))}
+            <AreasSinCatalogo
+              disponibles={areasDisponibles}
+              onToggle={(a) => {
+                agregarArea(a)
+                setSelectorAreaAbierto(false)
+              }}
+            />
             {areasDisponibles.length === 0 && (
               <p className="text-sm text-slate-500 italic text-center py-4">
                 Ya agregaste todas las áreas disponibles para este nivel.
