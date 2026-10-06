@@ -128,6 +128,14 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   cualquier archivo completo no duplica nada. Ojo: el `SUPABASE_ACCESS_TOKEN` del equipo de
   Windows es uno de los revocados el 31-08 (da `Unauthorized`); hace falta uno nuevo para
   volver a usar el script.
+- **Complementarias de Primaria (Artes, Música, Técnica, Valores): 1 tema por PDC.** Son
+  2 h/sem con 3 temas por trimestre y secuencias de 4 períodos (= 2 semanas), así que el
+  PDC 1 se llevaba los tres y los PDC 2 y 3 salían vacíos. Cada tema tiene ahora una
+  **secuencia de continuación** (semanas 3 y 4; `notas` empieza con
+  `Ampliación 2026: continuación`): 216 cargadas el 2026-10-06 con
+  `public.cargar_continuaciones(jsonb)` (fuentes en `scripts/ampliacion-primaria/`). La lista
+  `AREAS_DOS_SEMANAS` de `temasSugeridos.js` sólo debe incluir un área con TODOS sus grados
+  cargados.
 - **Extraer contenidos de un PDF oficial:** el pipeline y sus trampas están en
   `scripts/contenidos-oficiales/LEEME.md`. En una línea: `pdfplumber`, nunca texto plano —las
   columnas se entremezclan y mandan contenidos al trimestre equivocado— y nunca `crop()`, que

@@ -16,10 +16,10 @@ describe('la segunda semana de un contenido de dos semanas', () => {
     expect(esContinuacion(inicial)).toBe(false)
   })
 
-  it('en un área de dos semanas se sugieren 2 temas; en las demás, los del PDC', () => {
+  it('en un área de dos semanas por secuencia se sugiere 1 tema por PDC; en las demás, los del PDC', () => {
     AREAS_DOS_SEMANAS.Primaria.push('Área de prueba')
     try {
-      expect(topeSugerido('Área de prueba', 'Primaria', 4)).toBe(2)
+      expect(topeSugerido('Área de prueba', 'Primaria', 4)).toBe(1)
       expect(topeSugerido('Área de prueba', 'Primaria', 1)).toBe(1)
       expect(topeSugerido('Matemática', 'Primaria', 4)).toBe(4)
       expect(topeSugerido('Área de prueba', 'Secundaria', 4)).toBe(4)
@@ -28,9 +28,13 @@ describe('la segunda semana de un contenido de dos semanas', () => {
         titulo: `T${i}`,
         nivel: 'Primaria',
       }))
+      // El PDC 2 del trimestre lleva el 2.º tema; el 3, el 3.º.
       expect(
         temasDeArea({ area: 'Área de prueba' }, catalogo, 4, 2).temas.map((t) => t.id),
-      ).toEqual(['t3', 't4'])
+      ).toEqual(['t2'])
+      expect(
+        temasDeArea({ area: 'Área de prueba' }, catalogo, 4, 3).temas.map((t) => t.id),
+      ).toEqual(['t3'])
       // Lo que el maestro eligió a mano no se recorta.
       const propios = catalogo.slice(0, 4)
       expect(
