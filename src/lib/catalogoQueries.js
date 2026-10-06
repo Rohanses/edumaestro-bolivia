@@ -1,6 +1,7 @@
 import { supabase, authReady } from './supabase.js'
 import { repartirSemanas, construirSemanas } from './planificadorTemas.js'
 import { elegirMomento, indexar, momentoNeutro } from './momentosPorTema.js'
+import { elegirHermano } from './temaHermano.js'
 
 /**
  * Queries al catálogo SEP en Supabase.
@@ -489,6 +490,10 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
       const arr = pools[tipo]
       if (arr.length) return conRecursos(arr[i % arr.length])
     }
+    // En Primaria y Secundaria los «genéricos» son momentos de OTROS temas, de
+    // cualquier grado: elegidos uno por uno salía una semana con la práctica de
+    // un tema y la teoría de otro. Ahí, si no hubo hermano, el neutro.
+    if (NIVELES_CON_HERMANO.includes(ctx.nivel)) return conRecursos(momentoNeutro(tipo, tema, ctx))
     const elegido = elegirMomento(genericosPor[tipo], tema, usados)
     if (elegido) return conRecursos(elegido)
     // Nada se parece. Un área con POCOS genéricos (una carrera de BTH o CEA) los
@@ -525,6 +530,41 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
       idx++
     }
     return secs
+  })
+}
+
+/**
+ * Niveles cuyos momentos del área son todos de alguna secuencia (Primaria 5.040
+ * de 5.044, Secundaria 10.800 de 10.800): ahí no hay momentos «genéricos», sólo
+ * los de otros temas. En BTH, CEA e Inicial sí son genéricos de verdad.
+ */
+const NIVELES_CON_HERMANO = ['Primaria', 'Secundaria']
+
+/**
+ * Pone en `planTemas` las secuencias del tema hermano de cada tema que se quedó
+ * corto. Muta `planTemas` y `usadas`.
+ */
+async function completarConHermanos(ctx, lista, planTemas, cortos, usadas) {
+  const candidatos = await fetchContenidos({ ...ctx, trimestre: [1, 2, 3] })
+  const secs = await fetchSecuenciasPorContenidos(candidatos.map((c) => c.id))
+  const conSecuencia = candidatos.filter((c) => (secs.get(c.id) ?? []).length > 0)
+  // Un hermano que el maestro ya eligió como tema daría la misma semana dos veces.
+  const tomados = new Set(lista.map(idCatalogo))
+  const elegidas = lista.map((t, i) => {
+    if (cortos[i] <= 0) return []
+    const hermano = elegirHermano(t, conSecuencia, { usados: tomados })
+    if (!hermano) return []
+    tomados.add(hermano.id)
+    const libres = secs.get(hermano.id).filter((s) => !usadas.has(s.id))
+    const sel = seleccionarMejores(libres, cortos[i])
+    sel.forEach((s) => usadas.add(s.id))
+    return sel
+  })
+  const completas = await fetchSecuenciasCompletas(elegidas.flat())
+  let cursor = 0
+  elegidas.forEach((sel, i) => {
+    planTemas[i].secuencias.push(...completas.slice(cursor, cursor + sel.length))
+    cursor += sel.length
   })
 }
 
@@ -599,6 +639,14 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
       periodos: t.periodos_sugeridos ?? null,
     }
   })
+
+  // Los temas sin secuencia propia (los enunciados oficiales del 18-08) toman la
+  // secuencia ENTERA de su tema hermano del mismo grado (temaHermano.js), antes
+  // de caer al relleno sintético.
+  const cortos = counts.map((c, i) => c - planTemas[i].secuencias.length)
+  if (NIVELES_CON_HERMANO.includes(nivel) && cortos.some((f) => f > 0)) {
+    await completarConHermanos(ctx, lista, planTemas, cortos, usadas)
+  }
 
   // Relleno con secuencias sintéticas de los momentos/criterios del área.
   //
