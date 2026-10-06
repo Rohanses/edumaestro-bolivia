@@ -54,6 +54,23 @@ const armables = (contenidos = []) => {
   return conPlan.length > 0 ? conPlan : lista
 }
 
+/**
+ * Áreas cuyo contenido oficial dura DOS semanas por tema. En Primaria, Artes,
+ * Música, Técnica y Valores tienen 2 h/sem y los Planes y Programas traen 4 o 5
+ * contenidos por trimestre: cada uno llena dos o tres semanas, no una. Ahí se
+ * sugieren 2 temas por PDC y cada uno ocupa dos semanas, con su secuencia de
+ * continuación (06-10-2026). Un área entra a la lista recién cuando TODOS sus
+ * grados tienen esa segunda secuencia; si no, la segunda semana saldría neutra.
+ */
+export const AREAS_DOS_SEMANAS = {
+  Primaria: [],
+}
+
+/** Cuántos temas se SUGIEREN en un área: el tope del PDC, o 2 si va de a dos semanas. */
+export function topeSugerido(area, nivel, max = MAX_TEMAS) {
+  return (AREAS_DOS_SEMANAS[nivel] ?? []).includes(area) ? Math.min(max, 2) : max
+}
+
 export function ventanaDelPdc(contenidos = [], numPdc = 1, max = MAX_TEMAS, usados = null) {
   const n = Math.max(Number(numPdc) || 1, 1)
   const inicio = (n - 1) * max
@@ -80,7 +97,8 @@ export function temasDeArea(area, contenidos = [], max = MAX_TEMAS, numPdc = 1, 
   // Los PDC guardados antes de esta marca no la traen: lista vacía sin marca
   // sigue significando «no eligió», así que se les propone como siempre.
   if (area?.temasElegidos) return { temas: [], sugeridos: false }
-  return { temas: ventanaDelPdc(contenidos, numPdc, max, usados), sugeridos: true }
+  const tope = topeSugerido(area?.area, contenidos?.[0]?.nivel, max)
+  return { temas: ventanaDelPdc(contenidos, numPdc, tope, usados), sugeridos: true }
 }
 
 /**

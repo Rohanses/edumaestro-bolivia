@@ -2,6 +2,7 @@ import { supabase, authReady } from './supabase.js'
 import { repartirSemanas, construirSemanas } from './planificadorTemas.js'
 import { elegirMomento, indexar, momentoNeutro } from './momentosPorTema.js'
 import { elegirHermano } from './temaHermano.js'
+import { primeroLaInicial } from './secuenciaContinuacion.js'
 
 /**
  * Queries al catálogo SEP en Supabase.
@@ -254,15 +255,13 @@ export async function fetchRecursosPorIds(ids) {
 export async function fetchAdaptaciones({ tipo_nee, ambito } = {}) {
   await authReady
   const consulta = (columnas) => {
-    let q = supabase
-      .from('cat_adaptaciones')
-      .select(columnas)
-      .order('orden', { ascending: true })
+    let q = supabase.from('cat_adaptaciones').select(columnas).order('orden', { ascending: true })
     if (tipo_nee) q = q.eq('tipo_nee', tipo_nee)
     if (ambito) q = q.eq('ambito', ambito)
     return q
   }
-  const BASE = 'id, tipo_nee, subtipo, ambito, categoria, nivel, area, etiqueta, adaptacion, criterio, orden'
+  const BASE =
+    'id, tipo_nee, subtipo, ambito, categoria, nivel, area, etiqueta, adaptacion, criterio, orden'
   // `barrera` e `indicador` son lo que convierte una lista genérica en una
   // adaptación evaluable (guía 2026, §5 y §7). Si la migración todavía no está
   // aplicada, el banco sigue sirviendo sin ellas.
@@ -282,7 +281,9 @@ export async function fetchSecuenciasPorContenidos(contenidoIds) {
   // CEA llevan un id compuesto («4321#2») que no existe en la tabla: mandarlo
   // hacía fallar la consulta entera —Postgres no puede comparar ese texto con
   // la columna— y el PDC salía sin ninguna semana.
-  const ids = [...new Set((contenidoIds ?? []).filter((id) => id != null && !String(id).includes('#')))]
+  const ids = [
+    ...new Set((contenidoIds ?? []).filter((id) => id != null && !String(id).includes('#'))),
+  ]
   if (ids.length === 0) return new Map()
   await authReady
   const { data, error } = await supabase
@@ -294,7 +295,7 @@ export async function fetchSecuenciasPorContenidos(contenidoIds) {
       estacion_mes_sugerido, origen, estado_comunidad,
       estrellas_promedio, total_votos, total_reportes, uso_count,
       practica_id, teoria_id, produccion_id, valoracion_id,
-      recursos_sugeridos, criterios_sugeridos, created_by
+      recursos_sugeridos, criterios_sugeridos, created_by, notas
     `,
     )
     .in('contenido_id', ids)
@@ -376,9 +377,10 @@ export async function fetchSecuenciaCompleta(secuencia) {
 function seleccionarMejores(todas, cantidad) {
   if (cantidad <= 0) return []
   const elegibles = (todas ?? []).filter(
-    (s) => s.origen === 'oficial' || (s.origen === 'comunidad' && s.estado_comunidad === 'recomendada'),
+    (s) =>
+      s.origen === 'oficial' || (s.origen === 'comunidad' && s.estado_comunidad === 'recomendada'),
   )
-  return (elegibles.length > 0 ? elegibles : todas ?? []).slice(0, cantidad)
+  return primeroLaInicial(elegibles.length > 0 ? elegibles : (todas ?? [])).slice(0, cantidad)
 }
 
 /**
@@ -481,7 +483,10 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
   // turno y una semana de voleibol recibía la práctica de ajedrez.
   const TIPOS = ['Práctica', 'Teoría', 'Producción', 'Valoración']
   const genericosPor = Object.fromEntries(
-    TIPOS.map((tipo) => [tipo, indexar(momentos.filter((m) => !m.contenido_id && m.momento === tipo))]),
+    TIPOS.map((tipo) => [
+      tipo,
+      indexar(momentos.filter((m) => !m.contenido_id && m.momento === tipo)),
+    ]),
   )
   const usados = new Set()
   const momento = (pools, tipo, i, tema, propio) => {
@@ -512,7 +517,8 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
     const idTema = idCatalogo(temas[t] ?? {})
     const pools = poolsDe(idTema)
     const tema = temas[t] ?? {}
-    const tienePropios = (tipo) => idTema != null && pools[tipo].some((m) => m.contenido_id === idTema)
+    const tienePropios = (tipo) =>
+      idTema != null && pools[tipo].some((m) => m.contenido_id === idTema)
     const secs = []
     for (let w = 0; w < (cnt ?? 0); w++) {
       secs.push({
@@ -541,16 +547,34 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
 const NIVELES_CON_HERMANO = ['Primaria', 'Secundaria']
 
 /**
- * Pone en `planTemas` las secuencias del tema hermano de cada tema que se quedó
- * corto. Muta `planTemas` y `usadas`.
+ * Los temas del mismo grado que pueden ser hermanos. SIN la secuencia embebida:
+ * cuál la tiene lo dice la misma consulta de secuencias de los temas elegidos,
+ * que así sigue siendo UNA (el E2E vigila que el autocompletado no crezca en
+ * consultas a cat_secuencias_didacticas).
  */
-async function completarConHermanos(ctx, lista, planTemas, cortos, usadas) {
-  const candidatos = await fetchContenidos({ ...ctx, trimestre: [1, 2, 3] })
-  const secs = await fetchSecuenciasPorContenidos(candidatos.map((c) => c.id))
+async function fetchCandidatosHermano({ nivel, area, grado }) {
+  const { data, error } = await supabase
+    .from('cat_contenidos')
+    .select('id, titulo, descripcion, trimestre')
+    .eq('nivel', nivel)
+    .eq('area', area)
+    .eq('grado', grado)
+  if (error) {
+    console.warn('No se pudieron cargar los temas hermanos:', error.message)
+    return []
+  }
+  return data ?? []
+}
+
+/**
+ * Las secuencias del tema hermano de cada tema que se quedó corto (`cortos[i]`
+ * semanas sin secuencia). No consulta: trabaja con las ya traídas. Muta `usadas`.
+ */
+function secuenciasDeHermanos(lista, candidatos, secs, cortos, usadas) {
   const conSecuencia = candidatos.filter((c) => (secs.get(c.id) ?? []).length > 0)
   // Un hermano que el maestro ya eligió como tema daría la misma semana dos veces.
   const tomados = new Set(lista.map(idCatalogo))
-  const elegidas = lista.map((t, i) => {
+  return lista.map((t, i) => {
     if (cortos[i] <= 0) return []
     const hermano = elegirHermano(t, conSecuencia, { usados: tomados })
     if (!hermano) return []
@@ -559,12 +583,6 @@ async function completarConHermanos(ctx, lista, planTemas, cortos, usadas) {
     const sel = seleccionarMejores(libres, cortos[i])
     sel.forEach((s) => usadas.add(s.id))
     return sel
-  })
-  const completas = await fetchSecuenciasCompletas(elegidas.flat())
-  let cursor = 0
-  elegidas.forEach((sel, i) => {
-    planTemas[i].secuencias.push(...completas.slice(cursor, cursor + sel.length))
-    cursor += sel.length
   })
 }
 
@@ -597,7 +615,17 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
   // temas × semanas.
   // Un tema abierto de un módulo no existe en el catálogo, pero su módulo sí:
   // de ahí salen sus secuencias.
-  const secsPorTema = await fetchSecuenciasPorContenidos(lista.map(idCatalogo))
+  //
+  // Los temas sin secuencia propia (los enunciados oficiales del 18-08) toman la
+  // secuencia ENTERA de su tema hermano del mismo grado (temaHermano.js). Los
+  // candidatos se piden antes para que sus secuencias vengan en la MISMA consulta.
+  const buscaHermanos =
+    NIVELES_CON_HERMANO.includes(nivel) && lista.some((t) => t.tiene_secuencia !== true)
+  const candidatos = buscaHermanos ? await fetchCandidatosHermano(ctx) : []
+  const secsPorTema = await fetchSecuenciasPorContenidos([
+    ...lista.map(idCatalogo),
+    ...candidatos.map((c) => c.id),
+  ])
 
   // El reparto pide semanas ANTES de saber cuántas secuencias hay, y casi todo
   // el catálogo tiene UNA por contenido (Secundaria: 2.700 de 2.700). Pedirle
@@ -625,6 +653,13 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
     elegidas.forEach((s) => usadas.add(s.id ?? s))
     return elegidas
   })
+  if (buscaHermanos) {
+    const cortos = counts.map((c, i) => c - seleccionPorTema[i].length)
+    secuenciasDeHermanos(lista, candidatos, secsPorTema, cortos, usadas).forEach((sel, i) =>
+      seleccionPorTema[i].push(...sel),
+    )
+  }
+  // Todas —propias y de hermanos— se resuelven juntas: una consulta de momentos.
   const completas = await fetchSecuenciasCompletas(seleccionPorTema.flat())
 
   // Reparte las secuencias completas de vuelta a cada tema, en el mismo orden.
@@ -639,14 +674,6 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
       periodos: t.periodos_sugeridos ?? null,
     }
   })
-
-  // Los temas sin secuencia propia (los enunciados oficiales del 18-08) toman la
-  // secuencia ENTERA de su tema hermano del mismo grado (temaHermano.js), antes
-  // de caer al relleno sintético.
-  const cortos = counts.map((c, i) => c - planTemas[i].secuencias.length)
-  if (NIVELES_CON_HERMANO.includes(nivel) && cortos.some((f) => f > 0)) {
-    await completarConHermanos(ctx, lista, planTemas, cortos, usadas)
-  }
 
   // Relleno con secuencias sintéticas de los momentos/criterios del área.
   //
