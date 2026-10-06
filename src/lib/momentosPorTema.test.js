@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { elegirMomento, indexar, momentoNeutro } from './momentosPorTema.js'
+import { elegirMomento, indexar, momentoNeutro, subtemasDe } from './momentosPorTema.js'
 
 // Momentos genéricos reales del área (cat_momentos_formativos, EF Primaria).
 const PRACTICA = [
@@ -57,5 +57,21 @@ describe('los momentos de una semana sin secuencia hablan de SU tema', () => {
     })
     expect(n.texto).toContain('«Natación: patada y flotación»')
     expect(n.texto).toMatch(/\(Práctica\)$/)
+  })
+
+  it('el neutro aprovecha los subtemas del enunciado oficial', () => {
+    const t = tema(
+      'Tipos de articulaciones',
+      'Tipos de articulaciones: Articulaciones según su estructura; Articulaciones según su función',
+    )
+    expect(subtemasDe(t)).toEqual([
+      'articulaciones según su estructura',
+      'articulaciones según su función',
+    ])
+    expect(momentoNeutro('Teoría', t, { area: 'Biología-Geografía' }).texto).toBe(
+      'Aprendemos los conceptos centrales de «Tipos de articulaciones»: articulaciones según su estructura y articulaciones según su función y los registramos en el cuaderno. (Teoría)',
+    )
+    // Si la descripción sólo repite el título, no inventa subtemas.
+    expect(subtemasDe(tema('Miología', 'Miología'))).toEqual([])
   })
 })

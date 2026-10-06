@@ -87,6 +87,30 @@ export function elegirMomento(indice, tema, usados = new Set()) {
   return mejor
 }
 
+const enumerar = (l) =>
+  l.length <= 1 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`
+
+/**
+ * Los subtemas que trae la descripción de un enunciado oficial («Tipos de
+ * articulaciones: según su estructura; según su función»), hasta cuatro. Sin
+ * ellos el neutro sólo repetía el título.
+ */
+export function subtemasDe(tema) {
+  const titulo = String(tema?.titulo ?? '')
+    .split('\n')[0]
+    .trim()
+  let d = String(tema?.descripcion ?? '').trim()
+  if (!d || d === titulo) return []
+  // La descripción oficial repite el título y sigue con «:»: lo de después es lo nuevo.
+  if (d.startsWith(titulo)) d = d.slice(titulo.length).replace(/^[\s:.,;-]+/, '')
+  return d
+    .split(/[;\n]|\.\s+/)
+    .map((s) => s.trim().replace(/\.$/, ''))
+    .filter((s) => s.length > 2)
+    .slice(0, 4)
+    .map((s) => s.charAt(0).toLowerCase() + s.slice(1))
+}
+
 /**
  * Un momento neutro que nombra el tema, para cuando el catálogo no tiene nada
  * parecido. Mejor genérico que de otro tema.
@@ -96,6 +120,8 @@ export function momentoNeutro(tipo, tema, { area = '' } = {}) {
     .split('\n')[0]
     .trim()
   const fisica = /educaci[oó]n f[ií]sica|deporte/i.test(area)
+  const subs = subtemasDe(tema)
+  const conSubtemas = subs.length ? `: ${enumerar(subs)}` : ''
   const textos = fisica
     ? {
         Práctica: `Practicamos «${t}» con ejercicios y juegos guiados, primero por partes y después en situación de juego. (Práctica)`,
@@ -105,7 +131,7 @@ export function momentoNeutro(tipo, tema, { area = '' } = {}) {
       }
     : {
         Práctica: `Partimos de lo que sabemos sobre «${t}»: observamos, exploramos y practicamos con ejemplos cercanos. (Práctica)`,
-        Teoría: `Aprendemos los conceptos centrales de «${t}» y los registramos en el cuaderno. (Teoría)`,
+        Teoría: `Aprendemos los conceptos centrales de «${t}»${conSubtemas} y los registramos en el cuaderno. (Teoría)`,
         Valoración: `Reflexionamos: ¿Para qué nos sirve «${t}» en la vida diaria y en la comunidad? (Valoración)`,
         Producción: `Elaboramos un producto que muestra lo aprendido sobre «${t}». (Producción)`,
       }
