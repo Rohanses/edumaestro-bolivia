@@ -207,24 +207,99 @@ const resumen = (lista) => {
     : enumerar(nombradas)
 }
 
-// Lo propio de cada área: qué se produce y qué se hace con lo aprendido.
+/**
+ * Lo que cada etapa se propone, de los Planes y Programas EPJA 2023: el
+ * objetivo holístico tal cual (pp. 13, 29, 33 y 37 del PDF) y,
+ * redactados desde él y el perfil de salida, la apertura (SER) y la finalidad
+ * (DECIDIR) con que se escribe el objetivo de cada módulo, y los criterios de
+ * Ser y Decidir. Antes los cinco años de la humanística decían lo mismo.
+ */
+const PRIMARIA = {
+  objetivo:
+    'Fortalecemos los saberes, conocimientos y experiencias de las personas mayores de quince años que no accedieron o concluyeron la educación primaria a través de la implementación de procesos educativos integrales, pertinentes, flexibles y productivos, no escolarizados, de calidad y necesarios para la vida, en función a sus potencialidades, necesidades, expectativas, demandas y características, que contribuyan en la transformación de su realidad viabilizando la continuidad de estudios en el nivel secundario y superior.',
+  apertura:
+    'Fortalecemos la identidad, los saberes y las experiencias de vida de las y los participantes',
+  fin: 'para transformar nuestra realidad y continuar los estudios en el nivel secundario',
+  ser: 'Afirma su identidad personal y cultural practicando los valores sociocomunitarios en su familia y su comunidad.',
+  decidir:
+    'Participa en las decisiones de su familia y su comunidad, proponiendo soluciones a sus problemas.',
+}
+export const ETAPAS_HUMANISTICA = {
+  'Aprendizajes Elementales (1er. Año)': PRIMARIA,
+  'Aprendizajes Avanzados (2do. Año)': PRIMARIA,
+  'Aprendizajes Aplicados (3er. Año)': {
+    objetivo:
+      'Desarrollamos habilidades, capacidades y destrezas, a partir de la resolución de problemas en la vida cotidiana, el uso de la lengua en la familia y la comunidad desde la narrativa de una historia propia y diversa asumiendo la seguridad y soberanía alimentaria que permita reconocer y valorar los alimentos ancestrales hacia el Vivir Bien.',
+    apertura: 'Valoramos nuestra historia propia y diversa y los saberes ancestrales',
+    fin: 'para resolver problemas de la vida cotidiana, la familia y la comunidad hacia el Vivir Bien',
+    ser: 'Valora la historia propia y diversa de su comunidad y los saberes ancestrales.',
+    decidir:
+      'Asume compromisos con la seguridad y soberanía alimentaria de su familia y su comunidad.',
+  },
+  'Aprendizajes Complementarios (4to. Año)': {
+    objetivo:
+      'Fortalecemos los principios, valores socio comunitarios y la espiritualidad desarrollando el pensamiento crítico, reflexivo, descolonizador, transformador en diálogo y consenso, a partir de las cosmovisiones, filosofías y literaturas propias y diversas para Vivir Bien en comunidad, con la Madre Tierra y el Cosmos.',
+    apertura: 'Fortalecemos los principios, los valores sociocomunitarios y la espiritualidad',
+    fin: 'para desarrollar el pensamiento crítico y reflexivo y Vivir Bien en comunidad, con la Madre Tierra y el Cosmos',
+    ser: 'Practica los principios y valores sociocomunitarios en el diálogo y el consenso.',
+    decidir:
+      'Asume una postura crítica y reflexiva frente a su realidad, aportando a la transformación de su comunidad.',
+  },
+  'Aprendizajes Especializados (5to. Año)': {
+    objetivo:
+      'Promovemos la convivencia armónica con la Madre Tierra y el Cosmos desde las diversas concepciones culturales, a través de la práctica de saberes y conocimientos socio comunitarios, lenguas, expresiones artísticas, en interacción recíproca con el entorno para la transformación social, económica, ideológica y política hacia la consolidación del Estado Plurinacional.',
+    apertura:
+      'Promovemos la convivencia armónica con la Madre Tierra y el Cosmos desde las diversas concepciones culturales',
+    fin: 'para la transformación social y económica de la comunidad y la consolidación del Estado Plurinacional',
+    ser: 'Convive en armonía con la Madre Tierra y el Cosmos, respetando las diversas concepciones culturales.',
+    decidir: 'Asume liderazgo y compromiso en los procesos sociocomunitarios hacia el Vivir Bien.',
+  },
+}
+const etapaHum = (etapa) => ETAPAS_HUMANISTICA[etapa] ?? PRIMARIA
+
+/** El objetivo holístico de la etapa, tal como está en los Planes y Programas. */
+export const objetivoDeEtapa = (etapa) => etapaHum(etapa).objetivo
+
+// Lo propio de cada área: con qué se trabaja (va tras «mediante» en el
+// objetivo), qué se produce y qué se hace con lo aprendido.
 const POR_AREA = {
   Matemática: {
+    mediante:
+      'mediante la aplicación del cálculo en situaciones de la vida, el trabajo y la comunidad',
     producto: 'Problemas de la vida familiar, productiva y comunitaria resueltos y explicados.',
     hacer: 'Resuelve problemas de su vida, su trabajo y su comunidad aplicando',
   },
   'Ciencias Naturales': {
+    mediante: 'mediante prácticas y experiencias con materiales del contexto',
     producto: 'Informe de una práctica o experiencia con materiales del contexto.',
     hacer: 'Realiza prácticas y experiencias con materiales del contexto sobre',
   },
   'Comunicación y Lenguajes': {
+    mediante: 'mediante la producción de textos orales y escritos desde la experiencia de vida',
     producto: 'Textos orales y escritos propios, producidos desde la experiencia de vida.',
     hacer: 'Produce textos orales y escritos en situaciones comunicativas reales sobre',
   },
   'Ciencias Sociales': {
+    mediante:
+      'mediante la investigación y la elaboración de relatos sobre la historia, la cultura y el territorio de la comunidad',
     producto: 'Investigación sobre la historia, la cultura o el territorio de la comunidad.',
     hacer: 'Investiga y socializa, desde la realidad de su comunidad,',
   },
+}
+const MEDIANTE_INTEGRADO =
+  'mediante la práctica de la lectura, la escritura, el cálculo y la comprensión de la naturaleza y la sociedad'
+
+/**
+ * La base del objetivo holístico del PDC de un módulo humanístico, con la forma
+ * que `holisticoParaTemas` sabe recortar: «…, comprendiendo <temas>, mediante
+ * …, para …». El editor pone en el hueco los temas que el facilitador eligió.
+ */
+export function holisticoBaseHumanistica(etapa, area) {
+  const e = etapaHum(etapa)
+  const mediante = esPrimariaEpja(etapa)
+    ? MEDIANTE_INTEGRADO
+    : (POR_AREA[area] ?? POR_AREA['Ciencias Sociales']).mediante
+  return `${e.apertura}, comprendiendo los contenidos del módulo, ${mediante}, ${e.fin}.`
 }
 
 const EN_BLANCO = { ser: '', saber: '', hacer: '', decidir: '' }
@@ -232,7 +307,7 @@ const AVISO_EMERGENTE =
   'Módulo emergente: lo definen el centro y la comunidad a partir del diagnóstico.'
 
 /** La fila de un módulo de SECUNDARIA en el plan del semestre. */
-export function filaSecundaria(area, m, tiempo = '') {
+export function filaSecundaria(area, m, tiempo = '', etapa = '') {
   const base = {
     pos: m.num,
     area,
@@ -254,16 +329,17 @@ export function filaSecundaria(area, m, tiempo = '') {
   const unidades = m.temas.map((t) => t.titulo)
   const lista = resumen(unidades)
   const a = POR_AREA[area] ?? POR_AREA['Ciencias Sociales']
+  const e = etapaHum(etapa)
   return {
     ...base,
     unidades,
-    objetivo: `Fortalecemos el respeto, la reciprocidad y la responsabilidad, analizando ${lista} desde la experiencia de vida de las y los participantes, para aplicarlos en la familia, el trabajo y la comunidad.`,
+    objetivo: `${e.apertura}, comprendiendo ${lista}, ${a.mediante}, ${e.fin}.`,
     producto: a.producto,
     criterios: {
-      ser: 'Muestra respeto, responsabilidad y reciprocidad en el trabajo comunitario.',
+      ser: e.ser,
       saber: `Explica ${lista}.`,
       hacer: `${a.hacer} ${enMinuscula(m.titulo)}.`,
-      decidir: 'Asume compromisos con su familia y su comunidad a partir de lo aprendido.',
+      decidir: e.decidir,
     },
   }
 }
@@ -272,6 +348,7 @@ export function filaSecundaria(area, m, tiempo = '') {
 export function filaPrimaria(mif, tiempo = '') {
   const unidades = mif.unidades
   const tema = enMinuscula(mif.titulo)
+  const e = etapaHum(mif.etapa)
   return {
     pos: mif.n,
     rotulo: `MÓDULO INTEGRADO FUNDAMENTAL ${mif.n}`,
@@ -282,13 +359,13 @@ export function filaPrimaria(mif, tiempo = '') {
     tiempo,
     unidades,
     contenidos: Object.entries(mif.contenidos).map(([area, lista]) => ({ area, lista })),
-    objetivo: `Fortalecemos los valores de respeto, reciprocidad y complementariedad, a partir de ${tema}, desarrollando la lectura, la escritura, el cálculo y la comprensión de la naturaleza y la sociedad, para mejorar la vida de la familia y la comunidad.`,
+    objetivo: `${e.apertura}, comprendiendo ${resumen(unidades)} desde el tema generador «${titulo(mif.titulo)}», ${MEDIANTE_INTEGRADO}, ${e.fin}.`,
     producto: `Producto integrado del módulo «${titulo(mif.titulo)}»: textos, cálculos y registros de las cuatro áreas, socializados en la comunidad.`,
     criterios: {
-      ser: 'Muestra respeto, reciprocidad y responsabilidad en el trabajo comunitario.',
+      ser: e.ser,
       saber: `Explica ${resumen(unidades)}.`,
       hacer: `Lee, escribe y calcula en situaciones reales relacionadas con ${tema}.`,
-      decidir: 'Asume compromisos para mejorar la vida de su familia y su comunidad.',
+      decidir: e.decidir,
     },
   }
 }
@@ -329,7 +406,7 @@ export function filasHumanistica({ etapa, semestreEtapa = 1, par = PARES_DE_AREA
     // Cada área llena su semestre con dos módulos: si el PDF trae uno solo, el
     // otro es el emergente.
     const lista = propios.length >= 2 ? propios.slice(0, 2) : [...propios, mods.at(-1)]
-    return lista.map((m) => filaSecundaria(area, m))
+    return lista.map((m) => filaSecundaria(area, m, '', etapa))
   })
 }
 

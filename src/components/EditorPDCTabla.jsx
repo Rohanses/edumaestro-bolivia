@@ -28,7 +28,7 @@ import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import GuiaObjetivoHolistico from './GuiaObjetivoHolistico.jsx'
 import { holisticoParaTemas } from '../lib/objetivoHolistico.js'
 import { esCeaTecnica, nombreDelNumero, rotuloPeriodo } from '../lib/ceaSemestral.js'
-import { esCeaHumanistica } from '../lib/ceaHumanistica.js'
+import { esCeaHumanistica, holisticoBaseHumanistica } from '../lib/ceaHumanistica.js'
 import Modal from './ui/Modal.jsx'
 import Badge from './ui/Badge.jsx'
 import Icono from './ui/Icono.jsx'
@@ -95,6 +95,12 @@ export default function EditorPDCTabla({
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
   // CEA por módulos: «Módulo II · 1.er semestre», no «PDC N° 2 · 1° trimestre».
   const nivelPorModulo = esCeaTecnica(datos) || esCeaHumanistica(datos)
+  // En la humanística del CEA el objetivo parte del de la ETAPA (Planes y
+  // Programas EPJA); el del catálogo era el mismo genérico para los cinco años.
+  const baseDelHolistico = (sugerida, area) =>
+    esCeaHumanistica(datos)
+      ? holisticoBaseHumanistica(datos.grado, area)
+      : sugerida.objetivoHolistico || OBJETIVOS_HOLISTICOS[datos.nivel] || ''
   const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'
   const areaActual = pdc.areas[areaActiva]
   const contexto = {
@@ -295,7 +301,7 @@ export default function EditorPDCTabla({
       // El holístico se especializa nombrando SOLO los temas del plan: recorta la
       // enumeración trimestral del catálogo a los temas elegidos (fallback: anexa).
       const titulosTemas = temas.map((t) => t.titulo).filter(Boolean)
-      const baseHolistico = sugerida.objetivoHolistico || OBJETIVOS_HOLISTICOS[datos.nivel] || ''
+      const baseHolistico = baseDelHolistico(sugerida, area.area)
       const nuevoArea = {
         ...area,
         temas,
@@ -361,8 +367,7 @@ export default function EditorPDCTabla({
             if (!sugerida) return a
             conPlan++
             const titulos = a.temas.map((t) => t.titulo).filter(Boolean)
-            const baseHolistico =
-              sugerida.objetivoHolistico || OBJETIVOS_HOLISTICOS[datos.nivel] || ''
+            const baseHolistico = baseDelHolistico(sugerida, a.area)
             return {
               ...a,
               objetivo: a.objetivo ?? sugerida.objetivo,

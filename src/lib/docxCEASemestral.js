@@ -127,6 +127,18 @@ function marco(d) {
   return tabla([
     new TableRow({ children: [encabezado('OBJETIVO DEL POA DEL CENTRO', ANCHO_TABLA, 2)] }),
     new TableRow({ children: [valor(d.objetivoPOA || '', ANCHO_TABLA, 2)] }),
+    // En la humanística, el objetivo de la etapa de los Planes y Programas: los
+    // de cada módulo se desprenden de él.
+    ...(d.objetivoEtapa
+      ? [
+          new TableRow({
+            children: [
+              rotulo('Objetivo holístico de la etapa', 3600),
+              valor(d.objetivoEtapa, ANCHO_TABLA - 3600),
+            ],
+          }),
+        ]
+      : []),
     new TableRow({
       children: [
         rotulo('Tema generador del semestre', 3600),

@@ -15,6 +15,7 @@ import {
   PARES_DE_AREAS,
   esPrimariaEpja,
   filasHumanistica,
+  objetivoDeEtapa,
   planHumanistica,
 } from '../lib/ceaHumanistica.js'
 import { fetchContenidos } from '../lib/catalogoQueries.js'
@@ -217,6 +218,7 @@ export default function NuevoPlanSemestralCEA() {
     orientacion,
     semestreTexto: textoSemestre(datos.semestre, datos.gestion),
     areaTexto: areasDelPlan,
+    objetivoEtapa: esHum ? objetivoDeEtapa(datos.etapa) : '',
     modulos,
   })
   const payload = () => ({
@@ -588,6 +590,12 @@ export default function NuevoPlanSemestralCEA() {
               placeholder="La problemática o potencialidad del contexto que articula los módulos"
               className={areaTexto}
             />
+            {esHum && (
+              <p className="text-xs text-slate-600">
+                <strong>Objetivo holístico de la etapa</strong> (Planes y Programas EPJA, va en el
+                documento): {objetivoDeEtapa(datos.etapa)}
+              </p>
+            )}
           </Card>
           {modulos.map((m, i) => (
             <Card key={`${m.area ?? ''}${m.pos}`} className="space-y-2 p-4">
