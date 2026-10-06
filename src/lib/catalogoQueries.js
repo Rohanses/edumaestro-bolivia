@@ -3,6 +3,7 @@ import { repartirSemanas, construirSemanas } from './planificadorTemas.js'
 import { elegirMomento, indexar, momentoNeutro } from './momentosPorTema.js'
 import { elegirHermano } from './temaHermano.js'
 import { primeroLaInicial } from './secuenciaContinuacion.js'
+import { esDeDosSemanas } from './temasSugeridos.js'
 
 /**
  * Queries al catálogo SEP en Supabase.
@@ -686,7 +687,17 @@ export async function autoCompletarPorTemas({ nivel, area, grado, trimestre }, t
   //
   // Ahora se rellena lo que falte para llegar a las 4 semanas, repartido entre
   // los temas que se quedaron cortos respecto a su cupo original.
-  const faltan = counts.map((c, i) => Math.max(0, c - planTemas[i].secuencias.length))
+  //
+  // Salvo en las áreas de dos semanas por secuencia (Artes, Música, Técnica y
+  // Valores de Primaria): ahí un tema con su inicial y su continuación llena las
+  // cuatro semanas, y `construirSemanas` las desarrolla en espiral. Rellenar con
+  // neutros les quitaba la mitad del PDC.
+  const dosSemanas = esDeDosSemanas(area, nivel)
+  const faltan = counts.map((c, i) =>
+    dosSemanas && planTemas[i].secuencias.length > 0
+      ? 0
+      : Math.max(0, c - planTemas[i].secuencias.length),
+  )
   if (faltan.some((f) => f > 0)) {
     const sinteticas = await secuenciasSinteticasSinCatalogo(ctx, faltan, lista)
     if (sinteticas) {
