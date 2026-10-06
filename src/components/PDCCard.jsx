@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
+import { nombreDelNumero, rotuloPeriodo } from '../lib/ceaSemestral.js'
 import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
 import Button from './ui/Button.jsx'
@@ -46,7 +47,7 @@ export default function PDCCard({ pdc, onDownload }) {
         <div className="min-w-0">
           <h3 className="font-semibold text-slate-900 truncate">{pdc.area}</h3>
           <p className="text-sm text-slate-500">
-            {pdc.grado} · {pdc.trimestre}° trimestre · PDC {pdc.num_pdc}
+            {pdc.grado} · {rotuloPeriodo(pdc)} · {nombreDelNumero(pdc)}
           </p>
         </div>
         <Badge variant={COLOR_NIVEL[pdc.nivel] ?? 'gray'}>{pdc.nivel}</Badge>

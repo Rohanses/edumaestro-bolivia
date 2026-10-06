@@ -10,9 +10,20 @@ import {
   SEMESTRES_GESTION,
   esCeaTecnica,
   modulosDeEtapa,
+  nombreDelNumero,
   romanoDelModulo,
+  rotuloPeriodo,
   textoSemestre,
 } from '../lib/ceaSemestral.js'
+import {
+  esCeaHumanistica,
+  esPrimariaEpja,
+  moduloHumanistica,
+  modulosHumanistica,
+  parDeArea,
+  rotuloDocumento,
+  semestreDelMif,
+} from '../lib/ceaHumanistica.js'
 import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
 import {
   formatoValido,
@@ -21,7 +32,7 @@ import {
   puedeElegirOrientacion,
 } from '../constants/formatosPDC.js'
 import { formatoParaGuardar } from '../lib/formatoGuardado.js'
-import { admiteSiguiente, borradorSiguiente, numeroSiguiente } from '../lib/siguientePDC.js'
+import { admiteSiguiente, borradorSiguiente, periodoSiguiente } from '../lib/siguientePDC.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
@@ -374,7 +385,11 @@ export default function NuevoPDC() {
   // Estado derivado ajustado durante el render (no en un efecto): converge
   // porque tras el setDatos, num_pdc === valido y la condición deja de cumplirse.
   if (!numPdcTocado && !borradorRestaurado && !idGuardado && paso === 1) {
-    const numeros = esCeaTecnica(datos) ? NUMEROS_MODULO : NUMEROS_PDC
+    const numeros = esCeaTecnica(datos)
+      ? NUMEROS_MODULO
+      : esCeaHumanistica(datos)
+        ? modulosHumanistica(datos.areas_iniciales[0], datos.grado).map((m) => m.num)
+        : NUMEROS_PDC
     const usados = pdcsDelContexto
       .map((p) => Number(p.num_pdc))
       .filter((n) => Number.isFinite(n) && n !== NUM_PLAN_SEMESTRAL)
@@ -417,13 +432,25 @@ export default function NuevoPDC() {
         }),
       ),
   )
+  // La humanística (06-10-2026): sus módulos vienen de los Planes y Programas
+  // (lib/ceaHumanisticaDatos.js), no hay que pedirlos a la base.
+  const ceaHumanistica = esCeaHumanistica(datos)
+  const ceaPorModulo = ceaTecnica || ceaHumanistica
+  const modulosHum = ceaHumanistica ? modulosHumanistica(carreraCEA, datos.grado) : []
   const irAlPlanSemestral = () => {
     try {
       localStorage.setItem(
         'edumaestro:borrador-cea-semestral',
         JSON.stringify({
           datos: {
-            carrera: carreraCEA,
+            ...(ceaHumanistica
+              ? {
+                  formacion: 'humanistica',
+                  carrera: '',
+                  par: parDeArea(carreraCEA)?.id,
+                  semestreEtapa: esPrimariaEpja(datos.grado) ? semestreDelMif(datos.num_pdc) : 1,
+                }
+              : { formacion: 'tecnica', carrera: carreraCEA }),
             etapa: datos.grado,
             semestre: Number(datos.trimestre) === 2 ? 2 : 1,
             distrito: datos.distrito,
@@ -717,10 +744,18 @@ export default function NuevoPDC() {
       // Lo que escriba el maestro manda siempre.
       productoModulo: datos.producto_modulo || produccionDelPlan(areasFormato),
       tiempoModulo: datos.tiempo_modulo || mesDe(datos.fecha_inicio),
-      semestreTexto: datos.semestre || (esCeaTecnica(datos) ? textoSemestre(datos.trimestre) : ''),
+      semestreTexto:
+        datos.semestre ||
+        (esCeaTecnica(datos) || esCeaHumanistica(datos) ? textoSemestre(datos.trimestre) : ''),
       moduloTexto:
         datos.modulo_numero ||
-        (esCeaTecnica(datos) ? `MÓDULO ${romanoDelModulo(datos.grado, datos.num_pdc)}` : ''),
+        (esCeaTecnica(datos)
+          ? `MÓDULO ${romanoDelModulo(datos.grado, datos.num_pdc)}`
+          : esCeaHumanistica(datos)
+            ? rotuloDocumento(
+                moduloHumanistica(datos.areas_iniciales[0], datos.grado, datos.num_pdc),
+              )
+            : ''),
       // Carga horaria REAL: la de las áreas del plan, no la global del
       // formulario. Con varias áreas de distinta carga se listan todas.
       carga_horaria_texto:
@@ -1041,7 +1076,7 @@ export default function NuevoPDC() {
 
   // El PDC que sigue a este, sin salir del editor: los mismos datos, áreas,
   // adaptaciones, formato y hoja; los temas y las semanas empiezan de cero.
-  const numSiguiente = admiteSiguiente(datos) ? numeroSiguiente(datos) : null
+  const numSiguiente = admiteSiguiente(datos) ? periodoSiguiente(datos) : null
   const irAlSiguiente = () => {
     const siguiente = borradorSiguiente({
       ...datos,
@@ -1179,7 +1214,8 @@ export default function NuevoPDC() {
           {siguienteDe && (
             <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
               <p className="text-sm font-semibold text-slate-900">
-                PDC N° {datos.num_pdc} · {datos.trimestre}° trimestre
+                {ceaPorModulo ? nombreDelNumero(datos) : `PDC N° ${datos.num_pdc}`} ·{' '}
+                {rotuloPeriodo(datos)}
               </p>
               <p className="mt-0.5 text-xs text-slate-600">
                 Copiamos tus datos, {datos.areas_iniciales.length === 1 ? 'tu área' : 'tus áreas'},
@@ -1396,20 +1432,28 @@ export default function NuevoPDC() {
               </div>
             ) : null}
 
-            {ceaTecnica ? (
+            {ceaPorModulo ? (
               <div className="space-y-4">
                 <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
                   <p className="text-sm font-medium text-slate-800">¿Qué vas a planificar?</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <span className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white">
-                      Un módulo (≈ 1 mes)
+                      {ceaTecnica
+                        ? 'Un módulo (≈ 1 mes)'
+                        : esPrimariaEpja(datos.grado)
+                          ? 'Un módulo integrado'
+                          : 'Un módulo (≈ 2 meses y medio)'}
                     </span>
                     <button
                       type="button"
                       onClick={irAlPlanSemestral}
                       className="rounded-lg border border-primary/50 bg-card px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
                     >
-                      El semestre completo (5 módulos) →
+                      {ceaTecnica
+                        ? 'El semestre completo (5 módulos) →'
+                        : esPrimariaEpja(datos.grado)
+                          ? 'El semestre completo (los módulos integrados) →'
+                          : 'El semestre completo (las dos áreas) →'}
                     </button>
                   </div>
                 </div>
@@ -1426,7 +1470,60 @@ export default function NuevoPDC() {
                 </div>
                 <div>
                   <p className="mb-2 text-sm font-medium text-slate-700">Módulo</p>
-                  {cargandoModulos ? (
+                  {ceaHumanistica ? (
+                    carreraCEA ? (
+                      <div className="flex flex-col gap-1.5">
+                        {modulosHum.map((m) => {
+                          const sel = Number(datos.num_pdc) === m.num
+                          return (
+                            <button
+                              key={m.num}
+                              type="button"
+                              aria-pressed={sel}
+                              onClick={() => {
+                                setNumPdcTocado(true)
+                                // En primaria el MIF dice en qué semestre va: el 4
+                                // es del segundo. Si no, se queda el elegido.
+                                const t =
+                                  m.tipo === 'integrado' ? semestreDelMif(m.num) : datos.trimestre
+                                setDatos({
+                                  ...datos,
+                                  num_pdc: m.num,
+                                  trimestre: t,
+                                  semestre: textoSemestre(t),
+                                  modulo_numero: rotuloDocumento(m),
+                                })
+                              }}
+                              className={`rounded-xl border-2 p-2.5 text-left text-sm ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
+                            >
+                              <strong>{m.rotulo}</strong>
+                              {m.titulo ? ` · ${m.titulo}` : ' · lo define el centro'}
+                              {m.tipo === 'integrado' && (
+                                <span className="block text-xs text-slate-500">
+                                  {m.horas} h · {m.semestreEtapa}.º semestre de la etapa ·{' '}
+                                  {m.temas.length} contenidos de {carreraCEA}
+                                </span>
+                              )}
+                              {m.tipo === 'regular' && (
+                                <span className="block text-xs text-slate-500">
+                                  100 períodos · {m.temas.length} unidades temáticas
+                                </span>
+                              )}
+                            </button>
+                          )
+                        })}
+                        {!esPrimariaEpja(datos.grado) && parDeArea(carreraCEA) && (
+                          <p className="text-xs text-slate-500">
+                            Los dos módulos de {carreraCEA} van en el mismo semestre, junto con{' '}
+                            {parDeArea(carreraCEA).areas.find((a) => a !== carreraCEA)}; el otro par
+                            de áreas va en el otro semestre (RM 0001/2026 Alternativa, art. 45).
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-500">Elige tu área para ver sus módulos.</p>
+                    )
+                  ) : cargandoModulos ? (
                     <p className="text-xs text-slate-500">Trayendo los módulos de la carrera…</p>
                   ) : modulosCEA?.length ? (
                     <div className="flex flex-col gap-1.5">
@@ -1470,7 +1567,7 @@ export default function NuevoPDC() {
               </div>
             )}
 
-            {!ceaTecnica && (
+            {!ceaPorModulo && (
               <div>
                 <p className="text-sm font-medium text-slate-700 mb-2">N° de PDC</p>
                 <Pills
@@ -1722,9 +1819,11 @@ export default function NuevoPDC() {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
                 <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
                 <Button size="sm" onClick={irAlSiguiente}>
-                  Crear el PDC N° {numSiguiente.num_pdc}
+                  {ceaPorModulo
+                    ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
+                    : `Crear el PDC N° ${numSiguiente.num_pdc}`}
                   {numSiguiente.trimestre !== Number(datos.trimestre)
-                    ? ` del ${numSiguiente.trimestre}° trimestre`
+                    ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
                     : ''}{' '}
                   →
                 </Button>

@@ -113,6 +113,25 @@ export const ENCABEZADOS_NIVEL = {
   CEA: 'PLANIFICACIÓN MODULAR · EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA',
 }
 
+/**
+ * La formación del CEA según la etapa: hasta el 06-10-2026 todo documento de
+ * CEA decía «Educación Técnica Tecnológica Productiva», también el del
+ * facilitador de Matemática de Aprendizajes Aplicados.
+ */
+export function formacionCEA(grado) {
+  if (ETAPAS_CEA_HUMANISTICA.slice(0, 2).includes(grado))
+    return 'EDUCACIÓN PRIMARIA DE PERSONAS JÓVENES Y ADULTAS'
+  if (ETAPAS_CEA_HUMANISTICA.includes(grado))
+    return 'EDUCACIÓN SECUNDARIA DE PERSONAS JÓVENES Y ADULTAS'
+  return 'EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA'
+}
+
+/** El encabezado del documento; en CEA depende de la etapa (técnica o humanística). */
+export function encabezadoDeNivel(nivel, grado) {
+  if (nivel === 'CEA') return `PLANIFICACIÓN MODULAR · ${formacionCEA(grado)}`
+  return ENCABEZADOS_NIVEL[nivel] || ''
+}
+
 export const AREAS_POR_NIVEL = {
   Inicial: [
     'Cosmos y Pensamiento',

@@ -12,9 +12,10 @@ import {
   WidthType,
 } from 'docx'
 import { conEscala, esc, orientacionValidaDocx, propiedadesPagina } from './orientacionDocx.js'
+import { formacionCEA } from '../constants/sep.js'
 
 /**
- * El PLAN CURRICULAR SEMESTRAL del CEA técnico (06-10-2026; ver
+ * El PLAN CURRICULAR SEMESTRAL del CEA, técnico y humanístico (06-10-2026; ver
  * docs/CEA-PLAN-SEMESTRAL.md): los cinco módulos del semestre en una tabla, cada
  * uno con sus unidades temáticas, su objetivo holístico, su producto, sus
  * criterios en las CUATRO dimensiones —en EPJA DECIDIR lleva criterio propio— y
@@ -70,6 +71,15 @@ const tabla = (filas) =>
     rows: filas,
   })
 
+const humanistica = (d) => d?.formacion === 'humanistica'
+
+function cargaHoraria(d) {
+  const n = d.modulos?.length ?? 5
+  if (!humanistica(d)) return `${n * 100} horas (${n} módulos de 100 h)`
+  const total = (d.modulos ?? []).reduce((a, m) => a + (Number(m.horas) || 0), 0)
+  return `${total} horas (${n} módulos)`
+}
+
 function datosReferenciales(d) {
   const A = [2600, 5099, 2600, 5099]
   const fila = (a, b, c, e) =>
@@ -78,14 +88,39 @@ function datosReferenciales(d) {
     new TableRow({ children: [encabezado('DATOS REFERENCIALES', ANCHO_TABLA, 4)] }),
     fila('Dirección Distrital', d.distrito, 'C.E.A.', d.unidad_educativa),
     fila('Facilitador/a', d.maestro, 'Director/a', d.director),
-    fila('Carrera', d.carrera, 'Nivel', d.etapa),
-    fila(
-      'Semestre y Gestión',
-      d.semestreTexto,
-      'Carga horaria',
-      `${(d.modulos?.length ?? 5) * 100} horas (${d.modulos?.length ?? 5} módulos de 100 h)`,
-    ),
+    humanistica(d)
+      ? fila('Áreas', d.areaTexto, 'Etapa', d.etapa)
+      : fila('Carrera', d.carrera, 'Nivel', d.etapa),
+    fila('Semestre y Gestión', d.semestreTexto, 'Carga horaria', cargaHoraria(d)),
   ])
+}
+
+/** Primera columna: «MÓDULO VII» en técnica; el rótulo propio en humanística. */
+function celdaDelModulo(m) {
+  const emergente = m.tipo === 'emergente'
+  const titulo = m.tipo === 'integrado' ? `«${m.titulo}»` : m.titulo
+  return [
+    parrafo(m.rotulo ?? `MÓDULO ${m.romano}`, { bold: true }),
+    ...parrafos(titulo || (emergente ? 'Emergente' : '')),
+    ...(m.rotulo && m.horas ? [parrafo(`(${m.horas} h)`, { size: 16 })] : []),
+    ...(emergente ? [parrafo('(según región y contexto)', { italics: true, size: 16 })] : []),
+  ]
+}
+
+/** Las unidades y, en los módulos integrados, los contenidos de cada área. */
+function celdaDeUnidades(m) {
+  const hijos = (m.unidades ?? []).filter(Boolean).map((u, i) => parrafo(`${i + 1}. ${u}`))
+  const contenidos = (m.contenidos ?? []).filter((c) => c.lista?.length)
+  if (contenidos.length) {
+    hijos.push(parrafo(''), parrafo('Contenidos por área:', { bold: true }))
+    for (const c of contenidos)
+      hijos.push(
+        new Paragraph({
+          children: [run(`${c.area}: `, { bold: true }), run(c.lista.filter(Boolean).join('; '))],
+        }),
+      )
+  }
+  return hijos.length ? hijos : [parrafo('')]
 }
 
 function marco(d) {
@@ -120,21 +155,8 @@ function tablaModulos(d) {
     filas.push(
       new TableRow({
         children: [
-          celda({
-            children: [
-              parrafo(`MÓDULO ${m.romano}`, { bold: true }),
-              ...parrafos(m.titulo || (m.tipo === 'emergente' ? 'Emergente' : '')),
-              ...(m.tipo === 'emergente'
-                ? [parrafo('(según región y contexto)', { italics: true, size: 16 })]
-                : []),
-            ],
-            width: COLS[0],
-            fill: AZUL_CLARO,
-          }),
-          celda({
-            children: (m.unidades ?? []).map((u, i) => parrafo(`${i + 1}. ${u}`)),
-            width: COLS[1],
-          }),
+          celda({ children: celdaDelModulo(m), width: COLS[0], fill: AZUL_CLARO }),
+          celda({ children: celdaDeUnidades(m), width: COLS[1] }),
           celda({ children: parrafos(m.objetivo), width: COLS[2] }),
           celda({ children: parrafos(m.producto), width: COLS[3] }),
           celda({
@@ -181,11 +203,16 @@ async function armar(d, orientacion) {
             size: 26,
             align: AlignmentType.CENTER,
           }),
-          parrafo('EDUCACIÓN TÉCNICA TECNOLÓGICA Y PRODUCTIVA DE PERSONAS JÓVENES Y ADULTAS', {
-            bold: true,
-            size: 18,
-            align: AlignmentType.CENTER,
-          }),
+          parrafo(
+            humanistica(d)
+              ? formacionCEA(d.etapa)
+              : 'EDUCACIÓN TÉCNICA TECNOLÓGICA Y PRODUCTIVA DE PERSONAS JÓVENES Y ADULTAS',
+            {
+              bold: true,
+              size: 18,
+              align: AlignmentType.CENTER,
+            },
+          ),
           separador(),
           datosReferenciales(d),
           separador(),
@@ -206,7 +233,7 @@ async function armar(d, orientacion) {
   })
   const blob = await Packer.toBlob(doc)
   const ue = limpiar(d.unidad_educativa)
-  const nombre = `Plan_semestral_CEA_${limpiar(d.carrera)}_${limpiar(d.etapa)}_S${d.semestre ?? 1}${ue ? `_${ue}` : ''}.docx`
+  const nombre = `Plan_semestral_CEA_${limpiar(humanistica(d) ? d.areaTexto : d.carrera)}_${limpiar(d.etapa)}_S${d.semestre ?? 1}${ue ? `_${ue}` : ''}.docx`
   return { blob, nombre }
 }
 

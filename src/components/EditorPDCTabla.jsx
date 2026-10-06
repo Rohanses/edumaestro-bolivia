@@ -27,6 +27,8 @@ import { cuantosDelPlan, recordarCuantos } from '../lib/temasPorPdc.js'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import GuiaObjetivoHolistico from './GuiaObjetivoHolistico.jsx'
 import { holisticoParaTemas } from '../lib/objetivoHolistico.js'
+import { esCeaTecnica, nombreDelNumero, rotuloPeriodo } from '../lib/ceaSemestral.js'
+import { esCeaHumanistica } from '../lib/ceaHumanistica.js'
 import Modal from './ui/Modal.jsx'
 import Badge from './ui/Badge.jsx'
 import Icono from './ui/Icono.jsx'
@@ -91,6 +93,8 @@ export default function EditorPDCTabla({
   const [armadoTerminado, setArmadoTerminado] = useState(false)
 
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
+  // CEA por módulos: «Módulo II · 1.er semestre», no «PDC N° 2 · 1° trimestre».
+  const nivelPorModulo = esCeaTecnica(datos) || esCeaHumanistica(datos)
   const nombreSingular = NOMBRE_AREA_POR_NIVEL[datos.nivel] ?? 'Área'
   const areaActual = pdc.areas[areaActiva]
   const contexto = {
@@ -451,7 +455,7 @@ export default function EditorPDCTabla({
         <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div className="min-w-0">
             <p className="text-xs uppercase tracking-wide font-semibold opacity-80">
-              PDC N° {datos.num_pdc}
+              {nivelPorModulo ? nombreDelNumero(datos) : `PDC N° ${datos.num_pdc}`}
             </p>
             <h2 className="text-lg font-semibold leading-tight">
               {esMultiarea
@@ -459,7 +463,7 @@ export default function EditorPDCTabla({
                 : areaActual?.area || 'Sin área'}
             </h2>
             <p className="text-sm opacity-90">
-              {datos.nivel} · {datos.grado} · {datos.trimestre}° trimestre
+              {datos.nivel} · {datos.grado} · {rotuloPeriodo(datos)}
             </p>
           </div>
           <Badge variant="amber" className="shrink-0">

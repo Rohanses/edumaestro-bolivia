@@ -5,7 +5,18 @@ import { useRecarga } from '../hooks/recargaContext.js'
 import { usePDC } from '../hooks/usePDC.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { useToast } from '../components/ui/Toast.jsx'
-import { AREAS_CEA_HUMANISTICA, AREAS_POR_NIVEL, ETAPAS_CEA_TECNICA } from '../constants/sep.js'
+import {
+  AREAS_CEA_HUMANISTICA,
+  AREAS_POR_NIVEL,
+  ETAPAS_CEA_HUMANISTICA,
+  ETAPAS_CEA_TECNICA,
+} from '../constants/sep.js'
+import {
+  PARES_DE_AREAS,
+  esPrimariaEpja,
+  filasHumanistica,
+  planHumanistica,
+} from '../lib/ceaHumanistica.js'
 import { fetchContenidos } from '../lib/catalogoQueries.js'
 import {
   NUM_PLAN_SEMESTRAL,
@@ -33,10 +44,31 @@ import VistaPreviaDocx from '../components/VistaPreviaDocx.jsx'
 export const BORRADOR_CEA_SEMESTRAL = 'edumaestro:borrador-cea-semestral'
 const ahora = () => Date.now()
 
+// «Matemática: Ángulos; Perímetros» por línea → [{ area, lista }]. Mientras se
+// escribe, una línea a medias sigue siendo de su área: no se pierde nada.
+const leerContenidos = (texto) =>
+  texto.split('\n').map((l) => {
+    const i = l.indexOf(':')
+    return i < 0
+      ? { area: l, lista: null }
+      : {
+          area: l.slice(0, i).trim(),
+          lista: l
+            .slice(i + 1)
+            .split(';')
+            .map((x) => x.trimStart()),
+        }
+  })
+
 const CARRERAS = (AREAS_POR_NIVEL.CEA ?? []).filter((a) => !AREAS_CEA_HUMANISTICA.includes(a))
 
 const DATOS_INICIALES = {
   nivel: 'CEA',
+  // 'tecnica' o 'humanistica' (06-10-2026). Lo que no la trae es técnico: así
+  // nacieron los planes semestrales.
+  formacion: 'tecnica',
+  par: PARES_DE_AREAS[0].id,
+  semestreEtapa: 1,
   carrera: '',
   etapa: ETAPAS_CEA_TECNICA[0],
   semestre: 1,
@@ -114,8 +146,22 @@ export default function NuevoPlanSemestralCEA() {
     return () => clearTimeout(t)
   }, [datos, modulos, borradorId, pdcGuardadoId, orientacion])
 
+  const esHum = datos.formacion === 'humanistica'
+  const esPrimaria = esHum && esPrimariaEpja(datos.etapa)
+  const par = PARES_DE_AREAS.find((p) => p.id === datos.par) ?? PARES_DE_AREAS[0]
+  const areasDelPlan = esPrimaria ? 'Las cuatro áreas, integradas' : par.areas.join(' y ')
+  // La humanística no se pide a la base: sus módulos son los de los Planes y
+  // Programas (lib/ceaHumanisticaDatos.js).
+  const filasHum = esHum ? filasHumanistica(datos) : []
+  const cambiarFormacion = (f) =>
+    set({
+      formacion: f,
+      etapa: f === 'humanistica' ? ETAPAS_CEA_HUMANISTICA[2] : ETAPAS_CEA_TECNICA[0],
+    })
+
   // Los módulos de la carrera en la etapa: todos los «trimestres» del catálogo.
-  const clave = paso === 1 && datos.carrera ? `cea-sem:${datos.carrera}|${datos.etapa}` : null
+  const clave =
+    paso === 1 && !esHum && datos.carrera ? `cea-sem:${datos.carrera}|${datos.etapa}` : null
   const { data: delCatalogo, loading: cargando } = useCarga(clave, async () =>
     modulosDeEtapa(
       await fetchContenidos({
@@ -127,7 +173,32 @@ export default function NuevoPlanSemestralCEA() {
     ),
   )
 
+  // Qué plan es: si el facilitador vuelve al paso 1 y arma OTRO (otra etapa,
+  // otro semestre, otras áreas), lo ya guardado no es éste. Antes la segunda
+  // descarga pisaba la primera en «Mis PDC».
+  const identidad = JSON.stringify([
+    datos.formacion,
+    datos.carrera,
+    datos.etapa,
+    Number(datos.semestre),
+    datos.par,
+    Number(datos.semestreEtapa),
+  ])
+  const [guardadoDe, setGuardadoDe] = useState(inicial?.guardadoDe ?? identidad)
+
   const armar = () => {
+    if (identidad !== guardadoDe) {
+      setPdcGuardadoId(null)
+      setBorradorId(null)
+      setGuardadoDe(identidad)
+    }
+    if (esHum) {
+      setError('')
+      setModulos(planHumanistica(datos))
+      setPaso(2)
+      track('cea_semestral_armado', { formacion: 'humanistica', etapa: datos.etapa })
+      return
+    }
     if (!datos.carrera) return setError('Elige la carrera.')
     if (!delCatalogo?.length)
       return setError('El catálogo todavía no tiene los módulos de esta carrera y nivel.')
@@ -145,16 +216,18 @@ export default function NuevoPlanSemestralCEA() {
     ...datos,
     orientacion,
     semestreTexto: textoSemestre(datos.semestre, datos.gestion),
+    areaTexto: areasDelPlan,
     modulos,
   })
   const payload = () => ({
     user_id: user.id,
     nivel: 'CEA',
-    area: datos.carrera,
+    area: esHum ? areasDelPlan : datos.carrera,
     grado: datos.etapa,
     trimestre: Number(datos.semestre),
     num_pdc: NUM_PLAN_SEMESTRAL,
-    periodos_semana: 25,
+    // Art. 31: cinco períodos diarios en técnica y cuatro en humanística.
+    periodos_semana: esHum ? 20 : 25,
     distrito: datos.distrito,
     unidad_educativa: datos.unidad_educativa,
     director: datos.director,
@@ -197,7 +270,7 @@ export default function NuevoPlanSemestralCEA() {
               trimestre: datos.semestre,
               num_pdc: NUM_PLAN_SEMESTRAL,
             },
-            pdc: { areas: modulos.map(() => ({ area: datos.carrera })) },
+            pdc: { areas: modulos.map(() => ({ area: esHum ? areasDelPlan : datos.carrera })) },
             modulos,
             orientacion,
           },
@@ -253,10 +326,12 @@ export default function NuevoPlanSemestralCEA() {
     <div className="mx-auto max-w-5xl space-y-4 p-4 pb-24">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-slate-900">Plan semestral · CEA técnico</h1>
+          <h1 className="text-xl font-semibold text-slate-900">
+            Plan semestral · CEA {esHum ? 'humanístico' : 'técnico'}
+          </h1>
           <p className="text-xs text-slate-500">
-            Los 5 módulos del semestre en un documento. El plan de cada módulo, semana por semana,
-            se hace en{' '}
+            Los módulos del semestre en un documento. El plan de cada módulo, semana por semana, se
+            hace en{' '}
             <Link to="/nuevo-pdc" className="inline-block py-1 text-primary underline">
               Nuevo PDC
             </Link>
@@ -276,20 +351,100 @@ export default function NuevoPlanSemestralCEA() {
 
       {paso === 1 ? (
         <Card className="space-y-4 p-5">
-          <Select
-            id={`${idBase}-carrera`}
-            label="Carrera"
-            value={datos.carrera}
-            onChange={(e) => set({ carrera: e.target.value })}
-          >
-            <option value="">Elige tu carrera…</option>
-            {CARRERAS.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </Select>
           <div>
+            <p className="mb-1.5 text-sm font-medium text-slate-700">Formación</p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                ['tecnica', 'Técnica tecnológica productiva'],
+                ['humanistica', 'Humanística (primaria y secundaria)'],
+              ].map(([f, texto]) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={datos.formacion === f}
+                  onClick={() => cambiarFormacion(f)}
+                  className={`rounded-full border px-3 py-2 text-sm font-medium ${datos.formacion === f ? 'border-primary bg-primary text-white' : 'border-border bg-card text-slate-700'}`}
+                >
+                  {texto}
+                </button>
+              ))}
+            </div>
+          </div>
+          {esHum ? (
+            <div className="space-y-3">
+              <div>
+                <p className="mb-1.5 text-sm font-medium text-slate-700">Etapa</p>
+                <div className="flex flex-wrap gap-2">
+                  {ETAPAS_CEA_HUMANISTICA.map((e) => (
+                    <button
+                      key={e}
+                      type="button"
+                      aria-pressed={datos.etapa === e}
+                      onClick={() => set({ etapa: e })}
+                      className={`rounded-full border px-3 py-2 text-sm font-medium ${datos.etapa === e ? 'border-primary bg-primary text-white' : 'border-border bg-card text-slate-700'}`}
+                    >
+                      {e}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {esPrimaria ? (
+                <div>
+                  <p className="mb-1.5 text-sm font-medium text-slate-700">Semestre de la etapa</p>
+                  <div className="flex flex-wrap gap-2">
+                    {[1, 2].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        aria-pressed={Number(datos.semestreEtapa) === s}
+                        onClick={() => set({ semestreEtapa: s })}
+                        className={`rounded-full border px-3 py-2 text-sm font-medium ${Number(datos.semestreEtapa) === s ? 'border-primary bg-primary text-white' : 'border-border bg-card text-slate-700'}`}
+                      >
+                        {s === 1 ? '1.er semestre' : '2.º semestre'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <p className="mb-1.5 text-sm font-medium text-slate-700">Áreas del semestre</p>
+                  <div className="flex flex-wrap gap-2">
+                    {PARES_DE_AREAS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-pressed={datos.par === p.id}
+                        onClick={() => set({ par: p.id })}
+                        className={`rounded-full border px-3 py-2 text-sm font-medium ${datos.par === p.id ? 'border-primary bg-primary text-white' : 'border-border bg-card text-slate-700'}`}
+                      >
+                        {p.areas.join(' y ')}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Las áreas van de a pares: cada par ocupa un semestre entero, con el Módulo I y
+                    el II de cada área. Cuál va primero lo decide el centro (RM 0001/2026
+                    Alternativa, art. 45).
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Select
+              id={`${idBase}-carrera`}
+              label="Carrera"
+              value={datos.carrera}
+              onChange={(e) => set({ carrera: e.target.value })}
+            >
+              <option value="">Elige tu carrera…</option>
+              {CARRERAS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </Select>
+          )}
+          <div className={esHum ? 'hidden' : ''}>
             <p className="mb-1.5 text-sm font-medium text-slate-700">
               Nivel (semestre de la formación)
             </p>
@@ -332,7 +487,21 @@ export default function NuevoPlanSemestralCEA() {
               onChange={(e) => set({ gestion: e.target.value })}
             />
           </div>
-          {datos.carrera && (
+          {esHum && (
+            <div className="rounded-xl border border-border bg-surface p-3 text-xs text-slate-600">
+              <p className="mb-1 font-semibold text-slate-700">Módulos de este semestre:</p>
+              <ol className="list-inside list-decimal space-y-0.5">
+                {filasHum.map((f) => (
+                  <li key={`${f.area ?? ''}${f.pos}`}>
+                    {f.rotulo}
+                    {f.titulo ? ` · ${f.titulo}` : ' · lo define el centro'}
+                    {f.horas ? ` (${f.horas} h)` : ''}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          {!esHum && datos.carrera && (
             <div className="rounded-xl border border-border bg-surface p-3 text-xs text-slate-600">
               {cargando ? (
                 <span className="flex items-center gap-2">
@@ -397,7 +566,7 @@ export default function NuevoPlanSemestralCEA() {
             </p>
           </div>
           <div className="flex justify-end">
-            <Button onClick={armar} disabled={!delCatalogo?.length}>
+            <Button onClick={armar} disabled={esHum ? !filasHum.length : !delCatalogo?.length}>
               <Icono nombre="rayo" /> Armar el plan del semestre
             </Button>
           </div>
@@ -406,7 +575,8 @@ export default function NuevoPlanSemestralCEA() {
         <>
           <Card className="space-y-2 p-4">
             <p className="text-sm font-semibold text-slate-900">
-              {datos.carrera} · {datos.etapa} · {textoSemestre(datos.semestre, datos.gestion)}
+              {esHum ? areasDelPlan : datos.carrera} · {datos.etapa} ·{' '}
+              {textoSemestre(datos.semestre, datos.gestion)}
             </p>
             <label htmlFor={`${idBase}-tg`} className="block text-xs font-medium text-slate-600">
               Tema generador del semestre
@@ -420,10 +590,11 @@ export default function NuevoPlanSemestralCEA() {
             />
           </Card>
           {modulos.map((m, i) => (
-            <Card key={m.pos} className="space-y-2 p-4">
+            <Card key={`${m.area ?? ''}${m.pos}`} className="space-y-2 p-4">
               <p className="text-sm font-semibold text-slate-900">
-                Módulo {m.romano} · {m.titulo || 'Emergente'}
-                {m.tipo !== 'regular' && (
+                {m.rotulo ?? `Módulo ${m.romano}`} · {m.titulo || 'Emergente'}
+                {m.horas && m.rotulo ? ` (${m.horas} h)` : ''}
+                {['emergente', 'emprendimiento', 'graduacion'].includes(m.tipo) && (
                   <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
                     {m.tipo === 'emergente'
                       ? 'emergente'
@@ -454,6 +625,22 @@ export default function NuevoPlanSemestralCEA() {
                   onChange={(e) => setModulo(i, { tiempo: e.target.value })}
                 />
               </div>
+              {m.contenidos?.length > 0 && (
+                <div>
+                  <label className="text-xs font-medium text-slate-600" htmlFor={`${idBase}-c${i}`}>
+                    Contenidos por área (una línea por área: «Área: contenido; contenido»)
+                  </label>
+                  <textarea
+                    id={`${idBase}-c${i}`}
+                    rows={4}
+                    value={m.contenidos
+                      .map((c) => (c.lista ? `${c.area}: ${c.lista.join('; ')}` : c.area))
+                      .join('\n')}
+                    onChange={(e) => setModulo(i, { contenidos: leerContenidos(e.target.value) })}
+                    className={areaTexto}
+                  />
+                </div>
+              )}
               <label className="text-xs font-medium text-slate-600" htmlFor={`${idBase}-o${i}`}>
                 Objetivo holístico del módulo
               </label>

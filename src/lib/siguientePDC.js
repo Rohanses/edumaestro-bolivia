@@ -6,6 +6,12 @@ import {
   romanoDelModulo,
   textoSemestre,
 } from './ceaSemestral.js'
+import {
+  esCeaHumanistica,
+  moduloHumanistica,
+  moduloSiguienteHumanistica,
+  rotuloDocumento,
+} from './ceaHumanistica.js'
 
 /**
  * «Siguiente PDC»: el PDC que viene después de uno ya hecho.
@@ -94,6 +100,17 @@ export function numeroSiguiente({ trimestre, num_pdc }) {
   return null
 }
 
+/**
+ * Lo que sigue según cómo se planifica: en CEA por módulos (técnica y
+ * humanística), el módulo siguiente; en lo demás, el N° y el trimestre.
+ */
+export const periodoSiguiente = (p) =>
+  esCeaTecnica(p)
+    ? moduloSiguiente(p)
+    : esCeaHumanistica(p)
+      ? moduloSiguienteHumanistica(p)
+      : numeroSiguiente(p)
+
 /** Las áreas de un PDC guardado, en su orden. */
 const areasDe = (p) => {
   const lista = Array.isArray(p.pdc_areas) ? p.pdc_areas.map((a) => a?.area).filter(Boolean) : []
@@ -106,7 +123,7 @@ const areasDe = (p) => {
  */
 export function borradorSiguiente(p) {
   if (!admiteSiguiente(p) || esPlanSemestral(p)) return null
-  const siguiente = esCeaTecnica(p) ? moduloSiguiente(p) : numeroSiguiente(p)
+  const siguiente = periodoSiguiente(p)
   if (!siguiente) return null
   if (p.nivel === 'Multigrado') return siguienteMultigrado(p.pdc_areas.multigrado, siguiente)
   return {
@@ -129,7 +146,14 @@ export function borradorSiguiente(p) {
             semestre: textoSemestre(siguiente.trimestre),
             modulo_numero: `MÓDULO ${romanoDelModulo(p.grado, siguiente.num_pdc)}`,
           }
-        : {}),
+        : esCeaHumanistica(p)
+          ? {
+              semestre: textoSemestre(siguiente.trimestre),
+              modulo_numero: rotuloDocumento(
+                moduloHumanistica(areasDe(p)[0], p.grado, siguiente.num_pdc),
+              ),
+            }
+          : {}),
     },
     // Sin áreas armadas: al entrar al editor se crean con su objetivo por
     // defecto y se pregunta con qué temas armar el plan.
