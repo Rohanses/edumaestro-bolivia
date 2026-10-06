@@ -102,5 +102,41 @@ Fuentes:
 - Datos: 79 de 80 etapas técnicas traen 5 módulos; Gastronomía · Técnico Básico trae 6 (uno sin
   desglose) y `modulosDeEtapa` lo descarta para no numerar un «VI» que es de Auxiliar.
 
-Pendiente: la **humanística** (módulos por área en secundaria, MIF/MIE en primaria), que se
-organiza distinto.
+## 7. Hecho el 06-10-2026 (formación humanística)
+
+**Fuente:** Planes y Programas EPJA 2023, pp. 13-19 (primaria) y 28-40 (secundaria), leídos con
+`pdfplumber` por columna y fila de la tabla (`scripts/cea-humanistica/`). Quedaron versionados en
+`src/lib/ceaHumanisticaDatos.js`; la lógica está en `src/lib/ceaHumanistica.js`, con sus tests.
+
+- **Secundaria** (Aplicados, Complementarios, Especializados): cada área trae su **Módulo I** y casi
+  siempre un **Módulo II**, con unidades temáticas numeradas y subtemas. Donde el PDF trae uno solo
+  (Sociales de Aplicados; Naturales y Comunicación de Complementarios; Matemática de
+  Especializados), el otro lugar del semestre es un **módulo emergente**.
+- **Primaria** (Elementales, Avanzados): los **12 MIF** con su tema generador, horas, unidades
+  temáticas y los contenidos de cada una de las cuatro áreas; más 1 o 2 emergentes por semestre.
+  Cada semestre suma 400 h (lo fija un test). Las horas de los emergentes salen de las páginas de
+  secuencia (16-19), no de la malla de la p. 13, que en Avanzados no suma 400.
+- **El catálogo no sirve para agrupar**: reparte los temas humanísticos en «trimestres» que no
+  coinciden con los módulos (el Módulo I de Naturales de Aplicados cae en los «trimestres» 1 y 2).
+  Manda el módulo del PDF; si el catálogo tiene el mismo tema, se usa su fila.
+
+**En la app:**
+
+- *Nuevo PDC* → CEA → área humanística: «Semestre de la gestión» y **Módulo** (I, II o emergente
+  en secundaria; MIF 1-6 de la etapa o emergente en primaria). Los temas propuestos son los del
+  módulo. Se guarda sin migración: `trimestre` = semestre; `num_pdc` = 1/2/3 en secundaria
+  (3 = emergente) y 1-6/7 en primaria. Elegir el MIF 4-6 pasa solo al 2.º semestre.
+- *Plan semestral* (`/plan-semestral-cea`): selector **Técnica / Humanística**. En secundaria se
+  elige el **par de áreas del art. 45** y salen los dos módulos de cada área, uno en cada mitad
+  del semestre. En primaria se elige el semestre de la etapa y salen sus MIF, con duración
+  proporcional a sus horas y una columna con los contenidos por área.
+- **Arreglos de paso:**
+  - El encabezado de **todo** documento de CEA decía «Educación Técnica Tecnológica Productiva»,
+    también el de un facilitador de Matemática. Ahora dice «Educación Primaria/Secundaria de
+    Personas Jóvenes y Adultas» según la etapa, y «Área» en vez de «Carrera».
+  - El botón «Crear el PDC N°…» calculaba el siguiente como en un PDC regular, también en
+    técnica.
+  - Armar otro plan semestral tras descargar uno pisaba el primero en «Mis PDC».
+
+Pendiente: el objetivo y los criterios de la humanística son plantillas por área. Mejorarían con
+los objetivos holísticos de cada etapa, que están en la p. 27 y siguientes del mismo PDF.

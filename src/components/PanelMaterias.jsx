@@ -20,6 +20,7 @@ import Modal from './ui/Modal.jsx'
 import Icono from './ui/Icono.jsx'
 import CuantosTemas from './CuantosTemas.jsx'
 import { esCeaTecnica, modulosDeEtapa } from '../lib/ceaSemestral.js'
+import { esCeaHumanistica, moduloHumanistica, temasDelModulo } from '../lib/ceaHumanistica.js'
 import CampoBusqueda from './ui/CampoBusqueda.jsx'
 import Resaltado from './ui/Resaltado.jsx'
 
@@ -127,9 +128,14 @@ export default function PanelMaterias({
   // `num_pdc` el módulo. Se traen los módulos de todo el año de la etapa y se
   // abre sólo el elegido; sus temas son los del PDC de ese mes.
   const ceaTecnica = esCeaTecnica(datos)
-  const trimestres = ceaTecnica ? [1, 2, 3] : [Number(datos.trimestre), ...trimestresExtra]
+  // La humanística también (06-10-2026), con los módulos de los Planes y
+  // Programas: el catálogo reparte sus temas en «trimestres» que no son los
+  // módulos, así que se trae todo y manda el módulo (lib/ceaHumanistica.js).
+  const ceaHumanistica = esCeaHumanistica(datos)
+  const ceaPorModulo = ceaTecnica || ceaHumanistica
+  const trimestres = ceaPorModulo ? [1, 2, 3] : [Number(datos.trimestre), ...trimestresExtra]
   // La ventana de temas no se corre por el N°: en CEA ya es el módulo.
-  const numVentana = ceaTecnica ? 1 : datos.num_pdc
+  const numVentana = ceaPorModulo ? 1 : datos.num_pdc
 
   // Los contenidos de TODAS las materias en una sola carga: así cada fila ya
   // muestra sus temas y la ventana abre sin esperar a nada.
@@ -157,12 +163,16 @@ export default function PanelMaterias({
     const crudo = data ?? {}
     return Object.fromEntries(
       Object.entries(crudo).map(([area, lista]) => {
+        if (ceaHumanistica) {
+          const modulo = moduloHumanistica(area, datos.grado, datos.num_pdc)
+          return [area, temasDelModulo(modulo, { area, etapa: datos.grado, catalogo: lista })]
+        }
         if (!ceaTecnica) return [area, expandirModulos(lista, datos.nivel)]
         const modulo = modulosDeEtapa(lista)[Number(datos.num_pdc) - 1]
         return [area, modulo ? expandirModulos([modulo.contenido], datos.nivel) : []]
       }),
     )
-  }, [data, datos.nivel, datos.num_pdc, ceaTecnica])
+  }, [data, datos.nivel, datos.grado, datos.num_pdc, ceaTecnica, ceaHumanistica])
 
   const tienePlan = (a) => !!a?.semanas?.some((s) => s.secuencia)
   const algunPlan = areas.some(tienePlan)

@@ -14,7 +14,12 @@ import {
   VerticalAlign,
   WidthType,
 } from 'docx'
-import { OBJETIVOS_HOLISTICOS, ENCABEZADOS_NIVEL } from '../constants/sep.js'
+import {
+  OBJETIVOS_HOLISTICOS,
+  encabezadoDeNivel,
+  formacionCEA,
+  AREAS_CEA_HUMANISTICA,
+} from '../constants/sep.js'
 import {
   areasDePDC,
   DIMENSIONES,
@@ -433,7 +438,7 @@ function documentoModularCEA(d, areas) {
       align: AlignmentType.CENTER,
     }),
     parrafo('PLANIFICACIÓN MODULAR', { bold: true, size: 24, align: AlignmentType.CENTER }),
-    parrafo('EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA', {
+    parrafo(formacionCEA(d.grado), {
       bold: true,
       size: 20,
       align: AlignmentType.CENTER,
@@ -505,7 +510,7 @@ function tablaDatosReferencialesCEA(d) {
     ['C.E.A.', d.unidad_educativa || ''],
     ['Director/a', d.director || ''],
     ['Facilitador/a', d.maestro || ''],
-    ['Carrera', d.area || ''],
+    [AREAS_CEA_HUMANISTICA.includes(d.area) ? 'Área' : 'Carrera', d.area || ''],
     ['Nivel', d.grado || ''],
     ['Semestre y Gestión', d.semestreTexto || ''],
     ['Módulo', d.moduloTexto || ''],
@@ -1100,7 +1105,7 @@ async function armarDocxPDC(datos, orientacion) {
   if (hijosCEA) return empaquetar(hijosCEA, orientacion, d)
 
   const hijos = [
-    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
+    parrafo(encabezadoDeNivel(d.nivel, d.grado), {
       bold: true,
       size: 24,
       align: AlignmentType.CENTER,
@@ -1372,7 +1377,7 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
   // En Inicial la evaluación es CUALITATIVA (RM 0190/2024): sin ponderación numérica.
   const esInicial = d.nivel === 'Inicial'
   const hijos = [
-    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
+    parrafo(encabezadoDeNivel(d.nivel, d.grado), {
       bold: true,
       size: 24,
       align: AlignmentType.CENTER,
@@ -1477,9 +1482,10 @@ function tablaAutoevaluacion(area = '') {
 /** Genera y descarga la ficha de autoevaluación del estudiante (.docx). */
 export async function generarYDescargarAutoevaluacion(datos) {
   const d = datos
-  const areaAuto = d.area || (Array.isArray(d.pdc_areas) ? d.pdc_areas[0]?.area : d.areas?.[0]?.area)
+  const areaAuto =
+    d.area || (Array.isArray(d.pdc_areas) ? d.pdc_areas[0]?.area : d.areas?.[0]?.area)
   const hijos = [
-    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
+    parrafo(encabezadoDeNivel(d.nivel, d.grado), {
       bold: true,
       size: 24,
       align: AlignmentType.CENTER,
@@ -1568,7 +1574,7 @@ export async function generarYDescargarDiagnostico(datos) {
   const plan = planDiagnostico(d)
   const cualitativa = d.nivel === 'Inicial'
   const hijos = [
-    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
+    parrafo(encabezadoDeNivel(d.nivel, d.grado), {
       bold: true,
       size: 24,
       align: AlignmentType.CENTER,
@@ -1722,7 +1728,7 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
   const esCuadernillo = variante === 'estudiante' && !cualitativo
 
   const hijos = [
-    parrafo(ENCABEZADOS_NIVEL[d.nivel] || '', {
+    parrafo(encabezadoDeNivel(d.nivel, d.grado), {
       bold: true,
       size: 24,
       align: AlignmentType.CENTER,
@@ -1765,12 +1771,12 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
       parrafo(
         cualitativo
           ? 'Situaciones de aprendizaje por tema, elegidas según el campo y la edad. En Inicial la ' +
-            'valoración es cualitativa y permanente (RM N° 0190/2024): se observa el proceso, sin ' +
-            'puntaje. Selecciona, adapta o amplía las que apliques con tu grupo.'
+              'valoración es cualitativa y permanente (RM N° 0190/2024): se observa el proceso, sin ' +
+              'puntaje. Selecciona, adapta o amplía las que apliques con tu grupo.'
           : 'Batería de 10 a 15 actividades por tema, elegidas según el área y el año de escolaridad. ' +
-            'El puntaje sigue la RM 0001/2026 —Ser 10 · Saber 45 · Hacer 40— y los ítems de Decidir se ' +
-            'registran en la autoevaluación (5 pts): cada tema suma 100. Selecciona, adapta o amplía ' +
-            'las actividades que apliques con tu grupo.',
+              'El puntaje sigue la RM 0001/2026 —Ser 10 · Saber 45 · Hacer 40— y los ítems de Decidir se ' +
+              'registran en la autoevaluación (5 pts): cada tema suma 100. Selecciona, adapta o amplía ' +
+              'las actividades que apliques con tu grupo.',
         { italics: true, size: 16 },
       ),
       parrafo(''),
@@ -1794,7 +1800,9 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
               color: '444444',
             }),
           )
-          hijos.push(parrafo(`Evidencia observada: ${LINEA_RESPUESTA}`, { color: '999999', size: 16 }))
+          hijos.push(
+            parrafo(`Evidencia observada: ${LINEA_RESPUESTA}`, { color: '999999', size: 16 }),
+          )
           hijos.push(parrafo(''))
         })
       } else if (esCuadernillo) {

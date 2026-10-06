@@ -1,5 +1,6 @@
 import { ETAPAS_CEA_TECNICA } from '../constants/sep.js'
 import { temasDeModulo, titular } from './contenidosModulares.js'
+import { esCeaHumanistica, nombreModuloHumanistica } from './ceaHumanistica.js'
 
 /**
  * CEA técnico se planifica por SEMESTRE y por MÓDULO, no por trimestre y N° de
@@ -29,14 +30,15 @@ export const NUM_PLAN_SEMESTRAL = 9
 export const esPlanSemestral = (p) =>
   p?.nivel === 'CEA' && Number(p?.num_pdc) === NUM_PLAN_SEMESTRAL
 
-/** Cómo se nombra el número de un plan: «PDC 2», «Módulo 3» o «Plan semestral». */
+/** Cómo se nombra el número de un plan: «PDC 2», «Módulo 3», «MIF 4» o «Plan semestral». */
 export function nombreDelNumero(p, num = p?.num_pdc) {
   if (p?.nivel === 'CEA' && Number(num) === NUM_PLAN_SEMESTRAL) return 'Plan semestral'
   if (esCeaTecnica(p)) return `Módulo ${num}`
+  if (esCeaHumanistica(p)) return nombreModuloHumanistica(p.grado, num)
   return `PDC ${num}`
 }
 
-/** ¿Este PDC es de CEA técnico? (la humanística sigue por años). */
+/** ¿Este PDC es de CEA técnico? (la humanística está en ceaHumanistica.js). */
 export const esCeaTecnica = (d) => d?.nivel === 'CEA' && ETAPAS_CEA_TECNICA.includes(d?.grado)
 
 /**
@@ -63,6 +65,15 @@ export const SEMESTRES_GESTION = [
 ]
 export const semestreDeGestion = (n) =>
   SEMESTRES_GESTION.find((s) => s.n === Number(n)) ?? SEMESTRES_GESTION[0]
+
+/**
+ * El período en pantalla: «1.er semestre» en el CEA que va por módulos (allí
+ * `trimestre` guarda el semestre) y «2° trimestre» en todo lo demás.
+ */
+export const rotuloPeriodo = (p) =>
+  esCeaTecnica(p) || esCeaHumanistica(p)
+    ? semestreDeGestion(p?.trimestre).corto
+    : `${p?.trimestre}° trimestre`
 
 /** «Primer Semestre / 2026», como lo pide el encabezado del documento del CEA. */
 export const textoSemestre = (n, gestion = new Date().getFullYear()) =>
@@ -184,13 +195,25 @@ const ddmes = (d) => `${d.getDate()} de ${MESES[d.getMonth()]}`
  * cinco tramos iguales (un módulo ≈ un mes). «9 de febrero al 8 de marzo».
  */
 export function tiemposDelSemestre(n, cuantos = MODULOS_POR_SEMESTRE) {
+  return tiemposPorPeso(n, Array(cuantos).fill(1))
+}
+
+/**
+ * Igual, pero cada tramo dura lo que pesa: en la primaria humanística un MIF
+ * de 120 h ocupa más semanas que uno de 80 h.
+ */
+export function tiemposPorPeso(n, pesos = []) {
   const s = semestreDeGestion(n)
   const ini = fecha(s.desde).getTime()
   const fin = fecha(s.hasta).getTime()
-  const tramo = (fin - ini) / cuantos
-  return Array.from({ length: cuantos }, (_, i) => {
-    const a = new Date(ini + i * tramo)
-    const b = new Date(ini + (i + 1) * tramo - (i < cuantos - 1 ? 86400000 : 0))
+  const total = pesos.reduce((a, p) => a + (Number(p) || 0), 0) || 1
+  let acumulado = 0
+  return pesos.map((p, i) => {
+    const a = new Date(ini + ((fin - ini) * acumulado) / total)
+    acumulado += Number(p) || 0
+    const b = new Date(
+      ini + ((fin - ini) * acumulado) / total - (i < pesos.length - 1 ? 86400000 : 0),
+    )
     return `${ddmes(a)} al ${ddmes(b)}`
   })
 }

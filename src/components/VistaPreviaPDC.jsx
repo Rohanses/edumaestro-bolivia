@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
-import { ENCABEZADOS_NIVEL } from '../constants/sep.js'
+import { AREAS_CEA_HUMANISTICA, encabezadoDeNivel, formacionCEA } from '../constants/sep.js'
 import { FORMATOS_PDC, formatoPorDefecto } from '../constants/formatosPDC.js'
 import SelectorOrientacion from './SelectorOrientacion.jsx'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
@@ -341,7 +341,7 @@ export default function VistaPreviaPDC({
             ) : (
               <>
                 <h2 className="text-center font-bold text-sm mb-1">
-                  {ENCABEZADOS_NIVEL[datos.nivel] || ''}
+                  {encabezadoDeNivel(datos.nivel, datos.grado)}
                 </h2>
                 <h3 className="text-center font-bold text-sm mb-4">
                   PLAN DE DESARROLLO CURRICULAR N° {datos.num_pdc || 1}
@@ -864,9 +864,7 @@ function PreviaModularCEA({ datos, area, formatoId }) {
         {datos.unidad_educativa || 'Centro de Educación Alternativa'}
       </h2>
       <h3 className="text-center font-bold text-sm">PLANIFICACIÓN MODULAR</h3>
-      <p className="mb-4 text-center font-bold text-[11px]">
-        EDUCACIÓN TÉCNICA TECNOLÓGICA PRODUCTIVA
-      </p>
+      <p className="mb-4 text-center font-bold text-[11px]">{formacionCEA(datos.grado)}</p>
 
       <p className="font-bold mb-2">DATOS REFERENCIALES</p>
       <table className="w-full border-collapse mb-4 text-[11px]">
@@ -878,7 +876,12 @@ function PreviaModularCEA({ datos, area, formatoId }) {
             datos.unidad_educativa,
           )}
           {fila('Director/a', datos.director, 'Facilitador/a', datos.maestro)}
-          {fila('Carrera', area.area || datos.area, 'Nivel', datos.grado)}
+          {fila(
+            AREAS_CEA_HUMANISTICA.includes(area.area || datos.area) ? 'Área' : 'Carrera',
+            area.area || datos.area,
+            'Nivel',
+            datos.grado,
+          )}
           {fila('Semestre y Gestión', datos.semestreTexto, 'Módulo', datos.moduloTexto)}
         </tbody>
       </table>
