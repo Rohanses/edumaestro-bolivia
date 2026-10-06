@@ -138,5 +138,18 @@ Fuentes:
     técnica.
   - Armar otro plan semestral tras descargar uno pisaba el primero en «Mis PDC».
 
-Pendiente: el objetivo y los criterios de la humanística son plantillas por área. Mejorarían con
-los objetivos holísticos de cada etapa, que están en la p. 27 y siguientes del mismo PDF.
+**Objetivos y criterios desde la etapa** (mismo día): el objetivo holístico de cada etapa va tal
+cual en el plan semestral (pp. 13, 29, 33 y 37 del PDF), y de él se redactan la apertura (Ser) y
+la finalidad (Decidir) del objetivo de cada módulo y sus criterios de Ser y Decidir
+(`ETAPAS_HUMANISTICA`). El PDC de un módulo toma esa misma base en vez del holístico del
+catálogo, que era idéntico para los cinco años. Un test exige que el evaluador de la app encuentre
+las cuatro dimensiones en todas las etapas y áreas: la primera versión no nombraba ninguna
+práctica (faltaba Hacer) y en primaria faltaba Ser.
+
+## 8. Gastronomía · Técnico Básico: los «6 módulos» no son un error de la norma
+
+La malla del PDF técnico (p. 175) llama al IV y al V «Procedimientos básicos de repostería,
+pastelería y panadería I / II»; el mapa de contenidos (pp. 186-187), que es el que trae el
+desglose, los llama «…de repostería y pastelería» y «…de panadería». El catálogo cargó el V dos
+veces: el del mapa (con desglose) y el de la malla (vacío). `modulosDeEtapa` descarta el vacío y
+deja el bueno, así que la numeración I-V es la correcta. No hace falta tocar nada.

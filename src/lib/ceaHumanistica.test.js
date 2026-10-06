@@ -4,6 +4,9 @@ import {
   NUM_EMERGENTE_SECUNDARIA,
   esCeaHumanistica,
   filasHumanistica,
+  ETAPAS_HUMANISTICA,
+  holisticoBaseHumanistica,
+  objetivoDeEtapa,
   moduloHumanistica,
   moduloSiguienteHumanistica,
   modulosHumanistica,
@@ -15,6 +18,7 @@ import {
 import { MIF_PRIMARIA_EPJA, MODULOS_SECUNDARIA_EPJA } from './ceaHumanisticaDatos.js'
 import { encabezadoDeNivel, formacionCEA } from '../constants/sep.js'
 import { nombreDelNumero } from './ceaSemestral.js'
+import { evaluarObjetivoHolistico, holisticoParaTemas } from './objetivoHolistico.js'
 
 const APLICADOS = 'Aprendizajes Aplicados (3er. Año)'
 const ELEMENTALES = 'Aprendizajes Elementales (1er. Año)'
@@ -145,6 +149,64 @@ describe('plan semestral humanístico', () => {
     expect(plan[0].unidades[0]).toBe('Alimentación saludable')
     expect(plan[0].tiempo).toMatch(/^9 de febrero al /)
     expect(plan.at(-1).tiempo).toMatch(/29 de junio$/)
+  })
+})
+
+describe('objetivos y criterios desde la etapa', () => {
+  const COMPLEMENTARIOS = 'Aprendizajes Complementarios (4to. Año)'
+
+  it('cada etapa de secundaria escribe su propio objetivo, no el mismo genérico', () => {
+    const [a] = filasHumanistica({ etapa: APLICADOS, par: 'mat-cn' })
+    const [c] = filasHumanistica({ etapa: COMPLEMENTARIOS, par: 'mat-cn' })
+    expect(a.objetivo).toMatch(/^Valoramos nuestra historia propia/)
+    expect(c.objetivo).toMatch(/^Fortalecemos los principios, los valores sociocomunitarios/)
+    expect(c.criterios.decidir).toContain('postura crítica')
+    expect(a.criterios.ser).not.toBe(c.criterios.ser)
+  })
+
+  it('el objetivo del PDC de un módulo nombra los temas elegidos y conserva las 4 dimensiones', () => {
+    const base = holisticoBaseHumanistica(APLICADOS, 'Matemática')
+    const r = holisticoParaTemas(base, ['Operaciones algebraicas', 'Fracciones algebraicas'])
+    expect(r).toContain('comprendiendo operaciones algebraicas y fracciones algebraicas,')
+    expect(r).not.toContain('los contenidos del módulo')
+    expect(r).toContain('mediante la aplicación del cálculo')
+    expect(
+      evaluarObjetivoHolistico(r, { temas: ['Operaciones algebraicas'] }).dimensionesCount,
+    ).toBe(4)
+  })
+
+  it('en todas las etapas y áreas el objetivo tiene Ser, Saber, Hacer y Decidir', () => {
+    const AREAS = [
+      'Matemática',
+      'Ciencias Naturales',
+      'Comunicación y Lenguajes',
+      'Ciencias Sociales',
+    ]
+    for (const etapa of Object.keys(ETAPAS_HUMANISTICA))
+      for (const area of AREAS) {
+        const r = holisticoParaTemas(holisticoBaseHumanistica(etapa, area), ['Tema elegido'])
+        const { dimensiones } = evaluarObjetivoHolistico(r, { temas: ['Tema elegido'] })
+        expect({ etapa, area, ...dimensiones }).toEqual({
+          etapa,
+          area,
+          ser: true,
+          saber: true,
+          hacer: true,
+          decidir: true,
+        })
+      }
+    for (const f of [
+      ...filasHumanistica({ etapa: ELEMENTALES, semestreEtapa: 1 }),
+      ...filasHumanistica({ etapa: APLICADOS, par: 'cyl-cs' }),
+    ].filter((x) => x.tipo !== 'emergente'))
+      expect(evaluarObjetivoHolistico(f.objetivo).dimensionesCount).toBe(4)
+  })
+
+  it('el objetivo de la etapa va tal cual está en los Planes y Programas', () => {
+    expect(objetivoDeEtapa('Aprendizajes Especializados (5to. Año)')).toMatch(
+      /^Promovemos la convivencia armónica con la Madre Tierra y el Cosmos/,
+    )
+    expect(objetivoDeEtapa(ELEMENTALES)).toBe(objetivoDeEtapa(AVANZADOS))
   })
 })
 
