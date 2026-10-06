@@ -3,6 +3,16 @@ import { paralelosDe, textoParalelos } from '../lib/cuadernoPDC.js'
 import { orientacionPreferida } from '../lib/formatoPreferido.js'
 import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
 import { useCarga } from '../hooks/useCarga.js'
+import { fetchContenidos } from '../lib/catalogoQueries.js'
+import {
+  NUMEROS_MODULO,
+  NUM_PLAN_SEMESTRAL,
+  SEMESTRES_GESTION,
+  esCeaTecnica,
+  modulosDeEtapa,
+  romanoDelModulo,
+  textoSemestre,
+} from '../lib/ceaSemestral.js'
 import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
 import {
   formatoValido,
@@ -364,9 +374,12 @@ export default function NuevoPDC() {
   // Estado derivado ajustado durante el render (no en un efecto): converge
   // porque tras el setDatos, num_pdc === valido y la condición deja de cumplirse.
   if (!numPdcTocado && !borradorRestaurado && !idGuardado && paso === 1) {
-    const usados = pdcsDelContexto.map((p) => Number(p.num_pdc)).filter(Number.isFinite)
+    const numeros = esCeaTecnica(datos) ? NUMEROS_MODULO : NUMEROS_PDC
+    const usados = pdcsDelContexto
+      .map((p) => Number(p.num_pdc))
+      .filter((n) => Number.isFinite(n) && n !== NUM_PLAN_SEMESTRAL)
     const sugerido = usados.length > 0 ? Math.max(...usados) + 1 : 1
-    const valido = NUMEROS_PDC.includes(sugerido) ? sugerido : NUMEROS_PDC[NUMEROS_PDC.length - 1]
+    const valido = numeros.includes(sugerido) ? sugerido : numeros[numeros.length - 1]
     if (datos.num_pdc !== valido) setDatos((prev) => ({ ...prev, num_pdc: valido }))
   }
 
@@ -387,6 +400,46 @@ export default function NuevoPDC() {
   const troncales = areasDelNivel.filter((a) => !esEspecialidad(a))
   const hayEspecialidades = especialidades.length > 0
   const setDato = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value })
+
+  // CEA técnico (06-10-2026): semestre de la gestión y módulo en vez de
+  // trimestre y N° de PDC (lib/ceaSemestral.js, docs/CEA-PLAN-SEMESTRAL.md).
+  const ceaTecnica = esCeaTecnica(datos)
+  const carreraCEA = datos.areas_iniciales[0] ?? ''
+  const { data: modulosCEA, loading: cargandoModulos } = useCarga(
+    ceaTecnica && carreraCEA ? `cea-mod:${carreraCEA}|${datos.grado}` : null,
+    async () =>
+      modulosDeEtapa(
+        await fetchContenidos({
+          nivel: 'CEA',
+          area: carreraCEA,
+          grado: datos.grado,
+          trimestre: [1, 2, 3],
+        }),
+      ),
+  )
+  const irAlPlanSemestral = () => {
+    try {
+      localStorage.setItem(
+        'edumaestro:borrador-cea-semestral',
+        JSON.stringify({
+          datos: {
+            carrera: carreraCEA,
+            etapa: datos.grado,
+            semestre: Number(datos.trimestre) === 2 ? 2 : 1,
+            distrito: datos.distrito,
+            unidad_educativa: datos.unidad_educativa,
+            director: datos.director,
+            maestro: datos.maestro,
+            objetivoPOA: datos.objetivo_poa,
+          },
+          ts: Date.now(),
+        }),
+      )
+    } catch {
+      /* sin almacenamiento: la página abre vacía */
+    }
+    navigate('/plan-semestral-cea')
+  }
 
   const toggleAreaInicial = (area) => {
     const ya = datos.areas_iniciales.includes(area)
@@ -664,8 +717,10 @@ export default function NuevoPDC() {
       // Lo que escriba el maestro manda siempre.
       productoModulo: datos.producto_modulo || produccionDelPlan(areasFormato),
       tiempoModulo: datos.tiempo_modulo || mesDe(datos.fecha_inicio),
-      semestreTexto: datos.semestre || '',
-      moduloTexto: datos.modulo_numero || '',
+      semestreTexto: datos.semestre || (esCeaTecnica(datos) ? textoSemestre(datos.trimestre) : ''),
+      moduloTexto:
+        datos.modulo_numero ||
+        (esCeaTecnica(datos) ? `MÓDULO ${romanoDelModulo(datos.grado, datos.num_pdc)}` : ''),
       // Carga horaria REAL: la de las áreas del plan, no la global del
       // formulario. Con varias áreas de distinta carga se listan todas.
       carga_horaria_texto:
@@ -1341,34 +1396,100 @@ export default function NuevoPDC() {
               </div>
             ) : null}
 
-            <div>
-              <p className="text-sm font-medium text-slate-700 mb-2">Trimestre</p>
-              <Pills
-                opciones={TRIMESTRES}
-                valor={datos.trimestre}
-                onChange={(t) => setDatos({ ...datos, trimestre: t })}
-                render={(t) => `${t}°`}
-              />
-            </div>
+            {ceaTecnica ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+                  <p className="text-sm font-medium text-slate-800">¿Qué vas a planificar?</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <span className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white">
+                      Un módulo (≈ 1 mes)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={irAlPlanSemestral}
+                      className="rounded-lg border border-primary/50 bg-card px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                    >
+                      El semestre completo (5 módulos) →
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-2 text-sm font-medium text-slate-700">Semestre de la gestión</p>
+                  <Pills
+                    opciones={SEMESTRES_GESTION.map((x) => x.n)}
+                    valor={Number(datos.trimestre) === 2 ? 2 : 1}
+                    onChange={(n) =>
+                      setDatos({ ...datos, trimestre: n, semestre: textoSemestre(n) })
+                    }
+                    render={(n) => SEMESTRES_GESTION.find((x) => x.n === n)?.corto}
+                  />
+                </div>
+                <div>
+                  <p className="mb-2 text-sm font-medium text-slate-700">Módulo</p>
+                  {cargandoModulos ? (
+                    <p className="text-xs text-slate-500">Trayendo los módulos de la carrera…</p>
+                  ) : modulosCEA?.length ? (
+                    <div className="flex flex-col gap-1.5">
+                      {modulosCEA.map((m) => {
+                        const romano = romanoDelModulo(datos.grado, m.pos)
+                        const sel = Number(datos.num_pdc) === m.pos
+                        return (
+                          <button
+                            key={m.pos}
+                            type="button"
+                            aria-pressed={sel}
+                            onClick={() => {
+                              setNumPdcTocado(true)
+                              setDatos({
+                                ...datos,
+                                num_pdc: m.pos,
+                                modulo_numero: `MÓDULO ${romano}`,
+                              })
+                            }}
+                            className={`rounded-xl border-2 p-2.5 text-left text-sm ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
+                          >
+                            <strong>Módulo {romano}</strong> · {m.contenido.titulo}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">Elige tu carrera para ver sus módulos.</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <p className="text-sm font-medium text-slate-700 mb-2">Trimestre</p>
+                <Pills
+                  opciones={TRIMESTRES}
+                  valor={datos.trimestre}
+                  onChange={(t) => setDatos({ ...datos, trimestre: t })}
+                  render={(t) => `${t}°`}
+                />
+              </div>
+            )}
 
-            <div>
-              <p className="text-sm font-medium text-slate-700 mb-2">N° de PDC</p>
-              <Pills
-                opciones={NUMEROS_PDC}
-                valor={datos.num_pdc}
-                onChange={(n) => {
-                  setNumPdcTocado(true)
-                  setDatos({ ...datos, num_pdc: n })
-                }}
-                render={(n) => `PDC ${n}`}
-              />
-              {!numPdcTocado && !borradorRestaurado && pdcsDelContexto.length > 0 && (
-                <p className="mt-1 text-xs text-slate-500">
-                  Ya guardaste {pdcsDelContexto.length} PDC de {datos.grado} en este trimestre: te
-                  sugerimos el siguiente número.
-                </p>
-              )}
-            </div>
+            {!ceaTecnica && (
+              <div>
+                <p className="text-sm font-medium text-slate-700 mb-2">N° de PDC</p>
+                <Pills
+                  opciones={NUMEROS_PDC}
+                  valor={datos.num_pdc}
+                  onChange={(n) => {
+                    setNumPdcTocado(true)
+                    setDatos({ ...datos, num_pdc: n })
+                  }}
+                  render={(n) => `PDC ${n}`}
+                />
+                {!numPdcTocado && !borradorRestaurado && pdcsDelContexto.length > 0 && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Ya guardaste {pdcsDelContexto.length} PDC de {datos.grado} en este trimestre: te
+                    sugerimos el siguiente número.
+                  </p>
+                )}
+              </div>
+            )}
 
             {datos.nivel === 'Inicial' && (
               <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 text-xs text-slate-600 leading-relaxed space-y-1.5">

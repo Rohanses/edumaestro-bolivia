@@ -1,4 +1,11 @@
 import { NUMEROS_PDC, TRIMESTRES } from '../constants/sep.js'
+import {
+  esCeaTecnica,
+  esPlanSemestral,
+  moduloSiguiente,
+  romanoDelModulo,
+  textoSemestre,
+} from './ceaSemestral.js'
 
 /**
  * «Siguiente PDC»: el PDC que viene después de uno ya hecho.
@@ -98,8 +105,8 @@ const areasDe = (p) => {
  * formato que restaura NuevoPDC. `null` si no hay siguiente o el nivel no aplica.
  */
 export function borradorSiguiente(p) {
-  if (!admiteSiguiente(p)) return null
-  const siguiente = numeroSiguiente(p)
+  if (!admiteSiguiente(p) || esPlanSemestral(p)) return null
+  const siguiente = esCeaTecnica(p) ? moduloSiguiente(p) : numeroSiguiente(p)
   if (!siguiente) return null
   if (p.nivel === 'Multigrado') return siguienteMultigrado(p.pdc_areas.multigrado, siguiente)
   return {
@@ -116,6 +123,13 @@ export function borradorSiguiente(p) {
       unidad_educativa: p.unidad_educativa || '',
       director: p.director || '',
       maestro: p.maestro || '',
+      // CEA técnico: el semestre y el módulo van escritos en el documento.
+      ...(esCeaTecnica(p)
+        ? {
+            semestre: textoSemestre(siguiente.trimestre),
+            modulo_numero: `MÓDULO ${romanoDelModulo(p.grado, siguiente.num_pdc)}`,
+          }
+        : {}),
     },
     // Sin áreas armadas: al entrar al editor se crean con su objetivo por
     // defecto y se pregunta con qué temas armar el plan.

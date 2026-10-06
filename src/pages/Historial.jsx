@@ -10,6 +10,7 @@ import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
 import { agruparPDCs, areasDePDC, masReciente, nombreTrimestre } from '../lib/misPDC.js'
 import { borrarBorrador, listarBorradores } from '../lib/pdcBorradoresQueries.js'
+import { nombreDelNumero } from '../lib/ceaSemestral.js'
 import { borradoresVigentes, copiasDe } from '../lib/borradoresVigentes.js'
 import { restaurarBorradorDeCuenta } from '../lib/borradorNuevoPDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
@@ -453,7 +454,7 @@ export default function Historial() {
                           ? d.anios.join(', ')
                           : d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
                         d.trimestre && `${nombreTrimestre(d.trimestre)}`,
-                        d.num_pdc && `PDC ${d.num_pdc}`,
+                        d.num_pdc && nombreDelNumero(d),
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -564,7 +565,7 @@ export default function Historial() {
                                     : 'border-success/50 bg-success/5 text-success hover:border-success'
                                 }`}
                               >
-                                ✓ PDC {num}
+                                ✓ {nombreDelNumero(f.pdcs?.[0] ?? f, num)}
                                 {versiones.length > 1 ? ` (${versiones.length})` : ''}
                               </button>
                             )
@@ -577,7 +578,7 @@ export default function Historial() {
                               }
                               className="rounded-lg border-2 border-dashed border-primary/50 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/10"
                             >
-                              + Crear PDC {f.siguiente.datos.num_pdc}
+                              + Crear {nombreDelNumero(f.siguiente.datos)}
                               {f.siguiente.datos.trimestre !== b.trimestre
                                 ? ` del ${nombreTrimestre(f.siguiente.datos.trimestre)}`
                                 : ''}

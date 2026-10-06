@@ -65,6 +65,10 @@ export async function descargarPDCGuardado(pdc) {
     const { generarYDescargarDocxModular } = await import('../lib/docxGeneratorModular.js')
     return generarYDescargarDocxModular(pdc.pdc_areas.modular)
   }
+  if (pdc.nivel === 'CEA' && pdc.pdc_areas?.cea_semestral) {
+    const { generarYDescargarDocxCEASemestral } = await import('../lib/docxCEASemestral.js')
+    return generarYDescargarDocxCEASemestral(pdc.pdc_areas.cea_semestral)
+  }
   if (pdc.nivel === 'Multigrado' && pdc.pdc_areas?.multigrado) {
     const { generarYDescargarDocxMultigrado } = await import('../lib/docxGeneratorMultigrado.js')
     return generarYDescargarDocxMultigrado(pdc.pdc_areas.multigrado)
