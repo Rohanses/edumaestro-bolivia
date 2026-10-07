@@ -49,6 +49,11 @@ import {
 } from '../lib/sugerenciasQueries.js'
 import { resumenContexto } from '../lib/contextoReporte.js'
 import { hrefWhatsAppSoporte } from '../lib/soporteWhatsApp.js'
+import {
+  avisoAprobado,
+  mensajeAprobacion,
+  totalDelComprobante,
+} from '../lib/aprobacionComprobante.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { useAuth } from '../hooks/useAuth.js'
 import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
@@ -971,6 +976,17 @@ function Comprobantes() {
     fetchComprobantes(estado),
   )
   const recargar = () => setVersion((v) => v + 1)
+  // El paquete que el maestro PAGÓ, por comprobante, cuando no es el que eligió.
+  const [pagado, setPagado] = useState({})
+  const { data: paquetes } = useCarga('adm-paquetes-comprobantes', fetchPaquetesAdmin)
+  const paqueteDe = (clave) => (paquetes ?? []).find((p) => p.clave === clave) ?? null
+  const claveFinal = (c) => pagado[c.id] ?? c.paquete_clave
+  const totalFinal = (c) =>
+    totalDelComprobante(c, paqueteDe(claveFinal(c)), CREDITOS_POR_PAQUETE)
+  const montoFinal = (c) => {
+    const p = paqueteDe(claveFinal(c))
+    return p ? p.precio * Math.max(1, Number(c.meses ?? 1)) : c.monto
+  }
 
   const abrirImagen = async (path) => {
     try {
@@ -981,21 +997,26 @@ function Comprobantes() {
   }
 
   const aprobar = async (c) => {
+    const cambiado = claveFinal(c) !== c.paquete_clave ? paqueteDe(claveFinal(c)) : null
+    const total = totalFinal(c)
     const ok = await confirmar({
       titulo: 'Aprobar pago',
-      // Decía «Activar Pro por N mes(es)» y al terminar «Pro activado ✓», pero
-      // lo que hace es acreditar los paquetes. Ese texto es el que llevó a
-      // activar además el plan a mano y a dejar el saldo del maestro congelado.
-      mensaje: `Se acreditarán ⚡${creditosDeComprobante(c)} créditos a ${
-        c.usuario?.nombre_completo || c.usuario?.email
-      }.`,
-      textoConfirmar: 'Acreditar'
+      // Decía «se acreditarán 20» aunque los 20 ya se hubieran adelantado al
+      // subir el comprobante: parecía que se daban dos veces. Ahora dice lo
+      // que de verdad cambia en el saldo.
+      mensaje: mensajeAprobacion({
+        nombre: c.usuario?.nombre_completo || c.usuario?.email,
+        total,
+        anticipado: c.anticipado,
+        paqueteCambiado: cambiado?.nombre ?? null,
+      }),
+      textoConfirmar: 'Aprobar',
     })
     if (!ok) return
     setProcesando(c.id)
     try {
-      await aprobarComprobante(c.id)
-      toast(`⚡ ${creditosDeComprobante(c)} créditos acreditados ✓`)
+      const resultado = await aprobarComprobante(c.id, cambiado?.clave ?? null)
+      toast(avisoAprobado(resultado, total, c.anticipado))
       recargar()
     } catch (e) {
       toast(e.message, 'error')
@@ -1007,15 +1028,19 @@ function Comprobantes() {
   const rechazar = async (c) => {
     const ok = await confirmar({
       titulo: 'Rechazar comprobante',
-      mensaje: '¿Rechazar este comprobante? El docente verá que fue rechazado.',
+      mensaje:
+        '¿Rechazar este comprobante? El docente verá que fue rechazado.' +
+        (c.anticipado > 0
+          ? ` Se le retiran los ⚡${c.anticipado} que se le adelantaron al subirlo.`
+          : ''),
       textoConfirmar: 'Rechazar',
       peligro: true,
     })
     if (!ok) return
     setProcesando(c.id)
     try {
-      await rechazarComprobante(c.id, '')
-      toast('Comprobante rechazado')
+      const quitados = await rechazarComprobante(c.id, '')
+      toast(quitados > 0 ? `Comprobante rechazado: se retiraron ⚡${quitados}` : 'Comprobante rechazado')
       recargar()
     } catch (e) {
       toast(e.message, 'error')
@@ -1096,6 +1121,49 @@ function Comprobantes() {
               </button>
             </div>
             {c.nota && <p className="text-xs text-slate-500 italic">“{c.nota}”</p>}
+            {estado === 'pendiente' && c.anticipado > 0 && (
+              <p className="text-xs text-slate-600">
+                Ya se le adelantaron ⚡{c.anticipado} al subirlo.
+              </p>
+            )}
+            {/* Dos fotos del mismo pago, o el mismo pago con el paquete cambiado,
+                se aprobaban por separado y se acreditaba dos veces. */}
+            {estado === 'pendiente' && c.hermanos?.length > 0 && (
+              <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+                ⚠ Tiene otro comprobante{' '}
+                {c.hermanos
+                  .map(
+                    (h) =>
+                      `${h.estado} del ${formatoFecha(h.created_at?.slice(0, 10))}${
+                        h.monto != null ? ` (Bs. ${h.monto})` : ''
+                      }`,
+                  )
+                  .join(', ')}
+                . Revisa que no sea el mismo pago antes de aprobar.
+              </p>
+            )}
+            {estado === 'pendiente' && c.paquete_clave && paquetes?.length > 0 && (
+              <label className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                Pagó el paquete:
+                <select
+                  value={claveFinal(c)}
+                  onChange={(e) => setPagado((m) => ({ ...m, [c.id]: e.target.value }))}
+                  className="rounded-lg border border-border bg-card px-2 py-1 text-xs"
+                >
+                  {paquetes.map((p) => (
+                    <option key={p.clave} value={p.clave}>
+                      {p.nombre} · ⚡{p.creditos} · Bs. {p.precio}
+                      {p.clave === c.paquete_clave ? ' (el que eligió)' : ''}
+                    </option>
+                  ))}
+                </select>
+                {claveFinal(c) !== c.paquete_clave && (
+                  <span className="font-medium text-amber-700">
+                    se aprueba ⚡{totalFinal(c)} por Bs. {montoFinal(c)}
+                  </span>
+                )}
+              </label>
+            )}
             {estado === 'pendiente' && (
               <div className="space-y-2 pt-1">
                 <div className="flex gap-2">
