@@ -237,7 +237,52 @@ export async function fetchComprobantes(estado = 'pendiente') {
     ))
   }
   if (error) throw error
-  return data ?? []
+  return conAnticipoYHermanos(data ?? [])
+}
+
+/**
+ * A cada comprobante le suma lo que ya se le ADELANTÓ y los otros comprobantes
+ * del mismo maestro en las dos semanas de alrededor.
+ *
+ * Sin el anticipo, el panel anunciaba «se acreditarán 20» por un comprobante
+ * cuyos 20 ya estaban en la cuenta: parecía que se daban dos veces. Sin los
+ * hermanos, dos fotos del mismo pago (o un pago con el paquete cambiado) se
+ * aprobaban por separado y se acreditaba dos veces de verdad.
+ */
+async function conAnticipoYHermanos(filas) {
+  if (!filas.length) return filas
+  const ids = filas.map((c) => c.id)
+  const usuarios = [...new Set(filas.map((c) => c.user_id))]
+  const [movs, otros] = await Promise.all([
+    supabase
+      .from('creditos_movimientos')
+      .select('comprobante_id, cantidad, revertido_por')
+      .eq('tipo', 'anticipo_comprobante')
+      .in('comprobante_id', ids),
+    supabase
+      .from('comprobantes_pago')
+      .select('id, user_id, estado, paquete_clave, monto, created_at')
+      .in('user_id', usuarios)
+      .neq('estado', 'rechazado')
+      .neq('estado', 'anulado'),
+  ])
+  // Si alguna falla, el panel sigue funcionando sin estos avisos.
+  const anticipo = {}
+  for (const m of movs.data ?? []) {
+    if (m.revertido_por) continue
+    anticipo[m.comprobante_id] = (anticipo[m.comprobante_id] ?? 0) + m.cantidad
+  }
+  const CATORCE_DIAS = 14 * 86400000
+  return filas.map((c) => ({
+    ...c,
+    anticipado: anticipo[c.id] ?? 0,
+    hermanos: (otros.data ?? []).filter(
+      (o) =>
+        o.user_id === c.user_id &&
+        o.id !== c.id &&
+        Math.abs(new Date(o.created_at) - new Date(c.created_at)) < CATORCE_DIAS,
+    ),
+  }))
 }
 
 // ── Catálogo de paquetes ──────────────────────────────────────────────
@@ -284,7 +329,6 @@ export async function urlComprobante(path) {
   return data.signedUrl
 }
 
-/** Aprueba el comprobante y activa Pro por los meses pagados (RPC atómica). */
 /**
  * Venta directa: el paquete que el admin cobra en persona o por WhatsApp y
  * acredita a mano. Es una VENTA, no una cortesía, y por eso se asienta con su
@@ -305,12 +349,39 @@ export async function venderPaquetes(userId, paquetes, nota, paqueteClave) {
   return data
 }
 
-export async function aprobarComprobante(id) {
-  const { error } = await supabase.rpc('admin_aprobar_comprobante', { p_comprobante_id: id })
+/**
+ * Aprueba el comprobante. `paqueteClave` es el paquete que el maestro PAGÓ, si
+ * no coincide con el que eligió; la base corrige créditos y monto y descuenta lo
+ * adelantado de más. Devuelve { total, anticipado, acreditado } (o null con la
+ * base anterior a 2026-10-07, que no devolvía nada).
+ */
+export async function aprobarComprobante(id, paqueteClave = null) {
+  const args = { p_comprobante_id: id }
+  // Sólo viaja si cambia: así la llamada de siempre vale también contra la base
+  // anterior a la migración (el frontend se despliega primero).
+  if (paqueteClave) args.p_paquete_clave = paqueteClave
+  const { data, error } = await supabase.rpc('admin_aprobar_comprobante', args)
   if (error) throw error
+  return data ?? null
 }
 
+/**
+ * Rechaza el comprobante y RETIRA el anticipo. Antes era un UPDATE directo y el
+ * anticipo se quedaba en la cuenta: un comprobante falso conservaba sus créditos.
+ * Devuelve cuántos créditos se retiraron.
+ */
 export async function rechazarComprobante(id, motivo) {
+  const { data, error } = await supabase.rpc('admin_rechazar_comprobante', {
+    p_comprobante_id: id,
+    p_motivo: motivo || '',
+  })
+  // La función llega con la migración del 2026-10-07; hasta entonces, lo de antes.
+  if (error?.code === 'PGRST202') return rechazarComprobanteSinRpc(id, motivo)
+  if (error) throw error
+  return data ?? 0
+}
+
+async function rechazarComprobanteSinRpc(id, motivo) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -324,6 +395,7 @@ export async function rechazarComprobante(id, motivo) {
     })
     .eq('id', id)
   if (error) throw error
+  return 0
 }
 
 // ── Configuración de pago (QR, precio, instrucciones) ──────────────────
