@@ -20,6 +20,7 @@ import { useToast } from './ui/Toast.jsx'
 import Modal from './ui/Modal.jsx'
 import Icono from './ui/Icono.jsx'
 import CuantosTemas from './CuantosTemas.jsx'
+import { track } from '../lib/analytics.js'
 import { esCeaTecnica, modulosDeEtapa } from '../lib/ceaSemestral.js'
 import { esCeaHumanistica, moduloHumanistica, temasDelModulo } from '../lib/ceaHumanistica.js'
 import CampoBusqueda from './ui/CampoBusqueda.jsx'
@@ -240,6 +241,8 @@ export default function PanelMaterias({
   const abrirTemas = (i) => {
     onCambiar(i)
     setTemasAbiertos(i)
+    // Para saber si quien se va sin armar el plan se quedó eligiendo temas.
+    track('temas_abiertos', { nivel: datos.nivel, area: areas[i]?.area })
   }
 
   if (areas.length === 0) return null

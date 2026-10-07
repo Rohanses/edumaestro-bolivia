@@ -822,6 +822,10 @@ export default function NuevoPDC() {
     }
     setError('')
     setVistaPreviaAbierta(true)
+    // De los maestros nuevos que entran al editor, 1 de cada 5 se va sin armar
+    // el plan y otro tanto lo arma y no descarga, sin dejar rastro de qué vio
+    // último. Mirar un documento en blanco es la sospecha; esto la confirma.
+    track('vista_previa_abierta', { nivel: datos.nivel, sin_plan: sinArmar })
   }
 
   const onAbrirEvaluacion = () => {
