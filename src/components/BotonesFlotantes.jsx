@@ -40,9 +40,14 @@ function BotonFlotante({
 
 export default function BotonesFlotantes({
   mensaje = 'Hola, tengo una consulta sobre PDCFast Bolivia.',
+  ocultarEnCelular = false,
 }) {
   return (
-    <div className="fixed bottom-24 right-4 z-40 flex flex-col items-center gap-2 md:bottom-6 md:right-6">
+    <div
+      className={`fixed bottom-24 right-4 z-40 flex-col items-center gap-2 md:bottom-6 md:right-6 ${
+        ocultarEnCelular ? 'hidden md:flex' : 'flex'
+      }`}
+    >
       {REDES.map((r) => (
         <BotonFlotante
           key={r.key}

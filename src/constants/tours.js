@@ -98,10 +98,12 @@ export const GUIA_PDC = [
   },
   {
     id: 'descargar',
-    target: '[data-tour="descargar"]',
+    // El panel, no el botón: sin plan armado el botón de descargar no está, y
+    // el panel ofrece en su lugar «Armar mi plan».
+    target: '[data-tour="acciones"]',
     titulo: '8. Descarga tu PDC',
     cuerpo:
-      'Cuando estés conforme, pulsa «Descargar Word». Si quieres mirarlo antes, usa «Vista previa». ¡Y ese es tu primer PDC listo! 🎉',
+      'Aquí abajo está siempre lo que sigue: primero «Armar mi plan» y, con el plan armado, «Descargar mi PDC». Si quieres mirarlo antes, usa «Vista previa». ¡Y ese es tu primer PDC listo! 🎉',
     colocacion: 'top',
   },
 ]

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ponerOrientacionPreferida } from '../lib/formatoPreferido.js'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from './Logo.jsx'
 import SelectorTema from './SelectorTema.jsx'
@@ -185,6 +185,7 @@ export default function Layout() {
   // hay señal. Sólo para PINTAR quién es: el saldo sigue mirando `profile`, que
   // es lo único que sabe de verdad cuánto tiene.
   const { profile, identidad } = useAuth()
+  const enEditor = useLocation().pathname.startsWith('/nuevo-pdc')
   // El formato de hoja de todos los PDC (formatoPreferido.js), de la cuenta.
   useEffect(() => ponerOrientacionPreferida(profile?.formato_pdc), [profile?.formato_pdc])
   const [masAbierto, setMasAbierto] = useState(false)
@@ -317,7 +318,9 @@ export default function Layout() {
           que venga. */}
           <AvisoSaldoAgotado />
 
-          <BotonesFlotantes />
+          {/* En el editor del celular, WhatsApp tapaba los botones de descargar y
+              vista previa. Ahí la ayuda está en «Avisar al equipo» y en el pie. */}
+          <BotonesFlotantes ocultarEnCelular={enEditor} />
         </div>
       </AyudaProvider>
     </RecargaProvider>

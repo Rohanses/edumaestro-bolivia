@@ -16,7 +16,6 @@ import {
 import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
-import Badge from './ui/Badge.jsx'
 
 // ── Estado vacío de una etapa del Plan Pedagógico Individual (Guía 2026,
 // 1.3.1.2): cada etapa dura de 30 a 60 días calendario ────────────────────────
@@ -308,9 +307,9 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
               {esModular && datos.especialidad ? ` · ${datos.especialidad}` : ''}
             </p>
           </div>
-          <Badge variant="amber" className="shrink-0">
+          <span className="shrink-0 rounded-full bg-card/90 px-2.5 py-0.5 text-xs font-semibold text-primary">
             {progresoGlobal}% completo
-          </Badge>
+          </span>
         </div>
         <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
           <div

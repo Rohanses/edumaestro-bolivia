@@ -5,7 +5,6 @@ import TabsAreas from './TabsAreas.jsx'
 import Logo from './Logo.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
-import Badge from './ui/Badge.jsx'
 
 // ── Estado vacío del área modular ────────────────────────────────────────────
 export const anioVacio = (semanasCount) => ({
@@ -185,9 +184,9 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
               Años {anios.join(', ')} · Rote {datos.rote} · {semanasCount} semanas
             </p>
           </div>
-          <Badge variant="amber" className="shrink-0">
+          <span className="shrink-0 rounded-full bg-card/90 px-2.5 py-0.5 text-xs font-semibold text-primary">
             {progresoGlobal}% completo
-          </Badge>
+          </span>
         </div>
         <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
           <div
