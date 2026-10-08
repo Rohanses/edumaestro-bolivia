@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { FAMILIAS } from './index.js'
 import {
   CASILLAS,
-  casillasPorEvidencia,
   evaluacionDelPdc,
   evaluacionFinal,
   evidenciasDeClase,
@@ -15,7 +14,7 @@ const guiasDe = (grado) => voleibol.guias[grado]
 const todas = Object.values(voleibol.guias).flat()
 
 describe('5 casillas por tipo de evidencia', () => {
-  it('Saber y Hacer tienen exactamente 5 casillas, como el registro oficial', () => {
+  it('Saber y Hacer tienen 5 tipos de evidencia cada uno', () => {
     expect(CASILLAS.saber).toHaveLength(5)
     expect(CASILLAS.hacer).toHaveLength(5)
   })
@@ -100,27 +99,5 @@ describe('evaluación del PDC (clase 4) y final del trimestre', () => {
     const final = evaluacionFinal(torneos)
     expect(final.preguntas).toHaveLength(12)
     expect(final.producto.casilla).toBe('lecciones')
-  })
-})
-
-describe('el cálculo de las casillas', () => {
-  it('una lección con 4 de 5 vale 36 de 45 en la casilla Lecciones', () => {
-    const [, , , torneo] = guiasDe(4)
-    const { productos } = evaluacionDelPdc(torneo)
-    const c = casillasPorEvidencia({ 'pdc-voleibol-4:leccion': 4 }, productos)
-    expect(c.saber[0]).toBe(36)
-    expect(c.saber.slice(1).every((v) => v === null)).toBe(true)
-    expect(c.promedio.saber).toBe(36)
-  })
-
-  it('sin marcas no hay nota: en blanco no es cero', () => {
-    const c = casillasPorEvidencia({}, evidenciasDeClase(guiasDe(4)[0]))
-    expect(c.promedio).toEqual({ saber: null, hacer: null })
-  })
-
-  it('el cotejo de técnica: 2 de 3 puntos son 27 de 40', () => {
-    const p = evidenciasDeClase(guiasDe(4)[0])
-    const c = casillasPorEvidencia({ 'vo4-saque:tecnica': 2 }, p)
-    expect(c.hacer[0]).toBe(27)
   })
 })

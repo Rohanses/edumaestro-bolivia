@@ -230,7 +230,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
   const conAdaptada = curso.students.some((s) => marcaDe(s, curso))
   const leyenda = `A asistió · F falta · L licencia · R retraso   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   ${
     criterios?.porEvidencias
-      ? 'Saber y Hacer: cada casilla es el promedio de ese tipo de evidencia del trimestre'
+      ? 'Saber y Hacer: cada casilla es el promedio de los trabajos de su criterio (agrupados por PDC si no entran)'
       : 'Cada criterio sobre el puntaje de su dimensión'
   }; la dimensión es el promedio   |   ${ESCALA}`
   const y0 = bandaTitulo(doc, titulo, leyenda)
@@ -690,6 +690,7 @@ const CORTO_CASILLA = {
   demostracion: 'Dem',
 }
 export function rotuloCorto(p) {
+  if (String(p?.id ?? '').startsWith('final:')) return 'Final'
   const estacion = String(p?.id ?? '').match(/:e(\d)$/)?.[1]
   return `${CORTO_CASILLA[p?.casilla] ?? p?.dimension?.toUpperCase() ?? ''}${estacion ?? ''}`
 }

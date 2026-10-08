@@ -1,5 +1,3 @@
-import { PESOS } from '../cuadernoPDC.js'
-import { fraccion } from '../notasDeClase.js'
 import { EVALUACION_PDC_VOLEIBOL, EVIDENCIAS_VOLEIBOL } from './voleibolEvaluacion.js'
 
 /**
@@ -218,10 +216,14 @@ export function evaluacionDelPdc(guia, anterior = null) {
  * @param porPdc            cuántas preguntas tomar de cada lección
  */
 export function evaluacionFinal(guiasDeEvaluacion = [], { porPdc = 4 } = {}) {
-  const preguntas = guiasDeEvaluacion.flatMap((g) => {
-    const ev = EVALUACION_PDC[familiaDeGuia(g)]?.[gradoDeGuia(g)]
-    return (ev?.leccion ?? []).slice(0, porPdc).map((q) => ({ ...q, tema: ev.titulo }))
-  })
+  // Dos PDC del mismo tema traen la misma lección: cada pregunta, una vez.
+  const vistas = new Set()
+  const preguntas = guiasDeEvaluacion
+    .flatMap((g) => {
+      const ev = EVALUACION_PDC[familiaDeGuia(g)]?.[gradoDeGuia(g)]
+      return (ev?.leccion ?? []).slice(0, porPdc).map((q) => ({ ...q, tema: ev.titulo }))
+    })
+    .filter((q) => !vistas.has(q.p) && vistas.add(q.p))
   if (!preguntas.length) return null
   return {
     preguntas,
@@ -259,34 +261,4 @@ export function evidenciaDeDemostracion(proyecto) {
     donde: 'cancha',
     cuando: 'El día de la demostración',
   })
-}
-
-const promedio = (lista) => (lista.length ? lista.reduce((a, b) => a + b, 0) / lista.length : null)
-const redondear = (x) => Math.round(x + 1e-9)
-
-/**
- * Las 5 casillas de Saber y de Hacer de UN estudiante, en puntos de su
- * dimensión (Saber/45, Hacer/40), y el promedio de cada dimensión.
- *
- * @param notas    { [productoId]: marca } de todo el trimestre, ya juntas
- * @param productos los productos calificados en el trimestre
- */
-export function casillasPorEvidencia(notas = {}, productos = []) {
-  const acum = {}
-  for (const p of productos) {
-    if (!p?.casilla) continue
-    const f = fraccion(p, notas[p.id])
-    if (f === null) continue
-    ;(acum[p.casilla] ??= []).push(f)
-  }
-  const salida = { promedio: {} }
-  for (const [dim, lista] of Object.entries(CASILLAS)) {
-    salida[dim] = lista.map((c) => {
-      const p = promedio(acum[c.id] ?? [])
-      return p === null ? null : redondear(p * PESOS[dim])
-    })
-    const valores = salida[dim].filter((v) => v !== null)
-    salida.promedio[dim] = valores.length ? redondear(promedio(valores)) : null
-  }
-  return salida
 }
