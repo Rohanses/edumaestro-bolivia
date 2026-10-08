@@ -1818,31 +1818,62 @@ export default function NuevoPDC() {
             </div>
           )}
 
-          {/* Lo que el maestro vino a buscar es el Word, y el botón principal era
+          {/* Sin plan armado, el panel ofrece SÓLO armarlo. En el celular el panel
+              completo tapaba casi media pantalla —justo la pregunta «¿Con qué temas
+              armamos tu plan?»— y lo único a la vista era «Descargar mi PDC»: 36
+              maestros nuevos lo pulsaron con el plan vacío y 1 de cada 5 se fue sin
+              armarlo (medido el 07-10-2026). */}
+          {sinArmar ? (
+            <div
+              data-tour="acciones"
+              className="sticky bottom-16 md:bottom-4 z-10 flex items-center gap-3 rounded-2xl border border-border bg-card p-2.5 shadow-lg"
+            >
+              <button
+                type="button"
+                onClick={() => setPaso(1)}
+                className="shrink-0 px-1 text-xs text-slate-500 hover:text-primary"
+              >
+                ← Datos
+              </button>
+              <Button
+                className="flex-1"
+                onClick={() => {
+                  track('armar_desde_barra', { nivel: datos.nivel })
+                  window.dispatchEvent(new Event(EVENTO_FALTA_ARMAR))
+                }}
+              >
+                <Icono nombre="rayo" /> Siguiente: armar mi plan
+              </Button>
+            </div>
+          ) : (
+          /* Lo que el maestro vino a buscar es el Word, y el botón principal era
               «Guardar en historial»: la descarga vivía dentro de «Vista previa».
               Descargar ya guarda y cobra lo mismo, así que es el botón principal;
-              guardar sin descargar queda como enlace. */}
-          <div className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-3 space-y-2">
-            {/* Que se vea que su trabajo está a salvo: guardar dejó de ser un
-                botón y sin esto el maestro no sabe si quedó algo. */}
-            {profile && !pdcGuardadoId ? (
-              <p className="text-center text-[11px] text-slate-400">
-                {guardandoBorrador
-                  ? 'Guardando en tu cuenta…'
-                  : borradorId
-                    ? 'Guardado en tu cuenta: puedes seguir desde tu celular o tu computadora.'
-                    : 'Se guarda solo mientras trabajas.'}
-              </p>
-            ) : null}
-            {profile && !ilimitado && (
-              <p className="text-center text-[11px] text-slate-500">
+              guardar sin descargar queda como enlace. */
+          <div
+            data-tour="acciones"
+            className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-2.5 space-y-2 md:p-3"
+          >
+            {/* Que se vea que su trabajo está a salvo y cuánto cuesta, en UNA línea:
+                eran dos renglones más el selector de hoja, y en el celular el panel
+                se comía media pantalla. */}
+            {profile && (
+              <p className="text-center text-[11px] leading-snug text-slate-500">
                 {pdcGuardadoId
-                  ? 'Este PDC ya está guardado: corregirlo y volver a descargarlo no gasta créditos.'
-                  : `Descargar este PDC usa ⚡${costoCreditos} ${
-                      costoCreditos === 1 ? 'crédito' : 'créditos'
-                    } (${materiasEnPlan} ${
-                      materiasEnPlan === 1 ? 'materia' : 'materias'
-                    }) · tienes ${creditosDe(profile)}`}
+                  ? 'Ya guardado: corregirlo y volver a descargarlo no gasta créditos.'
+                  : [
+                      guardandoBorrador
+                        ? 'Guardando…'
+                        : borradorId
+                          ? 'Guardado en tu cuenta'
+                          : 'Se guarda solo',
+                      !ilimitado &&
+                        `descargar usa ⚡${costoCreditos} (${materiasEnPlan} ${
+                          materiasEnPlan === 1 ? 'materia' : 'materias'
+                        }) · tienes ${creditosDe(profile)}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
               </p>
             )}
             {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
@@ -1861,14 +1892,16 @@ export default function NuevoPDC() {
                 </Button>
               </div>
             )}
+            {/* En el celular la hoja se elige dentro de la vista previa (también
+                tiene el selector): aquí era otro renglón tapando el plan. */}
             {puedeElegirOrientacion(datos.nivel) && (
-              <div className="flex justify-center">
+              <div className="hidden justify-center md:flex">
                 <SelectorOrientacion valor={orientacionActual} onCambiar={cambiarOrientacion} />
               </div>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-2">
               <Button
-                className="flex-1 min-w-[10rem]"
+                className="flex-1"
                 loading={descargando}
                 onClick={onDescargarDesdePrevia}
                 data-tour="descargar"
@@ -1877,18 +1910,22 @@ export default function NuevoPDC() {
               </Button>
               <Button
                 variant="secondary"
-                className="flex-1 sm:flex-none"
+                className="shrink-0"
                 onClick={onAbrirVistaPrevia}
                 data-tour="vista-previa"
+                aria-label="Vista previa"
               >
-                <Icono nombre="ojo" /> Vista previa
+                <Icono nombre="ojo" /> <span className="sm:hidden">Ver</span>
+                <span className="hidden sm:inline">Vista previa</span>
               </Button>
               <Button
                 variant="secondary"
-                className="flex-1 sm:flex-none"
+                className="shrink-0"
                 onClick={onAbrirEvaluacion}
+                aria-label="Evaluación"
               >
-                <Icono nombre="portapapeles" /> Evaluación
+                <Icono nombre="portapapeles" /> <span className="sm:hidden">Evaluar</span>
+                <span className="hidden sm:inline">Evaluación</span>
               </Button>
             </div>
             <div className="flex items-center justify-between px-1 text-xs">
@@ -1909,6 +1946,7 @@ export default function NuevoPDC() {
               </button>
             </div>
           </div>
+          )}
         </div>
       )}
 

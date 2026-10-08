@@ -32,7 +32,6 @@ import { holisticoParaTemas } from '../lib/objetivoHolistico.js'
 import { esCeaTecnica, nombreDelNumero, rotuloPeriodo } from '../lib/ceaSemestral.js'
 import { esCeaHumanistica, holisticoBaseHumanistica } from '../lib/ceaHumanistica.js'
 import Modal from './ui/Modal.jsx'
-import Badge from './ui/Badge.jsx'
 import Icono from './ui/Icono.jsx'
 
 const SEMANAS_VACIAS = () => [
@@ -473,9 +472,9 @@ export default function EditorPDCTabla({
               {datos.nivel} · {datos.grado} · {rotuloPeriodo(datos)}
             </p>
           </div>
-          <Badge variant="amber" className="shrink-0">
+          <span className="shrink-0 rounded-full bg-card/90 px-2.5 py-0.5 text-xs font-semibold text-primary">
             {progresoGlobal}% completo
-          </Badge>
+          </span>
         </div>
         {datos.fecha_inicio && datos.fecha_fin && (
           <p className="flex items-center gap-1 text-xs opacity-90">
