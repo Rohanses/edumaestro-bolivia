@@ -101,3 +101,25 @@ describe.each([
     expect(unido.byteLength).toBeGreaterThan(0)
   }, 60000)
 })
+
+describe('la evaluación final en una clase sin evaluación del PDC', () => {
+  // El reporte del usuario (08-10-2026): «no puedo descargar el cuaderno». En su
+  // 6° B la última clase del trimestre era la feria de clausura, sin lección del
+  // PDC, y la evaluación final («final:leccion») tumbaba toda la descarga.
+  it('el PDF de evaluación del mes sale igual, con la clave de la final', () => {
+    const clases = [
+      {
+        numero: 1,
+        fecha: '2026-11-27',
+        tema: 'Feria de clausura deportiva',
+        guia: null,
+        productos: [
+          { id: 'final:leccion', casilla: 'lecciones', dimension: 'saber', titulo: 'Evaluación final', items: ['a', 'b'], meta: 2 },
+          { id: 'ef-feria:hacer1', casilla: 'tecnica', dimension: 'hacer', titulo: 'Presenta su prueba', medicion: 'niveles' },
+        ],
+      },
+    ]
+    const doc = crearEvaluacionMesPdf({ curso, etiqueta: 'PDC 3', clases })
+    expect(doc.output().match(RARO)?.[0] ?? null).toBeNull()
+  })
+})

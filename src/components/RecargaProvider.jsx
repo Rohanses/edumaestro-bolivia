@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { descargarArchivo } from '../lib/descargarArchivo.js'
 import { RecargaContext } from '../hooks/recargaContext.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { fetchConfigPago, fetchPaquetes, subirComprobante } from '../lib/pagosQueries.js'
@@ -116,14 +117,7 @@ function ModalRecarga({ origen, onClose }) {
       // abriría en el navegador en vez de guardarse.
       const resp = await fetch(cfg.qrUrl)
       if (!resp.ok) throw new Error('No se pudo obtener el QR')
-      const url = URL.createObjectURL(await resp.blob())
-      const a = document.createElement('a')
-      a.href = url
-      a.download = 'QR-pago-PDCFast.png'
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      URL.revokeObjectURL(url)
+      descargarArchivo(await resp.blob(), 'QR-pago-PDCFast.png')
       toast('⬇️ QR descargado: ábrelo desde tu app bancaria', 'info')
     } catch {
       toast('No se pudo descargar el QR. Intenta de nuevo.', 'error')

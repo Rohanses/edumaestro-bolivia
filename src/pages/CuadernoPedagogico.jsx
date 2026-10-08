@@ -119,6 +119,7 @@ import { creditosDe, esIlimitado } from "../lib/planes.js";
 import { gastarCreditos } from "../lib/herramientasQueries.js";
 import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
+import { descargarArchivo } from "../lib/descargarArchivo.js";
 
 // Exportar el cuaderno cuesta créditos. Los créditos desbloquean la LISTA
 // cargada actual e incluyen ambos formatos (Excel y PDF) y las re-descargas;
@@ -306,14 +307,7 @@ async function leerArchivoLista(file) {
 
 /** Descarga unos bytes de PDF (el cuaderno unido con sus anexos). */
 function guardarBytes(bytes, nombre) {
-  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nombre.endsWith(".pdf") ? nombre : `${nombre}.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  descargarArchivo(new Blob([bytes], { type: "application/pdf" }), nombre.endsWith(".pdf") ? nombre : `${nombre}.pdf`);
 }
 
 function safeFileName(value) {

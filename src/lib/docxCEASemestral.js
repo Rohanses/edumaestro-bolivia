@@ -1,3 +1,4 @@
+import { descargarArchivo } from './descargarArchivo.js'
 import {
   AlignmentType,
   Document,
@@ -256,12 +257,5 @@ export async function generarDocxCEASemestralBlob(d) {
 
 export async function generarYDescargarDocxCEASemestral(d) {
   const { blob, nombre } = await generarDocxCEASemestralBlob(d)
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nombre
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  URL.revokeObjectURL(url)
+  descargarArchivo(blob, nombre)
 }
