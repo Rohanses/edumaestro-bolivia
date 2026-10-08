@@ -76,8 +76,21 @@ describe('el contenido que ve el estudiante', () => {
     }
   })
 
-  it('Voleibol: 4 guías por grado', () => {
-    expect(Object.values(GUIAS_VOLEIBOL).map((l) => l.length)).toEqual([4, 4, 4])
+  // Dos meses de vóley por grado (08-10-2026): el usuario trabaja vóley todo el 3.er trimestre.
+  it('Voleibol: 8 guías por grado, dos meses', () => {
+    expect(Object.values(GUIAS_VOLEIBOL).map((l) => l.length)).toEqual([8, 8, 8])
+  })
+
+  it('los temas del 2.º mes eligen sus guías, no las del 1.º', () => {
+    const titulos = {
+      4: ['Voleibol: la recepción y el pase al compañero', 'Voleibol: posición de espera y desplazamientos', 'Mini vóley 2 contra 2: reglas y conteo de puntos', 'Festival de mini vóley: juego limpio'],
+      5: ['Voleibol: recepción en semicírculo', 'Mini vóley: señales y reglas del árbitro', 'Mini vóley 4 contra 4: los tres toques', 'Festival de mini vóley: liga del curso'],
+      6: ['Voleibol: el bloqueo en la red', 'Voleibol: el remate dirigido', 'Voleibol: organización de un campeonato', 'Campeonato de vóley del curso'],
+    }
+    for (const [grado, temas] of Object.entries(titulos)) {
+      const guias = guiasDelMes({ clases: temas.map((tema) => ({ tema })), area: 'Educación Física y Deportes', grado })
+      expect(guias.map((g) => g?.id), grado).toEqual(GUIAS_VOLEIBOL[grado].slice(4).map((g) => g.id))
+    }
   })
 
   /**
