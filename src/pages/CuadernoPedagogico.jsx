@@ -115,6 +115,7 @@ import { useRecarga } from "../hooks/recargaContext.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { creditosDe, esIlimitado } from "../lib/planes.js";
 import { gastarCreditos } from "../lib/herramientasQueries.js";
+import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
 
 // Exportar el cuaderno cuesta créditos. Los créditos desbloquean la LISTA
@@ -1201,6 +1202,9 @@ function CuadernoEditor({ userId }) {
   const [yaExporto, setYaExporto] = useState(false);
 
   const [data, setData] = useState(guardado?.data ?? null);
+  // El curso de ejemplo (lib/cursoEjemplo.js): nombres inventados, para recorrer
+  // el cuaderno antes de tener la lista. Ni se sube a la cuenta ni cobra.
+  const esEjemplo = esCuadernoDeEjemplo(data);
   const cuadernoPagado = Boolean(listaPagada) && listaPagada === firmaLista(data);
   // Si este equipo ya traía una lista guardada, lo de la cuenta sólo entra
   // cuando es más nuevo (si no, se pisaría el trabajo recién hecho aquí).
@@ -1577,7 +1581,7 @@ function CuadernoEditor({ userId }) {
     if (!userId) return;
     const clave = PREFIJO_HOY + userId;
     try {
-      if ((!guardarEnEquipo && !enMiCuenta) || !selectedGroups.length) {
+      if ((!guardarEnEquipo && !enMiCuenta) || !selectedGroups.length || esEjemplo) {
         localStorage.removeItem(clave);
         return;
       }
@@ -1598,7 +1602,7 @@ function CuadernoEditor({ userId }) {
     } catch {
       /* almacenamiento bloqueado: Inicio simplemente no muestra el día */
     }
-  }, [userId, guardarEnEquipo, enMiCuenta, selectedGroups, fechasPorCurso, diasPorCurso, horasPorCurso, marcas, ausencias]);
+  }, [userId, guardarEnEquipo, enMiCuenta, selectedGroups, fechasPorCurso, diasPorCurso, horasPorCurso, marcas, ausencias, esEjemplo]);
   // Para «Evaluar la clase»: los periodos con sus fechas y el plan de cada curso.
   const periodosConFechas = useMemo(
     () =>
@@ -1737,7 +1741,7 @@ function CuadernoEditor({ userId }) {
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
-    if (!enMiCuenta || !userId || !firmaPaquete) return undefined;
+    if (!enMiCuenta || !userId || !firmaPaquete || esEjemplo) return undefined;
     const id = setTimeout(() => {
       guardarRespaldoCuaderno(userId, JSON.parse(firmaPaquete))
         .then(() => {
@@ -1757,7 +1761,7 @@ function CuadernoEditor({ userId }) {
         .catch((e) => toast(e.message, "error"));
     }, 4000);
     return () => clearTimeout(id);
-  }, [enMiCuenta, userId, firmaPaquete, toast, syncKey, tsKey]);
+  }, [enMiCuenta, userId, firmaPaquete, toast, syncKey, tsKey, esEjemplo]);
 
   // Deja en pantalla un cuaderno que vino de la cuenta (o de otro equipo).
 
@@ -1766,7 +1770,7 @@ function CuadernoEditor({ userId }) {
     if (syncKey) localStorage.setItem(syncKey, encendido ? "1" : "0");
     if (!userId) return;
     if (encendido) {
-      if (!paquete) return;
+      if (!paquete || esEjemplo) return;
       setSincronizando(true);
       try {
         await guardarRespaldoCuaderno(userId, paquete);
@@ -1892,8 +1896,46 @@ function CuadernoEditor({ userId }) {
     setYaExporto(false);
   }
 
+  // Lo marcado sobre los nombres inventados no pasa a la lista de verdad.
+  function olvidarEjemplo() {
+    setMarcas({});
+    setNotas({});
+    setCierres({});
+    setMetas({});
+    setCasillas({});
+    setNee({});
+    setAusencias({});
+    setTrabajos({});
+    setProyectos({});
+    setLogros({});
+    setDescargas({});
+  }
+
+  function probarEjemplo() {
+    const ejemplo = cursoDeEjemplo(ultimoPdc);
+    const ids = ejemplo.groups.map((g) => g.id);
+    nuevaListaCargada();
+    setData(ejemplo);
+    setSelectedGroupIds(ids);
+    setPreviewGroupId(ids[0]);
+    setError("");
+    setMessage("Cargamos un curso de ejemplo con nombres inventados. Recorre el cuaderno con él: no se guarda en tu cuenta ni cobra créditos.");
+    track("cuaderno_ejemplo", { nivel: ejemplo.groups[0].level });
+  }
+
+  function dejarEjemplo() {
+    olvidarEjemplo();
+    setData(null);
+    setSelectedGroupIds([]);
+    setPreviewGroupId("");
+    setMessage("");
+    setError("");
+    verPaso(1);
+  }
+
   async function handleFile(file) {
     if (!file) return;
+    if (esEjemplo) olvidarEjemplo();
     setBusy(true);
     setError("");
     setMessage("");
@@ -2004,11 +2046,14 @@ function CuadernoEditor({ userId }) {
     }
     // Si el curso ya estaba, se suman los que faltaban: antes se reemplazaba
     // entero y quien pegaba sus tres estudiantes nuevos perdía a los demás.
-    const yaEstaba = data?.groups?.some((g) => g.id === grupo.id);
-    const { data: nuevo, agregados } = sumarCurso(data, grupo);
+    // La lista de verdad REEMPLAZA al ejemplo: no se suma a los nombres inventados.
+    const base = esEjemplo ? null : data;
+    if (esEjemplo) olvidarEjemplo();
+    const yaEstaba = base?.groups?.some((g) => g.id === grupo.id);
+    const { data: nuevo, agregados } = sumarCurso(base, grupo);
     setData(nuevo);
     if (!yaEstaba) nuevaListaCargada();
-    setSelectedGroupIds((ids) => [...new Set([...ids, grupo.id])]);
+    setSelectedGroupIds((ids) => [...new Set([...(esEjemplo ? [] : ids), grupo.id])]);
     setPegado((p) => ({ ...p, texto: "", paralelo: "" }));
     setError("");
     setMessage(
@@ -2143,7 +2188,8 @@ function CuadernoEditor({ userId }) {
   // Desbloquea la lista actual cobrando los créditos una sola vez. Devuelve
   // true si se puede exportar (ya pagada, ilimitada, o cobro exitoso).
   async function asegurarPago() {
-    if (ilimitado || cuadernoPagado) return true;
+    // El ejemplo no cobra: con nombres inventados no hay cuaderno que llevarse.
+    if (ilimitado || cuadernoPagado || esEjemplo) return true;
     if (creditosDe(profile) < COSTO_CUADERNO) {
       toast(
         `Exportar el cuaderno cuesta ${COSTO_CUADERNO} créditos y no te alcanza. Recarga en Suscripción.`,
@@ -2413,6 +2459,7 @@ function CuadernoEditor({ userId }) {
     }
     track("cuaderno_exportado", {
       formato,
+      ...(esEjemplo ? { ejemplo: true } : {}),
       cursos: selectedGroups.length,
       estudiantes: totalEstudiantes,
       con_pdc: Boolean(planesExport),
@@ -3207,7 +3254,40 @@ function CuadernoEditor({ userId }) {
             Sólo tú los ves.
           </span>
         </p>
+        {/* Sin lista todavía: probar con nombres inventados antes de buscar el
+            archivo. Va aquí arriba porque es lo primero que se ve en el celular:
+            de 24 que abrieron el cuaderno, 20 se fueron sin cargar una lista. */}
+        {!data?.groups?.length && (
+          <div className="mt-4 flex flex-col gap-2 rounded-xl border border-primary/30 bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-600">
+              <strong>¿Primera vez?</strong> Pruébalo con un curso de ejemplo, sin subir nada.
+            </p>
+            <button
+              type="button"
+              onClick={probarEjemplo}
+              className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+            >
+              Probar con un ejemplo
+            </button>
+          </div>
+        )}
       </div>
+
+      {esEjemplo && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/10 p-3 text-sm text-slate-700">
+          <p className="min-w-0 flex-1">
+            <strong>Estás probando con un curso de ejemplo</strong> (nombres inventados). Pasa lista,
+            evalúa y descarga para ver cómo queda: no se guarda en tu cuenta ni cobra créditos.
+          </p>
+          <button
+            type="button"
+            onClick={dejarEjemplo}
+            className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+          >
+            Usar mi lista
+          </button>
+        </div>
+      )}
 
       {data || Object.keys(unidades.otras).length ? (
         <SelectorUnidad
@@ -3476,7 +3556,8 @@ function CuadernoEditor({ userId }) {
               className="sr-only"
             />
           </label>
-        ) : (
+        ) : null}
+        {modoLista === "pdf" ? null : (
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-4">
               <label className="flex flex-col gap-1.5 text-sm text-slate-700">
@@ -4540,7 +4621,9 @@ function CuadernoEditor({ userId }) {
               </div>
             ) : null}
             <p className="mt-3 text-xs text-slate-500">
-              {ilimitado
+              {esEjemplo
+                ? `Con el curso de ejemplo descargar es gratis. Con tu lista cuesta ${COSTO_CUADERNO} créditos, una sola vez (Excel y PDF).`
+                : ilimitado
                 ? "Tu plan es ilimitado: exportar no consume créditos."
                 : cuadernoPagado
                   ? "Cuaderno desbloqueado: descarga ambos formatos las veces que quieras sin costo extra."
