@@ -9,10 +9,12 @@ import {
   productosDeGuia,
 } from './guiasClase/index.js'
 import {
+  conEvidencias,
   evaluacionDelPdc,
   evaluacionFinal,
   evidenciaDeDemostracion,
   evidenciasDeClase,
+  revisionDeLaAnterior,
 } from './guiasClase/evidencias.js'
 import { ensayosDelProyecto } from './demostracion.js'
 
@@ -131,15 +133,36 @@ export function clasesDelPeriodo({
   const guiaDe = new Array(base.length).fill(null)
   const posDe = new Array(base.length).fill(0)
   const totalDe = new Array(base.length).fill(0)
-  const anteriorDe = new Array(base.length).fill(-1)
+  // La guía de la semana anterior: su página del cuadernillo y su reto se
+  // revisan en la primera sesión de esta semana.
+  const anteriorDe = new Array(base.length).fill(null)
+  // Qué sesión de su semana es la clase: { k, n } (0 de 1 si hay una por semana).
+  const sesionDe = new Array(base.length).fill(null)
   for (const [num, indices] of porMes) {
-    const delMes = indices.map((i) => base[i])
-    const guias = num === 'sin' ? [] : guiasDelMes({ clases: delMes, area, grado: curso?.grade })
+    // Cada guía es una semana de 80 minutos. Con 2 o más sesiones por semana
+    // (8 clases en el mes), las sesiones de la misma semana del PDC comparten su
+    // guía (08-10-2026): antes, la clase 5 en adelante se quedaba sin guía, o
+    // con la de otro tema, y la evaluación del PDC no caía en la última clase.
+    const semanas = []
     indices.forEach((i, k) => {
-      guiaDe[i] = guias[k] ?? null
+      const s = base[i].semana ?? `clase-${k}`
+      if (semanas.at(-1)?.s !== s) semanas.push({ s, indices: [] })
+      semanas.at(-1).indices.push(i)
+    })
+    const guias =
+      num === 'sin'
+        ? []
+        : guiasDelMes({ clases: semanas.map((w) => base[w.indices[0]]), area, grado: curso?.grade })
+    semanas.forEach((w, j) =>
+      w.indices.forEach((i, k) => {
+        guiaDe[i] = guias[j] ?? null
+        anteriorDe[i] = j > 0 ? guias[j - 1] ?? null : null
+        sesionDe[i] = { k, n: w.indices.length }
+      }),
+    )
+    indices.forEach((i, k) => {
       posDe[i] = k
       totalDe[i] = indices.length
-      anteriorDe[i] = k > 0 ? indices[k - 1] : -1
     })
   }
 
@@ -176,12 +199,47 @@ export function clasesDelPeriodo({
     const conProductosViejos = [...marcados].some((id) => /:(hacer1|hacer2|saber)$/.test(id))
     let deEvidencias = []
     if (conGuia && !conProductosViejos) {
-      const anterior = evaluadaCon ? null : guiaDe[anteriorDe[i]] ?? null
+      const { k, n } = sesionDe[i] ?? { k: 0, n: 1 }
+      // La tarea de la semana anterior se revisa en la PRIMERA sesión de esta.
+      const anterior = evaluadaCon || k > 0 ? null : anteriorDe[i]
       const ultima = posDe[i] === totalDe[i] - 1 && totalDe[i] > 1
+      // La semana de la evaluación con varias sesiones: lección, estaciones y
+      // cuaderno no entran en una sesión de 40 minutos. Las estaciones van en la
+      // 1.ª sesión de esa semana; la lección y el cuaderno, en la última.
+      const semanaDeEvaluacion = n > 1 && totalDe[i] > 1 && posDe[i] + (n - 1 - k) === totalDe[i] - 1
+      const esEstacion = (p) => /:e\d+$/.test(p.id)
       const ev = ultima ? evaluacionDelPdc(guia, anterior) : null
-      deEvidencias = ev ? ev.productos : evidenciasDeClase(guia, anterior)
-      if (deEvidencias.length)
-        deEvidencias = deEvidencias.concat(productosDeGuia(guia, metas).filter((p) => p.dimension === 'ser'))
+      if (ev && semanaDeEvaluacion)
+        deEvidencias = ev.productos
+          .filter((p) => !esEstacion(p))
+          .map((p) => (p.casilla === 'lecciones' ? { ...p, cuando: 'Al empezar la sesión' } : p))
+      else if (ev) deEvidencias = ev.productos
+      else if (semanaDeEvaluacion && k === 0)
+        deEvidencias = [
+          ...(evaluacionDelPdc(guia, null)?.productos ?? [])
+            .filter(esEstacion)
+            .map((p) => ({ ...p, cuando: 'Circuito de estaciones' })),
+          ...revisionDeLaAnterior(anterior),
+        ]
+      else if (n === 1) deEvidencias = evidenciasDeClase(guia, anterior)
+      else {
+        // Varias sesiones en la semana: la 1.ª observa el gesto en la cancha y
+        // revisa la tarea; las siguientes, la explicación (o el gesto otra vez,
+        // si la guía no pide explicar).
+        const deHoy = evidenciasDeClase(guia, null)
+        const explica = deHoy.filter((p) => p.casilla === 'explica')
+        deEvidencias =
+          k === 0
+            ? [...deHoy.filter((p) => p.casilla !== 'explica'), ...revisionDeLaAnterior(anterior)]
+            : explica.length
+              ? explica
+              : deHoy
+      }
+      const ser = productosDeGuia(guia, metas).filter((p) => p.dimension === 'ser')
+      // Una clase de partido o festival que no es la última del mes (lo que
+      // pasa con varias sesiones por semana) no tiene evidencia propia: se
+      // califica el Ser, no las notas viejas sin total.
+      if (deEvidencias.length || conEvidencias(guia)) deEvidencias = deEvidencias.concat(ser)
     }
     const productos = (
       deEvidencias.length
@@ -205,6 +263,7 @@ export function clasesDelPeriodo({
     return {
       ...clase,
       numeroEnMes: posDe[i] + 1,
+      ...(sesionDe[i]?.n > 1 ? { sesion: sesionDe[i] } : {}),
       guia: conGuia ? guiaConMetas(guia, metas) : null,
       productos,
     }

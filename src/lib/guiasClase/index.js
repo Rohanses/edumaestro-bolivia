@@ -73,6 +73,10 @@ export function familiaDeTema({ area, grado, tema } = {}) {
   )
 }
 
+// Las familias con más de un mes (vóley y básquet: 8 guías por grado) los
+// escriben de 4 en 4, en orden.
+const GUIAS_POR_MES = 4
+
 /**
  * Las guías de las clases de un mes, en orden.
  *
@@ -82,9 +86,26 @@ export function familiaDeTema({ area, grado, tema } = {}) {
 export function guiasDelMes({ clases = [], area, grado } = {}) {
   const g = gradoNum(grado)
   const usadas = new Set()
+  // Vóley y básquet traen dos meses de guías (4 + 4): un PDC trabaja UNO. Sin
+  // esto, un PDC del 1.º mes con 2 clases por semana (8 clases) se llevaba en
+  // sus clases 5 a 8 las guías del 2.º mes, con otros temas y otra lección
+  // (08-10-2026). Se usan sólo los meses donde casa algún tema del PDC.
+  const mesesDe = (familia, lista) => {
+    const casan = new Set(
+      lista.flatMap((guia, i) =>
+        clases.some((c) => familiaDeTema({ area, grado: g, tema: c.tema })?.id === familia.id && guia.tema.test(c.tema ?? ''))
+          ? [Math.floor(i / GUIAS_POR_MES)]
+          : [],
+      ),
+    )
+    return casan.size ? casan : null
+  }
   return clases.map((clase, posicion) => {
     const familia = familiaDeTema({ area, grado: g, tema: clase.tema })
-    const lista = familia?.guias?.[g] ?? []
+    const todas = familia?.guias?.[g] ?? []
+    const porMeses = todas.length >= 2 * GUIAS_POR_MES && todas.length % GUIAS_POR_MES === 0
+    const meses = porMeses ? mesesDe(familia, todas) : null
+    const lista = meses ? todas.filter((_, i) => meses.has(Math.floor(i / GUIAS_POR_MES))) : todas
     if (!lista.length) return null
     const libres = lista.map((guia, i) => ({ guia, i })).filter(({ guia }) => !usadas.has(guia.id))
     const casan = libres.filter(({ guia }) => guia.tema.test(clase.tema ?? ''))
