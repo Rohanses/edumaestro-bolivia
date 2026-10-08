@@ -53,6 +53,7 @@ export default function PasarLista({
   onNee,
   ausencias = {},
   trabajos = {},
+  proyectos = {},
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -105,6 +106,7 @@ export default function PasarLista({
           notasCurso: notas?.[curso?.id],
           metas: metas?.[curso?.id],
           trabajos: trabajos?.[curso?.id],
+          proyectos,
         }).find((c) => c.fecha === fecha) ?? null
       )
     }

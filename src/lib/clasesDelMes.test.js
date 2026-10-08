@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { clasesDelPeriodo, criterioDe, mesesDelCurso, rotuloDeClase } from './clasesDelMes.js'
+import {
+  clasesDelPeriodo,
+  columnasDelRegistro,
+  criterioDe,
+  mesesDelCurso,
+  rotuloDeClase,
+  rotulosDelRegistro,
+} from './clasesDelMes.js'
 import { planDelTrimestre } from './cuadernoPDC.js'
 
 const curso = { level: 'Primaria', grade: '5', parallel: 'A' }
@@ -74,13 +81,35 @@ describe('el cronograma diario que sale del PDC mensual', () => {
     expect(casillas).toEqual(expect.arrayContaining(['lecciones', 'marcas', 'cuaderno']))
   })
 
-  it('todo lo de Saber y Hacer va a una casilla, y su número es la columna del registro', () => {
-    for (const p of clases.flatMap((c) => c.productos)) {
-      if (p.dimension === 'ser') continue
-      expect(p.casilla, p.id).toBeTruthy()
-      expect(p.criterio, p.id).toBeGreaterThanOrEqual(0)
-      expect(p.criterio, p.id).toBeLessThan(5)
-    }
+  /**
+   * El registro principal sigue POR CRITERIO DEL PDC (usuario, 07-10-2026): la
+   * hoja de clase lleva los trabajos del día y cada casilla del registro es el
+   * promedio de los trabajos de su criterio. Si no entran en 5, se agrupan por
+   * PDC. La evaluación final y la demostración ocupan una casilla más.
+   */
+  it('cada trabajo va a una casilla de criterio del PDC, y la evaluación final suma en la suya', () => {
+    const rot = rotulosDelRegistro(plan, clases)
+    const criteriosSaber = plan.criterios.saber.length
+    expect(rot.saber).toHaveLength(criteriosSaber + 1)
+    expect(rot.saber.at(-1)).toBe('Evaluación final')
+    for (const c of clases)
+      for (const p of c.productos.filter((x) => x.dimension !== 'ser')) {
+        expect(p.criterio, p.id).toBeGreaterThanOrEqual(0)
+        expect(p.criterio, p.id).toBeLessThan(rot[p.dimension].length)
+      }
+    const final = clases.at(-1).productos.find((p) => p.id === 'final:leccion')
+    expect(final?.criterio).toBe(criteriosSaber)
+    expect(clases.slice(0, -1).some((c) => c.productos.some((p) => p.id === 'final:leccion'))).toBe(false)
+  })
+
+  it('el proyecto: ensayos en las clases previas y la demostración con su cotejo', () => {
+    const proyectos = { x: { id: 'x', nombre: 'Rítmica', fecha: fechas[11], cursoIds: [curso.id] } }
+    const conProyecto = clasesDelPeriodo({ plan, fechas, curso: { ...curso, id: 'c1' }, area, proyectos: { x: { ...proyectos.x, cursoIds: ['c1'] } } })
+    const ensayos = conProyecto.filter((c) => c.ensayo)
+    expect(ensayos.length).toBeGreaterThanOrEqual(6)
+    const demo = conProyecto.at(-1).productos.find((p) => p.casilla === 'demostracion')
+    expect(demo?.items?.length).toBe(4)
+    expect(rotulosDelRegistro(plan, conProyecto).hacer.at(-1)).toBe('Demostración')
   })
 
   it('el Ser sigue con su criterio del PDC', () => {
@@ -317,5 +346,30 @@ describe('las notas ya puestas y los cambios del PDC', async () => {
       hacer: 40,
     })
     expect(JSON.stringify(notas)).toBe(copia)
+  })
+})
+
+describe('las columnas del registro principal', () => {
+  const plan6 = {
+    criterios: {
+      saber: [1, 1, 2, 2, 3, 3].map((num, i) => ({ num, texto: `c${i + 1}` })),
+    },
+  }
+
+  it('si los criterios no entran en 5, se agrupan por PDC', () => {
+    const cols = columnasDelRegistro(plan6, 'saber', 'Evaluación final')
+    expect(cols.agrupado).toBe(true)
+    expect(cols.rotulos).toEqual(['PDC 1: c1 / c2', 'PDC 2: c3 / c4', 'PDC 3: c5 / c6', 'Evaluación final'])
+    // Los dos criterios del PDC 2 caen en la misma casilla.
+    expect(cols.columna(2)).toBe(1)
+    expect(cols.columna(3)).toBe(1)
+    expect(cols.columna('extra')).toBe(3)
+  })
+
+  it('si entran, una casilla por criterio, como siempre', () => {
+    const cols = columnasDelRegistro({ criterios: { saber: plan6.criterios.saber.slice(0, 4) } }, 'saber')
+    expect(cols.agrupado).toBe(false)
+    expect(cols.rotulos).toHaveLength(4)
+    expect(cols.columna(3)).toBe(3)
   })
 })

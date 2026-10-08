@@ -3,18 +3,18 @@ import { fraccion } from '../notasDeClase.js'
 import { EVALUACION_PDC_VOLEIBOL, EVIDENCIAS_VOLEIBOL } from './voleibolEvaluacion.js'
 
 /**
- * Las 5 casillas del registro, por TIPO DE EVIDENCIA (decisión del usuario,
- * 07-10-2026).
+ * Los TIPOS DE EVIDENCIA de Educación Física (decisión del usuario, 07-10-2026).
  *
- * POR QUÉ. El registro oficial tiene 5 casillas en Saber y 5 en Hacer, y antes
- * cada una era un criterio del PDC: con 3 PDC salían 6, y la nota venía casi
- * toda de la cancha. Ahora cada casilla junta las notas de UN tipo de evidencia
- * de todo el trimestre —las lecciones, las fichas, el cuaderno…—, así el
- * cuaderno del estudiante cuenta lo que vale el Saber (45 de 100, RM 0001/2026
- * Art. 29) y la columna dice qué es: «Lecciones», no «criterio 3».
+ * POR QUÉ. La nota de EF salía casi toda de la cancha y con escalas de
+ * apreciación: el cuaderno, las lecciones y las fichas no contaban, aunque el
+ * Saber vale 45 de 100 (RM 0001/2026, Art. 29). Cada clase califica ahora
+ * evidencias de estos tipos, en la HOJA DE CLASE de ese día.
  *
- * Cada nota sigue atada al criterio del PDC que evidencia (eso va en la
- * programación de evaluaciones, RM 0001/2026 Art. 6).
+ * El REGISTRO PRINCIPAL no cambia de forma: sigue por criterio del PDC, y cada
+ * casilla es el promedio de los trabajos que evidencian ese criterio; si no
+ * entran en 5, se agrupan por PDC (clasesDelMes.js, columnasDelRegistro). El
+ * tipo sirve para la programación de evaluaciones y para el rótulo corto de la
+ * hoja de clase («Lec», «Mar1»).
  *
  * TODO SE CUENTA. Las evidencias son conteos con su total: aciertos sobre la
  * clave, puntos del cotejo que cumple, logros sobre los intentos. Se guardan
@@ -236,6 +236,29 @@ export function evaluacionFinal(guiasDeEvaluacion = [], { porPdc = 4 } = {}) {
       cuando: 'Última semana del trimestre',
     }),
   }
+}
+
+/**
+ * Lo que se mira en la demostración de fin de trimestre: conductas que se ven,
+ * no «coopera casi siempre». Va a la casilla Demostración (Hacer).
+ */
+export const COTEJO_DEMOSTRACION = [
+  'Hace los movimientos al ritmo de la música',
+  'Cambia de formación a tiempo',
+  'Usa el material y, si se le cae, lo recoge y sigue',
+  'Termina la coreografía con su grupo',
+]
+
+export function evidenciaDeDemostracion(proyecto) {
+  return producto({
+    id: `demostracion:${proyecto?.id ?? 'proyecto'}`,
+    casilla: 'demostracion',
+    titulo: `Demostración: ${proyecto?.nombre || 'proyecto de fin de trimestre'}`,
+    total: COTEJO_DEMOSTRACION.length,
+    items: COTEJO_DEMOSTRACION,
+    donde: 'cancha',
+    cuando: 'El día de la demostración',
+  })
 }
 
 const promedio = (lista) => (lista.length ? lista.reduce((a, b) => a + b, 0) / lista.length : null)

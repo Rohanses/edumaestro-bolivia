@@ -559,6 +559,7 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
           ...(clase.guia.aula ? [['En el aula', clase.guia.aula]] : []),
           ['Cuadernillo', `Página «${clase.guia.pagina.titulo}»`],
           ['Si llueve', clase.guia.lluvia],
+          ...momentosEspeciales(clase),
         ]
       : [
           ['Tema', clase.tema || '____________________________________________'],
@@ -636,6 +637,22 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
         bandaTitulo(doc, `CLASE ${clase.numero} · ${ddmm(clase.fecha)} (continuación)`, `${config.area || ''} · ${curso.label}`)
     },
   })
+}
+
+/**
+ * Lo que cambia la clase de un día (07-10-2026): la evaluación del PDC, la
+ * evaluación final, los 20 minutos de ensayo del proyecto y la demostración.
+ */
+function momentosEspeciales(clase) {
+  const filas = []
+  if (clase.productos?.some((p) => /^pdc-.*:leccion$/.test(p.id)))
+    filas.push(['EVALUACIÓN DEL PDC', '10-25 min: lección (5 preguntas). 25-60 min: circuito de estaciones. Mientras escriben, revisa los cuadernos.'])
+  if (clase.evaluacionFinal)
+    filas.push(['EVALUACIÓN FINAL', `${clase.evaluacionFinal.preguntas.length} preguntas de las lecciones del trimestre (hoja aparte).`])
+  if (clase.ensayo)
+    filas.push(['ENSAYO (últimos 20 min)', `Ensayo ${clase.ensayo.numero}: ${clase.ensayo.objetivo}. ${clase.ensayo.pasos.join(' ')}`])
+  if (clase.demostracion) filas.push(['DEMOSTRACIÓN', `Hoy: ${clase.demostracion.nombre || 'proyecto de fin de trimestre'}.`])
+  return filas
 }
 
 /**
@@ -939,7 +956,7 @@ export function crearRegistroAutoevaluacionPdf({ config, curso, cursos, periodo,
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, trabajos = {}, opciones = {} }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, trabajos = {}, proyectos = {}, opciones = {} }) {
   const marcaDe = marcaAdaptada(nee, claveEstudiante)
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
@@ -970,7 +987,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       const marcasCurso = marcas?.[curso.id] ?? null
       const notasCurso = notas?.[curso.id] ?? null
       const clases = plan && fechas.length
-        ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id], trabajos: trabajos?.[curso.id] })
+        ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id], trabajos: trabajos?.[curso.id], proyectos })
         : []
       const confirmado = (clase) => Boolean(clase.num && cierres?.[curso.id]?.[idDelMes(periodo.id, clase.num)])
       const delPapel = casillas?.[curso.id]?.[periodo.id] ?? null

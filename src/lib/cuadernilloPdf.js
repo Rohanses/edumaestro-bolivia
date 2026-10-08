@@ -771,7 +771,11 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
   const juegos = respuestasDeJuegos(guia, clase)
   seccion(
     'Cuadernillo',
-    `Página «${guia.pagina.titulo}» y, al reverso, «¡Juego y aprendo!»: dibujo para colorear y ${juegos.nombre.toLowerCase()}. Se trabaja en el aula y se revisa a fin de mes (Saber).`,
+    `Página «${guia.pagina.titulo}» y, al reverso, «¡Juego y aprendo!»: dibujo para colorear y ${juegos.nombre.toLowerCase()}. ${
+      (clase?.productos ?? []).some((p) => p.items)
+        ? 'Es tarea para la casa: se revisa en la clase siguiente, al pasar lista (Saber).'
+        : 'Se trabaja en el aula y se revisa a fin de mes (Saber).'
+    }`,
   )
   seccion('Respuestas del cuadernillo', [
     ...(conComplemento
@@ -780,14 +784,39 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
     ...juegos.lineas.map((r) => `${juegos.nombre}: ${r}`),
   ])
 
-  const ev = guia.evaluacion
-  const fila = (dim, e) =>
-    `${dim}: ${e.que} — ${MEDICION[e.medicion]}${e.meta ? `, meta ${e.meta} (ajústala a tu curso)` : ''}`
-  seccion('Qué se registra hoy', [
-    fila('Hacer 1', ev.hacer1),
-    fila('Hacer 2', ev.hacer2),
-    fila('Ser', ev.ser),
-  ])
+  // Con evidencias (07-10-2026): lo que se registra hoy sale de la clase —su
+  // cotejo o su clave—, no de la guía, y la tarea se revisa la clase siguiente.
+  const evidencias = (clase?.productos ?? []).filter((p) => p.items)
+  if (evidencias.length) {
+    seccion(
+      'Qué se registra hoy (en la hoja de clase)',
+      (clase.productos ?? []).map((p) => {
+        const clave = p.casilla === 'lecciones' || p.casilla === 'fichas'
+        const como = p.items
+          ? `${clave ? 'aciertos' : 'puntos que cumple'} de ${p.meta}: ${p.items.join('; ')}`
+          : MEDICION[p.medicion] ?? ''
+        return `${p.cuando ? `${p.cuando} · ` : ''}${p.titulo} — ${como}`
+      }),
+      { vinetas: true },
+    )
+  } else {
+    const ev = guia.evaluacion
+    const fila = (dim, e) =>
+      `${dim}: ${e.que} — ${MEDICION[e.medicion]}${e.meta ? `, meta ${e.meta} (ajústala a tu curso)` : ''}`
+    seccion('Qué se registra hoy', [fila('Hacer 1', ev.hacer1), fila('Hacer 2', ev.hacer2), fila('Ser', ev.ser)])
+  }
+  if (clase?.ensayo)
+    seccion(`Últimos 20 min: ensayo ${clase.ensayo.numero} del proyecto (${clase.ensayo.objetivo})`, clase.ensayo.pasos, {
+      vinetas: true,
+    })
+  if (clase?.evaluacionFinal)
+    seccion('Evaluación final del trimestre', [
+      `${clase.evaluacionFinal.preguntas.length} preguntas de las lecciones del trimestre, con su clave. Suma a la nota (Saber) y arma la lista de nivelación de quien no llegue a 51.`,
+    ])
+  if (clase?.demostracion)
+    seccion('Hoy es la demostración', [
+      `${clase.demostracion.nombre || 'Proyecto de fin de trimestre'}: se califica con su lista de cotejo (Hacer).`,
+    ])
   seccion('Si llueve o no hay cancha', guia.lluvia)
 }
 

@@ -8,7 +8,13 @@ import {
   nombreMes,
   productosDeGuia,
 } from './guiasClase/index.js'
-import { CASILLAS, evaluacionDelPdc, evidenciasDeClase } from './guiasClase/evidencias.js'
+import {
+  evaluacionDelPdc,
+  evaluacionFinal,
+  evidenciaDeDemostracion,
+  evidenciasDeClase,
+} from './guiasClase/evidencias.js'
+import { ensayosDelProyecto } from './demostracion.js'
 
 /**
  * El cronograma diario que sale del PDC mensual.
@@ -94,6 +100,7 @@ export function clasesDelPeriodo({
   notasCurso,
   metas,
   trabajos = [],
+  proyectos = {},
 } = {}) {
   if (!fechas.length) return []
   const base = fechas.map((fecha, i) => {
@@ -202,19 +209,80 @@ export function clasesDelPeriodo({
       productos,
     }
   })
-  return porEvidencias(clases) ? aCasillas(clases) : clases
+  if (!porEvidencias(clases)) return clases
+  const conCierre = conCierreDelTrimestre(conTipo(clases), {
+    proyecto: proyectoDelPeriodo(proyectos, curso, fechas),
+  })
+  return aColumnas(conCierre, plan)
 }
 
 /**
- * ¿El periodo se registra por TIPO DE EVIDENCIA (las 5 casillas de
- * evidencias.js)? Sí cuando alguna clase tiene guía: hoy, Educación Física de
- * Primaria 4°-6°. Las demás áreas siguen con una casilla por criterio del PDC.
+ * El proyecto de demostración del curso en este periodo: el que tiene su fecha
+ * entre la primera clase y una semana después de la última.
+ */
+export function proyectoDelPeriodo(proyectos = {}, curso, fechas = []) {
+  if (!curso?.id || !fechas.length) return null
+  const orden = [...fechas].sort()
+  const tope = new Date(`${orden.at(-1)}T12:00:00`)
+  tope.setDate(tope.getDate() + 7)
+  const hasta = tope.toISOString().slice(0, 10)
+  return (
+    Object.values(proyectos ?? {}).find(
+      (p) => p?.cursoIds?.includes(curso.id) && p.fecha && p.fecha >= orden[0] && p.fecha <= hasta,
+    ) ?? null
+  )
+}
+
+/**
+ * Lo que cierra el trimestre (decisión del usuario, 07-10-2026):
+ *   · la EVALUACIÓN FINAL (Reglamento, Art. 61), armada con las lecciones de los
+ *     PDC del trimestre, en la última clase: suma a la casilla Lecciones;
+ *   · el PROYECTO: sus ensayos ocupan los últimos 20 minutos de las clases que
+ *     les tocan, y la demostración se califica en la casilla Demostración.
+ */
+function conCierreDelTrimestre(clases, { proyecto }) {
+  if (!clases.length) return clases
+  const deEvaluacion = clases.filter((c) => c.productos.some((p) => /^pdc-.*:leccion$/.test(p.id)))
+  const final = evaluacionFinal(deEvaluacion.map((c) => c.guia).filter(Boolean))
+  const ensayos = proyecto
+    ? ensayosDelProyecto({ fechas: clases.map((c) => c.fecha), fecha: proyecto.fecha })
+    : []
+  const ensayoDe = Object.fromEntries(ensayos.map((e) => [e.fecha, e]))
+  // La demostración, en la clase de su fecha (o la primera después, si ese día no hay clase).
+  const enDemostracion = proyecto
+    ? (clases.find((c) => c.fecha >= proyecto.fecha) ?? clases.at(-1)).fecha
+    : null
+  const ultima = clases.at(-1).fecha
+  return clases.map((c) => {
+    const extra = []
+    if (final && c.fecha === ultima) extra.push(final.producto)
+    if (enDemostracion && c.fecha === enDemostracion) extra.push(evidenciaDeDemostracion(proyecto))
+    const conExtra = extra.length
+      ? {
+          ...c,
+          productos: [
+            ...c.productos,
+            // Su columna se decide en aColumnas: no son de un criterio del PDC.
+            ...extra.map((p) => ({ ...p, criterio: EXTRA })),
+          ],
+        }
+      : c
+    if (c.fecha === ultima && final) conExtra.evaluacionFinal = final
+    if (ensayoDe[c.fecha]) conExtra.ensayo = ensayoDe[c.fecha]
+    if (c.fecha === enDemostracion) conExtra.demostracion = proyecto
+    return conExtra
+  })
+}
+
+/**
+ * ¿El periodo tiene evidencias (cotejos, claves, lecciones)? Sí cuando alguna
+ * clase tiene guía: hoy, Educación Física de Primaria 4°-6°.
  */
 export const porEvidencias = (clases = []) =>
   clases.some((c) => c.guia || c.productos?.some((p) => p.casilla))
 
-/** La casilla de lo que todavía no tiene evidencias escritas (otras familias, catálogo, trabajos). */
-function casillaDe(p) {
+/** El tipo de evidencia de lo que todavía no lo trae (otras familias, catálogo, trabajos). */
+function tipoDe(p) {
   if (p.casilla) return p.casilla
   if (p.dimension === 'saber') return 'resumen'
   if (/:hacer2$/.test(p.id ?? '')) return 'juego'
@@ -222,44 +290,100 @@ function casillaDe(p) {
   return 'tecnica'
 }
 
+/** Pone el tipo de evidencia a lo de Saber y Hacer: da el rótulo corto de la hoja de clase. */
+const conTipo = (clases) =>
+  clases.map((c) => ({
+    ...c,
+    productos: c.productos.map((p) =>
+      p.dimension === 'saber' || p.dimension === 'hacer' ? { ...p, casilla: tipoDe(p) } : p,
+    ),
+  }))
+
+// La evaluación final (Saber) y la demostración (Hacer) no son de un criterio
+// del PDC: van a su propia columna, al final.
+const EXTRA = 'extra'
+const MAX_CASILLAS = 5
+
 /**
- * Pasa los productos de Saber y Hacer a su casilla: el «criterio» de la nota es
- * el número de casilla (0-4), que es lo que agrupa el registro. El criterio del
- * PDC queda en `criterioPdc` para la programación de evaluaciones. El Ser no
- * cambia: sigue por criterio del PDC, con Asistencia y Participación delante.
+ * Las columnas del registro principal en una dimensión (decisión del usuario,
+ * 07-10-2026): el registro sigue siendo POR CRITERIO DEL PDC; cada casilla es
+ * el promedio de los trabajos de la hoja de clase que evidencian ese criterio.
+ * Si no entran en las 5 casillas del registro, se AGRUPAN por PDC (el promedio
+ * de todos los trabajos de ese PDC). La evaluación final o la demostración,
+ * cuando hay, ocupan una casilla más.
+ *
+ * @returns { rotulos: string[], columna: (criterio) => índice | null }
  */
-function aCasillas(clases) {
+export function columnasDelRegistro(plan, dimension, extra = null) {
+  const crit = plan?.criterios?.[dimension] ?? []
+  const conExtra = (rotulos) => (extra ? [...rotulos, extra] : rotulos)
+  if (crit.length + (extra ? 1 : 0) <= MAX_CASILLAS)
+    return {
+      rotulos: conExtra(crit.map((c) => `PDC ${c.num}: ${c.texto}`)),
+      agrupado: false,
+      columna: (k) => (k === EXTRA ? (extra ? crit.length : null) : crit[k] ? k : null),
+    }
+  const nums = [...new Set(crit.map((c) => c.num))]
+  return {
+    rotulos: conExtra(
+      nums.map(
+        (n) =>
+          `PDC ${n}: ${crit
+            .filter((c) => c.num === n)
+            .map((c) => c.texto)
+            .join(' / ')}`,
+      ),
+    ),
+    agrupado: true,
+    columna: (k) => (k === EXTRA ? (extra ? nums.length : null) : crit[k] ? nums.indexOf(crit[k].num) : null),
+  }
+}
+
+const EXTRA_DE = { saber: 'Evaluación final', hacer: 'Demostración' }
+const extrasDe = (clases) => ({
+  saber: clases.some((c) => c.productos.some((p) => p.criterio === EXTRA && p.dimension === 'saber'))
+    ? EXTRA_DE.saber
+    : null,
+  hacer: clases.some((c) => c.productos.some((p) => p.criterio === EXTRA && p.dimension === 'hacer'))
+    ? EXTRA_DE.hacer
+    : null,
+})
+
+/**
+ * Cada nota de Saber y Hacer, a su columna del registro principal. El criterio
+ * del PDC queda en `criterioPdc`; `criterio` pasa a ser la columna, que es lo
+ * que agrupa el registro (casillasDelRegistro). El Ser no cambia.
+ */
+function aColumnas(clases, plan) {
+  const extras = extrasDe(clases)
+  const cols = {
+    saber: columnasDelRegistro(plan, 'saber', extras.saber),
+    hacer: columnasDelRegistro(plan, 'hacer', extras.hacer),
+  }
   return clases.map((c) => ({
     ...c,
     productos: c.productos.map((p) => {
-      if (p.dimension !== 'saber' && p.dimension !== 'hacer') return p
-      const casilla = casillaDe(p)
-      return {
-        ...p,
-        casilla,
-        criterioPdc: p.criterio,
-        criterio: CASILLAS[p.dimension].findIndex((x) => x.id === casilla),
-      }
+      if (!cols[p.dimension]) return p
+      return { ...p, criterioPdc: p.criterio, criterio: cols[p.dimension].columna(p.criterio) }
     }),
   }))
 }
 
 /**
- * Los rótulos de las columnas del registro de un periodo: con evidencias, el
- * Saber y el Hacer son las 5 casillas («Lecciones», «Fichas»…); sin ellas, los
- * criterios del PDC como siempre.
+ * Los rótulos de las columnas del registro de un periodo: los criterios de los
+ * PDC (agrupados por PDC si no entran), más la evaluación final y la
+ * demostración cuando las hay.
  */
 export function rotulosDelRegistro(plan, clases = []) {
   if (!plan) return null
   const delPdc = (k) => (plan.criterios?.[k] ?? []).map((c) => `PDC ${c.num}: ${c.texto}`)
   if (!porEvidencias(clases))
     return plan.totalCriterios ? { ser: delPdc('ser'), saber: delPdc('saber'), hacer: delPdc('hacer') } : null
-  return {
-    ser: delPdc('ser'),
-    saber: CASILLAS.saber.map((c) => c.nombre),
-    hacer: CASILLAS.hacer.map((c) => c.nombre),
-    porEvidencias: true,
-  }
+  // Las clases ya pasaron por aColumnas: el extra se reconoce por su id.
+  const hay = (dim, re) => clases.some((c) => c.productos.some((p) => p.dimension === dim && re.test(p.id)))
+  const saber = columnasDelRegistro(plan, 'saber', hay('saber', /^final:/) ? EXTRA_DE.saber : null)
+  const hacer = columnasDelRegistro(plan, 'hacer', hay('hacer', /^demostracion:/) ? EXTRA_DE.hacer : null)
+  return { ser: delPdc('ser'), saber: saber.rotulos, hacer: hacer.rotulos, porEvidencias: true }
 }
 
 /**
@@ -277,6 +401,7 @@ export function mesesDelCurso({
   notasCurso,
   metas,
   trabajos = [],
+  proyectos = {},
   soloConGuia = false,
 } = {}) {
   const meses = []
@@ -290,6 +415,7 @@ export function mesesDelCurso({
       notasCurso,
       metas,
       trabajos,
+      proyectos,
     })
     const porPdc = new Map()
     for (const clase of todas) {
