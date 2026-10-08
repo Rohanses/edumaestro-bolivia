@@ -1,3 +1,4 @@
+import { descargarArchivo } from './descargarArchivo.js'
 import { sufijoPDC } from './temasPdc.js'
 import { necesidadConCantidad } from './adaptacionesTemas.js'
 import {
@@ -438,12 +439,5 @@ async function armarDocxMultigrado(d, orientacion) {
 
 export async function generarYDescargarDocxMultigrado(datos) {
   const { blob, nombre } = await generarDocxMultigradoBlob(datos)
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nombre
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  URL.revokeObjectURL(url)
+  descargarArchivo(blob, nombre)
 }

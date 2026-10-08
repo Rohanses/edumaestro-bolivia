@@ -170,7 +170,7 @@ export function crearEvaluacionMesPdf({
       p.clase.esEvaluacion ? `${p.clase.numero} (Ev. PDC)` : String(p.clase.numero),
       ddmm(p.clase.fecha),
       p.titulo,
-      p.cuando,
+      p.cuando ?? '',
       instrumento(p),
       `${casillaPorId(p.casilla)?.nombre ?? ''} (${DIMENSION[p.dimension] ?? 'Hacer'})`,
     ]),
@@ -220,17 +220,22 @@ export function crearEvaluacionMesPdf({
     for (const p of c.productos) {
       parrafo(`${p.titulo}`, { negrita: true })
       parrafo(
-        `${p.cuando} · Casilla: ${casillaPorId(p.casilla)?.nombre} (${p.dimension === 'saber' ? 'Saber' : 'Hacer'}) · Se anota: ${seAnota(p)}`,
+        `${p.cuando ? `${p.cuando} · ` : ''}Casilla: ${casillaPorId(p.casilla)?.nombre ?? '—'} (${DIMENSION[p.dimension] ?? 'Hacer'}) · Se anota: ${seAnota(p)}`,
         { tam: 8.5, color: GRIS },
       )
-      if (p.items && p.id.endsWith(':leccion')) {
+      // La lección del PDC trae preguntas y clave. La evaluación final del
+      // trimestre («final:leccion») también termina en «:leccion», pero puede
+      // caer en una clase sin evaluación del PDC (una feria de clausura): ahí
+      // c.evaluacion es null y el cuaderno entero no se descargaba (08-10-2026).
+      // La final tiene su propio documento; aquí va sólo su clave.
+      if (p.items && p.id.endsWith(':leccion') && c.evaluacion?.leccion) {
         tabla({
           head: [['N°', 'Pregunta', 'Respuesta correcta (clave)']],
           body: c.evaluacion.leccion.map((q, i) => [i + 1, q.p, q.r]),
           columnStyles: { 0: { cellWidth: 9, halign: 'center' }, 2: { cellWidth: 70 } },
         })
       } else if (p.items) {
-        const esClave = p.casilla === 'fichas'
+        const esClave = p.casilla === 'fichas' || p.casilla === 'lecciones'
         tabla({
           head: [[esClave ? 'Clave: respuestas correctas' : 'Lista de cotejo: un punto por cada uno', '']],
           body: p.items.map((t, i) => [`${i + 1}. ${t}`, esClave ? '' : 'Sí / No']),
@@ -281,7 +286,7 @@ export function crearEvaluacionMesPdf({
   // ── 4. Planilla del mes ──
   nuevaHoja('landscape')
   titulo(`Planilla del mes · ${curso?.label ?? ''} · ${etiqueta}`)
-  const columnas = todos.map((p) => `C${p.clase.numero} ${codigo(p)}\n/${p.meta}`)
+  const columnas = todos.map((p) => `C${p.clase.numero} ${codigo(p) ?? ''}${p.meta ? `\n/${p.meta}` : ''}`)
   const estudiantes = curso?.students ?? []
   tabla({
     head: [['N°', 'APELLIDOS Y NOMBRES', ...columnas]],

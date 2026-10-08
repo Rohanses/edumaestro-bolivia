@@ -1,3 +1,4 @@
+import { descargarArchivo } from './descargarArchivo.js'
 import { necesidadConCantidad } from './adaptacionesTemas.js'
 import {
   AlignmentType,
@@ -849,12 +850,5 @@ async function armarDocxEspecial(d, orientacion) {
 
 export async function generarYDescargarDocxEspecial(datos) {
   const { blob, nombre } = await generarDocxEspecialBlob(datos)
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nombre
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  URL.revokeObjectURL(url)
+  descargarArchivo(blob, nombre)
 }

@@ -1,3 +1,4 @@
+import { descargarArchivo } from './descargarArchivo.js'
 import { sufijoPDC } from './temasPdc.js'
 import { PUNTOS_FICHA, tablaFicha } from './registroEnPapel.js'
 import {
@@ -1232,14 +1233,7 @@ async function empaquetar(hijos, orientacion, d) {
 
 /** Dispara la descarga de un blob como archivo (reutilizable). */
 export function descargarBlob(blob, nombre) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nombre
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  URL.revokeObjectURL(url)
+  descargarArchivo(blob, nombre)
 }
 
 /** Genera y descarga el .docx del PDC (comportamiento de siempre). */
@@ -1278,14 +1272,7 @@ function documentoA4(hijos) {
 
 async function descargarDocx(doc, nombre) {
   const blob = await Packer.toBlob(doc)
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nombre
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  URL.revokeObjectURL(url)
+  descargarArchivo(blob, nombre)
 }
 
 /** Banda de ponderación oficial 2026 (Ser 10 · Saber 45 · Hacer 40 · Autoeval 5 = 100). */
