@@ -302,6 +302,18 @@ async function leerArchivoLista(file) {
   return (await file.text()).split(/\r?\n/);
 }
 
+/** Descarga unos bytes de PDF (el cuaderno unido con sus anexos). */
+function guardarBytes(bytes, nombre) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombre.endsWith(".pdf") ? nombre : `${nombre}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function safeFileName(value) {
   return slug(value || "cuaderno-pedagogico") || "cuaderno-pedagogico";
 }
@@ -2389,14 +2401,14 @@ function CuadernoEditor({ userId }) {
     // Sin esto, un error al armar el archivo no avisaba nada: el botón
     // simplemente no descargaba.
     try {
-      exportarArchivo(formato);
+      await exportarArchivo(formato);
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el ${formato === "excel" ? "Excel" : "PDF"}: ${e.message}`, "error");
     }
   }
 
-  function exportarArchivo(formato) {
+  async function exportarArchivo(formato) {
     const planesBase = planesParaExportar();
     // Con evidencias (EF 4°-6°), el Excel rotula Saber y Hacer con las 5 casillas
     // por tipo de evidencia, como el PDF (clasesDelMes.js, rotulosDelRegistro).
@@ -2489,7 +2501,14 @@ function CuadernoEditor({ userId }) {
           centralizador: true,
         },
       });
-      doc.save(nombreCuaderno("cuaderno-pedagogico", { config, grupos: selectedGroups, periodos: periodosCuaderno }));
+      const nombre = nombreCuaderno("cuaderno-pedagogico", { config, grupos: selectedGroups, periodos: periodosCuaderno });
+      // Todo en UNA descarga (usuario, 07-10-2026): el cuaderno y, al final, los
+      // PDC elegidos, la guía de cada mes, las evaluaciones y el proyecto.
+      const anexos = planesExport && config.conAnexos !== false ? await anexosDelCuaderno(planesExport) : [];
+      if (anexos.length) {
+        const { unirPdfs } = await import("../lib/unirPdf.js");
+        guardarBytes(await unirPdfs([doc, ...anexos]), nombre);
+      } else doc.save(nombre);
     }
     track("cuaderno_exportado", {
       formato,
@@ -2506,6 +2525,99 @@ function CuadernoEditor({ userId }) {
       huella: huellaDe(selectedGroups.flatMap((g) => periodosCuaderno.flatMap((pe) => [1, 2, 3].map((n) => casillero(g, pe.id, n))))),
     });
     setYaExporto(true);
+  }
+
+  /**
+   * Lo que va al final del PDF del cuaderno, trimestre por trimestre: cada PDC
+   * elegido seguido de la guía del maestro de su mes y de su evaluación; al
+   * cierre del trimestre, la evaluación final; y los proyectos de demostración.
+   * Los PDC que no son del formato regular (Inicial integrado, CEA…) se bajan
+   * aparte en Word, como siempre.
+   */
+  async function anexosDelCuaderno(planesExport) {
+    const [{ crearPdcPdf, puedeIrEnPdf }, { crearEvaluacionMesPdf, crearEvaluacionFinalPdf }, { evaluacionDeCierre }, { crearEvaluacionCierrePdf }, { crearDemostracionPdf }, { pdcGuardadoAFormato }] =
+      await Promise.all([
+        import("../lib/pdcPdf.js"),
+        import("../lib/evaluacionMesPdf.js"),
+        import("../lib/evaluacionCierre.js"),
+        import("../lib/evaluacionCierrePdf.js"),
+        import("../lib/demostracionPdf.js"),
+        import("./Dashboard.jsx"),
+      ]);
+    const docs = [];
+    const pdcsPuestos = new Set();
+    for (const periodo of periodosCuaderno) {
+      for (const group of selectedGroups) {
+        const plan = planesExport?.[group.id]?.[periodo.id];
+        if (!plan) continue;
+        const meses = mesesDe(group).filter((m) => m.periodoId === periodo.id);
+        const notaDe = (s, clase, p) => notas?.[group.id]?.[clase.fecha]?.[claveEstudiante(s, group)]?.[p.id];
+        for (const num of [1, 2, 3]) {
+          const pdc = plan.porNumero?.[num];
+          if (pdc?.id && !pdcsPuestos.has(pdc.id)) {
+            pdcsPuestos.add(pdc.id);
+            const datos = await pdcGuardadoAFormato(pdc);
+            if (puedeIrEnPdf(datos)) docs.push(crearPdcPdf(datos));
+          }
+          const mes = meses.find((m) => m.num === num);
+          if (!mes) continue;
+          if (mes.guias.some(Boolean))
+            docs.push(
+              await crearGuiaMaestroPdf({
+                config: configParaExportar,
+                curso: group,
+                clases: mes.clases,
+                guias: mes.guias,
+                mes: mes.etiqueta.split(" · ").slice(1).join(" · "),
+                neeDe: neeEnLaClase(group),
+                ausentesDe: ausentesEnLaClase(group),
+              }),
+            );
+          const conEvidencias = mes.clases.some((c) => c.productos?.some((p) => p.items));
+          docs.push(
+            conEvidencias
+              ? crearEvaluacionMesPdf({ config: configParaExportar, curso: group, etiqueta: mes.etiqueta, clases: mes.clases, notaDe, conProyecto: mes.clases.some((c) => c.ensayo) })
+              : crearEvaluacionCierrePdf({
+                  config: configParaExportar,
+                  curso: group,
+                  mes,
+                  evaluacion: evaluacionDeCierre({ mes, plan, area: config.area, nivel: group.level, grado: group.grade }),
+                }),
+          );
+        }
+        const conFinal = meses.flatMap((m) => m.clases).find((c) => c.evaluacionFinal);
+        if (conFinal)
+          docs.push(
+            crearEvaluacionFinalPdf({
+              config: configParaExportar,
+              curso: group,
+              etiqueta: `${group.label} · ${periodo.label}`,
+              final: conFinal.evaluacionFinal,
+              notaDe: (s) => notaDe(s, conFinal, { id: "final:leccion" }),
+            }),
+          );
+      }
+      const r = rangos[periodo.id];
+      for (const proyecto of Object.values(proyectos ?? {})) {
+        if (!proyecto?.fecha || !r?.inicio || proyecto.fecha < r.inicio || proyecto.fecha > r.fin) continue;
+        const cursos = selectedGroups.filter((g) => proyecto.cursoIds?.includes(g.id));
+        if (!cursos.length) continue;
+        docs.push(
+          crearDemostracionPdf({
+            proyecto,
+            config: configParaExportar,
+            cursos,
+            ensayosDe: (curso) => ensayosDelProyecto({ fechas: fechasDe(curso), fecha: proyecto.fecha, cuantos: proyecto.ensayos }),
+            neeDe: (curso) =>
+              (curso.students ?? []).flatMap((s) => {
+                const n = nee?.[curso.id]?.[claveEstudiante(s, curso)];
+                return n?.tipo ? [{ nombre: s.name, necesidad: nombreNecesidad(n) }] : [];
+              }),
+          }),
+        );
+      }
+    }
+    return docs;
   }
 
   // Las credenciales con QR: van con la lista ya desbloqueada, como los demás
@@ -4470,6 +4582,10 @@ function CuadernoEditor({ userId }) {
                     <label className="flex cursor-pointer items-center gap-2">
                       <input type="checkbox" checked={config.conClases} onChange={(event) => updateConfig("conClases", event.target.checked)} className="h-4 w-4 accent-primary" />
                       Una hoja por clase (plan del día y lista para marcar)
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2">
+                      <input type="checkbox" checked={config.conAnexos !== false} onChange={(event) => updateConfig("conAnexos", event.target.checked)} className="h-4 w-4 accent-primary" />
+                      Al final: los PDC elegidos, la guía de cada mes, sus evaluaciones, la final y el proyecto
                     </label>
                   </>
                 ) : null}

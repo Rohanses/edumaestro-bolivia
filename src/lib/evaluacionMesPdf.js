@@ -1,12 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import {
-  CASILLAS,
-  casillaPorId,
-  casillasPorEvidencia,
-  evaluacionDelPdc,
-  evidenciasDeClase,
-} from './guiasClase/evidencias.js'
+import { casillaPorId, evaluacionDelPdc, evidenciasDeClase } from './guiasClase/evidencias.js'
 import { EVIDENCIAS_VOLEIBOL } from './guiasClase/voleibolEvaluacion.js'
 
 /**
@@ -27,7 +21,6 @@ const AZUL = [30, 64, 120]
 const GRIS = [100, 108, 120]
 const NEGRO = [20, 24, 32]
 const FONDO = [234, 240, 248]
-const VERDE = [226, 240, 217]
 const AMBAR = [255, 242, 204]
 
 const ddmm = (iso) => {
@@ -67,13 +60,22 @@ function seAnota(p) {
 export function planDelMes(clases = []) {
   return clases.map((c, i) => {
     const anterior = clases[i - 1]?.guia ?? null
-    const ultima = i === clases.length - 1
-    const ev = ultima ? evaluacionDelPdc(c.guia, anterior) : null
+    // Las clases del cuaderno ya traen sus productos (clasesDelMes.js); las del
+    // ejemplo, sólo la guía.
+    const yaArmada = Array.isArray(c.productos)
+    const esEvaluacion = yaArmada
+      ? c.productos.some((p) => /^pdc-.*:leccion$/.test(p.id))
+      : i === clases.length - 1
+    const ev = esEvaluacion ? evaluacionDelPdc(c.guia, anterior) : null
     return {
       ...c,
       esEvaluacion: Boolean(ev),
       evaluacion: ev,
-      productos: ev ? ev.productos : evidenciasDeClase(c.guia, anterior),
+      productos: yaArmada
+        ? c.productos.filter((p) => p.items || p.casilla)
+        : ev
+          ? ev.productos
+          : evidenciasDeClase(c.guia, anterior),
     }
   })
 }
@@ -84,12 +86,16 @@ export function crearEvaluacionMesPdf({
   etiqueta = '',
   clases = [],
   notas = {},
+  notaDe = (s, c, p) => notas[s.name]?.[p.id],
   conProyecto = false,
 }) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
   const ancho = doc.internal.pageSize.getWidth()
   const util = ancho - 2 * M
   const plan = planDelMes(clases)
+  // Las clases del cuaderno dicen cuáles ensayan; el ejemplo, todas si hay proyecto.
+  const conEnsayos = plan.some((c) => 'ensayo' in c)
+  const ensayaHoy = (c) => (conEnsayos ? Boolean(c.ensayo) : conProyecto)
   const todos = plan.flatMap((c) => c.productos.map((p) => ({ ...p, clase: c })))
   let y = M
 
@@ -150,14 +156,14 @@ export function crearEvaluacionMesPdf({
     { tam: 8.5, color: GRIS },
   )
   tabla({
-    head: [['Clase', 'Fecha', 'Qué se califica', 'Cuándo', 'Instrumento', 'Casilla']],
+    head: [['Clase', 'Fecha', 'Qué se califica', 'Cuándo', 'Instrumento', 'Tipo (dimensión)']],
     body: todos.map((p) => [
       p.clase.esEvaluacion ? `${p.clase.numero} (Ev. PDC)` : String(p.clase.numero),
       ddmm(p.clase.fecha),
       p.titulo,
       p.cuando,
       p.items && !p.id.endsWith(':leccion') && p.casilla !== 'fichas' ? `Cotejo (${p.meta})` : `Sobre ${p.meta}`,
-      `${casillaPorId(p.casilla)?.nombre} (${p.dimension === 'saber' ? 'Saber' : 'Hacer'})`,
+      `${casillaPorId(p.casilla)?.nombre ?? ''} (${p.dimension === 'saber' ? 'Saber' : 'Hacer'})`,
     ]),
     styles: { fontSize: 7.8, cellPadding: 1.1, textColor: NEGRO, lineWidth: 0.1 },
     columnStyles: {
@@ -190,17 +196,17 @@ export function crearEvaluacionMesPdf({
           ['0-10', 'Calentamiento. Explicar las estaciones.'],
           ['10-25', `Lección: ${c.evaluacion.titulo} (5 preguntas, hoja del estudiante). Mientras escriben, revisas los cuadernos.`],
           ['25-60', 'Circuito de estaciones: rotan en grupos y cuentan en parejas; tú supervisas una estación por vez.'],
-          conProyecto
-            ? ['60-80', 'Ensayo del proyecto de demostración.']
+          ensayaHoy(c)
+            ? ['60-80', `Ensayo del proyecto${c.ensayo ? ` (${c.ensayo.objetivo})` : ''}.`]
             : ['60-80', `Juego final: ${c.guia?.juego ?? 'mini torneo'}`],
         ],
         columnStyles: { 0: { cellWidth: 18, halign: 'center' } },
       })
-    } else if (conProyecto) {
-      parrafo('Los últimos 20 minutos de esta clase son ensayo del proyecto de demostración.', {
-        tam: 8.5,
-        color: GRIS,
-      })
+    } else if (ensayaHoy(c)) {
+      parrafo(
+        `Los últimos 20 minutos de esta clase son ensayo del proyecto de demostración${c.ensayo ? `: ${c.ensayo.objetivo}` : ''}.`,
+        { tam: 8.5, color: GRIS },
+      )
     }
     for (const p of c.productos) {
       parrafo(`${p.titulo}`, { negrita: true })
@@ -274,7 +280,7 @@ export function crearEvaluacionMesPdf({
     body: estudiantes.map((s, i) => [
       i + 1,
       s.name,
-      ...todos.map((p) => notas[s.name]?.[p.id] ?? ''),
+      ...todos.map((p) => notaDe(s, p.clase, p) ?? ''),
     ]),
     styles: { fontSize: 7, cellPadding: 0.8, textColor: NEGRO, lineWidth: 0.1, minCellHeight: 5.2, halign: 'center' },
     headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold', fontSize: 6.3, halign: 'center' },
@@ -285,43 +291,8 @@ export function crearEvaluacionMesPdf({
     { tam: 7.8, color: GRIS },
   )
 
-  // ── 5. Las 5 casillas ──
-  titulo('Así llegan al registro: las 5 casillas de Saber y de Hacer')
-  const filas = estudiantes.map((s, i) => {
-    const c = casillasPorEvidencia(notas[s.name] ?? {}, todos)
-    const fmt = (v) => (v === null ? '' : String(v))
-    return [
-      i + 1,
-      s.name,
-      ...c.saber.map(fmt),
-      fmt(c.promedio.saber),
-      ...c.hacer.map(fmt),
-      fmt(c.promedio.hacer),
-    ]
-  })
-  tabla({
-    head: [
-      [
-        { content: '', colSpan: 2 },
-        { content: 'SABER (45)', colSpan: 6, styles: { fillColor: AMBAR } },
-        { content: 'HACER (40)', colSpan: 6, styles: { fillColor: VERDE } },
-      ],
-      [
-        'N°',
-        'APELLIDOS Y NOMBRES',
-        ...CASILLAS.saber.map((c) => c.nombre),
-        'Prom.',
-        ...CASILLAS.hacer.map((c) => c.nombre),
-        'Prom.',
-      ],
-    ],
-    body: filas,
-    styles: { fontSize: 7, cellPadding: 0.8, textColor: NEGRO, lineWidth: 0.1, minCellHeight: 5.2, halign: 'center' },
-    headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold', fontSize: 6.5, halign: 'center' },
-    columnStyles: { 0: { cellWidth: 7 }, 1: { cellWidth: 52, halign: 'left' } },
-  })
   parrafo(
-    'Cada casilla es el promedio de las notas de ese tipo en el trimestre, en puntos de su dimensión: 4 de 5 en una lección = 36 de 45. Una casilla en blanco no es cero: todavía no hay notas de ese tipo. La casilla Demostración se llena con el proyecto de fin de trimestre; la evaluación final suma a Lecciones.',
+    'Cada trabajo va al criterio del PDC que evidencia; en el registro principal, cada casilla es el promedio de sus trabajos (agrupados por PDC si no entran en 5).',
     { tam: 8, color: GRIS },
   )
 
@@ -338,5 +309,78 @@ export function crearEvaluacionMesPdf({
       { align: 'center' },
     )
   }
+  return doc
+}
+
+/**
+ * La evaluación FINAL del trimestre (Reglamento, Art. 61): las preguntas de las
+ * lecciones del trimestre, con hoja del estudiante, clave y planilla. Suma a la
+ * nota en su propia casilla de Saber.
+ *
+ * @param final la de `evaluacionFinal` (guiasClase/evidencias.js)
+ */
+export function crearEvaluacionFinalPdf({ config = {}, curso, etiqueta = '', final, notaDe = () => '' }) {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const ancho = doc.internal.pageSize.getWidth()
+  const util = ancho - 2 * M
+  let y = M + 4
+  const linea = (t, { tam = 10, negrita = false, sangria = 0, color = NEGRO } = {}) => {
+    doc.setFont('helvetica', negrita ? 'bold' : 'normal')
+    doc.setFontSize(tam)
+    doc.setTextColor(...color)
+    const l = doc.splitTextToSize(t, util - sangria)
+    if (y + l.length * tam * 0.42 > doc.internal.pageSize.getHeight() - 14) {
+      doc.addPage('letter', 'portrait')
+      y = M + 4
+    }
+    doc.text(l, M + sangria, y)
+    y += l.length * tam * 0.42 + 1.6
+  }
+  const preguntas = final?.preguntas ?? []
+
+  // Hoja del estudiante
+  linea(`Evaluación final · ${etiqueta}`, { tam: 13, negrita: true })
+  linea('Nombre: _______________________________________   Curso: ________   Fecha: ________')
+  y += 3
+  preguntas.forEach((q, i) => {
+    linea(`${i + 1}. ${q.p}`, { negrita: true, tam: 10.5 })
+    if (q.opciones) q.opciones.forEach((o, k) => linea(`(   )  ${String.fromCharCode(97 + k)}) ${o}`, { sangria: 4 }))
+    else {
+      linea('_______________________________________________________________________________', { color: GRIS })
+    }
+    y += 1.5
+  })
+  linea(`Aciertos: ____ de ${preguntas.length}`, { negrita: true })
+
+  // Clave del maestro
+  doc.addPage('letter', 'portrait')
+  y = M + 2
+  autoTable(doc, {
+    startY: y,
+    margin: { left: M, right: M },
+    theme: 'grid',
+    head: [['N°', 'Pregunta', 'Tema', 'Respuesta correcta (clave)']],
+    body: preguntas.map((q, i) => [i + 1, q.p, q.tema ?? '', q.r]),
+    styles: { fontSize: 8.3, cellPadding: 1.2, textColor: NEGRO, lineWidth: 0.1 },
+    headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold' },
+    columnStyles: { 0: { cellWidth: 9, halign: 'center' }, 2: { cellWidth: 34 }, 3: { cellWidth: 62 } },
+  })
+  y = doc.lastAutoTable.finalY + 4
+  linea(
+    `Suma a la nota (Saber, en su propia casilla del registro) y arma la lista de nivelación de quien no llegue a 51 (Reglamento de Evaluación, Art. 61; RM 0001/2026, Art. 50). ${config.area ?? ''}`,
+    { tam: 8.5, color: GRIS },
+  )
+
+  // Planilla
+  autoTable(doc, {
+    startY: y + 2,
+    margin: { left: M, right: M },
+    theme: 'grid',
+    head: [['N°', 'APELLIDOS Y NOMBRES', `ACIERTOS (de ${preguntas.length})`]],
+    body: (curso?.students ?? []).map((s, i) => [i + 1, s.name, notaDe(s) ?? '']),
+    styles: { fontSize: 8, cellPadding: 1, textColor: NEGRO, lineWidth: 0.1, minCellHeight: 5.5 },
+    headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold' },
+    columnStyles: { 0: { cellWidth: 9, halign: 'center' }, 2: { cellWidth: 34, halign: 'center' } },
+  })
   return doc
 }
