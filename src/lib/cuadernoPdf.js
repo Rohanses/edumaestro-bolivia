@@ -964,7 +964,9 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
   const grupos = [...selectedGroups].sort(
     (a, b) => RANGO_NIVEL(a.level) - RANGO_NIVEL(b.level) || Number(a.grade) - Number(b.grade) || String(a.parallel).localeCompare(String(b.parallel)),
   )
-  portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones })
+  // Todo se puede quitar (08-10-2026), también la portada y el registro.
+  const conPortada = opciones.portada !== false
+  if (conPortada) portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones })
   if (opciones.horario !== false) {
     doc.addPage(hoja.format, 'landscape')
     // Sin horas escritas no hay hoja: se descarta la página en blanco.
@@ -984,7 +986,8 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
     for (const periodo of periods) {
       const fechas = calendarMap[curso.id]?.[periodo.id] ?? []
       const plan = planes?.[curso.id]?.[periodo.id] ?? null
-      doc.addPage(hoja.format, 'landscape')
+      const conRegistro = opciones.registro !== false
+      if (conRegistro) doc.addPage(hoja.format, 'landscape')
       const marcasCurso = marcas?.[curso.id] ?? null
       const notasCurso = notas?.[curso.id] ?? null
       const clases = plan && fechas.length
@@ -1003,11 +1006,17 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
           }
         : null
       if (cualitativo) {
-        paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
-        if (fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+        if (conRegistro) {
+          paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
+          if (fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+        }
       } else {
-        const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, clases, config, marcasCurso, casillasDe, marcaDe })
-        if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+        if (conRegistro) {
+          const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, clases, config, marcasCurso, casillasDe, marcaDe })
+          if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+        }
+        // La nota del trimestre se calcula igual: el centralizador la usa aunque
+        // el registro no se imprima.
         notaDe[periodo.id] = Object.fromEntries(
           curso.students.map((s) => {
             const a = asistenciaDe(marcasCurso, s, curso, fechas)
@@ -1044,6 +1053,8 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
     }
   }
 
+  // Sin portada, la primera hoja (la que jsPDF crea al empezar) quedó en blanco.
+  if (!conPortada && doc.getNumberOfPages() > 1) doc.deletePage(1)
   const total = doc.getNumberOfPages()
   const w = doc.internal.pageSize.getWidth()
   const h = doc.internal.pageSize.getHeight()
@@ -1052,7 +1063,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(6.5)
     doc.setTextColor(...COLOR.suave)
-    if (p > 1) doc.text('Firma y sello del maestro(a): ____________________', M, h - 3.5)
+    if (p > 1 || !conPortada) doc.text('Firma y sello del maestro(a): ____________________', M, h - 3.5)
     doc.text(`Página ${p} de ${total}`, w - M, h - 3.5, { align: 'right' })
   }
   return doc
