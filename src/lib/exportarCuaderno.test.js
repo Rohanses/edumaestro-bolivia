@@ -1,0 +1,103 @@
+import { describe, it, expect } from 'vitest'
+import { planDelTrimestre } from './cuadernoPDC.js'
+import { clasesDelPeriodo, mesesDelCurso, rotulosDelRegistro } from './clasesDelMes.js'
+import { crearCuadernoPdf } from './cuadernoPdf.js'
+import { crearCuadernilloPdf, crearGuiaMaestroPdf } from './cuadernilloPdf.js'
+import { crearEvaluacionMesPdf, crearEvaluacionFinalPdf } from './evaluacionMesPdf.js'
+import { unirPdfs } from './unirPdf.js'
+
+/**
+ * La descarga completa del cuaderno de Educación Física, de punta a punta, con
+ * los temas reales del catálogo (pedido del usuario, 08-10-2026: «revisa todo
+ * para que lo pueda exportar sin problemas»). Con 2 clases por semana salían
+ * guías del 2.º mes en un PDC del 1.º y un «Sobre undefined» en la evaluación.
+ */
+const area = 'Educación Física y Deportes'
+const TEMAS = [
+  ['Voleibol: el saque bajo', 'Voleibol: voleo de dedos y antebrazo', 'Voleibol: voleo alto, bajo y saques', 'Mini torneo de vóley: cooperación y normas'],
+  ['Voleibol: la recepción y el pase al compañero', 'Voleibol: posición de espera y desplazamientos', 'Mini vóley 2 contra 2: reglas y conteo de puntos', 'Festival de mini vóley: juego limpio'],
+  ['Básquet: lanzamiento a la canasta', 'Básquet: la entrada en bandeja', 'Mini básquet 3 contra 3: reglas y puntos', 'Festival de mini básquet: juego limpio'],
+]
+const pdc = (num) => ({
+  id: `p${num}`,
+  nivel: 'Primaria',
+  grado: '4°',
+  trimestre: 3,
+  num_pdc: num,
+  created_at: `2026-09-0${num}`,
+  pdc_areas: [
+    {
+      area,
+      criterios: { ser: ['Coopera'], saber: ['Reconoce las reglas', 'Explica'], hacer: ['Ejecuta', 'Aplica'] },
+      semanas: TEMAS[num - 1].map((contenido) => ({ contenido })),
+    },
+  ],
+})
+const curso = {
+  id: 'c',
+  label: 'Primaria 4° A',
+  level: 'Primaria',
+  grade: '4',
+  parallel: 'A',
+  students: ['ANA', 'LUIS', 'SOFÍA'].map((name, i) => ({ name, rude: String(i), gender: 'F' })),
+}
+const fechasCon = (dias) => {
+  const fechas = []
+  for (let d = new Date('2026-09-01T12:00:00'); fechas.length < 12 * dias.length; d.setDate(d.getDate() + 1))
+    if (dias.includes(d.getDay())) fechas.push(d.toISOString().slice(0, 10))
+  return fechas
+}
+// Lo que nunca debe aparecer impreso (en los tests el PDF va sin comprimir).
+const RARO = /\((?:[^()\\]|\\.)*(?:undefined|NaN|\[object Object\])(?:[^()\\]|\\.)*\) ?Tj/
+
+describe.each([
+  ['1 clase por semana', [2]],
+  ['2 clases por semana', [2, 4]],
+])('la descarga completa del cuaderno · %s', (_, dias) => {
+  it('cuaderno, guías, cuadernillo, evaluaciones y final salen sin datos vacíos y se unen en un PDF', async () => {
+    const fechas = fechasCon(dias)
+    const plan = planDelTrimestre({
+      pdcs: [pdc(1), pdc(2), pdc(3)],
+      curso,
+      periodoId: 't3',
+      rango: { inicio: '2026-09-01', fin: '2026-12-02' },
+      fechas,
+      area,
+    })
+    const clases = clasesDelPeriodo({ plan, fechas, curso, area })
+    // Cada PDC con las guías de SU mes y de su deporte.
+    const guias = (num) => [...new Set(clases.filter((c) => c.num === num).map((c) => c.guia?.id))]
+    expect(guias(1)).toEqual(['vo4-saque', 'vo4-voleo', 'vo4-fundamentos', 'vo4-torneo'])
+    expect(guias(2)).toEqual(['vo4-recepcion', 'vo4-espera', 'vo4-dos', 'vo4-festival'])
+    expect(guias(3)).toEqual(['bk4-lanzamiento', 'bk4-bandeja', 'bk4-tres', 'bk4-festival'])
+
+    const docs = [
+      crearCuadernoPdf({
+        config: { gestion: '2026', area },
+        selectedGroups: [curso],
+        calendarMap: { c: { t3: fechas } },
+        periods: [{ id: 't3', label: 'Tercer trimestre' }],
+        planes: { c: { t3: { ...plan, rotulosRegistro: rotulosDelRegistro(plan, clases) } } },
+        diasPorCurso: { c: dias },
+        opciones: { hoja: 'carta', clases: true },
+      }),
+    ]
+    const meses = mesesDelCurso({ periodos: [{ id: 't3', plan, fechas }], curso, area })
+    for (const mes of meses) {
+      const cuadernillo = await crearCuadernilloPdf({ curso, clases: mes.clases, guias: mes.guias, mes: 'sep' })
+      // Una página (y su reverso) por guía, aunque la semana tenga dos sesiones:
+      // instrucciones + 3 portadas + 4 guías × 2 + bitácora.
+      expect(cuadernillo.getNumberOfPages()).toBe(1 + 3 + 8 + 1)
+      docs.push(cuadernillo)
+      docs.push(await crearGuiaMaestroPdf({ config: { area }, curso, clases: mes.clases, guias: mes.guias }))
+      docs.push(crearEvaluacionMesPdf({ curso, etiqueta: mes.etiqueta, clases: mes.clases }))
+    }
+    const final = meses.flatMap((m) => m.clases).find((c) => c.evaluacionFinal)?.evaluacionFinal
+    expect(final).toBeTruthy()
+    docs.push(crearEvaluacionFinalPdf({ curso, final }))
+
+    for (const d of docs) expect(d.output().match(RARO)?.[0] ?? null).toBeNull()
+    const unido = await unirPdfs(docs)
+    expect(unido.byteLength).toBeGreaterThan(0)
+  }, 60000)
+})

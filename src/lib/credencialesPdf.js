@@ -1,3 +1,4 @@
+import { COMPRIMIR } from './pdfComprimido.js'
 import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
 
 /**
@@ -19,7 +20,7 @@ const txt = (v) => String(v ?? '').trim()
 
 export async function crearCredencialesPdf({ config = {}, grupos = [] }) {
   const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const columnas = Math.max(1, Math.floor((ancho - 2 * M) / ANCHO))
@@ -52,7 +53,7 @@ export async function crearCredencialesPdf({ config = {}, grupos = [] }) {
 
       const codigo = await codigoDeEstudiante(estudiante, curso)
       const imagen = await QRCode.toDataURL(textoQR(codigo), { margin: 0, width: 240 })
-      doc.addImage(imagen, 'PNG', x + 3, y + 8, 30, 30)
+      doc.addImage(imagen, 'PNG', x + 3, y + 8, 30, 30, undefined, 'FAST')
 
       doc.setTextColor(...COLOR.texto)
       doc.setFont('helvetica', 'bold')

@@ -173,6 +173,8 @@ export function revisionDeLaAnterior(anterior) {
 /** La familia de una guía por su id («vo4-saque» es de voleibol). */
 const FAMILIA_POR_PREFIJO = { vo: 'voleibol', bk: 'baloncesto' }
 const familiaDeGuia = (guia) => FAMILIA_POR_PREFIJO[String(guia?.id ?? '').slice(0, 2)] ?? null
+/** ¿La familia de la guía ya se califica por evidencias (vóley, básquet)? */
+export const conEvidencias = (guia) => Boolean(EVALUACION_PDC[familiaDeGuia(guia)])
 const gradoDeGuia = (guia) => Number(String(guia?.id ?? '').match(/\d/)?.[0]) || null
 
 /**

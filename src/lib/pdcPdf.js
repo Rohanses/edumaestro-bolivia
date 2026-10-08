@@ -1,3 +1,4 @@
+import { COMPRIMIR } from './pdfComprimido.js'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { FORMATOS_PDC } from '../constants/formatosPDC.js'
@@ -39,7 +40,7 @@ function textoCriterios(c) {
  */
 export function crearPdcPdf(d, doc = null) {
   const horizontal = d.orientacion === 'horizontal'
-  const pdf = doc ?? new jsPDF({ orientation: horizontal ? 'landscape' : 'portrait', unit: 'mm', format: 'letter' })
+  const pdf = doc ?? new jsPDF({ compress: COMPRIMIR, orientation: horizontal ? 'landscape' : 'portrait', unit: 'mm', format: 'letter' })
   if (doc) pdf.addPage('letter', horizontal ? 'landscape' : 'portrait')
   const ancho = pdf.internal.pageSize.getWidth()
   const util = ancho - 2 * M

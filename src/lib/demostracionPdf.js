@@ -1,3 +1,4 @@
+import { COMPRIMIR } from './pdfComprimido.js'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import {
@@ -78,7 +79,7 @@ export function crearDemostracionPdf({
   ensayosDe = () => [],
   neeDe = () => [],
 }) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const util = ancho - 2 * M

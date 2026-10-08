@@ -1,3 +1,4 @@
+import { COMPRIMIR } from './pdfComprimido.js'
 import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
 import { anchoDiagrama, dibujarDiagrama } from './dinamicasDiagramas.js'
 import { enCanchaDe, momentoDelTramo, preguntasDeCierre } from './guiasClase/enCancha.js'
@@ -461,7 +462,7 @@ function revisado(doc, color = NEGRO) {
 export function paginaActividad(doc, { clase, guia, pie }) {
   cabeceraPagina(doc, {
     izquierda: pie,
-    derecha: `Clase ${clase.numero} · Fecha: ${ddmm(clase.fecha)}`,
+    derecha: `Clase ${clase.numero} · Fecha: ${fechasDe(clase)}`,
   })
   const { color } = glosarioDe(guia)
   const util = doc.internal.pageSize.getWidth() - 2 * M
@@ -541,7 +542,7 @@ function paginaBitacora(doc, { clases, guias, pie }) {
       xx += c.w
     })
     doc.setFont('helvetica', 'bold')
-    doc.text(String(clase.numero), M + 8, yf + 11, { align: 'center' })
+    doc.text(String(clase.numero).replace(' y ', '-'), M + 8, yf + 11, { align: 'center' })
     doc.setFont('helvetica', 'normal')
     doc.text(ddmm(clase.fecha), M + 18, yf + 11)
     doc.setFontSize(9)
@@ -576,7 +577,9 @@ async function paginaPortada(doc, { estudiante, curso, config, mes, familia, QRC
   const codigo = await codigoDeEstudiante(estudiante, curso)
   const qr = await QRCode.toDataURL(textoQR(codigo), { margin: 0, width: 360 })
   const lado = 50
-  doc.addImage(qr, 'PNG', (ancho - lado) / 2, y + 22, lado, lado)
+  // 'FAST': sin compresión, cada QR pesaba ~380 KB y un curso de 28 hacía un
+  // cuadernillo de 11 MB (08-10-2026). Un QR es blanco y negro: comprime casi todo.
+  doc.addImage(qr, 'PNG', (ancho - lado) / 2, y + 22, lado, lado, undefined, 'FAST')
   doc.setFontSize(9)
   doc.text(
     'Tu maestro/a escanea este código para revisar tu trabajo.',
@@ -678,7 +681,7 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
   const cabecera = () =>
     cabeceraPagina(doc, {
       izquierda: `Guía del maestro/a · ${txt(config.area)} · ${txt(curso.label)}`,
-      derecha: `Clase ${clase.numero} · ${ddmm(clase.fecha)}`,
+      derecha: `Clase ${clase.numero} · ${fechasDe(clase)}`,
     })
   cabecera()
   let y = titulo(doc, `Clase ${clase.numero} · ${guia.titulo}`, M + 6, 14)
@@ -687,6 +690,18 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
   doc.setTextColor(...GRIS)
   doc.text(doc.splitTextToSize(`Tema del PDC: ${txt(clase.tema)}`, util), M, y + 1)
   y += 8
+  // Varias sesiones en la semana (08-10-2026): la guía es de 80 minutos y se
+  // reparte; abajo, «Qué se registra hoy» dice qué va en cada sesión.
+  if (clase.sesiones?.length > 1) {
+    const linea = doc.splitTextToSize(
+      `Esta clase de 80 min se reparte en tus ${clase.sesiones.length} sesiones de la semana: la 1.ª, del saludo a los ejercicios; la 2.ª, el juego aplicado y el cierre. Lo que se registra en cada una está al final.`,
+      util,
+    )
+    doc.setTextColor(...NEGRO)
+    doc.text(linea, M, y - 2)
+    doc.setTextColor(...GRIS)
+    y += linea.length * 4
+  }
 
   const asegurar = (necesario) => {
     if (y + necesario <= alto - M) return
@@ -794,7 +809,9 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
         const clave = p.casilla === 'lecciones' || p.casilla === 'fichas'
         const como = p.items
           ? `${clave ? 'aciertos' : 'puntos que cumple'} de ${p.meta}: ${p.items.join('; ')}`
-          : MEDICION[p.medicion] ?? ''
+          : p.medicion === 'conteo' && p.meta
+            ? `cuántos logra de ${p.meta}`
+            : MEDICION[p.medicion] ?? ''
         return `${p.cuando ? `${p.cuando} · ` : ''}${p.titulo} — ${como}`
       }),
       { vinetas: true },
@@ -822,8 +839,41 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
 
 // ── Lo que se exporta ─────────────────────────────────────────────────────
 
-const conGuia = (clases, guias) =>
-  clases.map((clase, i) => ({ clase, guia: guias[i] })).filter((x) => x.guia)
+/**
+ * Las clases con su guía. Con 2 o más sesiones por semana, las sesiones de la
+ * misma semana comparten la guía (clasesDelMes.js, 08-10-2026): van en UNA
+ * página, con lo que se registra en cada sesión, para no fotocopiar dos veces
+ * la misma hoja.
+ */
+const conGuia = (clases, guias) => {
+  const pares = []
+  clases.forEach((clase, i) => {
+    const guia = guias[i]
+    if (!guia) return
+    const previa = pares.at(-1)
+    const enSesion = (c) =>
+      (c.productos ?? []).map((p) => ({ ...p, cuando: `Sesión ${c.sesion.k + 1}${p.cuando ? ` · ${p.cuando}` : ''}` }))
+    if (previa && previa.guia.id === guia.id && clase.sesion?.k > 0) {
+      const sesiones = [...previa.clase.sesiones, clase]
+      previa.clase = {
+        ...previa.clase,
+        sesiones,
+        numero: `${sesiones[0].numero} y ${clase.numero}`,
+        productos: [...previa.clase.productos, ...enSesion(clase)],
+        ensayo: previa.clase.ensayo ?? clase.ensayo,
+        evaluacionFinal: previa.clase.evaluacionFinal ?? clase.evaluacionFinal,
+        demostracion: previa.clase.demostracion ?? clase.demostracion,
+      }
+      return
+    }
+    pares.push({ clase: clase.sesion ? { ...clase, sesiones: [clase], productos: enSesion(clase) } : clase, guia })
+  })
+  return pares
+}
+
+/** «01/09» o, si la semana tiene varias sesiones, «01/09 y 03/09». */
+const fechasDe = (clase) =>
+  clase.sesiones?.length > 1 ? clase.sesiones.map((c) => ddmm(c.fecha)).join(' y ') : ddmm(clase.fecha)
 
 /**
  * El cuadernillo de un curso para un mes: instrucciones de impresión, una
@@ -840,7 +890,7 @@ export async function crearCuadernilloPdf({
   mes = '',
 }) {
   const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
   // Varios paralelos del grado (05-10-2026): una portada con QR por estudiante
   // de cada paralelo, y el interior UNA vez, igual para todos. Las fechas de
   // las clases cambian de un paralelo a otro: se dejan para escribirlas.
@@ -891,11 +941,11 @@ export async function crearGuiaMaestroPdf({
   ausentesDe = () => [],
 }) {
   const { jsPDF } = await import('jspdf')
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
   // Si el «¡Y algo más!» entra en la página de la clase depende de lo que trae
   // la página: se arma en una hoja de prueba para saber si dar su respuesta.
   const entra = (clase, guia) =>
-    paginaActividad(new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' }), {
+    paginaActividad(new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' }), {
       clase,
       guia,
       pie: '',
@@ -924,7 +974,7 @@ export async function crearGuiaMaestroPdf({
  */
 export async function crearPaginaDelDiaPdf({ curso, clase, guia, mes = '' }) {
   const { jsPDF } = await import('jspdf')
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
   const pie = `${txt(curso?.label)} · ${guia?.familia ?? ''} · ${mes}`
   paginaActividad(doc, { clase, guia, pie })
   reversoDeJuegos(doc, { clase, guia, pie })

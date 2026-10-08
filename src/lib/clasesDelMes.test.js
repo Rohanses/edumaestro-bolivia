@@ -373,3 +373,57 @@ describe('las columnas del registro principal', () => {
     expect(cols.columna(3)).toBe(3)
   })
 })
+
+describe('dos o más sesiones por semana (08-10-2026)', () => {
+  // Vóley y básquet traen 8 guías por grado (dos meses). Con 2 clases por
+  // semana, un PDC del 1.º mes tiene 8 clases: antes se llevaba en las clases
+  // 5 a 8 las guías del 2.º mes, y el torneo caía a mitad de mes.
+  const temas = [
+    'Voleibol: el saque bajo',
+    'Voleibol: voleo de dedos y antebrazo',
+    'Voleibol: voleo alto, bajo y saques',
+    'Mini torneo de vóley: cooperación y normas',
+  ]
+  const deVoley = (num) => ({
+    ...pdc(num, 'x'),
+    grado: '4°',
+    pdc_areas: [{ ...pdc(num, 'x').pdc_areas[0], semanas: temas.map((t) => ({ contenido: t })) }],
+  })
+  const cuarto = { ...curso, grade: '4' }
+  // Martes y jueves, 12 semanas: 8 clases por PDC.
+  const dosPorSemana = []
+  for (let d = new Date('2026-09-01T12:00:00'); dosPorSemana.length < 24; d.setDate(d.getDate() + 1))
+    if ([2, 4].includes(d.getDay())) dosPorSemana.push(d.toISOString().slice(0, 10))
+  const plan8 = planDelTrimestre({
+    pdcs: [deVoley(1), deVoley(2), deVoley(3)],
+    curso: cuarto,
+    periodoId: 'trimestre-3',
+    rango: T3,
+    fechas: dosPorSemana,
+    area,
+  })
+  const clases = clasesDelPeriodo({ plan: plan8, fechas: dosPorSemana, curso: cuarto, area }).filter((c) => c.num === 1)
+
+  it('las dos sesiones de cada semana comparten la guía de su tema, sin tomar las del 2.º mes', () => {
+    expect(clases.map((c) => c.guia?.id)).toEqual([
+      'vo4-saque', 'vo4-saque', 'vo4-voleo', 'vo4-voleo',
+      'vo4-fundamentos', 'vo4-fundamentos', 'vo4-torneo', 'vo4-torneo',
+    ])
+    expect(clases[1].sesion).toEqual({ k: 1, n: 2 })
+  })
+
+  it('la evaluación del PDC cae en la última clase del mes, y la tarea se revisa al empezar la semana', () => {
+    const lecciones = clases.map((c) => c.productos.some((p) => p.id === 'pdc-voleibol-4:leccion'))
+    expect(lecciones).toEqual([false, false, false, false, false, false, false, true])
+    // Lección, estaciones y cuaderno no entran en 40 minutos: las estaciones van en la 1.ª sesión.
+    expect(clases[6].productos.filter((p) => /:e\d$/.test(p.id))).toHaveLength(3)
+    expect(clases[7].productos.some((p) => /:e\d$/.test(p.id))).toBe(false)
+    expect(clases[2].productos.some((p) => p.id === 'vo4-saque:resumen')).toBe(true)
+    expect(clases[3].productos.some((p) => p.cuando === 'Al pasar lista')).toBe(false)
+  })
+
+  it('ninguna clase queda con notas sin total (las del torneo a mitad de semana tampoco)', () => {
+    for (const c of clases)
+      for (const p of c.productos.filter((x) => x.dimension !== 'ser')) expect(p.meta, `${c.fecha} ${p.id}`).toBeGreaterThan(0)
+  })
+})

@@ -1,3 +1,4 @@
+import { COMPRIMIR } from './pdfComprimido.js'
 import { LEYENDA_ADAPTADA, marcaAdaptada } from './neeCuaderno.js'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
@@ -919,7 +920,7 @@ function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opci
  */
 export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, marcasCurso, hoja = 'carta' }) {
   const formato = (HOJAS[hoja] ?? HOJAS.carta).format
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: formato })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'landscape', unit: 'mm', format: formato })
   paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso })
   return doc
 }
@@ -932,7 +933,7 @@ export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, 
  */
 export function crearRegistroAutoevaluacionPdf({ config, curso, cursos, periodo, casillasPeriodo, casillasDe, hoja = 'carta' }) {
   const formato = (HOJAS[hoja] ?? HOJAS.carta).format
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: formato })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'landscape', unit: 'mm', format: formato })
   // Varios paralelos del grado: una hoja por paralelo en el mismo PDF (05-10-2026).
   const lista = (cursos?.length ? cursos : [curso]).filter(Boolean)
   lista.forEach((c, i) => {
@@ -960,7 +961,7 @@ export function crearRegistroAutoevaluacionPdf({ config, curso, cursos, periodo,
 export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, trabajos = {}, proyectos = {}, opciones = {} }) {
   const marcaDe = marcaAdaptada(nee, claveEstudiante)
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: hoja.format })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'landscape', unit: 'mm', format: hoja.format })
   const grupos = [...selectedGroups].sort(
     (a, b) => RANGO_NIVEL(a.level) - RANGO_NIVEL(b.level) || Number(a.grade) - Number(b.grade) || String(a.parallel).localeCompare(String(b.parallel)),
   )

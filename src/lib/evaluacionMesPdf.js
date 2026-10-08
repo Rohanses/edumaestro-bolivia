@@ -1,3 +1,4 @@
+import { COMPRIMIR } from './pdfComprimido.js'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { casillaPorId, evaluacionDelPdc, evidenciasDeClase, tareaDeCasa } from './guiasClase/evidencias.js'
@@ -45,11 +46,20 @@ function codigo(p) {
   return est ? `${base}${est}` : base
 }
 
+const DIMENSION = { ser: 'Ser', saber: 'Saber', hacer: 'Hacer' }
+
+/** Con qué se califica. Lo que no trae total (notas de antes) no imprime «Sobre undefined». */
+function instrumento(p) {
+  if (p.items && !p.id.endsWith(':leccion') && p.casilla !== 'fichas') return `Cotejo (${p.meta ?? p.items.length})`
+  if (p.meta) return `Sobre ${p.meta}`
+  return p.medicion === 'cotejo' ? 'Cotejo' : 'Escala 1 a 3'
+}
+
 /** Qué número se escribe: aciertos (clave), puntos que cumple (cotejo) o logros (intentos). */
 function seAnota(p) {
   if (p.casilla === 'lecciones' || p.casilla === 'fichas') return `aciertos de ${p.meta}`
   if (p.items) return `cuántos puntos cumple de ${p.meta}`
-  return `cuántos logra de ${p.meta}`
+  return p.meta ? `cuántos logra de ${p.meta}` : 'su nivel (1, 2 o 3)'
 }
 
 /**
@@ -88,7 +98,7 @@ export function crearEvaluacionMesPdf({
   notaDe = (s, c, p) => notas[s.name]?.[p.id],
   conProyecto = false,
 }) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
   const ancho = doc.internal.pageSize.getWidth()
   const util = ancho - 2 * M
   const plan = planDelMes(clases)
@@ -161,8 +171,8 @@ export function crearEvaluacionMesPdf({
       ddmm(p.clase.fecha),
       p.titulo,
       p.cuando,
-      p.items && !p.id.endsWith(':leccion') && p.casilla !== 'fichas' ? `Cotejo (${p.meta})` : `Sobre ${p.meta}`,
-      `${casillaPorId(p.casilla)?.nombre ?? ''} (${p.dimension === 'saber' ? 'Saber' : 'Hacer'})`,
+      instrumento(p),
+      `${casillaPorId(p.casilla)?.nombre ?? ''} (${DIMENSION[p.dimension] ?? 'Hacer'})`,
     ]),
     styles: { fontSize: 7.8, cellPadding: 1.1, textColor: NEGRO, lineWidth: 0.1 },
     columnStyles: {
@@ -318,7 +328,7 @@ export function crearEvaluacionMesPdf({
  * @param final la de `evaluacionFinal` (guiasClase/evidencias.js)
  */
 export function crearEvaluacionFinalPdf({ config = {}, curso, etiqueta = '', final, notaDe = () => '' }) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
   const ancho = doc.internal.pageSize.getWidth()
   const util = ancho - 2 * M
   let y = M + 4
