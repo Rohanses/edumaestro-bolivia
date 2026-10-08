@@ -33,14 +33,25 @@ export function deportesDelGrado({ area, grado }) {
   ).map((f) => ({ id: f.id, nombre: f.nombre, meses: Math.floor(f.guias[g].length / GUIAS_POR_MES) }))
 }
 
+// Cuántos deportes por trimestre (decisión del usuario, 08-10-2026): de 2 a 4,
+// con 3 sugerido. La norma trae 3 contenidos por trimestre en Ed. Física de 4°
+// a 6° (Planes y Programas 2023), y con 2 períodos por semana hay unas 12
+// clases: 3 deportes son 4 clases cada uno. Con 4, cada uno queda en 3 o en 2
+// clases, que sirven para conocerlo, no para aprenderlo (unidades de 6 sesiones
+// o menos son de iniciación). Más de 4 deja deportes de una sola clase.
+export const MAX_DEPORTES = 4
+export const DEPORTES_SUGERIDOS = 3
+
 /**
- * Qué deporte y qué mes de sus guías va en cada PDC que falta.
+ * Qué va en cada PDC que falta: uno o dos deportes, con qué mes de sus guías y
+ * qué guías de ese mes (las 4, o 2 cuando el PDC lo comparten dos deportes).
  *
  * @param elegidos  ids de los deportes, en el orden en que el maestro los marcó
  * @param faltan    los números de PDC que faltan, p. ej. [2, 3]
  * @param deportes  los de `deportesDelGrado` (cuántos meses tiene cada uno)
  * @param usados    meses ya trabajados en los PDC que existen: Set de «voleibol:0»
- * @returns [{ num, deporte, mes }] — `mes` es 0 para el 1.º mes de guías, 1 para el 2.º
+ * @returns [{ num, partes: [{ deporte, mes, guias: [0..3] }] }]
+ *          `mes` es 0 para el 1.º mes de guías, 1 para el 2.º
  */
 export function repartirMeses({ elegidos = [], faltan = [], deportes = [], usados = new Set() }) {
   const meses = (id) => deportes.find((d) => d.id === id)?.meses ?? 0
@@ -48,21 +59,35 @@ export function repartirMeses({ elegidos = [], faltan = [], deportes = [], usado
   const libres = Object.fromEntries(
     elegidos.map((id) => [id, Array.from({ length: meses(id) }, (_, m) => m).filter((m) => !usados.has(`${id}:${m}`))]),
   )
-  const cola = elegidos.filter((id) => libres[id].length)
+  // Cada PDC admite a lo más 2 deportes: más de eso no entra.
+  const cola = elegidos.filter((id) => libres[id].length).slice(0, 2 * faltan.length)
   if (!cola.length || !faltan.length) return []
+  const TODAS = [0, 1, 2, 3]
+  const n = faltan.length
+  if (cola.length > n) {
+    // Más deportes que PDC: los primeros llevan un PDC entero; los últimos se
+    // reparten de a dos, 2 semanas cada uno (sus 2 primeras guías).
+    const solos = 2 * n - cola.length
+    const plan = []
+    cola.slice(0, solos).forEach((id) => plan.push([{ deporte: id, mes: libres[id][0], guias: TODAS }]))
+    const pares = cola.slice(solos)
+    for (let k = 0; k < pares.length; k += 2)
+      plan.push(pares.slice(k, k + 2).map((id) => ({ deporte: id, mes: libres[id][0], guias: [0, 1] })))
+    return plan.map((partes, i) => ({ num: faltan[i], partes }))
+  }
   // Un mes por deporte, en orden; si sobran PDC, el deporte con más meses libres
   // (vóley o básquet) se lleva el siguiente, y así hasta llenar.
   const plan = []
-  const tomar = (id) => plan.push({ deporte: id, mes: libres[id].shift() })
-  for (const id of cola) if (plan.length < faltan.length) tomar(id)
-  while (plan.length < faltan.length) {
+  const tomar = (id) => plan.push({ deporte: id, mes: libres[id].shift(), guias: TODAS })
+  for (const id of cola) if (plan.length < n) tomar(id)
+  while (plan.length < n) {
     const conMas = [...cola].sort((a, b) => libres[b].length - libres[a].length)[0]
     if (!conMas || !libres[conMas].length) break
     // Su 2.º mes va justo después del 1.º: el deporte no se corta a la mitad.
     const despues = plan.findLastIndex((p) => p.deporte === conMas)
-    plan.splice(despues + 1, 0, { deporte: conMas, mes: libres[conMas].shift() })
+    plan.splice(despues + 1, 0, { deporte: conMas, mes: libres[conMas].shift(), guias: TODAS })
   }
-  return plan.slice(0, faltan.length).map((p, i) => ({ num: faltan[i], ...p }))
+  return plan.slice(0, n).map((p, i) => ({ num: faltan[i], partes: [p] }))
 }
 
 /**
@@ -90,16 +115,18 @@ function temasDelPdc(pdc, area) {
 }
 
 /**
- * Los temas del catálogo para un mes de un deporte: uno por guía, el que casa
+ * Los temas del catálogo para un mes de un deporte (o para algunas de sus
+ * guías, cuando comparte el PDC con otro deporte): uno por guía, el que casa
  * con ella (así cada clase del PDC tiene su guía, su cuadernillo y su
  * evaluación). Se prefiere el que tiene secuencia propia.
  *
  * @param catalogo los contenidos del grado (de cualquier trimestre)
  */
-export function temasDelMes({ deporte, mes, catalogo = [], area, grado }) {
+export function temasDelMes({ deporte, mes, catalogo = [], area, grado, guias: cuales = [0, 1, 2, 3] }) {
   const g = gradoNum(grado)
   const familia = FAMILIAS.find((f) => f.id === deporte)
-  const guias = (familia?.guias?.[g] ?? []).slice(mes * GUIAS_POR_MES, (mes + 1) * GUIAS_POR_MES)
+  const delMes = (familia?.guias?.[g] ?? []).slice(mes * GUIAS_POR_MES, (mes + 1) * GUIAS_POR_MES)
+  const guias = delMes.filter((_, i) => cuales.includes(i))
   const delDeporte = catalogo.filter((c) => familiaDeTema({ area, grado: g, tema: c.titulo })?.id === deporte)
   const usados = new Set()
   const temas = []
@@ -107,7 +134,7 @@ export function temasDelMes({ deporte, mes, catalogo = [], area, grado }) {
   // y dribling» casa con la de dribling, la de pase y la del partido. Cada guía
   // toma el tema MÁS SUYO (el que menos guías reconocen); si no, la clase de
   // dribling se quedaba con el de pase y recepción.
-  const cuantas = (c) => guias.filter((x) => x.tema.test(c.titulo ?? '')).length
+  const cuantas = (c) => delMes.filter((x) => x.tema.test(c.titulo ?? '')).length
   for (const guia of guias) {
     const casan = delDeporte
       .filter((c) => !usados.has(c.id) && guia.tema.test(c.titulo ?? ''))
@@ -117,6 +144,16 @@ export function temasDelMes({ deporte, mes, catalogo = [], area, grado }) {
     if (!elegido) continue
     usados.add(elegido.id)
     temas.push(elegido)
+  }
+  // Si a alguna guía no le tocó tema (Ajedrez de 4° trae 3 para 4 guías), se
+  // completa con el de otra guía del mismo mes: un deporte que comparte el PDC
+  // no se queda con 1 tema y el otro con 3.
+  for (const guia of delMes.filter((_, i) => !cuales.includes(i))) {
+    if (temas.length >= guias.length) break
+    const extra = delDeporte.find((c) => !usados.has(c.id) && guia.tema.test(c.titulo ?? ''))
+    if (!extra) continue
+    usados.add(extra.id)
+    temas.push(extra)
   }
   return temas
 }

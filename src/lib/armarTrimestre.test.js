@@ -51,7 +51,9 @@ describe('los deportes que se pueden elegir', () => {
 
 describe('el reparto de los meses', () => {
   const r = (elegidos, faltan, usados) =>
-    repartirMeses({ elegidos, faltan, deportes: deportes4, usados }).map((p) => `${p.num}:${p.deporte}:${p.mes}`)
+    repartirMeses({ elegidos, faltan, deportes: deportes4, usados }).map(
+      (p) => `${p.num}:${p.partes.map((x) => `${x.deporte}:${x.mes}${x.guias.length < 4 ? '/2sem' : ''}`).join('+')}`,
+    )
 
   it('con vóley y fútbol, el vóley se lleva dos meses seguidos', () => {
     expect(r(['voleibol', 'futbol'], [1, 2, 3])).toEqual(['1:voleibol:0', '2:voleibol:1', '3:futbol:0'])
@@ -64,6 +66,18 @@ describe('el reparto de los meses', () => {
   it('sólo llena lo que falta, y no repite un mes ya trabajado', () => {
     // El PDC 1 ya es el 1.º mes de vóley: los que faltan siguen con su 2.º mes.
     expect(r(['voleibol', 'baloncesto'], [2, 3], new Set(['voleibol:0']))).toEqual(['2:voleibol:1', '3:baloncesto:0'])
+  })
+
+  it('con 4 deportes, el último PDC lo comparten dos, 2 semanas cada uno', () => {
+    expect(r(['voleibol', 'baloncesto', 'futbol', 'ajedrez'], [1, 2, 3])).toEqual([
+      '1:voleibol:0',
+      '2:baloncesto:0',
+      '3:futbol:0/2sem+ajedrez:0/2sem',
+    ])
+  })
+
+  it('con 3 deportes y 2 PDC que faltan, uno entero y uno compartido', () => {
+    expect(r(['voleibol', 'futbol', 'ajedrez'], [2, 3])).toEqual(['2:voleibol:0', '3:futbol:0/2sem+ajedrez:0/2sem'])
   })
 
   it('con dos deportes de un mes y tres PDC que faltan, arma los que puede', () => {
@@ -129,5 +143,16 @@ describe('el PDC armado', () => {
     expect(fila.formato_salida.id).toBe('periodos')
     expect(fila.formato_salida.objetivoHolistico).not.toBe('viejo')
     expect(fila.formato_salida.objetivoHolistico).toBe(fila.pdc_areas[0].objetivoHolistico)
+  })
+})
+
+describe('un PDC compartido por dos deportes', () => {
+  it('cada deporte da los temas de sus 2 primeras guías, y el cuaderno los reconoce así', () => {
+    const voley = temasDelMes({ deporte: 'voleibol', mes: 1, catalogo: CATALOGO_4, area, grado: '4', guias: [0, 1] })
+    const basquet = temasDelMes({ deporte: 'baloncesto', mes: 1, catalogo: CATALOGO_4, area, grado: '4', guias: [0, 1] })
+    const temas = [...voley, ...basquet]
+    expect(temas).toHaveLength(4)
+    const guias = guiasDelMes({ clases: temas.map((t) => ({ tema: t.titulo })), area, grado: '4' })
+    expect(guias.map((g) => g?.id)).toEqual(['vo4-recepcion', 'vo4-espera', 'bk4-lanzamiento', 'bk4-bandeja'])
   })
 })

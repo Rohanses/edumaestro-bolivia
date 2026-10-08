@@ -1675,21 +1675,20 @@ function CuadernoEditor({ userId }) {
     [selectedGroups, periodosCuaderno, pdcs, rangos, calendarMap, config.area, planes],
   );
 
-  // «Armar mi trimestre» (08-10-2026): por grado (o por curso, si los paralelos
-  // no van juntos), los PDC que faltan en cada trimestre del cuaderno. Sólo
-  // donde hay guías de clase: Educación Física de Primaria 4°-6°.
+  // «Armar mi trimestre» (08-10-2026): POR CURSO (decisión del usuario: cada
+  // paralelo elige sus deportes, aunque vayan juntos), los PDC que faltan en
+  // cada trimestre del cuaderno. Sólo donde hay guías de clase: Educación
+  // Física de Primaria 4°-6°.
   const [armandoTrimestre, setArmandoTrimestre] = useState(null);
   const [progresoArmado, setProgresoArmado] = useState("");
   const unidadesPorArmar = useMemo(() => {
     if (!usarPDC || !porTrimestres || !config.area) return [];
     const juntos = gruposDeParalelos(selectedGroups).filter((g) => config.paralelosJuntos?.[g.clave]);
     const unidades = [];
-    const vistos = new Set();
     for (const group of selectedGroups) {
-      if (vistos.has(group.id)) continue;
-      const grupo = juntos.find((g) => g.cursos.some((c) => c.id === group.id));
-      const cursos = grupo ? grupo.cursos : [group];
-      cursos.forEach((c) => vistos.add(c.id));
+      const cursos = [group];
+      // El grupo de paralelos juntos al que pertenece: al armarlo, se separa.
+      const grupo = juntos.find((g) => g.cursos.some((c) => c.id === group.id)) ?? null;
       if (!/primaria/i.test(String(cursos[0].level ?? "")) || !deportesDelGrado({ area: config.area, grado: cursos[0].grade }).length) continue;
       for (const period of periodosCuaderno) {
         // Sin ningún PDC todavía no hay plan: los meses salen de sus clases.
@@ -1699,12 +1698,14 @@ function CuadernoEditor({ userId }) {
           avance: fechasCurso.length ? tramosPorClases(fechasCurso) : tramosDelTrimestre(rangos[period.id] ?? {}),
         };
         const conClases = (num) => (plan.avance ?? []).some((a) => a.num === num);
-        const existe = (num) => plan.porNumero?.[num] && !pdcVacio(plan.porNumero[num], config.area);
+        // Los de otro paralelo (`deParalelo`) no cuentan: cada curso arma los suyos.
+        const existe = (num) => plan.porNumero?.[num] && !plan.porNumero[num].deParalelo && !pdcVacio(plan.porNumero[num], config.area);
         const faltan = [1, 2, 3].filter((num) => conClases(num) && !existe(num));
         if (!faltan.length) continue;
         unidades.push({
-          clave: `${cursos.map((c) => c.id).join("+")}|${period.id}`,
-          etiqueta: grupo ? grupo.etiqueta : group.label,
+          clave: `${group.id}|${period.id}`,
+          etiqueta: group.label,
+          grupo,
           grado: cursos[0].grade,
           periodo: period.label,
           period,
@@ -1962,9 +1963,10 @@ function CuadernoEditor({ userId }) {
       abrirRecarga("sin-creditos");
       return;
     }
+    const otros = unidad.grupo ? unidad.grupo.cursos.filter((c) => c.id !== unidad.cursos[0].id) : [];
     const ok = await confirmar({
       titulo: ilimitado ? `¿Armar ${costo} PDC?` : `¿Usar ⚡${costo} ${costo === 1 ? "crédito" : "créditos"}?`,
-      mensaje: `Se ${costo === 1 ? "arma el PDC" : `arman los ${costo} PDC`} de ${unidad.etiqueta} (${unidad.periodo}) y quedan en tu historial y en el cuaderno.${ilimitado ? "" : ` Cada PDC usa 1 crédito, como al crearlo a mano. Te quedan ${creditosDe(profile)}.`} Después puedes abrir cualquiera y retocarlo sin pagar de nuevo.`,
+      mensaje: `Se ${costo === 1 ? "arma el PDC" : `arman los ${costo} PDC`} de ${unidad.etiqueta} (${unidad.periodo}) y quedan en tu historial y en el cuaderno.${otros.length ? ` ${unidad.etiqueta} deja de compartir sus PDC con ${otros.map((c) => c.label).join(" y ")}: cada curso tendrá los suyos.` : ""}${ilimitado ? "" : ` Cada PDC usa 1 crédito, como al crearlo a mano. Te quedan ${creditosDe(profile)}.`} Después puedes abrir cualquiera y retocarlo sin pagar de nuevo.`,
       textoConfirmar: "Sí, armarlos",
     });
     if (!ok) return;
@@ -1980,7 +1982,8 @@ function CuadernoEditor({ userId }) {
       const formatoPrevio = (pdcs || []).find((p) => p.formato_salida?.id && coincidenciaArea(p, config.area))?.formato_salida ?? null;
       for (const [i, p] of plan.entries()) {
         setProgresoArmado(`PDC ${p.num} (${i + 1} de ${plan.length})…`);
-        const temas = temasDelMes({ deporte: p.deporte, mes: p.mes, catalogo, area: config.area, grado });
+        // Uno o dos deportes por PDC: sus temas, en orden (cada uno con sus guías).
+        const temas = p.partes.flatMap((x) => temasDelMes({ deporte: x.deporte, mes: x.mes, guias: x.guias, catalogo, area: config.area, grado }));
         if (!temas.length) continue;
         const sugerida = await autoCompletarPorTemas({ nivel: "Primaria", area: config.area, grado, trimestre }, temas);
         if (!sugerida) continue;
@@ -2005,16 +2008,19 @@ function CuadernoEditor({ userId }) {
           ...Object.fromEntries(unidad.cursos.map((c) => [`${c.id}|${unidad.period.id}|${p.num}`, guardado.id])),
         }));
       }
+      // El curso tiene ya sus propios PDC: deja de usar los del primer paralelo.
+      if (hechos.length && unidad.grupo) updateConfig("paralelosJuntos", { ...(config.paralelosJuntos ?? {}), [unidad.grupo.clave]: false });
       if (conProyecto && hechos.length) {
         const fechas = calendarMap[unidad.cursos[0].id]?.[unidad.period.id] ?? [];
-        const estilo = plan.some((p) => p.deporte === "voleibol") ? "voley" : plan.some((p) => p.deporte === "baloncesto") ? "basquet" : "aerobicos";
+        const deportesDelPlan = plan.flatMap((p) => p.partes.map((x) => x.deporte));
+        const estilo = deportesDelPlan.includes("voleibol") ? "voley" : deportesDelPlan.includes("baloncesto") ? "basquet" : "aerobicos";
         const id = `p${Date.now().toString(36)}`;
         setProyectos((actual) => ({
           ...actual,
           [id]: { id, nombre: "Demostración de fin de trimestre", fecha: fechas.at(-1) ?? "", cursoIds: unidad.cursos.map((c) => c.id), estilo, minutos: 3, ensayos: 8, cancion: "" },
         }));
       }
-      track("trimestre_armado", { pdc: hechos.length, deportes: [...new Set(plan.map((p) => p.deporte))].join(","), proyecto: conProyecto });
+      track("trimestre_armado", { pdc: hechos.length, deportes: [...new Set(plan.flatMap((p) => p.partes.map((x) => x.deporte)))].join(","), proyecto: conProyecto });
     } catch (e) {
       const msg = String(e?.message ?? e);
       if (/sin_creditos|cuenta_no_activada|limite_free/.test(msg)) {
@@ -3263,7 +3269,7 @@ function CuadernoEditor({ userId }) {
   const seArmaAhi = (x) =>
     x.tipo === "falta" && unidadesPorArmar.some((u) => u.period.id === x.period.id && u.cursos.some((c) => c.id === x.group.id));
   const avisosPdc = problemasPdc.filter((x) => !primeroDe(x.group) && !seArmaAhi(x));
-  const faltasPorGrado = unidadesPorArmar;
+  const faltasPorCurso = unidadesPorArmar;
   const irAArmar = () => {
     irAlPaso(3);
     setTimeout(() => document.getElementById("armar-trimestre")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
@@ -4728,12 +4734,12 @@ function CuadernoEditor({ userId }) {
               )}
             </details>
 
-            {avisosPdc.length || faltasPorGrado.length ? (
+            {avisosPdc.length || faltasPorCurso.length ? (
               <div role="alert" className="mb-4 rounded-xl border border-danger/50 bg-danger/5 p-3">
                 <p className="text-sm font-semibold text-danger">Antes de descargar: {avisosPdc.length ? "revisa tus PDC" : "a tu cuaderno le faltan PDC"}</p>
                 <p className="mt-0.5 text-xs text-slate-600">Sin ellos, el avance, las guías y las evaluaciones de esas semanas salen vacíos.</p>
                 <ul className="mt-2 space-y-2">
-                  {faltasPorGrado.map((u) => (
+                  {faltasPorCurso.map((u) => (
                     <li key={u.clave} className="rounded-lg bg-card p-2 text-xs text-slate-700">
                       <p>
                         <strong>{u.etiqueta} · {u.periodo}:</strong>{" "}

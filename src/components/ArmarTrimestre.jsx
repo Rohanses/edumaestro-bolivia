@@ -1,16 +1,15 @@
 import { useState } from 'react'
-import { deportesDelGrado, repartirMeses } from '../lib/armarTrimestre.js'
+import { DEPORTES_SUGERIDOS, MAX_DEPORTES, deportesDelGrado, repartirMeses } from '../lib/armarTrimestre.js'
 
-const MAX_DEPORTES = 3
 // Como los dice el maestro (el catálogo dice «Baloncesto» y «Fútbol»).
 const NOMBRE = { baloncesto: 'Básquet', futbol: 'Fútbol / futsal' }
 const ordinal = (m) => (m === 0 ? '1.er mes' : '2.º mes')
 
 /**
- * «Armar mi trimestre» (pedido del usuario, 08-10-2026): por cada grado al que
- * le faltan PDC, el maestro marca 2 o 3 deportes en el orden en que los va a
- * trabajar y la app arma los PDC que faltan, con los temas que casan con las
- * guías de clase. Ve antes cómo queda cada PDC y cuánto cuesta.
+ * «Armar mi trimestre» (pedido del usuario, 08-10-2026): por cada CURSO al que
+ * le faltan PDC, el maestro marca de 2 a 4 deportes (3 sugeridos) en el orden en
+ * que los va a trabajar y la app arma los PDC que faltan, con los temas que
+ * casan con las guías de clase. Ve antes cómo queda cada PDC y cuánto cuesta.
  *
  * @param unidades [{ clave, etiqueta, grado, periodo, faltan: [num], usados: Set }]
  * @param onArmar  (unidad, deportes, { conProyecto }) => Promise
@@ -52,7 +51,8 @@ export default function ArmarTrimestre({ unidades = [], area, onArmar, ocupado =
             </p>
             <p className="mb-2 text-xs text-slate-500">
               {u.faltan.length === 1 ? `Falta el PDC ${u.faltan[0]}.` : `Faltan los PDC ${u.faltan.join(', ').replace(/, (\d)$/, ' y $1')}.`}{' '}
-              Marca los deportes en el orden en que los trabajarás (hasta {MAX_DEPORTES}).
+              Marca los deportes en el orden en que los trabajarás: lo sugerido son {DEPORTES_SUGERIDOS}, como trae
+              el programa (hasta {MAX_DEPORTES}).
             </p>
             <div className="flex flex-wrap gap-1.5">
               {deportes.map((d) => {
@@ -82,11 +82,23 @@ export default function ArmarTrimestre({ unidades = [], area, onArmar, ocupado =
               <ul className="mt-2 space-y-0.5 text-xs text-slate-700">
                 {plan.map((p) => (
                   <li key={p.num}>
-                    <span className="font-semibold">PDC {p.num}:</span> {nombre(p.deporte)}
-                    {(deportes.find((d) => d.id === p.deporte)?.meses ?? 1) > 1 ? ` (${ordinal(p.mes)})` : ''}
+                    <span className="font-semibold">PDC {p.num}:</span>{' '}
+                    {p.partes
+                      .map((x) =>
+                        x.guias.length < 4
+                          ? `${nombre(x.deporte)} (2 semanas)`
+                          : `${nombre(x.deporte)}${(deportes.find((d) => d.id === x.deporte)?.meses ?? 1) > 1 ? ` (${ordinal(x.mes)})` : ''}`,
+                      )
+                      .join(' + ')}
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {lista.length > DEPORTES_SUGERIDOS ? (
+              <p className="mt-1 text-xs text-amber-700">
+                Con {lista.length} deportes, algunos quedan en 2 clases: alcanza para conocerlos, no para aprenderlos.
+                Lo recomendable son {DEPORTES_SUGERIDOS}.
+              </p>
             ) : null}
             {lista.length && plan.length < u.faltan.length ? (
               <p className="mt-1 text-xs text-amber-700">
