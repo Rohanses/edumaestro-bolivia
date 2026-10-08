@@ -5,6 +5,7 @@ import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 import { claveEstudiante, codigosDelCurso, leerQR } from '../lib/asistenciaCuaderno.js'
 import { completarClase, ponerNota, puntajePorDimension } from '../lib/notasDeClase.js'
+import { casillaPorId } from '../lib/guiasClase/evidencias.js'
 import { comoSeMarca } from '../lib/productosEvaluables.js'
 
 /**
@@ -142,13 +143,34 @@ export default function EvaluarClase({
             : comoSeMarca(producto)}{' '}
           · {marcados} de {curso.students.length} marcados
         </p>
+        {/* Con evidencias (07-10-2026) se ve QUÉ contar: los puntos del cotejo o
+            la clave. Así el número que se escribe no sale de la impresión. */}
+        {producto.items?.length ? (
+          <div className="mt-2 rounded-lg bg-card/70 p-2 text-xs text-slate-700">
+            <p className="font-semibold">
+              {producto.casilla === 'lecciones' || producto.casilla === 'fichas'
+                ? `Clave (${producto.items.length}): escribe cuántas acertó`
+                : `Lista de cotejo (${producto.items.length}): escribe cuántos puntos cumple`}
+            </p>
+            <ol className="ml-4 mt-1 list-decimal space-y-0.5">
+              {producto.items.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ol>
+            {producto.casilla ? (
+              <p className="mt-1 text-slate-500">
+                Va a la casilla «{casillaPorId(producto.casilla)?.nombre}» del registro.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         {producto.cuadernillo ? (
           <p className="mt-1 text-xs text-slate-500">
             Es la página del cuadernillo: puedes calificarla aquí o todas juntas en el cierre del
             mes.
           </p>
         ) : null}
-        {producto.medicion === 'conteo' && onMeta && !producto.trabajo ? (
+        {producto.medicion === 'conteo' && onMeta && !producto.trabajo && !producto.items ? (
           // La meta es de ESTE curso: 10 voleos es poco para un 6° y mucho para
           // un 4° que empieza (decisión del usuario, 24-09-2026).
           <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
@@ -175,7 +197,9 @@ export default function EvaluarClase({
             {producto.trabajo && producto.medicion === 'conteo'
               ? `Todos con ${producto.meta} de ${producto.meta}`
               : producto.medicion === 'conteo'
-                ? `Todos lograron ${producto.meta}`
+                ? producto.items
+                  ? `Todos con ${producto.meta} de ${producto.meta}`
+                  : `Todos lograron ${producto.meta}`
                 : 'Todos cumplieron'}
           </button>
           <button

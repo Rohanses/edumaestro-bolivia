@@ -8,6 +8,7 @@ import {
   nombreMes,
   productosDeGuia,
 } from './guiasClase/index.js'
+import { CASILLAS, evaluacionDelPdc, evidenciasDeClase } from './guiasClase/evidencias.js'
 
 /**
  * El cronograma diario que sale del PDC mensual.
@@ -123,6 +124,7 @@ export function clasesDelPeriodo({
   const guiaDe = new Array(base.length).fill(null)
   const posDe = new Array(base.length).fill(0)
   const totalDe = new Array(base.length).fill(0)
+  const anteriorDe = new Array(base.length).fill(-1)
   for (const [num, indices] of porMes) {
     const delMes = indices.map((i) => base[i])
     const guias = num === 'sin' ? [] : guiasDelMes({ clases: delMes, area, grado: curso?.grade })
@@ -130,11 +132,12 @@ export function clasesDelPeriodo({
       guiaDe[i] = guias[k] ?? null
       posDe[i] = k
       totalDe[i] = indices.length
+      anteriorDe[i] = k > 0 ? indices[k - 1] : -1
     })
   }
 
   const usados = []
-  return base.map((clase, i) => {
+  const clases = base.map((clase, i) => {
     const catalogo = productosParaClase({ area, grado: curso?.grade, tema: clase.tema, usados })
     for (const p of catalogo) if (p) usados.push(p.id)
     // Una clase que YA se evaluó con una guía la conserva aunque el PDC cambie
@@ -144,7 +147,12 @@ export function clasesDelPeriodo({
     const conNotas = Object.values(notasCurso?.[clase.fecha] ?? {}).flatMap((porProducto) =>
       Object.keys(porProducto ?? {}),
     )
-    const evaluadaCon = conNotas.map((id) => guiaPorId(id.split(':')[0])).find(Boolean)
+    // La tarea de la clase anterior se revisa HOY y lleva el id de SU guía: no
+    // dice con qué guía se evaluó esta clase.
+    const evaluadaCon = conNotas
+      .filter((id) => !/:(resumen|fichas|retos)$/.test(id))
+      .map((id) => guiaPorId(id.split(':')[0]))
+      .find(Boolean)
     const guia = evaluadaCon ?? guiaDe[i]
     // Si la clase ya se evaluó con el catálogo, sigue con él: cambiarle las
     // casillas dejaría sus notas sin producto al que pertenecer.
@@ -155,8 +163,23 @@ export function clasesDelPeriodo({
     )
     const yaConCatalogo = [...marcados].some((id) => catalogo.some((p) => p?.id === id))
     const conGuia = guia && !yaConCatalogo
+    // Evidencias (07-10-2026): lo de la clase, lo que se revisa de la anterior
+    // y, en la última del mes, la evaluación del PDC. Una clase ya calificada
+    // con los productos de antes los conserva, para no dejar notas sin casilla.
+    const conProductosViejos = [...marcados].some((id) => /:(hacer1|hacer2|saber)$/.test(id))
+    let deEvidencias = []
+    if (conGuia && !conProductosViejos) {
+      const anterior = evaluadaCon ? null : guiaDe[anteriorDe[i]] ?? null
+      const ultima = posDe[i] === totalDe[i] - 1 && totalDe[i] > 1
+      const ev = ultima ? evaluacionDelPdc(guia, anterior) : null
+      deEvidencias = ev ? ev.productos : evidenciasDeClase(guia, anterior)
+      if (deEvidencias.length)
+        deEvidencias = deEvidencias.concat(productosDeGuia(guia, metas).filter((p) => p.dimension === 'ser'))
+    }
     const productos = (
-      conGuia
+      deEvidencias.length
+        ? deEvidencias
+        : conGuia
         ? productosDeGuia(guia, metas)
         : catalogo
             .filter(Boolean)
@@ -179,6 +202,64 @@ export function clasesDelPeriodo({
       productos,
     }
   })
+  return porEvidencias(clases) ? aCasillas(clases) : clases
+}
+
+/**
+ * ¿El periodo se registra por TIPO DE EVIDENCIA (las 5 casillas de
+ * evidencias.js)? Sí cuando alguna clase tiene guía: hoy, Educación Física de
+ * Primaria 4°-6°. Las demás áreas siguen con una casilla por criterio del PDC.
+ */
+export const porEvidencias = (clases = []) =>
+  clases.some((c) => c.guia || c.productos?.some((p) => p.casilla))
+
+/** La casilla de lo que todavía no tiene evidencias escritas (otras familias, catálogo, trabajos). */
+function casillaDe(p) {
+  if (p.casilla) return p.casilla
+  if (p.dimension === 'saber') return 'resumen'
+  if (/:hacer2$/.test(p.id ?? '')) return 'juego'
+  if (p.medicion === 'conteo' && !p.trabajo) return 'marcas'
+  return 'tecnica'
+}
+
+/**
+ * Pasa los productos de Saber y Hacer a su casilla: el «criterio» de la nota es
+ * el número de casilla (0-4), que es lo que agrupa el registro. El criterio del
+ * PDC queda en `criterioPdc` para la programación de evaluaciones. El Ser no
+ * cambia: sigue por criterio del PDC, con Asistencia y Participación delante.
+ */
+function aCasillas(clases) {
+  return clases.map((c) => ({
+    ...c,
+    productos: c.productos.map((p) => {
+      if (p.dimension !== 'saber' && p.dimension !== 'hacer') return p
+      const casilla = casillaDe(p)
+      return {
+        ...p,
+        casilla,
+        criterioPdc: p.criterio,
+        criterio: CASILLAS[p.dimension].findIndex((x) => x.id === casilla),
+      }
+    }),
+  }))
+}
+
+/**
+ * Los rótulos de las columnas del registro de un periodo: con evidencias, el
+ * Saber y el Hacer son las 5 casillas («Lecciones», «Fichas»…); sin ellas, los
+ * criterios del PDC como siempre.
+ */
+export function rotulosDelRegistro(plan, clases = []) {
+  if (!plan) return null
+  const delPdc = (k) => (plan.criterios?.[k] ?? []).map((c) => `PDC ${c.num}: ${c.texto}`)
+  if (!porEvidencias(clases))
+    return plan.totalCriterios ? { ser: delPdc('ser'), saber: delPdc('saber'), hacer: delPdc('hacer') } : null
+  return {
+    ser: delPdc('ser'),
+    saber: CASILLAS.saber.map((c) => c.nombre),
+    hacer: CASILLAS.hacer.map((c) => c.nombre),
+    porEvidencias: true,
+  }
 }
 
 /**

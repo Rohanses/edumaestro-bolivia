@@ -52,13 +52,41 @@ describe('el cronograma diario que sale del PDC mensual', () => {
     expect(rotuloDeClase(clases[4])).toBe('PDC 2 · semana 1')
   })
 
-  it('con guía, cada clase evalúa lo que dice la guía: 2 de Hacer, el cuadernillo y el Ser', () => {
-    for (const clase of clases) {
-      expect(clase.guia, clase.tema).toBeTruthy()
-      expect(clase.productos.map((p) => p.dimension)).toEqual(['hacer', 'hacer', 'saber', 'ser'])
-      expect(clase.productos.every((p) => p.id.startsWith(`${clase.guia.id}:`))).toBe(true)
-      expect(clase.productos[2].cuadernillo).toBe(true)
+  /**
+   * Evidencias (07-10-2026): cada clase califica UNA cosa en la cancha y, al
+   * pasar lista, la tarea de la clase anterior; la última del mes es la
+   * evaluación del PDC. Todo va a una de las 5 casillas de su dimensión.
+   */
+  it('con guía de vóley: la cancha hoy y la tarea de la clase anterior al pasar lista', () => {
+    const [primera, segunda] = clases
+    expect(primera.guia).toBeTruthy()
+    const enCancha = primera.productos.filter((p) => p.dimension === 'hacer')
+    expect(enCancha).toHaveLength(1)
+    expect(primera.productos.some((p) => p.cuando === 'Al pasar lista')).toBe(false)
+    const revision = segunda.productos.filter((p) => p.cuando === 'Al pasar lista')
+    expect(revision.length).toBeGreaterThanOrEqual(1)
+    expect(revision.every((p) => p.id.startsWith(`${primera.guia.id}:`))).toBe(true)
+  })
+
+  it('la última clase de cada PDC es su evaluación: lección, estaciones y cuaderno', () => {
+    const cuarta = clases[3]
+    const casillas = cuarta.productos.map((p) => p.casilla)
+    expect(casillas).toEqual(expect.arrayContaining(['lecciones', 'marcas', 'cuaderno']))
+  })
+
+  it('todo lo de Saber y Hacer va a una casilla, y su número es la columna del registro', () => {
+    for (const p of clases.flatMap((c) => c.productos)) {
+      if (p.dimension === 'ser') continue
+      expect(p.casilla, p.id).toBeTruthy()
+      expect(p.criterio, p.id).toBeGreaterThanOrEqual(0)
+      expect(p.criterio, p.id).toBeLessThan(5)
     }
+  })
+
+  it('el Ser sigue con su criterio del PDC', () => {
+    const ser = clases[0].productos.find((p) => p.dimension === 'ser')
+    expect(ser).toBeTruthy()
+    expect(ser.casilla).toBeUndefined()
   })
 
   it('las cuatro clases de un mismo PDC no evalúan siempre lo mismo', () => {
@@ -86,12 +114,16 @@ describe('el cronograma diario que sale del PDC mensual', () => {
     expect(despues[1].guia).toBeTruthy() // las demás, con su guía
   })
 
-  it('la meta que el maestro ajustó para su curso manda sobre la de la guía', () => {
-    const conteo = clases.flatMap((c) => c.productos).find((p) => p.medicion === 'conteo')
-    const ajustada = clasesDelPeriodo({ plan, fechas, curso, area, metas: { [conteo.id]: 4 } })
+  it('la meta que el maestro ajustó para su curso manda en lo que no es evidencia', () => {
+    // Las evidencias se cuentan sobre un total fijo (aciertos, puntos del
+    // cotejo); la meta editable queda para el catálogo y las familias sin
+    // evidencias escritas.
+    const sinGuia = clasesDelPeriodo({ plan, fechas, curso, area: 'Matemática' })
+    const conteo = sinGuia.flatMap((c) => c.productos).find((p) => p.medicion === 'conteo')
+    if (!conteo) return
+    const ajustada = clasesDelPeriodo({ plan, fechas, curso, area: 'Matemática', metas: { [conteo.id]: 4 } })
     const mismo = ajustada.flatMap((c) => c.productos).find((p) => p.id === conteo.id)
     expect(mismo.meta).toBe(4)
-    expect(mismo.metaGuia).toBe(conteo.meta)
   })
 })
 

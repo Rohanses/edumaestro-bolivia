@@ -63,7 +63,8 @@ import { nombreCuaderno } from "../lib/nombreCuaderno.js";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
-import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso } from "../lib/clasesDelMes.js";
+import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias } from "../lib/clasesDelMes.js";
+import { CASILLAS } from "../lib/guiasClase/evidencias.js";
 import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
@@ -659,6 +660,8 @@ function columnasEvaluacion(plan, minimos = null) {
 function columnasBase(plan) {
   // El SER abre siempre con Asistencia y Participación (ver COLUMNAS_FIJAS_SER).
   const fijasSer = COLUMNAS_FIJAS_SER.map((c) => ({ etiqueta: c.etiqueta, tema: c.texto, clave: c.clave }));
+  // Con evidencias, Saber y Hacer son las 5 casillas por tipo de evidencia.
+  const deEvidencia = (lista) => lista.map((c) => ({ etiqueta: c.nombre.toUpperCase(), tema: c.instrumento }));
   if (plan && plan.totalCriterios > 0) {
     // «PDC 1.2» = segundo criterio del PDC 1 en esa dimensión; si el PDC trae uno
     // solo, basta «PDC 1».
@@ -672,6 +675,8 @@ function columnasBase(plan) {
         return { etiqueta: varios ? `PDC ${c.num}.${porPdc[c.num]}` : `PDC ${c.num}`, tema: c.texto };
       });
     };
+    if (plan.porEvidencias)
+      return { ser: [...fijasSer, ...dim("ser", "SER")], saber: deEvidencia(CASILLAS.saber), hacer: deEvidencia(CASILLAS.hacer), dePDC: true };
     return { ser: [...fijasSer, ...dim("ser", "SER")], saber: dim("saber", "SABER"), hacer: dim("hacer", "HACER"), dePDC: true };
   }
   return {
@@ -2382,7 +2387,24 @@ function CuadernoEditor({ userId }) {
   }
 
   function exportarArchivo(formato) {
-    const planesExport = planesParaExportar();
+    const planesBase = planesParaExportar();
+    // Con evidencias (EF 4°-6°), el Excel rotula Saber y Hacer con las 5 casillas
+    // por tipo de evidencia, como el PDF (clasesDelMes.js, rotulosDelRegistro).
+    const planesExport = planesBase && Object.fromEntries(
+      Object.entries(planesBase).map(([cursoId, porPeriodo]) => [
+        cursoId,
+        Object.fromEntries(
+          Object.entries(porPeriodo ?? {}).map(([periodoId, plan]) => {
+            const group = selectedGroups.find((g) => g.id === cursoId);
+            const fechas = calendarMap[cursoId]?.[periodoId] ?? [];
+            const clases = plan && group && fechas.length
+              ? clasesDelPeriodo({ plan, fechas, curso: group, area: config.area, notasCurso: notas?.[cursoId], metas: metas?.[cursoId], trabajos: trabajos?.[cursoId] })
+              : [];
+            return [periodoId, plan && porEvidencias(clases) ? { ...plan, porEvidencias: true } : plan];
+          }),
+        ),
+      ]),
+    );
     // El Excel con lo de las clases (notas, tareas, trabajos de meses
     // confirmados) junto con lo del papel, igual que el PDF (casillasExport.js).
     const casillasExcel = Object.fromEntries(
