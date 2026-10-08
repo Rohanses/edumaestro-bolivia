@@ -22,7 +22,8 @@ export const PARTES = [
     etiqueta: 'Registro de evaluación (asistencia y notas)',
     porDefecto: true,
   },
-  { clave: 'conAutoevaluacion', grupo: 'cuaderno', etiqueta: 'Registro de autoevaluación', porDefecto: true },
+  // En el Excel la autoevaluación es una columna del registro: la hoja aparte es del PDF.
+  { clave: 'conAutoevaluacion', grupo: 'cuaderno', etiqueta: 'Registro de autoevaluación', porDefecto: true, soloPdf: true },
   { clave: 'conCentralizador', grupo: 'cuaderno', etiqueta: 'Centralizador de los trimestres', porDefecto: true },
   { clave: 'conAvance', grupo: 'cuaderno', etiqueta: 'Avance de contenidos', porDefecto: true, conPdc: true },
   {
@@ -31,6 +32,7 @@ export const PARTES = [
     etiqueta: 'Una hoja por clase (plan del día y lista)',
     porDefecto: true,
     conPdc: true,
+    soloPdf: true,
   },
   // ── De tus PDC (van al final, trimestre por trimestre) ──
   { clave: 'anexoPdc', grupo: 'pdc', etiqueta: 'Los PDC elegidos', porDefecto: true, conPdc: true },
@@ -53,9 +55,12 @@ export const PARTES = [
   { clave: 'anexoProyecto', grupo: 'pdc', etiqueta: 'Proyecto de demostración', porDefecto: true, conPdc: true },
 ]
 
+// Lo que se llena o se modifica va en el PDF y en el Excel (con fórmulas); los
+// PDC, las guías, el cuadernillo y las evaluaciones, sólo en el PDF (usuario,
+// 08-10-2026).
 export const GRUPOS = [
-  { id: 'cuaderno', titulo: 'El cuaderno' },
-  { id: 'pdc', titulo: 'De tus PDC (al final, trimestre por trimestre)' },
+  { id: 'cuaderno', titulo: 'El cuaderno', archivos: 'PDF y Excel' },
+  { id: 'pdc', titulo: 'De tus PDC (al final, trimestre por trimestre)', archivos: 'Sólo PDF' },
 ]
 
 const porClave = Object.fromEntries(PARTES.map((p) => [p.clave, p]))
@@ -89,17 +94,22 @@ export function aplicarAtajo(id, disponibles = PARTES) {
   return Object.fromEntries(disponibles.map((p) => [p.clave, Boolean(atajo.marca(p))]))
 }
 
-/** Las opciones que entiende `crearCuadernoPdf` a partir de lo elegido. */
-export function opcionesDelPdf(config = {}) {
+/**
+ * Las opciones que entienden el PDF y el Excel a partir de lo elegido. Lo que no
+ * se ofrece (sin PDC: avance y hojas de clase) cuenta como no elegido.
+ */
+export function opcionesDelPdf(config = {}, disponibles = PARTES) {
+  const hay = new Set(disponibles.map((p) => p.clave))
+  const si = (clave) => hay.has(clave) && elegido(config, clave)
   return {
-    portada: elegido(config, 'conPortada'),
-    horario: elegido(config, 'conHorario'),
-    filiacion: elegido(config, 'conFiliacion'),
-    registro: elegido(config, 'conRegistro'),
-    autoevaluacion: elegido(config, 'conAutoevaluacion'),
-    centralizador: elegido(config, 'conCentralizador'),
-    avance: elegido(config, 'conAvance'),
-    clases: elegido(config, 'conClases'),
+    portada: si('conPortada'),
+    horario: si('conHorario'),
+    filiacion: si('conFiliacion'),
+    registro: si('conRegistro'),
+    autoevaluacion: si('conAutoevaluacion'),
+    centralizador: si('conCentralizador'),
+    avance: si('conAvance'),
+    clases: si('conClases'),
   }
 }
 

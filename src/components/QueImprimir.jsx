@@ -53,7 +53,9 @@ export default function QueImprimir({ config, onCambiar, conPdc = true }) {
           if (!delGrupo.length) return null
           return (
             <fieldset key={g.id} className="rounded-lg bg-card p-2.5">
-              <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{g.titulo}</legend>
+              <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {g.titulo} <span className="normal-case tracking-normal text-primary">· {g.archivos}</span>
+              </legend>
               <div className="space-y-1.5">
                 {delGrupo.map((p) => (
                   <label key={p.clave} className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
@@ -63,7 +65,10 @@ export default function QueImprimir({ config, onCambiar, conPdc = true }) {
                       onChange={(e) => onCambiar(p.clave, e.target.checked)}
                       className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
                     />
-                    {p.etiqueta}
+                    <span>
+                      {p.etiqueta}
+                      {p.soloPdf ? <span className="ml-1 text-xs text-slate-400">(sólo PDF)</span> : null}
+                    </span>
                   </label>
                 ))}
               </div>

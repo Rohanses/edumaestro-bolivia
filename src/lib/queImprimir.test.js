@@ -48,4 +48,11 @@ describe('qué se imprime del cuaderno', () => {
     expect(algoElegido(nada)).toBe(false)
     expect(opcionesDelPdf(nada).registro).toBe(false)
   })
+
+  it('lo que no se ofrece no sale: sin PDC, ni avance ni hojas de clase', () => {
+    const o = opcionesDelPdf({}, partesDisponibles({ conPdc: false }))
+    expect(o.avance).toBe(false)
+    expect(o.clases).toBe(false)
+    expect(o.registro).toBe(true)
+  })
 })
