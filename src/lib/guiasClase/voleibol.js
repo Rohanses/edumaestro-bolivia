@@ -197,6 +197,162 @@ const G4 = [
       bitacora: 'Partidos jugados: ___ · Saques válidos: ___',
     },
   },
+  // ── 2.º mes (08-10-2026): del gesto al juego ──
+  {
+    id: 'vo4-recepcion',
+    tema: /recepci[oó]n y el pase/i,
+    titulo: 'La recepción y el pase al compañero',
+    reto: '¿Cuántos pases seguidos logra tu pareja: recibo y paso?',
+    calentamiento:
+      'Desplazamientos laterales y hacia adelante en posición de espera; al silbato, tocar el suelo con las dos manos y volver.',
+    ejercicios: [
+      'Recepción de antebrazo de un balón lanzado con las manos, a 3 m (8 min).',
+      'Recibo de antebrazo y paso al compañero que está al lado (8 min).',
+      'Tríos en triángulo: uno lanza, otro recibe y pasa al tercero (8 min).',
+      'Recepción de un saque bajo suave y pase al colocador (8 min).',
+    ],
+    juego: '«Pases en cadena»: el equipo cuenta pases seguidos sin que el balón caiga; gana el récord.',
+    evaluacion: {
+      hacer1: { que: 'Recepciones que llegan al compañero', medicion: 'conteo', meta: 10 },
+      hacer2: { que: 'Recibe con los brazos juntos y las piernas flexionadas', medicion: 'cotejo' },
+      ser: { que: 'Avisa «¡mía!» antes de recibir', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del cuadernillo y recepción de globos en parejas en el aula.',
+    pagina: {
+      titulo: 'Recibo y paso',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Lee cada frase.', 'Marca V si es verdad o F si es falso.'],
+          frases: [
+            'Para recibir, junto los brazos y formo una tabla.',
+            'Recibo el balón con los brazos doblados.',
+            'Doblo las piernas para estar listo.',
+            'Después de recibir, paso el balón a un compañero.',
+            'Si el balón viene alto, lo recibo con el antebrazo.',
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe qué dices antes de recibir el balón.'],
+          lineas: 1,
+        },
+      ],
+      bitacora: 'Pases seguidos con mi pareja: ___',
+    },
+  },
+  {
+    id: 'vo4-espera',
+    tema: /posici[oó]n de espera/i,
+    titulo: 'Posición de espera y desplazamientos',
+    reto: '¿Quién llega primero al balón sin perder la posición de espera?',
+    calentamiento:
+      'Juego del espejo en parejas: uno se desplaza a los lados y el otro lo sigue en posición de espera.',
+    ejercicios: [
+      'Posición de espera: piernas separadas y flexionadas, brazos adelante (6 min).',
+      'Desplazamientos laterales cortos sin cruzar los pies, ida y vuelta entre conos (8 min).',
+      'Desplazarse y atrapar un balón lanzado a un lado (9 min).',
+      'Desplazarse y volear o recibir el balón lanzado (9 min).',
+    ],
+    juego:
+      '«Defiende tu casa»: cada uno cuida un cuadrado marcado; el compañero lanza el balón y hay que llegar antes de que pique.',
+    evaluacion: {
+      hacer1: { que: 'Balones a los que llega a tiempo', medicion: 'conteo', meta: 10 },
+      hacer2: { que: 'Se desplaza sin cruzar los pies', medicion: 'cotejo' },
+      ser: { que: 'Respeta el turno de su compañero', medicion: 'cotejo' },
+    },
+    lluvia: 'El dibujo del cuadernillo y el juego del espejo en el aula.',
+    pagina: {
+      titulo: 'Listo para jugar',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja la posición de espera.', 'Dibuja cómo te mueves al costado.'],
+          cuadros: ['Posición de espera', 'Me muevo al costado'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe 2 cosas que haces en la posición de espera.'],
+          rotulos: ['1.', '2.'],
+          lineas: 2,
+        },
+      ],
+      bitacora: 'Balones a los que llegué a tiempo: ___ de 10',
+    },
+  },
+  {
+    id: 'vo4-dos',
+    tema: /2 contra 2/i,
+    titulo: 'Mini vóley 2 contra 2: reglas y conteo de puntos',
+    reto: 'Juega un partido completo a 7 puntos respetando las reglas.',
+    calentamiento: 'Pases en parejas de dedos y antebrazo, cambiando de pareja a la señal.',
+    ejercicios: [
+      'Las reglas del 2 contra 2: saque, 2 toques por lado, el balón no se agarra (6 min).',
+      'Cómo se cuentan los puntos: cada jugada vale un punto (6 min).',
+      'Partidos cortos a 5 puntos, cambiando de rival (12 min).',
+      'Los que esperan son jueces: cuentan los puntos y avisan las faltas (8 min).',
+    ],
+    juego: 'Liga relámpago 2 contra 2 en mini canchas con cuerda.',
+    evaluacion: {
+      hacer1: { que: 'Saques válidos en el partido', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Juega respetando los 2 toques', medicion: 'cotejo' },
+      ser: { que: 'Acepta las decisiones del juez', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha de las reglas y un partido con globo y cuerda en el aula.',
+    pagina: {
+      titulo: 'Las reglas del 2 contra 2',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Lee cada jugada.', 'Escribe «punto» o «falta».'],
+          columnas: ['Jugada', '¿Punto o falta?'],
+          filas: [
+            ['El balón cae en el campo del rival', ''],
+            ['Agarro el balón con las manos', ''],
+            ['Mi equipo toca el balón 3 veces', ''],
+            ['El rival no logra devolver el balón', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Anota el resultado de tu mejor partido.'],
+          rotulos: ['Mi equipo', 'El rival'],
+          lineas: 2,
+        },
+      ],
+      bitacora: 'Partidos jugados: ___ · Ganados: ___',
+    },
+  },
+  {
+    id: 'vo4-festival',
+    tema: /festival de mini v[oó]ley/i,
+    titulo: 'Festival de mini vóley: juego limpio',
+    reto: 'Todos los equipos juegan, todos sacan y todos saludan al rival.',
+    calentamiento: 'Cada equipo hace su calentamiento con su grito de equipo.',
+    ejercicios: [
+      'Festival 2 contra 2 en mini canchas, partidos de 5 min; las parejas rotan.',
+      'Cada pareja juega con todas; los que esperan son jueces.',
+    ],
+    juego: 'Reconocimiento al juego limpio: cada equipo elige a otro que jugó con respeto.',
+    evaluacion: {
+      hacer1: { que: 'Saque válido en partido', medicion: 'cotejo' },
+      hacer2: { que: 'Juega usando recepción y pase', medicion: 'niveles' },
+      ser: { que: 'Juego limpio: saluda y acepta el resultado', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del festival y una ronda de preguntas sobre las reglas.',
+    pagina: {
+      titulo: 'Mi festival',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde con tus palabras.'],
+          rotulos: ['¿Con quién jugué?', '¿Qué hice bien?', '¿Qué voy a mejorar?'],
+          lineas: 3,
+        },
+      ],
+      bitacora: 'Partidos jugados: ___ · Saques válidos: ___',
+    },
+  },
 ]
 
 const G5 = [
@@ -346,6 +502,156 @@ const G5 = [
         },
       ],
       bitacora: 'Partidos jugados: ___ · Puntos de mi equipo: ___',
+    },
+  },
+  // ── 2.º mes (08-10-2026): recibir, arbitrar y jugar 4 contra 4 ──
+  {
+    id: 'vo5-recepcion',
+    tema: /semic[ií]rculo/i,
+    titulo: 'Recepción en semicírculo',
+    reto: '¿Puede tu equipo recibir 5 saques y llevarlos al colocador?',
+    calentamiento: 'Desplazamientos en semicírculo siguiendo al maestro; al silbato, posición de espera.',
+    ejercicios: [
+      'Formación en semicírculo para recibir el saque, sin balón (6 min).',
+      'Recepción de antebrazo de saques suaves hacia la zona 3 (9 min).',
+      'Quién recibe: el que está más cerca dice «¡mía!» (8 min).',
+      'Recibir, colocar y pasar al otro lado (9 min).',
+    ],
+    juego: 'Partido 4 contra 4 donde el punto vale doble si la recepción llega al colocador.',
+    evaluacion: {
+      hacer1: { que: 'Recepciones que llegan a la zona 3', medicion: 'conteo', meta: 10 },
+      hacer2: { que: 'Ocupa su lugar en el semicírculo', medicion: 'cotejo' },
+      ser: { que: 'Se comunica: dice «¡mía!»', medicion: 'cotejo' },
+    },
+    lluvia: 'La cancha del cuadernillo y la formación con sillas en el aula.',
+    pagina: {
+      titulo: 'Recibimos en semicírculo',
+      bloques: [
+        {
+          tipo: 'cancha',
+          instrucciones: [
+            'Dibuja 5 círculos en semicírculo para recibir el saque.',
+            'Marca con una estrella la zona 3, donde va la recepción.',
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe quién recibe cuando el balón cae entre dos compañeros.'],
+          lineas: 2,
+        },
+      ],
+      bitacora: 'Recepciones que llegaron a la zona 3: ___ de 10',
+    },
+  },
+  {
+    id: 'vo5-arbitro',
+    tema: /[aá]rbitro/i,
+    titulo: 'Señales y reglas del árbitro',
+    reto: 'Cada uno arbitra un partido sin equivocarse en las señales.',
+    calentamiento: 'Juego de señales: el maestro hace una señal y todos dicen qué significa.',
+    ejercicios: [
+      'Las señales del árbitro: punto, falta, balón fuera, cambio de saque (8 min).',
+      'Las faltas más comunes: agarrar el balón, 4 toques, tocar la red (8 min).',
+      'Partidos cortos donde los que esperan arbitran con silbato o palmas (16 min).',
+    ],
+    juego: 'Partido 4 contra 4 con árbitro, anotador y jueces de línea del mismo curso.',
+    evaluacion: {
+      hacer1: { que: 'Señales correctas como árbitro', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Juega sin cometer las faltas del día', medicion: 'cotejo' },
+      ser: { que: 'Respeta al árbitro aunque no esté de acuerdo', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha de las señales y practicarlas en el aula.',
+    pagina: {
+      titulo: 'Las señales del árbitro',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Lee cada frase.', 'Marca V si es verdad o F si es falso.'],
+          frases: [
+            'Un equipo puede tocar el balón 4 veces.',
+            'Si el balón cae fuera de la cancha, es punto para el otro equipo.',
+            'Se puede agarrar el balón con las manos.',
+            'Tocar la red con la mano es falta.',
+            'El árbitro anuncia el punto con una señal.',
+          ],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja cómo el árbitro marca un punto.'],
+          cuadros: ['Señal de punto'],
+        },
+      ],
+      bitacora: 'Partidos que arbitré: ___',
+    },
+  },
+  {
+    id: 'vo5-cuatro',
+    tema: /4 contra 4: los tres toques/i,
+    titulo: 'Mini vóley 4 contra 4: los tres toques',
+    reto: 'Jugadas con recepción, colocación y pase: ¿cuántas logra tu equipo?',
+    calentamiento: 'Voleo en cuartetos en cuadrado, nombrando al compañero antes de pasar.',
+    ejercicios: [
+      'Los tres toques: recibo, coloco y paso, sin red (8 min).',
+      'Tres toques por encima de la cuerda, en cuartetos (8 min).',
+      'Partidos a 7 puntos, rotando después de recuperar el saque (16 min).',
+    ],
+    juego: 'Liga 4 contra 4: el punto con tres toques vale doble.',
+    evaluacion: {
+      hacer1: { que: 'Jugadas de tres toques', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Rota a tiempo y ocupa su zona', medicion: 'cotejo' },
+      ser: { que: 'Pasa el balón a todos sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha de los tres toques y jugar con globo en el aula.',
+    pagina: {
+      titulo: 'Los tres toques',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe cómo se llama cada toque.'],
+          columnas: ['Toque', '¿Cómo se llama?'],
+          filas: [
+            ['El primero, cuando llega el balón', ''],
+            ['El segundo, para levantarlo', ''],
+            ['El tercero, para pasarlo al otro lado', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe quién de tu equipo coloca y por qué.'],
+          lineas: 2,
+        },
+      ],
+      bitacora: 'Jugadas de tres toques de mi equipo: ___',
+    },
+  },
+  {
+    id: 'vo5-festival',
+    tema: /festival de mini v[oó]ley/i,
+    titulo: 'Festival de mini vóley: liga del curso',
+    reto: 'Gana el equipo que mejor usa los tres toques y respeta al árbitro.',
+    calentamiento: 'Los capitanes dirigen el calentamiento de su equipo.',
+    ejercicios: [
+      'Liga 4 contra 4 con rotación, partidos a 7 puntos.',
+      'Los equipos que esperan arbitran y anotan.',
+    ],
+    juego: 'Final y reconocimiento al equipo que mejor rotó y arbitró.',
+    evaluacion: {
+      hacer1: { que: 'Tres toques en partido', medicion: 'cotejo' },
+      hacer2: { que: 'Rota y ocupa su zona', medicion: 'niveles' },
+      ser: { que: 'Respeto al rival y al árbitro', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del festival y repasar las señales del árbitro.',
+    pagina: {
+      titulo: 'Mi liga',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde con tus palabras.'],
+          rotulos: ['¿Cómo salió mi equipo?', '¿Qué rol cumplí (jugador, árbitro, anotador)?', '¿Qué voy a mejorar?'],
+          lineas: 3,
+        },
+      ],
+      bitacora: 'Partidos jugados: ___ · Partidos que arbitré: ___',
     },
   },
 ]
@@ -500,6 +806,158 @@ const G6 = [
             '¿Qué falló del plan?',
             '¿Qué cambiamos en el tiempo muerto?',
           ],
+          lineas: 3,
+        },
+      ],
+      bitacora: 'Partidos jugados: ___ · Ganados: ___',
+    },
+  },
+  // ── 2.º mes (08-10-2026): bloqueo, remate y campeonato ──
+  {
+    id: 'vo6-bloqueo',
+    tema: /bloqueo/i,
+    titulo: 'El bloqueo en la red',
+    reto: '¿Cuántos remates logra frenar tu bloqueo?',
+    calentamiento:
+      'Saltos verticales con los brazos arriba, sin tocar la cuerda; desplazamientos laterales junto a la red.',
+    ejercicios: [
+      'Salto de bloqueo sin balón: manos firmes y dedos abiertos (6 min).',
+      'Desplazarse junto a la red y saltar frente al atacante (8 min).',
+      'Bloqueo de un balón lanzado por encima de la cuerda (9 min).',
+      'Bloqueo de dos: saltar juntos frente al atacante (9 min).',
+    ],
+    juego: 'Partido donde el bloqueo exitoso vale doble.',
+    evaluacion: {
+      hacer1: { que: 'Bloqueos con las manos firmes', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Salta sin tocar la red', medicion: 'cotejo' },
+      ser: { que: 'Se coordina con su compañero de bloqueo', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del bloqueo y analizar dibujos de jugadas.',
+    pagina: {
+      titulo: 'Bloquear en la red',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Lee cada frase.', 'Marca V si es verdad o F si es falso.'],
+          frases: [
+            'En el bloqueo, salto con los brazos arriba.',
+            'Puedo tocar la red con las manos.',
+            'El bloqueo frena el remate del rival.',
+            'Bloqueo con los dedos cerrados.',
+            'Dos compañeros pueden bloquear juntos.',
+          ],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja un bloqueo frente a un remate.'],
+          cuadros: ['El bloqueo'],
+        },
+      ],
+      bitacora: 'Bloqueos que logré: ___',
+    },
+  },
+  {
+    id: 'vo6-remate',
+    tema: /remate dirigido/i,
+    titulo: 'El remate dirigido',
+    reto: '¿Puedes rematar a la zona que dice el maestro?',
+    calentamiento:
+      'Carrera de 3 pasos con salto y brazo arriba; lanzar un balón contra el piso con un golpe de mano.',
+    ejercicios: [
+      'Golpe de remate contra la pared, mano abierta y firme (8 min).',
+      'Remate de un balón lanzado por un compañero, hacia el centro (8 min).',
+      'Remate dirigido a zonas marcadas con conos (8 min).',
+      'Tres toques terminando en remate dirigido (8 min).',
+    ],
+    juego: 'Partido donde el remate a la zona elegida vale doble.',
+    evaluacion: {
+      hacer1: { que: 'Remates que caen en la zona pedida', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Hace la carrera de 3 pasos antes de rematar', medicion: 'cotejo' },
+      ser: { que: 'Celebra el punto sin burlarse del rival', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del remate y un juego de puntería con bolitas de papel.',
+    pagina: {
+      titulo: '¿A dónde remato?',
+      bloques: [
+        {
+          tipo: 'cancha',
+          instrucciones: [
+            'Marca con una X las zonas libres del rival.',
+            'Dibuja una flecha desde tu remate hacia esa zona.',
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe por qué conviene rematar a una zona libre.'],
+          lineas: 2,
+        },
+      ],
+      bitacora: 'Remates a la zona pedida: ___ de 5',
+    },
+  },
+  {
+    id: 'vo6-organizacion',
+    tema: /organizaci[oó]n de un campeonato/i,
+    titulo: 'Organización de un campeonato',
+    reto: 'El curso organiza su propio campeonato: equipos, fixture y árbitros.',
+    calentamiento: 'Pases en tríos mientras se forman los equipos.',
+    ejercicios: [
+      'Formar equipos parejos de 4: mezclar a los que juegan más y menos (6 min).',
+      'Armar el fixture: todos contra todos, en la pizarra o en papel (8 min).',
+      'Repartir roles: capitán, árbitro, anotador, juez de línea (6 min).',
+      'Primera fecha del campeonato con los roles (12 min).',
+    ],
+    juego: 'Primera fecha del campeonato del curso.',
+    evaluacion: {
+      hacer1: { que: 'Cumple su rol en la fecha', medicion: 'cotejo' },
+      hacer2: { que: 'Juega respetando el sistema de su equipo', medicion: 'niveles' },
+      ser: { que: 'Acepta el equipo y el rol que le toca', medicion: 'cotejo' },
+    },
+    lluvia: 'El fixture en el cuadernillo y elegir el nombre de cada equipo.',
+    pagina: {
+      titulo: 'Nuestro campeonato',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa el fixture de tu grupo.'],
+          columnas: ['Fecha', 'Equipo', 'contra', 'Equipo'],
+          filas: [
+            ['1', '', 'contra', ''],
+            ['2', '', 'contra', ''],
+            ['3', '', 'contra', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe el rol que te toca y qué hace.'],
+          rotulos: ['Mi rol:', 'Qué hago:'],
+          lineas: 2,
+        },
+      ],
+      bitacora: 'Fechas jugadas: ___ · Roles que cumplí: ___',
+    },
+  },
+  {
+    id: 'vo6-campeonato',
+    tema: /campeonato de v[oó]ley del curso/i,
+    titulo: 'Campeonato de vóley del curso',
+    reto: 'Gana el equipo que mejor juega en equipo y respeta al árbitro.',
+    calentamiento: 'Lo dirige el capitán de cada equipo.',
+    ejercicios: ['Últimas fechas del campeonato con los roles.', 'Final y premiación al juego limpio.'],
+    juego: 'Final del campeonato.',
+    evaluacion: {
+      hacer1: { que: 'Aplica el sistema en el partido', medicion: 'niveles' },
+      hacer2: { que: 'Cumple su rol en la final', medicion: 'cotejo' },
+      ser: { que: 'Juego limpio en la final', medicion: 'cotejo' },
+    },
+    lluvia: 'El informe del campeonato y revisar la bitácora del mes.',
+    pagina: {
+      titulo: 'Informe del campeonato',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde con tus palabras.'],
+          rotulos: ['¿Cómo salió mi equipo?', '¿Qué rol cumplí?', '¿Qué aprendí al organizar?'],
           lineas: 3,
         },
       ],

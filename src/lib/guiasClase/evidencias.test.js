@@ -7,7 +7,11 @@ import {
   evidenciasDeClase,
   revisionDeLaAnterior,
 } from './evidencias.js'
-import { EVALUACION_PDC_VOLEIBOL, EVIDENCIAS_VOLEIBOL } from './voleibolEvaluacion.js'
+import {
+  EVALUACION_PDC_VOLEIBOL,
+  EVALUACION_PDC_VOLEIBOL_2,
+  EVIDENCIAS_VOLEIBOL,
+} from './voleibolEvaluacion.js'
 
 const voleibol = FAMILIAS.find((f) => f.id === 'voleibol')
 const guiasDe = (grado) => voleibol.guias[grado]
@@ -28,7 +32,7 @@ describe('5 casillas por tipo de evidencia', () => {
 describe('evidencias de vóley: todo se cuenta, nada a ojo', () => {
   it('cada guía de vóley tiene su evidencia en clase, salvo la de evaluación (clase 4)', () => {
     for (const g of todas) {
-      if (/torneo/.test(g.id)) continue
+      if (/torneo|festival|campeonato/.test(g.id)) continue
       expect(EVIDENCIAS_VOLEIBOL[g.id], g.id).toBeTruthy()
     }
   })
@@ -99,5 +103,27 @@ describe('evaluación del PDC (clase 4) y final del trimestre', () => {
     const final = evaluacionFinal(torneos)
     expect(final.preguntas).toHaveLength(12)
     expect(final.producto.casilla).toBe('lecciones')
+  })
+})
+
+describe('el 2.º mes de vóley tiene su propia evaluación', () => {
+  it('la última clase del 2.º mes toma su lección, con otro id', () => {
+    const [, , , , , , anterior, ultima] = voleibol.guias[4]
+    const ev = evaluacionDelPdc(ultima, anterior)
+    expect(ev.titulo).toBe('Recepción y juego en el mini vóley')
+    expect(ev.productos.find((p) => p.casilla === 'lecciones').id).toBe('pdc-voleibol-4-2:leccion')
+  })
+
+  it('el 1.º mes conserva el id de siempre, para no perder las notas ya puestas', () => {
+    const ev = evaluacionDelPdc(voleibol.guias[4][3], voleibol.guias[4][2])
+    expect(ev.productos.find((p) => p.casilla === 'lecciones').id).toBe('pdc-voleibol-4:leccion')
+  })
+
+  it('cada lección del 2.º mes tiene 5 preguntas con su respuesta', () => {
+    for (const grado of [4, 5, 6]) {
+      const { leccion } = EVALUACION_PDC_VOLEIBOL_2[grado]
+      expect(leccion).toHaveLength(5)
+      for (const q of leccion) if (q.opciones) expect(q.opciones).toContain(q.r)
+    }
   })
 })

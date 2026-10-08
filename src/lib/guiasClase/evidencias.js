@@ -1,4 +1,8 @@
-import { EVALUACION_PDC_VOLEIBOL, EVIDENCIAS_VOLEIBOL } from './voleibolEvaluacion.js'
+import {
+  EVALUACION_PDC_VOLEIBOL,
+  EVALUACION_PDC_VOLEIBOL_2,
+  EVIDENCIAS_VOLEIBOL,
+} from './voleibolEvaluacion.js'
 
 /**
  * Los TIPOS DE EVIDENCIA de Educación Física (decisión del usuario, 07-10-2026).
@@ -59,7 +63,8 @@ export const COTEJO_RETO = ['Lo hizo y anotó su marca', 'Trae la firma de la fa
 // Las familias que ya tienen evaluación por evidencias. Las demás siguen con la
 // evaluación de siempre hasta que se escriban (voleibol es la muestra).
 const EVIDENCIAS = { ...EVIDENCIAS_VOLEIBOL }
-const EVALUACION_PDC = { voleibol: EVALUACION_PDC_VOLEIBOL }
+// Un bloque por MES de cada familia: cada uno con su lección y sus estaciones.
+const EVALUACION_PDC = { voleibol: [EVALUACION_PDC_VOLEIBOL, EVALUACION_PDC_VOLEIBOL_2] }
 
 export const tieneEvidencias = (guia) => Boolean(guia?.id && EVIDENCIAS[guia.id])
 
@@ -157,6 +162,19 @@ const familiaDeGuia = (guia) => FAMILIA_POR_PREFIJO[String(guia?.id ?? '').slice
 const gradoDeGuia = (guia) => Number(String(guia?.id ?? '').match(/\d/)?.[0]) || null
 
 /**
+ * La evaluación del mes al que pertenece la guía, con su número de bloque: el
+ * 1.º mes conserva el id de siempre («pdc-voleibol-4») para no dejar sin
+ * casilla las notas ya puestas; los siguientes llevan «-2», «-3»…
+ */
+function evaluacionDeLaGuia(guia) {
+  const bloques = EVALUACION_PDC[familiaDeGuia(guia)] ?? []
+  const grado = gradoDeGuia(guia)
+  const i = Math.max(0, bloques.findIndex((b) => b?.[grado]?.guias?.includes(guia?.id)))
+  const ev = bloques[i]?.[grado]
+  return ev ? { ev, sufijo: i > 0 ? `-${i + 1}` : '' } : null
+}
+
+/**
  * La evaluación del PDC: la última clase del mes. Lección de 5 preguntas (con
  * clave), circuito de estaciones y revisión del cuaderno. Más lo que quedó de
  * la clase anterior (su ficha y su reto), que se revisa al empezar.
@@ -165,11 +183,10 @@ const gradoDeGuia = (guia) => Number(String(guia?.id ?? '').match(/\d/)?.[0]) ||
  *          tiene todavía evaluación por evidencias
  */
 export function evaluacionDelPdc(guia, anterior = null) {
-  const familia = familiaDeGuia(guia)
-  const grado = gradoDeGuia(guia)
-  const ev = EVALUACION_PDC[familia]?.[grado]
-  if (!ev) return null
-  const base = `pdc-${familia}-${grado}`
+  const encontrada = evaluacionDeLaGuia(guia)
+  if (!encontrada) return null
+  const { ev, sufijo } = encontrada
+  const base = `pdc-${familiaDeGuia(guia)}-${gradoDeGuia(guia)}${sufijo}`
   const productos = [
     producto({
       id: `${base}:leccion`,
@@ -220,7 +237,7 @@ export function evaluacionFinal(guiasDeEvaluacion = [], { porPdc = 4 } = {}) {
   const vistas = new Set()
   const preguntas = guiasDeEvaluacion
     .flatMap((g) => {
-      const ev = EVALUACION_PDC[familiaDeGuia(g)]?.[gradoDeGuia(g)]
+      const ev = evaluacionDeLaGuia(g)?.ev
       return (ev?.leccion ?? []).slice(0, porPdc).map((q) => ({ ...q, tema: ev.titulo }))
     })
     .filter((q) => !vistas.has(q.p) && vistas.add(q.p))

@@ -247,6 +247,186 @@ export const EVIDENCIAS_VOLEIBOL = {
       anota: 'Firma de quien escuchó el plan: ________',
     },
   },
+
+  // ── 2.º mes (08-10-2026) ──
+  'vo4-recepcion': {
+    enClase: {
+      casilla: 'tecnica',
+      que: 'La recepción de antebrazo',
+      puntos: [
+        'Brazos juntos formando la tabla',
+        'Piernas flexionadas, debajo del balón',
+        'El balón va hacia el compañero',
+      ],
+    },
+    casa: {
+      casilla: 'fichas',
+      // Verdadero o falso, en el orden de la página («alto» se recibe de dedos).
+      clave: ['V', 'F', 'V', 'V', 'F'],
+    },
+    reto: {
+      que: 'Con alguien de tu familia: uno lanza el balón y el otro lo recibe de antebrazo, 20 veces.',
+      anota: 'Recepciones que subieron bien: ___ de 20',
+    },
+  },
+  'vo4-espera': {
+    enClase: {
+      casilla: 'tecnica',
+      que: 'La posición de espera y el desplazamiento',
+      puntos: [
+        'Piernas separadas y flexionadas',
+        'Brazos adelante, listos',
+        'Se desplaza al costado sin cruzar los pies',
+      ],
+    },
+    casa: {
+      casilla: 'resumen',
+      puntos: [
+        'Dibujó la posición de espera',
+        'Dibujó el desplazamiento al costado',
+        'Escribió 2 cosas de la posición de espera',
+      ],
+    },
+    explica: { que: 'Cómo es la posición de espera' },
+    reto: {
+      que: 'Juega al espejo con alguien de tu familia: 3 minutos sin cruzar los pies.',
+      anota: 'Minutos que jugamos: ___',
+    },
+  },
+  'vo4-dos': {
+    enClase: {
+      casilla: 'juego',
+      que: 'El partido 2 contra 2',
+      puntos: [
+        'Saca desde detrás de la línea',
+        'Usa sólo 2 toques en su lado',
+        'Cuenta bien los puntos del partido',
+      ],
+    },
+    casa: {
+      casilla: 'fichas',
+      // La tabla: cae en el campo rival, agarra, 3 toques, el rival no devuelve.
+      clave: ['Punto', 'Falta', 'Falta', 'Punto'],
+    },
+    explica: { que: 'Las reglas del 2 contra 2' },
+    reto: {
+      que: 'Enséñale a alguien de tu familia a jugar 2 contra 2 con un globo.',
+      anota: 'Puntos que hicimos: ___',
+    },
+  },
+  'vo5-recepcion': {
+    enClase: {
+      casilla: 'tecnica',
+      que: 'La recepción del saque',
+      puntos: [
+        'Brazos juntos y piernas flexionadas',
+        'Orienta los brazos hacia la zona 3',
+        'Dice «¡mía!» antes de recibir',
+      ],
+    },
+    casa: {
+      casilla: 'resumen',
+      puntos: ['Dibujó el semicírculo', 'Marcó la zona 3', 'Explicó quién recibe'],
+    },
+    reto: {
+      que: 'Que alguien de tu familia te lance 10 balones: recíbelos apuntando a una cubeta.',
+      anota: 'Balones que llegaron a la cubeta: ___ de 10',
+    },
+  },
+  'vo5-arbitro': {
+    enClase: {
+      casilla: 'juego',
+      que: 'Arbitrar un partido',
+      puntos: [
+        'Hace la señal correcta',
+        'Usa el silbato o la palmada a tiempo',
+        'Explica la falta al jugador',
+      ],
+    },
+    casa: {
+      casilla: 'fichas',
+      clave: ['F', 'V', 'F', 'V', 'V'],
+    },
+    explica: { que: 'Una falta del vóley y su señal' },
+    reto: {
+      que: 'Enseña a alguien de tu familia 3 señales del árbitro.',
+      anota: 'Señales que enseñé: ___ de 3',
+    },
+  },
+  'vo5-cuatro': {
+    enClase: {
+      casilla: 'juego',
+      que: 'El 4 contra 4 con tres toques',
+      puntos: ['Usa los tres toques', 'Rota a tiempo', 'Ocupa su zona en la jugada'],
+    },
+    casa: {
+      casilla: 'fichas',
+      clave: ['Recepción', 'Colocación', 'Ataque o pase'],
+    },
+    reto: {
+      que: 'Con tu familia, cuenten cuántos toques seguidos logran con un globo, uno por persona.',
+      anota: 'Nuestro récord: ___',
+    },
+  },
+  'vo6-bloqueo': {
+    enClase: {
+      casilla: 'tecnica',
+      que: 'El bloqueo',
+      puntos: [
+        'Salta con los brazos arriba y las manos firmes',
+        'Se ubica frente al atacante',
+        'No toca la red',
+      ],
+    },
+    casa: {
+      casilla: 'fichas',
+      clave: ['V', 'F', 'V', 'F', 'V'],
+    },
+    reto: {
+      que: 'Practica 10 saltos de bloqueo frente a una pared, sin tocarla.',
+      anota: 'Saltos sin tocar la pared: ___ de 10',
+    },
+  },
+  'vo6-remate': {
+    enClase: {
+      casilla: 'tecnica',
+      que: 'El remate dirigido',
+      puntos: ['Carrera de 3 pasos', 'Golpea arriba con la mano abierta', 'Dirige el balón a la zona pedida'],
+    },
+    casa: {
+      casilla: 'resumen',
+      puntos: [
+        'Marcó las zonas libres',
+        'Dibujó la flecha del remate',
+        'Explicó por qué a una zona libre',
+      ],
+    },
+    explica: { que: 'Cómo se elige a dónde rematar' },
+    reto: {
+      que: 'Con una pelota liviana, golpea 10 veces hacia un papel pegado en la pared.',
+      anota: 'Golpes al papel: ___ de 10',
+    },
+  },
+  'vo6-organizacion': {
+    enClase: {
+      casilla: 'juego',
+      que: 'La primera fecha del campeonato',
+      puntos: [
+        'Cumple su rol (árbitro, anotador o capitán)',
+        'Juega en su lugar del sistema',
+        'Respeta el fixture y los turnos',
+      ],
+    },
+    casa: {
+      casilla: 'resumen',
+      puntos: ['Completó el fixture', 'Escribió su rol', 'Explicó qué hace en su rol'],
+    },
+    explica: { que: 'Cómo funciona un fixture todos contra todos' },
+    reto: {
+      que: 'Busca con tu familia un campeonato de tu barrio o de la tele y mira cómo está organizado.',
+      anota: 'Cuántos equipos tiene: ___',
+    },
+  },
 }
 
 /**
@@ -259,6 +439,7 @@ export const EVIDENCIAS_VOLEIBOL = {
  */
 export const EVALUACION_PDC_VOLEIBOL = {
   4: {
+    guias: ['vo4-saque', 'vo4-voleo', 'vo4-fundamentos', 'vo4-torneo'],
     titulo: 'Fundamentos del mini vóley',
     leccion: [
       {
@@ -293,6 +474,7 @@ export const EVALUACION_PDC_VOLEIBOL = {
     ],
   },
   5: {
+    guias: ['vo5-rotacion', 'vo5-colocacion', 'vo5-saques', 'vo5-torneo'],
     titulo: 'Posiciones, voleo y saques',
     leccion: [
       {
@@ -324,6 +506,7 @@ export const EVALUACION_PDC_VOLEIBOL = {
     ],
   },
   6: {
+    guias: ['vo6-ataque', 'vo6-defensa', 'vo6-sistemas', 'vo6-torneo'],
     titulo: 'Sistemas de ataque y defensa',
     leccion: [
       {
@@ -355,6 +538,106 @@ export const EVALUACION_PDC_VOLEIBOL = {
       { que: 'Jugadas de 3 toques completas', intentos: 5 },
       { que: 'Balones defendidos', intentos: 10 },
       { que: 'Remates que pasan la cuerda', intentos: 5 },
+    ],
+  },
+}
+
+/** El 2.º mes (08-10-2026): del gesto al juego, con su propia lección. */
+export const EVALUACION_PDC_VOLEIBOL_2 = {
+  4: {
+    guias: ['vo4-recepcion', 'vo4-espera', 'vo4-dos', 'vo4-festival'],
+    titulo: 'Recepción y juego en el mini vóley',
+    leccion: [
+      {
+        p: '¿Cómo pones los brazos para recibir?',
+        opciones: ['Separados', 'Juntos formando una tabla', 'Arriba de la cabeza'],
+        r: 'Juntos formando una tabla',
+      },
+      { p: '¿Qué dices antes de recibir el balón?', r: '¡Mía!' },
+      {
+        p: 'En la posición de espera, las piernas están…',
+        opciones: ['Estiradas', 'Flexionadas'],
+        r: 'Flexionadas',
+      },
+      {
+        p: 'En el 2 contra 2, ¿cuántos toques tiene cada lado?',
+        opciones: ['1', '2', '3'],
+        r: '2',
+      },
+      {
+        p: 'Si agarras el balón con las manos, ¿es punto o falta?',
+        opciones: ['Punto', 'Falta'],
+        r: 'Falta',
+      },
+    ],
+    estaciones: [
+      { que: 'Recepciones que llegan al compañero', intentos: 10 },
+      { que: 'Balones a los que llega a tiempo', intentos: 10 },
+      { que: 'Saques válidos', intentos: 5 },
+    ],
+  },
+  5: {
+    guias: ['vo5-recepcion', 'vo5-arbitro', 'vo5-cuatro', 'vo5-festival'],
+    titulo: 'Recepción, reglas y tres toques',
+    leccion: [
+      {
+        p: '¿En qué formación recibe tu equipo el saque?',
+        opciones: ['En fila', 'En semicírculo', 'Todos en la red'],
+        r: 'En semicírculo',
+      },
+      { p: '¿A qué zona va la recepción?', r: 'A la zona 3' },
+      {
+        p: '¿Cuántos toques puede usar un equipo?',
+        opciones: ['2', '3', '4'],
+        r: '3',
+      },
+      {
+        p: 'Tocar la red con la mano es…',
+        opciones: ['Punto', 'Falta'],
+        r: 'Falta',
+      },
+      { p: 'Ordena los toques: colocación, ataque, recepción.', r: 'Recepción, colocación, ataque' },
+    ],
+    estaciones: [
+      { que: 'Recepciones que llegan a la zona 3', intentos: 10 },
+      { que: 'Jugadas de tres toques', intentos: 5 },
+      { que: 'Señales correctas como árbitro', intentos: 5 },
+    ],
+  },
+  6: {
+    guias: ['vo6-bloqueo', 'vo6-remate', 'vo6-organizacion', 'vo6-campeonato'],
+    titulo: 'Bloqueo, remate y campeonato',
+    leccion: [
+      {
+        p: 'En el bloqueo, ¿cómo van las manos?',
+        opciones: ['Firmes y con los dedos abiertos', 'Cerradas en puño', 'Detrás de la espalda'],
+        r: 'Firmes y con los dedos abiertos',
+      },
+      {
+        p: '¿Se puede tocar la red al bloquear?',
+        opciones: ['Sí', 'No'],
+        r: 'No',
+      },
+      {
+        p: '¿A dónde conviene rematar?',
+        opciones: ['Al jugador mejor ubicado', 'A una zona libre del rival'],
+        r: 'A una zona libre del rival',
+      },
+      {
+        p: 'En un fixture «todos contra todos», ¿con quién juega cada equipo?',
+        opciones: ['Una vez con cada uno', 'Sólo con uno'],
+        r: 'Una vez con cada uno',
+      },
+      {
+        p: 'Nombra 2 roles del campeonato además de jugador.',
+        r: 'Dos de estos: árbitro, anotador, juez de línea o capitán.',
+        abierta: true,
+      },
+    ],
+    estaciones: [
+      { que: 'Bloqueos con las manos firmes', intentos: 5 },
+      { que: 'Remates a la zona pedida', intentos: 5 },
+      { que: 'Jugadas de 3 toques completas', intentos: 5 },
     ],
   },
 }
