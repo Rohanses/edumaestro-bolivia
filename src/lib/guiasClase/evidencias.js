@@ -1,4 +1,9 @@
 import {
+  EVALUACION_PDC_BALONCESTO,
+  EVALUACION_PDC_BALONCESTO_2,
+  EVIDENCIAS_BALONCESTO,
+} from './baloncestoEvaluacion.js'
+import {
   EVALUACION_PDC_VOLEIBOL,
   EVALUACION_PDC_VOLEIBOL_2,
   EVIDENCIAS_VOLEIBOL,
@@ -62,11 +67,20 @@ export const COTEJO_RETO = ['Lo hizo y anotó su marca', 'Trae la firma de la fa
 
 // Las familias que ya tienen evaluación por evidencias. Las demás siguen con la
 // evaluación de siempre hasta que se escriban (voleibol es la muestra).
-const EVIDENCIAS = { ...EVIDENCIAS_VOLEIBOL }
+const EVIDENCIAS = { ...EVIDENCIAS_VOLEIBOL, ...EVIDENCIAS_BALONCESTO }
 // Un bloque por MES de cada familia: cada uno con su lección y sus estaciones.
-const EVALUACION_PDC = { voleibol: [EVALUACION_PDC_VOLEIBOL, EVALUACION_PDC_VOLEIBOL_2] }
+const EVALUACION_PDC = {
+  voleibol: [EVALUACION_PDC_VOLEIBOL, EVALUACION_PDC_VOLEIBOL_2],
+  baloncesto: [EVALUACION_PDC_BALONCESTO, EVALUACION_PDC_BALONCESTO_2],
+}
 
 export const tieneEvidencias = (guia) => Boolean(guia?.id && EVIDENCIAS[guia.id])
+
+/** Lo de una guía para la casa (su página del cuadernillo y su reto), o null. */
+export const tareaDeCasa = (guia) => {
+  const e = EVIDENCIAS[guia?.id]
+  return e ? { casa: e.casa ?? null, reto: e.reto ?? null } : null
+}
 
 const producto = ({ id, casilla, titulo, total, items, consigna, donde, cuando }) => ({
   id,
@@ -157,7 +171,7 @@ export function revisionDeLaAnterior(anterior) {
 }
 
 /** La familia de una guía por su id («vo4-saque» es de voleibol). */
-const FAMILIA_POR_PREFIJO = { vo: 'voleibol' }
+const FAMILIA_POR_PREFIJO = { vo: 'voleibol', bk: 'baloncesto' }
 const familiaDeGuia = (guia) => FAMILIA_POR_PREFIJO[String(guia?.id ?? '').slice(0, 2)] ?? null
 const gradoDeGuia = (guia) => Number(String(guia?.id ?? '').match(/\d/)?.[0]) || null
 

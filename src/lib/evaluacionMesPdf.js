@@ -1,7 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { casillaPorId, evaluacionDelPdc, evidenciasDeClase } from './guiasClase/evidencias.js'
-import { EVIDENCIAS_VOLEIBOL } from './guiasClase/voleibolEvaluacion.js'
+import { casillaPorId, evaluacionDelPdc, evidenciasDeClase, tareaDeCasa } from './guiasClase/evidencias.js'
 
 /**
  * La evaluación de UN PDC (un mes) por evidencias, en PDF: lo que el maestro
@@ -230,8 +229,7 @@ export function crearEvaluacionMesPdf({
         })
       } else y += 1
     }
-    const reto = EVIDENCIAS_VOLEIBOL[c.guia?.id]?.reto
-    const casa = EVIDENCIAS_VOLEIBOL[c.guia?.id]?.casa
+    const { reto, casa } = tareaDeCasa(c.guia) ?? {}
     if (!c.esEvaluacion && (reto || casa)) {
       titulo('Para la casa (se revisa la clase siguiente)', [90, 120, 90])
       if (casa) parrafo(`Cuadernillo: «${c.guia?.pagina?.titulo}»`, { negrita: true })

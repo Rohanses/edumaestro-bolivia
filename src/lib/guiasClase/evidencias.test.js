@@ -12,6 +12,11 @@ import {
   EVALUACION_PDC_VOLEIBOL_2,
   EVIDENCIAS_VOLEIBOL,
 } from './voleibolEvaluacion.js'
+import {
+  EVALUACION_PDC_BALONCESTO,
+  EVALUACION_PDC_BALONCESTO_2,
+  EVIDENCIAS_BALONCESTO,
+} from './baloncestoEvaluacion.js'
 
 const voleibol = FAMILIAS.find((f) => f.id === 'voleibol')
 const guiasDe = (grado) => voleibol.guias[grado]
@@ -125,5 +130,69 @@ describe('el 2.º mes de vóley tiene su propia evaluación', () => {
       expect(leccion).toHaveLength(5)
       for (const q of leccion) if (q.opciones) expect(q.opciones).toContain(q.r)
     }
+  })
+})
+
+describe('básquet: el mismo modelo que el vóley, en los dos meses', () => {
+  const baloncesto = FAMILIAS.find((f) => f.id === 'baloncesto')
+  const guias = Object.values(baloncesto.guias).flat()
+  const porId = Object.fromEntries(guias.map((g) => [g.id, g]))
+  // Las clases de partido o festival son la evaluación del PDC.
+  const deEvaluacion = /minibasquet|campeonato|festival/
+
+  it('cada guía tiene su evidencia en clase, salvo las de partido o festival', () => {
+    for (const g of guias) {
+      if (deEvaluacion.test(g.id)) continue
+      expect(EVIDENCIAS_BALONCESTO[g.id], g.id).toBeTruthy()
+    }
+    for (const id of Object.keys(EVIDENCIAS_BALONCESTO)) expect(porId[id], id).toBeTruthy()
+  })
+
+  it('todo es conteo con su total, con cotejos de 3 o 4 conductas', () => {
+    for (const g of guias) {
+      for (const p of evidenciasDeClase(g, g)) {
+        expect(p.medicion, p.id).toBe('conteo')
+        expect(p.meta, p.id).toBeGreaterThan(0)
+      }
+    }
+    for (const [id, e] of Object.entries(EVIDENCIAS_BALONCESTO)) {
+      expect(e.enClase.puntos.length, id).toBeGreaterThanOrEqual(3)
+      if (e.casa?.puntos) expect(e.casa.puntos.length, id).toBeLessThanOrEqual(4)
+    }
+  })
+
+  it('la clave de cada ficha coincide con su página del cuadernillo', () => {
+    for (const [id, e] of Object.entries(EVIDENCIAS_BALONCESTO)) {
+      if (!e.casa?.clave) continue
+      const { bloques } = porId[id].pagina
+      const vf = bloques.find((b) => b.tipo === 'vf')
+      const tabla = bloques.find((b) => b.tipo === 'tabla')
+      expect(vf || tabla, id).toBeTruthy()
+      if (vf) expect(e.casa.clave, id).toHaveLength(vf.frases.length)
+      if (tabla) expect(e.casa.clave, id).toHaveLength(tabla.filas.length)
+    }
+  })
+
+  it('cada mes de cada grado tiene su lección de 5 preguntas, con las guías de ese mes', () => {
+    for (const [i, bloque] of [EVALUACION_PDC_BALONCESTO, EVALUACION_PDC_BALONCESTO_2].entries()) {
+      for (const grado of [4, 5, 6]) {
+        const ev = bloque[grado]
+        expect(ev.leccion).toHaveLength(5)
+        for (const q of ev.leccion) if (q.opciones) expect(q.opciones).toContain(q.r)
+        expect(ev.guias).toEqual(baloncesto.guias[grado].slice(i * 4, i * 4 + 4).map((g) => g.id))
+      }
+    }
+  })
+
+  it('la última clase de cada mes es la evaluación del PDC, con su propio id', () => {
+    const g4 = baloncesto.guias[4]
+    const primero = evaluacionDelPdc(g4[3], g4[2])
+    expect(primero.productos.find((p) => p.casilla === 'lecciones').id).toBe('pdc-baloncesto-4:leccion')
+    // Lo de la clase anterior (ficha y reto del 3 contra 3) se revisa al pasar lista.
+    const segundo = evaluacionDelPdc(g4[7], g4[6])
+    expect(segundo.titulo).toBe('Lanzamiento, bandeja y 3 contra 3')
+    expect(segundo.productos.map((p) => p.id)).toEqual(
+      expect.arrayContaining(['pdc-baloncesto-4-2:leccion', 'bk4-tres:fichas', 'bk4-tres:retos']),
+    )
   })
 })
