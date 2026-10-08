@@ -60,6 +60,8 @@ import { agregarEstudiante, dudasDelCurso, editarEstudiante, quitarEstudiante, r
 import { clasesDeHoy, proximaClase } from "../lib/hoyEnClase.js";
 import { resumenTemas, temasParaArchivo } from "../lib/temasPdc.js";
 import { nombreCuaderno } from "../lib/nombreCuaderno.js";
+import { algoDelCuaderno, elegido, opcionesDelPdf, partesDisponibles } from "../lib/queImprimir.js";
+import QueImprimir from "../components/QueImprimir.jsx";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
@@ -2400,11 +2402,16 @@ function CuadernoEditor({ userId }) {
     if (!(await asegurarPago())) return;
     // Sin esto, un error al armar el archivo no avisaba nada: el botón
     // simplemente no descargaba.
+    // Con los PDC, las guías y las evaluaciones, armar el PDF tarda: el botón
+    // dice «Preparando…» y no se puede pulsar dos veces.
+    setCobrando(true);
     try {
       await exportarArchivo(formato);
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el ${formato === "excel" ? "Excel" : "PDF"}: ${e.message}`, "error");
+    } finally {
+      setCobrando(false);
     }
   }
 
@@ -2490,24 +2497,23 @@ function CuadernoEditor({ userId }) {
         nee,
         trabajos,
         proyectos,
-        opciones: {
-          hoja: config.hoja,
-          horario: config.conHorario,
-          filiacion: config.conFiliacion,
-          avance: config.conAvance,
-          // Los cuadernos guardados antes no lo tienen: sale salvo que se quite.
-          autoevaluacion: config.conAutoevaluacion !== false,
-          clases: config.conClases,
-          centralizador: true,
-        },
+        // Lo que el maestro marcó en «¿Qué quieres imprimir?» (lib/queImprimir.js).
+        opciones: { hoja: config.hoja, ...opcionesDelPdf(config) },
       });
       const nombre = nombreCuaderno("cuaderno-pedagogico", { config, grupos: selectedGroups, periodos: periodosCuaderno });
-      // Todo en UNA descarga (usuario, 07-10-2026): el cuaderno y, al final, los
-      // PDC elegidos, la guía de cada mes, las evaluaciones y el proyecto.
-      const anexos = planesExport && config.conAnexos !== false ? await anexosDelCuaderno(planesExport) : [];
+      // Todo en UNA descarga (usuario, 07-10-2026): el cuaderno y, al final, lo
+      // de los PDC que se haya marcado.
+      const anexos = planesExport ? await anexosDelCuaderno(planesExport, (clave) => elegido(config, clave)) : [];
+      // Sólo cuenta lo que se ofrece: sin PDC, «Avance» y «Una hoja por clase» no
+      // se ven y no pueden contar como marcadas.
+      const conCuaderno = algoDelCuaderno(config, partesDisponibles({ conPdc: Boolean(planesExport) }));
+      if (!conCuaderno && !anexos.length) {
+        toast("No marcaste nada para imprimir. Elige al menos una parte.", "error");
+        return;
+      }
       if (anexos.length) {
         const { unirPdfs } = await import("../lib/unirPdf.js");
-        guardarBytes(await unirPdfs([doc, ...anexos]), nombre);
+        guardarBytes(await unirPdfs(conCuaderno ? [doc, ...anexos] : anexos), nombre);
       } else doc.save(nombre);
     }
     track("cuaderno_exportado", {
@@ -2534,7 +2540,7 @@ function CuadernoEditor({ userId }) {
    * Los PDC que no son del formato regular (Inicial integrado, CEA…) se bajan
    * aparte en Word, como siempre.
    */
-  async function anexosDelCuaderno(planesExport) {
+  async function anexosDelCuaderno(planesExport, quiero = () => true) {
     const [{ crearPdcPdf, puedeIrEnPdf }, { crearEvaluacionMesPdf, crearEvaluacionFinalPdf }, { evaluacionDeCierre }, { crearEvaluacionCierrePdf }, { crearDemostracionPdf }, { pdcGuardadoAFormato }] =
       await Promise.all([
         import("../lib/pdcPdf.js"),
@@ -2554,14 +2560,24 @@ function CuadernoEditor({ userId }) {
         const notaDe = (s, clase, p) => notas?.[group.id]?.[clase.fecha]?.[claveEstudiante(s, group)]?.[p.id];
         for (const num of [1, 2, 3]) {
           const pdc = plan.porNumero?.[num];
-          if (pdc?.id && !pdcsPuestos.has(pdc.id)) {
+          if (quiero("anexoPdc") && pdc?.id && !pdcsPuestos.has(pdc.id)) {
             pdcsPuestos.add(pdc.id);
             const datos = await pdcGuardadoAFormato(pdc);
             if (puedeIrEnPdf(datos)) docs.push(crearPdcPdf(datos));
           }
           const mes = meses.find((m) => m.num === num);
           if (!mes) continue;
-          if (mes.guias.some(Boolean))
+          if (quiero("anexoCuadernillo") && mes.guias.some(Boolean))
+            docs.push(
+              await crearCuadernilloPdf({
+                config: configParaExportar,
+                curso: group,
+                clases: mes.clases,
+                guias: mes.guias,
+                mes: mes.etiqueta.split(" · ").slice(1).join(" · "),
+              }),
+            );
+          if (quiero("anexoGuias") && mes.guias.some(Boolean))
             docs.push(
               await crearGuiaMaestroPdf({
                 config: configParaExportar,
@@ -2574,7 +2590,7 @@ function CuadernoEditor({ userId }) {
               }),
             );
           const conEvidencias = mes.clases.some((c) => c.productos?.some((p) => p.items));
-          docs.push(
+          if (quiero("anexoEvaluaciones")) docs.push(
             conEvidencias
               ? crearEvaluacionMesPdf({ config: configParaExportar, curso: group, etiqueta: mes.etiqueta, clases: mes.clases, notaDe, conProyecto: mes.clases.some((c) => c.ensayo) })
               : crearEvaluacionCierrePdf({
@@ -2586,7 +2602,7 @@ function CuadernoEditor({ userId }) {
           );
         }
         const conFinal = meses.flatMap((m) => m.clases).find((c) => c.evaluacionFinal);
-        if (conFinal)
+        if (quiero("anexoFinal") && conFinal)
           docs.push(
             crearEvaluacionFinalPdf({
               config: configParaExportar,
@@ -2598,7 +2614,7 @@ function CuadernoEditor({ userId }) {
           );
       }
       const r = rangos[periodo.id];
-      for (const proyecto of Object.values(proyectos ?? {})) {
+      for (const proyecto of quiero("anexoProyecto") ? Object.values(proyectos ?? {}) : []) {
         if (!proyecto?.fecha || !r?.inicio || proyecto.fecha < r.inicio || proyecto.fecha > r.fin) continue;
         const cursos = selectedGroups.filter((g) => proyecto.cursoIds?.includes(g.id));
         if (!cursos.length) continue;
@@ -4540,58 +4556,6 @@ function CuadernoEditor({ userId }) {
               )}
             </details>
 
-            <details className="mb-4 rounded-lg border border-slate-200 p-3">
-              <summary className="cursor-pointer text-sm font-medium text-slate-800">
-                Más opciones <span className="font-normal text-slate-400">· tamaño de hoja y qué hojas incluir</span>
-              </summary>
-              <p className="mt-2 text-xs text-slate-500">
-                Como el registro de evaluación de las unidades educativas: asistencia, criterios de tus PDC, promedios,
-                autoevaluación, nota trimestral y valoración en una sola hoja por curso y trimestre.
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-700">
-                <label className="flex items-center gap-2">
-                  <span className="font-medium">Hoja</span>
-                  <select
-                    value={config.hoja}
-                    onChange={(event) => updateConfig("hoja", event.target.value)}
-                    className="rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm"
-                  >
-                    <option value="carta">Carta</option>
-                    <option value="oficio">Oficio</option>
-                    <option value="a4">A4</option>
-                  </select>
-                </label>
-                <label className="flex cursor-pointer items-center gap-2">
-                  <input type="checkbox" checked={config.conHorario} onChange={(event) => updateConfig("conHorario", event.target.checked)} className="h-4 w-4 accent-primary" />
-                  Hoja de horario
-                </label>
-                <label className="flex cursor-pointer items-center gap-2">
-                  <input type="checkbox" checked={config.conFiliacion} onChange={(event) => updateConfig("conFiliacion", event.target.checked)} className="h-4 w-4 accent-primary" />
-                  Hoja de filiación
-                </label>
-                <label className="flex cursor-pointer items-center gap-2">
-                  <input type="checkbox" checked={config.conAutoevaluacion !== false} onChange={(event) => updateConfig("conAutoevaluacion", event.target.checked)} className="h-4 w-4 accent-primary" />
-                  Registro de autoevaluación de cada trimestre
-                </label>
-                {usarPDC && hayPDC ? (
-                  <>
-                    <label className="flex cursor-pointer items-center gap-2">
-                      <input type="checkbox" checked={config.conAvance} onChange={(event) => updateConfig("conAvance", event.target.checked)} className="h-4 w-4 accent-primary" />
-                      Avance de contenidos de tus PDC
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-2">
-                      <input type="checkbox" checked={config.conClases} onChange={(event) => updateConfig("conClases", event.target.checked)} className="h-4 w-4 accent-primary" />
-                      Una hoja por clase (plan del día y lista para marcar)
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-2">
-                      <input type="checkbox" checked={config.conAnexos !== false} onChange={(event) => updateConfig("conAnexos", event.target.checked)} className="h-4 w-4 accent-primary" />
-                      Al final: los PDC elegidos, la guía de cada mes, sus evaluaciones, la final y el proyecto
-                    </label>
-                  </>
-                ) : null}
-              </div>
-            </details>
-
             <DocumentosPorActualizar
               documentos={documentosViejos}
               onDescargar={volverADescargar}
@@ -4652,12 +4616,13 @@ function CuadernoEditor({ userId }) {
                 </button>
               </p>
             ) : null}
+            <QueImprimir config={config} onCambiar={updateConfig} conPdc={Boolean(usarPDC && hayPDC)} />
             <p className="mb-3 text-sm text-slate-700">
               {selectedGroups.length} curso(s) · {totalEstudiantes} estudiante(s) · {periodosCuaderno.map((period) => period.label).join(", ")}
             </p>
             <div className="flex flex-wrap gap-3">
               <button type="button" onClick={() => exportar("pdf")} disabled={cobrando} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 disabled:opacity-60 sm:w-auto">
-                <DocumentIcon /> Descargar el cuaderno (PDF)
+                <DocumentIcon /> {cobrando ? "Preparando…" : "Descargar lo elegido (PDF)"}
               </button>
               <button type="button" onClick={() => exportar("excel")} disabled={cobrando} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-3 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60 sm:w-auto">
                 <DocumentIcon /> Descargar el Excel
@@ -4666,6 +4631,11 @@ function CuadernoEditor({ userId }) {
                 <DocumentIcon /> Credenciales con QR
               </button>
             </div>
+            {pdcsDelCuaderno.length || (usarPDC && hayPDC) ? (
+            <details className="mt-4 rounded-lg border border-slate-200 p-3">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-800">
+                Descargar por separado <span className="font-normal text-slate-500">· cada PDC en Word, el cuadernillo o la guía de un mes</span>
+              </summary>
             {pdcsDelCuaderno.length ? (
               <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-sm font-semibold text-slate-800">Los PDC de este cuaderno</p>
@@ -4728,6 +4698,8 @@ function CuadernoEditor({ userId }) {
                   </div>
                 )}
               </div>
+            ) : null}
+            </details>
             ) : null}
             {usarPDC && hayPDC ? (
               <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
