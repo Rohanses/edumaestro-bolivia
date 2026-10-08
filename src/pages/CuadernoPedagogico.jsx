@@ -63,8 +63,7 @@ import { nombreCuaderno } from "../lib/nombreCuaderno.js";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
-import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias } from "../lib/clasesDelMes.js";
-import { CASILLAS } from "../lib/guiasClase/evidencias.js";
+import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias, rotulosDelRegistro } from "../lib/clasesDelMes.js";
 import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
@@ -660,8 +659,19 @@ function columnasEvaluacion(plan, minimos = null) {
 function columnasBase(plan) {
   // El SER abre siempre con Asistencia y Participación (ver COLUMNAS_FIJAS_SER).
   const fijasSer = COLUMNAS_FIJAS_SER.map((c) => ({ etiqueta: c.etiqueta, tema: c.texto, clave: c.clave }));
-  // Con evidencias, Saber y Hacer son las 5 casillas por tipo de evidencia.
-  const deEvidencia = (lista) => lista.map((c) => ({ etiqueta: c.nombre.toUpperCase(), tema: c.instrumento }));
+  // Con evidencias, los criterios de los PDC agrupados por PDC si no entran en
+  // 5, más la evaluación final y la demostración (clasesDelMes.js).
+  const deRotulos = (lista) => {
+    const veces = {};
+    const pdc = (t) => String(t).match(/^PDC \d+/)?.[0];
+    return lista.map((t) => {
+      const base = pdc(t);
+      if (!base) return { etiqueta: t === "Evaluación final" ? "EV. FINAL" : "DEMOSTR.", tema: t };
+      veces[base] = (veces[base] || 0) + 1;
+      const varios = lista.filter((x) => pdc(x) === base).length > 1;
+      return { etiqueta: varios ? `${base}.${veces[base]}` : base, tema: t };
+    });
+  };
   if (plan && plan.totalCriterios > 0) {
     // «PDC 1.2» = segundo criterio del PDC 1 en esa dimensión; si el PDC trae uno
     // solo, basta «PDC 1».
@@ -675,8 +685,8 @@ function columnasBase(plan) {
         return { etiqueta: varios ? `PDC ${c.num}.${porPdc[c.num]}` : `PDC ${c.num}`, tema: c.texto };
       });
     };
-    if (plan.porEvidencias)
-      return { ser: [...fijasSer, ...dim("ser", "SER")], saber: deEvidencia(CASILLAS.saber), hacer: deEvidencia(CASILLAS.hacer), dePDC: true };
+    if (plan.rotulosRegistro)
+      return { ser: [...fijasSer, ...dim("ser", "SER")], saber: deRotulos(plan.rotulosRegistro.saber), hacer: deRotulos(plan.rotulosRegistro.hacer), dePDC: true };
     return { ser: [...fijasSer, ...dim("ser", "SER")], saber: dim("saber", "SABER"), hacer: dim("hacer", "HACER"), dePDC: true };
   }
   return {
@@ -2398,9 +2408,9 @@ function CuadernoEditor({ userId }) {
             const group = selectedGroups.find((g) => g.id === cursoId);
             const fechas = calendarMap[cursoId]?.[periodoId] ?? [];
             const clases = plan && group && fechas.length
-              ? clasesDelPeriodo({ plan, fechas, curso: group, area: config.area, notasCurso: notas?.[cursoId], metas: metas?.[cursoId], trabajos: trabajos?.[cursoId] })
+              ? clasesDelPeriodo({ plan, fechas, curso: group, area: config.area, notasCurso: notas?.[cursoId], metas: metas?.[cursoId], trabajos: trabajos?.[cursoId], proyectos })
               : [];
-            return [periodoId, plan && porEvidencias(clases) ? { ...plan, porEvidencias: true } : plan];
+            return [periodoId, plan && porEvidencias(clases) ? { ...plan, rotulosRegistro: rotulosDelRegistro(plan, clases) } : plan];
           }),
         ),
       ]),
@@ -2415,7 +2425,7 @@ function CuadernoEditor({ userId }) {
             const plan = planesExport?.[group.id]?.[period.id];
             const fechas = calendarMap[group.id]?.[period.id] ?? [];
             const clases = plan && fechas.length
-              ? clasesDelPeriodo({ plan, fechas, curso: group, area: config.area, notasCurso: notas?.[group.id], metas: metas?.[group.id], trabajos: trabajos?.[group.id] })
+              ? clasesDelPeriodo({ plan, fechas, curso: group, area: config.area, notasCurso: notas?.[group.id], metas: metas?.[group.id], trabajos: trabajos?.[group.id], proyectos })
               : [];
             return [
               period.id,
@@ -2447,6 +2457,7 @@ function CuadernoEditor({ userId }) {
       nee,
       ausencias,
       trabajos,
+      proyectos,
     };
     if (formato === "excel") exportWorkbook({ ...args, casillas: casillasExcel, casillasPapel: casillas });
     else {
@@ -2466,6 +2477,7 @@ function CuadernoEditor({ userId }) {
         casillas,
         nee,
         trabajos,
+        proyectos,
         opciones: {
           hoja: config.hoja,
           horario: config.conHorario,
@@ -2538,6 +2550,7 @@ function CuadernoEditor({ userId }) {
         notasCurso: notas?.[group.id],
         metas: metas?.[group.id],
         trabajos: trabajos?.[group.id],
+        proyectos,
       }),
     );
   const totalAusentes = Object.values(ausencias ?? {}).reduce((t, x) => t + Object.keys(x ?? {}).length, 0);
@@ -2549,6 +2562,7 @@ function CuadernoEditor({ userId }) {
       notasCurso: notas?.[group.id],
       metas: metas?.[group.id],
       trabajos: trabajos?.[group.id],
+      proyectos,
     });
 
   function opcionesDelCuadernillo() {
@@ -2560,6 +2574,7 @@ function CuadernoEditor({ userId }) {
         area: config.area,
         notasCurso: notas?.[group.id],
         metas: metas?.[group.id],
+        proyectos,
       });
       for (const mes of meses) {
         opciones.push({ ...mes, id: `${group.id}|${mes.id}`, etiqueta: `${group.label} · ${mes.etiqueta}`, curso: group });
@@ -3208,7 +3223,7 @@ function CuadernoEditor({ userId }) {
     const fechas = calendarMap[curso.id]?.[periodo.id] ?? [];
     const plan = planesParaPasarLista?.[curso.id]?.[periodo.id] ?? null;
     const clases = plan && fechas.length
-      ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso: notas?.[curso.id], metas: metas?.[curso.id], trabajos: trabajos?.[curso.id] })
+      ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso: notas?.[curso.id], metas: metas?.[curso.id], trabajos: trabajos?.[curso.id], proyectos })
       : [];
     return notasDelTrimestre({
       curso,
@@ -4845,6 +4860,7 @@ function CuadernoEditor({ userId }) {
           onNee={setNee}
           ausencias={ausencias}
           trabajos={trabajos}
+          proyectos={proyectos}
         />
       ) : null}
     </div>
