@@ -1069,20 +1069,32 @@ function addRulesSheet(workbook, data) {
   XLSX.utils.book_append_sheet(workbook, sheet, "NORMATIVA");
 }
 
-function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial, marcas, casillas, casillasPapel, nee }) {
+/**
+ * El cuaderno en Excel, con las fórmulas. Lleva lo que se llena o se modifica
+ * —portada, horario, filiación, registro (asistencia y evaluación, con la
+ * autoevaluación dentro), centralizador y avance— según lo marcado en «¿Qué
+ * quieres imprimir?» (usuario, 08-10-2026). Los PDC, las guías, el cuadernillo y
+ * las evaluaciones van sólo en el PDF.
+ *
+ * El centralizador toma las notas con fórmulas de las hojas EVAL: sin el
+ * registro no tiene de dónde, y no se agrega.
+ */
+function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, periods, planes, horasPorCurso, cargaOficial, marcas, casillas, casillasPapel, nee, opciones = {} }) {
   const marcaDe = marcaAdaptada(nee, claveEstudiante);
   const workbook = XLSX.utils.book_new();
-  addCoverSheet(workbook, config, data, selectedGroups);
+  if (opciones.portada !== false) addCoverSheet(workbook, config, data, selectedGroups);
   addConfigurationSheet(workbook, config, selectedGroups, groupDays, calendarMap, periods);
-  addScheduleSheet(workbook, selectedGroups, config, groupDays, horasPorCurso, cargaOficial);
-  addFiliationSheet(workbook, selectedGroups, config);
+  if (opciones.horario !== false) addScheduleSheet(workbook, selectedGroups, config, groupDays, horasPorCurso, cargaOficial);
+  if (opciones.filiacion !== false) addFiliationSheet(workbook, selectedGroups, config);
+  const conRegistro = opciones.registro !== false;
   const evaluaciones = {};
-  periods.forEach((period) => {
-    const asistencia = addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes, marcas);
-    evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas, marcaDe, casillasPapel ?? casillas);
-  });
-  addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones, marcaDe);
-  addProgressSheet(workbook, selectedGroups, config, periods, planes);
+  if (conRegistro)
+    periods.forEach((period) => {
+      const asistencia = addAttendanceSheet(workbook, period, selectedGroups, calendarMap, config, planes, marcas);
+      evaluaciones[period.id] = addEvaluationSheet(workbook, period, selectedGroups, config, planes, asistencia, casillas, marcaDe, casillasPapel ?? casillas);
+    });
+  if (conRegistro && opciones.centralizador !== false) addCentralizerSheet(workbook, selectedGroups, periods, evaluaciones, marcaDe);
+  if (opciones.avance !== false) addProgressSheet(workbook, selectedGroups, config, periods, planes);
   addStatisticsSheet(workbook, selectedGroups);
   addPendingSheet(workbook, config, data);
   addRulesSheet(workbook, data);
@@ -2478,7 +2490,14 @@ function CuadernoEditor({ userId }) {
       trabajos,
       proyectos,
     };
-    if (formato === "excel") exportWorkbook({ ...args, casillas: casillasExcel, casillasPapel: casillas });
+    if (formato === "excel") {
+      // El Excel lleva sólo lo que se llena; lo demás es del PDF.
+      if (!algoDelCuaderno(config, partesDisponibles({ conPdc: Boolean(planesExport) }))) {
+        toast("No marcaste nada del cuaderno para el Excel (los PDC, guías y evaluaciones van sólo en el PDF).", "error");
+        return;
+      }
+      exportWorkbook({ ...args, casillas: casillasExcel, casillasPapel: casillas, opciones: opcionesDelPdf(config, partesDisponibles({ conPdc: Boolean(planesExport) })) });
+    }
     else {
       const doc = crearCuadernoPdf({
         config: configParaExportar,
@@ -2498,7 +2517,7 @@ function CuadernoEditor({ userId }) {
         trabajos,
         proyectos,
         // Lo que el maestro marcó en «¿Qué quieres imprimir?» (lib/queImprimir.js).
-        opciones: { hoja: config.hoja, ...opcionesDelPdf(config) },
+        opciones: { hoja: config.hoja, ...opcionesDelPdf(config, partesDisponibles({ conPdc: Boolean(planesExport) })) },
       });
       const nombre = nombreCuaderno("cuaderno-pedagogico", { config, grupos: selectedGroups, periodos: periodosCuaderno });
       // Todo en UNA descarga (usuario, 07-10-2026): el cuaderno y, al final, lo
@@ -4273,7 +4292,7 @@ function CuadernoEditor({ userId }) {
                       </div>
                       {!areasSugeridas.length ? (
                         <p className="text-xs text-amber-700">
-                          No encontramos PDC tuyos del mismo nivel y grado que estos cursos. Puedes armarlos en «Nuevo PDC» (activa antes «Guardar esta lista en este equipo» para no perderla).
+                          No encontramos PDC tuyos del mismo nivel y grado que estos cursos. Puedes armarlos en «Nuevo PDC»: tu cuaderno queda guardado y lo encuentras igual al volver.
                         </p>
                       ) : null}
                     </div>
@@ -4483,7 +4502,9 @@ function CuadernoEditor({ userId }) {
           </PasoCuaderno>
 
           <PasoCuaderno {...pasos[3]} abierto={pasoActivo === 4} onAbrir={() => verPaso(4)}>
-            <details open={missingFields.length > 0} className="mb-4 rounded-lg border border-slate-200 p-3">
+            {/* Ya no se abre solo cuando falta un dato: en el celular empujaba el
+                bloque de «¿Qué quieres imprimir?» hasta abajo. El resumen avisa. */}
+            <details className="mb-4 rounded-lg border border-slate-200 p-3">
               <summary className="cursor-pointer text-sm font-medium text-slate-800">
                 Datos del cuaderno{" "}
                 <span className={missingFields.length ? "text-amber-700" : "text-success"}>
@@ -4556,11 +4577,6 @@ function CuadernoEditor({ userId }) {
               )}
             </details>
 
-            <DocumentosPorActualizar
-              documentos={documentosViejos}
-              onDescargar={volverADescargar}
-              onOlvidar={(d) => setDescargas((x) => olvidarDescarga(x, d.clave))}
-            />
             {problemasPdc.length ? (
               <div role="alert" className="mb-4 rounded-xl border border-danger/50 bg-danger/5 p-3">
                 <p className="text-sm font-semibold text-danger">
@@ -4630,6 +4646,20 @@ function CuadernoEditor({ userId }) {
               <button type="button" onClick={descargarCredenciales} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
                 <DocumentIcon /> Credenciales con QR
               </button>
+            </div>
+            {/* Cuál usar para qué (08-10-2026). */}
+            <p className="mt-2 text-xs text-slate-500">
+              <strong>PDF</strong>: todo lo que marcaste, para imprimir y firmar. <strong>Excel</strong>: el registro con
+              fórmulas automáticas (promedios, nota y valoración) para llenarlo en la computadora; los PDC, guías y
+              evaluaciones van sólo en el PDF.
+            </p>
+            {/* Después de los botones: arriba empujaba la descarga hacia abajo. */}
+            <div className="mt-3">
+              <DocumentosPorActualizar
+                documentos={documentosViejos}
+                onDescargar={volverADescargar}
+                onOlvidar={(d) => setDescargas((x) => olvidarDescarga(x, d.clave))}
+              />
             </div>
             {pdcsDelCuaderno.length || (usarPDC && hayPDC) ? (
             <details className="mt-4 rounded-lg border border-slate-200 p-3">
