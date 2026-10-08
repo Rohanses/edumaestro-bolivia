@@ -1,7 +1,8 @@
 import { MOLDES } from './moldes.js'
 
 /**
- * Baloncesto · Ed. Física Primaria 4°, 5° y 6° (2.º trimestre).
+ * Baloncesto · Ed. Física Primaria 4°, 5° y 6° (2.º trimestre). Dos meses por
+ * grado desde el 08-10-2026: el 2.º, para quien lo trabaja todo un trimestre.
  *
  * Planes y Programas de Primaria 2023:
  *   4° · Mini baloncesto: posiciones y desplazamientos, pase, recepción y
@@ -170,6 +171,158 @@ const G4 = [
       bitacora: 'Canastas: ___ · Pases: ___',
     },
   },
+  // ── 2.º mes (08-10-2026): lanzar, entrar en bandeja y jugar 3 contra 3 ──
+  {
+    id: 'bk4-lanzamiento',
+    tema: /lanzamiento a la canasta/i,
+    titulo: 'El lanzamiento a la canasta',
+    reto: '¿Cuántas canastas encestas desde cerca en 10 intentos?',
+    calentamiento: 'Lanzar el balón hacia arriba y atraparlo con las dos manos; movilidad de muñecas.',
+    ejercicios: [
+      'Posición de tiro: pies separados, codo debajo del balón, mano de apoyo al costado (6 min).',
+      'Tiro sin aro: lanzar hacia arriba y atrapar, terminando con la muñeca hacia abajo (8 min).',
+      'Tiro desde muy cerca del aro, de frente (9 min).',
+      'Tiro desde distintos lugares cerca del aro (9 min).',
+    ],
+    juego: '«La vuelta al aro»: cada uno lanza desde 5 lugares marcados; el que encesta avanza al siguiente.',
+    evaluacion: {
+      hacer1: { que: 'Canastas desde cerca', medicion: 'conteo', meta: 10 },
+      hacer2: { que: 'Lanza con el codo debajo del balón', medicion: 'cotejo' },
+      ser: { que: 'Espera su turno para lanzar', medicion: 'cotejo' },
+    },
+    lluvia: 'La página del cuadernillo y lanzar bolitas de papel a una caja.',
+    pagina: {
+      titulo: 'Así lanzo',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja los 3 pasos del lanzamiento.'],
+          cuadros: ['1. Me preparo', '2. Estiro el brazo', '3. Muñeca hacia abajo'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe dónde va el codo al lanzar.'],
+          lineas: 1,
+        },
+      ],
+      bitacora: 'Canastas desde cerca: ___ de 10',
+    },
+  },
+  {
+    id: 'bk4-bandeja',
+    tema: /bandeja/i,
+    titulo: 'La entrada en bandeja',
+    reto: '¿Haces la entrada en bandeja con dos pasos y sin pasos de más?',
+    calentamiento: 'Saltos de un pie con la rodilla arriba; caminar contando «uno, dos, salto».',
+    ejercicios: [
+      'Sin balón: «uno, dos y salto» con la rodilla arriba (6 min).',
+      'Con el balón en las manos: dos pasos y dejar el balón en el tablero (8 min).',
+      'Un bote, dos pasos y bandeja (9 min).',
+      'Bandeja después de recibir un pase (9 min).',
+    ],
+    juego: 'Relevo de bandejas: cada canasta suma un punto para el equipo.',
+    evaluacion: {
+      hacer1: { que: 'Bandejas que entran', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Hace sólo dos pasos antes de lanzar', medicion: 'cotejo' },
+      ser: { que: 'Anima a sus compañeros del relevo', medicion: 'cotejo' },
+    },
+    lluvia: 'La página del cuadernillo y el «uno, dos, salto» sin balón en el pasillo.',
+    pagina: {
+      titulo: 'La bandeja',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Lee cada frase.', 'Marca V si es verdad o F si es falso.'],
+          frases: [
+            'En la bandeja doy dos pasos antes de lanzar.',
+            'Puedo dar cuatro pasos con el balón en las manos.',
+            'Dejo el balón suave en el tablero.',
+            'Salto mirando el aro.',
+            'La bandeja se lanza desde la mitad de la cancha.',
+          ],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja tus dos pasos y el salto.'],
+          cuadros: ['Uno, dos, salto'],
+        },
+      ],
+      bitacora: 'Bandejas que entraron: ___ de 5',
+    },
+  },
+  {
+    id: 'bk4-tres',
+    tema: /3 contra 3/i,
+    titulo: 'Mini básquet 3 contra 3: reglas y puntos',
+    reto: 'Un partido 3 contra 3 a 7 puntos sin pasos ni dobles.',
+    calentamiento: 'Dribling libre; al silbato, pase al compañero más cercano.',
+    ejercicios: [
+      'Las reglas del 3 contra 3: pasos, dobles, falta y saque de fondo (6 min).',
+      'Cómo se cuentan los puntos: canasta = 2 puntos, tiro libre = 1 (6 min).',
+      'Partidos cortos a una canasta, cambiando de rival (12 min).',
+      'Los que esperan son árbitros: cobran pasos y dobles (8 min).',
+    ],
+    juego: 'Liga relámpago 3 contra 3 a una canasta.',
+    evaluacion: {
+      hacer1: { que: 'Canastas en el partido', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Juega sin pasos ni dobles', medicion: 'cotejo' },
+      ser: { que: 'Acepta lo que cobra el árbitro', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha de las reglas y arbitrar jugadas dibujadas.',
+    pagina: {
+      titulo: 'Las reglas del 3 contra 3',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Lee cada jugada.', 'Escribe cuántos puntos vale o si es falta.'],
+          columnas: ['Jugada', '¿Puntos o falta?'],
+          filas: [
+            ['Encesto en el partido', ''],
+            ['Encesto un tiro libre', ''],
+            ['Camino con el balón en las manos', ''],
+            ['Empujo al rival', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Anota el resultado de tu mejor partido.'],
+          rotulos: ['Mi equipo', 'El rival'],
+          lineas: 2,
+        },
+      ],
+      bitacora: 'Partidos jugados: ___ · Canastas: ___',
+    },
+  },
+  {
+    id: 'bk4-festival',
+    tema: /festival de mini b[aá]squet/i,
+    titulo: 'Festival de mini básquet: juego limpio',
+    reto: 'Todos juegan, todos lanzan y todos saludan al rival.',
+    calentamiento: 'Cada equipo hace su calentamiento con su grito de equipo.',
+    ejercicios: [
+      'Festival 3 contra 3 a una canasta, partidos de 5 min; los equipos rotan.',
+      'Los que esperan son árbitros y anotadores.',
+    ],
+    juego: 'Reconocimiento al juego limpio: cada equipo elige a otro que jugó con respeto.',
+    evaluacion: {
+      hacer1: { que: 'Juega sin pasos ni dobles', medicion: 'cotejo' },
+      hacer2: { que: 'Usa dribling, pase y lanzamiento', medicion: 'niveles' },
+      ser: { que: 'Juego limpio: saluda y acepta el resultado', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del festival y una ronda de preguntas sobre las reglas.',
+    pagina: {
+      titulo: 'Mi festival de básquet',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde con tus palabras.'],
+          rotulos: ['¿Con quién jugué?', '¿Qué hice bien?', '¿Qué voy a mejorar?'],
+          lineas: 3,
+        },
+      ],
+      bitacora: 'Partidos jugados: ___ · Canastas: ___',
+    },
+  },
 ]
 
 const G5 = [
@@ -307,6 +460,153 @@ const G5 = [
       bitacora: 'Canastas de mi equipo: ___',
     },
   },
+  // ── 2.º mes (08-10-2026): tiro libre, bandeja por los dos lados y rebote ──
+  {
+    id: 'bk5-tirolibre',
+    tema: /tiro libre/i,
+    titulo: 'El tiro libre',
+    reto: '¿Cuántos tiros libres encestas de 10?',
+    calentamiento: 'Movilidad de muñecas y hombros; lanzamientos suaves contra la pared.',
+    ejercicios: [
+      'Rutina del tiro libre: pies detrás de la línea, botar 2 veces, respirar (6 min).',
+      'Tiro desde la mitad de la distancia (8 min).',
+      'Tiro libre desde la línea (9 min).',
+      'Competencia de tiros libres en parejas (9 min).',
+    ],
+    juego: '«La vuelta al mundo»: tiros desde 5 lugares alrededor del aro; quien encesta avanza.',
+    evaluacion: {
+      hacer1: { que: 'Tiros libres encestados', medicion: 'conteo', meta: 10 },
+      hacer2: { que: 'Cumple su rutina antes de lanzar', medicion: 'cotejo' },
+      ser: { que: 'Respeta al que está lanzando', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del cuadernillo y lanzar papeles a una caja desde una línea.',
+    pagina: {
+      titulo: 'Mi tiro libre',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Lee cada frase.', 'Marca V si es verdad o F si es falso.'],
+          frases: [
+            'El tiro libre vale 1 punto.',
+            'Puedo pisar la línea al lanzar.',
+            'Antes de lanzar, preparo mi rutina.',
+            'Los demás jugadores pueden distraerme.',
+            'Termino con la muñeca hacia abajo.',
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe tu rutina antes del tiro libre.'],
+          rotulos: ['1.', '2.', '3.'],
+          lineas: 3,
+        },
+      ],
+      bitacora: 'Tiros libres encestados: ___ de 10',
+    },
+  },
+  {
+    id: 'bk5-bandeja',
+    tema: /bandeja/i,
+    titulo: 'La entrada en bandeja por los dos lados',
+    reto: '¿Haces la bandeja con la mano derecha y con la izquierda?',
+    calentamiento: '«Uno, dos, salto» sin balón, por los dos lados.',
+    ejercicios: [
+      'Bandeja por la derecha: un bote, dos pasos y lanzar con la derecha (8 min).',
+      'Bandeja por la izquierda: con la mano izquierda (8 min).',
+      'Bandeja después de un cambio de dirección (8 min).',
+      'Bandeja después de recibir un pase en carrera (8 min).',
+    ],
+    juego: 'Relevo de bandejas: una por cada lado.',
+    evaluacion: {
+      hacer1: { que: 'Bandejas que entran por los dos lados', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Usa la mano del lado por el que entra', medicion: 'cotejo' },
+      ser: { que: 'Anima a su equipo en el relevo', medicion: 'cotejo' },
+    },
+    lluvia: 'La página del cuadernillo y practicar los pasos sin balón.',
+    pagina: {
+      titulo: 'Bandeja por los dos lados',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja tus pies en cada bandeja.'],
+          cuadros: ['Por la derecha', 'Por la izquierda'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe con qué mano lanzas cuando entras por la izquierda.'],
+          lineas: 1,
+        },
+      ],
+      bitacora: 'Bandejas que entraron: ___ de 6',
+    },
+  },
+  {
+    id: 'bk5-rebote',
+    tema: /rebote/i,
+    titulo: 'El rebote',
+    reto: '¿Tu equipo gana el balón después del tiro?',
+    calentamiento: 'Saltos con los brazos arriba; atrapar un balón lanzado alto.',
+    ejercicios: [
+      'Atrapar el balón en lo más alto del salto, con las dos manos (8 min).',
+      'Ponerse entre el rival y el aro: cerrar el rebote (8 min).',
+      'Rebote y pase rápido al compañero de afuera (8 min).',
+      '2 contra 2 al rebote: gana quien atrapa (8 min).',
+    ],
+    juego: 'Partido donde el rebote atrapado vale un punto extra.',
+    evaluacion: {
+      hacer1: { que: 'Rebotes atrapados', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Se pone entre el rival y el aro', medicion: 'cotejo' },
+      ser: { que: 'Disputa el balón sin empujar', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del cuadernillo y atrapar pelotas lanzadas al aire en el aula.',
+    pagina: {
+      titulo: 'Gano el rebote',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Lee cada acción.', 'Escribe «sí» o «no».'],
+          columnas: ['¿Se puede?', 'Sí o no'],
+          filas: [
+            ['Atrapar el balón con las dos manos', ''],
+            ['Empujar al rival para ganar el balón', ''],
+            ['Ponerme entre el rival y el aro', ''],
+            ['Pasar rápido después del rebote', ''],
+          ],
+        },
+      ],
+      bitacora: 'Rebotes atrapados: ___ de 5',
+    },
+  },
+  {
+    id: 'bk5-festival',
+    tema: /festival de mini b[aá]squet/i,
+    titulo: 'Festival de mini básquet: equipos mixtos',
+    reto: 'Equipos mixtos: todos juegan el mismo tiempo y todos lanzan.',
+    calentamiento: 'Cada equipo hace su calentamiento con su grito de equipo.',
+    ejercicios: [
+      'Festival 3 contra 3 con equipos mixtos, partidos de 6 min.',
+      'Los que esperan son árbitros, anotadores y cronometristas.',
+    ],
+    juego: 'Reconocimiento al equipo que mejor compartió el balón.',
+    evaluacion: {
+      hacer1: { que: 'Juega sin pasos ni dobles', medicion: 'cotejo' },
+      hacer2: { que: 'Usa lo aprendido: bandeja, tiro y rebote', medicion: 'niveles' },
+      ser: { que: 'Juega con equidad en equipos mixtos', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del festival y una ronda de preguntas sobre las reglas.',
+    pagina: {
+      titulo: 'Mi festival de básquet',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde con tus palabras.'],
+          rotulos: ['¿Con quién jugué?', '¿Qué hice bien?', '¿Qué voy a mejorar?'],
+          lineas: 3,
+        },
+      ],
+      bitacora: 'Partidos jugados: ___ · Canastas: ___',
+    },
+  },
 ]
 
 const G6 = [
@@ -416,7 +716,9 @@ const G6 = [
   },
   {
     id: 'bk6-campeonato',
-    tema: /campeonato|organizaci|baloncesto|b[aá]squet/i,
+    // Antes casaba con cualquier tema que dijera «básquet» y le ganaba a las
+    // guías del 2.º mes (08-10-2026): sólo campeonato u organización.
+    tema: /campeonato|organizaci/i,
     titulo: 'Organizamos un campeonato',
     reto: 'El curso organiza su propio campeonato de básquet.',
     calentamiento: 'Lo dirigen los capitanes de cada equipo.',
@@ -453,6 +755,150 @@ const G6 = [
         },
       ],
       bitacora: 'Partidos de mi equipo: ___ · Ganados: ___',
+    },
+  },
+  // ── 2.º mes (08-10-2026): contraataque, pantalla y tiro de media distancia ──
+  {
+    id: 'bk6-contraataque',
+    tema: /contraataque/i,
+    titulo: 'El contraataque',
+    reto: '¿Llega tu equipo a la canasta antes de que el rival se arme?',
+    calentamiento: 'Carreras de ida y vuelta: al silbato, cambiar de dirección.',
+    ejercicios: [
+      'Primer pase rápido después del rebote (8 min).',
+      'Correr por los carriles: dos por los lados y uno por el centro (8 min).',
+      '2 contra 1 y 3 contra 2 en contraataque (8 min).',
+      'Volver a defender rápido después de perder el balón (8 min).',
+    ],
+    juego: 'Partido donde la canasta de contraataque vale doble.',
+    evaluacion: {
+      hacer1: { que: 'Contraataques que terminan en tiro', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Corre por su carril', medicion: 'cotejo' },
+      ser: { que: 'Pasa al compañero mejor ubicado', medicion: 'cotejo' },
+    },
+    lluvia: 'La página del cuadernillo y dibujar el contraataque en la pizarra.',
+    pagina: {
+      titulo: 'Nuestro contraataque',
+      bloques: [
+        {
+          ...CANCHA,
+          instrucciones: [
+            'Dibuja con flechas los 3 carriles del contraataque.',
+            'Marca con una X a quien lleva el balón.',
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe por qué conviene correr rápido después del rebote.'],
+          lineas: 2,
+        },
+      ],
+      bitacora: 'Contraataques de mi equipo: ___',
+    },
+  },
+  {
+    id: 'bk6-pantalla',
+    tema: /pantalla/i,
+    titulo: 'La pantalla o cortina',
+    reto: '¿Libera tu equipo a un compañero con una pantalla?',
+    calentamiento: 'Desplazamientos y paradas en 1 tiempo, firmes y con los pies separados.',
+    ejercicios: [
+      'La pantalla: me paro firme, quieto y sin empujar, al costado del defensor (8 min).',
+      'El compañero pasa rozando la pantalla y queda libre (8 min).',
+      'Pantalla y pase al compañero libre (8 min).',
+      '2 contra 2 usando la pantalla (8 min).',
+    ],
+    juego: 'Partido donde la canasta después de una pantalla vale doble.',
+    evaluacion: {
+      hacer1: { que: 'Pantallas bien puestas, quieto y sin empujar', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Usa la pantalla del compañero para quedar libre', medicion: 'cotejo' },
+      ser: { que: 'Pone la pantalla sin empujar', medicion: 'cotejo' },
+    },
+    lluvia: 'La página del cuadernillo y la pantalla con fichas.',
+    pagina: {
+      titulo: 'La pantalla',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Lee cada frase.', 'Marca V si es verdad o F si es falso.'],
+          frases: [
+            'En la pantalla me quedo quieto.',
+            'Puedo empujar al defensor para liberar a mi compañero.',
+            'Mi compañero pasa rozando la pantalla.',
+            'La pantalla sirve para que un compañero quede libre.',
+            'En la pantalla me muevo para chocar al rival.',
+          ],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja una pantalla: tú, el defensor y tu compañero que pasa.'],
+          cuadros: ['La pantalla'],
+        },
+      ],
+      bitacora: 'Pantallas que puse: ___',
+    },
+  },
+  {
+    id: 'bk6-mediadistancia',
+    tema: /media distancia/i,
+    titulo: 'El tiro de media distancia',
+    reto: '¿Cuántos tiros encestas desde la zona de tiro libre y los costados?',
+    calentamiento: 'Movilidad de muñecas; tiros cortos cerca del aro.',
+    ejercicios: [
+      'Tiro con un salto pequeño desde cerca (8 min).',
+      'Tiro desde 5 puntos de media distancia (8 min).',
+      'Recibir, parar en 1 tiempo y tirar (8 min).',
+      'Tiro después de una pantalla (8 min).',
+    ],
+    juego: 'Concurso de tiro por equipos desde 5 puntos.',
+    evaluacion: {
+      hacer1: { que: 'Tiros encestados de media distancia', medicion: 'conteo', meta: 10 },
+      hacer2: { que: 'Para en 1 tiempo y tira equilibrado', medicion: 'cotejo' },
+      ser: { que: 'Celebra los aciertos de su equipo', medicion: 'cotejo' },
+    },
+    lluvia: 'La página del cuadernillo y lanzamientos a una caja desde distintos lugares.',
+    pagina: {
+      titulo: 'Mis puntos de tiro',
+      bloques: [
+        {
+          ...CANCHA,
+          instrucciones: [
+            'Marca 5 puntos desde donde tiraste.',
+            'Escribe en cada punto cuántos encestaste.',
+          ],
+        },
+      ],
+      bitacora: 'Tiros encestados: ___ de 10',
+    },
+  },
+  {
+    id: 'bk6-festival',
+    tema: /festival de b[aá]squet/i,
+    titulo: 'Festival de básquet 3 contra 3',
+    reto: 'Gana el equipo que mejor usa el contraataque y la pantalla, con juego limpio.',
+    calentamiento: 'Cada equipo hace su calentamiento con su grito de equipo.',
+    ejercicios: [
+      'Festival 3 contra 3 a una canasta, partidos de 6 min.',
+      'Los equipos que esperan arbitran, anotan y cronometran.',
+    ],
+    juego: 'Final y reconocimiento al juego limpio.',
+    evaluacion: {
+      hacer1: { que: 'Aplica contraataque o pantalla en el partido', medicion: 'cotejo' },
+      hacer2: { que: 'Cumple su rol cuando espera', medicion: 'niveles' },
+      ser: { que: 'Juego limpio', medicion: 'cotejo' },
+    },
+    lluvia: 'La ficha del festival y una ronda de preguntas sobre las reglas.',
+    pagina: {
+      titulo: 'Mi festival de básquet',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde con tus palabras.'],
+          rotulos: ['¿Con quién jugué?', '¿Qué hice bien?', '¿Qué voy a mejorar?'],
+          lineas: 3,
+        },
+      ],
+      bitacora: 'Partidos jugados: ___ · Canastas: ___',
     },
   },
 ]
