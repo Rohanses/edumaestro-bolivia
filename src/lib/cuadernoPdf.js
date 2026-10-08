@@ -3,7 +3,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, evaluacionCualitativa, puntajeAsistencia, valoracionCualitativa } from './cuadernoPDC.js'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
-import { clasesDelPeriodo, idDelMes, rotuloDeClase } from './clasesDelMes.js'
+import { clasesDelPeriodo, idDelMes, rotuloDeClase, rotulosDelRegistro } from './clasesDelMes.js'
 import { comoSeMarca } from './productosEvaluables.js'
 import { casillasDelRegistro, textoDeMarca } from './notasDeClase.js'
 import { PUNTOS_FICHA, combinarCasillas, tablaFicha, valorDeCasilla } from './registroEnPapel.js'
@@ -219,16 +219,20 @@ function asistenciaDe(marcasCurso, estudiante, curso, fechas) {
 }
 
 /** La hoja de registro de un curso en un periodo: asistencia y evaluación juntas. */
-function paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe, marcaDe = () => '' }) {
+function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config, marcasCurso, casillasDe, marcaDe = () => '' }) {
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
-  const criterios = plan?.totalCriterios
-    ? Object.fromEntries(['ser', 'saber', 'hacer'].map((k) => [k, plan.criterios[k].map((c) => `PDC ${c.num}: ${c.texto}`)]))
-    : null
+  // Con evidencias (EF 4°-6°), el Saber y el Hacer son las 5 casillas por tipo
+  // de evidencia; sin ellas, los criterios de los PDC.
+  const criterios = rotulosDelRegistro(plan, clases)
   const d = disenoRegistro({ anchoUtil: ancho - 2 * M, nFechas: fechas.length, criterios })
   const titulo = `REGISTRO DE EVALUACIÓN (${nombrePeriodo(periodo)})`
   const conAdaptada = curso.students.some((s) => marcaDe(s, curso))
-  const leyenda = `A asistió · F falta · L licencia · R retraso   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   Cada criterio sobre el puntaje de su dimensión; la dimensión es el promedio   |   ${ESCALA}`
+  const leyenda = `A asistió · F falta · L licencia · R retraso   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   ${
+    criterios?.porEvidencias
+      ? 'Saber y Hacer: cada casilla es el promedio de ese tipo de evidencia del trimestre'
+      : 'Cada criterio sobre el puntaje de su dimensión'
+  }; la dimensión es el promedio   |   ${ESCALA}`
   const y0 = bandaTitulo(doc, titulo, leyenda)
 
   // Columnas, en orden, con su ancho y su rótulo vertical.
@@ -572,6 +576,9 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
   const cuantosDe = (d) => productos.filter((p) => p.dimension === d).length
   const vistos = {}
   const cortos = productos.map((p) => {
+    // Con evidencias, el rótulo es el de su casilla («Lec», «Mar1»): la clase
+    // de evaluación lleva hasta 8 y «HACER 4» no dice nada.
+    if (p.casilla) return rotuloCorto(p)
     vistos[p.dimension] = (vistos[p.dimension] ?? 0) + 1
     const dim = p.dimension.toUpperCase()
     return cuantosDe(p.dimension) > 1 ? `${dim} ${vistos[p.dimension]}` : dim
@@ -581,10 +588,13 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
     margin: { left: M + anchoPlan + separacion, right: M },
     theme: 'grid',
     head: [['Se evalúa hoy', 'Qué hace el estudiante', 'Se marca']],
-    body: productos.map((p, i) => [`${cortos[i]} · ${p.titulo}`, p.consigna, comoSeMarca(p)]),
+    body: filasSeEvalua(productos, cortos),
     styles: { fontSize: 7, cellPadding: 0.7, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto },
     headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', fontSize: 7 },
-    columnStyles: { 0: { cellWidth: 44, fontStyle: 'bold' }, 1: { cellWidth: anchoEval - 44 - 18 }, 2: { cellWidth: 18, halign: 'center' } },
+    // Agrupada, el rótulo es corto («Mar1 · Mar2 · Mar3») y el ancho va a la descripción.
+    columnStyles: productos.length > 5
+      ? { 0: { cellWidth: 20, fontStyle: 'bold' }, 1: { cellWidth: anchoEval - 20 - 14 }, 2: { cellWidth: 14, halign: 'center' } }
+      : { 0: { cellWidth: 44, fontStyle: 'bold' }, 1: { cellWidth: anchoEval - 44 - 18 }, 2: { cellWidth: 18, halign: 'center' } },
   })
   const finEval = doc.lastAutoTable.finalY
 
@@ -619,13 +629,52 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
       0: { cellWidth: 8, halign: 'center' },
       1: { cellWidth: 66 },
       2: { cellWidth: 12, halign: 'center', fontStyle: 'bold' },
-      ...Object.fromEntries(productos.map((_, i) => [i + 3, { cellWidth: 22, halign: 'center' }])),
+      ...Object.fromEntries(productos.map((_, i) => [i + 3, { cellWidth: productos.length > 5 ? 14 : 22, halign: 'center' }])),
     },
     didDrawPage: (data) => {
       if (data.pageNumber > 1)
         bandaTitulo(doc, `CLASE ${clase.numero} · ${ddmm(clase.fecha)} (continuación)`, `${config.area || ''} · ${curso.label}`)
     },
   })
+}
+
+/**
+ * Las filas de «Se evalúa hoy». Con muchas evidencias (la clase de evaluación
+ * del PDC lleva hasta 8), una fila por MOMENTO de la clase —la lección, las
+ * estaciones, al pasar lista…—: 8 filas empujaban la lista a otra hoja.
+ */
+function filasSeEvalua(productos, cortos) {
+  if (productos.length <= 5)
+    return productos.map((p, i) => [`${cortos[i]} · ${p.titulo}`, p.casilla ? p.cuando : p.consigna, comoSeMarca(p)])
+  const grupos = new Map()
+  productos.forEach((p, i) => {
+    const k = p.cuando ?? p.dimension
+    if (!grupos.has(k)) grupos.set(k, [])
+    grupos.get(k).push(i)
+  })
+  return [...grupos.entries()].map(([cuando, indices]) => [
+    `${indices.map((i) => cortos[i]).join(' · ')}`,
+    `${indices.map((i) => productos[i].titulo).join('; ')}${productos[indices[0]].cuando ? ` (${cuando})` : ''}`,
+    indices.length > 1 ? 'Ver lista' : comoSeMarca(productos[indices[0]]),
+  ])
+}
+
+/** El rótulo corto de una evidencia: el de su casilla, con el número de estación. */
+const CORTO_CASILLA = {
+  lecciones: 'Lec',
+  fichas: 'Fic',
+  resumen: 'Res',
+  cuaderno: 'Cua',
+  explica: 'Exp',
+  tecnica: 'Téc',
+  juego: 'Jue',
+  marcas: 'Mar',
+  retos: 'Ret',
+  demostracion: 'Dem',
+}
+export function rotuloCorto(p) {
+  const estacion = String(p?.id ?? '').match(/:e(\d)$/)?.[1]
+  return `${CORTO_CASILLA[p?.casilla] ?? p?.dimension?.toUpperCase() ?? ''}${estacion ?? ''}`
 }
 
 function paginaAvance(doc, { curso, periodo, plan, config }) {
@@ -939,7 +988,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
         paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
         if (fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
       } else {
-        const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, config, marcasCurso, casillasDe, marcaDe })
+        const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, clases, config, marcasCurso, casillasDe, marcaDe })
         if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
         notaDe[periodo.id] = Object.fromEntries(
           curso.students.map((s) => {
