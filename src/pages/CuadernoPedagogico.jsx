@@ -1676,10 +1676,11 @@ function CuadernoEditor({ userId }) {
     [selectedGroups, periodosCuaderno, pdcs, rangos, calendarMap, config.area, planes],
   );
 
-  // «Armar mi trimestre» (08-10-2026): POR CURSO (decisión del usuario: cada
-  // paralelo elige sus deportes, aunque vayan juntos), los PDC que faltan en
-  // cada trimestre del cuaderno. Sólo donde hay guías de clase: Educación
-  // Física de Primaria 4°-6°.
+  // «Armar mi trimestre» (08-10-2026): los PDC que faltan en cada trimestre del
+  // cuaderno. Sigue la opción del maestro para cada grado (09-10-2026): con
+  // «un mismo PDC para los paralelos», UNA tarjeta por grado y PDC a nombre de
+  // todos («4° A, B y C»); con «cada paralelo el suyo», una por curso. Sólo
+  // donde hay guías de clase: Educación Física de Primaria 4°-6°.
   const [armandoTrimestre, setArmandoTrimestre] = useState(null);
   // Lo que muestra la ventana de avance y resultado (ArmadoEnCurso).
   const [armado, setArmado] = useState(null);
@@ -1688,10 +1689,13 @@ function CuadernoEditor({ userId }) {
     if (!usarPDC || !porTrimestres || !config.area || !pdcsListos) return [];
     const juntos = gruposDeParalelos(selectedGroups).filter((g) => config.paralelosJuntos?.[g.clave]);
     const unidades = [];
+    const vistos = new Set();
     for (const group of selectedGroups) {
-      const cursos = [group];
-      // El grupo de paralelos juntos al que pertenece: al armarlo, se separa.
+      if (vistos.has(group.id)) continue;
+      // Con los paralelos juntos se arma una vez para todos (el primero manda).
       const grupo = juntos.find((g) => g.cursos.some((c) => c.id === group.id)) ?? null;
+      const cursos = grupo ? grupo.cursos : [group];
+      cursos.forEach((c) => vistos.add(c.id));
       if (!/primaria/i.test(String(cursos[0].level ?? "")) || !deportesDelGrado({ area: config.area, grado: cursos[0].grade }).length) continue;
       for (const period of periodosCuaderno) {
         // Sin ningún PDC todavía no hay plan: los meses salen de sus clases.
@@ -1706,9 +1710,9 @@ function CuadernoEditor({ userId }) {
         const faltan = [1, 2, 3].filter((num) => conClases(num) && !existe(num));
         if (!faltan.length) continue;
         unidades.push({
-          clave: `${group.id}|${period.id}`,
-          etiqueta: group.label,
-          grupo,
+          clave: `${cursos.map((c) => c.id).join("+")}|${period.id}`,
+          etiqueta: grupo ? grupo.etiqueta : group.label,
+          juntos: Boolean(grupo),
           grado: cursos[0].grade,
           periodo: period.label,
           period,
@@ -1966,10 +1970,9 @@ function CuadernoEditor({ userId }) {
       abrirRecarga("sin-creditos");
       return;
     }
-    const otros = unidad.grupo ? unidad.grupo.cursos.filter((c) => c.id !== unidad.cursos[0].id) : [];
     const ok = await confirmar({
       titulo: ilimitado ? `¿Armar ${costo} PDC?` : `¿Usar ⚡${costo} ${costo === 1 ? "crédito" : "créditos"}?`,
-      mensaje: `Se ${costo === 1 ? "arma el PDC" : `arman los ${costo} PDC`} de ${unidad.etiqueta} (${unidad.periodo}) y quedan en tu historial y en el cuaderno.${otros.length ? ` ${unidad.etiqueta} deja de compartir sus PDC con ${otros.map((c) => c.label).join(" y ")}: cada curso tendrá los suyos.` : ""}${ilimitado ? "" : ` Cada PDC usa 1 crédito, como al crearlo a mano. Te quedan ${creditosDe(profile)}.`} Después puedes abrir cualquiera y retocarlo sin pagar de nuevo.`,
+      mensaje: `Se ${costo === 1 ? "arma el PDC" : `arman los ${costo} PDC`} de ${unidad.etiqueta} (${unidad.periodo}) y quedan en tu historial y en el cuaderno.${unidad.juntos ? ` Son los mismos PDC para los ${unidad.cursos.length} paralelos: se cobran una sola vez.` : ""}${ilimitado ? "" : ` Cada PDC usa 1 crédito, como al crearlo a mano. Te quedan ${creditosDe(profile)}.`} Después puedes abrir cualquiera y retocarlo sin pagar de nuevo.`,
       textoConfirmar: "Sí, armarlos",
     });
     if (!ok) return;
@@ -2029,8 +2032,6 @@ function CuadernoEditor({ userId }) {
           ...Object.fromEntries(unidad.cursos.map((c) => [`${c.id}|${unidad.period.id}|${p.num}`, guardado.id])),
         }));
       }
-      // El curso tiene ya sus propios PDC: deja de usar los del primer paralelo.
-      if (hechos && unidad.grupo) updateConfig("paralelosJuntos", { ...(config.paralelosJuntos ?? {}), [unidad.grupo.clave]: false });
       if (conProyecto && hechos) {
         const fechas = calendarMap[unidad.cursos[0].id]?.[unidad.period.id] ?? [];
         const deportesDelPlan = plan.flatMap((p) => p.partes.map((x) => x.deporte));
