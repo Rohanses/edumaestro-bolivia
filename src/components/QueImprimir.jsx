@@ -18,6 +18,7 @@ export default function QueImprimir({ config, onCambiar, conPdc = true, contar =
   const marcadas = partes.filter((p) => elegido(config, p.clave)).length
   const [conteo, setConteo] = useState(null)
   const [contando, setContando] = useState(false)
+  const [fallo, setFallo] = useState(false)
   useEffect(() => {
     if (!contar) return undefined
     let vivo = true
@@ -26,9 +27,15 @@ export default function QueImprimir({ config, onCambiar, conPdc = true, contar =
       setContando(true)
       try {
         const c = await contar(() => vivo)
-        if (vivo && c) setConteo(c)
+        if (vivo && c) {
+          setConteo(c)
+          setFallo(false)
+        }
       } catch {
-        if (vivo) setConteo(null)
+        if (vivo) {
+          setConteo(null)
+          setFallo(true)
+        }
       } finally {
         if (vivo) setContando(false)
       }
@@ -126,6 +133,8 @@ export default function QueImprimir({ config, onCambiar, conPdc = true, contar =
             )
           ) : contando ? (
             <span className="text-slate-500">Contando las hojas…</span>
+          ) : fallo ? (
+            <span className="text-slate-500">No se pudieron contar las hojas; la descarga funciona igual.</span>
           ) : (
             <span className="text-slate-500">Las hojas se cuentan en un momento.</span>
           )}
