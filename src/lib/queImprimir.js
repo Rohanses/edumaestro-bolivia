@@ -119,3 +119,13 @@ export const algoDelCuaderno = (config, disponibles = PARTES) =>
 
 /** ¿Se eligió algo? */
 export const algoElegido = (config, disponibles = PARTES) => disponibles.some((p) => elegido(config, p.clave))
+
+/**
+ * Cuántas páginas sale lo marcado, con lo que contó el PDF parte por parte
+ * (crearCuadernoPdf con `conteo` y los anexos). Todo sale en UN PDF, así que a
+ * doble cara son las páginas entre dos.
+ */
+export function hojasElegidas(config = {}, disponibles = PARTES, conteo = {}) {
+  const paginas = disponibles.reduce((t, p) => t + (elegido(config, p.clave) ? Number(conteo?.[p.clave]) || 0 : 0), 0)
+  return { paginas, dobleCara: Math.ceil(paginas / 2) }
+}

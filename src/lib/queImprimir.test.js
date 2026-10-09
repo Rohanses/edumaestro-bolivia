@@ -5,6 +5,7 @@ import {
   algoElegido,
   aplicarAtajo,
   elegido,
+  hojasElegidas,
   opcionesDelPdf,
   partesDisponibles,
 } from './queImprimir.js'
@@ -54,5 +55,16 @@ describe('qué se imprime del cuaderno', () => {
     expect(o.avance).toBe(false)
     expect(o.clases).toBe(false)
     expect(o.registro).toBe(true)
+  })
+})
+
+describe('cuántas hojas sale lo marcado', () => {
+  const conteo = { conPortada: 1, conRegistro: 6, conClases: 40, anexoPdc: 9, anexoCuadernillo: 50 }
+  it('suma sólo lo marcado (el cuadernillo no va por defecto)', () => {
+    expect(hojasElegidas({}, PARTES, conteo)).toEqual({ paginas: 56, dobleCara: 28 })
+    expect(hojasElegidas({ anexoCuadernillo: true }, PARTES, conteo).paginas).toBe(106)
+  })
+  it('sin PDC no suma lo que sale de ellos aunque esté contado', () => {
+    expect(hojasElegidas({}, partesDisponibles({ conPdc: false }), conteo)).toEqual({ paginas: 7, dobleCara: 4 })
   })
 })

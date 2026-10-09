@@ -1,4 +1,5 @@
-import { ATAJOS, GRUPOS, aplicarAtajo, elegido, partesDisponibles } from '../lib/queImprimir.js'
+import { useEffect, useState } from 'react'
+import { ATAJOS, GRUPOS, aplicarAtajo, elegido, hojasElegidas, partesDisponibles } from '../lib/queImprimir.js'
 
 /**
  * «¿Qué quieres imprimir?»: cada parte del cuaderno y de los PDC, marcable por
@@ -9,10 +10,37 @@ import { ATAJOS, GRUPOS, aplicarAtajo, elegido, partesDisponibles } from '../lib
  *  - config / onCambiar(clave, valor): las marcas viven en el config del cuaderno
  *  - conPdc: si hay PDC conectados (sin ellos, lo que sale de ellos no se ofrece)
  * El tamaño de hoja también se cambia aquí (clave «hoja»).
+ *  - contar(seguir): promesa con las páginas de cada parte ({ conRegistro: 12… });
+ *    se vuelve a contar cuando cambia `huella` (los datos), no al marcar.
  */
-export default function QueImprimir({ config, onCambiar, conPdc = true }) {
+export default function QueImprimir({ config, onCambiar, conPdc = true, contar = null, huella = null }) {
   const partes = partesDisponibles({ conPdc })
   const marcadas = partes.filter((p) => elegido(config, p.clave)).length
+  const [conteo, setConteo] = useState(null)
+  const [contando, setContando] = useState(false)
+  useEffect(() => {
+    if (!contar) return undefined
+    let vivo = true
+    // Una pausa: mientras se escribe o se elige una hoja, no se cuenta a cada tecla.
+    const t = setTimeout(async () => {
+      setContando(true)
+      try {
+        const c = await contar(() => vivo)
+        if (vivo && c) setConteo(c)
+      } catch {
+        if (vivo) setConteo(null)
+      } finally {
+        if (vivo) setContando(false)
+      }
+    }, 700)
+    return () => {
+      vivo = false
+      clearTimeout(t)
+    }
+    // `contar` es una función nueva en cada render: lo que manda es la huella.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [huella, config.hoja])
+  const hojas = conteo ? hojasElegidas(config, partes, conteo) : null
   const atajo = (id) => {
     for (const [clave, valor] of Object.entries(aplicarAtajo(id, partes))) onCambiar(clave, valor)
   }
@@ -68,6 +96,12 @@ export default function QueImprimir({ config, onCambiar, conPdc = true }) {
                     <span>
                       {p.etiqueta}
                       {p.soloPdf ? <span className="ml-1 text-xs text-slate-400">(sólo PDF)</span> : null}
+                      {/* En 0: con estos datos no sale (un solo trimestre, sin proyecto…). */}
+                      {conteo ? (
+                        <span className="ml-1 whitespace-nowrap text-xs text-slate-400">
+                          · {conteo[p.clave] ? `${conteo[p.clave]} pág.` : 'no sale'}
+                        </span>
+                      ) : null}
                     </span>
                   </label>
                 ))}
@@ -76,6 +110,27 @@ export default function QueImprimir({ config, onCambiar, conPdc = true }) {
           )
         })}
       </div>
+      {contar ? (
+        <p className="mt-3 rounded-lg bg-card px-3 py-2 text-sm text-slate-700" aria-live="polite">
+          {hojas ? (
+            hojas.paginas ? (
+              <>
+                Vas a imprimir <strong className="text-primary">{hojas.paginas} página{hojas.paginas === 1 ? '' : 's'}</strong>
+                {hojas.paginas > 1 ? (
+                  <span className="text-slate-500"> · {hojas.dobleCara} hoja{hojas.dobleCara === 1 ? '' : 's'} si imprimes a doble cara</span>
+                ) : null}
+                {contando ? <span className="text-slate-400"> · actualizando…</span> : null}
+              </>
+            ) : (
+              'No marcaste nada para imprimir.'
+            )
+          ) : contando ? (
+            <span className="text-slate-500">Contando las hojas…</span>
+          ) : (
+            <span className="text-slate-500">Las hojas se cuentan en un momento.</span>
+          )}
+        </p>
+      ) : null}
     </section>
   )
 }

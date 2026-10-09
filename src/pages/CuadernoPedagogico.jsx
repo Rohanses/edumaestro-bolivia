@@ -2661,11 +2661,11 @@ function CuadernoEditor({ userId }) {
     }
   }
 
-  async function exportarArchivo(formato) {
+  // Con evidencias (EF 4°-6°), el Excel rotula Saber y Hacer con las 5 casillas
+  // por tipo de evidencia, como el PDF (clasesDelMes.js, rotulosDelRegistro).
+  function planesConRotulos() {
     const planesBase = planesParaExportar();
-    // Con evidencias (EF 4°-6°), el Excel rotula Saber y Hacer con las 5 casillas
-    // por tipo de evidencia, como el PDF (clasesDelMes.js, rotulosDelRegistro).
-    const planesExport = planesBase && Object.fromEntries(
+    return planesBase && Object.fromEntries(
       Object.entries(planesBase).map(([cursoId, porPeriodo]) => [
         cursoId,
         Object.fromEntries(
@@ -2680,6 +2680,10 @@ function CuadernoEditor({ userId }) {
         ),
       ]),
     );
+  }
+
+  async function exportarArchivo(formato) {
+    const planesExport = planesConRotulos();
     // El Excel con lo de las clases (notas, tareas, trabajos de meses
     // confirmados) junto con lo del papel, igual que el PDF (casillasExport.js).
     const casillasExcel = Object.fromEntries(
@@ -2793,7 +2797,7 @@ function CuadernoEditor({ userId }) {
    * Los PDC que no son del formato regular (Inicial integrado, CEA…) se bajan
    * aparte en Word, como siempre.
    */
-  async function anexosDelCuaderno(planesExport, quiero = () => true) {
+  async function anexosDelCuaderno(planesExport, quiero = () => true, alPoner = null) {
     const [{ crearPdcPdf, puedeIrEnPdf }, { crearEvaluacionMesPdf, crearEvaluacionFinalPdf }, { evaluacionDeCierre }, { crearEvaluacionCierrePdf }, { crearDemostracionPdf }, { pdcGuardadoAFormato }] =
       await Promise.all([
         import("../lib/pdcPdf.js"),
@@ -2804,6 +2808,11 @@ function CuadernoEditor({ userId }) {
         import("./Dashboard.jsx"),
       ]);
     const docs = [];
+    // alPoner: quien cuenta las hojas sabe de qué parte es cada documento.
+    const poner = async (clave, doc) => {
+      docs.push(doc);
+      await alPoner?.(clave, doc);
+    };
     const pdcsPuestos = new Set();
     for (const periodo of periodosCuaderno) {
       for (const group of selectedGroups) {
@@ -2823,12 +2832,13 @@ function CuadernoEditor({ userId }) {
               datos.fecha_inicio ||= fechasDelPdc.find((t) => t.desde)?.desde ?? "";
               datos.fecha_fin ||= [...fechasDelPdc].reverse().find((t) => t.hasta)?.hasta ?? "";
             }
-            if (puedeIrEnPdf(datos)) docs.push(crearPdcPdf(datos));
+            if (puedeIrEnPdf(datos)) await poner("anexoPdc", crearPdcPdf(datos));
           }
           const mes = meses.find((m) => m.num === num);
           if (!mes) continue;
           if (quiero("anexoCuadernillo") && mes.guias.some(Boolean))
-            docs.push(
+            await poner(
+              "anexoCuadernillo",
               await crearCuadernilloPdf({
                 config: configParaExportar,
                 curso: group,
@@ -2838,7 +2848,8 @@ function CuadernoEditor({ userId }) {
               }),
             );
           if (quiero("anexoGuias") && mes.guias.some(Boolean))
-            docs.push(
+            await poner(
+              "anexoGuias",
               await crearGuiaMaestroPdf({
                 config: configParaExportar,
                 curso: group,
@@ -2850,7 +2861,8 @@ function CuadernoEditor({ userId }) {
               }),
             );
           const conEvidencias = mes.clases.some((c) => c.productos?.some((p) => p.items));
-          if (quiero("anexoEvaluaciones")) docs.push(
+          if (quiero("anexoEvaluaciones")) await poner(
+            "anexoEvaluaciones",
             conEvidencias
               ? crearEvaluacionMesPdf({ config: configParaExportar, curso: group, etiqueta: mes.etiqueta, clases: mes.clases, notaDe, conProyecto: mes.clases.some((c) => c.ensayo) })
               : crearEvaluacionCierrePdf({
@@ -2863,7 +2875,8 @@ function CuadernoEditor({ userId }) {
         }
         const conFinal = meses.flatMap((m) => m.clases).find((c) => c.evaluacionFinal);
         if (quiero("anexoFinal") && conFinal)
-          docs.push(
+          await poner(
+            "anexoFinal",
             crearEvaluacionFinalPdf({
               config: configParaExportar,
               curso: group,
@@ -2878,7 +2891,8 @@ function CuadernoEditor({ userId }) {
         if (!proyecto?.fecha || !r?.inicio || proyecto.fecha < r.inicio || proyecto.fecha > r.fin) continue;
         const cursos = selectedGroups.filter((g) => proyecto.cursoIds?.includes(g.id));
         if (!cursos.length) continue;
-        docs.push(
+        await poner(
+          "anexoProyecto",
           crearDemostracionPdf({
             proyecto,
             config: configParaExportar,
@@ -2894,6 +2908,62 @@ function CuadernoEditor({ userId }) {
       }
     }
     return docs;
+  }
+
+  /**
+   * Cuántas páginas da cada parte de «¿Qué quieres imprimir?» (usuario,
+   * 09-10-2026: «que vaya mostrando qué cantidad de hojas se está imprimiendo»).
+   * Se arma TODO una vez, sin guardar nada, y la suma de lo marcado sale al
+   * instante al marcar o desmarcar. Entre documento y documento se suelta el
+   * hilo para no trabar la pantalla; `seguir()` en falso corta el conteo (los
+   * datos cambiaron y viene otro).
+   */
+  async function contarHojas(seguir = () => true) {
+    const respiro = () => new Promise((r) => setTimeout(r, 0));
+    const cortado = new Error("conteo cortado");
+    const conteo = {};
+    const planesExport = planesConRotulos();
+    const comunes = {
+      config: configParaExportar,
+      calendarMap,
+      periods: periodosCuaderno,
+      planes: planesExport,
+      diasPorCurso,
+      horasPorCurso,
+      cargaOficial,
+      marcas,
+      notas,
+      cierres,
+      metas,
+      casillas,
+      nee,
+      trabajos,
+      proyectos,
+      conteo,
+    };
+    try {
+      // La portada y el horario, con todos los cursos; después curso por curso.
+      crearCuadernoPdf({ ...comunes, selectedGroups, opciones: { hoja: config.hoja, portada: true, horario: true, registro: false, autoevaluacion: false } });
+      for (const group of selectedGroups) {
+        await respiro();
+        if (!seguir()) throw cortado;
+        crearCuadernoPdf({
+          ...comunes,
+          selectedGroups: [group],
+          opciones: { hoja: config.hoja, portada: false, horario: false, filiacion: true, registro: true, autoevaluacion: true, centralizador: true, avance: true, clases: true },
+        });
+      }
+      if (planesExport)
+        await anexosDelCuaderno(planesExport, () => true, async (clave, doc) => {
+          conteo[clave] = (conteo[clave] ?? 0) + doc.getNumberOfPages();
+          await respiro();
+          if (!seguir()) throw cortado;
+        });
+    } catch (e) {
+      if (e === cortado) return null;
+      throw e;
+    }
+    return conteo;
   }
 
   // Las credenciales con QR: van con la lista ya desbloqueada, como los demás
@@ -3680,6 +3750,14 @@ function CuadernoEditor({ userId }) {
     setListaDesde({ cursoId, fecha, vista: "evaluar", producto });
     setListaAbierta(true);
   }
+
+  // Cambia cuando cambia algo que mueve el número de hojas (no las marcas de
+  // qué imprimir, que sólo suman o restan lo ya contado, ni las notas del día).
+  const configSinMarcas = JSON.stringify(Object.fromEntries(Object.entries(config).filter(([k]) => !/^(con|anexo)[A-Z]/.test(k))));
+  const huellaHojas = useMemo(
+    () => [configSinMarcas, data, nee, metas, trabajos, proyectos, pdcs, planes, calendarMap, selectedGroups, periodosCuaderno, usarPDC, hayPDC],
+    [configSinMarcas, data, nee, metas, trabajos, proyectos, pdcs, planes, calendarMap, selectedGroups, periodosCuaderno, usarPDC, hayPDC],
+  );
 
   return (
     <div className="flex w-full flex-col gap-5 text-slate-900">
@@ -4918,7 +4996,7 @@ function CuadernoEditor({ userId }) {
                 </button>
               </p>
             ) : null}
-            <QueImprimir config={config} onCambiar={updateConfig} conPdc={Boolean(usarPDC && hayPDC)} />
+            <QueImprimir config={config} onCambiar={updateConfig} conPdc={Boolean(usarPDC && hayPDC)} contar={contarHojas} huella={huellaHojas} />
             <p className="mb-3 text-sm text-slate-700">
               {selectedGroups.length} curso(s) · {totalEstudiantes} estudiante(s) · {periodosCuaderno.map((period) => period.label).join(", ")}
             </p>
