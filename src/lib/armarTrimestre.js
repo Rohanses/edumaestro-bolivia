@@ -214,3 +214,24 @@ export function filaDelPdc({ userId, cursos, area, trimestre, num, temas, sugeri
     formato_salida: formatoPrevio?.id ? { ...formatoPrevio, objetivoHolistico } : null,
   }
 }
+
+// Como los dice el maestro (el catálogo dice «Baloncesto» y «Fútbol»).
+const NOMBRE_DEPORTE = { baloncesto: 'Básquet', futbol: 'Fútbol / futsal' }
+
+/** El nombre de un deporte para mostrar. */
+export const nombreDeporte = (id) => NOMBRE_DEPORTE[id] ?? FAMILIAS.find((f) => f.id === id)?.nombre ?? id
+
+/**
+ * Qué lleva un PDC del reparto, en palabras: «Voleibol (1.er mes)» o
+ * «Fútbol / futsal (2 semanas) + Ajedrez (2 semanas)».
+ * @param meses  cuántos meses de guías tiene cada deporte ({ voleibol: 2, … })
+ */
+export function describirPdc(partes = [], meses = {}) {
+  return partes
+    .map((x) =>
+      x.guias?.length < 4
+        ? `${nombreDeporte(x.deporte)} (2 semanas)`
+        : `${nombreDeporte(x.deporte)}${(meses[x.deporte] ?? 1) > 1 ? ` (${x.mes === 0 ? '1.er mes' : '2.º mes'})` : ''}`,
+    )
+    .join(' + ')
+}
