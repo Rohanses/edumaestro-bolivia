@@ -77,7 +77,9 @@ import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
 import ArmarTrimestre from "../components/ArmarTrimestre.jsx";
 import ArmadoEnCurso from "../components/ArmadoEnCurso.jsx";
-import { deportesDelGrado, describirPdc, filaDelPdc, mesesUsados, temasDelMes } from "../lib/armarTrimestre.js";
+import { PanelAdaptaciones, RevisarAdaptaciones } from "../components/AdaptacionesCuaderno.jsx";
+import { cursoDelPdcGuardado, propuestaParaPdc, unirAdaptaciones } from "../lib/adaptacionesEnCuaderno.js";
+import { deportesDelGrado, describirPdc, filaDelPdc, gradoDelDocumento, mesesUsados, temasDelMes } from "../lib/armarTrimestre.js";
 import { conNotasDeOtroPdc, etiquetaDeGrupo, gruposDeParalelos, unirPlanesDeParalelos } from "../lib/paralelos.js";
 import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
 import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
@@ -95,7 +97,7 @@ import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { crearFichasAutoevaluacionPdf } from "../lib/fichasAutoevaluacionPdf.js";
-import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad } from "../lib/neeCuaderno.js";
+import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad, necesidadesParaPdc, pdcCubre } from "../lib/neeCuaderno.js";
 import { ausenciaEn } from "../lib/ausenciasCuaderno.js";
 import { crearListaNeePdf } from "../lib/neePdf.js";
 import { crearInformeNeePdf } from "../lib/informeNeePdf.js";
@@ -1209,7 +1211,7 @@ export default function CuadernoPedagogico() {
 
 function CuadernoEditor({ userId }) {
   const { profile, identidad, refreshProfile } = useAuth();
-  const { pdcs, fetchPDCs, savePDC, loading: cargandoPdcs } = usePDC();
+  const { pdcs, fetchPDCs, savePDC, updatePDC, loading: cargandoPdcs } = usePDC();
   const { toast, confirmar } = useToast();
   const { abrirRecarga } = useRecarga();
   const ilimitado = esIlimitado(profile);
@@ -1726,6 +1728,52 @@ function CuadernoEditor({ userId }) {
     return unidades;
   }, [usarPDC, porTrimestres, config.area, config.paralelosJuntos, selectedGroups, periodosCuaderno, planesParaPasarLista, calendarMap, rangos, pdcsListos]);
 
+  // Las adaptaciones de los PDC, desde el cuaderno (09-10-2026: «que se
+  // gestione ahí mismo»): qué PDC del trimestre no cubren todavía a los
+  // estudiantes con necesidades de sus cursos (ver lib/adaptacionesEnCuaderno.js).
+  const [revisionAdapt, setRevisionAdapt] = useState(null);
+  const [preparandoAdapt, setPreparandoAdapt] = useState(false);
+  const cursosNee = useMemo(
+    () => selectedGroups.map((c) => ({ curso: c, nee: nee?.[c.id], ausencias: ausencias?.[c.id], unidad: null })),
+    [selectedGroups, nee, ausencias],
+  );
+  const conNee = useMemo(
+    () => selectedGroups.reduce((n, c) => n + (c.students ?? []).filter((st) => nee?.[c.id]?.[claveEstudiante(st, c)]?.tipo).length, 0),
+    [selectedGroups, nee],
+  );
+  const pendientesAdapt = useMemo(() => {
+    if (!usarPDC || !porTrimestres || !pdcsListos || !conNee) return [];
+    const propios = new Set((pdcs || []).map((x) => x.id));
+    // Cada PDC, con TODOS los cursos que lo usan: con los paralelos juntos, el
+    // de 6° A es también el de 6° B, y las necesidades de 6° B se perdían.
+    const usos = new Map();
+    for (const period of periodosCuaderno)
+      for (const group of selectedGroups)
+        for (const num of [1, 2, 3]) {
+          const pdc = planesParaPasarLista?.[group.id]?.[period.id]?.porNumero?.[num];
+          if (!pdc?.id || !propios.has(pdc.id) || pdcVacio(pdc, config.area)) continue;
+          const uso = usos.get(pdc.id) ?? { pdc: (pdcs || []).find((x) => x.id === pdc.id) ?? pdc, num, periodo: period.label, cursos: [] };
+          if (!uso.cursos.some((c) => c.id === group.id)) uso.cursos.push(group);
+          usos.set(pdc.id, uso);
+        }
+    const salida = [];
+    for (const [id, { pdc, num, periodo, cursos }] of usos) {
+      const necesidades = necesidadesParaPdc({
+        cursos: cursosNee.filter((x) => cursos.some((c) => c.id === x.curso.id)),
+        claveDe: claveEstudiante,
+        // Ya se sabe qué cursos lo usan: el grado sin paralelo los toma a todos.
+        pdc: { nivel: pdc.nivel, grado: cursoDelPdcGuardado(pdc).grado },
+        ventana: { desde: pdc.fecha_inicio, hasta: pdc.fecha_fin },
+      });
+      const faltan = necesidades.filter((n) => !pdcCubre(pdc, n)).length;
+      if (!faltan) continue;
+      // Compartido por paralelos que su nombre no dice: queda a nombre de todos.
+      const nombre = cursos.length > 1 ? gradoDelDocumento([...cursos].sort((a, b) => String(a.parallel).localeCompare(String(b.parallel)))) : null;
+      salida.push({ id, pdc, etiqueta: nombre ?? pdc.grado, num, periodo, cuantos: faltan, necesidades, gradoNuevo: nombre && nombre !== pdc.grado ? nombre : null });
+    }
+    return salida;
+  }, [usarPDC, porTrimestres, pdcsListos, conNee, pdcs, periodosCuaderno, selectedGroups, planesParaPasarLista, cursosNee, config.area]);
+
   const totalPasadas = selectedGroups.reduce(
     (suma, group) => suma + fechasPasadas(marcas, group.id, fechasPorCurso[group.id] ?? []).length,
     0,
@@ -1938,22 +1986,50 @@ function CuadernoEditor({ userId }) {
     if (abierto) track("cuaderno_rearmar_pdc", { num: pdc.num_pdc });
   }
 
-  // El PDC compartido del grado, abierto para «4° A, B y C»: en el editor las
-  // necesidades de los tres paralelos aparecen para agregarlas (05-10-2026).
-  async function completarParaTodos(pdc, grupo) {
-    if (!Array.isArray(pdc.pdc_areas)) {
-      window.open("/historial", "_blank", "noopener");
-      return;
+  // Abre la ventana con lo que el banco propone para cada PDC pendiente.
+  async function revisarAdaptaciones() {
+    if (!pendientesAdapt.length || preparandoAdapt) return;
+    setPreparandoAdapt(true);
+    try {
+      const { fetchAdaptaciones } = await import("../lib/catalogoQueries.js");
+      const banco = (await fetchAdaptaciones()) ?? [];
+      const items = pendientesAdapt
+        .map((x) => ({ ...x, propuesta: propuestaParaPdc({ pdc: x.pdc, necesidades: x.necesidades, banco, area: config.area }), estado: "pendiente" }))
+        .filter((x) => x.propuesta);
+      if (!items.length) {
+        toast("Tus PDC ya incluyen las adaptaciones de tus estudiantes.", "exito");
+        return;
+      }
+      track("adaptaciones_revisar", { pdc: items.length });
+      setRevisionAdapt({ fase: "revisar", items });
+    } catch (e) {
+      toast(`No se pudieron preparar las adaptaciones: ${e.message}`, "error");
+    } finally {
+      setPreparandoAdapt(false);
     }
-    const numero = String(pdc.grado ?? "").match(/\d+/)?.[0] ?? "";
-    const letras = grupo.cursos.map((c) => String(c.parallel ?? "").trim()).filter(Boolean);
-    const abierto = await abrirEditor(() =>
-      clonarPDCComoBorrador(pdc, { reemplazar: true, grado: `${numero}° ${textoParalelos(letras)}` }),
-    );
-    if (abierto) {
-      track("cuaderno_completar_adaptaciones", { paralelos: letras.length });
-      toast("Abrimos el PDC en otra pestaña, ya para todos los paralelos. En «Adaptaciones» toca «Agregarlas a este PDC» y descárgalo: no se cobra otra vez.", "info");
+  }
+
+  // Guarda lo revisado en cada PDC: lo actualiza en su lugar, sin cobrar.
+  async function guardarAdaptaciones(items) {
+    setRevisionAdapt({ fase: "guardando", items: items.map((x) => ({ ...x, estado: "pendiente" })) });
+    const marcar = (id, cambios) => setRevisionAdapt((r) => (r ? { ...r, items: r.items.map((x) => (x.id === id ? { ...x, ...cambios } : x)) } : r));
+    let hechos = 0;
+    for (const x of items) {
+      try {
+        const actual = (pdcs || []).find((y) => y.id === x.id) ?? x.pdc;
+        const guardado = await updatePDC(x.id, {
+          adaptaciones: unirAdaptaciones(actual.adaptaciones, x.propuesta),
+          ...(x.gradoNuevo ? { grado: x.gradoNuevo } : {}),
+        });
+        hechos += 1;
+        marcar(x.id, { estado: "listo", pdcGuardado: guardado });
+      } catch (e) {
+        marcar(x.id, { estado: "error", error: `No se pudo guardar: ${e.message}` });
+      }
     }
+    setRevisionAdapt((r) => (r ? { ...r, fase: "listo" } : r));
+    track("adaptaciones_guardadas", { pdc: hechos });
+    fetchPDCs?.({ userId });
   }
 
   /**
@@ -1994,6 +2070,9 @@ function CuadernoEditor({ userId }) {
       const grado = `${String(unidad.grado).match(/\d+/)?.[0]}°`;
       const trimestre = Number(unidad.period.id.match(/\d+/)?.[0]);
       const catalogo = await fetchContenidos({ nivel: "Primaria", area: config.area, grado, trimestre: [1, 2, 3] });
+      // El banco de adaptaciones: cada PDC sale con las de sus estudiantes.
+      const { fetchAdaptaciones } = await import("../lib/catalogoQueries.js");
+      const banco = conNee ? ((await fetchAdaptaciones().catch(() => [])) ?? []) : [];
       setArmado((a) => ({ ...a, buscando: false }));
       // El formato y la orientación que el maestro ya usa (el de su último PDC del área).
       const formatoPrevio = (pdcs || []).find((p) => p.formato_salida?.id && coincidenciaArea(p, config.area))?.formato_salida ?? null;
@@ -2023,9 +2102,14 @@ function CuadernoEditor({ userId }) {
           config,
           formatoPrevio,
         });
+        const necesidades = conNee
+          ? necesidadesParaPdc({ cursos: cursosNee, claveDe: claveEstudiante, pdc: cursoDelPdcGuardado(fila), ventana: { desde: fila.fecha_inicio, hasta: fila.fecha_fin } })
+          : [];
+        const propuesta = necesidades.length ? propuestaParaPdc({ pdc: { ...fila, adaptaciones: null }, necesidades, banco, area: config.area }) : null;
+        if (propuesta) fila.adaptaciones = unirAdaptaciones(null, propuesta);
         const guardado = await savePDC(fila);
         hechos += 1;
-        paso(p.num, { estado: "listo", pdc: guardado });
+        paso(p.num, { estado: "listo", pdc: guardado, adaptaciones: propuesta?.cuantos ?? 0 });
         // En su lugar del cuaderno.
         setEleccionesPDC((actual) => ({
           ...actual,
@@ -4473,6 +4557,8 @@ function CuadernoEditor({ userId }) {
                       hayProyecto={(u) => Object.values(proyectos ?? {}).some((pr) => u.cursos.some((c) => pr?.cursoIds?.includes(c.id)))}
                     />
 
+                    <PanelAdaptaciones pendientes={pendientesAdapt} conNee={conNee} onRevisar={revisarAdaptaciones} ocupado={preparandoAdapt} />
+
                     <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
                       <p className="font-semibold">Cómo se califica en el cuaderno</p>
                       <p className="mt-1">{EXPLICACION_CALIFICACION}</p>
@@ -4522,10 +4608,10 @@ function CuadernoEditor({ userId }) {
                                     <strong className="text-amber-800">
                                       Opcional · {periodosCuaderno.find((p) => p.id === x.periodoId)?.label} · PDC {x.num}:
                                     </strong>{" "}
-                                    el de {primero.label} no menciona la adaptación de {x.faltan.map((f) => `${f.curso}: ${f.necesidad} (${f.cuantos})`).join(" · ")}. Si quieres que tu PDC la incluya, se abre en otra pestaña para agregarla y volver a descargarlo, sin gastar créditos.
+                                    el de {primero.label} no menciona la adaptación de {x.faltan.map((f) => `${f.curso}: ${f.necesidad} (${f.cuantos})`).join(" · ")}. Se agrega aquí mismo, sin gastar créditos.
                                   </p>
-                                  <button type="button" onClick={() => completarParaTodos(x.pdc, grupo)} className="mt-1.5 rounded-md border border-amber-400 bg-card px-2.5 py-1 font-semibold text-amber-800 hover:bg-amber-100">
-                                    Agregar la adaptación al PDC {x.num} (sin costo)
+                                  <button type="button" onClick={revisarAdaptaciones} className="mt-1.5 rounded-md border border-amber-400 bg-card px-2.5 py-1 font-semibold text-amber-800 hover:bg-amber-100">
+                                    Revisar y agregar las adaptaciones aquí (sin costo)
                                   </button>
                                 </div>
                               ))
@@ -5099,6 +5185,14 @@ function CuadernoEditor({ userId }) {
           onFichasAutoevaluacion={descargarFichasAutoevaluacion}
         />
       ) : null}
+      <RevisarAdaptaciones
+        key={revisionAdapt ? "abierta" : "cerrada"}
+        revision={revisionAdapt}
+        onCerrar={() => setRevisionAdapt(null)}
+        onGuardar={guardarAdaptaciones}
+        onWord={descargarPdc}
+        descargando={descargandoPdc}
+      />
       <ArmadoEnCurso
         armado={armado}
         onCerrar={() => setArmado(null)}
