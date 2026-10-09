@@ -77,6 +77,7 @@ import Icono from '../components/ui/Icono.jsx'
 import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import { track } from '../lib/analytics.js'
+import { esErrorDeVersion } from '../lib/recargaPorVersion.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
@@ -1065,6 +1066,19 @@ export default function NuevoPDC() {
       await generarYDescargarDocx(aFormatoPDC())
     } catch (e) {
       setVistaPreviaAbierta(false)
+      // La página es de una versión que ya no está en el servidor (se publicó
+      // otra mientras el maestro armaba): el PDC YA quedó guardado y pagado, y
+      // reintentar aquí fallaba siempre. 7 descargas así el 07-10-2026. Se
+      // actualiza la app y se baja desde «Mis PDC», que no vuelve a cobrar.
+      if (esErrorDeVersion(e)) {
+        track('docx_version_vieja', { nivel: datos.nivel })
+        toast(
+          'Tu PDC quedó guardado y no se cobra de nuevo. Hay una versión nueva de la app: la actualizamos y lo descargas desde «Mis PDC».',
+          'info',
+        )
+        setTimeout(() => window.location.assign('/historial'), 3500)
+        return
+      }
       setError(`No se pudo generar el documento: ${e.message}`)
       toast(
         'No se pudo generar el documento. Tu plan quedó guardado; vuelve a intentarlo.',

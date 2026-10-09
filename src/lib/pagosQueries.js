@@ -69,10 +69,15 @@ export async function fetchPaquetes(cfg) {
  */
 export async function fetchMiComprobante() {
   await authReady
+  // El propio, siempre: a un admin la RLS le deja leer los de todos
+  // (`admin_lee_comprobantes`) y veía el último de cualquier maestro (09-10-2026).
+  const uid = (await supabase.auth.getSession()).data.session?.user?.id
+  if (!uid) return null
   const consulta = (columnas) =>
     supabase
       .from('comprobantes_pago')
       .select(columnas)
+      .eq('user_id', uid)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle()
