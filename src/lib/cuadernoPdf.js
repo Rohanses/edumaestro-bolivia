@@ -967,23 +967,33 @@ export function crearRegistroAutoevaluacionPdf({ config, curso, cursos, periodo,
 /**
  * Arma el cuaderno completo y devuelve el documento (quien llama lo guarda).
  * opciones = { hoja: 'carta'|'oficio'|'a4', filiacion, avance, clases, centralizador, horario }
+ * conteo: si llega un objeto, suma ahí las páginas de cada parte con las claves
+ * de lib/queImprimir.js (conRegistro, conClases…), para avisar cuántas hojas
+ * saldrán antes de descargar.
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, trabajos = {}, proyectos = {}, opciones = {} }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, trabajos = {}, proyectos = {}, opciones = {}, conteo = null }) {
   const marcaDe = marcaAdaptada(nee, claveEstudiante)
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'landscape', unit: 'mm', format: hoja.format })
+  // Lo que agrega cada parte = páginas después − páginas antes.
+  let marca = 0
+  const desde = () => { marca = doc.getNumberOfPages() }
+  const contar = (clave) => { if (conteo) conteo[clave] = (conteo[clave] ?? 0) + doc.getNumberOfPages() - marca }
   const grupos = [...selectedGroups].sort(
     (a, b) => RANGO_NIVEL(a.level) - RANGO_NIVEL(b.level) || Number(a.grade) - Number(b.grade) || String(a.parallel).localeCompare(String(b.parallel)),
   )
   // Todo se puede quitar (08-10-2026), también la portada y el registro.
   const conPortada = opciones.portada !== false
-  if (conPortada) portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones })
+  // La portada usa la hoja con la que jsPDF empieza.
+  if (conPortada) { portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones }); contar('conPortada') }
   if (opciones.horario !== false) {
+    desde()
     doc.addPage(hoja.format, 'landscape')
     // Sin horas escritas no hay hoja: se descarta la página en blanco.
     if (!paginaHorario(doc, { config, grupos, diasPorCurso, horasPorCurso, cargaOficial })) {
       doc.deletePage(doc.getNumberOfPages())
     }
+    contar('conHorario')
   }
 
   for (const curso of grupos) {
@@ -991,13 +1001,16 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
     // La nota de cada trimestre, para el centralizador.
     const notaDe = {}
     if (opciones.filiacion) {
+      desde()
       doc.addPage(hoja.format, 'landscape')
       paginaFiliacion(doc, { curso, config })
+      contar('conFiliacion')
     }
     for (const periodo of periods) {
       const fechas = calendarMap[curso.id]?.[periodo.id] ?? []
       const plan = planes?.[curso.id]?.[periodo.id] ?? null
       const conRegistro = opciones.registro !== false
+      desde()
       if (conRegistro) doc.addPage(hoja.format, 'landscape')
       const marcasCurso = marcas?.[curso.id] ?? null
       const notasCurso = notas?.[curso.id] ?? null
@@ -1020,11 +1033,13 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
         if (conRegistro) {
           paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
           if (fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+          contar('conRegistro')
         }
       } else {
         if (conRegistro) {
           const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, clases, config, marcasCurso, casillasDe, marcaDe })
           if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+          contar('conRegistro')
         }
         // La nota del trimestre se calcula igual: el centralizador la usa aunque
         // el registro no se imprima.
@@ -1038,6 +1053,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       // La autoevaluación del trimestre, dentro del cuaderno (RM 0001/2026,
       // Art. 6): llena si se cargó, en blanco para llenar a mano si no.
       if (opciones.autoevaluacion !== false && !cualitativo) {
+        desde()
         doc.addPage(hoja.format, 'landscape')
         paginaAutoevaluacion(doc, {
           curso,
@@ -1045,22 +1061,29 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
           config,
           notaDe: (s) => valorDeCasilla(delPapel?.[claveEstudiante(s, curso)]?.auto, 'auto'),
         })
+        contar('conAutoevaluacion')
       }
       if (opciones.avance && plan) {
+        desde()
         doc.addPage(hoja.format, 'landscape')
         paginaAvance(doc, { curso, periodo, plan, config })
+        contar('conAvance')
       }
       // Una hoja por clase: el plan del día y la lista para marcar en la cancha.
       if (opciones.clases && plan && fechas.length) {
+        desde()
         for (const clase of clases) {
           doc.addPage(hoja.format, 'landscape')
           paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso, marcaDe })
         }
+        contar('conClases')
       }
     }
     if (opciones.centralizador && periods.length > 1 && !cualitativo) {
+      desde()
       doc.addPage(hoja.format, 'landscape')
       paginaCentralizador(doc, { curso, periods, config, notaDe, marcaDe })
+      contar('conCentralizador')
     }
   }
 

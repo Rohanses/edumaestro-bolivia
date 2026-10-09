@@ -96,6 +96,25 @@ describe.each([
     expect(final).toBeTruthy()
     docs.push(crearEvaluacionFinalPdf({ curso, final }))
 
+    // El conteo por parte de «¿Qué quieres imprimir?» suma las páginas reales,
+    // con y sin portada (sin ella se borra la hoja con la que jsPDF empieza).
+    for (const portada of [true, false]) {
+      const conteo = {}
+      const doc = crearCuadernoPdf({
+        config: { gestion: '2026', area },
+        selectedGroups: [curso],
+        calendarMap: { c: { t3: fechas } },
+        periods: [{ id: 't3', label: 'Tercer trimestre' }],
+        planes: { c: { t3: plan } },
+        diasPorCurso: { c: dias },
+        opciones: { hoja: 'carta', portada, filiacion: true, avance: true, clases: true },
+        conteo,
+      })
+      expect(conteo.conClases).toBe(clases.length)
+      expect(conteo.conPortada ?? 0).toBe(portada ? 1 : 0)
+      expect(Object.values(conteo).reduce((t, n) => t + n, 0)).toBe(doc.getNumberOfPages())
+    }
+
     for (const d of docs) expect(d.output().match(RARO)?.[0] ?? null).toBeNull()
     const unido = await unirPdfs(docs)
     expect(unido.byteLength).toBeGreaterThan(0)
