@@ -15,6 +15,7 @@ import {
   subtiposDe,
 } from '../lib/adaptacionesBanco.js'
 import { adaptacionesDelCuaderno, nombreNecesidad, pdcCubre } from '../lib/neeCuaderno.js'
+import { estudianteVacio } from '../lib/adaptacionesEnCuaderno.js'
 
 /**
  * Las adaptaciones curriculares del PDC (ver el componente, más abajo).
@@ -81,20 +82,8 @@ export const adaptacionesVacias = () => ({ general: '', significativas: [] })
 // 2026 (§8): sin ellos una adaptación no se puede aplicar ni comprobar. Van
 // después de los campos de siempre para que un PDC guardado antes siga
 // abriéndose igual: los que falten quedan vacíos.
-const estudianteVacio = () => ({
-  contenido: '',
-  tipo: '',
-  // Visual, auditiva… o dislexia, discalculia…: sin él las barreras de todos los
-  // subtipos se mezclaban (braille y lengua de señas para el mismo estudiante).
-  subtipo: '',
-  tipoOtro: '',
-  adaptacion: '',
-  criterio: '',
-  barrera: '',
-  momento: '',
-  responsable: '',
-  indicador: '',
-})
+// La fila vacía vive en lib/adaptacionesEnCuaderno.js: el cuaderno arma las
+// mismas filas sin pasar por este editor (09-10-2026).
 
 const TEXTAREA_CLS =
   'w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-slate-800 ' +

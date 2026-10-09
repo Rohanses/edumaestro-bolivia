@@ -93,6 +93,11 @@ export default function ArmadoEnCurso({ armado, onCerrar, onWord, descargando, o
                   ))}
                 </ol>
               ) : null}
+              {p.estado === 'listo' && p.adaptaciones ? (
+                <p className="mt-1 text-xs text-success">
+                  Incluye las adaptaciones de {p.adaptaciones} {p.adaptaciones === 1 ? 'estudiante' : 'estudiantes'} con necesidades.
+                </p>
+              ) : null}
               {p.error ? <p className="mt-1 text-xs text-danger">{p.error}</p> : null}
             </li>
           ))}
