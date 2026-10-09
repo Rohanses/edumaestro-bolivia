@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { guardarPDCs, leerPDCs } from '../lib/respaldoLocal.js'
+import { soloPropios } from '../lib/pdcsPropios.js'
 
 export function usePDC() {
   const [pdcs, setPdcs] = useState([])
@@ -18,7 +19,18 @@ export function usePDC() {
   const fetchPDCs = useCallback(async ({ limit, userId } = {}) => {
     setLoading(true)
     setError(null)
+    // Siempre sólo los del maestro: a un admin la base le deja leer los de
+    // todos (ver lib/pdcsPropios.js).
+    let uid = userId
+    if (!uid) {
+      try {
+        uid = (await supabase.auth.getSession()).data.session?.user?.id
+      } catch {
+        uid = undefined
+      }
+    }
     let query = supabase.from('pdcs').select('*').order('created_at', { ascending: false })
+    if (uid) query = query.eq('user_id', uid)
     if (limit) query = query.limit(limit)
 
     let data = null
@@ -30,17 +42,19 @@ export function usePDC() {
     }
 
     if (!err && data) {
-      setPdcs(data)
+      const propios = soloPropios(data, uid)
+      setPdcs(propios)
       // `reemplazar` sólo con la lista completa: con `limit` se barrería el
       // resto del historial del respaldo.
-      guardarPDCs(userId, data, { reemplazar: !limit }).catch(() => {})
+      guardarPDCs(uid, propios, { reemplazar: !limit }).catch(() => {})
       setLoading(false)
-      return data
+      return propios
     }
 
     // No llegó. Antes esto dejaba la pantalla vacía con un error; ahora se
     // muestra lo guardado y la vista avisa de que es el respaldo.
-    const guardados = await leerPDCs(userId).catch(() => [])
+    // El respaldo de antes del arreglo podía tener PDC de otros docentes.
+    const guardados = soloPropios(await leerPDCs(uid).catch(() => []), uid)
     if (guardados.length > 0) setPdcs(guardados)
     else setError(err)
     setLoading(false)
