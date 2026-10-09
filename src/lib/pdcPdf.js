@@ -4,6 +4,7 @@ import autoTable from 'jspdf-autotable'
 import { FORMATOS_PDC } from '../constants/formatosPDC.js'
 import { OBJETIVOS_HOLISTICOS, encabezadoDeNivel } from '../constants/sep.js'
 import { lineasConVineta } from './pdcFormato.js'
+import { estudiantesConAdaptacion, etiquetaFila, nombreNecesidad } from './adaptacionesTemas.js'
 
 /**
  * El PDC en PDF, para que vaya DENTRO del cuaderno (pedido del usuario,
@@ -28,11 +29,14 @@ export const puedeIrEnPdf = (d) =>
 
 const texto = (t) => lineasConVineta(t).join('\n')
 
-function textoCriterios(c) {
-  const bloque = (titulo, items) =>
-    `${titulo}:\n${(items || []).map((x, i) => `${i + 1}. ${x}`).join('\n')}`
-  return [bloque('SER', c?.ser), bloque('SABER', c?.saber), bloque('HACER', c?.hacer)].join('\n\n')
+/** «2026-09-07» → «07/09/2026»; lo que no es una fecha ISO se deja tal cual. */
+const fecha = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''))
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso ?? '')
 }
+
+const bloqueCriterios = (titulo, items) =>
+  `${titulo}:\n${(items || []).map((x, i) => `${i + 1}. ${x}`).join('\n')}`
 
 /**
  * @param d  los datos del PDC (`pdcGuardadoAFormato`)
@@ -99,7 +103,7 @@ export function crearPdcPdf(d, doc = null) {
   for (let i = 0; i < pares.length; i += 2) filas.push([...pares[i], ...(pares[i + 1] ?? ['', ''])])
   filas.push([
     'Período',
-    { content: `Del: ${d.fecha_inicio || '___________'}   Al: ${d.fecha_fin || '___________'}`, colSpan: 3 },
+    { content: `Del: ${fecha(d.fecha_inicio) || '___________'}   Al: ${fecha(d.fecha_fin) || '___________'}`, colSpan: 3 },
   ])
   const etiqueta = { fontStyle: 'bold', fillColor: GRIS_CLARO }
   tabla({
@@ -131,20 +135,28 @@ export function crearPdcPdf(d, doc = null) {
       subtitulo('Objetivo holístico')
       parrafo(holisticoDe(a))
     }
+    // SIN celdas combinadas (09-10-2026): el objetivo y los criterios iban en
+    // celdas de 4 filas, que jsPDF no puede partir entre páginas; si no cabían
+    // bajo los datos referenciales, la tabla entera saltaba a la hoja siguiente
+    // y dejaba casi una página en blanco. Ahora el objetivo va en la primera
+    // fila y los criterios repartidos (Ser, Saber, Hacer), sin las líneas que
+    // separan esas filas: se lee como una sola celda y cada fila se puede partir.
+    const criterios = [bloqueCriterios('SER', a.criterios?.ser), bloqueCriterios('SABER', a.criterios?.saber), bloqueCriterios('HACER', a.criterios?.hacer), '']
     const cuerpo = []
     for (let k = 0; k < 4; k++) {
       const s = a.semanas?.[k] || {}
       const fila = []
-      if (k === 0) fila.push({ content: texto(a.objetivoAprendizaje), rowSpan: 4 })
+      fila.push({ content: k === 0 ? texto(a.objetivoAprendizaje) : '' })
       fila.push({ content: `Semana ${k + 1}\n${texto(s.contenido)}` })
       fila.push(texto(s.momentos))
       fila.push(texto(s.recursos))
-      if (conPerfiles) {
-        if (k === 0) fila.push({ content: texto(a.perfilSalida ?? d.perfilSalida), rowSpan: 4 })
-      } else fila.push({ content: String(s.periodos || ''), styles: { halign: 'center', valign: 'middle' } })
-      fila.push(k === 0 ? textoCriterios(a.criterios) : '')
+      if (conPerfiles) fila.push({ content: k === 0 ? texto(a.perfilSalida ?? d.perfilSalida) : '' })
+      else fila.push({ content: String(s.periodos || ''), styles: { halign: 'center', valign: 'middle' } })
+      fila.push({ content: criterios[k] })
       cuerpo.push(fila)
     }
+    const colCriterios = columnas.length - 1
+    const colPerfil = conPerfiles ? columnas.length - 2 : -1
     if (i === 0)
       cuerpo.push([
         {
@@ -158,7 +170,44 @@ export function crearPdcPdf(d, doc = null) {
       body: cuerpo,
       styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 1, textColor: NEGRO, lineColor: [0, 0, 0], lineWidth: 0.15, valign: 'top' },
       columnStyles: Object.fromEntries(anchos.map((w, k) => [k, { cellWidth: w }])),
+      // Las columnas «de una sola celda» (objetivo, perfil, criterios): sin la
+      // línea entre sus filas.
+      didParseCell: (h) => {
+        if (h.section !== 'body' || h.row.index > 3) return
+        const col = h.column.index
+        if (col !== 0 && col !== colCriterios && col !== colPerfil) return
+        h.cell.styles.lineWidth = { top: h.row.index === 0 ? 0.15 : 0, bottom: h.row.index === 3 ? 0.15 : 0, left: 0.15, right: 0.15 }
+      },
     })
   })
+
+  // Las adaptaciones por necesidad, como en el Word (09-10-2026: «al final
+  // debería llevar las adaptaciones curriculares de cada PDC»): el PDF sólo
+  // traía la nota general y las significativas —las que se agregan desde el
+  // cuaderno— no salían.
+  const significativas = estudiantesConAdaptacion(d.adaptaciones?.significativas)
+  // Una fila sin temas marcados avanza los mismos del curso: se escriben, no se
+  // deja la columna en blanco.
+  const temasDelPdc = [...new Set(areas.flatMap((a) => (a.semanas ?? []).map((s) => String(s?.contenido ?? '').split('\n')[0].trim())).filter(Boolean))].join('\n')
+  if (significativas.length) {
+    const linea = (...partes) => partes.filter((t) => String(t ?? '').trim()).join('\n')
+    tabla({
+      head: [
+        [{ content: 'ADAPTACIONES CURRICULARES SIGNIFICATIVAS', colSpan: 4, styles: { fillColor: [31, 78, 121], textColor: [255, 255, 255] } }],
+        ['Contenido', 'Discapacidad / talento extraordinario / TDAH / TEA y otros', 'Adaptación', 'Criterio de evaluación'],
+      ],
+      body: significativas.map((e, i) => [
+        texto(e.contenido) || temasDelPdc,
+        linea(`${etiquetaFila(e, i)}:`, nombreNecesidad(e), e.barrera && `Barrera: ${e.barrera}`),
+        linea(
+          texto(e.adaptacion),
+          [e.momento && `Momento: ${e.momento}`, e.responsable && `Responsable: ${e.responsable}`].filter(Boolean).join(' · '),
+        ),
+        linea(texto(e.criterio), e.indicador && `Indicador: ${e.indicador}`),
+      ]),
+      styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 1, textColor: NEGRO, lineColor: [0, 0, 0], lineWidth: 0.15, valign: 'top' },
+      columnStyles: { 0: { cellWidth: util * 0.21 }, 1: { cellWidth: util * 0.23 }, 2: { cellWidth: util * 0.33 }, 3: { cellWidth: util * 0.23 } },
+    })
+  }
   return pdf
 }

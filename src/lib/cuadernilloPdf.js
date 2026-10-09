@@ -674,7 +674,8 @@ function horario(molde) {
  *              del PDC para esa fecha (ver CuadernoPedagogico)
  * @param ausentes los que tienen permiso ese día (hacen la tarea a distancia)
  */
-function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], conComplemento }) {
+function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], conComplemento, escala = 1 }) {
+  const e = escala
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const util = ancho - 2 * M
@@ -712,7 +713,7 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
 
   // El reparto de los 80 minutos, con el momento del PDC al que corresponde
   // cada parte. Letra grande: la guía se lee de pie, en la cancha.
-  doc.setFontSize(10)
+  doc.setFontSize(10 * e)
   const tramos = horario(guia.molde)
   for (const tramo of tramos) {
     const momento = momentoDelTramo(tramo)
@@ -723,28 +724,33 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
     doc.text(tramo.parte, M + 16, y)
     doc.setTextColor(...GRIS)
     doc.text(`${momento ? `${momento} · ` : ''}${tramo.donde}`, M + util, y, { align: 'right' })
-    y += 5.4
+    y += 5.4 * e
   }
-  y += 3
+  y += 3 * e
 
   const seccion = (rotulo, cuerpo, { vinetas = false } = {}) => {
     const lineas = (Array.isArray(cuerpo) ? cuerpo : [cuerpo]).filter((l) => txt(l))
     if (!lineas.length) return
-    asegurar(14)
+    asegurar(14 * e)
     doc.setFont('helvetica', 'bold')
-    doc.setFontSize(11.5)
+    doc.setFontSize(11.5 * e)
     doc.setTextColor(...NEGRO)
     doc.text(rotulo, M, y)
-    y += 5.6
+    y += 5.6 * e
     doc.setFont('helvetica', 'normal')
-    doc.setFontSize(10.5)
+    doc.setFontSize(10.5 * e)
     for (const linea of lineas) {
       const partes = doc.splitTextToSize(`${vinetas ? '•  ' : ''}${linea}`, util - 4)
-      asegurar(partes.length * 5 + 1)
-      doc.text(partes, M + 3, y)
-      y += partes.length * 5 + 1
+      asegurar(partes.length * 5 * e + 1)
+      // Tras un salto de hoja la cabecera deja su letra gris y chica: la línea
+      // que seguía salía así (09-10-2026).
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(10.5 * e)
+      doc.setTextColor(...NEGRO)
+      doc.text(partes, M + 3, y, { lineHeightFactor: 1.15 })
+      y += partes.length * 5 * e + 1
     }
-    y += 3.5
+    y += 3.5 * e
   }
 
   const cancha = enCanchaDe(guia, curso?.students?.length)
@@ -931,6 +937,9 @@ export async function crearCuadernilloPdf({
 }
 
 /** La guía del maestro: una página por clase del mes. */
+// Lo más chica que se imprime la letra de la guía para que entre en una hoja.
+const ESCALA_COMPACTA = 0.86
+
 export async function crearGuiaMaestroPdf({
   config = {},
   curso,
@@ -950,12 +959,18 @@ export async function crearGuiaMaestroPdf({
       guia,
       pie: '',
     })
+  // Cuántas hojas ocupa una clase con esa escala de letra (en una hoja de prueba).
+  const hojas = (args, escala) => {
+    const prueba = new jsPDF({ compress: false, orientation: 'portrait', unit: 'mm', format: 'letter' })
+    paginaGuia(prueba, { ...args, escala })
+    return prueba.getNumberOfPages()
+  }
   conGuia(clases, guias).forEach(({ clase, guia }, i) => {
     if (i > 0) doc.addPage('letter', 'portrait')
     // Una guía para los paralelos del grado (05-10-2026): con su nombre y sin
     // la fecha, que cambia de un paralelo a otro. El material va por clase:
     // se cuenta con el primer paralelo (cada uno tiene la suya).
-    paginaGuia(doc, {
+    const args = {
       clase: etiqueta ? { ...clase, fecha: '' } : clase,
       guia,
       curso: etiqueta ? { ...curso, label: etiqueta } : curso,
@@ -963,7 +978,13 @@ export async function crearGuiaMaestroPdf({
       nee: neeDe(clase),
       ausentes: ausentesDe(clase),
       conComplemento: entra(clase, guia),
-    })
+    }
+    // Si se pasa de hoja por unas líneas («Si llueve o no hay cancha» sola en
+    // una hoja: 09-10-2026), un poco más compacta ahorra esa hoja. Sólo si la
+    // ahorra: la guía se lee de pie en la cancha, no se achica de más.
+    const normal = hojas(args, 1)
+    const escala = normal > 1 && hojas(args, ESCALA_COMPACTA) < normal ? ESCALA_COMPACTA : 1
+    paginaGuia(doc, { ...args, escala })
   })
   return doc
 }

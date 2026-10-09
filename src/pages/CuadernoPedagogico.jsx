@@ -2816,6 +2816,13 @@ function CuadernoEditor({ userId }) {
           if (quiero("anexoPdc") && pdc?.id && !pdcsPuestos.has(pdc.id)) {
             pdcsPuestos.add(pdc.id);
             const datos = await pdcGuardadoAFormato(pdc);
+            // Sin fechas guardadas, las de sus clases en el calendario del
+            // cuaderno: el PDF decía «Del: ____ Al: ____» (09-10-2026).
+            if (!datos.fecha_inicio || !datos.fecha_fin) {
+              const fechasDelPdc = (plan.avance ?? []).filter((t) => t.num === num);
+              datos.fecha_inicio ||= fechasDelPdc.find((t) => t.desde)?.desde ?? "";
+              datos.fecha_fin ||= [...fechasDelPdc].reverse().find((t) => t.hasta)?.hasta ?? "";
+            }
             if (puedeIrEnPdf(datos)) docs.push(crearPdcPdf(datos));
           }
           const mes = meses.find((m) => m.num === num);

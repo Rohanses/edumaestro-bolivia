@@ -152,11 +152,19 @@ function bandaTitulo(doc, titulo, subtitulo = '') {
   doc.text(titulo, ancho / 2, M + 5.6, { align: 'center', charSpace: 0.6 })
   if (subtitulo) {
     doc.setFont('helvetica', 'normal')
-    doc.setFontSize(6.5)
     doc.setTextColor(...COLOR.suave)
-    doc.text(subtitulo, ancho / 2, M + 11, { align: 'center' })
+    // La leyenda del registro no entraba en una línea y salía cortada por los
+    // dos lados (09-10-2026): se achica hasta 5,4 pt y, si aun así no entra,
+    // va en dos líneas.
+    const disponible = ancho - 2 * M
+    let tam = 6.5
+    doc.setFontSize(tam)
+    while (tam > 5.4 && doc.getTextWidth(subtitulo) > disponible) doc.setFontSize((tam -= 0.2))
+    const lineas = doc.getTextWidth(subtitulo) > disponible ? doc.splitTextToSize(subtitulo, disponible) : [subtitulo]
+    doc.text(lineas, ancho / 2, M + 11, { align: 'center', lineHeightFactor: 1.1 })
+    return M + 13 + (lineas.length - 1) * tam * 0.3528 * 1.1
   }
-  return M + (subtitulo ? 13 : 10)
+  return M + 10
 }
 
 /** Texto vertical dentro de una celda, en hasta dos renglones, recortado si no entra. */
@@ -524,7 +532,7 @@ function paginaFiliacion(doc, { curso, config }) {
  * clase; después vacía los datos en la app o la archiva. Las tres casillas son
  * Hacer, Saber y Ser: la nota deja de salir sólo de los ejercicios.
  */
-function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso }) {
+function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso, marcaDe = () => '' }) {
   const alto = doc.internal.pageSize.getHeight()
   const ancho = doc.internal.pageSize.getWidth()
   const y0 = bandaTitulo(
@@ -620,7 +628,8 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
       const clave = claveEstudiante(s, curso)
       const suyas = notasCurso?.[clase.fecha]?.[clave] ?? {}
       const marca = marcasCurso?.[clase.fecha]?.[clave]
-      return [i + 1, s.name, esMarca(marca) ? marca : '', ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
+      // La * de la adaptación también aquí, donde se califica (09-10-2026).
+      return [i + 1, s.name + marcaDe(s, curso), esMarca(marca) ? marca : '', ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
     }),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
@@ -638,6 +647,7 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
         bandaTitulo(doc, `CLASE ${clase.numero} · ${ddmm(clase.fecha)} (continuación)`, `${config.area || ''} · ${curso.label}`)
     },
   })
+  if (curso.students.some((s) => marcaDe(s, curso))) notaAlPie(doc, LEYENDA_ADAPTADA)
 }
 
 /**
@@ -1044,7 +1054,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       if (opciones.clases && plan && fechas.length) {
         for (const clase of clases) {
           doc.addPage(hoja.format, 'landscape')
-          paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso })
+          paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso, marcaDe })
         }
       }
     }
