@@ -2808,10 +2808,12 @@ function CuadernoEditor({ userId }) {
         import("./Dashboard.jsx"),
       ]);
     const docs = [];
-    // alPoner: quien cuenta las hojas sabe de qué parte es cada documento.
+    // alPoner: quien cuenta las hojas sabe de qué parte es cada documento. Al
+    // contar no se guardan: el cuadernillo con sus QR son cientos de páginas y,
+    // juntas en memoria, pesan en un celular.
     const poner = async (clave, doc) => {
-      docs.push(doc);
-      await alPoner?.(clave, doc);
+      if (alPoner) await alPoner(clave, doc);
+      else docs.push(doc);
     };
     const pdcsPuestos = new Set();
     for (const periodo of periodosCuaderno) {
