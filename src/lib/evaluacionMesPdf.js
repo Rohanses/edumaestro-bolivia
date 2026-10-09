@@ -190,8 +190,12 @@ export function crearEvaluacionMesPdf({
   })
 
   // ── 2. Clase por clase ──
-  for (const c of plan) {
-    nuevaHoja()
+  // Una hoja nueva para la primera; las demás siguen debajo mientras quepan
+  // (09-10-2026): una clase con 3 renglones ocupaba una hoja entera, y el
+  // título ya salta de hoja solo cuando no queda lugar.
+  for (const [k, c] of plan.entries()) {
+    if (k === 0) nuevaHoja()
+    else y += 4
     const tema = c.guia?.titulo ?? ''
     titulo(
       c.esEvaluacion
@@ -241,6 +245,8 @@ export function crearEvaluacionMesPdf({
           body: p.items.map((t, i) => [`${i + 1}. ${t}`, esClave ? '' : 'Sí / No']),
           columnStyles: { 1: { cellWidth: 20, halign: 'center' } },
           styles: { fontSize: 8.3, cellPadding: 1.1, textColor: NEGRO, lineWidth: 0.1 },
+          // Unas pocas líneas: no se parten (dejaban 2 renglones solos en otra hoja).
+          pageBreak: 'avoid',
         })
       } else y += 1
     }
@@ -332,7 +338,7 @@ export function crearEvaluacionMesPdf({
  *
  * @param final la de `evaluacionFinal` (guiasClase/evidencias.js)
  */
-export function crearEvaluacionFinalPdf({ config = {}, curso, etiqueta = '', final, notaDe = () => '' }) {
+export function crearEvaluacionFinalPdf({ curso, etiqueta = '', final, notaDe = () => '' }) {
   const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
   const ancho = doc.internal.pageSize.getWidth()
   const util = ancho - 2 * M
@@ -380,18 +386,32 @@ export function crearEvaluacionFinalPdf({ config = {}, curso, etiqueta = '', fin
   })
   y = doc.lastAutoTable.finalY + 4
   linea(
-    `Suma a la nota (Saber, en su propia casilla del registro) y arma la lista de nivelación de quien no llegue a 51 (Reglamento de Evaluación, Art. 61; RM 0001/2026, Art. 50). ${config.area ?? ''}`,
+    `Suma a la nota (Saber, en su propia casilla del registro) y arma la lista de nivelación de quien no llegue a 51 (Reglamento de Evaluación, Art. 61; RM 0001/2026, Art. 50).`,
     { tam: 8.5, color: GRIS },
   )
 
-  // Planilla
+  // Planilla: la lista entera en una hoja (09-10-2026: con 38 estudiantes los
+  // últimos 5 pasaban solos a otra). Las filas se ajustan al espacio que
+  // queda; si ni así entran, la planilla empieza en hoja nueva.
+  const altoHoja = doc.internal.pageSize.getHeight()
+  const n = (curso?.students ?? []).length + 1
+  let inicio = y + 2
+  let altoFila = Math.min(5.5, (altoHoja - M - inicio - 1) / n)
+  if (altoFila < 4) {
+    doc.addPage('letter', 'portrait')
+    inicio = M
+    altoFila = Math.min(5.5, (altoHoja - 2 * M - 1) / n)
+  }
+  const apretada = altoFila < 5
   autoTable(doc, {
-    startY: y + 2,
-    margin: { left: M, right: M },
+    startY: inicio,
+    // El margen de abajo, explícito: con el de la librería (más grande) el
+    // cálculo de arriba no coincidía y salía una hoja sólo con el encabezado.
+    margin: { left: M, right: M, bottom: M },
     theme: 'grid',
     head: [['N°', 'APELLIDOS Y NOMBRES', `ACIERTOS (de ${preguntas.length})`]],
     body: (curso?.students ?? []).map((s, i) => [i + 1, s.name, notaDe(s) ?? '']),
-    styles: { fontSize: 8, cellPadding: 1, textColor: NEGRO, lineWidth: 0.1, minCellHeight: 5.5 },
+    styles: { fontSize: apretada ? 7.2 : 8, cellPadding: apretada ? 0.6 : 1, textColor: NEGRO, lineWidth: 0.1, minCellHeight: altoFila },
     headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold' },
     columnStyles: { 0: { cellWidth: 9, halign: 'center' }, 2: { cellWidth: 34, halign: 'center' } },
   })
