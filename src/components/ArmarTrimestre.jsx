@@ -1,21 +1,25 @@
 import { useState } from 'react'
-import { DEPORTES_SUGERIDOS, MAX_DEPORTES, deportesDelGrado, repartirMeses } from '../lib/armarTrimestre.js'
-
-// Como los dice el maestro (el catálogo dice «Baloncesto» y «Fútbol»).
-const NOMBRE = { baloncesto: 'Básquet', futbol: 'Fútbol / futsal' }
-const ordinal = (m) => (m === 0 ? '1.er mes' : '2.º mes')
+import {
+  DEPORTES_SUGERIDOS,
+  MAX_DEPORTES,
+  deportesDelGrado,
+  describirPdc,
+  nombreDeporte,
+  repartirMeses,
+} from '../lib/armarTrimestre.js'
 
 /**
  * «Armar mi trimestre» (pedido del usuario, 08-10-2026): por cada CURSO al que
  * le faltan PDC, el maestro marca de 2 a 4 deportes (3 sugeridos) en el orden en
  * que los va a trabajar y la app arma los PDC que faltan, con los temas que
- * casan con las guías de clase. Ve antes cómo queda cada PDC y cuánto cuesta.
+ * casan con las guías de clase. Ve antes cómo queda cada PDC y cuánto cuesta;
+ * el avance y el resultado se ven en ArmadoEnCurso.
  *
  * @param unidades [{ clave, etiqueta, grado, periodo, faltan: [num], usados: Set }]
  * @param onArmar  (unidad, deportes, { conProyecto }) => Promise
  * @param ocupado  la clave de la unidad que se está armando, o null
  */
-export default function ArmarTrimestre({ unidades = [], area, onArmar, ocupado = null, progreso = '', hayProyecto = () => false }) {
+export default function ArmarTrimestre({ unidades = [], area, onArmar, ocupado = null, hayProyecto = () => false }) {
   const [elegidos, setElegidos] = useState({})
   const [proyecto, setProyecto] = useState({})
   if (!unidades.length) return null
@@ -38,10 +42,10 @@ export default function ArmarTrimestre({ unidades = [], area, onArmar, ocupado =
         </p>
       </div>
       {unidades.map((u) => {
-        const deportes = deportesDelGrado({ area, grado: u.grado }).map((d) => ({ ...d, nombre: NOMBRE[d.id] ?? d.nombre }))
+        const deportes = deportesDelGrado({ area, grado: u.grado })
+        const meses = Object.fromEntries(deportes.map((d) => [d.id, d.meses]))
         const lista = elegidos[u.clave] ?? []
         const plan = repartirMeses({ elegidos: lista, faltan: u.faltan, deportes, usados: u.usados })
-        const nombre = (id) => deportes.find((d) => d.id === id)?.nombre ?? id
         const conProyecto = proyecto[u.clave] ?? false
         const armando = ocupado === u.clave
         return (
@@ -50,9 +54,13 @@ export default function ArmarTrimestre({ unidades = [], area, onArmar, ocupado =
               {u.etiqueta} · {u.periodo}
             </p>
             <p className="mb-2 text-xs text-slate-500">
-              {u.faltan.length === 1 ? `Falta el PDC ${u.faltan[0]}.` : `Faltan los PDC ${u.faltan.join(', ').replace(/, (\d)$/, ' y $1')}.`}{' '}
-              Marca los deportes en el orden en que los trabajarás: lo sugerido son {DEPORTES_SUGERIDOS}, como trae
-              el programa (hasta {MAX_DEPORTES}).
+              {u.faltan.length === 1 ? `Falta el PDC ${u.faltan[0]}.` : `Faltan los PDC ${u.faltan.join(', ').replace(/, (\d)$/, ' y $1')}.`}
+            </p>
+            <p className="mb-1.5 text-xs font-semibold text-slate-700">
+              1. Marca los deportes en el orden en que los trabajarás{' '}
+              <span className="font-normal text-slate-500">
+                (lo sugerido son {DEPORTES_SUGERIDOS}, como trae el programa; hasta {MAX_DEPORTES})
+              </span>
             </p>
             <div className="flex flex-wrap gap-1.5">
               {deportes.map((d) => {
@@ -70,7 +78,7 @@ export default function ArmarTrimestre({ unidades = [], area, onArmar, ocupado =
                     }`}
                   >
                     {activo ? `${i + 1}. ` : ''}
-                    {d.nombre}
+                    {nombreDeporte(d.id)}
                     <span className={`ml-1 font-normal ${activo ? 'text-white/80' : 'text-slate-400'}`}>
                       · {d.meses === 1 ? '1 mes' : `${d.meses} meses`}
                     </span>
@@ -79,20 +87,16 @@ export default function ArmarTrimestre({ unidades = [], area, onArmar, ocupado =
               })}
             </div>
             {plan.length ? (
-              <ul className="mt-2 space-y-0.5 text-xs text-slate-700">
-                {plan.map((p) => (
-                  <li key={p.num}>
-                    <span className="font-semibold">PDC {p.num}:</span>{' '}
-                    {p.partes
-                      .map((x) =>
-                        x.guias.length < 4
-                          ? `${nombre(x.deporte)} (2 semanas)`
-                          : `${nombre(x.deporte)}${(deportes.find((d) => d.id === x.deporte)?.meses ?? 1) > 1 ? ` (${ordinal(x.mes)})` : ''}`,
-                      )
-                      .join(' + ')}
-                  </li>
-                ))}
-              </ul>
+              <>
+                <p className="mb-1 mt-3 text-xs font-semibold text-slate-700">2. Así quedará cada PDC</p>
+                <ul className="space-y-0.5 rounded-md bg-primary/5 px-2.5 py-1.5 text-xs text-slate-700">
+                  {plan.map((p) => (
+                    <li key={p.num}>
+                      <span className="font-semibold">PDC {p.num}:</span> {describirPdc(p.partes, meses)}
+                    </li>
+                  ))}
+                </ul>
+              </>
             ) : null}
             {lista.length > DEPORTES_SUGERIDOS ? (
               <p className="mt-1 text-xs text-amber-700">
@@ -116,16 +120,21 @@ export default function ArmarTrimestre({ unidades = [], area, onArmar, ocupado =
                 También el proyecto de demostración (opcional): ensayos en las clases y su calificación
               </label>
             ) : null}
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onArmar(u, plan, { conProyecto })}
-                disabled={!plan.length || Boolean(ocupado)}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
-              >
-                {armando ? 'Armando…' : plan.length ? `Armar ${plan.length === 1 ? 'el PDC' : `los ${plan.length} PDC`} · ⚡${plan.length}` : 'Elige los deportes'}
-              </button>
-              {armando && progreso ? <span className="text-xs text-slate-600">{progreso}</span> : null}
+            <div className="mt-3">
+              {plan.length ? (
+                <button
+                  type="button"
+                  onClick={() => onArmar(u, plan, { conProyecto })}
+                  disabled={Boolean(ocupado)}
+                  className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {armando ? 'Armando…' : `3. Armar ${plan.length === 1 ? 'el PDC' : `los ${plan.length} PDC`} · ⚡${plan.length}`}
+                </button>
+              ) : (
+                // Antes era un botón gris «Elige los deportes» que parecía el de
+                // armar y no hacía nada al tocarlo (usuario, 09-10-2026).
+                <p className="text-xs text-slate-500">Marca al menos un deporte arriba y aparecerá el botón para armar.</p>
+              )}
             </div>
           </div>
         )

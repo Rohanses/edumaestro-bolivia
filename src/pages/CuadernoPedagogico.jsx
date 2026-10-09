@@ -76,7 +76,8 @@ import ImportarNee from "../components/ImportarNee.jsx";
 import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
 import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
 import ArmarTrimestre from "../components/ArmarTrimestre.jsx";
-import { deportesDelGrado, filaDelPdc, mesesUsados, temasDelMes } from "../lib/armarTrimestre.js";
+import ArmadoEnCurso from "../components/ArmadoEnCurso.jsx";
+import { deportesDelGrado, describirPdc, filaDelPdc, mesesUsados, temasDelMes } from "../lib/armarTrimestre.js";
 import { conNotasDeOtroPdc, etiquetaDeGrupo, gruposDeParalelos, unirPlanesDeParalelos } from "../lib/paralelos.js";
 import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
 import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
@@ -1680,7 +1681,8 @@ function CuadernoEditor({ userId }) {
   // cada trimestre del cuaderno. Sólo donde hay guías de clase: Educación
   // Física de Primaria 4°-6°.
   const [armandoTrimestre, setArmandoTrimestre] = useState(null);
-  const [progresoArmado, setProgresoArmado] = useState("");
+  // Lo que muestra la ventana de avance y resultado (ArmadoEnCurso).
+  const [armado, setArmado] = useState(null);
   const unidadesPorArmar = useMemo(() => {
     // Hasta que lleguen los PDC, todo parecería faltar (6° A y B salían un momento).
     if (!usarPDC || !porTrimestres || !config.area || !pdcsListos) return [];
@@ -1971,23 +1973,40 @@ function CuadernoEditor({ userId }) {
       textoConfirmar: "Sí, armarlos",
     });
     if (!ok) return;
+    const meses = Object.fromEntries(deportesDelGrado({ area: config.area, grado: unidad.grado }).map((d) => [d.id, d.meses]));
+    const paso = (num, cambios) =>
+      setArmado((a) => (a ? { ...a, pasos: a.pasos.map((x) => (x.num === num ? { ...x, ...cambios } : x)) } : a));
     setArmandoTrimestre(unidad.clave);
-    const hechos = [];
+    setArmado({
+      etiqueta: unidad.etiqueta,
+      fase: "armando",
+      buscando: true,
+      pasos: plan.map((p) => ({ num: p.num, titulo: describirPdc(p.partes, meses), estado: "esperando", temas: [] })),
+    });
+    let hechos = 0;
+    let mensaje = "";
+    let proyectoNuevo = null;
     try {
       const { fetchContenidos, autoCompletarPorTemas } = await import("../lib/catalogoQueries.js");
       const grado = `${String(unidad.grado).match(/\d+/)?.[0]}°`;
       const trimestre = Number(unidad.period.id.match(/\d+/)?.[0]);
-      setProgresoArmado("Buscando los temas…");
       const catalogo = await fetchContenidos({ nivel: "Primaria", area: config.area, grado, trimestre: [1, 2, 3] });
+      setArmado((a) => ({ ...a, buscando: false }));
       // El formato y la orientación que el maestro ya usa (el de su último PDC del área).
       const formatoPrevio = (pdcs || []).find((p) => p.formato_salida?.id && coincidenciaArea(p, config.area))?.formato_salida ?? null;
-      for (const [i, p] of plan.entries()) {
-        setProgresoArmado(`PDC ${p.num} (${i + 1} de ${plan.length})…`);
+      for (const p of plan) {
         // Uno o dos deportes por PDC: sus temas, en orden (cada uno con sus guías).
         const temas = p.partes.flatMap((x) => temasDelMes({ deporte: x.deporte, mes: x.mes, guias: x.guias, catalogo, area: config.area, grado }));
-        if (!temas.length) continue;
+        paso(p.num, { estado: "armando", temas: temas.map((t) => t.titulo) });
+        if (!temas.length) {
+          paso(p.num, { estado: "error", error: "No hay temas de este deporte en el catálogo para este grado." });
+          continue;
+        }
         const sugerida = await autoCompletarPorTemas({ nivel: "Primaria", area: config.area, grado, trimestre }, temas);
-        if (!sugerida) continue;
+        if (!sugerida) {
+          paso(p.num, { estado: "error", error: "No encontramos las secuencias de estos temas." });
+          continue;
+        }
         const semanas = (unidad.plan.avance ?? []).filter((a) => a.num === p.num);
         const fila = filaDelPdc({
           userId: profile?.id,
@@ -2002,45 +2021,39 @@ function CuadernoEditor({ userId }) {
           formatoPrevio,
         });
         const guardado = await savePDC(fila);
-        hechos.push(p.num);
-        // En su lugar del cuaderno, para cada paralelo del grado.
+        hechos += 1;
+        paso(p.num, { estado: "listo", pdc: guardado });
+        // En su lugar del cuaderno.
         setEleccionesPDC((actual) => ({
           ...actual,
           ...Object.fromEntries(unidad.cursos.map((c) => [`${c.id}|${unidad.period.id}|${p.num}`, guardado.id])),
         }));
       }
       // El curso tiene ya sus propios PDC: deja de usar los del primer paralelo.
-      if (hechos.length && unidad.grupo) updateConfig("paralelosJuntos", { ...(config.paralelosJuntos ?? {}), [unidad.grupo.clave]: false });
-      if (conProyecto && hechos.length) {
+      if (hechos && unidad.grupo) updateConfig("paralelosJuntos", { ...(config.paralelosJuntos ?? {}), [unidad.grupo.clave]: false });
+      if (conProyecto && hechos) {
         const fechas = calendarMap[unidad.cursos[0].id]?.[unidad.period.id] ?? [];
         const deportesDelPlan = plan.flatMap((p) => p.partes.map((x) => x.deporte));
         const estilo = deportesDelPlan.includes("voleibol") ? "voley" : deportesDelPlan.includes("baloncesto") ? "basquet" : "aerobicos";
         const id = `p${Date.now().toString(36)}`;
-        setProyectos((actual) => ({
-          ...actual,
-          [id]: { id, nombre: "Demostración de fin de trimestre", fecha: fechas.at(-1) ?? "", cursoIds: unidad.cursos.map((c) => c.id), estilo, minutos: 3, ensayos: 8, cancion: "" },
-        }));
+        proyectoNuevo = { id, nombre: "Demostración de fin de trimestre", fecha: fechas.at(-1) ?? "", cursoIds: unidad.cursos.map((c) => c.id), estilo, minutos: 3, ensayos: 8, cancion: "" };
+        setProyectos((actual) => ({ ...actual, [id]: proyectoNuevo }));
       }
-      track("trimestre_armado", { pdc: hechos.length, deportes: [...new Set(plan.flatMap((p) => p.partes.map((x) => x.deporte)))].join(","), proyecto: conProyecto });
+      track("trimestre_armado", { pdc: hechos, deportes: [...new Set(plan.flatMap((p) => p.partes.map((x) => x.deporte)))].join(","), proyecto: conProyecto });
     } catch (e) {
       const msg = String(e?.message ?? e);
+      track("trimestre_armado_error", { pdc: hechos, mensaje: msg.slice(0, 120) });
+      setArmado((a) => (a ? { ...a, pasos: a.pasos.map((x) => (x.estado === "armando" ? { ...x, estado: "error" } : x)) } : a));
       if (/sin_creditos|cuenta_no_activada|limite_free/.test(msg)) {
-        toast("Te quedaste sin créditos a mitad del armado. Recarga con QR y vuelve a armar lo que falta.", "error");
+        mensaje = "Te quedaste sin créditos a mitad del armado. Recarga con QR y vuelve a armar lo que falta.";
         abrirRecarga("sin-creditos");
-      } else toast(`No se pudo armar todo: ${msg}`, "error");
+      } else mensaje = /fetch|network|red/i.test(msg) ? "Se cortó la conexión. Revisa tu internet y vuelve a intentarlo." : `Algo salió mal: ${msg}`;
     } finally {
       setArmandoTrimestre(null);
-      setProgresoArmado("");
+      setArmado((a) => (a ? { ...a, fase: hechos ? "listo" : "error", buscando: false, mensaje, proyecto: proyectoNuevo } : a));
       await fetchPDCs?.();
       refreshProfile?.();
     }
-    if (hechos.length) {
-      toast(
-        `Listo: ${hechos.length === 1 ? "armamos el PDC" : "armamos los PDC"} ${hechos.join(", ")} de ${unidad.etiqueta}${conProyecto ? " y el proyecto de demostración (revisa su fecha)" : ""}. Ya están en el cuaderno.`,
-        "exito",
-      );
-      if (conProyecto) setProyectoAbierto(true);
-    } else toast("No encontramos temas del catálogo para esos deportes en este grado.", "error");
   }
 
   // Crea el PDC que falta con lo que el cuaderno ya sabe: nivel, grado, área,
@@ -4456,7 +4469,6 @@ function CuadernoEditor({ userId }) {
                       area={config.area}
                       onArmar={armarElTrimestre}
                       ocupado={armandoTrimestre}
-                      progreso={progresoArmado}
                       hayProyecto={(u) => Object.values(proyectos ?? {}).some((pr) => u.cursos.some((c) => pr?.cursoIds?.includes(c.id)))}
                     />
 
@@ -4502,15 +4514,17 @@ function CuadernoEditor({ userId }) {
                           </div>
                           {juntos
                             ? adaptacionesQueFaltan({ grupo, planes, periodos: periodosCuaderno, nee, claveDe: claveEstudiante }).map((x) => (
-                                <div key={`${x.periodoId}|${x.num}`} role="alert" className="mt-2 rounded-lg border border-danger/50 bg-card p-2 text-xs text-slate-700">
+                                // Ámbar, no rojo (09-10-2026): no es un error ni impide descargar, y en
+                                // rojo junto a «Armar mi trimestre» parecía que el armado había fallado.
+                                <div key={`${x.periodoId}|${x.num}`} className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-slate-700">
                                   <p>
-                                    <strong className="text-danger">
-                                      {periodosCuaderno.find((p) => p.id === x.periodoId)?.label} · PDC {x.num}:
+                                    <strong className="text-amber-800">
+                                      Opcional · {periodosCuaderno.find((p) => p.id === x.periodoId)?.label} · PDC {x.num}:
                                     </strong>{" "}
-                                    el de {primero.label} no trae adaptación para {x.faltan.map((f) => `${f.curso}: ${f.necesidad} (${f.cuantos})`).join(" · ")}. La guía no la encuentra y el PDC que entregas no la menciona.
+                                    el de {primero.label} no menciona la adaptación de {x.faltan.map((f) => `${f.curso}: ${f.necesidad} (${f.cuantos})`).join(" · ")}. Si quieres que tu PDC la incluya, se abre en otra pestaña para agregarla y volver a descargarlo, sin gastar créditos.
                                   </p>
-                                  <button type="button" onClick={() => completarParaTodos(x.pdc, grupo)} className="mt-1.5 rounded-md bg-danger px-2.5 py-1 font-semibold text-white">
-                                    Completar el PDC {x.num} para los {grupo.cursos.length}
+                                  <button type="button" onClick={() => completarParaTodos(x.pdc, grupo)} className="mt-1.5 rounded-md border border-amber-400 bg-card px-2.5 py-1 font-semibold text-amber-800 hover:bg-amber-100">
+                                    Agregar la adaptación al PDC {x.num} (sin costo)
                                   </button>
                                 </div>
                               ))
@@ -5084,6 +5098,20 @@ function CuadernoEditor({ userId }) {
           onFichasAutoevaluacion={descargarFichasAutoevaluacion}
         />
       ) : null}
+      <ArmadoEnCurso
+        armado={armado}
+        onCerrar={() => setArmado(null)}
+        onWord={descargarPdc}
+        descargando={descargandoPdc}
+        onIrADescargar={() => {
+          setArmado(null);
+          irAlPaso(4);
+        }}
+        onVerProyecto={() => {
+          setArmado(null);
+          setProyectoAbierto(true);
+        }}
+      />
       {proyectoAbierto && selectedGroups.length ? (
         <ProyectoDemostracion
           abierto
