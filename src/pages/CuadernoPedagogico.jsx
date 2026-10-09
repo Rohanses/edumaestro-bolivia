@@ -1682,7 +1682,8 @@ function CuadernoEditor({ userId }) {
   const [armandoTrimestre, setArmandoTrimestre] = useState(null);
   const [progresoArmado, setProgresoArmado] = useState("");
   const unidadesPorArmar = useMemo(() => {
-    if (!usarPDC || !porTrimestres || !config.area) return [];
+    // Hasta que lleguen los PDC, todo parecería faltar (6° A y B salían un momento).
+    if (!usarPDC || !porTrimestres || !config.area || !pdcsListos) return [];
     const juntos = gruposDeParalelos(selectedGroups).filter((g) => config.paralelosJuntos?.[g.clave]);
     const unidades = [];
     for (const group of selectedGroups) {
@@ -1717,7 +1718,7 @@ function CuadernoEditor({ userId }) {
       }
     }
     return unidades;
-  }, [usarPDC, porTrimestres, config.area, config.paralelosJuntos, selectedGroups, periodosCuaderno, planesParaPasarLista, calendarMap, rangos]);
+  }, [usarPDC, porTrimestres, config.area, config.paralelosJuntos, selectedGroups, periodosCuaderno, planesParaPasarLista, calendarMap, rangos, pdcsListos]);
 
   const totalPasadas = selectedGroups.reduce(
     (suma, group) => suma + fechasPasadas(marcas, group.id, fechasPorCurso[group.id] ?? []).length,
@@ -3427,10 +3428,15 @@ function CuadernoEditor({ userId }) {
       numero: 3,
       titulo: "Mis PDC",
       descripcion: "De ellos salen el tema del día y los criterios que calificas.",
-      listo: !usarPDC || pdcConectados > 0,
+      // Con cursos por armar no está listo (08-10-2026): si no, al terminar de
+      // cargar los PDC el paso se daba por hecho, se cerraba solo y la tarjeta
+      // «Armar mi trimestre» aparecía un momento y desaparecía.
+      listo: !usarPDC || (pdcConectados > 0 && !unidadesPorArmar.length),
       resumen: !usarPDC
         ? "Sin conectar: el cuaderno sale en blanco"
-        : pdcConectados
+        : unidadesPorArmar.length
+          ? `Faltan PDC en ${new Set(unidadesPorArmar.map((u) => u.cursos[0].id)).size} ${new Set(unidadesPorArmar.map((u) => u.cursos[0].id)).size === 1 ? "curso" : "cursos"}: ármalos aquí`
+          : pdcConectados
           ? `${pdcConectados} ${pdcConectados === 1 ? "trimestre conectado" : "trimestres conectados"}`
           : "",
     },
