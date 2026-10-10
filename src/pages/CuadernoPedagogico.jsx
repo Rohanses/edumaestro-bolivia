@@ -94,6 +94,7 @@ import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
 import CargaManual from "../components/CargaManual.jsx";
 import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
 import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
+import PruebaBurbujas from "../components/PruebaBurbujas.jsx";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { crearFichasAutoevaluacionPdf } from "../lib/fichasAutoevaluacionPdf.js";
@@ -1290,6 +1291,9 @@ function CuadernoEditor({ userId }) {
   const [ausenciasAbierto, setAusenciasAbierto] = useState(null);
   // Trabajos y presentaciones calificados a mano (lib/trabajosCuaderno.js).
   const [trabajos, setTrabajos] = useState(guardado?.trabajos ?? {});
+  // Lo leído de las hojas de burbujas, aparte de los trabajos (lib/pruebasBurbujas.js).
+  const [lecturas, setLecturas] = useState(guardado?.lecturas ?? {});
+  const [pruebaAbierta, setPruebaAbierta] = useState(null); // { cursoId, id }
   // Los proyectos de demostración de fin de trimestre (02-10-2026).
   const [proyectos, setProyectos] = useState(guardado?.proyectos ?? {});
   const [proyectoAbierto, setProyectoAbierto] = useState(false);
@@ -1410,6 +1414,7 @@ function CuadernoEditor({ userId }) {
         nee,
         ausencias,
         trabajos,
+        lecturas,
         proyectos,
         logros,
         descargas,
@@ -1438,6 +1443,7 @@ function CuadernoEditor({ userId }) {
     nee,
     ausencias,
     trabajos,
+    lecturas,
     proyectos,
     logros,
     descargas,
@@ -1812,6 +1818,7 @@ function CuadernoEditor({ userId }) {
       setNee(estado.nee ?? {});
       setAusencias(estado.ausencias ?? {});
       setTrabajos(estado.trabajos ?? {});
+      setLecturas(estado.lecturas ?? {});
       setProyectos(estado.proyectos ?? {});
       setLogros(estado.logros ?? {});
       setDescargas(estado.descargas ?? {});
@@ -1869,13 +1876,14 @@ function CuadernoEditor({ userId }) {
         nee,
         ausencias,
         trabajos,
+        lecturas,
         proyectos,
         logros,
         descargas,
         unidades,
         listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, proyectos, logros, descargas, unidades, listaPagada],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, lecturas, proyectos, logros, descargas, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -2512,6 +2520,7 @@ function CuadernoEditor({ userId }) {
     nee,
     ausencias,
     trabajos,
+    lecturas,
     proyectos,
     logros,
     descargas,
@@ -2536,6 +2545,7 @@ function CuadernoEditor({ userId }) {
     setNee(estado.nee ?? {});
       setAusencias(estado.ausencias ?? {});
       setTrabajos(estado.trabajos ?? {});
+      setLecturas(estado.lecturas ?? {});
       setProyectos(estado.proyectos ?? {});
       setLogros(estado.logros ?? {});
       setDescargas(estado.descargas ?? {});
@@ -5212,8 +5222,38 @@ function CuadernoEditor({ userId }) {
               return Boolean(tramo?.tienePdc);
             })
           }
+          lecturas={lecturas}
+          onLecturas={setLecturas}
+          onAbrirPrueba={(cursoId, id) => {
+            setTrabajosAbierto(false);
+            setPruebaAbierta({ cursoId, id });
+          }}
         />
       ) : null}
+      {(() => {
+        // La prueba con hoja de burbujas (lib/pruebasBurbujas.js): se busca en
+        // cada render porque editar la clave cambia el trabajo.
+        const curso = pruebaAbierta && selectedGroups.find((g) => g.id === pruebaAbierta.cursoId);
+        const trabajo = curso && (trabajos?.[curso.id] ?? []).find((t) => t.id === pruebaAbierta.id);
+        return trabajo?.prueba ? (
+          <PruebaBurbujas
+            abierto
+            onCerrar={() => {
+              setPruebaAbierta(null);
+              setTrabajosAbierto(true);
+            }}
+            curso={curso}
+            trabajo={trabajo}
+            trabajos={trabajos}
+            onTrabajos={setTrabajos}
+            notas={notas}
+            onNotas={setNotas}
+            lecturas={lecturas}
+            onLecturas={setLecturas}
+            config={config}
+          />
+        ) : null;
+      })()}
       {editandoLista ? (
         <EditorLista
           abierto
