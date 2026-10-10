@@ -13,6 +13,7 @@
  *
  * trabajos = { [cursoId]: [{ id, titulo, fecha, dimension, medicion, sobre }] }
  *   · medicion: 'entrega' (Sí / En proceso / No) o 'puntaje' (sobre `sobre`)
+ *   · prueba (opcional): la clave de una prueba con hoja de burbujas
  */
 
 export const MEDICIONES_TRABAJO = [
@@ -40,6 +41,8 @@ export function agregarTrabajo(trabajos, cursoId, datos) {
     dimension: datos.dimension,
     medicion: datos.medicion === 'entrega' ? 'entrega' : 'puntaje',
     sobre: datos.medicion === 'entrega' ? undefined : Math.max(1, Number(datos.sobre) || 10),
+    // Una prueba con hoja de respuestas trae su clave (lib/pruebasBurbujas.js).
+    ...(datos.prueba ? { prueba: datos.prueba } : {}),
   }
   return { trabajos: { ...trabajos, [cursoId]: [...(trabajos?.[cursoId] ?? []), trabajo] }, id }
 }

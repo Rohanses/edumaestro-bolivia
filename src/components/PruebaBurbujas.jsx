@@ -1,0 +1,513 @@
+import { useMemo, useState } from 'react'
+import Modal from './ui/Modal.jsx'
+import { useToast } from './ui/Toast.jsx'
+import LectorHojas from './LectorHojas.jsx'
+import { claveEstudiante, codigosDelCurso } from '../lib/asistenciaCuaderno.js'
+import {
+  DOBLE,
+  LETRAS,
+  MAX_OPCIONES,
+  MIN_OPCIONES,
+  analisisPorPregunta,
+  corregir,
+  disenoHoja,
+  leerQRHoja,
+} from '../lib/hojaRespuestas.js'
+import {
+  cambiarCantidad,
+  claveCompleta,
+  editarPrueba,
+  guardarLectura,
+} from '../lib/pruebasBurbujas.js'
+import { PESOS } from '../lib/cuadernoPDC.js'
+
+const input = 'rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm'
+const pestana = (activa) =>
+  `rounded-lg px-3 py-1.5 text-sm font-semibold ${
+    activa ? 'bg-primary text-white' : 'border border-border bg-card text-slate-600'
+  }`
+const burbuja = (activa, extra = '') =>
+  `h-8 w-8 rounded-full border text-xs font-bold ${
+    activa ? 'border-primary bg-primary text-white' : 'border-slate-300 bg-card text-slate-500'
+  } ${extra}`
+
+async function guardarPdf(doc, nombre) {
+  const { descargarArchivo } = await import('../lib/descargarArchivo.js')
+  descargarArchivo(doc.output('blob'), nombre)
+}
+
+const textoRespuesta = (r) => (r === null || r === undefined ? '—' : r === DOBLE ? '2+' : LETRAS[r])
+
+/**
+ * Una prueba con hoja de respuestas, de punta a punta: la clave, lo que se
+ * imprime, la lectura con la cámara y los resultados (ver lib/pruebasBurbujas.js).
+ *
+ * POR QUÉ EN CUATRO PASOS. Es el orden real del maestro: arma la clave (o la
+ * copia de su prueba en papel), imprime, toma la prueba y lee las hojas. Los
+ * resultados quedan abiertos para revisar una hoja y corregir a mano lo que la
+ * cámara leyó mal: la nota es del maestro, no de la cámara.
+ */
+export default function PruebaBurbujas({
+  abierto,
+  onCerrar,
+  curso,
+  trabajo,
+  trabajos,
+  onTrabajos,
+  notas,
+  onNotas,
+  lecturas,
+  onLecturas,
+  config,
+}) {
+  const { toast } = useToast()
+  const prueba = trabajo.prueba
+  const lista = claveCompleta(prueba)
+  const [vista, setVista] = useState(lista ? 'leer' : 'clave')
+  const [conTexto, setConTexto] = useState(prueba.preguntas.some((p) => p.texto))
+  const [leyendo, setLeyendo] = useState(false)
+  const [enBlanco, setEnBlanco] = useState('0')
+  const [revisando, setRevisando] = useState(null)
+  const [sinDueno, setSinDueno] = useState(null)
+  const [codigos, setCodigos] = useState(null)
+
+  const leidas = lecturas?.[curso.id]?.[trabajo.id] ?? {}
+  const estudiantes = useMemo(
+    () => (curso.students ?? []).map((e) => ({ nombre: e.name, clave: claveEstudiante(e, curso) })),
+    [curso],
+  )
+  const nombreDe = (clave) => estudiantes.find((e) => e.clave === clave)?.nombre ?? clave
+
+  const cambiar = (nueva) => {
+    const r = editarPrueba({ trabajos, notas, lecturas }, curso.id, trabajo.id, nueva)
+    onTrabajos(r.trabajos)
+    onNotas(r.notas)
+  }
+  const cambiarPregunta = (i, cambios) =>
+    cambiar({
+      ...prueba,
+      preguntas: prueba.preguntas.map((p, k) => (k === i ? { ...p, ...cambios } : p)),
+    })
+  const cambiarOpciones = (n) => {
+    const o = Math.max(MIN_OPCIONES, Math.min(MAX_OPCIONES, n))
+    cambiar({
+      ...prueba,
+      opciones: o,
+      preguntas: prueba.preguntas.map((p) => ({
+        ...p,
+        opciones: Array.from({ length: o }, (_, k) => p.opciones[k] ?? ''),
+        correcta: p.correcta !== null && p.correcta < o ? p.correcta : null,
+      })),
+    })
+  }
+
+  const guardar = (clave, respuestas, dudosas = []) => {
+    const r = guardarLectura({ trabajos, notas, lecturas }, curso.id, trabajo.id, clave, respuestas, dudosas)
+    onLecturas(r.lecturas)
+    onNotas(r.notas)
+    return r.resultado
+  }
+
+  async function alLeer({ texto, respuestas, dudosas = [] }) {
+    const qr = leerQRHoja(texto)
+    if (!qr) throw new Error('Ese QR no es de una hoja de respuestas de PDCFast.')
+    if (qr.pruebaId !== trabajo.id) throw new Error('Esa hoja es de otra prueba.')
+    if (qr.codigo === 'libre') {
+      setSinDueno(respuestas)
+      return 'Hoja sin nombre: elige abajo de quién es.'
+    }
+    const mapa = codigos ?? (await codigosDelCurso(curso))
+    if (!codigos) setCodigos(mapa)
+    const clave = mapa[qr.codigo]
+    if (!clave) throw new Error('Esa hoja es de un estudiante que no está en este curso.')
+    const { aciertos, total } = guardar(clave, respuestas, dudosas)
+    return `✓ ${nombreDe(clave)}: ${aciertos} de ${total}${
+      dudosas.length ? ` · revisa ${dudosas.length === 1 ? 'la pregunta' : 'las preguntas'} ${dudosas.map((i) => i + 1).join(', ')} en Resultados` : ''
+    }`
+  }
+
+  async function imprimirHojas() {
+    try {
+      const { crearHojasPdf } = await import('../lib/hojaRespuestasPdf.js')
+      const doc = await crearHojasPdf({ trabajo, curso, config, enBlanco: Number(enBlanco) || 0 })
+      await guardarPdf(doc, `Hojas de respuestas - ${trabajo.titulo} - ${curso.label}.pdf`)
+    } catch (e) {
+      toast(`No se pudo armar el PDF: ${e.message}`, 'error')
+    }
+  }
+  async function imprimirCuestionario() {
+    try {
+      const { crearCuestionarioPdf } = await import('../lib/hojaRespuestasPdf.js')
+      const doc = await crearCuestionarioPdf({ trabajo, curso, config })
+      await guardarPdf(doc, `Cuestionario - ${trabajo.titulo}.pdf`)
+    } catch (e) {
+      toast(`No se pudo armar el PDF: ${e.message}`, 'error')
+    }
+  }
+
+  // El lector usa el MISMO diseño que se imprimió: si la clave cambia de número
+  // de preguntas después de imprimir, hay que volver a imprimir.
+  const diseno = useMemo(
+    () =>
+      disenoHoja(
+        prueba.preguntas.length,
+        prueba.opciones,
+        prueba.preguntas.map((p) => p.opciones.length),
+      ),
+    [prueba],
+  )
+
+  const resultados = estudiantes.map((e) => {
+    const l = leidas[e.clave]
+    return { ...e, lectura: l, nota: l ? corregir(prueba.preguntas, l.r) : null }
+  })
+  const conHoja = resultados.filter((r) => r.nota)
+  const analisis = analisisPorPregunta(prueba.preguntas, leidas)
+  const puntos = (n) => Math.round((n.aciertos / n.total) * PESOS.saber)
+
+  return (
+    <Modal open={abierto} onClose={onCerrar} title={`🫧 ${trabajo.titulo}`} size="lg">
+      <p className="text-xs text-slate-500">
+        {curso.label} · {prueba.preguntas.length} preguntas · cuenta en SABER de la clase del{' '}
+        {trabajo.fecha.slice(8, 10)}/{trabajo.fecha.slice(5, 7)}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-1.5" role="tablist">
+        {[
+          ['clave', '1. Clave'],
+          ['imprimir', '2. Imprimir'],
+          ['leer', '3. Leer hojas'],
+          ['resultados', `4. Resultados (${conHoja.length})`],
+        ].map(([id, etiqueta]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={vista === id}
+            className={pestana(vista === id)}
+            onClick={() => setVista(id)}
+          >
+            {etiqueta}
+          </button>
+        ))}
+      </div>
+
+      {vista === 'clave' ? (
+        <div className="mt-3 space-y-3">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-slate-700">
+            <label className="flex items-center gap-2">
+              Preguntas
+              <input
+                type="number"
+                min="1"
+                max="60"
+                inputMode="numeric"
+                value={prueba.preguntas.length}
+                onChange={(e) => cambiar(cambiarCantidad(prueba, e.target.value))}
+                className={`${input} w-20 text-center`}
+              />
+            </label>
+            <label className="flex items-center gap-2">
+              Alternativas
+              <select
+                value={prueba.opciones}
+                onChange={(e) => cambiarOpciones(Number(e.target.value))}
+                className={input}
+              >
+                {[2, 3, 4, 5].map((n) => (
+                  <option key={n} value={n}>
+                    {LETRAS.slice(0, n).join(' ')}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={conTexto}
+                onChange={(e) => setConTexto(e.target.checked)}
+              />
+              Escribir las preguntas
+            </label>
+          </div>
+          <p className="text-xs text-slate-500">
+            Toca la letra correcta de cada pregunta. Si tu prueba ya está en papel o en la pizarra,
+            basta con la clave; si escribes las preguntas, se imprime también el cuestionario.
+          </p>
+          <ol className="space-y-2">
+            {prueba.preguntas.map((p, i) => (
+              <li key={i} className="rounded-xl border border-border p-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 text-right text-sm font-bold text-slate-700">{i + 1}</span>
+                  {conTexto ? (
+                    <input
+                      aria-label={`Pregunta ${i + 1}`}
+                      placeholder="Escribe la pregunta"
+                      value={p.texto}
+                      onChange={(e) => cambiarPregunta(i, { texto: e.target.value })}
+                      className={`${input} min-w-0 flex-1`}
+                    />
+                  ) : null}
+                  <div
+                    className="flex gap-1"
+                    role="group"
+                    aria-label={`Respuesta correcta de la ${i + 1}`}
+                  >
+                    {p.opciones.map((_, k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        aria-pressed={p.correcta === k}
+                        onClick={() => cambiarPregunta(i, { correcta: k })}
+                        className={burbuja(p.correcta === k)}
+                      >
+                        {LETRAS[k]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {conTexto ? (
+                  <div className="mt-2 grid gap-1.5 pl-8 sm:grid-cols-2">
+                    {p.opciones.map((o, k) => (
+                      <input
+                        key={k}
+                        aria-label={`Alternativa ${LETRAS[k]} de la ${i + 1}`}
+                        placeholder={`${LETRAS[k]})`}
+                        value={o}
+                        onChange={(e) =>
+                          cambiarPregunta(i, {
+                            opciones: p.opciones.map((x, j) => (j === k ? e.target.value : x)),
+                          })
+                        }
+                        className={input}
+                      />
+                    ))}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            disabled={!lista}
+            onClick={() => setVista('imprimir')}
+            className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {lista ? 'Clave lista → imprimir' : 'Falta marcar la respuesta de alguna pregunta'}
+          </button>
+        </div>
+      ) : null}
+
+      {vista === 'imprimir' ? (
+        <div className="mt-3 space-y-3 text-sm text-slate-700">
+          <p>
+            Cada estudiante recibe <strong>su</strong> hoja, con su nombre y un QR: al leerla, la
+            nota va sola a su fila.{' '}
+            {prueba.preguntas.length <= 40
+              ? 'Salen dos hojas por página: córtalas por la línea.'
+              : ''}
+          </p>
+          <label className="flex items-center gap-2">
+            Hojas sin nombre de reserva
+            <input
+              type="number"
+              min="0"
+              max="10"
+              inputMode="numeric"
+              value={enBlanco}
+              onChange={(e) => setEnBlanco(e.target.value.replace(/\D/g, ''))}
+              className={`${input} w-16 text-center`}
+            />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={imprimirHojas}
+              className="rounded-xl bg-primary px-4 py-2.5 font-semibold text-white"
+            >
+              📄 Hojas de respuestas
+            </button>
+            {prueba.preguntas.some((p) => p.texto) ? (
+              <button
+                type="button"
+                onClick={imprimirCuestionario}
+                className="rounded-xl border border-primary/40 px-4 py-2.5 font-semibold text-primary"
+              >
+                📝 Cuestionario
+              </button>
+            ) : null}
+          </div>
+          <p className="text-xs text-slate-500">
+            Imprime en hoja blanca y sin escalar («tamaño real»): los cuatro cuadrados negros de las
+            esquinas son los que la cámara busca.
+          </p>
+        </div>
+      ) : null}
+
+      {vista === 'leer' ? (
+        <div className="mt-3 space-y-3">
+          {!lista ? (
+            <p className="text-sm text-danger">
+              Primero marca la respuesta correcta de cada pregunta (paso 1).
+            </p>
+          ) : leyendo ? (
+            <LectorHojas diseno={diseno} onLeida={alLeer} onCerrar={() => setLeyendo(false)} />
+          ) : (
+            <>
+              <p className="text-sm text-slate-700">
+                Corta cada hoja por la línea punteada y ponla sobre la mesa, con buena luz y entera en la pantalla. La nota se
+                guarda sola y la cámara pasa a la siguiente. Llevas {conHoja.length} de{' '}
+                {estudiantes.length}.
+              </p>
+              <button
+                type="button"
+                onClick={() => setLeyendo(true)}
+                className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white"
+              >
+                📷 Abrir la cámara
+              </button>
+            </>
+          )}
+          {sinDueno ? (
+            <div className="rounded-xl border border-accent bg-accent-soft p-3 text-sm">
+              <p className="font-semibold text-slate-800">Hoja sin nombre: ¿de quién es?</p>
+              <select
+                className={`${input} mt-2 w-full`}
+                defaultValue=""
+                onChange={(e) => {
+                  if (!e.target.value) return
+                  const { aciertos, total } = guardar(e.target.value, sinDueno)
+                  toast(`${nombreDe(e.target.value)}: ${aciertos} de ${total}`)
+                  setSinDueno(null)
+                }}
+              >
+                <option value="">Elige al estudiante…</option>
+                {estudiantes.map((e) => (
+                  <option key={e.clave} value={e.clave}>
+                    {e.nombre}
+                    {leidas[e.clave] ? ' (ya tiene hoja)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {vista === 'resultados' ? (
+        <div className="mt-3 space-y-4">
+          {conHoja.length ? (
+            <p className="text-sm text-slate-700">
+              Promedio del curso:{' '}
+              <strong>
+                {(conHoja.reduce((s, r) => s + r.nota.aciertos, 0) / conHoja.length).toFixed(1)} de{' '}
+                {prueba.preguntas.length}
+              </strong>
+              . La nota entra al SABER de la clase; toca un nombre para revisar su hoja.
+            </p>
+          ) : (
+            <p className="text-sm text-slate-500">Todavía no se leyó ninguna hoja.</p>
+          )}
+          <ul className="divide-y divide-border rounded-xl border border-border">
+            {resultados.map((r) => (
+              <li key={r.clave}>
+                <button
+                  type="button"
+                  onClick={() => setRevisando(revisando === r.clave ? null : r.clave)}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm"
+                >
+                  <span className="min-w-0 flex-1 truncate text-slate-800">{r.nombre}</span>
+                  {r.nota ? (
+                    <span className="font-semibold text-slate-800">
+                      {r.nota.aciertos}/{r.nota.total}{' '}
+                      <span className="text-xs font-normal text-slate-500">
+                        ({puntos(r.nota)}/45)
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="text-xs text-slate-400">sin hoja</span>
+                  )}
+                  {r.lectura?.d?.length ? (
+                    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                      ⚠️ revisar {r.lectura.d.length}
+                    </span>
+                  ) : null}
+                </button>
+                {revisando === r.clave ? (
+                  <div className="space-y-1 px-3 pb-3">
+                    <p className="text-xs text-slate-500">
+                      Lo que se leyó. Toca una letra para corregirla (en blanco y «2+» no suman).
+                    </p>
+                    {prueba.preguntas.map((p, i) => {
+                      const marcada = r.lectura?.r?.[i] ?? null
+                      const dudosa = (r.lectura?.d ?? []).includes(i)
+                      return (
+                        <div key={i} className={`flex items-center gap-1 ${dudosa ? 'rounded-md bg-accent-soft/70' : ''}`}>
+                          <span className="w-6 text-right text-xs font-bold text-slate-600">
+                            {i + 1}
+                          </span>
+                          {p.opciones.map((_, k) => (
+                            <button
+                              key={k}
+                              type="button"
+                              aria-pressed={marcada === k}
+                              onClick={() => {
+                                const actual = r.lectura?.r ?? prueba.preguntas.map(() => null)
+                                // Corregida a mano: deja de estar en duda.
+                                guardar(
+                                  r.clave,
+                                  actual.map((x, j) => (j === i ? (x === k ? null : k) : x)),
+                                  (r.lectura?.d ?? []).filter((j) => j !== i),
+                                )
+                              }}
+                              className={burbuja(
+                                marcada === k,
+                                k === p.correcta ? 'ring-2 ring-success ring-offset-1' : '',
+                              )}
+                            >
+                              {LETRAS[k]}
+                            </button>
+                          ))}
+                          <span className="pl-1 text-xs text-slate-500">
+                            {textoRespuesta(marcada)}
+                            {dudosa ? ' · ⚠️ mírala en la hoja' : ''}
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          {conHoja.length ? (
+            <div>
+              <p className="text-sm font-semibold text-slate-800">Pregunta por pregunta</p>
+              <p className="text-xs text-slate-500">
+                Si casi nadie acertó una, puede ser un tema por reforzar… o una clave mal marcada.
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                {analisis.map((a) => (
+                  <div
+                    key={a.numero}
+                    className={`rounded-lg border px-2 py-1.5 text-xs ${
+                      a.porcentaje !== null && a.porcentaje < 50
+                        ? 'border-danger/40 bg-danger/5'
+                        : 'border-border'
+                    }`}
+                  >
+                    <span className="font-bold">{a.numero}.</span> {a.porcentaje ?? '—'}% acertó
+                    {a.masElegidaMal ? (
+                      <span className="block text-slate-500">
+                        más elegida mal: {a.masElegidaMal.letra} ({a.masElegidaMal.veces})
+                      </span>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </Modal>
+  )
+}
