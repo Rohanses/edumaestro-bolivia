@@ -798,6 +798,8 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
         : 'Se trabaja en el aula y se revisa a fin de mes (Saber).'
     }`,
   )
+  // Matemática trae la clave de su página: la de Ed. Física se mira en la cancha.
+  seccion('Clave de la página del cuadernillo', guia.clave ?? [], { vinetas: true })
   seccion('Respuestas del cuadernillo', [
     ...(conComplemento
       ? respuestasComplemento(guia, clase).map((r) => `«¡Y algo más!»: ${r}`)
@@ -840,7 +842,7 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
     seccion('Hoy es la demostración', [
       `${clase.demostracion.nombre || 'Proyecto de fin de trimestre'}: se califica con su lista de cotejo (Hacer).`,
     ])
-  seccion('Si llueve o no hay cancha', guia.lluvia)
+  seccion(guia.rotulos?.planB ?? 'Si llueve o no hay cancha', guia.lluvia)
 }
 
 // ── Lo que se exporta ─────────────────────────────────────────────────────

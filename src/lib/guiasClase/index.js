@@ -13,6 +13,7 @@ import {
   GUIAS_JUEGOS,
 } from './capacidadesJuegos.js'
 import { FAMILIA_BALONMANO, FAMILIA_FERIA, GUIAS_BALONMANO, GUIAS_FERIA } from './balonmanoFeria.js'
+import { FAMILIA_MATEMATICA, GUIAS_MATEMATICA } from './matematica.js'
 
 /**
  * Qué guía de clase le toca a cada clase de un mes.
@@ -24,8 +25,8 @@ import { FAMILIA_BALONMANO, FAMILIA_FERIA, GUIAS_BALONMANO, GUIAS_FERIA } from '
  * gana la que ocupa en la progresión el mismo lugar que la clase en el mes: la
  * 1.ª clase, la 1.ª guía. Así las cuatro clases avanzan y ninguna se repite.
  *
- * Una familia por archivo (voleibol.js, futbol.js…), todas de Ed. Física 4°-6°;
- * se suman a FAMILIAS con la misma forma.
+ * Una familia por archivo (voleibol.js, futbol.js…), de Ed. Física 4°-6° y,
+ * desde el 10-10-2026, Matemática 4°; se suman a FAMILIAS con la misma forma.
  */
 // El orden importa cuando un tema casa con dos: la feria nombra deportes en su
 // descripción, pero su TÍTULO sólo dice «feria», así que va primero sin riesgo.
@@ -45,7 +46,22 @@ export const FAMILIAS = [
   { ...FAMILIA_CAPACIDADES, guias: GUIAS_CAPACIDADES },
   { ...FAMILIA_JUEGOS, guias: GUIAS_JUEGOS },
   { ...FAMILIA_SALUD, guias: GUIAS_SALUD },
+  { ...FAMILIA_MATEMATICA, guias: GUIAS_MATEMATICA },
 ]
+
+/**
+ * Lo que la guía de una clase lleva de su familia. `lugar` y `rotulos` son de
+ * las familias de aula (Matemática): sin ellos, la guía es de cancha, como
+ * todas las de Ed. Física.
+ */
+const conFamilia = (guia, f) => ({
+  ...guia,
+  familia: f.nombre,
+  familiaId: f.id,
+  molde: f.molde,
+  ...(f.lugar ? { lugar: f.lugar } : {}),
+  ...(f.rotulos ? { rotulos: f.rotulos } : {}),
+})
 
 /**
  * Una guía por su id, con su familia: la de una clase que ya se evaluó con ella
@@ -56,7 +72,7 @@ export function guiaPorId(id) {
   for (const f of FAMILIAS)
     for (const lista of Object.values(f.guias ?? {})) {
       const guia = lista.find((g) => g.id === id)
-      if (guia) return { ...guia, familia: f.nombre, familiaId: f.id, molde: f.molde }
+      if (guia) return conFamilia(guia, f)
     }
   return null
 }
@@ -116,7 +132,7 @@ export function guiasDelMes({ clases = [], area, grado } = {}) {
       Math.abs(x.i - posicion) < Math.abs(mejor.i - posicion) ? x : mejor,
     )
     usadas.add(elegida.guia.id)
-    return { ...elegida.guia, familia: familia.nombre, familiaId: familia.id, molde: familia.molde }
+    return conFamilia(elegida.guia, familia)
   })
 }
 
@@ -152,13 +168,15 @@ export function guiaConMetas(guia, metas) {
  * que dice la guía. Antes eran dos listas distintas: la guía pedía «saques que
  * pasan la cuerda» y la pantalla proponía otra cosa del catálogo general.
  *
- * Cuatro notas: Hacer 1 y Hacer 2 en la cancha, el Saber es la página del
- * cuadernillo (se revisa a fin de mes) y el Ser, el comportamiento del día.
+ * Cuatro notas: Hacer 1 y Hacer 2 en la cancha (en el aula, en Matemática), el
+ * Saber es la página del cuadernillo (se revisa a fin de mes) y el Ser, el
+ * comportamiento del día.
  */
 export function productosDeGuia(guia, metas) {
   if (!guia) return []
   const g = guiaConMetas(guia, metas)
   const e = g.evaluacion
+  const lugar = guia.lugar ?? 'cancha'
   const producto = (clave, dimension, donde, extra) => ({
     id: `${g.id}:${clave}`,
     guia: g.id,
@@ -172,8 +190,8 @@ export function productosDeGuia(guia, metas) {
     ...extra,
   })
   return [
-    producto('hacer1', 'hacer', 'cancha'),
-    producto('hacer2', 'hacer', 'cancha'),
+    producto('hacer1', 'hacer', lugar),
+    producto('hacer2', 'hacer', lugar),
     producto('saber', 'saber', 'cuadernillo', {
       medicion: 'niveles',
       meta: undefined,
@@ -181,7 +199,7 @@ export function productosDeGuia(guia, metas) {
       consigna: 'La página del cuadernillo de esta clase. Se revisa a fin de mes: 1, 2 o 3.',
       cuadernillo: true,
     }),
-    producto('ser', 'ser', 'cancha'),
+    producto('ser', 'ser', lugar),
   ]
 }
 
