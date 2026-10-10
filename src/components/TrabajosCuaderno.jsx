@@ -9,6 +9,7 @@ import {
   calificados,
   quitarTrabajo,
 } from '../lib/trabajosCuaderno.js'
+import { crearPrueba, quitarLecturas } from '../lib/pruebasBurbujas.js'
 
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
@@ -37,6 +38,9 @@ export default function TrabajosCuaderno({
   onNotas,
   onCalificar,
   fechaConPdc,
+  lecturas = {},
+  onLecturas,
+  onAbrirPrueba,
 }) {
   const { toast, confirmar } = useToast()
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
@@ -67,6 +71,19 @@ export default function TrabajosCuaderno({
     onCalificar(curso.id, fecha, `trabajo:${r.id}`)
   }
 
+  // Una prueba escrita con hoja de burbujas: nace como trabajo de Saber y se
+  // abre en su propia pantalla para poner la clave (lib/pruebasBurbujas.js).
+  const nuevaPrueba = () => {
+    const r = crearPrueba(trabajos, curso.id, { titulo: form.titulo, fecha })
+    if (!r) {
+      toast('Ponle un nombre a la prueba y elige la fecha.', 'error')
+      return
+    }
+    onTrabajos(r.trabajos)
+    setForm((f) => ({ ...f, titulo: '', fecha: '' }))
+    onAbrirPrueba?.(curso.id, r.id)
+  }
+
   const quitar = async (t) => {
     const ok = await confirmar({
       titulo: 'Quitar el trabajo',
@@ -78,6 +95,7 @@ export default function TrabajosCuaderno({
     const r = quitarTrabajo({ trabajos, notas }, curso.id, t.id)
     onTrabajos(r.trabajos)
     onNotas(r.notas)
+    if (t.prueba) onLecturas?.(quitarLecturas(lecturas, curso.id, t.id))
   }
 
   return (
@@ -195,6 +213,15 @@ export default function TrabajosCuaderno({
         >
           Guardar y calificar →
         </button>
+        {onAbrirPrueba ? (
+          <button
+            type="button"
+            onClick={nuevaPrueba}
+            className="w-full rounded-xl border border-primary/40 bg-card px-4 py-2.5 text-sm font-semibold text-primary"
+          >
+            🫧 Es una prueba escrita: calificarla con hoja de burbujas
+          </button>
+        ) : null}
       </div>
 
       {lista.length ? (
@@ -211,6 +238,15 @@ export default function TrabajosCuaderno({
                     {curso.students.length} calificados
                   </p>
                 </div>
+                {t.prueba && onAbrirPrueba ? (
+                  <button
+                    type="button"
+                    onClick={() => onAbrirPrueba(curso.id, t.id)}
+                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white"
+                  >
+                    🫧 Hoja de burbujas
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => onCalificar(curso.id, t.fecha, `trabajo:${t.id}`)}

@@ -1,0 +1,128 @@
+import { MAX_OPCIONES, MAX_PREGUNTAS, MIN_OPCIONES, corregir } from './hojaRespuestas.js'
+import { agregarTrabajo } from './trabajosCuaderno.js'
+import { ponerNota } from './notasDeClase.js'
+
+/**
+ * Las pruebas con hoja de respuestas, dentro del cuaderno.
+ *
+ * POR QUÉ ASÍ. Una prueba escrita ES un trabajo de Saber calificado con puntaje
+ * (lib/trabajosCuaderno.js): «16 sobre 20». Montarla sobre los trabajos hace que
+ * su nota vaya, sin código nuevo, a la clase de su fecha, al criterio del PDC,
+ * al registro, al Excel y al centralizador (RM 0001/2026: Saber vale 45). Lo
+ * único que se agrega es la clave y lo leído de cada hoja.
+ *
+ *   trabajos[cursoId][i].prueba = { opciones, preguntas: [{ texto, opciones, correcta }] }
+ *   lecturas[cursoId][trabajoId][clave] = { r: [índice | null | -1], en: ISO }
+ *
+ * Las lecturas van APARTE de los trabajos: cada hoja leída cambia lo leído, y
+ * los trabajos entran en la cuenta de hojas por imprimir; recontarlas por cada
+ * hoja que pasa por la cámara traba el teléfono.
+ *
+ * Se guarda lo que el estudiante MARCÓ, no sólo su nota: si el maestro corrige
+ * la clave después de leer las hojas (pasa: una clave mal puesta), las notas se
+ * recalculan solas sin volver a escanear.
+ */
+
+const preguntaVacia = (opciones) => ({
+  texto: '',
+  opciones: Array(opciones).fill(''),
+  correcta: null,
+})
+
+/** Crea la prueba como trabajo de Saber con puntaje. Devuelve { trabajos, id } o null. */
+export function crearPrueba(trabajos, cursoId, { titulo, fecha, preguntas = 10, opciones = 4 }) {
+  const n = Math.max(1, Math.min(MAX_PREGUNTAS, Math.round(Number(preguntas) || 10)))
+  const o = Math.max(MIN_OPCIONES, Math.min(MAX_OPCIONES, Math.round(Number(opciones) || 4)))
+  return agregarTrabajo(trabajos, cursoId, {
+    titulo,
+    fecha,
+    dimension: 'saber',
+    medicion: 'puntaje',
+    sobre: n,
+    prueba: { opciones: o, preguntas: Array.from({ length: n }, () => preguntaVacia(o)) },
+  })
+}
+
+/** ¿Toda pregunta tiene su respuesta correcta? Sin eso no se puede leer ninguna hoja. */
+export const claveCompleta = (prueba) =>
+  Boolean(prueba?.preguntas?.length) &&
+  prueba.preguntas.every(
+    (p) => Number.isInteger(p.correcta) && p.correcta >= 0 && p.correcta < p.opciones.length,
+  )
+
+/** Las notas de todas las hojas leídas, recalculadas con la clave actual. */
+function recalificar(notas, { cursoId, trabajo, lecturasPrueba }) {
+  let salida = notas
+  for (const [clave, { r }] of Object.entries(lecturasPrueba ?? {})) {
+    salida = ponerNota(salida, {
+      cursoId,
+      fecha: trabajo.fecha,
+      clave,
+      productoId: `trabajo:${trabajo.id}`,
+      valor: corregir(trabajo.prueba.preguntas, r).aciertos,
+    })
+  }
+  return salida
+}
+
+/**
+ * Cambia las preguntas o la clave. El puntaje («sobre») sigue al número de
+ * preguntas: una prueba de 12 preguntas se califica sobre 12.
+ * @returns { trabajos, notas }
+ */
+export function editarPrueba({ trabajos, notas, lecturas }, cursoId, id, prueba) {
+  const lista = trabajos?.[cursoId] ?? []
+  const actual = lista.find((t) => t.id === id)
+  if (!actual) return { trabajos, notas }
+  const trabajo = { ...actual, prueba, sobre: prueba.preguntas.length }
+  return {
+    trabajos: { ...trabajos, [cursoId]: lista.map((t) => (t.id === id ? trabajo : t)) },
+    notas: claveCompleta(prueba)
+      ? recalificar(notas, { cursoId, trabajo, lecturasPrueba: lecturas?.[cursoId]?.[id] })
+      : notas,
+  }
+}
+
+/** Agrega o quita preguntas al final, conservando las que ya estaban. */
+export function cambiarCantidad(prueba, n) {
+  const total = Math.max(1, Math.min(MAX_PREGUNTAS, Math.round(Number(n) || 1)))
+  const preguntas = prueba.preguntas.slice(0, total)
+  while (preguntas.length < total) preguntas.push(preguntaVacia(prueba.opciones))
+  return { ...prueba, preguntas }
+}
+
+/**
+ * Guarda lo leído de una hoja y pone la nota (aciertos sobre el total).
+ * @returns { lecturas, notas, resultado }
+ */
+export function guardarLectura({ trabajos, notas, lecturas }, cursoId, id, clave, respuestas) {
+  const trabajo = (trabajos?.[cursoId] ?? []).find((t) => t.id === id)
+  if (!trabajo?.prueba || !clave) return { lecturas, notas, resultado: null }
+  const r = trabajo.prueba.preguntas.map((_, i) => respuestas[i] ?? null)
+  const resultado = corregir(trabajo.prueba.preguntas, r)
+  const delCurso = lecturas?.[cursoId] ?? {}
+  return {
+    lecturas: {
+      ...lecturas,
+      [cursoId]: {
+        ...delCurso,
+        [id]: { ...(delCurso[id] ?? {}), [clave]: { r, en: new Date().toISOString() } },
+      },
+    },
+    notas: ponerNota(notas, {
+      cursoId,
+      fecha: trabajo.fecha,
+      clave,
+      productoId: `trabajo:${trabajo.id}`,
+      valor: resultado.aciertos,
+    }),
+    resultado,
+  }
+}
+
+/** Al quitar la prueba se van también sus lecturas. */
+export function quitarLecturas(lecturas, cursoId, id) {
+  if (!lecturas?.[cursoId]?.[id]) return lecturas
+  const { [id]: _fuera, ...resto } = lecturas[cursoId]
+  return { ...lecturas, [cursoId]: resto }
+}

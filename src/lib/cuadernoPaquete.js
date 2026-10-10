@@ -41,6 +41,9 @@ export const CAMPOS = [
   'ausencias',
   // Trabajos y presentaciones calificados a mano (30-09-2026).
   'trabajos',
+  // Lo leído de cada hoja de burbujas (10-10-2026): sin esto, al cambiar la
+  // clave en otro equipo las notas no se podrían recalcular.
+  'lecturas',
   // Proyectos de demostración de fin de trimestre (02-10-2026).
   'proyectos',
   // La evaluación de logros de cada trimestre (02-10-2026).

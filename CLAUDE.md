@@ -88,9 +88,13 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   ordena las letras giradas por posición y «avitcudorP» sale a veces «avticudorP». Por eso se
   colaron esas 4 filas. `comun.lineas()` descarta ahora todo lo que no venga derecho
   (`upright`); A/B sobre el mismo PDF: la extracción de contenidos sale con hash idéntico.
-- **E2E en rojo** desde antes de la gestión actual de cambios: falla en
-  `e2e/flujo-critico.spec.js:89`, esperando los temas del catálogo (2 de 3 pruebas). No lo
-  causaron los cambios recientes, pero es la red de seguridad del flujo crítico.
+- **E2E en verde** desde el 09-10-2026: las 9 pruebas de `e2e/` pasan en CI (la falla de
+  `e2e/flujo-critico.spec.js:89`, esperando los temas del catálogo, ya no aparece).
+- **Pruebas con hoja de burbujas (estilo ZipGrade, 10-10-2026).** Una prueba escrita es un
+  *trabajo* de Saber con puntaje (`lib/pruebasBurbujas.js`): su nota va sola al criterio del
+  PDC. La geometría de la hoja vive SÓLO en `lib/hojaRespuestas.js` y la usan el PDF y el
+  lector (`lib/leerHojaRespuestas.js`, sin OpenCV: 4 cuadrados negros + homografía). Lo leído
+  se guarda en `lecturas`, aparte de `trabajos`, para que corregir la clave recalcule notas.
 - **Educación Especial**, siguiente paso natural: vista mensual del PDC —rotulada como
   *organización temporal del PDC*, porque la Guía Metodológica no contempla un «plan mensual»
   como instrumento aparte. El análisis de tarea por pasos ya está (`lib/analisisTarea.js`): el

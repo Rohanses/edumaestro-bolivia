@@ -70,7 +70,9 @@ export function criterioDe(plan, { num, dimension, posicion, total }) {
 export const productoDeTrabajo = (t) => ({
   id: `trabajo:${t.id}`,
   titulo: t.titulo,
-  consigna: 'Trabajo o presentación registrado a mano.',
+  consigna: t.prueba
+    ? `Prueba escrita con hoja de respuestas (${t.prueba.preguntas?.length ?? t.sobre} preguntas).`
+    : 'Trabajo o presentación registrado a mano.',
   dimension: t.dimension,
   medicion: t.medicion === 'puntaje' ? 'conteo' : 'cotejo',
   meta: t.medicion === 'puntaje' ? Number(t.sobre) || 10 : undefined,
