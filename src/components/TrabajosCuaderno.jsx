@@ -12,6 +12,7 @@ import {
   quitarTrabajo,
   recordatoriosDe,
 } from '../lib/trabajosCuaderno.js'
+import { crearPrueba, quitarLecturas } from '../lib/pruebasBurbujas.js'
 
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
@@ -49,6 +50,9 @@ export default function TrabajosCuaderno({
   userId = null,
   fotosPorTrabajo = {},
   onFotos,
+  lecturas = {},
+  onLecturas,
+  onAbrirPrueba,
 }) {
   const { toast, confirmar } = useToast()
   const [cursoId, setCursoId] = useState(cursoInicial || cursos[0]?.id || '')
@@ -85,6 +89,20 @@ export default function TrabajosCuaderno({
     setFotosDe(r.id)
   }
 
+  // Una prueba escrita con hoja de burbujas: nace como trabajo de Saber y se
+  // abre en su propia pantalla para poner la clave (lib/pruebasBurbujas.js).
+  const nuevaPrueba = () => {
+    const r = crearPrueba(trabajos, curso.id, { titulo: form.titulo, fecha })
+    if (!r) {
+      toast('Ponle un nombre a la prueba y elige la fecha.', 'error')
+      return
+    }
+    onTrabajos(r.trabajos)
+    setForm((f) => ({ ...f, titulo: '', fecha: '' }))
+    setMasOpciones(false)
+    onAbrirPrueba?.(curso.id, r.id)
+  }
+
   const quitar = async (t) => {
     const ok = await confirmar({
       titulo: 'Quitar la tarea',
@@ -96,6 +114,7 @@ export default function TrabajosCuaderno({
     const r = quitarTrabajo({ trabajos, notas }, curso.id, t.id)
     onTrabajos(r.trabajos)
     onNotas(r.notas)
+    if (t.prueba) onLecturas?.(quitarLecturas(lecturas, curso.id, t.id))
   }
 
   if (fotosDe) {
@@ -264,6 +283,15 @@ export default function TrabajosCuaderno({
         >
           Guardar y marcar quién entregó →
         </button>
+        {onAbrirPrueba ? (
+          <button
+            type="button"
+            onClick={nuevaPrueba}
+            className="w-full rounded-xl border border-primary/40 bg-card px-4 py-2.5 text-sm font-semibold text-primary"
+          >
+            🫧 Es una prueba escrita: corregirla con foto (hoja de burbujas)
+          </button>
+        ) : null}
       </div>
 
       {lista.length ? (
@@ -275,7 +303,7 @@ export default function TrabajosCuaderno({
               <li key={t.id} className="flex items-center gap-2 px-2 py-1.5">
                 <button
                   type="button"
-                  onClick={() => setFotosDe(t.id)}
+                  onClick={() => (t.prueba && onAbrirPrueba ? onAbrirPrueba(curso.id, t.id) : setFotosDe(t.id))}
                   className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-1 text-left hover:bg-primary/5"
                 >
                   <span className="min-w-0 flex-1">
@@ -283,6 +311,7 @@ export default function TrabajosCuaderno({
                     <span className="block text-xs text-slate-500">
                       {conDia(t.fecha)}
                       {t.fecha === hoy ? ' · hoy' : ''} · {t.dimension.toUpperCase()} ·{' '}
+                      {t.prueba ? '🫧 prueba · ' : ''}
                       {t.medicion === 'puntaje' ? `sobre ${t.sobre}` : 'entregó sí/no'} · {n} de{' '}
                       {curso.students.length} marcados
                       {userId ? ` · ${conFoto ? `📷 ${conFoto}` : 'sin fotos'}` : ''}
