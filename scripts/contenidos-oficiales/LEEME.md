@@ -114,6 +114,10 @@ pertenece a la columna donde **empieza** (su `x0`), que es lo que hace `comun.li
   queda al pie de la página anterior. El año se deduce por orden dentro del área.
 - **El área se asigna por posición**, no por página: el epígrafe de la siguiente área suele
   aparecer *debajo* del último año de la anterior.
+  Vale también para las tablas sin cabecera: Lengua Originaria 3° (pág. 62) no trae su
+  «CONTENIDOS DEL TERCER AÑO» y debajo, en la misma página, empieza Lengua Extranjera.
+  Tomando el área de la última marca de la página, la tabla se descartaba entera; quedó
+  fuera de las migraciones del 18-08 y se cargó aparte el 2026-10-10.
 - **El lomo va girado, y ésa es la forma de reconocerlo.** Filtrarlo por nombre
   (`comun.LOMO`) no basta: como el texto va de canto, pdfplumber ordena sus letras por
   posición y «avitcudorP» sale a veces como «avticudorP». Cuatro perfiles de Secundaria
