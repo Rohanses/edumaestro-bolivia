@@ -25,6 +25,7 @@ import {
  *             distrito, unidad_educativa, director, maestro,
  *             objetivoHolistico, areas: [{ area, objetivoAprendizaje, semanas, criterios }] }
  *  - onConfirmar: callback "Confirmar y descargar"
+ *  - descargando: el documento se está generando; el botón gira y no acepta otro toque
  *  - advertencia: texto opcional (borrador incompleto) mostrado arriba en ámbar
  */
 
@@ -44,6 +45,7 @@ export default function VistaPreviaPDC({
   onClose,
   datos,
   onConfirmar,
+  descargando = false,
   advertencia = '',
   formato,
   orientacion = 'vertical',
@@ -158,8 +160,8 @@ export default function VistaPreviaPDC({
           <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
             ← Volver al editor
           </Button>
-          <Button onClick={onConfirmar} className="w-full sm:w-auto">
-            ⬇️ Descargar .docx
+          <Button onClick={onConfirmar} loading={descargando} className="w-full sm:w-auto">
+            {descargando ? 'Preparando…' : '⬇️ Descargar .docx'}
           </Button>
         </div>
       }

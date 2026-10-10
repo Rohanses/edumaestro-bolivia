@@ -10,6 +10,7 @@ import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import PaquetesCreditos from '../components/PaquetesCreditos.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 // Lo que compra cada crédito (no prometer features inexistentes).
 const BENEFICIOS = [
@@ -56,10 +57,10 @@ export default function Suscripcion() {
         return fetchPaquetes(c)
       })
       .then(setPaquetes)
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(traducirError(e)))
     fetchMiComprobante()
       .then((d) => setMio(d ?? null))
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(traducirError(e)))
     // Referidos: si la migración aún no está aplicada, la tarjeta no se muestra.
     fetchMisReferidos()
       .then(setReferidos)

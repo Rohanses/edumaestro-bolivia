@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { fetchMiVoto, votarSecuencia, quitarVoto } from '../lib/valoracionesQueries.js'
+import { traducirError } from '../lib/traducirError.js'
 
 /**
  * Componente de valoración con 5 estrellas.
@@ -57,7 +58,7 @@ export default function ValoracionEstrellas({
       }
       onCambio?.()
     } catch (e) {
-      setError(e.message)
+      setError(traducirError(e))
     } finally {
       setGuardando(false)
     }

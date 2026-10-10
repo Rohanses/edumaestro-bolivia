@@ -88,6 +88,7 @@ import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelC
 import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
 import { documentosConElPdc } from '../lib/documentosVinculados.js'
+import { traducirError } from '../lib/traducirError.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
 // «Otras modalidades»: juntas son menos del 5 % de los PDC.
@@ -982,6 +983,9 @@ export default function NuevoPDC() {
   }
 
   const onDescargarDesdePrevia = async () => {
+    // La vista previa sigue abierta mientras se genera el Word: un segundo toque
+    // en «Descargar .docx» bajaba el documento dos veces.
+    if (descargando) return
     // Cuenta sin activar: puede explorar y armar el plan, pero descargar
     // requiere activación (el trigger de la DB es el backstop real).
     if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
@@ -1053,7 +1057,7 @@ export default function NuevoPDC() {
       await guardarOActualizar()
     } catch (e) {
       setVistaPreviaAbierta(false)
-      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${traducirError(e)}`)
       return
     }
     // El aviso va DESPUÉS de que el archivo exista, y el fallo se cuenta.
@@ -1079,7 +1083,7 @@ export default function NuevoPDC() {
         setTimeout(() => window.location.assign('/historial'), 3500)
         return
       }
-      setError(`No se pudo generar el documento: ${e.message}`)
+      setError(`No se pudo generar el documento: ${traducirError(e)}`)
       toast(
         'No se pudo generar el documento. Tu plan quedó guardado; vuelve a intentarlo.',
         'error',
@@ -1175,7 +1179,7 @@ export default function NuevoPDC() {
       track('pdc_borrador_guardado', { nivel: datos.nivel })
       navigate('/historial')
     } catch (e) {
-      setError(`No se pudo guardar: ${e.message}`)
+      setError(`No se pudo guardar: ${traducirError(e)}`)
     } finally {
       setGuardando(false)
     }
@@ -1976,6 +1980,7 @@ export default function NuevoPDC() {
               : ''
         }
         onConfirmar={onDescargarDesdePrevia}
+        descargando={descargando}
         formato={formatoActual}
         orientacion={orientacionActual}
         onCambiarOrientacion={puedeElegirOrientacion(datos.nivel) ? cambiarOrientacion : null}

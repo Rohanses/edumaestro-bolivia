@@ -21,6 +21,7 @@ import {
 import { crearTareasPdf } from '../lib/tareasAusenciaPdf.js'
 import { compartirPdf } from '../lib/compartirPdf.js'
 import { aISO } from '../lib/calendarioEscolar.js'
+import { traducirError } from '../lib/traducirError.js'
 
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 
@@ -130,7 +131,7 @@ export default function AusenciasCuaderno({
         toast('Este equipo no comparte archivos: se descargó el PDF para adjuntarlo.', 'info')
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
-      toast(`No se pudo crear la tarea: ${e.message}`, 'error')
+      toast(`No se pudo crear la tarea: ${traducirError(e)}`, 'error')
     }
   }
 

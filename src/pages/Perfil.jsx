@@ -15,6 +15,7 @@ import { useToast } from '../components/ui/Toast.jsx'
 import { creditosDe, esIlimitado, formatoFecha } from '../lib/planes.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
 import { avisoContrasenaFiltrada, traducirErrorContrasena, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
+import { traducirError } from '../lib/traducirError.js'
 
 export default function Perfil() {
   const { user, profile, signOut, eliminarCuenta, refreshProfile, updatePassword } = useAuth()
@@ -45,7 +46,7 @@ export default function Perfil() {
     try {
       await eliminarCuenta() // borra datos y cierra sesión → redirige a /login
     } catch (err) {
-      toast(`No se pudo eliminar la cuenta: ${err.message}`, 'error')
+      toast(`No se pudo eliminar la cuenta: ${traducirError(err)}`, 'error')
       setEliminando(false)
     }
   }

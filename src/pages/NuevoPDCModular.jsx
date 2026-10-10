@@ -36,6 +36,7 @@ import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { fetchPerfilSalida } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import { traducirError } from '../lib/traducirError.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-modular'
 
@@ -364,7 +365,7 @@ export default function NuevoPDCModular() {
       track('docx_modular_descargado', { campo: datos.campo })
       toast('⬇️ Descargando tu PDC modular (también quedó guardado en tu historial)', 'info')
     } catch (e) {
-      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${traducirError(e)}`)
     } finally {
       setDescargando(false)
     }
@@ -384,7 +385,7 @@ export default function NuevoPDCModular() {
       toast('✅ PDC modular guardado en tu historial')
       navigate('/historial')
     } catch (e) {
-      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${traducirError(e)}`)
     } finally {
       setGuardando(false)
     }

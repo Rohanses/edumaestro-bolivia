@@ -10,6 +10,7 @@ import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
 import PaquetesCreditos from './PaquetesCreditos.jsx'
 import { useToast } from './ui/Toast.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 /**
  * La recarga, encima de lo que el maestro estaba haciendo.
@@ -79,7 +80,7 @@ function ModalRecarga({ origen, onClose }) {
         setPaquetes(ps)
         setElegido(ps.find((p) => p.destacado) ?? ps[0])
       })
-      .catch((e) => vivo && setError(e.message))
+      .catch((e) => vivo && setError(traducirError(e)))
     return () => {
       vivo = false
     }

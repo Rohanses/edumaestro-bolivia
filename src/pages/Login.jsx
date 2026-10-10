@@ -7,6 +7,7 @@ import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
 import LegalFooter from '../components/LegalFooter.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 export default function Login() {
   const { signIn, verifySignupCode, resendSignupCode, resetPassword } = useAuth()
@@ -17,6 +18,9 @@ export default function Login() {
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
   const [loading, setLoading] = useState(false)
+  // Reenviar no tenía estado: el maestro tocaba, no veía nada y volvía a
+  // tocar hasta topar el límite de correos de Supabase.
+  const [reenviando, setReenviando] = useState(false)
 
   const onRecuperar = async (e) => {
     e.preventDefault()
@@ -34,7 +38,7 @@ export default function Login() {
       setError(
         /rate limit/i.test(err.message)
           ? 'Límite de correos alcanzado. Espera unos minutos.'
-          : err.message,
+          : traducirError(err),
       )
     } finally {
       setLoading(false)
@@ -65,14 +69,12 @@ export default function Login() {
             )
             setFase('codigo')
           } else {
-            setError(e2.message)
+            setError(traducirError(e2))
           }
         }
       } else {
         setError(
-          err.message === 'Invalid login credentials'
-            ? 'Correo o contraseña incorrectos.'
-            : err.message,
+          traducirError(err),
         )
       }
     } finally {
@@ -91,7 +93,7 @@ export default function Login() {
       setError(
         /invalid|expired/i.test(err.message)
           ? 'Código incorrecto o vencido. Solicita uno nuevo.'
-          : err.message,
+          : traducirError(err),
       )
     } finally {
       setLoading(false)
@@ -100,6 +102,7 @@ export default function Login() {
 
   const onReenviar = async () => {
     setError('')
+    setReenviando(true)
     try {
       await resendSignupCode(form.email)
       setAviso('Te enviamos un nuevo código. Revisa tu bandeja (y la carpeta de spam).')
@@ -107,8 +110,10 @@ export default function Login() {
       setError(
         /rate limit/i.test(err.message)
           ? 'Límite de correos alcanzado. Espera unos minutos e inténtalo de nuevo.'
-          : err.message,
+          : traducirError(err),
       )
+    } finally {
+      setReenviando(false)
     }
   }
 
@@ -239,8 +244,12 @@ export default function Login() {
               </Button>
             </form>
             <div className="mt-4 flex items-center justify-between text-sm">
-              <button onClick={onReenviar} className="font-medium text-primary hover:underline">
-                Reenviar código
+              <button
+                onClick={onReenviar}
+                disabled={reenviando}
+                className="font-medium text-primary hover:underline disabled:cursor-wait disabled:opacity-60"
+              >
+                {reenviando ? 'Enviando…' : 'Reenviar código'}
               </button>
               <button
                 onClick={() => {
