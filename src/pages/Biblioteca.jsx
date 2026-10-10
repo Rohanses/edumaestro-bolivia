@@ -8,6 +8,7 @@ import { fetchDocumentos, urlDocumento, registrarDescarga } from '../lib/bibliot
 import { useCarga } from '../hooks/useCarga.js'
 import { useCategoriasBiblioteca } from '../hooks/useCategoriasBiblioteca.js'
 import FichasGeneradas from '../components/FichasGeneradas.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 /**
  * Biblioteca del maestro: formatos y documentos listos para descargar y
@@ -51,7 +52,7 @@ export default function Biblioteca() {
       a.remove()
       registrarDescarga(doc.id)
     } catch (err) {
-      toast(err.message, 'error')
+      toast(traducirError(err), 'error')
     }
   }
 

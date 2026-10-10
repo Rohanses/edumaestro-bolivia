@@ -21,6 +21,7 @@ import Card from '../components/ui/Card.jsx'
 import Modal from '../components/ui/Modal.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 const COLOR_NIVEL = {
   Inicial: 'amber',
@@ -93,7 +94,7 @@ export default function Historial() {
       toast('⬇️ Descargando tu PDC en Word', 'info')
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
-      toast(`No se pudo descargar: ${e.message}`, 'error')
+      toast(`No se pudo descargar: ${traducirError(e)}`, 'error')
     } finally {
       setDescargandoId(null)
     }
@@ -114,7 +115,7 @@ export default function Historial() {
       }
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
-      toast(`No se pudo compartir: ${e.message}`, 'error')
+      toast(`No se pudo compartir: ${traducirError(e)}`, 'error')
     } finally {
       setCompartiendoId(null)
     }
@@ -278,6 +279,10 @@ export default function Historial() {
     try {
       await deletePDC(aEliminar.id)
       setAEliminar(null)
+    } catch (e) {
+      // Sin esto, si fallaba la red el botón dejaba de girar y el modal seguía
+      // abierto sin decir nada: parecía que «Eliminar» no hacía caso.
+      toast(`No se pudo eliminar: ${traducirError(e)}`, 'error')
     } finally {
       setEliminando(false)
     }
@@ -402,7 +407,7 @@ export default function Historial() {
                       'exito',
                     )
                   })
-                  .catch((e) => toast(`No se pudo guardar: ${e.message}`, 'error'))
+                  .catch((e) => toast(`No se pudo guardar: ${traducirError(e)}`, 'error'))
               }
               className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${
                 hoja === o

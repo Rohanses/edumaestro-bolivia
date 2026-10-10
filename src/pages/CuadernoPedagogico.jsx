@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { siEsVersionVieja } from "../lib/recargaPorVersion.js";
-import * as pdfjsLib from "pdfjs-dist";
-import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import * as XLSX from "xlsx-js-style";
 import { useAuth } from "../hooks/useAuth.js";
 import { usePDC } from "../hooks/usePDC.js";
 import { track } from "../lib/analytics.js";
@@ -127,13 +124,29 @@ import { gastarCreditos } from "../lib/herramientasQueries.js";
 import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
 import { descargarArchivo } from "../lib/descargarArchivo.js";
+import { traducirError } from "../lib/traducirError.js";
 
 // Exportar el cuaderno cuesta créditos. Los créditos desbloquean la LISTA
 // cargada actual e incluyen ambos formatos (Excel y PDF) y las re-descargas;
 // cargar una lista SIE nueva vuelve a cobrar. El plan ilimitado exporta gratis.
 const COSTO_CUADERNO = 5;
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+// Excel y el lector de PDF se cargan recién cuando se usan. Importados arriba
+// pesaban ~1,3 MB dentro de esta página, y el maestro que sólo pasa lista con
+// datos móviles los bajaba igual cada vez que abría el cuaderno.
+let XLSX = null;
+async function cargarXLSX() {
+  XLSX ??= await import("xlsx-js-style");
+  return XLSX;
+}
+async function cargarPdfjs() {
+  const [pdfjsLib, { default: workerUrl }] = await Promise.all([
+    import("pdfjs-dist"),
+    import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
+  ]);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+  return pdfjsLib;
+}
 
 const SYSTEM_OPTIONS = [
   { value: "regular", label: "Educación Regular" },
@@ -257,6 +270,7 @@ function detectSystem(groups) {
 
 async function extractPdfLines(file) {
   const bytes = new Uint8Array(await file.arrayBuffer());
+  const pdfjsLib = await cargarPdfjs();
   const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
   const lines = [];
 
@@ -305,6 +319,7 @@ async function leerArchivoLista(file) {
     else if (/sheet|excel/.test(file.type) || inicio.startsWith("PK")) extension = "xlsx";
   }
   if (["xlsx", "xls", "csv"].includes(extension)) {
+    await cargarXLSX();
     const libro = XLSX.read(await file.arrayBuffer(), { type: "array" });
     return libro.SheetNames.flatMap((hoja) => XLSX.utils.sheet_to_csv(libro.Sheets[hoja], { FS: "\t" }).split(/\r?\n/));
   }
@@ -1896,7 +1911,7 @@ function CuadernoEditor({ userId }) {
             );
           }
         })
-        .catch((e) => toast(e.message, "error"));
+        .catch((e) => toast(traducirError(e), "error"));
     }, 4000);
     return () => clearTimeout(id);
   }, [enMiCuenta, userId, firmaPaquete, toast, syncKey, tsKey, esEjemplo]);
@@ -1916,7 +1931,7 @@ function CuadernoEditor({ userId }) {
         toast("Tu cuaderno quedó guardado en tu cuenta: ábrelo desde cualquier equipo.", "exito");
         track("cuaderno_sync_encendido", { cursos: paquete.resumen.cursos });
       } catch (e) {
-        toast(e.message, "error");
+        toast(traducirError(e), "error");
         setEnMiCuenta(false);
         if (syncKey) localStorage.setItem(syncKey, "0");
       } finally {
@@ -1936,7 +1951,7 @@ function CuadernoEditor({ userId }) {
       setRespaldoNube(null);
       toast("Tu cuaderno ya no está guardado en tu cuenta.", "info");
     } catch (e) {
-      toast(e.message, "error");
+      toast(traducirError(e), "error");
     }
   }
 
@@ -1954,7 +1969,7 @@ function CuadernoEditor({ userId }) {
       setEnMiCuenta(true);
       if (syncKey) localStorage.setItem(syncKey, "1");
     } catch (e) {
-      toast(e.message, "error");
+      toast(traducirError(e), "error");
     } finally {
       setSincronizando(false);
     }
@@ -2003,7 +2018,7 @@ function CuadernoEditor({ userId }) {
       track("adaptaciones_revisar", { pdc: items.length });
       setRevisionAdapt({ fase: "revisar", items });
     } catch (e) {
-      toast(`No se pudieron preparar las adaptaciones: ${e.message}`, "error");
+      toast(`No se pudieron preparar las adaptaciones: ${traducirError(e)}`, "error");
     } finally {
       setPreparandoAdapt(false);
     }
@@ -2252,6 +2267,7 @@ function CuadernoEditor({ userId }) {
   async function leerListaExcel(file) {
     // Valores crudos (raw) y fechas como fecha: formateado, un RUDE numérico sale
     // «8.09812E+13». textoCelda lo escribe entero.
+    await cargarXLSX();
     const libro = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: "array", cellDates: true });
     const hojas = libro.SheetNames.map((nombre) => ({
       nombre,
@@ -2655,7 +2671,7 @@ function CuadernoEditor({ userId }) {
       await exportarArchivo(formato);
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear el ${formato === "excel" ? "Excel" : "PDF"}: ${e.message}`, "error");
+      toast(`No se pudo crear el ${formato === "excel" ? "Excel" : "PDF"}: ${traducirError(e)}`, "error");
     } finally {
       setCobrando(false);
     }
@@ -2734,6 +2750,7 @@ function CuadernoEditor({ userId }) {
         toast("No marcaste nada del cuaderno para el Excel (los PDC, guías y evaluaciones van sólo en el PDF).", "error");
         return;
       }
+      await cargarXLSX();
       exportWorkbook({ ...args, casillas: casillasExcel, casillasPapel: casillas, opciones: opcionesDelPdf(config, partesDisponibles({ conPdc: Boolean(planesExport) })) });
     }
     else {
@@ -2980,7 +2997,7 @@ function CuadernoEditor({ userId }) {
       track("cuaderno_credenciales", { cursos: selectedGroups.length, estudiantes: totalEstudiantes });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudieron crear las credenciales: ${e.message}`, "error");
+      toast(`No se pudieron crear las credenciales: ${traducirError(e)}`, "error");
     } finally {
       setCobrando(false);
     }
@@ -3081,7 +3098,7 @@ function CuadernoEditor({ userId }) {
       track("nee_lista_descargada", { estudiantes: totalNee });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear la lista: ${e.message}`, "error");
+      toast(`No se pudo crear la lista: ${traducirError(e)}`, "error");
     }
   }
 
@@ -3118,7 +3135,7 @@ function CuadernoEditor({ userId }) {
       });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear el informe: ${e.message}`, "error");
+      toast(`No se pudo crear el informe: ${traducirError(e)}`, "error");
     }
   }
 
@@ -3139,7 +3156,7 @@ function CuadernoEditor({ userId }) {
       track("registro_detallado_descargado", { estudiantes: group.students.length });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear el registro detallado: ${e.message}`, "error");
+      toast(`No se pudo crear el registro detallado: ${traducirError(e)}`, "error");
     }
   }
 
@@ -3185,7 +3202,7 @@ function CuadernoEditor({ userId }) {
       toast("⬇️ Descargando el PDC en Word", "info");
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo descargar el PDC: ${e.message}`, "error");
+      toast(`No se pudo descargar el PDC: ${traducirError(e)}`, "error");
     } finally {
       setDescargandoPdc(null);
     }
@@ -3253,7 +3270,7 @@ function CuadernoEditor({ userId }) {
       track("demostracion_descargada", { estilo: proyecto.estilo, cursos: cursos.length, minutos: proyecto.minutos });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear el plan: ${e.message}`, "error");
+      toast(`No se pudo crear el plan: ${traducirError(e)}`, "error");
     }
   }
 
@@ -3359,7 +3376,7 @@ function CuadernoEditor({ userId }) {
       });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear la evaluación: ${e.message}`, "error");
+      toast(`No se pudo crear la evaluación: ${traducirError(e)}`, "error");
     }
   }
 
@@ -3402,7 +3419,7 @@ function CuadernoEditor({ userId }) {
       });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear la evaluación: ${e.message}`, "error");
+      toast(`No se pudo crear la evaluación: ${traducirError(e)}`, "error");
     }
   }
 
@@ -3498,7 +3515,7 @@ function CuadernoEditor({ userId }) {
         });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear el PDF: ${e.message}`, "error");
+      toast(`No se pudo crear el PDF: ${traducirError(e)}`, "error");
     } finally {
       setCobrando(false);
     }
@@ -3549,7 +3566,7 @@ function CuadernoEditor({ userId }) {
       });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear el PDF: ${e.message}`, "error");
+      toast(`No se pudo crear el PDF: ${traducirError(e)}`, "error");
     } finally {
       setCobrando(false);
     }
@@ -3730,7 +3747,7 @@ function CuadernoEditor({ userId }) {
       track("autoevaluacion_registro", { estudiantes: lista.reduce((t, c) => t + c.students.length, 0), paralelos: lista.length });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudo crear el registro: ${e.message}`, "error");
+      toast(`No se pudo crear el registro: ${traducirError(e)}`, "error");
     }
   }
   function descargarFichasAutoevaluacion(cursoOGrupo, periodo) {
@@ -3741,7 +3758,7 @@ function CuadernoEditor({ userId }) {
       track("autoevaluacion_fichas", { estudiantes: lista.reduce((t, c) => t + c.students.length, 0), paralelos: lista.length });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
-      toast(`No se pudieron crear las fichas: ${e.message}`, "error");
+      toast(`No se pudieron crear las fichas: ${traducirError(e)}`, "error");
     }
   }
   const conPuntaje = selectedGroups.some((g) => !evaluacionCualitativa(g));
