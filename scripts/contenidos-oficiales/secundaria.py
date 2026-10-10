@@ -40,6 +40,7 @@ for i, p in enumerate(pdf.pages):
     elif abierto and (not marcas or marcas[0][0] > 40):            # tabla que sigue en esta página
         regiones.append((0, marcas[0][0] if marcas else p.height, area, anio, xs))
     abierto = False; colgado = None
+    area_al_empezar = area
     for k, (y, tipo, val) in enumerate(marcas):
         fin = marcas[k+1][0] if k+1 < len(marcas) else p.height
         if tipo == 'area': area = val; vistos.setdefault(val, [])
@@ -55,13 +56,16 @@ for i, p in enumerate(pdf.pages):
             if fin >= p.height: abierto = True
     for y0 in sorted(set(t[0] for t in trims) - usados):           # tabla sin cabecera: el año va por orden
         cols = [t for t in trims if t[0] == y0][:3]
-        previos = (vistos.get(area) or []) + [a for _, _, ar, a, _ in regiones if ar == area]
+        # el área es la del epígrafe que queda ENCIMA de la tabla, no la última de la
+        # página: Lengua Originaria 3° no trae cabecera y debajo empieza Lengua Extranjera
+        area_tabla = next((v for y, tipo, v in reversed(marcas) if tipo == 'area' and y < y0), area_al_empezar)
+        previos = (vistos.get(area_tabla) or []) + [a for _, _, ar, a, _ in regiones if ar == area_tabla]
         if len(cols) < 3 or not previos: continue
         siguiente = ORDEN[min(ORDEN.index(previos[-1]) + 1, 5)]
         if siguiente in previos: continue
         xs = columnas(cols, verticales)
-        regiones.append((y0 + 6, next((y for y, _, _ in marcas if y > y0 + 5), p.height), area, siguiente, xs))
-        anio = siguiente
+        regiones.append((y0 + 6, next((y for y, _, _ in marcas if y > y0 + 5), p.height), area_tabla, siguiente, xs))
+        if area_tabla == area: anio = siguiente
 
     for desde, hasta, area_r, an, cols in regiones:
         if not (area_r and an and cols): continue

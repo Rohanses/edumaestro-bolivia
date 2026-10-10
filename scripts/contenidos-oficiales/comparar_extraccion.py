@@ -25,8 +25,12 @@ with (SCRIPTS / 'filas.json').open(encoding='utf-8') as origen:
     extraidas = {clave(fila) for fila in json.load(origen)}
 
 versionadas = set()
+# Inicial no sale de este extractor; las demás migraciones de contenidos oficiales sí
+# (la de Lengua Originaria 3° llegó después, el 2026-10-10).
 for ruta in sorted((RAIZ / 'supabase' / 'migrations').glob(
-        '2026-08-18-contenidos-oficiales-*.sql')):
+        '2026-*-contenidos-oficiales-*.sql')):
+    if ruta.name.endswith('-inicial.sql'):
+        continue
     for linea in ruta.read_text(encoding='utf-8').splitlines():
         match = PATRON.match(linea)
         if match:

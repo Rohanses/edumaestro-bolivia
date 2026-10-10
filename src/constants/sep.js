@@ -140,10 +140,10 @@ export function encabezadoDeNivel(nivel, grado) {
  */
 export const AREAS_SIN_CATALOGO = ['Lengua Originaria']
 export const sinCatalogo = (area) => AREAS_SIN_CATALOGO.includes(area)
-// Hay unos pocos temas (Primaria 1° y 2°, en quechua; Secundaria 1° y 2°): por
-// eso «casi», no «ninguno».
+// Hay unos pocos temas (Primaria 1° y 2°, en quechua; Secundaria 1° a 3°, que es
+// hasta donde la norma desarrolla el área): por eso «casi», no «ninguno».
 export const avisoSinCatalogo = (area) =>
-  `Casi no tenemos contenidos de ${area} (solo unos pocos de 1.° y 2.°): puedes incluirla, pero lo más probable es que sus temas, objetivos y semanas los escribas tú.`
+  `Casi no tenemos contenidos de ${area} (solo unos pocos de los primeros años): puedes incluirla, pero lo más probable es que sus temas, objetivos y semanas los escribas tú.`
 
 export const AREAS_POR_NIVEL = {
   Inicial: [
