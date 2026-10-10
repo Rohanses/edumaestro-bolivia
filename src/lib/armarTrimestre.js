@@ -29,7 +29,7 @@ const gradoNum = (grado) => Number(String(grado ?? '').match(/\d+/)?.[0]) || 0
 export function deportesDelGrado({ area, grado }) {
   const g = gradoNum(grado)
   return FAMILIAS.filter(
-    (f) => !NO_SON_DEPORTE.has(f.id) && f.area.test(area ?? '') && (f.guias?.[g]?.length ?? 0) >= GUIAS_POR_MES,
+    (f) => f.deporte !== false && !NO_SON_DEPORTE.has(f.id) && f.area.test(area ?? '') && (f.guias?.[g]?.length ?? 0) >= GUIAS_POR_MES,
   ).map((f) => ({ id: f.id, nombre: f.nombre, meses: Math.floor(f.guias[g].length / GUIAS_POR_MES) }))
 }
 

@@ -6,6 +6,13 @@ y una **página del cuadernillo** del estudiante. Se descargan desde el Cuaderno
 **Cobertura:** Educación Física de Primaria, 4° a 6°. Los 138 temas del catálogo de esos grados
 tienen familia, y lo vigila `src/lib/guiasClase/guiasClase.test.js`.
 
+**Matemática de Primaria 4°, 1.er trimestre** (10-10-2026, `matematica.js`): 8 guías de aula
+(números de 4 y 5 cifras, suma, resta, combinadas, polígonos y cuerpos). Los temas del 2.º y 3.º
+trimestre quedan sin guía a propósito, y lo vigila `matematica.test.js`. La familia lleva
+`lugar: 'aula'` (lo que se califica no es «en la cancha»), `rotulos` (cálculo mental en vez de
+calentamiento; «Si falta tiempo» en vez de «Si llueve»), `deporte: false` (no entra en «Armar mi
+trimestre») y una `clave` por guía con las respuestas de la página.
+
 | Trimestre | Familias | Archivo |
 |---|---|---|
 | 1.º | Salud · Capacidades físicas · Gimnasia · Juegos | `salud.js`, `capacidadesJuegos.js`, `gimnasia.js` |
@@ -33,6 +40,8 @@ tienen familia, y lo vigila `src/lib/guiasClase/guiasClase.test.js`.
 
 ## Agregar una familia
 
-1. Un archivo con `FAMILIA_X` (área, grados, regex de temas, molde) y `GUIAS_X` por grado.
+1. Un archivo con `FAMILIA_X` (área, grados, regex de temas, molde) y `GUIAS_X` por grado. Una
+   familia de aula necesita además su molde, su glosario (`cartillas/glosario.js`), su escena
+   (`cartillas/dibujos.js`) y su entrada en `enCancha.js` con `aula: true`.
 2. Registrarla en `FAMILIAS` de `index.js`; el orden importa cuando dos regex casan.
 3. Añadir sus temas reales del catálogo al test de cobertura.
