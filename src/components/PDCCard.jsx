@@ -5,6 +5,7 @@ import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
 import Button from './ui/Button.jsx'
 import { useToast } from './ui/Toast.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 const COLOR_NIVEL = {
   Inicial: 'amber',
@@ -27,7 +28,7 @@ export default function PDCCard({ pdc, onDownload }) {
       // Sin esto el fallo se tragaba entero: el spinner se apagaba y no bajaba
       // nada, que es indistinguible de una descarga que sí ocurrió.
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
-      toast(`No se pudo descargar: ${e.message}`, 'error')
+      toast(`No se pudo descargar: ${traducirError(e)}`, 'error')
     } finally {
       setDescargando(false)
     }

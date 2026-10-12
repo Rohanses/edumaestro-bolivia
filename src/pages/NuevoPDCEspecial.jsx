@@ -37,6 +37,7 @@ import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import { traducirError } from '../lib/traducirError.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-especial'
 
@@ -421,7 +422,7 @@ export default function NuevoPDCEspecial() {
       track('docx_especial_descargado', { programa: datos.programa })
       toast('⬇️ Descargando tu PDC (también quedó guardado en tu historial)', 'info')
     } catch (e) {
-      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${traducirError(e)}`)
     } finally {
       setDescargando(false)
     }
@@ -441,7 +442,7 @@ export default function NuevoPDCEspecial() {
       toast('✅ PDC guardado en tu historial')
       navigate('/historial')
     } catch (e) {
-      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${traducirError(e)}`)
     } finally {
       setGuardando(false)
     }

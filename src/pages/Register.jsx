@@ -8,8 +8,9 @@ import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
 import LegalFooter from '../components/LegalFooter.jsx'
-import { avisoContrasenaFiltrada, traducirErrorContrasena, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
+import { avisoContrasenaFiltrada, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
 import { CREDITOS_BIENVENIDA } from '../lib/planes.js'
+import { traducirError } from '../lib/traducirError.js'
 
 export default function Register() {
   const { signUp, verifySignupCode, resendSignupCode } = useAuth()
@@ -34,6 +35,9 @@ export default function Register() {
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
   const [loading, setLoading] = useState(false)
+  // Reenviar no tenía estado: el maestro tocaba, no veía nada y volvía a
+  // tocar hasta topar el límite de correos de Supabase.
+  const [reenviando, setReenviando] = useState(false)
   const [acepto, setAcepto] = useState(false)
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
@@ -65,7 +69,7 @@ export default function Register() {
         setFase('codigo')
       }
     } catch (err) {
-      setError(traducirErrorContrasena(err))
+      setError(traducirError(err))
     } finally {
       setLoading(false)
     }
@@ -84,7 +88,7 @@ export default function Register() {
       setError(
         /invalid|expired/i.test(err.message)
           ? 'Código incorrecto o vencido. Revisa el correo o solicita uno nuevo.'
-          : err.message,
+          : traducirError(err),
       )
     } finally {
       setLoading(false)
@@ -94,6 +98,7 @@ export default function Register() {
   const onReenviar = async () => {
     setError('')
     setAviso('')
+    setReenviando(true)
     try {
       await resendSignupCode(form.email)
       setAviso('Te enviamos un nuevo código. Revisa tu bandeja (y la carpeta de spam).')
@@ -101,8 +106,10 @@ export default function Register() {
       setError(
         /rate limit/i.test(err.message)
           ? 'Límite de correos alcanzado. Espera unos minutos e inténtalo de nuevo.'
-          : err.message,
+          : traducirError(err),
       )
+    } finally {
+      setReenviando(false)
     }
   }
 
@@ -251,8 +258,12 @@ export default function Register() {
               </Button>
             </form>
             <div className="mt-4 flex items-center justify-between text-sm">
-              <button onClick={onReenviar} className="font-medium text-primary hover:underline">
-                Reenviar código
+              <button
+                onClick={onReenviar}
+                disabled={reenviando}
+                className="font-medium text-primary hover:underline disabled:cursor-wait disabled:opacity-60"
+              >
+                {reenviando ? 'Enviando…' : 'Reenviar código'}
               </button>
               <button
                 onClick={() => {

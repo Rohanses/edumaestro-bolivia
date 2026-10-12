@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { useToast } from './ui/Toast.jsx'
 import { subirAvatar, quitarAvatar, AVATAR_EXTENSIONES } from '../lib/perfilQueries.js'
 import { iniciales } from '../lib/perfil.js'
+import { traducirError } from '../lib/traducirError.js'
 
 /**
  * Avatar circular reutilizable. Muestra la foto del perfil o, si no hay, las
@@ -48,7 +49,7 @@ export default function FotoPerfil() {
       await refreshProfile()
       toast('Foto actualizada ✓')
     } catch (err) {
-      toast(err.message, 'error')
+      toast(traducirError(err), 'error')
     } finally {
       setSubiendo(false)
     }
@@ -67,7 +68,7 @@ export default function FotoPerfil() {
       await refreshProfile()
       toast('Foto eliminada')
     } catch (err) {
-      toast(err.message, 'error')
+      toast(traducirError(err), 'error')
     }
   }
 

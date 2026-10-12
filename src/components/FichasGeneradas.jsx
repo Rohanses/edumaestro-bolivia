@@ -7,6 +7,7 @@ import Select from './ui/Select.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { useToast } from './ui/Toast.jsx'
 import { track } from '../lib/analytics.js'
+import { traducirError } from '../lib/traducirError.js'
 
 /**
  * Fichas que la app ARMA con los datos del maestro, dentro de la Biblioteca.
@@ -61,7 +62,7 @@ export default function FichasGeneradas() {
     } catch (e) {
       // El mismo error silencioso que tuvo la descarga de CEA: aquí se ve.
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
-      toast(`No se pudo generar la ficha: ${e.message}`, 'error')
+      toast(`No se pudo generar la ficha: ${traducirError(e)}`, 'error')
       track('ficha_error', { ficha: ficha.clave, mensaje: String(e?.message ?? e).slice(0, 120) })
     } finally {
       setGenerando(null)
