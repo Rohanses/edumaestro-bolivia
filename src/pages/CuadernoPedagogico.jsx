@@ -2483,7 +2483,7 @@ function CuadernoEditor({ userId }) {
     if (ilimitado || cuadernoPagado || esEjemplo) return true;
     if (creditosDe(profile) < COSTO_CUADERNO) {
       toast(
-        `Exportar el cuaderno cuesta ${COSTO_CUADERNO} créditos y no te alcanza. Recarga en Suscripción.`,
+        `Exportar el cuaderno cuesta ${COSTO_CUADERNO} créditos y no te alcanza. Recarga con QR para exportarlo.`,
         "error",
       );
       abrirRecarga('sin-creditos');
@@ -2498,12 +2498,8 @@ function CuadernoEditor({ userId }) {
       return true;
     } catch (caughtError) {
       const msg = String(caughtError?.message || "");
-      toast(
-        msg.includes("sin_creditos")
-          ? "Te quedaste sin créditos. Recarga en Suscripción."
-          : "No se pudo procesar el cobro. Intenta de nuevo.",
-        "error",
-      );
+      if (msg.includes("sin_creditos")) abrirRecarga("sin-creditos");
+      else toast("No se pudo procesar el cobro. Intenta de nuevo.", "error");
       return false;
     } finally {
       setCobrando(false);
