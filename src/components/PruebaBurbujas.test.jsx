@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { useState } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '../test/domTesting.js'
+import { act, cleanup, fireEvent, render, screen } from '../test/domTesting.js'
 import PruebaBurbujas from './PruebaBurbujas.jsx'
 import { crearPrueba, guardarLectura } from '../lib/pruebasBurbujas.js'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
@@ -16,7 +16,14 @@ const curso = {
   students: [{ name: 'ANA PEREZ', rude: '111' }],
 }
 
-function Envoltura({ inicial, lecturasIniciales = {}, notasIniciales = {} }) {
+function Envoltura({
+  inicial,
+  lecturasIniciales = {},
+  notasIniciales = {},
+  tema = null,
+  elCurso = curso,
+  area = '',
+}) {
   const [trabajos, setTrabajos] = useState(inicial)
   const [notas, setNotas] = useState(notasIniciales)
   const [lecturas, setLecturas] = useState(lecturasIniciales)
@@ -24,7 +31,7 @@ function Envoltura({ inicial, lecturasIniciales = {}, notasIniciales = {} }) {
     <PruebaBurbujas
       abierto
       onCerrar={() => {}}
-      curso={curso}
+      curso={elCurso}
       trabajo={trabajos.c1[0]}
       trabajos={trabajos}
       onTrabajos={setTrabajos}
@@ -33,6 +40,8 @@ function Envoltura({ inicial, lecturasIniciales = {}, notasIniciales = {} }) {
       lecturas={lecturas}
       onLecturas={setLecturas}
       config={{}}
+      tema={tema}
+      area={area}
     />
   )
 }
@@ -85,5 +94,75 @@ describe('la prueba con hoja de burbujas', () => {
     )[1]
     fireEvent.click(fila2)
     expect(document.body.textContent).toMatch(/2\/2/)
+  })
+
+  it('muestra qué contenidos y criterios del PDC evalúa la prueba', () => {
+    const { trabajos } = crearPrueba({}, 'c1', {
+      titulo: 'Fracciones',
+      fecha: '2026-10-14',
+      preguntas: 2,
+    })
+    const tema = {
+      num: 2,
+      semana: 3,
+      contenidos: [{ semana: 1, titulo: 'Fracciones equivalentes', descripcion: '' }],
+      criterios: ['Identifica fracciones equivalentes'],
+    }
+    render(<Envoltura inicial={trabajos} tema={tema} />)
+    const caja = document.querySelector('[aria-label="Lo que evalúa esta prueba"]')
+    expect(caja.textContent).toMatch(/PDC 2, hasta la semana 3/)
+    expect(caja.textContent).toMatch(/Fracciones equivalentes/)
+    expect(caja.textContent).toMatch(/Identifica fracciones equivalentes/)
+  })
+
+  it('en Matemática 4.° pone preguntas del banco según el PDC, listas para editar', async () => {
+    const { trabajos } = crearPrueba({}, 'c1', {
+      titulo: 'Números',
+      fecha: '2026-03-16',
+      preguntas: 4,
+    })
+    const tema = {
+      num: 1,
+      semana: 2,
+      contenidos: [
+        { semana: 1, titulo: 'Números romanos hasta el mil', descripcion: '' },
+        {
+          semana: 2,
+          titulo: 'Valor posicional: centena de mil y unidad de millón',
+          descripcion: '',
+        },
+      ],
+      criterios: [],
+    }
+    render(
+      <Envoltura
+        inicial={trabajos}
+        tema={tema}
+        area="Matemática"
+        elCurso={{ ...curso, level: 'Primaria', grade: '4' }}
+      />,
+    )
+    await act(async () => {
+      fireEvent.click(screen.getByText('✨ Sugerir preguntas de estos contenidos'))
+      await new Promise((r) => setTimeout(r, 50))
+    })
+    const textos = [...document.querySelectorAll('textarea[aria-label^="Pregunta "]')].map(
+      (i) => i.value,
+    )
+    expect(textos).toEqual([
+      '¿Qué número es XIV?',
+      'En 58.347, ¿qué valor tiene la cifra 8?',
+      '¿Cómo se escribe 49 en números romanos?',
+      'En 304.612, ¿qué cifra está en la centena de mil?',
+    ])
+    // Con la clave marcada: ya se puede imprimir.
+    expect(screen.getByText('Clave lista → imprimir').disabled).toBe(false)
+  })
+
+  it('sin banco para el área no ofrece sugerir', () => {
+    const { trabajos } = crearPrueba({}, 'c1', { titulo: 'X', fecha: '2026-03-16', preguntas: 2 })
+    const tema = { num: 1, semana: 1, contenidos: [{ titulo: 'El cuento' }], criterios: [] }
+    render(<Envoltura inicial={trabajos} tema={tema} area="Comunicación y Lenguajes" />)
+    expect(document.body.textContent).not.toMatch(/Sugerir preguntas/)
   })
 })

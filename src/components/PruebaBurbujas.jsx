@@ -20,6 +20,8 @@ import {
   guardarLectura,
 } from '../lib/pruebasBurbujas.js'
 import { PESOS } from '../lib/cuadernoPDC.js'
+import { bancoDe, sugerirPreguntas } from '../lib/bancoPreguntas/index.js'
+import { ponerSugeridas } from '../lib/preguntasSugeridas.js'
 
 const input = 'rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm'
 const pestana = (activa) =>
@@ -59,8 +61,10 @@ export default function PruebaBurbujas({
   lecturas,
   onLecturas,
   config,
+  area = '',
+  tema = null,
 }) {
-  const { toast } = useToast()
+  const { toast, confirmar } = useToast()
   const prueba = trabajo.prueba
   const lista = claveCompleta(prueba)
   const [vista, setVista] = useState(lista ? 'leer' : 'clave')
@@ -99,6 +103,46 @@ export default function PruebaBurbujas({
         correcta: p.correcta !== null && p.correcta < o ? p.correcta : null,
       })),
     })
+  }
+
+  // Las preguntas ya escritas del banco para lo que evalúa la prueba según el
+  // PDC (lib/bancoPreguntas): caen en este mismo editor, para cambiarlas a gusto.
+  const banco = tema ? bancoDe({ area, curso }) : null
+  const [sugiriendo, setSugiriendo] = useState(false)
+  async function sugerir() {
+    const escritas = prueba.preguntas.some((p) => p.texto || Number.isInteger(p.correcta))
+    if (
+      escritas &&
+      !(await confirmar({
+        titulo: 'Sugerir preguntas',
+        mensaje: 'Las preguntas sugeridas reemplazan las que ya escribiste y su clave.',
+        textoConfirmar: 'Reemplazar',
+      }))
+    )
+      return
+    setSugiriendo(true)
+    try {
+      const temas = await banco.cargar()
+      const r = sugerirPreguntas({
+        temas,
+        contenidos: tema.contenidos,
+        cantidad: prueba.preguntas.length,
+      })
+      const nueva = r && ponerSugeridas(prueba, r.preguntas)
+      if (!nueva) {
+        toast('Todavía no hay preguntas escritas para estos contenidos.', 'error')
+        return
+      }
+      cambiar(nueva)
+      setConTexto(true)
+      toast(
+        `${nueva.preguntas.length} preguntas de: ${r.temas.join(', ')}. Revísalas y cámbialas a tu gusto.`,
+      )
+    } catch (e) {
+      toast(`No se pudieron traer las preguntas: ${e.message}`, 'error')
+    } finally {
+      setSugiriendo(false)
+    }
   }
 
   const guardar = (clave, respuestas) => {
@@ -191,6 +235,41 @@ export default function PruebaBurbujas({
 
       {vista === 'clave' ? (
         <div className="mt-3 space-y-3">
+          {tema ? (
+            <section
+              aria-label="Lo que evalúa esta prueba"
+              className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm text-slate-700"
+            >
+              <p className="font-semibold text-slate-800">
+                📘 Evalúa el PDC {tema.num}, hasta la semana {tema.semana}
+              </p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                {tema.contenidos.map((c) => (
+                  <li key={c.titulo}>{c.titulo}</li>
+                ))}
+              </ul>
+              {tema.criterios.length ? (
+                <>
+                  <p className="mt-2 text-xs font-semibold text-slate-600">Criterios de SABER</p>
+                  <ul className="list-disc space-y-0.5 pl-5 text-xs text-slate-600">
+                    {tema.criterios.map((c) => (
+                      <li key={c}>{c}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {banco ? (
+                <button
+                  type="button"
+                  disabled={sugiriendo}
+                  onClick={sugerir}
+                  className="mt-3 w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  {sugiriendo ? 'Buscando preguntas…' : '✨ Sugerir preguntas de estos contenidos'}
+                </button>
+              ) : null}
+            </section>
+          ) : null}
           <div className="flex flex-wrap items-center gap-3 text-sm text-slate-700">
             <label className="flex items-center gap-2">
               Preguntas
@@ -234,15 +313,18 @@ export default function PruebaBurbujas({
           <ol className="space-y-2">
             {prueba.preguntas.map((p, i) => (
               <li key={i} className="rounded-xl border border-border p-2">
-                <div className="flex items-center gap-2">
+                {/* La pregunta va en su propia fila y crece con el texto: en el
+                    teléfono, al lado de las letras, se cortaba en 15 caracteres. */}
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="w-6 text-right text-sm font-bold text-slate-700">{i + 1}</span>
                   {conTexto ? (
-                    <input
+                    <textarea
                       aria-label={`Pregunta ${i + 1}`}
                       placeholder="Escribe la pregunta"
+                      rows={2}
                       value={p.texto}
                       onChange={(e) => cambiarPregunta(i, { texto: e.target.value })}
-                      className={`${input} min-w-0 flex-1`}
+                      className={`${input} order-last min-w-0 basis-full resize-y sm:ml-8`}
                     />
                   ) : null}
                   <div

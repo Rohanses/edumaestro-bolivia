@@ -95,6 +95,7 @@ import CargaManual from "../components/CargaManual.jsx";
 import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
 import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
 import PruebaBurbujas from "../components/PruebaBurbujas.jsx";
+import { temaDeLaPrueba } from "../lib/preguntasSugeridas.js";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { crearFichasAutoevaluacionPdf } from "../lib/fichasAutoevaluacionPdf.js";
@@ -5251,6 +5252,8 @@ function CuadernoEditor({ userId }) {
             lecturas={lecturas}
             onLecturas={setLecturas}
             config={config}
+            area={config.area}
+            tema={temaDeLaPrueba(planesParaPasarLista?.[curso.id], trabajo.fecha)}
           />
         ) : null;
       })()}
