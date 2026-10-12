@@ -561,13 +561,14 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
       ? [
           ['Tema', clase.tema || clase.guia.titulo],
           ['Reto del día', clase.guia.reto],
-          ['Calentamiento', clase.guia.calentamiento],
+          [clase.guia.rotulos?.calentamiento ?? 'Calentamiento', clase.guia.calentamiento],
+          ...(clase.guia.explicacion ? [['Explicación', clase.guia.explicacion]] : []),
           ['Ejercicios', clase.guia.ejercicios.map((e, i) => `${i + 1}. ${e}`).join('  ')],
           ...(clase.guia.juego ? [['Juego', clase.guia.juego]] : []),
           ...(clase.guia.partidas ? [['Partidas', clase.guia.partidas]] : []),
           ...(clase.guia.aula ? [['En el aula', clase.guia.aula]] : []),
           ['Cuadernillo', `Página «${clase.guia.pagina.titulo}»`],
-          ['Si llueve', clase.guia.lluvia],
+          [clase.guia.rotulos?.planB ?? 'Si llueve', clase.guia.lluvia],
           ...momentosEspeciales(clase),
         ]
       : [

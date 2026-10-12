@@ -5075,7 +5075,7 @@ function CuadernoEditor({ userId }) {
                   </button>
                 ) : opcionesCuadernillo.length === 0 ? (
                   <p className="mt-2 text-sm text-slate-700">
-                    Por ahora hay guías para <strong>Educación Física de 4° a 6°</strong> de Primaria. Cuando tengas un PDC de esa área y esos cursos, aparecerá aquí.
+                    Por ahora hay guías para <strong>Educación Física de 4° a 6°</strong> y <strong>Matemática de 4° (1.er trimestre)</strong> de Primaria. Cuando tengas un PDC de esas áreas y esos cursos, aparecerá aquí.
                   </p>
                 ) : (
                   <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
