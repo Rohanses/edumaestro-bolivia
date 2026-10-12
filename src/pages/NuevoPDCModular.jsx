@@ -353,7 +353,8 @@ export default function NuevoPDCModular() {
 
   const onDescargar = async () => {
     if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
-      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
+      track('descarga_bloqueada', { motivo: 'sin_creditos', accion: 'descargar' })
+      abrirRecarga('bloqueo-sin-creditos')
       return
     }
     if (!validar()) return
@@ -373,7 +374,8 @@ export default function NuevoPDCModular() {
 
   const onGuardar = async () => {
     if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
-      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para guardar.', 'error')
+      track('descarga_bloqueada', { motivo: 'sin_creditos', accion: 'guardar' })
+      abrirRecarga('bloqueo-sin-creditos')
       return
     }
     if (!validar()) return

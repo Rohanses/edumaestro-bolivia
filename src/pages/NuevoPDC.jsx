@@ -989,8 +989,13 @@ export default function NuevoPDC() {
     // Cuenta sin activar: puede explorar y armar el plan, pero descargar
     // requiere activación (el trigger de la DB es el backstop real).
     if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
+      // Antes era sólo un aviso que mandaba a «Suscripción»: en un mes, 20
+      // maestros tocaron «Descargar» sin saldo y la mitad nunca llegó a ver
+      // cómo recargar (uno lo intentó 28 veces). La recarga se abre aquí, con
+      // el PDC intacto detrás, y al volver con saldo basta tocar de nuevo.
       track('descarga_bloqueada', { motivo: 'sin_creditos', nivel: datos.nivel })
-      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
+      setVistaPreviaAbierta(false)
+      abrirRecarga('bloqueo-sin-creditos')
       return
     }
     // La vista previa acepta borradores a medias, pero descargar no: cerrar el
