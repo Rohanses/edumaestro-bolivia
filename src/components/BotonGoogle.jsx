@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
+import { traducirError } from '../lib/traducirError.js'
 
 // Botón "Continuar con Google". Registra/ingresa vía OAuth; el perfil free se
 // crea solo. Requiere el proveedor Google habilitado en Supabase.
@@ -14,7 +15,7 @@ export default function BotonGoogle({ texto = 'Continuar con Google', onError, d
       // El navegador redirige a Google; no hay nada más que hacer aquí.
     } catch (err) {
       setCargando(false)
-      onError?.(err.message)
+      onError?.(traducirError(err))
     }
   }
 

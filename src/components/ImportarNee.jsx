@@ -4,6 +4,7 @@ import { useToast } from './ui/Toast.jsx'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
 import { aplicar, emparejar, leerLista } from '../lib/importarNee.js'
 import { ALCANCES, nombreNecesidad } from '../lib/neeCuaderno.js'
+import { traducirError } from '../lib/traducirError.js'
 
 // Para las líneas en que la lista no dice qué necesidad es.
 const RAPIDAS = [
@@ -59,7 +60,7 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
       setTexto(contenido)
       revisar(contenido)
     } catch (e) {
-      toast(e.message, 'error')
+      toast(traducirError(e), 'error')
     } finally {
       setLeyendo(false)
     }

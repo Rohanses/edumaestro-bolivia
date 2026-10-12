@@ -16,6 +16,7 @@ import Card from '../components/ui/Card.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 /**
  * Lo ya corregido, en la propia pantalla de ayuda.
@@ -85,7 +86,7 @@ export default function CentroAyuda() {
       setHilo(await fetchHiloReporte(id))
       toast('Enviado. Seguimos el hilo aquí mismo.')
     } catch (e) {
-      toast(e.message, 'error')
+      toast(traducirError(e), 'error')
     } finally {
       setEnviando(false)
     }

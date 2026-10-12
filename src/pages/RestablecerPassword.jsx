@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from '../components/Logo.jsx'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
-import { avisoContrasenaFiltrada, traducirErrorContrasena, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
+import { avisoContrasenaFiltrada, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
+import { traducirError } from '../lib/traducirError.js'
 
 // Página de destino del enlace de recuperación. Supabase establece una sesión
 // de recuperación al cargar (detectSessionInUrl); con ella, updateUser permite
@@ -60,7 +61,7 @@ export default function RestablecerPassword() {
       setOk(true)
       setTimeout(() => navigate('/dashboard', { replace: true }), 1500)
     } catch (err) {
-      setError(traducirErrorContrasena(err))
+      setError(traducirError(err))
     } finally {
       setLoading(false)
     }
@@ -78,10 +79,20 @@ export default function RestablecerPassword() {
           {comprobando ? (
             <p className="text-sm text-slate-500">Validando el enlace…</p>
           ) : !listo ? (
-            <p className="text-sm text-danger">
-              El enlace no es válido o ya venció. Vuelve al ingreso y solicita uno nuevo desde
-              “¿Olvidaste tu contraseña?”.
-            </p>
+            // Sin un botón aquí la página era un callejón: decía «vuelve al
+            // ingreso» y el maestro tenía que adivinar la dirección.
+            <div className="space-y-4">
+              <p className="text-sm text-danger">
+                El enlace no es válido o ya venció. Vuelve al ingreso y solicita uno nuevo desde
+                “¿Olvidaste tu contraseña?”.
+              </p>
+              <Link
+                to="/login"
+                className="btn-grad inline-flex w-full items-center justify-center rounded-2xl px-5 py-3 text-sm font-semibold text-white"
+              >
+                Volver al ingreso
+              </Link>
+            </div>
           ) : ok ? (
             <p className="text-sm text-success">Contraseña actualizada. Entrando…</p>
           ) : (

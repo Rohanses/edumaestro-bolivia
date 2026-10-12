@@ -52,6 +52,7 @@ import { useCarga } from '../hooks/useCarga.js'
 import { cuantosDelPlan, recordarCuantos } from '../lib/temasPorPdc.js'
 import { cargarCatalogoMultigrado, cargarObjetivosMultigrado } from '../lib/multigradoCatalogo.js'
 import { preseleccionar } from '../lib/multigradoSugerencias.js'
+import { traducirError } from '../lib/traducirError.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-multigrado'
 // Fuera del componente: la regla de pureza de React no distingue un manejador del render.
@@ -507,7 +508,7 @@ export default function NuevoPDCMultigrado() {
       setYaDescargado(true)
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
-      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${traducirError(e)}`)
     } finally {
       setDescargando(false)
     }
@@ -545,7 +546,7 @@ export default function NuevoPDCMultigrado() {
       track('pdc_multigrado_guardado', { anios: datos.anios.length, en_cuenta: !pdcGuardadoId })
       navigate('/historial')
     } catch (e) {
-      setError(`No se pudo guardar: ${e.message}`)
+      setError(`No se pudo guardar: ${traducirError(e)}`)
     } finally {
       setGuardando(false)
     }

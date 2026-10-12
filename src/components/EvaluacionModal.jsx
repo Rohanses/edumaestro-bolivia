@@ -19,6 +19,7 @@ import { dinamicasDePDC } from '../lib/dinamicasPrimaria.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { track } from '../lib/analytics.js'
 import { instrumentoInicial, porQueNoSeDescarga } from '../lib/materialesPdc.js'
+import { traducirError } from '../lib/traducirError.js'
 
 // Los cinco documentos que salen del PDC, agrupados por para qué sirven. Antes
 // estaban en una fila plana bajo el rótulo «Evaluación», y ahí dentro había
@@ -149,7 +150,7 @@ export default function EvaluacionModal({ open, onClose, pdc }) {
       // Sin este catch el fallo se veía igual que ayer con CEA: el spinner se
       // apaga, no baja ningún archivo y nadie se entera de nada.
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
-      toast(`No se pudo generar el documento: ${e.message}`, 'error')
+      toast(`No se pudo generar el documento: ${traducirError(e)}`, 'error')
       track('evaluacion_error', { instrumento, mensaje: String(e?.message ?? e).slice(0, 120) })
     } finally {
       setDescargando(false)

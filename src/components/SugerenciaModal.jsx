@@ -7,6 +7,7 @@ import { useToast } from './ui/Toast.jsx'
 import { enviarSugerencia, TIPOS_SUGERENCIA } from '../lib/sugerenciasQueries.js'
 import { contextoDeReporte, resumenContexto } from '../lib/contextoReporte.js'
 import { track } from '../lib/analytics.js'
+import { traducirError } from '../lib/traducirError.js'
 
 const CAMPO =
   'w-full rounded-xl border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40'
@@ -67,7 +68,7 @@ export default function SugerenciaModal({ open, onClose, tipoInicial, contexto }
       // no vuelve a mirar y la conversación se queda a medias.
       if (user) navigate('/ayuda')
     } catch (err) {
-      setError(err.message)
+      setError(traducirError(err))
     } finally {
       setEnviando(false)
     }
