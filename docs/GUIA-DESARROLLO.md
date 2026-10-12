@@ -292,6 +292,13 @@ En ~1–2 minutos el cambio está vivo. Puedes ver el progreso en
   la píldora del saldo, el aviso de saldo agotado y el muro al guardar. Los créditos entran **al
   subir** (trigger `anticipar_creditos_comprobante`, tope 60); el admin confirma después en
   `/admin → Pagos` y `admin_aprobar_comprobante` acredita sólo lo que el anticipo no cubrió.
+- **Ningún bloqueo por saldo manda a otra página:** guardar, descargar o exportar sin créditos
+  abre el modal de recarga ahí mismo (`abrirRecarga('bloqueo-sin-creditos')`). Hasta el
+  2026-10-12 eran avisos que decían «Recarga en Suscripción» y no abrían nada: de 44 maestros
+  activos sin saldo, 30 nunca llegaron a ver la recarga.
+- **Volver del banco:** al pasar al QR se recuerda el paquete (`lib/pagoPendiente.js`, 48 h en
+  localStorage). Si el celular cerró la app mientras el maestro pagaba, al volver ve una barra
+  «¿Ya pagaste?» que lo lleva directo a subir el comprobante. El precio sigue fijándolo la base.
 - Configurable desde el panel (tabla `app_config`): **QR de pago**, **precio**, **instrucciones**.
 - Buckets Storage: `comprobantes` (privado) y `publico` (el QR).
 

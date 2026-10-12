@@ -11,6 +11,11 @@ import Button from './ui/Button.jsx'
 import PaquetesCreditos from './PaquetesCreditos.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { traducirError } from '../lib/traducirError.js'
+import {
+  borrarPagoPendiente,
+  guardarPagoPendiente,
+  leerPagoPendiente,
+} from '../lib/pagoPendiente.js'
 
 /**
  * La recarga, encima de lo que el maestro estaba haciendo.
@@ -30,25 +35,81 @@ import { traducirError } from '../lib/traducirError.js'
  */
 export default function RecargaProvider({ children }) {
   const [origen, setOrigen] = useState(null) // string = abierto, null = cerrado
+  // El paquete de un pago que quedó a medias (ver lib/pagoPendiente.js). Se
+  // lee al montar porque es justo lo que pasa al volver de la app del banco.
+  const [pendiente, setPendiente] = useState(() => leerPagoPendiente())
+  const [reanudar, setReanudar] = useState(null)
 
   const abrirRecarga = useCallback((desde = 'directo') => {
     track('recarga_abierta', { origen: desde })
+    setReanudar(null)
     setOrigen(desde)
   }, [])
+
+  const retomarPago = () => {
+    track('recarga_abierta', { origen: 'pago-pendiente' })
+    setReanudar(pendiente)
+    setOrigen('pago-pendiente')
+  }
+
+  const descartarPago = () => {
+    track('pago_pendiente_descartado', { paquete: pendiente?.clave ?? null })
+    borrarPagoPendiente()
+    setPendiente(null)
+  }
 
   const valor = useMemo(() => ({ abrirRecarga }), [abrirRecarga])
 
   return (
     <RecargaContext.Provider value={valor}>
       {children}
-      <ModalRecarga origen={origen} onClose={() => setOrigen(null)} />
+      {origen === null && pendiente && (
+        <AvisoPagoPendiente pago={pendiente} onRetomar={retomarPago} onDescartar={descartarPago} />
+      )}
+      <ModalRecarga
+        origen={origen}
+        reanudar={reanudar}
+        onClose={() => {
+          setOrigen(null)
+          setPendiente(leerPagoPendiente())
+        }}
+      />
     </RecargaContext.Provider>
+  )
+}
+
+/**
+ * «¿Ya pagaste?» al volver del banco. Una barra y no un modal: quien todavía
+ * no pagó, o pagó por WhatsApp, sigue trabajando sin tener que cerrar nada.
+ */
+function AvisoPagoPendiente({ pago, onRetomar, onDescartar }) {
+  return (
+    <div
+      role="status"
+      className="glass fixed inset-x-3 bottom-20 z-30 flex items-center gap-3 rounded-2xl p-3 shadow-lg md:inset-x-auto md:bottom-6 md:right-6 md:max-w-sm"
+    >
+      <p className="flex-1 text-sm text-slate-700">
+        ¿Ya pagaste{pago.precio ? <> los <strong>Bs. {pago.precio}</strong></> : null}? Sube tu
+        comprobante y tus créditos entran al instante.
+      </p>
+      <Button size="sm" onClick={onRetomar}>
+        Subir comprobante
+      </Button>
+      <button
+        type="button"
+        onClick={onDescartar}
+        aria-label="Ya no voy a pagar"
+        className="shrink-0 rounded-full px-1.5 text-lg leading-none text-slate-400 hover:text-slate-600"
+      >
+        ×
+      </button>
+    </div>
   )
 }
 
 const PASOS = ['elegir', 'pagar', 'comprobante', 'listo']
 
-function ModalRecarga({ origen, onClose }) {
+function ModalRecarga({ origen, reanudar, onClose }) {
   const abierto = origen !== null
   const { profile, refreshProfile } = useAuth()
   const { toast } = useToast()
@@ -64,6 +125,18 @@ function ModalRecarga({ origen, onClose }) {
   const [error, setError] = useState('')
   const [acreditados, setAcreditados] = useState(0)
 
+  // Quien vuelve del banco va directo a subir la foto, con el paquete que había
+  // elegido. Se ajusta durante el render, al abrirse, como en AvisoSaldoAgotado.
+  const [abiertoAntes, setAbiertoAntes] = useState(false)
+  if (abierto !== abiertoAntes) {
+    setAbiertoAntes(abierto)
+    if (abierto && reanudar) {
+      setPaso('comprobante')
+      const mismo = paquetes?.find((p) => p.clave === reanudar.clave)
+      if (mismo) setElegido(mismo)
+    }
+  }
+
   // El catálogo se pide al abrir, no al montar: este provider envuelve toda la
   // app y la mayoría de las sesiones nunca abren la recarga.
   useEffect(() => {
@@ -78,13 +151,17 @@ function ModalRecarga({ origen, onClose }) {
       .then((ps) => {
         if (!vivo || !ps) return
         setPaquetes(ps)
-        setElegido(ps.find((p) => p.destacado) ?? ps[0])
+        setElegido(
+          ps.find((p) => reanudar && p.clave === reanudar.clave) ??
+            ps.find((p) => p.destacado) ??
+            ps[0],
+        )
       })
       .catch((e) => vivo && setError(traducirError(e)))
     return () => {
       vivo = false
     }
-  }, [abierto, paquetes])
+  }, [abierto, paquetes, reanudar])
 
   const cerrar = () => {
     // De ~27 maestros sin saldo que abrían la recarga, 6 enviaban comprobante y
@@ -151,6 +228,7 @@ function ModalRecarga({ origen, onClose }) {
       const perfil = await refreshProfile()
       const sumados = creditosDe(perfil) - saldoAntes
       setAcreditados(sumados)
+      borrarPagoPendiente()
       setPaso('listo')
       track('recarga_enviada', {
         paquete: elegido?.clave ?? 'legado',
@@ -217,7 +295,16 @@ function ModalRecarga({ origen, onClose }) {
               valor={elegido?.clave ?? null}
               onElegir={setElegido}
             />
-            <Button className="w-full" size="lg" onClick={() => setPaso('pagar')}>
+            <Button
+              className="w-full"
+              size="lg"
+              onClick={() => {
+                // Se recuerda ANTES de mostrar el QR: lo que sigue es irse a la
+                // app del banco, y de ahí muchas veces no se vuelve a esta pestaña.
+                guardarPagoPendiente(elegido)
+                setPaso('pagar')
+              }}
+            >
               Pagar Bs. {elegido?.precio} · recibir ⚡ {elegido?.creditos}
             </Button>
           </>
@@ -243,7 +330,7 @@ function ModalRecarga({ origen, onClose }) {
                 </Button>
                 <p className="text-xs text-slate-500">
                   Descárgalo si vas a pagar desde este mismo teléfono: tu app bancaria puede leer el
-                  QR desde la galería.
+                  QR desde la galería. Al volver te esperamos para subir el comprobante.
                 </p>
               </div>
             ) : (
