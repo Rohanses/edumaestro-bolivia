@@ -158,7 +158,7 @@ function ItemNav({ item, vertical, onNavegar }) {
         vertical
           ? `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
               isActive
-                ? 'btn-grad text-white shadow-sm'
+                ? 'bg-primary/10 font-semibold text-primary'
                 : 'text-slate-600 hover:bg-card/70 hover:translate-x-0.5'
             }`
           : `flex flex-col items-center gap-0.5 py-2 px-3 text-[11px] font-medium transition-colors ${
@@ -185,7 +185,8 @@ export default function Layout() {
   // hay señal. Sólo para PINTAR quién es: el saldo sigue mirando `profile`, que
   // es lo único que sabe de verdad cuánto tiene.
   const { profile, identidad } = useAuth()
-  const enEditor = useLocation().pathname.startsWith('/nuevo-pdc')
+  const { pathname } = useLocation()
+  const enEditor = pathname.startsWith('/nuevo-pdc')
   // El formato de hoja de todos los PDC (formatoPreferido.js), de la cuenta.
   useEffect(() => ponerOrientacionPreferida(profile?.formato_pdc), [profile?.formato_pdc])
   const [masAbierto, setMasAbierto] = useState(false)
@@ -255,8 +256,9 @@ export default function Layout() {
             </div>
             <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
               {/* Responder no sirve de nada si el maestro no se entera: no vuelve
-              solo a mirar la pantalla de ayuda. */}
-              <AvisoRespuestaSoporte />
+              solo a mirar la pantalla de ayuda. En el Inicio lo avisa la campana
+              de la cabecera azul, que además quedaría encima del aviso. */}
+              {pathname !== '/dashboard' && <AvisoRespuestaSoporte />}
               <Outlet />
               <LegalFooter className="mt-10 mb-2" />
             </div>
