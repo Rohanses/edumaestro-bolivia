@@ -11,7 +11,8 @@ import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { fetchMisMovimientos } from '../lib/movimientosQueries.js'
-import { describirMovimiento } from '../lib/movimientosCreditos.js'
+import { ICONOS } from '../components/iconosH.jsx'
+import { Fila, Icono, ListaMovimientos } from '../components/DisenoH.jsx'
 import { contarRespuestasSinLeer } from '../lib/sugerenciasQueries.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import HoyEnInicio from '../components/HoyEnInicio.jsx'
@@ -80,68 +81,6 @@ export async function descargarPDCGuardado(pdc) {
 }
 
 // Íconos de trazo; heredan el color del círculo que los contiene.
-const ICONOS = {
-  mas: <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />,
-  check: <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />,
-  docs: (
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
-    />
-  ),
-  lapiz: (
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z"
-    />
-  ),
-  libro: (
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"
-    />
-  ),
-  campana: (
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"
-    />
-  ),
-  baja: (
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M12 4.5v12m-4.5-4.5L12 16.5l4.5-4.5M4.5 19.5h15"
-    />
-  ),
-  sube: (
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M12 19.5v-12M7.5 12 12 7.5l4.5 4.5M4.5 4.5h15"
-    />
-  ),
-}
-
-function Icono({ d, className = 'h-5 w-5' }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      aria-hidden="true"
-    >
-      {d}
-    </svg>
-  )
-}
-
 /** Acceso redondo de la fila de accesos (como los de la app del banco). */
 function Acceso({ to, etiqueta, icono, tono, ...rest }) {
   return (
@@ -159,27 +98,6 @@ function Acceso({ to, etiqueta, icono, tono, ...rest }) {
     </Link>
   )
 }
-
-/** Una fila de lista «tipo movimiento»: ícono, qué es, y a la derecha la acción o el monto. */
-function Fila({ icono, tono, titulo, detalle, children }) {
-  return (
-    <div className="flex items-center gap-3 border-t border-border py-3 first:border-t-0">
-      <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-bold ${tono}`}
-      >
-        {icono}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-slate-900">{titulo}</p>
-        {detalle && <p className="truncate text-xs text-slate-500">{detalle}</p>}
-      </div>
-      {children}
-    </div>
-  )
-}
-
-const fechaCorta = (iso) =>
-  new Date(iso).toLocaleDateString('es-BO', { weekday: 'short', day: 'numeric', month: 'short' })
 
 export default function Dashboard() {
   const { user, profile, identidad } = useAuth()
@@ -446,32 +364,10 @@ export default function Dashboard() {
                 Mis créditos
               </Link>
             </div>
-            {movimientos?.length ? (
-              movimientos.map((m) => {
-                const { titulo, detalle, entra } = describirMovimiento(m)
-                return (
-                  <Fila
-                    key={m.id}
-                    icono={<Icono d={entra ? ICONOS.sube : ICONOS.baja} className="h-4 w-4" />}
-                    tono={entra ? 'bg-success/15 text-success' : 'bg-slate-100 text-slate-600'}
-                    titulo={titulo}
-                    detalle={[fechaCorta(m.created_at), detalle].filter(Boolean).join(' · ')}
-                  >
-                    <span
-                      className={`shrink-0 text-sm font-extrabold tabular-nums ${
-                        m.cantidad > 0 ? 'text-success' : 'text-danger'
-                      }`}
-                    >
-                      {m.cantidad > 0 ? `+${m.cantidad}` : `−${Math.abs(m.cantidad)}`}
-                    </span>
-                  </Fila>
-                )
-              })
-            ) : (
-              <p className="py-3 text-sm text-slate-500">
-                Aquí verás tus recargas y lo que gastas en cada PDC.
-              </p>
-            )}
+            <ListaMovimientos
+              movimientos={movimientos}
+              vacio="Aquí verás tus recargas y lo que gastas en cada PDC."
+            />
           </Card>
         </div>
       )}
