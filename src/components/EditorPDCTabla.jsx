@@ -8,6 +8,7 @@ import {
 } from '../lib/catalogoQueries.js'
 import { cargaHorariaSemanal, periodosDeLaSemana } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
+import { temaDelCuaderno } from '../lib/cuadernoActividades.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { invalidarSecuenciasContenido } from '../hooks/useCatalogoSEP.js'
 import {
@@ -520,9 +521,7 @@ export default function EditorPDCTabla({
             onGenerarTodo={onCompletarTodas}
             onRehacerArea={onAutocompletarArea}
             onAgregar={
-              esMultiarea && areasDisponibles.length > 0
-                ? () => setSelectorAreaAbierto(true)
-                : null
+              esMultiarea && areasDisponibles.length > 0 ? () => setSelectorAreaAbierto(true) : null
             }
             onEliminar={esMultiarea ? eliminarArea : null}
             nombreSingular={nombreSingular}
@@ -605,117 +604,153 @@ export default function EditorPDCTabla({
                     de arriba.
                   </p>
                 )}
-              {/* Revisión de coherencia en vivo (aparece al elegir secuencias) */}
-              {hayAlgunaSecuencia && (
-                <div className="rounded-2xl border border-border bg-card/70 p-3 text-sm">
-                  {obsArea.length === 0 ? (
-                    <p className="flex items-center gap-2 font-medium text-success">
-                      <span aria-hidden="true">✓</span> {areaActual.area}: sin observaciones de
-                      coherencia.
-                    </p>
-                  ) : (
-                    <>
-                      <p className="mb-1.5 font-medium text-slate-700">
-                        Revisión de coherencia ·{' '}
-                        {erroresArea > 0 && (
-                          <span className="text-danger">{erroresArea} a corregir</span>
-                        )}
-                        {erroresArea > 0 && avisosArea > 0 && ' · '}
-                        {avisosArea > 0 && (
-                          <span className="text-amber-600">{avisosArea} sugerencia(s)</span>
-                        )}
+                {/* Revisión de coherencia en vivo (aparece al elegir secuencias) */}
+                {hayAlgunaSecuencia && (
+                  <div className="rounded-2xl border border-border bg-card/70 p-3 text-sm">
+                    {obsArea.length === 0 ? (
+                      <p className="flex items-center gap-2 font-medium text-success">
+                        <span aria-hidden="true">✓</span> {areaActual.area}: sin observaciones de
+                        coherencia.
                       </p>
-                      <ul className="space-y-1">
-                        {obsArea.map((o, i) => (
-                          <li
-                            key={i}
-                            className={`flex items-start gap-2 ${o.tipo === 'error' ? 'text-danger' : 'text-amber-600'}`}
-                          >
-                            <span aria-hidden="true">{o.tipo === 'error' ? '⚠' : 'ℹ'}</span>
-                            <span>{o.mensaje}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                </div>
-              )}
+                    ) : (
+                      <>
+                        <p className="mb-1.5 font-medium text-slate-700">
+                          Revisión de coherencia ·{' '}
+                          {erroresArea > 0 && (
+                            <span className="text-danger">{erroresArea} a corregir</span>
+                          )}
+                          {erroresArea > 0 && avisosArea > 0 && ' · '}
+                          {avisosArea > 0 && (
+                            <span className="text-amber-600">{avisosArea} sugerencia(s)</span>
+                          )}
+                        </p>
+                        <ul className="space-y-1">
+                          {obsArea.map((o, i) => (
+                            <li
+                              key={i}
+                              className={`flex items-start gap-2 ${o.tipo === 'error' ? 'text-danger' : 'text-amber-600'}`}
+                            >
+                              <span aria-hidden="true">{o.tipo === 'error' ? '⚠' : 'ℹ'}</span>
+                              <span>{o.mensaje}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </div>
+                )}
 
-              {/* Objetivo holístico del área activa (por nivel·área·grado·trimestre) */}
-              <div id="sec-holistico" className="rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
-                    <Icono nombre="sol" className="h-4 w-4" /> Objetivo holístico · {areaActual.area}
+                {/* Objetivo holístico del área activa (por nivel·área·grado·trimestre) */}
+                <div id="sec-holistico" className="rounded-2xl border border-border bg-card p-4">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+                      <Icono nombre="sol" className="h-4 w-4" /> Objetivo holístico ·{' '}
+                      {areaActual.area}
+                    </p>
+                    {!areaActual.objetivoHolistico?.trim() && (
+                      <span className="text-[11px] text-slate-400">
+                        Si lo dejas vacío, se usa el de nivel
+                      </span>
+                    )}
+                  </div>
+                  <textarea
+                    value={areaActual.objetivoHolistico ?? ''}
+                    onChange={(e) => actualizarArea({ objetivoHolistico: e.target.value })}
+                    rows={4}
+                    placeholder={
+                      OBJETIVOS_HOLISTICOS[datos.nivel] ?? 'Redacta el objetivo holístico…'
+                    }
+                    className="w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                  <GuiaObjetivoHolistico
+                    texto={areaActual.objetivoHolistico}
+                    nivel={datos.nivel}
+                    temas={temasDelArea}
+                  />
+                </div>
+
+                {/* Objetivo de aprendizaje del área activa */}
+                <div id="sec-objetivo" className="rounded-2xl border border-border bg-card p-4">
+                  <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
+                    <Icono nombre="bandera" className="h-4 w-4" /> Objetivo de aprendizaje ·{' '}
+                    {areaActual.area}
                   </p>
-                  {!areaActual.objetivoHolistico?.trim() && (
-                    <span className="text-[11px] text-slate-400">
-                      Si lo dejas vacío, se usa el de nivel
-                    </span>
-                  )}
+                  <CeldaSelector
+                    vacio={!areaActual.objetivo}
+                    textoBoton="Elegir el objetivo"
+                    icono={<Icono nombre="bandera" />}
+                    onClick={() => setSelectorObjetivoAbierto(true)}
+                    onQuitar={
+                      areaActual.objetivo ? () => actualizarArea({ objetivo: null }) : undefined
+                    }
+                  >
+                    {areaActual.objetivo && (
+                      <p className="leading-relaxed">{areaActual.objetivo.texto}</p>
+                    )}
+                  </CeldaSelector>
                 </div>
-                <textarea
-                  value={areaActual.objetivoHolistico ?? ''}
-                  onChange={(e) => actualizarArea({ objetivoHolistico: e.target.value })}
-                  rows={4}
-                  placeholder={OBJETIVOS_HOLISTICOS[datos.nivel] ?? 'Redacta el objetivo holístico…'}
-                  className="w-full resize-y rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-                <GuiaObjetivoHolistico
-                  texto={areaActual.objetivoHolistico}
-                  nivel={datos.nivel}
-                  temas={temasDelArea}
-                />
-              </div>
 
-              {/* Objetivo de aprendizaje del área activa */}
-              <div id="sec-objetivo" className="rounded-2xl border border-border bg-card p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide font-semibold text-slate-500">
-                  <Icono nombre="bandera" className="h-4 w-4" /> Objetivo de aprendizaje ·{' '}
-                  {areaActual.area}
-                </p>
-                <CeldaSelector
-                  vacio={!areaActual.objetivo}
-                  textoBoton="Elegir el objetivo"
-                  icono={<Icono nombre="bandera" />}
-                  onClick={() => setSelectorObjetivoAbierto(true)}
-                  onQuitar={areaActual.objetivo ? () => actualizarArea({ objetivo: null }) : undefined}
-                >
-                  {areaActual.objetivo && (
-                    <p className="leading-relaxed">{areaActual.objetivo.texto}</p>
-                  )}
-                </CeldaSelector>
-              </div>
-
-              {/* Semanas del área activa */}
-              <div id="sec-semanas">
-                <h3 className="mb-2 flex items-center gap-1.5 px-1 text-sm font-semibold text-slate-700">
-                  <Icono nombre="calendario" /> Desarrollo por semanas
-                </h3>
-                <div className="space-y-2">
-                  {[1, 2, 3, 4].map((n) => (
-                    <SemanaCard
-                      key={`${areaActiva}-${n}`}
-                      numero={n}
-                      semana={areaActual.semanas[n - 1]}
-                      expandido={semanaExpandida === n}
-                      onToggle={() => setSemanaExpandida(semanaExpandida === n ? 0 : n)}
-                      onElegirContenido={() => setSemanaContenidoAbierta(n)}
-                      onQuitarContenido={() =>
-                        actualizarSemana(n, { contenido: null, secuencia: null })
-                      }
-                      onElegirSecuencia={() => setSemanaSecuenciaAbierta(n)}
-                      onQuitarSecuencia={() => actualizarSemana(n, { secuencia: null })}
-                      onCambiarPeriodos={(periodos) => actualizarSemana(n, { periodos })}
-                      periodosPorDefecto={periodosDeLaSemana({
-                        nivel: datos.nivel,
-                        area: areaActual.area,
-                        grado: datos.grado,
-                        secuencia: areaActual.semanas[n - 1]?.secuencia,
-                      })}
-                    />
-                  ))}
+                {/* Semanas del área activa */}
+                <div id="sec-semanas">
+                  <h3 className="mb-2 flex items-center gap-1.5 px-1 text-sm font-semibold text-slate-700">
+                    <Icono nombre="calendario" /> Desarrollo por semanas
+                  </h3>
+                  <div className="space-y-2">
+                    {[1, 2, 3, 4].map((n) => {
+                      const semana = areaActual.semanas[n - 1]
+                      const cuaderno = semana?.contenido
+                        ? temaDelCuaderno({
+                            nivel: datos.nivel,
+                            area: areaActual.area,
+                            grado: datos.grado,
+                            trimestre: semana.contenido.trimestre ?? datos.trimestre,
+                            titulo: semana.contenido.titulo,
+                          })
+                        : null
+                      return (
+                        <SemanaCard
+                          key={`${areaActiva}-${n}`}
+                          numero={n}
+                          semana={semana}
+                          cuaderno={cuaderno}
+                          // Se guarda junto al id del tema: si el maestro cambia el
+                          // contenido de la semana, la línea no se cuela en el nuevo.
+                          incluirCuaderno={
+                            !!semana?.cuaderno &&
+                            semana.cuaderno.contenidoId === semana?.contenido?.id
+                          }
+                          onIncluirCuaderno={(si) =>
+                            actualizarSemana(n, {
+                              cuaderno:
+                                si && cuaderno
+                                  ? {
+                                      contenidoId: semana.contenido.id,
+                                      titulo: cuaderno.titulo,
+                                      paginas: cuaderno.paginas,
+                                    }
+                                  : null,
+                            })
+                          }
+                          expandido={semanaExpandida === n}
+                          onToggle={() => setSemanaExpandida(semanaExpandida === n ? 0 : n)}
+                          onElegirContenido={() => setSemanaContenidoAbierta(n)}
+                          onQuitarContenido={() =>
+                            actualizarSemana(n, { contenido: null, secuencia: null })
+                          }
+                          onElegirSecuencia={() => setSemanaSecuenciaAbierta(n)}
+                          onQuitarSecuencia={() => actualizarSemana(n, { secuencia: null })}
+                          onCambiarPeriodos={(periodos) => actualizarSemana(n, { periodos })}
+                          periodosPorDefecto={periodosDeLaSemana({
+                            nivel: datos.nivel,
+                            area: areaActual.area,
+                            grado: datos.grado,
+                            secuencia: areaActual.semanas[n - 1]?.secuencia,
+                          })}
+                        />
+                      )
+                    })}
+                  </div>
                 </div>
-              </div>
               </div>
             )}
           </div>
@@ -734,19 +769,21 @@ export default function EditorPDCTabla({
             PDC:
           </p>
           <div className="grid grid-cols-1 gap-2">
-            {areasDisponibles.filter((a) => !sinCatalogo(a)).map((a) => (
-              <button
-                key={a}
-                type="button"
-                onClick={() => {
-                  agregarArea(a)
-                  setSelectorAreaAbierto(false)
-                }}
-                className="text-left rounded-xl border-2 border-border bg-card p-3 hover:border-primary hover:bg-primary/5 transition-colors text-sm font-medium text-slate-800"
-              >
-                {a}
-              </button>
-            ))}
+            {areasDisponibles
+              .filter((a) => !sinCatalogo(a))
+              .map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  onClick={() => {
+                    agregarArea(a)
+                    setSelectorAreaAbierto(false)
+                  }}
+                  className="text-left rounded-xl border-2 border-border bg-card p-3 hover:border-primary hover:bg-primary/5 transition-colors text-sm font-medium text-slate-800"
+                >
+                  {a}
+                </button>
+              ))}
             <AreasSinCatalogo
               disponibles={areasDisponibles}
               onToggle={(a) => {
