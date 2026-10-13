@@ -173,11 +173,11 @@ describe('los PDF', () => {
   const guias = guiasDelMes({ clases: mes, area: EF, grado: '4' })
 
   /**
-   * Portada por estudiante, interior una sola vez: así el maestro fotocopia el
-   * interior, que es lo barato.
+   * Sin QR adentro desde el 13-10-2026: una sola portada (con el recuadro
+   * para pegar la credencial) y todo se fotocopia entero.
    */
   // Desde el 05-10-2026 cada clase lleva al reverso «¡Juego y aprendo!».
-  it('cuadernillo: instrucciones + una portada por estudiante + 4 clases con su reverso + bitácora', async () => {
+  it('cuadernillo: instrucciones + portada + 4 clases con su reverso + bitácora', async () => {
     const doc = await crearCuadernilloPdf({
       config: { area: EF },
       curso,
@@ -185,15 +185,16 @@ describe('los PDF', () => {
       guias,
       mes: 'PDC 2',
     })
-    expect(doc.getNumberOfPages()).toBe(1 + 2 + 4 * 2 + 1)
+    expect(doc.getNumberOfPages()).toBe(1 + 1 + 4 * 2 + 1)
   })
 
   // Desde el 02-10-2026 trae material, claves, errores, variantes y seguridad:
-  // cada clase empieza en su hoja y no pasa de dos.
-  it('guía del maestro: cada clase en su hoja, a lo más dos', async () => {
+  // cada clase empieza en su hoja y no pasa de dos. Desde el 13-10-2026 la
+  // clase ilustrada suma antes su hoja de registro con la lista del curso.
+  it('guía del maestro: cada clase en su hoja, a lo más dos más la de registro', async () => {
     const doc = await crearGuiaMaestroPdf({ config: { area: EF }, curso, clases: mes, guias })
     expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(4)
-    expect(doc.getNumberOfPages()).toBeLessThanOrEqual(8)
+    expect(doc.getNumberOfPages()).toBeLessThanOrEqual(12)
   })
 })
 

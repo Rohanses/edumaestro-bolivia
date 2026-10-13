@@ -125,7 +125,7 @@ export function paginaClase(doc, { clase, guia, curso, total, pie }) {
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8.5)
   doc.setTextColor(...GRIS)
-  const de = ['Educación Física', nivel(curso?.grado ?? guia.grado), guia.familia].filter(Boolean).join(' · ')
+  const de = ['Educación Física', nivel(guia.id ?? curso?.grado), guia.familia].filter(Boolean).join(' · ')
   doc.text(de, M, M - 2)
   doc.text(`Nombre: ______________________   Fecha: ${fechasDe(clase)}`, ancho - M, M - 2, { align: 'right' })
   doc.setDrawColor(...LINEA)

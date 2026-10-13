@@ -5081,7 +5081,7 @@ function CuadernoEditor({ userId }) {
               <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-sm font-semibold text-slate-800">Cuadernillo del estudiante y guía de clase</p>
                 <p className="mt-1 text-xs text-slate-600">
-                  De tu PDC del mes: una página de actividades por clase para que el estudiante trabaje, con su QR en la portada, y la guía de 80 minutos para ti.
+                  De tu PDC del mes: una hoja por clase para que el estudiante trabaje y pinte, igual para todos (se fotocopia), y la guía de 80 minutos con la hoja de registro para ti. El QR va en la credencial, que se pega en la portada.
                 </p>
                 {!cuadernillo ? (
                   <button type="button" onClick={abrirCuadernillo} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary">

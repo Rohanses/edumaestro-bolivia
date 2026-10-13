@@ -133,7 +133,7 @@ describe('Matemática 4°: los PDF', () => {
   const mes = clases(T1.slice(0, 4))
   const guias = guiasDelMes({ clases: mes, area: MAT, grado: '4' })
 
-  it('cuadernillo: instrucciones + portadas + 4 clases con su reverso + bitácora', async () => {
+  it('cuadernillo: instrucciones + portada + 4 clases con su reverso + bitácora', async () => {
     const doc = await crearCuadernilloPdf({
       config: { area: MAT },
       curso,
@@ -141,7 +141,7 @@ describe('Matemática 4°: los PDF', () => {
       guias,
       mes: 'PDC 1',
     })
-    expect(doc.getNumberOfPages()).toBe(1 + 2 + 4 * 2 + 1)
+    expect(doc.getNumberOfPages()).toBe(1 + 1 + 4 * 2 + 1)
   })
 
   it('guía del maestro: cada clase en su hoja, a lo más dos', async () => {
