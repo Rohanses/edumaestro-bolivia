@@ -50,8 +50,7 @@ export default function EvaluacionEspecial({ pdc, onChange }) {
       criteriosCualitativos: criterios.map((c, k) => (k === i ? { ...c, ...parcial } : c)),
     })
 
-  const agregar = () =>
-    onChange({ ...pdc, criteriosCualitativos: [...criterios, criterioVacio()] })
+  const agregar = () => onChange({ ...pdc, criteriosCualitativos: [...criterios, criterioVacio()] })
 
   const quitar = (i) =>
     onChange({ ...pdc, criteriosCualitativos: criterios.filter((_, k) => k !== i) })
@@ -85,7 +84,9 @@ export default function EvaluacionEspecial({ pdc, onChange }) {
 
       {/* ── Criterios con indicador cualitativo ── */}
       <Card>
-        <h3 className="text-sm font-semibold text-slate-900">Criterios de evaluación cualitativa</h3>
+        <h3 className="text-sm font-semibold text-slate-900">
+          Criterios de evaluación cualitativa
+        </h3>
         <p className="mb-3 mt-1 text-xs text-slate-500">
           En Modalidad Directa se registra con los indicadores oficiales{' '}
           <strong>N.A.O. · A.O.C.A. · A.O.S.A.</strong>, no con puntaje. El apoyo y la

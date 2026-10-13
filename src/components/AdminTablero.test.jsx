@@ -30,7 +30,14 @@ const DATOS = {
   ],
   pdcs_dia: [{ d: '2026-09-01', n: 7 }],
   pdcs_por_nivel: { Primaria: 400, Secundaria: 300, CEA: 31 },
-  dinero: { bs_mes: 75, bs_total: 175, vendidos: 140, regalados: 1200, consumidos: 900, en_circulacion: 440 },
+  dinero: {
+    bs_mes: 75,
+    bs_total: 175,
+    vendidos: 140,
+    regalados: 1200,
+    consumidos: 900,
+    en_circulacion: 440,
+  },
 }
 
 afterEach(cleanup)

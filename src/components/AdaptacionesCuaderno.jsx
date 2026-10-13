@@ -17,13 +17,16 @@ const AREA_CLS =
 export function PanelAdaptaciones({ pendientes = [], conNee = 0, onRevisar, ocupado }) {
   if (!conNee) return null
   return (
-    <div id="adaptaciones-cuaderno" className="scroll-mt-4 rounded-xl border border-slate-200 bg-card p-3">
+    <div
+      id="adaptaciones-cuaderno"
+      className="scroll-mt-4 rounded-xl border border-slate-200 bg-card p-3"
+    >
       <p className="text-sm font-semibold text-slate-900">Adaptaciones de tus estudiantes</p>
       {pendientes.length ? (
         <>
           <p className="mt-0.5 text-xs leading-5 text-slate-600">
-            Tienes {conNee} {conNee === 1 ? 'estudiante' : 'estudiantes'} con necesidades educativas. Estos PDC todavía no
-            los mencionan:
+            Tienes {conNee} {conNee === 1 ? 'estudiante' : 'estudiantes'} con necesidades
+            educativas. Estos PDC todavía no los mencionan:
           </p>
           <ul className="mt-1.5 space-y-0.5 text-xs text-slate-700">
             {pendientes.map((p) => (
@@ -31,7 +34,8 @@ export function PanelAdaptaciones({ pendientes = [], conNee = 0, onRevisar, ocup
                 <span className="font-semibold">
                   {p.etiqueta} · PDC {p.num}
                 </span>{' '}
-                ({p.periodo}): falta{p.cuantos === 1 ? '' : 'n'} {p.cuantos} {p.cuantos === 1 ? 'estudiante' : 'estudiantes'}
+                ({p.periodo}): falta{p.cuantos === 1 ? '' : 'n'} {p.cuantos}{' '}
+                {p.cuantos === 1 ? 'estudiante' : 'estudiantes'}
               </li>
             ))}
           </ul>
@@ -41,11 +45,13 @@ export function PanelAdaptaciones({ pendientes = [], conNee = 0, onRevisar, ocup
             disabled={ocupado}
             className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
           >
-            {ocupado ? 'Preparando…' : `Revisar y agregar las adaptaciones (${pendientes.length} PDC)`}
+            {ocupado
+              ? 'Preparando…'
+              : `Revisar y agregar las adaptaciones (${pendientes.length} PDC)`}
           </button>
           <p className="mt-1 text-[11px] text-slate-500">
-            Salen del banco oficial según cada necesidad y el área, sin nombres. Las revisas y corriges antes de guardar.
-            No se cobra: se actualizan tus PDC.
+            Salen del banco oficial según cada necesidad y el área, sin nombres. Las revisas y
+            corriges antes de guardar. No se cobra: se actualizan tus PDC.
           </p>
         </>
       ) : (
@@ -67,12 +73,23 @@ export function RevisarAdaptaciones({ revision, onCerrar, onGuardar, onWord, des
   const [items, setItems] = useState(revision?.items ?? [])
   if (!revision) return null
   const { fase } = revision
-  const cambiar = (i, cambios) => setItems((xs) => xs.map((x, k) => (k === i ? { ...x, propuesta: { ...x.propuesta, ...cambios } } : x)))
+  const cambiar = (i, cambios) =>
+    setItems((xs) =>
+      xs.map((x, k) => (k === i ? { ...x, propuesta: { ...x.propuesta, ...cambios } } : x)),
+    )
   const cambiarFila = (i, j, campo, valor) =>
     setItems((xs) =>
       xs.map((x, k) =>
         k === i
-          ? { ...x, propuesta: { ...x.propuesta, significativas: x.propuesta.significativas.map((e, m) => (m === j ? { ...e, [campo]: valor } : e)) } }
+          ? {
+              ...x,
+              propuesta: {
+                ...x.propuesta,
+                significativas: x.propuesta.significativas.map((e, m) =>
+                  m === j ? { ...e, [campo]: valor } : e,
+                ),
+              },
+            }
           : x,
       ),
     )
@@ -89,16 +106,28 @@ export function RevisarAdaptaciones({ revision, onCerrar, onGuardar, onWord, des
   const footer =
     fase === 'revisar' ? (
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={onCerrar} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">
+        <button
+          type="button"
+          onClick={onCerrar}
+          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+        >
           Cancelar
         </button>
-        <button type="button" onClick={() => onGuardar(items)} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90">
+        <button
+          type="button"
+          onClick={() => onGuardar(items)}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+        >
           Guardar en {items.length === 1 ? 'el PDC' : `los ${items.length} PDC`} (sin costo)
         </button>
       </div>
     ) : fase === 'listo' ? (
       <div className="flex justify-end">
-        <button type="button" onClick={onCerrar} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">
+        <button
+          type="button"
+          onClick={onCerrar}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
+        >
           Listo
         </button>
       </div>
@@ -106,25 +135,36 @@ export function RevisarAdaptaciones({ revision, onCerrar, onGuardar, onWord, des
       <p className="text-xs text-slate-500">No cierres esta ventana.</p>
     )
   return (
-    <Modal open onClose={fase === 'guardando' ? () => {} : onCerrar} title={titulo} footer={footer} size="lg">
+    <Modal
+      open
+      onClose={fase === 'guardando' ? () => {} : onCerrar}
+      title={titulo}
+      footer={footer}
+      size="lg"
+    >
       <div className="space-y-3">
         {fase === 'revisar' ? (
           <p className="text-sm text-slate-600">
-            Esto es lo que se agrega a cada PDC, según las necesidades de sus estudiantes (sin nombres). Corrige lo que
-            quieras; lo que ya tenían tus PDC no se toca.
+            Esto es lo que se agrega a cada PDC, según las necesidades de sus estudiantes (sin
+            nombres). Corrige lo que quieras; lo que ya tenían tus PDC no se toca.
           </p>
         ) : null}
         {lista.map((x, i) => (
           <div
             key={x.id}
             className={`rounded-lg border p-2.5 ${
-              x.estado === 'listo' ? 'border-success/40 bg-success/5' : x.estado === 'error' ? 'border-danger/40 bg-danger/5' : 'border-slate-200'
+              x.estado === 'listo'
+                ? 'border-success/40 bg-success/5'
+                : x.estado === 'error'
+                  ? 'border-danger/40 bg-danger/5'
+                  : 'border-slate-200'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-semibold text-slate-800">
                 {x.estado === 'listo' ? '✓ ' : x.estado === 'error' ? '✕ ' : ''}
-                {x.etiqueta} · PDC {x.num} <span className="font-normal text-slate-500">({x.periodo})</span>
+                {x.etiqueta} · PDC {x.num}{' '}
+                <span className="font-normal text-slate-500">({x.periodo})</span>
               </p>
               {x.estado === 'listo' && x.pdcGuardado ? (
                 <button
@@ -139,7 +179,8 @@ export function RevisarAdaptaciones({ revision, onCerrar, onGuardar, onWord, des
             </div>
             {x.gradoNuevo && fase === 'revisar' ? (
               <p className="mt-0.5 text-[11px] text-slate-500">
-                Lo usan varios paralelos: el PDC quedará a nombre de {x.gradoNuevo} (antes decía {x.pdc.grado}).
+                Lo usan varios paralelos: el PDC quedará a nombre de {x.gradoNuevo} (antes decía{' '}
+                {x.pdc.grado}).
               </p>
             ) : null}
             {x.error ? <p className="mt-1 text-xs text-danger">{x.error}</p> : null}
@@ -148,23 +189,38 @@ export function RevisarAdaptaciones({ revision, onCerrar, onGuardar, onWord, des
                 {x.propuesta.general ? (
                   <label className="block text-xs font-medium text-slate-700">
                     Adaptación general del curso (apoyos de acceso)
-                    <textarea rows={3} value={x.propuesta.general} onChange={(e) => cambiar(i, { general: e.target.value })} className={`${AREA_CLS} mt-1`} />
+                    <textarea
+                      rows={3}
+                      value={x.propuesta.general}
+                      onChange={(e) => cambiar(i, { general: e.target.value })}
+                      className={`${AREA_CLS} mt-1`}
+                    />
                   </label>
                 ) : null}
                 {x.propuesta.significativas.map((e, j) => (
                   <div key={j} className="rounded-md bg-primary/5 p-2">
                     <p className="text-xs font-semibold text-slate-800">
                       {nombreNecesidad(e) || e.tipo}
-                      {e.cantidad ? ` · ${e.cantidad} ${e.cantidad === 1 ? 'estudiante' : 'estudiantes'}` : ''}
+                      {e.cantidad
+                        ? ` · ${e.cantidad} ${e.cantidad === 1 ? 'estudiante' : 'estudiantes'}`
+                        : ''}
                     </p>
                     {[
                       ['adaptacion', 'Adaptación', 3],
                       ['criterio', 'Criterio de evaluación', 2],
                       ['indicador', 'Indicador', 2],
                     ].map(([campo, rotulo, filas]) => (
-                      <label key={campo} className="mt-1.5 block text-[11px] font-medium text-slate-600">
+                      <label
+                        key={campo}
+                        className="mt-1.5 block text-[11px] font-medium text-slate-600"
+                      >
                         {rotulo}
-                        <textarea rows={filas} value={e[campo] ?? ''} onChange={(ev) => cambiarFila(i, j, campo, ev.target.value)} className={`${AREA_CLS} mt-0.5`} />
+                        <textarea
+                          rows={filas}
+                          value={e[campo] ?? ''}
+                          onChange={(ev) => cambiarFila(i, j, campo, ev.target.value)}
+                          className={`${AREA_CLS} mt-0.5`}
+                        />
                       </label>
                     ))}
                   </div>

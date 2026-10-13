@@ -33,7 +33,8 @@ export default function VistaPreviaDocx({
   // `useCarga` en vez de un useState encendido dentro del efecto: el proyecto
   // dejó a cero los avisos de set-state-in-effect y este componente no los
   // reintroduce. La clave incluye la orientación porque gira el documento.
-  const clave = open && datos ? `previa:${orientacion}:${datos?.area ?? ''}:${datos?.grado ?? ''}` : null
+  const clave =
+    open && datos ? `previa:${orientacion}:${datos?.area ?? ''}:${datos?.grado ?? ''}` : null
   const { data, error, loading } = useCarga(clave, async () => {
     const [{ renderAsync }, { blob }] = await Promise.all([
       import('docx-preview'),
@@ -94,9 +95,7 @@ export default function VistaPreviaDocx({
       )}
 
       {/* La hoja se dibuja a su tamaño real; en pantalla chica se desplaza. */}
-      <div
-        className={`overflow-auto rounded-xl bg-slate-300/40 p-4 ${data ? '' : 'hidden'}`}
-      >
+      <div className={`overflow-auto rounded-xl bg-slate-300/40 p-4 ${data ? '' : 'hidden'}`}>
         <div ref={contenedor} className="mx-auto w-fit" />
       </div>
     </Modal>

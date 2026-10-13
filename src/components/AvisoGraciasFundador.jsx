@@ -52,10 +52,10 @@ export default function AvisoGraciasFundador({ profile }) {
             Gracias por ser de los primeros en confiar 🙌
           </p>
           <p className="mt-0.5 text-slate-600">
-            Estas semanas tuviste acceso ilimitado, de nuestra parte, por haber apostado por
-            PDCFast cuando recién empezaba. Desde ahora la app funciona con créditos para todo el
-            mundo, y los tuyos te esperan enteros:{' '}
-            <strong>⚡ {creditosDe(profile)} créditos</strong> — no gastaste ninguno.{' '}
+            Estas semanas tuviste acceso ilimitado, de nuestra parte, por haber apostado por PDCFast
+            cuando recién empezaba. Desde ahora la app funciona con créditos para todo el mundo, y
+            los tuyos te esperan enteros: <strong>⚡ {creditosDe(profile)} créditos</strong> — no
+            gastaste ninguno.{' '}
             <Link to="/suscripcion" className="font-medium text-primary hover:underline">
               Ver cómo recargar
             </Link>
@@ -67,7 +67,13 @@ export default function AvisoGraciasFundador({ profile }) {
           aria-label="Entendido, no mostrar de nuevo"
           className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
         >
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
           </svg>
         </button>

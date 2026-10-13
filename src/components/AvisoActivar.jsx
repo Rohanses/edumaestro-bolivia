@@ -38,8 +38,8 @@ export default function AvisoActivar({ variant = 'pantalla' }) {
       <h2 className="text-lg font-semibold text-slate-800">Te quedaste sin créditos</h2>
       <p className="text-sm text-slate-600">
         Cada PDC nuevo usa entre 1 y 4 créditos según cuántas materias lleve (sus evaluaciones,
-        actividades y re-descargas son gratis). Recarga pagando con QR desde tu app bancaria:
-        hay paquetes desde Bs. 15 y tu saldo no vence nunca.
+        actividades y re-descargas son gratis). Recarga pagando con QR desde tu app bancaria: hay
+        paquetes desde Bs. 15 y tu saldo no vence nunca.
       </p>
       <div className="flex flex-col items-center gap-2 pt-1">
         <button

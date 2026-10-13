@@ -48,7 +48,11 @@ export default function VersionDeLaApp({ className = '' }) {
       {estado === 'aldia' || estado === 'sin-sw' ? (
         <p className="mt-1">
           ¿Sigues viendo la app como antes?{' '}
-          <button type="button" onClick={recargarDesdeCero} className="underline hover:text-primary">
+          <button
+            type="button"
+            onClick={recargarDesdeCero}
+            className="underline hover:text-primary"
+          >
             Vaciar y volver a cargar
           </button>
           . No borra tus PDC ni tus listas.

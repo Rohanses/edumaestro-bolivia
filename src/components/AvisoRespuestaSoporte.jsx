@@ -30,9 +30,7 @@ export default function AvisoRespuestaSoporte() {
       to="/ayuda"
       className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-slate-700 transition-colors hover:bg-primary/10"
     >
-      <span>
-        💬 Respondimos {sinLeer === 1 ? 'tu mensaje' : `${sinLeer} de tus mensajes`}.
-      </span>
+      <span>💬 Respondimos {sinLeer === 1 ? 'tu mensaje' : `${sinLeer} de tus mensajes`}.</span>
       <span className="shrink-0 font-semibold text-primary">Ver respuesta →</span>
     </Link>
   )

@@ -72,14 +72,13 @@ export default function AvisoSaldoAgotado() {
     >
       <div className="space-y-3 text-sm text-slate-600">
         <p>
-          Tu plan quedó guardado y lo puedes descargar las veces que quieras: lo que ya
-          hiciste es tuyo. Sus evaluaciones, actividades y cuadernillos también siguen siendo
-          gratis.
+          Tu plan quedó guardado y lo puedes descargar las veces que quieras: lo que ya hiciste es
+          tuyo. Sus evaluaciones, actividades y cuadernillos también siguen siendo gratis.
         </p>
         <p>
           Para armar el <strong>siguiente</strong> PDC necesitas recargar. Hay paquetes{' '}
-          <strong>desde Bs. 15</strong>, tus créditos no vencen y entran al instante, apenas
-          subes el comprobante.
+          <strong>desde Bs. 15</strong>, tus créditos no vencen y entran al instante, apenas subes
+          el comprobante.
         </p>
       </div>
     </Modal>
