@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { nombreOrientacion, orientacionDe, orientacionPreferida } from '../lib/formatoPreferido.js'
 import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
 import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { usePDC } from '../hooks/usePDC.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { track } from '../lib/analytics.js'
@@ -22,6 +22,8 @@ import Modal from '../components/ui/Modal.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import { traducirError } from '../lib/traducirError.js'
+import { ICONOS } from '../components/iconosH.jsx'
+import { CabeceraAzul, Fila, Icono } from '../components/DisenoH.jsx'
 
 const COLOR_NIVEL = {
   Inicial: 'amber',
@@ -374,51 +376,74 @@ export default function Historial() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">Mis PDC</h1>
-        <p className="text-sm text-slate-500">
-          Ordenados por trimestre: en cada materia ves qué PDC tienes y creas el que sigue.
-        </p>
-      </div>
+      <CabeceraAzul
+        titulo="Mis PDC"
+        subtitulo={
+          pdcs.length
+            ? `${pdcs.length} PDC guardado${pdcs.length === 1 ? '' : 's'} · ordenados por trimestre`
+            : 'Ordenados por trimestre: en cada materia ves qué tienes y creas el que sigue.'
+        }
+        accion={
+          <Link
+            to="/nuevo-pdc"
+            aria-label="Crear PDC"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+          >
+            <Icono d={ICONOS.mas} />
+          </Link>
+        }
+      />
 
       {/* Un solo formato de hoja para todos (05-10-2026): antes cada PDC salía
           como se guardó, unos verticales y otros horizontales. */}
-      <Card className="flex flex-wrap items-center justify-between gap-2 p-3">
-        <span className="text-sm text-slate-700">
-          <strong>Hoja de todos tus PDC</strong>
-          <span className="block text-xs text-slate-500">
-            {hoja
-              ? 'Todos se descargan así, también los ya guardados.'
-              : 'Por ahora cada uno sale como lo guardaste. Elige una y todos saldrán igual.'}
+      <Card className="relative -mt-14 space-y-3 p-4">
+        {pdcs.length > 6 && (
+          <input
+            type="search"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Buscar materia, grado o nivel"
+            aria-label="Buscar en mis PDC"
+            className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm text-slate-700">
+            <strong>Hoja de todos tus PDC</strong>
+            <span className="block text-xs text-slate-500">
+              {hoja
+                ? 'Todos se descargan así, también los ya guardados.'
+                : 'Por ahora cada uno sale como lo guardaste. Elige una y todos saldrán igual.'}
+            </span>
           </span>
-        </span>
-        <span className="flex gap-1" role="group" aria-label="Hoja de todos tus PDC">
-          {['vertical', 'horizontal'].map((o) => (
-            <button
-              key={o}
-              type="button"
-              aria-pressed={hoja === o}
-              onClick={() =>
-                (setHojaElegida(o), guardarOrientacionPreferida(user?.id, o))
-                  .then(() => {
-                    refreshProfile?.()
-                    toast(
-                      `Listo: todos tus PDC se descargan en hoja ${nombreOrientacion(o).toLowerCase()}.`,
-                      'exito',
-                    )
-                  })
-                  .catch((e) => toast(`No se pudo guardar: ${traducirError(e)}`, 'error'))
-              }
-              className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${
-                hoja === o
-                  ? 'border-primary bg-primary text-white'
-                  : 'border-border bg-card text-slate-600'
-              }`}
-            >
-              {nombreOrientacion(o)}
-            </button>
-          ))}
-        </span>
+          <span className="flex gap-1" role="group" aria-label="Hoja de todos tus PDC">
+            {['vertical', 'horizontal'].map((o) => (
+              <button
+                key={o}
+                type="button"
+                aria-pressed={hoja === o}
+                onClick={() =>
+                  (setHojaElegida(o), guardarOrientacionPreferida(user?.id, o))
+                    .then(() => {
+                      refreshProfile?.()
+                      toast(
+                        `Listo: todos tus PDC se descargan en hoja ${nombreOrientacion(o).toLowerCase()}.`,
+                        'exito',
+                      )
+                    })
+                    .catch((e) => toast(`No se pudo guardar: ${traducirError(e)}`, 'error'))
+                }
+                className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${
+                  hoja === o
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-border bg-card text-slate-600'
+                }`}
+              >
+                {nombreOrientacion(o)}
+              </button>
+            ))}
+          </span>
+        </div>
       </Card>
 
       {/* Lo que se está viendo salió del respaldo del equipo, no del servidor.
@@ -436,65 +461,45 @@ export default function Historial() {
           equipo. Antes se cobraba al guardar y 238 maestros pagaron por un PDC
           que nunca se llevaron. */}
       {sinTerminar.length > 0 && (
-        <Card className="p-4">
-          <h2 className="text-sm font-semibold text-slate-700">Sin terminar</h2>
+        <Card className="p-5">
+          <h2 className="text-base font-bold text-slate-900">Sin terminar</h2>
           <p className="mb-2 text-xs text-slate-500">
             Los tienes guardados en tu cuenta y no gastaron créditos. Sigue donde los dejaste.
           </p>
-          <ul className="divide-y divide-border">
-            {sinTerminar.map((b) => {
-              const d = b.payload?.datos ?? {}
-              const areas = (b.payload?.pdc?.areas ?? []).map((a) => a.area).filter(Boolean)
-              return (
-                <li key={b.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
-                  <span className="min-w-0 flex-1">
-                    <span className="font-medium text-slate-800">
-                      {areas[0] ?? 'PDC'}
-                      {areas.length > 1 ? ` +${areas.length - 1}` : ''}
-                    </span>
-                    <span className="block text-xs text-slate-500">
-                      {[
-                        d.nivel,
-                        d.anios?.length
-                          ? d.anios.join(', ')
-                          : d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
-                        d.trimestre && `${nombreTrimestre(d.trimestre)}`,
-                        d.num_pdc && nombreDelNumero(d),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => seguirBorrador(b)}
-                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark"
-                  >
-                    Seguir
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => descartarBorrador(b)}
-                    className="rounded-lg border border-border px-2.5 py-1.5 text-xs text-slate-500 hover:border-danger hover:text-danger"
-                  >
-                    Descartar
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          {sinTerminar.map((b) => {
+            const d = b.payload?.datos ?? {}
+            const areas = (b.payload?.pdc?.areas ?? []).map((a) => a.area).filter(Boolean)
+            return (
+              <Fila
+                key={b.id}
+                icono="½"
+                tono="bg-accent-soft text-accent"
+                titulo={`${areas[0] ?? 'PDC'}${areas.length > 1 ? ` +${areas.length - 1}` : ''}`}
+                detalle={[
+                  d.nivel,
+                  d.anios?.length
+                    ? d.anios.join(', ')
+                    : d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
+                  d.trimestre && `${nombreTrimestre(d.trimestre)}`,
+                  d.num_pdc && nombreDelNumero(d),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              >
+                <Button size="sm" onClick={() => seguirBorrador(b)}>
+                  Seguir
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => descartarBorrador(b)}
+                  className="rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:text-danger"
+                >
+                  Descartar
+                </button>
+              </Fila>
+            )
+          })}
         </Card>
-      )}
-
-      {pdcs.length > 6 && (
-        <input
-          type="search"
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar materia, grado o nivel"
-          aria-label="Buscar en mis PDC"
-          className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
-        />
       )}
 
       {loading ? (
@@ -521,14 +526,14 @@ export default function Historial() {
             const abierto = abiertosAhora.has(b.clave)
             const conGestion = bloques.some((o) => o.gestion !== b.gestion)
             return (
-              <section key={b.clave} className="space-y-2">
+              <Card key={b.clave} className="p-5">
                 <button
                   type="button"
                   onClick={() => alternarBloque(b.clave)}
                   aria-expanded={abierto}
-                  className="flex w-full items-center justify-between gap-2 px-1 text-left"
+                  className="flex w-full items-center justify-between gap-2 text-left"
                 >
-                  <h2 className="text-sm font-semibold text-slate-800">
+                  <h2 className="text-base font-bold text-slate-900">
                     {nombreTrimestre(b.trimestre)}
                     {conGestion ? ` · ${b.gestion}` : ''}
                     {iBloque === 0 && !termino && (
@@ -544,7 +549,7 @@ export default function Historial() {
                   b.filas.map((f) => {
                     const elegido = f.pdcs.find((p) => p.id === seleccionado)
                     return (
-                      <Card key={f.clave} className="p-3.5">
+                      <div key={f.clave} className="mt-3 border-t border-border pt-3">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-800">
@@ -630,10 +635,10 @@ export default function Historial() {
                             <div className="flex flex-wrap gap-1">{acciones(elegido)}</div>
                           </div>
                         )}
-                      </Card>
+                      </div>
                     )
                   })}
-              </section>
+              </Card>
             )
           })}
         </div>
