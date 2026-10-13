@@ -88,6 +88,7 @@ import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelC
 import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
 import { documentosConElPdc } from '../lib/documentosVinculados.js'
+import { CabeceraAzul } from '../components/DisenoH.jsx'
 import { traducirError } from '../lib/traducirError.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
@@ -1222,24 +1223,35 @@ export default function NuevoPDC() {
 
   return (
     <div className="max-w-4xl space-y-5">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC</h1>
-        {/* En el editor (paso 2) queda un acceso discreto para descartar; en el
-            paso 1 la decisión se toma en el banner de abajo con dos botones. */}
-        {borradorRestaurado && paso === 2 && (
-          <button
-            type="button"
-            onClick={limpiarBorrador}
-            className="text-xs text-slate-500 hover:text-danger underline"
-          >
-            Descartar borrador
-          </button>
-        )}
-      </div>
+      <CabeceraAzul
+        titulo="Nuevo PDC"
+        subtitulo={
+          paso === 1
+            ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
+            : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
+        }
+        accion={
+          // En el editor (paso 2) queda un acceso discreto para descartar; en el
+          // paso 1 la decisión se toma en el banner de abajo con dos botones.
+          borradorRestaurado &&
+          paso === 2 && (
+            <button
+              type="button"
+              onClick={limpiarBorrador}
+              className="shrink-0 text-xs text-white/80 underline hover:text-white"
+            >
+              Descartar borrador
+            </button>
+          )
+        }
+      />
+
+      {/* Los pasos, flotando sobre la cabecera como los accesos del Inicio. */}
+      <Card className="relative -mt-14 px-5 pt-5">
+        <StepIndicator paso={paso} />
+      </Card>
 
       {profile && !generarOk && <AvisoActivar variant="banner" />}
-
-      <StepIndicator paso={paso} />
 
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
