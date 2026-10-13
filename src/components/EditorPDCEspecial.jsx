@@ -39,23 +39,23 @@ export const areaEspecialVacia = (area, instrumento) =>
           actividades: '',
         }
       : instrumento === 'plan-modular-semestral'
-      ? {
-          area, // nombre del MÓDULO
-          objetivoHolistico: '', // objetivo holístico del módulo
-          contenidos: '', // contenidos del módulo
-          estrategias: '', // orientaciones metodológicas
-          materiales: '', // recursos
-          criterios: '', // criterios de evaluación
-          producto: '', // producto del módulo
-        }
-      : {
-          area,
-          contenidos: '', // contenidos del trimestre (uno por línea)
-          estrategias: '', // estrategias metodológicas
-          materiales: '', // materiales educativos
-          criterios: '', // criterios de evaluación
-          resultados: '', // resultados (se llenan durante/al cierre del trimestre)
-        }
+        ? {
+            area, // nombre del MÓDULO
+            objetivoHolistico: '', // objetivo holístico del módulo
+            contenidos: '', // contenidos del módulo
+            estrategias: '', // orientaciones metodológicas
+            materiales: '', // recursos
+            criterios: '', // criterios de evaluación
+            producto: '', // producto del módulo
+          }
+        : {
+            area,
+            contenidos: '', // contenidos del trimestre (uno por línea)
+            estrategias: '', // estrategias metodológicas
+            materiales: '', // materiales educativos
+            criterios: '', // criterios de evaluación
+            resultados: '', // resultados (se llenan durante/al cierre del trimestre)
+          }
 
 // Ayudas y ejemplos de cada columna de la parrilla (la etiqueta la pone el
 // instrumento, ver COLUMNAS_PARRILLA en constants/especial.js).
@@ -125,13 +125,12 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
   }
 
   const actualizarEtapa = (idx, parcial) => {
-    const etapas = (areaActual.etapas ?? []).map((e, i) =>
-      i === idx ? { ...e, ...parcial } : e,
-    )
+    const etapas = (areaActual.etapas ?? []).map((e, i) => (i === idx ? { ...e, ...parcial } : e))
     actualizarArea({ etapas })
   }
 
-  const agregarEtapa = () => actualizarArea({ etapas: [...(areaActual.etapas ?? []), etapaVacia()] })
+  const agregarEtapa = () =>
+    actualizarArea({ etapas: [...(areaActual.etapas ?? []), etapaVacia()] })
 
   const eliminarEtapa = (idx) =>
     actualizarArea({ etapas: (areaActual.etapas ?? []).filter((_, i) => i !== idx) })
@@ -190,8 +189,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
           })
           return
         }
-        const conservar = (previo, sug) =>
-          !sobrescribir && previo?.trim() ? previo : (sug ?? '')
+        const conservar = (previo, sug) => (!sobrescribir && previo?.trim() ? previo : (sug ?? ''))
         actualizarArea({
           contenidos: conservar(areaActual.contenidos, sugerido.contenidos),
           objetivoHolistico: conservar(areaActual.objetivoHolistico, sugerido.objetivoHolistico),
@@ -295,9 +293,7 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
             <p className="text-xs uppercase tracking-wide font-semibold opacity-80">
               PDC Educación Especial · {datos.area_atencion}
             </p>
-            <h2 className="text-lg font-semibold leading-tight">
-              {cfg.titulo ?? datos.programa}
-            </h2>
+            <h2 className="text-lg font-semibold leading-tight">{cfg.titulo ?? datos.programa}</h2>
             <p className="text-sm opacity-90">
               {individual
                 ? `${datos.estudiante || 'Estudiante'} · ${periodoNum}° ${periodoEtiqueta}`
@@ -573,7 +569,9 @@ export default function EditorPDCEspecial({ datos, pdc, onChange, areaActiva = 0
             value={areaActual.contenidos}
             onChange={(v) => actualizarArea({ contenidos: v })}
             rows={6}
-            placeholder={'LSB: Saludos y presentaciones\nCastellano escrito (L2): Sustantivos del entorno…'}
+            placeholder={
+              'LSB: Saludos y presentaciones\nCastellano escrito (L2): Sustantivos del entorno…'
+            }
           />
           <Campo
             etiqueta="Objetivo holístico del área"

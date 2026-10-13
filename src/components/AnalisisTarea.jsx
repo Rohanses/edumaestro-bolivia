@@ -43,8 +43,7 @@ export default function AnalisisTarea({ pdc, onChange }) {
 
   const agregarPaso = (i) => setTarea(i, { pasos: [...analisis[i].pasos, pasoVacio()] })
 
-  const quitarPaso = (i, j) =>
-    setTarea(i, { pasos: analisis[i].pasos.filter((_, k) => k !== j) })
+  const quitarPaso = (i, j) => setTarea(i, { pasos: analisis[i].pasos.filter((_, k) => k !== j) })
 
   // El orden de la cadena es el instrumento: un paso fuera de sitio describe
   // otra rutina.
@@ -59,7 +58,10 @@ export default function AnalisisTarea({ pdc, onChange }) {
   const agregarCriterio = (i) =>
     onChange({
       ...pdc,
-      criteriosCualitativos: [...(pdc.criteriosCualitativos ?? []), criterioDesdeTarea(analisis[i])],
+      criteriosCualitativos: [
+        ...(pdc.criteriosCualitativos ?? []),
+        criterioDesdeTarea(analisis[i]),
+      ],
     })
 
   return (

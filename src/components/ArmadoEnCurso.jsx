@@ -22,7 +22,14 @@ const COLOR = {
  * @param armado { etiqueta, fase: 'armando'|'listo'|'error', buscando, mensaje,
  *                 pasos: [{ num, titulo, estado, temas, pdc, error }], proyecto }
  */
-export default function ArmadoEnCurso({ armado, onCerrar, onWord, descargando, onIrADescargar, onVerProyecto }) {
+export default function ArmadoEnCurso({
+  armado,
+  onCerrar,
+  onWord,
+  descargando,
+  onIrADescargar,
+  onVerProyecto,
+}) {
   if (!armado) return null
   const { fase, pasos = [], etiqueta } = armado
   const hechos = pasos.filter((p) => p.estado === 'listo')
@@ -36,21 +43,37 @@ export default function ArmadoEnCurso({ armado, onCerrar, onWord, descargando, o
           : 'No se pudo armar'
   const footer =
     fase === 'armando' ? (
-      <p className="text-xs text-slate-500">No cierres esta ventana: tarda unos segundos por PDC.</p>
+      <p className="text-xs text-slate-500">
+        No cierres esta ventana: tarda unos segundos por PDC.
+      </p>
     ) : (
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={onCerrar} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-primary">
+        <button
+          type="button"
+          onClick={onCerrar}
+          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-primary"
+        >
           Ver en «Mis PDC»
         </button>
         {hechos.length ? (
-          <button type="button" onClick={onIrADescargar} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90">
+          <button
+            type="button"
+            onClick={onIrADescargar}
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+          >
             Ir a descargar el cuaderno
           </button>
         ) : null}
       </div>
     )
   return (
-    <Modal open onClose={fase === 'armando' ? () => {} : onCerrar} title={titulo} footer={footer} size="lg">
+    <Modal
+      open
+      onClose={fase === 'armando' ? () => {} : onCerrar}
+      title={titulo}
+      footer={footer}
+      size="lg"
+    >
       <div className="space-y-2">
         <p className="text-sm text-slate-600">
           {fase === 'armando'
@@ -95,7 +118,8 @@ export default function ArmadoEnCurso({ armado, onCerrar, onWord, descargando, o
               ) : null}
               {p.estado === 'listo' && p.adaptaciones ? (
                 <p className="mt-1 text-xs text-success">
-                  Incluye las adaptaciones de {p.adaptaciones} {p.adaptaciones === 1 ? 'estudiante' : 'estudiantes'} con necesidades.
+                  Incluye las adaptaciones de {p.adaptaciones}{' '}
+                  {p.adaptaciones === 1 ? 'estudiante' : 'estudiantes'} con necesidades.
                 </p>
               ) : null}
               {p.error ? <p className="mt-1 text-xs text-danger">{p.error}</p> : null}
@@ -114,7 +138,9 @@ export default function ArmadoEnCurso({ armado, onCerrar, onWord, descargando, o
           <div className="rounded-lg border border-danger/40 bg-danger/5 p-2.5 text-sm text-danger">
             <p>{armado.mensaje}</p>
             {hechos.length ? (
-              <p className="mt-1 text-xs text-slate-600">Lo que se armó ya quedó guardado. Vuelve a tocar «Armar» para los que faltan.</p>
+              <p className="mt-1 text-xs text-slate-600">
+                Lo que se armó ya quedó guardado. Vuelve a tocar «Armar» para los que faltan.
+              </p>
             ) : null}
           </div>
         ) : null}

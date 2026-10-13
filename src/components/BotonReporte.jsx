@@ -76,11 +76,7 @@ export default function BotonReporte({ secuencia, onReportado }) {
               >
                 ¿Cuál es el motivo?
               </span>
-              <div
-                role="radiogroup"
-                aria-labelledby={`${idBase}-motivo`}
-                className="space-y-1.5"
-              >
+              <div role="radiogroup" aria-labelledby={`${idBase}-motivo`} className="space-y-1.5">
                 {Object.entries(MOTIVOS_REPORTE).map(([key, label]) => (
                   <label
                     key={key}

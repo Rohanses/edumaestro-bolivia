@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { ICONOS, fechaCorta } from './iconosH.jsx'
 import { describirMovimiento } from '../lib/movimientosCreditos.js'
 
@@ -76,5 +77,30 @@ export function CabeceraAzul({ titulo, subtitulo, accion, children }) {
       </div>
       {children}
     </header>
+  )
+}
+
+/** Acceso redondo (como los de la app del banco): un enlace con `to`, o un botón con `onClick`. */
+export function AccesoRedondo({ to, onClick, etiqueta, icono, tono, ...rest }) {
+  const clase =
+    'group flex flex-col items-center gap-2 rounded-2xl px-1 py-1 text-center text-xs font-semibold text-slate-600'
+  const contenido = (
+    <>
+      <span
+        className={`flex h-12 w-12 items-center justify-center rounded-full transition-transform group-hover:-translate-y-0.5 sm:h-14 sm:w-14 ${tono}`}
+      >
+        <Icono d={icono} />
+      </span>
+      {etiqueta}
+    </>
+  )
+  return to ? (
+    <Link to={to} className={clase} {...rest}>
+      {contenido}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} className={clase} {...rest}>
+      {contenido}
+    </button>
   )
 }
