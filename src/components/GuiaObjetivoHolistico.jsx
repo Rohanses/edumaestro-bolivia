@@ -37,8 +37,8 @@ export default function GuiaObjetivoHolistico({ texto, nivel, temas = [] }) {
             <p className="border-t border-border px-3 py-2 text-xs leading-relaxed text-slate-600">
               {referencia}
               <span className="mt-1 block text-[11px] italic text-slate-400">
-                El holístico de este plan se desprende del de nivel: hazlo específico al área,
-                grado y trimestre.
+                El holístico de este plan se desprende del de nivel: hazlo específico al área, grado
+                y trimestre.
               </span>
             </p>
           )}
@@ -79,11 +79,11 @@ export default function GuiaObjetivoHolistico({ texto, nivel, temas = [] }) {
                 <span
                   key={t}
                   className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                    incluido
-                      ? 'bg-success/10 text-success'
-                      : 'bg-amber-100 text-amber-700'
+                    incluido ? 'bg-success/10 text-success' : 'bg-amber-100 text-amber-700'
                   }`}
-                  title={incluido ? `"${t}" está en el objetivo` : `Falta nombrar "${t}" en el objetivo`}
+                  title={
+                    incluido ? `"${t}" está en el objetivo` : `Falta nombrar "${t}" en el objetivo`
+                  }
                 >
                   {incluido ? '✓ ' : '○ '}
                   {t}
@@ -102,9 +102,7 @@ export default function GuiaObjetivoHolistico({ texto, nivel, temas = [] }) {
               <span
                 key={key}
                 className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                  presente
-                    ? 'bg-primary/10 text-primary'
-                    : 'bg-slate-100 text-slate-400'
+                  presente ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
                 }`}
                 title={
                   presente

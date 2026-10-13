@@ -17,10 +17,7 @@ import {
   actualizarCategoria,
   eliminarCategoria,
 } from '../lib/bibliotecaQueries.js'
-import {
-  useCategoriasBiblioteca,
-  invalidarCategorias,
-} from '../hooks/useCategoriasBiblioteca.js'
+import { useCategoriasBiblioteca, invalidarCategorias } from '../hooks/useCategoriasBiblioteca.js'
 
 const TEXTAREA_CLS =
   'w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-slate-800 ' +
@@ -70,8 +67,11 @@ export default function AdminBiblioteca() {
 function Documentos() {
   const { toast, confirmar } = useToast()
   const idBase = useId()
-  const { categorias, etiqueta: etiquetaCategoria, emoji: emojiCategoria } =
-    useCategoriasBiblioteca()
+  const {
+    categorias,
+    etiqueta: etiquetaCategoria,
+    emoji: emojiCategoria,
+  } = useCategoriasBiblioteca()
   const [filas, setFilas] = useState(null)
   const [error, setError] = useState('')
   const [nuevo, setNuevo] = useState(null) // form de subida o null
@@ -158,7 +158,9 @@ function Documentos() {
               {d.estado !== 'aprobado' && <Badge variant="amber">{d.estado}</Badge>}
             </div>
             <p className="mt-1 text-sm font-semibold text-slate-800">{d.titulo}</p>
-            {d.descripcion && <p className="text-xs text-slate-500 line-clamp-2">{d.descripcion}</p>}
+            {d.descripcion && (
+              <p className="text-xs text-slate-500 line-clamp-2">{d.descripcion}</p>
+            )}
           </div>
           <div className="flex flex-col gap-1 shrink-0">
             <a

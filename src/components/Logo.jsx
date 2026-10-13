@@ -90,13 +90,26 @@ export default function Logo({ size = 40, conNombre = false, girando = false, cl
       <div className="logo3d-escena shrink-0" style={{ width: size, height: size }}>
         <div className={`logo3d-placa ${animacion}`}>
           {/* El grosor de la placa: capas hacia atrás, cada vez más oscuras. */}
-          <span className="logo3d-capa" style={{ transform: 'translateZ(-6px)', background: '#03173f' }} />
-          <span className="logo3d-capa" style={{ transform: 'translateZ(-4px)', background: '#06235c' }} />
-          <span className="logo3d-capa" style={{ transform: 'translateZ(-2px)', background: '#082a6b' }} />
+          <span
+            className="logo3d-capa"
+            style={{ transform: 'translateZ(-6px)', background: '#03173f' }}
+          />
+          <span
+            className="logo3d-capa"
+            style={{ transform: 'translateZ(-4px)', background: '#06235c' }}
+          />
+          <span
+            className="logo3d-capa"
+            style={{ transform: 'translateZ(-2px)', background: '#082a6b' }}
+          />
           <span className="logo3d-capa logo3d-frente" />
           {/* El grosor del rayo, que es lo que se ve al girar. */}
           {CANTO.map((sombra, i) => (
-            <span key={sombra} className="logo3d-cara" style={{ transform: `translateZ(${1.5 + i * 1.5}px)` }}>
+            <span
+              key={sombra}
+              className="logo3d-cara"
+              style={{ transform: `translateZ(${1.5 + i * 1.5}px)` }}
+            >
               <Cara id={`${id}-c${i}`} sombra={sombra} />
             </span>
           ))}

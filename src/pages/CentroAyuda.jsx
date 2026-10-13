@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useTour } from '../hooks/tourContext.js'
 import { useAyuda } from '../hooks/ayudaContext.js'
 import {
@@ -16,6 +15,8 @@ import Card from '../components/ui/Card.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
+import { AccesoRedondo, CabeceraAzul } from '../components/DisenoH.jsx'
+import { ICONOS } from '../components/iconosH.jsx'
 import { traducirError } from '../lib/traducirError.js'
 
 /**
@@ -93,65 +94,61 @@ export default function CentroAyuda() {
   }
 
   return (
-    <div className="max-w-2xl space-y-5">
-      <header>
-        <h1 className="text-xl font-semibold text-slate-900">Ayuda</h1>
-        <p className="text-sm text-slate-500">
-          Aprende a usar la app o escríbenos si algo no funciona. Te respondemos aquí mismo.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <CabeceraAzul
+        titulo="Ayuda"
+        subtitulo="Aprende a usar la app o escríbenos si algo no funciona. Te respondemos aquí mismo."
+      />
 
       {/* Los tutoriales tenían su propia entrada en el menú; ahora se llega desde
           aquí, que es donde busca quien no sabe cómo hacer algo. */}
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Link
+      <section className="relative -mt-14 grid grid-cols-4 gap-1 rounded-3xl border border-border bg-card px-2 py-4 shadow-[var(--glass-shadow)] sm:px-6">
+        <AccesoRedondo
           to="/tutoriales"
-          className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary"
-        >
-          <p className="text-sm font-semibold text-slate-800">🎬 Videos tutoriales</p>
-          <p className="text-xs text-slate-500">Videos cortos, paso a paso.</p>
-        </Link>
-        <button
-          type="button"
+          etiqueta="Videos"
+          icono={ICONOS.play}
+          tono="bg-primary/10 text-primary"
+        />
+        <AccesoRedondo
           onClick={() => iniciar('pdc')}
-          className="rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-primary"
-        >
-          <p className="text-sm font-semibold text-slate-800">🧭 Guía en vivo</p>
-          <p className="text-xs text-slate-500">Te acompañamos a armar y descargar un PDC.</p>
-        </button>
-      </div>
-
-      <h2 className="text-sm font-semibold text-slate-700">¿Algo no funciona?</h2>
-
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button className="flex-1" size="lg" onClick={() => abrirAyuda({ tipo: 'problema' })}>
-          Reportar un problema
-        </Button>
-        <Button
-          variant="secondary"
-          className="flex-1"
-          size="lg"
+          etiqueta="Guía en vivo"
+          icono={ICONOS.brujula}
+          tono="bg-success/15 text-success"
+        />
+        <AccesoRedondo
+          onClick={() => abrirAyuda({ tipo: 'problema' })}
+          etiqueta="Algo no funciona"
+          icono={ICONOS.alerta}
+          tono="bg-danger/10 text-danger"
+        />
+        <AccesoRedondo
           onClick={() => abrirAyuda({ tipo: 'sugerencia' })}
-        >
-          Enviar una sugerencia
-        </Button>
-      </div>
+          etiqueta="Sugerir una idea"
+          icono={ICONOS.foco}
+          tono="bg-accent-soft text-accent"
+        />
+      </section>
 
       {/* Mis reportes */}
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-slate-700">Mis mensajes</h2>
+      <Card className="p-5">
+        <h2 className="mb-2 text-base font-bold text-slate-900">Mis mensajes</h2>
         {!reportes ? (
-          <Card className="h-24 animate-pulse bg-slate-100" />
+          <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
         ) : reportes.length === 0 ? (
-          <Card className="p-5 text-center text-sm text-slate-500">
+          <p className="py-3 text-sm text-slate-500">
             Todavía no nos has escrito. Cuando lo hagas, la respuesta del equipo aparece aquí.
-          </Card>
+          </p>
         ) : (
           reportes.map((r) => {
             const estado = ESTADOS_REPORTE[r.estado] ?? ESTADOS_REPORTE.nuevo
             const nueva = tieneRespuestaNueva(r)
             return (
-              <Card key={r.id} className={`p-4 ${nueva ? 'border-primary/40 bg-primary/5' : ''}`}>
+              <div
+                key={r.id}
+                className={`-mx-2 border-t border-border px-2 py-3 first-of-type:border-t-0 ${
+                  nueva ? 'rounded-xl bg-primary/5' : ''
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => abrirHilo(r)}
@@ -202,15 +199,15 @@ export default function CentroAyuda() {
                     </div>
                   </div>
                 )}
-              </Card>
+              </div>
             )
           })
         )}
-      </section>
+      </Card>
 
       {/* Lo ya corregido: la prueba de que escribir sirve. */}
       <Card className="p-5">
-        <h2 className="mb-3 text-sm font-semibold text-slate-700">✅ Ya corregido</h2>
+        <h2 className="mb-3 text-base font-bold text-slate-900">✅ Ya corregido</h2>
         <ul className="space-y-2">
           {YA_CORREGIDO.map((m) => (
             <li key={m.texto} className="flex gap-2 text-sm text-slate-600">

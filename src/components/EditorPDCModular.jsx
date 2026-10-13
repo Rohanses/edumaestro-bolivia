@@ -98,7 +98,8 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
       if (!sugerido) {
         setAviso({
           tipo: 'vacio',
-          texto: 'El catálogo no tiene temas para esta área en el trimestre del rote. Llena la parrilla a mano.',
+          texto:
+            'El catálogo no tiene temas para esta área en el trimestre del rote. Llena la parrilla a mano.',
         })
         return
       }
@@ -126,7 +127,7 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
             anios.map((a) => [a, conservar(s.porAnio?.[a], sug.porAnio[a])]),
           ),
           recursos: conservar(s.recursos, sug.recursos),
-          periodos: (!sobrescribir && s.periodos != null ? s.periodos : sug.periodos),
+          periodos: !sobrescribir && s.periodos != null ? s.periodos : sug.periodos,
         }
       })
       actualizarArea({ porAnio, semanas, ser: conservar(areaActual.ser, sugerido.ser) })
@@ -223,7 +224,9 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
           setSemanaExpandida(1)
         }}
         nombreSingular="Área"
-        completadas={pdc.areas.map((a, i) => (progresoArea(a) === 100 ? i : null)).filter((x) => x !== null)}
+        completadas={pdc.areas
+          .map((a, i) => (progresoArea(a) === 100 ? i : null))
+          .filter((x) => x !== null)}
       />
 
       {/* Autocompletar el área activa. Con celdas ya llenas se ofrecen las dos
@@ -263,7 +266,8 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
               </>
             ) : (
               <>
-                <Icono nombre="rayo" /> {tieneContenido ? 'Rehacer todo' : 'Generar con sugerencias'}
+                <Icono nombre="rayo" />{' '}
+                {tieneContenido ? 'Rehacer todo' : 'Generar con sugerencias'}
               </>
             )}
           </button>
@@ -456,7 +460,10 @@ export default function EditorPDCModular({ datos, pdc, onChange, areaActiva = 0,
           {anios.map((anio) => {
             const d = areaActual.porAnio?.[anio] ?? anioVacio(semanasCount)
             return (
-              <div key={anio} className="rounded-xl border border-border bg-surface/60 p-3 space-y-2">
+              <div
+                key={anio}
+                className="rounded-xl border border-border bg-surface/60 p-3 space-y-2"
+              >
                 <p className="text-sm font-semibold text-slate-700">{anio}</p>
                 <div>
                   <p className="mb-1 text-[11px] font-medium text-slate-500">Saber</p>

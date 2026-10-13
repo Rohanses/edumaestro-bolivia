@@ -153,8 +153,8 @@ export default function SelectorContenido({ open, onClose, contexto, valorId, on
 
             {hayBusqueda && nada && !buscandoEnOtros && (
               <p className="py-6 text-center text-sm text-slate-500">
-                Ningún contenido dice «{busqueda.trim()}», en ninguno de los tres trimestres.
-                Prueba con una palabra sola.
+                Ningún contenido dice «{busqueda.trim()}», en ninguno de los tres trimestres. Prueba
+                con una palabra sola.
               </p>
             )}
           </div>
