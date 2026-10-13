@@ -79,6 +79,7 @@ import AvisoActivar from '../components/AvisoActivar.jsx'
 import { track } from '../lib/analytics.js'
 import { esErrorDeVersion } from '../lib/recargaPorVersion.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
+import { leerNivelInicial, olvidarNivelInicial } from '../lib/registroPasos.js'
 import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
@@ -250,9 +251,20 @@ export default function NuevoPDC() {
       .then(() => refreshProfile?.())
       .catch(() => {})
   }
-  const [datos, setDatos] = useState(() =>
-    borradorInicial ? sanearGrado(borradorInicial.datos) : DATOS_INICIALES,
-  )
+  // Quien viene de crear su cuenta ya dijo dónde enseña (/bienvenida): el
+  // primer PDC arranca en ese nivel en vez de en Primaria. Se lee aquí y se
+  // olvida en un efecto: el inicializador corre dos veces en modo estricto.
+  const [nivelDeBienvenida] = useState(leerNivelInicial)
+  useEffect(() => {
+    if (nivelDeBienvenida) olvidarNivelInicial()
+  }, [nivelDeBienvenida])
+  const [datos, setDatos] = useState(() => {
+    if (borradorInicial) return sanearGrado(borradorInicial.datos)
+    if (['Inicial', 'Secundaria'].includes(nivelDeBienvenida)) {
+      return { ...DATOS_INICIALES, nivel: nivelDeBienvenida, grado: gradosDe(nivelDeBienvenida)[0] ?? '1°' }
+    }
+    return DATOS_INICIALES
+  })
   const [pdc, setPdc] = useState(() =>
     borradorInicial ? { adaptaciones: adaptacionesVacias(), ...borradorInicial.pdc } : PDC_INICIAL,
   )
