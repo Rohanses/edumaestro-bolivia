@@ -140,8 +140,12 @@ export function paginaClase(doc, { clase, guia, curso, total, pie }) {
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(8.5)
   doc.text(`CLASE ${clase.numero}${total ? ` DE ${total}` : ''}`, M + 5, y + 5.6)
-  doc.setFontSize(17)
-  doc.text(doc.splitTextToSize(guia.titulo, util - 60)[0], M + 5, y + 13)
+  // Los títulos largos («Iniciación: empuñadura, posición y golpe de derecha»)
+  // se achican hasta entrar enteros en la banda, en vez de cortarse.
+  let tam = 17
+  doc.setFontSize(tam)
+  while (tam > 11 && doc.getTextWidth(guia.titulo) > util - 50) doc.setFontSize((tam -= 0.5))
+  doc.text(doc.splitTextToSize(guia.titulo, util - 50)[0], M + 5, y + 13)
   if (guia.familia) {
     doc.setFontSize(9)
     const w = doc.getTextWidth(guia.familia) + 8

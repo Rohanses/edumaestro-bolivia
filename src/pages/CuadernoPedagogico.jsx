@@ -63,7 +63,9 @@ import { algoDelCuaderno, elegido, opcionesDelPdf, partesDisponibles } from "../
 import QueImprimir from "../components/QueImprimir.jsx";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
 import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
-import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
+// El cuadernillo trae los dibujos y las 137 clases ilustradas: se carga al
+// descargarlo, no con la página.
+const pdfCuadernillo = () => import("../lib/cuadernilloPdf.js");
 import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias, rotulosDelRegistro } from "../lib/clasesDelMes.js";
 import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
@@ -2855,7 +2857,7 @@ function CuadernoEditor({ userId }) {
           if (quiero("anexoCuadernillo") && mes.guias.some(Boolean))
             await poner(
               "anexoCuadernillo",
-              await crearCuadernilloPdf({
+              await (await pdfCuadernillo()).crearCuadernilloPdf({
                 config: configParaExportar,
                 curso: group,
                 clases: mes.clases,
@@ -2866,7 +2868,7 @@ function CuadernoEditor({ userId }) {
           if (quiero("anexoGuias") && mes.guias.some(Boolean))
             await poner(
               "anexoGuias",
-              await crearGuiaMaestroPdf({
+              await (await pdfCuadernillo()).crearGuiaMaestroPdf({
                 config: configParaExportar,
                 curso: group,
                 clases: mes.clases,
@@ -3492,9 +3494,9 @@ function CuadernoEditor({ userId }) {
       const periodo = periodosCuaderno.find((p) => p.id === mes?.periodoId);
       const doc =
         tipo === "guia"
-          ? await crearGuiaMaestroPdf({ config: configParaExportar, curso, clases: [clase], guias: [clase.guia], neeDe: neeEnLaClase(curso), ausentesDe: ausentesEnLaClase(curso) })
+          ? await (await pdfCuadernillo()).crearGuiaMaestroPdf({ config: configParaExportar, curso, clases: [clase], guias: [clase.guia], neeDe: neeEnLaClase(curso), ausentesDe: ausentesEnLaClase(curso) })
           : tipo === "pagina"
-            ? await crearPaginaDelDiaPdf({ curso, clase, guia: clase.guia, mes: mes?.etiqueta ?? "" })
+            ? await (await pdfCuadernillo()).crearPaginaDelDiaPdf({ curso, clase, guia: clase.guia, mes: mes?.etiqueta ?? "" })
             : crearHojaDelDiaPdf({ config: configParaExportar, curso, clase, periodo, notasCurso: notas?.[curso.id], marcasCurso: marcas?.[curso.id], hoja: config.hoja });
       const nombre = { guia: "guia", pagina: "cuadernillo-pagina", lista: "lista-evaluar" }[tipo];
       const temas = temasParaArchivo([clase.guia?.titulo ?? clase.tema]);
@@ -3550,7 +3552,7 @@ function CuadernoEditor({ userId }) {
               return de(m.curso)(suya).map((x) => (typeof x === "string" ? `${x} (${m.curso.label})` : { ...x, nombre: `${x.nombre} (${m.curso.label})` }));
             })
           : de(mes.curso)(clase);
-      const doc = tipo === "guia" ? await crearGuiaMaestroPdf({ ...args, neeDe: deCadaParalelo(neeEnLaClase), ausentesDe: deCadaParalelo(ausentesEnLaClase) }) : await crearCuadernilloPdf(args);
+      const doc = tipo === "guia" ? await (await pdfCuadernillo()).crearGuiaMaestroPdf({ ...args, neeDe: deCadaParalelo(neeEnLaClase), ausentesDe: deCadaParalelo(ausentesEnLaClase) }) : await (await pdfCuadernillo()).crearCuadernilloPdf(args);
       const nombre = tipo === "guia" ? "guia-de-clase" : "cuadernillo";
       const temas = temasParaArchivo(mes.clases.map((c) => c.tema));
       doc.save(`${nombre}-${safeFileName(mes.etiqueta)}${temas ? `-${temas}` : ""}.pdf`);

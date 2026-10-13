@@ -51,6 +51,12 @@ const revisarDibujo = (d, donde) => {
 }
 
 describe('clases ilustradas de Ed. Física', () => {
+  // Todas las de Ed. Física 4°-6° (13-10-2026): una guía nueva sin su clase
+  // ilustrada sale con la página de antes, y eso tiene que ser a propósito.
+  it('cada guía de Ed. Física tiene su clase ilustrada', () => {
+    expect(guiasEF.filter((g) => !claseIlustrada(g.id)).map((g) => g.id)).toEqual([])
+  })
+
   it('cada id ilustrado es de una guía que existe', () => {
     const ids = new Set(guiasEF.map((g) => g.id))
     expect(idsIlustrados().filter((id) => !ids.has(id))).toEqual([])
