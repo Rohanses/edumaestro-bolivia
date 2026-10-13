@@ -12,7 +12,7 @@ import { useRecarga } from '../hooks/recargaContext.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { fetchMisMovimientos } from '../lib/movimientosQueries.js'
 import { ICONOS } from '../components/iconosH.jsx'
-import { Fila, Icono, ListaMovimientos } from '../components/DisenoH.jsx'
+import { AccesoRedondo, Fila, Icono, ListaMovimientos } from '../components/DisenoH.jsx'
 import { contarRespuestasSinLeer } from '../lib/sugerenciasQueries.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import HoyEnInicio from '../components/HoyEnInicio.jsx'
@@ -81,24 +81,6 @@ export async function descargarPDCGuardado(pdc) {
 }
 
 // Íconos de trazo; heredan el color del círculo que los contiene.
-/** Acceso redondo de la fila de accesos (como los de la app del banco). */
-function Acceso({ to, etiqueta, icono, tono, ...rest }) {
-  return (
-    <Link
-      to={to}
-      className="group flex flex-col items-center gap-2 rounded-2xl px-1 py-1 text-center text-xs font-semibold text-slate-600"
-      {...rest}
-    >
-      <span
-        className={`flex h-12 w-12 items-center justify-center rounded-full transition-transform group-hover:-translate-y-0.5 sm:h-14 sm:w-14 ${tono}`}
-      >
-        <Icono d={icono} />
-      </span>
-      {etiqueta}
-    </Link>
-  )
-}
-
 export default function Dashboard() {
   const { user, profile, identidad } = useAuth()
   const { pdcs, loading, fetchPDCs } = usePDC()
@@ -226,32 +208,32 @@ export default function Dashboard() {
       <section className="relative -mt-14 rounded-3xl border border-border bg-card px-2 py-4 shadow-[0_14px_30px_-18px_rgba(13,63,143,0.45)]">
         <h2 className="sr-only">Accesos rápidos</h2>
         <div className="grid grid-cols-5 gap-1">
-          <Acceso
+          <AccesoRedondo
             to="/nuevo-pdc"
             etiqueta="Crear PDC"
             icono={ICONOS.mas}
             tono="bg-primary/10 text-primary"
             data-tour="crear-pdc"
           />
-          <Acceso
+          <AccesoRedondo
             to="/cuaderno"
             etiqueta="Pasar lista"
             icono={ICONOS.check}
             tono="bg-success/15 text-success"
           />
-          <Acceso
+          <AccesoRedondo
             to="/historial"
             etiqueta="Mis PDC"
             icono={ICONOS.docs}
             tono="bg-primary-light/15 text-primary-light"
           />
-          <Acceso
+          <AccesoRedondo
             to="/cuaderno"
             etiqueta="Notas"
             icono={ICONOS.lapiz}
             tono="bg-accent/15 text-accent"
           />
-          <Acceso
+          <AccesoRedondo
             to="/biblioteca"
             etiqueta="Formatos"
             icono={ICONOS.libro}

@@ -21,7 +21,9 @@ export default function ImprimirAutoevaluacion({
   const [cursoId, setCursoId] = useState(grupos[0]?.clave ?? cursos[0]?.id ?? '')
   const [periodoId, setPeriodoId] = useState(periodoInicial ?? periodos[0]?.id ?? '')
   const grupo = grupos.find((g) => g.clave === cursoId)
-  const elegidos = grupo ? grupo.cursos : [cursos.find((c) => c.id === cursoId) ?? cursos[0]].filter(Boolean)
+  const elegidos = grupo
+    ? grupo.cursos
+    : [cursos.find((c) => c.id === cursoId) ?? cursos[0]].filter(Boolean)
   const curso = elegidos[0]
   const estudiantes = elegidos.reduce((t, c) => t + (c.students?.length ?? 0), 0)
   const periodo = periodos.find((p) => p.id === periodoId) ?? periodos[0]
@@ -75,8 +77,8 @@ export default function ImprimirAutoevaluacion({
               Fichas para los estudiantes
             </span>
             <span className="block text-xs text-slate-500">
-              Una por estudiante con su nombre, dos por hoja ({estudiantes} fichas).
-              Cada uno marca Siempre, A veces o Aún no.
+              Una por estudiante con su nombre, dos por hoja ({estudiantes} fichas). Cada uno marca
+              Siempre, A veces o Aún no.
             </span>
           </span>
         </button>

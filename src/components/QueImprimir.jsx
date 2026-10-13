@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ATAJOS, GRUPOS, aplicarAtajo, elegido, hojasElegidas, partesDisponibles } from '../lib/queImprimir.js'
+import {
+  ATAJOS,
+  GRUPOS,
+  aplicarAtajo,
+  elegido,
+  hojasElegidas,
+  partesDisponibles,
+} from '../lib/queImprimir.js'
 
 /**
  * «¿Qué quieres imprimir?»: cada parte del cuaderno y de los PDC, marcable por
@@ -13,7 +20,13 @@ import { ATAJOS, GRUPOS, aplicarAtajo, elegido, hojasElegidas, partesDisponibles
  *  - contar(seguir): promesa con las páginas de cada parte ({ conRegistro: 12… });
  *    se vuelve a contar cuando cambia `huella` (los datos), no al marcar.
  */
-export default function QueImprimir({ config, onCambiar, conPdc = true, contar = null, huella = null }) {
+export default function QueImprimir({
+  config,
+  onCambiar,
+  conPdc = true,
+  contar = null,
+  huella = null,
+}) {
   const partes = partesDisponibles({ conPdc })
   const marcadas = partes.filter((p) => elegido(config, p.clave)).length
   const [conteo, setConteo] = useState(null)
@@ -52,10 +65,16 @@ export default function QueImprimir({ config, onCambiar, conPdc = true, contar =
     for (const [clave, valor] of Object.entries(aplicarAtajo(id, partes))) onCambiar(clave, valor)
   }
   return (
-    <section aria-labelledby="que-imprimir" className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-3">
+    <section
+      aria-labelledby="que-imprimir"
+      className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-3"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="que-imprimir" className="text-sm font-semibold text-slate-800">
-          ¿Qué quieres imprimir? <span className="font-normal text-slate-500">· {marcadas} de {partes.length}</span>
+          ¿Qué quieres imprimir?{' '}
+          <span className="font-normal text-slate-500">
+            · {marcadas} de {partes.length}
+          </span>
         </h3>
         <label className="flex items-center gap-2 text-sm text-slate-700">
           Hoja
@@ -89,11 +108,15 @@ export default function QueImprimir({ config, onCambiar, conPdc = true, contar =
           return (
             <fieldset key={g.id} className="rounded-lg bg-card p-2.5">
               <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                {g.titulo} <span className="normal-case tracking-normal text-primary">· {g.archivos}</span>
+                {g.titulo}{' '}
+                <span className="normal-case tracking-normal text-primary">· {g.archivos}</span>
               </legend>
               <div className="space-y-1.5">
                 {delGrupo.map((p) => (
-                  <label key={p.clave} className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+                  <label
+                    key={p.clave}
+                    className="flex cursor-pointer items-start gap-2 text-sm text-slate-700"
+                  >
                     <input
                       type="checkbox"
                       checked={elegido(config, p.clave)}
@@ -102,7 +125,9 @@ export default function QueImprimir({ config, onCambiar, conPdc = true, contar =
                     />
                     <span>
                       {p.etiqueta}
-                      {p.soloPdf ? <span className="ml-1 text-xs text-slate-400">(sólo PDF)</span> : null}
+                      {p.soloPdf ? (
+                        <span className="ml-1 text-xs text-slate-400">(sólo PDF)</span>
+                      ) : null}
                       {/* En 0: con estos datos no sale (un solo trimestre, sin proyecto…). */}
                       {conteo ? (
                         <span className="ml-1 whitespace-nowrap text-xs text-slate-400">
@@ -122,9 +147,16 @@ export default function QueImprimir({ config, onCambiar, conPdc = true, contar =
           {hojas ? (
             hojas.paginas ? (
               <>
-                Vas a imprimir <strong className="text-primary">{hojas.paginas} página{hojas.paginas === 1 ? '' : 's'}</strong>
+                Vas a imprimir{' '}
+                <strong className="text-primary">
+                  {hojas.paginas} página{hojas.paginas === 1 ? '' : 's'}
+                </strong>
                 {hojas.paginas > 1 ? (
-                  <span className="text-slate-500"> · {hojas.dobleCara} hoja{hojas.dobleCara === 1 ? '' : 's'} si imprimes a doble cara</span>
+                  <span className="text-slate-500">
+                    {' '}
+                    · {hojas.dobleCara} hoja{hojas.dobleCara === 1 ? '' : 's'} si imprimes a doble
+                    cara
+                  </span>
                 ) : null}
                 {contando ? <span className="text-slate-400"> · actualizando…</span> : null}
               </>
@@ -134,7 +166,9 @@ export default function QueImprimir({ config, onCambiar, conPdc = true, contar =
           ) : contando ? (
             <span className="text-slate-500">Contando las hojas…</span>
           ) : fallo ? (
-            <span className="text-slate-500">No se pudieron contar las hojas; la descarga funciona igual.</span>
+            <span className="text-slate-500">
+              No se pudieron contar las hojas; la descarga funciona igual.
+            </span>
           ) : (
             <span className="text-slate-500">Las hojas se cuentan en un momento.</span>
           )}

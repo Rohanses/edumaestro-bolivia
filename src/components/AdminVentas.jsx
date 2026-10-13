@@ -86,7 +86,9 @@ export default function AdminVentas({ datos }) {
 
         {/* Cohortes: la única forma honesta de saber si un cambio funcionó. */}
         <Card className="p-4">
-          <h3 className="mb-1 text-sm font-semibold text-slate-700">Conversión por semana de alta</h3>
+          <h3 className="mb-1 text-sm font-semibold text-slate-700">
+            Conversión por semana de alta
+          </h3>
           <p className="mb-3 text-xs text-slate-500">
             De cada tanda de maestros nuevos, cuántos acabaron pagando.
           </p>
@@ -143,8 +145,8 @@ export default function AdminVentas({ datos }) {
           <Badge variant="amber">{oportunidades.length}</Badge>
         </div>
         <p className="mb-3 text-xs text-slate-500">
-          Ya descargaron su documento y les quedan 2 créditos o menos. Ordenados por trabajo
-          hecho: el de nueve PDC vale mucho más que el que se registró y no volvió.
+          Ya descargaron su documento y les quedan 2 créditos o menos. Ordenados por trabajo hecho:
+          el de nueve PDC vale mucho más que el que se registró y no volvió.
         </p>
 
         {oportunidades.length === 0 ? (
@@ -159,8 +161,8 @@ export default function AdminVentas({ datos }) {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-slate-800">{o.nombre}</p>
                   <p className="text-[11px] text-slate-500">
-                    {o.pdcs} PDC · {o.descargas} descarga{Number(o.descargas) === 1 ? '' : 's'} ·
-                    ⚡{o.creditos}
+                    {o.pdcs} PDC · {o.descargas} descarga{Number(o.descargas) === 1 ? '' : 's'} · ⚡
+                    {o.creditos}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2 text-xs">
@@ -226,9 +228,7 @@ function Kpi({ titulo, valor, pie, delta: d, destacado, alerta }) {
       <div className="flex items-baseline gap-2">
         <p className="text-2xl font-bold text-slate-900">{valor}</p>
         {d && (
-          <span
-            className={`text-xs font-semibold ${d.sube ? 'text-success' : 'text-danger'}`}
-          >
+          <span className={`text-xs font-semibold ${d.sube ? 'text-success' : 'text-danger'}`}>
             {d.sube ? '▲' : '▼'} {d.txt}
           </span>
         )}

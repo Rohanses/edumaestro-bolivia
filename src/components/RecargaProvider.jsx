@@ -89,8 +89,14 @@ function AvisoPagoPendiente({ pago, onRetomar, onDescartar }) {
       className="glass fixed inset-x-3 bottom-20 z-30 flex items-center gap-3 rounded-2xl p-3 shadow-lg md:inset-x-auto md:bottom-6 md:right-6 md:max-w-sm"
     >
       <p className="flex-1 text-sm text-slate-700">
-        ¿Ya pagaste{pago.precio ? <> los <strong>Bs. {pago.precio}</strong></> : null}? Sube tu
-        comprobante y tus créditos entran al instante.
+        ¿Ya pagaste
+        {pago.precio ? (
+          <>
+            {' '}
+            los <strong>Bs. {pago.precio}</strong>
+          </>
+        ) : null}
+        ? Sube tu comprobante y tus créditos entran al instante.
       </p>
       <Button size="sm" onClick={onRetomar}>
         Subir comprobante

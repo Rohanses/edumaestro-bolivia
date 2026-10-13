@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Card from '../components/ui/Card.jsx'
-import Badge from '../components/ui/Badge.jsx'
 import Input from '../components/ui/Input.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 import { formatoTamano } from '../constants/biblioteca.js'
@@ -8,6 +7,8 @@ import { fetchDocumentos, urlDocumento, registrarDescarga } from '../lib/bibliot
 import { useCarga } from '../hooks/useCarga.js'
 import { useCategoriasBiblioteca } from '../hooks/useCategoriasBiblioteca.js'
 import FichasGeneradas from '../components/FichasGeneradas.jsx'
+import { CabeceraAzul, Icono } from '../components/DisenoH.jsx'
+import { ICONOS } from '../components/iconosH.jsx'
 import { traducirError } from '../lib/traducirError.js'
 
 /**
@@ -17,8 +18,11 @@ import { traducirError } from '../lib/traducirError.js'
  */
 export default function Biblioteca() {
   const { toast } = useToast()
-  const { categorias, etiqueta: etiquetaCategoria, emoji: emojiCategoria } =
-    useCategoriasBiblioteca()
+  const {
+    categorias,
+    etiqueta: etiquetaCategoria,
+    emoji: emojiCategoria,
+  } = useCategoriasBiblioteca()
   const [categoria, setCategoria] = useState('')
   const [buscar, setBuscar] = useState('')
   // La consulta activa (lo que realmente se pide a la BD) vive aparte del input:
@@ -57,53 +61,51 @@ export default function Biblioteca() {
   }
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-slate-800">Biblioteca del maestro</h1>
-        <p className="text-sm text-slate-500">
-          Formatos y documentos listos para descargar y rellenar. Descarga libre para tu cuenta.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <CabeceraAzul
+        titulo="Biblioteca del maestro"
+        subtitulo="Formatos y documentos listos para descargar y rellenar, gratis para tu cuenta."
+      />
+
+      {/* Categorías y buscador, flotando sobre la cabecera como en el Inicio. */}
+      <Card className="relative -mt-14 space-y-3 p-4">
+        <div className="flex gap-1.5 overflow-x-auto pb-1">
+          {categorias.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => elegirCategoria(c.id)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                categoria === c.id
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'bg-surface text-slate-600 hover:text-slate-800'
+              }`}
+            >
+              {c.emoji} {c.etiqueta}
+            </button>
+          ))}
+        </div>
+        <form onSubmit={enviarBusqueda} className="flex gap-2">
+          <Input
+            name="buscar"
+            value={buscar}
+            onChange={(e) => setBuscar(e.target.value)}
+            placeholder="Buscar un formato…"
+            className="flex-1"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-primary px-4 text-sm font-medium text-white hover:bg-primary-dark"
+          >
+            Buscar
+          </button>
+        </form>
+      </Card>
 
       {/* Fichas que se arman al vuelo con los datos del maestro. Van arriba
           porque son las únicas que están siempre disponibles: el resto de la
           biblioteca depende de que alguien haya subido el archivo. */}
       <FichasGeneradas />
-
-      {/* Categorías */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {categorias.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => elegirCategoria(c.id)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-              categoria === c.id
-                ? 'bg-primary text-white shadow-sm'
-                : 'bg-surface text-slate-600 hover:text-slate-800'
-            }`}
-          >
-            {c.emoji} {c.etiqueta}
-          </button>
-        ))}
-      </div>
-
-      {/* Buscador */}
-      <form onSubmit={enviarBusqueda} className="flex gap-2">
-        <Input
-          name="buscar"
-          value={buscar}
-          onChange={(e) => setBuscar(e.target.value)}
-          placeholder="Buscar un formato…"
-          className="flex-1"
-        />
-        <button
-          type="submit"
-          className="rounded-xl bg-primary px-4 text-sm font-medium text-white hover:bg-primary-dark"
-        >
-          Buscar
-        </button>
-      </form>
 
       {/* Lista */}
       {error ? (
@@ -127,34 +129,39 @@ export default function Biblioteca() {
           <p className="text-xs text-slate-500">
             {filas.length} documento{filas.length === 1 ? '' : 's'}
           </p>
-          {filas.map((d) => (
-            <Card key={d.id} className="p-4 flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant="blue">
-                    {emojiCategoria(d.categoria)} {etiquetaCategoria(d.categoria)}
-                  </Badge>
-                  <span className="text-[10px] font-semibold uppercase text-slate-400">
-                    {d.tipo} · {formatoTamano(d.tamano_bytes)}
+          <div className="grid gap-4 md:grid-cols-2">
+            {filas.map((d) => (
+              <Card key={d.id} className="flex flex-col gap-3 p-5">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icono d={ICONOS.docs} />
                   </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900">{d.titulo}</p>
+                    <p className="text-xs text-slate-500">
+                      {emojiCategoria(d.categoria)} {etiquetaCategoria(d.categoria)} ·{' '}
+                      <span className="uppercase">{d.tipo}</span> · {formatoTamano(d.tamano_bytes)}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1 text-sm font-semibold text-slate-800">{d.titulo}</p>
                 {d.descripcion && (
                   <p className="text-xs text-slate-500 line-clamp-2">{d.descripcion}</p>
                 )}
-                <p className="mt-0.5 text-[11px] text-slate-400">
-                  ⬇ {d.descargas} descarga{d.descargas === 1 ? '' : 's'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => descargar(d)}
-                className="shrink-0 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-white hover:bg-primary-dark"
-              >
-                Descargar
-              </button>
-            </Card>
-          ))}
+                <div className="mt-auto flex items-center justify-between gap-3">
+                  <span className="text-[11px] text-slate-400">
+                    ⬇ {d.descargas} descarga{d.descargas === 1 ? '' : 's'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => descargar(d)}
+                    className="shrink-0 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-white hover:bg-primary-dark"
+                  >
+                    Descargar
+                  </button>
+                </div>
+              </Card>
+            ))}
+          </div>
         </>
       )}
     </div>

@@ -12,7 +12,11 @@ const RAPIDAS = [
   { etiqueta: 'Discapacidad auditiva', tipo: 'Discapacidad', subtipo: 'Auditiva' },
   { etiqueta: 'Discapacidad intelectual', tipo: 'Discapacidad', subtipo: 'Intelectual' },
   { etiqueta: 'Discapacidad física o motora', tipo: 'Discapacidad', subtipo: 'Física o motora' },
-  { etiqueta: 'Discapacidad mental o psíquica', tipo: 'Discapacidad', subtipo: 'Mental o psíquica' },
+  {
+    etiqueta: 'Discapacidad mental o psíquica',
+    tipo: 'Discapacidad',
+    subtipo: 'Mental o psíquica',
+  },
   { etiqueta: 'Discapacidad múltiple', tipo: 'Discapacidad', subtipo: 'Múltiple' },
   { etiqueta: 'Discapacidad (otra)', tipo: 'Discapacidad', subtipo: '' },
   { etiqueta: 'TEA', tipo: 'TEA', subtipo: '' },
