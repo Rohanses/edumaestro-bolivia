@@ -1,12 +1,16 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
-import Logo from '../components/Logo.jsx'
-import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
-import LegalFooter from '../components/LegalFooter.jsx'
+import PantallaEntrada, {
+  CodigoCasillas,
+  PestanasEntrada,
+  QueTrae,
+  Separador,
+} from '../components/PantallaEntrada.jsx'
+import { hrefContactoAdmin } from '../constants/legal.js'
 import { traducirError } from '../lib/traducirError.js'
 
 export default function Login() {
@@ -73,9 +77,7 @@ export default function Login() {
           }
         }
       } else {
-        setError(
-          traducirError(err),
-        )
+        setError(traducirError(err))
       }
     } finally {
       setLoading(false)
@@ -117,156 +119,159 @@ export default function Login() {
     }
   }
 
-  return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="flex justify-center mb-6">
-          <Logo size={48} conNombre />
-        </div>
+  const volverAlIngreso = () => {
+    setFase('login')
+    setError('')
+    setAviso('')
+  }
 
-        {fase === 'login' ? (
+  const ayuda = (
+    <p className="mt-5 text-center text-sm text-slate-500">
+      ¿Problemas para entrar?{' '}
+      <a
+        href={hrefContactoAdmin('Hola, tengo problemas para entrar a PDCFast Bolivia.')}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-primary hover:underline"
+      >
+        Escríbenos por WhatsApp
+      </a>
+    </p>
+  )
+
+  if (fase === 'recuperar') {
+    return (
+      <PantallaEntrada
+        titulo="Recupera tu contraseña"
+        subtitulo="Te mandamos un enlace a tu correo para crear una nueva."
+        debajo={ayuda}
+      >
+        <form onSubmit={onRecuperar} className="space-y-4">
+          <Input
+            label="Correo"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="docente@ejemplo.com"
+            value={form.email}
+            onChange={onChange}
+          />
+          {error && <p className="text-sm text-danger">{error}</p>}
+          {aviso && <p className="text-sm text-success">{aviso}</p>}
+          <Button type="submit" size="lg" className="w-full" loading={loading}>
+            Enviar enlace
+          </Button>
+        </form>
+        <button
+          type="button"
+          onClick={volverAlIngreso}
+          className="mt-4 w-full text-center text-sm font-semibold text-primary hover:underline"
+        >
+          ← Volver a ingresar
+        </button>
+      </PantallaEntrada>
+    )
+  }
+
+  if (fase === 'codigo') {
+    return (
+      <PantallaEntrada
+        titulo="Revisa tu correo 📬"
+        subtitulo={
           <>
-            <Card className="p-6">
-              <h1 className="text-xl font-semibold text-slate-900 mb-1">Bienvenido/a</h1>
-              <p className="text-sm text-slate-500 mb-5">
-                Ingresa para generar tus Planes de Desarrollo Curricular.
-              </p>
-              <form onSubmit={onSubmit} className="space-y-4">
-                <Input
-                  label="Correo electrónico"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="docente@ejemplo.com"
-                  value={form.email}
-                  onChange={onChange}
-                />
-                <Input
-                  label="Contraseña"
-                  name="password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  value={form.password}
-                  onChange={onChange}
-                />
-                {error && <p className="text-sm text-danger">{error}</p>}
-                <Button type="submit" size="lg" className="w-full" loading={loading}>
-                  Ingresar
-                </Button>
-              </form>
-
-              <div className="my-4 flex items-center gap-3">
-                <span className="h-px flex-1 bg-border" />
-                <span className="text-xs text-slate-400">o</span>
-                <span className="h-px flex-1 bg-border" />
-              </div>
-              <BotonGoogle texto="Ingresar con Google" onError={setError} />
-
-              <button
-                type="button"
-                onClick={() => {
-                  setFase('recuperar')
-                  setError('')
-                  setAviso('')
-                }}
-                className="mt-4 w-full text-center text-sm font-medium text-primary hover:underline"
-              >
-                ¿Olvidaste tu contraseña?
-              </button>
-            </Card>
-            <p className="mt-4 text-center text-sm text-slate-600">
-              ¿No tienes cuenta?{' '}
-              <Link to="/register" className="font-medium text-primary hover:underline">
-                Regístrate
-              </Link>
-            </p>
+            Te mandamos 6 números a <strong>{form.email}</strong> para confirmar tu cuenta.
           </>
-        ) : fase === 'recuperar' ? (
-          <Card className="p-6">
-            <h1 className="text-xl font-semibold text-slate-900 mb-1">Recuperar contraseña</h1>
-            <p className="text-sm text-slate-500 mb-5">
-              Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.
-            </p>
-            <form onSubmit={onRecuperar} className="space-y-4">
-              <Input
-                label="Correo electrónico"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="docente@ejemplo.com"
-                value={form.email}
-                onChange={onChange}
-              />
-              {error && <p className="text-sm text-danger">{error}</p>}
-              {aviso && <p className="text-sm text-success">{aviso}</p>}
-              <Button type="submit" size="lg" className="w-full" loading={loading}>
-                Enviar enlace
-              </Button>
-            </form>
+        }
+        debajo={ayuda}
+      >
+        <form onSubmit={onVerificar} className="space-y-4">
+          <CodigoCasillas valor={codigo} onChange={setCodigo} />
+          {error && <p className="text-sm text-danger">{error}</p>}
+          {aviso && <p className="text-sm text-success">{aviso}</p>}
+          <Button type="submit" size="lg" className="w-full" loading={loading}>
+            Confirmar y entrar
+          </Button>
+        </form>
+        <p className="mt-4 rounded-xl bg-slate-100 px-3 py-2.5 text-center text-xs text-slate-600">
+          ¿No llega? Mira en <strong>Spam</strong> o <strong>Promociones</strong>.
+        </p>
+        <div className="mt-4 flex items-center justify-between text-sm">
+          <button
+            type="button"
+            onClick={onReenviar}
+            disabled={reenviando}
+            className="font-semibold text-primary hover:underline disabled:cursor-wait disabled:opacity-60"
+          >
+            {reenviando ? 'Enviando…' : 'Reenviar código'}
+          </button>
+          <button
+            type="button"
+            onClick={volverAlIngreso}
+            className="text-slate-500 hover:underline"
+          >
+            Volver
+          </button>
+        </div>
+      </PantallaEntrada>
+    )
+  }
+
+  return (
+    <PantallaEntrada
+      titulo="¡Hola, profe! 👋"
+      subtitulo="Entra para seguir con tus PDC y tu cuaderno pedagógico."
+      debajo={
+        <>
+          <QueTrae />
+          {ayuda}
+        </>
+      }
+    >
+      <PestanasEntrada activa="ingresar" />
+      <BotonGoogle texto="Continuar con Google" onError={setError} />
+      <Separador />
+      <form onSubmit={onSubmit} className="space-y-4">
+        <Input
+          label="Correo"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="docente@ejemplo.com"
+          value={form.email}
+          onChange={onChange}
+        />
+        <div>
+          <Input
+            label="Contraseña"
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            placeholder="••••••••"
+            value={form.password}
+            onChange={onChange}
+          />
+          <div className="mt-1.5 text-right">
             <button
               type="button"
               onClick={() => {
-                setFase('login')
+                setFase('recuperar')
                 setError('')
                 setAviso('')
               }}
-              className="mt-4 w-full text-center text-sm text-slate-500 hover:underline"
+              className="text-[13px] font-semibold text-primary hover:underline"
             >
-              Volver al ingreso
+              ¿Olvidaste tu contraseña?
             </button>
-          </Card>
-        ) : (
-          <Card className="p-6">
-            <h1 className="text-xl font-semibold text-slate-900 mb-1">Confirma tu correo</h1>
-            <p className="text-sm text-slate-500 mb-5">
-              Enviamos un código de 6 dígitos a <strong>{form.email}</strong>.
-            </p>
-            <form onSubmit={onVerificar} className="space-y-4">
-              <Input
-                label="Código de verificación"
-                name="codigo"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                required
-                placeholder="123456"
-                value={codigo}
-                onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))}
-              />
-              {error && <p className="text-sm text-danger">{error}</p>}
-              {aviso && <p className="text-sm text-success">{aviso}</p>}
-              <Button type="submit" size="lg" className="w-full" loading={loading}>
-                Confirmar y entrar
-              </Button>
-            </form>
-            <div className="mt-4 flex items-center justify-between text-sm">
-              <button
-                onClick={onReenviar}
-                disabled={reenviando}
-                className="font-medium text-primary hover:underline disabled:cursor-wait disabled:opacity-60"
-              >
-                {reenviando ? 'Enviando…' : 'Reenviar código'}
-              </button>
-              <button
-                onClick={() => {
-                  setFase('login')
-                  setError('')
-                  setAviso('')
-                }}
-                className="text-slate-500 hover:underline"
-              >
-                Volver
-              </button>
-            </div>
-          </Card>
-        )}
-
-        <LegalFooter className="mt-6" />
-      </div>
-    </div>
+          </div>
+        </div>
+        {error && <p className="text-sm text-danger">{error}</p>}
+        <Button type="submit" size="lg" className="w-full" loading={loading}>
+          Ingresar
+        </Button>
+      </form>
+    </PantallaEntrada>
   )
 }
