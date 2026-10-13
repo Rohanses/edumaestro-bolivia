@@ -5,6 +5,10 @@ const TITULOS = {
   consumo_cuaderno: 'Cuaderno pedagógico',
   aprobacion_comprobante: 'Recarga aprobada',
   recarga_manual: 'Recarga de créditos',
+  // Lo que entra al subir el comprobante, antes de que se confirme el pago.
+  anticipo_comprobante: 'Recarga con QR',
+  // Compra cargada a mano por el equipo después de un pago por WhatsApp.
+  venta_directa: 'Compra de créditos',
   anulacion_comprobante: 'Recarga anulada',
   reverso: 'Movimiento corregido',
   ajuste: 'Ajuste de créditos',

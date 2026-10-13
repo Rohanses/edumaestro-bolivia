@@ -29,4 +29,13 @@ describe('describirMovimiento', () => {
       'Movimiento de créditos',
     )
   })
+
+  it('nombra las recargas con QR y las ventas directas, que antes salían genéricas', () => {
+    expect(describirMovimiento({ tipo: 'anticipo_comprobante', cantidad: 20 }).titulo).toBe(
+      'Recarga con QR',
+    )
+    expect(describirMovimiento({ tipo: 'venta_directa', cantidad: 20 }).titulo).toBe(
+      'Compra de créditos',
+    )
+  })
 })
