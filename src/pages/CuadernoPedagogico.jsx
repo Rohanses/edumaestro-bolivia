@@ -124,6 +124,7 @@ import { gastarCreditos } from "../lib/herramientasQueries.js";
 import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
 import { descargarArchivo } from "../lib/descargarArchivo.js";
+import { CabeceraAzul } from "../components/DisenoH.jsx";
 import { traducirError } from "../lib/traducirError.js";
 
 // Exportar el cuaderno cuesta créditos. Los créditos desbloquean la LISTA
@@ -3776,13 +3777,12 @@ function CuadernoEditor({ userId }) {
 
   return (
     <div className="flex w-full flex-col gap-5 text-slate-900">
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Cuaderno pedagógico</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          <strong>Día a día</strong>: pasar lista, evaluar y cargar lo que anotaste a mano.{" "}
-          <strong>Preparar y exportar</strong>: tu lista, tus clases, tus PDC y la descarga del registro.
-        </p>
-        <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-500">
+      <CabeceraAzul
+        sinFlotante={!!data?.groups?.length}
+        titulo="Cuaderno pedagógico"
+        subtitulo="Día a día: pasar lista, evaluar y cargar lo que anotaste a mano. Preparar y exportar: tu lista, tus clases, tus PDC y la descarga del registro."
+      >
+        <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-white/80">
           <span aria-hidden="true">🔒</span>
           <span>
             Tus datos se procesan <strong>en tu navegador</strong> y sólo se guardan si tú lo
@@ -3790,24 +3790,25 @@ function CuadernoEditor({ userId }) {
             Sólo tú los ves.
           </span>
         </p>
-        {/* Sin lista todavía: probar con nombres inventados antes de buscar el
-            archivo. Va aquí arriba porque es lo primero que se ve en el celular:
-            de 24 que abrieron el cuaderno, 20 se fueron sin cargar una lista. */}
-        {!data?.groups?.length && (
-          <div className="mt-4 flex flex-col gap-2 rounded-xl border border-primary/30 bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-600">
-              <strong>¿Primera vez?</strong> Pruébalo con un curso de ejemplo, sin subir nada.
-            </p>
-            <button
-              type="button"
-              onClick={probarEjemplo}
-              className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
-            >
-              Probar con un ejemplo
-            </button>
-          </div>
-        )}
-      </div>
+      </CabeceraAzul>
+
+      {/* Sin lista todavía: probar con nombres inventados antes de buscar el
+          archivo. Flota sobre la cabecera porque es lo primero que se ve en el
+          celular: de 24 que abrieron el cuaderno, 20 se fueron sin cargar una lista. */}
+      {!data?.groups?.length && (
+        <div className="relative -mt-14 flex flex-col gap-2 rounded-[20px] border border-border bg-card p-4 shadow-[var(--glass-shadow)] sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-slate-600">
+            <strong>¿Primera vez?</strong> Pruébalo con un curso de ejemplo, sin subir nada.
+          </p>
+          <button
+            type="button"
+            onClick={probarEjemplo}
+            className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+          >
+            Probar con un ejemplo
+          </button>
+        </div>
+      )}
 
       {esEjemplo && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/10 p-3 text-sm text-slate-700">

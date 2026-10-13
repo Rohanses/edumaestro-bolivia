@@ -63,11 +63,16 @@ export function ListaMovimientos({ movimientos, vacio }) {
 /**
  * La cabecera azul de las pantallas del diseño H. Lo que va debajo sube sobre
  * ella con `-mt-14` (como la tarjeta de accesos del Inicio), así que deja ese
- * colchón abajo. En el celular llega hasta los bordes, como en la app del banco.
+ * colchón abajo; con `sinFlotante` no deja ese hueco. En el celular llega hasta los
+ * bordes, como en la app del banco.
  */
-export function CabeceraAzul({ titulo, subtitulo, accion, children }) {
+export function CabeceraAzul({ titulo, subtitulo, accion, sinFlotante = false, children }) {
   return (
-    <header className="cabecera-inicio -mx-4 -mt-6 rounded-b-[28px] px-5 pb-16 pt-5 md:mx-0 md:mt-0 md:rounded-3xl md:px-8">
+    <header
+      className={`cabecera-inicio -mx-4 -mt-6 rounded-b-[28px] px-5 pt-5 md:mx-0 md:mt-0 md:rounded-3xl md:px-8 ${
+        sinFlotante ? 'pb-6' : 'pb-16'
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold text-white">{titulo}</h1>
