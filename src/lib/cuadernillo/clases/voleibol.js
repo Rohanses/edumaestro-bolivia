@@ -1270,7 +1270,7 @@ export default {
           pose: 'voSenalar',
           x: 0.35,
           pelo: 'largo',
-          objetos: [{ tipo: 'pared', x: 0.75 }],
+          objetos: [{ tipo: 'pizarra', x: 0.58 }],
         },
       },
       {

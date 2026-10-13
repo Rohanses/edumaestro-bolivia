@@ -308,7 +308,9 @@ function cara(doc, [hx, hy], rc, s, pelo) {
   trazo(doc)
   // El pelo detrás de la cabeza (largo: una melena que cae a los hombros).
   if (pelo === 'largo') {
-    doc.roundedRect(hx - rc * 1.05, hy - rc * 0.6, rc * 2.1, rc * 1.7, rc * 0.6, rc * 0.6, 'FD')
+    // La melena cae detrás de la cabeza hasta los hombros, más hacia la nuca.
+    const mx = hx - s * rc * 0.32
+    doc.roundedRect(mx - rc * 0.95, hy - rc * 0.2, rc * 1.9, rc * 1.75, rc * 0.55, rc * 0.55, 'FD')
   }
   doc.circle(hx, hy, rc, 'FD')
   // La oreja, del lado de atrás.
@@ -386,6 +388,17 @@ function red(doc, x, piso, w, alto, { cuerda = false } = {}) {
   doc.setLineWidth(0.22)
   for (let i = 1; i < 8; i += 1) doc.line(x + (i * w) / 8, top, x + (i * w) / 8, top + h)
   for (let i = 1; i < 3; i += 1) doc.line(x, top + (i * h) / 3, x + w, top + (i * h) / 3)
+}
+
+/** Una pizarra con sus patas: para armar el fixture o explicar una jugada. */
+function pizarra(doc, x, piso, w, h) {
+  trazo(doc, 0.6)
+  doc.line(x + w * 0.15, piso - h * 0.3, x + w * 0.08, piso)
+  doc.line(x + w * 0.85, piso - h * 0.3, x + w * 0.92, piso)
+  doc.rect(x, piso - h, w, h * 0.72, 'FD')
+  doc.setLineWidth(0.3)
+  for (let i = 1; i <= 3; i += 1) doc.line(x + w * 0.12, piso - h + i * h * 0.17, x + w * (0.5 + i * 0.1), piso - h + i * h * 0.17)
+  doc.setLineWidth(GRUESO)
 }
 
 function banco(doc, x, piso, w) {
@@ -538,7 +551,7 @@ function flecha(doc, p0, p3, comba = 0) {
 const MATERIAL = new Set([
   'cono', 'aro', 'pared', 'red', 'cuerda', 'canasta', 'arco', 'valla', 'colchoneta', 'mesa',
   'banco', 'vaso', 'manzana', 'platano', 'huevo', 'jabon', 'balanza', 'cinta', 'cronometro',
-  'linea', 'bandera', 'corazon', 'silbato', 'testigo',
+  'linea', 'bandera', 'corazon', 'silbato', 'testigo', 'pizarra',
 ])
 export const OBJETOS = [...Object.keys(BALONES), ...MATERIAL, 'cuerdaSaltar', 'paleta', 'baston']
 export const ANCLAS = ['manoA', 'manoD', 'manos', 'pieA', 'pieD', 'cabeza', 'pecho']
@@ -573,10 +586,11 @@ export function dibujoPaso(doc, spec, x, y, w, h) {
 
   const objetos = spec.objetos ?? []
   // El material grande va detrás de la persona.
-  const atras = (o) => ['pared', 'red', 'canasta', 'arco', 'mesa', 'colchoneta', 'banco', 'cinta'].includes(o.tipo)
+  const atras = (o) => ['pared', 'pizarra', 'red', 'canasta', 'arco', 'mesa', 'colchoneta', 'banco', 'cinta'].includes(o.tipo)
   const material = (o) => {
     const t = (o.t ?? 1) * alto
-    const [ox, oy] = enCaja([o.x ?? 0.8, o.y ?? 1])
+    // En una parte del cuerpo (el silbato en la mano) o en un lugar de la caja.
+    const [ox, oy] = o.en ? lugar(o) : enCaja([o.x ?? 0.8, o.y ?? 1])
     switch (o.tipo) {
       case 'cono': return cono(doc, ox, oy, t * 0.22)
       case 'aro': return aro(doc, ox, oy, t * 0.4)
@@ -602,6 +616,7 @@ export function dibujoPaso(doc, spec, x, y, w, h) {
       case 'corazon': return corazon(doc, ox, oy, t * 0.18)
       case 'silbato': return silbato(doc, ox, oy, t * 0.12)
       case 'testigo': return testigo(doc, ox, oy, t * 0.2)
+      case 'pizarra': return pizarra(doc, ox, suelo, Math.min(t * 0.55, x + w - ox - 1), t * 0.75)
       default:
         if (BALONES[o.tipo]) return BALONES[o.tipo](doc, ox, oy - t * 0.07, t * 0.07)
         return null
@@ -613,7 +628,6 @@ export function dibujoPaso(doc, spec, x, y, w, h) {
   const cuerpos = personas.map((p) =>
     nino(doc, p.pose, x + (p.x ?? 0.42) * w, suelo, alto * (p.escala ?? 1), { espejo: p.espejo, pelo: p.pelo }),
   )
-  objetos.filter((o) => !atras(o)).forEach(material)
 
   const ancla = (en, quien = 0) => {
     const c = cuerpos[quien]
@@ -635,6 +649,8 @@ export function dibujoPaso(doc, spec, x, y, w, h) {
     if (base) return [base[0] + (o.dx ?? 0) * alto, base[1] + (o.dy ?? 0) * alto]
     return enCaja([o.x ?? 0.5, o.y ?? 0.5])
   }
+  objetos.filter((o) => !atras(o)).forEach(material)
+
 
   for (const p of spec.extras ?? []) {
     if (p.tipo === 'cuerdaSaltar') {
