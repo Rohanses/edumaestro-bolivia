@@ -1,0 +1,31 @@
+// Sin importar supabase: así lo prueba vitest en Node 20 (ver CLAUDE.md).
+
+const TITULOS = {
+  consumo_pdc: 'Descargaste un PDC',
+  consumo_cuaderno: 'Cuaderno pedagógico',
+  aprobacion_comprobante: 'Recarga aprobada',
+  recarga_manual: 'Recarga de créditos',
+  anulacion_comprobante: 'Recarga anulada',
+  reverso: 'Movimiento corregido',
+  ajuste: 'Ajuste de créditos',
+  apertura: 'Saldo inicial',
+}
+
+/**
+ * Cómo se lee un movimiento en la lista: qué fue y de qué.
+ *
+ * En los consumos de PDC el motivo ya dice qué documento fue
+ * («PDC · Matemática · 4° · T3») y es lo que el maestro reconoce, así que va
+ * de título. En el resto el motivo es una nota del admin: va debajo.
+ */
+export function describirMovimiento(m) {
+  const motivo = (m?.motivo ?? '').trim()
+  if (m?.tipo === 'consumo_pdc' && motivo) {
+    return { titulo: motivo.replace(/\bT(\d)\b/, 'trimestre $1'), entra: false }
+  }
+  return {
+    titulo: TITULOS[m?.tipo] ?? 'Movimiento de créditos',
+    detalle: m?.tipo === 'apertura' ? '' : motivo,
+    entra: Number(m?.cantidad) > 0,
+  }
+}
