@@ -424,3 +424,79 @@ export async function subirQR(file) {
   await guardarConfig('pro_qr_path', path)
   return path
 }
+
+/** Lee una consulta por tandas de 1000 filas, el tope que devuelve Supabase. */
+async function todasLasFilas(armar) {
+  const filas = []
+  for (let desde = 0; ; desde += 1000) {
+    const { data, error } = await armar().range(desde, desde + 999)
+    if (error) throw error
+    filas.push(...(data ?? []))
+    if (!data || data.length < 1000) return filas
+  }
+}
+
+/**
+ * Lo crudo de la pestaña «Compras y descargas»: compras aprobadas por QR,
+ * ventas directas del panel, los paquetes (para poner precio a las directas),
+ * las descargas de los últimos `dias` y los datos de quienes compraron.
+ * Todo con lecturas que el admin ya tiene por RLS: no hace falta migración.
+ */
+export async function fetchComprasYDescargas(eventosDescarga, dias = 30) {
+  await authReady
+  const desde = new Date(Date.now() - dias * 86400000).toISOString()
+  const [comprobantes, directas, paquetes, eventos] = await Promise.all([
+    todasLasFilas(() =>
+      supabase
+        .from('comprobantes_pago')
+        .select('id, user_id, monto, paquete_clave, created_at')
+        .eq('estado', 'aprobado')
+        .order('created_at'),
+    ),
+    todasLasFilas(() =>
+      supabase
+        .from('creditos_movimientos')
+        .select('id, user_id, cantidad, motivo, created_at')
+        .eq('tipo', 'venta_directa')
+        .order('created_at'),
+    ),
+    supabase
+      .from('cat_paquetes')
+      .select('clave, nombre, creditos, precio')
+      .then(({ data, error }) => {
+        if (error) throw error
+        return data ?? []
+      }),
+    todasLasFilas(() =>
+      supabase
+        .from('eventos_uso')
+        .select('evento, user_id')
+        .in('evento', eventosDescarga)
+        .gte('created_at', desde)
+        .order('id'),
+    ),
+  ])
+
+  const ids = [...new Set([...comprobantes, ...directas].map((c) => c.user_id))]
+  const [personas, pdcsRecientes] = ids.length
+    ? await Promise.all([
+        todasLasFilas(() =>
+          supabase
+            .from('users')
+            .select('id, nombre_completo, email, telefono, creditos')
+            .in('id', ids)
+            .order('id'),
+        ),
+        todasLasFilas(() =>
+          supabase
+            .from('pdcs')
+            .select('user_id')
+            .in('user_id', ids)
+            .gte('created_at', desde)
+            .order('id'),
+        ),
+      ])
+    : [[], []]
+
+  return { comprobantes, directas, paquetes, eventos, personas, pdcsRecientes }
+}

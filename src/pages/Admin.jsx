@@ -24,6 +24,7 @@ import {
   fetchConteoSegmentos,
   fetchTablero,
   fetchVentas,
+  fetchComprasYDescargas,
   actualizarPlanUsuario,
   sumarCreditosUsuario,
   venderPaquetes,
@@ -60,8 +61,16 @@ import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
 import AdminTutoriales from '../components/AdminTutoriales.jsx'
 import AdminTablero from '../components/AdminTablero.jsx'
 import AdminVentas from '../components/AdminVentas.jsx'
+import AdminCompras from '../components/AdminCompras.jsx'
+import {
+  EVENTOS_DESCARGA,
+  contarDescargas,
+  resumirCompras,
+  unirCompras,
+} from '../lib/comprasYDescargas.js'
 
 const TABS = [
+  { id: 'compras', label: '🧾 Compras y descargas' },
   { id: 'ventas', label: '💰 Ventas' },
   { id: 'metricas', label: '📊 Métricas' },
   { id: 'usuarios', label: '👥 Usuarios' },
@@ -107,7 +116,7 @@ const TEXTAREA_CLS =
   'placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
 
 export default function Admin() {
-  const [tab, setTab] = useState('ventas')
+  const [tab, setTab] = useState('compras')
   return (
     <div className="space-y-4">
       <div>
@@ -134,6 +143,7 @@ export default function Admin() {
         ))}
       </div>
 
+      {tab === 'compras' && <ComprasYDescargas />}
       {tab === 'ventas' && <Ventas />}
 
       {tab === 'metricas' && <Metricas />}
@@ -165,6 +175,40 @@ const ETIQUETA_EVENTO = {
   pdc_guardado: 'PDCs guardados',
   docx_descargado: 'Word descargados',
   recarga_enviada: 'Recargas enviadas',
+}
+
+// Cuántos días de descargas se miran: los eventos de uso guardan un mes.
+const DIAS_DESCARGAS = 30
+
+/** Compras de las dos vías y descargas por producto (ver AdminCompras.jsx). */
+function ComprasYDescargas() {
+  const { data, error } = useCarga('admin-compras-descargas', () =>
+    fetchComprasYDescargas(EVENTOS_DESCARGA, DIAS_DESCARGAS),
+  )
+  if (error) {
+    return (
+      <Card className="p-4 text-sm text-danger">
+        No se pudieron leer las compras: {error.message}
+      </Card>
+    )
+  }
+  if (!data) return <Card className="h-40 animate-pulse bg-slate-100" />
+
+  const compras = unirCompras(data.comprobantes, data.directas, data.paquetes)
+  const personas = new Map(data.personas.map((p) => [p.id, p]))
+  const pdcsPorPersona = new Map()
+  for (const { user_id } of data.pdcsRecientes)
+    pdcsPorPersona.set(user_id, (pdcsPorPersona.get(user_id) ?? 0) + 1)
+  return (
+    <AdminCompras
+      resumen={resumirCompras(compras)}
+      compras={compras}
+      descargas={contarDescargas(data.eventos)}
+      personas={personas}
+      pdcsPorPersona={pdcsPorPersona}
+      dias={DIAS_DESCARGAS}
+    />
+  )
 }
 
 /**
