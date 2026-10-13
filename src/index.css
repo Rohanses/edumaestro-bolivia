@@ -168,6 +168,22 @@ body::before {
   filter: brightness(1.07);
 }
 
+/* La cabecera azul del Inicio (diseño H, elegido el 13-10-2026): el saldo se
+   lee como en la app del banco, que es la que el maestro abre todos los días.
+   En oscuro el azul baja de tono para no encandilar sobre el fondo marrón. */
+.cabecera-inicio {
+  --cabecera-a: #0d3f8f;
+  --cabecera-b: #1e5bb8;
+  --cabecera-c: #3b7be0;
+  background: linear-gradient(160deg, var(--cabecera-a), var(--cabecera-b) 60%, var(--cabecera-c));
+  color: #fff;
+}
+:root[data-tema='oscuro'] .cabecera-inicio {
+  --cabecera-a: #0a2552;
+  --cabecera-b: #123d80;
+  --cabecera-c: #1f56a6;
+}
+
 /* --- Animaciones ----------------------------------------------------------- */
 @keyframes aparecer {
   from {
