@@ -136,6 +136,12 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   `public.cargar_continuaciones(jsonb)` (fuentes en `scripts/ampliacion-primaria/`). La lista
   `AREAS_DOS_SEMANAS` de `temasSugeridos.js` sólo debe incluir un área con TODOS sus grados
   cargados.
+- **Cuadernos de Actividades 2025 (Primaria: CL, CN, Mate, 1°-6°).** Su índice (378 temas
+  con páginas impresas) está en `src/lib/cuadernosActividades2025Datos.js`, generado con
+  `scripts/cuadernos-actividades/generar.py`. Cada semana del editor ofrece las páginas del
+  tema que se parece (`temaDelCuaderno`, ~57 % de los temas del catálogo); con la casilla
+  marcada, `semanaAFormato` suma una línea al final de la Práctica. NO van en Recursos: esa
+  columna es de materiales (ver `coherenciaPDC.js`).
 - **Extraer contenidos de un PDF oficial:** el pipeline y sus trampas están en
   `scripts/contenidos-oficiales/LEEME.md`. En una línea: `pdfplumber`, nunca texto plano —las
   columnas se entremezclan y mandan contenidos al trimestre equivocado— y nunca `crop()`, que
