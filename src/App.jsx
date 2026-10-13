@@ -7,11 +7,13 @@ import { ToastProvider } from './components/ui/Toast.jsx'
 import Layout from './components/Layout.jsx'
 import ActualizarAlCambiarDePantalla from './components/ActualizarAlCambiarDePantalla.jsx'
 import Logo from './components/Logo.jsx'
+import { hayBienvenida } from './lib/registroPasos.js'
 
 // Páginas con carga diferida (code-splitting): cada ruta es su propio chunk.
 const Landing = lazy(() => import('./pages/Landing.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
 const Register = lazy(() => import('./pages/Register.jsx'))
+const Bienvenida = lazy(() => import('./pages/Bienvenida.jsx'))
 const RestablecerPassword = lazy(() => import('./pages/RestablecerPassword.jsx'))
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 const NuevoPDC = lazy(() => import('./pages/NuevoPDC.jsx'))
@@ -40,17 +42,21 @@ function Cargando() {
   )
 }
 
-function RutaProtegida({ children }) {
+function RutaProtegida({ children, conBienvenida = false }) {
   const { user, loading } = useAuth()
   if (loading) return <Cargando />
   if (!user) return <Navigate to="/login" replace />
+  // Google vuelve a /dashboard: quien venía de crear su cuenta sigue en el
+  // paso 2 del registro (ver lib/registroPasos.js).
+  if (conBienvenida && hayBienvenida()) return <Navigate to="/bienvenida" replace />
   return children
 }
 
 function RutaPublica({ children }) {
   const { user, loading } = useAuth()
   if (loading) return <Cargando />
-  if (user) return <Navigate to="/dashboard" replace />
+  // Recién registrado: sigue con los pasos 2 y 3 en vez de ir al Inicio.
+  if (user) return <Navigate to={hayBienvenida() ? '/bienvenida' : '/dashboard'} replace />
   return children
 }
 
@@ -97,13 +103,22 @@ export default function App() {
                       </RutaPublica>
                     }
                   />
+                  {/* Pasos 2 y 3 del registro: con sesión pero sin el menú. */}
+                  <Route
+                    path="/bienvenida"
+                    element={
+                      <RutaProtegida>
+                        <Bienvenida />
+                      </RutaProtegida>
+                    }
+                  />
                   <Route path="/restablecer" element={<RestablecerPassword />} />
                   {/* Páginas legales: accesibles con o sin sesión. */}
                   <Route path="/terminos" element={<Terminos />} />
                   <Route path="/privacidad" element={<Privacidad />} />
                   <Route
                     element={
-                      <RutaProtegida>
+                      <RutaProtegida conBienvenida>
                         <Layout />
                       </RutaProtegida>
                     }
