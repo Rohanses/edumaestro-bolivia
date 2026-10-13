@@ -1,5 +1,6 @@
 import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
 import { cargaHorariaSemanal } from './cargaHoraria.js'
+import { lineaDelCuaderno } from './cuadernoActividades.js'
 
 /**
  * Aplana un área del editor ({ area, objetivo, semanas:[{contenido, secuencia, periodos}] })
@@ -75,8 +76,18 @@ export function semanaAFormato(s) {
     return { contenido, momentos: '', recursos: '', periodos: String(s?.periodos ?? '') }
   }
   const recursos = recursosDeSemana(sec).map(formatearRecurso).join('\n')
+  // Las páginas del Cuaderno de Actividades van al final de la Práctica, y sólo
+  // si el maestro las incluyó PARA ESTE tema: se guardan con el id del contenido.
+  // Un PDC reabierto ya trae la línea dentro del texto de la Práctica (se guarda
+  // el texto, no la casilla), así que no se repite.
+  const cuaderno =
+    s.cuaderno && s.cuaderno.contenidoId === s.contenido?.id ? lineaDelCuaderno(s.cuaderno) : ''
   const momentos = momentosDeSecuencia(sec)
-    .map((m) => m.texto)
+    .map((m) =>
+      cuaderno && m.momento === 'Práctica' && !m.texto.includes(cuaderno)
+        ? `${m.texto}\n${cuaderno}`
+        : m.texto,
+    )
     .join('\n\n')
   return {
     contenido,
