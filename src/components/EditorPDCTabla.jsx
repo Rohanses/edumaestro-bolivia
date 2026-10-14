@@ -9,6 +9,7 @@ import {
 import { cargaHorariaSemanal, periodosDeLaSemana } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { temaDelCuaderno } from '../lib/cuadernoActividades.js'
+import { fortalecimientoDelTema } from '../lib/rutaRefuerzo.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { invalidarSecuenciasContenido } from '../hooks/useCatalogoSEP.js'
 import {
@@ -707,6 +708,16 @@ export default function EditorPDCTabla({
                             titulo: semana.contenido.titulo,
                           })
                         : null
+                      // La Estrategia de Fortalecimiento 2026: una actividad por
+                      // estaciones del dominio del tema (lib/rutaRefuerzo.js).
+                      const fortalecimiento = semana?.contenido
+                        ? fortalecimientoDelTema({
+                            nivel: datos.nivel,
+                            area: areaActual.area,
+                            grado: datos.grado,
+                            titulo: semana.contenido.titulo,
+                          })
+                        : null
                       return (
                         <SemanaCard
                           key={`${areaActiva}-${n}`}
@@ -728,6 +739,19 @@ export default function EditorPDCTabla({
                                       titulo: cuaderno.titulo,
                                       paginas: cuaderno.paginas,
                                     }
+                                  : null,
+                            })
+                          }
+                          fortalecimiento={fortalecimiento}
+                          incluirFortalecimiento={
+                            !!semana?.fortalecimiento &&
+                            semana.fortalecimiento.contenidoId === semana?.contenido?.id
+                          }
+                          onIncluirFortalecimiento={(si) =>
+                            actualizarSemana(n, {
+                              fortalecimiento:
+                                si && fortalecimiento
+                                  ? { contenidoId: semana.contenido.id, ...fortalecimiento }
                                   : null,
                             })
                           }
