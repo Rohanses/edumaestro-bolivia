@@ -8,6 +8,7 @@ import {
   textoDeMarca,
   casillasDelRegistro,
   huecosDelMes,
+  pendientesPorClase,
 } from './notasDeClase.js'
 
 const hacer = { id: 'ef-voleo', dimension: 'hacer', medicion: 'conteo', meta: 10 }
@@ -171,5 +172,35 @@ describe('del registro detallado al registro oficial', () => {
     expect(a.paginas).toEqual([1]) // falta revisar su página del cuadernillo
     expect(a.notas.map((n) => n.producto)).toHaveLength(1) // el Ser
     expect(b).toMatchObject({ faltas: 1, notas: [], paginas: [] })
+  })
+
+  it('lo que falta se agrupa por clase: un estudiante con dos notas vacías cuenta una vez', () => {
+    const clases = [
+      { fecha: '2026-10-05', numero: 1 },
+      { fecha: '2026-10-07', numero: 2 },
+      { fecha: '2026-10-12', numero: 3 },
+    ]
+    const huecos = [
+      {
+        clave: 'a',
+        estudiante: { name: 'ANA' },
+        notas: [
+          { fecha: '2026-10-05', producto: 'Ser' },
+          { fecha: '2026-10-05', producto: 'Hacer' },
+        ],
+        paginas: [2],
+      },
+      {
+        clave: 'b',
+        estudiante: { name: 'BETO' },
+        notas: [{ fecha: '2026-10-05', producto: 'Ser' }],
+        paginas: [],
+      },
+      { clave: 'c', estudiante: { name: 'CIRO' }, notas: [], paginas: [] },
+    ]
+    const p = pendientesPorClase({ clases, huecos })
+    expect(p.map((x) => x.numero)).toEqual([1, 2]) // la clase 3 está completa: no aparece
+    expect(p[0]).toMatchObject({ fecha: '2026-10-05', notas: ['ANA', 'BETO'], paginas: [] })
+    expect(p[1]).toMatchObject({ notas: [], paginas: ['ANA'] })
   })
 })

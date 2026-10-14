@@ -103,6 +103,7 @@ import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad, necesidadesParaPdc, pdcCubre } from "../lib/neeCuaderno.js";
 import { ausenciaEn } from "../lib/ausenciasCuaderno.js";
 import CierreDelMes from "../components/CierreDelMes.jsx";
+import Modal from "../components/ui/Modal.jsx";
 import {
   descripcionRespaldo,
   desempaquetarCuaderno,
@@ -1336,6 +1337,11 @@ function CuadernoEditor({ userId }) {
   const [descargas, setDescargas] = useState(guardado?.descargas ?? {});
   const [trabajosAbierto, setTrabajosAbierto] = useState(false);
   const [notasAbierto, setNotasAbierto] = useState(abrirAlEntrar === "notas");
+  // El cierre del PDC se abre como ventana desde el tablero (14-10-2026): antes
+  // estaba dentro del paso 4 de «Preparar», plegado, y en el celular no se hallaba.
+  const [cierreAbierto, setCierreAbierto] = useState(abrirAlEntrar === "cierre");
+  // Al «Poner notas» desde el cierre, cerrar la clase vuelve al cierre.
+  const [volverAlCierre, setVolverAlCierre] = useState(false);
   // Dos zonas (revisión del recorrido, 30-09-2026): lo de cada día y lo que se
   // prepara una vez o se descarga al cerrar. Con la lista lista, se abre en el día.
   const [zona, setZona] = useState(conCursosGuardados && abrirAlEntrar !== "descargar" ? "dia" : "preparar");
@@ -3794,8 +3800,7 @@ function CuadernoEditor({ userId }) {
       setZona("preparar");
       irAlPaso(2);
     } else if (aviso.tipo === "confirmar") {
-      setZona("preparar");
-      irAlPaso(4);
+      setCierreAbierto(true);
     }
   }
   // «Pasar lo que anoté a mano»: ahora son tarjetas del tablero (components/PanelCuaderno.jsx).
@@ -3883,18 +3888,18 @@ function CuadernoEditor({ userId }) {
     },
   ];
   const herramientasDelPanel = [
-    { id: "lista", grupo: "clase", icono: "📋", tono: "primary", destacada: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
-    { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", destacada: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
+    { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
+    { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
     { id: "trabajo", grupo: "clase", icono: "📁", tono: "accent", titulo: "Trabajo o presentación", que: "Exposición, maqueta o trabajo práctico: con puntaje o entregó sí/no.", claves: "exposicion maqueta tarea", contador: trabajosCargados, onClick: () => alCargarAMano("trabajo") },
     { id: "papel", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
     { id: "proyecto", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
     { id: "notas", grupo: "notas", icono: "📊", tono: "success", destacada: conPuntaje, oculta: !conPuntaje, titulo: "Notas del trimestre", que: "Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5, con la misma cuenta del registro.", claves: "nota final promedio trimestre", onClick: () => setNotasAbierto(true) },
     { id: "auto", grupo: "notas", icono: "🙋", tono: "success", titulo: "Autoevaluación", que: "Los 5 puntos de cada estudiante, un toque por estudiante.", claves: "autoevaluacion decidir", onClick: () => alCargarAMano("auto") },
     { id: "logros", grupo: "notas", icono: "🏅", tono: "success", oculta: !conPuntaje, titulo: "Evaluación de logros", que: "La evaluación de logros del trimestre. No suma a la nota.", claves: "logros", onClick: () => setLogrosAbierto(true) },
-    { id: "cierre", grupo: "notas", icono: "✅", tono: "slate", oculta: !conPuntaje, titulo: "Cierre del PDC", que: "Cada PDC (mes) se cierra con su resultado antes de pasar al registro.", claves: "cerrar mes pdc", onClick: () => { setZona("preparar"); irAlPaso(4); } },
+    { id: "cierre", grupo: "notas", icono: "✅", tono: "slate", oculta: !conPuntaje, titulo: "Cierre del PDC", que: "Lo que falta de cada clase del mes, su resultado y confirmar.", claves: "cerrar mes pdc confirmar pendientes", contador: mesesSinConfirmar.length, contadorAlerta: mesesSinConfirmar.length > 0, onClick: () => setCierreAbierto(true) },
     { id: "ruta", grupo: "estudiantes", icono: "🧭", tono: "accent", destacada: conRutaRefuerzo, oculta: !conRutaRefuerzo, titulo: "Ruta de refuerzo", que: "Quién no logró cada indicador, estaciones, aviso a la familia y verificación.", claves: "refuerzo fortalecimiento estaciones nivelacion familia", onClick: () => setRutaAbierta(true) },
     { id: "nee", grupo: "estudiantes", icono: "🧩", tono: "primary", titulo: "Necesidades educativas", que: totalNee ? "Ver y editar a quienes tienen adaptaciones: su PDC las sugiere solo." : "Marca a quienes necesitan adaptaciones: el PDC las sugiere solo.", claves: "nee adaptaciones discapacidad inclusion", contador: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
-    { id: "ausencias", grupo: "estudiantes", icono: "✈️", tono: "danger", titulo: "Ausencias y tareas", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
+    { id: "ausencias", grupo: "clase", icono: "✈️", tono: "danger", titulo: "Ausencias y tareas", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
     { id: "importar-nee", grupo: "estudiantes", icono: "📥", tono: "slate", titulo: "Importar lista de NEE", que: "Pega o sube la lista de la dirección: se marcan todos de una vez.", claves: "nee importar direccion", onClick: () => setImportarNeeAbierto(true) },
     { id: "imprimir-auto", grupo: "imprimir", icono: "🖨️", tono: "slate", titulo: "Imprimir autoevaluación", que: "Las fichas para que cada estudiante se autoevalúe en papel.", claves: "fichas imprimir autoevaluacion", onClick: () => setAutoImprimirAbierto(true) },
     { id: "lista-nee", grupo: "imprimir", icono: "🧾", tono: "slate", oculta: !totalNee, titulo: "Lista de NEE (PDF)", que: "Los estudiantes con necesidades y su adaptación, para la dirección.", claves: "nee pdf lista", onClick: descargarListaNee },
@@ -3993,16 +3998,17 @@ function CuadernoEditor({ userId }) {
       <CabeceraAzul
         sinFlotante={!!data?.groups?.length}
         titulo="Cuaderno pedagógico"
-        subtitulo="Día a día: pasar lista, evaluar y cargar lo que anotaste a mano. Preparar y exportar: tu lista, tus clases, tus PDC y la descarga del registro."
+        subtitulo="Pasa lista, evalúa y lleva tus notas al día."
       >
-        <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-white/80">
-          <span aria-hidden="true">🔒</span>
-          <span>
+        {/* Plegado: en el celular eran cinco líneas antes de llegar a lo de hoy. */}
+        <details className="mt-2 text-xs leading-5 text-white/80">
+          <summary className="cursor-pointer font-semibold text-white/90">🔒 ¿Dónde se guardan mis datos?</summary>
+          <p className="mt-1">
             Tus datos se procesan <strong>en tu navegador</strong> y sólo se guardan si tú lo
             activas: en este equipo o en tu cuenta, para abrir tu cuaderno también desde el celular.
             Sólo tú los ves.
-          </span>
-        </p>
+          </p>
+        </details>
       </CabeceraAzul>
 
       {/* Sin lista todavía: probar con nombres inventados antes de buscar el
@@ -4050,24 +4056,16 @@ function CuadernoEditor({ userId }) {
         />
       ) : null}
 
-      {data ? (
-        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-card p-1.5" role="tablist" aria-label="Zonas del cuaderno">
-          {[
-            ["dia", "📅 Día a día"],
-            ["preparar", "⚙️ Preparar y exportar"],
-          ].map(([id, texto]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={zona === id}
-              onClick={() => setZona(id)}
-              className={`rounded-xl px-3 py-2.5 text-sm font-semibold ${zona === id ? "bg-primary text-white" : "text-slate-600 hover:bg-primary/5"}`}
-            >
-              {texto}
-            </button>
-          ))}
-        </div>
+      {/* «Preparar» se usa al empezar el trimestre, no cada día: va como botón al
+          pie del día a día, y desde ahí se vuelve con este botón (14-10-2026). */}
+      {data && zona === "preparar" && selectedGroups.length ? (
+        <button
+          type="button"
+          onClick={() => setZona("dia")}
+          className="flex items-center gap-2 self-start rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold text-primary hover:border-primary"
+        >
+          ← Volver a mi día a día
+        </button>
       ) : null}
 
       {data && zona === "dia" ? (
@@ -4103,6 +4101,19 @@ function CuadernoEditor({ userId }) {
               herramientas={herramientasDelPanel}
               detalles={{ estudiantes: detalleNee }}
             />
+
+            <button
+              type="button"
+              onClick={() => setZona("preparar")}
+              className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-card px-4 py-3 text-left hover:border-primary"
+            >
+              <span className="text-xl" aria-hidden="true">⚙️</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-slate-800">Preparar mi cuaderno</span>
+                <span className="block text-xs text-slate-500">Lista, clases, PDC y descarga del registro</span>
+              </span>
+              <span className="text-slate-400" aria-hidden="true">›</span>
+            </button>
           </>
         ) : (
           <div className="rounded-xl border border-border bg-card p-4 text-sm text-slate-600">
@@ -5254,6 +5265,44 @@ function CuadernoEditor({ userId }) {
       ) : null}
         </>
       ) : null}
+      {cierreAbierto && selectedGroups.length ? (
+        <Modal open onClose={() => setCierreAbierto(false)} title="Cierre del PDC" size="lg">
+          {usarPDC && hayPDC ? (
+            <CierreDelMes
+              cursos={selectedGroups.filter((g) => !evaluacionCualitativa(g))}
+              mesesDe={mesesDe}
+              notas={notas}
+              onNotas={setNotas}
+              marcas={marcas}
+              cierres={cierres}
+              onCierres={setCierres}
+              onDescargarDetallado={descargarDetallado}
+              onDescargarEvaluacion={descargarCierre}
+              onPonerNotas={(curso, fecha) => {
+                setCierreAbierto(false);
+                setVolverAlCierre(true);
+                setListaDesde({ cursoId: curso.id, fecha, vista: "evaluar" });
+                setListaAbierta(true);
+              }}
+            />
+          ) : (
+            <div className="space-y-3 text-sm text-slate-600">
+              <p>El cierre se hace por PDC: cada PDC es un mes. Primero conecta tus PDC a tus clases.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setCierreAbierto(false);
+                  setZona("preparar");
+                  irAlPaso(3);
+                }}
+                className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+              >
+                Conectar mis PDC
+              </button>
+            </div>
+          )}
+        </Modal>
+      ) : null}
       {notasAbierto && selectedGroups.length ? (
         <NotasTrimestre
           abierto
@@ -5269,8 +5318,7 @@ function CuadernoEditor({ userId }) {
           onFichas={descargarFichasAutoevaluacion}
           onConfirmar={() => {
             setNotasAbierto(false);
-            setZona("preparar");
-            irAlPaso(4);
+            setCierreAbierto(true);
           }}
         />
       ) : null}
@@ -5440,6 +5488,10 @@ function CuadernoEditor({ userId }) {
           abierto={listaAbierta}
           onCerrar={() => {
             setListaAbierta(false);
+            if (volverAlCierre) {
+              setVolverAlCierre(false);
+              setCierreAbierto(true);
+            }
             // Si vino de Inicio, se olvida: al recargar, la lista se volvía a abrir sola.
             if (desdeInicio) navigate("/cuaderno", { replace: true, state: null });
           }}
