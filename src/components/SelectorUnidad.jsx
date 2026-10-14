@@ -82,7 +82,7 @@ export default function SelectorUnidad({
       </div>
 
       {!otras.length && !modo ? (
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 hidden text-xs text-slate-500 sm:block">
           ¿Trabajas también en otra unidad educativa? Cada una tiene su propio cuaderno: su lista,
           su horario, sus notas y lo de «Hoy».
         </p>

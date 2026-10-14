@@ -208,3 +208,30 @@ export function huecosDelMes({ clases = [], curso, notasCurso, marcasCurso, clav
     return { estudiante, clave, faltas, notas, paginas }
   })
 }
+
+/**
+ * Lo que falta del mes, ordenado por clase y no por estudiante: «Clase 3: 5 sin
+ * nota». Así el maestro abre esa clase una vez y completa a todos, en vez de
+ * leer la lista de nombres y buscar después en qué día le faltaba a cada uno.
+ */
+export function pendientesPorClase({ clases = [], huecos = [] }) {
+  const porFecha = new Map()
+  const sumar = (fecha, tipo, h) => {
+    if (!fecha) return
+    if (!porFecha.has(fecha)) porFecha.set(fecha, { notas: new Map(), paginas: new Map() })
+    porFecha.get(fecha)[tipo].set(h.clave, h.estudiante.name)
+  }
+  for (const h of huecos) {
+    for (const n of h.notas) sumar(n.fecha, 'notas', h)
+    for (const numero of h.paginas)
+      sumar(clases.find((c) => c.numero === numero)?.fecha, 'paginas', h)
+  }
+  return clases
+    .filter((c) => porFecha.has(c.fecha))
+    .map((c) => ({
+      fecha: c.fecha,
+      numero: c.numero,
+      notas: [...porFecha.get(c.fecha).notas.values()],
+      paginas: [...porFecha.get(c.fecha).paginas.values()],
+    }))
+}

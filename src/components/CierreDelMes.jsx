@@ -3,7 +3,12 @@ import CameraQR from './CameraQR.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 import { claveEstudiante, codigosDelCurso, leerQR } from '../lib/asistenciaCuaderno.js'
-import { casillasDelRegistro, huecosDelMes, ponerNota } from '../lib/notasDeClase.js'
+import {
+  casillasDelRegistro,
+  huecosDelMes,
+  pendientesPorClase,
+  ponerNota,
+} from '../lib/notasDeClase.js'
 import { APROBACION, notaDelPdc } from '../lib/notasDelTrimestre.js'
 import { aISO } from '../lib/calendarioEscolar.js'
 
@@ -29,6 +34,7 @@ export default function CierreDelMes({
   onCierres,
   onDescargarDetallado,
   onDescargarEvaluacion,
+  onPonerNotas,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
@@ -67,6 +73,9 @@ export default function CierreDelMes({
     claveDe,
   })
   const conPendientes = huecos.filter((h) => h.notas.length || h.paginas.length)
+  const porClase = pendientesPorClase({ clases: mes.clases, huecos })
+  // Sin páginas de cuadernillo, la pestaña «Revisar» no tiene nada: se abre en lo que falta.
+  const vistaReal = paginas.length ? vista : 'faltan'
   // Cómo terminó el PDC: la nota de cada uno sobre 100 (Ser, Saber y Hacer) y
   // quiénes quedan por debajo de 51, para reforzar en el siguiente PDC
   // (RM 0001/2026, Art. 50). Es lo que da sentido a evaluar por PDC.
@@ -176,26 +185,37 @@ export default function CierreDelMes({
         </div>
       ) : null}
 
-      <div className="flex gap-2" role="group" aria-label="Qué hacer en el cierre">
-        {[
-          ['revisar', `Revisar cuadernillos (${paginas.length} páginas)`],
-          ['faltan', `Lo que falta y confirmar (${conPendientes.length})`],
-        ].map(([id, texto]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={vista === id}
-            onClick={() => setVista(id)}
-            className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold ${
-              vista === id ? 'bg-primary text-white' : 'border border-border bg-card text-slate-600'
-            }`}
-          >
-            {texto}
-          </button>
-        ))}
-      </div>
+      {/* Dos botones que caben a lo ancho del celular: con el texto largo de antes
+          cada uno ocupaba tres líneas. */}
+      {paginas.length ? (
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Qué hacer en el cierre">
+          {[
+            ['revisar', '📒 Cuadernillos', paginas.length],
+            ['faltan', '✅ Lo que falta', conPendientes.length],
+          ].map(([id, texto, n]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={vistaReal === id}
+              onClick={() => setVista(id)}
+              className={`rounded-xl px-2 py-2 text-sm font-semibold ${
+                vistaReal === id
+                  ? 'bg-primary text-white'
+                  : 'border border-border bg-card text-slate-600'
+              }`}
+            >
+              {texto}
+              <span
+                className={`ml-1 text-xs ${vistaReal === id ? 'text-white/80' : 'text-slate-400'}`}
+              >
+                {n}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
 
-      {vista === 'revisar' ? (
+      {vistaReal === 'revisar' ? (
         paginas.length === 0 ? (
           <p className="rounded-xl border border-border bg-card p-3 text-sm text-slate-600">
             Este mes no tiene páginas de cuadernillo: sus clases no tienen guía. La nota de Saber se
@@ -282,27 +302,81 @@ export default function CierreDelMes({
               pendiente).
             </p>
           ) : (
-            <div className="max-h-80 overflow-y-auto rounded-xl border border-border">
-              {conPendientes.map((h) => (
-                <div
-                  key={h.clave}
-                  className="border-b border-border px-3 py-2 text-sm last:border-0"
-                >
-                  <p className="font-medium text-slate-800">{h.estudiante.name}</p>
-                  <p className="text-xs text-slate-600">
-                    {[
-                      h.notas.length ? `${h.notas.length} nota(s) sin poner` : '',
-                      h.paginas.length
-                        ? `cuadernillo sin revisar: clase ${h.paginas.join(', ')}`
-                        : '',
-                      h.faltas ? `${h.faltas} falta(s)` : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
+            <>
+              {/* Por clase y con su botón: el maestro abre esa clase y completa a
+                todos de una vez (pidió «completa lo que falta», 14-10-2026). */}
+              <ul className="space-y-2">
+                {porClase.map((c) => (
+                  <li
+                    key={c.fecha}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-amber-300/60 bg-amber-50 px-3 py-2"
+                  >
+                    <div className="min-w-0 text-sm">
+                      <p className="font-semibold text-slate-800">
+                        Clase {c.numero}{' '}
+                        <span className="font-normal text-slate-500">
+                          · {c.fecha.split('-').reverse().slice(0, 2).join('/')}
+                        </span>
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        {[
+                          c.notas.length ? `${c.notas.length} sin nota` : '',
+                          c.paginas.length ? `${c.paginas.length} cuadernillo(s) sin revisar` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col gap-1">
+                      {c.notas.length && onPonerNotas ? (
+                        <button
+                          type="button"
+                          onClick={() => onPonerNotas(curso, c.fecha)}
+                          className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark"
+                        >
+                          Poner notas
+                        </button>
+                      ) : null}
+                      {c.paginas.length ? (
+                        <button
+                          type="button"
+                          onClick={() => setVista('revisar')}
+                          className="rounded-lg border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary"
+                        >
+                          Revisar
+                        </button>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <details className="rounded-xl border border-border">
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-slate-700">
+                  Ver por estudiante ({conPendientes.length})
+                </summary>
+                <div className="max-h-80 overflow-y-auto border-t border-border">
+                  {conPendientes.map((h) => (
+                    <div
+                      key={h.clave}
+                      className="border-b border-border px-3 py-2 text-sm last:border-0"
+                    >
+                      <p className="font-medium text-slate-800">{h.estudiante.name}</p>
+                      <p className="text-xs text-slate-600">
+                        {[
+                          h.notas.length ? `${h.notas.length} nota(s) sin poner` : '',
+                          h.paginas.length
+                            ? `cuadernillo sin revisar: clase ${h.paginas.join(', ')}`
+                            : '',
+                          h.faltas ? `${h.faltas} falta(s)` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </details>
+            </>
           )}
           <div className="rounded-xl border border-border bg-card p-3">
             <p className="text-sm font-semibold text-slate-800">
