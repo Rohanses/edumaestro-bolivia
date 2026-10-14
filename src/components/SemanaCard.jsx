@@ -23,6 +23,9 @@ export default function SemanaCard({
   cuaderno, // tema del Cuaderno de Actividades 2025 que corresponde al contenido, o null
   incluirCuaderno,
   onIncluirCuaderno,
+  fortalecimiento, // actividad de la Estrategia de Fortalecimiento 2026 para el tema, o null
+  incluirFortalecimiento,
+  onIncluirFortalecimiento,
 }) {
   const { contenido, secuencia } = semana ?? {}
   const tieneContenido = !!contenido
@@ -106,6 +109,29 @@ export default function SemanaCard({
                   className="h-3.5 w-3.5 accent-primary"
                 />
                 Incluir estas páginas en la Práctica del PDC
+              </label>
+            </div>
+          )}
+
+          {/* Estrategia de Fortalecimiento 2026: también la elige el maestro. */}
+          {tieneContenido && fortalecimiento && (
+            <div className="rounded-xl border border-emerald-300/60 bg-card px-3 py-2">
+              <p className="text-xs text-slate-700">
+                🧭 <span className="font-medium">Fortalecimiento ({fortalecimiento.dominio})</span>:{' '}
+                {fortalecimiento.actividad}
+              </p>
+              <label
+                htmlFor={`${idBase}-fortalecimiento`}
+                className="mt-1.5 flex items-center gap-2 text-xs text-slate-600"
+              >
+                <input
+                  id={`${idBase}-fortalecimiento`}
+                  type="checkbox"
+                  checked={!!incluirFortalecimiento}
+                  onChange={(e) => onIncluirFortalecimiento?.(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-primary"
+                />
+                Incluir el trabajo por estaciones en la Práctica del PDC
               </label>
             </div>
           )}

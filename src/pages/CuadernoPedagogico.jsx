@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { siEsVersionVieja } from "../lib/recargaPorVersion.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { usePDC } from "../hooks/usePDC.js";
@@ -79,6 +79,8 @@ import { cursoDelPdcGuardado, propuestaParaPdc, unirAdaptaciones } from "../lib/
 import { deportesDelGrado, describirPdc, filaDelPdc, gradoDelDocumento, mesesUsados, temasDelMes } from "../lib/armarTrimestre.js";
 import { conNotasDeOtroPdc, etiquetaDeGrupo, gruposDeParalelos, unirPlanesDeParalelos } from "../lib/paralelos.js";
 import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
+// Los indicadores y actividades de los Anexos pesan: se bajan al abrir la ruta.
+const RutaRefuerzo = lazy(() => import("../components/RutaRefuerzo.jsx"));
 import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
 import { documentosDesactualizados, huellaDe, olvidarDescarga, registrarDescarga } from "../lib/documentosVinculados.js";
@@ -1312,6 +1314,9 @@ function CuadernoEditor({ userId }) {
   // La evaluación de logros de cada trimestre (02-10-2026): no suma a la nota.
   const [logros, setLogros] = useState(guardado?.logros ?? {});
   const [logrosAbierto, setLogrosAbierto] = useState(false);
+  // La Ruta de refuerzo de la Estrategia de Fortalecimiento 2026 (lib/rutaRefuerzo.js).
+  const [refuerzo, setRefuerzo] = useState(guardado?.refuerzo ?? {});
+  const [rutaAbierta, setRutaAbierta] = useState(false);
   const [autoImprimirAbierto, setAutoImprimirAbierto] = useState(false);
   // Qué documentos se descargaron y con qué versión de cada PDC (02-10-2026):
   // si el PDC cambia después, el documento aparece «por actualizar».
@@ -1428,6 +1433,7 @@ function CuadernoEditor({ userId }) {
         trabajos,
         proyectos,
         logros,
+        refuerzo,
         descargas,
         unidades,
         listaPagada,
@@ -1456,6 +1462,7 @@ function CuadernoEditor({ userId }) {
     trabajos,
     proyectos,
     logros,
+    refuerzo,
     descargas,
     unidades,
     listaPagada,
@@ -1482,6 +1489,13 @@ function CuadernoEditor({ userId }) {
     const elegidos = periods.filter((period) => (config.trimestres || []).includes(period.id));
     return elegidos.length ? elegidos : periods.filter((period) => period.id === periodoEnCurso);
   }, [periods, config.trimestres, periodoEnCurso]);
+  // La Ruta de refuerzo es de Primaria (1.° a 6.°) e Inicial (1.er y 2.° año),
+  // como la estrategia del Ministerio (lib/rutaRefuerzo.js).
+  const conRutaRefuerzo = (selectedGroups ?? []).some((c) => {
+    const nivel = String(c.level ?? "").toLowerCase();
+    const g = Number(String(c.grade ?? "").match(/\d{1,2}/)?.[0] ?? 0);
+    return (nivel.includes("primaria") && g >= 1 && g <= 6) || (nivel.includes("inicial") && g >= 1 && g <= 2);
+  });
   const feriados = useMemo(() => feriadosNacionales(config.gestion), [config.gestion]);
   const sinClase = useMemo(
     () => fechasSinClase({ gestion: config.gestion, quitados: config.feriadosQuitados, agregadas: config.sinClase }),
@@ -1830,6 +1844,7 @@ function CuadernoEditor({ userId }) {
       setTrabajos(estado.trabajos ?? {});
       setProyectos(estado.proyectos ?? {});
       setLogros(estado.logros ?? {});
+      setRefuerzo(estado.refuerzo ?? {});
       setDescargas(estado.descargas ?? {});
       setUnidades(estado.unidades ?? SIN_UNIDADES);
       setListaPagada(estado.listaPagada ?? "");
@@ -1887,11 +1902,12 @@ function CuadernoEditor({ userId }) {
         trabajos,
         proyectos,
         logros,
+        refuerzo,
         descargas,
         unidades,
         listaPagada,
       }),
-    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, proyectos, logros, descargas, unidades, listaPagada],
+    [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, proyectos, logros, refuerzo, descargas, unidades, listaPagada],
   );
   const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
   useEffect(() => {
@@ -2299,13 +2315,14 @@ function CuadernoEditor({ userId }) {
         .map((st) => [claveEstudiante(st, antes), claveEstudiante(st, despues)])
         .filter(([a, b]) => a !== b);
       if (pares.length) {
-        const movido = reclavar({ marcas, notas, casillas, nee, ausencias, logros }, groupId, pares);
+        const movido = reclavar({ marcas, notas, casillas, nee, ausencias, logros, refuerzo }, groupId, pares);
         setMarcas(movido.marcas);
         setNotas(movido.notas);
         setCasillas(movido.casillas);
         setNee(movido.nee);
         setAusencias(movido.ausencias);
         setLogros(movido.logros);
+        setRefuerzo(movido.refuerzo);
       }
     }
     setData((current) => {
@@ -2359,7 +2376,7 @@ function CuadernoEditor({ userId }) {
   }
 
   function editarEnLista(cursoId, indice, cambios) {
-    const r = editarEstudiante({ data, marcas, notas, casillas, nee, ausencias, logros }, { cursoId, indice, cambios });
+    const r = editarEstudiante({ data, marcas, notas, casillas, nee, ausencias, logros, refuerzo }, { cursoId, indice, cambios });
     setData(r.data);
     setMarcas(r.marcas);
     setNotas(r.notas);
@@ -2367,6 +2384,7 @@ function CuadernoEditor({ userId }) {
     setNee(r.nee);
     setAusencias(r.ausencias);
     setLogros(r.logros);
+    setRefuerzo(r.refuerzo);
     return r;
   }
 
@@ -2527,6 +2545,7 @@ function CuadernoEditor({ userId }) {
     trabajos,
     proyectos,
     logros,
+    refuerzo,
     descargas,
     listaPagada,
   });
@@ -2551,6 +2570,7 @@ function CuadernoEditor({ userId }) {
       setTrabajos(estado.trabajos ?? {});
       setProyectos(estado.proyectos ?? {});
       setLogros(estado.logros ?? {});
+      setRefuerzo(estado.refuerzo ?? {});
       setDescargas(estado.descargas ?? {});
     setListaPagada(estado.listaPagada ?? "");
     setYaExporto(false);
@@ -3344,6 +3364,28 @@ function CuadernoEditor({ userId }) {
     const r = rangos[periodo.id];
     return Object.values(proyectos ?? {}).find((p) => p.cursoIds?.includes(curso.id) && p.fecha && r?.inicio && p.fecha >= r.inicio && p.fecha <= r.fin) ?? null;
   };
+  // La Ruta de refuerzo en papel: gratis, para que el maestro la use (14-10-2026).
+  async function descargarRuta({ curso, periodo, areaClave, indicador, partes }) {
+    try {
+      const { crearRutaRefuerzoPdf } = await import("../lib/rutaRefuerzoPdf.js");
+      const doc = crearRutaRefuerzoPdf({
+        config: configParaExportar,
+        curso,
+        periodo,
+        areaClave,
+        indicador,
+        refuerzo,
+        claveDe: claveEstudiante,
+        partes,
+      });
+      const que = partes.includes("familia") ? "notas-familia" : "estaciones";
+      doc.save(nombreCuaderno(`ruta-refuerzo-${que}-${periodo.id}`, { config, grupos: [curso] }));
+      track("ruta_refuerzo_descargada", { area: areaClave, parte: que, estudiantes: curso.students?.length ?? 0 });
+    } catch (error) {
+      console.error(error);
+      setError("No se pudo crear el PDF de la ruta de refuerzo. Intenta de nuevo.");
+    }
+  }
   async function descargarLogros({ curso, cursos, periodo, items, fecha, conDemostracion }) {
     const lista = cursos?.length ? cursos : [curso];
     if (!(await asegurarPago())) return;
@@ -3909,6 +3951,19 @@ function CuadernoEditor({ userId }) {
                     Imprimir autoevaluación
                   </button>
                 </div>
+              </section>
+            ) : null}
+
+            {conRutaRefuerzo ? (
+              <section className="rounded-2xl border border-border bg-card p-4" aria-labelledby="ruta-refuerzo">
+                <h2 id="ruta-refuerzo" className="text-base font-bold text-slate-800">🧭 Ruta de refuerzo</h2>
+                <p className="text-xs text-slate-500">
+                  La Estrategia de Fortalecimiento 2026 en tu curso: marca a cada estudiante por indicador, arma las
+                  estaciones, avisa a la familia y verifica al cierre. No suma a la nota.
+                </p>
+                <button type="button" onClick={() => setRutaAbierta(true)} className="mt-3 w-full rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 sm:w-auto">
+                  Abrir la ruta de refuerzo
+                </button>
               </section>
             ) : null}
 
@@ -5285,6 +5340,22 @@ function CuadernoEditor({ userId }) {
           area={config.area}
           onFichasAutoevaluacion={descargarFichasAutoevaluacion}
         />
+      ) : null}
+      {rutaAbierta && conRutaRefuerzo ? (
+        <Suspense fallback={null}>
+          <RutaRefuerzo
+            abierto
+            onCerrar={() => setRutaAbierta(false)}
+            cursos={selectedGroups}
+            periodos={periodosCuaderno}
+            periodoInicial={periodosCuaderno.some((p) => p.id === periodoEnCurso) ? periodoEnCurso : undefined}
+            refuerzo={refuerzo}
+            onRefuerzo={setRefuerzo}
+            area={config.area}
+            maestro={config.maestro}
+            onDescargar={descargarRuta}
+          />
+        </Suspense>
       ) : null}
       <RevisarAdaptaciones
         key={revisionAdapt ? "abierta" : "cerrada"}
