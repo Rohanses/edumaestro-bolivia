@@ -1,0 +1,136 @@
+import { supabase, authReady } from './supabase.js'
+
+/**
+ * Consultas del Espacio familia (ver lib/familia.js y la migración
+ * 2026-10-14-espacio-familia.sql).
+ *
+ * El frontend sale ANTES que la migración (orden de despliegue de la guía):
+ * mientras las tablas no existan, cada consulta lanza un error con
+ * `sinActivar = true` y las pantallas dicen «todavía no está disponible» en vez
+ * de romperse.
+ */
+
+const SIN_TABLA = /PGRST205|42P01|PGRST202|42883|does not exist|Could not find/i
+
+function revisar(error) {
+  if (!error) return
+  const e = new Error(error.message || 'Error del Espacio familia')
+  e.sinActivar = SIN_TABLA.test(`${error.code ?? ''} ${error.message ?? ''}`)
+  throw e
+}
+
+async function uid() {
+  await authReady
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  return user?.id ?? null
+}
+
+// ── Lado de la familia ─────────────────────────────────────────────────────
+
+/** Los hijos que esta cuenta ya vinculó (una fila de familia_codigos por hijo). */
+export async function misHijos() {
+  const id = await uid()
+  if (!id) return []
+  const { data: vinc, error: e1 } = await supabase.from('familia_vinculos').select('codigo, creado').eq('padre_id', id)
+  revisar(e1)
+  const codigos = (vinc ?? []).map((v) => v.codigo)
+  if (!codigos.length) return []
+  const { data, error } = await supabase.from('familia_codigos').select('*').in('codigo', codigos)
+  revisar(error)
+  const orden = new Map(codigos.map((c, i) => [c, i]))
+  return (data ?? []).sort((a, b) => orden.get(a.codigo) - orden.get(b.codigo))
+}
+
+/** Canjea el código que dio el maestro. Devuelve el estudiante o null si no existe. */
+export async function vincularCodigo(codigo) {
+  const { data, error } = await supabase.rpc('vincular_familia', { p_codigo: codigo })
+  revisar(error)
+  return (Array.isArray(data) ? data[0] : data) ?? null
+}
+
+export async function desvincular(codigo) {
+  const id = await uid()
+  const { error } = await supabase.from('familia_vinculos').delete().eq('padre_id', id).eq('codigo', codigo)
+  revisar(error)
+}
+
+/** Lo que esta familia registró (lo más nuevo primero). */
+export async function misRegistros() {
+  const id = await uid()
+  if (!id) return []
+  const { data, error } = await supabase
+    .from('familia_registros')
+    .select('*')
+    .eq('padre_id', id)
+    .order('creado', { ascending: false })
+    .limit(200)
+  revisar(error)
+  return data ?? []
+}
+
+export async function registrarResultado({ codigo, indId, nivel, resultado, nota = '' }) {
+  const id = await uid()
+  const { data, error } = await supabase
+    .from('familia_registros')
+    .insert({ codigo, padre_id: id, ind_id: indId, nivel: nivel || null, resultado, nota: String(nota).slice(0, 300) })
+    .select()
+    .single()
+  revisar(error)
+  return data
+}
+
+/**
+ * Marca la cuenta recién creada desde /familia como de familia, para que al
+ * entrar vaya a su espacio y no al Inicio del maestro. La base sólo lo acepta
+ * en una cuenta nueva y sin PDC. Si la migración aún no está, no pasa nada.
+ */
+export async function marcarCuentaFamilia() {
+  try {
+    const { data } = await supabase.rpc('marcar_cuenta_familia')
+    return Boolean(data)
+  } catch {
+    return false
+  }
+}
+
+// ── Lado del maestro ───────────────────────────────────────────────────────
+
+/** Los códigos que el maestro ya creó para un curso, con vínculos y registros. */
+export async function familiasDelCurso(cursoId) {
+  const id = await uid()
+  if (!id) return { codigos: [], vinculos: [], registros: [] }
+  const { data: codigos, error } = await supabase
+    .from('familia_codigos')
+    .select('*')
+    .eq('docente_id', id)
+    .eq('curso_id', cursoId)
+  revisar(error)
+  const lista = (codigos ?? []).map((c) => c.codigo)
+  if (!lista.length) return { codigos: [], vinculos: [], registros: [] }
+  const [{ data: vinculos, error: e2 }, { data: registros, error: e3 }] = await Promise.all([
+    supabase.from('familia_vinculos').select('codigo, creado').in('codigo', lista),
+    supabase
+      .from('familia_registros')
+      .select('codigo, resultado, nota, ind_id, creado')
+      .in('codigo', lista)
+      .order('creado', { ascending: false })
+      .limit(500),
+  ])
+  revisar(e2)
+  revisar(e3)
+  return { codigos: codigos ?? [], vinculos: vinculos ?? [], registros: registros ?? [] }
+}
+
+/** Crea o actualiza los códigos del curso (uno por estudiante). */
+export async function guardarCodigos(filas) {
+  const id = await uid()
+  const { error } = await supabase
+    .from('familia_codigos')
+    .upsert(
+      filas.map((f) => ({ ...f, docente_id: id })),
+      { onConflict: 'docente_id,curso_id,clave' },
+    )
+  revisar(error)
+}

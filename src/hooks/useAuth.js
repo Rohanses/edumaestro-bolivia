@@ -141,10 +141,11 @@ export function AuthProvider({ children }) {
   // Registro/ingreso con Google (OAuth). El proveedor debe estar habilitado en
   // Supabase Dashboard → Authentication → Providers → Google. Redirige y vuelve
   // a /dashboard; el trigger handle_new_user crea el perfil free automáticamente.
-  const signInWithGoogle = useCallback(async () => {
+  // `destino`: a dónde vuelve (el Espacio familia vuelve a /familia).
+  const signInWithGoogle = useCallback(async (destino = '/dashboard') => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/dashboard` },
+      options: { redirectTo: `${window.location.origin}${destino}` },
     })
     if (error) throw error
   }, [])
