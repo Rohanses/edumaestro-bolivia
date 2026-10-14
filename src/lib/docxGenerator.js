@@ -1,3 +1,4 @@
+import { encabezadoInstitucional } from './membreteDocx.js'
 import { descargarArchivo } from './descargarArchivo.js'
 import { sufijoPDC } from './temasPdc.js'
 import { PUNTOS_FICHA, tablaFicha } from './registroEnPapel.js'
@@ -1219,6 +1220,7 @@ async function empaquetar(hijos, orientacion, d) {
     },
     sections: [
       {
+        ...(await encabezadoInstitucional(d)),
         properties: {
           page: propiedadesPagina(orientacion),
         },

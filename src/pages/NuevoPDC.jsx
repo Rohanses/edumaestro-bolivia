@@ -56,6 +56,7 @@ import {
   sinCatalogo,
 } from '../constants/sep.js'
 import AreasSinCatalogo from '../components/AreasSinCatalogo.jsx'
+import MembreteDelPDC from '../components/MembreteDelPDC.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import EditorPDCTabla, { areaVacia } from '../components/EditorPDCTabla.jsx'
 import {
@@ -272,6 +273,8 @@ export default function NuevoPDC() {
   const [acordeonEst, setAcordeonEst] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [descargando, setDescargando] = useState(false)
+  // «Quitarlo sólo en este PDC»: no toca el membrete guardado en el Perfil.
+  const [sinMembrete, setSinMembrete] = useState(false)
   // BTH, CEA, multigrado, modular y especial suman menos del 5 % de los PDC:
   // quedan detrás de un toque para no llenar de siglas la primera decisión.
   const [verOtrasModalidades, setVerOtrasModalidades] = useState(false)
@@ -1085,7 +1088,7 @@ export default function NuevoPDC() {
     // crédito, sin recibir nada. Un error al generar tiene que verse.
     try {
       const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
-      await generarYDescargarDocx(aFormatoPDC())
+      await generarYDescargarDocx({ ...aFormatoPDC(), sinMembrete })
     } catch (e) {
       setVistaPreviaAbierta(false)
       // La página es de una versión que ya no está en el servidor (se publicó
@@ -1975,6 +1978,7 @@ export default function NuevoPDC() {
                 <span className="hidden sm:inline">Evaluación</span>
               </Button>
             </div>
+            <MembreteDelPDC sinMembrete={sinMembrete} onCambiar={setSinMembrete} />
             <div className="flex items-center justify-between px-1 text-xs">
               <button
                 type="button"

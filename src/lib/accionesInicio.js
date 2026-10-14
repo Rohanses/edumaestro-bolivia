@@ -26,5 +26,6 @@ export const ACCIONES = [
   { id: 'formatos', grupo: 'Cuenta', icono: '📚', titulo: 'Formatos y biblioteca', que: 'Plantillas y documentos de apoyo.', claves: 'biblioteca plantillas formatos', a: '/biblioteca' },
   { id: 'tutoriales', grupo: 'Cuenta', icono: '🎬', titulo: 'Tutoriales', que: 'Videos cortos de cómo se usa cada parte.', claves: 'videos aprender ayuda como', a: '/tutoriales' },
   { id: 'ayuda', grupo: 'Cuenta', icono: '💬', titulo: 'Ayuda y soporte', que: 'Escríbenos: te respondemos aquí mismo.', claves: 'soporte problema error contacto whatsapp', a: '/ayuda' },
+  { id: 'escudo', grupo: 'Cuenta', icono: '🏫', titulo: 'Escudo y membrete de mi colegio', que: 'Sale solo en tus PDC y en la carátula del Cuaderno.', claves: 'escudo membrete logo insignia caratula colegio unidad educativa identidad', a: '/perfil#identidad' },
   { id: 'perfil', grupo: 'Cuenta', icono: '👤', titulo: 'Mi perfil', que: 'Tu nombre, unidad educativa y foto para los documentos.', claves: 'datos unidad educativa nombre foto tema oscuro', a: '/perfil' },
 ]

@@ -10,6 +10,8 @@ describe('el buscador de Inicio', () => {
     expect(primero('comprar creditos')).toBe('recargar')
     expect(primero('nivelacion')).toBe('ruta')
     expect(primero('descargar word')).toBe('mis-pdc')
+    expect(primero('escudo')).toBe('escudo')
+    expect(primero('membrete')).toBe('escudo')
   })
   it('cada acción lleva a algún lado, y las del Cuaderno abren su herramienta', () => {
     for (const a of ACCIONES) expect(Boolean(a.a || a.recargar)).toBe(true)
