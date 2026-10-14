@@ -94,6 +94,10 @@ const SEGMENTOS = [
   { clave: 'activos', etiqueta: 'Activos (7 días)' },
   { clave: 'nuevos', etiqueta: 'Nuevos (7 días)' },
   { clave: 'dormidos', etiqueta: '💤 Dormidos' },
+  // Las cuentas del Espacio familia van aparte: no son maestros y no compran
+  // PDC, así que en los otros segmentos sólo harían ruido. Aparece cuando la
+  // base ya las cuenta (migración del Espacio familia).
+  { clave: 'familias', etiqueta: '👪 Familias', soloSiCuenta: true },
 ]
 
 /** «hace 3 días», para leer la actividad de un vistazo. */
@@ -572,7 +576,7 @@ function Usuarios() {
       {/* Segmentos: la lista plana no decía a quién había que escribir hoy.
           Cada chip es una lista de trabajo, y el número sale de la base. */}
       <div className="flex flex-wrap gap-1.5">
-        {SEGMENTOS.map((sg) => (
+        {SEGMENTOS.filter((sg) => !sg.soloSiCuenta || conteos[sg.clave] !== undefined).map((sg) => (
           <button
             key={sg.clave}
             type="button"

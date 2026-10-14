@@ -215,3 +215,169 @@ REVOKE EXECUTE ON FUNCTION public.vincular_familia(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.vincular_familia(text) TO authenticated;
 REVOKE EXECUTE ON FUNCTION public.marcar_cuenta_familia() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.marcar_cuenta_familia() TO authenticated;
+
+-- ── Panel de admin: maestros y familias por separado ─────────────────────
+-- Las cuentas de familia también reciben los créditos de bienvenida (para el
+-- futuro), pero no son maestros: «Maestros», el embudo y los segmentos de
+-- trabajo cuentan sólo maestros, y las familias tienen su propio dato y su
+-- propio segmento. Mismas funciones que en producción al 2026-10-14, con el
+-- filtro agregado.
+
+CREATE OR REPLACE FUNCTION public.admin_tablero()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE r jsonb;
+BEGIN
+  IF NOT public.is_admin() THEN RAISE EXCEPTION 'No autorizado'; END IF;
+  WITH maestros AS (SELECT * FROM users WHERE tipo_cuenta IS DISTINCT FROM 'familia')
+  SELECT jsonb_build_object(
+    'usuarios',        (SELECT count(*) FROM maestros),
+    'usuarios_30d',    (SELECT count(*) FROM maestros WHERE created_at >= now() - interval '30 days'),
+    'pdcs',            (SELECT count(*) FROM pdcs),
+    'pdcs_30d',        (SELECT count(*) FROM pdcs WHERE created_at >= now() - interval '30 days'),
+    'comprobantes_pendientes', (SELECT count(*) FROM comprobantes_pago WHERE estado = 'pendiente'),
+    'reportes_abiertos', (SELECT count(*) FROM sugerencias WHERE estado IN ('nuevo','en_curso')),
+    'embudo', jsonb_build_object(
+      'registrados', (SELECT count(*) FROM maestros),
+      'empezaron',   (SELECT count(DISTINCT user_id) FROM eventos_uso WHERE evento LIKE 'pdc%paso2'),
+      'guardaron',   (SELECT count(DISTINCT user_id) FROM pdcs),
+      'descargaron', (SELECT count(DISTINCT user_id) FROM eventos_uso WHERE evento LIKE 'docx%descargado'),
+      'sin_saldo',   (SELECT count(*) FROM maestros WHERE COALESCE(creditos,0) = 0 AND rol <> 'admin'),
+      'pagaron',     (SELECT count(DISTINCT user_id) FROM comprobantes_pago WHERE estado <> 'anulado')
+    ),
+    'familias', jsonb_build_object(
+      'cuentas',      (SELECT count(*) FROM users WHERE tipo_cuenta = 'familia'),
+      'cuentas_30d',  (SELECT count(*) FROM users WHERE tipo_cuenta = 'familia'
+                                                   AND created_at >= now() - interval '30 days'),
+      'vinculadas',   (SELECT count(DISTINCT padre_id) FROM familia_vinculos),
+      'registros_7d', (SELECT count(*) FROM familia_registros WHERE creado >= now() - interval '7 days')
+    ),
+    'altas_dia', (
+      SELECT COALESCE(jsonb_agg(jsonb_build_object('d', d::date, 'n', n) ORDER BY d), '[]'::jsonb)
+        FROM (
+          SELECT dia AS d, (SELECT count(*) FROM maestros u
+                             WHERE u.created_at >= dia AND u.created_at < dia + interval '1 day') AS n
+            FROM generate_series(date_trunc('day', now()) - interval '29 days',
+                                 date_trunc('day', now()), interval '1 day') dia
+        ) s
+    ),
+    'pdcs_dia', (
+      SELECT COALESCE(jsonb_agg(jsonb_build_object('d', d::date, 'n', n) ORDER BY d), '[]'::jsonb)
+        FROM (
+          SELECT dia AS d, (SELECT count(*) FROM pdcs p
+                             WHERE p.created_at >= dia AND p.created_at < dia + interval '1 day') AS n
+            FROM generate_series(date_trunc('day', now()) - interval '29 days',
+                                 date_trunc('day', now()), interval '1 day') dia
+        ) s
+    ),
+    'pdcs_por_nivel', (SELECT COALESCE(jsonb_object_agg(nivel, n), '{}'::jsonb)
+                         FROM (SELECT nivel, count(*) n FROM pdcs GROUP BY nivel) t),
+    'dinero', jsonb_build_object(
+      'bs_mes',      (SELECT COALESCE(sum(monto), 0) FROM comprobantes_pago
+                       WHERE estado <> 'anulado' AND created_at >= date_trunc('month', now())),
+      'bs_total',    (SELECT COALESCE(sum(monto), 0) FROM comprobantes_pago WHERE estado <> 'anulado'),
+      'vendidos',    (SELECT COALESCE(sum(cantidad), 0) FROM creditos_movimientos
+                       WHERE cantidad > 0 AND tipo IN ('aprobacion_comprobante','anticipo_comprobante','venta_directa')),
+      'regalados',   (SELECT COALESCE(sum(cantidad), 0) FROM creditos_movimientos
+                       WHERE cantidad > 0 AND tipo IN ('recarga_manual','ajuste')),
+      'consumidos',  (SELECT COALESCE(-sum(cantidad), 0) FROM creditos_movimientos
+                       WHERE cantidad < 0 AND tipo LIKE 'consumo\_%'),
+      'en_circulacion', (SELECT COALESCE(sum(creditos), 0) FROM users)
+    )
+  ) INTO r;
+  RETURN r;
+END; $function$;
+
+CREATE OR REPLACE FUNCTION public.admin_conteo_segmentos()
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT CASE WHEN NOT public.is_admin() THEN '{}'::jsonb ELSE (
+    WITH act AS (
+      SELECT u.id, COALESCE(u.creditos,0) AS creditos, u.created_at, u.rol,
+             (SELECT count(*) FROM pdcs p WHERE p.user_id = u.id) AS pdcs,
+             (SELECT max(p.created_at) FROM pdcs p WHERE p.user_id = u.id) AS ultimo,
+             (SELECT count(*) FROM eventos_uso e
+               WHERE e.user_id = u.id AND e.evento LIKE 'docx%descargado') AS descargas,
+             (SELECT count(*) FROM creditos_movimientos m
+               WHERE m.user_id = u.id AND m.cantidad > 0
+                 AND m.tipo IN ('aprobacion_comprobante','anticipo_comprobante','venta_directa')
+             ) AS compras
+        FROM users u
+       WHERE u.tipo_cuenta IS DISTINCT FROM 'familia'
+    )
+    SELECT jsonb_build_object(
+      'todos',          count(*),
+      'sin_creditos',   count(*) FILTER (WHERE creditos = 0 AND rol <> 'admin'),
+      'pocos_creditos', count(*) FILTER (WHERE creditos BETWEEN 1 AND 2),
+      'sin_pdc',        count(*) FILTER (WHERE pdcs = 0),
+      'sin_descargar',  count(*) FILTER (WHERE pdcs > 0 AND descargas = 0),
+      'dormidos',       count(*) FILTER (WHERE created_at < now() - interval '14 days'
+                                           AND (ultimo IS NULL OR ultimo < now() - interval '14 days')),
+      'activos',        count(*) FILTER (WHERE ultimo >= now() - interval '7 days'),
+      'compradores',    count(*) FILTER (WHERE compras > 0),
+      'nuevos',         count(*) FILTER (WHERE created_at >= now() - interval '7 days'),
+      'familias',       (SELECT count(*) FROM users WHERE tipo_cuenta = 'familia')
+    ) FROM act
+  ) END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.admin_usuarios_panel(p_segmento text DEFAULT 'todos'::text, p_filtro text DEFAULT ''::text, p_limite integer DEFAULT 200)
+ RETURNS TABLE(id uuid, nombre_completo text, email text, telefono text, unidad_educativa text, distrito text, rol text, plan text, plan_vence date, creditos integer, created_at timestamp with time zone, pdcs_total bigint, ultimo_pdc timestamp with time zone, descargas bigint, creditos_comprados bigint, creditos_gastados bigint, guia_completada boolean)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  WITH act AS (
+    SELECT u.id,
+           (SELECT count(*) FROM pdcs p WHERE p.user_id = u.id) AS pdcs_total,
+           (SELECT max(p.created_at) FROM pdcs p WHERE p.user_id = u.id) AS ultimo_pdc,
+           (SELECT count(*) FROM eventos_uso e
+             WHERE e.user_id = u.id AND e.evento LIKE 'docx%descargado') AS descargas,
+           (SELECT COALESCE(sum(m.cantidad), 0) FROM creditos_movimientos m
+             WHERE m.user_id = u.id AND m.cantidad > 0
+               AND m.tipo IN ('aprobacion_comprobante','anticipo_comprobante','venta_directa')
+           ) AS creditos_comprados,
+           (SELECT COALESCE(-sum(m.cantidad), 0) FROM creditos_movimientos m
+             WHERE m.user_id = u.id AND m.cantidad < 0 AND m.tipo LIKE 'consumo\_%'
+           ) AS creditos_gastados
+      FROM users u
+  )
+  SELECT u.id, u.nombre_completo, u.email, u.telefono,
+         u.unidad_educativa, u.distrito, u.rol, u.plan, u.plan_vence,
+         COALESCE(u.creditos, 0), u.created_at,
+         a.pdcs_total, a.ultimo_pdc, a.descargas,
+         a.creditos_comprados, a.creditos_gastados,
+         COALESCE(u.guia_pdc_completada, false)
+    FROM users u
+    JOIN act a ON a.id = u.id
+   WHERE public.is_admin()
+     AND (COALESCE(btrim(p_filtro), '') = ''
+          OR u.nombre_completo ILIKE '%' || p_filtro || '%'
+          OR u.email ILIKE '%' || p_filtro || '%'
+          OR u.unidad_educativa ILIKE '%' || p_filtro || '%')
+     -- Familias sólo en su segmento; los demás son listas de trabajo con maestros.
+     AND (u.tipo_cuenta = 'familia') = (p_segmento = 'familias')
+     AND CASE p_segmento
+           WHEN 'sin_creditos'  THEN COALESCE(u.creditos,0) = 0 AND u.rol <> 'admin'
+           WHEN 'pocos_creditos' THEN COALESCE(u.creditos,0) BETWEEN 1 AND 2
+           WHEN 'sin_pdc'       THEN a.pdcs_total = 0
+           WHEN 'sin_descargar' THEN a.pdcs_total > 0 AND a.descargas = 0
+           WHEN 'dormidos'      THEN u.created_at < now() - interval '14 days'
+                                     AND (a.ultimo_pdc IS NULL OR a.ultimo_pdc < now() - interval '14 days')
+           WHEN 'activos'       THEN a.ultimo_pdc >= now() - interval '7 days'
+           WHEN 'compradores'   THEN a.creditos_comprados > 0
+           WHEN 'nuevos'        THEN u.created_at >= now() - interval '7 days'
+           ELSE true
+         END
+   ORDER BY
+     CASE WHEN p_segmento IN ('sin_creditos','pocos_creditos','dormidos','sin_descargar')
+          THEN a.pdcs_total ELSE 0 END DESC,
+     u.created_at DESC
+   LIMIT GREATEST(1, LEAST(p_limite, 500));
+$function$;

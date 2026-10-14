@@ -77,6 +77,24 @@ describe('AdminTablero', () => {
     expect(barras.length).toBe(1)
   })
 
+  // Las cuentas de padres no son maestros: se cuentan aparte y sólo cuando la
+  // base ya las distingue (migración del Espacio familia).
+  it('cuenta las familias aparte de los maestros', () => {
+    const { container, rerender } = render(<AdminTablero datos={DATOS} />)
+    expect(container.textContent).not.toContain('Familias')
+    rerender(
+      <AdminTablero
+        datos={{
+          ...DATOS,
+          familias: { cuentas: 12, cuentas_30d: 12, vinculadas: 9, registros_7d: 20 },
+        }}
+      />,
+    )
+    expect(screen.getByText('Familias')).toBeTruthy()
+    expect(screen.getByText('Con su hijo vinculado')).toBeTruthy()
+    expect(screen.getByText(/20 actividades en 7 días/)).toBeTruthy()
+  })
+
   it('mientras no llegan los datos no pinta cifras inventadas', () => {
     const { container } = render(<AdminTablero datos={null} />)
     expect(container.textContent).toBe('')
