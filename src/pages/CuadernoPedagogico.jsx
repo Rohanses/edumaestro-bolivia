@@ -94,7 +94,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
 import { casillasParaExcel } from "../lib/casillasExport.js";
 import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
-import CargaManual from "../components/CargaManual.jsx";
+import PanelCuaderno from "../components/PanelCuaderno.jsx";
 import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
 import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
@@ -3779,7 +3779,7 @@ function CuadernoEditor({ userId }) {
       irAlPaso(4);
     }
   }
-  // «Pasar lo que anoté a mano» (components/CargaManual.jsx).
+  // «Pasar lo que anoté a mano»: ahora son tarjetas del tablero (components/PanelCuaderno.jsx).
   function alCargarAMano(tipo) {
     if (tipo === "asistencia" || tipo === "notas") {
       setListaDesde({ vista: tipo === "notas" ? "evaluar" : "asistencia" });
@@ -3841,6 +3841,119 @@ function CuadernoEditor({ userId }) {
   }
   const conPuntaje = selectedGroups.some((g) => !evaluacionCualitativa(g));
   const periodoDeNotas = periodosCuaderno.find((p) => p.id === periodoEnCurso)?.id ?? periodosCuaderno[0]?.id;
+
+  // El tablero del «Día a día» (components/PanelCuaderno.jsx, 14-10-2026): las
+  // mismas herramientas de antes, juntas y con lo que tienen pendiente.
+  const estudiantesDelCuaderno = selectedGroups.reduce((t, g) => t + (g.students?.length ?? 0), 0);
+  const trabajosCargados = Object.values(trabajos ?? {}).reduce((t, x) => t + (x?.length ?? 0), 0);
+  const esEdFisica = /educaci[oó]n f[ií]sica|deport/i.test(config.area ?? "");
+  const hayProyecto = Object.keys(proyectos ?? {}).length > 0;
+  const resumenDelPanel = [
+    {
+      etiqueta: selectedGroups.length === 1 ? `estudiantes · ${selectedGroups[0].label}` : `estudiantes en ${selectedGroups.length} cursos`,
+      valor: estudiantesDelCuaderno,
+      onClick: () => alCargarAMano("asistencia"),
+    },
+    { etiqueta: "clases hoy", valor: itemsHoy.length, onClick: itemsHoy.length ? () => abrirListaDesdeHoy(itemsHoy[0], "asistencia") : undefined },
+    { etiqueta: "con necesidades (NEE)", valor: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
+    {
+      etiqueta: "documentos por actualizar",
+      valor: documentosViejos.length,
+      alerta: documentosViejos.length > 0,
+      onClick: documentosViejos.length ? () => window.scrollTo({ top: 0, behavior: "smooth" }) : undefined,
+    },
+  ];
+  const herramientasDelPanel = [
+    { id: "lista", grupo: "clase", icono: "📋", tono: "primary", destacada: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
+    { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", destacada: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
+    { id: "trabajo", grupo: "clase", icono: "📁", tono: "accent", titulo: "Trabajo o presentación", que: "Exposición, maqueta o trabajo práctico: con puntaje o entregó sí/no.", claves: "exposicion maqueta tarea", contador: trabajosCargados, onClick: () => alCargarAMano("trabajo") },
+    { id: "papel", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
+    { id: "proyecto", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
+    { id: "notas", grupo: "notas", icono: "📊", tono: "success", destacada: conPuntaje, oculta: !conPuntaje, titulo: "Notas del trimestre", que: "Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5, con la misma cuenta del registro.", claves: "nota final promedio trimestre", onClick: () => setNotasAbierto(true) },
+    { id: "auto", grupo: "notas", icono: "🙋", tono: "success", titulo: "Autoevaluación", que: "Los 5 puntos de cada estudiante, un toque por estudiante.", claves: "autoevaluacion decidir", onClick: () => alCargarAMano("auto") },
+    { id: "logros", grupo: "notas", icono: "🏅", tono: "success", oculta: !conPuntaje, titulo: "Evaluación de logros", que: "La evaluación de logros del trimestre. No suma a la nota.", claves: "logros", onClick: () => setLogrosAbierto(true) },
+    { id: "cierre", grupo: "notas", icono: "✅", tono: "slate", oculta: !conPuntaje, titulo: "Cierre del PDC", que: "Cada PDC (mes) se cierra con su resultado antes de pasar al registro.", claves: "cerrar mes pdc", onClick: () => { setZona("preparar"); irAlPaso(4); } },
+    { id: "ruta", grupo: "estudiantes", icono: "🧭", tono: "accent", destacada: conRutaRefuerzo, oculta: !conRutaRefuerzo, titulo: "Ruta de refuerzo", que: "Quién no logró cada indicador, estaciones, aviso a la familia y verificación.", claves: "refuerzo fortalecimiento estaciones nivelacion familia", onClick: () => setRutaAbierta(true) },
+    { id: "nee", grupo: "estudiantes", icono: "🧩", tono: "primary", titulo: "Necesidades educativas", que: totalNee ? "Ver y editar a quienes tienen adaptaciones: su PDC las sugiere solo." : "Marca a quienes necesitan adaptaciones: el PDC las sugiere solo.", claves: "nee adaptaciones discapacidad inclusion", contador: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
+    { id: "ausencias", grupo: "estudiantes", icono: "✈️", tono: "danger", titulo: "Ausencias y tareas", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
+    { id: "importar-nee", grupo: "estudiantes", icono: "📥", tono: "slate", titulo: "Importar lista de NEE", que: "Pega o sube la lista de la dirección: se marcan todos de una vez.", claves: "nee importar direccion", onClick: () => setImportarNeeAbierto(true) },
+    { id: "imprimir-auto", grupo: "imprimir", icono: "🖨️", tono: "slate", titulo: "Imprimir autoevaluación", que: "Las fichas para que cada estudiante se autoevalúe en papel.", claves: "fichas imprimir autoevaluacion", onClick: () => setAutoImprimirAbierto(true) },
+    { id: "lista-nee", grupo: "imprimir", icono: "🧾", tono: "slate", oculta: !totalNee, titulo: "Lista de NEE (PDF)", que: "Los estudiantes con necesidades y su adaptación, para la dirección.", claves: "nee pdf lista", onClick: descargarListaNee },
+    { id: "informes-nee", grupo: "imprimir", icono: "📑", tono: "slate", oculta: !totalNee, titulo: "Informes de adaptación", que: "Una hoja por estudiante con NEE, del trimestre en curso.", claves: "informe nee pdf trimestre", onClick: () => descargarInformesNee() },
+    { id: "cuaderno", grupo: "imprimir", icono: "📘", tono: "primary", titulo: "Descargar el cuaderno", que: "El PDF para firmar y el Excel para llenar.", claves: "pdf excel exportar descargar firmar", onClick: () => { setZona("preparar"); irAlPaso(4); } },
+  ];
+  const detalleNee = totalNee ? (
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium text-slate-800">🧩 Estudiantes con necesidades educativas</p>
+                  <p className="text-xs text-slate-500">
+                    {totalNee
+                      ? `${totalNee} ${totalNee === 1 ? "estudiante marcado" : "estudiantes marcados"}. Al hacer el PDC de su curso, sus adaptaciones se sugieren solas.`
+                      : "Marca a quienes necesitan adaptaciones curriculares: al hacer el PDC de su curso, se sugieren solas."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {totalNee ? (
+                    <button type="button" onClick={descargarListaNee} className={botonSecundario}>
+                      Descargar lista (PDF)
+                    </button>
+                  ) : null}
+                  {totalNee && periods.length ? (
+                    <span className="flex items-center gap-1">
+                      <select
+                        aria-label="Trimestre del informe"
+                        value={periodoInforme || periodoEnCurso || periods[0].id}
+                        onChange={(event) => setPeriodoInforme(event.target.value)}
+                        className="rounded-lg border border-slate-300 bg-card px-2 py-2 text-sm"
+                      >
+                        {periods.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => descargarInformesNee()}
+                        title="Una hoja por estudiante: necesidad, adaptaciones de sus PDC, asistencia, seguimiento y firmas"
+                        className={botonSecundario}
+                      >
+                        Informes del trimestre (PDF)
+                      </button>
+                    </span>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setImportarNeeAbierto(true)}
+                    title="Pega o sube la lista de la dirección: se marcan todos de una vez"
+                    className={botonSecundario}
+                  >
+                    📋 Importar una lista
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNeeAbierto(data.groups[0]?.id ?? "")}
+                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                  >
+                    {totalNee ? "Ver y editar" : "Marcar estudiantes"}
+                  </button>
+                </div>
+              </div>
+              {listaNee.length ? (
+                <ul className="mt-2 space-y-1 text-xs">
+                  {listaNee.map(({ curso, estudiantes }) => (
+                    <li key={curso.id}>
+                      <button type="button" onClick={() => setNeeAbierto(curso.id)} className="text-left hover:text-primary">
+                        <strong>{curso.label}:</strong>{" "}
+                        {estudiantes.map((e) => `${e.nombre} (${nombreNecesidad(e)})`).join(" · ")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+  ) : null;
 
   function calificarTrabajo(cursoId, fecha, producto) {
     setTrabajosAbierto(false);
@@ -3966,172 +4079,11 @@ function CuadernoEditor({ userId }) {
 
             <AvisosCuaderno avisos={avisos} onAccion={alAviso} />
 
-            {conPuntaje ? (
-              <section className="rounded-2xl border border-border bg-card p-4" aria-labelledby="eval-trimestre">
-                <h2 id="eval-trimestre" className="text-base font-bold text-slate-800">📊 Evaluación del trimestre</h2>
-                <p className="text-xs text-slate-500">
-                  Cada PDC (mes) se evalúa por sus criterios y se cierra con su resultado. La nota final es del trimestre:
-                  Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5, que se toma una sola vez por trimestre.
-                </p>
-                <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                  <button type="button" onClick={() => setNotasAbierto(true)} className="rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">
-                    Ver notas del trimestre
-                  </button>
-                  <button type="button" onClick={() => setPapelAbierto("auto")} className="rounded-xl border border-primary/40 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10">
-                    Cargar autoevaluación
-                  </button>
-                  <button type="button" onClick={() => { setZona("preparar"); irAlPaso(4); }} className="rounded-xl border border-border px-3 py-2.5 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary">
-                    Cierre del PDC
-                  </button>
-                  <button type="button" onClick={() => setLogrosAbierto(true)} className="rounded-xl border border-primary/40 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10">
-                    Evaluación de logros
-                  </button>
-                  <button type="button" onClick={() => setAutoImprimirAbierto(true)} className="rounded-xl border border-primary/40 px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10">
-                    Imprimir autoevaluación
-                  </button>
-                </div>
-              </section>
-            ) : null}
-
-            {conRutaRefuerzo ? (
-              <section className="rounded-2xl border border-border bg-card p-4" aria-labelledby="ruta-refuerzo">
-                <h2 id="ruta-refuerzo" className="text-base font-bold text-slate-800">🧭 Ruta de refuerzo</h2>
-                <p className="text-xs text-slate-500">
-                  La Estrategia de Fortalecimiento 2026 en tu curso: marca a cada estudiante por indicador, arma las
-                  estaciones, avisa a la familia y verifica al cierre. No suma a la nota.
-                </p>
-                <button type="button" onClick={() => setRutaAbierta(true)} className="mt-3 w-full rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 sm:w-auto">
-                  Abrir la ruta de refuerzo
-                </button>
-              </section>
-            ) : null}
-
-            <CargaManual
-              onElegir={alCargarAMano}
-              trabajos={Object.values(trabajos ?? {}).reduce((t, x) => t + (x?.length ?? 0), 0)}
+            <PanelCuaderno
+              resumen={resumenDelPanel}
+              herramientas={herramientasDelPanel}
+              detalles={{ estudiantes: detalleNee }}
             />
-
-            <div>
-            {/* Los estudiantes con necesidades educativas (pedido del usuario,
-                25-09-2026): se anotan una vez aquí y el PDC del curso los trae. */}
-            <div className="mt-4 rounded-lg border border-slate-200 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="text-sm font-medium text-slate-800">🧩 Estudiantes con necesidades educativas</p>
-                  <p className="text-xs text-slate-500">
-                    {totalNee
-                      ? `${totalNee} ${totalNee === 1 ? "estudiante marcado" : "estudiantes marcados"}. Al hacer el PDC de su curso, sus adaptaciones se sugieren solas.`
-                      : "Marca a quienes necesitan adaptaciones curriculares: al hacer el PDC de su curso, se sugieren solas."}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {totalNee ? (
-                    <button type="button" onClick={descargarListaNee} className={botonSecundario}>
-                      Descargar lista (PDF)
-                    </button>
-                  ) : null}
-                  {totalNee && periods.length ? (
-                    <span className="flex items-center gap-1">
-                      <select
-                        aria-label="Trimestre del informe"
-                        value={periodoInforme || periodoEnCurso || periods[0].id}
-                        onChange={(event) => setPeriodoInforme(event.target.value)}
-                        className="rounded-lg border border-slate-300 bg-card px-2 py-2 text-sm"
-                      >
-                        {periods.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.label}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => descargarInformesNee()}
-                        title="Una hoja por estudiante: necesidad, adaptaciones de sus PDC, asistencia, seguimiento y firmas"
-                        className={botonSecundario}
-                      >
-                        Informes del trimestre (PDF)
-                      </button>
-                    </span>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => setImportarNeeAbierto(true)}
-                    title="Pega o sube la lista de la dirección: se marcan todos de una vez"
-                    className={botonSecundario}
-                  >
-                    📋 Importar una lista
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNeeAbierto(data.groups[0]?.id ?? "")}
-                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
-                  >
-                    {totalNee ? "Ver y editar" : "Marcar estudiantes"}
-                  </button>
-                </div>
-              </div>
-              {listaNee.length ? (
-                <ul className="mt-2 space-y-1 text-xs">
-                  {listaNee.map(({ curso, estudiantes }) => (
-                    <li key={curso.id}>
-                      <button type="button" onClick={() => setNeeAbierto(curso.id)} className="text-left hover:text-primary">
-                        <strong>{curso.label}:</strong>{" "}
-                        {estudiantes.map((e) => `${e.nombre} (${nombreNecesidad(e)})`).join(" · ")}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-
-            {selectedGroups.length ? (
-              <div className="mt-4 rounded-lg border border-slate-200 p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-medium text-slate-800">✈️ Ausencias y tareas a distancia</p>
-                    <p className="text-xs text-slate-500">
-                      {totalAusentes
-                        ? `${totalAusentes} ${totalAusentes === 1 ? "estudiante ausente" : "estudiantes ausentes"}: registra lo que te devuelven y va a su nota del trimestre.`
-                        : "¿Alguien de viaje o en el hospital? Su asistencia queda con licencia y le mandas la tarea por WhatsApp."}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setAusenciasAbierto(selectedGroups[0]?.id ?? "")}
-                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
-                  >
-                    {totalAusentes ? "Ver ausencias" : "Registrar una ausencia"}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            {/* Sólo Educación Física por ahora: los estilos son de cancha. Música,
-                Artes Plásticas y ferias quedan pendientes (decisión del usuario). */}
-            {selectedGroups.length && /educaci[oó]n f[ií]sica|deport/i.test(config.area ?? "") ? (
-              <div className="mt-4 rounded-lg border border-slate-200 p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-medium text-slate-800">🎭 Proyecto de demostración</p>
-                    <p className="text-xs text-slate-500">
-                      {Object.keys(proyectos ?? {}).length
-                        ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ")
-                        : "La demostración de fin de trimestre: los ensayos en tus clases, la coreografía y su evaluación."}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setProyectoAbierto(true)}
-                    className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
-                  >
-                    {Object.keys(proyectos ?? {}).length ? "Ver el proyecto" : "Armar el proyecto"}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            </div>
           </>
         ) : (
           <div className="rounded-xl border border-border bg-card p-4 text-sm text-slate-600">
