@@ -892,133 +892,135 @@ function escudoEn(doc, src, x, y, lado) {
 }
 
 /**
- * La carátula del cuaderno.
+ * La carátula del cuaderno: una banda de color a la izquierda con el escudo del
+ * colegio grande y la gestión, y a la derecha el título, los datos, los cursos
+ * y las firmas.
  *
- * POR QUÉ así (pedido del usuario, 14-10-2026: «mejora la carátula y que lleve
- * el escudo del colegio»): arriba el membrete como en los documentos de las
- * unidades educativas —escudo de Bolivia, nombre del colegio, escudo del
- * colegio—; al centro el título grande con el escudo de fondo, muy suave; abajo
- * los datos del maestro, sus cursos y las firmas. Sin identidad configurada sale
- * igual de ordenada, sólo sin escudos.
+ * POR QUÉ así: el usuario la eligió entre cuatro estilos (14-10-2026) después
+ * de pedir una carátula «más bonita, presentable y agradable» que lleve el
+ * escudo del colegio. La banda toma los colores que el maestro puso en su
+ * Perfil, así cada unidad educativa la siente suya. Sin identidad configurada
+ * sale con el azul de la app y las iniciales del colegio en lugar del escudo.
  */
 function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones, identidad }) {
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const c1 = rgb(identidad?.color1, [30, 58, 138])
   const c2 = rgb(identidad?.color2, [200, 155, 30])
+  const blanco = [255, 255, 255]
   const imgUE = identidad?.imagenes?.ue || null
   const imgBO = identidad?.imagenes?.bolivia || null
-  const x0 = M + 6
-  const x1 = ancho - M - 6
+  const texto = (t, x, y, { size = 11, estilo = 'normal', color = COLOR.texto, align = 'left', espacio, maxWidth } = {}) => {
+    doc.setFont('helvetica', estilo)
+    doc.setFontSize(size)
+    doc.setTextColor(...color)
+    // jsPDF no cuenta el espaciado entre letras al centrar: se centra a mano.
+    if (espacio && align === 'center') {
+      const w = doc.getTextWidth(t) + espacio * (t.length - 1)
+      doc.text(t, x - w / 2, y, { charSpace: espacio })
+    } else doc.text(t, x, y, { align, charSpace: espacio, maxWidth })
+  }
 
-  // ── Membrete ──
-  const lado = 24
-  const yM = M + 4
-  escudoEn(doc, imgBO || null, x0, yM, lado)
-  escudoEn(doc, imgUE, x1 - lado, yM, lado)
-  const nombre = txt(config.institucion || identidad?.unidad_educativa).toUpperCase()
+  // ── Banda ──
+  const bw = Math.round(ancho * 0.33)
+  const cx = bw / 2
+  doc.setFillColor(...c1)
+  doc.rect(0, 0, bw, alto, 'F')
+  doc.setFillColor(...c2)
+  doc.rect(bw, 0, 2.2, alto, 'F')
+  const r = Math.min(31, bw * 0.34)
+  const cy = alto * 0.27
+  doc.setFillColor(...blanco)
+  doc.circle(cx, cy, r, 'F')
+  const principal = imgUE || imgBO
+  if (!escudoEn(doc, principal, cx - r * 0.84, cy - r * 0.84, r * 1.68)) {
+    // Sin escudo: las iniciales del colegio, para que el círculo no quede vacío.
+    const iniciales = txt(config.institucion || identidad?.unidad_educativa)
+      .replace(/^U\.?\s*E\.?\s*/i, '')
+      .split(/\s+/)
+      .filter((p) => p.length > 2)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join('')
+    texto(iniciales || 'UE', cx, cy + 10, { size: 38, estilo: 'bold', color: c1, align: 'center' })
+  }
+  const yG = cy + r + 20
+  texto('GESTIÓN', cx, yG, { size: 11, color: [215, 222, 245], align: 'center', espacio: 2 })
+  texto(txt(config.gestion), cx, yG + 17, { size: 34, estilo: 'bold', color: blanco, align: 'center' })
+  const periodo = periods.map(nombrePeriodo).join(' · ')
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(16)
-  doc.setTextColor(...c1)
-  doc.text(nombre || 'UNIDAD EDUCATIVA ____________________', ancho / 2, yM + 8, { align: 'center', maxWidth: x1 - x0 - 2 * lado - 8 })
-  const distrito = txt(config.distrito || identidad?.distrito)
-  const datos = [distrito && (/distrito/i.test(distrito) ? distrito : `Distrito Educativo ${distrito}`), identidad?.lugar, txt(config.codigo) && `SIE ${txt(config.codigo)}`].filter(Boolean).join(' · ')
-  doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
-  doc.setTextColor(...COLOR.texto)
-  if (datos) doc.text(datos, ancho / 2, yM + 14, { align: 'center' })
+  const pw = Math.min(bw - 12, doc.getTextWidth(periodo) + 14)
+  doc.setFillColor(...c2)
+  doc.roundedRect(cx - pw / 2, yG + 25, pw, 9, 4.5, 4.5, 'F')
+  texto(periodo, cx, yG + 31, { size: 9.5, estilo: 'bold', color: [40, 30, 0], align: 'center', maxWidth: pw - 4 })
   if (identidad?.lema) {
     doc.setFont('helvetica', 'italic')
-    doc.text(`«${identidad.lema}»`, ancho / 2, yM + 19, { align: 'center' })
+    doc.setFontSize(9)
+    const lineas = doc.splitTextToSize(`«${identidad.lema}»`, bw - 20).slice(0, 3)
+    lineas.forEach((l, i) => texto(l, cx, yG + 50 + i * 4.5, { size: 9, estilo: 'italic', color: [220, 226, 245], align: 'center' }))
   }
-  const yRaya = yM + lado + 3
-  doc.setDrawColor(...c1)
-  doc.setLineWidth(0.9)
-  doc.line(x0, yRaya, x1, yRaya)
-  doc.setDrawColor(...c2)
-  doc.setLineWidth(0.4)
-  doc.line(x0, yRaya + 1.3, x1, yRaya + 1.3)
+  // El escudo de Bolivia abajo, sólo si arriba va el del colegio.
+  if (imgUE && imgBO) {
+    doc.setFillColor(...blanco)
+    doc.circle(cx, alto - 26, 12, 'F')
+    escudoEn(doc, imgBO, cx - 10, alto - 36, 20)
+  }
 
-  // ── Título, con el escudo del colegio de fondo ──
-  const yT = yRaya + 22
-  const fondo = imgUE || imgBO
-  if (fondo && doc.GState) {
-    doc.saveGraphicsState()
-    doc.setGState(new doc.GState({ opacity: 0.07 }))
-    const grande = Math.min(alto - yRaya - 14, 120)
-    escudoEn(doc, fondo, (ancho - grande) / 2, yRaya + 6, grande)
-    doc.restoreGraphicsState()
-  }
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(30)
-  doc.setTextColor(...c1)
-  doc.text('CUADERNO PEDAGÓGICO', ancho / 2, yT, { align: 'center', charSpace: 1.5 })
-  doc.setFontSize(12)
-  doc.setTextColor(...COLOR.texto)
-  doc.text(`GESTIÓN ${txt(config.gestion)}  ·  ${periods.map(nombrePeriodo).join(' · ')}`, ancho / 2, yT + 9, { align: 'center' })
+  // ── Lado derecho ──
+  const x = bw + 16
+  const anchoDer = ancho - x - 14
+  const nombre = txt(config.institucion || identidad?.unidad_educativa).toUpperCase() || 'UNIDAD EDUCATIVA ____________________'
+  texto(nombre, x, 30, { size: 15, estilo: 'bold', color: c1, maxWidth: anchoDer })
+  const distrito = txt(config.distrito || identidad?.distrito)
+  const datos = [distrito && (/distrito/i.test(distrito) ? distrito : `Distrito Educativo ${distrito}`), identidad?.lugar, txt(config.codigo) && `SIE ${txt(config.codigo)}`]
+    .filter(Boolean)
+    .join(' · ')
+  if (datos) texto(datos, x, 36.5, { size: 9.5, color: COLOR.suave, maxWidth: anchoDer })
+  texto('Cuaderno', x, 68, { size: 40, estilo: 'bold' })
+  texto('Pedagógico', x, 84, { size: 40, estilo: 'bold', color: c1 })
+  doc.setFillColor(...c2)
+  doc.rect(x, 90, 40, 1.6, 'F')
   const area = [txt(config.campo), txt(config.area)].filter(Boolean).join(' · ')
-  if (area) {
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(11)
-    doc.text(area, ancho / 2, yT + 15.5, { align: 'center' })
+  if (area) texto(area, x, 100, { size: 11.5, maxWidth: anchoDer })
+  const persona = (xx, rotulo, valor) => {
+    texto(rotulo, xx, 116, { size: 8, estilo: 'bold', color: COLOR.suave, espacio: 0.8 })
+    texto(txt(valor) || '______________________', xx, 122, { size: 11.5, estilo: 'bold', maxWidth: anchoDer / 2 - 4 })
   }
-
-  // ── Datos y cursos, en dos columnas ──
-  const yD = yT + 24
-  const medio = ancho / 2
-  const dato = (e, v) => [e, txt(v) || '______________________________']
-  autoTable(doc, {
-    startY: yD,
-    margin: { left: x0, right: medio + 3 },
-    theme: 'plain',
-    body: [dato('Maestro(a)', config.maestro), dato('Director(a)', config.director), dato('Unidad educativa', config.institucion || identidad?.unidad_educativa), dato('Código SIE', config.codigo), dato('Distrito educativo', distrito)],
-    styles: { fontSize: 10, cellPadding: 1.3, textColor: COLOR.texto, lineColor: COLOR.linea },
-    columnStyles: { 0: { cellWidth: 36, fontStyle: 'bold', textColor: c1 } },
-    didDrawCell: (h) => {
-      if (h.section === 'body' && h.column.index === 1) {
-        doc.setDrawColor(...COLOR.linea)
-        doc.setLineWidth(0.1)
-        doc.line(h.cell.x, h.cell.y + h.cell.height, h.cell.x + h.cell.width, h.cell.y + h.cell.height)
-      }
-    },
-  })
-  const finDatos = doc.lastAutoTable.finalY
+  persona(x, 'MAESTRO(A)', config.maestro)
+  persona(x + anchoDer / 2, 'DIRECTOR(A)', config.director)
 
   const diasTexto = (id) => (diasPorCurso?.[id] ?? []).map((d) => ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d]).join(', ')
+  // Con muchos cursos la tabla se achica para que la carátula siga en una hoja.
+  const apretada = grupos.length > 7
   autoTable(doc, {
-    startY: yD,
-    margin: { left: medio + 3, right: ancho - x1 },
+    startY: 134,
+    margin: { left: x, right: ancho - x - anchoDer },
     theme: 'grid',
-    head: [['Curso', 'Turno', 'Est.', 'Días', ...periods.map((p) => `Clases ${nombrePeriodo(p).toLowerCase()}`)]],
+    head: [['Curso', 'Turno', 'Estudiantes', 'Días', ...periods.map((p) => `Clases ${nombrePeriodo(p).toLowerCase()}`)]],
     body: grupos.map((g) => [g.label, g.shift, g.students.length, diasTexto(g.id), ...periods.map((p) => calendarMap[g.id]?.[p.id]?.length ?? 0)]),
-    styles: { fontSize: 8.5, cellPadding: 1.1, halign: 'center', lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto },
-    headStyles: { fillColor: c1, textColor: [255, 255, 255], fontStyle: 'bold' },
+    styles: { fontSize: apretada ? 7 : 9, cellPadding: apretada ? 0.6 : 1.3, halign: 'center', lineColor: [205, 210, 220], lineWidth: 0.1, textColor: COLOR.texto },
+    headStyles: { fillColor: c1, textColor: blanco, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [246, 248, 252] },
     columnStyles: { 0: { halign: 'left' } },
   })
-  const finCursos = doc.lastAutoTable.finalY
+  const fin = doc.lastAutoTable.finalY
 
   const partes = ['la hoja de registro (asistencia y evaluación) de cada trimestre']
   if (opciones.filiacion) partes.unshift('la filiación')
   if (opciones.avance) partes.push('el avance de contenidos de tus PDC')
   if (opciones.centralizador && periods.length > 1) partes.push('el centralizador')
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(8.5)
-  doc.setTextColor(...COLOR.suave)
-  doc.text(`Cada curso lleva ${partes.join(', ')}.`, x0, Math.max(finDatos, finCursos) + 6)
+  texto(`Cada curso lleva ${partes.join(', ')}.`, x, fin + 6, { size: 8.5, color: COLOR.suave, maxWidth: anchoDer })
 
   // ── Firmas, abajo; sólo si queda lugar (con muchos cursos, la tabla manda) ──
-  const yF = alto - M - 8
-  if (doc.getNumberOfPages() === 1 && Math.max(finDatos, finCursos) + 22 < yF) {
+  const yF = alto - 18
+  if (doc.getNumberOfPages() === 1 && fin + 24 < yF) {
     doc.setDrawColor(...COLOR.texto)
     doc.setLineWidth(0.3)
-    const firma = (cx, rotulo) => {
-      doc.line(cx - 32, yF, cx + 32, yF)
-      doc.setFontSize(8.5)
-      doc.setTextColor(...COLOR.texto)
-      doc.text(rotulo, cx, yF + 4, { align: 'center' })
+    for (const [fx, rotulo] of [[x + anchoDer * 0.25, 'Firma del maestro(a)'], [x + anchoDer * 0.75, 'Vo. Bo. Dirección']]) {
+      doc.line(fx - 30, yF, fx + 30, yF)
+      texto(rotulo, fx, yF + 4, { size: 8.5, align: 'center' })
     }
-    firma(ancho * 0.3, 'Firma del maestro(a)')
-    firma(ancho * 0.7, 'Vo. Bo. Dirección')
   }
 }
 
