@@ -36,7 +36,13 @@ import {
   tramosDelTrimestre,
   tramosPorClases,
 } from "../lib/cuadernoPDC.js";
-import { crearCuadernoPdf, crearHojaDelDiaPdf, crearRegistroAutoevaluacionPdf } from "../lib/cuadernoPdf.js";
+// Los PDF arrastran jsPDF (~380 KB): se cargan al descargar, no con la página.
+const pdfCuaderno = () => import("../lib/cuadernoPdf.js");
+const pdfCredenciales = () => import("../lib/credencialesPdf.js");
+const pdfRegistroDetallado = () => import("../lib/registroDetalladoPdf.js");
+const pdfFichasAutoevaluacion = () => import("../lib/fichasAutoevaluacionPdf.js");
+const pdfNee = () => import("../lib/neePdf.js");
+const pdfInformeNee = () => import("../lib/informeNeePdf.js");
 import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
 import {
   CLAVE_BORRADOR_PDC,
@@ -62,10 +68,8 @@ import { nombreCuaderno } from "../lib/nombreCuaderno.js";
 import { algoDelCuaderno, elegido, opcionesDelPdf, partesDisponibles } from "../lib/queImprimir.js";
 import QueImprimir from "../components/QueImprimir.jsx";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
-import { crearCredencialesPdf } from "../lib/credencialesPdf.js";
 import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
 import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias, rotulosDelRegistro } from "../lib/clasesDelMes.js";
-import { crearRegistroDetalladoPdf } from "../lib/registroDetalladoPdf.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
 import EstudiantesNee from "../components/EstudiantesNee.jsx";
@@ -95,11 +99,8 @@ import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
 import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
-import { crearFichasAutoevaluacionPdf } from "../lib/fichasAutoevaluacionPdf.js";
 import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad, necesidadesParaPdc, pdcCubre } from "../lib/neeCuaderno.js";
 import { ausenciaEn } from "../lib/ausenciasCuaderno.js";
-import { crearListaNeePdf } from "../lib/neePdf.js";
-import { crearInformeNeePdf } from "../lib/informeNeePdf.js";
 import CierreDelMes from "../components/CierreDelMes.jsx";
 import {
   descripcionRespaldo,
@@ -1409,10 +1410,14 @@ function CuadernoEditor({ userId }) {
   }, [ueKey, firmaUE]);
 
   // Sincroniza el guardado local (solo ESCRIBE al sistema externo; sin setState).
+  // Se escribe cuando el maestro para un momento (0,4 s), no en cada toque:
+  // pasar lista a 40 estudiantes reescribía el cuaderno entero 40 veces y en
+  // celulares sencillos se sentía trabado (optimización del 14-10-2026).
+  const guardadoPendiente = useRef(null);
   useEffect(() => {
-    if (!storageKey) return;
+    if (!storageKey) return undefined;
     if (guardarEnEquipo && (data || hayOtrasConLista(unidades))) {
-      escribirGuardado(storageKey, {
+      const payload = {
         data,
         config,
         selectedGroupIds,
@@ -1437,10 +1442,18 @@ function CuadernoEditor({ userId }) {
         descargas,
         unidades,
         listaPagada,
-      });
-    } else {
-      localStorage.removeItem(storageKey);
+      };
+      const escribir = () => {
+        guardadoPendiente.current = null;
+        escribirGuardado(storageKey, payload);
+      };
+      guardadoPendiente.current = escribir;
+      const id = setTimeout(escribir, 400);
+      return () => clearTimeout(id);
     }
+    guardadoPendiente.current = null;
+    localStorage.removeItem(storageKey);
+    return undefined;
   }, [
     storageKey,
     guardarEnEquipo,
@@ -1467,6 +1480,21 @@ function CuadernoEditor({ userId }) {
     unidades,
     listaPagada,
   ]);
+  // Si el maestro cierra la pestaña, cambia de app o sale del cuaderno antes de
+  // esos 0,4 s, lo último se guarda igual.
+  useEffect(() => {
+    const guardarYa = () => guardadoPendiente.current?.();
+    const alOcultar = () => {
+      if (document.visibilityState === "hidden") guardarYa();
+    };
+    window.addEventListener("pagehide", guardarYa);
+    document.addEventListener("visibilitychange", alOcultar);
+    return () => {
+      window.removeEventListener("pagehide", guardarYa);
+      document.removeEventListener("visibilitychange", alOcultar);
+      guardarYa();
+    };
+  }, []);
 
   const periods = useMemo(() => getPeriods(config.sistema), [config.sistema]);
   const selectedGroups = useMemo(
@@ -1909,7 +1937,9 @@ function CuadernoEditor({ userId }) {
       }),
     [data, config, selectedGroupIds, groupDays, calendarMode, manualDates, usarPDC, eleccionesPDC, marcas, notas, cierres, metas, casillas, nee, ausencias, trabajos, proyectos, logros, refuerzo, descargas, unidades, listaPagada],
   );
-  const firmaPaquete = paquete ? JSON.stringify(paquete) : "";
+  // Sólo cuando cambia el cuaderno: antes se convertía a texto en cada pintada
+  // de la página (abrir un menú, escribir una letra).
+  const firmaPaquete = useMemo(() => (paquete ? JSON.stringify(paquete) : ""), [paquete]);
   useEffect(() => {
     if (!enMiCuenta || !userId || !firmaPaquete || esEjemplo) return undefined;
     const id = setTimeout(() => {
@@ -2771,6 +2801,7 @@ function CuadernoEditor({ userId }) {
       exportWorkbook({ ...args, casillas: casillasExcel, casillasPapel: casillas, opciones: opcionesDelPdf(config, partesDisponibles({ conPdc: Boolean(planesExport) })) });
     }
     else {
+      const { crearCuadernoPdf } = await pdfCuaderno();
       const doc = crearCuadernoPdf({
         config: configParaExportar,
         selectedGroups,
@@ -2978,6 +3009,7 @@ function CuadernoEditor({ userId }) {
       conteo,
     };
     try {
+      const { crearCuadernoPdf } = await pdfCuaderno();
       // La portada y el horario, con todos los cursos; después curso por curso.
       crearCuadernoPdf({ ...comunes, selectedGroups, opciones: { hoja: config.hoja, portada: true, horario: true, registro: false, autoevaluacion: false } });
       for (const group of selectedGroups) {
@@ -3009,6 +3041,7 @@ function CuadernoEditor({ userId }) {
     if (!(await asegurarPago())) return;
     setCobrando(true);
     try {
+      const { crearCredencialesPdf } = await pdfCredenciales();
       const doc = await crearCredencialesPdf({ config: configParaExportar, grupos: selectedGroups });
       doc.save(nombreCuaderno("credenciales", { config, grupos: selectedGroups }));
       track("cuaderno_credenciales", { cursos: selectedGroups.length, estudiantes: totalEstudiantes });
@@ -3108,8 +3141,9 @@ function CuadernoEditor({ userId }) {
 
   const listaNee = listaConNee({ grupos: data?.groups ?? [], nee, claveDe: claveEstudiante });
   const totalNee = listaNee.reduce((t, x) => t + x.estudiantes.length, 0);
-  function descargarListaNee() {
+  async function descargarListaNee() {
     try {
+      const { crearListaNeePdf } = await pdfNee();
       const doc = crearListaNeePdf({ config: configParaExportar, grupos: data?.groups ?? [], nee });
       doc.save(nombreCuaderno("estudiantes-con-necesidades", { config, grupos: data?.groups ?? [] }));
       track("nee_lista_descargada", { estudiantes: totalNee });
@@ -3121,7 +3155,7 @@ function CuadernoEditor({ userId }) {
 
   // El informe del trimestre por estudiante (lib/informeNeePdf.js): por defecto
   // el trimestre en curso.
-  function descargarInformesNee(periodoId) {
+  async function descargarInformesNee(periodoId) {
     const periodo = periods.find((p) => p.id === (periodoId || periodoInforme || periodoEnCurso)) ?? periods[0];
     if (!periodo) return;
     try {
@@ -3141,6 +3175,7 @@ function CuadernoEditor({ userId }) {
           }),
         };
       });
+      const { crearInformeNeePdf } = await pdfInformeNee();
       const { doc, hojas } = crearInformeNeePdf({ config: configParaExportar, periodo, cursos, nee, marcas });
       doc.save(nombreCuaderno(`informes-adaptacion-${periodo.id}`, { config, grupos: listaNee.map((x) => x.curso) }));
       track("nee_informe_descargado", { estudiantes: hojas });
@@ -3156,8 +3191,9 @@ function CuadernoEditor({ userId }) {
     }
   }
 
-  function descargarDetallado(group) {
+  async function descargarDetallado(group) {
     try {
+      const { crearRegistroDetalladoPdf } = await pdfRegistroDetallado();
       const doc = crearRegistroDetalladoPdf({
         config: configParaExportar,
         curso: group,
@@ -3531,6 +3567,7 @@ function CuadernoEditor({ userId }) {
     if (!(await asegurarPago())) return;
     setCobrando(true);
     try {
+      const { crearHojaDelDiaPdf } = tipo === "guia" || tipo === "pagina" ? {} : await pdfCuaderno();
       const periodo = periodosCuaderno.find((p) => p.id === mes?.periodoId);
       const doc =
         tipo === "guia"
@@ -3772,9 +3809,10 @@ function CuadernoEditor({ userId }) {
   }
   // El registro de autoevaluación del curso, solo (05-10-2026: «debe ser imprimible»).
   // Un curso o los paralelos de un grado (05-10-2026): un solo PDF.
-  function descargarRegistroAutoevaluacion(cursoOGrupo, periodo) {
+  async function descargarRegistroAutoevaluacion(cursoOGrupo, periodo) {
     const lista = Array.isArray(cursoOGrupo) ? cursoOGrupo : [cursoOGrupo];
     try {
+      const { crearRegistroAutoevaluacionPdf } = await pdfCuaderno();
       const doc = crearRegistroAutoevaluacionPdf({
         config: configParaExportar,
         cursos: lista,
@@ -3789,9 +3827,10 @@ function CuadernoEditor({ userId }) {
       toast(`No se pudo crear el registro: ${traducirError(e)}`, "error");
     }
   }
-  function descargarFichasAutoevaluacion(cursoOGrupo, periodo) {
+  async function descargarFichasAutoevaluacion(cursoOGrupo, periodo) {
     const lista = Array.isArray(cursoOGrupo) ? cursoOGrupo : [cursoOGrupo];
     try {
+      const { crearFichasAutoevaluacionPdf } = await pdfFichasAutoevaluacion();
       const doc = crearFichasAutoevaluacionPdf({ config: configParaExportar, cursos: lista, periodo });
       doc.save(nombreCuaderno(`autoevaluacion-${periodo.id}`, { config, grupos: lista }));
       track("autoevaluacion_fichas", { estudiantes: lista.reduce((t, c) => t + c.students.length, 0), paralelos: lista.length });
