@@ -191,7 +191,8 @@ describe('la carátula del Cuaderno', () => {
     expect(doc.getNumberOfPages()).toBe(1)
     const pdf = doc.output()
     expect(pdf).toContain('/Subtype /Image')
-    expect(pdf).toContain('CUADERNO PEDAG')
+    expect(pdf).toContain('(Cuaderno)')
+    expect(pdf).toContain('Pedag')
   })
 
   it('sin identidad sale igual de ordenada, sin imágenes', () => {
