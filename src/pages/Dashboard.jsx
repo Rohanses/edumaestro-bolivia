@@ -16,6 +16,8 @@ import { AccesoRedondo, Fila, Icono, ListaMovimientos } from '../components/Dise
 import { contarRespuestasSinLeer } from '../lib/sugerenciasQueries.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import HoyEnInicio from '../components/HoyEnInicio.jsx'
+import BuscadorInicio from '../components/BuscadorInicio.jsx'
+import MiCuadernoInicio from '../components/MiCuadernoInicio.jsx'
 import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
 import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
 import { areasDePDC, nombreTrimestre, proximoPDC } from '../lib/misPDC.js'
@@ -217,6 +219,7 @@ export default function Dashboard() {
           />
           <AccesoRedondo
             to="/cuaderno"
+            state={{ herramienta: 'lista' }}
             etiqueta="Pasar lista"
             icono={ICONOS.check}
             tono="bg-success/15 text-success"
@@ -229,6 +232,7 @@ export default function Dashboard() {
           />
           <AccesoRedondo
             to="/cuaderno"
+            state={{ herramienta: 'notas' }}
             etiqueta="Notas"
             icono={ICONOS.lapiz}
             tono="bg-accent/15 text-accent"
@@ -242,6 +246,9 @@ export default function Dashboard() {
         </div>
       </section>
 
+      {/* Todo lo de la app, buscando con sus palabras (lib/accionesInicio.js). */}
+      <BuscadorInicio />
+
       {/* Empujón para completar el perfil (se oculta solo cuando está al 100%) */}
       <ProgresoPerfil compacto />
 
@@ -252,6 +259,8 @@ export default function Dashboard() {
 
       {/* Lo del día primero: al abrir la app, a pasar lista (ver lib/resumenHoy.js). */}
       <HoyEnInicio userId={profile?.id ?? user?.id} />
+
+      <MiCuadernoInicio userId={profile?.id ?? user?.id} />
 
       {!loading && pdcs.length === 0 && aMedias.length === 0 ? (
         <Card className="p-8 text-center">

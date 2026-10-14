@@ -1235,12 +1235,23 @@ function CuadernoEditor({ userId }) {
   const { abrirRecarga } = useRecarga();
   const ilimitado = esIlimitado(profile);
   // Desde Inicio, «Pasar lista» llega con el curso: la lista se abre de una.
-  const desdeInicio = useLocation().state?.pasarLista ?? null;
+  const ubicacion = useLocation();
+  const desdeInicio = ubicacion.state?.pasarLista ?? null;
+  // Desde el buscador y los accesos de Inicio (14-10-2026) se llega directo a
+  // una herramienta: «notas», «ruta», «nee»… Sólo si el cuaderno ya tiene
+  // cursos; si no, se cae en «Preparar», como siempre.
+  const herramientaDesdeInicio = ubicacion.state?.herramienta ?? null;
   const navigate = useNavigate();
+  useEffect(() => {
+    // Se olvida al entrar: al recargar, la herramienta se volvía a abrir sola.
+    if (herramientaDesdeInicio) navigate("/cuaderno", { replace: true, state: null });
+  }, [herramientaDesdeInicio, navigate]);
 
   const storageKey = userId ? STORAGE_PREFIX + userId : null;
   // Lee el guardado del equipo una sola vez para sembrar el estado inicial.
   const guardado = useMemo(() => leerGuardado(storageKey), [storageKey]);
+  const conCursosGuardados = Boolean(guardado?.data && guardado?.selectedGroupIds?.length);
+  const abrirAlEntrar = conCursosGuardados ? herramientaDesdeInicio : null;
   const ueKey = userId ? UE_PREFIX + userId : null;
   const datosUE = useMemo(() => leerGuardado(ueKey), [ueKey]);
 
@@ -1306,7 +1317,7 @@ function CuadernoEditor({ userId }) {
   const [nee, setNee] = useState(guardado?.nee ?? {});
   // Estudiantes ausentes por un tiempo y sus tareas (lib/ausenciasCuaderno.js).
   const [ausencias, setAusencias] = useState(guardado?.ausencias ?? {});
-  const [ausenciasAbierto, setAusenciasAbierto] = useState(null);
+  const [ausenciasAbierto, setAusenciasAbierto] = useState(abrirAlEntrar === "ausencias" ? guardado.selectedGroupIds[0] : null);
   // Trabajos y presentaciones calificados a mano (lib/trabajosCuaderno.js).
   const [trabajos, setTrabajos] = useState(guardado?.trabajos ?? {});
   // Los proyectos de demostración de fin de trimestre (02-10-2026).
@@ -1317,32 +1328,36 @@ function CuadernoEditor({ userId }) {
   const [logrosAbierto, setLogrosAbierto] = useState(false);
   // La Ruta de refuerzo de la Estrategia de Fortalecimiento 2026 (lib/rutaRefuerzo.js).
   const [refuerzo, setRefuerzo] = useState(guardado?.refuerzo ?? {});
-  const [rutaAbierta, setRutaAbierta] = useState(false);
+  const [rutaAbierta, setRutaAbierta] = useState(abrirAlEntrar === "ruta");
   const [autoImprimirAbierto, setAutoImprimirAbierto] = useState(false);
   // Qué documentos se descargaron y con qué versión de cada PDC (02-10-2026):
   // si el PDC cambia después, el documento aparece «por actualizar».
   const [descargas, setDescargas] = useState(guardado?.descargas ?? {});
   const [trabajosAbierto, setTrabajosAbierto] = useState(false);
-  const [notasAbierto, setNotasAbierto] = useState(false);
+  const [notasAbierto, setNotasAbierto] = useState(abrirAlEntrar === "notas");
   // Dos zonas (revisión del recorrido, 30-09-2026): lo de cada día y lo que se
   // prepara una vez o se descarga al cerrar. Con la lista lista, se abre en el día.
-  const [zona, setZona] = useState(guardado?.data && guardado?.selectedGroupIds?.length ? "dia" : "preparar");
-  const [neeAbierto, setNeeAbierto] = useState(null);
+  const [zona, setZona] = useState(conCursosGuardados && abrirAlEntrar !== "descargar" ? "dia" : "preparar");
+  const [neeAbierto, setNeeAbierto] = useState(abrirAlEntrar === "nee" ? (guardado.data.groups?.[0]?.id ?? "") : null);
   const [importarNeeAbierto, setImportarNeeAbierto] = useState(false);
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
-  const [listaAbierta, setListaAbierta] = useState(Boolean(desdeInicio));
+  const [listaAbierta, setListaAbierta] = useState(Boolean(desdeInicio) || abrirAlEntrar === "lista" || abrirAlEntrar === "evaluar");
   // El curso cuya lista se está corrigiendo (ver components/EditorLista.jsx).
   const [editandoLista, setEditandoLista] = useState(null);
   // Desde «Hoy» la pantalla de pasar lista abre en ese curso, esa fecha y esa
   // pestaña (lista o evaluar); desde el paso 2, en la clase que sugiere el horario.
   const [listaDesde, setListaDesde] = useState(
-    desdeInicio ? { cursoId: desdeInicio, fecha: aISO(new Date()), vista: "asistencia" } : null,
+    desdeInicio
+      ? { cursoId: desdeInicio, fecha: aISO(new Date()), vista: "asistencia" }
+      : abrirAlEntrar === "lista" || abrirAlEntrar === "evaluar"
+        ? { vista: abrirAlEntrar === "evaluar" ? "evaluar" : "asistencia" }
+        : null,
   );
   // Qué paso está abierto. `null` = todavía no lo eligió y manda el primero
   // que esté sin terminar: al volver, el maestro cae donde se quedó.
-  const [pasoAbierto, setPasoAbierto] = useState(null);
+  const [pasoAbierto, setPasoAbierto] = useState(abrirAlEntrar === "descargar" ? 4 : null);
   // Guardar el cuaderno en la cuenta (apagado por defecto: son datos de menores).
   const syncKey = userId ? SYNC_PREFIX + userId : null;
   const tsKey = userId ? SYNC_TS_PREFIX + userId : null;
