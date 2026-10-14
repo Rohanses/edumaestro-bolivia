@@ -16,6 +16,7 @@ export default function BotonGoogle({
   antes,
   onError,
   disabled = false,
+  destino,
 }) {
   const { signInWithGoogle } = useAuth()
   const [cargando, setCargando] = useState(false)
@@ -24,7 +25,7 @@ export default function BotonGoogle({
     setCargando(true)
     try {
       antes?.()
-      await signInWithGoogle()
+      await signInWithGoogle(destino)
       // El navegador redirige a Google; no hay nada más que hacer aquí.
     } catch (err) {
       setCargando(false)
