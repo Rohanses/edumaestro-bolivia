@@ -225,7 +225,7 @@ export const tituloSecuencia = (indId) => SECUENCIAS[indId]?.titulo ?? ''
 
 // Diez minutos en casa, según el área y el grupo (borrador del equipo, no del
 // Ministerio): la estrategia pide «alianza con la familia» sin decir cómo.
-const EN_CASA = {
+export const EN_CASA = {
   mat: {
     N: 'Practiquen juntos 10 minutos con objetos de la casa (granos, tapitas o monedas): contar, juntar y separar.',
     P: 'Resuelvan juntos 3 problemas de la vida diaria (compras, recetas) dibujando cómo lo pensaron.',
