@@ -40,13 +40,18 @@ const TEXTO = { N: 'text-danger', P: 'text-accent', L: 'text-success' }
 const BARRA = { N: 'bg-danger', P: 'bg-accent', L: 'bg-success' }
 const CORTO = { N: 'NL', P: 'EP', L: 'L' }
 
+// Los cinco pasos caben a lo ancho de un celular: antes eran pestañas con
+// desplazamiento lateral y «Familia» quedaba fuera de la pantalla, sin pista de
+// que existía.
 const VISTAS = [
-  { id: 'identificar', etiqueta: '1 · Identificar' },
-  { id: 'estaciones', etiqueta: '2 · Estaciones' },
-  { id: 'verificar', etiqueta: '3 · Verificar' },
-  { id: 'resumen', etiqueta: 'Resumen' },
-  { id: 'familia', etiqueta: 'Familia' },
+  { id: 'identificar', icono: '🔍', etiqueta: 'Identificar' },
+  { id: 'estaciones', icono: '👥', etiqueta: 'Estaciones' },
+  { id: 'verificar', icono: '✅', etiqueta: 'Verificar' },
+  { id: 'resumen', icono: '📊', etiqueta: 'Resumen' },
+  { id: 'familia', icono: '🏡', etiqueta: 'Familia' },
 ]
+// En el botón del área: «Comunicación y Lenguajes» partía el botón en dos líneas.
+const AREA_CORTA = { mat: 'Matemática', cyl: 'Lenguaje', ini: 'Inicial' }
 
 /**
  * La Ruta de refuerzo (ver lib/rutaRefuerzo.js): la estrategia del Ministerio
@@ -144,16 +149,15 @@ export default function RutaRefuerzo({
   return (
     <Modal open={abierto} onClose={onCerrar} title="🧭 Ruta de refuerzo" size="xl">
       <p className="text-xs text-slate-500">
-        La estrategia del Ministerio para los que no lograron el aprendizaje esperado: identificar,
-        trabajar por estaciones y verificar al cierre. No suma a la nota.
+        Identifica, trabaja por estaciones y verifica al cierre. No suma a la nota.
       </p>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <select
           aria-label="Curso"
           value={curso.id}
           onChange={(e) => cambiarCurso(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-semibold"
+          className="min-w-0 rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-semibold"
         >
           {conRuta.map((c) => (
             <option key={c.id} value={c.id}>
@@ -162,7 +166,7 @@ export default function RutaRefuerzo({
           ))}
         </select>
         {areas.length > 1 ? (
-          <div className="flex rounded-lg border border-slate-300 p-0.5" role="group" aria-label="Área">
+          <div className="order-last col-span-2 flex rounded-lg border border-slate-300 p-0.5 sm:order-none" role="group" aria-label="Área">
             {areas.map((a) => (
               <button
                 key={a}
@@ -172,9 +176,10 @@ export default function RutaRefuerzo({
                   setAreaElegida(a)
                   setIndElegido('')
                 }}
-                className={`rounded-md px-3 py-1.5 text-sm font-semibold ${a === areaClave ? 'bg-primary text-white' : 'text-slate-600'}`}
+                title={AREAS_REFUERZO[a].nombre}
+                className={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold ${a === areaClave ? 'bg-primary text-white' : 'text-slate-600'}`}
               >
-                {AREAS_REFUERZO[a].nombre}
+                {AREA_CORTA[a] ?? AREAS_REFUERZO[a].nombre}
               </button>
             ))}
           </div>
@@ -183,7 +188,7 @@ export default function RutaRefuerzo({
           aria-label="Trimestre"
           value={periodo.id}
           onChange={(e) => setPeriodoId(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm"
+          className="min-w-0 rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm"
         >
           {periodos.map((p) => (
             <option key={p.id} value={p.id}>
@@ -193,19 +198,26 @@ export default function RutaRefuerzo({
         </select>
       </div>
 
-      <div className="mt-3 flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1" role="tablist">
-        {VISTAS.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            role="tab"
-            aria-selected={vista === v.id}
-            onClick={() => setVista(v.id)}
-            className={`shrink-0 rounded-lg px-3 py-2 text-sm font-semibold ${vista === v.id ? 'bg-card text-primary shadow-sm' : 'text-slate-600'}`}
-          >
-            {v.etiqueta}
-          </button>
-        ))}
+      {/* Pegada arriba al desplazarse: en una lista de 35 estudiantes el maestro
+          no tiene que volver al principio para cambiar de paso. */}
+      <div className="sticky top-0 z-10 -mx-1 mt-3 bg-[var(--glass-bg)] px-1 pb-1 pt-0.5">
+        <div className="grid grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1" role="tablist">
+          {VISTAS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              role="tab"
+              aria-selected={vista === v.id}
+              onClick={() => setVista(v.id)}
+              className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg px-0 py-1.5 text-[10.5px] font-semibold leading-tight tracking-tight sm:flex-row sm:tracking-normal sm:justify-center sm:gap-1.5 sm:text-sm ${vista === v.id ? 'bg-card text-primary shadow-sm' : 'text-slate-600'}`}
+            >
+              <span aria-hidden="true" className="text-base leading-none sm:text-sm">
+                {v.icono}
+              </span>
+              <span className="max-w-full truncate">{v.etiqueta}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {vista !== 'resumen' ? (
@@ -673,16 +685,21 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
   const porDefecto = estudiantes.find((s) => nivelDeEst(s) === niveles[0]) ?? estudiantes[0]
   const est = estudiantes.find((s) => claveEstudiante(s, curso) === elegido) ?? porDefecto
   if (!est) return null
-  const nivel = nivelDeEst(est) || niveles[0]
-  const codigoEst = esp.codigoDe(est)
-  const texto =
-    mensajeFamilia({
-      nombre: est.name,
-      areaClave,
-      indicador,
-      nivel,
-      maestro: maestro ? `Prof. ${maestro}` : '',
-    }) + (codigoEst ? `\n\n${lineaDelCodigo(codigoEst, window.location.origin)}` : '')
+  // El mensaje de cada familia, con su código si ya lo tiene: el mismo que
+  // sale por WhatsApp desde la lista y desde la vista previa.
+  const mensajeDe = (s) => {
+    const codigo = esp.codigoDe(s)
+    return (
+      mensajeFamilia({
+        nombre: s.name,
+        areaClave,
+        indicador,
+        nivel: nivelDeEst(s) || niveles[0],
+        maestro: maestro ? `Prof. ${maestro}` : '',
+      }) + (codigo ? `\n\n${lineaDelCodigo(codigo, window.location.origin)}` : '')
+    )
+  }
+  const texto = mensajeDe(est)
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(texto)
@@ -691,63 +708,75 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
       onCopiado('No se pudo copiar: mantén presionado el texto para copiarlo.')
     }
   }
+  // Con el Espacio familia activo, lo primero es la lista con los códigos y un
+  // botón de WhatsApp por estudiante. La vista previa del mensaje queda
+  // plegada: en el celular empujaba los códigos fuera de la pantalla.
+  const conCodigos = esp.estado === 'ok'
   return (
     <>
-    <div className="mt-3 grid gap-4 md:grid-cols-2">
-      <div className="space-y-2">
-        <label className="block text-xs font-semibold text-slate-600">
-          Estudiante
-          <select
-            value={claveEstudiante(est, curso)}
-            onChange={(e) => {
-              onElegir(e.target.value)
-              onCopiado('')
-            }}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-normal"
-          >
-            {estudiantes.map((s) => {
-              const n = nivelDeEst(s)
-              return (
-                <option key={claveEstudiante(s, curso)} value={claveEstudiante(s, curso)}>
-                  {s.name}
-                  {n ? ` · ${nivelDe(areaClave, n).etiqueta}` : ''}
-                </option>
-              )
-            })}
-          </select>
-        </label>
-        <p className="text-xs text-slate-500">
-          Sin notas ni comparaciones con otros: qué está practicando y 10 minutos para la casa. A los que ya lo
-          lograron les llega un reto, no un aviso.
-        </p>
-      </div>
-      <div className="space-y-2 rounded-2xl bg-success/10 p-3">
-        <p className="whitespace-pre-wrap rounded-xl bg-card p-3 text-sm leading-relaxed text-slate-800">{texto}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={copiar} className="rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white">
-            Copiar mensaje
-          </button>
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(texto)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-lg border border-success/50 px-3 py-2 text-sm font-semibold text-success"
-          >
-            Abrir WhatsApp
-          </a>
-          <button
-            type="button"
-            disabled={descargando}
-            onClick={onDescargar}
-            className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50"
-          >
-            {descargando ? 'Preparando…' : 'Tiras para imprimir (todo el curso)'}
-          </button>
+      <EspacioFamilia esp={esp} curso={curso} indicador={indicador} nivelDeEst={nivelDeEst} mensajeDe={mensajeDe} />
+      <details open={!conCodigos || undefined} className="group mt-4 rounded-2xl border border-border">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-slate-800">
+          <span>💬 {conCodigos ? 'Ver el mensaje o imprimir tiras' : 'Mensaje para la familia'}</span>
+          <span aria-hidden="true" className="text-slate-400 transition-transform group-open:rotate-180">
+            ▾
+          </span>
+        </summary>
+        <div className="grid gap-4 px-4 pb-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-slate-600">
+              Estudiante
+              <select
+                value={claveEstudiante(est, curso)}
+                onChange={(e) => {
+                  onElegir(e.target.value)
+                  onCopiado('')
+                }}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-normal"
+              >
+                {estudiantes.map((s) => {
+                  const n = nivelDeEst(s)
+                  return (
+                    <option key={claveEstudiante(s, curso)} value={claveEstudiante(s, curso)}>
+                      {s.name}
+                      {n ? ` · ${nivelDe(areaClave, n).etiqueta}` : ''}
+                    </option>
+                  )
+                })}
+              </select>
+            </label>
+            <p className="text-xs text-slate-500">
+              Sin notas ni comparaciones con otros: qué está practicando y 10 minutos para la casa. A los que ya lo
+              lograron les llega un reto, no un aviso.
+            </p>
+          </div>
+          <div className="space-y-2 rounded-2xl bg-success/10 p-3">
+            <p className="whitespace-pre-wrap rounded-xl bg-card p-3 text-sm leading-relaxed text-slate-800">{texto}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={copiar} className="rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white">
+                Copiar mensaje
+              </button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(texto)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-success/50 px-3 py-2 text-sm font-semibold text-success"
+              >
+                Abrir WhatsApp
+              </a>
+              <button
+                type="button"
+                disabled={descargando}
+                onClick={onDescargar}
+                className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50"
+              >
+                {descargando ? 'Preparando…' : 'Tiras para imprimir (todo el curso)'}
+              </button>
+            </div>
+            {copiado ? <p className="text-xs text-slate-600">{copiado}</p> : null}
+          </div>
         </div>
-        {copiado ? <p className="text-xs text-slate-600">{copiado}</p> : null}
-      </div>
-    </div>
-    <EspacioFamilia esp={esp} curso={curso} indicador={indicador} areaClave={areaClave} nivelDeEst={nivelDeEst} />
+      </details>
     </>
   )
 }
@@ -818,10 +847,12 @@ function useEspacioFamilia({ curso, areaClave, indicador, nivelDeEst, maestro })
   return { datos, estado, guardando, error, crear, filaDe, codigoDe: (s) => filaDe(s)?.codigo ?? '' }
 }
 
-function EspacioFamilia({ esp, curso, indicador, nivelDeEst }) {
+function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
   const { datos, estado, guardando, error, crear, filaDe } = esp
-  if (estado === 'cargando') return null
-  const caja = 'mt-4 rounded-2xl border border-border p-4'
+  const caja = 'mt-3 rounded-2xl border border-primary/25 bg-primary/5 p-4'
+  if (estado === 'cargando') {
+    return <div className={`${caja} h-28 animate-pulse`} aria-label="Cargando el Espacio familia" />
+  }
   if (estado !== 'ok') {
     return (
       <div className={caja}>
@@ -845,68 +876,94 @@ function EspacioFamilia({ esp, curso, indicador, nivelDeEst }) {
       return !f || f.ind_id !== indicador.id || (f.nivel ?? '') !== (nivelDeEst(s) || '')
     })
   const vinculadas = new Set(datos.vinculos.map((v) => v.codigo)).size
+  const boton = (texto) => (
+    <button
+      type="button"
+      disabled={guardando}
+      onClick={crear}
+      className="mt-3 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm disabled:opacity-50"
+    >
+      {guardando ? 'Guardando…' : texto}
+    </button>
+  )
+
+  if (!hay) {
+    return (
+      <div className={caja}>
+        <p className="text-base font-bold text-slate-800">🏡 Espacio familia</p>
+        <p className="mt-1 text-sm text-slate-600">Las familias practican en casa 10 minutos y te cuentan cómo les fue.</p>
+        <ol className="mt-3 space-y-1.5 text-sm text-slate-700">
+          <li>
+            <strong>1.</strong> Crea un código para cada estudiante.
+          </li>
+          <li>
+            <strong>2.</strong> Mándalo a su familia por WhatsApp.
+          </li>
+          <li>
+            <strong>3.</strong> La familia entra a pdcfaster.com/familia y aquí ves cómo les va.
+          </li>
+        </ol>
+        {boton('Crear códigos del curso')}
+        {error ? <p className="mt-2 text-xs text-danger">{error}</p> : null}
+      </div>
+    )
+  }
+
   return (
     <div className={caja}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-sm font-bold text-slate-800">🏡 Espacio familia</p>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Cada familia entra a pdcfaster.com/familia con el código de su hijo y recibe una actividad corta para la casa.
-            {hay ? ` ${vinculadas} de ${datos.codigos.length} familias vinculadas.` : ''}
-          </p>
-        </div>
-        <button
-          type="button"
-          disabled={guardando}
-          onClick={crear}
-          className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-        >
-          {guardando ? 'Guardando…' : hay ? 'Actualizar para las familias' : 'Crear códigos del curso'}
-        </button>
-      </div>
-      {desactualizado ? (
-        <p className="mt-2 rounded-lg bg-accent/10 px-3 py-2 text-xs text-slate-700">
-          Las familias todavía ven lo de antes. Toca «Actualizar» para mandarles este indicador y las marcas de hoy.
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-base font-bold text-slate-800">🏡 Espacio familia</p>
+        <p className="shrink-0 text-xs font-semibold text-slate-600">
+          {vinculadas} de {datos.codigos.length} vinculadas
         </p>
+      </div>
+      <p className="mt-0.5 text-xs text-slate-500">Toca WhatsApp para mandarle a cada familia su código.</p>
+      {desactualizado ? (
+        <div className="mt-2 rounded-lg bg-accent/10 px-3 py-2 text-xs text-slate-700">
+          Las familias todavía ven lo de antes (otro indicador, marcas nuevas o estudiantes nuevos).
+          {boton('Actualizar para las familias')}
+        </div>
       ) : null}
       {error ? <p className="mt-2 text-xs text-danger">{error}</p> : null}
-      {hay ? (
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead>
-              <tr className="text-[11px] uppercase tracking-wider text-slate-400">
-                <th className="py-1.5 pr-2 font-semibold">Estudiante</th>
-                <th className="py-1.5 pr-2 font-semibold">Código</th>
-                <th className="py-1.5 pr-2 font-semibold">Familia</th>
-                <th className="py-1.5 pr-2 font-semibold">Últimas veces</th>
-                <th className="py-1.5 font-semibold">Nota</th>
-              </tr>
-            </thead>
-            <tbody>
-              {estudiantes.map((s) => {
-                const fila = filaDe(s)
-                if (!fila) return null
-                const r = resumenFamilia({ codigo: fila.codigo, vinculos: datos.vinculos, registros: datos.registros })
-                return (
-                  <tr key={fila.codigo} className="border-t border-border">
-                    <td className="py-2 pr-2 font-semibold text-slate-800">{s.name}</td>
-                    <td className="py-2 pr-2 font-mono text-xs font-bold tracking-wider">{formatoCodigo(fila.codigo)}</td>
-                    <td className="py-2 pr-2">
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${r.vinculada ? 'bg-success/15 text-success' : 'bg-slate-100 text-slate-500'}`}>
-                        {r.vinculada ? 'Vinculada' : 'Sin vincular'}
-                      </span>
-                    </td>
-                    <td className="py-2 pr-2" title={r.ultimos.map((u) => RESULTADOS[u.resultado]?.texto).join(', ')}>
-                      {r.ultimos.length ? r.ultimos.map((u) => RESULTADOS[u.resultado]?.icono).join(' ') : <span className="text-slate-300">—</span>}
-                    </td>
-                    <td className="py-2 text-xs italic text-slate-600">{r.nota ? `«${r.nota}»` : ''}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : null}
+      {/* Tarjetas y no tabla: la tabla de 5 columnas obligaba a desplazarse de
+          lado en el celular. */}
+      <ul className="mt-3 divide-y divide-border rounded-xl border border-border bg-card">
+        {estudiantes.map((s) => {
+          const fila = filaDe(s)
+          if (!fila) return null
+          const r = resumenFamilia({ codigo: fila.codigo, vinculos: datos.vinculos, registros: datos.registros })
+          return (
+            <li key={fila.codigo} className="flex items-center gap-3 px-3 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 break-words text-sm font-semibold leading-tight text-slate-800">{s.name}</p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                  <span className="font-mono font-bold tracking-wider text-slate-700">{formatoCodigo(fila.codigo)}</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${r.vinculada ? 'bg-success/15 text-success' : 'bg-slate-100 text-slate-500'}`}
+                  >
+                    {r.vinculada ? 'Vinculada' : 'Sin vincular'}
+                  </span>
+                  {r.ultimos.length ? (
+                    <span title={r.ultimos.map((u) => RESULTADOS[u.resultado]?.texto).join(', ')}>
+                      {r.ultimos.map((u) => RESULTADOS[u.resultado]?.icono).join(' ')}
+                    </span>
+                  ) : null}
+                </div>
+                {r.nota ? <p className="mt-0.5 truncate text-xs italic text-slate-600">«{r.nota}»</p> : null}
+              </div>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(mensajeDe(s))}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Mandar el código a la familia de ${s.name} por WhatsApp`}
+                className="shrink-0 rounded-lg bg-success px-3 py-2 text-xs font-bold text-white"
+              >
+                WhatsApp
+              </a>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }
