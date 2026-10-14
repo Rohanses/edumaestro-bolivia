@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { obtenerIdentidad } from "../lib/identidadInstitucional.js";
 import { siEsVersionVieja } from "../lib/recargaPorVersion.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { usePDC } from "../hooks/usePDC.js";
@@ -2817,7 +2818,10 @@ function CuadernoEditor({ userId }) {
     }
     else {
       const { crearCuadernoPdf } = await pdfCuaderno();
+      // Los escudos del Perfil van en la carátula; sin ellos sale igual, sin escudos.
+      const identidad = await obtenerIdentidad();
       const doc = crearCuadernoPdf({
+        identidad,
         config: configParaExportar,
         selectedGroups,
         calendarMap,
