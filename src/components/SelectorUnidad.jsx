@@ -18,6 +18,9 @@ export default function SelectorUnidad({
 }) {
   const [modo, setModo] = useState(null) // null | 'agregar' | 'renombrar'
   const [texto, setTexto] = useState('')
+  // En el celular, las acciones van plegadas: eran dos líneas de botones antes
+  // de llegar a lo de hoy, para algo que se toca una vez al año.
+  const [opciones, setOpciones] = useState(false)
 
   const abrir = (m) => {
     setModo(m)
@@ -37,7 +40,10 @@ export default function SelectorUnidad({
       aria-label="Unidad educativa del cuaderno"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-slate-600">Unidad educativa:</span>
+        <span className="text-sm text-slate-600">
+          <span aria-hidden="true">🏫</span>
+          <span className="hidden sm:inline"> Unidad educativa:</span>
+        </span>
         {otras.length ? (
           <select
             aria-label="Cambiar de unidad educativa"
@@ -55,30 +61,42 @@ export default function SelectorUnidad({
         ) : (
           <strong className="text-sm text-slate-800">{nombre}</strong>
         )}
-        <button
-          type="button"
-          onClick={() => abrir('renombrar')}
-          className="py-2 text-xs font-medium text-slate-500 underline hover:text-primary"
-        >
-          Cambiar nombre
-        </button>
         <span className="flex-1" />
         <button
           type="button"
-          onClick={() => abrir('agregar')}
-          className="rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+          aria-expanded={opciones}
+          onClick={() => setOpciones((v) => !v)}
+          className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-slate-500 sm:hidden"
         >
-          + Otra unidad educativa
+          {opciones ? 'Cerrar' : 'Cambiar'}
         </button>
-        {otras.length ? (
+        <div
+          className={`${opciones ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 sm:flex sm:w-auto`}
+        >
           <button
             type="button"
-            onClick={onQuitar}
-            className="rounded-lg border border-border px-3 py-1.5 text-xs text-slate-500 hover:border-danger hover:text-danger"
+            onClick={() => abrir('renombrar')}
+            className="py-2 text-xs font-medium text-slate-500 underline hover:text-primary"
           >
-            Quitar esta
+            Cambiar nombre
           </button>
-        ) : null}
+          <button
+            type="button"
+            onClick={() => abrir('agregar')}
+            className="rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+          >
+            + Otra unidad educativa
+          </button>
+          {otras.length ? (
+            <button
+              type="button"
+              onClick={onQuitar}
+              className="rounded-lg border border-border px-3 py-1.5 text-xs text-slate-500 hover:border-danger hover:text-danger"
+            >
+              Quitar esta
+            </button>
+          ) : null}
+        </div>
       </div>
 
       {!otras.length && !modo ? (

@@ -76,6 +76,7 @@ export default function RegistroEnPapel({
   casillas = {},
   onCasillas,
   vistaInicial = 'asistencia',
+  onPreparar,
 }) {
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
   const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
@@ -275,10 +276,21 @@ export default function RegistroEnPapel({
           }
         />
       ) : !periodo || (vista === 'asistencia' && !fechas.length) ? (
-        <p className="mt-6 text-center text-sm text-slate-500">
-          Este trimestre todavía no tiene clases pasadas con los días que elegiste para{' '}
-          {curso.label}.
-        </p>
+        <div className="mt-6 space-y-3 text-center text-sm text-slate-500">
+          <p>
+            Este trimestre todavía no tiene clases pasadas con los días que elegiste para{' '}
+            {curso.label}.
+          </p>
+          {onPreparar ? (
+            <button
+              type="button"
+              onClick={() => onPreparar(2)}
+              className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+            >
+              Revisar mis días de clase
+            </button>
+          ) : null}
+        </div>
       ) : (
         <>
           {!verPlanilla ? (
