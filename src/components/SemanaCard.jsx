@@ -3,6 +3,7 @@ import CeldaSelector from './CeldaSelector.jsx'
 import EnfoqueBadge from './EnfoqueBadge.jsx'
 import Badge from './ui/Badge.jsx'
 import { paginasDelCuaderno } from '../lib/cuadernoActividades.js'
+import { MAX_CAPACIDADES_SEMANA } from '../lib/capacidades.js'
 
 /**
  * Card de UNA semana del PDC en el editor visual.
@@ -26,6 +27,12 @@ export default function SemanaCard({
   fortalecimiento, // actividad de la Estrategia de Fortalecimiento 2026 para el tema, o null
   incluirFortalecimiento,
   onIncluirFortalecimiento,
+  capacidades, // las 7 capacidades del Art. 51 adaptadas al tema (lib/capacidades.js), o null
+  capacidadesElegidas = [], // ids elegidos para esta semana
+  onCambiarCapacidades,
+  criterioCapacidad, // id de la capacidad que es criterio del área DESDE esta semana, o null
+  criterioEnOtraSemana, // número de la semana que ya tiene el criterio, o null
+  onUsarComoCriterio,
 }) {
   const { contenido, secuencia } = semana ?? {}
   const tieneContenido = !!contenido
@@ -133,6 +140,86 @@ export default function SemanaCard({
                 />
                 Incluir el trabajo por estaciones en la Práctica del PDC
               </label>
+            </div>
+          )}
+
+          {/* Las capacidades del Art. 51 de la RM 0001/2026: una o dos por semana.
+              Las demás se apagan al llegar a dos para que la Práctica no se llene. */}
+          {tieneContenido && capacidades && (
+            <div className="rounded-xl border border-primary/30 bg-card px-3 py-2">
+              <p className="text-xs font-medium text-slate-700">
+                💪 Capacidades de esta semana{' '}
+                <span className="font-normal text-slate-500">
+                  (elige hasta {MAX_CAPACIDADES_SEMANA} · RM 0001/2026, Art. 51)
+                </span>
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {capacidades.map((c) => {
+                  const elegida = capacidadesElegidas.includes(c.id)
+                  const lleno = !elegida && capacidadesElegidas.length >= MAX_CAPACIDADES_SEMANA
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-pressed={elegida}
+                      disabled={lleno}
+                      onClick={() =>
+                        onCambiarCapacidades?.(
+                          elegida
+                            ? capacidadesElegidas.filter((id) => id !== c.id)
+                            : [...capacidadesElegidas, c.id],
+                        )
+                      }
+                      className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${elegida ? 'border-primary bg-primary text-white' : 'border-border bg-card text-slate-700'} ${lleno ? 'opacity-40' : ''}`}
+                    >
+                      {c.emoji} {c.nombre}
+                    </button>
+                  )
+                })}
+              </div>
+              {capacidades
+                .filter((c) => capacidadesElegidas.includes(c.id))
+                .map((c) => {
+                  const esCriterio = criterioCapacidad === c.id
+                  return (
+                    <div key={c.id} className="mt-2 rounded-lg bg-primary/5 px-2.5 py-2">
+                      <p className="text-xs text-slate-700">
+                        <span className="font-medium">
+                          {c.emoji} {c.nombre}
+                        </span>
+                        : {c.actividad}
+                      </p>
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        Se suma a la Práctica del PDC.
+                      </p>
+                      {esCriterio ? (
+                        <p className="mt-1.5 text-xs text-success">
+                          ✓ Es criterio de {c.criterio.dimension === 'SABER' ? 'Saber' : 'Hacer'}{' '}
+                          del área: «{c.criterio.texto}»{' '}
+                          <button
+                            type="button"
+                            onClick={() => onUsarComoCriterio?.(null)}
+                            className="ml-1 underline text-slate-500"
+                          >
+                            Quitar
+                          </button>
+                        </p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onUsarComoCriterio?.(c.id)}
+                          className="mt-1.5 rounded-lg border border-primary/40 px-2 py-1 text-xs text-primary"
+                        >
+                          Usar como criterio de{' '}
+                          {c.criterio.dimension === 'SABER' ? 'Saber' : 'Hacer'}
+                          {criterioEnOtraSemana
+                            ? ` (reemplaza el de la semana ${criterioEnOtraSemana})`
+                            : ''}
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
             </div>
           )}
 
