@@ -1,7 +1,6 @@
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
 import { EN_CASA } from './rutaRefuerzo.js'
 import { ACTIVIDADES_CASA } from './familiaDatos.js'
-import { casaDeCapacidad } from './capacidades.js'
 
 /**
  * Espacio familia · Fase 1 (pedido del usuario, 14-10-2026): la «alianza con
@@ -84,11 +83,6 @@ const AYUDA_GENERAL = {
     'Si se equivoca, señale la palabra y deje que lo intente otra vez.',
     'Pregúntele qué entendió y escuche hasta el final.',
   ],
-  cap: [
-    'Hagan la actividad juntos, sin apuro: 10 minutos bien hechos valen más que una hora.',
-    'Pregúntele cómo lo pensó y escuche hasta el final.',
-    'Celebre el esfuerzo, no sólo el resultado.',
-  ],
   ini: [
     'Muestre primero y deje que copie: aprende mirando.',
     'Acompañe de cerca al principio y suelte poco a poco.',
@@ -108,18 +102,13 @@ export function actividadDeCasa({ areaClave, indId, nivel, indicador = '' }) {
   const n = niveles.includes(nivel) ? nivel : niveles[0]
   const escrita = ACTIVIDADES_CASA[indId]?.[n]
   if (escrita) return { ...escrita, completa: true, nivel: n }
-  const casa = EN_CASA[areaClave]?.[n] ?? casaDeCapacidad(indId, n)
+  const casa = EN_CASA[areaClave]?.[n] ?? ''
   return {
     completa: false,
     nivel: n,
     titulo: '10 minutos en casa',
     minutos: 10,
-    materiales:
-      areaClave === 'cyl'
-        ? ['Un cuento o texto corto de la casa']
-        : areaClave === 'cap'
-          ? ['Papel, lápiz y cosas de la casa']
-          : ['Cosas de la casa: granos, tapitas, papel y lápiz'],
+    materiales: areaClave === 'cyl' ? ['Un cuento o texto corto de la casa'] : ['Cosas de la casa: granos, tapitas, papel y lápiz'],
     preparar: indicador ? `Lo que su maestro está trabajando: «${String(indicador).replace(/\.$/, '')}».` : '',
     decir: 'Vamos a practicar juntos un ratito, como un juego.',
     explicar: casa ? [casa] : [],

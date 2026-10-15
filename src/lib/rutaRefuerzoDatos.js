@@ -1,9 +1,11 @@
-import { CAPACIDADES, RUTA_CAPACIDADES, indDeCapacidad } from './capacidades.js'
 /**
  * Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes (Ministerio
  * de Educación, 2026). Transcrito de los anexos que el usuario compartió el
  * 14-10-2026 (copia en la carpeta del proyecto, `_material-fuente/secuencias-2026/`):
  *
+ * - Anexo 1 · aprendizajes fundamentales por grado: los CONTENIDOS que no
+ *   pueden dejar de lograrse y que son la base del año siguiente. Esto es lo que
+ *   se fortalece; los indicadores del Anexo 2 sólo sirven para verificarlo.
  * - Anexo 2 · indicadores de logro por grado, con casillas No logrado / En
  *   proceso / Logrado. Matemática: 3 por dominio = 9 por grado. Comunicación y
  *   Lenguajes: 1 por habilidad = 6 por grado. Inicial: 3 por dimensión.
@@ -546,6 +548,162 @@ export const SECUENCIAS = {
 // estrategia dice de cada estación («apoyo intensivo y personalizado»,
 // «consolidación», «profundización y ampliación»), bajado al aula con el mismo
 // orden que siguen las tres secuencias (concreto → gráfico → explicar).
+// Anexo 1 · Matemática. [grado]: [números, geometría, estadística]. Copiado
+// tal cual del cuadro del Ministerio (sin el guion inicial de cada línea).
+const FUND_MAT = {
+  1: [
+    [
+      'Lectura y escritura de números naturales mediante el sistema de numeración decimal.',
+      'Resolución de adiciones y sustracciones con números naturales.',
+    ],
+    [
+      'Reconocimiento de figuras geométricas básicas presentes en su entorno.',
+      'Comparación y ordenación de magnitudes de longitud y masa.',
+    ],
+    [
+      'Seriación y secuencias simples con objetos, figuras y números.',
+      'Lectura de datos sencillos en pictogramas y representaciones gráficas.',
+    ],
+  ],
+  2: [
+    [
+      'Resolución de problemas de adición y sustracción con números naturales.',
+      'Comprensión básica de la multiplicación y la división.',
+    ],
+    [
+      'Descripción de figuras y cuerpos geométricos identificando sus elementos principales.',
+      'Medición y comparación de magnitudes (metro, centímetro y milímetro).',
+    ],
+    [
+      'Descripción de secuencias numéricas y gráficas.',
+      'Lectura de información presentada en tablas, pictogramas y gráficos sencillos.',
+    ],
+  ],
+  3: [
+    [
+      'Multiplicación y división exacta de números naturales.',
+      'Adición y sustracción de fracciones homogéneas en la resolución de problemas.',
+    ],
+    [
+      'Representación de propiedades y elementos de figuras y cuerpos geométricos.',
+      'Estimación y comparación de medidas de longitud.',
+    ],
+    [
+      'Representación de secuencias numéricas y gráficas.',
+      'Interpretación de la información en gráficos.',
+    ],
+  ],
+  4: [
+    [
+      'Multiplicación y división exacta de números naturales.',
+      'Multiplicación de fracciones con igual y diferente denominador.',
+    ],
+    [
+      'Clasificación y descripción de figuras y cuerpos geométricos.',
+      'Estimación y medición de magnitudes.',
+    ],
+    [
+      'Secuencias numéricas mediante reglas sencillas de formación.',
+      'Lectura de información en tablas y gráficos.',
+    ],
+  ],
+  5: [
+    [
+      'Resolución de operaciones combinadas con números naturales.',
+      'Adición y sustracción de fracciones heterogéneas.',
+    ],
+    [
+      'Interpretación de ángulos, paralelismo y perpendicularidad en la resolución de problemas geométricos.',
+      'Conversión de unidades de medida.',
+    ],
+    [
+      'Identificación de patrones y secuencias numéricas.',
+      'Interpretación de información en tablas y gráficos de barras.',
+    ],
+  ],
+  6: [
+    [
+      'Resolución de problemas con números naturales, decimales y fracciones.',
+      'Resolución de operaciones con números enteros.',
+    ],
+    [
+      'Resolución de problemas de cálculo de áreas y perímetros de figuras geométricas.',
+      'Conversión de unidades de medida.',
+    ],
+    [
+      'Aplicación de reglas de patrones y secuencias numéricas.',
+      'Lectura e interpretación de gráficos de barras y circulares.',
+    ],
+  ],
+}
+
+// Anexo 1 · Comunicación y Lenguajes. [grado]: uno por habilidad, en el orden
+// de HAB_CYL.
+const FUND_CYL = {
+  1: [
+    'Comprensión de mensajes orales sencillos (instrucciones cortas).',
+    'Expresión oral con claridad en situaciones cotidianas.',
+    'Lectura de palabras y oraciones cortas.',
+    'Comprensión de textos escritos muy cortos.',
+    'Escritura de palabras y oraciones cortas con sentido.',
+    'Uso de mayúsculas, minúsculas y punto.',
+  ],
+  2: [
+    'Comprensión de relatos e instrucciones de varios pasos.',
+    'Narración de hechos y experiencias de forma ordenada.',
+    'Lectura de textos cortos con fluidez.',
+    'Comprensión de textos cortos (dónde, quiénes, qué).',
+    'Escritura de oraciones y párrafos breves con sentido.',
+    'Uso de mayúsculas, minúsculas, comas y punto.',
+  ],
+  3: [
+    'Comprensión de la idea central de lo que escucha.',
+    'Descripción y narración con vocabulario adecuado.',
+    'Lectura con fluidez, precisión y entonación adecuada.',
+    'Comprensión de textos distinguiendo ideas principales y detalles.',
+    'Escritura de textos breves y organizados.',
+    'Uso de conectores y normas básicas de escritura.',
+  ],
+  4: [
+    'Discriminación de ideas, emociones e información.',
+    'Exposición de temas y expresión de opiniones con fundamento.',
+    'Lectura fluida de distintos tipos de texto.',
+    'Comprensión literal, inferencial y crítica de tres tipos de texto.',
+    'Producción de tres tipos de textos con estructura básica.',
+    'Aplicación de concordancia y reglas básicas de acentuación y puntuación.',
+  ],
+  5: [
+    'Comprensión, diferenciando hechos de opiniones.',
+    'Exposiciones y diálogos argumentados organizados.',
+    'Lectura fluida de distintos tipos de texto según su propósito.',
+    'Comprensión y relación de información con la realidad.',
+    'Producción de diversos tipos de texto con estructura clara.',
+    'Uso de estructuras gramaticales y reglas de acentuación y puntuación.',
+  ],
+  6: [
+    'Interpretación y valoración de distintos mensajes orales.',
+    'Argumentación de ideas en distintos contextos.',
+    'Lectura con fluidez de cualquier texto de su nivel.',
+    'Comprensión y análisis de distintos tipos de textos.',
+    'Producción de textos organizados y fundamentados.',
+    'Empleo correcto de la lengua escrita.',
+  ],
+}
+
+// Anexo 1 · Inicial. [año]: uno por dimensión, en el orden de DIM_INI.
+const FUND_INI = {
+  1: [
+    'Coordina sus movimientos para desplazarse, orientarse en el espacio, explorar y manipular objetos, fortaleciendo el equilibrio, la coordinación y la autonomía en sus acciones cotidianas.',
+    'Expresa ideas, necesidades, emociones de forma oral como gestual y a su vez establece nociones básicas del pensamiento lógico matemático.',
+    'Reconoce y expresa sus emociones básicas interactuando con personas cercanas y pares, participando en acciones de convivencia, cuidado y autocuidado con apoyo adulto.',
+  ],
+  2: [
+    'Controla e inhibe movimientos gruesos y finos, organizándolos en el espacio y el tiempo en diferentes situaciones motrices y actividades de la vida cotidiana.',
+    'Construye el lenguaje de manera creativa comunicando ideas de forma oral y estableciendo relaciones espacio temporales para el pensamiento lógico matemático.',
+    'Identifica, nombra y expresa emociones interactuando respetuosamente con sus pares y personas adultas con autonomía en acciones de cuidado, autocuidado y convivencia.',
+  ],
+}
+
 export const ORIENTACION = {
   N: 'Apoyo intensivo y personalizado: material concreto, el maestro acompaña paso a paso y se practica con pocos ejercicios a la vez.',
   P: 'Consolidación: representar con dibujos o esquemas, práctica guiada y corrección inmediata de los errores.',
@@ -559,6 +717,7 @@ function armarMat() {
       id: dk,
       nombre: dn,
       actividades: ACT_MAT[g][di],
+      fundamentales: FUND_MAT[g][di],
       indicadores: IND_MAT[g][di].map((texto, i) => ({ id: `mat-${g}-${dk}${i}`, texto })),
     }))
   }
@@ -571,22 +730,11 @@ function armarCyl() {
       id: hk,
       nombre: hn,
       actividades: ACT_CYL[g][hi],
+      fundamentales: [FUND_CYL[g][hi]],
       indicadores: [{ id: `cyl-${g}-${hk}`, texto: IND_CYL[g][hi] }],
     }))
   }
   return porGrado
-}
-// Las capacidades del Art. 51: un dominio por capacidad, el mismo en los seis
-// años (lib/capacidades.js). Sirven a Primaria y, sobre todo, a Secundaria,
-// que no tiene Anexo 2.
-function armarCap() {
-  const dominios = CAPACIDADES.map((c) => ({
-    id: c.id,
-    nombre: c.nombre,
-    actividades: RUTA_CAPACIDADES[c.id].estaciones,
-    indicadores: [{ id: indDeCapacidad(c.id), texto: RUTA_CAPACIDADES[c.id].indicador }],
-  }))
-  return Object.fromEntries(['1', '2', '3', '4', '5', '6'].map((g) => [g, dominios]))
 }
 function armarIni() {
   const porGrado = {}
@@ -595,6 +743,7 @@ function armarIni() {
       id: dk,
       nombre: dn,
       actividades: ACT_INI[g][di],
+      fundamentales: [FUND_INI[g][di]],
       indicadores: IND_INI[g][di].map((texto, i) => ({ id: `ini-${g}-${dk}${i}`, texto })),
     }))
   }
@@ -614,12 +763,5 @@ export const AREAS_REFUERZO = {
     nivel: 'Inicial',
     niveles: ['P', 'L'],
     grados: armarIni(),
-  },
-  cap: {
-    clave: 'cap',
-    nombre: 'Capacidades (RM 0001/2026, Art. 51)',
-    nivel: 'Regular',
-    niveles: ['N', 'P', 'L'],
-    grados: armarCap(),
   },
 }
