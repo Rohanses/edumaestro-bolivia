@@ -5,7 +5,9 @@
  *  - Primera persona del plural ("nosotros"): Fortalecemos, Formamos, Desarrollamos…
  *  - Tiempo presente y modo indicativo.
  *  - Claro, específico, concreto y EVALUABLE (suele cerrar con una finalidad: "…para …").
- *  - Integra simultáneamente las cuatro dimensiones: Ser · Saber · Hacer · Decidir.
+ *  - Integra las dimensiones que se evalúan: Ser · Saber · Hacer. En la gestión
+ *    2026 Educación Regular no trabaja el Decidir (RM 0001/2026, Art. 29 II); sí
+ *    lo hace EPJA (CEA), que tiene su propia norma: ahí se pide con `conDecidir`.
  *
  * Es una GUÍA, no un bloqueo: devuelve estados (ok/aviso/falta) y pistas para que
  * el docente mejore la redacción. Heurística en español, tolerante a acentos.
@@ -169,13 +171,18 @@ function analizarEvaluable(texto) {
   }
 }
 
-/** Marca qué dimensiones (Ser/Saber/Hacer/Decidir) aparecen según pistas léxicas. */
-export function dimensionesPresentes(texto) {
+/** Las dimensiones que se piden: Regular 2026 sin Decidir; CEA (EPJA) con él. */
+export function dimensionesDe({ conDecidir = false } = {}) {
+  return Object.keys(ETIQUETAS_DIMENSION).filter((d) => conDecidir || d !== 'decidir')
+}
+
+/** Marca qué dimensiones aparecen según pistas léxicas. */
+export function dimensionesPresentes(texto, { conDecidir = false } = {}) {
   const limpio = sinAcentos(texto)
   return Object.fromEntries(
-    Object.entries(PISTAS_DIMENSIONES).map(([dim, pistas]) => [
+    dimensionesDe({ conDecidir }).map((dim) => [
       dim,
-      pistas.some((p) => limpio.includes(p)),
+      PISTAS_DIMENSIONES[dim].some((p) => limpio.includes(p)),
     ]),
   )
 }
@@ -295,17 +302,19 @@ export function holisticoParaTemas(base, temas) {
  * Evalúa un objetivo holístico. `opciones.temas` = títulos de los contenidos del
  * plan (para verificar que el tema quede inmerso). Devuelve:
  *  - reglas: [{ id, etiqueta, estado, ayuda }]
- *  - dimensiones: { ser, saber, hacer, decidir } (boolean presente)
- *  - dimensionesCount: cuántas de las 4 aparecen
+ *  - dimensiones: { ser, saber, hacer[, decidir] } (boolean presente)
+ *  - dimensionesCount: cuántas de las pedidas aparecen
  *  - tema: { temasMencionados, temasFaltantes }
  */
 export function evaluarObjetivoHolistico(texto, opciones = {}) {
-  const { temas = [] } = opciones
+  const { temas = [], conDecidir = false } = opciones
   const persona = analizarPersona(texto)
   const evaluable = analizarEvaluable(texto)
   const tema = analizarTema(texto, temas)
-  const dimensiones = dimensionesPresentes(texto)
+  const dimensiones = dimensionesPresentes(texto, { conDecidir })
   const dimensionesCount = Object.values(dimensiones).filter(Boolean).length
+  const total = Object.keys(dimensiones).length
+  const nombres = dimensionesDe({ conDecidir }).map((d) => ETIQUETAS_DIMENSION[d])
 
   const reglas = [
     { id: 'persona', etiqueta: '1ª persona plural · presente', ...persona },
@@ -313,12 +322,12 @@ export function evaluarObjetivoHolistico(texto, opciones = {}) {
     { id: 'tema', etiqueta: 'Incluye el tema del plan', estado: tema.estado, ayuda: tema.ayuda },
     {
       id: 'dimensiones',
-      etiqueta: `Integra las 4 dimensiones (${dimensionesCount}/4)`,
-      estado: dimensionesCount === 4 ? 'ok' : dimensionesCount >= 2 ? 'aviso' : 'falta',
+      etiqueta: `Integra las ${total} dimensiones (${dimensionesCount}/${total})`,
+      estado: dimensionesCount === total ? 'ok' : dimensionesCount >= 2 ? 'aviso' : 'falta',
       ayuda:
-        dimensionesCount === 4
+        dimensionesCount === total
           ? ''
-          : 'Integra Ser, Saber, Hacer y Decidir en un solo enunciado articulado.',
+          : `Integra ${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)} en un solo enunciado articulado.`,
     },
   ]
 

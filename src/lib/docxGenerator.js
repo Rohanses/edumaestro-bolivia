@@ -30,6 +30,7 @@ import {
   PUNTOS_TOTALES,
   ESCALA_AUTOEVAL,
   indicadoresAutoevaluacion,
+  ASPECTOS_AUTOEVAL,
   planDiagnostico,
 } from './evaluacion.js'
 import { actividadesDePDC, esCualitativo } from './actividadesEvaluativas.js'
@@ -1394,7 +1395,7 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
       : [
           parrafo('Ponderación oficial 2026 (RM N° 0001/2026)', { bold: true, size: 18 }),
           tablaPonderacion(),
-          parrafo('La autoevaluación (Ser y Decidir) se valora en su propio instrumento.', {
+          parrafo('La autoevaluación (5 puntos) se valora en su propio instrumento.', {
             italics: true,
             size: 16,
           }),
@@ -1419,7 +1420,7 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// AUTOEVALUACIÓN del estudiante (Ser + Decidir, 5 pts) — Reglamento Art. 29
+// AUTOEVALUACIÓN del estudiante (convivencia + participación, 5 pts) — RM 0001/2026, Art. 29
 // ─────────────────────────────────────────────────────────────────────────────
 
 function tablaAutoevaluacion(area = '') {
@@ -1431,14 +1432,14 @@ function tablaAutoevaluacion(area = '') {
     new TableRow({
       tableHeader: true,
       children: [
-        celdaEncabezado('Dimensión', anchos[0]),
+        celdaEncabezado('Aspecto', anchos[0]),
         celdaEncabezado('Me evalúo: ¿cómo lo hago?', anchos[1]),
         ...ESCALA_AUTOEVAL.map((e, i) => celdaEncabezado(e, anchos[2 + i])),
       ],
     }),
   ]
   const filasPorDim = indicadoresAutoevaluacion(area)
-  ;['Ser', 'Decidir'].forEach((dim) => {
+  ASPECTOS_AUTOEVAL.forEach((dim) => {
     const items = filasPorDim.filter((f) => f.dimension === dim)
     items.forEach((row, idx) => {
       const celdas = []
@@ -1482,8 +1483,8 @@ export async function generarYDescargarAutoevaluacion(datos) {
     parrafo('AUTOEVALUACIÓN DEL ESTUDIANTE', { bold: true, size: 22, align: AlignmentType.CENTER }),
     parrafo(
       d.nivel === 'Inicial'
-        ? 'Dimensiones Ser y Decidir · autoevaluación cualitativa (sin puntaje)'
-        : 'Dimensiones Ser y Decidir · vale 5 puntos · UNA vez por trimestre',
+        ? 'Convivencia y participación · autoevaluación cualitativa (sin puntaje)'
+        : 'Convivencia y participación · vale 5 puntos · UNA vez por trimestre',
       { size: 18, align: AlignmentType.CENTER },
     ),
     parrafo(''),
