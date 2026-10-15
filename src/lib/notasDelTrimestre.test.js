@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { claveEstudiante } from './asistenciaCuaderno.js'
 import { clasesDelPeriodo, idDelMes } from './clasesDelMes.js'
 import { completarClase, ponerNota } from './notasDeClase.js'
-import { notaDelPdc, notasDelTrimestre } from './notasDelTrimestre.js'
+import { filtrarFilas, notaDelPdc, notasDelTrimestre } from './notasDelTrimestre.js'
 import { crearFichasAutoevaluacionPdf } from './fichasAutoevaluacionPdf.js'
 import { indicadoresAutoevaluacion } from './evaluacion.js'
 
@@ -139,5 +139,21 @@ describe('la autoevaluación trimestral', () => {
     // Sin «→», que la fuente del PDF no tiene y desarmaba la línea del maestro.
     expect(pdf).toContain('Equivale a')
     expect(pdf).not.toContain('!’')
+  })
+})
+
+describe('los filtros de Notas del trimestre', () => {
+  const filas = [
+    { clave: 'a', nota: 45, auto: 4 },
+    { clave: 'b', nota: 80, auto: null },
+    { clave: 'c', nota: null, auto: null },
+    { clave: 'd', nota: 51, auto: 5 },
+  ]
+  it('«por debajo de 51» deja fuera a quien todavía no tiene nota y a quien tiene justo 51', () => {
+    expect(filtrarFilas(filas, 'debajo').map((f) => f.clave)).toEqual(['a'])
+  })
+  it('«sin autoevaluación» cuenta igual que el resumen', () => {
+    expect(filtrarFilas(filas, 'faltan').map((f) => f.clave)).toEqual(['b', 'c'])
+    expect(filtrarFilas(filas, 'todos')).toHaveLength(4)
   })
 })
