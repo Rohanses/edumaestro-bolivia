@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { agregarCurso, cursoDesdeTexto, leerLinea } from './listaPegada.js'
+import { agregarCurso, cursoDelPdc, cursoDesdeTexto, leerLinea } from './listaPegada.js'
 
 describe('una línea pegada', () => {
   it('sólo el nombre, como viene de WhatsApp', () => {
@@ -61,5 +61,24 @@ describe('un curso pegado', () => {
     data = agregarCurso(data, a2)
     expect(data.groups).toHaveLength(2)
     expect(data.students).toHaveLength(2)
+  })
+})
+
+describe('cursoDelPdc', () => {
+  it('saca nivel, grado y el primer paralelo del grado guardado', () => {
+    expect(cursoDelPdc({ nivel: 'Primaria', grado: '4° A y B' })).toEqual({ nivel: 'Primaria', grado: '4', paralelo: 'A' })
+  })
+
+  it('prefiere el paralelo propio cuando el PDC lo trae aparte', () => {
+    expect(cursoDelPdc({ nivel: 'Secundaria Comunitaria Productiva', grado: '2', paralelo: 'c' })).toEqual({
+      nivel: 'Secundaria',
+      grado: '2',
+      paralelo: 'C',
+    })
+  })
+
+  it('no inventa lo que el PDC no dice', () => {
+    expect(cursoDelPdc({ nivel: 'Otro', grado: 'Segundo' })).toEqual({ nivel: '', grado: '', paralelo: '' })
+    expect(cursoDelPdc(null)).toEqual({ nivel: '', grado: '', paralelo: '' })
   })
 })
