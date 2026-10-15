@@ -1,7 +1,6 @@
 import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
 import { cargaHorariaSemanal } from './cargaHoraria.js'
 import { lineaDelCuaderno } from './cuadernoActividades.js'
-import { fortalecimientoVigente, lineaDeFortalecimiento } from './rutaRefuerzo.js'
 
 /**
  * Aplana un área del editor ({ area, objetivo, semanas:[{contenido, secuencia, periodos}] })
@@ -83,17 +82,11 @@ export function semanaAFormato(s) {
   // el texto, no la casilla), así que no se repite.
   const cuaderno =
     s.cuaderno && s.cuaderno.contenidoId === s.contenido?.id ? lineaDelCuaderno(s.cuaderno) : ''
-  // El contenido a fortalecer de la semana (lib/rutaRefuerzo.js): un aprendizaje
-  // fundamental del Anexo 1, o el tema que el maestro anotó (Art. 50).
-  const vigente = fortalecimientoVigente(s)
-  const fortalecimiento = vigente ? lineaDeFortalecimiento(vigente) : ''
   const momentos = momentosDeSecuencia(sec)
     .map((m) => {
       if (m.momento !== 'Práctica') return m.texto
       let texto = m.texto
       if (cuaderno && !texto.includes(cuaderno)) texto = `${texto}\n${cuaderno}`
-      if (fortalecimiento && !texto.includes(fortalecimiento))
-        texto = `${texto}\n${fortalecimiento}`
       return texto
     })
     .join('\n\n')

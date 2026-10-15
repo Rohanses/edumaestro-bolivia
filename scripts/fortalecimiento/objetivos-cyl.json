@@ -1,0 +1,470 @@
+[
+ {
+  "id": "cyl-1-co-f0",
+  "grado": 1,
+  "dominio": "Comprensión oral",
+  "objetivo": "Comprensión de mensajes orales sencillos (instrucciones cortas).",
+  "indicadores_anexo2": [
+   "Identifica la información principal en mensajes orales cortos y cotidianos al ejecutar instrucciones sencillas."
+  ],
+  "actividades_anexo3": [
+   "Juego de roles e instrucciones con apoyo visual.",
+   "Uso de imágenes para responder preguntas breves (¿qué es?, ¿qué hace?)."
+  ]
+ },
+ {
+  "id": "cyl-1-eo-f0",
+  "grado": 1,
+  "dominio": "Expresión oral",
+  "objetivo": "Expresión oral con claridad en situaciones cotidianas.",
+  "indicadores_anexo2": [
+   "Expresa oralmente sus ideas y necesidades básicas con claridad y volumen adecuado al participar en diálogos cotidianos con sus compañeros y docente."
+  ],
+  "actividades_anexo3": [
+   "Dinámica del «Mostrar y contar» expresando oraciones sencillas.",
+   "Práctica de saludos y fórmulas de cortesía."
+  ]
+ },
+ {
+  "id": "cyl-1-fl-f0",
+  "grado": 1,
+  "dominio": "Fluidez lectora",
+  "objetivo": "Lectura de palabras y oraciones cortas.",
+  "indicadores_anexo2": [
+   "Lee en voz alta palabras y oraciones cortas, respetando una pronunciación clara."
+  ],
+  "actividades_anexo3": [
+   "Lectura de sílabas y palabras con asociación de imágenes.",
+   "Lectura en eco y en pareja de oraciones cortas."
+  ]
+ },
+ {
+  "id": "cyl-1-cl-f0",
+  "grado": 1,
+  "dominio": "Comprensión lectora",
+  "objetivo": "Comprensión de textos escritos muy cortos.",
+  "indicadores_anexo2": [
+   "Identifica información explícita (personajes o hechos principales) en textos escritos muy cortos apoyados por imágenes."
+  ],
+  "actividades_anexo3": [
+   "Estrategia «Antes, durante y después» de la lectura.",
+   "Preguntas literales simples sobre ilustraciones y oraciones breves."
+  ]
+ },
+ {
+  "id": "cyl-1-pt-f0",
+  "grado": 1,
+  "dominio": "Producción de textos",
+  "objetivo": "Escritura de palabras y oraciones cortas con sentido.",
+  "indicadores_anexo2": [
+   "Escribe palabras y oraciones cortas relacionadas con su entorno, manteniendo una separación adecuada entre las palabras."
+  ],
+  "actividades_anexo3": [
+   "Dictado al maestro y copia de palabras conocidas.",
+   "Escritura de oraciones simples con apoyo gráfico."
+  ]
+ },
+ {
+  "id": "cyl-1-go-f0",
+  "grado": 1,
+  "dominio": "Gramática y ortografía",
+  "objetivo": "Uso de mayúsculas, minúsculas y punto.",
+  "indicadores_anexo2": [
+   "Emplea la letra mayúscula al iniciar un escrito y al escribir nombres propios, así como el punto al final de oraciones cortas."
+  ],
+  "actividades_anexo3": [
+   "Juegos de conciencia fonológica y asociación grafema-fonema.",
+   "Ejercitación del uso de mayúscula inicial y punto final."
+  ]
+ },
+ {
+  "id": "cyl-2-co-f0",
+  "grado": 2,
+  "dominio": "Comprensión oral",
+  "objetivo": "Comprensión de relatos e instrucciones de varios pasos.",
+  "indicadores_anexo2": [
+   "Ejecuta instrucciones orales de dos o tres pasos y responde preguntas de comprensión sobre relatos leídos en voz alta por el docente."
+  ],
+  "actividades_anexo3": [
+   "Escucha guiada de relatos cortos con preguntas directas (¿quién?, ¿dónde?).",
+   "Juego de consignas orales para seguir 2 indicaciones en orden."
+  ]
+ },
+ {
+  "id": "cyl-2-eo-f0",
+  "grado": 2,
+  "dominio": "Expresión oral",
+  "objetivo": "Narración de hechos y experiencias de forma ordenada.",
+  "indicadores_anexo2": [
+   "Narra de forma oral hechos personales o historias breves respetando una secuencia temporal lógica (inicio, desarrollo y cierre)."
+  ],
+  "actividades_anexo3": [
+   "Descripción oral de objetos, lugares y personajes con apoyo de tarjetas.",
+   "Juego de «adivina quién/qué»."
+  ]
+ },
+ {
+  "id": "cyl-2-fl-f0",
+  "grado": 2,
+  "dominio": "Fluidez lectora",
+  "objetivo": "Lectura de textos cortos con fluidez.",
+  "indicadores_anexo2": [
+   "Lee textos cortos adecuados a su nivel con una velocidad y entonación comprensibles, respetando los signos de puntuación básicos (el punto y la coma)."
+  ],
+  "actividades_anexo3": [
+   "Lectura repetida y modelada de textos breves.",
+   "Práctica de silabeo remarcando los puntos finales."
+  ]
+ },
+ {
+  "id": "cyl-2-cl-f0",
+  "grado": 2,
+  "dominio": "Comprensión lectora",
+  "objetivo": "Comprensión de textos cortos (dónde, quiénes, qué).",
+  "indicadores_anexo2": [
+   "Extrae información explícita de textos escritos cortos, identificando correctamente a los personajes, el lugar y los acontecimientos principales."
+  ],
+  "actividades_anexo3": [
+   "Organizadores gráficos del tipo: quién, qué y dónde.",
+   "Paráfrasis verbal del contenido leído."
+  ]
+ },
+ {
+  "id": "cyl-2-pt-f0",
+  "grado": 2,
+  "dominio": "Producción de textos",
+  "objetivo": "Escritura de oraciones y párrafos breves con sentido.",
+  "indicadores_anexo2": [
+   "Escribe oraciones y textos breves sobre temas familiares, manteniendo la coherencia."
+  ],
+  "actividades_anexo3": [
+   "Talleres de escritura de oraciones completas.",
+   "Descripciones breves usando plantillas o guías de redacción."
+  ]
+ },
+ {
+  "id": "cyl-2-go-f0",
+  "grado": 2,
+  "dominio": "Gramática y ortografía",
+  "objetivo": "Uso de mayúsculas, minúsculas, comas y punto.",
+  "indicadores_anexo2": [
+   "Aplica normas ortográficas básicas en sus escritos, como el uso de mayúsculas en nombres propios y al inicio de oraciones, y el punto final."
+  ],
+  "actividades_anexo3": [
+   "Aplicación de mayúsculas en nombres propios.",
+   "Colocación del punto y «muro de palabras» nuevas."
+  ]
+ },
+ {
+  "id": "cyl-3-co-f0",
+  "grado": 3,
+  "dominio": "Comprensión oral",
+  "objetivo": "Comprensión de la idea central de lo que escucha.",
+  "indicadores_anexo2": [
+   "Identifica la idea central y los detalles relevantes al escuchar exposiciones orales o relatos breves presentados en el aula."
+  ],
+  "actividades_anexo3": [
+   "Lectura en voz alta por el maestro para identificar la idea central escuchada.",
+   "Elaboración de dibujos sobre lo escuchado."
+  ]
+ },
+ {
+  "id": "cyl-3-eo-f0",
+  "grado": 3,
+  "dominio": "Expresión oral",
+  "objetivo": "Descripción y narración con vocabulario adecuado.",
+  "indicadores_anexo2": [
+   "Describe objetos, lugares y narra experiencias o cuentos empleando un vocabulario variado."
+  ],
+  "actividades_anexo3": [
+   "Narración de cuentos, anécdotas y relatos siguiendo un itinerario.",
+   "Recontado oral respetando inicio, nudo y desenlace."
+  ]
+ },
+ {
+  "id": "cyl-3-fl-f0",
+  "grado": 3,
+  "dominio": "Fluidez lectora",
+  "objetivo": "Lectura con fluidez, precisión y entonación adecuada.",
+  "indicadores_anexo2": [
+   "Lee textos en voz alta con precisión, fluidez y la entonación requerida según el propósito y los signos de puntuación presentes."
+  ],
+  "actividades_anexo3": [
+   "Lectura dramatizada (teatro de lectores).",
+   "Atención a la entonación de signos interrogativos y admirativos."
+  ]
+ },
+ {
+  "id": "cyl-3-cl-f0",
+  "grado": 3,
+  "dominio": "Comprensión lectora",
+  "objetivo": "Comprensión de textos distinguiendo ideas principales y detalles.",
+  "indicadores_anexo2": [
+   "Distingue la idea principal en textos escritos breves mediante la formulación y respuesta a preguntas de comprensión."
+  ],
+  "actividades_anexo3": [
+   "Ordenamiento de secuencias de eventos (tarjetas de inicio a fin).",
+   "Identificación de la idea principal del texto."
+  ]
+ },
+ {
+  "id": "cyl-3-pt-f0",
+  "grado": 3,
+  "dominio": "Producción de textos",
+  "objetivo": "Escritura de textos breves y organizados.",
+  "indicadores_anexo2": [
+   "Escribe textos breves (como cuentos cortos o descripciones) manteniendo una secuencia lógica."
+  ],
+  "actividades_anexo3": [
+   "Redacción de párrafos narrativos.",
+   "Respuestas escritas a preguntas de desarrollo."
+  ]
+ },
+ {
+  "id": "cyl-3-go-f0",
+  "grado": 3,
+  "dominio": "Gramática y ortografía",
+  "objetivo": "Uso de conectores y normas básicas de escritura.",
+  "indicadores_anexo2": [
+   "Emplea conectores (como «luego», «porque», «entonces») y aplica normas de acentuación y puntuación en sus producciones escritas."
+  ],
+  "actividades_anexo3": [
+   "Talleres de conectores temporales (luego, después, finalmente).",
+   "Ejercitación del uso de comas enumerativas."
+  ]
+ },
+ {
+  "id": "cyl-4-co-f0",
+  "grado": 4,
+  "dominio": "Comprensión oral",
+  "objetivo": "Discriminación de ideas, emociones e información.",
+  "indicadores_anexo2": [
+   "Distingue ideas principales y la intención emocional o informativa al escuchar información o discursos orales."
+  ],
+  "actividades_anexo3": [
+   "Ejercicios de escucha con toma de apuntes breves.",
+   "Escucha de una noticia y respuesta a preguntas literales e inferenciales."
+  ]
+ },
+ {
+  "id": "cyl-4-eo-f0",
+  "grado": 4,
+  "dominio": "Expresión oral",
+  "objetivo": "Exposición de temas y expresión de opiniones con fundamento.",
+  "indicadores_anexo2": [
+   "Expone temas breves y su punto de vista personal con ejemplos sencillos que fundamenten su postura."
+  ],
+  "actividades_anexo3": [
+   "Exposiciones breves con soporte de carteles.",
+   "Dinámicas para dar opiniones con una razón explícita."
+  ]
+ },
+ {
+  "id": "cyl-4-fl-f0",
+  "grado": 4,
+  "dominio": "Fluidez lectora",
+  "objetivo": "Lectura fluida de distintos tipos de texto.",
+  "indicadores_anexo2": [
+   "Lee de manera fluida y con la entonación adecuada textos narrativos, informativos y poéticos adaptados a su edad."
+  ],
+  "actividades_anexo3": [
+   "Lectura guiada de cuentos, noticias e instructivos.",
+   "Ajuste de la velocidad y el ritmo según el tipo de texto."
+  ]
+ },
+ {
+  "id": "cyl-4-cl-f0",
+  "grado": 4,
+  "dominio": "Comprensión lectora",
+  "objetivo": "Comprensión literal, inferencial y crítica de tres tipos de texto.",
+  "indicadores_anexo2": [
+   "Extrae información explícita, deduce datos implícitos y emite una opinión crítica argumentada sobre el contenido de textos narrativos, informativos y descriptivos."
+  ],
+  "actividades_anexo3": [
+   "Actividades de inferencia (deducción a partir de pistas del texto).",
+   "Formulación de predicciones antes de la lectura."
+  ]
+ },
+ {
+  "id": "cyl-4-pt-f0",
+  "grado": 4,
+  "dominio": "Producción de textos",
+  "objetivo": "Producción de tres tipos de textos con estructura básica.",
+  "indicadores_anexo2": [
+   "Redacta textos narrativos, informativos y descriptivos respetando la estructura básica de introducción, desarrollo y cierre."
+  ],
+  "actividades_anexo3": [
+   "Producción guiada de textos narrativos, descriptivos e instructivos.",
+   "Uso de borradores para revisar y mejorar el escrito."
+  ]
+ },
+ {
+  "id": "cyl-4-go-f0",
+  "grado": 4,
+  "dominio": "Gramática y ortografía",
+  "objetivo": "Aplicación de concordancia y reglas básicas de acentuación y puntuación.",
+  "indicadores_anexo2": [
+   "Utiliza correctamente la concordancia de género y número, aplicando reglas básicas de puntuación (coma enumerativa, punto) y acentuación en sus escritos."
+  ],
+  "actividades_anexo3": [
+   "Clasificación gramatical con tarjetas (género/número).",
+   "Ejercitación de la tildación y uso de signos de puntuación."
+  ]
+ },
+ {
+  "id": "cyl-5-co-f0",
+  "grado": 5,
+  "dominio": "Comprensión oral",
+  "objetivo": "Comprensión, diferenciando hechos de opiniones.",
+  "indicadores_anexo2": [
+   "Distingue con claridad qué es un hecho real y qué es solo una opinión personal al escuchar o leer textos sobre temas de su comunidad o entorno."
+  ],
+  "actividades_anexo3": [
+   "Análisis de audios/noticias para clasificar afirmaciones entre hechos u opiniones.",
+   "Fundamentación oral del acuerdo o desacuerdo con lo escuchado."
+  ]
+ },
+ {
+  "id": "cyl-5-eo-f0",
+  "grado": 5,
+  "dominio": "Expresión oral",
+  "objetivo": "Exposiciones y diálogos argumentados organizados.",
+  "indicadores_anexo2": [
+   "Explica sus ideas y participa en conversaciones o pequeñas exposiciones de forma ordenada, dando razones sencillas para defender su punto de vista."
+  ],
+  "actividades_anexo3": [
+   "Presentación oral estructurada (introducción, desarrollo, cierre).",
+   "Interacciones respetando las normas de turno de palabra."
+  ]
+ },
+ {
+  "id": "cyl-5-fl-f0",
+  "grado": 5,
+  "dominio": "Fluidez lectora",
+  "objetivo": "Lectura fluida de distintos tipos de texto según su propósito.",
+  "indicadores_anexo2": [
+   "Lee en voz alta con buena fluidez y entonación diferentes tipos de textos (como cuentos, noticias o instructivos), adaptándose a lo que el texto busca comunicar."
+  ],
+  "actividades_anexo3": [
+   "Lectura silenciosa sostenida de 10 minutos.",
+   "Autoevaluación de ritmo e intensidad."
+  ]
+ },
+ {
+  "id": "cyl-5-cl-f0",
+  "grado": 5,
+  "dominio": "Comprensión lectora",
+  "objetivo": "Comprensión y relación de información con la realidad.",
+  "indicadores_anexo2": [
+   "Compara las lecturas identificando el tema y relacionando lo que tienen en común con sus experiencias personales."
+  ],
+  "actividades_anexo3": [
+   "Cuadros comparativos entre dos textos.",
+   "Elaboración de resúmenes mediante el subrayado de ideas."
+  ]
+ },
+ {
+  "id": "cyl-5-pt-f0",
+  "grado": 5,
+  "dominio": "Producción de textos",
+  "objetivo": "Producción de diversos tipos de texto con estructura clara.",
+  "indicadores_anexo2": [
+   "Escribe textos cortos manteniendo la coherencia (hablando de un solo tema de principio a fin) y respetando un orden lógico con inicio, desarrollo y cierre."
+  ],
+  "actividades_anexo3": [
+   "Redacción de cartas con estructura formal.",
+   "Adecuación del registro según el destinatario."
+  ]
+ },
+ {
+  "id": "cyl-5-go-f0",
+  "grado": 5,
+  "dominio": "Gramática y ortografía",
+  "objetivo": "Uso de estructuras gramaticales y reglas de acentuación y puntuación.",
+  "indicadores_anexo2": [
+   "Aplica correctamente las reglas para tildar palabras (agudas y graves), utiliza el punto y la coma, y cuida que sus oraciones tengan sentido completo al escribir."
+  ],
+  "actividades_anexo3": [
+   "Análisis sintáctico básico (identificación de sujeto y predicado).",
+   "Prácticas directas de las reglas de acentuación."
+  ]
+ },
+ {
+  "id": "cyl-6-co-f0",
+  "grado": 6,
+  "dominio": "Comprensión oral",
+  "objetivo": "Interpretación y valoración de distintos mensajes orales.",
+  "indicadores_anexo2": [
+   "Descubre la verdadera intención y los mensajes ocultos («entre líneas») al escuchar a otras personas, dando su opinión con respeto sobre lo que realmente quisieron decir."
+  ],
+  "actividades_anexo3": [
+   "Debates guiados sobre audios o discursos escuchados.",
+   "Identificación de la intencionalidad del emisor y valoración crítica."
+  ]
+ },
+ {
+  "id": "cyl-6-eo-f0",
+  "grado": 6,
+  "dominio": "Expresión oral",
+  "objetivo": "Argumentación de ideas en distintos contextos.",
+  "indicadores_anexo2": [
+   "Expone y defiende sus puntos de vista con argumentos sólidos y coherentes en debates, mesas redondas o situaciones comunicativas formales e informales."
+  ],
+  "actividades_anexo3": [
+   "Mesas redondas para defender posturas con argumentos y ejemplos.",
+   "Juegos de rol de personajes opuestos para generar debates."
+  ]
+ },
+ {
+  "id": "cyl-6-fl-f0",
+  "grado": 6,
+  "dominio": "Fluidez lectora",
+  "objetivo": "Lectura con fluidez de cualquier texto de su nivel.",
+  "indicadores_anexo2": [
+   "Lee de manera autónoma, fluida, precisa y con la expresividad adecuada cualquier texto literario o informativo acorde a su año escolar."
+  ],
+  "actividades_anexo3": [
+   "Lectura rápida para localizar datos específicos.",
+   "Búsqueda de información explícita en tiempo controlado."
+  ]
+ },
+ {
+  "id": "cyl-6-cl-f0",
+  "grado": 6,
+  "dominio": "Comprensión lectora",
+  "objetivo": "Comprensión y análisis de distintos tipos de textos.",
+  "indicadores_anexo2": [
+   "Identifica cómo están armados diferentes textos (como cuentos, explicaciones o cartas), entiende para qué los escribieron y saca sus propias conclusiones comparando una lectura con otra."
+  ],
+  "actividades_anexo3": [
+   "Fichas de análisis crítico para evaluar la validez de los argumentos.",
+   "Interpretación fundamentada del texto."
+  ]
+ },
+ {
+  "id": "cyl-6-pt-f0",
+  "grado": 6,
+  "dominio": "Producción de textos",
+  "objetivo": "Producción de textos organizados y fundamentados.",
+  "indicadores_anexo2": [
+   "Redacta textos propios estructurados lógicamente en párrafos, conectando sus ideas con cohesión y respaldando sus argumentos con ejemplos o datos pertinentes."
+  ],
+  "actividades_anexo3": [
+   "Taller de escritores con guías de autorrevisión.",
+   "Coevaluación de ortografía, coherencia, cohesión y fundamentación."
+  ]
+ },
+ {
+  "id": "cyl-6-go-f0",
+  "grado": 6,
+  "dominio": "Gramática y ortografía",
+  "objetivo": "Empleo correcto de la lengua escrita.",
+  "indicadores_anexo2": [
+   "Escribe sus textos cuidando la ortografía: tilda correctamente las palabras (incluso las que cambian de significado), usa bien los puntos y comas, y logra que sus oraciones tengan orden y sentido."
+  ],
+  "actividades_anexo3": [
+   "Combinación de oraciones usando conectores variados.",
+   "Listas de cotejo para la ortografía autónoma."
+  ]
+ }
+]

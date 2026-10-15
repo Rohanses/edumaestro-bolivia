@@ -29,12 +29,21 @@ export function formatoParaGuardar(d) {
   // La orientación también hay que recordarla: quien pidió su PDC apaisado
   // espera bajarlo apaisado del historial, aunque el formato sea el de siempre.
   const orientacion = d?.orientacion === 'horizontal' ? 'horizontal' : 'vertical'
-  const esElDeSiempre = (!id || id === FORMATO_COMUN) && orientacion === 'vertical'
+  // Las actividades de fortalecimiento son del documento, no de un área: sin
+  // esto, del historial bajaba el PDC sin su apartado.
+  const fortalecimiento = Array.isArray(d?.fortalecimiento) ? d.fortalecimiento : []
+  const esElDeSiempre =
+    (!id || id === FORMATO_COMUN) && orientacion === 'vertical' && !fortalecimiento.length
   if (esElDeSiempre) return null
 
   // El holístico viaja siempre: la fila lo guarda por área, no a nivel de
   // documento, y el globalizado lo imprime como «Objetivo holístico de nivel».
-  const guardado = { id: id || FORMATO_COMUN, orientacion, objetivoHolistico: d.objetivoHolistico ?? '' }
+  const guardado = {
+    id: id || FORMATO_COMUN,
+    orientacion,
+    objetivoHolistico: d.objetivoHolistico ?? '',
+    ...(fortalecimiento.length ? { fortalecimiento } : {}),
+  }
 
   if (!d.esGlobalizado) return guardado
 

@@ -1017,6 +1017,96 @@ function tablaAdaptaciones(significativas) {
   })
 }
 
+/**
+ * Las actividades de fortalecimiento que el maestro añadió (lib/bancoFortalecimiento.js):
+ * una tabla por objetivo, con una columna por estación. Van en su propio
+ * apartado, después del plan y antes de las adaptaciones: son para el grupo que
+ * aún no logra un contenido básico del grado, no para un estudiante con
+ * necesidades educativas.
+ */
+function tablasFortalecimiento(lista) {
+  const NOMBRE = {
+    N: 'No logrado · apoyo intensivo',
+    P: 'En proceso · consolidación',
+    L: 'Logrado · profundización',
+  }
+  const hijos = [
+    parrafo('ACTIVIDADES DE FORTALECIMIENTO', { bold: true, size: 20 }),
+    parrafo(
+      'RM 0001/2026, Art. 50, y Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026. El curso trabaja por estaciones según el diagnóstico.',
+      { size: 16 },
+    ),
+  ]
+  for (const f of lista) {
+    const claves = Object.keys(f.estaciones ?? {})
+    if (!claves.length) continue
+    const ancho = Math.floor(ANCHO_TABLA / claves.length)
+    const anchos = claves.map((_, i) => (i === claves.length - 1 ? ANCHO_TABLA - ancho * i : ancho))
+    const filaAncha = (children, opciones = {}) =>
+      new TableRow({
+        children: [celda({ children, width: ANCHO_TABLA, colSpan: claves.length, ...opciones })],
+      })
+    const rotulo =
+      f.clave === 'ini'
+        ? `${f.dominio} · ${f.grado === 1 ? 'Primer' : 'Segundo'} año`
+        : `${f.materia} ${f.grado}.° · ${f.dominio}`
+    hijos.push(
+      new Table({
+        width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+        columnWidths: escLista(anchos),
+        borders: BORDES_TABLA,
+        rows: [
+          filaAncha(
+            [
+              new Paragraph({
+                children: [run(rotulo.toUpperCase(), { bold: true, color: 'FFFFFF', size: 17 })],
+              }),
+            ],
+            { fill: AZUL },
+          ),
+          filaAncha([
+            new Paragraph({
+              children: [run('Objetivo de fortalecimiento: ', { bold: true }), run(f.objetivo || '')],
+            }),
+            new Paragraph({ children: [run('Propósito: ', { bold: true }), run(f.proposito || '')] }),
+            ...(f.fuente
+              ? [new Paragraph({ children: [run('Fuente: ', { bold: true }), run(f.fuente, { size: 16 })] })]
+              : []),
+          ]),
+          new TableRow({
+            children: claves.map((k, i) =>
+              celda({
+                children: [parrafo(NOMBRE[k] ?? k, { bold: true, align: AlignmentType.CENTER })],
+                width: anchos[i],
+                fill: AZUL_CLARO,
+                vAlign: VerticalAlign.CENTER,
+              }),
+            ),
+          }),
+          new TableRow({
+            children: claves.map((k, i) =>
+              celda({
+                children: [
+                  parrafo(f.estaciones[k]?.titulo || '', { bold: true }),
+                  ...parrafosMulti(f.estaciones[k]?.actividad || ''),
+                ],
+                width: anchos[i],
+              }),
+            ),
+          }),
+          filaAncha([
+            new Paragraph({
+              children: [run('Verificación al cierre: ', { bold: true }), run(f.verificacion || '')],
+            }),
+          ]),
+        ],
+      }),
+      parrafo(''),
+    )
+  }
+  return hijos
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // DOCUMENTO COMPLETO + DESCARGA
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1196,6 +1286,8 @@ async function armarDocxPDC(datos, orientacion) {
       hijos.push(parrafo(''))
     })
   }
+
+  if (d.fortalecimiento?.length) hijos.push(...tablasFortalecimiento(d.fortalecimiento))
 
   // Sin estudiantes no se imprime: sus filas en blanco ocupaban una hoja casi vacía.
   if (estudiantesConAdaptacion(d.adaptaciones?.significativas).length > 0) {
