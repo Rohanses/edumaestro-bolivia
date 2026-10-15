@@ -123,3 +123,11 @@ export function notasDelTrimestre({
     },
   }
 }
+
+/** Las filas de cada filtro de «Notas del trimestre»: el mismo criterio que los números de `resumen`. */
+export function filtrarFilas(filas, filtro) {
+  if (filtro === 'debajo')
+    return filas.filter((f) => f.nota !== null && f.nota !== undefined && f.nota < APROBACION)
+  if (filtro === 'faltan') return filas.filter((f) => f.auto === null || f.auto === undefined)
+  return filas
+}
