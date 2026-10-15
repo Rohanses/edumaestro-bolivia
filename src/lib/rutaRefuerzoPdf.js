@@ -10,7 +10,6 @@ import {
   tituloSecuencia,
 } from './rutaRefuerzo.js'
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
-import { hojaDeCapacidad } from './capacidades.js'
 
 /**
  * La Ruta de refuerzo en papel (ver lib/rutaRefuerzo.js):
@@ -20,9 +19,6 @@ import { hojaDeCapacidad } from './capacidades.js'
  *   curso con las casillas del diagnóstico y del cierre.
  * - `familia`: tiras de 4 por página para pegar en el cuaderno del niño, para
  *   las familias sin WhatsApp.
- * - `estudiantes` (sólo capacidades): una hoja por estudiante, dos por página,
- *   con su nombre y la consigna de SU estación, para resolver a mano
- *   (RM 0001/2026, Art. 52). El estudiante no necesita cuenta.
  *
  * Es del maestro: lleva nombres. Helvetica de jsPDF: nada de flechas ni
  * emojis, que no están en WinAnsi.
@@ -63,8 +59,8 @@ export function crearRutaRefuerzoPdf({
   claveDe,
   partes = ['hoja'],
 }) {
-  // La hoja de estaciones va apaisada; las tiras y las hojas de estudiantes, en
-  // vertical. La primera página no cambia de orientación después de creada.
+  // La hoja de estaciones va apaisada; las tiras, en vertical. La primera
+  // página no cambia de orientación después de creada.
   const doc = new jsPDF({
     orientation: partes.includes('hoja') ? 'landscape' : 'portrait',
     unit: 'mm',
@@ -84,7 +80,7 @@ export function crearRutaRefuerzoPdf({
     const sec = tituloSecuencia(indicador.id)
     let y = encabezado(doc, {
       titulo: `Estaciones de trabajo · ${curso.label}`,
-      subtitulo: `${area.nombre} · ${indicador.dominio}${sec ? ` · ${sec}` : ''} · ${periodo?.label ?? ''}\nIndicador: ${indicador.texto}`,
+      subtitulo: `${area.nombre} · ${indicador.dominio}${sec ? ` · ${sec}` : ''} · ${periodo?.label ?? ''}${indicador.fundamental ? `\nAprendizaje fundamental a fortalecer: ${indicador.fundamental}` : ''}\nIndicador: ${indicador.texto}`,
       config,
     })
     const { grupos, sinMarca } = estaciones({
@@ -222,62 +218,6 @@ export function crearRutaRefuerzoPdf({
       doc.setFontSize(8)
       doc.setTextColor(...GRIS)
       doc.text('Firma de la familia: ____________________   Fecha: ___/___', M + 4, y0 + h - 7)
-    })
-  }
-
-  if (partes.includes('estudiantes')) {
-    const { grupos, sinMarca } = estaciones({
-      refuerzo,
-      curso,
-      periodoId: periodo.id,
-      indId: indicador.id,
-      areaClave,
-      claveDe,
-    })
-    // Sin diagnóstico, la consigna del medio: ni la más guiada ni la más abierta.
-    const lista = [
-      ...niveles.flatMap((n) => grupos[n].map((x) => ({ ...x, nivel: n }))),
-      ...sinMarca.map((x) => ({ ...x, nivel: 'P' })),
-    ]
-    lista.forEach((x, i) => {
-      if (i % 2 === 0) nuevaPagina('portrait')
-      const anchoP = doc.internal.pageSize.getWidth()
-      const mitad = doc.internal.pageSize.getHeight() / 2
-      const y0 = i % 2 === 0 ? M : mitad + 4
-      const nv = nivelDe(areaClave, x.nivel)
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(11)
-      doc.setTextColor(...AZUL)
-      doc.text(`${indicador.dominio} · Mi hoja de trabajo`, M, y0 + 4)
-      doc.setFont('helvetica', 'normal')
-      doc.setFontSize(8.5)
-      doc.setTextColor(...GRIS)
-      doc.text(`${curso.label} · ${periodo?.label ?? ''} · Estación: ${nv.grupo}`, anchoP - M, y0 + 4, { align: 'right' })
-      doc.setTextColor(...NEGRO)
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(10.5)
-      doc.text(`Nombre: ${x.estudiante.name}`, M, y0 + 11)
-      doc.setFont('helvetica', 'normal')
-      doc.text('Fecha: ___/___     Tema: ____________________________________', anchoP - M, y0 + 11, { align: 'right' })
-      doc.setFontSize(10)
-      const consigna = doc.splitTextToSize(hojaDeCapacidad(indicador.id, x.nivel), anchoP - 2 * M)
-      doc.text(consigna, M, y0 + 18)
-      let yl = y0 + 18 + consigna.length * 4.5 + 4
-      const fin = y0 + (mitad - M) - 18
-      doc.setDrawColor(190, 196, 204)
-      for (; yl < fin; yl += 8) doc.line(M, yl, anchoP - M, yl)
-      doc.setFontSize(9)
-      doc.text('¿Cómo me fue?   ( ) Empezando    ( ) En proceso    ( ) Logrado', M, fin + 5)
-      doc.setTextColor(...GRIS)
-      doc.setFontSize(7.5)
-      doc.text('Lectura en papel y escritura a mano: RM 0001/2026, Art. 52.', anchoP - M, fin + 5, { align: 'right' })
-      doc.setTextColor(...NEGRO)
-      if (i % 2 === 0) {
-        doc.setDrawColor(190, 190, 190)
-        doc.setLineDashPattern([1.5, 1.5], 0)
-        doc.line(M, mitad, anchoP - M, mitad)
-        doc.setLineDashPattern([], 0)
-      }
     })
   }
 

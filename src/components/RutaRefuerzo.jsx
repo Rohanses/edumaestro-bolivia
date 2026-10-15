@@ -24,7 +24,6 @@ import {
   verificacion,
 } from '../lib/rutaRefuerzo.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
-import { capacidadDeInd, indDeCapacidad } from '../lib/capacidades.js'
 
 // Semáforo de la estrategia. Mismos colores que la evaluación de logros.
 const ENCENDIDO = {
@@ -52,7 +51,7 @@ const VISTAS = [
   { id: 'familia', icono: '🏡', etiqueta: 'Familia' },
 ]
 // En el botón del área: «Comunicación y Lenguajes» partía el botón en dos líneas.
-const AREA_CORTA = { mat: 'Matemática', cyl: 'Lenguaje', ini: 'Inicial', cap: 'Capacidades' }
+const AREA_CORTA = { mat: 'Matemática', cyl: 'Lenguaje', ini: 'Inicial' }
 
 /**
  * La Ruta de refuerzo (ver lib/rutaRefuerzo.js): la estrategia del Ministerio
@@ -70,7 +69,6 @@ export default function RutaRefuerzo({
   area = '',
   maestro = '',
   onDescargar,
-  trabajadasDe, // (curso, periodoId) => { [capId]: semanas } en sus PDC
 }) {
   const conRuta = cursos.filter((c) => areasDelCurso(c, area).length)
   const [cursoId, setCursoId] = useState(conRuta[0]?.id ?? '')
@@ -89,9 +87,11 @@ export default function RutaRefuerzo({
     return (
       <Modal open={abierto} onClose={onCerrar} title="🧭 Ruta de refuerzo" size="lg">
         <p className="text-sm text-slate-700">
-          La ruta sirve para <strong>Inicial</strong> (1.er y 2.° año), <strong>Primaria</strong> y{' '}
-          <strong>Secundaria</strong> de Educación Regular. Ninguno de tus cursos elegidos es de esos
-          niveles.
+          La estrategia de fortalecimiento del Ministerio trae los aprendizajes fundamentales de{' '}
+          <strong>Inicial</strong> (1.er y 2.° año) y de <strong>Primaria</strong> de 1.° a 6.° en
+          Matemática y Comunicación y Lenguajes. Ninguno de tus cursos elegidos es de esos niveles.
+          En las demás áreas puedes anotar en cada semana de tu PDC el tema que necesitan reforzar
+          (RM 0001/2026, Art. 50).
         </p>
       </Modal>
     )
@@ -102,14 +102,10 @@ export default function RutaRefuerzo({
   const niveles = nivelesDe(areaClave)
   const dominios = dominiosDe(areaClave, curso.grade)
   const indicadores = indicadoresDe(areaClave, curso.grade)
-  const trabajadas = areaClave === 'cap' ? (trabajadasDe?.(curso, periodo.id) ?? {}) : {}
-  const masTrabajada = Object.entries(trabajadas).sort((a, b) => b[1] - a[1])[0]?.[0]
-  // Por defecto, el indicador que tiene secuencia del Ministerio (en capacidades,
-  // la que más semanas se trabajó en los PDC); si no, el primero.
+  // Por defecto, el indicador que tiene secuencia del Ministerio; si no, el primero.
   const indicador =
     indicadores.find((i) => i.id === indElegido) ??
     indicadores.find((i) => tieneSecuencia(i.id)) ??
-    indicadores.find((i) => i.id === indDeCapacidad(masTrabajada)) ??
     indicadores[0]
   const base = { refuerzo, curso, periodoId: periodo.id, claveDe: claveEstudiante }
 
@@ -228,9 +224,7 @@ export default function RutaRefuerzo({
 
       {vista !== 'resumen' ? (
         <label className="mt-3 block text-xs font-semibold text-slate-600">
-          {areaClave === 'cap'
-            ? 'Capacidad (RM 0001/2026, Art. 51; indicador redactado por PDCFast)'
-            : `Indicador (${indicadores.length} del Anexo 2 para ${curso.label})`}
+          Indicador ({indicadores.length} del Anexo 2 para {curso.label})
           <select
             value={indicador.id}
             onChange={(e) => setIndElegido(e.target.value)}
@@ -244,9 +238,6 @@ export default function RutaRefuerzo({
                   return (
                     <option key={i.id} value={i.id}>
                       {i.texto}
-                      {trabajadas[capacidadDeInd(i.id)]
-                        ? ` · ${trabajadas[capacidadDeInd(i.id)]} sem. en tus PDC`
-                        : ''}
                       {marcados ? ` (${marcados} marcados)` : ''}
                     </option>
                   )
@@ -255,6 +246,14 @@ export default function RutaRefuerzo({
             ))}
           </select>
         </label>
+      ) : null}
+      {/* Lo que se fortalece es el CONTENIDO del Anexo 1; el indicador sólo lo
+          verifica. Sin esto, la ruta parecía un apoyo genérico y no un tema. */}
+      {vista !== 'resumen' && indicador.fundamental ? (
+        <p className="mt-2 rounded-lg bg-primary/5 px-3 py-2 text-xs text-slate-700">
+          <span className="font-semibold">Aprendizaje fundamental de {curso.label} (Anexo 1):</span>{' '}
+          {indicador.fundamental}
+        </p>
       ) : null}
 
       {vista === 'identificar' ? (
@@ -292,8 +291,6 @@ export default function RutaRefuerzo({
           onRefuerzo={onRefuerzo}
           onDescargar={() => descargar(['hoja'])}
           descargando={descargando === 'hoja'}
-          onHojas={areaClave === 'cap' ? () => descargar(['estudiantes']) : null}
-          descargandoHojas={descargando === 'estudiantes'}
           onIdentificar={() => setVista('identificar')}
         />
       ) : null}
@@ -410,7 +407,7 @@ function Marcar({ titulo, ayuda, momento, curso, niveles, areaClave, valorDe, co
   )
 }
 
-function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, onRefuerzo, onDescargar, descargando, onIdentificar, onHojas, descargandoHojas }) {
+function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, onRefuerzo, onDescargar, descargando, onIdentificar }) {
   const { grupos, sinMarca } = estaciones({
     refuerzo,
     curso,
@@ -511,18 +508,7 @@ function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, o
           Sin marcar todavía ({sinMarca.length}): {sinMarca.map((x) => x.estudiante.name).join(', ')}.
         </p>
       ) : null}
-      <div className="flex flex-wrap justify-end gap-2">
-        {/* Capacidades: una hoja por estudiante con la consigna de su estación. */}
-        {onHojas ? (
-          <button
-            type="button"
-            disabled={descargandoHojas}
-            onClick={onHojas}
-            className="rounded-lg border border-primary/40 bg-card px-4 py-2 text-sm font-semibold text-primary disabled:opacity-50"
-          >
-            {descargandoHojas ? 'Preparando…' : '🖨️ Hojas para cada estudiante (PDF)'}
-          </button>
-        ) : null}
+      <div className="flex justify-end">
         <button
           type="button"
           disabled={descargando}

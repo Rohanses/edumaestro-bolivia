@@ -1,9 +1,9 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import CeldaSelector from './CeldaSelector.jsx'
 import EnfoqueBadge from './EnfoqueBadge.jsx'
 import Badge from './ui/Badge.jsx'
 import { paginasDelCuaderno } from '../lib/cuadernoActividades.js'
-import { MAX_CAPACIDADES_SEMANA } from '../lib/capacidades.js'
+import { lineaDeFortalecimiento } from '../lib/rutaRefuerzo.js'
 
 /**
  * Card de UNA semana del PDC en el editor visual.
@@ -24,21 +24,18 @@ export default function SemanaCard({
   cuaderno, // tema del Cuaderno de Actividades 2025 que corresponde al contenido, o null
   incluirCuaderno,
   onIncluirCuaderno,
-  fortalecimiento, // actividad de la Estrategia de Fortalecimiento 2026 para el tema, o null
-  incluirFortalecimiento,
-  onIncluirFortalecimiento,
-  capacidades, // las 7 capacidades del Art. 51 adaptadas al tema (lib/capacidades.js), o null
-  capacidadesElegidas = [], // ids elegidos para esta semana
-  onCambiarCapacidades,
-  criterioCapacidad, // id de la capacidad que es criterio del área DESDE esta semana, o null
-  criterioEnOtraSemana, // número de la semana que ya tiene el criterio, o null
-  onUsarComoCriterio,
+  aFortalecer, // aprendizajes fundamentales que se pueden elegir (lib/rutaRefuerzo.js), o null si el área no tiene Anexo 1
+  fortalecimiento, // el contenido a fortalecer guardado en esta semana, o null
+  onCambiarFortalecimiento,
 }) {
   const { contenido, secuencia } = semana ?? {}
   const tieneContenido = !!contenido
   const tieneSecuencia = !!secuencia
   // Único por tarjeta: hay una SemanaCard por semana en la misma pantalla.
   const idBase = useId()
+  // En las áreas sin Anexo 1 el campo se abre a pedido: en cada semana de cada
+  // área, un campo vacío más sería ruido.
+  const [anotarTema, setAnotarTema] = useState(false)
 
   return (
     <div
@@ -120,108 +117,109 @@ export default function SemanaCard({
             </div>
           )}
 
-          {/* Estrategia de Fortalecimiento 2026: también la elige el maestro. */}
-          {tieneContenido && fortalecimiento && (
+          {/* Contenido a fortalecer (Estrategia de Fortalecimiento 2026, RM 0001/2026
+              Art. 50): un aprendizaje fundamental del Anexo 1 que el curso no
+              consolidó, trabajado por estaciones junto al tema nuevo. Es para el
+              curso, no para un estudiante con necesidades educativas: eso es una
+              adaptación curricular y va en su propia tabla. */}
+          {tieneContenido && (aFortalecer || fortalecimiento || anotarTema) ? (
             <div className="rounded-xl border border-emerald-300/60 bg-card px-3 py-2">
-              <p className="text-xs text-slate-700">
-                🧭 <span className="font-medium">Fortalecimiento ({fortalecimiento.dominio})</span>:{' '}
-                {fortalecimiento.actividad}
-              </p>
               <label
-                htmlFor={`${idBase}-fortalecimiento`}
-                className="mt-1.5 flex items-center gap-2 text-xs text-slate-600"
+                htmlFor={`${idBase}-fortalecer`}
+                className="block text-xs font-medium text-slate-700"
               >
-                <input
-                  id={`${idBase}-fortalecimiento`}
-                  type="checkbox"
-                  checked={!!incluirFortalecimiento}
-                  onChange={(e) => onIncluirFortalecimiento?.(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-primary"
-                />
-                Incluir el trabajo por estaciones en la Práctica del PDC
-              </label>
-            </div>
-          )}
-
-          {/* Las capacidades del Art. 51 de la RM 0001/2026: una o dos por semana.
-              Las demás se apagan al llegar a dos para que la Práctica no se llene. */}
-          {tieneContenido && capacidades && (
-            <div className="rounded-xl border border-primary/30 bg-card px-3 py-2">
-              <p className="text-xs font-medium text-slate-700">
-                💪 Capacidades de esta semana{' '}
+                📌 Contenido a fortalecer{' '}
                 <span className="font-normal text-slate-500">
-                  (elige hasta {MAX_CAPACIDADES_SEMANA} · RM 0001/2026, Art. 51)
+                  (opcional ·{' '}
+                  {aFortalecer ? 'aprendizajes fundamentales, Anexo 1' : 'RM 0001/2026, Art. 50'})
                 </span>
-              </p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {capacidades.map((c) => {
-                  const elegida = capacidadesElegidas.includes(c.id)
-                  const lleno = !elegida && capacidadesElegidas.length >= MAX_CAPACIDADES_SEMANA
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      aria-pressed={elegida}
-                      disabled={lleno}
-                      onClick={() =>
-                        onCambiarCapacidades?.(
-                          elegida
-                            ? capacidadesElegidas.filter((id) => id !== c.id)
-                            : [...capacidadesElegidas, c.id],
-                        )
-                      }
-                      className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${elegida ? 'border-primary bg-primary text-white' : 'border-border bg-card text-slate-700'} ${lleno ? 'opacity-40' : ''}`}
-                    >
-                      {c.emoji} {c.nombre}
-                    </button>
-                  )
-                })}
-              </div>
-              {capacidades
-                .filter((c) => capacidadesElegidas.includes(c.id))
-                .map((c) => {
-                  const esCriterio = criterioCapacidad === c.id
-                  return (
-                    <div key={c.id} className="mt-2 rounded-lg bg-primary/5 px-2.5 py-2">
-                      <p className="text-xs text-slate-700">
-                        <span className="font-medium">
-                          {c.emoji} {c.nombre}
-                        </span>
-                        : {c.actividad}
-                      </p>
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        Se suma a la Práctica del PDC.
-                      </p>
-                      {esCriterio ? (
-                        <p className="mt-1.5 text-xs text-success">
-                          ✓ Es criterio de {c.criterio.dimension === 'SABER' ? 'Saber' : 'Hacer'}{' '}
-                          del área: «{c.criterio.texto}»{' '}
-                          <button
-                            type="button"
-                            onClick={() => onUsarComoCriterio?.(null)}
-                            className="ml-1 underline text-slate-500"
-                          >
-                            Quitar
-                          </button>
-                        </p>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onUsarComoCriterio?.(c.id)}
-                          className="mt-1.5 rounded-lg border border-primary/40 px-2 py-1 text-xs text-primary"
-                        >
-                          Usar como criterio de{' '}
-                          {c.criterio.dimension === 'SABER' ? 'Saber' : 'Hacer'}
-                          {criterioEnOtraSemana
-                            ? ` (reemplaza el de la semana ${criterioEnOtraSemana})`
-                            : ''}
-                        </button>
-                      )}
-                    </div>
-                  )
-                })}
+              </label>
+              {aFortalecer ? (
+                <select
+                  id={`${idBase}-fortalecer`}
+                  value={fortalecimiento?.id ?? ''}
+                  onChange={(e) => {
+                    const o = aFortalecer.opciones.find((x) => x.id === e.target.value)
+                    onCambiarFortalecimiento?.(
+                      o
+                        ? {
+                            id: o.id,
+                            grado: o.grado,
+                            dominio: o.dominio,
+                            texto: o.texto,
+                            actividad: o.actividad,
+                          }
+                        : null,
+                    )
+                  }}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs text-slate-800"
+                >
+                  <option value="">Ninguno esta semana</option>
+                  {[aFortalecer.grado, aFortalecer.grado - 1]
+                    .filter((g) => aFortalecer.opciones.some((o) => o.grado === g))
+                    .map((g) => (
+                      <optgroup
+                        key={g}
+                        label={
+                          g === aFortalecer.grado
+                            ? `${aFortalecer.area} · ${g}.° (este grado)`
+                            : `${aFortalecer.area} · ${g}.° (si el curso arrastra rezago)`
+                        }
+                      >
+                        {aFortalecer.opciones
+                          .filter((o) => o.grado === g)
+                          .map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.sugerido ? '★ ' : ''}
+                              {o.dominio}: {o.texto}
+                            </option>
+                          ))}
+                      </optgroup>
+                    ))}
+                </select>
+              ) : (
+                <input
+                  id={`${idBase}-fortalecer`}
+                  type="text"
+                  value={fortalecimiento?.libre ?? ''}
+                  onChange={(e) =>
+                    onCambiarFortalecimiento?.(e.target.value ? { libre: e.target.value } : null)
+                  }
+                  placeholder="El tema que tu evaluación mostró que no lograron"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs text-slate-800"
+                />
+              )}
+              {fortalecimiento && (fortalecimiento.texto || fortalecimiento.libre || fortalecimiento.dominio) ? (
+                <p className="mt-1.5 text-[11px] text-slate-500">
+                  Se suma a la Práctica: {lineaDeFortalecimiento(fortalecimiento)}{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCambiarFortalecimiento?.(null)
+                      setAnotarTema(false)
+                    }}
+                    className="underline"
+                  >
+                    Quitar
+                  </button>
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-slate-500">
+                  {aFortalecer
+                    ? '★ = el que corresponde al tema de esta semana. Para los estudiantes que aún no lo logran, por estaciones.'
+                    : 'Para los estudiantes que aún no lo logran, por estaciones. No es una adaptación curricular.'}
+                </p>
+              )}
             </div>
-          )}
+          ) : tieneContenido && onCambiarFortalecimiento ? (
+            <button
+              type="button"
+              onClick={() => setAnotarTema(true)}
+              className="text-xs text-primary underline"
+            >
+              + Contenido a fortalecer (Art. 50)
+            </button>
+          ) : null}
 
           {/* Secuencia didáctica (los 4 momentos) */}
           {tieneContenido && (
