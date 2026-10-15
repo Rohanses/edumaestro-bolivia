@@ -1,4 +1,4 @@
-import { armarCurso } from './listaPegada.js'
+import { armarCurso, cursoDelPdc } from './listaPegada.js'
 
 /**
  * Un curso de EJEMPLO para recorrer el cuaderno sin la lista de verdad.
@@ -27,12 +27,11 @@ export const NOMBRES_EJEMPLO = [
   'TICONA FLORES BENJAMÍN',
 ]
 
-const NIVELES = ['Inicial', 'Primaria', 'Secundaria']
-
 /** El nivel y el grado del último PDC del maestro, para que el ejemplo se parezca a su curso. */
 function cursoParecido(ultimoPdc) {
-  const nivel = NIVELES.find((n) => String(ultimoPdc?.nivel ?? '').startsWith(n)) ?? 'Primaria'
-  const grado = String(ultimoPdc?.grado ?? '').match(/\d/)?.[0] ?? (nivel === 'Inicial' ? '2' : '4')
+  const delPdc = cursoDelPdc(ultimoPdc)
+  const nivel = ['Inicial', 'Primaria', 'Secundaria'].includes(delPdc.nivel) ? delPdc.nivel : 'Primaria'
+  const grado = delPdc.grado || (nivel === 'Inicial' ? '2' : '4')
   return { nivel, grado, paralelo: 'A', turno: 'Mañana' }
 }
 
