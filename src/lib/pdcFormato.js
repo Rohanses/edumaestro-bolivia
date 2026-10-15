@@ -1,8 +1,7 @@
 import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
 import { cargaHorariaSemanal } from './cargaHoraria.js'
 import { lineaDelCuaderno } from './cuadernoActividades.js'
-import { lineaDeFortalecimiento } from './rutaRefuerzo.js'
-import { criterioCapacidadVigente, lineaDeCapacidad } from './capacidades.js'
+import { fortalecimientoVigente, lineaDeFortalecimiento } from './rutaRefuerzo.js'
 
 /**
  * Aplana un área del editor ({ area, objetivo, semanas:[{contenido, secuencia, periodos}] })
@@ -84,17 +83,10 @@ export function semanaAFormato(s) {
   // el texto, no la casilla), así que no se repite.
   const cuaderno =
     s.cuaderno && s.cuaderno.contenidoId === s.contenido?.id ? lineaDelCuaderno(s.cuaderno) : ''
-  // Lo mismo con la actividad de la Estrategia de Fortalecimiento (lib/rutaRefuerzo.js).
-  const fortalecimiento =
-    s.fortalecimiento && s.fortalecimiento.contenidoId === s.contenido?.id
-      ? lineaDeFortalecimiento(s.fortalecimiento)
-      : ''
-  // Y las capacidades del Art. 51 que el maestro eligió para esta semana
-  // (lib/capacidades.js): se guarda el texto ya adaptado al tema.
-  const capacidades =
-    s.capacidades && s.capacidades.contenidoId === s.contenido?.id
-      ? (s.capacidades.items ?? []).map(lineaDeCapacidad)
-      : []
+  // El contenido a fortalecer de la semana (lib/rutaRefuerzo.js): un aprendizaje
+  // fundamental del Anexo 1, o el tema que el maestro anotó (Art. 50).
+  const vigente = fortalecimientoVigente(s)
+  const fortalecimiento = vigente ? lineaDeFortalecimiento(vigente) : ''
   const momentos = momentosDeSecuencia(sec)
     .map((m) => {
       if (m.momento !== 'Práctica') return m.texto
@@ -102,7 +94,6 @@ export function semanaAFormato(s) {
       if (cuaderno && !texto.includes(cuaderno)) texto = `${texto}\n${cuaderno}`
       if (fortalecimiento && !texto.includes(fortalecimiento))
         texto = `${texto}\n${fortalecimiento}`
-      for (const linea of capacidades) if (!texto.includes(linea)) texto = `${texto}\n${linea}`
       return texto
     })
     .join('\n\n')
@@ -148,15 +139,6 @@ export function criteriosDeArea(areaObj, periodosSemana) {
   const cupo = cupoCriterios(periodosSemana)
   const elegidos = { SER: [], SABER: [], HACER: [] }
   const vistos = { SER: new Set(), SABER: new Set(), HACER: new Set() }
-
-  // El criterio de una capacidad (lib/capacidades.js) entra PRIMERO y ocupa un
-  // lugar del cupo: desplaza al último de su dimensión en vez de sumarse, porque
-  // cuántos criterios lleva el PDC lo fija la carga horaria, no el maestro.
-  const cc = criterioCapacidadVigente(areaObj)
-  if (cc) {
-    elegidos[cc.dimension].push(cc.texto)
-    vistos[cc.dimension].add(clave(cc.texto))
-  }
 
   for (const semana of areaObj?.semanas ?? []) {
     for (const c of semana?.secuencia?.criterios ?? []) {

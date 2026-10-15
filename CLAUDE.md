@@ -31,6 +31,12 @@ correcto escrito en el repositorio: la información estaba, nadie la cruzó.
   primera, y la carga horaria fija cuántos entran: 2 h/sem → 2·2·2; 4+ h/sem → SER 2 · SABER 3 ·
   HACER 3 (`docs/analisis-pedagogico.md` §4.4). `DECIDIR` no lleva criterio en el PDC (Art. 29 II):
   va a la autoevaluación.
+- **Fortalecimiento ≠ adaptación curricular ≠ Art. 51.** Fortalecer (Art. 50 + Estrategia
+  Nacional 2026) es consolidar **contenidos concretos**: los *aprendizajes fundamentales* del
+  grado (Anexo 1, sólo Inicial y Primaria Mat/CyL), por estaciones. Las adaptaciones (Art. 35, 37)
+  son para estudiantes con necesidades educativas. Los procesos del Art. 51 II (lógico, lectura,
+  científico, creatividad) van en todas las clases, para todos. Ya se publicó una vez lo del Art. 51
+  rotulado como «Fortalecimiento» (PR #31) y hubo que retirarlo.
 - **RM 0186/2024** — Educación Especial, Modalidad Directa: la evaluación es **cualitativa**
   (`N.A.O.` / `A.O.C.A.` / `A.O.S.A.`), nunca la escala numérica de Regular. `A.O.S.A.` exige
   generalización demostrada (2 ambientes y 2 personas): una ejecución aislada no basta.

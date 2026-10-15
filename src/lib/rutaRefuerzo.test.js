@@ -7,7 +7,7 @@ import {
   areasDelCurso,
   conteo,
   estaciones,
-  fortalecimientoDelTema,
+  contenidosAFortalecer,
   indicadoresDe,
   lineaDeFortalecimiento,
   marcaDe,
@@ -54,12 +54,9 @@ describe('los anexos del Ministerio', () => {
   })
 
   it('cada indicador tiene un id único y texto', () => {
-    // Las capacidades repiten a propósito el mismo indicador en los seis años.
     const ids = Object.keys(AREAS_REFUERZO)
-      .filter((a) => a !== 'cap')
       .flatMap((a) => Object.keys(AREAS_REFUERZO[a].grados).flatMap((g) => indicadoresDe(a, g)))
     expect(new Set(ids.map((i) => i.id)).size).toBe(ids.length)
-    expect(new Set(indicadoresDe('cap', '4').map((i) => i.id)).size).toBe(7)
     expect(ids.every((i) => i.texto.length > 10)).toBe(true)
   })
 
@@ -83,12 +80,14 @@ describe('los anexos del Ministerio', () => {
 })
 
 describe('qué cursos tienen ruta', () => {
-  it('Primaria: sus dos áreas (la del cuaderno primero) y las capacidades; Inicial la suya; Secundaria las capacidades', () => {
-    expect(areasDelCurso(curso, 'Matemática')).toEqual(['mat', 'cyl', 'cap'])
-    expect(areasDelCurso(curso, 'Comunicación y Lenguajes')).toEqual(['cyl', 'mat', 'cap'])
+  it('Primaria: sus dos áreas (la del cuaderno primero); Inicial la suya; Secundaria ninguna', () => {
+    expect(areasDelCurso(curso, 'Matemática')).toEqual(['mat', 'cyl'])
+    expect(areasDelCurso(curso, 'Comunicación y Lenguajes')).toEqual(['cyl', 'mat'])
     expect(areasDelCurso({ level: 'INICIAL', grade: '2' })).toEqual(['ini'])
-    // Secundaria no tiene Anexo 2: las capacidades del Art. 51 hacen ese papel.
-    expect(areasDelCurso({ level: 'SECUNDARIA', grade: '3' })).toEqual(['cap'])
+    // El Ministerio no publicó aprendizajes fundamentales para Secundaria: no se
+    // inventa una ruta (antes se usaban las «capacidades» del Art. 51, que no son
+    // fortalecimiento sino procesos de todas las clases).
+    expect(areasDelCurso({ level: 'SECUNDARIA', grade: '3' })).toEqual([])
     expect(nivelesDe('ini')).toEqual(['P', 'L'])
   })
 })
@@ -158,29 +157,93 @@ describe('el mensaje a la familia', () => {
   })
 })
 
-describe('el recuadro de Fortalecimiento del PDC', () => {
-  it('encuentra el dominio del tema en Primaria Matemática y Comunicación', () => {
-    expect(fortalecimientoDelTema({ nivel: 'Primaria', area: 'Matemática', grado: '3°', titulo: 'La adición con números de tres cifras' })?.dominio).toMatch(/[Nn]úmer/)
-    expect(fortalecimientoDelTema({ nivel: 'Primaria', area: 'Comunicación y Lenguajes', grado: '2°', titulo: 'Leemos poemas' })).not.toBeNull()
-    expect(fortalecimientoDelTema({ nivel: 'Secundaria', area: 'Matemática', grado: '3°', titulo: 'Fracciones' })).toBeNull()
-    expect(fortalecimientoDelTema({ nivel: 'Primaria', area: 'Ciencias Naturales', grado: '3°', titulo: 'Las plantas' })).toBeNull()
+describe('lo que se fortalece es un contenido del Anexo 1, no una habilidad suelta', () => {
+  it('cada dominio de cada grado trae sus aprendizajes fundamentales', () => {
+    for (const a of ['mat', 'cyl']) {
+      for (const g of ['1', '2', '3', '4', '5', '6']) {
+        for (const d of AREAS_REFUERZO[a].grados[g]) {
+          expect(d.fundamentales.length).toBeGreaterThan(0)
+          expect(d.fundamentales.every((t) => t.length > 15)).toBe(true)
+        }
+      }
+    }
+    for (const g of ['1', '2']) {
+      expect(AREAS_REFUERZO.ini.grados[g].every((d) => d.fundamentales.length === 1)).toBe(true)
+    }
+    // Copia literal del Anexo 1 de Matemática, 3.°.
+    expect(AREAS_REFUERZO.mat.grados['3'][0].fundamentales).toContain(
+      'Multiplicación y división exacta de números naturales.',
+    )
+    expect(indicadoresDe('mat', '3')[0].fundamental).toMatch(/Multiplicación y división exacta/)
   })
 
-  const f = fortalecimientoDelTema({ nivel: 'Primaria', area: 'Matemática', grado: '3°', titulo: 'La adición' })
+  it('ofrece los contenidos del grado y del anterior, y sugiere el del tema sin elegirlo', () => {
+    const r = contenidosAFortalecer({
+      nivel: 'Primaria',
+      area: 'Matemática',
+      grado: '3°',
+      titulo: 'La adición con números de tres cifras',
+    })
+    expect(r.grado).toBe(3)
+    expect(r.opciones.filter((o) => o.grado === 3)).toHaveLength(6)
+    expect(r.opciones.filter((o) => o.grado === 2)).toHaveLength(6)
+    const sugeridos = r.opciones.filter((o) => o.sugerido)
+    expect(sugeridos).toHaveLength(1)
+    // 3.° no tiene adición en su Anexo 1: se sugiere la de 2.°, que es la base.
+    expect(sugeridos[0]).toMatchObject({ grado: 2, dominio: 'Números y operaciones' })
+    expect(sugeridos[0].texto).toMatch(/adición y sustracción/)
+    // El Anexo 3 de 2.° no trae actividad de adición: no se le cuelga otra.
+    expect(sugeridos[0].actividad).toBe('')
+    const mult = r.opciones.find((o) => o.grado === 2 && /multiplicación/.test(o.texto))
+    expect(mult.actividad).toMatch(/sumas repetidas|representar la división/)
+    // Sin palabra en común, el primero del dominio en el grado.
+    const multi = contenidosAFortalecer({ nivel: 'Primaria', area: 'Matemática', grado: '3°', titulo: 'Operaciones combinadas' })
+    expect(multi.opciones.find((o) => o.sugerido)).toMatchObject({ grado: 3, dominio: 'Números y operaciones' })
+    const frac = contenidosAFortalecer({ nivel: 'Primaria', area: 'Matemática', grado: '3°', titulo: 'Fracciones homogéneas' })
+    expect(frac.opciones.find((o) => o.sugerido).texto).toMatch(/fracciones homogéneas/)
+    // 1.° no tiene grado anterior en Primaria.
+    const primero = contenidosAFortalecer({ nivel: 'Primaria', area: 'Comunicación y Lenguajes', grado: '1°' })
+    expect(primero.opciones.every((o) => o.grado === 1)).toBe(true)
+  })
+
+  it('sin Anexo 1 (Secundaria y las demás áreas) no ofrece lista: el maestro escribe el tema', () => {
+    expect(contenidosAFortalecer({ nivel: 'Secundaria', area: 'Matemática', grado: '3°' })).toBeNull()
+    expect(contenidosAFortalecer({ nivel: 'Primaria', area: 'Ciencias Naturales', grado: '3°' })).toBeNull()
+  })
+
   const semana = (fortalecimiento) => ({
     contenido: { id: 'c1', titulo: 'La adición' },
     secuencia: { practica: { texto: 'Resolvemos sumas (Práctica)' }, teoria: { texto: 'Teoría' } },
     fortalecimiento,
   })
 
-  it('se suma a la Práctica sólo si el maestro la incluyó para ese tema, sin repetirse', () => {
+  it('en la Práctica nombra el contenido y el grado, y no depende del tema nuevo', () => {
+    const o = contenidosAFortalecer({ nivel: 'Primaria', area: 'Matemática', grado: '3°' }).opciones.find(
+      (x) => x.grado === 2 && /multiplicación/i.test(x.texto),
+    )
+    const f = { id: o.id, grado: o.grado, dominio: o.dominio, texto: o.texto, actividad: o.actividad }
     const linea = lineaDeFortalecimiento(f)
-    expect(semanaAFormato(semana({ contenidoId: 'c1', ...f })).momentos).toContain(linea)
-    expect(semanaAFormato(semana({ contenidoId: 'otro', ...f })).momentos).not.toContain('Fortalecimiento')
-    expect(semanaAFormato(semana(null)).momentos).not.toContain('Fortalecimiento')
-    const reabierta = semana({ contenidoId: 'c1', ...f })
+    expect(linea).toMatch(/^Fortalecimiento \(aprendizaje fundamental de 2\.°, Números y operaciones\): Comprensión básica de la multiplicación y la división, por estaciones/)
+    expect(linea).not.toMatch(/adaptaci/i)
+    expect(semanaAFormato(semana(f)).momentos).toContain(linea)
+    // Reabierto, el texto guardado ya la trae: no se repite.
+    const reabierta = semana(f)
     reabierta.secuencia.practica.texto = `Resolvemos sumas (Práctica)\n${linea}`
     expect(semanaAFormato(reabierta).momentos.split(linea).length - 1).toBe(1)
+    expect(semanaAFormato(semana(null)).momentos).not.toContain('Fortalecimiento')
+  })
+
+  it('sin Anexo 1, el tema que escribió el maestro con el respaldo del Art. 50', () => {
+    const linea = lineaDeFortalecimiento({ libre: 'Ecuaciones de primer grado.' })
+    expect(linea).toBe(
+      'Fortalecimiento de los aprendizajes (RM 0001/2026, Art. 50): reforzamiento de «Ecuaciones de primer grado» a partir de la evaluación, por estaciones: apoyo intensivo para quienes no lo lograron, consolidación para quienes están en proceso y profundización para quienes ya lo lograron.',
+    )
+  })
+
+  it('los PDC guardados antes del cambio conservan su línea mientras el tema siga', () => {
+    const viejo = { contenidoId: 'c1', dominio: 'Números y operaciones', actividad: 'Usar material concreto.' }
+    expect(semanaAFormato(semana(viejo)).momentos).toContain('Fortalecimiento de aprendizajes por estaciones')
+    expect(semanaAFormato(semana({ ...viejo, contenidoId: 'otro' })).momentos).not.toContain('Fortalecimiento')
   })
 })
 

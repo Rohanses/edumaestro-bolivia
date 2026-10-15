@@ -90,7 +90,6 @@ import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
 import { documentosDesactualizados, huellaDe, olvidarDescarga, registrarDescarga } from "../lib/documentosVinculados.js";
 import { fechaSugerida, itemsDeLogros } from "../lib/evaluacionLogros.js";
-import { capacidadesTrabajadas } from "../lib/capacidades.js";
 import { ensayosDelProyecto } from "../lib/demostracion.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
@@ -3491,7 +3490,7 @@ function CuadernoEditor({ userId }) {
         claveDe: claveEstudiante,
         partes,
       });
-      const que = partes.includes("familia") ? "notas-familia" : partes.includes("estudiantes") ? "hojas-estudiantes" : "estaciones";
+      const que = partes.includes("familia") ? "notas-familia" : "estaciones";
       doc.save(nombreCuaderno(`ruta-refuerzo-${que}-${periodo.id}`, { config, grupos: [curso] }));
       track("ruta_refuerzo_descargada", { area: areaClave, parte: que, estudiantes: curso.students?.length ?? 0 });
     } catch (error) {
@@ -3499,15 +3498,6 @@ function CuadernoEditor({ userId }) {
       setError("No se pudo crear el PDF de la ruta de refuerzo. Intenta de nuevo.");
     }
   }
-  // Las capacidades del Art. 51 que el curso trabajó en sus PDC del trimestre,
-  // leídas del texto guardado (lib/capacidades.js).
-  const capacidadesDelCurso = (curso, periodoId) => {
-    const elegidos = planes?.[curso.id]?.[periodoId]?.elegidos ?? {};
-    const textos = Object.values(elegidos)
-      .filter(Boolean)
-      .flatMap((p) => (areaDelPDC(p, config.area)?.semanas ?? []).map((sem) => sem?.momentos));
-    return capacidadesTrabajadas(textos);
-  };
   async function descargarInformeRuta({ curso, periodo, areaClave }) {
     try {
       // Las familias son un extra del informe: si no se pueden leer, sale igual.
@@ -3522,7 +3512,6 @@ function CuadernoEditor({ userId }) {
         areaClave,
         refuerzo,
         claveDe: claveEstudiante,
-        trabajadas: capacidadesDelCurso(curso, periodo.id),
         familias,
       });
       doc.save(nombreCuaderno(`informe-fortalecimiento-${periodo.id}`, { config, grupos: [curso] }));
@@ -5544,7 +5533,6 @@ function CuadernoEditor({ userId }) {
             area={config.area}
             maestro={config.maestro}
             onDescargar={descargarRuta}
-            trabajadasDe={capacidadesDelCurso}
           />
         </Suspense>
       ) : null}
