@@ -1,9 +1,8 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import CeldaSelector from './CeldaSelector.jsx'
 import EnfoqueBadge from './EnfoqueBadge.jsx'
 import Badge from './ui/Badge.jsx'
 import { paginasDelCuaderno } from '../lib/cuadernoActividades.js'
-import { lineaDeFortalecimiento } from '../lib/rutaRefuerzo.js'
 
 /**
  * Card de UNA semana del PDC en el editor visual.
@@ -24,18 +23,12 @@ export default function SemanaCard({
   cuaderno, // tema del Cuaderno de Actividades 2025 que corresponde al contenido, o null
   incluirCuaderno,
   onIncluirCuaderno,
-  aFortalecer, // aprendizajes fundamentales que se pueden elegir (lib/rutaRefuerzo.js), o null si el área no tiene Anexo 1
-  fortalecimiento, // el contenido a fortalecer guardado en esta semana, o null
-  onCambiarFortalecimiento,
 }) {
   const { contenido, secuencia } = semana ?? {}
   const tieneContenido = !!contenido
   const tieneSecuencia = !!secuencia
   // Único por tarjeta: hay una SemanaCard por semana en la misma pantalla.
   const idBase = useId()
-  // En las áreas sin Anexo 1 el campo se abre a pedido: en cada semana de cada
-  // área, un campo vacío más sería ruido.
-  const [anotarTema, setAnotarTema] = useState(false)
 
   return (
     <div
@@ -116,110 +109,6 @@ export default function SemanaCard({
               </label>
             </div>
           )}
-
-          {/* Contenido a fortalecer (Estrategia de Fortalecimiento 2026, RM 0001/2026
-              Art. 50): un aprendizaje fundamental del Anexo 1 que el curso no
-              consolidó, trabajado por estaciones junto al tema nuevo. Es para el
-              curso, no para un estudiante con necesidades educativas: eso es una
-              adaptación curricular y va en su propia tabla. */}
-          {tieneContenido && (aFortalecer || fortalecimiento || anotarTema) ? (
-            <div className="rounded-xl border border-emerald-300/60 bg-card px-3 py-2">
-              <label
-                htmlFor={`${idBase}-fortalecer`}
-                className="block text-xs font-medium text-slate-700"
-              >
-                📌 Contenido a fortalecer{' '}
-                <span className="font-normal text-slate-500">
-                  (opcional ·{' '}
-                  {aFortalecer ? 'aprendizajes fundamentales, Anexo 1' : 'RM 0001/2026, Art. 50'})
-                </span>
-              </label>
-              {aFortalecer ? (
-                <select
-                  id={`${idBase}-fortalecer`}
-                  value={fortalecimiento?.id ?? ''}
-                  onChange={(e) => {
-                    const o = aFortalecer.opciones.find((x) => x.id === e.target.value)
-                    onCambiarFortalecimiento?.(
-                      o
-                        ? {
-                            id: o.id,
-                            grado: o.grado,
-                            dominio: o.dominio,
-                            texto: o.texto,
-                            actividad: o.actividad,
-                          }
-                        : null,
-                    )
-                  }}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs text-slate-800"
-                >
-                  <option value="">Ninguno esta semana</option>
-                  {[aFortalecer.grado, aFortalecer.grado - 1]
-                    .filter((g) => aFortalecer.opciones.some((o) => o.grado === g))
-                    .map((g) => (
-                      <optgroup
-                        key={g}
-                        label={
-                          g === aFortalecer.grado
-                            ? `${aFortalecer.area} · ${g}.° (este grado)`
-                            : `${aFortalecer.area} · ${g}.° (si el curso arrastra rezago)`
-                        }
-                      >
-                        {aFortalecer.opciones
-                          .filter((o) => o.grado === g)
-                          .map((o) => (
-                            <option key={o.id} value={o.id}>
-                              {o.sugerido ? '★ ' : ''}
-                              {o.dominio}: {o.texto}
-                            </option>
-                          ))}
-                      </optgroup>
-                    ))}
-                </select>
-              ) : (
-                <input
-                  id={`${idBase}-fortalecer`}
-                  type="text"
-                  value={fortalecimiento?.libre ?? ''}
-                  onChange={(e) =>
-                    onCambiarFortalecimiento?.(e.target.value ? { libre: e.target.value } : null)
-                  }
-                  placeholder="El tema que tu evaluación mostró que no lograron"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs text-slate-800"
-                />
-              )}
-              {fortalecimiento && (fortalecimiento.texto || fortalecimiento.libre || fortalecimiento.dominio) ? (
-                <p className="mt-1.5 text-[11px] text-slate-500">
-                  Se suma a la Práctica: {lineaDeFortalecimiento(fortalecimiento)}{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onCambiarFortalecimiento?.(null)
-                      setAnotarTema(false)
-                    }}
-                    className="underline"
-                  >
-                    Quitar
-                  </button>
-                </p>
-              ) : (
-                <p className="mt-1 text-[11px] text-slate-500">
-                  {aFortalecer
-                    ? '★ = el que corresponde al tema de esta semana. Para los estudiantes que aún no lo logran, por estaciones.'
-                    : 'Para los estudiantes que aún no lo logran, por estaciones. No es una adaptación curricular.'}
-                </p>
-              )}
-            </div>
-          ) : tieneContenido && onCambiarFortalecimiento ? (
-            <button
-              type="button"
-              onClick={() => setAnotarTema(true)}
-              className="text-xs text-primary underline"
-            >
-              + Contenido a fortalecer (Art. 50)
-            </button>
-          ) : null}
 
           {/* Secuencia didáctica (los 4 momentos) */}
           {tieneContenido && (

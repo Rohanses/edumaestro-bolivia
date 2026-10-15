@@ -9,7 +9,6 @@ import {
   estaciones,
   contenidosAFortalecer,
   indicadoresDe,
-  lineaDeFortalecimiento,
   marcaDe,
   marcarSinMarca,
   mensajeFamilia,
@@ -217,33 +216,12 @@ describe('lo que se fortalece es un contenido del Anexo 1, no una habilidad suel
     fortalecimiento,
   })
 
-  it('en la Práctica nombra el contenido y el grado, y no depende del tema nuevo', () => {
-    const o = contenidosAFortalecer({ nivel: 'Primaria', area: 'Matemática', grado: '3°' }).opciones.find(
-      (x) => x.grado === 2 && /multiplicación/i.test(x.texto),
-    )
-    const f = { id: o.id, grado: o.grado, dominio: o.dominio, texto: o.texto, actividad: o.actividad }
-    const linea = lineaDeFortalecimiento(f)
-    expect(linea).toMatch(/^Fortalecimiento \(aprendizaje fundamental de 2\.°, Números y operaciones\): Comprensión básica de la multiplicación y la división, por estaciones/)
-    expect(linea).not.toMatch(/adaptaci/i)
-    expect(semanaAFormato(semana(f)).momentos).toContain(linea)
-    // Reabierto, el texto guardado ya la trae: no se repite.
-    const reabierta = semana(f)
-    reabierta.secuencia.practica.texto = `Resolvemos sumas (Práctica)\n${linea}`
-    expect(semanaAFormato(reabierta).momentos.split(linea).length - 1).toBe(1)
-    expect(semanaAFormato(semana(null)).momentos).not.toContain('Fortalecimiento')
-  })
-
-  it('sin Anexo 1, el tema que escribió el maestro con el respaldo del Art. 50', () => {
-    const linea = lineaDeFortalecimiento({ libre: 'Ecuaciones de primer grado.' })
-    expect(linea).toBe(
-      'Fortalecimiento de los aprendizajes (RM 0001/2026, Art. 50): reforzamiento de «Ecuaciones de primer grado» a partir de la evaluación, por estaciones: apoyo intensivo para quienes no lo lograron, consolidación para quienes están en proceso y profundización para quienes ya lo lograron.',
-    )
-  })
-
-  it('los PDC guardados antes del cambio conservan su línea mientras el tema siga', () => {
-    const viejo = { contenidoId: 'c1', dominio: 'Números y operaciones', actividad: 'Usar material concreto.' }
-    expect(semanaAFormato(semana(viejo)).momentos).toContain('Fortalecimiento de aprendizajes por estaciones')
-    expect(semanaAFormato(semana({ ...viejo, contenidoId: 'otro' })).momentos).not.toContain('Fortalecimiento')
+  it('la semana ya no suma una línea de fortalecimiento: va en su propio apartado', () => {
+    // Un PDC armado con el recuadro semanal (15-10-2026, unas horas en línea) no
+    // arrastra una línea que el maestro ya no puede ver ni quitar en el editor.
+    const f = { id: 'mat-2-n-f1', grado: 2, dominio: 'Números y operaciones', texto: 'Multiplicación.' }
+    expect(semanaAFormato(semana(f)).momentos).not.toContain('Fortalecimiento')
+    expect(semanaAFormato(semana({ contenidoId: 'c1', dominio: 'x', actividad: 'y' })).momentos).not.toContain('Fortalecimiento')
   })
 })
 

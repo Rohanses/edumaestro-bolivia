@@ -1,0 +1,542 @@
+[
+ {
+  "id": "mat-1-n-f0",
+  "grado": 1,
+  "dominio": "Números y operaciones",
+  "objetivo": "Lectura y escritura de números naturales mediante el sistema de numeración decimal.",
+  "indicadores_anexo2": [
+   "Lee y escribe los números naturales hasta dos dígitos.",
+   "Compone y descompone decenas y unidades.",
+   "Resuelve problemas sencillos de adición y sustracción hasta dos dígitos."
+  ],
+  "actividades_anexo3": [
+   "Representación de cantidades con semillas, tapitas o palitos y escritura del número correspondiente.",
+   "Agrupación de objetos en decenas y unidades para componer y descomponer números."
+  ]
+ },
+ {
+  "id": "mat-1-n-f1",
+  "grado": 1,
+  "dominio": "Números y operaciones",
+  "objetivo": "Resolución de adiciones y sustracciones con números naturales.",
+  "indicadores_anexo2": [
+   "Lee y escribe los números naturales hasta dos dígitos.",
+   "Compone y descompone decenas y unidades.",
+   "Resuelve problemas sencillos de adición y sustracción hasta dos dígitos."
+  ],
+  "actividades_anexo3": [
+   "Representación de cantidades con semillas, tapitas o palitos y escritura del número correspondiente.",
+   "Agrupación de objetos en decenas y unidades para componer y descomponer números."
+  ]
+ },
+ {
+  "id": "mat-1-g-f0",
+  "grado": 1,
+  "dominio": "Geometría y medida",
+  "objetivo": "Reconocimiento de figuras geométricas básicas presentes en su entorno.",
+  "indicadores_anexo2": [
+   "Identifica círculos, triángulos, cuadrados y rectángulos en objetos de su entorno.",
+   "Clasifica figuras según su forma y características.",
+   "Compara longitudes de objetos (largo, corto)."
+  ],
+  "actividades_anexo3": [
+   "Identificación y clasificación de círculos, triángulos, cuadrados y rectángulos presentes en objetos del aula según su forma.",
+   "Comparación y ordenación de objetos del aula según su longitud, utilizando las expresiones largo, corto, más largo y más corto."
+  ]
+ },
+ {
+  "id": "mat-1-g-f1",
+  "grado": 1,
+  "dominio": "Geometría y medida",
+  "objetivo": "Comparación y ordenación de magnitudes de longitud y masa.",
+  "indicadores_anexo2": [
+   "Identifica círculos, triángulos, cuadrados y rectángulos en objetos de su entorno.",
+   "Clasifica figuras según su forma y características.",
+   "Compara longitudes de objetos (largo, corto)."
+  ],
+  "actividades_anexo3": [
+   "Identificación y clasificación de círculos, triángulos, cuadrados y rectángulos presentes en objetos del aula según su forma.",
+   "Comparación y ordenación de objetos del aula según su longitud, utilizando las expresiones largo, corto, más largo y más corto."
+  ]
+ },
+ {
+  "id": "mat-1-e-f0",
+  "grado": 1,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Seriación y secuencias simples con objetos, figuras y números.",
+  "indicadores_anexo2": [
+   "Organiza datos (imágenes, objetos) en pictogramas simples.",
+   "Continúa secuencias de objetos, figuras o números.",
+   "Completa elementos faltantes en secuencias simples."
+  ],
+  "actividades_anexo3": [
+   "Observación y continuación de secuencias con objetos, colores o figuras, colocando los elementos que faltan siguiendo el patrón.",
+   "Registro y representación de datos sencillos de la clase en un pictograma, respondiendo preguntas sobre la información."
+  ]
+ },
+ {
+  "id": "mat-1-e-f1",
+  "grado": 1,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Lectura de datos sencillos en pictogramas y representaciones gráficas.",
+  "indicadores_anexo2": [
+   "Organiza datos (imágenes, objetos) en pictogramas simples.",
+   "Continúa secuencias de objetos, figuras o números.",
+   "Completa elementos faltantes en secuencias simples."
+  ],
+  "actividades_anexo3": [
+   "Observación y continuación de secuencias con objetos, colores o figuras, colocando los elementos que faltan siguiendo el patrón.",
+   "Registro y representación de datos sencillos de la clase en un pictograma, respondiendo preguntas sobre la información."
+  ]
+ },
+ {
+  "id": "mat-2-n-f0",
+  "grado": 2,
+  "dominio": "Números y operaciones",
+  "objetivo": "Resolución de problemas de adición y sustracción con números naturales.",
+  "indicadores_anexo2": [
+   "Resuelve problemas sencillos de adición y sustracción con números naturales con dos dígitos.",
+   "Representa situaciones de multiplicación mediante cantidades iguales o sumas repetidas.",
+   "Representa la división mediante repartos o agrupaciones iguales."
+  ],
+  "actividades_anexo3": [
+   "Formación de colecciones con igual cantidad de objetos y representación de multiplicaciones como sumas repetidas.",
+   "Distribución de materiales mediante repartos o agrupaciones iguales para representar la división."
+  ]
+ },
+ {
+  "id": "mat-2-n-f1",
+  "grado": 2,
+  "dominio": "Números y operaciones",
+  "objetivo": "Comprensión básica de la multiplicación y la división.",
+  "indicadores_anexo2": [
+   "Resuelve problemas sencillos de adición y sustracción con números naturales con dos dígitos.",
+   "Representa situaciones de multiplicación mediante cantidades iguales o sumas repetidas.",
+   "Representa la división mediante repartos o agrupaciones iguales."
+  ],
+  "actividades_anexo3": [
+   "Formación de colecciones con igual cantidad de objetos y representación de multiplicaciones como sumas repetidas.",
+   "Distribución de materiales mediante repartos o agrupaciones iguales para representar la división."
+  ]
+ },
+ {
+  "id": "mat-2-g-f0",
+  "grado": 2,
+  "dominio": "Geometría y medida",
+  "objetivo": "Descripción de figuras y cuerpos geométricos identificando sus elementos principales.",
+  "indicadores_anexo2": [
+   "Identifica las figuras y cuerpos geométricos.",
+   "Describe figuras y cuerpos geométricos según sus características.",
+   "Mide y compara objetos según su longitud utilizando el metro, centímetro y milímetro."
+  ],
+  "actividades_anexo3": [
+   "Medición de objetos y espacios utilizando metro, centímetro y milímetro.",
+   "Registro, comparación y ordenación de medidas de longitud obtenidas de diferentes objetos."
+  ]
+ },
+ {
+  "id": "mat-2-g-f1",
+  "grado": 2,
+  "dominio": "Geometría y medida",
+  "objetivo": "Medición y comparación de magnitudes (metro, centímetro y milímetro).",
+  "indicadores_anexo2": [
+   "Identifica las figuras y cuerpos geométricos.",
+   "Describe figuras y cuerpos geométricos según sus características.",
+   "Mide y compara objetos según su longitud utilizando el metro, centímetro y milímetro."
+  ],
+  "actividades_anexo3": [
+   "Medición de objetos y espacios utilizando metro, centímetro y milímetro.",
+   "Registro, comparación y ordenación de medidas de longitud obtenidas de diferentes objetos."
+  ]
+ },
+ {
+  "id": "mat-2-e-f0",
+  "grado": 2,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Descripción de secuencias numéricas y gráficas.",
+  "indicadores_anexo2": [
+   "Continúa secuencias numéricas y gráficas.",
+   "Completa elementos faltantes en secuencias numéricas y gráficas.",
+   "Lee información presentada en pictogramas."
+  ],
+  "actividades_anexo3": [
+   "Observación y descripción de secuencias de figuras y números, completando los elementos que faltan.",
+   "Observación de tablas, pictogramas y gráficos sencillos respondiendo a preguntas como ¿cuántos hay?, ¿cuál tiene más? y ¿cuál tiene menos?"
+  ]
+ },
+ {
+  "id": "mat-2-e-f1",
+  "grado": 2,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Lectura de información presentada en tablas, pictogramas y gráficos sencillos.",
+  "indicadores_anexo2": [
+   "Continúa secuencias numéricas y gráficas.",
+   "Completa elementos faltantes en secuencias numéricas y gráficas.",
+   "Lee información presentada en pictogramas."
+  ],
+  "actividades_anexo3": [
+   "Observación y descripción de secuencias de figuras y números, completando los elementos que faltan.",
+   "Observación de tablas, pictogramas y gráficos sencillos respondiendo a preguntas como ¿cuántos hay?, ¿cuál tiene más? y ¿cuál tiene menos?"
+  ]
+ },
+ {
+  "id": "mat-3-n-f0",
+  "grado": 3,
+  "dominio": "Números y operaciones",
+  "objetivo": "Multiplicación y división exacta de números naturales.",
+  "indicadores_anexo2": [
+   "Resuelve adiciones y sustracciones con números naturales hasta tres dígitos.",
+   "Resuelve multiplicaciones y divisiones con números naturales.",
+   "Representa y resuelve adiciones y sustracciones de fracciones con igual denominador (homogéneas)."
+  ],
+  "actividades_anexo3": [
+   "Resolución de actividades con adición, sustracción, multiplicación y división mediante estaciones de trabajo.",
+   "Representación y resolución de adiciones y sustracciones sencillas de fracciones mediante figuras divididas en partes iguales."
+  ]
+ },
+ {
+  "id": "mat-3-n-f1",
+  "grado": 3,
+  "dominio": "Números y operaciones",
+  "objetivo": "Adición y sustracción de fracciones homogéneas en la resolución de problemas.",
+  "indicadores_anexo2": [
+   "Resuelve adiciones y sustracciones con números naturales hasta tres dígitos.",
+   "Resuelve multiplicaciones y divisiones con números naturales.",
+   "Representa y resuelve adiciones y sustracciones de fracciones con igual denominador (homogéneas)."
+  ],
+  "actividades_anexo3": [
+   "Resolución de actividades con adición, sustracción, multiplicación y división mediante estaciones de trabajo.",
+   "Representación y resolución de adiciones y sustracciones sencillas de fracciones mediante figuras divididas en partes iguales."
+  ]
+ },
+ {
+  "id": "mat-3-g-f0",
+  "grado": 3,
+  "dominio": "Geometría y medida",
+  "objetivo": "Representación de propiedades y elementos de figuras y cuerpos geométricos.",
+  "indicadores_anexo2": [
+   "Identifica lados, vértices y ángulos en figuras geométricas.",
+   "Identifica caras, aristas y vértices en cuerpos geométricos.",
+   "Mide, compara y ordena medidas de longitud."
+  ],
+  "actividades_anexo3": [
+   "Identificación y descripción de lados, vértices, ángulos, caras y aristas de figuras y cuerpos geométricos.",
+   "Estimación y comprobación de longitudes y masas de diferentes objetos mediante instrumentos de medida."
+  ]
+ },
+ {
+  "id": "mat-3-g-f1",
+  "grado": 3,
+  "dominio": "Geometría y medida",
+  "objetivo": "Estimación y comparación de medidas de longitud.",
+  "indicadores_anexo2": [
+   "Identifica lados, vértices y ángulos en figuras geométricas.",
+   "Identifica caras, aristas y vértices en cuerpos geométricos.",
+   "Mide, compara y ordena medidas de longitud."
+  ],
+  "actividades_anexo3": [
+   "Identificación y descripción de lados, vértices, ángulos, caras y aristas de figuras y cuerpos geométricos.",
+   "Estimación y comprobación de longitudes y masas de diferentes objetos mediante instrumentos de medida."
+  ]
+ },
+ {
+  "id": "mat-3-e-f0",
+  "grado": 3,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Representación de secuencias numéricas y gráficas.",
+  "indicadores_anexo2": [
+   "Representa y completa elementos faltantes en secuencias numéricas y gráficas.",
+   "Lee información presentada en tablas y gráficos.",
+   "Compara datos presentados en tablas y gráficos."
+  ],
+  "actividades_anexo3": [
+   "Creación y representación de secuencias numéricas y gráficas siguiendo una regla sencilla.",
+   "Lectura e identificación de datos en tablas y gráficos, comparación de cantidades y respuesta a preguntas a partir de la información."
+  ]
+ },
+ {
+  "id": "mat-3-e-f1",
+  "grado": 3,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Interpretación de la información en gráficos.",
+  "indicadores_anexo2": [
+   "Representa y completa elementos faltantes en secuencias numéricas y gráficas.",
+   "Lee información presentada en tablas y gráficos.",
+   "Compara datos presentados en tablas y gráficos."
+  ],
+  "actividades_anexo3": [
+   "Creación y representación de secuencias numéricas y gráficas siguiendo una regla sencilla.",
+   "Lectura e identificación de datos en tablas y gráficos, comparación de cantidades y respuesta a preguntas a partir de la información."
+  ]
+ },
+ {
+  "id": "mat-4-n-f0",
+  "grado": 4,
+  "dominio": "Números y operaciones",
+  "objetivo": "Multiplicación y división exacta de números naturales.",
+  "indicadores_anexo2": [
+   "Resuelve multiplicaciones con números naturales en situaciones problemáticas.",
+   "Resuelve divisiones exactas con números naturales.",
+   "Resuelve multiplicaciones de fracciones en situaciones problemáticas."
+  ],
+  "actividades_anexo3": [
+   "Resolución de problemas que combinan dos o más operaciones básicas.",
+   "Representación y uso de fracciones para expresar cantidades y resolver situaciones de reparto."
+  ]
+ },
+ {
+  "id": "mat-4-n-f1",
+  "grado": 4,
+  "dominio": "Números y operaciones",
+  "objetivo": "Multiplicación de fracciones con igual y diferente denominador.",
+  "indicadores_anexo2": [
+   "Resuelve multiplicaciones con números naturales en situaciones problemáticas.",
+   "Resuelve divisiones exactas con números naturales.",
+   "Resuelve multiplicaciones de fracciones en situaciones problemáticas."
+  ],
+  "actividades_anexo3": [
+   "Resolución de problemas que combinan dos o más operaciones básicas.",
+   "Representación y uso de fracciones para expresar cantidades y resolver situaciones de reparto."
+  ]
+ },
+ {
+  "id": "mat-4-g-f0",
+  "grado": 4,
+  "dominio": "Geometría y medida",
+  "objetivo": "Clasificación y descripción de figuras y cuerpos geométricos.",
+  "indicadores_anexo2": [
+   "Identifica lados, vértices y ángulos en figuras geométricas.",
+   "Clasifica figuras geométricas según sus lados y ángulos.",
+   "Estima longitudes y masas utilizando instrumentos."
+  ],
+  "actividades_anexo3": [
+   "Clasificación y descripción de figuras geométricas según sus lados, vértices y ángulos, explicando el criterio utilizado.",
+   "Construcción y descripción de cuerpos geométricos según sus caras, aristas y vértices."
+  ]
+ },
+ {
+  "id": "mat-4-g-f1",
+  "grado": 4,
+  "dominio": "Geometría y medida",
+  "objetivo": "Estimación y medición de magnitudes.",
+  "indicadores_anexo2": [
+   "Identifica lados, vértices y ángulos en figuras geométricas.",
+   "Clasifica figuras geométricas según sus lados y ángulos.",
+   "Estima longitudes y masas utilizando instrumentos."
+  ],
+  "actividades_anexo3": [
+   "Clasificación y descripción de figuras geométricas según sus lados, vértices y ángulos, explicando el criterio utilizado.",
+   "Construcción y descripción de cuerpos geométricos según sus caras, aristas y vértices."
+  ]
+ },
+ {
+  "id": "mat-4-e-f0",
+  "grado": 4,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Secuencias numéricas mediante reglas sencillas de formación.",
+  "indicadores_anexo2": [
+   "Continúa secuencias numéricas sencillas.",
+   "Lee información presentada en tablas y gráficos.",
+   "Interpreta información presentada en tablas y gráficos."
+  ],
+  "actividades_anexo3": [
+   "Observación de una secuencia numérica, identificando la regla de formación y explicando cómo se obtiene cada término.",
+   "Lectura, comparación e interpretación de información presentada en tablas y gráficos."
+  ]
+ },
+ {
+  "id": "mat-4-e-f1",
+  "grado": 4,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Lectura de información en tablas y gráficos.",
+  "indicadores_anexo2": [
+   "Continúa secuencias numéricas sencillas.",
+   "Lee información presentada en tablas y gráficos.",
+   "Interpreta información presentada en tablas y gráficos."
+  ],
+  "actividades_anexo3": [
+   "Observación de una secuencia numérica, identificando la regla de formación y explicando cómo se obtiene cada término.",
+   "Lectura, comparación e interpretación de información presentada en tablas y gráficos."
+  ]
+ },
+ {
+  "id": "mat-5-n-f0",
+  "grado": 5,
+  "dominio": "Números y operaciones",
+  "objetivo": "Resolución de operaciones combinadas con números naturales.",
+  "indicadores_anexo2": [
+   "Resuelve operaciones combinadas con números naturales aplicando el orden de las operaciones.",
+   "Resuelve adiciones y sustracciones de fracciones heterogéneas.",
+   "Resuelve problemas de fracciones en situaciones concretas."
+  ],
+  "actividades_anexo3": [
+   "Resolución de problemas que requieren varias operaciones con números naturales.",
+   "Resolución de situaciones relacionadas con medidas, repartos y equivalencias mediante fracciones."
+  ]
+ },
+ {
+  "id": "mat-5-n-f1",
+  "grado": 5,
+  "dominio": "Números y operaciones",
+  "objetivo": "Adición y sustracción de fracciones heterogéneas.",
+  "indicadores_anexo2": [
+   "Resuelve operaciones combinadas con números naturales aplicando el orden de las operaciones.",
+   "Resuelve adiciones y sustracciones de fracciones heterogéneas.",
+   "Resuelve problemas de fracciones en situaciones concretas."
+  ],
+  "actividades_anexo3": [
+   "Resolución de problemas que requieren varias operaciones con números naturales.",
+   "Resolución de situaciones relacionadas con medidas, repartos y equivalencias mediante fracciones."
+  ]
+ },
+ {
+  "id": "mat-5-g-f0",
+  "grado": 5,
+  "dominio": "Geometría y medida",
+  "objetivo": "Interpretación de ángulos, paralelismo y perpendicularidad en la resolución de problemas geométricos.",
+  "indicadores_anexo2": [
+   "Identifica ángulos y líneas paralelas en figuras geométricas.",
+   "Reconoce líneas horizontales, verticales y diagonales.",
+   "Convierte unidades de medida (metro, centímetro y milímetro)."
+  ],
+  "actividades_anexo3": [
+   "Identificación de ángulos, líneas paralelas y perpendiculares en objetos, construcciones y figuras del entorno.",
+   "Construcción de figuras utilizando líneas paralelas, perpendiculares y diferentes tipos de ángulos."
+  ]
+ },
+ {
+  "id": "mat-5-g-f1",
+  "grado": 5,
+  "dominio": "Geometría y medida",
+  "objetivo": "Conversión de unidades de medida.",
+  "indicadores_anexo2": [
+   "Identifica ángulos y líneas paralelas en figuras geométricas.",
+   "Reconoce líneas horizontales, verticales y diagonales.",
+   "Convierte unidades de medida (metro, centímetro y milímetro)."
+  ],
+  "actividades_anexo3": [
+   "Identificación de ángulos, líneas paralelas y perpendiculares en objetos, construcciones y figuras del entorno.",
+   "Construcción de figuras utilizando líneas paralelas, perpendiculares y diferentes tipos de ángulos."
+  ]
+ },
+ {
+  "id": "mat-5-e-f0",
+  "grado": 5,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Identificación de patrones y secuencias numéricas.",
+  "indicadores_anexo2": [
+   "Identifica patrones en secuencias numéricas.",
+   "Completa secuencias numéricas y gráficas aplicando una regla de formación.",
+   "Interpreta y compara datos presentados en tablas y gráficos de barras."
+  ],
+  "actividades_anexo3": [
+   "Identificación y explicación de la regla de una secuencia numérica para completar los términos faltantes y continuarla.",
+   "Obtención y comparación de información y respuesta a preguntas a partir de gráficos de barras."
+  ]
+ },
+ {
+  "id": "mat-5-e-f1",
+  "grado": 5,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Interpretación de información en tablas y gráficos de barras.",
+  "indicadores_anexo2": [
+   "Identifica patrones en secuencias numéricas.",
+   "Completa secuencias numéricas y gráficas aplicando una regla de formación.",
+   "Interpreta y compara datos presentados en tablas y gráficos de barras."
+  ],
+  "actividades_anexo3": [
+   "Identificación y explicación de la regla de una secuencia numérica para completar los términos faltantes y continuarla.",
+   "Obtención y comparación de información y respuesta a preguntas a partir de gráficos de barras."
+  ]
+ },
+ {
+  "id": "mat-6-n-f0",
+  "grado": 6,
+  "dominio": "Números y operaciones",
+  "objetivo": "Resolución de problemas con números naturales, decimales y fracciones.",
+  "indicadores_anexo2": [
+   "Resuelve problemas con números naturales, decimales y fracciones.",
+   "Representa números enteros en la recta numérica.",
+   "Realiza operaciones con números enteros."
+  ],
+  "actividades_anexo3": [
+   "Ubicación de temperaturas y alturas mediante números enteros.",
+   "Resolución de problemas de ganancias y pérdidas, ascensos y descensos o variaciones de temperatura con números enteros."
+  ]
+ },
+ {
+  "id": "mat-6-n-f1",
+  "grado": 6,
+  "dominio": "Números y operaciones",
+  "objetivo": "Resolución de operaciones con números enteros.",
+  "indicadores_anexo2": [
+   "Resuelve problemas con números naturales, decimales y fracciones.",
+   "Representa números enteros en la recta numérica.",
+   "Realiza operaciones con números enteros."
+  ],
+  "actividades_anexo3": [
+   "Ubicación de temperaturas y alturas mediante números enteros.",
+   "Resolución de problemas de ganancias y pérdidas, ascensos y descensos o variaciones de temperatura con números enteros."
+  ]
+ },
+ {
+  "id": "mat-6-g-f0",
+  "grado": 6,
+  "dominio": "Geometría y medida",
+  "objetivo": "Resolución de problemas de cálculo de áreas y perímetros de figuras geométricas.",
+  "indicadores_anexo2": [
+   "Calcula el perímetro de figuras geométricas (cuadriláteros y triángulos).",
+   "Reconoce equivalencias entre unidades de longitud, masa y tiempo.",
+   "Convierte unidades de medida utilizando equivalencias."
+  ],
+  "actividades_anexo3": [
+   "Cálculo del perímetro y el área de figuras geométricas a partir de medidas dadas u obtenidas.",
+   "Establecimiento de equivalencias y conversión de unidades de longitud, masa, capacidad y tiempo en situaciones concretas."
+  ]
+ },
+ {
+  "id": "mat-6-g-f1",
+  "grado": 6,
+  "dominio": "Geometría y medida",
+  "objetivo": "Conversión de unidades de medida.",
+  "indicadores_anexo2": [
+   "Calcula el perímetro de figuras geométricas (cuadriláteros y triángulos).",
+   "Reconoce equivalencias entre unidades de longitud, masa y tiempo.",
+   "Convierte unidades de medida utilizando equivalencias."
+  ],
+  "actividades_anexo3": [
+   "Cálculo del perímetro y el área de figuras geométricas a partir de medidas dadas u obtenidas.",
+   "Establecimiento de equivalencias y conversión de unidades de longitud, masa, capacidad y tiempo en situaciones concretas."
+  ]
+ },
+ {
+  "id": "mat-6-e-f0",
+  "grado": 6,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Aplicación de reglas de patrones y secuencias numéricas.",
+  "indicadores_anexo2": [
+   "Completa secuencias numéricas aplicando una regla de formación.",
+   "Interpreta información presentada en tablas y gráficos de barras y circulares.",
+   "Representa datos en tablas y gráficos de barras."
+  ],
+  "actividades_anexo3": [
+   "Aplicación y explicación de reglas para completar y construir secuencias numéricas.",
+   "Interpretación y comparación de información en tablas, gráficos de barras y circulares, obteniendo conclusiones a partir de los datos."
+  ]
+ },
+ {
+  "id": "mat-6-e-f1",
+  "grado": 6,
+  "dominio": "Estadística y patrones",
+  "objetivo": "Lectura e interpretación de gráficos de barras y circulares.",
+  "indicadores_anexo2": [
+   "Completa secuencias numéricas aplicando una regla de formación.",
+   "Interpreta información presentada en tablas y gráficos de barras y circulares.",
+   "Representa datos en tablas y gráficos de barras."
+  ],
+  "actividades_anexo3": [
+   "Aplicación y explicación de reglas para completar y construir secuencias numéricas.",
+   "Interpretación y comparación de información en tablas, gráficos de barras y circulares, obteniendo conclusiones a partir de los datos."
+  ]
+ }
+]

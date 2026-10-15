@@ -1,0 +1,686 @@
+[
+  {
+    "id": "cyl-1-co-f0",
+    "proposito": "Comprender y ejecutar instrucciones orales cortas de un solo paso en situaciones cotidianas del aula.",
+    "estaciones": {
+      "N": {
+        "titulo": "Escucho y hago",
+        "actividad": "Los estudiantes, en grupo pequeño junto al maestro, escuchan una instrucción de un paso («Toma el lápiz rojo») mientras él la muestra con un gesto y una tarjeta con dibujo. El maestro la dice despacio, la repite y ejecuta la acción con cada niño hasta que la realiza solo."
+      },
+      "P": {
+        "titulo": "Tarjetas de órdenes",
+        "actividad": "Los estudiantes juegan a «la tienda del aula»: el maestro da una orden corta («Dame dos papas»), el niño la cumple y luego muestra la tarjeta con el dibujo que corresponde. Si se equivoca, el maestro repite la orden y señala la tarjeta correcta en el momento."
+      },
+      "L": {
+        "titulo": "Ahora doy la orden",
+        "actividad": "Los estudiantes escuchan una instrucción, la cumplen y luego responden «¿qué es?» y «¿qué hace?» sobre una lámina de la feria. Después dan ellos una instrucción corta a un compañero de la estación N y comprueban si la cumplió."
+      }
+    },
+    "verificacion": "Cumple correctamente 4 de 5 instrucciones orales de un paso dichas una sola vez, sin gestos ni dibujos de apoyo."
+  },
+  {
+    "id": "cyl-1-eo-f0",
+    "proposito": "Expresar oralmente necesidades e ideas básicas con oraciones sencillas, claridad y volumen adecuado.",
+    "estaciones": {
+      "N": {
+        "titulo": "Muestro y digo",
+        "actividad": "Los estudiantes traen un objeto de casa (una wawa de pan, un juguete, una fruta) y, con el maestro a su lado, dicen una oración modelo: «Esto es… y sirve para…». El maestro dice la oración primero, el niño la repite y el maestro le pide subir la voz para que lo oiga toda la ronda."
+      },
+      "P": {
+        "titulo": "Saludo y pido",
+        "actividad": "Los estudiantes practican en parejas saludos y fórmulas de cortesía («Buenos días», «Por favor, ¿me prestas…?», «Gracias») con tarjetas de situaciones del aula y la tienda. El maestro escucha cada pareja y corrige al momento la oración incompleta o la voz muy baja."
+      },
+      "L": {
+        "titulo": "Cuento lo que traje",
+        "actividad": "Los estudiantes presentan su objeto ante el curso con dos o tres oraciones (qué es, de dónde viene, para qué sirve), con voz clara y mirando al público. Luego ayudan a un compañero de la estación N a preparar su oración."
+      }
+    },
+    "verificacion": "Ante el curso, dice 2 oraciones completas sobre un objeto o una necesidad, con voz que se oye desde el fondo del aula."
+  },
+  {
+    "id": "cyl-1-fl-f0",
+    "proposito": "Leer en voz alta palabras y oraciones cortas de 3 a 5 palabras con pronunciación clara.",
+    "estaciones": {
+      "N": {
+        "titulo": "Sílaba y dibujo",
+        "actividad": "Los estudiantes leen tarjetas de cartulina con sílabas y palabras conocidas (mamá, papa, llama, sol) junto a su dibujo. El maestro señala cada sílaba con el dedo, la lee primero y el niño la repite, hasta leer la palabra completa sin ayuda."
+      },
+      "P": {
+        "titulo": "Lectura en eco",
+        "actividad": "Los estudiantes leen oraciones cortas escritas en la pizarra («La llama come pasto.») en eco: el maestro lee, el grupo repite señalando cada palabra. Luego leen en parejas y el maestro corrige al instante la palabra mal pronunciada."
+      },
+      "L": {
+        "titulo": "Leo a mi pareja",
+        "actividad": "Los estudiantes leen en voz alta oraciones cortas de un cuento del aula sin el modelo previo del maestro. Después leen esas mismas oraciones a un compañero de la estación N, señalando cada palabra para que la siga."
+      }
+    },
+    "verificacion": "Lee en voz alta 10 palabras y 3 oraciones de 4 palabras con no más de 2 errores de pronunciación."
+  },
+  {
+    "id": "cyl-1-cl-f0",
+    "proposito": "Identificar a los personajes y el hecho principal de textos escritos muy cortos apoyados con imágenes.",
+    "estaciones": {
+      "N": {
+        "titulo": "Miro, escucho, señalo",
+        "actividad": "Los estudiantes observan la ilustración de un cuento corto del aula y el maestro lee las dos o tres oraciones señalando a cada personaje. Antes, durante y después de leer pregunta «¿Quién es?» y «¿Qué hace?», y el niño responde señalando el dibujo."
+      },
+      "P": {
+        "titulo": "Pregunta y dibujo",
+        "actividad": "Los estudiantes leen con el maestro un texto de tres oraciones sobre la feria y responden preguntas literales simples, eligiendo entre dos tarjetas con dibujos (personaje correcto o no). El maestro revisa cada respuesta en el momento y vuelve a la oración que la contiene."
+      },
+      "L": {
+        "titulo": "Cuento qué pasó",
+        "actividad": "Los estudiantes leen solos un texto muy corto con imagen y responden oralmente quién aparece y qué pasó, mostrando la oración donde lo dice. Luego hacen esas mismas preguntas a un compañero de otra estación."
+      }
+    },
+    "verificacion": "Tras leer un texto de 3 oraciones con imagen, responde bien 2 de 3 preguntas: ¿quién es?, ¿qué hace?, ¿dónde está?"
+  },
+  {
+    "id": "cyl-1-pt-f0",
+    "proposito": "Escribir a mano palabras y oraciones cortas sobre su entorno, dejando espacio entre palabras.",
+    "estaciones": {
+      "N": {
+        "titulo": "Dicto y copio",
+        "actividad": "Los estudiantes dictan al maestro una oración sobre su familia y él la escribe en la pizarra dejando un dedo de espacio entre palabras. Luego cada niño la copia en su cuaderno mientras el maestro le guía la mano y le marca dónde va el espacio."
+      },
+      "P": {
+        "titulo": "Oración con dibujo",
+        "actividad": "Los estudiantes escriben en el cuaderno una oración corta debajo de un dibujo del mercado («Mi mamá vende papa.»), usando tarjetas con palabras de apoyo. El maestro revisa al momento la separación entre palabras y les pide poner el dedo como espaciador."
+      },
+      "L": {
+        "titulo": "Escribo mi oración",
+        "actividad": "Los estudiantes escriben sin tarjetas dos o tres oraciones sobre su comunidad, separando bien cada palabra. Luego leen su escrito a un compañero de la estación P y le ayudan a revisar sus espacios."
+      }
+    },
+    "verificacion": "Escribe a mano 2 oraciones de 3 a 5 palabras sobre un dibujo, con las palabras separadas y legibles."
+  },
+  {
+    "id": "cyl-1-go-f0",
+    "proposito": "Usar la mayúscula al iniciar un escrito y en nombres propios, y el punto al final de oraciones cortas.",
+    "estaciones": {
+      "N": {
+        "titulo": "Mi nombre grande",
+        "actividad": "Los estudiantes escriben su nombre y el de su comunidad en tarjetas de cartulina, repasando con color la letra mayúscula inicial. El maestro modela en la pizarra el sonido y la forma de cada letra y acompaña al niño trazo a trazo."
+      },
+      "P": {
+        "titulo": "Pongo el punto",
+        "actividad": "Los estudiantes copian oraciones cortas de la pizarra a las que les falta la mayúscula inicial o el punto final, y las corrigen con lápiz rojo. El maestro revisa cada cuaderno en el momento y explica por qué va la mayúscula o el punto."
+      },
+      "L": {
+        "titulo": "Corrijo el cartel",
+        "actividad": "Los estudiantes escriben un cartel corto para el aula con nombres de compañeros y del lugar («Ana y Luis viven en Sucre.»), cuidando mayúsculas y punto. Luego revisan el cartel de un compañero de la estación P y marcan lo que falta."
+      }
+    },
+    "verificacion": "Escribe 3 oraciones dictadas que incluyen un nombre propio, con mayúscula inicial, mayúscula en el nombre y punto final."
+  },
+  {
+    "id": "cyl-2-co-f0",
+    "proposito": "Ejecutar instrucciones orales de dos o tres pasos y responder preguntas sobre un relato escuchado.",
+    "estaciones": {
+      "N": {
+        "titulo": "Dos pasos juntos",
+        "actividad": "Los estudiantes escuchan una consigna de dos pasos («Abre tu cuaderno y escribe tu nombre») mientras el maestro levanta un dedo por cada paso. Después de cumplir cada paso, el maestro pregunta «¿Qué sigue?» hasta que el niño hace los dos en orden sin ayuda."
+      },
+      "P": {
+        "titulo": "Escucho y respondo",
+        "actividad": "Los estudiantes escuchan un relato corto leído por el maestro (por ejemplo, la leyenda del Ekeko) y responden ¿quién?, ¿dónde? y ¿qué pasó? en una ficha del cuaderno. El maestro detiene la lectura en cada parte clave y corrige al instante las respuestas."
+      },
+      "L": {
+        "titulo": "Tres pasos y relato",
+        "actividad": "Los estudiantes cumplen consignas de tres pasos dichas una sola vez y, tras escuchar una leyenda boliviana, formulan sus propias preguntas de quién, dónde y qué. Luego dan una consigna de dos pasos a un compañero de la estación N y verifican el orden."
+      }
+    },
+    "verificacion": "Cumple una consigna de 3 pasos dicha una vez y responde bien 3 de 4 preguntas (quién, dónde, qué) sobre un relato leído."
+  },
+  {
+    "id": "cyl-2-eo-f0",
+    "proposito": "Narrar oralmente hechos personales o historias breves en orden: inicio, desarrollo y cierre.",
+    "estaciones": {
+      "N": {
+        "titulo": "Tres tarjetas",
+        "actividad": "Los estudiantes ordenan tres tarjetas dibujadas de un hecho cotidiano (ir a la feria: salir, comprar, volver) y el maestro narra con ellos usando «primero», «después» y «al final». El niño repite la narración señalando cada tarjeta mientras el maestro le apunta la palabra de enlace."
+      },
+      "P": {
+        "titulo": "Adivina y cuenta",
+        "actividad": "Los estudiantes describen un personaje o lugar con tarjetas para que el grupo adivine («adivina quién/qué») y luego narran un hecho personal siguiendo una guía de tres casillas en la pizarra. El maestro corrige al momento si saltan una parte o cambian el orden."
+      },
+      "L": {
+        "titulo": "Mi historia completa",
+        "actividad": "Los estudiantes narran sin tarjetas una experiencia personal o una historia breve de su comunidad con inicio, desarrollo y cierre claros. Luego escuchan a un compañero de la estación N y le dicen qué parte faltó."
+      }
+    },
+    "verificacion": "Narra oralmente un hecho personal en 1 minuto con inicio, desarrollo y cierre reconocibles y en orden temporal."
+  },
+  {
+    "id": "cyl-2-fl-f0",
+    "proposito": "Leer en voz alta textos cortos de 40 a 60 palabras con entonación comprensible, respetando el punto y la coma.",
+    "estaciones": {
+      "N": {
+        "titulo": "Leo después de ti",
+        "actividad": "Los estudiantes leen un texto breve de la pizarra después de escucharlo leído por el maestro, frase por frase. El maestro marca con tiza cada punto y cada coma, hace una pausa visible y acompaña la lectura con el dedo bajo cada palabra."
+      },
+      "P": {
+        "titulo": "Lectura repetida",
+        "actividad": "Los estudiantes leen tres veces el mismo texto corto del aula en parejas, marcando con lápiz los puntos y las comas antes de leer. El maestro escucha a cada pareja y corrige al instante la pausa olvidada o la palabra silabeada."
+      },
+      "L": {
+        "titulo": "Leo para el curso",
+        "actividad": "Los estudiantes preparan y leen en voz alta al curso un texto corto nuevo (una noticia del periódico adaptada o un cuento), con pausas y buen ritmo. Después leen junto a un compañero de la estación N, ayudándole a parar en cada punto."
+      }
+    },
+    "verificacion": "Lee un texto de 50 palabras en 1 minuto con no más de 3 errores y hace pausa en todos los puntos y comas."
+  },
+  {
+    "id": "cyl-2-cl-f0",
+    "proposito": "Extraer de textos cortos quiénes participan, dónde ocurre y qué acontece.",
+    "estaciones": {
+      "N": {
+        "titulo": "Quién, dónde, qué",
+        "actividad": "Los estudiantes leen con el maestro un texto corto sobre el mercado y subrayan con tres colores: personaje (azul), lugar (verde) y lo que pasa (rojo). El maestro lee cada oración, pregunta y señala con ellos la palabra que responde."
+      },
+      "P": {
+        "titulo": "Cuadro de tres",
+        "actividad": "Los estudiantes leen un cuento corto del aula y completan en el cuaderno un organizador de tres columnas: quién, dónde y qué. El maestro revisa cada columna en el momento y pide volver al texto si la respuesta no está ahí."
+      },
+      "L": {
+        "titulo": "Lo digo con mis palabras",
+        "actividad": "Los estudiantes leen un texto corto nuevo, completan el organizador y luego cuentan con sus propias palabras lo leído (paráfrasis) sin mirar el texto. Después ayudan a un compañero de la estación P a encontrar el lugar en el texto."
+      }
+    },
+    "verificacion": "Después de leer un texto de 60 palabras, escribe correctamente quiénes participan, dónde ocurre y qué pasa."
+  },
+  {
+    "id": "cyl-2-pt-f0",
+    "proposito": "Escribir a mano oraciones completas y un párrafo breve con sentido sobre un tema familiar.",
+    "estaciones": {
+      "N": {
+        "titulo": "Oración completa",
+        "actividad": "Los estudiantes arman con tarjetas de cartulina una oración completa sobre su familia (quién + qué hace + dónde) y luego la copian en el cuaderno. El maestro modela en la pizarra la oración, señala cada parte y les guía al escribir."
+      },
+      "P": {
+        "titulo": "Plantilla de descripción",
+        "actividad": "Los estudiantes escriben una descripción breve de su mascota o de un animal de la comunidad usando una plantilla en la pizarra («Mi … se llama… Es… Le gusta…»). El maestro lee cada borrador en el momento y señala la oración que no se entiende."
+      },
+      "L": {
+        "titulo": "Mi párrafo",
+        "actividad": "Los estudiantes escriben sin plantilla un párrafo de 4 o 5 oraciones sobre un tema familiar (un día de feria, mi casa), cuidando que todas hablen de lo mismo. Luego leen su párrafo a un compañero de la estación P y le sugieren una oración más."
+      }
+    },
+    "verificacion": "Escribe a mano un texto de 3 a 4 oraciones completas sobre un tema familiar, todas relacionadas con el mismo tema."
+  },
+  {
+    "id": "cyl-2-go-f0",
+    "proposito": "Usar la mayúscula en nombres propios y al inicio de oración, el punto final y la coma en enumeraciones simples.",
+    "estaciones": {
+      "N": {
+        "titulo": "Nombres con mayúscula",
+        "actividad": "Los estudiantes clasifican tarjetas con palabras en dos grupos: nombres propios (Juana, Potosí, Illimani) y nombres comunes (perro, cerro). El maestro explica cada caso y los acompaña a reescribir los propios con mayúscula en el cuaderno."
+      },
+      "P": {
+        "titulo": "Muro de palabras",
+        "actividad": "Los estudiantes agregan palabras nuevas al «muro de palabras» del aula y escriben con ellas oraciones cortas, colocando mayúscula inicial y punto final. El maestro revisa cada oración en el momento y marca lo que falta."
+      },
+      "L": {
+        "titulo": "Corrijo el texto",
+        "actividad": "Los estudiantes reescriben un párrafo corto sin mayúsculas ni puntos, por ejemplo una lista de compras de la feria, colocando mayúsculas, comas y punto final. Luego revisan el cuaderno de un compañero de la estación P y le explican sus errores."
+      }
+    },
+    "verificacion": "En un dictado de 3 oraciones con nombres propios, usa bien todas las mayúsculas y puntos finales, con máximo 1 error."
+  },
+  {
+    "id": "cyl-3-co-f0",
+    "proposito": "Identificar la idea central y los detalles relevantes de relatos o exposiciones breves escuchados en el aula.",
+    "estaciones": {
+      "N": {
+        "titulo": "Dibujo lo que oí",
+        "actividad": "Los estudiantes escuchan un relato breve leído por el maestro en dos partes y, después de cada parte, dibujan lo más importante en el cuaderno. El maestro pregunta «¿De qué se trató?» y les ayuda a decirlo en una sola oración."
+      },
+      "P": {
+        "titulo": "Idea y detalles",
+        "actividad": "Los estudiantes escuchan una exposición corta sobre una fiesta de la comunidad y completan un organizador: idea central en el centro y tres detalles alrededor. El maestro revisa en el momento y relee la parte si el detalle no corresponde."
+      },
+      "L": {
+        "titulo": "Resumo lo escuchado",
+        "actividad": "Los estudiantes escuchan un relato más largo o la exposición de un compañero y dicen la idea central en una oración y dos detalles que la apoyan. Luego explican a un compañero de la estación N cómo distinguir lo central de lo secundario."
+      }
+    },
+    "verificacion": "Tras escuchar un relato de 2 minutos, dice la idea central en una oración y menciona 2 detalles relevantes."
+  },
+  {
+    "id": "cyl-3-eo-f0",
+    "proposito": "Describir objetos y lugares, y narrar experiencias o cuentos con vocabulario variado y orden de inicio, nudo y desenlace.",
+    "estaciones": {
+      "N": {
+        "titulo": "Palabras para contar",
+        "actividad": "Los estudiantes describen un objeto del aula usando tarjetas de palabras (color, forma, tamaño, uso) que el maestro presenta primero con un ejemplo. Luego recuentan con él un cuento conocido, siguiendo tres dibujos: inicio, nudo y desenlace."
+      },
+      "P": {
+        "titulo": "Itinerario del cuento",
+        "actividad": "Los estudiantes recuentan una leyenda boliviana (como la del Ekeko o del lago Titicaca) siguiendo un itinerario dibujado en la pizarra. El maestro anota en la pizarra las palabras repetidas y les pide cambiarlas por otras más precisas."
+      },
+      "L": {
+        "titulo": "Narro y describo",
+        "actividad": "Los estudiantes narran una anécdota propia describiendo el lugar y los personajes con adjetivos precisos, sin apoyo gráfico. Después escuchan a un compañero de la estación N y le sugieren dos palabras nuevas para su relato."
+      }
+    },
+    "verificacion": "Narra oralmente un cuento con inicio, nudo y desenlace usando al menos 3 adjetivos distintos para describir."
+  },
+  {
+    "id": "cyl-3-fl-f0",
+    "proposito": "Leer en voz alta con precisión, fluidez y entonación adecuada a los signos de interrogación y exclamación.",
+    "estaciones": {
+      "N": {
+        "titulo": "Pregunto y exclamo",
+        "actividad": "Los estudiantes leen oraciones cortas de la pizarra con signos «¿?» y «¡!» después de escuchar al maestro modelar cada entonación. El maestro marca con tiza los signos de apertura y cierre y acompaña la lectura frase por frase."
+      },
+      "P": {
+        "titulo": "Teatro de lectores",
+        "actividad": "Los estudiantes leen en grupos un diálogo corto de un cuento del aula, cada uno con un personaje, cuidando la entonación de preguntas y exclamaciones. El maestro escucha y corrige al instante la entonación plana o la palabra mal leída."
+      },
+      "L": {
+        "titulo": "Leo con expresión",
+        "actividad": "Los estudiantes preparan la lectura dramatizada de una leyenda o fábula más larga y la presentan al curso con voz, ritmo y entonación. Luego modelan la lectura de un diálogo para un compañero de la estación N."
+      }
+    },
+    "verificacion": "Lee un texto de 70 palabras con diálogos en 1 minuto, con no más de 3 errores y entonando bien preguntas y exclamaciones."
+  },
+  {
+    "id": "cyl-3-cl-f0",
+    "proposito": "Distinguir la idea principal de los detalles en textos escritos breves y ordenar la secuencia de sus hechos.",
+    "estaciones": {
+      "N": {
+        "titulo": "Ordeno el cuento",
+        "actividad": "Los estudiantes ordenan tarjetas con las partes de un cuento corto leído con el maestro (inicio, hechos, final). El maestro lee cada tarjeta, pregunta «¿Qué pasó primero?» y les ayuda a decir de qué trata todo el cuento en una oración."
+      },
+      "P": {
+        "titulo": "Pregunta clave",
+        "actividad": "Los estudiantes leen un texto breve, subrayan la oración que dice de qué trata y responden preguntas escritas en el cuaderno. El maestro revisa cada respuesta en el momento y pide señalar en el texto dónde la encontraron."
+      },
+      "L": {
+        "titulo": "Hago las preguntas",
+        "actividad": "Los estudiantes leen un texto breve nuevo, escriben la idea principal con sus palabras y formulan dos preguntas de comprensión para un compañero. Luego ayudan a un compañero de la estación N a ordenar las tarjetas de su cuento."
+      }
+    },
+    "verificacion": "Lee un texto de 100 palabras, escribe su idea principal en una oración y ordena 4 hechos sin error."
+  },
+  {
+    "id": "cyl-3-pt-f0",
+    "proposito": "Escribir a mano textos breves (cuentos cortos o descripciones) con secuencia lógica de inicio, desarrollo y final.",
+    "estaciones": {
+      "N": {
+        "titulo": "Escribimos juntos",
+        "actividad": "Los estudiantes dictan al maestro un cuento corto sobre la comunidad mientras él lo escribe en la pizarra en tres partes con dibujos. Después cada niño copia una parte y escribe una oración propia para continuarla con apoyo del maestro."
+      },
+      "P": {
+        "titulo": "Párrafo en tres partes",
+        "actividad": "Los estudiantes escriben un cuento corto en el cuaderno usando una guía de tres recuadros (inicio, desarrollo, final) y preguntas de apoyo. El maestro revisa cada recuadro al terminarlo y señala dónde se rompe el orden."
+      },
+      "L": {
+        "titulo": "Mi cuento propio",
+        "actividad": "Los estudiantes escriben un cuento o descripción de dos o tres párrafos sin guía, cuidando el orden de los hechos. Luego leen su texto a un compañero de la estación P y le ayudan a ordenar el suyo."
+      }
+    },
+    "verificacion": "Escribe a mano un cuento de 6 a 8 oraciones con inicio, desarrollo y final en orden lógico."
+  },
+  {
+    "id": "cyl-3-go-f0",
+    "proposito": "Usar conectores temporales y causales (luego, después, porque, finalmente) y la coma enumerativa al escribir.",
+    "estaciones": {
+      "N": {
+        "titulo": "Conectores en tarjeta",
+        "actividad": "Los estudiantes unen dos tarjetas con oraciones sobre un día en la feria usando una tarjeta-conector («luego», «después», «finalmente») que el maestro modela en voz alta. Luego copian la oración unida en el cuaderno con su ayuda."
+      },
+      "P": {
+        "titulo": "Uno y enumero",
+        "actividad": "Los estudiantes completan en el cuaderno oraciones con el conector correcto y escriben listas de productos del mercado separadas por comas («papa, oca, haba y choclo»). El maestro revisa al momento y explica dónde va la coma."
+      },
+      "L": {
+        "titulo": "Relato conectado",
+        "actividad": "Los estudiantes escriben un relato corto de una actividad familiar usando al menos cuatro conectores distintos y una enumeración con comas. Luego revisan el texto de un compañero de la estación P y subrayan los conectores."
+      }
+    },
+    "verificacion": "Escribe 5 oraciones sobre su día usando 3 conectores distintos y una enumeración con comas bien colocadas."
+  },
+  {
+    "id": "cyl-4-co-f0",
+    "proposito": "Distinguir la idea principal y la intención informativa o emocional de mensajes y discursos escuchados.",
+    "estaciones": {
+      "N": {
+        "titulo": "Escucho una noticia",
+        "actividad": "Los estudiantes escuchan una noticia corta leída del periódico por el maestro, que se detiene en cada párrafo para preguntar «¿Qué pasó?». Juntos anotan en la pizarra la idea principal y el maestro pregunta si la noticia informa o busca emocionar."
+      },
+      "P": {
+        "titulo": "Apuntes breves",
+        "actividad": "Los estudiantes escuchan dos textos breves (una noticia y un mensaje de cumpleaños) y toman apuntes de tres palabras clave en el cuaderno. Responden preguntas literales e inferenciales y el maestro corrige en el momento si confunden la intención."
+      },
+      "L": {
+        "titulo": "Descubro la intención",
+        "actividad": "Los estudiantes escuchan un discurso breve (de un acto cívico o una radio local leída por el maestro), anotan la idea principal y explican con pruebas si informa, convence o emociona. Luego guían a un compañero de la estación N en sus apuntes."
+      }
+    },
+    "verificacion": "Tras escuchar un texto de 2 minutos, escribe su idea principal y dice si su intención es informar o emocionar, con una razón."
+  },
+  {
+    "id": "cyl-4-eo-f0",
+    "proposito": "Exponer temas breves y dar una opinión personal fundamentada con una razón y un ejemplo.",
+    "estaciones": {
+      "N": {
+        "titulo": "Opino porque…",
+        "actividad": "Los estudiantes completan oralmente la frase «Yo pienso que… porque…» sobre temas cercanos (el recreo, la feria escolar), después de escuchar el ejemplo del maestro. El maestro les ayuda a encontrar la razón y la repiten completa."
+      },
+      "P": {
+        "titulo": "Mi cartel habla",
+        "actividad": "Los estudiantes preparan un cartel con tres ideas sobre un tema breve (los cultivos de la comunidad) y lo exponen al grupo, terminando con su opinión y una razón. El maestro escucha y corrige al momento si la opinión no tiene razón."
+      },
+      "L": {
+        "titulo": "Expongo y defiendo",
+        "actividad": "Los estudiantes exponen al curso un tema breve con cartel y dan su punto de vista con una razón y un ejemplo concreto; responden una pregunta del público. Luego ayudan a un compañero de la estación N a formular su razón."
+      }
+    },
+    "verificacion": "Expone 2 minutos un tema breve y da su opinión con al menos una razón y un ejemplo concreto."
+  },
+  {
+    "id": "cyl-4-fl-f0",
+    "proposito": "Leer con fluidez y entonación adecuada textos narrativos, informativos y poéticos, ajustando el ritmo a cada tipo.",
+    "estaciones": {
+      "N": {
+        "titulo": "Leo cada texto",
+        "actividad": "Los estudiantes escuchan al maestro leer un cuento, una noticia breve y una copla, notando cómo cambia la voz. Luego leen cada texto frase por frase después del modelo del maestro, que les marca dónde ir más lento o más rápido."
+      },
+      "P": {
+        "titulo": "Ritmo del texto",
+        "actividad": "Los estudiantes leen en parejas un cuento, una noticia del periódico y un instructivo (receta de api), ajustando velocidad y ritmo. El maestro escucha cada lectura y corrige al instante la entonación que no corresponde al tipo de texto."
+      },
+      "L": {
+        "titulo": "Recital variado",
+        "actividad": "Los estudiantes preparan y leen al curso un poema, una noticia y un fragmento de cuento con la expresión de cada tipo. Después escuchan leer a un compañero de la estación N y le indican dónde ajustar el ritmo."
+      }
+    },
+    "verificacion": "Lee un texto informativo de 90 palabras en 1 minuto con no más de 3 errores y lee una estrofa con entonación poética."
+  },
+  {
+    "id": "cyl-4-cl-f0",
+    "proposito": "Comprender textos narrativos, informativos y descriptivos en los niveles literal, inferencial y crítico.",
+    "estaciones": {
+      "N": {
+        "titulo": "Pistas del texto",
+        "actividad": "Los estudiantes leen con el maestro un cuento corto y antes de empezar predicen de qué trata a partir del título. Durante la lectura el maestro señala pistas («Tenía frío y temblaba») y les ayuda a deducir lo que el texto no dice."
+      },
+      "P": {
+        "titulo": "Tres preguntas",
+        "actividad": "Los estudiantes leen un texto narrativo, uno informativo y uno descriptivo y responden por escrito una pregunta literal, una inferencial y una de opinión. El maestro revisa en el momento y pide apoyar cada respuesta en una pista del texto."
+      },
+      "L": {
+        "titulo": "Opino del texto",
+        "actividad": "Los estudiantes leen una noticia del periódico, deducen datos implícitos y escriben su opinión con dos razones basadas en el texto. Luego ayudan a un compañero de la estación P a encontrar pistas para inferir."
+      }
+    },
+    "verificacion": "Responde bien 1 pregunta literal, 1 inferencial y 1 crítica con razón sobre un texto informativo de 150 palabras."
+  },
+  {
+    "id": "cyl-4-pt-f0",
+    "proposito": "Escribir a mano textos narrativos, informativos y descriptivos con introducción, desarrollo y cierre.",
+    "estaciones": {
+      "N": {
+        "titulo": "Texto en tres partes",
+        "actividad": "Los estudiantes escriben con el maestro un texto descriptivo de su comunidad: él escribe la introducción en la pizarra y ellos dictan el desarrollo y el cierre. Luego cada uno copia el texto y agrega una oración propia en el desarrollo."
+      },
+      "P": {
+        "titulo": "Borrador y mejora",
+        "actividad": "Los estudiantes escriben en el cuaderno un borrador de un texto narrativo o un instructivo con un esquema de tres partes. El maestro revisa el borrador en el momento y ellos reescriben la versión final corrigiendo lo señalado."
+      },
+      "L": {
+        "titulo": "Tres textos propios",
+        "actividad": "Los estudiantes escriben sin esquema un texto informativo sobre un producto de su región (la quinua, el cacao) con introducción, desarrollo y cierre claros. Luego revisan el borrador de un compañero de la estación P con una lista de tres preguntas."
+      }
+    },
+    "verificacion": "Escribe a mano un texto de 3 párrafos (introducción, desarrollo y cierre) del tipo indicado por el maestro."
+  },
+  {
+    "id": "cyl-4-go-f0",
+    "proposito": "Aplicar la concordancia de género y número, la coma enumerativa, el punto y la tilde en sus escritos.",
+    "estaciones": {
+      "N": {
+        "titulo": "Clasifico tarjetas",
+        "actividad": "Los estudiantes clasifican tarjetas de sustantivos y adjetivos por género y número (la llama blanca, los cerros altos) y forman pares que concuerdan. El maestro lee cada par en voz alta y les ayuda a notar cuándo «suena mal»."
+      },
+      "P": {
+        "titulo": "Corrijo oraciones",
+        "actividad": "Los estudiantes corrigen en el cuaderno oraciones con errores de concordancia, comas y tildes que el maestro escribe en la pizarra. El maestro revisa en el momento y explica la regla de cada error."
+      },
+      "L": {
+        "titulo": "Reviso mi escrito",
+        "actividad": "Los estudiantes escriben un párrafo describiendo la feria con enumeraciones y luego lo revisan con una lista de cotejo: concordancia, comas, puntos y tildes. Después ayudan a un compañero de la estación P a revisar el suyo."
+      }
+    },
+    "verificacion": "En un dictado de 5 oraciones, escribe con concordancia, comas y puntos correctos, con máximo 2 errores de tilde."
+  },
+  {
+    "id": "cyl-5-co-f0",
+    "proposito": "Distinguir hechos de opiniones al escuchar o leer textos sobre temas de su comunidad.",
+    "estaciones": {
+      "N": {
+        "titulo": "¿Pasó o lo piensa?",
+        "actividad": "Los estudiantes escuchan oraciones sobre la comunidad leídas por el maestro («La feria es el domingo» / «La feria es la más bonita») y levantan una tarjeta: H (hecho) u O (opinión). El maestro explica cada caso y pregunta «¿Se puede comprobar?»."
+      },
+      "P": {
+        "titulo": "Clasifico la noticia",
+        "actividad": "Los estudiantes escuchan una noticia local leída del periódico, anotan cinco afirmaciones y las clasifican en un cuadro de hechos y opiniones. El maestro revisa en el momento y señala las palabras que delatan una opinión («creo», «mejor»)."
+      },
+      "L": {
+        "titulo": "Estoy de acuerdo porque",
+        "actividad": "Los estudiantes escuchan una carta de lector o un comentario, separan hechos y opiniones y fundamentan oralmente si están de acuerdo, apoyándose en hechos. Luego ayudan a un compañero de la estación N a clasificar sus tarjetas."
+      }
+    },
+    "verificacion": "Clasifica correctamente 8 de 10 afirmaciones de un texto escuchado sobre la comunidad como hecho u opinión."
+  },
+  {
+    "id": "cyl-5-eo-f0",
+    "proposito": "Exponer y dialogar en forma ordenada, respetando turnos y dando razones sencillas para defender su punto de vista.",
+    "estaciones": {
+      "N": {
+        "titulo": "Mi exposición guiada",
+        "actividad": "Los estudiantes preparan con el maestro una exposición corta sobre un oficio de la comunidad usando tres tarjetas: introducción, desarrollo y cierre. El maestro ensaya con cada uno, frase por frase, y le ayuda a decir una razón para su opinión."
+      },
+      "P": {
+        "titulo": "Diálogo con turnos",
+        "actividad": "Los estudiantes participan en una conversación en grupos sobre un problema del curso, usando un objeto que pasa de mano para pedir la palabra. El maestro anota en la pizarra las razones dichas y corrige si alguien interrumpe o opina sin dar razón."
+      },
+      "L": {
+        "titulo": "Expongo y argumento",
+        "actividad": "Los estudiantes exponen al curso un tema de su comunidad con estructura clara y defienden su punto de vista con dos razones ante preguntas. Luego ayudan a un compañero de la estación N a ensayar su introducción."
+      }
+    },
+    "verificacion": "Expone 3 minutos con introducción, desarrollo y cierre, da 2 razones para su postura y respeta los turnos al responder."
+  },
+  {
+    "id": "cyl-5-fl-f0",
+    "proposito": "Leer con fluidez y entonación adecuada cuentos, noticias e instructivos según el propósito de cada texto.",
+    "estaciones": {
+      "N": {
+        "titulo": "Leo en partes",
+        "actividad": "Los estudiantes leen un instructivo o una noticia breve en partes, después de escuchar al maestro leer cada parte. El maestro marca en el texto las pausas y las palabras difíciles y relee con ellos hasta que el ritmo es parejo."
+      },
+      "P": {
+        "titulo": "Me escucho y evalúo",
+        "actividad": "Los estudiantes leen en parejas un cuento y una noticia y se evalúan con una tarjeta de ritmo, volumen y entonación. Practican también lectura silenciosa sostenida de 10 minutos y el maestro corrige al instante en las lecturas en voz alta."
+      },
+      "L": {
+        "titulo": "Leo según el propósito",
+        "actividad": "Los estudiantes preparan la lectura en voz alta de una noticia, un instructivo y un cuento, adaptando la voz a informar, explicar o narrar. Después escuchan a un compañero de la estación N y le dan una sugerencia concreta."
+      }
+    },
+    "verificacion": "Lee en voz alta una noticia de 110 palabras en 1 minuto con no más de 3 errores y entonación informativa."
+  },
+  {
+    "id": "cyl-5-cl-f0",
+    "proposito": "Comparar dos textos identificando su tema y relacionando lo que tienen en común con sus experiencias.",
+    "estaciones": {
+      "N": {
+        "titulo": "Subrayo lo importante",
+        "actividad": "Los estudiantes leen con el maestro un texto corto sobre la cosecha y subrayan la oración que dice el tema. El maestro modela cómo subrayar lo esencial y pregunta «¿Te pasó algo parecido?» para unir el texto con su experiencia."
+      },
+      "P": {
+        "titulo": "Cuadro comparativo",
+        "actividad": "Los estudiantes leen dos textos sobre un mismo tema (dos leyendas del agua o dos noticias sobre la feria) y completan un cuadro: tema, semejanzas y diferencias. El maestro revisa en el momento y pide la prueba de cada fila en el texto."
+      },
+      "L": {
+        "titulo": "Resumo y relaciono",
+        "actividad": "Los estudiantes leen dos textos, escriben un resumen de cada uno a partir de lo subrayado y un párrafo que los compara y los relaciona con su vida. Luego explican su cuadro a un compañero de la estación P."
+      }
+    },
+    "verificacion": "Tras leer 2 textos breves, escribe el tema de cada uno, 2 semejanzas y una relación con su experiencia."
+  },
+  {
+    "id": "cyl-5-pt-f0",
+    "proposito": "Escribir a mano textos cortos coherentes, como cartas, sobre un solo tema y con inicio, desarrollo y cierre.",
+    "estaciones": {
+      "N": {
+        "titulo": "Carta paso a paso",
+        "actividad": "Los estudiantes escriben con el maestro una carta a un familiar sobre la escuela; él muestra en la pizarra cada parte (lugar y fecha, saludo, cuerpo, despedida, firma). Cada niño escribe su carta parte por parte con su acompañamiento."
+      },
+      "P": {
+        "titulo": "Carta formal",
+        "actividad": "Los estudiantes escriben una carta formal a la junta escolar pidiendo algo para el curso, usando un esquema de partes y un registro formal. El maestro revisa el borrador en el momento y señala las ideas que se salen del tema."
+      },
+      "L": {
+        "titulo": "Escribo según a quién",
+        "actividad": "Los estudiantes escriben dos textos sobre el mismo tema, una carta a un amigo y otra a la directora, ajustando el registro a cada destinatario. Luego revisan la carta de un compañero de la estación P y le ayudan a ordenar las partes."
+      }
+    },
+    "verificacion": "Escribe a mano una carta de 3 párrafos sobre un solo tema, con todas sus partes y registro adecuado al destinatario."
+  },
+  {
+    "id": "cyl-5-go-f0",
+    "proposito": "Tildar palabras agudas y graves, usar punto y coma correctamente y escribir oraciones con sujeto y predicado.",
+    "estaciones": {
+      "N": {
+        "titulo": "¿Quién y qué hace?",
+        "actividad": "Los estudiantes separan con una raya el sujeto y el predicado de oraciones cortas de la pizarra («Mi abuelo / siembra papa.»), preguntando «¿Quién?» y «¿Qué hace?» junto al maestro. Luego marcan con él la sílaba fuerte de palabras dichas en voz alta."
+      },
+      "P": {
+        "titulo": "Agudas y graves",
+        "actividad": "Los estudiantes clasifican tarjetas de palabras en agudas y graves, aplican la regla y colocan la tilde que falta (camión, árbol, cancion). El maestro revisa cada tarjeta en el momento y les hace repetir la regla en voz alta."
+      },
+      "L": {
+        "titulo": "Reviso con la regla",
+        "actividad": "Los estudiantes escriben un párrafo sobre una fiesta de su comunidad y revisan tildes, puntos, comas y que cada oración tenga sujeto y predicado. Luego explican la regla de tildación a un compañero de la estación N."
+      }
+    },
+    "verificacion": "En un dictado de 10 palabras agudas y graves tilda bien 8, y escribe 3 oraciones completas con punto y coma correctos."
+  },
+  {
+    "id": "cyl-6-co-f0",
+    "proposito": "Interpretar la intención y el mensaje implícito de lo que escucha, y valorarlo con respeto.",
+    "estaciones": {
+      "N": {
+        "titulo": "¿Qué quiso decir?",
+        "actividad": "Los estudiantes escuchan frases cotidianas leídas por el maestro («¡Qué ordenado está tu cuarto!» dicho ante un cuarto desordenado) y explican qué quiso decir en realidad. El maestro analiza con ellos el tono y la situación, paso a paso."
+      },
+      "P": {
+        "titulo": "Ficha de intención",
+        "actividad": "Los estudiantes escuchan un discurso breve o un anuncio de radio leído por el maestro y completan una ficha: quién habla, qué dice, qué quiere lograr. El maestro revisa en el momento y pide la frase que prueba la intención."
+      },
+      "L": {
+        "titulo": "Debato el mensaje",
+        "actividad": "Los estudiantes escuchan un discurso o un comentario sobre un tema de la comunidad, participan en un debate guiado sobre su intención oculta y dan su opinión con respeto. Luego ayudan a un compañero de la estación N a identificar el tono."
+      }
+    },
+    "verificacion": "Tras escuchar un mensaje de 2 minutos, escribe su intención y un mensaje implícito, apoyados en una frase escuchada."
+  },
+  {
+    "id": "cyl-6-eo-f0",
+    "proposito": "Defender oralmente un punto de vista con argumentos coherentes y ejemplos en debates o mesas redondas.",
+    "estaciones": {
+      "N": {
+        "titulo": "Argumento y ejemplo",
+        "actividad": "Los estudiantes preparan con el maestro un argumento sobre un tema cercano (¿uniforme sí o no?) con un esquema: postura, razón, ejemplo. El maestro modela el esquema y ensaya con cada uno hasta que lo dice completo."
+      },
+      "P": {
+        "titulo": "Rol opuesto",
+        "actividad": "Los estudiantes juegan a ser personajes con posturas opuestas (un comerciante y un vecino sobre la feria en la plaza) y defienden su postura con dos argumentos. El maestro anota los argumentos y corrige al instante los que no se sostienen."
+      },
+      "L": {
+        "titulo": "Mesa redonda",
+        "actividad": "Los estudiantes participan en una mesa redonda sobre un problema de la comunidad, defienden su postura con argumentos y datos, y rebaten con respeto. Después ayudan a un compañero de la estación N a preparar su esquema."
+      }
+    },
+    "verificacion": "En un debate, defiende su postura con 2 argumentos coherentes y 1 ejemplo o dato, y responde una objeción."
+  },
+  {
+    "id": "cyl-6-fl-f0",
+    "proposito": "Leer de forma autónoma, fluida, precisa y expresiva textos literarios e informativos de 6.° año.",
+    "estaciones": {
+      "N": {
+        "titulo": "Leo con modelo",
+        "actividad": "Los estudiantes leen un texto informativo del aula párrafo por párrafo, después de escuchar al maestro leer cada uno. El maestro marca las palabras difíciles, las practican aparte y luego releen el párrafo completo con él."
+      },
+      "P": {
+        "titulo": "Busco el dato",
+        "actividad": "Los estudiantes leen rápido un texto del periódico para localizar datos específicos (fechas, lugares, cifras) en un tiempo controlado y luego lo leen en voz alta en parejas. El maestro escucha y corrige al instante la expresión."
+      },
+      "L": {
+        "titulo": "Leo con expresión",
+        "actividad": "Los estudiantes preparan la lectura expresiva de un cuento o un texto informativo largo y la leen al curso con fluidez y precisión. Luego escuchan a un compañero de la estación N y le enseñan a leer las palabras difíciles."
+      }
+    },
+    "verificacion": "Lee en voz alta un texto de 130 palabras en 1 minuto con no más de 3 errores y localiza 3 datos en 2 minutos."
+  },
+  {
+    "id": "cyl-6-cl-f0",
+    "proposito": "Analizar la estructura y el propósito de distintos textos y sacar conclusiones comparando una lectura con otra.",
+    "estaciones": {
+      "N": {
+        "titulo": "Cómo está armado",
+        "actividad": "Los estudiantes leen con el maestro un cuento, una carta y un texto expositivo cortos y señalan sus partes con tarjetas (saludo, inicio, explicación). El maestro pregunta para cada uno «¿Para qué se escribió?» y anota las respuestas."
+      },
+      "P": {
+        "titulo": "Ficha de análisis",
+        "actividad": "Los estudiantes leen dos textos sobre un tema (una carta de lector y una noticia sobre el agua) y completan una ficha: estructura, propósito y validez de los argumentos. El maestro revisa en el momento y pide la prueba en el texto."
+      },
+      "L": {
+        "titulo": "Mi conclusión",
+        "actividad": "Los estudiantes comparan dos textos de distinto tipo sobre un mismo tema y escriben una conclusión propia fundamentada con citas de ambos. Luego explican su ficha de análisis a un compañero de la estación P."
+      }
+    },
+    "verificacion": "Tras leer 2 textos de distinto tipo, nombra la estructura y el propósito de cada uno y escribe una conclusión con 1 cita."
+  },
+  {
+    "id": "cyl-6-pt-f0",
+    "proposito": "Escribir a mano textos organizados en párrafos cohesionados, con argumentos respaldados por ejemplos o datos.",
+    "estaciones": {
+      "N": {
+        "titulo": "Párrafo con razón",
+        "actividad": "Los estudiantes escriben con el maestro un párrafo argumentativo sobre un tema de la escuela usando un esquema: idea, argumento, ejemplo. El maestro modela en la pizarra y acompaña a cada uno al pasar del esquema al párrafo."
+      },
+      "P": {
+        "titulo": "Taller de escritores",
+        "actividad": "Los estudiantes escriben un texto de tres párrafos sobre un problema de la comunidad y lo revisan con una guía de autorrevisión (orden, conectores, ejemplo). El maestro lee cada borrador en el momento y señala el párrafo que no conecta."
+      },
+      "L": {
+        "titulo": "Escribo y coevalúo",
+        "actividad": "Los estudiantes escriben un artículo de opinión para el periódico mural con datos de la comunidad y lo intercambian para coevaluar ortografía, coherencia, cohesión y fundamentos. Luego ayudan a un compañero de la estación P con su guía."
+      }
+    },
+    "verificacion": "Escribe a mano un texto de 3 párrafos con conectores, una postura clara y al menos 2 ejemplos o datos que la respalden."
+  },
+  {
+    "id": "cyl-6-go-f0",
+    "proposito": "Escribir con ortografía correcta, incluida la tilde diacrítica, buen uso de puntos y comas y oraciones ordenadas.",
+    "estaciones": {
+      "N": {
+        "titulo": "Tilde que cambia",
+        "actividad": "Los estudiantes trabajan con pares de tarjetas de tilde diacrítica (él/el, tú/tu, más/mas, sí/si) y escriben una oración con cada una junto al maestro. El maestro explica el cambio de significado con ejemplos de la vida diaria."
+      },
+      "P": {
+        "titulo": "Uno oraciones",
+        "actividad": "Los estudiantes combinan oraciones cortas en una sola usando conectores variados (sin embargo, por eso, además) y puntúan bien el resultado en el cuaderno. El maestro revisa en el momento y explica cada coma o punto mal usado."
+      },
+      "L": {
+        "titulo": "Lista de cotejo",
+        "actividad": "Los estudiantes revisan un texto propio con una lista de cotejo de ortografía (tildes generales y diacríticas, puntos, comas, orden de las oraciones) y lo corrigen solos. Después ayudan a un compañero de la estación P a usar la lista."
+      }
+    },
+    "verificacion": "En un dictado de 6 oraciones con tildes diacríticas, escribe sin más de 2 errores de tilde o puntuación."
+  }
+]

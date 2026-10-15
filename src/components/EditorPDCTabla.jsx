@@ -9,7 +9,6 @@ import {
 import { cargaHorariaSemanal, periodosDeLaSemana } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { temaDelCuaderno } from '../lib/cuadernoActividades.js'
-import { contenidosAFortalecer, fortalecimientoVigente } from '../lib/rutaRefuerzo.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { invalidarSecuenciasContenido } from '../hooks/useCatalogoSEP.js'
 import {
@@ -29,6 +28,7 @@ import EditorSecuenciaPersonal from './EditorSecuenciaPersonal.jsx'
 import PanelMaterias from './PanelMaterias.jsx'
 import { cuantosDelPlan, recordarCuantos } from '../lib/temasPorPdc.js'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
+import FortalecimientoPdc from './FortalecimientoPdc.jsx'
 import GuiaObjetivoHolistico from './GuiaObjetivoHolistico.jsx'
 import { holisticoParaTemas } from '../lib/objetivoHolistico.js'
 import { esCeaTecnica, nombreDelNumero, rotuloPeriodo } from '../lib/ceaSemestral.js'
@@ -537,6 +537,14 @@ export default function EditorPDCTabla({
               onChange({ ...pdc, temasPorPdc: n })
             }}
           />
+          {/* Debajo de «Armar mi plan»: el banco de fortalecimiento (pedido del
+              usuario, 15-10-2026). */}
+          <FortalecimientoPdc
+            datos={datos}
+            areas={pdc.areas}
+            valor={pdc.fortalecimiento ?? []}
+            onChange={(fortalecimiento) => onChange({ ...pdc, fortalecimiento })}
+          />
           {avisoAutocomplete && (
             <div
               className={
@@ -708,16 +716,6 @@ export default function EditorPDCTabla({
                             titulo: semana.contenido.titulo,
                           })
                         : null
-                      // Los aprendizajes fundamentales que se pueden fortalecer
-                      // esta semana (Anexo 1 de la Estrategia 2026).
-                      const aFortalecer = semana?.contenido
-                        ? contenidosAFortalecer({
-                            nivel: datos.nivel,
-                            area: areaActual.area,
-                            grado: datos.grado,
-                            titulo: semana.contenido.titulo,
-                          })
-                        : null
                       return (
                         <SemanaCard
                           key={`${areaActiva}-${n}`}
@@ -741,11 +739,6 @@ export default function EditorPDCTabla({
                                     }
                                   : null,
                             })
-                          }
-                          aFortalecer={aFortalecer}
-                          fortalecimiento={fortalecimientoVigente(semana)}
-                          onCambiarFortalecimiento={(f) =>
-                            actualizarSemana(n, { fortalecimiento: f })
                           }
                           expandido={semanaExpandida === n}
                           onToggle={() => setSemanaExpandida(semanaExpandida === n ? 0 : n)}
