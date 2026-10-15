@@ -1,4 +1,5 @@
 import { AREAS_REFUERZO, ORIENTACION, SECUENCIAS } from './rutaRefuerzoDatos.js'
+import { casaDeCapacidad } from './capacidades.js'
 
 /**
  * La Ruta de refuerzo del cuaderno (pedido del usuario, 14-10-2026): la
@@ -50,15 +51,17 @@ export const gradoNumero = (grado) => String(grado ?? '').match(/\d{1,2}/)?.[0] 
 /**
  * Las áreas de la estrategia que sirven a este curso, la del cuaderno primero.
  * Primaria: Matemática y Comunicación y Lenguajes (el maestro de Primaria lleva
- * las dos). Inicial: desarrollo infantil, 1.er y 2.° año. Secundaria: nada.
+ * las dos) y las capacidades del Art. 51. Inicial: desarrollo infantil, 1.er y
+ * 2.° año. Secundaria: sólo las capacidades, porque no tiene Anexo 2.
  */
 export function areasDelCurso(curso, areaDelCuaderno = '') {
   const nivel = sinTildes(curso?.level)
   const g = gradoNumero(curso?.grade)
   if (nivel.includes('inicial')) return AREAS_REFUERZO.ini.grados[g] ? ['ini'] : []
+  if (nivel.includes('secundaria')) return AREAS_REFUERZO.cap.grados[g] ? ['cap'] : []
   if (!nivel.includes('primaria') || !AREAS_REFUERZO.mat.grados[g]) return []
   const area = sinTildes(areaDelCuaderno)
-  return /comunicacion|lenguaje/.test(area) ? ['cyl', 'mat'] : ['mat', 'cyl']
+  return /comunicacion|lenguaje/.test(area) ? ['cyl', 'mat', 'cap'] : ['mat', 'cyl', 'cap']
 }
 
 /** Los dominios (o habilidades, o dimensiones) de un área y grado, con sus indicadores. */
@@ -138,7 +141,8 @@ export function estaciones({ refuerzo, curso, periodoId, indId, areaClave, clave
     const movido = marcaDe(refuerzo, { ...base, momento: 'g' })
     const marca = marcaDe(refuerzo, { ...base, momento: 'd' })
     const grupo = movido || marca
-    if (grupo && grupos[grupo]) grupos[grupo].push({ estudiante: s, clave, movido: Boolean(movido) })
+    if (grupo && grupos[grupo])
+      grupos[grupo].push({ estudiante: s, clave, movido: Boolean(movido) })
     else sinMarca.push({ estudiante: s, clave })
   }
   return { grupos, sinMarca }
@@ -212,7 +216,9 @@ export function resumenDelCurso({ refuerzo, curso, periodoId, areaClave, claveDe
 export function actividadesDeEstacion({ areaClave, grado, indId, nivel }) {
   const sec = SECUENCIAS[indId]?.[nivel]
   if (sec) return { oficial: true, objetivo: sec.objetivo, pasos: sec.pasos }
-  const dominio = dominiosDe(areaClave, grado).find((d) => d.indicadores.some((i) => i.id === indId))
+  const dominio = dominiosDe(areaClave, grado).find((d) =>
+    d.indicadores.some((i) => i.id === indId),
+  )
   const act = dominio?.actividades
   // Inicial trae sugerencias distintas por grupo; Primaria, las mismas para todos.
   const anexo = Array.isArray(act) ? act : (act?.[nivel] ?? [])
@@ -254,7 +260,11 @@ export function mensajeFamilia({ nombre, areaClave, indicador, nivel, maestro = 
   // Los indicadores del Anexo 2 vienen en tercera persona («Resuelve…»): van
   // citados, para no torcer la frase.
   const que = `«${String(indicador?.texto ?? '').replace(/\.$/, '')}»`
-  const area = AREAS_REFUERZO[areaClave]?.nombre ?? ''
+  // En las capacidades, el «área» es la capacidad misma: «En lectura, Ana…».
+  const area =
+    areaClave === 'cap'
+      ? String(indicador?.dominio ?? '').toLowerCase()
+      : (AREAS_REFUERZO[areaClave]?.nombre ?? '')
   const situacion =
     nivel === 'L'
       ? `ya logra esto: ${que}`
@@ -265,7 +275,7 @@ export function mensajeFamilia({ nombre, areaClave, indicador, nivel, maestro = 
     nivel === 'L'
       ? 'Para que siga creciendo, les propongo:'
       : 'Les pido 10 minutos en casa, unos días a la semana:'
-  const casa = EN_CASA[areaClave]?.[nivel] ?? ''
+  const casa = EN_CASA[areaClave]?.[nivel] ?? casaDeCapacidad(indicador?.id, nivel)
   const firma = maestro ? `\n\n${maestro}` : ''
   return `Buen día, familia de ${primerNombre}.\n\nEn ${area}, ${primerNombre} ${situacion}.\n\n${pedido}\n${casa}\n\nGracias por acompañar su aprendizaje.${firma}`
 }

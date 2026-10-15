@@ -24,6 +24,7 @@ import {
   verificacion,
 } from '../lib/rutaRefuerzo.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
+import { capacidadDeInd, indDeCapacidad } from '../lib/capacidades.js'
 
 // Semáforo de la estrategia. Mismos colores que la evaluación de logros.
 const ENCENDIDO = {
@@ -51,7 +52,7 @@ const VISTAS = [
   { id: 'familia', icono: '🏡', etiqueta: 'Familia' },
 ]
 // En el botón del área: «Comunicación y Lenguajes» partía el botón en dos líneas.
-const AREA_CORTA = { mat: 'Matemática', cyl: 'Lenguaje', ini: 'Inicial' }
+const AREA_CORTA = { mat: 'Matemática', cyl: 'Lenguaje', ini: 'Inicial', cap: 'Capacidades' }
 
 /**
  * La Ruta de refuerzo (ver lib/rutaRefuerzo.js): la estrategia del Ministerio
@@ -69,6 +70,7 @@ export default function RutaRefuerzo({
   area = '',
   maestro = '',
   onDescargar,
+  trabajadasDe, // (curso, periodoId) => { [capId]: semanas } en sus PDC
 }) {
   const conRuta = cursos.filter((c) => areasDelCurso(c, area).length)
   const [cursoId, setCursoId] = useState(conRuta[0]?.id ?? '')
@@ -87,9 +89,9 @@ export default function RutaRefuerzo({
     return (
       <Modal open={abierto} onClose={onCerrar} title="🧭 Ruta de refuerzo" size="lg">
         <p className="text-sm text-slate-700">
-          La estrategia de fortalecimiento del Ministerio trae indicadores para{' '}
-          <strong>Inicial</strong> (1.er y 2.° año) y para <strong>Primaria</strong> de 1.° a 6.° en
-          Matemática y Comunicación y Lenguajes. Ninguno de tus cursos elegidos es de esos niveles.
+          La ruta sirve para <strong>Inicial</strong> (1.er y 2.° año), <strong>Primaria</strong> y{' '}
+          <strong>Secundaria</strong> de Educación Regular. Ninguno de tus cursos elegidos es de esos
+          niveles.
         </p>
       </Modal>
     )
@@ -100,10 +102,14 @@ export default function RutaRefuerzo({
   const niveles = nivelesDe(areaClave)
   const dominios = dominiosDe(areaClave, curso.grade)
   const indicadores = indicadoresDe(areaClave, curso.grade)
-  // Por defecto, el indicador que tiene secuencia del Ministerio; si no, el primero.
+  const trabajadas = areaClave === 'cap' ? (trabajadasDe?.(curso, periodo.id) ?? {}) : {}
+  const masTrabajada = Object.entries(trabajadas).sort((a, b) => b[1] - a[1])[0]?.[0]
+  // Por defecto, el indicador que tiene secuencia del Ministerio (en capacidades,
+  // la que más semanas se trabajó en los PDC); si no, el primero.
   const indicador =
     indicadores.find((i) => i.id === indElegido) ??
     indicadores.find((i) => tieneSecuencia(i.id)) ??
+    indicadores.find((i) => i.id === indDeCapacidad(masTrabajada)) ??
     indicadores[0]
   const base = { refuerzo, curso, periodoId: periodo.id, claveDe: claveEstudiante }
 
@@ -222,7 +228,9 @@ export default function RutaRefuerzo({
 
       {vista !== 'resumen' ? (
         <label className="mt-3 block text-xs font-semibold text-slate-600">
-          Indicador ({indicadores.length} del Anexo 2 para {curso.label})
+          {areaClave === 'cap'
+            ? 'Capacidad (RM 0001/2026, Art. 51; indicador redactado por PDCFast)'
+            : `Indicador (${indicadores.length} del Anexo 2 para ${curso.label})`}
           <select
             value={indicador.id}
             onChange={(e) => setIndElegido(e.target.value)}
@@ -236,6 +244,9 @@ export default function RutaRefuerzo({
                   return (
                     <option key={i.id} value={i.id}>
                       {i.texto}
+                      {trabajadas[capacidadDeInd(i.id)]
+                        ? ` · ${trabajadas[capacidadDeInd(i.id)]} sem. en tus PDC`
+                        : ''}
                       {marcados ? ` (${marcados} marcados)` : ''}
                     </option>
                   )
@@ -309,6 +320,8 @@ export default function RutaRefuerzo({
             setIndElegido(id)
             setVista('estaciones')
           }}
+          onInforme={() => descargar(['informe'])}
+          descargandoInforme={descargando === 'informe'}
         />
       ) : null}
 
@@ -601,10 +614,26 @@ function Verificar({ refuerzo, curso, periodo, areaClave, indicador, niveles, on
   )
 }
 
-function Resumen({ filas, prioridad, marcados, niveles, areaClave, total, onElegir }) {
+function Resumen({ filas, prioridad, marcados, niveles, areaClave, total, onElegir, onInforme, descargandoInforme }) {
   const bajo = niveles[0]
   return (
     <div className="mt-3 space-y-3">
+      {/* La evidencia del Art. 50 para la dirección: inicio, cierre, quién sigue
+          necesitando apoyo y qué respondieron las familias. */}
+      <button
+        type="button"
+        onClick={onInforme}
+        disabled={descargandoInforme}
+        className="w-full rounded-xl border border-primary/40 bg-card px-3 py-2.5 text-left text-sm disabled:opacity-60"
+      >
+        <span className="font-semibold text-primary">
+          📄 {descargandoInforme ? 'Preparando el informe…' : 'Informe del trimestre (PDF)'}
+        </span>
+        <span className="block text-xs text-slate-500">
+          Inicio y cierre de cada estudiante, quién sigue necesitando apoyo y la respuesta de las
+          familias. Para tu dirección (RM 0001/2026, Art. 50).
+        </span>
+      </button>
       {marcados ? (
         prioridad ? (
           <div className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-slate-700">

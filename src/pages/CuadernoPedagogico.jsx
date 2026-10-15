@@ -90,6 +90,7 @@ import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
 import { documentosDesactualizados, huellaDe, olvidarDescarga, registrarDescarga } from "../lib/documentosVinculados.js";
 import { fechaSugerida, itemsDeLogros } from "../lib/evaluacionLogros.js";
+import { capacidadesTrabajadas } from "../lib/capacidades.js";
 import { ensayosDelProyecto } from "../lib/demostracion.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
@@ -3477,6 +3478,7 @@ function CuadernoEditor({ userId }) {
   };
   // La Ruta de refuerzo en papel: gratis, para que el maestro la use (14-10-2026).
   async function descargarRuta({ curso, periodo, areaClave, indicador, partes }) {
+    if (partes.includes("informe")) return descargarInformeRuta({ curso, periodo, areaClave });
     try {
       const { crearRutaRefuerzoPdf } = await import("../lib/rutaRefuerzoPdf.js");
       const doc = crearRutaRefuerzoPdf({
@@ -3495,6 +3497,39 @@ function CuadernoEditor({ userId }) {
     } catch (error) {
       console.error(error);
       setError("No se pudo crear el PDF de la ruta de refuerzo. Intenta de nuevo.");
+    }
+  }
+  // Las capacidades del Art. 51 que el curso trabajó en sus PDC del trimestre,
+  // leídas del texto guardado (lib/capacidades.js).
+  const capacidadesDelCurso = (curso, periodoId) => {
+    const elegidos = planes?.[curso.id]?.[periodoId]?.elegidos ?? {};
+    const textos = Object.values(elegidos)
+      .filter(Boolean)
+      .flatMap((p) => (areaDelPDC(p, config.area)?.semanas ?? []).map((sem) => sem?.momentos));
+    return capacidadesTrabajadas(textos);
+  };
+  async function descargarInformeRuta({ curso, periodo, areaClave }) {
+    try {
+      // Las familias son un extra del informe: si no se pueden leer, sale igual.
+      const familias = await import("../lib/familiaQueries.js")
+        .then((m) => m.familiasDelCurso(curso.id))
+        .catch(() => null);
+      const { crearInformeFortalecimientoPdf } = await import("../lib/informeFortalecimiento.js");
+      const doc = crearInformeFortalecimientoPdf({
+        config: configParaExportar,
+        curso,
+        periodo,
+        areaClave,
+        refuerzo,
+        claveDe: claveEstudiante,
+        trabajadas: capacidadesDelCurso(curso, periodo.id),
+        familias,
+      });
+      doc.save(nombreCuaderno(`informe-fortalecimiento-${periodo.id}`, { config, grupos: [curso] }));
+      track("informe_fortalecimiento_descargado", { area: areaClave, estudiantes: curso.students?.length ?? 0 });
+    } catch (error) {
+      console.error(error);
+      setError("No se pudo crear el informe del trimestre. Intenta de nuevo.");
     }
   }
   async function descargarLogros({ curso, cursos, periodo, items, fecha, conDemostracion }) {
@@ -5509,6 +5544,7 @@ function CuadernoEditor({ userId }) {
             area={config.area}
             maestro={config.maestro}
             onDescargar={descargarRuta}
+            trabajadasDe={capacidadesDelCurso}
           />
         </Suspense>
       ) : null}
