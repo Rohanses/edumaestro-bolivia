@@ -1,4 +1,4 @@
-import { BANCO_FORTALECIMIENTO } from './bancoFortalecimientoDatos.js'
+import { CLAVES_CON_BANCO } from './bancoFortalecimientoIndice.js'
 import { contenidosAFortalecer } from './rutaRefuerzo.js'
 
 /**
@@ -24,6 +24,15 @@ import { contenidosAFortalecer } from './rutaRefuerzo.js'
  *
  * Sin IA: el banco está escrito de antemano (`bancoFortalecimientoDatos.js`).
  */
+
+// El banco pesa ~500 KB: se baja recién al abrir la ventana, no con el editor
+// del PDC, que se abre en teléfonos con datos móviles.
+let BANCO = null
+export async function cargarBanco() {
+  if (!BANCO) BANCO = (await import('./bancoFortalecimientoDatos.js')).BANCO_FORTALECIMIENTO
+  return BANCO
+}
+const banco = (clave) => BANCO?.[clave] ?? []
 
 const sinTildes = (s) =>
   String(s ?? '')
@@ -76,7 +85,7 @@ const FUENTE = {
 }
 const fuenteDe = (clave, o) =>
   FUENTE[clave] ??
-  `Seleccionado de los Planes y Programas de Primaria 2023 (RM 1040/2022)${o.trimestre ? `, ${o.trimestre}.° trimestre` : ''}: ${o.fuente}`
+  `Seleccionado de los Planes y Programas de Primaria 2023 (RM 1040/2022)${o.trimestre ? `, ${['1.er', '2.º', '3.er'][o.trimestre - 1]} trimestre` : ''}: ${o.fuente}`
 
 /** Los grupos de cada nivel: Inicial trabaja con dos, Primaria con tres. */
 export const ESTACIONES = {
@@ -95,7 +104,7 @@ export function claveDeMateria({ nivel, area }) {
   if (/originaria|extranjera/.test(a)) return null
   const clave = AREAS_PRIMARIA.find(([, re]) => re.test(a))?.[0] ?? null
   // Un área sin su banco escrito todavía se muestra como «pronto».
-  return clave && BANCO_FORTALECIMIENTO[clave]?.length ? clave : null
+  return clave && CLAVES_CON_BANCO.includes(clave) ? clave : null
 }
 
 /**
@@ -124,14 +133,14 @@ export function materiasDelPdc({ nivel, areas = [] }) {
  * rezago casi siempre viene de ahí («3.° no tiene adición: es la base de 2.°»).
  */
 export function objetivosDe({ clave, grado }) {
-  const banco = BANCO_FORTALECIMIENTO[clave]
-  if (!banco) return []
+  const lista = banco(clave)
+  if (!lista.length) return []
   const g = gradoNumero(grado)
   const grados = clave === 'ini' ? [g] : [g, g - 1]
   return grados
     .map((gr) => ({
       grado: gr,
-      items: banco.filter((o) => o.grado === gr),
+      items: lista.filter((o) => o.grado === gr),
     }))
     .filter((x) => x.items.length)
 }
@@ -164,14 +173,14 @@ export function relacionadosConAvance({ clave, grado, trimestre, temas = [] }) {
     }
     return ids
   }
-  const banco = BANCO_FORTALECIMIENTO[clave] ?? []
+  const lista = banco(clave)
   if (clave === 'ini') {
     const g = gradoNumero(grado)
     for (const titulo of titulos) {
       const p = new Set(raices(titulo))
       let mejor = null
       let puntos = 0
-      for (const o of banco.filter((x) => x.grado === g)) {
+      for (const o of lista.filter((x) => x.grado === g)) {
         const n = raices(o.objetivo).filter((r) => p.has(r)).length
         if (n > puntos) [mejor, puntos] = [o, n]
       }
@@ -182,7 +191,7 @@ export function relacionadosConAvance({ clave, grado, trimestre, temas = [] }) {
   const t = Number(trimestre)
   if (t) {
     const g = gradoNumero(grado)
-    banco.filter((o) => o.trimestre === t && (o.grado === g || o.grado === g - 1)).forEach((o) => ids.add(o.id))
+    lista.filter((o) => o.trimestre === t && (o.grado === g || o.grado === g - 1)).forEach((o) => ids.add(o.id))
   }
   return ids
 }
@@ -191,7 +200,7 @@ export function relacionadosConAvance({ clave, grado, trimestre, temas = [] }) {
 export const cuantosDe = (lista = [], clave) => lista.filter((x) => x.clave === clave).length
 
 export const objetivoPorId = (clave, id) =>
-  BANCO_FORTALECIMIENTO[clave]?.find((o) => o.id === id) ?? null
+  banco(clave).find((o) => o.id === id) ?? null
 
 /**
  * Lo que se guarda en el PDC: una copia del objetivo con sus actividades. Es

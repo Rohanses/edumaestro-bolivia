@@ -4,6 +4,7 @@ import {
   ESTACIONES,
   MAX_POR_MATERIA,
   agregarFortalecimiento,
+  cargarBanco,
   cuantosDe,
   estacionesDe,
   fortalecimientoParaPdc,
@@ -27,6 +28,8 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
   const [abierto, setAbierto] = useState(false)
   const [clave, setClave] = useState(null)
   const [id, setId] = useState(null)
+  // El banco llega al abrir la ventana (lib/bancoFortalecimiento.js).
+  const [listo, setListo] = useState(false)
 
   // Sin banco para ninguna materia del PDC (Secundaria, por ahora), el botón
   // no promete nada que no pueda dar.
@@ -36,6 +39,7 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
     setClave(conBanco.length === 1 ? conBanco[0].clave : null)
     setId(null)
     setAbierto(true)
+    cargarBanco().then(() => setListo(true))
   }
   // Los temas que el PDC avanza en esa materia (en Inicial, todos los campos).
   const temas = areas
@@ -161,7 +165,9 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
           ))}
         </div>
 
-        {clave && !elegido ? (
+        {clave && !listo ? <p className="mt-4 text-xs text-slate-500">Cargando los objetivos…</p> : null}
+
+        {clave && listo && !elegido ? (
           <>
             <p className="mt-4 text-xs font-semibold text-slate-600">2. Objetivo de fortalecimiento</p>
             <p className="mt-0.5 text-[11px] text-slate-500">
@@ -186,7 +192,7 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
                         <span className="block text-[11px] text-slate-500">
                           {g.clave === 'avance' && clave !== 'ini' ? `${o.grado}.° · ` : ''}
                           {o.dominio}
-                          {o.trimestre ? ` · ${o.trimestre}.° trimestre` : ''}
+                          {o.trimestre ? ` · ${['1.er', '2.º', '3.er'][o.trimestre - 1]} trimestre` : ''}
                         </span>
                         {o.objetivo}
                         {yaEsta(o.id) ? <span className="ml-1 text-xs text-success">✓ en tu PDC</span> : null}

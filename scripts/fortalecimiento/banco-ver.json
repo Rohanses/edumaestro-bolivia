@@ -1,0 +1,866 @@
+[
+ {
+  "id": "ver-1-t1-f0",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "El respeto: trato amable, saludo, turno de palabra y cuidado de lo ajeno en la familia y la escuela.",
+  "fuente": "El respeto.",
+  "proposito": "Reconocer y practicar acciones concretas de respeto en la relación con su familia, compañeros y maestros.",
+  "estaciones": {
+   "N": {
+    "titulo": "Palabras mágicas",
+    "actividad": "Los estudiantes practican con el maestro saludar, pedir «por favor», agradecer y pedir permiso en situaciones del aula representadas con títeres. El maestro modela cada frase y el niño la repite mirando al compañero."
+   },
+   "P": {
+    "titulo": "¿Respeto o no?",
+    "actividad": "Los estudiantes observan láminas de situaciones del recreo y la casa y levantan una tarjeta verde si hay respeto o roja si no lo hay, diciendo por qué. El maestro comenta al momento cada respuesta y pide decir qué se debió hacer."
+   },
+   "L": {
+    "titulo": "Guardián del respeto",
+    "actividad": "Los estudiantes asumen por turnos el rol de guardián del respeto durante una semana y anotan con dibujos las acciones respetuosas que ven. Ayudan a un compañero a pedir disculpas cuando hace falta."
+   }
+  },
+  "verificacion": "Identifica 4 de 5 situaciones de respeto y falta de respeto y usa saludo, «por favor» y «gracias» en 3 situaciones observadas."
+ },
+ {
+  "id": "ver-1-t1-f1",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Emociones",
+  "objetivo": "Las emociones: alegría, tristeza y miedo, su reconocimiento en uno mismo y en los demás.",
+  "fuente": "Las emociones: alegría, tristeza y miedo.",
+  "proposito": "Nombrar las emociones de alegría, tristeza y miedo y reconocer cuándo las siente él y los demás.",
+  "estaciones": {
+   "N": {
+    "titulo": "Caras de emociones",
+    "actividad": "Los estudiantes miran tres caras dibujadas (alegre, triste, con miedo) y el maestro les ayuda a imitarlas frente a un espejo y a nombrarlas. El niño cuenta con el maestro una vez que sintió cada emoción."
+   },
+   "P": {
+    "titulo": "Termómetro del día",
+    "actividad": "Los estudiantes colocan cada mañana su nombre en la cara del panel que muestra cómo se sienten y dicen por qué. El maestro escucha y ayuda a nombrar bien la emoción cuando la confunden."
+   },
+   "L": {
+    "titulo": "Cuento de emociones",
+    "actividad": "Los estudiantes escuchan un cuento y señalan qué siente cada personaje, luego dramatizan en grupo una escena. Ayudan a un compañero triste o con miedo con una acción concreta, como acompañarlo."
+   }
+  },
+  "verificacion": "Nombra la alegría, la tristeza y el miedo en 3 de 3 láminas y describe una situación en que sintió cada una."
+ },
+ {
+  "id": "ver-1-t2-f0",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "La reciprocidad: dar y recibir ayuda en la familia, la escuela y la comunidad, como el ayni.",
+  "fuente": "La reciprocidad.",
+  "proposito": "Reconocer la reciprocidad como dar y devolver ayuda y practicarla en acciones del aula.",
+  "estaciones": {
+   "N": {
+    "titulo": "Hoy te ayudo",
+    "actividad": "Los estudiantes, en parejas con el maestro, se ayudan a ordenar sus materiales: uno ayuda primero y luego el otro devuelve la ayuda. El maestro nombra lo que hicieron: «él te ayudó y tú le devolviste la ayuda»."
+   },
+   "P": {
+    "titulo": "Cadena de ayuda",
+    "actividad": "Los estudiantes completan un mural con dibujos de cómo dan y reciben ayuda en casa, como en el ayni de la siembra. El maestro revisa cada dibujo y corrige si solo muestra recibir y no devolver."
+   },
+   "L": {
+    "titulo": "Ayni en el aula",
+    "actividad": "Los estudiantes organizan una jornada de ayni en el aula para limpiar y decorar, turnándose en las tareas. Cuentan a un compañero cómo devolvieron la ayuda recibida."
+   }
+  },
+  "verificacion": "Explica con un ejemplo qué es la reciprocidad y realiza en el aula 2 acciones de ayuda devuelta registradas por el maestro."
+ },
+ {
+  "id": "ver-1-t2-f1",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Identidad cultural",
+  "objetivo": "La identidad cultural: soy uno en relación a otros, en mi familia y mi comunidad.",
+  "fuente": "La identidad cultural: soy uno en relación a otros.",
+  "proposito": "Reconocer los rasgos de su identidad (nombre, familia, comunidad, costumbres) en relación con los demás.",
+  "estaciones": {
+   "N": {
+    "titulo": "Esta soy yo",
+    "actividad": "Los estudiantes dibujan su silueta y el maestro les ayuda a escribir dentro su nombre, el de su familia y su comunidad. El niño presenta su silueta al maestro diciendo «yo soy… y vivo en…»."
+   },
+   "P": {
+    "titulo": "Parecidos y diferentes",
+    "actividad": "Los estudiantes comparan en parejas su comida, fiesta y lengua de la familia y marcan en una ficha lo que tienen en común y lo distinto. El maestro revisa al momento y ayuda a nombrar la costumbre propia."
+   },
+   "L": {
+    "titulo": "Mural de la comunidad",
+    "actividad": "Los estudiantes pegan sus siluetas en un mural del curso unidas por lanas a lo que comparten con otros. Presentan a un compañero diciendo algo que los une y algo que los distingue."
+   }
+  },
+  "verificacion": "Dice su nombre, familia, comunidad y una costumbre propia y nombra 1 semejanza y 1 diferencia con un compañero."
+ },
+ {
+  "id": "ver-1-t3-f0",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Convivencia",
+  "objetivo": "La inclusión: participación de todas y todos en el juego y el trabajo sin dejar a nadie de lado.",
+  "fuente": "La inclusión.",
+  "proposito": "Reconocer situaciones de exclusión e invitar a participar a todos los compañeros en el juego y el trabajo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Todos en la ronda",
+    "actividad": "Los estudiantes juegan una ronda en la que el maestro hace notar quién quedó afuera y, con su ayuda, lo invitan a entrar. El maestro modela la frase «¿quieres jugar con nosotros?»."
+   },
+   "P": {
+    "titulo": "¿Quién falta?",
+    "actividad": "Los estudiantes observan láminas de juegos donde alguien queda solo y dicen qué harían para incluirlo. El maestro comenta cada respuesta y corrige las que no incluyen."
+   },
+   "L": {
+    "titulo": "Juego para todos",
+    "actividad": "Los estudiantes adaptan las reglas de un juego conocido para que puedan jugar todos, también un compañero más pequeño o que se mueve más lento. Explican al curso cómo lo cambiaron."
+   }
+  },
+  "verificacion": "Identifica la exclusión en 3 de 3 situaciones y propone una acción para incluir a cada compañero afectado."
+ },
+ {
+  "id": "ver-1-t3-f1",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Convivencia",
+  "objetivo": "Mi comunidad: espacios seguros e inseguros y a quién acudir para pedir ayuda.",
+  "fuente": "Mi comunidad: espacios seguros e inseguros.",
+  "proposito": "Distinguir espacios seguros e inseguros de su comunidad y saber a quién pedir ayuda.",
+  "estaciones": {
+   "N": {
+    "titulo": "Recorrido seguro",
+    "actividad": "Los estudiantes recorren la escuela con el maestro y colocan una carita verde en lugares seguros y una roja en lugares de riesgo (gradas sin baranda, puerta a la calle). El maestro explica cada caso."
+   },
+   "P": {
+    "titulo": "Mapa de mi barrio",
+    "actividad": "Los estudiantes dibujan el camino de su casa a la escuela marcando lugares seguros e inseguros. El maestro revisa cada mapa y les ayuda a identificar adultos de confianza a quienes acudir."
+   },
+   "L": {
+    "titulo": "Plan de ayuda",
+    "actividad": "Los estudiantes representan situaciones de riesgo (perderse, un desconocido que ofrece algo) y muestran qué hacer y a quién acudir. Enseñan a un compañero el número de emergencia y el nombre de su adulto de confianza."
+   }
+  },
+  "verificacion": "Señala 3 espacios seguros y 3 inseguros de su entorno y nombra 2 adultos de confianza a quienes acudir."
+ },
+ {
+  "id": "ver-2-t1-f0",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "Equidad y complementariedad entre hombre y mujer en las tareas de la familia y la escuela.",
+  "fuente": "Equidad y complementariedad entre hombre y mujer.",
+  "proposito": "Reconocer que niñas y niños pueden realizar las mismas tareas y se complementan en la familia y la escuela.",
+  "estaciones": {
+   "N": {
+    "titulo": "Tareas para todos",
+    "actividad": "Los estudiantes clasifican con el maestro láminas de tareas de la casa (cocinar, barrer, arreglar) y comprueban que pueden hacerlas tanto mujeres como varones. El maestro corrige con ejemplos de su comunidad cuando se dice «eso es de niñas»."
+   },
+   "P": {
+    "titulo": "Rol de tareas",
+    "actividad": "Los estudiantes organizan un rol de responsabilidades del aula en parejas de niña y niño. El maestro revisa al momento que las tareas estén repartidas con equidad."
+   },
+   "L": {
+    "titulo": "Familia que comparte",
+    "actividad": "Los estudiantes dibujan y presentan cómo en su casa se comparten las tareas y proponen una tarea nueva que asumirán. Ayudan a un compañero a cumplir su turno del rol."
+   }
+  },
+  "verificacion": "Explica con 3 ejemplos que niñas y niños pueden hacer las mismas tareas y cumple su turno del rol del aula."
+ },
+ {
+  "id": "ver-2-t1-f1",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Cosmovisiones",
+  "objetivo": "Señales naturales y símbolos culturales del contexto: agua, tierra, fuego y aire.",
+  "fuente": "Señales naturales y símbolos culturales del contexto (agua, tierra, fuego, aire).",
+  "proposito": "Identificar señales naturales del contexto y el significado cultural del agua, la tierra, el fuego y el aire.",
+  "estaciones": {
+   "N": {
+    "titulo": "Cuatro elementos",
+    "actividad": "Los estudiantes tocan agua, tierra, una vela que el maestro enciende y sopla, y sienten el aire con un abanico. El maestro les cuenta qué representa cada elemento para los pueblos de su contexto."
+   },
+   "P": {
+    "titulo": "Señales del cielo",
+    "actividad": "Los estudiantes relacionan láminas de señales naturales (nubes negras, floración, canto de aves) con lo que anuncian según los abuelos. El maestro revisa cada relación y corrige al momento."
+   },
+   "L": {
+    "titulo": "Entrevista al abuelo",
+    "actividad": "Los estudiantes preguntan en casa por una señal natural de su comunidad y la presentan al curso con un dibujo. Explican a un compañero qué elemento se relaciona con esa señal."
+   }
+  },
+  "verificacion": "Nombra el significado cultural de los 4 elementos y explica 2 señales naturales de su contexto."
+ },
+ {
+  "id": "ver-2-t2-f0",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Diversidad cultural",
+  "objetivo": "Diversidad cultural: somos distintos e iguales a la vez.",
+  "fuente": "Diversidad cultural: somos distintos e iguales a la vez.",
+  "proposito": "Reconocer las diferencias culturales entre compañeros y las semejanzas que los hacen iguales en dignidad.",
+  "estaciones": {
+   "N": {
+    "titulo": "Diferentes e iguales",
+    "actividad": "Los estudiantes comparan con el maestro fotografías de niñas y niños de distintas regiones de Bolivia, nombrando su vestimenta y comida. El maestro destaca lo que todos tienen en común: derechos, juego y familia."
+   },
+   "P": {
+    "titulo": "Cuadro de dos columnas",
+    "actividad": "Los estudiantes completan en parejas un cuadro de «somos distintos en…» y «somos iguales en…». El maestro revisa y corrige las respuestas que expresan burla o desprecio."
+   },
+   "L": {
+    "titulo": "Feria de culturas",
+    "actividad": "Los estudiantes presentan en una feria del aula una comida, saludo o juego de su familia. Invitan a un compañero a probar o aprender lo que presentan."
+   }
+  },
+  "verificacion": "Nombra 3 diferencias culturales y 3 semejanzas entre compañeros sin expresiones de burla."
+ },
+ {
+  "id": "ver-2-t2-f1",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Espiritualidades",
+  "objetivo": "Lugares sagrados de espiritualidad de la comunidad y el respeto que se les debe.",
+  "fuente": "Lugares sagrados de espiritualidad.",
+  "proposito": "Identificar lugares sagrados de distintas espiritualidades de su comunidad y las normas de respeto en ellos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Lugares de mi comunidad",
+    "actividad": "Los estudiantes observan fotografías de una apacheta, un templo, una iglesia y un cerro tutelar, y el maestro les ayuda a nombrar cada uno. Comentan con el maestro cómo se comporta la gente allí."
+   },
+   "P": {
+    "titulo": "Normas de respeto",
+    "actividad": "Los estudiantes relacionan cada lugar sagrado con normas de respeto (silencio, no dañar, no botar basura). El maestro revisa en el momento y explica que se respeta aunque no sea la propia creencia."
+   },
+   "L": {
+    "titulo": "Maqueta respetuosa",
+    "actividad": "Los estudiantes elaboran una maqueta de un lugar sagrado de su comunidad con un cartel de normas de respeto. Explican la maqueta a un compañero."
+   }
+  },
+  "verificacion": "Nombra 3 lugares sagrados de su comunidad y 2 normas de respeto para cada uno."
+ },
+ {
+  "id": "ver-2-t3-f0",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Emociones",
+  "objetivo": "Las emociones: la ira, cómo se reconoce en el cuerpo y cómo calmarla.",
+  "fuente": "Las emociones: ira",
+  "proposito": "Reconocer la ira en su cuerpo y aplicar una estrategia para calmarse sin dañar a otros.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi cuerpo avisa",
+    "actividad": "Los estudiantes señalan en una silueta dónde sienten la ira (calor en la cara, puños apretados) con ayuda del maestro. Practican con el maestro respirar profundo contando hasta cinco."
+   },
+   "P": {
+    "titulo": "Semáforo de la ira",
+    "actividad": "Los estudiantes usan el semáforo para situaciones de enojo: rojo detenerse, amarillo respirar y pensar, verde hablar. El maestro presenta casos y corrige al momento la respuesta."
+   },
+   "L": {
+    "titulo": "Rincón de la calma",
+    "actividad": "Los estudiantes arman un rincón de la calma con cojines y tarjetas de respiración, y lo usan cuando se enojan. Acompañan a un compañero enojado al rincón."
+   }
+  },
+  "verificacion": "Señala 2 señales corporales de la ira y aplica una estrategia de calma en 2 situaciones observadas."
+ },
+ {
+  "id": "ver-2-t3-f1",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Convivencia",
+  "objetivo": "Convivencia armónica en las organizaciones e instituciones de la comunidad.",
+  "fuente": "Convivencia armónica en las organizaciones e instituciones de la comunidad.",
+  "proposito": "Reconocer las organizaciones e instituciones de su comunidad y las normas que permiten convivir en armonía.",
+  "estaciones": {
+   "N": {
+    "titulo": "¿Quién nos ayuda?",
+    "actividad": "Los estudiantes reconocen en láminas la junta vecinal, la escuela, el centro de salud y la policía, y el maestro les ayuda a decir qué hace cada una. El niño señala la que conoce en su barrio."
+   },
+   "P": {
+    "titulo": "Normas de cada lugar",
+    "actividad": "Los estudiantes relacionan cada institución con una norma de convivencia (esperar turno en el centro de salud, cuidar la plaza) y explican por qué existe. El maestro revisa cada relación al momento y pide otro ejemplo cuando la norma no corresponde."
+   },
+   "L": {
+    "titulo": "Visita o entrevista",
+    "actividad": "Los estudiantes entrevistan a un representante de la junta escolar o vecinal sobre cómo se resuelven acuerdos. Comparten con un compañero lo aprendido."
+   }
+  },
+  "verificacion": "Nombra 4 instituciones de su comunidad con su función y una norma de convivencia en cada una."
+ },
+ {
+  "id": "ver-3-t1-f0",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Convivencia",
+  "objetivo": "Las normas y los acuerdos de convivencia en el aula y la comunidad.",
+  "fuente": "Las normas y los acuerdos.",
+  "proposito": "Construir acuerdos de convivencia y cumplirlos en el aula.",
+  "estaciones": {
+   "N": {
+    "titulo": "¿Para qué una norma?",
+    "actividad": "Los estudiantes juegan un juego sin reglas y luego con reglas, y comentan con el maestro qué cambió. El maestro les ayuda a formular una norma con verbo: «levantamos la mano para hablar»."
+   },
+   "P": {
+    "titulo": "Acuerdos del curso",
+    "actividad": "Los estudiantes redactan en grupos tres acuerdos de convivencia y los votan. El maestro revisa al momento que los acuerdos sean claros, posibles y respetuosos."
+   },
+   "L": {
+    "titulo": "Cumplo y ayudo",
+    "actividad": "Los estudiantes registran en una tabla semanal el cumplimiento de los acuerdos y proponen cambios. Ayudan con respeto a un compañero a recordar un acuerdo."
+   }
+  },
+  "verificacion": "Redacta 2 acuerdos claros de convivencia y cumple los acuerdos del curso en el registro semanal."
+ },
+ {
+  "id": "ver-3-t1-f1",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "Igualdad de oportunidades entre el hombre y la mujer en el estudio, el juego y el trabajo.",
+  "fuente": "Igualdad de oportunidades entre el hombre y la mujer.",
+  "proposito": "Reconocer y defender que niñas y niños tienen las mismas oportunidades en el estudio, el juego y el trabajo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Yo también puedo",
+    "actividad": "Los estudiantes escuchan con el maestro historias de mujeres y varones bolivianos en oficios variados (piloto, enfermero, ingeniera) y dicen qué les gustaría ser. El maestro corrige con ejemplos cuando se dice que un oficio es solo de varones o de mujeres."
+   },
+   "P": {
+    "titulo": "Casos del recreo",
+    "actividad": "Los estudiantes analizan casos de exclusión por ser niña o niño, como no dejar jugar fútbol, y proponen una solución. El maestro comenta al momento cada propuesta."
+   },
+   "L": {
+    "titulo": "Juego mixto",
+    "actividad": "Los estudiantes organizan un juego o tarea en el que niñas y niños tienen los mismos roles y lo evalúan. Explican a un compañero por qué es justo."
+   }
+  },
+  "verificacion": "Resuelve 3 casos de desigualdad entre niñas y niños proponiendo una solución con igualdad de oportunidades."
+ },
+ {
+  "id": "ver-3-t2-f0",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Diversidad cultural",
+  "objetivo": "Convivencia armónica en la diversidad cultural: relación inter e intracultural.",
+  "fuente": "Convivencia armónica en la diversidad cultural: relación inter e intracultural.",
+  "proposito": "Diferenciar lo intracultural de lo intercultural y practicar el respeto a otras culturas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi cultura, otras culturas",
+    "actividad": "Los estudiantes dibujan algo de su propia cultura y algo de otra cultura de Bolivia, y el maestro les explica que conocer lo propio es intracultural y relacionarse con otros es intercultural. El niño da un ejemplo de cada uno con ayuda del maestro."
+   },
+   "P": {
+    "titulo": "Clasifico situaciones",
+    "actividad": "Los estudiantes clasifican tarjetas de situaciones como intraculturales o interculturales (aprender la danza de mi pueblo, compartir comida con una familia guaraní). El maestro revisa al momento."
+   },
+   "L": {
+    "titulo": "Intercambio cultural",
+    "actividad": "Los estudiantes intercambian con otro curso un saludo, un juego o una palabra en lengua originaria. Explican a un compañero lo que aprendieron del otro."
+   }
+  },
+  "verificacion": "Explica con un ejemplo la diferencia entre intracultural e intercultural y clasifica bien 4 de 5 situaciones."
+ },
+ {
+  "id": "ver-3-t2-f1",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Espiritualidades",
+  "objetivo": "Ritos espirituales realizados en festividades de la comunidad.",
+  "fuente": "Ritos, espirituales realizados en festividades de la comunidad.",
+  "proposito": "Describir ritos espirituales de las festividades de su comunidad y su significado, con respeto a la diversidad.",
+  "estaciones": {
+   "N": {
+    "titulo": "Fiesta de mi comunidad",
+    "actividad": "Los estudiantes cuentan con ayuda del maestro una festividad de su comunidad (Alasitas, Todos Santos, fiesta patronal) y lo que la gente hace en ella. El maestro anota en la pizarra los ritos mencionados."
+   },
+   "P": {
+    "titulo": "¿Qué significa?",
+    "actividad": "Los estudiantes relacionan cada rito con su significado en una ficha (la ch'alla como agradecimiento, la mesa de Todos Santos como recuerdo). El maestro revisa al momento y corrige con respeto."
+   },
+   "L": {
+    "titulo": "Calendario festivo",
+    "actividad": "Los estudiantes elaboran un calendario de festividades de la comunidad con un rito y su significado. Explican a un compañero una festividad de otra familia."
+   }
+  },
+  "verificacion": "Describe 2 ritos de festividades de su comunidad con su significado y sin expresiones de burla hacia otras creencias."
+ },
+ {
+  "id": "ver-3-t3-f0",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "Equidad de género: trato justo según las necesidades de cada persona.",
+  "fuente": "Equidad de género",
+  "proposito": "Diferenciar igualdad de equidad de género y aplicarla en situaciones del aula y la familia.",
+  "estaciones": {
+   "N": {
+    "titulo": "Lo justo",
+    "actividad": "Los estudiantes observan con el maestro una lámina de niños de distinta altura mirando un partido y comentan qué necesita cada uno para ver. El maestro relaciona el ejemplo con el trato justo entre niñas y niños."
+   },
+   "P": {
+    "titulo": "Casos de equidad",
+    "actividad": "Los estudiantes resuelven casos donde una niña o un niño necesita un apoyo distinto para participar, como turnos en la cancha o ayuda para alcanzar un estante. El maestro revisa cada solución al momento y pregunta si es justa para los dos."
+   },
+   "L": {
+    "titulo": "Propuesta del curso",
+    "actividad": "Los estudiantes proponen en grupos una medida de equidad para el aula o el recreo y la presentan. Ayudan a un compañero a mejorar su propuesta."
+   }
+  },
+  "verificacion": "Explica con un ejemplo la diferencia entre igualdad y equidad y propone una medida de equidad de género para el aula."
+ },
+ {
+  "id": "ver-3-t3-f1",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Identidad y autoestima",
+  "objetivo": "Mi identidad, autoestima y estima por el otro.",
+  "fuente": "Mi identidad, autoestima y estima por el otro.",
+  "proposito": "Reconocer cualidades propias y de los demás y expresarlas con respeto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mis cualidades",
+    "actividad": "Los estudiantes escriben con ayuda del maestro tres cualidades propias en una estrella de papel. El maestro les ayuda a encontrar palabras cuando dicen «no sé»."
+   },
+   "P": {
+    "titulo": "Espalda de cualidades",
+    "actividad": "Los estudiantes pegan una hoja en la espalda de cada compañero y escriben en ella una cualidad positiva. El maestro revisa al momento que los mensajes sean respetuosos."
+   },
+   "L": {
+    "titulo": "Carta de estima",
+    "actividad": "Los estudiantes escriben una carta a un compañero destacando sus cualidades y un logro. Leen con él la carta y lo animan en algo que le cuesta."
+   }
+  },
+  "verificacion": "Escribe 3 cualidades propias y 3 de un compañero con lenguaje respetuoso."
+ },
+ {
+  "id": "ver-4-t1-f0",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Emociones",
+  "objetivo": "La conducta y el autocontrol: detenerse, reconocer lo que se siente y elegir una respuesta que no dañe a otros.",
+  "fuente": "La conducta y el autocontrol.",
+  "proposito": "Aplicar una estrategia de autocontrol para regular la propia conducta en situaciones de conflicto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pausa y respiro",
+    "actividad": "Los estudiantes practican con el maestro la pausa de autocontrol: detenerse, respirar cuatro veces y nombrar lo que sienten. El maestro la modela en una situación simulada de empujón en la fila y la repite con cada niño."
+   },
+   "P": {
+    "titulo": "Casos de reacción",
+    "actividad": "Los estudiantes leen casos de conducta impulsiva (romper el trabajo de otro, gritar al perder) y escriben qué respuesta con autocontrol era posible. El maestro revisa cada respuesta al momento y corrige las que trasladan el daño a otro."
+   },
+   "L": {
+    "titulo": "Diario de autocontrol",
+    "actividad": "Los estudiantes registran durante una semana una situación en la que aplicaron la pausa y qué consiguieron con ella. Acompañan a un compañero que se enoja a hacer la pausa antes de responder."
+   }
+  },
+  "verificacion": "Describe en orden los pasos de una estrategia de autocontrol y la aplica en 2 situaciones registradas durante la semana."
+ },
+ {
+  "id": "ver-4-t1-f1",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Identidad cultural",
+  "objetivo": "Identidad personal y cultural: somos iguales y diversos en nuestras costumbres.",
+  "fuente": "Identidad personal y cultural: somos iguales y diversos en nuestras costumbres.",
+  "proposito": "Describir los rasgos de su identidad personal y cultural y reconocer la diversidad de costumbres del curso.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi carnet cultural",
+    "actividad": "Los estudiantes completan con ayuda del maestro un carnet con su nombre, lengua, comida, fiesta y lugar de origen de su familia. El maestro les sugiere preguntas para averiguar en casa lo que no saben."
+   },
+   "P": {
+    "titulo": "Gráfico del curso",
+    "actividad": "Los estudiantes registran en un papelógrafo las lenguas, fiestas y comidas de todo el curso con palotes. El maestro revisa los conteos al momento y les pide señalar qué se repite y qué es diverso."
+   },
+   "L": {
+    "titulo": "Exposición de costumbres",
+    "actividad": "Los estudiantes exponen una costumbre familiar con un objeto traído de casa (un tejido, una receta, una foto) y responden preguntas. Ayudan a un compañero a ordenar su exposición."
+   }
+  },
+  "verificacion": "Describe 4 rasgos de su identidad personal y cultural y nombra 2 costumbres de compañeros distintas a las suyas."
+ },
+ {
+  "id": "ver-4-t2-f0",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "El Vivir bien: interrelación intra e interpersonal en armonía consigo mismo y con los demás.",
+  "fuente": "El Vivir bien: interrelación intra e interpersonal.",
+  "proposito": "Explicar el Vivir bien como relación armónica consigo mismo y con los demás, con ejemplos de su vida diaria.",
+  "estaciones": {
+   "N": {
+    "titulo": "Dos círculos",
+    "actividad": "Los estudiantes dibujan en un círculo lo que hacen para estar bien consigo mismos (descansar, comer sano) y en otro lo que hacen para estar bien con los demás. El maestro los guía con preguntas y relaciona cada dibujo con el Vivir bien."
+   },
+   "P": {
+    "titulo": "Conmigo o con otros",
+    "actividad": "Los estudiantes clasifican tarjetas de acciones en intrapersonales e interpersonales y explican cómo ayuda cada una al Vivir bien. El maestro revisa la clasificación al momento y corrige con un ejemplo."
+   },
+   "L": {
+    "titulo": "Compromiso semanal",
+    "actividad": "Los estudiantes eligen un compromiso de Vivir bien para la semana, uno consigo y otro con los demás, y marcan su cumplimiento en una tabla. Ayudan a un compañero a cumplir el suyo."
+   }
+  },
+  "verificacion": "Explica el Vivir bien con 2 ejemplos intrapersonales y 2 interpersonales y cumple al menos 4 días un compromiso semanal."
+ },
+ {
+  "id": "ver-4-t2-f1",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Convivencia",
+  "objetivo": "Normas y costumbres socioculturales y espirituales de la comunidad y su función en la convivencia.",
+  "fuente": "Normas y costumbres socioculturales y espirituales de la comunidad.",
+  "proposito": "Identificar normas y costumbres socioculturales y espirituales de su comunidad y explicar para qué sirven.",
+  "estaciones": {
+   "N": {
+    "titulo": "Normas de casa",
+    "actividad": "Los estudiantes cuentan con ayuda del maestro normas de su familia y comunidad, como saludar a los mayores o compartir el apthapi. El maestro las anota en la pizarra y explica para qué sirve cada una."
+   },
+   "P": {
+    "titulo": "Norma o costumbre",
+    "actividad": "Los estudiantes clasifican tarjetas en normas (lo que se debe hacer) y costumbres (lo que se acostumbra hacer), sociales o espirituales. El maestro revisa al momento y aclara los casos dudosos."
+   },
+   "L": {
+    "titulo": "Librito comunitario",
+    "actividad": "Los estudiantes elaboran un librito con normas y costumbres de su comunidad recogidas en entrevistas a familiares. Lo comparten con otro curso explicando la función de cada norma."
+   }
+  },
+  "verificacion": "Nombra 3 normas y 3 costumbres de su comunidad y explica para qué sirve cada una en la convivencia."
+ },
+ {
+  "id": "ver-4-t3-f0",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "Igualdad de oportunidades en la convivencia comunitaria y el vivir bien.",
+  "fuente": "Igualdad de oportunidades en la convivencia comunitaria y el vivir bien.",
+  "proposito": "Identificar situaciones de desigualdad de oportunidades en la escuela y la comunidad y proponer acciones para superarlas.",
+  "estaciones": {
+   "N": {
+    "titulo": "¿Todos pueden?",
+    "actividad": "Los estudiantes recorren la escuela con el maestro revisando si todos pueden usar la biblioteca, la cancha y los baños, también quien usa muletas o silla de ruedas. El maestro anota con ellos lo que impide participar."
+   },
+   "P": {
+    "titulo": "Casos comunitarios",
+    "actividad": "Los estudiantes analizan casos de desigualdad por origen, por discapacidad o por ser mujer, y escriben una solución posible. El maestro revisa cada solución al momento y pregunta si de verdad iguala las oportunidades."
+   },
+   "L": {
+    "titulo": "Acción por la igualdad",
+    "actividad": "Los estudiantes organizan una acción concreta en la escuela, como un rol de uso de la cancha para todos los cursos. Ayudan a un compañero que suele quedar afuera a participar."
+   }
+  },
+  "verificacion": "Identifica 3 situaciones de desigualdad de oportunidades y propone una acción concreta y posible para cada una."
+ },
+ {
+  "id": "ver-4-t3-f1",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Cultura de paz",
+  "objetivo": "Sensibilidad ante el sufrimiento de los demás: empatía y acciones de cultura de paz.",
+  "fuente": "Sensibilidad ante el sufrimiento de unos: cultura de la paz.",
+  "proposito": "Reconocer el sufrimiento de otras personas y responder con acciones de empatía y paz.",
+  "estaciones": {
+   "N": {
+    "titulo": "¿Cómo se siente?",
+    "actividad": "Los estudiantes observan láminas de personas en situaciones difíciles (un niño excluido, una familia que perdió su casa) y el maestro les ayuda a decir cómo se sienten. Luego dicen con el maestro qué necesitaría esa persona."
+   },
+   "P": {
+    "titulo": "Respuestas de paz",
+    "actividad": "Los estudiantes escriben qué harían ante un compañero que sufre burlas o está solo en el recreo. El maestro revisa al momento, destaca las respuestas de paz y corrige las que ignoran o devuelven la agresión."
+   },
+   "L": {
+    "titulo": "Campaña solidaria",
+    "actividad": "Los estudiantes organizan una acción solidaria del curso, como una colecta de útiles o cartas para un compañero enfermo. Explican a otro curso por qué esa acción construye paz."
+   }
+  },
+  "verificacion": "Describe cómo se siente una persona en 3 situaciones y propone una acción de paz adecuada para cada una."
+ },
+ {
+  "id": "ver-5-t1-f0",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "Justicia social: distribución justa de derechos, bienes y oportunidades en la comunidad.",
+  "fuente": "Justicia social",
+  "proposito": "Explicar la justicia social y analizar situaciones de justicia e injusticia de su contexto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Reparto justo",
+    "actividad": "Los estudiantes reparten con el maestro fichas o galletas entre compañeros en situaciones distintas (uno no desayunó, otro trajo merienda) y comentan qué reparto es justo. El maestro relaciona la experiencia con la justicia social."
+   },
+   "P": {
+    "titulo": "Noticias de mi país",
+    "actividad": "Los estudiantes leen noticias breves de Bolivia y deciden si muestran justicia o injusticia social, escribiendo por qué. El maestro revisa cada argumento al momento y pide corregir los que no dan razones."
+   },
+   "L": {
+    "titulo": "Propuesta justa",
+    "actividad": "Los estudiantes proponen en grupos una medida de justicia social para la escuela, como el reparto del desayuno escolar, y la defienden ante el curso. Ayudan a un compañero a fundamentar su opinión."
+   }
+  },
+  "verificacion": "Explica la justicia social con un ejemplo y analiza 3 situaciones indicando si son justas o injustas y por qué."
+ },
+ {
+  "id": "ver-5-t1-f1",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Espiritualidades",
+  "objetivo": "La diversidad religiosa en el Estado Plurinacional y la libertad de creencias.",
+  "fuente": "La diversidad religiosa en el Estado Plurinacional.",
+  "proposito": "Reconocer la diversidad religiosa y espiritual de Bolivia y la libertad de creencias que garantiza el Estado Plurinacional.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mapa de creencias",
+    "actividad": "Los estudiantes ubican en un mapa de Bolivia láminas de espiritualidades y religiones presentes en el país, con ayuda del maestro. El maestro explica que el Estado respeta todas y no impone ninguna."
+   },
+   "P": {
+    "titulo": "Lo que dice la ley",
+    "actividad": "Los estudiantes leen el artículo 4 de la Constitución Política del Estado y responden preguntas sobre la libertad de religión y de creencias. El maestro revisa al momento y corrige las interpretaciones equivocadas."
+   },
+   "L": {
+    "titulo": "Diálogo respetuoso",
+    "actividad": "Los estudiantes realizan un diálogo sobre las celebraciones de distintas creencias presentes en el curso, con normas de respeto acordadas. Por turnos moderan y cuidan que nadie sea burlado por su creencia."
+   }
+  },
+  "verificacion": "Nombra 4 espiritualidades o religiones del país y explica qué garantiza el artículo 4 de la Constitución."
+ },
+ {
+  "id": "ver-5-t2-f0",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "Bienestar común: acciones que benefician a toda la comunidad por encima del interés personal.",
+  "fuente": "Bienestar común",
+  "proposito": "Diferenciar el bienestar común del interés personal y realizar una acción en beneficio de la comunidad escolar.",
+  "estaciones": {
+   "N": {
+    "titulo": "Para mí o para todos",
+    "actividad": "Los estudiantes clasifican con el maestro acciones que benefician a una sola persona o a toda la comunidad, como arreglar la pileta o guardar el mejor asiento. El maestro explica cada caso con ejemplos del barrio."
+   },
+   "P": {
+    "titulo": "Problema común",
+    "actividad": "Los estudiantes identifican un problema común de la escuela, como la basura en el patio, y escriben acciones de bienestar común con responsables. El maestro revisa el plan al momento y corrige acciones poco realistas."
+   },
+   "L": {
+    "titulo": "Minga escolar",
+    "actividad": "Los estudiantes ejecutan su plan en una minga de limpieza o arreglo de la escuela y registran el antes y el después. Explican los resultados a otro curso e invitan a sumarse."
+   }
+  },
+  "verificacion": "Diferencia 4 de 5 acciones de bien común y participa en una acción de bienestar común en la escuela con una tarea asignada."
+ },
+ {
+  "id": "ver-5-t2-f1",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Espiritualidades",
+  "objetivo": "Ceremonias y ritos espirituales practicados desde la diversidad de nuestro país.",
+  "fuente": "Ceremonias y ritos espirituales practicados desde la diversidad de nuestro país.",
+  "proposito": "Describir ceremonias y ritos espirituales de distintas culturas del país, con su lugar, fecha y significado.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ceremonias del país",
+    "actividad": "Los estudiantes observan con el maestro fotografías del Año Nuevo Andino Amazónico, una fiesta patronal y el Arete Guasu, y nombran dónde se realizan. El maestro les ayuda a ubicarlas en el mapa."
+   },
+   "P": {
+    "titulo": "Ficha de rito",
+    "actividad": "Los estudiantes completan fichas de ceremonias con nombre, lugar, fecha y significado a partir de lecturas breves. El maestro revisa cada ficha al momento y corrige datos o expresiones irrespetuosas."
+   },
+   "L": {
+    "titulo": "Exposición respetuosa",
+    "actividad": "Los estudiantes exponen en grupos una ceremonia del país con su significado, sin juzgar las creencias. Ayudan a un compañero a ordenar la información de su exposición."
+   }
+  },
+  "verificacion": "Describe 3 ceremonias espirituales del país con su lugar, fecha y significado."
+ },
+ {
+  "id": "ver-5-t3-f0",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Convivencia",
+  "objetivo": "Resolución de conflictos mediante el diálogo, la escucha y los acuerdos.",
+  "fuente": "Resolución de conflictos",
+  "proposito": "Aplicar los pasos de la resolución pacífica de conflictos en situaciones de la escuela.",
+  "estaciones": {
+   "N": {
+    "titulo": "Cinco pasos",
+    "actividad": "Los estudiantes aprenden con el maestro los pasos para resolver un conflicto: calmarse, escuchar, decir lo que siente, buscar soluciones y acordar. Practican con el maestro un caso simple de pelea por una pelota."
+   },
+   "P": {
+    "titulo": "Mediación en parejas",
+    "actividad": "Los estudiantes representan conflictos del recreo en tríos, dos en conflicto y uno mediador, siguiendo una tarjeta con los pasos. El maestro observa cada trío y corrige al momento cuando se salta un paso."
+   },
+   "L": {
+    "titulo": "Mediadores del curso",
+    "actividad": "Los estudiantes actúan como mediadores en conflictos reales del aula, con supervisión del maestro, y registran el acuerdo alcanzado. Revisan con las partes, una semana después, si el acuerdo se cumplió."
+   }
+  },
+  "verificacion": "Aplica los 5 pasos de resolución de conflictos en una situación representada y llega a un acuerdo aceptado por las dos partes."
+ },
+ {
+  "id": "ver-5-t3-f1",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Madre Tierra",
+  "objetivo": "Interdependencias entre la Madre Tierra y el ser humano.",
+  "fuente": "interdependencias entre la Madre Tierra y el ser humano.",
+  "proposito": "Explicar las relaciones de dependencia mutua entre la Madre Tierra y el ser humano.",
+  "estaciones": {
+   "N": {
+    "titulo": "Red de la vida",
+    "actividad": "Los estudiantes forman con el maestro una red de lana uniendo tarjetas de agua, suelo, plantas, animales y personas. El maestro corta un hilo y les pregunta qué pasa con los demás elementos."
+   },
+   "P": {
+    "titulo": "Causa y efecto",
+    "actividad": "Los estudiantes completan un cuadro con lo que la Madre Tierra nos da y el efecto de acciones humanas como quemar pastizales o botar basura al río. El maestro revisa al momento y corrige relaciones equivocadas."
+   },
+   "L": {
+    "titulo": "Compromiso con la tierra",
+    "actividad": "Los estudiantes elaboran con su familia un compromiso de cuidado de la Madre Tierra y lo cumplen durante una semana. Comparten los resultados con un compañero."
+   }
+  },
+  "verificacion": "Explica 3 relaciones de dependencia entre el ser humano y la Madre Tierra y propone una acción de cuidado viable."
+ },
+ {
+  "id": "ver-6-t1-f0",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "Valores sociocomunitarios de los pueblos del Abya Yala: ama qhilla, ama llulla, ama suwa y ñandereko.",
+  "fuente": "Valores sociocomunitarios de los pueblos del Abya Yala.",
+  "proposito": "Explicar valores sociocomunitarios de los pueblos del Abya Yala y aplicarlos en la vida escolar.",
+  "estaciones": {
+   "N": {
+    "titulo": "Principios ancestrales",
+    "actividad": "Los estudiantes leen con el maestro los principios ama qhilla, ama llulla, ama suwa y ñandereko, y su significado. El maestro da un ejemplo escolar de cada uno y ellos lo repiten con sus palabras."
+   },
+   "P": {
+    "titulo": "Valor en acción",
+    "actividad": "Los estudiantes relacionan casos escolares (prestar sin devolver, decir la verdad aunque cueste) con el valor que se practica o se incumple. El maestro revisa al momento y corrige con otro ejemplo."
+   },
+   "L": {
+    "titulo": "Afiche de valores",
+    "actividad": "Los estudiantes elaboran un afiche con un valor sociocomunitario y una acción para practicarlo en la escuela. Lo presentan a un curso menor y les ayudan a dar un ejemplo."
+   }
+  },
+  "verificacion": "Explica 4 valores sociocomunitarios del Abya Yala con su significado y un ejemplo escolar de cada uno."
+ },
+ {
+  "id": "ver-6-t1-f1",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Espiritualidades",
+  "objetivo": "Ritos y ofrendas en las festividades de nuestra comunidad y su significado simbólico.",
+  "fuente": "Ritos y ofrendas en las festividades de nuestra comunidad.",
+  "proposito": "Investigar ritos y ofrendas de las festividades de su comunidad y explicar su significado simbólico.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ofrendas de mi fiesta",
+    "actividad": "Los estudiantes nombran con ayuda del maestro las ofrendas de una festividad local (mesa de Todos Santos, ch'alla, flores) y lo que simbolizan. El maestro anota en la pizarra cada ofrenda con su significado."
+   },
+   "P": {
+    "titulo": "Ficha de investigación",
+    "actividad": "Los estudiantes completan una ficha con preguntas a un familiar sobre un rito: qué se ofrece, cuándo y por qué. El maestro revisa al momento que la ficha tenga las tres respuestas."
+   },
+   "L": {
+    "titulo": "Exposición de ofrendas",
+    "actividad": "Los estudiantes exponen su investigación con dibujos o fotografías, respetando las creencias de cada familia. Ayudan a un compañero a completar su ficha."
+   }
+  },
+  "verificacion": "Describe 2 ritos con sus ofrendas en festividades de su comunidad y explica su significado simbólico."
+ },
+ {
+  "id": "ver-6-t2-f0",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Valores sociocomunitarios",
+  "objetivo": "Transparencia y honradez en la vida escolar y comunitaria.",
+  "fuente": "Transparencia y honradez.",
+  "proposito": "Practicar la transparencia y la honradez en situaciones escolares y comunitarias.",
+  "estaciones": {
+   "N": {
+    "titulo": "Lo que encontré",
+    "actividad": "Los estudiantes comentan con el maestro qué hacer si encuentran dinero o un objeto ajeno en el aula. El maestro modela la respuesta honrada y la practican con un objeto olvidado."
+   },
+   "P": {
+    "titulo": "Dilemas del aula",
+    "actividad": "Los estudiantes resuelven dilemas sobre copiar en un examen o dar el cambio de más en la tiendita, escribiendo su decisión y su razón. El maestro revisa cada respuesta al momento y pide argumentos más sólidos."
+   },
+   "L": {
+    "titulo": "Rendición de cuentas",
+    "actividad": "Los estudiantes administran una venta o colecta del curso con un registro de ingresos y gastos y presentan la rendición de cuentas al curso. Ayudan a un compañero a verificar los cálculos."
+   }
+  },
+  "verificacion": "Resuelve 3 dilemas con argumentos de honradez y presenta una rendición de cuentas clara y cuadrada de una actividad del curso."
+ },
+ {
+  "id": "ver-6-t2-f1",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Emociones",
+  "objetivo": "Regulación de emociones: alegría, enojo, ira y tristeza.",
+  "fuente": "Regulación de emociones (alegría, enojo, ira y tristeza).",
+  "proposito": "Aplicar estrategias de regulación emocional ante la alegría, el enojo, la ira y la tristeza.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi cuerpo y mis emociones",
+    "actividad": "Los estudiantes identifican con el maestro situaciones en las que sienten alegría, enojo, ira o tristeza y marcan en una silueta cómo reacciona su cuerpo. El maestro les ayuda a diferenciar el enojo de la ira."
+   },
+   "P": {
+    "titulo": "Emoción y estrategia",
+    "actividad": "Los estudiantes relacionan cada emoción con una estrategia de regulación (respirar, hablar con alguien, escribir, moverse) en casos escritos. El maestro revisa al momento y corrige las estrategias que dañan a otros."
+   },
+   "L": {
+    "titulo": "Diario emocional",
+    "actividad": "Los estudiantes registran durante una semana sus emociones y la estrategia que usaron con cada una. Comparten con un compañero la estrategia que mejor les funcionó."
+   }
+  },
+  "verificacion": "Nombra una estrategia de regulación para cada una de las 4 emociones y registra su uso en 3 días de la semana."
+ },
+ {
+  "id": "ver-6-t3-f0",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Convivencia",
+  "objetivo": "Tolerancia ante las ideas, creencias y formas de vida diferentes.",
+  "fuente": "Tolerancia.",
+  "proposito": "Practicar la tolerancia ante ideas, creencias y formas de vida diferentes a las propias.",
+  "estaciones": {
+   "N": {
+    "titulo": "Escucho y repito",
+    "actividad": "Los estudiantes practican con el maestro escuchar una opinión distinta sin interrumpir y repetirla con sus palabras antes de responder. El maestro los guía con la frase «lo que tú dices es…»."
+   },
+   "P": {
+    "titulo": "Debate respetuoso",
+    "actividad": "Los estudiantes debaten un tema del curso, como el uso del celular, respetando turnos y opiniones diferentes. El maestro detiene el debate y corrige al momento cualquier expresión intolerante."
+   },
+   "L": {
+    "titulo": "Acuerdo en la diferencia",
+    "actividad": "Los estudiantes redactan un acuerdo de tolerancia del curso con tres compromisos y lo firman. Ayudan a un compañero tímido a expresar su opinión con respeto."
+   }
+  },
+  "verificacion": "Reformula una opinión distinta antes de responder y participa en un debate sin expresiones intolerantes."
+ },
+ {
+  "id": "ver-6-t3-f1",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Identidad y autoestima",
+  "objetivo": "Mi identidad: autoconocimiento, soy único en relación con otros.",
+  "fuente": "Mi identidad: autoconocimiento, soy único en relación con otros.",
+  "proposito": "Describir sus características, fortalezas y metas personales en relación con los demás.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi retrato",
+    "actividad": "Los estudiantes escriben con ayuda del maestro sus gustos, fortalezas y aspectos a mejorar en una ficha con su dibujo. El maestro les hace preguntas para que encuentren al menos tres fortalezas."
+   },
+   "P": {
+    "titulo": "Lo que otros ven",
+    "actividad": "Los estudiantes comparan su ficha con lo que dos compañeros escriben de ellos y anotan coincidencias y sorpresas. El maestro revisa al momento que los comentarios sean respetuosos."
+   },
+   "L": {
+    "titulo": "Mi meta",
+    "actividad": "Los estudiantes elaboran una meta personal para fin de año con pasos concretos y la comparten. Ayudan a un compañero a definir los pasos de su meta."
+   }
+  },
+  "verificacion": "Describe 3 fortalezas, 2 aspectos a mejorar y una meta personal con al menos 2 pasos concretos."
+ }
+]

@@ -1,0 +1,866 @@
+[
+ {
+  "id": "mus-1-t1-f0",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Técnica vocal",
+  "objetivo": "Respiración básica para el canto: inspirar por la nariz y espirar despacio y de forma sostenida.",
+  "fuente": "Ejercicios de respiración básicos para el canto.",
+  "proposito": "Controlar la respiración para cantar, tomando aire por la nariz sin subir los hombros y soltándolo de forma lenta y continua.",
+  "estaciones": {
+   "N": {
+    "titulo": "Oler la flor",
+    "actividad": "Los estudiantes huelen una flor o una hoja de eucalipto inflando la barriga y soplan despacio una pluma o un papelito sobre la mesa, con la mano del maestro en su barriga para sentirla. Repiten contando hasta cuatro al soltar el aire."
+   },
+   "P": {
+    "titulo": "La vela que resiste",
+    "actividad": "Los estudiantes soplan suave hacia la llama imaginaria de una vela (o una tira de papel colgada) haciendo que se mueva sin caer, mientras el maestro cuenta. El maestro corrige al momento si suben los hombros o si sueltan el aire de golpe."
+   },
+   "L": {
+    "titulo": "Frase de un aire",
+    "actividad": "Los estudiantes cantan una frase completa de una ronda conocida con una sola toma de aire y marcan dónde respirar. Luego guían a un compañero con la mano en su barriga para que sienta la respiración."
+   }
+  },
+  "verificacion": "Inspira por la nariz sin subir los hombros y sostiene una espiración con «sss» durante 8 tiempos contados por el maestro."
+ },
+ {
+  "id": "mus-1-t1-f1",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Percepción auditiva",
+  "objetivo": "Diferencia entre sonido y ruido en la naturaleza y en el entorno.",
+  "fuente": "Sonidos y ruidos en la naturaleza y los diversos contextos.",
+  "proposito": "Distinguir los sonidos agradables y regulares de los ruidos del entorno natural y urbano, nombrando su fuente.",
+  "estaciones": {
+   "N": {
+    "titulo": "Caja de sonidos",
+    "actividad": "Los estudiantes escuchan con ojos cerrados objetos que el maestro hace sonar (una campanita, un cascabel de semillas, una bolsa arrugada, una tapa que cae) y dicen qué es y si suena bonito o molesta. El maestro repite cada uno hasta que lo reconocen."
+   },
+   "P": {
+    "titulo": "Paseo de oídos",
+    "actividad": "Los estudiantes salen al patio y anotan con dibujos los sonidos que escuchan (pájaro, viento, bocina, perro) y los clasifican en sonido o ruido. El maestro revisa cada clasificación y conversa las que generan duda."
+   },
+   "L": {
+    "titulo": "Mapa sonoro",
+    "actividad": "Los estudiantes dibujan un mapa sonoro de su casa o barrio marcando sonidos y ruidos con colores distintos. Lo explican a un compañero y lo ayudan a identificar fuentes que no reconoce."
+   }
+  },
+  "verificacion": "Identifica la fuente de 6 sonidos grabados o en vivo y clasifica correctamente al menos 5 como sonido o ruido."
+ },
+ {
+  "id": "mus-1-t2-f0",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Lenguaje musical",
+  "objetivo": "Lectura musical no convencional: sonidos largos, cortos y silencios representados con gráficos.",
+  "fuente": "Lectura musical no convencional.",
+  "proposito": "Leer y ejecutar con la voz o la palma una partitura de gráficos que representa sonidos largos, cortos y silencios.",
+  "estaciones": {
+   "N": {
+    "titulo": "Rayas y puntos",
+    "actividad": "Los estudiantes tocan con el maestro una partitura de cartón donde una raya larga es «uuuu», un punto es «tic» y un espacio vacío es silencio. El maestro señala cada gráfico mientras tocan juntos."
+   },
+   "P": {
+    "titulo": "Leo y toco",
+    "actividad": "Los estudiantes leen tiras de 6 a 8 gráficos con palmas o sonajas de chapitas, siguiendo con el dedo. El maestro escucha a cada uno y corrige en el momento el gráfico mal ejecutado."
+   },
+   "L": {
+    "titulo": "Compongo con gráficos",
+    "actividad": "Los estudiantes crean su propia tira de gráficos y la tocan, y luego un compañero la lee. Le ayudan a ejecutarla señalando cada gráfico."
+   }
+  },
+  "verificacion": "Ejecuta sin error una tira de 8 gráficos con sonidos largos, cortos y silencios, y crea una propia de 4."
+ },
+ {
+  "id": "mus-1-t2-f1",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Ritmo y compás",
+  "objetivo": "Pulso y ritmo en canciones y juegos musicales con precisión rítmica.",
+  "fuente": "Canciones y juegos musicales con precisión rítmica (LO, LE).",
+  "proposito": "Marcar el pulso estable de una canción y diferenciarlo del ritmo de la letra.",
+  "estaciones": {
+   "N": {
+    "titulo": "Corazón de la canción",
+    "actividad": "Los estudiantes marcan el pulso con la mano en el pecho o con pasos mientras el maestro canta una ronda y marca a su lado, más despacio al inicio. Luego dan palmas en el pulso con el maestro."
+   },
+   "P": {
+    "titulo": "Pulso y palabras",
+    "actividad": "Los estudiantes se dividen: unos marcan el pulso con un bombito de lata y otros dan palmas al ritmo de la letra. El maestro escucha cada grupo y corrige al que se adelanta o se atrasa."
+   },
+   "L": {
+    "titulo": "Juego de relevos",
+    "actividad": "Los estudiantes dirigen un juego musical marcando el pulso con un instrumento mientras el resto canta en castellano o en lengua originaria. Ayudan a un compañero que se pierde marcando junto a él."
+   }
+  },
+  "verificacion": "Marca el pulso estable de una canción conocida durante 16 tiempos sin adelantarse ni atrasarse."
+ },
+ {
+  "id": "mus-1-t3-f0",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Ejecución instrumental",
+  "objetivo": "Ejecución en orquesta rítmica: entrar, tocar al pulso y detenerse a la señal.",
+  "fuente": "Orquesta rítmica.",
+  "proposito": "Tocar un instrumento rítmico en grupo respetando la entrada, el pulso común y la señal de corte del director.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mano arriba, mano abajo",
+    "actividad": "Los estudiantes tocan sonajas, palos de lluvia o tambores de lata sólo mientras la mano del maestro está arriba y paran cuando baja. El maestro se coloca al lado de quien no para a tiempo y repite con él."
+   },
+   "P": {
+    "titulo": "Mi turno",
+    "actividad": "Los estudiantes de cada familia (maderas, chapitas, parches) entran cuando el maestro los señala y tocan al pulso de una canción. El maestro corrige al momento a quien entra antes o pierde el pulso."
+   },
+   "L": {
+    "titulo": "Pequeño director",
+    "actividad": "Los estudiantes dirigen por turnos la orquesta rítmica con señales de entrada y corte. Ayudan a un compañero a seguir las señales tocando a su lado."
+   }
+  },
+  "verificacion": "En la orquesta rítmica entra a la señal, mantiene el pulso durante una canción y corta a tiempo en 3 de 3 intentos."
+ },
+ {
+  "id": "mus-1-t3-f1",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Expresión corporal",
+  "objetivo": "Gestos y movimientos rítmicos coordinados en rondas y canciones.",
+  "fuente": "Gestos y movimientos rítmicos en rondas y canciones propias.",
+  "proposito": "Coordinar gestos y movimientos con el ritmo y la letra de una ronda o canción.",
+  "estaciones": {
+   "N": {
+    "titulo": "Imita al espejo",
+    "actividad": "Los estudiantes imitan frente al maestro los gestos de una ronda (aplaudir, girar, agacharse) en el momento de la letra que corresponde. El maestro repite cada gesto en cámara lenta y luego a velocidad normal."
+   },
+   "P": {
+    "titulo": "Ronda en orden",
+    "actividad": "Los estudiantes cantan y hacen los gestos de una ronda tradicional en círculo, coordinando el paso con el pulso. El maestro detiene la ronda cuando alguien se desfasa y repite ese tramo."
+   },
+   "L": {
+    "titulo": "Invento mis gestos",
+    "actividad": "Los estudiantes crean gestos para una canción propia o de su comunidad y los enseñan al grupo. Ayudan a un compañero a aprender la secuencia."
+   }
+  },
+  "verificacion": "Realiza los gestos de una ronda completa coincidiendo con la letra y el pulso en al menos 4 de 5 momentos."
+ },
+ {
+  "id": "mus-2-t1-f0",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Percepción auditiva",
+  "objetivo": "Cualidades del sonido: intensidad (fuerte y suave) y duración (largo y corto).",
+  "fuente": "Cualidades de sonidos: intensidad (fuerte y suave), duración (corto y largo).",
+  "proposito": "Reconocer y producir sonidos fuertes y suaves, largos y cortos, con la voz y con instrumentos del contexto.",
+  "estaciones": {
+   "N": {
+    "titulo": "León y ratón",
+    "actividad": "Los estudiantes golpean un bombo o un tambor de lata fuerte como el paso de un león y suave como un ratón, con la mano del maestro sobre la suya. Luego hacen con la voz un sonido largo como el viento y uno corto como una gota."
+   },
+   "P": {
+    "titulo": "Tarjetas de cualidades",
+    "actividad": "Los estudiantes ejecutan con su instrumento la tarjeta que el maestro muestra (grande es fuerte, pequeña es suave, raya larga es largo, punto es corto). El maestro corrige en el momento la cualidad equivocada."
+   },
+   "L": {
+    "titulo": "Adivina la cualidad",
+    "actividad": "Los estudiantes tocan detrás de una manta un sonido con dos cualidades (fuerte y largo, suave y corto) y el grupo adivina. Ayudan a un compañero a producir la combinación que le cuesta."
+   }
+  },
+  "verificacion": "Produce y reconoce correctamente 4 combinaciones de intensidad y duración, con al menos 7 aciertos en 8 intentos."
+ },
+ {
+  "id": "mus-2-t1-f1",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Canto y entonación",
+  "objetivo": "Entonación del Himno Nacional de Bolivia, primera y segunda parte, con letra y ritmo correctos.",
+  "fuente": "Himno Nacional de Bolivia; primera parte y segunda parte en LC o LO. (Desarrollando en 1er, 2do y 3er trimestre).",
+  "proposito": "Entonar la primera y segunda parte del Himno Nacional con letra completa, ritmo y respiración en los lugares indicados.",
+  "estaciones": {
+   "N": {
+    "titulo": "Frase por frase",
+    "actividad": "Los estudiantes repiten cada frase del himno después del maestro, con la letra en un papelógrafo y dibujos que ayudan a recordar. El maestro canta a su lado hasta que dicen la frase sin ayuda."
+   },
+   "P": {
+    "titulo": "Coro en grupos",
+    "actividad": "Los estudiantes cantan en grupos pequeños la primera y segunda parte, marcando con una rayita en la letra dónde se respira. El maestro escucha cada grupo y corrige palabras y ritmo al momento."
+   },
+   "L": {
+    "titulo": "Guía del himno",
+    "actividad": "Los estudiantes cantan el himno completo ante la clase con postura correcta y sirven de guía a un compañero que aún duda en la letra. Le señalan las palabras en el papelógrafo."
+   }
+  },
+  "verificacion": "Entona la primera y segunda parte del himno sin errores de letra y respirando en las pausas marcadas."
+ },
+ {
+  "id": "mus-2-t2-f0",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Lenguaje musical",
+  "objetivo": "Figuras musicales y su duración: redonda, blanca, negra y corchea.",
+  "fuente": "Duración del sonido: (redonda, blanca, negra, corchea).",
+  "proposito": "Reconocer, nombrar y escribir la redonda, la blanca, la negra y la corchea, relacionando cada una con su duración.",
+  "estaciones": {
+   "N": {
+    "titulo": "Figuras de cartón",
+    "actividad": "Los estudiantes manipulan figuras recortadas de cartón y las ordenan de la más larga a la más corta, con el maestro diciendo «la redonda dura cuatro, la blanca dos, la negra uno, la corchea medio». Cantan «ta» por cada tiempo."
+   },
+   "P": {
+    "titulo": "Dictado de figuras",
+    "actividad": "Los estudiantes escriben en el cuaderno la figura que el maestro nombra o toca en el bombo. El maestro revisa al momento la forma (cabeza vacía o llena, plica, corchete) y la corrige."
+   },
+   "L": {
+    "titulo": "Pizarra musical",
+    "actividad": "Los estudiantes escriben una tira de figuras que sume 8 tiempos y la tocan con palmas. Ayudan a un compañero a dibujar y contar las figuras de la suya."
+   }
+  },
+  "verificacion": "Nombra y escribe correctamente las 4 figuras y señala la duración de cada una sin error."
+ },
+ {
+  "id": "mus-2-t2-f1",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Ritmo y compás",
+  "objetivo": "Ejecución de figuras rítmicas en canciones, marcha y palmas.",
+  "fuente": "Figuras rítmicas (en canciones, rondas, en acciones, gestos, caminata, marcha y palmas).",
+  "proposito": "Ejecutar con el cuerpo, en marcha y palmas, patrones rítmicos de negras, blancas y corcheas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Camino y corro",
+    "actividad": "Los estudiantes caminan a paso de negra («ta»), corren a paso de corchea («ti-ti») y se detienen balanceándose en la blanca («ta-a»), siguiendo al maestro que toca un tambor. El maestro camina a su lado al inicio."
+   },
+   "P": {
+    "titulo": "Tarjetas de ritmo",
+    "actividad": "Los estudiantes leen con palmas tarjetas de cuatro tiempos que combinan las figuras, y el maestro corrige al momento la que se apura o se alarga. Luego las tocan con su canción."
+   },
+   "L": {
+    "titulo": "Patrón para la ronda",
+    "actividad": "Los estudiantes crean un patrón rítmico para acompañar una ronda y lo enseñan a su grupo. Ayudan a un compañero que no logra la corchea."
+   }
+  },
+  "verificacion": "Ejecuta con palmas 4 tarjetas de ritmo de 4 tiempos con negras, blancas y corcheas, sin error en al menos 3."
+ },
+ {
+  "id": "mus-2-t3-f0",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Lenguaje musical",
+  "objetivo": "El pentagrama y la clave de sol: líneas, espacios y ubicación de las notas.",
+  "fuente": "Monograma, bigrama, pentagrama y la clave SOL y la FA.",
+  "proposito": "Reconocer el pentagrama, contar sus líneas y espacios de abajo hacia arriba y ubicar la clave de sol.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pentagrama de lana",
+    "actividad": "Los estudiantes pegan con el maestro cinco lanas en un cartón y cuentan las líneas y los espacios de abajo hacia arriba, colocando chapitas en cada uno. Luego trazan la clave de sol siguiendo puntos."
+   },
+   "P": {
+    "titulo": "¿Línea o espacio?",
+    "actividad": "Los estudiantes ubican notas dibujadas en la línea o el espacio que el maestro indica, y él revisa cada una al momento. Repasan la clave de sol empezando desde la segunda línea."
+   },
+   "L": {
+    "titulo": "Mi primer pentagrama",
+    "actividad": "Los estudiantes dibujan con regla un pentagrama con clave de sol y escriben notas en líneas y espacios dictados. Ayudan a un compañero a contar desde abajo."
+   }
+  },
+  "verificacion": "Dibuja un pentagrama con clave de sol iniciada en la 2.ª línea y ubica 6 notas dictadas en línea o espacio sin error."
+ },
+ {
+  "id": "mus-2-t3-f1",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Ejecución instrumental",
+  "objetivo": "Ritmos con instrumentos elaborados con material reciclado.",
+  "fuente": "Ritmos con instrumento reciclado (interpretación musical).",
+  "proposito": "Interpretar patrones rítmicos con un instrumento reciclado manteniendo el pulso de una canción.",
+  "estaciones": {
+   "N": {
+    "titulo": "Construyo y toco",
+    "actividad": "Los estudiantes arman con el maestro una maraca de botella con semillas o un tambor de lata y aprenden a tomarlo y golpearlo. Repiten con el maestro un patrón de cuatro tiempos."
+   },
+   "P": {
+    "titulo": "Eco rítmico",
+    "actividad": "Los estudiantes repiten como eco con su instrumento los patrones que el maestro toca, de dos y cuatro tiempos. El maestro corrige al momento la figura que cambia."
+   },
+   "L": {
+    "titulo": "Banda reciclada",
+    "actividad": "Los estudiantes acompañan una canción del contexto en una banda de instrumentos reciclados con dos patrones distintos. Ayudan a un compañero a mantener el suyo."
+   }
+  },
+  "verificacion": "Toca con su instrumento reciclado un patrón de 4 tiempos durante una canción completa sin perder el pulso."
+ },
+ {
+  "id": "mus-3-t1-f0",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Percepción auditiva",
+  "objetivo": "Cualidades del sonido: altura, timbre, intensidad y duración.",
+  "fuente": "Cualidades del sonido (altura, timbre, intensidad, duración).",
+  "proposito": "Distinguir las cuatro cualidades del sonido en ejemplos de la voz y de instrumentos del contexto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Agudo y grave",
+    "actividad": "Los estudiantes escuchan una zampoña y un bombo, y con el maestro suben la mano en el sonido agudo y la bajan en el grave. Luego reconocen la voz de un compañero con los ojos cerrados (timbre)."
+   },
+   "P": {
+    "titulo": "¿Qué cualidad cambia?",
+    "actividad": "Los estudiantes escuchan pares de sonidos que el maestro produce y dicen qué cualidad cambió (altura, timbre, intensidad o duración). El maestro repite y explica cada respuesta equivocada."
+   },
+   "L": {
+    "titulo": "Pregunta al oído",
+    "actividad": "Los estudiantes preparan con instrumentos del aula cuatro ejemplos, uno por cualidad, y los presentan al grupo. Ayudan a un compañero a reconocer la cualidad que confunde."
+   }
+  },
+  "verificacion": "Identifica la cualidad que cambia en 8 pares de sonidos con al menos 7 aciertos."
+ },
+ {
+  "id": "mus-3-t1-f1",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Técnica vocal",
+  "objetivo": "Educación de la voz: inspiración y espiración controladas para el canto.",
+  "fuente": "Educación de la voz (inspiración, espiración).",
+  "proposito": "Inspirar de forma profunda y espirar dosificando el aire para sostener frases cantadas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Globo en la barriga",
+    "actividad": "Los estudiantes, echados o sentados, colocan un cuaderno sobre la barriga y lo suben al inspirar y lo bajan al espirar con «fff», con el maestro contando. El maestro guía con la mano a quien sube los hombros."
+   },
+   "P": {
+    "titulo": "Aire contado",
+    "actividad": "Los estudiantes inspiran en 4 tiempos y espiran en 8, luego en 12, con «sss» y «mmm», mientras el maestro observa. El maestro corrige en el momento a quien suelta el aire de golpe."
+   },
+   "L": {
+    "titulo": "Frase larga",
+    "actividad": "Los estudiantes cantan una frase de una canción tradicional sin cortar y miden con reloj cuánto sostienen el sonido. Ayudan a un compañero a mejorar su espiración."
+   }
+  },
+  "verificacion": "Sostiene una espiración controlada con «sss» durante 12 tiempos y canta una frase de 8 tiempos sin cortar."
+ },
+ {
+  "id": "mus-3-t2-f0",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Instrumentos musicales",
+  "objetivo": "Instrumentos de viento: clasificación general y los típicos de la región.",
+  "fuente": "Instrumentos de viento: su clasificación general y los típicos de su región.",
+  "proposito": "Clasificar instrumentos de viento según cómo se produce el sonido y reconocer los típicos de su región.",
+  "estaciones": {
+   "N": {
+    "titulo": "Soplar para sonar",
+    "actividad": "Los estudiantes soplan una botella, un silbato y una zampoña junto al maestro, y él explica en qué se parecen: suenan con el aire. Pegan figuras de cada instrumento en un cartel."
+   },
+   "P": {
+    "titulo": "Fichas de viento",
+    "actividad": "Los estudiantes clasifican fichas de instrumentos (zampoña, quena, pinkillo, tarka, flauta dulce, trompeta) en de bisel, de embocadura libre o de boquilla. El maestro revisa cada ficha al momento."
+   },
+   "L": {
+    "titulo": "Exposición regional",
+    "actividad": "Los estudiantes presentan un instrumento de viento de su región con su nombre, material y forma de tocarlo. Ayudan a un compañero a completar su ficha."
+   }
+  },
+  "verificacion": "Reconoce y nombra 5 instrumentos de viento bolivianos y clasifica correctamente al menos 4."
+ },
+ {
+  "id": "mus-3-t2-f1",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Ejecución instrumental",
+  "objetivo": "Emisión de sonido en un instrumento de viento de la región.",
+  "fuente": "Instrumentos de viento (interpretación).",
+  "proposito": "Producir un sonido estable en un instrumento de viento accesible controlando el soplo y la posición.",
+  "estaciones": {
+   "N": {
+    "titulo": "Primer soplo",
+    "actividad": "Los estudiantes soplan con el maestro un tubo de zampoña o una flauta dulce, cuidando la posición del labio y un soplo suave. El maestro se coloca frente a cada uno y ajusta el ángulo."
+   },
+   "P": {
+    "titulo": "Notas largas",
+    "actividad": "Los estudiantes sostienen tres notas distintas durante 4 tiempos cada una y el maestro corrige el soplo cuando el sonido se rompe o desafina. Practican en parejas para escucharse."
+   },
+   "L": {
+    "titulo": "Melodía corta",
+    "actividad": "Los estudiantes tocan una melodía de cuatro notas de una canción de su región. Ayudan a un compañero a lograr un sonido limpio."
+   }
+  },
+  "verificacion": "Emite 3 sonidos limpios y sostenidos de 4 tiempos en un instrumento de viento sin cortes ni soplidos."
+ },
+ {
+  "id": "mus-3-t3-f0",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Lenguaje musical",
+  "objetivo": "Escritura musical: notas en el pentagrama, figuras y valores.",
+  "fuente": "Uso de la escritura musical: Notas, figuras y valores musicales.",
+  "proposito": "Escribir en el pentagrama en clave de sol las notas de do a sol con figuras de distinto valor.",
+  "estaciones": {
+   "N": {
+    "titulo": "Notas que suben",
+    "actividad": "Los estudiantes colocan chapitas en un pentagrama de lana grande, de do a sol, con el maestro diciendo el nombre de cada nota. Luego las escriben en el cuaderno con el maestro al lado."
+   },
+   "P": {
+    "titulo": "Dictado escrito",
+    "actividad": "Los estudiantes escriben notas y figuras dictadas por el maestro (sol negra, mi blanca, do redonda). El maestro revisa al momento la ubicación y la forma de cada figura."
+   },
+   "L": {
+    "titulo": "Escribo mi melodía",
+    "actividad": "Los estudiantes escriben una melodía corta de 2 compases con notas de do a sol y la cantan con nombres. Ayudan a un compañero a revisar sus notas."
+   }
+  },
+  "verificacion": "Escribe 8 notas dictadas (do a sol) con la figura indicada, ubicadas en la línea o el espacio correcto en al menos 7."
+ },
+ {
+  "id": "mus-3-t3-f1",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Danza y movimiento",
+  "objetivo": "Movimientos básicos de danzas tradicionales de Bolivia y sus características.",
+  "fuente": "Movimientos básicos en danzas tradicionales de Bolivia y sus características.",
+  "proposito": "Ejecutar los pasos básicos de una danza tradicional boliviana siguiendo su ritmo y reconocer sus características.",
+  "estaciones": {
+   "N": {
+    "titulo": "Paso a paso",
+    "actividad": "Los estudiantes aprenden con el maestro el paso básico de una danza (huayño, cueca o caporal), primero contando sin música y luego con música lenta. El maestro baila al lado de quien se pierde."
+   },
+   "P": {
+    "titulo": "Frente al espejo",
+    "actividad": "Los estudiantes practican en filas la secuencia de pasos con música, y el maestro corrige al momento la dirección, el pie o el tiempo. Nombran de qué región es la danza."
+   },
+   "L": {
+    "titulo": "Coreografía corta",
+    "actividad": "Los estudiantes crean en grupo una secuencia de 16 tiempos con los pasos aprendidos y la presentan. Enseñan a un compañero el paso que le falta."
+   }
+  },
+  "verificacion": "Ejecuta el paso básico de una danza boliviana durante 32 tiempos en el ritmo y nombra su región y una característica."
+ },
+ {
+  "id": "mus-4-t1-f0",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Técnica vocal",
+  "objetivo": "Técnica vocal: relajación, respiración y articulación.",
+  "fuente": "Ejercicios de técnica vocal (relajación, respiración y articulación).",
+  "proposito": "Preparar la voz con relajación, respiración y articulación para cantar con dicción clara.",
+  "estaciones": {
+   "N": {
+    "titulo": "Cuerpo suelto",
+    "actividad": "Los estudiantes relajan con el maestro hombros, cuello y mandíbula (bostezos, giros suaves) y luego respiran con la mano en la barriga. El maestro corrige postura y tensión una a una."
+   },
+   "P": {
+    "titulo": "Trabalenguas cantados",
+    "actividad": "Los estudiantes cantan trabalenguas en una nota (por ejemplo «tres tristes tigres») articulando cada sílaba, primero lento y luego más rápido. El maestro corrige al momento la sílaba que se pierde."
+   },
+   "L": {
+    "titulo": "Calentamiento dirigido",
+    "actividad": "Los estudiantes dirigen al grupo un calentamiento vocal de tres pasos antes de cantar. Ayudan a un compañero a relajarse y a articular."
+   }
+  },
+  "verificacion": "Realiza un calentamiento de relajación, respiración y articulación y canta un trabalenguas con todas las sílabas claras."
+ },
+ {
+  "id": "mus-4-t1-f1",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Canto y entonación",
+  "objetivo": "Canon a dos voces de canciones tradicionales de la región.",
+  "fuente": "Cánones a dos voces de canciones tradicionales culturales de acuerdo a la región.",
+  "proposito": "Cantar un canon a dos voces manteniendo la propia melodía mientras el otro grupo canta desfasado.",
+  "estaciones": {
+   "N": {
+    "titulo": "Yo empiezo, tú sigues",
+    "actividad": "Los estudiantes cantan la melodía completa con el maestro, y luego el maestro entra después de ellos mientras ellos siguen sin detenerse. Se tapan un oído para concentrarse en su voz."
+   },
+   "P": {
+    "titulo": "Dos grupos",
+    "actividad": "Los estudiantes cantan el canon en dos grupos con la entrada indicada por el maestro. El maestro detiene y repite cuando un grupo se une a la melodía del otro."
+   },
+   "L": {
+    "titulo": "Canon en parejas",
+    "actividad": "Los estudiantes cantan el canon en parejas, cada uno con una voz. Ayudan a un compañero a mantener su voz sin perderse."
+   }
+  },
+  "verificacion": "Canta su voz de un canon a dos voces completo sin pasarse a la otra voz ni detenerse."
+ },
+ {
+  "id": "mus-4-t2-f0",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Lenguaje musical",
+  "objetivo": "Escritura convencional de la música: notas, figuras y valores musicales.",
+  "fuente": "Escritura convencional de la música: Notas, figuras y valores musicales.",
+  "proposito": "Escribir y leer en el pentagrama notas de do a do agudo con figuras de redonda a corchea y sumar sus valores.",
+  "estaciones": {
+   "N": {
+    "titulo": "Escalera de notas",
+    "actividad": "Los estudiantes suben y bajan por una escalera dibujada en el piso diciendo do, re, mi... y luego escriben cada nota en el pentagrama con el maestro al lado. El maestro les recuerda cuáles van en línea y cuáles en espacio."
+   },
+   "P": {
+    "titulo": "Suma de valores",
+    "actividad": "Los estudiantes escriben compases de 4 tiempos con figuras dictadas y suman sus valores. El maestro revisa cada compás y corrige cuando no completan los tiempos."
+   },
+   "L": {
+    "titulo": "Copio una canción",
+    "actividad": "Los estudiantes escriben en el pentagrama una frase de una canción conocida que el maestro toca. Ayudan a un compañero a encontrar sus errores."
+   }
+  },
+  "verificacion": "Escribe 4 compases de 4 tiempos con notas y figuras correctas y lee en voz alta los nombres de 8 notas sin error."
+ },
+ {
+  "id": "mus-4-t2-f1",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Instrumentos musicales",
+  "objetivo": "Instrumentos musicales autóctonos y su clasificación: idiófonos, membranófonos, cordófonos y aerófonos.",
+  "fuente": "Instrumentos musicales autóctonos y su clasificación.",
+  "proposito": "Clasificar los instrumentos autóctonos de la región según el elemento que vibra para producir el sonido.",
+  "estaciones": {
+   "N": {
+    "titulo": "¿Qué vibra?",
+    "actividad": "Los estudiantes tocan con el maestro una sonaja de pezuñas, un bombo, un charango y una zampoña, y ponen la mano para sentir qué vibra: el cuerpo, el cuero, la cuerda o el aire. Ponen cada instrumento en su caja."
+   },
+   "P": {
+    "titulo": "Clasifico fichas",
+    "actividad": "Los estudiantes clasifican fichas de instrumentos autóctonos (wankara, tarka, charango, chajchas, bombo, siku) en las cuatro familias. El maestro revisa al momento y pide justificar cada error."
+   },
+   "L": {
+    "titulo": "Museo de instrumentos",
+    "actividad": "Los estudiantes preparan una ficha de un instrumento de su región con su familia, material y uso. La presentan y ayudan a un compañero a clasificar el suyo."
+   }
+  },
+  "verificacion": "Clasifica correctamente 8 de 10 instrumentos autóctonos en idiófonos, membranófonos, cordófonos y aerófonos."
+ },
+ {
+  "id": "mus-4-t3-f0",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Lenguaje musical",
+  "objetivo": "Los silencios y su valor: silencio de redonda, blanca, negra y corchea.",
+  "fuente": "Uso de la escritura musical (pentagrama, clave, notas, figuras y silencios).",
+  "proposito": "Reconocer, escribir y respetar los silencios de redonda, blanca, negra y corchea en la lectura rítmica.",
+  "estaciones": {
+   "N": {
+    "titulo": "Silencio con gesto",
+    "actividad": "Los estudiantes leen con el maestro tiras rítmicas donde cada silencio se hace con un gesto (manos abiertas) y contando su tiempo en voz baja. El maestro dibuja cada silencio junto a su figura."
+   },
+   "P": {
+    "titulo": "Lectura con silencios",
+    "actividad": "Los estudiantes leen con palmas tarjetas de 4 compases con figuras y silencios. El maestro corrige al momento a quien no respeta la duración del silencio."
+   },
+   "L": {
+    "titulo": "Ritmo con pausas",
+    "actividad": "Los estudiantes escriben un ritmo de 4 compases con al menos tres silencios distintos y lo tocan con un bombo. Ayudan a un compañero a leerlo."
+   }
+  },
+  "verificacion": "Escribe los 4 silencios con su valor y ejecuta una lectura de 4 compases respetando la duración de cada silencio."
+ },
+ {
+  "id": "mus-4-t3-f1",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Ejecución instrumental",
+  "objetivo": "Lectura musical para la interpretación de un instrumento de viento.",
+  "fuente": "Lectura musical para interpretación de instrumento de viento (instrumento accesible a elección).",
+  "proposito": "Leer en el pentagrama una melodía sencilla y tocarla en un instrumento de viento con las digitaciones correctas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Nota y dedo",
+    "actividad": "Los estudiantes relacionan cada nota escrita con su digitación o tubo, usando una tabla que el maestro arma con ellos. Tocan nota por nota con el maestro a su lado."
+   },
+   "P": {
+    "titulo": "Leo y toco despacio",
+    "actividad": "Los estudiantes tocan una melodía de 8 compases leyendo a tempo lento, y el maestro corrige al momento la nota o el ritmo equivocado. Repiten el compás difícil."
+   },
+   "L": {
+    "titulo": "Solista del aula",
+    "actividad": "Los estudiantes leen y tocan una melodía de su región ante el grupo. Ayudan a un compañero con la digitación que le falla."
+   }
+  },
+  "verificacion": "Lee y toca en un instrumento de viento una melodía de 8 compases con al menos 90 % de notas correctas."
+ },
+ {
+  "id": "mus-5-t1-f0",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Lenguaje musical",
+  "objetivo": "Elementos de la música: melodía, ritmo y armonía.",
+  "fuente": "Elementos de la música (melodía, ritmo y armonía).",
+  "proposito": "Identificar la melodía, el ritmo y la armonía en una obra musical y explicar la función de cada elemento.",
+  "estaciones": {
+   "N": {
+    "titulo": "Separo los elementos",
+    "actividad": "Los estudiantes escuchan con el maestro una canción conocida: cantan sólo la melodía, luego dan palmas sólo el ritmo y escuchan el charango acompañando (armonía). El maestro nombra cada elemento al hacerlo."
+   },
+   "P": {
+    "titulo": "Escucho y señalo",
+    "actividad": "Los estudiantes escuchan fragmentos y levantan una tarjeta (melodía, ritmo o armonía) según lo que el maestro pide atender. El maestro corrige y repite el fragmento en cada error."
+   },
+   "L": {
+    "titulo": "Canción en capas",
+    "actividad": "Los estudiantes arman en grupo una canción en capas: unos cantan la melodía, otros marcan el ritmo y otros acompañan con acordes. Explican a un compañero la función de cada capa."
+   }
+  },
+  "verificacion": "Identifica melodía, ritmo y armonía en 3 fragmentos y explica en una frase la función de cada uno."
+ },
+ {
+  "id": "mus-5-t1-f1",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Canto y entonación",
+  "objetivo": "Canon a dos y tres voces de canciones tradicionales de la región.",
+  "fuente": "Cánones a dos y tres voces de canciones tradicionales culturales de acuerdo a la región.",
+  "proposito": "Mantener su voz afinada dentro de un canon a tres entradas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi voz firme",
+    "actividad": "Los estudiantes cantan su voz del canon junto al maestro mientras una grabación o un compañero canta la otra entrada. El maestro canta a su lado hasta que la mantienen solos."
+   },
+   "P": {
+    "titulo": "Tres grupos",
+    "actividad": "Los estudiantes cantan el canon en tres grupos con entradas sucesivas marcadas por el maestro. El maestro detiene y repite el tramo cuando un grupo se pierde."
+   },
+   "L": {
+    "titulo": "Trío de canon",
+    "actividad": "Los estudiantes cantan el canon en tríos y lo presentan. Ayudan a un compañero a ensayar su entrada."
+   }
+  },
+  "verificacion": "Canta su voz en un canon a tres voces completo con entrada a tiempo y sin pasarse a otra voz."
+ },
+ {
+  "id": "mus-5-t2-f0",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Lenguaje musical",
+  "objetivo": "Escritura de signos musicales: barra de compás, doble barra, signo de repetición y puntillo.",
+  "fuente": "Uso de la escritura de los signos musicales.",
+  "proposito": "Escribir y leer los signos musicales básicos de una partitura e interpretar su función al cantar o tocar.",
+  "estaciones": {
+   "N": {
+    "titulo": "Signo y función",
+    "actividad": "Los estudiantes relacionan con el maestro tarjetas de signos (barra, doble barra, repetición, puntillo) con su función, probándolos con palmas. El maestro muestra cada uno en una partitura de canción conocida."
+   },
+   "P": {
+    "titulo": "Busca en la partitura",
+    "actividad": "Los estudiantes encuentran y nombran los signos en partituras sencillas y las tocan respetándolos. El maestro corrige al momento a quien no repite o no alarga el puntillo."
+   },
+   "L": {
+    "titulo": "Copio con signos",
+    "actividad": "Los estudiantes copian una canción con todos sus signos y la interpretan. Ayudan a un compañero a escribir los signos que le faltan."
+   }
+  },
+  "verificacion": "Nombra y explica 4 signos musicales y los aplica correctamente al leer una partitura de 8 compases."
+ },
+ {
+  "id": "mus-5-t2-f1",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Ejecución instrumental",
+  "objetivo": "Ensambles instrumentales: función melódica, rítmica y armónica de cada instrumento.",
+  "fuente": "Ensambles instrumentales (melódicos, rítmicos y armónicos).",
+  "proposito": "Tocar en un ensamble asumiendo la función melódica, rítmica o armónica que corresponde a su instrumento.",
+  "estaciones": {
+   "N": {
+    "titulo": "¿Qué hace mi instrumento?",
+    "actividad": "Los estudiantes prueban con el maestro una zampoña, un bombo y un charango y descubren si su instrumento lleva la melodía, el ritmo o los acordes. Tocan su parte con el maestro a su lado."
+   },
+   "P": {
+    "titulo": "Ensayo por secciones",
+    "actividad": "Los estudiantes ensayan por secciones y luego juntan las partes, mientras el maestro corrige el volumen y las entradas. Cada sección explica su función."
+   },
+   "L": {
+    "titulo": "Ensamble de aula",
+    "actividad": "Los estudiantes presentan una pieza en ensamble rotando de función. Ayudan a un compañero a encontrar su parte."
+   }
+  },
+  "verificacion": "Toca su parte en un ensamble durante una pieza completa y explica si su función es melódica, rítmica o armónica."
+ },
+ {
+  "id": "mus-5-t3-f0",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Ritmo y compás",
+  "objetivo": "Compases simples 2/4, 3/4 y 4/4 en canciones, ritmos y danzas.",
+  "fuente": "Compases simples en canciones, ritmo y danza, entre otros (2/4, 3/4, 4/4).",
+  "proposito": "Reconocer y marcar los compases de 2/4, 3/4 y 4/4 acentuando el primer tiempo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Fuerte y débiles",
+    "actividad": "Los estudiantes marcan con el maestro el primer tiempo con un pisotón y los demás con palmas suaves en 2, 3 y 4 tiempos. Asocian 2/4 a una marcha, 3/4 a un vals y 4/4 a una canción conocida."
+   },
+   "P": {
+    "titulo": "¿En cuánto va?",
+    "actividad": "Los estudiantes escuchan fragmentos y marcan el compás con la mano en el aire. El maestro corrige el gesto y el acento al momento."
+   },
+   "L": {
+    "titulo": "Escribo en compás",
+    "actividad": "Los estudiantes escriben un ritmo de 4 compases en el compás que elijan y lo tocan acentuando el primer tiempo. Ayudan a un compañero a marcar su compás."
+   }
+  },
+  "verificacion": "Identifica el compás de 3 fragmentos (2/4, 3/4, 4/4) y escribe 4 compases completos con los tiempos correctos."
+ },
+ {
+  "id": "mus-5-t3-f1",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Ejecución instrumental",
+  "objetivo": "Lectura musical de ritmos tradicionales de Bolivia en un instrumento.",
+  "fuente": "Lectura musical de ritmos tradicionales de Bolivia (instrumento accesible a elección).",
+  "proposito": "Leer y ejecutar en un instrumento el patrón rítmico de ritmos tradicionales bolivianos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Patrón del bombo",
+    "actividad": "Los estudiantes leen con el maestro el patrón rítmico de un huayño escrito en tarjetas y lo tocan en un bombo o tambor de lata, primero lento. El maestro toca a su lado."
+   },
+   "P": {
+    "titulo": "Dos ritmos",
+    "actividad": "Los estudiantes leen y comparan los patrones de huayño y de cueca, y el maestro corrige al momento la figura que cambian. Los tocan con música grabada."
+   },
+   "L": {
+    "titulo": "Acompaño una canción",
+    "actividad": "Los estudiantes acompañan una canción boliviana leyendo su patrón rítmico en un instrumento. Ayudan a un compañero a ajustar el ritmo."
+   }
+  },
+  "verificacion": "Lee y toca el patrón rítmico de 2 ritmos tradicionales durante 16 compases sin perder el pulso."
+ },
+ {
+  "id": "mus-6-t1-f0",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Técnica vocal",
+  "objetivo": "Técnica vocal: articulación, dicción y correcta posición del canto.",
+  "fuente": "Ejercicios de técnica vocal, (relajación, respiración, articulación, dicción y correcta posición del canto).",
+  "proposito": "Cantar con postura correcta, articulación y dicción clara para que el mensaje de la letra se entienda.",
+  "estaciones": {
+   "N": {
+    "titulo": "Postura de cantante",
+    "actividad": "Los estudiantes adoptan con el maestro la postura de canto (pies separados, espalda recta, hombros sueltos) y vocalizan «ma-me-mi-mo-mu» exagerando la boca. El maestro corrige postura una a una."
+   },
+   "P": {
+    "titulo": "Dicción en frases",
+    "actividad": "Los estudiantes cantan frases de una canción de reflexión social y un compañero escribe lo que entiende. El maestro corrige al momento las palabras que no se entienden."
+   },
+   "L": {
+    "titulo": "Dicción ante el grupo",
+    "actividad": "Los estudiantes cantan una estrofa ante el grupo con postura y dicción claras. Ayudan a un compañero a corregir su articulación."
+   }
+  },
+  "verificacion": "Canta una estrofa con postura correcta y un oyente transcribe al menos el 90 % de la letra."
+ },
+ {
+  "id": "mus-6-t1-f1",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Apreciación musical",
+  "objetivo": "Géneros de la música boliviana: melodía, ritmo y armonía característicos.",
+  "fuente": "Apreciación melódica, ritmo y armonía de música boliviana, géneros musicales.",
+  "proposito": "Reconocer por audición los géneros musicales bolivianos más difundidos a partir de su ritmo, melodía e instrumentos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ritmo que me suena",
+    "actividad": "Los estudiantes escuchan con el maestro un huayño, una cueca, una morenada y un taquirari, marcando el ritmo de cada uno con palmas. El maestro nombra el género y su región."
+   },
+   "P": {
+    "titulo": "Adivina el género",
+    "actividad": "Los estudiantes escuchan fragmentos y escriben el género, el instrumento destacado y una característica rítmica. El maestro revisa al momento y repite el fragmento en cada error."
+   },
+   "L": {
+    "titulo": "Mi género favorito",
+    "actividad": "Los estudiantes presentan un género boliviano con un fragmento, su región, ritmo e instrumentos. Ayudan a un compañero a reconocer los géneros que confunde."
+   }
+  },
+  "verificacion": "Reconoce por audición 4 géneros bolivianos de 5 y nombra un rasgo rítmico o instrumental de cada uno."
+ },
+ {
+  "id": "mus-6-t2-f0",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Lenguaje musical",
+  "objetivo": "Escritura de signos musicales: pentagrama, clave, notas, figuras y silencios en canciones y ritmos.",
+  "fuente": "Uso de la escritura de los signos musicales: (pentagrama, clave, notas, figuras y silencios en canciones y ritmos).",
+  "proposito": "Escribir correctamente en el pentagrama una frase musical completa con clave, compás, notas, figuras y silencios.",
+  "estaciones": {
+   "N": {
+    "titulo": "Checklist de partitura",
+    "actividad": "Los estudiantes copian con el maestro una frase corta revisando con una lista: clave, compás, notas, figuras, silencios y barras. El maestro revisa cada elemento con ellos."
+   },
+   "P": {
+    "titulo": "Dictado melódico",
+    "actividad": "Los estudiantes escriben un dictado de 4 compases que el maestro canta y toca. El maestro corrige al momento la nota, la figura o el silencio equivocado."
+   },
+   "L": {
+    "titulo": "Transcribo una canción",
+    "actividad": "Los estudiantes transcriben una frase de una canción del repertorio boliviano con todos sus signos. Ayudan a un compañero a revisar su transcripción."
+   }
+  },
+  "verificacion": "Escribe 4 compases con clave, compás, notas, figuras y silencios, con al menos 90 % de elementos correctos."
+ },
+ {
+  "id": "mus-6-t2-f1",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Creación musical",
+  "objetivo": "Creaciones rítmicas en base a frases y refranes.",
+  "fuente": "Creaciones rítmicas en base a frases y refranes.",
+  "proposito": "Convertir el ritmo de una frase o un refrán en un patrón rítmico escrito con figuras y ejecutarlo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Refrán con palmas",
+    "actividad": "Los estudiantes dicen con el maestro un refrán («Al que madruga, Dios lo ayuda») dando una palma por sílaba y notando qué sílabas son largas o cortas. El maestro escribe con ellos las figuras correspondientes."
+   },
+   "P": {
+    "titulo": "De palabra a figura",
+    "actividad": "Los estudiantes escriben en figuras el ritmo de tres refranes y lo tocan con un instrumento. El maestro revisa al momento la correspondencia entre sílaba y figura."
+   },
+   "L": {
+    "titulo": "Ostinato de refranes",
+    "actividad": "Los estudiantes crean una pieza rítmica combinando dos refranes en ostinato con instrumentos de percusión. Ayudan a un compañero a escribir el ritmo de su refrán."
+   }
+  },
+  "verificacion": "Escribe en figuras el ritmo de 2 refranes en compases completos y los ejecuta sin error."
+ },
+ {
+  "id": "mus-6-t3-f0",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Ritmo y compás",
+  "objetivo": "Compás compuesto de 6/8 frente a los compases simples.",
+  "fuente": "Compás simples y compás compuestos 6/8, 2/8 en los movimientos, canciones y danzas del Estado Plurinacional.",
+  "proposito": "Diferenciar el compás simple del compuesto de 6/8 y marcar este último en danzas y canciones bolivianas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Uno-dos-tres, cuatro-cinco-seis",
+    "actividad": "Los estudiantes cuentan con el maestro en voz alta en grupos de tres, acentuando el 1 y el 4, mientras dan palmas y pasos. El maestro compara con una marcha en 2/4."
+   },
+   "P": {
+    "titulo": "¿Simple o compuesto?",
+    "actividad": "Los estudiantes escuchan una cueca, un bailecito y una marcha y marcan el compás de cada una. El maestro corrige el conteo y el acento al momento."
+   },
+   "L": {
+    "titulo": "Escribo en 6/8",
+    "actividad": "Los estudiantes escriben y tocan 4 compases en 6/8 para acompañar una cueca. Ayudan a un compañero a agrupar las corcheas de a tres."
+   }
+  },
+  "verificacion": "Identifica el compás de 3 piezas (simple o 6/8) y escribe 4 compases en 6/8 con las figuras agrupadas correctamente."
+ },
+ {
+  "id": "mus-6-t3-f1",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Ejecución instrumental",
+  "objetivo": "Lectura y escritura musical de ritmos y melodías autóctonas y populares para la interpretación instrumental y coral.",
+  "fuente": "Lectura y escritura musical de ritmos y melodías autóctonas y populares (interpretación instrumental y coro).",
+  "proposito": "Leer e interpretar en instrumento o coro una melodía autóctona o popular a partir de su partitura.",
+  "estaciones": {
+   "N": {
+    "titulo": "Leo por partes",
+    "actividad": "Los estudiantes leen con el maestro la partitura de una melodía autóctona compás por compás, primero diciendo las notas y luego cantándolas. El maestro toca a su lado en zampoña o charango."
+   },
+   "P": {
+    "titulo": "Ensayo con partitura",
+    "actividad": "Los estudiantes ensayan la melodía en instrumento o coro leyendo la partitura completa, y el maestro corrige al momento notas y ritmos. Marcan los compases difíciles."
+   },
+   "L": {
+    "titulo": "Presentación final",
+    "actividad": "Los estudiantes interpretan en grupo instrumental y coro la pieza leída. Ayudan a un compañero a dominar el compás que le cuesta."
+   }
+  },
+  "verificacion": "Lee e interpreta una melodía autóctona o popular de 8 compases con al menos 90 % de notas y ritmos correctos."
+ }
+]

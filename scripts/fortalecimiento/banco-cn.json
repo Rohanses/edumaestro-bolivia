@@ -1,0 +1,866 @@
+[
+ {
+  "id": "cn-1-t1-f0",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Cuerpo y salud",
+  "objetivo": "Partes externas del cuerpo humano, su función y la diversidad en la apariencia física.",
+  "fuente": "Partes del cuerpo humano: estructura externa, función, diversidad en la apariencia física (LC, LO).",
+  "proposito": "Nombrar y señalar las partes externas del cuerpo humano y explicar para qué sirve cada una, respetando las diferencias entre las personas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi silueta",
+    "actividad": "Los estudiantes se acuestan sobre papel de envolver y el maestro dibuja su silueta; juntos pegan tarjetas con los nombres cabeza, tronco, brazos, piernas, manos y pies. El maestro señala cada parte y el niño la toca en su propio cuerpo, la nombra y dice qué hace con ella."
+   },
+   "P": {
+    "titulo": "Simón dice del cuerpo",
+    "actividad": "Los estudiantes juegan «Simón dice» tocando la parte del cuerpo que se nombra y luego completan una lámina uniendo cada parte con su función (los pies para caminar, las manos para agarrar). El maestro revisa en el momento y el niño corrige diciendo en voz alta la parte y su uso."
+   },
+   "L": {
+    "titulo": "Somos diferentes",
+    "actividad": "Los estudiantes arman en pareja un muñeco articulado de cartón con broches y explican a un compañero que necesita apoyo qué parte mueve cada articulación. Luego comparan sus siluetas y dicen en qué se parecen y en qué son diferentes, sin burlas."
+   }
+  },
+  "verificacion": "Señala y nombra correctamente 8 de 10 partes externas del cuerpo e indica la función de al menos 5."
+ },
+ {
+  "id": "cn-1-t1-f1",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Tierra y sistema solar",
+  "objetivo": "El día y la noche como fenómenos de la Tierra y sus efectos en los seres vivos.",
+  "fuente": "La tierra: los fenómenos que derivan en el día y la noche.",
+  "proposito": "Diferenciar el día y la noche por sus características y reconocer lo que hacen las personas, los animales y las plantas en cada momento.",
+  "estaciones": {
+   "N": {
+    "titulo": "Linterna y pelota",
+    "actividad": "Los estudiantes, en un rincón oscuro, iluminan con una linterna una pelota con una figurita pegada, y el maestro la gira despacio para que vean cuándo le toca luz y cuándo sombra. El niño dice «es de día» o «es de noche» según dónde quede la figurita."
+   },
+   "P": {
+    "titulo": "Clasifico día y noche",
+    "actividad": "Los estudiantes clasifican tarjetas con dibujos (gallo cantando, búho, sol, luna, niño durmiendo, ir a la escuela) en dos cajas rotuladas DÍA y NOCHE. El maestro revisa cada tarjeta al momento y pide al niño explicar por qué la puso ahí."
+   },
+   "L": {
+    "titulo": "Mi día completo",
+    "actividad": "Los estudiantes dibujan en una hoja doblada lo que hacen ellos y un animal de su casa de día y de noche, y lo explican al grupo. Después ayudan a un compañero a ordenar sus tarjetas del día y la noche."
+   }
+  },
+  "verificacion": "Clasifica correctamente 8 de 10 tarjetas de actividades o seres vivos según correspondan al día o a la noche y explica una diferencia."
+ },
+ {
+  "id": "cn-1-t2-f0",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Seres vivos",
+  "objetivo": "Características de las plantas y de los animales domésticos y silvestres del contexto.",
+  "fuente": "Características de las plantas en diferentes hábitats y su utilidad. / Animales domésticos y silvestres del contexto: características.",
+  "proposito": "Reconocer las características de plantas y animales del entorno y clasificar a los animales en domésticos y silvestres.",
+  "estaciones": {
+   "N": {
+    "titulo": "Paseo por el patio",
+    "actividad": "Los estudiantes recorren el patio o la huerta con el maestro, tocan una planta y observan sus partes (raíz, tallo, hojas) y un animal cercano. Luego el maestro les muestra figuras de animales y juntos deciden si viven con las personas o en el monte."
+   },
+   "P": {
+    "titulo": "Dos corrales",
+    "actividad": "Los estudiantes ubican figuras de animales (llama, perro, gallina, cóndor, jucumari, vicuña) en dos corrales de cartón: domésticos y silvestres. El maestro revisa cada figura al momento y el niño explica su decisión diciendo dónde vive el animal y quién lo cuida."
+   },
+   "L": {
+    "titulo": "Álbum del entorno",
+    "actividad": "Los estudiantes elaboran un álbum de cuatro páginas con dibujos de dos plantas y dos animales de su comunidad, anotando dónde viven y para qué sirven. Lo presentan y ayudan a un compañero a clasificar sus animales."
+   }
+  },
+  "verificacion": "Clasifica correctamente 8 de 10 animales del contexto en domésticos o silvestres y nombra 3 partes de una planta."
+ },
+ {
+  "id": "cn-1-t2-f1",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Materia y energía",
+  "objetivo": "La materia: diferencia entre los objetos y los materiales de los que están hechos.",
+  "fuente": "La materia: diferencia entre objeto y materiales.",
+  "proposito": "Distinguir un objeto del material con que está hecho, reconociendo materiales comunes del entorno.",
+  "estaciones": {
+   "N": {
+    "titulo": "Bolsa misteriosa",
+    "actividad": "Los estudiantes sacan de una bolsa objetos del aula (cuchara, vaso de plástico, piedra, lana, lápiz) y el maestro les ayuda a nombrar el objeto y luego el material: «es una cuchara, está hecha de metal». El niño toca cada material y dice si es duro, blando, liso o áspero."
+   },
+   "P": {
+    "titulo": "Mismo objeto, otro material",
+    "actividad": "Los estudiantes agrupan objetos en bandejas por material (madera, metal, plástico, tela, papel) y buscan el mismo objeto hecho de materiales distintos, como una cuchara de madera y otra de metal. El maestro corrige al instante cuando confunden el objeto con el material."
+   },
+   "L": {
+    "titulo": "Inventario de mi casa",
+    "actividad": "Los estudiantes registran en una tabla con dibujos cinco objetos de su cocina y el material de cada uno, y proponen qué material sirve mejor para un vaso. Explican su tabla a un compañero y le ayudan a corregir la suya."
+   }
+  },
+  "verificacion": "Nombra el objeto y el material de 8 de 10 objetos presentados sin confundirlos."
+ },
+ {
+  "id": "cn-1-t3-f0",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Madre Tierra",
+  "objetivo": "Paisajes naturales del contexto: sus características y su cuidado.",
+  "fuente": "Paisajes naturales del contexto: características y cuidado.",
+  "proposito": "Describir los elementos naturales del paisaje de su comunidad y proponer acciones sencillas para cuidarlo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ventana al paisaje",
+    "actividad": "Los estudiantes miran el paisaje desde la ventana o el patio a través de un marco de cartón y el maestro les ayuda a nombrar lo que ven: cerro, río, árboles, cielo, casas. El niño dibuja tres elementos naturales y el maestro escribe su nombre al lado."
+   },
+   "P": {
+    "titulo": "Natural o construido",
+    "actividad": "Los estudiantes separan fotos o recortes de un paisaje en elementos naturales y elementos hechos por las personas, pegándolos en dos columnas. El maestro revisa al momento y pide reubicar los que están mal explicando la diferencia."
+   },
+   "L": {
+    "titulo": "Maqueta del paisaje",
+    "actividad": "Los estudiantes arman en una caja la maqueta del paisaje de su comunidad con tierra, piedras y ramitas, y colocan carteles con dos acciones para cuidarlo. La presentan y ayudan a un compañero a nombrar los elementos de la suya."
+   }
+  },
+  "verificacion": "Nombra 5 elementos naturales del paisaje de su comunidad y propone 2 acciones concretas para cuidarlo."
+ },
+ {
+  "id": "cn-1-t3-f1",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Madre Tierra",
+  "objetivo": "Fuentes de agua de la comunidad o barrio y acciones para su cuidado y protección.",
+  "fuente": "Fuentes de agua en la comunidad o barrio; su cuidado y protección.",
+  "proposito": "Identificar de dónde viene el agua que usa su familia y practicar formas de cuidarla y no contaminarla.",
+  "estaciones": {
+   "N": {
+    "titulo": "De dónde viene el agua",
+    "actividad": "Los estudiantes siguen con el maestro el recorrido del agua en la escuela, desde el tanque o el grifo, y observan láminas de río, pozo, vertiente y lluvia. El maestro les pregunta de cuál de esas fuentes llega el agua a su casa y el niño la señala."
+   },
+   "P": {
+    "titulo": "Gotas de cuidado",
+    "actividad": "Los estudiantes clasifican dibujos de acciones en dos grupos: cuidan el agua (cerrar el grifo, tapar el turril) o la dañan (botar basura al río, dejar correr el agua). El maestro corrige en el momento y el niño explica qué pasaría con el agua en cada caso."
+   },
+   "L": {
+    "titulo": "Guardianes del agua",
+    "actividad": "Los estudiantes hacen un cartel para el baño de la escuela con dos reglas para cuidar el agua y lo explican al curso. Luego acompañan a un compañero a revisar durante una semana si los grifos quedan cerrados."
+   }
+  },
+  "verificacion": "Nombra 2 fuentes de agua de su comunidad y clasifica correctamente 8 de 10 acciones como cuidado o daño al agua."
+ },
+ {
+  "id": "cn-2-t1-f0",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Tierra y sistema solar",
+  "objetivo": "Fenómenos atmosféricos, predicción del tiempo según el contexto y las estaciones del año.",
+  "fuente": "Fenómenos atmosféricos y predicción del tiempo según el contexto. / Las estaciones del año como fenómeno natural.",
+  "proposito": "Reconocer los fenómenos atmosféricos (lluvia, viento, granizo, helada) y relacionarlos con las estaciones del año en su región.",
+  "estaciones": {
+   "N": {
+    "titulo": "El tiempo de hoy",
+    "actividad": "Los estudiantes salen al patio con el maestro, sienten el viento con una cinta de tela, miran el cielo y dicen si hace sol, si hay nubes o si llueve. El maestro les muestra tarjetas con dibujos y el niño elige la que corresponde al día."
+   },
+   "P": {
+    "titulo": "Calendario del tiempo",
+    "actividad": "Los estudiantes registran cada día durante dos semanas el tiempo en un calendario con símbolos (sol, nube, lluvia, viento, helada). Al terminar cada registro el maestro lo revisa y pide compararlo con el del día anterior."
+   },
+   "L": {
+    "titulo": "Señales de los abuelos",
+    "actividad": "Los estudiantes preguntan en casa qué señales usan los abuelos para saber si va a llover o a helar (nubes, animales, plantas) y las comparten con un dibujo. Luego ordenan con un compañero tarjetas de las cuatro estaciones con su fenómeno más común."
+   }
+  },
+  "verificacion": "Identifica 4 fenómenos atmosféricos en láminas y relaciona correctamente 3 de 4 estaciones con su fenómeno más común en la región."
+ },
+ {
+  "id": "cn-2-t1-f1",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Madre Tierra",
+  "objetivo": "Gestión de riesgos: lugares seguros en la familia, la escuela y la comunidad.",
+  "fuente": "Gestión de riesgos: Lugares seguros en la familia, comunidad y escuela.",
+  "proposito": "Identificar lugares seguros y peligrosos en su casa, escuela y comunidad y saber a dónde ir ante una emergencia.",
+  "estaciones": {
+   "N": {
+    "titulo": "Recorrido seguro",
+    "actividad": "Los estudiantes recorren la escuela de la mano del maestro, que les muestra el punto de reunión, las salidas y los lugares peligrosos (gradas, cables, ventanas). El niño pega una estrella verde en los lugares seguros y una roja en los peligrosos sobre un plano dibujado."
+   },
+   "P": {
+    "titulo": "Verde o rojo",
+    "actividad": "Los estudiantes observan láminas de una casa y una calle y marcan con verde los lugares seguros y con rojo los peligrosos ante un sismo, una lluvia fuerte o un incendio. El maestro revisa al momento y el niño explica por qué cambió una marca."
+   },
+   "L": {
+    "titulo": "Mi mapa de casa",
+    "actividad": "Los estudiantes dibujan el plano de su casa marcando el lugar seguro y la salida, y lo explican a su familia. En clase guían a un compañero durante un simulacro hasta el punto de reunión."
+   }
+  },
+  "verificacion": "Señala en un plano 3 lugares seguros y 3 peligrosos de la escuela y llega al punto de reunión en un simulacro."
+ },
+ {
+  "id": "cn-2-t2-f0",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Cuerpo y salud",
+  "objetivo": "Los cinco sentidos: ubicación de sus órganos y su función de relación con el entorno.",
+  "fuente": "Los cinco sentidos: ubicación y función de relación (LC, LO).",
+  "proposito": "Relacionar cada sentido con su órgano y con la información que nos da del entorno.",
+  "estaciones": {
+   "N": {
+    "titulo": "Caja de sentidos",
+    "actividad": "Los estudiantes, con los ojos vendados, tocan, huelen y prueban elementos seguros (lana, piedra, limón, azúcar, hierbabuena) y escuchan sonidos de una sonaja o un silbato. El maestro les ayuda a nombrar el sentido y a señalar el órgano que usaron."
+   },
+   "P": {
+    "titulo": "Lotería de sentidos",
+    "actividad": "Los estudiantes juegan lotería con tarjetas de situaciones (oler el api, escuchar la banda, ver el arcoíris) y colocan la ficha sobre el órgano correcto. El maestro verifica cada jugada y pide corregir al instante."
+   },
+   "L": {
+    "titulo": "Feria de los sentidos",
+    "actividad": "Los estudiantes preparan en grupo una estación para que otros cursos adivinen objetos usando un solo sentido y explican qué órgano usaron. Ayudan a un compañero a completar su tabla de órganos y funciones."
+   }
+  },
+  "verificacion": "Relaciona correctamente los 5 sentidos con su órgano y da un ejemplo de lo que percibe con cada uno."
+ },
+ {
+  "id": "cn-2-t2-f1",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Cuerpo y salud",
+  "objetivo": "Alimentación saludable y su relación con las defensas del cuerpo (sistema inmunológico).",
+  "fuente": "La alimentación saludable y su relación con el sistema inmunológico",
+  "proposito": "Diferenciar alimentos saludables de los poco saludables y explicar que una buena alimentación ayuda a defender el cuerpo de enfermedades.",
+  "estaciones": {
+   "N": {
+    "titulo": "Canasta del mercado",
+    "actividad": "Los estudiantes sacan de una canasta alimentos reales o de cartón (papa, quinua, haba, naranja, galletas, gaseosa) y el maestro les ayuda a separar los que nos hacen fuertes de los que debemos comer poco. El niño dice por qué la naranja ayuda a no enfermarse."
+   },
+   "P": {
+    "titulo": "Plato del día",
+    "actividad": "Los estudiantes arman con recortes un plato de almuerzo saludable con alimentos de la región y el maestro lo revisa al momento. Si falta fruta o verdura, el niño la agrega y explica el cambio."
+   },
+   "L": {
+    "titulo": "Merienda sana",
+    "actividad": "Los estudiantes planifican en pareja una merienda saludable y barata con productos de la feria y la presentan al curso con un dibujo. Ayudan a un compañero a cambiar un alimento poco saludable de su lista."
+   }
+  },
+  "verificacion": "Clasifica correctamente 8 de 10 alimentos en saludables o poco saludables y explica que los saludables ayudan a las defensas."
+ },
+ {
+  "id": "cn-2-t3-f0",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Seres vivos",
+  "objetivo": "Características y necesidades de las plantas: agua, luz, aire y suelo.",
+  "fuente": "Características y necesidades de las plantas.",
+  "proposito": "Comprobar mediante la observación que las plantas necesitan agua, luz, aire y suelo para vivir.",
+  "estaciones": {
+   "N": {
+    "titulo": "Dos frascos",
+    "actividad": "Los estudiantes siembran con el maestro semillas de haba en dos frascos con algodón húmedo, uno a la luz y otro dentro de una caja oscura, y los riegan cada día. El maestro les ayuda a observar y decir qué planta crece mejor y por qué."
+   },
+   "P": {
+    "titulo": "Registro de crecimiento",
+    "actividad": "Los estudiantes registran durante una semana, con dibujos y una tira de papel como medida, el crecimiento de plantas con agua y sin agua. El maestro revisa cada registro y pide corregir si el dibujo no coincide con lo observado."
+   },
+   "L": {
+    "titulo": "Rincón verde",
+    "actividad": "Los estudiantes se encargan de una planta del aula con un cartel de sus cuatro necesidades y explican al curso qué pasó en el experimento. Enseñan a un compañero a regarla y a ubicarla a la luz."
+   }
+  },
+  "verificacion": "Nombra las 4 necesidades de las plantas y explica con su registro qué le pasó a la planta sin luz o sin agua."
+ },
+ {
+  "id": "cn-2-t3-f1",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Materia y energía",
+  "objetivo": "La materia: noción y propiedades físicas como forma, color, textura, dureza y peso.",
+  "fuente": "La materia: noción y propiedades físicas.",
+  "proposito": "Describir objetos y materiales según sus propiedades físicas observables.",
+  "estaciones": {
+   "N": {
+    "titulo": "Toco y digo",
+    "actividad": "Los estudiantes tocan y levantan con el maestro objetos del aula (piedra, esponja, lana, botella, madera) y dicen si son duros o blandos, pesados o livianos, lisos o ásperos. El maestro les da la palabra y el niño la repite señalando el objeto."
+   },
+   "P": {
+    "titulo": "Tabla de propiedades",
+    "actividad": "Los estudiantes completan una tabla con dibujos marcando las propiedades de seis objetos y comparan con una balanza casera de colgador cuál pesa más. El maestro revisa fila por fila y corrige en el momento."
+   },
+   "L": {
+    "titulo": "Adivina el objeto",
+    "actividad": "Los estudiantes describen un objeto oculto sólo con tres propiedades para que su compañero lo adivine, y luego cambian de rol. Ayudan a un compañero a completar su tabla de propiedades."
+   }
+  },
+  "verificacion": "Describe 5 objetos con al menos 3 propiedades físicas correctas cada uno (forma, color, textura, dureza o peso)."
+ },
+ {
+  "id": "cn-3-t1-f0",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Tierra y sistema solar",
+  "objetivo": "La Tierra: características y movimientos de rotación y traslación, y sus efectos.",
+  "fuente": "La tierra: características y movimientos de rotación y traslación.",
+  "proposito": "Explicar con modelos que la rotación produce el día y la noche y que la traslación se relaciona con las estaciones del año.",
+  "estaciones": {
+   "N": {
+    "titulo": "Naranja y linterna",
+    "actividad": "Los estudiantes atraviesan una naranja con un palito, la giran frente a una linterna y el maestro les ayuda a ver que media naranja está iluminada (día) y la otra no (noche). El niño gira la naranja y dice «rotación: día y noche»."
+   },
+   "P": {
+    "titulo": "Ronda del Sol",
+    "actividad": "Los estudiantes representan en el patio la traslación: uno es el Sol y otro la Tierra, que gira sobre sí misma mientras da la vuelta completa. El maestro detiene la ronda y corrige si confunden rotación con traslación, preguntando cuánto dura cada movimiento."
+   },
+   "L": {
+    "titulo": "Modelo de movimientos",
+    "actividad": "Los estudiantes elaboran un modelo con bolas de plastoformo y alambre que muestre los dos movimientos y lo explican a un curso menor. Ayudan a un compañero a completar un cuadro de movimiento, duración y efecto."
+   }
+  },
+  "verificacion": "Diferencia rotación y traslación indicando su duración (24 horas y 365 días) y su efecto (día y noche, estaciones) en un cuadro."
+ },
+ {
+  "id": "cn-3-t1-f1",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Madre Tierra",
+  "objetivo": "Pisos ecológicos de la provincia y su biodiversidad en equilibrio con la Madre Tierra.",
+  "fuente": "Pisos ecológicos y biodiversidad en equilibrio con la Madre Tierra en la provincia.",
+  "proposito": "Reconocer los pisos ecológicos de su región y relacionar cada uno con su clima, sus plantas y sus animales.",
+  "estaciones": {
+   "N": {
+    "titulo": "Cerro de cartón",
+    "actividad": "Los estudiantes pegan con el maestro en un cerro de cartón tres franjas (altura fría, valle templado, llano cálido) y ubican fotos de plantas y animales donde viven. El maestro pregunta dónde hace más frío y el niño señala la franja."
+   },
+   "P": {
+    "titulo": "Quién vive dónde",
+    "actividad": "Los estudiantes relacionan con flechas en una ficha animales y cultivos (llama, papa, durazno, maíz, yuca, tatú) con su piso ecológico. El maestro revisa en el momento y el niño corrige explicando el clima de ese piso."
+   },
+   "L": {
+    "titulo": "Ruta de productos",
+    "actividad": "Los estudiantes averiguan en la feria de qué piso ecológico vienen tres productos y lo presentan en un mapa ilustrado. Ayudan a un compañero a ubicar sus productos en el piso correcto."
+   }
+  },
+  "verificacion": "Ubica correctamente 8 de 10 plantas o animales en su piso ecológico y describe el clima de cada piso."
+ },
+ {
+  "id": "cn-3-t2-f0",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Seres vivos",
+  "objetivo": "Animales vertebrados e invertebrados: características, clasificación y diversidad.",
+  "fuente": "Animales vertebrados e invertebrados: características, clasificación y diversidad.",
+  "proposito": "Clasificar animales en vertebrados e invertebrados según tengan o no columna vertebral.",
+  "estaciones": {
+   "N": {
+    "titulo": "Siento mi columna",
+    "actividad": "Los estudiantes tocan su espalda y sienten la columna, y el maestro les muestra el esqueleto limpio de un pescado y un caracol o una lombriz. Con ayuda, el niño dice cuál tiene huesos y cuál no, y coloca tarjetas de animales en dos cajas."
+   },
+   "P": {
+    "titulo": "Clasifico animales",
+    "actividad": "Los estudiantes clasifican 12 tarjetas de animales del contexto en vertebrados e invertebrados y luego separan los vertebrados en peces, anfibios, reptiles, aves y mamíferos. El maestro revisa al momento y pide justificar cada cambio."
+   },
+   "L": {
+    "titulo": "Clave de animales",
+    "actividad": "Los estudiantes elaboran una clave sencilla con preguntas de sí o no para clasificar animales y la prueban con animales de la chacra o del río. Se la explican a un compañero y le ayudan a usarla."
+   }
+  },
+  "verificacion": "Clasifica correctamente 10 de 12 animales en vertebrados o invertebrados e indica el criterio usado."
+ },
+ {
+  "id": "cn-3-t2-f1",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Materia y energía",
+  "objetivo": "Estados de la materia: sólido, líquido y gaseoso.",
+  "fuente": "Estados de la materia.",
+  "proposito": "Identificar los tres estados de la materia y describir la forma y el volumen de cada uno.",
+  "estaciones": {
+   "N": {
+    "titulo": "Hielo, agua y vapor",
+    "actividad": "Los estudiantes observan con el maestro un cubo de hielo, agua en un vaso y el vapor de una tetera a distancia segura. El maestro les ayuda a decir el estado de cada uno y el niño pasa el agua de un vaso a otro para ver que toma la forma del recipiente."
+   },
+   "P": {
+    "titulo": "Tres columnas",
+    "actividad": "Los estudiantes clasifican objetos y sustancias del aula y la cocina (piedra, leche, aire de un globo, aceite, lápiz) en sólido, líquido o gas. El maestro revisa cada uno y corrige preguntando si tiene forma propia."
+   },
+   "L": {
+    "titulo": "Cartel científico",
+    "actividad": "Los estudiantes diseñan un cartel con un ejemplo de su casa para cada estado y una prueba sencilla que lo demuestre, y lo exponen. Ayudan a un compañero que confundió algún ejemplo."
+   }
+  },
+  "verificacion": "Clasifica correctamente 8 de 10 materiales en sólido, líquido o gas y explica la forma de cada estado."
+ },
+ {
+  "id": "cn-3-t3-f0",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Cuerpo y salud",
+  "objetivo": "El cuerpo humano: funciones de digestión, respiración y circulación.",
+  "fuente": "El cuerpo humano: funciones de digestión, respiración y circulación.",
+  "proposito": "Explicar de forma sencilla qué órganos participan en la digestión, la respiración y la circulación y para qué sirve cada función.",
+  "estaciones": {
+   "N": {
+    "titulo": "Camino del pan",
+    "actividad": "Los estudiantes siguen con el dedo sobre una silueta grande el camino de un pedazo de pan por la boca, el esófago, el estómago y los intestinos mientras el maestro lo explica. Luego ponen la mano en el pecho para sentir la respiración y los latidos del corazón."
+   },
+   "P": {
+    "titulo": "Órgano y función",
+    "actividad": "Los estudiantes completan una silueta pegando órganos de cartulina (pulmones, corazón, estómago, intestinos) y escriben a qué función pertenece cada uno. El maestro revisa al momento y el niño corrige explicando la función."
+   },
+   "L": {
+    "titulo": "Pulso y ejercicio",
+    "actividad": "Los estudiantes cuentan su pulso durante 15 segundos antes y después de saltar, registran los datos y explican por qué cambia. Ayudan a un compañero a encontrar su pulso y a completar la tabla."
+   }
+  },
+  "verificacion": "Ubica en una silueta 4 órganos principales y explica correctamente las funciones de digestión, respiración y circulación."
+ },
+ {
+  "id": "cn-3-t3-f1",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Cuerpo y salud",
+  "objetivo": "La nutrición: manejo adecuado de los alimentos y prácticas de higiene.",
+  "fuente": "La nutrición: manejo de alimentos y prácticas de higiene.",
+  "proposito": "Aplicar prácticas de higiene en la manipulación y conservación de alimentos para prevenir enfermedades.",
+  "estaciones": {
+   "N": {
+    "titulo": "Lavado de manos",
+    "actividad": "Los estudiantes se lavan las manos con el maestro siguiendo seis pasos ilustrados y luego lavan una fruta antes de comerla. El maestro les ayuda a decir por qué se hace antes de comer y después de ir al baño."
+   },
+   "P": {
+    "titulo": "Bien o mal",
+    "actividad": "Los estudiantes clasifican dibujos de prácticas en la cocina y el mercado (tapar los alimentos, lavar las verduras, dejar la carne al sol, comer fruta sin lavar). El maestro corrige al momento y pide explicar qué enfermedad se podría evitar."
+   },
+   "L": {
+    "titulo": "Revisión del quiosco",
+    "actividad": "Los estudiantes elaboran una lista de cotejo de higiene, observan con respeto el quiosco o la cocina escolar y proponen mejoras por escrito. Ayudan a un compañero a completar su lista."
+   }
+  },
+  "verificacion": "Realiza el lavado de manos con los 6 pasos y clasifica correctamente 8 de 10 prácticas de manejo de alimentos."
+ },
+ {
+  "id": "cn-4-t1-f0",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Cuerpo y salud",
+  "objetivo": "Sistema locomotor: huesos, músculos y articulaciones, y medidas de cuidado en la actividad física.",
+  "fuente": "Sistema locomotor y medidas de cuidado en la actividad física.",
+  "proposito": "Identificar los principales huesos, músculos y articulaciones y explicar cómo trabajan juntos para producir el movimiento.",
+  "estaciones": {
+   "N": {
+    "titulo": "Muevo y siento",
+    "actividad": "Los estudiantes doblan el brazo mientras se tocan el bíceps y el maestro les explica que el músculo jala al hueso y la articulación permite doblar. Con ayuda, pegan en una silueta los nombres de cráneo, columna, costillas, fémur, codo y rodilla."
+   },
+   "P": {
+    "titulo": "Modelo de brazo",
+    "actividad": "Los estudiantes arman un brazo con dos tiras de cartón, un broche y dos ligas que hacen de músculos, y señalan hueso, músculo y articulación. El maestro revisa cada modelo y corrige los nombres en el momento."
+   },
+   "L": {
+    "titulo": "Calentamiento seguro",
+    "actividad": "Los estudiantes diseñan una rutina de calentamiento de cinco ejercicios indicando qué articulación mueve cada uno y la dirigen en Educación Física. Ayudan a un compañero a nombrar los huesos de su silueta."
+   }
+  },
+  "verificacion": "Nombra y ubica 6 huesos, 2 músculos y 3 articulaciones y explica 2 medidas de cuidado en la actividad física."
+ },
+ {
+  "id": "cn-4-t1-f1",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Tierra y sistema solar",
+  "objetivo": "La Tierra: la geósfera, sus capas y sus fenómenos internos y externos.",
+  "fuente": "La tierra: geósfera, características, fenómenos internos y externos",
+  "proposito": "Describir las capas de la Tierra y diferenciar fenómenos internos (sismos, volcanes) de externos (erosión por el viento y el agua).",
+  "estaciones": {
+   "N": {
+    "titulo": "Huevo duro",
+    "actividad": "Los estudiantes cortan con el maestro un huevo duro por la mitad y comparan la cáscara, la clara y la yema con la corteza, el manto y el núcleo. El niño señala y nombra cada capa en un dibujo."
+   },
+   "P": {
+    "titulo": "Interno o externo",
+    "actividad": "Los estudiantes clasifican láminas de fenómenos (sismo, volcán, río que arrastra tierra, viento en el altiplano) en internos o externos. El maestro revisa al momento y pide explicar de dónde viene la fuerza en cada caso."
+   },
+   "L": {
+    "titulo": "Modelo de capas",
+    "actividad": "Los estudiantes elaboran con plastilina de colores un modelo cortado de la Tierra con carteles y explican un fenómeno interno y uno externo que ocurren en Bolivia. Ayudan a un compañero a ordenar las capas."
+   }
+  },
+  "verificacion": "Nombra en orden las 3 capas de la geósfera y clasifica correctamente 5 de 6 fenómenos en internos o externos."
+ },
+ {
+  "id": "cn-4-t2-f0",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Madre Tierra",
+  "objetivo": "El agua segura: sus cualidades, las formas de obtenerla y sus beneficios en la vida.",
+  "fuente": "El agua segura, cualidades y sus beneficios en la vida.",
+  "proposito": "Reconocer las cualidades del agua segura para el consumo y aplicar formas caseras de potabilizarla.",
+  "estaciones": {
+   "N": {
+    "titulo": "Agua clara, agua turbia",
+    "actividad": "Los estudiantes comparan con el maestro un vaso de agua del grifo y otro de agua de acequia, observando color, olor y partículas. El maestro explica que el agua clara no siempre es segura y el niño repite las formas de hacerla segura: hervir, clorar y filtrar."
+   },
+   "P": {
+    "titulo": "Filtro casero",
+    "actividad": "Los estudiantes arman en grupo un filtro con una botella cortada, algodón, arena y piedritas, y comparan el agua antes y después de filtrarla. El maestro aclara al momento que el filtro limpia pero que después hay que hervir el agua para tomarla."
+   },
+   "L": {
+    "titulo": "Campaña del agua segura",
+    "actividad": "Los estudiantes elaboran un tríptico con los pasos para tener agua segura en casa y lo explican a otro curso. Ayudan a un compañero a ordenar los pasos correctamente."
+   }
+  },
+  "verificacion": "Menciona 3 cualidades del agua segura y explica en orden 3 formas de potabilizarla en casa."
+ },
+ {
+  "id": "cn-4-t2-f1",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Madre Tierra",
+  "objetivo": "Saneamiento básico: cuidado de la salud y separación de residuos en contenedores por color.",
+  "fuente": "Importancia del saneamiento básico: cuidado de la salud, uso de contenedores por color, control de inundaciones.",
+  "proposito": "Separar correctamente los residuos según el contenedor de color y relacionar el saneamiento básico con la salud.",
+  "estaciones": {
+   "N": {
+    "titulo": "Separo con ayuda",
+    "actividad": "Los estudiantes separan con el maestro residuos limpios del aula (cáscaras, papel, botellas, latas) en cajas pintadas con los colores que usa su municipio. El maestro nombra cada residuo y el niño lo deposita en la caja correcta."
+   },
+   "P": {
+    "titulo": "Carrera de residuos",
+    "actividad": "Los estudiantes, en equipos, clasifican 20 tarjetas de residuos en los contenedores de color en un tiempo limitado. El maestro revisa al terminar cada ronda y pide corregir los errores explicando qué tipo de residuo es."
+   },
+   "L": {
+    "titulo": "Puntos limpios",
+    "actividad": "Los estudiantes instalan contenedores rotulados en el aula, controlan su uso durante una semana y registran los errores más comunes. Explican a un compañero cómo la basura mal dispuesta causa enfermedades y tapa los desagües."
+   }
+  },
+  "verificacion": "Clasifica correctamente 16 de 20 residuos según el contenedor de color y explica una relación entre saneamiento y salud."
+ },
+ {
+  "id": "cn-4-t3-f0",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Seres vivos",
+  "objetivo": "Clasificación de plantas y animales de acuerdo con criterios establecidos.",
+  "fuente": "Clasificación de plantas y animales de acuerdo a criterios establecidos.",
+  "proposito": "Clasificar plantas y animales aplicando criterios como la alimentación, la reproducción o el tipo de tallo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Un criterio a la vez",
+    "actividad": "Los estudiantes clasifican con el maestro tarjetas de animales sólo por lo que comen (plantas, carne o ambos) y luego plantas por su tallo (leñoso o herbáceo). El maestro dice el criterio en voz alta y el niño explica dónde va cada tarjeta."
+   },
+   "P": {
+    "titulo": "Cambio de criterio",
+    "actividad": "Los estudiantes clasifican el mismo grupo de 12 seres vivos con dos criterios distintos, por ejemplo forma de reproducción y alimentación, y lo registran en una tabla. El maestro revisa al momento y pide justificar cada ubicación."
+   },
+   "L": {
+    "titulo": "Herbario de la chacra",
+    "actividad": "Los estudiantes elaboran un herbario de cinco plantas de la chacra o el barrio con su criterio de clasificación y lo presentan al curso. Ayudan a un compañero a clasificar sus muestras."
+   }
+  },
+  "verificacion": "Clasifica correctamente 10 de 12 seres vivos según 2 criterios distintos e indica el criterio usado."
+ },
+ {
+  "id": "cn-4-t3-f1",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Materia y energía",
+  "objetivo": "Cambios de estado de la materia: fusión, evaporación, solidificación y condensación.",
+  "fuente": "Cambios de estado de la materia: fusión, evaporación, solidificación y condensación.",
+  "proposito": "Nombrar y explicar los cambios de estado de la materia relacionándolos con el calor que se gana o se pierde.",
+  "estaciones": {
+   "N": {
+    "titulo": "Hielo que se derrite",
+    "actividad": "Los estudiantes observan con el maestro cómo un cubo de hielo se derrite en la mano y cómo una tapa fría se moja sobre una olla caliente. El maestro nombra cada cambio y el niño une la palabra con la flecha correcta en un esquema."
+   },
+   "P": {
+    "titulo": "Rueda de cambios",
+    "actividad": "Los estudiantes completan un esquema circular con los cuatro cambios de estado y ejemplos de la vida diaria (chocolate derretido, ropa que se seca, agua en el congelador, vidrio empañado). El maestro revisa cada ejemplo y pide corregir al instante."
+   },
+   "L": {
+    "titulo": "Explico el chuño",
+    "actividad": "Los estudiantes explican por escrito qué cambios de estado ocurren con el agua de la papa al elaborar chuño con la helada y el sol, y lo exponen con dibujos. Ayudan a un compañero a completar su esquema."
+   }
+  },
+  "verificacion": "Nombra los 4 cambios de estado y da un ejemplo cotidiano correcto de cada uno."
+ },
+ {
+  "id": "cn-5-t1-f0",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Madre Tierra",
+  "objetivo": "Etapas y procesos del ciclo integral del agua: evaporación, condensación, precipitación e infiltración.",
+  "fuente": "Etapas y procesos que forman el ciclo integral del agua.",
+  "proposito": "Explicar en orden las etapas del ciclo del agua y relacionarlas con fenómenos de su región.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ciclo en una bolsa",
+    "actividad": "Los estudiantes colocan con el maestro un poco de agua en una bolsa transparente cerrada, la pegan a la ventana al sol y observan cómo se forman gotas arriba. El maestro les ayuda a nombrar evaporación, condensación y precipitación señalando la bolsa."
+   },
+   "P": {
+    "titulo": "Ordeno el ciclo",
+    "actividad": "Los estudiantes ordenan tarjetas de las etapas del ciclo del agua en un esquema circular y escriben un ejemplo de su comunidad para cada una. El maestro revisa el orden al momento y corrige los ejemplos confusos."
+   },
+   "L": {
+    "titulo": "Ciclo en mi cuenca",
+    "actividad": "Los estudiantes dibujan el ciclo del agua en el paisaje de su municipio (nevado, río, lago, chacra) y explican qué etapa se afecta cuando se talan los árboles. Ayudan a un compañero a revisar el orden de su esquema."
+   }
+  },
+  "verificacion": "Ordena correctamente las 4 etapas del ciclo del agua y explica cada una con un ejemplo de su contexto."
+ },
+ {
+  "id": "cn-5-t1-f1",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Materia y energía",
+  "objetivo": "Sustancias puras y mezclas homogéneas y heterogéneas.",
+  "fuente": "Sustancias puras y mezclas homogéneas y heterogéneas.",
+  "proposito": "Diferenciar sustancias puras de mezclas y clasificar las mezclas en homogéneas y heterogéneas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mezclo y miro",
+    "actividad": "Los estudiantes mezclan con el maestro, en vasos, agua con azúcar, agua con arena y agua con aceite, y observan si se distinguen los componentes. El maestro les ayuda a decir «se ve una sola fase» o «se ven partes distintas»."
+   },
+   "P": {
+    "titulo": "Clasifico mezclas",
+    "actividad": "Los estudiantes clasifican 10 ejemplos de la cocina (té con azúcar, ensalada, agua con aceite, sal, sopa de fideo, granos de maíz y frejol) en sustancia pura, mezcla homogénea o heterogénea. El maestro revisa al momento y pide justificar."
+   },
+   "L": {
+    "titulo": "Separo componentes",
+    "actividad": "Los estudiantes proponen y prueban cómo separar una mezcla de arena, sal y agua usando colador, filtro de tela y evaporación al sol, y registran los pasos. Explican el procedimiento a un compañero."
+   }
+  },
+  "verificacion": "Clasifica correctamente 8 de 10 materiales en sustancia pura, mezcla homogénea o heterogénea y justifica 2."
+ },
+ {
+  "id": "cn-5-t2-f0",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Cuerpo y salud",
+  "objetivo": "Sistemas respiratorio y circulatorio: estructura, función y hábitos de cuidado.",
+  "fuente": "Sistema respiratorio, estructura, función, efectos del cigarrillo y contaminación del aire. / Sistema circulatorio: estructura, función y hábitos de cuidado.",
+  "proposito": "Describir los órganos y la función de los sistemas respiratorio y circulatorio y explicar cómo trabajan juntos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pulmón de botella",
+    "actividad": "Los estudiantes arman con el maestro un modelo de pulmón con una botella cortada, dos globos y una membrana de globo, y lo hacen funcionar. El maestro señala tráquea, bronquios y pulmones, y el niño los nombra mientras jala la membrana."
+   },
+   "P": {
+    "titulo": "Recorrido de la sangre",
+    "actividad": "Los estudiantes trazan con flechas rojas y azules en un esquema el camino de la sangre entre el corazón, los pulmones y el resto del cuerpo. El maestro revisa al momento y pide corregir las flechas mal ubicadas."
+   },
+   "L": {
+    "titulo": "Respiro y late",
+    "actividad": "Los estudiantes miden su frecuencia respiratoria y su pulso en reposo y después de correr, registran en una tabla y explican la relación entre ambos sistemas. Ayudan a un compañero a interpretar sus datos."
+   }
+  },
+  "verificacion": "Nombra 4 órganos de cada sistema, explica su función y relaciona respiración y circulación con un dato de pulso."
+ },
+ {
+  "id": "cn-5-t2-f1",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Cuerpo y salud",
+  "objetivo": "Clasificación de los alimentos: energéticos, reguladores, formadores y dieta equilibrada.",
+  "fuente": "Clasificación de los alimentos: energéticos, reguladores, formadores y dieta equilibrada.",
+  "proposito": "Clasificar los alimentos según su función y organizar una dieta equilibrada con productos de su región.",
+  "estaciones": {
+   "N": {
+    "titulo": "Tres canastas",
+    "actividad": "Los estudiantes separan con el maestro alimentos reales o en figuras (papa, arroz, quinua, huevo, queso, charque, zanahoria, mandarina) en tres canastas: energéticos, formadores y reguladores. El maestro explica qué hace cada grupo en el cuerpo y el niño lo repite."
+   },
+   "P": {
+    "titulo": "Mi plato equilibrado",
+    "actividad": "Los estudiantes arman el plato de un almuerzo con los tres grupos en la proporción adecuada y lo comparan con la merienda que trajeron. El maestro revisa cada plato y corrige los errores al momento."
+   },
+   "L": {
+    "titulo": "Menú de la semana",
+    "actividad": "Los estudiantes diseñan un menú equilibrado de tres días con productos de la feria y su costo aproximado, y lo presentan. Ayudan a un compañero a completar los grupos que le faltan."
+   }
+  },
+  "verificacion": "Clasifica correctamente 10 de 12 alimentos en energéticos, formadores o reguladores y arma un plato con los 3 grupos."
+ },
+ {
+  "id": "cn-5-t3-f0",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Seres vivos",
+  "objetivo": "La fotosíntesis: su proceso e importancia para la vida.",
+  "fuente": "La fotosíntesis: su proceso e importancia.",
+  "proposito": "Explicar que en la fotosíntesis la planta usa luz, agua y dióxido de carbono para producir su alimento y liberar oxígeno.",
+  "estaciones": {
+   "N": {
+    "titulo": "Hoja tapada",
+    "actividad": "Los estudiantes tapan con el maestro parte de una hoja de una planta del aula con papel negro y, a los pocos días, comparan su color. El maestro les ayuda a dibujar con flechas lo que entra (luz, agua, aire) y lo que sale (alimento, oxígeno)."
+   },
+   "P": {
+    "titulo": "Esquema de flechas",
+    "actividad": "Los estudiantes completan un esquema de la fotosíntesis ubicando luz solar, agua, dióxido de carbono, glucosa y oxígeno en las flechas de entrada y de salida. El maestro revisa al momento y pide explicar cada flecha."
+   },
+   "L": {
+    "titulo": "Burbujas de oxígeno",
+    "actividad": "Los estudiantes observan una rama de planta acuática en un frasco con agua, al sol y a la sombra, cuentan las burbujas y explican el resultado. Ayudan a un compañero a completar su esquema."
+   }
+  },
+  "verificacion": "Completa el esquema de la fotosíntesis con 5 elementos correctos y explica su importancia para los seres vivos."
+ },
+ {
+  "id": "cn-5-t3-f1",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Tierra y sistema solar",
+  "objetivo": "El agua en el planeta Tierra: distribución del agua dulce y del agua salada.",
+  "fuente": "El agua en el planeta tierra: distribución del agua dulce y salada, fenómenos.",
+  "proposito": "Demostrar que el agua dulce disponible es escasa en comparación con el agua salada del planeta.",
+  "estaciones": {
+   "N": {
+    "titulo": "Litro y tapita",
+    "actividad": "Los estudiantes comparan con el maestro un litro de agua teñida de azul (agua salada) con una tapita de agua (agua dulce), y de la tapita sacan sólo unas gotas, que representan la que podemos usar. El maestro explica que casi toda el agua dulce está congelada o bajo tierra."
+   },
+   "P": {
+    "titulo": "Gráfico del agua",
+    "actividad": "Los estudiantes elaboran un gráfico circular sencillo con los datos 97 % agua salada y 3 % agua dulce, y ubican en él lagos, ríos, glaciares y aguas subterráneas. El maestro revisa los porcentajes y las etiquetas al momento."
+   },
+   "L": {
+    "titulo": "Uso responsable",
+    "actividad": "Los estudiantes calculan el agua que gasta su familia en un día usando un balde de medida y proponen tres formas de ahorrarla. Exponen sus datos y ayudan a un compañero a hacer sus cálculos."
+   }
+  },
+  "verificacion": "Indica la proporción aproximada de agua dulce y salada y nombra 3 lugares donde se encuentra el agua dulce."
+ },
+ {
+  "id": "cn-6-t1-f0",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Seres vivos",
+  "objetivo": "Niveles de organización biológica: célula, tejido, órgano y sistema.",
+  "fuente": "Niveles de organización biológica: célula, tejido, órgano y sistema.",
+  "proposito": "Ordenar los niveles de organización biológica desde la célula hasta el sistema y dar ejemplos de cada uno.",
+  "estaciones": {
+   "N": {
+    "titulo": "Telita de cebolla",
+    "actividad": "Los estudiantes observan con el maestro una telita de cebolla con lupa o microscopio y ven las pequeñas celdas que son células. El maestro les ayuda a ordenar tarjetas de célula, tejido, órgano y sistema, cada una con un ejemplo dibujado."
+   },
+   "P": {
+    "titulo": "Vasos que encajan",
+    "actividad": "Los estudiantes ordenan vasos que encajan uno dentro de otro, rotulados con cada nivel, y escriben un ejemplo del cuerpo humano y uno de una planta. El maestro revisa al momento y corrige el orden o el ejemplo."
+   },
+   "L": {
+    "titulo": "Mapa conceptual",
+    "actividad": "Los estudiantes elaboran un mapa conceptual del sistema digestivo desde la célula hasta el sistema y lo explican al curso. Ayudan a un compañero a ordenar sus ejemplos."
+   }
+  },
+  "verificacion": "Ordena correctamente los 4 niveles de organización y da un ejemplo válido de cada uno."
+ },
+ {
+  "id": "cn-6-t1-f1",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Cuerpo y salud",
+  "objetivo": "Nutrientes para la salud integral: proteínas, carbohidratos, grasas, vitaminas y minerales.",
+  "fuente": "Nutrición para la salud integral según contextos culturales: Proteínas, carbohidratos, grasas, vitaminas y minerales.",
+  "proposito": "Identificar los nutrientes de los alimentos de su contexto y explicar la función de cada uno en el cuerpo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Prueba del papel",
+    "actividad": "Los estudiantes frotan con el maestro maní, papa cocida y pan sobre papel madera para ver la mancha de grasa, y ponen una gota de tintura de yodo sobre la papa para ver el almidón. El maestro les ayuda a nombrar el nutriente que encontraron."
+   },
+   "P": {
+    "titulo": "Etiquetas nutricionales",
+    "actividad": "Los estudiantes leen etiquetas de productos (leche, galleta, avena) y completan una tabla con el nutriente principal y su función. El maestro revisa cada fila al momento y corrige."
+   },
+   "L": {
+    "titulo": "Plato de mi región",
+    "actividad": "Los estudiantes analizan un plato típico de su región (sajta, majadito, fricasé), identifican sus nutrientes y lo que le falta para ser equilibrado. Lo exponen y ayudan a un compañero con su análisis."
+   }
+  },
+  "verificacion": "Identifica el nutriente principal en 8 de 10 alimentos y explica la función de los 5 nutrientes."
+ },
+ {
+  "id": "cn-6-t2-f0",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Materia y energía",
+  "objetivo": "Elementos de la materia y su organización en la tabla periódica.",
+  "fuente": "Elementos de la materia: tabla periódica.",
+  "proposito": "Reconocer que la materia está formada por elementos químicos y ubicar elementos comunes con su símbolo en la tabla periódica.",
+  "estaciones": {
+   "N": {
+    "titulo": "Elementos de casa",
+    "actividad": "Los estudiantes relacionan con el maestro objetos reales con su elemento principal (papel aluminio, clavo de hierro, alambre de cobre, carbón) y escriben su símbolo en una tarjeta. El maestro señala dónde está cada uno en una tabla periódica grande."
+   },
+   "P": {
+    "titulo": "Bingo de símbolos",
+    "actividad": "Los estudiantes juegan bingo con nombres y símbolos de 15 elementos (H, O, C, N, Fe, Cu, Na, Sn, Ag, Au, entre otros) y marcan los que escuchan. El maestro revisa los cartones al final de cada ronda y corrige."
+   },
+   "L": {
+    "titulo": "Minerales de Bolivia",
+    "actividad": "Los estudiantes investigan tres elementos que se extraen en Bolivia (estaño, plata, litio), los ubican en la tabla y elaboran una ficha con su uso. Ayudan a un compañero a encontrar símbolos en la tabla."
+   }
+  },
+  "verificacion": "Escribe correctamente el símbolo de 12 de 15 elementos comunes y los ubica en la tabla periódica."
+ },
+ {
+  "id": "cn-6-t2-f1",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Madre Tierra",
+  "objetivo": "Amenaza, vulnerabilidad, riesgo y desastre: mapa de amenazas y plan de emergencia.",
+  "fuente": "Los desastres no son naturales: amenaza, vulnerabilidad, riesgo y desastres (mapa de amenazas y plan de emergencia).",
+  "proposito": "Diferenciar amenaza, vulnerabilidad y riesgo, y aplicarlos al elaborar un mapa de amenazas de su escuela o barrio.",
+  "estaciones": {
+   "N": {
+    "titulo": "Casa junto al río",
+    "actividad": "Los estudiantes observan con el maestro dibujos de una casa a la orilla del río y otra en un lugar alto, y responden qué puede pasar con una lluvia fuerte. El maestro les ayuda a separar la amenaza (la riada) de la vulnerabilidad (la casa en la orilla)."
+   },
+   "P": {
+    "titulo": "Caso por caso",
+    "actividad": "Los estudiantes analizan cinco casos de Bolivia (granizada, incendio forestal, mazamorra, sequía, sismo) e identifican en una tabla la amenaza, la vulnerabilidad y una acción para reducir el riesgo. El maestro revisa cada fila al momento."
+   },
+   "L": {
+    "titulo": "Mapa de amenazas",
+    "actividad": "Los estudiantes elaboran en grupo el mapa de amenazas de la escuela con sus rutas de evacuación y lo presentan a la dirección. Ayudan a un compañero a explicar los conceptos con un ejemplo."
+   }
+  },
+  "verificacion": "Define con sus palabras amenaza, vulnerabilidad y riesgo y los identifica correctamente en 4 de 5 casos."
+ },
+ {
+  "id": "cn-6-t3-f0",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Seres vivos",
+  "objetivo": "Cadena trófica: productores, consumidores y descomponedores en la transferencia de energía entre seres vivos.",
+  "fuente": "Cadena trófica en la transferencia de sistemas de vida entre seres vivos.",
+  "proposito": "Construir cadenas tróficas de su contexto identificando productores, consumidores y descomponedores.",
+  "estaciones": {
+   "N": {
+    "titulo": "Quién come a quién",
+    "actividad": "Los estudiantes ordenan con el maestro tarjetas de pasto, cuy, zorro y hongos en una fila con flechas y dicen quién come a quién. El maestro explica que la flecha muestra hacia dónde va la energía y el niño la dibuja."
+   },
+   "P": {
+    "titulo": "Rotulo eslabones",
+    "actividad": "Los estudiantes arman tres cadenas tróficas del altiplano, el valle y el oriente, y rotulan cada eslabón como productor, consumidor primario, consumidor secundario o descomponedor. El maestro revisa al momento y pide corregir el sentido de las flechas."
+   },
+   "L": {
+    "titulo": "Si falta uno",
+    "actividad": "Los estudiantes analizan qué pasaría en una cadena del lago Titicaca si desaparece un eslabón por la pesca excesiva o la contaminación, y lo presentan en un esquema. Ayudan a un compañero a rotular su cadena."
+   }
+  },
+  "verificacion": "Construye una cadena trófica de 4 eslabones de su contexto con flechas correctas y rotula cada nivel."
+ },
+ {
+  "id": "cn-6-t3-f1",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Tierra y sistema solar",
+  "objetivo": "Sistema solar: constitución y características de sus planetas.",
+  "fuente": "Sistema solar: constitución y características.",
+  "proposito": "Describir los componentes del sistema solar y ordenar los planetas según su distancia al Sol.",
+  "estaciones": {
+   "N": {
+    "titulo": "Planetas de bolitas",
+    "actividad": "Los estudiantes ordenan con el maestro frutas o bolitas de distinto tamaño que representan el Sol y los ocho planetas, y repiten sus nombres en orden. El maestro les ayuda a distinguir los planetas rocosos de los gaseosos."
+   },
+   "P": {
+    "titulo": "Fila del patio",
+    "actividad": "Los estudiantes se ubican en el patio con carteles de los planetas a distancias medidas en pasos según una tabla a escala. El maestro revisa el orden y las distancias y corrige en el momento."
+   },
+   "L": {
+    "titulo": "Ficha de planeta",
+    "actividad": "Los estudiantes elaboran la ficha de un planeta con su tamaño, tipo y distancia al Sol, y explican por qué la Tierra sí tiene vida. Ayudan a un compañero a ordenar los planetas."
+   }
+  },
+  "verificacion": "Ordena los 8 planetas por su distancia al Sol y clasifica correctamente los 4 rocosos y los 4 gaseosos."
+ }
+]
