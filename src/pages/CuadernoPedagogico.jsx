@@ -3804,6 +3804,15 @@ function CuadernoEditor({ userId }) {
     }
   }
   // «Pasar lo que anoté a mano»: ahora son tarjetas del tablero (components/PanelCuaderno.jsx).
+  // Desde una herramienta que todavía no tiene con qué trabajar (sin PDC, sin
+  // días de clase): al paso de «Preparar» que le falta, ya abierto.
+  function irAPreparar(paso) {
+    setZona("preparar");
+    setPasoAbierto(paso);
+    // Al paso mismo, no al principio: en el celular los pasos de arriba lo
+    // dejaban fuera de la pantalla.
+    setTimeout(() => document.getElementById(`paso-cuaderno-${paso}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
   function alCargarAMano(tipo) {
     if (tipo === "asistencia" || tipo === "notas") {
       setListaDesde({ vista: tipo === "notas" ? "evaluar" : "asistencia" });
@@ -4032,8 +4041,12 @@ function CuadernoEditor({ userId }) {
       {esEjemplo && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/10 p-3 text-sm text-slate-700">
           <p className="min-w-0 flex-1">
-            <strong>Estás probando con un curso de ejemplo</strong> (nombres inventados). Pasa lista,
-            evalúa y descarga para ver cómo queda: no se guarda en tu cuenta ni cobra créditos.
+            <strong>Estás probando con un curso de ejemplo</strong>
+            <span className="hidden sm:inline">
+              {" "}(nombres inventados). Pasa lista, evalúa y descarga para ver cómo queda: no se guarda
+              en tu cuenta ni cobra créditos.
+            </span>
+            <span className="block text-xs text-slate-500 sm:hidden">No se guarda ni cobra créditos.</span>
           </p>
           <button
             type="button"
@@ -5292,8 +5305,7 @@ function CuadernoEditor({ userId }) {
                 type="button"
                 onClick={() => {
                   setCierreAbierto(false);
-                  setZona("preparar");
-                  irAlPaso(3);
+                  irAPreparar(3);
                 }}
                 className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
               >
@@ -5383,6 +5395,10 @@ function CuadernoEditor({ userId }) {
       ) : null}
       {logrosAbierto && selectedGroups.length ? (
         <EvaluacionLogros
+          onPreparar={(paso) => {
+            setLogrosAbierto(false);
+            irAPreparar(paso);
+          }}
           abierto
           onCerrar={() => setLogrosAbierto(false)}
           cursos={selectedGroups}
@@ -5470,6 +5486,10 @@ function CuadernoEditor({ userId }) {
       ) : null}
       {papelAbierto ? (
         <RegistroEnPapel
+          onPreparar={(paso) => {
+            setPapelAbierto(false);
+            irAPreparar(paso);
+          }}
           abierto
           vistaInicial={papelAbierto}
           onCerrar={() => setPapelAbierto(false)}
@@ -5485,6 +5505,10 @@ function CuadernoEditor({ userId }) {
       ) : null}
       {listaAbierta ? (
         <PasarLista
+          onPreparar={(paso) => {
+            setListaAbierta(false);
+            irAPreparar(paso);
+          }}
           abierto={listaAbierta}
           onCerrar={() => {
             setListaAbierta(false);
