@@ -708,7 +708,7 @@ function PorColumna({
 }
 
 /**
- * La autoevaluación del trimestre: 5 puntos, de Ser y Decidir, que pone el
+ * La autoevaluación del trimestre: 5 puntos (convivencia y participación), que pone el
  * propio estudiante (RM 0001/2026, Art. 29). Antes sólo se podía escribir en
  * una casilla de la planilla; aquí, un toque por estudiante, y la tabla para
  * pasar la ficha de «Materiales» a los 5 puntos. Va a la misma casilla que la

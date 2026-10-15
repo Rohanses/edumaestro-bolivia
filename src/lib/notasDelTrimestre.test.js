@@ -117,10 +117,10 @@ describe('las notas del trimestre en el cuaderno', () => {
 })
 
 describe('la autoevaluación trimestral', () => {
-  it('en Educación Física habla de la cancha, con 3 de Ser y 3 de Decidir', () => {
+  it('en Educación Física habla de la cancha, con 3 de convivencia y 3 de participación', () => {
     const f = indicadoresAutoevaluacion('Educación Física y Deportes')
-    expect(f.filter((x) => x.dimension === 'Ser')).toHaveLength(3)
-    expect(f.filter((x) => x.dimension === 'Decidir')).toHaveLength(3)
+    expect(f.filter((x) => x.dimension === 'Convivencia')).toHaveLength(3)
+    expect(f.filter((x) => x.dimension === 'Participación')).toHaveLength(3)
     expect(f.map((x) => x.texto).join(' ')).toMatch(/reglas/)
     expect(indicadoresAutoevaluacion('Matemática')[0].texto).toMatch(/respeto/)
   })
