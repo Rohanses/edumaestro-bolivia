@@ -2,6 +2,7 @@ import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
 import { cargaHorariaSemanal } from './cargaHoraria.js'
 import { lineaDelCuaderno } from './cuadernoActividades.js'
 import { lineaDeFortalecimiento } from './rutaRefuerzo.js'
+import { criterioCapacidadVigente, lineaDeCapacidad } from './capacidades.js'
 
 /**
  * Aplana un área del editor ({ area, objetivo, semanas:[{contenido, secuencia, periodos}] })
@@ -88,12 +89,20 @@ export function semanaAFormato(s) {
     s.fortalecimiento && s.fortalecimiento.contenidoId === s.contenido?.id
       ? lineaDeFortalecimiento(s.fortalecimiento)
       : ''
+  // Y las capacidades del Art. 51 que el maestro eligió para esta semana
+  // (lib/capacidades.js): se guarda el texto ya adaptado al tema.
+  const capacidades =
+    s.capacidades && s.capacidades.contenidoId === s.contenido?.id
+      ? (s.capacidades.items ?? []).map(lineaDeCapacidad)
+      : []
   const momentos = momentosDeSecuencia(sec)
     .map((m) => {
       if (m.momento !== 'Práctica') return m.texto
       let texto = m.texto
       if (cuaderno && !texto.includes(cuaderno)) texto = `${texto}\n${cuaderno}`
-      if (fortalecimiento && !texto.includes(fortalecimiento)) texto = `${texto}\n${fortalecimiento}`
+      if (fortalecimiento && !texto.includes(fortalecimiento))
+        texto = `${texto}\n${fortalecimiento}`
+      for (const linea of capacidades) if (!texto.includes(linea)) texto = `${texto}\n${linea}`
       return texto
     })
     .join('\n\n')
@@ -112,7 +121,7 @@ export function semanaAFormato(s) {
  * Un área de 2 h/semana no da para tantos criterios como una de 5, y un solo
  * criterio por dimensión no alcanza para calificar un trimestre: la RM 0001/2026
  * reparte 45 puntos en Saber y 40 en Hacer, y esos puntos salen de los criterios
- * que el PDC declara. DECIDIR no lleva criterio en el PDC (Art. 31.4): se valora
+ * que el PDC declara. DECIDIR no lleva criterio en el PDC (Art. 29 II): se valora
  * en la autoevaluación.
  */
 export const cupoCriterios = (periodosSemana) =>
@@ -140,6 +149,15 @@ export function criteriosDeArea(areaObj, periodosSemana) {
   const elegidos = { SER: [], SABER: [], HACER: [] }
   const vistos = { SER: new Set(), SABER: new Set(), HACER: new Set() }
 
+  // El criterio de una capacidad (lib/capacidades.js) entra PRIMERO y ocupa un
+  // lugar del cupo: desplaza al último de su dimensión en vez de sumarse, porque
+  // cuántos criterios lleva el PDC lo fija la carga horaria, no el maestro.
+  const cc = criterioCapacidadVigente(areaObj)
+  if (cc) {
+    elegidos[cc.dimension].push(cc.texto)
+    vistos[cc.dimension].add(clave(cc.texto))
+  }
+
   for (const semana of areaObj?.semanas ?? []) {
     for (const c of semana?.secuencia?.criterios ?? []) {
       const dim = c?.dimension
@@ -158,7 +176,7 @@ export function criteriosDeArea(areaObj, periodosSemana) {
  * Los criterios de la PLANIFICACION MODULAR de CEA: las CUATRO dimensiones.
  *
  * Va aparte de `criteriosDeArea` a proposito. En Educacion Regular DECIDIR no
- * lleva criterio —el Art. 31.4 de la RM 0001/2026 lo manda a la autoevaluacion,
+ * lleva criterio —el Art. 29 II de la RM 0001/2026 lo manda a la autoevaluacion,
  * y hay un test que lo fija—, pero el Reglamento de Evaluacion EPJA
  * (RM 0183/2024, art. 13) le da 10 puntos propios en la formacion tecnica. Meter
  * DECIDIR en la funcion comun habria cambiado el PDC de todos los niveles para

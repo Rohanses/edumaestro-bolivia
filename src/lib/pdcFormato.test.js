@@ -189,7 +189,7 @@ describe('criteriosDeArea', () => {
       { dimension: 'SABER', texto: 'Explica el proceso.' },
     ]
     const c = criteriosDeArea({ semanas }, 5)
-    // DECIDIR se valora en la autoevaluación (Art. 31.4), no como criterio.
+    // DECIDIR se valora en la autoevaluación (Art. 29 II), no como criterio.
     expect(JSON.stringify(c)).not.toContain('compromiso comunitario')
     expect(c.saber[0]).toBe('Explica el proceso.')
   })
