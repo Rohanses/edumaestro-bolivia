@@ -9,8 +9,7 @@ import {
 import { cargaHorariaSemanal, periodosDeLaSemana } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { temaDelCuaderno } from '../lib/cuadernoActividades.js'
-import { fortalecimientoDelTema } from '../lib/rutaRefuerzo.js'
-import { capacidadesDeLaSemana, criterioCapacidadVigente } from '../lib/capacidades.js'
+import { contenidosAFortalecer, fortalecimientoVigente } from '../lib/rutaRefuerzo.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { invalidarSecuenciasContenido } from '../hooks/useCatalogoSEP.js'
 import {
@@ -709,34 +708,16 @@ export default function EditorPDCTabla({
                             titulo: semana.contenido.titulo,
                           })
                         : null
-                      // La Estrategia de Fortalecimiento 2026: una actividad por
-                      // estaciones del dominio del tema (lib/rutaRefuerzo.js).
-                      const fortalecimiento = semana?.contenido
-                        ? fortalecimientoDelTema({
+                      // Los aprendizajes fundamentales que se pueden fortalecer
+                      // esta semana (Anexo 1 de la Estrategia 2026).
+                      const aFortalecer = semana?.contenido
+                        ? contenidosAFortalecer({
                             nivel: datos.nivel,
                             area: areaActual.area,
                             grado: datos.grado,
                             titulo: semana.contenido.titulo,
                           })
                         : null
-                      // Las 7 capacidades del Art. 51, con la actividad ya adaptada
-                      // al tema de ESTA semana (lib/capacidades.js).
-                      const capacidades = semana?.contenido
-                        ? capacidadesDeLaSemana({
-                            nivel: datos.nivel,
-                            area: areaActual.area,
-                            titulo: semana.contenido.titulo,
-                            semana: n,
-                          })
-                        : null
-                      // Una semana vacía tiene contenido y capacidades indefinidos, y
-                      // `undefined === undefined` daba por elegidas capacidades que no
-                      // existen: el editor se caía al armar un plan con menos de 4 temas.
-                      const capsSemana =
-                        semana?.capacidades && semana.capacidades.contenidoId === semana.contenido?.id
-                          ? (semana.capacidades.items ?? []).map((i) => i.id)
-                          : []
-                      const criterioCap = criterioCapacidadVigente(areaActual)
                       return (
                         <SemanaCard
                           key={`${areaActiva}-${n}`}
@@ -761,58 +742,11 @@ export default function EditorPDCTabla({
                                   : null,
                             })
                           }
-                          fortalecimiento={fortalecimiento}
-                          incluirFortalecimiento={
-                            !!semana?.fortalecimiento &&
-                            semana.fortalecimiento.contenidoId === semana?.contenido?.id
+                          aFortalecer={aFortalecer}
+                          fortalecimiento={fortalecimientoVigente(semana)}
+                          onCambiarFortalecimiento={(f) =>
+                            actualizarSemana(n, { fortalecimiento: f })
                           }
-                          onIncluirFortalecimiento={(si) =>
-                            actualizarSemana(n, {
-                              fortalecimiento:
-                                si && fortalecimiento
-                                  ? { contenidoId: semana.contenido.id, ...fortalecimiento }
-                                  : null,
-                            })
-                          }
-                          capacidades={capacidades}
-                          capacidadesElegidas={capsSemana}
-                          onCambiarCapacidades={(ids) =>
-                            actualizarSemana(n, {
-                              capacidades: ids.length
-                                ? {
-                                    contenidoId: semana.contenido.id,
-                                    items: capacidades
-                                      .filter((c) => ids.includes(c.id))
-                                      .map(({ id, nombre, respaldo, actividad }) => ({
-                                        id,
-                                        nombre,
-                                        respaldo,
-                                        actividad,
-                                      })),
-                                  }
-                                : null,
-                            })
-                          }
-                          criterioCapacidad={
-                            criterioCap?.semana === n ? criterioCap.capacidad : null
-                          }
-                          criterioEnOtraSemana={
-                            criterioCap && criterioCap.semana !== n ? criterioCap.semana : null
-                          }
-                          // Uno solo por área: elegir otro reemplaza al anterior.
-                          onUsarComoCriterio={(id) => {
-                            const c = id && capacidades?.find((x) => x.id === id)
-                            actualizarArea({
-                              criterioCapacidad: c
-                                ? {
-                                    semana: n,
-                                    contenidoId: semana.contenido.id,
-                                    capacidad: c.id,
-                                    ...c.criterio,
-                                  }
-                                : null,
-                            })
-                          }}
                           expandido={semanaExpandida === n}
                           onToggle={() => setSemanaExpandida(semanaExpandida === n ? 0 : n)}
                           onElegirContenido={() => setSemanaContenidoAbierta(n)}

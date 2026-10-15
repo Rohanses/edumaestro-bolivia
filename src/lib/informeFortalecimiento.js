@@ -2,7 +2,6 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { conteo, indicadoresDe, marcaDe, nivelesDe, verificacion } from './rutaRefuerzo.js'
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
-import { capacidadDeInd } from './capacidades.js'
 
 /**
  * El informe del trimestre de la Ruta de refuerzo, por curso (pedido del
@@ -19,7 +18,6 @@ const CORTO = { N: 'NL', P: 'EP', L: 'L' }
 
 /**
  * Los datos del informe, sin PDF (para probarlos).
- * @param trabajadas `{ [capId]: semanas }` de `capacidadesTrabajadas`, sólo en capacidades
  * @param familias lo de `familiasDelCurso`, o null si no se pudo leer
  */
 export function datosDelInforme({
@@ -28,7 +26,6 @@ export function datosDelInforme({
   periodoId,
   areaClave,
   claveDe,
-  trabajadas = {},
   familias = null,
 }) {
   const base = { refuerzo, curso, periodoId, claveDe }
@@ -38,12 +35,11 @@ export function datosDelInforme({
       const inicio = conteo({ ...base, momento: 'd', indId: ind.id })
       const cierre = conteo({ ...base, momento: 'c', indId: ind.id })
       const v = verificacion({ ...base, indId: ind.id })
-      const semanas = areaClave === 'cap' ? (trabajadas[capacidadDeInd(ind.id)] ?? 0) : 0
-      return { indicador: ind, semanas, inicio, cierre, subieron: v.subieron, siguen: v.siguen }
+      return { indicador: ind, inicio, cierre, subieron: v.subieron, siguen: v.siguen }
     })
-    // Sólo lo que se trabajó: un indicador sin marcas ni semanas en el PDC
-    // llenaría el informe de filas vacías.
-    .filter((f) => f.semanas || f.inicio.sin < total || f.cierre.sin < total)
+    // Sólo lo que se trabajó: un indicador sin marcas llenaría el informe de
+    // filas vacías.
+    .filter((f) => f.inicio.sin < total || f.cierre.sin < total)
 
   let familia = null
   if (familias) {
@@ -114,25 +110,23 @@ export function crearInformeFortalecimientoPdf({
       headStyles: { fillColor: [30, 64, 120], textColor: 255, fontStyle: 'bold' },
       head: [
         [
-          areaClave === 'cap' ? 'Capacidad' : 'Indicador',
-          ...(areaClave === 'cap' ? ['Semanas en el PDC'] : []),
+          'Aprendizaje fundamental (Anexo 1) e indicador (Anexo 2)',
           'Al inicio',
           'Al cierre',
           'Subieron',
         ],
       ],
       body: filas.map((f) => [
-        areaClave === 'cap' ? `${f.indicador.dominio}\n${f.indicador.texto}` : f.indicador.texto,
-        ...(areaClave === 'cap' ? [f.semanas || '—'] : []),
+        `${f.indicador.fundamental || f.indicador.dominio}\nIndicador: ${f.indicador.texto}`,
         cuenta(f.inicio, niveles),
         f.cierre.sin === total ? 'Sin cierre' : cuenta(f.cierre, niveles),
         f.subieron,
       ]),
-      columnStyles: { 1: { halign: 'center' }, 4: { halign: 'center' } },
+      columnStyles: { 3: { halign: 'center' } },
     })
     y = doc.lastAutoTable.finalY + 6
 
-    // Estudiante por estudiante: «inicio / cierre» en cada capacidad o indicador.
+    // Estudiante por estudiante: «inicio / cierre» en cada indicador.
     const marca = (s, momento, indId) =>
       CORTO[
         marcaDe(resto.refuerzo, {

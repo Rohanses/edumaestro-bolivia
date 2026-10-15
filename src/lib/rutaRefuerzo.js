@@ -1,5 +1,4 @@
 import { AREAS_REFUERZO, ORIENTACION, SECUENCIAS } from './rutaRefuerzoDatos.js'
-import { casaDeCapacidad } from './capacidades.js'
 
 /**
  * La Ruta de refuerzo del cuaderno (pedido del usuario, 14-10-2026): la
@@ -51,17 +50,16 @@ export const gradoNumero = (grado) => String(grado ?? '').match(/\d{1,2}/)?.[0] 
 /**
  * Las áreas de la estrategia que sirven a este curso, la del cuaderno primero.
  * Primaria: Matemática y Comunicación y Lenguajes (el maestro de Primaria lleva
- * las dos) y las capacidades del Art. 51. Inicial: desarrollo infantil, 1.er y
- * 2.° año. Secundaria: sólo las capacidades, porque no tiene Anexo 2.
+ * las dos). Inicial: desarrollo infantil, 1.er y 2.° año. Secundaria: nada,
+ * porque el Ministerio no publicó aprendizajes fundamentales para ese nivel.
  */
 export function areasDelCurso(curso, areaDelCuaderno = '') {
   const nivel = sinTildes(curso?.level)
   const g = gradoNumero(curso?.grade)
   if (nivel.includes('inicial')) return AREAS_REFUERZO.ini.grados[g] ? ['ini'] : []
-  if (nivel.includes('secundaria')) return AREAS_REFUERZO.cap.grados[g] ? ['cap'] : []
   if (!nivel.includes('primaria') || !AREAS_REFUERZO.mat.grados[g]) return []
   const area = sinTildes(areaDelCuaderno)
-  return /comunicacion|lenguaje/.test(area) ? ['cyl', 'mat', 'cap'] : ['mat', 'cyl', 'cap']
+  return /comunicacion|lenguaje/.test(area) ? ['cyl', 'mat'] : ['mat', 'cyl']
 }
 
 /** Los dominios (o habilidades, o dimensiones) de un área y grado, con sus indicadores. */
@@ -69,10 +67,19 @@ export function dominiosDe(areaClave, grado) {
   return AREAS_REFUERZO[areaClave]?.grados?.[gradoNumero(grado)] ?? []
 }
 
-/** Todos los indicadores, cada uno con el nombre de su dominio. */
+/**
+ * Todos los indicadores, cada uno con su dominio y los aprendizajes
+ * fundamentales (Anexo 1) que verifica: el indicador mide, el contenido es lo
+ * que se fortalece.
+ */
 export function indicadoresDe(areaClave, grado) {
   return dominiosDe(areaClave, grado).flatMap((d) =>
-    d.indicadores.map((i) => ({ ...i, dominio: d.nombre, dominioId: d.id })),
+    d.indicadores.map((i) => ({
+      ...i,
+      dominio: d.nombre,
+      dominioId: d.id,
+      fundamental: (d.fundamentales ?? []).join(' '),
+    })),
   )
 }
 
@@ -260,11 +267,7 @@ export function mensajeFamilia({ nombre, areaClave, indicador, nivel, maestro = 
   // Los indicadores del Anexo 2 vienen en tercera persona («Resuelve…»): van
   // citados, para no torcer la frase.
   const que = `«${String(indicador?.texto ?? '').replace(/\.$/, '')}»`
-  // En las capacidades, el «área» es la capacidad misma: «En lectura, Ana…».
-  const area =
-    areaClave === 'cap'
-      ? String(indicador?.dominio ?? '').toLowerCase()
-      : (AREAS_REFUERZO[areaClave]?.nombre ?? '')
+  const area = AREAS_REFUERZO[areaClave]?.nombre ?? ''
   const situacion =
     nivel === 'L'
       ? `ya logra esto: ${que}`
@@ -275,7 +278,7 @@ export function mensajeFamilia({ nombre, areaClave, indicador, nivel, maestro = 
     nivel === 'L'
       ? 'Para que siga creciendo, les propongo:'
       : 'Les pido 10 minutos en casa, unos días a la semana:'
-  const casa = EN_CASA[areaClave]?.[nivel] ?? casaDeCapacidad(indicador?.id, nivel)
+  const casa = EN_CASA[areaClave]?.[nivel] ?? ''
   const firma = maestro ? `\n\n${maestro}` : ''
   return `Buen día, familia de ${primerNombre}.\n\nEn ${area}, ${primerNombre} ${situacion}.\n\n${pedido}\n${casa}\n\nGracias por acompañar su aprendizaje.${firma}`
 }
@@ -298,27 +301,115 @@ const PISTAS = {
   },
 }
 
-/**
- * La actividad de fortalecimiento que el editor del PDC ofrece para un tema
- * (sólo Primaria, Matemática y Comunicación y Lenguajes): la primera sugerencia
- * del Anexo 3 del dominio que corresponde al tema. `null` si no hay.
- */
-export function fortalecimientoDelTema({ nivel, area, grado, titulo }) {
+// Palabras que están en casi todos los contenidos y no dicen de qué trata uno.
+const GENERICAS = new Set(['numero', 'natura', 'proble', 'resolu', 'median', 'distin', 'inform', 'textos'])
+
+/** La clave de la estrategia para un área del PDC, o null si no la tiene. */
+function claveDelArea({ nivel, area }) {
   if (nivel !== 'Primaria') return null
   const a = sinTildes(area)
-  const clave = a.includes('matematic') ? 'mat' : /comunicacion|lenguaje/.test(a) ? 'cyl' : null
-  if (!clave) return null
-  const dominios = dominiosDe(clave, grado)
-  if (!dominios.length) return null
-  const t = sinTildes(titulo)
-  const id = Object.entries(PISTAS[clave]).find(([, re]) => re.test(t))?.[0]
-  const dominio = dominios.find((d) => d.id === id) ?? null
-  if (!dominio) return null
-  return { dominio: dominio.nombre, actividad: dominio.actividades[0] }
+  return a.includes('matematic') ? 'mat' : /comunicacion|lenguaje/.test(a) ? 'cyl' : null
 }
 
-/** La línea que se suma a la Práctica cuando el maestro la incluye. */
+/**
+ * Los contenidos que el maestro puede fortalecer en una semana del PDC: los
+ * aprendizajes fundamentales del Anexo 1 de su grado y, para el rezago que se
+ * arrastra, los del grado anterior. Fortalecer es consolidar ESOS contenidos
+ * mínimos, no una habilidad suelta: por eso cada opción es un contenido.
+ *
+ * El primero que corresponde al tema de la semana va marcado como `sugerido`,
+ * pero no se elige solo: «fortalecer sin dejar de avanzar» no obliga a que el
+ * contenido a fortalecer sea el tema nuevo. `null` si el área no tiene Anexo 1
+ * (Secundaria y las demás áreas: ahí el maestro escribe el tema, Art. 50).
+ */
+export function contenidosAFortalecer({ nivel, area, grado, titulo = '' }) {
+  const clave = claveDelArea({ nivel, area })
+  if (!clave) return null
+  const g = Number(gradoNumero(grado))
+  if (!AREAS_REFUERZO[clave].grados[g]) return null
+  const t = sinTildes(titulo)
+  const pista = Object.entries(PISTAS[clave]).find(([, re]) => re.test(t))?.[0] ?? null
+  const raices = (x) =>
+    sinTildes(x)
+      .split(/[^a-z]+/)
+      .filter((w) => w.length > 4)
+      .map((w) => w.slice(0, 6))
+      .filter((r) => !GENERICAS.has(r))
+  // Cada palabra en común suma; cada palabra que el otro texto no menciona resta
+  // un poco, para que «La adición» no sugiera «…de fracciones homogéneas».
+  const parecido = (base, texto) => {
+    const p = new Set(raices(base))
+    const r = new Set(raices(texto))
+    const comunes = [...r].filter((x) => p.has(x)).length
+    return comunes ? comunes - 0.1 * (r.size - comunes) : 0
+  }
+  const masParecido = (base, lista) =>
+    lista.reduce((m, x) => (parecido(base, x) > (m ? parecido(base, m) : 0) ? x : m), null)
+  const opciones = []
+  for (const gr of [g, g - 1]) {
+    for (const d of dominiosDe(clave, gr)) {
+      d.fundamentales.forEach((texto, i) =>
+        opciones.push({
+          id: `${clave}-${gr}-${d.id}-f${i}`,
+          grado: gr,
+          dominio: d.nombre,
+          texto,
+          // La sugerencia del Anexo 3 de ese dominio y grado que trata ese
+          // contenido. Si ninguna lo nombra, ninguna: la de otro contenido del
+          // mismo dominio (multiplicar para quien no suma) confunde más que ayuda.
+          actividad: masParecido(texto, d.actividades) ?? '',
+          sugerido: false,
+        }),
+      )
+    }
+  }
+  // El sugerido: del dominio del tema, el contenido que más se le parece
+  // («La adición…» → «…adición y sustracción…», aunque sea del grado anterior);
+  // si ninguno comparte palabras, el primero del dominio en este grado.
+  const delDominio = opciones.filter((o) => o.id.split('-')[2] === pista)
+  const mejor = masParecido(
+    titulo,
+    delDominio.map((o) => o.texto),
+  )
+  const sugerido =
+    delDominio.find((o) => o.texto === mejor) ?? delDominio.find((o) => o.grado === g)
+  if (sugerido) sugerido.sugerido = true
+  return { area: AREAS_REFUERZO[clave].nombre, grado: g, opciones }
+}
+
+const ESTACIONES_TEXTO =
+  'por estaciones: apoyo intensivo para quienes no lo lograron, consolidación para quienes están en proceso y profundización para quienes ya lo lograron'
+
+const minuscula = (s) => {
+  const t = String(s ?? '').trim().replace(/\.$/, '')
+  return t.charAt(0).toLowerCase() + t.slice(1)
+}
+
+/**
+ * La línea que se suma a la Práctica. Tres formas:
+ * - un aprendizaje fundamental del Anexo 1 (`texto` + `grado`);
+ * - un tema que el maestro escribió porque su área no tiene Anexo 1 (`libre`);
+ * - la de los PDC guardados antes del 15-10-2026 (sólo `dominio` y `actividad`).
+ */
 export function lineaDeFortalecimiento(f) {
-  const act = String(f?.actividad ?? '').replace(/\.$/, '')
-  return `Fortalecimiento de aprendizajes por estaciones (${f?.dominio}): ${act.charAt(0).toLowerCase()}${act.slice(1)}, con apoyo intensivo para quienes aún no lo logran y profundización para quienes ya lo lograron.`
+  if (!f) return ''
+  if (f.libre) {
+    return `Fortalecimiento de los aprendizajes (RM 0001/2026, Art. 50): reforzamiento de «${String(f.libre).trim().replace(/\.$/, '')}» a partir de la evaluación, ${ESTACIONES_TEXTO}.`
+  }
+  if (f.texto) {
+    const act = f.actividad ? ` Actividad: ${minuscula(f.actividad)}.` : ''
+    return `Fortalecimiento (aprendizaje fundamental de ${f.grado}.°, ${f.dominio}): ${String(f.texto).trim().replace(/\.$/, '')}, ${ESTACIONES_TEXTO}.${act}`
+  }
+  return `Fortalecimiento de aprendizajes por estaciones (${f.dominio}): ${minuscula(f.actividad)}, con apoyo intensivo para quienes aún no lo logran y profundización para quienes ya lo lograron.`
+}
+
+/**
+ * Si la línea de una semana sigue valiendo. Las nuevas no dependen del tema; las
+ * antiguas sí (se ataban al tema por `contenidoId`).
+ */
+export const fortalecimientoVigente = (semana) => {
+  const f = semana?.fortalecimiento
+  if (!f) return null
+  if (f.libre || f.texto) return f
+  return f.contenidoId && f.contenidoId === semana?.contenido?.id ? f : null
 }
