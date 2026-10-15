@@ -440,7 +440,7 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
  *
  * POR QUÉ. La RM 0001/2026 (Art. 6) pide que el cuaderno pedagógico contenga
  * «autoevaluaciones de los estudiantes», y el registro sólo traía la columna
- * de los 5 puntos. Aquí van las seis frases de Ser y Decidir con casillas para
+ * de los 5 puntos. Aquí van las seis frases de convivencia y participación con casillas para
  * marcar lo que cada estudiante respondió en su ficha, la suma y la nota: la
  * misma cuenta de la ficha (2 por «Siempre», 1 por «A veces», de 0 a 12 → 5).
  * Si la autoevaluación ya se cargó en la app, la nota sale impresa.
@@ -454,7 +454,7 @@ function paginaAutoevaluacion(doc, { curso, periodo, config, notaDe = () => null
     `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · Gestión ${config.gestion || ''}`,
   )
   const frases = indicadoresAutoevaluacion(config.area)
-  const codigos = frases.map((f, i) => `${f.dimension === 'Ser' ? 'S' : 'D'}${(i % 3) + 1}`)
+  const codigos = frases.map((f, i) => `${f.dimension === 'Convivencia' ? 'C' : 'P'}${(i % 3) + 1}`)
   const n = curso.students.length || 1
   const leyenda = 24
   const altoFila = Math.max(3.6, Math.min(6, (alto - y0 - 8 - 12 - leyenda) / n))
@@ -497,7 +497,7 @@ function paginaAutoevaluacion(doc, { curso, periodo, config, notaDe = () => null
     .map((t) => `${t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`} = ${t.nota}`)
     .join(' · ')
   doc.text(
-    `Suma: 2 por cada S y 1 por cada A (de 0 a ${PUNTOS_FICHA}). Nota sobre 5: ${cuenta}. Orientada a Ser y Decidir; se toma una vez por trimestre, junto a la evaluación de logros (Reglamento de Evaluación, Art. 29).`,
+    `Suma: 2 por cada S y 1 por cada A (de 0 a ${PUNTOS_FICHA}). Nota sobre 5: ${cuenta}. Convivencia (C) y participación (P); se toma una vez por trimestre, junto a la evaluación de logros (Reglamento de Evaluación, Art. 29).`,
     M,
     y,
     { maxWidth: ancho - 2 * M },

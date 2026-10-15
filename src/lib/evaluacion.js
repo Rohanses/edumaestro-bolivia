@@ -29,16 +29,22 @@ export const PONDERACION_2026 = [
 export const PUNTOS_TOTALES = PONDERACION_2026.reduce((a, d) => a + d.puntos, 0)
 export const puntosDe = (key) => PONDERACION_2026.find((d) => d.key === key)?.puntos ?? null
 
-// ── Autoevaluación del estudiante (Reglamento Art. 29-V) ────────────
-// Orientada a las dimensiones SER y DECIDIR, paralela al trimestre, vale 5 pts.
+// ── Autoevaluación del estudiante ───────────────────────────────────
+// Paralela al trimestre, vale 5 pts. La RM 0001/2026 (Art. 29 II) la pone en su
+// propia columna, aparte de las dimensiones Ser · Saber · Hacer: en la gestión
+// 2026 Regular NO trabaja el Decidir. El Reglamento anterior la orientaba al «Ser
+// y Decidir»; la norma más nueva manda, así que las frases se agrupan por lo que
+// el estudiante mira de sí mismo —convivencia y participación—, sin rotular una
+// dimensión que ya no existe.
 export const ESCALA_AUTOEVAL = ['Siempre', 'A veces', 'Aún no']
+export const ASPECTOS_AUTOEVAL = ['Convivencia', 'Participación']
 export const AUTOEVALUACION_INDICADORES = {
-  ser: [
+  convivencia: [
     'Practico el respeto, la responsabilidad y la solidaridad.',
     'Cuido los materiales y a mis compañeros como bienes de la comunidad.',
     'Demuestro mis valores y espiritualidad en la convivencia.',
   ],
-  decidir: [
+  participacion: [
     'Participo y aporto en las actividades de mi comunidad.',
     'Pienso de forma crítica y propongo mejoras a mi realidad.',
     'Tomo decisiones con responsabilidad y sentido comunitario.',
@@ -49,15 +55,15 @@ export const AUTOEVALUACION_INDICADORES = {
  * Las de Educación Física, en lo que el estudiante vive en la cancha. Las
  * generales («Pienso de forma crítica y propongo mejoras a mi realidad») no le
  * dicen nada a un niño de 4° después de un partido (revisión del 30-09-2026).
- * Siguen siendo 3 de Ser y 3 de Decidir: la cuenta de la ficha (12 → 5) no cambia.
+ * Siguen siendo 3 de convivencia y 3 de participación: la cuenta de la ficha (12 → 5) no cambia.
  */
 export const AUTOEVALUACION_EF = {
-  ser: [
+  convivencia: [
     'Respeto las reglas y a mis compañeros, gane o pierda.',
     'Ayudo a mis compañeros y trabajo en equipo.',
     'Cuido mi cuerpo: caliento, tomo agua y aviso si algo me duele.',
   ],
-  decidir: [
+  participacion: [
     'Participo en todas las actividades, aunque me cuesten.',
     'Cuido y ordeno el material deportivo sin que me lo pidan.',
     'Hago actividad física también fuera de la escuela.',
@@ -65,12 +71,12 @@ export const AUTOEVALUACION_EF = {
 }
 const ES_EF = /educaci[oó]n f[ií]sica|deport/i
 
-/** Filas del instrumento de autoevaluación (Ser + Decidir) con la escala; propias del área si las hay. */
+/** Filas del instrumento de autoevaluación (convivencia + participación) con la escala; propias del área si las hay. */
 export function indicadoresAutoevaluacion(area = '') {
   const fuente = ES_EF.test(String(area ?? '')) ? AUTOEVALUACION_EF : AUTOEVALUACION_INDICADORES
   return [
-    ...fuente.ser.map((texto) => ({ dimension: 'Ser', texto })),
-    ...fuente.decidir.map((texto) => ({ dimension: 'Decidir', texto })),
+    ...fuente.convivencia.map((texto) => ({ dimension: ASPECTOS_AUTOEVAL[0], texto })),
+    ...fuente.participacion.map((texto) => ({ dimension: ASPECTOS_AUTOEVAL[1], texto })),
   ]
 }
 
