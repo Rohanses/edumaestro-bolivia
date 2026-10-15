@@ -632,7 +632,7 @@ function textoCriterios(criterios) {
  * No es una variante del PDC: es otro documento (RM 0001/2026 Alternativa,
  * art. 28.I.a.2). La unidad tematica encabeza la fila, la metodologia reune los
  * cuatro momentos y la evaluacion va por dimensiones —con DECIDIR, que en
- * Educacion Regular no lleva criterio (Art. 31.4) pero en EPJA tiene 10 puntos
+ * Educacion Regular no lleva criterio (Art. 29 II) pero en EPJA tiene 10 puntos
  * propios (RM 0183/2024, art. 13)—.
  *
  * Se dibuja aparte y no reusando `tablaPrincipal` porque casi nada coincide:
@@ -1633,7 +1633,7 @@ function tablaActividades(items, { conPuntos = true } = {}) {
             celda({
               children: [
                 parrafo(it.dimension, { bold: true }),
-                // Decidir no lleva criterio en el PDC de Regular (Art. 31.4):
+                // Decidir no lleva criterio en el PDC de Regular (Art. 29 II):
                 // sus actividades se registran en la autoevaluación.
                 ...(it.enAutoevaluacion ? [parrafo('(autoevaluación)', { size: 14 })] : []),
               ],

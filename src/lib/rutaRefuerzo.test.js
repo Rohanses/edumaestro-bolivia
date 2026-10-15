@@ -54,10 +54,12 @@ describe('los anexos del Ministerio', () => {
   })
 
   it('cada indicador tiene un id único y texto', () => {
-    const ids = Object.keys(AREAS_REFUERZO).flatMap((a) =>
-      Object.keys(AREAS_REFUERZO[a].grados).flatMap((g) => indicadoresDe(a, g)),
-    )
+    // Las capacidades repiten a propósito el mismo indicador en los seis años.
+    const ids = Object.keys(AREAS_REFUERZO)
+      .filter((a) => a !== 'cap')
+      .flatMap((a) => Object.keys(AREAS_REFUERZO[a].grados).flatMap((g) => indicadoresDe(a, g)))
     expect(new Set(ids.map((i) => i.id)).size).toBe(ids.length)
+    expect(new Set(indicadoresDe('cap', '4').map((i) => i.id)).size).toBe(7)
     expect(ids.every((i) => i.texto.length > 10)).toBe(true)
   })
 
@@ -81,11 +83,12 @@ describe('los anexos del Ministerio', () => {
 })
 
 describe('qué cursos tienen ruta', () => {
-  it('Primaria lleva las dos áreas, la del cuaderno primero; Inicial la suya; Secundaria nada', () => {
-    expect(areasDelCurso(curso, 'Matemática')).toEqual(['mat', 'cyl'])
-    expect(areasDelCurso(curso, 'Comunicación y Lenguajes')).toEqual(['cyl', 'mat'])
+  it('Primaria: sus dos áreas (la del cuaderno primero) y las capacidades; Inicial la suya; Secundaria las capacidades', () => {
+    expect(areasDelCurso(curso, 'Matemática')).toEqual(['mat', 'cyl', 'cap'])
+    expect(areasDelCurso(curso, 'Comunicación y Lenguajes')).toEqual(['cyl', 'mat', 'cap'])
     expect(areasDelCurso({ level: 'INICIAL', grade: '2' })).toEqual(['ini'])
-    expect(areasDelCurso({ level: 'SECUNDARIA', grade: '3' })).toEqual([])
+    // Secundaria no tiene Anexo 2: las capacidades del Art. 51 hacen ese papel.
+    expect(areasDelCurso({ level: 'SECUNDARIA', grade: '3' })).toEqual(['cap'])
     expect(nivelesDe('ini')).toEqual(['P', 'L'])
   })
 })
