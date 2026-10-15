@@ -725,6 +725,8 @@ export default function NuevoPDC() {
         // compat: evaluación y revisión de coherencia
         areas: pdc.areas.map((a) => areaAFormato(a, contextoArea)),
         adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+      // Las actividades de fortalecimiento van en su propio apartado del documento.
+      fortalecimiento: pdc.fortalecimiento ?? [],
       }
     }
     // Camino comun (Primaria, Secundaria e Inicial en formato A o B).
@@ -752,6 +754,8 @@ export default function NuevoPDC() {
           ? areasFormato.map((a) => ({ ...a, perfilSalida: perfilDeArea(a.area) }))
           : areasFormato,
       adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+      // Las actividades de fortalecimiento van en su propio apartado del documento.
+      fortalecimiento: pdc.fortalecimiento ?? [],
       // El objetivo del POA sólo lo lleva la planificación modular de CEA.
       objetivoPOA: datos.objetivo_poa || '',
       psp: datos.psp || '',

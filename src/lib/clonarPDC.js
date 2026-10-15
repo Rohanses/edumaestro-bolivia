@@ -98,6 +98,10 @@ export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado }
         ...(reemplazar && pdcGuardado.adaptaciones
           ? { adaptaciones: pdcGuardado.adaptaciones }
           : {}),
+        // El fortalecimiento viaja en formato_salida (lib/formatoGuardado.js).
+        ...(reemplazar && pdcGuardado.formato_salida?.fortalecimiento?.length
+          ? { fortalecimiento: pdcGuardado.formato_salida.fortalecimiento }
+          : {}),
       },
       ...(reemplazar ? { pdcGuardadoId: pdcGuardado.id } : {}),
       ts: Date.now(),
