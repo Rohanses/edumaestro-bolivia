@@ -291,6 +291,11 @@ export function criterioCapacidadVigente(areaObj) {
 
 export const RUTA_CAPACIDADES = {
   lectura: {
+    hoja: {
+      N: 'Lee el texto que te dio tu maestra o maestro señalando cada palabra con el dedo. Copia aquí las tres palabras que más te costaron y dibuja lo que entendiste.',
+      P: 'Lee el texto y escribe con tus palabras de qué trata, en dos o tres oraciones. Subraya en el texto la idea más importante.',
+      L: 'Lee el texto y responde: ¿qué dice?, ¿por qué crees que lo escribieron?, ¿qué opinas tú? Recomiéndalo a un compañero en una oración.',
+    },
     indicador:
       'Lee en papel textos de su año de escolaridad y explica con sus palabras lo que dicen.',
     estaciones: [
@@ -305,6 +310,11 @@ export const RUTA_CAPACIDADES = {
     },
   },
   escritura: {
+    hoja: {
+      N: 'Copia con tu mejor letra las oraciones de la pizarra. Encierra con un color las mayúsculas y los puntos.',
+      P: 'Escribe a mano tres oraciones sobre el tema. Revisa: ¿empiezan con mayúscula?, ¿terminan con punto?, ¿se entiende tu letra?',
+      L: 'Escribe a mano un párrafo de cinco a ocho líneas sobre el tema. Después revísalo y corrige por lo menos dos cosas.',
+    },
     indicador: 'Escribe a mano textos ordenados y legibles, cuidando la ortografía.',
     estaciones: [
       'Copia y dictado breve de palabras y oraciones del tema, corrigiendo juntos al final.',
@@ -318,6 +328,11 @@ export const RUTA_CAPACIDADES = {
     },
   },
   comprension_oral: {
+    hoja: {
+      N: 'Escucha lo que lee tu maestra o maestro. Dibuja lo que pasó y escribe una palabra debajo de cada dibujo.',
+      P: 'Escucha con atención y responde: ¿qué pasó?, ¿quiénes participan?, ¿dónde y cuándo ocurre?',
+      L: 'Escucha y anota las tres ideas más importantes. Escribe una pregunta que le harías a quien habló.',
+    },
     indicador: 'Escucha con atención y recupera las ideas principales de lo que oye.',
     estaciones: [
       'Escuchar instrucciones cortas y seguirlas paso a paso (dibujar, ordenar, ubicar).',
@@ -331,6 +346,11 @@ export const RUTA_CAPACIDADES = {
     },
   },
   expresion_oral: {
+    hoja: {
+      N: 'Prepara lo que vas a contar: dibuja tres cuadros (inicio, medio y final) y cuéntalo a tu grupo.',
+      P: 'Escribe tres ideas que vas a decir sobre el tema y un ejemplo. Practica diciéndolas en voz alta.',
+      L: 'Prepara tu exposición: tu opinión, dos argumentos y un ejemplo. Anota una pregunta que podrían hacerte y cómo la responderías.',
+    },
     indicador: 'Expresa oralmente sus ideas con claridad, orden y volumen adecuado.',
     estaciones: [
       'Contar algo conocido en pocas oraciones, con preguntas de apoyo del maestro.',
@@ -344,6 +364,11 @@ export const RUTA_CAPACIDADES = {
     },
   },
   logico: {
+    hoja: {
+      N: 'Resuelve con material (granos, tapas) los problemas que te dé tu maestra o maestro y dibuja cómo lo hiciste.',
+      P: 'Resuelve el problema: anota los datos, haz un dibujo o esquema, calcula y comprueba tu resultado.',
+      L: 'Resuelve el problema por dos caminos distintos. Después inventa uno parecido y resuélvelo.',
+    },
     indicador:
       'Razona para resolver problemas, estableciendo relaciones y comprobando sus resultados.',
     estaciones: [
@@ -358,6 +383,11 @@ export const RUTA_CAPACIDADES = {
     },
   },
   indagacion: {
+    hoja: {
+      N: 'Observa lo que te muestra tu maestra o maestro y dibújalo. Escribe una cosa que te llamó la atención.',
+      P: 'Escribe tu pregunta, lo que crees que va a pasar, lo que observaste y tu conclusión.',
+      L: 'Diseña tu pequeña investigación: tu pregunta, qué vas a hacer, una tabla para los datos y tu conclusión.',
+    },
     indicador: 'Formula preguntas, registra datos y saca conclusiones sobre lo que observa.',
     estaciones: [
       'Observar algo concreto y dibujar lo que se ve, con ayuda de preguntas guía.',
@@ -371,6 +401,11 @@ export const RUTA_CAPACIDADES = {
     },
   },
   creatividad: {
+    hoja: {
+      N: 'Cambia una parte del modelo que te dio tu maestra o maestro (el final, el color o el material) y dibuja cómo quedó.',
+      P: 'Crea algo nuevo sobre el tema (un afiche, un dibujo o un cuento corto) y explica en una oración qué quisiste decir.',
+      L: 'Propón dos ideas distintas para resolver un problema del tema. Elige una y explica por qué es la mejor.',
+    },
     indicador: 'Propone ideas y producciones propias, distintas del modelo dado.',
     estaciones: [
       'Completar o cambiar una parte de un modelo (un final, un color, un material).',
@@ -384,6 +419,14 @@ export const RUTA_CAPACIDADES = {
     },
   },
 }
+
+/**
+ * La consigna de la hoja del estudiante para su estación (N, P o L): en papel y
+ * a mano, como pide el Art. 52. Sin estudiantes con cuenta: la hoja la imprime
+ * el maestro con el nombre de cada uno.
+ */
+export const hojaDeCapacidad = (indId, nivel) =>
+  RUTA_CAPACIDADES[capacidadDeInd(indId)]?.hoja?.[nivel] ?? ''
 
 /** Id del indicador de una capacidad en la Ruta de refuerzo. */
 export const indDeCapacidad = (id) => `cap-${id}`
