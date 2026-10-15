@@ -15,7 +15,7 @@ import {
   rangosOficiales,
   rangosPorDefecto,
 } from "../lib/calendarioEscolar.js";
-import { cursoDesdeTexto } from "../lib/listaPegada.js";
+import { cursoDelPdc, cursoDesdeTexto } from "../lib/listaPegada.js";
 import { cursosDesdeHojas, reconocerInstitucion } from "../lib/listaExcel.js";
 import {
   COLUMNAS_FIJAS_SER,
@@ -1243,6 +1243,9 @@ function CuadernoEditor({ userId }) {
   // una herramienta: «notas», «ruta», «nee»… Sólo si el cuaderno ya tiene
   // cursos; si no, se cae en «Preparar», como siempre.
   const herramientaDesdeInicio = ubicacion.state?.herramienta ?? null;
+  // Viene de descargar un PDC (NuevoPDC: «Sigue en tu cuaderno»): trae su curso
+  // para dejar la lista pegada con el nivel, el grado y el paralelo ya puestos.
+  const desdePdc = ubicacion.state?.desdePdc ?? null;
   const navigate = useNavigate();
   useEffect(() => {
     // Se olvida al entrar: al recargar, la herramienta se volvía a abrir sola.
@@ -1299,8 +1302,13 @@ function CuadernoEditor({ userId }) {
   // el texto, no un sí/no, para que otro error no herede el botón.
   const [errorMisClases, setErrorMisClases] = useState("");
   // Cómo se carga la lista: la nómina del SIE en PDF o pegada a mano.
-  const [modoLista, setModoLista] = useState("pdf");
-  const [pegado, setPegado] = useState({ nivel: "Secundaria", grado: "", paralelo: "", turno: "Mañana", texto: "" });
+  // Quien llega desde su PDC casi nunca tiene la nómina del SIE en el celular,
+  // pero sí la lista en WhatsApp o Excel: arranca en «pegar».
+  const [modoLista, setModoLista] = useState(desdePdc && !guardado?.data ? "pegar" : "pdf");
+  const [pegado, setPegado] = useState(() => {
+    const curso = desdePdc ? cursoDelPdc(desdePdc) : {};
+    return { nivel: curso.nivel || "Secundaria", grado: curso.grado ?? "", paralelo: curso.paralelo ?? "", turno: "Mañana", texto: "" };
+  });
   // Conectar los PDC: encendido de entrada. `eleccionesPDC` guarda sólo lo que el
   // maestro cambió a mano: "curso|periodo|N°" → id del PDC, o "" para ninguno.
   // Las asistencias pasadas con el QR o con el dedo: { curso: { fecha: { estudiante: 'A' } } }.
@@ -1421,6 +1429,11 @@ function CuadernoEditor({ userId }) {
       director: c.director || ultimoPdc?.director || "",
       area: c.area || ultimoPdc?.area || "",
     }));
+    // El curso de la lista pegada sale del último PDC si el maestro no puso otro.
+    if (ultimoPdc) {
+      const curso = cursoDelPdc(ultimoPdc);
+      setPegado((p) => (p.grado || !curso.grado ? p : { ...p, ...curso, nivel: curso.nivel || p.nivel }));
+    }
   }
 
   // Recuerda los datos de la unidad educativa en este equipo (sólo escribe).
@@ -2399,6 +2412,36 @@ function CuadernoEditor({ userId }) {
     });
   }
 
+  // El atajo al pegado: en el celular el cuadro está más abajo y mantener
+  // apretado para pegar es lo que más cuesta. Se abre el paso 1 en «pegar».
+  function irAPegarLista() {
+    if (esEjemplo) dejarEjemplo();
+    setModoLista("pegar");
+    setPasoAbierto(1);
+    track("cuaderno_ir_a_pegar", { desde_pdc: Boolean(desdePdc) });
+    setTimeout(() => {
+      document.getElementById("paso-cuaderno-1")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("lista-pegada")?.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  // El navegador pregunta antes de leer lo copiado; si no deja (o no sabe),
+  // queda el pegado de siempre en el cuadro.
+  const puedeLeerPortapapeles = typeof navigator !== "undefined" && Boolean(navigator.clipboard?.readText);
+  async function pegarDelPortapapeles() {
+    try {
+      const texto = await navigator.clipboard.readText();
+      if (!texto?.trim()) {
+        setError("No hay nada copiado. Copia la lista en WhatsApp, Excel o Word y vuelve a tocar el botón.");
+        return;
+      }
+      setError("");
+      setPegado((p) => ({ ...p, texto: p.texto.trim() ? `${p.texto.trimEnd()}\n${texto}` : texto }));
+    } catch {
+      setError("Tu celular no dejó leer lo copiado. Mantén apretado el cuadro y elige «Pegar».");
+    }
+  }
+
   function agregarListaPegada() {
     const { grupo, descartadas } = cursoDesdeTexto(pegado.texto, pegado);
     if (!grupo.students.length) {
@@ -2424,7 +2467,14 @@ function CuadernoEditor({ userId }) {
         (descartadas ? ` ${descartadas} línea(s) no parecían un nombre y se omitieron.` : "") +
         " Si tienes otro curso, pégalo también.",
     );
-    track("cuaderno_lista_cargada", { origen: "pegada", cursos: nuevo.groups.length, estudiantes: grupo.students.length });
+    // Con la lista lista, el paso que toca es el siguiente que falte, no éste.
+    setPasoAbierto(null);
+    track("cuaderno_lista_cargada", {
+      origen: "pegada",
+      cursos: nuevo.groups.length,
+      estudiantes: grupo.students.length,
+      ...(desdePdc ? { desde_pdc: true } : {}),
+    });
   }
 
   function editarEnLista(cursoId, indice, cambios) {
@@ -4024,17 +4074,36 @@ function CuadernoEditor({ userId }) {
           archivo. Flota sobre la cabecera porque es lo primero que se ve en el
           celular: de 24 que abrieron el cuaderno, 20 se fueron sin cargar una lista. */}
       {!data?.groups?.length && (
-        <div className="relative -mt-14 flex flex-col gap-2 rounded-[20px] border border-border bg-card p-4 shadow-[var(--glass-shadow)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative -mt-14 flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4 shadow-[var(--glass-shadow)] sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-600">
-            <strong>¿Primera vez?</strong> Pruébalo con un curso de ejemplo, sin subir nada.
+            {desdePdc ? (
+              <>
+                <strong>Tu PDC ya está listo.</strong> Pega los nombres de tus estudiantes
+                {pegado.grado ? ` de ${pegado.grado}° ${pegado.paralelo}`.trimEnd() : ""} y empieza a pasar lista.
+              </>
+            ) : (
+              <>
+                <strong>Empieza con tu lista.</strong> Cópiala de WhatsApp, Excel o Word y pégala aquí, o
+                pruébalo antes con un curso de ejemplo.
+              </>
+            )}
           </p>
-          <button
-            type="button"
-            onClick={probarEjemplo}
-            className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
-          >
-            Probar con un ejemplo
-          </button>
+          <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
+            <button
+              type="button"
+              onClick={irAPegarLista}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+            >
+              📋 Pegar mi lista
+            </button>
+            <button
+              type="button"
+              onClick={probarEjemplo}
+              className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
+            >
+              Ver un ejemplo
+            </button>
+          </div>
         </div>
       )}
 
@@ -4185,7 +4254,7 @@ function CuadernoEditor({ userId }) {
         ) : null}
         {modoLista === "pdf" ? null : (
           <div className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <label className="flex flex-col gap-1.5 text-sm text-slate-700">
                 <span className="font-medium">Nivel</span>
                 <select
@@ -4213,16 +4282,28 @@ function CuadernoEditor({ userId }) {
                 </select>
               </label>
             </div>
-            <label className="flex flex-col gap-1.5 text-sm text-slate-700">
-              <span className="font-medium">Estudiantes (uno por línea)</span>
+            <div className="flex flex-col gap-1.5 text-sm text-slate-700">
+              <span className="flex items-center justify-between gap-2">
+                <label htmlFor="lista-pegada" className="font-medium">Estudiantes (uno por línea)</label>
+                {puedeLeerPortapapeles ? (
+                  <button
+                    type="button"
+                    onClick={pegarDelPortapapeles}
+                    className="rounded-lg border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary hover:border-primary"
+                  >
+                    📋 Pegar lo que copié
+                  </button>
+                ) : null}
+              </span>
               <textarea
+                id="lista-pegada"
                 rows={8}
                 value={pegado.texto}
                 onChange={(event) => setPegado((p) => ({ ...p, texto: event.target.value }))}
                 placeholder={"Mamani Quispe Juan Carlos\nChoque Flores Ana María\n…\n\nPuedes pegar las columnas de un Excel: el N°, el RUDE y el carnet se reconocen solos."}
                 className="resize-y rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
-            </label>
+            </div>
             <button
               type="button"
               onClick={agregarListaPegada}

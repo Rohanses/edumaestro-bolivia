@@ -1123,6 +1123,13 @@ export default function NuevoPDC() {
     )
   }
 
+  const irAlCuaderno = () => {
+    track('cuaderno_desde_pdc', { nivel: datos.nivel })
+    navigate('/cuaderno', {
+      state: { desdePdc: { nivel: datos.nivel, grado: datos.grado, paralelo: datos.paralelo } },
+    })
+  }
+
   // El PDC que sigue a este, sin salir del editor: los mismos datos, áreas,
   // adaptaciones, formato y hoja; los temas y las semanas empiezan de cero.
   const numSiguiente = admiteSiguiente(datos) ? periodoSiguiente(datos) : null
@@ -1928,18 +1935,39 @@ export default function NuevoPDC() {
             )}
             {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
                 directo se llevaba siempre la vertical sin saber que había otra. */}
-            {yaDescargado && numSiguiente && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
-                <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
-                <Button size="sm" onClick={irAlSiguiente}>
-                  {ceaPorModulo
-                    ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
-                    : `Crear el PDC N° ${numSiguiente.num_pdc}`}
-                  {numSiguiente.trimestre !== Number(datos.trimestre)
-                    ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
-                    : ''}{' '}
-                  →
-                </Button>
+            {yaDescargado && (
+              <div className="flex flex-col gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
+                  {numSiguiente && (
+                    <Button size="sm" onClick={irAlSiguiente}>
+                      {ceaPorModulo
+                        ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
+                        : `Crear el PDC N° ${numSiguiente.num_pdc}`}
+                      {numSiguiente.trimestre !== Number(datos.trimestre)
+                        ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
+                        : ''}{' '}
+                      →
+                    </Button>
+                  )}
+                </div>
+                {/* El puente al cuaderno. De 120 que bajaron su PDC en un mes, 30
+                    abrieron el cuaderno y 4 cargaron su lista (15-10-2026): nada
+                    les decía que el paso siguiente era ése. */}
+                <button
+                  type="button"
+                  onClick={irAlCuaderno}
+                  className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left hover:border-primary"
+                >
+                  <span className="text-xl" aria-hidden="true">📒</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-slate-800">Sigue en tu Cuaderno</span>
+                    <span className="block text-xs text-slate-500">
+                      Pega la lista de tu curso y pasa lista con este PDC.
+                    </span>
+                  </span>
+                  <span className="text-slate-400" aria-hidden="true">›</span>
+                </button>
               </div>
             )}
             {/* En el celular la hoja se elige dentro de la vista previa (también
