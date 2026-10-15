@@ -38,4 +38,10 @@ const js = `// GENERADO por scripts/fortalecimiento/generar.mjs: no editar a man
 export const BANCO_FORTALECIMIENTO = ${JSON.stringify(salida, null, 2)}
 `
 fs.writeFileSync(path.join(aqui, '../../src/lib/bancoFortalecimientoDatos.js'), js)
+// El índice, aparte y diminuto: el editor sabe qué materias tienen banco sin
+// bajar el banco entero (lib/bancoFortalecimiento.js lo carga al abrir).
+fs.writeFileSync(
+  path.join(aqui, '../../src/lib/bancoFortalecimientoIndice.js'),
+  `// GENERADO por scripts/fortalecimiento/generar.mjs: no editar a mano.\nexport const CLAVES_CON_BANCO = ${JSON.stringify(Object.keys(salida))}\n`,
+)
 console.log(Object.entries(salida).map(([k, v]) => `${k}: ${v.length}`).join(' · '))

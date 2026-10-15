@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   agregarFortalecimiento,
+  cargarBanco,
   claveDeMateria,
   fortalecimientoParaPdc,
   materiasDelPdc,
@@ -11,6 +12,8 @@ import {
 import { BANCO_FORTALECIMIENTO } from './bancoFortalecimientoDatos.js'
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
 import { formatoGuardadoAlDocumento, formatoParaGuardar } from './formatoGuardado.js'
+
+beforeAll(() => cargarBanco())
 
 describe('el banco de fortalecimiento', () => {
   it('cubre cada aprendizaje fundamental del Anexo 1 de Primaria, palabra por palabra', () => {
@@ -49,16 +52,54 @@ describe('el banco de fortalecimiento', () => {
   })
 })
 
+describe('las demás áreas de Primaria (seleccionadas de Planes y Programas)', () => {
+  const OTRAS = ['cn', 'cs', 'apv', 'mus', 'ef', 'tec', 'ver']
+
+  it('cada área: 2 objetivos por trimestre en cada grado, con su fuente del programa', () => {
+    for (const clave of OTRAS) {
+      const lista = BANCO_FORTALECIMIENTO[clave]
+      for (let g = 1; g <= 6; g++)
+        for (let t = 1; t <= 3; t++)
+          expect(lista.filter((o) => o.grado === g && o.trimestre === t), `${clave} ${g}.° T${t}`).toHaveLength(2)
+      expect(lista.every((o) => o.fuente && o.dominio)).toBe(true)
+    }
+  })
+
+  it('reconoce cada área por su nombre en el PDC', () => {
+    const nombres = {
+      cn: 'Ciencias Naturales',
+      cs: 'Ciencias Sociales',
+      apv: 'Artes Plásticas y Visuales',
+      mus: 'Educación Musical',
+      ef: 'Educación Física y Deportes',
+      tec: 'Técnica Tecnológica',
+      ver: 'Valores, Espiritualidades y Religiones',
+    }
+    for (const [clave, area] of Object.entries(nombres)) expect(claveDeMateria({ nivel: 'Primaria', area })).toBe(clave)
+  })
+
+  it('relaciona con el avance por el trimestre del PDC, y no se presenta como lista oficial', () => {
+    const ids = relacionadosConAvance({ clave: 'cn', grado: '3°', trimestre: 2 })
+    const rel = BANCO_FORTALECIMIENTO.cn.filter((o) => ids.has(o.id))
+    expect(rel).toHaveLength(4) // 2 de 3.° y 2 de 2.°, del segundo trimestre
+    expect(rel.every((o) => o.trimestre === 2)).toBe(true)
+    const f = fortalecimientoParaPdc({ clave: 'cn', id: rel[0].id })
+    expect(f.fuente).toMatch(/^Seleccionado de los Planes y Programas de Primaria 2023/)
+    expect(f.fuente).not.toMatch(/Anexo/)
+  })
+})
+
 describe('el botón del PDC', () => {
   it('sólo ofrece banco a las materias que lo tienen', () => {
     expect(claveDeMateria({ nivel: 'Primaria', area: 'Matemática' })).toBe('mat')
     expect(claveDeMateria({ nivel: 'Primaria', area: 'Comunicación y Lenguajes' })).toBe('cyl')
-    expect(claveDeMateria({ nivel: 'Primaria', area: 'Ciencias Naturales' })).toBeNull()
+    expect(claveDeMateria({ nivel: 'Primaria', area: 'Ciencias Naturales' })).toBe('cn')
+    expect(claveDeMateria({ nivel: 'Primaria', area: 'Lengua Extranjera' })).toBeNull()
     expect(claveDeMateria({ nivel: 'Secundaria', area: 'Matemática' })).toBeNull()
-    const m = materiasDelPdc({ nivel: 'Primaria', areas: [{ area: 'Matemática' }, { area: 'Ciencias Naturales' }] })
+    const m = materiasDelPdc({ nivel: 'Primaria', areas: [{ area: 'Matemática' }, { area: 'Lengua Extranjera' }] })
     expect(m).toEqual([
       { area: 'Matemática', clave: 'mat' },
-      { area: 'Ciencias Naturales', clave: null },
+      { area: 'Lengua Extranjera', clave: null },
     ])
     // Inicial no reparte sus objetivos por campo: es una sola materia.
     expect(materiasDelPdc({ nivel: 'Inicial', areas: [{ area: 'Campo A' }, { area: 'Campo B' }] })).toHaveLength(1)
