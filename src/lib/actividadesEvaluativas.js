@@ -21,7 +21,7 @@ import { areasDePDC, puntosDe } from './evaluacion.js'
  * Y cada actividad lleva sus PUNTOS: Ser 10 · Saber 45 · Hacer 40 (RM 0001/2026),
  * repartidos dentro de cada dimensión. Los 5 de Decidir se rotulan como
  * autoevaluación, que es donde el Reglamento los pone en Educación Regular
- * (Art. 31.4): así el instrumento suma 100 sin duplicar nada.
+ * (Art. 29 II): así el instrumento suma 100 sin duplicar nada.
  */
 
 export const ACTIVIDADES_MIN = 10

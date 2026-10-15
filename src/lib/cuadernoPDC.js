@@ -409,7 +409,7 @@ export function campoDelArea(area) {
  *
  * POR QUÉ. El Reglamento de Evaluación dice que la asistencia «será parte de la
  * valoración» (Art. 26) y los cuadernos reales ponen «Asistencia a clases» como
- * primera columna del SER. La participación era del DECIDIR (Art. 31.4), que la
+ * primera columna del SER. La participación era del DECIDIR (Art. 29 II), que la
  * RM 0001/2026 juntó con el SER en sus 10 puntos. Lo pidió el usuario (14-09-2026):
  * los criterios de los PDC se quedan, estas dos se agregan delante.
  */

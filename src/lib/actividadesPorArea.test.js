@@ -14,7 +14,7 @@ import {
  * a un niño de 1° de primaria «un mapa conceptual con cinco conceptos». Ahora
  * la batería depende del ÁREA y del CICLO, y cada ítem trae su puntaje según la
  * RM 0001/2026: Ser 10 · Saber 45 · Hacer 40, con Decidir en la autoevaluación
- * (Art. 31.4), de modo que el instrumento suma 100.
+ * (Art. 29 II), de modo que el instrumento suma 100.
  */
 
 const enunciados = (items) => items.map((i) => i.enunciado).join(' | ')
@@ -156,7 +156,7 @@ describe('puntaje según la RM 0001/2026', () => {
     expect(suma('Ser')).toBe(10)
   })
 
-  // En Educación Regular DECIDIR no lleva criterio en el PDC (Art. 31.4): sus
+  // En Educación Regular DECIDIR no lleva criterio en el PDC (Art. 29 II): sus
   // actividades se registran en la autoevaluación, que vale 5.
   it('marca los ítems de Decidir como autoevaluación', () => {
     const items = actividadesDeTema('la asamblea comunitaria', {
