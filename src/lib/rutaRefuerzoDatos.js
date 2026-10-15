@@ -1,3 +1,4 @@
+import { CAPACIDADES, RUTA_CAPACIDADES, indDeCapacidad } from './capacidades.js'
 /**
  * Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes (Ministerio
  * de Educación, 2026). Transcrito de los anexos que el usuario compartió el
@@ -575,6 +576,18 @@ function armarCyl() {
   }
   return porGrado
 }
+// Las capacidades del Art. 51: un dominio por capacidad, el mismo en los seis
+// años (lib/capacidades.js). Sirven a Primaria y, sobre todo, a Secundaria,
+// que no tiene Anexo 2.
+function armarCap() {
+  const dominios = CAPACIDADES.map((c) => ({
+    id: c.id,
+    nombre: c.nombre,
+    actividades: RUTA_CAPACIDADES[c.id].estaciones,
+    indicadores: [{ id: indDeCapacidad(c.id), texto: RUTA_CAPACIDADES[c.id].indicador }],
+  }))
+  return Object.fromEntries(['1', '2', '3', '4', '5', '6'].map((g) => [g, dominios]))
+}
 function armarIni() {
   const porGrado = {}
   for (const g of Object.keys(IND_INI)) {
@@ -601,5 +614,12 @@ export const AREAS_REFUERZO = {
     nivel: 'Inicial',
     niveles: ['P', 'L'],
     grados: armarIni(),
+  },
+  cap: {
+    clave: 'cap',
+    nombre: 'Capacidades (RM 0001/2026, Art. 51)',
+    nivel: 'Regular',
+    niveles: ['N', 'P', 'L'],
+    grados: armarCap(),
   },
 }

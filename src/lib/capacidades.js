@@ -282,3 +282,131 @@ export function criterioCapacidadVigente(areaObj) {
   if (!caps.items?.some((i) => i.id === cc.capacidad)) return null
   return cc
 }
+
+// ── En la Ruta de refuerzo del Cuaderno ──────────────────────────────────────
+// En Secundaria no hay Anexo 2: el Ministerio no trae indicadores por año. Las
+// capacidades hacen ese papel —un indicador observable por capacidad, el mismo
+// en todos los años— con el semáforo de la estrategia (NL / EP / L). Redacción
+// del equipo, no del Ministerio, y así lo dice la pantalla.
+
+export const RUTA_CAPACIDADES = {
+  lectura: {
+    indicador:
+      'Lee en papel textos de su año de escolaridad y explica con sus palabras lo que dicen.',
+    estaciones: [
+      'Lectura en voz alta en pareja, con un texto corto impreso: uno lee, el otro sigue con el dedo.',
+      'Antes de leer, anticipar por el título y las imágenes; después, contar con sus palabras qué pasó.',
+      'Subrayar la idea principal de cada párrafo y armar con ellas un resumen de tres líneas.',
+    ],
+    casa: {
+      N: 'Lean juntos 10 minutos un texto corto en papel (una etiqueta, una noticia, un cuento), señalando con el dedo.',
+      P: 'Que lea en voz alta un texto corto y les cuente con sus palabras qué entendió.',
+      L: 'Que elija algo para leer, lo lea solo y les recomiende por qué vale la pena.',
+    },
+  },
+  escritura: {
+    indicador: 'Escribe a mano textos ordenados y legibles, cuidando la ortografía.',
+    estaciones: [
+      'Copia y dictado breve de palabras y oraciones del tema, corrigiendo juntos al final.',
+      'Escribir a mano, con un modelo a la vista, un texto corto de pocas oraciones.',
+      'Revisar el propio texto con una lista corta (mayúsculas, puntos, tildes) y pasarlo en limpio.',
+    ],
+    casa: {
+      N: 'Que copie a mano, con letra clara, una receta o una lista de compras de la casa.',
+      P: 'Que escriba a mano tres oraciones sobre lo que hizo hoy, y las lean juntos buscando errores.',
+      L: 'Que escriba a mano una carta corta a un familiar y la revise antes de entregarla.',
+    },
+  },
+  comprension_oral: {
+    indicador: 'Escucha con atención y recupera las ideas principales de lo que oye.',
+    estaciones: [
+      'Escuchar instrucciones cortas y seguirlas paso a paso (dibujar, ordenar, ubicar).',
+      'Escuchar un relato breve sin verlo escrito y responder qué, quién, dónde y cuándo.',
+      'Escuchar una explicación o un audio y anotar tres ideas clave para compararlas con un compañero.',
+    ],
+    casa: {
+      N: 'Denle dos o tres instrucciones seguidas («trae…, pon…, cierra…») y celebren cuando las cumpla en orden.',
+      P: 'Cuéntenle una historia de la familia y pídanle que se la cuente de vuelta.',
+      L: 'Escuchen juntos una noticia de la radio y conversen qué pasó y qué opinan.',
+    },
+  },
+  expresion_oral: {
+    indicador: 'Expresa oralmente sus ideas con claridad, orden y volumen adecuado.',
+    estaciones: [
+      'Contar algo conocido en pocas oraciones, con preguntas de apoyo del maestro.',
+      'Explicar en un minuto una idea del tema frente a un grupo pequeño.',
+      'Exponer o debatir ante el curso, con un argumento y un ejemplo.',
+    ],
+    casa: {
+      N: 'En la comida, pregúntenle cómo le fue y escuchen hasta el final sin completarle las frases.',
+      P: 'Pídanle que les explique algo que aprendió en clase, como si ustedes fueran sus estudiantes.',
+      L: 'Que les cuente su opinión sobre algo de la comunidad y la defienda con una razón.',
+    },
+  },
+  logico: {
+    indicador:
+      'Razona para resolver problemas, estableciendo relaciones y comprobando sus resultados.',
+    estaciones: [
+      'Resolver con material concreto (granos, tapas, regla) problemas cortos, de uno en uno.',
+      'Representar el problema con un dibujo o esquema antes de calcular, y comprobar el resultado.',
+      'Inventar problemas parecidos y resolverlos por otro camino.',
+    ],
+    casa: {
+      N: 'Cuenten, junten y repartan cosas de la casa (granos, tapitas, monedas) 10 minutos.',
+      P: 'Resuelvan juntos tres problemas de la vida diaria (compras, recetas), dibujando cómo lo pensaron.',
+      L: 'Que invente un problema con precios del mercado y les explique cómo lo resolvió.',
+    },
+  },
+  indagacion: {
+    indicador: 'Formula preguntas, registra datos y saca conclusiones sobre lo que observa.',
+    estaciones: [
+      'Observar algo concreto y dibujar lo que se ve, con ayuda de preguntas guía.',
+      'Hacer una predicción, comprobarla con un experimento sencillo y anotar el resultado en una tabla.',
+      'Plantear su propia pregunta, diseñar cómo responderla y presentar la conclusión.',
+    ],
+    casa: {
+      N: 'Observen juntos algo de la casa (una planta, el agua al hervir) y que dibuje lo que ve.',
+      P: 'Que haga una pregunta sobre algo de la casa, adivine la respuesta y la comprueben juntos.',
+      L: 'Que anote durante una semana un dato de la casa (el clima, una planta) y les diga qué descubrió.',
+    },
+  },
+  creatividad: {
+    indicador: 'Propone ideas y producciones propias, distintas del modelo dado.',
+    estaciones: [
+      'Completar o cambiar una parte de un modelo (un final, un color, un material).',
+      'Crear algo nuevo con una consigna abierta y materiales a elección.',
+      'Proponer varias soluciones a un mismo problema y elegir la mejor, explicando por qué.',
+    ],
+    casa: {
+      N: 'Con papel y cosas que ya no usan, que arme algo libre y les cuente qué es.',
+      P: 'Denle un reto («haz un juguete con tres cosas») y celebren las ideas, no sólo el resultado.',
+      L: 'Que invente un juego, una canción o un cuento y lo comparta con la familia.',
+    },
+  },
+}
+
+/** Id del indicador de una capacidad en la Ruta de refuerzo. */
+export const indDeCapacidad = (id) => `cap-${id}`
+export const capacidadDeInd = (indId) => String(indId ?? '').replace(/^cap-/, '')
+
+/** Lo que la familia puede hacer en casa para el indicador y grupo, o ''. */
+export const casaDeCapacidad = (indId, nivel) =>
+  RUTA_CAPACIDADES[capacidadDeInd(indId)]?.casa?.[nivel] ?? ''
+
+/**
+ * Qué capacidades se trabajaron en un conjunto de textos de PDC (sus momentos),
+ * contando semanas. Se lee del texto guardado porque es lo único que tienen
+ * los PDC ya descargados: la línea «Fortalecimiento · Lectura (…)» la puso
+ * `lineaDeCapacidad`.
+ * @returns { [capId]: semanas }
+ */
+export function capacidadesTrabajadas(textos = []) {
+  const cuenta = {}
+  for (const t of textos) {
+    for (const c of CAPACIDADES) {
+      if (String(t ?? '').includes(`Fortalecimiento · ${c.nombre} (`))
+        cuenta[c.id] = (cuenta[c.id] ?? 0) + 1
+    }
+  }
+  return cuenta
+}
