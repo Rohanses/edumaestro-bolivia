@@ -76,7 +76,7 @@ const VARIANTES_INICIAL = [
 /**
  * Modal generador de los instrumentos de evaluación del PDC (modelo 2026):
  *  - Trimestral: rúbrica/cotejo del maestro + ponderación oficial (Ser/Saber/Hacer/Autoeval).
- *  - Autoevaluación: ficha del estudiante (Ser + Decidir, 5 pts).
+ *  - Autoevaluación: ficha del estudiante (convivencia y participación, 5 pts).
  *  - Diagnóstico: plan de inicio de gestión.
  * Cada uno: vista previa + descarga .docx.
  */
@@ -260,9 +260,6 @@ function BandaPonderacion() {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-slate-500">
-        Decidir se valora en la autoevaluación, complementaria al Ser.
-      </p>
     </div>
   )
 }
@@ -363,7 +360,7 @@ function ActividadesVista({ pdc, variante, setVariante, esInicial }) {
         <p className="text-sm text-slate-600">
           Batería de <strong>10 a 15 actividades por tema</strong> elegidas según el{' '}
           <strong>área</strong> y el <strong>año de escolaridad</strong>, con su puntaje según la RM
-          0001/2026 (Ser 10 · Saber 45 · Hacer 40, y Decidir en la autoevaluación): cada tema suma
+          0001/2026 (Ser 10 · Saber 45 · Hacer 40, y la autoevaluación aparte): cada tema suma
           100. Descárgala como guía tuya o como cuadernillo imprimible.
         </p>
       )}
@@ -434,7 +431,7 @@ function AutoevaluacionVista({ esInicial, area }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-600">
-        Ficha del estudiante sobre las dimensiones <strong>Ser</strong> y <strong>Decidir</strong>.
+        Ficha del estudiante sobre su <strong>convivencia</strong> y su <strong>participación</strong>.
         {esInicial ? (
           <> Es una autoevaluación lúdica y cualitativa, sin puntaje (RM N° 0190/2024).</>
         ) : (

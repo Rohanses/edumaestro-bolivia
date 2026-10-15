@@ -34,7 +34,7 @@ export default function ImprimirAutoevaluacion({
     <Modal open={abierto} onClose={onCerrar} title="📝 Autoevaluación del trimestre" size="md">
       <p className="text-xs text-slate-500">
         Una vez por trimestre, en la misma clase de la evaluación de logros (Reglamento de
-        Evaluación, Art. 29). Vale 5 puntos y valora el Ser y el Decidir.
+        Evaluación, Art. 29). Vale 5 puntos y va en su propia columna (RM 0001/2026, Art. 29).
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <select

@@ -75,9 +75,12 @@ describe('ponderación 2026 (RM 0001/2026)', () => {
 })
 
 describe('indicadoresAutoevaluacion', () => {
-  it('cubre solo Ser y Decidir', () => {
+  // RM 0001/2026, Art. 29 II: la autoevaluación va en su propia columna y en
+  // Regular 2026 no hay Decidir. Las frases se agrupan sin rotular esa dimensión.
+  it('agrupa convivencia y participación, sin Decidir', () => {
     const dims = [...new Set(indicadoresAutoevaluacion().map((f) => f.dimension))]
-    expect(dims).toEqual(['Ser', 'Decidir'])
+    expect(dims).toEqual(['Convivencia', 'Participación'])
+    expect(indicadoresAutoevaluacion('Educación Física y Deportes')).toHaveLength(6)
   })
 })
 
