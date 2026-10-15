@@ -54,6 +54,7 @@ export default function PasarLista({
   ausencias = {},
   trabajos = {},
   proyectos = {},
+  onPreparar,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -184,9 +185,41 @@ export default function PasarLista({
   if (!curso) return null
 
   return (
-    <Modal open={abierto} onClose={onCerrar} title="Pasar lista" size="lg">
+    <Modal
+      open={abierto}
+      onClose={onCerrar}
+      title="Pasar lista"
+      size="lg"
+      // Al pie y siempre a la vista: en el celular «Los demás asistieron»
+      // quedaba arriba de la lista y, al bajar marcando, ya no se veía.
+      footer={
+        vista === 'evaluar' ? undefined : (
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 text-xs text-slate-500">
+              {puestas} de {curso.students.length} marcados
+            </span>
+            {puestas < curso.students.length ? (
+              <button
+                type="button"
+                onClick={() => completar('A')}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:border-primary hover:text-primary"
+              >
+                Los demás asistieron
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={onCerrar}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+            >
+              Listo
+            </button>
+          </div>
+        )
+      }
+    >
       <div className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium text-slate-700">Curso</span>
             <select
@@ -260,6 +293,7 @@ export default function PasarLista({
             onNee={onNee}
             notas={notas}
             onNotas={onNotas}
+            onPreparar={onPreparar}
             onMeta={(productoId, meta) =>
               onMetas?.((m) => ({
                 ...m,
@@ -310,16 +344,6 @@ export default function PasarLista({
               >
                 {camara ? 'Cerrar la cámara' : 'Leer de una en una con la cámara'}
               </button>
-              <button
-                type="button"
-                onClick={() => completar('A')}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:border-primary hover:text-primary"
-              >
-                Los demás asistieron
-              </button>
-              <span className="text-xs text-slate-500">
-                {puestas} de {curso.students.length} marcados
-              </span>
             </div>
 
             {camara ? (
@@ -348,7 +372,9 @@ export default function PasarLista({
               </div>
             ) : null}
 
-            <div className="max-h-80 overflow-y-auto rounded-lg border border-slate-200">
+            {/* Sin una segunda barra de desplazamiento en el celular: la ventana
+                entera baja, y no una caja dentro de otra. */}
+            <div className="rounded-lg border border-slate-200 sm:max-h-80 sm:overflow-y-auto">
               {curso.students.map((estudiante, i) => {
                 const clave = claveEstudiante(estudiante, curso)
                 const puesta = delDia[clave]

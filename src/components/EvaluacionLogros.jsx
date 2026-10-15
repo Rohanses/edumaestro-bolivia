@@ -41,6 +41,7 @@ export default function EvaluacionLogros({
   onDescargar,
   area = '',
   onFichasAutoevaluacion,
+  onPreparar,
 }) {
   // Por defecto el grado entero si tiene varios paralelos (05-10-2026).
   const [cursoId, setCursoId] = useState(grupos[0]?.clave ?? cursos[0]?.id ?? '')
@@ -153,10 +154,21 @@ export default function EvaluacionLogros({
       </div>
 
       {!items.length ? (
-        <p className="mt-4 rounded-lg bg-accent-soft px-3 py-2 text-sm text-slate-700">
-          Este trimestre no tiene PDC conectados en el cuaderno: conéctalos en «Mis PDC» y aquí
-          aparecen sus criterios.
-        </p>
+        <div className="mt-4 space-y-2 rounded-lg bg-accent-soft px-3 py-2 text-sm text-slate-700">
+          <p>
+            Este trimestre no tiene PDC conectados en el cuaderno: conéctalos y aquí aparecen sus
+            criterios.
+          </p>
+          {onPreparar ? (
+            <button
+              type="button"
+              onClick={() => onPreparar(3)}
+              className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+            >
+              Conectar mis PDC
+            </button>
+          ) : null}
+        </div>
       ) : (
         <>
           <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs text-slate-700">
