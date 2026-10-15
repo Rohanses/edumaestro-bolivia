@@ -1,0 +1,866 @@
+[
+ {
+  "id": "tec-1-t1-f0",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Tecnologías propias",
+  "objetivo": "Artefactos y herramientas del entorno familiar: utilidad, precaución y uso adecuado en la vida cotidiana.",
+  "fuente": "Artefactos y herramientas: utilidad, precaución y uso adecuado en la vida cotidiana.",
+  "proposito": "Reconocer artefactos y herramientas de la casa y la comunidad, su utilidad y la precaución al usarlos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Caja de herramientas",
+    "actividad": "Los estudiantes sacan de una caja objetos reales y seguros (cuchara de palo, tijera de punta roma, escoba pequeña, martillo de juguete) y el maestro les pregunta para qué sirve cada uno. El niño lo usa con ayuda del maestro, que le muestra cómo tomarlo sin lastimarse."
+   },
+   "P": {
+    "titulo": "Uso y cuidado",
+    "actividad": "Los estudiantes unen con flechas, en una ficha, el dibujo de cada herramienta con su uso y marcan con rojo las que necesitan cuidado. El maestro revisa la ficha al momento y les pide mostrar con el objeto real cómo usarlo con precaución."
+   },
+   "L": {
+    "titulo": "Ayudante de la casa",
+    "actividad": "Los estudiantes dibujan una herramienta que usan en casa, cuentan al curso para qué sirve y qué cuidado deben tener. Luego enseñan a un compañero a usar la tijera de punta roma para recortar sin riesgo."
+   }
+  },
+  "verificacion": "Nombra la utilidad de 5 herramientas del entorno y señala la precaución de uso de cada una sin error."
+ },
+ {
+  "id": "tec-1-t1-f1",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Tecnologías propias",
+  "objetivo": "Productos tecnológicos del contexto: computadora, celular, radio, televisión y otros, y su utilidad.",
+  "fuente": "Productos tecnológicos del contexto: computadora, celular, radio, televisión y otros.",
+  "proposito": "Diferenciar los productos tecnológicos del contexto según su utilidad.",
+  "estaciones": {
+   "N": {
+    "titulo": "¿Para qué sirve?",
+    "actividad": "Los estudiantes observan una radio, un celular apagado y láminas de computadora y televisión, y el maestro les ayuda a decir para qué sirve cada uno. El niño agrupa con el maestro los que sirven para escuchar, ver o hablar."
+   },
+   "P": {
+    "titulo": "Clasifico con tarjetas",
+    "actividad": "Los estudiantes clasifican tarjetas con dibujos de productos tecnológicos en tres columnas: comunicarse, informarse y trabajar. El maestro revisa cada tarjeta colocada y les pregunta por qué, corrigiendo en el momento."
+   },
+   "L": {
+    "titulo": "Feria de aparatos",
+    "actividad": "Los estudiantes construyen con cajas y cartón el modelo de un producto tecnológico y lo presentan en una feria del aula explicando su utilidad. Cada uno ayuda a un compañero a preparar lo que va a decir."
+   }
+  },
+  "verificacion": "Clasifica 6 productos tecnológicos según su utilidad y explica para qué sirve cada uno en una oración."
+ },
+ {
+  "id": "tec-1-t2-f0",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Tecnologías propias",
+  "objetivo": "Herramientas básicas en la agricultura y la cocina: utilidad, precaución y uso adecuado.",
+  "fuente": "Herramientas básicas en la agricultura y cocina: utilidad, precaución y uso adecuado en la vida cotidiana.",
+  "proposito": "Identificar herramientas básicas de la agricultura y la cocina, su utilidad y su uso seguro.",
+  "estaciones": {
+   "N": {
+    "titulo": "Huerto y cocina",
+    "actividad": "Los estudiantes manipulan una pala pequeña, un rastrillo de mano, una cuchara de palo y un batán de juguete, y el maestro les dice el nombre y uso de cada uno. Practican con el maestro cómo llevar la pala con la punta hacia abajo."
+   },
+   "P": {
+    "titulo": "¿Huerto o cocina?",
+    "actividad": "Los estudiantes clasifican en dos cajas láminas y objetos según sean de la chacra o de la cocina, y explican su uso. El maestro corrige en el momento y les pide decir una regla de cuidado para cada herramienta."
+   },
+   "L": {
+    "titulo": "Mi rincón del huerto",
+    "actividad": "Los estudiantes siembran semillas en una maceta con la pala y el rastrillo de mano, siguiendo las reglas de seguridad. Explican a un compañero cómo guardar las herramientas después de usarlas."
+   }
+  },
+  "verificacion": "Nombra el uso de 4 herramientas de la agricultura y 4 de la cocina y demuestra el uso seguro de una de ellas."
+ },
+ {
+  "id": "tec-1-t2-f1",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Robótica",
+  "objetivo": "Herramientas y materiales para la elaboración de juguetes: selección y utilización pertinente.",
+  "fuente": "Herramientas y materiales: Utilización pertinentes para la elaboración de juguetes.",
+  "proposito": "Seleccionar y usar materiales y herramientas sencillas para elaborar un juguete.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi primer juguete",
+    "actividad": "Los estudiantes arman un carrito con una caja de fósforos, tapas de botella y palitos de brocheta sin punta, con el maestro guiando cada paso. El maestro les muestra cómo usar el pegamento y la tijera de punta roma."
+   },
+   "P": {
+    "titulo": "Elijo el material",
+    "actividad": "Los estudiantes eligen de una mesa los materiales adecuados para hacer un juguete que ruede y explican por qué. El maestro revisa la elección y corrige al momento si eligen materiales que no sirven, como papel para las ruedas."
+   },
+   "L": {
+    "titulo": "Taller de juguetes",
+    "actividad": "Los estudiantes construyen un juguete propio con materiales reciclados y lo prueban en una carrera del aula. Cada uno ayuda a un compañero a arreglar la parte que no funciona."
+   }
+  },
+  "verificacion": "Elabora un juguete con materiales reciclados usando tijera y pegamento con seguridad y nombra 3 materiales que usó."
+ },
+ {
+  "id": "tec-1-t3-f0",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Partes elementales de la computadora y sus funciones: teclado, monitor, CPU, mouse, cámara y parlantes.",
+  "fuente": "Partes elementales de la computadora y sus funciones: Teclado, monitor, CPU, mouse, cámara, parlantes.",
+  "proposito": "Nombrar las partes elementales de la computadora y explicar la función de cada una.",
+  "estaciones": {
+   "N": {
+    "titulo": "Toco y nombro",
+    "actividad": "Los estudiantes tocan cada parte de una computadora real o de un modelo de cartón mientras el maestro la nombra y dice su función. El niño repite el nombre y señala la parte que el maestro le pide."
+   },
+   "P": {
+    "titulo": "Rompecabezas de la computadora",
+    "actividad": "Los estudiantes arman un rompecabezas de las partes de la computadora y escriben debajo el nombre de cada una. El maestro revisa al momento y les pregunta la función de la parte que confundieron."
+   },
+   "L": {
+    "titulo": "Computadora de cartón",
+    "actividad": "Los estudiantes construyen en grupos una computadora con cajas y cartón, rotulando cada parte con su función. Explican el modelo a otro grupo y corrigen sus rótulos si hace falta."
+   }
+  },
+  "verificacion": "Señala y nombra 6 partes de la computadora y dice la función de al menos 5."
+ },
+ {
+  "id": "tec-1-t3-f1",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Manejo de programas sencillos: dibujo en Paint usando el mouse y las herramientas básicas.",
+  "fuente": "Manejo de programas sencillos (Paint, Scratch, Gcompris).",
+  "proposito": "Usar el mouse y las herramientas básicas de un programa sencillo de dibujo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mano en el mouse",
+    "actividad": "Los estudiantes sostienen el mouse con la mano del maestro sobre la suya y practican mover el puntero, hacer clic y arrastrar. Abren Paint con el maestro y trazan una línea libre."
+   },
+   "P": {
+    "titulo": "Dibujo con figuras",
+    "actividad": "Los estudiantes dibujan en Paint una casa usando la herramienta de rectángulo, línea y relleno de color. El maestro pasa por cada computadora y corrige al momento cómo elegir la herramienta o deshacer un error."
+   },
+   "L": {
+    "titulo": "Tarjeta digital",
+    "actividad": "Los estudiantes crean en Paint una tarjeta con un dibujo y su nombre y la muestran al curso. Ayudan a un compañero que no encuentra la herramienta de relleno."
+   }
+  },
+  "verificacion": "Dibuja en Paint una figura usando 3 herramientas (línea, figura y relleno) y la guarda con ayuda."
+ },
+ {
+  "id": "tec-2-t1-f0",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Tecnologías propias",
+  "objetivo": "Diversidad de tecnologías de las naciones y pueblos indígena originarios en las artesanías.",
+  "fuente": "Diversidad de tecnologías de los NyPIOs en las artesanías.",
+  "proposito": "Reconocer técnicas artesanales de los pueblos indígena originarios y los materiales que utilizan.",
+  "estaciones": {
+   "N": {
+    "titulo": "Toco la artesanía",
+    "actividad": "Los estudiantes observan y tocan un aguayo, una vasija de barro y un objeto de palma o mimbre traídos al aula, y el maestro les dice qué material y qué técnica se usó. El niño nombra el material de cada objeto con ayuda del maestro."
+   },
+   "P": {
+    "titulo": "Material y técnica",
+    "actividad": "Los estudiantes completan un cuadro de tres columnas: artesanía, material y técnica (tejido, modelado, trenzado). El maestro revisa cada fila y corrige en el momento las confusiones de material."
+   },
+   "L": {
+    "titulo": "Pequeño artesano",
+    "actividad": "Los estudiantes elaboran una artesanía sencilla, como un trenzado de lana o una vasija pequeña de arcilla, siguiendo una técnica tradicional. Explican a un compañero los pasos que siguieron."
+   }
+  },
+  "verificacion": "Relaciona 4 artesanías del contexto con su material y su técnica y elabora una artesanía sencilla siguiendo los pasos."
+ },
+ {
+  "id": "tec-2-t1-f1",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Robótica",
+  "objetivo": "Construcción de robots impulsados por ligas: la energía elástica como fuerza de movimiento.",
+  "fuente": "Construcción de robots impulsados por ligas (energía elástica).",
+  "proposito": "Construir un juguete que se mueve con la energía elástica de una liga.",
+  "estaciones": {
+   "N": {
+    "titulo": "La liga empuja",
+    "actividad": "Los estudiantes estiran y sueltan una liga sujeta a una caja para ver cómo lanza una bolita de papel, con el maestro sosteniendo la caja. El maestro les explica que la liga guarda energía cuando se estira."
+   },
+   "P": {
+    "titulo": "Carrito de liga",
+    "actividad": "Los estudiantes arman un carrito con un carrete o tapas y una liga enrollada en el eje, siguiendo una lámina de pasos. El maestro revisa el montaje en el momento y corrige si la liga no está sujeta al eje."
+   },
+   "L": {
+    "titulo": "Carrera elástica",
+    "actividad": "Los estudiantes compiten con sus carritos y miden con una cinta cuánto avanza cada uno. El que llega más lejos ayuda a un compañero a mejorar su carrito."
+   }
+  },
+  "verificacion": "Construye un carrito impulsado por liga que avanza al menos 1 metro y explica que la liga estirada guarda energía."
+ },
+ {
+  "id": "tec-2-t2-f0",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Robótica",
+  "objetivo": "Dibujo y diseño de juguete robot a mano alzada o digital.",
+  "fuente": "Dibujo y diseño de juguete robot a mano alzada y/o digital (Paint).",
+  "proposito": "Diseñar mediante un dibujo a mano alzada o en Paint un juguete robot con sus partes.",
+  "estaciones": {
+   "N": {
+    "titulo": "Robot de figuras",
+    "actividad": "Los estudiantes dibujan un robot juntando figuras geométricas (cuadrado para el cuerpo, círculos para ruedas) que el maestro les muestra recortadas. El maestro les ayuda a nombrar cada parte del robot dibujado."
+   },
+   "P": {
+    "titulo": "Diseño rotulado",
+    "actividad": "Los estudiantes dibujan a mano alzada su robot e indican con flechas sus partes y el material reciclado que usarían. El maestro revisa al momento que cada parte tenga un material posible."
+   },
+   "L": {
+    "titulo": "Del papel a Paint",
+    "actividad": "Los estudiantes pasan su diseño a Paint o lo mejoran en una hoja limpia y lo presentan al curso. Cada uno ayuda a un compañero a completar las flechas de su diseño."
+   }
+  },
+  "verificacion": "Presenta el dibujo de un juguete robot con al menos 4 partes señaladas y el material de cada una."
+ },
+ {
+  "id": "tec-2-t2-f1",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Opciones del procesador de textos: escribir, corregir y dar formato básico a un texto breve.",
+  "fuente": "Opciones del procesador de textos Word (producción de textos)",
+  "proposito": "Escribir y dar formato básico a un texto breve en el procesador de textos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi nombre en Word",
+    "actividad": "Los estudiantes escriben su nombre y una oración en el procesador de textos, buscando cada letra con el maestro y usando la tecla de mayúscula. El maestro les muestra cómo borrar con la tecla de retroceso."
+   },
+   "P": {
+    "titulo": "Letra grande y de color",
+    "actividad": "Los estudiantes copian un texto de tres oraciones y cambian el tamaño, el color y el tipo de letra del título. El maestro revisa cada pantalla y corrige en el momento la selección del texto."
+   },
+   "L": {
+    "titulo": "Mi invitación",
+    "actividad": "Los estudiantes escriben una invitación breve para un evento del aula con título resaltado y la imprimen o muestran. Ayudan a un compañero a cambiar el tamaño de la letra."
+   }
+  },
+  "verificacion": "Escribe un texto de 3 oraciones en el procesador y cambia tamaño, color y tipo de letra del título sin ayuda."
+ },
+ {
+  "id": "tec-2-t3-f0",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Plataformas de comunicación: función y uso adecuado de las videollamadas.",
+  "fuente": "Plataformas de comunicación: Zoom, Google Meet y otros (función y uso adecuado).",
+  "proposito": "Ingresar a una videollamada y usar el micrófono, la cámara y el chat con normas de uso adecuado.",
+  "estaciones": {
+   "N": {
+    "titulo": "Botones de la llamada",
+    "actividad": "Los estudiantes reconocen en una lámina o pantalla los botones de micrófono, cámara y salir, y el maestro los acompaña a encenderlos y apagarlos. Repiten con el maestro la norma de silenciar el micrófono cuando otro habla."
+   },
+   "P": {
+    "titulo": "Llamada de práctica",
+    "actividad": "Los estudiantes participan en una videollamada de prueba en el aula o en una simulación con tarjetas, pidiendo la palabra y activando el micrófono por turnos. El maestro corrige al momento a quien habla sin pedir la palabra."
+   },
+   "L": {
+    "titulo": "Moderador por un día",
+    "actividad": "Los estudiantes, por turnos, moderan una conversación en la videollamada de práctica, dando la palabra a sus compañeros. Ayudan al que no encuentra el botón del micrófono."
+   }
+  },
+  "verificacion": "Activa y desactiva micrófono y cámara cuando corresponde y pide la palabra en una videollamada de práctica."
+ },
+ {
+  "id": "tec-2-t3-f1",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Navegadores en internet: abrir el navegador y llegar a una página con su dirección.",
+  "fuente": "Navegadores en internet (Google, Mozilla, Firefox y otros).",
+  "proposito": "Abrir un navegador de internet e ingresar a una página educativa escribiendo su dirección.",
+  "estaciones": {
+   "N": {
+    "titulo": "Abro el navegador",
+    "actividad": "Los estudiantes reconocen el ícono del navegador y lo abren con doble clic junto al maestro. El maestro les muestra dónde se escribe la dirección y la escriben juntos letra por letra."
+   },
+   "P": {
+    "titulo": "Dirección correcta",
+    "actividad": "Los estudiantes escriben direcciones de páginas educativas que el maestro dicta y comprueban si la página se abre. El maestro corrige al momento los errores de escritura y les enseña a usar los botones de atrás y adelante."
+   },
+   "L": {
+    "titulo": "Guía de navegación",
+    "actividad": "Los estudiantes elaboran una tarjeta con los pasos para abrir el navegador y llegar a una página, y la usan para guiar a un compañero. Comparten con el curso qué página educativa visitaron."
+   }
+  },
+  "verificacion": "Abre el navegador, escribe correctamente una dirección dada y usa los botones de atrás y adelante sin ayuda."
+ },
+ {
+  "id": "tec-3-t1-f0",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Tecnologías propias",
+  "objetivo": "Técnicas y tecnologías utilizadas en la transformación de productos según el contexto cultural.",
+  "fuente": "Técnicas y tecnologías utilizadas en la transformación de productos según contexto cultural.",
+  "proposito": "Describir los pasos de una técnica tradicional de transformación de productos del contexto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Del grano a la harina",
+    "actividad": "Los estudiantes muelen granos de maíz o trigo en un batán o mortero, con el maestro sujetando la piedra y guiando el movimiento. El maestro nombra cada paso: limpiar, moler y cernir."
+   },
+   "P": {
+    "titulo": "Ordeno los pasos",
+    "actividad": "Los estudiantes ordenan tarjetas con los pasos de elaboración del chuño, del queso o del api, según su región. El maestro revisa el orden y corrige en el momento, preguntando qué tecnología o herramienta se usa en cada paso."
+   },
+   "L": {
+    "titulo": "Receta tecnológica",
+    "actividad": "Los estudiantes preguntan en casa cómo se transforma un producto de su comunidad y lo presentan en un afiche con dibujos de los pasos. Explican a un compañero la herramienta que se usa en cada paso."
+   }
+  },
+  "verificacion": "Ordena 4 o más pasos de una técnica de transformación del contexto y nombra la herramienta de cada paso."
+ },
+ {
+  "id": "tec-3-t1-f1",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Robótica",
+  "objetivo": "Seguridad y empleo adecuado de los componentes electrónicos: pila, conductor e interruptor en un circuito simple.",
+  "fuente": "Seguridad y empleo adecuado de los componentes electrónicos: (pilas y/o baterías reutilizables, conductor, interruptor y otros).",
+  "proposito": "Armar un circuito simple con pila, conductor, interruptor y foco, aplicando reglas de seguridad.",
+  "estaciones": {
+   "N": {
+    "titulo": "Prendo el foco",
+    "actividad": "Los estudiantes conectan, con la mano del maestro, una pila de 1,5 voltios, dos cables y un foquito de linterna hasta que se enciende. El maestro explica que nunca se juntan los dos polos de la pila sin foco ni se tocan enchufes."
+   },
+   "P": {
+    "titulo": "Agrego el interruptor",
+    "actividad": "Los estudiantes arman el circuito con un interruptor hecho con un clip y dos chinches sobre cartón. El maestro revisa cada circuito y corrige al momento las conexiones sueltas o el cortocircuito."
+   },
+   "L": {
+    "titulo": "Linterna casera",
+    "actividad": "Los estudiantes construyen una linterna con un tubo de cartón, la pila, el foquito y el interruptor de clip. Explican a un compañero por qué no deben usar pilas dañadas ni la corriente de la casa."
+   }
+  },
+  "verificacion": "Arma un circuito simple que enciende y apaga un foco con interruptor y menciona 2 reglas de seguridad."
+ },
+ {
+  "id": "tec-3-t2-f0",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Robótica",
+  "objetivo": "Nociones básicas para el armado de un robot con materiales del contexto.",
+  "fuente": "Nociones básicas para el armado de un robot con materiales del contexto.",
+  "proposito": "Armar la estructura de un robot con materiales del contexto siguiendo un diseño previo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Cuerpo de robot",
+    "actividad": "Los estudiantes unen cajas, tapas y tubos de cartón para formar el cuerpo de un robot, con el maestro sosteniendo las piezas mientras pegan. El maestro les pide nombrar cada parte que unen: cuerpo, cabeza, brazos, ruedas."
+   },
+   "P": {
+    "titulo": "Sigo el plano",
+    "actividad": "Los estudiantes arman su robot siguiendo el dibujo que hicieron, revisando parte por parte. El maestro compara el armado con el plano y corrige en el momento las uniones débiles."
+   },
+   "L": {
+    "titulo": "Robot que resiste",
+    "actividad": "Los estudiantes prueban su robot con una prueba de resistencia (moverlo, levantarlo) y lo refuerzan donde se desarma. Ayudan a un compañero a reforzar su robot."
+   }
+  },
+  "verificacion": "Arma un robot con materiales del contexto que corresponde a su diseño y no se desarma al moverlo."
+ },
+ {
+  "id": "tec-3-t2-f1",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Correos electrónicos: partes del correo, redacción y envío de un mensaje.",
+  "fuente": "Correos electrónicos (Gmail, Hotmail y otros).",
+  "proposito": "Redactar y enviar un correo electrónico con destinatario, asunto y mensaje.",
+  "estaciones": {
+   "N": {
+    "titulo": "Sobre de papel",
+    "actividad": "Los estudiantes completan un correo dibujado en papel con los espacios de para, asunto y mensaje, y el maestro les explica cada parte comparándola con una carta. El niño escribe con el maestro una dirección de ejemplo."
+   },
+   "P": {
+    "titulo": "Mi primer correo",
+    "actividad": "Los estudiantes redactan en la cuenta del aula o en un formato impreso un correo al maestro con asunto y saludo. El maestro revisa antes de enviar y corrige al momento el asunto vacío o la dirección mal escrita."
+   },
+   "L": {
+    "titulo": "Correo con adjunto",
+    "actividad": "Los estudiantes envían un correo con un dibujo adjunto a un compañero, que responde. Ayudan al que no encuentra cómo adjuntar el archivo."
+   }
+  },
+  "verificacion": "Escribe un correo con dirección correcta, asunto, saludo, mensaje y despedida."
+ },
+ {
+  "id": "tec-3-t3-f0",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Navegadores en internet: búsqueda de información con palabras clave y uso de sus beneficios.",
+  "fuente": "Navegadores en internet (Google, Mozilla, Firefox y otros).",
+  "proposito": "Buscar información en el navegador con palabras clave y elegir un resultado confiable.",
+  "estaciones": {
+   "N": {
+    "titulo": "Palabras clave",
+    "actividad": "Los estudiantes subrayan con el maestro las palabras importantes de una pregunta, como «animales del altiplano», y las escriben en el buscador. El maestro les ayuda a leer los primeros resultados."
+   },
+   "P": {
+    "titulo": "Busco y compruebo",
+    "actividad": "Los estudiantes buscan respuestas a tres preguntas del maestro y anotan la página donde las encontraron. El maestro revisa al momento y corrige si usaron frases largas o una página poco confiable."
+   },
+   "L": {
+    "titulo": "Reto de búsqueda",
+    "actividad": "Los estudiantes compiten en parejas para encontrar un dato con la menor cantidad de palabras clave. Explican a otra pareja cómo eligieron sus palabras."
+   }
+  },
+  "verificacion": "Encuentra la respuesta a 3 preguntas usando palabras clave y anota la página de cada respuesta."
+ },
+ {
+  "id": "tec-3-t3-f1",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Seguridad informática: antivirus, cortafuegos y cuidados básicos de la computadora personal.",
+  "fuente": "Seguridad informática: antivirus, cortafuegos (firewall) en la computadora personal.",
+  "proposito": "Explicar para qué sirven el antivirus y el cortafuegos y aplicar cuidados básicos de seguridad informática.",
+  "estaciones": {
+   "N": {
+    "titulo": "Guardianes de la computadora",
+    "actividad": "Los estudiantes observan con el maestro dónde está el antivirus en la computadora del aula y ven cómo se hace un análisis. El maestro compara el antivirus con una vacuna y el cortafuegos con la puerta de la casa."
+   },
+   "P": {
+    "titulo": "¿Seguro o peligroso?",
+    "actividad": "Los estudiantes clasifican tarjetas de situaciones (abrir un archivo desconocido, compartir la contraseña, analizar una memoria USB) en seguras o peligrosas. El maestro revisa la clasificación y corrige en el momento."
+   },
+   "L": {
+    "titulo": "Afiche de seguridad",
+    "actividad": "Los estudiantes elaboran un afiche con cinco reglas de seguridad informática para el aula de computación. Lo explican a un curso menor o a un compañero."
+   }
+  },
+  "verificacion": "Explica la función del antivirus y del cortafuegos y clasifica correctamente 5 de 6 situaciones de seguridad."
+ },
+ {
+  "id": "tec-4-t1-f0",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Tecnologías propias",
+  "objetivo": "Sistemas de riego según contexto: inundación, aspersión y goteo.",
+  "fuente": "Sistemas de riego según contexto: inundación, aspersión, goteo y otros.",
+  "proposito": "Diferenciar los sistemas de riego por inundación, aspersión y goteo y su uso según el contexto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Tres botellas",
+    "actividad": "Los estudiantes riegan tres macetas de tierra con una botella sin tapa, una con agujeros en la tapa y una que gotea por un hilo. El maestro les ayuda a nombrar cada sistema y a observar cómo cae el agua."
+   },
+   "P": {
+    "titulo": "Cuadro de riego",
+    "actividad": "Los estudiantes completan un cuadro comparando los tres sistemas: cómo cae el agua, cuánta se gasta y dónde se usa. El maestro revisa cada fila y corrige en el momento las ideas equivocadas."
+   },
+   "L": {
+    "titulo": "Maqueta de chacra",
+    "actividad": "Los estudiantes construyen en grupos una maqueta con un sistema de riego por goteo con botellas recicladas y explican por qué ahorra agua. Ayudan a otro grupo a regular el goteo."
+   }
+  },
+  "verificacion": "Explica las diferencias de 3 sistemas de riego y elige el adecuado para una zona seca dando una razón."
+ },
+ {
+  "id": "tec-4-t1-f1",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Tecnologías propias",
+  "objetivo": "Procesos de deshidratación de alimentos según contexto.",
+  "fuente": "Procesos de deshidratación de alimentos según contexto.",
+  "proposito": "Describir y aplicar los pasos de un proceso de deshidratación de alimentos del contexto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Fruta al sol",
+    "actividad": "Los estudiantes cortan con el maestro rodajas de manzana o plátano, las colocan en una rejilla limpia al sol y las cubren con tul. El maestro les explica que el sol saca el agua y así el alimento dura más."
+   },
+   "P": {
+    "titulo": "Registro de secado",
+    "actividad": "Los estudiantes pesan o miden las rodajas cada día y anotan los cambios en una tabla. El maestro revisa el registro y corrige al momento si olvidan voltearlas o cubrirlas."
+   },
+   "L": {
+    "titulo": "Del chuño al charque",
+    "actividad": "Los estudiantes comparan la deshidratación de la fruta con la del chuño o el charque, preguntando en casa, y presentan un cuadro de pasos. Explican a un compañero por qué se deshidrata el alimento."
+   }
+  },
+  "verificacion": "Describe en orden 4 pasos de un proceso de deshidratación y explica por qué el alimento seco dura más."
+ },
+ {
+  "id": "tec-4-t2-f0",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Robótica",
+  "objetivo": "Diseño físico o digital del plano de construcción de un robot móvil.",
+  "fuente": "Diseño físico y/o digital (Paint) del plano de construcción de un robot móvil.",
+  "proposito": "Dibujar el plano de un robot móvil con sus medidas, piezas y materiales.",
+  "estaciones": {
+   "N": {
+    "titulo": "Plano con regla",
+    "actividad": "Los estudiantes dibujan con regla, junto al maestro, la vista de lado de un robot móvil sencillo con cuerpo y cuatro ruedas. El maestro les enseña a anotar las medidas en centímetros sobre cada línea."
+   },
+   "P": {
+    "titulo": "Lista de piezas",
+    "actividad": "Los estudiantes completan su plano con la lista de piezas, el material y la medida de cada una. El maestro revisa que las medidas coincidan con el dibujo y corrige en el momento."
+   },
+   "L": {
+    "titulo": "Plano para otro",
+    "actividad": "Los estudiantes intercambian planos y comprueban si un compañero podría construir el robot sólo con ese dibujo. Le sugieren qué medida o pieza falta."
+   }
+  },
+  "verificacion": "Presenta un plano de robot móvil con al menos 5 piezas medidas y la lista de materiales."
+ },
+ {
+  "id": "tec-4-t2-f1",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Hoja de cálculo: celdas, operaciones básicas, tablas y gráfico de barras.",
+  "fuente": "Hoja de cálculo Excel: funciones básicas (combinación y operaciones básicas con celdas, tablas y gráfico de barras y otros).",
+  "proposito": "Ingresar datos en una hoja de cálculo, realizar sumas y elaborar un gráfico de barras.",
+  "estaciones": {
+   "N": {
+    "titulo": "Celda por celda",
+    "actividad": "Los estudiantes reconocen con el maestro filas, columnas y celdas, y escriben en la hoja de cálculo los nombres y cantidades de frutas de una lista. El maestro les muestra cómo moverse con las flechas del teclado."
+   },
+   "P": {
+    "titulo": "Sumo con fórmula",
+    "actividad": "Los estudiantes escriben una tabla de gastos de la tiendita escolar y calculan el total con una fórmula de suma. El maestro revisa cada fórmula y corrige al momento el signo igual o las celdas mal elegidas."
+   },
+   "L": {
+    "titulo": "Encuesta del curso",
+    "actividad": "Los estudiantes registran en la hoja de cálculo una encuesta del curso sobre su fruta favorita, hacen el gráfico de barras y lo explican. Ayudan a un compañero a poner título al gráfico."
+   }
+  },
+  "verificacion": "Registra una tabla de 5 datos, calcula su total con una fórmula y elabora un gráfico de barras con título."
+ },
+ {
+  "id": "tec-4-t3-f0",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Redes sociales: empleo adecuado y responsable de las aplicaciones.",
+  "fuente": "Redes sociales: WhatsApp, Telegram, Facebook, Instagram y TikTok. (empleo adecuado y responsable de las aplicaciones).",
+  "proposito": "Aplicar normas de uso responsable y seguro de las redes sociales.",
+  "estaciones": {
+   "N": {
+    "titulo": "Lo que no se comparte",
+    "actividad": "Los estudiantes clasifican con el maestro tarjetas de datos en «se puede compartir» y «no se comparte» (dirección, contraseña, fotos de la casa). El maestro explica cada caso con un ejemplo cercano."
+   },
+   "P": {
+    "titulo": "Casos de chat",
+    "actividad": "Los estudiantes leen mensajes de chat impresos y deciden qué responder ante un desconocido, una burla o una cadena falsa. El maestro revisa cada respuesta en el momento y corrige las que ponen en riesgo."
+   },
+   "L": {
+    "titulo": "Campaña responsable",
+    "actividad": "Los estudiantes elaboran en grupos un afiche o un video corto con normas de uso responsable de las redes y lo presentan al curso. Explican a un compañero qué hacer si recibe un mensaje que lo incomoda."
+   }
+  },
+  "verificacion": "Identifica 5 de 6 datos que no se deben compartir y propone una respuesta segura para 3 casos de chat."
+ },
+ {
+  "id": "tec-4-t3-f1",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Plataforma de gestión de aula: función y uso adecuado.",
+  "fuente": "Plataforma de gestión de aula: Classroom, Moodle y otros (función y uso adecuado).",
+  "proposito": "Ingresar a la plataforma de gestión de aula, revisar una tarea y entregarla.",
+  "estaciones": {
+   "N": {
+    "titulo": "Entro a mi clase",
+    "actividad": "Los estudiantes ingresan con el maestro a la plataforma de gestión de aula del curso o a una maqueta impresa de sus pantallas. El maestro les muestra dónde están los avisos y las tareas."
+   },
+   "P": {
+    "titulo": "Entrego mi tarea",
+    "actividad": "Los estudiantes abren una tarea, leen la consigna, adjuntan un archivo o escriben su respuesta y la entregan. El maestro verifica cada entrega al momento y corrige si quedó sin enviar."
+   },
+   "L": {
+    "titulo": "Tutor de plataforma",
+    "actividad": "Los estudiantes escriben un comentario respetuoso en el tablón y guían a un compañero en la entrega de su tarea. Explican la diferencia entre comentario público y privado."
+   }
+  },
+  "verificacion": "Ingresa a la plataforma, abre una tarea y la entrega con archivo o respuesta escrita dentro del plazo."
+ },
+ {
+  "id": "tec-5-t1-f0",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Tecnologías propias",
+  "objetivo": "Tecnologías y mecanismos para la cosecha de agua según contexto.",
+  "fuente": "Tecnologías y/o mecanismos para la Cosecha de agua según contexto.",
+  "proposito": "Explicar y construir un mecanismo sencillo de cosecha de agua de lluvia según el contexto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Agua del techo",
+    "actividad": "Los estudiantes observan con el maestro cómo el agua de lluvia corre por el techo de la escuela o por una lámina inclinada hacia un recipiente. Con un rociador, prueban junto al maestro una canaleta de botella partida."
+   },
+   "P": {
+    "titulo": "Comparo mecanismos",
+    "actividad": "Los estudiantes comparan en un cuadro la cosecha de agua en techos, atajados y qochas, indicando dónde se usa cada una y cuánta agua guarda. El maestro revisa cada fila al momento y corrige con fotos de su región cuando confunden un atajado con una qocha."
+   },
+   "L": {
+    "titulo": "Maqueta de cosecha",
+    "actividad": "Los estudiantes construyen en grupos una maqueta de cosecha de agua con canaleta, filtro de arena y tanque de botella, y miden el agua recogida con un vaso. Ayudan a otro grupo a mejorar la inclinación de su canaleta."
+   }
+  },
+  "verificacion": "Construye una maqueta de cosecha de agua que recoge al menos medio litro y explica 2 mecanismos según el contexto."
+ },
+ {
+  "id": "tec-5-t1-f1",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Robótica",
+  "objetivo": "Fundamentos de la robótica: tipos, funciones y características de los robots.",
+  "fuente": "Fundamentos de la robótica (tipos, funciones y características).",
+  "proposito": "Clasificar robots según su tipo y función y reconocer sus características principales.",
+  "estaciones": {
+   "N": {
+    "titulo": "¿Es un robot?",
+    "actividad": "Los estudiantes observan láminas de una licuadora, un brazo robótico, un robot aspiradora y un juguete a cuerda, y el maestro les ayuda a decidir cuál es robot. El maestro explica las tres características: siente, decide y actúa."
+   },
+   "P": {
+    "titulo": "Clasifico robots",
+    "actividad": "Los estudiantes clasifican tarjetas de robots en industriales, de servicio, móviles y educativos, anotando su función. El maestro revisa la clasificación y corrige al momento."
+   },
+   "L": {
+    "titulo": "Ficha de robot",
+    "actividad": "Los estudiantes investigan un robot que ayude en Bolivia, como en la minería o la agricultura, y presentan una ficha con tipo, función y características. Revisan la ficha de un compañero."
+   }
+  },
+  "verificacion": "Clasifica 6 robots por tipo y explica la función y características de 2 de ellos."
+ },
+ {
+  "id": "tec-5-t2-f0",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Robótica",
+  "objetivo": "Componentes electrónicos para la construcción de mecanismos: pequeños motores y su conexión.",
+  "fuente": "Componentes electrónicos para la construcción de mecanismos (pequeños motores o transformadores).",
+  "proposito": "Conectar un pequeño motor a una fuente de energía para mover un mecanismo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Gira el motor",
+    "actividad": "Los estudiantes conectan con el maestro un motor pequeño de juguete a un portapilas y observan cómo gira. El maestro les muestra que al invertir los cables cambia el sentido de giro."
+   },
+   "P": {
+    "titulo": "Ventilador casero",
+    "actividad": "Los estudiantes montan una hélice de cartón en el eje del motor e incorporan un interruptor de clip. El maestro revisa cada conexión y corrige al momento cables sueltos o hélices mal centradas."
+   },
+   "L": {
+    "titulo": "Mecanismo útil",
+    "actividad": "Los estudiantes usan el motor para mover un mecanismo de su elección (molinillo, carrusel) y explican su funcionamiento. Ayudan a un compañero a encontrar fallas en su conexión."
+   }
+  },
+  "verificacion": "Conecta un motor con interruptor, lo hace girar en ambos sentidos y explica cómo cambió el giro."
+ },
+ {
+  "id": "tec-5-t2-f1",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Robótica",
+  "objetivo": "Juguete robot móvil y el uso de fuentes de energía: pilas y baterías.",
+  "fuente": "Juguete robot móvil y el uso de fuentes de energía (pilas y/o baterías).",
+  "proposito": "Construir un juguete robot móvil que se desplace con un motor y pilas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ruedas en marcha",
+    "actividad": "Los estudiantes pegan el motor a una base de cartón con ruedas de tapas y conectan las pilas con la ayuda del maestro. El maestro les explica el polo positivo y negativo antes de conectar."
+   },
+   "P": {
+    "titulo": "Ajusto el robot",
+    "actividad": "Los estudiantes prueban su robot en el piso y ajustan las ruedas o la liga de transmisión hasta que avanza recto. El maestro observa la prueba y corrige al momento el contacto de las pilas."
+   },
+   "L": {
+    "titulo": "Rally de robots",
+    "actividad": "Los estudiantes compiten en un recorrido marcado y explican qué fuente de energía usaron y cómo la cuidan. Ayudan a un compañero cuyo robot no avanza."
+   }
+  },
+  "verificacion": "Su robot móvil recorre 2 metros con motor y pilas y explica cómo conectó la fuente de energía."
+ },
+ {
+  "id": "tec-5-t3-f0",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Aplicaciones de Google Drive: documentos, hojas de cálculo y presentaciones desde la computadora o dispositivos móviles.",
+  "fuente": "Aplicaciones de Google Drive: Word, Excel y PowerPoint desde la computadora y/o dispositivos móviles.",
+  "proposito": "Crear, guardar y compartir un documento en las aplicaciones de Drive.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi carpeta en Drive",
+    "actividad": "Los estudiantes ingresan con el maestro a la cuenta del curso, crean una carpeta con su nombre y dentro un documento. El maestro les muestra dónde se guarda automáticamente."
+   },
+   "P": {
+    "titulo": "Presentación de 3 diapositivas",
+    "actividad": "Los estudiantes crean una presentación de tres diapositivas con título, imagen y texto sobre un tema de clase. El maestro revisa cada una al momento y corrige el orden o el texto excesivo."
+   },
+   "L": {
+    "titulo": "Trabajo compartido",
+    "actividad": "Los estudiantes comparten su documento con un compañero, que escribe un comentario de mejora, y luego lo corrigen. Explican cómo compartir con permiso de sólo lectura."
+   }
+  },
+  "verificacion": "Crea en Drive una presentación de 3 diapositivas, la guarda en su carpeta y la comparte con el maestro."
+ },
+ {
+  "id": "tec-5-t3-f1",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Programación por bloques: secuencias de instrucciones para mover un personaje.",
+  "fuente": "Programación por bloques: Scratch Jr, TinkerCad, S4A, Mbloc y/o otros).",
+  "proposito": "Programar por bloques una secuencia de instrucciones que mueve un personaje.",
+  "estaciones": {
+   "N": {
+    "titulo": "Robot humano",
+    "actividad": "Los estudiantes dan instrucciones con tarjetas de flechas al maestro, que camina sobre una cuadrícula de tiza como si fuera un robot. Luego arman la misma secuencia con bloques en la pantalla con el maestro a su lado."
+   },
+   "P": {
+    "titulo": "Llega a la meta",
+    "actividad": "Los estudiantes programan un personaje para llegar a una meta usando bloques de mover, girar y repetir. El maestro revisa al ejecutar y les ayuda a encontrar el bloque equivocado."
+   },
+   "L": {
+    "titulo": "Mi animación",
+    "actividad": "Los estudiantes crean una animación breve con dos personajes y un diálogo y la muestran al curso. Ayudan a un compañero a corregir su programa."
+   }
+  },
+  "verificacion": "Programa una secuencia de al menos 5 bloques, con un bloque de repetición, que lleva al personaje a la meta."
+ },
+ {
+  "id": "tec-6-t1-f0",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Tecnologías propias",
+  "objetivo": "Procesamiento y uso de plantas medicinales del contexto.",
+  "fuente": "Procesamiento y uso de plantas medicinales del contexto.",
+  "proposito": "Describir el procesamiento de plantas medicinales del contexto: recolección, secado, conservación y uso.",
+  "estaciones": {
+   "N": {
+    "titulo": "Reconozco plantas",
+    "actividad": "Los estudiantes observan y huelen muestras de manzanilla, muña, eucalipto y wira wira que el maestro trae, y anotan su nombre en una etiqueta. El maestro recuerda que no se ingiere ninguna planta sin un adulto."
+   },
+   "P": {
+    "titulo": "Secado y etiquetado",
+    "actividad": "Los estudiantes secan en sombra un manojo de manzanilla o muña y preparan una bolsita con etiqueta de nombre, uso y fecha. El maestro revisa cada paso y corrige en el momento el secado al sol directo o la etiqueta incompleta."
+   },
+   "L": {
+    "titulo": "Herbario del aula",
+    "actividad": "Los estudiantes elaboran en grupos un herbario con cinco plantas medicinales y su procesamiento, consultando a sus familias. Explican a un compañero de otro grupo el uso de una planta."
+   }
+  },
+  "verificacion": "Describe en orden 4 pasos del procesamiento de una planta medicinal y prepara una muestra seca correctamente etiquetada."
+ },
+ {
+  "id": "tec-6-t1-f1",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Robótica",
+  "objetivo": "Fundamentos de robótica: historia, leyes, componentes y sus funciones.",
+  "fuente": "Fundamentos de robótica: Historia, leyes, componentes y sus funciones.",
+  "proposito": "Explicar las leyes de la robótica e identificar los componentes de un robot y su función.",
+  "estaciones": {
+   "N": {
+    "titulo": "Sensor, cerebro, motor",
+    "actividad": "Los estudiantes comparan un robot con el cuerpo humano junto al maestro: sensores con los sentidos, controlador con el cerebro y motores con los músculos. Señalan cada componente en una lámina."
+   },
+   "P": {
+    "titulo": "Tabla de componentes",
+    "actividad": "Los estudiantes completan una tabla de componentes de un robot (sensor, controlador, actuador, fuente de energía, estructura) con su función. El maestro revisa al momento y corrige con un ejemplo concreto."
+   },
+   "L": {
+    "titulo": "Línea de tiempo",
+    "actividad": "Los estudiantes elaboran una línea de tiempo de la historia de la robótica y debaten un caso aplicando las tres leyes de la robótica. Explican a un compañero la ley que no comprendió."
+   }
+  },
+  "verificacion": "Nombra 5 componentes de un robot con su función y explica con un ejemplo una ley de la robótica."
+ },
+ {
+  "id": "tec-6-t2-f0",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Robótica",
+  "objetivo": "Electrónica básica orientada a la robótica: componentes electrónicos en físico o en simuladores.",
+  "fuente": "Electrónica básica orientada a la robótica (Componentes electrónicos en físico y/o simuladores).",
+  "proposito": "Identificar y conectar componentes electrónicos básicos (LED, resistencia, pila) en un circuito físico o simulado.",
+  "estaciones": {
+   "N": {
+    "titulo": "Conozco el LED",
+    "actividad": "Los estudiantes observan un LED y una resistencia y el maestro les muestra la pata larga y la corta. Encienden juntos un LED con una pila de botón o en un simulador."
+   },
+   "P": {
+    "titulo": "Circuito en serie",
+    "actividad": "Los estudiantes arman en protoboard o simulador un circuito con pila, resistencia y LED. El maestro revisa la polaridad y corrige al momento las conexiones invertidas."
+   },
+   "L": {
+    "titulo": "Circuito con pulsador",
+    "actividad": "Los estudiantes agregan un pulsador al circuito y explican el recorrido de la corriente. Ayudan a un compañero cuyo LED no enciende a revisar su circuito."
+   }
+  },
+  "verificacion": "Arma un circuito con pila, resistencia y LED que enciende con la polaridad correcta y explica la función de cada componente."
+ },
+ {
+  "id": "tec-6-t2-f1",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Robótica",
+  "objetivo": "Programación de un semáforo con LED en Arduino en físico o simulador.",
+  "fuente": "Programación de un semáforo con LED.",
+  "proposito": "Programar en Arduino o en un simulador la secuencia de un semáforo con tres LED.",
+  "estaciones": {
+   "N": {
+    "titulo": "Un LED parpadea",
+    "actividad": "Los estudiantes cargan junto al maestro el ejemplo de parpadeo en Arduino o en el simulador y cambian el tiempo de espera. El maestro les explica qué hace cada línea."
+   },
+   "P": {
+    "titulo": "Tres luces",
+    "actividad": "Los estudiantes conectan tres LED a tres pines y programan la secuencia verde, amarillo y rojo con sus tiempos. El maestro revisa el programa y corrige al momento los pines mal declarados."
+   },
+   "L": {
+    "titulo": "Semáforo de cruce",
+    "actividad": "Los estudiantes programan un semáforo para vehículos y peatones y lo presentan en una maqueta de esquina. Ayudan a un compañero a encontrar un error en su código."
+   }
+  },
+  "verificacion": "Su semáforo enciende verde, amarillo y rojo en secuencia correcta con tiempos definidos y explica 3 líneas del programa."
+ },
+ {
+  "id": "tec-6-t3-f0",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Hojas electrónicas: fórmulas, funciones de suma y promedio y gráficos.",
+  "fuente": "Hojas electrónicas Excel en la computadora personal y dispositivos móviles.",
+  "proposito": "Usar fórmulas y funciones de suma y promedio en una hoja electrónica y representar los datos en un gráfico.",
+  "estaciones": {
+   "N": {
+    "titulo": "Fórmula paso a paso",
+    "actividad": "Los estudiantes escriben con el maestro sus notas de una semana en una hoja electrónica y calculan la suma con el signo igual. El maestro les muestra cómo se arrastra la fórmula."
+   },
+   "P": {
+    "titulo": "Promedio del curso",
+    "actividad": "Los estudiantes calculan con funciones la suma y el promedio de datos de una encuesta del curso. El maestro revisa al momento y corrige rangos mal seleccionados."
+   },
+   "L": {
+    "titulo": "Informe con gráfico",
+    "actividad": "Los estudiantes elaboran un informe de la tiendita escolar con tabla, totales, promedios y gráfico, en la computadora o en el celular. Explican a un compañero cómo cambiar el tipo de gráfico."
+   }
+  },
+  "verificacion": "Elabora una tabla con suma y promedio calculados con funciones y un gráfico con título y ejes rotulados."
+ },
+ {
+  "id": "tec-6-t3-f1",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Herramientas TIC",
+  "objetivo": "Edición de imágenes y videos educativos.",
+  "fuente": "Edición de imágenes y videos educativos (Window Movie Maker, KineMaster, Canva, y otros).",
+  "proposito": "Editar una imagen o un video educativo breve con recorte, texto y transición.",
+  "estaciones": {
+   "N": {
+    "titulo": "Recorto mi foto",
+    "actividad": "Los estudiantes recortan y agregan texto a una fotografía de su escuela en un editor sencillo, con el maestro a su lado mostrando cada botón. El maestro les enseña a guardar el archivo con nombre."
+   },
+   "P": {
+    "titulo": "Video de 30 segundos",
+    "actividad": "Los estudiantes editan un video corto uniendo tres tomas con transiciones y un título. El maestro revisa al momento la duración y la legibilidad del texto."
+   },
+   "L": {
+    "titulo": "Cápsula educativa",
+    "actividad": "Los estudiantes producen en grupos un video educativo de un minuto sobre un tema de clase, citando de dónde salieron las imágenes. Ayudan a otro grupo a agregar subtítulos."
+   }
+  },
+  "verificacion": "Edita un video de 30 a 60 segundos con al menos 3 tomas, una transición y un título legible."
+ }
+]
