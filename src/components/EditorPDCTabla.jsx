@@ -729,8 +729,11 @@ export default function EditorPDCTabla({
                             semana: n,
                           })
                         : null
+                      // Una semana vacía tiene contenido y capacidades indefinidos, y
+                      // `undefined === undefined` daba por elegidas capacidades que no
+                      // existen: el editor se caía al armar un plan con menos de 4 temas.
                       const capsSemana =
-                        semana?.capacidades?.contenidoId === semana?.contenido?.id
+                        semana?.capacidades && semana.capacidades.contenidoId === semana.contenido?.id
                           ? (semana.capacidades.items ?? []).map((i) => i.id)
                           : []
                       const criterioCap = criterioCapacidadVigente(areaActual)
