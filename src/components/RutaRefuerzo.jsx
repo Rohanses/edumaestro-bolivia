@@ -292,6 +292,8 @@ export default function RutaRefuerzo({
           onRefuerzo={onRefuerzo}
           onDescargar={() => descargar(['hoja'])}
           descargando={descargando === 'hoja'}
+          onHojas={areaClave === 'cap' ? () => descargar(['estudiantes']) : null}
+          descargandoHojas={descargando === 'estudiantes'}
           onIdentificar={() => setVista('identificar')}
         />
       ) : null}
@@ -408,7 +410,7 @@ function Marcar({ titulo, ayuda, momento, curso, niveles, areaClave, valorDe, co
   )
 }
 
-function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, onRefuerzo, onDescargar, descargando, onIdentificar }) {
+function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, onRefuerzo, onDescargar, descargando, onIdentificar, onHojas, descargandoHojas }) {
   const { grupos, sinMarca } = estaciones({
     refuerzo,
     curso,
@@ -509,7 +511,18 @@ function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, o
           Sin marcar todavía ({sinMarca.length}): {sinMarca.map((x) => x.estudiante.name).join(', ')}.
         </p>
       ) : null}
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {/* Capacidades: una hoja por estudiante con la consigna de su estación. */}
+        {onHojas ? (
+          <button
+            type="button"
+            disabled={descargandoHojas}
+            onClick={onHojas}
+            className="rounded-lg border border-primary/40 bg-card px-4 py-2 text-sm font-semibold text-primary disabled:opacity-50"
+          >
+            {descargandoHojas ? 'Preparando…' : '🖨️ Hojas para cada estudiante (PDF)'}
+          </button>
+        ) : null}
         <button
           type="button"
           disabled={descargando}

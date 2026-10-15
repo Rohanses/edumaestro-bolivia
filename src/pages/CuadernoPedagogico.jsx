@@ -3491,7 +3491,7 @@ function CuadernoEditor({ userId }) {
         claveDe: claveEstudiante,
         partes,
       });
-      const que = partes.includes("familia") ? "notas-familia" : "estaciones";
+      const que = partes.includes("familia") ? "notas-familia" : partes.includes("estudiantes") ? "hojas-estudiantes" : "estaciones";
       doc.save(nombreCuaderno(`ruta-refuerzo-${que}-${periodo.id}`, { config, grupos: [curso] }));
       track("ruta_refuerzo_descargada", { area: areaClave, parte: que, estudiantes: curso.students?.length ?? 0 });
     } catch (error) {

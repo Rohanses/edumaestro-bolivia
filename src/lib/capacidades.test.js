@@ -175,3 +175,19 @@ describe('la capacidad en el PDC', () => {
     expect(criterioCapacidadVigente(area)).toBeNull()
   })
 })
+
+describe('las capacidades en la Ruta de refuerzo', () => {
+  it('cada capacidad trae indicador, tres estaciones, consigna por grupo y qué hacer en casa', async () => {
+    const { RUTA_CAPACIDADES, hojaDeCapacidad, casaDeCapacidad, indDeCapacidad } =
+      await import('./capacidades.js')
+    for (const c of CAPACIDADES) {
+      const r = RUTA_CAPACIDADES[c.id]
+      expect(r.indicador.length).toBeGreaterThan(20)
+      expect(r.estaciones).toHaveLength(3)
+      for (const n of ['N', 'P', 'L']) {
+        expect(hojaDeCapacidad(indDeCapacidad(c.id), n).length).toBeGreaterThan(30)
+        expect(casaDeCapacidad(indDeCapacidad(c.id), n).length).toBeGreaterThan(30)
+      }
+    }
+  })
+})
