@@ -128,6 +128,26 @@ export default function Landing() {
               Ya tengo cuenta
             </Link>
           </div>
+          {/* Los padres llegan aquí sin saber que existe /familia: sin esta
+              entrada, el Espacio familia sólo era alcanzable con el enlace exacto. */}
+          <Link
+            to="/familia/entrar"
+            onClick={() => track('landing_familia')}
+            className="lift mx-auto mt-6 flex max-w-md items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/40"
+          >
+            <span className="text-3xl" aria-hidden="true">
+              👨‍👩‍👧
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-base font-semibold text-slate-900">Soy mamá o papá</span>
+              <span className="block text-sm text-slate-500">
+                Actividades para ayudar a tu hijo en casa con lo que aprende en la escuela. Gratis.
+              </span>
+            </span>
+            <span className="text-xl text-primary" aria-hidden="true">
+              ›
+            </span>
+          </Link>
         </section>
 
         {/* Cómo funciona */}
