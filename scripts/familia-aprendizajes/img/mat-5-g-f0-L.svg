@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 248" role="img" aria-label="Plano de un barrio. Dos calles horizontales paralelas, Calle Potosí y Calle Sucre, separadas 3 cm en los dos extremos. Una calle vertical, Calle Oruro, las cruza formando esquinas rectas marcadas con cuadraditos. Una avenida en diagonal corta las calles; donde cruza la Calle Potosí se marca un ángulo agudo de un lado y uno obtuso del otro." stroke-linecap="round" stroke-linejoin="round">
+<line x1="16" y1="70" x2="324" y2="70" class="ink" stroke-width="4"/>
+<line x1="16" y1="150" x2="324" y2="150" class="ink" stroke-width="4"/>
+<line x1="172" y1="26" x2="172" y2="200" class="ink" stroke-width="4"/>
+<line x1="196" y1="214" x2="304" y2="22" class="ink" stroke-width="4"/>
+<rect x="175" y="51" width="16" height="16" rx="0" class="green"/><rect x="175" y="51" width="16" height="16" rx="0" class="ink" stroke-width="2"/>
+<rect x="175" y="131" width="16" height="16" rx="0" class="green"/><rect x="175" y="131" width="16" height="16" rx="0" class="ink" stroke-width="2"/>
+<path d="M 277 70 L 299 70 A 22 22 0 0 0 287.8 50.8 Z" class="warm"/><path d="M 299 70 A 22 22 0 0 0 287.8 50.8" class="ink" stroke-width="2"/>
+<path d="M 277 70 L 287.8 50.8 A 22 22 0 0 0 255 70 Z" class="accent"/><path d="M 287.8 50.8 A 22 22 0 0 0 255 70" class="ink" stroke-width="2"/>
+<text class="lbl b" x="22" y="61" font-size="13" text-anchor="start">Calle Potosí</text>
+<text class="lbl b" x="22" y="141" font-size="13" text-anchor="start">Calle Sucre</text>
+<text class="lbl b" x="180" y="36" font-size="13" text-anchor="start">Calle Oruro</text>
+<text class="lbl b" x="208" y="206" font-size="13" text-anchor="start">Avenida</text>
+<line x1="36" y1="76" x2="36" y2="144" class="ink" stroke-width="1.5" stroke-dasharray="3 4"/>
+<line x1="306" y1="76" x2="306" y2="144" class="ink" stroke-width="1.5" stroke-dasharray="3 4"/>
+<text class="lbl" x="42" y="116" font-size="13" text-anchor="start">3 cm</text>
+<text class="lbl" x="300" y="116" font-size="13" text-anchor="end">3 cm</text>
+<rect x="20" y="223" width="16" height="16" rx="0" class="green"/><rect x="20" y="223" width="16" height="16" rx="0" class="ink" stroke-width="2"/>
+<text class="lbl" x="44" y="236" font-size="14" text-anchor="start">recto</text>
+<rect x="120" y="223" width="16" height="16" rx="0" class="warm"/><rect x="120" y="223" width="16" height="16" rx="0" class="ink" stroke-width="2"/>
+<text class="lbl" x="144" y="236" font-size="14" text-anchor="start">agudo</text>
+<rect x="226" y="223" width="16" height="16" rx="0" class="accent"/><rect x="226" y="223" width="16" height="16" rx="0" class="ink" stroke-width="2"/>
+<text class="lbl" x="250" y="236" font-size="14" text-anchor="start">obtuso</text>
+</svg>

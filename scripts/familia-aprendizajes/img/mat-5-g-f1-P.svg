@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 252" role="img" aria-label="Una escalera de tres peldaños: arriba m, en el medio cm y abajo mm. De m a cm se baja multiplicando por 100 y se sube dividiendo entre 100; de cm a mm se baja multiplicando por 10 y se sube dividiendo entre 10. Abajo: bajar multiplica, subir divide; 2 m = 200 cm = 2000 mm." stroke-linecap="round" stroke-linejoin="round">
+<rect x="30" y="30" width="80" height="40" rx="6" class="soft"/><rect x="30" y="30" width="80" height="40" rx="6" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="70" y="57" font-size="18" text-anchor="middle">m</text>
+<rect x="130" y="90" width="80" height="40" rx="6" class="soft"/><rect x="130" y="90" width="80" height="40" rx="6" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="170" y="117" font-size="18" text-anchor="middle">cm</text>
+<rect x="230" y="150" width="80" height="40" rx="6" class="soft"/><rect x="230" y="150" width="80" height="40" rx="6" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="270" y="177" font-size="18" text-anchor="middle">mm</text>
+<path d="M 110 50 L 170 50 L 170 84" class="ink" stroke-width="2.5"/><polyline points="166.2,79 170,86 173.8,79" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="140" y="42" font-size="14" text-anchor="middle">× 100</text>
+<path d="M 128 110 L 70 110 L 70 76" class="ink" stroke-width="2.5"/><polyline points="73.8,81 70,74 66.2,81" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="98" y="128" font-size="14" text-anchor="middle">÷ 100</text>
+<path d="M 210 110 L 270 110 L 270 144" class="ink" stroke-width="2.5"/><polyline points="266.2,139 270,146 273.8,139" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="240" y="102" font-size="14" text-anchor="middle">× 10</text>
+<path d="M 228 170 L 170 170 L 170 136" class="ink" stroke-width="2.5"/><polyline points="173.8,141 170,134 166.2,141" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="198" y="188" font-size="14" text-anchor="middle">÷ 10</text>
+<text class="lbl b" x="170" y="218" font-size="15" text-anchor="middle">Bajar multiplica · subir divide</text>
+<text class="lbl" x="170" y="242" font-size="15" text-anchor="middle">2 m = 200 cm = 2000 mm</text>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270" role="img" aria-label="Una tira vertical con 21 rayitas, de −10 abajo a 10 arriba y el 0 en el medio; arriba dice calor y abajo frío. Una tapita está en −3 y sube 5 rayitas, de una en una, hasta llegar a 2. Al lado: −3 + 5 = 2; subir es sumar y bajar es restar." stroke-linecap="round" stroke-linejoin="round">
+<rect x="112" y="8" width="44" height="260" rx="6" class="soft"/><rect x="112" y="8" width="44" height="260" rx="6" class="ink" stroke-width="2.5"/>
+<line x1="136" y1="258" x2="156" y2="258" class="ink" stroke-width="1.6"/>
+<text class="lbl" x="104" y="263" font-size="13" text-anchor="end">−10</text>
+<line x1="144" y1="246" x2="156" y2="246" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="234" x2="156" y2="234" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="222" x2="156" y2="222" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="210" x2="156" y2="210" class="ink" stroke-width="1.6"/>
+<line x1="136" y1="198" x2="156" y2="198" class="ink" stroke-width="1.6"/>
+<text class="lbl" x="104" y="203" font-size="13" text-anchor="end">−5</text>
+<line x1="144" y1="186" x2="156" y2="186" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="174" x2="156" y2="174" class="ink" stroke-width="1.6"/>
+<text class="lbl b" x="104" y="179" font-size="13" text-anchor="end">−3</text>
+<line x1="144" y1="162" x2="156" y2="162" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="150" x2="156" y2="150" class="ink" stroke-width="1.6"/>
+<line x1="136" y1="138" x2="156" y2="138" class="ink" stroke-width="3"/>
+<text class="lbl b" x="104" y="143" font-size="13" text-anchor="end">0</text>
+<line x1="144" y1="126" x2="156" y2="126" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="114" x2="156" y2="114" class="ink" stroke-width="1.6"/>
+<text class="lbl b" x="104" y="119" font-size="13" text-anchor="end">2</text>
+<line x1="144" y1="102" x2="156" y2="102" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="90" x2="156" y2="90" class="ink" stroke-width="1.6"/>
+<line x1="136" y1="78" x2="156" y2="78" class="ink" stroke-width="1.6"/>
+<text class="lbl" x="104" y="83" font-size="13" text-anchor="end">5</text>
+<line x1="144" y1="66" x2="156" y2="66" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="54" x2="156" y2="54" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="42" x2="156" y2="42" class="ink" stroke-width="1.6"/>
+<line x1="144" y1="30" x2="156" y2="30" class="ink" stroke-width="1.6"/>
+<line x1="136" y1="18" x2="156" y2="18" class="ink" stroke-width="1.6"/>
+<text class="lbl" x="104" y="23" font-size="13" text-anchor="end">10</text>
+<text class="lbl" x="134" y="18" font-size="13" text-anchor="middle"></text>
+<text class="lbl b" x="48" y="89" font-size="14" text-anchor="middle">calor</text>
+<text class="lbl b" x="48" y="197" font-size="14" text-anchor="middle">frío</text>
+<line x1="48" y1="66" x2="48" y2="24" class="ink" stroke-width="2.5"/><polyline points="51.8,31 48,24 44.2,31" class="ink" stroke-width="2.5"/>
+<line x1="48" y1="210" x2="48" y2="252" class="ink" stroke-width="2.5"/><polyline points="44.2,245 48,252 51.8,245" class="ink" stroke-width="2.5"/>
+<circle cx="134" cy="174" r="9" class="warm"/><circle cx="134" cy="174" r="9" class="ink" stroke-width="2.5"/><circle cx="134" cy="174" r="5.6" class="ink" stroke-width="1.5"/>
+<circle cx="134" cy="114" r="9" class="ink" stroke-width="2.5" stroke-dasharray="3 4"/>
+<path d="M 160 174 Q 176 168.0 160 164" class="ink" stroke-width="2"/>
+<path d="M 160 162 Q 176 156.0 160 152" class="ink" stroke-width="2"/>
+<path d="M 160 150 Q 176 144.0 160 140" class="ink" stroke-width="2"/>
+<path d="M 160 138 Q 176 132.0 160 128" class="ink" stroke-width="2"/>
+<path d="M 160 126 Q 176 120.0 160 116" class="ink" stroke-width="2"/>
+<text class="lbl b" x="182" y="149" font-size="14" text-anchor="start">sube 5 rayitas</text>
+<text class="lbl" x="182" y="179" font-size="13" text-anchor="start">empieza en −3</text>
+<text class="lbl" x="182" y="119" font-size="13" text-anchor="start">llega a 2</text>
+<rect x="182" y="198" width="150" height="30" rx="6" class="green"/><rect x="182" y="198" width="150" height="30" rx="6" class="ink" stroke-width="2"/>
+<text class="lbl b" x="257" y="219" font-size="16" text-anchor="middle">−3 + 5 = 2</text>
+<text class="lbl" x="182" y="241.4" font-size="13" text-anchor="start">subir = sumar</text>
+<text class="lbl" x="182" y="260.6" font-size="13" text-anchor="start">bajar = restar</text>
+</svg>

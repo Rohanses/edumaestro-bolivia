@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" role="img" aria-label="Esqueleto de una caja armado con 12 fideos unidos por 8 bolitas de masa: dos cuadrados, uno adelante y otro atrás, unidos por 4 fideos. Al lado: 12 fideos son las aristas y 8 bolitas son los vértices." stroke-linecap="round" stroke-linejoin="round">
+<polygon points="80,38.5 175,38.5 175,33.5 80,33.5" class="warm"/><polygon points="80,38.5 175,38.5 175,33.5 80,33.5" class="ink" stroke-width="2"/>
+<polygon points="172.5,36 172.5,131 177.5,131 177.5,36" class="warm"/><polygon points="172.5,36 172.5,131 177.5,131 177.5,36" class="ink" stroke-width="2"/>
+<polygon points="175,128.5 80,128.5 80,133.5 175,133.5" class="warm"/><polygon points="175,128.5 80,128.5 80,133.5 175,133.5" class="ink" stroke-width="2"/>
+<polygon points="82.5,131 82.5,36 77.5,36 77.5,131" class="warm"/><polygon points="82.5,131 82.5,36 77.5,36 77.5,131" class="ink" stroke-width="2"/>
+<polygon points="29.7,83.9 81.7,37.9 78.3,34.1 26.3,80.1" class="warm"/><polygon points="29.7,83.9 81.7,37.9 78.3,34.1 26.3,80.1" class="ink" stroke-width="2"/>
+<polygon points="124.7,83.9 176.7,37.9 173.3,34.1 121.3,80.1" class="warm"/><polygon points="124.7,83.9 176.7,37.9 173.3,34.1 121.3,80.1" class="ink" stroke-width="2"/>
+<polygon points="124.7,178.9 176.7,132.9 173.3,129.1 121.3,175.1" class="warm"/><polygon points="124.7,178.9 176.7,132.9 173.3,129.1 121.3,175.1" class="ink" stroke-width="2"/>
+<polygon points="29.7,178.9 81.7,132.9 78.3,129.1 26.3,175.1" class="warm"/><polygon points="29.7,178.9 81.7,132.9 78.3,129.1 26.3,175.1" class="ink" stroke-width="2"/>
+<polygon points="28,84.5 123,84.5 123,79.5 28,79.5" class="warm"/><polygon points="28,84.5 123,84.5 123,79.5 28,79.5" class="ink" stroke-width="2"/>
+<polygon points="120.5,82 120.5,177 125.5,177 125.5,82" class="warm"/><polygon points="120.5,82 120.5,177 125.5,177 125.5,82" class="ink" stroke-width="2"/>
+<polygon points="123,174.5 28,174.5 28,179.5 123,179.5" class="warm"/><polygon points="123,174.5 28,174.5 28,179.5 123,179.5" class="ink" stroke-width="2"/>
+<polygon points="30.5,177 30.5,82 25.5,82 25.5,177" class="warm"/><polygon points="30.5,177 30.5,82 25.5,82 25.5,177" class="ink" stroke-width="2"/>
+<circle cx="80" cy="36" r="8" class="green"/><circle cx="80" cy="36" r="8" class="ink" stroke-width="2.5"/>
+<circle cx="175" cy="36" r="8" class="green"/><circle cx="175" cy="36" r="8" class="ink" stroke-width="2.5"/>
+<circle cx="175" cy="131" r="8" class="green"/><circle cx="175" cy="131" r="8" class="ink" stroke-width="2.5"/>
+<circle cx="80" cy="131" r="8" class="green"/><circle cx="80" cy="131" r="8" class="ink" stroke-width="2.5"/>
+<circle cx="28" cy="82" r="8" class="green"/><circle cx="28" cy="82" r="8" class="ink" stroke-width="2.5"/>
+<circle cx="123" cy="82" r="8" class="green"/><circle cx="123" cy="82" r="8" class="ink" stroke-width="2.5"/>
+<circle cx="123" cy="177" r="8" class="green"/><circle cx="123" cy="177" r="8" class="ink" stroke-width="2.5"/>
+<circle cx="28" cy="177" r="8" class="green"/><circle cx="28" cy="177" r="8" class="ink" stroke-width="2.5"/>
+<polygon points="205,60.5 237,60.5 237,55.5 205,55.5" class="warm"/><polygon points="205,60.5 237,60.5 237,55.5 205,55.5" class="ink" stroke-width="2"/>
+<text class="lbl b" x="245" y="63" font-size="15" text-anchor="start">12 fideos</text>
+<text class="lbl" x="245" y="82" font-size="14" text-anchor="start">(aristas)</text>
+<circle cx="221" cy="122" r="8" class="green"/><circle cx="221" cy="122" r="8" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="245" y="127" font-size="15" text-anchor="start">8 bolitas</text>
+<text class="lbl" x="245" y="146" font-size="14" text-anchor="start">(vértices)</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" role="img" aria-label="Mano bien abierta: la cuarta va de la punta del pulgar a la punta del meñique. Al lado, una mesa medida con cuartas seguidas, 1, 2, 3, sin dejar espacios." stroke-linecap="round" stroke-linejoin="round">
+<rect x="-8.5" y="-46" width="17" height="54" rx="8.5" transform="translate(66 112) rotate(-100)" class="soft"/><rect x="-8.5" y="-46" width="17" height="54" rx="8.5" transform="translate(66 112) rotate(-100)" class="ink" stroke-width="2.5"/>
+<rect x="-7.5" y="-48" width="15" height="56" rx="7.5" transform="translate(72 88) rotate(-25)" class="soft"/><rect x="-7.5" y="-48" width="15" height="56" rx="7.5" transform="translate(72 88) rotate(-25)" class="ink" stroke-width="2.5"/>
+<rect x="-7.5" y="-54" width="15" height="62" rx="7.5" transform="translate(88 82) rotate(-4)" class="soft"/><rect x="-7.5" y="-54" width="15" height="62" rx="7.5" transform="translate(88 82) rotate(-4)" class="ink" stroke-width="2.5"/>
+<rect x="-7.5" y="-50" width="15" height="58" rx="7.5" transform="translate(104 86) rotate(18)" class="soft"/><rect x="-7.5" y="-50" width="15" height="58" rx="7.5" transform="translate(104 86) rotate(18)" class="ink" stroke-width="2.5"/>
+<rect x="-6.5" y="-40" width="13" height="48" rx="6.5" transform="translate(114 100) rotate(72)" class="soft"/><rect x="-6.5" y="-40" width="13" height="48" rx="6.5" transform="translate(114 100) rotate(72)" class="ink" stroke-width="2.5"/>
+<ellipse cx="90" cy="112" rx="30" ry="30" class="soft"/>
+<path d="M 64 100 Q 60 140 90 143 Q 120 140 118 104" class="ink" stroke-width="2.5"/>
+<line x1="20.7" y1="152" x2="20.7" y2="164" class="ink" stroke-width="2.5"/>
+<line x1="152" y1="152" x2="152" y2="164" class="ink" stroke-width="2.5"/>
+<line x1="20.7" y1="158" x2="152" y2="158" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="86.4" y="178" font-size="14" text-anchor="middle">una cuarta</text>
+<text class="lbl" x="22" y="82" font-size="13" text-anchor="middle">pulgar</text>
+<text class="lbl" x="158" y="76" font-size="13" text-anchor="middle">meñique</text>
+<rect x="190" y="110" width="120" height="10" rx="2" class="warm"/><rect x="190" y="110" width="120" height="10" rx="2" class="ink" stroke-width="2.5"/>
+<line x1="198" y1="120" x2="198" y2="165" class="ink" stroke-width="2.5"/>
+<line x1="302" y1="120" x2="302" y2="165" class="ink" stroke-width="2.5"/>
+<path d="M 190 104 Q 210 74 230 104" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="210" y="80" font-size="14" text-anchor="middle">1</text>
+<path d="M 230 104 Q 250 74 270 104" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="250" y="80" font-size="14" text-anchor="middle">2</text>
+<path d="M 270 104 Q 290 74 310 104" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="290" y="80" font-size="14" text-anchor="middle">3</text>
+<text class="lbl" x="250" y="180" font-size="13" text-anchor="middle">sin dejar espacios</text>
+<text class="lbl" x="250" y="140" font-size="13" text-anchor="middle">mesa</text>
+</svg>

@@ -1,0 +1,4 @@
+{
+ "alt": "Tres figuras de palitos: 1 cuadrado con 4 palitos, 2 cuadrados pegados con 7 y 3 cuadrados en fila con 10. Los palitos que se agregan en cada cuadrado nuevo están en azul: son 3, porque el lado del medio se comparte. Entre figura y figura dice +3.",
+ "pie": "La secuencia 4, 7, 10: cada cuadrado nuevo suma solo 3 palitos porque comparte un lado con el anterior."
+}

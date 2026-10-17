@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" role="img" aria-label="Triángulo armado con 3 fideos; una flecha señala un fideo como lado y otra señala la punta de arriba como vértice. Abajo: 3 lados, 3 vértices." stroke-linecap="round" stroke-linejoin="round">
+<polygon points="95,152.5 235,152.5 235,147.5 95,147.5" class="warm"/><polygon points="95,152.5 235,152.5 235,147.5 95,147.5" class="ink" stroke-width="2"/>
+<polygon points="237.1,148.7 167.1,33.7 162.9,36.3 232.9,151.3" class="warm"/><polygon points="237.1,148.7 167.1,33.7 162.9,36.3 232.9,151.3" class="ink" stroke-width="2"/>
+<polygon points="162.9,33.7 92.9,148.7 97.1,151.3 167.1,36.3" class="warm"/><polygon points="162.9,33.7 92.9,148.7 97.1,151.3 167.1,36.3" class="ink" stroke-width="2"/>
+<circle cx="95" cy="150" r="7" class="accent"/><circle cx="95" cy="150" r="7" class="ink" stroke-width="2.5"/>
+<circle cx="235" cy="150" r="7" class="accent"/><circle cx="235" cy="150" r="7" class="ink" stroke-width="2.5"/>
+<circle cx="165" cy="35" r="7" class="accent"/><circle cx="165" cy="35" r="7" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="60" y="82" font-size="15" text-anchor="middle">lado</text>
+<line x1="70" y1="90" x2="122" y2="100" class="ink" stroke-width="2.5"/><polyline points="114.4,102.4 122,100 115.8,94.9" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="246" y="44" font-size="15" text-anchor="start">vértice</text>
+<line x1="238" y1="40" x2="180" y2="36" class="ink" stroke-width="2.5"/><polyline points="187.3,32.7 180,36 186.7,40.3" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="160" y="178" font-size="15" text-anchor="middle">3 lados · 3 vértices</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 226" role="img" aria-label="Izquierda: una hoja doblada en 3 franjas, de arriba abajo, con 2 franjas pintadas: 2/3. Derecha: la misma hoja doblada además por la mitad de costado; quedan 6 rectángulos, 4 pintados, y 2 de ellos también rayados: 2/6. Abajo: 1/2 × 2/3 = 2/6." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="80" y="18" font-size="13" text-anchor="middle">1) Doblar en 3</text><text class="lbl b" x="80" y="35" font-size="13" text-anchor="middle">y pintar 2</text>
+<text class="lbl b" x="260" y="18" font-size="13" text-anchor="middle">2) Doblar por la mitad</text><text class="lbl b" x="260" y="35" font-size="13" text-anchor="middle">de costado y rayar</text>
+<rect x="20" y="52" width="120" height="38" rx="0" class="warm"/><rect x="20" y="52" width="120" height="38" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="20" y="90" width="120" height="38" rx="0" class="warm"/><rect x="20" y="90" width="120" height="38" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="20" y="128" width="120" height="38" rx="0" class="soft"/><rect x="20" y="128" width="120" height="38" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="80" y="188" font-size="14" text-anchor="middle">2/3 pintado</text>
+<line x1="150" y1="109" x2="190" y2="109" class="ink" stroke-width="2.5"/><polyline points="183,112.8 190,109 183,105.2" class="ink" stroke-width="2.5"/>
+<rect x="200" y="52" width="60" height="38" rx="0" class="warm"/><rect x="200" y="52" width="60" height="38" rx="0" class="ink" stroke-width="2.5"/>
+<line x1="204" y1="58.3" x2="256" y2="58.3" class="ink" stroke-width="2"/>
+<line x1="204" y1="64.6" x2="256" y2="64.6" class="ink" stroke-width="2"/>
+<line x1="204" y1="70.9" x2="256" y2="70.9" class="ink" stroke-width="2"/>
+<line x1="204" y1="77.2" x2="256" y2="77.2" class="ink" stroke-width="2"/>
+<line x1="204" y1="83.5" x2="256" y2="83.5" class="ink" stroke-width="2"/>
+<rect x="260" y="52" width="60" height="38" rx="0" class="warm"/><rect x="260" y="52" width="60" height="38" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="200" y="90" width="60" height="38" rx="0" class="warm"/><rect x="200" y="90" width="60" height="38" rx="0" class="ink" stroke-width="2.5"/>
+<line x1="204" y1="96.3" x2="256" y2="96.3" class="ink" stroke-width="2"/>
+<line x1="204" y1="102.6" x2="256" y2="102.6" class="ink" stroke-width="2"/>
+<line x1="204" y1="108.9" x2="256" y2="108.9" class="ink" stroke-width="2"/>
+<line x1="204" y1="115.2" x2="256" y2="115.2" class="ink" stroke-width="2"/>
+<line x1="204" y1="121.5" x2="256" y2="121.5" class="ink" stroke-width="2"/>
+<rect x="260" y="90" width="60" height="38" rx="0" class="warm"/><rect x="260" y="90" width="60" height="38" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="200" y="128" width="60" height="38" rx="0" class="soft"/><rect x="200" y="128" width="60" height="38" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="260" y="128" width="60" height="38" rx="0" class="soft"/><rect x="260" y="128" width="60" height="38" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="260" y="188" font-size="14" text-anchor="middle">2 de 6 rayados = 2/6</text>
+<text class="lbl b" x="170" y="216" font-size="17" text-anchor="middle">1/2 × 2/3 = 2/6</text>
+</svg>

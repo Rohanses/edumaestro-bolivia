@@ -1,0 +1,4 @@
+{
+ "alt": "Una recta con rayitas del 0 al 30. Una rana salta desde el 0 de 5 en 5: cae en 5, 10 y 15, que están encerrados en un círculo. Sobre cada salto dice +5. Abajo: la regla es sumar 5.",
+ "pie": "Así se marcan los saltos: cada número donde cae la rana va en un círculo."
+}

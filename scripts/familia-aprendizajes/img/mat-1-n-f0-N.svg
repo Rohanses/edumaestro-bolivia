@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 205" role="img" aria-label="Dos atados de 10 palitos amarrados con una liga, cada uno marcado 10, y al lado 3 palitos sueltos marcados 1, 1, 1. A la derecha el número 23: el 2 sobre el mismo fondo que los atados y el 3 sobre el mismo fondo que los sueltos. Abajo dice: 2 decenas y 3 unidades, veintitrés." stroke-linecap="round" stroke-linejoin="round">
+<rect x="8" y="8" width="160" height="132" rx="12" class="accent"/><rect x="8" y="8" width="160" height="132" rx="12" class="ink" stroke-width="2.5"/>
+<rect x="182" y="8" width="76" height="132" rx="12" class="green"/><rect x="182" y="8" width="76" height="132" rx="12" class="ink" stroke-width="2.5"/>
+<polygon points="19.5,22 19.5,112 24.5,112 24.5,22" class="warm"/><polygon points="19.5,22 19.5,112 24.5,112 24.5,22" class="ink" stroke-width="2"/>
+<polygon points="25.5,22 25.5,112 30.5,112 30.5,22" class="warm"/><polygon points="25.5,22 25.5,112 30.5,112 30.5,22" class="ink" stroke-width="2"/>
+<polygon points="31.5,22 31.5,112 36.5,112 36.5,22" class="warm"/><polygon points="31.5,22 31.5,112 36.5,112 36.5,22" class="ink" stroke-width="2"/>
+<polygon points="37.5,22 37.5,112 42.5,112 42.5,22" class="warm"/><polygon points="37.5,22 37.5,112 42.5,112 42.5,22" class="ink" stroke-width="2"/>
+<polygon points="43.5,22 43.5,112 48.5,112 48.5,22" class="warm"/><polygon points="43.5,22 43.5,112 48.5,112 48.5,22" class="ink" stroke-width="2"/>
+<polygon points="49.5,22 49.5,112 54.5,112 54.5,22" class="warm"/><polygon points="49.5,22 49.5,112 54.5,112 54.5,22" class="ink" stroke-width="2"/>
+<polygon points="55.5,22 55.5,112 60.5,112 60.5,22" class="warm"/><polygon points="55.5,22 55.5,112 60.5,112 60.5,22" class="ink" stroke-width="2"/>
+<polygon points="61.5,22 61.5,112 66.5,112 66.5,22" class="warm"/><polygon points="61.5,22 61.5,112 66.5,112 66.5,22" class="ink" stroke-width="2"/>
+<polygon points="67.5,22 67.5,112 72.5,112 72.5,22" class="warm"/><polygon points="67.5,22 67.5,112 72.5,112 72.5,22" class="ink" stroke-width="2"/>
+<polygon points="73.5,22 73.5,112 78.5,112 78.5,22" class="warm"/><polygon points="73.5,22 73.5,112 78.5,112 78.5,22" class="ink" stroke-width="2"/>
+<rect x="16" y="60" width="66" height="12" rx="4" class="red"/><rect x="16" y="60" width="66" height="12" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl b" x="49" y="132" font-size="15" text-anchor="middle">10</text>
+<polygon points="89.5,22 89.5,112 94.5,112 94.5,22" class="warm"/><polygon points="89.5,22 89.5,112 94.5,112 94.5,22" class="ink" stroke-width="2"/>
+<polygon points="95.5,22 95.5,112 100.5,112 100.5,22" class="warm"/><polygon points="95.5,22 95.5,112 100.5,112 100.5,22" class="ink" stroke-width="2"/>
+<polygon points="101.5,22 101.5,112 106.5,112 106.5,22" class="warm"/><polygon points="101.5,22 101.5,112 106.5,112 106.5,22" class="ink" stroke-width="2"/>
+<polygon points="107.5,22 107.5,112 112.5,112 112.5,22" class="warm"/><polygon points="107.5,22 107.5,112 112.5,112 112.5,22" class="ink" stroke-width="2"/>
+<polygon points="113.5,22 113.5,112 118.5,112 118.5,22" class="warm"/><polygon points="113.5,22 113.5,112 118.5,112 118.5,22" class="ink" stroke-width="2"/>
+<polygon points="119.5,22 119.5,112 124.5,112 124.5,22" class="warm"/><polygon points="119.5,22 119.5,112 124.5,112 124.5,22" class="ink" stroke-width="2"/>
+<polygon points="125.5,22 125.5,112 130.5,112 130.5,22" class="warm"/><polygon points="125.5,22 125.5,112 130.5,112 130.5,22" class="ink" stroke-width="2"/>
+<polygon points="131.5,22 131.5,112 136.5,112 136.5,22" class="warm"/><polygon points="131.5,22 131.5,112 136.5,112 136.5,22" class="ink" stroke-width="2"/>
+<polygon points="137.5,22 137.5,112 142.5,112 142.5,22" class="warm"/><polygon points="137.5,22 137.5,112 142.5,112 142.5,22" class="ink" stroke-width="2"/>
+<polygon points="143.5,22 143.5,112 148.5,112 148.5,22" class="warm"/><polygon points="143.5,22 143.5,112 148.5,112 148.5,22" class="ink" stroke-width="2"/>
+<rect x="86" y="60" width="66" height="12" rx="4" class="red"/><rect x="86" y="60" width="66" height="12" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl b" x="119" y="132" font-size="15" text-anchor="middle">10</text>
+<polygon points="195.5,22 195.5,112 200.5,112 200.5,22" class="warm"/><polygon points="195.5,22 195.5,112 200.5,112 200.5,22" class="ink" stroke-width="2"/>
+<polygon points="217.5,22 217.5,112 222.5,112 222.5,22" class="warm"/><polygon points="217.5,22 217.5,112 222.5,112 222.5,22" class="ink" stroke-width="2"/>
+<polygon points="239.5,22 239.5,112 244.5,112 244.5,22" class="warm"/><polygon points="239.5,22 239.5,112 244.5,112 244.5,22" class="ink" stroke-width="2"/>
+<text class="lbl" x="220" y="132" font-size="14" text-anchor="middle">1, 1, 1</text>
+<rect x="272" y="40" width="30" height="52" rx="6" class="accent"/><rect x="272" y="40" width="30" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="302" y="40" width="30" height="52" rx="6" class="green"/><rect x="302" y="40" width="30" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="287" y="78" font-size="30" text-anchor="middle">2</text>
+<text class="lbl b" x="317" y="78" font-size="30" text-anchor="middle">3</text>
+<text class="lbl" x="88" y="162" font-size="14" text-anchor="middle">2 atados = 2 decenas</text>
+<text class="lbl" x="220" y="162" font-size="14" text-anchor="middle">3 sueltos</text>
+<text class="lbl b" x="170" y="192" font-size="15" text-anchor="middle">2 decenas y 3 unidades: veintitrés</text>
+</svg>
