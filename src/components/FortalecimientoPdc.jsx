@@ -15,12 +15,24 @@ import {
   relacionadosConAvance,
   rotuloFortalecimiento,
 } from '../lib/bancoFortalecimiento.js'
+import {
+  AVISO_TRANSVERSAL,
+  CAPACIDADES,
+  cargarTransversal,
+  rotuloTransversal,
+  tieneTransversal,
+  transversalParaPdc,
+} from '../lib/bancoTransversal.js'
 
 /**
  * «Añadir actividades de fortalecimiento», debajo de «Armar mi plan» (pedido
- * del usuario, 15-10-2026): materia → objetivo concreto → actividades listas
- * por estaciones, del banco (lib/bancoFortalecimiento.js). Va en su propio
- * apartado del PDC; no toca las semanas ni las adaptaciones curriculares.
+ * del usuario, 15-10-2026). Va en su propio apartado del PDC; no toca las
+ * semanas ni las adaptaciones curriculares. Dos caminos según la materia:
+ * - Inicial, Lenguaje, Matemática, Naturales y Sociales: tema del PDC →
+ *   capacidad a fortalecer → las 3 actividades del banco transversal escritas
+ *   con ese tema (lib/bancoTransversal.js, documento del usuario 15-10-2026).
+ * - Las demás: objetivo concreto → actividades por estaciones
+ *   (lib/bancoFortalecimiento.js).
  */
 export default function FortalecimientoPdc({ datos, areas = [], valor = [], onChange }) {
   const materias = materiasDelPdc({ nivel: datos?.nivel, areas })
@@ -30,6 +42,9 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
   const [id, setId] = useState(null)
   // El banco llega al abrir la ventana (lib/bancoFortalecimiento.js).
   const [listo, setListo] = useState(false)
+  // Camino transversal: el tema elegido ('' = los ejemplos del banco) y la capacidad.
+  const [tema, setTema] = useState(null)
+  const [cap, setCap] = useState(null)
 
   // Sin banco para ninguna materia del PDC (Secundaria, por ahora), el botón
   // no promete nada que no pueda dar.
@@ -38,8 +53,10 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
   const abrir = () => {
     setClave(conBanco.length === 1 ? conBanco[0].clave : null)
     setId(null)
+    setTema(null)
+    setCap(null)
     setAbierto(true)
-    cargarBanco().then(() => setListo(true))
+    Promise.all([cargarBanco(), cargarTransversal()]).then(() => setListo(true))
   }
   // Los temas que el PDC avanza en esa materia (en Inicial, todos los campos).
   const temas = areas
@@ -67,8 +84,16 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
       items: g.items.filter((o) => !relacionados.has(o.id)),
     })),
   ].filter((g) => g.items.length)
-  const elegido = clave && id ? objetivoPorId(clave, id) : null
+  const transversal = !!clave && tieneTransversal(clave)
+  const temasUnicos = [...new Set(temas.map((t) => String(t ?? '').trim()).filter(Boolean))]
+  const materiaNombre = materias.find((m) => m.clave === clave)?.area ?? ''
+  const propuesta =
+    transversal && listo && tema !== null && cap
+      ? transversalParaPdc({ clave, materia: materiaNombre, grado: datos?.grado, capacidad: cap, tema })
+      : null
+  const elegido = !transversal && clave && id ? objetivoPorId(clave, id) : null
   const yaEsta = (oid) => valor.some((x) => x.id === oid)
+  const nuevo = propuesta ?? (elegido ? fortalecimientoParaPdc({ clave, id }) : null)
   const lleno = clave && cuantosDe(valor, clave) >= MAX_POR_MATERIA
 
   return (
@@ -81,8 +106,8 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
         🧭 Añadir actividades de fortalecimiento
       </button>
       <p className="mt-1.5 text-center text-xs text-slate-500">
-        Para los estudiantes que aún no logran un contenido básico del grado. Van en un apartado
-        propio del PDC (RM 0001/2026, Art. 50).
+        Para practicar lo que al curso aún le cuesta, dentro del tema que avanzas. Van en un
+        apartado propio del PDC (RM 0001/2026, Art. 50).
       </p>
 
       {valor.length ? (
@@ -93,7 +118,16 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
               className="flex items-start justify-between gap-2 rounded-lg bg-primary/5 px-3 py-2 text-xs text-slate-700"
             >
               <span>
-                <span className="font-semibold">{rotuloFortalecimiento(f)}:</span> {f.objetivo}
+                {f.tipo === 'transversal' ? (
+                  <>
+                    <span className="font-semibold">{rotuloTransversal(f)}:</span>{' '}
+                    {f.tema || 'ejemplos del banco'}
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold">{rotuloFortalecimiento(f)}:</span> {f.objetivo}
+                  </>
+                )}
               </span>
               <button
                 type="button"
@@ -113,25 +147,28 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
         title="🧭 Actividades de fortalecimiento"
         size="lg"
         footer={
-          elegido ? (
+          nuevo ? (
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setId(null)}
+                onClick={() => {
+                  setId(null)
+                  setCap(null)
+                }}
                 className="rounded-lg border border-border px-4 py-2 text-sm text-slate-600"
               >
                 Elegir otro
               </button>
               <button
                 type="button"
-                disabled={yaEsta(elegido.id) || lleno}
+                disabled={yaEsta(nuevo.id) || lleno}
                 onClick={() => {
-                  onChange?.(agregarFortalecimiento(valor, fortalecimientoParaPdc({ clave, id })))
+                  onChange?.(agregarFortalecimiento(valor, nuevo))
                   setAbierto(false)
                 }}
                 className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
-                {yaEsta(elegido.id)
+                {yaEsta(nuevo.id)
                   ? 'Ya está en tu PDC'
                   : lleno
                     ? `Ya tienes ${MAX_POR_MATERIA} de esta materia`
@@ -152,6 +189,8 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
               onClick={() => {
                 setClave(m.clave)
                 setId(null)
+                setTema(null)
+                setCap(null)
               }}
               className={`rounded-full border px-3 py-1.5 text-xs ${
                 clave === m.clave && m.clave
@@ -167,7 +206,83 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
 
         {clave && !listo ? <p className="mt-4 text-xs text-slate-500">Cargando los objetivos…</p> : null}
 
-        {clave && listo && !elegido ? (
+        {transversal && listo ? (
+          <>
+            <p className="mt-4 text-xs font-semibold text-slate-600">2. Tema que estás avanzando</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              La capacidad se practica dentro de este tema: fortalecer sin dejar de avanzar.
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {temasUnicos.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={tema === t}
+                  onClick={() => setTema(t)}
+                  className={`rounded-lg border px-3 py-1.5 text-left text-xs ${
+                    tema === t ? 'border-primary bg-primary text-white' : 'border-border bg-card text-slate-700'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-pressed={tema === ''}
+                onClick={() => setTema('')}
+                className={`rounded-lg border px-3 py-1.5 text-xs ${
+                  tema === '' ? 'border-primary bg-primary text-white' : 'border-dashed border-border bg-card text-slate-500'
+                }`}
+              >
+                {temasUnicos.length ? 'Otro: los ejemplos del banco' : 'Sin temas todavía: usar los ejemplos del banco'}
+              </button>
+            </div>
+
+            {tema !== null ? (
+              <>
+                <p className="mt-4 text-xs font-semibold text-slate-600">3. Capacidad que el curso necesita fortalecer</p>
+                <div className="mt-1.5 grid gap-1.5">
+                  {CAPACIDADES.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-pressed={cap === c.id}
+                      onClick={() => setCap(c.id)}
+                      className={`rounded-lg border px-3 py-2 text-left text-sm ${
+                        cap === c.id ? 'border-primary bg-primary/10 text-slate-900' : 'border-border bg-card text-slate-800'
+                      }`}
+                    >
+                      <span className="font-medium">{c.nombre}</span>
+                      <span className="block text-[11px] text-slate-500">{clave === 'ini' ? c.ini : c.pri}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
+
+            {propuesta ? (
+              <div className="mt-4 space-y-2">
+                <p className="text-xs font-semibold text-slate-600">4. Así sale en tu PDC y le llega a la familia</p>
+                {propuesta.actividades.map((a) => (
+                  <div key={a.id} className="rounded-lg border border-border px-3 py-2 text-sm text-slate-700">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      {a.momento} · {a.apoyo} · {a.duracion}
+                    </p>
+                    <p className="font-medium text-slate-800">{a.titulo}</p>
+                    <p className="text-xs">{a.pasos}</p>
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      <span className="font-semibold">Materiales:</span> {a.materiales}{' '}
+                      <span className="font-semibold">Evidencia:</span> {a.evidencia}
+                    </p>
+                  </div>
+                ))}
+                <p className="text-[11px] text-slate-500">{AVISO_TRANSVERSAL}</p>
+              </div>
+            ) : null}
+          </>
+        ) : null}
+
+        {!transversal && clave && listo && !elegido ? (
           <>
             <p className="mt-4 text-xs font-semibold text-slate-600">2. Objetivo de fortalecimiento</p>
             <p className="mt-0.5 text-[11px] text-slate-500">

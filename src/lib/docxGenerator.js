@@ -1038,6 +1038,10 @@ function tablasFortalecimiento(lista) {
     ),
   ]
   for (const f of lista) {
+    if (f.tipo === 'transversal') {
+      hijos.push(...tablaTransversal(f))
+      continue
+    }
     const claves = Object.keys(f.estaciones ?? {})
     if (!claves.length) continue
     const ancho = Math.floor(ANCHO_TABLA / claves.length)
@@ -1105,6 +1109,72 @@ function tablasFortalecimiento(lista) {
     )
   }
   return hijos
+}
+
+/**
+ * Una capacidad del banco transversal (lib/bancoTransversal.js): sus tres
+ * actividades en escalera, ya escritas con el tema del PDC, y el aviso de que
+ * no son actividades oficiales del Ministerio.
+ */
+function tablaTransversal(f) {
+  const acts = f.actividades ?? []
+  if (!acts.length) return []
+  const ancho = Math.floor(ANCHO_TABLA / acts.length)
+  const anchos = acts.map((_, i) => (i === acts.length - 1 ? ANCHO_TABLA - ancho * i : ancho))
+  const filaAncha = (children, opciones = {}) =>
+    new TableRow({ children: [celda({ children, width: ANCHO_TABLA, colSpan: acts.length, ...opciones })] })
+  const rotulo =
+    f.clave === 'ini'
+      ? `${f.capacidadNombre} · ${f.grado === 1 ? 'Primer' : 'Segundo'} año`
+      : `${f.materia} ${f.grado}.° · ${f.capacidadNombre}`
+  const linea = (etiqueta, texto) =>
+    new Paragraph({ children: [run(etiqueta, { bold: true, size: 16 }), run(texto || '', { size: 16 })] })
+  return [
+    new Table({
+      width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+      columnWidths: escLista(anchos),
+      borders: BORDES_TABLA,
+      rows: [
+        filaAncha([new Paragraph({ children: [run(rotulo.toUpperCase(), { bold: true, color: 'FFFFFF', size: 17 })] })], {
+          fill: AZUL,
+        }),
+        filaAncha([
+          new Paragraph({
+            children: [run('Tema que se avanza: ', { bold: true }), run(f.tema || 'el contenido que trabaja el curso')],
+          }),
+          new Paragraph({ children: [run('Capacidad a fortalecer: ', { bold: true }), run(`${f.capacidadNombre}. ${f.dominio || ''}`)] }),
+        ]),
+        new TableRow({
+          children: acts.map((a, i) =>
+            celda({
+              children: [parrafo(`${a.momento} · ${a.apoyo} · ${a.duracion}`, { bold: true, align: AlignmentType.CENTER })],
+              width: anchos[i],
+              fill: AZUL_CLARO,
+              vAlign: VerticalAlign.CENTER,
+            }),
+          ),
+        }),
+        new TableRow({
+          children: acts.map((a, i) =>
+            celda({
+              children: [
+                parrafo(a.titulo || '', { bold: true }),
+                ...parrafosMulti(a.pasos || ''),
+                linea('Materiales: ', a.materiales),
+                linea('Evidencia: ', a.evidencia),
+              ],
+              width: anchos[i],
+            }),
+          ),
+        }),
+        filaAncha([linea('Con la familia: ', acts[0].familia), linea('Adaptación: ', acts[0].adaptacion)]),
+      ],
+    }),
+    parrafo('Propuestas pedagógicas integradas al contenido del curso; no son actividades oficiales del Ministerio de Educación.', {
+      size: 14,
+    }),
+    parrafo(''),
+  ]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

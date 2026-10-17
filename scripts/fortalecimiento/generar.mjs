@@ -44,4 +44,17 @@ fs.writeFileSync(
   path.join(aqui, '../../src/lib/bancoFortalecimientoIndice.js'),
   `// GENERADO por scripts/fortalecimiento/generar.mjs: no editar a mano.\nexport const CLAVES_CON_BANCO = ${JSON.stringify(Object.keys(salida))}\n`,
 )
+// El banco transversal (documento del usuario, 15-10-2026): 390 actividades
+// para fortalecer una capacidad dentro del tema que el curso ya trabaja.
+// Fuente: transversal/actividades.json, que arma transversal/extraer.py.
+const CAMPOS_T = ['id', 'grado', 'materia', 'capacidad', 'dominio', 'titulo', 'contenido', 'momento', 'duracion', 'apoyo', 'materiales', 'pasos', 'familia', 'evidencia', 'adaptacion']
+const transversal = leer('transversal/actividades.json').map((a) => Object.fromEntries(CAMPOS_T.map((k) => [k, a[k]])))
+fs.writeFileSync(
+  path.join(aqui, '../../src/lib/bancoTransversalDatos.js'),
+  `// GENERADO por scripts/fortalecimiento/generar.mjs: no editar a mano.
+// Fuente: «Banco de actividades transversales de fortalecimiento» (documento del usuario).
+export const BANCO_TRANSVERSAL = ${JSON.stringify(transversal, null, 2)}
+`,
+)
+console.log(`transversal: ${transversal.length}`)
 console.log(Object.entries(salida).map(([k, v]) => `${k}: ${v.length}`).join(' · '))

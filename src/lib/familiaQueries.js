@@ -16,6 +16,9 @@ function revisar(error) {
   if (!error) return
   const e = new Error(error.message || 'Error del Espacio familia')
   e.sinActivar = SIN_TABLA.test(`${error.code ?? ''} ${error.message ?? ''}`)
+  // Naturales y Sociales (banco transversal) esperan a la migración
+  // 2026-10-16-familia-transversal.sql, que se aplica después del frontend.
+  e.areaPendiente = /area_clave_check/.test(error.message ?? '')
   throw e
 }
 

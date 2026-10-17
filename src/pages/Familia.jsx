@@ -16,7 +16,11 @@ import {
 import { hayEntradaFamilia, limpiarEntradaFamilia } from '../lib/familiaEntrada.js'
 import { marcarCuentaFamilia, misHijos, misRegistros, registrarResultado, vincularCodigo } from '../lib/familiaQueries.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
+import { MATERIA_NOMBRE, cargarTransversal, esTransversal } from '../lib/bancoTransversal.js'
 import { traducirError } from '../lib/traducirError.js'
+
+// Naturales y Sociales llegan sólo por el banco transversal, no por la Ruta.
+const nombreArea = (clave) => AREAS_REFUERZO[clave]?.nombre ?? MATERIA_NOMBRE[clave] ?? ''
 
 /**
  * El Espacio familia (ver lib/familia.js). Pensado para el celular del papá o
@@ -34,6 +38,9 @@ export default function Familia() {
   const cargar = useCallback(async () => {
     try {
       const [h, r] = await Promise.all([misHijos(), misRegistros()])
+      // La actividad que el maestro eligió en su PDC vive en el banco transversal
+      // (~380 KB): sólo se baja si algún hijo la tiene.
+      if (h.some((x) => esTransversal(x.ind_id))) await cargarTransversal()
       setHijos(h)
       setRegistros(r)
       setError('')
@@ -206,7 +213,7 @@ function Etapas({ nivel }) {
 
 function TarjetaHijo({ hijo, onActividad }) {
   const act = actividadDeCasa({ areaClave: hijo.area_clave, indId: hijo.ind_id, nivel: hijo.nivel, indicador: hijo.indicador })
-  const area = AREAS_REFUERZO[hijo.area_clave]?.nombre ?? ''
+  const area = nombreArea(hijo.area_clave)
   return (
     <section className="rounded-2xl bg-card p-4 shadow-sm">
       <div className="flex items-center gap-3">
@@ -268,7 +275,7 @@ function Vincular({ primero, onVinculado }) {
   }
 
   if (encontrado) {
-    const area = AREAS_REFUERZO[encontrado.area_clave]?.nombre ?? ''
+    const area = nombreArea(encontrado.area_clave)
     const filas = [
       ['Estudiante', encontrado.estudiante],
       ['Unidad educativa', encontrado.unidad_educativa],

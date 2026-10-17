@@ -524,6 +524,55 @@ const NOMBRE_ESTACION = {
   L: 'Logrado · profundización',
 }
 
+/** Igual que `tablaTransversal` del .docx: las tres actividades de una capacidad. */
+function PreviaTransversal({ f }) {
+  const acts = f.actividades ?? []
+  const rotulo =
+    f.clave === 'ini'
+      ? `${f.capacidadNombre} · ${f.grado === 1 ? 'Primer' : 'Segundo'} año`
+      : `${f.materia} ${f.grado}.° · ${f.capacidadNombre}`
+  return (
+    <table className="mb-3 w-full border-collapse text-[10px]">
+      <tbody>
+        <tr>
+          <td colSpan={acts.length} className="border border-[#cbd5e1] bg-blue-900 px-1.5 py-1 font-bold uppercase text-white">
+            {rotulo}
+          </td>
+        </tr>
+        <tr>
+          <td colSpan={acts.length} className="border border-[#cbd5e1] px-1.5 py-1">
+            <p><span className="font-semibold">Tema que se avanza:</span> {f.tema || 'el contenido que trabaja el curso'}</p>
+            <p><span className="font-semibold">Capacidad a fortalecer:</span> {f.capacidadNombre}. {f.dominio}</p>
+          </td>
+        </tr>
+        <tr>
+          {acts.map((a) => (
+            <th key={a.id} className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1">
+              {a.momento} · {a.apoyo} · {a.duracion}
+            </th>
+          ))}
+        </tr>
+        <tr className="align-top">
+          {acts.map((a) => (
+            <td key={a.id} className="border border-[#cbd5e1] px-1.5 py-2">
+              <p className="font-semibold">{a.titulo}</p>
+              <p>{a.pasos}</p>
+              <p><span className="font-semibold">Materiales:</span> {a.materiales}</p>
+              <p><span className="font-semibold">Evidencia:</span> {a.evidencia}</p>
+            </td>
+          ))}
+        </tr>
+        <tr>
+          <td colSpan={acts.length} className="border border-[#cbd5e1] px-1.5 py-1">
+            <p><span className="font-semibold">Con la familia:</span> {acts[0]?.familia}</p>
+            <p><span className="font-semibold">Adaptación:</span> {acts[0]?.adaptacion}</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
 /** Igual que `tablasFortalecimiento` del .docx: una tabla por objetivo. */
 function PreviaFortalecimiento({ lista }) {
   return (
@@ -534,6 +583,7 @@ function PreviaFortalecimiento({ lista }) {
         2026. El curso trabaja por estaciones según el diagnóstico.
       </p>
       {lista.map((f) => {
+        if (f.tipo === 'transversal') return <PreviaTransversal key={f.id} f={f} />
         const claves = Object.keys(f.estaciones ?? {})
         const rotulo =
           f.clave === 'ini'

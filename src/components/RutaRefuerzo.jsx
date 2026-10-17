@@ -24,6 +24,7 @@ import {
   verificacion,
 } from '../lib/rutaRefuerzo.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
+import { codigoTransversal, mensajeFamiliaTransversal, rotuloTransversal } from '../lib/bancoTransversal.js'
 
 // Semáforo de la estrategia. Mismos colores que la evaluación de logros.
 const ENCENDIDO = {
@@ -69,6 +70,7 @@ export default function RutaRefuerzo({
   area = '',
   maestro = '',
   onDescargar,
+  transversalesDe = () => [],
 }) {
   const conRuta = cursos.filter((c) => areasDelCurso(c, area).length)
   const [cursoId, setCursoId] = useState(conRuta[0]?.id ?? '')
@@ -339,6 +341,7 @@ export default function RutaRefuerzo({
           onCopiado={setCopiado}
           onDescargar={() => descargar(['familia'])}
           descargando={descargando === 'familia'}
+          transversales={transversalesDe(curso, periodo.id)}
         />
       ) : null}
     </Modal>
@@ -698,9 +701,26 @@ function Resumen({ filas, prioridad, marcados, niveles, areaClave, total, onEleg
   )
 }
 
-function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maestro, elegido, onElegir, copiado, onCopiado, onDescargar, descargando }) {
+function Familia({
+  curso,
+  periodo,
+  refuerzo,
+  areaClave,
+  indicador,
+  niveles,
+  maestro,
+  elegido,
+  onElegir,
+  copiado,
+  onCopiado,
+  onDescargar,
+  descargando,
+  transversales = [],
+}) {
+  const [practica, setPractica] = useState('')
+  const item = transversales.find((f) => f.id === practica) ?? null
   const estudiantes = curso.students ?? []
-  const nivelDeEst = (s) =>
+  const marcaRuta = (s) =>
     marcaDe(refuerzo, {
       cursoId: curso.id,
       periodoId: periodo.id,
@@ -708,7 +728,10 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
       momento: 'd',
       indId: indicador.id,
     })
-  const esp = useEspacioFamilia({ curso, areaClave, indicador, nivelDeEst, maestro })
+  // La marca de la Ruta decide el peldaño sólo si la actividad del PDC es de la
+  // misma área; en Naturales o Sociales no hay diagnóstico y va consolidación.
+  const nivelDeEst = (s) => (!item || item.clave === areaClave ? marcaRuta(s) : '')
+  const esp = useEspacioFamilia({ curso, areaClave, indicador, item, nivelDeEst, maestro })
   // Por defecto, el primero del grupo de apoyo: es a quien más le sirve.
   const porDefecto = estudiantes.find((s) => nivelDeEst(s) === niveles[0]) ?? estudiantes[0]
   const est = estudiantes.find((s) => claveEstudiante(s, curso) === elegido) ?? porDefecto
@@ -717,6 +740,12 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
   // sale por WhatsApp desde la lista y desde la vista previa.
   const mensajeDe = (s) => {
     const codigo = esp.codigoDe(s)
+    const linea = codigo ? `\n\n${lineaDelCodigo(codigo, window.location.origin)}` : ''
+    if (item) {
+      return (
+        mensajeFamiliaTransversal({ nombre: s.name, item, nivel: nivelDeEst(s), maestro: maestro ? `Prof. ${maestro}` : '' }) + linea
+      )
+    }
     return (
       mensajeFamilia({
         nombre: s.name,
@@ -742,7 +771,35 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
   const conCodigos = esp.estado === 'ok'
   return (
     <>
-      <EspacioFamilia esp={esp} curso={curso} indicador={indicador} nivelDeEst={nivelDeEst} mensajeDe={mensajeDe} />
+      {transversales.length ? (
+        <label className="mt-3 block rounded-2xl border border-border bg-card p-3 text-xs font-semibold text-slate-600">
+          Qué practican en casa
+          <select
+            value={item ? item.id : ''}
+            onChange={(e) => {
+              setPractica(e.target.value)
+              onCopiado('')
+            }}
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-normal text-slate-800"
+          >
+            <option value="">Ruta de refuerzo: {indicador.texto}</option>
+            {transversales.map((f) => (
+              <option key={f.id} value={f.id}>
+                Tu PDC: {rotuloTransversal(f)}
+                {f.tema ? ` · ${f.tema}` : ''}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block font-normal text-slate-500">
+            {item
+              ? item.clave === areaClave
+                ? 'A cada familia le llega la actividad del peldaño de su hijo: apoyo guiado, consolidación o profundización.'
+                : 'Sin marcas de la Ruta en esta materia: a todas les llega la de consolidación.'
+              : 'Las actividades de fortalecimiento que pusiste en tus PDC de este trimestre también pueden ir a la casa.'}
+          </span>
+        </label>
+      ) : null}
+      <EspacioFamilia esp={esp} curso={curso} nivelDeEst={nivelDeEst} mensajeDe={mensajeDe} />
       <details open={!conCodigos || undefined} className="group mt-4 rounded-2xl border border-border">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-slate-800">
           <span>💬 {conCodigos ? 'Ver el mensaje o imprimir tiras' : 'Mensaje para la familia'}</span>
@@ -792,6 +849,7 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
               >
                 Abrir WhatsApp
               </a>
+              {item ? null : (
               <button
                 type="button"
                 disabled={descargando}
@@ -800,6 +858,7 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
               >
                 {descargando ? 'Preparando…' : 'Tiras para imprimir (todo el curso)'}
               </button>
+              )}
             </div>
             {copiado ? <p className="text-xs text-slate-600">{copiado}</p> : null}
           </div>
@@ -814,7 +873,7 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
  * estudiante, con el indicador que el maestro está trabajando. Mientras la
  * migración no esté aplicada, la sección lo dice y no estorba.
  */
-function useEspacioFamilia({ curso, areaClave, indicador, nivelDeEst, maestro }) {
+function useEspacioFamilia({ curso, areaClave, indicador, item, nivelDeEst, maestro }) {
   const { identidad } = useAuth()
   const [datos, setDatos] = useState(null)
   const [estado, setEstado] = useState('cargando')
@@ -858,6 +917,7 @@ function useEspacioFamilia({ curso, areaClave, indicador, nivelDeEst, maestro })
         claves: hashes,
         areaClave,
         indicador,
+        item,
         nivelDe: nivelDeEst,
         existentes: datos?.codigos ?? [],
         docenteNombre: maestro,
@@ -866,17 +926,25 @@ function useEspacioFamilia({ curso, areaClave, indicador, nivelDeEst, maestro })
       await guardarCodigos(filas)
       await cargar()
     } catch (err) {
-      setError(err.sinActivar ? 'El Espacio familia todavía no está activado.' : 'No se pudieron guardar los códigos. Revisa tu conexión.')
+      setError(
+        err.sinActivar
+          ? 'El Espacio familia todavía no está activado.'
+          : err.areaPendiente
+            ? 'Las actividades de Ciencias Naturales y Ciencias Sociales todavía no pueden ir a la casa. Pronto estarán.'
+            : 'No se pudieron guardar los códigos. Revisa tu conexión.',
+      )
     } finally {
       setGuardando(false)
     }
   }
 
-  return { datos, estado, guardando, error, crear, filaDe, codigoDe: (s) => filaDe(s)?.codigo ?? '' }
+  // Lo que cada familia debería estar viendo ahora, para avisar si quedó atrás.
+  const indIdDe = (s) => (item ? (codigoTransversal(item, nivelDeEst(s) || null)?.ind_id ?? '') : indicador.id)
+  return { datos, estado, guardando, error, crear, filaDe, indIdDe, codigoDe: (s) => filaDe(s)?.codigo ?? '' }
 }
 
-function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
-  const { datos, estado, guardando, error, crear, filaDe } = esp
+function EspacioFamilia({ esp, curso, nivelDeEst, mensajeDe }) {
+  const { datos, estado, guardando, error, crear, filaDe, indIdDe } = esp
   const caja = 'mt-3 rounded-2xl border border-primary/25 bg-primary/5 p-4'
   if (estado === 'cargando') {
     return <div className={`${caja} h-28 animate-pulse`} aria-label="Cargando el Espacio familia" />
@@ -901,7 +969,7 @@ function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
     hay &&
     estudiantes.some((s) => {
       const f = filaDe(s)
-      return !f || f.ind_id !== indicador.id || (f.nivel ?? '') !== (nivelDeEst(s) || '')
+      return !f || f.ind_id !== indIdDe(s) || (f.nivel ?? '') !== (nivelDeEst(s) || '')
     })
   const vinculadas = new Set(datos.vinculos.map((v) => v.codigo)).size
   const boton = (texto) => (
@@ -948,7 +1016,7 @@ function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
       <p className="mt-0.5 text-xs text-slate-500">Toca WhatsApp para mandarle a cada familia su código.</p>
       {desactualizado ? (
         <div className="mt-2 rounded-lg bg-accent/10 px-3 py-2 text-xs text-slate-700">
-          Las familias todavía ven lo de antes (otro indicador, marcas nuevas o estudiantes nuevos).
+          Las familias todavía ven lo de antes (otra actividad, marcas nuevas o estudiantes nuevos).
           {boton('Actualizar para las familias')}
         </div>
       ) : null}

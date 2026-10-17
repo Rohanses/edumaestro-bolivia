@@ -84,6 +84,7 @@ import { cursoDelPdcGuardado, propuestaParaPdc, unirAdaptaciones } from "../lib/
 import { deportesDelGrado, describirPdc, filaDelPdc, gradoDelDocumento, mesesUsados, temasDelMes } from "../lib/armarTrimestre.js";
 import { conNotasDeOtroPdc, etiquetaDeGrupo, gruposDeParalelos, unirPlanesDeParalelos } from "../lib/paralelos.js";
 import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
+import { transversalesDe } from "../lib/bancoTransversal.js";
 // Los indicadores y actividades de los Anexos pesan: se bajan al abrir la ruta.
 const RutaRefuerzo = lazy(() => import("../components/RutaRefuerzo.jsx"));
 import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
@@ -5533,6 +5534,9 @@ function CuadernoEditor({ userId }) {
             area={config.area}
             maestro={config.maestro}
             onDescargar={descargarRuta}
+            transversalesDe={(curso, periodoId) =>
+              transversalesDe(Object.values(planes[curso.id]?.[periodoId]?.elegidos ?? {}).filter(Boolean))
+            }
           />
         </Suspense>
       ) : null}

@@ -1,6 +1,7 @@
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
 import { EN_CASA } from './rutaRefuerzo.js'
 import { ACTIVIDADES_CASA } from './familiaDatos.js'
+import { casaTransversal, codigoTransversal, esTransversal } from './bancoTransversal.js'
 
 /**
  * Espacio familia · Fase 1 (pedido del usuario, 14-10-2026): la «alianza con
@@ -97,6 +98,11 @@ const AYUDA_GENERAL = {
  * vinculada se quede sin nada que hacer.
  */
 export function actividadDeCasa({ areaClave, indId, nivel, indicador = '' }) {
+  // Una actividad del banco transversal que el maestro puso en su PDC.
+  if (esTransversal(indId)) {
+    const t = casaTransversal({ indId, indicador, nivel })
+    if (t) return t
+  }
   const niveles = AREAS_REFUERZO[areaClave]?.niveles ?? ['N', 'P', 'L']
   // Sin marca todavía: la actividad del grupo de apoyo, que es la que menos supone.
   const n = niveles.includes(nivel) ? nivel : niveles[0]
@@ -145,6 +151,7 @@ export function filasDeCodigos({
   areaClave,
   indicador,
   nivelDe,
+  item = null,
   existentes = [],
   docenteNombre = '',
   unidadEducativa = '',
@@ -160,6 +167,10 @@ export function filasDeCodigos({
       while (usados.has(codigo))
       usados.add(codigo)
     }
+    const nivel = nivelDe(s) || null
+    // Una actividad del PDC (banco transversal): a cada familia, la del peldaño
+    // que le toca por la marca de su hijo.
+    const lo = item ? codigoTransversal(item, nivel) : { ind_id: indicador.id, indicador: indicador.texto }
     return {
       codigo,
       curso_id: curso.id,
@@ -167,10 +178,10 @@ export function filasDeCodigos({
       estudiante: nombreLegible(s.name),
       curso_label: curso.label ?? '',
       grado: String(curso.grade ?? ''),
-      area_clave: areaClave,
-      ind_id: indicador.id,
-      indicador: indicador.texto,
-      nivel: nivelDe(s) || null,
+      area_clave: item ? item.clave : areaClave,
+      ind_id: lo.ind_id,
+      indicador: lo.indicador,
+      nivel,
       docente_nombre: docenteNombre,
       unidad_educativa: unidadEducativa,
       actualizado: new Date().toISOString(),
