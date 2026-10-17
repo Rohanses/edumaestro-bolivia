@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 216" role="img" aria-label="Plan del cuento en cuatro cuadros: 1 Personaje, ¿Quién es?; 2 Lugar, ¿Dónde está?; 3 Problema, ¿Qué problema tiene?; 4 Solución, ¿Cómo lo resuelve? Cada cuadro tiene un renglón para la respuesta." stroke-linecap="round" stroke-linejoin="round">
+<rect x="8" y="8" width="148" height="96" rx="8" class="soft"/><rect x="8" y="8" width="148" height="96" rx="8" class="ink" stroke-width="2.5"/>
+<circle cx="132" cy="32" r="15" class="accent"/><circle cx="132" cy="32" r="15" class="ink" stroke-width="2"/>
+<text class="lbl b" x="20" y="38" font-size="15" text-anchor="start">1. Personaje</text>
+<text class="lbl" x="20" y="64" font-size="13" text-anchor="start">¿Quién es?</text>
+<line x1="20" y1="86" x2="144" y2="86" class="ink" stroke-width="1.5"/>
+<rect x="164" y="8" width="148" height="96" rx="8" class="soft"/><rect x="164" y="8" width="148" height="96" rx="8" class="ink" stroke-width="2.5"/>
+<circle cx="288" cy="32" r="15" class="green"/><circle cx="288" cy="32" r="15" class="ink" stroke-width="2"/>
+<text class="lbl b" x="176" y="38" font-size="15" text-anchor="start">2. Lugar</text>
+<text class="lbl" x="176" y="64" font-size="13" text-anchor="start">¿Dónde está?</text>
+<line x1="176" y1="86" x2="300" y2="86" class="ink" stroke-width="1.5"/>
+<rect x="8" y="112" width="148" height="96" rx="8" class="soft"/><rect x="8" y="112" width="148" height="96" rx="8" class="ink" stroke-width="2.5"/>
+<circle cx="132" cy="136" r="15" class="red"/><circle cx="132" cy="136" r="15" class="ink" stroke-width="2"/>
+<text class="lbl b" x="20" y="142" font-size="15" text-anchor="start">3. Problema</text>
+<text class="lbl" x="20" y="168" font-size="13" text-anchor="start" textLength="124" lengthAdjust="spacingAndGlyphs">¿Qué problema tiene?</text>
+<line x1="20" y1="190" x2="144" y2="190" class="ink" stroke-width="1.5"/>
+<rect x="164" y="112" width="148" height="96" rx="8" class="soft"/><rect x="164" y="112" width="148" height="96" rx="8" class="ink" stroke-width="2.5"/>
+<circle cx="288" cy="136" r="15" class="warm"/><circle cx="288" cy="136" r="15" class="ink" stroke-width="2"/>
+<text class="lbl b" x="176" y="142" font-size="15" text-anchor="start">4. Solución</text>
+<text class="lbl" x="176" y="168" font-size="13" text-anchor="start">¿Cómo lo resuelve?</text>
+<line x1="176" y1="190" x2="300" y2="190" class="ink" stroke-width="1.5"/>
+<circle cx="132" cy="28" r="4" class="ink" stroke-width="2"/><path d="M 125 41 Q 132 31 139 41" class="ink" stroke-width="2"/>
+<polygon points="280,39 280,31 288,24 296,31 296,39" class="ink" stroke-width="2"/>
+<line x1="132" y1="128" x2="132" y2="139" class="ink" stroke-width="3"/><circle cx="132" cy="144" r="2" class="ink-fill"/>
+<polyline points="281,136 286,142 296,130" class="ink" stroke-width="3"/>
+</svg>

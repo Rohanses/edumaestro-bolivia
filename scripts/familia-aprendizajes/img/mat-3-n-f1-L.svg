@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Torta rectangular partida en 8 pedazos iguales: 3 pintados de amarillo (el hermano, 3/8), 2 de azul (tú, 2/8) y 3 sin pintar (quedó 3/8). Debajo: 3/8 + 2/8 = 5/8 y 8/8 − 5/8 = 3/8." stroke-linecap="round" stroke-linejoin="round">
+<rect x="14" y="22" width="42" height="52" rx="0" class="warm"/><rect x="14" y="22" width="42" height="52" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="56" y="22" width="42" height="52" rx="0" class="warm"/><rect x="56" y="22" width="42" height="52" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="98" y="22" width="42" height="52" rx="0" class="warm"/><rect x="98" y="22" width="42" height="52" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="140" y="22" width="42" height="52" rx="0" class="soft"/><rect x="140" y="22" width="42" height="52" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="14" y="74" width="42" height="52" rx="0" class="accent"/><rect x="14" y="74" width="42" height="52" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="56" y="74" width="42" height="52" rx="0" class="accent"/><rect x="56" y="74" width="42" height="52" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="98" y="74" width="42" height="52" rx="0" class="soft"/><rect x="98" y="74" width="42" height="52" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="140" y="74" width="42" height="52" rx="0" class="soft"/><rect x="140" y="74" width="42" height="52" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="14" y="22" width="168" height="104" rx="4" class="ink" stroke-width="3"/>
+<rect x="200" y="24" width="16" height="16" rx="3" class="warm"/><rect x="200" y="24" width="16" height="16" rx="3" class="ink" stroke-width="2"/>
+<text class="lbl" x="224" y="37" font-size="14" text-anchor="start">hermano: 3/8</text>
+<rect x="200" y="58" width="16" height="16" rx="3" class="accent"/><rect x="200" y="58" width="16" height="16" rx="3" class="ink" stroke-width="2"/>
+<text class="lbl" x="224" y="71" font-size="14" text-anchor="start">tú: 2/8</text>
+<rect x="200" y="92" width="16" height="16" rx="3" class="soft"/><rect x="200" y="92" width="16" height="16" rx="3" class="ink" stroke-width="2"/>
+<text class="lbl" x="224" y="105" font-size="14" text-anchor="start">quedó: 3/8</text>
+<text class="lbl b" x="160" y="160" font-size="16" text-anchor="middle">3/8 + 2/8 = 5/8</text>
+<text class="lbl b" x="160" y="186" font-size="16" text-anchor="middle">8/8 − 5/8 = 3/8</text>
+</svg>

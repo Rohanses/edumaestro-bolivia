@@ -70,15 +70,67 @@ export async function misRegistros() {
   return data ?? []
 }
 
-export async function registrarResultado({ codigo, indId, nivel, resultado, nota = '' }) {
+/**
+ * Guarda cómo les fue. Va con `codigo` (hijo que vino del maestro) o con
+ * `hijoId` (hijo que el padre agregó solo); la base exige uno de los dos.
+ */
+export async function registrarResultado({ codigo = null, hijoId = null, indId, nivel, resultado, nota = '' }) {
   const id = await uid()
+  const fila = { codigo, padre_id: id, ind_id: indId, nivel: nivel || null, resultado, nota: String(nota).slice(0, 300) }
+  if (hijoId) fila.hijo_id = hijoId
   const { data, error } = await supabase
     .from('familia_registros')
-    .insert({ codigo, padre_id: id, ind_id: indId, nivel: nivel || null, resultado, nota: String(nota).slice(0, 300) })
+    .insert(fila)
     .select()
     .single()
   revisar(error)
   return data
+}
+
+// ── Hijos que el padre agrega solo (migración 2026-10-17-familia-hijos-propios) ──
+
+/** Los hijos que el padre agregó él mismo, con su colegio y curso. */
+export async function misHijosPropios() {
+  const id = await uid()
+  if (!id) return []
+  const { data, error } = await supabase
+    .from('familia_hijos')
+    .select('*')
+    .eq('padre_id', id)
+    .order('creado', { ascending: true })
+  revisar(error)
+  return data ?? []
+}
+
+export async function agregarHijo(datos) {
+  const id = await uid()
+  const { data, error } = await supabase
+    .from('familia_hijos')
+    .insert({ ...datos, padre_id: id, consentimiento: new Date().toISOString() })
+    .select()
+    .single()
+  revisar(error)
+  return data
+}
+
+/** Une al hijo agregado por el padre con el código que después le dio el maestro. */
+export async function unirHijoConCodigo(hijoId, codigo) {
+  const { error } = await supabase
+    .from('familia_hijos')
+    .update({ codigo, actualizado: new Date().toISOString() })
+    .eq('id', hijoId)
+  revisar(error)
+}
+
+/** Nombres de colegios que ya usan maestros y familias, para no escribirlos de mil formas. */
+export async function sugerirUnidades(texto, departamento) {
+  if (String(texto ?? '').trim().length < 3) return []
+  try {
+    const { data } = await supabase.rpc('sugerir_unidades', { p_texto: texto, p_departamento: departamento || null })
+    return (data ?? []).map((x) => x.nombre)
+  } catch {
+    return []
+  }
 }
 
 /**
@@ -133,4 +185,13 @@ export async function guardarCodigos(filas) {
       { onConflict: 'docente_id,curso_id,clave' },
     )
   revisar(error)
+}
+
+// ── Lado del admin ─────────────────────────────────────────────────────────
+
+/** A cuántos colegios llegamos con las familias que agregaron a sus hijos. */
+export async function colegiosDeFamilias() {
+  const { data, error } = await supabase.rpc('admin_familia_colegios')
+  revisar(error)
+  return data ?? []
 }

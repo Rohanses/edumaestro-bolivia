@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 214" role="img" aria-label="Gráfico de barras de los panes comprados: lunes 12, martes 8, miércoles 10, jueves 8 y viernes 14." stroke-linecap="round" stroke-linejoin="round">
+<line x1="31" y1="141" x2="37" y2="141" class="ink" stroke-width="2"/>
+<line x1="31" y1="96" x2="37" y2="96" class="ink" stroke-width="2"/>
+<text class="lbl" x="26" y="191" font-size="13" text-anchor="end">0</text>
+<text class="lbl" x="26" y="146" font-size="13" text-anchor="end">5</text>
+<text class="lbl" x="26" y="101" font-size="13" text-anchor="end">10</text>
+<rect x="50" y="78" width="32" height="108" rx="0" class="accent"/><rect x="50" y="78" width="32" height="108" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="66" y="71" font-size="15" text-anchor="middle">12</text>
+<text class="lbl" x="66" y="206" font-size="14" text-anchor="middle">lun</text>
+<rect x="106" y="114" width="32" height="72" rx="0" class="accent"/><rect x="106" y="114" width="32" height="72" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="122" y="107" font-size="15" text-anchor="middle">8</text>
+<text class="lbl" x="122" y="206" font-size="14" text-anchor="middle">mar</text>
+<rect x="162" y="96" width="32" height="90" rx="0" class="accent"/><rect x="162" y="96" width="32" height="90" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="178" y="89" font-size="15" text-anchor="middle">10</text>
+<text class="lbl" x="178" y="206" font-size="14" text-anchor="middle">mié</text>
+<rect x="218" y="114" width="32" height="72" rx="0" class="accent"/><rect x="218" y="114" width="32" height="72" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="234" y="107" font-size="15" text-anchor="middle">8</text>
+<text class="lbl" x="234" y="206" font-size="14" text-anchor="middle">jue</text>
+<rect x="274" y="60" width="32" height="126" rx="0" class="accent"/><rect x="274" y="60" width="32" height="126" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="290" y="53" font-size="15" text-anchor="middle">14</text>
+<text class="lbl" x="290" y="206" font-size="14" text-anchor="middle">vie</text>
+<line x1="36" y1="186" x2="306" y2="186" class="ink" stroke-width="3"/>
+<text class="lbl b" x="160" y="18" font-size="14" text-anchor="middle">panes por día</text>
+</svg>
