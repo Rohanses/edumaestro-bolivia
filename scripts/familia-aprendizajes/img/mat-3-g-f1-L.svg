@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 175" role="img" aria-label="Una pita de 1 metro y debajo, del mismo largo, una regla de 30 cm puesta 3 veces seguidas y 10 cm más: 30 + 30 + 30 + 10 = 100 cm. 1 metro = 100 cm." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="160" y="18" font-size="15" text-anchor="middle">pita de 1 metro</text>
+<path d="M 20 42 C 60 34, 90 50, 130 42 S 220 34, 300 42" class="ink" stroke-width="3"/>
+<line x1="20" y1="32" x2="20" y2="52" class="ink" stroke-width="2"/>
+<line x1="300" y1="32" x2="300" y2="52" class="ink" stroke-width="2"/>
+<rect x="20" y="66" width="84" height="28" rx="3" class="soft"/><rect x="20" y="66" width="84" height="28" rx="3" class="ink" stroke-width="2.5"/>
+<line x1="34" y1="66" x2="34" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="48" y1="66" x2="48" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="62" y1="66" x2="62" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="76" y1="66" x2="76" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="90" y1="66" x2="90" y2="74" class="ink" stroke-width="1.5"/>
+<text class="lbl b" x="62" y="89" font-size="13" text-anchor="middle">30 cm</text>
+<rect x="104" y="66" width="84" height="28" rx="3" class="soft"/><rect x="104" y="66" width="84" height="28" rx="3" class="ink" stroke-width="2.5"/>
+<line x1="118" y1="66" x2="118" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="132" y1="66" x2="132" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="146" y1="66" x2="146" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="160" y1="66" x2="160" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="174" y1="66" x2="174" y2="74" class="ink" stroke-width="1.5"/>
+<text class="lbl b" x="146" y="89" font-size="13" text-anchor="middle">30 cm</text>
+<rect x="188" y="66" width="84" height="28" rx="3" class="soft"/><rect x="188" y="66" width="84" height="28" rx="3" class="ink" stroke-width="2.5"/>
+<line x1="202" y1="66" x2="202" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="216" y1="66" x2="216" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="230" y1="66" x2="230" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="244" y1="66" x2="244" y2="74" class="ink" stroke-width="1.5"/>
+<line x1="258" y1="66" x2="258" y2="74" class="ink" stroke-width="1.5"/>
+<text class="lbl b" x="230" y="89" font-size="13" text-anchor="middle">30 cm</text>
+<rect x="272" y="66" width="28" height="28" rx="3" class="accent"/><rect x="272" y="66" width="28" height="28" rx="3" class="ink" stroke-width="2.5"/>
+<line x1="286" y1="66" x2="286" y2="74" class="ink" stroke-width="1.5"/>
+<text class="lbl b" x="286" y="89" font-size="13" text-anchor="middle">10</text>
+<text class="lbl" x="160" y="128" font-size="15" text-anchor="middle">30 + 30 + 30 + 10 = 100 cm</text>
+<text class="lbl b" x="160" y="160" font-size="16" text-anchor="middle">1 metro = 100 cm</text>
+</svg>
