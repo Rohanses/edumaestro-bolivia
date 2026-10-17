@@ -723,4 +723,15 @@ export const APRENDIZAJES = [
   "texto": "Realiza acciones de autonomía y autocuidado por motivación propia."
  }
 ]
-export const CON_ACTIVIDADES = ["cyl-3-cl-f0","cyl-3-co-f0","cyl-3-eo-f0","cyl-3-fl-f0","cyl-3-go-f0","cyl-3-pt-f0","mat-3-e-f0","mat-3-e-f1","mat-3-g-f0","mat-3-g-f1","mat-3-n-f0","mat-3-n-f1"]
+export const CON_ACTIVIDADES = ["cyl-1-cl-f0","cyl-1-co-f0","cyl-1-eo-f0","cyl-1-fl-f0","cyl-1-go-f0","cyl-1-pt-f0","cyl-2-cl-f0","cyl-2-co-f0","cyl-2-eo-f0","cyl-2-fl-f0","cyl-2-go-f0","cyl-2-pt-f0","cyl-3-cl-f0","cyl-3-co-f0","cyl-3-eo-f0","cyl-3-fl-f0","cyl-3-go-f0","cyl-3-pt-f0","cyl-4-cl-f0","cyl-4-co-f0","cyl-4-eo-f0","cyl-4-fl-f0","cyl-4-go-f0","cyl-4-pt-f0","cyl-5-cl-f0","cyl-5-co-f0","cyl-5-eo-f0","cyl-5-fl-f0","cyl-5-go-f0","cyl-5-pt-f0","cyl-6-cl-f0","cyl-6-co-f0","cyl-6-eo-f0","cyl-6-fl-f0","cyl-6-go-f0","cyl-6-pt-f0","ini-1-mo-i0","ini-1-mo-i1","ini-1-mo-i2","ini-1-pl-i0","ini-1-pl-i1","ini-1-pl-i2","ini-1-sa-i0","ini-1-sa-i1","ini-1-sa-i2","ini-2-mo-i0","ini-2-mo-i1","ini-2-mo-i2","ini-2-pl-i0","ini-2-pl-i1","ini-2-pl-i2","ini-2-sa-i0","ini-2-sa-i1","ini-2-sa-i2","mat-1-e-f0","mat-1-e-f1","mat-1-g-f0","mat-1-g-f1","mat-1-n-f0","mat-1-n-f1","mat-2-e-f0","mat-2-e-f1","mat-2-g-f0","mat-2-g-f1","mat-2-n-f0","mat-2-n-f1","mat-3-e-f0","mat-3-e-f1","mat-3-g-f0","mat-3-g-f1","mat-3-n-f0","mat-3-n-f1","mat-4-e-f0","mat-4-e-f1","mat-4-g-f0","mat-4-g-f1","mat-4-n-f0","mat-4-n-f1","mat-5-e-f0","mat-5-e-f1","mat-5-g-f0","mat-5-g-f1","mat-5-n-f0","mat-5-n-f1","mat-6-e-f0","mat-6-e-f1","mat-6-g-f0","mat-6-g-f1","mat-6-n-f0","mat-6-n-f1"]
+/** Carga las actividades de un curso («primaria-3», «inicial-1»). */
+export const CARGAR_CURSO = {
+  'inicial-1': () => import('./familiaAprendizajes/inicial-1.js'),
+  'inicial-2': () => import('./familiaAprendizajes/inicial-2.js'),
+  'primaria-1': () => import('./familiaAprendizajes/primaria-1.js'),
+  'primaria-2': () => import('./familiaAprendizajes/primaria-2.js'),
+  'primaria-3': () => import('./familiaAprendizajes/primaria-3.js'),
+  'primaria-4': () => import('./familiaAprendizajes/primaria-4.js'),
+  'primaria-5': () => import('./familiaAprendizajes/primaria-5.js'),
+  'primaria-6': () => import('./familiaAprendizajes/primaria-6.js'),
+}

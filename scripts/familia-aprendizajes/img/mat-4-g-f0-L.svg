@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 214" role="img" aria-label="Izquierda: un cubo armado con palitos para las aristas y bolitas de plastilina en las puntas, que son los vértices. Derecha: una caja de fósforos desarmada y estirada; todas sus caras son rectángulos." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="85" y="20" font-size="15" text-anchor="middle">Cubo de palitos</text>
+<text class="lbl b" x="255" y="20" font-size="15" text-anchor="middle">Caja desarmada</text>
+<polygon points="58,53 136,53 136,47 58,47" class="warm"/><polygon points="58,53 136,53 136,47 58,47" class="ink" stroke-width="1.8"/>
+<polygon points="133,50 133,128 139,128 139,50" class="warm"/><polygon points="133,50 133,128 139,128 139,50" class="ink" stroke-width="1.8"/>
+<polygon points="136,125 58,125 58,131 136,131" class="warm"/><polygon points="136,125 58,125 58,131 136,131" class="ink" stroke-width="1.8"/>
+<polygon points="61,128 61,50 55,50 55,128" class="warm"/><polygon points="61,128 61,50 55,50 55,128" class="ink" stroke-width="1.8"/>
+<polygon points="25.9,80.3 59.9,52.3 56.1,47.7 22.1,75.7" class="warm"/><polygon points="25.9,80.3 59.9,52.3 56.1,47.7 22.1,75.7" class="ink" stroke-width="1.8"/>
+<polygon points="103.9,80.3 137.9,52.3 134.1,47.7 100.1,75.7" class="warm"/><polygon points="103.9,80.3 137.9,52.3 134.1,47.7 100.1,75.7" class="ink" stroke-width="1.8"/>
+<polygon points="103.9,158.3 137.9,130.3 134.1,125.7 100.1,153.7" class="warm"/><polygon points="103.9,158.3 137.9,130.3 134.1,125.7 100.1,153.7" class="ink" stroke-width="1.8"/>
+<polygon points="25.9,158.3 59.9,130.3 56.1,125.7 22.1,153.7" class="warm"/><polygon points="25.9,158.3 59.9,130.3 56.1,125.7 22.1,153.7" class="ink" stroke-width="1.8"/>
+<polygon points="24,81 102,81 102,75 24,75" class="warm"/><polygon points="24,81 102,81 102,75 24,75" class="ink" stroke-width="1.8"/>
+<polygon points="99,78 99,156 105,156 105,78" class="warm"/><polygon points="99,78 99,156 105,156 105,78" class="ink" stroke-width="1.8"/>
+<polygon points="102,153 24,153 24,159 102,159" class="warm"/><polygon points="102,153 24,153 24,159 102,159" class="ink" stroke-width="1.8"/>
+<polygon points="27,156 27,78 21,78 21,156" class="warm"/><polygon points="27,156 27,78 21,78 21,156" class="ink" stroke-width="1.8"/>
+<circle cx="58" cy="50" r="7" class="red"/><circle cx="58" cy="50" r="7" class="ink" stroke-width="2"/>
+<circle cx="136" cy="50" r="7" class="red"/><circle cx="136" cy="50" r="7" class="ink" stroke-width="2"/>
+<circle cx="136" cy="128" r="7" class="red"/><circle cx="136" cy="128" r="7" class="ink" stroke-width="2"/>
+<circle cx="58" cy="128" r="7" class="red"/><circle cx="58" cy="128" r="7" class="ink" stroke-width="2"/>
+<circle cx="24" cy="78" r="7" class="red"/><circle cx="24" cy="78" r="7" class="ink" stroke-width="2"/>
+<circle cx="102" cy="78" r="7" class="red"/><circle cx="102" cy="78" r="7" class="ink" stroke-width="2"/>
+<circle cx="102" cy="156" r="7" class="red"/><circle cx="102" cy="156" r="7" class="ink" stroke-width="2"/>
+<circle cx="24" cy="156" r="7" class="red"/><circle cx="24" cy="156" r="7" class="ink" stroke-width="2"/>
+<text class="lbl" x="85" y="186" font-size="13" text-anchor="middle">palito = arista</text>
+<text class="lbl" x="85" y="204" font-size="13" text-anchor="middle">bolita = vértice</text>
+<rect x="225" y="40" width="60" height="22" rx="0" class="soft"/><rect x="225" y="40" width="60" height="22" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="225" y="62" width="60" height="36" rx="0" class="soft"/><rect x="225" y="62" width="60" height="36" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="225" y="98" width="60" height="22" rx="0" class="soft"/><rect x="225" y="98" width="60" height="22" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="225" y="120" width="60" height="36" rx="0" class="soft"/><rect x="225" y="120" width="60" height="36" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="203" y="62" width="22" height="36" rx="0" class="soft"/><rect x="203" y="62" width="22" height="36" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="285" y="62" width="22" height="36" rx="0" class="soft"/><rect x="285" y="62" width="22" height="36" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="255" y="186" font-size="13" text-anchor="middle">cada cara es</text>
+<text class="lbl" x="255" y="204" font-size="13" text-anchor="middle">un rectángulo</text>
+</svg>

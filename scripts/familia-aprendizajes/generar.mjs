@@ -5,7 +5,7 @@
 //   img/<id>-<N|P|L>.svg                          el dibujo que guía, si la actividad lo necesita
 // Salida:
 //   src/lib/familiaAprendizajesIndice.js  la lista de aprendizajes (liviana, va siempre)
-//   src/lib/familiaAprendizajesDatos.js   las actividades (se baja al abrir una)
+//   src/lib/familiaAprendizajes/<nivel>-<grado>.js  las actividades de un curso (se baja al abrir una)
 // Uso: node scripts/familia-aprendizajes/generar.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -53,17 +53,37 @@ for (const f of fs.readdirSync(dirAct).filter((x) => x.endsWith('.json')).sort()
 
 const cabecera = (que) =>
   `// GENERADO por scripts/familia-aprendizajes/generar.mjs: no editar a mano.\n// ${que}\n`
+
+// Un archivo por curso: con todos los grados son ~800 KB y una familia sólo usa el de su hijo.
+const claveDe = (a) => `${a.nivel.toLowerCase()}-${a.grado}`
+const porCurso = {}
+for (const a of indice) {
+  if (!actividades[a.id]) continue
+  ;(porCurso[claveDe(a)] ??= {})[a.id] = actividades[a.id]
+}
+const dirCursos = path.join(raiz, 'src/lib/familiaAprendizajes')
+fs.rmSync(dirCursos, { recursive: true, force: true })
+fs.mkdirSync(dirCursos)
+for (const [clave, acts] of Object.entries(porCurso)) {
+  fs.writeFileSync(
+    path.join(dirCursos, `${clave}.js`),
+    cabecera(`Actividades para la casa de ${clave}, en escalera: N aún no lo logra, P en proceso, L ya lo logra.`) +
+      `export const ACTIVIDADES = ${JSON.stringify(acts, null, 1)}\n`,
+  )
+}
+fs.rmSync(path.join(raiz, 'src/lib/familiaAprendizajesDatos.js'), { force: true })
+
+const cargas = Object.keys(porCurso)
+  .sort()
+  .map((c) => `  '${c}': () => import('./familiaAprendizajes/${c}.js'),`)
+  .join('\n')
 fs.writeFileSync(
   path.join(raiz, 'src/lib/familiaAprendizajesIndice.js'),
   cabecera('Aprendizajes fundamentales (Anexo 1 de Primaria, Anexo 2 de Inicial) y qué grados ya tienen actividades para la casa.') +
     `export const AREAS_APRENDIZAJE = ${JSON.stringify(AREA)}\n` +
     `export const APRENDIZAJES = ${JSON.stringify(indice, null, 1)}\n` +
-    `export const CON_ACTIVIDADES = ${JSON.stringify(Object.keys(actividades).sort())}\n`,
-)
-fs.writeFileSync(
-  path.join(raiz, 'src/lib/familiaAprendizajesDatos.js'),
-  cabecera('Actividades para la casa por aprendizaje, en escalera: N aún no lo logra, P en proceso, L ya lo logra.') +
-    `export const ACTIVIDADES_APRENDIZAJE = ${JSON.stringify(actividades, null, 1)}\n`,
+    `export const CON_ACTIVIDADES = ${JSON.stringify(Object.keys(actividades).sort())}\n` +
+    `/** Carga las actividades de un curso («primaria-3», «inicial-1»). */\nexport const CARGAR_CURSO = {\n${cargas}\n}\n`,
 )
 const imgs = Object.values(actividades).flatMap((a) => Object.values(a)).filter((x) => x.imagen).length
 console.log(`${indice.length} aprendizajes, ${Object.keys(actividades).length} con actividades, ${imgs} dibujos`)

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 305" role="img" aria-label="Cuatro figuras con su nombre: un círculo, redondo y sin lados; un triángulo con sus lados numerados 1, 2 y 3; un cuadrado de 4 lados iguales; y un rectángulo con 2 lados largos y 2 cortos." stroke-linecap="round" stroke-linejoin="round">
+<circle cx="85" cy="62" r="44" class="soft"/><circle cx="85" cy="62" r="44" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="85" y="128" font-size="15" text-anchor="middle">Círculo</text>
+<text class="lbl" x="85" y="148" font-size="14" text-anchor="middle">redondo, sin lados</text>
+<polygon points="255,18 305,104 205,104" class="warm"/><polygon points="255,18 305,104 205,104" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="220" y="62" font-size="15" text-anchor="middle">1</text>
+<text class="lbl b" x="290" y="62" font-size="15" text-anchor="middle">2</text>
+<text class="lbl b" x="255" y="98" font-size="15" text-anchor="middle">3</text>
+<text class="lbl b" x="255" y="128" font-size="15" text-anchor="middle">Triángulo</text>
+<text class="lbl" x="255" y="148" font-size="14" text-anchor="middle">3 lados</text>
+<rect x="45" y="172" width="80" height="80" rx="0" class="accent"/><rect x="45" y="172" width="80" height="80" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="85" y="274" font-size="15" text-anchor="middle">Cuadrado</text>
+<text class="lbl" x="85" y="294" font-size="14" text-anchor="middle">4 lados iguales</text>
+<rect x="195" y="184" width="120" height="60" rx="0" class="green"/><rect x="195" y="184" width="120" height="60" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="255" y="274" font-size="15" text-anchor="middle">Rectángulo</text>
+<text class="lbl" x="255" y="294" font-size="14" text-anchor="middle">2 lados largos, 2 cortos</text>
+</svg>

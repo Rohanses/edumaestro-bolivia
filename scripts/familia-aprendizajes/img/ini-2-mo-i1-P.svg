@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 204" role="img" aria-label="A la izquierda un ratón y a la derecha un queso. Los une un camino en zigzag hecho con dos rayas paralelas; por el medio va una línea de puntitos que muestra por dónde trazar." stroke-linecap="round" stroke-linejoin="round">
+<polygon points="76.7,121 106.8,85.2 150,149 192,87 231.6,145.5 277.6,102.2 258.4,81.8 236.4,102.5 192,37 150,99 109.2,38.8 55.3,103" class="soft"/>
+<polyline points="76.7,121 106.8,85.2 150,149 192,87 231.6,145.5 277.6,102.2" class="ink" stroke-width="2.5"/>
+<polyline points="55.3,103 109.2,38.8 150,99 192,37 236.4,102.5 258.4,81.8" class="ink" stroke-width="2.5"/>
+<polyline points="66,112 108,62 150,124 192,62 234,124 268,92" class="ink" stroke-width="2" stroke-dasharray="2 7"/>
+<ellipse cx="36" cy="118" rx="24" ry="16" class="soft"/><ellipse cx="36" cy="118" rx="24" ry="16" class="ink" stroke-width="2.5"/>
+<circle cx="50" cy="102" r="8" class="soft"/><circle cx="50" cy="102" r="8" class="ink" stroke-width="2"/>
+<circle cx="38" cy="100" r="8" class="soft"/><circle cx="38" cy="100" r="8" class="ink" stroke-width="2"/>
+<circle cx="52" cy="115" r="2.5" class="ink-fill"/>
+<circle cx="60" cy="120" r="2.5" class="ink-fill"/>
+<path d="M 12 120 Q 0 142 18 150" class="ink" stroke-width="2"/>
+<polygon points="274,102 330,102 330,68" class="warm"/><polygon points="274,102 330,102 330,68" class="ink" stroke-width="2.5"/>
+<circle cx="318" cy="90" r="4" class="ink" stroke-width="2"/><circle cx="304" cy="95" r="3" class="ink" stroke-width="2"/>
+<text class="lbl b" x="36" y="162" font-size="14" text-anchor="middle">ratón</text>
+<text class="lbl b" x="300" y="124" font-size="14" text-anchor="middle">queso</text>
+<text class="lbl" x="180" y="190" font-size="14" text-anchor="middle">por el medio del camino, despacio</text>
+</svg>
