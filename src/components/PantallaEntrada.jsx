@@ -17,12 +17,13 @@ export default function PantallaEntrada({
   paso,
   cabecera,
   centrado = false,
+  familia = false,
   debajo,
   children,
 }) {
   return (
     <div className="min-h-screen bg-surface">
-      <header className="cabecera-inicio relative overflow-hidden rounded-b-[32px] px-5 pb-24 pt-6 md:rounded-b-[48px]">
+      <header className={`cabecera-inicio ${familia ? 'cabecera-familia' : ''} relative overflow-hidden rounded-b-[32px] px-5 pb-24 pt-6 md:rounded-b-[48px]`}>
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/[0.07]"

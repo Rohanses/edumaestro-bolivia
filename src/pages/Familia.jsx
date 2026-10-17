@@ -250,7 +250,7 @@ export default function Familia() {
 function Pantalla({ titulo = 'Espacio familia', subtitulo = 'pdcfaster · Familia', onSalir, pie, children }) {
   return (
     <div className="min-h-screen bg-surface pb-24">
-      <header className="cabecera-inicio rounded-b-[28px] px-5 pb-8 pt-5 text-white">
+      <header className="cabecera-inicio cabecera-familia rounded-b-[28px] px-5 pb-8 pt-5 text-white">
         <div className="mx-auto flex max-w-md items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Logo size={30} />

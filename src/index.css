@@ -183,6 +183,18 @@ body::before {
   --cabecera-b: #123d80;
   --cabecera-c: #1f56a6;
 }
+/* El lado de las familias va en verde: el azul es del maestro, y un padre
+   tiene que darse cuenta de un vistazo de que está en su propia entrada. */
+.cabecera-inicio.cabecera-familia {
+  --cabecera-a: #1d5a3c;
+  --cabecera-b: #2f7d55;
+  --cabecera-c: #48a174;
+}
+:root[data-tema='oscuro'] .cabecera-inicio.cabecera-familia {
+  --cabecera-a: #12392a;
+  --cabecera-b: #1d5a3c;
+  --cabecera-c: #2b7650;
+}
 
 /* --- Animaciones ----------------------------------------------------------- */
 @keyframes aparecer {
