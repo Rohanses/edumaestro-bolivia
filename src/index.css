@@ -291,3 +291,40 @@ body::before {
     scroll-behavior: auto !important;
   }
 }
+
+/* Dibujos que guían las actividades del Espacio familia (lib/familiaHijos.js):
+   SVG sin colores propios, para que se lean igual en tema claro y oscuro. */
+.dibujo-guia svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dibujo-guia .ink {
+  fill: none;
+  stroke: var(--color-slate-800);
+}
+.dibujo-guia .ink-fill,
+.dibujo-guia .lbl {
+  fill: var(--color-slate-800);
+}
+.dibujo-guia .lbl {
+  font-family: inherit;
+}
+.dibujo-guia .b {
+  font-weight: 700;
+}
+.dibujo-guia .soft {
+  fill: var(--color-slate-100);
+}
+.dibujo-guia .accent {
+  fill: color-mix(in srgb, var(--color-primary) 40%, var(--color-card));
+}
+.dibujo-guia .warm {
+  fill: color-mix(in srgb, var(--color-accent) 55%, var(--color-card));
+}
+.dibujo-guia .green {
+  fill: color-mix(in srgb, var(--color-success) 45%, var(--color-card));
+}
+.dibujo-guia .red {
+  fill: color-mix(in srgb, var(--color-danger) 40%, var(--color-card));
+}

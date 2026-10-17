@@ -1,0 +1,4 @@
+{
+ "alt": "Un camino de 10 casillas en dos filas: empieza en la casilla salida, arriba a la izquierda, sigue hacia la derecha, baja y vuelve hacia la izquierda hasta la META, marcada con una banderita. Hay dos fichas de colores en el camino. Abajo, una bolsa y tres papelitos con 1, 2 y 3 puntitos.",
+ "pie": "Así puede dibujar el camino: 10 casillas hasta la meta. Cada uno saca un papelito y avanza tantas casillas como puntitos."
+}

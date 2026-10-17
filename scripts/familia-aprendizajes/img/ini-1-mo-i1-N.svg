@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 234" role="img" aria-label="Una mano de perfil que abre el pico, con el índice y el dedo gordo separados, y la misma mano que cierra el pico tomando una tapita solo con la punta de esos dos dedos. Abajo, un plato con tapitas, una flecha y otro plato con una tapita: se pasan una por una." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="85" y="22" font-size="15" text-anchor="middle">abre el pico</text>
+<rect x="33" y="54" width="58" height="52" rx="20" class="warm"/><rect x="33" y="54" width="58" height="52" rx="20" class="ink" stroke-width="2.5"/><rect x="77.5" y="54.5" width="68.9" height="15" rx="7.5" transform="rotate(-21.8 85 62)" class="warm"/><rect x="77.5" y="54.5" width="68.9" height="15" rx="7.5" transform="rotate(-21.8 85 62)" class="ink" stroke-width="2.5"/><rect x="69.5" y="90.5" width="67" height="15" rx="7.5" transform="rotate(0 77 98)" class="warm"/><rect x="69.5" y="90.5" width="67" height="15" rx="7.5" transform="rotate(0 77 98)" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="255" y="22" font-size="15" text-anchor="middle">cierra el pico</text>
+<rect x="188" y="54" width="58" height="52" rx="20" class="warm"/><rect x="188" y="54" width="58" height="52" rx="20" class="ink" stroke-width="2.5"/><rect x="232.5" y="54.5" width="64.5" height="15" rx="7.5" transform="rotate(14 240 62)" class="warm"/><rect x="232.5" y="54.5" width="64.5" height="15" rx="7.5" transform="rotate(14 240 62)" class="ink" stroke-width="2.5"/><rect x="224.5" y="90.5" width="69.6" height="15" rx="7.5" transform="rotate(-8.4 232 98)" class="warm"/><rect x="224.5" y="90.5" width="69.6" height="15" rx="7.5" transform="rotate(-8.4 232 98)" class="ink" stroke-width="2.5"/>
+<circle cx="300" cy="78" r="10" class="accent"/><circle cx="300" cy="78" r="10" class="ink" stroke-width="2.5"/><circle cx="300" cy="78" r="6.2" class="ink" stroke-width="1.5"/>
+<text class="lbl" x="150" y="46" font-size="13" text-anchor="start">índice</text>
+<line x1="146" y1="42" x2="134" y2="50" class="ink" stroke-width="1.5"/>
+<text class="lbl" x="150" y="128" font-size="13" text-anchor="start">dedo gordo</text>
+<line x1="146" y1="122" x2="132" y2="104" class="ink" stroke-width="1.5"/>
+<ellipse cx="85" cy="182" rx="62" ry="22" class="soft"/><ellipse cx="85" cy="182" rx="62" ry="22" class="ink" stroke-width="2.5"/>
+<ellipse cx="85" cy="182" rx="40" ry="12" class="ink" stroke-width="1.5"/>
+<ellipse cx="255" cy="182" rx="62" ry="22" class="soft"/><ellipse cx="255" cy="182" rx="62" ry="22" class="ink" stroke-width="2.5"/>
+<ellipse cx="255" cy="182" rx="40" ry="12" class="ink" stroke-width="1.5"/>
+<circle cx="61" cy="176" r="7" class="accent"/><circle cx="61" cy="176" r="7" class="ink" stroke-width="2.5"/><circle cx="61" cy="176" r="4.3" class="ink" stroke-width="1.5"/>
+<circle cx="79" cy="172" r="7" class="accent"/><circle cx="79" cy="172" r="7" class="ink" stroke-width="2.5"/><circle cx="79" cy="172" r="4.3" class="ink" stroke-width="1.5"/>
+<circle cx="97" cy="176" r="7" class="accent"/><circle cx="97" cy="176" r="7" class="ink" stroke-width="2.5"/><circle cx="97" cy="176" r="4.3" class="ink" stroke-width="1.5"/>
+<circle cx="71" cy="186" r="7" class="accent"/><circle cx="71" cy="186" r="7" class="ink" stroke-width="2.5"/><circle cx="71" cy="186" r="4.3" class="ink" stroke-width="1.5"/>
+<circle cx="91" cy="185" r="7" class="accent"/><circle cx="91" cy="185" r="7" class="ink" stroke-width="2.5"/><circle cx="91" cy="185" r="4.3" class="ink" stroke-width="1.5"/>
+<circle cx="109" cy="184" r="7" class="accent"/><circle cx="109" cy="184" r="7" class="ink" stroke-width="2.5"/><circle cx="109" cy="184" r="4.3" class="ink" stroke-width="1.5"/>
+<circle cx="255" cy="180" r="7" class="accent"/><circle cx="255" cy="180" r="7" class="ink" stroke-width="2.5"/><circle cx="255" cy="180" r="4.3" class="ink" stroke-width="1.5"/>
+<line x1="152" y1="170" x2="190" y2="170" class="ink" stroke-width="2.5"/><polyline points="183,173.8 190,170 183,166.2" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="170" y="222" font-size="14" text-anchor="middle">una por una, de un plato al otro</text>
+</svg>

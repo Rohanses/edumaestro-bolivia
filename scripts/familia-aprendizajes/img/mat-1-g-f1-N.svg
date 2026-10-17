@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 322" role="img" aria-label="Arriba, bien hecho: un lápiz y una cuchara con una punta pegada al borde de la mesa; el lápiz sobresale más, es más largo, y la cuchara es más corta. Abajo, mal hecho: la cuchara empieza más adelante y parece más larga, pero no lo es." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="10" y="22" font-size="15" text-anchor="start">Así sí: empiezan juntos</text>
+<rect x="14" y="36" width="14" height="92" rx="0" class="soft"/><rect x="14" y="36" width="14" height="92" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="21" y="146" font-size="13" text-anchor="middle">borde</text>
+<rect x="28" y="54" width="216" height="16" rx="2" class="warm"/><rect x="28" y="54" width="216" height="16" rx="2" class="ink" stroke-width="2.5"/>
+<polygon points="244,54 268,62 244,70" class="soft"/><polygon points="244,54 268,62 244,70" class="ink" stroke-width="2.5"/>
+<line x1="260" y1="59" x2="268" y2="62" class="ink" stroke-width="3"/>
+<rect x="28" y="100" width="142" height="8" rx="4" class="soft"/><rect x="28" y="100" width="142" height="8" rx="4" class="ink" stroke-width="2.5"/>
+<ellipse cx="188" cy="104" rx="22" ry="12" class="soft"/><ellipse cx="188" cy="104" rx="22" ry="12" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="274" y="67" font-size="14" text-anchor="start">más largo</text>
+<text class="lbl" x="216" y="109" font-size="14" text-anchor="start">más corta</text>
+<line x1="10" y1="166" x2="330" y2="166" class="ink" stroke-width="1.5" stroke-dasharray="4 6"/>
+<text class="lbl b" x="10" y="192" font-size="14" text-anchor="start">Así no: la cuchara empieza más adelante</text>
+<rect x="14" y="204" width="14" height="92" rx="0" class="soft"/><rect x="14" y="204" width="14" height="92" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="28" y="220" width="216" height="16" rx="2" class="warm"/><rect x="28" y="220" width="216" height="16" rx="2" class="ink" stroke-width="2.5"/>
+<polygon points="244,220 268,228 244,236" class="soft"/><polygon points="244,220 268,228 244,236" class="ink" stroke-width="2.5"/>
+<line x1="260" y1="225" x2="268" y2="228" class="ink" stroke-width="3"/>
+<rect x="118" y="268" width="142" height="8" rx="4" class="soft"/><rect x="118" y="268" width="142" height="8" rx="4" class="ink" stroke-width="2.5"/>
+<ellipse cx="278" cy="272" rx="22" ry="12" class="soft"/><ellipse cx="278" cy="272" rx="22" ry="12" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="130" y="312" font-size="14" text-anchor="middle">Parece más larga, pero no lo es</text>
+</svg>

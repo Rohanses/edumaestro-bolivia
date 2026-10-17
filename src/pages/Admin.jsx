@@ -7,6 +7,7 @@ import Select from '../components/ui/Select.jsx'
 import Modal from '../components/ui/Modal.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 import { CREDITOS_POR_PAQUETE, planVigente } from '../lib/planes.js'
+import { colegiosDeFamilias } from '../lib/familiaQueries.js'
 import { TIPOS_NEE } from '../components/AdaptacionesCurriculares.jsx'
 import {
   fetchMetricas,
@@ -298,6 +299,8 @@ function Metricas() {
         <Desglose titulo="PDCs por nivel" datos={data.pdcs_por_nivel} />
       </div>
 
+      <ColegiosFamilias />
+
       {embudo && (
         <Card className="p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
@@ -314,6 +317,55 @@ function Metricas() {
         </Card>
       )}
     </div>
+  )
+}
+
+/**
+ * A qué colegios llegamos por las familias que agregan a sus hijos solas
+ * (Espacio familia, migración 2026-10-17). Sin la migración no se muestra.
+ */
+function ColegiosFamilias() {
+  const [filas, setFilas] = useState(null)
+  useEffect(() => {
+    colegiosDeFamilias()
+      .then(setFilas)
+      .catch(() => setFilas(null))
+  }, [])
+  if (!filas) return null
+  const departamentos = new Set(filas.map((f) => f.departamento)).size
+  const hijos = filas.reduce((n, f) => n + Number(f.hijos), 0)
+  return (
+    <Card className="p-4">
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Colegios de las familias</p>
+      <p className="text-sm text-slate-700">
+        <strong>{filas.length}</strong> unidades educativas en <strong>{departamentos}</strong>{' '}
+        {departamentos === 1 ? 'departamento' : 'departamentos'} · {hijos} {hijos === 1 ? 'estudiante' : 'estudiantes'}
+      </p>
+      {filas.length ? (
+        <div className="mt-3 max-h-72 overflow-y-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-slate-400">
+                <th className="py-1 font-semibold">Unidad educativa</th>
+                <th className="py-1 font-semibold">Departamento</th>
+                <th className="py-1 text-right font-semibold">Estudiantes</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {filas.map((f) => (
+                <tr key={`${f.departamento}|${f.unidad_educativa}`}>
+                  <td className="py-1.5 text-slate-800">{f.unidad_educativa}</td>
+                  <td className="py-1.5 text-slate-500">{f.departamento}</td>
+                  <td className="py-1.5 text-right tabular-nums text-slate-800">{f.hijos}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="mt-2 text-xs text-slate-500">Todavía ninguna familia agregó a su hijo.</p>
+      )}
+    </Card>
   )
 }
 
