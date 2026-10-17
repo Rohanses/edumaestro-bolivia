@@ -196,8 +196,8 @@ export default function FamiliaEntrar() {
         Ingresar
       </Button>
       <p className="mt-4 rounded-xl bg-slate-100 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
-        Solo tú tienes cuenta. Tu hijo no necesita cuenta, correo ni celular. Después ingresas el código que te dio su
-        maestro.
+        Solo tú tienes cuenta. Tu hijo no necesita cuenta, correo ni celular. Después agregas a tu hijo con su curso y
+        su colegio. Si su maestro te dio un código, también lo puedes poner, pero no hace falta.
       </p>
       <Legales />
     </PantallaEntrada>
