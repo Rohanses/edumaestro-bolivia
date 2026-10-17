@@ -1,0 +1,1024 @@
+[
+ {
+  "id": "mat-4-n-f0",
+  "grado": 4,
+  "area": "Matemática",
+  "aprendizaje": "Multiplicación y división exacta de números naturales.",
+  "indicador": "Resuelve multiplicaciones con números naturales en situaciones problemáticas. Resuelve divisiones exactas con números naturales.",
+  "N": {
+   "titulo": "Billetes de 10 y monedas de 1",
+   "minutos": 10,
+   "materiales": [
+    "20 papelitos que digan «10 Bs.» y 20 que digan «1 Bs.» (o palitos y granos)",
+    "4 platos, tazas o bolsitas",
+    "Papel y lápiz"
+   ],
+   "preparar": "Corten papelitos y escriban en unos «10 Bs.» y en otros «1 Bs.». Si no quieren escribir, usen palitos para los de 10 y granos para los de 1.",
+   "decir": "Vamos a jugar a la tienda. Tú eres el cajero y vas a contar plata rápido, sin contar de uno en uno.",
+   "explicar": [
+    "Ponga 4 platos. En cada uno, que ponga 23 Bs.: 2 billetes de 10 y 3 monedas de 1. Dígale: «Son 4 veces 23».",
+    "Que junte primero todos los billetes de 10 (8 billetes son 80 Bs.) y después todas las monedas (12 Bs.). Sumen: 80 + 12 = 92. Escriban: 4 × 23 = 92.",
+    "Ahora al revés: tiene 84 Bs. (8 billetes y 4 monedas) para repartir en 4 platos por igual. Que reparta primero los billetes, de uno en uno, y después las monedas. Pregunte: «¿Cuánto le tocó a cada plato?». Escriban: 84 ÷ 4 = 21."
+   ],
+   "practicar": [
+    "Repitan con 3 platos de 32 Bs. y con 5 platos de 14 Bs. Que escriba cada multiplicación.",
+    "Para repartir, usen 63 Bs. en 3 platos y 48 Bs. en 4 platos. Que escriba cada división.",
+    "Cada vez, que compruebe: si a cada plato le tocó 21, entonces 4 × 21 tiene que dar 84."
+   ],
+   "ayuda": [
+    "Separar billetes y monedas es la clave: primero las decenas, después las unidades.",
+    "Si al repartir un billete de 10 no alcanza para todos, que lo cambie por 10 monedas de 1 y siga repartiendo.",
+    "Diga siempre «veces»: «4 veces 23». Así entiende qué significa el signo ×."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Hay 3 bolsitas con 32 Bs. en cada una. ¿Cuánto dinero hay en total?",
+      "o": [
+       "96",
+       "35",
+       "66"
+      ],
+      "ok": 0,
+      "pista": "Pongan 3 bolsitas con 3 billetes de 10 y 2 monedas. Cuenten primero todos los billetes y después las monedas."
+     },
+     {
+      "q": "Se reparten 69 Bs. entre 3 hermanos, lo mismo para cada uno. ¿Cuánto recibe cada hermano?",
+      "o": [
+       "66",
+       "23",
+       "33"
+      ],
+      "ok": 1,
+      "pista": "Repartan 6 billetes de 10 y 9 monedas entre 3 platos, primero los billetes y después las monedas."
+     }
+    ]
+   },
+   "sinMateriales": "Sirven palitos de fósforo usados atados de 10 en 10 y granos sueltos. En vez de platos, círculos dibujados en una hoja.",
+   "seFrustro": "Paren un momento. Vuelvan a 2 platos con 12 Bs. cada uno (1 billete y 2 monedas). Terminen con una cuenta que le salga bien.",
+   "fuente": "Anexo 3 de 4.° («Resolución de problemas que combinan dos o más operaciones básicas») y la Secuencia metodológica del Ministerio (publicada con un ejemplo de 3.°), grupo «No logrado» (objetos concretos → dibujo → números), aplicada aquí a multiplicar y dividir en 4.° · Adaptación del equipo: billetes de 10 y monedas de 1 para separar decenas y unidades · relacionado con el Cuaderno de Actividades 2025, págs. 133 (multiplicación) y 137-139 (división exacta e inexacta).",
+   "logro": "Multiplica y reparte cantidades de dos cifras separando decenas y unidades, y comprueba la división con una multiplicación, sin que usted le ayude a contar."
+  },
+  "P": {
+   "titulo": "Multiplicar por partes",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Los billetes de papel de la actividad anterior (por si los necesita)"
+   ],
+   "preparar": "En el cuaderno, dibujen un rectángulo partido en dos con una raya. Arriba de una parte escriban 40 y arriba de la otra 6. A la izquierda escriban 7.",
+   "decir": "Hoy vas a multiplicar números grandes sin miedo: los partimos en pedazos más fáciles.",
+   "explicar": [
+    "Explíquele: 46 es 40 + 6. Para hacer 7 × 46, multiplicamos cada pedazo por 7. Que escriba dentro del rectángulo: 7 × 40 = 280 y 7 × 6 = 42.",
+    "Que sume los dos pedazos: 280 + 42 = 322. Escriban: 7 × 46 = 322.",
+    "Para dividir, se piensa al revés: «¿Qué número por 6 me da 156?». Partan 156 en 120 + 36. 120 ÷ 6 = 20 y 36 ÷ 6 = 6. Juntando: 156 ÷ 6 = 26. Que lo compruebe: 6 × 26 = 156."
+   ],
+   "practicar": [
+    "Que haga con rectángulos partidos: 5 × 38, 8 × 54 y 6 × 125 (este último en tres pedazos: 100, 20 y 5).",
+    "Que haga estas divisiones partiendo el número: 96 ÷ 4, 135 ÷ 5 y 168 ÷ 8.",
+    "Después de cada división, que la compruebe multiplicando. Si no da, que busque dónde se equivocó."
+   ],
+   "ayuda": [
+    "Si se traba con 7 × 40, que piense 7 × 4 = 28 y le agregue un cero: 280.",
+    "Para partir un número al dividir, ayúdele a buscar un pedazo fácil: 120 se reparte fácil entre 6.",
+    "Pregunte «¿cómo lo pensaste?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuánto es 6 × 54?",
+      "o": [
+       "300",
+       "60",
+       "324"
+      ],
+      "ok": 2,
+      "pista": "Partan 54 en 50 y 4. Hagan 6 × 50 y 6 × 4, y sumen los dos resultados."
+     },
+     {
+      "q": "¿Cuánto es 96 ÷ 4?",
+      "o": [
+       "26",
+       "24",
+       "100"
+      ],
+      "ok": 1,
+      "pista": "Partan 96 en 80 y 16. ¿Cuánto es 80 ÷ 4? ¿Y 16 ÷ 4? Comprueben multiplicando por 4."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. Si hace falta, vuelvan a los billetes de 10 y monedas de 1 para ver los pedazos.",
+   "seFrustro": "Vuelvan a números de dos cifras con un multiplicador chico, como 3 × 21. Que use los billetes y después lo dibuje en el rectángulo.",
+   "fuente": "Anexo 3 de 4.° y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «En proceso» (representar con dibujos o esquemas, usar diferentes estrategias), aplicada a 4.° · Adaptación del equipo: multiplicación por partes en un rectángulo partido · relacionado con el Cuaderno de Actividades 2025, págs. 133, 134-135 (propiedad distributiva) y 142-143 (divisiones).",
+   "logro": "Multiplica un número de dos o tres cifras por uno de una cifra partiéndolo en pedazos, divide de la misma forma y comprueba cada división multiplicando."
+  },
+  "L": {
+   "titulo": "Problemas de la tienda del barrio",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Piensen juntos en una tienda del barrio: qué vende, en cajas o en bolsas, y a qué precio. Pueden inventar los datos.",
+   "decir": "Hoy tú resuelves problemas como los de una tienda de verdad. Algunos necesitan más de una cuenta.",
+   "explicar": [
+    "Plantee: «Una caja trae 24 botellas de refresco. La tienda compró 15 cajas. ¿Cuántas botellas hay?». Que lo resuelva en el cuaderno, como quiera (por partes: 10 cajas y 5 cajas).",
+    "Plantee uno de dividir: «Hay 180 huevos y se venden en bolsas de 12. ¿Cuántas bolsas salen?». Antes de resolver, que le diga si va a multiplicar o dividir, y por qué.",
+    "Plantee uno de dos pasos: «Doña Rosa compró 6 maples de 30 huevos. Los vende en bolsas de 12. ¿Cuántas bolsas arma?». Que explique cuál cuenta hace primero."
+   ],
+   "practicar": [
+    "Otro de dos pasos: «Un pasaje cuesta 3 Bs. Una familia de 5 personas viaja de ida y vuelta. Pagan con 50 Bs. ¿Cuánto les devuelven?».",
+    "Que invente un problema de la tienda para usted, con una multiplicación y una división.",
+    "Que compruebe cada división multiplicando: si salen 15 bolsas de 12, 15 × 12 tiene que dar 180."
+   ],
+   "ayuda": [
+    "Si no sabe qué cuenta hacer, que dibuje el problema con cajas o bolsas.",
+    "Pregúntele: «¿Estamos juntando grupos iguales o repartiendo?».",
+    "Valore la explicación, no solo el número final."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Un micro lleva 45 pasajeros en cada viaje y hace 12 viajes al día. ¿Cuántos pasajeros lleva en el día?",
+      "o": [
+       "57",
+       "540",
+       "450"
+      ],
+      "ok": 1,
+      "pista": "Partan 12 viajes en 10 viajes y 2 viajes. Hagan 45 × 10 y 45 × 2, y sumen."
+     },
+     {
+      "q": "Hay 126 caramelos para armar bolsitas de 6 caramelos cada una. ¿Cuántas bolsitas salen?",
+      "o": [
+       "21",
+       "120",
+       "756"
+      ],
+      "ok": 0,
+      "pista": "Piensen: ¿qué número por 6 da 126? Partan 126 en 120 y 6."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. Los datos pueden ser inventados.",
+   "seFrustro": "Vuelvan a un problema de un solo paso con números más chicos (4 cajas de 12 botellas). Que lo dibuje primero y después escriba la cuenta.",
+   "fuente": "Anexo 3 de 4.° («Resolución de problemas que combinan dos o más operaciones básicas») e indicador del Anexo 2 («Resuelve multiplicaciones con números naturales en situaciones problemáticas»); Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «Logrado» (resolver problemas, justificar, explicar el razonamiento) · relacionado con el Cuaderno de Actividades 2025, págs. 136 y 150-151 (resolución de problemas simples y complejos).",
+   "logro": "Decide solo qué operaciones necesita un problema de dos pasos, lo resuelve, comprueba la división multiplicando y explica por qué."
+  }
+ },
+ {
+  "id": "mat-4-n-f1",
+  "grado": 4,
+  "area": "Matemática",
+  "aprendizaje": "Multiplicación de fracciones con igual y diferente denominador.",
+  "indicador": "Resuelve multiplicaciones de fracciones en situaciones problemáticas.",
+  "N": {
+   "titulo": "La mitad de un montón",
+   "minutos": 10,
+   "materiales": [
+    "12 granos, tapitas o piedritas",
+    "3 hojas de papel (pueden ser usadas)",
+    "Lápiz"
+   ],
+   "preparar": "Pongan los 12 granos en la mesa y las hojas al lado.",
+   "decir": "Vamos a sacar pedazos: la mitad, un tercio, un cuarto. Primero de un montón de granos y después de una hoja.",
+   "explicar": [
+    "Pídale que reparta los 12 granos en 2 montones iguales. Dígale: «Cada montón es la mitad: 1/2 de 12 es 6».",
+    "Que junte los granos y los reparta en 3 montones iguales: cada uno es 1/3 de 12, o sea 4. Pregunte: «¿Y 2 montones?». Son 2/3 de 12, o sea 8.",
+    "Ahora con una hoja: doblen en 4 partes iguales y que pinte 1 parte. Si eso se repite 3 veces (3 veces un cuarto), quedan pintados 3 cuartos. Escriban: 3 × 1/4 = 3/4."
+   ],
+   "practicar": [
+    "Con los granos, que encuentre: 1/4 de 12, 3/4 de 12 y 1/6 de 12.",
+    "Con otra hoja doblada en 8, que pinte 2 octavos tres veces y escriba: 3 × 2/8 = 6/8.",
+    "Que diga en voz alta cada resultado: «tres cuartos de 12 son 9»."
+   ],
+   "ayuda": [
+    "Repartir de uno en uno en montones iguales es lo más seguro.",
+    "El número de abajo dice en cuántos montones iguales se reparte; el de arriba, cuántos montones se toman.",
+    "No apure la escritura: primero los granos y la hoja, después los números."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Comes 1/4 de una tortilla cada día, durante 3 días. ¿Cuánto comiste en total?",
+      "o": [
+       "3/12",
+       "3/4",
+       "1/12"
+      ],
+      "ok": 1,
+      "pista": "Doblen una hoja en 4 y pinten 1 parte por cada día. ¿En cuántas partes sigue partida la hoja?"
+     },
+     {
+      "q": "¿Cuánto es 1/3 de 12 granos?",
+      "o": [
+       "9",
+       "3",
+       "4"
+      ],
+      "ok": 2,
+      "pista": "Repartan los 12 granos en 3 montones iguales y cuenten uno de los montones."
+     }
+    ]
+   },
+   "sinMateriales": "Sirven frijoles, botones o bolitas de papel. Si no hay hojas, dibujen rectángulos y pártanlos con rayas.",
+   "seFrustro": "Quédense con la mitad: la mitad de 4 granos, la mitad de 6, la mitad de 10. Cuando le salga seguro, pasen a tercios.",
+   "fuente": "Anexo 3 de 4.° («Representación y uso de fracciones para expresar cantidades y resolver situaciones de reparto») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «No logrado» (objetos concretos → dibujo → números), aplicada a fracciones · Adaptación del equipo: fracción de una cantidad y suma repetida de fracciones como entrada a la multiplicación · relacionado con el Cuaderno de Actividades 2025, «Fracciones», págs. 207-217.",
+   "logro": "Encuentra la mitad, un tercio o un cuarto de un montón repartiendo en partes iguales, y escribe que 3 veces 1/4 es 3/4."
+  },
+  "P": {
+   "titulo": "La mitad de un pedazo",
+   "minutos": 15,
+   "materiales": [
+    "4 hojas de papel (pueden ser usadas)",
+    "Lápiz y 2 colores",
+    "Cuaderno"
+   ],
+   "preparar": "Tengan las hojas y los colores a mano. Practique usted una vez el doblado antes de empezar.",
+   "decir": "Hoy vamos a descubrir cuánto es la mitad de un pedazo. Con dos dobleces se ve la respuesta.",
+   "explicar": [
+    "Doblen una hoja en 3 partes iguales, en 3 franjas, una debajo de otra. Ábranla y que pinte 2 partes de un color: pintó 2/3 de la hoja.",
+    "Ahora doblen la misma hoja por la mitad, pero de costado. Ábranla: ya hay 6 rectángulos. Que raye con el otro color la mitad de lo que pintó. Pregunte: «¿Cuántos rectángulos están pintados y rayados? ¿Cuántos rectángulos hay en toda la hoja?». Son 2 de 6: la mitad de 2/3 es 2/6.",
+    "Muéstrele el atajo: 1/2 × 2/3 se hace arriba por arriba (1 × 2 = 2) y abajo por abajo (2 × 3 = 6). Da 2/6, igual que en la hoja."
+   ],
+   "practicar": [
+    "Con otras hojas, que haga y escriba: 1/2 × 1/4 = 1/8 y 1/3 × 1/2 = 1/6.",
+    "Una con el mismo número abajo: 2/3 × 2/3. Que doble en 3 de arriba abajo y en 3 de costado. Debe dar 4/9.",
+    "Después de cada hoja, que lo compruebe con el atajo: arriba por arriba, abajo por abajo."
+   ],
+   "ayuda": [
+    "Si se confunde con los dobleces, que use colores distintos: uno para la primera fracción y otro para la segunda.",
+    "Para saber el número de abajo, que cuente todos los rectángulos de la hoja, no solo los pintados.",
+    "Pregunte «¿cómo lo sabes?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuánto es 1/2 × 1/3?",
+      "o": [
+       "2/5",
+       "1/6",
+       "2/6"
+      ],
+      "ok": 1,
+      "pista": "Arriba por arriba: 1 × 1. Abajo por abajo: 2 × 3. O doblen una hoja en 3 y después por la mitad."
+     },
+     {
+      "q": "¿Cuánto es 2/5 × 2/5?",
+      "o": [
+       "4/10",
+       "4/5",
+       "4/25"
+      ],
+      "ok": 2,
+      "pista": "Arriba por arriba: 2 × 2. Abajo por abajo: 5 × 5. El número de abajo cambia."
+     }
+    ]
+   },
+   "sinMateriales": "Dibujen cuadrados en el cuaderno y pártanlos con rayas de arriba abajo y de costado. Una barra de chocolate con cuadraditos también sirve.",
+   "seFrustro": "Vuelvan a una sola fracción: doblar en 3 y pintar 2. Cuando eso salga bien, prueben con «la mitad de una mitad» (1/2 × 1/2 = 1/4).",
+   "fuente": "Anexo 1 de 4.° («Multiplicación de fracciones con igual y diferente denominador») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «En proceso» (representar con dibujos o esquemas), aplicada a fracciones · Adaptación del equipo: doblado de papel en dos direcciones · relacionado con el Cuaderno de Actividades 2025, «Fracciones», págs. 207-217.",
+   "logro": "Multiplica dos fracciones doblando y pintando una hoja, y comprueba el resultado con el atajo «arriba por arriba, abajo por abajo»."
+  },
+  "L": {
+   "titulo": "Media receta",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Hojas para dibujar (o las hojas dobladas de la actividad anterior)"
+   ],
+   "preparar": "Piensen en una receta de la casa que use tazas o kilos: un queque, una mazamorra o un api.",
+   "decir": "Hoy resuelves problemas de fracciones de la cocina y del terreno. Primero los dibujas, después escribes la cuenta y al final me explicas.",
+   "explicar": [
+    "Plantee: «La receta pide 3/4 de taza de azúcar, pero vamos a hacer media receta. ¿Cuánta azúcar usamos?». Que lo dibuje y escriba: 1/2 × 3/4 = 3/8.",
+    "Plantee: «El abuelo sembró 2/3 de su terreno. De lo sembrado, la mitad es papa. ¿Qué parte de todo el terreno tiene papa?». Que lo dibuje en una hoja doblada y escriba la cuenta.",
+    "Pídale que explique cómo sabe que está bien, señalando el dibujo."
+   ],
+   "practicar": [
+    "Otro problema: «Quedaban 3/4 de una torta. Mi hermano se comió 1/3 de lo que quedaba. ¿Qué parte de la torta entera se comió?».",
+    "Que invente un problema de «la mitad de» o «un tercio de» para usted.",
+    "Usted lo resuelve y ella o él lo comprueba con un dibujo y con el atajo."
+   ],
+   "ayuda": [
+    "La palabra «de» en «la mitad de lo que quedaba» avisa que hay que multiplicar.",
+    "Si no sabe por dónde empezar, que dibuje el entero primero.",
+    "Si se equivoca, no lo corrija: pregúntele qué pasa si lo revisa con el dibujo."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Quedaban 3/4 de una torta. Te comiste la mitad de lo que quedaba. ¿Qué parte de la torta entera comiste?",
+      "o": [
+       "3/8",
+       "3/2",
+       "1/4"
+      ],
+      "ok": 0,
+      "pista": "Es 1/2 × 3/4. Arriba por arriba y abajo por abajo, o dibujen la torta."
+     },
+     {
+      "q": "Una botella tiene 2/3 de litro de leche. Usas 1/4 de esa leche para el api. ¿Qué parte de un litro usaste?",
+      "o": [
+       "3/7",
+       "1/12",
+       "2/12"
+      ],
+      "ok": 2,
+      "pista": "Es 1/4 × 2/3. Arriba: 1 × 2. Abajo: 4 × 3."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. También pueden usar las hojas dobladas de la actividad anterior.",
+   "seFrustro": "Vuelvan a un problema de «la mitad de la mitad» con una hoja doblada. Que lo dibuje primero y después escriba la cuenta.",
+   "fuente": "Indicador del Anexo 2 de 4.° («Resuelve multiplicaciones de fracciones en situaciones problemáticas») y Anexo 3 (fracciones para expresar cantidades); Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «Logrado» (resolver problemas, justificar, explicar), aplicada a fracciones · relacionado con el Cuaderno de Actividades 2025, «Fracciones», págs. 207-217.",
+   "logro": "Reconoce que «la mitad de» o «un tercio de» una fracción se resuelve multiplicando, lo resuelve, lo comprueba con un dibujo y explica por qué."
+  }
+ },
+ {
+  "id": "mat-4-g-f0",
+  "grado": 4,
+  "area": "Matemática",
+  "aprendizaje": "Clasificación y descripción de figuras y cuerpos geométricos.",
+  "indicador": "Identifica lados, vértices y ángulos en figuras geométricas. Clasifica figuras geométricas según sus lados y ángulos.",
+  "N": {
+   "titulo": "Recortamos y contamos",
+   "minutos": 10,
+   "materiales": [
+    "Cartón de una caja vieja o papel grueso",
+    "Tijeras (con cuidado) y lápiz",
+    "Una hoja de cuaderno"
+   ],
+   "preparar": "Dibuje usted en el cartón y recorten juntos: un triángulo, un cuadrado, un rectángulo largo, una figura de 5 lados y una de 6 lados. No tienen que salir perfectas.",
+   "decir": "Vamos a descubrir las partes de estas figuras y a probar sus esquinas.",
+   "explicar": [
+    "Tome el triángulo. Que pase el dedo por cada borde recto y los cuente: son los lados. Que toque cada punta y las cuente: son los vértices.",
+    "Explíquele: la abertura que se forma en cada esquina es un ángulo. Muéstrele la esquina de la hoja de cuaderno: esa esquina «derechita» es un ángulo recto. Será nuestro probador de esquinas.",
+    "Que ponga el probador en cada esquina del cuadrado: calza justo en las 4. Que pruebe en el triángulo: ¿alguna esquina calza justo?"
+   ],
+   "practicar": [
+    "Que haga una tabla en el cuaderno con el nombre de cada figura, cuántos lados y cuántos vértices tiene.",
+    "Con el probador, que marque con una cruz las esquinas que son ángulo recto.",
+    "Pregúntele: «¿Qué descubres? ¿Hay alguna figura con más lados que vértices?»."
+   ],
+   "ayuda": [
+    "Que marque con lápiz el lado o el vértice que ya contó, para no contarlo dos veces.",
+    "Si confunde lado y vértice, dígale: «lado es el borde, vértice es la punta».",
+    "Celebre cada descubrimiento antes de corregir."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuántos vértices tiene un triángulo?",
+      "o": [
+       "4",
+       "3",
+       "6"
+      ],
+      "ok": 1,
+      "pista": "Tomen el triángulo de cartón y toquen cada punta contando en voz alta."
+     },
+     {
+      "q": "¿Qué figura tiene 4 lados iguales y 4 ángulos rectos?",
+      "o": [
+       "El triángulo",
+       "Un rectángulo largo",
+       "El cuadrado"
+      ],
+      "ok": 2,
+      "pista": "Midan los lados con una tira de papel y prueben las esquinas con el probador."
+     }
+    ]
+   },
+   "sinMateriales": "Dibujen las figuras en una hoja con regla o con el borde de un cuaderno. También sirven objetos de la casa: una ventana, un plato, una servilleta doblada en triángulo.",
+   "seFrustro": "Quédense con el triángulo y el cuadrado. Que cuente lados y vértices solo de esas dos. Mañana siguen con las demás.",
+   "fuente": "Indicador del Anexo 2 de 4.° («Identifica lados, vértices y ángulos en figuras geométricas») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «No logrado» (objetos concretos), aplicada a geometría · Adaptación del equipo: probador de ángulo recto con la esquina de una hoja · relacionado con el Cuaderno de Actividades 2025, «Geometría: figuras planas y cuerpos geométricos», págs. 74-81.",
+   "logro": "Cuenta los lados y los vértices de una figura y reconoce con el probador cuáles de sus esquinas son ángulos rectos."
+  },
+  "P": {
+   "titulo": "Familias de figuras",
+   "minutos": 15,
+   "materiales": [
+    "Las figuras de cartón de la actividad anterior",
+    "3 triángulos más, recortados de cartón: uno con los 3 lados iguales, uno con 2 lados iguales y uno con los 3 lados distintos",
+    "Una tira de papel para comparar lados y la esquina de una hoja como probador"
+   ],
+   "preparar": "Recorten los 3 triángulos nuevos. Mezclen todas las figuras sobre la mesa.",
+   "decir": "Hoy vas a ordenar las figuras en familias y a explicar por qué las juntaste así.",
+   "explicar": [
+    "Primero, que las separe por cantidad de lados: triángulos (3 lados), cuadriláteros (4 lados) y las demás. Que diga en voz alta por qué juntó cada grupo.",
+    "Ahora solo los triángulos. Con la tira de papel, que compare el largo de los lados. Dígale los nombres: 3 lados iguales es equilátero; 2 lados iguales es isósceles; todos distintos es escaleno.",
+    "Por último, con el probador, que busque un triángulo que tenga un ángulo recto: ese es un triángulo rectángulo."
+   ],
+   "practicar": [
+    "Que vuelva a mezclar y clasifique otra vez con otro criterio: «tiene ángulo recto» y «no tiene ángulo recto».",
+    "Que dibuje en el cuaderno un triángulo de cada familia y escriba su nombre al lado.",
+    "Esconda una figura y descríbala: «Tiene 4 lados, 2 largos y 2 cortos, y 4 ángulos rectos». Que adivine cuál es."
+   ],
+   "ayuda": [
+    "Para comparar lados, que marque en la tira el largo de un lado y lo ponga sobre otro.",
+    "Lo importante no es solo el nombre, sino que diga el criterio: «los junté porque…».",
+    "Pregunte «¿cómo lo sabes?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Un triángulo tiene sus 3 lados de distinto largo. ¿Cómo se llama?",
+      "o": [
+       "Equilátero",
+       "Escaleno",
+       "Isósceles"
+      ],
+      "ok": 1,
+      "pista": "Repasen: equilátero tiene todos iguales; isósceles, dos iguales."
+     },
+     {
+      "q": "Un triángulo tiene 2 lados iguales y uno distinto. ¿Cómo se llama?",
+      "o": [
+       "Isósceles",
+       "Equilátero",
+       "Escaleno"
+      ],
+      "ok": 0,
+      "pista": "Busquen en la mesa el triángulo que tiene 2 lados iguales y miren qué nombre le pusieron."
+     }
+    ]
+   },
+   "sinMateriales": "Dibujen los triángulos en una hoja y midan los lados con un hilo o una tira de papel.",
+   "seFrustro": "Que clasifique solo por cantidad de lados (3 o 4). Los nombres de los triángulos pueden quedar para otro día.",
+   "fuente": "Anexo 3 de 4.° («Clasificación y descripción de figuras geométricas según sus lados, vértices y ángulos, explicando el criterio utilizado») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «En proceso» (representar con dibujos) · Adaptación del equipo: comparar lados con una tira de papel · relacionado con el Cuaderno de Actividades 2025, págs. 74-81.",
+   "logro": "Clasifica figuras por sus lados y por sus ángulos, nombra los triángulos equilátero, isósceles y escaleno, y explica el criterio que usó."
+  },
+  "L": {
+   "titulo": "Desarmo y armo cajas",
+   "minutos": 15,
+   "materiales": [
+    "Una caja de fósforos, de pasta dental o de remedio, vacía",
+    "12 palitos de fósforo usados o de brocheta y 8 bolitas de plastilina o de papel mojado",
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Tengan la caja cerrada sobre la mesa. Preparen las bolitas de plastilina o de papel mojado.",
+   "decir": "Hoy vas a ser constructor: vas a estudiar una caja por dentro y por fuera y a armar un cubo con palitos.",
+   "explicar": [
+    "Con la caja cerrada, que cuente las caras (las partes planas), las aristas (los bordes donde se juntan dos caras) y los vértices (las puntas). Una caja así tiene 6 caras, 12 aristas y 8 vértices.",
+    "Desarmen la caja con cuidado y estírenla en la mesa. Pregunte: «¿Qué figuras planas forman sus caras?». Son rectángulos.",
+    "Ahora que arme un cubo: cada palito es una arista y cada bolita es un vértice. Que primero diga cuántos palitos y bolitas va a necesitar, y después lo compruebe armándolo."
+   ],
+   "practicar": [
+    "Que describa por escrito el cubo: cuántas caras, aristas y vértices tiene, y qué figura son sus caras.",
+    "Busquen en la casa otros cuerpos: una lata (cilindro), una pelota (esfera), un gorro de cumpleaños (cono). Que diga en qué se parecen y en qué se diferencian de la caja.",
+    "Juego de adivinanzas: que describa un cuerpo sin decir su nombre y usted adivina."
+   ],
+   "ayuda": [
+    "Si cuenta dos veces la misma arista, que marque con lápiz las que ya contó.",
+    "Si el cubo se cae, que primero arme un cuadrado en la mesa y después levante los palitos.",
+    "Valore la explicación del conteo, no solo el número final."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuántas caras tiene una caja de fósforos?",
+      "o": [
+       "4",
+       "8",
+       "6"
+      ],
+      "ok": 2,
+      "pista": "Tomen la caja y cuenten: arriba, abajo, adelante, atrás y los dos costados."
+     },
+     {
+      "q": "Para armar un cubo con palitos y bolitas, ¿cuántos palitos (aristas) necesitas?",
+      "o": [
+       "12",
+       "8",
+       "6"
+      ],
+      "ok": 0,
+      "pista": "Cuenten: 4 palitos abajo, 4 arriba y los que los unen de pie."
+     }
+    ]
+   },
+   "sinMateriales": "Sirve cualquier caja: de leche, de zapatos o de galletas. En vez de plastilina, use bolitas de miga de pan o de papel mojado.",
+   "seFrustro": "Que arme primero solo un cuadrado con 4 palitos y 4 bolitas. Después lo ayudan a levantar el cubo entre los dos.",
+   "fuente": "Anexo 3 de 4.° («Construcción y descripción de cuerpos geométricos según sus caras, aristas y vértices») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «Logrado» (explicar y comunicar el razonamiento) · Adaptación del equipo: desarmar cajas y armar un cubo con palitos · relacionado con el Cuaderno de Actividades 2025, págs. 74-81.",
+   "logro": "Cuenta las caras, aristas y vértices de una caja, arma un cubo anticipando cuántos palitos y bolitas necesita, y describe un cuerpo para que otro lo adivine."
+  }
+ },
+ {
+  "id": "mat-4-g-f1",
+  "grado": 4,
+  "area": "Matemática",
+  "aprendizaje": "Estimación y medición de magnitudes.",
+  "indicador": "Estima longitudes y masas utilizando instrumentos.",
+  "N": {
+   "titulo": "Primero adivino, después mido",
+   "minutos": 10,
+   "materiales": [
+    "Una regla o una huincha de costura",
+    "Un lápiz, una cuchara, un cuaderno y un zapato",
+    "Papel y lápiz"
+   ],
+   "preparar": "Pongan las cosas en la mesa. En una hoja, hagan una tabla de 3 columnas: «Cosa», «Creo que mide» y «Mide de verdad».",
+   "decir": "Vamos a jugar a adivinar cuánto miden las cosas. Después las medimos para ver quién se acercó más.",
+   "explicar": [
+    "Muéstrele en la regla cuánto es 1 centímetro (más o menos el ancho de su dedo meñique) y cuánto son 10 centímetros.",
+    "Que tome el lápiz y diga cuánto cree que mide. Anótelo en «Creo que mide».",
+    "Que lo mida poniendo el borde del lápiz en el 0 de la regla, no en la punta de la regla. Anoten la medida en «Mide de verdad»."
+   ],
+   "practicar": [
+    "Hagan lo mismo con la cuchara, el cuaderno y el zapato. Usted también adivina: gana quien se acerca más.",
+    "Después de cada medida, que diga por cuánto se equivocó.",
+    "Que busque en la casa algo que mida más o menos 10 centímetros y algo que mida más o menos 30."
+   ],
+   "ayuda": [
+    "El error más común es empezar a medir desde la punta de la regla y no desde el 0. Revíselo en la primera medida.",
+    "Adivinar mal no es perder: es la manera de aprender a calcular a ojo.",
+    "Si la cosa es más larga que la regla, que marque con el dedo dónde termina la regla y siga desde ahí."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué instrumento usas para medir el largo de la mesa?",
+      "o": [
+       "La balanza",
+       "La huincha o el metro",
+       "El reloj"
+      ],
+      "ok": 1,
+      "pista": "Piensen: la balanza dice cuánto pesa algo y el reloj dice la hora. ¿Cuál sirve para el largo?"
+     },
+     {
+      "q": "¿Cuánto mide, más o menos, un lápiz nuevo?",
+      "o": [
+       "18 centímetros",
+       "18 metros",
+       "18 milímetros"
+      ],
+      "ok": 0,
+      "pista": "Midan un lápiz con la regla. Recuerden que 1 metro es más o menos un paso largo de una persona adulta."
+     }
+    ]
+   },
+   "sinMateriales": "Sirve la regla del colegio, una huincha de costura o un metro de carpintero. Si no hay ninguno, midan con palmos y comparen quién se acercó más; el día que tengan regla, comprueban.",
+   "seFrustro": "Midan solo dos cosas cortas, como el lápiz y la cuchara. Lo importante es que empiece desde el 0.",
+   "fuente": "Indicador del Anexo 2 de 4.° («Estima longitudes y masas utilizando instrumentos») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «No logrado» (objetos concretos) · Adaptación del equipo: tabla «creo que mide / mide de verdad» · relacionado con el Cuaderno de Actividades 2025, «Sistema internacional de medidas, no convencionales del contexto», págs. 155-157.",
+   "logro": "Calcula a ojo el largo de objetos chicos en centímetros, los mide bien desde el 0 de la regla y dice por cuánto se equivocó."
+  },
+  "P": {
+   "titulo": "¿Cuánto pesa?",
+   "minutos": 12,
+   "materiales": [
+    "Paquetes de la cocina que tengan el peso impreso (arroz, azúcar, fideo, sal)",
+    "Otros objetos: una papa, un libro, un zapato, una taza",
+    "Papel y lápiz"
+   ],
+   "preparar": "Busquen en los paquetes dónde dice el peso (por ejemplo «1 kg» o «500 g»). Pongan los paquetes y los objetos en la mesa.",
+   "decir": "Tus manos van a ser una balanza. Vamos a adivinar qué pesa más, y después lo comprobamos con lo que dicen los paquetes.",
+   "explicar": [
+    "Que tome en una mano el paquete de 1 kilo y en la otra uno de medio kilo (500 gramos). Pregunte: «¿Cuál pesa más? ¿Cuántos de 500 gramos hacen un kilo?».",
+    "Explíquele: 1 kilo son 1000 gramos. Los gramos sirven para cosas livianas y los kilos para cosas pesadas.",
+    "Que tome cada objeto (la papa, el libro, el zapato) y diga si pesa más o menos que el paquete de 1 kilo. Anoten en dos columnas: «menos de 1 kg» y «más de 1 kg»."
+   ],
+   "practicar": [
+    "Que ordene los objetos del más liviano al más pesado, solo con las manos.",
+    "Que diga en qué unidad mediría el peso de una garrafa, de un lápiz, de un costal de papa y de un pan.",
+    "Si en la casa hay balanza, que compruebe su orden. Si no, comparen con los paquetes."
+   ],
+   "ayuda": [
+    "Las cosas grandes no siempre pesan más: una almohada pesa menos que un paquete de azúcar.",
+    "Para comparar mejor, que cierre los ojos y sostenga un objeto en cada mano.",
+    "Pregunte «¿cómo lo sabes?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Un paquete de fideo dice 500 g. ¿Cuántos paquetes así hacen 1 kilo?",
+      "o": [
+       "5",
+       "2",
+       "10"
+      ],
+      "ok": 1,
+      "pista": "Recuerden que 1 kilo son 1000 gramos. ¿Cuántas veces cabe 500 en 1000?"
+     },
+     {
+      "q": "¿En qué unidad dirías cuánto pesa una garrafa de gas?",
+      "o": [
+       "En gramos",
+       "En centímetros",
+       "En kilos"
+      ],
+      "ok": 2,
+      "pista": "Piensen si la garrafa es liviana o pesada. Los centímetros miden largo, no peso."
+     }
+    ]
+   },
+   "sinMateriales": "Si no hay paquetes con el peso, usen como referencia una botella de 1 litro llena de agua: pesa más o menos 1 kilo.",
+   "seFrustro": "Comparen solo dos cosas muy distintas (una papa y un paquete de azúcar). Que diga cuál pesa más. Las unidades pueden quedar para mañana.",
+   "fuente": "Indicador del Anexo 2 de 4.° («Estima longitudes y masas utilizando instrumentos»); el Anexo 3 de 3.° ya propone «estimación y comprobación de longitudes y masas… mediante instrumentos», que aquí se continúa · Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «En proceso» · Adaptación del equipo: balanza de manos y paquetes de la cocina · relacionado con el Cuaderno de Actividades 2025, págs. 155-157.",
+   "logro": "Compara el peso de objetos con las manos tomando 1 kilo como referencia, y elige gramos o kilos según lo que se pesa."
+  },
+  "L": {
+   "titulo": "¿Cabe la mesa por la puerta?",
+   "minutos": 15,
+   "materiales": [
+    "Una huincha, un metro de carpintero o una pita de 1 metro (medida con regla)",
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Si no tienen huincha, corten una pita de 1 metro midiéndola con una regla y marquen con lápiz o nudos cada 10 centímetros.",
+   "decir": "Hoy vas a medir la casa como un carpintero. Primero calculas a ojo y después compruebas.",
+   "explicar": [
+    "Plantee el problema: «Queremos sacar la mesa al patio. ¿Cabe por la puerta?». Que diga qué hay que medir: el ancho de la puerta y el ancho de la mesa.",
+    "Antes de medir, que calcule a ojo cada medida y la anote. Después que mida con la huincha o la pita, en metros y centímetros.",
+    "Que compare y responda el problema: ¿cabe, no cabe o cabe de costado? Que explique con las medidas."
+   ],
+   "practicar": [
+    "Que calcule a ojo y después mida el largo de su cuarto o del patio, en metros.",
+    "Que escriba cada medida de dos formas: 1 m con 50 cm es 150 cm.",
+    "Que invente un problema de medir para usted: «¿Cabe la cama en esta pared?»."
+   ],
+   "ayuda": [
+    "Un metro es más o menos un paso largo de una persona adulta: sirve para calcular a ojo.",
+    "Si la medida pasa de un metro, que cuente los metros enteros y después los centímetros que sobran.",
+    "Valore que su cálculo a ojo se acerque cada vez más."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Calculaste que la puerta mide 2 metros de alto. Al medir, salió 1 metro con 90 centímetros. ¿Por cuánto te equivocaste?",
+      "o": [
+       "10 centímetros",
+       "1 centímetro",
+       "90 centímetros"
+      ],
+      "ok": 0,
+      "pista": "2 metros son 200 centímetros y 1 metro con 90 es 190 centímetros. ¿Cuánto falta de 190 a 200?"
+     },
+     {
+      "q": "¿Cuántos centímetros son 1 metro y medio?",
+      "o": [
+       "15",
+       "105",
+       "150"
+      ],
+      "ok": 2,
+      "pista": "1 metro son 100 centímetros. Medio metro es la mitad de 100."
+     }
+    ]
+   },
+   "sinMateriales": "Sirve una pita o un cordón medido con regla. También pueden medir con pasos y comparar con la medida en metros.",
+   "seFrustro": "Midan solo el ancho de la puerta. Después, que diga si cree que la mesa es más ancha o más angosta, y lo comprueban juntos.",
+   "fuente": "Indicador del Anexo 2 de 4.° («Estima longitudes y masas utilizando instrumentos») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «Logrado» (aplicar en situaciones, justificar resultados) · Adaptación del equipo: problema real de medir en la casa · relacionado con el Cuaderno de Actividades 2025, págs. 155-157.",
+   "logro": "Calcula a ojo medidas de la casa en metros, las comprueba con un instrumento, pasa de metros a centímetros y usa las medidas para resolver un problema real."
+  }
+ },
+ {
+  "id": "mat-4-e-f0",
+  "grado": 4,
+  "area": "Matemática",
+  "aprendizaje": "Secuencias numéricas mediante reglas sencillas de formación.",
+  "indicador": "Continúa secuencias numéricas sencillas.",
+  "N": {
+   "titulo": "Saltos de rana",
+   "minutos": 10,
+   "materiales": [
+    "Una tira larga de papel o el piso con tiza",
+    "Una tapita o un botón (la rana)",
+    "Lápiz"
+   ],
+   "preparar": "Dibujen en la tira o en el piso una recta con rayitas del 0 al 30, todas a la misma distancia.",
+   "decir": "Esta tapita es una rana que siempre salta igual. Tú vas a descubrir su regla.",
+   "explicar": [
+    "Ponga la rana en el 0 y hágala saltar de 5 en 5: 5, 10, 15. Que marque con un círculo cada número donde cae.",
+    "Pregunte: «¿Cuánto salta cada vez?». Dígale: eso es la regla: sumar 5. Que diga dónde caerá en los siguientes dos saltos y lo compruebe.",
+    "Cambien la regla: empiecen en 2 y salten de 3 en 3: 2, 5, 8, 11. Que siga solo o sola."
+   ],
+   "practicar": [
+    "Que la rana salte hacia atrás: desde 30, de 4 en 4 (30, 26, 22…). La regla es restar 4.",
+    "Que escriba cada secuencia en el cuaderno y la regla al lado.",
+    "Ahora usted inventa los saltos y ella o él adivina la regla."
+   ],
+   "ayuda": [
+    "Si se pierde, que cuente los saltitos uno por uno en la recta.",
+    "Diga la regla siempre con palabras: «sumar 3», «restar 4».",
+    "Celebre cuando adivina la regla antes de terminar."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué número sigue? 5, 10, 15, 20, …",
+      "o": [
+       "21",
+       "30",
+       "25"
+      ],
+      "ok": 2,
+      "pista": "Pongan la rana en el 20 y hagan un salto de 5."
+     },
+     {
+      "q": "¿Cuál es la regla? 3, 6, 9, 12, …",
+      "o": [
+       "Sumar 3",
+       "Sumar 2",
+       "Restar 3"
+      ],
+      "ok": 0,
+      "pista": "Marquen los números en la recta y cuenten cuántos saltitos hay de uno a otro."
+     }
+    ]
+   },
+   "sinMateriales": "Pueden saltar de verdad en baldosas del piso, contando de 2 en 2 o de 5 en 5. También sirve una cinta métrica de costura.",
+   "seFrustro": "Vuelvan a saltos de 2 en 2, desde el 0. Cuando le salga, pasen a saltos de 5.",
+   "fuente": "Anexo 3 de 4.° («Observación de una secuencia numérica, identificando la regla de formación y explicando cómo se obtiene cada término») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «No logrado» (objetos concretos → dibujo → números) · Adaptación del equipo: recta numérica con saltos de rana.",
+   "logro": "Descubre la regla de una secuencia de sumar o restar el mismo número, la dice con palabras y continúa la secuencia."
+  },
+  "P": {
+   "titulo": "Descubre mi regla",
+   "minutos": 12,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Papelitos para tapar números"
+   ],
+   "preparar": "Escriba usted en el cuaderno estas secuencias, cada una en una fila: 100, 125, 150, 175, ___ · 90, 81, 72, 63, ___ · 120, 135, ___, 165, 180.",
+   "decir": "Hoy eres detective de números: cada fila esconde una regla. Tienes que descubrirla y explicarla.",
+   "explicar": [
+    "En la primera fila, que mire cuánto cambia de un número al siguiente. Que escriba la diferencia entre cada par con una flechita: +25.",
+    "Que escriba la regla al lado («sumar 25») y los dos números que siguen.",
+    "Que haga lo mismo con las otras filas. En la tercera hay un número escondido en el medio: que lo encuentre usando la regla."
+   ],
+   "practicar": [
+    "Tape usted con papelitos dos números de una secuencia nueva (por ejemplo 200, 250, ___, 350, ___). Que los encuentre.",
+    "Que haga una tabla de dos columnas: «Lugar» (1.°, 2.°, 3.°…) y «Número». Pregúntele: «¿Qué número va en el lugar 8?».",
+    "Que invente una secuencia con su propia regla para que usted la descubra."
+   ],
+   "ayuda": [
+    "Las flechitas con la diferencia entre números ayudan mucho: que no se las salte.",
+    "Si la secuencia baja, la regla es restar.",
+    "Pregunte «¿cómo lo sabes?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué número falta? 120, 135, ___, 165",
+      "o": [
+       "140",
+       "150",
+       "145"
+      ],
+      "ok": 1,
+      "pista": "Vean cuánto sube de 120 a 135 y usen esa misma regla."
+     },
+     {
+      "q": "¿Qué número sigue? 90, 82, 74, 66, …",
+      "o": [
+       "58",
+       "60",
+       "56"
+      ],
+      "ok": 0,
+      "pista": "Vean cuánto baja de 90 a 82. Hagan lo mismo desde 66."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz.",
+   "seFrustro": "Usen secuencias de sumar 10 o sumar 100, que son más fáciles de ver. Después prueben con 25.",
+   "fuente": "Anexo 3 de 4.° («Observación de una secuencia numérica, identificando la regla de formación y explicando cómo se obtiene cada término») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «En proceso» (representar con esquemas, usar diferentes estrategias) · Adaptación del equipo: tabla de lugar y número.",
+   "logro": "Encuentra la regla de secuencias que suben o bajan, escribe los números que faltan y explica cómo obtiene cada uno."
+  },
+  "L": {
+   "titulo": "Secuencias que crecen",
+   "minutos": 15,
+   "materiales": [
+    "16 palitos de fósforo usados (o palitos de brocheta, o fideos largos)",
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Pongan los palitos sobre la mesa. Tengan el cuaderno abierto para hacer una tabla.",
+   "decir": "Hoy vas a descubrir secuencias escondidas en figuras y en el ahorro, y a predecir lo que viene.",
+   "explicar": [
+    "Que arme un cuadrado con 4 palitos. Después, pegado a ese, otro cuadrado: necesita 3 palitos más (en total 7). Después un tercero (en total 10).",
+    "Que haga una tabla: «Cuadrados: 1, 2, 3» y «Palitos: 4, 7, 10». Pregunte: «¿Cuál es la regla? ¿Cuántos palitos para 4 cuadrados?». Que lo prediga y después lo compruebe armando.",
+    "Pregunte: «¿Y para 10 cuadrados?». Que use la regla para responder sin armarlo y explique cómo lo pensó."
+   ],
+   "practicar": [
+    "Problema del ahorro: «La semana 1 tengo 10 Bs. y cada semana guardo 5 Bs. más. ¿Cuánto tengo en la semana 6?».",
+    "Una secuencia que crece distinto: 2, 4, 8, 16. Que descubra que cada número es el doble del anterior.",
+    "Que invente una secuencia con figuras o con ahorro para que usted la continúe."
+   ],
+   "ayuda": [
+    "La tabla es la mejor ayuda: que mire cuánto cambia la columna de palitos.",
+    "Si se traba en la regla de «el doble», pregúntele: «¿Qué número por 2 da 8?».",
+    "Valore la explicación del razonamiento, no solo el número final."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué número sigue? 2, 4, 8, 16, …",
+      "o": [
+       "18",
+       "32",
+       "24"
+      ],
+      "ok": 1,
+      "pista": "Fíjense: cada número es el doble del anterior. ¿Cuánto es el doble de 16?"
+     },
+     {
+      "q": "Para 1 cuadrado se usan 4 palitos, para 2 cuadrados en fila 7, para 3 cuadrados 10. ¿Cuántos palitos se usan para 4 cuadrados?",
+      "o": [
+       "13",
+       "12",
+       "16"
+      ],
+      "ok": 0,
+      "pista": "Vean cuánto aumenta de 4 a 7 y de 7 a 10. O armen el cuarto cuadrado con palitos."
+     }
+    ]
+   },
+   "sinMateriales": "Dibujen los cuadrados con rayitas en el cuaderno, una rayita por palito.",
+   "seFrustro": "Quédense con la tabla de palitos hasta 4 cuadrados, armando cada uno. La pregunta de 10 cuadrados puede esperar.",
+   "fuente": "Anexo 3 de 4.° («… identificando la regla de formación y explicando cómo se obtiene cada término») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «Logrado» (resolver problemas, explicar el razonamiento) · Adaptación del equipo: secuencias con palitos y ahorro semanal.",
+   "logro": "Descubre la regla de una secuencia con figuras o con dinero, predice un término lejano usando la regla y explica cómo lo calculó."
+  }
+ },
+ {
+  "id": "mat-4-e-f1",
+  "grado": 4,
+  "area": "Matemática",
+  "aprendizaje": "Lectura de información en tablas y gráficos.",
+  "indicador": "Lee información presentada en tablas y gráficos. Interpreta información presentada en tablas y gráficos.",
+  "N": {
+   "titulo": "Cada tapita vale 5",
+   "minutos": 10,
+   "materiales": [
+    "Unas 30 tapitas o granos",
+    "Una hoja y lápiz"
+   ],
+   "preparar": "Escriba en la hoja esta tabla: «Litros de leche que vendió doña Carmen: lunes 25, martes 30, miércoles 20, jueves 30, viernes 35».",
+   "decir": "Vamos a convertir esta tabla en un gráfico con tapitas. Pero ojo: cada tapita vale 5 litros.",
+   "explicar": [
+    "Lean juntos la tabla. Pregunte: «¿Cuántos litros vendió el lunes?». Que lo busque con el dedo.",
+    "Explíquele: para el lunes (25 litros) ponemos 5 tapitas, porque 5 tapitas de 5 litros son 25. Que cuente de 5 en 5 mientras las pone en fila.",
+    "Que arme una fila de tapitas por día, todas empezando en la misma línea, con el nombre del día escrito al lado."
+   ],
+   "practicar": [
+    "Pregunte mirando las filas: «¿Qué día vendió más? ¿Cuál menos? ¿Qué días vendió lo mismo?».",
+    "Que dibuje el gráfico en la hoja: un cuadradito por tapita.",
+    "Pregunte: «Si el sábado vende 40 litros, ¿cuántas tapitas pones?»."
+   ],
+   "ayuda": [
+    "Que cuente siempre de 5 en 5 al poner las tapitas, no de uno en uno.",
+    "Si pone 25 tapitas para el lunes, recuérdele: «cada tapita vale 5».",
+    "No le dé la respuesta: pídale que mire el gráfico otra vez."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "En el gráfico, cada tapita vale 5 litros. La fila del viernes tiene 7 tapitas. ¿Cuántos litros vendió el viernes?",
+      "o": [
+       "7",
+       "12",
+       "35"
+      ],
+      "ok": 2,
+      "pista": "Pongan 7 tapitas y cuenten de 5 en 5."
+     },
+     {
+      "q": "Litros vendidos: lunes 25, martes 30, miércoles 20. ¿Qué día vendió menos?",
+      "o": [
+       "Miércoles",
+       "Lunes",
+       "Martes"
+      ],
+      "ok": 0,
+      "pista": "Busquen el número más chico de la tabla, o la fila de tapitas más corta."
+     }
+    ]
+   },
+   "sinMateriales": "Sirven frijoles, botones o rayitas dibujadas en una hoja.",
+   "seFrustro": "Que cada tapita valga 1 y usen números chicos (5, 3, 4). Cuando le salga, vuelvan a «cada tapita vale 5».",
+   "fuente": "Indicador del Anexo 2 de 4.° («Lee información presentada en tablas y gráficos») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «No logrado» (objetos concretos → dibujo) · Adaptación del equipo: gráfico de barras con objetos donde cada uno vale 5 · relacionado con el Cuaderno de Actividades 2025, «Estadística», págs. 229-231.",
+   "logro": "Lee datos de una tabla, arma un gráfico donde cada objeto vale 5 y dice qué día tiene más, cuál menos y cuáles son iguales."
+  },
+  "P": {
+   "titulo": "La tabla de la panadería",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno (mejor si es cuadriculado)",
+    "Lápiz y 2 colores"
+   ],
+   "preparar": "Dibuje usted en el cuaderno una tabla con 3 filas (lunes, martes, miércoles) y 2 columnas (mañana, tarde). Escriban: lunes 40 y 25; martes 35 y 30; miércoles 45 y 20.",
+   "decir": "Esta tabla dice cuántos panes vendió una panadería en la mañana y en la tarde. Vamos a leerla como se lee un mapa: buscando la fila y la columna.",
+   "explicar": [
+    "Muéstrele cómo se lee: «¿Cuántos panes el lunes en la tarde?». Que ponga un dedo en la fila del lunes y otro en la columna de la tarde, y los junte donde se cruzan: 25.",
+    "Hágale 3 preguntas más del mismo tipo, cambiando día y momento.",
+    "Que haga un gráfico de barras dobles: por cada día, una barra de un color para la mañana y otra de otro color para la tarde. Cada cuadradito vale 5 panes."
+   ],
+   "practicar": [
+    "Preguntas de sumar: «¿Cuántos panes se vendieron el martes en total?».",
+    "Preguntas de comparar: «¿Cuántos panes más se vendieron el miércoles en la mañana que en la tarde?».",
+    "Pregunta para pensar: «¿Cuándo se vende más pan, en la mañana o en la tarde? ¿Por qué crees que pasa?»."
+   ],
+   "ayuda": [
+    "Los dos dedos que se cruzan son la mejor ayuda para leer la tabla.",
+    "Para «cuántos más», que ponga las dos barras juntas y cuente lo que sobresale.",
+    "Pregunte: «¿Lo ves en la tabla o en el gráfico?»."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Panes vendidos. Lunes: mañana 40, tarde 25. Martes: mañana 35, tarde 30. ¿Cuántos panes se vendieron el martes en total?",
+      "o": [
+       "60",
+       "65",
+       "75"
+      ],
+      "ok": 1,
+      "pista": "Busquen la fila del martes y sumen la mañana y la tarde."
+     },
+     {
+      "q": "Con esa misma tabla, ¿cuándo se vendió más pan en esos dos días: en la mañana o en la tarde?",
+      "o": [
+       "En la tarde",
+       "Se vendió igual",
+       "En la mañana"
+      ],
+      "ok": 2,
+      "pista": "Sumen toda la columna de la mañana (40 y 35) y toda la de la tarde (25 y 30), y comparen."
+     }
+    ]
+   },
+   "sinMateriales": "Si no hay cuaderno cuadriculado, dibujen cuadraditos del mismo tamaño o usen tapitas de dos colores.",
+   "seFrustro": "Usen solo un día (lunes) y hagan preguntas de leer, sin sumar. La comparación puede esperar.",
+   "fuente": "Anexo 3 de 4.° («Lectura, comparación e interpretación de la información presentada en tablas y gráficos») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «En proceso» (representar con dibujos o esquemas) · Adaptación del equipo: tabla de doble entrada y barras dobles · relacionado con el Cuaderno de Actividades 2025, págs. 229-231.",
+   "logro": "Lee un dato en una tabla de filas y columnas, arma un gráfico de barras dobles y responde preguntas de sumar y comparar."
+  },
+  "L": {
+   "titulo": "¿Qué nos dicen los datos?",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Colores"
+   ],
+   "preparar": "Escriban esta tabla: «Cómo llegan a la escuela 100 estudiantes: a pie 45, en micro 30, en bicicleta 10, en auto 15».",
+   "decir": "Hoy tú eres quien saca conclusiones, como un periodista que explica los datos en la radio.",
+   "explicar": [
+    "Que haga un gráfico de barras con los datos. Cada cuadradito vale 5 estudiantes: tiene que pensar cuántos cuadraditos lleva cada barra.",
+    "Que responda: ¿cómo llegan más estudiantes? ¿Cuántos más llegan a pie que en micro? ¿Cuántos no usan ningún vehículo con motor?",
+    "Que saque dos conclusiones con sus palabras, por ejemplo: «Casi la mitad llega a pie». Lo importante es que la explique con los datos."
+   ],
+   "practicar": [
+    "Que invente 3 preguntas sobre el gráfico para que usted las responda, y revise sus respuestas.",
+    "Pregunte: «Si el próximo año 10 estudiantes dejan el micro y van en bicicleta, ¿cómo cambian las barras?».",
+    "Hagan una encuesta corta en la familia o con vecinos (por ejemplo, cómo van al trabajo) y que la compare con la de la escuela."
+   ],
+   "ayuda": [
+    "Si se apura, pídale que señale en el gráfico de dónde sacó cada respuesta.",
+    "Para la escala, ayúdele: «45 son 9 cuadraditos de 5».",
+    "Valore la conclusión aunque sea sencilla, si se apoya en los datos."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "De 100 estudiantes: a pie 45, en micro 30, en bicicleta 10, en auto 15. ¿Cuántos más llegan a pie que en micro?",
+      "o": [
+       "15",
+       "75",
+       "25"
+      ],
+      "ok": 0,
+      "pista": "Pongan la barra de 45 al lado de la de 30 y cuenten cuánto sobresale. O resten."
+     },
+     {
+      "q": "Con esos mismos datos, ¿qué conclusión es correcta?",
+      "o": [
+       "La mayoría llega en auto",
+       "Casi la mitad llega a pie",
+       "Nadie llega en bicicleta"
+      ],
+      "ok": 1,
+      "pista": "La mitad de 100 es 50. Busquen qué barra se acerca a 50."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. Si no hacen la encuesta, inventen los datos juntos.",
+   "seFrustro": "Que cada cuadradito valga 10 y usen solo dos barras (a pie y en micro). Que responda primero cuál es mayor.",
+   "fuente": "Indicador del Anexo 2 de 4.° («Interpreta información presentada en tablas y gráficos») y Anexo 3 («Lectura, comparación e interpretación…»); Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «Logrado» (justificar resultados, explicar el razonamiento) · relacionado con el Cuaderno de Actividades 2025, «Estadística», págs. 229-231.",
+   "logro": "Arma un gráfico con escala, calcula diferencias, inventa preguntas sobre él y explica una conclusión apoyada en los datos."
+  }
+ }
+]

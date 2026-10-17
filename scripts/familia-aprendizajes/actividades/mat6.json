@@ -1,0 +1,1019 @@
+[
+ {
+  "id": "mat-6-n-f0",
+  "grado": 6,
+  "area": "Matemática",
+  "aprendizaje": "Resolución de problemas con números naturales, decimales y fracciones.",
+  "indicador": "Resuelve problemas con números naturales, decimales y fracciones.",
+  "N": {
+   "titulo": "Monedas que son decimales",
+   "minutos": 10,
+   "materiales": [
+    "Monedas: 1 de 1 Bs., 10 de 10 centavos y 2 de 50 centavos (o papelitos que hagan de monedas)",
+    "Papel y lápiz"
+   ],
+   "preparar": "Pongan las monedas en la mesa. Si no tienen tantas, recorten papelitos y escriban en cada uno «10 ctvs.» o «50 ctvs.».",
+   "decir": "Vamos a ver que los decimales y las fracciones ya los usas cuando compras en la tienda.",
+   "explicar": [
+    "Pídale que cambie 1 Bs. por monedas de 10 centavos: le salen 10. Dígale: «Cada moneda de 10 centavos es una décima parte del boliviano». Escriban: 1/10 = 0,10 Bs.",
+    "Que separe la mitad de esas 10 monedas: son 5, o sea 50 centavos. Escriban: 1/2 Bs. = 0,50 Bs. Muéstrele que una moneda de 50 centavos vale lo mismo.",
+    "Hagan una compra: un pan de 0,50 Bs. y una fruta de 1,20 Bs. Que junte las monedas de cada uno y las cuente. Escriban la suma una debajo de la otra, con la coma debajo de la coma: 0,50 + 1,20 = 1,70."
+   ],
+   "practicar": [
+    "Que arme con monedas 0,30 Bs., 0,70 Bs. y 1,50 Bs., y escriba cada cantidad también como fracción cuando se pueda (0,30 = 3/10).",
+    "Sumen dos compras más: 0,80 + 0,50 y 1,20 + 1,30. Primero con monedas, después en el papel.",
+    "Una resta: tiene 2 Bs. y gasta 0,60 Bs. Que separe las monedas y vea cuánto le queda."
+   ],
+   "ayuda": [
+    "Si pone mal la coma, que vuelva a las monedas: los bolivianos van a la izquierda de la coma y los centavos a la derecha.",
+    "Lea los números en voz alta como dinero: «un boliviano con veinte».",
+    "No apure el papel: primero las monedas, después los números."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Compras un pan de 0,50 Bs. y un refresco de 1,50 Bs. ¿Cuánto pagas en total?",
+      "o": [
+       "2,00 Bs.",
+       "1,55 Bs.",
+       "6,50 Bs."
+      ],
+      "ok": 0,
+      "pista": "Junten las monedas de los dos precios y cuéntenlas: 50 centavos más 1,50 Bs."
+     },
+     {
+      "q": "¿Qué parte de 1 Bs. es una moneda de 50 centavos?",
+      "o": [
+       "1/5",
+       "1/2",
+       "1/50"
+      ],
+      "ok": 1,
+      "pista": "¿Cuántas monedas de 50 centavos hacen falta para llegar a 1 Bs.?"
+     }
+    ]
+   },
+   "sinMateriales": "Sirven papelitos con el valor escrito, o frijoles: cada frijol vale 10 centavos y 10 frijoles son 1 Bs.",
+   "seFrustro": "Usen solo monedas de 10 centavos y cantidades menores a 1 Bs. (0,30 + 0,40). Terminen con una compra que le salga bien.",
+   "fuente": "Indicador del Anexo 2 de 6.° («Resuelve problemas con números naturales, decimales y fracciones») y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «No logrado» (objetos concretos → números) · Adaptación del equipo: monedas bolivianas como décimas y centésimas.",
+   "logro": "Arma con monedas una cantidad como 1,70 Bs., la escribe con la coma en su lugar y dice que 50 centavos es 1/2 boliviano."
+  },
+  "P": {
+   "titulo": "El cuadro de cien",
+   "minutos": 15,
+   "materiales": [
+    "Una hoja de cuaderno cuadriculado",
+    "Lápices de dos colores",
+    "Lápiz y borrador"
+   ],
+   "preparar": "Dibujen en el cuaderno cuadriculado 3 cuadrados grandes de 10 cuadraditos por 10 cuadraditos. Cada cuadrado grande tiene 100 cuadraditos y vale 1 entero.",
+   "decir": "Con este cuadro vamos a ver que una fracción y un decimal pueden ser el mismo número.",
+   "explicar": [
+    "En el primer cuadrado, que pinte una fila de 10. Dígale: «Pintaste 10 de 100: es 0,10, una décima, 1/10».",
+    "En el segundo, que pinte la mitad: 50 cuadraditos. Escriban: 1/2 = 0,50. En el tercero, que pinte un cuarto: 25 cuadraditos. Escriban: 1/4 = 0,25.",
+    "Hagan una suma de la cocina: «Compré 1/4 kilo de carne y 0,5 kilo de pollo». Que pinte 25 cuadraditos de un color y 50 de otro en el mismo cuadrado y cuente: 75 de 100, o sea 0,75 kilo, que también es 3/4."
+   ],
+   "practicar": [
+    "Que pinte y escriba como decimal: 3/10, 3/4 y 1/5 (1/5 son 20 cuadraditos).",
+    "Que compare: ¿qué es más, 0,3 o 1/4? Que pinte los dos y vea cuál cubre más cuadraditos.",
+    "Un problema: «Hay 1 litro de leche. Se usa 0,25 litro para el api y 1/2 litro para el café. ¿Cuánto queda?». Que lo resuelva pintando y después con números."
+   ],
+   "ayuda": [
+    "Recuérdele que el cuadrado entero vale 1. Cada cuadradito es 0,01.",
+    "Si confunde 0,3 con 0,03, que pinte los dos: 30 cuadraditos no es lo mismo que 3.",
+    "Pregunte «¿cómo lo sabes?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Mamá compró 3/4 kilo de carne y 0,5 kilo de pollo. ¿Cuántos kilos compró en total?",
+      "o": [
+       "0,80 kilo",
+       "3,5 kilos",
+       "1,25 kilos"
+      ],
+      "ok": 2,
+      "pista": "Escriban 3/4 como decimal (0,75) y súmenle 0,50. Pueden pintarlo en dos cuadros de cien."
+     },
+     {
+      "q": "¿Qué número es mayor?",
+      "o": [
+       "0,3",
+       "1/4",
+       "Son iguales"
+      ],
+      "ok": 0,
+      "pista": "Pinten 30 cuadraditos en un cuadro de cien y 25 en otro. ¿Cuál cubre más?"
+     }
+    ]
+   },
+   "sinMateriales": "Si no hay cuaderno cuadriculado, usen una tira de papel partida en 10 partes iguales: cada parte es 0,1.",
+   "seFrustro": "Vuelvan a mitades y cuartos solamente. Que pinte 1/2 y vea que son 50 de 100. Terminen con eso.",
+   "fuente": "Indicador del Anexo 2 de 6.° (problemas con decimales y fracciones) y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «En proceso» (representar con dibujos o esquemas, usar diferentes estrategias) · Adaptación del equipo: cuadro de cien para pasar de fracción a decimal.",
+   "logro": "Pasa 1/2, 1/4 y 3/4 a decimal pintando el cuadro de cien, compara 0,3 con 1/4 y resuelve una suma de kilos sin ayuda."
+  },
+  "L": {
+   "titulo": "Las compras de la semana",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Una lista de compras con precios (real o inventada)"
+   ],
+   "preparar": "Escriban juntos 5 productos con precio por kilo o por unidad. Por ejemplo: papa, 4 Bs. el kilo; queso, 30 Bs. el kilo; pan, 0,50 Bs. cada uno.",
+   "decir": "Hoy tú haces las cuentas de la casa. Hay problemas con números enteros, con decimales y con fracciones.",
+   "explicar": [
+    "Plantee: «Compro 2,5 kilos de papa a 4 Bs. el kilo y medio kilo de queso a 30 Bs. el kilo. Pago con 50 Bs. ¿Cuánto me devuelven?». Que escriba los pasos: cuánto cuesta la papa, cuánto el queso, cuánto todo y cuánto sobra.",
+    "Antes de calcular, que le diga qué va a hacer en cada paso y por qué (multiplicar, sumar o restar).",
+    "Que compruebe el resultado sumando: lo que gastó más el vuelto tiene que dar 50 Bs."
+   ],
+   "practicar": [
+    "Un problema de fracciones: «Un bidón tiene 20 litros de agua. Usamos 3/4 para cocinar y lavar. ¿Cuántos litros quedan?».",
+    "Un problema de decimales: «Una tela de 6 metros se corta en pedazos de 0,75 metros. ¿Cuántos pedazos salen?». Que lo compruebe sumando 0,75 hasta llegar a 6.",
+    "Que invente un problema de compras para usted, con al menos un decimal, y que le explique cómo se resuelve."
+   ],
+   "ayuda": [
+    "Si no sabe por dónde empezar, que haga un dibujo o una tabla con lo que se compra.",
+    "Para 3/4 de 20, que piense: primero 1/4 de 20 (repartir en 4) y después 3 veces eso.",
+    "Valore la explicación de los pasos, no solo el número final."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Un bidón tiene 20 litros de agua. Se usan 3/4 para cocinar y lavar. ¿Cuántos litros quedan?",
+      "o": [
+       "15 litros",
+       "5 litros",
+       "17 litros"
+      ],
+      "ok": 1,
+      "pista": "Primero busquen 1/4 de 20 (repartan 20 en 4 partes iguales). Se usan 3 de esas partes; ¿cuántas quedan?"
+     },
+     {
+      "q": "Una tela de 6 metros se corta en pedazos de 0,75 metros. ¿Cuántos pedazos salen?",
+      "o": [
+       "4,5",
+       "12",
+       "8"
+      ],
+      "ok": 2,
+      "pista": "Sumen 0,75 + 0,75… hasta llegar a 6 y cuenten cuántas veces sumaron. Dos pedazos hacen 1,5 metros."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. Si no hay lista de precios, invéntenla juntos.",
+   "seFrustro": "Vuelvan a un problema de un solo paso con números enteros (3 kilos a 4 Bs.). Después cambien solo un número por un decimal (2,5 kilos).",
+   "fuente": "Anexo 1 de 6.° («Resolución de problemas con números naturales, decimales y fracciones») y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «Logrado» (resolver problemas, justificar resultados, explicar el razonamiento) · Adaptación del equipo: compras de la semana.",
+   "logro": "Resuelve un problema de compras de dos o tres pasos con decimales y fracciones, explica qué operación usó en cada paso y comprueba el vuelto."
+  }
+ },
+ {
+  "id": "mat-6-n-f1",
+  "grado": 6,
+  "area": "Matemática",
+  "aprendizaje": "Resolución de operaciones con números enteros.",
+  "indicador": "Representa números enteros en la recta numérica. Realiza operaciones con números enteros.",
+  "N": {
+   "titulo": "El termómetro de papel",
+   "minutos": 10,
+   "materiales": [
+    "Una tira de papel larga (de una hoja cortada a lo largo)",
+    "Una tapita o un botón",
+    "Lápiz"
+   ],
+   "preparar": "Dibujen en la tira, de abajo hacia arriba, 21 rayitas con la misma separación. En la del medio escriban 0. Hacia arriba: 1, 2, 3… hasta 10. Hacia abajo: −1, −2, −3… hasta −10.",
+   "decir": "Vamos a hacer un termómetro, como los que dicen la temperatura en la radio. En El Alto, en invierno, en la noche hace menos de cero grados.",
+   "explicar": [
+    "Muéstrele el 0. Dígale: «Arriba del cero están las temperaturas de calor, con signo más. Abajo están las de frío, con signo menos». −4 se lee «menos cuatro» o «cuatro bajo cero».",
+    "Que ponga la tapita en −3: «En la madrugada hacía −3 grados». Ahora: «Subió 5 grados». Que suba la tapita 5 rayitas, contando una por una. Llega a 2. Escriban: −3 + 5 = 2.",
+    "Ahora bajar: que ponga la tapita en 4 y la baje 6 rayitas. Llega a −2. Escriban: 4 − 6 = −2."
+   ],
+   "practicar": [
+    "Que mueva la tapita y escriba: empieza en −5 y sube 3; empieza en 2 y baja 7; empieza en −1 y baja 4.",
+    "Que ordene de la más fría a la más caliente: 3, −6, 0, −2, 5. Puede mirar el termómetro.",
+    "Pregunte: «¿Qué hace más frío, −8 o −1?». Que lo muestre en la tira."
+   ],
+   "ayuda": [
+    "Si cree que −8 es más que −1, que mire la tira: −8 está más abajo, hace más frío.",
+    "Subir es sumar, bajar es restar. Dígalo siempre así.",
+    "Que cuente las rayitas en voz alta al mover la tapita."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "En la mañana en El Alto hacía −4 grados. Al mediodía subió 7 grados. ¿Qué temperatura hace al mediodía?",
+      "o": [
+       "−11 grados",
+       "3 grados",
+       "11 grados"
+      ],
+      "ok": 1,
+      "pista": "Pongan la tapita en −4 y súbanla 7 rayitas, contando."
+     },
+     {
+      "q": "¿Qué temperatura es más fría?",
+      "o": [
+       "−6 grados",
+       "−2 grados",
+       "Las dos son iguales"
+      ],
+      "ok": 0,
+      "pista": "Busquen las dos en el termómetro. La que está más abajo es la más fría."
+     }
+    ]
+   },
+   "sinMateriales": "Sirve una escalera de la casa: el escalón del medio es el 0, los de arriba son positivos y los de abajo negativos. También pueden dibujar la recta en el cuaderno.",
+   "seFrustro": "Usen solo números de −5 a 5 y movimientos cortos (subir 2, bajar 2). Terminen con uno que le salga bien.",
+   "fuente": "Anexo 3 de 6.°: «Ubicación de temperaturas, alturas, mediante números enteros» y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «No logrado» (objetos concretos → números) · Adaptación del equipo: recta numérica vertical como termómetro · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Números enteros», págs. 53-54.",
+   "logro": "Ubica temperaturas bajo cero en la recta, dice cuál es más fría y resuelve «sube» y «baja» moviendo la tapita y escribiendo la operación."
+  },
+  "P": {
+   "titulo": "Fichas de ganar y perder",
+   "minutos": 15,
+   "materiales": [
+    "20 tapitas de un color y 20 de otro color (o granos de maíz y de frijol)",
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Separen las tapitas por color. Decidan juntos: las claras son «ganar 1 boliviano» (+1) y las oscuras son «perder 1 boliviano» (−1).",
+   "decir": "Vamos a llevar las cuentas de una tienda. Unos días se gana y otros se pierde.",
+   "explicar": [
+    "Muéstrele que una clara y una oscura juntas se anulan: ganar 1 y perder 1 es quedar en 0. Por eso forman un «par cero».",
+    "Hagan (+5) + (−3): pongan 5 claras y 3 oscuras. Que forme pares cero y los saque. Quedan 2 claras: +2. Escriban: (+5) + (−3) = +2.",
+    "Hagan (−4) + (−2): todas oscuras, no hay pares. Quedan 6 oscuras: −6. Y (+3) + (−7): quedan 4 oscuras, −4. Que escriba cada una."
+   ],
+   "practicar": [
+    "Que resuelva con fichas y escriba: (+6) + (−6); (−5) + (+8); (−3) + (−4); (+2) + (−9).",
+    "Que diga una regla con sus palabras: ¿qué pasa cuando los dos signos son iguales? ¿Y cuando son distintos?",
+    "Que resuelva una sin fichas y la compruebe después con fichas: (+12) + (−15)."
+   ],
+   "ayuda": [
+    "Si se confunde con los signos, que diga cada número como dinero: «gané 5, perdí 3».",
+    "Los paréntesis solo separan el signo del número; no cambian nada.",
+    "Pregunte «¿cómo lo pensaste?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuánto es (+5) + (−8)?",
+      "o": [
+       "+13",
+       "−3",
+       "+3"
+      ],
+      "ok": 1,
+      "pista": "Pongan 5 fichas de ganar y 8 de perder. Saquen los pares cero y vean qué color sobra."
+     },
+     {
+      "q": "Un día la tienda ganó 20 Bs. y al día siguiente perdió 35 Bs. ¿Cómo quedó en los dos días?",
+      "o": [
+       "Perdió 15 Bs.",
+       "Ganó 55 Bs.",
+       "Ganó 15 Bs."
+      ],
+      "ok": 0,
+      "pista": "Escríbanlo como (+20) + (−35). ¿Hay más ganancia o más pérdida? ¿Cuánto más?"
+     }
+    ]
+   },
+   "sinMateriales": "Dibujen círculos con «+» y con «−» en el cuaderno y tachen los pares cero.",
+   "seFrustro": "Vuelvan a cantidades chicas con fichas, como (+3) + (−1). Terminen con una que le salga.",
+   "fuente": "Anexo 3 de 6.°: «Resolución de problemas relacionados con ganancias y pérdidas…» y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «En proceso» (representar con dibujos o esquemas, usar diferentes estrategias) · Adaptación del equipo: fichas de dos colores y pares cero · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Adición de Z con 1, 2 y 3 dígitos», págs. 55-61.",
+   "logro": "Suma números enteros con signos iguales y distintos usando las fichas, explica la regla con sus palabras y la aplica sin fichas."
+  },
+  "L": {
+   "titulo": "Subidas, bajadas y heladas",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "El termómetro de papel o una recta dibujada de −20 a 20"
+   ],
+   "preparar": "Dibujen en el cuaderno una recta de −20 a 20, de 5 en 5, por si la necesita para comprobar.",
+   "decir": "Hoy resuelves problemas de temperaturas, de alturas y de dinero con números enteros. Primero piensas, después compruebas en la recta.",
+   "explicar": [
+    "Plantee: «En Uyuni, de día hizo 15 grados y en la noche −7 grados. ¿Cuántos grados bajó la temperatura?». Que lo resuelva y lo compruebe contando en la recta desde 15 hasta −7.",
+    "Plantee: «La temperatura baja 3 grados cada hora durante 4 horas. Empezó en 0. ¿A cuánto llegó?». Escriban: (−3) × 4 = −12. Dígale que bajar 4 veces 3 es lo mismo que sumar cuatro veces −3.",
+    "Que le explique cómo sabe que su respuesta es correcta."
+   ],
+   "practicar": [
+    "Un buzo en el lago Titicaca está a −12 metros. Sube 5 metros y después baja 9 metros. ¿Dónde está?",
+    "Una familia tiene una deuda de 40 Bs. (−40). Paga 25 Bs. ¿Cuánto debe todavía?",
+    "Que invente un problema con temperaturas bajo cero para usted y le explique cómo resolverlo."
+   ],
+   "ayuda": [
+    "Si se pierde, que dibuje la recta y marque dónde empieza y dónde termina.",
+    "Para «cuántos grados bajó», que cuente primero del 15 al 0 y después del 0 al −7, y sume.",
+    "Valore la explicación, no solo el número."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "En Uyuni, de día hizo 15 grados y en la noche −7 grados. ¿Cuántos grados bajó la temperatura?",
+      "o": [
+       "8 grados",
+       "−8 grados",
+       "22 grados"
+      ],
+      "ok": 2,
+      "pista": "Cuenten en la recta: del 15 al 0 son 15 grados, y del 0 al −7 son 7 más."
+     },
+     {
+      "q": "Un buzo está a −12 metros. Sube 5 metros y después baja 9 metros. ¿Dónde está ahora?",
+      "o": [
+       "−16 metros",
+       "−2 metros",
+       "−26 metros"
+      ],
+      "ok": 0,
+      "pista": "Hagan un paso a la vez en la recta: primero de −12 suban 5, después bajen 9."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz para dibujar la recta.",
+   "seFrustro": "Vuelvan a problemas de un solo paso con el termómetro de papel (estaba en −2 y subió 4). Después sumen el segundo paso.",
+   "fuente": "Anexo 3 de 6.°: «Resolución de problemas relacionados con ganancias y pérdidas, ascensos y descensos o variaciones de temperatura con números enteros» y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «Logrado» (resolver problemas, justificar, explicar) · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Multiplicación y división de números enteros», págs. 123-127.",
+   "logro": "Resuelve problemas de temperaturas, alturas y deudas con enteros de dos pasos, incluida una bajada repetida (−3 × 4), y lo comprueba en la recta."
+  }
+ },
+ {
+  "id": "mat-6-g-f0",
+  "grado": 6,
+  "area": "Matemática",
+  "aprendizaje": "Resolución de problemas de cálculo de áreas y perímetros de figuras geométricas.",
+  "indicador": "Calcula el perímetro de figuras geométricas (cuadriláteros y triángulos).",
+  "N": {
+   "titulo": "El contorno con pita",
+   "minutos": 10,
+   "materiales": [
+    "Un pedazo de pita o lana de 2 metros",
+    "Una regla o un metro de costura",
+    "Un cuaderno y una caja (de fósforos, de remedio o de galletas)"
+   ],
+   "preparar": "Tengan a mano la pita, la regla y los objetos para medir.",
+   "decir": "Vamos a medir el borde de las cosas. Ese borde completo se llama perímetro.",
+   "explicar": [
+    "Que rodee con la pita el borde del cuaderno, empezando en una esquina y volviendo a la misma esquina. Marque con los dedos dónde se juntó. Midan ese pedazo de pita con la regla.",
+    "Ahora que mida cada lado del cuaderno con la regla y los escriba. Que los sume todos. Pregunte: «¿Te dio lo mismo que con la pita?». Dígale: el perímetro es la suma de todos los lados.",
+    "Muéstrele que el cuaderno tiene dos lados largos iguales y dos cortos iguales. Escriban: largo + largo + ancho + ancho."
+   ],
+   "practicar": [
+    "Que mida y calcule el perímetro de la caja (de una de sus caras) y de un libro.",
+    "Que dibuje un triángulo con regla, mida sus 3 lados y sume.",
+    "Pregunte: «Si un cuadrado tiene un lado de 5 cm, ¿cuánto mide su perímetro?». Que lo piense sin medir."
+   ],
+   "ayuda": [
+    "Que marque con lápiz cada lado que ya midió, para no medirlo dos veces ni olvidar ninguno.",
+    "Que mida desde el 0 de la regla, no desde el borde.",
+    "Si se equivoca en la suma, que la haga en columna en el cuaderno."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Un cuaderno mide 20 cm de ancho y 28 cm de largo. ¿Cuál es su perímetro?",
+      "o": [
+       "48 cm",
+       "96 cm",
+       "560 cm"
+      ],
+      "ok": 1,
+      "pista": "Sumen los cuatro lados: 28 + 28 + 20 + 20. No se olviden de ningún lado."
+     },
+     {
+      "q": "Un triángulo tiene lados de 5 cm, 7 cm y 9 cm. ¿Cuál es su perímetro?",
+      "o": [
+       "21 cm",
+       "35 cm",
+       "16 cm"
+      ],
+      "ok": 0,
+      "pista": "El perímetro es la suma de todos los lados. ¿Cuántos lados tiene un triángulo?"
+     }
+    ]
+   },
+   "sinMateriales": "Sin regla, midan con un pedazo de pita y cuenten cuántas veces entra en el borde. Sin pita, que pase el dedo por el borde mientras suma los lados.",
+   "seFrustro": "Midan solo objetos cuadrados (una servilleta, un azulejo) y sumen 4 veces el mismo lado. Terminen con uno que le salga.",
+   "fuente": "Anexo 3 de 6.°: «Cálculo del perímetro y el área de figuras geométricas a partir de medidas dadas u obtenidas» y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «No logrado» (objetos concretos) · Adaptación del equipo: perímetro con pita antes de la suma de lados · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Polígonos», págs. 64-66.",
+   "logro": "Mide los lados de un objeto, los suma todos sin olvidar ninguno y explica que eso es el perímetro."
+  },
+  "P": {
+   "titulo": "Cuadraditos y bordes",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno cuadriculado",
+    "Lápiz y lápices de color"
+   ],
+   "preparar": "Acuerden que cada cuadradito del cuaderno es 1 cm de lado (aunque mida un poco menos).",
+   "decir": "Hoy vamos a ver la diferencia entre el borde de una figura y lo que ocupa adentro.",
+   "explicar": [
+    "Que dibuje un rectángulo de 6 cuadraditos de largo y 4 de ancho. Que repase el borde con un color y cuente: 6 + 4 + 6 + 4 = 20 cm. Ese es el perímetro.",
+    "Que pinte el interior con otro color y cuente los cuadraditos: 24. Esa es el área: 24 cm². Muéstrele que no hace falta contar uno por uno: son 4 filas de 6, o sea 6 × 4.",
+    "Dígale: el perímetro se mide en centímetros (una línea) y el área en centímetros cuadrados (cuadraditos)."
+   ],
+   "practicar": [
+    "Que dibuje un cuadrado de 5 por 5 y calcule su perímetro y su área.",
+    "Que dibuje dos rectángulos distintos que tengan 12 cuadraditos de área (por ejemplo 6 × 2 y 4 × 3) y compare sus perímetros. ¿Son iguales?",
+    "Que dibuje un rectángulo de 6 por 4, trace una diagonal y pinte uno de los dos triángulos. Pregunte: «¿Qué parte del rectángulo es el triángulo?». Así ve que el área del triángulo es la mitad: 6 × 4 ÷ 2 = 12."
+   ],
+   "ayuda": [
+    "Si mezcla perímetro y área, que diga «borde» o «adentro» antes de contar.",
+    "Que escriba siempre la unidad: cm o cm².",
+    "Pregunte «¿cómo lo sabes?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Un rectángulo mide 7 cm de largo y 3 cm de ancho. ¿Cuál es su área?",
+      "o": [
+       "20 cm²",
+       "10 cm²",
+       "21 cm²"
+      ],
+      "ok": 2,
+      "pista": "Dibújenlo en el cuaderno y cuenten los cuadraditos de adentro, o multipliquen el largo por el ancho."
+     },
+     {
+      "q": "Un cuadrado tiene 9 cm de lado. ¿Cuál es su perímetro?",
+      "o": [
+       "81 cm",
+       "36 cm",
+       "18 cm"
+      ],
+      "ok": 1,
+      "pista": "El perímetro es el borde: un cuadrado tiene 4 lados iguales. ¿Cuánto es 9 + 9 + 9 + 9?"
+     }
+    ]
+   },
+   "sinMateriales": "Si no hay cuaderno cuadriculado, cubran un libro o la mesa con hojas de papel, cuadrados de cartón o galletas cuadradas, y cuenten cuántos entran.",
+   "seFrustro": "Vuelvan a rectángulos chicos (3 por 2) y que cuente borde y adentro tocando con el dedo. Terminen con uno que le salga.",
+   "fuente": "Anexo 3 de 6.° (perímetro y área de figuras a partir de medidas dadas u obtenidas) y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «En proceso» (representar con dibujos o esquemas) · Adaptación del equipo: cuaderno cuadriculado para separar borde y superficie · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Triángulos», págs. 67-68, y «Área», págs. 69-71.",
+   "logro": "Calcula perímetro y área de rectángulos y cuadrados, escribe la unidad correcta (cm o cm²) y explica que el triángulo de la diagonal es la mitad del rectángulo."
+  },
+  "L": {
+   "titulo": "El huerto y el piso",
+   "minutos": 15,
+   "materiales": [
+    "Un metro de costura, una wincha o una pita de 1 metro",
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Elijan un lugar de la casa con forma de rectángulo: el piso de un cuarto, el patio o la mesa grande.",
+   "decir": "Hoy eres el maestro de obra. Vas a medir y calcular cuánto material hace falta.",
+   "explicar": [
+    "Que mida el largo y el ancho del lugar elegido, en metros (o en centímetros si es la mesa), y dibuje un plano con las medidas.",
+    "Pregunte: «Si queremos poner un zócalo (una tira) alrededor, ¿cuántos metros hacen falta?». Que decida si es perímetro o área y lo calcule.",
+    "Pregunte: «Si queremos cubrir el piso con cerámica, ¿cuántos metros cuadrados hacen falta?». Que decida otra vez si es perímetro o área, lo calcule y le explique por qué."
+   ],
+   "practicar": [
+    "Un huerto rectangular mide 8 m por 5 m. Se quiere cercar con 2 vueltas de alambre. ¿Cuántos metros de alambre hacen falta?",
+    "Un piso mide 4 m por 3 m. Cada caja de cerámica cubre 2 m². ¿Cuántas cajas se necesitan?",
+    "Que invente un problema de la casa (pintar una pared, cercar un corral) y le diga si se resuelve con perímetro o con área."
+   ],
+   "ayuda": [
+    "Si no sabe qué calcular, pregunte: «¿Vamos a poner algo alrededor o vamos a cubrir todo?».",
+    "Que dibuje siempre el plano antes de calcular.",
+    "Si se equivoca, no le corrija: pídale que revise con el dibujo."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Un huerto rectangular mide 8 m por 5 m. Se quiere cercar con 2 vueltas de alambre. ¿Cuántos metros de alambre hacen falta?",
+      "o": [
+       "52 m",
+       "26 m",
+       "80 m"
+      ],
+      "ok": 0,
+      "pista": "Primero el perímetro: 8 + 5 + 8 + 5. Después piensen en las 2 vueltas."
+     },
+     {
+      "q": "Un piso mide 4 m por 3 m. Cada caja de cerámica cubre 2 m². ¿Cuántas cajas se necesitan?",
+      "o": [
+       "14 cajas",
+       "7 cajas",
+       "6 cajas"
+      ],
+      "ok": 2,
+      "pista": "Primero el área del piso: 4 × 3. Después vean cuántas veces entra 2 m² en esa área."
+     }
+    ]
+   },
+   "sinMateriales": "Sin metro, que mida con pasos largos (cada paso cuenta como casi 1 metro) o con una pita de 1 metro medida antes con la regla.",
+   "seFrustro": "Vuelvan a la mesa: que mida y calcule solo el perímetro. El área queda para otro día.",
+   "fuente": "Anexo 1 de 6.° («Resolución de problemas de cálculo de áreas y perímetros…») y Anexo 3 (medidas obtenidas); Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «Logrado» (resolver problemas, justificar, explicar) · Adaptación del equipo: medir un lugar real de la casa · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Área», págs. 69-71.",
+   "logro": "Mide un lugar real, decide solo si el problema pide perímetro o área, lo calcula y explica por qué eligió uno u otro."
+  }
+ },
+ {
+  "id": "mat-6-g-f1",
+  "grado": 6,
+  "area": "Matemática",
+  "aprendizaje": "Conversión de unidades de medida.",
+  "indicador": "Reconoce equivalencias entre unidades de longitud, masa y tiempo. Convierte unidades de medida utilizando equivalencias.",
+  "N": {
+   "titulo": "Lo que dicen la regla y los paquetes",
+   "minutos": 10,
+   "materiales": [
+    "Una regla y, si hay, un metro de costura",
+    "Paquetes de la cocina que digan su peso (arroz, fideo, azúcar, sal)",
+    "Papel y lápiz"
+   ],
+   "preparar": "Junten 3 o 4 paquetes de la cocina y busquen dónde dice cuánto pesan: «1 kg», «500 g», «400 g».",
+   "decir": "Vamos a descubrir cuántos centímetros tiene un metro y cuántos gramos tiene un kilo.",
+   "explicar": [
+    "Que mire la regla: entre número y número hay 10 rayitas chiquitas, los milímetros. Escriban: 1 cm = 10 mm.",
+    "Si hay metro de costura, que busque el 100. Si no, que ponga la regla de 30 cm una vez tras otra sobre el piso, contando, hasta casi un metro. Escriban: 1 m = 100 cm.",
+    "Con los paquetes: que lea los pesos. Dígale: «Un kilo son mil gramos. Dos paquetes de 500 gramos pesan lo mismo que uno de 1 kilo». Escriban: 1 kg = 1000 g. Y del reloj: 1 hora = 60 minutos."
+   ],
+   "practicar": [
+    "Que diga cuántos centímetros son 2 m, 3 m y medio metro.",
+    "Que ordene los paquetes del más liviano al más pesado leyendo sus pesos, y diga cuáles juntos llegan a 1 kg.",
+    "Que diga cuántos minutos son 2 horas y cuántos son media hora."
+   ],
+   "ayuda": [
+    "Repitan juntos las tres claves: «metro, cien centímetros; kilo, mil gramos; hora, sesenta minutos».",
+    "Si confunde, que vuelva a mirar la regla o el paquete.",
+    "Celebre cada equivalencia que diga sin mirar."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuántos centímetros hay en 2 metros?",
+      "o": [
+       "20 cm",
+       "200 cm",
+       "2000 cm"
+      ],
+      "ok": 1,
+      "pista": "Un metro tiene 100 centímetros. ¿Cuánto son dos veces 100?"
+     },
+     {
+      "q": "Una bolsa de arroz pesa 1 kilo. ¿Cuántos gramos son?",
+      "o": [
+       "1000 g",
+       "100 g",
+       "10 g"
+      ],
+      "ok": 0,
+      "pista": "Busquen un paquete que diga 500 g. ¿Cuántos de esos hacen falta para llegar a 1 kilo?"
+     }
+    ]
+   },
+   "sinMateriales": "Sin metro, marquen 1 metro en el piso con la regla de 30 cm puesta tres veces y un poquito más. Si no hay paquetes con peso, sirve una botella que diga «1 litro» o «2 litros».",
+   "seFrustro": "Quédense solo con metros y centímetros. Los gramos pueden quedar para mañana.",
+   "fuente": "Indicador del Anexo 2 de 6.° («Reconoce equivalencias entre unidades de longitud, masa y tiempo») y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «No logrado» (objetos concretos) · Adaptación del equipo: la regla y los paquetes de la cocina · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Sistema Internacional de Medidas…», págs. 138-141.",
+   "logro": "Dice sin mirar que 1 m son 100 cm, 1 kg son 1000 g y 1 hora son 60 minutos, y convierte 2 m o 2 horas."
+  },
+  "P": {
+   "titulo": "La escalera de las medidas",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Una regla"
+   ],
+   "preparar": "Dibujen en el cuaderno una escalera de 4 escalones. De arriba hacia abajo escriban: km, m, cm, mm. Al lado, otra de 2 escalones: kg y g. Y otra: L y mL.",
+   "decir": "Con esta escalera vas a pasar de una medida a otra sin equivocarte.",
+   "explicar": [
+    "Explíquele: bajar la escalera es pasar a una unidad más chica, y el número se hace más grande (se multiplica). Subir es pasar a una más grande, y el número se hace más chico (se divide).",
+    "Escriban al lado de cada escalón cuánto se multiplica: de km a m, × 1000; de m a cm, × 100; de cm a mm, × 10; de kg a g, × 1000; de L a mL, × 1000.",
+    "Hagan juntos: 3,5 kg a gramos. Bajan un escalón: 3,5 × 1000 = 3500 g. Y al revés: 250 cm a metros. Suben: 250 ÷ 100 = 2,5 m."
+   ],
+   "practicar": [
+    "Que convierta: 4 m a cm; 1,5 km a m; 750 g a kg; 2 L a mL.",
+    "Con el tiempo: que diga cuántos minutos son 2 horas y media y cuántas horas son 180 minutos.",
+    "Que mida su mano con la regla en centímetros y la escriba también en milímetros y en metros."
+   ],
+   "ayuda": [
+    "Antes de calcular, pregunte: «¿La unidad nueva es más grande o más chica?».",
+    "Multiplicar por 10, 100 o 1000 es correr la coma 1, 2 o 3 lugares a la derecha.",
+    "El tiempo no va de 10 en 10: una hora tiene 60 minutos, no 100."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuántos gramos son 3,5 kilos?",
+      "o": [
+       "3500 g",
+       "350 g",
+       "35 000 g"
+      ],
+      "ok": 0,
+      "pista": "Un kilo son 1000 gramos. Tres kilos son 3000, y medio kilo, ¿cuánto es?"
+     },
+     {
+      "q": "¿Cuántos minutos son 2 horas y media?",
+      "o": [
+       "250 minutos",
+       "90 minutos",
+       "150 minutos"
+      ],
+      "ok": 2,
+      "pista": "Cada hora tiene 60 minutos y media hora tiene 30. Sumen 60 + 60 + 30."
+     }
+    ]
+   },
+   "sinMateriales": "Basta el cuaderno: la escalera dibujada es todo lo que hace falta.",
+   "seFrustro": "Usen solo el escalón de metro a centímetro, con números enteros (2 m, 5 m). Después sumen otro escalón.",
+   "fuente": "Anexo 3 de 6.°: «Establecimiento de equivalencias y conversión de unidades de longitud, masa, capacidad y tiempo…» y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «En proceso» (representar con esquemas, usar diferentes estrategias) · Adaptación del equipo: escalera de unidades · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Sistema Internacional de Medidas…», págs. 138-141.",
+   "logro": "Convierte longitudes, masas y capacidades subiendo o bajando la escalera, explica si multiplica o divide y no confunde las horas con la base 100."
+  },
+  "L": {
+   "titulo": "Medidas en la vida diaria",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Una botella de 2 litros y un vaso (si hay)"
+   ],
+   "preparar": "Si tienen una botella que diga «2 L» y un vaso, déjenlos en la mesa. No hace falta llenarlos.",
+   "decir": "Hoy resuelves problemas donde las medidas vienen en unidades distintas. Primero hay que ponerlas iguales.",
+   "explicar": [
+    "Plantee: «Una botella de 2 litros se sirve en vasos de 250 mL. ¿Cuántos vasos salen?». Que primero pase los litros a mililitros y después resuelva.",
+    "Plantee: «Una flota sale a las 8:45 y el viaje dura 3 horas y 30 minutos. ¿A qué hora llega?». Que lo resuelva sumando primero las horas y después los minutos, y que vea qué pasa cuando se pasa de 60 minutos.",
+    "Que le explique en cada problema qué unidad cambió y por qué."
+   ],
+   "practicar": [
+    "Una cinta mide 3,5 m. Se cortan 80 cm. ¿Cuántos centímetros quedan?",
+    "Una receta pide 250 g de harina por torta. ¿Cuántas tortas salen con 2 kilos?",
+    "Que invente un problema con dos unidades distintas (metros y centímetros, horas y minutos) para usted."
+   ],
+   "ayuda": [
+    "Lo primero siempre es la misma pregunta: «¿Están en la misma unidad?».",
+    "Para las horas, que dibuje un reloj o cuente de 15 en 15 minutos.",
+    "Valore la explicación, no solo el resultado."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Una botella de 2 litros se sirve en vasos de 250 mL. ¿Cuántos vasos salen?",
+      "o": [
+       "4 vasos",
+       "8 vasos",
+       "20 vasos"
+      ],
+      "ok": 1,
+      "pista": "Primero pasen los 2 litros a mililitros (1 litro = 1000 mL). Después vean cuántas veces entra 250."
+     },
+     {
+      "q": "Una flota sale a las 8:45 y el viaje dura 3 horas y 30 minutos. ¿A qué hora llega?",
+      "o": [
+       "12:15",
+       "11:15",
+       "12:45"
+      ],
+      "ok": 0,
+      "pista": "Sumen primero las 3 horas: 11:45. Después sumen 30 minutos: 15 minutos llegan a las 12:00 y faltan 15 más."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz.",
+   "seFrustro": "Vuelvan a un problema de un solo cambio de unidad (2 m a cm). Después agreguen la resta o el reparto.",
+   "fuente": "Anexo 3 de 6.° («conversión de unidades de longitud, masa, capacidad y tiempo en situaciones concretas») y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «Logrado» (resolver problemas, justificar, explicar) · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Sistema Internacional de Medidas…», págs. 138-141.",
+   "logro": "Resuelve problemas con dos unidades distintas (L y mL, horas y minutos, m y cm), las iguala primero y explica qué convirtió."
+  }
+ },
+ {
+  "id": "mat-6-e-f0",
+  "grado": 6,
+  "area": "Matemática",
+  "aprendizaje": "Aplicación de reglas de patrones y secuencias numéricas.",
+  "indicador": "Completa secuencias numéricas aplicando una regla de formación.",
+  "N": {
+   "titulo": "Escaleras de tapitas",
+   "minutos": 10,
+   "materiales": [
+    "40 tapitas, granos o piedritas",
+    "Papel y lápiz"
+   ],
+   "preparar": "Arme en la mesa 4 columnas de tapitas: la primera con 2, la segunda con 5, la tercera con 8 y la cuarta con 11.",
+   "decir": "Estas columnas crecen siguiendo una regla secreta. Vamos a descubrirla.",
+   "explicar": [
+    "Que cuente las tapitas de cada columna y escriba los números: 2, 5, 8, 11.",
+    "Pregunte: «¿Cuántas tapitas aumentan de una columna a la otra?». Que lo compruebe agregando tapitas. Dígale: la regla es «sumar 3».",
+    "Que arme la columna siguiente con la regla y escriba el número: 14. Después, sin tapitas, que diga la que sigue: 17."
+   ],
+   "practicar": [
+    "Arme otra secuencia con tapitas: 3, 7, 11, 15. Que descubra la regla y la continúe dos números más.",
+    "Una que baja: 30, 26, 22, 18. Que diga la regla (restar 4) y siga hasta llegar cerca de 0.",
+    "Que escriba la regla con palabras al lado de cada secuencia: «empieza en 3 y suma 4»."
+   ],
+   "ayuda": [
+    "Si no ve la regla, que escriba debajo de cada par de números cuánto hay de diferencia.",
+    "Que compruebe la regla con todos los números, no solo con los dos primeros.",
+    "Celebre cuando la diga con sus palabras."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué número sigue? 4, 9, 14, 19, __",
+      "o": [
+       "23",
+       "24",
+       "25"
+      ],
+      "ok": 1,
+      "pista": "Vean cuánto aumenta de 4 a 9 y de 9 a 14. Sumen eso al 19."
+     },
+     {
+      "q": "¿Cuál es la regla de esta secuencia? 50, 44, 38, 32",
+      "o": [
+       "Restar 6",
+       "Sumar 6",
+       "Restar 4"
+      ],
+      "ok": 0,
+      "pista": "¿Los números suben o bajan? ¿Cuánto hay de 50 a 44?"
+     }
+    ]
+   },
+   "sinMateriales": "Sirven frijoles, botones o rayitas dibujadas en el cuaderno.",
+   "seFrustro": "Vuelvan a secuencias de sumar 2 o sumar 5 con tapitas. Terminen con una que le salga.",
+   "fuente": "Anexo 3 de 6.°: «Aplicación y explicación de reglas para completar y construir secuencias numéricas» y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «No logrado» (objetos concretos → números) · Adaptación del equipo: columnas de tapitas que crecen.",
+   "logro": "Descubre la regla de una secuencia que sube o baja, la dice con palabras y la continúa sin tapitas."
+  },
+  "P": {
+   "titulo": "La tabla de la regla",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Escriba en el cuaderno estas secuencias, dejando los espacios: 7, __, 21, 28, __ · 3, 6, 12, 24, __ · 5, __, 17, 23, 29 · 100, 90, __, 70, __",
+   "decir": "Algunas reglas son de sumar o restar y otras de multiplicar. Tú vas a encontrar cuál es cuál.",
+   "explicar": [
+    "Que mire la primera secuencia y busque dos números seguidos (21 y 28). ¿Cuánto aumenta? 7. Que compruebe con los demás y complete: 14 y 35.",
+    "Que mire la segunda: 3, 6, 12, 24. Pregunte: «¿Siempre aumenta lo mismo?». No: aumenta 3, después 6, después 12. Dígale: aquí la regla es «multiplicar por 2». Que complete: 48.",
+    "Que complete las otras dos y escriba la regla al lado de cada una."
+   ],
+   "practicar": [
+    "Que complete: 2, 6, 18, 54, __ (regla: por 3) y 1000, 500, 250, __ (regla: dividir entre 2).",
+    "Que arme una tabla de dos columnas: «lugar» (1.°, 2.°, 3.°…) y «número». Con la regla «empieza en 4 y suma 5», que diga qué número va en el lugar 10 sin escribir todos.",
+    "Que invente una secuencia con regla de multiplicar y se la dé a usted para completar."
+   ],
+   "ayuda": [
+    "Si sumar no funciona, que pruebe dividir un número entre el anterior.",
+    "Que escriba la diferencia entre cada par de números: si cambia siempre, quizás es una regla de multiplicar.",
+    "Pregunte «¿cómo lo comprobaste?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué número sigue? 3, 6, 12, 24, __",
+      "o": [
+       "30",
+       "36",
+       "48"
+      ],
+      "ok": 2,
+      "pista": "Vean qué le pasa a cada número: ¿se suma siempre lo mismo o se multiplica?"
+     },
+     {
+      "q": "¿Qué número falta? 5, __, 17, 23, 29",
+      "o": [
+       "11",
+       "10",
+       "12"
+      ],
+      "ok": 0,
+      "pista": "Vean cuánto aumenta de 17 a 23. Esa misma cantidad se suma al 5."
+     }
+    ]
+   },
+   "sinMateriales": "Basta el cuaderno y un lápiz.",
+   "seFrustro": "Dejen de lado las de multiplicar y practiquen solo las de sumar y restar. Terminen con una que le salga.",
+   "fuente": "Anexo 3 de 6.° (aplicación y explicación de reglas para completar secuencias numéricas) e indicador del Anexo 2 («Completa secuencias numéricas aplicando una regla de formación»); Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «En proceso» (usar diferentes estrategias) · Adaptación del equipo: tabla de lugar y número.",
+   "logro": "Completa números que faltan en el medio o al final, distingue una regla de sumar de una de multiplicar y la escribe."
+  },
+  "L": {
+   "titulo": "Figuras que crecen y ahorros",
+   "minutos": 15,
+   "materiales": [
+    "25 palitos de fósforo usados, palillos o tiras de papel del mismo largo",
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Armen en la mesa un cuadrado con 4 palitos. Al lado, dos cuadrados pegados (usan 7 palitos, porque comparten un lado).",
+   "decir": "Hoy vas a construir una secuencia y predecir lo que viene sin armarlo todo.",
+   "explicar": [
+    "Que arme 3 cuadrados pegados en fila y cuente los palitos: 10. Que escriba la secuencia: 4, 7, 10.",
+    "Pregunte: «¿Cuántos palitos se agregan con cada cuadrado nuevo? ¿Por qué 3 y no 4?». Que lo explique mirando la figura.",
+    "Pregunte: «¿Cuántos palitos hacen falta para 10 cuadrados?». Que lo resuelva sin armar, siguiendo la regla, y le explique cómo lo pensó."
+   ],
+   "practicar": [
+    "Un problema de ahorro: «Juana ahorra 5 Bs. la primera semana y cada semana 3 Bs. más que la anterior. ¿Cuánto ahorra en la quinta semana?».",
+    "Que haga una tabla de la semana 1 a la 6 y calcule también cuánto juntó en total.",
+    "Que invente una figura que crece (con triángulos o con filas de tapitas), dibuje 3 pasos y le pida a usted que diga el paso 5."
+   ],
+   "ayuda": [
+    "Si se pierde, que arme un cuadrado más y vea qué cambió.",
+    "Que separe la regla en palabras: «empieza en… y cada vez…».",
+    "Si se equivoca, pídale que lo compruebe armando con los palitos."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Con palitos: 1 cuadrado usa 4, 2 cuadrados en fila usan 7 y 3 cuadrados usan 10. ¿Cuántos palitos hacen falta para 6 cuadrados?",
+      "o": [
+       "24",
+       "19",
+       "18"
+      ],
+      "ok": 1,
+      "pista": "Cada cuadrado nuevo agrega 3 palitos. Sigan la secuencia: 4, 7, 10, 13…"
+     },
+     {
+      "q": "Juana ahorra 5 Bs. la primera semana y cada semana 3 Bs. más que la anterior. ¿Cuánto ahorra en la quinta semana?",
+      "o": [
+       "20 Bs.",
+       "15 Bs.",
+       "17 Bs."
+      ],
+      "ok": 2,
+      "pista": "Escriban la secuencia semana por semana: 5, 8, 11… hasta llegar a la quinta."
+     }
+    ]
+   },
+   "sinMateriales": "Dibujen los cuadrados en el cuaderno, palito por palito, con rayitas.",
+   "seFrustro": "Que arme los cuadrados de verdad hasta 5 y cuente. Predecir sin armar puede quedar para otro día.",
+   "fuente": "Anexo 3 de 6.°: «Aplicación y explicación de reglas para completar y construir secuencias numéricas» y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «Logrado» (resolver problemas, explicar el razonamiento) · Adaptación del equipo: figuras de palitos que crecen y ahorro semanal.",
+   "logro": "Predice un término lejano de una secuencia (10 cuadrados, quinta semana) sin armarlo, explica la regla y la comprueba."
+  }
+ },
+ {
+  "id": "mat-6-e-f1",
+  "grado": 6,
+  "area": "Matemática",
+  "aprendizaje": "Lectura e interpretación de gráficos de barras y circulares.",
+  "indicador": "Interpreta información presentada en tablas y gráficos de barras y circulares. Representa datos en tablas y gráficos de barras.",
+  "N": {
+   "titulo": "Encuesta en familia",
+   "minutos": 10,
+   "materiales": [
+    "Cuaderno cuadriculado",
+    "Lápiz y lápices de color"
+   ],
+   "preparar": "Piensen una pregunta con 3 o 4 respuestas posibles, por ejemplo: «¿Qué comida te gusta más: sopa de maní, silpancho, fricasé o ají de fideo?».",
+   "decir": "Vas a hacer una encuesta, como las que salen en el periódico, y después un gráfico de barras.",
+   "explicar": [
+    "Que pregunte a la familia y vecinos que estén cerca (o que imagine las respuestas de su curso) y anote una rayita por cada respuesta en una tabla.",
+    "Que cuente las rayitas y escriba el total de cada comida en la tabla.",
+    "Que haga el gráfico: en la línea de abajo escribe las comidas; para cada una pinta hacia arriba tantos cuadraditos como votos tuvo. Que le ponga título al gráfico."
+   ],
+   "practicar": [
+    "Pregunte: «¿Cuál comida ganó? ¿Cuál tuvo menos votos? ¿Cuántos votos más tuvo la ganadora que la última?». Que responda mirando solo el gráfico.",
+    "Que escriba una oración con lo que dice el gráfico: «La comida favorita de la familia es…».",
+    "Que agregue al lado de la tabla el total de personas encuestadas."
+   ],
+   "ayuda": [
+    "Que todas las barras empiecen en la misma línea y tengan el mismo ancho.",
+    "Si cuenta mal los cuadraditos, que marque cada uno con un punto.",
+    "Celebre el gráfico terminado y péguenlo en la pared."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "En una tabla, 8 personas eligieron papa, 5 arroz y 3 fideo. ¿Cuántas personas más eligieron papa que fideo?",
+      "o": [
+       "11",
+       "5",
+       "3"
+      ],
+      "ok": 1,
+      "pista": "Dibujen las dos barras (8 y 3 cuadraditos) y cuenten cuántos cuadraditos más tiene la de papa."
+     },
+     {
+      "q": "En un gráfico, la barra del arroz llega a 5 cuadraditos y la del fideo a 3. ¿Cuál fue elegido por menos personas?",
+      "o": [
+       "El fideo",
+       "El arroz",
+       "Los dos igual"
+      ],
+      "ok": 0,
+      "pista": "La barra más baja es la que tuvo menos votos."
+     }
+    ]
+   },
+   "sinMateriales": "Sin cuaderno cuadriculado, que haga las barras con tapitas o granos apilados en la mesa, una columna por respuesta.",
+   "seFrustro": "Usen solo 2 o 3 respuestas y pocos votos (menos de 6). Que haga el gráfico con tapitas antes de dibujarlo.",
+   "fuente": "Indicador del Anexo 2 de 6.° («Representa datos en tablas y gráficos de barras») y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «No logrado» (objetos concretos → dibujo) · Adaptación del equipo: encuesta en familia · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Estadística», págs. 202-211.",
+   "logro": "Registra respuestas en una tabla, dibuja el gráfico de barras con título y responde cuál tiene más, cuál menos y cuánto más."
+  },
+  "P": {
+   "titulo": "Las ventas de la semana",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno cuadriculado",
+    "Lápiz y lápices de color"
+   ],
+   "preparar": "Escriba esta tabla en el cuaderno: «Ventas de una tienda: lunes 30 Bs., martes 45 Bs., miércoles 20 Bs., jueves 50 Bs., viernes 35 Bs.».",
+   "decir": "Cuando los números son grandes, cada cuadradito puede valer más de uno. Eso se llama escala.",
+   "explicar": [
+    "Dígale: en este gráfico cada cuadradito vale 5 Bs. Que lo escriba al lado del gráfico: «1 cuadradito = 5 Bs.».",
+    "Que calcule cuántos cuadraditos va a pintar cada día: lunes, 30 ÷ 5 = 6; martes, 45 ÷ 5 = 9; y así con los demás.",
+    "Que dibuje el gráfico con los días abajo y una línea al costado numerada de 5 en 5 (0, 5, 10, 15…). Que le ponga título."
+   ],
+   "practicar": [
+    "Que responda mirando el gráfico: ¿qué día se vendió más? ¿Y menos? ¿Cuánto más se vendió el jueves que el lunes?",
+    "Que sume las ventas de toda la semana.",
+    "Que escriba una conclusión: «El día que más conviene abrir la tienda temprano es… porque…»."
+   ],
+   "ayuda": [
+    "Si se confunde con la escala, que cuente de 5 en 5 tocando cada cuadradito.",
+    "Que escriba el valor encima de cada barra para no perderse.",
+    "Pregunte «¿dónde lo ves en el gráfico?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "En un gráfico, cada cuadradito vale 5 Bs. La barra del martes tiene 9 cuadraditos. ¿Cuánto se vendió el martes?",
+      "o": [
+       "9 Bs.",
+       "14 Bs.",
+       "45 Bs."
+      ],
+      "ok": 2,
+      "pista": "Cuenten de 5 en 5, una vez por cada cuadradito: 5, 10, 15…"
+     },
+     {
+      "q": "El lunes se vendió 30 Bs. y el jueves 50 Bs. ¿Cuánto más se vendió el jueves?",
+      "o": [
+       "20 Bs.",
+       "80 Bs.",
+       "25 Bs."
+      ],
+      "ok": 0,
+      "pista": "Comparen las dos barras: ¿cuántos cuadraditos más tiene la del jueves? Cada uno vale 5 Bs."
+     }
+    ]
+   },
+   "sinMateriales": "Sin cuaderno cuadriculado, que trace la línea numerada con regla, marcando cada centímetro como 5 Bs.",
+   "seFrustro": "Que haga primero el gráfico con escala de 1 Bs. usando números chicos (3, 5, 2). Después vuelvan a la escala de 5.",
+   "fuente": "Anexo 3 de 6.°: «Interpretación y comparación de información presentada en tablas, gráficos de barras y circulares, obtiene conclusiones a partir de los datos» y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «En proceso» (representar con esquemas) · Adaptación del equipo: escala de 5 Bs. por cuadradito · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Estadística», págs. 202-211.",
+   "logro": "Dibuja un gráfico de barras con escala, lee los valores contando de 5 en 5 y escribe una conclusión a partir de los datos."
+  },
+  "L": {
+   "titulo": "El gráfico de la torta",
+   "minutos": 15,
+   "materiales": [
+    "Un plato redondo o una tapa para dibujar un círculo",
+    "Cuaderno, lápiz y lápices de color"
+   ],
+   "preparar": "Que dibuje un círculo grande en el cuaderno usando el plato. Doble una hoja en 4 para mostrarle cómo se ve un cuarto.",
+   "decir": "Hay gráficos redondos, como una torta partida. El círculo entero es el total y cada pedazo es una parte.",
+   "explicar": [
+    "Plantee: «En un curso de 40 estudiantes, la mitad prefiere fútbol, un cuarto prefiere vóley y otro cuarto básquet». Que parta el círculo en mitad y dos cuartos y pinte cada parte con un color.",
+    "Pregunte: «¿Cuántos estudiantes prefieren fútbol?». La mitad de 40: 20. «¿Y vóley?». Un cuarto de 40: 10. Que escriba el número en cada pedazo.",
+    "Explíquele que en los periódicos el círculo entero es el 100 %, la mitad es el 50 % y un cuarto es el 25 %. Que lo escriba en su gráfico."
+   ],
+   "practicar": [
+    "Que haga el mismo gráfico pero con 20 estudiantes y diga cuántos hay en cada pedazo.",
+    "Que compare: ¿qué muestra mejor quién ganó, el gráfico de barras o el circular? ¿Y qué muestra mejor la parte del total?",
+    "Que invente un gráfico circular de cómo usa sus 24 horas del día (la mitad durmiendo y en la escuela, etc.) y le explique qué parte es cada cosa."
+   ],
+   "ayuda": [
+    "Si no ve los pedazos, que doble un círculo de papel en mitades y en cuartos.",
+    "Recuérdele que todos los pedazos juntos tienen que dar el total.",
+    "Valore la conclusión que saca, no solo los números."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "En un gráfico circular de 40 estudiantes, la mitad del círculo es fútbol. ¿Cuántos estudiantes prefieren fútbol?",
+      "o": [
+       "20",
+       "40",
+       "10"
+      ],
+      "ok": 0,
+      "pista": "La mitad es repartir 40 en 2 partes iguales."
+     },
+     {
+      "q": "En el mismo gráfico de 40 estudiantes, un cuarto del círculo es vóley. ¿Cuántos prefieren vóley?",
+      "o": [
+       "4",
+       "10",
+       "25"
+      ],
+      "ok": 1,
+      "pista": "Un cuarto es repartir 40 en 4 partes iguales. Doblen un círculo de papel en 4 para verlo."
+     }
+    ]
+   },
+   "sinMateriales": "Sin plato, que dibuje el círculo a mano alzada o use un vaso boca abajo. Una tortilla o una galleta redonda partida en 4 también sirve para mostrar los cuartos.",
+   "seFrustro": "Quédense con mitades: que pinte la mitad del círculo y diga cuántos son de 20. Los cuartos pueden quedar para mañana.",
+   "fuente": "Anexo 3 de 6.° (interpretación de gráficos de barras y circulares, obtiene conclusiones a partir de los datos) y Secuencia metodológica del Ministerio (modelo de 3.° año), grupo «Logrado» (justificar resultados, explicar el razonamiento) · Adaptación del equipo: gráfico circular con mitades y cuartos · relacionado con el Cuaderno de Actividades 2025 de 6.°, «Tanto por ciento», págs. 134-137, y «Estadística», págs. 202-211.",
+   "logro": "Lee un gráfico circular, calcula cuántos hay en la mitad y en un cuarto del total, y explica cuándo conviene un gráfico circular y cuándo uno de barras."
+  }
+ }
+]

@@ -1045,7 +1045,7 @@ function Aprendizajes({ hijo, registros, onVolver, onElegir }) {
 
   const elegir = async (id, nivel) => {
     setCargando(true)
-    await cargarActividadesAprendizaje()
+    await cargarActividadesAprendizaje(id)
     setCargando(false)
     onElegir({ id, nivel })
   }

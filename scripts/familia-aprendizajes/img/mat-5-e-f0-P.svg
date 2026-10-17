@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 224" role="img" aria-label="Tres figuras de palitos: 1 triángulo con 3 palitos; 2 triángulos en fila que comparten un lado, con 5 palitos; 3 triángulos en fila, con 7 palitos. Debajo, una tabla: figura 1, 2, 3 y 6; palitos 3, 5, 7 y un signo de pregunta. Entre los números dice +2." stroke-linecap="round" stroke-linejoin="round">
+<polygon points="37,77 73,77 73,71 37,71" class="warm"/><polygon points="37,77 73,77 73,71 37,71" class="ink" stroke-width="1.8"/>
+<polygon points="52.4,44.3 70.4,75.5 75.6,72.5 57.6,41.3" class="warm"/><polygon points="52.4,44.3 70.4,75.5 75.6,72.5 57.6,41.3" class="ink" stroke-width="1.8"/>
+<polygon points="39.6,75.5 57.6,44.3 52.4,41.3 34.4,72.5" class="warm"/><polygon points="39.6,75.5 57.6,44.3 52.4,41.3 34.4,72.5" class="ink" stroke-width="1.8"/>
+<text class="lbl" x="55" y="98" font-size="13" text-anchor="middle">Figura 1</text>
+<text class="lbl b" x="55" y="118" font-size="14" text-anchor="middle">3 palitos</text>
+<polygon points="171.6,75.5 189.6,44.3 184.4,41.3 166.4,72.5" class="warm"/><polygon points="171.6,75.5 189.6,44.3 184.4,41.3 166.4,72.5" class="ink" stroke-width="1.8"/>
+<polygon points="135.6,75.5 153.6,44.3 148.4,41.3 130.4,72.5" class="warm"/><polygon points="135.6,75.5 153.6,44.3 148.4,41.3 130.4,72.5" class="ink" stroke-width="1.8"/>
+<polygon points="148.4,44.3 166.4,75.5 171.6,72.5 153.6,41.3" class="warm"/><polygon points="148.4,44.3 166.4,75.5 171.6,72.5 153.6,41.3" class="ink" stroke-width="1.8"/>
+<polygon points="133,77 169,77 169,71 133,71" class="warm"/><polygon points="133,77 169,77 169,71 133,71" class="ink" stroke-width="1.8"/>
+<polygon points="151,45.8 187,45.8 187,39.8 151,39.8" class="warm"/><polygon points="151,45.8 187,45.8 187,39.8 151,39.8" class="ink" stroke-width="1.8"/>
+<text class="lbl" x="160" y="98" font-size="13" text-anchor="middle">Figura 2</text>
+<text class="lbl b" x="160" y="118" font-size="14" text-anchor="middle">5 palitos</text>
+<polygon points="251.4,44.3 269.4,75.5 274.6,72.5 256.6,41.3" class="warm"/><polygon points="251.4,44.3 269.4,75.5 274.6,72.5 256.6,41.3" class="ink" stroke-width="1.8"/>
+<polygon points="274.6,75.5 292.6,44.3 287.4,41.3 269.4,72.5" class="warm"/><polygon points="274.6,75.5 292.6,44.3 287.4,41.3 269.4,72.5" class="ink" stroke-width="1.8"/>
+<polygon points="254,45.8 290,45.8 290,39.8 254,39.8" class="warm"/><polygon points="254,45.8 290,45.8 290,39.8 254,39.8" class="ink" stroke-width="1.8"/>
+<polygon points="236,77 272,77 272,71 236,71" class="warm"/><polygon points="236,77 272,77 272,71 236,71" class="ink" stroke-width="1.8"/>
+<polygon points="272,77 308,77 308,71 272,71" class="warm"/><polygon points="272,77 308,77 308,71 272,71" class="ink" stroke-width="1.8"/>
+<polygon points="287.4,44.3 305.4,75.5 310.6,72.5 292.6,41.3" class="warm"/><polygon points="287.4,44.3 305.4,75.5 310.6,72.5 292.6,41.3" class="ink" stroke-width="1.8"/>
+<polygon points="238.6,75.5 256.6,44.3 251.4,41.3 233.4,72.5" class="warm"/><polygon points="238.6,75.5 256.6,44.3 251.4,41.3 233.4,72.5" class="ink" stroke-width="1.8"/>
+<text class="lbl" x="272" y="98" font-size="13" text-anchor="middle">Figura 3</text>
+<text class="lbl b" x="272" y="118" font-size="14" text-anchor="middle">7 palitos</text>
+<rect x="14" y="134" width="312" height="64" rx="6" class="soft"/><rect x="14" y="134" width="312" height="64" rx="6" class="ink" stroke-width="2.5"/>
+<line x1="14" y1="166" x2="326" y2="166" class="ink" stroke-width="1.5"/>
+<text class="lbl b" x="22" y="155" font-size="14" text-anchor="start">Figura</text>
+<text class="lbl b" x="22" y="187" font-size="14" text-anchor="start">Palitos</text>
+<text class="lbl" x="130" y="155" font-size="15" text-anchor="middle">1</text>
+<text class="lbl b" x="130" y="187" font-size="15" text-anchor="middle">3</text>
+<text class="lbl" x="170" y="155" font-size="15" text-anchor="middle">2</text>
+<text class="lbl b" x="170" y="187" font-size="15" text-anchor="middle">5</text>
+<text class="lbl" x="210" y="155" font-size="15" text-anchor="middle">3</text>
+<text class="lbl b" x="210" y="187" font-size="15" text-anchor="middle">7</text>
+<text class="lbl" x="250" y="155" font-size="15" text-anchor="middle">…</text>
+<text class="lbl b" x="250" y="187" font-size="15" text-anchor="middle">…</text>
+<text class="lbl" x="290" y="155" font-size="15" text-anchor="middle">6</text>
+<text class="lbl b" x="290" y="187" font-size="15" text-anchor="middle">?</text>
+<text class="lbl b" x="150" y="216" font-size="14" text-anchor="middle">+2</text>
+<text class="lbl b" x="190" y="216" font-size="14" text-anchor="middle">+2</text>
+</svg>

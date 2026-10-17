@@ -11,7 +11,7 @@
  * Del menor se guarda lo mínimo: un nombre o apodo, el grado y el paralelo.
  * Nunca apellidos, RUDE ni fecha de nacimiento.
  */
-import { APRENDIZAJES, AREAS_APRENDIZAJE, CON_ACTIVIDADES } from './familiaAprendizajesIndice.js'
+import { APRENDIZAJES, AREAS_APRENDIZAJE, CARGAR_CURSO, CON_ACTIVIDADES } from './familiaAprendizajesIndice.js'
 
 export const DEPARTAMENTOS_BOLIVIA = ['Chuquisaca', 'La Paz', 'Cochabamba', 'Oruro', 'Potosí', 'Tarija', 'Santa Cruz', 'Beni', 'Pando']
 
@@ -85,16 +85,22 @@ export function aprendizajesDelHijo(h) {
 
 export const aprendizajePorId = (id) => APRENDIZAJES.find((a) => a.id === id) ?? null
 
-// ~100 KB con los dibujos: se baja al abrir una actividad.
-let DATOS = null
-export async function cargarActividadesAprendizaje() {
-  if (!DATOS) DATOS = (await import('./familiaAprendizajesDatos.js')).ACTIVIDADES_APRENDIZAJE
+// Cada curso va en su propio archivo (~70 KB con los dibujos): se baja al abrir una actividad.
+const DATOS = {}
+const claveCurso = (a) => `${a.nivel.toLowerCase()}-${a.grado}`
+/** Baja las actividades del curso de ese aprendizaje; sin id, las de todos los cursos. */
+export async function cargarActividadesAprendizaje(id) {
+  const claves = id ? [claveCurso(aprendizajePorId(id) ?? {})] : Object.keys(CARGAR_CURSO)
+  for (const c of claves) {
+    if (!CARGAR_CURSO[c]) continue
+    Object.assign(DATOS, (await CARGAR_CURSO[c]()).ACTIVIDADES)
+  }
   return DATOS
 }
 
 /** La actividad del peldaño, con la forma que usa la pantalla de la familia. */
 export function actividadDeAprendizaje(id, nivel) {
-  const a = DATOS?.[id]?.[nivel]
+  const a = DATOS[id]?.[nivel]
   if (!a) return null
   return {
     completa: true,

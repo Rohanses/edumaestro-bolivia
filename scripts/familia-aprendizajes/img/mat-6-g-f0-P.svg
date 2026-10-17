@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 236" role="img" aria-label="Dos rectángulos de 6 cuadraditos de largo por 4 de ancho. En el de la izquierda está remarcado el borde, con los lados 6, 4, 6 y 4: perímetro, 6 + 4 + 6 + 4 = 20 cm. En el de la derecha está pintado el interior: área, 4 filas de 6, en cm²; una diagonal lo parte y uno de los triángulos está pintado de otro color: es la mitad." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="88" y="22" font-size="15" text-anchor="middle">BORDE</text>
+<line x1="22" y1="52" x2="154" y2="52" class="ink" stroke-width="0.8"/><line x1="22" y1="74" x2="154" y2="74" class="ink" stroke-width="0.8"/><line x1="22" y1="96" x2="154" y2="96" class="ink" stroke-width="0.8"/><line x1="22" y1="118" x2="154" y2="118" class="ink" stroke-width="0.8"/><line x1="22" y1="140" x2="154" y2="140" class="ink" stroke-width="0.8"/><line x1="22" y1="52" x2="22" y2="140" class="ink" stroke-width="0.8"/><line x1="44" y1="52" x2="44" y2="140" class="ink" stroke-width="0.8"/><line x1="66" y1="52" x2="66" y2="140" class="ink" stroke-width="0.8"/><line x1="88" y1="52" x2="88" y2="140" class="ink" stroke-width="0.8"/><line x1="110" y1="52" x2="110" y2="140" class="ink" stroke-width="0.8"/><line x1="132" y1="52" x2="132" y2="140" class="ink" stroke-width="0.8"/><line x1="154" y1="52" x2="154" y2="140" class="ink" stroke-width="0.8"/>
+<rect x="22" y="52" width="132" height="88" rx="0" class="ink" stroke-width="5"/>
+<text class="lbl b" x="88" y="44" font-size="14" text-anchor="middle">6</text>
+<text class="lbl b" x="88" y="158" font-size="14" text-anchor="middle">6</text>
+<text class="lbl b" x="13" y="101" font-size="14" text-anchor="middle">4</text>
+<text class="lbl b" x="164" y="101" font-size="14" text-anchor="start">4</text>
+<text class="lbl b" x="88" y="184" font-size="14" text-anchor="middle">perímetro</text>
+<text class="lbl" x="88" y="204" font-size="13" text-anchor="middle">6 + 4 + 6 + 4</text>
+<text class="lbl b" x="88" y="224" font-size="14" text-anchor="middle">= 20 cm</text>
+<text class="lbl b" x="254" y="22" font-size="15" text-anchor="middle">ADENTRO</text>
+<rect x="188" y="52" width="132" height="88" rx="0" class="soft"/>
+<polygon points="188,52 188,140 320,140" class="accent"/>
+<line x1="188" y1="52" x2="320" y2="52" class="ink" stroke-width="1.2"/><line x1="188" y1="74" x2="320" y2="74" class="ink" stroke-width="1.2"/><line x1="188" y1="96" x2="320" y2="96" class="ink" stroke-width="1.2"/><line x1="188" y1="118" x2="320" y2="118" class="ink" stroke-width="1.2"/><line x1="188" y1="140" x2="320" y2="140" class="ink" stroke-width="1.2"/><line x1="188" y1="52" x2="188" y2="140" class="ink" stroke-width="1.2"/><line x1="210" y1="52" x2="210" y2="140" class="ink" stroke-width="1.2"/><line x1="232" y1="52" x2="232" y2="140" class="ink" stroke-width="1.2"/><line x1="254" y1="52" x2="254" y2="140" class="ink" stroke-width="1.2"/><line x1="276" y1="52" x2="276" y2="140" class="ink" stroke-width="1.2"/><line x1="298" y1="52" x2="298" y2="140" class="ink" stroke-width="1.2"/><line x1="320" y1="52" x2="320" y2="140" class="ink" stroke-width="1.2"/>
+<rect x="188" y="52" width="132" height="88" rx="0" class="ink" stroke-width="2.5"/>
+<line x1="188" y1="52" x2="320" y2="140" class="ink" stroke-width="3"/>
+<text class="lbl b" x="254" y="184" font-size="14" text-anchor="middle">área: 4 filas de 6</text>
+<text class="lbl" x="254" y="204" font-size="13" text-anchor="middle">se mide en cm²</text>
+<text class="lbl" x="254" y="224" font-size="13" text-anchor="middle">triángulo = la mitad</text>
+</svg>

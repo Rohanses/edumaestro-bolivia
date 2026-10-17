@@ -59,15 +59,19 @@ describe('aprendizajes fundamentales por curso', () => {
     }
   })
 
-  it('3.° de Primaria ya tiene actividades en los 12', () => {
-    const todos = aprendizajesDelHijo({ nivel: 'Primaria', grado: 3 }).flatMap((a) => a.aprendizajes)
-    expect(todos).toHaveLength(12)
-    expect(todos.every((a) => a.listo)).toBe(true)
+  it('todos los cursos de Inicial y Primaria tienen actividades en cada aprendizaje', () => {
+    const cursos = [...[1, 2].map((g) => ({ nivel: 'Inicial', grado: g })), ...[1, 2, 3, 4, 5, 6].map((g) => ({ nivel: 'Primaria', grado: g }))]
+    for (const c of cursos) {
+      const todos = aprendizajesDelHijo(c).flatMap((a) => a.aprendizajes)
+      expect(todos.length, `${c.nivel} ${c.grado}`).toBeGreaterThan(0)
+      expect(todos.filter((a) => !a.listo).map((a) => a.id)).toEqual([])
+    }
   })
 
-  it('Inicial también tiene sus aprendizajes, aunque falten actividades', () => {
-    const ini = aprendizajesDelHijo({ nivel: 'Inicial', grado: 1 }).flatMap((a) => a.aprendizajes)
-    expect(ini.length).toBeGreaterThan(0)
+  it('abrir una actividad baja sólo el curso de ese aprendizaje', async () => {
+    const datos = await cargarActividadesAprendizaje('mat-5-g-f1')
+    expect(datos['mat-5-g-f1']).toBeTruthy()
+    expect(datos['mat-2-g-f1']).toBeUndefined()
   })
 })
 
@@ -78,6 +82,7 @@ describe('actividades en escalera', () => {
   })
 
   it('cada aprendizaje con actividades tiene los tres peldaños', () => {
+    expect(Object.keys(datos)).toHaveLength(APRENDIZAJES.length)
     for (const id of Object.keys(datos)) {
       expect(APRENDIZAJES.some((a) => a.id === id)).toBe(true)
       for (const n of ['N', 'P', 'L']) {

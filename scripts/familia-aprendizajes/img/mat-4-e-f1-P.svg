@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 228" role="img" aria-label="Tabla de panes vendidos con filas lunes, martes y miércoles, y columnas mañana y tarde. Lunes 40 y 25, martes 35 y 30, miércoles 45 y 20. Una flecha entra por la fila del lunes y otra baja por la columna de la tarde; se cruzan en el 25, que está encerrado en un círculo." stroke-linecap="round" stroke-linejoin="round">
+<rect x="44" y="72" width="286" height="32" rx="0" class="soft"/>
+<rect x="236" y="40" width="94" height="128" rx="0" class="soft"/>
+<rect x="236" y="72" width="94" height="32" rx="0" class="accent"/>
+<line x1="44" y1="40" x2="330" y2="40" class="ink" stroke-width="2"/>
+<line x1="44" y1="72" x2="330" y2="72" class="ink" stroke-width="2"/>
+<line x1="44" y1="104" x2="330" y2="104" class="ink" stroke-width="2"/>
+<line x1="44" y1="136" x2="330" y2="136" class="ink" stroke-width="2"/>
+<line x1="44" y1="168" x2="330" y2="168" class="ink" stroke-width="2"/>
+<line x1="44" y1="40" x2="44" y2="168" class="ink" stroke-width="2"/>
+<line x1="144" y1="40" x2="144" y2="168" class="ink" stroke-width="2"/>
+<line x1="236" y1="40" x2="236" y2="168" class="ink" stroke-width="2"/>
+<line x1="330" y1="40" x2="330" y2="168" class="ink" stroke-width="2"/>
+<text class="lbl b" x="190" y="61" font-size="14" text-anchor="middle">mañana</text>
+<text class="lbl b" x="283" y="61" font-size="14" text-anchor="middle">tarde</text>
+<text class="lbl b" x="52" y="93" font-size="14" text-anchor="start">lunes</text>
+<text class="lbl" x="190" y="93" font-size="15" text-anchor="middle">40</text>
+<text class="lbl b" x="283" y="93" font-size="16" text-anchor="middle">25</text>
+<text class="lbl" x="52" y="125" font-size="14" text-anchor="start">martes</text>
+<text class="lbl" x="190" y="125" font-size="15" text-anchor="middle">35</text>
+<text class="lbl" x="283" y="125" font-size="15" text-anchor="middle">30</text>
+<text class="lbl" x="52" y="157" font-size="14" text-anchor="start">miércoles</text>
+<text class="lbl" x="190" y="157" font-size="15" text-anchor="middle">45</text>
+<text class="lbl" x="283" y="157" font-size="15" text-anchor="middle">20</text>
+<circle cx="283" cy="88" r="15" class="ink" stroke-width="2.5"/>
+<line x1="6" y1="88" x2="38" y2="88" class="ink" stroke-width="2.5"/><polyline points="31,91.8 38,88 31,84.2" class="ink" stroke-width="2.5"/>
+<line x1="283" y1="4" x2="283" y2="34" class="ink" stroke-width="2.5"/><polyline points="279.2,27 283,34 286.8,27" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="170" y="196" font-size="14" text-anchor="middle">Un dedo en la fila, otro en la columna:</text>
+<text class="lbl b" x="170" y="218" font-size="16" text-anchor="middle">se juntan en 25</text>
+</svg>

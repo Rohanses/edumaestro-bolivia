@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 192" role="img" aria-label="El truco de la chamarra en tres pasos. 1: la chamarra está en el piso, abierta, con el cuello junto a los pies del niño. 2: el niño se agacha y mete los dos brazos en las mangas. 3: levanta los brazos por encima de la cabeza; la prenda pasa por arriba y queda puesta." stroke-linecap="round" stroke-linejoin="round">
+<polygon points="36,74 76,74 80,130 32,130" class="accent"/><polygon points="36,74 76,74 80,130 32,130" class="ink" stroke-width="2.5"/><rect x="27" y="71" width="61.7" height="14" rx="7" transform="rotate(123 34 78)" class="accent"/><rect x="27" y="71" width="61.7" height="14" rx="7" transform="rotate(123 34 78)" class="ink" stroke-width="2.5"/><rect x="71" y="71" width="61.7" height="14" rx="7" transform="rotate(57 78 78)" class="accent"/><rect x="71" y="71" width="61.7" height="14" rx="7" transform="rotate(57 78 78)" class="ink" stroke-width="2.5"/><path d="M 44 74 Q 56 84 68 74 Z" class="soft"/><path d="M 44 74 Q 56 84 68 74 Z" class="ink" stroke-width="2"/><line x1="56" y1="82" x2="56" y2="130" class="ink" stroke-width="2"/>
+<path d="M 37 46 Q 36 62 44 62 Q 52 62 51 46 Q 44 40 37 46 Z" class="soft"/><path d="M 37 46 Q 36 62 44 62 Q 52 62 51 46 Q 44 40 37 46 Z" class="ink" stroke-width="2"/>
+<path d="M 61 46 Q 60 62 68 62 Q 76 62 75 46 Q 68 40 61 46 Z" class="soft"/><path d="M 61 46 Q 60 62 68 62 Q 76 62 75 46 Q 68 40 61 46 Z" class="ink" stroke-width="2"/>
+<text class="lbl" x="56" y="34" font-size="13" text-anchor="middle">sus pies</text>
+<text class="lbl b" x="56" y="162" font-size="14" text-anchor="middle">1. Cuello</text>
+<text class="lbl" x="56" y="180" font-size="13" text-anchor="middle">junto a los pies</text>
+<polygon points="150,86 190,86 194,142 146,142" class="accent"/><polygon points="150,86 190,86 194,142 146,142" class="ink" stroke-width="2.5"/><rect x="141" y="83" width="61.7" height="14" rx="7" transform="rotate(123 148 90)" class="accent"/><rect x="141" y="83" width="61.7" height="14" rx="7" transform="rotate(123 148 90)" class="ink" stroke-width="2.5"/><rect x="185" y="83" width="61.7" height="14" rx="7" transform="rotate(57 192 90)" class="accent"/><rect x="185" y="83" width="61.7" height="14" rx="7" transform="rotate(57 192 90)" class="ink" stroke-width="2.5"/><path d="M 158 86 Q 170 96 182 86 Z" class="soft"/><path d="M 158 86 Q 170 96 182 86 Z" class="ink" stroke-width="2"/><line x1="170" y1="94" x2="170" y2="142" class="ink" stroke-width="2"/>
+<rect x="148" y="58" width="44" height="22" rx="10" class="soft"/><rect x="148" y="58" width="44" height="22" rx="10" class="ink" stroke-width="2.5"/>
+<circle cx="170" cy="50" r="13" class="soft"/><circle cx="170" cy="50" r="13" class="ink" stroke-width="2.5"/>
+<rect x="147" y="71" width="69.1" height="10" rx="5" transform="rotate(118.3 152 76)" class="warm"/><rect x="147" y="71" width="69.1" height="10" rx="5" transform="rotate(118.3 152 76)" class="ink" stroke-width="2.5"/>
+<rect x="183" y="71" width="69.1" height="10" rx="5" transform="rotate(61.7 188 76)" class="warm"/><rect x="183" y="71" width="69.1" height="10" rx="5" transform="rotate(61.7 188 76)" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="170" y="162" font-size="14" text-anchor="middle">2. Mete los</text>
+<text class="lbl" x="170" y="180" font-size="13" text-anchor="middle">brazos agachado</text>
+<circle cx="284" cy="70" r="12" class="soft"/><circle cx="284" cy="70" r="12" class="ink" stroke-width="2.5"/>
+<polygon points="266,84 302,84 304,128 264,128" class="accent"/><polygon points="266,84 302,84 304,128 264,128" class="ink" stroke-width="2.5"/>
+<rect x="264" y="80" width="64.6" height="12" rx="6" transform="rotate(-98.7 270 86)" class="accent"/><rect x="264" y="80" width="64.6" height="12" rx="6" transform="rotate(-98.7 270 86)" class="ink" stroke-width="2.5"/>
+<rect x="292" y="80" width="64.6" height="12" rx="6" transform="rotate(-81.3 298 86)" class="accent"/><rect x="292" y="80" width="64.6" height="12" rx="6" transform="rotate(-81.3 298 86)" class="ink" stroke-width="2.5"/>
+<line x1="276" y1="128" x2="274" y2="150" class="ink" stroke-width="3"/><line x1="292" y1="128" x2="294" y2="150" class="ink" stroke-width="3"/>
+<path d="M 244 104 Q 238 54 258 28" class="ink" stroke-width="2" stroke-dasharray="4 5"/>
+<polyline points="250,32 258,28 259,37" class="ink" stroke-width="2"/>
+<text class="lbl b" x="284" y="162" font-size="14" text-anchor="middle">3. ¡Arriba!</text>
+<text class="lbl" x="284" y="180" font-size="13" text-anchor="middle">y queda puesta</text>
+<line x1="113" y1="30" x2="113" y2="180" class="ink" stroke-width="1.2" stroke-dasharray="3 6"/>
+<line x1="227" y1="30" x2="227" y2="180" class="ink" stroke-width="1.2" stroke-dasharray="3 6"/>
+</svg>
