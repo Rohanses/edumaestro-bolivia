@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from '../components/Logo.jsx'
 import Button from '../components/ui/Button.jsx'
+import JuegosFamilia from '../components/familia/JuegosFamilia.jsx'
 import {
   ETAPAS,
   MOMENTOS,
@@ -141,6 +142,34 @@ export default function Familia() {
         />
       )
     }
+  }
+
+  // Primaria juega: Matemática y Lenguaje como camino de juegos con la
+  // escalera 🌱 → ✅. Inicial sigue eligiendo el aprendizaje de la lista.
+  if (vista === 'aprendizajes' && propio?.nivel === 'Primaria') {
+    return (
+      <JuegosFamilia
+        hijo={propio}
+        Marco={Pantalla}
+        onVolver={() => setVista('inicio')}
+        verActividad={({ id, nivel, onVolver, onRegistrado }) => {
+          const act = actividadDeAprendizaje(id, nivel)
+          if (!act) return <Pantalla><p className="py-10 text-center text-slate-500">Cargando…</p></Pantalla>
+          return (
+            <Actividad
+              act={act}
+              nombre={propio.apodo}
+              registro={{ hijoId: propio.id, indId: id, nivel }}
+              onVolver={onVolver}
+              onRegistrado={(r) => {
+                setRegistros((rs) => [r, ...rs])
+                onRegistrado?.(r)
+              }}
+            />
+          )
+        }}
+      />
+    )
   }
 
   if (vista === 'aprendizajes' && propio) {
@@ -1063,9 +1092,13 @@ function TarjetaPropio({ hijo, registros, onAbrir }) {
       </div>
       <button type="button" onClick={onAbrir} className="mt-3 flex w-full items-center gap-3 rounded-xl bg-primary/10 p-3 text-left">
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-primary">Elegir qué practicar hoy</span>
+          <span className="block text-sm font-bold text-primary">{hijo.nivel === 'Primaria' ? '🎮 Jugar y practicar hoy' : 'Elegir qué practicar hoy'}</span>
           <span className="text-xs text-slate-600">
-            {veces ? `Practicaron ${veces} ${veces === 1 ? 'vez' : 'veces'} esta semana` : 'Los aprendizajes más importantes de su curso'}
+            {veces
+              ? `Practicaron ${veces} ${veces === 1 ? 'vez' : 'veces'} esta semana`
+              : hijo.nivel === 'Primaria'
+                ? 'Matemática y Lenguaje: juegos y actividades en casa'
+                : 'Los aprendizajes más importantes de su curso'}
           </span>
         </span>
         <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">

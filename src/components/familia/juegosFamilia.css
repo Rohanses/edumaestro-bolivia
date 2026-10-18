@@ -1,0 +1,1244 @@
+/* Juegos del Espacio familia (components/familia/JuegosFamilia.jsx).
+   Viene de la maqueta que aprobó el dueño (18-10-2026). Los dibujos de los
+   generadores (lib/juegosFamilia/generadores.js) usan estas variables, así que
+   todo se lee igual en tema claro y oscuro. Verde: es el lado de la familia. */
+.juegos-familia {
+  --bg: var(--color-surface);
+  --card: var(--color-card);
+  --ink: var(--color-slate-800);
+  --muted: var(--color-slate-600);
+  --line: var(--color-border);
+  --fam: var(--color-success);
+  --fam-deep: #1d5a3c;
+  --fam-soft: color-mix(in srgb, var(--color-success) 14%, var(--color-card));
+  --sun: #f2b53a;
+  --sun-soft: color-mix(in srgb, #f2b53a 22%, var(--color-card));
+  --ok: var(--color-success);
+  --ok-soft: color-mix(in srgb, var(--color-success) 16%, var(--color-card));
+  --bad: var(--color-danger);
+  --bad-soft: color-mix(in srgb, var(--color-danger) 14%, var(--color-card));
+  --display: var(--font-display);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+:root[data-tema='oscuro'] .juegos-familia {
+  --fam: #58b183;
+  --fam-deep: #173f2b;
+  --sun: #f2c35a;
+  --ok: #6cc596;
+  --bad: #ee7b70;
+}
+.juegos-familia button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.juegos-familia button:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+.juegos-familia h2,
+.juegos-familia h3 {
+  font-family: var(--display);
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0;
+}
+/* ── Lo que sigue es la hoja de la maqueta, con el prefijo de la pantalla ── */
+.juegos-familia button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.juegos-familia button:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+.juegos-familia h1,
+.juegos-familia h2,
+.juegos-familia h3 {
+  font-family: var(--display);
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.juegos-familia .tiempo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 2px 14px;
+}
+.juegos-familia .barra {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.juegos-familia .barra i {
+  display: block;
+  height: 100%;
+  background: var(--sun);
+  width: 0;
+  transition: width 0.4s;
+}
+
+.juegos-familia .lista {
+  display: grid;
+  gap: 12px;
+}
+.juegos-familia .apr {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+.juegos-familia .dom {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fam);
+  font-weight: 700;
+}
+.juegos-familia .apr h3 {
+  font-size: 19px;
+  font-weight: 700;
+}
+.juegos-familia .tipo {
+  font-size: 13px;
+  color: var(--muted);
+}
+.juegos-familia .niveles {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.juegos-familia .niveles button {
+  border: 1.5px solid var(--line);
+  background: transparent;
+  border-radius: 99px;
+  padding: 5px 11px;
+  font-size: 14px;
+}
+.juegos-familia .niveles button[aria-pressed='true'] {
+  border-color: var(--fam);
+  background: var(--fam-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+.juegos-familia .jugar {
+  border: 0;
+  background: var(--fam);
+  color: #fff;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.juegos-familia .jugar:hover {
+  filter: brightness(1.06);
+}
+
+/* Pantalla de juego */
+.juegos-familia .juego {
+  min-height: 100%;
+}
+.juegos-familia .barra-juego {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+.juegos-familia .salir {
+  white-space: nowrap;
+  flex: none;
+  border: 0;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+}
+.juegos-familia .puntos {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  justify-content: center;
+}
+.juegos-familia .puntos i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.juegos-familia .puntos i.ok {
+  background: var(--ok);
+}
+.juegos-familia .puntos i.mal {
+  background: var(--sun);
+}
+.juegos-familia .puntos i.ahora {
+  outline: 2px solid var(--fam);
+  outline-offset: 2px;
+}
+.juegos-familia .reloj {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 22px;
+  min-width: 56px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.juegos-familia .reloj.poco {
+  color: var(--bad);
+}
+
+.juegos-familia .escena {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 16px;
+  display: grid;
+  gap: 14px;
+}
+.juegos-familia .tipo-juego {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fam);
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.juegos-familia .oir {
+  white-space: nowrap;
+  flex: none;
+  border: 0;
+  background: var(--fam-soft);
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.juegos-familia .texto {
+  font-size: 19px;
+  line-height: 1.6;
+  background: var(--sun-soft);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.juegos-familia .pregunta {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+}
+.juegos-familia .visual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.juegos-familia .visual.grande {
+  font-size: 40px;
+}
+.juegos-familia .serie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.juegos-familia .serie span {
+  min-width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--fam-soft);
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  padding: 0 8px;
+}
+.juegos-familia .serie span.hueco {
+  background: transparent;
+  border: 2.5px dashed var(--fam);
+  color: var(--fam);
+}
+.juegos-familia .malla {
+  display: grid;
+  gap: 6px;
+  justify-content: center;
+}
+.juegos-familia .malla i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--sun);
+  display: block;
+}
+.juegos-familia .atados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  justify-content: center;
+}
+.juegos-familia .atado {
+  display: grid;
+  grid-template-rows: repeat(10, 6px);
+  gap: 2px;
+  padding: 4px;
+  border: 2px solid var(--fam);
+  border-radius: 8px;
+}
+.juegos-familia .atado i {
+  width: 18px;
+  height: 6px;
+  background: var(--fam);
+  border-radius: 2px;
+  display: block;
+}
+.juegos-familia .suelto {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--sun);
+  display: inline-block;
+}
+.juegos-familia .cuenta {
+  font-size: 22px;
+  font-family: var(--display);
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+.juegos-familia svg.tira {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.juegos-familia .frac {
+  display: inline-grid;
+  text-align: center;
+  line-height: 1;
+  vertical-align: middle;
+  font-family: var(--display);
+  font-weight: 800;
+}
+.juegos-familia .frac b {
+  border-bottom: 3px solid currentColor;
+  padding: 0 6px 2px;
+}
+.juegos-familia .frac span {
+  padding-top: 2px;
+}
+
+.juegos-familia .opciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.juegos-familia .opciones.largas {
+  grid-template-columns: 1fr;
+}
+.juegos-familia .op {
+  border: 2px solid var(--line);
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px 10px;
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 700;
+  min-height: 68px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.1s;
+}
+.juegos-familia .opciones.largas .op {
+  font-family: var(--body);
+  font-size: 18px;
+  font-weight: 700;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px 14px;
+  min-height: 0;
+}
+.juegos-familia .op:active {
+  transform: scale(0.97);
+}
+.juegos-familia .op.ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.juegos-familia .op.mal {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.juegos-familia .op:disabled {
+  cursor: default;
+}
+.juegos-familia .pista {
+  background: var(--sun-soft);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 15px;
+  display: flex;
+  gap: 8px;
+}
+.juegos-familia .bien {
+  text-align: center;
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ok);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .bien {
+    animation: jf-salto 0.35s ease-out;
+  }
+  @keyframes jf-salto {
+    from {
+      transform: scale(0.7);
+      opacity: 0.3;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+
+/* Herramientas */
+.juegos-familia .mesa {
+  display: grid;
+  gap: 10px;
+}
+.juegos-familia .car {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffd37a, #e0892b);
+  display: inline-block;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.08);
+}
+.juegos-familia .car-pila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+}
+.juegos-familia .monton {
+  background: var(--sun-soft);
+  border-radius: 14px;
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  min-height: 52px;
+}
+.juegos-familia .platos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+}
+.juegos-familia .plato {
+  border: 2px solid var(--line);
+  background: var(--bg);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  padding: 10px;
+}
+.juegos-familia .plato:active {
+  transform: scale(0.96);
+}
+.juegos-familia .plato b {
+  font-family: var(--display);
+  font-size: 18px;
+}
+.juegos-familia .ayuda {
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.juegos-familia .ayuda.fuerte {
+  background: var(--fam);
+  color: #fff;
+  border-color: var(--fam);
+}
+.juegos-familia .ayuda:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.juegos-familia .fila-botones {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+}
+.juegos-familia .msg {
+  font-size: 15px;
+  text-align: center;
+  color: var(--muted);
+}
+.juegos-familia .msg-ok {
+  color: var(--ok);
+  font-weight: 700;
+}
+.juegos-familia .ecuacion {
+  text-align: center;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 800;
+}
+.juegos-familia .maple {
+  background: #e9d3a8;
+  border-radius: 14px;
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  min-height: 60px;
+}
+.juegos-familia .fila-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+}
+.juegos-familia .fila-h span {
+  font-family: var(--display);
+  font-weight: 800;
+  color: #5b3d12;
+  min-width: 28px;
+  text-align: right;
+}
+.juegos-familia .huevo {
+  width: 24px;
+  height: 30px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #fffaf0;
+  box-shadow:
+    inset -3px -3px 0 rgba(0, 0, 0, 0.06),
+    0 1px 0 rgba(0, 0, 0, 0.15);
+  display: inline-block;
+}
+.juegos-familia .vacio {
+  text-align: center;
+  color: #7a5a24;
+  font-size: 14px;
+  align-self: center;
+}
+.juegos-familia svg.recta {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.juegos-familia .bolsas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.juegos-familia .bolsa {
+  border: 2px dashed var(--fam);
+  border-radius: 12px;
+  padding: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 84px;
+  justify-content: center;
+}
+.juegos-familia .tabla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  background: var(--fam-soft);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Resultado */
+.juegos-familia .estrellas {
+  text-align: center;
+  font-size: 52px;
+  letter-spacing: 6px;
+  margin-top: 8px;
+}
+.juegos-familia .resultado h2 {
+  text-align: center;
+  font-size: 30px;
+  font-weight: 800;
+}
+.juegos-familia .resultado .sub {
+  text-align: center;
+  color: var(--muted);
+  margin: 2px 0 16px;
+}
+.juegos-familia .papa {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.juegos-familia .papa .eti {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+.juegos-familia .papa ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.juegos-familia .papa svg.tira {
+  max-width: 200px;
+  margin: 4px 0 0;
+}
+.juegos-familia .casa {
+  background: var(--fam-soft);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.juegos-familia .casa h3 {
+  font-size: 20px;
+}
+.juegos-familia .botones {
+  display: grid;
+  gap: 10px;
+}
+.juegos-familia .sec {
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  border-radius: 14px;
+  padding: 11px 16px;
+  font-weight: 700;
+}
+.juegos-familia .ficha {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Escalera, informe y siguiente */
+.juegos-familia .escalera {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 20px;
+}
+.juegos-familia .escalera span {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  opacity: 0.45;
+}
+.juegos-familia .escalera span.hecho {
+  opacity: 1;
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.juegos-familia .escalera span.aqui {
+  opacity: 1;
+  border-color: var(--fam);
+  background: var(--fam-soft);
+  box-shadow: 0 0 0 3px var(--fam-soft);
+}
+.juegos-familia .escalera i {
+  color: var(--muted);
+  font-style: normal;
+}
+.juegos-familia .escalera.compacta {
+  justify-content: center;
+}
+.juegos-familia .apr.superado {
+  border-color: var(--ok);
+}
+.juegos-familia .apr.bloqueado {
+  opacity: 0.6;
+  border-style: dashed;
+  padding: 12px 14px;
+  gap: 4px;
+}
+.juegos-familia .apr.bloqueado h3 {
+  font-size: 16px;
+}
+.juegos-familia .ok-txt {
+  color: var(--ok);
+}
+.juegos-familia .aviso {
+  background: var(--sun-soft);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.juegos-familia .jugar.suave {
+  background: var(--fam-soft);
+  color: var(--ink);
+}
+.juegos-familia .cambiar summary {
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.juegos-familia .cambiar .niveles {
+  margin-top: 8px;
+}
+.juegos-familia .siguiente {
+  display: grid;
+  gap: 2px;
+  background: var(--card);
+  border: 2px solid var(--fam);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.juegos-familia .siguiente span {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fam);
+  font-weight: 700;
+}
+.juegos-familia .siguiente strong {
+  font-family: var(--display);
+  font-size: 19px;
+  line-height: 1.2;
+}
+.juegos-familia .siguiente em {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--muted);
+}
+.juegos-familia a.siguiente::after {
+  content: '▶ Jugar';
+  justify-self: start;
+  margin-top: 6px;
+  background: var(--fam);
+  color: #fff;
+  border-radius: 10px;
+  padding: 4px 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.juegos-familia .enlace {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+  font-size: 13px;
+  justify-self: start;
+  padding: 0;
+}
+.juegos-familia .operacion {
+  text-align: center;
+  font-size: 44px !important;
+  letter-spacing: 0.02em;
+}
+.juegos-familia .contexto {
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: -8px;
+}
+.juegos-familia .o-ayuda {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: -6px;
+}
+.juegos-familia .grande-ayuda {
+  background: var(--sun-soft);
+  border-color: var(--sun);
+}
+.juegos-familia .puntos i.ayu {
+  background: var(--sun);
+}
+.juegos-familia .puntos i.mal {
+  background: var(--bad);
+}
+.juegos-familia .progreso {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  text-align: center;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.juegos-familia .progreso.sube {
+  border-color: var(--fam);
+}
+.juegos-familia .progreso.super {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.juegos-familia .conteo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.juegos-familia .conteo span {
+  border-radius: 12px;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 13px;
+  display: grid;
+}
+.juegos-familia .conteo b {
+  font-family: var(--display);
+  font-size: 26px;
+  line-height: 1.1;
+}
+.juegos-familia .c-ok {
+  background: var(--ok-soft);
+}
+.juegos-familia .c-ayu {
+  background: var(--sun-soft);
+}
+.juegos-familia .c-mal {
+  background: var(--bad-soft);
+}
+.juegos-familia .sub-eti {
+  font-weight: 700;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.juegos-familia .papa p {
+  margin: 0;
+}
+.juegos-familia .casa .eti {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.juegos-familia .tabla-hist {
+  overflow-x: auto;
+}
+.juegos-familia .tabla-hist table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.juegos-familia .tabla-hist th,
+.juegos-familia .tabla-hist td {
+  padding: 6px 4px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+.juegos-familia .tabla-hist th {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* Materias, camino, insignias y festejo */
+.juegos-familia .materias {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.juegos-familia .materia {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  border: 2px solid var(--line);
+  background: var(--card);
+  border-radius: 20px;
+  padding: 14px;
+}
+.juegos-familia .materia-mat {
+  border-color: var(--fam);
+}
+.juegos-familia .materia-cyl {
+  border-color: var(--sun);
+}
+.juegos-familia .m-icono {
+  font-size: 40px;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--fam-soft);
+}
+.juegos-familia .materia-cyl .m-icono {
+  background: var(--sun-soft);
+}
+.juegos-familia .m-cuerpo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.juegos-familia .m-cuerpo strong {
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1.1;
+}
+.juegos-familia .m-sig {
+  font-size: 13px;
+  color: var(--muted);
+}
+.juegos-familia .m-flecha {
+  font-size: 30px;
+  color: var(--muted);
+}
+.juegos-familia .avance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.juegos-familia .avance .barra {
+  height: 10px;
+}
+.juegos-familia .avance .barra i {
+  background: var(--ok);
+}
+.juegos-familia .papa-titulo {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+  margin: 4px 2px 8px;
+}
+.juegos-familia .semana,
+.juegos-familia .insignias {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 6px;
+}
+.juegos-familia .semana p {
+  margin: 0;
+}
+.juegos-familia .mini {
+  font-size: 13px;
+  color: var(--muted);
+}
+.juegos-familia .eti-s {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fam);
+  font-weight: 700;
+}
+.juegos-familia .ins-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.juegos-familia .ins {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px dashed var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: var(--muted);
+  position: relative;
+}
+.juegos-familia .ins.ganada {
+  border: 2px solid var(--sun);
+  background: var(--sun-soft);
+}
+.juegos-familia .ins small {
+  display: none;
+}
+.juegos-familia .barra-camino {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 6px;
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 5;
+}
+.juegos-familia .bc-tit {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  min-width: 0;
+}
+.juegos-familia .camino-cab {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.juegos-familia .camino-cab p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.juegos-familia .cumbre,
+.juegos-familia .salida {
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--muted);
+}
+.juegos-familia .cumbre {
+  font-size: 40px;
+  line-height: 1;
+}
+.juegos-familia .cumbre span {
+  display: block;
+  font-size: 15px;
+}
+.juegos-familia .salida {
+  font-size: 15px;
+  margin-top: 6px;
+}
+.juegos-familia .camino {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  display: grid;
+  gap: 18px;
+}
+.juegos-familia .camino::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 4px dashed var(--line);
+  transform: translateX(-2px);
+}
+.juegos-familia .parada {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.juegos-familia .nodo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 4px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  position: relative;
+  z-index: 1;
+}
+.juegos-familia .parada.izq .nodo {
+  transform: translateX(-46px);
+}
+.juegos-familia .parada.der .nodo {
+  transform: translateX(46px);
+}
+.juegos-familia .parada.superado .nodo {
+  border-color: var(--sun);
+  background: var(--sun-soft);
+}
+.juegos-familia .parada.aqui .nodo {
+  border-color: var(--fam);
+  box-shadow: 0 0 0 6px var(--fam-soft);
+}
+.juegos-familia .parada.prep {
+  opacity: 0.6;
+}
+.juegos-familia .p-tarjeta {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+.juegos-familia .parada.aqui .p-tarjeta {
+  border: 2px solid var(--fam);
+}
+.juegos-familia .parada.superado .p-tarjeta {
+  border-color: var(--sun);
+}
+.juegos-familia .p-tarjeta h3 {
+  font-size: 18px;
+}
+.juegos-familia .estas {
+  justify-self: start;
+  background: var(--fam);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 99px;
+  padding: 2px 10px;
+}
+.juegos-familia .casa-btn {
+  background: var(--sun);
+  color: #2b1d00;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .parada.aqui .nodo {
+    animation: jf-latido 1.6s ease-in-out infinite;
+  }
+  @keyframes jf-latido {
+    50% {
+      box-shadow: 0 0 0 12px var(--fam-soft);
+    }
+  }
+}
+.juegos-familia .marcas {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .relato {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia svg.figura {
+  width: 160px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.juegos-familia .eti-graf {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.juegos-familia .progreso.dia1,
+.juegos-familia .progreso.repaso {
+  border-color: var(--fam);
+}
+.juegos-familia .fiesta {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 30, 20, 0.55);
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px
+    max(16px, env(safe-area-inset-left, 0px));
+  overflow: hidden;
+}
+.juegos-familia .f-caja {
+  background: var(--card);
+  border-radius: 26px;
+  padding: 22px 18px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  position: relative;
+  z-index: 2;
+}
+.juegos-familia .f-caja.super {
+  border: 4px solid var(--sun);
+}
+.juegos-familia .f-emoji {
+  font-size: 72px;
+  line-height: 1;
+}
+.juegos-familia .f-caja h2 {
+  font-size: 30px;
+  font-weight: 800;
+}
+.juegos-familia .f-caja p {
+  margin: 0;
+}
+.juegos-familia .f-ins {
+  font-weight: 700;
+}
+.juegos-familia .f-caja .jugar {
+  width: 100%;
+}
+.juegos-familia .confeti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.juegos-familia .confeti i {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .confeti i {
+    animation: jf-cae 2.4s ease-in forwards;
+  }
+  @keyframes jf-cae {
+    to {
+      transform: translateY(110vh) rotate(540deg);
+    }
+  }
+  .juegos-familia .f-emoji {
+    animation: jf-salto 0.5s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .juegos-familia .confeti {
+    display: none;
+  }
+}
