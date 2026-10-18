@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
+import OtraEntrada from '../components/OtraEntrada.jsx'
 import PantallaEntrada, { CodigoCasillas, OpcionGrande, Separador } from '../components/PantallaEntrada.jsx'
 import { marcarCuentaFamilia } from '../lib/familiaQueries.js'
 import { marcarEntradaFamilia } from '../lib/familiaEntrada.js'
@@ -107,7 +108,7 @@ export default function FamiliaEntrar() {
 
   if (fase === 'codigo') {
     return (
-      <PantallaEntrada titulo="Revisa tu correo 📬" subtitulo={<>Te mandamos 6 números a <strong>{form.email}</strong>.</>}>
+      <PantallaEntrada familia titulo="Revisa tu correo 📬" subtitulo={<>Te mandamos 6 números a <strong>{form.email}</strong>.</>}>
         <form onSubmit={verificar} className="space-y-4">
           <CodigoCasillas valor={codigo} onChange={setCodigo} />
           {error && <p className="text-sm text-danger">{error}</p>}
@@ -125,7 +126,7 @@ export default function FamiliaEntrar() {
 
   if (fase === 'crear') {
     return (
-      <PantallaEntrada titulo="Tu cuenta de familia" subtitulo="Solo para el papá, la mamá o quien acompaña al niño en casa.">
+      <PantallaEntrada familia titulo="Tu cuenta de familia" subtitulo="Solo para el papá, la mamá o quien acompaña al niño en casa.">
         <form onSubmit={crear} className="space-y-4">
           <Input label="Tu nombre" name="nombre" required autoComplete="name" placeholder="Ej.: Teresa Choque" value={form.nombre} onChange={onChange} />
           <Input label="Tu correo" name="email" type="email" required autoComplete="email" value={form.email} onChange={onChange} />
@@ -153,7 +154,7 @@ export default function FamiliaEntrar() {
 
   if (fase === 'ingresar') {
     return (
-      <PantallaEntrada titulo="Ingresar">
+      <PantallaEntrada familia titulo="Entra a tu cuenta de familia">
         <form onSubmit={ingresar} className="space-y-4">
           <Input label="Correo" name="email" type="email" required autoComplete="email" value={form.email} onChange={onChange} />
           <Input label="Contraseña" name="password" type="password" required autoComplete="current-password" value={form.password} onChange={onChange} />
@@ -174,6 +175,7 @@ export default function FamiliaEntrar() {
 
   return (
     <PantallaEntrada
+      familia
       titulo="Espacio familia"
       subtitulo="Acompaña en casa lo que tu hijo está fortaleciendo en la escuela, con actividades de 10 a 15 minutos."
     >
@@ -200,6 +202,7 @@ export default function FamiliaEntrar() {
         su colegio. Si su maestro te dio un código, también lo puedes poner, pero no hace falta.
       </p>
       <Legales />
+      <OtraEntrada hacia="maestro" />
     </PantallaEntrada>
   )
 }
