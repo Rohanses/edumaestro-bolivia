@@ -7,6 +7,7 @@ import {
   cargarActividadesAprendizaje,
   actividadDeAprendizaje,
   HIJO_VACIO,
+  hijoRepetido,
 } from './familiaHijos.js'
 import { APRENDIZAJES } from './familiaAprendizajesIndice.js'
 
@@ -117,5 +118,19 @@ describe('actividades en escalera', () => {
         expect(datos[id][n].imagen.alt, `${id} ${n} sin texto alternativo`).toBeTruthy()
       }
     }
+  })
+})
+
+describe('hijo repetido', () => {
+  const ya = { id: 'h1', apodo: 'Juanito', nivel: 'Primaria', grado: 3, paralelo: 'B', unidad_educativa: 'U.E. Bolivia Mar' }
+
+  it('reconoce al mismo hijo aunque cambien tildes, mayúsculas o el paralelo', () => {
+    expect(hijoRepetido([ya], { ...bien, apodo: 'juanito', paralelo: 'A', unidad_educativa: 'u.e. bolivia már' })).toBe(ya)
+  })
+
+  it('otro curso u otro colegio es otro hijo', () => {
+    expect(hijoRepetido([ya], { ...bien, grado: '4' })).toBeNull()
+    expect(hijoRepetido([ya], { ...bien, unidad_educativa: 'U.E. Santa Rosa' })).toBeNull()
+    expect(hijoRepetido(null, bien)).toBeNull()
   })
 })
