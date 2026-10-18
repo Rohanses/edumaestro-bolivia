@@ -85,9 +85,16 @@ export const tocaRepaso = (pr, hoy) =>
  * y qué pasó: sube, dia1 (⭐ logrado el primer día), super, repaso, baja o falta.
  */
 export function avanzar(pr, paso, hoy) {
-  const repaso = pr.nivel === 'OK'
   const nuevo = { ...pr, dias: [...(pr.dias ?? [])] }
-  if (repaso) {
+  // Volver a jugar algo ya superado antes de la fecha del repaso es práctica:
+  // no puede bajarlo a ⭐ ni dar por hecho el repaso de la semana siguiente.
+  if (pr.nivel === 'OK' && !tocaRepaso(pr, hoy))
+    return {
+      pr: nuevo,
+      tipo: 'practica',
+      msg: '✅ Ya lo tenía superado: esto fue práctica y no cambia su nivel.',
+    }
+  if (pr.nivel === 'OK') {
     if (paso)
       return {
         pr: { ...nuevo, repasoEn: null },
@@ -127,13 +134,16 @@ const conHistorial = (pr, h) => ({
   historial: [...(pr.historial ?? []), h].slice(-HISTORIAL_MAX),
 })
 
+/** Cómo queda anotado en el historial: el repaso (R) sólo cuando de verdad tocaba. */
+const jugadoEn = (pr, hoy) => (pr.nivel !== 'OK' ? pr.nivel : tocaRepaso(pr, hoy) ? 'R' : 'OK')
+
 /** Cierra una ronda del juego: aplica la escalera y anota el día en el historial. */
 export function cerrarRonda(pr, res, hoy) {
   const total = res.length
   const solo = res.filter((r) => r === 'solo').length
   const ayuda = res.filter((r) => r === 'ayuda').length
   const no = res.filter((r) => r === 'no').length
-  const nivelJugado = pr.nivel === 'OK' ? 'R' : pr.nivel
+  const nivelJugado = jugadoEn(pr, hoy)
   const r = avanzar(pr, solo >= umbral(total), hoy)
   let { msg } = r
   let bajar = false
@@ -157,7 +167,7 @@ export function cerrarRonda(pr, res, hoy) {
  * nivel es lo que en el juego son 5 de 6 resueltas solo.
  */
 export function cerrarCasa(pr, resultado, hoy) {
-  const nivelJugado = pr.nivel === 'OK' ? 'R' : pr.nivel
+  const nivelJugado = jugadoEn(pr, hoy)
   const r = avanzar(pr, resultado === 'si', hoy)
   const msg =
     r.tipo !== 'falta'

@@ -33,6 +33,37 @@ describe('el formato elegido sobrevive al historial', () => {
     expect(formatoGuardadoAlDocumento(guardado).formato).toBe('perfiles')
   })
 
+  it('CEA: recuerda las cabeceras de la planificación por módulos al bajar del historial', () => {
+    const d = {
+      nivel: 'CEA',
+      formato: 'modular',
+      temaGenerador: 'Seguridad alimentaria',
+      objetivoPOA: 'Fortalecer la producción',
+      actividadesPSP: 'Feria productiva',
+      productoModulo: 'Recetario',
+      tiempoModulo: 'FEBRERO',
+      semestreTexto: 'PRIMER SEMESTRE',
+      moduloTexto: 'MÓDULO I',
+      objetivoHolisticoAnual: '',
+    }
+    const vuelta = formatoGuardadoAlDocumento(formatoParaGuardar(d))
+    expect(vuelta).toMatchObject({
+      formato: 'modular',
+      temaGenerador: 'Seguridad alimentaria',
+      objetivoPOA: 'Fortalecer la producción',
+      actividadesPSP: 'Feria productiva',
+      productoModulo: 'Recetario',
+      tiempoModulo: 'FEBRERO',
+      semestreTexto: 'PRIMER SEMESTRE',
+      moduloTexto: 'MÓDULO I',
+    })
+    expect(vuelta).not.toHaveProperty('objetivoHolisticoAnual')
+  })
+
+  it('en Regular no guarda las cabeceras de CEA aunque vengan derivadas', () => {
+    expect(formatoParaGuardar({ nivel: 'Primaria', productoModulo: 'x', tiempoModulo: 'MAYO' })).toBeNull()
+  })
+
   it('una fila vieja, sin formato guardado, no aporta nada', () => {
     expect(formatoGuardadoAlDocumento(null)).toEqual({})
     expect(formatoGuardadoAlDocumento(undefined)).toEqual({})

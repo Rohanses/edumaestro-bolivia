@@ -3,12 +3,13 @@
  * `familia_juego_progreso` (migración 2026-10-18-familia-juego-progreso.sql),
  * una fila por hijo y aprendizaje.
  *
- * El frontend sale ANTES que la migración (orden de despliegue de la guía).
- * Mientras la tabla no exista, el avance se guarda en este celular y se sube
- * a la base en cuanto la tabla aparezca: el niño no pierde lo que jugó.
+ * Cada ronda se guarda primero en este celular y después en la base. Si la
+ * tabla no existe o no hay señal, queda en el celular y se sube la próxima vez
+ * que se abran los juegos: el niño no pierde lo que jugó.
  */
 import { supabase, authReady } from '../supabase.js'
 import { fechaLocal } from './escalera.js'
+import { traducirError } from '../traducirError.js'
 
 const SIN_TABLA = /PGRST205|42P01|does not exist|Could not find/i
 const llave = (hijoId) => `familia-juegos:${hijoId}`
@@ -54,23 +55,37 @@ export async function cargarProgreso(hijoId) {
   }
   enBase = true
   const prog = Object.fromEntries((data ?? []).map((f) => [f.aprendizaje, deFila(f)]))
-  // Lo que se jugó en este celular antes de que existiera la tabla se sube una vez.
+  // Lo que quedó en este celular (antes de la tabla, o sin señal) se sube ahora.
+  // Cada uno sale de la copia local sólo cuando la base lo confirma: si la
+  // subida falla, sigue esperando aquí en vez de perderse.
   const pendientes = Object.entries(local).filter(
     ([id, pr]) => !prog[id] || (pr.actualizado ?? '') > (prog[id].actualizado ?? ''),
   )
+  // Las copias que la base ya tiene iguales o más nuevas sobran.
+  if (pendientes.length < Object.keys(local).length)
+    escribirLocal(hijoId, Object.fromEntries(pendientes))
   for (const [id, pr] of pendientes) {
     prog[id] = pr
-    await guardarProgreso(hijoId, id, pr).catch(() => {})
+    await subir(hijoId, id, pr, pr.actualizado).catch(() => {})
   }
-  if (pendientes.length) escribirLocal(hijoId, {})
   return prog
 }
 
-/** Guarda un aprendizaje. Si la tabla todavía no existe, queda en el celular. */
+/**
+ * Guarda un aprendizaje. Primero en el celular y después en la base: si no hay
+ * señal o la tabla aún no existe, la ronda no se pierde y se sube al volver.
+ */
 export async function guardarProgreso(hijoId, aprendizaje, pr) {
   const actualizado = new Date().toISOString()
-  if (enBase) {
-    const { error } = await supabase.from('familia_juego_progreso').upsert(
+  escribirLocal(hijoId, { ...leerLocal(hijoId), [aprendizaje]: { ...pr, actualizado } })
+  if (!enBase) return
+  await subir(hijoId, aprendizaje, pr, actualizado)
+}
+
+async function subir(hijoId, aprendizaje, pr, actualizado) {
+  let error
+  try {
+    ;({ error } = await supabase.from('familia_juego_progreso').upsert(
       {
         hijo_id: hijoId,
         aprendizaje,
@@ -81,13 +96,27 @@ export async function guardarProgreso(hijoId, aprendizaje, pr) {
         actualizado,
       },
       { onConflict: 'hijo_id,aprendizaje' },
-    )
-    if (!error) return
-    if (!SIN_TABLA.test(`${error.code ?? ''} ${error.message ?? ''}`))
-      throw new Error(error.message)
-    enBase = false
+    ))
+  } catch (err) {
+    error = err
   }
-  escribirLocal(hijoId, { ...leerLocal(hijoId), [aprendizaje]: { ...pr, actualizado } })
+  if (!error) {
+    // Ya está en la base: fuera de la copia local, salvo que entretanto se haya
+    // jugado otra vez (esa versión más nueva todavía tiene que subir).
+    const local = leerLocal(hijoId)
+    if (local[aprendizaje] && (local[aprendizaje].actualizado ?? '') <= actualizado) {
+      delete local[aprendizaje]
+      escribirLocal(hijoId, local)
+    }
+    return
+  }
+  if (SIN_TABLA.test(`${error.code ?? ''} ${error.message ?? ''}`)) {
+    enBase = false
+    return
+  }
+  throw new Error(
+    `${traducirError(error)} El avance quedó guardado en este celular y se subirá la próxima vez.`,
+  )
 }
 
 // ── Minutos del día: sólo en el celular, para la barra de «10 minutos» ──────

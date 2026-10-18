@@ -1725,9 +1725,11 @@ function tablaActividades(items, { conPuntos = true } = {}) {
             celda({
               children: [
                 parrafo(it.dimension, { bold: true }),
-                // Decidir no lleva criterio en el PDC de Regular (Art. 29 II):
-                // sus actividades se registran en la autoevaluación.
-                ...(it.enAutoevaluacion ? [parrafo('(autoevaluación)', { size: 14 })] : []),
+                // En CEA el Decidir se conserva, pero sus puntos siguen yendo a
+                // la autoevaluación. En Regular ya se rotula «Autoevaluación».
+                ...(it.enAutoevaluacion && it.dimension === 'Decidir'
+                  ? [parrafo('(autoevaluación)', { size: 14 })]
+                  : []),
               ],
               width: anchos[1],
             }),
@@ -1856,8 +1858,8 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
               'valoración es cualitativa y permanente (RM N° 0190/2024): se observa el proceso, sin ' +
               'puntaje. Selecciona, adapta o amplía las que apliques con tu grupo.'
           : 'Batería de 10 a 15 actividades por tema, elegidas según el área y el año de escolaridad. ' +
-              'El puntaje sigue la RM 0001/2026 —Ser 10 · Saber 45 · Hacer 40— y los ítems de Decidir se ' +
-              'registran en la autoevaluación (5 pts): cada tema suma 100. Selecciona, adapta o amplía ' +
+              'El puntaje sigue la RM 0001/2026 —Ser 10 · Saber 45 · Hacer 40— y los ítems de ' +
+              'autoevaluación suman 5 pts: cada tema suma 100. Selecciona, adapta o amplía ' +
               'las actividades que apliques con tu grupo.',
         { italics: true, size: 16 },
       ),

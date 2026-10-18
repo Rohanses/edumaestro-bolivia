@@ -158,8 +158,9 @@ const DATOS_INICIALES = {
   // Los que pide la planificación SEMESTRAL POR MÓDULOS de la Guía Metodológica
   // y que no existen en el PDC de Regular. Los escribe el facilitador: salen del
   // diagnóstico de su centro, no del catálogo.
-  psp: '',
   objetivo_holistico_anual: '',
+  // La columna «Actividades articuladas al POA». La clave conserva el nombre
+  // viejo para no perder lo escrito en borradores ya guardados.
   actividades_psp: '',
   tema_generador: '',
   producto_modulo: '',
@@ -758,7 +759,6 @@ export default function NuevoPDC() {
       fortalecimiento: pdc.fortalecimiento ?? [],
       // El objetivo del POA sólo lo lleva la planificación modular de CEA.
       objetivoPOA: datos.objetivo_poa || '',
-      psp: datos.psp || '',
       objetivoHolisticoAnual: datos.objetivo_holistico_anual || '',
       actividadesPSP: datos.actividades_psp || '',
       temaGenerador: datos.tema_generador || '',
@@ -1757,12 +1757,25 @@ export default function NuevoPDC() {
                     placeholder="MÓDULO I"
                   />
                 </div>
-                <Input
-                  label="PSP del centro"
-                  value={datos.psp}
-                  onChange={setDato('psp')}
-                  helper="Proyecto Sociocomunitario Productivo: sale del diagnóstico de tu CEA."
-                />
+                {/* Antes se pedía aquí el «PSP del centro», que no se imprimía y que
+                    en 2026 ya no se maneja (RM 0001/2026 Art. 5). Lo que sí lleva
+                    la planificación modular es esta columna, que salía en blanco. */}
+                <div>
+                  <p className="mb-1 text-sm font-medium text-slate-700">
+                    Actividades articuladas al POA
+                  </p>
+                  <textarea
+                    rows={3}
+                    value={datos.actividades_psp}
+                    onChange={setDato('actividades_psp')}
+                    placeholder={'Feria productiva del centro\nVisita a la asociación de productores'}
+                    className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
+                  />
+                  <p className="mt-1 text-xs text-slate-500">
+                    Una por línea: las actividades del POA de tu centro con las que se articula
+                    este módulo.
+                  </p>
+                </div>
                 <Input
                   label="Tema generador"
                   value={datos.tema_generador}
