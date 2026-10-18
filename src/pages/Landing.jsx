@@ -146,8 +146,14 @@ export default function Landing() {
               </p>
               <p className="mt-2 text-lg font-bold text-slate-900">Soy mamá o papá</p>
               <p className="mt-1 flex-1 text-sm text-slate-600">
-                Actividades de 10 a 15 minutos para ayudar a tu hijo en casa con lo que aprende en la
-                escuela. Gratis.
+                Actividades de 10 a 15 minutos para ayudar a tu hijo en casa con los aprendizajes
+                fundamentales de su curso. Gratis.
+              </p>
+              {/* El respaldo oficial es lo que le da confianza a una familia: no son
+                  tareas inventadas, son los aprendizajes que el Ministerio prioriza. */}
+              <p className="mt-2 rounded-lg bg-success/10 px-2.5 py-1.5 text-xs font-medium text-success">
+                Basado en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026
+                del Ministerio de Educación
               </p>
               <Link
                 to="/familia/entrar"
