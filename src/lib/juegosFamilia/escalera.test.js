@@ -61,6 +61,23 @@ describe('escalera 🌱 → 🌿 → ⭐ → ✅', () => {
     expect(mal.pr.dias).toEqual([])
   })
 
+  it('jugar otra vez algo superado antes del repaso es práctica: no lo baja ni gasta el repaso', () => {
+    const sup = pr('OK', { repasoEn: '2026-10-26', dias: [D1, D2] })
+    const mal = cerrarRonda(sup, ronda(2, 2, 2), '2026-10-20')
+    expect(mal.tipo).toBe('practica')
+    expect(mal.pr.nivel).toBe('OK')
+    expect(mal.pr.repasoEn).toBe('2026-10-26')
+    expect(mal.pr.dias).toEqual([D1, D2])
+    expect(mal.bajar).toBe(false)
+    expect(mal.pr.historial.at(-1).nivel).toBe('OK')
+    const bien = cerrarRonda(sup, ronda(6), '2026-10-20')
+    expect(bien.pr.repasoEn).toBe('2026-10-26')
+    // Lo mismo si el papá cuenta «Le costó» en casa.
+    expect(cerrarCasa(sup, 'costo', '2026-10-20').pr.nivel).toBe('OK')
+    // Ya hecho el repaso, seguir jugando nunca lo baja.
+    expect(cerrarRonda(pr('OK', { repasoEn: null }), ronda(0, 0, 6), '2026-11-30').pr.nivel).toBe('OK')
+  })
+
   it('si casi nada le salió solo, se ofrece bajar un escalón (nunca en 🌱)', () => {
     expect(cerrarRonda(pr('P'), ronda(2, 2, 2), D1).bajar).toBe(true)
     expect(cerrarRonda(pr('P'), ronda(3, 3), D1).bajar).toBe(false)
