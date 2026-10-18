@@ -1,3 +1,4 @@
+import { claveAreaPrimaria } from './areasPrimaria.js'
 import { CLAVES_CON_BANCO } from './bancoFortalecimientoIndice.js'
 import { contenidosAFortalecer } from './rutaRefuerzo.js'
 
@@ -56,18 +57,6 @@ export const MATERIAS_BANCO = {
   ver: 'Valores, Espiritualidades y Religiones',
 }
 
-// Cómo se reconoce cada área de Primaria por su nombre en el PDC.
-const AREAS_PRIMARIA = [
-  ['mat', /matematic/],
-  ['cyl', /comunicacion|lenguaje/],
-  ['cn', /ciencias naturales/],
-  ['cs', /ciencias sociales/],
-  ['apv', /artes plastic/],
-  ['mus', /musical/],
-  ['ef', /educacion fisica/],
-  ['tec', /tecnica/],
-  ['ver', /valores/],
-]
 
 /**
  * Cuántos objetivos por materia en un PDC. La Estrategia verifica al cierre del
@@ -100,9 +89,7 @@ export function claveDeMateria({ nivel, area }) {
   const n = sinTildes(nivel)
   if (n.includes('inicial')) return 'ini'
   if (!n.includes('primaria')) return null
-  const a = sinTildes(area)
-  if (/originaria|extranjera/.test(a)) return null
-  const clave = AREAS_PRIMARIA.find(([, re]) => re.test(a))?.[0] ?? null
+  const clave = claveAreaPrimaria(area)
   // Un área sin su banco escrito todavía se muestra como «pronto».
   return clave && CLAVES_CON_BANCO.includes(clave) ? clave : null
 }
