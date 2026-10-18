@@ -1,0 +1,150 @@
+import { describe, it, expect } from 'vitest'
+import {
+  avanzar,
+  cerrarCasa,
+  cerrarRonda,
+  clasificar,
+  informe,
+  listaTablas,
+  modoDe,
+  progresoVacio,
+  resumenSemana,
+  siguienteDe,
+  sumarDias,
+  tocaRepaso,
+  umbral,
+} from './escalera.js'
+
+const D1 = '2026-10-18'
+const D2 = '2026-10-19'
+const pr = (nivel, extra = {}) => ({ ...progresoVacio(), nivel, ...extra })
+const ronda = (solo, ayuda = 0, no = 0) => [
+  ...Array(solo).fill('solo'),
+  ...Array(ayuda).fill('ayuda'),
+  ...Array(no).fill('no'),
+]
+
+describe('escalera 🌱 → 🌿 → ⭐ → ✅', () => {
+  it('sube con 5 de 6 resueltas SOLO; con ayuda no alcanza para subir', () => {
+    expect(umbral(6)).toBe(5)
+    expect(umbral(3)).toBe(3)
+    expect(cerrarRonda(pr('N'), ronda(5, 1), D1).pr.nivel).toBe('P')
+    const r = cerrarRonda(pr('N'), ronda(4, 2), D1)
+    expect(r.tipo).toBe('falta')
+    expect(r.pr.nivel).toBe('N')
+    expect(r.msg).toContain('le faltan 1')
+  })
+
+  it('en ⭐ hacen falta dos días DISTINTOS para quedar «Superado en casa»', () => {
+    const d1 = avanzar(pr('L'), true, D1)
+    expect(d1.tipo).toBe('dia1')
+    const mismoDia = avanzar(d1.pr, true, D1)
+    expect(mismoDia.tipo).toBe('dia1')
+    expect(mismoDia.pr.dias).toEqual([D1])
+    const d2 = avanzar(mismoDia.pr, true, D2)
+    expect(d2.tipo).toBe('super')
+    expect(d2.pr.nivel).toBe('OK')
+    expect(d2.pr.repasoEn).toBe('2026-10-26')
+  })
+
+  it('a la semana toca repaso; si no le sale, vuelve a ⭐ sin perder lo demás', () => {
+    const sup = pr('OK', { repasoEn: '2026-10-26' })
+    expect(tocaRepaso(sup, '2026-10-25')).toBe(false)
+    expect(tocaRepaso(sup, '2026-10-26')).toBe(true)
+    const bien = cerrarRonda(sup, ronda(6), '2026-10-26')
+    expect(bien.tipo).toBe('repaso')
+    expect(bien.pr.nivel).toBe('OK')
+    expect(bien.pr.repasoEn).toBe(null)
+    const mal = cerrarRonda(sup, ronda(2, 2, 2), '2026-10-26')
+    expect(mal.tipo).toBe('baja')
+    expect(mal.pr.nivel).toBe('L')
+    expect(mal.pr.dias).toEqual([])
+  })
+
+  it('si casi nada le salió solo, se ofrece bajar un escalón (nunca en 🌱)', () => {
+    expect(cerrarRonda(pr('P'), ronda(2, 2, 2), D1).bajar).toBe(true)
+    expect(cerrarRonda(pr('P'), ronda(3, 3), D1).bajar).toBe(false)
+    expect(cerrarRonda(pr('N'), ronda(0, 0, 6), D1).bajar).toBe(false)
+  })
+
+  it('el historial guarda cada ronda y se corta en 30', () => {
+    let p = pr('N')
+    for (let i = 0; i < 35; i++) p = cerrarRonda(p, ronda(1, 0, 5), D1).pr
+    expect(p.historial).toHaveLength(30)
+    expect(p.historial[29]).toMatchObject({ fecha: D1, nivel: 'N', solo: 1, ayuda: 0, no: 5 })
+  })
+
+  it('no modifica el progreso que recibe', () => {
+    const p = pr('L', { dias: [D1] })
+    avanzar(p, true, D2)
+    expect(p).toEqual(pr('L', { dias: [D1] }))
+  })
+})
+
+describe('paradas «en casa»', () => {
+  it('expresión oral, producción de textos y fluidez se hacen en casa, no en pantalla (Art. 52)', () => {
+    expect(modoDe('cyl-3-eo-f0')).toBe('casa')
+    expect(modoDe('cyl-3-pt-f0')).toBe('casa')
+    expect(modoDe('cyl-3-fl-f0')).toBe('casa')
+    expect(modoDe('mat-3-n-f0')).toBe('juego')
+  })
+
+  it('«Lo hicimos» en su nivel sube como 5 de 6 en el juego; «Le costó» no', () => {
+    expect(cerrarCasa(pr('N'), 'si', D1).pr.nivel).toBe('P')
+    const costo = cerrarCasa(pr('N'), 'costo', D1)
+    expect(costo.tipo).toBe('falta')
+    expect(costo.pr.historial[0]).toMatchObject({ casa: true, resultado: 'costo' })
+  })
+})
+
+describe('informe para el papá', () => {
+  it('reconoce el tipo de error con el número que eligió', () => {
+    const mul = { op: 'mul', a: 3, b: 4, p: 12 }
+    expect(clasificar(mul, 7)).toBe('suma')
+    expect(clasificar(mul, 16)).toBe('vecina')
+    expect(clasificar(mul, 13)).toBe('tabla')
+    const div = { op: 'div', a: 3, b: 4, p: 12 }
+    expect(clasificar(div, 9)).toBe('resta')
+    expect(clasificar(div, 5)).toBe('reparto')
+    expect(clasificar({ tipo: 'lectura' }, 'x')).toBe(null)
+  })
+
+  it('pone su propio ejemplo y la tabla difícil sólo con dos errores o más', () => {
+    const uno = [{ tipo: 'suma', x: 7, pregunta: '3 × 4 = ?', op: 'mul', a: 3, b: 4 }]
+    const inf1 = informe('mat-3-n-f0', uno, { solo: 5, ayuda: 0, no: 1 })
+    expect(inf1.que[0]).toContain('en 3 × 4 respondió 7')
+    expect(inf1.tablas).toEqual([])
+    expect(inf1.consejos).toHaveLength(1)
+    const dos = [...uno, { tipo: 'reparto', x: 5, pregunta: '42 ÷ 6 = ?', op: 'div', a: 6, b: 7 }]
+    expect(informe('mat-3-n-f0', dos, { solo: 4, ayuda: 0, no: 2 }).tablas).toEqual([4, 6])
+    expect(listaTablas([4, 6, 9])).toBe('del 4, del 6 y del 9')
+  })
+})
+
+describe('camino y semana', () => {
+  const lista = [{ id: 'mat-3-n-f0' }, { id: 'mat-3-n-f1' }, { id: 'mat-3-g-f0' }]
+  it('«Siguiente» es el primero no superado, en el orden del Anexo 1', () => {
+    expect(siguienteDe(lista, { 'mat-3-n-f0': pr('OK') }).id).toBe('mat-3-n-f1')
+    expect(siguienteDe(lista, {}).id).toBe('mat-3-n-f0')
+    expect(siguienteDe(lista, Object.fromEntries(lista.map((a) => [a.id, pr('OK')])))).toBe(null)
+  })
+
+  it('las fechas cruzan de mes sin problema', () => {
+    expect(sumarDias('2026-10-28', 7)).toBe('2026-11-04')
+    expect(sumarDias('2026-01-03', -6)).toBe('2025-12-28')
+  })
+
+  it('el resumen cuenta sólo los últimos 7 días', () => {
+    const prog = {
+      'mat-3-n-f0': pr('P', {
+        historial: [
+          { fecha: '2026-10-01', tipo: 'sube', solo: 6, ayuda: 0 },
+          { fecha: D1, tipo: 'sube', solo: 5, ayuda: 1 },
+          { fecha: D2, tipo: 'falta', solo: 3, ayuda: 2 },
+        ],
+      }),
+    }
+    const s = resumenSemana(lista, prog, D2)
+    expect(s).toMatchObject({ dias: 2, subio: 1, solo: 8, ayuda: 3 })
+  })
+})

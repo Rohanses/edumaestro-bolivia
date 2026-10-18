@@ -1,0 +1,1366 @@
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { APRENDIZAJES } from '../../lib/familiaAprendizajesIndice.js'
+import {
+  actividadDeAprendizaje,
+  cargarActividadesAprendizaje,
+  cursoDelHijo,
+} from '../../lib/familiaHijos.js'
+import { armarRonda, frac, nombreJuego, pick } from '../../lib/juegosFamilia/generadores.js'
+import {
+  ESCALON,
+  MATERIAS,
+  ORDEN,
+  cambiarNivel,
+  cerrarCasa,
+  cerrarRonda,
+  clasificar,
+  fechaCorta,
+  fechaLocal,
+  icono,
+  informe,
+  insigniaDe,
+  listaTablas,
+  modoDe,
+  porqueError,
+  progresoVacio,
+  resumenSemana,
+  siguienteDe,
+  superados,
+  tocaRepaso,
+  umbral,
+} from '../../lib/juegosFamilia/escalera.js'
+import {
+  cargarProgreso,
+  guardarProgreso,
+  minutosHoy,
+  sumarSegundos,
+} from '../../lib/juegosFamilia/progreso.js'
+import { traducirError } from '../../lib/traducirError.js'
+import './juegosFamilia.css'
+
+/**
+ * Los juegos del Espacio familia: el hijo elige Matemática o Lenguaje, sube
+ * por el camino de sus 6 aprendizajes fundamentales (Anexo 1 de la Estrategia
+ * Nacional) y en cada uno por la escalera 🌱 → 🌿 → ⭐ → ✅ (lib/juegosFamilia/
+ * escalera.js). Juega en el celular del papá, sin cuenta propia, unos minutos
+ * al día; al terminar, el papá lee un informe y hacen la actividad en casa.
+ *
+ * Sin IA: los ejercicios salen de reglas fijas y las lecturas están escritas
+ * a mano (lib/juegosFamilia/generadores.js).
+ *
+ * `Marco` es la pantalla verde del Espacio familia y `verActividad` dibuja la
+ * actividad en casa de siempre; vienen de la página para no duplicarlas.
+ */
+export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
+  const [prog, setProg] = useState(null)
+  const [error, setError] = useState('')
+  const [pantalla, setPantalla] = useState({ tipo: 'materias' })
+  const [fiesta, setFiesta] = useState(null)
+  const [, setActividadesListas] = useState(false)
+  const hoy = fechaLocal()
+
+  const aprendizajes = useMemo(
+    () =>
+      APRENDIZAJES.filter(
+        (a) => a.nivel === 'Primaria' && a.grado === Number(hijo.grado) && MATERIAS[a.area],
+      ).map((a) => ({
+        ...a,
+        texto: a.texto.replace(/\.$/, ''),
+        modo: modoDe(a.id),
+      })),
+    [hijo.grado],
+  )
+
+  useEffect(() => {
+    let vivo = true
+    cargarProgreso(hijo.id)
+      .then((p) => vivo && setProg(p))
+      .catch((err) => {
+        if (!vivo) return
+        setError(traducirError(err))
+        setProg({})
+      })
+    // Los títulos de las actividades en casa vienen en el archivo del curso.
+    if (aprendizajes[0])
+      cargarActividadesAprendizaje(aprendizajes[0].id).then(
+        () => vivo && setActividadesListas(true),
+      )
+    return () => {
+      vivo = false
+    }
+  }, [hijo.id, aprendizajes])
+
+  const prDe = useCallback((id) => prog?.[id] ?? progresoVacio(), [prog])
+
+  const guardar = useCallback(
+    (id, pr) => {
+      setProg((p) => ({ ...p, [id]: pr }))
+      guardarProgreso(hijo.id, id, pr).catch((err) => setError(traducirError(err)))
+    },
+    [hijo.id],
+  )
+
+  const celebrar = (tipo, a, pr, msg) => {
+    if (!msg || tipo === 'falta') return
+    setFiesta({ tipo, a, pr, msg })
+  }
+
+  if (!prog) {
+    return (
+      <Marco titulo={`Juegos de ${hijo.apodo}`} subtitulo={cursoDelHijo(hijo)}>
+        <p className="py-10 text-center text-slate-500">Cargando…</p>
+      </Marco>
+    )
+  }
+
+  const delArea = (area) => aprendizajes.filter((a) => a.area === area)
+  const capa = fiesta ? <Fiesta {...fiesta} onCerrar={() => setFiesta(null)} /> : null
+  const aviso = error ? (
+    <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p>
+  ) : null
+
+  if (pantalla.tipo === 'actividad') {
+    const { id, alRegistrar } = pantalla
+    const nivel = prDe(id).nivel === 'OK' ? 'L' : prDe(id).nivel
+    return (
+      <div className="juegos-familia">
+        {verActividad({
+          id,
+          nivel,
+          onVolver: () =>
+            setPantalla({
+              tipo: 'camino',
+              area: aprendizajes.find((a) => a.id === id)?.area ?? 'mat',
+            }),
+          onRegistrado: alRegistrar,
+        })}
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'juego') {
+    const a = aprendizajes.find((x) => x.id === pantalla.id)
+    const pr = prDe(a.id)
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10">
+          <Juego
+            key={pantalla.vez}
+            a={a}
+            pr={pr}
+            reto={pantalla.reto}
+            hijo={hijo}
+            onSalir={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onTerminar={(fin) => {
+              if (fin.reto) return setPantalla({ tipo: 'reto', id: a.id, bien: fin.bien })
+              const cierre = cerrarRonda(pr, fin.res, hoy)
+              guardar(a.id, cierre.pr)
+              setPantalla({
+                tipo: 'resultado',
+                id: a.id,
+                fin,
+                cierre,
+                nivelJugado: pr.nivel === 'OK' ? 'L' : pr.nivel,
+              })
+              celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
+            }}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  const jugar = (id, reto = false) => setPantalla({ tipo: 'juego', id, reto, vez: Date.now() })
+  const abrirCasa = (a) =>
+    setPantalla({
+      tipo: 'actividad',
+      id: a.id,
+      // En una parada «en casa», lo que el papá cuenta mueve la escalera.
+      alRegistrar:
+        a.modo === 'casa'
+          ? (r) => {
+              const cierre = cerrarCasa(prDe(a.id), r.resultado, hoy)
+              guardar(a.id, cierre.pr)
+              celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
+            }
+          : null,
+    })
+
+  if (pantalla.tipo === 'reto') {
+    const a = aprendizajes.find((x) => x.id === pantalla.id)
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <section className="resultado mx-auto max-w-md px-4 pb-10 pt-6">
+          <div className="estrellas">⚡</div>
+          <h2>{pantalla.bien} bien en 60 segundos</h2>
+          <p className="sub">El reto no cambia su nivel: es para divertirse con lo que ya sabe.</p>
+          <div className="botones">
+            <button type="button" className="jugar" onClick={() => jugar(a.id, true)}>
+              Otra carrera
+            </button>
+            <button
+              type="button"
+              className="sec"
+              onClick={() => setPantalla({ tipo: 'camino', area: a.area })}
+            >
+              Volver al camino
+            </button>
+          </div>
+        </section>
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'resultado') {
+    const a = aprendizajes.find((x) => x.id === pantalla.id)
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          {aviso}
+          <Resultado
+            a={a}
+            hijo={hijo}
+            {...pantalla}
+            pr={prDe(a.id)}
+            onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onOtra={() => jugar(a.id)}
+            onReto={() => jugar(a.id, true)}
+            onCasa={() => abrirCasa(a)}
+            onBajar={() => {
+              guardar(
+                a.id,
+                cambiarNivel(
+                  prDe(a.id),
+                  ORDEN[Math.max(0, ORDEN.indexOf(pantalla.nivelJugado) - 1)],
+                ),
+              )
+              setPantalla({ tipo: 'juego', id: a.id, vez: Date.now() })
+            }}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'camino') {
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10">
+          <Camino
+            area={pantalla.area}
+            lista={delArea(pantalla.area)}
+            prog={prog}
+            hoy={hoy}
+            hijo={hijo}
+            aviso={aviso}
+            onMaterias={() => setPantalla({ tipo: 'materias' })}
+            onJugar={(a) => jugar(a.id)}
+            onCasa={abrirCasa}
+            onNivel={(a, nivel) => guardar(a.id, cambiarNivel(prDe(a.id), nivel))}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  return (
+    <Marco titulo={`¿Qué trabajamos hoy con ${hijo.apodo}?`} subtitulo={cursoDelHijo(hijo)}>
+      <div className="juegos-familia flex flex-col gap-3">
+        <button
+          type="button"
+          onClick={onVolver}
+          className="self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-sm"
+        >
+          ← Volver
+        </button>
+        {aviso}
+        <Materias
+          aprendizajes={aprendizajes}
+          prog={prog}
+          hoy={hoy}
+          hijo={hijo}
+          onArea={(area) => setPantalla({ tipo: 'camino', area })}
+        />
+      </div>
+      {capa}
+    </Marco>
+  )
+}
+
+// ── Escalera 🌱 › 🌿 › ⭐ › ✅ ─────────────────────────────────────────────────
+function Escalera({ nivel, compacta }) {
+  const actual = ORDEN.indexOf(nivel)
+  return (
+    <div
+      className={`escalera ${compacta ? 'compacta' : ''}`}
+      aria-label={`Nivel: ${ESCALON[nivel]}`}
+    >
+      {ORDEN.map((k, i) => (
+        <Fragment key={k}>
+          <span className={i < actual ? 'hecho' : i === actual ? 'aqui' : ''} title={ESCALON[k]}>
+            {icono(k)}
+          </span>
+          {i < 3 ? <i aria-hidden="true">›</i> : null}
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
+function Barra({ n, t }) {
+  return (
+    <div className="avance">
+      <div className="barra">
+        <i style={{ width: `${(n / t) * 100}%` }} />
+      </div>
+      <span>
+        {n} de {t} superados
+      </span>
+    </div>
+  )
+}
+
+// ── Materias: Matemática y Lenguaje, con su avance; abajo, lo del papá ─────────
+function Materias({ aprendizajes, prog, hoy, hijo, onArea }) {
+  const min = minutosHoy(hijo.id)
+  const semana = resumenSemana(aprendizajes, prog, hoy)
+  const ganadas = aprendizajes.filter((a) => prog[a.id]?.nivel === 'OK')
+  return (
+    <>
+      <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
+        Primero juega en el celular, después hacen juntos la actividad en casa. Con 5 a 10 minutos
+        al día alcanza.
+      </p>
+      <div className="tiempo">
+        <span>Hoy</span>
+        <div className="barra">
+          <i style={{ width: `${Math.min(10, min) * 10}%` }} />
+        </div>
+        <span>
+          {min >= 10 ? '¡10 min! Ahora, la actividad en casa' : `${Math.floor(min)} de 10 min`}
+        </span>
+      </div>
+      <div className="materias">
+        {Object.entries(MATERIAS).map(([area, m]) => {
+          const lista = aprendizajes.filter((a) => a.area === area)
+          if (!lista.length) return null
+          const sig = siguienteDe(lista, prog)
+          return (
+            <button
+              key={area}
+              type="button"
+              className={`materia materia-${area}`}
+              onClick={() => onArea(area)}
+            >
+              <span className="m-icono" aria-hidden="true">
+                {m.icono}
+              </span>
+              <span className="m-cuerpo">
+                <strong>{m.nombre}</strong>
+                <Barra n={superados(lista, prog)} t={lista.length} />
+                <span className="m-sig">
+                  {sig ? `Siguiente: ${sig.texto}` : '¡Todo superado! 🎉'}
+                </span>
+              </span>
+              <span className="m-flecha" aria-hidden="true">
+                ›
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="papa-titulo">Para la mamá o el papá</div>
+      <div className="semana">
+        <div className="eti-s">
+          Esta semana · {fechaCorta(semana.desde)} a {fechaCorta(hoy)}
+        </div>
+        {semana.dias ? (
+          <>
+            <p>
+              <strong>{hijo.apodo}</strong> practicó {semana.dias}{' '}
+              {semana.dias === 1 ? 'día' : 'días'}
+              {semana.subio
+                ? ` y subió ${semana.subio} ${semana.subio === 1 ? 'nivel' : 'niveles'}`
+                : ''}
+              .
+              {semana.superados.length
+                ? ` Superó en casa: ${semana.superados.map((a) => `${insigniaDe(a.id)} ${a.texto}`).join('; ')}.`
+                : ''}
+            </p>
+            {semana.solo + semana.ayuda ? (
+              <p className="mini">
+                En los juegos resolvió {semana.solo} solo y {semana.ayuda} con ayuda.
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <p>Todavía no jugaron esta semana. Con 5 minutos al día alcanza.</p>
+        )}
+      </div>
+      <div className="insignias">
+        <div className="eti-s">
+          Insignias de {hijo.apodo} · {ganadas.length} de {aprendizajes.length}
+        </div>
+        <div className="ins-grid">
+          {aprendizajes.map((a) => {
+            const ok = prog[a.id]?.nivel === 'OK'
+            return (
+              <span key={a.id} className={`ins ${ok ? 'ganada' : ''}`} title={a.texto}>
+                {ok ? insigniaDe(a.id) : '·'}
+              </span>
+            )
+          })}
+        </div>
+      </div>
+      <p className="pb-4 text-center text-xs text-slate-500">
+        «Superado en casa» no es la nota de la escuela: esa la pone su maestro. Los juegos y las
+        actividades son propuestas de pdcfaster, no del Ministerio.
+      </p>
+    </>
+  )
+}
+
+// ── Camino: las 6 paradas suben hasta la cumbre ────────────────────────────────
+function Camino({ area, lista, prog, hoy, hijo, aviso, onMaterias, onJugar, onCasa, onNivel }) {
+  const m = MATERIAS[area]
+  const sig = siguienteDe(lista, prog)
+  const hechos = superados(lista, prog)
+  const refSig = useRef(null)
+  useEffect(() => {
+    refSig.current?.scrollIntoView?.({ block: 'center' })
+  }, [])
+  return (
+    <>
+      <div className="barra-camino">
+        <button type="button" className="salir" onClick={onMaterias}>
+          ‹ Materias
+        </button>
+        <div className="bc-tit">
+          {m.icono} {m.largo} · {hijo.grado}.°
+        </div>
+      </div>
+      {aviso}
+      <div className="camino-cab">
+        <Barra n={hechos} t={lista.length} />
+        <p>
+          Los {lista.length} aprendizajes fundamentales de {hijo.grado}.° (Anexo 1 de la Estrategia
+          Nacional). El camino sube desde abajo; pueden elegir cualquiera, el «Siguiente» es solo
+          una recomendación.
+        </p>
+      </div>
+      <div className="cumbre">
+        🏔️ <span>{hechos === lista.length ? '¡Llegaron a la cumbre!' : 'La cumbre'}</span>
+      </div>
+      <ol className="camino" reversed>
+        {lista
+          .map((a, i) => {
+            const pr = prog[a.id] ?? progresoVacio()
+            const sup = pr.nivel === 'OK'
+            const repaso = tocaRepaso(pr, hoy)
+            const aqui = sig?.id === a.id
+            const nivel = sup ? 'L' : pr.nivel
+            const casa = actividadDeAprendizaje(a.id, nivel)
+            const ultimo = pr.historial?.[pr.historial.length - 1]
+            return (
+              <li
+                key={a.id}
+                ref={aqui ? refSig : null}
+                className={`parada ${sup ? 'superado' : ''} ${aqui ? 'aqui' : ''} ${i % 2 ? 'der' : 'izq'}`}
+              >
+                <div className="nodo" aria-hidden="true">
+                  {sup ? insigniaDe(a.id) : icono(pr.nivel)}
+                </div>
+                <div className="p-tarjeta">
+                  {aqui ? <div className="estas">👣 Siguiente</div> : null}
+                  <div className="dom">
+                    {i + 1}. {a.dominio}
+                    {a.modo === 'casa' ? ' · 🏠 en casa' : ''}
+                  </div>
+                  <h3>{a.texto}</h3>
+                  <Escalera nivel={pr.nivel} />
+                  {sup ? (
+                    <div className="ok-txt">✅ Superado en casa · insignia {insigniaDe(a.id)}</div>
+                  ) : null}
+                  {repaso ? (
+                    <div className="aviso">🔁 Ya pasó una semana: toca un repaso cortito.</div>
+                  ) : null}
+                  {ultimo ? (
+                    <div className="tipo">
+                      Última vez ({fechaCorta(ultimo.fecha)}):{' '}
+                      {ultimo.casa
+                        ? `en casa, «${{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[ultimo.resultado] ?? ''}»`
+                        : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
+                    </div>
+                  ) : null}
+                  {!sup ? (
+                    <div className="tipo">
+                      {a.modo === 'juego' ? (
+                        <>
+                          Juego: <strong>{nombreJuego(a.id, nivel)}</strong>
+                          {casa ? ' · ' : ''}
+                        </>
+                      ) : null}
+                      {casa ? `En casa: «${casa.titulo}»` : ''}
+                    </div>
+                  ) : null}
+                  {a.modo === 'juego' ? (
+                    <button
+                      type="button"
+                      className={`jugar ${sup && !repaso ? 'suave' : ''}`}
+                      onClick={() => onJugar(a)}
+                    >
+                      {repaso ? '🔁 Hacer el repaso' : sup ? 'Jugar otra vez' : '▶ Jugar'}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`jugar casa-btn ${sup && !repaso ? 'suave' : ''}`}
+                      onClick={() => onCasa(a)}
+                    >
+                      {repaso ? '🔁 Repasar en casa' : '🏠 Hacer en casa'}
+                    </button>
+                  )}
+                  {a.modo === 'casa' && !sup ? (
+                    <div className="tipo">
+                      Se trabaja hablando o escribiendo a mano. Al final de la actividad cuéntenos
+                      cómo le fue: eso lo hace subir.
+                    </div>
+                  ) : null}
+                  <details className="cambiar">
+                    <summary>¿Su maestro lo marcó distinto? Cambiar el nivel</summary>
+                    <div className="niveles">
+                      {ORDEN.slice(0, 3).map((k) => (
+                        <button
+                          key={k}
+                          type="button"
+                          aria-pressed={k === pr.nivel}
+                          onClick={() => onNivel(a, k)}
+                        >
+                          {ESCALON[k]}
+                        </button>
+                      ))}
+                    </div>
+                  </details>
+                </div>
+              </li>
+            )
+          })
+          .reverse()}
+      </ol>
+      <div className="salida">🚶 Empiezan aquí</div>
+    </>
+  )
+}
+
+// ── Festejo: cada avance se nota ───────────────────────────────────────────────
+const COLORES_CONFETI = ['#f2b53a', '#2f7d55', '#48a174', '#e0892b', '#7cc4f2']
+function Fiesta({ tipo, a, pr, msg, onCerrar }) {
+  const grande =
+    tipo === 'super'
+      ? insigniaDe(a.id)
+      : tipo === 'sube'
+        ? icono(pr.nivel)
+        : tipo === 'dia1'
+          ? '⭐'
+          : tipo === 'repaso'
+            ? '🔁'
+            : '💪'
+  const titulo =
+    tipo === 'super'
+      ? '¡Nueva insignia!'
+      : tipo === 'sube'
+        ? '¡Subiste de nivel!'
+        : tipo === 'dia1'
+          ? '¡Muy bien hoy!'
+          : tipo === 'repaso'
+            ? '¡No se te olvidó!'
+            : 'A reforzar un poquito'
+  const conConfeti = ['sube', 'super', 'repaso', 'dia1'].includes(tipo)
+  return (
+    <div className="fiesta" role="dialog" aria-modal="true" aria-label={titulo}>
+      {conConfeti ? (
+        <div className="confeti" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                left: `${(i * 37) % 100}%`,
+                animationDelay: `${(i % 7) * 0.12}s`,
+                background: COLORES_CONFETI[i % 5],
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
+      <div className={`f-caja ${tipo}`}>
+        <div className="f-emoji">{grande}</div>
+        <h2>{titulo}</h2>
+        {tipo === 'super' ? <p className="f-ins">{a.texto}</p> : null}
+        <Escalera nivel={pr.nivel} compacta />
+        <p>{msg}</p>
+        <button type="button" className="jugar" onClick={onCerrar}>
+          ¡Seguir!
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ── El juego ───────────────────────────────────────────────────────────────────
+const ETIQUETA_AYUDA = {
+  reparte: '🍬 Resolver con caramelos',
+  maple: '🥚 Resolver con el maple',
+  saltos: '🐸 Resolver con saltos',
+  tabla: '📋 Ver la tabla',
+}
+const CON_QUE = {
+  reparte: 'los caramelos',
+  maple: 'el maple',
+  saltos: 'los saltos',
+  tabla: 'la tabla',
+}
+const MARCA = { solo: 'ok', ayuda: 'ayu', no: 'mal' }
+const esFraccion = (o) => typeof o === 'string' && /^\d+\/\d+$/.test(o)
+
+function hablar(texto) {
+  try {
+    if (!('speechSynthesis' in window) || !texto) return
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(String(texto).replace(/<[^>]+>/g, ' '))
+    u.lang = 'es-ES'
+    u.rate = 0.9
+    window.speechSynthesis.speak(u)
+  } catch {
+    // Sin voz en este celular: el texto sigue en pantalla.
+  }
+}
+
+/** ¿Ya terminó de resolverlo con la herramienta? Recién ahí ve las respuestas. */
+function listo(e) {
+  if (e.ayudaTipo === 'reparte') return e.resto === 0 && e.platos.every((x) => x === e.platos[0])
+  if (e.ayudaTipo === 'maple') return e.filas === e.f
+  if (e.ayudaTipo === 'saltos') return e.modo === 'div' ? e.pos === e.p : e.n === e.b
+  return true
+}
+
+function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
+  const repaso = pr.nivel === 'OK'
+  const nivel = repaso ? 'L' : pr.nivel
+  const [j, setJ] = useState(() => {
+    const ronda = armarRonda(a.id, nivel, reto)
+    return {
+      ronda,
+      i: 0,
+      intentos: 0,
+      res: [],
+      errores: [],
+      fallos: [],
+      vioTexto: false,
+      carrera: ronda[0]?.tipo === 'carrera',
+      restante: 60,
+      pista: '',
+      marca: null,
+      fin: false,
+    }
+  })
+  const e = j.ronda[j.i]
+  const terminado = useRef(false)
+
+  const terminar = useCallback(
+    (estado) => {
+      if (terminado.current) return
+      terminado.current = true
+      if (reto)
+        return onTerminar({ reto: true, bien: estado.res.filter((r) => r === 'solo').length })
+      onTerminar({
+        res: estado.carrera ? estado.res : estado.ronda.map((_, k) => estado.res[k] ?? 'no'),
+        errores: estado.errores,
+        fallos: estado.fallos,
+      })
+    },
+    [reto, onTerminar],
+  )
+
+  // Minutos del día y reloj de la carrera.
+  useEffect(() => {
+    const t = setInterval(() => {
+      sumarSegundos(hijo.id, 1)
+      setJ((x) => (x.carrera && !x.fin ? { ...x, restante: x.restante - 1 } : x))
+    }, 1000)
+    return () => clearInterval(t)
+  }, [hijo.id])
+  useEffect(() => {
+    if (j.carrera && j.restante <= 0 && !j.fin) Promise.resolve().then(() => terminar(j))
+  }, [j, terminar])
+
+  // Tras responder, pasa a la siguiente sola: no se traba al niño.
+  useEffect(() => {
+    if (!j.marca) return
+    const espera = j.carrera ? (j.marca.ok ? 450 : 1600) : j.marca.ok ? 1000 : 2600
+    const t = setTimeout(() => {
+      setJ((x) => {
+        const sig = { ...x, i: x.i + 1, intentos: 0, pista: '', marca: null, vioTexto: false }
+        if (sig.i >= x.ronda.length) {
+          Promise.resolve().then(() => terminar(sig))
+          return { ...sig, i: x.i, fin: true }
+        }
+        return sig
+      })
+    }, espera)
+    return () => clearTimeout(t)
+  }, [j.marca, j.carrera, terminar])
+
+  const cambiar = (patch) =>
+    setJ((x) => ({ ...x, ronda: x.ronda.map((y, k) => (k === x.i ? { ...y, ...patch } : y)) }))
+
+  if (!e) return null
+  const conMesa = e.ayudaTipo && e.abierta
+  const ocultas = conMesa && !listo(e)
+  const largas = e.tipo === 'lectura' || e.tipo === 'oral' || e.largas
+  const tipoTxt = reto
+    ? 'Reto: carrera de 60 segundos'
+    : `${repaso ? 'Repaso · ' : ''}${nombreJuego(a.id, nivel)}`
+
+  const responder = (o) => {
+    if (j.marca || j.fin) return
+    if (String(e.correcta) === String(o)) {
+      const r =
+        j.intentos === 0 && !e.abierta && !(e.tipo === 'oral' && j.vioTexto) ? 'solo' : 'ayuda'
+      setJ((x) => ({
+        ...x,
+        res: Object.assign([...x.res], { [x.i]: r }),
+        marca: {
+          ok: true,
+          elegida: String(o),
+          texto:
+            r === 'solo'
+              ? pick(['¡Muy bien!', '¡Eso es!', '¡Bien hecho!', '¡Genial!'])
+              : '¡Bien! Lo resolviste con ayuda.',
+        },
+      }))
+      return
+    }
+    const x = Number(o)
+    const tipoErr = clasificar(e, x)
+    const porque = porqueError(e, x)
+    const primera = j.intentos === 0
+    const base = {
+      intentos: j.intentos + 1,
+      fallos: primera ? [...j.fallos, e] : j.fallos,
+      errores:
+        primera && tipoErr
+          ? [...j.errores, { tipo: tipoErr, x, pregunta: e.pregunta, op: e.op, a: e.a, b: e.b }]
+          : j.errores,
+    }
+    const descartadas = [...(e.descartadas ?? []), String(o)]
+    if (j.carrera || j.intentos >= 1) {
+      // En la carrera o al segundo error se muestra la correcta y se sigue.
+      setJ((y) => ({
+        ...y,
+        ...base,
+        ronda: y.ronda.map((z, k) => (k === y.i ? { ...z, descartadas } : z)),
+        res: Object.assign([...y.res], { [y.i]: 'no' }),
+        pista: '',
+        marca: {
+          ok: false,
+          elegida: String(o),
+          texto: `Era ${e.correcta}. ${porque || e.pista || ''}`,
+        },
+      }))
+      return
+    }
+    if (e.ayudaTipo) {
+      // Primer error: la ayuda se abre sola para que no adivine.
+      setJ((y) => ({
+        ...y,
+        ...base,
+        ronda: y.ronda.map((z, k) => (k === y.i ? { ...z, descartadas, abierta: true } : z)),
+        pista: `${porque} Vamos a resolverlo con ${CON_QUE[e.ayudaTipo]}.`,
+      }))
+      return
+    }
+    setJ((y) => ({
+      ...y,
+      ...base,
+      ronda: y.ronda.map((z, k) => (k === y.i ? { ...z, descartadas } : z)),
+      pista: `${porque || e.pista || ''} Intenta otra vez.`,
+    }))
+  }
+
+  const total = j.carrera ? null : j.ronda.length
+  return (
+    <section className="juego">
+      <div className="barra-juego">
+        <button
+          type="button"
+          className="salir"
+          onClick={() => {
+            terminado.current = true
+            onSalir()
+          }}
+        >
+          ✕ Salir
+        </button>
+        <div className="puntos">
+          {total ? (
+            Array.from({ length: total }, (_, k) => (
+              <i key={k} className={`${MARCA[j.res[k]] ?? ''} ${k === j.i ? 'ahora' : ''}`} />
+            ))
+          ) : (
+            <span className="font-bold">{j.res.filter((r) => r === 'solo').length} bien</span>
+          )}
+        </div>
+        <div className={`reloj ${j.carrera && j.restante <= 10 ? 'poco' : ''}`}>
+          {j.carrera ? `${Math.max(0, j.restante)} s` : ''}
+        </div>
+      </div>
+      <div className="escena">
+        <div className="tipo-juego">
+          <span>{tipoTxt}</span>
+          {e.hablar ? (
+            <button type="button" className="oir" onClick={() => hablar(e.hablar)}>
+              🔊 Escuchar
+            </button>
+          ) : null}
+        </div>
+        {e.tipo === 'lectura' ? <div className="texto">{e.texto}</div> : null}
+        {e.tipo === 'oral' ? (
+          <div className="relato">
+            <button type="button" className="jugar" onClick={() => hablar(e.texto)}>
+              🔊 Escuchar el relato
+            </button>
+            {j.vioTexto ? (
+              <div className="texto">{e.texto}</div>
+            ) : (
+              <button
+                type="button"
+                className="enlace"
+                onClick={() => setJ((x) => ({ ...x, vioTexto: true }))}
+              >
+                ¿No se escucha? Leer el texto (cuenta como ayuda)
+              </button>
+            )}
+          </div>
+        ) : null}
+        {e.tipo === 'serie' ? (
+          <div className="serie">
+            {e.serie.map((v, k) =>
+              v === '?' ? (
+                <span key={k} className="hueco">
+                  ?
+                </span>
+              ) : (
+                <span key={k}>{v}</span>
+              ),
+            )}
+          </div>
+        ) : null}
+        {e.tipo === 'lectura' || e.tipo === 'oral' ? (
+          <div className="pregunta">{e.pregunta}</div>
+        ) : (
+          // Los enunciados y dibujos salen de los generadores (HTML propio, nunca del usuario).
+          <div
+            className={`pregunta ${e.ayudaTipo || j.carrera ? 'operacion' : ''}`}
+            dangerouslySetInnerHTML={{ __html: e.pregunta }}
+          />
+        )}
+        {e.contexto ? <div className="contexto">{e.contexto}</div> : null}
+        {e.visual ? <div dangerouslySetInnerHTML={{ __html: e.visual }} /> : null}
+        {j.pista ? (
+          <div className="pista">
+            💡 <span>{j.pista}</span>
+          </div>
+        ) : null}
+        {conMesa ? (
+          <div className="mesa">
+            <Herramienta e={e} cambiar={cambiar} />
+          </div>
+        ) : null}
+        <div className={`opciones ${largas ? 'largas' : ''}`} hidden={ocultas}>
+          {e.ops.map((o) => {
+            const s = String(o)
+            const marcada =
+              j.marca && s === String(e.correcta)
+                ? 'ok'
+                : (j.marca && s === j.marca.elegida) || (e.descartadas ?? []).includes(s)
+                  ? 'mal'
+                  : ''
+            return (
+              <button
+                key={s}
+                type="button"
+                className={`op ${marcada}`}
+                disabled={Boolean(j.marca) || (e.descartadas ?? []).includes(s)}
+                onClick={() => responder(o)}
+              >
+                {esFraccion(o) ? (
+                  <span dangerouslySetInnerHTML={{ __html: frac(...s.split('/')) }} />
+                ) : (
+                  s
+                )}
+              </button>
+            )
+          })}
+        </div>
+        {ocultas ? (
+          <div className="msg">Resuélvelo con la ayuda y después elige la respuesta.</div>
+        ) : null}
+        {e.ayudaTipo && !e.abierta && !j.marca ? (
+          <>
+            <div className="o-ayuda">¿No te sale?</div>
+            <button
+              type="button"
+              className="ayuda grande-ayuda"
+              onClick={() => cambiar({ abierta: true })}
+            >
+              {ETIQUETA_AYUDA[e.ayudaTipo]}
+            </button>
+          </>
+        ) : null}
+        {j.marca?.ok ? <div className="bien">{j.marca.texto}</div> : null}
+        {j.marca && !j.marca.ok ? (
+          <div className="pista">
+            💡 <span>{j.marca.texto}</span>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  )
+}
+
+// ── Herramientas: caramelos, maple, saltos y tabla ─────────────────────────────
+const Caramelos = ({ n }) => (
+  <div className="car-pila">
+    {Array.from({ length: n }, (_, k) => (
+      <i key={k} className="car" />
+    ))}
+  </div>
+)
+
+function Herramienta({ e, cambiar }) {
+  if (e.ayudaTipo === 'reparte') {
+    const igual = listo(e)
+    const msg = igual
+      ? '¡Todos los platos tienen lo mismo! Cuenta un plato.'
+      : e.resto === 0
+        ? 'Hay platos con más que otros. Toca un plato con más para devolver un caramelo al montón.'
+        : 'Toca un plato para darle un caramelo.'
+    const tocar = (i) => {
+      const platos = [...e.platos]
+      const min = Math.min(...platos)
+      if (e.resto > 0) {
+        platos[i]++
+        cambiar({ platos, resto: e.resto - 1 })
+      } else if (platos[i] > min) {
+        platos[i]--
+        cambiar({ platos, resto: e.resto + 1 })
+      }
+    }
+    return (
+      <>
+        <div className="monton">
+          <Caramelos n={e.resto} />
+          <span>{e.resto ? `Montón: ${e.resto} caramelos` : 'Se acabó el montón'}</span>
+        </div>
+        <button
+          type="button"
+          className="ayuda"
+          disabled={e.resto < e.a}
+          onClick={() => cambiar({ platos: e.platos.map((x) => x + 1), resto: e.resto - e.a })}
+        >
+          🔁 Dar uno a cada plato
+        </button>
+        <div className="platos">
+          {e.platos.map((x, i) => (
+            <button
+              key={i}
+              type="button"
+              className="plato"
+              aria-label={`Plato ${i + 1}, tiene ${x}`}
+              onClick={() => tocar(i)}
+            >
+              <Caramelos n={x} />
+              <b>{x}</b>
+            </button>
+          ))}
+        </div>
+        <div className={`msg ${igual ? 'msg-ok' : ''}`}>{msg}</div>
+      </>
+    )
+  }
+  if (e.ayudaTipo === 'maple') {
+    const cuenta = Array.from({ length: e.filas }, (_, k) => (k + 1) * e.c)
+    const msg =
+      e.filas < e.f
+        ? `Pon ${e.f} filas de ${e.c} huevos.`
+        : e.filas === e.f
+          ? `¡Listo, ${e.f} filas! Cuenta de ${e.c} en ${e.c}.`
+          : `Pusiste filas de más: quita ${e.filas - e.f}.`
+    return (
+      <>
+        <div className="maple">
+          {e.filas ? (
+            cuenta.map((n, k) => (
+              <div key={k} className="fila-h">
+                {Array.from({ length: e.c }, (_, h) => (
+                  <i key={h} className="huevo" />
+                ))}
+                <span>{n}</span>
+              </div>
+            ))
+          ) : (
+            <div className="vacio">El maple está vacío</div>
+          )}
+        </div>
+        <div className="fila-botones">
+          <button
+            type="button"
+            className="ayuda"
+            disabled={!e.filas}
+            onClick={() => cambiar({ filas: e.filas - 1 })}
+          >
+            − Quitar fila
+          </button>
+          <button
+            type="button"
+            className="ayuda fuerte"
+            disabled={e.filas >= 6}
+            onClick={() => cambiar({ filas: e.filas + 1 })}
+          >
+            ＋ Poner fila de {e.c}
+          </button>
+        </div>
+        <div className={`msg ${e.filas === e.f ? 'msg-ok' : ''}`}>
+          Filas: {e.filas} de {e.f}
+          {cuenta.length ? ` · ${cuenta.join(' → ')}` : ''}
+          <br />
+          {msg}
+        </div>
+      </>
+    )
+  }
+  if (e.ayudaTipo === 'saltos') return <Saltos e={e} cambiar={cambiar} />
+  if (e.ayudaTipo === 'tabla') {
+    return (
+      <>
+        <div className="tabla">
+          {Array.from({ length: 10 }, (_, k) => (
+            <span key={k}>
+              {e.a} × {k + 1} = {e.a * (k + 1)}
+            </span>
+          ))}
+        </div>
+        <div className="msg">
+          Busca en la tabla del {e.a} el número {e.p}.
+        </div>
+      </>
+    )
+  }
+  return null
+}
+
+function Saltos({ e, cambiar }) {
+  const max = e.p
+  const w = 340
+  const x0 = 14
+  const xs = (v) => x0 + (v / max) * (w - 2 * x0)
+  const acabado = listo(e)
+  const tope = e.modo === 'div' ? e.pos >= e.p : e.n >= e.b
+  const saltar = (d) => {
+    const n = Math.max(0, e.n + d)
+    cambiar({ n, pos: n * e.a })
+  }
+  const msg =
+    e.modo === 'div'
+      ? acabado
+        ? `¡Llegaste a ${e.p} con ${e.n} saltos!`
+        : `Saltos: ${e.n}. Llega hasta la bandera.`
+      : acabado
+        ? `Diste ${e.b} saltos de ${e.a}: ¿a qué número llegaste?`
+        : `Saltos: ${e.n} de ${e.b}.`
+  return (
+    <>
+      <svg
+        className="recta"
+        viewBox={`0 0 ${w} 100`}
+        role="img"
+        aria-label={`Recta numérica de 0 a ${max}`}
+      >
+        <line x1={x0} y1="70" x2={w - x0} y2="70" stroke="var(--ink)" strokeWidth="2" />
+        {Array.from({ length: max + 1 }, (_, v) => (
+          <line
+            key={v}
+            x1={xs(v)}
+            y1="66"
+            x2={xs(v)}
+            y2="74"
+            stroke="var(--muted)"
+            strokeWidth="1"
+          />
+        ))}
+        {e.modo === 'div' ? (
+          <>
+            <text x={xs(max)} y="40" textAnchor="middle" fontSize="18">
+              🚩
+            </text>
+            <text
+              x={xs(max)}
+              y="92"
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="700"
+              fill="var(--ink)"
+            >
+              {max}
+            </text>
+          </>
+        ) : null}
+        {Array.from({ length: e.n }, (_, k) => {
+          const a1 = xs(k * e.a)
+          const a2 = xs((k + 1) * e.a)
+          const mid = (a1 + a2) / 2
+          return (
+            <g key={k}>
+              <path
+                d={`M${a1} 66 Q${mid} ${Math.max(10, 66 - (a2 - a1) * 0.9)} ${a2} 66`}
+                fill="none"
+                stroke="var(--fam)"
+                strokeWidth="2.5"
+              />
+              {!(e.modo === 'div' && (k + 1) * e.a === max) ? (
+                <text
+                  x={a2}
+                  y="92"
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="700"
+                  fill="var(--ink)"
+                >
+                  {(k + 1) * e.a}
+                </text>
+              ) : null}
+            </g>
+          )
+        })}
+        <text x={x0} y="92" textAnchor="middle" fontSize="12" fill="var(--muted)">
+          0
+        </text>
+        <text x={xs(Math.min(e.pos, max))} y="60" textAnchor="middle" fontSize="20">
+          🐸
+        </text>
+      </svg>
+      <div className="fila-botones">
+        <button type="button" className="ayuda" disabled={!e.n} onClick={() => saltar(-1)}>
+          ↩ Volver
+        </button>
+        <button type="button" className="ayuda fuerte" disabled={tope} onClick={() => saltar(1)}>
+          🐸 Saltar {e.a}
+        </button>
+      </div>
+      <div className={`msg ${acabado ? 'msg-ok' : ''}`}>{msg}</div>
+      {e.verCaramelos ? (
+        <>
+          <div className="bolsas">
+            {Array.from({ length: e.b }, (_, k) => (
+              <span key={k} className="bolsa">
+                <Caramelos n={e.a} />
+              </span>
+            ))}
+          </div>
+          <div className="msg">
+            {e.b} bolsitas de {e.a} caramelos.
+          </div>
+        </>
+      ) : (
+        <button type="button" className="ayuda" onClick={() => cambiar({ verCaramelos: true })}>
+          🍬 Todavía no puedo: ayuda con caramelos
+        </button>
+      )}
+    </>
+  )
+}
+
+// ── Resultado: estrellas, escalera e informe para el papá ──────────────────────
+function Resultado({
+  a,
+  hijo,
+  fin,
+  cierre,
+  nivelJugado,
+  pr,
+  onCamino,
+  onOtra,
+  onReto,
+  onCasa,
+  onBajar,
+}) {
+  const { solo, ayuda, no, total } = cierre.cuenta
+  const estrellas = solo / total >= 0.84 ? 3 : (solo + ayuda) / total >= 0.5 ? 2 : 1
+  const inf = informe(a.id, fin.errores, cierre.cuenta)
+  const casa = actividadDeAprendizaje(a.id, nivelJugado)
+  const hist = (pr.historial ?? []).slice(-5).reverse()
+  const mostrar = (e) =>
+    e.tipo === 'lectura' || e.tipo === 'oral'
+      ? e.pregunta
+      : e.tipo === 'serie'
+        ? e.serie.join(', ')
+        : e.pregunta.replace(/<[^>]+>/g, '').replace('= ?', '')
+  return (
+    <section className="resultado">
+      <div className="estrellas" aria-label={`${estrellas} de 3 estrellas`}>
+        {'⭐'.repeat(estrellas)}
+        <span style={{ opacity: 0.25 }}>{'⭐'.repeat(3 - estrellas)}</span>
+      </div>
+      <h2>
+        {estrellas === 3 ? '¡Lo lograste!' : estrellas === 2 ? '¡Vas muy bien!' : '¡Buen intento!'}
+      </h2>
+      <p className="sub">{a.texto}</p>
+      <div className={`progreso ${cierre.tipo}`}>
+        <Escalera nivel={pr.nivel} compacta />
+        <div>{cierre.msg}</div>
+        {cierre.bajar ? (
+          <button type="button" className="sec" onClick={onBajar}>
+            Mejor practicar unos días en {ESCALON[ORDEN[ORDEN.indexOf(nivelJugado) - 1]]}
+          </button>
+        ) : null}
+      </div>
+      <div className="papa">
+        <div className="eti">Informe para la mamá o el papá · {fechaCorta(fechaLocal())}</div>
+        <div className="conteo">
+          <span className="c-ok">
+            <b>{solo}</b>solo
+          </span>
+          <span className="c-ayu">
+            <b>{ayuda}</b>con ayuda
+          </span>
+          <span className="c-mal">
+            <b>{no}</b>no le salió
+          </span>
+        </div>
+        <p className="mini">Para subir de nivel necesita {umbral(total)} resueltas solo.</p>
+        {solo === total ? <p>{hijo.apodo} resolvió todo solo. 👏</p> : null}
+        {ayuda ? (
+          <p>Con ayuda resolvió {ayuda}: va entendiendo, pero todavía necesita apoyo.</p>
+        ) : null}
+        {fin.fallos.length ? (
+          <>
+            <div className="sub-eti">Dónde se trabó</div>
+            <ul>
+              {fin.fallos.slice(0, 3).map((e, k) => (
+                <li key={k}>
+                  {mostrar(e)} →{' '}
+                  <strong>
+                    {esFraccion(e.correcta) ? (
+                      <span dangerouslySetInnerHTML={{ __html: frac(...e.correcta.split('/')) }} />
+                    ) : (
+                      String(e.correcta)
+                    )}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {inf.que.length ? (
+          <>
+            <div className="sub-eti">Qué le pasa</div>
+            <ul>
+              {inf.que.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {inf.tablas.length ? (
+          <p>Se le hace más difícil la tabla {listaTablas(inf.tablas)}.</p>
+        ) : null}
+        {inf.consejos.length ? (
+          <>
+            <div className="sub-eti">Cómo ayudarle esta semana</div>
+            <ul>
+              {inf.consejos.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </div>
+      {casa ? (
+        <div className="casa">
+          <div className="eti">Ahora, sin pantalla</div>
+          <h3>
+            «{casa.titulo}» · {casa.minutos} min
+          </h3>
+          <div className="ficha">
+            Es la actividad en casa de este nivel. El juego calienta; la actividad con usted es la
+            que consolida.
+          </div>
+          <button type="button" className="jugar" onClick={onCasa}>
+            Ir a la actividad en casa
+          </button>
+        </div>
+      ) : null}
+      {hist.length ? (
+        <div className="papa">
+          <div className="eti">Cómo le fue los últimos días</div>
+          <div className="tabla-hist">
+            <table>
+              <thead>
+                <tr>
+                  <th>Día</th>
+                  <th>Nivel</th>
+                  <th>Solo</th>
+                  <th>Ayuda</th>
+                  <th>No</th>
+                </tr>
+              </thead>
+              <tbody>
+                {hist.map((h, k) => (
+                  <tr key={k}>
+                    <td>{fechaCorta(h.fecha)}</td>
+                    <td>{h.nivel === 'R' ? '🔁 Repaso' : icono(h.nivel)}</td>
+                    {h.casa ? (
+                      <td colSpan={3}>
+                        🏠{' '}
+                        {{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[h.resultado] ??
+                          ''}
+                      </td>
+                    ) : (
+                      <>
+                        <td>{h.solo}</td>
+                        <td>{h.ayuda}</td>
+                        <td>{h.no}</td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
+      <div className="botones">
+        <button type="button" className="jugar" onClick={onCamino}>
+          Volver al camino
+        </button>
+        {pr.nivel !== 'OK' ? (
+          <button type="button" className="sec" onClick={onOtra}>
+            Jugar otra vez
+          </button>
+        ) : null}
+        {a.id === 'mat-3-n-f0' && nivelJugado === 'L' ? (
+          <button type="button" className="sec" onClick={onReto}>
+            ⚡ Reto: carrera de 60 segundos
+          </button>
+        ) : null}
+      </div>
+      <p className="ficha mt-3.5 text-center">
+        «Superado en casa» no reemplaza la evaluación de la escuela: esa la pone su maestro.
+      </p>
+    </section>
+  )
+}

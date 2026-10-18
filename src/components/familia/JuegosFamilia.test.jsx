@@ -1,0 +1,130 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '../../test/domTesting.js'
+import JuegosFamilia from './JuegosFamilia.jsx'
+
+// El avance se guarda en la base (progreso.js crea el cliente de Supabase al
+// cargar): aquí se sustituye por memoria para ver qué se guardaría.
+let guardado = {}
+vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
+  cargarProgreso: async () => ({ ...guardado }),
+  guardarProgreso: vi.fn(async (_hijo, id, pr) => {
+    guardado[id] = pr
+  }),
+  minutosHoy: () => 0,
+  sumarSegundos: () => {},
+}))
+
+const hijo = {
+  id: 'h1',
+  apodo: 'Mateo',
+  nivel: 'Primaria',
+  grado: 3,
+  paralelo: 'A',
+  unidad_educativa: 'UE Prueba',
+}
+const Marco = ({ titulo, children }) => (
+  <div>
+    <h1>{titulo}</h1>
+    {children}
+  </div>
+)
+
+async function montar() {
+  render(
+    <JuegosFamilia
+      hijo={hijo}
+      Marco={Marco}
+      onVolver={() => {}}
+      verActividad={() => <p>Actividad en casa</p>}
+    />,
+  )
+  await act(async () => {})
+}
+const boton = (texto) =>
+  [...document.querySelectorAll('button')].find((b) => b.textContent.includes(texto))
+
+/** Lee la operación de la pantalla y toca la respuesta correcta. */
+function responderBien() {
+  const op = document.querySelector('.pregunta').textContent
+  const [, x, signo, y] = op.match(/(\d+)\s*([×÷])\s*(\d+)/)
+  const r = signo === '×' ? Number(x) * Number(y) : Number(x) / Number(y)
+  fireEvent.click([...document.querySelectorAll('.op')].find((b) => b.textContent === String(r)))
+  act(() => vi.advanceTimersByTime(1100))
+}
+
+beforeEach(() => {
+  guardado = {}
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+describe('JuegosFamilia', () => {
+  it('primero se elige la materia: Matemática o Lenguaje, cada una con su avance', async () => {
+    await montar()
+    expect(boton('Matemática')).toBeTruthy()
+    expect(boton('Lenguaje')).toBeTruthy()
+    expect(document.querySelectorAll('.materia .avance')[0].textContent).toContain(
+      '0 de 6 superados',
+    )
+    expect(boton('Matemática').textContent).toContain('Siguiente: Multiplicación y división exacta')
+  })
+
+  it('el camino tiene los 6 aprendizajes del Anexo 1 y marca el siguiente', async () => {
+    await montar()
+    fireEvent.click(boton('Matemática'))
+    expect(document.querySelectorAll('.parada')).toHaveLength(6)
+    expect(document.querySelector('.parada.aqui').textContent).toContain(
+      'Multiplicación y división',
+    )
+  })
+
+  it('en Lenguaje, expresión oral, producción de textos y fluidez son paradas en casa', async () => {
+    await montar()
+    fireEvent.click(boton('Lenguaje'))
+    const enCasa = [...document.querySelectorAll('.parada')].filter((p) =>
+      p.textContent.includes('🏠 Hacer en casa'),
+    )
+    expect(enCasa).toHaveLength(3)
+    for (const p of enCasa)
+      expect(p.querySelector('.dom').textContent).toMatch(
+        /Expresión oral|Producción de textos|Fluidez lectora/,
+      )
+  })
+
+  it('la operación va primero; el material sólo aparece si lo pide, y tapa las respuestas hasta terminar', async () => {
+    await montar()
+    fireEvent.click(boton('Matemática'))
+    fireEvent.click(document.querySelector('.parada.aqui .jugar'))
+    expect(document.querySelector('.pregunta').textContent).toMatch(/[×÷]/)
+    expect(document.querySelector('.opciones').hidden).toBe(false)
+    expect(document.querySelector('.mesa')).toBeNull()
+    fireEvent.click(boton('¿No te sale') ?? document.querySelector('.grande-ayuda'))
+    expect(document.querySelector('.mesa')).toBeTruthy()
+    expect(document.querySelector('.opciones').hidden).toBe(true)
+  })
+
+  it('6 de 6 solo: sube a 🌿, lo festeja y guarda el avance con el informe del día', async () => {
+    vi.useFakeTimers()
+    await montar()
+    fireEvent.click(boton('Matemática'))
+    fireEvent.click(document.querySelector('.parada.aqui .jugar'))
+    for (let k = 0; k < 6; k++) responderBien()
+    await act(async () => {})
+    expect(guardado['mat-3-n-f0'].nivel).toBe('P')
+    expect(guardado['mat-3-n-f0'].historial[0]).toMatchObject({
+      solo: 6,
+      ayuda: 0,
+      no: 0,
+      tipo: 'sube',
+    })
+    expect(screen.getByRole('dialog', { name: '¡Subiste de nivel!' })).toBeTruthy()
+    expect(document.querySelector('.papa').textContent).toContain('Mateo resolvió todo solo')
+    fireEvent.click(boton('¡Seguir!'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(boton('Volver al camino'))
+    expect(document.querySelector('.parada .nodo').textContent).toBeTruthy()
+  })
+})
