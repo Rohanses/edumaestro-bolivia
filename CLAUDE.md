@@ -37,6 +37,11 @@ correcto escrito en el repositorio: la información estaba, nadie la cruzó.
   son para estudiantes con necesidades educativas. Los procesos del Art. 51 II (lógico, lectura,
   científico, creatividad) van en todas las clases, para todos. Ya se publicó una vez lo del Art. 51
   rotulado como «Fortalecimiento» (PR #31) y hubo que retirarlo.
+- **Estrategia Nacional desde cualquier materia (Primaria)** — los documentos de la Estrategia sólo
+  traen Matemática y Lenguaje; que Música o Ed. Física apoyen esos aprendizajes se sostiene en el
+  Art. 50 y el Art. 51 II. Por eso la actividad va rotulada «articulada a» la Estrategia, nombra UN
+  aprendizaje fundamental del Anexo 1 (nunca una capacidad general) y su criterio va aparte, sin
+  puntaje (`lib/estrategiaEnMateria.js`).
 - **RM 0186/2024** — Educación Especial, Modalidad Directa: la evaluación es **cualitativa**
   (`N.A.O.` / `A.O.C.A.` / `A.O.S.A.`), nunca la escala numérica de Regular. `A.O.S.A.` exige
   generalización demostrada (2 ambientes y 2 personas): una ejecución aislada no basta.
