@@ -154,7 +154,7 @@ export default function Familia() {
         onVolver={() => setVista('inicio')}
         verActividad={({ id, nivel, onVolver, onRegistrado }) => {
           const act = actividadDeAprendizaje(id, nivel)
-          if (!act) return <Pantalla><p className="py-10 text-center text-slate-500">Cargando…</p></Pantalla>
+          if (!act) return <ActividadPendiente id={id} onVolver={onVolver} />
           return (
             <Actividad
               act={act}
@@ -253,16 +253,26 @@ export default function Familia() {
 
       {hayHijos && vista === 'inicio' ? (
         <>
-          {(hijos ?? []).map((h) => (
-            <TarjetaHijo
-              key={h.codigo}
-              hijo={h}
-              onActividad={() => {
-                setHijoActivo(h.codigo)
-                setVista('actividad')
-              }}
-            />
-          ))}
+          {(hijos ?? []).map((h) => {
+            // El hijo que el papá agregó y después unió con este código: su
+            // camino y su avance siguen en la base, y se entra desde aquí.
+            const unido = (propios ?? []).find((p) => p.codigo === h.codigo)
+            return (
+              <TarjetaHijo
+                key={h.codigo}
+                hijo={h}
+                propio={unido}
+                onActividad={() => {
+                  setHijoActivo(h.codigo)
+                  setVista('actividad')
+                }}
+                onPropio={() => {
+                  setHijoActivo(unido.id)
+                  setVista('aprendizajes')
+                }}
+              />
+            )
+          })}
           {propiosSueltos.map((h) => (
             <TarjetaPropio
               key={h.id}
@@ -278,6 +288,48 @@ export default function Familia() {
       ) : null}
 
       {hayHijos && vista === 'avance' ? <Avance hijos={hijos ?? []} propios={propiosSueltos} registros={registros} /> : null}
+    </Pantalla>
+  )
+}
+
+/**
+ * La actividad en casa todavía no está en memoria (viene en el archivo del
+ * curso). Se la pide aquí mismo y, si la red falla, se dice y se puede volver:
+ * antes quedaba «Cargando…» para siempre, sin botón de salida.
+ */
+function ActividadPendiente({ id, onVolver }) {
+  const [, setListo] = useState(false)
+  const [fallo, setFallo] = useState(false)
+  const [intento, setIntento] = useState(0)
+  useEffect(() => {
+    let vivo = true
+    cargarActividadesAprendizaje(id)
+      .then(() => vivo && setListo(true))
+      .catch(() => vivo && setFallo(true))
+    return () => {
+      vivo = false
+    }
+  }, [id, intento])
+  return (
+    <Pantalla>
+      <div className="rounded-2xl bg-card p-5 text-center shadow-sm">
+        <p className="text-slate-600">
+          {fallo ? 'No se pudo cargar la actividad. Revisa tu conexión.' : 'Cargando…'}
+        </p>
+        <div className="mt-4 flex justify-center gap-2">
+          {fallo ? <Button
+              onClick={() => {
+                setFallo(false)
+                setIntento((n) => n + 1)
+              }}
+            >
+              Reintentar
+            </Button> : null}
+          <Button variant="secondary" onClick={onVolver}>
+            Volver
+          </Button>
+        </div>
+      </div>
     </Pantalla>
   )
 }
@@ -361,7 +413,7 @@ function Etapas({ nivel }) {
   )
 }
 
-function TarjetaHijo({ hijo, onActividad }) {
+function TarjetaHijo({ hijo, propio, onActividad, onPropio }) {
   const act = actividadDeCasa({ areaClave: hijo.area_clave, indId: hijo.ind_id, nivel: hijo.nivel, indicador: hijo.indicador })
   const area = AREAS_REFUERZO[hijo.area_clave]?.nombre ?? ''
   return (
@@ -395,6 +447,15 @@ function TarjetaHijo({ hijo, onActividad }) {
           ›
         </span>
       </button>
+      {propio ? (
+        <button
+          type="button"
+          onClick={onPropio}
+          className="mt-2 w-full rounded-xl border border-border p-3 text-left text-sm font-semibold text-slate-700"
+        >
+          {propio.nivel === 'Primaria' ? '🎮 Sus juegos y su camino' : '📚 Sus aprendizajes'} ›
+        </button>
+      ) : null}
     </section>
   )
 }
@@ -470,16 +531,20 @@ function Vincular({ primero, propios = [], onVinculado }) {
           loading={uniendo}
           onClick={async () => {
             // Mismo hijo: se une con el código y no queda registrado dos veces.
+            let unido = null
             if (mismo) {
               setUniendo(true)
               try {
                 await unirHijoConCodigo(mismo, encontrado.codigo)
+                unido = mismo
               } catch {
-                // Si no se pudo unir, el hijo igual queda vinculado con el código.
+                // Si no se pudo unir, el hijo igual queda vinculado con el
+                // código; en pantalla no se da por unido lo que la base no unió,
+                // o al recargar aparecería dos veces.
               }
               setUniendo(false)
             }
-            onVinculado(encontrado, mismo)
+            onVinculado(encontrado, unido)
           }}
         >
           Listo, ver su actividad

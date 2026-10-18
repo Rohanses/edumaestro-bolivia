@@ -82,9 +82,11 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
       })
     // Los títulos de las actividades en casa vienen en el archivo del curso.
     if (aprendizajes[0])
-      cargarActividadesAprendizaje(aprendizajes[0].id).then(
-        () => vivo && setActividadesListas(true),
-      )
+      cargarActividadesAprendizaje(aprendizajes[0].id)
+        .then(() => vivo && setActividadesListas(true))
+        // Sin los títulos el camino igual se juega; la actividad en casa se
+        // vuelve a pedir al abrirla.
+        .catch(() => {})
     return () => {
       vivo = false
     }
@@ -101,7 +103,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
   )
 
   const celebrar = (tipo, a, pr, msg) => {
-    if (!msg || tipo === 'falta') return
+    if (!msg || tipo === 'falta' || tipo === 'practica') return
     setFiesta({ tipo, a, pr, msg })
   }
 
@@ -121,7 +123,10 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
 
   if (pantalla.tipo === 'actividad') {
     const { id, alRegistrar } = pantalla
-    const nivel = prDe(id).nivel === 'OK' ? 'L' : prDe(id).nivel
+    // La del nivel que se acaba de jugar, si viene del informe: es la que el
+    // informe nombró. Si no, la de su nivel actual.
+    const actual = prDe(id).nivel === 'OK' ? 'L' : prDe(id).nivel
+    const nivel = pantalla.nivel ?? actual
     return (
       <div className="juegos-familia">
         {verActividad({
@@ -154,7 +159,9 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
             onSalir={() => setPantalla({ tipo: 'camino', area: a.area })}
             onTerminar={(fin) => {
               if (fin.reto) return setPantalla({ tipo: 'reto', id: a.id, bien: fin.bien })
-              const cierre = cerrarRonda(pr, fin.res, hoy)
+              // La fecha del momento en que termina, no la del último dibujo:
+              // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
+              const cierre = cerrarRonda(pr, fin.res, fechaLocal())
               guardar(a.id, cierre.pr)
               setPantalla({
                 tipo: 'resultado',
@@ -173,15 +180,16 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
   }
 
   const jugar = (id, reto = false) => setPantalla({ tipo: 'juego', id, reto, vez: Date.now() })
-  const abrirCasa = (a) =>
+  const abrirCasa = (a, nivel) =>
     setPantalla({
       tipo: 'actividad',
       id: a.id,
+      nivel,
       // En una parada «en casa», lo que el papá cuenta mueve la escalera.
       alRegistrar:
         a.modo === 'casa'
           ? (r) => {
-              const cierre = cerrarCasa(prDe(a.id), r.resultado, hoy)
+              const cierre = cerrarCasa(prDe(a.id), r.resultado, fechaLocal())
               guardar(a.id, cierre.pr)
               celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
             }
@@ -227,7 +235,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
             onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
             onOtra={() => jugar(a.id)}
             onReto={() => jugar(a.id, true)}
-            onCasa={() => abrirCasa(a)}
+            onCasa={() => abrirCasa(a, pantalla.nivelJugado)}
             onBajar={() => {
               guardar(
                 a.id,
@@ -258,7 +266,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
             aviso={aviso}
             onMaterias={() => setPantalla({ tipo: 'materias' })}
             onJugar={(a) => jugar(a.id)}
-            onCasa={abrirCasa}
+            onCasa={(x) => abrirCasa(x)}
             onNivel={(a, nivel) => guardar(a.id, cambiarNivel(prDe(a.id), nivel))}
           />
         </div>
