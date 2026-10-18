@@ -64,6 +64,32 @@ export function filaHijo(f) {
   }
 }
 
+const comparable = (s) =>
+  limpio(s)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+
+/**
+ * El hijo que esta cuenta ya agregó y que parece el mismo del formulario:
+ * mismo nombre, mismo curso y mismo colegio (sin importar tildes ni
+ * mayúsculas). El paralelo no cuenta: es lo que más se escribe distinto.
+ */
+export function hijoRepetido(propios, f) {
+  const nuevo = filaHijo(f)
+  return (
+    (propios ?? []).find(
+      (h) =>
+        comparable(h.apodo) === comparable(nuevo.apodo) &&
+        h.nivel === nuevo.nivel &&
+        Number(h.grado) === nuevo.grado &&
+        comparable(h.unidad_educativa) === comparable(nuevo.unidad_educativa),
+    ) ?? null
+  )
+}
+
 const ORDINAL = { 1: '1.°', 2: '2.°', 3: '3.°', 4: '4.°', 5: '5.°', 6: '6.°' }
 /** «3.° B de Primaria» o «1.er año de Inicial». */
 export function cursoDelHijo(h) {
