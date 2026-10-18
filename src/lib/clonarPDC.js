@@ -26,6 +26,9 @@ export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado }
   // Reconstruir el formato del editor: { areas: [{ area, objetivo: { texto }, semanas: [{contenido, secuencia, periodos}] }] }
   const areasEditor = areas.map((a) => ({
     area: a.area,
+    // La Estrategia desde la materia (lib/estrategiaEnMateria.js): sus líneas
+    // ya vienen impresas en los momentos y se reponen desde aquí.
+    ...(a.estrategia?.id ? { estrategia: a.estrategia } : {}),
     objetivo: a.objetivoAprendizaje ? { texto: a.objetivoAprendizaje } : null,
     semanas: [0, 1, 2, 3].map((i) => {
       const s = a.semanas?.[i]
