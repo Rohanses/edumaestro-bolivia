@@ -156,18 +156,19 @@ describe('puntaje según la RM 0001/2026', () => {
     expect(suma('Ser')).toBe(10)
   })
 
-  // En Educación Regular DECIDIR no lleva criterio en el PDC (Art. 29 II): sus
-  // actividades se registran en la autoevaluación, que vale 5.
-  it('marca los ítems de Decidir como autoevaluación', () => {
+  // En Educación Regular no se trabaja el Decidir (Art. 29 II): esos ítems son
+  // la autoevaluación, que vale 5, y se rotulan así.
+  it('rotula como Autoevaluación los ítems que valen sus 5 puntos', () => {
     const items = actividadesDeTema('la asamblea comunitaria', {
       area: 'Ciencias Sociales',
       nivel: 'Secundaria',
       grado: '1°',
     })
-    const decidir = items.filter((i) => i.dimension === 'Decidir')
-    expect(decidir.length).toBeGreaterThan(0)
-    expect(decidir.every((i) => i.enAutoevaluacion)).toBe(true)
-    expect(decidir.reduce((a, i) => a + i.puntos, 0)).toBe(5)
+    expect(items.some((i) => i.dimension === 'Decidir')).toBe(false)
+    const auto = items.filter((i) => i.dimension === 'Autoevaluación')
+    expect(auto.length).toBeGreaterThan(0)
+    expect(auto.every((i) => i.enAutoevaluacion)).toBe(true)
+    expect(auto.reduce((a, i) => a + i.puntos, 0)).toBe(5)
   })
 
   // El recorte a 15 se hace ANTES de repartir: si no, los puntos de las

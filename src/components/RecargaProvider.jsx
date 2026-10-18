@@ -228,7 +228,7 @@ function ModalRecarga({ origen, reanudar, onClose }) {
         paqueteClave: elegido?.clave ?? null,
       })
       // Los créditos entran al subir el comprobante, pero no SIEMPRE: quien ya
-      // tiene otro pendiente, o tuvo uno anulado, pasa por la revisión de
+      // tiene otro pendiente, o tuvo uno anulado o rechazado, pasa por la revisión de
       // antes. Se mira el saldo real en vez de prometer lo que en esos casos no
       // ocurriría.
       const perfil = await refreshProfile()
