@@ -6,6 +6,7 @@ import { FORMATOS_PDC, formatoPorDefecto } from '../constants/formatosPDC.js'
 import SelectorOrientacion from './SelectorOrientacion.jsx'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { lineasConVineta } from '../lib/pdcFormato.js'
+import { TITULO_VERIFICACION } from '../lib/estrategiaEnMateria.js'
 import { unidadesDelPlan } from '../lib/unidadesCEA.js'
 import {
   estudiantesConAdaptacion,
@@ -639,6 +640,18 @@ export function TablaPrincipal({
         {bloque('SER', criterios.ser)}
         {bloque('SABER', criterios.saber)}
         {bloque('HACER', criterios.hacer)}
+        {/* La verificación de la Estrategia Nacional: aparte y sin número,
+            como en el Word (no es un criterio con puntaje). */}
+        {criterios.verificacion?.length ? (
+          <div className="mb-1.5 rounded bg-primary/5 p-1">
+            <p className="font-semibold">{TITULO_VERIFICACION}:</p>
+            {criterios.verificacion.map((c, i) => (
+              <p key={i} className="pl-2">
+                {c}
+              </p>
+            ))}
+          </div>
+        ) : null}
       </>
     )
   }

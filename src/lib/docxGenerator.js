@@ -42,6 +42,7 @@ import {
   propiedadesPagina,
 } from './orientacionDocx.js'
 import { lineasConVineta } from './pdcFormato.js'
+import { TITULO_VERIFICACION } from './estrategiaEnMateria.js'
 import { FORMATOS_PDC } from '../constants/formatosPDC.js'
 import { estudiantesConAdaptacion, etiquetaFila, nombreNecesidad } from './adaptacionesTemas.js'
 import { unidadesDelPlan } from './unidadesCEA.js'
@@ -623,6 +624,11 @@ function textoCriterios(criterios) {
     bloque('SER', criterios?.ser),
     bloque('SABER', criterios?.saber),
     bloque('HACER', criterios?.hacer),
+    // La verificación de la Estrategia Nacional (lib/estrategiaEnMateria.js):
+    // aparte, sin número de orden, porque no es un criterio con puntaje.
+    ...(criterios?.verificacion?.length
+      ? [`${TITULO_VERIFICACION}:\n${criterios.verificacion.join('\n')}`]
+      : []),
   ].join('\n\n')
 }
 
