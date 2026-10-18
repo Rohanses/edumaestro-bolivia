@@ -177,7 +177,7 @@ export default function FamiliaEntrar() {
     <PantallaEntrada
       familia
       titulo="Espacio familia"
-      subtitulo="Acompaña en casa lo que tu hijo está fortaleciendo en la escuela, con actividades de 10 a 15 minutos."
+      subtitulo="Actividades de 10 a 15 minutos para acompañar en casa los aprendizajes fundamentales de tu hijo, basadas en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026 del Ministerio de Educación."
     >
       <p className="mb-3 text-sm font-bold text-slate-700">Crea tu cuenta</p>
       <div className="space-y-3">
