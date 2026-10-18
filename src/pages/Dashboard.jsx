@@ -360,6 +360,26 @@ export default function Dashboard() {
               vacio="Aquí verás tus recargas y lo que gastas en cada PDC."
             />
           </Card>
+
+          {/* Muchos maestros también son papás: usan su misma cuenta para el
+              Espacio familia en vez de crear otra con otro correo. */}
+          <Link
+            to="/familia"
+            className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success/5 p-4 transition-colors hover:border-success/60"
+          >
+            <span className="text-2xl" aria-hidden="true">
+              👨‍👩‍👧
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-slate-900">Mis hijos</span>
+              <span className="block text-xs text-slate-600">
+                ¿Tienes hijos en Inicial o Primaria? Actividades para hacer en casa, con tu misma cuenta.
+              </span>
+            </span>
+            <span className="text-lg text-success" aria-hidden="true">
+              ›
+            </span>
+          </Link>
         </div>
       )}
     </div>

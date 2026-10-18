@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import Logo from '../components/Logo.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -36,6 +36,7 @@ import {
   cursoDelHijo,
   erroresHijo,
   filaHijo,
+  hijoRepetido,
 } from '../lib/familiaHijos.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
 import { traducirError } from '../lib/traducirError.js'
@@ -195,6 +196,11 @@ export default function Familia() {
 
       {hijos && vista === 'nuevoHijo' ? (
         <NuevoHijo
+          propios={propios}
+          onExistente={(h) => {
+            setHijoActivo(h.id)
+            setVista('aprendizajes')
+          }}
           onCancelar={() => setVista(hayHijos ? 'inicio' : 'agregar')}
           onAgregado={(h) => {
             setPropios((ps) => [...(ps ?? []), h])
@@ -248,6 +254,10 @@ export default function Familia() {
 }
 
 function Pantalla({ titulo = 'Espacio familia', subtitulo = 'pdcfaster · Familia', onSalir, pie, children }) {
+  // Un maestro que también es papá entra aquí con su misma cuenta: necesita
+  // su camino de vuelta. Las cuentas sólo de familia no tienen Inicio de maestro.
+  const { profile } = useAuth()
+  const esMaestro = Boolean(profile) && profile.tipo_cuenta !== 'familia'
   return (
     <div className="min-h-screen bg-surface pb-24">
       <header className="cabecera-inicio cabecera-familia rounded-b-[28px] px-5 pb-8 pt-5 text-white">
@@ -256,7 +266,11 @@ function Pantalla({ titulo = 'Espacio familia', subtitulo = 'pdcfaster · Famili
             <Logo size={30} />
             <span className="text-xs font-semibold uppercase tracking-wider text-white/80">{subtitulo}</span>
           </div>
-          {onSalir ? (
+          {esMaestro ? (
+            <Link to="/dashboard" className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">
+              ← Mi Inicio de maestro
+            </Link>
+          ) : onSalir ? (
             <button type="button" onClick={onSalir} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">
               Salir
             </button>
@@ -854,8 +868,11 @@ function ComoAgregar({ primero, onCodigo, onPropio }) {
   )
 }
 
-function NuevoHijo({ onCancelar, onAgregado }) {
+function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
   const [f, setF] = useState(HIJO_VACIO)
+  // Antes de guardar un hijo que ya parece estar, se pregunta: si no, el
+  // mismo niño queda dos veces y sus prácticas se reparten entre los dos.
+  const [repetido, setRepetido] = useState(null)
   const [errores, setErrores] = useState({})
   const [sugeridos, setSugeridos] = useState([])
   const [guardando, setGuardando] = useState(false)
@@ -863,6 +880,7 @@ function NuevoHijo({ onCancelar, onAgregado }) {
   const cambiar = (campo, valor) => {
     setF((x) => ({ ...x, [campo]: valor, ...(campo === 'nivel' ? { grado: '' } : {}) }))
     setErrores((e) => ({ ...e, [campo]: undefined }))
+    setRepetido(null)
   }
 
   // Al escribir el colegio, los nombres que ya usan maestros y familias: así el
@@ -878,11 +896,17 @@ function NuevoHijo({ onCancelar, onAgregado }) {
     }
   }, [f.unidad_educativa, f.departamento])
 
-  const enviar = async (e) => {
-    e.preventDefault()
+  const enviar = async (e, confirmado = false) => {
+    e?.preventDefault()
     const errs = erroresHijo(f)
     setErrores(errs)
     if (Object.keys(errs).length) return
+    const ya = confirmado ? null : hijoRepetido(propios, f)
+    if (ya) {
+      setRepetido(ya)
+      return
+    }
+    setRepetido(null)
     setGuardando(true)
     setError('')
     try {
@@ -996,9 +1020,25 @@ function NuevoHijo({ onCancelar, onAgregado }) {
       </label>
 
       {error ? <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p> : null}
-      <Button type="submit" size="lg" className="w-full" loading={guardando}>
-        Agregar
-      </Button>
+      {repetido ? (
+        <div role="alert" className="rounded-2xl border-2 border-accent/40 bg-accent-soft p-4 text-sm text-slate-800">
+          <p className="font-semibold">
+            Ya agregaste a {repetido.apodo} en {cursoDelHijo(repetido)}, {repetido.unidad_educativa}. ¿Es el mismo?
+          </p>
+          <div className="mt-3 flex flex-col gap-2">
+            <Button type="button" className="w-full" onClick={() => onExistente(repetido)}>
+              Sí, es el mismo: ir a sus actividades
+            </Button>
+            <Button type="button" variant="secondary" className="w-full" loading={guardando} onClick={() => enviar(null, true)}>
+              No, es otro hijo: agregarlo
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button type="submit" size="lg" className="w-full" loading={guardando}>
+          Agregar
+        </Button>
+      )}
       <button type="button" onClick={onCancelar} className="pb-4 text-sm font-semibold text-slate-500">
         Cancelar
       </button>
