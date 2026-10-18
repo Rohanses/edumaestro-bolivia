@@ -114,40 +114,53 @@ export default function Landing() {
             Secundaria o Modular Multigrado con el catálogo curricular — eliges los temas, la app
             sugiere el plan completo y lo descargas en Word.
           </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              to="/register"
-              className="btn-grad w-full rounded-xl px-8 py-3.5 text-base font-medium text-white sm:w-auto"
-            >
-              Crear mi cuenta gratis
-            </Link>
-            <Link
-              to="/login"
-              className="glass w-full rounded-xl px-8 py-3.5 text-base font-medium text-slate-700 sm:w-auto"
-            >
-              Ya tengo cuenta
-            </Link>
+          {/* Maestros y familias entran por puertas distintas: la misma pareja de
+              botones para los dos hacía que un padre terminara en el registro del
+              maestro (y le pidiera unidad educativa y créditos). */}
+          <p className="mt-8 text-sm font-semibold text-slate-700">¿Cómo quieres entrar?</p>
+          <div className="mx-auto mt-3 grid max-w-3xl gap-3 text-left sm:grid-cols-2">
+            <div className="flex flex-col rounded-2xl border-2 border-primary/30 bg-card p-5 shadow-sm">
+              <p className="text-3xl" aria-hidden="true">
+                📘
+              </p>
+              <p className="mt-2 text-lg font-bold text-slate-900">Soy maestra o maestro</p>
+              <p className="mt-1 flex-1 text-sm text-slate-600">
+                Arma tus PDC y lleva tu cuaderno pedagógico.
+              </p>
+              <Link
+                to="/register"
+                className="btn-grad mt-4 rounded-xl px-6 py-3 text-center text-base font-medium text-white"
+              >
+                Crear mi cuenta gratis
+              </Link>
+              <Link
+                to="/login"
+                className="mt-2 rounded-xl px-6 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+              >
+                Ya tengo cuenta de maestro
+              </Link>
+            </div>
+            <div className="flex flex-col rounded-2xl border-2 border-success/30 bg-success/5 p-5 shadow-sm">
+              <p className="text-3xl" aria-hidden="true">
+                👨‍👩‍👧
+              </p>
+              <p className="mt-2 text-lg font-bold text-slate-900">Soy mamá o papá</p>
+              <p className="mt-1 flex-1 text-sm text-slate-600">
+                Actividades de 10 a 15 minutos para ayudar a tu hijo en casa con lo que aprende en la
+                escuela. Gratis.
+              </p>
+              <Link
+                to="/familia/entrar"
+                onClick={() => track('landing_familia')}
+                className="mt-4 rounded-xl bg-success px-6 py-3 text-center text-base font-medium text-white transition-opacity hover:opacity-90"
+              >
+                Entrar al Espacio familia
+              </Link>
+              <p className="mt-2 py-2.5 text-center text-xs text-slate-500">
+                Para crear tu cuenta o entrar si ya la tienes
+              </p>
+            </div>
           </div>
-          {/* Los padres llegan aquí sin saber que existe /familia: sin esta
-              entrada, el Espacio familia sólo era alcanzable con el enlace exacto. */}
-          <Link
-            to="/familia/entrar"
-            onClick={() => track('landing_familia')}
-            className="lift mx-auto mt-6 flex max-w-md items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/40"
-          >
-            <span className="text-3xl" aria-hidden="true">
-              👨‍👩‍👧
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-base font-semibold text-slate-900">Soy mamá o papá</span>
-              <span className="block text-sm text-slate-500">
-                Actividades para ayudar a tu hijo en casa con lo que aprende en la escuela. Gratis.
-              </span>
-            </span>
-            <span className="text-xl text-primary" aria-hidden="true">
-              ›
-            </span>
-          </Link>
         </section>
 
         {/* Cómo funciona */}

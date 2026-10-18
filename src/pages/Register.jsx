@@ -5,6 +5,7 @@ import { track } from '../lib/analytics.js'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
+import OtraEntrada from '../components/OtraEntrada.jsx'
 import PantallaEntrada, {
   ChipRegalo,
   CodigoCasillas,
@@ -243,6 +244,7 @@ export default function Register() {
         <>
           {yaTengo}
           <QueTrae />
+          <OtraEntrada hacia="familia" />
         </>
       }
     >
