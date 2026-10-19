@@ -1242,3 +1242,327 @@
     display: none;
   }
 }
+
+/* ── Que el avance se note (19-10-2026): franja del aprendizaje, meta en vivo,
+   comparación con la vez pasada, carita que sube y semana del papá. El amarillo
+   suave marca lo que es del aprendizaje; el verde, lo que es avance. ── */
+.juegos-familia .franja {
+  border: 0;
+  width: 100%;
+  text-align: left;
+  background: var(--sun-soft);
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  display: grid;
+  gap: 2px;
+}
+.juegos-familia .franja .f-lin {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.juegos-familia .franja .f-eti,
+.juegos-familia .trabajo .eti,
+.juegos-familia .compara .eti {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.juegos-familia .franja .f-flecha {
+  font-size: 13px;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+.juegos-familia .franja[aria-expanded='true'] .f-flecha {
+  transform: rotate(180deg);
+}
+.juegos-familia .franja .f-txt {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.juegos-familia .franja[aria-expanded='true'] .f-txt {
+  -webkit-line-clamp: unset;
+  display: block;
+}
+.juegos-familia .franja .f-fuente {
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.juegos-familia .meta-vivo {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  display: grid;
+  gap: 6px;
+}
+.juegos-familia .mv-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 800;
+}
+.juegos-familia .mv-n {
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.juegos-familia .mv-pasos {
+  display: grid;
+  gap: 4px;
+}
+.juegos-familia .mv-pasos i {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--line);
+  transition: background 0.3s;
+}
+.juegos-familia .mv-pasos i.solo {
+  background: var(--ok);
+}
+.juegos-familia .mv-pasos i.meta {
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+.juegos-familia .trabajo {
+  background: var(--sun-soft);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin: 4px 0 12px;
+  display: grid;
+  gap: 2px;
+}
+.juegos-familia .trabajo strong {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.juegos-familia .trabajo small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.juegos-familia .compara {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 6px;
+}
+.juegos-familia .c-f {
+  display: grid;
+  grid-template-columns: 96px 1fr 52px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.juegos-familia .c-b {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--line);
+  overflow: hidden;
+  position: relative;
+}
+.juegos-familia .c-b i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 7px;
+  background: var(--muted);
+}
+.juegos-familia .c-f.hoy .c-b i {
+  background: var(--ok);
+  animation: jf-llenar 1.1s ease-out both;
+}
+.juegos-familia .c-n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.juegos-familia .c-msg {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.juegos-familia .c-msg.mejoro {
+  justify-self: start;
+  background: var(--fam-soft);
+  color: var(--fam);
+  font-weight: 800;
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 15px;
+}
+@keyframes jf-llenar {
+  from {
+    width: 0;
+  }
+}
+.juegos-familia .subida {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  height: 72px;
+}
+.juegos-familia .subida .s-p {
+  width: 44px;
+  border-radius: 8px 8px 0 0;
+  background: var(--line);
+  display: grid;
+  place-items: start center;
+  font-size: 22px;
+  padding-top: 2px;
+}
+.juegos-familia .subida .s-p:nth-child(1) {
+  height: 24px;
+}
+.juegos-familia .subida .s-p:nth-child(2) {
+  height: 38px;
+}
+.juegos-familia .subida .s-p:nth-child(3) {
+  height: 52px;
+}
+.juegos-familia .subida .s-p:nth-child(4) {
+  height: 66px;
+}
+.juegos-familia .subida .s-p.hecho {
+  background: var(--fam-soft);
+}
+.juegos-familia .subida .s-p.aqui {
+  background: var(--fam);
+}
+.juegos-familia .subida .carita {
+  display: inline-block;
+  animation: jf-brinco 1.6s ease-in-out 0.3s both;
+}
+@keyframes jf-brinco {
+  0% {
+    transform: translate(-48px, 14px);
+  }
+  45% {
+    transform: translate(-22px, -16px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.juegos-familia .dias {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.juegos-familia .dias b {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 4px auto 0;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+.juegos-familia .dias .si b {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.juegos-familia .dias .hoy b {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+.juegos-familia .grafico {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 6px;
+}
+.juegos-familia .g-barras {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  align-items: end;
+  height: 96px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  margin-top: 20px;
+}
+.juegos-familia .g-barras > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+}
+.juegos-familia .g-barras i {
+  position: relative;
+  width: 70%;
+  border-radius: 6px 6px 0 0;
+  background: var(--fam-soft);
+}
+.juegos-familia .g-barras > div:last-of-type i {
+  background: var(--ok);
+}
+.juegos-familia .g-barras small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -17px;
+  text-align: center;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+}
+.juegos-familia .g-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--sun);
+  pointer-events: none;
+}
+.juegos-familia .g-meta em {
+  position: absolute;
+  right: 0;
+  top: -18px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  background: var(--card);
+  padding: 0 4px;
+}
+.juegos-familia .g-eje {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.juegos-familia .grafico .mini {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .juegos-familia .subida .carita,
+  .juegos-familia .c-f.hoy .c-b i {
+    animation: none;
+  }
+  .juegos-familia .franja .f-flecha,
+  .juegos-familia .mv-pasos i {
+    transition: none;
+  }
+}
