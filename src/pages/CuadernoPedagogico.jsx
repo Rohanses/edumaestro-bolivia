@@ -3,6 +3,7 @@ import { obtenerIdentidad } from "../lib/identidadInstitucional.js";
 import { siEsVersionVieja } from "../lib/recargaPorVersion.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { usePDC } from "../hooks/usePDC.js";
+import { useEstrategiaEnCuenta } from "../hooks/useEstrategiaEnCuenta.js";
 import { track } from "../lib/analytics.js";
 import {
   agruparRangos,
@@ -1552,6 +1553,18 @@ function CuadernoEditor({ userId }) {
     const elegidos = periods.filter((period) => (config.trimestres || []).includes(period.id));
     return elegidos.length ? elegidos : periods.filter((period) => period.id === periodoEnCurso);
   }, [periods, config.trimestres, periodoEnCurso]);
+  // La Estrategia (marcas de la Ruta y la experiencia) se guarda sola en la
+  // cuenta, sin nombres ni RUDE, para que no se pierda al cambiar de celular
+  // (lib/estrategiaRespaldo.js, 19-10-2026).
+  const todosLosCursos = useMemo(() => data?.groups ?? [], [data]);
+  const estrategiaEn = useEstrategiaEnCuenta({
+    userId,
+    cursos: todosLosCursos,
+    refuerzo,
+    setRefuerzo,
+    area: config.area,
+    activo: !esEjemplo,
+  });
   // La Ruta de refuerzo es de Primaria (1.° a 6.°) e Inicial (1.er y 2.° año),
   // como la estrategia del Ministerio (lib/rutaRefuerzo.js).
   const conRutaRefuerzo = (selectedGroups ?? []).some((c) => {
@@ -5533,6 +5546,7 @@ function CuadernoEditor({ userId }) {
             area={config.area}
             maestro={config.maestro}
             onDescargar={descargarRuta}
+            guardadoEn={estrategiaEn}
           />
         </Suspense>
       ) : null}
