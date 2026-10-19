@@ -4,6 +4,8 @@ import {
   cerrarCasa,
   cerrarRonda,
   clasificar,
+  comparacionRonda,
+  diasDeLaSemana,
   informe,
   listaTablas,
   modoDe,
@@ -12,6 +14,7 @@ import {
   siguienteDe,
   sumarDias,
   tocaRepaso,
+  ultimasRondas,
   umbral,
 } from './escalera.js'
 
@@ -75,7 +78,9 @@ describe('escalera 🌱 → 🌿 → ⭐ → ✅', () => {
     // Lo mismo si el papá cuenta «Le costó» en casa.
     expect(cerrarCasa(sup, 'costo', '2026-10-20').pr.nivel).toBe('OK')
     // Ya hecho el repaso, seguir jugando nunca lo baja.
-    expect(cerrarRonda(pr('OK', { repasoEn: null }), ronda(0, 0, 6), '2026-11-30').pr.nivel).toBe('OK')
+    expect(cerrarRonda(pr('OK', { repasoEn: null }), ronda(0, 0, 6), '2026-11-30').pr.nivel).toBe(
+      'OK',
+    )
   })
 
   it('si casi nada le salió solo, se ofrece bajar un escalón (nunca en 🌱)', () => {
@@ -163,5 +168,61 @@ describe('camino y semana', () => {
     }
     const s = resumenSemana(lista, prog, D2)
     expect(s).toMatchObject({ dias: 2, subio: 1, solo: 8, ayuda: 3 })
+  })
+})
+
+describe('que el avance se note', () => {
+  it('compara con la ronda anterior del mismo nivel, aunque hoy haya subido', () => {
+    let p = pr('N')
+    p = cerrarRonda(p, ronda(2, 1, 3), D1).pr
+    const c = cerrarRonda(p, ronda(5, 1), D2)
+    expect(c.tipo).toBe('sube')
+    expect(comparacionRonda(c.pr, c.cuenta)).toMatchObject({ antes: 2, hoy: 5, dif: 3 })
+    expect(comparacionRonda(c.pr, c.cuenta).msg).toContain('3 más')
+  })
+
+  it('no compara un 🌿 con un 🌱, ni la primera ronda con nada', () => {
+    let p = pr('N')
+    p = cerrarRonda(p, ronda(5, 1), D1).pr
+    const c = cerrarRonda(p, ronda(2, 0, 4), D2)
+    expect(comparacionRonda(c.pr, c.cuenta)).toBe(null)
+    const primera = cerrarRonda(pr('N'), ronda(1, 0, 5), D1)
+    expect(comparacionRonda(primera.pr, primera.cuenta)).toBe(null)
+  })
+
+  it('si hoy le fue peor no dice «bajó»', () => {
+    let p = pr('P')
+    p = cerrarRonda(p, ronda(4, 0, 2), D1).pr
+    const c = cerrarRonda(p, ronda(2, 0, 4), D2)
+    const r = comparacionRonda(c.pr, c.cuenta)
+    expect(r.msg).toBe('Sigue practicando: la vez pasada resolvió 4 solo.')
+    expect(r.msg).not.toMatch(/baj/i)
+  })
+
+  it('la semana del papá son los últimos 7 días con su letra, juego o casa', () => {
+    const lista = [{ id: 'mat-3-n-f0' }, { id: 'cyl-3-fl-f0' }]
+    const prog = {
+      'mat-3-n-f0': pr('P', { historial: [{ fecha: D1, solo: 3, ayuda: 0, no: 3 }] }),
+      'cyl-3-fl-f0': pr('N', { historial: [{ fecha: '2026-10-14', casa: true, resultado: 'si' }] }),
+    }
+    const d = diasDeLaSemana(lista, prog, D2)
+    expect(d).toHaveLength(7)
+    expect(d.at(-1)).toMatchObject({ fecha: D2, letra: 'L', hoy: true, jugo: false })
+    expect(d.filter((x) => x.jugo).map((x) => x.fecha)).toEqual(['2026-10-14', D1])
+  })
+
+  it('el gráfico muestra el último aprendizaje jugado, sin las paradas en casa', () => {
+    const lista = [{ id: 'mat-3-n-f0' }, { id: 'mat-3-n-f1' }]
+    const h = (fecha, solo) => ({ fecha, nivel: 'N', solo, ayuda: 0, no: 6 - solo })
+    const prog = {
+      'mat-3-n-f0': pr('N', { historial: [h('2026-10-10', 1), h('2026-10-11', 2)] }),
+      'mat-3-n-f1': pr('N', {
+        historial: [h(D1, 2), { fecha: D1, casa: true, resultado: 'si' }, h(D2, 4)],
+      }),
+    }
+    const u = ultimasRondas(lista, prog)
+    expect(u.a.id).toBe('mat-3-n-f1')
+    expect(u.rondas.map((r) => r.solo)).toEqual([2, 4])
+    expect(ultimasRondas(lista, { 'mat-3-n-f0': pr('N', { historial: [h(D1, 1)] }) })).toBe(null)
   })
 })

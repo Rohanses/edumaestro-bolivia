@@ -318,3 +318,64 @@ export function resumenSemana(lista, prog, hoy) {
     ayuda: filas.reduce((s, f) => s + (f.h.ayuda || 0), 0),
   }
 }
+
+// ── Que el avance se note (dueño, 19-10-2026) ──────────────────────────────
+// Subir pide 5 de 6 resueltas solo, así que un niño que pasa de 2 a 4 no ve
+// ningún cambio en la escalera. Esto compara rondas para que el esfuerzo se vea
+// aunque todavía no suba. Sale de `historial`: no hace falta guardar nada más.
+
+/** Las rondas de juego (no las paradas en casa) de un aprendizaje, en orden. */
+export const rondasDeJuego = (pr) =>
+  (pr?.historial ?? []).filter((h) => !h.casa && typeof h.solo === 'number')
+
+/**
+ * La ronda recién cerrada frente a la anterior del MISMO nivel: comparar un 🌿
+ * con un 🌱 no dice nada, porque los ejercicios son otros. Nunca dice «bajó».
+ */
+export function comparacionRonda(prDespues, cuenta) {
+  const rondas = rondasDeJuego(prDespues)
+  const hoy = rondas.at(-1)
+  if (!hoy) return null
+  const antes = rondas
+    .slice(0, -1)
+    .reverse()
+    .find((h) => h.nivel === hoy.nivel)
+  if (!antes) return null
+  const dif = cuenta.solo - antes.solo
+  const msg =
+    dif > 0
+      ? `💪 ¡${dif} más que la vez pasada!`
+      : dif === 0
+        ? 'Igual que la vez pasada. ¡A seguir!'
+        : `Sigue practicando: la vez pasada resolvió ${antes.solo} solo.`
+  return { antes: antes.solo, hoy: cuenta.solo, total: cuenta.total, dif, msg }
+}
+
+const LETRA_DIA = ['D', 'L', 'M', 'M', 'J', 'V', 'S']
+/** Los últimos 7 días con su letra y si practicó (juego o actividad en casa). */
+export function diasDeLaSemana(lista, prog, hoy) {
+  const jugados = new Set()
+  for (const a of lista) for (const h of prog[a.id]?.historial ?? []) jugados.add(h.fecha)
+  return Array.from({ length: 7 }, (_, k) => {
+    const fecha = sumarDias(hoy, k - 6)
+    const [y, m, d] = fecha.split('-').map(Number)
+    return {
+      fecha,
+      letra: LETRA_DIA[new Date(y, m - 1, d).getDay()],
+      jugo: jugados.has(fecha),
+      hoy: fecha === hoy,
+    }
+  })
+}
+
+/** El último aprendizaje que jugó y sus últimas rondas, para el gráfico del papá. */
+export function ultimasRondas(lista, prog, n = 6) {
+  let ultimo = null
+  for (const a of lista) {
+    const r = rondasDeJuego(prog[a.id])
+    const f = r.at(-1)?.fecha
+    if (f && (!ultimo || f >= ultimo.fecha)) ultimo = { a, fecha: f, rondas: r }
+  }
+  if (!ultimo || ultimo.rondas.length < 2) return null
+  return { a: ultimo.a, rondas: ultimo.rondas.slice(-n) }
+}
