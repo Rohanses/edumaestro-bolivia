@@ -1,5 +1,10 @@
 import { claveAreaPrimaria } from './areasPrimaria.js'
 import {
+  PREFIJO_SECUNDARIA,
+  esEstrategiaSecundaria,
+  estrategiaSecundariaDeArea,
+} from './estrategiaSecundaria.js'
+import {
   APRENDIZAJES,
   CONTEXTO,
   ENCAJAN,
@@ -31,8 +36,9 @@ import {
  *   criterios la fija la carga horaria (pdcFormato.cupoCriterios) y la
  *   Estrategia verifica con Logrado / En proceso / No logrado, no con puntos.
  *
- * Sólo Primaria: Inicial no tiene Anexo 1 por materia y Secundaria no tiene
- * Estrategia.
+ * Sólo Primaria: Inicial no tiene Anexo 1 por materia. Secundaria tiene su
+ * propio documento, por capacidades y no por aprendizajes: va en
+ * lib/estrategiaSecundaria.js y entra por `estrategiaDeArea`.
  */
 
 export const MOMENTOS_ESTRATEGIA = [
@@ -167,7 +173,11 @@ export function rotuloEstrategia(a) {
 /** ¿La línea la puso este módulo? */
 export const esLineaEstrategia = (linea) => {
   const l = String(linea ?? '').trim()
-  return l.startsWith(PREFIJO_ACTIVIDAD) || l.startsWith(PREFIJO_GRUPOS)
+  return (
+    l.startsWith(PREFIJO_ACTIVIDAD) ||
+    l.startsWith(PREFIJO_GRUPOS) ||
+    l.startsWith(PREFIJO_SECUNDARIA)
+  )
 }
 
 /** El texto sin las líneas de la Estrategia (para reponerlas o quitarlas). */
@@ -187,6 +197,12 @@ export const sinLineasEstrategia = (texto) =>
 export function estrategiaDeArea(areaObj, { nivel, grado } = {}) {
   const est = areaObj?.estrategia
   if (!est?.id) return null
+  if (esEstrategiaSecundaria(est)) {
+    const sec = estrategiaSecundariaDeArea(areaObj, { nivel })
+    if (!sec) return null
+    const momento = nombreMomento(est.momento)
+    return { ...sec, porSemana: sec.porSemana.map((p) => p && { ...p, momento }) }
+  }
   const clave = claveMateriaEstrategia({ nivel, area: areaObj.area, grado })
   if (!clave) return null
   const temas = [0, 1, 2, 3].map((i) => areaObj.semanas?.[i]?.contenido?.titulo ?? '')
