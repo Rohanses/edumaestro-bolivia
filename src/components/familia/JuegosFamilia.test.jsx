@@ -127,4 +127,31 @@ describe('JuegosFamilia', () => {
     fireEvent.click(boton('Volver al camino'))
     expect(document.querySelector('.parada .nodo').textContent).toBeTruthy()
   })
+
+  it('arriba del juego va el aprendizaje del Anexo 1; la meta se llena y al terminar se compara', async () => {
+    vi.useFakeTimers()
+    // La vez pasada, en 🌱, resolvió 2 solo.
+    guardado['mat-3-n-f0'] = {
+      nivel: 'N',
+      dias: [],
+      repasoEn: null,
+      historial: [{ fecha: '2026-10-01', nivel: 'N', solo: 2, ayuda: 0, no: 4, tipo: 'falta' }],
+    }
+    await montar()
+    fireEvent.click(boton('Matemática'))
+    fireEvent.click(document.querySelector('.parada.aqui .jugar'))
+    const franja = document.querySelector('.franja')
+    expect(franja.textContent).toContain('Multiplicación y división exacta de números naturales')
+    expect(franja.textContent).not.toContain('Anexo 1')
+    fireEvent.click(franja)
+    expect(franja.textContent).toContain('Anexo 1 de la Estrategia Nacional 2026 · Matemática 3.°')
+    expect(document.querySelector('.meta-vivo').textContent).toContain('0 de 5 solo')
+    responderBien()
+    expect(document.querySelector('.meta-vivo').textContent).toContain('1 de 5 solo')
+    for (let k = 0; k < 5; k++) responderBien()
+    await act(async () => {})
+    expect(document.querySelector('.trabajo').textContent).toContain('Hoy trabajaste')
+    expect(document.querySelector('.compara').textContent).toContain('¡4 más que la vez pasada!')
+    expect(document.querySelector('.subida')).toBeTruthy()
+  })
 })
