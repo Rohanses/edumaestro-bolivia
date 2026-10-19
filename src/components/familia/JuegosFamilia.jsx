@@ -7,8 +7,18 @@ import {
 } from '../../lib/familiaHijos.js'
 import { armarRonda, frac, nombreJuego, pick } from '../../lib/juegosFamilia/generadores.js'
 import {
+  ALBUM,
   ESCALON,
   MATERIAS,
+  MINUTOS_CON_MONEDAS,
+  MONEDAS,
+  albumDe,
+  estrellasDe,
+  monedasCasa,
+  monedasRonda,
+  sumarMonedas,
+  tocaMiniReto,
+  totalMonedas,
   ORDEN,
   cambiarNivel,
   cerrarCasa,
@@ -33,11 +43,15 @@ import {
   umbral,
 } from '../../lib/juegosFamilia/escalera.js'
 import {
+  RETOS_CON_MONEDAS_AL_DIA,
   cargarProgreso,
   guardarProgreso,
   minutosHoy,
+  retosHoy,
+  sumarReto,
   sumarSegundos,
 } from '../../lib/juegosFamilia/progreso.js'
+import { retoAlAzar } from '../../lib/juegosFamilia/miniRetos.js'
 import { traducirError } from '../../lib/traducirError.js'
 import './juegosFamilia.css'
 
@@ -58,7 +72,10 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
   const [pantalla, setPantalla] = useState({ tipo: 'materias' })
-  const [fiesta, setFiesta] = useState(null)
+  // Festejos en fila: subir de escalón y ganar una figurita pueden llegar juntos.
+  const [fiestas, setFiestas] = useState([])
+  const fiesta = fiestas[0] ?? null
+  const [miniReto, setMiniReto] = useState(null)
   const [, setActividadesListas] = useState(false)
   const hoy = fechaLocal()
 
@@ -96,18 +113,32 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
   }, [hijo.id, aprendizajes])
 
   const prDe = useCallback((id) => prog?.[id] ?? progresoVacio(), [prog])
+  // Lo último guardado, para los que guardan desde una pantalla abierta antes
+  // (la actividad en casa): así no pisan monedas ganadas mientras tanto.
+  const progRef = useRef(prog)
+  useEffect(() => {
+    progRef.current = prog
+  }, [prog])
+  const prActual = (id) => progRef.current?.[id] ?? progresoVacio()
 
   const guardar = useCallback(
     (id, pr) => {
+      const antes = totalMonedas(progRef.current)
+      const despues = antes - (progRef.current?.[id]?.monedas ?? 0) + (pr.monedas ?? 0)
+      progRef.current = { ...progRef.current, [id]: pr }
       setProg((p) => ({ ...p, [id]: pr }))
       guardarProgreso(hijo.id, id, pr).catch((err) => setError(traducirError(err)))
+      const nueva = albumDe(despues).ganadas
+      if (nueva > albumDe(antes).ganadas)
+        setFiestas((f) => [...f, { tipo: 'figurita', figurita: ALBUM[nueva - 1], total: despues }])
     },
     [hijo.id],
   )
 
   const celebrar = (tipo, a, pr, msg) => {
     if (!msg || tipo === 'falta' || tipo === 'practica') return
-    setFiesta({ tipo, a, pr, msg })
+    // El escalón va antes que la figurita que la misma ronda haya dado.
+    setFiestas((f) => [{ tipo, a, pr, msg }, ...f])
   }
 
   if (!prog) {
@@ -119,7 +150,37 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
   }
 
   const delArea = (area) => aprendizajes.filter((a) => a.area === area)
-  const capa = fiesta ? <Fiesta {...fiesta} onCerrar={() => setFiesta(null)} /> : null
+  const total = totalMonedas(prog)
+  const cerrarFiesta = () => setFiestas((f) => f.slice(1))
+  const capa = (
+    <>
+      {fiesta ? (
+        fiesta.tipo === 'figurita' ? (
+          <FiestaFigurita {...fiesta} onCerrar={cerrarFiesta} />
+        ) : (
+          <Fiesta {...fiesta} onCerrar={cerrarFiesta} />
+        )
+      ) : null}
+      {miniReto && !fiesta ? (
+        <MiniReto
+          {...miniReto}
+          conMonedas={retosHoy(hijo.id) < RETOS_CON_MONEDAS_AL_DIA}
+          onListo={(hecho) => {
+            const { a } = miniReto
+            setMiniReto(null)
+            if (!hecho || retosHoy(hijo.id) >= RETOS_CON_MONEDAS_AL_DIA) return
+            sumarReto(hijo.id)
+            guardar(a.id, sumarMonedas(prActual(a.id), MONEDAS.miniReto))
+          }}
+          onOtro={() => setMiniReto((m) => ({ ...m, reto: retoAlAzar(m.a.id, m.reto) }))}
+        />
+      ) : null}
+    </>
+  )
+  const abrirMiniReto = (a) => {
+    const reto = retoAlAzar(a.id)
+    if (reto) setMiniReto({ a, reto })
+  }
   const aviso = error ? (
     <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p>
   ) : null
@@ -132,15 +193,23 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
       nivel,
       nivelAntes: prDe(a.id).nivel,
       vez: Date.now(),
-      // En una parada «en casa», lo que el papá cuenta mueve la escalera.
-      alRegistrar:
-        a.modo === 'casa'
-          ? (r) => {
-              const cierre = cerrarCasa(prDe(a.id), r.resultado, fechaLocal())
-              guardar(a.id, cierre.pr)
-              celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
-            }
-          : null,
+      // En una parada «en casa», lo que el papá cuenta mueve la escalera. Si
+      // la actividad viene después de un juego, sólo da sus monedas.
+      alRegistrar: (r) => {
+        if (a.modo === 'casa') {
+          const cierre = monedasCasa(
+            cerrarCasa(prActual(a.id), r.resultado, fechaLocal()),
+            r.resultado,
+          )
+          guardar(a.id, cierre.pr)
+          celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
+          setPantalla((p) => ({ ...p, monedas: cierre.monedas }))
+          return
+        }
+        const n = MONEDAS.casa[r.resultado] ?? 0
+        guardar(a.id, sumarMonedas(prActual(a.id), n))
+        setPantalla((p) => ({ ...p, monedas: { ganadas: n, detalle: [['Actividad en casa', n]] } }))
+      },
     })
   // Desde el final de un juego o de una actividad en casa: subir de nivel o
   // pasar al siguiente aprendizaje sin volver a buscarlo en el camino.
@@ -171,6 +240,8 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
                 lista={delArea(a.area)}
                 pr={prDe(id)}
                 nivelAntes={pantalla.nivelAntes}
+                ganadas={pantalla.monedas}
+                total={total}
                 {...pasos}
               />
             ) : null,
@@ -204,7 +275,10 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
               if (fin.reto) return setPantalla({ tipo: 'reto', id: a.id, bien: fin.bien })
               // La fecha del momento en que termina, no la del último dibujo:
               // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
-              const cierre = cerrarRonda(pr, fin.res, fechaLocal())
+              const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal()), {
+                miniReto: fin.miniReto,
+                sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
+              })
               guardar(a.id, cierre.pr)
               setPantalla({
                 tipo: 'resultado',
@@ -260,6 +334,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
             pr={prDe(a.id)}
             lista={delArea(a.area)}
             pasos={pasos}
+            total={total}
             onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
             onOtra={() => jugar(a.id)}
             onReto={() => jugar(a.id, true)}
@@ -281,6 +356,17 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
     )
   }
 
+  if (pantalla.tipo === 'album') {
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          <Album hijo={hijo} total={total} onVolver={() => setPantalla({ tipo: 'materias' })} />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
   if (pantalla.tipo === 'camino') {
     return (
       <div className="juegos-familia min-h-screen bg-surface">
@@ -296,6 +382,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
             onJugar={(a) => jugar(a.id)}
             onCasa={(x) => abrirCasa(x)}
             onNivel={(a, nivel) => guardar(a.id, cambiarNivel(prDe(a.id), nivel))}
+            onMiniReto={abrirMiniReto}
           />
         </div>
         {capa}
@@ -319,6 +406,8 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
           prog={prog}
           hoy={hoy}
           hijo={hijo}
+          total={total}
+          onAlbum={() => setPantalla({ tipo: 'album' })}
           onArea={(area) => setPantalla({ tipo: 'camino', area })}
         />
       </div>
@@ -361,7 +450,7 @@ function Barra({ n, t }) {
 }
 
 // ── Materias: Matemática y Lenguaje, con su avance; abajo, lo del papá ─────────
-function Materias({ aprendizajes, prog, hoy, hijo, onArea }) {
+function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea }) {
   const min = minutosHoy(hijo.id)
   const semana = resumenSemana(aprendizajes, prog, hoy)
   const ganadas = aprendizajes.filter((a) => prog[a.id]?.nivel === 'OK')
@@ -369,6 +458,7 @@ function Materias({ aprendizajes, prog, hoy, hijo, onArea }) {
   const ultimas = ultimasRondas(aprendizajes, prog)
   return (
     <>
+      <Bolsa hijo={hijo} total={total} onAlbum={onAlbum} />
       <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
         Primero juega en el celular, después hacen juntos la actividad en casa. Con 5 a 10 minutos
         al día alcanza.
@@ -476,7 +566,19 @@ function Materias({ aprendizajes, prog, hoy, hijo, onArea }) {
 }
 
 // ── Camino: las 6 paradas suben hasta la cumbre ────────────────────────────────
-function Camino({ area, lista, prog, hoy, hijo, aviso, onMaterias, onJugar, onCasa, onNivel }) {
+function Camino({
+  area,
+  lista,
+  prog,
+  hoy,
+  hijo,
+  aviso,
+  onMaterias,
+  onJugar,
+  onCasa,
+  onNivel,
+  onMiniReto,
+}) {
   const m = MATERIAS[area]
   const sig = siguienteDe(lista, prog)
   const hechos = superados(lista, prog)
@@ -530,6 +632,7 @@ function Camino({ area, lista, prog, hoy, hijo, aviso, onMaterias, onJugar, onCa
                   <div className="dom">
                     {i + 1}. {a.dominio}
                     {a.modo === 'casa' ? ' · 🏠 en casa' : ''}
+                    {pr.monedas ? <span className="p-mon"> · 🪙 {pr.monedas}</span> : null}
                   </div>
                   <h3>{a.texto}</h3>
                   <Escalera nivel={pr.nivel} />
@@ -575,6 +678,11 @@ function Camino({ area, lista, prog, hoy, hijo, aviso, onMaterias, onJugar, onCa
                       {repaso ? '🔁 Repasar en casa' : '🏠 Hacer en casa'}
                     </button>
                   )}
+                  {retoAlAzar(a.id) ? (
+                    <button type="button" className="sec mini-btn" onClick={() => onMiniReto(a)}>
+                      ⚡ Mini reto de 2 minutos
+                    </button>
+                  ) : null}
                   {a.modo === 'casa' && !sup ? (
                     <div className="tipo">
                       Se trabaja hablando o escribiendo a mano. Al final de la actividad cuéntenos
@@ -763,13 +871,25 @@ function GraficoRondas({ a, rondas }) {
  * al siguiente aprendizaje del camino (en el orden del Anexo 1). Nada está
  * bloqueado, así que el siguiente se ofrece aunque éste no esté superado.
  */
-function SiguientePaso({ a, lista, pr, nivelAntes, onNivel, onAprendizaje, onCamino, children }) {
+function SiguientePaso({
+  a,
+  lista,
+  pr,
+  nivelAntes,
+  ganadas,
+  total,
+  onNivel,
+  onAprendizaje,
+  onCamino,
+  children,
+}) {
   const subio =
     nivelAntes != null && pr.nivel !== 'OK' && ORDEN.indexOf(pr.nivel) > ORDEN.indexOf(nivelAntes)
   const i = lista.findIndex((x) => x.id === a.id)
   const sig = i >= 0 ? lista[i + 1] : null
   return (
     <div className="que-sigue">
+      {ganadas?.ganadas ? <MonedasGanadas m={ganadas} total={total} /> : null}
       <div className="eti">¿Qué sigue?</div>
       {subio ? (
         <button type="button" className="jugar" onClick={() => onNivel(a)}>
@@ -799,6 +919,209 @@ function SiguientePaso({ a, lista, pr, nivelAntes, onNivel, onAprendizaje, onCam
         Volver al camino
       </button>
     </div>
+  )
+}
+
+// ── Monedas, álbum y mini retos (dueño, 19-10-2026) ───────────────────────────
+function Bolsa({ hijo, total, onAlbum }) {
+  const al = albumDe(total)
+  return (
+    <div className="monedero">
+      <div className="b-fila">
+        <span className="b-eti">Monedas de {hijo.apodo}</span>
+        {onAlbum ? (
+          <button type="button" className="b-album" onClick={onAlbum}>
+            📒 Álbum · {al.ganadas} de {ALBUM.length}
+          </button>
+        ) : null}
+      </div>
+      <div className="b-fila">
+        <span className="b-total">🪙 {total}</span>
+        <small>
+          {al.completo
+            ? '¡Álbum completo! 🎉'
+            : `${al.faltan === 1 ? 'Falta 1' : `Faltan ${al.faltan}`} para la próxima figurita`}
+        </small>
+      </div>
+      <div className="b-barra" aria-hidden="true">
+        <i style={{ width: `${al.avance * 100}%` }} />
+      </div>
+    </div>
+  )
+}
+
+/** Lo que dio cada moneda de la ronda o de la actividad. */
+function MonedasGanadas({ m, total }) {
+  if (!m) return null
+  if (m.sinMonedas)
+    return (
+      <div className="ganadas-mon">
+        <p className="mini">
+          Hoy ya jugó sus {MINUTOS_CON_MONEDAS} minutos con monedas. La ronda cuenta igual para su
+          escalera; mañana gana más. 🌙
+        </p>
+      </div>
+    )
+  if (!m.ganadas) return null
+  const al = albumDe(total)
+  return (
+    <div className="ganadas-mon">
+      <div className="gm-num">+{m.ganadas} 🪙</div>
+      <div className="gm-det">
+        {m.detalle.map(([t, n]) => (
+          <div key={t}>
+            <span>{t}</span>
+            <b>+{n}</b>
+          </div>
+        ))}
+      </div>
+      <div className="b-fila">
+        <span className="b-total chico">🪙 {total}</span>
+        <small>{al.completo ? '¡Álbum completo!' : `Faltan ${al.faltan} para la figurita`}</small>
+      </div>
+      <div className="b-barra" aria-hidden="true">
+        <i style={{ width: `${al.avance * 100}%` }} />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Un mini reto de 2 minutos sin materiales, con mamá o papá. Sale de sorpresa
+ * a mitad de una ronda o desde el camino; siempre se puede saltar.
+ */
+function MiniReto({ reto, sorpresa, conMonedas, onListo, onOtro }) {
+  const [verRespuesta, setVerRespuesta] = useState(false)
+  return (
+    <div className="velo-reto" role="dialog" aria-modal="true" aria-label={reto.titulo}>
+      <div className="reto-caja">
+        <div className="r-ic" aria-hidden="true">
+          ⚡
+        </div>
+        <span className="r-eti">{sorpresa ? 'Mini reto sorpresa' : 'Mini reto'}</span>
+        <h2>{reto.titulo}</h2>
+        <p className="r-txt">{reto.texto}</p>
+        <button
+          type="button"
+          className="oir"
+          onClick={() => hablar(`${reto.titulo}. ${reto.texto}`)}
+        >
+          🔊 Escuchar
+        </button>
+        <div className="r-chips">
+          <span>⏱ 2 minutos</span>
+          <span>Sin materiales</span>
+          <span>Con mamá o papá</span>
+        </div>
+        {reto.ayuda ? <p className="r-ayuda">👀 {reto.ayuda}</p> : null}
+        {reto.respuesta ? (
+          verRespuesta ? (
+            <p className="r-resp">Respuesta: {reto.respuesta}</p>
+          ) : (
+            <button type="button" className="enlace" onClick={() => setVerRespuesta(true)}>
+              Ver la respuesta (para mamá o papá)
+            </button>
+          )
+        ) : null}
+        <button type="button" className="jugar" onClick={() => onListo(true)}>
+          ¡Lo hicimos!{conMonedas ? ` +${MONEDAS.miniReto} 🪙` : ''}
+        </button>
+        {onOtro ? (
+          <button type="button" className="sec" onClick={onOtro}>
+            🔀 Otro reto
+          </button>
+        ) : null}
+        <button type="button" className="sec" onClick={() => onListo(false)}>
+          {sorpresa ? 'Ahora no, seguir jugando' : 'Ahora no'}
+        </button>
+        {!conMonedas ? (
+          <p className="mini">Hoy ya ganó las monedas de los mini retos; igual vale jugarlo.</p>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function FiestaFigurita({ figurita, onCerrar }) {
+  return (
+    <div className="fiesta" role="dialog" aria-modal="true" aria-label="¡Figurita nueva!">
+      <div className="confeti" aria-hidden="true">
+        {Array.from({ length: 28 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: `${(i * 37) % 100}%`,
+              animationDelay: `${(i % 7) * 0.12}s`,
+              background: COLORES_CONFETI[i % 5],
+            }}
+          />
+        ))}
+      </div>
+      <div className="f-caja super">
+        <div className="f-emoji">{figurita.e}</div>
+        <h2>¡Figurita nueva!</h2>
+        <p className="f-ins">{figurita.n}</p>
+        <p>{figurita.d}</p>
+        <button type="button" className="jugar" onClick={onCerrar}>
+          ¡A mi álbum!
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function Album({ hijo, total, onVolver }) {
+  const al = albumDe(total)
+  const [abierta, setAbierta] = useState(null)
+  return (
+    <section className="album">
+      <button type="button" className="salir" onClick={onVolver}>
+        ‹ Volver
+      </button>
+      <h2>📒 Álbum de {hijo.apodo}</h2>
+      <p className="mini">
+        Animales de Bolivia · {al.ganadas} de {ALBUM.length}. Una figurita cada 20 monedas. Toquen
+        una para leer su dato juntos.
+      </p>
+      <Bolsa hijo={hijo} total={total} />
+      <div className="a-grid">
+        {ALBUM.map((f, i) => {
+          const tiene = i < al.ganadas
+          return (
+            <button
+              key={f.n}
+              type="button"
+              className={`a-fig ${tiene ? '' : 'falta'} ${i === al.ganadas ? 'prox' : ''}`}
+              disabled={!tiene}
+              aria-label={tiene ? f.n : `Figurita ${i + 1}: todavía no`}
+              onClick={() => setAbierta(f)}
+            >
+              <span aria-hidden="true">{f.e}</span>
+              <small>{tiene ? f.n : i === al.ganadas ? `🪙 ${(i + 1) * 20}` : '?'}</small>
+            </button>
+          )
+        })}
+      </div>
+      {abierta ? (
+        <div className="a-dato">
+          <strong>
+            {abierta.e} {abierta.n}
+          </strong>
+          <p>{abierta.d}</p>
+          <button
+            type="button"
+            className="oir"
+            onClick={() => hablar(`${abierta.n}. ${abierta.d}`)}
+          >
+            🔊 Escuchar
+          </button>
+        </div>
+      ) : null}
+      <p className="ficha">
+        Las monedas nunca se pierden y no se comparan con otros niños. Son para motivar: no cambian
+        la escalera ni la nota de la escuela.
+      </p>
+    </section>
   )
 }
 
@@ -919,6 +1242,10 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
   })
   const e = j.ronda[j.i]
   const terminado = useRef(false)
+  // Mini reto sorpresa: más o menos 1 de cada 3 rondas, a mitad de la ronda.
+  const [sorpresa] = useState(() => (!reto && tocaMiniReto() ? retoAlAzar(a.id) : null))
+  const [sorpresaLista, setSorpresaLista] = useState(false)
+  const retoHecho = useRef(false)
 
   const terminar = useCallback(
     (estado) => {
@@ -930,6 +1257,7 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
         res: estado.carrera ? estado.res : estado.ronda.map((_, k) => estado.res[k] ?? 'no'),
         errores: estado.errores,
         fallos: estado.fallos,
+        miniReto: retoHecho.current,
       })
     },
     [reto, onTerminar],
@@ -1042,8 +1370,21 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
   }
 
   const total = j.carrera ? null : j.ronda.length
+  const verSorpresa =
+    sorpresa && !sorpresaLista && total && j.i === Math.floor(total / 2) && !j.marca
   return (
     <section className="juego">
+      {verSorpresa ? (
+        <MiniReto
+          reto={sorpresa}
+          sorpresa
+          conMonedas
+          onListo={(hecho) => {
+            retoHecho.current = hecho
+            setSorpresaLista(true)
+          }}
+        />
+      ) : null}
       <div className="barra-juego">
         <button
           type="button"
@@ -1446,6 +1787,7 @@ function Resultado({
   pr,
   lista,
   pasos,
+  total: monedasTotal,
   onCamino,
   onOtra,
   onReto,
@@ -1453,7 +1795,7 @@ function Resultado({
   onBajar,
 }) {
   const { solo, ayuda, no, total } = cierre.cuenta
-  const estrellas = solo / total >= 0.84 ? 3 : (solo + ayuda) / total >= 0.5 ? 2 : 1
+  const estrellas = estrellasDe(cierre.cuenta)
   const inf = informe(a.id, fin.errores, cierre.cuenta)
   const casa = actividadDeAprendizaje(a.id, nivelJugado)
   const hist = (pr.historial ?? []).slice(-5).reverse()
@@ -1481,6 +1823,7 @@ function Resultado({
         </small>
       </div>
       <Comparacion c={comparacion} />
+      <MonedasGanadas m={cierre.monedas} total={monedasTotal} />
       <div className={`progreso ${cierre.tipo}`}>
         <Escalera nivel={pr.nivel} compacta />
         <div>{cierre.msg}</div>
