@@ -87,6 +87,7 @@ import { conNotasDeOtroPdc, etiquetaDeGrupo, gruposDeParalelos, unirPlanesDePara
 import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
 // Los indicadores y actividades de los Anexos pesan: se bajan al abrir la ruta.
 const RutaRefuerzo = lazy(() => import("../components/RutaRefuerzo.jsx"));
+const EstrategiaSecundariaCuaderno = lazy(() => import("../components/EstrategiaSecundariaCuaderno.jsx"));
 import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
 import { documentosDesactualizados, huellaDe, olvidarDescarga, registrarDescarga } from "../lib/documentosVinculados.js";
@@ -1340,6 +1341,7 @@ function CuadernoEditor({ userId }) {
   // La Ruta de refuerzo de la Estrategia de Fortalecimiento 2026 (lib/rutaRefuerzo.js).
   const [refuerzo, setRefuerzo] = useState(guardado?.refuerzo ?? {});
   const [rutaAbierta, setRutaAbierta] = useState(abrirAlEntrar === "ruta");
+  const [estrategiaSecAbierta, setEstrategiaSecAbierta] = useState(false);
   const [autoImprimirAbierto, setAutoImprimirAbierto] = useState(false);
   // Qué documentos se descargaron y con qué versión de cada PDC (02-10-2026):
   // si el PDC cambia después, el documento aparece «por actualizar».
@@ -1572,6 +1574,9 @@ function CuadernoEditor({ userId }) {
     const g = Number(String(c.grade ?? "").match(/\d{1,2}/)?.[0] ?? 0);
     return (nivel.includes("primaria") && g >= 1 && g <= 6) || (nivel.includes("inicial") && g >= 1 && g <= 2);
   });
+  // Secundaria tiene su propio documento de la Estrategia, por capacidades
+  // (lib/estrategiaSecundaria.js, 19-10-2026).
+  const conEstrategiaSecundaria = (selectedGroups ?? []).some((c) => String(c.level ?? "").toLowerCase().includes("secundaria"));
   const feriados = useMemo(() => feriadosNacionales(config.gestion), [config.gestion]);
   const sinClase = useMemo(
     () => fechasSinClase({ gestion: config.gestion, quitados: config.feriadosQuitados, agregadas: config.sinClase }),
@@ -3534,6 +3539,17 @@ function CuadernoEditor({ userId }) {
       setError("No se pudo crear el informe del trimestre. Intenta de nuevo.");
     }
   }
+  async function descargarInformeSecundaria({ curso, periodo }) {
+    try {
+      const { crearInformeSecundariaPdf } = await import("../lib/informeEstrategiaSecundaria.js");
+      const doc = crearInformeSecundariaPdf({ config: configParaExportar, curso, periodo, refuerzo, claveDe: claveEstudiante });
+      doc.save(nombreCuaderno(`informe-estrategia-${periodo.id}`, { config, grupos: [curso] }));
+      track("informe_estrategia_sec_descargado", { estudiantes: curso.students?.length ?? 0 });
+    } catch (error) {
+      console.error(error);
+      setError("No se pudo crear el informe de la Estrategia. Intenta de nuevo.");
+    }
+  }
   async function descargarLogros({ curso, cursos, periodo, items, fecha, conDemostracion }) {
     const lista = cursos?.length ? cursos : [curso];
     if (!(await asegurarPago())) return;
@@ -3994,6 +4010,7 @@ function CuadernoEditor({ userId }) {
     { id: "logros", grupo: "notas", icono: "🏅", tono: "success", oculta: !conPuntaje, titulo: "Evaluación de logros", que: "La evaluación de logros del trimestre. No suma a la nota.", claves: "logros", onClick: () => setLogrosAbierto(true) },
     { id: "cierre", grupo: "notas", icono: "✅", tono: "slate", oculta: !conPuntaje, titulo: "Cierre del PDC", que: "Lo que falta de cada clase del mes, su resultado y confirmar.", claves: "cerrar mes pdc confirmar pendientes", contador: mesesSinConfirmar.length, contadorAlerta: mesesSinConfirmar.length > 0, onClick: () => setCierreAbierto(true) },
     { id: "ruta", grupo: "estudiantes", icono: "🧭", tono: "accent", destacada: conRutaRefuerzo, oculta: !conRutaRefuerzo, titulo: "Ruta de refuerzo", que: "Quién no logró cada indicador, estaciones, aviso a la familia y verificación.", claves: "refuerzo fortalecimiento estaciones nivelacion familia", onClick: () => setRutaAbierta(true) },
+    { id: "estrategia-sec", grupo: "estudiantes", icono: "🎯", tono: "accent", destacada: conEstrategiaSecundaria, oculta: !conEstrategiaSecundaria, titulo: "Estrategia Nacional", que: "Diagnóstico y cierre por capacidad (Inicial, En proceso, Logrado), sesiones e informe de diciembre.", claves: "estrategia fortalecimiento capacidades lectura escritura oral indagacion diagnostico secundaria", onClick: () => setEstrategiaSecAbierta(true) },
     { id: "nee", grupo: "estudiantes", icono: "🧩", tono: "primary", titulo: "Necesidades educativas", que: totalNee ? "Ver y editar a quienes tienen adaptaciones: su PDC las sugiere solo." : "Marca a quienes necesitan adaptaciones: el PDC las sugiere solo.", claves: "nee adaptaciones discapacidad inclusion", contador: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
     { id: "ausencias", grupo: "clase", icono: "✈️", tono: "danger", titulo: "Ausencias y tareas", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
     { id: "importar-nee", grupo: "estudiantes", icono: "📥", tono: "slate", titulo: "Importar lista de NEE", que: "Pega o sube la lista de la dirección: se marcan todos de una vez.", claves: "nee importar direccion", onClick: () => setImportarNeeAbierto(true) },
@@ -5546,6 +5563,22 @@ function CuadernoEditor({ userId }) {
             area={config.area}
             maestro={config.maestro}
             onDescargar={descargarRuta}
+            guardadoEn={estrategiaEn}
+          />
+        </Suspense>
+      ) : null}
+      {estrategiaSecAbierta && conEstrategiaSecundaria ? (
+        <Suspense fallback={null}>
+          <EstrategiaSecundariaCuaderno
+            abierto
+            onCerrar={() => setEstrategiaSecAbierta(false)}
+            cursos={selectedGroups}
+            periodos={periodosCuaderno}
+            periodoInicial={periodosCuaderno.some((p) => p.id === periodoEnCurso) ? periodoEnCurso : undefined}
+            refuerzo={refuerzo}
+            onRefuerzo={setRefuerzo}
+            area={config.area}
+            onDescargar={descargarInformeSecundaria}
             guardadoEn={estrategiaEn}
           />
         </Suspense>

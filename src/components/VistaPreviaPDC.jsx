@@ -650,6 +650,13 @@ export function TablaPrincipal({
                 {c}
               </p>
             ))}
+            {/* Secundaria: la actividad completa va al final del Word. */}
+            {area.materialEstrategia?.length ? (
+              <p className="pl-2 italic">
+                Al final del Word van las páginas del documento del Ministerio con la actividad
+                completa: {area.materialEstrategia.map((m) => `«${m.titulo}»`).join(', ')}.
+              </p>
+            ) : null}
           </div>
         ) : null}
       </>

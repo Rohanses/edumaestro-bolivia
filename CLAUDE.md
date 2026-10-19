@@ -42,6 +42,11 @@ correcto escrito en el repositorio: la información estaba, nadie la cruzó.
   Art. 50 y el Art. 51 II. Por eso la actividad va rotulada «articulada a» la Estrategia, nombra UN
   aprendizaje fundamental del Anexo 1 (nunca una capacidad general) y su criterio va aparte, sin
   puntaje (`lib/estrategiaEnMateria.js`).
+- **Estrategia Nacional en Secundaria** — su documento (DGES 2026) NO trae aprendizajes por año:
+  trabaja cinco capacidades con cuatro criterios cada una y 114 actividades por área (Anexo 1).
+  Por eso en Secundaria la capacidad SÍ va en el rótulo, siempre con su criterio y la actividad
+  del área; no se inventa una lista por año. Valoración Inicial / En proceso / Logrado, sin nota
+  (`lib/estrategiaSecundaria.js`, `scripts/estrategia-secundaria/LEEME.md`).
 - **RM 0186/2024** — Educación Especial, Modalidad Directa: la evaluación es **cualitativa**
   (`N.A.O.` / `A.O.C.A.` / `A.O.S.A.`), nunca la escala numérica de Regular. `A.O.S.A.` exige
   generalización demostrada (2 ambientes y 2 personas): una ejecución aislada no basta.
