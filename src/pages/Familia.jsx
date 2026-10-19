@@ -152,7 +152,7 @@ export default function Familia() {
         hijo={propio}
         Marco={Pantalla}
         onVolver={() => setVista('inicio')}
-        verActividad={({ id, nivel, onVolver, onRegistrado }) => {
+        verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => {
           const act = actividadDeAprendizaje(id, nivel)
           if (!act) return <ActividadPendiente id={id} onVolver={onVolver} />
           return (
@@ -161,6 +161,7 @@ export default function Familia() {
               nombre={propio.apodo}
               registro={{ hijoId: propio.id, indId: id, nivel }}
               onVolver={onVolver}
+              pie={pie}
               onRegistrado={(r) => {
                 setRegistros((rs) => [r, ...rs])
                 onRegistrado?.(r)
@@ -586,7 +587,7 @@ function Vincular({ primero, propios = [], onVinculado }) {
  * Una actividad en cuatro momentos. `docente`: a quién le llega el resultado
  * (sin maestro, el registro queda sólo para la familia).
  */
-function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado }) {
+function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado, pie = null }) {
   // Sin preguntas ni cosas que mirar, el cuarto momento es sólo «cómo les fue».
   const [momento, setMomento] = useState(0)
   const [respuestas, setRespuestas] = useState({})
@@ -795,6 +796,7 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
               </Button>
             )}
           </section>
+          {guardado ? pie : null}
         </>
       ) : null}
 
