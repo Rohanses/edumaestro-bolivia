@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { conteo, indicadoresDe, marcaDe, nivelesDe, verificacion } from './rutaRefuerzo.js'
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
+import { PREGUNTAS_EXPERIENCIA, experienciaDe, fraseDelCambio } from './estrategiaRespaldo.js'
 
 /**
  * El informe del trimestre de la Ruta de refuerzo, por curso (pedido del
@@ -48,11 +49,26 @@ export function datosDelInforme({
       (familias.vinculos ?? []).filter((v) => codigos.has(v.codigo)).map((v) => v.codigo),
     )
     const respuestas = { si: 0, costo: 0, no: 0 }
-    for (const r of familias.registros ?? [])
+    // Semanas distintas con algo hecho en casa, por familia: «practicó dos
+    // semanas» dice más que un total que puede ser de un solo día.
+    const semanas = new Map()
+    for (const r of familias.registros ?? []) {
       if (r.resultado in respuestas) respuestas[r.resultado] += 1
-    familia = { codigos: codigos.size, vinculadas: vinculadas.size, respuestas }
+      if (!r.codigo || !r.creado) continue
+      const lunes = new Date(r.creado)
+      lunes.setUTCDate(lunes.getUTCDate() - ((lunes.getUTCDay() + 6) % 7))
+      const set = semanas.get(r.codigo) ?? new Set()
+      set.add(lunes.toISOString().slice(0, 10))
+      semanas.set(r.codigo, set)
+    }
+    const constantes = [...semanas.values()].filter((w) => w.size >= 2).length
+    familia = { codigos: codigos.size, vinculadas: vinculadas.size, respuestas, constantes }
   }
-  return { filas, familia, total }
+  const experiencia = PREGUNTAS_EXPERIENCIA.map((q) => ({
+    ...q,
+    texto: experienciaDe(refuerzo, curso?.id, periodoId)[q.id]?.trim() ?? '',
+  })).filter((q) => q.texto)
+  return { filas, familia, total, experiencia }
 }
 
 const cuenta = (c, niveles) => niveles.map((n) => `${CORTO[n]} ${c[n]}`).join(' · ')
@@ -69,7 +85,7 @@ export function crearInformeFortalecimientoPdf({
   const M = 14
   const niveles = nivelesDe(areaClave)
   const area = AREAS_REFUERZO[areaClave]
-  const { filas, familia, total } = datosDelInforme({
+  const { filas, familia, total, experiencia } = datosDelInforme({
     curso,
     periodoId: periodo.id,
     areaClave,
@@ -117,7 +133,8 @@ export function crearInformeFortalecimientoPdf({
         ],
       ],
       body: filas.map((f) => [
-        `${f.indicador.fundamental || f.indicador.dominio}\nIndicador: ${f.indicador.texto}`,
+        `${f.indicador.fundamental || f.indicador.dominio}\nIndicador: ${f.indicador.texto}` +
+          (f.cierre.sin === total ? '' : `\n${fraseDelCambio(f.inicio, f.cierre, niveles)}`),
         cuenta(f.inicio, niveles),
         f.cierre.sin === total ? 'Sin cierre' : cuenta(f.cierre, niveles),
         f.subieron,
@@ -195,6 +212,33 @@ export function crearInformeFortalecimientoPdf({
     }
   }
 
+  // Lo cualitativo que pide el Ministerio para el reporte de diciembre.
+  if (experiencia.length) {
+    y += 4
+    if (y > doc.internal.pageSize.getHeight() - 50) {
+      doc.addPage('letter', 'portrait')
+      y = M + 4
+    }
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(11)
+    doc.text('La experiencia', M, y)
+    y += 5
+    for (const q of experiencia) {
+      const ls = doc.splitTextToSize(q.texto, ancho - 2 * M)
+      if (y + 5 + ls.length * 4 > doc.internal.pageSize.getHeight() - M) {
+        doc.addPage('letter', 'portrait')
+        y = M + 4
+      }
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(9)
+      doc.text(q.titulo, M, y)
+      y += 4.5
+      doc.setFont('helvetica', 'normal')
+      doc.text(ls, M, y)
+      y += ls.length * 4 + 2
+    }
+  }
+
   y += 4
   // Familias, nota y firmas van juntas: que no queden las firmas solas en otra hoja.
   if (y > doc.internal.pageSize.getHeight() - 70) {
@@ -212,7 +256,8 @@ export function crearInformeFortalecimientoPdf({
     : !familia.codigos
       ? 'Este curso todavía no tiene códigos para familias.'
       : `${familia.vinculadas} de ${familia.codigos} familias se vincularon. Respuestas de la casa: ` +
-        `Lo hicimos ${familia.respuestas.si} · Le costó ${familia.respuestas.costo} · No pudimos ${familia.respuestas.no}.`
+        `Lo hicimos ${familia.respuestas.si} · Le costó ${familia.respuestas.costo} · No pudimos ${familia.respuestas.no}. ` +
+        `${familia.constantes} practicaron en casa al menos dos semanas distintas.`
   doc.text(doc.splitTextToSize(textoFamilia, ancho - 2 * M), M, y)
   y += 12
 

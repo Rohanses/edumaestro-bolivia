@@ -208,6 +208,7 @@ export function resumenDelCurso({ refuerzo, curso, periodoId, areaClave, claveDe
   const filas = indicadoresDe(areaClave, curso?.grade).map((ind) => ({
     indicador: ind,
     conteo: conteo({ refuerzo, curso, periodoId, momento: 'd', indId: ind.id, claveDe }),
+    cierre: conteo({ refuerzo, curso, periodoId, momento: 'c', indId: ind.id, claveDe }),
   }))
   let prioridad = null
   for (const f of filas) if (f.conteo[bajo] > (prioridad?.conteo[bajo] ?? 0)) prioridad = f
@@ -302,7 +303,16 @@ const PISTAS = {
 }
 
 // Palabras que están en casi todos los contenidos y no dicen de qué trata uno.
-const GENERICAS = new Set(['numero', 'natura', 'proble', 'resolu', 'median', 'distin', 'inform', 'textos'])
+const GENERICAS = new Set([
+  'numero',
+  'natura',
+  'proble',
+  'resolu',
+  'median',
+  'distin',
+  'inform',
+  'textos',
+])
 
 /** La clave de la estrategia para un área del PDC, o null si no la tiene. */
 function claveDelArea({ nivel, area }) {
