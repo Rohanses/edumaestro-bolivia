@@ -4,8 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // La base se sustituye por un upsert que se puede hacer fallar a voluntad.
 let fallar = null
 const filas = []
+let sinColumna = false
 const upsert = vi.fn(async (fila) => {
   if (fallar) return { error: fallar }
+  if (sinColumna && 'monedas' in fila)
+    return { error: { code: 'PGRST204', message: "Could not find the 'monedas' column" } }
   filas.push(fila)
   return { error: null }
 })
@@ -58,5 +61,16 @@ describe('progreso de los juegos', () => {
     await guardarProgreso('h1', 'mat-3-n-f0', pr)
     expect(filas).toHaveLength(1)
     expect(local()).toEqual({})
+  })
+
+  // Va al final: una vez que nota que falta la columna, deja de mandarla.
+  it('antes de la migración de monedas, guarda igual y las monedas quedan en el celular', async () => {
+    await guardarProgreso('h1', 'mat-3-n-f0', { ...pr, monedas: 9 })
+    expect(filas.at(-1).monedas).toBe(9)
+    sinColumna = true
+    await guardarProgreso('h1', 'mat-3-n-f0', { ...pr, monedas: 12 })
+    expect(filas.at(-1)).not.toHaveProperty('monedas')
+    expect(filas.at(-1).nivel).toBe('P')
+    expect(JSON.parse(localStorage.getItem('familia-monedas:h1'))['mat-3-n-f0']).toBe(12)
   })
 })
