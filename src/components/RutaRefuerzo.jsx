@@ -2,8 +2,20 @@ import { useCallback, useEffect, useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { claveEstudiante, codigoDeEstudiante } from '../lib/asistenciaCuaderno.js'
-import { RESULTADOS, filasDeCodigos, formatoCodigo, lineaDelCodigo, resumenFamilia } from '../lib/familia.js'
+import {
+  RESULTADOS,
+  filasDeCodigos,
+  formatoCodigo,
+  lineaDelCodigo,
+  resumenFamilia,
+} from '../lib/familia.js'
 import { familiasDelCurso, guardarCodigos } from '../lib/familiaQueries.js'
+import {
+  PREGUNTAS_EXPERIENCIA,
+  experienciaDe,
+  fraseDelCambio,
+  ponerExperiencia,
+} from '../lib/estrategiaRespaldo.js'
 import {
   actividadesDeEstacion,
   areasDelCurso,
@@ -69,6 +81,7 @@ export default function RutaRefuerzo({
   area = '',
   maestro = '',
   onDescargar,
+  guardadoEn = 'equipo',
 }) {
   const conRuta = cursos.filter((c) => areasDelCurso(c, area).length)
   const [cursoId, setCursoId] = useState(conRuta[0]?.id ?? '')
@@ -110,7 +123,13 @@ export default function RutaRefuerzo({
   const base = { refuerzo, curso, periodoId: periodo.id, claveDe: claveEstudiante }
 
   const marcar = (clave, momento, valor) => {
-    const actual = marcaDe(refuerzo, { cursoId: curso.id, periodoId: periodo.id, clave, momento, indId: indicador.id })
+    const actual = marcaDe(refuerzo, {
+      cursoId: curso.id,
+      periodoId: periodo.id,
+      clave,
+      momento,
+      indId: indicador.id,
+    })
     onRefuerzo(
       ponerMarca(refuerzo, {
         cursoId: curso.id,
@@ -168,7 +187,11 @@ export default function RutaRefuerzo({
           ))}
         </select>
         {areas.length > 1 ? (
-          <div className="order-last col-span-2 flex rounded-lg border border-slate-300 p-0.5 sm:order-none" role="group" aria-label="Área">
+          <div
+            className="order-last col-span-2 flex rounded-lg border border-slate-300 p-0.5 sm:order-none"
+            role="group"
+            aria-label="Área"
+          >
             {areas.map((a) => (
               <button
                 key={a}
@@ -264,7 +287,15 @@ export default function RutaRefuerzo({
           curso={curso}
           niveles={niveles}
           areaClave={areaClave}
-          valorDe={(clave) => marcaDe(refuerzo, { cursoId: curso.id, periodoId: periodo.id, clave, momento: 'd', indId: indicador.id })}
+          valorDe={(clave) =>
+            marcaDe(refuerzo, {
+              cursoId: curso.id,
+              periodoId: periodo.id,
+              clave,
+              momento: 'd',
+              indId: indicador.id,
+            })
+          }
           conteo={conteo({ ...base, momento: 'd', indId: indicador.id })}
           onMarcar={marcar}
           onRestantes={() => marcarRestantes('d')}
@@ -321,6 +352,13 @@ export default function RutaRefuerzo({
           }}
           onInforme={() => descargar(['informe'])}
           descargandoInforme={descargando === 'informe'}
+          experiencia={experienciaDe(refuerzo, curso.id, periodo.id)}
+          onExperiencia={(id, texto) =>
+            onRefuerzo(
+              ponerExperiencia(refuerzo, { cursoId: curso.id, periodoId: periodo.id, id, texto }),
+            )
+          }
+          guardadoEn={guardadoEn}
         />
       ) : null}
 
@@ -361,7 +399,19 @@ function Cuenta({ conteo: c, niveles, areaClave, total }) {
   )
 }
 
-function Marcar({ titulo, ayuda, momento, curso, niveles, areaClave, valorDe, conteo: c, onMarcar, onRestantes, pie }) {
+function Marcar({
+  titulo,
+  ayuda,
+  momento,
+  curso,
+  niveles,
+  areaClave,
+  valorDe,
+  conteo: c,
+  onMarcar,
+  onRestantes,
+  pie,
+}) {
   const total = curso.students?.length ?? 0
   return (
     <div className="mt-3 space-y-3">
@@ -371,7 +421,11 @@ function Marcar({ titulo, ayuda, momento, curso, niveles, areaClave, valorDe, co
       </div>
       <Cuenta conteo={c} niveles={niveles} areaClave={areaClave} total={total} />
       {c.sin && c.sin < total ? (
-        <button type="button" onClick={onRestantes} className="text-xs font-semibold text-primary underline">
+        <button
+          type="button"
+          onClick={onRestantes}
+          className="text-xs font-semibold text-primary underline"
+        >
           Los {c.sin} que faltan, como Logrado
         </button>
       ) : null}
@@ -382,7 +436,9 @@ function Marcar({ titulo, ayuda, momento, curso, niveles, areaClave, valorDe, co
           return (
             <li key={clave} className="flex items-center gap-2 px-3 py-2">
               <span className="w-6 shrink-0 text-xs tabular-nums text-slate-400">{i + 1}</span>
-              <span className="min-w-0 flex-1 break-words text-sm font-medium leading-tight text-slate-800">{s.name}</span>
+              <span className="min-w-0 flex-1 break-words text-sm font-medium leading-tight text-slate-800">
+                {s.name}
+              </span>
               <div className="flex shrink-0 gap-1" role="group" aria-label={`Nivel de ${s.name}`}>
                 {niveles.map((n) => (
                   <button
@@ -407,7 +463,18 @@ function Marcar({ titulo, ayuda, momento, curso, niveles, areaClave, valorDe, co
   )
 }
 
-function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, onRefuerzo, onDescargar, descargando, onIdentificar }) {
+function Estaciones({
+  refuerzo,
+  curso,
+  periodo,
+  areaClave,
+  indicador,
+  niveles,
+  onRefuerzo,
+  onDescargar,
+  descargando,
+  onIdentificar,
+}) {
   const { grupos, sinMarca } = estaciones({
     refuerzo,
     curso,
@@ -422,34 +489,58 @@ function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, o
     return (
       <div className="mt-4 rounded-xl bg-accent-soft px-4 py-3 text-sm text-slate-700">
         Primero marca a tus estudiantes en este indicador: con eso se arman los grupos solos.{' '}
-        <button type="button" onClick={onIdentificar} className="font-semibold text-primary underline">
+        <button
+          type="button"
+          onClick={onIdentificar}
+          className="font-semibold text-primary underline"
+        >
           Ir a identificar
         </button>
       </div>
     )
   }
   const mover = (clave, a) =>
-    onRefuerzo(moverDeEstacion(refuerzo, { cursoId: curso.id, periodoId: periodo.id, clave, indId: indicador.id, a }))
+    onRefuerzo(
+      moverDeEstacion(refuerzo, {
+        cursoId: curso.id,
+        periodoId: periodo.id,
+        clave,
+        indId: indicador.id,
+        a,
+      }),
+    )
   return (
     <div className="mt-3 space-y-3">
       <p className="text-xs text-slate-500">
         {sec ? (
           <>
-            Este indicador tiene <strong>secuencia del Ministerio</strong> ({sec}): cada grupo con su objetivo y sus
-            pasos.
+            Este indicador tiene <strong>secuencia del Ministerio</strong> ({sec}): cada grupo con
+            su objetivo y sus pasos.
           </>
         ) : (
-          <>Cada grupo con el enfoque de la estrategia y las sugerencias del Anexo 3 para el grado.</>
+          <>
+            Cada grupo con el enfoque de la estrategia y las sugerencias del Anexo 3 para el grado.
+          </>
         )}{' '}
         Mueve a un niño con las flechas si tú lo ves distinto.
       </p>
       <div className={`grid gap-3 ${niveles.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
         {niveles.map((n, i) => {
           const nv = nivelDe(areaClave, n)
-          const act = actividadesDeEstacion({ areaClave, grado: curso.grade, indId: indicador.id, nivel: n })
+          const act = actividadesDeEstacion({
+            areaClave,
+            grado: curso.grade,
+            indId: indicador.id,
+            nivel: n,
+          })
           return (
-            <section key={n} className={`flex min-w-0 flex-col gap-2 rounded-2xl border p-3 ${SUAVE[n]}`}>
-              <h3 className={`flex items-baseline justify-between gap-2 text-sm font-bold ${TEXTO[n]}`}>
+            <section
+              key={n}
+              className={`flex min-w-0 flex-col gap-2 rounded-2xl border p-3 ${SUAVE[n]}`}
+            >
+              <h3
+                className={`flex items-baseline justify-between gap-2 text-sm font-bold ${TEXTO[n]}`}
+              >
                 <span>
                   Estación {i + 1} · {nv.grupo}
                 </span>
@@ -462,7 +553,9 @@ function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, o
                     key={x.clave}
                     className={`flex items-center gap-1 rounded-lg bg-card px-2 py-1.5 text-sm ${x.movido ? 'ring-2 ring-primary/50' : ''}`}
                   >
-                    <span className="min-w-0 flex-1 break-words font-medium leading-tight">{x.estudiante.name}</span>
+                    <span className="min-w-0 flex-1 break-words font-medium leading-tight">
+                      {x.estudiante.name}
+                    </span>
                     {i > 0 ? (
                       <button
                         type="button"
@@ -492,7 +585,9 @@ function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, o
                     <strong>{act.oficial ? 'Objetivo' : 'Enfoque'}:</strong> {act.objetivo}
                   </p>
                 ) : null}
-                <p className="mt-1 font-semibold">{act.oficial ? 'Secuencia:' : 'Sugerencias del Anexo 3:'}</p>
+                <p className="mt-1 font-semibold">
+                  {act.oficial ? 'Secuencia:' : 'Sugerencias del Anexo 3:'}
+                </p>
                 <ol className="ml-4 list-decimal">
                   {act.pasos.map((p) => (
                     <li key={p}>{p}</li>
@@ -505,7 +600,8 @@ function Estaciones({ refuerzo, curso, periodo, areaClave, indicador, niveles, o
       </div>
       {sinMarca.length ? (
         <p className="text-xs text-slate-500">
-          Sin marcar todavía ({sinMarca.length}): {sinMarca.map((x) => x.estudiante.name).join(', ')}.
+          Sin marcar todavía ({sinMarca.length}):{' '}
+          {sinMarca.map((x) => x.estudiante.name).join(', ')}.
         </p>
       ) : null}
       <div className="flex justify-end">
@@ -528,19 +624,53 @@ function Barra({ c, rotulo, niveles, total }) {
       <span className="w-20 shrink-0 text-slate-500">{rotulo}</span>
       <div className="flex h-3 flex-1 overflow-hidden rounded-full bg-slate-100">
         {niveles.map((n) => (
-          <i key={n} className={BARRA[n]} style={{ width: `${total ? (c[n] / total) * 100 : 0}%` }} />
+          <i
+            key={n}
+            className={BARRA[n]}
+            style={{ width: `${total ? (c[n] / total) * 100 : 0}%` }}
+          />
         ))}
       </div>
     </div>
   )
 }
 
-function Verificar({ refuerzo, curso, periodo, areaClave, indicador, niveles, onMarcar, onRestantes, onFamilia }) {
-  const v = verificacion({ refuerzo, curso, periodoId: periodo.id, indId: indicador.id, claveDe: claveEstudiante })
+function Verificar({
+  refuerzo,
+  curso,
+  periodo,
+  areaClave,
+  indicador,
+  niveles,
+  onMarcar,
+  onRestantes,
+  onFamilia,
+}) {
+  const v = verificacion({
+    refuerzo,
+    curso,
+    periodoId: periodo.id,
+    indId: indicador.id,
+    claveDe: claveEstudiante,
+  })
   const total = curso.students?.length ?? 0
   const conCierre = total - v.sinCierre
-  const cd = conteo({ refuerzo, curso, periodoId: periodo.id, momento: 'd', indId: indicador.id, claveDe: claveEstudiante })
-  const cc = conteo({ refuerzo, curso, periodoId: periodo.id, momento: 'c', indId: indicador.id, claveDe: claveEstudiante })
+  const cd = conteo({
+    refuerzo,
+    curso,
+    periodoId: periodo.id,
+    momento: 'd',
+    indId: indicador.id,
+    claveDe: claveEstudiante,
+  })
+  const cc = conteo({
+    refuerzo,
+    curso,
+    periodoId: periodo.id,
+    momento: 'c',
+    indId: indicador.id,
+    claveDe: claveEstudiante,
+  })
   const antesDe = Object.fromEntries(v.filas.map((f) => [f.clave, f.antes]))
   return (
     <div className="mt-3 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
@@ -567,12 +697,19 @@ function Verificar({ refuerzo, curso, periodo, areaClave, indicador, niveles, on
             {v.siguen.length ? (
               <div className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-xs text-slate-700">
                 <p className="font-semibold text-danger">
-                  {v.siguen.length === 1 ? '1 estudiante sigue' : `${v.siguen.length} estudiantes siguen`} sin avanzar
+                  {v.siguen.length === 1
+                    ? '1 estudiante sigue'
+                    : `${v.siguen.length} estudiantes siguen`}{' '}
+                  sin avanzar
                 </p>
                 <p className="mt-1">{v.siguen.map((s) => s.name).join(', ')}.</p>
                 <p className="mt-1">
                   Apoyo inmediato el próximo trimestre y{' '}
-                  <button type="button" onClick={onFamilia} className="font-semibold text-primary underline">
+                  <button
+                    type="button"
+                    onClick={onFamilia}
+                    className="font-semibold text-primary underline"
+                  >
                     aviso a su familia
                   </button>
                   .
@@ -586,8 +723,8 @@ function Verificar({ refuerzo, curso, periodo, areaClave, indicador, niveles, on
           </>
         ) : (
           <p className="rounded-xl bg-accent-soft p-3 text-xs text-slate-700">
-            Al final del trimestre vuelve a marcar a cada estudiante en este mismo indicador. Aquí verás quién
-            subió de nivel y quién necesita apoyo inmediato.
+            Al final del trimestre vuelve a marcar a cada estudiante en este mismo indicador. Aquí
+            verás quién subió de nivel y quién necesita apoyo inmediato.
           </p>
         )}
       </div>
@@ -613,7 +750,20 @@ function Verificar({ refuerzo, curso, periodo, areaClave, indicador, niveles, on
   )
 }
 
-function Resumen({ filas, prioridad, marcados, niveles, areaClave, total, onElegir, onInforme, descargandoInforme }) {
+function Resumen({
+  filas,
+  prioridad,
+  marcados,
+  niveles,
+  areaClave,
+  total,
+  onElegir,
+  onInforme,
+  descargandoInforme,
+  experiencia,
+  onExperiencia,
+  guardadoEn,
+}) {
   const bajo = niveles[0]
   return (
     <div className="mt-3 space-y-3">
@@ -652,13 +802,15 @@ function Resumen({ filas, prioridad, marcados, niveles, areaClave, total, onEleg
         ) : null
       ) : (
         <p className="rounded-xl bg-accent-soft p-3 text-sm text-slate-700">
-          Todavía no marcaste ningún indicador en este curso. El resumen aparece cuando haces el diagnóstico.
+          Todavía no marcaste ningún indicador en este curso. El resumen aparece cuando haces el
+          diagnóstico.
         </p>
       )}
       <div className="flex flex-wrap gap-3 text-xs text-slate-600">
         {niveles.map((n) => (
           <span key={n} className="inline-flex items-center gap-1.5">
-            <i className={`h-2.5 w-2.5 rounded-full ${BARRA[n]}`} /> {nivelDe(areaClave, n).etiqueta}
+            <i className={`h-2.5 w-2.5 rounded-full ${BARRA[n]}`} />{' '}
+            {nivelDe(areaClave, n).etiqueta}
           </span>
         ))}
       </div>
@@ -666,7 +818,10 @@ function Resumen({ filas, prioridad, marcados, niveles, areaClave, total, onEleg
         {filas.flatMap((f, i) => {
           const cab =
             f.indicador.dominio !== filas[i - 1]?.indicador.dominio ? (
-              <li key={`d-${f.indicador.dominioId}`} className="pt-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+              <li
+                key={`d-${f.indicador.dominioId}`}
+                className="pt-2 text-xs font-bold uppercase tracking-wide text-slate-400"
+              >
                 {f.indicador.dominio}
               </li>
             ) : null
@@ -679,26 +834,118 @@ function Resumen({ filas, prioridad, marcados, niveles, areaClave, total, onEleg
                 className="grid w-full gap-1 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-slate-50 md:grid-cols-[minmax(0,1fr)_14rem] md:items-center md:gap-3"
               >
                 <span className="min-w-0">{f.indicador.texto}</span>
-                <span className="flex items-center gap-2">
-                  <span className="flex h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-                    {niveles.map((n) => (
-                      <i key={n} className={BARRA[n]} style={{ width: `${total ? (f.conteo[n] / total) * 100 : 0}%` }} />
-                    ))}
-                  </span>
-                  <span className="w-16 text-right text-xs tabular-nums text-slate-500">
-                    {f.conteo.sin === total ? 'sin marcar' : `${f.conteo[bajo]} de ${total}`}
-                  </span>
+                {/* Cantidades de estudiantes, no porcentajes: el dueño pidió
+                    algo que se entienda de un vistazo (19-10-2026). */}
+                <span className="grid gap-1 text-xs text-slate-500">
+                  {f.conteo.sin === total ? (
+                    <span>sin marcar</span>
+                  ) : (
+                    <>
+                      <Cantidades rotulo="Inicio" c={f.conteo} niveles={niveles} />
+                      {f.cierre.sin < total ? (
+                        <Cantidades rotulo="Cierre" c={f.cierre} niveles={niveles} />
+                      ) : null}
+                    </>
+                  )}
                 </span>
+                {f.cierre.sin < total ? (
+                  <span className="text-xs text-slate-600 md:col-span-2">
+                    {fraseDelCambio(f.conteo, f.cierre, niveles)}
+                  </span>
+                ) : null}
               </button>
             </li>,
           ]
         })}
       </ul>
+      <Experiencia respuestas={experiencia} onCambiar={onExperiencia} />
+      <p className="text-xs text-slate-500">
+        {guardadoEn === 'cuenta'
+          ? '☁️ Marcas y experiencia guardadas en tu cuenta, sin nombres ni RUDE: si cambias de celular, vuelven al cargar la misma lista.'
+          : '📱 Por ahora se guarda sólo en este equipo.'}
+      </p>
     </div>
   )
 }
 
-function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maestro, elegido, onElegir, copiado, onCopiado, onDescargar, descargando }) {
+/** Cuántos estudiantes hay en cada nivel, en el orden de la leyenda. */
+function Cantidades({ rotulo, c, niveles }) {
+  return (
+    <span className="flex items-center gap-1">
+      <span className="w-11">{rotulo}</span>
+      {niveles.map((n) => (
+        <span
+          key={n}
+          className={`min-w-[2rem] rounded-full px-1.5 py-0.5 text-center font-semibold tabular-nums text-white ${BARRA[n]}`}
+        >
+          {c[n]}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/**
+ * La parte cualitativa del reporte de diciembre: el Ministerio pide el
+ * «reporte cualitativo de experiencias» (1 al 4 de diciembre), no sólo
+ * cantidades. Los botones sólo empiezan la frase; el maestro la termina.
+ */
+function Experiencia({ respuestas = {}, onCambiar }) {
+  return (
+    <div className="space-y-3 rounded-xl border border-slate-200 p-3">
+      <p className="text-sm font-semibold">La experiencia, en tus palabras</p>
+      <p className="text-xs text-slate-500">
+        Sale en el informe del trimestre. Para el reporte de diciembre de la Estrategia.
+      </p>
+      {PREGUNTAS_EXPERIENCIA.map((q) => (
+        <div key={q.id} className="space-y-1">
+          <label htmlFor={`exp-${q.id}`} className="text-sm font-medium">
+            {q.titulo}
+          </label>
+          {q.ayudas.length ? (
+            <div className="flex flex-wrap gap-1.5">
+              {q.ayudas.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  onClick={() =>
+                    onCambiar(q.id, respuestas[q.id] ? `${respuestas[q.id]}\n${a}: ` : `${a}: `)
+                  }
+                  className="rounded-full border border-dashed border-primary/50 px-2 py-0.5 text-xs text-primary"
+                >
+                  {a}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <textarea
+            id={`exp-${q.id}`}
+            value={respuestas[q.id] ?? ''}
+            onChange={(e) => onCambiar(q.id, e.target.value)}
+            rows={2}
+            className="w-full rounded-lg border border-slate-200 bg-card px-2 py-1.5 text-sm"
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Familia({
+  curso,
+  periodo,
+  refuerzo,
+  areaClave,
+  indicador,
+  niveles,
+  maestro,
+  elegido,
+  onElegir,
+  copiado,
+  onCopiado,
+  onDescargar,
+  descargando,
+}) {
   const estudiantes = curso.students ?? []
   const nivelDeEst = (s) =>
     marcaDe(refuerzo, {
@@ -742,11 +989,25 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
   const conCodigos = esp.estado === 'ok'
   return (
     <>
-      <EspacioFamilia esp={esp} curso={curso} indicador={indicador} nivelDeEst={nivelDeEst} mensajeDe={mensajeDe} />
-      <details open={!conCodigos || undefined} className="group mt-4 rounded-2xl border border-border">
+      <EspacioFamilia
+        esp={esp}
+        curso={curso}
+        indicador={indicador}
+        nivelDeEst={nivelDeEst}
+        mensajeDe={mensajeDe}
+      />
+      <details
+        open={!conCodigos || undefined}
+        className="group mt-4 rounded-2xl border border-border"
+      >
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-slate-800">
-          <span>💬 {conCodigos ? 'Ver el mensaje o imprimir tiras' : 'Mensaje para la familia'}</span>
-          <span aria-hidden="true" className="text-slate-400 transition-transform group-open:rotate-180">
+          <span>
+            💬 {conCodigos ? 'Ver el mensaje o imprimir tiras' : 'Mensaje para la familia'}
+          </span>
+          <span
+            aria-hidden="true"
+            className="text-slate-400 transition-transform group-open:rotate-180"
+          >
             ▾
           </span>
         </summary>
@@ -774,14 +1035,20 @@ function Familia({ curso, periodo, refuerzo, areaClave, indicador, niveles, maes
               </select>
             </label>
             <p className="text-xs text-slate-500">
-              Sin notas ni comparaciones con otros: qué está practicando y 10 minutos para la casa. A los que ya lo
-              lograron les llega un reto, no un aviso.
+              Sin notas ni comparaciones con otros: qué está practicando y 10 minutos para la casa.
+              A los que ya lo lograron les llega un reto, no un aviso.
             </p>
           </div>
           <div className="space-y-2 rounded-2xl bg-success/10 p-3">
-            <p className="whitespace-pre-wrap rounded-xl bg-card p-3 text-sm leading-relaxed text-slate-800">{texto}</p>
+            <p className="whitespace-pre-wrap rounded-xl bg-card p-3 text-sm leading-relaxed text-slate-800">
+              {texto}
+            </p>
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={copiar} className="rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white">
+              <button
+                type="button"
+                onClick={copiar}
+                className="rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white"
+              >
                 Copiar mensaje
               </button>
               <a
@@ -837,9 +1104,9 @@ function useEspacioFamilia({ curso, areaClave, indicador, nivelDeEst, maestro })
     Promise.resolve().then(cargar)
     // La clave del estudiante lleva su RUDE: a la base va sólo su resumen,
     // el mismo que ya va en el QR de la credencial.
-    Promise.all((curso.students ?? []).map(async (s) => [s, await codigoDeEstudiante(s, curso)])).then(
-      (pares) => vivo && setHashes(new Map(pares)),
-    )
+    Promise.all(
+      (curso.students ?? []).map(async (s) => [s, await codigoDeEstudiante(s, curso)]),
+    ).then((pares) => vivo && setHashes(new Map(pares)))
     return () => {
       vivo = false
     }
@@ -866,13 +1133,25 @@ function useEspacioFamilia({ curso, areaClave, indicador, nivelDeEst, maestro })
       await guardarCodigos(filas)
       await cargar()
     } catch (err) {
-      setError(err.sinActivar ? 'El Espacio familia todavía no está activado.' : 'No se pudieron guardar los códigos. Revisa tu conexión.')
+      setError(
+        err.sinActivar
+          ? 'El Espacio familia todavía no está activado.'
+          : 'No se pudieron guardar los códigos. Revisa tu conexión.',
+      )
     } finally {
       setGuardando(false)
     }
   }
 
-  return { datos, estado, guardando, error, crear, filaDe, codigoDe: (s) => filaDe(s)?.codigo ?? '' }
+  return {
+    datos,
+    estado,
+    guardando,
+    error,
+    crear,
+    filaDe,
+    codigoDe: (s) => filaDe(s)?.codigo ?? '',
+  }
 }
 
 function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
@@ -919,7 +1198,9 @@ function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
     return (
       <div className={caja}>
         <p className="text-base font-bold text-slate-800">🏡 Espacio familia</p>
-        <p className="mt-1 text-sm text-slate-600">Las familias practican en casa 10 minutos y te cuentan cómo les fue.</p>
+        <p className="mt-1 text-sm text-slate-600">
+          Las familias practican en casa 10 minutos y te cuentan cómo les fue.
+        </p>
         <ol className="mt-3 space-y-1.5 text-sm text-slate-700">
           <li>
             <strong>1.</strong> Crea un código para cada estudiante.
@@ -945,7 +1226,9 @@ function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
           {vinculadas} de {datos.codigos.length} vinculadas
         </p>
       </div>
-      <p className="mt-0.5 text-xs text-slate-500">Toca WhatsApp para mandarle a cada familia su código.</p>
+      <p className="mt-0.5 text-xs text-slate-500">
+        Toca WhatsApp para mandarle a cada familia su código.
+      </p>
       {desactualizado ? (
         <div className="mt-2 rounded-lg bg-accent/10 px-3 py-2 text-xs text-slate-700">
           Las familias todavía ven lo de antes (otro indicador, marcas nuevas o estudiantes nuevos).
@@ -959,13 +1242,21 @@ function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
         {estudiantes.map((s) => {
           const fila = filaDe(s)
           if (!fila) return null
-          const r = resumenFamilia({ codigo: fila.codigo, vinculos: datos.vinculos, registros: datos.registros })
+          const r = resumenFamilia({
+            codigo: fila.codigo,
+            vinculos: datos.vinculos,
+            registros: datos.registros,
+          })
           return (
             <li key={fila.codigo} className="flex items-center gap-3 px-3 py-2.5">
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 break-words text-sm font-semibold leading-tight text-slate-800">{s.name}</p>
+                <p className="line-clamp-2 break-words text-sm font-semibold leading-tight text-slate-800">
+                  {s.name}
+                </p>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                  <span className="font-mono font-bold tracking-wider text-slate-700">{formatoCodigo(fila.codigo)}</span>
+                  <span className="font-mono font-bold tracking-wider text-slate-700">
+                    {formatoCodigo(fila.codigo)}
+                  </span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${r.vinculada ? 'bg-success/15 text-success' : 'bg-slate-100 text-slate-500'}`}
                   >
@@ -977,7 +1268,9 @@ function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
                     </span>
                   ) : null}
                 </div>
-                {r.nota ? <p className="mt-0.5 truncate text-xs italic text-slate-600">«{r.nota}»</p> : null}
+                {r.nota ? (
+                  <p className="mt-0.5 truncate text-xs italic text-slate-600">«{r.nota}»</p>
+                ) : null}
               </div>
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(mensajeDe(s))}`}

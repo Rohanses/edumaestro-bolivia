@@ -45,7 +45,9 @@ describe('informe del trimestre de la Ruta de refuerzo (RM 0001/2026, Art. 50)',
   })
 
   it('sin marcas no hay filas', () => {
-    expect(datosDelInforme({ refuerzo: {}, curso, periodoId: 't1', areaClave: 'mat', claveDe }).filas).toEqual([])
+    expect(
+      datosDelInforme({ refuerzo: {}, curso, periodoId: 't1', areaClave: 'mat', claveDe }).filas,
+    ).toEqual([])
   })
 
   it('resume las respuestas de las familias de ESTE curso', () => {
@@ -58,9 +60,32 @@ describe('informe del trimestre de la Ruta de refuerzo (RM 0001/2026, Art. 50)',
       familias: {
         codigos: [{ codigo: 'AAAA1111' }, { codigo: 'BBBB2222' }],
         vinculos: [{ codigo: 'AAAA1111' }, { codigo: 'ZZZZ9999' }],
-        registros: [{ resultado: 'si' }, { resultado: 'si' }, { resultado: 'costo' }],
+        registros: [
+          { codigo: 'AAAA1111', resultado: 'si', creado: '2026-10-06T15:00:00Z' },
+          { codigo: 'AAAA1111', resultado: 'si', creado: '2026-10-14T15:00:00Z' },
+          { codigo: 'BBBB2222', resultado: 'costo', creado: '2026-10-14T15:00:00Z' },
+        ],
       },
     })
-    expect(familia).toEqual({ codigos: 2, vinculadas: 1, respuestas: { si: 2, costo: 1, no: 0 } })
+    // Sólo AAAA1111 practicó en dos semanas distintas.
+    expect(familia).toEqual({
+      codigos: 2,
+      vinculadas: 1,
+      respuestas: { si: 2, costo: 1, no: 0 },
+      constantes: 1,
+    })
+  })
+
+  it('lleva lo que el maestro escribió de la experiencia, sin respuestas vacías', () => {
+    const { experiencia } = datosDelInforme({
+      refuerzo: {
+        _experiencia: { [curso.id]: { t1: { funciono: 'Las estaciones', dificultades: ' ' } } },
+      },
+      curso,
+      periodoId: 't1',
+      areaClave: 'mat',
+      claveDe,
+    })
+    expect(experiencia.map((q) => [q.id, q.texto])).toEqual([['funciono', 'Las estaciones']])
   })
 })
