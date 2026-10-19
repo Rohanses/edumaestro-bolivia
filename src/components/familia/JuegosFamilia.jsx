@@ -14,6 +14,8 @@ import {
   cerrarCasa,
   cerrarRonda,
   clasificar,
+  comparacionRonda,
+  diasDeLaSemana,
   fechaCorta,
   fechaLocal,
   icono,
@@ -27,6 +29,7 @@ import {
   siguienteDe,
   superados,
   tocaRepaso,
+  ultimasRondas,
   umbral,
 } from '../../lib/juegosFamilia/escalera.js'
 import {
@@ -337,6 +340,8 @@ function Materias({ aprendizajes, prog, hoy, hijo, onArea }) {
   const min = minutosHoy(hijo.id)
   const semana = resumenSemana(aprendizajes, prog, hoy)
   const ganadas = aprendizajes.filter((a) => prog[a.id]?.nivel === 'OK')
+  const dias = diasDeLaSemana(aprendizajes, prog, hoy)
+  const ultimas = ultimasRondas(aprendizajes, prog)
   return (
     <>
       <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
@@ -386,6 +391,18 @@ function Materias({ aprendizajes, prog, hoy, hijo, onArea }) {
         <div className="eti-s">
           Esta semana · {fechaCorta(semana.desde)} a {fechaCorta(hoy)}
         </div>
+        <div
+          className="dias"
+          role="img"
+          aria-label={`Practicó ${semana.dias} de los últimos 7 días`}
+        >
+          {dias.map((d) => (
+            <span key={d.fecha} className={`${d.jugo ? 'si' : ''} ${d.hoy ? 'hoy' : ''}`}>
+              {d.letra}
+              <b />
+            </span>
+          ))}
+        </div>
         {semana.dias ? (
           <>
             <p>
@@ -409,6 +426,7 @@ function Materias({ aprendizajes, prog, hoy, hijo, onArea }) {
           <p>Todavía no jugaron esta semana. Con 5 minutos al día alcanza.</p>
         )}
       </div>
+      {ultimas ? <GraficoRondas {...ultimas} /> : null}
       <div className="insignias">
         <div className="eti-s">
           Insignias de {hijo.apodo} · {ganadas.length} de {aprendizajes.length}
@@ -564,6 +582,156 @@ function Camino({ area, lista, prog, hoy, hijo, aviso, onMaterias, onJugar, onCa
   )
 }
 
+// ── Qué aprendizaje se trabaja (dueño, 19-10-2026) ─────────────────────────────
+// El texto es el oficial del Anexo 1, sin reescribir: es el mismo que lee la
+// maestra, así el papá puede hablar con ella con las mismas palabras.
+const fuenteDe = (a) =>
+  `Anexo 1 de la Estrategia Nacional 2026 · ${MATERIAS[a.area]?.largo ?? ''} ${a.grado}.°`
+
+function Franja({ a }) {
+  const [abierta, setAbierta] = useState(false)
+  return (
+    <button
+      type="button"
+      className="franja"
+      aria-expanded={abierta}
+      onClick={() => setAbierta((x) => !x)}
+    >
+      <span className="f-lin">
+        <span className="f-eti">🎯 Aprendizaje</span>
+        <span className="f-flecha" aria-hidden="true">
+          ▾
+        </span>
+      </span>
+      <span className="f-txt">{a.texto}</span>
+      {abierta ? (
+        <span className="f-fuente">
+          {fuenteDe(a)} · Lo mismo que trabaja su maestra o maestro en clase.
+        </span>
+      ) : null}
+    </button>
+  )
+}
+
+/** En vivo: cuántas lleva resueltas solo frente a las que necesita para subir. */
+function MetaEnVivo({ res, total, nivel, repaso }) {
+  const solo = res.filter((r) => r === 'solo').length
+  const meta = umbral(total)
+  const sig = ORDEN[ORDEN.indexOf(nivel) + 1]
+  // En ⭐ no sube con una ronda: necesita lograrlo dos días distintos.
+  const titulo = repaso
+    ? '🔁 Repaso'
+    : nivel === 'L'
+      ? `${icono('L')} Meta de hoy`
+      : `${icono(nivel)} Camino a ${icono(sig)}`
+  return (
+    <div className="meta-vivo">
+      <div className="mv-top">
+        <span>{titulo}</span>
+        <span className="mv-n">
+          {Math.min(solo, meta)} de {meta} solo
+        </span>
+      </div>
+      <div
+        className="mv-pasos"
+        style={{ gridTemplateColumns: `repeat(${total}, 1fr)` }}
+        role="img"
+        aria-label={`${solo} resueltas solo de ${meta} que necesita`}
+      >
+        {Array.from({ length: total }, (_, k) => (
+          <i key={k} className={`${k < solo ? 'solo' : ''} ${k === meta - 1 ? 'meta' : ''}`} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** La carita sube del escalón anterior al nuevo. */
+function Subida({ nivel }) {
+  const actual = ORDEN.indexOf(nivel)
+  return (
+    <div className="subida" aria-label={`Ahora: ${ESCALON[nivel]}`}>
+      {ORDEN.map((k, i) => (
+        <div key={k} className={`s-p ${i < actual ? 'hecho' : i === actual ? 'aqui' : ''}`}>
+          {i === actual ? <span className="carita">{icono(k)}</span> : i > actual ? icono(k) : ''}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** La ronda de hoy frente a la anterior del mismo nivel. */
+function Comparacion({ c }) {
+  if (!c) return null
+  const pct = (n) => `${Math.round((n / c.total) * 100)}%`
+  return (
+    <div className="compara">
+      <div className="eti">Resueltas solo</div>
+      <div className="c-f">
+        <span>La vez pasada</span>
+        <span className="c-b">
+          <i style={{ width: pct(c.antes) }} />
+        </span>
+        <span className="c-n">
+          {c.antes} de {c.total}
+        </span>
+      </div>
+      <div className="c-f hoy">
+        <span>Hoy</span>
+        <span className="c-b">
+          <i style={{ width: pct(c.hoy) }} />
+        </span>
+        <span className="c-n">
+          {c.hoy} de {c.total}
+        </span>
+      </div>
+      <div className={`c-msg ${c.dif > 0 ? 'mejoro' : ''}`}>{c.msg}</div>
+    </div>
+  )
+}
+
+/**
+ * Sus últimas rondas del último aprendizaje que jugó, con la línea de la meta.
+ * Las barras son de resueltas SOLO, que es lo que cuenta para subir.
+ */
+function GraficoRondas({ a, rondas }) {
+  const total = Math.max(...rondas.map((r) => r.solo + (r.ayuda ?? 0) + (r.no ?? 0)), 1)
+  const meta = umbral(total)
+  const primera = rondas[0].solo
+  const ultima = rondas.at(-1).solo
+  return (
+    <div className="grafico">
+      <div className="eti-s">Sus últimas rondas · {a.texto}</div>
+      <div
+        className="g-barras"
+        role="img"
+        aria-label={`Resueltas solo: ${rondas.map((r) => r.solo).join(', ')}. Meta: ${meta}.`}
+      >
+        <span className="g-meta" style={{ bottom: `${(meta / total) * 100}%` }}>
+          <em>meta {meta}</em>
+        </span>
+        {rondas.map((r, k) => (
+          <div key={k}>
+            <i style={{ height: `${Math.max(4, (r.solo / total) * 100)}%` }}>
+              <small>{r.solo}</small>
+            </i>
+          </div>
+        ))}
+      </div>
+      <div className="g-eje">
+        {rondas.map((r, k) => (
+          <span key={k}>{fechaCorta(r.fecha)}</span>
+        ))}
+      </div>
+      {ultima > primera ? (
+        <p className="mini">
+          Empezó resolviendo {primera} solo y la última vez resolvió {ultima}.
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 // ── Festejo: cada avance se nota ───────────────────────────────────────────────
 const COLORES_CONFETI = ['#f2b53a', '#2f7d55', '#48a174', '#e0892b', '#7cc4f2']
 function Fiesta({ tipo, a, pr, msg, onCerrar }) {
@@ -608,7 +776,11 @@ function Fiesta({ tipo, a, pr, msg, onCerrar }) {
         <div className="f-emoji">{grande}</div>
         <h2>{titulo}</h2>
         {tipo === 'super' ? <p className="f-ins">{a.texto}</p> : null}
-        <Escalera nivel={pr.nivel} compacta />
+        {tipo === 'sube' || tipo === 'super' ? (
+          <Subida nivel={pr.nivel} />
+        ) : (
+          <Escalera nivel={pr.nivel} compacta />
+        )}
         <p>{msg}</p>
         <button type="button" className="jugar" onClick={onCerrar}>
           ¡Seguir!
@@ -826,6 +998,8 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
           {j.carrera ? `${Math.max(0, j.restante)} s` : ''}
         </div>
       </div>
+      <Franja a={a} />
+      {total ? <MetaEnVivo res={j.res} total={total} nivel={nivel} repaso={repaso} /> : null}
       <div className="escena">
         <div className="tipo-juego">
           <span>{tipoTxt}</span>
@@ -1211,6 +1385,7 @@ function Resultado({
   const inf = informe(a.id, fin.errores, cierre.cuenta)
   const casa = actividadDeAprendizaje(a.id, nivelJugado)
   const hist = (pr.historial ?? []).slice(-5).reverse()
+  const comparacion = comparacionRonda(cierre.pr, cierre.cuenta)
   const mostrar = (e) =>
     e.tipo === 'lectura' || e.tipo === 'oral'
       ? e.pregunta
@@ -1226,7 +1401,14 @@ function Resultado({
       <h2>
         {estrellas === 3 ? '¡Lo lograste!' : estrellas === 2 ? '¡Vas muy bien!' : '¡Buen intento!'}
       </h2>
-      <p className="sub">{a.texto}</p>
+      <div className="trabajo">
+        <span className="eti">📌 Hoy trabajaste</span>
+        <strong>{a.texto}</strong>
+        <small>
+          {fuenteDe(a)} · {solo} solo{ayuda ? `, ${ayuda} con ayuda` : ''}
+        </small>
+      </div>
+      <Comparacion c={comparacion} />
       <div className={`progreso ${cierre.tipo}`}>
         <Escalera nivel={pr.nivel} compacta />
         <div>{cierre.msg}</div>
