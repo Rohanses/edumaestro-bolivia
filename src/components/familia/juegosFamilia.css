@@ -1566,3 +1566,46 @@
     transition: none;
   }
 }
+
+/* ── ¿Qué sigue? (19-10-2026): al terminar un juego o una actividad en casa,
+   el siguiente nivel o el siguiente aprendizaje a un toque. ── */
+.juegos-familia .que-sigue {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.juegos-familia .que-sigue .eti {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.juegos-familia .que-sigue .sig-apr {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  text-align: left;
+}
+.juegos-familia .que-sigue .sa-top {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.juegos-familia .que-sigue .sa-txt {
+  font-family: var(--body, inherit);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.juegos-familia .que-sigue .sa-modo {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.juegos-familia .que-sigue .jugar.sig-apr .sa-txt {
+  font-family: inherit;
+  font-size: 17px;
+}

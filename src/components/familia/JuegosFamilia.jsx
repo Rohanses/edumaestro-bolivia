@@ -124,24 +124,64 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
     <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p>
   ) : null
 
+  const jugar = (id, reto = false) => setPantalla({ tipo: 'juego', id, reto, vez: Date.now() })
+  const abrirCasa = (a, nivel) =>
+    setPantalla({
+      tipo: 'actividad',
+      id: a.id,
+      nivel,
+      nivelAntes: prDe(a.id).nivel,
+      vez: Date.now(),
+      // En una parada «en casa», lo que el papá cuenta mueve la escalera.
+      alRegistrar:
+        a.modo === 'casa'
+          ? (r) => {
+              const cierre = cerrarCasa(prDe(a.id), r.resultado, fechaLocal())
+              guardar(a.id, cierre.pr)
+              celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
+            }
+          : null,
+    })
+  // Desde el final de un juego o de una actividad en casa: subir de nivel o
+  // pasar al siguiente aprendizaje sin volver a buscarlo en el camino.
+  const abrir = (x) => (x.modo === 'juego' ? jugar(x.id) : abrirCasa(x))
+  const pasos = {
+    onNivel: abrir,
+    onAprendizaje: abrir,
+    onCamino: (area) => setPantalla({ tipo: 'camino', area }),
+  }
+
   if (pantalla.tipo === 'actividad') {
     const { id, alRegistrar } = pantalla
     // La del nivel que se acaba de jugar, si viene del informe: es la que el
     // informe nombró. Si no, la de su nivel actual.
     const actual = prDe(id).nivel === 'OK' ? 'L' : prDe(id).nivel
     const nivel = pantalla.nivel ?? actual
+    const a = aprendizajes.find((x) => x.id === id)
     return (
       <div className="juegos-familia">
-        {verActividad({
-          id,
-          nivel,
-          onVolver: () =>
-            setPantalla({
-              tipo: 'camino',
-              area: aprendizajes.find((a) => a.id === id)?.area ?? 'mat',
-            }),
-          onRegistrado: alRegistrar,
-        })}
+        <Fragment key={pantalla.vez}>
+          {verActividad({
+            id,
+            nivel,
+            // Al guardar «cómo les fue», que no tenga que buscar la salida (dueño, 19-10-2026).
+            pie: a ? (
+              <SiguientePaso
+                a={a}
+                lista={delArea(a.area)}
+                pr={prDe(id)}
+                nivelAntes={pantalla.nivelAntes}
+                {...pasos}
+              />
+            ) : null,
+            onVolver: () =>
+              setPantalla({
+                tipo: 'camino',
+                area: aprendizajes.find((a) => a.id === id)?.area ?? 'mat',
+              }),
+            onRegistrado: alRegistrar,
+          })}
+        </Fragment>
         {capa}
       </div>
     )
@@ -182,23 +222,6 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
     )
   }
 
-  const jugar = (id, reto = false) => setPantalla({ tipo: 'juego', id, reto, vez: Date.now() })
-  const abrirCasa = (a, nivel) =>
-    setPantalla({
-      tipo: 'actividad',
-      id: a.id,
-      nivel,
-      // En una parada «en casa», lo que el papá cuenta mueve la escalera.
-      alRegistrar:
-        a.modo === 'casa'
-          ? (r) => {
-              const cierre = cerrarCasa(prDe(a.id), r.resultado, fechaLocal())
-              guardar(a.id, cierre.pr)
-              celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
-            }
-          : null,
-    })
-
   if (pantalla.tipo === 'reto') {
     const a = aprendizajes.find((x) => x.id === pantalla.id)
     return (
@@ -235,6 +258,8 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
             hijo={hijo}
             {...pantalla}
             pr={prDe(a.id)}
+            lista={delArea(a.area)}
+            pasos={pasos}
             onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
             onOtra={() => jugar(a.id)}
             onReto={() => jugar(a.id, true)}
@@ -728,6 +753,51 @@ function GraficoRondas({ a, rondas }) {
           Empezó resolviendo {primera} solo y la última vez resolvió {ultima}.
         </p>
       ) : null}
+    </div>
+  )
+}
+
+// ── Qué sigue: al terminar, el siguiente paso a un toque ─────────────────────
+/**
+ * Si subió de escalón, el primer botón lo lleva directo al nivel nuevo; si no,
+ * al siguiente aprendizaje del camino (en el orden del Anexo 1). Nada está
+ * bloqueado, así que el siguiente se ofrece aunque éste no esté superado.
+ */
+function SiguientePaso({ a, lista, pr, nivelAntes, onNivel, onAprendizaje, onCamino, children }) {
+  const subio =
+    nivelAntes != null && pr.nivel !== 'OK' && ORDEN.indexOf(pr.nivel) > ORDEN.indexOf(nivelAntes)
+  const i = lista.findIndex((x) => x.id === a.id)
+  const sig = i >= 0 ? lista[i + 1] : null
+  return (
+    <div className="que-sigue">
+      <div className="eti">¿Qué sigue?</div>
+      {subio ? (
+        <button type="button" className="jugar" onClick={() => onNivel(a)}>
+          {a.modo === 'juego' ? 'Jugar el siguiente nivel' : 'Actividad del siguiente nivel'}{' '}
+          {icono(pr.nivel)} ›
+        </button>
+      ) : null}
+      {sig ? (
+        <button
+          type="button"
+          className={subio ? 'sec sig-apr' : 'jugar sig-apr'}
+          onClick={() => onAprendizaje(sig)}
+        >
+          <span className="sa-top">Siguiente aprendizaje ›</span>
+          <span className="sa-txt">
+            {insigniaDe(sig.id)} {sig.texto}
+          </span>
+          <span className="sa-modo">{sig.modo === 'juego' ? '🎮 Con juego' : '🏠 En casa'}</span>
+        </button>
+      ) : (
+        <p className="ficha">
+          Es el último aprendizaje de {MATERIAS[a.area]?.nombre}. 🏔️ ¡Llegaron a la cima del camino!
+        </p>
+      )}
+      {children}
+      <button type="button" className="sec" onClick={() => onCamino(a.area)}>
+        Volver al camino
+      </button>
     </div>
   )
 }
@@ -1374,6 +1444,8 @@ function Resultado({
   cierre,
   nivelJugado,
   pr,
+  lista,
+  pasos,
   onCamino,
   onOtra,
   onReto,
@@ -1533,11 +1605,15 @@ function Resultado({
           </div>
         </div>
       ) : null}
-      <div className="botones">
-        <button type="button" className="jugar" onClick={onCamino}>
-          Volver al camino
-        </button>
-        {pr.nivel !== 'OK' ? (
+      <SiguientePaso
+        a={a}
+        lista={lista}
+        pr={pr}
+        nivelAntes={nivelJugado}
+        {...pasos}
+        onCamino={onCamino}
+      >
+        {pr.nivel !== 'OK' && cierre.tipo !== 'sube' ? (
           <button type="button" className="sec" onClick={onOtra}>
             Jugar otra vez
           </button>
@@ -1547,7 +1623,7 @@ function Resultado({
             ⚡ Reto: carrera de 60 segundos
           </button>
         ) : null}
-      </div>
+      </SiguientePaso>
       <p className="ficha mt-3.5 text-center">
         «Superado en casa» no reemplaza la evaluación de la escuela: esa la pone su maestro.
       </p>
