@@ -12,6 +12,12 @@ import { fechaLocal } from './escalera.js'
 import { traducirError } from '../traducirError.js'
 
 const SIN_TABLA = /PGRST205|42P01|does not exist|Could not find/i
+// La columna `monedas` llega con la migración 2026-10-19-familia-monedas.sql,
+// que va DESPUÉS del frontend: mientras no exista, se lee y guarda sin ella y
+// las monedas quedan en el celular hasta que la base las acepte.
+const SIN_COLUMNA = /42703|PGRST204|column .*monedas|monedas.*column/i
+let conColumnaMonedas = true
+const COLUMNAS = 'aprendizaje, nivel, dias, historial, repaso_en, actualizado'
 const llave = (hijoId) => `familia-juegos:${hijoId}`
 
 function leerLocal(hijoId) {
@@ -29,11 +35,28 @@ function escribirLocal(hijoId, prog) {
   }
 }
 
+const llaveMonedas = (hijoId) => `familia-monedas:${hijoId}`
+function leerMonedas(hijoId) {
+  try {
+    return JSON.parse(localStorage.getItem(llaveMonedas(hijoId)) || '{}')
+  } catch {
+    return {}
+  }
+}
+function escribirMonedas(hijoId, m) {
+  try {
+    localStorage.setItem(llaveMonedas(hijoId), JSON.stringify(m))
+  } catch {
+    // Sin almacenamiento: se ven mientras juegan.
+  }
+}
+
 const deFila = (f) => ({
   nivel: f.nivel,
   dias: f.dias ?? [],
   historial: f.historial ?? [],
   repasoEn: f.repaso_en ?? null,
+  monedas: f.monedas ?? 0,
   actualizado: f.actualizado,
 })
 
@@ -43,10 +66,16 @@ let enBase = true
 export async function cargarProgreso(hijoId) {
   const local = leerLocal(hijoId)
   await authReady
-  const { data, error } = await supabase
-    .from('familia_juego_progreso')
-    .select('aprendizaje, nivel, dias, historial, repaso_en, actualizado')
-    .eq('hijo_id', hijoId)
+  const leer = (cols) => supabase.from('familia_juego_progreso').select(cols).eq('hijo_id', hijoId)
+  let { data, error } = await leer(conColumnaMonedas ? `${COLUMNAS}, monedas` : COLUMNAS)
+  if (
+    error &&
+    conColumnaMonedas &&
+    SIN_COLUMNA.test(`${error.code ?? ''} ${error.message ?? ''}`)
+  ) {
+    conColumnaMonedas = false
+    ;({ data, error } = await leer(COLUMNAS))
+  }
   if (error) {
     if (!SIN_TABLA.test(`${error.code ?? ''} ${error.message ?? ''}`))
       throw new Error(error.message)
@@ -55,6 +84,9 @@ export async function cargarProgreso(hijoId) {
   }
   enBase = true
   const prog = Object.fromEntries((data ?? []).map((f) => [f.aprendizaje, deFila(f)]))
+  // Sin la columna, las monedas viven sólo en el celular: no se pisan con el 0 de la base.
+  if (!conColumnaMonedas)
+    for (const [id, pr] of Object.entries(leerMonedas(hijoId))) if (prog[id]) prog[id].monedas = pr
   // Lo que quedó en este celular (antes de la tabla, o sin señal) se sube ahora.
   // Cada uno sale de la copia local sólo cuando la base lo confirma: si la
   // subida falla, sigue esperando aquí en vez de perderse.
@@ -78,25 +110,36 @@ export async function cargarProgreso(hijoId) {
 export async function guardarProgreso(hijoId, aprendizaje, pr) {
   const actualizado = new Date().toISOString()
   escribirLocal(hijoId, { ...leerLocal(hijoId), [aprendizaje]: { ...pr, actualizado } })
+  if (!conColumnaMonedas)
+    escribirMonedas(hijoId, { ...leerMonedas(hijoId), [aprendizaje]: pr.monedas ?? 0 })
   if (!enBase) return
   await subir(hijoId, aprendizaje, pr, actualizado)
 }
 
 async function subir(hijoId, aprendizaje, pr, actualizado) {
+  const fila = {
+    hijo_id: hijoId,
+    aprendizaje,
+    nivel: pr.nivel,
+    dias: pr.dias ?? [],
+    historial: pr.historial ?? [],
+    repaso_en: pr.repasoEn ?? null,
+    actualizado,
+  }
+  const enviar = (f) =>
+    supabase.from('familia_juego_progreso').upsert(f, { onConflict: 'hijo_id,aprendizaje' })
   let error
   try {
-    ;({ error } = await supabase.from('familia_juego_progreso').upsert(
-      {
-        hijo_id: hijoId,
-        aprendizaje,
-        nivel: pr.nivel,
-        dias: pr.dias ?? [],
-        historial: pr.historial ?? [],
-        repaso_en: pr.repasoEn ?? null,
-        actualizado,
-      },
-      { onConflict: 'hijo_id,aprendizaje' },
-    ))
+    ;({ error } = await enviar(conColumnaMonedas ? { ...fila, monedas: pr.monedas ?? 0 } : fila))
+    if (
+      error &&
+      conColumnaMonedas &&
+      SIN_COLUMNA.test(`${error.code ?? ''} ${error.message ?? ''}`)
+    ) {
+      conColumnaMonedas = false
+      escribirMonedas(hijoId, { ...leerMonedas(hijoId), [aprendizaje]: pr.monedas ?? 0 })
+      ;({ error } = await enviar(fila))
+    }
   } catch (err) {
     error = err
   }
@@ -133,5 +176,23 @@ export function sumarSegundos(hijoId, s) {
     localStorage.setItem(llaveMin(hijoId), String(minutosHoy(hijoId) * 60 + s))
   } catch {
     // Sin almacenamiento: la barra no avanza, nada más.
+  }
+}
+
+// ── Mini retos fuera del juego (en el camino): hasta 3 con monedas al día ───
+const llaveRetos = (hijoId) => `familia-retos:${hijoId}:${fechaLocal()}`
+export const RETOS_CON_MONEDAS_AL_DIA = 3
+export function retosHoy(hijoId) {
+  try {
+    return Number(localStorage.getItem(llaveRetos(hijoId)) || 0)
+  } catch {
+    return 0
+  }
+}
+export function sumarReto(hijoId) {
+  try {
+    localStorage.setItem(llaveRetos(hijoId), String(retosHoy(hijoId) + 1))
+  } catch {
+    // Sin almacenamiento: no se cuenta el límite, nada más.
   }
 }

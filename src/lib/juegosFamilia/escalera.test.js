@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import {
+  ALBUM,
+  albumDe,
   avanzar,
+  monedasCasa,
+  monedasRonda,
+  totalMonedas,
+  cambiarNivel,
   cerrarCasa,
   cerrarRonda,
   clasificar,
@@ -224,5 +230,52 @@ describe('que el avance se note', () => {
     expect(u.a.id).toBe('mat-3-n-f1')
     expect(u.rondas.map((r) => r.solo)).toEqual([2, 4])
     expect(ultimasRondas(lista, { 'mat-3-n-f0': pr('N', { historial: [h(D1, 1)] }) })).toBe(null)
+  })
+})
+
+describe('monedas y álbum', () => {
+  it('una ronda da sus estrellas en monedas, más lo que mejoró y si subió', () => {
+    let p = pr('N')
+    p = monedasRonda(cerrarRonda(p, ronda(2, 1, 3), D1)).pr
+    expect(p.monedas).toBe(2) // 2 solo + 1 con ayuda de 6: la mitad, 2 estrellas
+    const c = monedasRonda(cerrarRonda(p, ronda(6), D2), { miniReto: true })
+    // 3 estrellas + mini reto + mejoró + subió de escalón
+    expect(c.monedas.ganadas).toBe(3 + 1 + 1 + 5)
+    expect(c.pr.monedas).toBe(12)
+    expect(c.monedas.detalle.map(([t]) => t)).toContain('¡Subió de escalón!')
+  })
+
+  it('pasados los 10 minutos del día la ronda cuenta para la escalera pero no da monedas', () => {
+    const c = monedasRonda(cerrarRonda(pr('N', { monedas: 7 }), ronda(6), D1), { sinMonedas: true })
+    expect(c.pr.nivel).toBe('P')
+    expect(c.pr.monedas).toBe(7)
+    expect(c.monedas).toMatchObject({ ganadas: 0, sinMonedas: true })
+  })
+
+  it('en casa, intentarlo también cuenta: 3, 2 o 1', () => {
+    expect(monedasCasa(cerrarCasa(pr('P'), 'si', D1), 'si').monedas.ganadas).toBe(3 + 5)
+    expect(monedasCasa(cerrarCasa(pr('P'), 'costo', D1), 'costo').monedas.ganadas).toBe(2)
+    expect(monedasCasa(cerrarCasa(pr('P'), 'no', D1), 'no').monedas.ganadas).toBe(1)
+  })
+
+  it('las monedas nunca se pierden: ni al bajar de escalón ni al corregir el nivel', () => {
+    const p = pr('OK', { monedas: 30, repasoEn: D1 })
+    const baja = monedasRonda(cerrarRonda(p, ronda(1, 0, 5), D2))
+    expect(baja.tipo).toBe('baja')
+    expect(baja.pr.monedas).toBeGreaterThanOrEqual(30)
+    expect(cambiarNivel(baja.pr, 'N').monedas).toBe(baja.pr.monedas)
+  })
+
+  it('el total suma todos los aprendizajes y el álbum da una figurita cada 20', () => {
+    expect(
+      totalMonedas({ a: pr('N', { monedas: 12 }), b: pr('P', { monedas: 35 }), c: pr('N') }),
+    ).toBe(47)
+    expect(albumDe(47)).toMatchObject({ ganadas: 2, faltan: 13, completo: false })
+    expect(albumDe(0)).toMatchObject({ ganadas: 0, faltan: 20 })
+    expect(albumDe(20 * ALBUM.length + 5)).toMatchObject({
+      ganadas: ALBUM.length,
+      completo: true,
+      faltan: 0,
+    })
   })
 })

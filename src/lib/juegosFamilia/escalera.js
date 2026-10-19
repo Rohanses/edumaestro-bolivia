@@ -379,3 +379,142 @@ export function ultimasRondas(lista, prog, n = 6) {
   if (!ultimo || ultimo.rondas.length < 2) return null
   return { a: ultimo.a, rondas: ultimo.rondas.slice(-n) }
 }
+
+// ── Monedas y álbum (dueño, 19-10-2026) ────────────────────────────────────
+// Premian el esfuerzo, no la velocidad: nunca se pierden, no hay ranking entre
+// niños y no cambian la escalera (que sigue pidiendo 5 de 6 solo). Pasados los
+// 10 minutos del día ya no se ganan, para que no convenga quedarse en el celular.
+
+/** Las estrellas de una ronda (1 a 3), las mismas que ve el niño al terminar. */
+export const estrellasDe = ({ solo, ayuda, total }) =>
+  solo / total >= 0.84 ? 3 : (solo + ayuda) / total >= 0.5 ? 2 : 1
+
+export const MONEDAS = {
+  mejoro: 1,
+  miniReto: 1,
+  sube: 5,
+  super: 10,
+  casa: { si: 3, costo: 2, no: 1 },
+}
+/** Minutos de juego al día con monedas. */
+export const MINUTOS_CON_MONEDAS = 10
+
+const conMonedas = (cierre, detalle, sinMonedas) => {
+  const lista = sinMonedas ? [] : detalle.filter(([, n]) => n > 0)
+  const ganadas = lista.reduce((s, [, n]) => s + n, 0)
+  return {
+    ...cierre,
+    pr: { ...cierre.pr, monedas: (cierre.pr.monedas ?? 0) + ganadas },
+    monedas: { ganadas, detalle: lista, sinMonedas: Boolean(sinMonedas) },
+  }
+}
+
+/** Las monedas de una ronda de juego, con el detalle de qué dio cada una. */
+export function monedasRonda(cierre, { miniReto = false, sinMonedas = false } = {}) {
+  const c = comparacionRonda(cierre.pr, cierre.cuenta)
+  return conMonedas(
+    cierre,
+    [
+      [`Ronda: ${cierre.cuenta.solo} de ${cierre.cuenta.total} solo`, estrellasDe(cierre.cuenta)],
+      ['Mini reto sorpresa', miniReto ? MONEDAS.miniReto : 0],
+      ['Mejoró desde la vez pasada', c?.dif > 0 ? MONEDAS.mejoro : 0],
+      ['¡Subió de escalón!', cierre.tipo === 'sube' ? MONEDAS.sube : 0],
+      ['¡Superado en casa!', cierre.tipo === 'super' ? MONEDAS.super : 0],
+    ],
+    sinMonedas,
+  )
+}
+
+/** Las monedas de una actividad en casa: intentarlo también cuenta. */
+export function monedasCasa(cierre, resultado) {
+  return conMonedas(cierre, [
+    ['Actividad en casa', MONEDAS.casa[resultado] ?? 0],
+    ['¡Subió de escalón!', cierre.tipo === 'sube' ? MONEDAS.sube : 0],
+    ['¡Superado en casa!', cierre.tipo === 'super' ? MONEDAS.super : 0],
+  ])
+}
+
+export const sumarMonedas = (pr, n) => ({ ...pr, monedas: (pr.monedas ?? 0) + n })
+export const totalMonedas = (prog) =>
+  Object.values(prog ?? {}).reduce((s, pr) => s + (pr?.monedas ?? 0), 0)
+
+/** El mini reto sorpresa sale más o menos 1 de cada 3 rondas. */
+export const tocaMiniReto = (azar = Math.random()) => azar < 1 / 3
+
+/**
+ * Álbum de figuritas: una cada 20 monedas. Animales de Bolivia, cada uno con un
+ * dato corto para leer juntos (también es lectura).
+ */
+export const POR_FIGURITA = 20
+export const ALBUM = [
+  {
+    e: '🦙',
+    n: 'Llama',
+    d: 'Vive en el altiplano. Su lana abriga mucho y puede cargar bultos en caminos largos.',
+  },
+  {
+    e: '🦅',
+    n: 'Cóndor',
+    d: 'Es una de las aves que vuelan más grandes del mundo: con las alas abiertas mide casi 3 metros.',
+  },
+  {
+    e: '🐻',
+    n: 'Jucumari',
+    d: 'Es el único oso de Sudamérica. Tiene manchas claras alrededor de los ojos, como anteojos.',
+  },
+  {
+    e: '🐆',
+    n: 'Jaguar',
+    d: 'Es el felino más grande de América. Vive en los bosques del oriente y nada muy bien.',
+  },
+  {
+    e: '🦩',
+    n: 'Flamenco',
+    d: 'Vive en lagunas del altiplano, como la Laguna Colorada. Es rosado por lo que come.',
+  },
+  {
+    e: '🐬',
+    n: 'Bufeo',
+    d: 'Es el delfín de los ríos del Beni. Es de color rosado y vive en agua dulce.',
+  },
+  {
+    e: '🦜',
+    n: 'Paraba barba azul',
+    d: 'Vive sólo en Bolivia, en los llanos del Beni. Quedan muy pocas y se las cuida.',
+  },
+  {
+    e: '🐸',
+    n: 'Rana gigante del Titicaca',
+    d: 'Vive sólo en el lago Titicaca y respira por su piel, que tiene muchas arrugas.',
+  },
+  {
+    e: '🐟',
+    n: 'Karachi',
+    d: 'Es un pez pequeño del lago Titicaca, el lago navegable más alto del mundo.',
+  },
+  {
+    e: '🐍',
+    n: 'Sicurí',
+    d: 'Así se llama en Bolivia a la anaconda, una serpiente enorme de ríos y pantanos del oriente.',
+  },
+  {
+    e: '🐢',
+    n: 'Peta de río',
+    d: 'Es una tortuga de los ríos del Beni. Pone sus huevos en las playas de arena.',
+  },
+  {
+    e: '🐇',
+    n: 'Vizcacha',
+    d: 'Vive entre las rocas del altiplano. Parece un conejo, pero tiene la cola larga.',
+  },
+]
+export function albumDe(total) {
+  const ganadas = Math.min(ALBUM.length, Math.floor(total / POR_FIGURITA))
+  const completo = ganadas >= ALBUM.length
+  return {
+    ganadas,
+    completo,
+    faltan: completo ? 0 : POR_FIGURITA - (total % POR_FIGURITA),
+    avance: completo ? 1 : (total % POR_FIGURITA) / POR_FIGURITA,
+  }
+}
