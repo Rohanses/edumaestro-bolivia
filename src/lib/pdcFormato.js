@@ -213,8 +213,12 @@ export function areaAFormato(areaObj, { nivel, grado, periodosSemana } = {}) {
         ? criteriosModulares(areaObj, periodos)
         : criteriosDeArea(areaObj, periodos)),
       // Aparte de SER/SABER/HACER: no suma a la nota ni entra en la evaluación.
-      ...(estrategia ? { verificacion: [estrategia.verificacion] } : {}),
+      // Primaria trae un criterio; Secundaria, uno por capacidad trabajada.
+      ...(estrategia ? { verificacion: [].concat(estrategia.verificacion) } : {}),
     },
+    // Secundaria: las páginas del documento del Ministerio que el Word adjunta
+    // al final, con la actividad completa (lib/estrategiaSecundaria.js).
+    ...(estrategia?.material?.length ? { materialEstrategia: estrategia.material } : {}),
     // La elección viaja con el área guardada (pdcs.pdc_areas) para que el PDC
     // reabierto la conserve y se pueda cambiar o quitar.
     ...(areaObj.estrategia?.id ? { estrategia: areaObj.estrategia } : {}),

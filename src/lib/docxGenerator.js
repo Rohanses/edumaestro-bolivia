@@ -6,7 +6,9 @@ import {
   AlignmentType,
   BorderStyle,
   Document,
+  ImageRun,
   Packer,
+  PageBreak,
   Paragraph,
   ShadingType,
   Table,
@@ -43,6 +45,13 @@ import {
 } from './orientacionDocx.js'
 import { lineasConVineta } from './pdcFormato.js'
 import { TITULO_VERIFICACION } from './estrategiaEnMateria.js'
+import {
+  NOTA_MATERIAL,
+  TITULO_MATERIAL,
+  paginaImpresa,
+  paginasDelMaterial,
+  urlPagina,
+} from './estrategiaSecundaria.js'
 import { FORMATOS_PDC } from '../constants/formatosPDC.js'
 import { estudiantesConAdaptacion, etiquetaFila, nombreNecesidad } from './adaptacionesTemas.js'
 import { unidadesDelPlan } from './unidadesCEA.js'
@@ -1113,6 +1122,69 @@ function tablasFortalecimiento(lista) {
   return hijos
 }
 
+/**
+ * Secundaria: las páginas del documento del Ministerio con la actividad
+ * completa de la Estrategia (lib/estrategiaSecundaria.js). En la tabla del PDC
+ * va sólo lo que se hace en pocas líneas; la lectura, las tablas y los dibujos
+ * que el maestro necesita para darla están aquí, tal como los publicó el
+ * Ministerio. Sin red, el Word sale igual y dice dónde encontrarlas.
+ */
+// Una página carta a 96 ppp (816 × 1056) achicada para que entre también en el
+// PDC horizontal, cuyo alto útil es menor.
+const PAGINA_ANCHO = 464
+const PAGINA_ALTO = 600
+
+async function anexoMaterialSecundaria(material) {
+  const hijos = [
+    new Paragraph({ children: [new PageBreak()] }),
+    parrafo(TITULO_MATERIAL, { bold: true, size: 20 }),
+    parrafo(NOTA_MATERIAL, { size: 16 }),
+    ...material.map((m) =>
+      parrafo(
+        `• ${m.titulo} · ${m.capacidad} · ${m.area} (pág. ${paginaImpresa(m.paginas[0])}${m.paginas[1] > m.paginas[0] ? `-${paginaImpresa(m.paginas[1])}` : ''} del documento)`,
+        { size: 17 },
+      ),
+    ),
+  ]
+  const paginas = paginasDelMaterial(material)
+  const imagenes = await Promise.all(
+    paginas.map(async (n) => {
+      try {
+        const r = await fetch(urlPagina(n))
+        if (!r.ok) return null
+        return new Uint8Array(await r.arrayBuffer())
+      } catch {
+        return null
+      }
+    }),
+  )
+  if (imagenes.some((x) => !x)) {
+    hijos.push(
+      parrafo(
+        'No se pudieron adjuntar todas las páginas (sin conexión). Están en el Anexo 1 del documento del Ministerio, en las páginas indicadas.',
+        { italics: true, size: 16 },
+      ),
+    )
+  }
+  for (const data of imagenes) {
+    if (!data) continue
+    hijos.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new ImageRun({
+            type: 'jpg',
+            data,
+            transformation: { width: PAGINA_ANCHO, height: PAGINA_ALTO },
+          }),
+        ],
+      }),
+    )
+  }
+  hijos.push(parrafo(''))
+  return hijos
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // DOCUMENTO COMPLETO + DESCARGA
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1292,6 +1364,9 @@ async function armarDocxPDC(datos, orientacion) {
       hijos.push(parrafo(''))
     })
   }
+
+  const material = areasParaTabla.flatMap((a) => a.materialEstrategia ?? [])
+  if (material.length) hijos.push(...(await anexoMaterialSecundaria(material)))
 
   if (d.fortalecimiento?.length) hijos.push(...tablasFortalecimiento(d.fortalecimiento))
 
