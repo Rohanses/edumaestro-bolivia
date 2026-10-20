@@ -55,7 +55,7 @@ export function erroresHijo(f) {
 export function filaHijo(f) {
   return {
     apodo: limpio(f.apodo),
-    nivel: f.nivel === 'Inicial' ? 'Inicial' : 'Primaria',
+    nivel: ['Inicial', 'Secundaria'].includes(f.nivel) ? f.nivel : 'Primaria',
     grado: Number(f.grado),
     paralelo: limpio(f.paralelo).toUpperCase(),
     departamento: f.departamento,
@@ -91,10 +91,11 @@ export function hijoRepetido(propios, f) {
 }
 
 const ORDINAL = { 1: '1.°', 2: '2.°', 3: '3.°', 4: '4.°', 5: '5.°', 6: '6.°' }
-/** «3.° B de Primaria» o «1.er año de Inicial». */
+/** «3.° B de Primaria», «5.° A de Secundaria» o «1.er año de Inicial». */
 export function cursoDelHijo(h) {
   if (h.nivel === 'Inicial') return `${h.grado === 1 ? '1.er' : '2.°'} año de Inicial`
-  return `${ORDINAL[h.grado] ?? h.grado}${h.paralelo ? ` ${h.paralelo}` : ''} de Primaria`
+  const nivel = h.nivel === 'Secundaria' ? 'Secundaria' : 'Primaria'
+  return `${ORDINAL[h.grado] ?? h.grado}${h.paralelo ? ` ${h.paralelo}` : ''} de ${nivel}`
 }
 
 /** Los aprendizajes de su curso, por área, y si ya tienen actividades. */
