@@ -6,7 +6,10 @@ import {
   actividadSecundaria,
   armarRonda,
   capacidadFamilia,
+  caminoGeneral,
   informeSecundaria,
+  pasosDe,
+  siguientePaso,
 } from './capacidades.js'
 import { CASA } from './casa.js'
 import { LECTURAS } from './lecturas.js'
@@ -163,5 +166,55 @@ describe('el hijo de Secundaria', () => {
     expect(erroresHijo(f)).toEqual({})
     expect(filaHijo(f)).toMatchObject({ nivel: 'Secundaria', grado: 5, paralelo: 'B' })
     expect(cursoDelHijo(filaHijo(f))).toBe('5.° B de Secundaria')
+  })
+})
+
+describe('el camino se nota', () => {
+  const lec = capacidadFamilia('sec-lec')
+  const esc = capacidadFamilia('sec-esc')
+  const hoy = '2026-10-20'
+  const seis = (n) => [...Array(n).fill('solo'), ...Array(6 - n).fill('no')]
+
+  it('cada logro mueve el camino, también el primer día en ⭐', () => {
+    let pr = progresoVacio()
+    const vistos = [pasosDe(pr)]
+    pr = cerrarRonda(pr, seis(5), hoy).pr
+    vistos.push(pasosDe(pr))
+    pr = cerrarRonda(pr, seis(6), hoy).pr
+    vistos.push(pasosDe(pr))
+    pr = cerrarRonda(pr, seis(5), hoy).pr
+    vistos.push(pasosDe(pr))
+    pr = cerrarRonda(pr, seis(5), '2026-10-21').pr
+    vistos.push(pasosDe(pr))
+    expect(vistos).toEqual([0, 1, 2, 3, 4])
+    expect(pr.nivel).toBe('OK')
+  })
+
+  it('una ronda que no alcanza no mueve el camino', () => {
+    const pr = cerrarRonda(progresoVacio(), seis(4), hoy).pr
+    expect(pasosDe(pr)).toBe(0)
+  })
+
+  it('el camino de las cinco capacidades son 20 pasos', () => {
+    const prog = { 'sec-lec': { nivel: 'OK' }, 'sec-log': { nivel: 'L', dias: [hoy] } }
+    expect(caminoGeneral(CAPACIDADES_FAMILIA, prog)).toEqual({ pasos: 7, total: 20 })
+    expect(caminoGeneral(CAPACIDADES_FAMILIA, {})).toEqual({ pasos: 0, total: 20 })
+  })
+
+  it('dice qué falta para el siguiente paso, con la regla real', () => {
+    expect(siguientePaso(lec, progresoVacio(), hoy).detalle).toContain('5 de 6 resueltas solo')
+    expect(siguientePaso(esc, progresoVacio(), hoy).detalle).toContain('«Lo hicimos»')
+    const enEstrella = siguientePaso(lec, { nivel: 'L', dias: [] }, hoy)
+    expect(enEstrella).toMatchObject({ hecho: 0, de: 2 })
+    expect(enEstrella.detalle).toContain('2 días distintos')
+    const hoyYa = siguientePaso(lec, { nivel: 'L', dias: [hoy] }, hoy)
+    expect(hoyYa).toMatchObject({ hecho: 1, de: 2 })
+    expect(hoyYa.detalle).toContain('otro día')
+  })
+
+  it('superada: avisa del repaso y, cuando toca, lo pide', () => {
+    const pr = { nivel: 'OK', repasoEn: '2026-10-27' }
+    expect(siguientePaso(lec, pr, hoy).detalle).toContain('27 oct')
+    expect(siguientePaso(lec, pr, '2026-10-27').meta).toContain('repaso')
   })
 })
