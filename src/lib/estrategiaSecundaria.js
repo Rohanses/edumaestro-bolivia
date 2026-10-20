@@ -1,4 +1,5 @@
 import { ACTIVIDADES } from './estrategiaSecundariaActividades.js'
+import { BANCO } from './estrategiaSecundariaBanco.js'
 import {
   AREAS_SEC,
   CAPACIDADES,
@@ -79,33 +80,62 @@ const GENS = Object.entries(GENERALES).flatMap(([cap, lista]) =>
   })),
 )
 
+// El banco propio (dueño, 19-10-2026): el Anexo 1 trae unas dos actividades
+// por capacidad y área, iguales de 1.° a 6.°, y ninguna para Lengua
+// Extranjera; un maestro que la usa todo el año repetía las mismas. Son
+// propuestas escritas a mano a partir del documento, separadas por años, y el
+// rótulo del PDC lo dice: no pasan por actividades del Ministerio.
+const PROPIAS = BANCO.map(([id, anios, titulo, r, e, crit]) => {
+  const [, area, cap] = id.split('.')
+  return { id, area, cap, titulo, r, e, crit, anios, paginas: null, general: false, banco: true }
+})
+
+const anioDe = (grado) => Number(String(grado ?? '').match(/\d/)?.[0] ?? 0)
+/** 1.° a 3.° o 4.° a 6.°; sin grado, se ofrecen las dos. */
+const delTramo = (a, grado) => {
+  const n = anioDe(grado)
+  if (!n) return true
+  return a.anios === (n <= 3 ? '1-3' : '4-6')
+}
+
 export const actividadPorId = (id) =>
-  ACTS.find((a) => a.id === id) ?? GENS.find((a) => a.id === id) ?? null
+  ACTS.find((a) => a.id === id) ??
+  PROPIAS.find((a) => a.id === id) ??
+  GENS.find((a) => a.id === id) ??
+  null
 
 /** Las actividades del Anexo 1 de un área para una capacidad (puede ser []). */
 export const actividadesDelArea = (clave, cap) =>
   ACTS.filter((a) => a.area === clave && a.cap === cap)
 
+/** Las del banco propio para el área, la capacidad y el año. */
+export const propiasDelArea = (clave, cap, grado) =>
+  PROPIAS.filter((a) => a.area === clave && a.cap === cap && delTramo(a, grado))
+
 /**
- * Lo que se ofrece para una capacidad: las del área; si el Anexo 1 no trae
- * ninguna, las orientaciones generales del punto 4.
+ * Lo que se ofrece para una capacidad: primero las del Ministerio para el
+ * área, después las del banco propio para su año; si no hay ninguna, las
+ * orientaciones generales del punto 4.
  */
-export function opcionesDe(clave, cap) {
-  const delArea = actividadesDelArea(clave, cap)
+export function opcionesDe(clave, cap, grado) {
+  const delArea = [...actividadesDelArea(clave, cap), ...propiasDelArea(clave, cap, grado)]
   return delArea.length ? delArea : GENS.filter((g) => g.cap === cap)
 }
 
-/** Las cinco capacidades, con cuántas actividades trae el Anexo 1 para el área. */
-export const capacidadesDelArea = (clave) =>
-  CAPACIDADES.map((c) => ({ ...c, delArea: actividadesDelArea(clave, c.k).length }))
+/** Las cinco capacidades, con cuántas actividades hay para el área y el año. */
+export const capacidadesDelArea = (clave, grado) =>
+  CAPACIDADES.map((c) => ({
+    ...c,
+    delArea: actividadesDelArea(clave, c.k).length + propiasDelArea(clave, c.k, grado).length,
+  }))
 
 /**
  * Las sesiones que se proponen al elegir una capacidad: una por semana
  * elegida, recorriendo las actividades del área en orden (la 1 la primera
  * semana, la 2 la siguiente) para no repetir la misma.
  */
-export function proponerSesiones(clave, cap, semanas = SEMANAS_POR_DEFECTO) {
-  const lista = opcionesDe(clave, cap)
+export function proponerSesiones(clave, cap, semanas = SEMANAS_POR_DEFECTO, grado) {
+  const lista = opcionesDe(clave, cap, grado)
   if (!lista.length) return []
   return [...semanas]
     .sort((a, b) => a - b)
@@ -129,7 +159,9 @@ export function lineaSesion(act, { tema = '', minutos = 20, clave = '' } = {}) {
   const cap = capacidad(act.cap)?.nombre ?? ''
   const origen = act.general
     ? 'Orientación general del documento (punto 4)'
-    : `«${act.titulo}» (Anexo 1, ${nombreAreaSec(act.area || clave)})`
+    : act.banco
+      ? `«${act.titulo}» (propuesta basada en el documento, ${nombreAreaSec(act.area || clave)})`
+      : `«${act.titulo}» (Anexo 1, ${nombreAreaSec(act.area || clave)})`
   const t = enFrase(tema)
   const conTema = t ? ` Se relaciona con el contenido «${t}».` : ''
   return `${PREFIJO_SECUNDARIA} · ${cap} · ${minutos} min · ${origen}: ${act.r}${conTema} Evidencia: ${act.e}`
@@ -174,7 +206,7 @@ export function estrategiaSecundariaDeArea(areaObj, { nivel } = {}) {
   const vistas = new Set()
   const material = []
   for (const { a } of sesiones) {
-    if (a.general || vistas.has(a.id)) continue
+    if (!a.paginas || vistas.has(a.id)) continue
     vistas.add(a.id)
     material.push({
       id: a.id,
