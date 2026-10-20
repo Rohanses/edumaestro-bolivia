@@ -151,6 +151,8 @@ export async function autoCompletarAreaAuditiva({ area, etapa, nivelCatalogo, gr
     .from('cat_momentos_formativos')
     .select('texto')
     .in('contenido_id', contenidos.map((c) => c.id))
+    // Sólo los oficiales: los de la secuencia de un maestro no son del catálogo.
+    .is('created_by', null)
     .limit(6)
   const actividades = [
     ...(momentos ?? []).map((m) => m.texto),
