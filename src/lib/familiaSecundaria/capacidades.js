@@ -16,6 +16,7 @@
  * `sec-<capacidad>` (migración 2026-10-20-familia-secundaria.sql).
  */
 import { CAPACIDADES, CRITERIOS } from '../estrategiaSecundariaDatos.js'
+import { fechaCorta } from '../juegosFamilia/escalera.js'
 import { CASA } from './casa.js'
 import { LECTURAS } from './lecturas.js'
 import { PROBLEMAS } from './problemas.js'
@@ -218,3 +219,67 @@ export const LUGARES = [
     d: 'Está en Sucre. Allí se firmó el Acta de la Independencia de Bolivia el 6 de agosto de 1825.',
   },
 ]
+
+// ── El camino: cuánto avanzó y qué falta para el siguiente paso ──────────────
+/**
+ * El dueño (20-10-2026): «no es intuitivo su avance, quiero que se note».
+ * La escalera 🌱 → 🌿 → ⭐ → ✅ tiene un paso que no se veía: en ⭐ hay que
+ * lograrlo en DOS días distintos. Por eso cada capacidad cuenta cuatro pasos
+ * (subir a 🌿, subir a ⭐, primer día en ⭐, segundo día = ✅) y el camino de
+ * las cinco son 20. Así el avance se mueve con cada logro, no sólo al final.
+ */
+export const PASOS_POR_CAP = 4
+
+export function pasosDe(pr) {
+  const nivel = pr?.nivel ?? 'N'
+  if (nivel === 'OK') return PASOS_POR_CAP
+  if (nivel === 'L') return 2 + Math.min(1, pr?.dias?.length ?? 0)
+  return nivel === 'P' ? 1 : 0
+}
+
+export function caminoGeneral(lista, prog) {
+  const pasos = lista.reduce((s, c) => s + pasosDe(prog?.[c.id]), 0)
+  return { pasos, total: lista.length * PASOS_POR_CAP }
+}
+
+/**
+ * Lo que tiene que pasar para dar el siguiente paso, dicho como meta concreta.
+ * `hecho`: cuántos de `de` lleva en ese paso (sólo en ⭐, los dos días).
+ */
+export function siguientePaso(c, pr, hoy) {
+  const nivel = pr?.nivel ?? 'N'
+  const juego = c?.modo === 'juego'
+  const lograr = juego
+    ? 'una ronda con 5 de 6 resueltas solo'
+    : 'hacer la actividad en casa y marcar «Lo hicimos»'
+  if (nivel === 'OK') {
+    if (pr.repasoEn && hoy >= pr.repasoEn)
+      return {
+        meta: '🔁 Toca el repaso de la semana',
+        detalle: `Para confirmar que no se le olvidó: ${lograr}.`,
+      }
+    return {
+      meta: '✅ Capacidad superada en casa',
+      detalle: pr.repasoEn
+        ? `Repaso cortito el ${fechaCorta(pr.repasoEn)}.`
+        : 'Puede seguir practicando cuando quiera.',
+    }
+  }
+  if (nivel === 'N')
+    return { meta: 'Siguiente: 🌿 Va avanzando', detalle: `Para llegar: ${lograr}.` }
+  if (nivel === 'P') return { meta: 'Siguiente: ⭐ Ya lo hace', detalle: `Para llegar: ${lograr}.` }
+  const dias = pr?.dias ?? []
+  if (dias.includes(hoy))
+    return {
+      meta: 'Siguiente: ✅ Superada',
+      detalle: 'Hoy ya lo logró. Falta 1 día más: vuelvan otro día y repitan.',
+      hecho: dias.length,
+      de: 2,
+    }
+  return {
+    meta: 'Siguiente: ✅ Superada',
+    detalle: `Para llegar: ${lograr}, en 2 días distintos.`,
+    hecho: dias.length,
+    de: 2,
+  }
+}

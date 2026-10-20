@@ -4,8 +4,12 @@ import {
   CAPACIDADES_FAMILIA,
   LUGARES,
   armarRonda,
+  PASOS_POR_CAP,
   capacidadFamilia,
+  caminoGeneral,
   informeSecundaria,
+  pasosDe,
+  siguientePaso,
 } from '../../lib/familiaSecundaria/capacidades.js'
 import {
   ESCALON,
@@ -40,7 +44,7 @@ import {
   sumarSegundos,
 } from '../../lib/juegosFamilia/progreso.js'
 import { traducirError } from '../../lib/traducirError.js'
-import { Comparacion, Escalera, MetaEnVivo, Subida } from './JuegosFamilia.jsx'
+import { Comparacion, MetaEnVivo, Subida } from './JuegosFamilia.jsx'
 import './juegosFamilia.css'
 import './familiaSecundaria.css'
 
@@ -165,7 +169,7 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver 
               <div className="que-sigue">
                 <MonedasSec m={pantalla.monedas} total={total} />
                 {pantalla.msg ? <p className="ficha">{pantalla.msg}</p> : null}
-                <Escalera nivel={prDe(c.id).nivel} compacta />
+                <Camino c={c} pr={prDe(c.id)} hoy={hoy} />
                 <button type="button" className="jugar" onClick={inicio}>
                   Volver a las capacidades
                 </button>
@@ -202,6 +206,7 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver 
                 fin,
                 cierre,
                 nivelJugado: pr.nivel === 'OK' ? 'L' : pr.nivel,
+                pasosAntes: pasosDe(pr),
               })
               celebrar(cierre.tipo, c, cierre.pr, cierre.msg)
             }}
@@ -223,6 +228,7 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver 
             hijo={hijo}
             {...pantalla}
             pr={prDe(c.id)}
+            hoy={hoy}
             total={total}
             onInicio={inicio}
             onOtra={() => jugar(c)}
@@ -307,14 +313,7 @@ function Inicio({ lista, prog, hoy, hijo, total, onAlbum, onJugar, onCasa, onNiv
         </div>
         <span>{min >= 10 ? '¡10 min! Ahora, algo en casa' : `${Math.floor(min)} de 10 min`}</span>
       </div>
-      <div className="avance">
-        <div className="barra">
-          <i style={{ width: `${(hechos / lista.length) * 100}%` }} />
-        </div>
-        <span>
-          {hechos} de {lista.length} capacidades superadas en casa
-        </span>
-      </div>
+      <CaminoGeneral lista={lista} prog={prog} hijo={hijo} hechos={hechos} />
       <div className="caps">
         {lista.map((c) => {
           const pr = prog[c.id] ?? progresoVacio()
@@ -335,11 +334,7 @@ function Inicio({ lista, prog, hoy, hijo, total, onAlbum, onJugar, onCasa, onNiv
                   </span>
                 </div>
               </div>
-              <Escalera nivel={pr.nivel} />
-              {sup ? <div className="ok-txt">✅ Superada en casa · {c.insignia}</div> : null}
-              {repaso ? (
-                <div className="aviso">🔁 Ya pasó una semana: toca un repaso cortito.</div>
-              ) : null}
+              <Camino c={c} pr={pr} hoy={hoy} />
               {ultimo ? (
                 <div className="tipo">
                   Última vez ({fechaCorta(ultimo.fecha)}):{' '}
@@ -695,7 +690,9 @@ function Resultado({
   fin,
   cierre,
   nivelJugado,
+  pasosAntes,
   pr,
+  hoy,
   total: monedasTotal,
   onInicio,
   onOtra,
@@ -728,7 +725,8 @@ function Resultado({
       <Comparacion c={comparacion} />
       <MonedasSec m={cierre.monedas} total={monedasTotal} />
       <div className={`progreso ${cierre.tipo}`}>
-        <Escalera nivel={pr.nivel} compacta />
+        <AvanceHoy antes={pasosAntes} despues={pasosDe(pr)} />
+        <Camino c={c} pr={pr} hoy={hoy} />
         <div>{cierre.msg}</div>
         {cierre.bajar ? (
           <button type="button" className="sec" onClick={onBajar}>
@@ -807,6 +805,97 @@ function Resultado({
       </p>
     </section>
   )
+}
+
+// ── El camino: dónde está y qué falta (dueño, 20-10-2026: «que se note») ────
+const NOMBRE_PASO = { N: 'Le cuesta', P: 'Va avanzando', L: 'Ya lo hace', OK: 'Superada' }
+
+/** Los cuatro escalones con su nombre, dónde está hoy y la meta concreta que sigue. */
+function Camino({ c, pr, hoy }) {
+  const actual = ORDEN.indexOf(pr.nivel)
+  const sig = siguientePaso(c, pr, hoy)
+  const pasos = pasosDe(pr)
+  return (
+    <div className="cm-camino">
+      <ol
+        className="cm-ruta"
+        aria-label={`Camino de ${c.nombre}: ${ESCALON[pr.nivel]}, paso ${pasos} de ${PASOS_POR_CAP}`}
+      >
+        {ORDEN.map((k, i) => (
+          <li key={k} className={i < actual ? 'hecho' : i === actual ? 'aqui' : ''}>
+            <span className="cm-nodo">{icono(k)}</span>
+            <span className="cm-nom">{NOMBRE_PASO[k]}</span>
+            {i === actual && k !== 'OK' ? <span className="cm-aqui">Aquí</span> : null}
+          </li>
+        ))}
+      </ol>
+      <div className={`cm-meta ${pr.nivel === 'OK' && !tocaRepaso(pr, hoy) ? 'listo' : ''}`}>
+        <strong>{sig.meta}</strong>
+        <span>{sig.detalle}</span>
+        {sig.de ? (
+          <span className="cm-dias" aria-label={`${sig.hecho} de ${sig.de} días`}>
+            {Array.from({ length: sig.de }, (_, k) => (
+              <i key={k} className={k < sig.hecho ? 'si' : ''} />
+            ))}
+            <em>
+              {sig.hecho} de {sig.de} días logrados
+            </em>
+          </span>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+/** Arriba de todo: los 20 pasos de las cinco capacidades, en tramos por capacidad. */
+function CaminoGeneral({ lista, prog, hijo, hechos }) {
+  const { pasos, total } = caminoGeneral(lista, prog)
+  return (
+    <div className="cm-general">
+      <div className="cm-g-top">
+        <span>🧭 El camino de {hijo.apodo}</span>
+        <b>
+          {pasos} de {total} pasos
+        </b>
+      </div>
+      <div className="cm-g-caps">
+        {lista.map((c) => {
+          const n = pasosDe(prog[c.id])
+          return (
+            <div key={c.id} className={`cm-g-cap ${n === PASOS_POR_CAP ? 'llena' : ''}`}>
+              <span className="cm-g-ic" title={c.nombre}>
+                {n === PASOS_POR_CAP ? c.insignia : c.icono}
+              </span>
+              <span className="cm-g-seg" aria-label={`${c.nombre}: ${n} de ${PASOS_POR_CAP}`}>
+                {Array.from({ length: PASOS_POR_CAP }, (_, k) => (
+                  <i key={k} className={k < n ? 'si' : ''} />
+                ))}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+      <p className="cm-g-txt">
+        {pasos === 0
+          ? 'Cada logro llena un tramo. Empiecen por la capacidad que quieran.'
+          : `${hechos} de ${lista.length} capacidades superadas en casa. Cada tramo lleno es un logro.`}
+      </p>
+    </div>
+  )
+}
+
+/** Al terminar: si la ronda o la actividad movió el camino, que se vea. */
+function AvanceHoy({ antes, despues }) {
+  if (antes == null) return null
+  const dif = despues - antes
+  if (dif > 0)
+    return (
+      <div className="cm-hoy subio">
+        🎉 ¡Avanzó {dif === 1 ? 'un paso' : `${dif} pasos`} en el camino!
+      </div>
+    )
+  if (dif < 0) return <div className="cm-hoy">Vuelve un paso atrás para repasar. No pasa nada.</div>
+  return <div className="cm-hoy">Hoy no avanzó de paso, pero cada intento cuenta.</div>
 }
 
 // ── Monedas y colección «Lugares de Bolivia» ────────────────────────────────
@@ -990,7 +1079,7 @@ function FiestaSec({ tipo, c, pr, msg, lugar, onCerrar }) {
         {tipo === 'sube' || tipo === 'super' ? (
           <Subida nivel={pr.nivel} />
         ) : (
-          <Escalera nivel={pr.nivel} compacta />
+          <Camino c={c} pr={pr} hoy={fechaLocal()} />
         )}
         <p>{msg}</p>
         <button type="button" className="jugar" onClick={onCerrar}>
