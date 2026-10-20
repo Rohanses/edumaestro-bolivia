@@ -428,7 +428,9 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
   const [momRes, critRes] = await Promise.all([
     supabase
       .from('cat_momentos_formativos')
-      .select('momento, texto, contenido_id, recursos_ids, created_by')
+      // `*` y no la lista de columnas: así funciona antes y después de que exista
+      // `created_by` (migración 2026-10-20), sin importar el orden del despliegue.
+      .select('*')
       .eq('nivel', ctx.nivel)
       .eq('area', ctx.area),
     supabase
