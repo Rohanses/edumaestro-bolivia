@@ -508,9 +508,10 @@ export const ALBUM = [
     d: 'Vive entre las rocas del altiplano. Parece un conejo, pero tiene la cola larga.',
   },
 ]
-export function albumDe(total) {
-  const ganadas = Math.min(ALBUM.length, Math.floor(total / POR_FIGURITA))
-  const completo = ganadas >= ALBUM.length
+/** `album` cambia la colección (en Secundaria, Lugares de Bolivia). */
+export function albumDe(total, album = ALBUM) {
+  const ganadas = Math.min(album.length, Math.floor(total / POR_FIGURITA))
+  const completo = ganadas >= album.length
   return {
     ganadas,
     completo,

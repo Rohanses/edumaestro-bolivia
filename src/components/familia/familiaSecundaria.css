@@ -1,0 +1,72 @@
+/* Espacio familia de Secundaria (components/familia/FamiliaSecundaria.jsx).
+   Usa la hoja de los juegos de Primaria; aquí solo lo propio: las tarjetas de
+   las cinco capacidades y el texto largo de las lecturas. */
+.juegos-familia.familia-sec .caps {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.juegos-familia .cap-cab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.juegos-familia .cap-ic {
+  font-size: 30px;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--fam-soft);
+}
+.juegos-familia .cap.superada .cap-ic {
+  background: var(--sun-soft);
+}
+.juegos-familia .cap h3 {
+  font-size: 20px;
+}
+.juegos-familia .cap-botones {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .cap-crit {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+.juegos-familia .texto-sec {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+}
+.juegos-familia .texto-sec .t-tit {
+  display: block;
+  font-family: var(--display);
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.juegos-familia .texto-sec.nuevo {
+  animation: sec-aparece 0.4s ease-out;
+}
+@keyframes sec-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .juegos-familia .texto-sec.nuevo {
+    animation: none;
+  }
+}
+.juegos-familia.familia-sec .pregunta {
+  font-size: 19px;
+  line-height: 1.3;
+}

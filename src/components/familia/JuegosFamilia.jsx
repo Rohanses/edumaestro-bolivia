@@ -417,7 +417,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
 }
 
 // ── Escalera 🌱 › 🌿 › ⭐ › ✅ ─────────────────────────────────────────────────
-function Escalera({ nivel, compacta }) {
+export function Escalera({ nivel, compacta }) {
   const actual = ORDEN.indexOf(nivel)
   return (
     <div
@@ -747,7 +747,7 @@ function Franja({ a }) {
 }
 
 /** En vivo: cuántas lleva resueltas solo frente a las que necesita para subir. */
-function MetaEnVivo({ res, total, nivel, repaso }) {
+export function MetaEnVivo({ res, total, nivel, repaso }) {
   const solo = res.filter((r) => r === 'solo').length
   const meta = umbral(total)
   const sig = ORDEN[ORDEN.indexOf(nivel) + 1]
@@ -780,7 +780,7 @@ function MetaEnVivo({ res, total, nivel, repaso }) {
 }
 
 /** La carita sube del escalón anterior al nuevo. */
-function Subida({ nivel }) {
+export function Subida({ nivel }) {
   const actual = ORDEN.indexOf(nivel)
   return (
     <div className="subida" aria-label={`Ahora: ${ESCALON[nivel]}`}>
@@ -794,7 +794,7 @@ function Subida({ nivel }) {
 }
 
 /** La ronda de hoy frente a la anterior del mismo nivel. */
-function Comparacion({ c }) {
+export function Comparacion({ c }) {
   if (!c) return null
   const pct = (n) => `${Math.round((n / c.total) * 100)}%`
   return (
