@@ -57,9 +57,21 @@ const DE_OTRO = [
   },
 ]
 
+// Lo escribió un maestro al guardar SU secuencia: vive en la misma tabla, pero
+// no es del catálogo y no puede salir en el PDC de otro.
+const DE_UN_MAESTRO = [
+  {
+    momento: 'Práctica',
+    texto: 'Mi práctica personal con el cuaderno de la profe Ana.',
+    contenido_id: MOD,
+    recursos_ids: null,
+    created_by: 'uuid-otro-maestro',
+  },
+]
+
 vi.mock('./supabase.js', () => {
   const DATOS = {
-    cat_momentos_formativos: [...GENERICOS, ...DEL_MODULO, ...DE_OTRO],
+    cat_momentos_formativos: [...GENERICOS, ...DEL_MODULO, ...DE_OTRO, ...DE_UN_MAESTRO],
     cat_criterios_evaluacion: [
       { dimension: 'SER', texto: 'Asume la honestidad en el manejo de recursos ajenos.' },
       { dimension: 'SABER', texto: 'Identifica la cuenta de cada hecho económico.' },
@@ -109,6 +121,11 @@ describe('un módulo con momentos propios', () => {
     const p = await plan([{ id: MOD, titulo: 'MANUAL Y PLAN DE CUENTAS' }])
     const todo = JSON.stringify(p.semanas)
     expect(todo).not.toContain('formulario del IVA')
+  })
+
+  it('nunca trae lo que escribió otro maestro en su secuencia', async () => {
+    const p = await plan([{ id: MOD, titulo: 'MANUAL Y PLAN DE CUENTAS' }])
+    expect(JSON.stringify(p.semanas)).not.toContain('profe Ana')
   })
 
   it('trae los recursos que engancha el momento', async () => {
