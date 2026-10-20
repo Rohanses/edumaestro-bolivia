@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import Logo from '../components/Logo.jsx'
 import Button from '../components/ui/Button.jsx'
 import JuegosFamilia from '../components/familia/JuegosFamilia.jsx'
+import FamiliaSecundaria from '../components/familia/FamiliaSecundaria.jsx'
 import {
   ETAPAS,
   MOMENTOS,
@@ -39,6 +40,7 @@ import {
   filaHijo,
   hijoRepetido,
 } from '../lib/familiaHijos.js'
+import { actividadSecundaria, capacidadFamilia } from '../lib/familiaSecundaria/capacidades.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
 import { traducirError } from '../lib/traducirError.js'
 
@@ -169,6 +171,31 @@ export default function Familia() {
             />
           )
         }}
+      />
+    )
+  }
+
+  // Secundaria (dueño, 20-10-2026): las cinco capacidades de la Estrategia
+  // Nacional, con juegos de Lectura y Lógico y lo demás en casa.
+  if (vista === 'aprendizajes' && propio?.nivel === 'Secundaria') {
+    return (
+      <FamiliaSecundaria
+        hijo={propio}
+        Marco={Pantalla}
+        onVolver={() => setVista('inicio')}
+        verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => (
+          <Actividad
+            act={actividadSecundaria(id, nivel)}
+            nombre={propio.apodo}
+            registro={{ hijoId: propio.id, indId: id, nivel }}
+            onVolver={onVolver}
+            pie={pie}
+            onRegistrado={(r) => {
+              setRegistros((rs) => [r, ...rs])
+              onRegistrado?.(r)
+            }}
+          />
+        )}
       />
     )
   }
@@ -454,7 +481,7 @@ function TarjetaHijo({ hijo, propio, onActividad, onPropio }) {
           onClick={onPropio}
           className="mt-2 w-full rounded-xl border border-border p-3 text-left text-sm font-semibold text-slate-700"
         >
-          {propio.nivel === 'Primaria' ? '🎮 Sus juegos y su camino' : '📚 Sus aprendizajes'} ›
+          {propio.nivel === 'Inicial' ? '📚 Sus aprendizajes' : '🎮 Sus juegos y su camino'} ›
         </button>
       ) : null}
     </section>
@@ -905,7 +932,7 @@ function Avance({ hijos, propios = [], registros }) {
                 {suyos.slice(0, 4).map((r) => (
                   <li key={r.id} className="py-2">
                     <span className="font-semibold text-slate-800">{RESULTADOS[r.resultado]?.texto}</span>
-                    <span className="text-slate-500"> · {aprendizajePorId(r.ind_id)?.texto ?? ''}</span>
+                    <span className="text-slate-500"> · {aprendizajePorId(r.ind_id)?.texto ?? capacidadFamilia(r.ind_id)?.nombre ?? ''}</span>
                   </li>
                 ))}
               </ul>
@@ -1008,7 +1035,14 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
     try {
       onAgregado(await agregarHijo(filaHijo(f)))
     } catch (err) {
-      setError(/demasiados/.test(err.message) ? 'Esta cuenta ya tiene 10 hijos agregados.' : traducirError(err))
+      setError(
+        /demasiados/.test(err.message)
+          ? 'Esta cuenta ya tiene 10 hijos agregados.'
+          : // Secundaria entra con la migración 2026-10-20-familia-secundaria.sql, que va después del frontend.
+            f.nivel === 'Secundaria' && /check|23514/i.test(err.message)
+            ? 'Secundaria se está abriendo en estos días. Vuelve a intentarlo un poco más tarde.'
+            : traducirError(err),
+      )
     } finally {
       setGuardando(false)
     }
@@ -1028,8 +1062,8 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
           <input id="hijo-apodo" value={f.apodo} maxLength={40} onChange={(e) => cambiar('apodo', e.target.value)} placeholder="Ej.: Mati" className={campo} />
           {aviso('apodo')}
         </label>
-        <div className="grid grid-cols-2 gap-2">
-          {['Inicial', 'Primaria'].map((n) => (
+        <div className="grid grid-cols-3 gap-2">
+          {['Inicial', 'Primaria', 'Secundaria'].map((n) => (
             <button
               key={n}
               type="button"
@@ -1048,7 +1082,7 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
               <option value="">Elige</option>
               {grados.map((g) => (
                 <option key={g} value={g}>
-                  {f.nivel === 'Inicial' ? `${g === 1 ? '1.er' : '2.°'} año` : `${g}.° de Primaria`}
+                  {f.nivel === 'Inicial' ? `${g === 1 ? '1.er' : '2.°'} año` : `${g}.° de ${f.nivel}`}
                 </option>
               ))}
             </select>
@@ -1159,13 +1193,15 @@ function TarjetaPropio({ hijo, registros, onAbrir }) {
       </div>
       <button type="button" onClick={onAbrir} className="mt-3 flex w-full items-center gap-3 rounded-xl bg-primary/10 p-3 text-left">
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-primary">{hijo.nivel === 'Primaria' ? '🎮 Jugar y practicar hoy' : 'Elegir qué practicar hoy'}</span>
+          <span className="block text-sm font-bold text-primary">{hijo.nivel === 'Inicial' ? 'Elegir qué practicar hoy' : '🎮 Jugar y practicar hoy'}</span>
           <span className="text-xs text-slate-600">
             {veces
               ? `Practicaron ${veces} ${veces === 1 ? 'vez' : 'veces'} esta semana`
               : hijo.nivel === 'Primaria'
                 ? 'Matemática y Lenguaje: juegos y actividades en casa'
-                : 'Los aprendizajes más importantes de su curso'}
+                : hijo.nivel === 'Secundaria'
+                  ? 'Lectura, Lógico-matemático y 3 capacidades más: juegos y actividades en casa'
+                  : 'Los aprendizajes más importantes de su curso'}
           </span>
         </span>
         <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
