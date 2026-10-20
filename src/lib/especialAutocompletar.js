@@ -149,13 +149,16 @@ export async function autoCompletarAreaAuditiva({ area, etapa, nivelCatalogo, gr
     (ejes.length ? `\nEjes articuladores: ${ejes.join(' · ')}` : '')
   const { data: momentos } = await supabase
     .from('cat_momentos_formativos')
-    .select('texto')
+    // `*` para no depender de que ya exista `created_by` (migración 2026-10-20).
+    .select('*')
     .in('contenido_id', contenidos.map((c) => c.id))
-    // Sólo los oficiales: los de la secuencia de un maestro no son del catálogo.
-    .is('created_by', null)
-    .limit(6)
+    .limit(30)
   const actividades = [
-    ...(momentos ?? []).map((m) => m.texto),
+    // Sólo los oficiales: los de la secuencia de un maestro no son del catálogo.
+    ...(momentos ?? [])
+      .filter((m) => !m.created_by)
+      .slice(0, 6)
+      .map((m) => m.texto),
     'Adecuación bilingüe-bicultural: todas las actividades se desarrollan con apoyos visuales, LSB y textuado del aula (imagen-seña-palabra).',
   ].join('\n')
   return {

@@ -17,8 +17,9 @@
 --    escrituras legítimas son el alta (INSERT, que este trigger no toca) y
 --    `premiar_referido`, que ya enciende `app.gasto_credito`.
 --
--- Orden de despliegue: ESTA MIGRACIÓN PRIMERO. Es aditiva (la app de hoy sigue
--- funcionando con ella) y la app nueva lee `created_by`, que antes no existe.
+-- Orden de despliegue: el de siempre, primero el frontend. La app nueva lee
+-- los momentos con `select('*')` y filtra `created_by` si existe, así que
+-- funciona con y sin esta migración; y la de hoy funciona con ella.
 -- Idempotente.
 
 -- ── 1. Momentos con autor ───────────────────────────────────────────────────
