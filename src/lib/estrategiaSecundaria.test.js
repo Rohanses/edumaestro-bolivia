@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ACTIVIDADES } from './estrategiaSecundariaActividades.js'
+import { BANCO } from './estrategiaSecundariaBanco.js'
 import { CAPACIDADES, CRITERIOS } from './estrategiaSecundariaDatos.js'
 import {
   EXP_CAPACIDADES,
@@ -14,6 +15,7 @@ import {
   opcionesDe,
   paginasDelMaterial,
   proponerSesiones,
+  propiasDelArea,
   sesionesHechas,
   urlPagina,
 } from './estrategiaSecundaria.js'
@@ -59,15 +61,53 @@ describe('el área del PDC', () => {
     expect(claveAreaSecundaria('Cosmovisiones, Filosofía y Psicología')).toBe('cos')
   })
 
-  it('donde el Anexo 1 no trae actividad, va la orientación general rotulada así', () => {
-    const lex = opcionesDe('lex', 'lec')
-    expect(lex.length).toBeGreaterThan(0)
-    expect(lex.every((a) => a.general)).toBe(true)
-    // Valores no trae lógico-matemático en el Anexo 1.
+  it('donde no hay actividad del área, va la orientación general rotulada así', () => {
+    const lor = opcionesDe('lor', 'lec')
+    expect(lor.length).toBeGreaterThan(0)
+    expect(lor.every((a) => a.general)).toBe(true)
+    // Valores no trae lógico-matemático en el Anexo 1 ni en el banco.
     expect(opcionesDe('val', 'log').every((a) => a.general)).toBe(true)
-    const linea = lineaSesion(lex[0], { tema: 'Greetings', clave: 'lex' })
+    const linea = lineaSesion(lor[0], { tema: 'Saludos', clave: 'lor' })
     expect(linea).toContain('Orientación general del documento (punto 4)')
     expect(linea).not.toContain('Anexo 1')
+  })
+
+  it('el banco propio cubre Lengua Extranjera y se separa por años', () => {
+    for (const c of ['lec', 'esc', 'ora', 'log', 'ind']) {
+      expect(propiasDelArea('lex', c, '2do').length).toBe(3)
+      expect(propiasDelArea('lex', c, '5to').length).toBe(3)
+    }
+    const de2 = propiasDelArea('lex', 'lec', '2do').map((a) => a.id)
+    const de5 = propiasDelArea('lex', 'lec', '5to').map((a) => a.id)
+    expect(de2.some((id) => de5.includes(id))).toBe(false)
+    // Sin año, se ofrecen todas.
+    expect(propiasDelArea('lex', 'lec', '').length).toBe(6)
+  })
+
+  it('las del Ministerio van primero y las propuestas se rotulan como propuestas', () => {
+    const ops = opcionesDe('cos', 'lec', '5to')
+    expect(ops[0].banco).toBeFalsy()
+    expect(ops.at(-1).banco).toBe(true)
+    const linea = lineaSesion(ops.at(-1), { tema: 'La ética', clave: 'cos' })
+    expect(linea).toContain('propuesta basada en el documento')
+    expect(linea).not.toContain('Anexo 1')
+  })
+
+  it('cada actividad del banco tiene su criterio y no adjunta páginas', () => {
+    for (const [id, anios, titulo, r, e, crit] of BANCO) {
+      const cap = id.split('.')[2]
+      expect(['1-3', '4-6']).toContain(anios)
+      expect(titulo && r && e).toBeTruthy()
+      expect(CRITERIOS[cap][crit]).toBeTruthy()
+    }
+    const est = {
+      id: 'sec',
+      momento: 'practica',
+      sesiones: proponerSesiones('lex', 'ora', [0], '3ro'),
+    }
+    const r = estrategiaSecundariaDeArea(area('Lengua Extranjera', est), { nivel: 'Secundaria' })
+    expect(r.porSemana[0].lineas[0]).toContain('Comunicación oral')
+    expect(r.material).toEqual([])
   })
 
   it('propone una actividad distinta por semana', () => {
