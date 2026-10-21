@@ -70,3 +70,198 @@
   font-size: 19px;
   line-height: 1.3;
 }
+
+/* El camino de cada capacidad: cuatro escalones con su nombre, la línea que
+   se llena y la meta concreta que sigue (dueño, 20-10-2026: «que se note»). */
+.juegos-familia .cm-camino {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 10px;
+}
+.juegos-familia .cm-ruta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.juegos-familia .cm-ruta li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+/* La línea que une un escalón con el anterior. */
+.juegos-familia .cm-ruta li + li::before {
+  content: '';
+  position: absolute;
+  top: 21px;
+  right: 50%;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  z-index: 0;
+}
+.juegos-familia .cm-ruta li.hecho + li::before {
+  background: var(--fam);
+}
+.juegos-familia .cm-nodo {
+  position: relative;
+  z-index: 1;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 22px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.juegos-familia .cm-ruta li.hecho .cm-nodo {
+  background: var(--fam-soft);
+  border-color: var(--fam);
+  filter: none;
+  opacity: 1;
+}
+.juegos-familia .cm-ruta li.aqui .cm-nodo {
+  width: 54px;
+  height: 54px;
+  margin-top: -4px;
+  font-size: 28px;
+  background: var(--sun-soft);
+  border: 3px solid var(--sun);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--sun) 25%, transparent);
+  filter: none;
+  opacity: 1;
+}
+.juegos-familia .cm-nom {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.juegos-familia .cm-ruta li.hecho .cm-nom,
+.juegos-familia .cm-ruta li.aqui .cm-nom {
+  color: var(--ink);
+  font-weight: 700;
+}
+.juegos-familia .cm-aqui {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--fam-deep);
+}
+.juegos-familia .cm-meta {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border-left: 5px solid var(--sun);
+  background: var(--sun-soft);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+.juegos-familia .cm-meta strong {
+  font-size: 15px;
+}
+.juegos-familia .cm-meta.listo {
+  border-left-color: var(--fam);
+  background: var(--fam-soft);
+}
+.juegos-familia .cm-dias {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.juegos-familia .cm-dias i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--fam);
+  background: var(--card);
+}
+.juegos-familia .cm-dias i.si {
+  background: var(--fam);
+}
+.juegos-familia .cm-dias em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fam-deep);
+}
+
+/* El camino de las cinco capacidades, arriba de todo. */
+.juegos-familia .cm-general {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.juegos-familia .cm-g-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--display);
+  font-size: 17px;
+}
+.juegos-familia .cm-g-top b {
+  color: var(--fam);
+  white-space: nowrap;
+}
+.juegos-familia .cm-g-caps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.juegos-familia .cm-g-cap {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.juegos-familia .cm-g-ic {
+  font-size: 22px;
+}
+.juegos-familia .cm-g-seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  width: 100%;
+}
+.juegos-familia .cm-g-seg i {
+  height: 10px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.juegos-familia .cm-g-seg i.si {
+  background: var(--fam);
+}
+.juegos-familia .cm-g-cap.llena .cm-g-seg i {
+  background: var(--sun);
+}
+.juegos-familia .cm-g-txt {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.juegos-familia .cm-hoy {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--muted);
+}
+.juegos-familia .cm-hoy.subio {
+  color: var(--fam-deep);
+  font-size: 17px;
+}
