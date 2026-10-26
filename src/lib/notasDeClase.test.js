@@ -174,6 +174,18 @@ describe('del registro detallado al registro oficial', () => {
     expect(b).toMatchObject({ faltas: 1, notas: [], paginas: [] })
   })
 
+  it('un día sin clases no deja notas pendientes en el cierre', () => {
+    const curso = { students: [{ name: 'A' }] }
+    const [a] = huecosDelMes({
+      clases: [{ ...clases[0], sinClases: { motivo: 'reunion' } }],
+      curso,
+      notasCurso: {},
+      marcasCurso: {},
+      claveDe: (e) => e.name,
+    })
+    expect(a).toMatchObject({ faltas: 0, notas: [], paginas: [] })
+  })
+
   it('lo que falta se agrupa por clase: un estudiante con dos notas vacías cuenta una vez', () => {
     const clases = [
       { fecha: '2026-10-05', numero: 1 },
