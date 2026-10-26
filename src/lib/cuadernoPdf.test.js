@@ -132,6 +132,54 @@ describe('el cuaderno en PDF', () => {
     expect(pdf).toContain('(L) Tj')
   })
 
+  it('un día sin clases sale «SC» en el registro, con su motivo al pie, y no cuenta', () => {
+    // Pedido del usuario (26-10-2026): el motivo queda escrito en el registro.
+    const c = curso('A', 2)
+    const [a] = c.students
+    const doc = crearCuadernoPdf({
+      config: {
+        gestion: '2026',
+        area: 'Matemática',
+        diasSinClases: {
+          '2026-09-03': { motivo: 'reunion', detalle: 'Convocada por la Distrital' },
+        },
+      },
+      selectedGroups: [c],
+      calendarMap: { A: { 'trimestre-3': fechas } },
+      periods: [{ id: 'trimestre-3', label: 'Trimestre 3' }],
+      planes: null,
+      diasPorCurso: { A: [1] },
+      // Una F puesta ese día (antes de marcarlo) tampoco se imprime ni cuenta.
+      marcas: { A: { '2026-09-03': { [claveEstudiante(a, c)]: 'F' } } },
+      opciones: { hoja: 'carta', filiacion: false, avance: false, autoevaluacion: false },
+    })
+    const pdf = doc.output()
+    expect(pdf).toContain('(SC) Tj')
+    expect(pdf).not.toContain('(F) Tj')
+    expect(pdf).toContain('SC 03/09: Reuni')
+    expect(pdf).toContain('Convocada por la Distrital')
+  })
+
+  it('la hoja de un día sin clases lo dice arriba, con el motivo', () => {
+    const c = curso('A', 2)
+    const doc = crearHojaDelDiaPdf({
+      config: { area: 'Matemática', diasSinClases: { '2026-09-24': { motivo: 'paro' } } },
+      curso: c,
+      clase: {
+        numero: 4,
+        fecha: '2026-09-24',
+        tema: 'Fracciones',
+        productos: [],
+        sinClases: { motivo: 'paro', texto: 'Paro o movilización' },
+      },
+      periodo: { id: 'trimestre-3', label: 'Trimestre 3' },
+    })
+    const pdf = doc.output()
+    expect(pdf).toContain('SIN CLASES')
+    expect(pdf).toContain('Paro o movilizaci')
+    expect(pdf).toContain('(SC) Tj')
+  })
+
   it('las notas pasadas del papel salen en el registro oficial, con la nota del trimestre', () => {
     const c = curso('A', 2)
     const [a] = c.students

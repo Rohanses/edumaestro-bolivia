@@ -193,6 +193,9 @@ export function huecosDelMes({ clases = [], curso, notasCurso, marcasCurso, clav
     const notas = []
     const paginas = []
     for (const clase of clases) {
+      // Un día sin clases no deja notas pendientes, salvo que el maestro haya
+      // anotado algo igual (lo evaluó otro día y lo dejó en esa clase).
+      if (clase.sinClases && !Object.keys(notasCurso?.[clase.fecha] ?? {}).length) continue
       const asistencia = marcasCurso?.[clase.fecha]?.[clave]
       if (asistencia === 'F' || asistencia === 'L') {
         faltas += asistencia === 'F' ? 1 : 0
