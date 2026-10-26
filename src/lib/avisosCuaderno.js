@@ -24,6 +24,7 @@ export function avisosDelCuaderno({
   marcas = {},
   notas = {},
   ausencias = {},
+  diasSinClases = {},
   claveDe,
   usarPDC = true,
   mesesSinConfirmar = [],
@@ -81,9 +82,10 @@ export function avisosDelCuaderno({
       }
     }
 
-    // 2. Listas de los últimos días sin pasar.
+    // 2. Listas de los últimos días sin pasar. Un día sin clases (reunión,
+    // paro…) no tiene lista que pasar.
     const sinLista = (fechasDe?.(g) ?? []).filter(
-      (f) => f < hoy && f >= limite && !Object.keys(marcas?.[g.id]?.[f] ?? {}).length,
+      (f) => f < hoy && f >= limite && !diasSinClases?.[f] && !Object.keys(marcas?.[g.id]?.[f] ?? {}).length,
     )
     if (sinLista.length) {
       avisos.push({

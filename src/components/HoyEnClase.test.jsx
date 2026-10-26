@@ -54,6 +54,41 @@ describe('hoy en clase', () => {
     expect(onDescargar.mock.calls.map((c) => c[0])).toEqual(['guia', 'lista', 'pagina'])
   })
 
+  it('un día sin clases muestra el motivo y no ofrece pasar lista', () => {
+    const onHuboClases = vi.fn()
+    render(
+      <HoyEnClase
+        items={[item]}
+        ahora={ahora}
+        sinClasesHoy={{ motivo: 'reunion', detalle: 'Convocada por la Distrital' }}
+        onHuboClases={onHuboClases}
+        onSinClases={() => {}}
+      />,
+    )
+    expect(
+      screen.getByText(/Hoy no hubo clases: Reunión extraordinaria · Convocada por la Distrital/),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Pasar lista' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Sí hubo clases' }))
+    expect(onHuboClases).toHaveBeenCalled()
+  })
+
+  it('la clase que sigue a un día sin clases avisa qué retomar', () => {
+    const onSinClases = vi.fn()
+    render(
+      <HoyEnClase
+        items={[
+          { ...item, clase: { ...clase, retomar: [{ fecha: '2026-09-29', titulo: 'El pase' }] } },
+        ]}
+        ahora={ahora}
+        onSinClases={onSinClases}
+      />,
+    )
+    expect(screen.getByText(/Retomar: El pase/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '📅 Hoy no hay clases' }))
+    expect(onSinClases).toHaveBeenCalled()
+  })
+
   it('sin PDC para hoy, igual se puede pasar lista', () => {
     render(<HoyEnClase items={[{ ...item, clase: null }]} ahora={ahora} onPasarLista={() => {}} />)
     expect(screen.getByRole('button', { name: 'Pasar lista' })).toBeTruthy()
