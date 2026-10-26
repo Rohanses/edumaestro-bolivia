@@ -20,6 +20,7 @@ import FichaNee from './FichaNee.jsx'
 import { ausenciaEn, nombreMotivo } from '../lib/ausenciasCuaderno.js'
 import { clasesDelPeriodo, productoDeTrabajo } from '../lib/clasesDelMes.js'
 import { aISO } from '../lib/calendarioEscolar.js'
+import { MARCA_SIN_CLASES, diaSinClases, textoSinClases } from '../lib/diasSinClases.js'
 
 /**
  * Pasar lista de una clase: con la cámara (QR de la credencial) o con el dedo.
@@ -55,6 +56,9 @@ export default function PasarLista({
   trabajos = {},
   proyectos = {},
   onPreparar,
+  diasSinClases = {},
+  onSinClases,
+  onHuboClases,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -108,6 +112,7 @@ export default function PasarLista({
           metas: metas?.[curso?.id],
           trabajos: trabajos?.[curso?.id],
           proyectos,
+          diasSinClases,
         }).find((c) => c.fecha === fecha) ?? null
       )
     }
@@ -121,7 +126,7 @@ export default function PasarLista({
   const rotuloFecha = (f) =>
     `${DIAS[new Date(`${f}T12:00:00`).getDay()]} ${f.slice(8, 10)}/${f.slice(5, 7)}${
       f === hoy ? ' · hoy' : ''
-    }${Object.keys(marcas?.[curso?.id]?.[f] ?? {}).length ? ' ✓' : ''}`
+    }${diaSinClases(diasSinClases, f) ? ' · SC' : Object.keys(marcas?.[curso?.id]?.[f] ?? {}).length ? ' ✓' : ''}`
 
   // Los códigos del QR de este curso (un resumen por estudiante).
   const { data: codigos } = useCarga(
@@ -132,6 +137,8 @@ export default function PasarLista({
   // Sin useMemo a propósito: son cuentas sobre una lista de curso (decenas de
   // estudiantes) y el compilador de React ya memoiza lo que haga falta.
   const delDia = marcas?.[curso?.id]?.[fecha] ?? {}
+  // Un día sin clases (reunión, paro…) no tiene lista: todos quedan «SC».
+  const sinClases = diaSinClases(diasSinClases, fecha)
   const puestas = (curso?.students ?? []).filter((s) => delDia[claveEstudiante(s, curso)]).length
 
   const marcar = (estudiante, marca) => {
@@ -196,9 +203,11 @@ export default function PasarLista({
         vista === 'evaluar' ? undefined : (
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 text-xs text-slate-500">
-              {puestas} de {curso.students.length} marcados
+              {sinClases
+                ? 'Sin clases: todos con «SC»'
+                : `${puestas} de ${curso.students.length} marcados`}
             </span>
-            {puestas < curso.students.length ? (
+            {!sinClases && puestas < curso.students.length ? (
               <button
                 type="button"
                 onClick={() => completar('A')}
@@ -303,48 +312,93 @@ export default function PasarLista({
           />
         ) : (
           <>
-            {sugerencia?.grupo?.id === curso.id && sugerencia.estado === 'en-curso' ? (
+            {sinClases ? (
+              <div className="rounded-xl border border-slate-300 bg-slate-50 p-3">
+                <p className="text-sm font-semibold text-slate-800">
+                  📅 Sin clases: {textoSinClases(sinClases)}
+                </p>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Vale para todos tus cursos. La clase de este día queda como no dada
+                  {sinClases.retomar ? ' y la próxima lleva el aviso de retomarla.' : '.'}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSinClases?.(fecha)}
+                    className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-xs font-medium text-slate-700 hover:border-primary hover:text-primary"
+                  >
+                    Cambiar el motivo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onHuboClases?.(fecha)}
+                    className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-xs font-medium text-slate-700 hover:border-primary hover:text-primary"
+                  >
+                    Sí hubo clases
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {!sinClases &&
+            sugerencia?.grupo?.id === curso.id &&
+            sugerencia.estado === 'en-curso' ? (
               <p className="rounded-lg bg-success/10 px-3 py-1.5 text-xs text-success">
                 Según tu horario, ahora mismo te toca este curso.
               </p>
             ) : null}
 
-            <FotoDeLaMesa
-              // Otro curso u otro día empieza de cero: su primera tanda, sin
-              // el resultado de la foto anterior.
-              key={`${curso.id}|${fecha}`}
-              horas={horasPorCurso[curso.id]}
-              curso={curso}
-              fecha={fecha}
-              codigos={codigos}
-              marcas={marcas}
-              onMarcas={onMarcas}
-              pisarLicencia={(clave) => Boolean(ausenciaEn(ausencias, curso.id, clave, fecha))}
-            />
+            {sinClases ? null : (
+              <FotoDeLaMesa
+                // Otro curso u otro día empieza de cero: su primera tanda, sin
+                // el resultado de la foto anterior.
+                key={`${curso.id}|${fecha}`}
+                horas={horasPorCurso[curso.id]}
+                curso={curso}
+                fecha={fecha}
+                codigos={codigos}
+                marcas={marcas}
+                onMarcas={onMarcas}
+                pisarLicencia={(clave) => Boolean(ausenciaEn(ausencias, curso.id, clave, fecha))}
+              />
+            )}
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  // Lo que marca esta tanda se decide al abrir la cámara (ver
-                  // marcaDeLaTanda): la primera del día es asistencia aunque
-                  // se lea tarde; una que se abre después, retraso pasados los
-                  // 5 minutos de la clase.
-                  if (!camara)
-                    setMarcaCamara(
-                      marcaDeLaTanda({
-                        yaHayMarcas: hayLecturasDelDia(delDia),
-                        horas: horasPorCurso[curso.id],
-                        fecha,
-                      }),
-                    )
-                  setCamara((v) => !v)
-                }}
-                className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
-              >
-                {camara ? 'Cerrar la cámara' : 'Leer de una en una con la cámara'}
-              </button>
-            </div>
+            {sinClases ? null : (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    // Lo que marca esta tanda se decide al abrir la cámara (ver
+                    // marcaDeLaTanda): la primera del día es asistencia aunque
+                    // se lea tarde; una que se abre después, retraso pasados los
+                    // 5 minutos de la clase.
+                    if (!camara)
+                      setMarcaCamara(
+                        marcaDeLaTanda({
+                          yaHayMarcas: hayLecturasDelDia(delDia),
+                          horas: horasPorCurso[curso.id],
+                          fecha,
+                        }),
+                      )
+                    setCamara((v) => !v)
+                  }}
+                  className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+                >
+                  {camara ? 'Cerrar la cámara' : 'Leer de una en una con la cámara'}
+                </button>
+                {onSinClases ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCamara(false)
+                      onSinClases(fecha)
+                    }}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:border-primary hover:text-primary"
+                  >
+                    📅 Este día no hubo clases
+                  </button>
+                ) : null}
+              </div>
+            )}
 
             {camara ? (
               <div className="rounded-lg border border-slate-200 p-2">
@@ -406,24 +460,33 @@ export default function PasarLista({
                       abierta={fichaAbierta === clave}
                       onClick={() => setFichaAbierta((a) => (a === clave ? null : clave))}
                     />
-                    <div className="grid w-full grid-cols-4 gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0">
-                      {MARCAS.map((m) => (
-                        <button
-                          key={m.clave}
-                          type="button"
-                          aria-pressed={puesta === m.clave}
-                          title={m.nombre}
-                          onClick={() => marcar(estudiante, m.clave)}
-                          className={`h-8 rounded-md border text-sm font-bold sm:h-7 sm:w-7 sm:text-xs ${
-                            puesta === m.clave
-                              ? 'border-primary bg-primary text-white'
-                              : 'border-slate-300 text-slate-500 hover:border-primary hover:text-primary'
-                          }`}
-                        >
-                          {m.clave}
-                        </button>
-                      ))}
-                    </div>
+                    {sinClases ? (
+                      <span
+                        className="shrink-0 rounded-md bg-slate-200 px-2 py-1 text-xs font-bold text-slate-700"
+                        title="Sin clases"
+                      >
+                        {MARCA_SIN_CLASES}
+                      </span>
+                    ) : (
+                      <div className="grid w-full grid-cols-4 gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0">
+                        {MARCAS.map((m) => (
+                          <button
+                            key={m.clave}
+                            type="button"
+                            aria-pressed={puesta === m.clave}
+                            title={m.nombre}
+                            onClick={() => marcar(estudiante, m.clave)}
+                            className={`h-8 rounded-md border text-sm font-bold sm:h-7 sm:w-7 sm:text-xs ${
+                              puesta === m.clave
+                                ? 'border-primary bg-primary text-white'
+                                : 'border-slate-300 text-slate-500 hover:border-primary hover:text-primary'
+                            }`}
+                          >
+                            {m.clave}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {fichaAbierta === clave ? (
                       <div className="w-full pl-8">
                         <FichaNee.Panel
@@ -443,8 +506,9 @@ export default function PasarLista({
             </div>
 
             <p className="text-xs text-slate-500">
-              A asistió · R retraso · L licencia · F falta. La nota de asistencia del SER se calcula
-              sola: la licencia no descuenta y 3 retrasos cuentan como una falta.
+              A asistió · R retraso · L licencia · F falta · SC sin clases (no cuenta). La nota de
+              asistencia del SER se calcula sola: la licencia no descuenta y 3 retrasos cuentan como
+              una falta.
             </p>
           </>
         )}

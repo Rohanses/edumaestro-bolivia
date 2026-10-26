@@ -16,6 +16,7 @@ import {
   rangosOficiales,
   rangosPorDefecto,
 } from "../lib/calendarioEscolar.js";
+import { marcaDelDia, ponerDiaSinClases, quitarDiaSinClases, sinListaEseDia, textoSinClases } from "../lib/diasSinClases.js";
 import { cursoDelPdc, cursoDesdeTexto } from "../lib/listaPegada.js";
 import { cursosDesdeHojas, reconocerInstitucion } from "../lib/listaExcel.js";
 import {
@@ -60,6 +61,7 @@ import {
 } from "../lib/asistenciaCuaderno.js";
 import PasarLista from "../components/PasarLista.jsx";
 import HoyEnClase from "../components/HoyEnClase.jsx";
+import DiaSinClases from "../components/DiaSinClases.jsx";
 import EditorLista from "../components/EditorLista.jsx";
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
 import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
@@ -191,6 +193,10 @@ const INITIAL_CONFIG = {
   horas: {},
   sinClase: [],
   feriadosQuitados: [],
+  // Los días que no hubo clases sin saberlo de antemano (reunión, paro…), con
+  // su motivo: { [fecha]: { motivo, detalle, retomar } }. NO salen del
+  // calendario: el PDC no se corre (lib/diasSinClases.js).
+  diasSinClases: {},
   // Qué trimestres lleva el cuaderno. null = el trimestre en curso: quien entra a
   // trabajar en el 3er trimestre no necesita los dos anteriores.
   trimestres: null,
@@ -579,8 +585,11 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
     rows.push([`ÁREA: ${pending(config.area)}`, "", "", "", "", ...vacias()]);
     rows.push([`AÑO DE ESCOLARIDAD: ${group.grade}°   PARALELO: ${group.parallel}   TURNO: ${group.shift}`, "", "", "", "", ...vacias()]);
     const plan = planes?.[group.id]?.[period.id];
-    // Con PDC, el tema de cada fecha sale de la semana del PDC que le toca.
-    const temas = dates.map((date) => plan?.temaPorFecha?.[date]);
+    // Con PDC, el tema de cada fecha sale de la semana del PDC que le toca. Un
+    // día sin clases lleva su motivo en ese lugar: es lo que pide la dirección.
+    const temas = dates.map((date) =>
+      config.diasSinClases?.[date] ? `SIN CLASES: ${textoSinClases(config.diasSinClases[date])}` : plan?.temaPorFecha?.[date],
+    );
     rows.push([
       plan ? "TEMA DEL DÍA (de tus PDC: N° de PDC · semana · contenido)" : "ACTIVIDAD / TEMA DEL DÍA  (anótelo en vertical arriba de cada fecha)",
       "", "", "", "", ...vacias(),
@@ -599,7 +608,7 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
         `⁠${student.ci}`,
         student.name,
         student.gender,
-        ...dates.map((fecha) => marcas?.[group.id]?.[fecha]?.[clave] ?? ""),
+        ...dates.map((fecha) => marcaDelDia(marcas?.[group.id]?.[fecha]?.[clave] ?? "", fecha, config.diasSinClases)),
         "", "", "", "", "",
       ]);
     });
@@ -640,7 +649,8 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
     put(6 + nd, `COUNTIF(${rng},"F")`);
     put(7 + nd, `COUNTIF(${rng},"R")`);
     put(8 + nd, `COUNTIF(${rng},"L")`);
-    put(9 + nd, `COUNTA(${rng})`);
+    // «SC» (sin clases) no es día trabajado.
+    put(9 + nd, `COUNTA(${rng})-COUNTIF(${rng},"SC")`);
   });
 
   // Estilos: formulario apilado a la izquierda + celdas verticales.
@@ -657,7 +667,8 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
     for (let c = 5; c < 5 + ndB; c += 1) {
       const a = XLSX.utils.encode_col(c) + (b0 + 1);
       const tema = temas[c - 5];
-      sheet[a] = { t: "s", v: tema ? `PDC ${tema.num} · S${tema.semana} · ${tema.tema}`.slice(0, 90) : "", s: sheet[a]?.s };
+      const texto = typeof tema === "string" ? tema : tema ? `PDC ${tema.num} · S${tema.semana} · ${tema.tema}` : "";
+      sheet[a] = { t: "s", v: texto.slice(0, 90), s: sheet[a]?.s };
       sheet[a].s = vert({ ...(sheet[a].s || {}), font: { sz: 7 } });
     }
     // Contadores: palabra completa en vertical.
@@ -1361,6 +1372,8 @@ function CuadernoEditor({ userId }) {
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
+  // La fecha del «Día sin clases» abierto, o null (components/DiaSinClases.jsx).
+  const [sinClasesDe, setSinClasesDe] = useState(null);
   const [listaAbierta, setListaAbierta] = useState(Boolean(desdeInicio) || abrirAlEntrar === "lista" || abrirAlEntrar === "evaluar");
   // El curso cuya lista se está corrigiendo (ver components/EditorLista.jsx).
   const [editandoLista, setEditandoLista] = useState(null);
@@ -3171,6 +3184,7 @@ function CuadernoEditor({ userId }) {
         metas: metas?.[group.id],
         trabajos: trabajos?.[group.id],
         proyectos,
+        diasSinClases: config.diasSinClases,
       }),
     );
   const totalAusentes = Object.values(ausencias ?? {}).reduce((t, x) => t + Object.keys(x ?? {}).length, 0);
@@ -3183,6 +3197,7 @@ function CuadernoEditor({ userId }) {
       metas: metas?.[group.id],
       trabajos: trabajos?.[group.id],
       proyectos,
+      diasSinClases: config.diasSinClases,
     });
 
   function opcionesDelCuadernillo() {
@@ -3883,12 +3898,37 @@ function CuadernoEditor({ userId }) {
     marcas,
     notas,
     ausencias,
+    diasSinClases: config.diasSinClases,
     claveDe: claveEstudiante,
     // Mientras llegan los PDC, «no tiene ningún PDC» sería mentira un segundo.
     usarPDC: usarPDC && pdcsListos && !cargandoPdcs,
     mesesSinConfirmar,
     ahora,
   });
+  // Un día sin clases vale para todos los cursos que tenían clase ese día; un
+  // sábado de un paro de varios días no se guarda, porque no había clase.
+  function guardarSinClases({ fechas, datos }) {
+    const deClase = fechas.filter((f) => selectedGroups.some((g) => (fechasPorCurso[g.id] ?? []).includes(f)));
+    if (!deClase.length) {
+      toast(fechas.length > 1 ? "En esos días no tenías clases según tu calendario." : "Ese día no tenías clases según tu calendario.", "info");
+      return;
+    }
+    setConfig((c) => ({ ...c, diasSinClases: deClase.reduce((d, f) => ponerDiaSinClases(d, f, datos), c.diasSinClases ?? {}) }));
+    // Una F puesta antes de saber que no hubo clases bajaría el Ser.
+    setMarcas((m) => deClase.reduce(sinListaEseDia, m));
+    setSinClasesDe(null);
+    toast(
+      deClase.length === 1
+        ? `Listo: el ${deClase[0].slice(8, 10)}/${deClase[0].slice(5, 7)} quedó sin clases (${textoSinClases(datos)}).`
+        : `Listo: ${deClase.length} días quedaron sin clases (${textoSinClases(datos)}).`,
+      "exito",
+    );
+  }
+  function quitarSinClases(fecha) {
+    setConfig((c) => ({ ...c, diasSinClases: quitarDiaSinClases(c.diasSinClases, fecha) }));
+    toast(`El ${fecha.slice(8, 10)}/${fecha.slice(5, 7)} vuelve a ser día de clases: ya puedes pasar lista.`, "info");
+  }
+
   function alAviso(aviso) {
     const group = selectedGroups.find((g) => g.id === aviso.cursoId);
     if (aviso.tipo === "pdc" && group) {
@@ -4002,6 +4042,7 @@ function CuadernoEditor({ userId }) {
   const herramientasDelPanel = [
     { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
     { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
+    { id: "sin-clases", grupo: "clase", icono: "📅", tono: "slate", titulo: "Día sin clases", que: "Reunión, paro, asueto: hoy o un día que ya pasó, con su motivo. Queda «SC» y no es falta.", claves: "reunion paro feriado asueto suspension sin clases sc", contador: Object.keys(config.diasSinClases ?? {}).length, onClick: () => setSinClasesDe(aISO(new Date())) },
     { id: "trabajo", grupo: "clase", icono: "📁", tono: "accent", titulo: "Trabajo o presentación", que: "Exposición, maqueta o trabajo práctico: con puntaje o entregó sí/no.", claves: "exposicion maqueta tarea", contador: trabajosCargados, onClick: () => alCargarAMano("trabajo") },
     { id: "papel", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
     { id: "proyecto", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
@@ -4218,6 +4259,9 @@ function CuadernoEditor({ userId }) {
                 ahora={ahora}
                 proxima={proxima}
                 avanceDe={avanceDe}
+                sinClasesHoy={config.diasSinClases?.[aISO(ahora)] ?? null}
+                onSinClases={() => setSinClasesDe(aISO(ahora))}
+                onHuboClases={() => quitarSinClases(aISO(ahora))}
                 onPasarLista={abrirListaDesdeHoy}
                 onDescargar={descargarDelDia}
                 ocupado={cobrando}
@@ -5690,6 +5734,23 @@ function CuadernoEditor({ userId }) {
           ausencias={ausencias}
           trabajos={trabajos}
           proyectos={proyectos}
+          diasSinClases={config.diasSinClases}
+          onSinClases={(fecha) => setSinClasesDe(fecha)}
+          onHuboClases={quitarSinClases}
+        />
+      ) : null}
+      {sinClasesDe ? (
+        <DiaSinClases
+          abierto
+          key={sinClasesDe}
+          fechaInicial={sinClasesDe}
+          hoy={aISO(new Date())}
+          onCerrar={() => setSinClasesDe(null)}
+          diasSinClases={config.diasSinClases}
+          marcas={marcas}
+          cursos={selectedGroups}
+          onGuardar={guardarSinClases}
+          onQuitar={quitarSinClases}
         />
       ) : null}
     </div>
