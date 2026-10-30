@@ -143,6 +143,8 @@ function notaAlPie(doc, texto) {
   doc.setFont('helvetica', 'normal')
 }
 
+const LEYENDA_PERMISO = 'L* licencia con la foto del permiso guardada en el cuaderno'
+
 /** «SC 23/10: Reunión extraordinaria · …»: el motivo de cada día sin clases de la hoja. */
 const pieSinClases = (fechas, dias) =>
   notasSinClases(fechas, dias)
@@ -215,7 +217,7 @@ const ESCALA = ESCALA_CUALITATIVA.map((e) => `${e.sigla} ${e.desde ? `${e.desde}
  * Lo que ya se pasó por la app para un estudiante: sus marcas por fecha, sus
  * totales y la nota de asistencia. Vacío si el maestro todavía no pasó lista.
  */
-function asistenciaDe(marcasCurso, estudiante, curso, fechas, diasSinClases = {}) {
+function asistenciaDe(marcasCurso, estudiante, curso, fechas, diasSinClases = {}, permisos = {}) {
   const clave = claveEstudiante(estudiante, curso)
   // Un día sin clases sale «SC» y no cuenta: ni falta ni asistencia.
   const marcas = fechas.map((f) => {
@@ -225,7 +227,9 @@ function asistenciaDe(marcasCurso, estudiante, curso, fechas, diasSinClases = {}
   const cuantas = (x) => marcas.filter((m) => m === x).length
   const clases = marcas.filter((m) => esMarca(m)).length
   return {
-    marcas,
+    // «L*»: la licencia tiene la foto de su permiso guardada (29-10-2026). Sólo
+    // cambia lo impreso; las cuentas siguen con la L.
+    marcas: marcas.map((m, i) => (m === 'L' && permisos?.[`${curso.id}|${fechas[i]}|${clave}`] ? 'L*' : m)),
     L: cuantas('L'),
     F: cuantas('F'),
     R: cuantas('R'),
@@ -257,6 +261,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
   const vertical = {} // índice de columna → rótulo de la fila alta
   const tipo = {} // índice → 'prom' | 'nota' | 'valor' (para el color)
   const fechasHoja = d.fechasEnHoja ? fechas : []
+  let conPermiso = false
   fechasHoja.forEach((f) => {
     const dia = DIAS[desdeISO(f)?.getDay() ?? 0]
     vertical[cols.length] = `${ddmm(f)} ${dia}`
@@ -346,7 +351,8 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
     head,
     body: curso.students.map((s, i) => {
       const fila = [i + 1, s.name + marcaDe(s, curso), ...Array(cols.length - 2).fill('')]
-      const a = asistenciaDe(marcasCurso, s, curso, fechasHoja, config.diasSinClases)
+      const a = asistenciaDe(marcasCurso, s, curso, fechasHoja, config.diasSinClases, config.permisosConFoto)
+      if (a.marcas.includes('L*')) conPermiso = true
       // Las marcas ya pasadas por la app se imprimen; lo que falte queda en
       // blanco para llenarlo a mano, como siempre.
       a.marcas.forEach((m, k) => { fila[2 + k] = m })
@@ -407,7 +413,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
       if (data.pageNumber > 1) bandaTitulo(doc, titulo, `${leyenda}   ·   ${curso.label} (continuación)`)
     },
   })
-  const pie = [conAdaptada ? LEYENDA_ADAPTADA : '', pieSinClases(fechasHoja, config.diasSinClases)].filter(Boolean).join('   ·   ')
+  const pie = [conAdaptada ? LEYENDA_ADAPTADA : '', conPermiso ? LEYENDA_PERMISO : '', pieSinClases(fechasHoja, config.diasSinClases)].filter(Boolean).join('   ·   ')
   if (pie) notaAlPie(doc, pie)
   return d.fechasEnHoja
 }
@@ -421,6 +427,7 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
     porMes.get(m).push(f)
   })
   for (const [mes, lista] of porMes) {
+    let conPermiso = false
     doc.addPage(formato, 'landscape')
     const y0 = bandaTitulo(doc, `CONTROL DE ASISTENCIA · ${MESES[mes]} (${nombrePeriodo(periodo)})`, `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · A asistió · F falta · L licencia · R retraso · SC sin clases`)
     const ancho = doc.internal.pageSize.getWidth() - 2 * M
@@ -431,7 +438,8 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
       theme: 'grid',
       head: [['N°', 'APELLIDOS Y NOMBRES', ...lista.map((f) => `${ddmm(f).slice(0, 2)}\n${DIAS[desdeISO(f).getDay()]}`), 'A', 'F', 'L', 'R']],
       body: curso.students.map((s, i) => {
-        const a = asistenciaDe(marcasCurso, s, curso, lista, config.diasSinClases)
+        const a = asistenciaDe(marcasCurso, s, curso, lista, config.diasSinClases, config.permisosConFoto)
+        if (a.marcas.includes('L*')) conPermiso = true
         return [i + 1, s.name, ...a.marcas, a.A || '', a.F || '', a.L || '', a.R || '']
       }),
       showHead: 'everyPage',
@@ -440,7 +448,7 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
       alternateRowStyles: { fillColor: COLOR.raya },
       columnStyles: { 0: { cellWidth: 6 }, 1: { cellWidth: 60, halign: 'left' }, ...Object.fromEntries(lista.map((_, i) => [i + 2, { cellWidth: wFecha }])) },
     })
-    const pie = pieSinClases(lista, config.diasSinClases)
+    const pie = [conPermiso ? LEYENDA_PERMISO : '', pieSinClases(lista, config.diasSinClases)].filter(Boolean).join('   ·   ')
     if (pie) notaAlPie(doc, pie)
   }
 }
