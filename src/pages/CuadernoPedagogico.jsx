@@ -102,6 +102,10 @@ import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
 import PanelCuaderno from "../components/PanelCuaderno.jsx";
 import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
 import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
+import PermisosCuaderno from "../components/PermisosCuaderno.jsx";
+import PorcentajesCuaderno from "../components/PorcentajesCuaderno.jsx";
+import { contarFotosDeTrabajos, permisosConFoto } from "../lib/fotosCuaderno.js";
+import { subirPermisosPendientes } from "../lib/permisosNube.js";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad, necesidadesParaPdc, pdcCubre } from "../lib/neeCuaderno.js";
@@ -1105,6 +1109,30 @@ function addRulesSheet(workbook, data) {
 }
 
 /**
+ * Las licencias del cuaderno y si tienen la foto del permiso (29-10-2026). Va
+ * en hoja aparte: una columna más en la de asistencia correría las fórmulas
+ * que cuentan las L.
+ */
+function addPermisosSheet(workbook, selectedGroups, marcas, permisos = {}) {
+  const filas = [];
+  for (const group of selectedGroups) {
+    const nombreDe = new Map(group.students.map((s) => [claveEstudiante(s, group), s.name]));
+    for (const [fecha, porClave] of Object.entries(marcas?.[group.id] ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+      for (const [clave, m] of Object.entries(porClave ?? {})) {
+        if (m !== "L") continue;
+        filas.push([group.label, fecha.split("-").reverse().join("/"), nombreDe.get(clave) ?? "", permisos[`${group.id}|${fecha}|${clave}`] ? "Sí" : "No"]);
+      }
+    }
+  }
+  if (!filas.length) return;
+  const sheet = makeStyledSheet(
+    [["LICENCIAS Y PERMISOS", "", "", ""], ["Curso", "Fecha", "Estudiante", "Foto del permiso"], ...filas],
+    { titleRows: [0], headerRows: [1], widths: [14, 12, 40, 18], merges: [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }] },
+  );
+  XLSX.utils.book_append_sheet(workbook, sheet, "PERMISOS");
+}
+
+/**
  * El cuaderno en Excel, con las fórmulas. Lleva lo que se llena o se modifica
  * —portada, horario, filiación, registro (asistencia y evaluación, con la
  * autoevaluación dentro), centralizador y avance— según lo marcado en «¿Qué
@@ -1133,6 +1161,7 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   addStatisticsSheet(workbook, selectedGroups);
   addPendingSheet(workbook, config, data);
   addRulesSheet(workbook, data);
+  addPermisosSheet(workbook, selectedGroups, marcas, config.permisosConFoto);
 
   XLSX.writeFile(workbook, nombreCuaderno("cuaderno-pedagogico", { config, grupos: selectedGroups, periodos: periods, ext: "xlsx" }));
 }
@@ -1360,6 +1389,26 @@ function CuadernoEditor({ userId }) {
   // si el PDC cambia después, el documento aparece «por actualizar».
   const [descargas, setDescargas] = useState(guardado?.descargas ?? {});
   const [trabajosAbierto, setTrabajosAbierto] = useState(false);
+  // Las fotos viven en la base del navegador, no en el cuaderno guardado (que
+  // tiene ~5 MB): aquí sólo se lleva cuáles hay (lib/fotosCuaderno.js).
+  const [permisosAbierto, setPermisosAbierto] = useState(false);
+  const [porcentajesAbierto, setPorcentajesAbierto] = useState(false);
+  const [fotosPorTrabajo, setFotosPorTrabajo] = useState({});
+  const [permisosFoto, setPermisosFoto] = useState({});
+  const recargarFotos = useCallback(() => {
+    if (!userId) return;
+    contarFotosDeTrabajos(userId).then(setFotosPorTrabajo).catch(() => {});
+    permisosConFoto(userId).then(setPermisosFoto).catch(() => {});
+  }, [userId]);
+  useEffect(() => {
+    recargarFotos();
+    if (!userId) return undefined;
+    // Los permisos que se fotografiaron sin señal suben al volver la conexión.
+    const subir = () => subirPermisosPendientes(userId).catch(() => {});
+    subir();
+    window.addEventListener("online", subir);
+    return () => window.removeEventListener("online", subir);
+  }, [recargarFotos, userId]);
   const [notasAbierto, setNotasAbierto] = useState(abrirAlEntrar === "notas");
   // El cierre del PDC se abre como ventana desde el tablero (14-10-2026): antes
   // estaba dentro del paso 4 de «Preparar», plegado, y en el celular no se hallaba.
@@ -2782,6 +2831,8 @@ function CuadernoEditor({ userId }) {
   // Lo que necesitan los exportadores del calendario, ya resuelto.
   const configParaExportar = {
     ...config,
+    // Las licencias con la foto del permiso salen «L*» en el PDF y en su hoja del Excel.
+    permisosConFoto: permisosFoto,
     campo: campoDelArea(config.area),
     rangosEfectivos: rangos,
     totalSinClase: sinClase.size,
@@ -4092,7 +4143,9 @@ function CuadernoEditor({ userId }) {
     { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
     { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
     { id: "sin-clases", grupo: "clase", icono: "📅", tono: "slate", titulo: "Día sin clases", que: "Reunión, paro, asueto: hoy o un día que ya pasó, con su motivo. Queda «SC» y no es falta.", claves: "reunion paro feriado asueto suspension sin clases sc", contador: Object.keys(config.diasSinClases ?? {}).length, onClick: () => setSinClasesDe(aISO(new Date())) },
-    { id: "trabajo", grupo: "clase", icono: "📁", tono: "accent", titulo: "Trabajo o presentación", que: "Exposición, maqueta o trabajo práctico: con puntaje o entregó sí/no.", claves: "exposicion maqueta tarea", contador: trabajosCargados, onClick: () => alCargarAMano("trabajo") },
+    { id: "trabajo", grupo: "clase", icono: "📁", tono: "accent", titulo: "Tarea, trabajo o presentación", que: "Tarea con fecha, exposición o maqueta: con puntaje o entregó sí/no, y la foto de cada trabajo.", claves: "exposicion maqueta tarea foto fotos", contador: trabajosCargados, onClick: () => alCargarAMano("trabajo") },
+    { id: "permisos", grupo: "estudiantes", icono: "📎", tono: "slate", titulo: "Permisos y fotos", que: "La foto del permiso de cada licencia, la copia de tus fotos y borrarlas al cerrar la gestión.", claves: "permiso permisos licencia justificativo foto fotos copia", contador: Object.keys(permisosFoto).length, onClick: () => setPermisosAbierto(true) },
+    { id: "porcentajes", grupo: "notas", icono: "📈", tono: "success", titulo: "Panel de porcentajes", que: "Asistencia, tareas entregadas y quién necesita apoyo, por curso y por mes o trimestre.", claves: "porcentaje porcentajes estadistica asistencia entregas tareas apoyo panel", onClick: () => setPorcentajesAbierto(true) },
     { id: "papel", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
     { id: "proyecto", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
     { id: "notas", grupo: "notas", icono: "📊", tono: "success", destacada: conPuntaje, oculta: !conPuntaje, titulo: "Notas del trimestre", que: "Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5, con la misma cuenta del registro.", claves: "nota final promedio trimestre", onClick: () => setNotasAbierto(true) },
@@ -5606,6 +5659,9 @@ function CuadernoEditor({ userId }) {
           notas={notas}
           onNotas={setNotas}
           onCalificar={calificarTrabajo}
+          userId={userId}
+          fotosPorTrabajo={fotosPorTrabajo}
+          onFotos={recargarFotos}
           fechaConPdc={(g, fecha) =>
             periodosCuaderno.some((p) => {
               const tramo = planesParaPasarLista?.[g.id]?.[p.id]?.avance?.find((t) => (t.fechas ?? []).includes(fecha));
@@ -5819,6 +5875,34 @@ function CuadernoEditor({ userId }) {
           diasSinClases={config.diasSinClases}
           onSinClases={(fecha) => setSinClasesDe(fecha)}
           onHuboClases={quitarSinClases}
+          userId={userId}
+          permisos={permisosFoto}
+          onPermisos={recargarFotos}
+        />
+      ) : null}
+      {permisosAbierto ? (
+        <PermisosCuaderno
+          abierto
+          onCerrar={() => setPermisosAbierto(false)}
+          userId={userId}
+          cursos={selectedGroups}
+          marcas={marcas}
+          trabajos={trabajos}
+          onCambio={recargarFotos}
+        />
+      ) : null}
+      {porcentajesAbierto && selectedGroups.length ? (
+        <PorcentajesCuaderno
+          abierto
+          onCerrar={() => setPorcentajesAbierto(false)}
+          cursos={selectedGroups}
+          fechasPorCurso={fechasPorCurso}
+          periodos={periodosConFechas}
+          marcas={marcas}
+          notas={notas}
+          trabajos={trabajos}
+          diasSinClases={config.diasSinClases}
+          fotosPorTrabajo={fotosPorTrabajo}
         />
       ) : null}
       {sinClasesDe ? (
