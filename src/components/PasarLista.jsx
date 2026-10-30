@@ -17,6 +17,7 @@ import {
 import { useCarga } from '../hooks/useCarga.js'
 import EvaluarClase from './EvaluarClase.jsx'
 import FichaNee from './FichaNee.jsx'
+import { FotoDelPermiso } from './FotosCuaderno.jsx'
 import { ausenciaEn, nombreMotivo } from '../lib/ausenciasCuaderno.js'
 import { clasesDelPeriodo, productoDeTrabajo } from '../lib/clasesDelMes.js'
 import { aISO } from '../lib/calendarioEscolar.js'
@@ -59,6 +60,9 @@ export default function PasarLista({
   diasSinClases = {},
   onSinClases,
   onHuboClases,
+  userId = null,
+  permisos = {},
+  onPermisos,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -454,6 +458,18 @@ export default function PasarLista({
                         {ausencias[curso.id][clave].hasta.slice(5, 7)}
                       </span>
                     ) : null}
+                    {puesta === 'L' && !sinClases ? (
+                      // La foto del permiso respalda la licencia (29-10-2026).
+                      <FotoDelPermiso
+                        userId={userId}
+                        cursoId={curso.id}
+                        fecha={fecha}
+                        clave={clave}
+                        nombre={estudiante.name}
+                        tiene={Boolean(permisos[`${curso.id}|${fecha}|${clave}`])}
+                        onCambio={onPermisos}
+                      />
+                    ) : null}
                     <FichaNee.Boton
                       necesidad={neeDelCurso[clave]}
                       nombre={estudiante.name}
@@ -506,7 +522,8 @@ export default function PasarLista({
             </div>
 
             <p className="text-xs text-slate-500">
-              A asistió · R retraso · L licencia · F falta · SC sin clases (no cuenta). La nota de
+              A asistió · R retraso · L licencia (con 📷 guardas la foto del permiso) · F falta · SC sin
+              clases (no cuenta). La nota de
               asistencia del SER se calcula sola: la licencia no descuenta y 3 retrasos cuentan como
               una falta.
             </p>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import { useToast } from './ui/Toast.jsx'
+import FotosTrabajo from './FotosTrabajo.jsx'
 import { aISO } from '../lib/calendarioEscolar.js'
 import {
   DIMENSIONES_TRABAJO,
@@ -37,6 +38,9 @@ export default function TrabajosCuaderno({
   onNotas,
   onCalificar,
   fechaConPdc,
+  userId = null,
+  fotosPorTrabajo = {},
+  onFotos,
 }) {
   const { toast, confirmar } = useToast()
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
@@ -45,6 +49,8 @@ export default function TrabajosCuaderno({
   const fechas = curso ? (fechasDe?.(curso) ?? []) : []
   // Por defecto, la última clase que ya pasó: el trabajo se presentó.
   const ultima = [...fechas].reverse().find((f) => f <= hoy) ?? fechas[0] ?? ''
+  // La tarea cuyas fotos se están sacando: esa pantalla reemplaza a ésta.
+  const [fotosDe, setFotosDe] = useState(null)
   const [form, setForm] = useState({
     titulo: '',
     fecha: '',
@@ -78,6 +84,24 @@ export default function TrabajosCuaderno({
     const r = quitarTrabajo({ trabajos, notas }, curso.id, t.id)
     onTrabajos(r.trabajos)
     onNotas(r.notas)
+  }
+
+  if (fotosDe) {
+    const trabajo = lista.find((t) => t.id === fotosDe)
+    if (trabajo)
+      return (
+        <FotosTrabajo
+          abierto
+          onCerrar={() => setFotosDe(null)}
+          userId={userId}
+          curso={curso}
+          trabajo={trabajo}
+          notas={notas}
+          cursos={cursos}
+          trabajos={trabajos}
+          onCambio={onFotos}
+        />
+      )
   }
 
   return (
@@ -218,6 +242,15 @@ export default function TrabajosCuaderno({
                 >
                   {n ? 'Ver notas' : 'Calificar'}
                 </button>
+                {userId ? (
+                  <button
+                    type="button"
+                    onClick={() => setFotosDe(t.id)}
+                    className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-primary hover:text-primary"
+                  >
+                    📷 Fotos{fotosPorTrabajo[t.id] ? ` (${fotosPorTrabajo[t.id]})` : ''}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => quitar(t)}
