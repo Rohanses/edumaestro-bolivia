@@ -72,7 +72,7 @@ import { nombreCuaderno } from "../lib/nombreCuaderno.js";
 import { algoDelCuaderno, elegido, opcionesDelPdf, partesDisponibles } from "../lib/queImprimir.js";
 import QueImprimir from "../components/QueImprimir.jsx";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
-import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
+import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf, crearPortadasQrPdf } from "../lib/cuadernilloPdf.js";
 import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias, rotulosDelRegistro } from "../lib/clasesDelMes.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
@@ -1287,6 +1287,8 @@ function CuadernoEditor({ userId }) {
   // abrir la sección y, si el maestro cambiaba el PDC después, seguía bajando
   // la guía vieja (pedido del usuario, 30-09-2026).
   const [cuadernillo, setCuadernillo] = useState(null);
+  // De qué curso salen las credenciales: de a uno, para que el PDF no pese (30-10-2026).
+  const [cursoCredenciales, setCursoCredenciales] = useState("");
   // Guardado local opt-in (apagado salvo que ya hubiera algo guardado en el equipo).
   const [guardarEnEquipo, setGuardarEnEquipo] = useState(guardado != null);
   const [yaExporto, setYaExporto] = useState(false);
@@ -2980,8 +2982,8 @@ function CuadernoEditor({ userId }) {
       ]);
     const docs = [];
     // alPoner: quien cuenta las hojas sabe de qué parte es cada documento. Al
-    // contar no se guardan: el cuadernillo con sus QR son cientos de páginas y,
-    // juntas en memoria, pesan en un celular.
+    // contar no se guardan: con todos los cursos y meses son cientos de páginas
+    // y, juntas en memoria, pesan en un celular.
     const poner = async (clave, doc) => {
       if (alPoner) await alPoner(clave, doc);
       else docs.push(doc);
@@ -3142,15 +3144,21 @@ function CuadernoEditor({ userId }) {
 
   // Las credenciales con QR: van con la lista ya desbloqueada, como los demás
   // formatos, y el QR sólo lleva un código (nunca el RUDE ni el nombre).
+  // Un curso por vez, o todos si el maestro lo pide.
+  const gruposDeCredenciales = () =>
+    cursoCredenciales === "todos"
+      ? selectedGroups
+      : [selectedGroups.find((g) => g.id === cursoCredenciales) ?? selectedGroups[0]].filter(Boolean);
   async function descargarCredenciales() {
     if (!validateBeforeExport()) return;
     if (!(await asegurarPago())) return;
     setCobrando(true);
     try {
+      const grupos = gruposDeCredenciales();
       const { crearCredencialesPdf } = await pdfCredenciales();
-      const doc = await crearCredencialesPdf({ config: configParaExportar, grupos: selectedGroups });
-      doc.save(nombreCuaderno("credenciales", { config, grupos: selectedGroups }));
-      track("cuaderno_credenciales", { cursos: selectedGroups.length, estudiantes: totalEstudiantes });
+      const doc = await crearCredencialesPdf({ config: configParaExportar, grupos });
+      doc.save(nombreCuaderno("credenciales", { config, grupos }));
+      track("cuaderno_credenciales", { cursos: grupos.length, estudiantes: grupos.reduce((t, g) => t + g.students.length, 0) });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudieron crear las credenciales: ${traducirError(e)}`, "error");
@@ -3242,10 +3250,31 @@ function CuadernoEditor({ userId }) {
     }
     return [...delGrado, ...opciones];
   }
+  // Primero el curso y después su mes (usuario, 30-10-2026: «que se elija
+  // hasta el curso del cual se descargue»): cada paralelo por su lado y, al
+  // final, el grado entero cuando comparte el PDC.
+  const cursoDeOpcion = (o) => (o.cursos ? o.id.split("|").slice(0, 2).join("|") : o.curso.id);
+  const mesDeOpcion = (o) => o.etiqueta.split(" · ").slice(1).join(" · ");
   function abrirCuadernillo() {
-    setCuadernillo({ elegido: opcionesDelCuadernillo()[0]?.id ?? "" });
+    const opciones = opcionesDelCuadernillo();
+    const primera = opciones.find((o) => !o.cursos) ?? opciones[0];
+    setCuadernillo({ curso: primera ? cursoDeOpcion(primera) : "", elegido: primera?.id ?? "" });
+  }
+  function elegirCursoCuadernillo(curso) {
+    const primera = opcionesDelCuadernillo().find((o) => cursoDeOpcion(o) === curso);
+    setCuadernillo({ curso, elegido: primera?.id ?? "" });
   }
   const opcionesCuadernillo = cuadernillo ? opcionesDelCuadernillo() : [];
+  const cursosCuadernillo = [
+    ...new Map(
+      [...opcionesCuadernillo.filter((o) => !o.cursos), ...opcionesCuadernillo.filter((o) => o.cursos)].map((o) => [
+        cursoDeOpcion(o),
+        o.cursos ? `${etiquetaDeGrupo(o.cursos)} (todos)` : o.curso.label,
+      ]),
+    ),
+  ];
+  const mesesCuadernillo = opcionesCuadernillo.filter((o) => cursoDeOpcion(o) === cuadernillo?.curso);
+  const opcionCuadernillo = opcionesCuadernillo.find((o) => o.id === cuadernillo?.elegido);
 
   const listaNee = listaConNee({ grupos: data?.groups ?? [], nee, claveDe: claveEstudiante });
   const totalNee = listaNee.reduce((t, x) => t + x.estudiantes.length, 0);
@@ -3762,7 +3791,7 @@ function CuadernoEditor({ userId }) {
     try {
       const varios = mes.cursos?.length > 1;
       const etiqueta = varios ? etiquetaDeGrupo(mes.cursos) : undefined;
-      const args = { config: configParaExportar, curso: mes.curso, cursos: mes.cursos, etiqueta, clases: mes.clases, guias: mes.guias, mes: mes.etiqueta.split(" · ").slice(1).join(" · ") };
+      const args = { config: configParaExportar, curso: mes.curso, cursos: mes.cursos, etiqueta, clases: mes.clases, guias: mes.guias, mes: mesDeOpcion(mes) };
       // Con varios paralelos, la guía nombra a los 🧩 y a los con permiso de cada
       // uno, con su curso: la clase N° k de cada paralelo cae en otra fecha.
       const deCadaParalelo = (de) => (clase) =>
@@ -3786,6 +3815,26 @@ function CuadernoEditor({ userId }) {
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el PDF: ${traducirError(e)}`, "error");
+    } finally {
+      setCobrando(false);
+    }
+  }
+
+  // Las portadas con QR del cuadernillo, curso por curso: van aparte del
+  // interior para que ningún PDF sea de cientos de páginas (30-10-2026).
+  async function descargarPortadasQr() {
+    const mes = opcionCuadernillo;
+    if (!mes || mes.cursos) return;
+    if (!validateBeforeExport()) return;
+    if (!(await asegurarPago())) return;
+    setCobrando(true);
+    try {
+      const doc = await crearPortadasQrPdf({ config: configParaExportar, curso: mes.curso, clases: mes.clases, guias: mes.guias, mes: mesDeOpcion(mes) });
+      doc.save(`portadas-qr-${safeFileName(mes.etiqueta)}.pdf`);
+      track("cuadernillo_portadas", { estudiantes: mes.curso.students.length });
+    } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
+      toast(`No se pudieron crear las portadas: ${traducirError(e)}`, "error");
     } finally {
       setCobrando(false);
     }
@@ -5291,9 +5340,22 @@ function CuadernoEditor({ userId }) {
               <button type="button" onClick={() => exportar("excel")} disabled={cobrando} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-3 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60 sm:w-auto">
                 <DocumentIcon /> Descargar el Excel
               </button>
-              <button type="button" onClick={descargarCredenciales} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
-                <DocumentIcon /> Credenciales con QR
-              </button>
+              <span className="inline-flex flex-wrap items-center gap-2">
+                {selectedGroups.length > 1 ? (
+                  <>
+                    <label className="sr-only" htmlFor="curso-credenciales">Curso de las credenciales</label>
+                    <select id="curso-credenciales" value={cursoCredenciales || selectedGroups[0]?.id} onChange={(event) => setCursoCredenciales(event.target.value)} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
+                      {selectedGroups.map((g) => (
+                        <option key={g.id} value={g.id}>{g.label}</option>
+                      ))}
+                      <option value="todos">Todos los cursos</option>
+                    </select>
+                  </>
+                ) : null}
+                <button type="button" onClick={descargarCredenciales} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
+                  <DocumentIcon /> Credenciales con QR
+                </button>
+              </span>
             </div>
             {/* Cuál usar para qué (08-10-2026). */}
             <p className="mt-2 text-xs text-slate-500">
@@ -5349,7 +5411,7 @@ function CuadernoEditor({ userId }) {
               <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-sm font-semibold text-slate-800">Cuadernillo del estudiante y guía de clase</p>
                 <p className="mt-1 text-xs text-slate-600">
-                  De tu PDC del mes: una página de actividades por clase para que el estudiante trabaje, con su QR en la portada, y la guía de 80 minutos para ti.
+                  De tu PDC del mes, curso por curso: una página de actividades por clase para que el estudiante trabaje, las portadas con el QR de cada estudiante (aparte) y la guía de 80 minutos para ti.
                 </p>
                 {!cuadernillo ? (
                   <button type="button" onClick={abrirCuadernillo} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary">
@@ -5360,19 +5422,39 @@ function CuadernoEditor({ userId }) {
                     Por ahora hay guías para <strong>Educación Física de 4° a 6°</strong> y <strong>Matemática de 4° (1.er trimestre)</strong> de Primaria. Cuando tengas un PDC de esas áreas y esos cursos, aparecerá aquí.
                   </p>
                 ) : (
-                  <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <label className="sr-only" htmlFor="mes-cuadernillo">Mes</label>
-                    <select id="mes-cuadernillo" value={cuadernillo.elegido} onChange={(event) => setCuadernillo((c) => ({ ...c, elegido: event.target.value }))} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
-                      {opcionesCuadernillo.map((o) => (
-                        <option key={o.id} value={o.id}>{o.etiqueta}</option>
-                      ))}
-                    </select>
-                    <button type="button" onClick={() => descargarCuadernillo("cuadernillo")} disabled={cobrando} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
-                      <DocumentIcon /> Cuadernillo (PDF)
-                    </button>
-                    <button type="button" onClick={() => descargarCuadernillo("guia")} disabled={cobrando} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
-                      <DocumentIcon /> Guía del maestro (PDF)
-                    </button>
+                  <div className="mt-2 space-y-2">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <label className="sr-only" htmlFor="curso-cuadernillo">Curso</label>
+                      <select id="curso-cuadernillo" value={cuadernillo.curso} onChange={(event) => elegirCursoCuadernillo(event.target.value)} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
+                        {cursosCuadernillo.map(([id, etiqueta]) => (
+                          <option key={id} value={id}>{etiqueta}</option>
+                        ))}
+                      </select>
+                      <label className="sr-only" htmlFor="mes-cuadernillo">Mes</label>
+                      <select id="mes-cuadernillo" value={cuadernillo.elegido} onChange={(event) => setCuadernillo((c) => ({ ...c, elegido: event.target.value }))} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
+                        {mesesCuadernillo.map((o) => (
+                          <option key={o.id} value={o.id}>{mesDeOpcion(o)}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                      <button type="button" onClick={() => descargarCuadernillo("cuadernillo")} disabled={cobrando || !opcionCuadernillo} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
+                        <DocumentIcon /> Cuadernillo (PDF)
+                      </button>
+                      {opcionCuadernillo && !opcionCuadernillo.cursos ? (
+                        <button type="button" onClick={descargarPortadasQr} disabled={cobrando} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
+                          <DocumentIcon /> Portadas con QR (PDF)
+                        </button>
+                      ) : null}
+                      <button type="button" onClick={() => descargarCuadernillo("guia")} disabled={cobrando || !opcionCuadernillo} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
+                        <DocumentIcon /> Guía del maestro (PDF)
+                      </button>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      {opcionCuadernillo?.cursos
+                        ? "Las portadas con QR se bajan paralelo por paralelo: elige cada curso."
+                        : `El cuadernillo trae el interior una vez, para fotocopiar. Las portadas traen el QR de cada estudiante de ${opcionCuadernillo?.curso.label ?? "este curso"}: imprímelas y engrápalas.`}
+                    </p>
                   </div>
                 )}
               </div>
