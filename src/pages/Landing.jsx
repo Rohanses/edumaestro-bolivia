@@ -80,7 +80,7 @@ const FAQ = [
 export default function Landing() {
   useEffect(() => track('landing_vista'), [])
   return (
-    <div className="min-h-screen">
+    <main className="min-h-screen">
       <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">
         {/* Encabezado */}
         <header className="flex items-center justify-between gap-3">
@@ -324,6 +324,6 @@ export default function Landing() {
       </div>
 
       <BotonesFlotantes mensaje="Hola, quiero información sobre PDCFast Bolivia." />
-    </div>
+    </main>
   )
 }

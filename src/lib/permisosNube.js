@@ -1,5 +1,5 @@
 import { supabase, authReady } from './supabase.js'
-import { fotosDelTipo, marcarSubida } from './fotosCuaderno.js'
+import { BYTES_MAXIMOS, fotosDelTipo, marcarRechazada, marcarSubida } from './fotosCuaderno.js'
 
 /**
  * La copia en la cuenta de las fotos de los permisos (bucket privado
@@ -12,6 +12,27 @@ import { fotosDelTipo, marcarSubida } from './fotosCuaderno.js'
  */
 export const BUCKET_PERMISOS = 'permisos-cuaderno'
 export const TOPE_PERMISOS = 200
+export const TIPOS_ACEPTADOS = ['image/jpeg', 'image/png', 'image/webp']
+
+/**
+ * ¿La cuenta acepta esta foto? El bucket sólo toma JPG, PNG o WebP de hasta
+ * 400 KB. Sin tipo se manda como JPEG, como antes.
+ */
+export const cabeEnLaCuenta = (blob) =>
+  Boolean(blob) && (!blob.type || TIPOS_ACEPTADOS.includes(blob.type)) && (blob.size ?? 0) <= BYTES_MAXIMOS
+
+export const AVISO_RECHAZADA =
+  'Una foto de permiso no se puede subir a tu cuenta (formato o tamaño). Quedó en este celular; para tener respaldo, quítala y tómala de nuevo con la cámara.'
+
+/**
+ * ¿El servidor rechazó la foto en sí (formato o tamaño)? Eso no se arregla con
+ * señal. Sin red o con el tope lleno (403 de la regla de acceso) sí se espera.
+ */
+export function esRechazoDeLaFoto(error) {
+  const estado = Number(error?.status ?? error?.statusCode)
+  if (estado === 413 || estado === 415) return true
+  return /mime|payload too large|too large|size exceeded|maximum allowed size/i.test(String(error?.message ?? ''))
+}
 
 /** Un resumen del estudiante: la ruta en el servidor no lleva su nombre ni su RUDE. */
 export async function resumenDeClave(clave) {
@@ -26,25 +47,42 @@ export async function resumenDeClave(clave) {
 export const rutaPermiso = (userId, foto, resumen) =>
   `${userId}/${String(foto.cursoId).replace(/[^\w-]/g, '_')}/${foto.fecha}/${resumen}.jpg`
 
-/** Sube los permisos que esperan señal. Devuelve { subidas, pendientes }. */
+/**
+ * Sube los permisos que esperan señal. Devuelve { subidas, pendientes, rechazadas }.
+ *
+ * Una foto que la cuenta no acepta (una HEIC que el celular no pudo achicar)
+ * se marca rechazada y se sigue con las demás: antes cortaba la fila y ningún
+ * permiso posterior subía nunca (auditoría 30-10-2026).
+ */
 export async function subirPermisosPendientes(userId) {
   if (!userId || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
-    return { subidas: 0, pendientes: null }
+    return { subidas: 0, pendientes: null, rechazadas: 0 }
   }
   await authReady
-  const pendientes = (await fotosDelTipo(userId, 'permiso')).filter((f) => !f.subida)
+  const pendientes = (await fotosDelTipo(userId, 'permiso')).filter((f) => !f.subida && !f.rechazada)
   let subidas = 0
+  let rechazadas = 0
   for (const foto of pendientes) {
+    if (!cabeEnLaCuenta(foto.blob)) {
+      await marcarRechazada(userId, foto.id)
+      rechazadas += 1
+      continue
+    }
     const ruta = rutaPermiso(userId, foto, await resumenDeClave(foto.clave))
     const { error } = await supabase.storage
       .from(BUCKET_PERMISOS)
       .upload(ruta, foto.blob, { upsert: true, contentType: foto.blob.type || 'image/jpeg' })
+    if (error && esRechazoDeLaFoto(error)) {
+      await marcarRechazada(userId, foto.id)
+      rechazadas += 1
+      continue
+    }
     // Sin red, con el tope lleno o sin el bucket todavía: queda pendiente.
     if (error) break
     await marcarSubida(userId, foto.id)
     subidas += 1
   }
-  return { subidas, pendientes: pendientes.length - subidas }
+  return { subidas, pendientes: pendientes.length - subidas - rechazadas, rechazadas }
 }
 
 /** Borra de la cuenta la copia de un permiso (al quitar su foto). */

@@ -10,9 +10,11 @@ import {
   idFotoPermiso,
 } from '../lib/fotosCuaderno.js'
 import {
+  AVISO_RECHAZADA,
   TOPE_PERMISOS,
   borrarPermisoDeLaNube,
   borrarTodosLosPermisosDeLaNube,
+  cabeEnLaCuenta,
   subirPermisosPendientes,
   traerPermisosDeLaNube,
 } from '../lib/permisosNube.js'
@@ -84,7 +86,8 @@ export default function PermisosCuaderno({ abierto, onCerrar, userId, cursos = [
   }
 
   const subidas = fotos.filter((f) => f.subida).length
-  const pendientes = fotos.length - subidas
+  const rechazadas = fotos.filter((f) => !f.subida && f.rechazada).length
+  const pendientes = fotos.length - subidas - rechazadas
 
   const cambio = async () => {
     setVersion((v) => v + 1)
@@ -92,24 +95,26 @@ export default function PermisosCuaderno({ abierto, onCerrar, userId, cursos = [
   }
   const guardar = async (fila, archivo) => {
     try {
-      await guardarFoto(
+      const foto = await guardarFoto(
         userId,
         { id: idFotoPermiso(fila.cursoId, fila.fecha, fila.clave), tipo: 'permiso', cursoId: fila.cursoId, fecha: fila.fecha, clave: fila.clave },
         archivo,
       )
       await subirPermisosPendientes(userId).catch(() => {})
       await cambio()
+      if (!cabeEnLaCuenta(foto.blob)) toast(AVISO_RECHAZADA, 'error')
     } catch (e) {
       toast(`No se pudo guardar la foto: ${e.message}`, 'error')
     }
   }
   const subir = async () => {
     setOcupado(true)
-    const { subidas: n, pendientes: quedan } = await subirPermisosPendientes(userId).catch(() => ({ subidas: 0, pendientes: pendientes }))
+    const { subidas: n, pendientes: quedan, rechazadas: malas = 0 } = await subirPermisosPendientes(userId).catch(() => ({ subidas: 0, pendientes: pendientes }))
     setOcupado(false)
     await cambio()
+    if (malas) toast(AVISO_RECHAZADA, 'error')
     toast(
-      quedan ? `Subieron ${n}. Quedan ${quedan}: revisa tu señal (o el tope de ${TOPE_PERMISOS} fotos).` : 'Todos tus permisos están en tu cuenta.',
+      quedan ? `Subieron ${n}. Quedan ${quedan}: revisa tu señal (o el tope de ${TOPE_PERMISOS} fotos).` : n || !malas ? 'Todos tus permisos están en tu cuenta.' : 'No había permisos para subir.',
       quedan ? 'info' : 'exito',
     )
   }
@@ -251,14 +256,22 @@ export default function PermisosCuaderno({ abierto, onCerrar, userId, cursos = [
                         </p>
                         <p
                           className={`text-xs font-semibold ${
-                            !fila.foto ? 'text-primary' : fila.foto.subida ? 'text-success' : 'text-amber-700'
+                            !fila.foto
+                              ? 'text-primary'
+                              : fila.foto.subida
+                                ? 'text-success'
+                                : fila.foto.rechazada
+                                  ? 'text-danger'
+                                  : 'text-amber-700'
                           }`}
                         >
                           {!fila.foto
                             ? 'Sin foto: toca 📷 para añadirla'
                             : fila.foto.subida
                               ? 'Guardado en tu cuenta'
-                              : 'En este celular, esperando señal'}
+                              : fila.foto.rechazada
+                                ? 'Sólo en este celular: no se pudo subir, tómala de nuevo'
+                                : 'En este celular, esperando señal'}
                         </p>
                       </div>
                     </li>

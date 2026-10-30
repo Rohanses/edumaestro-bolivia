@@ -29,7 +29,7 @@ export default function LegalFooter({ className = '' }) {
               href={hrefContactoAdmin('Hola, tengo una consulta sobre PDCFast Bolivia.')}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 py-1.5 text-[#128C7E] hover:underline"
+              className="inline-flex items-center gap-1 py-1.5 text-[#075E54] hover:underline"
             >
               <svg
                 className="h-3.5 w-3.5"

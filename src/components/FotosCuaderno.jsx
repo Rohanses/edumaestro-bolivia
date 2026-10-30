@@ -10,7 +10,7 @@ import {
   ultimaCopia,
 } from '../lib/fotosCuaderno.js'
 import { guardarCopiaDeFotos } from '../lib/copiaDeFotos.js'
-import { borrarPermisoDeLaNube, subirPermisosPendientes } from '../lib/permisosNube.js'
+import { AVISO_RECHAZADA, borrarPermisoDeLaNube, cabeEnLaCuenta, subirPermisosPendientes } from '../lib/permisosNube.js'
 
 /**
  * Piezas compartidas de las fotos del cuaderno (lib/fotosCuaderno.js): la
@@ -82,9 +82,13 @@ export function FotoDelPermiso({ userId, cursoId, fecha, clave, nombre, tiene, o
 
   const guardar = async (archivo) => {
     try {
-      await guardarFoto(userId, { id, tipo: 'permiso', cursoId, fecha, clave }, archivo)
+      const foto = await guardarFoto(userId, { id, tipo: 'permiso', cursoId, fecha, clave }, archivo)
       onCambio?.()
       const { pendientes } = await subirPermisosPendientes(userId).catch(() => ({ pendientes: 1 }))
+      if (!cabeEnLaCuenta(foto.blob)) {
+        toast(AVISO_RECHAZADA, 'error')
+        return
+      }
       toast(
         pendientes
           ? 'Foto del permiso guardada en este celular. Se sube a tu cuenta cuando haya señal.'
