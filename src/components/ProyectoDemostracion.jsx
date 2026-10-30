@@ -237,7 +237,7 @@ export default function ProyectoDemostracion({
                         ? `${e.length} ${e.length === 1 ? 'clase' : 'clases'}: ${e.map((x) => ddmm(x.fecha)).join(', ')}`
                         : 'no hay clases en los dos meses antes de la fecha. Revisa sus días en «Mis clases».'}
                       {e.length && e.length < form.ensayos ? (
-                        <span className="text-accent">
+                        <span className="text-accent-strong">
                           {' '}
                           · menos de {form.ensayos}: el plan se reparte en éstas
                         </span>
