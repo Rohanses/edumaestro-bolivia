@@ -447,7 +447,7 @@ function TarjetaHijo({ hijo, propio, onActividad, onPropio }) {
   return (
     <section className="rounded-2xl bg-card p-4 shadow-sm">
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/15 font-display text-lg font-extrabold text-accent">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/15 font-display text-lg font-extrabold text-accent-strong">
           {hijo.estudiante.charAt(0)}
         </span>
         <div className="min-w-0">
@@ -693,7 +693,7 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
       {momento === 1 ? (
         <>
           <section className="rounded-2xl bg-accent/10 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-accent">Puedes decirle</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-accent-strong">Puedes decirle</p>
             <p className="mt-1 text-[15px] leading-relaxed text-slate-800">«{act.decir}»</p>
           </section>
           {act.explicar.length ? (
@@ -737,7 +737,7 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
                           type="button"
                           onClick={() => setRespuestas((x) => ({ ...x, [pi]: oi }))}
                           className={`flex-1 rounded-xl border-[1.5px] py-2.5 font-bold ${
-                            r === oi ? (oi === p.ok ? 'border-success bg-success/10 text-success' : 'border-accent bg-accent/10 text-accent') : 'border-border bg-card text-slate-800'
+                            r === oi ? (oi === p.ok ? 'border-success bg-success/10 text-success' : 'border-accent bg-accent/10 text-accent-strong') : 'border-border bg-card text-slate-800'
                           }`}
                         >
                           {o}

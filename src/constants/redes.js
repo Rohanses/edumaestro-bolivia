@@ -28,7 +28,7 @@ export const REDES = [
     etiqueta: 'Facebook',
     fondo: 'bg-[#1877F2]',
     anillo: 'focus:ring-[#1877F2]/50',
-    texto: 'text-[#1877F2]',
+    texto: 'text-[#0b5fcc]', // el azul de Facebook, un punto más oscuro para leerse sobre crema
     path: ICONO_FACEBOOK,
   },
   {

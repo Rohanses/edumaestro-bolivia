@@ -35,7 +35,7 @@ export default function PasoCuaderno({
       >
         <span
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-            listo ? 'bg-success/15 text-success' : 'bg-accent-soft text-accent'
+            listo ? 'bg-success/15 text-success' : 'bg-accent-soft text-accent-strong'
           }`}
         >
           {listo ? '✓' : numero}

@@ -140,7 +140,7 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
               <>
                 {' '}
                 ·{' '}
-                <strong className="text-accent">
+                <strong className="text-accent-strong">
                   {grupo('dudoso').length} parecidos, revísalos
                 </strong>
               </>
@@ -204,7 +204,7 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
                       </p>
                     ) : x.estado === 'dudoso' ? (
                       <>
-                        <p className="text-xs text-accent">
+                        <p className="text-xs text-accent-strong">
                           {x.eleccion
                             ? 'El más parecido de su curso. Revisa que sea él o ella:'
                             : x.fueraDeSuCurso

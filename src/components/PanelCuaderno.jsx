@@ -21,7 +21,7 @@ import { GRUPOS, filtrarHerramientas } from '../lib/panelCuaderno.js'
 const TONOS = {
   primary: 'bg-primary/10 text-primary',
   success: 'bg-success/15 text-success',
-  accent: 'bg-accent-soft text-accent',
+  accent: 'bg-accent-soft text-accent-strong',
   danger: 'bg-danger/10 text-danger',
   slate: 'bg-slate-100 text-slate-700',
 }

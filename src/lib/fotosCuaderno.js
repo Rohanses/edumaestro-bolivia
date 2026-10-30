@@ -20,7 +20,7 @@ import { openDB } from 'idb'
  * «Permisos y fotos» (borrarTodasLasFotos).
  *
  * foto = { id, grupo, tipo: 'permiso' | 'trabajo', cursoId, clave, fecha,
- *          trabajoId?, blob, bytes, creada, subida? }
+ *          trabajoId?, blob, bytes, creada, subida?, rechazada? }
  */
 
 /** El lado más largo de la foto ya achicada: se lee bien una letra de cuaderno. */
@@ -40,21 +40,58 @@ export function medidasReducidas(ancho, alto, maximo = LADO_MAXIMO) {
   return { ancho: Math.round(ancho * f), alto: Math.round(alto * f) }
 }
 
+/** Lo más que pesa una foto que sube a la cuenta (el tope del bucket de permisos). */
+export const BYTES_MAXIMOS = 409600
+
 /**
- * Achica la foto de la cámara (3-5 MB) a un JPEG de ~100 KB. Si el navegador
- * no puede leerla, se guarda tal cual: mejor pesada que perdida.
+ * Lee la foto. Chrome en Android no abre todas con createImageBitmap (las HEIC
+ * de algunos Samsung); Safari sí las abre como <img>, así que se prueba también.
+ */
+async function leerImagen(archivo) {
+  try {
+    const imagen = await createImageBitmap(archivo, { imageOrientation: 'from-image' })
+    return { imagen, ancho: imagen.width, alto: imagen.height, soltar: () => imagen.close?.() }
+  } catch {
+    const url = URL.createObjectURL(archivo)
+    try {
+      const imagen = new Image()
+      imagen.src = url
+      await imagen.decode()
+      return { imagen, ancho: imagen.naturalWidth, alto: imagen.naturalHeight, soltar: () => URL.revokeObjectURL(url) }
+    } catch (e) {
+      URL.revokeObjectURL(url)
+      throw e
+    }
+  }
+}
+
+/**
+ * Achica la foto de la cámara (3-5 MB) a un JPEG de ~100 KB. Si queda sobre
+ * BYTES_MAXIMOS (una hoja con mucho detalle), se achica otra vez más chica.
+ * Si el navegador no puede leerla, se guarda tal cual: mejor pesada que
+ * perdida (permisosNube.js la marca como rechazada en vez de intentar subirla).
  */
 export async function achicarFoto(archivo) {
   try {
-    const imagen = await createImageBitmap(archivo, { imageOrientation: 'from-image' })
-    const { ancho, alto } = medidasReducidas(imagen.width, imagen.height)
-    const lienzo = document.createElement('canvas')
-    lienzo.width = ancho
-    lienzo.height = alto
-    lienzo.getContext('2d').drawImage(imagen, 0, 0, ancho, alto)
-    imagen.close?.()
-    const blob = await new Promise((ok) => lienzo.toBlob(ok, 'image/jpeg', CALIDAD_JPEG))
-    return blob ?? archivo
+    const { imagen, ancho: a, alto: h, soltar } = await leerImagen(archivo)
+    try {
+      let blob = null
+      for (const [maximo, calidad] of [
+        [LADO_MAXIMO, CALIDAD_JPEG],
+        [1024, 0.5],
+      ]) {
+        const { ancho, alto } = medidasReducidas(a, h, maximo)
+        const lienzo = document.createElement('canvas')
+        lienzo.width = ancho
+        lienzo.height = alto
+        lienzo.getContext('2d').drawImage(imagen, 0, 0, ancho, alto)
+        blob = await new Promise((ok) => lienzo.toBlob(ok, 'image/jpeg', calidad))
+        if (blob && blob.size <= BYTES_MAXIMOS) break
+      }
+      return blob ?? archivo
+    } finally {
+      soltar()
+    }
   } catch {
     return archivo
   }
@@ -117,6 +154,13 @@ export async function marcarSubida(userId, id) {
   const db = await baseDe(userId)
   const foto = await db.get('fotos', id)
   if (foto) await db.put('fotos', { ...foto, subida: true })
+}
+
+/** La cuenta no acepta esta foto (formato o tamaño): no se reintenta, se toma de nuevo. */
+export async function marcarRechazada(userId, id) {
+  const db = await baseDe(userId)
+  const foto = await db.get('fotos', id)
+  if (foto) await db.put('fotos', { ...foto, rechazada: true })
 }
 
 export async function fotosDelGrupo(userId, grupo) {

@@ -235,7 +235,7 @@ export default function Dashboard() {
             state={{ herramienta: 'notas' }}
             etiqueta="Notas"
             icono={ICONOS.lapiz}
-            tono="bg-accent/15 text-accent"
+            tono="bg-accent/15 text-accent-strong"
           />
           <AccesoRedondo
             to="/biblioteca"
@@ -303,7 +303,7 @@ export default function Dashboard() {
                 <Fila
                   key={b.id}
                   icono="½"
-                  tono="bg-accent/15 text-accent"
+                  tono="bg-accent/15 text-accent-strong"
                   titulo={`${d.num_pdc ? `PDC ${d.num_pdc} · ` : ''}${areas[0] ?? 'Tu PDC'}${areas.length > 1 ? ` +${areas.length - 1}` : ''}`}
                   detalle={[
                     'A medias',

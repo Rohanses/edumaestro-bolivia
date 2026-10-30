@@ -48,7 +48,7 @@ const SUAVE = {
   P: 'border-accent/40 bg-accent/10',
   L: 'border-success/30 bg-success/5',
 }
-const TEXTO = { N: 'text-danger', P: 'text-accent', L: 'text-success' }
+const TEXTO = { N: 'text-danger', P: 'text-accent-strong', L: 'text-success' }
 const BARRA = { N: 'bg-danger', P: 'bg-accent', L: 'bg-success' }
 const CORTO = { N: 'NL', P: 'EP', L: 'L' }
 

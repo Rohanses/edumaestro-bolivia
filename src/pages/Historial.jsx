@@ -473,7 +473,7 @@ export default function Historial() {
               <Fila
                 key={b.id}
                 icono="½"
-                tono="bg-accent-soft text-accent"
+                tono="bg-accent-soft text-accent-strong"
                 titulo={`${areas[0] ?? 'PDC'}${areas.length > 1 ? ` +${areas.length - 1}` : ''}`}
                 detalle={[
                   d.nivel,
