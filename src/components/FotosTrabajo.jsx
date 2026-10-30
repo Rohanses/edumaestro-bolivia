@@ -3,7 +3,8 @@ import Modal from './ui/Modal.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
 import { borrarFoto, fotosDelGrupo, grupoTrabajo, guardarFoto, idFotoTrabajo } from '../lib/fotosCuaderno.js'
-import { AvisoCopiaFotos, BotonCamara, VisorFoto, useUrlsDeFotos } from './FotosCuaderno.jsx'
+import { AvisoCopiaFotos, BotonCamara, VisorFoto } from './FotosCuaderno.jsx'
+import { useUrlsDeFotos } from '../hooks/useUrlsDeFotos.js'
 
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 const ENTREGA = {

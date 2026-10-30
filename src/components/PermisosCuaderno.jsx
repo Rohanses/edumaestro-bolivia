@@ -16,7 +16,8 @@ import {
   subirPermisosPendientes,
   traerPermisosDeLaNube,
 } from '../lib/permisosNube.js'
-import { AvisoCopiaFotos, BotonCamara, VisorFoto, useUrlsDeFotos } from './FotosCuaderno.jsx'
+import { AvisoCopiaFotos, BotonCamara, VisorFoto } from './FotosCuaderno.jsx'
+import { useUrlsDeFotos } from '../hooks/useUrlsDeFotos.js'
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']

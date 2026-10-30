@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useToast } from './ui/Toast.jsx'
 import {
   DIAS_PARA_RECORDAR,
@@ -17,19 +17,6 @@ import { borrarPermisoDeLaNube, subirPermisosPendientes } from '../lib/permisosN
  * cámara, la foto en grande, la foto del permiso en Pasar lista y el aviso de
  * la copia.
  */
-
-/** Las URL para mostrar fotos guardadas; se liberan al cerrar. */
-export function useUrlsDeFotos(fotos) {
-  const urls = useMemo(
-    () =>
-      Object.fromEntries(
-        (fotos ?? []).map((f) => [f.id, f.blob instanceof Blob ? URL.createObjectURL(f.blob) : '']),
-      ),
-    [fotos],
-  )
-  useEffect(() => () => Object.values(urls).forEach((u) => u && URL.revokeObjectURL(u)), [urls])
-  return urls
-}
 
 /**
  * El botón que abre la cámara del celular (en la computadora, el explorador de
