@@ -6,7 +6,7 @@ import { GUIAS_SALUD } from './salud.js'
 import { planDelTrimestre } from '../cuadernoPDC.js'
 import { GUIAS_VOLEIBOL } from './voleibol.js'
 import { GUIAS_BALONCESTO } from './baloncesto.js'
-import { armarSopa, crearCuadernilloPdf, crearGuiaMaestroPdf } from '../cuadernilloPdf.js'
+import { armarSopa, crearCuadernilloPdf, crearGuiaMaestroPdf, crearPortadasQrPdf } from '../cuadernilloPdf.js'
 
 const EF = 'Educación Física y Deportes'
 const clases = (temas) =>
@@ -173,11 +173,12 @@ describe('los PDF', () => {
   const guias = guiasDelMes({ clases: mes, area: EF, grado: '4' })
 
   /**
-   * Portada por estudiante, interior una sola vez: así el maestro fotocopia el
-   * interior, que es lo barato.
+   * El interior una sola vez: así el maestro fotocopia el interior, que es lo
+   * barato. Las portadas con QR, una por estudiante, se bajan aparte por curso
+   * (30-10-2026): con ellas adentro el PDF de un grado no se llegaba a bajar.
    */
   // Desde el 05-10-2026 cada clase lleva al reverso «¡Juego y aprendo!».
-  it('cuadernillo: instrucciones + una portada por estudiante + 4 clases con su reverso + bitácora', async () => {
+  it('cuadernillo: instrucciones + 4 clases con su reverso + bitácora, sin portadas', async () => {
     const doc = await crearCuadernilloPdf({
       config: { area: EF },
       curso,
@@ -185,7 +186,12 @@ describe('los PDF', () => {
       guias,
       mes: 'PDC 2',
     })
-    expect(doc.getNumberOfPages()).toBe(1 + 2 + 4 * 2 + 1)
+    expect(doc.getNumberOfPages()).toBe(1 + 4 * 2 + 1)
+  })
+
+  it('portadas con QR: una por estudiante del curso', async () => {
+    const doc = await crearPortadasQrPdf({ config: { area: EF }, curso, clases: mes, guias, mes: 'PDC 2' })
+    expect(doc.getNumberOfPages()).toBe(2)
   })
 
   // Desde el 02-10-2026 trae material, claves, errores, variantes y seguridad:
