@@ -2566,3 +2566,109 @@
   margin: 0;
   color: var(--muted);
 }
+
+/* ── Varios juegos por aprendizaje (31-10-2026) ───────────────────────────── */
+.juegos-familia .lista-juegos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.juegos-familia .chip-elige {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fam-deep);
+  border-radius: 99px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.juegos-familia .chip-elige:active {
+  background: var(--fam-soft);
+}
+.juegos-familia .ordena {
+  display: grid;
+  gap: 12px;
+}
+.juegos-familia .ordena-fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.juegos-familia .ordena-hueco {
+  min-width: 56px;
+  min-height: 52px;
+  padding: 6px 8px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 20px;
+}
+.juegos-familia .ordena-hueco.lleno {
+  border-style: solid;
+  border-color: var(--fam);
+  background: var(--fam-soft);
+  color: var(--ink);
+  animation: jf-pop 0.25s ease-out;
+}
+.juegos-familia .ordena-hueco.ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.juegos-familia .ordena-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.juegos-familia .ordena-items .op {
+  min-width: 72px;
+}
+.juegos-familia .ordena-items .op.usado {
+  opacity: 0.3;
+}
+.juegos-familia .ordena-borrar {
+  justify-self: center;
+}
+.juegos-familia .fig-n {
+  display: inline-grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 0 4px;
+}
+.juegos-familia .fig-n b {
+  font-size: 14px;
+  color: var(--fam-deep);
+}
+.juegos-familia .barritas {
+  display: grid;
+  gap: 10px;
+  padding: 6px 4px;
+}
+.juegos-familia .barrita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.juegos-familia .barrita i {
+  display: block;
+  height: 26px;
+  border-radius: 8px;
+}
+.juegos-familia .barrita b {
+  font-family: var(--display);
+  font-size: 18px;
+}
+.juegos-familia .hueco-v {
+  display: inline-block;
+  width: 1.3em;
+  height: 1.3em;
+  margin: 2px;
+  border: 2px dashed var(--muted);
+  border-radius: 8px;
+  vertical-align: middle;
+}
