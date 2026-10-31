@@ -45,6 +45,8 @@ import {
 } from '../../lib/juegosFamilia/progreso.js'
 import { traducirError } from '../../lib/traducirError.js'
 import { Comparacion, MetaEnVivo, Subida } from './JuegosFamilia.jsx'
+import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
+import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
 import './juegosFamilia.css'
 import './familiaSecundaria.css'
 
@@ -59,7 +61,7 @@ import './familiaSecundaria.css'
  * `Marco` es la pantalla verde del Espacio familia y `verActividad` dibuja la
  * actividad en casa de siempre; vienen de la página para no duplicarlas.
  */
-export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver }) {
+export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver, pase, onPagado }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
   const [pantalla, setPantalla] = useState({ tipo: 'inicio' })
@@ -126,7 +128,13 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver 
   ) : null
   const inicio = () => setPantalla({ tipo: 'inicio' })
 
+  // Pase familia: Lectura juega gratis siempre; con el pase vencido, el resto
+  // de juegos abre la pantalla del pase (las actividades en casa nunca).
+  const gratis = gratisPorMateria(lista)
+  const conCandado = (c) => juegoConCandado(pase?.estado, c, gratis)
+  const abrirPase = () => setPantalla({ tipo: 'pase' })
   const jugar = (c) => {
+    if (conCandado(c)) return abrirPase()
     const nivel = prDe(c.id).nivel
     const ronda = armarRonda(c.id, nivel, { evitar: usados.current[c.id] ?? [] })
     usados.current[c.id] = [...new Set(ronda.map((e) => e.origen))]
@@ -250,6 +258,21 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver 
     )
   }
 
+  if (pantalla.tipo === 'pase') {
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10">
+          <PaseFamilia
+            hijo={hijo}
+            pase={pase}
+            onVolver={() => setPantalla({ tipo: 'inicio' })}
+            onPagado={onPagado}
+          />
+        </div>
+      </div>
+    )
+  }
+
   if (pantalla.tipo === 'album') {
     return (
       <div className="juegos-familia familia-sec min-h-screen bg-surface">
@@ -272,6 +295,7 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver 
           ← Volver
         </button>
         {aviso}
+        <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
         <Inicio
           lista={lista}
           prog={prog}
@@ -280,6 +304,7 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver 
           total={total}
           onAlbum={() => setPantalla({ tipo: 'album' })}
           onJugar={jugar}
+          candado={conCandado}
           onCasa={(c) => abrirCasa(c)}
           onNivel={(c, nivel) => guardar(c.id, cambiarNivel(prDe(c.id), nivel))}
         />
@@ -292,7 +317,18 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver 
 const RESULTADO_CASA = { si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }
 
 // ── Inicio: las cinco capacidades y, abajo, lo de la mamá o el papá ──────────
-function Inicio({ lista, prog, hoy, hijo, total, onAlbum, onJugar, onCasa, onNivel }) {
+function Inicio({
+  lista,
+  prog,
+  hoy,
+  hijo,
+  total,
+  onAlbum,
+  onJugar,
+  candado = () => false,
+  onCasa,
+  onNivel,
+}) {
   const min = minutosHoy(hijo.id)
   const semana = resumenSemana(lista, prog, hoy)
   const dias = diasDeLaSemana(lista, prog, hoy)
@@ -347,10 +383,16 @@ function Inicio({ lista, prog, hoy, hijo, total, onAlbum, onJugar, onCasa, onNiv
                 <div className="cap-botones">
                   <button
                     type="button"
-                    className={`jugar ${sup && !repaso ? 'suave' : ''}`}
+                    className={`jugar ${candado(c) ? 'candado' : sup && !repaso ? 'suave' : ''}`}
                     onClick={() => onJugar(c)}
                   >
-                    {repaso ? '🔁 Hacer el repaso' : sup ? 'Jugar otra vez' : '▶ Jugar'}
+                    {candado(c)
+                      ? '🔒 Jugar con el Pase familia'
+                      : repaso
+                        ? '🔁 Hacer el repaso'
+                        : sup
+                          ? 'Jugar otra vez'
+                          : '▶ Jugar'}
                   </button>
                   <button type="button" className="sec" onClick={() => onCasa(c)}>
                     🏠 Actividad en casa

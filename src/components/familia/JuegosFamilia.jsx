@@ -53,6 +53,8 @@ import {
 } from '../../lib/juegosFamilia/progreso.js'
 import { retoAlAzar } from '../../lib/juegosFamilia/miniRetos.js'
 import { traducirError } from '../../lib/traducirError.js'
+import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
+import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
 import './juegosFamilia.css'
 
 /**
@@ -68,7 +70,7 @@ import './juegosFamilia.css'
  * `Marco` es la pantalla verde del Espacio familia y `verActividad` dibuja la
  * actividad en casa de siempre; vienen de la página para no duplicarlas.
  */
-export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
+export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pase, onPagado }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
   const [pantalla, setPantalla] = useState({ tipo: 'materias' })
@@ -185,7 +187,17 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
     <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p>
   ) : null
 
-  const jugar = (id, reto = false) => setPantalla({ tipo: 'juego', id, reto, vez: Date.now() })
+  // Pase familia: con la prueba y el pase vencidos, cada juego (salvo el
+  // primero de cada materia) abre la pantalla del pase en vez de jugar.
+  const gratis = gratisPorMateria(aprendizajes)
+  const conCandado = (a) => juegoConCandado(pase?.estado, a, gratis)
+  const abrirPase = () => setPantalla((p) => ({ tipo: 'pase', desde: p }))
+  const franjaPase = <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
+  const jugar = (id, reto = false) => {
+    const a = aprendizajes.find((x) => x.id === id)
+    if (a && conCandado(a)) return abrirPase()
+    setPantalla({ tipo: 'juego', id, reto, vez: Date.now() })
+  }
   const abrirCasa = (a, nivel) =>
     setPantalla({
       tipo: 'actividad',
@@ -356,6 +368,18 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
     )
   }
 
+  if (pantalla.tipo === 'pase') {
+    const volver = () =>
+      setPantalla(pantalla.desde?.tipo === 'camino' ? pantalla.desde : { tipo: 'materias' })
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10">
+          <PaseFamilia hijo={hijo} pase={pase} onVolver={volver} onPagado={onPagado} />
+        </div>
+      </div>
+    )
+  }
+
   if (pantalla.tipo === 'album') {
     return (
       <div className="juegos-familia min-h-screen bg-surface">
@@ -377,7 +401,13 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
             prog={prog}
             hoy={hoy}
             hijo={hijo}
-            aviso={aviso}
+            aviso={
+              <>
+                {aviso}
+                {franjaPase}
+              </>
+            }
+            candado={conCandado}
             onMaterias={() => setPantalla({ tipo: 'materias' })}
             onJugar={(a) => jugar(a.id)}
             onCasa={(x) => abrirCasa(x)}
@@ -401,6 +431,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver }) {
           ← Volver
         </button>
         {aviso}
+        {franjaPase}
         <Materias
           aprendizajes={aprendizajes}
           prog={prog}
@@ -573,6 +604,7 @@ function Camino({
   hoy,
   hijo,
   aviso,
+  candado = () => false,
   onMaterias,
   onJugar,
   onCasa,
@@ -643,10 +675,16 @@ function Camino({
                   {a.modo === 'juego' ? (
                     <button
                       type="button"
-                      className={`jugar ${sup && !repaso ? 'suave' : ''}`}
+                      className={`jugar ${candado(a) ? 'candado' : sup && !repaso ? 'suave' : ''}`}
                       onClick={() => onJugar(a)}
                     >
-                      {repaso ? '🔁 Hacer el repaso' : sup ? 'Jugar otra vez' : '▶ Jugar'}
+                      {candado(a)
+                        ? '🔒 Jugar con el Pase familia'
+                        : repaso
+                          ? '🔁 Hacer el repaso'
+                          : sup
+                            ? 'Jugar otra vez'
+                            : '▶ Jugar'}
                     </button>
                   ) : (
                     <button
