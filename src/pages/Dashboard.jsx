@@ -320,6 +320,21 @@ export default function Dashboard() {
 
       <MiCuadernoInicio userId={profile?.id ?? user?.id} />
 
+      {/* MAQUETA 31-10-2026: entrada a los Packs didácticos. */}
+      <Link
+        to="/packs"
+        className="flex items-center gap-3 overflow-hidden rounded-[20px] border border-border bg-gradient-to-r from-[#fff3e0] to-[#ffe2c2] p-4"
+      >
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">🧰</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-extrabold text-slate-900">
+            Packs didácticos <span className="ml-1 rounded-full bg-accent px-1.5 py-0.5 text-[10px] text-white">NUEVO</span>
+          </p>
+          <p className="text-xs text-slate-600">Estrategias listas: guía, hojas para imprimir e ilustraciones.</p>
+        </div>
+        <span className="text-lg font-bold text-accent-strong">›</span>
+      </Link>
+
       <BuscadorInicio />
       <ProgresoPerfil compacto />
 

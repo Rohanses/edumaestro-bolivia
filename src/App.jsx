@@ -24,6 +24,7 @@ const NuevoPDCEspecial = lazy(() => import('./pages/NuevoPDCEspecial.jsx'))
 const Historial = lazy(() => import('./pages/Historial.jsx'))
 const CuadernoPedagogico = lazy(() => import('./pages/CuadernoPedagogico.jsx'))
 const Biblioteca = lazy(() => import('./pages/Biblioteca.jsx'))
+const PacksDidacticos = lazy(() => import('./pages/PacksDidacticos.jsx'))
 const Tutoriales = lazy(() => import('./pages/Tutoriales.jsx'))
 const Perfil = lazy(() => import('./pages/Perfil.jsx'))
 const Suscripcion = lazy(() => import('./pages/Suscripcion.jsx'))
@@ -151,6 +152,7 @@ export default function App() {
                     <Route path="/historial" element={<Historial />} />
                     <Route path="/cuaderno" element={<CuadernoPedagogico />} />
                     <Route path="/biblioteca" element={<Biblioteca />} />
+                    <Route path="/packs" element={<PacksDidacticos />} />
                     <Route path="/tutoriales" element={<Tutoriales />} />
                     <Route path="/perfil" element={<Perfil />} />
                     <Route path="/suscripcion" element={<Suscripcion />} />
