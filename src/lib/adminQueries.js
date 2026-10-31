@@ -134,7 +134,9 @@ export async function fetchUsuarios(filtro = '') {
   await authReady
   let q = supabase
     .from('users')
-    .select('id, nombre_completo, email, distrito, unidad_educativa, plan, plan_vence, rol, pdcs_mes, creditos, created_at')
+    .select(
+      'id, nombre_completo, email, distrito, unidad_educativa, plan, plan_vence, rol, pdcs_mes, creditos, created_at',
+    )
     .order('created_at', { ascending: false })
     .limit(500)
   const f = filtro.trim()
@@ -215,7 +217,8 @@ export async function actualizarPlanUsuario(id, { plan, plan_vence }) {
 // ── Comprobantes de pago (revisión admin) ─────────────────────────────
 export async function fetchComprobantes(estado = 'pendiente') {
   await authReady
-  const USUARIO = 'usuario:users!comprobantes_pago_user_id_fkey(nombre_completo, email, plan, plan_vence)'
+  const USUARIO =
+    'usuario:users!comprobantes_pago_user_id_fkey(nombre_completo, email, plan, plan_vence)'
   const consulta = (columnas) => {
     let q = supabase
       .from('comprobantes_pago')
@@ -322,9 +325,7 @@ export async function guardarPaquete(p) {
 
 /** URL firmada (temporal) para ver la imagen privada del comprobante. */
 export async function urlComprobante(path) {
-  const { data, error } = await supabase.storage
-    .from('comprobantes')
-    .createSignedUrl(path, 60 * 10)
+  const { data, error } = await supabase.storage.from('comprobantes').createSignedUrl(path, 60 * 10)
   if (error) throw error
   return data.signedUrl
 }
@@ -499,4 +500,21 @@ export async function fetchComprasYDescargas(eventosDescarga, dias = 30) {
     : [[], []]
 
   return { comprobantes, directas, paquetes, eventos, personas, pdcsRecientes }
+}
+
+/** Pagos del Pase familia por estado (ver 2026-10-31-pase-familia.sql). */
+export async function fetchPagosFamilia(estado = 'pendiente') {
+  await authReady
+  const { data, error } = await supabase.rpc('admin_pagos_familia', { p_estado: estado })
+  if (error) throw error
+  return data ?? []
+}
+
+/** Confirma (true) o rechaza (false) un pago de pase; rechazar quita los días. */
+export async function revisarPagoFamilia(id, aprobar) {
+  const { error } = await supabase.rpc('admin_revisar_pago_familia', {
+    p_pago: id,
+    p_aprobar: aprobar,
+  })
+  if (error) throw error
 }

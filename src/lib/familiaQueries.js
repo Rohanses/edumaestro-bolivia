@@ -33,7 +33,10 @@ async function uid() {
 export async function misHijos() {
   const id = await uid()
   if (!id) return []
-  const { data: vinc, error: e1 } = await supabase.from('familia_vinculos').select('codigo, creado').eq('padre_id', id)
+  const { data: vinc, error: e1 } = await supabase
+    .from('familia_vinculos')
+    .select('codigo, creado')
+    .eq('padre_id', id)
   revisar(e1)
   const codigos = (vinc ?? []).map((v) => v.codigo)
   if (!codigos.length) return []
@@ -52,7 +55,11 @@ export async function vincularCodigo(codigo) {
 
 export async function desvincular(codigo) {
   const id = await uid()
-  const { error } = await supabase.from('familia_vinculos').delete().eq('padre_id', id).eq('codigo', codigo)
+  const { error } = await supabase
+    .from('familia_vinculos')
+    .delete()
+    .eq('padre_id', id)
+    .eq('codigo', codigo)
   revisar(error)
 }
 
@@ -74,15 +81,25 @@ export async function misRegistros() {
  * Guarda cómo les fue. Va con `codigo` (hijo que vino del maestro) o con
  * `hijoId` (hijo que el padre agregó solo); la base exige uno de los dos.
  */
-export async function registrarResultado({ codigo = null, hijoId = null, indId, nivel, resultado, nota = '' }) {
+export async function registrarResultado({
+  codigo = null,
+  hijoId = null,
+  indId,
+  nivel,
+  resultado,
+  nota = '',
+}) {
   const id = await uid()
-  const fila = { codigo, padre_id: id, ind_id: indId, nivel: nivel || null, resultado, nota: String(nota).slice(0, 300) }
+  const fila = {
+    codigo,
+    padre_id: id,
+    ind_id: indId,
+    nivel: nivel || null,
+    resultado,
+    nota: String(nota).slice(0, 300),
+  }
   if (hijoId) fila.hijo_id = hijoId
-  const { data, error } = await supabase
-    .from('familia_registros')
-    .insert(fila)
-    .select()
-    .single()
+  const { data, error } = await supabase.from('familia_registros').insert(fila).select().single()
   revisar(error)
   return data
 }
@@ -126,7 +143,10 @@ export async function unirHijoConCodigo(hijoId, codigo) {
 export async function sugerirUnidades(texto, departamento) {
   if (String(texto ?? '').trim().length < 3) return []
   try {
-    const { data } = await supabase.rpc('sugerir_unidades', { p_texto: texto, p_departamento: departamento || null })
+    const { data } = await supabase.rpc('sugerir_unidades', {
+      p_texto: texto,
+      p_departamento: departamento || null,
+    })
     return (data ?? []).map((x) => x.nombre)
   } catch {
     return []
@@ -178,12 +198,10 @@ export async function familiasDelCurso(cursoId) {
 /** Crea o actualiza los códigos del curso (uno por estudiante). */
 export async function guardarCodigos(filas) {
   const id = await uid()
-  const { error } = await supabase
-    .from('familia_codigos')
-    .upsert(
-      filas.map((f) => ({ ...f, docente_id: id })),
-      { onConflict: 'docente_id,curso_id,clave' },
-    )
+  const { error } = await supabase.from('familia_codigos').upsert(
+    filas.map((f) => ({ ...f, docente_id: id })),
+    { onConflict: 'docente_id,curso_id,clave' },
+  )
   revisar(error)
 }
 
@@ -192,6 +210,51 @@ export async function guardarCodigos(filas) {
 /** A cuántos colegios llegamos con las familias que agregaron a sus hijos. */
 export async function colegiosDeFamilias() {
   const { data, error } = await supabase.rpc('admin_familia_colegios')
+  revisar(error)
+  return data ?? []
+}
+
+// ── Pase familia (2026-10-31-pase-familia.sql) ──────────────────────────────
+
+/**
+ * Sube el comprobante del pase de un hijo. Usa el mismo bucket privado que los
+ * maestros (`comprobantes`, carpeta del usuario), pero su propia tabla: el
+ * pase es de un hijo y no se convierte en créditos.
+ *
+ * Devuelve la fila del pago y el hijo con su `pase_hasta` ya movido si el
+ * pase se adelantó al subirlo.
+ */
+export async function pagarPaseHijo({ hijoId, plan, monto, file }) {
+  const id = await uid()
+  if (!id) throw new Error('Sesión no válida')
+  const ext = (file.name?.split('.').pop() || 'jpg').toLowerCase()
+  const path = `${id}/familia-${Date.now()}.${ext}`
+  const { error: upErr } = await supabase.storage
+    .from('comprobantes')
+    .upload(path, file, { upsert: false, contentType: file.type || undefined })
+  revisar(upErr)
+  const { data: pago, error } = await supabase
+    .from('familia_pagos')
+    .insert({ hijo_id: hijoId, plan, monto, imagen_path: path })
+    .select('id')
+    .single()
+  revisar(error)
+  // El trigger marca `adelantado` después del INSERT: se lee de nuevo.
+  const [{ data: fila }, { data: hijo }] = await Promise.all([
+    supabase.from('familia_pagos').select('*').eq('id', pago.id).single(),
+    supabase.from('familia_hijos').select('*').eq('id', hijoId).single(),
+  ])
+  return { pago: fila, hijo }
+}
+
+/** Los pagos de pase de un hijo, el más nuevo primero. */
+export async function pagosDelHijo(hijoId) {
+  const { data, error } = await supabase
+    .from('familia_pagos')
+    .select('id, plan, monto, estado, adelantado, creado')
+    .eq('hijo_id', hijoId)
+    .order('creado', { ascending: false })
+    .limit(5)
   revisar(error)
   return data ?? []
 }
