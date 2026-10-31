@@ -1,4 +1,5 @@
-import { GRUPOS, filtrarHerramientas } from '../lib/panelCuaderno.js'
+import { useRef, useState } from 'react'
+import { GRUPOS, esNueva, filtrarHerramientas } from '../lib/panelCuaderno.js'
 
 /**
  * El tablero del «Día a día» del Cuaderno: todas las herramientas en un solo
@@ -17,7 +18,12 @@ import { GRUPOS, filtrarHerramientas } from '../lib/panelCuaderno.js'
  * de cada día (`principal`) va arriba en dos botones grandes, y el resto por
  * grupos con su título, tres por fila. Antes los filtros se salían de la
  * pantalla por el costado y nadie veía «Imprimir»; el buscador quedó en Inicio.
+ *
+ * 31-10-2026 (el dueño no encontró las fotos de tareas): lo recién salido lleva
+ * «NUEVO» hasta su `nuevoHasta`, y en el celular, donde la tarjeta sólo muestra
+ * el nombre, mantenerla apretada dice para qué sirve.
  */
+const MANTENER_MS = 500
 const TONOS = {
   primary: 'bg-primary/10 text-primary',
   success: 'bg-success/15 text-success',
@@ -26,11 +32,33 @@ const TONOS = {
   slate: 'bg-slate-100 text-slate-700',
 }
 
-function Tarjeta({ h }) {
+function Tarjeta({ h, onExplicar }) {
+  const reloj = useRef(null)
+  const explicada = useRef(false)
+  const soltar = () => clearTimeout(reloj.current)
   return (
     <button
       type="button"
-      onClick={h.onClick}
+      onClick={() => {
+        // Si se mantuvo apretada, sólo se explicó: no se abre.
+        if (explicada.current) {
+          explicada.current = false
+          return
+        }
+        h.onClick?.()
+      }}
+      onPointerDown={() => {
+        explicada.current = false
+        soltar()
+        reloj.current = setTimeout(() => {
+          explicada.current = true
+          onExplicar?.(h)
+        }, MANTENER_MS)
+      }}
+      onPointerUp={soltar}
+      onPointerLeave={soltar}
+      onPointerCancel={soltar}
+      onContextMenu={(event) => event.preventDefault()}
       disabled={h.ocupado}
       className={`relative flex h-full w-full flex-col items-center gap-1 rounded-xl border px-1 py-2.5 text-center transition-colors disabled:opacity-60 sm:flex-row sm:items-start sm:gap-3 sm:p-3 sm:text-left ${h.destacada ? 'border-primary/40 bg-primary/5 hover:bg-primary/10' : 'border-border bg-card hover:border-primary hover:bg-primary/5'}`}
     >
@@ -45,6 +73,11 @@ function Tarjeta({ h }) {
         {/* En el celular sólo el nombre: con la descripción, 15 tarjetas eran cuatro pantallas. */}
         <span className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:block">{h.que}</span>
       </span>
+      {esNueva(h) ? (
+        <span className="absolute left-1 top-1 rounded-full bg-accent px-1.5 text-[10px] font-extrabold tracking-wide text-white">
+          NUEVO
+        </span>
+      ) : null}
       {h.contador ? (
         <span
           className={`absolute right-1.5 top-1.5 rounded-full px-1.5 text-[11px] font-bold ${h.contadorAlerta ? 'bg-danger text-white' : 'bg-primary/10 text-primary'}`}
@@ -57,6 +90,7 @@ function Tarjeta({ h }) {
 }
 
 export default function PanelCuaderno({ resumen = [], herramientas = [], detalles = {} }) {
+  const [explicando, setExplicando] = useState(null)
   const principales = filtrarHerramientas(herramientas).filter((h) => h.principal)
   const grupos = GRUPOS.filter((g) => g.id !== 'todo')
     .map((g) => ({ ...g, items: filtrarHerramientas(herramientas, { grupo: g.id }).filter((h) => !h.principal) }))
@@ -108,16 +142,41 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
       ) : null}
 
       <div className="space-y-4 rounded-2xl border border-border bg-card p-3 sm:p-4">
+        <p className="text-[11px] text-slate-500 sm:hidden">
+          Mantén apretada una tarjeta para ver para qué sirve.
+        </p>
         {grupos.map((g) => (
           <div key={g.id}>
             <h3 className="mb-1.5 px-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">{g.etiqueta}</h3>
             <ul className="grid grid-cols-3 gap-1.5 sm:gap-2 lg:grid-cols-4">
               {g.items.map((h) => (
                 <li key={h.id}>
-                  <Tarjeta h={h} />
+                  <Tarjeta h={h} onExplicar={setExplicando} />
                 </li>
               ))}
             </ul>
+            {explicando && g.items.some((h) => h.id === explicando.id) ? (
+              <div role="status" className="mt-2 flex items-start gap-2 rounded-xl bg-primary/5 px-3 py-2 text-xs text-slate-700">
+                <span className="min-w-0 flex-1">
+                  <strong>{explicando.icono} {explicando.titulo}:</strong> {explicando.que}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => explicando.onClick?.()}
+                  className="shrink-0 font-semibold text-primary underline"
+                >
+                  Abrir
+                </button>
+                <button
+                  type="button"
+                  aria-label="Cerrar la explicación"
+                  onClick={() => setExplicando(null)}
+                  className="shrink-0 px-1 text-slate-500"
+                >
+                  ✕
+                </button>
+              </div>
+            ) : null}
             {detalles[g.id] ? <div className="mt-2 hidden sm:block">{detalles[g.id]}</div> : null}
           </div>
         ))}

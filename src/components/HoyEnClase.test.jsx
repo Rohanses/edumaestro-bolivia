@@ -45,6 +45,9 @@ describe('hoy en clase', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pasar lista' }))
     fireEvent.click(screen.getByRole('button', { name: 'Evaluar' }))
     expect(onPasarLista.mock.calls.map((c) => c[1])).toEqual(['asistencia', 'evaluar'])
+    // Los tres PDF van juntos en «Imprimir», para que el 📷 quepa en el celular.
+    expect(screen.queryByRole('button', { name: 'Guía de hoy (PDF)' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Imprimir/ }))
     for (const nombre of [
       'Guía de hoy (PDF)',
       'Lista para evaluar (PDF)',
@@ -52,6 +55,22 @@ describe('hoy en clase', () => {
     ])
       fireEvent.click(screen.getByRole('button', { name: nombre }))
     expect(onDescargar.mock.calls.map((c) => c[0])).toEqual(['guia', 'lista', 'pagina'])
+  })
+
+  it('el 📷 de la tarea abre las tareas del curso y dice cómo va la de hoy', () => {
+    const onTareas = vi.fn()
+    render(
+      <HoyEnClase
+        items={[item]}
+        ahora={ahora}
+        onPasarLista={() => {}}
+        onTareas={onTareas}
+        tareaDe={() => 'Tarea de hoy: «Maqueta» · 3 de 30 con foto'}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '📷 Tarea y fotos' }))
+    expect(onTareas).toHaveBeenCalledWith(item)
+    expect(screen.getByText(/Tarea de hoy: «Maqueta» · 3 de 30 con foto/)).toBeTruthy()
   })
 
   it('un día sin clases muestra el motivo y no ofrece pasar lista', () => {
