@@ -4,6 +4,7 @@
 // Las lecturas sí están escritas a mano y se eligen al azar.
 
 import { GEN_456, JUEGOS_456, cuerpo } from './generadores456.js'
+import { GEN_MAS, JUEGOS_MAS, LECTURAS_MAS } from './generadoresMas.js'
 
 // Los cuerpos de 3.° se dibujan igual que los de 4.°, en vez de un emoji.
 const SOLIDO = { '🧊': 'cubo', '📦': 'prisma', '🥫': 'cilindro' }
@@ -123,6 +124,7 @@ export function porqueMul(f, c, x) {
 // ---------- generadores: cada uno arma un ejercicio nuevo, sin IA ----------
 export const GEN = {
   ...GEN_456,
+  ...GEN_MAS,
   'mat-1-n-f0': {
     N() {
       const n = rnd(3, 10),
@@ -1188,6 +1190,26 @@ const RELATOS_3 = {
         ['¿Cómo se sintió Tomás al final?', 'Muy alegre', ['Triste', 'Asustado']],
       ],
     },
+    {
+      t: 'Lucía llevó su gatita Mishi a la escuela en el día de las mascotas. Mishi se asustó con tanto ruido y se escondió debajo de una mesa. Lucía le habló despacito, le mostró su juguete favorito y Mishi salió ronroneando. Todos aplaudieron.',
+      q: [
+        [
+          '¿De qué se trató el relato?',
+          'De cómo Lucía calmó a su gatita asustada',
+          ['De una mesa rota', 'De un concurso de canto'],
+        ],
+        [
+          '¿Dónde se escondió Mishi?',
+          'Debajo de una mesa',
+          ['En una mochila', 'Arriba de un árbol'],
+        ],
+        [
+          '¿Qué hizo Lucía para que saliera?',
+          'Le habló despacito y le mostró su juguete',
+          ['La llamó a gritos', 'Se fue a su casa'],
+        ],
+      ],
+    },
   ],
   P: [
     {
@@ -1200,6 +1222,18 @@ const RELATOS_3 = {
         ],
         ['¿Cuánto tiempo juntaron botellas y papel?', 'Un mes', ['Un día', 'Un año']],
         ['¿Qué compraron?', 'Libros para la biblioteca', ['Pelotas', 'Uniformes']],
+      ],
+    },
+    {
+      t: 'En Sucre, el curso de Mateo quería visitar el parque cretácico, pero no tenían dinero para el transporte. Decidieron vender empanadas en la hora de recreo durante dos semanas. Al final juntaron lo suficiente y vieron las huellas de dinosaurios. Mateo dijo que el viaje fue mejor porque lo lograron juntos.',
+      q: [
+        [
+          '¿Cuál es la idea central?',
+          'El curso trabajó junto para pagar su visita al parque',
+          ['Las empanadas son ricas', 'Los dinosaurios eran grandes'],
+        ],
+        ['¿Qué vendieron?', 'Empanadas', ['Helados', 'Libros']],
+        ['¿Qué vieron en el parque?', 'Huellas de dinosaurios', ['Leones', 'Un río grande']],
       ],
     },
   ],
@@ -1224,9 +1258,30 @@ const RELATOS_3 = {
         ],
       ],
     },
+    {
+      t: 'Don Felipe, un tejedor de Tarabuco, notó que los jóvenes del pueblo ya no querían aprender a tejer. En lugar de enojarse, invitó a los chicos a diseñar sus propios dibujos para el aguayo: celulares, bicicletas y fútbol junto a los antiguos símbolos. Al poco tiempo, su taller estaba lleno de aprendices.',
+      q: [
+        [
+          '¿Cuál es la idea central?',
+          'Don Felipe logró que los jóvenes quisieran tejer mezclando lo nuevo con lo antiguo',
+          ['Los jóvenes usan celulares', 'Tarabuco es un pueblo'],
+        ],
+        [
+          '¿Cuál era el problema al inicio?',
+          'Los jóvenes no querían aprender a tejer',
+          ['No había lana', 'El taller se quemó'],
+        ],
+        [
+          '¿Cómo se resolvió?',
+          'Los dejó diseñar sus propios dibujos',
+          ['Les pagó dinero', 'Cerró el taller'],
+        ],
+      ],
+    },
   ],
 }
 export const LECTURAS_POR = {
+  ...LECTURAS_MAS,
   'cyl-2-cl-f0': { banco: LECTURAS, pistas: PISTA_LECTURA },
   'cyl-3-cl-f0': {
     banco: LECTURAS_3,
@@ -1251,6 +1306,7 @@ export const LECTURAS_POR = {
 // trabajan con la actividad en casa (parada «en casa» del camino).
 export const JUEGOS = {
   ...JUEGOS_456,
+  ...JUEGOS_MAS,
   'mat-1-n-f0': 'Elige la respuesta',
   'mat-2-n-f0': 'Elige la respuesta',
   'mat-2-e-f0': 'Completa la serie',
