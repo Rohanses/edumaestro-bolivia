@@ -1388,7 +1388,8 @@ function CuadernoEditor({ userId }) {
   // Qué documentos se descargaron y con qué versión de cada PDC (02-10-2026):
   // si el PDC cambia después, el documento aparece «por actualizar».
   const [descargas, setDescargas] = useState(guardado?.descargas ?? {});
-  const [trabajosAbierto, setTrabajosAbierto] = useState(false);
+  // false, true (el primer curso) o { cursoId } (desde «Hoy en clase»).
+  const [trabajosAbierto, setTrabajosAbierto] = useState(abrirAlEntrar === "tareas");
   // Las fotos viven en la base del navegador, no en el cuaderno guardado (que
   // tiene ~5 MB): aquí sólo se lleva cuáles hay (lib/fotosCuaderno.js).
   const [permisosAbierto, setPermisosAbierto] = useState(false);
@@ -4142,10 +4143,10 @@ function CuadernoEditor({ userId }) {
   const herramientasDelPanel = [
     { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
     { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
+    { id: "trabajo", grupo: "clase", icono: "📷", tono: "accent", nuevoHasta: "2026-11-14", titulo: "Tareas y fotos", que: "Tarea con fecha, exposición o maqueta: quién entregó y la foto de cada trabajo, en la misma lista.", claves: "exposicion maqueta tarea tareas trabajo presentacion foto fotos entrega", contador: trabajosCargados, onClick: () => setTrabajosAbierto(true) },
     { id: "sin-clases", grupo: "clase", icono: "📅", tono: "slate", titulo: "Día sin clases", que: "Reunión, paro, asueto: hoy o un día que ya pasó, con su motivo. Queda «SC» y no es falta.", claves: "reunion paro feriado asueto suspension sin clases sc", contador: Object.keys(config.diasSinClases ?? {}).length, onClick: () => setSinClasesDe(aISO(new Date())) },
-    { id: "trabajo", grupo: "clase", icono: "📁", tono: "accent", titulo: "Tarea, trabajo o presentación", que: "Tarea con fecha, exposición o maqueta: con puntaje o entregó sí/no, y la foto de cada trabajo.", claves: "exposicion maqueta tarea foto fotos", contador: trabajosCargados, onClick: () => alCargarAMano("trabajo") },
-    { id: "permisos", grupo: "estudiantes", icono: "📎", tono: "slate", titulo: "Permisos y fotos", que: "La foto del permiso de cada licencia, la copia de tus fotos y borrarlas al cerrar la gestión.", claves: "permiso permisos licencia justificativo foto fotos copia", contador: Object.keys(permisosFoto).length, onClick: () => setPermisosAbierto(true) },
-    { id: "porcentajes", grupo: "notas", icono: "📈", tono: "success", titulo: "Panel de porcentajes", que: "Asistencia, tareas entregadas y quién necesita apoyo, por curso y por mes o trimestre.", claves: "porcentaje porcentajes estadistica asistencia entregas tareas apoyo panel", onClick: () => setPorcentajesAbierto(true) },
+    { id: "permisos", grupo: "estudiantes", icono: "📎", tono: "slate", titulo: "Permisos (licencias)", que: "La foto del permiso de cada licencia, la copia de todas tus fotos y borrarlas al cerrar la gestión.", claves: "permiso permisos licencia justificativo foto fotos copia", contador: Object.keys(permisosFoto).length, onClick: () => setPermisosAbierto(true) },
+    { id: "porcentajes", grupo: "notas", icono: "📈", tono: "success", nuevoHasta: "2026-11-14", titulo: "Panel de porcentajes", que: "Asistencia, tareas entregadas y quién necesita apoyo, por curso y por mes o trimestre.", claves: "porcentaje porcentajes estadistica asistencia entregas tareas apoyo panel", onClick: () => setPorcentajesAbierto(true) },
     { id: "papel", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
     { id: "proyecto", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
     { id: "notas", grupo: "notas", icono: "📊", tono: "success", destacada: conPuntaje, oculta: !conPuntaje, titulo: "Notas del trimestre", que: "Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5, con la misma cuenta del registro.", claves: "nota final promedio trimestre", onClick: () => setNotasAbierto(true) },
@@ -4155,7 +4156,7 @@ function CuadernoEditor({ userId }) {
     { id: "ruta", grupo: "estudiantes", icono: "🧭", tono: "accent", destacada: conRutaRefuerzo, oculta: !conRutaRefuerzo, titulo: "Ruta de refuerzo", que: "Quién no logró cada indicador, estaciones, aviso a la familia y verificación.", claves: "refuerzo fortalecimiento estaciones nivelacion familia", onClick: () => setRutaAbierta(true) },
     { id: "estrategia-sec", grupo: "estudiantes", icono: "🎯", tono: "accent", destacada: conEstrategiaSecundaria, oculta: !conEstrategiaSecundaria, titulo: "Estrategia Nacional", que: "Diagnóstico y cierre por capacidad (Inicial, En proceso, Logrado), sesiones e informe de diciembre.", claves: "estrategia fortalecimiento capacidades lectura escritura oral indagacion diagnostico secundaria", onClick: () => setEstrategiaSecAbierta(true) },
     { id: "nee", grupo: "estudiantes", icono: "🧩", tono: "primary", titulo: "Necesidades educativas", que: totalNee ? "Ver y editar a quienes tienen adaptaciones: su PDC las sugiere solo." : "Marca a quienes necesitan adaptaciones: el PDC las sugiere solo.", claves: "nee adaptaciones discapacidad inclusion", contador: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
-    { id: "ausencias", grupo: "clase", icono: "✈️", tono: "danger", titulo: "Ausencias y tareas", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
+    { id: "ausencias", grupo: "clase", icono: "✈️", tono: "danger", titulo: "Estudiantes que faltan", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
     { id: "importar-nee", grupo: "estudiantes", icono: "📥", tono: "slate", titulo: "Importar lista de NEE", que: "Pega o sube la lista de la dirección: se marcan todos de una vez.", claves: "nee importar direccion", onClick: () => setImportarNeeAbierto(true) },
     { id: "imprimir-auto", grupo: "imprimir", icono: "🖨️", tono: "slate", titulo: "Imprimir autoevaluación", que: "Las fichas para que cada estudiante se autoevalúe en papel.", claves: "fichas imprimir autoevaluacion", onClick: () => setAutoImprimirAbierto(true) },
     { id: "lista-nee", grupo: "imprimir", icono: "🧾", tono: "slate", oculta: !totalNee, titulo: "Lista de NEE (PDF)", que: "Los estudiantes con necesidades y su adaptación, para la dirección.", claves: "nee pdf lista", onClick: descargarListaNee },
@@ -4365,6 +4366,14 @@ function CuadernoEditor({ userId }) {
                 onSinClases={() => setSinClasesDe(aISO(ahora))}
                 onHuboClases={() => quitarSinClases(aISO(ahora))}
                 onPasarLista={abrirListaDesdeHoy}
+                onTareas={({ curso }) => setTrabajosAbierto({ cursoId: curso.id })}
+                tareaDe={({ curso }) => {
+                  const deHoy = (trabajos?.[curso.id] ?? []).filter((t) => t.fecha === aISO(ahora));
+                  if (!deHoy.length) return null;
+                  return deHoy
+                    .map((t) => `Tarea de hoy: «${t.titulo}» · ${fotosPorTrabajo[t.id] ?? 0} de ${curso.students?.length ?? 0} con foto`)
+                    .join(" · ");
+                }}
                 onDescargar={descargarDelDia}
                 ocupado={cobrando}
                 conNeeDe={(curso) =>
@@ -5653,6 +5662,7 @@ function CuadernoEditor({ userId }) {
           abierto
           onCerrar={() => setTrabajosAbierto(false)}
           cursos={selectedGroups}
+          cursoInicial={trabajosAbierto?.cursoId ?? ""}
           fechasDe={(g) => fechasPorCurso[g.id] ?? []}
           trabajos={trabajos}
           onTrabajos={setTrabajos}

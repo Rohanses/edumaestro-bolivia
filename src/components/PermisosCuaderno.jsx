@@ -167,8 +167,12 @@ export default function PermisosCuaderno({ abierto, onCerrar, userId, cursos = [
   }
 
   return (
-    <Modal open={abierto} onClose={onCerrar} title="📎 Permisos y fotos" size="lg">
+    <Modal open={abierto} onClose={onCerrar} title="📎 Permisos (licencias)" size="lg">
       <div className="space-y-3">
+        <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs text-slate-700">
+          ¿Buscas las fotos de las tareas? Están en «📷 Tarea y fotos» de cada clase en «Hoy en
+          clase», o en la tarjeta «Tareas y fotos».
+        </p>
         <div className="flex flex-wrap gap-1.5">
           {[{ id: 'todos', label: 'Todos los cursos' }, ...cursos].map((c) => (
             <button
