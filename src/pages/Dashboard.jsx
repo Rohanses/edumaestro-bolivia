@@ -246,7 +246,9 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* PROTOTIPO: lo que sigue va primero, justo debajo de los accesos. */}
+      {/* Lo que sigue va primero, justo debajo de los accesos. POR QUÉ (31-10-2026):
+          en el celular «Te toca: PDC N · Crear» quedaba tres pantallas abajo,
+          detrás del buscador, el perfil y el cuaderno. */}
       {!loading && (pdcs.length > 0 || aMedias.length > 0) && (
           <Card className="p-5 border-primary/30">
             <div className="mb-2 flex items-baseline justify-between gap-3">

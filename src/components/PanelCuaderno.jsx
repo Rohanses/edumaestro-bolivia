@@ -60,7 +60,7 @@ function Tarjeta({ h, onExplicar }) {
       onPointerCancel={soltar}
       onContextMenu={(event) => event.preventDefault()}
       disabled={h.ocupado}
-      className={`relative flex h-full w-full flex-row items-start gap-2 rounded-xl border px-2 py-2.5 text-left transition-colors disabled:opacity-60 sm:flex-row sm:items-start sm:gap-3 sm:p-3 sm:text-left ${h.destacada ? 'border-primary/40 bg-primary/5 hover:bg-primary/10' : 'border-border bg-card hover:border-primary hover:bg-primary/5'}`}
+      className={`relative flex h-full w-full flex-row items-start gap-2 rounded-xl border px-2 py-2.5 text-left transition-colors disabled:opacity-60 sm:gap-3 sm:p-3 ${h.destacada ? 'border-primary/40 bg-primary/5 hover:bg-primary/10' : 'border-border bg-card hover:border-primary hover:bg-primary/5'}`}
     >
       <span
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg sm:h-11 sm:w-11 sm:text-xl ${TONOS[h.tono] ?? TONOS.primary}`}
@@ -70,8 +70,9 @@ function Tarjeta({ h, onExplicar }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-semibold leading-tight text-slate-800 sm:text-sm">{h.titulo}</span>
-        {/* En el celular sólo el nombre: con la descripción, 15 tarjetas eran cuatro pantallas. */}
-        <span className="mt-0.5 block text-[11px] leading-snug text-slate-500 sm:text-xs">{h.corto ?? h.que}</span>
+        {/* En el celular, una línea corta (`corto`); la descripción completa en la computadora. */}
+        <span className="mt-0.5 block text-[11px] leading-snug text-slate-500 sm:hidden">{h.corto ?? h.que}</span>
+        <span className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:block">{h.que}</span>
       </span>
       {esNueva(h) ? (
         <span className="absolute right-1.5 bottom-1.5 rounded-full bg-accent px-1.5 text-[10px] font-extrabold tracking-wide text-white">
@@ -89,17 +90,45 @@ function Tarjeta({ h, onExplicar }) {
   )
 }
 
+/** Las herramientas de todos los días: siempre a la vista en el panel. */
+const DIARIAS = new Set(['trabajo', 'ausencias', 'sin-clases', 'notas', 'porcentajes', 'cuaderno'])
+
 export default function PanelCuaderno({ resumen = [], herramientas = [], detalles = {} }) {
   const [explicando, setExplicando] = useState(null)
-  // PROTOTIPO: a la vista sólo las de todos los días; el resto detrás de «Ver todas».
+  // A la vista sólo las de todos los días (y las destacadas de su curso); el
+  // resto detrás de «Ver todas». POR QUÉ (31-10-2026): 15 tarjetas con sólo el
+  // nombre obligaban a adivinar o a «mantener apretada» para saber qué hacían.
   const [todas, setTodas] = useState(false)
-  const DIARIAS = ['trabajo', 'ausencias', 'sin-clases', 'notas', 'porcentajes', 'cuaderno']
   const visibles = filtrarHerramientas(herramientas).filter((h) => !h.principal)
-  const ocultas = visibles.filter((h) => !DIARIAS.includes(h.id) && !h.destacada).length
+  const ocultas = visibles.filter((h) => !DIARIAS.has(h.id) && !h.destacada).length
   const principales = filtrarHerramientas(herramientas).filter((h) => h.principal)
   const grupos = GRUPOS.filter((g) => g.id !== 'todo')
-    .map((g) => ({ ...g, items: filtrarHerramientas(herramientas, { grupo: g.id }).filter((h) => !h.principal).filter((h) => todas || DIARIAS.includes(h.id) || h.destacada) }))
+    .map((g) => ({ ...g, items: filtrarHerramientas(herramientas, { grupo: g.id }).filter((h) => !h.principal).filter((h) => todas || DIARIAS.has(h.id) || h.destacada) }))
     .filter((g) => g.items.length)
+
+  // Mantener apretada una tarjeta sigue explicándola, ahora con la línea corta a la vista.
+  const explicacion = explicando ? (
+              <div role="status" className="mt-2 flex items-start gap-2 rounded-xl bg-primary/5 px-3 py-2 text-xs text-slate-700">
+                <span className="min-w-0 flex-1">
+                  <strong>{explicando.icono} {explicando.titulo}:</strong> {explicando.que}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => explicando.onClick?.()}
+                  className="shrink-0 font-semibold text-primary underline"
+                >
+                  Abrir
+                </button>
+                <button
+                  type="button"
+                  aria-label="Cerrar la explicación"
+                  onClick={() => setExplicando(null)}
+                  className="shrink-0 px-1 text-slate-500"
+                >
+                  ✕
+                </button>
+              </div>
+  ) : null
 
   return (
     <section className="space-y-3" aria-labelledby="panel-cuaderno">
@@ -156,6 +185,7 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
             ))}
           </ul>
         )}
+        {!todas && explicacion}
         {todas && grupos.map((g) => (
           <div key={g.id}>
             <h3 className="mb-1.5 px-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">{g.etiqueta}</h3>
@@ -166,28 +196,7 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
                 </li>
               ))}
             </ul>
-            {explicando && g.items.some((h) => h.id === explicando.id) ? (
-              <div role="status" className="mt-2 flex items-start gap-2 rounded-xl bg-primary/5 px-3 py-2 text-xs text-slate-700">
-                <span className="min-w-0 flex-1">
-                  <strong>{explicando.icono} {explicando.titulo}:</strong> {explicando.que}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => explicando.onClick?.()}
-                  className="shrink-0 font-semibold text-primary underline"
-                >
-                  Abrir
-                </button>
-                <button
-                  type="button"
-                  aria-label="Cerrar la explicación"
-                  onClick={() => setExplicando(null)}
-                  className="shrink-0 px-1 text-slate-500"
-                >
-                  ✕
-                </button>
-              </div>
-            ) : null}
+            {explicando && g.items.some((h) => h.id === explicando.id) ? explicacion : null}
             {detalles[g.id] ? <div className="mt-2 hidden sm:block">{detalles[g.id]}</div> : null}
           </div>
         ))}
