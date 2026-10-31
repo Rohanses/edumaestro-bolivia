@@ -1358,7 +1358,9 @@ function seis(gen) {
   const r = []
   for (let i = 0; r.length < 6 && i < 300; i++) {
     const e = gen(r.length)
-    const clave = [e.pregunta, e.contexto, e.visual, e.serie, e.items, e.correcta].join('|')
+    const clave = [e.pregunta, e.texto, e.contexto, e.visual, e.serie, e.items, e.correcta].join(
+      '|',
+    )
     if (vistos.has(clave)) continue
     vistos.add(clave)
     r.push(e)

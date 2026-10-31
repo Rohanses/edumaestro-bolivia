@@ -1457,7 +1457,9 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
     if (j.marca || j.fin) return
     if (String(e.correcta) === String(o)) {
       const r =
-        j.intentos === 0 && !e.abierta && !(e.tipo === 'oral' && j.vioTexto) ? 'solo' : 'ayuda'
+        j.intentos === 0 && !e.abierta && !((e.tipo === 'oral' || e.relato) && j.vioTexto)
+          ? 'solo'
+          : 'ayuda'
       setJ((x) => ({
         ...x,
         res: Object.assign([...x.res], { [x.i]: r }),
@@ -1618,7 +1620,7 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
           ) : null}
         </div>
         {e.tipo === 'lectura' ? <div className="texto">{e.texto}</div> : null}
-        {e.tipo === 'oral' ? (
+        {e.tipo === 'oral' || e.relato ? (
           <div className="relato">
             <button type="button" className="jugar" onClick={() => hablar(e.texto)}>
               🔊 Escuchar el relato
