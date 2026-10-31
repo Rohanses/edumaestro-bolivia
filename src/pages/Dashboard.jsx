@@ -246,48 +246,9 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Todo lo de la app, buscando con sus palabras (lib/accionesInicio.js). */}
-      <BuscadorInicio />
-
-      {/* Empujón para completar el perfil (se oculta solo cuando está al 100%) */}
-      <ProgresoPerfil compacto />
-
-      <AvisoGraciasFundador profile={profile} />
-
-      {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
-      {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
-
-      {/* Lo del día primero: al abrir la app, a pasar lista (ver lib/resumenHoy.js). */}
-      <HoyEnInicio userId={profile?.id ?? user?.id} />
-
-      <MiCuadernoInicio userId={profile?.id ?? user?.id} />
-
-      {!loading && pdcs.length === 0 && aMedias.length === 0 ? (
-        <Card className="p-8 text-center">
-          <h3 className="mb-1 font-semibold text-slate-900">Crea tu primer PDC en minutos</h3>
-          <p className="mb-5 text-sm text-slate-500">Así de simple:</p>
-          <div className="mx-auto mb-6 grid max-w-lg gap-3 text-left sm:grid-cols-3">
-            {[
-              { n: 1, t: 'Elige', d: 'Nivel, grado y área de tu clase.' },
-              { n: 2, t: 'Arma', d: 'Eliges los temas y la app sugiere el plan completo.' },
-              { n: 3, t: 'Descarga', d: 'Revisa la vista previa y baja tu PDC en Word.' },
-            ].map((p) => (
-              <div key={p.n} className="rounded-xl border border-border bg-card/60 p-3">
-                <span className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                  {p.n}
-                </span>
-                <p className="text-sm font-semibold text-slate-800">{p.t}</p>
-                <p className="text-xs text-slate-500">{p.d}</p>
-              </div>
-            ))}
-          </div>
-          <Link to="/nuevo-pdc">
-            <Button size="lg">Empezar ahora</Button>
-          </Link>
-        </Card>
-      ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          <Card className="p-5">
+      {/* PROTOTIPO: lo que sigue va primero, justo debajo de los accesos. */}
+      {!loading && (pdcs.length > 0 || aMedias.length > 0) && (
+          <Card className="p-5 border-primary/30">
             <div className="mb-2 flex items-baseline justify-between gap-3">
               <h2 className="text-base font-bold text-slate-900">Pendiente</h2>
               <Link to="/historial" className="py-1 text-xs font-bold text-primary hover:underline">
@@ -345,6 +306,46 @@ export default function Dashboard() {
             )}
           </Card>
 
+      )}
+
+      <AvisoGraciasFundador profile={profile} />
+
+      {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
+      {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
+
+      {/* Lo del día primero: al abrir la app, a pasar lista (ver lib/resumenHoy.js). */}
+      <HoyEnInicio userId={profile?.id ?? user?.id} />
+
+      <MiCuadernoInicio userId={profile?.id ?? user?.id} />
+
+      <BuscadorInicio />
+      <ProgresoPerfil compacto />
+
+      {!loading && pdcs.length === 0 && aMedias.length === 0 ? (
+        <Card className="p-8 text-center">
+          <h3 className="mb-1 font-semibold text-slate-900">Crea tu primer PDC en minutos</h3>
+          <p className="mb-5 text-sm text-slate-500">Así de simple:</p>
+          <div className="mx-auto mb-6 grid max-w-lg gap-3 text-left sm:grid-cols-3">
+            {[
+              { n: 1, t: 'Elige', d: 'Nivel, grado y área de tu clase.' },
+              { n: 2, t: 'Arma', d: 'Eliges los temas y la app sugiere el plan completo.' },
+              { n: 3, t: 'Descarga', d: 'Revisa la vista previa y baja tu PDC en Word.' },
+            ].map((p) => (
+              <div key={p.n} className="rounded-xl border border-border bg-card/60 p-3">
+                <span className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                  {p.n}
+                </span>
+                <p className="text-sm font-semibold text-slate-800">{p.t}</p>
+                <p className="text-xs text-slate-500">{p.d}</p>
+              </div>
+            ))}
+          </div>
+          <Link to="/nuevo-pdc">
+            <Button size="lg">Empezar ahora</Button>
+          </Link>
+        </Card>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2">
           <Card className="p-5">
             <div className="mb-2 flex items-baseline justify-between gap-3">
               <h2 className="text-base font-bold text-slate-900">Movimientos</h2>
