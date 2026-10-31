@@ -1860,3 +1860,496 @@
     transition: none;
   }
 }
+
+/* ── Mejoras 31-10-2026 (prototipo): compañero, colores, camino corto, pase ── */
+.juegos-familia .escena {
+  background:
+    radial-gradient(circle at 92% 0%, var(--sun-soft) 0 70px, transparent 71px),
+    radial-gradient(circle at 0% 100%, var(--fam-soft) 0 56px, transparent 57px), var(--card);
+}
+.juegos-familia .tipo-juego {
+  text-transform: none;
+  letter-spacing: 0;
+  align-items: center;
+}
+.juegos-familia .chip-juego {
+  background: var(--fam-soft);
+  color: var(--fam-deep);
+  border-radius: 99px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 800;
+}
+:root[data-tema='oscuro'] .juegos-familia .chip-juego {
+  color: var(--fam);
+}
+.juegos-familia .bolsa-juego {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-family: var(--display);
+}
+.juegos-familia .bolsa-juego span {
+  background: var(--sun-soft);
+  border: 2px solid var(--sun);
+  border-radius: 99px;
+  padding: 2px 10px;
+}
+.juegos-familia .bolsa-juego .sonido {
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  padding: 2px;
+}
+.juegos-familia .opciones:not(.largas) .op:not(.ok):not(.mal):nth-child(1) {
+  border-color: #9fd3b6;
+  background: #eaf7ef;
+}
+.juegos-familia .opciones:not(.largas) .op:not(.ok):not(.mal):nth-child(2) {
+  border-color: #f4cf7c;
+  background: #fff5dc;
+}
+.juegos-familia .opciones:not(.largas) .op:not(.ok):not(.mal):nth-child(3) {
+  border-color: #a9c8ec;
+  background: #ecf3fc;
+}
+.juegos-familia .opciones:not(.largas) .op:not(.ok):not(.mal):nth-child(4) {
+  border-color: #f0b38d;
+  background: #fdeee4;
+}
+:root[data-tema='oscuro'] .juegos-familia .opciones:not(.largas) .op {
+  background: var(--card);
+}
+.juegos-familia .opciones .op {
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--line) 80%, transparent);
+}
+.juegos-familia .opciones .op.ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.juegos-familia .opciones .op.mal {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.juegos-familia .compa {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.juegos-familia .llama {
+  width: 68px;
+  height: 68px;
+}
+.juegos-familia .globo {
+  position: relative;
+  background: var(--fam-soft);
+  border-radius: 16px 16px 16px 4px;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.juegos-familia .compa.bien .globo {
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 18px;
+  font-family: var(--display);
+}
+.juegos-familia .compa.mal .globo {
+  background: var(--sun-soft);
+}
+.juegos-familia .mas-moneda {
+  float: right;
+  font-size: 15px;
+  color: #9a6b00;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .globo {
+    animation: jf-globo 0.3s ease-out;
+  }
+  .juegos-familia .compa.bien .llama {
+    animation: jf-brinco 0.5s ease-out;
+  }
+  .juegos-familia .compa.mal .llama {
+    animation: jf-no 0.4s ease-in-out;
+  }
+  .juegos-familia .op.ok {
+    animation: jf-pop 0.35s ease-out;
+  }
+  .juegos-familia .op.mal {
+    animation: jf-no 0.35s ease-in-out;
+  }
+  .juegos-familia .mas-moneda {
+    animation: jf-sube 0.8s ease-out;
+  }
+  @keyframes jf-globo {
+    from {
+      transform: scale(0.85);
+      opacity: 0;
+    }
+  }
+  @keyframes jf-brinco {
+    40% {
+      transform: translateY(-12px) rotate(-6deg);
+    }
+  }
+  @keyframes jf-no {
+    25% {
+      transform: translateX(-5px);
+    }
+    75% {
+      transform: translateX(5px);
+    }
+  }
+  @keyframes jf-pop {
+    50% {
+      transform: scale(1.08);
+    }
+  }
+  @keyframes jf-sube {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+  }
+}
+
+/* Camino corto: cada parada muestra lo justo; lo demás en «⋯ Más». */
+.juegos-familia .camino {
+  gap: 10px;
+}
+.juegos-familia .parada:not(.aqui) .p-tarjeta {
+  padding: 10px 12px;
+  gap: 6px;
+}
+.juegos-familia .parada:not(.aqui) .p-tarjeta h3 {
+  font-size: 16px;
+}
+.juegos-familia .parada:not(.aqui) .jugar {
+  padding-block: 8px;
+  font-size: 16px;
+}
+.juegos-familia .parada:not(.aqui) .nodo {
+  width: 48px;
+  height: 48px;
+  font-size: 22px;
+}
+.juegos-familia details.mas > summary {
+  list-style: none;
+  cursor: pointer;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.juegos-familia details.mas > summary::-webkit-details-marker {
+  display: none;
+}
+.juegos-familia details.mas[open] {
+  display: grid;
+  gap: 8px;
+}
+
+/* ── Dibujos de los juegos (31-10-2026): tapete, billetes, tablas, palitos ── */
+.juegos-familia .visual {
+  background:
+    repeating-linear-gradient(
+        90deg,
+        #c8402f 0 10px,
+        #f2b53a 10px 20px,
+        var(--fam) 20px 30px,
+        #5b9bd5 30px 40px
+      )
+      top / 100% 5px no-repeat,
+    color-mix(in srgb, var(--sun-soft) 55%, var(--card));
+  border-radius: 16px;
+  padding: 16px 10px 12px;
+}
+.juegos-familia .visual > span {
+  filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.18));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .visual > span,
+  .juegos-familia .platos .bandeja,
+  .juegos-familia svg.figura,
+  .juegos-familia .serie span {
+    animation: jf-entra 0.35s ease-out both;
+  }
+  .juegos-familia .visual > span:nth-child(2n) {
+    animation-delay: 0.05s;
+  }
+  .juegos-familia .visual > span:nth-child(3n) {
+    animation-delay: 0.1s;
+  }
+  .juegos-familia .serie span:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .juegos-familia .serie span:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .juegos-familia .serie span:nth-child(4) {
+    animation-delay: 0.18s;
+  }
+  .juegos-familia .serie span:nth-child(5) {
+    animation-delay: 0.24s;
+  }
+  .juegos-familia .serie span:nth-child(6) {
+    animation-delay: 0.3s;
+  }
+  .juegos-familia .serie span.hueco {
+    animation:
+      jf-entra 0.35s 0.3s ease-out both,
+      jf-hueco 1.4s 0.7s ease-in-out infinite;
+  }
+  @keyframes jf-entra {
+    from {
+      transform: translateY(8px) scale(0.9);
+      opacity: 0;
+    }
+  }
+  @keyframes jf-hueco {
+    50% {
+      transform: scale(1.08);
+    }
+  }
+}
+.juegos-familia .serie span:nth-child(3n + 2):not(.hueco) {
+  background: var(--sun-soft);
+}
+.juegos-familia .serie span:nth-child(3n):not(.hueco) {
+  background: color-mix(in srgb, #5b9bd5 18%, var(--card));
+}
+.juegos-familia svg.figura {
+  filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--line) 90%, transparent));
+}
+.juegos-familia svg.figura.ancha {
+  width: 230px;
+}
+.juegos-familia svg.recta {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.juegos-familia .platos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.juegos-familia .bandeja {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  max-width: 160px;
+  padding: 8px 10px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+.juegos-familia .billete {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  color: #1d5a3c;
+  background: #bfe3c9;
+  border: 1.5px solid #4f9a6c;
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+.juegos-familia .moneda {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe08a, #e2a72e);
+  color: #6b4a00;
+}
+.juegos-familia .tabla-datos {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0 auto;
+  min-width: 220px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--fam);
+  font-size: 17px;
+}
+.juegos-familia .tabla-datos caption {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  padding-bottom: 6px;
+}
+.juegos-familia .tabla-datos th,
+.juegos-familia .tabla-datos td {
+  padding: 6px 14px;
+  text-align: left;
+}
+.juegos-familia .tabla-datos td {
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.juegos-familia .tabla-datos tr:nth-child(odd) {
+  background: var(--fam-soft);
+}
+.juegos-familia .crecen {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.juegos-familia .palitos {
+  display: flex;
+  height: 30px;
+  border: 4px solid #c58a3a;
+  border-left: 0;
+}
+.juegos-familia .palitos i {
+  width: 30px;
+  border-left: 4px solid #c58a3a;
+}
+
+/* Formas de jugar: Elige · Globos · ¿Verdad o mentira? */
+.juegos-familia .modos {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.juegos-familia .modos button {
+  flex: none;
+  border: 2px solid var(--line);
+  background: var(--card);
+  border-radius: 99px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.juegos-familia .modos button[aria-pressed='true'] {
+  border-color: var(--fam);
+  background: var(--fam);
+  color: #fff;
+}
+.juegos-familia .opciones.globos {
+  gap: 14px 18px;
+  padding: 6px 4px 18px;
+}
+.juegos-familia .opciones.globos .op {
+  border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%;
+  width: min(112px, 100%);
+  justify-self: center;
+  aspect-ratio: 0.86;
+  min-height: 0;
+  border-width: 0;
+  color: #2b1d00;
+  position: relative;
+  box-shadow:
+    inset -8px -10px 0 rgb(0 0 0 / 0.08),
+    inset 8px 8px 0 rgb(255 255 255 / 0.35);
+}
+.juegos-familia .opciones.globos .op::after {
+  content: '';
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  width: 2px;
+  height: 16px;
+  background: var(--muted);
+}
+.juegos-familia .opciones.globos .op:not(.ok):not(.mal):nth-child(1) {
+  background: #ff8a7a;
+}
+.juegos-familia .opciones.globos .op:not(.ok):not(.mal):nth-child(2) {
+  background: #ffd166;
+}
+.juegos-familia .opciones.globos .op:not(.ok):not(.mal):nth-child(3) {
+  background: #7cc4f2;
+}
+.juegos-familia .opciones.globos .op:not(.ok):not(.mal):nth-child(4) {
+  background: #9be29b;
+}
+.juegos-familia .opciones.globos .op.mal {
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .opciones.globos .op {
+    animation: jf-flota 2.6s ease-in-out infinite;
+  }
+  .juegos-familia .opciones.globos .op:nth-child(2) {
+    animation-delay: -0.7s;
+  }
+  .juegos-familia .opciones.globos .op:nth-child(3) {
+    animation-delay: -1.3s;
+  }
+  .juegos-familia .opciones.globos .op:nth-child(4) {
+    animation-delay: -1.9s;
+  }
+  .juegos-familia .opciones.globos .op.ok {
+    animation: jf-revienta 0.45s ease-out forwards;
+  }
+  @keyframes jf-flota {
+    50% {
+      transform: translateY(-8px) rotate(2deg);
+    }
+  }
+  @keyframes jf-revienta {
+    50% {
+      transform: scale(1.25);
+    }
+    100% {
+      transform: scale(1.1);
+    }
+  }
+}
+.juegos-familia .vf {
+  display: grid;
+  gap: 12px;
+}
+.juegos-familia .vf-cand {
+  text-align: center;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+}
+.juegos-familia .vf-cand b {
+  display: inline-block;
+  min-width: 70px;
+  background: var(--sun-soft);
+  border: 3px dashed var(--sun);
+  border-radius: 14px;
+  padding: 2px 12px;
+  margin: 0 4px;
+}
+.juegos-familia .vf-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.juegos-familia .vf-botones .op {
+  font-size: 20px;
+}
+.juegos-familia .vf-si {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+.juegos-familia .vf-no {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+}
+.juegos-familia .vf-bien {
+  text-align: center;
+  font-weight: 800;
+  color: var(--ok);
+}

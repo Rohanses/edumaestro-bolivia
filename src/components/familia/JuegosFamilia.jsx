@@ -600,9 +600,7 @@ function Camino({
       <div className="camino-cab">
         <Barra n={hechos} t={lista.length} />
         <p>
-          Los {lista.length} aprendizajes fundamentales de {hijo.grado}.° (Anexo 1 de la Estrategia
-          Nacional). El camino sube desde abajo; pueden elegir cualquiera, el «Siguiente» es solo
-          una recomendación.
+          Los {lista.length} aprendizajes de {hijo.grado}.° (Anexo 1). Pueden elegir cualquiera.
         </p>
       </div>
       <div className="cumbre">
@@ -642,25 +640,6 @@ function Camino({
                   {repaso ? (
                     <div className="aviso">🔁 Ya pasó una semana: toca un repaso cortito.</div>
                   ) : null}
-                  {ultimo ? (
-                    <div className="tipo">
-                      Última vez ({fechaCorta(ultimo.fecha)}):{' '}
-                      {ultimo.casa
-                        ? `en casa, «${{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[ultimo.resultado] ?? ''}»`
-                        : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
-                    </div>
-                  ) : null}
-                  {!sup ? (
-                    <div className="tipo">
-                      {a.modo === 'juego' ? (
-                        <>
-                          Juego: <strong>{nombreJuego(a.id, nivel)}</strong>
-                          {casa ? ' · ' : ''}
-                        </>
-                      ) : null}
-                      {casa ? `En casa: «${casa.titulo}»` : ''}
-                    </div>
-                  ) : null}
                   {a.modo === 'juego' ? (
                     <button
                       type="button"
@@ -678,31 +657,83 @@ function Camino({
                       {repaso ? '🔁 Repasar en casa' : '🏠 Hacer en casa'}
                     </button>
                   )}
-                  {retoAlAzar(a.id) ? (
-                    <button type="button" className="sec mini-btn" onClick={() => onMiniReto(a)}>
-                      ⚡ Mini reto de 2 minutos
-                    </button>
+                  {aqui || repaso ? (
+                    <>
+                      {!sup ? (
+                        <div className="tipo">
+                          {a.modo === 'juego' ? (
+                            <>
+                              Juego: <strong>{nombreJuego(a.id, nivel)}</strong>
+                              {casa ? ' · ' : ''}
+                            </>
+                          ) : null}
+                          {casa ? `En casa: «${casa.titulo}»` : ''}
+                        </div>
+                      ) : null}
+                      {ultimo ? (
+                        <div className="tipo">
+                          Última vez ({fechaCorta(ultimo.fecha)}):{' '}
+                          {ultimo.casa
+                            ? `en casa, «${{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[ultimo.resultado] ?? ''}»`
+                            : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
+                        </div>
+                      ) : null}
+                    </>
                   ) : null}
-                  {a.modo === 'casa' && !sup ? (
-                    <div className="tipo">
-                      Se trabaja hablando o escribiendo a mano. Al final de la actividad cuéntenos
-                      cómo le fue: eso lo hace subir.
-                    </div>
-                  ) : null}
-                  <details className="cambiar">
-                    <summary>¿Su maestro lo marcó distinto? Cambiar el nivel</summary>
-                    <div className="niveles">
-                      {ORDEN.slice(0, 3).map((k) => (
-                        <button
-                          key={k}
-                          type="button"
-                          aria-pressed={k === pr.nivel}
-                          onClick={() => onNivel(a, k)}
-                        >
-                          {ESCALON[k]}
-                        </button>
-                      ))}
-                    </div>
+                  <details className="mas">
+                    <summary>⋯ Más</summary>
+                    {!aqui && !repaso ? (
+                      <>
+                        {' '}
+                        {!sup ? (
+                          <div className="tipo">
+                            {a.modo === 'juego' ? (
+                              <>
+                                Juego: <strong>{nombreJuego(a.id, nivel)}</strong>
+                                {casa ? ' · ' : ''}
+                              </>
+                            ) : null}
+                            {casa ? `En casa: «${casa.titulo}»` : ''}
+                          </div>
+                        ) : null}
+                        {ultimo ? (
+                          <div className="tipo">
+                            Última vez ({fechaCorta(ultimo.fecha)}):{' '}
+                            {ultimo.casa
+                              ? `en casa, «${{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[ultimo.resultado] ?? ''}»`
+                              : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
+                          </div>
+                        ) : null}
+                      </>
+                    ) : null}
+                    {retoAlAzar(a.id) ? (
+                      <button type="button" className="sec mini-btn" onClick={() => onMiniReto(a)}>
+                        ⚡ Mini reto de 2 minutos
+                      </button>
+                    ) : null}
+                    {a.modo === 'casa' && !sup ? (
+                      <div className="tipo">
+                        {/-(eo|pt|fl)-/.test(a.id)
+                          ? 'Se trabaja hablando, leyendo en voz alta o escribiendo a mano.'
+                          : 'Por ahora se trabaja con la actividad en casa.'}{' '}
+                        Al final cuéntenos cómo le fue: eso lo hace subir.
+                      </div>
+                    ) : null}
+                    <details className="cambiar">
+                      <summary>¿Su maestro lo marcó distinto?</summary>
+                      <div className="niveles">
+                        {ORDEN.slice(0, 3).map((k) => (
+                          <button
+                            key={k}
+                            type="button"
+                            aria-pressed={k === pr.nivel}
+                            onClick={() => onNivel(a, k)}
+                          >
+                            {ESCALON[k]}
+                          </button>
+                        ))}
+                      </div>
+                    </details>
                   </details>
                 </div>
               </li>
@@ -1197,6 +1228,7 @@ const CON_QUE = {
   tabla: 'la tabla',
 }
 const MARCA = { solo: 'ok', ayuda: 'ayu', no: 'mal' }
+const MODOS = { elige: '🎯 Elige', globos: '🎈 Globos', vf: '✅ ¿Verdad o mentira?' }
 const esFraccion = (o) => typeof o === 'string' && /^\d+\/\d+$/.test(o)
 
 function hablar(texto) {
@@ -1224,7 +1256,15 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
   const repaso = pr.nivel === 'OK'
   const nivel = repaso ? 'L' : pr.nivel
   const [j, setJ] = useState(() => {
-    const ronda = armarRonda(a.id, nivel, reto)
+    // Para «¿Verdad o mentira?»: la respuesta que se muestra, mitad de las
+    // veces la correcta y mitad una equivocada. Se elige al armar la ronda.
+    const ronda = armarRonda(a.id, nivel, reto).map((x) => ({
+      ...x,
+      vfCand:
+        Math.random() < 0.5 || x.ops.length < 2
+          ? x.correcta
+          : pick(x.ops.filter((o) => String(o) !== String(x.correcta))),
+    }))
     return {
       ronda,
       i: 0,
@@ -1242,6 +1282,40 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
   })
   const e = j.ronda[j.i]
   const terminado = useRef(false)
+  const [sonido, setSonido] = useState(() => {
+    try {
+      return localStorage.getItem('familia-sonido') !== 'no'
+    } catch {
+      return true
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem('familia-sonido', sonido ? 'si' : 'no')
+    } catch {
+      /* sin almacenamiento */
+    }
+  }, [sonido])
+  useEffect(() => {
+    if (j.marca && sonido) tocarSonido(j.marca.ok)
+  }, [j.marca, sonido])
+  // Formas de jugar (dueño, 31-10-2026: «más formas de distraerse aprendiendo»).
+  // Las tres usan el mismo ejercicio y cuentan igual para la escalera.
+  const [modoElegido, setModoElegido] = useState(() => {
+    try {
+      return localStorage.getItem('familia-modo') || 'elige'
+    } catch {
+      return 'elige'
+    }
+  })
+  const elegirModo = (m) => {
+    setModoElegido(m)
+    try {
+      localStorage.setItem('familia-modo', m)
+    } catch {
+      /* sin almacenamiento */
+    }
+  }
   // Mini reto sorpresa: más o menos 1 de cada 3 rondas, a mitad de la ronda.
   const [sorpresa] = useState(() => (!reto && tocaMiniReto() ? retoAlAzar(a.id) : null))
   const [sorpresaLista, setSorpresaLista] = useState(false)
@@ -1299,6 +1373,12 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
   const conMesa = e.ayudaTipo && e.abierta
   const ocultas = conMesa && !listo(e)
   const largas = e.tipo === 'lectura' || e.tipo === 'oral' || e.largas
+  const modos = reto || j.carrera ? [] : largas ? ['elige', 'vf'] : ['elige', 'globos', 'vf']
+  const modo = modos.includes(modoElegido) ? modoElegido : 'elige'
+  // ¿Verdad o mentira?: se muestra UNA respuesta y el niño dice si es cierta.
+  // Si descubre que es falsa, después elige la verdadera entre las demás.
+  const vfActivo = modo === 'vf' && !e.vfHecho && !conMesa && !j.pista && !j.marca
+  const candidato = e.vfCand ?? e.correcta
   const tipoTxt = reto
     ? 'Reto: carrera de 60 segundos'
     : `${repaso ? 'Repaso · ' : ''}${nombreJuego(a.id, nivel)}`
@@ -1369,6 +1449,24 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
     }))
   }
 
+  const decirVF = (dice) => {
+    if (j.marca || j.fin) return
+    const esCierta = String(candidato) === String(e.correcta)
+    if (dice) return responder(candidato)
+    if (!esCierta) {
+      cambiar({ vfHecho: true, descartadas: [...(e.descartadas ?? []), String(candidato)] })
+      return
+    }
+    // Dijo «mentira» a la respuesta correcta: se cuenta como no logrado.
+    setJ((y) => ({
+      ...y,
+      intentos: y.intentos + 1,
+      fallos: [...y.fallos, e],
+      res: Object.assign([...y.res], { [y.i]: 'no' }),
+      marca: { ok: false, elegida: '', texto: `Sí era ${e.correcta}. ${e.pista || ''}` },
+    }))
+  }
+
   const total = j.carrera ? null : j.ronda.length
   const verSorpresa =
     sorpresa && !sorpresaLista && total && j.i === Math.floor(total / 2) && !j.marca
@@ -1405,15 +1503,44 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
             <span className="font-bold">{j.res.filter((r) => r === 'solo').length} bien</span>
           )}
         </div>
-        <div className={`reloj ${j.carrera && j.restante <= 10 ? 'poco' : ''}`}>
-          {j.carrera ? `${Math.max(0, j.restante)} s` : ''}
-        </div>
+        {j.carrera ? (
+          <div className={`reloj ${j.restante <= 10 ? 'poco' : ''}`}>
+            {Math.max(0, j.restante)} s
+          </div>
+        ) : (
+          <div className="bolsa-juego">
+            <button
+              type="button"
+              className="sonido"
+              onClick={() => setSonido((v) => !v)}
+              aria-label="Sonido"
+            >
+              {sonido ? '🔊' : '🔇'}
+            </button>
+            <span>🪙 {(pr.monedas ?? 0) + j.res.filter((r) => r === 'solo').length}</span>
+          </div>
+        )}
       </div>
       <Franja a={a} />
       {total ? <MetaEnVivo res={j.res} total={total} nivel={nivel} repaso={repaso} /> : null}
+      {modos.length > 1 ? (
+        <div className="modos" role="group" aria-label="Cómo jugar">
+          {modos.map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={modo === m}
+              disabled={Boolean(j.marca)}
+              onClick={() => elegirModo(m)}
+            >
+              {MODOS[m]}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="escena">
         <div className="tipo-juego">
-          <span>{tipoTxt}</span>
+          <span className="chip-juego">🎮 {tipoTxt}</span>
           {e.hablar ? (
             <button type="button" className="oir" onClick={() => hablar(e.hablar)}>
               🔊 Escuchar
@@ -1473,7 +1600,38 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
             <Herramienta e={e} cambiar={cambiar} />
           </div>
         ) : null}
-        <div className={`opciones ${largas ? 'largas' : ''}`} hidden={ocultas}>
+        {vfActivo ? (
+          <div className="vf">
+            <div className="vf-cand">
+              ¿Es{' '}
+              <b>
+                {esFraccion(candidato) ? (
+                  <span
+                    dangerouslySetInnerHTML={{ __html: frac(...String(candidato).split('/')) }}
+                  />
+                ) : (
+                  String(candidato)
+                )}
+              </b>
+              ?
+            </div>
+            <div className="vf-botones">
+              <button type="button" className="op vf-si" onClick={() => decirVF(true)}>
+                ✅ Verdad
+              </button>
+              <button type="button" className="op vf-no" onClick={() => decirVF(false)}>
+                ❌ Mentira
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {modo === 'vf' && e.vfHecho && !j.marca && !j.pista ? (
+          <div className="vf-bien">¡Bien visto, era mentira! Entonces, ¿cuál es?</div>
+        ) : null}
+        <div
+          className={`opciones ${largas ? 'largas' : ''} ${modo === 'globos' && !conMesa ? 'globos' : ''}`}
+          hidden={ocultas || vfActivo}
+        >
           {e.ops.map((o) => {
             const s = String(o)
             const marcada =
@@ -1514,15 +1672,140 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
             </button>
           </>
         ) : null}
-        {j.marca?.ok ? <div className="bien">{j.marca.texto}</div> : null}
-        {j.marca && !j.marca.ok ? (
-          <div className="pista">
-            💡 <span>{j.marca.texto}</span>
-          </div>
-        ) : null}
+        <Compa
+          estado={j.marca ? (j.marca.ok ? 'bien' : 'mal') : j.pista ? 'piensa' : 'espera'}
+          texto={
+            j.marca
+              ? j.marca.texto
+              : j.pista
+                ? 'Tranquilo, mira la pista y vuelve a intentar.'
+                : vfActivo
+                  ? '¿Es verdad o mentira? Piénsalo antes de tocar.'
+                  : modo === 'vf' && e.vfHecho
+                    ? '¡Bien visto! Ahora elige la correcta.'
+                    : modo === 'globos' && !conMesa
+                      ? '¡Revienta el globo que tiene la respuesta! 🎈'
+                      : j.i === 0
+                        ? `¡Hola, ${hijo.apodo}! Elige la respuesta. Si no te sale, te ayudo.`
+                        : pick(['Tú puedes 💪', 'Piensa con calma.', '¡Vamos por la siguiente!'])
+          }
+          clave={`${j.i}-${j.marca ? 'm' : j.pista ? 'p' : 'e'}`}
+        />
       </div>
     </section>
   )
+}
+
+// ── Kusi, la llamita que acompaña el juego ────────────────────────────────────
+// Un compañero que habla en vez de carteles: anima, celebra y explica el error
+// con las mismas palabras de siempre. Dibujo propio (SVG), sin imágenes externas.
+function Llama({ estado }) {
+  const boca =
+    estado === 'bien'
+      ? 'M44 58 Q50 65 56 58'
+      : estado === 'mal'
+        ? 'M44 61 Q50 57 56 61'
+        : 'M45 59 Q50 62 55 59'
+  return (
+    <svg viewBox="0 0 100 100" className={`llama ${estado}`} aria-hidden="true">
+      <ellipse
+        cx="34"
+        cy="20"
+        rx="6"
+        ry="13"
+        fill="#f5e6cf"
+        stroke="#8a6a46"
+        strokeWidth="2"
+        transform="rotate(-24 33 24)"
+      />
+      <ellipse
+        cx="66"
+        cy="20"
+        rx="6"
+        ry="13"
+        fill="#f5e6cf"
+        stroke="#8a6a46"
+        strokeWidth="2"
+        transform="rotate(24 67 24)"
+      />
+      <path
+        d="M26 46 Q26 22 50 22 Q74 22 74 46 L74 70 Q74 90 50 90 Q26 90 26 70 Z"
+        fill="#fbf1e2"
+        stroke="#8a6a46"
+        strokeWidth="2"
+      />
+      <path
+        d="M32 30 Q40 18 50 26 Q60 18 68 30 Q60 26 50 32 Q40 26 32 30 Z"
+        fill="#fff"
+        stroke="#8a6a46"
+        strokeWidth="1.5"
+      />
+      <circle cx="41" cy="45" r={estado === 'bien' ? 0 : 3.6} fill="#3a2a1a" />
+      <circle cx="59" cy="45" r={estado === 'bien' ? 0 : 3.6} fill="#3a2a1a" />
+      {estado === 'bien' ? (
+        <>
+          <path
+            d="M37 46 Q41 41 45 46"
+            stroke="#3a2a1a"
+            strokeWidth="2.6"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d="M55 46 Q59 41 63 46"
+            stroke="#3a2a1a"
+            strokeWidth="2.6"
+            fill="none"
+            strokeLinecap="round"
+          />
+        </>
+      ) : null}
+      <circle cx="35" cy="54" r="4" fill="#f4a3a3" opacity=".7" />
+      <circle cx="65" cy="54" r="4" fill="#f4a3a3" opacity=".7" />
+      <ellipse cx="50" cy="55" rx="9" ry="6" fill="#efd9bb" />
+      <path d={boca} stroke="#3a2a1a" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <path d="M30 78 L70 78 L70 86 L30 86 Z" fill="#c8402f" />
+      <path
+        d="M30 80 L36 84 L42 80 L48 84 L54 80 L60 84 L66 80 L70 82"
+        stroke="#f2b53a"
+        strokeWidth="2"
+        fill="none"
+      />
+    </svg>
+  )
+}
+function Compa({ estado, texto, clave }) {
+  return (
+    <div className={`compa ${estado}`}>
+      <Llama estado={estado} />
+      <div key={clave} className="globo" role="status">
+        {estado === 'bien' ? <span className="mas-moneda">+🪙</span> : null}
+        {texto}
+      </div>
+    </div>
+  )
+}
+let audioCtx = null
+function tocarSonido(ok) {
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)()
+    const notas = ok ? [660, 880] : [330, 262]
+    notas.forEach((f, k) => {
+      const o = audioCtx.createOscillator()
+      const g = audioCtx.createGain()
+      o.type = 'sine'
+      o.frequency.value = f
+      const t = audioCtx.currentTime + k * 0.12
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(0.18, t + 0.02)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22)
+      o.connect(g).connect(audioCtx.destination)
+      o.start(t)
+      o.stop(t + 0.25)
+    })
+  } catch {
+    /* sin audio */
+  }
 }
 
 // ── Herramientas: caramelos, maple, saltos y tabla ─────────────────────────────
