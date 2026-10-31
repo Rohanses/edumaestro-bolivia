@@ -295,7 +295,6 @@ export default function Perfil() {
           </Card>
         </div>
       </div>
-
     </div>
   )
 }
