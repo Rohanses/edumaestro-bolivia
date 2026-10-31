@@ -186,7 +186,6 @@ export default function Layout() {
   // es lo único que sabe de verdad cuánto tiene.
   const { profile, identidad } = useAuth()
   const { pathname } = useLocation()
-  const enEditor = pathname.startsWith('/nuevo-pdc')
   // El formato de hoja de todos los PDC (formatoPreferido.js), de la cuenta.
   useEffect(() => ponerOrientacionPreferida(profile?.formato_pdc), [profile?.formato_pdc])
   const [masAbierto, setMasAbierto] = useState(false)
