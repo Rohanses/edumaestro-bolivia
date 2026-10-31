@@ -17,7 +17,7 @@ import { openDB } from 'idb'
  * historial de PDC se vuelve a bajar del servidor; estas fotos NO están en
  * ningún otro lado. Borrarlas al salir sería perder el trabajo de un mes. La
  * base va con el id del maestro en el nombre, y se borra a mano desde
- * «Permisos y fotos» (borrarTodasLasFotos).
+ * «Permisos (licencias)» (borrarTodasLasFotos).
  *
  * foto = { id, grupo, tipo: 'permiso' | 'trabajo', cursoId, clave, fecha,
  *          trabajoId?, blob, bytes, creada, subida?, rechazada? }
