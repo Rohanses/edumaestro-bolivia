@@ -2374,3 +2374,195 @@
   letter-spacing: 2px;
   text-align: left;
 }
+
+/* ── Pase familia (por hijo, Bs 5 la semana / Bs 10 el mes) ───────────────── */
+.juegos-familia .tarjeta-pase {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  border: 2px solid var(--sun);
+  background: var(--sun-soft);
+  border-radius: 18px;
+  padding: 12px 14px;
+  color: var(--ink);
+}
+.juegos-familia .tarjeta-pase.pase {
+  border-color: var(--fam);
+  background: var(--fam-soft);
+}
+.juegos-familia .tarjeta-pase.cerrado {
+  border-style: dashed;
+}
+.juegos-familia .tarjeta-pase strong {
+  font-family: var(--display);
+  font-size: 16px;
+}
+.juegos-familia .tarjeta-pase span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.juegos-familia .tarjeta-pase .pase-barra {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.juegos-familia .tarjeta-pase .pase-barra b {
+  display: block;
+  height: 100%;
+  background: var(--sun);
+}
+.juegos-familia .jugar.candado {
+  background: var(--card);
+  color: var(--fam-deep);
+  border: 2px dashed var(--sun);
+  box-shadow: none;
+}
+.juegos-familia .pase {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+.juegos-familia .pase-cab {
+  background: var(--fam);
+  color: #fff;
+  border-radius: 22px;
+  padding: 16px 18px;
+  text-align: center;
+}
+.juegos-familia .pase-para {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+}
+.juegos-familia .pase-estado {
+  font-size: 14px;
+  opacity: 0.92;
+}
+.juegos-familia .pase-planes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.juegos-familia .pase-plan {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 16px 8px 12px;
+  border-radius: 18px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.juegos-familia .pase-plan.activo {
+  border-color: var(--fam);
+  background: var(--fam-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fam) 25%, transparent);
+}
+.juegos-familia .pase-plan em {
+  position: absolute;
+  top: -10px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--sun);
+  color: #3b2a00;
+  border-radius: 99px;
+  padding: 2px 8px;
+}
+.juegos-familia .pp-nom {
+  font-weight: 700;
+}
+.juegos-familia .pp-bs {
+  font-family: var(--display);
+  font-size: 18px;
+}
+.juegos-familia .pp-bs b {
+  font-size: 38px;
+  line-height: 1;
+}
+.juegos-familia .pp-dia {
+  font-size: 12px;
+  color: var(--muted);
+}
+.juegos-familia .pase-lista,
+.juegos-familia .pase-pago,
+.juegos-familia .pase-listo {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.juegos-familia .pase-lista h3 {
+  font-size: 15px;
+  margin: 4px 0 6px;
+  color: var(--fam-deep);
+}
+.juegos-familia .pase-lista ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+.juegos-familia .pase-lista ul.gratis {
+  color: var(--muted);
+}
+.juegos-familia .pase-nota {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.juegos-familia .pase-pago {
+  display: grid;
+  gap: 12px;
+}
+.juegos-familia .pase-pago ol {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+}
+.juegos-familia .pase-qr {
+  display: block;
+  width: min(220px, 100%);
+  margin: 10px auto 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.juegos-familia .pase-foto {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.juegos-familia .pase-error {
+  color: var(--bad);
+  font-size: 14px;
+  margin: 0;
+}
+.juegos-familia .pase-listo {
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+.juegos-familia .pase-listo .pase-ic {
+  font-size: 48px;
+}
+.juegos-familia .pase-listo h2 {
+  font-family: var(--display);
+  font-size: 22px;
+  margin: 0;
+}
+.juegos-familia .pase-listo p {
+  margin: 0;
+  color: var(--muted);
+}

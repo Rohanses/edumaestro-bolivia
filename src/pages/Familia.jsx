@@ -43,6 +43,7 @@ import {
 import { actividadSecundaria, capacidadFamilia } from '../lib/familiaSecundaria/capacidades.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
 import { traducirError } from '../lib/traducirError.js'
+import { estadoPaseHijo } from '../lib/paseFamilia.js'
 
 /**
  * El Espacio familia (ver lib/familia.js). Pensado para el celular del papá o
@@ -93,25 +94,41 @@ export default function Familia() {
     Promise.resolve().then(cargar)
   }, [user, cargar, refreshProfile])
 
-  if (loading) return <Pantalla><p className="py-10 text-center text-slate-500">Cargando…</p></Pantalla>
+  if (loading)
+    return (
+      <Pantalla>
+        <p className="py-10 text-center text-slate-500">Cargando…</p>
+      </Pantalla>
+    )
   if (!user) return <Navigate to="/familia/entrar" replace />
 
   const nombre = String(identidad?.nombre_completo ?? '').split(' ')[0]
   const hijo = hijos?.find((h) => h.codigo === hijoActivo)
   const propio = propios?.find((h) => h.id === hijoActivo)
+  // El pase es de cada hijo (dueño, 31-10-2026). Al pagar, el hijo vuelve con
+  // su `pase_hasta` nuevo y se reemplaza en la lista: los juegos se abren ya.
+  const pase = propio ? estadoPaseHijo(propio) : null
+  const alPagar = (h) => {
+    if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? h : x)))
+  }
   // Un hijo propio que ya se unió con el código del maestro se muestra una sola
   // vez: con lo que manda el maestro.
   const codigosVinculados = new Set((hijos ?? []).map((h) => h.codigo))
-  const propiosSueltos = (propios ?? []).filter((h) => !h.codigo || !codigosVinculados.has(h.codigo))
+  const propiosSueltos = (propios ?? []).filter(
+    (h) => !h.codigo || !codigosVinculados.has(h.codigo),
+  )
   const hayHijos = Boolean(hijos?.length || propiosSueltos.length)
 
   if (sinActivar) {
     return (
       <Pantalla titulo={nombre ? `Hola, ${nombre}` : 'Espacio familia'} onSalir={signOut}>
         <div className="rounded-2xl bg-card p-5 shadow-sm">
-          <p className="font-semibold text-slate-800">El Espacio familia todavía no está abierto.</p>
+          <p className="font-semibold text-slate-800">
+            El Espacio familia todavía no está abierto.
+          </p>
           <p className="mt-2 text-sm text-slate-600">
-            Tu cuenta ya está creada. En cuanto se abra, podrás ingresar el código que te dio el maestro.
+            Tu cuenta ya está creada. En cuanto se abra, podrás ingresar el código que te dio el
+            maestro.
           </p>
         </div>
       </Pantalla>
@@ -121,7 +138,12 @@ export default function Familia() {
   if (vista === 'actividad' && hijo) {
     return (
       <Actividad
-        act={actividadDeCasa({ areaClave: hijo.area_clave, indId: hijo.ind_id, nivel: hijo.nivel, indicador: hijo.indicador })}
+        act={actividadDeCasa({
+          areaClave: hijo.area_clave,
+          indId: hijo.ind_id,
+          nivel: hijo.nivel,
+          indicador: hijo.indicador,
+        })}
         nombre={hijo.estudiante}
         docente={hijo.docente_nombre || 'Su maestro'}
         registro={{ codigo: hijo.codigo, indId: hijo.ind_id, nivel: hijo.nivel }}
@@ -152,6 +174,8 @@ export default function Familia() {
     return (
       <JuegosFamilia
         hijo={propio}
+        pase={pase}
+        onPagado={alPagar}
         Marco={Pantalla}
         onVolver={() => setVista('inicio')}
         verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => {
@@ -181,6 +205,8 @@ export default function Familia() {
     return (
       <FamiliaSecundaria
         hijo={propio}
+        pase={pase}
+        onPagado={alPagar}
         Marco={Pantalla}
         onVolver={() => setVista('inicio')}
         verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => (
@@ -249,7 +275,13 @@ export default function Familia() {
       {error ? <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p> : null}
       {hijos === null ? <p className="py-10 text-center text-slate-500">Cargando…</p> : null}
 
-      {hijos && vista === 'agregar' ? <ComoAgregar primero={!hayHijos} onCodigo={() => setVista('vincular')} onPropio={() => setVista('nuevoHijo')} /> : null}
+      {hijos && vista === 'agregar' ? (
+        <ComoAgregar
+          primero={!hayHijos}
+          onCodigo={() => setVista('vincular')}
+          onPropio={() => setVista('nuevoHijo')}
+        />
+      ) : null}
 
       {hijos && vista === 'nuevoHijo' ? (
         <NuevoHijo
@@ -273,7 +305,8 @@ export default function Familia() {
           propios={propiosSueltos.filter((h) => !h.codigo)}
           onVinculado={(h, unidoA) => {
             setHijos((hs) => [...(hs ?? []).filter((x) => x.codigo !== h.codigo), h])
-            if (unidoA) setPropios((ps) => ps.map((x) => (x.id === unidoA ? { ...x, codigo: h.codigo } : x)))
+            if (unidoA)
+              setPropios((ps) => ps.map((x) => (x.id === unidoA ? { ...x, codigo: h.codigo } : x)))
             setVista('inicio')
           }}
         />
@@ -315,7 +348,9 @@ export default function Familia() {
         </>
       ) : null}
 
-      {hayHijos && vista === 'avance' ? <Avance hijos={hijos ?? []} propios={propiosSueltos} registros={registros} /> : null}
+      {hayHijos && vista === 'avance' ? (
+        <Avance hijos={hijos ?? []} propios={propiosSueltos} registros={registros} />
+      ) : null}
     </Pantalla>
   )
 }
@@ -345,14 +380,16 @@ function ActividadPendiente({ id, onVolver }) {
           {fallo ? 'No se pudo cargar la actividad. Revisa tu conexión.' : 'Cargando…'}
         </p>
         <div className="mt-4 flex justify-center gap-2">
-          {fallo ? <Button
+          {fallo ? (
+            <Button
               onClick={() => {
                 setFallo(false)
                 setIntento((n) => n + 1)
               }}
             >
               Reintentar
-            </Button> : null}
+            </Button>
+          ) : null}
           <Button variant="secondary" onClick={onVolver}>
             Volver
           </Button>
@@ -362,7 +399,13 @@ function ActividadPendiente({ id, onVolver }) {
   )
 }
 
-function Pantalla({ titulo = 'Espacio familia', subtitulo = 'pdcfaster · Familia', onSalir, pie, children }) {
+function Pantalla({
+  titulo = 'Espacio familia',
+  subtitulo = 'pdcfaster · Familia',
+  onSalir,
+  pie,
+  children,
+}) {
   // Un maestro que también es papá entra aquí con su misma cuenta: necesita
   // su camino de vuelta. Las cuentas sólo de familia no tienen Inicio de maestro.
   const { profile } = useAuth()
@@ -373,19 +416,30 @@ function Pantalla({ titulo = 'Espacio familia', subtitulo = 'pdcfaster · Famili
         <div className="mx-auto flex max-w-md items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Logo size={30} />
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/80">{subtitulo}</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
+              {subtitulo}
+            </span>
           </div>
           {esMaestro ? (
-            <Link to="/dashboard" className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">
+            <Link
+              to="/dashboard"
+              className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"
+            >
               ← Mi Inicio de maestro
             </Link>
           ) : onSalir ? (
-            <button type="button" onClick={onSalir} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={onSalir}
+              className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"
+            >
               Salir
             </button>
           ) : null}
         </div>
-        <h1 className="mx-auto mt-3 max-w-md font-display text-2xl font-extrabold leading-tight">{titulo}</h1>
+        <h1 className="mx-auto mt-3 max-w-md font-display text-2xl font-extrabold leading-tight">
+          {titulo}
+        </h1>
       </header>
       <main className="mx-auto -mt-4 flex max-w-md flex-col gap-3 px-4">{children}</main>
       {pie}
@@ -428,10 +482,17 @@ function Etapas({ nivel }) {
         <div
           key={x.id}
           className={`rounded-xl px-1 py-2 text-center text-[11px] font-bold leading-tight ${
-            i === e ? 'bg-success/15 text-success ring-2 ring-success' : i < e ? 'bg-success/10 text-success' : 'bg-slate-100 text-slate-400'
+            i === e
+              ? 'bg-success/15 text-success ring-2 ring-success'
+              : i < e
+                ? 'bg-success/10 text-success'
+                : 'bg-slate-100 text-slate-400'
           }`}
         >
-          <span className={`block text-xl ${i > e ? 'opacity-40 grayscale' : ''}`} aria-hidden="true">
+          <span
+            className={`block text-xl ${i > e ? 'opacity-40 grayscale' : ''}`}
+            aria-hidden="true"
+          >
             {x.icono}
           </span>
           {x.texto}
@@ -442,7 +503,12 @@ function Etapas({ nivel }) {
 }
 
 function TarjetaHijo({ hijo, propio, onActividad, onPropio }) {
-  const act = actividadDeCasa({ areaClave: hijo.area_clave, indId: hijo.ind_id, nivel: hijo.nivel, indicador: hijo.indicador })
+  const act = actividadDeCasa({
+    areaClave: hijo.area_clave,
+    indId: hijo.ind_id,
+    nivel: hijo.nivel,
+    indicador: hijo.indicador,
+  })
   const area = AREAS_REFUERZO[hijo.area_clave]?.nombre ?? ''
   return (
     <section className="rounded-2xl bg-card p-4 shadow-sm">
@@ -454,7 +520,12 @@ function TarjetaHijo({ hijo, propio, onActividad, onPropio }) {
           <p className="truncate font-bold text-slate-900">{hijo.estudiante}</p>
           <p className="text-xs leading-snug text-slate-500">
             {[hijo.curso_label, area].filter(Boolean).join(' · ')}
-            {hijo.docente_nombre ? <><br />Prof. {hijo.docente_nombre}</> : null}
+            {hijo.docente_nombre ? (
+              <>
+                <br />
+                Prof. {hijo.docente_nombre}
+              </>
+            ) : null}
           </p>
         </div>
       </div>
@@ -468,10 +539,17 @@ function TarjetaHijo({ hijo, propio, onActividad, onPropio }) {
         className="mt-3 flex w-full items-center gap-3 rounded-xl bg-primary/10 p-3 text-left"
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-primary">Actividad de hoy: {act.titulo}</span>
-          <span className="text-xs text-slate-600">{act.minutos} minutos · con cosas de la casa</span>
+          <span className="block text-sm font-bold text-primary">
+            Actividad de hoy: {act.titulo}
+          </span>
+          <span className="text-xs text-slate-600">
+            {act.minutos} minutos · con cosas de la casa
+          </span>
         </span>
-        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white"
+        >
           ›
         </span>
       </button>
@@ -507,9 +585,16 @@ function Vincular({ primero, propios = [], onVinculado }) {
     try {
       const h = await vincularCodigo(texto)
       if (h) setEncontrado(h)
-      else setError('No encontramos ese código. Revísalo letra por letra o pídeselo otra vez al maestro.')
+      else
+        setError(
+          'No encontramos ese código. Revísalo letra por letra o pídeselo otra vez al maestro.',
+        )
     } catch (err) {
-      setError(/demasiados/.test(err.message) ? 'Esta cuenta ya tiene demasiados hijos vinculados.' : traducirError(err))
+      setError(
+        /demasiados/.test(err.message)
+          ? 'Esta cuenta ya tiene demasiados hijos vinculados.'
+          : traducirError(err),
+      )
     } finally {
       setCargando(false)
     }
@@ -526,7 +611,9 @@ function Vincular({ primero, propios = [], onVinculado }) {
     ].filter(([, v]) => v)
     return (
       <section className="rounded-2xl border-2 border-success bg-card p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-success">Encontramos a tu hijo</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-success">
+          Encontramos a tu hijo
+        </p>
         <dl className="mt-2 divide-y divide-border text-sm">
           {filas.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3 py-1.5">
@@ -643,7 +730,9 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
   const lista = (items, ordenada) => {
     const Tag = ordenada ? 'ol' : 'ul'
     return (
-      <Tag className={`mt-2 space-y-1 pl-5 text-[15px] leading-relaxed text-slate-800 ${ordenada ? 'list-decimal' : 'list-disc'}`}>
+      <Tag
+        className={`mt-2 space-y-1 pl-5 text-[15px] leading-relaxed text-slate-800 ${ordenada ? 'list-decimal' : 'list-disc'}`}
+      >
         {items.map((x) => (
           <li key={x}>{x}</li>
         ))}
@@ -655,7 +744,11 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
 
   return (
     <Pantalla titulo={`${act.titulo} · ${act.minutos} min`} subtitulo={nombre}>
-      <button type="button" onClick={onVolver} className="self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-sm">
+      <button
+        type="button"
+        onClick={onVolver}
+        className="self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-sm"
+      >
         ← Volver
       </button>
       <div className="grid grid-cols-4 gap-1" role="tablist" aria-label="Momentos de la actividad">
@@ -693,7 +786,9 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
       {momento === 1 ? (
         <>
           <section className="rounded-2xl bg-accent/10 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-accent-strong">Puedes decirle</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-accent-strong">
+              Puedes decirle
+            </p>
             <p className="mt-1 text-[15px] leading-relaxed text-slate-800">«{act.decir}»</p>
           </section>
           {act.explicar.length ? (
@@ -737,7 +832,11 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
                           type="button"
                           onClick={() => setRespuestas((x) => ({ ...x, [pi]: oi }))}
                           className={`flex-1 rounded-xl border-[1.5px] py-2.5 font-bold ${
-                            r === oi ? (oi === p.ok ? 'border-success bg-success/10 text-success' : 'border-accent bg-accent/10 text-accent-strong') : 'border-border bg-card text-slate-800'
+                            r === oi
+                              ? oi === p.ok
+                                ? 'border-success bg-success/10 text-success'
+                                : 'border-accent bg-accent/10 text-accent-strong'
+                              : 'border-border bg-card text-slate-800'
                           }`}
                         >
                           {o}
@@ -759,7 +858,10 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
               <p className={rotulo}>Mira mientras juegan</p>
               <div className="mt-2 space-y-1.5">
                 {act.comprobar.items.map((it) => (
-                  <label key={it} className="flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-sm text-slate-800">
+                  <label
+                    key={it}
+                    className="flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-sm text-slate-800"
+                  >
                     <input
                       type="checkbox"
                       checked={Boolean(vistos[it])}
@@ -775,7 +877,9 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
 
           {act.logro ? (
             <section className="rounded-2xl bg-success/10 p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-success">Ya lo logró si…</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-success">
+                Ya lo logró si…
+              </p>
               <p className="mt-1 text-[15px] leading-relaxed text-slate-800">{act.logro}</p>
             </section>
           ) : null}
@@ -818,7 +922,13 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
                   : 'Guardado. Lo verás en «Avance». Mañana pueden repetirla o descansar.'}
               </p>
             ) : (
-              <Button size="lg" className="w-full" disabled={!resultado} loading={guardando} onClick={guardar}>
+              <Button
+                size="lg"
+                className="w-full"
+                disabled={!resultado}
+                loading={guardando}
+                onClick={guardar}
+              >
                 {docente ? 'Enviar al maestro' : 'Guardar'}
               </Button>
             )}
@@ -843,7 +953,11 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
           </button>
         ))}
       </div>
-      {ayuda ? <p className="rounded-xl bg-primary/10 p-3 text-sm leading-relaxed text-slate-800">{act[ayuda]}</p> : null}
+      {ayuda ? (
+        <p className="rounded-xl bg-primary/10 p-3 text-sm leading-relaxed text-slate-800">
+          {act[ayuda]}
+        </p>
+      ) : null}
 
       <div className="flex gap-2 pb-4">
         {momento > 0 ? (
@@ -862,7 +976,11 @@ function Actividad({ act, nombre, docente = '', registro, onVolver, onRegistrado
 }
 
 function Cuento({ texto }) {
-  return <p className="rounded-2xl border border-border bg-card p-4 font-display text-xl font-bold leading-relaxed text-slate-900">{texto}</p>
+  return (
+    <p className="rounded-2xl border border-border bg-card p-4 font-display text-xl font-bold leading-relaxed text-slate-900">
+      {texto}
+    </p>
+  )
 }
 
 function Avance({ hijos, propios = [], registros }) {
@@ -879,7 +997,9 @@ function Avance({ hijos, propios = [], registros }) {
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate font-bold text-slate-900">{h.estudiante}</p>
-                <p className="text-xs text-slate-500">Practicaron {veces} {veces === 1 ? 'vez' : 'veces'} esta semana</p>
+                <p className="text-xs text-slate-500">
+                  Practicaron {veces} {veces === 1 ? 'vez' : 'veces'} esta semana
+                </p>
               </div>
               {e !== null ? (
                 <span className="shrink-0 rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-bold text-success">
@@ -893,7 +1013,13 @@ function Avance({ hijos, propios = [], registros }) {
                   {d}
                   <span
                     className={`mx-auto mt-1 flex aspect-square max-w-[36px] items-center justify-center rounded-full text-sm ${
-                      semana[i] === 'si' ? 'bg-success text-white' : semana[i] === 'costo' ? 'bg-accent text-white' : semana[i] === 'no' ? 'bg-slate-300 text-white' : 'bg-slate-100'
+                      semana[i] === 'si'
+                        ? 'bg-success text-white'
+                        : semana[i] === 'costo'
+                          ? 'bg-accent text-white'
+                          : semana[i] === 'no'
+                            ? 'bg-slate-300 text-white'
+                            : 'bg-slate-100'
                     }`}
                   >
                     {semana[i] === 'si' ? '✓' : semana[i] === 'costo' ? '~' : ''}
@@ -905,14 +1031,27 @@ function Avance({ hijos, propios = [], registros }) {
               <ul className="mt-3 divide-y divide-border text-sm">
                 {suyos.slice(0, 4).map((r) => (
                   <li key={r.id} className="py-2">
-                    <span className="font-semibold text-slate-800">{RESULTADOS[r.resultado]?.texto}</span>
-                    <span className="text-slate-500"> · {new Date(r.creado).toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric' })}</span>
-                    {r.nota ? <span className="block text-xs italic text-slate-500">«{r.nota}»</span> : null}
+                    <span className="font-semibold text-slate-800">
+                      {RESULTADOS[r.resultado]?.texto}
+                    </span>
+                    <span className="text-slate-500">
+                      {' '}
+                      ·{' '}
+                      {new Date(r.creado).toLocaleDateString('es-BO', {
+                        weekday: 'long',
+                        day: 'numeric',
+                      })}
+                    </span>
+                    {r.nota ? (
+                      <span className="block text-xs italic text-slate-500">«{r.nota}»</span>
+                    ) : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-slate-500">Todavía no registraron ninguna actividad.</p>
+              <p className="mt-3 text-sm text-slate-500">
+                Todavía no registraron ninguna actividad.
+              </p>
             )}
             <p className="mt-2 text-[11px] text-slate-400">Código {formatoCodigo(h.codigo)}</p>
           </section>
@@ -931,21 +1070,31 @@ function Avance({ hijos, propios = [], registros }) {
               <ul className="mt-3 divide-y divide-border text-sm">
                 {suyos.slice(0, 4).map((r) => (
                   <li key={r.id} className="py-2">
-                    <span className="font-semibold text-slate-800">{RESULTADOS[r.resultado]?.texto}</span>
-                    <span className="text-slate-500"> · {aprendizajePorId(r.ind_id)?.texto ?? capacidadFamilia(r.ind_id)?.nombre ?? ''}</span>
+                    <span className="font-semibold text-slate-800">
+                      {RESULTADOS[r.resultado]?.texto}
+                    </span>
+                    <span className="text-slate-500">
+                      {' '}
+                      ·{' '}
+                      {aprendizajePorId(r.ind_id)?.texto ??
+                        capacidadFamilia(r.ind_id)?.nombre ??
+                        ''}
+                    </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-slate-500">Todavía no registraron ninguna actividad.</p>
+              <p className="mt-3 text-sm text-slate-500">
+                Todavía no registraron ninguna actividad.
+              </p>
             )}
           </section>
         )
       })}
       {hijos.length ? (
         <p className="rounded-xl border border-dashed border-border bg-card/60 p-3 text-xs leading-relaxed text-slate-600">
-          Al cierre del trimestre el maestro vuelve a revisar lo que su hijo estaba fortaleciendo. Si sube de etapa, aquí lo
-          verás con una ⭐.
+          Al cierre del trimestre el maestro vuelve a revisar lo que su hijo estaba fortaleciendo.
+          Si sube de etapa, aquí lo verás con una ⭐.
         </p>
       ) : null}
     </>
@@ -960,28 +1109,39 @@ function ComoAgregar({ primero, onCodigo, onPropio }) {
     <>
       {primero ? (
         <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
-          Aquí acompañas a tu hijo en casa con actividades cortas, de 10 a 15 minutos, para los aprendizajes más importantes de su curso.
+          Aquí acompañas a tu hijo en casa con actividades cortas, de 10 a 15 minutos, para los
+          aprendizajes más importantes de su curso.
         </p>
       ) : null}
       <button type="button" onClick={onPropio} className={opcion}>
-        <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xl">
+        <span
+          aria-hidden="true"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xl"
+        >
           👧
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold text-slate-900">Agregar a mi hijo</span>
-          <span className="text-sm text-slate-600">Con su curso y su colegio. No necesitas código.</span>
+          <span className="text-sm text-slate-600">
+            Con su curso y su colegio. No necesitas código.
+          </span>
         </span>
         <span aria-hidden="true" className="text-xl text-primary">
           ›
         </span>
       </button>
       <button type="button" onClick={onCodigo} className={opcion}>
-        <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success/10 text-xl">
+        <span
+          aria-hidden="true"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success/10 text-xl"
+        >
           🔑
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold text-slate-900">Tengo un código del maestro</span>
-          <span className="text-sm text-slate-600">Ves lo que el maestro marcó y él ve cómo les fue.</span>
+          <span className="text-sm text-slate-600">
+            Ves lo que el maestro marcó y él ve cómo les fue.
+          </span>
         </span>
         <span aria-hidden="true" className="text-xl text-primary">
           ›
@@ -1048,9 +1208,13 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
     }
   }
 
-  const campo = 'mt-1 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-[15px] font-normal text-slate-900'
+  const campo =
+    'mt-1 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-[15px] font-normal text-slate-900'
   const etiqueta = 'block text-sm font-semibold text-slate-700'
-  const aviso = (k) => (errores[k] ? <span className="mt-1 block text-xs font-normal text-danger">{errores[k]}</span> : null)
+  const aviso = (k) =>
+    errores[k] ? (
+      <span className="mt-1 block text-xs font-normal text-danger">{errores[k]}</span>
+    ) : null
   const grados = f.nivel === 'Inicial' ? [1, 2] : [1, 2, 3, 4, 5, 6]
 
   return (
@@ -1059,7 +1223,14 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
         <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Tu hijo</p>
         <label htmlFor="hijo-apodo" className={etiqueta}>
           Nombre o como le dicen en casa
-          <input id="hijo-apodo" value={f.apodo} maxLength={40} onChange={(e) => cambiar('apodo', e.target.value)} placeholder="Ej.: Mati" className={campo} />
+          <input
+            id="hijo-apodo"
+            value={f.apodo}
+            maxLength={40}
+            onChange={(e) => cambiar('apodo', e.target.value)}
+            placeholder="Ej.: Mati"
+            className={campo}
+          />
           {aviso('apodo')}
         </label>
         <div className="grid grid-cols-3 gap-2">
@@ -1078,11 +1249,18 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
         <div className="grid grid-cols-[1fr_6rem] gap-2">
           <label htmlFor="hijo-grado" className={etiqueta}>
             {f.nivel === 'Inicial' ? 'Año' : 'Curso'}
-            <select id="hijo-grado" value={f.grado} onChange={(e) => cambiar('grado', e.target.value)} className={campo}>
+            <select
+              id="hijo-grado"
+              value={f.grado}
+              onChange={(e) => cambiar('grado', e.target.value)}
+              className={campo}
+            >
               <option value="">Elige</option>
               {grados.map((g) => (
                 <option key={g} value={g}>
-                  {f.nivel === 'Inicial' ? `${g === 1 ? '1.er' : '2.°'} año` : `${g}.° de ${f.nivel}`}
+                  {f.nivel === 'Inicial'
+                    ? `${g === 1 ? '1.er' : '2.°'} año`
+                    : `${g}.° de ${f.nivel}`}
                 </option>
               ))}
             </select>
@@ -1090,7 +1268,14 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
           </label>
           <label htmlFor="hijo-paralelo" className={etiqueta}>
             Paralelo
-            <input id="hijo-paralelo" value={f.paralelo} maxLength={3} onChange={(e) => cambiar('paralelo', e.target.value)} placeholder="A" className={`${campo} uppercase`} />
+            <input
+              id="hijo-paralelo"
+              value={f.paralelo}
+              maxLength={3}
+              onChange={(e) => cambiar('paralelo', e.target.value)}
+              placeholder="A"
+              className={`${campo} uppercase`}
+            />
             {aviso('paralelo')}
           </label>
         </div>
@@ -1100,7 +1285,12 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
         <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Su colegio</p>
         <label htmlFor="hijo-departamento" className={etiqueta}>
           Departamento
-          <select id="hijo-departamento" value={f.departamento} onChange={(e) => cambiar('departamento', e.target.value)} className={campo}>
+          <select
+            id="hijo-departamento"
+            value={f.departamento}
+            onChange={(e) => cambiar('departamento', e.target.value)}
+            className={campo}
+          >
             <option value="">Elige</option>
             {DEPARTAMENTOS_BOLIVIA.map((d) => (
               <option key={d}>{d}</option>
@@ -1110,7 +1300,14 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
         </label>
         <label htmlFor="hijo-municipio" className={etiqueta}>
           Municipio o ciudad
-          <input id="hijo-municipio" value={f.municipio} maxLength={80} onChange={(e) => cambiar('municipio', e.target.value)} placeholder="Ej.: El Alto" className={campo} />
+          <input
+            id="hijo-municipio"
+            value={f.municipio}
+            maxLength={80}
+            onChange={(e) => cambiar('municipio', e.target.value)}
+            placeholder="Ej.: El Alto"
+            className={campo}
+          />
           {aviso('municipio')}
         </label>
         <label htmlFor="hijo-ue" className={etiqueta}>
@@ -1131,7 +1328,12 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
             <p className="text-xs text-slate-500">¿Es alguno de estos? Tócalo para elegirlo.</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {sugeridos.map((n) => (
-                <button key={n} type="button" onClick={() => cambiar('unidad_educativa', n)} className="rounded-full border border-primary/40 bg-primary/5 px-3 py-1.5 text-left text-xs font-semibold text-primary">
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => cambiar('unidad_educativa', n)}
+                  className="rounded-full border border-primary/40 bg-primary/5 px-3 py-1.5 text-left text-xs font-semibold text-primary"
+                >
                   {n}
                 </button>
               ))}
@@ -1140,26 +1342,45 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
         ) : null}
       </section>
 
-      <label htmlFor="hijo-acepto" className="flex gap-3 rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
-        <input id="hijo-acepto" type="checkbox" checked={f.acepto} onChange={(e) => cambiar('acepto', e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-primary" />
+      <label
+        htmlFor="hijo-acepto"
+        className="flex gap-3 rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm"
+      >
+        <input
+          id="hijo-acepto"
+          type="checkbox"
+          checked={f.acepto}
+          onChange={(e) => cambiar('acepto', e.target.checked)}
+          className="mt-1 h-5 w-5 shrink-0 accent-primary"
+        />
         <span>
-          Soy su madre, padre o tutor y acepto que pdcfaster guarde estos datos para darle actividades y saber a qué colegios llegamos. No
-          pedimos apellidos, RUDE ni fotos.
+          Soy su madre, padre o tutor y acepto que pdcfaster guarde estos datos para darle
+          actividades y saber a qué colegios llegamos. No pedimos apellidos, RUDE ni fotos.
           {aviso('acepto')}
         </span>
       </label>
 
       {error ? <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p> : null}
       {repetido ? (
-        <div role="alert" className="rounded-2xl border-2 border-accent/40 bg-accent-soft p-4 text-sm text-slate-800">
+        <div
+          role="alert"
+          className="rounded-2xl border-2 border-accent/40 bg-accent-soft p-4 text-sm text-slate-800"
+        >
           <p className="font-semibold">
-            Ya agregaste a {repetido.apodo} en {cursoDelHijo(repetido)}, {repetido.unidad_educativa}. ¿Es el mismo?
+            Ya agregaste a {repetido.apodo} en {cursoDelHijo(repetido)}, {repetido.unidad_educativa}
+            . ¿Es el mismo?
           </p>
           <div className="mt-3 flex flex-col gap-2">
             <Button type="button" className="w-full" onClick={() => onExistente(repetido)}>
               Sí, es el mismo: ir a sus actividades
             </Button>
-            <Button type="button" variant="secondary" className="w-full" loading={guardando} onClick={() => enviar(null, true)}>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              loading={guardando}
+              onClick={() => enviar(null, true)}
+            >
               No, es otro hijo: agregarlo
             </Button>
           </div>
@@ -1169,7 +1390,11 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
           Agregar
         </Button>
       )}
-      <button type="button" onClick={onCancelar} className="pb-4 text-sm font-semibold text-slate-500">
+      <button
+        type="button"
+        onClick={onCancelar}
+        className="pb-4 text-sm font-semibold text-slate-500"
+      >
         Cancelar
       </button>
     </form>
@@ -1191,9 +1416,15 @@ function TarjetaPropio({ hijo, registros, onAbrir }) {
           </p>
         </div>
       </div>
-      <button type="button" onClick={onAbrir} className="mt-3 flex w-full items-center gap-3 rounded-xl bg-primary/10 p-3 text-left">
+      <button
+        type="button"
+        onClick={onAbrir}
+        className="mt-3 flex w-full items-center gap-3 rounded-xl bg-primary/10 p-3 text-left"
+      >
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-primary">{hijo.nivel === 'Inicial' ? 'Elegir qué practicar hoy' : '🎮 Jugar y practicar hoy'}</span>
+          <span className="block text-sm font-bold text-primary">
+            {hijo.nivel === 'Inicial' ? 'Elegir qué practicar hoy' : '🎮 Jugar y practicar hoy'}
+          </span>
           <span className="text-xs text-slate-600">
             {veces
               ? `Practicaron ${veces} ${veces === 1 ? 'vez' : 'veces'} esta semana`
@@ -1204,7 +1435,10 @@ function TarjetaPropio({ hijo, registros, onAbrir }) {
                   : 'Los aprendizajes más importantes de su curso'}
           </span>
         </span>
-        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white"
+        >
           ›
         </span>
       </button>
@@ -1228,11 +1462,16 @@ function Aprendizajes({ hijo, registros, onVolver, onElegir }) {
 
   return (
     <Pantalla titulo={`¿Qué practicamos con ${hijo.apodo}?`} subtitulo={cursoDelHijo(hijo)}>
-      <button type="button" onClick={onVolver} className="self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-sm">
+      <button
+        type="button"
+        onClick={onVolver}
+        className="self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-sm"
+      >
         ← Volver
       </button>
       <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
-        Son los aprendizajes fundamentales de su curso, de la Estrategia Nacional de Fortalecimiento del Ministerio. Elige uno y dinos cómo le va.
+        Son los aprendizajes fundamentales de su curso, de la Estrategia Nacional de Fortalecimiento
+        del Ministerio. Elige uno y dinos cómo le va.
       </p>
       {areas.map((g) => (
         <section key={g.area} className="rounded-2xl bg-card p-4 shadow-sm">
@@ -1247,8 +1486,14 @@ function Aprendizajes({ hijo, registros, onVolver, onElegir }) {
                     onClick={() => setAbierto((x) => (x === a.id ? '' : a.id))}
                     className="flex w-full items-start gap-2 text-left"
                   >
-                    <span className="min-w-0 flex-1 text-[15px] leading-snug text-slate-800">{a.texto}</span>
-                    {hechas.has(a.id) ? <span className="shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success">Practicado</span> : null}
+                    <span className="min-w-0 flex-1 text-[15px] leading-snug text-slate-800">
+                      {a.texto}
+                    </span>
+                    {hechas.has(a.id) ? (
+                      <span className="shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success">
+                        Practicado
+                      </span>
+                    ) : null}
                     <span aria-hidden="true" className="text-primary">
                       {abierto === a.id ? '▴' : '▾'}
                     </span>
@@ -1256,7 +1501,9 @@ function Aprendizajes({ hijo, registros, onVolver, onElegir }) {
                 ) : (
                   <p className="flex items-start gap-2 text-[15px] leading-snug text-slate-400">
                     <span className="min-w-0 flex-1">{a.texto}</span>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold">Pronto</span>
+                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold">
+                      Pronto
+                    </span>
                   </p>
                 )}
                 {abierto === a.id ? (
@@ -1273,7 +1520,9 @@ function Aprendizajes({ hijo, registros, onVolver, onElegir }) {
                           {c.icono}
                         </span>
                         {c.texto}
-                        <span className="text-[10px] font-normal leading-tight text-slate-500">{c.detalle}</span>
+                        <span className="text-[10px] font-normal leading-tight text-slate-500">
+                          {c.detalle}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -1294,9 +1543,15 @@ function Aprendizajes({ hijo, registros, onVolver, onElegir }) {
 function DibujoGuia({ imagen }) {
   return (
     <figure className="dibujo-guia rounded-2xl bg-card p-3 shadow-sm">
-      <div className="mx-auto max-w-sm" role="img" aria-label={imagen.alt ?? ''} dangerouslySetInnerHTML={{ __html: imagen.svg }} />
-      {imagen.pie ? <figcaption className="mt-2 text-center text-sm text-slate-600">{imagen.pie}</figcaption> : null}
+      <div
+        className="mx-auto max-w-sm"
+        role="img"
+        aria-label={imagen.alt ?? ''}
+        dangerouslySetInnerHTML={{ __html: imagen.svg }}
+      />
+      {imagen.pie ? (
+        <figcaption className="mt-2 text-center text-sm text-slate-600">{imagen.pie}</figcaption>
+      ) : null}
     </figure>
   )
 }
-
