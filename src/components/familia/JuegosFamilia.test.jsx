@@ -30,10 +30,11 @@ const Marco = ({ titulo, children }) => (
   </div>
 )
 
-async function montar() {
+async function montar(pase) {
   render(
     <JuegosFamilia
       hijo={hijo}
+      pase={pase}
       Marco={Marco}
       onVolver={() => {}}
       verActividad={() => <p>Actividad en casa</p>}
@@ -171,5 +172,24 @@ describe('JuegosFamilia', () => {
     expect(sig.textContent).toContain('fracciones homogéneas')
     fireEvent.click(sig)
     expect(document.querySelector('.franja').textContent).toContain('racci')
+  })
+
+  it('Pase familia vencido: un juego gratis por materia, el resto con candado, lo de casa abierto', async () => {
+    await montar({ estado: 'cerrado' })
+    expect(document.querySelector('.tarjeta-pase').textContent).toContain('Terminó el pase')
+    fireEvent.click(boton('Matemática'))
+    const jugar = [...document.querySelectorAll('.parada .jugar')]
+    expect(jugar.filter((b) => b.textContent.includes('▶ Jugar'))).toHaveLength(1)
+    expect(jugar.filter((b) => b.textContent.includes('🔒'))).toHaveLength(5)
+    fireEvent.click(jugar.find((b) => b.textContent.includes('🔒')))
+    expect(document.querySelector('.pase-planes').textContent).toContain('Bs 5')
+    expect(document.querySelector('.pase-planes').textContent).toContain('Bs 10')
+  })
+
+  it('en la prueba gratis no hay candados', async () => {
+    await montar({ estado: 'prueba', dias: 2, hasta: Date.now() + 2 * 864e5 })
+    expect(document.querySelector('.tarjeta-pase').textContent).toContain('quedan 2 días')
+    fireEvent.click(boton('Matemática'))
+    expect(document.querySelectorAll('.parada .jugar.candado')).toHaveLength(0)
   })
 })
