@@ -260,7 +260,11 @@ export default function Layout() {
               de la cabecera azul, que además quedaría encima del aviso. */}
               {pathname !== '/dashboard' && <AvisoRespuestaSoporte />}
               <Outlet />
-              <LegalFooter className="mt-10 mb-2" />
+              <LegalFooter className="mt-10 mb-2 hidden md:block" />
+              {/* PROTOTIPO: en el celular, el pie en una línea; el completo vive en Ayuda. */}
+              <p className="mt-8 mb-2 text-center text-xs text-slate-500 md:hidden">
+                <Link to="/terminos">Términos</Link> · <Link to="/privacidad">Privacidad</Link> · <Link to="/ayuda">Ayuda y WhatsApp</Link>
+              </p>
             </div>
           </main>
 
@@ -322,7 +326,7 @@ export default function Layout() {
 
           {/* En el editor del celular, WhatsApp tapaba los botones de descargar y
               vista previa. Ahí la ayuda está en «Avisar al equipo» y en el pie. */}
-          <BotonesFlotantes ocultarEnCelular={enEditor} />
+          <BotonesFlotantes ocultarEnCelular />
         </div>
       </AyudaProvider>
     </RecargaProvider>

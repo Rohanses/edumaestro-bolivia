@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { paralelosDe, textoParalelos } from '../lib/cuadernoPDC.js'
 import { orientacionPreferida } from '../lib/formatoPreferido.js'
 import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
@@ -38,6 +38,8 @@ import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import { useAyuda } from '../hooks/ayudaContext.js'
 import { usePDC } from '../hooks/usePDC.js'
+import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
+import { proximoPDC, areasDePDC, nombreTrimestre } from '../lib/misPDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
@@ -221,6 +223,8 @@ function gradoConParalelo(d) {
 export default function NuevoPDC() {
   const { user, profile, refreshProfile } = useAuth()
   const { savePDC, updatePDC, pdcs, fetchPDCs } = usePDC()
+  const abrirSiguienteProto = useAbrirSiguientePDC()
+  const tocaProto = useMemo(() => proximoPDC(pdcs), [pdcs])
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
   const { abrirRecarga } = useRecarga()
@@ -1282,6 +1286,29 @@ export default function NuevoPDC() {
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
         <div className="space-y-4">
+          {/* PROTOTIPO: el PDC que sigue, con un toque, antes de elegir todo otra vez. */}
+          {!siguienteDe && tocaProto && (
+            <div className="rounded-2xl border border-primary/30 bg-card p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Sigue donde quedaste</p>
+              <div className="mt-2 flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary">
+                  {tocaProto.siguiente.datos.num_pdc}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold text-slate-900">
+                    PDC {tocaProto.siguiente.datos.num_pdc} · {areasDePDC(tocaProto.fila.pdcs[0]).join(', ')}
+                  </span>
+                  <span className="block text-xs text-slate-500">
+                    {tocaProto.fila.nivel} · {tocaProto.fila.grado} · {nombreTrimestre(tocaProto.siguiente.datos.trimestre)}
+                  </span>
+                </span>
+              </div>
+              <Button className="mt-3 w-full" onClick={async () => { await abrirSiguienteProto(tocaProto.siguiente, { desde: 'nuevo-pdc' }); window.location.reload() }}>
+                Armar el PDC {tocaProto.siguiente.datos.num_pdc} →
+              </Button>
+              <p className="mt-2 text-center text-xs text-slate-500">Mismo curso, áreas y formato. O elige otro abajo.</p>
+            </div>
+          )}
           {siguienteDe && (
             <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
               <p className="text-sm font-semibold text-slate-900">
