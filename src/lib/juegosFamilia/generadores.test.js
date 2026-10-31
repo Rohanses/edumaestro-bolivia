@@ -109,3 +109,23 @@ describe('4.°, 5.° y 6.°: cada aprendizaje de Matemática tiene su juego (31-
     }
   })
 })
+
+describe('Primaria: todo lo que se puede jugar, juega (31-10-2026)', () => {
+  const primaria = APRENDIZAJES.filter((a) => a.nivel === 'Primaria')
+
+  it('toda Matemática de 1.° a 6.° y toda comprensión y ortografía de Lenguaje tienen juego', () => {
+    const jugables = primaria.filter((a) => !/-(eo|pt|fl)-/.test(a.id))
+    for (const a of jugables) expect(JUEGOS[a.id], a.id).toBeTruthy()
+    expect(primaria.filter((a) => JUEGOS[a.id]).length).toBe(jugables.length)
+  })
+
+  it('las lecturas y relatos traen al menos dos textos por nivel, cada uno con sus preguntas', () => {
+    for (const [id, lp] of Object.entries(LECTURAS_POR)) {
+      for (const n of NIVELES) {
+        expect(lp.banco[n].length, `${id} ${n}`).toBeGreaterThanOrEqual(2)
+        for (const texto of lp.banco[n]) expect(texto.q.length, `${id} ${n}`).toBeGreaterThan(0)
+        expect(lp.pistas[n], `${id} ${n}`).toBeTruthy()
+      }
+    }
+  })
+})
