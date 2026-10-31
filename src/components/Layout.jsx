@@ -186,7 +186,6 @@ export default function Layout() {
   // es lo único que sabe de verdad cuánto tiene.
   const { profile, identidad } = useAuth()
   const { pathname } = useLocation()
-  const enEditor = pathname.startsWith('/nuevo-pdc')
   // El formato de hoja de todos los PDC (formatoPreferido.js), de la cuenta.
   useEffect(() => ponerOrientacionPreferida(profile?.formato_pdc), [profile?.formato_pdc])
   const [masAbierto, setMasAbierto] = useState(false)
@@ -260,7 +259,14 @@ export default function Layout() {
               de la cabecera azul, que además quedaría encima del aviso. */}
               {pathname !== '/dashboard' && <AvisoRespuestaSoporte />}
               <Outlet />
-              <LegalFooter className="mt-10 mb-2" />
+              <LegalFooter className="mt-10 mb-2 hidden md:block" />
+              {/* En el celular el pie completo (contacto, redes, aviso legal) ocupaba
+              media pantalla al final de cada página: queda en una línea y el
+              completo sigue en la computadora y en Ayuda (31-10-2026). */}
+              <p className="mt-8 mb-2 text-center text-xs text-slate-500 md:hidden">
+                <Link to="/terminos">Términos</Link> · <Link to="/privacidad">Privacidad</Link> ·{' '}
+                <Link to="/ayuda">Ayuda y WhatsApp</Link>
+              </p>
             </div>
           </main>
 
@@ -320,9 +326,10 @@ export default function Layout() {
           que venga. */}
           <AvisoSaldoAgotado />
 
-          {/* En el editor del celular, WhatsApp tapaba los botones de descargar y
-              vista previa. Ahí la ayuda está en «Avisar al equipo» y en el pie. */}
-          <BotonesFlotantes ocultarEnCelular={enEditor} />
+          {/* En el celular, el botón flotante de WhatsApp tapaba tarjetas y botones
+              en todas las pantallas (antes sólo se ocultaba en el editor). Ahí
+              WhatsApp queda en el pie y en Ayuda (31-10-2026). */}
+          <BotonesFlotantes ocultarEnCelular />
         </div>
       </AyudaProvider>
     </RecargaProvider>

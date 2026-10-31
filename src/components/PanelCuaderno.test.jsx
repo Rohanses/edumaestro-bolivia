@@ -10,6 +10,28 @@ afterEach(() => {
 })
 
 describe('tablero del cuaderno', () => {
+  it('a la vista sólo las de todos los días; las demás detrás de «Ver todas»', () => {
+    render(
+      <PanelCuaderno
+        herramientas={[
+          { id: 'trabajo', grupo: 'clase', icono: '📷', titulo: 'Tareas y fotos', corto: 'Quién entregó', que: 'x' },
+          { id: 'notas', grupo: 'notas', icono: '📊', titulo: 'Notas del trimestre', que: 'x' },
+          { id: 'ruta', grupo: 'estudiantes', icono: '🧭', titulo: 'Ruta de refuerzo', destacada: true, que: 'x' },
+          { id: 'importar-nee', grupo: 'estudiantes', icono: '📥', titulo: 'Importar lista de NEE', que: 'x' },
+          { id: 'imprimir-auto', grupo: 'imprimir', icono: '🖨️', titulo: 'Imprimir autoevaluación', que: 'x' },
+        ]}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: /Tareas y fotos/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Notas del trimestre/ })).toBeTruthy()
+    // Destacada para su curso: también a la vista.
+    expect(screen.queryByRole('button', { name: /Ruta de refuerzo/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Importar lista de NEE/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Ver todas las herramientas \(2 más\)/ }))
+    expect(screen.queryByRole('button', { name: /Importar lista de NEE/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Imprimir autoevaluación/ })).toBeTruthy()
+  })
+
   it('«NUEVO» sólo hasta su fecha', () => {
     expect(esNueva({ nuevoHasta: '2026-11-14' }, '2026-10-31')).toBe(true)
     expect(esNueva({ nuevoHasta: '2026-11-14' }, '2026-11-14')).toBe(true)

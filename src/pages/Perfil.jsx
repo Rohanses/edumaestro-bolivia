@@ -6,7 +6,6 @@ import { supabase } from '../lib/supabase.js'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
-import LegalFooter from '../components/LegalFooter.jsx'
 import FotoPerfil from '../components/FotoPerfil.jsx'
 import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import MisDocumentos from '../components/MisDocumentos.jsx'
@@ -296,8 +295,6 @@ export default function Perfil() {
           </Card>
         </div>
       </div>
-
-      <LegalFooter className="pt-2" />
     </div>
   )
 }
