@@ -1434,3 +1434,21 @@ export const JUEGOS_456 = {
   'mat-6-e-f0': 'El lugar que quieras',
   'mat-6-e-f1': 'La torta de datos',
 }
+
+// Para los juegos de variantesMat.js (31-10-2026).
+export {
+  angulo,
+  barras,
+  bs,
+  coma,
+  cuadri,
+  cuadricula,
+  ent,
+  figura,
+  mcd,
+  rect,
+  rectas,
+  reducir,
+  termometro,
+  torta,
+}

@@ -43,10 +43,10 @@ describe('más juegos por aprendizaje (dueño, 31-10-2026: 20 por área y curso)
     }
   }
 
-  it('1.° Matemática ya tiene 20 juegos', () => {
-    const mat1 = APRENDIZAJES.filter(
-      (a) => a.nivel === 'Primaria' && a.grado === 1 && a.area === 'mat',
+  it.each([1, 2, 3, 4, 5, 6])('%i.° Matemática ya tiene 20 juegos', (grado) => {
+    const mat = APRENDIZAJES.filter(
+      (a) => a.nivel === 'Primaria' && a.grado === grado && a.area === 'mat',
     )
-    expect(mat1.reduce((s, a) => s + juegosDe(a.id).length, 0)).toBeGreaterThanOrEqual(20)
+    expect(mat.reduce((s, a) => s + juegosDe(a.id).length, 0)).toBeGreaterThanOrEqual(20)
   })
 })
