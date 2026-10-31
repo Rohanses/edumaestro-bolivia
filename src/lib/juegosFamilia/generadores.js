@@ -3,6 +3,11 @@
 // Los dibujos salen como SVG/HTML propios: nada viene de afuera ni del usuario.
 // Las lecturas sí están escritas a mano y se eligen al azar.
 
+import { GEN_456, JUEGOS_456, cuerpo } from './generadores456.js'
+
+// Los cuerpos de 3.° se dibujan igual que los de 4.°, en vez de un emoji.
+const SOLIDO = { '🧊': 'cubo', '📦': 'prisma', '🥫': 'cilindro' }
+
 export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1))
 export const pick = (arr) => arr[rnd(0, arr.length - 1)]
 export const mezclar = (arr) => {
@@ -81,7 +86,7 @@ export function enLetras(n) {
   return DEC[d] + (u ? ' y ' + UN[u] : '')
 }
 export const frac = (a, b) => `<span class="frac"><b>${a}</b><span>${b}</span></span>`
-function tira(partes, pintadas, extra = 0) {
+export function tira(partes, pintadas, extra = 0) {
   const w = 340,
     h = 64,
     gap = 4,
@@ -93,7 +98,7 @@ function tira(partes, pintadas, extra = 0) {
   }
   return `<svg class="tira" viewBox="-2 0 ${w + 4} ${h}" role="img" aria-label="Tira en ${partes} partes">${r}</svg>`
 }
-const emojis = (e, n) => Array.from({ length: n }, () => `<span>${e}</span>`).join('')
+export const emojis = (e, n) => Array.from({ length: n }, () => `<span>${e}</span>`).join('')
 
 // Cuando se equivoca, el juego le muestra por qué con su propio número.
 export function porqueDiv(p, a, x) {
@@ -117,6 +122,7 @@ export function porqueMul(f, c, x) {
 
 // ---------- generadores: cada uno arma un ejercicio nuevo, sin IA ----------
 export const GEN = {
+  ...GEN_456,
   'mat-1-n-f0': {
     N() {
       const n = rnd(3, 10),
@@ -474,7 +480,7 @@ export const GEN = {
       ])
       return {
         pregunta: c[0],
-        visual: `<div class="visual grande">${c[3]}</div>`,
+        visual: SOLIDO[c[3]] ? cuerpo(SOLIDO[c[3]]) : `<div class="visual grande">${c[3]}</div>`,
         correcta: c[1],
         ops: opciones(c[1], c[2]),
         pista: c[4],
@@ -1008,7 +1014,11 @@ function poligono(n) {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / n
     pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`)
   }
-  return `<svg class="figura" viewBox="0 0 180 170" role="img" aria-label="Figura"><polygon points="${pts.join(' ')}" fill="var(--sun-soft)" stroke="var(--fam-deep)" stroke-width="4" stroke-linejoin="round"/></svg>`
+  const v = pts
+    .map((p) => p.split(','))
+    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="var(--fam)"/>`)
+    .join('')
+  return `<svg class="figura" viewBox="0 0 180 170" role="img" aria-label="Figura"><polygon points="${pts.join(' ')}" fill="var(--sun-soft)" stroke="var(--fam-deep)" stroke-width="4" stroke-linejoin="round"/>${v}</svg>`
 }
 function regla(a, b) {
   const max = 15,
@@ -1045,7 +1055,7 @@ function grafico() {
     s += `<line x1="${x0}" y1="${ys(v).toFixed(1)}" x2="${w - 6}" y2="${ys(v).toFixed(1)}" stroke="var(--line)"/><text x="${x0 - 6}" y="${(ys(v) + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`
   datos.forEach(([f, v], i) => {
     const x = x0 + i * bw + 10
-    s += `<rect x="${x.toFixed(1)}" y="${ys(v).toFixed(1)}" width="${(bw - 20).toFixed(1)}" height="${(y0 - ys(v)).toFixed(1)}" rx="4" fill="var(--fam)"/>`
+    s += `<rect x="${x.toFixed(1)}" y="${ys(v).toFixed(1)}" width="${(bw - 20).toFixed(1)}" height="${(y0 - ys(v)).toFixed(1)}" rx="6" fill="${['var(--fam)', 'var(--sun)', '#5b9bd5', '#e0892b'][i]}"/>`
     s += `<text x="${(x + (bw - 20) / 2).toFixed(1)}" y="${y0 + 22}" text-anchor="middle" font-size="20">${f.split(' ')[0]}</text>`
   })
   return {
@@ -1240,14 +1250,15 @@ export const LECTURAS_POR = {
 // Qué juego tiene cada aprendizaje fundamental. Los que no están aquí se
 // trabajan con la actividad en casa (parada «en casa» del camino).
 export const JUEGOS = {
+  ...JUEGOS_456,
   'mat-1-n-f0': 'Elige la respuesta',
   'mat-2-n-f0': 'Elige la respuesta',
   'mat-2-e-f0': 'Completa la serie',
   'cyl-2-cl-f0': 'Lee y responde',
   'mat-3-n-f0': {
-    N: 'Opera; ayuda: caramelos y maple',
-    P: 'Opera; ayuda: saltos en la recta',
-    L: 'Opera; ayuda: la tabla',
+    N: 'El maple de huevos',
+    P: 'Los saltos de la rana',
+    L: 'Multiplica como experto',
   },
   'mat-3-n-f1': 'Fracciones con tiras',
   'mat-3-g-f0': 'Figuras y cuerpos',
