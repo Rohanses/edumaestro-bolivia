@@ -43,10 +43,33 @@ describe('más juegos por aprendizaje (dueño, 31-10-2026: 20 por área y curso)
     }
   }
 
-  it.each([1, 2, 3, 4, 5, 6])('%i.° Matemática ya tiene 20 juegos', (grado) => {
-    const mat = APRENDIZAJES.filter(
-      (a) => a.nivel === 'Primaria' && a.grado === grado && a.area === 'mat',
+  it.each(
+    [1, 2, 3, 4, 5, 6].flatMap((g) => [
+      [g, 'mat'],
+      [g, 'cyl'],
+    ]),
+  )('%i.° %s ya tiene 20 juegos', (grado, area) => {
+    const de = APRENDIZAJES.filter(
+      (a) => a.nivel === 'Primaria' && a.grado === grado && a.area === area,
     )
-    expect(mat.reduce((s, a) => s + juegosDe(a.id).length, 0)).toBeGreaterThanOrEqual(20)
+    expect(de.reduce((s, a) => s + juegosDe(a.id).length, 0)).toBeGreaterThanOrEqual(20)
+  })
+
+  it('Lenguaje: expresión oral, producción y fluidez siguen en casa (Art. 52)', () => {
+    for (const id of Object.keys(VARIANTES)) expect(id).not.toMatch(/-(eo|pt|fl)-/)
+  })
+})
+
+describe('acentos de los juegos de Lenguaje', () => {
+  it('la tilde sale de la regla y coincide con la palabra bien escrita', async () => {
+    const { _ACENTOS: A } = await import('./variantesLeng.js')
+    const escritas = [...A.PAL34, ...A.PAL56, ...A.SOBRE].map((p) =>
+      A.bienEscrita(p.slice(0, -1), p.at(-1)),
+    )
+    expect(escritas.join(' ')).toBe(
+      'camión árbol lápiz reloj mesa pájaro canción música papá sofá fácil número ratón azúcar teléfono ventana corazón mariposa tomate jabalí lámpara pantalón césped café pelota caracol relámpago ' +
+        'matemática electricidad difícil brújula murciélago compás jamás examen exámenes carácter ángel lápices corazones periódico también débil árboles república caminar libreta crisis maniquí ' +
+        'cómpramelo devuélvemelo entrégaselo dígaselo explícamelo cuéntaselo escríbeselo',
+    )
   })
 })

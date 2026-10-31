@@ -10,6 +10,7 @@
 // con `items` (lo que el niño toca en orden) y `correcta` = los items en el
 // orden bueno unidos con ' · '.
 import { emojis, enLetras, mezclar, opciones, pick, rnd } from './generadores.js'
+import { VARIANTES_LENG } from './variantesLeng.js'
 import { VARIANTES_MAT } from './variantesMat.js'
 
 const SEP = ' · '
@@ -767,5 +768,5 @@ const OBJ = { círculo: '⚽', triángulo: '🍕', cuadrado: '🖼️', rectáng
 const forma1 = (k) =>
   `<svg class="figura" viewBox="0 0 60 58" role="img" aria-label="Figura"><g stroke="var(--fam-deep)" stroke-width="2.5">${FIG[k]('var(--sun)')}</g></svg>`
 
-export const VARIANTES = { ...V1, ...VARIANTES_MAT }
+export const VARIANTES = { ...V1, ...VARIANTES_MAT, ...VARIANTES_LENG }
 export { SEP }
