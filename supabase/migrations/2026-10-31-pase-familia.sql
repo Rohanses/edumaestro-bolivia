@@ -73,6 +73,7 @@ CREATE INDEX IF NOT EXISTS familia_pagos_padre ON public.familia_pagos (padre_id
 CREATE INDEX IF NOT EXISTS familia_pagos_estado ON public.familia_pagos (estado, creado DESC);
 
 ALTER TABLE public.familia_pagos ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT ON public.familia_pagos TO authenticated;
 
 DROP POLICY IF EXISTS familia_pagos_ver ON public.familia_pagos;
 CREATE POLICY familia_pagos_ver ON public.familia_pagos
