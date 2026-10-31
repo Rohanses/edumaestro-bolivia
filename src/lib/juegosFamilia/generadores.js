@@ -5,6 +5,7 @@
 
 import { GEN_456, JUEGOS_456, cuerpo } from './generadores456.js'
 import { GEN_MAS, JUEGOS_MAS, LECTURAS_MAS } from './generadoresMas.js'
+import { VARIANTES } from './variantes.js'
 
 // Los cuerpos de 3.° se dibujan igual que los de 4.°, en vez de un emoji.
 const SOLIDO = { '🧊': 'cubo', '📦': 'prisma', '🥫': 'cilindro' }
@@ -1331,8 +1332,10 @@ export const nombreJuego = (id, nivel) => {
 }
 
 /** Una ronda: 6 ejercicios (3 preguntas si es lectura); el reto son 40 de cálculo rápido. */
-export function armarRonda(id, nivel, reto = false) {
+export function armarRonda(id, nivel, reto = false, variante = null) {
   if (reto) return Array.from({ length: 40 }, () => GEN['reto-3'].L())
+  const v = variante ? VARIANTES[id]?.find((x) => x.clave === variante) : null
+  if (v) return seis(() => v.gen[nivel]())
   const lp = LECTURAS_POR[id]
   if (lp) {
     const lect = pick(lp.banco[nivel])
@@ -1346,14 +1349,31 @@ export function armarRonda(id, nivel, reto = false) {
       hablar: p,
     }))
   }
+  return seis((k) => GEN[id][nivel](k))
+}
+
+/** Seis ejercicios distintos de un generador. */
+function seis(gen) {
   const vistos = new Set()
   const r = []
   for (let i = 0; r.length < 6 && i < 300; i++) {
-    const e = GEN[id][nivel](r.length)
-    const clave = [e.pregunta, e.contexto, e.visual, e.serie, e.correcta].join('|')
+    const e = gen(r.length)
+    const clave = [e.pregunta, e.contexto, e.visual, e.serie, e.items, e.correcta].join('|')
     if (vistos.has(clave)) continue
     vistos.add(clave)
     r.push(e)
   }
   return r
+}
+
+/**
+ * Los juegos de un aprendizaje: el de siempre (clave null) y los de
+ * variantes.js. El nombre del de siempre puede cambiar por nivel.
+ */
+export function juegosDe(id, nivel = 'N') {
+  if (!JUEGOS[id]) return []
+  return [
+    { clave: null, nombre: nombreJuego(id, nivel) },
+    ...(VARIANTES[id] ?? []).map((v) => ({ clave: v.clave, nombre: v.nombre })),
+  ]
 }
