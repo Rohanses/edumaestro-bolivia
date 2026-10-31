@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { fechaLarga, horarioDe } from '../lib/hoyEnClase.js'
 import { nombreDia } from '../lib/horarioCuaderno.js'
 import { desdeISO } from '../lib/calendarioEscolar.js'
@@ -18,17 +19,20 @@ const ESTADO = {
   'sin-hora': { texto: 'Hoy', clase: 'bg-primary/10 text-primary' },
 }
 
-function Boton({ children, onClick, principal = false, disabled = false, titulo }) {
+function Boton({ children, onClick, principal = false, camara = false, disabled = false, titulo, ...resto }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       title={titulo}
+      {...resto}
       className={`rounded-xl px-3 py-2 text-sm font-semibold disabled:opacity-50 ${
         principal
           ? 'bg-primary text-white hover:bg-primary/90'
-          : 'border border-border bg-card text-slate-700 hover:border-primary hover:text-primary'
+          : camara
+            ? 'border-2 border-accent bg-accent-soft text-accent-strong hover:bg-accent-soft/70'
+            : 'border border-border bg-card text-slate-700 hover:border-primary hover:text-primary'
       }`}
     >
       {children}
@@ -48,7 +52,12 @@ export default function HoyEnClase({
   sinClasesHoy = null,
   onSinClases,
   onHuboClases,
+  onTareas,
+  tareaDe,
 }) {
+  // De qué curso está abierto «Imprimir»: los tres PDF juntos, para que el 📷
+  // de las tareas quepa al lado de «Pasar lista» en el celular (31-10-2026).
+  const [imprimirDe, setImprimirDe] = useState(null)
   // Hoy marcado «sin clases» (reunión, paro…): no hay lista que pasar.
   const conClase = sinClasesHoy ? [] : items.filter((x) => !x.sinClaseHoy)
 
@@ -165,12 +174,27 @@ export default function HoyEnClase({
                 {clase?.productos?.length ? (
                   <Boton onClick={() => onPasarLista(item, 'evaluar')}>Evaluar</Boton>
                 ) : null}
-                {conGuia ? (
-                  <Boton disabled={ocupado} onClick={() => onDescargar('guia', item)}>
-                    Guía de hoy (PDF)
+                {onTareas ? (
+                  <Boton camara onClick={() => onTareas(item)}>
+                    📷 Tarea y fotos
                   </Boton>
                 ) : null}
                 {clase ? (
+                  <Boton
+                    aria-expanded={imprimirDe === curso.id}
+                    onClick={() => setImprimirDe((x) => (x === curso.id ? null : curso.id))}
+                  >
+                    🖨️ Imprimir {imprimirDe === curso.id ? '▴' : '▾'}
+                  </Boton>
+                ) : null}
+              </div>
+              {clase && imprimirDe === curso.id ? (
+                <div className="mt-2 flex flex-wrap gap-2 rounded-xl bg-surface p-2">
+                  {conGuia ? (
+                    <Boton disabled={ocupado} onClick={() => onDescargar('guia', item)}>
+                      Guía de hoy (PDF)
+                    </Boton>
+                  ) : null}
                   <Boton
                     disabled={ocupado}
                     onClick={() => onDescargar('lista', item)}
@@ -178,13 +202,16 @@ export default function HoyEnClase({
                   >
                     Lista para evaluar (PDF)
                   </Boton>
-                ) : null}
-                {conGuia ? (
-                  <Boton disabled={ocupado} onClick={() => onDescargar('pagina', item)}>
-                    Página del cuadernillo (PDF)
-                  </Boton>
-                ) : null}
-              </div>
+                  {conGuia ? (
+                    <Boton disabled={ocupado} onClick={() => onDescargar('pagina', item)}>
+                      Página del cuadernillo (PDF)
+                    </Boton>
+                  ) : null}
+                </div>
+              ) : null}
+              {tareaDe?.(item) ? (
+                <p className="mt-2 text-xs text-slate-600">📁 {tareaDe(item)}</p>
+              ) : null}
             </article>
           )
         })}

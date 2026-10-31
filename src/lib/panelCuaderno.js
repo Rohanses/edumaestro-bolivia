@@ -31,3 +31,10 @@ export function filtrarHerramientas(herramientas, { grupo = 'todo', busqueda = '
     .map(({ h }) => h)
 }
 
+
+/** ¿La herramienta sigue «NUEVO»? Hasta su `nuevoHasta` (AAAA-MM-DD, la fecha local). */
+const hoyISO = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+export const esNueva = (h, hoy = hoyISO()) => Boolean(h.nuevoHasta && hoy <= h.nuevoHasta)
