@@ -56,6 +56,8 @@ function responderBien() {
 
 beforeEach(() => {
   guardado = {}
+  // Cada aprendizaje rota entre sus juegos: estas pruebas juegan el de siempre.
+  localStorage.clear()
 })
 afterEach(() => {
   cleanup()

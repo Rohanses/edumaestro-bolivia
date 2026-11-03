@@ -5,7 +5,14 @@ import {
   cargarActividadesAprendizaje,
   cursoDelHijo,
 } from '../../lib/familiaHijos.js'
-import { armarRonda, frac, nombreJuego, pick } from '../../lib/juegosFamilia/generadores.js'
+import {
+  armarRonda,
+  frac,
+  juegosDe,
+  nombreJuego,
+  pick,
+} from '../../lib/juegosFamilia/generadores.js'
+import { SEP } from '../../lib/juegosFamilia/variantes.js'
 import {
   ALBUM,
   ESCALON,
@@ -193,10 +200,14 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
   const conCandado = (a) => juegoConCandado(pase?.estado, a, gratis)
   const abrirPase = () => setPantalla((p) => ({ tipo: 'pase', desde: p }))
   const franjaPase = <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
-  const jugar = (id, reto = false) => {
+  // Varios juegos por aprendizaje (31-10-2026): «▶ Jugar» va rotando entre
+  // ellos para que cada día toque una forma distinta; también se puede elegir.
+  const jugar = (id, reto = false, variante) => {
     const a = aprendizajes.find((x) => x.id === id)
     if (a && conCandado(a)) return abrirPase()
-    setPantalla({ tipo: 'juego', id, reto, vez: Date.now() })
+    const v = variante === undefined && !reto ? siguienteJuego(hijo.id, id) : (variante ?? null)
+    if (!reto) recordarJuego(hijo.id, id, v)
+    setPantalla({ tipo: 'juego', id, reto, variante: v, vez: Date.now() })
   }
   const abrirCasa = (a, nivel) =>
     setPantalla({
@@ -281,6 +292,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
             a={a}
             pr={pr}
             reto={pantalla.reto}
+            variante={pantalla.variante}
             hijo={hijo}
             onSalir={() => setPantalla({ tipo: 'camino', area: a.area })}
             onTerminar={(fin) => {
@@ -413,6 +425,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
             onCasa={(x) => abrirCasa(x)}
             onNivel={(a, nivel) => guardar(a.id, cambiarNivel(prDe(a.id), nivel))}
             onMiniReto={abrirMiniReto}
+            onElegir={(a, clave) => jugar(a.id, false, clave)}
           />
         </div>
         {capa}
@@ -610,6 +623,7 @@ function Camino({
   onCasa,
   onNivel,
   onMiniReto,
+  onElegir = () => {},
 }) {
   const m = MATERIAS[area]
   const sig = siguienteDe(lista, prog)
@@ -701,13 +715,26 @@ function Camino({
                         <div className="tipo">
                           {a.modo === 'juego' ? (
                             <>
-                              Juego: <strong>{nombreJuego(a.id, nivel)}</strong>
+                              {juegosDe(a.id, nivel).length > 1 ? (
+                                `${juegosDe(a.id, nivel).length} juegos`
+                              ) : (
+                                <>
+                                  {juegosDe(a.id, nivel).length > 1 ? (
+                                    `${juegosDe(a.id, nivel).length} juegos`
+                                  ) : (
+                                    <>
+                                      Juego: <strong>{nombreJuego(a.id, nivel)}</strong>
+                                    </>
+                                  )}
+                                </>
+                              )}
                               {casa ? ' · ' : ''}
                             </>
                           ) : null}
                           {casa ? `En casa: «${casa.titulo}»` : ''}
                         </div>
                       ) : null}
+                      <ListaJuegos a={a} nivel={nivel} candado={candado(a)} onElegir={onElegir} />
                       {ultimo ? (
                         <div className="tipo">
                           Última vez ({fechaCorta(ultimo.fecha)}):{' '}
@@ -734,6 +761,7 @@ function Camino({
                             {casa ? `En casa: «${casa.titulo}»` : ''}
                           </div>
                         ) : null}
+                        <ListaJuegos a={a} nivel={nivel} candado={candado(a)} onElegir={onElegir} />
                         {ultimo ? (
                           <div className="tipo">
                             Última vez ({fechaCorta(ultimo.fecha)}):{' '}
@@ -1290,13 +1318,13 @@ function listo(e) {
   return true
 }
 
-function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
+function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
   const repaso = pr.nivel === 'OK'
   const nivel = repaso ? 'L' : pr.nivel
   const [j, setJ] = useState(() => {
     // Para «¿Verdad o mentira?»: la respuesta que se muestra, mitad de las
     // veces la correcta y mitad una equivocada. Se elige al armar la ronda.
-    const ronda = armarRonda(a.id, nivel, reto).map((x) => ({
+    const ronda = armarRonda(a.id, nivel, reto, variante).map((x) => ({
       ...x,
       vfCand:
         Math.random() < 0.5 || x.ops.length < 2
@@ -1411,21 +1439,27 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
   const conMesa = e.ayudaTipo && e.abierta
   const ocultas = conMesa && !listo(e)
   const largas = e.tipo === 'lectura' || e.tipo === 'oral' || e.largas
-  const modos = reto || j.carrera ? [] : largas ? ['elige', 'vf'] : ['elige', 'globos', 'vf']
+  const ordenar = e.tipo === 'ordena'
+  const modos =
+    reto || j.carrera || ordenar ? [] : largas ? ['elige', 'vf'] : ['elige', 'globos', 'vf']
   const modo = modos.includes(modoElegido) ? modoElegido : 'elige'
   // ¿Verdad o mentira?: se muestra UNA respuesta y el niño dice si es cierta.
   // Si descubre que es falsa, después elige la verdadera entre las demás.
-  const vfActivo = modo === 'vf' && !e.vfHecho && !conMesa && !j.pista && !j.marca
+  const vfActivo = modo === 'vf' && !ordenar && !e.vfHecho && !conMesa && !j.pista && !j.marca
   const candidato = e.vfCand ?? e.correcta
   const tipoTxt = reto
     ? 'Reto: carrera de 60 segundos'
-    : `${repaso ? 'Repaso · ' : ''}${nombreJuego(a.id, nivel)}`
+    : `${repaso ? 'Repaso · ' : ''}${
+        juegosDe(a.id, nivel).find((x) => x.clave === variante)?.nombre ?? nombreJuego(a.id, nivel)
+      }`
 
   const responder = (o) => {
     if (j.marca || j.fin) return
     if (String(e.correcta) === String(o)) {
       const r =
-        j.intentos === 0 && !e.abierta && !(e.tipo === 'oral' && j.vioTexto) ? 'solo' : 'ayuda'
+        j.intentos === 0 && !e.abierta && !((e.tipo === 'oral' || e.relato) && j.vioTexto)
+          ? 'solo'
+          : 'ayuda'
       setJ((x) => ({
         ...x,
         res: Object.assign([...x.res], { [x.i]: r }),
@@ -1586,7 +1620,7 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
           ) : null}
         </div>
         {e.tipo === 'lectura' ? <div className="texto">{e.texto}</div> : null}
-        {e.tipo === 'oral' ? (
+        {e.tipo === 'oral' || e.relato ? (
           <div className="relato">
             <button type="button" className="jugar" onClick={() => hablar(e.texto)}>
               🔊 Escuchar el relato
@@ -1666,9 +1700,19 @@ function Juego({ a, pr, reto, hijo, onSalir, onTerminar }) {
         {modo === 'vf' && e.vfHecho && !j.marca && !j.pista ? (
           <div className="vf-bien">¡Bien visto, era mentira! Entonces, ¿cuál es?</div>
         ) : null}
+        {ordenar ? (
+          <Ordena
+            key={j.i}
+            e={e}
+            marca={j.marca}
+            onListo={(seq) => {
+              responder(seq.join(SEP))
+            }}
+          />
+        ) : null}
         <div
           className={`opciones ${largas ? 'largas' : ''} ${modo === 'globos' && !conMesa ? 'globos' : ''}`}
-          hidden={ocultas || vfActivo}
+          hidden={ocultas || vfActivo || ordenar}
         >
           {e.ops.map((o) => {
             const s = String(o)
@@ -2292,5 +2336,97 @@ function Resultado({
         «Superado en casa» no reemplaza la evaluación de la escuela: esa la pone su maestro.
       </p>
     </section>
+  )
+}
+
+// ── Ordenar: el niño toca las cosas en orden ─────────────────────────────────
+function Ordena({ e, marca, onListo }) {
+  const [seq, setSeq] = useState([])
+  const tocar = (it) => {
+    if (marca || seq.includes(it)) return
+    const nueva = [...seq, it]
+    // Completo: se responde y se vacía. Si estaba bien, la marca muestra el
+    // orden bueno; si no, queda vacío para volver a probar con la pista.
+    if (nueva.length === e.items.length) {
+      onListo(nueva)
+      setSeq([])
+    } else setSeq(nueva)
+  }
+  const final = marca ? String(e.correcta).split(SEP) : seq
+  return (
+    <div className="ordena">
+      <div className="ordena-fila" aria-label="Tu orden">
+        {e.items.map((_, k) => (
+          <span key={k} className={`ordena-hueco ${final[k] ? 'lleno' : ''} ${marca ? 'ok' : ''}`}>
+            {final[k] ?? k + 1}
+          </span>
+        ))}
+      </div>
+      <div className="ordena-items">
+        {e.items.map((it) => (
+          <button
+            key={it}
+            type="button"
+            className={`op ${seq.includes(it) ? 'usado' : ''}`}
+            disabled={Boolean(marca) || seq.includes(it)}
+            onClick={() => tocar(it)}
+          >
+            {it}
+          </button>
+        ))}
+      </div>
+      {seq.length > 0 && !marca ? (
+        <button type="button" className="sec ordena-borrar" onClick={() => setSeq([])}>
+          ↺ Empezar de nuevo
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+// Qué juego de cada aprendizaje tocó la última vez, para rotar. Sólo en el
+// celular: si se pierde, vuelve a empezar por el primero y no pasa nada.
+function claveRotacion(hijoId, id) {
+  return `familia-juego-${hijoId}-${id}`
+}
+function siguienteJuego(hijoId, id) {
+  const lista = juegosDe(id)
+  if (lista.length < 2) return null
+  let ultimo
+  try {
+    ultimo = localStorage.getItem(claveRotacion(hijoId, id))
+  } catch {
+    ultimo = undefined
+  }
+  if (ultimo == null) return lista[0].clave
+  const k = lista.findIndex((x) => String(x.clave) === ultimo)
+  return lista[(k + 1) % lista.length].clave
+}
+function recordarJuego(hijoId, id, clave) {
+  try {
+    localStorage.setItem(claveRotacion(hijoId, id), String(clave))
+  } catch {
+    // sin almacenamiento, sin rotación
+  }
+}
+
+/** Los juegos de un aprendizaje, para elegir uno en vez del que toca. */
+function ListaJuegos({ a, nivel, candado, onElegir }) {
+  const lista = a.modo === 'juego' ? juegosDe(a.id, nivel) : []
+  if (lista.length < 2) return null
+  return (
+    <div className="lista-juegos">
+      {lista.map((x) => (
+        <button
+          key={String(x.clave)}
+          type="button"
+          className="chip-elige"
+          onClick={() => onElegir(a, x.clave)}
+        >
+          {candado ? '🔒 ' : '🎮 '}
+          {x.nombre}
+        </button>
+      ))}
+    </div>
   )
 }
