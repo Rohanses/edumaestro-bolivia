@@ -22,7 +22,7 @@ const PACKS = [
     aprendizaje: 'Adición y sustracción en problemas',
     duracion: '2 periodos',
     hojas: 8,
-    tono: 'from-[#ffe2c2] to-[#ffc98f]',
+    tono: 'from-[#ffe6cc] to-[#fcc896]',
     chip: 'bg-accent/15 text-accent-strong',
     dibujo: 'tiendita',
     gratis: false,
@@ -40,7 +40,7 @@ const PACKS = [
     aprendizaje: 'Lectura fluida',
     duracion: '15 min diarios',
     hojas: 10,
-    tono: 'from-[#d9e7ff] to-[#a9c6f5]',
+    tono: 'from-[#fbe0ea] to-[#f4b6cd]',
     chip: 'bg-primary/10 text-primary',
     dibujo: 'teatro',
     gratis: true,
@@ -57,7 +57,7 @@ const PACKS = [
     aprendizaje: 'Motriz, pensamiento y lenguaje, socioafectiva',
     duracion: '40 min',
     hojas: 9,
-    tono: 'from-[#d8f0dd] to-[#a6dbb3]',
+    tono: 'from-[#d9f0e3] to-[#a8dcc0]',
     chip: 'bg-success/15 text-success',
     dibujo: 'rincones',
     gratis: true,
@@ -74,7 +74,7 @@ const PACKS = [
     aprendizaje: 'Conciencia fonológica',
     duracion: '20 min',
     hojas: 8,
-    tono: 'from-[#f3dcf5] to-[#dcb2e3]',
+    tono: 'from-[#dde4f6] to-[#b3c2ea]',
     chip: 'bg-[#8e44ad]/12 text-[#7a3b95]',
     dibujo: 'sonidos',
     gratis: false,
@@ -91,7 +91,7 @@ const PACKS = [
     aprendizaje: 'Contar y comparar números',
     duracion: '20 min',
     hojas: 6,
-    tono: 'from-[#fff3c4] to-[#ffe08a]',
+    tono: 'from-[#fff1c9] to-[#fbdc85]',
     chip: 'bg-[#c99a1a]/15 text-[#8a6a10]',
     dibujo: 'llama',
     gratis: false,
@@ -107,7 +107,7 @@ const PACKS = [
     aprendizaje: 'Cálculo mental',
     duracion: '15 min diarios',
     hojas: 6,
-    tono: 'from-[#dff3f4] to-[#a9dde0]',
+    tono: 'from-[#ffe6cc] to-[#fcc896]',
     chip: 'bg-[#087e87]/12 text-[#087e87]',
     dibujo: 'charla',
     gratis: true,
@@ -123,7 +123,7 @@ const PACKS = [
     aprendizaje: 'Resolución de problemas',
     duracion: '2 periodos',
     hojas: 7,
-    tono: 'from-[#ffe0d6] to-[#ffb9a3]',
+    tono: 'from-[#fbe0ea] to-[#f4b6cd]',
     chip: 'bg-accent/15 text-accent-strong',
     dibujo: 'feria',
     gratis: false,
@@ -139,7 +139,7 @@ const PACKS = [
     aprendizaje: 'Autoevaluación (5 puntos)',
     duracion: '10 min al cierre',
     hojas: 5,
-    tono: 'from-[#e3f5e1] to-[#b9e2b3]',
+    tono: 'from-[#d9f0e3] to-[#a8dcc0]',
     chip: 'bg-success/15 text-success',
     dibujo: 'semaforo',
     gratis: true,
@@ -152,7 +152,21 @@ const PACKS = [
  * Planes 2023; los grupos salen de la Ruta de refuerzo del Cuaderno. El texto «Para tu PDC»
  * es la línea que el botón «+ A mi PDC» pegaría en estrategias metodológicas.
  */
-const COLORES = ['bg-primary', 'bg-success', 'bg-accent', 'bg-[#8e44ad]']
+// Colores del aguayo: dan identidad boliviana a la sección en pantalla. Las hojas
+// impresas van en blanco y negro (estilo «Para colorear»), porque casi todo se fotocopia.
+const AGUAYO = ['#c2185b', '#f08a24', '#23845a', '#f5c13d', '#26408b']
+const COLORES = ['bg-[#c2185b]', 'bg-[#f08a24]', 'bg-[#23845a]', 'bg-[#26408b]']
+
+function Aguayo({ className = '' }) {
+  const franjas = [AGUAYO[0], AGUAYO[3], AGUAYO[2], '#ffffff', AGUAYO[1], AGUAYO[4], AGUAYO[0]]
+  return (
+    <div className={`flex h-2.5 flex-col ${className}`} aria-hidden="true">
+      {franjas.map((c, i) => (
+        <div key={i} className="flex-1" style={{ background: c }} />
+      ))}
+    </div>
+  )
+}
 const GUIAS = {
   tiendita: {
     para: 'resuelva sumas y restas de hasta tres cifras comprando y vendiendo',
@@ -352,6 +366,9 @@ const HOJAS = {
     'Registro',
   ],
 }
+
+// Packs con hojas ya dibujadas en blanco y negro: se muestran las miniaturas reales.
+const CON_HOJAS = new Set(['lectura', 'rincones', 'sonidos', 'llama', 'charla'])
 
 const PRONTO = [
   ['Estaciones por nivel', '🧭'],
@@ -802,6 +819,7 @@ function Catalogo({ abrir }) {
               </span>
               <Dibujo tipo={destacado.dibujo} className="mx-auto mt-4 h-44 w-full max-w-sm" />
             </div>
+            <Aguayo className="h-3" />
             <div className="space-y-2 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -847,6 +865,7 @@ function Catalogo({ abrir }) {
                 )}
                 <Dibujo tipo={p.dibujo} className="h-24 w-full" />
               </div>
+              <Aguayo />
               <div className="flex flex-1 flex-col gap-1.5 p-3">
                 <p className="font-display text-sm font-extrabold leading-tight text-slate-900">
                   {p.titulo}
@@ -910,6 +929,7 @@ function Detalle({ pack, volver }) {
         </button>
         <Dibujo tipo={pack.dibujo} className="mx-auto mt-2 h-48 w-full max-w-md" />
       </div>
+      <Aguayo className="-mx-4 -mt-4 h-3 md:mx-0" />
 
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-3">
@@ -1035,7 +1055,15 @@ function Detalle({ pack, volver }) {
           <div className="grid grid-cols-4 gap-2">
             {HOJAS[pack.id].map((t, i) => (
               <Hoja key={t} titulo={t} bloqueada={i > 1}>
-                {lineas(6 - (i % 3))}
+                {CON_HOJAS.has(pack.id) ? (
+                  <img
+                    src={`/packs/hojas/${pack.id}-${i + 1}.jpg`}
+                    alt={`Hoja ${i + 1}: ${t}`}
+                    className="-mx-2 -mt-3 h-[calc(100%+1.25rem)] w-[calc(100%+1rem)] max-w-none object-cover object-top"
+                  />
+                ) : (
+                  lineas(6 - (i % 3))
+                )}
               </Hoja>
             ))}
           </div>
