@@ -320,7 +320,7 @@ export default function Dashboard() {
 
       <MiCuadernoInicio userId={profile?.id ?? user?.id} />
 
-      {/* MAQUETA 31-10-2026: entrada a los Packs didácticos. */}
+      {/* Entrada a los Packs didácticos. */}
       <Link
         to="/packs"
         className="flex items-center gap-3 overflow-hidden rounded-[20px] border border-border bg-gradient-to-r from-[#fff3e0] to-[#ffe2c2] p-4"
