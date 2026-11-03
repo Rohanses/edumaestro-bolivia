@@ -8,6 +8,7 @@ import {
   capacidadFamilia,
   caminoGeneral,
   informeSecundaria,
+  juegosCap,
   pasosDe,
   siguientePaso,
 } from '../../lib/familiaSecundaria/capacidades.js'
@@ -133,12 +134,20 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
   const gratis = gratisPorMateria(lista)
   const conCandado = (c) => juegoConCandado(pase?.estado, c, gratis)
   const abrirPase = () => setPantalla({ tipo: 'pase' })
-  const jugar = (c) => {
+  // Sin elegir, rota: cada vez toca el juego siguiente de la capacidad.
+  const jugar = (c, elegido) => {
     if (conCandado(c)) return abrirPase()
     const nivel = prDe(c.id).nivel
-    const ronda = armarRonda(c.id, nivel, { evitar: usados.current[c.id] ?? [] })
+    const clave = elegido !== undefined ? elegido : siguienteJuego(hijo.id, c.id)
+    const ronda = armarRonda(c.id, nivel, {
+      evitar: usados.current[c.id] ?? [],
+      variante: clave,
+      grado: hijo.grado,
+    })
     usados.current[c.id] = [...new Set(ronda.map((e) => e.origen))]
-    setPantalla({ tipo: 'juego', id: c.id, ronda, vez: Date.now() })
+    recordarJuego(hijo.id, c.id, clave)
+    const nombre = juegosCap(c.id).find((x) => x.clave === clave)?.nombre ?? c.juego
+    setPantalla({ tipo: 'juego', id: c.id, ronda, nombre, vez: Date.now() })
   }
   const registrarCasa = (c, r) => {
     // En Escritura, Oral e Indagación lo que cuenta la familia mueve la
@@ -201,6 +210,7 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
             c={c}
             pr={pr}
             ronda={pantalla.ronda}
+            nombre={pantalla.nombre}
             hijo={hijo}
             onSalir={inicio}
             onTerminar={(fin) => {
@@ -314,6 +324,54 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
   )
 }
 
+// Qué juego de cada capacidad tocó la última vez, para rotar. Sólo en el
+// celular: si se pierde, vuelve a empezar por el primero y no pasa nada.
+const claveRotacion = (hijoId, id) => `familia-sec-juego-${hijoId}-${id}`
+function siguienteJuego(hijoId, id) {
+  const lista = juegosCap(id)
+  if (lista.length < 2) return null
+  let ultimo
+  try {
+    ultimo = localStorage.getItem(claveRotacion(hijoId, id))
+  } catch {
+    ultimo = null
+  }
+  if (ultimo == null) return lista[0].clave
+  const k = lista.findIndex((x) => String(x.clave) === ultimo)
+  return lista[(k + 1) % lista.length].clave
+}
+function recordarJuego(hijoId, id, clave) {
+  try {
+    localStorage.setItem(claveRotacion(hijoId, id), String(clave))
+  } catch {
+    // sin almacenamiento, sin rotación
+  }
+}
+
+/** Todos los juegos de una capacidad, plegados para no llenar la tarjeta. */
+function ListaJuegosSec({ c, candado, onElegir }) {
+  const lista = juegosCap(c.id)
+  if (lista.length < 2) return null
+  return (
+    <details className="cambiar">
+      <summary>🎮 Elegir otro juego ({lista.length})</summary>
+      <div className="sec-juegos">
+        {lista.map((x) => (
+          <button
+            key={String(x.clave)}
+            type="button"
+            className="sec-chip"
+            onClick={() => onElegir(c, x.clave)}
+          >
+            {candado ? '🔒 ' : ''}
+            {x.nombre}
+          </button>
+        ))}
+      </div>
+    </details>
+  )
+}
+
 const RESULTADO_CASA = { si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }
 
 // ── Inicio: las cinco capacidades y, abajo, lo de la mamá o el papá ──────────
@@ -407,6 +465,7 @@ function Inicio({
                   {repaso ? '🔁 Repasar en casa' : '🏠 Hacer en casa'}
                 </button>
               )}
+              <ListaJuegosSec c={c} candado={candado(c)} onElegir={onJugar} />
               <details className="cambiar">
                 <summary>Qué mira su maestro en esta capacidad</summary>
                 <ul className="cap-crit">
@@ -515,7 +574,7 @@ function hablar(texto) {
   }
 }
 
-function Juego({ c, pr, ronda, hijo, onSalir, onTerminar }) {
+function Juego({ c, pr, ronda, nombre, hijo, onSalir, onTerminar }) {
   const repaso = pr.nivel === 'OK'
   const nivel = repaso ? 'L' : pr.nivel
   const [j, setJ] = useState({
@@ -632,7 +691,7 @@ function Juego({ c, pr, ronda, hijo, onSalir, onTerminar }) {
         <div className="tipo-juego">
           <span>
             {repaso ? 'Repaso · ' : ''}
-            {c.juego} · {icono(nivel)}
+            {nombre ?? c.juego} · {icono(nivel)}
           </span>
           {e.tipo === 'lectura' ? (
             <button type="button" className="oir" onClick={() => hablar(`${e.titulo}. ${e.texto}`)}>

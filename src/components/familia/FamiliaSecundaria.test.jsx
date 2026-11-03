@@ -41,6 +41,8 @@ function responderBien() {
 
 beforeEach(() => {
   guardado = {}
+  // La rotación de juegos vive en el celular: cada prueba empieza de cero.
+  localStorage.clear()
 })
 afterEach(() => {
   cleanup()
@@ -87,5 +89,21 @@ describe('FamiliaSecundaria', () => {
     fireEvent.click(boton('Guardar cómo les fue'))
     await act(async () => {})
     expect(guardado['sec-esc']).toMatchObject({ nivel: 'P', monedas: 8 })
+  })
+
+  it('cada vez toca otro juego de la capacidad, y se puede elegir uno', async () => {
+    await montar()
+    const lec = () => document.querySelectorAll('.cap')[0]
+    fireEvent.click(lec().querySelector('.jugar'))
+    expect(document.querySelector('.tipo-juego').textContent).toContain('Detective de textos')
+    fireEvent.click(boton('Salir'))
+    fireEvent.click(lec().querySelector('.jugar'))
+    expect(document.querySelector('.tipo-juego').textContent).toContain('Sinónimos en la oración')
+    fireEvent.click(boton('Salir'))
+    const chips = lec().querySelectorAll('.sec-chip')
+    expect(chips.length).toBeGreaterThanOrEqual(20)
+    fireEvent.click([...chips].find((b) => b.textContent.includes('Lee el cuadro')))
+    expect(document.querySelector('.tipo-juego').textContent).toContain('Lee el cuadro')
+    expect(document.querySelectorAll('.op').length).toBeGreaterThanOrEqual(3)
   })
 })

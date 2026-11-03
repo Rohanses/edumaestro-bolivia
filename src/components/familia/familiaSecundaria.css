@@ -265,3 +265,23 @@
   color: var(--fam-deep);
   font-size: 17px;
 }
+
+/* Elegir uno de los 20 juegos de una capacidad. */
+.familia-sec .sec-juegos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.familia-sec .sec-chip {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fam-deep);
+  border-radius: 99px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.familia-sec .sec-chip:active {
+  background: var(--fam-soft);
+}
