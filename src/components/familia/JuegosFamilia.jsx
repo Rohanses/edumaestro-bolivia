@@ -59,6 +59,21 @@ import {
   sumarSegundos,
 } from '../../lib/juegosFamilia/progreso.js'
 import { retoAlAzar } from '../../lib/juegosFamilia/miniRetos.js'
+import {
+  QUE_SIGNIFICA,
+  armarPrueba,
+  cerrarPrueba,
+  necesitaPrueba,
+} from '../../lib/juegosFamilia/pruebaInicio.js'
+import {
+  FIGURITA_3D,
+  ICONO,
+  ICONO_ESCALON,
+  KUSI,
+  img3d,
+  lugarDe,
+} from '../../lib/juegosFamilia/imagenes3d.js'
+import GuiaFamilia, { TarjetaGuia } from './GuiaFamilia.jsx'
 import { traducirError } from '../../lib/traducirError.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
@@ -206,6 +221,10 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
     const a = aprendizajes.find((x) => x.id === id)
     if (a && conCandado(a)) return abrirPase()
     const v = variante === undefined && !reto ? siguienteJuego(hijo.id, id) : (variante ?? null)
+    // Paso 1 de la Estrategia: la primera vez, una prueba corta lo ubica en
+    // su escalón (lib/juegosFamilia/pruebaInicio.js).
+    if (a && !reto && a.modo === 'juego' && necesitaPrueba(prActual(id)))
+      return setPantalla({ tipo: 'juego', id, prueba: true, vez: Date.now() })
     if (!reto) recordarJuego(hijo.id, id, v)
     setPantalla({ tipo: 'juego', id, reto, variante: v, vez: Date.now() })
   }
@@ -292,11 +311,23 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
             a={a}
             pr={pr}
             reto={pantalla.reto}
+            prueba={pantalla.prueba}
             variante={pantalla.variante}
             hijo={hijo}
             onSalir={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onSaltarPrueba={() => {
+              // Prefiere empezar desde el primer escalón: se anota como prueba
+              // hecha para no volver a ofrecerla.
+              guardar(a.id, cerrarPrueba(pr, [], [], fechaLocal()).pr)
+              jugar(a.id)
+            }}
             onTerminar={(fin) => {
               if (fin.reto) return setPantalla({ tipo: 'reto', id: a.id, bien: fin.bien })
+              if (fin.prueba) {
+                const cierre = cerrarPrueba(pr, fin.niveles, fin.res, fechaLocal())
+                guardar(a.id, cierre.pr)
+                return setPantalla({ tipo: 'ubicado', id: a.id, cierre })
+              }
               // La fecha del momento en que termina, no la del último dibujo:
               // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
               const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal()), {
@@ -316,6 +347,44 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
           />
         </div>
         {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'ubicado') {
+    const a = aprendizajes.find((x) => x.id === pantalla.id)
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          <Ubicado
+            a={a}
+            hijo={hijo}
+            cierre={pantalla.cierre}
+            onJugar={() => jugar(a.id)}
+            onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'guia') {
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          <GuiaFamilia
+            hijo={hijo}
+            nivel="Primaria"
+            onVolver={() => setPantalla(pantalla.desde ?? { tipo: 'materias' })}
+            onActividad={(id) =>
+              abrirCasa(
+                aprendizajes.find((x) => x.id === id),
+                'N',
+              )
+            }
+          />
+        </div>
       </div>
     )
   }
@@ -426,6 +495,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
             onNivel={(a, nivel) => guardar(a.id, cambiarNivel(prDe(a.id), nivel))}
             onMiniReto={abrirMiniReto}
             onElegir={(a, clave) => jugar(a.id, false, clave)}
+            onGuia={() => setPantalla((p) => ({ tipo: 'guia', desde: p }))}
           />
         </div>
         {capa}
@@ -453,10 +523,83 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
           total={total}
           onAlbum={() => setPantalla({ tipo: 'album' })}
           onArea={(area) => setPantalla({ tipo: 'camino', area })}
+          onGuia={() => setPantalla({ tipo: 'guia' })}
         />
       </div>
       {capa}
     </Marco>
+  )
+}
+
+// ── Íconos 3D (dueño, 04-11-2026): el mismo estilo de los Packs en todo ──────
+/** Un ícono 3D del banco; `alt` vacío porque al lado siempre va el texto. */
+export function Ic({ n, alt = '', className = '' }) {
+  return <img className={`ic3d ${className}`} src={img3d(n)} alt={alt} loading="lazy" />
+}
+/** La figurita 3D del álbum; si un día falta la imagen, queda el emoji. */
+function Figurita({ f, className = '' }) {
+  const n = FIGURITA_3D[f.n]
+  return n ? (
+    <img className={`fig3d ${className}`} src={img3d(n)} alt={f.n} loading="lazy" />
+  ) : (
+    <span className={className}>{f.e}</span>
+  )
+}
+const IcEscalon = ({ nivel, ...p }) => (
+  <Ic n={ICONO_ESCALON[nivel] ?? ICONO_ESCALON.N} alt={ESCALON[nivel] ?? ''} {...p} />
+)
+
+// ── Resultado de la prueba de inicio ────────────────────────────────────────
+function Ubicado({ a, hijo, cierre, onJugar, onCamino }) {
+  const { nivel, cuenta } = cierre
+  const q = QUE_SIGNIFICA[nivel]
+  const filas = [
+    ['N', 'Con objetos'],
+    ['P', 'Con números'],
+    ['L', 'Problemas'],
+  ]
+  return (
+    <section className="ubicado">
+      <span className="chip-juego">
+        <Ic n={ICONO.brujula} /> Resultado de la prueba
+      </span>
+      <div className="u-anillo" aria-hidden="true">
+        <IcEscalon nivel={nivel} className="grande" />
+      </div>
+      <h2>
+        {hijo.apodo} empieza en {ESCALON[nivel]}
+      </h2>
+      <Escalera nivel={nivel} />
+      <ul className="u-cuenta">
+        {filas.map(([k, t]) =>
+          cuenta[k]?.[1] ? (
+            <li key={k}>
+              <span>
+                <IcEscalon nivel={k} /> {t}
+              </span>
+              <b>
+                {cuenta[k][0]} de {cuenta[k][1]}
+              </b>
+            </li>
+          ) : null,
+        )}
+      </ul>
+      <div className="u-familia">
+        <b>Para la familia:</b> en la Estrategia Nacional esto es «{q.estrategia}». {q.texto}
+      </div>
+      <div className="trabajo">
+        <span className="eti">📌 Aprendizaje</span>
+        <strong>{a.texto}</strong>
+      </div>
+      <div className="botones">
+        <button type="button" className="jugar" onClick={onJugar}>
+          <Ic n={ICONO.jugar} /> Jugar ahora
+        </button>
+        <button type="button" className="sec" onClick={onCamino}>
+          Volver al camino
+        </button>
+      </div>
+    </section>
   )
 }
 
@@ -471,7 +614,7 @@ export function Escalera({ nivel, compacta }) {
       {ORDEN.map((k, i) => (
         <Fragment key={k}>
           <span className={i < actual ? 'hecho' : i === actual ? 'aqui' : ''} title={ESCALON[k]}>
-            {icono(k)}
+            <IcEscalon nivel={k} />
           </span>
           {i < 3 ? <i aria-hidden="true">›</i> : null}
         </Fragment>
@@ -494,7 +637,7 @@ function Barra({ n, t }) {
 }
 
 // ── Materias: Matemática y Lenguaje, con su avance; abajo, lo del papá ─────────
-function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea }) {
+function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea, onGuia }) {
   const min = minutosHoy(hijo.id)
   const semana = resumenSemana(aprendizajes, prog, hoy)
   const ganadas = aprendizajes.filter((a) => prog[a.id]?.nivel === 'OK')
@@ -546,6 +689,7 @@ function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea }) {
         })}
       </div>
       <div className="papa-titulo">Para la mamá o el papá</div>
+      <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
       <div className="semana">
         <div className="eti-s">
           Esta semana · {fechaCorta(semana.desde)} a {fechaCorta(hoy)}
@@ -624,6 +768,7 @@ function Camino({
   onNivel,
   onMiniReto,
   onElegir = () => {},
+  onGuia = () => {},
 }) {
   const m = MATERIAS[area]
   const sig = siguienteDe(lista, prog)
@@ -649,6 +794,7 @@ function Camino({
           Los {lista.length} aprendizajes de {hijo.grado}.° (Anexo 1). Pueden elegir cualquiera.
         </p>
       </div>
+      {hechos === lista.length ? <TarjetaGuia hijo={hijo} fin onAbrir={onGuia} /> : null}
       <div className="cumbre">
         🏔️ <span>{hechos === lista.length ? '¡Llegaron a la cumbre!' : 'La cumbre'}</span>
       </div>
@@ -669,14 +815,29 @@ function Camino({
                 className={`parada ${sup ? 'superado' : ''} ${aqui ? 'aqui' : ''} ${i % 2 ? 'der' : 'izq'}`}
               >
                 <div className="nodo" aria-hidden="true">
-                  {sup ? insigniaDe(a.id) : icono(pr.nivel)}
+                  <IcEscalon nivel={pr.nivel} />
                 </div>
                 <div className="p-tarjeta">
-                  {aqui ? <div className="estas">👣 Siguiente</div> : null}
+                  <img
+                    className="lugar"
+                    src={img3d(lugarDe(i).img)}
+                    alt={lugarDe(i).nombre}
+                    loading="lazy"
+                  />
+                  {aqui ? (
+                    <div className="estas">
+                      <Ic n={ICONO.tocar} /> Siguiente
+                    </div>
+                  ) : null}
                   <div className="dom">
                     {i + 1}. {a.dominio}
                     {a.modo === 'casa' ? ' · 🏠 en casa' : ''}
-                    {pr.monedas ? <span className="p-mon"> · 🪙 {pr.monedas}</span> : null}
+                    {pr.monedas ? (
+                      <span className="p-mon">
+                        {' '}
+                        · <Ic n={ICONO.moneda} /> {pr.monedas}
+                      </span>
+                    ) : null}
                   </div>
                   <h3>{a.texto}</h3>
                   <Escalera nivel={pr.nivel} />
@@ -692,13 +853,21 @@ function Camino({
                       className={`jugar ${candado(a) ? 'candado' : sup && !repaso ? 'suave' : ''}`}
                       onClick={() => onJugar(a)}
                     >
-                      {candado(a)
-                        ? '🔒 Jugar con el Pase familia'
-                        : repaso
-                          ? '🔁 Hacer el repaso'
-                          : sup
-                            ? 'Jugar otra vez'
-                            : '▶ Jugar'}
+                      {candado(a) ? (
+                        '🔒 Jugar con el Pase familia'
+                      ) : repaso ? (
+                        '🔁 Hacer el repaso'
+                      ) : sup ? (
+                        'Jugar otra vez'
+                      ) : necesitaPrueba(pr) ? (
+                        <>
+                          <Ic n={ICONO.brujula} /> Empezar: prueba de 3 min
+                        </>
+                      ) : (
+                        <>
+                          <Ic n={ICONO.jugar} /> Jugar
+                        </>
+                      )}
                     </button>
                   ) : (
                     <button
@@ -738,9 +907,11 @@ function Camino({
                       {ultimo ? (
                         <div className="tipo">
                           Última vez ({fechaCorta(ultimo.fecha)}):{' '}
-                          {ultimo.casa
-                            ? `en casa, «${{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[ultimo.resultado] ?? ''}»`
-                            : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
+                          {ultimo.inicio
+                            ? `prueba de inicio, empezó en ${ESCALON[ultimo.nivel] ?? ''}`
+                            : ultimo.casa
+                              ? `en casa, «${{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[ultimo.resultado] ?? ''}»`
+                              : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
                         </div>
                       ) : null}
                     </>
@@ -1028,12 +1199,14 @@ function Bolsa({ hijo, total, onAlbum }) {
         <span className="b-eti">Monedas de {hijo.apodo}</span>
         {onAlbum ? (
           <button type="button" className="b-album" onClick={onAlbum}>
-            📒 Álbum · {al.ganadas} de {ALBUM.length}
+            <Ic n={ICONO.medalla} /> Álbum · {al.ganadas} de {ALBUM.length}
           </button>
         ) : null}
       </div>
       <div className="b-fila">
-        <span className="b-total">🪙 {total}</span>
+        <span className="b-total">
+          <Ic n={ICONO.moneda} /> {total}
+        </span>
         <small>
           {al.completo
             ? '¡Álbum completo! 🎉'
@@ -1155,7 +1328,9 @@ function FiestaFigurita({ figurita, onCerrar }) {
         ))}
       </div>
       <div className="f-caja super">
-        <div className="f-emoji">{figurita.e}</div>
+        <div className="f-emoji f-rayos">
+          <Figurita f={figurita} className="grande" />
+        </div>
         <h2>¡Figurita nueva!</h2>
         <p className="f-ins">{figurita.n}</p>
         <p>{figurita.d}</p>
@@ -1175,7 +1350,9 @@ function Album({ hijo, total, onVolver }) {
       <button type="button" className="salir" onClick={onVolver}>
         ‹ Volver
       </button>
-      <h2>📒 Álbum de {hijo.apodo}</h2>
+      <h2>
+        <Ic n={ICONO.medalla} /> Álbum de {hijo.apodo}
+      </h2>
       <p className="mini">
         Animales de Bolivia · {al.ganadas} de {ALBUM.length}. Una figurita cada 20 monedas. Toquen
         una para leer su dato juntos.
@@ -1193,7 +1370,7 @@ function Album({ hijo, total, onVolver }) {
               aria-label={tiene ? f.n : `Figurita ${i + 1}: todavía no`}
               onClick={() => setAbierta(f)}
             >
-              <span aria-hidden="true">{f.e}</span>
+              <Figurita f={f} />
               <small>{tiene ? f.n : i === al.ganadas ? `🪙 ${(i + 1) * 20}` : '?'}</small>
             </button>
           )
@@ -1226,15 +1403,17 @@ function Album({ hijo, total, onVolver }) {
 const COLORES_CONFETI = ['#f2b53a', '#2f7d55', '#48a174', '#e0892b', '#7cc4f2']
 function Fiesta({ tipo, a, pr, msg, onCerrar }) {
   const grande =
-    tipo === 'super'
-      ? insigniaDe(a.id)
-      : tipo === 'sube'
-        ? icono(pr.nivel)
-        : tipo === 'dia1'
-          ? '⭐'
-          : tipo === 'repaso'
-            ? '🔁'
-            : '💪'
+    tipo === 'super' ? (
+      <Ic n={ICONO.trofeo} className="grande" />
+    ) : tipo === 'sube' ? (
+      <IcEscalon nivel={pr.nivel} className="grande" />
+    ) : tipo === 'dia1' ? (
+      <IcEscalon nivel="L" className="grande" />
+    ) : tipo === 'repaso' ? (
+      '🔁'
+    ) : (
+      <Ic n={ICONO.corazon} className="grande" />
+    )
   const titulo =
     tipo === 'super'
       ? '¡Nueva insignia!'
@@ -1263,7 +1442,10 @@ function Fiesta({ tipo, a, pr, msg, onCerrar }) {
         </div>
       ) : null}
       <div className={`f-caja ${tipo}`}>
-        <div className="f-emoji">{grande}</div>
+        <div className={`f-emoji ${conConfeti ? 'f-rayos' : ''}`}>
+          {grande}
+          {conConfeti ? <img className="kusi3d bien f-kusi" src={img3d(KUSI)} alt="" /> : null}
+        </div>
         <h2>{titulo}</h2>
         {tipo === 'super' ? <p className="f-ins">{a.texto}</p> : null}
         {tipo === 'sube' || tipo === 'super' ? (
@@ -1318,19 +1500,31 @@ function listo(e) {
   return true
 }
 
-function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
+function Juego({
+  a,
+  pr,
+  reto,
+  prueba = false,
+  variante = null,
+  hijo,
+  onSalir,
+  onSaltarPrueba,
+  onTerminar,
+}) {
   const repaso = pr.nivel === 'OK'
   const nivel = repaso ? 'L' : pr.nivel
   const [j, setJ] = useState(() => {
     // Para «¿Verdad o mentira?»: la respuesta que se muestra, mitad de las
     // veces la correcta y mitad una equivocada. Se elige al armar la ronda.
-    const ronda = armarRonda(a.id, nivel, reto, variante).map((x) => ({
-      ...x,
-      vfCand:
-        Math.random() < 0.5 || x.ops.length < 2
-          ? x.correcta
-          : pick(x.ops.filter((o) => String(o) !== String(x.correcta))),
-    }))
+    const ronda = (prueba ? armarPrueba(a.id) : armarRonda(a.id, nivel, reto, variante)).map(
+      (x) => ({
+        ...x,
+        vfCand:
+          Math.random() < 0.5 || x.ops.length < 2
+            ? x.correcta
+            : pick(x.ops.filter((o) => String(o) !== String(x.correcta))),
+      }),
+    )
     return {
       ronda,
       i: 0,
@@ -1383,7 +1577,7 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
     }
   }
   // Mini reto sorpresa: más o menos 1 de cada 3 rondas, a mitad de la ronda.
-  const [sorpresa] = useState(() => (!reto && tocaMiniReto() ? retoAlAzar(a.id) : null))
+  const [sorpresa] = useState(() => (!reto && !prueba && tocaMiniReto() ? retoAlAzar(a.id) : null))
   const [sorpresaLista, setSorpresaLista] = useState(false)
   const retoHecho = useRef(false)
 
@@ -1393,6 +1587,12 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
       terminado.current = true
       if (reto)
         return onTerminar({ reto: true, bien: estado.res.filter((r) => r === 'solo').length })
+      if (prueba)
+        return onTerminar({
+          prueba: true,
+          niveles: estado.ronda.map((x) => x.nivelPrueba),
+          res: estado.ronda.map((_, k) => estado.res[k] ?? 'no'),
+        })
       onTerminar({
         res: estado.carrera ? estado.res : estado.ronda.map((_, k) => estado.res[k] ?? 'no'),
         errores: estado.errores,
@@ -1400,7 +1600,7 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
         miniReto: retoHecho.current,
       })
     },
-    [reto, onTerminar],
+    [reto, prueba, onTerminar],
   )
 
   // Minutos del día y reloj de la carrera.
@@ -1441,7 +1641,11 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
   const largas = e.tipo === 'lectura' || e.tipo === 'oral' || e.largas
   const ordenar = e.tipo === 'ordena'
   const modos =
-    reto || j.carrera || ordenar ? [] : largas ? ['elige', 'vf'] : ['elige', 'globos', 'vf']
+    reto || prueba || j.carrera || ordenar
+      ? []
+      : largas
+        ? ['elige', 'vf']
+        : ['elige', 'globos', 'vf']
   const modo = modos.includes(modoElegido) ? modoElegido : 'elige'
   // ¿Verdad o mentira?: se muestra UNA respuesta y el niño dice si es cierta.
   // Si descubre que es falsa, después elige la verdadera entre las demás.
@@ -1449,9 +1653,12 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
   const candidato = e.vfCand ?? e.correcta
   const tipoTxt = reto
     ? 'Reto: carrera de 60 segundos'
-    : `${repaso ? 'Repaso · ' : ''}${
-        juegosDe(a.id, nivel).find((x) => x.clave === variante)?.nombre ?? nombreJuego(a.id, nivel)
-      }`
+    : prueba
+      ? `¿Por dónde empezamos? · ${j.i + 1} de ${j.ronda.length}`
+      : `${repaso ? 'Repaso · ' : ''}${
+          juegosDe(a.id, nivel).find((x) => x.clave === variante)?.nombre ??
+          nombreJuego(a.id, nivel)
+        }`
 
   const responder = (o) => {
     if (j.marca || j.fin) return
@@ -1487,7 +1694,7 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
           : j.errores,
     }
     const descartadas = [...(e.descartadas ?? []), String(o)]
-    if (j.carrera || j.intentos >= 1) {
+    if (j.carrera || prueba || j.intentos >= 1) {
       // En la carrera o al segundo error se muestra la correcta y se sigue.
       setJ((y) => ({
         ...y,
@@ -1564,7 +1771,7 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
             onSalir()
           }}
         >
-          ✕ Salir
+          <Ic n={ICONO.cerrar} /> Salir
         </button>
         <div className="puntos">
           {total ? (
@@ -1587,14 +1794,27 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
               onClick={() => setSonido((v) => !v)}
               aria-label="Sonido"
             >
-              {sonido ? '🔊' : '🔇'}
+              {sonido ? <Ic n={ICONO.sonido} /> : '🔇'}
             </button>
-            <span>🪙 {(pr.monedas ?? 0) + j.res.filter((r) => r === 'solo').length}</span>
+            <span>
+              <Ic n={ICONO.moneda} /> {(pr.monedas ?? 0) + j.res.filter((r) => r === 'solo').length}
+            </span>
           </div>
         )}
       </div>
       <Franja a={a} />
-      {total ? <MetaEnVivo res={j.res} total={total} nivel={nivel} repaso={repaso} /> : null}
+      {prueba ? (
+        <div className="prueba-aviso">
+          <span>
+            <Ic n={ICONO.brujula} /> Prueba de inicio: sin ayudas, para saber dónde empieza.
+          </span>
+          <button type="button" className="enlace" onClick={onSaltarPrueba}>
+            Prefiero empezar desde el primer escalón
+          </button>
+        </div>
+      ) : total ? (
+        <MetaEnVivo res={j.res} total={total} nivel={nivel} repaso={repaso} />
+      ) : null}
       {modos.length > 1 ? (
         <div className="modos" role="group" aria-label="Cómo jugar">
           {modos.map((m) => (
@@ -1664,7 +1884,7 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
         {e.visual ? <div dangerouslySetInnerHTML={{ __html: e.visual }} /> : null}
         {j.pista ? (
           <div className="pista">
-            💡 <span>{j.pista}</span>
+            <Ic n={ICONO.pista} /> <span>{j.pista}</span>
           </div>
         ) : null}
         {conMesa ? (
@@ -1742,9 +1962,11 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
         {ocultas ? (
           <div className="msg">Resuélvelo con la ayuda y después elige la respuesta.</div>
         ) : null}
-        {e.ayudaTipo && !e.abierta && !j.marca ? (
+        {e.ayudaTipo && !e.abierta && !j.marca && !prueba ? (
           <>
-            <div className="o-ayuda">¿No te sale?</div>
+            <div className="o-ayuda">
+              <Ic n={ICONO.pista} /> ¿No te sale?
+            </div>
             <button
               type="button"
               className="ayuda grande-ayuda"
@@ -1767,9 +1989,17 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
                     ? '¡Bien visto! Ahora elige la correcta.'
                     : modo === 'globos' && !conMesa
                       ? '¡Revienta el globo que tiene la respuesta! 🎈'
-                      : j.i === 0
-                        ? `¡Hola, ${hijo.apodo}! Elige la respuesta. Si no te sale, te ayudo.`
-                        : pick(['Tú puedes 💪', 'Piensa con calma.', '¡Vamos por la siguiente!'])
+                      : prueba && j.i === 0
+                        ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda. Si no sabes, no pasa nada: así elijo tu juego.`
+                        : prueba
+                          ? 'Tranquilo, contesta lo que sepas.'
+                          : j.i === 0
+                            ? `¡Hola, ${hijo.apodo}! Elige la respuesta. Si no te sale, te ayudo.`
+                            : pick([
+                                'Tú puedes 💪',
+                                'Piensa con calma.',
+                                '¡Vamos por la siguiente!',
+                              ])
           }
           clave={`${j.i}-${j.marca ? 'm' : j.pista ? 'p' : 'e'}`}
         />
@@ -1780,81 +2010,11 @@ function Juego({ a, pr, reto, variante = null, hijo, onSalir, onTerminar }) {
 
 // ── Kusi, la llamita que acompaña el juego ────────────────────────────────────
 // Un compañero que habla en vez de carteles: anima, celebra y explica el error
-// con las mismas palabras de siempre. Dibujo propio (SVG), sin imágenes externas.
+// con las mismas palabras de siempre. Desde el 04-11-2026 es la llama 3D del
+// banco de imágenes (el mismo estilo de los Packs); el gesto de cada momento
+// (salta, se inclina, piensa) lo hace la animación de juegosFamilia.css.
 function Llama({ estado }) {
-  const boca =
-    estado === 'bien'
-      ? 'M44 58 Q50 65 56 58'
-      : estado === 'mal'
-        ? 'M44 61 Q50 57 56 61'
-        : 'M45 59 Q50 62 55 59'
-  return (
-    <svg viewBox="0 0 100 100" className={`llama ${estado}`} aria-hidden="true">
-      <ellipse
-        cx="34"
-        cy="20"
-        rx="6"
-        ry="13"
-        fill="#f5e6cf"
-        stroke="#8a6a46"
-        strokeWidth="2"
-        transform="rotate(-24 33 24)"
-      />
-      <ellipse
-        cx="66"
-        cy="20"
-        rx="6"
-        ry="13"
-        fill="#f5e6cf"
-        stroke="#8a6a46"
-        strokeWidth="2"
-        transform="rotate(24 67 24)"
-      />
-      <path
-        d="M26 46 Q26 22 50 22 Q74 22 74 46 L74 70 Q74 90 50 90 Q26 90 26 70 Z"
-        fill="#fbf1e2"
-        stroke="#8a6a46"
-        strokeWidth="2"
-      />
-      <path
-        d="M32 30 Q40 18 50 26 Q60 18 68 30 Q60 26 50 32 Q40 26 32 30 Z"
-        fill="#fff"
-        stroke="#8a6a46"
-        strokeWidth="1.5"
-      />
-      <circle cx="41" cy="45" r={estado === 'bien' ? 0 : 3.6} fill="#3a2a1a" />
-      <circle cx="59" cy="45" r={estado === 'bien' ? 0 : 3.6} fill="#3a2a1a" />
-      {estado === 'bien' ? (
-        <>
-          <path
-            d="M37 46 Q41 41 45 46"
-            stroke="#3a2a1a"
-            strokeWidth="2.6"
-            fill="none"
-            strokeLinecap="round"
-          />
-          <path
-            d="M55 46 Q59 41 63 46"
-            stroke="#3a2a1a"
-            strokeWidth="2.6"
-            fill="none"
-            strokeLinecap="round"
-          />
-        </>
-      ) : null}
-      <circle cx="35" cy="54" r="4" fill="#f4a3a3" opacity=".7" />
-      <circle cx="65" cy="54" r="4" fill="#f4a3a3" opacity=".7" />
-      <ellipse cx="50" cy="55" rx="9" ry="6" fill="#efd9bb" />
-      <path d={boca} stroke="#3a2a1a" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <path d="M30 78 L70 78 L70 86 L30 86 Z" fill="#c8402f" />
-      <path
-        d="M30 80 L36 84 L42 80 L48 84 L54 80 L60 84 L66 80 L70 82"
-        stroke="#f2b53a"
-        strokeWidth="2"
-        fill="none"
-      />
-    </svg>
-  )
+  return <img className={`kusi3d ${estado}`} src={img3d(KUSI)} alt="" aria-hidden="true" />
 }
 function Compa({ estado, texto, clave }) {
   return (

@@ -2672,3 +2672,373 @@
   border-radius: 8px;
   vertical-align: middle;
 }
+
+/* ── Estilo 3D (dueño, 04-11-2026): los íconos, Kusi, las figuritas y los
+   objetos salen del banco de imágenes de los Packs (public/familia/3d). Los
+   emojis quedan sólo donde no hay imagen. ───────────────────────────────── */
+.juegos-familia .ic3d {
+  display: inline-block;
+  width: auto;
+  height: 1.3em;
+  vertical-align: -0.28em;
+  object-fit: contain;
+}
+.juegos-familia .ic3d.grande {
+  height: 76px;
+  vertical-align: middle;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.15));
+}
+.juegos-familia .escalera span .ic3d {
+  height: 22px;
+  vertical-align: middle;
+}
+.juegos-familia .nodo .ic3d {
+  height: 36px;
+  vertical-align: middle;
+}
+.juegos-familia .jugar .ic3d,
+.juegos-familia .salir .ic3d {
+  height: 1.35em;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.18));
+}
+/* Botones de respuesta: se hunden al tocarlos, como en la maqueta. */
+.juegos-familia .opciones .op {
+  border-radius: 18px;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--line) 70%, #b9a88f);
+}
+.juegos-familia .opciones .op:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 70%, #b9a88f);
+}
+.juegos-familia .jugar {
+  box-shadow: 0 5px 0 var(--fam-deep);
+}
+.juegos-familia .jugar:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--fam-deep);
+}
+/* Kusi en 3D */
+.juegos-familia .kusi3d {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.12));
+}
+/* Los huevos del maple: el huevo 3D entero, más chico para que entre. */
+.juegos-familia .huevo {
+  width: 26px;
+  height: 30px;
+  border-radius: 0;
+  background: url('/familia/3d/huevo.webp') center / contain no-repeat;
+  box-shadow: none;
+}
+/* Camino: cada parada es un lugar de Bolivia. */
+.juegos-familia .p-tarjeta .lugar {
+  width: 100%;
+  height: 86px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.juegos-familia .parada.superado .p-tarjeta .lugar {
+  filter: saturate(0.75);
+}
+/* Álbum y figurita nueva */
+.juegos-familia .a-fig .fig3d {
+  width: 100%;
+  max-width: 76px;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.juegos-familia .a-fig.falta .fig3d {
+  filter: brightness(0) opacity(0.16);
+}
+.juegos-familia .fig3d.grande {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.18));
+}
+.juegos-familia .f-rayos {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--sun) 40%, transparent) 0 12deg,
+    transparent 12deg 30deg
+  );
+}
+.juegos-familia .f-kusi {
+  position: absolute;
+  right: -18px;
+  bottom: -6px;
+  width: 64px;
+  height: 64px;
+}
+/* Guía para la familia */
+.juegos-familia .tarjeta-guia {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  border: 2px solid var(--fam);
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 0 var(--fam-soft);
+}
+.juegos-familia .tarjeta-guia .tg-ic {
+  height: 48px;
+}
+.juegos-familia .tarjeta-guia strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 16px;
+  line-height: 1.2;
+}
+.juegos-familia .tarjeta-guia small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+.juegos-familia .guia-familia {
+  display: grid;
+  gap: 12px;
+}
+.juegos-familia .g-portada {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.juegos-familia .g-cab {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .g-cab h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+.juegos-familia .g-cab p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+.juegos-familia .g-estado {
+  font-size: 13px;
+}
+.juegos-familia .g-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.juegos-familia .g-tabs button {
+  border: 2px solid var(--line);
+  background: var(--card);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.juegos-familia .g-tabs button[aria-selected='true'] {
+  background: var(--fam);
+  border-color: var(--fam);
+  color: #fff;
+}
+.juegos-familia .g-hoja {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.juegos-familia .g-hoja h3 {
+  font-size: 17px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+.juegos-familia .g-hoja p,
+.juegos-familia .g-hoja ol,
+.juegos-familia .g-hoja ul {
+  margin: 0;
+}
+.juegos-familia .g-hoja ol {
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+.juegos-familia .g-escalones,
+.juegos-familia .g-ideas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .g-escalones li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+.juegos-familia .g-escalones .ic3d {
+  height: 28px;
+}
+.juegos-familia .g-maestra {
+  background: var(--fam-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-weight: 700;
+}
+.juegos-familia .g-intro {
+  color: var(--muted);
+  font-size: 14px;
+}
+.juegos-familia .g-aprendizajes {
+  list-style: none;
+  padding: 0 !important;
+  display: grid;
+  gap: 0 !important;
+}
+.juegos-familia .g-aprendizajes li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+}
+.juegos-familia .g-casa {
+  font-size: 14px;
+}
+.juegos-familia .g-casa small {
+  color: var(--muted);
+}
+.juegos-familia .g-logro {
+  font-size: 14px;
+  color: var(--fam);
+  font-weight: 700;
+}
+.juegos-familia .g-pie {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+/* Prueba de inicio y su resultado */
+.juegos-familia .prueba-aviso {
+  display: grid;
+  gap: 4px;
+  background: var(--sun-soft);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.juegos-familia .prueba-aviso .enlace {
+  justify-self: start;
+  font-size: 13px;
+  font-weight: 600;
+}
+.juegos-familia .ubicado {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+  background: var(--card);
+  border-radius: 22px;
+  padding: 18px 16px;
+  border: 1px solid var(--line);
+}
+.juegos-familia .u-anillo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, var(--card) 0 58%, var(--fam-soft) 60% 100%);
+  border: 6px solid var(--fam);
+}
+.juegos-familia .ubicado h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+.juegos-familia .u-cuenta {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+.juegos-familia .u-cuenta li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.juegos-familia .u-familia {
+  text-align: left;
+  background: var(--fam-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.juegos-familia .ubicado .botones {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .compa .kusi3d {
+    animation: jf-kusi 2.6s ease-in-out infinite;
+  }
+  .juegos-familia .compa.bien .kusi3d,
+  .juegos-familia .f-kusi {
+    animation: jf-brinco 0.5s ease-out;
+  }
+  .juegos-familia .compa.mal .kusi3d {
+    animation: jf-no 0.4s ease-in-out;
+  }
+  .juegos-familia .compa.piensa .kusi3d {
+    animation: jf-piensa 1.6s ease-in-out infinite;
+  }
+  .juegos-familia .f-rayos {
+    animation: jf-gira 14s linear infinite;
+  }
+  .juegos-familia .f-rayos > * {
+    animation: jf-gira 14s linear infinite reverse;
+  }
+  @keyframes jf-kusi {
+    50% {
+      transform: translateY(-4px) rotate(-2deg);
+    }
+  }
+  @keyframes jf-piensa {
+    50% {
+      transform: rotate(-8deg);
+    }
+  }
+  @keyframes jf-gira {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+.juegos-familia .g-hoja ol:not(.g-aprendizajes) {
+  list-style: decimal;
+}
+/* Las figuritas 3D tienen ancho propio: sin esto, la grilla se ensancha. */
+.juegos-familia .a-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.juegos-familia .a-fig {
+  min-width: 0;
+}
