@@ -195,11 +195,12 @@ describe('los PDF', () => {
   })
 
   // Desde el 02-10-2026 trae material, claves, errores, variantes y seguridad:
-  // cada clase empieza en su hoja y no pasa de dos.
-  it('guía del maestro: cada clase en su hoja, a lo más dos', async () => {
+  // cada clase empieza en su hoja y no pasa de dos. Desde el 13-10-2026 la
+  // clase ilustrada suma antes su hoja de registro con la lista del curso.
+  it('guía del maestro: cada clase en su hoja, a lo más dos más la de registro', async () => {
     const doc = await crearGuiaMaestroPdf({ config: { area: EF }, curso, clases: mes, guias })
     expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(4)
-    expect(doc.getNumberOfPages()).toBeLessThanOrEqual(8)
+    expect(doc.getNumberOfPages()).toBeLessThanOrEqual(12)
   })
 })
 

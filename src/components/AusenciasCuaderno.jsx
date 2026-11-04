@@ -18,7 +18,6 @@ import {
   resumenEntregas,
   semanasDeLaAusencia,
 } from '../lib/ausenciasCuaderno.js'
-import { crearTareasPdf } from '../lib/tareasAusenciaPdf.js'
 import { compartirPdf } from '../lib/compartirPdf.js'
 import { aISO } from '../lib/calendarioEscolar.js'
 import { traducirError } from '../lib/traducirError.js'
@@ -114,6 +113,8 @@ export default function AusenciasCuaderno({
 
   const enviar = async (s, clave, a, modo) => {
     try {
+      // Se carga al usarlo: arrastra el cuadernillo con sus dibujos.
+      const { crearTareasPdf } = await import('../lib/tareasAusenciaPdf.js')
       const doc = crearTareasPdf({
         config,
         curso,
