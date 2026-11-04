@@ -64,5 +64,8 @@ SET prueba.uid = '11111111-1111-1111-1111-111111111111';
 INSERT INTO pdcs (user_id,nivel,area,grado,trimestre,num_pdc,maestro,pdc_areas,semanas) VALUES
 ('11111111-1111-1111-1111-111111111111','Multigrado','Matemática','1°, 2°',1,1,'',
  '{"multigrado":{"areas":[{"area":"Matemática"},{"area":"Lenguaje"}],"porColumna":{"x":{"area":"Otra"}}}}', null);
+INSERT INTO pdcs (user_id,nivel,area,grado,trimestre,num_pdc,pdc_areas,semanas) VALUES
+('11111111-1111-1111-1111-111111111111','Primaria','Música','2°',1,1,'[{"area":"Música"},{"objetivo":"sin area"}]','[{"periodos":2},{"contenido":"Ritmo"}]');
+SELECT probar('claves que faltan (área sin area, semana sin contenido)', $q$UPDATE pdcs SET objetivo_aprendizaje='x' WHERE id=3$q$, false);
 SELECT probar('multigrado: llenar maestro vacío', $q$UPDATE pdcs SET maestro='Ana' WHERE id=2$q$, false);
 SELECT probar('multigrado: agregar materia', $q$UPDATE pdcs SET pdc_areas='{"multigrado":{"areas":[{"area":"Matemática"},{"area":"Lenguaje"},{"area":"Música"}]}}' WHERE id=2$q$, true);
