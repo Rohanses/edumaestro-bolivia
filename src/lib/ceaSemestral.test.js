@@ -85,7 +85,29 @@ describe('el plan del semestre', () => {
     expect(f.criterios.hacer).toMatch(/^Implementa/)
   })
 
-  it('el emergente sale en blanco: lo definen el centro y la comunidad', () => {
+  it('el emergente trae las unidades que sugiere la malla SEP, sin «Otros»', () => {
+    // Electricidad Industrial, Técnico Básico, Módulo V (Planes y Programas
+    // Técnica EPJA 2023).
+    const [m] = modulosDeEtapa([
+      mod(
+        'EMERGENTE',
+        3,
+        1,
+        '• 1. DISEÑO MECÁNICO ASISTIDO POR COMPUTADORA\n• 2. RESISTENCIA DE LOS MATERIALES\n• 3. OTROS',
+      ),
+    ])
+    const f = filaDelModulo('Técnico Básico', m)
+    expect(f.tipo).toBe('emergente')
+    expect(f.unidades).toHaveLength(2)
+    expect(f.unidades.join(' ')).not.toMatch(/otros/i)
+    expect(f.objetivo).toMatch(/resistencia de los materiales/i)
+    expect(f.objetivo).not.toMatch(/de emergente/i)
+    expect(f.producto).toBeTruthy()
+    for (const d of ['ser', 'saber', 'hacer', 'decidir']) expect(f.criterios[d]).toBeTruthy()
+    expect(f.aviso).toMatch(/comunidad/)
+  })
+
+  it('el emergente sin sugerencias sale en blanco: lo definen el centro y la comunidad', () => {
     const [m] = modulosDeEtapa([mod('MÓDULO EMERGENTE', 3, 3, '')])
     const f = filaDelModulo('Técnico Básico', m)
     expect(f.tipo).toBe('emergente')
