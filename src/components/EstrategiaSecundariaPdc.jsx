@@ -52,7 +52,7 @@ export default function EstrategiaSecundariaPdc({ datos, areas = [], onChangeAre
 
   const elegirCapacidad = (clave, k, semanas = SEMANAS_POR_DEFECTO) => {
     setCap(k)
-    setSesiones(proponerSesiones(clave, k, semanas))
+    setSesiones(proponerSesiones(clave, k, semanas, datos?.grado))
   }
   const elegirMateria = (i) => {
     const m = materias.find((x) => x.i === i)
@@ -92,7 +92,7 @@ export default function EstrategiaSecundariaPdc({ datos, areas = [], onChangeAre
   const materia = materias.find((m) => m.i === indice)
   const area = materia ? areas[indice] : null
   const temas = [0, 1, 2, 3].map((k) => area?.semanas?.[k]?.contenido?.titulo ?? '')
-  const opciones = materia && cap ? opcionesDe(materia.clave, cap) : []
+  const opciones = materia && cap ? opcionesDe(materia.clave, cap, datos?.grado) : []
   const generales = opciones.some((o) => o.general)
   const yaTiene = esEstrategiaSecundaria(area?.estrategia)
   const conEstrategia = materias.filter((m) => esEstrategiaSecundaria(areas[m.i]?.estrategia))
@@ -212,7 +212,7 @@ export default function EstrategiaSecundariaPdc({ datos, areas = [], onChangeAre
           <>
             <p className="mt-4 text-xs font-semibold text-slate-600">¿Qué capacidad fortaleces?</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {capacidadesDelArea(materia.clave).map((c) => (
+              {capacidadesDelArea(materia.clave, datos?.grado).map((c) => (
                 <Pastilla
                   key={c.k}
                   activa={cap === c.k}
@@ -230,8 +230,9 @@ export default function EstrategiaSecundariaPdc({ datos, areas = [], onChangeAre
               ))}
             </div>
             <p className="mt-1 text-[11px] text-slate-500">
-              El número es cuántas actividades trae el documento para {nombreAreaSec(materia.clave)}
-              . Sin número, se usan las orientaciones generales del documento (punto 4).
+              El número es cuántas actividades hay para {nombreAreaSec(materia.clave)} en tu año:
+              las del Ministerio y las propuestas del banco. Sin número, se usan las orientaciones
+              generales del documento (punto 4).
             </p>
             {cap ? (
               <p className="mt-1 text-[11px] text-slate-600">{capacidad(cap)?.descripcion}</p>
@@ -307,7 +308,11 @@ export default function EstrategiaSecundariaPdc({ datos, areas = [], onChangeAre
                           >
                             {opciones.map((o) => (
                               <option key={o.id} value={o.id}>
-                                {o.general ? o.r.slice(0, 70) + '…' : o.titulo}
+                                {o.general
+                                  ? o.r.slice(0, 70) + '…'
+                                  : o.banco
+                                    ? `${o.titulo} · propuesta`
+                                    : `${o.titulo} · Ministerio`}
                               </option>
                             ))}
                           </select>
