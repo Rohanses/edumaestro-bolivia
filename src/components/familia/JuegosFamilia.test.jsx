@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { baseDe } from '../../lib/juegosFamilia/base.js'
 import { act, cleanup, fireEvent, render, screen } from '../../test/domTesting.js'
 import JuegosFamilia from './JuegosFamilia.jsx'
 
@@ -136,6 +137,52 @@ describe('JuegosFamilia', () => {
       'Le cuesta',
     )
     expect(abrirSiguiente().textContent).toContain('Multiplicación y división exacta')
+  })
+
+  it('la familia puede ver los aprendizajes en lista y hacer la revisión del trimestre', async () => {
+    yaHizoLaPrueba()
+    await montar()
+    fireEvent.click(boton('Matemática'))
+    fireEvent.click(boton('Ver como lista'))
+    expect(document.querySelectorAll('.m-lista li')).toHaveLength(6)
+    fireEvent.click(document.querySelectorAll('.m-lista li button')[1])
+    expect(document.querySelector('.hoja-parada').textContent).toContain('fracciones')
+    fireEvent.click(document.querySelector('.hoja-parada .h-cerrar'))
+    fireEvent.click(boton('Ver el mapa'))
+    expect(document.querySelector('.m-lista')).toBeNull()
+    // Ya jugó (la prueba): toca la revisión, con los 9 indicadores del Anexo 2.
+    expect(document.querySelector('.m-punto')).toBeTruthy()
+    fireEvent.click(boton('Revisión'))
+    expect(document.querySelectorAll('.rv-lista li')).toHaveLength(9)
+    const wa = document.querySelector('.rv-botones a')
+    expect(decodeURIComponent(wa.href)).toContain('Anexo 2')
+    fireEvent.click(boton('Guardar en este celular'))
+    expect(document.querySelector('.rv-ok')).toBeTruthy()
+  })
+
+  it('si se traba 3 días en Le cuesta, la parada ofrece primero la base del grado anterior', async () => {
+    guardado['mat-3-n-f0'] = {
+      nivel: 'N',
+      dias: [],
+      repasoEn: null,
+      historial: ['2026-10-01', '2026-10-02', '2026-10-03'].map((fecha) => ({
+        fecha,
+        nivel: 'N',
+        solo: 1,
+        ayuda: 2,
+        no: 3,
+        tipo: 'falta',
+      })),
+    }
+    await montar()
+    fireEvent.click(boton('Matemática'))
+    expect(document.querySelector('.zona.aqui .letrero').textContent).toContain('Primero la base')
+    const hoja = abrirSiguiente()
+    expect(hoja.querySelector('.base-caja').textContent).toContain('3 días')
+    fireEvent.click(boton('Practicar la base de 2.°'))
+    expect(document.querySelector('.franja').textContent).toContain(
+      baseDe('mat-3-n-f0').texto.slice(0, 20),
+    )
   })
 
   it('cada materia tiene su propio paisaje', async () => {

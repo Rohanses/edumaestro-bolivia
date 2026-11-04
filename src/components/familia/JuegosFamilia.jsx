@@ -73,6 +73,16 @@ import {
   KUSI,
   img3d,
 } from '../../lib/juegosFamilia/imagenes3d.js'
+import { baseDe, diasEnLeCuesta, trabado } from '../../lib/juegosFamilia/base.js'
+import {
+  MARCAS,
+  guardarRevision,
+  indicadoresDe,
+  leerRevision,
+  sugerencia,
+  textoWhatsApp,
+  tocaRevision,
+} from '../../lib/juegosFamilia/revision.js'
 import {
   MAPA_ALTO,
   MAPA_ANCHO,
@@ -99,6 +109,14 @@ import './juegosFamilia.css'
  * `Marco` es la pantalla verde del Espacio familia y `verActividad` dibuja la
  * actividad en casa de siempre; vienen de la página para no duplicarlas.
  */
+// También los del grado anterior: «Primero la base» (lib/juegosFamilia/base.js).
+function buscarEn(aprendizajes, id) {
+  const a = aprendizajes.find((x) => x.id === id)
+  if (a) return a
+  const b = APRENDIZAJES.find((x) => x.id === id && x.nivel === 'Primaria')
+  return b ? { ...b, texto: b.texto.replace(/\.$/, ''), modo: modoDe(b.id), base: true } : undefined
+}
+
 export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pase, onPagado }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
@@ -121,6 +139,8 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
       })),
     [hijo.grado],
   )
+
+  const buscar = (id) => buscarEn(aprendizajes, id)
 
   useEffect(() => {
     let vivo = true
@@ -225,7 +245,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
   // Varios juegos por aprendizaje (31-10-2026): «▶ Jugar» va rotando entre
   // ellos para que cada día toque una forma distinta; también se puede elegir.
   const jugar = (id, reto = false, variante) => {
-    const a = aprendizajes.find((x) => x.id === id)
+    const a = buscar(id)
     if (a && conCandado(a)) return abrirPase()
     const v = variante === undefined && !reto ? siguienteJuego(hijo.id, id) : (variante ?? null)
     // Paso 1 de la Estrategia: la primera vez, una prueba corta lo ubica en
@@ -275,7 +295,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
     // informe nombró. Si no, la de su nivel actual.
     const actual = prDe(id).nivel === 'OK' ? 'L' : prDe(id).nivel
     const nivel = pantalla.nivel ?? actual
-    const a = aprendizajes.find((x) => x.id === id)
+    const a = buscar(id)
     return (
       <div className="juegos-familia">
         <Fragment key={pantalla.vez}>
@@ -297,7 +317,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
             onVolver: () =>
               setPantalla({
                 tipo: 'camino',
-                area: aprendizajes.find((a) => a.id === id)?.area ?? 'mat',
+                area: buscar(id)?.area ?? 'mat',
               }),
             onRegistrado: alRegistrar,
           })}
@@ -308,7 +328,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
   }
 
   if (pantalla.tipo === 'juego') {
-    const a = aprendizajes.find((x) => x.id === pantalla.id)
+    const a = buscar(pantalla.id)
     const pr = prDe(a.id)
     return (
       <div className="juegos-familia pantalla-juego min-h-screen bg-surface">
@@ -359,7 +379,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
   }
 
   if (pantalla.tipo === 'ubicado') {
-    const a = aprendizajes.find((x) => x.id === pantalla.id)
+    const a = buscar(pantalla.id)
     return (
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
@@ -384,12 +404,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
             hijo={hijo}
             nivel="Primaria"
             onVolver={() => setPantalla(pantalla.desde ?? { tipo: 'materias' })}
-            onActividad={(id) =>
-              abrirCasa(
-                aprendizajes.find((x) => x.id === id),
-                'N',
-              )
-            }
+            onActividad={(id) => abrirCasa(buscar(id), 'N')}
           />
         </div>
       </div>
@@ -397,7 +412,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
   }
 
   if (pantalla.tipo === 'reto') {
-    const a = aprendizajes.find((x) => x.id === pantalla.id)
+    const a = buscar(pantalla.id)
     return (
       <div className="juegos-familia min-h-screen bg-surface">
         <section className="resultado mx-auto max-w-md px-4 pb-10 pt-6">
@@ -424,7 +439,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
   }
 
   if (pantalla.tipo === 'resultado') {
-    const a = aprendizajes.find((x) => x.id === pantalla.id)
+    const a = buscar(pantalla.id)
     return (
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
@@ -790,13 +805,59 @@ function Camino({
   const hechos = superados(lista, prog)
   const paradas = useMemo(() => paradasDelMapa(mapa.camino, lista.length * 4), [mapa, lista.length])
   const [abierta, setAbierta] = useState(null)
+  const [vista, setVista] = useState(() => {
+    try {
+      return localStorage.getItem('familia-vista') === 'lista' ? 'lista' : 'mapa'
+    } catch {
+      return 'mapa'
+    }
+  })
+  const [revisando, setRevisando] = useState(false)
+  const cambiarVista = (v) => {
+    setVista(v)
+    try {
+      localStorage.setItem('familia-vista', v)
+    } catch {
+      /* sin almacenamiento: vale para esta vez */
+    }
+  }
   const scroll = useRef(null)
   const mundo = useRef(null)
   const prDe = (a) => prog[a.id] ?? progresoVacio()
   // Kusi: en el escalón del aprendizaje que sigue; si terminaron todo, en la cumbre.
   const iSig = sig ? lista.findIndex((a) => a.id === sig.id) : lista.length - 1
   const kKusi = sig ? iSig * 4 + ORDEN.indexOf(prDe(sig).nivel) : paradas.length - 1
-  const kusi = paradas[kKusi]
+  // Kusi camina por el sendero desde donde la vieron la última vez (en este
+  // celular) hasta donde está ahora: así se ve que subió de escalón.
+  const claveKusi = `familia-kusi:${hijo.id}:${area}`
+  const [paso, setPaso] = useState(() => {
+    try {
+      const v = localStorage.getItem(claveKusi)
+      const n = v === null ? NaN : Number(v)
+      return Number.isInteger(n) && n >= 0 && n < kKusi ? n : null
+    } catch {
+      return null
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem(claveKusi, String(kKusi))
+    } catch {
+      /* sin almacenamiento: Kusi aparece directo en su parada */
+    }
+    if (paso === null) return undefined
+    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    const t = setTimeout(
+      () => setPaso((p) => (quieto || p === null || p + 1 >= kKusi ? null : p + 1)),
+      paso === kKusi - 1 || quieto ? 450 : 520,
+    )
+    return () => clearTimeout(t)
+  }, [paso, kKusi, claveKusi])
+  const kVisto = paso ?? kKusi
+  const kusi = paradas[kVisto]
+  const caminando = paso !== null
+  const rev = leerRevision(hijo.id, area)
+  const tocaRev = tocaRevision(rev, prog, lista, hoy)
   const monedas = lista.reduce((t, a) => t + (prog[a.id]?.monedas ?? 0), 0)
 
   const irAKusi = (suave) => {
@@ -828,7 +889,7 @@ function Camino({
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <polyline className="ruta-hecha" points={rutaHasta(mapa.camino, paradas, kKusi)} />
+            <polyline className="ruta-hecha" points={rutaHasta(mapa.camino, paradas, kVisto)} />
           </svg>
           {lista.map((ap, i) => {
             const pr = prDe(ap)
@@ -856,6 +917,7 @@ function Camino({
                   </b>
                   {aqui ? <span>{ap.texto}</span> : null}
                   {ap.modo === 'casa' ? <small>🏠 en casa</small> : null}
+                  {trabado(pr) && baseDe(ap.id) ? <small>🧱 Primero la base</small> : null}
                 </button>
                 {ORDEN.map((k, n) => {
                   const p = paradas[i * 4 + n]
@@ -899,7 +961,14 @@ function Camino({
                 aria-hidden="true"
                 style={{ left: `${kusi.x}%`, top: `${kusi.y - 2.2}%` }}
               />
-              {sig ? (
+              {caminando ? (
+                <div
+                  className="juega-aqui avanza"
+                  style={{ left: `${kusi.x}%`, top: `${kusi.y - 6.8}%` }}
+                >
+                  ¡Subiendo!
+                </div>
+              ) : sig ? (
                 <button
                   type="button"
                   className="juega-aqui"
@@ -937,9 +1006,61 @@ function Camino({
         {aviso}
         {hechos === lista.length ? <TarjetaGuia hijo={hijo} fin onAbrir={onGuia} /> : null}
       </div>
-      <button type="button" className="m-ir" onClick={() => irAKusi(true)}>
-        <img className="kusi3d" src={img3d(KUSI)} alt="" /> Ir a Kusi
-      </button>
+      <div className="m-abajo">
+        <button type="button" className="m-pill" onClick={() => cambiarVista('lista')}>
+          ☰ Ver como lista
+        </button>
+        <button
+          type="button"
+          className={`m-pill ${tocaRev ? 'toca' : ''}`}
+          onClick={() => setRevisando(true)}
+        >
+          <Ic n={ICONO.lupa} /> Revisión
+          {tocaRev ? <i className="m-punto" aria-label="(toca)" /> : null}
+        </button>
+        <button type="button" className="m-ir" onClick={() => irAKusi(true)}>
+          <img className="kusi3d" src={img3d(KUSI)} alt="" /> Ir a Kusi
+        </button>
+      </div>
+
+      {vista === 'lista' ? (
+        <div className="m-lista" role="dialog" aria-label="Los aprendizajes en lista">
+          <div className="ml-cab">
+            <b>
+              Los {lista.length} aprendizajes de {hijo.grado}.° (Anexo 1)
+            </b>
+            <button type="button" className="m-pill" onClick={() => cambiarVista('mapa')}>
+              Ver el mapa
+            </button>
+          </div>
+          <ol>
+            {lista.map((ap, i) => (
+              <li key={ap.id}>
+                <button type="button" onClick={() => setAbierta({ id: ap.id, k: prDe(ap).nivel })}>
+                  <span className="ml-n">{i + 1}</span>
+                  <span className="ml-t">
+                    {ap.texto}
+                    {sig?.id === ap.id ? <em> · sigue este</em> : null}
+                  </span>
+                  <Escalera nivel={prDe(ap).nivel} compacta />
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+
+      {revisando ? (
+        <Revision
+          hijo={hijo}
+          area={area}
+          nombreArea={m.largo}
+          lista={lista}
+          prog={prog}
+          hoy={hoy}
+          onCerrar={() => setRevisando(false)}
+        />
+      ) : null}
 
       {a ? (
         <>
@@ -961,6 +1082,8 @@ function Camino({
             </button>
             <TarjetaParada
               a={a}
+              base={trabado(prDe(a)) ? baseDe(a.id) : null}
+              diasTrabado={diasEnLeCuesta(prDe(a))}
               i={lista.indexOf(a)}
               zona={mapa.zonas[lista.indexOf(a)]}
               tocado={abierta.k}
@@ -981,9 +1104,90 @@ function Camino({
   )
 }
 
+/**
+ * Revisión del trimestre (lib/juegosFamilia/revision.js): los indicadores del
+ * Anexo 2 con sus tres casillas, sugeridas por los juegos, y el resumen para
+ * la maestra por WhatsApp.
+ */
+function Revision({ hijo, area, nombreArea, lista, prog, hoy, onCerrar }) {
+  const ind = indicadoresDe(area, hijo.grado)
+  const antes = leerRevision(hijo.id, area)
+  const [marcas, setMarcas] = useState(() => ({
+    ...sugerencia(area, hijo.grado, lista, prog),
+    ...(antes?.marcas ?? {}),
+  }))
+  const [notas, setNotas] = useState(antes?.notas ?? '')
+  const [listo, setListo] = useState(false)
+  const texto = textoWhatsApp({ hijo, area, nombreArea, marcas, notas })
+  const guardarla = () => {
+    guardarRevision(hijo.id, area, { fecha: hoy, marcas, notas })
+    setListo(true)
+  }
+  return (
+    <div className="m-revision" role="dialog" aria-label="Revisión del trimestre">
+      <div className="ml-cab">
+        <b>Revisión del trimestre · {nombreArea}</b>
+        <button type="button" className="h-cerrar" aria-label="Cerrar" onClick={onCerrar}>
+          ×
+        </button>
+      </div>
+      <p className="tipo">
+        Son los indicadores del Anexo 2, los mismos que usa su maestra o maestro. Las marcas vienen
+        de los juegos: cámbienlas si en casa lo ven distinto.
+        {antes?.fecha ? ` Última revisión: ${fechaCorta(antes.fecha)}.` : ''}
+      </p>
+      <ul className="rv-lista">
+        {ind.map((x, k) => {
+          const cab = k === 0 || ind[k - 1].dominio !== x.dominio ? x.nombreDominio : null
+          return (
+            <li key={x.id}>
+              {cab ? <span className="rv-dom">{cab}</span> : null}
+              <span className="rv-txt">{x.texto}</span>
+              <span className="rv-marcas" role="group" aria-label={x.texto}>
+                {MARCAS.map(([k, t]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={marcas[x.id] === k}
+                    className={`rv-${k}`}
+                    onClick={() => setMarcas((mm) => ({ ...mm, [x.id]: k }))}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <label className="rv-notas">
+        Algo más para la maestra (opcional)
+        <textarea value={notas} onChange={(e) => setNotas(e.target.value)} rows={2} />
+      </label>
+      <div className="rv-botones">
+        <a
+          className="jugar"
+          href={`https://wa.me/?text=${encodeURIComponent(texto)}`}
+          target="_blank"
+          rel="noreferrer"
+          onClick={guardarla}
+        >
+          Mandar a la maestra por WhatsApp
+        </a>
+        <button type="button" className="sec" onClick={guardarla}>
+          Guardar en este celular
+        </button>
+      </div>
+      {listo ? <p className="rv-ok">Guardada. La próxima toca en 3 meses.</p> : null}
+    </div>
+  )
+}
+
 /** Lo que antes era la tarjeta de cada parada: ahora va en la hoja que sube. */
 function TarjetaParada({
   a,
+  base,
+  diasTrabado,
   i,
   zona,
   tocado,
@@ -1034,6 +1238,18 @@ function TarjetaParada({
         </div>
       ) : null}
       <Escalera nivel={pr.nivel} />
+      {base ? (
+        <div className="base-caja">
+          <b>🧱 Primero la base</b>
+          <span>
+            Lleva {diasTrabado} días en Le cuesta. La Estrategia dice que lo de {base.grado}.° es la
+            base de este año: afirmen primero «{base.texto.replace(/\.$/, '')}».
+          </span>
+          <button type="button" className="sec" onClick={() => onJugar({ ...base, base: true })}>
+            Practicar la base de {base.grado}.°
+          </button>
+        </div>
+      ) : null}
       {sup ? <div className="ok-txt">✅ Superado en casa · insignia {insigniaDe(a.id)}</div> : null}
       {repaso ? <div className="aviso">🔁 Ya pasó una semana: toca un repaso cortito.</div> : null}
       {a.modo === 'juego' ? (
