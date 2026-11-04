@@ -40,7 +40,25 @@ export const ICONO = {
   escribir: 'ic-escribir',
   corazon: 'ic-corazon',
   mapa: 'ic-mapa',
+  maple: 'ic-maple',
+  plato: 'ic-plato',
+  // Tercera hoja (04-11-2026): para que no quede ningún emoji plano en el juego.
+  diana: 'ic-diana',
+  mando: 'ic-mando',
+  globo: 'ic-globo',
+  verdad: 'ic-verdad',
+  numeros: 'ic-numeros',
+  letras: 'ic-letras',
+  cronometro: 'ic-cronometro',
+  rayo: 'ic-rayo',
+  cohete: 'ic-cohete',
+  corona: 'ic-corona',
+  cofre: 'ic-cofre',
+  caramelo: 'ic-caramelo',
 }
+
+/** El ícono 3D de cada materia (🔢 / 📖 en los textos sin imagen). */
+export const ICONO_MATERIA = { mat: 'ic-numeros', cyl: 'ic-letras' }
 
 export const KUSI = 'llama'
 

@@ -3042,3 +3042,302 @@
 .juegos-familia .a-fig {
   min-width: 0;
 }
+
+/* ── Estilo de juego 2 (dueño, 04-11-2026: «mejora los iconos y estilo de juego») ──
+   Ningún emoji plano en la pantalla del juego: todo con los íconos 3D del banco.
+   Botones de respuesta de color lleno, con canto, que se hunden al tocarlos;
+   fondo de cielo, tarjeta flotante y barra de avance por tramos. */
+.juegos-familia.pantalla-juego {
+  background:
+    radial-gradient(120% 60% at 50% 0%, #d9f1ff 0%, transparent 60%),
+    radial-gradient(80% 40% at 100% 100%, #fff0c9 0%, transparent 70%),
+    linear-gradient(180deg, #eef8f3 0%, var(--bg) 70%);
+}
+:root[data-tema='oscuro'] .juegos-familia.pantalla-juego {
+  background:
+    radial-gradient(120% 60% at 50% 0%, #173246 0%, transparent 60%),
+    linear-gradient(180deg, #13261d 0%, var(--bg) 70%);
+}
+.juegos-familia .barra-juego .salir,
+.juegos-familia .bolsa-juego span {
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--line) 80%, #b9a88f);
+}
+.juegos-familia .bolsa-juego span {
+  background: linear-gradient(180deg, #ffe48a, #f6c23e);
+  border-color: #d99a12;
+  color: #5a3a00;
+}
+/* Avance de la ronda: tramos, el actual late, y al final la estrella. */
+.juegos-familia .puntos {
+  gap: 4px;
+  align-items: center;
+}
+.juegos-familia .puntos i {
+  flex: 1;
+  max-width: 34px;
+  height: 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--line) 80%, #fff);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.06);
+}
+.juegos-familia .puntos i.ok {
+  background: linear-gradient(180deg, #5fd393, #2fae68);
+}
+.juegos-familia .puntos i.ayu {
+  background: linear-gradient(180deg, #ffd46b, #f2b53a);
+}
+.juegos-familia .puntos i.mal {
+  background: linear-gradient(180deg, #ff9b84, #ee6a4f);
+}
+.juegos-familia .puntos i.ahora {
+  outline: 0;
+  background: color-mix(in srgb, var(--fam) 35%, #fff);
+  box-shadow: 0 0 0 2px var(--fam);
+}
+.juegos-familia .puntos::after {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-left: 2px;
+  background: url('/familia/3d/ic-estrella.webp') center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .puntos i.ahora {
+    animation: late 1.2s ease-in-out infinite;
+  }
+  @keyframes late {
+    50% {
+      transform: scaleY(1.35);
+    }
+  }
+}
+.juegos-familia .franja {
+  background: linear-gradient(135deg, #fff4d1, #ffe7a8);
+  border: 1px solid #f3d27a;
+}
+:root[data-tema='oscuro'] .juegos-familia .franja {
+  background: var(--sun-soft);
+  border-color: transparent;
+}
+.juegos-familia .meta-vivo {
+  border: 0;
+  box-shadow: 0 4px 14px rgba(40, 70, 50, 0.08);
+}
+.juegos-familia .mv-pasos i.solo {
+  background: linear-gradient(180deg, #5fd393, #2fae68);
+}
+/* Modos de juego: fichas con su ícono 3D, la elegida con canto. */
+.juegos-familia .modos {
+  scrollbar-width: none;
+  padding: 2px 2px 6px;
+  margin: 0 -2px;
+}
+.juegos-familia .modos::-webkit-scrollbar {
+  display: none;
+}
+.juegos-familia .modos button {
+  border: 0;
+  background: var(--card);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--line) 80%, #b9a88f);
+  padding: 7px 14px 7px 10px;
+}
+.juegos-familia .modos button[aria-pressed='true'] {
+  background: linear-gradient(180deg, #3aa36f, var(--fam-deep));
+  box-shadow: 0 3px 0 #123b27;
+}
+/* La tarjeta del juego flota sobre el cielo. */
+.juegos-familia .escena {
+  border: 0;
+  border-radius: 28px;
+  box-shadow:
+    0 14px 34px rgba(30, 70, 50, 0.12),
+    0 2px 0 color-mix(in srgb, var(--line) 70%, transparent);
+  background:
+    radial-gradient(circle at 96% 0%, var(--sun-soft) 0 64px, transparent 65px), var(--card);
+}
+.juegos-familia .chip-juego {
+  background: linear-gradient(180deg, #8b6cf0, #6a4bd6);
+  color: #fff;
+  box-shadow: 0 3px 0 #4a31a3;
+}
+:root[data-tema='oscuro'] .juegos-familia .chip-juego {
+  color: #fff;
+}
+.juegos-familia .oir {
+  background: var(--card);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--line) 80%, #b9a88f);
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+}
+.juegos-familia .pregunta.operacion {
+  font-size: 58px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 3px 0 color-mix(in srgb, var(--line) 60%, transparent);
+}
+/* Respuestas: color lleno con canto oscuro, como fichas de juego. */
+.juegos-familia .opciones:not(.largas):not(.globos) .op {
+  border: 0;
+  color: #fff;
+  font-size: 34px;
+  font-weight: 800;
+  min-height: 78px;
+  border-radius: 20px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  --canto: #1f7a4a;
+  background: linear-gradient(180deg, #4cc884, #2fae68);
+  box-shadow:
+    0 6px 0 var(--canto),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.08),
+    inset 0 3px 0 rgba(255, 255, 255, 0.35);
+}
+.juegos-familia .opciones:not(.largas):not(.globos) .op:not(.ok):not(.mal):nth-child(1) {
+  --canto: #1f7a4a;
+  background: linear-gradient(180deg, #4cc884, #2fae68);
+}
+.juegos-familia .opciones:not(.largas):not(.globos) .op:not(.ok):not(.mal):nth-child(2) {
+  --canto: #b8800a;
+  background: linear-gradient(180deg, #ffc83d, #f2a91c);
+}
+.juegos-familia .opciones:not(.largas):not(.globos) .op:not(.ok):not(.mal):nth-child(3) {
+  --canto: #2459a8;
+  background: linear-gradient(180deg, #5aa5f5, #3683e0);
+}
+.juegos-familia .opciones:not(.largas):not(.globos) .op:not(.ok):not(.mal):nth-child(4) {
+  --canto: #b94a2e;
+  background: linear-gradient(180deg, #ff8a6a, #ee6a4f);
+}
+.juegos-familia .opciones:not(.largas):not(.globos) .op:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--canto);
+}
+.juegos-familia .opciones:not(.largas):not(.globos) .op.ok {
+  --canto: #1f7a4a;
+  background: linear-gradient(180deg, #4cc884, #2fae68);
+  box-shadow:
+    0 6px 0 var(--canto),
+    0 0 0 4px color-mix(in srgb, #2fae68 35%, transparent);
+}
+.juegos-familia .opciones:not(.largas):not(.globos) .op.mal {
+  --canto: #8a8a8a;
+  background: linear-gradient(180deg, #c9c9c9, #a9a9a9);
+  opacity: 0.7;
+}
+.juegos-familia .opciones:not(.largas):not(.globos) .op:disabled:not(.ok):not(.mal) {
+  filter: saturate(0.6);
+}
+/* Respuestas largas (lectura): blancas con canto, la letra a la izquierda. */
+.juegos-familia .opciones.largas .op {
+  border: 2px solid var(--line);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--line) 80%, #b9a88f);
+}
+.juegos-familia .opciones.largas .op.ok {
+  border-color: var(--ok);
+}
+/* «¿No te sale?»: la ayuda, con su material en 3D. */
+.juegos-familia .grande-ayuda {
+  border: 0;
+  border-radius: 16px;
+  padding: 11px 14px;
+  font-size: 16px;
+  background: linear-gradient(180deg, #fff6dc, #ffe9a8);
+  box-shadow: 0 4px 0 #e0b748;
+  color: #5a3a00;
+}
+.juegos-familia .grande-ayuda .ic3d {
+  height: 1.6em;
+  vertical-align: -0.45em;
+}
+.juegos-familia .grande-ayuda:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #e0b748;
+}
+.juegos-familia .vf-botones .op .ic3d {
+  height: 1.2em;
+}
+/* Kusi más grande, con globo de diálogo blanco y colita. */
+.juegos-familia .compa {
+  grid-template-columns: 84px 1fr;
+}
+.juegos-familia .kusi3d {
+  width: 84px;
+  height: 84px;
+}
+.juegos-familia .compa .globo {
+  background: var(--card);
+  border: 2px solid var(--fam-soft);
+  box-shadow: 0 4px 12px rgba(30, 70, 50, 0.08);
+  border-radius: 18px 18px 18px 6px;
+}
+.juegos-familia .compa .globo::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 10px;
+  border: 8px solid transparent;
+  border-right-color: var(--fam-soft);
+  border-left: 0;
+}
+.juegos-familia .compa.bien .globo {
+  border-color: #9fe0bb;
+  background: #effbf4;
+  color: #1f7a4a;
+}
+.juegos-familia .compa.mal .globo {
+  border-color: #f6d687;
+  background: #fff8e4;
+}
+:root[data-tema='oscuro'] .juegos-familia .compa.bien .globo,
+:root[data-tema='oscuro'] .juegos-familia .compa.mal .globo {
+  background: var(--card);
+}
+.juegos-familia .mas-moneda .ic3d {
+  height: 1.2em;
+}
+/* Estrellas del resultado y fichas de materia, en 3D. */
+.juegos-familia .estrellas .ic3d.grande {
+  height: 64px;
+  margin: 0 2px;
+}
+.juegos-familia .estrellas .ic3d.apagada {
+  filter: grayscale(1) opacity(0.3);
+}
+.juegos-familia .m-icono .ic3d.grande {
+  height: 46px;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.15));
+}
+.juegos-familia .materia {
+  border-width: 0;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--fam) 55%, var(--line));
+}
+.juegos-familia .materia-cyl {
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--sun) 65%, var(--line));
+}
+.juegos-familia .materia:active {
+  transform: translateY(3px);
+}
+.juegos-familia .r-ic .ic3d.grande {
+  height: 64px;
+}
+.juegos-familia .chip-elige .ic3d {
+  margin-right: 5px;
+}
+.juegos-familia .vf-botones .op.vf-si,
+.juegos-familia .vf-botones .op.vf-no {
+  border: 0;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  border-radius: 20px;
+}
+.juegos-familia .vf-botones .op.vf-si {
+  background: linear-gradient(180deg, #4cc884, #2fae68);
+  box-shadow: 0 6px 0 #1f7a4a;
+}
+.juegos-familia .vf-botones .op.vf-no {
+  background: linear-gradient(180deg, #ff8a6a, #ee6a4f);
+  box-shadow: 0 6px 0 #b94a2e;
+}
+.juegos-familia .vf-botones .op:active {
+  transform: translateY(5px);
+  box-shadow: none;
+}
