@@ -2,7 +2,6 @@
 # Arma los PDF de los packs y sus miniaturas en public/packs/, en dos versiones:
 #   <pack>.pdf        blanco y negro, para colorear y fotocopiar
 #   <pack>-color.pdf  a colores (aguayo y dibujos pintados)
-# Necesita python3 (con numpy y scipy para colorear.py y portadas.py), node con playwright,
 # pdfunite y pdftoppm (poppler) e internet para la letra Andika (Google Fonts).
 set -euo pipefail
 D="$(cd "$(dirname "$0")" && pwd)"
@@ -16,7 +15,6 @@ import('./src/lib/packsDidacticos.js').then((m) => {
   require('fs').writeFileSync('$D/guias.json', JSON.stringify(o, null, 1))
 })"
 python3 "$D/colorear.py"
-python3 "$D/portadas.py"
 mkdir -p public/packs/pdf public/packs/hojas public/packs/hojas-color
 # El número de cada pack es su lugar en PACKS: el pack N tiene sus hojas en pdf/pN-*.pdf.
 IDS=$(node -e "console.log(Object.keys(require('$D/guias.json')).join(' '))")
