@@ -8,6 +8,7 @@ import {
   PACKS,
   accionDescarga,
   hojasDe,
+  miniaturaDe,
   motivoPack,
   packComprado,
   pdfDe,
@@ -16,7 +17,7 @@ import {
 const PUBLIC = fileURLToPath(new URL('../../public', import.meta.url))
 const tiendita = PACKS.find((p) => p.id === 'tiendita')
 const gratis = PACKS.find((p) => p.gratis && p.listo)
-const pronto = PACKS.find((p) => !p.listo)
+const pronto = { ...PACKS[0], listo: false }
 
 describe('Packs didácticos: datos', () => {
   it('cada pack tiene su guía, con los cuatro momentos de los Planes 2023 en orden', () => {
@@ -44,16 +45,34 @@ describe('Packs didácticos: datos', () => {
     expect(PACKS.find((p) => p.id === 'llama').titulo).toBe('La carrera de la llamita')
   })
 
-  it('cada pack listo tiene su PDF y una miniatura por hoja (la guía es la primera)', () => {
+  // El dueño pidió que la maestra elija: blanco y negro para colorear, o a colores.
+  it('cada pack listo tiene sus dos PDF y una miniatura por hoja en cada versión', () => {
     for (const p of PACKS.filter((x) => x.listo)) {
-      expect(existsSync(join(PUBLIC, pdfDe(p))), p.id).toBe(true)
       const hojas = hojasDe(p)
       expect(hojas[0]).toBe('Guía para la maestra')
-      const minis = readdirSync(join(PUBLIC, 'packs', 'hojas')).filter((f) =>
-        f.startsWith(`${p.id}-`),
-      )
-      expect(minis.length, p.id).toBe(hojas.length)
+      for (const color of [false, true]) {
+        expect(existsSync(join(PUBLIC, pdfDe(p, color))), `${p.id} ${color}`).toBe(true)
+        const carpeta = color ? 'hojas-color' : 'hojas'
+        const minis = readdirSync(join(PUBLIC, 'packs', carpeta)).filter((f) =>
+          new RegExp(`^${p.id}-\\d+\\.jpg$`).test(f),
+        )
+        expect(minis.length, `${p.id} ${carpeta}`).toBe(hojas.length)
+        expect(existsSync(join(PUBLIC, miniaturaDe(p, hojas.length, color)))).toBe(true)
+      }
+      // La tarjeta del catálogo necesita su ilustración.
+      expect(existsSync(join(PUBLIC, 'packs', `${p.dibujo}.jpg`)), p.id).toBe(true)
     }
+  })
+
+  it('las 20 estrategias del plan ya tienen su pack listo', () => {
+    expect(PACKS).toHaveLength(20)
+    expect(PACKS.every((p) => p.listo)).toBe(true)
+    expect(new Set(PACKS.map((p) => p.id)).size).toBe(20)
+  })
+
+  it('el PDF a colores es otro archivo; el de colorear sigue en la ruta de siempre', () => {
+    expect(pdfDe(tiendita)).toBe('/packs/pdf/tiendita.pdf')
+    expect(pdfDe(tiendita, true)).toBe('/packs/pdf/tiendita-color.pdf')
   })
 })
 
