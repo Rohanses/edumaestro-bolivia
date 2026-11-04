@@ -36,7 +36,7 @@ import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
-import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import { identidadPDC, sigueSiendoElMismo, temasDePDC } from '../lib/identidadPDC.js'
 import { traducirError } from '../lib/traducirError.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-especial'
@@ -151,7 +151,8 @@ export default function NuevoPDCEspecial() {
       ? (borradorInicial.identidadGuardada ?? identidadPDC(borradorInicial.datos))
       : null,
   )
-  const identidadActual = identidadPDC(datos)
+  // Con los temas: cambiar la mayoría ya es otro plan (lib/identidadPDC.js).
+  const identidadActual = identidadPDC(datos, undefined, temasDePDC(pdc))
   const pdcGuardadoId =
     idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
 
