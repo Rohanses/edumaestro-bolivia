@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { fechaLarga, horarioDe } from '../lib/hoyEnClase.js'
 import { nombreDia } from '../lib/horarioCuaderno.js'
 import { desdeISO } from '../lib/calendarioEscolar.js'
+import { textoSinClases } from '../lib/diasSinClases.js'
 
 /**
  * «Hoy es jueves: te toca 5° A»: lo del día, arriba del cuaderno.
@@ -17,17 +19,20 @@ const ESTADO = {
   'sin-hora': { texto: 'Hoy', clase: 'bg-primary/10 text-primary' },
 }
 
-function Boton({ children, onClick, principal = false, disabled = false, titulo }) {
+function Boton({ children, onClick, principal = false, camara = false, disabled = false, titulo, ...resto }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       title={titulo}
+      {...resto}
       className={`rounded-xl px-3 py-2 text-sm font-semibold disabled:opacity-50 ${
         principal
           ? 'bg-primary text-white hover:bg-primary/90'
-          : 'border border-border bg-card text-slate-700 hover:border-primary hover:text-primary'
+          : camara
+            ? 'border-2 border-accent bg-accent-soft text-accent-strong hover:bg-accent-soft/70'
+            : 'border border-border bg-card text-slate-700 hover:border-primary hover:text-primary'
       }`}
     >
       {children}
@@ -44,8 +49,17 @@ export default function HoyEnClase({
   onDescargar,
   ocupado = false,
   conNeeDe,
+  sinClasesHoy = null,
+  onSinClases,
+  onHuboClases,
+  onTareas,
+  tareaDe,
 }) {
-  const conClase = items.filter((x) => !x.sinClaseHoy)
+  // De qué curso está abierto «Imprimir»: los tres PDF juntos, para que el 📷
+  // de las tareas quepa al lado de «Pasar lista» en el celular (31-10-2026).
+  const [imprimirDe, setImprimirDe] = useState(null)
+  // Hoy marcado «sin clases» (reunión, paro…): no hay lista que pasar.
+  const conClase = sinClasesHoy ? [] : items.filter((x) => !x.sinClaseHoy)
 
   return (
     <section
@@ -56,7 +70,21 @@ export default function HoyEnClase({
         Hoy, {fechaLarga(ahora)}
       </h2>
 
-      {conClase.length === 0 ? (
+      {sinClasesHoy ? (
+        <div className="mt-2 rounded-xl border border-slate-300 bg-slate-50 p-3">
+          <p className="text-sm font-semibold text-slate-800">
+            📅 Hoy no hubo clases: {textoSinClases(sinClasesHoy)}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-600">
+            Todos tus cursos quedan con «SC»: no es falta ni asistencia.
+            {sinClasesHoy.retomar ? ' La próxima clase lleva el aviso de retomar lo de hoy.' : ''}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Boton onClick={onHuboClases}>Sí hubo clases</Boton>
+            <Boton onClick={onSinClases}>Cambiar el motivo</Boton>
+          </div>
+        </div>
+      ) : conClase.length === 0 ? (
         <p className="mt-1 text-sm text-slate-600">
           {items.length
             ? 'Según tu calendario hoy no hay clases (feriado o descanso).'
@@ -109,6 +137,12 @@ export default function HoyEnClase({
                   para tener la guía y las notas.
                 </p>
               )}
+              {clase?.retomar?.length ? (
+                <p className="mt-1 rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-900">
+                  ↩️ Retomar: {clase.retomar.map((r) => r.titulo).join(' · ')} (no se dio por un día
+                  sin clases)
+                </p>
+              ) : null}
               {conNee.length ? (
                 // Quiénes necesitan su adaptación, antes de entrar: su ficha
                 // (apoyos, adaptación de hoy, cómo le fue) se abre con el 🧩 en
@@ -140,12 +174,27 @@ export default function HoyEnClase({
                 {clase?.productos?.length ? (
                   <Boton onClick={() => onPasarLista(item, 'evaluar')}>Evaluar</Boton>
                 ) : null}
-                {conGuia ? (
-                  <Boton disabled={ocupado} onClick={() => onDescargar('guia', item)}>
-                    Guía de hoy (PDF)
+                {onTareas ? (
+                  <Boton camara onClick={() => onTareas(item)}>
+                    📷 Tarea y fotos
                   </Boton>
                 ) : null}
                 {clase ? (
+                  <Boton
+                    aria-expanded={imprimirDe === curso.id}
+                    onClick={() => setImprimirDe((x) => (x === curso.id ? null : curso.id))}
+                  >
+                    🖨️ Imprimir {imprimirDe === curso.id ? '▴' : '▾'}
+                  </Boton>
+                ) : null}
+              </div>
+              {clase && imprimirDe === curso.id ? (
+                <div className="mt-2 flex flex-wrap gap-2 rounded-xl bg-surface p-2">
+                  {conGuia ? (
+                    <Boton disabled={ocupado} onClick={() => onDescargar('guia', item)}>
+                      Guía de hoy (PDF)
+                    </Boton>
+                  ) : null}
                   <Boton
                     disabled={ocupado}
                     onClick={() => onDescargar('lista', item)}
@@ -153,17 +202,29 @@ export default function HoyEnClase({
                   >
                     Lista para evaluar (PDF)
                   </Boton>
-                ) : null}
-                {conGuia ? (
-                  <Boton disabled={ocupado} onClick={() => onDescargar('pagina', item)}>
-                    Página del cuadernillo (PDF)
-                  </Boton>
-                ) : null}
-              </div>
+                  {conGuia ? (
+                    <Boton disabled={ocupado} onClick={() => onDescargar('pagina', item)}>
+                      Página del cuadernillo (PDF)
+                    </Boton>
+                  ) : null}
+                </div>
+              ) : null}
+              {tareaDe?.(item) ? (
+                <p className="mt-2 text-xs text-slate-600">📁 {tareaDe(item)}</p>
+              ) : null}
             </article>
           )
         })}
       </div>
+      {conClase.length && onSinClases ? (
+        <button
+          type="button"
+          onClick={onSinClases}
+          className="mt-3 w-full rounded-xl border border-primary/40 bg-card px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+        >
+          📅 Hoy no hay clases
+        </button>
+      ) : null}
       <p className="mt-3 text-xs text-slate-500">
         Todo lo demás —el calendario, los PDC, el cuadernillo del mes, el cierre y el registro—
         sigue abajo.

@@ -199,7 +199,7 @@ export default function NotasTrimestre({
             <p className="text-xs text-slate-500">
               Ser {ver(f.ser)} · Saber {ver(f.saber)} · Hacer {ver(f.hacer)} · Autoev. {ver(f.auto)}
               {f.faltan.length ? (
-                <span className="text-accent"> · falta: {f.faltan.join(', ')}</span>
+                <span className="text-accent-strong"> · falta: {f.faltan.join(', ')}</span>
               ) : null}
             </p>
           </li>

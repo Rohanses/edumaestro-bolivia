@@ -63,6 +63,7 @@ import AdminTutoriales from '../components/AdminTutoriales.jsx'
 import AdminTablero from '../components/AdminTablero.jsx'
 import AdminVentas from '../components/AdminVentas.jsx'
 import AdminCompras from '../components/AdminCompras.jsx'
+import AdminPagosFamilia from '../components/AdminPagosFamilia.jsx'
 import {
   EVENTOS_DESCARGA,
   contarDescargas,
@@ -336,10 +337,13 @@ function ColegiosFamilias() {
   const hijos = filas.reduce((n, f) => n + Number(f.hijos), 0)
   return (
     <Card className="p-4">
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Colegios de las familias</p>
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        Colegios de las familias
+      </p>
       <p className="text-sm text-slate-700">
         <strong>{filas.length}</strong> unidades educativas en <strong>{departamentos}</strong>{' '}
-        {departamentos === 1 ? 'departamento' : 'departamentos'} · {hijos} {hijos === 1 ? 'estudiante' : 'estudiantes'}
+        {departamentos === 1 ? 'departamento' : 'departamentos'} · {hijos}{' '}
+        {hijos === 1 ? 'estudiante' : 'estudiantes'}
       </p>
       {filas.length ? (
         <div className="mt-3 max-h-72 overflow-y-auto">
@@ -732,7 +736,9 @@ function Usuarios() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={PLAN_BADGE[ef]}>{ef}</Badge>
                   {u.rol !== 'docente' && (
-                    <span className="text-[10px] font-semibold uppercase text-primary">{u.rol}</span>
+                    <span className="text-[10px] font-semibold uppercase text-primary">
+                      {u.rol}
+                    </span>
                   )}
                   {u.plan_vence && (
                     <span className={`text-[11px] ${vencido ? 'text-danger' : 'text-slate-400'}`}>
@@ -763,7 +769,9 @@ function Usuarios() {
         open={!!editando}
         onClose={() => setEditando(null)}
         title={
-          editando ? `Créditos de ${editando.usuario.nombre_completo || editando.usuario.email}` : ''
+          editando
+            ? `Créditos de ${editando.usuario.nombre_completo || editando.usuario.email}`
+            : ''
         }
       >
         {editando && (
@@ -836,62 +844,61 @@ function Usuarios() {
                 <p className="text-sm font-semibold text-slate-800">Acceso ilimitado de cortesía</p>
                 <p className="text-xs text-slate-600">
                   Para convenios o casos institucionales. Mientras esté vigente,{' '}
-                  <strong>no se le descuenta ningún crédito</strong>: su saldo queda congelado.
-                  Una recarga normal NO necesita esto.
+                  <strong>no se le descuenta ningún crédito</strong>: su saldo queda congelado. Una
+                  recarga normal NO necesita esto.
                 </p>
               </div>
               {planVigente(editando.usuario) && (editando.usuario.creditos ?? 0) > 0 && (
                 <p className="rounded-lg bg-amber-100 px-2.5 py-2 text-xs font-medium text-amber-900">
-                  ⚠ Ahora mismo tiene acceso ilimitado, así que sus ⚡
-                  {editando.usuario.creditos} créditos no se están usando. Pásalo a «free» para
-                  que empiece a gastarlos.
+                  ⚠ Ahora mismo tiene acceso ilimitado, así que sus ⚡{editando.usuario.creditos}{' '}
+                  créditos no se están usando. Pásalo a «free» para que empiece a gastarlos.
                 </p>
               )}
-            <Select
-              label="Plan"
-              name="plan"
-              value={editando.plan}
-              onChange={(e) => setEditando({ ...editando, plan: e.target.value })}
-            >
-              {PLANES_USUARIO.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </Select>
-            {editando.plan !== 'free' && (
-              <>
-                <Input
-                  label="Meses de vigencia (desde hoy)"
-                  name="meses"
-                  type="number"
-                  min={1}
-                  max={12}
-                  value={editando.meses}
-                  onChange={(e) => setEditando({ ...editando, meses: e.target.value })}
-                />
-                <p className="text-xs text-slate-500">
-                  Vencerá el <strong>{formatoFecha(fechaMasMeses(editando.meses))}</strong>.
-                </p>
-              </>
-            )}
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setEditando(null)}
-                className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-slate-600"
+              <Select
+                label="Plan"
+                name="plan"
+                value={editando.plan}
+                onChange={(e) => setEditando({ ...editando, plan: e.target.value })}
               >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={guardar}
-                disabled={guardando}
-                className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
-              >
-                {guardando ? 'Guardando…' : 'Guardar'}
-              </button>
-            </div>
+                {PLANES_USUARIO.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </Select>
+              {editando.plan !== 'free' && (
+                <>
+                  <Input
+                    label="Meses de vigencia (desde hoy)"
+                    name="meses"
+                    type="number"
+                    min={1}
+                    max={12}
+                    value={editando.meses}
+                    onChange={(e) => setEditando({ ...editando, meses: e.target.value })}
+                  />
+                  <p className="text-xs text-slate-500">
+                    Vencerá el <strong>{formatoFecha(fechaMasMeses(editando.meses))}</strong>.
+                  </p>
+                </>
+              )}
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setEditando(null)}
+                  className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-slate-600"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={guardar}
+                  disabled={guardando}
+                  className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+                >
+                  {guardando ? 'Guardando…' : 'Guardar'}
+                </button>
+              </div>
             </div>
 
             {/* Carga manual de créditos, sin comprobante (regalos, promos,
@@ -1044,6 +1051,7 @@ function Pagos() {
       <div className="flex gap-1 rounded-xl bg-surface p-1">
         {[
           { id: 'comprobantes', label: 'Comprobantes' },
+          { id: 'familias', label: 'Familias' },
           { id: 'config', label: 'QR e instrucciones' },
         ].map((v) => (
           <button
@@ -1058,7 +1066,13 @@ function Pagos() {
           </button>
         ))}
       </div>
-      {vista === 'comprobantes' ? <Comprobantes /> : <ConfigPago />}
+      {vista === 'comprobantes' ? (
+        <Comprobantes />
+      ) : vista === 'familias' ? (
+        <AdminPagosFamilia />
+      ) : (
+        <ConfigPago />
+      )}
     </div>
   )
 }
@@ -1081,8 +1095,7 @@ function Comprobantes() {
   const { data: paquetes } = useCarga('adm-paquetes-comprobantes', fetchPaquetesAdmin)
   const paqueteDe = (clave) => (paquetes ?? []).find((p) => p.clave === clave) ?? null
   const claveFinal = (c) => pagado[c.id] ?? c.paquete_clave
-  const totalFinal = (c) =>
-    totalDelComprobante(c, paqueteDe(claveFinal(c)), CREDITOS_POR_PAQUETE)
+  const totalFinal = (c) => totalDelComprobante(c, paqueteDe(claveFinal(c)), CREDITOS_POR_PAQUETE)
   const montoFinal = (c) => {
     const p = paqueteDe(claveFinal(c))
     return p ? p.precio * Math.max(1, Number(c.meses ?? 1)) : c.monto
@@ -1140,7 +1153,11 @@ function Comprobantes() {
     setProcesando(c.id)
     try {
       const quitados = await rechazarComprobante(c.id, '')
-      toast(quitados > 0 ? `Comprobante rechazado: se retiraron ⚡${quitados}` : 'Comprobante rechazado')
+      toast(
+        quitados > 0
+          ? `Comprobante rechazado: se retiraron ⚡${quitados}`
+          : 'Comprobante rechazado',
+      )
       recargar()
     } catch (e) {
       toast(e.message, 'error')
@@ -1318,9 +1335,7 @@ function Comprobantes() {
       )}
 
       <Modal open={!!verImg} onClose={() => setVerImg(null)} title="Comprobante de pago">
-        {verImg && (
-          <img src={verImg} alt="Comprobante" className="w-full rounded-xl" />
-        )}
+        {verImg && <img src={verImg} alt="Comprobante" className="w-full rounded-xl" />}
       </Modal>
     </div>
   )

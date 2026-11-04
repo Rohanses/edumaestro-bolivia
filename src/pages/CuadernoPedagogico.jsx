@@ -16,6 +16,7 @@ import {
   rangosOficiales,
   rangosPorDefecto,
 } from "../lib/calendarioEscolar.js";
+import { marcaDelDia, ponerDiaSinClases, quitarDiaSinClases, sinListaEseDia, textoSinClases } from "../lib/diasSinClases.js";
 import { cursoDelPdc, cursoDesdeTexto } from "../lib/listaPegada.js";
 import { cursosDesdeHojas, reconocerInstitucion } from "../lib/listaExcel.js";
 import {
@@ -60,6 +61,7 @@ import {
 } from "../lib/asistenciaCuaderno.js";
 import PasarLista from "../components/PasarLista.jsx";
 import HoyEnClase from "../components/HoyEnClase.jsx";
+import DiaSinClases from "../components/DiaSinClases.jsx";
 import EditorLista from "../components/EditorLista.jsx";
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
 import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
@@ -70,7 +72,9 @@ import { nombreCuaderno } from "../lib/nombreCuaderno.js";
 import { algoDelCuaderno, elegido, opcionesDelPdf, partesDisponibles } from "../lib/queImprimir.js";
 import QueImprimir from "../components/QueImprimir.jsx";
 import PasoCuaderno from "../components/PasoCuaderno.jsx";
-import { crearCuadernilloPdf, crearGuiaMaestroPdf, crearPaginaDelDiaPdf } from "../lib/cuadernilloPdf.js";
+// El cuadernillo trae los dibujos y las 137 clases ilustradas: se carga al
+// descargarlo, no con la página.
+const pdfCuadernillo = () => import("../lib/cuadernilloPdf.js");
 import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias, rotulosDelRegistro } from "../lib/clasesDelMes.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
@@ -100,6 +104,10 @@ import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
 import PanelCuaderno from "../components/PanelCuaderno.jsx";
 import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
 import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
+import PermisosCuaderno from "../components/PermisosCuaderno.jsx";
+import PorcentajesCuaderno from "../components/PorcentajesCuaderno.jsx";
+import { contarFotosDeTrabajos, permisosConFoto } from "../lib/fotosCuaderno.js";
+import { subirPermisosPendientes } from "../lib/permisosNube.js";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad, necesidadesParaPdc, pdcCubre } from "../lib/neeCuaderno.js";
@@ -130,7 +138,7 @@ import { creditosDe, esIlimitado } from "../lib/planes.js";
 import { gastarCreditos } from "../lib/herramientasQueries.js";
 import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
-import { descargarArchivo } from "../lib/descargarArchivo.js";
+import { descargarArchivo, descargarPdf } from "../lib/descargarArchivo.js";
 import { CabeceraAzul } from "../components/DisenoH.jsx";
 import { traducirError } from "../lib/traducirError.js";
 
@@ -191,6 +199,10 @@ const INITIAL_CONFIG = {
   horas: {},
   sinClase: [],
   feriadosQuitados: [],
+  // Los días que no hubo clases sin saberlo de antemano (reunión, paro…), con
+  // su motivo: { [fecha]: { motivo, detalle, retomar } }. NO salen del
+  // calendario: el PDC no se corre (lib/diasSinClases.js).
+  diasSinClases: {},
   // Qué trimestres lleva el cuaderno. null = el trimestre en curso: quien entra a
   // trabajar en el 3er trimestre no necesita los dos anteriores.
   trimestres: null,
@@ -579,8 +591,11 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
     rows.push([`ÁREA: ${pending(config.area)}`, "", "", "", "", ...vacias()]);
     rows.push([`AÑO DE ESCOLARIDAD: ${group.grade}°   PARALELO: ${group.parallel}   TURNO: ${group.shift}`, "", "", "", "", ...vacias()]);
     const plan = planes?.[group.id]?.[period.id];
-    // Con PDC, el tema de cada fecha sale de la semana del PDC que le toca.
-    const temas = dates.map((date) => plan?.temaPorFecha?.[date]);
+    // Con PDC, el tema de cada fecha sale de la semana del PDC que le toca. Un
+    // día sin clases lleva su motivo en ese lugar: es lo que pide la dirección.
+    const temas = dates.map((date) =>
+      config.diasSinClases?.[date] ? `SIN CLASES: ${textoSinClases(config.diasSinClases[date])}` : plan?.temaPorFecha?.[date],
+    );
     rows.push([
       plan ? "TEMA DEL DÍA (de tus PDC: N° de PDC · semana · contenido)" : "ACTIVIDAD / TEMA DEL DÍA  (anótelo en vertical arriba de cada fecha)",
       "", "", "", "", ...vacias(),
@@ -599,7 +614,7 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
         `⁠${student.ci}`,
         student.name,
         student.gender,
-        ...dates.map((fecha) => marcas?.[group.id]?.[fecha]?.[clave] ?? ""),
+        ...dates.map((fecha) => marcaDelDia(marcas?.[group.id]?.[fecha]?.[clave] ?? "", fecha, config.diasSinClases)),
         "", "", "", "", "",
       ]);
     });
@@ -640,7 +655,8 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
     put(6 + nd, `COUNTIF(${rng},"F")`);
     put(7 + nd, `COUNTIF(${rng},"R")`);
     put(8 + nd, `COUNTIF(${rng},"L")`);
-    put(9 + nd, `COUNTA(${rng})`);
+    // «SC» (sin clases) no es día trabajado.
+    put(9 + nd, `COUNTA(${rng})-COUNTIF(${rng},"SC")`);
   });
 
   // Estilos: formulario apilado a la izquierda + celdas verticales.
@@ -657,7 +673,8 @@ function addAttendanceSheet(workbook, period, selectedGroups, calendarMap, confi
     for (let c = 5; c < 5 + ndB; c += 1) {
       const a = XLSX.utils.encode_col(c) + (b0 + 1);
       const tema = temas[c - 5];
-      sheet[a] = { t: "s", v: tema ? `PDC ${tema.num} · S${tema.semana} · ${tema.tema}`.slice(0, 90) : "", s: sheet[a]?.s };
+      const texto = typeof tema === "string" ? tema : tema ? `PDC ${tema.num} · S${tema.semana} · ${tema.tema}` : "";
+      sheet[a] = { t: "s", v: texto.slice(0, 90), s: sheet[a]?.s };
       sheet[a].s = vert({ ...(sheet[a].s || {}), font: { sz: 7 } });
     }
     // Contadores: palabra completa en vertical.
@@ -1094,6 +1111,30 @@ function addRulesSheet(workbook, data) {
 }
 
 /**
+ * Las licencias del cuaderno y si tienen la foto del permiso (29-10-2026). Va
+ * en hoja aparte: una columna más en la de asistencia correría las fórmulas
+ * que cuentan las L.
+ */
+function addPermisosSheet(workbook, selectedGroups, marcas, permisos = {}) {
+  const filas = [];
+  for (const group of selectedGroups) {
+    const nombreDe = new Map(group.students.map((s) => [claveEstudiante(s, group), s.name]));
+    for (const [fecha, porClave] of Object.entries(marcas?.[group.id] ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+      for (const [clave, m] of Object.entries(porClave ?? {})) {
+        if (m !== "L") continue;
+        filas.push([group.label, fecha.split("-").reverse().join("/"), nombreDe.get(clave) ?? "", permisos[`${group.id}|${fecha}|${clave}`] ? "Sí" : "No"]);
+      }
+    }
+  }
+  if (!filas.length) return;
+  const sheet = makeStyledSheet(
+    [["LICENCIAS Y PERMISOS", "", "", ""], ["Curso", "Fecha", "Estudiante", "Foto del permiso"], ...filas],
+    { titleRows: [0], headerRows: [1], widths: [14, 12, 40, 18], merges: [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }] },
+  );
+  XLSX.utils.book_append_sheet(workbook, sheet, "PERMISOS");
+}
+
+/**
  * El cuaderno en Excel, con las fórmulas. Lleva lo que se llena o se modifica
  * —portada, horario, filiación, registro (asistencia y evaluación, con la
  * autoevaluación dentro), centralizador y avance— según lo marcado en «¿Qué
@@ -1122,8 +1163,13 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   addStatisticsSheet(workbook, selectedGroups);
   addPendingSheet(workbook, config, data);
   addRulesSheet(workbook, data);
+  addPermisosSheet(workbook, selectedGroups, marcas, config.permisosConFoto);
 
-  XLSX.writeFile(workbook, nombreCuaderno("cuaderno-pedagogico", { config, grupos: selectedGroups, periodos: periods, ext: "xlsx" }));
+  // Por descargarArchivo y no XLSX.writeFile: en el celular, el Excel bajado
+  // después de otro archivo se perdía en silencio (04-11-2026).
+  const bytes = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+  const tipo = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  descargarArchivo(new Blob([bytes], { type: tipo }), nombreCuaderno("cuaderno-pedagogico", { config, grupos: selectedGroups, periodos: periods, ext: "xlsx" }));
 }
 
 // El nombre del área tal como está escrito en el PDC (para explicar el aviso
@@ -1276,6 +1322,8 @@ function CuadernoEditor({ userId }) {
   // abrir la sección y, si el maestro cambiaba el PDC después, seguía bajando
   // la guía vieja (pedido del usuario, 30-09-2026).
   const [cuadernillo, setCuadernillo] = useState(null);
+  // De qué curso salen las credenciales: de a uno, para que el PDF no pese (30-10-2026).
+  const [cursoCredenciales, setCursoCredenciales] = useState("");
   // Guardado local opt-in (apagado salvo que ya hubiera algo guardado en el equipo).
   const [guardarEnEquipo, setGuardarEnEquipo] = useState(guardado != null);
   const [yaExporto, setYaExporto] = useState(false);
@@ -1346,7 +1394,28 @@ function CuadernoEditor({ userId }) {
   // Qué documentos se descargaron y con qué versión de cada PDC (02-10-2026):
   // si el PDC cambia después, el documento aparece «por actualizar».
   const [descargas, setDescargas] = useState(guardado?.descargas ?? {});
-  const [trabajosAbierto, setTrabajosAbierto] = useState(false);
+  // false, true (el primer curso) o { cursoId } (desde «Hoy en clase»).
+  const [trabajosAbierto, setTrabajosAbierto] = useState(abrirAlEntrar === "tareas");
+  // Las fotos viven en la base del navegador, no en el cuaderno guardado (que
+  // tiene ~5 MB): aquí sólo se lleva cuáles hay (lib/fotosCuaderno.js).
+  const [permisosAbierto, setPermisosAbierto] = useState(false);
+  const [porcentajesAbierto, setPorcentajesAbierto] = useState(false);
+  const [fotosPorTrabajo, setFotosPorTrabajo] = useState({});
+  const [permisosFoto, setPermisosFoto] = useState({});
+  const recargarFotos = useCallback(() => {
+    if (!userId) return;
+    contarFotosDeTrabajos(userId).then(setFotosPorTrabajo).catch(() => {});
+    permisosConFoto(userId).then(setPermisosFoto).catch(() => {});
+  }, [userId]);
+  useEffect(() => {
+    recargarFotos();
+    if (!userId) return undefined;
+    // Los permisos que se fotografiaron sin señal suben al volver la conexión.
+    const subir = () => subirPermisosPendientes(userId).catch(() => {});
+    subir();
+    window.addEventListener("online", subir);
+    return () => window.removeEventListener("online", subir);
+  }, [recargarFotos, userId]);
   const [notasAbierto, setNotasAbierto] = useState(abrirAlEntrar === "notas");
   // El cierre del PDC se abre como ventana desde el tablero (14-10-2026): antes
   // estaba dentro del paso 4 de «Preparar», plegado, y en el celular no se hallaba.
@@ -1361,6 +1430,8 @@ function CuadernoEditor({ userId }) {
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
+  // La fecha del «Día sin clases» abierto, o null (components/DiaSinClases.jsx).
+  const [sinClasesDe, setSinClasesDe] = useState(null);
   const [listaAbierta, setListaAbierta] = useState(Boolean(desdeInicio) || abrirAlEntrar === "lista" || abrirAlEntrar === "evaluar");
   // El curso cuya lista se está corrigiendo (ver components/EditorLista.jsx).
   const [editandoLista, setEditandoLista] = useState(null);
@@ -2767,6 +2838,8 @@ function CuadernoEditor({ userId }) {
   // Lo que necesitan los exportadores del calendario, ya resuelto.
   const configParaExportar = {
     ...config,
+    // Las licencias con la foto del permiso salen «L*» en el PDF y en su hoja del Excel.
+    permisosConFoto: permisosFoto,
     campo: campoDelArea(config.area),
     rangosEfectivos: rangos,
     totalSinClase: sinClase.size,
@@ -2929,7 +3002,7 @@ function CuadernoEditor({ userId }) {
       if (anexos.length) {
         const { unirPdfs } = await import("../lib/unirPdf.js");
         guardarBytes(await unirPdfs(conCuaderno ? [doc, ...anexos] : anexos), nombre);
-      } else doc.save(nombre);
+      } else descargarPdf(doc, nombre);
     }
     track("cuaderno_exportado", {
       formato,
@@ -2967,8 +3040,8 @@ function CuadernoEditor({ userId }) {
       ]);
     const docs = [];
     // alPoner: quien cuenta las hojas sabe de qué parte es cada documento. Al
-    // contar no se guardan: el cuadernillo con sus QR son cientos de páginas y,
-    // juntas en memoria, pesan en un celular.
+    // contar no se guardan: con todos los cursos y meses son cientos de páginas
+    // y, juntas en memoria, pesan en un celular.
     const poner = async (clave, doc) => {
       if (alPoner) await alPoner(clave, doc);
       else docs.push(doc);
@@ -2999,7 +3072,7 @@ function CuadernoEditor({ userId }) {
           if (quiero("anexoCuadernillo") && mes.guias.some(Boolean))
             await poner(
               "anexoCuadernillo",
-              await crearCuadernilloPdf({
+              await (await pdfCuadernillo()).crearCuadernilloPdf({
                 config: configParaExportar,
                 curso: group,
                 clases: mes.clases,
@@ -3010,7 +3083,7 @@ function CuadernoEditor({ userId }) {
           if (quiero("anexoGuias") && mes.guias.some(Boolean))
             await poner(
               "anexoGuias",
-              await crearGuiaMaestroPdf({
+              await (await pdfCuadernillo()).crearGuiaMaestroPdf({
                 config: configParaExportar,
                 curso: group,
                 clases: mes.clases,
@@ -3129,15 +3202,21 @@ function CuadernoEditor({ userId }) {
 
   // Las credenciales con QR: van con la lista ya desbloqueada, como los demás
   // formatos, y el QR sólo lleva un código (nunca el RUDE ni el nombre).
+  // Un curso por vez, o todos si el maestro lo pide.
+  const gruposDeCredenciales = () =>
+    cursoCredenciales === "todos"
+      ? selectedGroups
+      : [selectedGroups.find((g) => g.id === cursoCredenciales) ?? selectedGroups[0]].filter(Boolean);
   async function descargarCredenciales() {
     if (!validateBeforeExport()) return;
     if (!(await asegurarPago())) return;
     setCobrando(true);
     try {
+      const grupos = gruposDeCredenciales();
       const { crearCredencialesPdf } = await pdfCredenciales();
-      const doc = await crearCredencialesPdf({ config: configParaExportar, grupos: selectedGroups });
-      doc.save(nombreCuaderno("credenciales", { config, grupos: selectedGroups }));
-      track("cuaderno_credenciales", { cursos: selectedGroups.length, estudiantes: totalEstudiantes });
+      const doc = await crearCredencialesPdf({ config: configParaExportar, grupos });
+      descargarPdf(doc, nombreCuaderno("credenciales", { config, grupos }));
+      track("cuaderno_credenciales", { cursos: grupos.length, estudiantes: grupos.reduce((t, g) => t + g.students.length, 0) });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudieron crear las credenciales: ${traducirError(e)}`, "error");
@@ -3171,6 +3250,7 @@ function CuadernoEditor({ userId }) {
         metas: metas?.[group.id],
         trabajos: trabajos?.[group.id],
         proyectos,
+        diasSinClases: config.diasSinClases,
       }),
     );
   const totalAusentes = Object.values(ausencias ?? {}).reduce((t, x) => t + Object.keys(x ?? {}).length, 0);
@@ -3183,6 +3263,7 @@ function CuadernoEditor({ userId }) {
       metas: metas?.[group.id],
       trabajos: trabajos?.[group.id],
       proyectos,
+      diasSinClases: config.diasSinClases,
     });
 
   function opcionesDelCuadernillo() {
@@ -3227,10 +3308,31 @@ function CuadernoEditor({ userId }) {
     }
     return [...delGrado, ...opciones];
   }
+  // Primero el curso y después su mes (usuario, 30-10-2026: «que se elija
+  // hasta el curso del cual se descargue»): cada paralelo por su lado y, al
+  // final, el grado entero cuando comparte el PDC.
+  const cursoDeOpcion = (o) => (o.cursos ? o.id.split("|").slice(0, 2).join("|") : o.curso.id);
+  const mesDeOpcion = (o) => o.etiqueta.split(" · ").slice(1).join(" · ");
   function abrirCuadernillo() {
-    setCuadernillo({ elegido: opcionesDelCuadernillo()[0]?.id ?? "" });
+    const opciones = opcionesDelCuadernillo();
+    const primera = opciones.find((o) => !o.cursos) ?? opciones[0];
+    setCuadernillo({ curso: primera ? cursoDeOpcion(primera) : "", elegido: primera?.id ?? "" });
+  }
+  function elegirCursoCuadernillo(curso) {
+    const primera = opcionesDelCuadernillo().find((o) => cursoDeOpcion(o) === curso);
+    setCuadernillo({ curso, elegido: primera?.id ?? "" });
   }
   const opcionesCuadernillo = cuadernillo ? opcionesDelCuadernillo() : [];
+  const cursosCuadernillo = [
+    ...new Map(
+      [...opcionesCuadernillo.filter((o) => !o.cursos), ...opcionesCuadernillo.filter((o) => o.cursos)].map((o) => [
+        cursoDeOpcion(o),
+        o.cursos ? `${etiquetaDeGrupo(o.cursos)} (todos)` : o.curso.label,
+      ]),
+    ),
+  ];
+  const mesesCuadernillo = opcionesCuadernillo.filter((o) => cursoDeOpcion(o) === cuadernillo?.curso);
+  const opcionCuadernillo = opcionesCuadernillo.find((o) => o.id === cuadernillo?.elegido);
 
   const listaNee = listaConNee({ grupos: data?.groups ?? [], nee, claveDe: claveEstudiante });
   const totalNee = listaNee.reduce((t, x) => t + x.estudiantes.length, 0);
@@ -3238,7 +3340,7 @@ function CuadernoEditor({ userId }) {
     try {
       const { crearListaNeePdf } = await pdfNee();
       const doc = crearListaNeePdf({ config: configParaExportar, grupos: data?.groups ?? [], nee });
-      doc.save(nombreCuaderno("estudiantes-con-necesidades", { config, grupos: data?.groups ?? [] }));
+      descargarPdf(doc, nombreCuaderno("estudiantes-con-necesidades", { config, grupos: data?.groups ?? [] }));
       track("nee_lista_descargada", { estudiantes: totalNee });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
@@ -3270,7 +3372,7 @@ function CuadernoEditor({ userId }) {
       });
       const { crearInformeNeePdf } = await pdfInformeNee();
       const { doc, hojas } = crearInformeNeePdf({ config: configParaExportar, periodo, cursos, nee, marcas });
-      doc.save(nombreCuaderno(`informes-adaptacion-${periodo.id}`, { config, grupos: listaNee.map((x) => x.curso) }));
+      descargarPdf(doc, nombreCuaderno(`informes-adaptacion-${periodo.id}`, { config, grupos: listaNee.map((x) => x.curso) }));
       track("nee_informe_descargado", { estudiantes: hojas });
       registrar(`informes-nee|${periodo.id}`, {
         tipo: "informes-nee",
@@ -3298,7 +3400,7 @@ function CuadernoEditor({ userId }) {
       });
       // Con la fecha: el registro detallado cambia con cada nota, y el de hoy no
       // es el de la semana pasada.
-      doc.save(`${nombreCuaderno("registro-detallado", { config, grupos: [group] }).replace(/\.pdf$/, "")}-al-${aISO(new Date())}.pdf`);
+      descargarPdf(doc, `${nombreCuaderno("registro-detallado", { config, grupos: [group] }).replace(/\.pdf$/, "")}-al-${aISO(new Date())}.pdf`);
       track("registro_detallado_descargado", { estudiantes: group.students.length });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
@@ -3412,7 +3514,7 @@ function CuadernoEditor({ userId }) {
             return n?.tipo ? [{ nombre: s.name, necesidad: nombreNecesidad(n) }] : [];
           }),
       });
-      doc.save(`demostracion-${slug(proyecto.nombre || "proyecto")}-${proyecto.fecha}.pdf`);
+      descargarPdf(doc, `demostracion-${slug(proyecto.nombre || "proyecto")}-${proyecto.fecha}.pdf`);
       track("demostracion_descargada", { estilo: proyecto.estilo, cursos: cursos.length, minutos: proyecto.minutos });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
@@ -3509,7 +3611,7 @@ function CuadernoEditor({ userId }) {
         partes,
       });
       const que = partes.includes("familia") ? "notas-familia" : "estaciones";
-      doc.save(nombreCuaderno(`ruta-refuerzo-${que}-${periodo.id}`, { config, grupos: [curso] }));
+      descargarPdf(doc, nombreCuaderno(`ruta-refuerzo-${que}-${periodo.id}`, { config, grupos: [curso] }));
       track("ruta_refuerzo_descargada", { area: areaClave, parte: que, estudiantes: curso.students?.length ?? 0 });
     } catch (error) {
       console.error(error);
@@ -3532,7 +3634,7 @@ function CuadernoEditor({ userId }) {
         claveDe: claveEstudiante,
         familias,
       });
-      doc.save(nombreCuaderno(`informe-fortalecimiento-${periodo.id}`, { config, grupos: [curso] }));
+      descargarPdf(doc, nombreCuaderno(`informe-fortalecimiento-${periodo.id}`, { config, grupos: [curso] }));
       track("informe_fortalecimiento_descargado", { area: areaClave, estudiantes: curso.students?.length ?? 0 });
     } catch (error) {
       console.error(error);
@@ -3543,7 +3645,7 @@ function CuadernoEditor({ userId }) {
     try {
       const { crearInformeSecundariaPdf } = await import("../lib/informeEstrategiaSecundaria.js");
       const doc = crearInformeSecundariaPdf({ config: configParaExportar, curso, periodo, refuerzo, claveDe: claveEstudiante });
-      doc.save(nombreCuaderno(`informe-estrategia-${periodo.id}`, { config, grupos: [curso] }));
+      descargarPdf(doc, nombreCuaderno(`informe-estrategia-${periodo.id}`, { config, grupos: [curso] }));
       track("informe_estrategia_sec_descargado", { estudiantes: curso.students?.length ?? 0 });
     } catch (error) {
       console.error(error);
@@ -3567,7 +3669,7 @@ function CuadernoEditor({ userId }) {
         delPeriodoDe: (c) => logros?.[c.id]?.[periodo.id] ?? {},
         claveDe: claveEstudiante,
       });
-      doc.save(nombreCuaderno(`evaluacion-de-logros-${periodo.id}`, { config, grupos: lista }));
+      descargarPdf(doc, nombreCuaderno(`evaluacion-de-logros-${periodo.id}`, { config, grupos: lista }));
       track("logros_descargados", { estudiantes: curso.students.length, items: items.length, demostracion: conDemostracion });
       registrar(`logros|${lista.map((c) => c.id).join("+")}|${periodo.id}`, {
         tipo: "logros",
@@ -3611,7 +3713,7 @@ function CuadernoEditor({ userId }) {
         mes,
         evaluacion,
       });
-      doc.save(nombreCuaderno(`evaluacion-de-cierre-${slug(mes.etiqueta)}`, { config, grupos: hermanos }));
+      descargarPdf(doc, nombreCuaderno(`evaluacion-de-cierre-${slug(mes.etiqueta)}`, { config, grupos: hermanos }));
       track("cierre_pdc_descargado", { estaciones: evaluacion.estaciones.length, preguntas: evaluacion.preguntas.length });
       registrar(`cierre|${hermanos.map((c) => c.id).join("+")}|${mes.id}`, {
         tipo: "cierre",
@@ -3699,13 +3801,13 @@ function CuadernoEditor({ userId }) {
       const periodo = periodosCuaderno.find((p) => p.id === mes?.periodoId);
       const doc =
         tipo === "guia"
-          ? await crearGuiaMaestroPdf({ config: configParaExportar, curso, clases: [clase], guias: [clase.guia], neeDe: neeEnLaClase(curso), ausentesDe: ausentesEnLaClase(curso) })
+          ? await (await pdfCuadernillo()).crearGuiaMaestroPdf({ config: configParaExportar, curso, clases: [clase], guias: [clase.guia], neeDe: neeEnLaClase(curso), ausentesDe: ausentesEnLaClase(curso) })
           : tipo === "pagina"
-            ? await crearPaginaDelDiaPdf({ curso, clase, guia: clase.guia, mes: mes?.etiqueta ?? "" })
+            ? await (await pdfCuadernillo()).crearPaginaDelDiaPdf({ curso, clase, guia: clase.guia, mes: mes?.etiqueta ?? "" })
             : crearHojaDelDiaPdf({ config: configParaExportar, curso, clase, periodo, notasCurso: notas?.[curso.id], marcasCurso: marcas?.[curso.id], hoja: config.hoja });
       const nombre = { guia: "guia", pagina: "cuadernillo-pagina", lista: "lista-evaluar" }[tipo];
       const temas = temasParaArchivo([clase.guia?.titulo ?? clase.tema]);
-      doc.save(`${nombre}-${slug(`${curso.grade}${curso.parallel ?? ""}`)}-${clase.fecha}${temas ? `-${temas}` : ""}.pdf`);
+      descargarPdf(doc, `${nombre}-${slug(`${curso.grade}${curso.parallel ?? ""}`)}-${clase.fecha}${temas ? `-${temas}` : ""}.pdf`);
       track("hoy_descargado", { tipo });
       if (mes)
         registrar(`dia|${tipo}|${curso.id}|${clase.fecha}`, {
@@ -3747,7 +3849,7 @@ function CuadernoEditor({ userId }) {
     try {
       const varios = mes.cursos?.length > 1;
       const etiqueta = varios ? etiquetaDeGrupo(mes.cursos) : undefined;
-      const args = { config: configParaExportar, curso: mes.curso, cursos: mes.cursos, etiqueta, clases: mes.clases, guias: mes.guias, mes: mes.etiqueta.split(" · ").slice(1).join(" · ") };
+      const args = { config: configParaExportar, curso: mes.curso, cursos: mes.cursos, etiqueta, clases: mes.clases, guias: mes.guias, mes: mesDeOpcion(mes) };
       // Con varios paralelos, la guía nombra a los 🧩 y a los con permiso de cada
       // uno, con su curso: la clase N° k de cada paralelo cae en otra fecha.
       const deCadaParalelo = (de) => (clase) =>
@@ -3757,10 +3859,10 @@ function CuadernoEditor({ userId }) {
               return de(m.curso)(suya).map((x) => (typeof x === "string" ? `${x} (${m.curso.label})` : { ...x, nombre: `${x.nombre} (${m.curso.label})` }));
             })
           : de(mes.curso)(clase);
-      const doc = tipo === "guia" ? await crearGuiaMaestroPdf({ ...args, neeDe: deCadaParalelo(neeEnLaClase), ausentesDe: deCadaParalelo(ausentesEnLaClase) }) : await crearCuadernilloPdf(args);
+      const doc = tipo === "guia" ? await (await pdfCuadernillo()).crearGuiaMaestroPdf({ ...args, neeDe: deCadaParalelo(neeEnLaClase), ausentesDe: deCadaParalelo(ausentesEnLaClase) }) : await (await pdfCuadernillo()).crearCuadernilloPdf(args);
       const nombre = tipo === "guia" ? "guia-de-clase" : "cuadernillo";
       const temas = temasParaArchivo(mes.clases.map((c) => c.tema));
-      doc.save(`${nombre}-${safeFileName(mes.etiqueta)}${temas ? `-${temas}` : ""}.pdf`);
+      descargarPdf(doc, `${nombre}-${safeFileName(mes.etiqueta)}${temas ? `-${temas}` : ""}.pdf`);
       track("cuadernillo_descargado", { tipo, estudiantes: (mes.cursos ?? [mes.curso]).reduce((t, c) => t + c.students.length, 0), clases: mes.clases.length, paralelos: mes.cursos?.length ?? 1 });
       registrar(`${tipo}|${mes.id}`, {
         tipo,
@@ -3771,6 +3873,26 @@ function CuadernoEditor({ userId }) {
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
       toast(`No se pudo crear el PDF: ${traducirError(e)}`, "error");
+    } finally {
+      setCobrando(false);
+    }
+  }
+
+  // Las portadas con QR del cuadernillo, curso por curso: van aparte del
+  // interior para que ningún PDF sea de cientos de páginas (30-10-2026).
+  async function descargarPortadasQr() {
+    const mes = opcionCuadernillo;
+    if (!mes || mes.cursos) return;
+    if (!validateBeforeExport()) return;
+    if (!(await asegurarPago())) return;
+    setCobrando(true);
+    try {
+      const doc = await (await pdfCuadernillo()).crearPortadasQrPdf({ config: configParaExportar, curso: mes.curso, clases: mes.clases, guias: mes.guias, mes: mesDeOpcion(mes) });
+      descargarPdf(doc, `portadas-qr-${safeFileName(mes.etiqueta)}.pdf`);
+      track("cuadernillo_portadas", { estudiantes: mes.curso.students.length });
+    } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
+      toast(`No se pudieron crear las portadas: ${traducirError(e)}`, "error");
     } finally {
       setCobrando(false);
     }
@@ -3883,12 +4005,37 @@ function CuadernoEditor({ userId }) {
     marcas,
     notas,
     ausencias,
+    diasSinClases: config.diasSinClases,
     claveDe: claveEstudiante,
     // Mientras llegan los PDC, «no tiene ningún PDC» sería mentira un segundo.
     usarPDC: usarPDC && pdcsListos && !cargandoPdcs,
     mesesSinConfirmar,
     ahora,
   });
+  // Un día sin clases vale para todos los cursos que tenían clase ese día; un
+  // sábado de un paro de varios días no se guarda, porque no había clase.
+  function guardarSinClases({ fechas, datos }) {
+    const deClase = fechas.filter((f) => selectedGroups.some((g) => (fechasPorCurso[g.id] ?? []).includes(f)));
+    if (!deClase.length) {
+      toast(fechas.length > 1 ? "En esos días no tenías clases según tu calendario." : "Ese día no tenías clases según tu calendario.", "info");
+      return;
+    }
+    setConfig((c) => ({ ...c, diasSinClases: deClase.reduce((d, f) => ponerDiaSinClases(d, f, datos), c.diasSinClases ?? {}) }));
+    // Una F puesta antes de saber que no hubo clases bajaría el Ser.
+    setMarcas((m) => deClase.reduce(sinListaEseDia, m));
+    setSinClasesDe(null);
+    toast(
+      deClase.length === 1
+        ? `Listo: el ${deClase[0].slice(8, 10)}/${deClase[0].slice(5, 7)} quedó sin clases (${textoSinClases(datos)}).`
+        : `Listo: ${deClase.length} días quedaron sin clases (${textoSinClases(datos)}).`,
+      "exito",
+    );
+  }
+  function quitarSinClases(fecha) {
+    setConfig((c) => ({ ...c, diasSinClases: quitarDiaSinClases(c.diasSinClases, fecha) }));
+    toast(`El ${fecha.slice(8, 10)}/${fecha.slice(5, 7)} vuelve a ser día de clases: ya puedes pasar lista.`, "info");
+  }
+
   function alAviso(aviso) {
     const group = selectedGroups.find((g) => g.id === aviso.cursoId);
     if (aviso.tipo === "pdc" && group) {
@@ -3956,7 +4103,7 @@ function CuadernoEditor({ userId }) {
         casillasDe: (c) => casillas?.[c.id]?.[periodo.id],
         hoja: config.hoja,
       });
-      doc.save(nombreCuaderno(`registro-autoevaluacion-${periodo.id}`, { config, grupos: lista }));
+      descargarPdf(doc, nombreCuaderno(`registro-autoevaluacion-${periodo.id}`, { config, grupos: lista }));
       track("autoevaluacion_registro", { estudiantes: lista.reduce((t, c) => t + c.students.length, 0), paralelos: lista.length });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
@@ -3968,7 +4115,7 @@ function CuadernoEditor({ userId }) {
     try {
       const { crearFichasAutoevaluacionPdf } = await pdfFichasAutoevaluacion();
       const doc = crearFichasAutoevaluacionPdf({ config: configParaExportar, cursos: lista, periodo });
-      doc.save(nombreCuaderno(`autoevaluacion-${periodo.id}`, { config, grupos: lista }));
+      descargarPdf(doc, nombreCuaderno(`autoevaluacion-${periodo.id}`, { config, grupos: lista }));
       track("autoevaluacion_fichas", { estudiantes: lista.reduce((t, c) => t + c.students.length, 0), paralelos: lista.length });
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
@@ -4002,22 +4149,25 @@ function CuadernoEditor({ userId }) {
   const herramientasDelPanel = [
     { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
     { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
-    { id: "trabajo", grupo: "clase", icono: "📁", tono: "accent", titulo: "Trabajo o presentación", que: "Exposición, maqueta o trabajo práctico: con puntaje o entregó sí/no.", claves: "exposicion maqueta tarea", contador: trabajosCargados, onClick: () => alCargarAMano("trabajo") },
-    { id: "papel", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
-    { id: "proyecto", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
-    { id: "notas", grupo: "notas", icono: "📊", tono: "success", destacada: conPuntaje, oculta: !conPuntaje, titulo: "Notas del trimestre", que: "Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5, con la misma cuenta del registro.", claves: "nota final promedio trimestre", onClick: () => setNotasAbierto(true) },
-    { id: "auto", grupo: "notas", icono: "🙋", tono: "success", titulo: "Autoevaluación", que: "Los 5 puntos de cada estudiante, un toque por estudiante.", claves: "autoevaluacion decidir", onClick: () => alCargarAMano("auto") },
-    { id: "logros", grupo: "notas", icono: "🏅", tono: "success", oculta: !conPuntaje, titulo: "Evaluación de logros", que: "La evaluación de logros del trimestre. No suma a la nota.", claves: "logros", onClick: () => setLogrosAbierto(true) },
-    { id: "cierre", grupo: "notas", icono: "✅", tono: "slate", oculta: !conPuntaje, titulo: "Cierre del PDC", que: "Lo que falta de cada clase del mes, su resultado y confirmar.", claves: "cerrar mes pdc confirmar pendientes", contador: mesesSinConfirmar.length, contadorAlerta: mesesSinConfirmar.length > 0, onClick: () => setCierreAbierto(true) },
-    { id: "ruta", grupo: "estudiantes", icono: "🧭", tono: "accent", destacada: conRutaRefuerzo, oculta: !conRutaRefuerzo, titulo: "Ruta de refuerzo", que: "Quién no logró cada indicador, estaciones, aviso a la familia y verificación.", claves: "refuerzo fortalecimiento estaciones nivelacion familia", onClick: () => setRutaAbierta(true) },
-    { id: "estrategia-sec", grupo: "estudiantes", icono: "🎯", tono: "accent", destacada: conEstrategiaSecundaria, oculta: !conEstrategiaSecundaria, titulo: "Estrategia Nacional", que: "Diagnóstico y cierre por capacidad (Inicial, En proceso, Logrado), sesiones e informe de diciembre.", claves: "estrategia fortalecimiento capacidades lectura escritura oral indagacion diagnostico secundaria", onClick: () => setEstrategiaSecAbierta(true) },
-    { id: "nee", grupo: "estudiantes", icono: "🧩", tono: "primary", titulo: "Necesidades educativas", que: totalNee ? "Ver y editar a quienes tienen adaptaciones: su PDC las sugiere solo." : "Marca a quienes necesitan adaptaciones: el PDC las sugiere solo.", claves: "nee adaptaciones discapacidad inclusion", contador: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
-    { id: "ausencias", grupo: "clase", icono: "✈️", tono: "danger", titulo: "Ausencias y tareas", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
-    { id: "importar-nee", grupo: "estudiantes", icono: "📥", tono: "slate", titulo: "Importar lista de NEE", que: "Pega o sube la lista de la dirección: se marcan todos de una vez.", claves: "nee importar direccion", onClick: () => setImportarNeeAbierto(true) },
-    { id: "imprimir-auto", grupo: "imprimir", icono: "🖨️", tono: "slate", titulo: "Imprimir autoevaluación", que: "Las fichas para que cada estudiante se autoevalúe en papel.", claves: "fichas imprimir autoevaluacion", onClick: () => setAutoImprimirAbierto(true) },
+    { id: "trabajo", corto: "Quién entregó y su foto", grupo: "clase", icono: "📷", tono: "accent", nuevoHasta: "2026-11-14", titulo: "Tareas y fotos", que: "Tarea con fecha, exposición o maqueta: quién entregó y la foto de cada trabajo, en la misma lista.", claves: "exposicion maqueta tarea tareas trabajo presentacion foto fotos entrega", contador: trabajosCargados, onClick: () => setTrabajosAbierto(true) },
+    { id: "sin-clases", corto: "Reunión o paro: queda «SC»", grupo: "clase", icono: "📅", tono: "slate", titulo: "Día sin clases", que: "Reunión, paro, asueto: hoy o un día que ya pasó, con su motivo. Queda «SC» y no es falta.", claves: "reunion paro feriado asueto suspension sin clases sc", contador: Object.keys(config.diasSinClases ?? {}).length, onClick: () => setSinClasesDe(aISO(new Date())) },
+    { id: "permisos", corto: "Foto de cada licencia", grupo: "estudiantes", icono: "📎", tono: "slate", titulo: "Permisos (licencias)", que: "La foto del permiso de cada licencia, la copia de todas tus fotos y borrarlas al cerrar la gestión.", claves: "permiso permisos licencia justificativo foto fotos copia", contador: Object.keys(permisosFoto).length, onClick: () => setPermisosAbierto(true) },
+    { id: "porcentajes", corto: "Asistencia y entregas", grupo: "notas", icono: "📈", tono: "success", nuevoHasta: "2026-11-14", titulo: "Panel de porcentajes", que: "Asistencia, tareas entregadas y quién necesita apoyo, por curso y por mes o trimestre.", claves: "porcentaje porcentajes estadistica asistencia entregas tareas apoyo panel", onClick: () => setPorcentajesAbierto(true) },
+    { id: "papel", corto: "Varias clases de golpe", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
+    { id: "proyecto", corto: "Ensayos y evaluación", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
+    { id: "notas", corto: "Ser, Saber, Hacer y Auto", grupo: "notas", icono: "📊", tono: "success", destacada: conPuntaje, oculta: !conPuntaje, titulo: "Notas del trimestre", que: "Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5, con la misma cuenta del registro.", claves: "nota final promedio trimestre", onClick: () => setNotasAbierto(true) },
+    { id: "auto", corto: "Los 5 puntos, un toque", grupo: "notas", icono: "🙋", tono: "success", titulo: "Autoevaluación", que: "Los 5 puntos de cada estudiante, un toque por estudiante.", claves: "autoevaluacion decidir", onClick: () => alCargarAMano("auto") },
+    { id: "logros", corto: "No suma a la nota", grupo: "notas", icono: "🏅", tono: "success", oculta: !conPuntaje, titulo: "Evaluación de logros", que: "La evaluación de logros del trimestre. No suma a la nota.", claves: "logros", onClick: () => setLogrosAbierto(true) },
+    { id: "cierre", corto: "Lo que falta del mes", grupo: "notas", icono: "✅", tono: "slate", oculta: !conPuntaje, titulo: "Cierre del PDC", que: "Lo que falta de cada clase del mes, su resultado y confirmar.", claves: "cerrar mes pdc confirmar pendientes", contador: mesesSinConfirmar.length, contadorAlerta: mesesSinConfirmar.length > 0, onClick: () => setCierreAbierto(true) },
+    { id: "ruta", corto: "Quién necesita refuerzo", grupo: "estudiantes", icono: "🧭", tono: "accent", destacada: conRutaRefuerzo, oculta: !conRutaRefuerzo, titulo: "Ruta de refuerzo", que: "Quién no logró cada indicador, estaciones, aviso a la familia y verificación.", claves: "refuerzo fortalecimiento estaciones nivelacion familia", onClick: () => setRutaAbierta(true) },
+    { id: "estrategia-sec", corto: "Diagnóstico y cierre", grupo: "estudiantes", icono: "🎯", tono: "accent", destacada: conEstrategiaSecundaria, oculta: !conEstrategiaSecundaria, titulo: "Estrategia Nacional", que: "Diagnóstico y cierre por capacidad (Inicial, En proceso, Logrado), sesiones e informe de diciembre.", claves: "estrategia fortalecimiento capacidades lectura escritura oral indagacion diagnostico secundaria", onClick: () => setEstrategiaSecAbierta(true) },
+    { id: "nee", corto: "Adaptaciones del PDC", grupo: "estudiantes", icono: "🧩", tono: "primary", titulo: "Necesidades educativas", que: totalNee ? "Ver y editar a quienes tienen adaptaciones: su PDC las sugiere solo." : "Marca a quienes necesitan adaptaciones: el PDC las sugiere solo.", claves: "nee adaptaciones discapacidad inclusion", contador: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
+    { id: "ausencias", corto: "Licencia y tarea por WhatsApp", grupo: "clase", icono: "✈️", tono: "danger", titulo: "Estudiantes que faltan", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
+    { id: "importar-nee", corto: "La lista de la dirección", grupo: "estudiantes", icono: "📥", tono: "slate", titulo: "Importar lista de NEE", que: "Pega o sube la lista de la dirección: se marcan todos de una vez.", claves: "nee importar direccion", onClick: () => setImportarNeeAbierto(true) },
+    { id: "imprimir-auto", corto: "Fichas en papel", grupo: "imprimir", icono: "🖨️", tono: "slate", titulo: "Imprimir autoevaluación", que: "Las fichas para que cada estudiante se autoevalúe en papel.", claves: "fichas imprimir autoevaluacion", onClick: () => setAutoImprimirAbierto(true) },
     { id: "lista-nee", grupo: "imprimir", icono: "🧾", tono: "slate", oculta: !totalNee, titulo: "Lista de NEE (PDF)", que: "Los estudiantes con necesidades y su adaptación, para la dirección.", claves: "nee pdf lista", onClick: descargarListaNee },
     { id: "informes-nee", grupo: "imprimir", icono: "📑", tono: "slate", oculta: !totalNee, titulo: "Informes de adaptación", que: "Una hoja por estudiante con NEE, del trimestre en curso.", claves: "informe nee pdf trimestre", onClick: () => descargarInformesNee() },
-    { id: "cuaderno", grupo: "imprimir", icono: "📘", tono: "primary", titulo: "Descargar el cuaderno", que: "El PDF para firmar y el Excel para llenar.", claves: "pdf excel exportar descargar firmar", onClick: () => { setZona("preparar"); irAlPaso(4); } },
+    { id: "cuaderno", corto: "PDF para firmar y Excel", grupo: "imprimir", icono: "📘", tono: "primary", titulo: "Descargar el cuaderno", que: "El PDF para firmar y el Excel para llenar.", claves: "pdf excel exportar descargar firmar", onClick: () => { setZona("preparar"); irAlPaso(4); } },
   ];
   const detalleNee = totalNee ? (
             <div className="rounded-xl border border-border bg-surface p-3">
@@ -4218,7 +4368,18 @@ function CuadernoEditor({ userId }) {
                 ahora={ahora}
                 proxima={proxima}
                 avanceDe={avanceDe}
+                sinClasesHoy={config.diasSinClases?.[aISO(ahora)] ?? null}
+                onSinClases={() => setSinClasesDe(aISO(ahora))}
+                onHuboClases={() => quitarSinClases(aISO(ahora))}
                 onPasarLista={abrirListaDesdeHoy}
+                onTareas={({ curso }) => setTrabajosAbierto({ cursoId: curso.id })}
+                tareaDe={({ curso }) => {
+                  const deHoy = (trabajos?.[curso.id] ?? []).filter((t) => t.fecha === aISO(ahora));
+                  if (!deHoy.length) return null;
+                  return deHoy
+                    .map((t) => `Tarea de hoy: «${t.titulo}» · ${fotosPorTrabajo[t.id] ?? 0} de ${curso.students?.length ?? 0} con foto`)
+                    .join(" · ");
+                }}
                 onDescargar={descargarDelDia}
                 ocupado={cobrando}
                 conNeeDe={(curso) =>
@@ -5247,9 +5408,22 @@ function CuadernoEditor({ userId }) {
               <button type="button" onClick={() => exportar("excel")} disabled={cobrando} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-3 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60 sm:w-auto">
                 <DocumentIcon /> Descargar el Excel
               </button>
-              <button type="button" onClick={descargarCredenciales} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
-                <DocumentIcon /> Credenciales con QR
-              </button>
+              <span className="inline-flex flex-wrap items-center gap-2">
+                {selectedGroups.length > 1 ? (
+                  <>
+                    <label className="sr-only" htmlFor="curso-credenciales">Curso de las credenciales</label>
+                    <select id="curso-credenciales" value={cursoCredenciales || selectedGroups[0]?.id} onChange={(event) => setCursoCredenciales(event.target.value)} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
+                      {selectedGroups.map((g) => (
+                        <option key={g.id} value={g.id}>{g.label}</option>
+                      ))}
+                      <option value="todos">Todos los cursos</option>
+                    </select>
+                  </>
+                ) : null}
+                <button type="button" onClick={descargarCredenciales} disabled={cobrando} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
+                  <DocumentIcon /> Credenciales con QR
+                </button>
+              </span>
             </div>
             {/* Cuál usar para qué (08-10-2026). */}
             <p className="mt-2 text-xs text-slate-500">
@@ -5305,7 +5479,7 @@ function CuadernoEditor({ userId }) {
               <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-sm font-semibold text-slate-800">Cuadernillo del estudiante y guía de clase</p>
                 <p className="mt-1 text-xs text-slate-600">
-                  De tu PDC del mes: una página de actividades por clase para que el estudiante trabaje, con su QR en la portada, y la guía de 80 minutos para ti.
+                  De tu PDC del mes, curso por curso: una hoja ilustrada por clase para que el estudiante trabaje y pinte, las portadas con el QR de cada estudiante (aparte) y la guía de 80 minutos para ti.
                 </p>
                 {!cuadernillo ? (
                   <button type="button" onClick={abrirCuadernillo} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary">
@@ -5316,19 +5490,39 @@ function CuadernoEditor({ userId }) {
                     Por ahora hay guías para <strong>Educación Física de 4° a 6°</strong> y <strong>Matemática de 4° (1.er trimestre)</strong> de Primaria. Cuando tengas un PDC de esas áreas y esos cursos, aparecerá aquí.
                   </p>
                 ) : (
-                  <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <label className="sr-only" htmlFor="mes-cuadernillo">Mes</label>
-                    <select id="mes-cuadernillo" value={cuadernillo.elegido} onChange={(event) => setCuadernillo((c) => ({ ...c, elegido: event.target.value }))} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
-                      {opcionesCuadernillo.map((o) => (
-                        <option key={o.id} value={o.id}>{o.etiqueta}</option>
-                      ))}
-                    </select>
-                    <button type="button" onClick={() => descargarCuadernillo("cuadernillo")} disabled={cobrando} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
-                      <DocumentIcon /> Cuadernillo (PDF)
-                    </button>
-                    <button type="button" onClick={() => descargarCuadernillo("guia")} disabled={cobrando} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
-                      <DocumentIcon /> Guía del maestro (PDF)
-                    </button>
+                  <div className="mt-2 space-y-2">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <label className="sr-only" htmlFor="curso-cuadernillo">Curso</label>
+                      <select id="curso-cuadernillo" value={cuadernillo.curso} onChange={(event) => elegirCursoCuadernillo(event.target.value)} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
+                        {cursosCuadernillo.map(([id, etiqueta]) => (
+                          <option key={id} value={id}>{etiqueta}</option>
+                        ))}
+                      </select>
+                      <label className="sr-only" htmlFor="mes-cuadernillo">Mes</label>
+                      <select id="mes-cuadernillo" value={cuadernillo.elegido} onChange={(event) => setCuadernillo((c) => ({ ...c, elegido: event.target.value }))} className="rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-sm text-slate-800">
+                        {mesesCuadernillo.map((o) => (
+                          <option key={o.id} value={o.id}>{mesDeOpcion(o)}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                      <button type="button" onClick={() => descargarCuadernillo("cuadernillo")} disabled={cobrando || !opcionCuadernillo} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
+                        <DocumentIcon /> Cuadernillo (PDF)
+                      </button>
+                      {opcionCuadernillo && !opcionCuadernillo.cursos ? (
+                        <button type="button" onClick={descargarPortadasQr} disabled={cobrando} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
+                          <DocumentIcon /> Portadas con QR (PDF)
+                        </button>
+                      ) : null}
+                      <button type="button" onClick={() => descargarCuadernillo("guia")} disabled={cobrando || !opcionCuadernillo} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary disabled:opacity-60">
+                        <DocumentIcon /> Guía del maestro (PDF)
+                      </button>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      {opcionCuadernillo?.cursos
+                        ? "Las portadas con QR se bajan paralelo por paralelo: elige cada curso."
+                        : `El cuadernillo trae el interior una vez, para fotocopiar. Las portadas traen el QR de cada estudiante de ${opcionCuadernillo?.curso.label ?? "este curso"}: imprímelas y engrápalas.`}
+                    </p>
                   </div>
                 )}
               </div>
@@ -5474,12 +5668,16 @@ function CuadernoEditor({ userId }) {
           abierto
           onCerrar={() => setTrabajosAbierto(false)}
           cursos={selectedGroups}
+          cursoInicial={trabajosAbierto?.cursoId ?? ""}
           fechasDe={(g) => fechasPorCurso[g.id] ?? []}
           trabajos={trabajos}
           onTrabajos={setTrabajos}
           notas={notas}
           onNotas={setNotas}
           onCalificar={calificarTrabajo}
+          userId={userId}
+          fotosPorTrabajo={fotosPorTrabajo}
+          onFotos={recargarFotos}
           fechaConPdc={(g, fecha) =>
             periodosCuaderno.some((p) => {
               const tramo = planesParaPasarLista?.[g.id]?.[p.id]?.avance?.find((t) => (t.fechas ?? []).includes(fecha));
@@ -5690,6 +5888,51 @@ function CuadernoEditor({ userId }) {
           ausencias={ausencias}
           trabajos={trabajos}
           proyectos={proyectos}
+          diasSinClases={config.diasSinClases}
+          onSinClases={(fecha) => setSinClasesDe(fecha)}
+          onHuboClases={quitarSinClases}
+          userId={userId}
+          permisos={permisosFoto}
+          onPermisos={recargarFotos}
+        />
+      ) : null}
+      {permisosAbierto ? (
+        <PermisosCuaderno
+          abierto
+          onCerrar={() => setPermisosAbierto(false)}
+          userId={userId}
+          cursos={selectedGroups}
+          marcas={marcas}
+          trabajos={trabajos}
+          onCambio={recargarFotos}
+        />
+      ) : null}
+      {porcentajesAbierto && selectedGroups.length ? (
+        <PorcentajesCuaderno
+          abierto
+          onCerrar={() => setPorcentajesAbierto(false)}
+          cursos={selectedGroups}
+          fechasPorCurso={fechasPorCurso}
+          periodos={periodosConFechas}
+          marcas={marcas}
+          notas={notas}
+          trabajos={trabajos}
+          diasSinClases={config.diasSinClases}
+          fotosPorTrabajo={fotosPorTrabajo}
+        />
+      ) : null}
+      {sinClasesDe ? (
+        <DiaSinClases
+          abierto
+          key={sinClasesDe}
+          fechaInicial={sinClasesDe}
+          hoy={aISO(new Date())}
+          onCerrar={() => setSinClasesDe(null)}
+          diasSinClases={config.diasSinClases}
+          marcas={marcas}
+          cursos={selectedGroups}
+          onGuardar={guardarSinClases}
+          onQuitar={quitarSinClases}
         />
       ) : null}
     </div>

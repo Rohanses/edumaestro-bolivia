@@ -4,6 +4,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, evaluacionCualitativa, puntajeAsistencia, valoracionCualitativa } from './cuadernoPDC.js'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
+import { marcaDelDia, notasSinClases } from './diasSinClases.js'
 import { clasesDelPeriodo, idDelMes, rotuloDeClase, rotulosDelRegistro } from './clasesDelMes.js'
 import { comoSeMarca } from './productosEvaluables.js'
 import { casillasDelRegistro, textoDeMarca } from './notasDeClase.js'
@@ -142,6 +143,14 @@ function notaAlPie(doc, texto) {
   doc.setFont('helvetica', 'normal')
 }
 
+const LEYENDA_PERMISO = 'L* licencia con la foto del permiso guardada en el cuaderno'
+
+/** «SC 23/10: Reunión extraordinaria · …»: el motivo de cada día sin clases de la hoja. */
+const pieSinClases = (fechas, dias) =>
+  notasSinClases(fechas, dias)
+    .map((x) => `SC ${ddmm(x.fecha)}: ${x.texto}`)
+    .join('   ·   ')
+
 function bandaTitulo(doc, titulo, subtitulo = '') {
   const ancho = doc.internal.pageSize.getWidth()
   doc.setFillColor(...COLOR.titulo)
@@ -208,16 +217,19 @@ const ESCALA = ESCALA_CUALITATIVA.map((e) => `${e.sigla} ${e.desde ? `${e.desde}
  * Lo que ya se pasó por la app para un estudiante: sus marcas por fecha, sus
  * totales y la nota de asistencia. Vacío si el maestro todavía no pasó lista.
  */
-function asistenciaDe(marcasCurso, estudiante, curso, fechas) {
+function asistenciaDe(marcasCurso, estudiante, curso, fechas, diasSinClases = {}, permisos = {}) {
   const clave = claveEstudiante(estudiante, curso)
+  // Un día sin clases sale «SC» y no cuenta: ni falta ni asistencia.
   const marcas = fechas.map((f) => {
     const m = marcasCurso?.[f]?.[clave]
-    return esMarca(m) ? m : ''
+    return marcaDelDia(esMarca(m) ? m : '', f, diasSinClases)
   })
   const cuantas = (x) => marcas.filter((m) => m === x).length
-  const clases = marcas.filter(Boolean).length
+  const clases = marcas.filter((m) => esMarca(m)).length
   return {
-    marcas,
+    // «L*»: la licencia tiene la foto de su permiso guardada (29-10-2026). Sólo
+    // cambia lo impreso; las cuentas siguen con la L.
+    marcas: marcas.map((m, i) => (m === 'L' && permisos?.[`${curso.id}|${fechas[i]}|${clave}`] ? 'L*' : m)),
     L: cuantas('L'),
     F: cuantas('F'),
     R: cuantas('R'),
@@ -237,7 +249,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
   const d = disenoRegistro({ anchoUtil: ancho - 2 * M, nFechas: fechas.length, criterios })
   const titulo = `REGISTRO DE EVALUACIÓN (${nombrePeriodo(periodo)})`
   const conAdaptada = curso.students.some((s) => marcaDe(s, curso))
-  const leyenda = `A asistió · F falta · L licencia · R retraso   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   ${
+  const leyenda = `A asistió · F falta · L licencia · R retraso · SC sin clases   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   ${
     criterios?.porEvidencias
       ? 'Saber y Hacer: cada casilla es el promedio de los trabajos de su criterio (agrupados por PDC si no entran)'
       : 'Cada criterio sobre el puntaje de su dimensión'
@@ -249,6 +261,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
   const vertical = {} // índice de columna → rótulo de la fila alta
   const tipo = {} // índice → 'prom' | 'nota' | 'valor' (para el color)
   const fechasHoja = d.fechasEnHoja ? fechas : []
+  let conPermiso = false
   fechasHoja.forEach((f) => {
     const dia = DIAS[desdeISO(f)?.getDay() ?? 0]
     vertical[cols.length] = `${ddmm(f)} ${dia}`
@@ -338,7 +351,8 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
     head,
     body: curso.students.map((s, i) => {
       const fila = [i + 1, s.name + marcaDe(s, curso), ...Array(cols.length - 2).fill('')]
-      const a = asistenciaDe(marcasCurso, s, curso, fechasHoja)
+      const a = asistenciaDe(marcasCurso, s, curso, fechasHoja, config.diasSinClases, config.permisosConFoto)
+      if (a.marcas.includes('L*')) conPermiso = true
       // Las marcas ya pasadas por la app se imprimen; lo que falte queda en
       // blanco para llenarlo a mano, como siempre.
       a.marcas.forEach((m, k) => { fila[2 + k] = m })
@@ -399,7 +413,8 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
       if (data.pageNumber > 1) bandaTitulo(doc, titulo, `${leyenda}   ·   ${curso.label} (continuación)`)
     },
   })
-  if (conAdaptada) notaAlPie(doc, LEYENDA_ADAPTADA)
+  const pie = [conAdaptada ? LEYENDA_ADAPTADA : '', conPermiso ? LEYENDA_PERMISO : '', pieSinClases(fechasHoja, config.diasSinClases)].filter(Boolean).join('   ·   ')
+  if (pie) notaAlPie(doc, pie)
   return d.fechasEnHoja
 }
 
@@ -412,8 +427,9 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
     porMes.get(m).push(f)
   })
   for (const [mes, lista] of porMes) {
+    let conPermiso = false
     doc.addPage(formato, 'landscape')
-    const y0 = bandaTitulo(doc, `CONTROL DE ASISTENCIA · ${MESES[mes]} (${nombrePeriodo(periodo)})`, `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · A asistió · F falta · L licencia · R retraso`)
+    const y0 = bandaTitulo(doc, `CONTROL DE ASISTENCIA · ${MESES[mes]} (${nombrePeriodo(periodo)})`, `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · A asistió · F falta · L licencia · R retraso · SC sin clases`)
     const ancho = doc.internal.pageSize.getWidth() - 2 * M
     const wFecha = Math.min(7, (ancho - 6 - 60 - 4 * 6) / lista.length)
     autoTable(doc, {
@@ -422,7 +438,8 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
       theme: 'grid',
       head: [['N°', 'APELLIDOS Y NOMBRES', ...lista.map((f) => `${ddmm(f).slice(0, 2)}\n${DIAS[desdeISO(f).getDay()]}`), 'A', 'F', 'L', 'R']],
       body: curso.students.map((s, i) => {
-        const a = asistenciaDe(marcasCurso, s, curso, lista)
+        const a = asistenciaDe(marcasCurso, s, curso, lista, config.diasSinClases, config.permisosConFoto)
+        if (a.marcas.includes('L*')) conPermiso = true
         return [i + 1, s.name, ...a.marcas, a.A || '', a.F || '', a.L || '', a.R || '']
       }),
       showHead: 'everyPage',
@@ -431,6 +448,8 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
       alternateRowStyles: { fillColor: COLOR.raya },
       columnStyles: { 0: { cellWidth: 6 }, 1: { cellWidth: 60, halign: 'left' }, ...Object.fromEntries(lista.map((_, i) => [i + 2, { cellWidth: wFecha }])) },
     })
+    const pie = [conPermiso ? LEYENDA_PERMISO : '', pieSinClases(lista, config.diasSinClases)].filter(Boolean).join('   ·   ')
+    if (pie) notaAlPie(doc, pie)
   }
 }
 
@@ -537,9 +556,16 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
   const ancho = doc.internal.pageSize.getWidth()
   const y0 = bandaTitulo(
     doc,
-    `CLASE ${clase.numero} · ${ddmm(clase.fecha)}`,
-    `${config.area || ''} · ${curso.label} · ${rotuloDeClase(clase)} · ${nombrePeriodo(periodo)}`,
+    `CLASE ${clase.numero} · ${ddmm(clase.fecha)}${clase.sinClases ? ' · SIN CLASES' : ''}`,
+    clase.sinClases
+      ? `${clase.sinClases.texto} · ${curso.label} · la clase quedó sin darse`
+      : `${config.area || ''} · ${curso.label} · ${rotuloDeClase(clase)} · ${nombrePeriodo(periodo)}`,
   )
+  // El motivo del día sin clases y lo que hay que retomar van arriba del plan.
+  const avisoDelDia = [
+    ...(clase.sinClases ? [['Sin clases', clase.sinClases.texto]] : []),
+    ...(clase.retomar?.length ? [['Retomar', clase.retomar.map((r) => `${r.titulo} (no se dio el ${ddmm(r.fecha)})`).join(' · ')]] : []),
+  ]
 
   // Arriba, LADO A LADO: el plan del día a la izquierda y lo que se evalúa a la
   // derecha. Uno debajo del otro se comían media hoja y la lista de un curso
@@ -557,7 +583,7 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
     theme: 'plain',
     // Con guía, la hoja del día lleva la guía de 80 minutos: antes eran dos
     // papeles para la misma clase (esta hoja y la «guía del maestro»).
-    body: clase.guia
+    body: avisoDelDia.concat(clase.guia
       ? [
           ['Tema', clase.tema || clase.guia.titulo],
           ['Reto del día', clase.guia.reto],
@@ -575,7 +601,7 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
           ['Tema', clase.tema || '____________________________________________'],
           ['Objetivo', clase.objetivo || '____________________________________________'],
           ['Qué hacemos', clase.actividad || '____________________________________________'],
-        ],
+        ]),
     styles: { fontSize: clase.guia ? 7 : 8, cellPadding: clase.guia ? 0.45 : 0.8, textColor: COLOR.texto, valign: 'top' },
     columnStyles: { 0: { cellWidth: 22, fontStyle: 'bold' }, 1: { cellWidth: anchoPlan - 22 } },
   })
@@ -630,7 +656,7 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
       const suyas = notasCurso?.[clase.fecha]?.[clave] ?? {}
       const marca = marcasCurso?.[clase.fecha]?.[clave]
       // La * de la adaptación también aquí, donde se califica (09-10-2026).
-      return [i + 1, s.name + marcaDe(s, curso), esMarca(marca) ? marca : '', ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
+      return [i + 1, s.name + marcaDe(s, curso), marcaDelDia(esMarca(marca) ? marca : '', clase.fecha, config.diasSinClases), ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
     }),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
@@ -807,7 +833,7 @@ function paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
     theme: 'grid',
     head: [['N°', 'APELLIDOS Y NOMBRES', 'ASISTENCIA', 'LOGROS (lo que ya hace)', 'EN PROCESO (lo que aún necesita)', 'APOYOS Y RECOMENDACIONES']],
     body: curso.students.map((s, i) => {
-      const a = asistenciaDe(marcasCurso, s, curso, fechas)
+      const a = asistenciaDe(marcasCurso, s, curso, fechas, config.diasSinClases)
       return [i + 1, s.name, a.clases ? `A ${a.A + a.R} · F ${a.F} · L ${a.L}` : '', '', '', '']
     }),
     showHead: 'everyPage',
@@ -1115,7 +1141,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       const marcasCurso = marcas?.[curso.id] ?? null
       const notasCurso = notas?.[curso.id] ?? null
       const clases = plan && fechas.length
-        ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id], trabajos: trabajos?.[curso.id], proyectos })
+        ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id], trabajos: trabajos?.[curso.id], proyectos, diasSinClases: config.diasSinClases })
         : []
       const confirmado = (clase) => Boolean(clase.num && cierres?.[curso.id]?.[idDelMes(periodo.id, clase.num)])
       const delPapel = casillas?.[curso.id]?.[periodo.id] ?? null
@@ -1145,7 +1171,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
         // el registro no se imprima.
         notaDe[periodo.id] = Object.fromEntries(
           curso.students.map((s) => {
-            const a = asistenciaDe(marcasCurso, s, curso, fechas)
+            const a = asistenciaDe(marcasCurso, s, curso, fechas, config.diasSinClases)
             return [claveEstudiante(s, curso), casillasDe?.(s, a.nota)?.nota ?? null]
           }),
         )
