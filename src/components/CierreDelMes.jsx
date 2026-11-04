@@ -21,8 +21,9 @@ import { aISO } from '../lib/calendarioEscolar.js'
  * sólo existía en papel) y un paso en que el maestro mire lo que falta y dé su
  * visto bueno: sólo los meses confirmados llegan al registro oficial.
  *
- * El QR de la portada del cuadernillo es el mismo de la credencial: escanearlo
- * resalta al estudiante y lleva la lista hasta él.
+ * La credencial con QR va pegada en la portada del cuadernillo (desde el
+ * 13-10-2026 el cuadernillo ya no trae QR propio): escanearla resalta al
+ * estudiante y lleva la lista hasta él.
  */
 export default function CierreDelMes({
   cursos = [],
@@ -233,7 +234,7 @@ export default function CierreDelMes({
               onClick={() => setCamara((v) => !v)}
               className="rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary"
             >
-              {camara ? 'Cerrar la cámara' : 'Escanear el QR de la portada'}
+              {camara ? 'Cerrar la cámara' : 'Escanear la credencial de la portada'}
             </button>
             {camara ? (
               <div className="rounded-xl border border-border p-2">
