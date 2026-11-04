@@ -3359,3 +3359,418 @@
 .juegos-familia .g-ideas .ic3d {
   height: 1.3em;
 }
+
+/* ── Mapa de aventura a pantalla completa (dueño, 04-11-2026) ─────────────────
+   Maqueta aprobada: https://claude.ai/artifact/3P7m8ywyD2a13d8v79MqFq. El
+   paisaje es el doble de ancho que la pantalla y queda centrado en el sendero,
+   que va por la mitad del dibujo: así las paradas quedan grandes para el dedo. */
+.juegos-familia .mapa-pantalla {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #9fd3f0;
+  overflow: hidden;
+}
+.juegos-familia .mapa-cyl {
+  background: #8fd6c8;
+}
+.juegos-familia .m-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.juegos-familia .m-scroll::-webkit-scrollbar {
+  display: none;
+}
+.juegos-familia .mundo {
+  position: relative;
+  width: 200%;
+  max-width: 1040px;
+  margin-left: -50%;
+  aspect-ratio: 864 / 1536;
+  background: center / 100% 100% no-repeat;
+}
+@media (min-width: 520px) {
+  .juegos-familia .mundo {
+    margin-left: calc(50% - 520px);
+  }
+}
+.juegos-familia .mundo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.juegos-familia .ruta-hecha {
+  fill: none;
+  stroke: #ffd34d;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 16;
+  filter: drop-shadow(0 0 3px rgba(140, 80, 0, 0.9));
+}
+.juegos-familia .mundo .parada {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  background: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.juegos-familia .piedra {
+  position: relative;
+  width: 46px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 35%, #fff, #e9e2d6);
+  box-shadow:
+    0 5px 0 #b9ab95,
+    0 8px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+.juegos-familia .piedra .ic3d {
+  height: 28px;
+  vertical-align: middle;
+  filter: grayscale(0.35) opacity(0.9);
+}
+.juegos-familia .mundo .parada:active .piedra {
+  transform: translateY(3px);
+}
+.juegos-familia .mundo .parada.hecho .piedra {
+  background: radial-gradient(circle at 50% 35%, #7be0a8, #2fae68);
+  box-shadow:
+    0 5px 0 #1f7a4a,
+    0 8px 10px rgba(0, 0, 0, 0.25);
+}
+.juegos-familia .mundo .parada.hecho .piedra .ic3d {
+  filter: none;
+  height: 26px;
+}
+.juegos-familia .mundo .parada.hecho .piedra::after {
+  content: '✓';
+  position: absolute;
+  right: -3px;
+  top: -5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  color: #2fae68;
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.juegos-familia .mundo .parada.actual .piedra {
+  background: radial-gradient(circle at 50% 35%, #fff4c2, #ffd76a);
+  box-shadow:
+    0 5px 0 #c99a2a,
+    0 8px 10px rgba(0, 0, 0, 0.25);
+}
+.juegos-familia .mundo .parada.actual .piedra .ic3d {
+  filter: none;
+}
+.juegos-familia .mundo .parada.kusi-aqui {
+  width: 70px;
+  height: 70px;
+  z-index: 3;
+}
+.juegos-familia .mundo .parada.kusi-aqui .piedra {
+  width: 62px;
+  height: 54px;
+  background: radial-gradient(circle at 50% 35%, #ffe98a, #f5b51f);
+  box-shadow:
+    0 6px 0 #b8800a,
+    0 0 0 6px rgba(255, 220, 90, 0.5),
+    0 0 30px 10px rgba(255, 220, 90, 0.7);
+}
+.juegos-familia .mundo .parada.kusi-aqui .piedra .ic3d {
+  height: 36px;
+}
+.juegos-familia .m-kusi {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  transform: translate(-50%, -100%);
+  z-index: 4;
+  pointer-events: none;
+}
+.juegos-familia .juega-aqui {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 5;
+  border: 0;
+  background: #fff;
+  border-radius: 14px;
+  padding: 5px 12px;
+  font-weight: 900;
+  font-size: 14px;
+  white-space: nowrap;
+  color: #1d5a3c;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.juegos-familia .juega-aqui::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .m-kusi {
+    animation: m-brinca 0.7s ease-in-out infinite alternate;
+  }
+  @keyframes m-brinca {
+    to {
+      margin-top: -6px;
+    }
+  }
+  .juegos-familia .mundo .parada.kusi-aqui .piedra {
+    animation: m-brilla 1.4s ease-in-out infinite;
+  }
+  @keyframes m-brilla {
+    50% {
+      box-shadow:
+        0 6px 0 #b8800a,
+        0 0 0 10px rgba(255, 220, 90, 0.35),
+        0 0 40px 16px rgba(255, 220, 90, 0.8);
+    }
+  }
+}
+.juegos-familia .letrero {
+  position: absolute;
+  transform: translateY(-50%);
+  z-index: 2;
+  max-width: 150px;
+  text-align: left;
+  background: linear-gradient(180deg, #a8743f, #7d5228);
+  color: #fff;
+  border-radius: 10px;
+  padding: 5px 10px 6px;
+  border: 2px solid #c99560;
+  box-shadow:
+    0 4px 0 #5a3a1a,
+    0 6px 10px rgba(0, 0, 0, 0.3);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  display: grid;
+  gap: 2px;
+}
+.juegos-familia .letrero b {
+  font-size: 14px;
+  font-weight: 900;
+}
+.juegos-familia .letrero small {
+  font-size: 11px;
+  opacity: 0.9;
+}
+.juegos-familia .letrero.der {
+  transform: translate(-100%, -50%);
+}
+.juegos-familia .letrero.listo {
+  background: linear-gradient(180deg, #3aa36f, #1d5a3c);
+  border-color: #7fd3a5;
+  box-shadow:
+    0 4px 0 #123b27,
+    0 6px 10px rgba(0, 0, 0, 0.3);
+}
+.juegos-familia .cofre {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+}
+.juegos-familia .cofre .ic3d {
+  height: 40px;
+  filter: grayscale(0.5) drop-shadow(0 4px 3px rgba(0, 0, 0, 0.35));
+}
+.juegos-familia .cofre.abierto .ic3d {
+  height: 46px;
+  filter: drop-shadow(0 0 8px rgba(255, 210, 80, 0.9));
+}
+/* Arriba, flotando sobre el paisaje */
+.juegos-familia .m-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: max(12px, env(safe-area-inset-top)) 10px 18px;
+  background: linear-gradient(180deg, rgba(20, 40, 60, 0.45), transparent);
+  max-width: 520px;
+  margin: 0 auto;
+}
+.juegos-familia .m-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  border: 0;
+  border-radius: 99px;
+  padding: 5px 10px;
+  font-weight: 900;
+  font-size: 14px;
+  color: #3d372f;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+.juegos-familia .m-pill .ic3d {
+  height: 22px;
+  vertical-align: middle;
+}
+.juegos-familia .m-tit {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.juegos-familia .m-mon {
+  background: linear-gradient(180deg, #ffe48a, #f6c23e);
+  color: #5a3a00;
+}
+.juegos-familia .m-avisos {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 64px;
+  z-index: 9;
+  max-width: 500px;
+  margin: 0 auto;
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .m-avisos:empty {
+  display: none;
+}
+.juegos-familia .m-ir {
+  position: absolute;
+  right: 12px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 10;
+  border: 0;
+  border-radius: 99px;
+  padding: 8px 14px 8px 6px;
+  background: #fff;
+  font-weight: 900;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #3d372f;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+.juegos-familia .m-ir .kusi3d {
+  width: 30px;
+  height: 30px;
+  animation: none;
+}
+/* La hoja que sube al tocar una parada */
+.juegos-familia .m-velo {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  border: 0;
+  background: rgba(10, 20, 30, 0.35);
+}
+.juegos-familia .hoja-parada {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  max-width: 520px;
+  max-height: 78vh;
+  margin: 0 auto;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 26px 26px 0 0;
+  padding: 10px 16px max(18px, env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juegos-familia .hoja-parada {
+    animation: h-sube 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+  @keyframes h-sube {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+.juegos-familia .hoja-parada .asa {
+  width: 44px;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--line);
+  margin: 0 auto 8px;
+}
+.juegos-familia .h-cerrar {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  top: 6px;
+  border: 0;
+  background: none;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--muted);
+  padding: 4px 8px;
+}
+.juegos-familia .hoja-parada .p-tarjeta {
+  display: grid;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+}
+.juegos-familia .hoja-parada h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.juegos-familia .h-nivel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--fam-soft);
+  border-radius: 16px;
+  padding: 8px 12px;
+}
+.juegos-familia .h-nivel .ic3d {
+  height: 42px;
+}
+.juegos-familia .h-nivel small {
+  display: block;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+}
+.juegos-familia .h-nivel b {
+  font-size: 17px;
+}
+.juegos-familia .hoja-parada .jugar.casa-btn.suave {
+  background: var(--sun-soft);
+  color: var(--ink);
+  box-shadow: 0 5px 0 #e0b748;
+}
