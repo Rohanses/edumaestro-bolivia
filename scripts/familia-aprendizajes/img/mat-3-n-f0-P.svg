@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Maple de 5 filas con 6 huecos cada una; la primera fila tiene un grano en cada hueco. Al lado se cuenta 6, 12, 18, 24, 30 y abajo dice 5 × 6 = 30." stroke-linecap="round" stroke-linejoin="round">
+<rect x="12" y="14" width="190" height="150" rx="10" class="soft"/><rect x="12" y="14" width="190" height="150" rx="10" class="ink" stroke-width="2.5"/>
+<circle cx="37" cy="34" r="11" class="ink" stroke-width="2"/>
+<circle cx="37" cy="34" r="7" class="warm"/><circle cx="37" cy="34" r="7" class="ink" stroke-width="2"/>
+<circle cx="65" cy="34" r="11" class="ink" stroke-width="2"/>
+<circle cx="65" cy="34" r="7" class="warm"/><circle cx="65" cy="34" r="7" class="ink" stroke-width="2"/>
+<circle cx="93" cy="34" r="11" class="ink" stroke-width="2"/>
+<circle cx="93" cy="34" r="7" class="warm"/><circle cx="93" cy="34" r="7" class="ink" stroke-width="2"/>
+<circle cx="121" cy="34" r="11" class="ink" stroke-width="2"/>
+<circle cx="121" cy="34" r="7" class="warm"/><circle cx="121" cy="34" r="7" class="ink" stroke-width="2"/>
+<circle cx="149" cy="34" r="11" class="ink" stroke-width="2"/>
+<circle cx="149" cy="34" r="7" class="warm"/><circle cx="149" cy="34" r="7" class="ink" stroke-width="2"/>
+<circle cx="177" cy="34" r="11" class="ink" stroke-width="2"/>
+<circle cx="177" cy="34" r="7" class="warm"/><circle cx="177" cy="34" r="7" class="ink" stroke-width="2"/>
+<circle cx="37" cy="62" r="11" class="ink" stroke-width="2"/>
+<circle cx="65" cy="62" r="11" class="ink" stroke-width="2"/>
+<circle cx="93" cy="62" r="11" class="ink" stroke-width="2"/>
+<circle cx="121" cy="62" r="11" class="ink" stroke-width="2"/>
+<circle cx="149" cy="62" r="11" class="ink" stroke-width="2"/>
+<circle cx="177" cy="62" r="11" class="ink" stroke-width="2"/>
+<circle cx="37" cy="90" r="11" class="ink" stroke-width="2"/>
+<circle cx="65" cy="90" r="11" class="ink" stroke-width="2"/>
+<circle cx="93" cy="90" r="11" class="ink" stroke-width="2"/>
+<circle cx="121" cy="90" r="11" class="ink" stroke-width="2"/>
+<circle cx="149" cy="90" r="11" class="ink" stroke-width="2"/>
+<circle cx="177" cy="90" r="11" class="ink" stroke-width="2"/>
+<circle cx="37" cy="118" r="11" class="ink" stroke-width="2"/>
+<circle cx="65" cy="118" r="11" class="ink" stroke-width="2"/>
+<circle cx="93" cy="118" r="11" class="ink" stroke-width="2"/>
+<circle cx="121" cy="118" r="11" class="ink" stroke-width="2"/>
+<circle cx="149" cy="118" r="11" class="ink" stroke-width="2"/>
+<circle cx="177" cy="118" r="11" class="ink" stroke-width="2"/>
+<circle cx="37" cy="146" r="11" class="ink" stroke-width="2"/>
+<circle cx="65" cy="146" r="11" class="ink" stroke-width="2"/>
+<circle cx="93" cy="146" r="11" class="ink" stroke-width="2"/>
+<circle cx="121" cy="146" r="11" class="ink" stroke-width="2"/>
+<circle cx="149" cy="146" r="11" class="ink" stroke-width="2"/>
+<circle cx="177" cy="146" r="11" class="ink" stroke-width="2"/>
+<text class="lbl b" x="232" y="39" font-size="15" text-anchor="start">6</text>
+<text class="lbl" x="232" y="67" font-size="15" text-anchor="start">12</text>
+<text class="lbl" x="232" y="95" font-size="15" text-anchor="start">18</text>
+<text class="lbl" x="232" y="123" font-size="15" text-anchor="start">24</text>
+<text class="lbl" x="232" y="151" font-size="15" text-anchor="start">30</text>
+<line x1="208" y1="34" x2="226" y2="34" class="ink" stroke-width="2.5"/><polyline points="220.7,36.9 226,34 220.7,31.1" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="160" y="192" font-size="16" text-anchor="middle">5 filas de 6:  5 × 6 = 30</text>
+</svg>

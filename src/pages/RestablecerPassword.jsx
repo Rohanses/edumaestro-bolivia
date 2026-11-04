@@ -68,7 +68,7 @@ export default function RestablecerPassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <main className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="flex justify-center mb-6">
           <Logo size={48} conNombre />
@@ -127,6 +127,6 @@ export default function RestablecerPassword() {
           )}
         </Card>
       </div>
-    </div>
+    </main>
   )
 }

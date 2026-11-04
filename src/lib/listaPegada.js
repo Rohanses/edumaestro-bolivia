@@ -113,3 +113,24 @@ export function agregarCurso(data, grupo) {
     students: groups.flatMap((g) => g.students),
   }
 }
+
+const NIVELES_PDC = ['Inicial', 'Primaria', 'Secundaria', 'Educación Alternativa', 'Educación Especial']
+
+/**
+ * El curso de un PDC (nivel, grado y paralelo), para prellenar la lista pegada.
+ *
+ * POR QUÉ. De 120 maestros que bajaron su PDC en un mes, 30 abrieron el
+ * cuaderno y sólo 4 cargaron su lista (15-10-2026). El PDC ya dice qué curso
+ * es: con eso escrito, al maestro le queda sólo pegar los nombres.
+ * El PDC guarda el paralelo dentro del grado («4° A», «4° A y B»): se toma el
+ * primero. Sin un dato confiable se deja vacío, nunca se inventa.
+ */
+export function cursoDelPdc(pdc) {
+  const nivel = NIVELES_PDC.find((n) => String(pdc?.nivel ?? '').startsWith(n)) ?? ''
+  const grado = String(pdc?.grado ?? '').match(/\d/)?.[0] ?? ''
+  const paralelo =
+    String(pdc?.paralelo ?? '').trim().match(/^[A-Za-z]/)?.[0] ??
+    String(pdc?.grado ?? '').match(/\d\s*[°º]?\s*([A-Z])\b/)?.[1] ??
+    ''
+  return { nivel, grado, paralelo: paralelo.toUpperCase() }
+}

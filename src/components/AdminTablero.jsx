@@ -48,6 +48,23 @@ export default function AdminTablero({ datos }) {
         />
       </div>
 
+      {/* Las familias se cuentan aparte: «Maestros» y el embudo son sólo de
+          maestros, y una familia no compra PDC. */}
+      {datos.familias && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Dato
+            titulo="Familias"
+            valor={datos.familias.cuentas ?? 0}
+            pie={`+${datos.familias.cuentas_30d ?? 0} en 30 días`}
+          />
+          <Dato
+            titulo="Con su hijo vinculado"
+            valor={datos.familias.vinculadas ?? 0}
+            pie={`${datos.familias.registros_7d ?? 0} actividades en 7 días`}
+          />
+        </div>
+      )}
+
       {/* El embudo: dónde se cae la gente. Cada barra lleva el % respecto al
           paso ANTERIOR, que es el que dice dónde está el agujero. */}
       <Card className="p-4">

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 266" role="img" aria-label="Un camino de 10 casillas en dos filas: empieza en la casilla salida, arriba a la izquierda, sigue hacia la derecha, baja y vuelve hacia la izquierda hasta la META, marcada con una banderita. Hay dos fichas de colores en el camino. Abajo, una bolsa y tres papelitos con 1, 2 y 3 puntitos." stroke-linecap="round" stroke-linejoin="round">
+<rect x="14" y="22" width="52" height="52" rx="6" class="soft"/><rect x="14" y="22" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="66" y="22" width="52" height="52" rx="6" class="soft"/><rect x="66" y="22" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="118" y="22" width="52" height="52" rx="6" class="soft"/><rect x="118" y="22" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="170" y="22" width="52" height="52" rx="6" class="soft"/><rect x="170" y="22" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="222" y="22" width="52" height="52" rx="6" class="soft"/><rect x="222" y="22" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="222" y="92" width="52" height="52" rx="6" class="soft"/><rect x="222" y="92" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="170" y="92" width="52" height="52" rx="6" class="soft"/><rect x="170" y="92" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="118" y="92" width="52" height="52" rx="6" class="soft"/><rect x="118" y="92" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="66" y="92" width="52" height="52" rx="6" class="soft"/><rect x="66" y="92" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<rect x="14" y="92" width="52" height="52" rx="6" class="green"/><rect x="14" y="92" width="52" height="52" rx="6" class="ink" stroke-width="2.5"/>
+<path d="M 274 48.0 Q 300 83 274 118.0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="40" y="53" font-size="13" text-anchor="middle">salida</text>
+<line x1="34" y1="134" x2="34" y2="100" class="ink" stroke-width="2.5"/>
+<polygon points="34,100 56,107 34,114" class="red"/><polygon points="34,100 56,107 34,114" class="ink" stroke-width="2"/>
+<text class="lbl b" x="42" y="164" font-size="14" text-anchor="middle">META</text>
+<circle cx="144" cy="48" r="11" class="warm"/><circle cx="144" cy="48" r="11" class="ink" stroke-width="2.5"/><circle cx="144" cy="48" r="6.8" class="ink" stroke-width="1.5"/>
+<circle cx="196" cy="118" r="11" class="accent"/><circle cx="196" cy="118" r="11" class="ink" stroke-width="2.5"/><circle cx="196" cy="118" r="6.8" class="ink" stroke-width="1.5"/>
+<path d="M 34 186 L 106 186 L 100 236 Q 70 244 40 236 Z" class="warm"/><path d="M 34 186 L 106 186 L 100 236 Q 70 244 40 236 Z" class="ink" stroke-width="2.5"/>
+<path d="M 34 186 Q 70 176 106 186" class="ink" stroke-width="2"/>
+<text class="lbl b" x="70" y="218" font-size="13" text-anchor="middle">bolsa</text>
+<rect x="140" y="190" width="52" height="40" rx="4" class="soft"/><rect x="140" y="190" width="52" height="40" rx="4" class="ink" stroke-width="2.5"/>
+<circle cx="166" cy="210" r="4.5" class="ink-fill"/>
+<rect x="204" y="190" width="52" height="40" rx="4" class="soft"/><rect x="204" y="190" width="52" height="40" rx="4" class="ink" stroke-width="2.5"/>
+<circle cx="223.5" cy="210" r="4.5" class="ink-fill"/>
+<circle cx="236.5" cy="210" r="4.5" class="ink-fill"/>
+<rect x="268" y="190" width="52" height="40" rx="4" class="soft"/><rect x="268" y="190" width="52" height="40" rx="4" class="ink" stroke-width="2.5"/>
+<circle cx="281" cy="210" r="4.5" class="ink-fill"/>
+<circle cx="294" cy="210" r="4.5" class="ink-fill"/>
+<circle cx="307" cy="210" r="4.5" class="ink-fill"/>
+<text class="lbl" x="236" y="252" font-size="13" text-anchor="middle">1, 2 o 3 puntitos: avanza eso</text>
+</svg>

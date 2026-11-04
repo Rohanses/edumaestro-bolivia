@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 168" role="img" aria-label="Tres papelitos en fila con flechas entre ellos: una cama, un plato de comida y una mochila. Debajo, los números 1, 2 y 3 con las palabras Primero, Después y Al final." stroke-linecap="round" stroke-linejoin="round">
+<rect x="12" y="14" width="92" height="92" rx="4" transform="rotate(-2 58 60)" class="soft"/><rect x="12" y="14" width="92" height="92" rx="4" transform="rotate(-2 58 60)" class="ink" stroke-width="2.5"/>
+<line x1="108" y1="60" x2="122" y2="60" class="ink" stroke-width="2.5"/><polyline points="115.9,63.4 122,60 115.9,56.6" class="ink" stroke-width="2.5"/>
+<rect x="124" y="14" width="92" height="92" rx="4" transform="rotate(1.5 170 60)" class="soft"/><rect x="124" y="14" width="92" height="92" rx="4" transform="rotate(1.5 170 60)" class="ink" stroke-width="2.5"/>
+<line x1="220" y1="60" x2="234" y2="60" class="ink" stroke-width="2.5"/><polyline points="227.9,63.4 234,60 227.9,56.6" class="ink" stroke-width="2.5"/>
+<rect x="236" y="14" width="92" height="92" rx="4" transform="rotate(-1 282 60)" class="soft"/><rect x="236" y="14" width="92" height="92" rx="4" transform="rotate(-1 282 60)" class="ink" stroke-width="2.5"/>
+<rect x="22" y="56" width="72" height="26" rx="3" class="accent"/><rect x="22" y="56" width="72" height="26" rx="3" class="ink" stroke-width="2.5"/>
+<rect x="26" y="46" width="22" height="12" rx="5" class="soft"/><rect x="26" y="46" width="22" height="12" rx="5" class="ink" stroke-width="2"/>
+<line x1="22" y1="44" x2="22" y2="92" class="ink" stroke-width="3"/>
+<line x1="94" y1="66" x2="94" y2="92" class="ink" stroke-width="3"/>
+<ellipse cx="170" cy="70" rx="34" ry="14" class="soft"/><ellipse cx="170" cy="70" rx="34" ry="14" class="ink" stroke-width="2.5"/>
+<ellipse cx="170" cy="68" rx="22" ry="8" class="warm"/><ellipse cx="170" cy="68" rx="22" ry="8" class="ink" stroke-width="2"/>
+<rect x="258" y="36" width="48" height="58" rx="10" class="green"/><rect x="258" y="36" width="48" height="58" rx="10" class="ink" stroke-width="2.5"/>
+<path d="M 258 56 Q 282 70 306 56 L 306 48 Q 282 40 258 48 Z" class="green"/><path d="M 258 56 Q 282 70 306 56 L 306 48 Q 282 40 258 48 Z" class="ink" stroke-width="2"/>
+<path d="M 272 36 Q 282 24 292 36" class="ink" stroke-width="3"/>
+<text class="lbl b" x="58" y="134" font-size="18" text-anchor="middle">1</text>
+<text class="lbl b" x="58" y="156" font-size="15" text-anchor="middle">Primero</text>
+<text class="lbl b" x="170" y="134" font-size="18" text-anchor="middle">2</text>
+<text class="lbl b" x="170" y="156" font-size="15" text-anchor="middle">Después</text>
+<text class="lbl b" x="282" y="134" font-size="18" text-anchor="middle">3</text>
+<text class="lbl b" x="282" y="156" font-size="15" text-anchor="middle">Al final</text>
+</svg>

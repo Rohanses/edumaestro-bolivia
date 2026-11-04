@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 352" role="img" aria-label="Un cuadrado con los 4 lados pintados y un punto en cada una de las 4 puntas; una flecha señala un lado y otra un vértice. Al lado, una caja con la parte de arriba pintada y marcada como cara. Abajo, un triángulo y un rectángulo sin marcar para que el niño cuente sus lados y vértices." stroke-linecap="round" stroke-linejoin="round">
+<polygon points="30,43.5 130,43.5 130,36.5 30,36.5" class="accent"/><polygon points="30,43.5 130,43.5 130,36.5 30,36.5" class="ink" stroke-width="2"/>
+<polygon points="126.5,40 126.5,140 133.5,140 133.5,40" class="accent"/><polygon points="126.5,40 126.5,140 133.5,140 133.5,40" class="ink" stroke-width="2"/>
+<polygon points="130,136.5 30,136.5 30,143.5 130,143.5" class="accent"/><polygon points="130,136.5 30,136.5 30,143.5 130,143.5" class="ink" stroke-width="2"/>
+<polygon points="33.5,140 33.5,40 26.5,40 26.5,140" class="accent"/><polygon points="33.5,140 33.5,40 26.5,40 26.5,140" class="ink" stroke-width="2"/>
+<circle cx="30" cy="40" r="7" class="ink-fill"/>
+<circle cx="130" cy="40" r="7" class="ink-fill"/>
+<circle cx="130" cy="140" r="7" class="ink-fill"/>
+<circle cx="30" cy="140" r="7" class="ink-fill"/>
+<line x1="168" y1="112" x2="140" y2="100" class="ink" stroke-width="2.5"/><polyline points="148,99.2 140,100 144.9,106.3" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="172" y="118" font-size="14" text-anchor="start">lado</text>
+<line x1="168" y1="22" x2="138" y2="36" class="ink" stroke-width="2.5"/><polyline points="142.7,29.6 138,36 146,36.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="172" y="26" font-size="14" text-anchor="start">vértice</text>
+<text class="lbl b" x="80" y="170" font-size="14" text-anchor="middle">Cuadrado: 4 lados</text>
+<text class="lbl b" x="80" y="190" font-size="14" text-anchor="middle">y 4 vértices</text>
+<polygon points="232,86 256,64 330,64 306,86" class="warm"/><polygon points="232,86 256,64 330,64 306,86" class="ink" stroke-width="2.5"/>
+<polygon points="306,86 330,64 330,128 306,150" class="soft"/><polygon points="306,86 330,64 330,128 306,150" class="ink" stroke-width="2.5"/>
+<polygon points="232,86 306,86 306,150 232,150" class="soft"/><polygon points="232,86 306,86 306,150 232,150" class="ink" stroke-width="2.5"/>
+<line x1="262" y1="44" x2="278" y2="72" class="ink" stroke-width="2.5"/><polyline points="271.2,67.8 278,72 277.8,64" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="250" y="40" font-size="14" text-anchor="middle">cara</text>
+<text class="lbl" x="270" y="176" font-size="14" text-anchor="middle">Cada parte plana</text>
+<text class="lbl" x="270" y="196" font-size="14" text-anchor="middle">es una cara</text>
+<line x1="10" y1="212" x2="330" y2="212" class="ink" stroke-width="1.5" stroke-dasharray="4 6"/>
+<text class="lbl" x="10" y="236" font-size="14" text-anchor="start">Ahora cuenta ella o él:</text>
+<polygon points="70,252 116,318 24,318" class="ink" stroke-width="2.5"/>
+<rect x="170" y="262" width="140" height="56" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="70" y="342" font-size="13" text-anchor="middle">¿lados? ¿vértices?</text>
+<text class="lbl" x="240" y="342" font-size="13" text-anchor="middle">¿lados? ¿vértices?</text>
+</svg>

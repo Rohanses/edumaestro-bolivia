@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Modal from './ui/Modal.jsx'
-import { APROBACION } from '../lib/notasDelTrimestre.js'
+import { APROBACION, filtrarFilas } from '../lib/notasDelTrimestre.js'
 
 const color = (n, tope = 100) =>
   n === null || n === undefined
@@ -29,11 +29,20 @@ export default function NotasTrimestre({
 }) {
   const [cursoId, setCursoId] = useState(cursos[0]?.id ?? '')
   const [periodoId, setPeriodoId] = useState(periodoInicial ?? periodos[0]?.id ?? '')
+  // Los números de arriba también filtran: «2 por debajo de 51» muestra a esos
+  // dos, sin recorrer la lista entera en el celular (pedido del 15-10-2026).
+  const [filtro, setFiltro] = useState('todos')
   const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
   const periodo = periodos.find((p) => p.id === periodoId) ?? periodos[0]
   if (!curso || !periodo) return null
   const { pdcs, filas, resumen } = calcular(curso, periodo)
   const sinConfirmar = pdcs.filter((p) => !p.confirmado)
+  const visibles = filtrarFilas(filas, filtro)
+  const tarjeta = (activo) =>
+    `rounded-lg px-2 py-2 text-left sm:px-3 ${
+      activo ? 'bg-primary/10 ring-2 ring-primary' : 'bg-slate-50 hover:bg-primary/5'
+    }`
+  const alternar = (id) => setFiltro((f) => (f === id ? 'todos' : id))
 
   return (
     <Modal open={abierto} onClose={onCerrar} title="📊 Notas del trimestre" size="xl">
@@ -66,45 +75,66 @@ export default function NotasTrimestre({
         ) : null}
       </div>
 
-      <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
-        <p className="rounded-lg bg-slate-50 px-3 py-2">
-          <strong className="text-base text-slate-800">{ver(resumen.promedio)}</strong> promedio del
-          curso · {resumen.conNota} de {resumen.estudiantes} con nota
-        </p>
-        <p className="rounded-lg bg-slate-50 px-3 py-2">
-          <strong className={`text-base ${resumen.debajo ? 'text-danger' : 'text-slate-800'}`}>
+      <div
+        className="mt-3 grid grid-cols-3 gap-2 text-xs"
+        role="group"
+        aria-label="Filtrar estudiantes"
+      >
+        <button
+          type="button"
+          aria-pressed={filtro === 'todos'}
+          onClick={() => setFiltro('todos')}
+          className={tarjeta(filtro === 'todos')}
+        >
+          <strong className="block text-base text-slate-800">{ver(resumen.promedio)}</strong>
+          promedio · {resumen.conNota} de {resumen.estudiantes}
+        </button>
+        <button
+          type="button"
+          aria-pressed={filtro === 'debajo'}
+          onClick={() => alternar('debajo')}
+          className={tarjeta(filtro === 'debajo')}
+        >
+          <strong
+            className={`block text-base ${resumen.debajo ? 'text-danger' : 'text-slate-800'}`}
+          >
             {resumen.debajo}
-          </strong>{' '}
+          </strong>
           por debajo de {APROBACION}
-        </p>
-        <p className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
-          <span>
-            <strong className="text-base text-slate-800">{resumen.sinAutoevaluacion}</strong> sin
-            autoevaluación
-          </span>
-          <span className="flex shrink-0 gap-1">
-            {onFichas ? (
-              <button
-                type="button"
-                onClick={() => onFichas(curso, periodo)}
-                title="Una ficha por estudiante con su nombre, dos por hoja"
-                className="rounded-md border border-border bg-card px-2 py-1 font-medium text-slate-700"
-              >
-                Fichas (PDF)
-              </button>
-            ) : null}
-            {resumen.sinAutoevaluacion ? (
-              <button
-                type="button"
-                onClick={onAutoevaluacion}
-                className="rounded-md border border-primary/40 px-2 py-1 font-semibold text-primary"
-              >
-                Cargar
-              </button>
-            ) : null}
-          </span>
-        </p>
+        </button>
+        <button
+          type="button"
+          aria-pressed={filtro === 'faltan'}
+          onClick={() => alternar('faltan')}
+          className={tarjeta(filtro === 'faltan')}
+        >
+          <strong className="block text-base text-slate-800">{resumen.sinAutoevaluacion}</strong>
+          sin autoevaluación
+        </button>
       </div>
+      {resumen.sinAutoevaluacion || onFichas ? (
+        <div className="mt-2 flex flex-wrap gap-2 text-xs">
+          {resumen.sinAutoevaluacion ? (
+            <button
+              type="button"
+              onClick={onAutoevaluacion}
+              className="rounded-md border border-primary/40 px-2.5 py-1.5 font-semibold text-primary"
+            >
+              Cargar autoevaluación
+            </button>
+          ) : null}
+          {onFichas ? (
+            <button
+              type="button"
+              onClick={() => onFichas(curso, periodo)}
+              title="Una ficha por estudiante con su nombre, dos por hoja"
+              className="rounded-md border border-border bg-card px-2.5 py-1.5 font-medium text-slate-700"
+            >
+              Fichas de autoevaluación (PDF)
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       {sinConfirmar.length ? (
         <p className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-xs text-slate-700">
@@ -123,8 +153,26 @@ export default function NotasTrimestre({
       ) : null}
 
       {/* Celular: una tarjeta por estudiante. */}
+      {filtro !== 'todos' ? (
+        <p className="mt-3 flex items-center justify-between gap-2 text-xs text-slate-600">
+          <span>
+            {visibles.length
+              ? `${visibles.length} de ${filas.length} estudiantes`
+              : filtro === 'debajo'
+                ? `Nadie por debajo de ${APROBACION}.`
+                : 'Todos tienen su autoevaluación.'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setFiltro('todos')}
+            className="font-semibold text-primary underline"
+          >
+            Ver todos
+          </button>
+        </p>
+      ) : null}
       <ul className="mt-3 space-y-2 sm:hidden">
-        {filas.map((f) => (
+        {visibles.map((f) => (
           <li key={f.clave} className="rounded-xl border border-border p-3">
             <p className="flex items-start justify-between gap-2">
               <span className="text-sm font-medium text-slate-800">
@@ -151,7 +199,7 @@ export default function NotasTrimestre({
             <p className="text-xs text-slate-500">
               Ser {ver(f.ser)} · Saber {ver(f.saber)} · Hacer {ver(f.hacer)} · Autoev. {ver(f.auto)}
               {f.faltan.length ? (
-                <span className="text-accent"> · falta: {f.faltan.join(', ')}</span>
+                <span className="text-accent-strong"> · falta: {f.faltan.join(', ')}</span>
               ) : null}
             </p>
           </li>
@@ -180,7 +228,7 @@ export default function NotasTrimestre({
             </tr>
           </thead>
           <tbody>
-            {filas.map((f) => (
+            {visibles.map((f) => (
               <tr key={f.clave} className="border-b border-border">
                 <td className="px-2 py-1.5 text-slate-400">{f.numero}</td>
                 <td className="px-2 py-1.5">{f.nombre}</td>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 205" role="img" aria-label="Dos frases del cuento con los signos encerrados en un círculo. Arriba: «¿Quieres bajar a jugar conmigo?», junto a una cara que pregunta, y la nota: voz de pregunta, sube al final. Abajo: «¡Buenos días, amiga!», junto a una cara alegre, y la nota: voz con fuerza y emoción." stroke-linecap="round" stroke-linejoin="round">
+<circle cx="42" cy="52" r="30" class="soft"/><circle cx="42" cy="52" r="30" class="ink" stroke-width="2.5"/>
+<circle cx="32" cy="46" r="3.5" class="ink-fill"/>
+<circle cx="52" cy="46" r="3.5" class="ink-fill"/>
+<path d="M 26 36 Q 32 32 38 36" class="ink" stroke-width="2.5"/>
+<path d="M 46 32 Q 52 26 58 31" class="ink" stroke-width="2.5"/>
+<ellipse cx="44" cy="65" rx="5" ry="6" class="ink" stroke-width="2.5"/>
+<ellipse cx="98" cy="40" rx="11" ry="14" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="98" y="46" font-size="17" text-anchor="middle">¿</text>
+<text class="lbl" x="114" y="46" font-size="15" text-anchor="start" textLength="116" lengthAdjust="spacingAndGlyphs">Quieres bajar a</text>
+<text class="lbl" x="114" y="70" font-size="15" text-anchor="start" textLength="100" lengthAdjust="spacingAndGlyphs">jugar conmigo</text>
+<ellipse cx="228" cy="64" rx="11" ry="14" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="228" y="70" font-size="17" text-anchor="middle">?</text>
+<text class="lbl" x="114" y="98" font-size="13" text-anchor="start">voz de pregunta: sube al final</text>
+<line x1="248" y1="74" x2="266" y2="54" class="ink" stroke-width="2.5"/><polyline points="264.4,60.8 266,54 259.4,56.3" class="ink" stroke-width="2.5"/>
+<circle cx="42" cy="160" r="30" class="soft"/><circle cx="42" cy="160" r="30" class="ink" stroke-width="2.5"/>
+<circle cx="32" cy="154" r="3.5" class="ink-fill"/>
+<circle cx="52" cy="154" r="3.5" class="ink-fill"/>
+<path d="M 26 145 Q 32 139 38 145" class="ink" stroke-width="2.5"/>
+<path d="M 46 145 Q 52 139 58 145" class="ink" stroke-width="2.5"/>
+<path d="M 28 166 Q 42 186 56 166 Z" class="red"/><path d="M 28 166 Q 42 186 56 166 Z" class="ink" stroke-width="2.5"/>
+<ellipse cx="98" cy="150" rx="11" ry="14" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="98" y="156" font-size="17" text-anchor="middle">¡</text>
+<text class="lbl" x="114" y="156" font-size="15" text-anchor="start" textLength="138" lengthAdjust="spacingAndGlyphs">Buenos días, amiga</text>
+<ellipse cx="266" cy="150" rx="11" ry="14" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="266" y="156" font-size="17" text-anchor="middle">!</text>
+<text class="lbl" x="114" y="186" font-size="13" text-anchor="start">voz con fuerza y emoción</text>
+</svg>

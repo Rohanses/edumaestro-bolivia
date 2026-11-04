@@ -428,7 +428,9 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
   const [momRes, critRes] = await Promise.all([
     supabase
       .from('cat_momentos_formativos')
-      .select('momento, texto, contenido_id, recursos_ids')
+      // `*` y no la lista de columnas: así funciona antes y después de que exista
+      // `created_by` (migración 2026-10-20), sin importar el orden del despliegue.
+      .select('*')
       .eq('nivel', ctx.nivel)
       .eq('area', ctx.area),
     supabase
@@ -437,7 +439,10 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
       .eq('nivel', ctx.nivel)
       .eq('area', ctx.area),
   ])
-  const momentos = momRes.data ?? []
+  // Sólo los del catálogo oficial (`created_by` nulo). Los que escribe un
+  // maestro al guardar su secuencia viven en esta misma tabla; sin este filtro
+  // aparecían, sueltos, en el PDC de otro maestro de la misma área.
+  const momentos = (momRes.data ?? []).filter((m) => !m.created_by)
   if (momentos.length === 0) return null
   const criteriosRaw = critRes.data ?? []
 

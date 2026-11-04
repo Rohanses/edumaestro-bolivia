@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 238" role="img" aria-label="Pictograma en el cuaderno con tres filas: pelota, cuerda y trompo, cada una con su dibujo al inicio. En cada fila hay caritas alineadas, una por persona: 4 en pelota, 2 en cuerda y 3 en trompo, y el número escrito al final de la fila." stroke-linecap="round" stroke-linejoin="round">
+<rect x="8" y="8" width="324" height="222" rx="6" class="soft"/><rect x="8" y="8" width="324" height="222" rx="6" class="ink" stroke-width="2.5"/>
+<line x1="8" y1="82" x2="332" y2="82" class="ink" stroke-width="1.5"/>
+<line x1="8" y1="156" x2="332" y2="156" class="ink" stroke-width="1.5"/>
+<line x1="84" y1="8" x2="84" y2="230" class="ink" stroke-width="1.5"/>
+<line x1="282" y1="8" x2="282" y2="230" class="ink" stroke-width="1.5"/>
+<circle cx="46" cy="38" r="17" class="accent"/><circle cx="46" cy="38" r="17" class="ink" stroke-width="2.5"/>
+<path d="M 29 38 Q 46 28 63 38" class="ink" stroke-width="2"/>
+<path d="M 46 21 Q 36 38 46 55" class="ink" stroke-width="2"/>
+<text class="lbl" x="46" y="74" font-size="13" text-anchor="middle">pelota</text>
+<path d="M 26 108 Q 46 142 66 108" class="ink" stroke-width="3"/>
+<rect x="20" y="94" width="10" height="18" rx="3" class="red"/><rect x="20" y="94" width="10" height="18" rx="3" class="ink" stroke-width="2"/>
+<rect x="62" y="94" width="10" height="18" rx="3" class="red"/><rect x="62" y="94" width="10" height="18" rx="3" class="ink" stroke-width="2"/>
+<text class="lbl" x="46" y="148" font-size="13" text-anchor="middle">cuerda</text>
+<path d="M 28 172 Q 46 162 64 172 L 46 204 Z" class="green"/><path d="M 28 172 Q 46 162 64 172 L 46 204 Z" class="ink" stroke-width="2.5"/>
+<line x1="46" y1="162" x2="46" y2="168" class="ink" stroke-width="3"/>
+<text class="lbl" x="46" y="222" font-size="13" text-anchor="middle">trompo</text>
+<circle cx="108" cy="45" r="15" class="warm"/><circle cx="108" cy="45" r="15" class="ink" stroke-width="2"/><circle cx="102.8" cy="42" r="1.6" class="ink-fill"/><circle cx="113.2" cy="42" r="1.6" class="ink-fill"/><path d="M 101.2 48.8 Q 108 55.5 114.8 48.8" class="ink" stroke-width="1.6"/>
+<circle cx="148" cy="45" r="15" class="warm"/><circle cx="148" cy="45" r="15" class="ink" stroke-width="2"/><circle cx="142.8" cy="42" r="1.6" class="ink-fill"/><circle cx="153.2" cy="42" r="1.6" class="ink-fill"/><path d="M 141.2 48.8 Q 148 55.5 154.8 48.8" class="ink" stroke-width="1.6"/>
+<circle cx="188" cy="45" r="15" class="warm"/><circle cx="188" cy="45" r="15" class="ink" stroke-width="2"/><circle cx="182.8" cy="42" r="1.6" class="ink-fill"/><circle cx="193.2" cy="42" r="1.6" class="ink-fill"/><path d="M 181.2 48.8 Q 188 55.5 194.8 48.8" class="ink" stroke-width="1.6"/>
+<circle cx="228" cy="45" r="15" class="warm"/><circle cx="228" cy="45" r="15" class="ink" stroke-width="2"/><circle cx="222.8" cy="42" r="1.6" class="ink-fill"/><circle cx="233.2" cy="42" r="1.6" class="ink-fill"/><path d="M 221.2 48.8 Q 228 55.5 234.8 48.8" class="ink" stroke-width="1.6"/>
+<text class="lbl b" x="307" y="53" font-size="22" text-anchor="middle">4</text>
+<circle cx="108" cy="119" r="15" class="warm"/><circle cx="108" cy="119" r="15" class="ink" stroke-width="2"/><circle cx="102.8" cy="116" r="1.6" class="ink-fill"/><circle cx="113.2" cy="116" r="1.6" class="ink-fill"/><path d="M 101.2 122.8 Q 108 129.5 114.8 122.8" class="ink" stroke-width="1.6"/>
+<circle cx="148" cy="119" r="15" class="warm"/><circle cx="148" cy="119" r="15" class="ink" stroke-width="2"/><circle cx="142.8" cy="116" r="1.6" class="ink-fill"/><circle cx="153.2" cy="116" r="1.6" class="ink-fill"/><path d="M 141.2 122.8 Q 148 129.5 154.8 122.8" class="ink" stroke-width="1.6"/>
+<text class="lbl b" x="307" y="127" font-size="22" text-anchor="middle">2</text>
+<circle cx="108" cy="193" r="15" class="warm"/><circle cx="108" cy="193" r="15" class="ink" stroke-width="2"/><circle cx="102.8" cy="190" r="1.6" class="ink-fill"/><circle cx="113.2" cy="190" r="1.6" class="ink-fill"/><path d="M 101.2 196.8 Q 108 203.5 114.8 196.8" class="ink" stroke-width="1.6"/>
+<circle cx="148" cy="193" r="15" class="warm"/><circle cx="148" cy="193" r="15" class="ink" stroke-width="2"/><circle cx="142.8" cy="190" r="1.6" class="ink-fill"/><circle cx="153.2" cy="190" r="1.6" class="ink-fill"/><path d="M 141.2 196.8 Q 148 203.5 154.8 196.8" class="ink" stroke-width="1.6"/>
+<circle cx="188" cy="193" r="15" class="warm"/><circle cx="188" cy="193" r="15" class="ink" stroke-width="2"/><circle cx="182.8" cy="190" r="1.6" class="ink-fill"/><circle cx="193.2" cy="190" r="1.6" class="ink-fill"/><path d="M 181.2 196.8 Q 188 203.5 194.8 196.8" class="ink" stroke-width="1.6"/>
+<text class="lbl b" x="307" y="201" font-size="22" text-anchor="middle">3</text>
+</svg>

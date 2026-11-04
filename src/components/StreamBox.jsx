@@ -19,7 +19,7 @@ export default function StreamBox({ text, streaming }) {
       aria-live="polite"
     >
       {text || (streaming ? 'Generando PDC con IA…' : '')}
-      {streaming && <span className="cursor-stream text-accent">▋</span>}
+      {streaming && <span className="cursor-stream text-accent-strong">▋</span>}
     </div>
   )
 }

@@ -17,8 +17,11 @@
      etiquetas). Antes el acento era un amarillo puro que no se podía usar sobre
      blanco sin lastimar la vista. */
   --color-accent: #e0873f;
+  /* El acento como TEXTO: el naranja de arriba sobre crema no se lee (2,5:1;
+     la norma pide 4,5). Fondos y botones siguen con el claro. */
+  --color-accent-strong: #a85a1c;
   --color-accent-soft: #fff3e0;
-  --color-success: #2f7d55;
+  --color-success: #286b48;
   --color-danger: #c0392f;
   --color-surface: #fbf7f1;
   --color-border: #ede4d7;
@@ -37,9 +40,12 @@
   --color-slate-100: #f3ede4;
   --color-slate-200: #e8ded1;
   --color-slate-300: #d6c9b8;
-  --color-slate-400: #a99c8c;
-  --color-slate-500: #8b7f70;
-  --color-slate-600: #6f6558;
+  /* 400 a 600 un punto más oscuros (auditoría 30-10-2026): el texto secundario
+     daba 2,7 y 3,9:1 sobre blanco, poco para un celular al sol. Ahora pasan el
+     4,5:1 que pide la norma de accesibilidad (WCAG AA). */
+  --color-slate-400: #786c5e;
+  --color-slate-500: #6b6155;
+  --color-slate-600: #5f564b;
   --color-slate-700: #554d43;
   --color-slate-800: #3d372f;
   --color-slate-900: #2a2622;
@@ -80,7 +86,9 @@
   --color-card: #1e1a16;
   --color-primary-light: #6fa0e8;
   --color-accent: #e59a5c;
+  --color-accent-strong: #e59a5c;
   --color-accent-soft: #3a2c1c;
+  --color-success: #2f7d55;
 
   --glass-bg: var(--color-card);
   --glass-border: var(--color-border);
@@ -182,6 +190,18 @@ body::before {
   --cabecera-a: #0a2552;
   --cabecera-b: #123d80;
   --cabecera-c: #1f56a6;
+}
+/* El lado de las familias va en verde: el azul es del maestro, y un padre
+   tiene que darse cuenta de un vistazo de que está en su propia entrada. */
+.cabecera-inicio.cabecera-familia {
+  --cabecera-a: #1d5a3c;
+  --cabecera-b: #2f7d55;
+  --cabecera-c: #48a174;
+}
+:root[data-tema='oscuro'] .cabecera-inicio.cabecera-familia {
+  --cabecera-a: #12392a;
+  --cabecera-b: #1d5a3c;
+  --cabecera-c: #2b7650;
 }
 
 /* --- Animaciones ----------------------------------------------------------- */
@@ -290,4 +310,41 @@ body::before {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Dibujos que guían las actividades del Espacio familia (lib/familiaHijos.js):
+   SVG sin colores propios, para que se lean igual en tema claro y oscuro. */
+.dibujo-guia svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dibujo-guia .ink {
+  fill: none;
+  stroke: var(--color-slate-800);
+}
+.dibujo-guia .ink-fill,
+.dibujo-guia .lbl {
+  fill: var(--color-slate-800);
+}
+.dibujo-guia .lbl {
+  font-family: inherit;
+}
+.dibujo-guia .b {
+  font-weight: 700;
+}
+.dibujo-guia .soft {
+  fill: var(--color-slate-100);
+}
+.dibujo-guia .accent {
+  fill: color-mix(in srgb, var(--color-primary) 40%, var(--color-card));
+}
+.dibujo-guia .warm {
+  fill: color-mix(in srgb, var(--color-accent) 55%, var(--color-card));
+}
+.dibujo-guia .green {
+  fill: color-mix(in srgb, var(--color-success) 45%, var(--color-card));
+}
+.dibujo-guia .red {
+  fill: color-mix(in srgb, var(--color-danger) 40%, var(--color-card));
 }

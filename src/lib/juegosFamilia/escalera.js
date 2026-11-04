@@ -1,0 +1,521 @@
+/**
+ * La escalera de cada aprendizaje fundamental en los juegos del Espacio
+ * familia: 🌱 Le cuesta → 🌿 Va avanzando → ⭐ Ya lo hace → ✅ Superado en casa.
+ *
+ * Reglas acordadas con el dueño (18-10-2026):
+ *   • Sube de nivel con 5 de 6 resueltas SOLO: con ayuda cuenta como avance,
+ *     pero no para subir, porque la ayuda le resolvió parte del trabajo.
+ *   • En ⭐ tiene que lograrlo en dos días distintos para quedar «Superado en
+ *     casa»: un solo día puede ser suerte.
+ *   • A la semana le toca un repaso; si no le sale, vuelve a ⭐ sin castigo.
+ *   • Dice «en casa» porque la nota oficial la pone su maestro, no el juego.
+ *
+ * Todo es lógica pura (sin React ni base) para poder probarla con fechas fijas.
+ */
+import { JUEGOS, porqueDiv, porqueMul, porqueSaltos } from './generadores.js'
+
+export const ORDEN = ['N', 'P', 'L', 'OK']
+export const ESCALON = {
+  N: '🌱 Le cuesta',
+  P: '🌿 Va avanzando',
+  L: '⭐ Ya lo hace',
+  OK: '✅ Superado en casa',
+}
+export const icono = (nivel) => ESCALON[nivel]?.split(' ')[0] ?? ''
+
+/** Insignia de cada aprendizaje, por su clave sin área ni grado (n-f0, cl-f0…). */
+export const INSIGNIA = {
+  'n-f0': '✖️',
+  'n-f1': '🍰',
+  'g-f0': '🔷',
+  'g-f1': '📏',
+  'e-f0': '🧩',
+  'e-f1': '📊',
+  'co-f0': '👂',
+  'eo-f0': '🗣️',
+  'fl-f0': '📖',
+  'cl-f0': '🔎',
+  'pt-f0': '✍️',
+  'go-f0': '🔤',
+}
+export const claveDe = (id) => String(id).replace(/^[a-z]+-\d-/, '')
+export const insigniaDe = (id) => INSIGNIA[claveDe(id)] ?? '🏅'
+
+/** Matemática y Lenguaje: las dos áreas de la Estrategia en Primaria. */
+export const MATERIAS = {
+  mat: { icono: '🔢', nombre: 'Matemática', largo: 'Matemática' },
+  cyl: { icono: '📖', nombre: 'Lenguaje', largo: 'Comunicación y Lenguajes' },
+}
+
+/**
+ * Con juego en el celular o «en casa». Expresión oral, producción de textos y
+ * fluidez se trabajan hablando y escribiendo a mano (RM 0001/2026 Art. 52),
+ * así que nunca son juego: el papá hace la actividad y marca cómo le fue. Los
+ * que todavía no tienen juego también son paradas en casa: todos tienen su
+ * actividad, así que ninguno queda trabado.
+ */
+export const modoDe = (id) => (JUEGOS[id] ? 'juego' : 'casa')
+
+// ── Fechas: siempre la fecha local del celular, como «AAAA-MM-DD» ──────────
+const dos = (n) => String(n).padStart(2, '0')
+export const fechaLocal = (d = new Date()) =>
+  `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`
+export function sumarDias(fecha, n) {
+  const [a, m, d] = fecha.split('-').map(Number)
+  return fechaLocal(new Date(a, m - 1, d + n))
+}
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+/** «18 oct.» */
+export function fechaCorta(fecha) {
+  const [, m, d] = String(fecha).split('-').map(Number)
+  return m ? `${d} ${MESES[m - 1]}.` : ''
+}
+
+export const progresoVacio = () => ({ nivel: 'N', dias: [], historial: [], repasoEn: null })
+
+/** Lo mínimo para subir: 5 de 6 (redondeado hacia arriba en rondas más cortas). */
+export const umbral = (total) => Math.ceil((total * 5) / 6)
+
+/** ¿Le toca el repaso de la semana? */
+export const tocaRepaso = (pr, hoy) =>
+  pr.nivel === 'OK' && Boolean(pr.repasoEn) && hoy >= pr.repasoEn
+
+/**
+ * Un paso en la escalera. Devuelve el progreso nuevo (no toca el de entrada)
+ * y qué pasó: sube, dia1 (⭐ logrado el primer día), super, repaso, baja o falta.
+ */
+export function avanzar(pr, paso, hoy) {
+  const nuevo = { ...pr, dias: [...(pr.dias ?? [])] }
+  // Volver a jugar algo ya superado antes de la fecha del repaso es práctica:
+  // no puede bajarlo a ⭐ ni dar por hecho el repaso de la semana siguiente.
+  if (pr.nivel === 'OK' && !tocaRepaso(pr, hoy))
+    return {
+      pr: nuevo,
+      tipo: 'practica',
+      msg: '✅ Ya lo tenía superado: esto fue práctica y no cambia su nivel.',
+    }
+  if (pr.nivel === 'OK') {
+    if (paso)
+      return {
+        pr: { ...nuevo, repasoEn: null },
+        tipo: 'repaso',
+        msg: '🔁 Repaso superado: no se le olvidó.',
+      }
+    return {
+      pr: { ...nuevo, nivel: 'L', dias: [], repasoEn: null },
+      tipo: 'baja',
+      msg: 'En el repaso le costó un poco. Vuelve a ⭐ para reforzarlo unos días; no pasa nada.',
+    }
+  }
+  if (!paso) return { pr: nuevo, tipo: 'falta', msg: '' }
+  if (pr.nivel === 'N')
+    return { pr: { ...nuevo, nivel: 'P', dias: [] }, tipo: 'sube', msg: `¡Sube a ${ESCALON.P}!` }
+  if (pr.nivel === 'P')
+    return { pr: { ...nuevo, nivel: 'L', dias: [] }, tipo: 'sube', msg: `¡Sube a ${ESCALON.L}!` }
+  if (!nuevo.dias.includes(hoy)) nuevo.dias.push(hoy)
+  if (nuevo.dias.length >= 2) {
+    const repasoEn = sumarDias(hoy, 7)
+    return {
+      pr: { ...nuevo, nivel: 'OK', repasoEn },
+      tipo: 'super',
+      msg: `¡Superado en casa! Lo logró en dos días distintos. Repaso: ${fechaCorta(repasoEn)}`,
+    }
+  }
+  return {
+    pr: nuevo,
+    tipo: 'dia1',
+    msg: '⭐ Logrado hoy (1 de 2 días). Vuelvan otro día para confirmarlo: así sabemos que no fue suerte.',
+  }
+}
+
+const HISTORIAL_MAX = 30
+const conHistorial = (pr, h) => ({
+  ...pr,
+  historial: [...(pr.historial ?? []), h].slice(-HISTORIAL_MAX),
+})
+
+/** Cómo queda anotado en el historial: el repaso (R) sólo cuando de verdad tocaba. */
+const jugadoEn = (pr, hoy) => (pr.nivel !== 'OK' ? pr.nivel : tocaRepaso(pr, hoy) ? 'R' : 'OK')
+
+/** Cierra una ronda del juego: aplica la escalera y anota el día en el historial. */
+export function cerrarRonda(pr, res, hoy) {
+  const total = res.length
+  const solo = res.filter((r) => r === 'solo').length
+  const ayuda = res.filter((r) => r === 'ayuda').length
+  const no = res.filter((r) => r === 'no').length
+  const nivelJugado = jugadoEn(pr, hoy)
+  const r = avanzar(pr, solo >= umbral(total), hoy)
+  let { msg } = r
+  let bajar = false
+  if (r.tipo === 'falta') {
+    msg = `Para subir le faltan ${umbral(total) - solo} más resueltas solo (hoy ${solo} de ${total}; se necesitan ${umbral(total)}).`
+    // Si casi nada le salió solo, se le ofrece (no se le impone) bajar un escalón.
+    bajar = pr.nivel !== 'N' && solo <= Math.floor(total / 3)
+  }
+  return {
+    pr: conHistorial(r.pr, { fecha: hoy, nivel: nivelJugado, solo, ayuda, no, tipo: r.tipo }),
+    tipo: r.tipo,
+    msg,
+    bajar,
+    cuenta: { solo, ayuda, no, total },
+  }
+}
+
+/**
+ * Parada «en casa»: el papá hizo la actividad del nivel y dijo cómo les fue
+ * (los mismos botones que el resto del Espacio familia). «Lo hicimos» en su
+ * nivel es lo que en el juego son 5 de 6 resueltas solo.
+ */
+export function cerrarCasa(pr, resultado, hoy) {
+  const nivelJugado = jugadoEn(pr, hoy)
+  const r = avanzar(pr, resultado === 'si', hoy)
+  const msg =
+    r.tipo !== 'falta'
+      ? r.msg
+      : resultado === 'no'
+        ? 'Gracias por contarnos. Repitan la actividad otro día; a veces no se puede y está bien.'
+        : 'Le costó un poco: es normal. Repitan la actividad otro día y vuelvan a contarnos.'
+  return {
+    pr: conHistorial(r.pr, { fecha: hoy, nivel: nivelJugado, casa: true, resultado, tipo: r.tipo }),
+    tipo: r.tipo,
+    msg,
+  }
+}
+
+/** El padre corrige el nivel (por ejemplo, porque el maestro lo marcó distinto). */
+export const cambiarNivel = (pr, nivel) => ({
+  ...pr,
+  nivel,
+  dias: [],
+  repasoEn: nivel === 'OK' ? pr.repasoEn : null,
+})
+
+// ── Errores y consejos para el informe (escritos de antemano, sin IA) ───────
+export const ERRORES = {
+  suma: {
+    que: 'A veces suma en vez de multiplicar.',
+    ayuda:
+      'Armen un maple con huevos o tapas: 3 filas de 4 es 4 + 4 + 4. Que lo cuente con el dedo, fila por fila.',
+  },
+  vecina: {
+    que: 'Se pasa o le falta una vuelta de la tabla.',
+    ayuda:
+      'Digan la tabla en voz alta mientras suben gradas o caminan: 6, 12, 18, 24… un número por paso.',
+  },
+  tabla: {
+    que: 'Todavía no recuerda algunas multiplicaciones.',
+    ayuda:
+      'Escriban esa tabla en una hoja y péguenla en la cocina. Pregúntele una al día, sin apuro y sin castigo.',
+  },
+  resta: {
+    que: 'Resta en vez de dividir.',
+    ayuda:
+      'Repartan de verdad: 12 papas en 3 platos, una por plato en cada vuelta. Dividir es repartir en partes iguales.',
+  },
+  reparto: {
+    que: 'Al dividir se queda corto o se pasa.',
+    ayuda:
+      'Antes de responder, que lo compruebe multiplicando: si 20 ÷ 5 = 4, entonces 5 × 4 tiene que dar 20.',
+  },
+}
+export const CONSEJO = {
+  'mat-1-n-f0':
+    'Cuenten cosas de la casa (papas, cucharas) y armen atados de 10 con ligas. Que diga cuántos atados y cuántos sueltos.',
+  'mat-2-n-f0':
+    'Jueguen a la tienda con monedas de verdad. Antes de calcular, que diga si va a haber más (sumar) o menos (restar).',
+  'mat-2-e-f0':
+    'Hagan filas de frejoles o tapas siguiendo un patrón y que adivine cuál sigue. Después, que invente uno para usted.',
+  'cyl-2-cl-f0':
+    'Cuando lean juntos, paren cada tanto y pregunten: ¿quién?, ¿dónde?, ¿qué pasó? Que le muestre en el texto dónde lo dice.',
+  'mat-3-n-f1':
+    'Doblen una hoja en partes iguales y pinten algunas. Pregunte: ¿en cuántas partes la cortamos?, ¿cuántas pintamos?',
+  'mat-3-g-f0':
+    'Busquen cajas, latas y pelotas en la casa. Que cuente las caras, las aristas y los vértices con el dedo.',
+  'mat-3-g-f1':
+    'Antes de medir, que adivine cuánto mide algo. Después midan con la regla empezando en el cero y comparen.',
+  'mat-3-e-f0':
+    'Pregunte en voz alta: ¿de cuánto en cuánto va? Que lo diga antes de escribir el número que sigue.',
+  'mat-3-e-f1':
+    'Hagan una encuesta en la familia (fruta o comida preferida), dibujen las barras y pregúntele cuál ganó y por cuánto.',
+  'cyl-3-co-f0':
+    'Cuéntele una historia corta y pídale que se la cuente de vuelta en una frase. Después, que diga un detalle.',
+  'cyl-3-cl-f0':
+    'Al terminar de leer, pregúntele: si tuvieras que contarlo en una frase, ¿qué dirías? Eso es la idea principal.',
+  'cyl-3-go-f0':
+    'Escriban juntos una lista de compras o un recado, y que la revise: mayúscula al empezar, comas en la lista y punto al final.',
+}
+
+/** Qué tipo de error fue, para el informe. Sólo en la multiplicación y división de 3.°. */
+export function clasificar(e, x) {
+  if (e.op === 'mul') {
+    if (x === e.a + e.b) return 'suma'
+    if (Math.abs(x - e.p) === e.a || Math.abs(x - e.p) === e.b) return 'vecina'
+    return 'tabla'
+  }
+  if (e.op === 'div') return x === e.p - e.a ? 'resta' : 'reparto'
+  return null
+}
+
+/** Por qué no es esa respuesta, con el número que eligió. */
+export function porqueError(e, x) {
+  if (e.op === 'div')
+    return e.ayudaTipo === 'saltos' ? porqueSaltos(e.p, e.a, x) : porqueDiv(e.p, e.a, x)
+  if (e.op === 'mul')
+    return e.ayudaTipo === 'maple' ? porqueMul(e.f, e.c, x) : `${e.a} × ${e.b} no es ${x}.`
+  return e.pista ?? ''
+}
+
+/**
+ * Lo que el informe le dice al papá: qué le pasa (con su propio ejemplo), las
+ * tablas que más le cuestan y cómo ayudarle esta semana.
+ */
+export function informe(id, errores, cuenta) {
+  const tipos = [...new Set(errores.map((x) => x.tipo))]
+  const que = tipos.map((t) => {
+    const ej = errores.find((x) => x.tipo === t)
+    return `${ERRORES[t].que} Por ejemplo, en ${ej.pregunta.replace(' = ?', '')} respondió ${ej.x}.`
+  })
+  // «Las tablas difíciles» sólo con dos errores o más: con uno solo es ruido.
+  const tablas =
+    errores.length >= 2
+      ? [...new Set(errores.map((x) => (x.op === 'mul' ? Math.max(x.a, x.b) : x.a)))].sort(
+          (a, b) => a - b,
+        )
+      : []
+  const consejos = tipos.length
+    ? tipos.slice(0, 2).map((t) => ERRORES[t].ayuda)
+    : cuenta.no + cuenta.ayuda && CONSEJO[id]
+      ? [CONSEJO[id]]
+      : []
+  return { que, tablas, consejos }
+}
+
+/** «del 6, del 7 y del 9» */
+export function listaTablas(ns) {
+  const t = ns.map((n) => `del ${n}`)
+  return t.length > 1 ? `${t.slice(0, -1).join(', ')} y ${t[t.length - 1]}` : (t[0] ?? '')
+}
+
+// ── Camino y resumen ─────────────────────────────────────────────────────────
+/** El que sigue en el orden del Anexo 1: el primero no superado. */
+export const siguienteDe = (lista, prog) =>
+  lista.find((a) => (prog[a.id]?.nivel ?? 'N') !== 'OK') ?? null
+export const superados = (lista, prog) => lista.filter((a) => prog[a.id]?.nivel === 'OK').length
+
+/** Lo de los últimos 7 días, para el resumen del papá. */
+export function resumenSemana(lista, prog, hoy) {
+  const desde = sumarDias(hoy, -6)
+  const filas = []
+  for (const a of lista)
+    for (const h of prog[a.id]?.historial ?? [])
+      if (h.fecha >= desde && h.fecha <= hoy) filas.push({ a, h })
+  return {
+    desde,
+    dias: new Set(filas.map((f) => f.h.fecha)).size,
+    subio: filas.filter((f) => f.h.tipo === 'sube').length,
+    superados: [...new Set(filas.filter((f) => f.h.tipo === 'super').map((f) => f.a))],
+    solo: filas.reduce((s, f) => s + (f.h.solo || 0), 0),
+    ayuda: filas.reduce((s, f) => s + (f.h.ayuda || 0), 0),
+  }
+}
+
+// ── Que el avance se note (dueño, 19-10-2026) ──────────────────────────────
+// Subir pide 5 de 6 resueltas solo, así que un niño que pasa de 2 a 4 no ve
+// ningún cambio en la escalera. Esto compara rondas para que el esfuerzo se vea
+// aunque todavía no suba. Sale de `historial`: no hace falta guardar nada más.
+
+/** Las rondas de juego (no las paradas en casa) de un aprendizaje, en orden. */
+export const rondasDeJuego = (pr) =>
+  (pr?.historial ?? []).filter((h) => !h.casa && typeof h.solo === 'number')
+
+/**
+ * La ronda recién cerrada frente a la anterior del MISMO nivel: comparar un 🌿
+ * con un 🌱 no dice nada, porque los ejercicios son otros. Nunca dice «bajó».
+ */
+export function comparacionRonda(prDespues, cuenta) {
+  const rondas = rondasDeJuego(prDespues)
+  const hoy = rondas.at(-1)
+  if (!hoy) return null
+  const antes = rondas
+    .slice(0, -1)
+    .reverse()
+    .find((h) => h.nivel === hoy.nivel)
+  if (!antes) return null
+  const dif = cuenta.solo - antes.solo
+  const msg =
+    dif > 0
+      ? `💪 ¡${dif} más que la vez pasada!`
+      : dif === 0
+        ? 'Igual que la vez pasada. ¡A seguir!'
+        : `Sigue practicando: la vez pasada resolvió ${antes.solo} solo.`
+  return { antes: antes.solo, hoy: cuenta.solo, total: cuenta.total, dif, msg }
+}
+
+const LETRA_DIA = ['D', 'L', 'M', 'M', 'J', 'V', 'S']
+/** Los últimos 7 días con su letra y si practicó (juego o actividad en casa). */
+export function diasDeLaSemana(lista, prog, hoy) {
+  const jugados = new Set()
+  for (const a of lista) for (const h of prog[a.id]?.historial ?? []) jugados.add(h.fecha)
+  return Array.from({ length: 7 }, (_, k) => {
+    const fecha = sumarDias(hoy, k - 6)
+    const [y, m, d] = fecha.split('-').map(Number)
+    return {
+      fecha,
+      letra: LETRA_DIA[new Date(y, m - 1, d).getDay()],
+      jugo: jugados.has(fecha),
+      hoy: fecha === hoy,
+    }
+  })
+}
+
+/** El último aprendizaje que jugó y sus últimas rondas, para el gráfico del papá. */
+export function ultimasRondas(lista, prog, n = 6) {
+  let ultimo = null
+  for (const a of lista) {
+    const r = rondasDeJuego(prog[a.id])
+    const f = r.at(-1)?.fecha
+    if (f && (!ultimo || f >= ultimo.fecha)) ultimo = { a, fecha: f, rondas: r }
+  }
+  if (!ultimo || ultimo.rondas.length < 2) return null
+  return { a: ultimo.a, rondas: ultimo.rondas.slice(-n) }
+}
+
+// ── Monedas y álbum (dueño, 19-10-2026) ────────────────────────────────────
+// Premian el esfuerzo, no la velocidad: nunca se pierden, no hay ranking entre
+// niños y no cambian la escalera (que sigue pidiendo 5 de 6 solo). Pasados los
+// 10 minutos del día ya no se ganan, para que no convenga quedarse en el celular.
+
+/** Las estrellas de una ronda (1 a 3), las mismas que ve el niño al terminar. */
+export const estrellasDe = ({ solo, ayuda, total }) =>
+  solo / total >= 0.84 ? 3 : (solo + ayuda) / total >= 0.5 ? 2 : 1
+
+export const MONEDAS = {
+  mejoro: 1,
+  miniReto: 1,
+  sube: 5,
+  super: 10,
+  casa: { si: 3, costo: 2, no: 1 },
+}
+/** Minutos de juego al día con monedas. */
+export const MINUTOS_CON_MONEDAS = 10
+
+const conMonedas = (cierre, detalle, sinMonedas) => {
+  const lista = sinMonedas ? [] : detalle.filter(([, n]) => n > 0)
+  const ganadas = lista.reduce((s, [, n]) => s + n, 0)
+  return {
+    ...cierre,
+    pr: { ...cierre.pr, monedas: (cierre.pr.monedas ?? 0) + ganadas },
+    monedas: { ganadas, detalle: lista, sinMonedas: Boolean(sinMonedas) },
+  }
+}
+
+/** Las monedas de una ronda de juego, con el detalle de qué dio cada una. */
+export function monedasRonda(cierre, { miniReto = false, sinMonedas = false } = {}) {
+  const c = comparacionRonda(cierre.pr, cierre.cuenta)
+  return conMonedas(
+    cierre,
+    [
+      [`Ronda: ${cierre.cuenta.solo} de ${cierre.cuenta.total} solo`, estrellasDe(cierre.cuenta)],
+      ['Mini reto sorpresa', miniReto ? MONEDAS.miniReto : 0],
+      ['Mejoró desde la vez pasada', c?.dif > 0 ? MONEDAS.mejoro : 0],
+      ['¡Subió de escalón!', cierre.tipo === 'sube' ? MONEDAS.sube : 0],
+      ['¡Superado en casa!', cierre.tipo === 'super' ? MONEDAS.super : 0],
+    ],
+    sinMonedas,
+  )
+}
+
+/** Las monedas de una actividad en casa: intentarlo también cuenta. */
+export function monedasCasa(cierre, resultado) {
+  return conMonedas(cierre, [
+    ['Actividad en casa', MONEDAS.casa[resultado] ?? 0],
+    ['¡Subió de escalón!', cierre.tipo === 'sube' ? MONEDAS.sube : 0],
+    ['¡Superado en casa!', cierre.tipo === 'super' ? MONEDAS.super : 0],
+  ])
+}
+
+export const sumarMonedas = (pr, n) => ({ ...pr, monedas: (pr.monedas ?? 0) + n })
+export const totalMonedas = (prog) =>
+  Object.values(prog ?? {}).reduce((s, pr) => s + (pr?.monedas ?? 0), 0)
+
+/** El mini reto sorpresa sale más o menos 1 de cada 3 rondas. */
+export const tocaMiniReto = (azar = Math.random()) => azar < 1 / 3
+
+/**
+ * Álbum de figuritas: una cada 20 monedas. Animales de Bolivia, cada uno con un
+ * dato corto para leer juntos (también es lectura).
+ */
+export const POR_FIGURITA = 20
+export const ALBUM = [
+  {
+    e: '🦙',
+    n: 'Llama',
+    d: 'Vive en el altiplano. Su lana abriga mucho y puede cargar bultos en caminos largos.',
+  },
+  {
+    e: '🦅',
+    n: 'Cóndor',
+    d: 'Es una de las aves que vuelan más grandes del mundo: con las alas abiertas mide casi 3 metros.',
+  },
+  {
+    e: '🐻',
+    n: 'Jucumari',
+    d: 'Es el único oso de Sudamérica. Tiene manchas claras alrededor de los ojos, como anteojos.',
+  },
+  {
+    e: '🐆',
+    n: 'Jaguar',
+    d: 'Es el felino más grande de América. Vive en los bosques del oriente y nada muy bien.',
+  },
+  {
+    e: '🦩',
+    n: 'Flamenco',
+    d: 'Vive en lagunas del altiplano, como la Laguna Colorada. Es rosado por lo que come.',
+  },
+  {
+    e: '🐬',
+    n: 'Bufeo',
+    d: 'Es el delfín de los ríos del Beni. Es de color rosado y vive en agua dulce.',
+  },
+  {
+    e: '🦜',
+    n: 'Paraba barba azul',
+    d: 'Vive sólo en Bolivia, en los llanos del Beni. Quedan muy pocas y se las cuida.',
+  },
+  {
+    e: '🐸',
+    n: 'Rana gigante del Titicaca',
+    d: 'Vive sólo en el lago Titicaca y respira por su piel, que tiene muchas arrugas.',
+  },
+  {
+    e: '🐟',
+    n: 'Karachi',
+    d: 'Es un pez pequeño del lago Titicaca, el lago navegable más alto del mundo.',
+  },
+  {
+    e: '🐍',
+    n: 'Sicurí',
+    d: 'Así se llama en Bolivia a la anaconda, una serpiente enorme de ríos y pantanos del oriente.',
+  },
+  {
+    e: '🐢',
+    n: 'Peta de río',
+    d: 'Es una tortuga de los ríos del Beni. Pone sus huevos en las playas de arena.',
+  },
+  {
+    e: '🐇',
+    n: 'Vizcacha',
+    d: 'Vive entre las rocas del altiplano. Parece un conejo, pero tiene la cola larga.',
+  },
+]
+/** `album` cambia la colección (en Secundaria, Lugares de Bolivia). */
+export function albumDe(total, album = ALBUM) {
+  const ganadas = Math.min(album.length, Math.floor(total / POR_FIGURITA))
+  const completo = ganadas >= album.length
+  return {
+    ganadas,
+    completo,
+    faltan: completo ? 0 : POR_FIGURITA - (total % POR_FIGURITA),
+    avance: completo ? 1 : (total % POR_FIGURITA) / POR_FIGURITA,
+  }
+}

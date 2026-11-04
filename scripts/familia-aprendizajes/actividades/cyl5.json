@@ -1,0 +1,926 @@
+[
+ {
+  "id": "cyl-5-co-f0",
+  "grado": 5,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Comprensión oral",
+  "aprendizaje": "Comprensión, diferenciando hechos de opiniones.",
+  "indicador": "Distingue con claridad qué es un hecho real y qué es solo una opinión personal al escuchar o leer textos sobre temas de su comunidad o entorno.",
+  "N": {
+   "titulo": "¿Pasó o lo piensa alguien?",
+   "minutos": 10,
+   "materiales": [
+    "El texto de abajo, para que usted lo lea en voz alta como en la radio"
+   ],
+   "texto": "Buenos días, vecinos. Ayer, en la plaza principal del pueblo, se realizó la feria de semillas. Llegaron productores de doce comunidades. Se intercambiaron más de treinta variedades de papa y de maíz. La feria duró desde las ocho de la mañana hasta las cuatro de la tarde. Doña Felipa, una de las productoras, dijo: «Es la feria más bonita de todo el año». Para muchos vecinos, estas ferias deberían hacerse cada mes. La próxima feria será en marzo.",
+   "preparar": "Lea usted el texto una vez en silencio. A su hija o hijo no se lo muestre: hoy se escucha.",
+   "decir": "Te voy a leer una noticia como en la radio. Vamos a separar lo que pasó de verdad de lo que alguien piensa.",
+   "explicar": [
+    "Explíquele con un ejemplo de la casa: «Hoy hay sopa» es un hecho: se puede comprobar mirando la olla. «La sopa es la comida más rica» es una opinión: es lo que alguien piensa, y otra persona puede pensar distinto.",
+    "Lea la noticia completa, despacio y con voz clara.",
+    "Léala otra vez, oración por oración. Después de cada una, que diga «hecho» u «opinión». Si dice hecho, pregúntele: «¿Cómo se podría comprobar?»."
+   ],
+   "practicar": [
+    "Dígale frases de la casa y que las clasifique: «La mesa tiene cuatro patas», «El azul es el color más lindo», «Las matemáticas son aburridas», «Mi abuela vive en el campo».",
+    "Que invente un hecho y una opinión sobre su escuela.",
+    "Juntos, busquen palabras que suelen avisar una opinión: «creo», «me parece», «el mejor», «bonito», «deberían»."
+   ],
+   "ayuda": [
+    "Si duda, pregúntele: «¿Todos estaríamos de acuerdo, o alguien podría pensar distinto?».",
+    "Si se distrae, lea por partes más cortas.",
+    "Celebre cada acierto antes de corregir."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuál de estas frases es un hecho?",
+      "o": [
+       "Es la feria más bonita del año",
+       "Llegaron productores de doce comunidades",
+       "Las ferias deberían hacerse cada mes"
+      ],
+      "ok": 1,
+      "pista": "Piensen: ¿cuál se puede comprobar contando o preguntando?"
+     },
+     {
+      "q": "«Es la feria más bonita de todo el año». ¿Por qué es una opinión?",
+      "o": [
+       "Porque lo dijo una señora",
+       "Porque habla de una feria",
+       "Porque es lo que ella piensa; otra persona puede pensar distinto"
+      ],
+      "ok": 2,
+      "pista": "Pregúntense: ¿todos los vecinos dirían lo mismo?"
+     }
+    ]
+   },
+   "sinMateriales": "No hace falta papel. Sirve cualquier noticia corta que usted escuche en la radio o que le cuente un vecino.",
+   "seFrustro": "Usen solo frases de la casa, una por una, y que responda con el pulgar arriba (hecho) o la mano abierta (opinión). La noticia puede quedar para mañana.",
+   "fuente": "Anexo 3 (5.°): «Análisis de audios/noticias para clasificar afirmaciones entre hechos u opiniones», llevado a casa con una noticia leída en voz alta. El ejemplo de la sopa es adaptación del equipo.",
+   "logro": "Al escuchar, separa lo que se puede comprobar (hechos) de lo que alguien piensa (opiniones) y dice cómo se comprobaría un hecho."
+  },
+  "P": {
+   "titulo": "Dos columnas: el ojo y la nube",
+   "minutos": 12,
+   "materiales": [
+    "El texto de abajo, para que usted lo lea en voz alta",
+    "Una hoja y un lápiz"
+   ],
+   "texto": "En una escuela del barrio, los estudiantes de quinto juntaron trescientas botellas de plástico en un mes. Con ellas hicieron macetas para el patio. La directora informó que el próximo mes participarán otros cursos. Yo creo que es la mejor idea que tuvo la escuela. Me parece que todas las escuelas deberían copiarla. Las macetas quedaron preciosas.",
+   "preparar": "Lea usted el texto en silencio. En la hoja, dibujen dos columnas: «Hecho» con un ojo (se puede ver o comprobar) y «Opinión» con una nube (es lo que alguien piensa).",
+   "decir": "Te voy a leer un comentario de la radio. Tú vas a ser el que separa los hechos de las opiniones.",
+   "explicar": [
+    "Lea el texto una vez completo, sin parar.",
+    "Léalo otra vez, oración por oración. Que escriba en la columna que corresponde una o dos palabras que le recuerden cada oración (por ejemplo, «300 botellas» en la del ojo).",
+    "Que le diga qué palabras le avisaron que era opinión: «creo», «me parece», «la mejor», «deberían», «preciosas»."
+   ],
+   "practicar": [
+    "Que convierta una opinión en un hecho: de «Las macetas quedaron preciosas» a «Hicieron macetas con botellas».",
+    "Que diga si está de acuerdo con una opinión del texto y por qué.",
+    "Escuchen juntos un rato de noticias en la radio; que le diga un hecho y una opinión que escuchó."
+   ],
+   "ayuda": [
+    "Si pone un hecho en la columna de opiniones, pregúntele: «¿Cómo lo comprobarías?».",
+    "No le diga la respuesta: lea otra vez solo esa oración.",
+    "Valore que explique por qué eligió cada columna."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuál es una opinión?",
+      "o": [
+       "Juntaron trescientas botellas en un mes",
+       "Las macetas quedaron preciosas",
+       "Hicieron macetas para el patio"
+      ],
+      "ok": 1,
+      "pista": "Busquen la frase que dice lo que alguien siente o piensa."
+     },
+     {
+      "q": "¿Qué palabras suelen avisar que viene una opinión?",
+      "o": [
+       "«me parece»",
+       "«en un mes»",
+       "«trescientas»"
+      ],
+      "ok": 0,
+      "pista": "Piensen cuál de estas palabras se usa para decir lo que uno piensa."
+     }
+    ]
+   },
+   "sinMateriales": "Sin hoja, que levante una mano para hecho y las dos para opinión. Sirve cualquier comentario de la radio.",
+   "seFrustro": "Lean solo las tres primeras oraciones (todas son hechos) y después las tres últimas (todas opiniones). Mañana las mezclan.",
+   "fuente": "Anexo 3 (5.°): «Análisis de audios/noticias para clasificar afirmaciones entre hechos u opiniones» y «Fundamentación oral del acuerdo o desacuerdo». La tabla de dos columnas y las palabras pista son adaptación del equipo a partir del indicador del Anexo 2.",
+   "logro": "Clasifica las oraciones de un texto escuchado en hechos y opiniones, y nombra las palabras que le dieron la pista."
+  },
+  "L": {
+   "titulo": "¿Iría a la feria?",
+   "minutos": 15,
+   "materiales": [
+    "El texto de abajo, para que usted lo lea en voz alta como locutor de radio"
+   ],
+   "texto": "¡Atención, vecinos! Este sábado llega la Gran Feria del Api a la plaza del barrio, de siete a diez de la mañana. Habrá api morado y blanco, buñuelos y pasteles. El vaso de api cuesta tres bolivianos. ¡Es el api más rico de toda la ciudad! Nadie se puede perder esta feria. Su desayuno nunca será igual. ¡Los esperamos!",
+   "preparar": "Lea usted la cuña en silencio. Ensaye una voz de locutor de radio.",
+   "decir": "Te voy a leer una propaganda de la radio una sola vez. Después vas a decidir si irías, con razones.",
+   "explicar": [
+    "Lea la cuña una sola vez, con voz de locutor.",
+    "Pídale que le diga de memoria tres hechos (día, lugar, precio) y dos opiniones.",
+    "Pregúntele: «¿Por qué crees que la cuña mezcla opiniones con los datos?» (para convencer). Que diga si iría a la feria y dé dos razones que se apoyen en hechos."
+   ],
+   "practicar": [
+    "Que escuche una cuña o una noticia en la radio y le diga un hecho y una opinión.",
+    "Usted da una opinión, por ejemplo «Los sábados deberíamos levantarnos más tarde». Que diga si está de acuerdo o no, con una razón.",
+    "Que invente una cuña breve para vender algo de la casa y usted encuentra las opiniones."
+   ],
+   "ayuda": [
+    "Hable despacio y con pausas, como en la radio.",
+    "Si su razón es solo «porque sí», pregúntele: «¿Qué dato de la cuña te ayuda a decidir?».",
+    "Respete su decisión: lo que importa es que la razone."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuál es un hecho de la cuña?",
+      "o": [
+       "El vaso de api cuesta tres bolivianos",
+       "Es el api más rico de toda la ciudad",
+       "Nadie se puede perder esta feria"
+      ],
+      "ok": 0,
+      "pista": "Busquen la frase que se puede comprobar yendo a la feria."
+     },
+     {
+      "q": "¿Para qué mezcla la cuña opiniones con los datos?",
+      "o": [
+       "Para dar la hora exacta",
+       "Para convencer a la gente de que vaya",
+       "Para explicar cómo se hace el api"
+      ],
+      "ok": 1,
+      "pista": "Piensen: ¿qué quiere lograr una propaganda?"
+     }
+    ]
+   },
+   "sinMateriales": "Sirve cualquier propaganda que pasen por la radio o que se escuche en la calle.",
+   "seFrustro": "Lea la cuña dos veces y que busque solo los hechos. Las opiniones pueden quedar para mañana.",
+   "fuente": "Anexo 3 (5.°): «Análisis de audios/noticias…» y «Fundamentación oral del acuerdo o desacuerdo con lo escuchado». La cuña es adaptación del equipo. Relacionado con el Cuaderno de Actividades 2025, «La cuña radial», págs. 82-83, y «La cuña radial: expresión oral», pág. 89.",
+   "logro": "Escucha una sola vez, separa hechos de opiniones y dice si está de acuerdo, dando una razón que se apoya en un hecho."
+  }
+ },
+ {
+  "id": "cyl-5-eo-f0",
+  "grado": 5,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Expresión oral",
+  "aprendizaje": "Exposiciones y diálogos argumentados organizados.",
+  "indicador": "Explica sus ideas y participa en conversaciones o pequeñas exposiciones de forma ordenada, dando razones sencillas para defender su punto de vista.",
+  "N": {
+   "titulo": "Yo pienso que… porque…",
+   "minutos": 10,
+   "materiales": [
+    "El texto de abajo",
+    "Un papel y un lápiz",
+    "Una cuchara o un objeto que sirva de «micrófono»"
+   ],
+   "texto": "Preguntas para conversar: 1. ¿Es mejor estudiar en la mañana o en la tarde? 2. ¿Qué animal cuida mejor la casa, un perro o un gato? 3. ¿Deberían los niños ayudar a cocinar? 4. ¿Qué es mejor en el recreo: jugar fútbol o saltar la cuerda? Para responder: «Yo pienso que… porque…».",
+   "preparar": "Escriba en el papel, con letras grandes, «Yo pienso que… porque…» y déjelo a la vista.",
+   "decir": "Vamos a conversar con un micrófono. Solo habla quien lo tiene, y siempre hay que dar una razón.",
+   "explicar": [
+    "Tome el micrófono y hágale la primera pregunta. Páselo. Que responda con la frase completa. Si dice «porque sí», pregúntele: «¿Qué pasa cuando…?» para ayudarle a encontrar la razón.",
+    "Usted responde la misma pregunta con otra opinión y otra razón. Que le escuche hasta el final sin interrumpir.",
+    "Después, que diga: «Estoy de acuerdo porque…» o «No estoy de acuerdo porque…»."
+   ],
+   "practicar": [
+    "Sigan con las otras preguntas, turnándose quién habla primero.",
+    "Que dé dos razones en vez de una: «porque… y además…».",
+    "Que invente una pregunta para usted."
+   ],
+   "ayuda": [
+    "Si se queda callado, dele dos opciones para elegir y que explique por qué eligió.",
+    "No discuta su opinión: lo que importa es la razón.",
+    "Celebre cuando espere su turno."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Usó «Yo pienso que… porque…» en sus respuestas",
+     "Dio una razón que tiene que ver con la pregunta (no «porque sí»)",
+     "Esperó su turno con el micrófono y escuchó hasta el final",
+     "Dijo si estaba de acuerdo con usted y por qué"
+    ]
+   },
+   "sinMateriales": "No hace falta papel: diga la frase en voz alta antes de cada pregunta. Cualquier objeto sirve de micrófono.",
+   "seFrustro": "Hagan solo una pregunta, con dos opciones para elegir. Que diga cuál prefiere y una sola razón.",
+   "fuente": "Indicador del Anexo 2 (5.°): «… dando razones sencillas para defender su punto de vista» y Anexo 3: «Interacciones respetando las normas de turno de palabra». El micrófono y la frase de ayuda son adaptación del equipo. Relacionado con el Cuaderno de Actividades 2025, «El debate: expresión oral», pág. 30.",
+   "logro": "Da su opinión con al menos una razón que tiene sentido y respeta el turno para hablar."
+  },
+  "P": {
+   "titulo": "Mi exposición en tres partes",
+   "minutos": 15,
+   "materiales": [
+    "El plan de abajo",
+    "Una hoja y un lápiz"
+   ],
+   "texto": "Mi exposición. INICIO: «Hoy les voy a hablar de…». DESARROLLO: «Primero…», «Además…», «También…». CIERRE: «Para terminar…» (lo más importante o mi opinión).",
+   "preparar": "Copien el plan en la hoja, dejando espacio en cada parte.",
+   "decir": "Hoy vas a ser expositora o expositor. Vas a explicar algo que conoces bien, en tres partes.",
+   "explicar": [
+    "Que elija un tema que conozca bien: un animal, una comida típica, un juego o un lugar de su comunidad.",
+    "Que escriba en el plan solo palabras clave en cada parte, no oraciones completas.",
+    "Que presente su exposición de pie, mirándole, en 1 o 2 minutos. Usted escucha sin interrumpir y al final le hace una pregunta."
+   ],
+   "practicar": [
+    "Que la repita mejorando una cosa: la voz más fuerte o mirar más al público.",
+    "Que agregue en el cierre su opinión con una razón.",
+    "Que responda su pregunta dando una razón."
+   ],
+   "ayuda": [
+    "Si se pierde, que mire las palabras clave del plan.",
+    "Si habla muy rápido, acuerden una señal (la mano arriba) para que respire.",
+    "Diga primero dos cosas que hizo bien y después una para mejorar."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Empezó diciendo de qué iba a hablar",
+     "Dijo al menos dos ideas en el desarrollo, en orden",
+     "Terminó con un cierre (lo más importante o su opinión) y no se cortó de golpe",
+     "Respondió su pregunta con una razón"
+    ]
+   },
+   "sinMateriales": "Sin hoja, que use los dedos: un dedo para el inicio, dos o tres para el desarrollo y el último para el cierre.",
+   "seFrustro": "Que exponga solo el inicio y una idea. El cierre se agrega mañana.",
+   "fuente": "Anexo 3 (5.°): «Presentación oral estructurada (introducción, desarrollo, cierre)». El plan con palabras clave es adaptación del equipo.",
+   "logro": "Hace una exposición corta con inicio, desarrollo y cierre, usando solo palabras clave como apoyo."
+  },
+  "L": {
+   "titulo": "Debate en la mesa",
+   "minutos": 15,
+   "materiales": [
+    "El texto de abajo",
+    "Un papel, un lápiz y un reloj"
+   ],
+   "texto": "Tema: ¿Deberían los niños tener tareas de la casa todos los días? Turnos: 1) Primer lado: 1 minuto. 2) Segundo lado: 1 minuto. 3) Cada uno responde a lo que dijo el otro: 30 segundos. 4) Cierre de cada lado: una oración. Frases útiles: «Mi posición es…», «Mi primera razón es…», «Además…», «No estoy de acuerdo con… porque…», «En conclusión…».",
+   "preparar": "Lean juntos el tema y los turnos. Si hay otra persona en casa, que sea moderadora y mida el tiempo.",
+   "decir": "Hoy vamos a debatir como en la escuela. Gana quien da mejores razones, no quien habla más fuerte.",
+   "explicar": [
+    "Que elija de qué lado está y anote dos razones en el papel. Usted toma el otro lado.",
+    "Hagan el debate siguiendo los turnos y el tiempo.",
+    "En la respuesta, que conteste a una razón que usted dijo, no que repita las suyas."
+   ],
+   "practicar": [
+    "Cambien de lado: que defienda la posición contraria con otras razones.",
+    "Otro tema: «¿Es mejor vivir en el campo o en la ciudad?».",
+    "Al final, que diga qué razón de usted le pareció más fuerte y por qué."
+   ],
+   "ayuda": [
+    "Dé usted razones sencillas, para que pueda responderlas.",
+    "Si se enoja, recuérdele que se discute la idea, no a la persona.",
+    "Valore que use ejemplos de la vida real."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Dijo su posición al comenzar",
+     "Dio dos razones con «primero» y «además»",
+     "Respondió a una razón de usted sin interrumpir",
+     "Cerró con «En conclusión…» y respetó el tiempo"
+    ]
+   },
+   "sinMateriales": "Sin reloj, cuenten despacio hasta 60. El papel no es obligatorio: las razones se pueden decir con los dedos.",
+   "seFrustro": "Hagan solo los dos primeros turnos, sin respuesta. La respuesta al otro puede quedar para otro día.",
+   "fuente": "Indicador del Anexo 2 (5.°) y Anexo 3: «Presentación oral estructurada» e «Interacciones respetando las normas de turno de palabra». Relacionado con el Cuaderno de Actividades 2025, «El debate: expresión oral», pág. 30. El debate en familia es adaptación del equipo.",
+   "logro": "Defiende una posición con dos razones, responde a lo que dijo el otro y respeta los turnos y el tiempo."
+  }
+ },
+ {
+  "id": "cyl-5-fl-f0",
+  "grado": 5,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Fluidez lectora",
+  "aprendizaje": "Lectura fluida de distintos tipos de texto según su propósito.",
+  "indicador": "Lee en voz alta con buena fluidez y entonación diferentes tipos de textos (como cuentos, noticias o instructivos), adaptándose a lo que el texto busca comunicar.",
+  "N": {
+   "titulo": "Leemos en eco",
+   "minutos": 10,
+   "materiales": [
+    "El texto de abajo, para leerlo juntos"
+   ],
+   "texto": "El cóndor y el zorro. Una mañana fría, el zorro subió a la montaña y vio al cóndor descansando sobre una roca. —¡Qué alas tan grandes tienes! —dijo el zorro—. ¿Me llevarías a volar? El cóndor lo miró con calma. —Te llevo, pero tienes que agarrarte fuerte y no hablar. El zorro aceptó. Volaron sobre los cerros y los ríos. De pronto, el zorro gritó: —¡Qué fácil es volar! Al abrir la boca, se soltó y cayó sobre un montón de paja. Desde ese día, el zorro prefiere caminar.",
+   "preparar": "Lea usted el cuento una vez en silencio. Siéntense juntos, con el texto entre los dos.",
+   "decir": "Vamos a leer como el eco: yo leo una oración y tú la repites igualito.",
+   "explicar": [
+    "Lea usted la primera oración con buena voz, sin apurarse, deslizando el dedo bajo las palabras.",
+    "Que la lea en seguida igual que usted: mismas pausas y misma voz. Así, oración por oración, hasta el final.",
+    "En los diálogos (las rayas —), cambie la voz para el zorro y para el cóndor, y que la imite."
+   ],
+   "practicar": [
+    "Lean el cuento completo en coro, los dos al mismo tiempo.",
+    "Que lo lea solo, mientras usted sigue con el dedo.",
+    "Que marque con lápiz las palabras en que se trabó y las practiquen sueltas."
+   ],
+   "ayuda": [
+    "Si se traba en una palabra, léala usted y que la repita; no la deletree.",
+    "Si se cansa, lean solo hasta la mitad.",
+    "Celebre las oraciones que leyó bien antes de corregir."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué hay que hacer al llegar a un punto?",
+      "o": [
+       "Seguir leyendo sin parar",
+       "Hacer una pausa corta",
+       "Leer más fuerte"
+      ],
+      "ok": 1,
+      "pista": "Lea usted una oración sin pausa y otra con pausa, y que diga cuál se entiende mejor."
+     },
+     {
+      "q": "¿Por qué se cayó el zorro?",
+      "o": [
+       "Porque abrió la boca para hablar",
+       "Porque el cóndor lo soltó",
+       "Porque hacía mucho viento"
+      ],
+      "ok": 0,
+      "pista": "Vuelvan a leer lo que le pidió el cóndor antes de volar."
+     }
+    ]
+   },
+   "sinMateriales": "Sirve cualquier cuento corto de un libro o del periódico. También un texto del cuaderno de la escuela.",
+   "seFrustro": "Lean solo las tres primeras oraciones en eco. Terminen leyéndolas en coro, que siempre sale bien.",
+   "fuente": "Lectura en eco (didáctica de la lectura conocida). Secuencia metodológica del Ministerio de lectura fluida (la publicada es de 2.°), grupo No logrado: «Leer con la maestra, paso a paso». Indicador del Anexo 2 (5.°): fluidez y entonación en cuentos.",
+   "logro": "Lee el cuento solo, sin silabear, haciendo pausa en los puntos y cambiando la voz en los diálogos."
+  },
+  "P": {
+   "titulo": "Leo, me escucho y mejoro",
+   "minutos": 15,
+   "materiales": [
+    "El texto de abajo",
+    "Un reloj (de pared, de pulsera o de cocina)",
+    "Papel y lápiz"
+   ],
+   "texto": "Escolares plantan quinientos árboles junto al río. Más de doscientos estudiantes de cinco unidades educativas plantaron quinientos árboles en las orillas del río. La actividad empezó a las ocho de la mañana y terminó al mediodía. Los estudiantes trabajaron en grupos de cinco. Cada grupo se comprometió a regar sus plantas dos veces por semana. «Queremos que el río vuelva a tener sombra», dijo una de las estudiantes. La campaña continuará el próximo mes.",
+   "preparar": "Lea usted la noticia en silencio. En el papel, escriban tres preguntas con espacio para una carita: ¿Leí ni muy rápido ni muy lento? ¿Se me escuchó bien? ¿Hice las pausas?",
+   "decir": "Una noticia se lee con voz clara y segura, como en la radio. Vas a leer, calificarte y mejorar.",
+   "explicar": [
+    "Que lea la noticia en voz alta una vez. Usted mide cuánto tarda y lo anota.",
+    "Que se califique con las tres preguntas, dibujando una carita en cada una: feliz, regular o triste.",
+    "Que la lea dos veces más, mejorando lo que marcó con carita regular o triste. Usted mide el tiempo cada vez."
+   ],
+   "practicar": [
+    "Comparen el tiempo y las caritas de la primera y la tercera lectura.",
+    "Usted lee una oración muy rápido y otra muy lento; que le diga cuál se entendió mejor y por qué.",
+    "Que le explique en qué se diferencia leer una noticia de leer un cuento."
+   ],
+   "ayuda": [
+    "Leer bien no es leer rápido: es leer claro y a buen ritmo.",
+    "Si se califica muy duro o muy suave, pregúntele: «¿Qué escuchaste tú?».",
+    "Diga primero algo que mejoró de una lectura a otra."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cómo se lee una noticia?",
+      "o": [
+       "Con voz de miedo, como un cuento de terror",
+       "Muy bajito, para no molestar",
+       "Con voz clara y segura, como en la radio"
+      ],
+      "ok": 2,
+      "pista": "Piensen cómo hablan las personas que dan las noticias en la radio."
+     },
+     {
+      "q": "¿A qué se comprometió cada grupo?",
+      "o": [
+       "A regar sus plantas dos veces por semana",
+       "A plantar cien árboles más",
+       "A limpiar el río"
+      ],
+      "ok": 0,
+      "pista": "Vuelvan a leer la parte de los grupos de cinco."
+     }
+    ]
+   },
+   "sinMateriales": "Sin reloj, cuenten despacio mientras lee. Sirve cualquier noticia corta del periódico.",
+   "seFrustro": "Que lea solo la mitad de la noticia y se califique con una sola pregunta. Terminen con una lectura en coro.",
+   "fuente": "Anexo 3 (5.°): «Autoevaluación de ritmo e intensidad». Secuencia metodológica del Ministerio de lectura fluida (la publicada es de 2.°), grupo En proceso: «Practicar la lectura en voz alta, dos o tres veces con el mismo texto». Relacionado con el Cuaderno de Actividades 2025, «El artículo informativo», pág. 24.",
+   "logro": "Lee la noticia con voz clara, ritmo parejo y pausas, y dice qué mejoró entre la primera y la tercera lectura."
+  },
+  "L": {
+   "titulo": "Cada texto con su voz",
+   "minutos": 15,
+   "materiales": [
+    "El texto de abajo",
+    "Un libro, revista o periódico de la casa"
+   ],
+   "texto": "1. Instructivo. Cómo lavarse las manos: Moja tus manos con agua. Pon jabón y frota las palmas. Frota también entre los dedos y las uñas. Enjuaga bien. Sécate con una toalla limpia. 2. Poema. Mi llama: Mi llama camina despacio / por el cerro y la quebrada, / lleva su lana de nube / y una cinta colorada. 3. Aviso. ¡Atención, vecinos! El agua se cortará el jueves desde las nueve hasta las doce. Guarden agua desde el miércoles.",
+   "preparar": "Lea usted los tres textos en silencio. Busquen en la casa algo para leer 10 minutos: un libro, una revista o el periódico.",
+   "decir": "Hoy vas a leer tres textos distintos, cada uno con la voz que le corresponde.",
+   "explicar": [
+    "Que lea los tres textos en silencio y le diga para qué sirve cada uno: uno enseña a hacer algo, otro hace sentir y el otro avisa.",
+    "Que los lea en voz alta, cada uno con su voz: el instructivo pausado y claro, paso a paso; el poema con ritmo y sentimiento; el aviso fuerte y con urgencia.",
+    "Después de cada uno, pregúntele: «¿Por qué lo leíste así?»."
+   ],
+   "practicar": [
+    "Lectura silenciosa: que lea en silencio 10 minutos sin parar lo que eligió. Usted también lee algo al lado.",
+    "Al terminar, que le cuente en dos oraciones qué leyó.",
+    "Que elija un párrafo de lo que leyó y se lo lea en voz alta con la voz que pide ese texto."
+   ],
+   "ayuda": [
+    "Si lee todo igual, lea usted el aviso como poema y pregúntele si suena bien.",
+    "Si no aguanta los 10 minutos, empiecen con 5 y suban otro día.",
+    "Valore que explique por qué eligió cada voz."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Leyó cada texto sin trabarse en la mayoría de las palabras",
+     "Cambió la voz según el texto: pausado en el instructivo, con ritmo en el poema, con urgencia en el aviso",
+     "Explicó para qué sirve cada texto",
+     "Leyó en silencio 10 minutos y contó lo que leyó"
+    ]
+   },
+   "sinMateriales": "Si no hay libro ni revista, sirven etiquetas, recetas, el calendario o el cuaderno de la escuela.",
+   "seFrustro": "Lean solo el poema y el aviso. La lectura silenciosa puede ser de 5 minutos.",
+   "fuente": "Anexo 3 (5.°): «Lectura silenciosa sostenida de 10 minutos»; indicador del Anexo 2: «… cuentos, noticias o instructivos, adaptándose a lo que el texto busca comunicar». Relacionado con el Cuaderno de Actividades 2025, «La poesía», págs. 17-18, y «La declamación: expresión oral», pág. 23.",
+   "logro": "Lee en voz alta textos distintos adaptando la voz a su propósito y sostiene 10 minutos de lectura en silencio."
+  }
+ },
+ {
+  "id": "cyl-5-cl-f0",
+  "grado": 5,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Comprensión lectora",
+  "aprendizaje": "Comprensión y relación de información con la realidad.",
+  "indicador": "Compara las lecturas identificando el tema y relacionando lo que tienen en común con sus experiencias personales.",
+  "N": {
+   "titulo": "¿De qué hablan los dos?",
+   "minutos": 10,
+   "materiales": [
+    "Los textos de abajo",
+    "Un lápiz"
+   ],
+   "texto": "Texto 1. El agua que no vemos. En Bolivia, varias ciudades sufren por falta de agua en los meses secos. Las lluvias llegan tarde y los ríos bajan. Además, mucha agua se pierde por cañerías rotas y grifos que gotean. Un grifo que gotea puede botar más de veinte litros en un día. Por eso, cuidar el agua no es solo tarea de las autoridades: también depende de lo que hacemos en cada casa. Texto 2. El agua de la abuela. En la casa de la abuela Rosa, en el campo, no hay grifo. Cada mañana, Daniel la acompaña al pozo con dos baldes. Con esa agua cocinan, lavan los platos y riegan la huerta. Nada se desperdicia: el agua de lavar las verduras va a las plantas. Una tarde, Daniel le preguntó por qué cuidaba tanto el agua. —Porque cada balde me cuesta una caminata —respondió la abuela—. Quien carga el agua aprende a quererla.",
+   "preparar": "Lea usted los dos textos en silencio antes de empezar.",
+   "decir": "Vamos a leer dos textos distintos y a descubrir de qué hablan los dos.",
+   "explicar": [
+    "Lean juntos el Texto 1, turnándose una oración cada uno. Pregúntele: «¿De qué habla?». Que subraye la oración que le parece más importante.",
+    "Lean el Texto 2 de la misma forma. Pregúntele: «¿Y este, de qué habla?».",
+    "Pregúntele: «¿Qué tienen en común los dos?». Si no sabe, ayúdele: «¿Qué cuidan en los dos textos?»."
+   ],
+   "practicar": [
+    "Que le cuente algo de su casa relacionado con el agua: un grifo que gotea, cuando se cortó el agua o cómo la guardan.",
+    "Que diga cuál de los dos textos se parece más a lo que pasa en su casa, y por qué.",
+    "Que le ponga un título que sirva para los dos textos."
+   ],
+   "ayuda": [
+    "Si se distrae, lean un solo texto hoy y el otro mañana.",
+    "Si subraya todo, pregúntele: «Si solo pudieras quedarte con una oración, ¿cuál sería?».",
+    "Valore que hable de su experiencia, aunque sea corta."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuál es el tema que tienen en común los dos textos?",
+      "o": [
+       "Los viajes al campo",
+       "El cuidado del agua",
+       "Las lluvias de la ciudad"
+      ],
+      "ok": 1,
+      "pista": "Piensen: ¿de qué se habla en los dos, aunque uno sea de la ciudad y otro del campo?"
+     },
+     {
+      "q": "En el Texto 1, ¿por qué se pierde mucha agua?",
+      "o": [
+       "Por cañerías rotas y grifos que gotean",
+       "Porque la abuela riega la huerta",
+       "Porque llueve demasiado"
+      ],
+      "ok": 0,
+      "pista": "Vuelvan a leer la oración que empieza con «Además»."
+     }
+    ]
+   },
+   "sinMateriales": "Sin lápiz, que señale con el dedo la oración más importante. Sirven dos textos cualquiera sobre un mismo tema.",
+   "seFrustro": "Lean solo el Texto 2, que es una historia, y conversen sobre el agua en su casa.",
+   "fuente": "Anexo 3 (5.°): «Cuadros comparativos entre dos textos» y «Elaboración de resúmenes mediante el subrayado de ideas», empezando por el tema común. Los dos textos son del equipo.",
+   "logro": "Dice el tema común de los dos textos y cuenta una experiencia de su casa relacionada con ese tema."
+  },
+  "P": {
+   "titulo": "El cuadro comparativo",
+   "minutos": 15,
+   "materiales": [
+    "Los textos de abajo",
+    "Una hoja, lápiz y regla"
+   ],
+   "texto": "Texto 1. El agua que no vemos. En Bolivia, varias ciudades sufren por falta de agua en los meses secos. Las lluvias llegan tarde y los ríos bajan. Además, mucha agua se pierde por cañerías rotas y grifos que gotean. Un grifo que gotea puede botar más de veinte litros en un día. Por eso, cuidar el agua no es solo tarea de las autoridades: también depende de lo que hacemos en cada casa. Texto 2. El agua de la abuela. En la casa de la abuela Rosa, en el campo, no hay grifo. Cada mañana, Daniel la acompaña al pozo con dos baldes. Con esa agua cocinan, lavan los platos y riegan la huerta. Nada se desperdicia: el agua de lavar las verduras va a las plantas. Una tarde, Daniel le preguntó por qué cuidaba tanto el agua. —Porque cada balde me cuesta una caminata —respondió la abuela—. Quien carga el agua aprende a quererla.",
+   "preparar": "Dibujen en la hoja un cuadro de 4 columnas: «Pregunta», «Texto 1», «Texto 2» y «Mi casa». En la primera columna escriban: ¿Dónde pasa? · ¿Informa o cuenta una historia? · ¿Qué problema muestra? · ¿Qué se hace para cuidar el agua?",
+   "decir": "Hoy vas a comparar los dos textos con un cuadro, y también tu propia casa.",
+   "explicar": [
+    "Que lea los dos textos solo, en silencio.",
+    "Que complete las columnas «Texto 1» y «Texto 2» con pocas palabras, buscando cada respuesta en el texto.",
+    "Que complete la columna «Mi casa» con lo que pasa en su familia."
+   ],
+   "practicar": [
+    "Que le diga dos cosas en que se parecen los textos y dos en que se diferencian.",
+    "Que diga cuál de los dos le enseñó algo nuevo y qué fue.",
+    "Que agregue una fila con una pregunta que se le ocurra a ella o él."
+   ],
+   "ayuda": [
+    "Si escribe oraciones largas, recuérdele: en un cuadro van pocas palabras.",
+    "Si no encuentra una respuesta, que vuelva a leer solo el párrafo que sirve.",
+    "Pregunte «¿dónde lo dice el texto?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿En qué se diferencian los dos textos?",
+      "o": [
+       "Los dos cuentan la historia de Daniel",
+       "El Texto 1 da información y el Texto 2 cuenta una historia",
+       "Los dos hablan de cañerías rotas"
+      ],
+      "ok": 1,
+      "pista": "Fíjense si cada texto tiene personajes o solo datos."
+     },
+     {
+      "q": "¿Qué hace la abuela con el agua de lavar las verduras?",
+      "o": [
+       "La bota",
+       "La guarda para tomar",
+       "La usa para regar las plantas"
+      ],
+      "ok": 2,
+      "pista": "Vuelvan a leer la oración que empieza con «Nada se desperdicia»."
+     }
+    ]
+   },
+   "sinMateriales": "Sin regla, el cuadro se puede hacer doblando la hoja en cuatro columnas.",
+   "seFrustro": "Completen solo dos filas del cuadro, juntos. Las otras pueden quedar para mañana.",
+   "fuente": "Anexo 3 (5.°): «Cuadros comparativos entre dos textos»; indicador del Anexo 2 (relacionar lo común con sus experiencias). Relacionado con el Cuaderno de Actividades 2025, «Tipos de texto», págs. 149-150.",
+   "logro": "Completa un cuadro comparativo con semejanzas y diferencias entre los dos textos y agrega su propia realidad."
+  },
+  "L": {
+   "titulo": "Subrayo, resumo y propongo",
+   "minutos": 15,
+   "materiales": [
+    "Los textos de abajo",
+    "Un lápiz de color y un cuaderno"
+   ],
+   "texto": "Texto 1. El agua que no vemos. En Bolivia, varias ciudades sufren por falta de agua en los meses secos. Las lluvias llegan tarde y los ríos bajan. Además, mucha agua se pierde por cañerías rotas y grifos que gotean. Un grifo que gotea puede botar más de veinte litros en un día. Por eso, cuidar el agua no es solo tarea de las autoridades: también depende de lo que hacemos en cada casa. Texto 2. El agua de la abuela. En la casa de la abuela Rosa, en el campo, no hay grifo. Cada mañana, Daniel la acompaña al pozo con dos baldes. Con esa agua cocinan, lavan los platos y riegan la huerta. Nada se desperdicia: el agua de lavar las verduras va a las plantas. Una tarde, Daniel le preguntó por qué cuidaba tanto el agua. —Porque cada balde me cuesta una caminata —respondió la abuela—. Quien carga el agua aprende a quererla.",
+   "preparar": "Tengan los textos y el cuaderno a mano.",
+   "decir": "Hoy vas a hacer un resumen de los dos textos juntos y a pensar qué podemos hacer en la casa.",
+   "explicar": [
+    "Que subraye con color solo las ideas más importantes: no más de dos oraciones en cada texto.",
+    "Con lo subrayado, que escriba un resumen de 3 o 4 oraciones con sus palabras que mencione los dos textos.",
+    "Que agregue un párrafo que empiece con «En mi casa…»: qué pasa con el agua y dos cosas que la familia podría hacer para cuidarla."
+   ],
+   "practicar": [
+    "Que le lea su resumen y usted le pregunta: «¿Qué idea de los textos falta?».",
+    "Que revise si alguna oración del resumen es copia exacta y la diga con sus palabras.",
+    "Que elija una de sus propuestas y la pongan en práctica esta semana."
+   ],
+   "ayuda": [
+    "Si subraya todo, pregúntele: «¿Qué pasaría si borro esta oración? ¿Se entiende igual?».",
+    "Ayúdele a empezar el resumen: «Los dos textos hablan de…».",
+    "Valore las ideas propias más que la letra bonita."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Subrayó pocas ideas importantes (no todo el texto)",
+     "Su resumen tiene 3 o 4 oraciones con sus palabras y menciona los dos textos",
+     "Relacionó el tema con algo real de su casa o su barrio",
+     "Propuso al menos una acción posible para cuidar el agua"
+    ]
+   },
+   "sinMateriales": "Sin color, que subraye con lápiz dos veces. Sirve cualquier par de textos sobre un mismo tema.",
+   "seFrustro": "Que haga solo el resumen del Texto 1, en dos oraciones. El párrafo de su casa puede ser oral.",
+   "fuente": "Anexo 3 (5.°): «Elaboración de resúmenes mediante el subrayado de ideas» y «Cuadros comparativos entre dos textos». Relacionado con el Cuaderno de Actividades 2025, «Técnicas de estudio: la síntesis», pág. 29.",
+   "logro": "Escribe un resumen corto que une las ideas de los dos textos y las relaciona con una situación real de su casa o barrio."
+  }
+ },
+ {
+  "id": "cyl-5-pt-f0",
+  "grado": 5,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Producción de textos",
+  "aprendizaje": "Producción de diversos tipos de texto con estructura clara.",
+  "indicador": "Escribe textos cortos manteniendo la coherencia (hablando de un solo tema de principio a fin) y respetando un orden lógico con inicio, desarrollo y cierre.",
+  "N": {
+   "titulo": "Una carta para la familia",
+   "minutos": 12,
+   "materiales": [
+    "La carta modelo de abajo",
+    "Una hoja y un lápiz"
+   ],
+   "texto": "(Lugar y fecha, por ejemplo: Sucre, 10 de mayo) / Querida tía Marcela: / Te escribo para contarte que ya aprendí a hacer pan con mi mamá. El sábado amasamos la harina, la dejamos crecer y la metimos al horno. El primer pan salió un poco quemado, pero el segundo quedó dorado. Cuando vengas a visitarnos, te voy a hacer pan a ti. / Un abrazo, / Luis",
+   "preparar": "Lea usted la carta modelo en silencio. Las barras (/) marcan dónde cambia de renglón.",
+   "decir": "Vas a escribir una carta de verdad para alguien de la familia.",
+   "explicar": [
+    "Lean juntos la carta modelo. Muéstrele sus partes: lugar y fecha, saludo, cuerpo, despedida y firma.",
+    "Que elija a quién escribir y qué contarle. Antes de escribir, que le diga en voz alta tres cosas: para qué escribe, qué le cuenta y cómo cierra.",
+    "Que escriba su carta a mano siguiendo el modelo, una idea por oración."
+   ],
+   "practicar": [
+    "Que la relea en voz alta y revise: ¿habla de un solo tema?",
+    "Que agregue un detalle que haga más interesante lo que cuenta.",
+    "Que la entregue o la guarde para entregarla."
+   ],
+   "ayuda": [
+    "Si no sabe qué contar, pregúntele: «¿Qué hiciste esta semana que te gustó?».",
+    "Si cambia de tema, pregúntele: «¿Esto tiene que ver con lo que querías contar?».",
+    "No corrija la ortografía hoy: hoy importan las partes y el orden."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Puso lugar y fecha, saludo, despedida y firma",
+     "El cuerpo dice para qué escribe, cuenta algo y cierra",
+     "Habló de un solo tema de principio a fin"
+    ]
+   },
+   "sinMateriales": "Sirve una hoja de cuaderno. Si no hay a quién mandarla, que la escriba a alguien de la casa.",
+   "seFrustro": "Que la dicte y usted escribe. Después que copie solo el saludo y la despedida.",
+   "fuente": "Anexo 3 (5.°): «Redacción de cartas con estructura formal», empezando con una carta familiar para aprender las partes. Adaptación del equipo.",
+   "logro": "Escribe una carta corta con todas sus partes y un solo tema de principio a fin."
+  },
+  "P": {
+   "titulo": "¿Tú o usted?",
+   "minutos": 15,
+   "materiales": [
+    "Los dos textos de abajo",
+    "Una hoja, un lápiz y un color"
+   ],
+   "texto": "Mensaje a un amigo: «¡Hola, Mateo! ¿Cómo estás? Oye, el sábado hay campeonato de fútbol en la cancha. ¿Vienes? Trae tu pelota. ¡Chau!» Carta al presidente de la junta vecinal: «Señor presidente de la Junta Vecinal: Le saludo con respeto. Le escribo para solicitarle que la cancha del barrio esté abierta el sábado por la mañana, porque los niños queremos organizar un campeonato de fútbol. Nos comprometemos a dejarla limpia. Agradezco su atención. Atentamente, (firma)»",
+   "preparar": "Lea usted los dos textos en silencio.",
+   "decir": "Vas a descubrir por qué no se escribe igual a un amigo que a una autoridad, y vas a escribir una carta formal.",
+   "explicar": [
+    "Lean juntos los dos textos. Pregúntele: «¿A quién va cada uno? ¿Por qué se escriben distinto?».",
+    "Que subraye con color las palabras de confianza en el primero (¡Hola!, Oye, ¡Chau!) y las de respeto en el segundo (Señor, Le saludo, solicitarle, Atentamente).",
+    "Que escriba una carta formal a la directora o al director de su escuela pidiendo algo real (una actividad, un arreglo), con inicio (saludo y para qué escribe), desarrollo (por qué lo pide) y cierre (agradecimiento y despedida)."
+   ],
+   "practicar": [
+    "Que lea su carta en voz alta y busque si se le escapó alguna palabra de confianza.",
+    "Que diga la misma petición como se la diría a un compañero.",
+    "Que revise que la carta tiene inicio, desarrollo y cierre."
+   ],
+   "ayuda": [
+    "Ayúdele a empezar: «Señora directora: Le saludo con respeto. Le escribo para…».",
+    "Si mezcla «tú» y «usted», pregúntele: «¿Cómo le hablas a la directora?».",
+    "Valore que la petición tenga una razón."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué despedida va en una carta al director?",
+      "o": [
+       "¡Chau, nos vemos!",
+       "Atentamente,",
+       "Un abrazo, amigo"
+      ],
+      "ok": 1,
+      "pista": "Miren cómo termina la carta a la junta vecinal."
+     },
+     {
+      "q": "¿Qué saludo es formal?",
+      "o": [
+       "¡Hola, qué tal!",
+       "Oye, ¿cómo estás?",
+       "Señora directora: Le saludo con respeto."
+      ],
+      "ok": 2,
+      "pista": "Busquen el saludo que se usaría con una autoridad."
+     }
+    ]
+   },
+   "sinMateriales": "Sin color, que encierre las palabras en un círculo. La carta puede ir en una hoja de cuaderno.",
+   "seFrustro": "Que escriba solo el saludo, la petición en una oración y la despedida. El desarrollo puede quedar para mañana.",
+   "fuente": "Anexo 3 (5.°): «Redacción de cartas con estructura formal» y «Adecuación del registro según el destinatario». Los dos textos son del equipo.",
+   "logro": "Escribe una carta formal con inicio, desarrollo y cierre, usando «usted» y palabras de respeto, y explica en qué cambia frente a un mensaje a un amigo."
+  },
+  "L": {
+   "titulo": "Del plan al texto",
+   "minutos": 15,
+   "materiales": [
+    "El texto modelo de abajo",
+    "Una hoja y un lápiz"
+   ],
+   "texto": "La salteña. La salteña es una comida típica de Bolivia. Se come a media mañana, caliente y con cuidado para no derramar su jugo. Mi primo tiene una bicicleta roja. Su masa es un poco dulce y su relleno lleva carne, papa, arveja y ají. Por eso, la salteña es uno de los orgullos de nuestra comida.",
+   "preparar": "Lea usted el texto en silencio: tiene a propósito una oración que no va.",
+   "decir": "Hoy vas a escribir un texto informativo sobre algo de tu comunidad, y a revisarlo como un editor.",
+   "explicar": [
+    "Lean juntos el texto modelo. Pregúntele: «¿Qué oración no tiene que ver con el tema?». Que la tache y explique por qué (la de la bicicleta).",
+    "Que elija un tema de su comunidad (una comida, una fiesta, un lugar) y haga un plan: título; inicio (qué es); desarrollo (dos o tres datos); cierre (por qué es importante).",
+    "Que escriba su texto a mano, en tres párrafos, siguiendo el plan."
+   ],
+   "practicar": [
+    "Que lo relea y tache cualquier oración que se salga del tema.",
+    "Que haga una versión corta, de tres oraciones, para un cartel de la escuela.",
+    "Que lo lea a la familia y pregunte si se entendió."
+   ],
+   "ayuda": [
+    "Si se queda sin ideas, pregúntele: «¿Cómo es? ¿Cuándo se hace? ¿Quiénes participan?».",
+    "Si mezcla temas, muéstrele el plan: cada oración tiene que caber en una parte.",
+    "Diga primero lo que está bien y después una sola cosa para mejorar."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Encontró y tachó la oración intrusa del modelo",
+     "Su texto tiene título, inicio, desarrollo y cierre",
+     "Todas las oraciones hablan del mismo tema",
+     "Revisó su texto y corrigió algo por su cuenta"
+    ]
+   },
+   "sinMateriales": "Sirve una hoja de cuaderno. El plan se puede decir en voz alta antes de escribir.",
+   "seFrustro": "Que escriba solo el inicio y un dato. El cierre y la revisión pueden quedar para mañana.",
+   "fuente": "Indicador del Anexo 2 (5.°): «… hablando de un solo tema de principio a fin … inicio, desarrollo y cierre». La oración intrusa y el plan son adaptación del equipo. Relacionado con el Cuaderno de Actividades 2025, «El artículo informativo: comprensión lectora y producción escrita», pág. 24, y «El folleto», pág. 8.",
+   "logro": "Planifica y escribe un texto informativo de tres párrafos sobre un solo tema, y lo revisa quitando lo que no corresponde."
+  }
+ },
+ {
+  "id": "cyl-5-go-f0",
+  "grado": 5,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Gramática y ortografía",
+  "aprendizaje": "Uso de estructuras gramaticales y reglas de acentuación y puntuación.",
+  "indicador": "Aplica correctamente las reglas para tildar palabras (agudas y graves), utiliza el punto y la coma, y cuida que sus oraciones tengan sentido completo al escribir.",
+  "N": {
+   "titulo": "¿Dónde suena más fuerte?",
+   "minutos": 10,
+   "materiales": [
+    "La lista de palabras de abajo",
+    "Una hoja y un lápiz"
+   ],
+   "texto": "café · mesa · papá · lápiz · árbol · canción · zapato · reloj · azúcar · camión · ventana · maní",
+   "preparar": "Lea usted la lista en silencio. En la hoja, dibujen dos columnas: «Agudas» y «Graves».",
+   "decir": "Vamos a llamar a las palabras como si estuvieran lejos, para descubrir dónde suenan más fuerte.",
+   "explicar": [
+    "Diga cada palabra como si llamara a alguien de lejos: «¡ca-FÉ!», «¡ME-sa!». Que aplauda fuerte en la parte que suena más fuerte: es la sílaba tónica.",
+    "Explíquele: si la sílaba fuerte es la última, la palabra es aguda (café, reloj). Si es la penúltima, es grave (mesa, lápiz).",
+    "Que escriba cada palabra de la lista en su columna."
+   ],
+   "practicar": [
+    "Que mire cuáles tienen tilde en cada columna y con qué letra terminan.",
+    "Descubran juntos la regla: las agudas llevan tilde si terminan en n, s o vocal (canción, papá); las graves, si NO terminan en n, s ni vocal (lápiz, árbol).",
+    "Que diga 5 nombres de comidas, los aplauda y los ponga en su columna."
+   ],
+   "ayuda": [
+    "Si no encuentra la sílaba fuerte, que diga la palabra cambiando el golpe de lugar («ME-sa», «me-SA») y escuche cuál suena bien.",
+    "Primero el aplauso, después la regla.",
+    "Celebre cada palabra bien clasificada."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué palabra es aguda?",
+      "o": [
+       "mesa",
+       "camión",
+       "lápiz"
+      ],
+      "ok": 1,
+      "pista": "Llamen cada palabra de lejos y escuchen si el golpe cae al final."
+     },
+     {
+      "q": "¿Cuál está bien escrita?",
+      "o": [
+       "árbol",
+       "arbol",
+       "arból"
+      ],
+      "ok": 0,
+      "pista": "Es grave y termina en l, que no es n, s ni vocal."
+     }
+    ]
+   },
+   "sinMateriales": "Sin hoja, que diga «aguda» o «grave» en voz alta. Sirven nombres de cosas de la cocina.",
+   "seFrustro": "Usen solo 4 palabras y que aplauda la sílaba fuerte. La regla de la tilde puede quedar para mañana.",
+   "fuente": "Anexo 3 (5.°): «Prácticas directas de las reglas de acentuación». El aplauso para encontrar la sílaba tónica es adaptación del equipo. El índice del Cuaderno de Actividades 2025 de 5.° no tiene un tema de agudas y graves; lo más cercano es «Acentuación de palabras compuestas», pág. 25.",
+   "logro": "Encuentra la sílaba que suena más fuerte y clasifica palabras en agudas y graves."
+  },
+  "P": {
+   "titulo": "El texto sin pausas",
+   "minutos": 15,
+   "materiales": [
+    "El texto de abajo",
+    "Una hoja y un lápiz"
+   ],
+   "texto": "el lunes fui a la feria con mi papa compramos papa queso azucar y cebolla despues tomamos un api caliente mi hermano Nicolas se comio dos buñuelos",
+   "preparar": "Lea usted el texto en silencio. Las respuestas, solo para usted: «El lunes fui a la feria con mi papá. Compramos papa, queso, azúcar y cebolla. Después tomamos un api caliente. Mi hermano Nicolás se comió dos buñuelos.»",
+   "decir": "Este texto está todo pegado y sin tildes. Vas a arreglarlo para que se entienda.",
+   "explicar": [
+    "Lea el texto en voz alta todo seguido, sin pausas ni entonación. Pregúntele: «¿Se entiende? ¿Qué le falta?».",
+    "Que lo copie poniendo punto donde termina cada idea (son 4 oraciones), mayúscula después de cada punto y comas entre las cosas de la lista de compras.",
+    "Que busque las palabras que necesitan tilde: que diga cada una en voz alta, encuentre la sílaba fuerte y aplique la regla de agudas y graves. Son 5."
+   ],
+   "practicar": [
+    "Que lea el texto corregido en voz alta, haciendo las pausas.",
+    "Que le explique la diferencia entre «papa» y «papá».",
+    "Que escriba 2 oraciones propias con una lista separada por comas."
+   ],
+   "ayuda": [
+    "Si no encuentra dónde va el punto, léale despacio y que diga dónde respira usted.",
+    "Recuérdele: antes de la «y» de una lista no va coma.",
+    "Pregunte «¿por qué lleva tilde?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuál oración está bien escrita?",
+      "o": [
+       "Compramos papa queso, azúcar, y cebolla.",
+       "Compramos papa, queso, azúcar y cebolla.",
+       "Compramos, papa, queso, azúcar, y, cebolla."
+      ],
+      "ok": 1,
+      "pista": "Las comas separan las cosas de la lista; antes de la «y» no va coma."
+     },
+     {
+      "q": "«Después» lleva tilde porque…",
+      "o": [
+       "es aguda y termina en s",
+       "es grave y termina en s",
+       "todas las palabras largas llevan tilde"
+      ],
+      "ok": 0,
+      "pista": "Llámenla de lejos: «des-PUÉS». ¿Dónde cae el golpe? ¿En qué letra termina?"
+     }
+    ]
+   },
+   "sinMateriales": "Sin hoja, que corrija en voz alta: dice «punto» o «coma» donde corresponde.",
+   "seFrustro": "Que ponga solo los puntos y las mayúsculas. Las tildes pueden quedar para mañana.",
+   "fuente": "Anexo 3 (5.°): «Prácticas directas de las reglas de acentuación»; indicador del Anexo 2: «utiliza el punto y la coma». El texto sin pausas es adaptación del equipo. Relacionado con el Cuaderno de Actividades 2025, «Acentuación de palabras compuestas», pág. 25.",
+   "logro": "Corrige un texto corto poniendo puntos, mayúsculas, comas en una lista y las tildes de agudas y graves."
+  },
+  "L": {
+   "titulo": "¿Quién y qué hace?",
+   "minutos": 15,
+   "materiales": [
+    "Las oraciones de abajo",
+    "Un cuaderno, un lápiz y 2 colores"
+   ],
+   "texto": "1. El perro de mi vecina. 2. Por la cancha muy rápido. 3. Mi abuela teje una chompa de lana. 4. Los niños del curso de mi hermano. 5. Después del recreo.",
+   "preparar": "Lea usted las oraciones en silencio. Solo la 3 está completa.",
+   "decir": "Hoy vas a revisar oraciones como una maestra o un maestro: cada una tiene que decir de quién se habla y qué hace.",
+   "explicar": [
+    "Explíquele: una oración completa dice de quién se habla (sujeto) y qué hace o qué le pasa (predicado). Ejemplo: «Mi abuela | teje una chompa de lana».",
+    "Que lea las 5 oraciones y diga cuál está completa (la 3). En ella, que pinte el sujeto de un color y el predicado de otro.",
+    "Que complete las demás para que tengan sentido, agregando lo que falta. Por ejemplo: «El perro de mi vecina ladra toda la noche»."
+   ],
+   "practicar": [
+    "Que escriba un párrafo de 4 oraciones sobre su fin de semana, con punto al final de cada una y comas si hay una lista.",
+    "Que lo revise con tres preguntas: ¿cada oración tiene sujeto y predicado? ¿puse punto y mayúscula? ¿las agudas y graves tienen su tilde?",
+    "Usted le dicta 3 palabras (canción, lápiz, reloj) y que las use en oraciones completas."
+   ],
+   "ayuda": [
+    "Para encontrar el sujeto, que pregunte «¿quién?» al verbo: «¿Quién teje? Mi abuela».",
+    "Si la oración ya tiene sentido aunque no nombre a nadie («Corrimos mucho»), está bien: el sujeto se entiende.",
+    "Valore que encuentre sus propios errores."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuál es una oración completa?",
+      "o": [
+       "Los niños del curso de mi hermano.",
+       "Después del recreo.",
+       "Mi abuela teje una chompa de lana."
+      ],
+      "ok": 2,
+      "pista": "Busquen la que dice quién y qué hace."
+     },
+     {
+      "q": "En «Mi tío vende quesos en la feria», ¿cuál es el sujeto?",
+      "o": [
+       "Mi tío",
+       "vende quesos",
+       "en la feria"
+      ],
+      "ok": 0,
+      "pista": "Pregunten al verbo: ¿quién vende?"
+     }
+    ]
+   },
+   "sinMateriales": "Sin colores, que subraye el sujeto con una raya y el predicado con dos.",
+   "seFrustro": "Que complete solo dos oraciones, diciéndolas en voz alta antes de escribir.",
+   "fuente": "Anexo 3 (5.°): «Análisis sintáctico básico (identificación de sujeto y predicado)» y «Prácticas directas de las reglas de acentuación». Relacionado con el Cuaderno de Actividades 2025, «La oración: sujeto y predicado», pág. 86, «El sujeto: clases y estructura», págs. 92-94, y «El predicado y su estructura», págs. 140-141.",
+   "logro": "Identifica sujeto y predicado, completa oraciones incompletas y revisa su propio párrafo (tildes, puntos y comas) sin ayuda."
+  }
+ }
+]

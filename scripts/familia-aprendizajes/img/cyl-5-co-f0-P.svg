@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 216" role="img" aria-label="Una hoja con dos columnas. Izquierda: un ojo y la palabra Hecho, se puede comprobar; como ejemplo, 300 botellas. Derecha: una nube y la palabra Opinión, lo que alguien piensa; como ejemplo, «la mejor idea». Debajo de cada columna hay rayas vacías." stroke-linecap="round" stroke-linejoin="round">
+<rect x="10" y="8" width="154" height="200" rx="8" class="soft"/><rect x="10" y="8" width="154" height="200" rx="8" class="ink" stroke-width="2"/>
+<rect x="176" y="8" width="154" height="200" rx="8" class="soft"/><rect x="176" y="8" width="154" height="200" rx="8" class="ink" stroke-width="2"/>
+<path d="M 57 42 Q 87 18 117 42 Q 87 66 57 42 Z" class="accent"/><path d="M 57 42 Q 87 18 117 42 Q 87 66 57 42 Z" class="ink" stroke-width="2.5"/>
+<circle cx="87" cy="42" r="8" class="ink-fill"/><circle cx="87" cy="42" r="8" class="ink" stroke-width="2"/>
+<circle cx="235" cy="46" r="12" class="accent"/>
+<circle cx="253" cy="36" r="16" class="accent"/>
+<circle cx="271" cy="46" r="12" class="accent"/>
+<rect x="235" y="44" width="36" height="14" rx="0" class="accent"/>
+<path d="M 235 58 A 12 12 0 0 1 231 35 A 16 16 0 0 1 268 28 A 12 12 0 0 1 271 58 Z" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="87" y="88" font-size="17" text-anchor="middle">Hecho</text>
+<text class="lbl b" x="253" y="88" font-size="17" text-anchor="middle">Opinión</text>
+<text class="lbl" x="87" y="108" font-size="13" text-anchor="middle">se puede comprobar</text>
+<text class="lbl" x="253" y="108" font-size="13" text-anchor="middle">lo que alguien piensa</text>
+<rect x="24" y="124" width="126" height="34" rx="6" class="warm"/><rect x="24" y="124" width="126" height="34" rx="6" class="ink" stroke-width="2"/>
+<text class="lbl b" x="87" y="146" font-size="14" text-anchor="middle">300 botellas</text>
+<rect x="190" y="124" width="126" height="34" rx="6" class="warm"/><rect x="190" y="124" width="126" height="34" rx="6" class="ink" stroke-width="2"/>
+<text class="lbl b" x="253" y="146" font-size="14" text-anchor="middle">«la mejor idea»</text>
+<line x1="24" y1="180" x2="150" y2="180" class="ink" stroke-width="1.5"/>
+<line x1="24" y1="198" x2="150" y2="198" class="ink" stroke-width="1.5"/>
+<line x1="190" y1="180" x2="316" y2="180" class="ink" stroke-width="1.5"/>
+<line x1="190" y1="198" x2="316" y2="198" class="ink" stroke-width="1.5"/>
+</svg>

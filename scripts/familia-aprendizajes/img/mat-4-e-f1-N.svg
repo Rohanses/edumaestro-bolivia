@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 240" role="img" aria-label="Una tapita vale 5 litros. Fila del lunes: 5 tapitas contadas 5, 10, 15, 20, 25, igual a 25 litros. Fila del martes: 6 tapitas contadas de 5 en 5 hasta 30, igual a 30 litros. Las filas de miércoles, jueves y viernes están vacías para completar. Todas las filas empiezan en la misma línea." stroke-linecap="round" stroke-linejoin="round">
+<circle cx="70" cy="20" r="10" class="warm"/><circle cx="70" cy="20" r="10" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="88" y="25" font-size="15" text-anchor="start">= 5 litros</text>
+<text class="lbl b" x="92" y="63" font-size="14" text-anchor="end">lunes</text>
+<circle cx="118" cy="58" r="13.5" class="warm"/><circle cx="118" cy="58" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="118" y="63" font-size="13" text-anchor="middle">5</text>
+<circle cx="147" cy="58" r="13.5" class="warm"/><circle cx="147" cy="58" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="147" y="63" font-size="13" text-anchor="middle">10</text>
+<circle cx="176" cy="58" r="13.5" class="warm"/><circle cx="176" cy="58" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="176" y="63" font-size="13" text-anchor="middle">15</text>
+<circle cx="205" cy="58" r="13.5" class="warm"/><circle cx="205" cy="58" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="205" y="63" font-size="13" text-anchor="middle">20</text>
+<circle cx="234" cy="58" r="13.5" class="warm"/><circle cx="234" cy="58" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="234" y="63" font-size="13" text-anchor="middle">25</text>
+<text class="lbl b" x="253" y="63" font-size="14" text-anchor="start">= 25 L</text>
+<text class="lbl b" x="92" y="97" font-size="14" text-anchor="end">martes</text>
+<circle cx="118" cy="92" r="13.5" class="warm"/><circle cx="118" cy="92" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="118" y="97" font-size="13" text-anchor="middle">5</text>
+<circle cx="147" cy="92" r="13.5" class="warm"/><circle cx="147" cy="92" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="147" y="97" font-size="13" text-anchor="middle">10</text>
+<circle cx="176" cy="92" r="13.5" class="warm"/><circle cx="176" cy="92" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="176" y="97" font-size="13" text-anchor="middle">15</text>
+<circle cx="205" cy="92" r="13.5" class="warm"/><circle cx="205" cy="92" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="205" y="97" font-size="13" text-anchor="middle">20</text>
+<circle cx="234" cy="92" r="13.5" class="warm"/><circle cx="234" cy="92" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="234" y="97" font-size="13" text-anchor="middle">25</text>
+<circle cx="263" cy="92" r="13.5" class="warm"/><circle cx="263" cy="92" r="13.5" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="263" y="97" font-size="13" text-anchor="middle">30</text>
+<text class="lbl b" x="282" y="97" font-size="14" text-anchor="start">= 30 L</text>
+<text class="lbl" x="92" y="131" font-size="14" text-anchor="end">miércoles</text>
+<line x1="106" y1="126" x2="320" y2="126" class="ink" stroke-width="1.5" stroke-dasharray="3 7"/>
+<text class="lbl" x="92" y="165" font-size="14" text-anchor="end">jueves</text>
+<line x1="106" y1="160" x2="320" y2="160" class="ink" stroke-width="1.5" stroke-dasharray="3 7"/>
+<text class="lbl" x="92" y="199" font-size="14" text-anchor="end">viernes</text>
+<line x1="106" y1="194" x2="320" y2="194" class="ink" stroke-width="1.5" stroke-dasharray="3 7"/>
+<line x1="100" y1="38" x2="100" y2="210" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="170" y="232" font-size="13" text-anchor="middle">Todas las filas empiezan en la misma línea</text>
+</svg>
