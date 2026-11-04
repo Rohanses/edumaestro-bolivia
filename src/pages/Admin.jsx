@@ -30,6 +30,7 @@ import {
   sumarCreditosUsuario,
   venderPaquetes,
   fetchComprobantes,
+  contarPagosPendientes,
   urlComprobante,
   aprobarComprobante,
   rechazarComprobante,
@@ -64,6 +65,7 @@ import AdminTablero from '../components/AdminTablero.jsx'
 import AdminVentas from '../components/AdminVentas.jsx'
 import AdminCompras from '../components/AdminCompras.jsx'
 import AdminPagosFamilia from '../components/AdminPagosFamilia.jsx'
+import MiniaturaComprobante from '../components/MiniaturaComprobante.jsx'
 import {
   EVENTOS_DESCARGA,
   contarDescargas,
@@ -123,6 +125,13 @@ const TEXTAREA_CLS =
 
 export default function Admin() {
   const [tab, setTab] = useState('compras')
+  // Comprobantes por revisar: se ven en la pestaña «💳 Pagos (N)» sin entrar.
+  // Se vuelve a contar al cambiar de pestaña y después de aprobar o rechazar.
+  const [vPagos, setVPagos] = useState(0)
+  const { data: pendientes } = useCarga(`adm-pagos-pendientes:${tab}|${vPagos}`, () =>
+    contarPagosPendientes(),
+  )
+  const recontarPagos = () => setVPagos((v) => v + 1)
   return (
     <div className="space-y-4">
       <div>
@@ -145,6 +154,11 @@ export default function Admin() {
             }`}
           >
             {t.label}
+            {t.id === 'pagos' && pendientes?.total > 0 && (
+              <span className="ml-1 rounded-full bg-danger px-1.5 py-0.5 text-xs font-bold text-white">
+                {pendientes.total}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -152,9 +166,9 @@ export default function Admin() {
       {tab === 'compras' && <ComprasYDescargas />}
       {tab === 'ventas' && <Ventas />}
 
-      {tab === 'metricas' && <Metricas />}
+      {tab === 'metricas' && <Metricas pendientes={pendientes} />}
       {tab === 'usuarios' && <Usuarios />}
-      {tab === 'pagos' && <Pagos />}
+      {tab === 'pagos' && <Pagos pendientes={pendientes} onRevisado={recontarPagos} />}
       {tab === 'sugerencias' && <Sugerencias />}
       {tab === 'biblioteca' && <AdminBiblioteca />}
       {tab === 'tutoriales' && <AdminTutoriales />}
@@ -242,7 +256,7 @@ function Ventas() {
   return <AdminVentas datos={datos} />
 }
 
-function Metricas() {
+function Metricas({ pendientes }) {
   const [data, setData] = useState(null)
   const [embudo, setEmbudo] = useState(null)
   const [tablero, setTablero] = useState(null)
@@ -282,7 +296,9 @@ function Metricas() {
 
   return (
     <div className="space-y-4">
-      {tablero && <AdminTablero datos={tablero} />}
+      {tablero && (
+        <AdminTablero datos={tablero} pagosFamiliaPendientes={pendientes?.familias ?? 0} />
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {tarjetas.map((t) => (
@@ -1044,14 +1060,15 @@ function BitacoraCreditos({ usuario, version, onDeshacer, ocupado }) {
 }
 
 // ── Pagos: revisión de comprobantes + configuración del QR ─────────────
-function Pagos() {
-  const [vista, setVista] = useState('comprobantes') // 'comprobantes' | 'config'
+function Pagos({ pendientes, onRevisado }) {
+  const [vista, setVista] = useState('comprobantes') // 'comprobantes' | 'familias' | 'config'
+  const conCuenta = (texto, n) => (n > 0 ? `${texto} (${n})` : texto)
   return (
     <div className="space-y-3">
       <div className="flex gap-1 rounded-xl bg-surface p-1">
         {[
-          { id: 'comprobantes', label: 'Comprobantes' },
-          { id: 'familias', label: 'Familias' },
+          { id: 'comprobantes', label: conCuenta('Comprobantes', pendientes?.maestros) },
+          { id: 'familias', label: conCuenta('Familias', pendientes?.familias) },
           { id: 'config', label: 'QR e instrucciones' },
         ].map((v) => (
           <button
@@ -1067,9 +1084,9 @@ function Pagos() {
         ))}
       </div>
       {vista === 'comprobantes' ? (
-        <Comprobantes />
+        <Comprobantes onRevisado={onRevisado} />
       ) : vista === 'familias' ? (
-        <AdminPagosFamilia />
+        <AdminPagosFamilia onRevisado={onRevisado} />
       ) : (
         <ConfigPago />
       )}
@@ -1077,7 +1094,7 @@ function Pagos() {
   )
 }
 
-function Comprobantes() {
+function Comprobantes({ onRevisado = () => {} }) {
   const { toast, confirmar } = useToast()
   const [estado, setEstado] = useState('pendiente')
   const [verImg, setVerImg] = useState(null) // url firmada
@@ -1089,7 +1106,10 @@ function Comprobantes() {
   const { data: filas, error } = useCarga(`adm-comprobantes:${estado}|${version}`, () =>
     fetchComprobantes(estado),
   )
-  const recargar = () => setVersion((v) => v + 1)
+  const recargar = () => {
+    setVersion((v) => v + 1)
+    onRevisado()
+  }
   // El paquete que el maestro PAGÓ, por comprobante, cuando no es el que eligió.
   const [pagado, setPagado] = useState({})
   const { data: paquetes } = useCarga('adm-paquetes-comprobantes', fetchPaquetesAdmin)
@@ -1229,14 +1249,11 @@ function Comprobantes() {
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
               {c.monto != null && <span>Bs. {c.monto}</span>}
               <span>· {formatoFecha(c.created_at?.slice(0, 10))}</span>
-              <button
-                type="button"
-                onClick={() => abrirImagen(c.imagen_path)}
-                className="font-medium text-primary hover:underline"
-              >
-                Ver comprobante
-              </button>
             </div>
+            <MiniaturaComprobante
+              path={c.imagen_path}
+              onAbrir={(url) => (url ? setVerImg(url) : abrirImagen(c.imagen_path))}
+            />
             {c.nota && <p className="text-xs text-slate-500 italic">“{c.nota}”</p>}
             {estado === 'pendiente' && c.anticipado > 0 && (
               <p className="text-xs text-slate-600">
