@@ -13,7 +13,7 @@ import Card from './ui/Card.jsx'
  * días» como si mandaran. Lo que queda es lo que cambia decisiones — dónde se
  * cae la gente, cuánta entra cada día y cuánto dinero real entró.
  */
-export default function AdminTablero({ datos }) {
+export default function AdminTablero({ datos, pagosFamiliaPendientes = 0 }) {
   if (!datos) {
     return <Card className="h-40 animate-pulse bg-slate-100" />
   }
@@ -29,6 +29,9 @@ export default function AdminTablero({ datos }) {
     { k: 'Pagan', n: e.pagaron ?? 0 },
   ]
   const tope = Math.max(...pasos.map((p) => p.n), 1)
+  // Los pagos del Pase familia van en otra tabla y el tablero de la base sólo
+  // contaba los de maestros: un pago de familia esperaba sin que se viera aquí.
+  const pagos = (datos.comprobantes_pendientes ?? 0) + (pagosFamiliaPendientes ?? 0)
 
   return (
     <div className="space-y-3">
@@ -43,8 +46,8 @@ export default function AdminTablero({ datos }) {
         />
         <Dato
           titulo="Por atender"
-          valor={(datos.comprobantes_pendientes ?? 0) + (datos.reportes_abiertos ?? 0)}
-          pie={`${datos.comprobantes_pendientes ?? 0} pagos · ${datos.reportes_abiertos ?? 0} mensajes`}
+          valor={pagos + (datos.reportes_abiertos ?? 0)}
+          pie={`${pagos} pagos · ${datos.reportes_abiertos ?? 0} mensajes`}
         />
       </div>
 
