@@ -3980,3 +3980,26 @@
 :root[data-tema='oscuro'] .juegos-familia .base-caja {
   background: var(--sun-soft);
 }
+
+/* Secundaria: el mapa del altiplano y el botón para volver a él desde la lista. */
+.juegos-familia .mapa-sec {
+  background: #e9eef5;
+}
+.juegos-familia .hoja-parada > .dom {
+  font-weight: 800;
+  color: #6b4f2a;
+  margin: 0 2.2rem 0.4rem 0;
+}
+.juegos-familia .ver-mapa {
+  align-self: stretch;
+  border-radius: 1rem;
+  padding: 0.7rem 1rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(180deg, #4caf50, #2e7d32);
+  box-shadow: 0 4px 0 #1b5e20;
+}
+.juegos-familia .cm-nodo .ic3d {
+  width: 78%;
+  height: 78%;
+}

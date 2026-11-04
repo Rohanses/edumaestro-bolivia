@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '../../test/domTesting.js'
 import FamiliaSecundaria from './FamiliaSecundaria.jsx'
 import { LECTURAS } from '../../lib/familiaSecundaria/lecturas.js'
+import { progresoVacio } from '../../lib/juegosFamilia/escalera.js'
 
 let guardado = {}
 vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
@@ -39,10 +40,18 @@ function responderBien() {
   act(() => vi.advanceTimersByTime(1100))
 }
 
+// Con la prueba de inicio ya hecha, para que «Jugar» abra una ronda normal.
+const yaEmpezo = () => ({
+  ...progresoVacio(),
+  historial: [{ fecha: '2026-10-01', nivel: 'N', inicio: true, tipo: 'inicio' }],
+})
+
 beforeEach(() => {
-  guardado = {}
+  guardado = { 'sec-lec': yaEmpezo(), 'sec-log': yaEmpezo() }
   // La rotación de juegos vive en el celular: cada prueba empieza de cero.
   localStorage.clear()
+  // La mayoría de las pruebas usan la lista; las del mapa la cambian.
+  localStorage.setItem('familia-vista', 'lista')
 })
 afterEach(() => {
   cleanup()
@@ -105,5 +114,34 @@ describe('FamiliaSecundaria', () => {
     fireEvent.click([...chips].find((b) => b.textContent.includes('Lee el cuadro')))
     expect(document.querySelector('.tipo-juego').textContent).toContain('Lee el cuadro')
     expect(document.querySelectorAll('.op').length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('por defecto se ve el mapa del altiplano: 5 zonas y 20 paradas', async () => {
+    localStorage.removeItem('familia-vista')
+    await montar()
+    expect(document.querySelector('.mapa-pantalla.mapa-sec')).toBeTruthy()
+    expect(document.querySelectorAll('.zona')).toHaveLength(5)
+    expect(document.querySelectorAll('.parada')).toHaveLength(20)
+    fireEvent.click(document.querySelector('.juega-aqui'))
+    expect(document.querySelector('.hoja-parada h3').textContent).toMatch(/Lectura|lectora/i)
+    fireEvent.click(boton('Ver como lista'))
+    expect(document.querySelectorAll('.cap')).toHaveLength(5)
+    expect(localStorage.getItem('familia-vista')).toBe('lista')
+  })
+
+  it('la primera vez, una prueba de inicio sin pistas lo ubica en su escalón', async () => {
+    vi.useFakeTimers()
+    guardado = {}
+    await montar()
+    const lec = document.querySelectorAll('.cap')[0]
+    expect(lec.querySelector('.jugar').textContent).toContain('prueba de 3 min')
+    fireEvent.click(lec.querySelector('.jugar'))
+    expect(document.querySelector('.prueba-aviso')).toBeTruthy()
+    expect(boton('Ver una pista')).toBeFalsy()
+    for (let k = 0; k < 6; k++) responderBien()
+    await act(async () => {})
+    expect(guardado['sec-lec'].nivel).toBe('L')
+    expect(guardado['sec-lec'].historial.at(-1)).toMatchObject({ inicio: true })
+    expect(document.querySelector('.ubicado h2').textContent).toContain('Ya lo hace')
   })
 })

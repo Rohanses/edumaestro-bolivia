@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cursoDelHijo } from '../../lib/familiaHijos.js'
 import GuiaFamilia, { TarjetaGuia } from './GuiaFamilia.jsx'
 import {
@@ -46,7 +46,20 @@ import {
   sumarSegundos,
 } from '../../lib/juegosFamilia/progreso.js'
 import { traducirError } from '../../lib/traducirError.js'
-import { Comparacion, MetaEnVivo, Subida } from './JuegosFamilia.jsx'
+import { Comparacion, Escalera, Ic, MetaEnVivo, Subida } from './JuegosFamilia.jsx'
+import { ICONO, ICONO_ESCALON, KUSI, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
+import {
+  MAPA_ALTO,
+  MAPA_ANCHO,
+  MAPAS,
+  paradasDelMapa,
+  rutaHasta,
+} from '../../lib/juegosFamilia/mapas.js'
+import {
+  NIVELES_PRUEBA,
+  cerrarPrueba,
+  necesitaPrueba,
+} from '../../lib/juegosFamilia/pruebaInicio.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
 import './juegosFamilia.css'
@@ -73,6 +86,23 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
   const fiesta = fiestas[0] ?? null
   const hoy = fechaLocal()
   const lista = CAPACIDADES_FAMILIA
+  // El mapa es la vista de siempre; la lista queda para el papá que la prefiera
+  // (la misma preferencia que en Primaria).
+  const [vista, setVista] = useState(() => {
+    try {
+      return localStorage.getItem('familia-vista') === 'lista' ? 'lista' : 'mapa'
+    } catch {
+      return 'mapa'
+    }
+  })
+  const cambiarVista = (v) => {
+    setVista(v)
+    try {
+      localStorage.setItem('familia-vista', v)
+    } catch {
+      /* sin almacenamiento: vale para esta vez */
+    }
+  }
 
   useEffect(() => {
     let vivo = true
@@ -138,6 +168,13 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
   // Sin elegir, rota: cada vez toca el juego siguiente de la capacidad.
   const jugar = (c, elegido) => {
     if (conCandado(c)) return abrirPase()
+    // Paso 1 de la Estrategia, como en Primaria: la primera vez, 2 preguntas de
+    // cada escalón, sin pistas y con un solo intento, lo ubican donde empieza.
+    if (elegido === undefined && necesitaPrueba(prActual(c.id))) {
+      const ronda = armarPruebaSec(c.id, hijo.grado)
+      usados.current[c.id] = [...new Set(ronda.map((e) => e.origen))]
+      return setPantalla({ tipo: 'juego', id: c.id, ronda, prueba: true, vez: Date.now() })
+    }
     const nivel = prDe(c.id).nivel
     const clave = elegido !== undefined ? elegido : siguienteJuego(hijo.id, c.id)
     const ronda = armarRonda(c.id, nivel, {
@@ -213,8 +250,19 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
             ronda={pantalla.ronda}
             nombre={pantalla.nombre}
             hijo={hijo}
+            prueba={pantalla.prueba}
             onSalir={inicio}
+            onSaltarPrueba={() => {
+              guardar(c.id, cerrarPrueba(pr, [], [], fechaLocal()).pr)
+              inicio()
+            }}
             onTerminar={(fin) => {
+              if (pantalla.prueba) {
+                const niveles = pantalla.ronda.map((e) => e.nivelPrueba)
+                const cierre = cerrarPrueba(pr, niveles, fin.res, fechaLocal())
+                guardar(c.id, cierre.pr)
+                return setPantalla({ tipo: 'ubicado', id: c.id, cierre })
+              }
               const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal()), {
                 sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
               })
@@ -229,6 +277,25 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
               })
               celebrar(cierre.tipo, c, cierre.pr, cierre.msg)
             }}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'ubicado') {
+    const c = capacidadFamilia(pantalla.id)
+    return (
+      <div className="juegos-familia familia-sec min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          {aviso}
+          <UbicadoSec
+            c={c}
+            hijo={hijo}
+            cierre={pantalla.cierre}
+            onJugar={() => jugar(c)}
+            onInicio={inicio}
           />
         </div>
         {capa}
@@ -313,6 +380,33 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
     )
   }
 
+  if (vista === 'mapa') {
+    return (
+      <div className="juegos-familia familia-sec">
+        <MapaSec
+          lista={lista}
+          prog={prog}
+          hoy={hoy}
+          hijo={hijo}
+          total={total}
+          aviso={
+            <>
+              {aviso}
+              <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
+            </>
+          }
+          candado={conCandado}
+          onVolver={onVolver}
+          onLista={() => cambiarVista('lista')}
+          onJugar={jugar}
+          onCasa={(c) => abrirCasa(c)}
+          onNivel={(c, nivel) => guardar(c.id, cambiarNivel(prDe(c.id), nivel))}
+        />
+        {capa}
+      </div>
+    )
+  }
+
   return (
     <Marco titulo={`¿Qué trabajamos hoy con ${hijo.apodo}?`} subtitulo={cursoDelHijo(hijo)}>
       <div className="juegos-familia familia-sec flex flex-col gap-3">
@@ -322,6 +416,9 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
           className="self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-sm"
         >
           ← Volver
+        </button>
+        <button type="button" className="ver-mapa" onClick={() => cambiarVista('mapa')}>
+          🗺️ Ver el mapa
         </button>
         {aviso}
         <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
@@ -395,6 +492,376 @@ function ListaJuegosSec({ c, candado, onElegir }) {
 const RESULTADO_CASA = { si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }
 
 // ── Inicio: las cinco capacidades y, abajo, lo de la mamá o el papá ──────────
+/** La prueba de inicio de Secundaria: 2 preguntas de cada escalón, del tramo del año. */
+function armarPruebaSec(id, grado) {
+  return NIVELES_PRUEBA.flatMap((nivel) =>
+    armarRonda(id, nivel, { grado })
+      .slice(0, 2)
+      .map((e) => ({ ...e, nivelPrueba: nivel })),
+  )
+}
+
+const QUE_SIGNIFICA_SEC = {
+  N: [
+    'No logrado',
+    'Le toca apoyo: el juego le da pistas y textos cortos para que lo entienda paso a paso.',
+  ],
+  P: ['En proceso', 'Le toca consolidar: practicar hasta resolverlo solo, con la pista a mano.'],
+  L: ['Logrado', 'Le toca profundizar. Si lo logra en dos días distintos, queda «Superada».'],
+}
+
+function UbicadoSec({ c, hijo, cierre, onJugar, onInicio }) {
+  const { nivel, cuenta } = cierre
+  const [estrategia, texto] = QUE_SIGNIFICA_SEC[nivel] ?? QUE_SIGNIFICA_SEC.N
+  return (
+    <section className="ubicado">
+      <span className="chip-juego">
+        <Ic n={ICONO.brujula} /> Resultado de la prueba
+      </span>
+      <div className="u-anillo" aria-hidden="true">
+        <Ic n={ICONO_ESCALON[nivel] ?? ICONO_ESCALON.N} className="grande" />
+      </div>
+      <h2>
+        {hijo.apodo} empieza en {ESCALON[nivel]}
+      </h2>
+      <Escalera nivel={nivel} />
+      <ul className="u-cuenta">
+        {NIVELES_PRUEBA.map((k) =>
+          cuenta[k]?.[1] ? (
+            <li key={k}>
+              <span>{ESCALON[k]}</span>
+              <b>
+                {cuenta[k][0]} de {cuenta[k][1]}
+              </b>
+            </li>
+          ) : null,
+        )}
+      </ul>
+      <div className="u-familia">
+        <b>Para la familia:</b> en la Estrategia Nacional esto es «{estrategia}». {texto}
+      </div>
+      <div className="trabajo">
+        <span className="eti">🎯 Capacidad</span>
+        <strong>{c.nombre}</strong>
+      </div>
+      <div className="botones">
+        <button type="button" className="jugar" onClick={onJugar}>
+          <Ic n={ICONO.jugar} /> Jugar ahora
+        </button>
+        <button type="button" className="sec" onClick={onInicio}>
+          Volver al camino
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/**
+ * El mapa de Secundaria (04-11-2026): las cinco capacidades son las cinco zonas
+ * del altiplano y sus cuatro escalones, las paradas. Es el mismo dibujo que en
+ * Primaria (lib/juegosFamilia/mapas.js) y nada se bloquea por orden.
+ */
+function MapaSec({
+  lista,
+  prog,
+  hoy,
+  hijo,
+  total,
+  aviso,
+  candado,
+  onVolver,
+  onLista,
+  onJugar,
+  onCasa,
+  onNivel,
+}) {
+  const mapa = MAPAS.sec
+  const paradas = useMemo(() => paradasDelMapa(mapa.camino, lista.length * 4), [mapa, lista.length])
+  const [abierta, setAbierta] = useState(null)
+  const scroll = useRef(null)
+  const mundo = useRef(null)
+  const prDe = (c) => prog[c.id] ?? progresoVacio()
+  const sig = lista.find((c) => prDe(c).nivel !== 'OK') ?? null
+  const hechos = superados(lista, prog)
+  const iSig = sig ? lista.indexOf(sig) : lista.length - 1
+  const kKusi = sig ? iSig * 4 + ORDEN.indexOf(prDe(sig).nivel) : paradas.length - 1
+  const claveKusi = `familia-kusi:${hijo.id}:sec`
+  const [paso, setPaso] = useState(() => {
+    try {
+      const v = localStorage.getItem(claveKusi)
+      const n = v === null ? NaN : Number(v)
+      return Number.isInteger(n) && n >= 0 && n < kKusi ? n : null
+    } catch {
+      return null
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem(claveKusi, String(kKusi))
+    } catch {
+      /* sin almacenamiento: Kusi aparece directo en su parada */
+    }
+    if (paso === null) return undefined
+    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    const t = setTimeout(
+      () => setPaso((p) => (quieto || p === null || p + 1 >= kKusi ? null : p + 1)),
+      520,
+    )
+    return () => clearTimeout(t)
+  }, [paso, kKusi, claveKusi])
+  const kVisto = paso ?? kKusi
+  const kusi = paradas[kVisto]
+  const irAKusi = (suave) => {
+    const el = scroll.current
+    if (!el || !mundo.current || !kusi) return
+    const y = (kusi.y / 100) * mundo.current.offsetHeight
+    el.scrollTo?.({ top: y - el.clientHeight * 0.6, behavior: suave ? 'smooth' : 'auto' })
+  }
+  useEffect(() => {
+    const t = setTimeout(() => irAKusi(false), 0)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const c = abierta ? lista.find((x) => x.id === abierta) : null
+  return (
+    <div className="mapa-pantalla mapa-sec">
+      <div className="m-scroll" ref={scroll}>
+        <div
+          className="mundo"
+          ref={mundo}
+          style={{ backgroundImage: `url(${img3d(mapa.img)})` }}
+          role="list"
+          aria-label={`${hijo.grado}.° de Secundaria: ${mapa.nombre}`}
+        >
+          <svg
+            viewBox={`0 0 ${MAPA_ANCHO} ${MAPA_ALTO}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <polyline className="ruta-hecha" points={rutaHasta(mapa.camino, paradas, kVisto)} />
+          </svg>
+          {lista.map((cap, i) => {
+            const pr = prDe(cap)
+            const nivelI = ORDEN.indexOf(pr.nivel)
+            const sup = pr.nivel === 'OK'
+            const aqui = sig?.id === cap.id
+            const primera = paradas[i * 4]
+            const izq = primera.x > 50
+            return (
+              <div
+                key={cap.id}
+                role="listitem"
+                className={`zona ${aqui ? 'aqui' : ''} ${sup ? 'superado' : ''}`}
+              >
+                <button
+                  type="button"
+                  className={`letrero ${izq ? '' : 'der'} ${sup ? 'listo' : ''}`}
+                  style={{ left: `${izq ? 26.5 : 73.5}%`, top: `${primera.y + 1.2}%` }}
+                  onClick={() => setAbierta(cap.id)}
+                >
+                  <b>
+                    {i + 1}. {mapa.zonas[i]}
+                  </b>
+                  {aqui ? <span>{cap.nombre}</span> : null}
+                  {cap.modo === 'casa' ? <small>🏠 en casa</small> : null}
+                </button>
+                {ORDEN.map((k, n) => {
+                  const p = paradas[i * 4 + n]
+                  const est = sup || n < nivelI ? 'hecho' : n === nivelI ? 'actual' : 'falta'
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      className={`parada ${est} ${aqui && est === 'actual' ? 'kusi-aqui' : ''}`}
+                      style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                      aria-label={`${i + 1}. ${cap.nombre}: ${ESCALON[k]}${est === 'actual' ? ' (aquí está)' : est === 'hecho' ? ' (ya pasó)' : ''}`}
+                      onClick={() => setAbierta(cap.id)}
+                    >
+                      <span className="piedra">
+                        <Ic n={ICONO_ESCALON[k]} alt={ESCALON[k]} />
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )
+          })}
+          {kusi ? (
+            <>
+              <img
+                className="kusi3d m-kusi"
+                src={img3d(KUSI)}
+                alt=""
+                aria-hidden="true"
+                style={{ left: `${kusi.x}%`, top: `${kusi.y - 2.2}%` }}
+              />
+              {paso !== null ? (
+                <div
+                  className="juega-aqui avanza"
+                  style={{ left: `${kusi.x}%`, top: `${kusi.y - 6.8}%` }}
+                >
+                  ¡Subiendo!
+                </div>
+              ) : sig ? (
+                <button
+                  type="button"
+                  className="juega-aqui"
+                  style={{ left: `${kusi.x}%`, top: `${kusi.y - 6.8}%` }}
+                  onClick={() => setAbierta(sig.id)}
+                >
+                  ¡Juega aquí!
+                </button>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      </div>
+      <div className="m-hud">
+        <button type="button" className="m-pill" onClick={onVolver} aria-label="Volver">
+          <Ic n={ICONO.volver} />
+        </button>
+        <span className="m-pill m-tit">🎯 Capacidades · {hijo.grado}.°</span>
+        <span className="m-pill m-mon" title="Monedas">
+          <Ic n={ICONO.moneda} /> {total}
+        </span>
+        <span className="m-pill" title={`${hechos} de ${lista.length} superadas`}>
+          <Ic n={ICONO.trofeo} /> {hechos}/{lista.length}
+        </span>
+      </div>
+      <div className="m-avisos">{aviso}</div>
+      <div className="m-abajo">
+        <button type="button" className="m-pill" onClick={onLista}>
+          ☰ Ver como lista
+        </button>
+        <button type="button" className="m-ir" onClick={() => irAKusi(true)}>
+          <img className="kusi3d" src={img3d(KUSI)} alt="" /> Ir a Kusi
+        </button>
+      </div>
+      {c ? (
+        <>
+          <button
+            type="button"
+            className="m-velo"
+            aria-label="Cerrar"
+            onClick={() => setAbierta(null)}
+          />
+          <div className="hoja-parada" role="dialog" aria-label={c.nombre}>
+            <div className="asa" aria-hidden="true" />
+            <button
+              type="button"
+              className="h-cerrar"
+              aria-label="Cerrar"
+              onClick={() => setAbierta(null)}
+            >
+              ×
+            </button>
+            <div className="dom">
+              {lista.indexOf(c) + 1}. {mapa.zonas[lista.indexOf(c)]}
+            </div>
+            <TarjetaCap
+              c={c}
+              pr={prDe(c)}
+              hoy={hoy}
+              candado={candado}
+              onJugar={onJugar}
+              onCasa={onCasa}
+              onNivel={onNivel}
+            />
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
+/** La tarjeta de una capacidad: en la lista y en la hoja que abre cada parada del mapa. */
+function TarjetaCap({ c, pr, hoy, candado = () => false, onJugar, onCasa, onNivel }) {
+  const sup = pr.nivel === 'OK'
+  const repaso = tocaRepaso(pr, hoy)
+  const ultimo = pr.historial?.at(-1)
+  return (
+    <article className={`p-tarjeta cap ${sup ? 'superada' : ''}`}>
+      <div className="cap-cab">
+        <span className="cap-ic" aria-hidden="true">
+          {sup ? c.insignia : c.icono}
+        </span>
+        <div className="min-w-0">
+          <h3>{c.nombre}</h3>
+          <span className="dom">
+            {c.modo === 'juego' ? `🎮 ${c.juego}` : '🏠 En casa'}
+            {pr.monedas ? <span className="p-mon"> · 🪙 {pr.monedas}</span> : null}
+          </span>
+        </div>
+      </div>
+      <Camino c={c} pr={pr} hoy={hoy} />
+      {ultimo ? (
+        <div className="tipo">
+          Última vez ({fechaCorta(ultimo.fecha)}):{' '}
+          {ultimo.inicio
+            ? `prueba de inicio, empezó en ${ESCALON[ultimo.nivel] ?? ''}`
+            : ultimo.casa
+              ? `en casa, «${RESULTADO_CASA[ultimo.resultado] ?? ''}»`
+              : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
+        </div>
+      ) : null}
+      {c.modo === 'juego' ? (
+        <div className="cap-botones">
+          <button
+            type="button"
+            className={`jugar ${candado(c) ? 'candado' : sup && !repaso ? 'suave' : ''}`}
+            onClick={() => onJugar(c)}
+          >
+            {candado(c)
+              ? '🔒 Jugar con el Pase familia'
+              : repaso
+                ? '🔁 Hacer el repaso'
+                : sup
+                  ? 'Jugar otra vez'
+                  : necesitaPrueba(pr)
+                    ? '🧭 Empezar: prueba de 3 min'
+                    : '▶ Jugar'}
+          </button>
+          <button type="button" className="sec" onClick={() => onCasa(c)}>
+            🏠 Actividad en casa
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={`jugar casa-btn ${sup && !repaso ? 'suave' : ''}`}
+          onClick={() => onCasa(c)}
+        >
+          {repaso ? '🔁 Repasar en casa' : '🏠 Hacer en casa'}
+        </button>
+      )}
+      <ListaJuegosSec c={c} candado={candado(c)} onElegir={onJugar} />
+      <details className="cambiar">
+        <summary>Qué mira su maestro en esta capacidad</summary>
+        <ul className="cap-crit">
+          {c.criterios.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </details>
+      <details className="cambiar">
+        <summary>¿Su maestro lo marcó distinto? Cambiar el nivel</summary>
+        <div className="niveles">
+          {ORDEN.slice(0, 3).map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={k === pr.nivel}
+              onClick={() => onNivel(c, k)}
+            >
+              {ESCALON[k]}
+            </button>
+          ))}
+        </div>
+      </details>
+    </article>
+  )
+}
+
 function Inicio({
   lista,
   prog,
@@ -430,89 +897,18 @@ function Inicio({
       </div>
       <CaminoGeneral lista={lista} prog={prog} hijo={hijo} hechos={hechos} />
       <div className="caps">
-        {lista.map((c) => {
-          const pr = prog[c.id] ?? progresoVacio()
-          const sup = pr.nivel === 'OK'
-          const repaso = tocaRepaso(pr, hoy)
-          const ultimo = pr.historial?.at(-1)
-          return (
-            <article key={c.id} className={`p-tarjeta cap ${sup ? 'superada' : ''}`}>
-              <div className="cap-cab">
-                <span className="cap-ic" aria-hidden="true">
-                  {sup ? c.insignia : c.icono}
-                </span>
-                <div className="min-w-0">
-                  <h3>{c.nombre}</h3>
-                  <span className="dom">
-                    {c.modo === 'juego' ? `🎮 ${c.juego}` : '🏠 En casa'}
-                    {pr.monedas ? <span className="p-mon"> · 🪙 {pr.monedas}</span> : null}
-                  </span>
-                </div>
-              </div>
-              <Camino c={c} pr={pr} hoy={hoy} />
-              {ultimo ? (
-                <div className="tipo">
-                  Última vez ({fechaCorta(ultimo.fecha)}):{' '}
-                  {ultimo.casa
-                    ? `en casa, «${RESULTADO_CASA[ultimo.resultado] ?? ''}»`
-                    : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
-                </div>
-              ) : null}
-              {c.modo === 'juego' ? (
-                <div className="cap-botones">
-                  <button
-                    type="button"
-                    className={`jugar ${candado(c) ? 'candado' : sup && !repaso ? 'suave' : ''}`}
-                    onClick={() => onJugar(c)}
-                  >
-                    {candado(c)
-                      ? '🔒 Jugar con el Pase familia'
-                      : repaso
-                        ? '🔁 Hacer el repaso'
-                        : sup
-                          ? 'Jugar otra vez'
-                          : '▶ Jugar'}
-                  </button>
-                  <button type="button" className="sec" onClick={() => onCasa(c)}>
-                    🏠 Actividad en casa
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className={`jugar casa-btn ${sup && !repaso ? 'suave' : ''}`}
-                  onClick={() => onCasa(c)}
-                >
-                  {repaso ? '🔁 Repasar en casa' : '🏠 Hacer en casa'}
-                </button>
-              )}
-              <ListaJuegosSec c={c} candado={candado(c)} onElegir={onJugar} />
-              <details className="cambiar">
-                <summary>Qué mira su maestro en esta capacidad</summary>
-                <ul className="cap-crit">
-                  {c.criterios.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              </details>
-              <details className="cambiar">
-                <summary>¿Su maestro lo marcó distinto? Cambiar el nivel</summary>
-                <div className="niveles">
-                  {ORDEN.slice(0, 3).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      aria-pressed={k === pr.nivel}
-                      onClick={() => onNivel(c, k)}
-                    >
-                      {ESCALON[k]}
-                    </button>
-                  ))}
-                </div>
-              </details>
-            </article>
-          )
-        })}
+        {lista.map((c) => (
+          <TarjetaCap
+            key={c.id}
+            c={c}
+            pr={prog[c.id] ?? progresoVacio()}
+            hoy={hoy}
+            candado={candado}
+            onJugar={onJugar}
+            onCasa={onCasa}
+            onNivel={onNivel}
+          />
+        ))}
       </div>
       <div className="papa-titulo">Para la mamá o el papá</div>
       <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
@@ -596,9 +992,19 @@ function hablar(texto) {
   }
 }
 
-function Juego({ c, pr, ronda, nombre, hijo, onSalir, onTerminar }) {
-  const repaso = pr.nivel === 'OK'
-  const nivel = repaso ? 'L' : pr.nivel
+function Juego({
+  c,
+  pr,
+  ronda,
+  nombre,
+  hijo,
+  prueba = false,
+  onSalir,
+  onSaltarPrueba,
+  onTerminar,
+}) {
+  const repaso = pr.nivel === 'OK' && !prueba
+  const nivel = prueba ? (ronda[0]?.nivelPrueba ?? 'N') : repaso ? 'L' : pr.nivel
   const [j, setJ] = useState({
     i: 0,
     intentos: 0,
@@ -667,7 +1073,7 @@ function Juego({ c, pr, ronda, nombre, hijo, onSalir, onTerminar }) {
       }))
       return
     }
-    if (j.intentos >= 1) {
+    if (prueba || j.intentos >= 1) {
       setJ((x) => ({
         ...x,
         intentos: x.intentos + 1,
@@ -708,12 +1114,24 @@ function Juego({ c, pr, ronda, nombre, hijo, onSalir, onTerminar }) {
         <div className="reloj" />
       </div>
       <FranjaCap c={c} />
-      <MetaEnVivo res={j.res} total={ronda.length} nivel={nivel} repaso={repaso} />
+      {prueba ? (
+        <div className="prueba-aviso">
+          <span>
+            <Ic n={ICONO.brujula} /> Prueba de inicio: sin pistas, para saber dónde empieza.
+          </span>
+          <button type="button" className="enlace" onClick={onSaltarPrueba}>
+            Prefiero empezar desde el primer escalón
+          </button>
+        </div>
+      ) : (
+        <MetaEnVivo res={j.res} total={ronda.length} nivel={nivel} repaso={repaso} />
+      )}
       <div className="escena">
         <div className="tipo-juego">
           <span>
-            {repaso ? 'Repaso · ' : ''}
-            {nombre ?? c.juego} · {icono(nivel)}
+            {prueba ? 'Prueba de inicio · ' : repaso ? 'Repaso · ' : ''}
+            {nombre ?? c.juego} ·{' '}
+            <Ic n={ICONO_ESCALON[prueba ? (e.nivelPrueba ?? nivel) : nivel]} />
           </span>
           {e.tipo === 'lectura' ? (
             <button type="button" className="oir" onClick={() => hablar(`${e.titulo}. ${e.texto}`)}>
@@ -754,7 +1172,7 @@ function Juego({ c, pr, ronda, nombre, hijo, onSalir, onTerminar }) {
             )
           })}
         </div>
-        {!j.conPista && !j.marca ? (
+        {!prueba && !j.conPista && !j.marca ? (
           <>
             <div className="o-ayuda">¿No te sale?</div>
             <button
@@ -946,7 +1364,9 @@ function Camino({ c, pr, hoy }) {
       >
         {ORDEN.map((k, i) => (
           <li key={k} className={i < actual ? 'hecho' : i === actual ? 'aqui' : ''}>
-            <span className="cm-nodo">{icono(k)}</span>
+            <span className="cm-nodo">
+              <Ic n={ICONO_ESCALON[k]} alt="" />
+            </span>
             <span className="cm-nom">{NOMBRE_PASO[k]}</span>
             {i === actual && k !== 'OK' ? <span className="cm-aqui">Aquí</span> : null}
           </li>
