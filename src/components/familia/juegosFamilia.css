@@ -3774,3 +3774,209 @@
   color: var(--ink);
   box-shadow: 0 5px 0 #e0b748;
 }
+/* Kusi camina de parada en parada cuando subió desde la última visita. */
+.juegos-familia .m-kusi,
+.juegos-familia .juega-aqui {
+  transition:
+    left 0.5s ease-in-out,
+    top 0.5s ease-in-out;
+}
+.juegos-familia .juega-aqui.avanza {
+  background: #ffd34d;
+  color: #5a3a00;
+}
+.juegos-familia .juega-aqui.avanza::after {
+  border-top-color: #ffd34d;
+}
+/* Abajo: lista, revisión e «Ir a Kusi» */
+.juegos-familia .m-abajo {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 10;
+  max-width: 500px;
+  margin: 0 auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.juegos-familia .m-abajo .m-pill {
+  padding: 8px 11px;
+  font-size: 13px;
+  position: relative;
+}
+.juegos-familia .m-abajo .m-ir {
+  position: static;
+  margin-left: auto;
+}
+.juegos-familia .m-punto {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ee6a4f;
+  box-shadow: 0 0 0 2px #fff;
+}
+/* La vista en lista y la revisión: hojas que tapan el mapa */
+.juegos-familia .m-lista,
+.juegos-familia .m-revision {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  overflow-y: auto;
+  background: var(--bg);
+  padding: max(14px, env(safe-area-inset-top)) 14px 90px;
+}
+.juegos-familia .m-lista > *,
+.juegos-familia .m-revision > * {
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.juegos-familia .ml-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  position: relative;
+}
+.juegos-familia .ml-cab b {
+  font-size: 18px;
+  font-family: var(--display);
+}
+.juegos-familia .ml-cab .h-cerrar {
+  position: static;
+}
+.juegos-familia .m-lista ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .m-lista li button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 4px 10px;
+  text-align: left;
+  border: 0;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 10px 12px;
+  box-shadow: 0 3px 0 var(--line);
+}
+.juegos-familia .ml-n {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fam-soft);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+.juegos-familia .ml-t {
+  font-weight: 700;
+  line-height: 1.3;
+}
+.juegos-familia .ml-t em {
+  color: var(--fam);
+  font-style: normal;
+  font-weight: 800;
+}
+.juegos-familia .rv-lista {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.juegos-familia .rv-lista li {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+  box-shadow: 0 3px 0 var(--line);
+}
+.juegos-familia .rv-dom {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fam);
+  font-weight: 800;
+}
+.juegos-familia .rv-txt {
+  font-weight: 700;
+  line-height: 1.3;
+}
+.juegos-familia .rv-marcas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.juegos-familia .rv-marcas button {
+  border: 2px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 6px 4px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.juegos-familia .rv-marcas .rv-N[aria-pressed='true'] {
+  background: #fde3dc;
+  border-color: #ee6a4f;
+}
+.juegos-familia .rv-marcas .rv-P[aria-pressed='true'] {
+  background: #fff1c9;
+  border-color: #f2b53a;
+}
+.juegos-familia .rv-marcas .rv-L[aria-pressed='true'] {
+  background: #dcf5e6;
+  border-color: #2fae68;
+}
+.juegos-familia .rv-notas {
+  display: grid;
+  gap: 4px;
+  margin: 12px auto;
+  font-weight: 700;
+  font-size: 14px;
+}
+.juegos-familia .rv-notas textarea {
+  font: inherit;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+.juegos-familia .rv-botones {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .rv-botones a.jugar {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+}
+.juegos-familia .rv-ok {
+  text-align: center;
+  color: var(--fam);
+  font-weight: 800;
+}
+.juegos-familia .base-caja {
+  background: #fff4e0;
+  border: 2px dashed #e0a43a;
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+:root[data-tema='oscuro'] .juegos-familia .base-caja {
+  background: var(--sun-soft);
+}
