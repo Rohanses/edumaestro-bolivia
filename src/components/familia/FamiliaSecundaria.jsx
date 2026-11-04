@@ -204,7 +204,7 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
     const c = capacidadFamilia(pantalla.id)
     const pr = prDe(c.id)
     return (
-      <div className="juegos-familia familia-sec min-h-screen bg-surface">
+      <div className="juegos-familia familia-sec pantalla-juego min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10">
           <Juego
             key={pantalla.vez}

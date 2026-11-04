@@ -69,6 +69,7 @@ import {
   FIGURITA_3D,
   ICONO,
   ICONO_ESCALON,
+  ICONO_MATERIA,
   KUSI,
   img3d,
   lugarDe,
@@ -304,7 +305,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
     const a = aprendizajes.find((x) => x.id === pantalla.id)
     const pr = prDe(a.id)
     return (
-      <div className="juegos-familia min-h-screen bg-surface">
+      <div className="juegos-familia pantalla-juego min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10">
           <Juego
             key={pantalla.vez}
@@ -394,7 +395,9 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
     return (
       <div className="juegos-familia min-h-screen bg-surface">
         <section className="resultado mx-auto max-w-md px-4 pb-10 pt-6">
-          <div className="estrellas">⚡</div>
+          <div className="estrellas">
+            <Ic n={ICONO.cronometro} className="grande" />
+          </div>
           <h2>{pantalla.bien} bien en 60 segundos</h2>
           <p className="sub">El reto no cambia su nivel: es para divertirse con lo que ya sabe.</p>
           <div className="botones">
@@ -672,7 +675,7 @@ function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea, onGui
               onClick={() => onArea(area)}
             >
               <span className="m-icono" aria-hidden="true">
-                {m.icono}
+                <Ic n={ICONO_MATERIA[area]} className="grande" />
               </span>
               <span className="m-cuerpo">
                 <strong>{m.nombre}</strong>
@@ -784,7 +787,7 @@ function Camino({
           ‹ Materias
         </button>
         <div className="bc-tit">
-          {m.icono} {m.largo} · {hijo.grado}.°
+          <Ic n={ICONO_MATERIA[area]} /> {m.largo} · {hijo.grado}.°
         </div>
       </div>
       {aviso}
@@ -796,7 +799,8 @@ function Camino({
       </div>
       {hechos === lista.length ? <TarjetaGuia hijo={hijo} fin onAbrir={onGuia} /> : null}
       <div className="cumbre">
-        🏔️ <span>{hechos === lista.length ? '¡Llegaron a la cumbre!' : 'La cumbre'}</span>
+        <Ic n={hechos === lista.length ? ICONO.corona : ICONO.trofeo} />{' '}
+        <span>{hechos === lista.length ? '¡Llegaron a la cumbre!' : 'La cumbre'}</span>
       </div>
       <ol className="camino" reversed>
         {lista
@@ -945,7 +949,7 @@ function Camino({
                     ) : null}
                     {retoAlAzar(a.id) ? (
                       <button type="button" className="sec mini-btn" onClick={() => onMiniReto(a)}>
-                        ⚡ Mini reto de 2 minutos
+                        <Ic n={ICONO.rayo} /> Mini reto de 2 minutos
                       </button>
                     ) : null}
                     {a.modo === 'casa' && !sup ? (
@@ -978,7 +982,9 @@ function Camino({
           })
           .reverse()}
       </ol>
-      <div className="salida">🚶 Empiezan aquí</div>
+      <div className="salida">
+        <Ic n={ICONO.cohete} /> Empiezan aquí
+      </div>
     </>
   )
 }
@@ -999,7 +1005,9 @@ function Franja({ a }) {
       onClick={() => setAbierta((x) => !x)}
     >
       <span className="f-lin">
-        <span className="f-eti">🎯 Aprendizaje</span>
+        <span className="f-eti">
+          <Ic n={ICONO.diana} /> Aprendizaje
+        </span>
         <span className="f-flecha" aria-hidden="true">
           ▾
         </span>
@@ -1020,11 +1028,17 @@ export function MetaEnVivo({ res, total, nivel, repaso }) {
   const meta = umbral(total)
   const sig = ORDEN[ORDEN.indexOf(nivel) + 1]
   // En ⭐ no sube con una ronda: necesita lograrlo dos días distintos.
-  const titulo = repaso
-    ? '🔁 Repaso'
-    : nivel === 'L'
-      ? `${icono('L')} Meta de hoy`
-      : `${icono(nivel)} Camino a ${icono(sig)}`
+  const titulo = repaso ? (
+    '🔁 Repaso'
+  ) : nivel === 'L' ? (
+    <>
+      <IcEscalon nivel="L" /> Meta de hoy
+    </>
+  ) : (
+    <>
+      <IcEscalon nivel={nivel} /> Camino a <IcEscalon nivel={sig} />
+    </>
+  )
   return (
     <div className="meta-vivo">
       <div className="mv-top">
@@ -1266,7 +1280,7 @@ function MiniReto({ reto, sorpresa, conMonedas, onListo, onOtro }) {
     <div className="velo-reto" role="dialog" aria-modal="true" aria-label={reto.titulo}>
       <div className="reto-caja">
         <div className="r-ic" aria-hidden="true">
-          ⚡
+          <Ic n={ICONO.rayo} className="grande" />
         </div>
         <span className="r-eti">{sorpresa ? 'Mini reto sorpresa' : 'Mini reto'}</span>
         <h2>{reto.titulo}</h2>
@@ -1276,7 +1290,7 @@ function MiniReto({ reto, sorpresa, conMonedas, onListo, onOtro }) {
           className="oir"
           onClick={() => hablar(`${reto.titulo}. ${reto.texto}`)}
         >
-          🔊 Escuchar
+          <Ic n={ICONO.sonido} /> Escuchar
         </button>
         <div className="r-chips">
           <span>⏱ 2 minutos</span>
@@ -1387,7 +1401,7 @@ function Album({ hijo, total, onVolver }) {
             className="oir"
             onClick={() => hablar(`${abierta.n}. ${abierta.d}`)}
           >
-            🔊 Escuchar
+            <Ic n={ICONO.sonido} /> Escuchar
           </button>
         </div>
       ) : null}
@@ -1464,10 +1478,10 @@ function Fiesta({ tipo, a, pr, msg, onCerrar }) {
 
 // ── El juego ───────────────────────────────────────────────────────────────────
 const ETIQUETA_AYUDA = {
-  reparte: '🍬 Resolver con caramelos',
-  maple: '🥚 Resolver con el maple',
-  saltos: '🐸 Resolver con saltos',
-  tabla: '📋 Ver la tabla',
+  reparte: [ICONO.caramelo, 'Resolver con caramelos'],
+  maple: [ICONO.maple, 'Resolver con el maple'],
+  saltos: ['rana', 'Resolver con saltos'],
+  tabla: [ICONO.numeros, 'Ver la tabla'],
 }
 const CON_QUE = {
   reparte: 'los caramelos',
@@ -1476,7 +1490,11 @@ const CON_QUE = {
   tabla: 'la tabla',
 }
 const MARCA = { solo: 'ok', ayuda: 'ayu', no: 'mal' }
-const MODOS = { elige: '🎯 Elige', globos: '🎈 Globos', vf: '✅ ¿Verdad o mentira?' }
+const MODOS = {
+  elige: [ICONO.diana, 'Elige'],
+  globos: [ICONO.globo, 'Globos'],
+  vf: [ICONO.verdad, '¿Verdad o mentira?'],
+}
 const esFraccion = (o) => typeof o === 'string' && /^\d+\/\d+$/.test(o)
 
 function hablar(texto) {
@@ -1825,17 +1843,19 @@ function Juego({
               disabled={Boolean(j.marca)}
               onClick={() => elegirModo(m)}
             >
-              {MODOS[m]}
+              <Ic n={MODOS[m][0]} /> {MODOS[m][1]}
             </button>
           ))}
         </div>
       ) : null}
       <div className="escena">
         <div className="tipo-juego">
-          <span className="chip-juego">🎮 {tipoTxt}</span>
+          <span className="chip-juego">
+            <Ic n={ICONO.mando} /> {tipoTxt}
+          </span>
           {e.hablar ? (
             <button type="button" className="oir" onClick={() => hablar(e.hablar)}>
-              🔊 Escuchar
+              <Ic n={ICONO.sonido} /> Escuchar
             </button>
           ) : null}
         </div>
@@ -1843,7 +1863,7 @@ function Juego({
         {e.tipo === 'oral' || e.relato ? (
           <div className="relato">
             <button type="button" className="jugar" onClick={() => hablar(e.texto)}>
-              🔊 Escuchar el relato
+              <Ic n={ICONO.sonido} /> Escuchar el relato
             </button>
             {j.vioTexto ? (
               <div className="texto">{e.texto}</div>
@@ -1909,10 +1929,10 @@ function Juego({
             </div>
             <div className="vf-botones">
               <button type="button" className="op vf-si" onClick={() => decirVF(true)}>
-                ✅ Verdad
+                <Ic n={ICONO_ESCALON.OK} /> Verdad
               </button>
               <button type="button" className="op vf-no" onClick={() => decirVF(false)}>
-                ❌ Mentira
+                <Ic n={ICONO.cerrar} /> Mentira
               </button>
             </div>
           </div>
@@ -1972,7 +1992,7 @@ function Juego({
               className="ayuda grande-ayuda"
               onClick={() => cambiar({ abierta: true })}
             >
-              {ETIQUETA_AYUDA[e.ayudaTipo]}
+              <Ic n={ETIQUETA_AYUDA[e.ayudaTipo][0]} /> {ETIQUETA_AYUDA[e.ayudaTipo][1]}
             </button>
           </>
         ) : null}
@@ -1988,7 +2008,7 @@ function Juego({
                   : modo === 'vf' && e.vfHecho
                     ? '¡Bien visto! Ahora elige la correcta.'
                     : modo === 'globos' && !conMesa
-                      ? '¡Revienta el globo que tiene la respuesta! 🎈'
+                      ? '¡Revienta el globo que tiene la respuesta!'
                       : prueba && j.i === 0
                         ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda. Si no sabes, no pasa nada: así elijo tu juego.`
                         : prueba
@@ -2021,7 +2041,11 @@ function Compa({ estado, texto, clave }) {
     <div className={`compa ${estado}`}>
       <Llama estado={estado} />
       <div key={clave} className="globo" role="status">
-        {estado === 'bien' ? <span className="mas-moneda">+🪙</span> : null}
+        {estado === 'bien' ? (
+          <span className="mas-moneda">
+            +<Ic n={ICONO.moneda} />
+          </span>
+        ) : null}
         {texto}
       </div>
     </div>
@@ -2334,8 +2358,9 @@ function Resultado({
   return (
     <section className="resultado">
       <div className="estrellas" aria-label={`${estrellas} de 3 estrellas`}>
-        {'⭐'.repeat(estrellas)}
-        <span style={{ opacity: 0.25 }}>{'⭐'.repeat(3 - estrellas)}</span>
+        {[0, 1, 2].map((k) => (
+          <Ic key={k} n={ICONO_ESCALON.L} className={`grande ${k < estrellas ? '' : 'apagada'}`} />
+        ))}
       </div>
       <h2>
         {estrellas === 3 ? '¡Lo lograste!' : estrellas === 2 ? '¡Vas muy bien!' : '¡Buen intento!'}
@@ -2488,7 +2513,7 @@ function Resultado({
         ) : null}
         {a.id === 'mat-3-n-f0' && nivelJugado === 'L' ? (
           <button type="button" className="sec" onClick={onReto}>
-            ⚡ Reto: carrera de 60 segundos
+            <Ic n={ICONO.cronometro} /> Reto: carrera de 60 segundos
           </button>
         ) : null}
       </SiguientePaso>
@@ -2583,7 +2608,7 @@ function ListaJuegos({ a, nivel, candado, onElegir }) {
           className="chip-elige"
           onClick={() => onElegir(a, x.clave)}
         >
-          {candado ? '🔒 ' : '🎮 '}
+          {candado ? '🔒 ' : <Ic n={ICONO.mando} />}
           {x.nombre}
         </button>
       ))}
