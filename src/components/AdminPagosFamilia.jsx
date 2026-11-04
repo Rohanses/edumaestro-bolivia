@@ -6,6 +6,7 @@ import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 import { fetchPagosFamilia, revisarPagoFamilia, urlComprobante } from '../lib/adminQueries.js'
 import { PLANES_PASE } from '../lib/paseFamilia.js'
+import MiniaturaComprobante from './MiniaturaComprobante.jsx'
 
 const fecha = (iso) =>
   iso
@@ -19,7 +20,7 @@ const fecha = (iso) =>
  * `pase_hasta` de un hijo. Si se adelantó al subirlo, confirmar no cambia
  * nada y rechazar le quita esos días.
  */
-export default function AdminPagosFamilia() {
+export default function AdminPagosFamilia({ onRevisado = () => {} }) {
   const { toast, confirmar } = useToast()
   const [estado, setEstado] = useState('pendiente')
   const [version, setVersion] = useState(0)
@@ -53,6 +54,7 @@ export default function AdminPagosFamilia() {
       await revisarPagoFamilia(p.id, aprobar)
       toast(aprobar ? 'Pago confirmado' : 'Pago rechazado')
       setVersion((v) => v + 1)
+      onRevisado()
     } catch (e) {
       toast(e.message, 'error')
     } finally {
@@ -105,14 +107,13 @@ export default function AdminPagosFamilia() {
             </p>
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
               <span>{fecha(p.creado)}</span>
-              <button
-                type="button"
-                onClick={() => verFoto(p.imagen_path)}
-                className="font-medium text-primary hover:underline"
-              >
-                Ver comprobante
-              </button>
             </div>
+            <MiniaturaComprobante
+              path={p.imagen_path}
+              onAbrir={(url) =>
+                url ? window.open(url, '_blank', 'noopener') : verFoto(p.imagen_path)
+              }
+            />
             {estado === 'pendiente' && p.adelantado ? (
               <p className="text-xs text-slate-600">Ya se activó al subirlo.</p>
             ) : null}

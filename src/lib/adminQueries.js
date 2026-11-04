@@ -331,6 +331,27 @@ export async function urlComprobante(path) {
 }
 
 /**
+ * Cuántos comprobantes esperan revisión: los de maestros y los del Pase
+ * familia. Es lo que se ve en la pestaña «💳 Pagos (N)» y en el Tablero.
+ * Si la tabla de familias todavía no existe, cuenta 0 y no rompe el panel.
+ */
+export async function contarPagosPendientes() {
+  await authReady
+  const contar = async (tabla) => {
+    const { count, error } = await supabase
+      .from(tabla)
+      .select('id', { count: 'exact', head: true })
+      .eq('estado', 'pendiente')
+    return error ? 0 : (count ?? 0)
+  }
+  const [maestros, familias] = await Promise.all([
+    contar('comprobantes_pago'),
+    contar('familia_pagos'),
+  ])
+  return { maestros, familias, total: maestros + familias }
+}
+
+/**
  * Venta directa: el paquete que el admin cobra en persona o por WhatsApp y
  * acredita a mano. Es una VENTA, no una cortesía, y por eso se asienta con su
  * propio tipo: `recarga_manual` mezclaba los regalos con lo vendido fuera de la

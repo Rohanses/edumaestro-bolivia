@@ -95,6 +95,13 @@ describe('AdminTablero', () => {
     expect(screen.getByText(/20 actividades en 7 días/)).toBeTruthy()
   })
 
+  // Los pagos del Pase familia están en otra tabla: antes esperaban sin que el
+  // tablero los contara (04-11-2026).
+  it('«Por atender» suma también los pagos de familias', () => {
+    render(<AdminTablero datos={DATOS} pagosFamiliaPendientes={3} />)
+    expect(screen.getByText(/5 pagos · 1 mensajes/)).toBeTruthy()
+  })
+
   it('mientras no llegan los datos no pinta cifras inventadas', () => {
     const { container } = render(<AdminTablero datos={null} />)
     expect(container.textContent).toBe('')
