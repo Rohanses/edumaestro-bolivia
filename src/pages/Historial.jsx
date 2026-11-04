@@ -9,7 +9,7 @@ import { track } from '../lib/analytics.js'
 import { descargarPDCGuardado } from './Dashboard.jsx'
 import { clonarPDCComoBorrador } from '../lib/clonarPDC.js'
 import { agruparPDCs, areasDePDC, masReciente, nombreTrimestre } from '../lib/misPDC.js'
-import { borrarBorrador, listarBorradores } from '../lib/pdcBorradoresQueries.js'
+import { borrarBorrador, leerBorrador, listarBorradores } from '../lib/pdcBorradoresQueries.js'
 import { nombreDelNumero } from '../lib/ceaSemestral.js'
 import { borradoresVigentes, copiasDe } from '../lib/borradoresVigentes.js'
 import { restaurarBorradorDeCuenta } from '../lib/borradorNuevoPDC.js'
@@ -191,8 +191,10 @@ export default function Historial() {
     navigate('/nuevo-pdc')
   }
 
+  // Con lo guardado en el equipo la lista sale al instante; mientras, se baja
+  // del servidor sólo lo nuevo (lib/sincronizarPDCs.js).
   useEffect(() => {
-    fetchPDCs({ userId: user?.id })
+    fetchPDCs({ userId: user?.id, alInstante: true })
   }, [fetchPDCs, user?.id])
 
   // Los PDC sin terminar viven aparte (no cuestan créditos hasta descargarlos) y
@@ -207,8 +209,20 @@ export default function Historial() {
       })
   }, [user?.id])
 
-  const seguirBorrador = (b) => {
-    navigate(restaurarBorradorDeCuenta({ id: b.id, payload: b.payload }))
+  // La lista trae sólo un resumen de cada borrador; el PDC completo se pide
+  // aquí. Nunca se restaura el resumen: se guardaría encima del borrador.
+  const [abriendoBorrador, setAbriendoBorrador] = useState(null)
+  const seguirBorrador = async (b) => {
+    if (abriendoBorrador) return
+    setAbriendoBorrador(b.id)
+    try {
+      const completo = b._resumen ? await leerBorrador(b.id) : b
+      navigate(restaurarBorradorDeCuenta({ id: completo.id, payload: completo.payload }))
+    } catch (e) {
+      toast(`${e.message} Revisa tu conexión e inténtalo de nuevo.`, 'error')
+    } finally {
+      setAbriendoBorrador(null)
+    }
   }
 
   const descartarBorrador = async (b) => {
@@ -486,7 +500,11 @@ export default function Historial() {
                   .filter(Boolean)
                   .join(' · ')}
               >
-                <Button size="sm" onClick={() => seguirBorrador(b)}>
+                <Button
+                  size="sm"
+                  loading={abriendoBorrador === b.id}
+                  onClick={() => seguirBorrador(b)}
+                >
                   Seguir
                 </Button>
                 <button
