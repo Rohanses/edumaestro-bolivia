@@ -1,3 +1,4 @@
+import { encabezadoInstitucional } from './membreteDocx.js'
 import { descargarArchivo } from './descargarArchivo.js'
 import { sufijoPDC } from './temasPdc.js'
 import { PUNTOS_FICHA, tablaFicha } from './registroEnPapel.js'
@@ -5,7 +6,9 @@ import {
   AlignmentType,
   BorderStyle,
   Document,
+  ImageRun,
   Packer,
+  PageBreak,
   Paragraph,
   ShadingType,
   Table,
@@ -29,6 +32,7 @@ import {
   PUNTOS_TOTALES,
   ESCALA_AUTOEVAL,
   indicadoresAutoevaluacion,
+  ASPECTOS_AUTOEVAL,
   planDiagnostico,
 } from './evaluacion.js'
 import { actividadesDePDC, esCualitativo } from './actividadesEvaluativas.js'
@@ -40,6 +44,14 @@ import {
   propiedadesPagina,
 } from './orientacionDocx.js'
 import { lineasConVineta } from './pdcFormato.js'
+import { TITULO_VERIFICACION } from './estrategiaEnMateria.js'
+import {
+  NOTA_MATERIAL,
+  TITULO_MATERIAL,
+  paginaImpresa,
+  paginasDelMaterial,
+  urlPagina,
+} from './estrategiaSecundaria.js'
 import { FORMATOS_PDC } from '../constants/formatosPDC.js'
 import { estudiantesConAdaptacion, etiquetaFila, nombreNecesidad } from './adaptacionesTemas.js'
 import { unidadesDelPlan } from './unidadesCEA.js'
@@ -621,6 +633,11 @@ function textoCriterios(criterios) {
     bloque('SER', criterios?.ser),
     bloque('SABER', criterios?.saber),
     bloque('HACER', criterios?.hacer),
+    // La verificación de la Estrategia Nacional (lib/estrategiaEnMateria.js):
+    // aparte, sin número de orden, porque no es un criterio con puntaje.
+    ...(criterios?.verificacion?.length
+      ? [`${TITULO_VERIFICACION}:\n${criterios.verificacion.join('\n')}`]
+      : []),
   ].join('\n\n')
 }
 
@@ -630,7 +647,7 @@ function textoCriterios(criterios) {
  * No es una variante del PDC: es otro documento (RM 0001/2026 Alternativa,
  * art. 28.I.a.2). La unidad tematica encabeza la fila, la metodologia reune los
  * cuatro momentos y la evaluacion va por dimensiones —con DECIDIR, que en
- * Educacion Regular no lleva criterio (Art. 31.4) pero en EPJA tiene 10 puntos
+ * Educacion Regular no lleva criterio (Art. 29 II) pero en EPJA tiene 10 puntos
  * propios (RM 0183/2024, art. 13)—.
  *
  * Se dibuja aparte y no reusando `tablaPrincipal` porque casi nada coincide:
@@ -1015,6 +1032,159 @@ function tablaAdaptaciones(significativas) {
   })
 }
 
+/**
+ * Las actividades de fortalecimiento que el maestro añadió (lib/bancoFortalecimiento.js):
+ * una tabla por objetivo, con una columna por estación. Van en su propio
+ * apartado, después del plan y antes de las adaptaciones: son para el grupo que
+ * aún no logra un contenido básico del grado, no para un estudiante con
+ * necesidades educativas.
+ */
+function tablasFortalecimiento(lista) {
+  const NOMBRE = {
+    N: 'No logrado · apoyo intensivo',
+    P: 'En proceso · consolidación',
+    L: 'Logrado · profundización',
+  }
+  const hijos = [
+    parrafo('ACTIVIDADES DE FORTALECIMIENTO', { bold: true, size: 20 }),
+    parrafo(
+      'RM 0001/2026, Art. 50, y Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026. El curso trabaja por estaciones según el diagnóstico.',
+      { size: 16 },
+    ),
+  ]
+  for (const f of lista) {
+    const claves = Object.keys(f.estaciones ?? {})
+    if (!claves.length) continue
+    const ancho = Math.floor(ANCHO_TABLA / claves.length)
+    const anchos = claves.map((_, i) => (i === claves.length - 1 ? ANCHO_TABLA - ancho * i : ancho))
+    const filaAncha = (children, opciones = {}) =>
+      new TableRow({
+        children: [celda({ children, width: ANCHO_TABLA, colSpan: claves.length, ...opciones })],
+      })
+    const rotulo =
+      f.clave === 'ini'
+        ? `${f.dominio} · ${f.grado === 1 ? 'Primer' : 'Segundo'} año`
+        : `${f.materia} ${f.grado}.° · ${f.dominio}`
+    hijos.push(
+      new Table({
+        width: { size: esc(ANCHO_TABLA), type: WidthType.DXA },
+        columnWidths: escLista(anchos),
+        borders: BORDES_TABLA,
+        rows: [
+          filaAncha(
+            [
+              new Paragraph({
+                children: [run(rotulo.toUpperCase(), { bold: true, color: 'FFFFFF', size: 17 })],
+              }),
+            ],
+            { fill: AZUL },
+          ),
+          filaAncha([
+            new Paragraph({
+              children: [run('Objetivo de fortalecimiento: ', { bold: true }), run(f.objetivo || '')],
+            }),
+            new Paragraph({ children: [run('Propósito: ', { bold: true }), run(f.proposito || '')] }),
+            ...(f.fuente
+              ? [new Paragraph({ children: [run('Fuente: ', { bold: true }), run(f.fuente, { size: 16 })] })]
+              : []),
+          ]),
+          new TableRow({
+            children: claves.map((k, i) =>
+              celda({
+                children: [parrafo(NOMBRE[k] ?? k, { bold: true, align: AlignmentType.CENTER })],
+                width: anchos[i],
+                fill: AZUL_CLARO,
+                vAlign: VerticalAlign.CENTER,
+              }),
+            ),
+          }),
+          new TableRow({
+            children: claves.map((k, i) =>
+              celda({
+                children: [
+                  parrafo(f.estaciones[k]?.titulo || '', { bold: true }),
+                  ...parrafosMulti(f.estaciones[k]?.actividad || ''),
+                ],
+                width: anchos[i],
+              }),
+            ),
+          }),
+          filaAncha([
+            new Paragraph({
+              children: [run('Verificación al cierre: ', { bold: true }), run(f.verificacion || '')],
+            }),
+          ]),
+        ],
+      }),
+      parrafo(''),
+    )
+  }
+  return hijos
+}
+
+/**
+ * Secundaria: las páginas del documento del Ministerio con la actividad
+ * completa de la Estrategia (lib/estrategiaSecundaria.js). En la tabla del PDC
+ * va sólo lo que se hace en pocas líneas; la lectura, las tablas y los dibujos
+ * que el maestro necesita para darla están aquí, tal como los publicó el
+ * Ministerio. Sin red, el Word sale igual y dice dónde encontrarlas.
+ */
+// Una página carta a 96 ppp (816 × 1056) achicada para que entre también en el
+// PDC horizontal, cuyo alto útil es menor.
+const PAGINA_ANCHO = 464
+const PAGINA_ALTO = 600
+
+async function anexoMaterialSecundaria(material) {
+  const hijos = [
+    new Paragraph({ children: [new PageBreak()] }),
+    parrafo(TITULO_MATERIAL, { bold: true, size: 20 }),
+    parrafo(NOTA_MATERIAL, { size: 16 }),
+    ...material.map((m) =>
+      parrafo(
+        `• ${m.titulo} · ${m.capacidad} · ${m.area} (pág. ${paginaImpresa(m.paginas[0])}${m.paginas[1] > m.paginas[0] ? `-${paginaImpresa(m.paginas[1])}` : ''} del documento)`,
+        { size: 17 },
+      ),
+    ),
+  ]
+  const paginas = paginasDelMaterial(material)
+  const imagenes = await Promise.all(
+    paginas.map(async (n) => {
+      try {
+        const r = await fetch(urlPagina(n))
+        if (!r.ok) return null
+        return new Uint8Array(await r.arrayBuffer())
+      } catch {
+        return null
+      }
+    }),
+  )
+  if (imagenes.some((x) => !x)) {
+    hijos.push(
+      parrafo(
+        'No se pudieron adjuntar todas las páginas (sin conexión). Están en el Anexo 1 del documento del Ministerio, en las páginas indicadas.',
+        { italics: true, size: 16 },
+      ),
+    )
+  }
+  for (const data of imagenes) {
+    if (!data) continue
+    hijos.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new ImageRun({
+            type: 'jpg',
+            data,
+            transformation: { width: PAGINA_ANCHO, height: PAGINA_ALTO },
+          }),
+        ],
+      }),
+    )
+  }
+  hijos.push(parrafo(''))
+  return hijos
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // DOCUMENTO COMPLETO + DESCARGA
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1195,6 +1365,11 @@ async function armarDocxPDC(datos, orientacion) {
     })
   }
 
+  const material = areasParaTabla.flatMap((a) => a.materialEstrategia ?? [])
+  if (material.length) hijos.push(...(await anexoMaterialSecundaria(material)))
+
+  if (d.fortalecimiento?.length) hijos.push(...tablasFortalecimiento(d.fortalecimiento))
+
   // Sin estudiantes no se imprime: sus filas en blanco ocupaban una hoja casi vacía.
   if (estudiantesConAdaptacion(d.adaptaciones?.significativas).length > 0) {
     hijos.push(tablaAdaptaciones(d.adaptaciones?.significativas))
@@ -1219,6 +1394,7 @@ async function empaquetar(hijos, orientacion, d) {
     },
     sections: [
       {
+        ...(await encabezadoInstitucional(d)),
         properties: {
           page: propiedadesPagina(orientacion),
         },
@@ -1392,7 +1568,7 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
       : [
           parrafo('Ponderación oficial 2026 (RM N° 0001/2026)', { bold: true, size: 18 }),
           tablaPonderacion(),
-          parrafo('La autoevaluación (Ser y Decidir) se valora en su propio instrumento.', {
+          parrafo('La autoevaluación (5 puntos) se valora en su propio instrumento.', {
             italics: true,
             size: 16,
           }),
@@ -1417,7 +1593,7 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// AUTOEVALUACIÓN del estudiante (Ser + Decidir, 5 pts) — Reglamento Art. 29
+// AUTOEVALUACIÓN del estudiante (convivencia + participación, 5 pts) — RM 0001/2026, Art. 29
 // ─────────────────────────────────────────────────────────────────────────────
 
 function tablaAutoevaluacion(area = '') {
@@ -1429,14 +1605,14 @@ function tablaAutoevaluacion(area = '') {
     new TableRow({
       tableHeader: true,
       children: [
-        celdaEncabezado('Dimensión', anchos[0]),
+        celdaEncabezado('Aspecto', anchos[0]),
         celdaEncabezado('Me evalúo: ¿cómo lo hago?', anchos[1]),
         ...ESCALA_AUTOEVAL.map((e, i) => celdaEncabezado(e, anchos[2 + i])),
       ],
     }),
   ]
   const filasPorDim = indicadoresAutoevaluacion(area)
-  ;['Ser', 'Decidir'].forEach((dim) => {
+  ASPECTOS_AUTOEVAL.forEach((dim) => {
     const items = filasPorDim.filter((f) => f.dimension === dim)
     items.forEach((row, idx) => {
       const celdas = []
@@ -1480,8 +1656,8 @@ export async function generarYDescargarAutoevaluacion(datos) {
     parrafo('AUTOEVALUACIÓN DEL ESTUDIANTE', { bold: true, size: 22, align: AlignmentType.CENTER }),
     parrafo(
       d.nivel === 'Inicial'
-        ? 'Dimensiones Ser y Decidir · autoevaluación cualitativa (sin puntaje)'
-        : 'Dimensiones Ser y Decidir · vale 5 puntos · UNA vez por trimestre',
+        ? 'Convivencia y participación · autoevaluación cualitativa (sin puntaje)'
+        : 'Convivencia y participación · vale 5 puntos · UNA vez por trimestre',
       { size: 18, align: AlignmentType.CENTER },
     ),
     parrafo(''),
@@ -1630,9 +1806,11 @@ function tablaActividades(items, { conPuntos = true } = {}) {
             celda({
               children: [
                 parrafo(it.dimension, { bold: true }),
-                // Decidir no lleva criterio en el PDC de Regular (Art. 31.4):
-                // sus actividades se registran en la autoevaluación.
-                ...(it.enAutoevaluacion ? [parrafo('(autoevaluación)', { size: 14 })] : []),
+                // En CEA el Decidir se conserva, pero sus puntos siguen yendo a
+                // la autoevaluación. En Regular ya se rotula «Autoevaluación».
+                ...(it.enAutoevaluacion && it.dimension === 'Decidir'
+                  ? [parrafo('(autoevaluación)', { size: 14 })]
+                  : []),
               ],
               width: anchos[1],
             }),
@@ -1761,8 +1939,8 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
               'valoración es cualitativa y permanente (RM N° 0190/2024): se observa el proceso, sin ' +
               'puntaje. Selecciona, adapta o amplía las que apliques con tu grupo.'
           : 'Batería de 10 a 15 actividades por tema, elegidas según el área y el año de escolaridad. ' +
-              'El puntaje sigue la RM 0001/2026 —Ser 10 · Saber 45 · Hacer 40— y los ítems de Decidir se ' +
-              'registran en la autoevaluación (5 pts): cada tema suma 100. Selecciona, adapta o amplía ' +
+              'El puntaje sigue la RM 0001/2026 —Ser 10 · Saber 45 · Hacer 40— y los ítems de ' +
+              'autoevaluación suman 5 pts: cada tema suma 100. Selecciona, adapta o amplía ' +
               'las actividades que apliques con tu grupo.',
         { italics: true, size: 16 },
       ),

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 225" role="img" aria-label="Un camino que baja en zigzag con 5 paradas numeradas: 1 ¿Dónde?, 2 ¿Quiénes?, 3 ¿Qué pasó?, 4 ¿Qué problema hubo?, 5 ¿Cómo terminó?" stroke-linecap="round" stroke-linejoin="round">
+<path d="M 38 26 C 38 52, 72 43, 72 69 C 72 95, 38 86, 38 112 C 38 138, 72 129, 72 155 C 72 181, 38 172, 38 198" class="ink" stroke-width="6" stroke-dasharray="1 11"/>
+<circle cx="38" cy="26" r="16" class="warm"/><circle cx="38" cy="26" r="16" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="38" y="32" font-size="16" text-anchor="middle">1</text>
+<text class="lbl" x="100" y="32" font-size="15" text-anchor="start">¿Dónde?</text>
+<circle cx="72" cy="69" r="16" class="warm"/><circle cx="72" cy="69" r="16" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="72" y="75" font-size="16" text-anchor="middle">2</text>
+<text class="lbl" x="100" y="75" font-size="15" text-anchor="start">¿Quiénes?</text>
+<circle cx="38" cy="112" r="16" class="warm"/><circle cx="38" cy="112" r="16" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="38" y="118" font-size="16" text-anchor="middle">3</text>
+<text class="lbl" x="100" y="118" font-size="15" text-anchor="start">¿Qué pasó?</text>
+<circle cx="72" cy="155" r="16" class="warm"/><circle cx="72" cy="155" r="16" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="72" y="161" font-size="16" text-anchor="middle">4</text>
+<text class="lbl" x="100" y="161" font-size="15" text-anchor="start">¿Qué problema hubo?</text>
+<circle cx="38" cy="198" r="16" class="warm"/><circle cx="38" cy="198" r="16" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="38" y="204" font-size="16" text-anchor="middle">5</text>
+<text class="lbl" x="100" y="204" font-size="15" text-anchor="start">¿Cómo terminó?</text>
+</svg>

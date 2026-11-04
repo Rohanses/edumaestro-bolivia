@@ -1,0 +1,4 @@
+{
+ "alt": "Arriba, 5 fichas claras con signo más (ganar 1) y debajo 3 fichas oscuras con signo menos (perder 1). Cada clara con una oscura forma un par cero, encerrado con línea punteada: hay 3 pares y se sacan. Quedan 2 claras. Abajo: (+5) + (−3) = +2.",
+ "pie": "El ejemplo resuelto: una clara y una oscura juntas valen 0; se sacan los pares y se mira qué color sobra."
+}

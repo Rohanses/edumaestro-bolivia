@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 235" role="img" aria-label="Tabla de dos columnas: D (decenas) y U (unidades). En la columna D hay 3 barras y en la U 4 puntos. Debajo de la D está escrito 3 y debajo de la U 4: treinta y cuatro. Al lado: una barra vale 10 y un punto vale 1." stroke-linecap="round" stroke-linejoin="round">
+<rect x="14" y="10" width="200" height="150" rx="6" class="soft"/><rect x="14" y="10" width="200" height="150" rx="6" class="ink" stroke-width="2.5"/>
+<line x1="114" y1="10" x2="114" y2="160" class="ink" stroke-width="2.5"/>
+<line x1="14" y1="42" x2="214" y2="42" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="64" y="33" font-size="18" text-anchor="middle">D</text>
+<text class="lbl b" x="164" y="33" font-size="18" text-anchor="middle">U</text>
+<polygon points="40.5,56 40.5,146 47.5,146 47.5,56" class="warm"/><polygon points="40.5,56 40.5,146 47.5,146 47.5,56" class="ink" stroke-width="2"/>
+<polygon points="60.5,56 60.5,146 67.5,146 67.5,56" class="warm"/><polygon points="60.5,56 60.5,146 67.5,146 67.5,56" class="ink" stroke-width="2"/>
+<polygon points="80.5,56 80.5,146 87.5,146 87.5,56" class="warm"/><polygon points="80.5,56 80.5,146 87.5,146 87.5,56" class="ink" stroke-width="2"/>
+<circle cx="150" cy="80" r="7" class="ink-fill"/>
+<circle cx="178" cy="80" r="7" class="ink-fill"/>
+<circle cx="150" cy="116" r="7" class="ink-fill"/>
+<circle cx="178" cy="116" r="7" class="ink-fill"/>
+<text class="lbl b" x="64" y="194" font-size="30" text-anchor="middle">3</text>
+<text class="lbl b" x="164" y="194" font-size="30" text-anchor="middle">4</text>
+<text class="lbl b" x="114" y="222" font-size="15" text-anchor="middle">34: treinta y cuatro</text>
+<polygon points="240.5,56 240.5,96 247.5,96 247.5,56" class="warm"/><polygon points="240.5,56 240.5,96 247.5,96 247.5,56" class="ink" stroke-width="2"/>
+<text class="lbl" x="262" y="82" font-size="16" text-anchor="start">= 10</text>
+<circle cx="244" cy="126" r="7" class="ink-fill"/>
+<text class="lbl" x="262" y="132" font-size="16" text-anchor="start">= 1</text>
+</svg>

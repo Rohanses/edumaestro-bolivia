@@ -63,6 +63,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,woff2}'],
+        // La imagen que muestran WhatsApp y Facebook al compartir el enlace: la
+        // app nunca la pinta, así que no vale 242 KB de datos en la primera visita.
+        globIgnores: ['**/og-imagen.png'],
         cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
         // EL SERVICE WORKER NUEVO SE ACTIVA SOLO, Y ESTO NO ES OPCIONAL.
         //

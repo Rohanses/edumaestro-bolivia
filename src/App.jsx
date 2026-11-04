@@ -24,6 +24,7 @@ const NuevoPDCEspecial = lazy(() => import('./pages/NuevoPDCEspecial.jsx'))
 const Historial = lazy(() => import('./pages/Historial.jsx'))
 const CuadernoPedagogico = lazy(() => import('./pages/CuadernoPedagogico.jsx'))
 const Biblioteca = lazy(() => import('./pages/Biblioteca.jsx'))
+const PacksDidacticos = lazy(() => import('./pages/PacksDidacticos.jsx'))
 const Tutoriales = lazy(() => import('./pages/Tutoriales.jsx'))
 const Perfil = lazy(() => import('./pages/Perfil.jsx'))
 const Suscripcion = lazy(() => import('./pages/Suscripcion.jsx'))
@@ -31,6 +32,8 @@ const CentroAyuda = lazy(() => import('./pages/CentroAyuda.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const Terminos = lazy(() => import('./pages/Terminos.jsx'))
 const Privacidad = lazy(() => import('./pages/Privacidad.jsx'))
+const Familia = lazy(() => import('./pages/Familia.jsx'))
+const FamiliaEntrar = lazy(() => import('./pages/FamiliaEntrar.jsx'))
 
 // Mientras la app arranca gira el propio logo, no un disco anónimo: el maestro
 // ve la marca trabajando en vez de una rueda de espera cualquiera.
@@ -42,10 +45,15 @@ function Cargando() {
   )
 }
 
+// Las cuentas del Espacio familia no tienen nada que hacer en el Inicio del
+// maestro: van a su propio espacio.
+const esFamilia = (profile) => profile?.tipo_cuenta === 'familia'
+
 function RutaProtegida({ children, conBienvenida = false }) {
-  const { user, loading } = useAuth()
+  const { user, profile, loading } = useAuth()
   if (loading) return <Cargando />
   if (!user) return <Navigate to="/login" replace />
+  if (esFamilia(profile)) return <Navigate to="/familia" replace />
   // Google vuelve a /dashboard: quien venía de crear su cuenta sigue en el
   // paso 2 del registro (ver lib/registroPasos.js).
   if (conBienvenida && hayBienvenida()) return <Navigate to="/bienvenida" replace />
@@ -53,8 +61,9 @@ function RutaProtegida({ children, conBienvenida = false }) {
 }
 
 function RutaPublica({ children }) {
-  const { user, loading } = useAuth()
+  const { user, profile, loading } = useAuth()
   if (loading) return <Cargando />
+  if (user && esFamilia(profile)) return <Navigate to="/familia" replace />
   // Recién registrado: sigue con los pasos 2 y 3 en vez de ir al Inicio.
   if (user) return <Navigate to={hayBienvenida() ? '/bienvenida' : '/dashboard'} replace />
   return children
@@ -66,6 +75,14 @@ function RutaAdmin({ children }) {
   if (user && profile === null) return <Cargando /> // perfil aún cargando
   if (profile?.rol !== 'admin') return <Navigate to="/dashboard" replace />
   return children
+}
+
+// Con sesión no hay nada que crear: directo al espacio.
+function FamiliaEntrarRuta() {
+  const { user, loading } = useAuth()
+  if (loading) return <Cargando />
+  if (user) return <Navigate to="/familia" replace />
+  return <FamiliaEntrar />
 }
 
 export default function App() {
@@ -113,6 +130,9 @@ export default function App() {
                     }
                   />
                   <Route path="/restablecer" element={<RestablecerPassword />} />
+                  {/* Espacio familia: el padre con su cuenta, sin el menú del maestro. */}
+                  <Route path="/familia" element={<Familia />} />
+                  <Route path="/familia/entrar" element={<FamiliaEntrarRuta />} />
                   {/* Páginas legales: accesibles con o sin sesión. */}
                   <Route path="/terminos" element={<Terminos />} />
                   <Route path="/privacidad" element={<Privacidad />} />
@@ -132,6 +152,7 @@ export default function App() {
                     <Route path="/historial" element={<Historial />} />
                     <Route path="/cuaderno" element={<CuadernoPedagogico />} />
                     <Route path="/biblioteca" element={<Biblioteca />} />
+                    <Route path="/packs" element={<PacksDidacticos />} />
                     <Route path="/tutoriales" element={<Tutoriales />} />
                     <Route path="/perfil" element={<Perfil />} />
                     <Route path="/suscripcion" element={<Suscripcion />} />

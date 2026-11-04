@@ -22,7 +22,8 @@ export default function PasoCuaderno({
 }) {
   return (
     <section
-      className={`overflow-hidden rounded-[20px] border bg-card transition-colors ${
+      id={`paso-cuaderno-${numero}`}
+      className={`scroll-mt-20 overflow-hidden rounded-[20px] border bg-card transition-colors ${
         abierto ? 'border-accent/50 shadow-[0_2px_10px_-4px_rgba(120,90,50,0.18)]' : 'border-border'
       }`}
     >
@@ -34,7 +35,7 @@ export default function PasoCuaderno({
       >
         <span
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-            listo ? 'bg-success/15 text-success' : 'bg-accent-soft text-accent'
+            listo ? 'bg-success/15 text-success' : 'bg-accent-soft text-accent-strong'
           }`}
         >
           {listo ? '✓' : numero}

@@ -20,6 +20,28 @@
 /** El de siempre: no hace falta recordar nada porque es al que se cae solo. */
 const FORMATO_COMUN = 'periodos'
 
+// Las cabeceras de la planificación por módulos de CEA no tienen columna en
+// `pdcs`: sin guardarlas aquí, el facilitador bajaba su PDC del historial con
+// el tema generador, el POA, el producto y el tiempo en blanco.
+const CAMPOS_CEA = [
+  'objetivoPOA',
+  'objetivoHolisticoAnual',
+  'actividadesPSP',
+  'temaGenerador',
+  'productoModulo',
+  'tiempoModulo',
+  'semestreTexto',
+  'moduloTexto',
+]
+function datosCEA(d) {
+  // Sólo CEA: en Regular el producto y el tiempo se derivan solos y llenarían
+  // la columna de cada PDC sin que nadie los imprima.
+  if (d?.nivel !== 'CEA') return {}
+  return Object.fromEntries(
+    CAMPOS_CEA.filter((k) => typeof d?.[k] === 'string' && d[k].trim()).map((k) => [k, d[k]]),
+  )
+}
+
 /**
  * Lo que se persiste, a partir del payload que arma la página del PDC.
  * Devuelve `null` cuando no hay nada que recordar, para no ocupar la columna.
@@ -29,12 +51,26 @@ export function formatoParaGuardar(d) {
   // La orientación también hay que recordarla: quien pidió su PDC apaisado
   // espera bajarlo apaisado del historial, aunque el formato sea el de siempre.
   const orientacion = d?.orientacion === 'horizontal' ? 'horizontal' : 'vertical'
-  const esElDeSiempre = (!id || id === FORMATO_COMUN) && orientacion === 'vertical'
+  // Las actividades de fortalecimiento son del documento, no de un área: sin
+  // esto, del historial bajaba el PDC sin su apartado.
+  const fortalecimiento = Array.isArray(d?.fortalecimiento) ? d.fortalecimiento : []
+  const cea = datosCEA(d)
+  const esElDeSiempre =
+    (!id || id === FORMATO_COMUN) &&
+    orientacion === 'vertical' &&
+    !fortalecimiento.length &&
+    !Object.keys(cea).length
   if (esElDeSiempre) return null
 
   // El holístico viaja siempre: la fila lo guarda por área, no a nivel de
   // documento, y el globalizado lo imprime como «Objetivo holístico de nivel».
-  const guardado = { id: id || FORMATO_COMUN, orientacion, objetivoHolistico: d.objetivoHolistico ?? '' }
+  const guardado = {
+    id: id || FORMATO_COMUN,
+    orientacion,
+    objetivoHolistico: d.objetivoHolistico ?? '',
+    ...(fortalecimiento.length ? { fortalecimiento } : {}),
+    ...cea,
+  }
 
   if (!d.esGlobalizado) return guardado
 

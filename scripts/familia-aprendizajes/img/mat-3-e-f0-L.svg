@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" role="img" aria-label="Tres figuras de tapitas: la figura 1 es una tapita sola; la figura 2 es una L de 3 tapitas; la figura 3 es una L de 5 tapitas, con cada brazo una tapita más largo. Entre una y otra dice +2." stroke-linecap="round" stroke-linejoin="round">
+<circle cx="55" cy="112" r="9" class="warm"/><circle cx="55" cy="112" r="9" class="ink" stroke-width="2.5"/><circle cx="55" cy="112" r="5.6" class="ink" stroke-width="1.5"/>
+<text class="lbl" x="55" y="150" font-size="13" text-anchor="middle">figura 1</text>
+<text class="lbl b" x="55" y="172" font-size="14" text-anchor="middle">1 tapita</text>
+<circle cx="130" cy="112" r="9" class="warm"/><circle cx="130" cy="112" r="9" class="ink" stroke-width="2.5"/><circle cx="130" cy="112" r="5.6" class="ink" stroke-width="1.5"/>
+<circle cx="130" cy="91" r="9" class="warm"/><circle cx="130" cy="91" r="9" class="ink" stroke-width="2.5"/><circle cx="130" cy="91" r="5.6" class="ink" stroke-width="1.5"/>
+<circle cx="151" cy="112" r="9" class="warm"/><circle cx="151" cy="112" r="9" class="ink" stroke-width="2.5"/><circle cx="151" cy="112" r="5.6" class="ink" stroke-width="1.5"/>
+<text class="lbl" x="140.5" y="150" font-size="13" text-anchor="middle">figura 2</text>
+<text class="lbl b" x="140.5" y="172" font-size="14" text-anchor="middle">3 tapitas</text>
+<circle cx="220" cy="112" r="9" class="warm"/><circle cx="220" cy="112" r="9" class="ink" stroke-width="2.5"/><circle cx="220" cy="112" r="5.6" class="ink" stroke-width="1.5"/>
+<circle cx="220" cy="91" r="9" class="warm"/><circle cx="220" cy="91" r="9" class="ink" stroke-width="2.5"/><circle cx="220" cy="91" r="5.6" class="ink" stroke-width="1.5"/>
+<circle cx="220" cy="70" r="9" class="warm"/><circle cx="220" cy="70" r="9" class="ink" stroke-width="2.5"/><circle cx="220" cy="70" r="5.6" class="ink" stroke-width="1.5"/>
+<circle cx="241" cy="112" r="9" class="warm"/><circle cx="241" cy="112" r="9" class="ink" stroke-width="2.5"/><circle cx="241" cy="112" r="5.6" class="ink" stroke-width="1.5"/>
+<circle cx="262" cy="112" r="9" class="warm"/><circle cx="262" cy="112" r="9" class="ink" stroke-width="2.5"/><circle cx="262" cy="112" r="5.6" class="ink" stroke-width="1.5"/>
+<text class="lbl" x="241" y="150" font-size="13" text-anchor="middle">figura 3</text>
+<text class="lbl b" x="241" y="172" font-size="14" text-anchor="middle">5 tapitas</text>
+<text class="lbl b" x="92" y="98" font-size="15" text-anchor="middle">+2</text>
+<line x1="74" y1="112" x2="110" y2="112" class="ink" stroke-width="2.5"/><polyline points="104.7,114.9 110,112 104.7,109.1" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="186" y="98" font-size="15" text-anchor="middle">+2</text>
+<line x1="168" y1="112" x2="204" y2="112" class="ink" stroke-width="2.5"/><polyline points="198.7,114.9 204,112 198.7,109.1" class="ink" stroke-width="2.5"/>
+</svg>

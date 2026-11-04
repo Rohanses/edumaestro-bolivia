@@ -45,6 +45,8 @@ export const CAMPOS = [
   'proyectos',
   // La evaluación de logros de cada trimestre (02-10-2026).
   'logros',
+  // La Ruta de refuerzo de la Estrategia de Fortalecimiento (14-10-2026).
+  'refuerzo',
   // Qué documentos se descargaron y con qué versión de sus PDC (02-10-2026).
   'descargas',
   // Los cuadernos de las OTRAS unidades educativas del maestro (ver

@@ -87,7 +87,7 @@ Tras revisar 3 PDCs llenos reales:
 
 ## 2. Dimensiones de evaluación (Art. 30-31 Reglamento)
 
-El MESCP evalúa **CUATRO dimensiones integradas**: SER, SABER, HACER y DECIDIR. En el PDC sólo se redactan criterios para SER/SABER/HACER. DECIDIR se valora principalmente en la **Autoevaluación del estudiante** (Art. 29) y se integra con SER (Art. 31.4.f).
+El MESCP evalúa **CUATRO dimensiones integradas**: SER, SABER, HACER y DECIDIR. En el PDC sólo se redactan criterios para SER/SABER/HACER. DECIDIR se valora principalmente en la **Autoevaluación del estudiante** (Art. 29) y se integra con SER (Art. 29 II.f).
 
 ### SER — Valores observables en el comportamiento
 - Práctica de principios y valores sociocomunitarios
@@ -123,7 +123,7 @@ El MESCP evalúa **CUATRO dimensiones integradas**: SER, SABER, HACER y DECIDIR.
 - *"Resuelve ecuaciones de primer grado mediante el equilibrio de la igualdad."*
 - *"Aplica los conceptos físicos en actividades prácticas y en la resolución de problemas."*
 
-### DECIDIR — Voluntad comunitaria y compromiso (Art. 31.4)
+### DECIDIR — Voluntad comunitaria y compromiso (Art. 29 II)
 NO se redacta como criterio separado en el PDC. Se valora:
 - Voluntad con sentido comunitario
 - Pensamiento crítico y propositivo

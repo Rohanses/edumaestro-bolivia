@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 226" role="img" aria-label="Un cuadro de tres columnas en una hoja: Quién, Dónde y Qué pasó. Debajo de cada título, en letra pequeña, qué va ahí: personajes, lugar y lo que pasa, y renglones vacíos para escribir o dibujar." stroke-linecap="round" stroke-linejoin="round">
+<rect x="8" y="8" width="324" height="210" rx="4" class="soft"/><rect x="8" y="8" width="324" height="210" rx="4" class="ink" stroke-width="2.5"/>
+<line x1="116" y1="8" x2="116" y2="218" class="ink" stroke-width="2"/>
+<line x1="224" y1="8" x2="224" y2="218" class="ink" stroke-width="2"/>
+<line x1="8" y1="44" x2="332" y2="44" class="ink" stroke-width="2"/>
+<text class="lbl b" x="62" y="32" font-size="16" text-anchor="middle">Quién</text>
+<text class="lbl" x="62" y="70" font-size="13" text-anchor="middle">personajes</text>
+<text class="lbl b" x="170" y="32" font-size="16" text-anchor="middle">Dónde</text>
+<text class="lbl" x="170" y="70" font-size="13" text-anchor="middle">lugar</text>
+<text class="lbl b" x="278" y="32" font-size="16" text-anchor="middle">Qué pasó</text>
+<text class="lbl" x="278" y="70" font-size="13" text-anchor="middle">lo que pasa</text>
+<line x1="20" y1="110" x2="104" y2="110" class="ink" stroke-width="1.2" stroke-dasharray="2 5"/>
+<line x1="128" y1="110" x2="212" y2="110" class="ink" stroke-width="1.2" stroke-dasharray="2 5"/>
+<line x1="236" y1="110" x2="320" y2="110" class="ink" stroke-width="1.2" stroke-dasharray="2 5"/>
+<line x1="20" y1="150" x2="104" y2="150" class="ink" stroke-width="1.2" stroke-dasharray="2 5"/>
+<line x1="128" y1="150" x2="212" y2="150" class="ink" stroke-width="1.2" stroke-dasharray="2 5"/>
+<line x1="236" y1="150" x2="320" y2="150" class="ink" stroke-width="1.2" stroke-dasharray="2 5"/>
+<line x1="20" y1="190" x2="104" y2="190" class="ink" stroke-width="1.2" stroke-dasharray="2 5"/>
+<line x1="128" y1="190" x2="212" y2="190" class="ink" stroke-width="1.2" stroke-dasharray="2 5"/>
+<line x1="236" y1="190" x2="320" y2="190" class="ink" stroke-width="1.2" stroke-dasharray="2 5"/>
+</svg>

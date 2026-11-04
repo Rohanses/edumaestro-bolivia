@@ -10,6 +10,11 @@ import {
 import { supabase } from '../lib/supabase.js'
 import { LEGAL } from '../constants/legal.js'
 import { guardarPerfil, leerPerfil, olvidarTodo } from '../lib/respaldoLocal.js'
+import { olvidarIdentidad, registrarCargadorIdentidad } from '../lib/identidadInstitucional.js'
+
+// Los generadores de Word y PDF piden la identidad institucional (escudos,
+// membrete) recién cuando arman un documento; quién la sabe leer se registra aquí.
+registrarCargadorIdentidad(() => import('../lib/identidadQueries.js').then((m) => m.cargarIdentidad()))
 
 const AuthContext = createContext(null)
 
@@ -64,6 +69,8 @@ export function AuthProvider({ children }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!activo) return
+      // Otra cuenta, otro colegio: los escudos de la anterior no se reutilizan.
+      if (_event === 'SIGNED_OUT' || _event === 'SIGNED_IN') olvidarIdentidad()
       setUser(session?.user ?? null)
       if (session?.user) fetchProfile(session.user.id)
       else setProfile(null)
@@ -134,10 +141,11 @@ export function AuthProvider({ children }) {
   // Registro/ingreso con Google (OAuth). El proveedor debe estar habilitado en
   // Supabase Dashboard → Authentication → Providers → Google. Redirige y vuelve
   // a /dashboard; el trigger handle_new_user crea el perfil free automáticamente.
-  const signInWithGoogle = useCallback(async () => {
+  // `destino`: a dónde vuelve (el Espacio familia vuelve a /familia).
+  const signInWithGoogle = useCallback(async (destino = '/dashboard') => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/dashboard` },
+      options: { redirectTo: `${window.location.origin}${destino}` },
     })
     if (error) throw error
   }, [])

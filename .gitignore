@@ -26,3 +26,8 @@ scripts/contenidos-oficiales/valores_*.sql
 scripts/ventas/salida/
 supabase/.temp/
 e2e/private/
+scripts/packs-didacticos/html/
+scripts/packs-didacticos/pdf/
+scripts/packs-didacticos/html-color/
+scripts/packs-didacticos/pdf-color/
+scripts/packs-didacticos/guias.json

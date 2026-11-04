@@ -17,7 +17,9 @@ const COLOR_ESTADO = {
 export default function GuiaObjetivoHolistico({ texto, nivel, temas = [] }) {
   const [refAbierta, setRefAbierta] = useState(false)
   const referencia = OBJETIVOS_HOLISTICOS[nivel] ?? ''
-  const { reglas, dimensiones, tema } = evaluarObjetivoHolistico(texto, { temas })
+  // EPJA (CEA) tiene el Decidir con sus propios puntos; Regular 2026 no lo trabaja.
+  const conDecidir = /CEA|Alternativa|EPJA/i.test(String(nivel ?? ''))
+  const { reglas, dimensiones, tema } = evaluarObjetivoHolistico(texto, { temas, conDecidir })
   const vacio = !(texto ?? '').trim()
 
   return (
@@ -93,10 +95,11 @@ export default function GuiaObjetivoHolistico({ texto, nivel, temas = [] }) {
           </div>
         )}
 
-        {/* Chips de las 4 dimensiones detectadas */}
+        {/* Chips de las dimensiones detectadas */}
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] text-slate-400">Dimensiones:</span>
-          {Object.entries(ETIQUETAS_DIMENSION).map(([key, etiqueta]) => {
+          {Object.keys(dimensiones).map((key) => {
+            const etiqueta = ETIQUETAS_DIMENSION[key]
             const presente = !vacio && dimensiones[key]
             return (
               <span

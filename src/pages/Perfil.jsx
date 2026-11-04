@@ -1,12 +1,11 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Suspense, lazy, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useTour } from '../hooks/tourContext.js'
 import { supabase } from '../lib/supabase.js'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
-import LegalFooter from '../components/LegalFooter.jsx'
 import FotoPerfil from '../components/FotoPerfil.jsx'
 import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import MisDocumentos from '../components/MisDocumentos.jsx'
@@ -20,6 +19,9 @@ import {
 } from '../lib/contrasenaFiltrada.js'
 import { traducirError } from '../lib/traducirError.js'
 import { CabeceraAzul } from '../components/DisenoH.jsx'
+
+// El editor del escudo (canvas, recortes) sólo se baja cuando se abre el Perfil.
+const IdentidadInstitucional = lazy(() => import('../components/IdentidadInstitucional.jsx'))
 
 export default function Perfil() {
   const { user, profile, signOut, eliminarCuenta, refreshProfile, updatePassword } = useAuth()
@@ -37,6 +39,9 @@ export default function Perfil() {
   const [passMsg, setPassMsg] = useState('')
   const [cambiandoPass, setCambiandoPass] = useState(false)
   const [eliminando, setEliminando] = useState(false)
+  // «Agrega el escudo de tu colegio» (desde el PDC o el buscador) llega con #identidad.
+  const { hash } = useLocation()
+  const abrirIdentidad = hash === '#identidad'
 
   const onEliminarCuenta = async () => {
     const ok = await confirmar({
@@ -130,6 +135,10 @@ export default function Perfil() {
       </Card>
 
       <ProgresoPerfil />
+
+      <Suspense fallback={null}>
+        {profile && <IdentidadInstitucional profile={profile} abrir={abrirIdentidad} />}
+      </Suspense>
 
       {/* Dos columnas en la computadora: a la izquierda lo que se escribe (datos y
           contraseña), a la derecha lo que se consulta o se toca una vez. En el
@@ -286,8 +295,6 @@ export default function Perfil() {
           </Card>
         </div>
       </div>
-
-      <LegalFooter className="pt-2" />
     </div>
   )
 }

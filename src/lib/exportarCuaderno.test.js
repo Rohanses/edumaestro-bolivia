@@ -86,8 +86,8 @@ describe.each([
     for (const mes of meses) {
       const cuadernillo = await crearCuadernilloPdf({ curso, clases: mes.clases, guias: mes.guias, mes: 'sep' })
       // Una página (y su reverso) por guía, aunque la semana tenga dos sesiones:
-      // instrucciones + portada + 4 guías × 2 + bitácora.
-      expect(cuadernillo.getNumberOfPages()).toBe(1 + 1 + 8 + 1)
+      // instrucciones + 4 guías × 2 + bitácora (las portadas se bajan aparte).
+      expect(cuadernillo.getNumberOfPages()).toBe(1 + 8 + 1)
       docs.push(cuadernillo)
       docs.push(await crearGuiaMaestroPdf({ config: { area }, curso, clases: mes.clases, guias: mes.guias }))
       docs.push(crearEvaluacionMesPdf({ curso, etiqueta: mes.etiqueta, clases: mes.clases }))

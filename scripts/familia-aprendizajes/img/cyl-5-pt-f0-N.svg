@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 264" role="img" aria-label="Una carta con sus partes señaladas a la izquierda. Arriba a la derecha, lugar y fecha. Saludo: Querida tía Marcela. Cuerpo: Te escribo para contarte que ya aprendí a hacer pan con mi mamá. El sábado amasamos la harina… y rayas para seguir. Despedida: Un abrazo. Firma: Luis." stroke-linecap="round" stroke-linejoin="round">
+<rect x="104" y="8" width="230" height="248" rx="6" class="soft"/><rect x="104" y="8" width="230" height="248" rx="6" class="ink" stroke-width="2"/>
+<text class="lbl" x="324" y="32" font-size="13" text-anchor="end">(Lugar y fecha)</text>
+<text class="lbl b" x="114" y="62" font-size="13" text-anchor="start">Querida tía Marcela:</text>
+<text class="lbl" x="114" y="90" font-size="13" text-anchor="start">Te escribo para contarte que ya</text><text class="lbl" x="114" y="108" font-size="13" text-anchor="start">aprendí a hacer pan con mi mamá.</text><text class="lbl" x="114" y="126" font-size="13" text-anchor="start">El sábado amasamos la harina…</text>
+<line x1="114" y1="144" x2="322" y2="144" class="ink" stroke-width="1.5"/>
+<line x1="114" y1="162" x2="322" y2="162" class="ink" stroke-width="1.5"/>
+<line x1="114" y1="180" x2="322" y2="180" class="ink" stroke-width="1.5"/>
+<text class="lbl" x="114" y="210" font-size="13" text-anchor="start">Un abrazo,</text>
+<text class="lbl b" x="114" y="238" font-size="15" text-anchor="start">Luis</text>
+<text class="lbl b" x="6" y="33" font-size="13" text-anchor="start">Lugar y fecha</text>
+<text class="lbl b" x="6" y="63" font-size="13" text-anchor="start">Saludo</text>
+<text class="lbl b" x="6" y="139" font-size="13" text-anchor="start">Cuerpo</text>
+<text class="lbl b" x="6" y="211" font-size="13" text-anchor="start">Despedida</text>
+<text class="lbl b" x="6" y="239" font-size="13" text-anchor="start">Firma</text>
+<path d="M 108 76 L 100 76 L 100 186 L 108 186" class="ink" stroke-width="2"/>
+</svg>

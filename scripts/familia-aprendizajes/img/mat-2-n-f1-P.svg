@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 276" role="img" aria-label="Arriba, 4 flores iguales de 3 pétalos cada una, con un 3 debajo de cada flor, y las cuentas 3 + 3 + 3 + 3 = 12 y 4 × 3 = 12. Abajo, 12 puntitos encerrados de 3 en 3: salen 4 grupos, 12 ÷ 3 = 4." stroke-linecap="round" stroke-linejoin="round">
+<line x1="48" y1="50" x2="48" y2="88" class="ink" stroke-width="3"/>
+<ellipse cx="48" cy="25" rx="13" ry="8" transform="rotate(-90 48 25)" class="accent"/><ellipse cx="48" cy="25" rx="13" ry="8" transform="rotate(-90 48 25)" class="ink" stroke-width="2"/>
+<ellipse cx="61" cy="47.5" rx="13" ry="8" transform="rotate(30 61 47.5)" class="accent"/><ellipse cx="61" cy="47.5" rx="13" ry="8" transform="rotate(30 61 47.5)" class="ink" stroke-width="2"/>
+<ellipse cx="35" cy="47.5" rx="13" ry="8" transform="rotate(150 35 47.5)" class="accent"/><ellipse cx="35" cy="47.5" rx="13" ry="8" transform="rotate(150 35 47.5)" class="ink" stroke-width="2"/>
+<circle cx="48" cy="40" r="7" class="warm"/><circle cx="48" cy="40" r="7" class="ink" stroke-width="2"/>
+<text class="lbl b" x="48" y="108" font-size="15" text-anchor="middle">3</text>
+<line x1="128" y1="50" x2="128" y2="88" class="ink" stroke-width="3"/>
+<ellipse cx="128" cy="25" rx="13" ry="8" transform="rotate(-90 128 25)" class="accent"/><ellipse cx="128" cy="25" rx="13" ry="8" transform="rotate(-90 128 25)" class="ink" stroke-width="2"/>
+<ellipse cx="141" cy="47.5" rx="13" ry="8" transform="rotate(30 141 47.5)" class="accent"/><ellipse cx="141" cy="47.5" rx="13" ry="8" transform="rotate(30 141 47.5)" class="ink" stroke-width="2"/>
+<ellipse cx="115" cy="47.5" rx="13" ry="8" transform="rotate(150 115 47.5)" class="accent"/><ellipse cx="115" cy="47.5" rx="13" ry="8" transform="rotate(150 115 47.5)" class="ink" stroke-width="2"/>
+<circle cx="128" cy="40" r="7" class="warm"/><circle cx="128" cy="40" r="7" class="ink" stroke-width="2"/>
+<text class="lbl b" x="128" y="108" font-size="15" text-anchor="middle">3</text>
+<line x1="208" y1="50" x2="208" y2="88" class="ink" stroke-width="3"/>
+<ellipse cx="208" cy="25" rx="13" ry="8" transform="rotate(-90 208 25)" class="accent"/><ellipse cx="208" cy="25" rx="13" ry="8" transform="rotate(-90 208 25)" class="ink" stroke-width="2"/>
+<ellipse cx="221" cy="47.5" rx="13" ry="8" transform="rotate(30 221 47.5)" class="accent"/><ellipse cx="221" cy="47.5" rx="13" ry="8" transform="rotate(30 221 47.5)" class="ink" stroke-width="2"/>
+<ellipse cx="195" cy="47.5" rx="13" ry="8" transform="rotate(150 195 47.5)" class="accent"/><ellipse cx="195" cy="47.5" rx="13" ry="8" transform="rotate(150 195 47.5)" class="ink" stroke-width="2"/>
+<circle cx="208" cy="40" r="7" class="warm"/><circle cx="208" cy="40" r="7" class="ink" stroke-width="2"/>
+<text class="lbl b" x="208" y="108" font-size="15" text-anchor="middle">3</text>
+<line x1="288" y1="50" x2="288" y2="88" class="ink" stroke-width="3"/>
+<ellipse cx="288" cy="25" rx="13" ry="8" transform="rotate(-90 288 25)" class="accent"/><ellipse cx="288" cy="25" rx="13" ry="8" transform="rotate(-90 288 25)" class="ink" stroke-width="2"/>
+<ellipse cx="301" cy="47.5" rx="13" ry="8" transform="rotate(30 301 47.5)" class="accent"/><ellipse cx="301" cy="47.5" rx="13" ry="8" transform="rotate(30 301 47.5)" class="ink" stroke-width="2"/>
+<ellipse cx="275" cy="47.5" rx="13" ry="8" transform="rotate(150 275 47.5)" class="accent"/><ellipse cx="275" cy="47.5" rx="13" ry="8" transform="rotate(150 275 47.5)" class="ink" stroke-width="2"/>
+<circle cx="288" cy="40" r="7" class="warm"/><circle cx="288" cy="40" r="7" class="ink" stroke-width="2"/>
+<text class="lbl b" x="288" y="108" font-size="15" text-anchor="middle">3</text>
+<text class="lbl b" x="170" y="140" font-size="16" text-anchor="middle">3 + 3 + 3 + 3 = 12</text>
+<text class="lbl b" x="170" y="164" font-size="16" text-anchor="middle">4 veces 3:  4 × 3 = 12</text>
+<line x1="10" y1="182" x2="330" y2="182" class="ink" stroke-width="1.5" stroke-dasharray="4 6"/>
+<ellipse cx="44" cy="214" rx="34" ry="18" class="soft"/><ellipse cx="44" cy="214" rx="34" ry="18" class="ink" stroke-width="2"/>
+<circle cx="30" cy="214" r="4.5" class="ink-fill"/>
+<circle cx="44" cy="214" r="4.5" class="ink-fill"/>
+<circle cx="58" cy="214" r="4.5" class="ink-fill"/>
+<ellipse cx="124" cy="214" rx="34" ry="18" class="soft"/><ellipse cx="124" cy="214" rx="34" ry="18" class="ink" stroke-width="2"/>
+<circle cx="110" cy="214" r="4.5" class="ink-fill"/>
+<circle cx="124" cy="214" r="4.5" class="ink-fill"/>
+<circle cx="138" cy="214" r="4.5" class="ink-fill"/>
+<ellipse cx="204" cy="214" rx="34" ry="18" class="soft"/><ellipse cx="204" cy="214" rx="34" ry="18" class="ink" stroke-width="2"/>
+<circle cx="190" cy="214" r="4.5" class="ink-fill"/>
+<circle cx="204" cy="214" r="4.5" class="ink-fill"/>
+<circle cx="218" cy="214" r="4.5" class="ink-fill"/>
+<ellipse cx="284" cy="214" rx="34" ry="18" class="soft"/><ellipse cx="284" cy="214" rx="34" ry="18" class="ink" stroke-width="2"/>
+<circle cx="270" cy="214" r="4.5" class="ink-fill"/>
+<circle cx="284" cy="214" r="4.5" class="ink-fill"/>
+<circle cx="298" cy="214" r="4.5" class="ink-fill"/>
+<text class="lbl b" x="170" y="262" font-size="16" text-anchor="middle">4 grupos de 3:  12 ÷ 3 = 4</text>
+</svg>

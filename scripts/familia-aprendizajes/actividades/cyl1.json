@@ -1,0 +1,799 @@
+[
+ {
+  "id": "cyl-1-co-f0",
+  "grado": 1,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Comprensión oral",
+  "aprendizaje": "Comprensión de mensajes orales sencillos (instrucciones cortas).",
+  "indicador": "Identifica la información principal en mensajes orales cortos y cotidianos al ejecutar instrucciones sencillas.",
+  "N": {
+   "titulo": "Escucho y hago",
+   "minutos": 10,
+   "materiales": [
+    "Cosas de la casa: una cuchara, un zapato, una taza, una pelota o un muñeco"
+   ],
+   "preparar": "Ponga las cosas a la vista, en la mesa o en el piso.",
+   "decir": "Vamos a jugar a «Escucho y hago». Yo digo una orden y tú la haces.",
+   "explicar": [
+    "Diga una orden de un solo paso, despacio, mirándole a los ojos: «Trae la cuchara». Al mismo tiempo, señálela con el dedo.",
+    "Que la cumpla. Después dígale: «¿Qué te pedí?». Que lo repita con sus palabras.",
+    "Repita con otras órdenes, primero con gesto y después sin gesto: «Pon el zapato debajo de la silla», «Dame la taza»."
+   ],
+   "practicar": [
+    "Órdenes con palabras de lugar: encima, debajo, al lado, adentro.",
+    "Órdenes con el cuerpo: «Toca tu nariz», «Salta dos veces», «Siéntate en el piso».",
+    "Cambien de papel: que ella o él le dé una orden a usted."
+   ],
+   "ayuda": [
+    "Diga la orden una sola vez, despacio. Si no la entiende, repítala igual, con las mismas palabras.",
+    "Si se distrae, acérquese y llámele por su nombre antes de dar la orden.",
+    "Celebre cada orden cumplida, aunque sea sencilla."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Cumple una orden de un paso sin que usted haga el gesto",
+     "Dice con sus palabras qué le pidió",
+     "Entiende «encima», «debajo», «al lado» y «adentro»",
+     "Pregunta cuando no entendió, en vez de quedarse quieta o quieto"
+    ]
+   },
+   "sinMateriales": "Basta con el cuerpo: órdenes como «Levanta la mano», «Cierra los ojos», «Camina hasta la puerta».",
+   "seFrustro": "Vuelvan a usar el gesto en cada orden y elijan órdenes muy fáciles. Terminen con una que le guste, como saltar o aplaudir.",
+   "fuente": "Anexo 3 de 1.°: «Juego de roles e instrucciones con apoyo visual», llevado a la casa · Adaptación del equipo: pasar de la orden con gesto a la orden sin gesto · relacionado con el Cuaderno de Actividades 2025, «Texto instructivo: escucha y expresión oral», págs. 16-19.",
+   "logro": "Escucha una orden de un paso, la cumple sin que usted la señale y dice con sus palabras qué le pidió."
+  },
+  "P": {
+   "titulo": "La tienda de la casa",
+   "minutos": 12,
+   "materiales": [
+    "Cosas de la cocina: papas, cebollas, tomates, panes, cucharas",
+    "Una bolsa o un plato"
+   ],
+   "preparar": "Ponga las cosas en la mesa como si fuera un puesto de la feria. Usted es la clienta o el cliente; su hija o hijo atiende.",
+   "decir": "Hoy tú atiendes la tienda. Yo te voy a pedir cosas y tú me las das, justo como te las pido.",
+   "explicar": [
+    "Pida con dos datos: «Dame dos papas». Que le entregue justo eso.",
+    "Pida con dos pasos: «Pon una cebolla en la bolsa y dame un pan». Que haga los dos pasos en ese orden.",
+    "Después de cada pedido, pregúntele: «¿Qué te pedí?». Que lo diga antes de revisar juntos si está bien."
+   ],
+   "practicar": [
+    "Pedidos con número y color: «Dame tres tomates rojos».",
+    "Pedidos de dos pasos que cambian el orden: «Primero dame la cuchara y después la papa».",
+    "Que ella o él sea la clienta o el cliente y le pida a usted."
+   ],
+   "ayuda": [
+    "Si cumple solo un paso, repita el pedido marcando con los dedos: «Uno… dos».",
+    "Hable despacio y haga una pausa entre los dos pasos.",
+    "Si se equivoca, no le diga «mal»: repita el pedido y que lo intente otra vez."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Entrega la cantidad justa que se le pidió",
+     "Cumple un pedido de dos pasos en el orden correcto",
+     "Repite el pedido con sus palabras antes de cumplirlo",
+     "Hace un pedido claro cuando le toca ser cliente"
+    ]
+   },
+   "sinMateriales": "Sirven juguetes, ropa o cualquier cosa de la casa. También se puede jugar a la tienda con dibujos en papelitos.",
+   "seFrustro": "Vuelvan a pedidos de un solo paso. Los de dos pasos pueden quedar para mañana.",
+   "fuente": "Anexo 3 de 1.°: «Juego de roles e instrucciones con apoyo visual» · Adaptación del equipo: la tienda de la casa, con pedidos de dos datos y de dos pasos · relacionado con el Cuaderno de Actividades 2025, «Texto instructivo: escucha y expresión oral», págs. 16-19.",
+   "logro": "Cumple pedidos de dos pasos en el orden correcto y dice con sus palabras qué le pidieron."
+  },
+  "L": {
+   "titulo": "Escucho cómo se hace",
+   "minutos": 15,
+   "materiales": [
+    "El texto de abajo, para que usted lo lea en voz alta",
+    "Jabón, agua y una toalla"
+   ],
+   "texto": "Para lavarte las manos: primero, abre el grifo y mójate las manos. Después, ponte jabón. Frota bien las palmas, entre los dedos y las uñas, mientras cuentas hasta veinte. Luego, enjuágate con agua hasta que no quede espuma. Al final, cierra el grifo y sécate con la toalla.",
+   "preparar": "Lea usted el texto en silencio antes. Fíjese en las palabras que dicen el orden: primero, después, luego, al final.",
+   "decir": "Te voy a leer cómo se lavan bien las manos. Escucha con atención, porque después lo vas a hacer tú solo, sin que te diga nada.",
+   "explicar": [
+    "Lea el texto despacio. Al terminar pregúntele: «¿Qué se hace primero? ¿Y al final?».",
+    "Que se lave las manos siguiendo los pasos, sin que usted le recuerde nada. Observe si respeta el orden.",
+    "Pregúntele: «¿Qué es el jabón? ¿Qué hace el jabón?». Que responda con una oración."
+   ],
+   "practicar": [
+    "Que le explique a usted, o a un hermanito, cómo lavarse las manos, en orden.",
+    "Léale otra instrucción corta de la casa (cómo poner la mesa) y que la cumpla.",
+    "Que invente una instrucción de tres pasos para usted y revise si la cumplió bien."
+   ],
+   "ayuda": [
+    "Si olvida un paso, lea solo esa parte otra vez.",
+    "Al leer, levante un dedo por cada paso: así se ve cuántos son.",
+    "Valore que lo haga en orden, aunque olvide un detalle."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué haces después de mojarte las manos?",
+      "o": [
+       "Te secas con la toalla",
+       "Te pones jabón",
+       "Cierras el grifo"
+      ],
+      "ok": 1,
+      "pista": "Lea otra vez el principio del texto y que escuche qué viene después de mojarse."
+     },
+     {
+      "q": "¿Con qué te secas las manos al final?",
+      "o": [
+       "Con la toalla",
+       "Con la chompa",
+       "Con el jabón"
+      ],
+      "ok": 0,
+      "pista": "Lea otra vez la última oración y escuchen bien."
+     }
+    ]
+   },
+   "sinMateriales": "Sin agua a mano, sirve cualquier instrucción corta de la casa: cómo poner la mesa, cómo guardar los juguetes o cómo regar una planta.",
+   "seFrustro": "Lea el texto por partes y hagan cada paso apenas lo escuchan. La instrucción inventada puede quedar para otro día.",
+   "fuente": "Anexo 3 de 1.°: «Juego de roles e instrucciones con apoyo visual» y «Uso de imágenes para responder preguntas breves (¿qué es?, ¿qué hace?)» · Adaptación del equipo: escuchar un texto instructivo corto y cumplirlo · relacionado con el Cuaderno de Actividades 2025, «Texto instructivo: escucha y expresión oral», págs. 16-19.",
+   "logro": "Escucha una instrucción de varios pasos una vez, la cumple en orden y explica a otra persona cómo se hace."
+  }
+ },
+ {
+  "id": "cyl-1-eo-f0",
+  "grado": 1,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Expresión oral",
+  "aprendizaje": "Expresión oral con claridad en situaciones cotidianas.",
+  "indicador": "Expresa oralmente sus ideas y necesidades básicas con claridad y volumen adecuado al participar en diálogos cotidianos con sus compañeros y docente.",
+  "N": {
+   "titulo": "Muestro y digo",
+   "minutos": 10,
+   "materiales": [
+    "Un objeto que le guste: un juguete, una fruta, una wawa de pan, una prenda"
+   ],
+   "preparar": "Pídale que elija una cosa de la casa que le guste mucho.",
+   "decir": "Vamos a jugar a «Muestro y digo». Tú me muestras tu cosa y me cuentas qué es y para qué sirve.",
+   "explicar": [
+    "Empiece usted con otro objeto, como ejemplo: «Esto es una cuchara y sirve para comer sopa».",
+    "Que diga la misma oración con su objeto: «Esto es… y sirve para…». Si la dice incompleta, dígala usted bien y que la repita.",
+    "Aléjese unos pasos y pídale: «Dímelo otra vez, con voz fuerte, para que te escuche desde aquí»."
+   ],
+   "practicar": [
+    "Que muestre otras dos cosas con la misma oración.",
+    "Agreguen una parte: «Esto es…, es de color… y sirve para…».",
+    "Que se lo muestre a otra persona de la familia, mirándola a la cara."
+   ],
+   "ayuda": [
+    "Si habla muy bajito, no le diga «habla fuerte» de golpe: aléjese y haga como que no escucha.",
+    "Si se traba, espere sin terminar la frase por ella o él.",
+    "Celebre que hable, aunque la oración no salga perfecta."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Dice una oración completa: «Esto es… y sirve para…»",
+     "Se le entiende bien lo que dice",
+     "Habla con voz suficiente para que se le oiga a unos pasos",
+     "Mira a la persona con quien habla"
+    ]
+   },
+   "sinMateriales": "Puede mostrar algo de la ventana, una parte de su ropa o un dibujo que haga en el momento.",
+   "seFrustro": "Dígalo juntos, en coro, una o dos veces. Después que lo intente solo con la primera parte: «Esto es…».",
+   "fuente": "Anexo 3 de 1.°: «Dinámica del ‹Mostrar y contar› expresando oraciones sencillas», llevado a la casa · Adaptación del equipo: oración modelo y alejarse para trabajar el volumen · relacionado con el Cuaderno de Actividades 2025, «Texto narrativo: escucha comprensiva y expresión oral», págs. 8-15.",
+   "logro": "Muestra un objeto y dice qué es y para qué sirve en una oración completa, con voz clara y mirando a quien escucha."
+  },
+  "P": {
+   "titulo": "Saludo y pido",
+   "minutos": 12,
+   "materiales": [
+    "Cosas para jugar a la tienda o a la visita: un plato, unos panes, una taza"
+   ],
+   "preparar": "Piense en tres situaciones de juego: llegar a la casa de la abuela, comprar pan en la tienda y pedir prestado un lápiz.",
+   "decir": "Vamos a jugar a que vamos de visita y a la tienda. Tú vas a saludar, pedir y agradecer.",
+   "explicar": [
+    "Hagan la primera escena juntos: usted toca la puerta y dice «Buenos días, abuelita, ¿cómo está?». Que la repita.",
+    "Ahora la tienda: usted es la vendedora o el vendedor. Que entre, salude y pida: «Buenas tardes. Por favor, ¿me vende dos panes?». Al recibir, «Gracias».",
+    "Cambien de papel: ella o él atiende y usted compra. Equivóquese a propósito (pida sin «por favor») y que se dé cuenta."
+   ],
+   "practicar": [
+    "Escena: pedir prestado algo a un compañero y devolverlo.",
+    "Escena: pedir permiso para pasar o para ir al baño.",
+    "Que use los saludos de verdad durante el día: al levantarse, al llegar alguien, al comer."
+   ],
+   "ayuda": [
+    "Si se le olvida el saludo, haga usted la pregunta: «¿Qué se dice al entrar?».",
+    "Use los saludos en su idioma de la casa también: aymara, quechua, guaraní u otro. Todos valen.",
+    "Si habla muy bajo, pídale que lo diga «como para que se escuche en toda la tienda»."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Saluda al empezar y se despide al terminar",
+     "Pide lo que necesita con una oración completa y «por favor»",
+     "Dice «gracias» sin que se lo recuerden",
+     "Habla claro y con voz suficiente"
+    ]
+   },
+   "sinMateriales": "No hace falta nada: las escenas se pueden actuar con las manos vacías.",
+   "seFrustro": "Practiquen una sola escena (la tienda) y usted dice la mitad de las frases. Las demás pueden quedar para otro día.",
+   "fuente": "Anexo 3 de 1.°: «Práctica de saludos y fórmulas de cortesía» y «Juego de roles e instrucciones» · Adaptación del equipo: escenas de visita y tienda, con cambio de papeles.",
+   "logro": "En una escena de juego saluda, pide con «por favor» en una oración completa y agradece, con voz clara."
+  },
+  "L": {
+   "titulo": "Te cuento mi día",
+   "minutos": 15,
+   "materiales": [
+    "Una hoja y un lápiz (opcional)"
+   ],
+   "preparar": "Elija un momento tranquilo: la cena o antes de dormir. Si hay otra persona en la casa, invítela a escuchar.",
+   "decir": "Hoy tú me vas a contar algo que hiciste. Yo te escucho y después te hago preguntas.",
+   "explicar": [
+    "Pídale que cuente algo que pasó hoy, en dos o tres oraciones: dónde estaba, qué hizo y cómo terminó.",
+    "Escúchele sin interrumpir. Al final, hágale una pregunta: «¿Con quién estabas?» o «¿Qué fue lo que más te gustó?». Que responda con una oración completa.",
+    "Que se lo cuente ahora a otra persona de la familia, de pie, con voz clara, mirando a quien escucha."
+   ],
+   "practicar": [
+    "Que exprese una necesidad o una idea con su motivo: «Quiero… porque…».",
+    "Que le haga a usted dos preguntas sobre su día y escuche sus respuestas.",
+    "Si quiere, que haga un dibujo de lo que contó y lo explique."
+   ],
+   "ayuda": [
+    "Si se queda en blanco, ayúdele a empezar: «Hoy en la mañana…».",
+    "Si cuenta muy rápido o muy bajito, pídale que lo diga «como un locutor de radio».",
+    "Responda con interés a lo que cuenta: así se anima a hablar más."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Contó algo que le pasó en dos o tres oraciones que se entienden",
+     "Respondió una pregunta con una oración completa",
+     "Dijo lo que quiere o necesita y por qué",
+     "Habló con voz clara, mirando a quien escucha"
+    ]
+   },
+   "sinMateriales": "No hace falta nada. Se puede hacer en el camino a la escuela o mientras cocinan.",
+   "seFrustro": "Cuenten juntos: usted dice el principio y ella o él lo que pasó. Mañana lo intenta sola o solo.",
+   "fuente": "Indicador del Anexo 2 de 1.° («Expresa oralmente sus ideas y necesidades básicas con claridad y volumen adecuado al participar en diálogos cotidianos») y Anexo 3: «Mostrar y contar» · Adaptación del equipo: contar el día en familia · relacionado con el Cuaderno de Actividades 2025, «Texto narrativo: escucha comprensiva y expresión oral», págs. 8-15.",
+   "logro": "Cuenta algo que le pasó en dos o tres oraciones claras, responde preguntas y dice lo que necesita con su motivo."
+  }
+ },
+ {
+  "id": "cyl-1-fl-f0",
+  "grado": 1,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Fluidez lectora",
+  "aprendizaje": "Lectura de palabras y oraciones cortas.",
+  "indicador": "Lee en voz alta palabras y oraciones cortas, respetando una pronunciación clara.",
+  "N": {
+   "titulo": "Sílaba y dibujo",
+   "minutos": 10,
+   "materiales": [
+    "6 papelitos o tarjetas de cartón",
+    "Lápiz o marcador"
+   ],
+   "texto": "mamá · papá · sopa · mesa · luna · pato",
+   "preparar": "Escriba en cada papelito una de las palabras de abajo, con letra grande y clara. Al lado, haga un dibujo pequeño de esa palabra.",
+   "decir": "Vamos a leer palabras. Cada palabra tiene su dibujo para ayudarte.",
+   "explicar": [
+    "Tome la tarjeta «mamá». Señale con el dedo cada sílaba y léala despacio: «ma… má». Que la repita señalando con su dedo.",
+    "Que junte las sílabas: «mamá». Pregúntele: «¿Qué dibujo es?».",
+    "Repitan con las otras tarjetas: usted lee primero, ella o él repite, y después lee sola o solo."
+   ],
+   "practicar": [
+    "Mezcle las tarjetas y que las lea en otro orden.",
+    "Tape el dibujo con el dedo y que lea la palabra sin mirarlo.",
+    "Busquen juntos otras palabras con «ma», «pa», «sa», «lu»."
+   ],
+   "ayuda": [
+    "Señalar con el dedo cada sílaba ayuda a no saltarse letras.",
+    "Si lee «mesa» como «misa», no diga «mal»: lea usted la palabra despacio y que la repita.",
+    "Paren antes de que se canse: es mejor poco cada día."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Lee las sílabas señalando con el dedo",
+     "Junta las sílabas y dice la palabra completa",
+     "Lee al menos 4 de las 6 palabras con el dibujo tapado",
+     "Pronuncia cada palabra con claridad"
+    ]
+   },
+   "sinMateriales": "Escriba las palabras en el cuaderno o en la tierra con un palito. Sirven palabras de la casa: el nombre de la mascota, de una comida o de un juguete.",
+   "seFrustro": "Quédense con 2 o 3 palabras y léanlas juntos varias veces. Terminen con una que lea solo o sola.",
+   "fuente": "Anexo 3 de 1.°: «Lectura de sílabas y palabras con asociación de imágenes» · Secuencia del Ministerio de lectura fluida (2.° año), grupo «No logrado»: leer con la maestra, paso a paso · Adaptación del equipo: tarjetas con dibujo hechas en casa · relacionado con el Cuaderno de Actividades 2025, «Texto corto: lectura y escritura de palabras y oraciones», págs. 20-27.",
+   "logro": "Lee en voz alta, con el dibujo tapado, al menos 4 de las 6 palabras, juntando las sílabas sin ayuda."
+  },
+  "P": {
+   "titulo": "Leemos en eco",
+   "minutos": 12,
+   "materiales": [
+    "El texto de abajo, copiado por usted en una hoja con letra grande"
+   ],
+   "texto": "La llama come pasto. Mi papá toma api. El sol sale en el cerro. Mi mamá lava la ropa.",
+   "preparar": "Copie las oraciones en una hoja, una en cada renglón, con letra grande y un buen espacio entre las palabras.",
+   "decir": "Vamos a leer como un eco. Yo leo una oración y tú la lees igual, después de mí.",
+   "explicar": [
+    "Lea la primera oración señalando cada palabra con el dedo: «La llama come pasto». Que la lea después de usted, señalando con su dedo.",
+    "Hagan lo mismo con las demás oraciones, una por una.",
+    "Vuelvan a leer todo en coro, los dos juntos, al mismo ritmo."
+   ],
+   "practicar": [
+    "Que lea las oraciones sola o solo, sin el eco.",
+    "Léanlas dos o tres veces más: cada vez más claro.",
+    "Que lea una oración y haga el dibujo de lo que dice."
+   ],
+   "ayuda": [
+    "Si se salta palabras, que no levante el dedo de cada palabra hasta leerla.",
+    "Si se traba en una palabra, léala usted y que la repita. Después siga con la oración.",
+    "Hagan una pausa en cada punto, como para respirar."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Lee las oraciones sin el eco, señalando cada palabra",
+     "No se salta ni cambia palabras",
+     "Pronuncia claro, de modo que se le entiende",
+     "Hace una pausa en cada punto"
+    ]
+   },
+   "sinMateriales": "Escriba las oraciones en el cuaderno. Sirven también oraciones cortas de un cuento o de una caja de la cocina.",
+   "seFrustro": "Lean solo las dos primeras oraciones en eco varias veces. Las otras pueden quedar para mañana.",
+   "fuente": "Anexo 3 de 1.°: «Lectura en eco y en pareja de oraciones cortas» · Secuencia del Ministerio de lectura fluida (2.° año), grupo «En proceso»: practicar la lectura en voz alta, dos o tres veces con el mismo texto · relacionado con el Cuaderno de Actividades 2025, «Texto corto: lectura y escritura de palabras y oraciones», págs. 20-27.",
+   "logro": "Lee sola o solo, en voz alta y con pronunciación clara, cuatro oraciones cortas, sin saltarse palabras."
+  },
+  "L": {
+   "titulo": "Leo para la familia",
+   "minutos": 15,
+   "materiales": [
+    "El texto de abajo, copiado por usted en una hoja con letra grande"
+   ],
+   "texto": "Mi gato se llama Toto. Toto duerme en la cama. En la mañana toma leche. Le gusta jugar con una lana. Toto es mi amigo.",
+   "preparar": "Copie el texto en una hoja, con letra grande. Si hay otra persona en la casa (un hermanito, la abuela), invítela a escuchar.",
+   "decir": "Hoy tú vas a leer para la familia, como la maestra cuando lee un cuento.",
+   "explicar": [
+    "Que lea el texto en silencio primero, moviendo los labios si quiere.",
+    "Que lo lea en voz alta para usted, sin que usted lo lea antes. Escuche sin interrumpir.",
+    "Que lo lea ahora para otra persona de la familia, señalando cada palabra para que la siga."
+   ],
+   "practicar": [
+    "Que lea el texto tres veces. Pregúntele cuál le salió mejor y por qué.",
+    "Que lea un letrero, una etiqueta o una página de un libro de la casa.",
+    "Si hay un hermanito menor, que le lea las palabras de las tarjetas del primer peldaño."
+   ],
+   "ayuda": [
+    "Si se traba, espere un momento. Si sigue trabado, dígale solo el primer sonido de la palabra.",
+    "No le pida que lea rápido: pídale que lea claro.",
+    "Aplaudan al final: leer para otros da confianza."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Lee el texto completo sin que usted lo lea antes",
+     "Pronuncia las palabras con claridad",
+     "Se traba en pocas palabras y se corrige solo o sola",
+     "Lee para otra persona, señalando cada palabra"
+    ]
+   },
+   "sinMateriales": "Sirve cualquier texto corto con letra grande: un cuento, un afiche o las palabras de un empaque.",
+   "seFrustro": "Lean el texto en eco una vez y que después lea solo la primera y la última oración. Mañana prueba todo.",
+   "fuente": "Indicador del Anexo 2 de 1.° («Lee en voz alta palabras y oraciones cortas, respetando una pronunciación clara») y Anexo 3: «Lectura en eco y en pareja de oraciones cortas» · Adaptación del equipo: leer para la familia y para un hermano menor · relacionado con el Cuaderno de Actividades 2025, «Texto corto: lectura y escritura de palabras y oraciones», págs. 20-27.",
+   "logro": "Lee en voz alta, sin modelo previo, un texto de cinco oraciones cortas con pronunciación clara y pocas trabas."
+  }
+ },
+ {
+  "id": "cyl-1-cl-f0",
+  "grado": 1,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Comprensión lectora",
+  "aprendizaje": "Comprensión de textos escritos muy cortos.",
+  "indicador": "Identifica información explícita (personajes o hechos principales) en textos escritos muy cortos apoyados por imágenes.",
+  "N": {
+   "titulo": "Miro, escucho y señalo",
+   "minutos": 10,
+   "materiales": [
+    "El texto de abajo, para que usted lo lea en voz alta",
+    "Una hoja y un lápiz"
+   ],
+   "texto": "Tomás tiene un perro. El perro se llama Chato. Chato juega con una pelota roja. La pelota cae al río. Tomás la saca con un palo.",
+   "preparar": "Haga en la hoja un dibujo sencillo: un niño, un perro, una pelota y un río. No hace falta que sea bonito.",
+   "decir": "Te voy a leer un cuento muy cortito. Mira el dibujo mientras escuchas.",
+   "explicar": [
+    "Antes de leer, muéstrele el dibujo y pregunte: «¿Qué ves? ¿De qué crees que se trata?».",
+    "Lea el texto despacio, señalando en el dibujo a quien se nombra: Tomás, Chato, la pelota, el río.",
+    "Después de leer, pregunte: «¿Quién es Chato? ¿Qué pasó con la pelota?». Que responda señalando el dibujo y con sus palabras."
+   ],
+   "practicar": [
+    "Léalo otra vez. Que ella o él señale en el dibujo cada cosa que usted nombra.",
+    "Pregúntele: «¿Quién sacó la pelota? ¿Con qué?».",
+    "Que agregue al dibujo el palo que usó Tomás."
+   ],
+   "ayuda": [
+    "Lea despacio y haga una pausa en cada punto.",
+    "Si no sabe la respuesta, lea otra vez solo la oración que la tiene.",
+    "Si inventa algo que no dice el cuento, pregúntele: «¿Eso lo dijo el cuento o lo pensaste tú?»."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cómo se llama el perro?",
+      "o": [
+       "Tomás",
+       "Chato",
+       "Toto"
+      ],
+      "ok": 1,
+      "pista": "Lea otra vez la segunda oración y que escuche bien."
+     },
+     {
+      "q": "¿Dónde cayó la pelota?",
+      "o": [
+       "Al río",
+       "A la casa",
+       "Al cerro"
+      ],
+      "ok": 0,
+      "pista": "Lea otra vez la parte de la pelota roja y miren el dibujo."
+     }
+    ]
+   },
+   "sinMateriales": "Si no puede dibujar, use cosas de verdad: un muñeco para Tomás y una pelota o una tapita. Sirve cualquier cuento corto que usted conozca.",
+   "seFrustro": "Lean solo las tres primeras oraciones y pregunte solo «¿quién es?». El final puede quedar para mañana.",
+   "fuente": "Anexo 3 de 1.°: estrategia «Antes, durante y después» de la lectura y «Preguntas literales simples sobre ilustraciones y oraciones breves» · Adaptación del equipo: el adulto lee y el niño señala en un dibujo hecho en casa · relacionado con el Cuaderno de Actividades 2025, «Texto narrativo: lectura comprensiva y expresión oral», págs. 28-32.",
+   "logro": "Después de escuchar el cuento con el dibujo, dice quiénes aparecen y qué pasó, señalando en el dibujo."
+  },
+  "P": {
+   "titulo": "Leemos juntos y respondo",
+   "minutos": 12,
+   "materiales": [
+    "El texto de abajo, copiado por usted en una hoja con letra grande",
+    "Lápiz"
+   ],
+   "texto": "Mi abuela vende fruta en la feria. Vende plátanos y naranjas. Yo le ayudo los domingos. Al final, comemos una naranja dulce.",
+   "preparar": "Copie el texto en una hoja con letra grande. Al lado, dibuje una abuela con un puesto de fruta.",
+   "decir": "Vamos a leer juntos un cuento cortito. Después te voy a hacer preguntas, y la respuesta está escrita en el cuento.",
+   "explicar": [
+    "Antes de leer, miren el dibujo: «¿Quién será? ¿Dónde está?».",
+    "Lean juntos, en eco: usted lee una oración y ella o él la repite señalando las palabras.",
+    "Después, pregunte: «¿Qué vende la abuela?». Que busque con el dedo la oración donde está la respuesta."
+   ],
+   "practicar": [
+    "Pregúntele: «¿Cuándo ayuda a la abuela?» y que señale dónde lo dice.",
+    "Que subraye con el lápiz el nombre de las dos frutas.",
+    "Que dibuje lo que comen al final."
+   ],
+   "ayuda": [
+    "Si no encuentra la oración, léala usted señalándola y que la lea otra vez.",
+    "No le dé la respuesta: ayúdele a buscarla en el texto.",
+    "Valore que muestre con el dedo dónde está la respuesta."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué vende la abuela?",
+      "o": [
+       "Pan y queso",
+       "Papas",
+       "Plátanos y naranjas"
+      ],
+      "ok": 2,
+      "pista": "Busquen juntos la segunda oración y léanla en voz alta."
+     },
+     {
+      "q": "¿Cuándo le ayuda a su abuela?",
+      "o": [
+       "Los domingos",
+       "Los lunes",
+       "En la noche"
+      ],
+      "ok": 0,
+      "pista": "Busquen la oración que empieza con «Yo» y léanla otra vez."
+     }
+    ]
+   },
+   "sinMateriales": "Sirve cualquier texto muy corto con dibujo: un cuento del cuaderno de la escuela o una etiqueta con imagen.",
+   "seFrustro": "Lean solo las dos primeras oraciones y hagan una sola pregunta. Las demás pueden quedar para otro día.",
+   "fuente": "Anexo 3 de 1.°: «Preguntas literales simples sobre ilustraciones y oraciones breves» y estrategia «Antes, durante y después» · Secuencia del Ministerio de lectura fluida (2.° año), grupo «En proceso»: leer en voz alta varias veces el mismo texto · Adaptación del equipo: buscar con el dedo la oración que tiene la respuesta · relacionado con el Cuaderno de Actividades 2025, «Texto narrativo: lectura comprensiva y expresión oral», págs. 78-86.",
+   "logro": "Después de leer en eco, responde quién aparece y qué hace, y señala la oración donde está la respuesta."
+  },
+  "L": {
+   "titulo": "Leo y cuento qué pasó",
+   "minutos": 15,
+   "materiales": [
+    "El texto de abajo, copiado por usted en una hoja con letra grande",
+    "Lápices de color"
+   ],
+   "texto": "Lola es una llama blanca. Vive en el cerro con su mamá. Un día, Lola se aleja para comer pasto. Empieza a llover. Lola oye a su mamá y corre hacia ella. Las dos se quedan juntas bajo una roca.",
+   "preparar": "Copie el texto en una hoja con letra grande. Deje espacio abajo para un dibujo.",
+   "decir": "Hoy tú lees solita o solito un cuento corto. Después me cuentas qué pasó.",
+   "explicar": [
+    "Antes de leer, lea usted solo el título que le pongan juntos (por ejemplo, «Lola y la lluvia») y pregunte: «¿Qué crees que va a pasar?».",
+    "Que lea el texto sola o solo, en voz alta o en silencio. Usted no lo lee antes.",
+    "Pídale: «Cuéntame qué pasó». Después pregunte: «¿Quién es Lola? ¿Qué hizo cuando empezó a llover?». Que muestre la oración donde lo dice."
+   ],
+   "practicar": [
+    "Que dibuje debajo del texto lo que pasó al final.",
+    "Que le haga a usted dos preguntas sobre el cuento, como lo hace la maestra.",
+    "Que compare lo que pensó antes de leer con lo que pasó de verdad."
+   ],
+   "ayuda": [
+    "Si se traba con una palabra al leer, ayúdele con esa palabra y que siga.",
+    "Si al contar mezcla el orden, pregúntele: «¿Qué pasó primero?».",
+    "Valore que muestre en el texto dónde está cada respuesta."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Quién es Lola?",
+      "o": [
+       "Una niña",
+       "Una llama",
+       "Un zorro"
+      ],
+      "ok": 1,
+      "pista": "Que lea otra vez la primera oración del cuento."
+     },
+     {
+      "q": "¿Qué hizo Lola cuando oyó a su mamá?",
+      "o": [
+       "Siguió comiendo pasto",
+       "Se durmió",
+       "Corrió hacia ella"
+      ],
+      "ok": 2,
+      "pista": "Busquen la oración que dice «oye a su mamá» y léanla otra vez."
+     }
+    ]
+   },
+   "sinMateriales": "Sirve cualquier cuento muy corto con letra grande. Si no hay lápices de color, el dibujo puede ser con lápiz.",
+   "seFrustro": "Lean el cuento en eco una vez y después que lo lea sola o solo. Las preguntas que inventa puede dejarlas para otro día.",
+   "fuente": "Indicador del Anexo 2 de 1.° («Identifica información explícita (personajes o hechos principales) en textos escritos muy cortos apoyados por imágenes») y Anexo 3: «Antes, durante y después» de la lectura · Adaptación del equipo: el niño lee solo y formula preguntas · relacionado con el Cuaderno de Actividades 2025, «Texto literario: lectura comprensiva y expresión oral», págs. 33-36.",
+   "logro": "Lee sola o solo un cuento muy corto y dice quién aparece y qué pasó, mostrando la oración donde lo dice."
+  }
+ },
+ {
+  "id": "cyl-1-pt-f0",
+  "grado": 1,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Producción de textos",
+  "aprendizaje": "Escritura de palabras y oraciones cortas con sentido.",
+  "indicador": "Escribe palabras y oraciones cortas relacionadas con su entorno, manteniendo una separación adecuada entre las palabras.",
+  "N": {
+   "titulo": "Me dictas y copias",
+   "minutos": 10,
+   "materiales": [
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Elijan juntos de qué van a escribir: la familia, la comida de hoy o una mascota.",
+   "decir": "Hoy tú me dictas una oración y yo la escribo. Después tú la copias.",
+   "explicar": [
+    "Pídale que le diga una oración corta, por ejemplo: «Mi perro come pan». Escríbala con letra grande, dejando entre palabra y palabra el espacio de un dedo.",
+    "Lean juntos la oración señalando cada palabra. Pregúntele: «¿Cuántas palabras tiene?». Que las cuente.",
+    "Que la copie debajo. Después de cada palabra, que ponga su dedo para dejar el espacio antes de la siguiente."
+   ],
+   "practicar": [
+    "Que le dicte dos oraciones más y las copie con el dedo espaciador.",
+    "Que copie palabras de cosas de la casa: mesa, olla, cama, puerta.",
+    "Que lea en voz alta lo que copió, señalando cada palabra."
+   ],
+   "ayuda": [
+    "Si junta las palabras, muéstrele las suyas: «Mira, aquí hay un espacio».",
+    "Si una letra le cuesta, escríbala usted con puntitos y que la repase.",
+    "Paren antes de que se le canse la mano: es mejor poco y bien."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Copió la oración completa, sin saltarse palabras",
+     "Dejó un espacio entre cada palabra",
+     "Contó bien las palabras de la oración",
+     "Leyó lo que copió señalando cada palabra"
+    ]
+   },
+   "sinMateriales": "Si no hay cuaderno, sirve una hoja usada o escribir con el dedo en harina o en la tierra.",
+   "seFrustro": "Que copie una sola palabra que le guste, con el dedo espaciador entre letra y letra si quiere. La oración puede quedar para mañana.",
+   "fuente": "Anexo 3 de 1.°: «Dictado al maestro y copia de palabras conocidas», llevado a la casa con el adulto como escriba · Adaptación del equipo: el dedo como espaciador · relacionado con el Cuaderno de Actividades 2025, «Texto corto: lectura y escritura de palabras y oraciones», págs. 20-27. RM 0001/2026, Art. 52: escritura a mano.",
+   "logro": "Copia una oración corta que dictó, dejando espacio entre las palabras, y la lee señalando cada una."
+  },
+  "P": {
+   "titulo": "Oración con dibujo",
+   "minutos": 12,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Papelitos para escribir palabras de apoyo"
+   ],
+   "preparar": "Pídale que haga un dibujo de algo de su entorno: la feria, su casa, su familia comiendo.",
+   "decir": "Vas a escribir una oración que cuente lo que pasa en tu dibujo.",
+   "explicar": [
+    "Pregúntele: «¿Qué pasa en tu dibujo?». Ayúdele a decirlo en una oración corta: «Mi mamá vende papa».",
+    "Escriba en papelitos, por separado, las palabras que le cuesten (por ejemplo, «vende»). Que las mire si las necesita.",
+    "Que escriba la oración debajo del dibujo, dejando un dedo de espacio entre palabras. Al final, que la lea en voz alta."
+   ],
+   "practicar": [
+    "Que haga otro dibujo y escriba otra oración.",
+    "Que escriba una lista de cosas de su dibujo: papa, cebolla, mesa.",
+    "Que revise con usted: ¿hay un espacio entre cada palabra?"
+   ],
+   "ayuda": [
+    "Si no sabe cómo se escribe una palabra, dígala despacio, sonido por sonido, para que la escriba.",
+    "No corrija todas las letras: hoy lo importante es la oración y los espacios.",
+    "Si escribe algo distinto de lo que dijo, léale lo que escribió y pregúntele si quiere cambiarlo."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Escribió una oración que dice lo que pasa en su dibujo",
+     "Dejó espacio entre las palabras",
+     "Al leer su oración, se entiende",
+     "Usó los papelitos solo para las palabras difíciles"
+    ]
+   },
+   "sinMateriales": "Si no hay papelitos, escriba usted las palabras difíciles en el borde de la hoja.",
+   "seFrustro": "Que escriba solo el nombre de lo que dibujó, con una o dos palabras. Usted escribe el resto de la oración mientras ella o él dicta.",
+   "fuente": "Anexo 3 de 1.°: «Escritura de oraciones simples con apoyo gráfico» · Adaptación del equipo: palabras de apoyo en papelitos · relacionado con el Cuaderno de Actividades 2025, «Texto corto: lectura y escritura de palabras y oraciones», págs. 20-27. RM 0001/2026, Art. 52: escritura a mano.",
+   "logro": "Escribe debajo de su dibujo una oración corta que se entiende, dejando espacio entre las palabras."
+  },
+  "L": {
+   "titulo": "Escribo un recado",
+   "minutos": 15,
+   "materiales": [
+    "Una hoja y un lápiz"
+   ],
+   "preparar": "Piensen juntos para quién puede escribir: la abuela, un hermano, el papá que llega tarde.",
+   "decir": "Hoy vas a escribir un recado de verdad para alguien de la familia.",
+   "explicar": [
+    "Pregúntele: «¿Qué le quieres decir?». Que piense dos o tres oraciones cortas antes de escribir.",
+    "Que escriba el recado sola o solo, sin papelitos de apoyo. Por ejemplo: «Abuela, te quiero. Hoy comí sopa. Ven el domingo».",
+    "Que lo lea en voz alta y revise: ¿hay un espacio entre cada palabra?, ¿se entiende lo que quiere decir?"
+   ],
+   "practicar": [
+    "Que escriba la lista de compras para la tienda, una cosa en cada renglón.",
+    "Que entregue el recado a la persona para quien lo escribió y escuche su respuesta.",
+    "Escriba usted una oración con las palabras juntas («Mimamácocinasopa») y que la corrija marcando los espacios."
+   ],
+   "ayuda": [
+    "Si se queda sin ideas, pregúntele: «¿Qué hiciste hoy? ¿Qué le quieres pedir?».",
+    "Deje que escriba como pueda; después revisen juntos solo los espacios.",
+    "Celebre que alguien de la familia lea su recado."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Escribió dos o tres oraciones cortas sin palabras de apoyo",
+     "Dejó espacio entre las palabras",
+     "Lo que escribió tiene que ver con su familia o su entorno, y se entiende",
+     "Encontró dónde van los espacios en la oración con palabras juntas"
+    ]
+   },
+   "sinMateriales": "Si no hay hoja, sirve el cuaderno de la escuela o un pedazo de cartón.",
+   "seFrustro": "Que escriba una sola oración y usted le ayuda con los sonidos de las palabras difíciles. La lista de compras puede quedar para otro día.",
+   "fuente": "Indicador del Anexo 2 de 1.° («Escribe palabras y oraciones cortas relacionadas con su entorno, manteniendo una separación adecuada entre las palabras») y Anexo 3: «Escritura de oraciones simples» · Adaptación del equipo: recado y lista de compras con un destinatario real · relacionado con el Cuaderno de Actividades 2025, «Texto corto: lectura y escritura de palabras y oraciones», págs. 20-27. RM 0001/2026, Art. 52: escritura a mano.",
+   "logro": "Escribe sola o solo un recado de dos o tres oraciones que se entienden, dejando espacio entre las palabras."
+  }
+ },
+ {
+  "id": "cyl-1-go-f0",
+  "grado": 1,
+  "area": "Comunicación y Lenguajes",
+  "dominio": "Gramática y ortografía",
+  "aprendizaje": "Uso de mayúsculas, minúsculas y punto.",
+  "indicador": "Emplea la letra mayúscula al iniciar un escrito y al escribir nombres propios, así como el punto al final de oraciones cortas.",
+  "N": {
+   "titulo": "Mi nombre empieza grande",
+   "minutos": 10,
+   "materiales": [
+    "Una hoja y un lápiz",
+    "Un lápiz de color"
+   ],
+   "preparar": "Escriba en la hoja, con letra grande, el nombre de su hija o hijo y el de dos personas de la familia. Haga la primera letra un poco más grande.",
+   "decir": "Los nombres de las personas empiezan con una letra grande. Se llama mayúscula. Vamos a descubrirla.",
+   "explicar": [
+    "Lean juntos su nombre. Pregúntele: «¿Qué letra es la más grande?». Que la pinte con el lápiz de color.",
+    "Dígale el sonido de esa letra y muéstrele cómo se escribe en mayúscula y en minúscula, una al lado de la otra.",
+    "Que copie su nombre debajo, empezando con la mayúscula, y la repase con color."
+   ],
+   "practicar": [
+    "Que escriba los nombres de la familia, cada uno con su mayúscula pintada.",
+    "Que escriba el nombre de su comunidad o su barrio, también con mayúscula.",
+    "Escriba usted un nombre con minúscula (luis) y que encuentre el error."
+   ],
+   "ayuda": [
+    "Si no recuerda cómo es la mayúscula, que mire la que usted escribió.",
+    "Dígale siempre el porqué: «Es un nombre, por eso empieza grande».",
+    "No corrija todas las letras: hoy importa la primera."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Escribió su nombre empezando con mayúscula",
+     "Escribió con mayúscula los nombres de la familia",
+     "Encontró el nombre escrito con minúscula y lo corrigió",
+     "Dijo por qué los nombres empiezan con mayúscula"
+    ]
+   },
+   "sinMateriales": "Sin lápiz de color, que remarque la mayúscula dos veces con el lápiz. También pueden escribir con el dedo en la tierra o en harina.",
+   "seFrustro": "Quédense solo con su nombre: usted lo escribe con puntitos y ella o él lo repasa. Los otros nombres pueden quedar para mañana.",
+   "fuente": "Anexo 3 de 1.°: «Juegos de conciencia fonológica y asociación grafema-fonema» y «Ejercitación del uso de mayúscula inicial y punto final» · Adaptación del equipo: empezar por el propio nombre y los de la familia · relacionado con el Cuaderno de Actividades 2025, «Texto corto: lectura y escritura de palabras y oraciones», págs. 20-27.",
+   "logro": "Escribe su nombre y los de su familia con mayúscula al inicio y explica por qué empiezan con letra grande."
+  },
+  "P": {
+   "titulo": "Pongo el punto",
+   "minutos": 12,
+   "materiales": [
+    "El texto de abajo, copiado por usted en una hoja",
+    "Lápiz y un lápiz de color"
+   ],
+   "texto": "mi gato duerme en la cama\nmi amiga ana come pan\nel sol sale en el cerro",
+   "preparar": "Copie las tres oraciones tal como están: sin mayúscula al inicio y sin punto al final. Deje un renglón libre debajo de cada una.",
+   "decir": "A estas oraciones les falta algo. Vamos a arreglarlas como lo hace la maestra.",
+   "explicar": [
+    "Escriba usted bien la primera debajo: «Mi gato duerme en la cama.». Muéstrele: «Empieza con mayúscula y termina con un punto. El punto dice: aquí se acaba».",
+    "Que copie las otras dos oraciones arreglándolas: mayúscula al inicio y punto al final.",
+    "En la segunda, pregúntele: «¿Ana es un nombre?». Entonces también va con mayúscula, aunque esté en medio de la oración."
+   ],
+   "practicar": [
+    "Que marque con el lápiz de color cada mayúscula y cada punto que puso.",
+    "Dicte usted dos oraciones cortas y que las escriba con mayúscula y punto.",
+    "Que lea en voz alta y haga una pausa en cada punto."
+   ],
+   "ayuda": [
+    "Si olvida el punto, pregúntele: «¿Dónde se acaba la oración?».",
+    "Si pone mayúscula en todas las palabras, recuérdele: solo al inicio y en los nombres.",
+    "Revisen juntos al final, oración por oración."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Puso mayúscula al inicio de cada oración",
+     "Puso punto al final de cada oración",
+     "Escribió «Ana» con mayúscula porque es un nombre",
+     "No puso mayúsculas donde no van"
+    ]
+   },
+   "sinMateriales": "Escriba las oraciones en el cuaderno de la escuela. Sin lápiz de color, que encierre en un círculo cada mayúscula y cada punto.",
+   "seFrustro": "Arreglen una sola oración juntos. Que ella o él ponga solo el punto; la mayúscula la pone usted. Mañana prueba las dos cosas.",
+   "fuente": "Anexo 3 de 1.°: «Ejercitación del uso de mayúscula inicial y punto final» · Adaptación del equipo: corregir oraciones escritas sin mayúscula ni punto · relacionado con el Cuaderno de Actividades 2025, «Texto corto: lectura y escritura de palabras y oraciones», págs. 20-27.",
+   "logro": "Escribe oraciones cortas con mayúscula al inicio, punto al final y mayúscula en los nombres propios."
+  },
+  "L": {
+   "titulo": "Reviso como la maestra",
+   "minutos": 15,
+   "materiales": [
+    "Una hoja y un lápiz",
+    "Un lápiz de color"
+   ],
+   "texto": "hoy fuimos a la feria con mi tía rosa\ncompramos papa y queso\nen la tarde llegó mi primo juan",
+   "preparar": "Copie el texto de abajo en la hoja, tal como está, con los errores.",
+   "decir": "Hoy tú eres la maestra o el maestro. Vas a revisar un escrito y después escribes uno tuyo.",
+   "explicar": [
+    "Que lea con usted el texto y busque los errores: ¿dónde falta mayúscula?, ¿dónde falta punto?",
+    "Que corrija con el lápiz de color. Pregúntele por qué en cada corrección: «Rosa es un nombre», «aquí se acaba la oración».",
+    "Que escriba dos o tres oraciones propias sobre un paseo o una visita, con nombres de personas o lugares, cuidando mayúsculas y puntos."
+   ],
+   "practicar": [
+    "Que revise su propio escrito con el lápiz de color, como hizo con el de usted.",
+    "Escriba usted un recado con dos errores escondidos y que los encuentre.",
+    "Que escriba el nombre de su escuela, de su ciudad o de un río, con mayúscula."
+   ],
+   "ayuda": [
+    "Si no encuentra un error, dígale cuántos faltan: «Hay dos mayúsculas más».",
+    "Que lea en voz alta: donde la voz para, suele ir un punto.",
+    "Valore que explique el porqué, no solo que corrija."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Encontró las mayúsculas que faltaban al inicio y en los nombres (Rosa, Juan)",
+     "Puso los tres puntos finales",
+     "Explicó por qué va cada corrección",
+     "En sus propias oraciones usó mayúscula y punto sin que se lo recuerden"
+    ]
+   },
+   "sinMateriales": "Basta con el cuaderno y un lápiz. Sin lápiz de color, que encierre cada corrección en un círculo.",
+   "seFrustro": "Corrijan juntos solo la primera oración. Las oraciones propias pueden ser una sola, con usted al lado.",
+   "fuente": "Indicador del Anexo 2 de 1.° («Emplea la letra mayúscula al iniciar un escrito y al escribir nombres propios, así como el punto al final de oraciones cortas») y Anexo 3: «Ejercitación del uso de mayúscula inicial y punto final» · Adaptación del equipo: el niño revisa un texto con errores y después el suyo.",
+   "logro": "Encuentra y corrige las mayúsculas y los puntos que faltan en un texto corto, explica por qué y los usa bien en sus propias oraciones."
+  }
+ }
+]

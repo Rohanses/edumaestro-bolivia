@@ -32,7 +32,7 @@ describe('holisticoParaTemas — el borrador nombra SOLO los temas del plan', ()
     )
   })
 
-  it('el resultado pasa el checklist de la app (persona, evaluable, temas, 4 dimensiones)', () => {
+  it('el resultado pasa el checklist de la app (persona, evaluable, temas, 3 dimensiones)', () => {
     const temas = ['Geometría plana: rectas, segmentos y ángulos']
     const r = holisticoParaTemas(BASE_MAT, temas)
     const ev = evaluarObjetivoHolistico(r, { temas })
@@ -40,7 +40,8 @@ describe('holisticoParaTemas — el borrador nombra SOLO los temas del plan', ()
     expect(regla('persona')).toBe('ok')
     expect(regla('evaluable')).toBe('ok')
     expect(regla('tema')).toBe('ok')
-    expect(ev.dimensionesCount).toBe(4)
+    expect(ev.dimensionesCount).toBe(3)
+    expect(regla('dimensiones')).toBe('ok')
   })
 
   it('respeta siglas y nombres propios al bajar la inicial del título', () => {
@@ -60,5 +61,27 @@ describe('holisticoParaTemas — el borrador nombra SOLO los temas del plan', ()
   it('sin temas o sin base devuelve lo mismo que el anexado clásico', () => {
     expect(holisticoParaTemas(BASE_MAT, [])).toBe(componerHolisticoConTema(BASE_MAT, []))
     expect(holisticoParaTemas('', ['Tema'])).toBe(componerHolisticoConTema('', ['Tema']))
+  })
+})
+
+describe('dimensiones del objetivo holístico', () => {
+  // RM 0001/2026, Art. 29 II: en Regular se evalúan Ser · Saber · Hacer. El
+  // Decidir no se pide ni se cuenta; sí en EPJA (CEA), con su propia norma.
+  const texto = 'Fortalecemos el respeto analizando los números y aplicando lo aprendido para la comunidad.'
+
+  it('en Regular pide tres dimensiones y nunca nombra Decidir', () => {
+    const ev = evaluarObjetivoHolistico(texto)
+    const regla = ev.reglas.find((r) => r.id === 'dimensiones')
+    expect(Object.keys(ev.dimensiones)).toEqual(['ser', 'saber', 'hacer'])
+    expect(regla.etiqueta).toBe('Integra las 3 dimensiones (3/3)')
+    expect(regla.estado).toBe('ok')
+    expect(JSON.stringify(ev.reglas)).not.toMatch(/decidir/i)
+  })
+
+  it('en CEA sigue pidiendo las cuatro', () => {
+    const ev = evaluarObjetivoHolistico('Fortalecemos el respeto analizando los números.', { conDecidir: true })
+    const regla = ev.reglas.find((r) => r.id === 'dimensiones')
+    expect(Object.keys(ev.dimensiones)).toContain('decidir')
+    expect(regla.ayuda).toMatch(/Ser, Saber, Hacer y Decidir/)
   })
 })

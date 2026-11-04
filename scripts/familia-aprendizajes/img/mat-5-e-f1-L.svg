@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 274" role="img" aria-label="Gráfico de barras dobles. Cada cuadradito vale 2 botellas; el costado va de 0 a 24. Abajo, semanas 1 a 4. Solo está dibujada la semana 1: una barra de 5.° A que llega a 12 y al lado una de 5.° B que llega a 10, cada curso de un color. Abajo, la leyenda con el color de cada curso." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="170" y="16" font-size="14" text-anchor="middle">Cada cuadradito vale 2 botellas</text>
+<line x1="44" y1="220" x2="324" y2="220" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="38" y="225" font-size="13" text-anchor="end">0</text>
+<line x1="44" y1="206" x2="324" y2="206" class="ink" stroke-width="0.8"/>
+<line x1="44" y1="192" x2="324" y2="192" class="ink" stroke-width="0.8"/>
+<text class="lbl" x="38" y="197" font-size="13" text-anchor="end">4</text>
+<line x1="44" y1="178" x2="324" y2="178" class="ink" stroke-width="0.8"/>
+<line x1="44" y1="164" x2="324" y2="164" class="ink" stroke-width="0.8"/>
+<text class="lbl" x="38" y="169" font-size="13" text-anchor="end">8</text>
+<line x1="44" y1="150" x2="324" y2="150" class="ink" stroke-width="0.8"/>
+<line x1="44" y1="136" x2="324" y2="136" class="ink" stroke-width="0.8"/>
+<text class="lbl" x="38" y="141" font-size="13" text-anchor="end">12</text>
+<line x1="44" y1="122" x2="324" y2="122" class="ink" stroke-width="0.8"/>
+<line x1="44" y1="108" x2="324" y2="108" class="ink" stroke-width="0.8"/>
+<text class="lbl" x="38" y="113" font-size="13" text-anchor="end">16</text>
+<line x1="44" y1="94" x2="324" y2="94" class="ink" stroke-width="0.8"/>
+<line x1="44" y1="80" x2="324" y2="80" class="ink" stroke-width="0.8"/>
+<text class="lbl" x="38" y="85" font-size="13" text-anchor="end">20</text>
+<line x1="44" y1="66" x2="324" y2="66" class="ink" stroke-width="0.8"/>
+<line x1="44" y1="52" x2="324" y2="52" class="ink" stroke-width="0.8"/>
+<text class="lbl" x="38" y="57" font-size="13" text-anchor="end">24</text>
+<line x1="44" y1="46" x2="44" y2="220" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="79" y="240" font-size="13" text-anchor="middle">Sem 1</text>
+<text class="lbl" x="149" y="240" font-size="13" text-anchor="middle">Sem 2</text>
+<text class="lbl" x="219" y="240" font-size="13" text-anchor="middle">Sem 3</text>
+<text class="lbl" x="289" y="240" font-size="13" text-anchor="middle">Sem 4</text>
+<rect x="56" y="136" width="22" height="84" rx="0" class="accent"/><rect x="56" y="136" width="22" height="84" rx="0" class="ink" stroke-width="2"/>
+<text class="lbl b" x="67" y="130" font-size="14" text-anchor="middle">12</text>
+<rect x="84" y="150" width="22" height="70" rx="0" class="warm"/><rect x="84" y="150" width="22" height="70" rx="0" class="ink" stroke-width="2"/>
+<text class="lbl b" x="95" y="144" font-size="14" text-anchor="middle">10</text>
+<rect x="60" y="251" width="16" height="16" rx="0" class="accent"/><rect x="60" y="251" width="16" height="16" rx="0" class="ink" stroke-width="2"/>
+<text class="lbl b" x="84" y="264" font-size="14" text-anchor="start">5.° A</text>
+<rect x="190" y="251" width="16" height="16" rx="0" class="warm"/><rect x="190" y="251" width="16" height="16" rx="0" class="ink" stroke-width="2"/>
+<text class="lbl b" x="214" y="264" font-size="14" text-anchor="start">5.° B</text>
+</svg>

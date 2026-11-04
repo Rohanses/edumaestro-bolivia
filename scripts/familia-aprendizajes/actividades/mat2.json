@@ -1,0 +1,1020 @@
+[
+ {
+  "id": "mat-2-n-f0",
+  "grado": 2,
+  "area": "Matemática",
+  "aprendizaje": "Resolución de problemas de adición y sustracción con números naturales.",
+  "indicador": "Resuelve problemas sencillos de adición y sustracción con números naturales con dos dígitos.",
+  "N": {
+   "titulo": "Atados de diez palitos",
+   "minutos": 10,
+   "materiales": [
+    "50 palitos (fósforos usados, palitos de helado o fideos largos)",
+    "5 ligas o pedacitos de lana",
+    "Papel y lápiz"
+   ],
+   "preparar": "Junten los palitos. Armen 4 atados de 10 palitos cada uno, amarrados con una liga, y dejen 10 palitos sueltos.",
+   "decir": "Vamos a jugar a la tiendita con palitos. Cada atado tiene 10. Así contamos más rápido.",
+   "explicar": [
+    "Muéstrele un atado y cuenten juntos sus palitos: son 10. Dígale: «Un atado es una decena».",
+    "Pídale que arme el número 23: 2 atados y 3 sueltos. Después que arme 14 al lado: 1 atado y 4 sueltos.",
+    "Pregunte: «Si juntamos todo, ¿cuántos hay?». Que cuente primero los atados de 10 en 10 (10, 20, 30) y luego los sueltos (31, 32… 37). Escriban: 23 + 14 = 37."
+   ],
+   "practicar": [
+    "Ahora quitar: armen 35 (3 atados y 5 sueltos). «Vendimos 12». Que quite 1 atado y 2 sueltos y cuente lo que queda. Escriban: 35 − 12 = 23.",
+    "Repitan juntando: 21 + 15 y 32 + 16. Y quitando: 48 − 13 y 29 − 7.",
+    "Cada vez, que diga el problema con palabras: «Tenía 35, vendí 12, me quedan 23»."
+   ],
+   "ayuda": [
+    "Contar primero los atados y después los sueltos evita perderse.",
+    "Si se confunde entre juntar y quitar, pregúntele: «¿Ahora tenemos más o menos que antes?».",
+    "Use números donde no haga falta desatar atados: los sueltos siempre alcanzan."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Tienes 23 tapitas y tu hermana te da 14 más. ¿Cuántas tienes ahora?",
+      "o": [
+       "37",
+       "9",
+       "27"
+      ],
+      "ok": 0,
+      "pista": "Armen 23 y 14 con atados y sueltos, júntenlos y cuenten primero los atados."
+     },
+     {
+      "q": "Había 35 panes y se vendieron 12. ¿Cuántos panes quedan?",
+      "o": [
+       "47",
+       "23",
+       "13"
+      ],
+      "ok": 1,
+      "pista": "Armen 35 con palitos y quiten 1 atado y 2 sueltos. Cuenten lo que queda."
+     }
+    ]
+   },
+   "sinMateriales": "Sirven fideos largos, ramitas o tiras de papel. En vez de ligas, junten cada grupo de 10 dentro de una taza o un vaso.",
+   "seFrustro": "Bajen a números menores de 20: 12 + 5, 18 − 3, con un solo atado. Terminen con una cuenta que le salga bien.",
+   "fuente": "Anexo 2 de 2.° (problemas de adición y sustracción con dos dígitos) y Secuencia metodológica de Matemática del Ministerio (3.er año, adición), grupo «No logrado»: objetos concretos, juntar o agregar, contar y relacionar objetos con números · Adaptación del equipo: atados de diez palitos (decenas y unidades) · relacionado con el Cuaderno de Actividades 2025, págs. 59-63 y 111-119.",
+   "logro": "Arma los dos números con atados y sueltos, junta o quita según el problema y dice el resultado sin que usted le ayude a contar."
+  },
+  "P": {
+   "titulo": "Rayas y puntitos",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Los atados de palitos (solo para comprobar)"
+   ],
+   "preparar": "En una hoja, dibuje usted el número 28 así: 2 rayas largas (cada una vale 10) y 8 puntitos (cada uno vale 1).",
+   "decir": "Hoy vamos a sumar y restar dibujando. Una raya larga es un atado de 10 y un puntito es un palito suelto.",
+   "explicar": [
+    "Que dibuje 15 debajo del 28: 1 raya y 5 puntitos. Pregunte: «¿Cuántas rayas hay en total? ¿Cuántos puntitos?»: 3 rayas y 13 puntitos.",
+    "Dígale: «Con 10 puntitos armamos una raya nueva». Que encierre 10 puntitos y dibuje otra raya. Quedan 4 rayas y 3 puntitos: 28 + 15 = 43.",
+    "Para restar, dibujen 42 y pidan quitar 17. Como no alcanzan los puntitos, que tache una raya y la cambie por 10 puntitos. Ahora sí puede quitar 7 puntitos y 1 raya: quedan 25."
+   ],
+   "practicar": [
+    "Sumen dibujando: 36 + 27, 19 + 24 y 45 + 38.",
+    "Resten dibujando: 50 − 18, 63 − 25 y 71 − 34.",
+    "Después que escriba la cuenta en columna, las decenas debajo de las decenas y las unidades debajo de las unidades, y compare con su dibujo."
+   ],
+   "ayuda": [
+    "Si escribe 313 en vez de 43, muéstrele los 13 puntitos sueltos y armen juntos la raya nueva.",
+    "En la resta, si quita el pequeño del grande sin fijarse arriba o abajo (42 − 17 = 35), pídale que lo haga con el dibujo.",
+    "Si duda, que lo compruebe con los atados de palitos de verdad."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuánto es 26 + 17?",
+      "o": [
+       "33",
+       "313",
+       "43"
+      ],
+      "ok": 2,
+      "pista": "Dibujen 26 y 17 con rayas y puntitos. Con 10 puntitos armen una raya nueva."
+     },
+     {
+      "q": "En el corral hay 41 ovejas y 16 se van al cerro. ¿Cuántas quedan en el corral?",
+      "o": [
+       "25",
+       "35",
+       "57"
+      ],
+      "ok": 0,
+      "pista": "Dibujen 41. Para quitar 6 puntitos, primero cambien una raya por 10 puntitos."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. También pueden dibujar con el dedo en tierra o en harina sobre la mesa.",
+   "seFrustro": "Vuelvan a una suma sin canje (32 + 14) con los palitos de verdad. Terminen con una que le salga.",
+   "fuente": "Anexo 2 de 2.° y Secuencia metodológica de Matemática (3.er año, adición), grupo «En proceso»: representar con dibujos o esquemas y usar diferentes estrategias · Adaptación del equipo: rayas (decenas) y puntitos (unidades) para el canje · relacionado con el Cuaderno de Actividades 2025, págs. 59-63 y 111-119.",
+   "logro": "Suma y resta números de dos cifras dibujando rayas y puntitos, arma o desarma una decena cuando hace falta y escribe la cuenta en columna."
+  },
+  "L": {
+   "titulo": "Problemas del micro y la feria",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Piensen juntos en lugares que conocen: el micro, la feria, la cancha. De ahí saldrán los problemas.",
+   "decir": "Hoy tú resuelves y también inventas problemas. Primero piensa: ¿hay que juntar o quitar?",
+   "explicar": [
+    "Dígale un problema: «En el micro van 36 personas. En la parada suben 15. ¿Cuántas van ahora?». Antes de resolver, que le diga si va a sumar o restar, y por qué.",
+    "Dígale uno de comparar: «Juana tiene 54 Bs. y Pedro tiene 38 Bs. ¿Cuánto más tiene Juana?». Que lo resuelva en el cuaderno, con dibujo si lo necesita.",
+    "Pídale que invente un problema para usted y que le explique cómo se resuelve."
+   ],
+   "practicar": [
+    "Un problema de dos pasos: «En el micro van 36 personas. Bajan 9 y suben 15. ¿Cuántas van ahora?».",
+    "Uno de completar: «Tengo 45 Bs. y quiero juntar 80 Bs. ¿Cuánto me falta?».",
+    "Que compruebe cada resta con una suma: si a Juana le sobran 16, 38 + 16 tiene que dar 54."
+   ],
+   "ayuda": [
+    "Si no sabe qué hacer, que dibuje el problema o lo actúe con tapitas.",
+    "Pregúntele: «¿Al final hay más o hay menos?».",
+    "Valore la explicación, no solo el número final."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "En el micro van 36 personas. En la parada bajan 9 y suben 15. ¿Cuántas van ahora?",
+      "o": [
+       "60",
+       "42",
+       "12"
+      ],
+      "ok": 1,
+      "pista": "Hagan un paso a la vez: primero quiten los 9 que bajan y después sumen los 15 que suben."
+     },
+     {
+      "q": "Juana tiene 54 Bs. y Pedro tiene 38 Bs. ¿Cuánto más tiene Juana?",
+      "o": [
+       "92",
+       "24",
+       "16"
+      ],
+      "ok": 2,
+      "pista": "Empiecen en 38 y cuenten cuánto falta para llegar a 54: primero hasta 40 y después hasta 54."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. Si no hay papel, resuelvan de memoria y con los dedos.",
+   "seFrustro": "Vuelvan a un problema de un solo paso con números chicos (15 + 4). Que lo dibuje primero y después escriba la cuenta.",
+   "fuente": "Anexo 2 de 2.° y Secuencia metodológica de Matemática (3.er año, adición), grupo «Logrado»: resolver problemas, justificar resultados, explicar el razonamiento utilizado · relacionado con el Cuaderno de Actividades 2025, págs. 59-63 y 111-119.",
+   "logro": "Decide solo si un problema se resuelve sumando o restando, lo resuelve con números de dos cifras y explica cómo lo pensó."
+  }
+ },
+ {
+  "id": "mat-2-n-f1",
+  "grado": 2,
+  "area": "Matemática",
+  "aprendizaje": "Comprensión básica de la multiplicación y la división.",
+  "indicador": "Representa situaciones de multiplicación mediante cantidades iguales o sumas repetidas. Representa la división mediante repartos o agrupaciones iguales.",
+  "N": {
+   "titulo": "Montoncitos iguales",
+   "minutos": 10,
+   "materiales": [
+    "20 granos, tapitas o piedritas",
+    "4 platos, tazas o hojas de papel",
+    "Papel y lápiz"
+   ],
+   "preparar": "Pongan los granos en un montón y los platos vacíos al lado.",
+   "decir": "Vamos a armar montoncitos que tengan lo mismo. Fíjate bien que ninguno tenga más.",
+   "explicar": [
+    "Ponga 3 platos. Pídale que ponga 2 granos en cada plato. Pregunte: «¿Todos tienen lo mismo?».",
+    "Que cuente todos los granos y escriban la suma, plato por plato: 2 + 2 + 2 = 6. Dígale: «Son 3 veces 2».",
+    "Ahora repartir: junten 8 granos y 2 platos. Que reparta de uno en uno, uno para cada plato, hasta que se acaben. Pregunte: «¿Cuántos le tocó a cada plato?»: 4."
+   ],
+   "practicar": [
+    "Armen otros montoncitos iguales: 4 platos de 3 y 2 platos de 5. Cada vez, que escriba la suma repetida: 3 + 3 + 3 + 3 = 12.",
+    "Repartan 6 granos en 3 platos y 10 granos en 2 platos.",
+    "Busquen en la casa cosas que vienen en grupos iguales: pares de zapatos, patas de la silla."
+   ],
+   "ayuda": [
+    "Repartir de uno en uno es lo más seguro: así ve que todos quedan iguales.",
+    "Si pone más en un plato, pregúntele: «¿Es justo así?».",
+    "Diga siempre «veces»: «3 veces 2». Es la palabra que después le servirá para multiplicar."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Hay 3 platos con 2 panes en cada uno. ¿Qué suma dice cuántos panes hay?",
+      "o": [
+       "2 + 3",
+       "2 + 2 + 2",
+       "3 + 3 + 3"
+      ],
+      "ok": 1,
+      "pista": "Pongan 3 platos con 2 granos cada uno y digan cuántos hay en cada plato, uno por uno."
+     },
+     {
+      "q": "Repartes 8 galletas entre 2 niños, lo mismo para cada uno. ¿Cuántas recibe cada niño?",
+      "o": [
+       "4",
+       "6",
+       "10"
+      ],
+      "ok": 0,
+      "pista": "Repartan 8 granos de uno en uno en 2 platos y cuenten los de un plato."
+     }
+    ]
+   },
+   "sinMateriales": "Sirven frijoles, botones, fideos o bolitas de papel. En vez de platos, círculos dibujados en una hoja.",
+   "seFrustro": "Paren un momento. Vuelvan a 2 platos con 2 granos cada uno y que cuente todo de uno en uno. Terminen con un reparto fácil que le salga.",
+   "fuente": "Anexo 3 de 2.°: «Formación de colecciones con igual cantidad de objetos y representación de multiplicaciones como sumas repetidas» y «Distribución de materiales mediante repartos… para representar la división» · Adaptación del equipo: reparto de uno en uno · relacionado con el Cuaderno de Actividades 2025, págs. 170-173 y 174-178.",
+   "logro": "Arma grupos iguales, escribe la suma repetida (2 + 2 + 2 = 6) y reparte en partes iguales sin que usted le ayude."
+  },
+  "P": {
+   "titulo": "Flores con pétalos iguales",
+   "minutos": 12,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "15 granos o tapitas (solo para comprobar)"
+   ],
+   "preparar": "Dibuje usted 2 flores, cada una con 3 pétalos.",
+   "decir": "Hoy vamos a dibujar grupos iguales y a descubrir una forma corta de escribir sumas largas.",
+   "explicar": [
+    "Pregunte: «¿Cuántas flores hay? ¿Cuántos pétalos tiene cada una?». Que escriba la suma: 3 + 3 = 6.",
+    "Que dibuje 2 flores más, también de 3 pétalos. Escriban: 3 + 3 + 3 + 3 = 12. Dígale: «Son 4 veces 3. Se puede escribir corto: 4 × 3 = 12».",
+    "Ahora al revés: que dibuje 12 puntitos y los encierre de 3 en 3. Pregunte: «¿Cuántos grupos de 3 salieron?»: 4. Eso también es dividir: 12 ÷ 3 = 4."
+   ],
+   "practicar": [
+    "Que dibuje y escriba la suma y la multiplicación: 3 mesas de 4 patas, 5 manos de 5 dedos, 2 bicicletas de 2 ruedas.",
+    "Que dibuje 10 puntitos y los encierre de 2 en 2. Después 15 puntitos de 5 en 5. ¿Cuántos grupos salen?",
+    "Si duda, que lo compruebe con granos."
+   ],
+   "ayuda": [
+    "Lo importante es que vea los grupos iguales. El signo × es solo una forma corta de escribir la suma.",
+    "Si cuenta de uno en uno, está bien. Después pídale que cuente por grupos: 3, 6, 9, 12.",
+    "Pregunte «¿cómo lo sabes?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Hay 4 flores y cada una tiene 5 pétalos. ¿Cuántos pétalos hay en total?",
+      "o": [
+       "9",
+       "15",
+       "20"
+      ],
+      "ok": 2,
+      "pista": "Dibujen las 4 flores con 5 pétalos y cuenten de 5 en 5."
+     },
+     {
+      "q": "Tienes 15 huevos y pones 3 en cada plato. ¿Cuántos platos llenas?",
+      "o": [
+       "5",
+       "12",
+       "18"
+      ],
+      "ok": 0,
+      "pista": "Dibujen 15 puntitos y enciérrenlos de 3 en 3. Cuenten los grupos."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. También pueden dibujar en la tierra o usar los dedos de las manos de la familia.",
+   "seFrustro": "Vuelvan a grupos chicos (2 flores de 2 pétalos) y con granos de verdad. Terminen con uno que le salga.",
+   "fuente": "Anexo 3 de 2.°: multiplicaciones como sumas repetidas y repartos o agrupaciones iguales para la división · Adaptación del equipo: pasar del objeto al dibujo de grupos (encerrar de 3 en 3) · relacionado con el Cuaderno de Actividades 2025, págs. 170-173 y 174-178.",
+   "logro": "Dibuja grupos iguales, escribe la suma repetida y su multiplicación, y encierra grupos para dividir sin contar de uno en uno."
+  },
+  "L": {
+   "titulo": "Grupos iguales en la casa",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Cosas de la casa: cucharas, panes, zapatos"
+   ],
+   "preparar": "Piensen juntos en cosas de la casa que van en grupos iguales: la mesa servida, los pares de zapatos, las ruedas de un triciclo.",
+   "decir": "Hoy tú resuelves problemas de grupos iguales y de repartir. Y al final inventas uno para mí.",
+   "explicar": [
+    "Dígale: «Para el almuerzo somos 4 y cada uno come 2 panes. ¿Cuántos panes necesitamos?». Que lo resuelva con dibujo o suma repetida.",
+    "Dígale uno de repartir: «Tengo 20 Bs. y los reparto igual entre mis 4 hijos. ¿Cuánto le toca a cada uno?». Antes de resolver, que le diga si va a juntar grupos o repartir.",
+    "Pídale que invente un problema de grupos iguales y que le explique cómo se resuelve."
+   ],
+   "practicar": [
+    "Pongan la mesa de verdad: 3 platos con 2 cucharas cada uno. Que diga la multiplicación antes de contar.",
+    "Un problema de agrupar: «Hay 10 zapatos. ¿Cuántos pares son?».",
+    "Que compruebe cada reparto multiplicando: si a cada hijo le tocan 5 Bs., 4 veces 5 tiene que dar 20."
+   ],
+   "ayuda": [
+    "Si no sabe qué hacer, que haga un dibujo del problema.",
+    "Pregúntele: «¿Estamos juntando grupos iguales o repartiendo?».",
+    "Use números pequeños: grupos de 2, 3, 4, 5 y 10."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Un triciclo tiene 3 ruedas. ¿Cuántas ruedas tienen 5 triciclos?",
+      "o": [
+       "8",
+       "15",
+       "12"
+      ],
+      "ok": 1,
+      "pista": "Dibujen 5 triciclos con 3 ruedas cada uno y cuenten de 3 en 3."
+     },
+     {
+      "q": "Mamá tiene 20 Bs. y los reparte igual entre sus 4 hijos. ¿Cuánto le toca a cada uno?",
+      "o": [
+       "16",
+       "24",
+       "5"
+      ],
+      "ok": 2,
+      "pista": "Repartan 20 granos en 4 platos de uno en uno y cuenten los de un plato."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. Si no hay, inventen los problemas con los dedos de la familia.",
+   "seFrustro": "Vuelvan a un problema con objetos de verdad (2 platos con 2 cucharas). Que lo arme primero y después lo diga con «veces».",
+   "fuente": "Anexo 2 de 2.° (representar la multiplicación con cantidades iguales y la división con repartos o agrupaciones) · Adaptación del equipo: problemas de la mesa y la casa · relacionado con el Cuaderno de Actividades 2025, págs. 170-173 y 174-178.",
+   "logro": "Decide solo si un problema es de grupos iguales o de repartir, lo resuelve con dibujo o suma repetida y explica por qué."
+  }
+ },
+ {
+  "id": "mat-2-g-f0",
+  "grado": 2,
+  "area": "Matemática",
+  "aprendizaje": "Descripción de figuras y cuerpos geométricos identificando sus elementos principales.",
+  "indicador": "Identifica las figuras y cuerpos geométricos. Describe figuras y cuerpos geométricos según sus características.",
+  "N": {
+   "titulo": "Formas de la cocina",
+   "minutos": 10,
+   "materiales": [
+    "Una caja (de fósforos, de leche o de remedio)",
+    "Una lata o un vaso",
+    "Una pelota o una naranja",
+    "Una hoja y un lápiz"
+   ],
+   "preparar": "Pongan los objetos en la mesa. Tenga la hoja y el lápiz a mano.",
+   "decir": "Vamos a buscar formas escondidas en las cosas de la casa.",
+   "explicar": [
+    "Muéstrele la caja, la lata y la pelota. Dígale sus nombres: la caja es un prisma, la lata es un cilindro y la pelota es una esfera. Son cuerpos: tienen bulto y se pueden agarrar.",
+    "Que apoye la lata parada sobre la hoja y dibuje su borde. Sale un círculo. Hagan lo mismo con una cara de la caja: sale un rectángulo. Dígale: «Estas son figuras: son planas, se dibujan».",
+    "Pregúntele: «¿Cuál rueda? ¿Cuál no rueda?». Que lo pruebe empujando cada uno."
+   ],
+   "practicar": [
+    "Busquen en la casa otras cosas con forma de esfera, cilindro y prisma: una mandarina, un tubo de papel, un cuaderno.",
+    "Que dibuje en la hoja un círculo, un cuadrado, un rectángulo y un triángulo, y le diga sus nombres.",
+    "Que busque en la casa algo que tenga cada figura: el reloj, la ventana, la puerta."
+   ],
+   "ayuda": [
+    "Toque usted primero los objetos y diga lo que siente: «Esta parte es plana, esta es redonda».",
+    "Si confunde cuerpo y figura, pregunte: «¿Se puede agarrar o solo se dibuja?».",
+    "No importa si olvida un nombre: dígaselo otra vez y que lo repita."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Qué forma tiene una lata de leche?",
+      "o": [
+       "Esfera",
+       "Cilindro",
+       "Cubo"
+      ],
+      "ok": 1,
+      "pista": "Tomen una lata. ¿Rueda? ¿Tiene partes planas arriba y abajo?"
+     },
+     {
+      "q": "Pones un vaso parado sobre el papel y dibujas su borde. ¿Qué figura sale?",
+      "o": [
+       "Círculo",
+       "Triángulo",
+       "Cuadrado"
+      ],
+      "ok": 0,
+      "pista": "Háganlo con un vaso de verdad y miren la figura que quedó."
+     }
+    ]
+   },
+   "sinMateriales": "Sirve cualquier caja, frasco o fruta redonda. Si no hay hoja, dibujen el borde en la tierra.",
+   "seFrustro": "Quédense con dos objetos (la pelota y la caja) y una sola pregunta: ¿rueda o no rueda? Terminen con algo que le salga.",
+   "fuente": "Anexo 1 y Anexo 2 de 2.° (identificar figuras y cuerpos geométricos); el Anexo 3 de 2.° solo trae actividades de medida, por eso se toma la idea del Anexo 3 de 1.° (figuras «presentes en objetos») · Adaptación del equipo: dibujar el borde de un cuerpo para que aparezca la figura · relacionado con el Cuaderno de Actividades 2025, págs. 68-70.",
+   "logro": "Nombra la esfera, el cilindro y el prisma en objetos de la casa, nombra el círculo, el cuadrado, el rectángulo y el triángulo, y dice cuáles ruedan."
+  },
+  "P": {
+   "titulo": "Lados y puntas",
+   "minutos": 12,
+   "materiales": [
+    "Una caja pequeña y una lata",
+    "Hoja, lápiz y lápices de color"
+   ],
+   "preparar": "Dibuje usted en la hoja un triángulo, un cuadrado y un rectángulo grandes.",
+   "decir": "Hoy vamos a contar las partes de las figuras y de los cuerpos, como detectives.",
+   "explicar": [
+    "Muéstrele el cuadrado. Dígale: «Las líneas son los lados. Las puntas donde se juntan dos lados son los vértices». Que pinte los lados de un color y marque los vértices con un punto.",
+    "Que cuente lados y vértices de cada figura y lo diga completo: «El triángulo tiene 3 lados y 3 vértices».",
+    "Tome la caja. Dígale: «Cada parte plana es una cara». Que cuente las caras tocándolas una por una: son 6. Después la lata: 2 caras planas y una parte curva."
+   ],
+   "practicar": [
+    "Que apoye cada cara de la caja en la hoja y dibuje su borde. ¿Qué figuras salen?",
+    "Que le describa una figura sin decir el nombre, y usted adivina: «Tiene 4 lados iguales…».",
+    "Que dibuje una figura con 5 lados y cuente sus vértices."
+   ],
+   "ayuda": [
+    "Para no contar dos veces una cara, que la marque con un dedo o un papelito.",
+    "Si dice «esquina», está bien. Dígale que en matemática se llama vértice.",
+    "Pregunte «¿cómo lo sabes?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuántos lados tiene un triángulo?",
+      "o": [
+       "4",
+       "2",
+       "3"
+      ],
+      "ok": 2,
+      "pista": "Dibujen un triángulo y pinten cada lado de un color diferente."
+     },
+     {
+      "q": "¿Cuál de estas cosas puede rodar?",
+      "o": [
+       "Una pelota",
+       "Un libro",
+       "Una caja de fósforos"
+      ],
+      "ok": 0,
+      "pista": "Pruébenlo: empujen suavemente cada cosa sobre la mesa."
+     }
+    ]
+   },
+   "sinMateriales": "Sirve cualquier caja o frasco. Las figuras se pueden armar con palitos o fideos sobre la mesa.",
+   "seFrustro": "Cuenten solo los lados del cuadrado y del triángulo, tocándolos con el dedo. Las caras de la caja pueden quedar para mañana.",
+   "fuente": "Anexo 2 de 2.° («Describe figuras y cuerpos geométricos según sus características») y Anexo 3 de 3.° («Identificación y descripción de lados, vértices… caras…»), adelantado en forma sencilla · Adaptación del equipo: pintar lados y marcar vértices · relacionado con el Cuaderno de Actividades 2025, págs. 68-70.",
+   "logro": "Cuenta y nombra los lados y vértices de una figura y las caras de una caja, y lo dice en una oración completa."
+  },
+  "L": {
+   "titulo": "La bolsa misteriosa",
+   "minutos": 15,
+   "materiales": [
+    "Una bolsa de tela o una funda de almohada",
+    "Cosas de la casa: una caja, un dado, una lata, una pelota, un cono de helado o un gorro de fiesta"
+   ],
+   "preparar": "Sin que ella o él vea, ponga los objetos dentro de la bolsa.",
+   "decir": "En esta bolsa hay cuerpos escondidos. Vas a adivinar cuál es solo tocando y describiéndolo.",
+   "explicar": [
+    "Que meta la mano sin mirar, tome un objeto y lo describa antes de sacarlo: «Tiene caras planas, tiene puntas, no rueda».",
+    "Antes de sacarlo, que diga el nombre del cuerpo: prisma, cubo, cilindro, esfera o cono. Después lo sacan y comprueban.",
+    "Cambien de papel: usted toca y describe, y ella o él adivina."
+   ],
+   "practicar": [
+    "Jueguen a «¿Quién soy?»: usted da pistas («Tengo 6 caras cuadradas iguales») y ella o él adivina.",
+    "Que invente pistas para un cuerpo y usted adivina.",
+    "Que separe los objetos en dos grupos y le explique cómo los separó: los que ruedan y los que no, o los que tienen puntas y los que no."
+   ],
+   "ayuda": [
+    "Si se queda sin palabras, pregúntele: «¿Tiene partes planas? ¿Tiene puntas? ¿Rueda?».",
+    "Acepte nombres de la casa (dado, lata) y después dígale el nombre geométrico.",
+    "Valore la descripción aunque se equivoque en el nombre."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Tengo 6 caras planas y todas son cuadrados iguales. ¿Quién soy?",
+      "o": [
+       "Cilindro",
+       "Cubo",
+       "Esfera"
+      ],
+      "ok": 1,
+      "pista": "Tomen un dado y cuenten sus caras. ¿Cómo es cada una?"
+     },
+     {
+      "q": "Tengo 2 caras planas redondas y una parte curva. Puedo rodar. ¿Quién soy?",
+      "o": [
+       "Cono",
+       "Pirámide",
+       "Cilindro"
+      ],
+      "ok": 2,
+      "pista": "Busquen una lata y toquen sus partes: arriba, abajo y el costado."
+     }
+    ]
+   },
+   "sinMateriales": "Sin bolsa, que cierre los ojos. Sirve cualquier objeto de la casa con forma de caja, tubo o bola.",
+   "seFrustro": "Dejen solo dos objetos muy distintos en la bolsa (la pelota y la caja). Terminen con uno que adivine.",
+   "fuente": "Anexo 2 de 2.° («Describe figuras y cuerpos geométricos según sus características») · Adaptación del equipo: juego de la bolsa misteriosa y adivinanzas con pistas · relacionado con el Cuaderno de Actividades 2025, págs. 68-70.",
+   "logro": "Describe un cuerpo por sus caras, puntas y si rueda, y adivina o da pistas para que otro adivine su nombre."
+  }
+ },
+ {
+  "id": "mat-2-g-f1",
+  "grado": 2,
+  "area": "Matemática",
+  "aprendizaje": "Medición y comparación de magnitudes (metro, centímetro y milímetro).",
+  "indicador": "Mide y compara objetos según su longitud utilizando el metro, centímetro y milímetro.",
+  "N": {
+   "titulo": "La regla empieza en cero",
+   "minutos": 10,
+   "materiales": [
+    "Una regla de la mochila",
+    "Un lápiz, una cuchara, un tenedor y una hoja"
+   ],
+   "preparar": "Pongan la regla y los objetos sobre la mesa.",
+   "decir": "Vamos a medir cosas de la casa con la regla. Hay un secreto: siempre se empieza en el cero.",
+   "explicar": [
+    "Muéstrele la regla. Busquen juntos el 0. Dígale: «De un número al otro hay un centímetro». Que cuente con el dedo de 0 a 5 saltando de raya grande en raya grande.",
+    "Que ponga la punta de atrás del lápiz justo en el 0, bien derecho, y mire dónde termina la punta. Lean juntos el número: por ejemplo, 12 cm.",
+    "Midan la cuchara y el tenedor. Pregunte: «¿Cuál es más largo? ¿Cómo lo sabes?»."
+   ],
+   "practicar": [
+    "Midan 4 cosas de la mesa y anótenlas: «lápiz 12 cm», «cuchara 15 cm».",
+    "Que ponga las cosas en fila, de la más corta a la más larga, y compare con lo que anotó.",
+    "Primero que adivine cuánto mide, y después que mida para ver si le acertó."
+   ],
+   "ayuda": [
+    "El error más común es empezar en el 1 o en el borde de la regla. Señale siempre el 0.",
+    "Si el objeto no termina justo en un número, digan «casi 13» o «un poquito más de 12».",
+    "Que mantenga el objeto quieto con una mano mientras lee con la otra."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Pones la punta de atrás de un crayón en el 0 de la regla y la otra punta llega al 9. ¿Cuánto mide el crayón?",
+      "o": [
+       "9 cm",
+       "10 cm",
+       "8 cm"
+      ],
+      "ok": 0,
+      "pista": "Midan algo corto empezando en el 0 y lean el número donde termina."
+     },
+     {
+      "q": "Una cuchara mide 15 cm y un tenedor mide 18 cm. ¿Cuál es más largo?",
+      "o": [
+       "La cuchara",
+       "El tenedor",
+       "Miden igual"
+      ],
+      "ok": 1,
+      "pista": "¿Qué número es mayor, 15 o 18? Busquen los dos números en la regla."
+     }
+    ]
+   },
+   "sinMateriales": "Si no hay regla, sirve una wincha de costura o una hoja cuadriculada (cuenten los cuadraditos y digan «cuadraditos» en vez de centímetros).",
+   "seFrustro": "Midan solo un objeto, juntos: usted pone el 0 y ella o él lee el número. Terminen con una medida que le salga.",
+   "fuente": "Anexo 3 de 2.°: «Medición de objetos y espacios utilizando metro, centímetro y milímetro» y «Registro, comparación y ordenación de medidas de longitud» · Adaptación del equipo: empezar siempre en el cero de la regla · relacionado con el Cuaderno de Actividades 2025, págs. 123-133.",
+   "logro": "Pone el objeto desde el 0, lee cuántos centímetros mide y dice cuál de dos objetos es más largo."
+  },
+  "P": {
+   "titulo": "Nuestro metro de lana",
+   "minutos": 15,
+   "materiales": [
+    "Un pedazo de lana, pita o cinta de más de un metro",
+    "Una regla o wincha",
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Con la regla, midan juntos 100 cm de lana (pueden medir 10 veces 10 cm) y corten. Ese es su metro.",
+   "decir": "Con la regla medimos cosas chicas. Para medir cosas grandes, como la puerta, usamos el metro. Hoy hacemos uno.",
+   "explicar": [
+    "Dígale: «Un metro tiene 100 centímetros». Que extienda la lana y la compare con su cuerpo: ¿hasta dónde le llega?",
+    "Midan con el metro de lana la mesa, la cama y la puerta. Para cada una que diga: «más de un metro», «menos de un metro» o «casi un metro».",
+    "Que haga en el cuaderno una tabla de dos columnas: «Cosa» y «Medida». Anoten cada medida."
+   ],
+   "practicar": [
+    "Que ordene en la tabla las cosas de la más corta a la más larga.",
+    "Busquen 2 cosas que midan más de un metro y 2 que midan menos.",
+    "Midan una cosa chica con la regla y una grande con el metro. Pregunte: «¿Por qué usamos uno o el otro?»."
+   ],
+   "ayuda": [
+    "Si la cosa mide más de un metro, marquen con el dedo dónde termina la lana y sigan desde ahí.",
+    "Se aceptan medidas aproximadas: «un metro y un poquito» está bien a esta edad.",
+    "Que lea la tabla en voz alta: así se da cuenta si algo está desordenado."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Cuántos centímetros tiene un metro?",
+      "o": [
+       "10",
+       "1000",
+       "100"
+      ],
+      "ok": 2,
+      "pista": "Recuerden cómo hicieron el metro de lana: ¿cuántos centímetros midieron con la regla?"
+     },
+     {
+      "q": "Midieron tres cosas: la mesa mide 120 cm, la cama 190 cm y la ventana 80 cm. ¿Cuál es la más corta?",
+      "o": [
+       "La ventana",
+       "La mesa",
+       "La cama"
+      ],
+      "ok": 0,
+      "pista": "Escriban los tres números y busquen el menor."
+     }
+    ]
+   },
+   "sinMateriales": "Sin lana, sirve un palo de escoba, una tira de papel periódico o un pedazo de cuerda: lo importante es que mida 100 cm.",
+   "seFrustro": "Midan solo una cosa grande con la lana y digan si es más o menos de un metro. La tabla puede quedar para mañana.",
+   "fuente": "Anexo 3 de 2.°: «Medición de objetos y espacios utilizando metro…» y «Registro, comparación y ordenación de medidas de longitud obtenidas de diferentes objetos» · Adaptación del equipo: un metro de lana hecho en casa · relacionado con el Cuaderno de Actividades 2025, págs. 123-133.",
+   "logro": "Mide cosas grandes con el metro y chicas con la regla, anota las medidas en una tabla y las ordena de menor a mayor."
+  },
+  "L": {
+   "titulo": "Milímetros: las rayitas chiquitas",
+   "minutos": 15,
+   "materiales": [
+    "Una regla",
+    "Cosas pequeñas: un grano de maíz, un botón, un clavo, una moneda",
+    "Cuaderno y lápiz"
+   ],
+   "preparar": "Pongan las cosas pequeñas sobre la mesa, junto a la regla.",
+   "decir": "Hay cosas tan chiquitas que no llegan a un centímetro. Para medirlas usamos las rayitas más pequeñas de la regla: los milímetros.",
+   "explicar": [
+    "Muéstrele que entre el 0 y el 1 hay rayitas chiquitas. Que las cuente: son 10. Dígale: «Cada rayita es un milímetro. 1 centímetro tiene 10 milímetros».",
+    "Que mida el grano de maíz o el botón desde el 0, contando rayitas. Anoten: por ejemplo, «botón 15 mm».",
+    "Pregúntele: «¿Con qué medimos el patio: con metros, centímetros o milímetros? ¿Y una hormiga?». Que explique por qué."
+   ],
+   "practicar": [
+    "Que mida una moneda y un clavo en milímetros y diga cuál es más largo y por cuántos milímetros.",
+    "Hagan una lista de 6 cosas de la casa y que escriba al lado qué unidad conviene: m, cm o mm.",
+    "Que adivine el largo de algo y después lo mida para comprobar."
+   ],
+   "ayuda": [
+    "Para contar milímetros más rápido: cada número grande de la regla son 10 rayitas.",
+    "Si no ve bien las rayitas, que use la punta del lápiz para ir señalando.",
+    "Valore la explicación de por qué eligió una unidad."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "¿Con qué unidad conviene medir el largo del patio?",
+      "o": [
+       "Milímetros",
+       "Metros",
+       "Centímetros"
+      ],
+      "ok": 1,
+      "pista": "Piensen: ¿el patio es grande o chiquito? Las cosas grandes se miden en metros."
+     },
+     {
+      "q": "Un clavo mide 4 cm. ¿Cuántos milímetros son?",
+      "o": [
+       "4 mm",
+       "14 mm",
+       "40 mm"
+      ],
+      "ok": 2,
+      "pista": "Cada centímetro tiene 10 rayitas. Cuenten de 10 en 10, cuatro veces."
+     }
+    ]
+   },
+   "sinMateriales": "Si la regla no tiene milímetros, usen la wincha de costura. Sirven granos, fideos o botones.",
+   "seFrustro": "Cuenten juntos las rayitas de un solo centímetro, despacio. Dejen la medida de los objetos para otro día.",
+   "fuente": "Anexo 3 de 2.°: «Medición de objetos y espacios utilizando metro, centímetro y milímetro» · Adaptación del equipo: elegir la unidad según el tamaño del objeto · relacionado con el Cuaderno de Actividades 2025, págs. 123-133.",
+   "logro": "Mide cosas pequeñas en milímetros desde el 0 y elige solo si conviene medir en metros, centímetros o milímetros, diciendo por qué."
+  }
+ },
+ {
+  "id": "mat-2-e-f0",
+  "grado": 2,
+  "area": "Matemática",
+  "aprendizaje": "Descripción de secuencias numéricas y gráficas.",
+  "indicador": "Continúa secuencias numéricas y gráficas. Completa elementos faltantes en secuencias numéricas y gráficas.",
+  "N": {
+   "titulo": "Collares de colores",
+   "minutos": 10,
+   "materiales": [
+    "Unas 20 tapitas de 2 o 3 colores (o granos de 2 clases)"
+   ],
+   "preparar": "Separen las tapitas por color.",
+   "decir": "Vamos a hacer collares sobre la mesa. Cada collar tiene un secreto que se repite.",
+   "explicar": [
+    "Arme usted una fila: roja, azul, roja, azul, roja, azul. Pídale que la lea en voz alta como una canción.",
+    "Pregunte: «¿Qué viene después?». Que ponga la siguiente tapita y le diga cómo supo: «Va roja, azul, roja, azul».",
+    "Arme otra: roja, roja, azul, roja, roja, azul. Que la continúe con 3 tapitas más."
+   ],
+   "practicar": [
+    "Tape usted una tapita del medio con la mano. Que adivine de qué color es antes de destaparla.",
+    "Que arme ella o él un collar con secreto y usted lo continúa.",
+    "Hagan el mismo juego con aplausos y golpes en la mesa: aplauso, golpe, aplauso, golpe…"
+   ],
+   "ayuda": [
+    "Leer el collar en voz alta ayuda mucho a descubrir el secreto.",
+    "Si se equivoca, que lea otra vez desde el principio, señalando cada tapita.",
+    "Empiecen con dos colores. El tercero, solo cuando ya le salga."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Roja, azul, roja, azul, roja… ¿Qué color sigue?",
+      "o": [
+       "Roja",
+       "Azul",
+       "Verde"
+      ],
+      "ok": 1,
+      "pista": "Armen el collar con tapitas y léanlo en voz alta."
+     },
+     {
+      "q": "○ △ △ ○ △ △ ○ … ¿Qué sigue?",
+      "o": [
+       "△",
+       "○",
+       "□"
+      ],
+      "ok": 0,
+      "pista": "Dibujen la fila y lean en voz alta: círculo, triángulo, triángulo… ¿Qué viene después del círculo?"
+     }
+    ]
+   },
+   "sinMateriales": "Sirven granos de 2 clases (maíz y frijol), cucharas y tenedores, o dibujos de colores en una hoja.",
+   "seFrustro": "Vuelvan a un collar de dos colores, uno y uno. Que lo continúe leyéndolo en voz alta con usted.",
+   "fuente": "Anexo 3 de 2.°: «Observación y descripción de secuencias de figuras y números, completando los elementos que faltan» · Adaptación del equipo: collares de tapitas y secuencias con sonidos.",
+   "logro": "Continúa una secuencia de colores o figuras, encuentra el que falta en el medio y dice el secreto que se repite."
+  },
+  "P": {
+   "titulo": "Saltos de número en número",
+   "minutos": 12,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Una tira de papel larga (puede ser de periódico)"
+   ],
+   "preparar": "En la tira de papel, escriban los números del 0 al 30, separados.",
+   "decir": "Hoy vamos a saltar sobre los números como una rana. Tú descubres de cuánto en cuánto salta.",
+   "explicar": [
+    "Que salte con el dedo de 2 en 2 desde el 0: 0, 2, 4, 6… y encierre cada número donde cae.",
+    "Pregúntele: «¿De cuánto en cuánto saltó la rana?». Que lo diga completo: «Va de 2 en 2».",
+    "Escriba usted en el cuaderno: 10, 12, __, 16, __. Que complete los números que faltan y diga cómo lo supo."
+   ],
+   "practicar": [
+    "Que complete: 5, 10, __, 20, __ y 10, 20, 30, __, __.",
+    "Secuencias de figuras: que dibuje y continúe □ ○ ○ □ ○ ○ y que encuentre la que falta en ★ ● ★ __ ★ ●.",
+    "Que invente una secuencia de números y le diga de cuánto en cuánto va."
+   ],
+   "ayuda": [
+    "Si se pierde, que vuelva a la tira de papel y salte con el dedo.",
+    "Leer en voz alta los números ayuda a escuchar el salto.",
+    "Pregunte «¿cómo lo sabes?» antes de decir si está bien."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "5, 10, 15, __, 25. ¿Qué número falta?",
+      "o": [
+       "16",
+       "30",
+       "20"
+      ],
+      "ok": 2,
+      "pista": "Salten de 5 en 5 en la tira de papel desde el 5."
+     },
+     {
+      "q": "30, 40, 50, 60… ¿De cuánto en cuánto va?",
+      "o": [
+       "De 10 en 10",
+       "De 1 en 1",
+       "De 5 en 5"
+      ],
+      "ok": 0,
+      "pista": "¿Cuánto hay del 30 al 40? Cuenten en la tira."
+     }
+    ]
+   },
+   "sinMateriales": "Sin tira de papel, escriban los números en el cuaderno o dibújenlos con tiza en el piso y salten de verdad.",
+   "seFrustro": "Vuelvan a saltar de 2 en 2 en la tira, con el dedo, hasta el 10. Terminen con eso.",
+   "fuente": "Anexo 3 de 2.° («… secuencias de figuras y números, completando los elementos que faltan») y Anexo 2 de 2.° («Continúa secuencias numéricas y gráficas») · Adaptación del equipo: tira de números para saltar.",
+   "logro": "Completa los números que faltan en una secuencia de 2 en 2, de 5 en 5 o de 10 en 10, y dice de cuánto en cuánto va."
+  },
+  "L": {
+   "titulo": "Adivina mi secreto",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Unas 20 tapitas o granos"
+   ],
+   "preparar": "Piense usted en una secuencia con secreto, por ejemplo: 20, 18, 16, 14.",
+   "decir": "Hoy jugamos a los secretos de números. Yo escribo, tú descubres el secreto. Después tú me pones uno a mí.",
+   "explicar": [
+    "Escriba: 20, 18, 16, 14, __. Pregunte: «¿Sube o baja? ¿De cuánto en cuánto?». Que la continúe con dos números más.",
+    "Escriba: 3, 6, __, 12, 15. Que complete el que falta y le explique su secreto.",
+    "Con tapitas, armen escaleras: 1 tapita, después 3, después 5. Pregunte: «¿Cuántas tendrá el escalón que sigue?». Que lo arme para comprobar."
+   ],
+   "practicar": [
+    "Que invente una secuencia que baje y usted la continúa.",
+    "Que invente una con un número escondido y usted lo encuentra. Equivóquese a propósito para que ella o él le corrija.",
+    "Que dibuje una secuencia de figuras que crezca: una casita, dos casitas, tres casitas…"
+   ],
+   "ayuda": [
+    "Una pista útil: ver cuánto hay de un número al siguiente.",
+    "Si la secuencia baja, que cuente hacia atrás con los dedos.",
+    "Valore que explique el secreto con sus palabras."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "20, 18, 16, 14, __. ¿Qué número sigue?",
+      "o": [
+       "16",
+       "12",
+       "10"
+      ],
+      "ok": 1,
+      "pista": "¿Los números suben o bajan? ¿Cuánto hay del 20 al 18?"
+     },
+     {
+      "q": "3, 6, 9, __, 15. ¿Qué número falta?",
+      "o": [
+       "11",
+       "13",
+       "12"
+      ],
+      "ok": 2,
+      "pista": "Cuenten cuánto hay del 3 al 6 y del 6 al 9. Sumen eso mismo al 9."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. Sin papel, digan las secuencias en voz alta.",
+   "seFrustro": "Vuelvan a una secuencia que suba de 2 en 2. Que la diga en voz alta mientras salta con los dedos.",
+   "fuente": "Anexo 2 de 2.° (continuar y completar secuencias numéricas y gráficas) · Adaptación del equipo: secuencias que bajan y que crecen, inventadas por el propio niño o niña · relacionado con el Anexo 3 de 3.° («secuencias numéricas y gráficas siguiendo una regla sencilla»).",
+   "logro": "Continúa y completa secuencias que suben o bajan, explica su secreto e inventa una secuencia propia."
+  }
+ },
+ {
+  "id": "mat-2-e-f1",
+  "grado": 2,
+  "area": "Matemática",
+  "aprendizaje": "Lectura de información presentada en tablas, pictogramas y gráficos sencillos.",
+  "indicador": "Lee información presentada en pictogramas.",
+  "N": {
+   "titulo": "Filas de frutas",
+   "minutos": 10,
+   "materiales": [
+    "Frutas o verduras de la casa (por ejemplo, naranjas, plátanos y papas)",
+    "Una mesa o el piso"
+   ],
+   "preparar": "Junten unas 13 frutas o verduras de 3 clases, mezcladas.",
+   "decir": "Vamos a ordenar las frutas en filas. Después las filas nos van a contestar preguntas.",
+   "explicar": [
+    "Que ponga cada clase en una fila, una fruta detrás de otra. Todas las filas empiezan en la misma línea, como en una carrera.",
+    "Pregunte mirando las filas: «¿De cuál hay más? ¿De cuál hay menos?». Que conteste mirando, sin contar.",
+    "Ahora que cuente cada fila y diga: «Hay 6 naranjas, 3 plátanos y 4 papas»."
+   ],
+   "practicar": [
+    "Pregunte: «¿Hay más naranjas o papas? ¿Cuántas más?». Que ponga las filas juntas y cuente las que sobran.",
+    "Cambien las cantidades y repitan.",
+    "Hagan filas con zapatos de la familia o con cucharas, tenedores y vasos."
+   ],
+   "ayuda": [
+    "Que todas las filas empiecen en la misma línea; si no, se compara mal.",
+    "Si cuenta dos veces la misma fruta, que la toque al contar.",
+    "No le diga la respuesta: pídale que mire las filas otra vez."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "Hay una fila de 6 naranjas, una de 3 plátanos y una de 4 papas. ¿De qué hay más?",
+      "o": [
+       "Plátanos",
+       "Naranjas",
+       "Papas"
+      ],
+      "ok": 1,
+      "pista": "Armen las tres filas con granos y busquen la más larga."
+     },
+     {
+      "q": "Con esas mismas filas, ¿de qué hay menos?",
+      "o": [
+       "Plátanos",
+       "Papas",
+       "Naranjas"
+      ],
+      "ok": 0,
+      "pista": "Busquen la fila más corta."
+     }
+    ]
+   },
+   "sinMateriales": "Sirven granos de 3 clases, cubiertos o zapatos. Si no hay nada, dibujen las filas con bolitas.",
+   "seFrustro": "Usen solo 2 clases de fruta y pocas. Terminen con una pregunta fácil: ¿cuál fila es más larga?",
+   "fuente": "Anexo 3 de 2.°: «Observación de tablas, pictogramas y gráficos sencillos respondiendo a preguntas como ¿cuántos hay?, ¿cuál tiene más? y ¿cuál tiene menos?» · Adaptación del equipo: pictograma con objetos reales antes del dibujo · relacionado con el Cuaderno de Actividades 2025, págs. 182-187.",
+   "logro": "Ordena objetos en filas, dice de cuál hay más y de cuál menos mirando las filas, y cuenta cuántos hay en cada una."
+  },
+  "P": {
+   "titulo": "El pictograma de la familia",
+   "minutos": 15,
+   "materiales": [
+    "Una hoja y un lápiz",
+    "Lápices de color (si hay)"
+   ],
+   "preparar": "Elijan una pregunta para hacer a la familia o a los vecinos: «¿Qué te gusta tomar en el desayuno: api, té o leche?».",
+   "decir": "Hoy vas a preguntar a la familia y vas a hacer un dibujo que cuenta lo que dijeron. Se llama pictograma.",
+   "explicar": [
+    "Que haga la pregunta a cada persona de la casa y por cada respuesta dibuje una carita en la fila que corresponde: api, té o leche.",
+    "Dígale: «Cada carita es una persona». Que escriba al lado de cada fila cuántas caritas hay.",
+    "Pregúntele: «¿Qué eligieron más? ¿Qué eligieron menos? ¿Cuántas personas preguntaste en total?»."
+   ],
+   "practicar": [
+    "Que haga una tabla con dos columnas: «Bebida» y «Cuántos», copiando lo del pictograma.",
+    "Pregunte: «¿Cuántos más eligieron api que té?».",
+    "Hagan otro pictograma con otra pregunta: el color favorito o la fruta favorita."
+   ],
+   "ayuda": [
+    "Que dibuje todas las caritas del mismo tamaño y bien alineadas.",
+    "Si son pocas personas en la casa, pregunten también a vecinos o parientes.",
+    "No le dé la respuesta: pídale que mire su dibujo otra vez."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "En un pictograma cada ☺ es una persona. Api: ☺☺☺☺☺. Té: ☺☺. Leche: ☺☺☺. ¿Cuántas personas eligieron api?",
+      "o": [
+       "3",
+       "2",
+       "5"
+      ],
+      "ok": 2,
+      "pista": "Busquen la fila del api y cuenten sus caritas."
+     },
+     {
+      "q": "En ese mismo pictograma, ¿cuántas personas hay en total?",
+      "o": [
+       "10",
+       "8",
+       "5"
+      ],
+      "ok": 0,
+      "pista": "Cuenten todas las caritas de las tres filas: 5, después 2 y después 3."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. En vez de caritas, pueden dibujar palitos o bolitas.",
+   "seFrustro": "Hagan el pictograma solo con 2 opciones (api o té). Terminen con una pregunta fácil: ¿cuál tiene más?",
+   "fuente": "Anexo 2 de 2.° («Lee información presentada en pictogramas») y Anexo 3 de 2.° (tablas y pictogramas con preguntas ¿cuántos hay?, ¿cuál tiene más?) · Adaptación del equipo: pictograma armado con una pregunta a la familia · relacionado con el Cuaderno de Actividades 2025, págs. 182-187.",
+   "logro": "Arma un pictograma con datos de la familia, lo pasa a una tabla y contesta cuántos hay, cuál tiene más y cuál menos."
+  },
+  "L": {
+   "titulo": "Cada dibujo vale dos",
+   "minutos": 15,
+   "materiales": [
+    "Cuaderno y lápiz",
+    "Unos 20 granos (solo para comprobar)"
+   ],
+   "preparar": "Dibuje usted en el cuaderno este pictograma de una granja, con una bolita ● por cada 2 animales: Ovejas ●●●●, Gallinas ●●●●●, Patos ●●. Escriba arriba: «Cada ● vale 2 animales».",
+   "decir": "Este pictograma tiene una trampa: cada bolita no vale uno, vale dos. Vamos a ver si lo descubres.",
+   "explicar": [
+    "Lean juntos el aviso de arriba: «Cada ● vale 2 animales». Pregunte: «Si hay una bolita, ¿cuántas ovejas son?».",
+    "Que cuente las ovejas de 2 en 2, tocando cada bolita: 2, 4, 6, 8. Hay 8 ovejas.",
+    "Que haga lo mismo con las gallinas y los patos, y que escriba una tabla con los números."
+   ],
+   "practicar": [
+    "Pregunte: «¿Cuántas gallinas más que patos hay?». Que lo resuelva con la tabla, no contando bolitas.",
+    "Pregunte: «¿Cuántos animales hay en total en la granja?».",
+    "Que haga su propio pictograma donde cada dibujo valga 2 y le haga 2 preguntas a usted."
+   ],
+   "ayuda": [
+    "Si cuenta las bolitas de una en una, recuérdele el aviso de arriba.",
+    "Que compruebe poniendo 2 granos sobre cada bolita.",
+    "Valore que explique cómo lo pensó."
+   ],
+   "comprobar": {
+    "tipo": "preguntas",
+    "preguntas": [
+     {
+      "q": "En un pictograma, cada ● vale 2 animales. Llamas: ●●●. ¿Cuántas llamas hay?",
+      "o": [
+       "3",
+       "6",
+       "5"
+      ],
+      "ok": 1,
+      "pista": "Pongan 2 granos sobre cada bolita y cuenten todos los granos."
+     },
+     {
+      "q": "Cada ● vale 2. Conejos: ●●●●●●. Cuyes: ●●●. ¿Cuántos conejos más que cuyes hay?",
+      "o": [
+       "3",
+       "18",
+       "6"
+      ],
+      "ok": 2,
+      "pista": "Primero averigüen cuántas gallinas y cuántos patos hay, contando de 2 en 2. Después comparen."
+     }
+    ]
+   },
+   "sinMateriales": "Basta con papel y lápiz. Sin granos, que cuente de 2 en 2 con los dedos.",
+   "seFrustro": "Vuelvan a un pictograma donde cada dibujo vale 1. Mañana prueban otra vez con el que vale 2.",
+   "fuente": "Anexo 2 de 2.° («Lee información presentada en pictogramas») · Adaptación del equipo: pictograma con escala de 2, que prepara la lectura de gráficos del Anexo 3 de 3.° · relacionado con el Cuaderno de Actividades 2025, págs. 182-187.",
+   "logro": "Lee un pictograma donde cada dibujo vale 2, pasa los datos a una tabla y responde cuántos más hay de uno que de otro."
+  }
+ }
+]

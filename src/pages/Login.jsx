@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
+import OtraEntrada from '../components/OtraEntrada.jsx'
 import PantallaEntrada, {
   CodigoCasillas,
   PestanasEntrada,
@@ -225,6 +226,7 @@ export default function Login() {
         <>
           <QueTrae />
           {ayuda}
+          <OtraEntrada hacia="familia" />
         </>
       }
     >

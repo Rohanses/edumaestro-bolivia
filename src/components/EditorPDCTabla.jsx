@@ -28,6 +28,9 @@ import EditorSecuenciaPersonal from './EditorSecuenciaPersonal.jsx'
 import PanelMaterias from './PanelMaterias.jsx'
 import { cuantosDelPlan, recordarCuantos } from '../lib/temasPorPdc.js'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
+import FortalecimientoPdc from './FortalecimientoPdc.jsx'
+import EstrategiaEnMateria from './EstrategiaEnMateria.jsx'
+import EstrategiaSecundariaPdc from './EstrategiaSecundariaPdc.jsx'
 import GuiaObjetivoHolistico from './GuiaObjetivoHolistico.jsx'
 import { holisticoParaTemas } from '../lib/objetivoHolistico.js'
 import { esCeaTecnica, nombreDelNumero, rotuloPeriodo } from '../lib/ceaSemestral.js'
@@ -535,6 +538,28 @@ export default function EditorPDCTabla({
               recordarCuantos(n)
               onChange({ ...pdc, temasPorPdc: n })
             }}
+          />
+          {/* Debajo de «Armar mi plan»: la Estrategia Nacional desde la materia
+              (pedido del usuario, 18-10-2026), en cualquier área de Primaria. */}
+          <EstrategiaEnMateria
+            datos={datos}
+            areas={pdc.areas}
+            onChangeAreas={(areas) => onChange({ ...pdc, areas })}
+          />
+          {/* En Secundaria, la Estrategia por capacidades con las actividades
+              del Ministerio para cada área (dueño, 19-10-2026). */}
+          <EstrategiaSecundariaPdc
+            datos={datos}
+            areas={pdc.areas}
+            onChangeAreas={(areas) => onChange({ ...pdc, areas })}
+          />
+          {/* El banco de fortalecimiento por estaciones (pedido del usuario,
+              15-10-2026), en su propio apartado del PDC. */}
+          <FortalecimientoPdc
+            datos={datos}
+            areas={pdc.areas}
+            valor={pdc.fortalecimiento ?? []}
+            onChange={(fortalecimiento) => onChange({ ...pdc, fortalecimiento })}
           />
           {avisoAutocomplete && (
             <div

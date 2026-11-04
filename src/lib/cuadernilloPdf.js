@@ -1,8 +1,9 @@
 import { COMPRIMIR } from './pdfComprimido.js'
+import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
 import { anchoDiagrama, dibujarDiagrama } from './dinamicasDiagramas.js'
+import { hojaRegistro, paginaClase, tieneClaseIlustrada } from './cuadernillo/paginaClase.js'
 import { enCanchaDe, momentoDelTramo, preguntasDeCierre } from './guiasClase/enCancha.js'
 import { glosarioDe } from './cartillas/glosario.js'
-import { hojaRegistro, paginaClase, tieneClaseIlustrada } from './cuadernillo/paginaClase.js'
 import { armarSopa } from './cartillas/pasatiempos.js'
 import {
   complementoEnPagina,
@@ -22,11 +23,10 @@ export { armarSopa }
  * misma actividad en el mismo formato, así que revisar 40 es rápido y la nota
  * es pareja; y el padre ve qué trabajó su hijo.
  *
- * SIN QR ADENTRO (13-10-2026). El dueño pidió sacar los QR personalizados del
- * cuadernillo: ahora TODO es igual para todos y se fotocopia entero, portada
- * incluida. El QR va en la credencial (credencialesPdf.js), que el estudiante
- * pega en el recuadro de la portada; es el mismo código, así que escanearla
- * sigue abriendo a ese estudiante al revisar.
+ * EL QR SÓLO VA EN LA PORTADA. Es la única página distinta por estudiante: el
+ * interior es igual para todos y se FOTOCOPIA, que es lo barato. Con un QR en
+ * cada página habría que imprimir 40 × 6 hojas distintas. El maestro escanea la
+ * portada y la app abre a ese estudiante con sus páginas.
  *
  * Las clases de Ed. Física con su clase ilustrada (cuadernillo/clases) salen
  * con la hoja nueva: concepto, el gesto en tres pasos para pintar, cancha,
@@ -566,11 +566,7 @@ function paginaBitacora(doc, { clases, guias, pie }) {
   revisado(doc)
 }
 
-/**
- * La portada, igual para todos: el nombre se escribe a mano y la credencial
- * con QR se pega en su recuadro (88 × 50 mm, el tamaño de credencialesPdf.js).
- */
-function paginaPortada(doc, { curso, config, mes, familia }) {
+async function paginaPortada(doc, { estudiante, curso, config, mes, familia, QRCode }) {
   const ancho = doc.internal.pageSize.getWidth()
   doc.setDrawColor(...NEGRO)
   doc.setLineWidth(0.8)
@@ -583,34 +579,30 @@ function paginaPortada(doc, { curso, config, mes, familia }) {
     4,
   )
   let y = titulo(doc, 'Mi cuadernillo de', M + 20, 22)
-  y = titulo(doc, txt(config.area) || 'Educación Física', y + 4, 28)
+  y = titulo(doc, 'Educación Física', y + 4, 28)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(14)
   doc.setTextColor(...GRIS)
-  doc.text(doc.splitTextToSize(`${familia} · ${mes}`, ancho - 2 * M), M, y + 6)
+  doc.text(`${familia} · ${mes}`, M, y + 6)
 
-  // El recuadro de la credencial, punteado, con la credencial dibujada adentro.
-  const w = 92
-  const h = 54
-  const x = (ancho - w) / 2
-  const yC = y + 20
-  doc.setDrawColor(...GRIS)
-  doc.setLineWidth(0.5)
-  doc.setLineDashPattern([2, 1.5], 0)
-  doc.roundedRect(x, yC, w, h, 3, 3)
-  doc.setLineDashPattern([], 0)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(12)
-  doc.setTextColor(...GRIS)
-  doc.text('Pega aquí tu credencial', ancho / 2, yC + h / 2 - 1, { align: 'center' })
-  doc.setFont('helvetica', 'normal')
+  const codigo = await codigoDeEstudiante(estudiante, curso)
+  const qr = await QRCode.toDataURL(textoQR(codigo), { margin: 0, width: 360 })
+  const lado = 50
+  // 'FAST': sin compresión, cada QR pesaba ~380 KB y un curso de 28 hacía un
+  // cuadernillo de 11 MB (08-10-2026). Un QR es blanco y negro: comprime casi todo.
+  doc.addImage(qr, 'PNG', (ancho - lado) / 2, y + 22, lado, lado, undefined, 'FAST')
   doc.setFontSize(9)
-  doc.text('(la del código QR que te dio tu maestro/a)', ancho / 2, yC + h / 2 + 5, { align: 'center' })
+  doc.text(
+    'Tu maestro/a escanea este código para revisar tu trabajo.',
+    ancho / 2,
+    y + 22 + lado + 6,
+    { align: 'center' },
+  )
 
-  let yy = yC + h + 18
+  let yy = y + 22 + lado + 22
   const filas = [
-    ['Nombre', ''],
-    ['Curso', txt(curso?.label)],
+    ['Nombre', txt(estudiante.name)],
+    ['Curso', txt(curso.label)],
     ['Unidad educativa', txt(config.institucion)],
     ['Maestro/a', txt(config.maestro)],
     ['Gestión', txt(config.gestion)],
@@ -639,18 +631,29 @@ function paginaPortada(doc, { curso, config, mes, familia }) {
   )
 }
 
-function paginaInstrucciones(doc, { curso, n, paginas, mes }) {
+function paginaInstrucciones(doc, { curso, n, paginasInterior, mes }) {
   cabeceraPagina(doc, { izquierda: `${curso.label} · ${mes}`, derecha: 'Para el maestro/a' })
-  const y = titulo(doc, 'Cómo imprimir este cuadernillo', M + 8)
-  consignas(
+  let y = titulo(doc, 'Cómo imprimir este cuadernillo', M + 8)
+  y = consignas(
     doc,
     [
-      `Imprime las páginas 2 a ${paginas + 1} una sola vez: la portada y una hoja por clase.`,
-      `Fotocopia todo ${n ? `${n} veces (una por estudiante)` : 'una vez por estudiante'}, A DOBLE CARA: cada clase lleva atrás su página «¡Juego y aprendo!». Sale bien en blanco y negro; a color, mejor.`,
-      'Cada estudiante pega su credencial con QR en el recuadro de la portada. Las credenciales se imprimen aparte, en «Credenciales con QR».',
-      'Engrapa y reparte. Los dibujos de «Mira cómo se hace» son para pintar.',
-      'A fin de mes, escanea la credencial de la portada y califica cada clase con 3, 2 o 1 en el recuadro de abajo de su hoja.',
+      `Imprime este interior una sola vez: páginas 2 a ${paginasInterior + 1}.`,
+      `Fotocopia el interior ${n ? `${n} veces (una por estudiante)` : 'una vez por estudiante'}, A DOBLE CARA: cada clase lleva atrás su página «¡Juego y aprendo!». Sale bien en blanco y negro; a color, mejor.`,
+      'Las portadas, una por estudiante con su QR, se bajan aparte y curso por curso: «Portadas con QR» en tu cuaderno.',
+      'Engrapa cada portada con su interior y reparte. Los dibujos de «Mira cómo se hace» son para pintar.',
+      'A fin de mes, escanea la portada y califica cada página: 1, 2 o 3 en el recuadro de abajo.',
     ],
+    y + 4,
+  )
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9)
+  doc.setTextColor(...GRIS)
+  doc.text(
+    doc.splitTextToSize(
+      'El código QR no lleva el RUDE ni datos del estudiante: sólo un código que tu cuaderno reconoce.',
+      doc.internal.pageSize.getWidth() - 2 * M,
+    ),
+    M,
     y + 4,
   )
 }
@@ -892,12 +895,11 @@ const fechasDe = (clase) =>
   clase.sesiones?.length > 1 ? clase.sesiones.map((c) => ddmm(c.fecha)).join(' y ') : ddmm(clase.fecha)
 
 /**
- * El cuadernillo de un curso para un mes: instrucciones de impresión, la
- * portada y una hoja por clase (con su reverso de juegos) más la bitácora.
- * Todo igual para todos: se fotocopia entero.
+ * El cuadernillo de un curso para un mes: instrucciones de impresión y el
+ * interior (una página por clase + la bitácora), que es igual para todos. Las
+ * portadas con QR van en otro PDF (crearPortadasQrPdf).
  */
 export async function crearCuadernilloPdf({
-  config = {},
   curso,
   cursos,
   etiqueta,
@@ -907,27 +909,25 @@ export async function crearCuadernilloPdf({
 }) {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
-  // Varios paralelos del grado (05-10-2026): el mismo cuadernillo para todos.
-  // Las fechas de las clases cambian de un paralelo a otro: se dejan para
-  // escribirlas.
+  // Varios paralelos del grado (05-10-2026): el interior UNA vez, igual para
+  // todos. Las fechas de las clases cambian de un paralelo a otro: se dejan
+  // para escribirlas.
   const lista = (cursos?.length ? cursos : [curso]).filter(Boolean)
   const varios = lista.length > 1
   const nombre = etiqueta || curso?.label || lista[0]?.label
   const pares = conGuia(varios ? clases.map((c) => ({ ...c, fecha: '' })) : clases, guias)
-  const estudiantes = lista.reduce((n, c) => n + (c.students?.length ?? 0), 0)
-  // Un mes puede mezclar deportes (fútbol una semana, ajedrez la otra): se
-  // nombran todos, en el orden en que aparecen.
-  const familia = [...new Set(pares.map((p) => p.guia.familia))].join(' · ')
-  const pie = `${txt(nombre)} · ${familia} · ${mes}`
+  const n = lista.reduce((t, c) => t + (c.students?.length ?? 0), 0)
+  const pie = `${txt(nombre)} · ${familiaDe(pares)} · ${mes}`
 
+  // Sin las portadas (30-10-2026): con una portada con QR por estudiante, el
+  // PDF de un grado eran cientos de páginas y no se llegaba a bajar en el
+  // celular. Las portadas se bajan aparte, curso por curso (crearPortadasQrPdf).
   paginaInstrucciones(doc, {
     curso: { ...(lista[0] ?? {}), label: nombre },
-    n: estudiantes,
-    paginas: 1 + pares.length * 2 + 1,
+    n,
+    paginasInterior: pares.length * 2 + 1,
     mes,
   })
-  doc.addPage('letter', 'portrait')
-  paginaPortada(doc, { curso: { ...(lista[0] ?? {}), label: nombre }, config, mes, familia })
   for (const { clase, guia } of pares) {
     doc.addPage('letter', 'portrait')
     paginaDeLaClase(doc, { clase, guia, curso: lista[0], total: pares.length, pie })
@@ -941,6 +941,28 @@ export async function crearCuadernilloPdf({
   })
   return doc
 }
+
+/**
+ * Las portadas del cuadernillo de UN curso: una por estudiante, con su QR,
+ * para engraparlas al interior fotocopiado (usuario, 30-10-2026: «que se pueda
+ * descargar aparte los códigos QR, igual por curso»).
+ */
+export async function crearPortadasQrPdf({ config = {}, curso, clases = [], guias = [], mes = '' }) {
+  const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const familia = familiaDe(conGuia(clases, guias))
+  let primera = true
+  for (const estudiante of curso?.students ?? []) {
+    if (!primera) doc.addPage('letter', 'portrait')
+    primera = false
+    await paginaPortada(doc, { estudiante, curso, config, mes, familia, QRCode })
+  }
+  return doc
+}
+
+// Un mes puede mezclar deportes (fútbol una semana, ajedrez la otra): se
+// nombran todos, en el orden en que aparecen.
+const familiaDe = (pares) => [...new Set(pares.map((p) => p.guia.familia))].join(' · ')
 
 /** La guía del maestro: una página por clase del mes. */
 // Lo más chica que se imprime la letra de la guía para que entre en una hoja.
