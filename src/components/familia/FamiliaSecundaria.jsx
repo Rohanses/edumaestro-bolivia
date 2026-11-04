@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { cursoDelHijo } from '../../lib/familiaHijos.js'
+import GuiaFamilia, { TarjetaGuia } from './GuiaFamilia.jsx'
 import {
   CAPACIDADES_FAMILIA,
   LUGARES,
@@ -283,6 +284,24 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
     )
   }
 
+  if (pantalla.tipo === 'guia') {
+    return (
+      <div className="juegos-familia familia-sec min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          <GuiaFamilia
+            hijo={hijo}
+            nivel="Secundaria"
+            onVolver={inicio}
+            onActividad={(id) => {
+              const c = lista.find((x) => x.id === id)
+              if (c) abrirCasa(c, 'N')
+            }}
+          />
+        </div>
+      </div>
+    )
+  }
+
   if (pantalla.tipo === 'album') {
     return (
       <div className="juegos-familia familia-sec min-h-screen bg-surface">
@@ -313,6 +332,7 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
           hijo={hijo}
           total={total}
           onAlbum={() => setPantalla({ tipo: 'album' })}
+          onGuia={() => setPantalla({ tipo: 'guia' })}
           onJugar={jugar}
           candado={conCandado}
           onCasa={(c) => abrirCasa(c)}
@@ -382,6 +402,7 @@ function Inicio({
   hijo,
   total,
   onAlbum,
+  onGuia = () => {},
   onJugar,
   candado = () => false,
   onCasa,
@@ -494,6 +515,7 @@ function Inicio({
         })}
       </div>
       <div className="papa-titulo">Para la mamá o el papá</div>
+      <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
       <div className="semana">
         <div className="eti-s">
           Esta semana · {fechaCorta(semana.desde)} a {fechaCorta(hoy)}
