@@ -28,6 +28,28 @@ export function descargarArchivo(blob, nombre) {
   liberar()
 }
 
+/**
+ * Un PDF armado con jsPDF (04-11-2026). `doc.save()` descarga directo, sin
+ * mirar si el toque sigue vigente: en el celular, el segundo PDF del cuaderno
+ * (o el Excel después del PDF) no llegaba. Por aquí pasa por el mismo aviso.
+ */
+export function descargarPdf(doc, nombre) {
+  const conExt = /\.pdf$/i.test(nombre) ? nombre : `${nombre}.pdf`
+  descargarArchivo(doc.output('blob'), conExt)
+}
+
+/**
+ * Un archivo que ya está en el sitio (los PDF de los Packs didácticos). Si el
+ * toque caducó —se cobró antes de bajarlo— sale el mismo aviso con su botón.
+ */
+export function descargarEnlace(url, nombre) {
+  if (toqueCaducado()) {
+    mostrarArchivoListo(url, nombre, () => {})
+    return
+  }
+  hacerClic(url, nombre)
+}
+
 // `navigator.userActivation` dice si el último toque del usuario sigue vigente
 // (unos 5 s). Donde no existe se descarga directo, como siempre.
 function toqueCaducado() {

@@ -24,6 +24,10 @@ DirectoryIndex index.html index.php
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
+  # /packs es una pantalla de la app Y una carpeta real (public/packs: los PDF y
+  # las hojas de los Packs didácticos). Sin esto, abrir pdcfaster.com/packs
+  # desde un enlace o al recargar daba «403 Forbidden» (04-11-2026).
+  RewriteRule ^packs/?$ /index.html [L]
   # Un archivo de /assets/ que no existe es de una versión anterior: 404, no la
   # portada. Con la portada el navegador recibía HTML en lugar de JavaScript y
   # la app no podía darse cuenta de que tenía que recargar (02-10-2026).

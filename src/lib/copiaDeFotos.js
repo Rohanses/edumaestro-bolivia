@@ -1,6 +1,7 @@
 import { claveEstudiante } from './asistenciaCuaderno.js'
 import { anotarCopia, todasLasFotos } from './fotosCuaderno.js'
 import { crearZip } from './zipSimple.js'
+import { descargarArchivo } from './descargarArchivo.js'
 
 /**
  * «Guardar copia en mi celular»: todas las fotos del cuaderno en un .zip que
@@ -66,14 +67,9 @@ export async function guardarCopiaDeFotos({ userId, cursos, trabajos }) {
     archivos.push({ nombre: ruta, datos: new Uint8Array(await foto.blob.arrayBuffer()) })
   }
   const zip = new Blob([crearZip(archivos)], { type: 'application/zip' })
-  const url = URL.createObjectURL(zip)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `pdcfaster-fotos-${hoyISO()}.zip`
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 60000)
+  // Armar el .zip lleva varios segundos: si el toque caducó, sale el aviso con
+  // su botón (lib/descargarArchivo.js) en vez de perderse en el celular.
+  descargarArchivo(zip, `pdcfaster-fotos-${hoyISO()}.zip`)
   anotarCopia(userId)
   return fotos.length
 }
