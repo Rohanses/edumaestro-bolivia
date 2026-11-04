@@ -92,3 +92,40 @@ describe('multiplicación y división de 3.°: primero la operación, el materia
     expect([...tipos('L')]).toEqual(['tabla'])
   })
 })
+
+describe('4.°, 5.° y 6.°: cada aprendizaje de Matemática tiene su juego (31-10-2026)', () => {
+  it('los 18 aprendizajes de Matemática de 4.° a 6.° juegan', () => {
+    const mat456 = APRENDIZAJES.filter(
+      (a) => a.nivel === 'Primaria' && a.area === 'mat' && a.grado >= 4,
+    )
+    expect(mat456).toHaveLength(18)
+    for (const a of mat456) expect(JUEGOS[a.id], a.id).toBeTruthy()
+  })
+
+  it('los enteros de 6.° llevan el signo menos y las respuestas en Bs. tienen dos decimales', () => {
+    for (let v = 0; v < 60; v++) {
+      for (const e of armarRonda('mat-6-n-f1', 'L')) expect(String(e.correcta)).not.toMatch(/-/)
+      for (const e of armarRonda('mat-6-n-f0', 'N')) expect(e.correcta).toMatch(/^Bs\. \d+,\d\d$/)
+    }
+  })
+})
+
+describe('Primaria: todo lo que se puede jugar, juega (31-10-2026)', () => {
+  const primaria = APRENDIZAJES.filter((a) => a.nivel === 'Primaria')
+
+  it('toda Matemática de 1.° a 6.° y toda comprensión y ortografía de Lenguaje tienen juego', () => {
+    const jugables = primaria.filter((a) => !/-(eo|pt|fl)-/.test(a.id))
+    for (const a of jugables) expect(JUEGOS[a.id], a.id).toBeTruthy()
+    expect(primaria.filter((a) => JUEGOS[a.id]).length).toBe(jugables.length)
+  })
+
+  it('las lecturas y relatos traen al menos dos textos por nivel, cada uno con sus preguntas', () => {
+    for (const [id, lp] of Object.entries(LECTURAS_POR)) {
+      for (const n of NIVELES) {
+        expect(lp.banco[n].length, `${id} ${n}`).toBeGreaterThanOrEqual(2)
+        for (const texto of lp.banco[n]) expect(texto.q.length, `${id} ${n}`).toBeGreaterThan(0)
+        expect(lp.pistas[n], `${id} ${n}`).toBeTruthy()
+      }
+    }
+  })
+})

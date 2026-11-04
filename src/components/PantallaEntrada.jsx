@@ -149,7 +149,7 @@ export function OpcionGrande({ icono, titulo, detalle, etiqueta, onClick, disabl
         {detalle && <span className="block text-xs text-slate-500">{detalle}</span>}
       </span>
       {etiqueta && (
-        <span className="shrink-0 rounded-full bg-accent-soft px-2 py-1 text-[11px] font-bold text-accent">
+        <span className="shrink-0 rounded-full bg-accent-soft px-2 py-1 text-[11px] font-bold text-accent-strong">
           {etiqueta}
         </span>
       )}

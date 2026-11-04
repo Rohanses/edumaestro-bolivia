@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { paralelosDe, textoParalelos } from '../lib/cuadernoPDC.js'
 import { orientacionPreferida } from '../lib/formatoPreferido.js'
 import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
@@ -32,12 +32,14 @@ import {
   puedeElegirOrientacion,
 } from '../constants/formatosPDC.js'
 import { formatoParaGuardar } from '../lib/formatoGuardado.js'
-import { admiteSiguiente, borradorSiguiente, periodoSiguiente } from '../lib/siguientePDC.js'
+import { admiteSiguiente, borradorSiguiente, periodoSiguiente, rutaDelBorrador } from '../lib/siguientePDC.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import { useAyuda } from '../hooks/ayudaContext.js'
 import { usePDC } from '../hooks/usePDC.js'
+import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
+import { proximoPDC, areasDePDC, nombreTrimestre } from '../lib/misPDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
@@ -85,7 +87,13 @@ import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { EVENTO_FALTA_ARMAR, areasSinPlan, pdcSinArmar } from '../lib/editorPlan.js'
-import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import {
+  identidadPDC,
+  MOTIVO_OTRO_PDC,
+  porQueEsOtro,
+  sigueSiendoElMismo,
+  temasDePDC,
+} from '../lib/identidadPDC.js'
 import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
 import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
@@ -181,6 +189,10 @@ const PDC_INICIAL = { areas: [], adaptaciones: adaptacionesVacias() }
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc'
 
+// Lo que ya no es corregir (lib/identidadPDC.js): se avisa antes de cobrar.
+const CAMBIO_GRANDE =
+  'Otro maestro, otra unidad educativa o la mayoría de los temas nuevos ya cuentan como otro PDC.'
+
 // Sanea el `grado` de un borrador para que coincida con el catálogo ('1°'..'6°').
 // Borradores viejos guardaban "1° A" o solo "B" en grado, lo que rompía la
 // búsqueda del catálogo. Separamos el número (grado) del paralelo.
@@ -221,6 +233,9 @@ function gradoConParalelo(d) {
 export default function NuevoPDC() {
   const { user, profile, refreshProfile } = useAuth()
   const { savePDC, updatePDC, pdcs, fetchPDCs } = usePDC()
+  const abrirSiguientePDC = useAbrirSiguientePDC()
+  // El PDC que le toca según sus PDC guardados (el mismo cálculo que el Inicio).
+  const toca = useMemo(() => proximoPDC(pdcs), [pdcs])
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
   const { abrirRecarga } = useRecarga()
@@ -344,7 +359,8 @@ export default function NuevoPDC() {
     track('pdc_nuevo_abierto')
   }, [])
 
-  const identidadActual = identidadPDC(datos)
+  // Con los temas: cambiar la mayoría ya es otro plan (lib/identidadPDC.js).
+  const identidadActual = identidadPDC(datos, undefined, temasDePDC(pdc))
   const pdcGuardadoId =
     idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
   // Ya se descargó uno, pero lo que hay en pantalla es otro PDC.
@@ -954,7 +970,7 @@ export default function NuevoPDC() {
     const partes = []
     if (esOtroPdc && cobra)
       partes.push(
-        'Cambiaste el curso, el trimestre, el N° de PDC o las materias: es un PDC nuevo. ' +
+        `${MOTIVO_OTRO_PDC[porQueEsOtro(identidadGuardada, identidadActual)] ?? MOTIVO_OTRO_PDC.curso} ` +
           'El que descargaste antes se queda tal cual en tu historial.',
       )
     if (avisoExtra) partes.push(avisoExtra)
@@ -966,8 +982,10 @@ export default function NuevoPDC() {
       )
       partes.push(
         esDescarga
-          ? 'Se descargará el documento y quedará guardado en tu historial. Corregirlo y volver a descargarlo después NO gasta más créditos.'
-          : 'Quedará guardado en tu historial. Corregirlo y descargarlo después NO gasta más créditos.',
+          ? 'Se descargará el documento y quedará guardado en tu historial. Corregirlo y volver a descargarlo después NO gasta más créditos. ' +
+              CAMBIO_GRANDE
+          : 'Quedará guardado en tu historial. Corregirlo y descargarlo después NO gasta más créditos. ' +
+              CAMBIO_GRANDE,
       )
     } else if (yaPagado) {
       partes.push('Este PDC ya está pagado: se actualiza en tu historial sin gastar créditos.')
@@ -1159,6 +1177,22 @@ export default function NuevoPDC() {
     window.scrollTo({ top: 0 })
   }
 
+  // «Sigue donde quedaste»: el mismo borrador que abren «Mis PDC» y el Inicio.
+  // Si es de este editor se aplica aquí mismo (navegar a la misma ruta no
+  // volvería a leerlo); si es de otro (multigrado), se abre el suyo.
+  const usarSiguiente = ({ siguiente, fila }) => {
+    if (rutaDelBorrador(siguiente) !== '/nuevo-pdc') {
+      abrirSiguientePDC(siguiente, { desde: 'nuevo-pdc', nivel: fila.nivel })
+      return
+    }
+    track('pdc_siguiente_abierto', { desde: 'nuevo-pdc', nivel: fila.nivel })
+    setDatos(sanearGrado(siguiente.datos))
+    setPdc({ adaptaciones: adaptacionesVacias(), ...siguiente.pdc })
+    if (siguiente.formato) setFormatoSalida(siguiente.formato)
+    setSiguienteDe(siguiente.siguienteDe)
+    window.scrollTo({ top: 0 })
+  }
+
   /**
    * Guarda el PDC a medias en la cuenta. GRATIS.
    *
@@ -1282,6 +1316,31 @@ export default function NuevoPDC() {
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
         <div className="space-y-4">
+          {/* El PDC que sigue, con un toque. POR QUÉ (31-10-2026): «Nuevo PDC» empezaba
+              siempre en Primaria y con todo en blanco, aunque la maestra hiciera
+              siempre Secundaria; el atajo sólo estaba en «Mis PDC» y el Inicio. */}
+          {!siguienteDe && !numPdcTocado && !idGuardado && toca && (
+            <div className="rounded-2xl border border-primary/30 bg-card p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Sigue donde quedaste</p>
+              <div className="mt-2 flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary">
+                  {toca.siguiente.datos.num_pdc}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold text-slate-900">
+                    PDC {toca.siguiente.datos.num_pdc} · {areasDePDC(toca.fila.pdcs[0]).join(', ')}
+                  </span>
+                  <span className="block text-xs text-slate-500">
+                    {toca.fila.nivel} · {toca.fila.grado} · {nombreTrimestre(toca.siguiente.datos.trimestre)}
+                  </span>
+                </span>
+              </div>
+              <Button className="mt-3 w-full" onClick={() => usarSiguiente(toca)}>
+                Armar el PDC {toca.siguiente.datos.num_pdc} →
+              </Button>
+              <p className="mt-2 text-center text-xs text-slate-500">Mismo curso, áreas y formato. O elige otro abajo.</p>
+            </div>
+          )}
           {siguienteDe && (
             <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
               <p className="text-sm font-semibold text-slate-900">

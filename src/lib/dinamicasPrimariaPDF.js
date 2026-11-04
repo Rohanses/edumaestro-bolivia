@@ -1,7 +1,13 @@
+import { descargarPdf } from './descargarArchivo.js'
 import { sufijoPDC } from './temasPdc.js'
 import { dinamicasDePDC, FIGURAS } from './dinamicasPrimaria.js'
 import { dibujarFigura, dibujarPuntos, dibujarFraccion } from './dinamicasPrimariaFiguras.js'
-import { dibujarDiagrama, altoDiagrama, anchoDiagrama, puntosDiagrama } from './dinamicasDiagramas.js'
+import {
+  dibujarDiagrama,
+  altoDiagrama,
+  anchoDiagrama,
+  puntosDiagrama,
+} from './dinamicasDiagramas.js'
 
 /**
  * HOJAS DE TRABAJO DE PRIMARIA, en PDF, a partir de los temas del PDC.
@@ -177,7 +183,10 @@ function nuevaHoja(doc, datos, estado, completa) {
   doc.setFontSize(19)
   doc.text('HOJA DE TRABAJO', W / 2, M + 4, { align: 'center' })
 
-  const cinta = `${datos.area || 'Área'}  ·  ${datos.grado || ''} de Primaria`.replace(/\s+·\s+$/, '')
+  const cinta = `${datos.area || 'Área'}  ·  ${datos.grado || ''} de Primaria`.replace(
+    /\s+·\s+$/,
+    '',
+  )
   doc.setFontSize(9.5)
   const ancho = doc.getTextWidth(cinta) + 16
   doc.setFillColor(219, 234, 254)
@@ -252,14 +261,14 @@ function dibujarDinamica(doc, d, y, estado) {
       : d.tipo === 'opcion'
         ? pintarOpcion(doc, d, yc)
         : d.tipo === 'unir'
-      ? pintarUnir(doc, d, yc)
-      : d.tipo === 'encerrar'
-        ? pintarEncerrar(doc, d, yc)
-        : d.tipo === 'marcar'
-          ? pintarMarcar(doc, d, yc)
-          : d.tipo === 'colorear'
-            ? pintarColorear(doc, d, yc)
-            : pintarOrdenar(doc, d, yc)
+          ? pintarUnir(doc, d, yc)
+          : d.tipo === 'encerrar'
+            ? pintarEncerrar(doc, d, yc)
+            : d.tipo === 'marcar'
+              ? pintarMarcar(doc, d, yc)
+              : d.tipo === 'colorear'
+                ? pintarColorear(doc, d, yc)
+                : pintarOrdenar(doc, d, yc)
   return fin + 3
 }
 
@@ -274,7 +283,9 @@ function dibujarDinamica(doc, d, y, estado) {
  * palabra más larga —no sólo la línea— antes de dar por bueno un tamaño.
  */
 function ajustarTexto(doc, texto, ancho, maxLineas = 3) {
-  const palabras = String(texto ?? '').split(/\s+/).filter(Boolean)
+  const palabras = String(texto ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
   for (let fs = 10; fs >= 6; fs -= 0.5) {
     doc.setFontSize(fs)
     const cabeLaMasLarga = palabras.every((p) => doc.getTextWidth(p) <= ancho)
@@ -667,7 +678,7 @@ export function nombreDinamicas({ area, grado, pdc } = {}) {
 /** Genera las hojas y las descarga. */
 export async function descargarDinamicas(pdc, areas, datos = {}) {
   const doc = await construirDinamicas(pdc, areas, datos)
-  doc.save(nombreDinamicas({ area: datos.area, grado: pdc?.grado, pdc }))
+  descargarPdf(doc, nombreDinamicas({ area: datos.area, grado: pdc?.grado, pdc }))
 }
 
 // Se reexporta para que el modal pinte la vista previa sin importar dos módulos.

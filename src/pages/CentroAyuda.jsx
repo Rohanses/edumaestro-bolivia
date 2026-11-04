@@ -125,7 +125,7 @@ export default function CentroAyuda() {
           onClick={() => abrirAyuda({ tipo: 'sugerencia' })}
           etiqueta="Sugerir una idea"
           icono={ICONOS.foco}
-          tono="bg-accent-soft text-accent"
+          tono="bg-accent-soft text-accent-strong"
         />
       </section>
 

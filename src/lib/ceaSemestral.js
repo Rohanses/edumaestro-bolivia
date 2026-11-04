@@ -253,13 +253,21 @@ const enumerar = (lista) =>
 
 /**
  * La fila del plan semestral de UN módulo, ya redactada. Todo es borrador: el
- * facilitador lo corrige. El emergente sale en blanco porque lo define el
- * centro con la comunidad (no está en los Planes y Programas).
+ * facilitador lo corrige. El emergente lo define el centro con la comunidad,
+ * pero la malla de los Planes y Programas de Técnica EPJA le sugiere unidades
+ * («1. Diseño mecánico asistido por computadora · 2. Resistencia de los
+ * materiales · 3. Otros» en Electricidad Industrial): salen precargadas como
+ * propuesta, sin el «Otros», que es el hueco que deja la norma para el centro.
+ * Antes salía en blanco y el facilitador creía que faltaban datos.
  */
 export function filaDelModulo(etapa, m, tiempo = '') {
   const g = gradoDe(etapa)
-  const unidades = temasDeModulo(m.contenido).map((t) => titular(t.titulo))
-  const nombre = enMinuscula(m.contenido?.titulo)
+  const emergente = m.tipo === 'emergente'
+  const unidades = temasDeModulo(m.contenido)
+    .map((t) => titular(t.titulo))
+    .filter((u) => !(emergente && /^otros?\.?$/i.test(u.trim())))
+  // «emergente» no nombra nada: en la redacción va lo que sugiere la malla.
+  const nombre = emergente ? enumerar(unidades.map(enMinuscula)) : enMinuscula(m.contenido?.titulo)
   const base = {
     pos: m.pos,
     romano: romanoDelModulo(etapa, m.pos),
@@ -267,7 +275,7 @@ export function filaDelModulo(etapa, m, tiempo = '') {
     tipo: m.tipo,
     tiempo,
   }
-  if (m.tipo === 'emergente')
+  if (emergente && !unidades.length)
     return {
       ...base,
       unidades: [],
@@ -287,7 +295,11 @@ export function filaDelModulo(etapa, m, tiempo = '') {
   return {
     ...base,
     unidades,
-    objetivo: `Fortalecemos la responsabilidad, el trabajo comunitario y el cuidado de la Madre Tierra, comprendiendo ${lista}, mediante prácticas de taller con conocimientos ${g.alcance} de ${nombre}, para impulsar ${g.decidir}.`,
+    ...(emergente && {
+      aviso:
+        'Módulo emergente: las unidades son las que sugiere la malla SEP; el centro y la comunidad pueden cambiarlas según el diagnóstico.',
+    }),
+    objetivo: `Fortalecemos la responsabilidad, el trabajo comunitario y el cuidado de la Madre Tierra, comprendiendo ${lista}, mediante prácticas de taller con conocimientos ${g.alcance} de ${emergente ? 'la especialidad' : nombre}, para impulsar ${g.decidir}.`,
     producto:
       m.tipo === 'emprendimiento'
         ? 'Perfil de emprendimiento productivo presentado a la comunidad.'

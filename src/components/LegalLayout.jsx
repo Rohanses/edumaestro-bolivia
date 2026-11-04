@@ -9,7 +9,7 @@ import { LEGAL } from '../constants/legal.js'
  */
 export default function LegalLayout({ titulo, children }) {
   return (
-    <div className="min-h-screen bg-surface">
+    <main className="min-h-screen bg-surface">
       <div className="mx-auto max-w-2xl px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <Link to="/login">
@@ -29,7 +29,7 @@ export default function LegalLayout({ titulo, children }) {
           {children}
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 
