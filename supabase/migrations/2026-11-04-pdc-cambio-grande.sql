@@ -25,6 +25,10 @@
 -- Orden de despliegue: el frontend del 04-11-2026 ya está publicado (la app
 -- traduce `pdc_es_otro`), así que esto se aplica después, como pide la guía.
 
+-- jsonpath en modo `lax`, no `strict`: en `strict` una clave que falta (un área
+-- sin `area`, una semana sin `contenido`) es un ERROR y frenaba cualquier
+-- UPDATE. Pasó al aplicarlo el 04-11-2026 y se corrigió a los dos minutos.
+
 -- Texto comparable: sin tildes, mayúsculas, sin «U.E.» ni signos.
 CREATE OR REPLACE FUNCTION public.pdc_texto_comparable(t text)
 RETURNS text
@@ -53,7 +57,7 @@ AS $$
     FROM jsonb_path_query(
            coalesce(p_areas, '[]'::jsonb),
            CASE WHEN jsonb_typeof(p_areas) = 'object'
-                THEN 'strict $.*.areas[*].area' ELSE 'strict $[*].area' END::jsonpath) AS v
+                THEN 'lax $.*.areas[*].area' ELSE 'lax $[*].area' END::jsonpath) AS v
     WHERE jsonb_typeof(v) = 'string'
   ) x;
 $$;
@@ -74,7 +78,7 @@ AS $$
              END) AS c
     FROM jsonb_path_query(
            jsonb_build_array(coalesce(p_semanas, 'null'::jsonb), coalesce(p_areas, 'null'::jsonb)),
-           'strict $.**.contenido') AS v
+           'lax $.**.contenido') AS v
   ) x;
 $$;
 
