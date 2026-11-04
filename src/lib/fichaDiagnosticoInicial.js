@@ -1,3 +1,4 @@
+import { descargarPdf } from './descargarArchivo.js'
 import identidad from '../assets/iconos-inicial/identidad.png?inline'
 import convivencia from '../assets/iconos-inicial/convivencia.png?inline'
 import lenguaje from '../assets/iconos-inicial/lenguaje.png?inline'
@@ -471,5 +472,5 @@ export function nombreFichaDiagnostico(datos = {}) {
 /** Genera la ficha y la descarga. */
 export async function descargarFichaDiagnostico(datos = {}) {
   const doc = await construirFichaDiagnostico(datos)
-  doc.save(nombreFichaDiagnostico(datos))
+  descargarPdf(doc, nombreFichaDiagnostico(datos))
 }
