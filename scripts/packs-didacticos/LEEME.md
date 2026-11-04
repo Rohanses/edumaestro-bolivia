@@ -38,7 +38,6 @@ maestra elige la versión en la app; un solo pago sirve para las dos.
 - `guias.py`: la guía de la primera página de cada pack. El número del pack es su lugar en
   `PACKS`: el pack N tiene sus hojas en `pdf/pN-*.pdf`.
 - `colorear.py`: pinta los dibujos para la versión a colores (`pip install numpy scipy`).
-- `portadas.py`: la ilustración de la tarjeta de los packs 9 a 20 (`public/packs/<pack>.jpg`).
 - `img/linea/`: dibujos para colorear (también en el banco de imágenes del proyecto).
 
 Si una hoja nueva no cabe, se corta abajo sin avisar: mira siempre la vista previa
