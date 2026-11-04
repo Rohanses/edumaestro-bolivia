@@ -87,7 +87,13 @@ import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { EVENTO_FALTA_ARMAR, areasSinPlan, pdcSinArmar } from '../lib/editorPlan.js'
-import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import {
+  identidadPDC,
+  MOTIVO_OTRO_PDC,
+  porQueEsOtro,
+  sigueSiendoElMismo,
+  temasDePDC,
+} from '../lib/identidadPDC.js'
 import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
 import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
@@ -182,6 +188,10 @@ const DATOS_INICIALES = {
 const PDC_INICIAL = { areas: [], adaptaciones: adaptacionesVacias() }
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc'
+
+// Lo que ya no es corregir (lib/identidadPDC.js): se avisa antes de cobrar.
+const CAMBIO_GRANDE =
+  'Otro maestro, otra unidad educativa o la mayoría de los temas nuevos ya cuentan como otro PDC.'
 
 // Sanea el `grado` de un borrador para que coincida con el catálogo ('1°'..'6°').
 // Borradores viejos guardaban "1° A" o solo "B" en grado, lo que rompía la
@@ -349,7 +359,8 @@ export default function NuevoPDC() {
     track('pdc_nuevo_abierto')
   }, [])
 
-  const identidadActual = identidadPDC(datos)
+  // Con los temas: cambiar la mayoría ya es otro plan (lib/identidadPDC.js).
+  const identidadActual = identidadPDC(datos, undefined, temasDePDC(pdc))
   const pdcGuardadoId =
     idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
   // Ya se descargó uno, pero lo que hay en pantalla es otro PDC.
@@ -959,7 +970,7 @@ export default function NuevoPDC() {
     const partes = []
     if (esOtroPdc && cobra)
       partes.push(
-        'Cambiaste el curso, el trimestre, el N° de PDC o las materias: es un PDC nuevo. ' +
+        `${MOTIVO_OTRO_PDC[porQueEsOtro(identidadGuardada, identidadActual)] ?? MOTIVO_OTRO_PDC.curso} ` +
           'El que descargaste antes se queda tal cual en tu historial.',
       )
     if (avisoExtra) partes.push(avisoExtra)
@@ -971,8 +982,10 @@ export default function NuevoPDC() {
       )
       partes.push(
         esDescarga
-          ? 'Se descargará el documento y quedará guardado en tu historial. Corregirlo y volver a descargarlo después NO gasta más créditos.'
-          : 'Quedará guardado en tu historial. Corregirlo y descargarlo después NO gasta más créditos.',
+          ? 'Se descargará el documento y quedará guardado en tu historial. Corregirlo y volver a descargarlo después NO gasta más créditos. ' +
+              CAMBIO_GRANDE
+          : 'Quedará guardado en tu historial. Corregirlo y descargarlo después NO gasta más créditos. ' +
+              CAMBIO_GRANDE,
       )
     } else if (yaPagado) {
       partes.push('Este PDC ya está pagado: se actualiza en tu historial sin gastar créditos.')
