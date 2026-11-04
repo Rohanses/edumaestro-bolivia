@@ -13,12 +13,17 @@
 const BASE = '/familia/3d/'
 export const img3d = (nombre) => `${BASE}${nombre}.webp`
 
-/** Escalones 🌱 → 🌿 → ⭐ → ✅ */
+/**
+ * Escalones 🌱 → 🌿 → ⭐ → ✅ (los emojis siguen en los textos sin imagen). En
+ * 3D son una subida a la montaña, porque el camino ya termina en «la cumbre»
+ * (dueño, 04-11-2026, eligió esta opción entre cuatro): carpa, sendero, cima
+ * y trofeo en la cumbre.
+ */
 export const ICONO_ESCALON = {
-  N: 'ic-brote',
-  P: 'ic-planta',
-  L: 'ic-estrella',
-  OK: 'ic-check',
+  N: 'ic-niv-montana-1',
+  P: 'ic-niv-montana-2',
+  L: 'ic-niv-montana-3',
+  OK: 'ic-niv-montana-4',
 }
 
 export const ICONO = {

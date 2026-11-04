@@ -3100,7 +3100,7 @@
   width: 22px;
   height: 22px;
   margin-left: 2px;
-  background: url('/familia/3d/ic-estrella.webp') center / contain no-repeat;
+  background: url('/familia/3d/ic-trofeo.webp') center / contain no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
   .juegos-familia .puntos i.ahora {
@@ -3340,4 +3340,22 @@
 .juegos-familia .vf-botones .op:active {
   transform: translateY(5px);
   box-shadow: none;
+}
+/* Los íconos de montaña son anchos: un poco más grandes para que se lean. */
+.juegos-familia .escalera span .ic3d {
+  height: 30px;
+}
+.juegos-familia .nodo .ic3d {
+  height: 46px;
+}
+.juegos-familia .mv-top .ic3d {
+  height: 1.6em;
+}
+.juegos-familia .g-escalones .ic3d {
+  height: auto;
+  width: 40px;
+  flex: none;
+}
+.juegos-familia .g-ideas .ic3d {
+  height: 1.3em;
 }

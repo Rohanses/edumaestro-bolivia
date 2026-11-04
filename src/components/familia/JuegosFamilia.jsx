@@ -2359,7 +2359,7 @@ function Resultado({
     <section className="resultado">
       <div className="estrellas" aria-label={`${estrellas} de 3 estrellas`}>
         {[0, 1, 2].map((k) => (
-          <Ic key={k} n={ICONO_ESCALON.L} className={`grande ${k < estrellas ? '' : 'apagada'}`} />
+          <Ic key={k} n="ic-estrella" className={`grande ${k < estrellas ? '' : 'apagada'}`} />
         ))}
       </div>
       <h2>

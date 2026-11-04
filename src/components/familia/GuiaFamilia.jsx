@@ -13,7 +13,7 @@ import {
   guiaSecundaria,
   nombreArchivoGuia,
 } from '../../lib/guiaFamilia.js'
-import { ICONO, ICONO_ESCALON, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
+import { ICONO, ICONO_ESCALON, ICONO_MATERIA, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import { traducirError } from '../../lib/traducirError.js'
 import './juegosFamilia.css'
 
@@ -168,7 +168,7 @@ export default function GuiaFamilia({ hijo, nivel = 'Primaria', onVolver, onActi
               <ul className="g-ideas">
                 {IDEAS.map((i) => (
                   <li key={i.texto}>
-                    <span aria-hidden="true">{i.area === 'mat' ? '🔢' : '📖'}</span> {i.texto}
+                    {ic(ICONO_MATERIA[i.area])} {i.texto}
                   </li>
                 ))}
               </ul>
