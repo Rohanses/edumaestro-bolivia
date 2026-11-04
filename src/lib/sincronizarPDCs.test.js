@@ -6,7 +6,7 @@ import {
   planDeSincronizacion,
   sinMarcas,
 } from './sincronizarPDCs.js'
-import { borradorDeLista } from './pdcBorradoresQueries.js'
+import { borradorDeLista } from './borradorResumen.js'
 
 const pdc = (id, extra = {}) => ({
   id,
