@@ -6,16 +6,69 @@ M1 = 'MATEMÁTICA · PRIMARIA 3.º &nbsp;·&nbsp; Dinero didáctico, sin valor c
 T1 = 8
 
 PALABRAS = {10: 'DIEZ', 20: 'VEINTE', 50: 'CINCUENTA', 100: 'CIEN', 200: 'DOSCIENTOS'}
+import math
+# Dinero de juego que se parezca a dinero de verdad (marco, viñeta, roseta, números en las
+# esquinas, monedas con canto estriado) para que el niño lo trate como dinero, pero con diseño
+# propio y la leyenda «sin valor comercial»: no imita ningún billete del BCB. Un animal de
+# Bolivia por valor ayuda a reconocerlos sin leer el número.
+ANIMAL = {10: ('llama-cara', 'Llama'), 20: ('condor', 'Cóndor'), 50: ('zorro', 'Zorro andino'), 100: ('picaflor', 'Picaflor'), 200: ('oso', 'Jucumari')}
+TONO = {10: ('#2f6fbf', '#e4eefa'), 20: ('#d9701c', '#fdecd9'), 50: ('#7b3fa0', '#efe3f6'), 100: ('#c62f3a', '#fbe2e3'), 200: ('#8a5a2b', '#f3e8da')}
+def _onda(cx, cy, R, a, k, fase, pasos=240):
+    pts = []
+    for i in range(pasos + 1):
+        t = 2 * math.pi * i / pasos
+        r = R + a * math.sin(k * t + fase)
+        pts.append(f'{cx + r * math.cos(t):.1f},{cy + r * math.sin(t) * .92:.1f}')
+    return 'M' + ' L'.join(pts) + 'Z'
+def roseta(cx, cy, R, tinta, n=7, k=12):
+    return ''.join(f'<path d="{_onda(cx, cy, R, R * .16, k, j * 2 * math.pi / n / k * 2)}" fill="none" stroke="{tinta}" stroke-width=".45"/>' for j in range(n))
+def _franja(x0, x1, y, amp, per, fase):
+    xs = [x0 + i * 2 for i in range(int((x1 - x0) / 2) + 1)]
+    return 'M' + ' L'.join(f'{x:.1f},{y + amp * math.sin((x - x0) / per * 2 * math.pi + fase):.1f}' for x in xs)
 def billete(v):
-    return f'''<div class="tarj corte" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px">
-<div style="width:70px;height:70px;border:3px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex:none">{v}</div>
-<div style="flex:1"><div style="font-size:11px;font-weight:700;letter-spacing:.08em">TIENDITA DEL CURSO</div>
-<div style="font-size:38px;font-weight:700;line-height:1">Bs {v}</div><div style="font-size:12px;font-weight:700">{PALABRAS[v]} BOLIVIANOS</div></div>
-<div style="width:26px;align-self:stretch;border-left:2.5px solid #111;background:linear-gradient(135deg,#111 25%,transparent 25%) 0 0/10px 10px,linear-gradient(225deg,#111 25%,transparent 25%) 0 0/10px 10px"></div></div>'''
+    img, nom = ANIMAL[v]
+    fuerte, claro = TONO[v] if COLOR else ('#111', '#fff')
+    fino = fuerte if COLOR else '#8a8a8a'
+    ondas = ''.join(f'<path d="{_franja(14, 346, y, 2.2, 22, y * .7)}" fill="none" stroke="{fino}" stroke-width=".35" opacity=".55"/>' for y in range(20, 132, 6))
+    marco = ''.join(f'<path d="{_franja(9, 351, yy, 1.6, 9, f)}" fill="none" stroke="{fino}" stroke-width=".5"/>' for yy in (8.5, 141.5) for f in (0, math.pi))
+    serie = f'{chr(65 + [10, 20, 50, 100, 200].index(v))} {v * 37 % 9000 + 1000:05d}'
+    return f'''<div class="corte" style="border-radius:12px;padding:3px;display:flex;min-height:0"><svg viewBox="0 0 360 150" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">
+<defs><clipPath id="vi{v}"><ellipse cx="74" cy="72" rx="44" ry="52"/></clipPath></defs>
+<rect x="2" y="2" width="356" height="146" rx="9" fill="{claro}" stroke="{fuerte}" stroke-width="2.4"/>
+{marco}<rect x="13" y="13" width="334" height="124" rx="5" fill="none" stroke="{fuerte}" stroke-width="1"/>
+{ondas}
+<ellipse cx="74" cy="72" rx="49" ry="57" fill="#fff" stroke="{fuerte}" stroke-width="1.6"/>{roseta(74, 72, 52, fino, 5, 16)}
+<ellipse cx="74" cy="72" rx="44" ry="52" fill="#fff" stroke="{fuerte}" stroke-width="1"/>
+<image href="file://{LIN}{img}.jpg" x="30" y="24" width="88" height="88" clip-path="url(#vi{v})" preserveAspectRatio="xMidYMid meet"/>
+<rect x="40" y="114" width="68" height="13" rx="6.5" fill="#fff" stroke="{fuerte}" stroke-width="1"/><text x="74" y="123.8" font-size="8.5" font-weight="700" text-anchor="middle" fill="#111">{nom}</text>
+<circle cx="303" cy="78" r="33" fill="#fff" stroke="{fuerte}" stroke-width="1"/>{roseta(303, 78, 26, fino, 7, 12)}
+<circle cx="303" cy="78" r="17" fill="#fff" stroke="{fuerte}" stroke-width="1"/><text x="303" y="{85 if v < 100 else 84}" font-size="{20 if v < 100 else 15}" font-weight="700" text-anchor="middle" fill="{fuerte}">{v}</text>
+<text x="196" y="34" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.1" fill="#111">BANCO DE LA TIENDITA</text>
+<text x="196" y="45" font-size="7.5" font-weight="700" text-anchor="middle" letter-spacing="2" fill="#111">DEL CURSO</text>
+<text x="198" y="88" font-size="{38 if v < 100 else 33}" font-weight="700" text-anchor="middle" fill="{fuerte}" stroke="#fff" stroke-width=".8" paint-order="stroke">Bs {v}</text>
+<text x="196" y="104" font-size="9.5" font-weight="700" text-anchor="middle" letter-spacing=".6" fill="#111">{PALABRAS[v]} BOLIVIANOS</text>
+<text x="203" y="128" font-size="6.6" font-weight="700" text-anchor="middle" letter-spacing=".5" fill="#111">DINERO DIDÁCTICO · SIN VALOR COMERCIAL</text>
+<text x="340" y="31" font-size="15" font-weight="700" text-anchor="end" fill="{fuerte}">{v}</text>
+<text x="340" y="131" font-size="7" text-anchor="end" fill="{'#c62f3a' if COLOR else '#111'}" letter-spacing=".8">{serie}</text>
+</svg></div>'''
 def moneda(v):
-    return f'<div style="width:1.15in;height:1.15in;border:2.5px dashed #111;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:auto"><div style="font-size:30px;font-weight:700;line-height:1">{v}</div><div style="font-size:11px;font-weight:700">Bs</div></div>'
+    canto = ''.join(f'<line x1="{50 + 44.5 * math.cos(i * math.pi / 45):.2f}" y1="{50 + 44.5 * math.sin(i * math.pi / 45):.2f}" x2="{50 + 48 * math.cos(i * math.pi / 45):.2f}" y2="{50 + 48 * math.sin(i * math.pi / 45):.2f}" stroke="#555" stroke-width=".7"/>' for i in range(90))
+    plata, oro = ('url(#pl)', 'url(#or)') if COLOR else ('#fff', '#fff')
+    centro = oro if v == 5 else plata
+    grad = '<radialGradient id="pl" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d4d6dc"/><stop offset="1" stop-color="#9da1ab"/></radialGradient><radialGradient id="or" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff4c2"/><stop offset=".55" stop-color="#ecc75a"/><stop offset="1" stop-color="#b8862a"/></radialGradient>' if COLOR else ''
+    corte = '#d9622b' if COLOR else '#111'
+    estrellas = ''.join(f'<text x="{50 + 35 * math.cos(a):.1f}" y="{51.8 + 35 * math.sin(a):.1f}" font-size="5" text-anchor="middle" fill="#333">★</text>' for a in (math.pi, 0))
+    return f'''<svg viewBox="0 0 100 100" style="width:1.22in;height:1.22in;display:block;margin:auto"><defs>{grad}<path id="ar{v}" d="M 17 50 A 33 33 0 0 1 83 50"/><path id="ab{v}" d="M 12 50 A 38 38 0 0 0 88 50"/></defs>
+<circle cx="50" cy="50" r="49.3" fill="none" stroke="{corte}" stroke-width="1" stroke-dasharray="3 2.2"/>
+<circle cx="50" cy="50" r="48" fill="{plata}" stroke="#111" stroke-width="1.4"/>{canto}
+<circle cx="50" cy="50" r="44.5" fill="{plata}" stroke="#111" stroke-width=".9"/>
+<circle cx="50" cy="50" r="{29 if v == 5 else 41}" fill="{centro}" stroke="#111" stroke-width="{1 if v == 5 else .5}" {'' if v == 5 else 'stroke-dasharray="1 1.6"'}/>
+<text font-size="6.4" font-weight="700" letter-spacing=".6" fill="#111"><textPath href="#ar{v}" startOffset="50%" text-anchor="middle">TIENDITA DEL CURSO</textPath></text>
+<text font-size="5.2" font-weight="700" letter-spacing=".4" fill="#111"><textPath href="#ab{v}" startOffset="50%" text-anchor="middle">SIN VALOR COMERCIAL</textPath></text>
+{estrellas}<text x="50" y="57" font-size="30" font-weight="700" text-anchor="middle" fill="#111">{v}</text>
+<text x="50" y="68" font-size="9" font-weight="700" text-anchor="middle" fill="#111">Bs</text></svg>'''
 h1a = pagina(P1, 1, T1, 'Mi dinero para jugar', 'Billetes recortables · Parte 1 de 2',
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;grid-auto-rows:1fr">' + ''.join(billete(v) for v in [10, 10, 20, 20, 50, 50, 100, 100, 200, 200]) + '</div>',
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;flex:1;grid-auto-rows:1fr;min-height:0">' + ''.join(billete(v) for v in [10, 10, 20, 20, 50, 50, 100, 100, 200, 200]) + '</div>',
     M1, 'tiendita', nombre=False, inst='Recorta por las líneas punteadas. Pinta tus billetes y guarda todas tus piezas en un sobre.')
 h1b = pagina(P1, 1, T1, 'Mi dinero para jugar', 'Monedas recortables · Parte 2 de 2',
     '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;flex:1">' + ''.join(moneda(v) for v in [1] * 10 + [2] * 5 + [5] * 5) + '</div>',
