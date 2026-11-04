@@ -72,8 +72,14 @@ import {
   ICONO_MATERIA,
   KUSI,
   img3d,
-  lugarDe,
 } from '../../lib/juegosFamilia/imagenes3d.js'
+import {
+  MAPA_ALTO,
+  MAPA_ANCHO,
+  mapaDe,
+  paradasDelMapa,
+  rutaHasta,
+} from '../../lib/juegosFamilia/mapas.js'
 import GuiaFamilia, { TarjetaGuia } from './GuiaFamilia.jsx'
 import { traducirError } from '../../lib/traducirError.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
@@ -757,6 +763,11 @@ function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea, onGui
 }
 
 // ── Camino: las 6 paradas suben hasta la cumbre ────────────────────────────────
+// ── El mapa de aventura (dueño, 04-11-2026) ──────────────────────────────────
+// Toda la pantalla es el paisaje de la materia (lib/juegosFamilia/mapas.js):
+// cada zona es un aprendizaje del Anexo 1 y cada zona tiene 4 paradas, que son
+// sus escalones. Kusi está parada donde va el niño. Nada tiene candado de
+// orden: cualquier parada se toca y abre la hoja con Jugar y En casa.
 function Camino({
   area,
   lista,
@@ -774,218 +785,349 @@ function Camino({
   onGuia = () => {},
 }) {
   const m = MATERIAS[area]
+  const mapa = mapaDe(area)
   const sig = siguienteDe(lista, prog)
   const hechos = superados(lista, prog)
-  const refSig = useRef(null)
+  const paradas = useMemo(() => paradasDelMapa(mapa.camino, lista.length * 4), [mapa, lista.length])
+  const [abierta, setAbierta] = useState(null)
+  const scroll = useRef(null)
+  const mundo = useRef(null)
+  const prDe = (a) => prog[a.id] ?? progresoVacio()
+  // Kusi: en el escalón del aprendizaje que sigue; si terminaron todo, en la cumbre.
+  const iSig = sig ? lista.findIndex((a) => a.id === sig.id) : lista.length - 1
+  const kKusi = sig ? iSig * 4 + ORDEN.indexOf(prDe(sig).nivel) : paradas.length - 1
+  const kusi = paradas[kKusi]
+  const monedas = lista.reduce((t, a) => t + (prog[a.id]?.monedas ?? 0), 0)
+
+  const irAKusi = (suave) => {
+    const el = scroll.current
+    if (!el || !mundo.current || !kusi) return
+    const y = (kusi.y / 100) * mundo.current.offsetHeight
+    el.scrollTo?.({ top: y - el.clientHeight * 0.6, behavior: suave ? 'smooth' : 'auto' })
+  }
   useEffect(() => {
-    refSig.current?.scrollIntoView?.({ block: 'center' })
-  }, [])
+    // Al entrar, el mapa baja solo hasta Kusi (después de que la imagen tenga alto).
+    const t = setTimeout(() => irAKusi(false), 0)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [area])
+
+  const a = abierta ? lista.find((x) => x.id === abierta.id) : null
   return (
-    <>
-      <div className="barra-camino">
-        <button type="button" className="salir" onClick={onMaterias}>
-          ‹ Materias
-        </button>
-        <div className="bc-tit">
-          <Ic n={ICONO_MATERIA[area]} /> {m.largo} · {hijo.grado}.°
+    <div className={`mapa-pantalla mapa-${area}`}>
+      <div className="m-scroll" ref={scroll}>
+        <div
+          className="mundo"
+          ref={mundo}
+          style={{ backgroundImage: `url(${img3d(mapa.img)})` }}
+          role="list"
+          aria-label={`${m.largo} ${hijo.grado}.°: ${mapa.nombre}`}
+        >
+          <svg
+            viewBox={`0 0 ${MAPA_ANCHO} ${MAPA_ALTO}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <polyline className="ruta-hecha" points={rutaHasta(mapa.camino, paradas, kKusi)} />
+          </svg>
+          {lista.map((ap, i) => {
+            const pr = prDe(ap)
+            const nivelI = ORDEN.indexOf(pr.nivel)
+            const sup = pr.nivel === 'OK'
+            const aqui = sig?.id === ap.id
+            const primera = paradas[i * 4]
+            const ultima = paradas[i * 4 + 3]
+            const siguiente = paradas[i * 4 + 4]
+            const izq = primera.x > 50
+            return (
+              <div
+                key={ap.id}
+                role="listitem"
+                className={`zona ${aqui ? 'aqui' : ''} ${sup ? 'superado' : ''}`}
+              >
+                <button
+                  type="button"
+                  className={`letrero ${izq ? '' : 'der'} ${sup ? 'listo' : ''}`}
+                  style={{ left: `${izq ? 26.5 : 73.5}%`, top: `${primera.y + 1.2}%` }}
+                  onClick={() => setAbierta({ id: ap.id, k: pr.nivel })}
+                >
+                  <b>
+                    {i + 1}. {mapa.zonas[i] ?? ap.dominio}
+                  </b>
+                  {aqui ? <span>{ap.texto}</span> : null}
+                  {ap.modo === 'casa' ? <small>🏠 en casa</small> : null}
+                </button>
+                {ORDEN.map((k, n) => {
+                  const p = paradas[i * 4 + n]
+                  const est = sup || n < nivelI ? 'hecho' : n === nivelI ? 'actual' : 'falta'
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      className={`parada ${est} ${aqui && est === 'actual' ? 'kusi-aqui' : ''}`}
+                      style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                      aria-label={`${i + 1}. ${ap.texto}: ${ESCALON[k]}${est === 'actual' ? ' (aquí está)' : est === 'hecho' ? ' (ya pasó)' : ''}`}
+                      onClick={() => setAbierta({ id: ap.id, k })}
+                    >
+                      <span className="piedra">
+                        <IcEscalon nivel={k} />
+                      </span>
+                    </button>
+                  )
+                })}
+                {siguiente ? (
+                  <span
+                    className={`cofre ${sup ? 'abierto' : ''}`}
+                    style={{
+                      left: `${(ultima.x + siguiente.x) / 2 + ((ultima.x + siguiente.x) / 2 > 50 ? -8 : 8)}%`,
+                      top: `${(ultima.y + siguiente.y) / 2}%`,
+                    }}
+                    title={sup ? 'Cofre abierto' : 'Cofre: se abre al superar este aprendizaje'}
+                  >
+                    <Ic n={ICONO.cofre} />
+                  </span>
+                ) : null}
+              </div>
+            )
+          })}
+          {kusi ? (
+            <>
+              <img
+                className="kusi3d m-kusi"
+                src={img3d(KUSI)}
+                alt=""
+                aria-hidden="true"
+                style={{ left: `${kusi.x}%`, top: `${kusi.y - 2.2}%` }}
+              />
+              {sig ? (
+                <button
+                  type="button"
+                  className="juega-aqui"
+                  style={{ left: `${kusi.x}%`, top: `${kusi.y - 6.8}%` }}
+                  onClick={() => setAbierta({ id: sig.id, k: prDe(sig).nivel })}
+                >
+                  ¡Juega aquí!
+                </button>
+              ) : null}
+            </>
+          ) : null}
         </div>
       </div>
-      {aviso}
-      <div className="camino-cab">
-        <Barra n={hechos} t={lista.length} />
-        <p>
-          Los {lista.length} aprendizajes de {hijo.grado}.° (Anexo 1). Pueden elegir cualquiera.
-        </p>
+
+      <div className="m-hud">
+        <button
+          type="button"
+          className="m-pill"
+          onClick={onMaterias}
+          aria-label="Volver a las materias"
+        >
+          <Ic n={ICONO.volver} />
+        </button>
+        <span className="m-pill m-tit">
+          <Ic n={ICONO_MATERIA[area]} /> {m.nombre} · {hijo.grado}.°
+        </span>
+        <span className="m-pill m-mon" title="Monedas en esta materia">
+          <Ic n={ICONO.moneda} /> {monedas}
+        </span>
+        <span className="m-pill" title={`${hechos} de ${lista.length} superados`}>
+          <Ic n={ICONO.trofeo} /> {hechos}/{lista.length}
+        </span>
       </div>
-      {hechos === lista.length ? <TarjetaGuia hijo={hijo} fin onAbrir={onGuia} /> : null}
-      <div className="cumbre">
-        <Ic n={hechos === lista.length ? ICONO.corona : ICONO.trofeo} />{' '}
-        <span>{hechos === lista.length ? '¡Llegaron a la cumbre!' : 'La cumbre'}</span>
+      <div className="m-avisos">
+        {aviso}
+        {hechos === lista.length ? <TarjetaGuia hijo={hijo} fin onAbrir={onGuia} /> : null}
       </div>
-      <ol className="camino" reversed>
-        {lista
-          .map((a, i) => {
-            const pr = prog[a.id] ?? progresoVacio()
-            const sup = pr.nivel === 'OK'
-            const repaso = tocaRepaso(pr, hoy)
-            const aqui = sig?.id === a.id
-            const nivel = sup ? 'L' : pr.nivel
-            const casa = actividadDeAprendizaje(a.id, nivel)
-            const ultimo = pr.historial?.[pr.historial.length - 1]
-            return (
-              <li
-                key={a.id}
-                ref={aqui ? refSig : null}
-                className={`parada ${sup ? 'superado' : ''} ${aqui ? 'aqui' : ''} ${i % 2 ? 'der' : 'izq'}`}
+      <button type="button" className="m-ir" onClick={() => irAKusi(true)}>
+        <img className="kusi3d" src={img3d(KUSI)} alt="" /> Ir a Kusi
+      </button>
+
+      {a ? (
+        <>
+          <button
+            type="button"
+            className="m-velo"
+            aria-label="Cerrar"
+            onClick={() => setAbierta(null)}
+          />
+          <div className="hoja-parada" role="dialog" aria-label={a.texto}>
+            <div className="asa" aria-hidden="true" />
+            <button
+              type="button"
+              className="h-cerrar"
+              aria-label="Cerrar"
+              onClick={() => setAbierta(null)}
+            >
+              ×
+            </button>
+            <TarjetaParada
+              a={a}
+              i={lista.indexOf(a)}
+              zona={mapa.zonas[lista.indexOf(a)]}
+              tocado={abierta.k}
+              pr={prDe(a)}
+              hoy={hoy}
+              aqui={sig?.id === a.id}
+              candado={candado}
+              onJugar={onJugar}
+              onCasa={onCasa}
+              onNivel={onNivel}
+              onMiniReto={onMiniReto}
+              onElegir={onElegir}
+            />
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
+/** Lo que antes era la tarjeta de cada parada: ahora va en la hoja que sube. */
+function TarjetaParada({
+  a,
+  i,
+  zona,
+  tocado,
+  pr,
+  hoy,
+  aqui,
+  candado,
+  onJugar,
+  onCasa,
+  onNivel,
+  onMiniReto,
+  onElegir,
+}) {
+  const sup = pr.nivel === 'OK'
+  const repaso = tocaRepaso(pr, hoy)
+  const nivel = sup ? 'L' : pr.nivel
+  const casa = actividadDeAprendizaje(a.id, nivel)
+  const ultimo = pr.historial?.[pr.historial.length - 1]
+  const dif = ORDEN.indexOf(tocado) - ORDEN.indexOf(pr.nivel)
+  return (
+    <div className="p-tarjeta">
+      <div className="dom">
+        {i + 1}. {zona ? `${zona} · ` : ''}
+        {a.dominio}
+        {a.modo === 'casa' ? ' · 🏠 en casa' : ''}
+        {pr.monedas ? (
+          <span className="p-mon">
+            {' '}
+            · <Ic n={ICONO.moneda} /> {pr.monedas}
+          </span>
+        ) : null}
+      </div>
+      <h3>{a.texto}</h3>
+      <div className="h-nivel">
+        <IcEscalon nivel={pr.nivel} />
+        <span>
+          <small>
+            {aqui ? 'Aquí está Kusi · ' : 'Está en · '}
+            {QUE_SIGNIFICA[pr.nivel === 'OK' ? 'L' : pr.nivel]?.estrategia ?? ''}
+          </small>
+          <b>{ESCALON[pr.nivel]?.replace(/^\S+\s/, '')}</b>
+        </span>
+      </div>
+      {dif > 0 && !sup ? (
+        <div className="tipo">
+          «{ESCALON[tocado]?.replace(/^\S+\s/, '')}» está más adelante: se llega jugando desde donde
+          está ahora.
+        </div>
+      ) : null}
+      <Escalera nivel={pr.nivel} />
+      {sup ? <div className="ok-txt">✅ Superado en casa · insignia {insigniaDe(a.id)}</div> : null}
+      {repaso ? <div className="aviso">🔁 Ya pasó una semana: toca un repaso cortito.</div> : null}
+      {a.modo === 'juego' ? (
+        <button
+          type="button"
+          className={`jugar ${candado(a) ? 'candado' : sup && !repaso ? 'suave' : ''}`}
+          onClick={() => onJugar(a)}
+        >
+          {candado(a) ? (
+            '🔒 Jugar con el Pase familia'
+          ) : repaso ? (
+            '🔁 Hacer el repaso'
+          ) : sup ? (
+            'Jugar otra vez'
+          ) : necesitaPrueba(pr) ? (
+            <>
+              <Ic n={ICONO.brujula} /> Empezar: prueba de 3 min
+            </>
+          ) : (
+            <>
+              <Ic n={ICONO.jugar} /> Jugar
+            </>
+          )}
+        </button>
+      ) : null}
+      {a.modo === 'casa' || casa ? (
+        <button
+          type="button"
+          className={`jugar casa-btn ${a.modo === 'juego' || (sup && !repaso) ? 'suave' : ''}`}
+          onClick={() => onCasa(a)}
+        >
+          {repaso && a.modo === 'casa' ? '🔁 Repasar en casa' : '🏠 Hacer en casa'}
+        </button>
+      ) : null}
+      {!sup ? (
+        <div className="tipo">
+          {a.modo === 'juego' ? (
+            <>
+              {juegosDe(a.id, nivel).length > 1 ? (
+                `${juegosDe(a.id, nivel).length} juegos`
+              ) : (
+                <>
+                  Juego: <strong>{nombreJuego(a.id, nivel)}</strong>
+                </>
+              )}
+              {casa ? ' · ' : ''}
+            </>
+          ) : null}
+          {casa ? `En casa: «${casa.titulo}»` : ''}
+        </div>
+      ) : null}
+      <ListaJuegos a={a} nivel={nivel} candado={candado(a)} onElegir={onElegir} />
+      {ultimo ? (
+        <div className="tipo">
+          Última vez ({fechaCorta(ultimo.fecha)}):{' '}
+          {ultimo.inicio
+            ? `prueba de inicio, empezó en ${ESCALON[ultimo.nivel] ?? ''}`
+            : ultimo.casa
+              ? `en casa, «${{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[ultimo.resultado] ?? ''}»`
+              : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
+        </div>
+      ) : null}
+      <details className="mas">
+        <summary>⋯ Más</summary>
+        {retoAlAzar(a.id) ? (
+          <button type="button" className="sec mini-btn" onClick={() => onMiniReto(a)}>
+            <Ic n={ICONO.rayo} /> Mini reto de 2 minutos
+          </button>
+        ) : null}
+        {a.modo === 'casa' && !sup ? (
+          <div className="tipo">
+            {/-(eo|pt|fl)-/.test(a.id)
+              ? 'Se trabaja hablando, leyendo en voz alta o escribiendo a mano.'
+              : 'Por ahora se trabaja con la actividad en casa.'}{' '}
+            Al final cuéntenos cómo le fue: eso lo hace subir.
+          </div>
+        ) : null}
+        <details className="cambiar">
+          <summary>¿Su maestro lo marcó distinto?</summary>
+          <div className="niveles">
+            {ORDEN.slice(0, 3).map((k) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={k === pr.nivel}
+                onClick={() => onNivel(a, k)}
               >
-                <div className="nodo" aria-hidden="true">
-                  <IcEscalon nivel={pr.nivel} />
-                </div>
-                <div className="p-tarjeta">
-                  <img
-                    className="lugar"
-                    src={img3d(lugarDe(i).img)}
-                    alt={lugarDe(i).nombre}
-                    loading="lazy"
-                  />
-                  {aqui ? (
-                    <div className="estas">
-                      <Ic n={ICONO.tocar} /> Siguiente
-                    </div>
-                  ) : null}
-                  <div className="dom">
-                    {i + 1}. {a.dominio}
-                    {a.modo === 'casa' ? ' · 🏠 en casa' : ''}
-                    {pr.monedas ? (
-                      <span className="p-mon">
-                        {' '}
-                        · <Ic n={ICONO.moneda} /> {pr.monedas}
-                      </span>
-                    ) : null}
-                  </div>
-                  <h3>{a.texto}</h3>
-                  <Escalera nivel={pr.nivel} />
-                  {sup ? (
-                    <div className="ok-txt">✅ Superado en casa · insignia {insigniaDe(a.id)}</div>
-                  ) : null}
-                  {repaso ? (
-                    <div className="aviso">🔁 Ya pasó una semana: toca un repaso cortito.</div>
-                  ) : null}
-                  {a.modo === 'juego' ? (
-                    <button
-                      type="button"
-                      className={`jugar ${candado(a) ? 'candado' : sup && !repaso ? 'suave' : ''}`}
-                      onClick={() => onJugar(a)}
-                    >
-                      {candado(a) ? (
-                        '🔒 Jugar con el Pase familia'
-                      ) : repaso ? (
-                        '🔁 Hacer el repaso'
-                      ) : sup ? (
-                        'Jugar otra vez'
-                      ) : necesitaPrueba(pr) ? (
-                        <>
-                          <Ic n={ICONO.brujula} /> Empezar: prueba de 3 min
-                        </>
-                      ) : (
-                        <>
-                          <Ic n={ICONO.jugar} /> Jugar
-                        </>
-                      )}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className={`jugar casa-btn ${sup && !repaso ? 'suave' : ''}`}
-                      onClick={() => onCasa(a)}
-                    >
-                      {repaso ? '🔁 Repasar en casa' : '🏠 Hacer en casa'}
-                    </button>
-                  )}
-                  {aqui || repaso ? (
-                    <>
-                      {!sup ? (
-                        <div className="tipo">
-                          {a.modo === 'juego' ? (
-                            <>
-                              {juegosDe(a.id, nivel).length > 1 ? (
-                                `${juegosDe(a.id, nivel).length} juegos`
-                              ) : (
-                                <>
-                                  {juegosDe(a.id, nivel).length > 1 ? (
-                                    `${juegosDe(a.id, nivel).length} juegos`
-                                  ) : (
-                                    <>
-                                      Juego: <strong>{nombreJuego(a.id, nivel)}</strong>
-                                    </>
-                                  )}
-                                </>
-                              )}
-                              {casa ? ' · ' : ''}
-                            </>
-                          ) : null}
-                          {casa ? `En casa: «${casa.titulo}»` : ''}
-                        </div>
-                      ) : null}
-                      <ListaJuegos a={a} nivel={nivel} candado={candado(a)} onElegir={onElegir} />
-                      {ultimo ? (
-                        <div className="tipo">
-                          Última vez ({fechaCorta(ultimo.fecha)}):{' '}
-                          {ultimo.inicio
-                            ? `prueba de inicio, empezó en ${ESCALON[ultimo.nivel] ?? ''}`
-                            : ultimo.casa
-                              ? `en casa, «${{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[ultimo.resultado] ?? ''}»`
-                              : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
-                        </div>
-                      ) : null}
-                    </>
-                  ) : null}
-                  <details className="mas">
-                    <summary>⋯ Más</summary>
-                    {!aqui && !repaso ? (
-                      <>
-                        {' '}
-                        {!sup ? (
-                          <div className="tipo">
-                            {a.modo === 'juego' ? (
-                              <>
-                                Juego: <strong>{nombreJuego(a.id, nivel)}</strong>
-                                {casa ? ' · ' : ''}
-                              </>
-                            ) : null}
-                            {casa ? `En casa: «${casa.titulo}»` : ''}
-                          </div>
-                        ) : null}
-                        <ListaJuegos a={a} nivel={nivel} candado={candado(a)} onElegir={onElegir} />
-                        {ultimo ? (
-                          <div className="tipo">
-                            Última vez ({fechaCorta(ultimo.fecha)}):{' '}
-                            {ultimo.casa
-                              ? `en casa, «${{ si: 'Lo hicimos', costo: 'Le costó', no: 'No pudimos' }[ultimo.resultado] ?? ''}»`
-                              : `✅ ${ultimo.solo} solo · 🤝 ${ultimo.ayuda} con ayuda · ❌ ${ultimo.no}`}
-                          </div>
-                        ) : null}
-                      </>
-                    ) : null}
-                    {retoAlAzar(a.id) ? (
-                      <button type="button" className="sec mini-btn" onClick={() => onMiniReto(a)}>
-                        <Ic n={ICONO.rayo} /> Mini reto de 2 minutos
-                      </button>
-                    ) : null}
-                    {a.modo === 'casa' && !sup ? (
-                      <div className="tipo">
-                        {/-(eo|pt|fl)-/.test(a.id)
-                          ? 'Se trabaja hablando, leyendo en voz alta o escribiendo a mano.'
-                          : 'Por ahora se trabaja con la actividad en casa.'}{' '}
-                        Al final cuéntenos cómo le fue: eso lo hace subir.
-                      </div>
-                    ) : null}
-                    <details className="cambiar">
-                      <summary>¿Su maestro lo marcó distinto?</summary>
-                      <div className="niveles">
-                        {ORDEN.slice(0, 3).map((k) => (
-                          <button
-                            key={k}
-                            type="button"
-                            aria-pressed={k === pr.nivel}
-                            onClick={() => onNivel(a, k)}
-                          >
-                            {ESCALON[k]}
-                          </button>
-                        ))}
-                      </div>
-                    </details>
-                  </details>
-                </div>
-              </li>
-            )
-          })
-          .reverse()}
-      </ol>
-      <div className="salida">
-        <Ic n={ICONO.cohete} /> Empiezan aquí
-      </div>
-    </>
+                {ESCALON[k]}
+              </button>
+            ))}
+          </div>
+        </details>
+      </details>
+    </div>
   )
 }
 

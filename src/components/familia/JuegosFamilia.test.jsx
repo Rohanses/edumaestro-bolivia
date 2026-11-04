@@ -71,6 +71,25 @@ function yaHizoLaPrueba(id = 'mat-3-n-f0') {
     historial: [{ fecha: '2026-10-01', nivel: 'N', inicio: true, tipo: 'inicio' }],
   }
 }
+/** En el mapa: toca «¡Juega aquí!» sobre Kusi y abre la hoja del aprendizaje que sigue. */
+function abrirSiguiente() {
+  fireEvent.click(document.querySelector('.juega-aqui'))
+  return document.querySelector('.hoja-parada')
+}
+const jugarDe = (hoja) => hoja.querySelector('.jugar:not(.casa-btn)')
+function jugarSiguiente() {
+  fireEvent.click(jugarDe(abrirSiguiente()))
+}
+/** Abre la hoja de cada zona del mapa y devuelve lo que pida `leer`. */
+function cadaZona(leer) {
+  return [...document.querySelectorAll('.zona')].map((z) => {
+    fireEvent.click(z.querySelector('.letrero'))
+    const hoja = document.querySelector('.hoja-parada')
+    const r = leer(hoja)
+    fireEvent.click(hoja.querySelector('.h-cerrar'))
+    return r
+  })
+}
 const boton = (texto) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent.includes(texto))
 
@@ -104,33 +123,46 @@ describe('JuegosFamilia', () => {
     expect(boton('Matemática').textContent).toContain('Siguiente: Multiplicación y división exacta')
   })
 
-  it('el camino tiene los 6 aprendizajes del Anexo 1 y marca el siguiente', async () => {
+  it('el mapa tiene una zona por aprendizaje del Anexo 1, con sus 4 escalones como paradas', async () => {
     await montar()
     fireEvent.click(boton('Matemática'))
-    expect(document.querySelectorAll('.parada')).toHaveLength(6)
-    expect(document.querySelector('.parada.aqui').textContent).toContain(
+    expect(document.querySelectorAll('.zona')).toHaveLength(6)
+    expect(document.querySelectorAll('.mundo .parada')).toHaveLength(24)
+    expect(document.querySelector('.zona.aqui .letrero').textContent).toContain(
       'Multiplicación y división',
     )
+    // Kusi está en «Le cuesta» del primer aprendizaje; nada está cerrado.
+    expect(document.querySelector('.parada.kusi-aqui').getAttribute('aria-label')).toContain(
+      'Le cuesta',
+    )
+    expect(abrirSiguiente().textContent).toContain('Multiplicación y división exacta')
+  })
+
+  it('cada materia tiene su propio paisaje', async () => {
+    await montar()
+    fireEvent.click(boton('Matemática'))
+    const mat = document.querySelector('.mundo').style.backgroundImage
+    fireEvent.click(document.querySelector('.m-hud .m-pill'))
+    fireEvent.click(boton('Lenguaje'))
+    expect(document.querySelector('.mundo').style.backgroundImage).not.toBe(mat)
+    expect(document.querySelector('.zona .letrero').textContent).toContain('La playa')
   })
 
   it('en Lenguaje, expresión oral, producción de textos y fluidez son paradas en casa', async () => {
     await montar()
     fireEvent.click(boton('Lenguaje'))
-    const enCasa = [...document.querySelectorAll('.parada')].filter((p) =>
-      p.textContent.includes('🏠 Hacer en casa'),
-    )
+    const enCasa = cadaZona((h) =>
+      jugarDe(h) ? null : h.querySelector('.dom').textContent,
+    ).filter(Boolean)
     expect(enCasa).toHaveLength(3)
-    for (const p of enCasa)
-      expect(p.querySelector('.dom').textContent).toMatch(
-        /Expresión oral|Producción de textos|Fluidez lectora/,
-      )
+    for (const t of enCasa) expect(t).toMatch(/Expresión oral|Producción de textos|Fluidez lectora/)
   })
 
   it('la operación va primero; el material sólo aparece si lo pide, y tapa las respuestas hasta terminar', async () => {
     yaHizoLaPrueba()
     await montar()
     fireEvent.click(boton('Matemática'))
-    fireEvent.click(document.querySelector('.parada.aqui .jugar'))
+    jugarSiguiente()
     expect(document.querySelector('.pregunta').textContent).toMatch(/[×÷]/)
     expect(document.querySelector('.opciones').hidden).toBe(false)
     expect(document.querySelector('.mesa')).toBeNull()
@@ -144,7 +176,7 @@ describe('JuegosFamilia', () => {
     yaHizoLaPrueba()
     await montar()
     fireEvent.click(boton('Matemática'))
-    fireEvent.click(document.querySelector('.parada.aqui .jugar'))
+    jugarSiguiente()
     for (let k = 0; k < 6; k++) responderBien()
     await act(async () => {})
     expect(guardado['mat-3-n-f0'].nivel).toBe('P')
@@ -159,7 +191,7 @@ describe('JuegosFamilia', () => {
     fireEvent.click(boton('¡Seguir!'))
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(boton('Volver al camino'))
-    expect(document.querySelector('.parada .nodo img')).toBeTruthy()
+    expect(document.querySelector('.mundo .parada .piedra img')).toBeTruthy()
   })
 
   it('arriba del juego va el aprendizaje del Anexo 1; la meta se llena y al terminar se compara', async () => {
@@ -173,7 +205,7 @@ describe('JuegosFamilia', () => {
     }
     await montar()
     fireEvent.click(boton('Matemática'))
-    fireEvent.click(document.querySelector('.parada.aqui .jugar'))
+    jugarSiguiente()
     const franja = document.querySelector('.franja')
     expect(franja.textContent).toContain('Multiplicación y división exacta de números naturales')
     expect(franja.textContent).not.toContain('Anexo 1')
@@ -194,7 +226,7 @@ describe('JuegosFamilia', () => {
     yaHizoLaPrueba()
     await montar()
     fireEvent.click(boton('Matemática'))
-    fireEvent.click(document.querySelector('.parada.aqui .jugar'))
+    jugarSiguiente()
     for (let k = 0; k < 6; k++) responderBien()
     await act(async () => {})
     fireEvent.click(boton('¡Seguir!'))
@@ -212,10 +244,11 @@ describe('JuegosFamilia', () => {
     await montar({ estado: 'cerrado' })
     expect(document.querySelector('.tarjeta-pase').textContent).toContain('Terminó el pase')
     fireEvent.click(boton('Matemática'))
-    const jugar = [...document.querySelectorAll('.parada .jugar')]
-    expect(jugar.filter((b) => !b.classList.contains('candado'))).toHaveLength(1)
-    expect(jugar.filter((b) => b.textContent.includes('🔒'))).toHaveLength(5)
-    fireEvent.click(jugar.find((b) => b.textContent.includes('🔒')))
+    const jugar = cadaZona((h) => jugarDe(h)?.textContent ?? '')
+    expect(jugar.filter((t) => !t.includes('🔒'))).toHaveLength(1)
+    expect(jugar.filter((t) => t.includes('🔒'))).toHaveLength(5)
+    fireEvent.click(document.querySelectorAll('.zona .letrero')[1])
+    fireEvent.click(jugarDe(document.querySelector('.hoja-parada')))
     expect(document.querySelector('.pase-planes').textContent).toContain('Bs 5')
     expect(document.querySelector('.pase-planes').textContent).toContain('Bs 10')
   })
@@ -224,14 +257,14 @@ describe('JuegosFamilia', () => {
     await montar({ estado: 'prueba', dias: 2, hasta: Date.now() + 2 * 864e5 })
     expect(document.querySelector('.tarjeta-pase').textContent).toContain('quedan 2 días')
     fireEvent.click(boton('Matemática'))
-    expect(document.querySelectorAll('.parada .jugar.candado')).toHaveLength(0)
+    expect(cadaZona((h) => h.querySelector('.jugar.candado')).filter(Boolean)).toHaveLength(0)
   })
 
   it('la primera vez hay una prueba de inicio sin ayudas que lo ubica en su escalón', async () => {
     vi.useFakeTimers()
     await montar()
     fireEvent.click(boton('Matemática'))
-    const empezar = document.querySelector('.parada.aqui .jugar')
+    const empezar = jugarDe(abrirSiguiente())
     expect(empezar.textContent).toContain('prueba de 3 min')
     fireEvent.click(empezar)
     expect(document.querySelector('.chip-juego').textContent).toContain('¿Por dónde empezamos?')
@@ -252,7 +285,7 @@ describe('JuegosFamilia', () => {
     vi.useFakeTimers()
     await montar()
     fireEvent.click(boton('Matemática'))
-    fireEvent.click(document.querySelector('.parada.aqui .jugar'))
+    jugarSiguiente()
     const op = document.querySelector('.pregunta').textContent
     const [, x, signo, y] = op.match(/(\d+)\s*([×÷])\s*(\d+)/)
     const r = signo === '×' ? Number(x) * Number(y) : Number(x) / Number(y)
@@ -265,7 +298,7 @@ describe('JuegosFamilia', () => {
   it('«empezar desde el primer escalón» salta la prueba y no la vuelve a pedir', async () => {
     await montar()
     fireEvent.click(boton('Matemática'))
-    fireEvent.click(document.querySelector('.parada.aqui .jugar'))
+    jugarSiguiente()
     fireEvent.click(boton('Prefiero empezar desde el primer escalón'))
     await act(async () => {})
     expect(guardado['mat-3-n-f0']).toMatchObject({ nivel: 'N' })
