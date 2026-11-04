@@ -22,6 +22,7 @@ import {
   pdfDe,
 } from '../lib/packsDidacticos.js'
 import { comprarPack, fetchComprasPacks } from '../lib/packsQueries.js'
+import { descargarEnlace } from '../lib/descargarArchivo.js'
 
 /**
  * «Packs didácticos»: estrategias listas para el aula de Inicial y Primaria.
@@ -589,13 +590,10 @@ function Detalle({ pack, volver, comprado, alComprar }) {
         ? `Descargar ${color ? 'a colores' : 'para colorear'}${pack.gratis ? ' · gratis' : ''}`
         : `Descargar ${color ? 'a colores' : 'para colorear'} · ${COSTO_PACK} créditos`
 
+  // Después de cobrar, el toque ya caducó: en el celular sale «Tu archivo está
+  // listo» con su botón en vez de perderse la descarga (lib/descargarArchivo.js).
   function bajar() {
-    const a = document.createElement('a')
-    a.href = pdfDe(pack, color)
-    a.download = `Pack ${pack.titulo}${color ? ' (a colores)' : ''}.pdf`
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
+    descargarEnlace(pdfDe(pack, color), `Pack ${pack.titulo}${color ? ' (a colores)' : ''}.pdf`)
   }
 
   async function descargar() {
