@@ -22,9 +22,10 @@ import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
 import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
 import { areasDePDC, nombreTrimestre, proximoPDC } from '../lib/misPDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
-import { listarBorradores } from '../lib/pdcBorradoresQueries.js'
+import { leerBorrador, listarBorradores } from '../lib/pdcBorradoresQueries.js'
 import { borradoresVigentes, hayBorradorDe } from '../lib/borradoresVigentes.js'
 import { restaurarBorradorDeCuenta } from '../lib/borradorNuevoPDC.js'
+import { useToast } from '../components/ui/Toast.jsx'
 
 // Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
 // generador de .docx. Reutilizado por la descarga y por el compartir por WhatsApp.
@@ -89,6 +90,7 @@ export default function Dashboard() {
   const abrirSiguientePDC = useAbrirSiguientePDC()
   const navigate = useNavigate()
   const { abrirRecarga } = useRecarga()
+  const { toast } = useToast()
 
   // Lo primero que quiere ver quien dejó algo a medias: el PDC sin terminar.
   // Guardar dejó de cobrar (2026-09-23) y estos borradores viven en su cuenta.
@@ -102,8 +104,20 @@ export default function Dashboard() {
       })
   }, [user?.id])
 
-  const seguirBorrador = (b) => {
-    navigate(restaurarBorradorDeCuenta({ id: b.id, payload: b.payload }))
+  // La lista trae sólo un resumen de cada borrador; el PDC completo se pide
+  // aquí. Nunca se restaura el resumen: se guardaría encima del borrador.
+  const [abriendoBorrador, setAbriendoBorrador] = useState(null)
+  const seguirBorrador = async (b) => {
+    if (abriendoBorrador) return
+    setAbriendoBorrador(b.id)
+    try {
+      const completo = b._resumen ? await leerBorrador(b.id) : b
+      navigate(restaurarBorradorDeCuenta({ id: completo.id, payload: completo.payload }))
+    } catch (e) {
+      toast(`${e.message} Revisa tu conexión e inténtalo de nuevo.`, 'error')
+    } finally {
+      setAbriendoBorrador(null)
+    }
   }
 
   // Doce alcanzan para saber qué le toca: se mira sólo el trimestre más reciente.
@@ -278,7 +292,12 @@ export default function Dashboard() {
                     .filter(Boolean)
                     .join(' · ')}
                 >
-                  <Button size="sm" variant="secondary" onClick={() => seguirBorrador(b)}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    loading={abriendoBorrador === b.id}
+                    onClick={() => seguirBorrador(b)}
+                  >
                     Seguir
                   </Button>
                 </Fila>
