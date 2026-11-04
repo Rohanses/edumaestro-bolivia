@@ -40,6 +40,7 @@ import { useAyuda } from '../hooks/ayudaContext.js'
 import { usePDC } from '../hooks/usePDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 import { proximoPDC, areasDePDC, nombreTrimestre } from '../lib/misPDC.js'
+import { esPdcOtro } from '../lib/pdcEsOtro.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
@@ -930,7 +931,13 @@ export default function NuevoPDC() {
     // en su historial seguía la primera versión, que es la que podía volver a
     // bajar después y llevar a su dirección.
     if (pdcGuardadoId) {
-      await updatePDC(pdcGuardadoId, payload)
+      try {
+        await updatePDC(pdcGuardadoId, payload)
+      } catch (e) {
+        // La base dice que ya es otro PDC: el próximo intento lo guarda aparte.
+        if (esPdcOtro(e)) setPdcGuardadoId(null)
+        throw e
+      }
       avisarDocumentosDelCuaderno(pdcGuardadoId)
       return pdcGuardadoId
     }

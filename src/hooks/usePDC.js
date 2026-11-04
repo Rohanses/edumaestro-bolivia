@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { guardarPDCs, leerPDCs } from '../lib/respaldoLocal.js'
 import { soloPropios } from '../lib/pdcsPropios.js'
+import { errorPdcOtro, esPdcOtro } from '../lib/pdcEsOtro.js'
 import {
   COLUMNAS_RESUMEN,
   completarLista,
@@ -132,7 +133,7 @@ export function usePDC() {
       .eq('id', id)
       .select()
       .single()
-    if (err) throw err
+    if (err) throw esPdcOtro(err) ? errorPdcOtro(err) : err
     setPdcs((prev) => prev.map((p) => (p.id === id ? data : p)))
     return data
   }, [])

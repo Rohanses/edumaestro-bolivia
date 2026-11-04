@@ -53,6 +53,7 @@ import { cuantosDelPlan, recordarCuantos } from '../lib/temasPorPdc.js'
 import { cargarCatalogoMultigrado, cargarObjetivosMultigrado } from '../lib/multigradoCatalogo.js'
 import { preseleccionar } from '../lib/multigradoSugerencias.js'
 import { traducirError } from '../lib/traducirError.js'
+import { esPdcOtro } from '../lib/pdcEsOtro.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-multigrado'
 // Fuera del componente: la regla de pureza de React no distingue un manejador del render.
@@ -426,9 +427,20 @@ export default function NuevoPDCMultigrado() {
   // La primera vez inserta (y el trigger cobra); después ACTUALIZA esa fila. Antes
   // devolvía el id sin guardar: el maestro corregía, re-descargaba el Word bueno
   // y en «Mis PDC» quedaba la primera versión (05-10-2026).
+  // Si la base dice que ya es otro PDC, se olvida la fila pagada: el próximo
+  // intento lo guarda aparte y cobra (lib/pdcEsOtro.js).
+  const actualizarOlvidandoSiEsOtro = async () => {
+    try {
+      await updatePDC(pdcGuardadoId, construirPayloadGuardado())
+    } catch (e) {
+      if (esPdcOtro(e)) setPdcGuardadoId(null)
+      throw e
+    }
+  }
+
   const guardarUnaVez = async () => {
     if (pdcGuardadoId) {
-      await updatePDC(pdcGuardadoId, construirPayloadGuardado())
+      await actualizarOlvidandoSiEsOtro()
       return pdcGuardadoId
     }
     const saved = await savePDC(construirPayloadGuardado())
@@ -524,7 +536,7 @@ export default function NuevoPDCMultigrado() {
     setGuardando(true)
     try {
       if (pdcGuardadoId) {
-        await updatePDC(pdcGuardadoId, construirPayloadGuardado())
+        await actualizarOlvidandoSiEsOtro()
         toast('Se guardaron tus correcciones en «Mis PDC».', 'exito')
       } else {
         const id = await guardarBorrador({
