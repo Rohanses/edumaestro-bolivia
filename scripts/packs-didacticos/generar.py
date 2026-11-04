@@ -3,7 +3,10 @@
 # Uso: ver LEEME.md en esta carpeta.
 import os, json
 
-OUT = os.path.dirname(os.path.abspath(__file__)) + '/html'
+# PACK_COLOR=1 arma la versión a colores: el mismo contenido, con el aguayo en color y los
+# dibujos pintados (img/color, ver colorear.py). Sale en html-color/ y pdf-color/.
+COLOR = os.environ.get('PACK_COLOR') == '1'
+OUT = os.path.dirname(os.path.abspath(__file__)) + ('/html-color' if COLOR else '/html')
 os.makedirs(OUT, exist_ok=True)
 
 CSS = """
@@ -37,6 +40,20 @@ table.reg tr:nth-child(even) td { background: #f2f2f2 }
 """
 
 IMG = os.path.dirname(os.path.abspath(__file__)) + '/img/'
+CSS_COLOR = """
+.aguayo { border: none; height: 22px; border-radius: 6px; background:
+  linear-gradient(90deg, #c2185b 0 14%%, #f7a35c 14%% 28%%, #f9d66b 28%% 42%%, #2e9e6a 42%% 56%%, #26408b 56%% 70%%, #8e44ad 70%% 84%%, #d9622b 84%% 100%%); }
+.aguayo { box-shadow: inset 0 0 0 3px rgba(0,0,0,.15) }
+.pill { background: #c2185b; color: #fff; border-color: #c2185b }
+h1 { color: #26408b }
+.tarj { border-color: #26408b }
+.corte { border-color: #d9622b }
+.leyenda { color: #c2185b }
+.inst { border-left-color: #f7a35c }
+.nom span { border-bottom-color: #26408b }
+.pie { border-top-color: #c2185b }
+table.reg th { background: #fde3ec; border-color: #26408b }
+"""
 PORTADA = {'lectura': 'p2-portada', 'rincones': 'p3-portada', 'sonidos': 'p4-portada', 'llama': 'p5-portada', 'charla': 'p6-portada'}
 LIN = IMG + 'linea/'
 FOTOS = {f[:-4] for f in os.listdir(LIN)}
@@ -48,7 +65,10 @@ def pic(palabra, emoji, px):
         return f'<img class="pic" src="file://{LIN}{clave}.jpg" style="width:{px * 1.25:.0f}px;height:{px * 1.25:.0f}px">'
     return f'<span class="emo" style="font-size:{px}px">{emoji}</span>'
 
-ICONO = {'tiendita': 'dinero', 'lectura': 'libro', 'rincones': 'bloques', 'sonidos': 'tambor', 'llama': 'llama', 'charla': 'nina-mano'}
+ICONO = {'tiendita': 'dinero', 'lectura': 'libro', 'rincones': 'bloques', 'sonidos': 'tambor', 'llama': 'llama', 'charla': 'nina-mano',
+         'feria': 'puesto-feria', 'semaforo': 'semaforo', 'estaciones': 'bloques', 'roles': 'libros', 'escribo': 'nino-escribe',
+         'conversando': 'gallina', 'hacemos': 'maestra-pizarra', 'poe': 'brote', 'profe': 'nina-explica', 'sale': 'estrella',
+         'detectives': 'lupa', 'cuento': 'cuaderno', 'tejo': 'rayuela', 'mejora': 'estrella'}
 def ilus(tipo):
     return f'<img class="ilus" src="file://{LIN}{ICONO[tipo]}.jpg">'
 
@@ -85,7 +105,11 @@ def pagina(pack, n, total, titulo, sub, cuerpo, materia, tipo, nombre=True, inst
 def doc(nombre, paginas, horizontal=False):
     w, h = ('11in', '8.5in') if horizontal else ('8.5in', '11in')
     css = CSS % {'orient': 'landscape' if horizontal else 'portrait', 'w': w, 'h': h}
+    if COLOR:
+        css += CSS_COLOR % {}
     html = f'<!doctype html><html lang="es"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap"><style>{css}</style><body>{"".join(paginas)}</body></html>'
+    if COLOR:
+        html = html.replace('/img/linea/', '/img/color/')
     open(f'{OUT}/{nombre}.html', 'w').write(html)
 
 def registro(filas, grupos, niveles, extra_cols=()):
@@ -273,6 +297,6 @@ h6 = pagina(P4, 6, T4, 'Registro de conciencia fonológica', 'Lista de cotejo ·
             registro(30, ['Separa sílabas aplaudiendo', 'Reconoce rimas', 'Identifica el sonido inicial'], ['L', 'EP', 'NL'], ['Observaciones']),
             M4, 'sonidos', nombre=False)
 doc('p4-06-registro', [h6], horizontal=True)
-for _f in ('etapa2.py', 'pack1.py', 'guias.py'):
+for _f in ('etapa2.py', 'pack1.py', 'etapa3.py', 'etapa4.py', 'guias.py'):
     exec(open(os.path.dirname(os.path.abspath(__file__)) + '/' + _f).read())
 print('ok')

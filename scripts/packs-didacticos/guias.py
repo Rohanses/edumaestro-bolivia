@@ -3,8 +3,9 @@
 # la guía impresa y la pantalla digan lo mismo.
 import json
 G = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/guias.json'))
-NUM = {'tiendita': 1, 'lectura': 2, 'rincones': 3, 'sonidos': 4, 'llama': 5, 'charla': 6}
-TIPO = {'tiendita': 'tiendita', 'lectura': 'lectura', 'rincones': 'rincones', 'sonidos': 'sonidos', 'llama': 'llama', 'charla': 'charla'}
+# El número del pack es su lugar en PACKS (guias.json conserva el orden).
+NUM = {pid: i for i, pid in enumerate(G, 1)}
+TIPO = {pid: pid for pid in G}
 
 def guia_html(pid):
     d = G[pid]; p = d['pack']; g = d['guia']; n = NUM[pid]

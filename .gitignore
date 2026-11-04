@@ -28,4 +28,6 @@ supabase/.temp/
 e2e/private/
 scripts/packs-didacticos/html/
 scripts/packs-didacticos/pdf/
+scripts/packs-didacticos/html-color/
+scripts/packs-didacticos/pdf-color/
 scripts/packs-didacticos/guias.json

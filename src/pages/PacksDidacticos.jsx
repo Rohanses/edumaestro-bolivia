@@ -16,6 +16,7 @@ import {
   PRONTO,
   accionDescarga,
   hojasDe,
+  miniaturaDe,
   motivoPack,
   packComprado,
   pdfDe,
@@ -24,9 +25,27 @@ import { comprarPack, fetchComprasPacks } from '../lib/packsQueries.js'
 
 /**
  * «Packs didácticos»: estrategias listas para el aula de Inicial y Primaria.
- * Se ven gratis; el PDF (guía + hojas para colorear) se baja gratis o con
- * créditos. Los datos están en lib/packsDidacticos.js.
+ * Se ven gratis; el PDF (guía + hojas) se baja gratis o con créditos, en blanco
+ * y negro para colorear o a colores. Los datos están en lib/packsDidacticos.js.
  */
+
+// La versión que eligió la maestra se recuerda en este navegador: es solo una comodidad,
+// si no se puede leer se ofrece la de colorear.
+const CLAVE_VERSION = 'packs-version'
+function versionGuardada() {
+  try {
+    return localStorage.getItem(CLAVE_VERSION) === 'color'
+  } catch {
+    return false
+  }
+}
+function guardarVersion(color) {
+  try {
+    localStorage.setItem(CLAVE_VERSION, color ? 'color' : 'bn')
+  } catch {
+    /* sin almacenamiento: la elección vale solo para esta visita */
+  }
+}
 // Colores del aguayo: dan identidad boliviana a la sección en pantalla. Las hojas
 // impresas van en blanco y negro (estilo «Para colorear»), porque casi todo se fotocopia.
 const AGUAYO = ['#c2185b', '#f08a24', '#23845a', '#f5c13d', '#26408b']
@@ -399,7 +418,7 @@ function Catalogo({ abrir, comprado }) {
   const [nivel, setNivel] = useState('')
   const [mejora, setMejora] = useState('')
   const lista = PACKS.filter(
-    (p) => (!nivel || p.nivel === nivel) && (!mejora || p.mejora === mejora),
+    (p) => (!nivel || `${p.nivel} ${p.grado}`.includes(nivel)) && (!mejora || p.mejora === mejora),
   )
   const destacado = PACKS[0]
   return (
@@ -487,7 +506,7 @@ function Catalogo({ abrir, comprado }) {
       <div className="flex items-baseline justify-between">
         <h2 className="text-base font-bold text-slate-900">Listos para tu aula</h2>
         <span className="text-xs font-semibold text-slate-500">
-          {PACKS.length} de 20 estrategias
+          {lista.length} {lista.length === 1 ? 'pack' : 'packs'}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -524,17 +543,19 @@ function Catalogo({ abrir, comprado }) {
         ))}
       </div>
 
-      <Card className="p-4">
-        <h2 className="mb-2 text-base font-bold text-slate-900">Próximamente</h2>
-        <div className="grid grid-cols-2 gap-2">
-          {PRONTO.map(([t, e]) => (
-            <div key={t} className="flex items-center gap-2 rounded-xl bg-surface px-2.5 py-2">
-              <span className="text-lg">{e}</span>
-              <span className="text-xs font-semibold leading-tight text-slate-600">{t}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
+      {PRONTO.length > 0 && (
+        <Card className="p-4">
+          <h2 className="mb-2 text-base font-bold text-slate-900">Próximamente</h2>
+          <div className="grid grid-cols-2 gap-2">
+            {PRONTO.map(([t, e]) => (
+              <div key={t} className="flex items-center gap-2 rounded-xl bg-surface px-2.5 py-2">
+                <span className="text-lg">{e}</span>
+                <span className="text-xs font-semibold leading-tight text-slate-600">{t}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
     </div>
   )
 }
@@ -549,6 +570,11 @@ function Detalle({ pack, volver, comprado, alComprar }) {
   const { abrirRecarga } = useRecarga()
   const { toast } = useToast()
   const [cobrando, setCobrando] = useState(false)
+  const [color, setColor] = useState(versionGuardada)
+  const elegirVersion = (c) => {
+    setColor(c)
+    guardarVersion(c)
+  }
   const guia = GUIAS[pack.id]
   const hojas = hojasDe(pack)
   const ilimitado = esIlimitado(profile)
@@ -560,15 +586,13 @@ function Detalle({ pack, volver, comprado, alComprar }) {
     : cobrando
       ? 'Cobrando…'
       : accion === 'bajar'
-        ? pack.gratis
-          ? 'Descargar pack gratis'
-          : 'Descargar pack'
-        : `Descargar pack · ${COSTO_PACK} créditos`
+        ? `Descargar ${color ? 'a colores' : 'para colorear'}${pack.gratis ? ' · gratis' : ''}`
+        : `Descargar ${color ? 'a colores' : 'para colorear'} · ${COSTO_PACK} créditos`
 
   function bajar() {
     const a = document.createElement('a')
-    a.href = pdfDe(pack)
-    a.download = `Pack ${pack.titulo}.pdf`
+    a.href = pdfDe(pack, color)
+    a.download = `Pack ${pack.titulo}${color ? ' (a colores)' : ''}.pdf`
     document.body.appendChild(a)
     a.click()
     a.remove()
@@ -763,13 +787,39 @@ function Detalle({ pack, volver, comprado, alComprar }) {
               : 'En preparación'}
           </span>
         </div>
+        {pack.listo && (
+          <div className="mb-3 grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Versión">
+            {[
+              [false, '🖍️ Para colorear', 'Blanco y negro, para fotocopiar'],
+              [true, '🎨 A colores', 'Para imprimir en color o proyectar'],
+            ].map(([c, t, d]) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={color === c}
+                onClick={() => elegirVersion(c)}
+                className={`rounded-xl px-2.5 py-2 text-left ${
+                  color === c ? 'bg-primary text-white shadow-sm' : 'bg-surface text-slate-600'
+                }`}
+              >
+                <span className="block text-sm font-bold">{t}</span>
+                <span
+                  className={`block text-[11px] ${color === c ? 'text-white/85' : 'text-slate-500'}`}
+                >
+                  {d}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="grid grid-cols-4 gap-2">
           {hojas.map((t, i) => (
             <Hoja
               key={t}
               titulo={t}
               bloqueada={!abierto && i >= MUESTRA}
-              src={pack.listo ? `/packs/hojas/${pack.id}-${i + 1}.jpg` : null}
+              src={pack.listo ? miniaturaDe(pack, i + 1, color) : null}
             >
               {lineas(6 - (i % 3))}
             </Hoja>
@@ -777,7 +827,9 @@ function Detalle({ pack, volver, comprado, alComprar }) {
         </div>
         {pack.listo && (
           <p className="mt-2 text-[11px] text-slate-500">
-            En blanco y negro, para fotocopiar. Los dibujos son para que los niños los pinten.
+            {color
+              ? 'Las mismas hojas a colores. Si pagaste el pack, puedes bajar las dos versiones.'
+              : 'En blanco y negro, para fotocopiar. Los dibujos son para que los niños los pinten.'}
           </p>
         )}
       </Card>
