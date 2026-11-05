@@ -1,3 +1,5 @@
+import { DESTINO_OTRO, esParaOtro } from './pdcsDelCuaderno.js'
+
 /**
  * Convierte un PDC guardado (formato de BD) en el borrador del editor NuevoPDC
  * (formato { datos, pdc }) y lo deja en localStorage para que NuevoPDC lo
@@ -10,7 +12,10 @@
  */
 const STORAGE_KEY = 'edumaestro:borrador-pdc'
 
-export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado } = {}) {
+export function clonarPDCComoBorrador(
+  pdcGuardado,
+  { reemplazar = false, grado, desdeCuaderno = false } = {},
+) {
   const areas =
     Array.isArray(pdcGuardado.pdc_areas) && pdcGuardado.pdc_areas.length > 0
       ? pdcGuardado.pdc_areas
@@ -89,6 +94,9 @@ export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado }
     unidad_educativa: pdcGuardado.unidad_educativa || '',
     director: pdcGuardado.director || '',
     maestro: pdcGuardado.maestro || '',
+    // Para quién es (lib/pdcsDelCuaderno.js): el mismo PDC lo conserva; un
+    // clon vuelve a preguntarlo, puede ser para otra persona.
+    ...(reemplazar ? { destino: esParaOtro(pdcGuardado) ? DESTINO_OTRO : 'mios' } : {}),
   }
 
   localStorage.setItem(
@@ -107,6 +115,9 @@ export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado }
           : {}),
       },
       ...(reemplazar ? { pdcGuardadoId: pdcGuardado.id } : {}),
+      // Abierto desde el cuaderno: el único lugar donde se corrige un PDC del
+      // cuaderno sobre sí mismo (05-11-2026).
+      ...(reemplazar && desdeCuaderno ? { desdeCuaderno: true } : {}),
       ts: Date.now(),
     }),
   )

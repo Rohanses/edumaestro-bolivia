@@ -1,3 +1,4 @@
+import { DESTINO_OTRO, esParaOtro } from './pdcsDelCuaderno.js'
 import { NUMEROS_PDC, TRIMESTRES } from '../constants/sep.js'
 import {
   esCeaTecnica,
@@ -140,6 +141,8 @@ export function borradorSiguiente(p) {
       unidad_educativa: p.unidad_educativa || '',
       director: p.director || '',
       maestro: p.maestro || '',
+      // El que sigue es para quien era el anterior (lib/pdcsDelCuaderno.js).
+      destino: esParaOtro(p) ? DESTINO_OTRO : 'mios',
       // CEA técnico: el semestre y el módulo van escritos en el documento.
       ...(esCeaTecnica(p)
         ? {
