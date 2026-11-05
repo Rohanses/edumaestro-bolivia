@@ -9,6 +9,15 @@ import { expect } from '@playwright/test'
 
 /** Del paso 1 (datos básicos) al editor. */
 export async function irAlEditor(page) {
+  // Con cuaderno, antes se pregunta para quién es el PDC (05-11-2026). La
+  // cuenta de pruebas arma los suyos: «Para mis cursos».
+  const paraMis = page.getByRole('button', { name: /Para mis cursos/ })
+  // El cuaderno puede llegar de la cuenta un momento después: se le da aire.
+  const hay = await paraMis
+    .waitFor({ state: 'visible', timeout: 5_000 })
+    .then(() => true)
+    .catch(() => false)
+  if (hay) await paraMis.click()
   await page.getByRole('button', { name: /^Armar mi plan →$/ }).click()
 }
 
