@@ -583,8 +583,8 @@ export default function EditorPDCTabla({
               onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
               contenidosDelPlan={contenidosDelPlan}
               desdeCuaderno={necesidadesCuaderno}
-              // En un PDC nuevo se llena solo; uno guardado no se toca.
-              autoTraer={!pdcGuardadoId}
+              // Nunca se llena solo (05-11-2026): el PDC puede ser para otro colegio. Se ofrece con un botón.
+              autoTraer={false}
             />
           </div>
 

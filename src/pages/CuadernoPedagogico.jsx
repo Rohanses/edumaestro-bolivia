@@ -39,6 +39,7 @@ import {
   tramosDelTrimestre,
   tramosPorClases,
 } from "../lib/cuadernoPDC.js";
+import { esParaOtro, masNuevoQueElFijado, porFijar } from "../lib/pdcsDelCuaderno.js";
 // Los PDF arrastran jsPDF (~380 KB): se cargan al descargar, no con la página.
 const pdfCuaderno = () => import("../lib/cuadernoPdf.js");
 const pdfCredenciales = () => import("../lib/credencialesPdf.js");
@@ -1281,6 +1282,8 @@ export default function CuadernoPedagogico() {
 function CuadernoEditor({ userId }) {
   const { profile, identidad, refreshProfile } = useAuth();
   const { pdcs, fetchPDCs, savePDC, updatePDC, loading: cargandoPdcs } = usePDC();
+  // Los del maestro para sus cursos: sin los hechos para otros (lib/pdcsDelCuaderno.js).
+  const pdcsMios = useMemo(() => (pdcs || []).filter((p) => !esParaOtro(p)), [pdcs]);
   const { toast, confirmar } = useToast();
   const { abrirRecarga } = useRecarga();
   const ilimitado = esIlimitado(profile);
@@ -1690,7 +1693,8 @@ function CuadernoEditor({ userId }) {
     selectedGroups.forEach((group) => {
       result[group.id] = {};
       periods.forEach((period) => {
-        const auto = pdcsDelCurso(pdcs, group, { periodoId: period.id, area: config.area });
+        // Los hechos para otra persona u otro colegio nunca entran solos (05-11-2026).
+        const auto = pdcsDelCurso(pdcsMios, group, { periodoId: period.id, area: config.area });
         const elegidos = { ...auto };
         [1, 2, 3].forEach((num) => {
           const clave = `${group.id}|${period.id}|${num}`;
@@ -1702,6 +1706,7 @@ function CuadernoEditor({ userId }) {
         });
         result[group.id][period.id] = {
           elegidos,
+          sugeridos: auto,
           plan: planDelTrimestre({
             pdcs,
             curso: group,
@@ -1718,10 +1723,19 @@ function CuadernoEditor({ userId }) {
     return unirPlanesDeParalelos(result, gruposDeParalelos(selectedGroups), config.paralelosJuntos, (curso, periodoId, elegidos) =>
       planDelTrimestre({ pdcs, curso, periodoId, rango: rangos[periodoId], fechas: [], area: config.area, elegidos }),
     );
-  }, [porTrimestres, pdcs, selectedGroups, periods, config.area, config.paralelosJuntos, eleccionesPDC, rangos]);
+  }, [porTrimestres, pdcs, pdcsMios, selectedGroups, periods, config.area, config.paralelosJuntos, eleccionesPDC, rangos]);
+  // Los PDC que el cuaderno toma solo quedan FIJADOS (pedido del usuario,
+  // 05-11-2026: «esos se utilizan todo el año y sirven de referencia»). Antes
+  // sólo se guardaban los elegidos a mano y uno más nuevo del mismo grado —el
+  // de un colega, el de otro colegio— reemplazaba al del maestro sin avisar.
+  // Desde aquí sólo cambian si el maestro elige otro en el cuaderno.
+  // Se ajusta durante el render (patrón oficial de React): con lo fijado,
+  // `porFijar` ya no devuelve nada y no vuelve a entrar.
+  const porFijarAhora = usarPDC && porTrimestres && pdcsListos && config.area ? porFijar(planes, eleccionesPDC, (p) => pdcVacio(p, config.area)) : {};
+  if (Object.keys(porFijarAhora).length) setEleccionesPDC((actual) => ({ ...porFijarAhora, ...actual }));
   const areasSugeridas = useMemo(
-    () => [...new Set(selectedGroups.flatMap((group) => areasEnPDCs(pdcs || [], group)))],
-    [pdcs, selectedGroups],
+    () => [...new Set(selectedGroups.flatMap((group) => areasEnPDCs(pdcsMios, group)))],
+    [pdcsMios, selectedGroups],
   );
   const hayPDC = Object.values(planes).some((porPeriodo) => periodosCuaderno.some((period) => porPeriodo[period.id]?.plan));
 
@@ -2162,13 +2176,24 @@ function CuadernoEditor({ userId }) {
     return true;
   }
 
+  // Corregir un PDC del cuaderno, sobre ese mismo PDC (no cobra). Es el único
+  // camino para cambiarlo: por fuera, «Nuevo PDC» lo guarda como otro (05-11-2026).
+  async function editarDelCuaderno(pdc) {
+    if (!Array.isArray(pdc.pdc_areas)) {
+      window.open("/historial", "_blank", "noopener");
+      return;
+    }
+    const abierto = await abrirEditor(() => clonarPDCComoBorrador(pdc, { reemplazar: true, desdeCuaderno: true }));
+    if (abierto) track("cuaderno_corregir_pdc", { num: pdc.num_pdc });
+  }
+
   // Vuelve a armar un PDC que se guardó vacío, sobre ese mismo PDC (no cobra).
   async function volverAArmar(pdc) {
     if (!Array.isArray(pdc.pdc_areas)) {
       window.open("/historial", "_blank", "noopener");
       return;
     }
-    const abierto = await abrirEditor(() => clonarPDCComoBorrador(pdc, { reemplazar: true }));
+    const abierto = await abrirEditor(() => clonarPDCComoBorrador(pdc, { reemplazar: true, desdeCuaderno: true }));
     if (abierto) track("cuaderno_rearmar_pdc", { num: pdc.num_pdc });
   }
 
@@ -5128,8 +5153,10 @@ function CuadernoEditor({ userId }) {
                                   (!config.area || coincidenciaArea(p, config.area)),
                               );
                               const mismoGrado = (p) => gradoDe(p.grado) === gradoDe(group.grade);
-                              const delGrado = delTrimestre.filter(mismoGrado);
-                              const otros = delTrimestre.filter((p) => !mismoGrado(p));
+                              // Los hechos para otra persona u otro colegio, aparte y al final (05-11-2026).
+                              const delGrado = delTrimestre.filter((p) => mismoGrado(p) && !esParaOtro(p));
+                              const otros = delTrimestre.filter((p) => !mismoGrado(p) && !esParaOtro(p));
+                              const paraOtros = delTrimestre.filter(esParaOtro);
                               return (
                                 <div key={period.id} className="flex flex-wrap items-center gap-2 text-xs">
                                   <span className="w-24 shrink-0 font-medium text-slate-600">{period.label}</span>
@@ -5184,6 +5211,13 @@ function CuadernoEditor({ userId }) {
                                               ))}
                                             </optgroup>
                                           ) : null}
+                                          {paraOtros.length ? (
+                                            <optgroup label="Hechos para otros">
+                                              {paraOtros.map((p) => (
+                                                <option key={p.id} value={p.id}>{etiquetaPDC(p)}</option>
+                                              ))}
+                                            </optgroup>
+                                          ) : null}
                                           {/* El que se usó por sus fechas aunque esté guardado en otro trimestre. */}
                                           {elegido && !delTrimestre.some((p) => p.id === elegido.id) ? (
                                             <option value={elegido.id}>{etiquetaPDC(elegido)} (guardado en otro trimestre)</option>
@@ -5200,6 +5234,32 @@ function CuadernoEditor({ userId }) {
                                             {descargandoPdc === elegido.id ? "…" : "⬇ Word"}
                                           </button>
                                         ) : null}
+                                        {/* Los PDC del cuaderno sólo se corrigen desde aquí (05-11-2026). */}
+                                        {elegido && !vacio && !elegido.deParalelo && !primeroDe(group) && Array.isArray(elegido.pdc_areas) ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => editarDelCuaderno(elegido)}
+                                            aria-label={`Corregir el PDC ${num} de ${group.label}, ${period.label}`}
+                                            className="rounded-md border border-primary/40 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+                                          >
+                                            ✏️ Corregir
+                                          </button>
+                                        ) : null}
+                                        {(() => {
+                                          const nuevo = primeroDe(group) ? null : masNuevoQueElFijado(elegido, x?.sugeridos?.[num]);
+                                          return nuevo ? (
+                                            <span className="flex w-full flex-wrap items-center gap-2 pt-0.5 text-[11px]">
+                                              <span className="text-slate-600">Hay uno más nuevo: {etiquetaPDC(nuevo)}.</span>
+                                              <button
+                                                type="button"
+                                                onClick={() => setEleccionesPDC((current) => ({ ...current, [clave]: nuevo.id }))}
+                                                className="rounded-md border border-primary/40 px-2 py-0.5 font-semibold text-primary hover:bg-primary/10"
+                                              >
+                                                Usar el nuevo
+                                              </button>
+                                            </span>
+                                          ) : null;
+                                        })()}
                                         {!elegido && config.area && !primeroDe(group) ? (
                                           <button
                                             type="button"
