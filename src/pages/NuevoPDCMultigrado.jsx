@@ -864,7 +864,7 @@ export default function NuevoPDCMultigrado() {
           orientacion={orientacion}
           onCambiarOrientacion={cambiarOrientacion}
           necesidadesCuaderno={necesidadesCuaderno}
-          autoTraer={!pdcGuardadoId}
+          autoTraer={false /* nunca solo: puede ser para otro colegio (05-11-2026) */}
           catalogo={catalogo}
           cargandoCatalogo={cargandoCatalogo}
           onTemas={cambiarTemas}

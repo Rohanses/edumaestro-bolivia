@@ -96,6 +96,7 @@ import {
   temasDePDC,
 } from '../lib/identidadPDC.js'
 import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
+import { DESTINO_OTRO, conDestino, idsDelCuaderno, tieneCuaderno } from '../lib/pdcsDelCuaderno.js'
 import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
 import { documentosConElPdc } from '../lib/documentosVinculados.js'
@@ -321,14 +322,24 @@ export default function NuevoPDC() {
   // El PDC a medias vive en la cuenta del maestro, gratis: así lo sigue desde
   // el celular o la computadora. Sólo entra al historial —y cobra— al descargar.
   const [borradorId, setBorradorId] = useState(borradorInicial?.borradorId ?? null)
+  // Abierto desde el cuaderno para corregir uno de sus PDC (lib/pdcsDelCuaderno.js).
+  const [desdeCuaderno] = useState(Boolean(borradorInicial?.desdeCuaderno))
   const [guardandoBorrador, setGuardandoBorrador] = useState(false)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
   const [numPdcTocado, setNumPdcTocado] = useState(false)
 
   // Los estudiantes con necesidades que el maestro anotó en su cuaderno para
   // este curso: la sección de adaptaciones ofrece traerlos (sin nombres).
+  //
+  // Sólo si el PDC es para SUS cursos (pedido del usuario, 05-11-2026): «cuando
+  // creo nuevos planes de clase a veces no son para mi colegio, son para
+  // terceros, y automáticamente se carga la lista». Con cuaderno, se pregunta
+  // primero para quién es; sin respuesta, no se trae nada.
   const cuadernoGuardado = useCuadernoGuardado(profile?.id)
-  const necesidadesCuaderno = necesidadesDelCuaderno(cuadernoGuardado, {
+  const conCuaderno = tieneCuaderno(cuadernoGuardado)
+  const paraMisCursos = datos.destino === 'mios'
+  const cuadernoParaEste = paraMisCursos ? cuadernoGuardado : null
+  const necesidadesCuaderno = necesidadesDelCuaderno(cuadernoParaEste, {
     nivel: datos.nivel,
     grado: datos.grado,
     paralelo: datos.paralelo,
@@ -341,7 +352,7 @@ export default function NuevoPDC() {
   // curso»). Si el cuaderno tiene 4° A, B y C y el paralelo está vacío —o es el
   // que se puso solo para otro grado—, se propone «A, B y C». Un paralelo
   // elegido a mano (o el de un PDC que se está corrigiendo) no se toca.
-  const paralelosCuaderno = paralelosDelGrado(cuadernoGuardado, {
+  const paralelosCuaderno = paralelosDelGrado(cuadernoParaEste, {
     nivel: datos.nivel,
     grado: datos.grado,
   })
@@ -362,10 +373,16 @@ export default function NuevoPDC() {
 
   // Con los temas: cambiar la mayoría ya es otro plan (lib/identidadPDC.js).
   const identidadActual = identidadPDC(datos, undefined, temasDePDC(pdc))
-  const pdcGuardadoId =
+  const mismoQueElGuardado =
     idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
+  // Un PDC que usa el cuaderno sólo se corrige desde el cuaderno (05-11-2026):
+  // abierto por fuera, lo que se guarde es un PDC nuevo y el del cuaderno no
+  // se toca. Ver lib/pdcsDelCuaderno.js.
+  const delCuadernoProtegido =
+    !!mismoQueElGuardado && !desdeCuaderno && idsDelCuaderno(cuadernoGuardado).has(String(mismoQueElGuardado))
+  const pdcGuardadoId = delCuadernoProtegido ? null : mismoQueElGuardado
   // Ya se descargó uno, pero lo que hay en pantalla es otro PDC.
-  const esOtroPdc = !!idGuardado && !pdcGuardadoId
+  const esOtroPdc = !!idGuardado && !mismoQueElGuardado
 
   // Auto-guardado debounced
   useEffect(() => {
@@ -379,12 +396,13 @@ export default function NuevoPDC() {
           pdcGuardadoId: idGuardado,
           identidadGuardada,
           borradorId,
+          ...(desdeCuaderno ? { desdeCuaderno: true } : {}),
           ts: Date.now(),
         }),
       )
     }, 1000)
     return () => clearTimeout(t)
-  }, [datos, pdc, idGuardado, identidadGuardada, borradorId])
+  }, [datos, pdc, idGuardado, identidadGuardada, borradorId, desdeCuaderno])
 
   // Prellenar desde el perfil (solo campos vacíos, sin pisar lo editado).
   // Patrón oficial "ajustar estado cuando cambia una prop" durante el render:
@@ -572,6 +590,10 @@ export default function NuevoPDC() {
     }
     if (datos.areas_iniciales.length === 0) {
       setError(`Selecciona al menos una ${nombreSingular.toLowerCase()}.`)
+      return
+    }
+    if (conCuaderno && !datos.destino) {
+      setError('Elige arriba para quién es este PDC: para tus cursos o para otra persona.')
       return
     }
     setError('')
@@ -897,7 +919,8 @@ export default function NuevoPDC() {
       pdc_areas: formato.areas,
       // Sin esto el historial re-descargaba SIEMPRE la tabla de siempre, aunque
       // el maestro hubiera elegido otra en la vista previa.
-      formato_salida: formatoParaGuardar(formato),
+      // Con la marca «para otra persona u otro colegio»: el cuaderno no lo toma.
+      formato_salida: conDestino(formatoParaGuardar(formato), datos.destino),
     }
   }
 
@@ -975,7 +998,11 @@ export default function NuevoPDC() {
 
     const esDescarga = accion === 'descargar'
     const partes = []
-    if (esOtroPdc && cobra)
+    if (delCuadernoProtegido)
+      partes.push(
+        'Este PDC lo usa tu cuaderno pedagógico y sólo se corrige desde el cuaderno (✏️ Corregir). Aquí se guarda como un PDC nuevo; el del cuaderno queda tal cual.',
+      )
+    else if (esOtroPdc && cobra)
       partes.push(
         `${MOTIVO_OTRO_PDC[porQueEsOtro(identidadGuardada, identidadActual)] ?? MOTIVO_OTRO_PDC.curso} ` +
           'El que descargaste antes se queda tal cual en tu historial.',
@@ -1382,6 +1409,47 @@ export default function NuevoPDC() {
                 </Button>
               </div>
             </div>
+          )}
+
+          {/* Para quién es (pedido del usuario, 05-11-2026): de eso depende si
+              se trae algo del cuaderno y si el cuaderno lo puede usar. Sólo se
+              pregunta a quien tiene cuaderno; un PDC que se corrige ya lo sabe. */}
+          {conCuaderno && !idGuardado && (
+            <Card className="p-4">
+              <p className="text-sm font-semibold text-slate-800">¿Para quién es este PDC?</p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2" role="group" aria-label="¿Para quién es este PDC?">
+                {[
+                  {
+                    valor: 'mios',
+                    titulo: '🏫 Para mis cursos',
+                    detalle: 'Puedes traer las adaptaciones de tu lista y tu cuaderno lo usa.',
+                  },
+                  {
+                    valor: DESTINO_OTRO,
+                    titulo: '👥 Para otra persona u otro colegio',
+                    detalle: 'No trae nada de tu cuaderno y no cambia tus planes.',
+                  },
+                ].map((o) => (
+                  <button
+                    key={o.valor}
+                    type="button"
+                    aria-pressed={datos.destino === o.valor}
+                    onClick={() => {
+                      setError('')
+                      setDatos((prev) => ({ ...prev, destino: o.valor }))
+                    }}
+                    className={`rounded-xl border-2 p-3 text-left transition-colors ${
+                      datos.destino === o.valor
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border bg-card hover:border-primary/50'
+                    }`}
+                  >
+                    <span className="block text-sm font-semibold text-slate-900">{o.titulo}</span>
+                    <span className="mt-0.5 block text-xs text-slate-500">{o.detalle}</span>
+                  </button>
+                ))}
+              </div>
+            </Card>
           )}
 
           <Card className="p-5 space-y-4">
