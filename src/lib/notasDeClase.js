@@ -86,11 +86,19 @@ export function ponerNota(notas, { cursoId, fecha, clave, productoId, valor }) {
   return { ...notas, [cursoId]: { ...(notas?.[cursoId] ?? {}), [fecha]: delDia } }
 }
 
+/** Las marcas de asistencia con las que el estudiante no estuvo en la clase. */
+const NO_VINO = new Set(['F', 'L'])
+
+/** Quiénes no estuvieron ese día (falta o licencia), según la lista. */
+export function noVinieron(curso, asistencia, claveDe) {
+  return (curso?.students ?? []).filter((e) => NO_VINO.has(asistencia?.[claveDe(e)]))
+}
+
 /**
  * «Todos cumplieron»: pone el valor de siempre a quien no tenga nada marcado.
  * No pisa lo que el maestro ya puso, que es lo que hace segura la excepción.
  */
-export function completarClase(notas, { cursoId, fecha, curso, producto, claveDe }) {
+export function completarClase(notas, { cursoId, fecha, curso, producto, claveDe, asistencia }) {
   if (!producto) return notas
   const valor =
     producto.medicion === 'conteo' ? String(producto.meta ?? '') : POR_DEFECTO[producto.medicion]
@@ -98,6 +106,9 @@ export function completarClase(notas, { cursoId, fecha, curso, producto, claveDe
   let salida = notas
   for (const estudiante of curso?.students ?? []) {
     const clave = claveDe(estudiante)
+    // El que faltó o tiene licencia ese día no hizo el trabajo de la clase:
+    // ponerle lo esperado le regalaba la nota (el dueño, 06-11-2026).
+    if (NO_VINO.has(asistencia?.[clave])) continue
     if (notas?.[cursoId]?.[fecha]?.[clave]?.[producto.id] === undefined) {
       salida = ponerNota(salida, { cursoId, fecha, clave, productoId: producto.id, valor })
     }

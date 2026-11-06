@@ -311,6 +311,7 @@ export default function PasarLista({
             onNee={onNee}
             notas={notas}
             onNotas={onNotas}
+            asistencia={delDia}
             onPreparar={onPreparar}
             onMeta={(productoId, meta) =>
               onMetas?.((m) => ({
@@ -489,7 +490,9 @@ export default function PasarLista({
                         {MARCA_SIN_CLASES}
                       </span>
                     ) : (
-                      <div className={`grid w-full ${onObservaciones ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0`}>
+                      <div
+                        className={`grid w-full ${onObservaciones ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0`}
+                      >
                         {MARCAS.map((m) => (
                           <button
                             key={m.clave}
@@ -522,7 +525,9 @@ export default function PasarLista({
                         <PanelObservacion
                           puestas={tiposDelDia(observaciones, curso.id, clave, fecha)}
                           onTocar={(tipo) =>
-                            onObservaciones((o) => alternarObservacion(o, { cursoId: curso.id, clave, fecha, tipo }))
+                            onObservaciones((o) =>
+                              alternarObservacion(o, { cursoId: curso.id, clave, fecha, tipo }),
+                            )
                           }
                         />
                       </div>
@@ -546,10 +551,13 @@ export default function PasarLista({
             </div>
 
             <p className="text-xs text-slate-500">
-              A asistió · R retraso · L licencia (con 📷 guardas la foto del permiso) · F falta · SC sin
-              clases (no cuenta).{onObservaciones ? ' Con 👁 anotas lo que viste (ayudó, participó…) para respaldar el Ser.' : ''} La nota de
-              asistencia del SER se calcula sola: la licencia no descuenta y 3 retrasos cuentan como
-              una falta.
+              A asistió · R retraso · L licencia (con 📷 guardas la foto del permiso) · F falta · SC
+              sin clases (no cuenta).
+              {onObservaciones
+                ? ' Con 👁 anotas lo que viste (ayudó, participó…) para respaldar el Ser.'
+                : ''}{' '}
+              La nota de asistencia del SER se calcula sola: la licencia no descuenta y 3 retrasos
+              cuentan como una falta.
             </p>
           </>
         )}
@@ -582,7 +590,9 @@ function PanelObservacion({ puestas, onTocar }) {
     <div className="mt-1 flex flex-wrap gap-1.5 rounded-lg bg-slate-50 p-2">
       {TIPOS_OBSERVACION.map((t) => {
         const puesta = puestas.has(t.id)
-        const color = t.positiva ? 'border-success bg-success text-white' : 'border-danger bg-danger text-white'
+        const color = t.positiva
+          ? 'border-success bg-success text-white'
+          : 'border-danger bg-danger text-white'
         return (
           <button
             key={t.id}
