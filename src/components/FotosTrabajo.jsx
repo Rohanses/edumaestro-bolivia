@@ -4,16 +4,29 @@ import { useToast } from './ui/Toast.jsx'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
 import { productoDeTrabajo } from '../lib/clasesDelMes.js'
 import { completarClase, ponerNota } from '../lib/notasDeClase.js'
-import { borrarFoto, fotosDelGrupo, grupoTrabajo, guardarFoto, idFotoTrabajo } from '../lib/fotosCuaderno.js'
+import {
+  borrarFoto,
+  fotosDelGrupo,
+  grupoTrabajo,
+  guardarFoto,
+  idFotoTrabajo,
+} from '../lib/fotosCuaderno.js'
 import { AvisoCopiaFotos, BotonCamara, VisorFoto } from './FotosCuaderno.jsx'
 import { useUrlsDeFotos } from '../hooks/useUrlsDeFotos.js'
 
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 const ENTREGA = [
   { valor: 'S', texto: 'Sí', activa: 'border-success bg-success text-white' },
-  { valor: 'P', texto: 'P', titulo: 'En proceso', activa: 'border-amber-600 bg-amber-600 text-white' },
-  { valor: 'N', texto: 'No', activa: 'border-danger bg-danger text-white' },
+  {
+    valor: 'P',
+    texto: 'P',
+    titulo: 'En proceso',
+    activa: 'border-amber-600 bg-amber-600 text-white',
+  },
+  { valor: 'N', texto: 'NP', titulo: 'No presentó', activa: 'border-danger bg-danger text-white' },
 ]
+// Recordatorios de un toque (pedido del dueño, 05-11-2026): lo que más se anota.
+const RAPIDOS = ['Trae mañana', 'Trae el lunes', 'Avisé a la familia', 'Falta corregir']
 
 /**
  * Una tarea, estudiante por estudiante: lo que entregó y la foto de su trabajo
@@ -35,6 +48,7 @@ export default function FotosTrabajo({
   cursos,
   trabajos,
   onCambio,
+  onRecordatorio,
 }) {
   const { toast } = useToast()
   const [fotos, setFotos] = useState([])
@@ -42,6 +56,14 @@ export default function FotosTrabajo({
   // «Fotografiar uno tras otro»: quiénes se saltaron en esta vuelta.
   const [seguido, setSeguido] = useState(false)
   const [saltados, setSaltados] = useState(() => new Set())
+  // El recordatorio que se está escribiendo: { clave, texto }.
+  const [anotando, setAnotando] = useState(null)
+  const recordatorios = trabajo.recordatorios ?? {}
+  const cuantosRecordatorios = Object.values(recordatorios).filter(Boolean).length
+  const guardarRecordatorio = (clave, texto) => {
+    onRecordatorio?.(clave, String(texto ?? '').trim())
+    setAnotando(null)
+  }
   const urls = useUrlsDeFotos(fotos)
 
   const [version, setVersion] = useState(0)
@@ -59,7 +81,14 @@ export default function FotosTrabajo({
     try {
       await guardarFoto(
         userId,
-        { id: idFotoTrabajo(curso.id, trabajo.id, clave), tipo: 'trabajo', cursoId: curso.id, trabajoId: trabajo.id, fecha: trabajo.fecha, clave },
+        {
+          id: idFotoTrabajo(curso.id, trabajo.id, clave),
+          tipo: 'trabajo',
+          cursoId: curso.id,
+          trabajoId: trabajo.id,
+          fecha: trabajo.fecha,
+          clave,
+        },
         archivo,
       )
       cargar()
@@ -78,7 +107,15 @@ export default function FotosTrabajo({
   const producto = productoDeTrabajo(trabajo)
   const marcaDe = (clave) => notas?.[curso.id]?.[trabajo.fecha]?.[clave]?.[producto.id]
   const marcar = (clave, valor) =>
-    onNotas?.(ponerNota(notas, { cursoId: curso.id, fecha: trabajo.fecha, clave, productoId: producto.id, valor }))
+    onNotas?.(
+      ponerNota(notas, {
+        cursoId: curso.id,
+        fecha: trabajo.fecha,
+        clave,
+        productoId: producto.id,
+        valor,
+      }),
+    )
   const losDemas = () => {
     onNotas?.(
       completarClase(notas, {
@@ -95,15 +132,22 @@ export default function FotosTrabajo({
     const m = marcaDe(claveEstudiante(s, curso))
     return m !== undefined && m !== ''
   }).length
+  const noPresentaron = curso.students.filter((s) =>
+    ['N', 'NP'].includes(String(marcaDe(claveEstudiante(s, curso)) ?? '').toUpperCase()),
+  ).length
   const entregaron = curso.students.filter((s) => {
     const m = String(marcaDe(claveEstudiante(s, curso)) ?? '').toUpperCase()
-    return trabajo.medicion === 'entrega' ? m === 'S' || m === 'P' : m !== ''
+    return trabajo.medicion === 'entrega' ? m === 'S' || m === 'P' : m !== '' && m !== 'NP'
   }).length
   const conCamara = Boolean(userId)
   // El que sigue sin foto (y que no dijo «No» ni se saltó).
   const siguiente = curso.students.find((s) => {
     const clave = claveEstudiante(s, curso)
-    return !porClave.has(clave) && !saltados.has(clave) && String(marcaDe(clave) ?? '').toUpperCase() !== 'N'
+    return (
+      !porClave.has(clave) &&
+      !saltados.has(clave) &&
+      !['N', 'NP'].includes(String(marcaDe(clave) ?? '').toUpperCase())
+    )
   })
 
   return (
@@ -116,9 +160,15 @@ export default function FotosTrabajo({
             </span>
             <span className="text-slate-600">
               {conCamara ? `${fotos.length} de ${total} con foto · ` : ''}
-              {trabajo.medicion === 'entrega' ? `${entregaron} entregaron` : `${conMarca} con nota`}
+              {`${entregaron} ${trabajo.medicion === 'entrega' ? 'entregaron' : 'con nota'}${noPresentaron ? ` · ${noPresentaron} NP` : ''}`}
             </span>
           </div>
+          {cuantosRecordatorios ? (
+            <p className="mt-1 text-xs font-semibold text-amber-700">
+              📝 {cuantosRecordatorios}{' '}
+              {cuantosRecordatorios === 1 ? 'recordatorio' : 'recordatorios'}
+            </p>
+          ) : null}
           {conCamara ? (
             <div className="mt-2 h-2 rounded-full bg-slate-200">
               <div
@@ -145,7 +195,9 @@ export default function FotosTrabajo({
                   </BotonCamara>
                   <button
                     type="button"
-                    onClick={() => setSaltados((x) => new Set(x).add(claveEstudiante(siguiente, curso)))}
+                    onClick={() =>
+                      setSaltados((x) => new Set(x).add(claveEstudiante(siguiente, curso)))
+                    }
                     className="rounded-xl border border-border bg-card px-3 py-3 text-sm font-semibold text-slate-700"
                   >
                     Saltar
@@ -154,7 +206,8 @@ export default function FotosTrabajo({
               </>
             ) : (
               <p className="text-sm font-semibold text-slate-800">
-                ✅ Listo: ya no queda nadie sin foto{saltados.size ? ` (saltaste ${saltados.size})` : ''}.
+                ✅ Listo: ya no queda nadie sin foto
+                {saltados.size ? ` (saltaste ${saltados.size})` : ''}.
               </p>
             )}
             <button
@@ -175,62 +228,161 @@ export default function FotosTrabajo({
             const clave = claveEstudiante(s, curso)
             const foto = porClave.get(clave)
             const marca = marcaDe(clave)
+            const recordatorio = recordatorios[clave]
+            const np = String(marca ?? '').toUpperCase() === 'NP'
             return (
-              <li key={clave} className="flex items-center gap-1.5 px-2 py-2 sm:gap-2 sm:px-3">
-                <span className="min-w-0 flex-1 text-sm text-slate-800">{s.name}</span>
-                {trabajo.medicion === 'entrega' ? (
-                  <span className="flex shrink-0 gap-1" role="group" aria-label={`Entrega de ${s.name}`}>
-                    {ENTREGA.map((e) => {
-                      const activa = String(marca ?? '').toUpperCase() === e.valor
-                      return (
-                        <button
-                          key={e.valor}
-                          type="button"
-                          aria-pressed={activa}
-                          aria-label={`${s.name}: ${e.titulo ?? e.texto}`}
-                          title={e.titulo ?? e.texto}
-                          onClick={() => marcar(clave, activa ? '' : e.valor)}
-                          className={`h-9 min-w-9 rounded-lg border px-1.5 text-xs font-bold ${activa ? e.activa : 'border-border bg-card text-slate-500'}`}
-                        >
-                          {e.texto}
-                        </button>
-                      )
-                    })}
+              <li key={clave} className="px-2 py-2 sm:px-3">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="min-w-0 flex-1 text-sm text-slate-800">
+                    {s.name}
+                    {recordatorio ? (
+                      <button
+                        type="button"
+                        onClick={() => setAnotando({ clave, texto: recordatorio })}
+                        className="mt-0.5 block text-left text-xs font-semibold text-amber-700"
+                      >
+                        📝 {recordatorio}
+                      </button>
+                    ) : null}
                   </span>
-                ) : (
-                  <label className="flex shrink-0 items-center gap-1 text-xs text-slate-500">
+                  {trabajo.medicion === 'entrega' ? (
+                    <span
+                      className="flex shrink-0 gap-1"
+                      role="group"
+                      aria-label={`Entrega de ${s.name}`}
+                    >
+                      {ENTREGA.map((e) => {
+                        const activa = String(marca ?? '').toUpperCase() === e.valor
+                        return (
+                          <button
+                            key={e.valor}
+                            type="button"
+                            aria-pressed={activa}
+                            aria-label={`${s.name}: ${e.titulo ?? e.texto}`}
+                            title={e.titulo ?? e.texto}
+                            onClick={() => marcar(clave, activa ? '' : e.valor)}
+                            className={`h-9 min-w-9 rounded-lg border px-1.5 text-xs font-bold ${activa ? e.activa : 'border-border bg-card text-slate-500'}`}
+                          >
+                            {e.texto}
+                          </button>
+                        )
+                      })}
+                    </span>
+                  ) : (
+                    <span className="flex shrink-0 items-center gap-1">
+                      <label className="flex items-center gap-1 text-xs text-slate-500">
+                        <input
+                          disabled={np}
+                          placeholder={np ? '—' : ''}
+                          type="text"
+                          inputMode="numeric"
+                          aria-label={`Puntaje de ${s.name}`}
+                          value={np ? '' : (marca ?? '')}
+                          onChange={(event) => {
+                            const v = event.target.value.replace(/\D/g, '')
+                            marcar(
+                              clave,
+                              v === ''
+                                ? ''
+                                : String(Math.min(Number(v), Number(trabajo.sobre) || Number(v))),
+                            )
+                          }}
+                          className="h-9 w-12 rounded-lg border border-slate-300 bg-card text-center text-sm text-slate-800"
+                        />
+                        /{trabajo.sobre}
+                      </label>
+                      <button
+                        type="button"
+                        aria-pressed={np}
+                        aria-label={`${s.name}: No presentó`}
+                        title="No presentó"
+                        onClick={() => marcar(clave, np ? '' : 'NP')}
+                        className={`h-9 min-w-9 rounded-lg border px-1.5 text-xs font-bold ${np ? 'border-danger bg-danger text-white' : 'border-border bg-card text-slate-500'}`}
+                      >
+                        NP
+                      </button>
+                    </span>
+                  )}
+                  {!conCamara ? null : foto ? (
+                    <button
+                      type="button"
+                      aria-label={`Ver el trabajo de ${s.name}`}
+                      onClick={() => setViendo({ foto, nombre: s.name })}
+                      className="h-11 w-10 shrink-0 overflow-hidden rounded-md border-2 border-success"
+                    >
+                      <img src={urls[foto.id]} alt="" className="h-full w-full object-cover" />
+                    </button>
+                  ) : (
+                    <BotonCamara
+                      onFoto={(a) => guardar(clave, a)}
+                      etiqueta={`Tomar foto del trabajo de ${s.name}`}
+                      className="flex h-11 w-10 shrink-0 items-center justify-center rounded-md border-2 border-dashed border-accent bg-accent-soft text-lg"
+                    >
+                      📷
+                    </BotonCamara>
+                  )}
+                  {onRecordatorio ? (
+                    <button
+                      type="button"
+                      aria-label={`Recordatorio de ${s.name}`}
+                      title="Anotar un recordatorio"
+                      onClick={() =>
+                        setAnotando(
+                          anotando?.clave === clave ? null : { clave, texto: recordatorio ?? '' },
+                        )
+                      }
+                      className={`flex h-9 w-8 shrink-0 items-center justify-center rounded-lg border text-sm ${recordatorio ? 'border-amber-500 bg-amber-50' : 'border-border bg-card opacity-70'}`}
+                    >
+                      📝
+                    </button>
+                  ) : null}
+                </div>
+                {anotando?.clave === clave ? (
+                  <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2">
                     <input
                       type="text"
-                      inputMode="numeric"
-                      aria-label={`Puntaje de ${s.name}`}
-                      value={marca ?? ''}
-                      onChange={(event) => {
-                        const v = event.target.value.replace(/\D/g, '')
-                        marcar(clave, v === '' ? '' : String(Math.min(Number(v), Number(trabajo.sobre) || Number(v))))
-                      }}
-                      className="h-9 w-12 rounded-lg border border-slate-300 bg-card text-center text-sm text-slate-800"
+                      maxLength={80}
+                      aria-label={`Recordatorio de ${s.name}`}
+                      placeholder="Ej. Trae el lunes"
+                      value={anotando.texto}
+                      onChange={(event) => setAnotando({ clave, texto: event.target.value })}
+                      onKeyDown={(event) =>
+                        event.key === 'Enter' && guardarRecordatorio(clave, anotando.texto)
+                      }
+                      className="h-9 w-full rounded-lg border border-slate-300 bg-card px-2 text-sm text-slate-800"
                     />
-                    /{trabajo.sobre}
-                  </label>
-                )}
-                {!conCamara ? null : foto ? (
-                  <button
-                    type="button"
-                    aria-label={`Ver el trabajo de ${s.name}`}
-                    onClick={() => setViendo({ foto, nombre: s.name })}
-                    className="h-11 w-10 shrink-0 overflow-hidden rounded-md border-2 border-success"
-                  >
-                    <img src={urls[foto.id]} alt="" className="h-full w-full object-cover" />
-                  </button>
-                ) : (
-                  <BotonCamara
-                    onFoto={(a) => guardar(clave, a)}
-                    etiqueta={`Tomar foto del trabajo de ${s.name}`}
-                    className="flex h-11 w-10 shrink-0 items-center justify-center rounded-md border-2 border-dashed border-accent bg-accent-soft text-lg"
-                  >
-                    📷
-                  </BotonCamara>
-                )}
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {RAPIDOS.map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => setAnotando({ clave, texto: r })}
+                          className="rounded-full border border-amber-300 bg-card px-2 py-0.5 text-xs text-slate-700"
+                        >
+                          {r}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-2 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => guardarRecordatorio(clave, anotando.texto)}
+                        className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white"
+                      >
+                        Guardar
+                      </button>
+                      {recordatorio ? (
+                        <button
+                          type="button"
+                          onClick={() => guardarRecordatorio(clave, '')}
+                          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-slate-700"
+                        >
+                          Ya cumplió · quitar
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
               </li>
             )
           })}
@@ -243,7 +395,9 @@ export default function FotosTrabajo({
               onClick={losDemas}
               className="rounded-xl border border-border bg-card px-3 py-2.5 text-sm font-semibold text-slate-700 hover:border-primary hover:text-primary"
             >
-              {trabajo.medicion === 'entrega' ? '✅ Los demás entregaron' : `✅ Los demás con ${trabajo.sobre}/${trabajo.sobre}`}
+              {trabajo.medicion === 'entrega'
+                ? '✅ Los demás entregaron'
+                : `✅ Los demás con ${trabajo.sobre}/${trabajo.sobre}`}
             </button>
           ) : null}
           {conCamara && !seguido && fotos.length < total ? (
@@ -263,7 +417,12 @@ export default function FotosTrabajo({
             espacio en pdcfaster.
           </p>
         ) : null}
-        <AvisoCopiaFotos userId={userId} cursos={cursos} trabajos={trabajos} hayFotos={fotos.length > 0} />
+        <AvisoCopiaFotos
+          userId={userId}
+          cursos={cursos}
+          trabajos={trabajos}
+          hayFotos={fotos.length > 0}
+        />
         {onCalificar ? (
           <button
             type="button"
