@@ -107,6 +107,8 @@ import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
 import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
 import PermisosCuaderno from "../components/PermisosCuaderno.jsx";
 import PorcentajesCuaderno from "../components/PorcentajesCuaderno.jsx";
+import AyudaCuaderno from "../components/AyudaCuaderno.jsx";
+import { quienNecesitaAyuda, urgentesSinAtender } from "../lib/quienNecesitaAyuda.js";
 import { contarFotosDeTrabajos, permisosConFoto } from "../lib/fotosCuaderno.js";
 import { subirPermisosPendientes } from "../lib/permisosNube.js";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
@@ -204,6 +206,9 @@ const INITIAL_CONFIG = {
   // su motivo: { [fecha]: { motivo, detalle, retomar } }. NO salen del
   // calendario: el PDC no se corre (lib/diasSinClases.js).
   diasSinClases: {},
+  // «¿Quién necesita ayuda?»: a quién ya atendió el maestro y cuándo
+  // ({ [cursoId]: { [clave]: AAAA-MM-DD } }); vuelve a la lista a los 14 días.
+  ayudaAtendida: {},
   // Qué trimestres lleva el cuaderno. null = el trimestre en curso: quien entra a
   // trabajar en el 3er trimestre no necesita los dos anteriores.
   trimestres: null,
@@ -1403,6 +1408,7 @@ function CuadernoEditor({ userId }) {
   // tiene ~5 MB): aquí sólo se lleva cuáles hay (lib/fotosCuaderno.js).
   const [permisosAbierto, setPermisosAbierto] = useState(false);
   const [porcentajesAbierto, setPorcentajesAbierto] = useState(false);
+  const [ayudaAbierta, setAyudaAbierta] = useState(false);
   const [fotosPorTrabajo, setFotosPorTrabajo] = useState({});
   const [permisosFoto, setPermisosFoto] = useState({});
   const recargarFotos = useCallback(() => {
@@ -4171,12 +4177,41 @@ function CuadernoEditor({ userId }) {
       onClick: documentosViejos.length ? () => window.scrollTo({ top: 0, behavior: "smooth" }) : undefined,
     },
   ];
+  // «¿Quién necesita ayuda?» (lib/quienNecesitaAyuda.js, 06-11-2026): faltas
+  // seguidas, tareas NP y PDC bajo 51 del trimestre en curso, en una lista.
+  const periodoAyuda = periodosCuaderno.find((p) => p.id === periodoDeNotas) ?? null;
+  function ayudaDelCurso(curso) {
+    if (!periodoAyuda) return [];
+    return quienNecesitaAyuda({
+      curso,
+      fechas: calendarMap[curso.id]?.[periodoAyuda.id] ?? [],
+      hoy: aISO(new Date()),
+      marcasCurso: marcas?.[curso.id],
+      diasSinClases: config.diasSinClases,
+      notasCurso: notas?.[curso.id],
+      trabajosCurso: trabajos?.[curso.id] ?? [],
+      filasNotas: evaluacionCualitativa(curso) ? [] : calcularNotas(curso, periodoAyuda).filas,
+      atendidos: config.ayudaAtendida?.[curso.id],
+      claveDe: claveEstudiante,
+    });
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const urgentesAyuda = useMemo(() => selectedGroups.reduce((t, g) => t + urgentesSinAtender(ayudaDelCurso(g)), 0), [selectedGroups, periodoAyuda, calendarMap, marcas, notas, trabajos, config.diasSinClases, config.ayudaAtendida, config.area, planesParaPasarLista, casillas, cierres, metas, proyectos]);
+  function marcarAtendido(cursoId, clave, si) {
+    setConfig((c) => {
+      const delCurso = { ...(c.ayudaAtendida?.[cursoId] ?? {}) };
+      if (si) delCurso[clave] = aISO(new Date());
+      else delete delCurso[clave];
+      return { ...c, ayudaAtendida: { ...(c.ayudaAtendida ?? {}), [cursoId]: delCurso } };
+    });
+  }
   const herramientasDelPanel = [
     { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
     { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
     { id: "trabajo", corto: "Quién entregó y su foto", grupo: "clase", icono: "📷", tono: "accent", nuevoHasta: "2026-11-14", titulo: "Tareas y fotos", que: "Tarea con fecha, exposición o maqueta: quién entregó y la foto de cada trabajo, en la misma lista.", claves: "exposicion maqueta tarea tareas trabajo presentacion foto fotos entrega", contador: trabajosCargados, onClick: () => setTrabajosAbierto(true) },
     { id: "sin-clases", corto: "Reunión o paro: queda «SC»", grupo: "clase", icono: "📅", tono: "slate", titulo: "Día sin clases", que: "Reunión, paro, asueto: hoy o un día que ya pasó, con su motivo. Queda «SC» y no es falta.", claves: "reunion paro feriado asueto suspension sin clases sc", contador: Object.keys(config.diasSinClases ?? {}).length, onClick: () => setSinClasesDe(aISO(new Date())) },
     { id: "permisos", corto: "Foto de cada licencia", grupo: "estudiantes", icono: "📎", tono: "slate", titulo: "Permisos (licencias)", que: "La foto del permiso de cada licencia, la copia de todas tus fotos y borrarlas al cerrar la gestión.", claves: "permiso permisos licencia justificativo foto fotos copia", contador: Object.keys(permisosFoto).length, onClick: () => setPermisosAbierto(true) },
+    { id: "ayuda", corto: "Faltas, tareas NP y notas bajas", grupo: "estudiantes", icono: "🆘", tono: "danger", destacada: urgentesAyuda > 0, nuevoHasta: "2026-11-27", titulo: "Necesitan ayuda", que: "Faltas seguidas, tareas sin presentar y PDC bajo 51, en una lista con aviso a la familia.", claves: "ayuda apoyo riesgo faltas tareas np notas bajas reprobado familia whatsapp", contador: urgentesAyuda, contadorAlerta: urgentesAyuda > 0, onClick: () => setAyudaAbierta(true) },
     { id: "porcentajes", corto: "Asistencia y entregas", grupo: "notas", icono: "📈", tono: "success", nuevoHasta: "2026-11-14", titulo: "Panel de porcentajes", que: "Asistencia, tareas entregadas y quién necesita apoyo, por curso y por mes o trimestre.", claves: "porcentaje porcentajes estadistica asistencia entregas tareas apoyo panel", onClick: () => setPorcentajesAbierto(true) },
     { id: "papel", corto: "Varias clases de golpe", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
     { id: "proyecto", corto: "Ensayos y evaluación", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
@@ -5965,6 +6000,18 @@ function CuadernoEditor({ userId }) {
           marcas={marcas}
           trabajos={trabajos}
           onCambio={recargarFotos}
+        />
+      ) : null}
+      {ayudaAbierta && selectedGroups.length ? (
+        <AyudaCuaderno
+          abierto
+          onCerrar={() => setAyudaAbierta(false)}
+          cursos={selectedGroups}
+          calcular={ayudaDelCurso}
+          periodo={periodoAyuda}
+          maestro={config.maestro}
+          area={config.area}
+          onAtendido={marcarAtendido}
         />
       ) : null}
       {porcentajesAbierto && selectedGroups.length ? (
