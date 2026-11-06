@@ -76,7 +76,7 @@ import {
   KUSI,
   img3d,
 } from '../../lib/juegosFamilia/imagenes3d.js'
-import { baseDe, diasEnLeCuesta, trabado } from '../../lib/juegosFamilia/base.js'
+import { baseDe, baseDeLaBase, diasEnLeCuesta, porqueBase, trabado } from '../../lib/juegosFamilia/base.js'
 import {
   MARCAS,
   guardarRevision,
@@ -1099,6 +1099,7 @@ function Camino({
             <TarjetaParada
               a={a}
               base={trabado(prDe(a)) ? baseDe(a.id) : null}
+              baseMas={trabado(prDe(a)) ? baseDeLaBase(a.id, prog) : null}
               diasTrabado={diasEnLeCuesta(prDe(a))}
               i={lista.indexOf(a)}
               zona={mapa.zonas[lista.indexOf(a)]}
@@ -1203,6 +1204,7 @@ function Revision({ hijo, area, nombreArea, lista, prog, hoy, onCerrar }) {
 function TarjetaParada({
   a,
   base,
+  baseMas = null,
   diasTrabado,
   i,
   zona,
@@ -1261,9 +1263,16 @@ function TarjetaParada({
             Lleva {diasTrabado} días en Le cuesta. La Estrategia dice que lo de {base.grado}.° es la
             base de este año: afirmen primero «{base.texto.replace(/\.$/, '')}».
           </span>
+          {porqueBase(a.id) ? <span className="base-porque">💡 {porqueBase(a.id)}</span> : null}
           <button type="button" className="sec" onClick={() => onJugar({ ...base, base: true })}>
             Practicar la base de {base.grado}.°
           </button>
+          {baseMas ? (
+            // La base de 2.° también le cuesta: un escalón más atrás, sin dejarlos sin salida.
+            <button type="button" className="sec" onClick={() => onJugar({ ...baseMas, base: true })}>
+              Lo de {base.grado}.° también le cuesta: practicar lo de {baseMas.grado}.°
+            </button>
+          ) : null}
         </div>
       ) : null}
       {sup ? (
