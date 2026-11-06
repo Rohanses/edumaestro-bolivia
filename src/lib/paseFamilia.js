@@ -26,8 +26,11 @@ const diasQueFaltan = (hasta, ahora) => Math.max(1, Math.ceil((hasta - ahora) / 
  * 'abierto' es cuando la base todavía no tiene la columna `pase_hasta` (el
  * frontend sale antes que la migración) o el hijo no tiene fecha de alta: un
  * candado que no podemos comprobar castiga a quien no debe.
+ *
+ * Con `admin: true` siempre 'abierto': el administrador prueba sin pagar.
  */
-export function estadoPaseHijo(hijo, ahora = Date.now()) {
+export function estadoPaseHijo(hijo, ahora = Date.now(), { admin = false } = {}) {
+  if (admin) return { estado: 'abierto' }
   if (!hijo || !('pase_hasta' in hijo) || !hijo.creado) return { estado: 'abierto' }
   const pase = hijo.pase_hasta ? Date.parse(hijo.pase_hasta) : 0
   if (pase > ahora) return { estado: 'pase', dias: diasQueFaltan(pase, ahora), hasta: pase }
