@@ -3662,6 +3662,17 @@
 .juegos-familia .m-avisos:empty {
   display: none;
 }
+/* «Hoy toca repasar» (repasos a los 3, 7 y 21 días, 06-11-2026). */
+.juegos-familia .m-repaso {
+  border: 0;
+  border-radius: 16px;
+  padding: 10px 14px;
+  background: var(--sun-soft);
+  color: #3d372f;
+  font-size: 14px;
+  text-align: left;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+}
 .juegos-familia .m-ir {
   position: absolute;
   right: 12px;

@@ -46,6 +46,9 @@ import {
   siguienteDe,
   superados,
   tocaRepaso,
+  bienAprendido,
+  numeroDeRepaso,
+  repasosDeHoy,
   ultimasRondas,
   umbral,
 } from '../../lib/juegosFamilia/escalera.js'
@@ -859,6 +862,7 @@ function Camino({
   const rev = leerRevision(hijo.id, area)
   const tocaRev = tocaRevision(rev, prog, lista, hoy)
   const monedas = lista.reduce((t, a) => t + (prog[a.id]?.monedas ?? 0), 0)
+  const repasosHoy = repasosDeHoy(lista, prog, hoy)
 
   const irAKusi = (suave) => {
     const el = scroll.current
@@ -1004,6 +1008,18 @@ function Camino({
       </div>
       <div className="m-avisos">
         {aviso}
+        {repasosHoy.length ? (
+          // Lo ya superado no se ve en el camino (Kusi va adelante): sin esto,
+          // el papá no se entera de que hoy toca repasar.
+          <button
+            type="button"
+            className="m-repaso"
+            onClick={() => setAbierta({ id: repasosHoy[0].id, k: 'OK' })}
+          >
+            🔁 Hoy toca repasar: <b>{repasosHoy[0].texto}</b>
+            {repasosHoy.length > 1 ? ` y ${repasosHoy.length - 1} más` : ''} · 2 min
+          </button>
+        ) : null}
         {hechos === lista.length ? <TarjetaGuia hijo={hijo} fin onAbrir={onGuia} /> : null}
       </div>
       <div className="m-abajo">
@@ -1250,8 +1266,17 @@ function TarjetaParada({
           </button>
         </div>
       ) : null}
-      {sup ? <div className="ok-txt">✅ Superado en casa · insignia {insigniaDe(a.id)}</div> : null}
-      {repaso ? <div className="aviso">🔁 Ya pasó una semana: toca un repaso cortito.</div> : null}
+      {sup ? (
+        <div className="ok-txt">
+          {bienAprendido(pr) ? '🏆 Bien aprendido' : '✅ Superado en casa'} · insignia {insigniaDe(a.id)}
+          {sup && !repaso && pr.repasoEn ? ` · ${numeroDeRepaso(pr)}: ${fechaCorta(pr.repasoEn)}` : ''}
+        </div>
+      ) : null}
+      {repaso ? (
+        <div className="aviso">
+          🔁 Hoy toca el {numeroDeRepaso(pr).toLowerCase()}: un reto cortito para que no se le olvide.
+        </div>
+      ) : null}
       {a.modo === 'juego' ? (
         <button
           type="button"
