@@ -109,6 +109,8 @@ import PermisosCuaderno from "../components/PermisosCuaderno.jsx";
 import PorcentajesCuaderno from "../components/PorcentajesCuaderno.jsx";
 import AyudaCuaderno from "../components/AyudaCuaderno.jsx";
 import { quienNecesitaAyuda, urgentesSinAtender } from "../lib/quienNecesitaAyuda.js";
+import ObservacionesSer from "../components/ObservacionesSer.jsx";
+import { ponerParticipacionSugerida, resumenObservaciones } from "../lib/observacionesSer.js";
 import { contarFotosDeTrabajos, permisosConFoto } from "../lib/fotosCuaderno.js";
 import { subirPermisosPendientes } from "../lib/permisosNube.js";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
@@ -209,6 +211,9 @@ const INITIAL_CONFIG = {
   // «¿Quién necesita ayuda?»: a quién ya atendió el maestro y cuándo
   // ({ [cursoId]: { [clave]: AAAA-MM-DD } }); vuelve a la lista a los 14 días.
   ayudaAtendida: {},
+  // Observaciones del Ser anotadas con 👁 en Pasar lista (lib/observacionesSer.js):
+  // { [cursoId]: { [clave]: [{ f, t }] } }.
+  observacionesSer: {},
   // Qué trimestres lleva el cuaderno. null = el trimestre en curso: quien entra a
   // trabajar en el 3er trimestre no necesita los dos anteriores.
   trimestres: null,
@@ -1409,6 +1414,7 @@ function CuadernoEditor({ userId }) {
   const [permisosAbierto, setPermisosAbierto] = useState(false);
   const [porcentajesAbierto, setPorcentajesAbierto] = useState(false);
   const [ayudaAbierta, setAyudaAbierta] = useState(false);
+  const [observacionesAbierto, setObservacionesAbierto] = useState(false);
   const [fotosPorTrabajo, setFotosPorTrabajo] = useState({});
   const [permisosFoto, setPermisosFoto] = useState({});
   const recargarFotos = useCallback(() => {
@@ -4205,6 +4211,37 @@ function CuadernoEditor({ userId }) {
       return { ...c, ayudaAtendida: { ...(c.ayudaAtendida ?? {}), [cursoId]: delCurso } };
     });
   }
+  // Observaciones del Ser (lib/observacionesSer.js, 06-11-2026): lo anotado con
+  // 👁 en Pasar lista, por estudiante, y la Participación que sugiere.
+  const periodoObs = periodosCuaderno.find((p) => p.id === periodoDeNotas) ?? null;
+  const totalObservaciones = Object.values(config.observacionesSer ?? {}).reduce(
+    (t, delCurso) => t + Object.values(delCurso ?? {}).reduce((u, l) => u + (l?.length ?? 0), 0),
+    0,
+  );
+  function setObservaciones(cambio) {
+    setConfig((c) => ({ ...c, observacionesSer: typeof cambio === "function" ? cambio(c.observacionesSer ?? {}) : cambio }));
+  }
+  function resumenObsDelCurso(curso) {
+    const fechas = [...(calendarMap[curso.id]?.[periodoObs?.id] ?? [])].sort();
+    return resumenObservaciones({
+      curso,
+      obs: config.observacionesSer,
+      desde: fechas[0],
+      hasta: fechas.at(-1),
+      manual: casillas?.[curso.id]?.[periodoObs?.id],
+      claveDe: claveEstudiante,
+    });
+  }
+  function ponerSugeridas(curso, filas) {
+    if (!periodoObs) return;
+    if (evaluacionCualitativa(curso)) {
+      toast("En este nivel la evaluación es cualitativa: no hay Participación con número.", "info");
+      return;
+    }
+    const r = ponerParticipacionSugerida(casillas, { cursoId: curso.id, periodoId: periodoObs.id, filas });
+    setCasillas(r.casillas);
+    toast(`Participación puesta a ${r.puestas} ${r.puestas === 1 ? "estudiante" : "estudiantes"}. Ya cuenta en el Ser.`, "exito");
+  }
   const herramientasDelPanel = [
     { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
     { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
@@ -4212,6 +4249,7 @@ function CuadernoEditor({ userId }) {
     { id: "sin-clases", corto: "Reunión o paro: queda «SC»", grupo: "clase", icono: "📅", tono: "slate", titulo: "Día sin clases", que: "Reunión, paro, asueto: hoy o un día que ya pasó, con su motivo. Queda «SC» y no es falta.", claves: "reunion paro feriado asueto suspension sin clases sc", contador: Object.keys(config.diasSinClases ?? {}).length, onClick: () => setSinClasesDe(aISO(new Date())) },
     { id: "permisos", corto: "Foto de cada licencia", grupo: "estudiantes", icono: "📎", tono: "slate", titulo: "Permisos (licencias)", que: "La foto del permiso de cada licencia, la copia de todas tus fotos y borrarlas al cerrar la gestión.", claves: "permiso permisos licencia justificativo foto fotos copia", contador: Object.keys(permisosFoto).length, onClick: () => setPermisosAbierto(true) },
     { id: "ayuda", corto: "Faltas, tareas NP y notas bajas", grupo: "estudiantes", icono: "🆘", tono: "danger", destacada: urgentesAyuda > 0, nuevoHasta: "2026-11-27", titulo: "Necesitan ayuda", que: "Faltas seguidas, tareas sin presentar y PDC bajo 51, en una lista con aviso a la familia.", claves: "ayuda apoyo riesgo faltas tareas np notas bajas reprobado familia whatsapp", contador: urgentesAyuda, contadorAlerta: urgentesAyuda > 0, onClick: () => setAyudaAbierta(true) },
+    { id: "observaciones", corto: "Respaldo de la Participación", grupo: "notas", icono: "👁", tono: "success", nuevoHasta: "2026-11-27", destacada: totalObservaciones > 0, titulo: "Observaciones del Ser", que: "Lo que anotaste con 👁 en Pasar lista (ayudó, participó…) y la Participación que sugiere, para ponerla con un toque.", claves: "observacion observaciones ser participacion conducta actitud anecdotico registro", contador: totalObservaciones, onClick: () => setObservacionesAbierto(true) },
     { id: "porcentajes", corto: "Asistencia y entregas", grupo: "notas", icono: "📈", tono: "success", nuevoHasta: "2026-11-14", titulo: "Panel de porcentajes", que: "Asistencia, tareas entregadas y quién necesita apoyo, por curso y por mes o trimestre.", claves: "porcentaje porcentajes estadistica asistencia entregas tareas apoyo panel", onClick: () => setPorcentajesAbierto(true) },
     { id: "papel", corto: "Varias clases de golpe", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
     { id: "proyecto", corto: "Ensayos y evaluación", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
@@ -5968,6 +6006,8 @@ function CuadernoEditor({ userId }) {
           fechasPorCurso={fechasPorCurso}
           marcas={marcas}
           onMarcas={setMarcas}
+          observaciones={config.observacionesSer}
+          onObservaciones={setObservaciones}
           sugerencia={sugerenciaClase}
           desde={listaDesde}
           planes={planesParaPasarLista}
@@ -6012,6 +6052,20 @@ function CuadernoEditor({ userId }) {
           maestro={config.maestro}
           area={config.area}
           onAtendido={marcarAtendido}
+        />
+      ) : null}
+      {observacionesAbierto && selectedGroups.length ? (
+        <ObservacionesSer
+          abierto
+          onCerrar={() => setObservacionesAbierto(false)}
+          cursos={selectedGroups}
+          periodo={periodoObs}
+          resumen={resumenObsDelCurso}
+          onPonerSugeridas={ponerSugeridas}
+          onPasarLista={() => {
+            setObservacionesAbierto(false);
+            alCargarAMano("asistencia");
+          }}
         />
       ) : null}
       {porcentajesAbierto && selectedGroups.length ? (
