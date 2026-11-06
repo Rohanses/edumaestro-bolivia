@@ -67,3 +67,12 @@ describe('Pase familia: por tiempo y por hijo (dueño, 31-10-2026)', () => {
     expect(lista.some((a) => juegoConCandado('prueba', a, gratis))).toBe(false)
   })
 })
+
+describe('estadoPaseHijo · administrador', () => {
+  it('el admin nunca ve el candado, aunque la prueba haya vencido', () => {
+    const hijo = { creado: '2026-11-01T12:00:00Z', pase_hasta: null }
+    const ahora = Date.parse('2026-12-01T12:00:00Z')
+    expect(estadoPaseHijo(hijo, ahora).estado).toBe('cerrado')
+    expect(estadoPaseHijo(hijo, ahora, { admin: true }).estado).toBe('abierto')
+  })
+})

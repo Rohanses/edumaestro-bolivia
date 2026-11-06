@@ -50,7 +50,7 @@ import { estadoPaseHijo } from '../lib/paseFamilia.js'
  * la mamá: una columna, botones grandes, sin el menú del maestro.
  */
 export default function Familia() {
-  const { user, loading, identidad, refreshProfile, signOut } = useAuth()
+  const { user, loading, identidad, profile, refreshProfile, signOut } = useAuth()
   const [hijos, setHijos] = useState(null)
   const [registros, setRegistros] = useState([])
   const [error, setError] = useState('')
@@ -107,7 +107,11 @@ export default function Familia() {
   const propio = propios?.find((h) => h.id === hijoActivo)
   // El pase es de cada hijo (dueño, 31-10-2026). Al pagar, el hijo vuelve con
   // su `pase_hasta` nuevo y se reemplaza en la lista: los juegos se abren ya.
-  const pase = propio ? estadoPaseHijo(propio) : null
+  // El administrador nunca ve el candado ni el cobro (dueño, 06-11-2026): tiene
+  // que poder probar todo, igual que no gasta créditos en los PDC.
+  const pase = propio
+    ? estadoPaseHijo(propio, undefined, { admin: profile?.rol === 'admin' })
+    : null
   const alPagar = (h) => {
     if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? h : x)))
   }
