@@ -7,7 +7,8 @@
  *     pero no para subir, porque la ayuda le resolvió parte del trabajo.
  *   • En ⭐ tiene que lograrlo en dos días distintos para quedar «Superado en
  *     casa»: un solo día puede ser suerte.
- *   • A la semana le toca un repaso; si no le sale, vuelve a ⭐ sin castigo.
+ *   • Después le tocan tres repasos cortitos, a los 3, 7 y 21 días; si uno no
+ *     le sale, vuelve a ⭐ sin castigo (06-11-2026; antes era uno a la semana).
  *   • Dice «en casa» porque la nota oficial la pone su maestro, no el juego.
  *
  * Todo es lógica pura (sin React ni base) para poder probarla con fechas fijas.
@@ -76,9 +77,44 @@ export const progresoVacio = () => ({ nivel: 'N', dias: [], historial: [], repas
 /** Lo mínimo para subir: 5 de 6 (redondeado hacia arriba en rondas más cortas). */
 export const umbral = (total) => Math.ceil((total * 5) / 6)
 
-/** ¿Le toca el repaso de la semana? */
+/** ¿Le toca un repaso hoy? */
 export const tocaRepaso = (pr, hoy) =>
   pr.nivel === 'OK' && Boolean(pr.repasoEn) && hoy >= pr.repasoEn
+
+/**
+ * Repasos espaciados: a los 3, 7 y 21 días de quedar superado (06-11-2026).
+ *
+ * POR QUÉ. Lo que se aprende y no se vuelve a usar se olvida rápido al
+ * principio y cada vez más lento. Un repaso pronto (3 días) y otros cada vez
+ * más separados afirman lo aprendido con muy poco tiempo. La idea es la de
+ * Anki; lo propio aquí: son sólo tres, con fechas fijas que el papá entiende
+ * («el próximo, el 16 nov.»), y después del tercero se da por bien aprendido y
+ * no se le vuelve a pedir: el niño tiene que seguir avanzando, no repasar
+ * siempre lo mismo.
+ */
+export const DIAS_REPASO = [3, 7, 21]
+
+/**
+ * Cuántos repasos lleva desde que lo superó. Sale del historial (lo que
+ * vino después del último «super»), así no hace falta otra columna en la base.
+ */
+export function repasosHechos(pr) {
+  const h = pr?.historial ?? []
+  let n = 0
+  for (let i = h.length - 1; i >= 0; i--) {
+    if (h[i].tipo === 'super') break
+    if (h[i].tipo === 'repaso') n += 1
+  }
+  return Math.min(n, DIAS_REPASO.length)
+}
+
+/** Ya hizo los tres repasos: bien aprendido. */
+export const bienAprendido = (pr) =>
+  pr?.nivel === 'OK' && !pr.repasoEn && repasosHechos(pr) >= DIAS_REPASO.length
+
+/** «Repaso 2 de 3». */
+export const numeroDeRepaso = (pr) =>
+  `Repaso ${Math.min(repasosHechos(pr) + 1, DIAS_REPASO.length)} de ${DIAS_REPASO.length}`
 
 /**
  * Un paso en la escalera. Devuelve el progreso nuevo (no toca el de entrada)
@@ -87,7 +123,7 @@ export const tocaRepaso = (pr, hoy) =>
 export function avanzar(pr, paso, hoy) {
   const nuevo = { ...pr, dias: [...(pr.dias ?? [])] }
   // Volver a jugar algo ya superado antes de la fecha del repaso es práctica:
-  // no puede bajarlo a ⭐ ni dar por hecho el repaso de la semana siguiente.
+  // no puede bajarlo a ⭐ ni dar por hecho el repaso que viene.
   if (pr.nivel === 'OK' && !tocaRepaso(pr, hoy))
     return {
       pr: nuevo,
@@ -95,12 +131,18 @@ export function avanzar(pr, paso, hoy) {
       msg: '✅ Ya lo tenía superado: esto fue práctica y no cambia su nivel.',
     }
   if (pr.nivel === 'OK') {
-    if (paso)
+    if (paso) {
+      const hecho = repasosHechos(pr) + 1
+      const dias = DIAS_REPASO[hecho]
+      const repasoEn = dias ? sumarDias(hoy, dias) : null
       return {
-        pr: { ...nuevo, repasoEn: null },
+        pr: { ...nuevo, repasoEn },
         tipo: 'repaso',
-        msg: '🔁 Repaso superado: no se le olvidó.',
+        msg: repasoEn
+          ? `🔁 Repaso ${hecho} de ${DIAS_REPASO.length} superado: no se le olvidó. El próximo: ${fechaCorta(repasoEn)}`
+          : '🏆 ¡Tercer repaso superado! Ya lo tiene bien aprendido: no hace falta repasarlo más.',
       }
+    }
     return {
       pr: { ...nuevo, nivel: 'L', dias: [], repasoEn: null },
       tipo: 'baja',
@@ -114,11 +156,11 @@ export function avanzar(pr, paso, hoy) {
     return { pr: { ...nuevo, nivel: 'L', dias: [] }, tipo: 'sube', msg: `¡Sube a ${ESCALON.L}!` }
   if (!nuevo.dias.includes(hoy)) nuevo.dias.push(hoy)
   if (nuevo.dias.length >= 2) {
-    const repasoEn = sumarDias(hoy, 7)
+    const repasoEn = sumarDias(hoy, DIAS_REPASO[0])
     return {
       pr: { ...nuevo, nivel: 'OK', repasoEn },
       tipo: 'super',
-      msg: `¡Superado en casa! Lo logró en dos días distintos. Repaso: ${fechaCorta(repasoEn)}`,
+      msg: `¡Superado en casa! Lo logró en dos días distintos. Primer repaso cortito: ${fechaCorta(repasoEn)}`,
     }
   }
   return {
@@ -298,6 +340,9 @@ export function listaTablas(ns) {
 
 // ── Camino y resumen ─────────────────────────────────────────────────────────
 /** El que sigue en el orden del Anexo 1: el primero no superado. */
+/** Los aprendizajes que hoy tienen repaso, en el orden del camino. */
+export const repasosDeHoy = (lista, prog, hoy) => lista.filter((a) => prog[a.id] && tocaRepaso(prog[a.id], hoy))
+
 export const siguienteDe = (lista, prog) =>
   lista.find((a) => (prog[a.id]?.nivel ?? 'N') !== 'OK') ?? null
 export const superados = (lista, prog) => lista.filter((a) => prog[a.id]?.nivel === 'OK').length

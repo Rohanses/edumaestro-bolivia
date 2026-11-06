@@ -3,6 +3,10 @@ import {
   ALBUM,
   albumDe,
   avanzar,
+  bienAprendido,
+  numeroDeRepaso,
+  repasosDeHoy,
+  repasosHechos,
   monedasCasa,
   monedasRonda,
   totalMonedas,
@@ -53,17 +57,17 @@ describe('escalera 🌱 → 🌿 → ⭐ → ✅', () => {
     const d2 = avanzar(mismoDia.pr, true, D2)
     expect(d2.tipo).toBe('super')
     expect(d2.pr.nivel).toBe('OK')
-    expect(d2.pr.repasoEn).toBe('2026-10-26')
+    expect(d2.pr.repasoEn).toBe('2026-10-22') // primer repaso a los 3 días
   })
 
-  it('a la semana toca repaso; si no le sale, vuelve a ⭐ sin perder lo demás', () => {
+  it('el día del repaso toca; si no le sale, vuelve a ⭐ sin perder lo demás', () => {
     const sup = pr('OK', { repasoEn: '2026-10-26' })
     expect(tocaRepaso(sup, '2026-10-25')).toBe(false)
     expect(tocaRepaso(sup, '2026-10-26')).toBe(true)
     const bien = cerrarRonda(sup, ronda(6), '2026-10-26')
     expect(bien.tipo).toBe('repaso')
     expect(bien.pr.nivel).toBe('OK')
-    expect(bien.pr.repasoEn).toBe(null)
+    expect(bien.pr.repasoEn).toBe('2026-11-02') // el siguiente, a los 7 días
     const mal = cerrarRonda(sup, ronda(2, 2, 2), '2026-10-26')
     expect(mal.tipo).toBe('baja')
     expect(mal.pr.nivel).toBe('L')
@@ -87,6 +91,44 @@ describe('escalera 🌱 → 🌿 → ⭐ → ✅', () => {
     expect(cerrarRonda(pr('OK', { repasoEn: null }), ronda(0, 0, 6), '2026-11-30').pr.nivel).toBe(
       'OK',
     )
+  })
+
+  it('repasos espaciados: a los 3, 7 y 21 días, y después queda bien aprendido', () => {
+    let p = cerrarRonda(pr('L', { dias: [D1] }), ronda(6), D2).pr
+    expect(p.repasoEn).toBe('2026-10-22')
+    expect(numeroDeRepaso(p)).toBe('Repaso 1 de 3')
+    p = cerrarRonda(p, ronda(6), '2026-10-22').pr
+    expect(repasosHechos(p)).toBe(1)
+    expect(p.repasoEn).toBe('2026-10-29')
+    // Practicar antes de la fecha no cuenta como repaso.
+    p = cerrarRonda(p, ronda(6), '2026-10-25').pr
+    expect(repasosHechos(p)).toBe(1)
+    p = cerrarRonda(p, ronda(6), '2026-10-30').pr // un día tarde también vale
+    expect(p.repasoEn).toBe('2026-11-20')
+    expect(numeroDeRepaso(p)).toBe('Repaso 3 de 3')
+    const fin = cerrarRonda(p, ronda(6), '2026-11-20')
+    expect(fin.msg).toContain('bien aprendido')
+    expect(fin.pr.repasoEn).toBe(null)
+    expect(bienAprendido(fin.pr)).toBe(true)
+    expect(tocaRepaso(fin.pr, '2027-01-01')).toBe(false)
+  })
+
+  it('si falla un repaso y lo vuelve a superar, los repasos empiezan de nuevo', () => {
+    let p = cerrarRonda(pr('L', { dias: [D1] }), ronda(6), D2).pr
+    p = cerrarRonda(p, ronda(6), '2026-10-22').pr
+    p = cerrarRonda(p, ronda(1, 1, 4), '2026-10-29').pr
+    expect(p.nivel).toBe('L')
+    p = cerrarRonda(p, ronda(6), '2026-10-30').pr
+    p = cerrarRonda(p, ronda(6), '2026-10-31').pr
+    expect(p.nivel).toBe('OK')
+    expect(repasosHechos(p)).toBe(0)
+    expect(p.repasoEn).toBe('2026-11-03')
+  })
+
+  it('los repasos de hoy salen en el orden del camino', () => {
+    const lista = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+    const prog = { a: pr('OK', { repasoEn: '2026-11-07' }), b: pr('OK', { repasoEn: '2026-11-06' }), c: pr('L') }
+    expect(repasosDeHoy(lista, prog, '2026-11-06').map((x) => x.id)).toEqual(['b'])
   })
 
   it('si casi nada le salió solo, se ofrece bajar un escalón (nunca en 🌱)', () => {
