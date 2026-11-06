@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   completarClase,
+  noVinieron,
   fraccion,
   marcadosEnClase,
   ponerNota,
@@ -42,6 +43,31 @@ describe('marcar la clase sin perder 80 minutos', () => {
       { cursoId: 'c1', fecha: clase.fecha, curso, producto: hacer, claveDe },
     )
     expect(notas.c1[clase.fecha]['N:UNO'][hacer.id]).toBe('10')
+  })
+
+  it('«todos cumplieron» no le pone nota al que faltó o tiene licencia ese día', () => {
+    const asistencia = { 'N:UNO': 'A', 'N:DOS': 'F', 'N:TRES': 'L' }
+    const notas = completarClase(
+      {},
+      { cursoId: 'c1', fecha: clase.fecha, curso, producto: hacer, claveDe, asistencia },
+    )
+    expect(notas.c1[clase.fecha]['N:UNO'][hacer.id]).toBe('10')
+    expect(notas.c1[clase.fecha]['N:DOS']).toBeUndefined()
+    expect(notas.c1[clase.fecha]['N:TRES']).toBeUndefined()
+    // Con retraso sí estuvo en la clase.
+    const conRetraso = completarClase(
+      {},
+      {
+        cursoId: 'c1',
+        fecha: clase.fecha,
+        curso,
+        producto: ser,
+        claveDe,
+        asistencia: { 'N:DOS': 'R' },
+      },
+    )
+    expect(conRetraso.c1[clase.fecha]['N:DOS'][ser.id]).toBe('S')
+    expect(noVinieron(curso, asistencia, claveDe).map((e) => e.name)).toEqual(['DOS', 'TRES'])
   })
 
   it('borrar una marca la quita, y al quedar vacío el estudiante sale del día', () => {
