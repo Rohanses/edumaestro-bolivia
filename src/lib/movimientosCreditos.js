@@ -3,6 +3,7 @@
 const TITULOS = {
   consumo_pdc: 'Descargaste un PDC',
   consumo_cuaderno: 'Cuaderno pedagógico',
+  consumo_pase: 'Pase familia',
   aprobacion_comprobante: 'Recarga aprobada',
   recarga_manual: 'Recarga de créditos',
   // Lo que entra al subir el comprobante, antes de que se confirme el pago.
