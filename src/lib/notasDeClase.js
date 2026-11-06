@@ -25,6 +25,8 @@ export const POR_DEFECTO = { cotejo: 'S', niveles: '3', conteo: null }
 export function fraccion(producto, marca) {
   if (marca === '' || marca === null || marca === undefined) return null
   if (producto?.medicion === 'conteo') {
+    // «No presentó» en un trabajo con puntaje: cuenta como cero, igual que el «No».
+    if (String(marca).toUpperCase() === 'NP') return 0
     const n = Number(marca)
     const meta = Number(producto.meta) || 1
     if (!Number.isFinite(n) || n < 0) return null
@@ -133,9 +135,15 @@ export const marcadosEnClase = (notas, cursoId, fecha) =>
 /** Lo que se ve en la hoja impresa y en el resumen: «7/10», «Sí», «2». */
 export function textoDeMarca(producto, marca) {
   if (marca === '' || marca === null || marca === undefined) return ''
+  if (String(marca).toUpperCase() === 'NP') return 'NP'
   if (producto?.medicion === 'conteo') return `${marca}/${producto.meta}`
+  // En las tareas el «No» es «No presentó» (pedido del dueño, 05-11-2026).
   if (producto?.medicion === 'cotejo')
-    return { S: 'Sí', P: 'En proceso', N: 'No' }[String(marca).toUpperCase()] ?? ''
+    return (
+      { S: 'Sí', P: 'En proceso', N: producto?.trabajo ? 'NP' : 'No' }[
+        String(marca).toUpperCase()
+      ] ?? ''
+    )
   return String(marca)
 }
 

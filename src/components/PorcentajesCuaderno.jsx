@@ -96,7 +96,7 @@ export default function PorcentajesCuaderno({
               <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-slate-700">
                 <span><b>{e.pctS}%</b> sí entregó ({e.S})</span>
                 <span><b>{e.pctP}%</b> en proceso ({e.P})</span>
-                <span><b>{e.pctN}%</b> no entregó ({e.N})</span>
+                <span><b>{e.pctN}%</b> no presentó ({e.N})</span>
               </p>
             </>
           ) : (

@@ -8,7 +8,9 @@ import {
   MEDICIONES_TRABAJO,
   agregarTrabajo,
   calificados,
+  ponerRecordatorio,
   quitarTrabajo,
+  recordatoriosDe,
 } from '../lib/trabajosCuaderno.js'
 
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
@@ -112,6 +114,9 @@ export default function TrabajosCuaderno({
           cursos={cursos}
           trabajos={trabajos}
           onCambio={onFotos}
+          onRecordatorio={(clave, texto) =>
+            onTrabajos(ponerRecordatorio(trabajos, curso.id, trabajo.id, clave, texto))
+          }
         />
       )
   }
@@ -159,7 +164,9 @@ export default function TrabajosCuaderno({
         />
         <p className="text-[11px] text-slate-500">
           {form.dimension.toUpperCase()} ·{' '}
-          {form.medicion === 'puntaje' ? `sobre ${form.sobre || 10} puntos` : 'entregó Sí · En proceso · No'}
+          {form.medicion === 'puntaje'
+            ? `sobre ${form.sobre || 10} puntos`
+            : 'entregó Sí · En proceso · No'}
           {' · '}
           <button
             type="button"
@@ -280,6 +287,12 @@ export default function TrabajosCuaderno({
                       {curso.students.length} marcados
                       {userId ? ` · ${conFoto ? `📷 ${conFoto}` : 'sin fotos'}` : ''}
                     </span>
+                    {recordatoriosDe(t) ? (
+                      <span className="block text-xs font-semibold text-amber-700">
+                        📝 {recordatoriosDe(t)}{' '}
+                        {recordatoriosDe(t) === 1 ? 'recordatorio' : 'recordatorios'}
+                      </span>
+                    ) : null}
                   </span>
                   <span className="shrink-0 text-lg text-slate-400" aria-hidden="true">
                     ›
