@@ -120,7 +120,7 @@ function buscarEn(aprendizajes, id) {
   return b ? { ...b, texto: b.texto.replace(/\.$/, ''), modo: modoDe(b.id), base: true } : undefined
 }
 
-export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pase, onPagado }) {
+export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pase, onPagado, cuenta }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
   const [pantalla, setPantalla] = useState({ tipo: 'materias' })
@@ -482,7 +482,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
     return (
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10">
-          <PaseFamilia hijo={hijo} pase={pase} onVolver={volver} onPagado={onPagado} />
+          <PaseFamilia hijo={hijo} pase={pase} onVolver={volver} onPagado={onPagado} {...cuenta} />
         </div>
       </div>
     )

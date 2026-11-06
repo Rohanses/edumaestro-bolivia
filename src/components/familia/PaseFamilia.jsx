@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { DIAS_PRUEBA, PLANES_PASE } from '../../lib/paseFamilia.js'
 import { traducirError } from '../../lib/traducirError.js'
 
 // Las consultas se cargan al usarlas: este archivo lo importan los juegos, y
 // así sus pruebas no arrastran el cliente de Supabase (ver CLAUDE.md, Node 20).
-const pagos = () => import('../../lib/pagosQueries.js')
 const familia = () => import('../../lib/familiaQueries.js')
 
 const fechaLarga = (ms) =>
@@ -27,7 +26,7 @@ export function TarjetaPase({ hijo, pase, onAbrir }) {
     },
     cerrado: {
       t: '🔒 Terminó el pase de juegos',
-      s: `Desde Bs ${PLANES_PASE.semana.bs} la semana. Lo de casa y un juego por materia siguen gratis ›`,
+      s: `Desde ${PLANES_PASE.semana.creditos} créditos la semana. Lo de casa y un juego por materia siguen gratis ›`,
     },
   }[pase.estado]
   return (
@@ -44,44 +43,33 @@ export function TarjetaPase({ hijo, pase, onAbrir }) {
 }
 
 /**
- * Pagar el pase de UN hijo (dueño, 31-10-2026): Bs 5 la semana o Bs 10 el mes,
- * con el mismo QR que los maestros. Un paso por vez: elegir, pagar, subir la
- * foto. El pase se activa al subirla; el equipo lo confirma después.
+ * Pagar el pase de UN hijo con créditos (dueño, 06-11-2026): 5 la semana, 10 el
+ * mes. Si no le alcanza el saldo, «Recargar créditos» abre la misma recarga por
+ * QR que usan los maestros (RecargaProvider, montado en Familia.jsx); al volver
+ * con saldo, paga con un toque.
  */
-export default function PaseFamilia({ hijo, pase, onVolver, onPagado }) {
+export default function PaseFamilia({ hijo, pase, saldo, admin, onVolver, onPagado, onRecargar }) {
   const [plan, setPlan] = useState('mes')
-  const [paso, setPaso] = useState('elegir') // elegir | pagar | listo
-  const [qr, setQr] = useState('')
-  const [foto, setFoto] = useState(null)
+  const [listo, setListo] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
-  const [resultado, setResultado] = useState(null)
-  const archivo = useRef(null)
   const p = PLANES_PASE[plan]
+  const alcanza = admin || (Number(saldo) || 0) >= p.creditos
 
-  useEffect(() => {
-    let vivo = true
-    pagos()
-      .then((m) => m.fetchConfigPago())
-      .then((c) => vivo && setQr(c.qrUrl))
-      .catch(() => {})
-    return () => {
-      vivo = false
-    }
-  }, [])
-
-  const enviar = async () => {
-    if (!foto) return
+  const pagar = async () => {
     setEnviando(true)
     setError('')
     try {
-      const { pagarPaseHijo } = await familia()
-      const r = await pagarPaseHijo({ hijoId: hijo.id, plan, monto: p.bs, file: foto })
-      setResultado(r)
-      setPaso('listo')
+      const { pagarPaseConCreditos } = await familia()
+      const r = await pagarPaseConCreditos({ hijoId: hijo.id, plan })
+      setListo(r)
       onPagado?.(r.hijo)
     } catch (err) {
-      setError(traducirError(err))
+      setError(
+        /sin_creditos/.test(err?.message ?? '')
+          ? 'No le alcanzan los créditos. Recargue y vuelva a intentarlo.'
+          : traducirError(err),
+      )
     } finally {
       setEnviando(false)
     }
@@ -96,29 +84,17 @@ export default function PaseFamilia({ hijo, pase, onVolver, onPagado }) {
         <div className="bc-tit">🎟️ Pase familia</div>
       </div>
 
-      {paso === 'listo' ? (
+      {listo ? (
         <div className="pase-listo">
-          <div className="pase-ic">{resultado?.pago?.adelantado ? '🎉' : '🧾'}</div>
-          {resultado?.pago?.adelantado ? (
-            <>
-              <h2>¡Listo! {hijo.apodo} ya puede jugar</h2>
-              <p>
-                El pase de {p.nombre} está activo
-                {resultado.hijo?.pase_hasta
-                  ? ` hasta el ${fechaLarga(Date.parse(resultado.hijo.pase_hasta))}`
-                  : ''}
-                . Nuestro equipo revisa el comprobante en las próximas horas.
-              </p>
-            </>
-          ) : (
-            <>
-              <h2>Recibimos su comprobante</h2>
-              <p>
-                Lo revisamos y activamos el pase de {hijo.apodo} en cuanto lo confirmemos. Las
-                actividades en casa siguen abiertas mientras tanto.
-              </p>
-            </>
-          )}
+          <div className="pase-ic">🎉</div>
+          <h2>¡Listo! {hijo.apodo} ya puede jugar</h2>
+          <p>
+            El pase de {p.nombre} está activo
+            {listo.hijo?.pase_hasta
+              ? ` hasta el ${fechaLarga(Date.parse(listo.hijo.pase_hasta))}`
+              : ''}
+            .{listo.creditos != null && !admin ? ` Le quedan ${listo.creditos} créditos.` : ''}
+          </p>
           <button type="button" className="jugar" onClick={onVolver}>
             Volver a los juegos
           </button>
@@ -136,85 +112,68 @@ export default function PaseFamilia({ hijo, pase, onVolver, onPagado }) {
             </div>
           </div>
 
-          {paso === 'elegir' ? (
+          <div className="pase-planes" role="radiogroup" aria-label="Elija el pase">
+            {Object.entries(PLANES_PASE).map(([clave, x]) => (
+              <button
+                key={clave}
+                type="button"
+                role="radio"
+                aria-checked={plan === clave}
+                className={`pase-plan ${plan === clave ? 'activo' : ''}`}
+                onClick={() => setPlan(clave)}
+              >
+                {clave === 'mes' ? <em>Conviene</em> : null}
+                <span className="pp-nom">{x.nombre}</span>
+                <span className="pp-bs">
+                  <b>{x.creditos}</b> créditos
+                </span>
+                <span className="pp-dia">{x.dias} días de juegos</span>
+              </button>
+            ))}
+          </div>
+
+          <p className="pase-saldo">
+            {admin
+              ? '⚡ Administrador: no se descuentan créditos.'
+              : `🪙 Su saldo: ${Number(saldo) || 0} créditos`}
+          </p>
+
+          <div className="pase-lista">
+            <h3>Con el pase</h3>
+            <ul>
+              <li>🎮 Todos los juegos de {hijo.apodo}</li>
+              <li>🎈 Globos y ¿Verdad o mentira? en cada juego</li>
+              <li>🪙 Monedas y álbum de figuritas</li>
+            </ul>
+            <h3>Siempre gratis</h3>
+            <ul className="gratis">
+              <li>🏠 Las actividades en casa de cada aprendizaje</li>
+              <li>🎮 El primer juego de cada materia</li>
+            </ul>
+            <p className="pase-nota">
+              El pase es por cada hijo. No se renueva solo: al terminar, usted decide. Los créditos
+              se compran con QR y no vencen.
+            </p>
+          </div>
+
+          {error ? <p className="pase-error">{error}</p> : null}
+          {alcanza ? (
+            <button type="button" className="jugar" disabled={enviando} onClick={pagar}>
+              {enviando
+                ? 'Activando…'
+                : admin
+                  ? `Activar ${p.nombre}`
+                  : `Pagar ${p.creditos} créditos y activar ${p.nombre}`}
+            </button>
+          ) : (
             <>
-              <div className="pase-planes" role="radiogroup" aria-label="Elija el pase">
-                {Object.entries(PLANES_PASE).map(([clave, x]) => (
-                  <button
-                    key={clave}
-                    type="button"
-                    role="radio"
-                    aria-checked={plan === clave}
-                    className={`pase-plan ${plan === clave ? 'activo' : ''}`}
-                    onClick={() => setPlan(clave)}
-                  >
-                    {clave === 'mes' ? <em>Conviene</em> : null}
-                    <span className="pp-nom">{x.nombre}</span>
-                    <span className="pp-bs">
-                      Bs <b>{x.bs}</b>
-                    </span>
-                    <span className="pp-dia">{x.dias} días de juegos</span>
-                  </button>
-                ))}
-              </div>
-              <div className="pase-lista">
-                <h3>Con el pase</h3>
-                <ul>
-                  <li>🎮 Todos los juegos de {hijo.apodo}</li>
-                  <li>🎈 Globos y ¿Verdad o mentira? en cada juego</li>
-                  <li>🪙 Monedas y álbum de figuritas</li>
-                </ul>
-                <h3>Siempre gratis</h3>
-                <ul className="gratis">
-                  <li>🏠 Las actividades en casa de cada aprendizaje</li>
-                  <li>🎮 El primer juego de cada materia</li>
-                </ul>
-                <p className="pase-nota">
-                  El pase es por cada hijo. No se renueva solo: al terminar, usted decide.
-                </p>
-              </div>
-              <button type="button" className="jugar" onClick={() => setPaso('pagar')}>
-                Pagar Bs {p.bs} con QR
+              <p className="pase-nota">
+                Le faltan {p.creditos - (Number(saldo) || 0)} créditos para {p.nombre}.
+              </p>
+              <button type="button" className="jugar" onClick={onRecargar}>
+                Recargar créditos con QR
               </button>
             </>
-          ) : (
-            <div className="pase-pago">
-              <ol>
-                <li>
-                  <strong>Pague Bs {p.bs}</strong> con la app de su banco escaneando este QR (o
-                  guárdelo y súbalo en su app).
-                  {qr ? (
-                    <img src={qr} alt="QR de pago" className="pase-qr" />
-                  ) : (
-                    <span className="pase-nota"> Cargando el QR…</span>
-                  )}
-                </li>
-                <li>
-                  <strong>Suba la foto del comprobante.</strong>
-                  <input
-                    ref={archivo}
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) => setFoto(e.target.files?.[0] ?? null)}
-                  />
-                  <button
-                    type="button"
-                    className="sec pase-foto"
-                    onClick={() => archivo.current?.click()}
-                  >
-                    {foto ? `📎 ${foto.name}` : '📷 Elegir la foto'}
-                  </button>
-                </li>
-              </ol>
-              {error ? <p className="pase-error">{error}</p> : null}
-              <button type="button" className="jugar" disabled={!foto || enviando} onClick={enviar}>
-                {enviando ? 'Enviando…' : `Enviar y activar ${p.nombre}`}
-              </button>
-              <button type="button" className="sec" onClick={() => setPaso('elegir')}>
-                ‹ Cambiar de pase
-              </button>
-            </div>
           )}
         </>
       )}

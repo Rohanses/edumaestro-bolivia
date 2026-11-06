@@ -247,6 +247,27 @@ export async function pagarPaseHijo({ hijoId, plan, monto, file }) {
   return { pago: fila, hijo }
 }
 
+/**
+ * Paga el pase de un hijo con créditos (dueño, 06-11-2026): 5 la semana, 10 el
+ * mes. Descuenta y suma los días en la base, en una sola transacción
+ * (2026-11-06-pase-familia-creditos.sql). Devuelve el hijo con su `pase_hasta`
+ * nuevo y el saldo que le queda al padre.
+ */
+export async function pagarPaseConCreditos({ hijoId, plan }) {
+  const { data, error } = await supabase.rpc('pagar_pase_con_creditos', {
+    p_hijo: hijoId,
+    p_plan: plan,
+  })
+  revisar(error)
+  const { data: hijo, error: e2 } = await supabase
+    .from('familia_hijos')
+    .select('*')
+    .eq('id', hijoId)
+    .single()
+  revisar(e2)
+  return { hijo, creditos: data?.creditos ?? null, cobrado: data?.cobrado ?? 0 }
+}
+
 /** Los pagos de pase de un hijo, el más nuevo primero. */
 export async function pagosDelHijo(hijoId) {
   const { data, error } = await supabase

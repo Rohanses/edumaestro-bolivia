@@ -13,19 +13,31 @@ const SQL = readFileSync(
   new URL('../../supabase/migrations/2026-10-31-pase-familia.sql', import.meta.url),
   'utf8',
 )
+const SQL_CREDITOS = readFileSync(
+  new URL('../../supabase/migrations/2026-11-06-pase-familia-creditos.sql', import.meta.url),
+  'utf8',
+)
 
 describe('Pase familia: por tiempo y por hijo (dueño, 31-10-2026)', () => {
-  it('Bs 5 la semana, Bs 10 el mes y 3 días de prueba', () => {
-    expect(PLANES_PASE.semana).toMatchObject({ bs: 5, dias: 7 })
-    expect(PLANES_PASE.mes).toMatchObject({ bs: 10, dias: 30 })
+  it('5 créditos la semana, 10 el mes y 3 días de prueba (dueño, 06-11-2026)', () => {
+    expect(PLANES_PASE.semana).toMatchObject({ creditos: 5, dias: 7 })
+    expect(PLANES_PASE.mes).toMatchObject({ creditos: 10, dias: 30 })
     expect(DIAS_PRUEBA).toBe(3)
   })
 
   it('la base da los mismos días y montos que la app', () => {
     expect(SQL).toMatch(/WHEN 'semana' THEN 7/)
     expect(SQL).toMatch(/WHEN 'mes' THEN 30/)
-    expect(SQL).toMatch(/plan = 'semana' AND monto = 5/)
-    expect(SQL).toMatch(/plan = 'mes' AND monto = 10/)
+  })
+
+  it('la base cobra los mismos créditos que muestra la app', () => {
+    expect(SQL_CREDITOS).toMatch(/WHEN 'semana' THEN 5 WHEN 'mes' THEN 10/)
+    expect(SQL_CREDITOS).toMatch(/'consumo_pase'/)
+  })
+
+  it('el regalo de las familias (4 + 1) alcanza justo para una semana', () => {
+    expect(SQL_CREDITOS).toMatch(/_asentar_credito\(v_uid, 1, 'apertura'/)
+    expect(4 + 1).toBe(PLANES_PASE.semana.creditos)
   })
 
   it('cada hijo tiene su prueba de 3 días desde que lo registran', () => {
@@ -65,5 +77,14 @@ describe('Pase familia: por tiempo y por hijo (dueño, 31-10-2026)', () => {
     const candado = lista.filter((a) => juegoConCandado('cerrado', a, gratis)).map((a) => a.id)
     expect(candado).toEqual(['cyl-1-cl-f0', 'mat-1-n-f1'])
     expect(lista.some((a) => juegoConCandado('prueba', a, gratis))).toBe(false)
+  })
+})
+
+describe('estadoPaseHijo · administrador', () => {
+  it('el admin nunca ve el candado, aunque la prueba haya vencido', () => {
+    const hijo = { creado: '2026-11-01T12:00:00Z', pase_hasta: null }
+    const ahora = Date.parse('2026-12-01T12:00:00Z')
+    expect(estadoPaseHijo(hijo, ahora).estado).toBe('cerrado')
+    expect(estadoPaseHijo(hijo, ahora, { admin: true }).estado).toBe('abierto')
   })
 })
