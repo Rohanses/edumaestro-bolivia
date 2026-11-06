@@ -26,7 +26,9 @@ describe('hoy en clase', () => {
   it('dice el día, el curso, la hora y la clase del PDC', () => {
     render(<HoyEnClase items={[item]} ahora={ahora} />)
     expect(screen.getByRole('heading', { name: 'Hoy, Jueves 1 de octubre' })).toBeTruthy()
-    expect(screen.getByText('Te toca 5° A.')).toBeTruthy()
+    // Lo primero: dónde estar ahora y cuánto queda (idea de ClassIsland, 06-11-2026).
+    expect(screen.getByText('Ahora: 5° A')).toBeTruthy()
+    expect(screen.getByText(/\(quedan 50 min\)\. Es tu última clase de hoy\./)).toBeTruthy()
     expect(screen.getByText('08:00–09:20')).toBeTruthy()
     expect(screen.getByText('El cabeceo técnico')).toBeTruthy()
   })
@@ -117,5 +119,25 @@ describe('hoy en clase', () => {
   it('sin clases hoy, dice cuál es la próxima', () => {
     render(<HoyEnClase items={[]} ahora={ahora} proxima={{ curso, fecha: '2026-10-05' }} />)
     expect(screen.getByText(/La próxima: lunes 5 con 5° A\./)).toBeTruthy()
+  })
+
+  it('la clase que ya pasó con la lista pasada se dobla; sin lista, sigue a la vista', () => {
+    const a = { ...item, curso: { ...curso, id: 'a', label: '3° A' }, bloque: { inicio: '07:00', fin: '07:40' } }
+    const b = { ...item, curso: { ...curso, id: 'b', label: '4° B' }, bloque: { inicio: '07:40', fin: '08:20' } }
+    const c = { ...item, curso: { ...curso, id: 'c', label: '6° C' }, bloque: { inicio: '09:00', fin: '09:40' } }
+    render(
+      <HoyEnClase
+        items={[a, b, c]}
+        ahora={ahora}
+        avanceDe={({ curso: k }) => ({ lista: k.id === 'a' ? 2 : 0 })}
+        onPasarLista={() => {}}
+      />,
+    )
+    expect(screen.getByText(/Tu próxima clase/)).toBeTruthy()
+    expect(screen.getByText('empieza en 30 min')).toBeTruthy()
+    expect(screen.queryByText('3° A')).toBeNull()
+    expect(screen.getByText('4° B')).toBeTruthy() // ya pasó pero falta su lista
+    fireEvent.click(screen.getByRole('button', { name: /Ya pasó, con la lista pasada: 3° A/ }))
+    expect(screen.getByText('3° A')).toBeTruthy()
   })
 })

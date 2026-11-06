@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clasesDeHoy, cursoDelMomento, fechaLarga, horarioDe, proximaClase } from './hoyEnClase.js'
+import { clasesDeHoy, cuantoFalta, cursoDelMomento, estadoDelBloque, fechaLarga, horarioDe, proximaClase, separarPasadas } from './hoyEnClase.js'
 
 // Jueves 1 de octubre de 2026, 08:30 hora local.
 const ahora = new Date(2026, 9, 1, 8, 30)
@@ -78,5 +78,35 @@ describe('hoy en clase', () => {
     const noche = new Date(2026, 9, 1, 21, 30)
     expect(clasesDeHoy({ ...args, ahora: noche }).map((x) => x.curso.id)).toEqual(['c5', 'c6'])
     expect(fechaLarga(noche)).toBe('Jueves 1 de octubre')
+  })
+})
+
+describe('ahora y después, con la hora que avanza', () => {
+  const bloque = { inicio: '08:00', fin: '09:20' }
+  it('el estado cambia con la hora, sin recalcular el día', () => {
+    expect(estadoDelBloque(bloque, 7 * 60 + 30)).toBe('siguiente')
+    expect(estadoDelBloque(bloque, 8 * 60 + 30)).toBe('en-curso')
+    expect(estadoDelBloque(bloque, 9 * 60 + 30)).toBe('terminada')
+    expect(estadoDelBloque({}, 600)).toBe('sin-hora')
+  })
+  it('cuánto falta se dice sólo cuando sirve', () => {
+    expect(cuantoFalta(bloque, 8 * 60 + 65)).toBe('quedan 15 min')
+    expect(cuantoFalta(bloque, 7 * 60 + 40)).toBe('empieza en 20 min')
+    expect(cuantoFalta(bloque, 6 * 60)).toBe('') // más de una hora: ya está la hora escrita
+    expect(cuantoFalta(bloque, 10 * 60)).toBe('')
+    expect(cuantoFalta({ inicio: '08:00' }, 8 * 60 + 10)).toBe('')
+  })
+  it('una clase pasada se dobla sólo si su lista ya se pasó', () => {
+    const items = [
+      { curso: { id: 'a' }, bloque: { inicio: '08:00', fin: '08:40' } },
+      { curso: { id: 'b' }, bloque: { inicio: '08:40', fin: '09:20' } },
+      { curso: { id: 'c' }, bloque: { inicio: '10:00', fin: '10:40' } },
+    ]
+    const { visibles, pasadas } = separarPasadas(items, { minutos: 9 * 60 + 40, listaCompleta: (x) => x.curso.id === 'a' })
+    expect(pasadas.map((x) => x.curso.id)).toEqual(['a'])
+    expect(visibles.map((x) => [x.curso.id, x.estado])).toEqual([
+      ['c', 'siguiente'],
+      ['b', 'terminada'],
+    ])
   })
 })

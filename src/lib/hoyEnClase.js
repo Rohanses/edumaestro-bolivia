@@ -35,6 +35,61 @@ export const fechaLarga = (d) => `${nombreDia(d.getDay())} ${d.getDate()} de ${M
 export const horarioDe = (bloque) =>
   bloque?.inicio ? `${bloque.inicio}${bloque.fin ? `–${bloque.fin}` : ''}` : ''
 
+/** Dónde está el bloque a esta hora: 'en-curso' | 'siguiente' | 'terminada' | 'sin-hora'. */
+export function estadoDelBloque(bloque, minutos) {
+  const inicio = aMinutos(bloque?.inicio)
+  const fin = aMinutos(bloque?.fin)
+  if (inicio === null) return 'sin-hora'
+  if (minutos < inicio) return 'siguiente'
+  if (fin !== null && minutos > fin) return 'terminada'
+  return 'en-curso'
+}
+
+/**
+ * Cuánto falta, en palabras del maestro: «quedan 15 min», «empieza en 20 min».
+ * Más de una hora antes no ayuda contar minutos: la hora ya está escrita al
+ * lado. La idea viene de ClassIsland (la clase de ahora y la siguiente, a la
+ * vista en el aula); lo propio aquí es que lo dice en una frase y sólo cuando
+ * sirve.
+ */
+export function cuantoFalta(bloque, minutos) {
+  const inicio = aMinutos(bloque?.inicio)
+  const fin = aMinutos(bloque?.fin)
+  const estado = estadoDelBloque(bloque, minutos)
+  if (estado === 'en-curso') {
+    if (fin === null) return ''
+    const quedan = fin - minutos
+    return quedan <= 0 ? 'termina ya' : `quedan ${quedan} min`
+  }
+  if (estado === 'siguiente') {
+    const faltan = inicio - minutos
+    return faltan <= 60 ? `empieza en ${faltan} min` : ''
+  }
+  return ''
+}
+
+/**
+ * Qué se muestra arriba y qué se dobla. Una clase que ya pasó y tiene la lista
+ * pasada ya no hace falta a la vista: va a una línea «Ya pasaron» que se abre
+ * con un toque. Si ya pasó pero la lista NO se pasó, sigue a la vista (al
+ * final): es lo que el maestro todavía tiene que hacer.
+ */
+export function separarPasadas(items = [], { minutos, listaCompleta = () => false } = {}) {
+  const visibles = []
+  const pasadas = []
+  for (const item of items) {
+    const estado = estadoDelBloque(item.bloque, minutos)
+    const conEstado = { ...item, estado }
+    if (estado === 'terminada' && listaCompleta(item)) pasadas.push(conEstado)
+    else visibles.push(conEstado)
+  }
+  // Arriba la de ahora y la que sigue; las pasadas sin lista van al final, para
+  // que lo primero que se ve sea dónde tiene que estar el maestro.
+  const orden = { 'en-curso': 0, siguiente: 1, 'sin-hora': 1, terminada: 2 }
+  visibles.sort((a, b) => orden[a.estado] - orden[b.estado])
+  return { visibles, pasadas }
+}
+
 /**
  * Los cursos de hoy, en el orden del horario.
  *
@@ -78,16 +133,7 @@ export function clasesDeHoy({
       }
     }
     const inicio = aMinutos(bloque?.inicio)
-    const fin = aMinutos(bloque?.fin)
-    const estado =
-      inicio === null
-        ? 'sin-hora'
-        : minutos < inicio
-          ? 'siguiente'
-          : fin !== null && minutos > fin
-            ? 'terminada'
-            : 'en-curso'
-    items.push({ curso, clase, mes, bloque, inicio, estado, sinClaseHoy: !tocaHoy })
+    items.push({ curso, clase, mes, bloque, inicio, estado: estadoDelBloque(bloque, minutos), sinClaseHoy: !tocaHoy })
   }
   return items.sort((a, b) => (a.inicio ?? 1e9) - (b.inicio ?? 1e9))
 }

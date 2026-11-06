@@ -4473,7 +4473,6 @@ function CuadernoEditor({ userId }) {
             {itemsHoy.length || proxima ? (
               <HoyEnClase
                 items={itemsHoy}
-                ahora={ahora}
                 proxima={proxima}
                 avanceDe={avanceDe}
                 sinClasesHoy={config.diasSinClases?.[aISO(ahora)] ?? null}
