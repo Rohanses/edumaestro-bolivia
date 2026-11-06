@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
+import { useRecarga } from '../hooks/recargaContext.js'
 import Logo from '../components/Logo.jsx'
 import Button from '../components/ui/Button.jsx'
 import JuegosFamilia from '../components/familia/JuegosFamilia.jsx'
@@ -51,6 +52,7 @@ import { estadoPaseHijo } from '../lib/paseFamilia.js'
  */
 export default function Familia() {
   const { user, loading, identidad, profile, refreshProfile, signOut } = useAuth()
+  const { abrirRecarga } = useRecarga()
   const [hijos, setHijos] = useState(null)
   const [registros, setRegistros] = useState([])
   const [error, setError] = useState('')
@@ -114,6 +116,14 @@ export default function Familia() {
     : null
   const alPagar = (h) => {
     if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? h : x)))
+    refreshProfile()
+  }
+  // El pase se paga con créditos (dueño, 06-11-2026): el saldo de la cuenta y
+  // la misma recarga por QR que usan los maestros.
+  const cuenta = {
+    saldo: profile?.creditos ?? 0,
+    admin: profile?.rol === 'admin',
+    onRecargar: () => abrirRecarga('familia-pase'),
   }
   // Un hijo propio que ya se unió con el código del maestro se muestra una sola
   // vez: con lo que manda el maestro.
@@ -180,6 +190,7 @@ export default function Familia() {
         hijo={propio}
         pase={pase}
         onPagado={alPagar}
+        cuenta={cuenta}
         Marco={Pantalla}
         onVolver={() => setVista('inicio')}
         verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => {
@@ -211,6 +222,7 @@ export default function Familia() {
         hijo={propio}
         pase={pase}
         onPagado={alPagar}
+        cuenta={cuenta}
         Marco={Pantalla}
         onVolver={() => setVista('inicio')}
         verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => (

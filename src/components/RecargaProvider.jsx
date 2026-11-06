@@ -294,7 +294,10 @@ function ModalRecarga({ origen, reanudar, onClose }) {
           <>
             <p className="text-sm text-slate-600">
               Tus créditos <strong>no vencen nunca</strong> y entran al instante, apenas subas el
-              comprobante. Cada PDC nuevo usa entre 1 y 4 según cuántas materias lleve.
+              comprobante.{' '}
+              {String(origen).startsWith('familia')
+                ? 'El pase de cada hijo usa 5 créditos la semana o 10 el mes.'
+                : 'Cada PDC nuevo usa entre 1 y 4 según cuántas materias lleve.'}
             </p>
             <PaquetesCreditos
               paquetes={paquetes}

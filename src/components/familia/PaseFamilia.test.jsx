@@ -1,0 +1,30 @@
+// @vitest-environment happy-dom
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { render, screen, fireEvent, cleanup } from '../../test/domTesting.js'
+import PaseFamilia from './PaseFamilia.jsx'
+
+const hijo = { id: 'h1', apodo: 'Ana' }
+
+afterEach(cleanup)
+
+describe('PaseFamilia con créditos (dueño, 06-11-2026)', () => {
+  it('con saldo suficiente ofrece pagar con créditos', () => {
+    render(<PaseFamilia hijo={hijo} saldo={12} onVolver={() => {}} />)
+    expect(screen.getByText(/Su saldo: 12 créditos/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Pagar 10 créditos y activar 1 mes/ })).toBeTruthy()
+  })
+
+  it('sin saldo suficiente lleva a recargar con QR', () => {
+    const onRecargar = vi.fn()
+    render(<PaseFamilia hijo={hijo} saldo={4} onVolver={() => {}} onRecargar={onRecargar} />)
+    expect(screen.getByText(/Le faltan 6 créditos/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Recargar créditos con QR/ }))
+    expect(onRecargar).toHaveBeenCalled()
+  })
+
+  it('el administrador activa sin gastar créditos', () => {
+    render(<PaseFamilia hijo={hijo} saldo={0} admin onVolver={() => {}} />)
+    expect(screen.getByText(/no se descuentan créditos/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Activar 1 mes' })).toBeTruthy()
+  })
+})

@@ -76,7 +76,15 @@ import './familiaSecundaria.css'
  * `Marco` es la pantalla verde del Espacio familia y `verActividad` dibuja la
  * actividad en casa de siempre; vienen de la página para no duplicarlas.
  */
-export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver, pase, onPagado }) {
+export default function FamiliaSecundaria({
+  hijo,
+  Marco,
+  verActividad,
+  onVolver,
+  pase,
+  onPagado,
+  cuenta,
+}) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
   const [pantalla, setPantalla] = useState({ tipo: 'inicio' })
@@ -345,6 +353,7 @@ export default function FamiliaSecundaria({ hijo, Marco, verActividad, onVolver,
             pase={pase}
             onVolver={() => setPantalla({ tipo: 'inicio' })}
             onPagado={onPagado}
+            {...cuenta}
           />
         </div>
       </div>

@@ -5,6 +5,7 @@ import { TourProvider } from './hooks/useTour.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { ToastProvider } from './components/ui/Toast.jsx'
 import Layout from './components/Layout.jsx'
+import RecargaProvider from './components/RecargaProvider.jsx'
 import ActualizarAlCambiarDePantalla from './components/ActualizarAlCambiarDePantalla.jsx'
 import Logo from './components/Logo.jsx'
 import { hayBienvenida } from './lib/registroPasos.js'
@@ -131,7 +132,15 @@ export default function App() {
                   />
                   <Route path="/restablecer" element={<RestablecerPassword />} />
                   {/* Espacio familia: el padre con su cuenta, sin el menú del maestro. */}
-                  <Route path="/familia" element={<Familia />} />
+                  <Route
+                    path="/familia"
+                    element={
+                      // El pase se paga con créditos: la recarga por QR va aquí también.
+                      <RecargaProvider>
+                        <Familia />
+                      </RecargaProvider>
+                    }
+                  />
                   <Route path="/familia/entrar" element={<FamiliaEntrarRuta />} />
                   {/* Páginas legales: accesibles con o sin sesión. */}
                   <Route path="/terminos" element={<Terminos />} />

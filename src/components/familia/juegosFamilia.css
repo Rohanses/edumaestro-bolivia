@@ -4018,3 +4018,9 @@
   width: 78%;
   height: 78%;
 }
+.juegos-familia .pase-saldo {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
