@@ -16,7 +16,7 @@
  * `sec-<capacidad>` (migración 2026-10-20-familia-secundaria.sql).
  */
 import { CAPACIDADES, CRITERIOS } from '../estrategiaSecundariaDatos.js'
-import { fechaCorta } from '../juegosFamilia/escalera.js'
+import { bienAprendido, fechaCorta, numeroDeRepaso } from '../juegosFamilia/escalera.js'
 import { CASA } from './casa.js'
 import { JUEGOS_LECTURA } from './juegosLectura.js'
 import { JUEGOS_LOGICA } from './juegosLogica.js'
@@ -299,13 +299,13 @@ export function siguientePaso(c, pr, hoy) {
   if (nivel === 'OK') {
     if (pr.repasoEn && hoy >= pr.repasoEn)
       return {
-        meta: '🔁 Toca el repaso de la semana',
+        meta: `🔁 Toca el ${numeroDeRepaso(pr).toLowerCase()}`,
         detalle: `Para confirmar que no se le olvidó: ${lograr}.`,
       }
     return {
-      meta: '✅ Capacidad superada en casa',
+      meta: bienAprendido(pr) ? '🏆 Capacidad bien aprendida: hizo sus 3 repasos' : '✅ Capacidad superada en casa',
       detalle: pr.repasoEn
-        ? `Repaso cortito el ${fechaCorta(pr.repasoEn)}.`
+        ? `${numeroDeRepaso(pr)}, cortito: el ${fechaCorta(pr.repasoEn)}.`
         : 'Puede seguir practicando cuando quiera.',
     }
   }
