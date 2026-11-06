@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { fechaLarga, horarioDe } from '../lib/hoyEnClase.js'
+import { cuantoFalta, fechaLarga, horarioDe, separarPasadas } from '../lib/hoyEnClase.js'
+import useAhora from '../hooks/useAhora.js'
 import { nombreDia } from '../lib/horarioCuaderno.js'
 import { desdeISO } from '../lib/calendarioEscolar.js'
 import { textoSinClases } from '../lib/diasSinClases.js'
@@ -42,7 +43,7 @@ function Boton({ children, onClick, principal = false, camara = false, disabled 
 
 export default function HoyEnClase({
   items = [],
-  ahora = new Date(),
+  ahora: ahoraFijo,
   proxima,
   avanceDe,
   onPasarLista,
@@ -58,8 +59,23 @@ export default function HoyEnClase({
   // De qué curso está abierto «Imprimir»: los tres PDF juntos, para que el 📷
   // de las tareas quepa al lado de «Pasar lista» en el celular (31-10-2026).
   const [imprimirDe, setImprimirDe] = useState(null)
+  const [verPasadas, setVerPasadas] = useState(false)
+  // La hora avanza sola: «Ahora» y «Después» cambian sin recargar (06-11-2026).
+  const reloj = useAhora()
+  const ahora = ahoraFijo ?? reloj
+  const minutos = ahora.getHours() * 60 + ahora.getMinutes()
   // Hoy marcado «sin clases» (reunión, paro…): no hay lista que pasar.
   const conClase = sinClasesHoy ? [] : items.filter((x) => !x.sinClaseHoy)
+  const { visibles, pasadas } = separarPasadas(conClase, {
+    minutos,
+    listaCompleta: (item) => {
+      const total = item.curso.students?.length ?? 0
+      return total > 0 && (avanceDe?.(item)?.lista ?? 0) >= total
+    },
+  })
+  const enCurso = visibles.find((x) => x.estado === 'en-curso')
+  const despues = visibles.find((x) => x.estado === 'siguiente')
+  const mostradas = verPasadas ? [...pasadas, ...visibles] : visibles
 
   return (
     <section
@@ -95,6 +111,25 @@ export default function HoyEnClase({
                 .replace(/^0/, '')} con ${proxima.curso.label}.`
             : ''}
         </p>
+      ) : enCurso || despues ? (
+        // Lo primero que se lee: dónde tienes que estar ahora y adónde vas después.
+        <p className="mt-1 text-sm text-slate-700">
+          {enCurso ? (
+            <>
+              <b>Ahora: {enCurso.curso.label}</b>
+              {cuantoFalta(enCurso.bloque, minutos) ? ` (${cuantoFalta(enCurso.bloque, minutos)})` : ''}.{' '}
+            </>
+          ) : null}
+          {despues ? (
+            <>
+              {enCurso ? 'Después' : 'Tu próxima clase'}: <b>{despues.curso.label}</b> a las{' '}
+              {despues.bloque.inicio}
+              {cuantoFalta(despues.bloque, minutos) ? ` (${cuantoFalta(despues.bloque, minutos)})` : ''}.
+            </>
+          ) : (
+            'Es tu última clase de hoy.'
+          )}
+        </p>
       ) : (
         <p className="mt-1 text-sm text-slate-600">
           {conClase.length === 1
@@ -104,8 +139,9 @@ export default function HoyEnClase({
       )}
 
       <div className="mt-3 space-y-3">
-        {conClase.map((item) => {
+        {mostradas.map((item) => {
           const { curso, clase, bloque, estado, mes } = item
+          const falta = cuantoFalta(bloque, minutos)
           const e = ESTADO[estado] ?? ESTADO['sin-hora']
           const avance = avanceDe?.(item) ?? {}
           const conGuia = Boolean(clase?.guia)
@@ -113,7 +149,9 @@ export default function HoyEnClase({
           return (
             <article
               key={curso.id}
-              className="rounded-xl border border-border bg-card p-3 shadow-sm"
+              className={`rounded-xl bg-card p-3 shadow-sm ${
+                estado === 'en-curso' ? 'border-2 border-success' : 'border border-border'
+              }`}
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-base font-bold text-slate-800">{curso.label}</span>
@@ -123,6 +161,10 @@ export default function HoyEnClase({
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${e.clase}`}>
                   {e.texto}
                 </span>
+                {estado === 'terminada' && !(avance.lista >= curso.students.length) ? (
+                  <span className="text-xs font-semibold text-amber-700">falta la lista</span>
+                ) : null}
+                {falta ? <span className="text-xs font-semibold text-slate-600">{falta}</span> : null}
               </div>
               {clase ? (
                 <p className="mt-1 text-sm text-slate-700">
@@ -215,6 +257,17 @@ export default function HoyEnClase({
             </article>
           )
         })}
+        {pasadas.length ? (
+          <button
+            type="button"
+            aria-expanded={verPasadas}
+            onClick={() => setVerPasadas((v) => !v)}
+            className="w-full rounded-xl border border-border bg-card px-3 py-2 text-left text-sm text-slate-600 hover:border-primary"
+          >
+            ✓ Ya {pasadas.length === 1 ? 'pasó' : 'pasaron'}, con la lista pasada:{' '}
+            {pasadas.map((x) => x.curso.label).join(', ')} {verPasadas ? '▴ ocultar' : '▾ ver'}
+          </button>
+        ) : null}
       </div>
       {conClase.length && onSinClases ? (
         <button
