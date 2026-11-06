@@ -296,8 +296,8 @@ describe('JuegosFamilia', () => {
     expect(jugar.filter((t) => t.includes('🔒'))).toHaveLength(5)
     fireEvent.click(document.querySelectorAll('.zona .letrero')[1])
     fireEvent.click(jugarDe(document.querySelector('.hoja-parada')))
-    expect(document.querySelector('.pase-planes').textContent).toContain('Bs 5')
-    expect(document.querySelector('.pase-planes').textContent).toContain('Bs 10')
+    expect(document.querySelector('.pase-planes').textContent).toContain('5 créditos')
+    expect(document.querySelector('.pase-planes').textContent).toContain('10 créditos')
   })
 
   it('en la prueba gratis no hay candados', async () => {

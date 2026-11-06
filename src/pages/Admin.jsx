@@ -473,6 +473,7 @@ const ETIQUETA_MOV = {
   venta_directa: 'Venta directa',
   consumo_pdc: 'PDC descargado',
   consumo_cuaderno: 'Cuaderno pedagógico',
+  consumo_pase: 'Pase familia',
   apertura: 'Saldo de apertura',
 }
 

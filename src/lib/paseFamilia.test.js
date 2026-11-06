@@ -13,19 +13,30 @@ const SQL = readFileSync(
   new URL('../../supabase/migrations/2026-10-31-pase-familia.sql', import.meta.url),
   'utf8',
 )
+const SQL_CREDITOS = readFileSync(
+  new URL('../../supabase/migrations/2026-11-06-pase-familia-creditos.sql', import.meta.url),
+  'utf8',
+)
 
 describe('Pase familia: por tiempo y por hijo (dueño, 31-10-2026)', () => {
-  it('Bs 5 la semana, Bs 10 el mes y 3 días de prueba', () => {
-    expect(PLANES_PASE.semana).toMatchObject({ bs: 5, dias: 7 })
-    expect(PLANES_PASE.mes).toMatchObject({ bs: 10, dias: 30 })
+  it('5 créditos la semana, 10 el mes y 3 días de prueba (dueño, 06-11-2026)', () => {
+    expect(PLANES_PASE.semana).toMatchObject({ creditos: 5, dias: 7 })
+    expect(PLANES_PASE.mes).toMatchObject({ creditos: 10, dias: 30 })
     expect(DIAS_PRUEBA).toBe(3)
   })
 
   it('la base da los mismos días y montos que la app', () => {
     expect(SQL).toMatch(/WHEN 'semana' THEN 7/)
     expect(SQL).toMatch(/WHEN 'mes' THEN 30/)
-    expect(SQL).toMatch(/plan = 'semana' AND monto = 5/)
-    expect(SQL).toMatch(/plan = 'mes' AND monto = 10/)
+  })
+
+  it('la base cobra los mismos créditos que muestra la app', () => {
+    expect(SQL_CREDITOS).toMatch(/WHEN 'semana' THEN 5 WHEN 'mes' THEN 10/)
+    expect(SQL_CREDITOS).toMatch(/'consumo_pase'/)
+  })
+
+  it('los 4 créditos de bienvenida no alcanzan para una semana', () => {
+    expect(PLANES_PASE.semana.creditos).toBeGreaterThan(4)
   })
 
   it('cada hijo tiene su prueba de 3 días desde que lo registran', () => {
