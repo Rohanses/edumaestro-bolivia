@@ -410,7 +410,7 @@ export default function Dashboard() {
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-bold text-slate-900">Mis hijos</span>
               <span className="block text-xs text-slate-600">
-                ¿Tienes hijos en Inicial o Primaria? Actividades para hacer en casa, con tu misma cuenta.
+                ¿Tienes hijos en Inicial, Primaria o Secundaria? Actividades para hacer en casa, con tu misma cuenta.
               </span>
             </span>
             <span className="text-lg text-success" aria-hidden="true">
