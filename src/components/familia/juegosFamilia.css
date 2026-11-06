@@ -3991,6 +3991,10 @@
 :root[data-tema='oscuro'] .juegos-familia .base-caja {
   background: var(--sun-soft);
 }
+.juegos-familia .base-porque {
+  font-size: 13px;
+  color: var(--muted);
+}
 
 /* Secundaria: el mapa del altiplano y el botón para volver a él desde la lista. */
 .juegos-familia .mapa-sec {
