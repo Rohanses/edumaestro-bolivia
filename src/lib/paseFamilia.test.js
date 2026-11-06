@@ -35,8 +35,9 @@ describe('Pase familia: por tiempo y por hijo (dueño, 31-10-2026)', () => {
     expect(SQL_CREDITOS).toMatch(/'consumo_pase'/)
   })
 
-  it('los 4 créditos de bienvenida no alcanzan para una semana', () => {
-    expect(PLANES_PASE.semana.creditos).toBeGreaterThan(4)
+  it('el regalo de las familias (4 + 1) alcanza justo para una semana', () => {
+    expect(SQL_CREDITOS).toMatch(/_asentar_credito\(v_uid, 1, 'apertura'/)
+    expect(4 + 1).toBe(PLANES_PASE.semana.creditos)
   })
 
   it('cada hijo tiene su prueba de 3 días desde que lo registran', () => {
