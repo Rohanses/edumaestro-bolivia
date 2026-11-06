@@ -4,7 +4,7 @@ import FichaNee from './FichaNee.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 import { claveEstudiante, codigosDelCurso, leerQR } from '../lib/asistenciaCuaderno.js'
-import { completarClase, ponerNota, puntajePorDimension } from '../lib/notasDeClase.js'
+import { completarClase, noVinieron, ponerNota, puntajePorDimension } from '../lib/notasDeClase.js'
 import { casillaPorId } from '../lib/guiasClase/evidencias.js'
 import { comoSeMarca } from '../lib/productosEvaluables.js'
 
@@ -33,6 +33,9 @@ export default function EvaluarClase({
   onNotas,
   onMeta,
   onPreparar,
+  // La lista del día ({ clave: 'A' | 'R' | 'L' | 'F' }): «Todos…» se salta a
+  // los que faltaron o tienen licencia.
+  asistencia = {},
 }) {
   const { toast } = useToast()
   const productos = (clase?.productos ?? []).filter(Boolean)
@@ -88,17 +91,18 @@ export default function EvaluarClase({
     )
 
   const todos = () => {
+    const claveDe = (e) => claveEstudiante(e, curso)
     onNotas(
-      completarClase(notas, {
-        cursoId: curso.id,
-        fecha,
-        curso,
-        producto,
-        claveDe: (e) => claveEstudiante(e, curso),
-      }),
+      completarClase(notas, { cursoId: curso.id, fecha, curso, producto, claveDe, asistencia }),
     )
+    const ausentes = noVinieron(curso, asistencia, claveDe).length
+    const sinLista = !curso.students.some((s) => asistencia[claveDe(s)])
     toast(
-      'Listo: los que faltaban quedaron con lo esperado. Ahora marca sólo las excepciones.',
+      ausentes
+        ? `Listo. A ${ausentes === 1 ? '1 estudiante que faltó o tiene licencia no se le puso nada' : `${ausentes} estudiantes que faltaron o tienen licencia no se les puso nada`}. Ahora marca sólo las excepciones.`
+        : sinLista
+          ? 'Listo: todos quedaron con lo esperado. Todavía no pasaste lista: si alguien faltó, bórrale la marca.'
+          : 'Listo: los que faltaban quedaron con lo esperado. Ahora marca sólo las excepciones.',
       'info',
     )
   }
@@ -248,6 +252,17 @@ export default function EvaluarClase({
                   lugar a los botones (el usuario, 28-09-2026). */}
               <span className="min-w-0 flex-1 basis-[calc(100%-4rem)] break-words leading-snug sm:basis-0">
                 {estudiante.name}
+                {asistencia[clave] === 'F' || asistencia[clave] === 'L' ? (
+                  <span
+                    className={`ml-1.5 rounded px-1.5 py-0.5 text-[11px] font-semibold ${
+                      asistencia[clave] === 'F'
+                        ? 'bg-danger/10 text-danger'
+                        : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {asistencia[clave] === 'F' ? 'Faltó' : 'Licencia'}
+                  </span>
+                ) : null}
               </span>
               <FichaNee.Boton
                 necesidad={nee?.[curso.id]?.[clave]}
