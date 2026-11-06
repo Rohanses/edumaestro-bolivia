@@ -54,15 +54,15 @@ describe('fotos de una tarea', () => {
         onCambio={() => (cambios += 1)}
       />,
     )
-    await esperar(() => expect(screen.getByText('0 de 2 con foto · 1 entregaron')).toBeTruthy())
+    await esperar(() => expect(screen.getByText('0 de 2 con foto · 1 entregaron · 1 NP')).toBeTruthy())
     // Lo marcado se ve en la misma fila que la cámara.
     expect(screen.getByRole('button', { name: 'APAZA ANA: Sí' }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByRole('button', { name: 'CRUZ EVA: No' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'CRUZ EVA: No presentó' }).getAttribute('aria-pressed')).toBe('true')
     const boton = screen.getByRole('button', { name: 'Tomar foto del trabajo de APAZA ANA' })
     const input = boton.nextElementSibling
     expect(input.getAttribute('capture')).toBe('environment')
     await elegirArchivo(input, new File([new Uint8Array([255, 216, 1])], 'a.jpg', { type: 'image/jpeg' }))
-    await esperar(() => expect(screen.getByText('1 de 2 con foto · 1 entregaron')).toBeTruthy())
+    await esperar(() => expect(screen.getByText('1 de 2 con foto · 1 entregaron · 1 NP')).toBeTruthy())
     expect(cambios).toBe(1)
     expect(await contarFotosDeTrabajos('u-prueba')).toEqual({ t1: 1 })
     // Las fotos de tareas no salen del equipo: el aviso de la copia aparece.
@@ -128,5 +128,26 @@ describe('panel de porcentajes', () => {
     expect(enGrande).toEqual(['50%', '50%', '50%']) // asistencia, completas y con foto
     expect(screen.getByText('CRUZ EVA')).toBeTruthy()
     expect(screen.getByText('0 de 1 · 0%')).toBeTruthy()
+  })
+})
+
+describe('«No presentó» y recordatorio (05-11-2026)', () => {
+  const base = { abierto: true, onCerrar: () => {}, curso, cursos: [curso], userId: null }
+
+  it('en un trabajo con puntaje, NP marca «NP» y se puede quitar', () => {
+    const conPuntaje = { ...trabajo, medicion: 'puntaje', sobre: 20 }
+    const onNotas = vi.fn()
+    render(<FotosTrabajo {...base} trabajo={conPuntaje} trabajos={{ c1: [conPuntaje] }} notas={{}} onNotas={onNotas} />)
+    fireEvent.click(screen.getByRole('button', { name: 'CRUZ EVA: No presentó' }))
+    expect(onNotas.mock.calls[0][0].c1['2026-10-27'][eva]['trabajo:t1']).toBe('NP')
+  })
+
+  it('guarda el recordatorio de un estudiante', () => {
+    const onRecordatorio = vi.fn()
+    render(<FotosTrabajo {...base} trabajo={trabajo} trabajos={{ c1: [trabajo] }} notas={{}} onRecordatorio={onRecordatorio} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Recordatorio de CRUZ EVA' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Trae el lunes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(onRecordatorio).toHaveBeenCalledWith(eva, 'Trae el lunes')
   })
 })
