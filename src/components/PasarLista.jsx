@@ -22,6 +22,7 @@ import { ausenciaEn, nombreMotivo } from '../lib/ausenciasCuaderno.js'
 import { clasesDelPeriodo, productoDeTrabajo } from '../lib/clasesDelMes.js'
 import { aISO } from '../lib/calendarioEscolar.js'
 import { MARCA_SIN_CLASES, diaSinClases, textoSinClases } from '../lib/diasSinClases.js'
+import { TIPOS_OBSERVACION, alternarObservacion, tiposDelDia } from '../lib/observacionesSer.js'
 
 /**
  * Pasar lista de una clase: con la cámara (QR de la credencial) o con el dedo.
@@ -63,6 +64,8 @@ export default function PasarLista({
   userId = null,
   permisos = {},
   onPermisos,
+  observaciones = {},
+  onObservaciones,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -84,6 +87,8 @@ export default function PasarLista({
   // Dos cosas se hacen en la misma clase: pasar lista y evaluar lo del día.
   const [vista, setVista] = useState(desde?.vista ?? 'asistencia')
   const [fichaAbierta, setFichaAbierta] = useState(null)
+  // Observaciones del Ser (lib/observacionesSer.js): un toque por lo que se vio en clase.
+  const [obsAbierta, setObsAbierta] = useState(null)
 
   // El PDC del periodo al que pertenece la fecha elegida: de él salen la ficha
   // de la clase y las adaptaciones de los estudiantes con 🧩.
@@ -484,7 +489,7 @@ export default function PasarLista({
                         {MARCA_SIN_CLASES}
                       </span>
                     ) : (
-                      <div className="grid w-full grid-cols-4 gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0">
+                      <div className={`grid w-full ${onObservaciones ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0`}>
                         {MARCAS.map((m) => (
                           <button
                             key={m.clave}
@@ -501,8 +506,27 @@ export default function PasarLista({
                             {m.clave}
                           </button>
                         ))}
+                        {onObservaciones ? (
+                          // En la misma fila que A · R · L · F: no alarga la lista.
+                          <BotonObservacion
+                            cuantas={tiposDelDia(observaciones, curso.id, clave, fecha).size}
+                            abierta={obsAbierta === clave}
+                            nombre={estudiante.name}
+                            onClick={() => setObsAbierta((a) => (a === clave ? null : clave))}
+                          />
+                        ) : null}
                       </div>
                     )}
+                    {obsAbierta === clave && onObservaciones && !sinClases ? (
+                      <div className="w-full pl-8">
+                        <PanelObservacion
+                          puestas={tiposDelDia(observaciones, curso.id, clave, fecha)}
+                          onTocar={(tipo) =>
+                            onObservaciones((o) => alternarObservacion(o, { cursoId: curso.id, clave, fecha, tipo }))
+                          }
+                        />
+                      </div>
+                    ) : null}
                     {fichaAbierta === clave ? (
                       <div className="w-full pl-8">
                         <FichaNee.Panel
@@ -523,7 +547,7 @@ export default function PasarLista({
 
             <p className="text-xs text-slate-500">
               A asistió · R retraso · L licencia (con 📷 guardas la foto del permiso) · F falta · SC sin
-              clases (no cuenta). La nota de
+              clases (no cuenta).{onObservaciones ? ' Con 👁 anotas lo que viste (ayudó, participó…) para respaldar el Ser.' : ''} La nota de
               asistencia del SER se calcula sola: la licencia no descuenta y 3 retrasos cuentan como
               una falta.
             </p>
@@ -531,5 +555,46 @@ export default function PasarLista({
         )}
       </div>
     </Modal>
+  )
+}
+
+/** El 👁 de cada fila: abre los toques de observación; muestra cuántas lleva hoy. */
+function BotonObservacion({ cuantas, abierta, nombre, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={abierta}
+      aria-label={`Observaciones de ${nombre}`}
+      title="Anotar lo que viste en clase"
+      className={`h-8 rounded-md border px-1 text-sm font-semibold sm:h-7 sm:min-w-7 sm:text-xs ${
+        cuantas ? 'border-success/50 bg-success/10 text-success' : 'border-slate-300 text-slate-500'
+      }`}
+    >
+      👁{cuantas ? ` ${cuantas}` : ''}
+    </button>
+  )
+}
+
+/** Los toques: tocar anota para hoy; tocar otra vez deshace. */
+function PanelObservacion({ puestas, onTocar }) {
+  return (
+    <div className="mt-1 flex flex-wrap gap-1.5 rounded-lg bg-slate-50 p-2">
+      {TIPOS_OBSERVACION.map((t) => {
+        const puesta = puestas.has(t.id)
+        const color = t.positiva ? 'border-success bg-success text-white' : 'border-danger bg-danger text-white'
+        return (
+          <button
+            key={t.id}
+            type="button"
+            aria-pressed={puesta}
+            onClick={() => onTocar(t.id)}
+            className={`rounded-full border px-2.5 py-1 text-xs ${puesta ? color : 'border-slate-300 bg-card text-slate-700'}`}
+          >
+            {t.icono} {t.texto}
+          </button>
+        )
+      })}
+    </div>
   )
 }
