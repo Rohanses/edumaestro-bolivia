@@ -91,7 +91,7 @@ function Tarjeta({ h, onExplicar }) {
 }
 
 /** Las herramientas de todos los días: siempre a la vista en el panel. */
-const DIARIAS = new Set(['trabajo', 'ausencias', 'sin-clases', 'notas', 'porcentajes', 'cuaderno'])
+const DIARIAS = new Set(['ayuda', 'trabajo', 'ausencias', 'sin-clases', 'notas', 'porcentajes', 'cuaderno'])
 
 export default function PanelCuaderno({ resumen = [], herramientas = [], detalles = {} }) {
   const [explicando, setExplicando] = useState(null)
