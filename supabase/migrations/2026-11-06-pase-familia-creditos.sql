@@ -8,8 +8,8 @@
 -- los compara.
 --
 -- Lo de antes queda: `familia_pagos` guarda los pagos por QR ya hechos y el
--- admin los puede seguir revisando. Los créditos de bienvenida (4) no alcanzan
--- para una semana (5): el regalo no se convierte en pase gratis.
+-- admin los puede seguir revisando. Las cuentas de padres reciben 5 créditos
+-- de regalo (4 de bienvenida + 1, sección 4): justo 1 semana de pase.
 --
 -- Idempotente. Orden de despliegue: PRIMERO esta migración, después el
 -- frontend (la pantalla nueva llama a `pagar_pase_con_creditos`).
@@ -82,3 +82,45 @@ END; $$;
 
 REVOKE ALL ON FUNCTION public.pagar_pase_con_creditos(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.pagar_pase_con_creditos(uuid, text) TO authenticated;
+
+-- ── 4. Regalo de 5 créditos para las cuentas de padres (dueño, 06-11-2026) ──
+-- Toda cuenta nueva recibe 4 de bienvenida (handle_new_user). Cuando la cuenta
+-- se marca como de familia, se le suma 1 más: 5 en total = 1 semana de pase.
+-- Los maestros siguen con 4. Sólo a quien SÍ recibió la bienvenida (un correo
+-- que ya la usó no la recibe de nuevo) y una sola vez por cuenta.
+CREATE OR REPLACE FUNCTION public.marcar_cuenta_familia()
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN false;
+  END IF;
+  UPDATE public.users u
+     SET tipo_cuenta = 'familia'
+   WHERE u.id = v_uid
+     AND u.created_at > now() - interval '1 day'
+     AND NOT EXISTS (SELECT 1 FROM public.pdcs p WHERE p.user_id = v_uid);
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.creditos_movimientos m
+              WHERE m.user_id = v_uid AND m.tipo = 'apertura' AND m.cantidad > 0
+                AND m.motivo = 'Creditos de bienvenida al registrarse')
+     AND NOT EXISTS (SELECT 1 FROM public.creditos_movimientos m
+              WHERE m.user_id = v_uid AND m.tipo = 'apertura'
+                AND m.motivo = 'Regalo para familias: 1 credito mas') THEN
+    PERFORM set_config('app.gasto_credito', '1', true);
+    PERFORM public._asentar_credito(v_uid, 1, 'apertura', 'Regalo para familias: 1 credito mas');
+    PERFORM set_config('app.gasto_credito', '', true);
+  END IF;
+  RETURN true;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.marcar_cuenta_familia() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.marcar_cuenta_familia() TO authenticated;
