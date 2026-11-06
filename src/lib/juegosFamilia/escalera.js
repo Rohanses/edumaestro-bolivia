@@ -14,6 +14,7 @@
  * Todo es lógica pura (sin React ni base) para poder probarla con fechas fijas.
  */
 import { JUEGOS, porqueDiv, porqueMul, porqueSaltos } from './generadores.js'
+import { pistaDelError } from './pistasError.js'
 
 export const ORDEN = ['N', 'P', 'L', 'OK']
 export const ESCALON = {
@@ -259,6 +260,37 @@ export const ERRORES = {
     ayuda:
       'Antes de responder, que lo compruebe multiplicando: si 20 ÷ 5 = 4, entonces 5 × 4 tiene que dar 20.',
   },
+  // Los de abajo los reconoce pistasError.js en cualquier juego (06-11-2026).
+  restaEnSuma: {
+    que: 'A veces resta o multiplica cuando hay que sumar.',
+    ayuda: 'Antes de calcular, que diga en voz alta qué pide el signo: + es juntar, − es quitar.',
+  },
+  llevada: {
+    que: 'Al sumar se olvida de «la que lleva».',
+    ayuda:
+      'Sumen con palitos o frejoles: cuando juntan 10 sueltos, los amarran en un atado y lo pasan a la columna de las decenas.',
+  },
+  sumaEnResta: {
+    que: 'A veces suma cuando hay que restar.',
+    ayuda: 'Que lo haga con cosas: pone las que tiene y quita las que dice. Lo que queda es la respuesta.',
+  },
+  prestamo: {
+    que: 'Al restar, en una columna resta al revés o no descuenta lo que prestó.',
+    ayuda:
+      'Con monedas de 10 y de 1: si no alcanza para quitar las de 1, cambien una de 10 por diez de 1. Esa es «pedir prestado».',
+  },
+  faltante: {
+    que: 'Cuando falta un número (5 + ? = 12) hace la cuenta con los dos números que ve.',
+    ayuda: 'Pregúntele: ¿cuánto le falta a 5 para llegar a 12? Que cuente con los dedos desde 5 hasta 12.',
+  },
+  jerarquia: {
+    que: 'En las operaciones combinadas resuelve en el orden en que se lee.',
+    ayuda: 'Que encierre con un círculo la multiplicación (o el paréntesis) y la resuelva primero, antes de sumar.',
+  },
+  saltoSerie: {
+    que: 'En las series se pasa o le falta un salto.',
+    ayuda: 'Que diga la serie en voz alta dando un paso por número, y que diga antes «de cuánto en cuánto va».',
+  },
 }
 export const CONSEJO = {
   'mat-1-n-f0':
@@ -287,7 +319,10 @@ export const CONSEJO = {
     'Escriban juntos una lista de compras o un recado, y que la revise: mayúscula al empezar, comas en la lista y punto al final.',
 }
 
-/** Qué tipo de error fue, para el informe. Sólo en la multiplicación y división de 3.°. */
+/**
+ * Qué tipo de error fue, para el informe. La multiplicación y división de 3.°
+ * tienen su propia regla; el resto lo reconoce pistasError.js.
+ */
 export function clasificar(e, x) {
   if (e.op === 'mul') {
     if (x === e.a + e.b) return 'suma'
@@ -295,15 +330,23 @@ export function clasificar(e, x) {
     return 'tabla'
   }
   if (e.op === 'div') return x === e.p - e.a ? 'resta' : 'reparto'
-  return null
+  const t = pistaDelError(e, x)?.tipo
+  return t && ERRORES[t] ? t : null
 }
 
-/** Por qué no es esa respuesta, con el número que eligió. */
+/**
+ * Por qué no es esa respuesta, con el número que eligió. Las ayudas con dibujo
+ * (maple, saltos) tienen su propio texto; si no, la pista que corresponde a SU
+ * error (pistasError.js) y, si no se reconoce, la pista del ejercicio.
+ */
 export function porqueError(e, x) {
-  if (e.op === 'div')
+  if (e.op === 'div' && e.ayudaTipo)
     return e.ayudaTipo === 'saltos' ? porqueSaltos(e.p, e.a, x) : porqueDiv(e.p, e.a, x)
-  if (e.op === 'mul')
-    return e.ayudaTipo === 'maple' ? porqueMul(e.f, e.c, x) : `${e.a} × ${e.b} no es ${x}.`
+  if (e.op === 'mul' && e.ayudaTipo === 'maple') return porqueMul(e.f, e.c, x)
+  const propia = pistaDelError(e, x)?.texto
+  if (propia) return propia
+  if (e.op === 'div') return porqueDiv(e.p, e.a, x)
+  if (e.op === 'mul') return `${e.a} × ${e.b} no es ${x}.`
   return e.pista ?? ''
 }
 
@@ -320,7 +363,13 @@ export function informe(id, errores, cuenta) {
   // «Las tablas difíciles» sólo con dos errores o más: con uno solo es ruido.
   const tablas =
     errores.length >= 2
-      ? [...new Set(errores.map((x) => (x.op === 'mul' ? Math.max(x.a, x.b) : x.a)))].sort(
+      ? [
+          ...new Set(
+            errores
+              .filter((x) => x.op === 'mul' || x.op === 'div')
+              .map((x) => (x.op === 'mul' ? Math.max(x.a, x.b) : x.a)),
+          ),
+        ].sort(
           (a, b) => a - b,
         )
       : []
