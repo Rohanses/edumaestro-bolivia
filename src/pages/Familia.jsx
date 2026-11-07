@@ -45,6 +45,13 @@ import { actividadSecundaria, capacidadFamilia } from '../lib/familiaSecundaria/
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
 import { traducirError } from '../lib/traducirError.js'
 import { estadoPaseHijo } from '../lib/paseFamilia.js'
+import { esIlimitado } from '../lib/planes.js'
+import {
+  PROMO_ILIMITADO,
+  ULTIMO_DIA_TEXTO,
+  VENCE_TEXTO,
+  promoAbierta,
+} from '../lib/promoIlimitado.js'
 
 /**
  * El Espacio familia (ver lib/familia.js). Pensado para el celular del papá o
@@ -111,9 +118,10 @@ export default function Familia() {
   // su `pase_hasta` nuevo y se reemplaza en la lista: los juegos se abren ya.
   // El administrador nunca ve el candado ni el cobro (dueño, 06-11-2026): tiene
   // que poder probar todo, igual que no gasta créditos en los PDC.
-  const pase = propio
-    ? estadoPaseHijo(propio, undefined, { admin: profile?.rol === 'admin' })
-    : null
+  // Lo mismo una cuenta con acceso ilimitado vigente (promo hasta el 31-12,
+  // lib/promoIlimitado.js): todos sus hijos juegan sin Pase.
+  const sinCobro = esIlimitado(profile)
+  const pase = propio ? estadoPaseHijo(propio, undefined, { admin: sinCobro }) : null
   const alPagar = (h) => {
     if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? h : x)))
     refreshProfile()
@@ -122,7 +130,7 @@ export default function Familia() {
   // la misma recarga por QR que usan los maestros.
   const cuenta = {
     saldo: profile?.creditos ?? 0,
-    admin: profile?.rol === 'admin',
+    admin: sinCobro,
     onRecargar: () => abrirRecarga('familia-pase'),
   }
   // Un hijo propio que ya se unió con el código del maestro se muestra una sola
@@ -330,6 +338,28 @@ export default function Familia() {
 
       {hayHijos && vista === 'inicio' ? (
         <>
+          {/* Promo de fin de año: la de Bs 20 si es cuenta de familia; un
+              maestro ve la suya (Bs 33), que también abre a sus hijos. */}
+          {profile && !sinCobro && promoAbierta() && (
+            <button
+              type="button"
+              onClick={() => abrirRecarga('promo-familia')}
+              className="flex w-full items-center gap-3 rounded-2xl border-2 border-accent/50 bg-accent/5 p-3.5 text-left transition-colors hover:border-accent"
+            >
+              <img src="/promo/ic-infinito.webp" alt="" className="h-9 w-auto shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-slate-900">
+                  {profile.tipo_cuenta === 'familia'
+                    ? `Todos tus hijos ilimitados hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precioFamilia}`
+                    : `Todo ilimitado hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precio}, también tus hijos`}
+                </span>
+                <span className="block text-xs text-slate-600">
+                  Última promoción del año · se compra hasta el {ULTIMO_DIA_TEXTO}
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
+            </button>
+          )}
           {(hijos ?? []).map((h) => {
             // El hijo que el papá agregó y después unió con este código: su
             // camino y su avance siguen en la base, y se entra desde aquí.
