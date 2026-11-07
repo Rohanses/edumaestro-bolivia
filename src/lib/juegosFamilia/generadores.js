@@ -5,6 +5,7 @@
 
 import { GEN_456, JUEGOS_456, cuerpo } from './generadores456.js'
 import { GEN_MAS, JUEGOS_MAS, LECTURAS_MAS } from './generadoresMas.js'
+import { PUESTOS, QUIENES, elegir } from './productos.js'
 import { VARIANTES } from './variantes.js'
 
 // Los cuerpos de 3.° se dibujan igual que los de 4.°, en vez de un emoji.
@@ -173,14 +174,16 @@ export const GEN = {
     N() {
       if (Math.random() < 0.5) {
         const a = rnd(2, 6),
-          b = rnd(1, 4)
+          b = rnd(1, 4),
+          [x] = elegir(1, { contables: true }),
+          quien = pick(QUIENES)
         return {
-          pregunta: `Mamá compró ${a} panes y después ${b} más. ¿Cuántos panes tiene?`,
-          visual: `<div class="visual">${emojis('🥖', a)}<span>➕</span>${emojis('🥖', b)}</div>`,
+          pregunta: `${quien} compró ${a} ${x.p} y después ${b} más. ¿Cuánt${x.f ? 'as' : 'os'} ${x.p} tiene?`,
+          visual: `<div class="visual">${emojis(x.e, a)}<span>➕</span>${emojis(x.e, b)}</div>`,
           correcta: a + b,
           ops: opciones(a + b, [a + b + 1, a + b - 1, a, a - b]),
-          pista: 'Junta todos los panes y cuéntalos desde el primero.',
-          hablar: `Mamá compró ${a} panes y después ${b} más. ¿Cuántos panes tiene?`,
+          pista: `Junta ${x.f ? 'todas las' : 'todos los'} ${x.p} y cuéntal${x.f ? 'as' : 'os'} desde ${x.f ? 'la primera' : 'el primero'}.`,
+          hablar: `${quien} compró ${a} ${x.p} y después ${b} más. ¿Cuánt${x.f ? 'as' : 'os'} ${x.p} tiene?`,
         }
       }
       const a = rnd(5, 9),
@@ -389,11 +392,13 @@ export const GEN = {
         return { ...base, pregunta: `${p} ÷ ${a} = ?`, hablar: `${p} dividido entre ${a}` }
       if (tipo === 1)
         return { ...base, pregunta: `${a} × ? = ${p}`, hablar: `${a} por cuánto da ${p}` }
+      const [x] = elegir(1, { contables: true }),
+        lugar = pick(PUESTOS)
       return {
         ...base,
         pregunta: `${p} ÷ ${a} = ?`,
-        contexto: `En la panadería hay ${p} panes y los ponen en bolsas de ${a}. ¿Cuántas bolsas llenan?`,
-        hablar: `En la panadería hay ${p} panes y los ponen en bolsas de ${a}. ¿Cuántas bolsas llenan?`,
+        contexto: `En ${lugar} hay ${p} ${x.p} y ${x.f ? 'las' : 'los'} ponen en bolsas de ${a}. ¿Cuántas bolsas llenan?`,
+        hablar: `En ${lugar} hay ${p} ${x.p} y ${x.f ? 'las' : 'los'} ponen en bolsas de ${a}. ¿Cuántas bolsas llenan?`,
       }
     },
   },
