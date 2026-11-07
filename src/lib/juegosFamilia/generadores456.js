@@ -661,7 +661,8 @@ export const GEN_456 = {
       const a = rnd(2, 9),
         b = rnd(2, 9),
         c = rnd(2, 6),
-        d = rnd(1, 9)
+        // Que el resultado nunca salga negativo: (2 + 2) × 2 − 9 daba −1.
+        d = rnd(1, Math.min(9, (a + b) * c - 1))
       return {
         pregunta: `(${a} + ${b}) × ${c} − ${d} = ?`,
         correcta: (a + b) * c - d,
