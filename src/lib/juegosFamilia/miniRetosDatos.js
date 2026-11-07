@@ -336,10 +336,10 @@ export const MINI_RETOS = {
   ],
   'mat-2-e-f1': [
     {
-      titulo: 'La tabla del pan',
+      titulo: 'La tabla de las mandarinas',
       texto:
-        'Imagina una tabla: el lunes se comieron 3 panes, el martes 5 y el miércoles 2. ¿Qué día se comió más? ¿Cuántos en total?',
-      respuesta: 'El martes; 10 panes',
+        'Imagina una tabla: el lunes se comieron 3 mandarinas, el martes 5 y el miércoles 2. ¿Qué día se comió más? ¿Cuántos en total?',
+      respuesta: 'El martes; 10 mandarinas',
     },
     {
       titulo: 'Barras con el cuerpo',
@@ -794,7 +794,7 @@ export const MINI_RETOS = {
     {
       titulo: 'Inventa tu problema',
       texto:
-        'Piensa en un pan cortado en partes iguales y hazle a mamá una suma o resta de fracciones con ese pan. Luego revisa su respuesta.',
+        'Piensa en una torta cortada en partes iguales y hazle a mamá una suma o resta de fracciones con esa torta. Luego revisa su respuesta.',
       ayuda: 'Las dos fracciones deben tener el mismo número abajo (denominador).',
     },
   ],
@@ -1651,10 +1651,10 @@ export const MINI_RETOS = {
   ],
   'mat-5-e-f1': [
     {
-      titulo: 'Gráfico de panes',
+      titulo: 'Gráfico de salteñas',
       texto:
-        'Imagina un gráfico de barras: el lunes comimos 3 panes, el martes 5 y el miércoles 2. ¿Qué día se comió más y cuántos más que el miércoles?',
-      respuesta: 'El martes; 3 panes más',
+        'Imagina un gráfico de barras: el lunes comimos 3 salteñas, el martes 5 y el miércoles 2. ¿Qué día se comió más y cuántos más que el miércoles?',
+      respuesta: 'El martes; 3 salteñas más',
     },
     {
       titulo: '¡Barras con el cuerpo!',

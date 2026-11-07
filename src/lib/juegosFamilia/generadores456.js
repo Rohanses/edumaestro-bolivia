@@ -3,6 +3,7 @@
 // reglas fijas, sin IA, y los dibujos son SVG propios. Mismo formato de
 // ejercicio que `generadores.js` (pregunta, visual, correcta, ops, pista, hablar).
 import { emojis, frac, mezclar, opciones, pick, rnd, tira } from './generadores.js'
+import { concuerda, elegir, elegirPara, mayus, un } from './productos.js'
 
 // ── utilidades ────────────────────────────────────────────────────────────────
 const mcd = (a, b) => (b ? mcd(b, a % b) : Math.abs(a))
@@ -591,26 +592,27 @@ export const GEN_456 = {
       const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']
       const v = dias.map(() => rnd(8, 30))
       while (new Set(v).size < v.length) v.forEach((_, i) => (v[i] = rnd(8, 30)))
-      const tabla = `<table class="tabla-datos"><caption>Panes vendidos por día</caption><tbody>${dias.map((d, i) => `<tr><th>${d}</th><td>${v[i]}</td></tr>`).join('')}</tbody></table>`
+      const [x] = elegir(1, { contables: true })
+      const tabla = `<table class="tabla-datos"><caption>${mayus(x.p)} ${concuerda(x, 'vendidos')} por día</caption><tbody>${dias.map((d, i) => `<tr><th>${d}</th><td>${v[i]}</td></tr>`).join('')}</tbody></table>`
       if (Math.random() < 0.5) {
         const i = v.indexOf(Math.max(...v))
         return {
-          pregunta: '¿Qué día se vendieron más panes?',
+          pregunta: `¿Qué día se vendieron más ${x.p}?`,
           visual: tabla,
           correcta: dias[i],
           ops: opciones(dias[i], mezclar(dias)),
           pista: 'Busca el número más grande de la columna.',
-          hablar: '¿Qué día se vendieron más panes?',
+          hablar: `¿Qué día se vendieron más ${x.p}?`,
         }
       }
       const [a, b] = mezclar([0, 1, 2, 3, 4]).slice(0, 2)
       return {
-        pregunta: `¿Cuántos panes se vendieron entre el ${dias[a].toLowerCase()} y el ${dias[b].toLowerCase()}, juntos?`,
+        pregunta: `¿Cuánt${x.f ? 'as' : 'os'} ${x.p} se vendieron entre el ${dias[a].toLowerCase()} y el ${dias[b].toLowerCase()}, juntos?`,
         visual: tabla,
         correcta: v[a] + v[b],
         ops: opciones(v[a] + v[b], [Math.abs(v[a] - v[b]), v[a] + v[b] + 1, v[a] + v[b] - 10]),
         pista: 'Busca los dos días en la tabla y suma sus números.',
-        hablar: `¿Cuántos panes se vendieron entre el ${dias[a]} y el ${dias[b]}?`,
+        hablar: `¿Cuánt${x.f ? 'as' : 'os'} ${x.p} se vendieron entre el ${dias[a]} y el ${dias[b]}?`,
       }
     },
     L() {
@@ -1036,13 +1038,14 @@ export const GEN_456 = {
       const a = rnd(2, 9) + pick([0.5, 0.25, 0.75, 0.2]),
         b = rnd(1, 6) + pick([0.5, 0.25, 0.75, 0.3])
       const t = a + b
+      const [x, y] = elegirPara([a, b])
       return {
-        pregunta: `Un queso cuesta ${bs(a)} y una leche ${bs(b)}. ¿Cuánto pagas por los dos?`,
-        visual: `<div class="visual grande">🧀🥛</div>`,
+        pregunta: `${mayus(un(x))} cuesta ${bs(a)} y ${un(y)} ${bs(b)}. ¿Cuánto pagas por los dos?`,
+        visual: `<div class="visual grande">${x.e}${y.e}</div>`,
         correcta: bs(t),
         ops: opciones(bs(t), [bs(t + 1), bs(t - 0.1), bs(Math.floor(a) + Math.floor(b))]),
         pista: 'Escribe uno debajo del otro, con la coma en la misma columna, y suma.',
-        hablar: `Un queso cuesta ${coma(a)} y una leche ${coma(b)}. ¿Cuánto pagas por los dos?`,
+        hablar: `${mayus(un(x))} cuesta ${coma(a)} y ${un(y)} ${coma(b)}. ¿Cuánto pagas por los dos?`,
       }
     },
     P() {
@@ -1081,7 +1084,8 @@ export const GEN_456 = {
         correcta: bs(precio - (precio * pc) / 100),
         ops: opciones(bs(precio - (precio * pc) / 100), [
           bs((precio * pc) / 100),
-          bs(precio - pc),
+          // El error de restar el número del % sin calcularlo; nunca bajo cero.
+          bs(precio > pc ? precio - pc : precio + pc),
           bs(precio),
         ]),
         pista: `${pc} % es ${pc} de cada 100. Calcula el descuento y réstalo del precio.`,

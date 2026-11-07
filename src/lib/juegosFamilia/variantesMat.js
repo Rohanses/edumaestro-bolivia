@@ -4,6 +4,7 @@
 // la regla, leer la balanza…). Mismo formato de ejercicio que generadores.js;
 // `ordena()` arma los de tocar en orden.
 import { emojis, mezclar, opciones, pick, rnd, tira } from './generadores.js'
+import { elegir, elegirPara, mayus, precioDe, un } from './productos.js'
 import {
   angulo,
   barras,
@@ -78,7 +79,7 @@ const continua = (pasos, a0, a1) => () => {
   return ordena({
     pregunta: `${a}, ${a + k}, ${a + 2 * k}, … Toca en orden los tres que siguen.`,
     buenos: [a + 3 * k, a + 4 * k, a + 5 * k],
-    pista: `Cada número es ${k} más que el anterior.`,
+    pista: `A cada número se le suma ${k} para llegar al siguiente.`,
   })
 }
 
@@ -92,17 +93,13 @@ const V2 = {
       nombre: 'La tienda del barrio',
       gen: {
         N: () => {
-          const [x, y] = mezclar([
-            ['🥖', 'pan'],
-            ['🥛', 'leche'],
-            ['🍌', 'plátanos'],
-            ['🍬', 'dulces'],
-            ['🥚', 'huevos'],
-          ]).slice(0, 2)
-          const a = rnd(3, 15),
-            b = rnd(2, 15)
+          const [px, py] = elegir(2, { precio: [3, 15] })
+          const x = [px.e, px.s],
+            y = [py.e, py.s]
+          const a = precioDe(px, 3, 15),
+            b = precioDe(py, 2, 15)
           return {
-            pregunta: `${x[1]} Bs ${a} y ${y[1]} Bs ${b}. ¿Cuánto pagas?`,
+            pregunta: `${mayus(un(px))} a Bs ${a} y ${un(py)} a Bs ${b}. ¿Cuánto pagas?`,
             visual: `<div class="visual">${x[0]}<span>Bs ${a}</span><span>➕</span>${y[0]}<span>Bs ${b}</span></div>`,
             correcta: `Bs ${a + b}`,
             ops: opciones(a + b, [a + b + 1, a + b - 1, a + b + 10, Math.abs(a - b)]).map(
@@ -114,9 +111,10 @@ const V2 = {
         },
         P: () => {
           const tengo = pick([20, 30, 50]),
-            cuesta = rnd(5, tengo - 3)
+            [x] = elegir(1, { precio: [5, tengo - 3] }),
+            cuesta = precioDe(x, 5, tengo - 3)
           return {
-            pregunta: `Pagas con Bs ${tengo} algo que cuesta Bs ${cuesta}. ¿Cuánto te devuelven?`,
+            pregunta: `Compras ${un(x)} ${x.e} de Bs ${cuesta} y pagas con Bs ${tengo}. ¿Cuánto te devuelven?`,
             correcta: `Bs ${tengo - cuesta}`,
             ops: opciones(tengo - cuesta, [
               tengo + cuesta,
@@ -129,11 +127,12 @@ const V2 = {
           }
         },
         L: () => {
-          const a = rnd(12, 40),
-            b = rnd(12, 40),
+          const [x, y] = elegir(2, { precio: [12, 40] })
+          const a = precioDe(x, 12, 40),
+            b = precioDe(y, 12, 40),
             paga = 100
           return {
-            pregunta: `Compras zapatillas de Bs ${a} y una mochila de Bs ${b}. Pagas con Bs ${paga}. ¿Cuánto te devuelven?`,
+            pregunta: `Compras ${un(x)} ${x.e} de Bs ${a} y ${un(y)} ${y.e} de Bs ${b}. Pagas con Bs ${paga}. ¿Cuánto te devuelven?`,
             correcta: `Bs ${paga - a - b}`,
             ops: opciones(paga - a - b, [a + b, paga - a, paga - b, paga - a - b + 10]).map(
               (v) => `Bs ${v}`,
@@ -201,7 +200,7 @@ const V2 = {
             ['Tenía 8 canicas y gané 5.', 'Suma'],
             ['Tenía 12 globos y se reventaron 4.', 'Resta'],
             ['En el bus iban 9 y subieron 6.', 'Suma'],
-            ['Había 15 panes y comimos 7.', 'Resta'],
+            ['Había 15 mandarinas y comimos 7.', 'Resta'],
             ['Junté 6 hojas y mi hermano 8 más.', 'Suma'],
             ['Tenía Bs 20 y gasté Bs 9.', 'Resta'],
             ['En el árbol había 11 pájaros y se fueron 5.', 'Resta'],
@@ -274,14 +273,15 @@ const V2 = {
         },
         P: () => {
           const g = rnd(2, 5),
-            c = rnd(2, 5)
+            c = rnd(2, 5),
+            [x] = elegir(1, { contables: true })
           return {
-            pregunta: `${g} bolsas con ${c} panes cada una. ¿Cuántos panes?`,
-            visual: `<div class="grupos">${Array.from({ length: g }, () => `<span class="grupo">${emojis('🥖', c)}</span>`).join('')}</div>`,
+            pregunta: `${g} bolsas con ${c} ${x.p} cada una. ¿Cuánt${x.f ? 'as' : 'os'} ${x.p}?`,
+            visual: `<div class="grupos">${Array.from({ length: g }, () => `<span class="grupo">${emojis(x.e, c)}</span>`).join('')}</div>`,
             correcta: g * c,
             ops: opciones(g * c, [g + c, g * c + c, g * c - 1, g * c + 1]),
             pista: `Cuenta de ${c} en ${c}, una vez por cada bolsa.`,
-            hablar: `${g} bolsas con ${c} panes cada una.`,
+            hablar: `${g} bolsas con ${c} ${x.p} cada una.`,
           }
         },
         L: () => {
@@ -705,7 +705,7 @@ const V3 = {
           return ordena({
             pregunta: `Toca en orden: la tabla del ${t} desde ${t * a}.`,
             buenos: [a, a + 1, a + 2, a + 3].map((k) => t * k),
-            pista: `Cada número es ${t} más que el anterior.`,
+            pista: `A cada número se le suma ${t} para llegar al siguiente.`,
           })
         },
         P: () => {
@@ -1366,13 +1366,14 @@ const V4 = {
         L: () => {
           const p = rnd(3, 8),
             c = rnd(15, 40),
-            precio = rnd(2, 5)
+            [x] = elegir(1, { contables: true, precio: [1, 5] }),
+            precio = precioDe(x, 2, 5)
           return {
-            pregunta: `Una familia pagó Bs ${p * c * precio} por ${p * c} panes, a Bs ${precio} cada uno, y los repartió en ${p} bolsas iguales. ¿Cuántos panes por bolsa?`,
+            pregunta: `Una familia pagó Bs ${p * c * precio} por ${p * c} ${x.p}, a Bs ${precio} cada ${x.f ? 'una' : 'uno'}, y ${x.f ? 'las' : 'los'} repartió en ${p} bolsas iguales. ¿Cuánt${x.f ? 'as' : 'os'} ${x.p} por bolsa?`,
             correcta: c,
             ops: opciones(c, [c * precio, c + p, p * c, c - 1]),
-            pista: 'El precio no hace falta: reparte los panes en las bolsas.',
-            hablar: 'Panes por bolsa.',
+            pista: `El precio no hace falta: reparte ${x.f ? 'las' : 'los'} ${x.p} en las bolsas.`,
+            hablar: `${x.p} por bolsa.`,
           }
         },
       },
@@ -2625,9 +2626,10 @@ const V6 = {
         },
         P: () => {
           const p = rnd(15, 45) / 10,
-            k = rnd(2, 5)
+            k = rnd(2, 5),
+            [x] = elegirPara([p], { contables: true })
           return {
-            pregunta: `${k} panes a ${bs(p)} cada uno. ¿Cuánto pagas?`,
+            pregunta: `${k} ${x.p} a ${bs(p)} cada ${x.f ? 'una' : 'uno'}. ¿Cuánto pagas?`,
             correcta: bs(p * k),
             ops: opciones(bs(p * k), [bs(p * k + p), bs(p + k), bs(p * k - 0.5)]),
             pista: `${coma(p)} × ${k}.`,
@@ -2637,9 +2639,11 @@ const V6 = {
         L: () => {
           const p = rnd(15, 45) / 10,
             k = rnd(2, 6),
-            pago = pick([20, 50])
+            // Se paga con un billete que alcance: el cambio nunca sale negativo.
+            pago = pick([20, 50].filter((v) => v > p * k)),
+            [x] = elegirPara([p])
           return {
-            pregunta: `${k} empanadas a ${bs(p)}. Pagas con Bs ${pago}. ¿Cambio?`,
+            pregunta: `${k} ${x.p} a ${bs(p)}. Pagas con Bs ${pago}. ¿Cambio?`,
             correcta: bs(pago - p * k),
             ops: opciones(bs(pago - p * k), [bs(p * k), bs(pago - p), bs(pago - p * k + 1)]),
             pista: `${pago} − ${coma(p)} × ${k}.`,

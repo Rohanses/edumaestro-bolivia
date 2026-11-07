@@ -237,7 +237,7 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('.papa').textContent).toContain('Mateo resolvió todo solo')
     fireEvent.click(boton('¡Seguir!'))
     expect(screen.queryByRole('dialog')).toBeNull()
-    fireEvent.click(boton('Volver al camino'))
+    fireEvent.click(boton('Al camino'))
     expect(document.querySelector('.mundo .parada .piedra img')).toBeTruthy()
   })
 
@@ -300,6 +300,24 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('.pase-planes').textContent).toContain('10 créditos')
   })
 
+  it('en la suma y resta / problemas del grado está «La tiendita de doña Rosa»', async () => {
+    yaHizoLaPrueba()
+    await montar()
+    fireEvent.click(boton('Matemática'))
+    const conTienda = cadaZona((h) => Boolean(h.querySelector('.chip-tienda')))
+    expect(conTienda.filter(Boolean)).toHaveLength(1)
+    fireEvent.click(document.querySelectorAll('.zona .letrero')[conTienda.indexOf(true)])
+    fireEvent.click(document.querySelector('.hoja-parada .chip-tienda'))
+    expect(document.querySelector('.tiendita').textContent).toContain('¿Qué quieres hacer hoy?')
+  })
+
+  it('el QR del pack abre la tiendita directo y no la vuelve a abrir al recargar', async () => {
+    window.history.replaceState(null, '', '/familia?juego=tiendita')
+    await montar()
+    expect(document.querySelector('.tiendita')).toBeTruthy()
+    expect(window.location.search).toBe('')
+  })
+
   it('en la prueba gratis no hay candados', async () => {
     await montar({ estado: 'prueba', dias: 2, hasta: Date.now() + 2 * 864e5 })
     expect(document.querySelector('.tarjeta-pase').textContent).toContain('quedan 2 días')
@@ -338,7 +356,13 @@ describe('JuegosFamilia', () => {
     const r = signo === '×' ? Number(x) * Number(y) : Number(x) / Number(y)
     fireEvent.click([...document.querySelectorAll('.op')].find((b) => b.textContent !== String(r)))
     expect(document.querySelector('.op.ok')).toBeTruthy()
-    act(() => vi.advanceTimersByTime(2700))
+    // Tras el error se explica por qué y se espera al niño: el tiempo solo no avanza.
+    const explica = document.querySelector('.explica')
+    expect(explica.textContent).toContain('Lo correcto es')
+    expect(explica.textContent).toContain(String(r))
+    act(() => vi.advanceTimersByTime(5000))
+    expect(document.querySelector('.chip-juego').textContent).toContain('1 de 6')
+    fireEvent.click(boton('Entendí'))
     expect(document.querySelector('.chip-juego').textContent).toContain('2 de 6')
   })
 

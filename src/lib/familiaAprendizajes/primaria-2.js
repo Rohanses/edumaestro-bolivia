@@ -41,7 +41,7 @@ export const ACTIVIDADES = {
       "pista": "Armen 23 y 14 con atados y sueltos, júntenlos y cuenten primero los atados."
      },
      {
-      "q": "Había 35 panes y se vendieron 12. ¿Cuántos panes quedan?",
+      "q": "Había 35 globos en la tiendita y se vendieron 12. ¿Cuántos globos quedan?",
       "o": [
        "47",
        "23",
@@ -200,7 +200,7 @@ export const ACTIVIDADES = {
     "tipo": "preguntas",
     "preguntas": [
      {
-      "q": "Hay 3 platos con 2 panes en cada uno. ¿Qué suma dice cuántos panes hay?",
+      "q": "Hay 3 platos con 2 salteñas en cada uno. ¿Qué suma dice cuántas salteñas hay?",
       "o": [
        "2 + 3",
        "2 + 2 + 2",
@@ -295,7 +295,7 @@ export const ACTIVIDADES = {
    "preparar": "Piensen juntos en cosas de la casa que van en grupos iguales: la mesa servida, los pares de zapatos, las ruedas de un triciclo.",
    "decir": "Hoy tú resuelves problemas de grupos iguales y de repartir. Y al final inventas uno para mí.",
    "explicar": [
-    "Dígale: «Para el almuerzo somos 4 y cada uno come 2 panes. ¿Cuántos panes necesitamos?». Que lo resuelva con dibujo o suma repetida.",
+    "Dígale: «Para el almuerzo somos 4 y cada uno come 2 choclos. ¿Cuántos choclos necesitamos?». Que lo resuelva con dibujo o suma repetida.",
     "Dígale uno de repartir: «Tengo 20 Bs. y los reparto igual entre mis 4 hijos. ¿Cuánto le toca a cada uno?». Antes de resolver, que le diga si va a juntar grupos o repartir.",
     "Pídale que invente un problema de grupos iguales y que le explique cómo se resuelve."
    ],

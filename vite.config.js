@@ -112,6 +112,21 @@ export default defineConfig({
             handler: 'NetworkOnly',
           },
           {
+            // LOS DIBUJOS DEL ESPACIO FAMILIA SE GUARDAN EN EL CELULAR (dueño,
+            // 07-11-2026, idea de Kolibri: que funcione con poca señal). Son 64
+            // imágenes 3D y mapas (~1,4 MB) que no entran en el precaché —son
+            // .webp y no todos los maestros las necesitan—, así que sin esto se
+            // bajaban de nuevo y con datos flojos el juego salía sin dibujos.
+            // Son las mismas para todos: no hay ningún dato de nadie.
+            urlPattern: /\/familia\/.+\.(?:webp|png|jpg|svg)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'familia-dibujos',
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
             handler: 'CacheFirst',
             options: {

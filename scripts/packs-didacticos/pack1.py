@@ -150,11 +150,19 @@ h7 = pagina(P1, 7, T1, 'Observo los aprendizajes', 'Lista de cotejo · 35 estudi
     M1, 'tiendita', nombre=False)
 doc('p1-07-lista-cotejo', [h7], horizontal=True)
 
-tira = '''<div class="tarj corte" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:4px">
+# El QR abre «La tiendita de doña Rosa» en el Espacio familia (dueño, 07-11-2026):
+# la misma tiendita, ahora en el celular. img/qr-tiendita.svg sale de
+# node -e "require('qrcode').toString('https://pdcfaster.com/familia?juego=tiendita',{type:'svg',margin:0})…"
+QR_TIENDITA = open(IMG + 'qr-tiendita.svg', encoding='utf-8').read()
+tira = f'''<div class="tarj corte" style="flex:1;display:flex;gap:12px;align-items:stretch">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:4px">
 <div style="font-size:19px;font-weight:700">¡Juguemos a la tiendita en familia!</div>
-<div style="font-size:14px">Nombre: ______________________________ &nbsp; Fecha: ___________</div>
+<div style="font-size:14px">Nombre: ________________________ &nbsp; Fecha: _________</div>
 <div style="font-size:14px">En 10 minutos: dibujen colores de <b>Bs 28</b> y pegamento de <b>Bs 17</b>. Paguen con <b>Bs 50</b> de juguete. Calculen el total y el cambio.</div>
 <div style="font-size:15px">Total: Bs ________ &nbsp;&nbsp; Cambio: Bs ________</div>
-<div style="font-size:14px">Pregunten: «¿Cómo lo pensaste?» &nbsp;&nbsp; Firma familiar: __________________</div></div>'''
+<div style="font-size:14px">Pregunten: «¿Cómo lo pensaste?» &nbsp; Firma familiar: ______________</div></div>
+<div style="flex:none;width:1.35in;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-left:2px dashed #999;padding-left:10px">
+<div style="width:1.15in;height:1.15in">{QR_TIENDITA.replace('<svg ', '<svg width="100%" height="100%" ')}</div>
+<div style="font-size:11.5px;font-weight:700;text-align:center;line-height:1.15">Y en el celular:<br>La tiendita de doña Rosa</div></div></div>'''
 h8 = pagina(P1, 8, T1, 'La tiendita llega a casa', 'Cuatro tiras iguales · entrega una a cada familia', tira * 4, M1, 'tiendita', nombre=False)
 doc('p1-08-tiras-familias', [h8])

@@ -10,8 +10,10 @@
 // con `items` (lo que el niño toca en orden) y `correcta` = los items en el
 // orden bueno unidos con ' · '.
 import { emojis, enLetras, mezclar, opciones, pick, rnd } from './generadores.js'
+import { elegir, elegirPara, precioDe, un } from './productos.js'
 import { VARIANTES_LENG } from './variantesLeng.js'
 import { VARIANTES_MAT } from './variantesMat.js'
+import { VARIANTES_RECTA } from './variantesRecta.js'
 
 const SEP = ' · '
 const COLORES = ['var(--fam)', 'var(--sun)', '#5b9bd5', '#e0892b', '#a77bd1']
@@ -143,11 +145,13 @@ const V1 = {
             diez = Math.random() < 0.5
           const ok = diez ? n + 10 : n - 10
           return {
-            pregunta: `¿Cuánto es ${diez ? '10 más' : '10 menos'} que ${n}?`,
+            // «10 más que 41» suena a comparar (mayor que), no a sumar (dueño,
+            // 07-11-2026): la operación se escribe como en el cuaderno.
+            pregunta: `¿Cuánto es ${n} ${diez ? '+' : '−'} 10?`,
             correcta: ok,
             ops: opciones(ok, [diez ? n + 1 : n - 1, diez ? n - 10 : n + 10, ok + 1]),
             pista: 'Solo cambia la decena: sube o baja uno el primer número.',
-            hablar: `¿Cuánto es ${diez ? 'diez más' : 'diez menos'} que ${n}?`,
+            hablar: `¿Cuánto es ${n} ${diez ? 'más' : 'menos'} diez?`,
           }
         },
       },
@@ -209,8 +213,9 @@ const V1 = {
       nombre: 'La tiendita',
       gen: {
         N: () => {
-          const [a, b] = [rnd(1, 4), rnd(1, 4)]
-          const [x, y] = mezclar(['🍬', '🍭', '🍌', '🥚', '🍞']).slice(0, 2)
+          const [px, py] = elegir(2, { precio: [1, 4] })
+          const [a, b] = [precioDe(px, 1, 4), precioDe(py, 1, 4)]
+          const [x, y] = [px.e, py.e]
           return {
             pregunta: `${x} cuesta Bs ${a} y ${y} cuesta Bs ${b}. ¿Cuánto pagas por los dos?`,
             visual: `<div class="visual">${x}<span>Bs ${a}</span><span>➕</span>${y}<span>Bs ${b}</span></div>`,
@@ -238,14 +243,15 @@ const V1 = {
           const a = rnd(5, 9),
             b = rnd(3, 9),
             paga = 20
+          const [x, y] = elegirPara([a, b])
           return {
-            pregunta: `Compras pan 🥖 de Bs ${a} y leche 🥛 de Bs ${b}. Pagas con Bs ${paga}. ¿Cuánto te devuelven?`,
+            pregunta: `Compras ${un(x)} ${x.e} de Bs ${a} y ${un(y)} ${y.e} de Bs ${b}. Pagas con Bs ${paga}. ¿Cuánto te devuelven?`,
             correcta: `Bs ${paga - a - b}`,
             ops: opciones(paga - a - b, [a + b, paga - a, paga - a - b + 1, paga - b]).map(
               (v) => `Bs ${v}`,
             ),
             pista: 'Primero suma lo que compras. Después cuenta desde ese número hasta 20.',
-            hablar: `Pan de ${a} y leche de ${b}. Pagas con veinte. ¿Cuánto te devuelven?`,
+            hablar: `${un(x)} de ${a} y ${un(y)} de ${b}. Pagas con veinte. ¿Cuánto te devuelven?`,
           }
         },
       },
@@ -768,5 +774,12 @@ const OBJ = { círculo: '⚽', triángulo: '🍕', cuadrado: '🖼️', rectáng
 const forma1 = (k) =>
   `<svg class="figura" viewBox="0 0 60 58" role="img" aria-label="Figura"><g stroke="var(--fam-deep)" stroke-width="2.5">${FIG[k]('var(--sun)')}</g></svg>`
 
-export const VARIANTES = { ...V1, ...VARIANTES_MAT, ...VARIANTES_LENG }
+const BASE = { ...V1, ...VARIANTES_MAT, ...VARIANTES_LENG }
+// Los juegos de la recta se SUMAN a los que ya tiene cada aprendizaje.
+export const VARIANTES = Object.fromEntries(
+  [...new Set([...Object.keys(BASE), ...Object.keys(VARIANTES_RECTA)])].map((id) => [
+    id,
+    [...(BASE[id] ?? []), ...(VARIANTES_RECTA[id] ?? [])],
+  ]),
+)
 export { SEP }
