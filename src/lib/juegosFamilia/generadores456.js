@@ -1081,7 +1081,8 @@ export const GEN_456 = {
         correcta: bs(precio - (precio * pc) / 100),
         ops: opciones(bs(precio - (precio * pc) / 100), [
           bs((precio * pc) / 100),
-          bs(precio - pc),
+          // El error de restar el número del % sin calcularlo; nunca bajo cero.
+          bs(precio > pc ? precio - pc : precio + pc),
           bs(precio),
         ]),
         pista: `${pc} % es ${pc} de cada 100. Calcula el descuento y réstalo del precio.`,
