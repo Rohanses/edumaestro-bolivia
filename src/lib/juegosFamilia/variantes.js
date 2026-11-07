@@ -143,11 +143,13 @@ const V1 = {
             diez = Math.random() < 0.5
           const ok = diez ? n + 10 : n - 10
           return {
-            pregunta: `¿Cuánto es ${diez ? '10 más' : '10 menos'} que ${n}?`,
+            // «10 más que 41» suena a comparar (mayor que), no a sumar (dueño,
+            // 07-11-2026): la operación se escribe como en el cuaderno.
+            pregunta: `¿Cuánto es ${n} ${diez ? '+' : '−'} 10?`,
             correcta: ok,
             ops: opciones(ok, [diez ? n + 1 : n - 1, diez ? n - 10 : n + 10, ok + 1]),
             pista: 'Solo cambia la decena: sube o baja uno el primer número.',
-            hablar: `¿Cuánto es ${diez ? 'diez más' : 'diez menos'} que ${n}?`,
+            hablar: `¿Cuánto es ${n} ${diez ? 'más' : 'menos'} diez?`,
           }
         },
       },

@@ -78,7 +78,7 @@ const continua = (pasos, a0, a1) => () => {
   return ordena({
     pregunta: `${a}, ${a + k}, ${a + 2 * k}, … Toca en orden los tres que siguen.`,
     buenos: [a + 3 * k, a + 4 * k, a + 5 * k],
-    pista: `Cada número es ${k} más que el anterior.`,
+    pista: `A cada número se le suma ${k} para llegar al siguiente.`,
   })
 }
 
@@ -705,7 +705,7 @@ const V3 = {
           return ordena({
             pregunta: `Toca en orden: la tabla del ${t} desde ${t * a}.`,
             buenos: [a, a + 1, a + 2, a + 3].map((k) => t * k),
-            pista: `Cada número es ${t} más que el anterior.`,
+            pista: `A cada número se le suma ${t} para llegar al siguiente.`,
           })
         },
         P: () => {
