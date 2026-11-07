@@ -30,8 +30,8 @@ ON CONFLICT (clave) DO UPDATE
 -- ilimitados hasta el 31-12. Mismo plan al aprobar; el candado del Pase vive en
 -- el frontend y se abre con cualquier plan vigente.
 INSERT INTO public.cat_paquetes (clave, nombre, descripcion, creditos, precio, destacado, activo, orden)
-VALUES ('ilimitado-familia-2026', 'Todos tus hijos ilimitados hasta el 31 de diciembre',
-        'Los juegos del Espacio familia abiertos para todos tus hijos, sin pagar el Pase de cada uno. Última promoción del año.',
+VALUES ('ilimitado-familia-2026', 'Hasta 5 hijos ilimitados hasta el 31 de diciembre',
+        'Los juegos del Espacio familia abiertos para hasta 5 hijos, sin pagar el Pase de cada uno. Última promoción del año.',
         0, 30, false, true, 91)
 ON CONFLICT (clave) DO UPDATE
   SET nombre = EXCLUDED.nombre, descripcion = EXCLUDED.descripcion,

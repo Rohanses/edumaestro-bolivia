@@ -47,6 +47,7 @@ import { traducirError } from '../lib/traducirError.js'
 import { estadoPaseHijo } from '../lib/paseFamilia.js'
 import { esIlimitado } from '../lib/planes.js'
 import {
+  HIJOS_PROMO,
   PROMO_ILIMITADO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
@@ -120,7 +121,12 @@ export default function Familia() {
   // que poder probar todo, igual que no gasta créditos en los PDC.
   // Lo mismo una cuenta con acceso ilimitado vigente (promo hasta el 31-12,
   // lib/promoIlimitado.js): todos sus hijos juegan sin Pase.
-  const sinCobro = esIlimitado(profile)
+  // La promo cubre a los primeros HIJOS_PROMO hijos registrados (dueño,
+  // 07-11-2026); desde el siguiente se paga el Pase de siempre.
+  const indiceHijo = propio ? (propios ?? []).findIndex((h) => h.id === propio.id) : -1
+  const sinCobro =
+    profile?.rol === 'admin' ||
+    (esIlimitado(profile) && indiceHijo >= 0 && indiceHijo < HIJOS_PROMO)
   const pase = propio ? estadoPaseHijo(propio, undefined, { admin: sinCobro }) : null
   const alPagar = (h) => {
     if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? h : x)))
@@ -340,7 +346,7 @@ export default function Familia() {
         <>
           {/* Promo de fin de año: la de Bs 30 si es cuenta de familia; un
               maestro ve la suya (Bs 33), que también abre a sus hijos. */}
-          {profile && !sinCobro && promoAbierta() && (
+          {profile && !esIlimitado(profile) && promoAbierta() && (
             <button
               type="button"
               onClick={() => abrirRecarga('promo-familia')}
@@ -350,7 +356,7 @@ export default function Familia() {
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold text-slate-900">
                   {profile.tipo_cuenta === 'familia'
-                    ? `Todos tus hijos ilimitados hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precioFamilia}`
+                    ? `Hasta ${HIJOS_PROMO} hijos ilimitados hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precioFamilia}`
                     : `Todo ilimitado hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precio}, también tus hijos`}
                 </span>
                 <span className="block text-xs text-slate-600">
