@@ -59,7 +59,7 @@ export const PROBLEMAS = [
     q: '¿Qué número sigue en la serie 2, 5, 8, 11, …?',
     ops: ['14', '13', '15', '22'],
     pista: '¿Cuánto aumenta de un número al siguiente?',
-    como: 'Cada número es 3 más que el anterior: 11 + 3 = 14.',
+    como: 'A cada número se le suma 3: 11 + 3 = 14.',
   },
   {
     id: 'n-saltenas',
