@@ -1953,6 +1953,67 @@ function listo(e) {
   return true
 }
 
+// ── Ronda a medias (07-11-2026) ──────────────────────────────────────────────
+const hoyLocal = () => new Date().toLocaleDateString('sv')
+
+function leerRonda(clave, { nivel, variante, prueba }) {
+  try {
+    const g = JSON.parse(localStorage.getItem(clave) || 'null')
+    if (!g || g.fecha !== hoyLocal()) return null
+    if (g.nivel !== nivel || (g.variante ?? null) !== (variante ?? null) || !!g.prueba !== !!prueba)
+      return null
+    const j = g.j
+    if (!j || !Array.isArray(j.ronda) || j.i <= 0 || j.i >= j.ronda.length || j.fin) return null
+    return { ...j, marca: null, pista: '' }
+  } catch {
+    return null
+  }
+}
+function guardarRonda(clave, { nivel, variante, prueba, j }) {
+  try {
+    localStorage.setItem(
+      clave,
+      JSON.stringify({ fecha: hoyLocal(), nivel, variante: variante ?? null, prueba: !!prueba, j }),
+    )
+  } catch {
+    /* sin almacenamiento: empezará de nuevo */
+  }
+}
+function borrarRonda(clave) {
+  try {
+    localStorage.removeItem(clave)
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+/**
+ * Lo que aprende de un error (dueño, 07-11-2026): qué eligió, cuál era y por
+ * qué, en la prueba de inicio, en los juegos y en el repaso. Se queda en
+ * pantalla hasta que toca «Entendí»: así el error enseña en vez de pasar.
+ */
+export function Explica({ elegida, correcta, porque, ordenar, ultima, onSeguir }) {
+  const ver = (v) => (ordenar ? String(v).split(SEP).join(' → ') : String(v))
+  return (
+    <div className="explica" role="status">
+      <div className="ex-fila mal">
+        <span aria-hidden="true">✗</span> Elegiste: <b>{ver(elegida)}</b>
+      </div>
+      <div className="ex-fila bien">
+        <span aria-hidden="true">✓</span> Lo correcto es: <b>{ver(correcta)}</b>
+      </div>
+      {porque ? (
+        <p className="ex-porque">
+          <b>¿Por qué?</b> {porque}
+        </p>
+      ) : null}
+      <button type="button" className="jugar ex-seguir" onClick={onSeguir}>
+        {ultima ? 'Entendí, ver cómo me fue ›' : 'Entendí, sigamos ›'}
+      </button>
+    </div>
+  )
+}
+
 function Juego({
   a,
   pr,
@@ -1966,7 +2027,15 @@ function Juego({
 }) {
   const repaso = pr.nivel === 'OK'
   const nivel = repaso ? 'L' : pr.nivel
+  // Seguir donde quedó (dueño, 07-11-2026, idea de Oppia): si una llamada o la
+  // batería cortan la ronda, al volver el mismo día sigue en la misma pregunta
+  // en vez de empezar de cero. La carrera de 60 s no se guarda: el reloj manda.
+  const claveRonda = `familia-ronda:${hijo.id}:${a.id}`
+  const [retomada] = useState(() =>
+    reto ? null : leerRonda(claveRonda, { nivel, variante, prueba }),
+  )
   const [j, setJ] = useState(() => {
+    if (retomada) return retomada
     // Para «¿Verdad o mentira?»: la respuesta que se muestra, mitad de las
     // veces la correcta y mitad una equivocada. Se elige al armar la ronda.
     const ronda = (prueba ? armarPrueba(a.id) : armarRonda(a.id, nivel, reto, variante)).map(
@@ -1995,6 +2064,13 @@ function Juego({
   })
   const e = j.ronda[j.i]
   const terminado = useRef(false)
+  useEffect(() => {
+    if (reto || j.carrera) return
+    if (j.fin || terminado.current) return borrarRonda(claveRonda)
+    // Se guarda entre pregunta y pregunta, nunca con una respuesta a medio marcar.
+    if (!j.marca && (j.i > 0 || j.res.length))
+      guardarRonda(claveRonda, { nivel, variante, prueba, j })
+  }, [j, reto, nivel, variante, prueba, claveRonda])
   const [sonido, setSonido] = useState(() => {
     try {
       return localStorage.getItem('familia-sonido') !== 'no'
@@ -2069,10 +2145,8 @@ function Juego({
   }, [j, terminar])
 
   // Tras responder, pasa a la siguiente sola: no se traba al niño.
-  useEffect(() => {
-    if (!j.marca) return
-    const espera = j.carrera ? (j.marca.ok ? 450 : 1600) : j.marca.ok ? 1000 : 2600
-    const t = setTimeout(() => {
+  const avanzar = useCallback(
+    () =>
       setJ((x) => {
         const sig = { ...x, i: x.i + 1, intentos: 0, pista: '', marca: null, vioTexto: false }
         if (sig.i >= x.ronda.length) {
@@ -2080,10 +2154,18 @@ function Juego({
           return { ...sig, i: x.i, fin: true }
         }
         return sig
-      })
-    }, espera)
+      }),
+    [terminar],
+  )
+  useEffect(() => {
+    if (!j.marca) return
+    // Dueño, 07-11-2026: cuando se equivoca, que aprenda por qué y cuál es lo
+    // correcto. Antes la explicación pasaba sola en 2,6 s y no alcanzaba a
+    // leerla; ahora espera a que toque «Entendí». Sólo la carrera sigue sola.
+    if (!j.marca.ok && !j.carrera) return
+    const t = setTimeout(avanzar, j.carrera ? (j.marca.ok ? 450 : 1600) : 1000)
     return () => clearTimeout(t)
-  }, [j.marca, j.carrera, terminar])
+  }, [j.marca, j.carrera, avanzar])
 
   const cambiar = (patch) =>
     setJ((x) => ({ ...x, ronda: x.ronda.map((y, k) => (k === x.i ? { ...y, ...patch } : y)) }))
@@ -2159,6 +2241,7 @@ function Juego({
           ok: false,
           elegida: String(o),
           texto: `Era ${e.correcta}. ${porque || e.pista || ''}`,
+          porque: porque || e.pista || '',
         },
       }))
       return
@@ -2385,6 +2468,11 @@ function Juego({
             }}
           />
         ) : null}
+        {retomada && j.i === retomada.i && !j.marca ? (
+          <div className="msg retomada" role="status">
+            ▶ Seguimos donde quedaste: pregunta {j.i + 1} de {j.ronda.length}.
+          </div>
+        ) : null}
         <div
           className={`opciones ${largas ? 'largas' : ''} ${modo === 'globos' && !conMesa ? 'globos' : ''}`}
           hidden={ocultas || vfActivo || ordenar}
@@ -2431,11 +2519,23 @@ function Juego({
             </button>
           </>
         ) : null}
+        {j.marca && !j.marca.ok && !j.carrera ? (
+          <Explica
+            elegida={j.marca.elegida}
+            correcta={e.correcta}
+            porque={j.marca.porque}
+            ordenar={ordenar}
+            ultima={j.i + 1 >= j.ronda.length}
+            onSeguir={avanzar}
+          />
+        ) : null}
         <Compa
           estado={j.marca ? (j.marca.ok ? 'bien' : 'mal') : j.pista ? 'piensa' : 'espera'}
           texto={
             j.marca
-              ? j.marca.texto
+              ? j.marca.ok || j.carrera
+                ? j.marca.texto
+                : 'Equivocarse también enseña. Mira por qué y seguimos.'
               : j.pista
                 ? 'Tranquilo, mira la pista y vuelve a intentar.'
                 : vfActivo

@@ -46,7 +46,7 @@ import {
   sumarSegundos,
 } from '../../lib/juegosFamilia/progreso.js'
 import { traducirError } from '../../lib/traducirError.js'
-import { Comparacion, Escalera, Ic, MetaEnVivo, Subida } from './JuegosFamilia.jsx'
+import { Comparacion, Escalera, Explica, Ic, MetaEnVivo, Subida } from './JuegosFamilia.jsx'
 import { ICONO, ICONO_ESCALON, KUSI, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import {
   MAPA_ALTO,
@@ -1049,31 +1049,34 @@ function Juego({
     return () => clearInterval(t)
   }, [hijo.id])
 
-  // Tras responder pasa a la siguiente sola; si falló, le da tiempo de leer.
+  const avanzar = useCallback(
+    () =>
+      setJ((x) => {
+        const sig = {
+          ...x,
+          i: x.i + 1,
+          intentos: 0,
+          conPista: false,
+          descartadas: [],
+          marca: null,
+        }
+        if (sig.i >= ronda.length) {
+          Promise.resolve().then(() => terminar(sig))
+          return { ...sig, i: x.i }
+        }
+        return sig
+      }),
+    [ronda.length, terminar],
+  )
+
+  // Si acertó pasa sola a la siguiente. Si falló, se queda mostrando qué eligió,
+  // cuál era la buena y por qué, hasta que toque «Entendí» (dueño, 07-11-2026):
+  // con 3,8 s el chico no alcanzaba a leer la explicación.
   useEffect(() => {
-    if (!j.marca) return
-    const t = setTimeout(
-      () => {
-        setJ((x) => {
-          const sig = {
-            ...x,
-            i: x.i + 1,
-            intentos: 0,
-            conPista: false,
-            descartadas: [],
-            marca: null,
-          }
-          if (sig.i >= ronda.length) {
-            Promise.resolve().then(() => terminar(sig))
-            return { ...sig, i: x.i }
-          }
-          return sig
-        })
-      },
-      j.marca.ok ? 1100 : 3800,
-    )
+    if (!j.marca?.ok) return
+    const t = setTimeout(avanzar, 1100)
     return () => clearTimeout(t)
-  }, [j.marca, ronda.length, terminar])
+  }, [j.marca, avanzar])
 
   if (!e) return null
   const responder = (o) => {
@@ -1204,9 +1207,13 @@ function Juego({
         ) : null}
         {j.marca?.ok ? <div className="bien">{j.marca.texto}</div> : null}
         {j.marca && !j.marca.ok ? (
-          <div className="pista">
-            💡 <span>{j.marca.texto}</span>
-          </div>
+          <Explica
+            elegida={j.marca.elegida}
+            correcta={e.correcta}
+            porque={j.marca.texto}
+            ultima={j.i + 1 >= ronda.length}
+            onSeguir={avanzar}
+          />
         ) : null}
       </div>
     </section>
