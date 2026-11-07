@@ -300,6 +300,24 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('.pase-planes').textContent).toContain('10 créditos')
   })
 
+  it('en la suma y resta / problemas del grado está «La tiendita de doña Rosa»', async () => {
+    yaHizoLaPrueba()
+    await montar()
+    fireEvent.click(boton('Matemática'))
+    const conTienda = cadaZona((h) => Boolean(h.querySelector('.chip-tienda')))
+    expect(conTienda.filter(Boolean)).toHaveLength(1)
+    fireEvent.click(document.querySelectorAll('.zona .letrero')[conTienda.indexOf(true)])
+    fireEvent.click(document.querySelector('.hoja-parada .chip-tienda'))
+    expect(document.querySelector('.tiendita').textContent).toContain('¿Qué quieres hacer hoy?')
+  })
+
+  it('el QR del pack abre la tiendita directo y no la vuelve a abrir al recargar', async () => {
+    window.history.replaceState(null, '', '/familia?juego=tiendita')
+    await montar()
+    expect(document.querySelector('.tiendita')).toBeTruthy()
+    expect(window.location.search).toBe('')
+  })
+
   it('en la prueba gratis no hay candados', async () => {
     await montar({ estado: 'prueba', dias: 2, hasta: Date.now() + 2 * 864e5 })
     expect(document.querySelector('.tarjeta-pase').textContent).toContain('quedan 2 días')
