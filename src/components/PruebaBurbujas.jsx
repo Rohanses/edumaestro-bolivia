@@ -145,14 +145,21 @@ export default function PruebaBurbujas({
     }
   }
 
-  const guardar = (clave, respuestas) => {
-    const r = guardarLectura({ trabajos, notas, lecturas }, curso.id, trabajo.id, clave, respuestas)
+  const guardar = (clave, respuestas, dudosas = []) => {
+    const r = guardarLectura(
+      { trabajos, notas, lecturas },
+      curso.id,
+      trabajo.id,
+      clave,
+      respuestas,
+      dudosas,
+    )
     onLecturas(r.lecturas)
     onNotas(r.notas)
     return r.resultado
   }
 
-  async function alLeer({ texto, respuestas }) {
+  async function alLeer({ texto, respuestas, dudosas = [] }) {
     const qr = leerQRHoja(texto)
     if (!qr) throw new Error('Ese QR no es de una hoja de respuestas de PDCFast.')
     if (qr.pruebaId !== trabajo.id) throw new Error('Esa hoja es de otra prueba.')
@@ -164,8 +171,12 @@ export default function PruebaBurbujas({
     if (!codigos) setCodigos(mapa)
     const clave = mapa[qr.codigo]
     if (!clave) throw new Error('Esa hoja es de un estudiante que no está en este curso.')
-    const { aciertos, total } = guardar(clave, respuestas)
-    return `✓ ${nombreDe(clave)}: ${aciertos} de ${total}`
+    const { aciertos, total } = guardar(clave, respuestas, dudosas)
+    return `✓ ${nombreDe(clave)}: ${aciertos} de ${total}${
+      dudosas.length
+        ? ` · revisa ${dudosas.length === 1 ? 'la pregunta' : 'las preguntas'} ${dudosas.map((i) => i + 1).join(', ')} en Resultados`
+        : ''
+    }`
   }
 
   async function imprimirHojas() {
@@ -434,9 +445,9 @@ export default function PruebaBurbujas({
           ) : (
             <>
               <p className="text-sm text-slate-700">
-                Pon cada hoja sobre la mesa, con buena luz y entera en la pantalla. La nota se
-                guarda sola y la cámara pasa a la siguiente. Llevas {conHoja.length} de{' '}
-                {estudiantes.length}.
+                Corta cada hoja por la línea punteada y ponla sobre la mesa, con buena luz y entera
+                en la pantalla. La nota se guarda sola y la cámara pasa a la siguiente. Llevas{' '}
+                {conHoja.length} de {estudiantes.length}.
               </p>
               <button
                 type="button"
@@ -506,6 +517,11 @@ export default function PruebaBurbujas({
                   ) : (
                     <span className="text-xs text-slate-400">sin hoja</span>
                   )}
+                  {r.lectura?.d?.length ? (
+                    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                      ⚠️ revisar {r.lectura.d.length}
+                    </span>
+                  ) : null}
                 </button>
                 {revisando === r.clave ? (
                   <div className="space-y-1 px-3 pb-3">
@@ -514,8 +530,12 @@ export default function PruebaBurbujas({
                     </p>
                     {prueba.preguntas.map((p, i) => {
                       const marcada = r.lectura?.r?.[i] ?? null
+                      const dudosa = (r.lectura?.d ?? []).includes(i)
                       return (
-                        <div key={i} className="flex items-center gap-1">
+                        <div
+                          key={i}
+                          className={`flex items-center gap-1 ${dudosa ? 'rounded-md bg-accent-soft/70' : ''}`}
+                        >
                           <span className="w-6 text-right text-xs font-bold text-slate-600">
                             {i + 1}
                           </span>
@@ -526,9 +546,11 @@ export default function PruebaBurbujas({
                               aria-pressed={marcada === k}
                               onClick={() => {
                                 const actual = r.lectura?.r ?? prueba.preguntas.map(() => null)
+                                // Corregida a mano: deja de estar en duda.
                                 guardar(
                                   r.clave,
                                   actual.map((x, j) => (j === i ? (x === k ? null : k) : x)),
+                                  (r.lectura?.d ?? []).filter((j) => j !== i),
                                 )
                               }}
                               className={burbuja(
@@ -541,6 +563,7 @@ export default function PruebaBurbujas({
                           ))}
                           <span className="pl-1 text-xs text-slate-500">
                             {textoRespuesta(marcada)}
+                            {dudosa ? ' · ⚠️ mírala en la hoja' : ''}
                           </span>
                         </div>
                       )

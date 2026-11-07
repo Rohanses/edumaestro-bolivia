@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './useAuth.js'
 import { TourContext } from './tourContext.js'
 import { supabase } from '../lib/supabase.js'
@@ -67,8 +67,13 @@ export function TourProvider({ children }) {
   // Autoinicio: primera visita de un usuario con la bandera en falso. Sólo una
   // vez por carga de la app. La migración marca a los usuarios existentes como
   // completada=true, así que aquí sólo entran cuentas realmente nuevas.
+  // Arranca en el Inicio, que es donde está el botón que señala. Antes saltaba
+  // desde cualquier pantalla y llevaba al Inicio a la fuerza: con el registro
+  // en pasos (13-10-2026) eso sacaba al maestro nuevo de /bienvenida a mitad
+  // del paso 2. Ahora espera a que llegue al Inicio por su cuenta.
+  const { pathname } = useLocation()
   useEffect(() => {
-    if (autoIntentado.current || !profile) return
+    if (autoIntentado.current || !profile || pathname !== '/dashboard') return
     autoIntentado.current = true
     const yaVista = localStorage.getItem(claveVista('pdc')) === '1'
     if (profile.guia_pdc_completada === true || yaVista) return
@@ -78,7 +83,7 @@ export function TourProvider({ children }) {
       iniciar('pdc')
     }, 700)
     return () => clearTimeout(t)
-  }, [profile, navigate, iniciar])
+  }, [profile, pathname, navigate, iniciar])
 
   const value = { activo: !!nombre, nombre, iniciar, cerrar }
 

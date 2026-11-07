@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 212" role="img" aria-label="Una regla numerada del 0 al 15. Encima, un lápiz con la punta de atrás justo en el 0 y la otra punta en el 12. Una flecha marca que el 0 no está en el borde de la regla. Abajo dice: el lápiz mide 12 cm." stroke-linecap="round" stroke-linejoin="round">
+<rect x="8" y="80" width="324" height="52" rx="4" class="soft"/><rect x="8" y="80" width="324" height="52" rx="4" class="ink" stroke-width="2.5"/>
+<line x1="22" y1="80" x2="22" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl b" x="22" y="120" font-size="13" text-anchor="middle">0</text>
+<line x1="32" y1="80" x2="32" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="42" y1="80" x2="42" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="42" y="120" font-size="13" text-anchor="middle">1</text>
+<line x1="52" y1="80" x2="52" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="62" y1="80" x2="62" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="62" y="120" font-size="13" text-anchor="middle">2</text>
+<line x1="72" y1="80" x2="72" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="82" y1="80" x2="82" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="82" y="120" font-size="13" text-anchor="middle">3</text>
+<line x1="92" y1="80" x2="92" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="102" y1="80" x2="102" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="102" y="120" font-size="13" text-anchor="middle">4</text>
+<line x1="112" y1="80" x2="112" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="122" y1="80" x2="122" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="122" y="120" font-size="13" text-anchor="middle">5</text>
+<line x1="132" y1="80" x2="132" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="142" y1="80" x2="142" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="142" y="120" font-size="13" text-anchor="middle">6</text>
+<line x1="152" y1="80" x2="152" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="162" y1="80" x2="162" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="162" y="120" font-size="13" text-anchor="middle">7</text>
+<line x1="172" y1="80" x2="172" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="182" y1="80" x2="182" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="182" y="120" font-size="13" text-anchor="middle">8</text>
+<line x1="192" y1="80" x2="192" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="202" y1="80" x2="202" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="202" y="120" font-size="13" text-anchor="middle">9</text>
+<line x1="212" y1="80" x2="212" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="222" y1="80" x2="222" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="222" y="120" font-size="13" text-anchor="middle">10</text>
+<line x1="232" y1="80" x2="232" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="242" y1="80" x2="242" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="242" y="120" font-size="13" text-anchor="middle">11</text>
+<line x1="252" y1="80" x2="252" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="262" y1="80" x2="262" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl b" x="262" y="120" font-size="13" text-anchor="middle">12</text>
+<line x1="272" y1="80" x2="272" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="282" y1="80" x2="282" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="282" y="120" font-size="13" text-anchor="middle">13</text>
+<line x1="292" y1="80" x2="292" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="302" y1="80" x2="302" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="302" y="120" font-size="13" text-anchor="middle">14</text>
+<line x1="312" y1="80" x2="312" y2="90" class="ink" stroke-width="1.3"/>
+<line x1="322" y1="80" x2="322" y2="98" class="ink" stroke-width="2"/>
+<text class="lbl" x="322" y="120" font-size="13" text-anchor="middle">15</text>
+<rect x="22" y="48" width="216" height="16" rx="2" class="warm"/><rect x="22" y="48" width="216" height="16" rx="2" class="ink" stroke-width="2.5"/>
+<polygon points="238,48 262,56 238,64" class="soft"/><polygon points="238,48 262,56 238,64" class="ink" stroke-width="2.5"/>
+<line x1="254" y1="53" x2="262" y2="56" class="ink" stroke-width="3"/>
+<line x1="22" y1="40" x2="22" y2="80" class="ink" stroke-width="2" stroke-dasharray="3 4"/>
+<line x1="262" y1="40" x2="262" y2="80" class="ink" stroke-width="2" stroke-dasharray="3 4"/>
+<text class="lbl b" x="16" y="30" font-size="14" text-anchor="start">empieza en el 0</text>
+<text class="lbl b" x="262" y="30" font-size="14" text-anchor="middle">llega al 12</text>
+<line x1="32" y1="160" x2="23" y2="136" class="ink" stroke-width="2.5"/><polyline points="29.1,141.2 23,136 21.9,143.9" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="36" y="170" font-size="14" text-anchor="start">El 0 no es el borde de la regla</text>
+<text class="lbl b" x="170" y="200" font-size="16" text-anchor="middle">El lápiz mide 12 cm</text>
+</svg>

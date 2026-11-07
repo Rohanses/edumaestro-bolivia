@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 272" role="img" aria-label="Un colgador de ropa colgado de la manija de una puerta, con una bolsita amarrada en cada punta. La bolsita de la izquierda está más abajo: ese lado baja y pesa más. La de la derecha está más arriba: sube y pesa menos." stroke-linecap="round" stroke-linejoin="round">
+<rect x="150" y="8" width="40" height="14" rx="4" class="soft"/><rect x="150" y="8" width="40" height="14" rx="4" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="200" y="20" font-size="13" text-anchor="start">manija de la puerta</text>
+<path d="M 170 22 L 170 34 Q 170 44 162 44 Q 156 44 156 38" class="ink" stroke-width="3"/>
+<line x1="170" y1="34" x2="170" y2="56" class="ink" stroke-width="3"/>
+<polygon points="170,56 274,80 66,112" class="ink" stroke-width="3.5"/>
+<line x1="66" y1="112" x2="66" y2="152" class="ink" stroke-width="2"/>
+<path d="M 36 160 Q 32 214 66 214 Q 100 214 96 160 Z" class="warm"/><path d="M 36 160 Q 32 214 66 214 Q 100 214 96 160 Z" class="ink" stroke-width="2.5"/>
+<ellipse cx="66" cy="156" rx="12" ry="5" class="warm"/><ellipse cx="66" cy="156" rx="12" ry="5" class="ink" stroke-width="2"/>
+<line x1="274" y1="80" x2="274" y2="104" class="ink" stroke-width="2"/>
+<path d="M 252 112 Q 249 150 274 150 Q 299 150 296 112 Z" class="accent"/><path d="M 252 112 Q 249 150 274 150 Q 299 150 296 112 Z" class="ink" stroke-width="2.5"/>
+<ellipse cx="274" cy="108" rx="9" ry="4" class="accent"/><ellipse cx="274" cy="108" rx="9" ry="4" class="ink" stroke-width="2"/>
+<line x1="110" y1="172" x2="110" y2="204" class="ink" stroke-width="2.5"/><polyline points="106.2,197 110,204 113.8,197" class="ink" stroke-width="2.5"/>
+<line x1="234" y1="140" x2="234" y2="110" class="ink" stroke-width="2.5"/><polyline points="237.8,117 234,110 230.2,117" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="66" y="240" font-size="14" text-anchor="middle">Este lado baja:</text>
+<text class="lbl b" x="66" y="260" font-size="14" text-anchor="middle">pesa más</text>
+<text class="lbl" x="274" y="178" font-size="14" text-anchor="middle">Este lado sube:</text>
+<text class="lbl" x="274" y="198" font-size="14" text-anchor="middle">pesa menos</text>
+</svg>

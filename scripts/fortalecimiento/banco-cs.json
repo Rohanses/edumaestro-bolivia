@@ -1,0 +1,866 @@
+[
+ {
+  "id": "cs-1-t1-f0",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Familia y comunidad",
+  "objetivo": "Integrantes de la familia: ocupaciones y roles compartidos entre mujeres y varones.",
+  "fuente": "Integrantes de la familia: ocupaciones y roles compartidos entre mujeres y varones (LC, LO).",
+  "proposito": "Nombrar a los integrantes de su familia y sus ocupaciones, reconociendo que las tareas del hogar se comparten entre mujeres y varones.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi casa y mi familia",
+    "actividad": "Los estudiantes dibujan con el maestro a cada integrante de su familia en una hoja con forma de casa y dicen su nombre y en qué trabaja. El maestro pregunta quién cocina, quién lava y quién barre, y el niño marca a todos los que pueden hacerlo."
+   },
+   "P": {
+    "titulo": "Tareas compartidas",
+    "actividad": "Los estudiantes reparten tarjetas de tareas del hogar (cocinar, lavar, cuidar a los hermanitos, arreglar la puerta) entre figuras de mamá, papá y los hijos. El maestro revisa y pregunta si otro integrante también puede hacerla, para corregir la idea de tareas sólo de varones o sólo de mujeres."
+   },
+   "L": {
+    "titulo": "Cartel de mi familia",
+    "actividad": "Los estudiantes elaboran un cartel con las ocupaciones de su familia y una tarea que todos comparten, y lo presentan al curso. Ayudan a un compañero a completar el suyo."
+   }
+  },
+  "verificacion": "Nombra a los integrantes de su familia con su ocupación y da 2 ejemplos de tareas que comparten mujeres y varones."
+ },
+ {
+  "id": "cs-1-t1-f1",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Espacio geográfico",
+  "objetivo": "Espacio geográfico donde habita la familia y características de los paisajes.",
+  "fuente": "Espacio geográfico donde habita la familia y características de los paisajes.",
+  "proposito": "Describir el lugar donde vive su familia: si es campo o ciudad, cómo es su paisaje y qué hay cerca.",
+  "estaciones": {
+   "N": {
+    "titulo": "Camino a la escuela",
+    "actividad": "Los estudiantes cuentan al maestro qué ven en su camino de la casa a la escuela y él dibuja con ellos un croquis sencillo con la casa, la escuela y dos lugares conocidos. El niño señala dónde vive y dice si hay cerros, ríos o calles."
+   },
+   "P": {
+    "titulo": "Campo o ciudad",
+    "actividad": "Los estudiantes clasifican fotos de paisajes (chacra, edificios, cerro, plaza, río) en campo o ciudad y luego eligen las que se parecen a su lugar. El maestro revisa al momento y pide explicar cada elección."
+   },
+   "L": {
+    "titulo": "Maqueta de mi barrio",
+    "actividad": "Los estudiantes arman con cajitas y material reciclado la maqueta del lugar donde viven y explican sus características. Ayudan a un compañero a ubicar su casa en el croquis del curso."
+   }
+  },
+  "verificacion": "Describe 4 características del lugar donde vive y ubica su casa y la escuela en un croquis sencillo."
+ },
+ {
+  "id": "cs-1-t2-f0",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Identidad cultural",
+  "objetivo": "Costumbres y tradiciones culturales de la familia y la comunidad.",
+  "fuente": "Costumbres y tradiciones culturales de la familia y la comunidad.",
+  "proposito": "Reconocer y describir costumbres y tradiciones de su familia y de su comunidad.",
+  "estaciones": {
+   "N": {
+    "titulo": "Fotos de fiesta",
+    "actividad": "Los estudiantes miran con el maestro fotos o dibujos de fiestas y costumbres de la comunidad (Todos Santos, Carnaval, Alasita, la siembra) y cuentan si su familia las practica. El maestro les ayuda a decir qué se hace en cada una."
+   },
+   "P": {
+    "titulo": "Calendario festivo",
+    "actividad": "Los estudiantes ubican tarjetas de fiestas y costumbres en un calendario del año con ayuda de preguntas. El maestro revisa cada ubicación y corrige mencionando el mes en que se celebra."
+   },
+   "L": {
+    "titulo": "Entrevista al abuelo",
+    "actividad": "Los estudiantes preguntan a un familiar mayor cómo se celebraba antes una tradición y lo cuentan al curso con un dibujo. Ayudan a un compañero a ordenar su relato."
+   }
+  },
+  "verificacion": "Nombra 3 costumbres o tradiciones de su familia o comunidad y describe qué se hace en una de ellas."
+ },
+ {
+  "id": "cs-1-t2-f1",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Derechos y deberes",
+  "objetivo": "Derechos de las niñas y los niños a la identidad y a expresar ideas y sentimientos, y sus deberes en la familia, la escuela y la comunidad.",
+  "fuente": "Derechos de las niñas y los niños a la identidad y a la expresión de las ideas y sentimientos. / Deberes de las niñas y los niños en la familia, escuela y comunidad.",
+  "proposito": "Reconocer el derecho a tener nombre e identidad y a expresarse, y relacionarlo con sus deberes diarios.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi nombre completo",
+    "actividad": "Los estudiantes observan con el maestro un modelo dibujado de certificado de nacimiento y dicen su nombre completo, su edad y de dónde son. El maestro explica que tener un nombre es un derecho y el niño lo repite con una frase."
+   },
+   "P": {
+    "titulo": "Derecho o deber",
+    "actividad": "Los estudiantes clasifican tarjetas con dibujos en derechos (tener nombre, decir lo que siento, jugar) y deberes (ordenar mis cosas, respetar a los demás, hacer mis tareas). El maestro revisa al momento y pide explicar cada elección."
+   },
+   "L": {
+    "titulo": "Mi compromiso",
+    "actividad": "Los estudiantes elaboran una tarjeta con un derecho que tienen y un deber que cumplen en casa, y la explican al curso. Ayudan a un compañero a encontrar ejemplos."
+   }
+  },
+  "verificacion": "Dice su nombre completo y clasifica correctamente 8 de 10 situaciones como derechos o deberes."
+ },
+ {
+  "id": "cs-1-t3-f0",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Economía y trabajo",
+  "objetivo": "Actividades económicas en la comunidad.",
+  "fuente": "Actividades económicas en la comunidad.",
+  "proposito": "Identificar las actividades económicas de su comunidad y lo que produce o hace cada trabajador.",
+  "estaciones": {
+   "N": {
+    "titulo": "Quién hace qué",
+    "actividad": "Los estudiantes relacionan con el maestro figuras de trabajadores de la comunidad (agricultor, comerciante, albañil, tejedora, chofer) con lo que producen o hacen. El niño imita la actividad y el maestro le ayuda a nombrarla."
+   },
+   "P": {
+    "titulo": "Juego del mercado",
+    "actividad": "Los estudiantes juegan a la feria con productos de cartón y dicen quién los produjo y cómo llegaron al puesto. El maestro corrige al momento si confunden el producto con el trabajador."
+   },
+   "L": {
+    "titulo": "Entrevista en mi calle",
+    "actividad": "Los estudiantes preguntan a un vecino en qué trabaja y qué necesita para hacerlo, y lo cuentan con un dibujo. Ayudan a un compañero a presentar su entrevista."
+   }
+  },
+  "verificacion": "Nombra 4 actividades económicas de su comunidad y relaciona correctamente cada una con lo que produce o hace."
+ },
+ {
+  "id": "cs-1-t3-f1",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Comunicación y transporte",
+  "objetivo": "Medios de transporte terrestre, aéreo, ferroviario y fluvial.",
+  "fuente": "Medios de transporte (terrestre, aéreo, ferroviario y fluvial).",
+  "proposito": "Clasificar los medios de transporte según la vía que usan y reconocer los de su comunidad.",
+  "estaciones": {
+   "N": {
+    "titulo": "Tierra, aire y agua",
+    "actividad": "Los estudiantes juegan con el maestro con juguetes o dibujos de transportes (bus, burro, avión, tren, bote) y los llevan a una alfombra de tierra, un cielo de papel, una vía de palitos o un río de tela. El maestro nombra cada vía y el niño la repite."
+   },
+   "P": {
+    "titulo": "Cuatro caminos",
+    "actividad": "Los estudiantes clasifican 12 tarjetas de medios de transporte en terrestre, aéreo, ferroviario y fluvial. El maestro revisa al momento y pregunta por dónde se mueve cada uno."
+   },
+   "L": {
+    "titulo": "Viaje imaginario",
+    "actividad": "Los estudiantes planifican con dibujos un viaje desde su comunidad a otro lugar indicando qué transportes usarían y por qué. Ayudan a un compañero a completar su clasificación."
+   }
+  },
+  "verificacion": "Clasifica correctamente 10 de 12 medios de transporte según su vía y nombra 2 que se usan en su comunidad."
+ },
+ {
+  "id": "cs-2-t1-f0",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Derechos y convivencia",
+  "objetivo": "Normas sociales de convivencia comunitaria.",
+  "fuente": "Normas sociales de convivencia comunitaria.",
+  "proposito": "Practicar normas de convivencia en la familia, la escuela y la comunidad, y explicar para qué sirven.",
+  "estaciones": {
+   "N": {
+    "titulo": "Saludo y pido",
+    "actividad": "Los estudiantes representan con el maestro situaciones cortas (entrar al aula, pedir prestado, esperar turno en la fila) usando el saludo, «por favor» y «gracias». El maestro modela, el niño repite y luego lo hace solo."
+   },
+   "P": {
+    "titulo": "Semáforo de normas",
+    "actividad": "Los estudiantes evalúan con tarjetas verde o roja situaciones dibujadas de convivencia (empujar en la fila, ayudar a un vecino, gritar en clase). El maestro revisa al instante y pide decir la norma correcta en cada caso rojo."
+   },
+   "L": {
+    "titulo": "Acuerdos del curso",
+    "actividad": "Los estudiantes redactan con el curso cinco acuerdos de convivencia, los ilustran y registran su cumplimiento durante una semana. Ayudan a un compañero a recordar la norma cuando la olvida."
+   }
+  },
+  "verificacion": "Explica 4 normas de convivencia y las aplica en 3 situaciones simuladas sin ayuda."
+ },
+ {
+  "id": "cs-2-t1-f1",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Historia local",
+  "objetivo": "Evolución y desarrollo de la comunidad o zona a lo largo del tiempo.",
+  "fuente": "Evolución/desarrollo de la comunidad/zona.",
+  "proposito": "Comparar cómo era su comunidad antes y cómo es ahora, reconociendo los cambios en el tiempo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Antes y ahora",
+    "actividad": "Los estudiantes observan con el maestro pares de imágenes de antes y ahora (casa de adobe y de ladrillo, camino de tierra y asfaltado, mechero y foco). El maestro pregunta cuál es más antigua y el niño ordena cada par."
+   },
+   "P": {
+    "titulo": "Línea de tiempo",
+    "actividad": "Los estudiantes ordenan en una línea de tiempo cuatro tarjetas de cambios de su comunidad (llegada del agua, de la luz, de la escuela, de la carretera). El maestro revisa el orden y corrige con preguntas."
+   },
+   "L": {
+    "titulo": "Relato del vecino",
+    "actividad": "Los estudiantes entrevistan a un vecino mayor sobre cómo era la zona y elaboran un cuadro de antes y ahora con dibujos. Lo presentan y ayudan a un compañero a ordenar el suyo."
+   }
+  },
+  "verificacion": "Describe 3 cambios de su comunidad comparando antes y ahora y los ordena en una línea de tiempo."
+ },
+ {
+  "id": "cs-2-t2-f0",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Organización y gobierno",
+  "objetivo": "Instituciones importantes y formas de organización en el ámbito local y municipal.",
+  "fuente": "Instituciones importantes en el ámbito local y municipal. / Formas de organización local y del municipio.",
+  "proposito": "Identificar las instituciones de su comunidad y municipio, el servicio que prestan y cómo se organizan los vecinos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Quién nos ayuda",
+    "actividad": "Los estudiantes relacionan con el maestro fotos de instituciones (alcaldía, posta de salud, escuela, policía, junta vecinal o sindicato) con el servicio que prestan. El niño dice a cuál iría si se enferma o si se pierde."
+   },
+   "P": {
+    "titulo": "Directorio del municipio",
+    "actividad": "Los estudiantes completan una tabla con cinco instituciones de su municipio, el servicio que dan y dónde quedan. El maestro revisa cada fila al momento y corrige."
+   },
+   "L": {
+    "titulo": "Croquis institucional",
+    "actividad": "Los estudiantes ubican en un croquis de su zona las instituciones y explican qué hace la junta vecinal, el sindicato agrario o la organización de su barrio. Ayudan a un compañero a completar su tabla."
+   }
+  },
+  "verificacion": "Nombra 5 instituciones de su municipio con el servicio que prestan y describe una forma de organización local."
+ },
+ {
+  "id": "cs-2-t2-f1",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Comunicación y transporte",
+  "objetivo": "Medios de comunicación del municipio al servicio de la sociedad.",
+  "fuente": "Medios de comunicación del municipio al servicio de la sociedad.",
+  "proposito": "Reconocer los medios de comunicación de su municipio y explicar para qué sirven a la comunidad.",
+  "estaciones": {
+   "N": {
+    "titulo": "Radio del aula",
+    "actividad": "Los estudiantes escuchan con el maestro un fragmento de una radio local y observan un periódico y un celular. El maestro les ayuda a nombrar cada medio y a decir qué noticia o aviso trajo."
+   },
+   "P": {
+    "titulo": "Mensaje y medio",
+    "actividad": "Los estudiantes eligen el medio más adecuado para mensajes de la comunidad (aviso de vacunación, reunión vecinal, noticia del país) y justifican su elección. El maestro revisa al instante y corrige."
+   },
+   "L": {
+    "titulo": "Aviso radial escolar",
+    "actividad": "Los estudiantes preparan en grupo un aviso radial de un minuto sobre un hecho de la escuela y lo presentan al curso. Ayudan a un compañero a redactar su mensaje."
+   }
+  },
+  "verificacion": "Nombra 4 medios de comunicación de su municipio y explica el servicio que presta cada uno a la comunidad."
+ },
+ {
+  "id": "cs-2-t3-f0",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Economía y trabajo",
+  "objetivo": "Intercambio comercial en el municipio: ferias y mercados.",
+  "fuente": "Intercambio comercial en el municipio: ferias y mercados.",
+  "proposito": "Describir cómo se intercambian productos en ferias y mercados y su importancia para la comunidad.",
+  "estaciones": {
+   "N": {
+    "titulo": "Compro y vendo",
+    "actividad": "Los estudiantes juegan con el maestro a comprar y vender en un puesto con productos de cartón y monedas de papel, y también a hacer trueque. El maestro les ayuda a decir qué se vende, quién lo produce y cómo se paga."
+   },
+   "P": {
+    "titulo": "Ficha de la feria",
+    "actividad": "Los estudiantes completan una ficha con lo que se vende en la feria de su zona, el día en que funciona y de dónde vienen los productos. El maestro revisa al momento y aclara las dudas."
+   },
+   "L": {
+    "titulo": "Feria de trueque",
+    "actividad": "Los estudiantes organizan una feria de trueque con objetos del aula y explican en qué se diferencia de la compra con dinero. Ayudan a un compañero a explicar qué productos llegan a la feria desde otros lugares."
+   }
+  },
+  "verificacion": "Describe cómo funciona la feria o mercado de su zona con 3 datos y diferencia el trueque de la compraventa."
+ },
+ {
+  "id": "cs-2-t3-f1",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Economía y trabajo",
+  "objetivo": "Sistemas de trabajo comunitario: ayni, waqi, faena, mink’a, minga y otros.",
+  "fuente": "Sistemas de trabajo comunitario: ayni, waqi, faena, mink’a, minga y otros.",
+  "proposito": "Reconocer los sistemas de trabajo comunitario y diferenciar el ayni, la mink’a y la faena.",
+  "estaciones": {
+   "N": {
+    "titulo": "Hoy por ti",
+    "actividad": "Los estudiantes escuchan del maestro el relato de dos familias que se ayudan a cosechar papa por turnos y lo representan con títeres. El maestro explica que eso es ayni y el niño cuenta un ejemplo de ayuda que se devuelve en su casa."
+   },
+   "P": {
+    "titulo": "Une el trabajo",
+    "actividad": "Los estudiantes relacionan descripciones con su nombre: ayni (ayuda que se devuelve), mink’a (trabajo para una familia retribuido con comida o productos) y faena (trabajo de todos para la comunidad). El maestro revisa al momento y pide un ejemplo de cada uno."
+   },
+   "L": {
+    "titulo": "Faena escolar",
+    "actividad": "Los estudiantes organizan una faena para limpiar o arreglar un espacio de la escuela, la registran con dibujos y explican en qué se diferencia del ayni. Ayudan a un compañero a dar ejemplos."
+   }
+  },
+  "verificacion": "Explica con un ejemplo el ayni, la mink’a y la faena, y los diferencia correctamente en 4 de 5 casos."
+ },
+ {
+  "id": "cs-3-t1-f0",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Organización y gobierno",
+  "objetivo": "Gobierno Autónomo Municipal: el alcalde y el Concejo Municipal.",
+  "fuente": "Gobierno autónomo Municipal: Alcalde y Concejo Municipal.",
+  "proposito": "Explicar cómo se organiza el Gobierno Autónomo Municipal y diferenciar las funciones del alcalde y del Concejo Municipal.",
+  "estaciones": {
+   "N": {
+    "titulo": "Dos órganos",
+    "actividad": "Los estudiantes observan con el maestro un esquema con dos casas: la del alcalde, que ejecuta las obras, y la del Concejo Municipal, que aprueba leyes municipales y fiscaliza. El niño ubica tarjetas de acciones (construir una plaza, aprobar una ley municipal) en la casa correcta."
+   },
+   "P": {
+    "titulo": "Quién lo hace",
+    "actividad": "Los estudiantes leen diez situaciones del municipio y deciden si le corresponden al alcalde o al Concejo Municipal. El maestro revisa al momento y explica los errores."
+   },
+   "L": {
+    "titulo": "Carta al municipio",
+    "actividad": "Los estudiantes escriben en grupo una carta al Gobierno Municipal con una necesidad de su zona, dirigida a la instancia correcta, y la leen al curso. Ayudan a un compañero a revisar a quién va dirigida."
+   }
+  },
+  "verificacion": "Explica la función del alcalde y la del Concejo Municipal y clasifica correctamente 8 de 10 acciones."
+ },
+ {
+  "id": "cs-3-t1-f1",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Economía y trabajo",
+  "objetivo": "Actividades productivas en el municipio y la provincia: ganadería, agricultura e industria.",
+  "fuente": "Actividades productivas en el municipio y la provincia (ganadería, agricultura e industrial).",
+  "proposito": "Identificar las actividades productivas de su municipio y clasificarlas en agrícolas, ganaderas e industriales.",
+  "estaciones": {
+   "N": {
+    "titulo": "Del campo a la mesa",
+    "actividad": "Los estudiantes observan con el maestro productos reales (leche, queso, papa, harina, tela) y responden de dónde salen. El maestro les ayuda a separarlos en agricultura, ganadería e industria."
+   },
+   "P": {
+    "titulo": "Cadena productiva",
+    "actividad": "Los estudiantes ordenan tarjetas de una cadena sencilla (oveja, lana, hilado, chompa) y clasifican cada paso en ganadería o industria, y luego hacen lo mismo con trigo y pan. El maestro revisa el orden y corrige al momento."
+   },
+   "L": {
+    "titulo": "Mapa productivo",
+    "actividad": "Los estudiantes elaboran un mapa de su municipio con símbolos de lo que se produce en cada lugar y lo presentan. Ayudan a un compañero a clasificar sus productos."
+   }
+  },
+  "verificacion": "Nombra 3 productos de su municipio y los clasifica correctamente como agrícolas, ganaderos o industriales."
+ },
+ {
+  "id": "cs-3-t2-f0",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Seguridad ciudadana",
+  "objetivo": "Seguridad ciudadana y prevención de riesgos: violencia, personas extrañas y trata y tráfico de personas.",
+  "fuente": "Seguridad ciudadana y prevención de riesgos: de violencia, con personas extrañas y trata y tráfico de personas.",
+  "proposito": "Reconocer situaciones de riesgo con personas extrañas y aplicar normas de autoprotección y pedido de ayuda.",
+  "estaciones": {
+   "N": {
+    "titulo": "Círculo de confianza",
+    "actividad": "Los estudiantes dibujan con el maestro un círculo con las personas de su confianza y escriben a quién acudir si algo les preocupa. El maestro practica con cada niño responder «no, gracias» y alejarse ante el ofrecimiento de un extraño."
+   },
+   "P": {
+    "titulo": "Qué hago si",
+    "actividad": "Los estudiantes analizan situaciones (un extraño ofrece dulces, un desconocido pide que lo acompañen, alguien ofrece trabajo bien pagado en otra ciudad) y eligen la respuesta segura. El maestro revisa al momento y refuerza la regla: no ir, gritar y avisar a un adulto."
+   },
+   "L": {
+    "titulo": "Afiche de autocuidado",
+    "actividad": "Los estudiantes elaboran un afiche con tres reglas de autoprotección y los números de ayuda de su zona, y lo explican a otro curso. Ayudan a un compañero a recordar las reglas."
+   }
+  },
+  "verificacion": "Elige la respuesta segura en 5 de 5 situaciones de riesgo y nombra 3 personas o instituciones a las que puede pedir ayuda."
+ },
+ {
+  "id": "cs-3-t2-f1",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Medios de comunicación",
+  "objetivo": "Función social de los medios de comunicación: veracidad e imparcialidad.",
+  "fuente": "Función social de los medios de comunicación: Veracidad e imparcialidad.",
+  "proposito": "Diferenciar una información veraz de un rumor y explicar por qué los medios deben informar con verdad y sin favorecer a nadie.",
+  "estaciones": {
+   "N": {
+    "titulo": "Teléfono descompuesto",
+    "actividad": "Los estudiantes juegan al teléfono descompuesto con el maestro y comparan el mensaje inicial con el final. El maestro explica que una noticia debe decir lo que realmente pasó y el niño señala qué cambió en el mensaje."
+   },
+   "P": {
+    "titulo": "Verdad o rumor",
+    "actividad": "Los estudiantes leen titulares cortos y marcan si tienen fuente, fecha y lugar o si son rumores sin datos. El maestro revisa al momento y explica cómo comprobar una noticia."
+   },
+   "L": {
+    "titulo": "Noticia verificada",
+    "actividad": "Los estudiantes redactan una noticia breve de la escuela con fuente, fecha y lugar, contando los hechos sin tomar partido, y la leen al curso. Ayudan a un compañero a verificar su titular."
+   }
+  },
+  "verificacion": "Identifica correctamente 4 de 5 titulares como verificables o rumores y escribe una noticia con fuente, fecha y lugar."
+ },
+ {
+  "id": "cs-3-t3-f0",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Geografía de Bolivia",
+  "objetivo": "Ubicación geográfica del departamento: límites, clima y fauna.",
+  "fuente": "Ubicación geográfica del departamento. / Geografía, fauna y clima de la provincia y el departamento.",
+  "proposito": "Ubicar su departamento en el mapa de Bolivia e indicar sus límites, su clima y su fauna.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pinto mi departamento",
+    "actividad": "Los estudiantes pintan con el maestro su departamento en un mapa mudo de Bolivia y señalan con qué departamentos o países limita. El maestro les ayuda a pegar dibujos de un animal y del clima típico del lugar."
+   },
+   "P": {
+    "titulo": "Ficha del departamento",
+    "actividad": "Los estudiantes completan una ficha con los límites, la capital, el clima y tres animales de su departamento usando el mapa y láminas. El maestro revisa cada dato al momento y corrige."
+   },
+   "L": {
+    "titulo": "Guía del visitante",
+    "actividad": "Los estudiantes elaboran una guía ilustrada de su departamento para un visitante y la presentan al curso. Ayudan a un compañero a ubicar los límites en el mapa."
+   }
+  },
+  "verificacion": "Ubica su departamento en el mapa, nombra sus límites y describe su clima y 3 animales propios."
+ },
+ {
+  "id": "cs-3-t3-f1",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Geografía de Bolivia",
+  "objetivo": "División política de Bolivia: departamentos y sus capitales.",
+  "fuente": "División política de Bolivia.",
+  "proposito": "Nombrar y ubicar los nueve departamentos de Bolivia y sus capitales.",
+  "estaciones": {
+   "N": {
+    "titulo": "Rompecabezas de Bolivia",
+    "actividad": "Los estudiantes arman con el maestro un rompecabezas de cartón de los nueve departamentos, nombrando cada pieza al colocarla. El maestro empieza por el departamento propio y sus vecinos."
+   },
+   "P": {
+    "titulo": "Departamento y capital",
+    "actividad": "Los estudiantes unen tarjetas de departamentos con sus capitales y las ubican en un mapa mudo. El maestro revisa al momento y corrige los errores."
+   },
+   "L": {
+    "titulo": "Viaje por Bolivia",
+    "actividad": "Los estudiantes trazan en el mapa un recorrido por varios departamentos, nombrando las capitales por donde pasan, y lo explican. Ayudan a un compañero a armar el rompecabezas."
+   }
+  },
+  "verificacion": "Ubica en un mapa mudo 8 de los 9 departamentos y escribe correctamente la capital de cada uno."
+ },
+ {
+  "id": "cs-4-t1-f0",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Organización y gobierno",
+  "objetivo": "Gobierno Autónomo Departamental: Gobernación, Asamblea Departamental y su organización.",
+  "fuente": "Gobierno Autónomo Departamental: Gobernación, Asamblea Departamental y su organización.",
+  "proposito": "Explicar cómo se organiza el Gobierno Autónomo Departamental y las funciones de la Gobernación y de la Asamblea Departamental.",
+  "estaciones": {
+   "N": {
+    "titulo": "Municipio y departamento",
+    "actividad": "Los estudiantes comparan con el maestro el esquema del gobierno municipal con el del departamental: alcalde y gobernador, Concejo y Asamblea. El niño completa con ayuda las tarjetas que faltan en el esquema departamental."
+   },
+   "P": {
+    "titulo": "Funciones en tarjetas",
+    "actividad": "Los estudiantes clasifican acciones (ejecutar una carretera departamental, aprobar una ley departamental, fiscalizar al gobernador) en Gobernación o Asamblea Departamental. El maestro revisa al momento y explica los errores."
+   },
+   "L": {
+    "titulo": "Organigrama departamental",
+    "actividad": "Los estudiantes elaboran el organigrama de su Gobierno Departamental con una obra departamental de su región y lo exponen. Ayudan a un compañero a diferenciar el gobierno municipal del departamental."
+   }
+  },
+  "verificacion": "Diferencia las funciones de la Gobernación y de la Asamblea Departamental y clasifica correctamente 4 de 5 acciones."
+ },
+ {
+  "id": "cs-4-t1-f1",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Economía y trabajo",
+  "objetivo": "Actividades económicas primarias, secundarias y terciarias.",
+  "fuente": "Actividades económicas primarias, secundarias y terciarias.",
+  "proposito": "Clasificar las actividades económicas de su departamento en primarias, secundarias y terciarias.",
+  "estaciones": {
+   "N": {
+    "titulo": "Del árbol a la tienda",
+    "actividad": "Los estudiantes siguen con el maestro el camino de un producto (cacao del árbol, fábrica de chocolate, tienda) y pegan cada paso en una de tres columnas. El maestro nombra el sector y el niño lo repite señalando la columna."
+   },
+   "P": {
+    "titulo": "Clasifico oficios",
+    "actividad": "Los estudiantes clasifican 15 tarjetas de oficios y actividades (minero, panadero, maestra, ganadero, transportista, costurera) en los tres sectores. El maestro revisa al momento y pide justificar cada cambio."
+   },
+   "L": {
+    "titulo": "Mi departamento produce",
+    "actividad": "Los estudiantes investigan tres actividades económicas de su departamento, una de cada sector, y las presentan en un cuadro. Ayudan a un compañero a clasificar sus tarjetas."
+   }
+  },
+  "verificacion": "Clasifica correctamente 12 de 15 actividades en primarias, secundarias o terciarias."
+ },
+ {
+  "id": "cs-4-t2-f0",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Geografía de Bolivia",
+  "objetivo": "Ubicación geográfica de Bolivia en Sudamérica y países limítrofes.",
+  "fuente": "Ubicación geográfica de Bolivia (Sud América).",
+  "proposito": "Ubicar a Bolivia en el mapa de Sudamérica e identificar los países con los que limita.",
+  "estaciones": {
+   "N": {
+    "titulo": "Bolivia en el centro",
+    "actividad": "Los estudiantes pintan con el maestro a Bolivia en un mapa mudo de Sudamérica y repiten los nombres de los cinco países vecinos señalándolos. El maestro usa la rosa de los vientos para decir hacia dónde queda cada uno."
+   },
+   "P": {
+    "titulo": "Límites y puntos cardinales",
+    "actividad": "Los estudiantes completan un mapa con los países limítrofes y escriben en qué punto cardinal está cada uno respecto de Bolivia. El maestro revisa al momento y corrige."
+   },
+   "L": {
+    "titulo": "Bolivia en el globo",
+    "actividad": "Los estudiantes ubican a Bolivia en un globo terráqueo indicando el continente, el hemisferio y los países vecinos, y lo explican a un curso menor. Ayudan a un compañero a completar su mapa."
+   }
+  },
+  "verificacion": "Ubica a Bolivia en el mapa de Sudamérica y nombra los 5 países limítrofes con su punto cardinal."
+ },
+ {
+  "id": "cs-4-t2-f1",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Historia de Bolivia",
+  "objetivo": "Luchas sociales e indígena originarias: Marcha por el Territorio y la Dignidad, Guerra del Agua y Guerra del Gas.",
+  "fuente": "Luchas sociales e indígena originarios: «Guerra del Gas», «Guerra del Agua» y «1ra Marcha Indígena por el territorio y la dignidad».",
+  "proposito": "Explicar qué defendieron las luchas sociales e indígenas de 1990, 2000 y 2003 y ordenarlas en el tiempo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Tres láminas",
+    "actividad": "Los estudiantes observan con el maestro tres láminas: la Marcha Indígena de 1990, la Guerra del Agua de 2000 y la Guerra del Gas de 2003. El maestro explica qué se defendía en cada una (el territorio, el agua, el gas) y el niño une cada lámina con lo que se defendió."
+   },
+   "P": {
+    "titulo": "Línea de luchas",
+    "actividad": "Los estudiantes ordenan en una línea de tiempo las tres luchas con su año, lugar y lo que se reclamaba. El maestro revisa cada dato al momento y pide corregir los errores."
+   },
+   "L": {
+    "titulo": "Memoria familiar",
+    "actividad": "Los estudiantes preguntan a un familiar qué recuerda de una de estas luchas y lo comparan con lo aprendido en una ficha. Ayudan a un compañero a completar su línea de tiempo."
+   }
+  },
+  "verificacion": "Ordena las 3 luchas con su año y explica correctamente qué recurso o derecho se defendió en cada una."
+ },
+ {
+  "id": "cs-4-t3-f0",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Naciones y pueblos",
+  "objetivo": "Naciones y pueblos indígena originarios de tierras bajas y tierras altas.",
+  "fuente": "Naciones y pueblos indígena originarios de tierras bajas y tierras altas.",
+  "proposito": "Identificar naciones y pueblos indígena originarios de tierras altas y de tierras bajas y ubicarlos en el mapa de Bolivia.",
+  "estaciones": {
+   "N": {
+    "titulo": "Dónde viven",
+    "actividad": "Los estudiantes ubican con el maestro, en un mapa de relieve, tarjetas con la vestimenta y la vivienda de los pueblos aymara, quechua, uru, guaraní, mojeño y chiquitano. El maestro les ayuda a decir si viven en tierras altas o en tierras bajas."
+   },
+   "P": {
+    "titulo": "Dos regiones",
+    "actividad": "Los estudiantes clasifican 12 pueblos indígena originarios en tierras altas o tierras bajas y escriben una característica de cada región. El maestro revisa al momento y corrige."
+   },
+   "L": {
+    "titulo": "Ficha de un pueblo",
+    "actividad": "Los estudiantes investigan un pueblo de tierras altas o bajas (idioma, ubicación, actividad principal) y lo exponen con un mapa. Ayudan a un compañero a clasificar los pueblos."
+   }
+  },
+  "verificacion": "Clasifica correctamente 10 de 12 pueblos indígena originarios en tierras altas o bajas y los ubica en el mapa."
+ },
+ {
+  "id": "cs-4-t3-f1",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Población y territorio",
+  "objetivo": "Causas y consecuencias de la migración en Bolivia.",
+  "fuente": "Causas y consecuencias de la migración en Bolivia.",
+  "proposito": "Explicar las causas y consecuencias de la migración del campo a la ciudad y hacia otros países.",
+  "estaciones": {
+   "N": {
+    "titulo": "Por qué se fueron",
+    "actividad": "Los estudiantes escuchan del maestro la historia de una familia que se va del campo a la ciudad y responden por qué se fue y qué cambió. El maestro les ayuda a separar tarjetas de causas y de consecuencias."
+   },
+   "P": {
+    "titulo": "Causa o consecuencia",
+    "actividad": "Los estudiantes clasifican 10 enunciados (falta de trabajo, sequía, crecimiento de la ciudad, abandono de tierras) en causas o consecuencias de la migración. El maestro revisa al momento y pide justificar."
+   },
+   "L": {
+    "titulo": "Mapa de mi familia",
+    "actividad": "Los estudiantes dibujan un mapa con los lugares de origen de su familia y explican si hubo migración y por qué. Ayudan a un compañero a completar su cuadro de causas y consecuencias."
+   }
+  },
+  "verificacion": "Explica 3 causas y 3 consecuencias de la migración en Bolivia y clasifica correctamente 8 de 10 enunciados."
+ },
+ {
+  "id": "cs-5-t1-f0",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Historia de Bolivia",
+  "objetivo": "Pérdidas territoriales de Bolivia y la usurpación del Litoral.",
+  "fuente": "Mapa de pérdidas territoriales de Bolivia. / Usurpación del Litoral por parte de Chile y acciones heroicas de Genoveva Ríos y Juancito Pinto.",
+  "proposito": "Reconocer en el mapa las principales pérdidas territoriales de Bolivia y explicar la pérdida del Litoral.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mapa que se achica",
+    "actividad": "Los estudiantes comparan con el maestro un mapa de Bolivia de 1825 con el actual, superponiendo papel transparente, y pintan las zonas perdidas. El maestro señala el Litoral, el Acre y el Chaco, y el niño dice con qué país se perdió cada uno."
+   },
+   "P": {
+    "titulo": "Cuadro de pérdidas",
+    "actividad": "Los estudiantes completan un cuadro con territorio perdido, país, año y forma (guerra o tratado) para el Litoral, el Acre y el Chaco. El maestro revisa al momento y corrige los datos."
+   },
+   "L": {
+    "titulo": "Héroes del Litoral",
+    "actividad": "Los estudiantes elaboran una ficha de Genoveva Ríos o de Juancito Pinto y explican su acción en la defensa del Litoral. Ayudan a un compañero a ubicar las pérdidas en el mapa."
+   }
+  },
+  "verificacion": "Ubica en el mapa 3 pérdidas territoriales con el país correspondiente y explica cómo se perdió el Litoral."
+ },
+ {
+  "id": "cs-5-t1-f1",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Historia de Bolivia",
+  "objetivo": "Culturas anteriores a la colonia en el territorio nacional.",
+  "fuente": "Culturas antes de la colonia, en el territorio nacional.",
+  "proposito": "Identificar las culturas que habitaron el territorio antes de la colonia y describir sus principales logros.",
+  "estaciones": {
+   "N": {
+    "titulo": "Huellas del pasado",
+    "actividad": "Los estudiantes observan con el maestro imágenes de la Puerta del Sol de Tiwanaku, los camellones de Mojos y cerámica antigua. El maestro les ayuda a nombrar cada cultura y a decir qué logró."
+   },
+   "P": {
+    "titulo": "Tabla de culturas",
+    "actividad": "Los estudiantes completan una tabla de Chiripa, Wankarani, Tiwanaku, Mojos e Inca con su ubicación, época aproximada y un logro. El maestro revisa al momento y corrige los datos."
+   },
+   "L": {
+    "titulo": "Museo del aula",
+    "actividad": "Los estudiantes elaboran réplicas en arcilla o cartón de objetos de una cultura con su cédula explicativa y guían la visita de otro curso. Ayudan a un compañero a completar su tabla."
+   }
+  },
+  "verificacion": "Nombra 4 culturas anteriores a la colonia, las ubica en el mapa y describe un logro de cada una."
+ },
+ {
+  "id": "cs-5-t2-f0",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Historia de Bolivia",
+  "objetivo": "Organización política y social en la época colonial y resistencia de los pueblos indígenas.",
+  "fuente": "Organización política y social en la época colonial y resistencia de los pueblos indígenas.",
+  "proposito": "Describir cómo estaba organizada la sociedad colonial y reconocer la resistencia de los pueblos indígenas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pirámide colonial",
+    "actividad": "Los estudiantes arman con el maestro una pirámide de cartón con los grupos de la sociedad colonial (españoles, criollos, mestizos, indígenas, africanos esclavizados) y dicen quién tenía más derechos. El maestro explica con una lámina qué era la mita en Potosí."
+   },
+   "P": {
+    "titulo": "Instituciones coloniales",
+    "actividad": "Los estudiantes relacionan conceptos (mita, encomienda, virreinato, Audiencia de Charcas) con su definición sencilla. El maestro revisa al momento y corrige."
+   },
+   "L": {
+    "titulo": "Voces de resistencia",
+    "actividad": "Los estudiantes elaboran una historieta sobre la resistencia de Túpac Katari y Bartolina Sisa en 1781 y la presentan. Ayudan a un compañero a explicar la pirámide social."
+   }
+  },
+  "verificacion": "Ordena los grupos de la sociedad colonial, explica qué era la mita y nombra 2 líderes de la resistencia indígena."
+ },
+ {
+  "id": "cs-5-t2-f1",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Historia de Bolivia",
+  "objetivo": "Movimientos independentistas en el Alto Perú y creación de la República de Bolivia.",
+  "fuente": "Movimientos independentistas en el Alto Perú y creación de la República de Bolivia.",
+  "proposito": "Ordenar los principales hechos de la independencia y explicar cómo se creó la República de Bolivia en 1825.",
+  "estaciones": {
+   "N": {
+    "titulo": "Fechas clave",
+    "actividad": "Los estudiantes ordenan con el maestro tres tarjetas ilustradas: 25 de mayo de 1809 en Chuquisaca, 16 de julio de 1809 en La Paz y 6 de agosto de 1825. El maestro cuenta qué pasó en cada fecha y el niño lo repite."
+   },
+   "P": {
+    "titulo": "Línea de la independencia",
+    "actividad": "Los estudiantes construyen una línea de tiempo de 1809 a 1825 con hechos y personajes (Pedro Domingo Murillo, Juana Azurduy, las guerrillas, la Asamblea de 1825). El maestro revisa al momento el orden y los datos."
+   },
+   "L": {
+    "titulo": "Periódico de 1825",
+    "actividad": "Los estudiantes redactan en grupo la portada de un periódico imaginario del 6 de agosto de 1825 que explica la creación de la República. Ayudan a un compañero a ordenar su línea de tiempo."
+   }
+  },
+  "verificacion": "Ordena 5 hechos de la independencia entre 1809 y 1825 y explica qué ocurrió el 6 de agosto de 1825."
+ },
+ {
+  "id": "cs-5-t3-f0",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Estado Plurinacional",
+  "objetivo": "Asamblea Constituyente y fundación del Estado Plurinacional.",
+  "fuente": "Asamblea Constituyente y la fundación del Estado Plurinacional.",
+  "proposito": "Explicar qué es una Asamblea Constituyente y ordenar los hechos que dieron origen al Estado Plurinacional.",
+  "estaciones": {
+   "N": {
+    "titulo": "Asamblea del curso",
+    "actividad": "Los estudiantes simulan con el maestro una asamblea de curso en la que representantes elegidos redactan las normas del aula. El maestro relaciona la actividad con la Asamblea Constituyente instalada en Sucre en 2006."
+   },
+   "P": {
+    "titulo": "Ordeno el proceso",
+    "actividad": "Los estudiantes ordenan tarjetas del proceso: elección de asambleístas, instalación de la Asamblea en 2006, aprobación del texto, referéndum de 2009 y promulgación de la Constitución. El maestro revisa al momento y corrige."
+   },
+   "L": {
+    "titulo": "Antes y después",
+    "actividad": "Los estudiantes comparan en un cuadro la República de Bolivia con el Estado Plurinacional (nombre, reconocimiento de las naciones, idiomas oficiales) y lo exponen. Ayudan a un compañero a ordenar el proceso."
+   }
+  },
+  "verificacion": "Explica qué es una Asamblea Constituyente y ordena correctamente 4 de 5 hechos del proceso entre 2006 y 2009."
+ },
+ {
+  "id": "cs-5-t3-f1",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Estado Plurinacional",
+  "objetivo": "Constitución Política del Estado Plurinacional: modelo de Estado y derechos fundamentales.",
+  "fuente": "Constitución Política del Estado Plurinacional: modelo de Estado y derechos fundamentales.",
+  "proposito": "Reconocer el modelo de Estado que define la Constitución y explicar algunos derechos fundamentales.",
+  "estaciones": {
+   "N": {
+    "titulo": "Leo el Artículo 1",
+    "actividad": "Los estudiantes leen con el maestro el Artículo 1 de la Constitución en voz alta y subrayan «plurinacional», «comunitario», «intercultural» y «con autonomías». El maestro explica cada palabra con un ejemplo cercano."
+   },
+   "P": {
+    "titulo": "Derecho y situación",
+    "actividad": "Los estudiantes relacionan situaciones cotidianas (ir a la escuela, tomar agua potable, ser atendido en la posta) con el derecho fundamental que corresponde. El maestro revisa al momento y corrige."
+   },
+   "L": {
+    "titulo": "Constitución ilustrada",
+    "actividad": "Los estudiantes elaboran un folleto ilustrado con cinco derechos fundamentales y un ejemplo de su comunidad para cada uno, y lo presentan. Ayudan a un compañero a explicar el modelo de Estado."
+   }
+  },
+  "verificacion": "Explica 3 características del modelo de Estado y relaciona correctamente 5 situaciones con su derecho fundamental."
+ },
+ {
+  "id": "cs-6-t1-f0",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Historia del Abya Yala",
+  "objetivo": "Organización política y social de las naciones y pueblos originarios del norte, centro y sur del Abya Yala.",
+  "fuente": "Organización política y social de las naciones y pueblos originarios del Norte, Centro y Sur del Abya Yala (América).",
+  "proposito": "Comparar la organización política y social de los pueblos del norte, los mayas, los aztecas y los incas antes de la invasión europea.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pueblos del Abya Yala",
+    "actividad": "Los estudiantes ubican con el maestro en un mapa de América a los pueblos del norte, los mayas, los aztecas y los incas, pegando una imagen de cada uno. El maestro les ayuda a decir quién gobernaba en cada pueblo."
+   },
+   "P": {
+    "titulo": "Cuadro comparativo",
+    "actividad": "Los estudiantes completan un cuadro de mayas, aztecas e incas con ubicación, gobernante, organización social y actividad económica. El maestro revisa cada casilla al momento y corrige."
+   },
+   "L": {
+    "titulo": "El ayllu hoy",
+    "actividad": "Los estudiantes comparan la organización del ayllu inca con la de una comunidad actual de Bolivia y presentan sus semejanzas. Ayudan a un compañero a completar su cuadro."
+   }
+  },
+  "verificacion": "Ubica en el mapa a mayas, aztecas e incas y compara correctamente su gobierno y organización social en un cuadro."
+ },
+ {
+  "id": "cs-6-t1-f1",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Historia de Bolivia",
+  "objetivo": "Historia territorial de Bolivia: pérdidas por guerras y por vía diplomática.",
+  "fuente": "Historia territorial de Bolivia, pérdidas por guerras y por vía diplomática.",
+  "proposito": "Diferenciar las pérdidas territoriales de Bolivia por guerra de las ocurridas por tratados y explicar sus causas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Guerra o tratado",
+    "actividad": "Los estudiantes pintan con el maestro en un mapa de Bolivia los territorios perdidos: con rojo los perdidos en guerras (Litoral, Chaco) y con azul los cedidos por tratados. El maestro explica la diferencia con un ejemplo sencillo y el niño la repite."
+   },
+   "P": {
+    "titulo": "Fichas territoriales",
+    "actividad": "Los estudiantes completan una tabla con territorio, país beneficiado, época y forma de pérdida para el Litoral, el Acre, el Chaco y la Puna de Atacama. El maestro revisa al momento y corrige."
+   },
+   "L": {
+    "titulo": "Texto argumentado",
+    "actividad": "Los estudiantes explican en un texto breve por qué Bolivia perdió territorios (poca población en las fronteras, guerras, intereses económicos) y lo debaten con datos. Ayudan a un compañero a revisar su tabla."
+   }
+  },
+  "verificacion": "Clasifica 4 pérdidas territoriales en guerra o vía diplomática con el país y la época, y explica 2 causas."
+ },
+ {
+  "id": "cs-6-t2-f0",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Historia de Bolivia",
+  "objetivo": "Los Barones del Estaño, la Revolución Nacional de 1952 y los períodos dictatoriales.",
+  "fuente": "Los «Barones del Estaño» y saqueo de nuestros minerales. / La Revolución Nacional de 1952 y los períodos dictatoriales.",
+  "proposito": "Explicar cómo los Barones del Estaño concentraron la riqueza minera y qué cambios trajo la Revolución Nacional de 1952.",
+  "estaciones": {
+   "N": {
+    "titulo": "Dueños y mineros",
+    "actividad": "Los estudiantes observan con el maestro fotos de Patiño, Hochschild y Aramayo y de un campamento minero, y comparan la vida de los dueños con la de los mineros. El maestro explica con una lámina qué cambió en 1952."
+   },
+   "P": {
+    "titulo": "Medidas de 1952",
+    "actividad": "Los estudiantes relacionan las medidas de la Revolución de 1952 (voto universal, nacionalización de las minas, reforma agraria, reforma educativa) con lo que cambiaron en la vida de las personas. El maestro revisa al momento y corrige."
+   },
+   "L": {
+    "titulo": "Línea del siglo XX",
+    "actividad": "Los estudiantes elaboran una línea de tiempo de 1900 a 1982 con los Barones del Estaño, la Revolución de 1952 y los gobiernos dictatoriales hasta el retorno a la democracia. Ayudan a un compañero a explicar una medida de 1952."
+   }
+  },
+  "verificacion": "Nombra a los 3 Barones del Estaño y explica 3 medidas de la Revolución de 1952 y su efecto."
+ },
+ {
+  "id": "cs-6-t2-f1",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Convivencia sin violencia",
+  "objetivo": "Tipos de violencia, sus causas y consecuencias, y mecanismos para prevenir el acoso escolar.",
+  "fuente": "Mecanismos para prevenir el bullyng en la escuela, la familia, y la comunidad. / Tipos de violencia, sus causas y consecuencias.",
+  "proposito": "Identificar tipos de violencia y situaciones de acoso escolar y aplicar formas de prevenirlas y de pedir ayuda.",
+  "estaciones": {
+   "N": {
+    "titulo": "Qué tipo es",
+    "actividad": "Los estudiantes analizan con el maestro dibujos de situaciones (insultos, empujones, exclusión del juego, burlas por celular) y dicen si es violencia física, psicológica o digital. El maestro les ayuda a decir cómo se siente la víctima y a quién pedir ayuda."
+   },
+   "P": {
+    "titulo": "Rol del testigo",
+    "actividad": "Los estudiantes representan en grupos casos de acoso escolar y ensayan qué puede hacer el testigo: no reírse, acompañar a la víctima y avisar a un adulto. El maestro retroalimenta cada representación al momento."
+   },
+   "L": {
+    "titulo": "Protocolo del curso",
+    "actividad": "Los estudiantes redactan un protocolo de cinco pasos contra el acoso escolar para su curso y lo presentan a la dirección. Ayudan a un compañero a identificar los tipos de violencia."
+   }
+  },
+  "verificacion": "Identifica correctamente el tipo de violencia en 4 de 5 casos y propone 3 acciones de prevención o de pedido de ayuda."
+ },
+ {
+  "id": "cs-6-t3-f0",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Democracia y Estado",
+  "objetivo": "Ejercicio de la democracia representativa, participativa y comunitaria.",
+  "fuente": "Ejercicio de la democracia representativa, participativa y comunitaria.",
+  "proposito": "Diferenciar las tres formas de democracia que reconoce la Constitución y dar ejemplos de cada una.",
+  "estaciones": {
+   "N": {
+    "titulo": "Votamos en el aula",
+    "actividad": "Los estudiantes eligen con el maestro a un delegado de curso con papeletas y ánfora, y luego deciden entre todos una actividad en asamblea. El maestro explica que lo primero es democracia representativa y lo segundo, participativa."
+   },
+   "P": {
+    "titulo": "Tres democracias",
+    "actividad": "Los estudiantes clasifican situaciones (elección de presidente, referéndum, cabildo, elección de autoridades originarias por normas propias) en democracia representativa, participativa o comunitaria. El maestro revisa al momento y corrige."
+   },
+   "L": {
+    "titulo": "Elecciones estudiantiles",
+    "actividad": "Los estudiantes organizan la elección del gobierno estudiantil con padrón, papeletas y conteo de votos, y explican qué forma de democracia aplicaron. Ayudan a un compañero a dar ejemplos de las otras dos formas."
+   }
+  },
+  "verificacion": "Explica las 3 formas de democracia y clasifica correctamente 5 de 6 situaciones."
+ },
+ {
+  "id": "cs-6-t3-f1",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Economía boliviana",
+  "objetivo": "Modelo económico boliviano de redistribución del ingreso.",
+  "fuente": "Modelo Económico boliviano de redistribución.",
+  "proposito": "Explicar qué significa redistribuir el ingreso y reconocer ejemplos de redistribución en su comunidad.",
+  "estaciones": {
+   "N": {
+    "titulo": "Repartir la torta",
+    "actividad": "Los estudiantes reparten con el maestro fichas o semillas que representan los ingresos del país y deciden cómo llegan a niños, adultos mayores y obras. El maestro relaciona la actividad con bonos como el Juancito Pinto y la Renta Dignidad."
+   },
+   "P": {
+    "titulo": "De dónde y a dónde",
+    "actividad": "Los estudiantes completan un esquema que muestra de dónde vienen los ingresos del Estado (impuestos, gas, minerales) y a dónde se redistribuyen (bonos, salud, educación, caminos). El maestro revisa al momento y corrige."
+   },
+   "L": {
+    "titulo": "Investigo en mi familia",
+    "actividad": "Los estudiantes preguntan en casa qué beneficio público reciben o conocen y elaboran un cuadro con su fuente y su destino. Lo presentan y ayudan a un compañero a completar su esquema."
+   }
+  },
+  "verificacion": "Explica con sus palabras qué es redistribuir el ingreso y relaciona 3 fuentes de ingreso con 3 destinos de redistribución."
+ }
+]

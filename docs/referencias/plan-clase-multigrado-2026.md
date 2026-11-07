@@ -14,7 +14,7 @@ GUARDADO EN EL REPOSITORIO EL 2026-09-03. Qué es y qué no es este documento:
 
 OJO, un punto en el que este documento se aparta de la norma vigente: su §5.2
 pone una fila DECIDIR entre los criterios de evaluación. En Educación Regular,
-DECIDIR no lleva criterio en el PDC (Art. 31.4): va a la autoevaluación. La app
+DECIDIR no lleva criterio en el PDC (Art. 29 II): va a la autoevaluación. La app
 hace lo correcto; no copiar esa fila.
 -->
 

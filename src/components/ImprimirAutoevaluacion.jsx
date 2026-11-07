@@ -21,7 +21,9 @@ export default function ImprimirAutoevaluacion({
   const [cursoId, setCursoId] = useState(grupos[0]?.clave ?? cursos[0]?.id ?? '')
   const [periodoId, setPeriodoId] = useState(periodoInicial ?? periodos[0]?.id ?? '')
   const grupo = grupos.find((g) => g.clave === cursoId)
-  const elegidos = grupo ? grupo.cursos : [cursos.find((c) => c.id === cursoId) ?? cursos[0]].filter(Boolean)
+  const elegidos = grupo
+    ? grupo.cursos
+    : [cursos.find((c) => c.id === cursoId) ?? cursos[0]].filter(Boolean)
   const curso = elegidos[0]
   const estudiantes = elegidos.reduce((t, c) => t + (c.students?.length ?? 0), 0)
   const periodo = periodos.find((p) => p.id === periodoId) ?? periodos[0]
@@ -32,7 +34,7 @@ export default function ImprimirAutoevaluacion({
     <Modal open={abierto} onClose={onCerrar} title="📝 Autoevaluación del trimestre" size="md">
       <p className="text-xs text-slate-500">
         Una vez por trimestre, en la misma clase de la evaluación de logros (Reglamento de
-        Evaluación, Art. 29). Vale 5 puntos y valora el Ser y el Decidir.
+        Evaluación, Art. 29). Vale 5 puntos y va en su propia columna (RM 0001/2026, Art. 29).
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <select
@@ -75,8 +77,8 @@ export default function ImprimirAutoevaluacion({
               Fichas para los estudiantes
             </span>
             <span className="block text-xs text-slate-500">
-              Una por estudiante con su nombre, dos por hoja ({estudiantes} fichas).
-              Cada uno marca Siempre, A veces o Aún no.
+              Una por estudiante con su nombre, dos por hoja ({estudiantes} fichas). Cada uno marca
+              Siempre, A veces o Aún no.
             </span>
           </span>
         </button>

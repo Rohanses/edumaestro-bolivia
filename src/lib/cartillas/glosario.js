@@ -219,6 +219,24 @@ export const GLOSARIOS = {
       p('FERIA', 'Fiesta donde mostramos lo aprendido.', 'Feria'),
     ],
   },
+  // Matemática 4° (10-10-2026): las palabras del 1.er trimestre.
+  matematica: {
+    color: [92, 72, 170],
+    dibujo: 'matematica',
+    puntos: 'estrella',
+    palabras: [
+      p('SUMA', 'Juntamos dos cantidades.', 'Suma'),
+      p('RESTA', 'Quitamos una cantidad a otra.', 'Resta'),
+      p('CIFRA', 'Cada signo con que escribo un número.', 'Cifra'),
+      p('DECENA', 'Diez unidades juntas.', 'Decena'),
+      p('CENTENA', 'Cien unidades juntas.', 'Centena'),
+      p('MILLAR', 'Mil unidades juntas.', 'Millar'),
+      p('LADO', 'Cada línea recta de un polígono.', 'Lado'),
+      p('VERTICE', 'Punto donde se juntan dos lados.', 'Vértice'),
+      p('PRISMA', 'Cuerpo con dos bases iguales.', 'Prisma'),
+      p('PERIMETRO', 'La suma de todos los lados.', 'Perímetro'),
+    ],
+  },
 }
 
 /** El glosario de una guía; el de juegos si su deporte no tiene uno. */

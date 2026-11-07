@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import { fetchConfigPago, fetchMiComprobante, fetchPaquetes } from '../lib/pagosQueries.js'
-import { CREDITOS_BIENVENIDA, CREDITOS_POR_PAQUETE, creditosDe, esIlimitado, formatoFecha } from '../lib/planes.js'
+import {
+  CREDITOS_BIENVENIDA,
+  CREDITOS_POR_PAQUETE,
+  creditosDe,
+  esIlimitado,
+  formatoFecha,
+} from '../lib/planes.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
 import { fetchMisReferidos, enlaceReferido, mensajeReferido } from '../lib/referidosQueries.js'
 import Card from '../components/ui/Card.jsx'
@@ -10,6 +16,19 @@ import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import PaquetesCreditos from '../components/PaquetesCreditos.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
+import { traducirError } from '../lib/traducirError.js'
+import { useCarga } from '../hooks/useCarga.js'
+import { fetchMisMovimientos } from '../lib/movimientosQueries.js'
+import { CabeceraAzul, ListaMovimientos } from '../components/DisenoH.jsx'
+
+// Lo que pasa después de tocar «Recargar», en el orden en que lo vive el
+// maestro. Los créditos entran apenas sube la foto (ver ESTADO_BADGE): decir
+// «esperá la aprobación» lo haría creer que no puede seguir trabajando.
+const PASOS = [
+  ['Escanea el QR', 'Desde la app de tu banco, por el monto del paquete.'],
+  ['Sube la foto del comprobante', 'Tus créditos entran al momento para que sigas trabajando.'],
+  ['Confirmamos el pago', 'Revisamos el pago con el banco y se completa tu recarga.'],
+]
 
 // Lo que compra cada crédito (no prometer features inexistentes).
 const BENEFICIOS = [
@@ -40,7 +59,7 @@ const ESTADO_BADGE = {
  * flujo en dos sitios era garantía de que uno de los dos envejecería.
  */
 export default function Suscripcion() {
-  const { profile } = useAuth()
+  const { user, profile } = useAuth()
   const { abrirRecarga } = useRecarga()
   const { toast } = useToast()
   const [cfg, setCfg] = useState(null)
@@ -56,15 +75,19 @@ export default function Suscripcion() {
         return fetchPaquetes(c)
       })
       .then(setPaquetes)
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(traducirError(e)))
     fetchMiComprobante()
       .then((d) => setMio(d ?? null))
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(traducirError(e)))
     // Referidos: si la migración aún no está aplicada, la tarjeta no se muestra.
     fetchMisReferidos()
       .then(setReferidos)
       .catch(() => setReferidos(null))
   }, [])
+
+  const { data: movimientos } = useCarga(user?.id ? `movimientos-creditos:${user.id}` : null, () =>
+    fetchMisMovimientos(8),
+  )
 
   const ilimitado = esIlimitado(profile)
   const creditos = creditosDe(profile)
@@ -72,53 +95,40 @@ export default function Suscripcion() {
   const creditosDelMio = mio ? (mio.creditos ?? mio.meses * CREDITOS_POR_PAQUETE) : 0
 
   return (
-    <div className="max-w-2xl space-y-5">
-      <header>
-        <h1 className="text-xl font-semibold text-slate-900">Créditos</h1>
-        <p className="text-sm text-slate-500">
-          Cada PDC nuevo usa entre 1 y 4 créditos según cuántas materias lleve. Recarga cuando
-          quieras: tu saldo no vence.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <CabeceraAzul titulo="Créditos" subtitulo="No vencen. Solo se usan al descargar un PDC.">
+        {/* Sin perfil no se pinta ningún número (ver SaldoCreditos.jsx). */}
+        {profile && (
+          <div className="mt-6">
+            <p className="text-xs text-white/80">Tu saldo</p>
+            <p className="font-display text-4xl font-black leading-tight text-white">
+              <span aria-hidden="true">⚡ </span>
+              {ilimitado ? '∞' : creditos}
+            </p>
+            <p className="mt-2 inline-block rounded-full bg-white/20 px-3.5 py-1.5 text-xs font-semibold text-white">
+              {ilimitado
+                ? profile?.plan_vence
+                  ? `Acceso ilimitado hasta el ${formatoFecha(profile.plan_vence)}`
+                  : 'Acceso ilimitado'
+                : creditos === 0
+                  ? 'Sin créditos: recarga para seguir creando PDC'
+                  : `Alcanzan para ${creditos} PDC de un área`}
+            </p>
+          </div>
+        )}
+      </CabeceraAzul>
 
-      {/* Saldo actual */}
-      {ilimitado ? (
-        <div className="rounded-xl border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
-          Tienes <strong>acceso ilimitado</strong>
-          {profile?.plan_vence ? (
-            <>
-              {' '}
-              hasta el <strong>{formatoFecha(profile.plan_vence)}</strong>
-            </>
-          ) : null}
-          . Cuando termine, tus créditos (⚡ {creditos}) quedan disponibles.
-        </div>
-      ) : (
-        <div
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-            creditos > 0
-              ? 'border-primary/30 bg-primary/5 text-slate-700'
-              : 'border-amber-200 bg-amber-50 text-amber-800'
-          }`}
-        >
-          <span>
-            Tu saldo:{' '}
-            <strong>
-              ⚡ {creditos} crédito{creditos === 1 ? '' : 's'}
-            </strong>
-          </span>
-          {creditos === 0 && <span className="font-medium">Recarga para seguir generando</span>}
-        </div>
+      {ilimitado && (
+        <p className="text-sm text-slate-600">
+          Cuando termine tu acceso ilimitado, tus créditos (⚡ {creditos}) siguen disponibles.
+        </p>
       )}
 
       {/* Elegir paquete: tocar cualquiera abre el pago ya con ese elegido. */}
-      <Card className="p-5 space-y-4">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-700">Elige tu paquete</h2>
-          <p className="text-xs text-slate-500">
-            Cuanto más grande, menos cuesta cada crédito. Entran al instante, apenas subes el
-            comprobante del pago.
-          </p>
+      <Card className="relative -mt-14 space-y-4 p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h2 className="text-base font-bold text-slate-900">Elige tu paquete</h2>
+          <p className="text-xs text-slate-500">Pago con QR de cualquier banco</p>
         </div>
 
         {error && !paquetes ? (
@@ -152,6 +162,33 @@ export default function Suscripcion() {
         )}
       </Card>
 
+      <div className="grid gap-5 md:grid-cols-2">
+        <Card className="p-5">
+          <h2 className="mb-3 text-base font-bold text-slate-900">Cómo recargar</h2>
+          <ol className="space-y-3.5">
+            {PASOS.map(([titulo, texto], i) => (
+              <li key={titulo} className="flex gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                  {i + 1}
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">{titulo}</span>
+                  <span className="block text-sm text-slate-500">{texto}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Card>
+
+        <Card className="p-5">
+          <h2 className="mb-2 text-base font-bold text-slate-900">Movimientos</h2>
+          <ListaMovimientos
+            movimientos={movimientos}
+            vacio="Aquí verás tus recargas y lo que gastas en cada PDC."
+          />
+        </Card>
+      </div>
+
       {/* Estado de la última solicitud */}
       {mio && (
         <Card className="p-4 text-sm">
@@ -179,7 +216,7 @@ export default function Suscripcion() {
 
       {/* Qué compra cada crédito */}
       <Card className="p-5">
-        <h2 className="mb-3 text-sm font-semibold text-slate-700">¿Qué incluye?</h2>
+        <h2 className="mb-3 text-base font-bold text-slate-900">¿Qué incluye?</h2>
         <ul className="space-y-2">
           {BENEFICIOS.map((b) => (
             <li key={b} className="flex items-start gap-2 text-sm text-slate-700">
@@ -199,14 +236,15 @@ export default function Suscripcion() {
       {referidos?.codigo && (
         <Card className="p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-700">🎁 Invita y gana créditos</h2>
+            <h2 className="text-base font-bold text-slate-900">🎁 Invita y gana créditos</h2>
             <Badge variant={referidos.premiados > 0 ? 'green' : 'gray'}>
               ⚡ {referidos.premiados} ganado{referidos.premiados === 1 ? '' : 's'}
             </Badge>
           </div>
           <p className="text-sm text-slate-600">
-            Comparte tu enlace: tu colega recibe <strong>{CREDITOS_BIENVENIDA} créditos gratis</strong> al
-            registrarse, y cuando cree su primer PDC, <strong>tú ganas 1 crédito</strong>.
+            Comparte tu enlace: tu colega recibe{' '}
+            <strong>{CREDITOS_BIENVENIDA} créditos gratis</strong> al registrarse, y cuando cree su
+            primer PDC, <strong>tú ganas 1 crédito</strong>.
           </p>
           <div className="flex gap-2">
             <input
@@ -239,8 +277,8 @@ export default function Suscripcion() {
           </a>
           {referidos.registrados > 0 && (
             <p className="text-center text-xs text-slate-500">
-              {referidos.registrados} colega{referidos.registrados === 1 ? '' : 's'} ya se
-              registr{referidos.registrados === 1 ? 'ó' : 'aron'} con tu enlace.
+              {referidos.registrados} colega{referidos.registrados === 1 ? '' : 's'} ya se registr
+              {referidos.registrados === 1 ? 'ó' : 'aron'} con tu enlace.
             </p>
           )}
         </Card>
@@ -249,7 +287,7 @@ export default function Suscripcion() {
       {/* Cómo se cobra. Antes ocupaba el centro de la pantalla como «novedad»
           del 16-08; hoy es sólo la referencia que se consulta una vez. */}
       <Card className="p-5">
-        <h2 className="mb-2 text-sm font-semibold text-slate-800">Cuánto cuesta cada PDC</h2>
+        <h2 className="mb-2 text-base font-bold text-slate-900">Cuánto cuesta cada PDC</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[320px] border-collapse text-sm">
             <thead>

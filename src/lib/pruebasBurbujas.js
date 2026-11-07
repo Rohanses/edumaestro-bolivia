@@ -95,7 +95,8 @@ export function cambiarCantidad(prueba, n) {
  * Guarda lo leído de una hoja y pone la nota (aciertos sobre el total).
  * @returns { lecturas, notas, resultado }
  */
-export function guardarLectura({ trabajos, notas, lecturas }, cursoId, id, clave, respuestas) {
+/** `dudosas`: las preguntas que el lector pidió revisar (se guardan con la hoja). */
+export function guardarLectura({ trabajos, notas, lecturas }, cursoId, id, clave, respuestas, dudosas = []) {
   const trabajo = (trabajos?.[cursoId] ?? []).find((t) => t.id === id)
   if (!trabajo?.prueba || !clave) return { lecturas, notas, resultado: null }
   const r = trabajo.prueba.preguntas.map((_, i) => respuestas[i] ?? null)
@@ -106,7 +107,7 @@ export function guardarLectura({ trabajos, notas, lecturas }, cursoId, id, clave
       ...lecturas,
       [cursoId]: {
         ...delCurso,
-        [id]: { ...(delCurso[id] ?? {}), [clave]: { r, en: new Date().toISOString() } },
+        [id]: { ...(delCurso[id] ?? {}), [clave]: { r, ...(dudosas.length ? { d: dudosas } : {}), en: new Date().toISOString() } },
       },
     },
     notas: ponerNota(notas, {

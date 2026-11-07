@@ -5,6 +5,8 @@ import { fechaLarga, horarioDe } from '../lib/hoyEnClase.js'
 import { nombreDia } from '../lib/horarioCuaderno.js'
 import { desdeISO } from '../lib/calendarioEscolar.js'
 import { hoySegunResumen, leerResumenHoy } from '../lib/resumenHoy.js'
+import { cuantoFalta } from '../lib/hoyEnClase.js'
+import useAhora from '../hooks/useAhora.js'
 
 const ESTADO = {
   'en-curso': { texto: 'Ahora', clase: 'bg-success/15 text-success' },
@@ -18,8 +20,12 @@ const ESTADO = {
  * lib/resumenHoy.js). Sin cuaderno guardado en este equipo no muestra nada: el
  * resto de Inicio sigue igual.
  */
-export default function HoyEnInicio({ userId, ahora = new Date() }) {
+export default function HoyEnInicio({ userId, ahora: ahoraFijo }) {
   const navigate = useNavigate()
+  // La hora avanza sola, para que «Ahora» no se quede en la clase de las 08:00.
+  const reloj = useAhora()
+  const ahora = ahoraFijo ?? reloj
+  const minutos = ahora.getHours() * 60 + ahora.getMinutes()
   const hoy = hoySegunResumen(leerResumenHoy(userId), ahora)
   if (!hoy) return null
   const { items, proxima } = hoy
@@ -57,6 +63,9 @@ export default function HoyEnInicio({ userId, ahora = new Date() }) {
                     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${e.clase}`}>
                       {e.texto}
                     </span>
+                    {cuantoFalta(bloque, minutos) ? (
+                      <span className="text-xs font-semibold text-slate-600">{cuantoFalta(bloque, minutos)}</span>
+                    ) : null}
                   </p>
                   <p className="text-xs text-slate-500">
                     {completa

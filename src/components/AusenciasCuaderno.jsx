@@ -18,9 +18,9 @@ import {
   resumenEntregas,
   semanasDeLaAusencia,
 } from '../lib/ausenciasCuaderno.js'
-import { crearTareasPdf } from '../lib/tareasAusenciaPdf.js'
 import { compartirPdf } from '../lib/compartirPdf.js'
 import { aISO } from '../lib/calendarioEscolar.js'
+import { traducirError } from '../lib/traducirError.js'
 
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 
@@ -113,6 +113,8 @@ export default function AusenciasCuaderno({
 
   const enviar = async (s, clave, a, modo) => {
     try {
+      // Se carga al usarlo: arrastra el cuadernillo con sus dibujos.
+      const { crearTareasPdf } = await import('../lib/tareasAusenciaPdf.js')
       const doc = crearTareasPdf({
         config,
         curso,
@@ -130,7 +132,7 @@ export default function AusenciasCuaderno({
         toast('Este equipo no comparte archivos: se descargó el PDF para adjuntarlo.', 'info')
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
-      toast(`No se pudo crear la tarea: ${e.message}`, 'error')
+      toast(`No se pudo crear la tarea: ${traducirError(e)}`, 'error')
     }
   }
 
@@ -154,7 +156,7 @@ export default function AusenciasCuaderno({
   }
 
   return (
-    <Modal open={abierto} onClose={onCerrar} title="✈️ Ausencias y tareas a distancia" size="lg">
+    <Modal open={abierto} onClose={onCerrar} title="✈️ Estudiantes que faltan" size="lg">
       <p className="text-xs text-slate-500">
         Para quien falta por un tiempo (viaje, salud): sus clases quedan con licencia, le mandas la
         tarea por WhatsApp y anotas lo que te devuelve en fotos. Esas notas van a su registro del

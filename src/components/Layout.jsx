@@ -72,6 +72,18 @@ const ITEMS = [
     ),
   },
   {
+    to: '/packs',
+    etiqueta: 'Packs didácticos',
+    grupo: 'herramientas',
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0-3-3m3 3 3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"
+      />
+    ),
+  },
+  {
     to: '/biblioteca',
     etiqueta: 'Biblioteca',
     grupo: 'herramientas',
@@ -158,7 +170,7 @@ function ItemNav({ item, vertical, onNavegar }) {
         vertical
           ? `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
               isActive
-                ? 'btn-grad text-white shadow-sm'
+                ? 'bg-primary/10 font-semibold text-primary'
                 : 'text-slate-600 hover:bg-card/70 hover:translate-x-0.5'
             }`
           : `flex flex-col items-center gap-0.5 py-2 px-3 text-[11px] font-medium transition-colors ${
@@ -185,7 +197,7 @@ export default function Layout() {
   // hay señal. Sólo para PINTAR quién es: el saldo sigue mirando `profile`, que
   // es lo único que sabe de verdad cuánto tiene.
   const { profile, identidad } = useAuth()
-  const enEditor = useLocation().pathname.startsWith('/nuevo-pdc')
+  const { pathname } = useLocation()
   // El formato de hoja de todos los PDC (formatoPreferido.js), de la cuenta.
   useEffect(() => ponerOrientacionPreferida(profile?.formato_pdc), [profile?.formato_pdc])
   const [masAbierto, setMasAbierto] = useState(false)
@@ -255,10 +267,18 @@ export default function Layout() {
             </div>
             <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
               {/* Responder no sirve de nada si el maestro no se entera: no vuelve
-              solo a mirar la pantalla de ayuda. */}
-              <AvisoRespuestaSoporte />
+              solo a mirar la pantalla de ayuda. En el Inicio lo avisa la campana
+              de la cabecera azul, que además quedaría encima del aviso. */}
+              {pathname !== '/dashboard' && <AvisoRespuestaSoporte />}
               <Outlet />
-              <LegalFooter className="mt-10 mb-2" />
+              <LegalFooter className="mt-10 mb-2 hidden md:block" />
+              {/* En el celular el pie completo (contacto, redes, aviso legal) ocupaba
+              media pantalla al final de cada página: queda en una línea y el
+              completo sigue en la computadora y en Ayuda (31-10-2026). */}
+              <p className="mt-8 mb-2 text-center text-xs text-slate-500 md:hidden">
+                <Link to="/terminos">Términos</Link> · <Link to="/privacidad">Privacidad</Link> ·{' '}
+                <Link to="/ayuda">Ayuda y WhatsApp</Link>
+              </p>
             </div>
           </main>
 
@@ -318,9 +338,10 @@ export default function Layout() {
           que venga. */}
           <AvisoSaldoAgotado />
 
-          {/* En el editor del celular, WhatsApp tapaba los botones de descargar y
-              vista previa. Ahí la ayuda está en «Avisar al equipo» y en el pie. */}
-          <BotonesFlotantes ocultarEnCelular={enEditor} />
+          {/* En el celular, el botón flotante de WhatsApp tapaba tarjetas y botones
+              en todas las pantallas (antes sólo se ocultaba en el editor). Ahí
+              WhatsApp queda en el pie y en Ayuda (31-10-2026). */}
+          <BotonesFlotantes ocultarEnCelular />
         </div>
       </AyudaProvider>
     </RecargaProvider>

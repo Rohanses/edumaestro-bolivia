@@ -76,3 +76,26 @@ export const calificados = (notas, cursoId, t) =>
   Object.values(notas?.[cursoId]?.[t.fecha] ?? {}).filter(
     (x) => x?.[`trabajo:${t.id}`] !== undefined && x?.[`trabajo:${t.id}`] !== '',
   ).length
+
+/**
+ * Un recordatorio para un estudiante en una tarea: «Trae el lunes», «Avisé a la
+ * familia» (pedido del dueño, 05-11-2026). Es una nota del maestro: va en el
+ * cuaderno y en su copia de la cuenta, no en la nota ni en lo que se imprime.
+ * Con texto vacío se quita.
+ *
+ * trabajo.recordatorios = { [claveEstudiante]: 'texto' }
+ */
+export function ponerRecordatorio(trabajos, cursoId, trabajoId, clave, texto) {
+  const limpio = String(texto ?? '')
+    .trim()
+    .slice(0, 80)
+  const lista = (trabajos?.[cursoId] ?? []).map((t) => {
+    if (t.id !== trabajoId) return t
+    const { [clave]: _fuera, ...resto } = t.recordatorios ?? {}
+    return { ...t, recordatorios: limpio ? { ...resto, [clave]: limpio } : resto }
+  })
+  return { ...trabajos, [cursoId]: lista }
+}
+
+/** Cuántos recordatorios tiene la tarea. */
+export const recordatoriosDe = (t) => Object.values(t?.recordatorios ?? {}).filter(Boolean).length

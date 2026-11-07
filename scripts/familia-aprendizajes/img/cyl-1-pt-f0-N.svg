@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 226" role="img" aria-label="Hoja del cuaderno. Arriba, la oración que escribe el adulto con letra grande: Mi perro come pan. Abajo, la copia del niño: Mi, perro, come, y entre cada palabra un dedo apoyado en la hoja que marca el espacio antes de la siguiente." stroke-linecap="round" stroke-linejoin="round">
+<rect x="8" y="8" width="324" height="210" rx="6" class="soft"/><rect x="8" y="8" width="324" height="210" rx="6" class="ink" stroke-width="2.5"/>
+<line x1="20" y1="76" x2="320" y2="76" class="ink" stroke-width="1.2"/>
+<line x1="20" y1="178" x2="320" y2="178" class="ink" stroke-width="1.2"/>
+<text class="lbl" x="20" y="32" font-size="13" text-anchor="start">Usted escribe:</text>
+<text class="lbl b" x="24" y="70" font-size="24" text-anchor="start">Mi   perro   come   pan.</text>
+<text class="lbl" x="20" y="112" font-size="13" text-anchor="start">Copia, con el dedo entre palabra y palabra:</text>
+<text class="lbl" x="24" y="172" font-size="24" text-anchor="start">Mi</text>
+<text class="lbl" x="98" y="172" font-size="24" text-anchor="start">perro</text>
+<text class="lbl" x="210" y="172" font-size="24" text-anchor="start">come</text>
+<rect x="62" y="128" width="22" height="64" rx="11" class="warm"/><rect x="62" y="128" width="22" height="64" rx="11" class="ink" stroke-width="2.5"/>
+<rect x="66" y="132" width="14" height="14" rx="6" class="soft"/><rect x="66" y="132" width="14" height="14" rx="6" class="ink" stroke-width="1.8"/>
+<rect x="172" y="128" width="22" height="64" rx="11" class="warm"/><rect x="172" y="128" width="22" height="64" rx="11" class="ink" stroke-width="2.5"/>
+<rect x="176" y="132" width="14" height="14" rx="6" class="soft"/><rect x="176" y="132" width="14" height="14" rx="6" class="ink" stroke-width="1.8"/>
+<rect x="278" y="128" width="22" height="64" rx="11" class="warm"/><rect x="278" y="128" width="22" height="64" rx="11" class="ink" stroke-width="2.5"/>
+<rect x="282" y="132" width="14" height="14" rx="6" class="soft"/><rect x="282" y="132" width="14" height="14" rx="6" class="ink" stroke-width="1.8"/>
+</svg>

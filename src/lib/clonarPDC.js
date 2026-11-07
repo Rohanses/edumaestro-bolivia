@@ -1,3 +1,5 @@
+import { DESTINO_OTRO, esParaOtro } from './pdcsDelCuaderno.js'
+
 /**
  * Convierte un PDC guardado (formato de BD) en el borrador del editor NuevoPDC
  * (formato { datos, pdc }) y lo deja en localStorage para que NuevoPDC lo
@@ -10,7 +12,10 @@
  */
 const STORAGE_KEY = 'edumaestro:borrador-pdc'
 
-export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado } = {}) {
+export function clonarPDCComoBorrador(
+  pdcGuardado,
+  { reemplazar = false, grado, desdeCuaderno = false } = {},
+) {
   const areas =
     Array.isArray(pdcGuardado.pdc_areas) && pdcGuardado.pdc_areas.length > 0
       ? pdcGuardado.pdc_areas
@@ -26,6 +31,9 @@ export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado }
   // Reconstruir el formato del editor: { areas: [{ area, objetivo: { texto }, semanas: [{contenido, secuencia, periodos}] }] }
   const areasEditor = areas.map((a) => ({
     area: a.area,
+    // La Estrategia desde la materia (lib/estrategiaEnMateria.js): sus líneas
+    // ya vienen impresas en los momentos y se reponen desde aquí.
+    ...(a.estrategia?.id ? { estrategia: a.estrategia } : {}),
     objetivo: a.objetivoAprendizaje ? { texto: a.objetivoAprendizaje } : null,
     semanas: [0, 1, 2, 3].map((i) => {
       const s = a.semanas?.[i]
@@ -86,6 +94,9 @@ export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado }
     unidad_educativa: pdcGuardado.unidad_educativa || '',
     director: pdcGuardado.director || '',
     maestro: pdcGuardado.maestro || '',
+    // Para quién es (lib/pdcsDelCuaderno.js): el mismo PDC lo conserva; un
+    // clon vuelve a preguntarlo, puede ser para otra persona.
+    ...(reemplazar ? { destino: esParaOtro(pdcGuardado) ? DESTINO_OTRO : 'mios' } : {}),
   }
 
   localStorage.setItem(
@@ -98,8 +109,15 @@ export function clonarPDCComoBorrador(pdcGuardado, { reemplazar = false, grado }
         ...(reemplazar && pdcGuardado.adaptaciones
           ? { adaptaciones: pdcGuardado.adaptaciones }
           : {}),
+        // El fortalecimiento viaja en formato_salida (lib/formatoGuardado.js).
+        ...(reemplazar && pdcGuardado.formato_salida?.fortalecimiento?.length
+          ? { fortalecimiento: pdcGuardado.formato_salida.fortalecimiento }
+          : {}),
       },
       ...(reemplazar ? { pdcGuardadoId: pdcGuardado.id } : {}),
+      // Abierto desde el cuaderno: el único lugar donde se corrige un PDC del
+      // cuaderno sobre sí mismo (05-11-2026).
+      ...(reemplazar && desdeCuaderno ? { desdeCuaderno: true } : {}),
       ts: Date.now(),
     }),
   )

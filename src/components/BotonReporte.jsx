@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { reportarSecuencia, MOTIVOS_REPORTE } from '../lib/valoracionesQueries.js'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 /**
  * Botón pequeño que abre un modal para reportar una secuencia.
@@ -34,7 +35,7 @@ export default function BotonReporte({ secuencia, onReportado }) {
         setDetalle('')
       }, 1800)
     } catch (e) {
-      setError(e.message)
+      setError(traducirError(e))
     } finally {
       setEnviando(false)
     }
@@ -75,11 +76,7 @@ export default function BotonReporte({ secuencia, onReportado }) {
               >
                 ¿Cuál es el motivo?
               </span>
-              <div
-                role="radiogroup"
-                aria-labelledby={`${idBase}-motivo`}
-                className="space-y-1.5"
-              >
+              <div role="radiogroup" aria-labelledby={`${idBase}-motivo`} className="space-y-1.5">
                 {Object.entries(MOTIVOS_REPORTE).map(([key, label]) => (
                   <label
                     key={key}

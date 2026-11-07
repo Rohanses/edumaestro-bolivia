@@ -4,6 +4,7 @@ import { useToast } from './ui/Toast.jsx'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
 import { aplicar, emparejar, leerLista } from '../lib/importarNee.js'
 import { ALCANCES, nombreNecesidad } from '../lib/neeCuaderno.js'
+import { traducirError } from '../lib/traducirError.js'
 
 // Para las líneas en que la lista no dice qué necesidad es.
 const RAPIDAS = [
@@ -11,7 +12,11 @@ const RAPIDAS = [
   { etiqueta: 'Discapacidad auditiva', tipo: 'Discapacidad', subtipo: 'Auditiva' },
   { etiqueta: 'Discapacidad intelectual', tipo: 'Discapacidad', subtipo: 'Intelectual' },
   { etiqueta: 'Discapacidad física o motora', tipo: 'Discapacidad', subtipo: 'Física o motora' },
-  { etiqueta: 'Discapacidad mental o psíquica', tipo: 'Discapacidad', subtipo: 'Mental o psíquica' },
+  {
+    etiqueta: 'Discapacidad mental o psíquica',
+    tipo: 'Discapacidad',
+    subtipo: 'Mental o psíquica',
+  },
   { etiqueta: 'Discapacidad múltiple', tipo: 'Discapacidad', subtipo: 'Múltiple' },
   { etiqueta: 'Discapacidad (otra)', tipo: 'Discapacidad', subtipo: '' },
   { etiqueta: 'TEA', tipo: 'TEA', subtipo: '' },
@@ -59,7 +64,7 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
       setTexto(contenido)
       revisar(contenido)
     } catch (e) {
-      toast(e.message, 'error')
+      toast(traducirError(e), 'error')
     } finally {
       setLeyendo(false)
     }
@@ -135,7 +140,7 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
               <>
                 {' '}
                 ·{' '}
-                <strong className="text-accent">
+                <strong className="text-accent-strong">
                   {grupo('dudoso').length} parecidos, revísalos
                 </strong>
               </>
@@ -199,7 +204,7 @@ export default function ImportarNee({ abierto, onCerrar, grupos = [], nee, onNee
                       </p>
                     ) : x.estado === 'dudoso' ? (
                       <>
-                        <p className="text-xs text-accent">
+                        <p className="text-xs text-accent-strong">
                           {x.eleccion
                             ? 'El más parecido de su curso. Revisa que sea él o ella:'
                             : x.fueraDeSuCurso

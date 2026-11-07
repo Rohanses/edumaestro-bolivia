@@ -1,5 +1,7 @@
 import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
 import { cargaHorariaSemanal } from './cargaHoraria.js'
+import { lineaDelCuaderno } from './cuadernoActividades.js'
+import { estrategiaDeArea, sinLineasEstrategia } from './estrategiaEnMateria.js'
 
 /**
  * Aplana un área del editor ({ area, objetivo, semanas:[{contenido, secuencia, periodos}] })
@@ -62,7 +64,13 @@ export function lineasConVineta(texto) {
   return lineas.map((l) => (/^[•\-–]/.test(l) ? l : `• ${l}`))
 }
 
-export function semanaAFormato(s) {
+/**
+ * @param estrategia `{ momento, lineas }` de lib/estrategiaEnMateria.js: las
+ * líneas van al final de ese momento. Las que ya traiga el texto (un PDC
+ * reabierto las tiene impresas) se quitan siempre antes, para que no salgan
+ * dos veces y para que «Quitar» funcione también en un PDC reabierto.
+ */
+export function semanaAFormato(s, estrategia = null) {
   // El tema elegido es un dato que el maestro YA dio: sale aunque el plan no
   // esté armado todavía. Antes, sin `secuencia` se devolvía todo vacío, así que
   // quien elegía sus temas y abría la vista previa la veía en blanco y no tenía
@@ -75,9 +83,29 @@ export function semanaAFormato(s) {
     return { contenido, momentos: '', recursos: '', periodos: String(s?.periodos ?? '') }
   }
   const recursos = recursosDeSemana(sec).map(formatearRecurso).join('\n')
-  const momentos = momentosDeSecuencia(sec)
-    .map((m) => m.texto)
-    .join('\n\n')
+  // Las páginas del Cuaderno de Actividades van al final de la Práctica, y sólo
+  // si el maestro las incluyó PARA ESTE tema: se guardan con el id del contenido.
+  // Un PDC reabierto ya trae la línea dentro del texto de la Práctica (se guarda
+  // el texto, no la casilla), así que no se repite.
+  const cuaderno =
+    s.cuaderno && s.cuaderno.contenidoId === s.contenido?.id ? lineaDelCuaderno(s.cuaderno) : ''
+  const lista = momentosDeSecuencia(sec)
+    .map((m) => ({ ...m, texto: sinLineasEstrategia(m.texto) }))
+    .filter((m) => m.texto)
+    .map((m) => {
+      if (m.momento !== 'Práctica') return m
+      let texto = m.texto
+      if (cuaderno && !texto.includes(cuaderno)) texto = `${texto}\n${cuaderno}`
+      return { ...m, texto }
+    })
+  if (estrategia?.lineas?.length) {
+    const extra = estrategia.lineas.join('\n')
+    const m = lista.find((x) => x.momento === estrategia.momento)
+    // Si ese momento viene vacío, la actividad va igual, al final.
+    if (m) m.texto = `${m.texto}\n${extra}`
+    else lista.push({ momento: estrategia.momento, texto: extra })
+  }
+  const momentos = lista.map((m) => m.texto).join('\n\n')
   return {
     contenido,
     momentos,
@@ -93,7 +121,7 @@ export function semanaAFormato(s) {
  * Un área de 2 h/semana no da para tantos criterios como una de 5, y un solo
  * criterio por dimensión no alcanza para calificar un trimestre: la RM 0001/2026
  * reparte 45 puntos en Saber y 40 en Hacer, y esos puntos salen de los criterios
- * que el PDC declara. DECIDIR no lleva criterio en el PDC (Art. 31.4): se valora
+ * que el PDC declara. DECIDIR no lleva criterio en el PDC (Art. 29 II): se valora
  * en la autoevaluación.
  */
 export const cupoCriterios = (periodosSemana) =>
@@ -139,7 +167,7 @@ export function criteriosDeArea(areaObj, periodosSemana) {
  * Los criterios de la PLANIFICACION MODULAR de CEA: las CUATRO dimensiones.
  *
  * Va aparte de `criteriosDeArea` a proposito. En Educacion Regular DECIDIR no
- * lleva criterio —el Art. 31.4 de la RM 0001/2026 lo manda a la autoevaluacion,
+ * lleva criterio —el Art. 29 II de la RM 0001/2026 lo manda a la autoevaluacion,
  * y hay un test que lo fija—, pero el Reglamento de Evaluacion EPJA
  * (RM 0183/2024, art. 13) le da 10 puntos propios en la formacion tecnica. Meter
  * DECIDIR en la funcion comun habria cambiado el PDC de todos los niveles para
@@ -167,7 +195,10 @@ export function criteriosModulares(areaObj, periodosSemana) {
  * horaria del área, que es la que fija cuántos criterios entran.
  */
 export function areaAFormato(areaObj, { nivel, grado, periodosSemana } = {}) {
-  const semanas = (areaObj.semanas ?? []).map(semanaAFormato)
+  const estrategia = estrategiaDeArea(areaObj, { nivel, grado })
+  const semanas = (areaObj.semanas ?? []).map((s, i) =>
+    semanaAFormato(s, estrategia?.porSemana[i] ?? null),
+  )
   const periodos =
     areaObj.periodos ?? cargaHorariaSemanal({ nivel, area: areaObj.area, grado }) ?? periodosSemana
   return {
@@ -177,8 +208,20 @@ export function areaAFormato(areaObj, { nivel, grado, periodosSemana } = {}) {
     semanas,
     // CEA entrega una planificacion modular, cuya evaluacion lleva las cuatro
     // dimensiones; el resto de niveles, las tres del PDC.
-    criterios:
-      nivel === 'CEA' ? criteriosModulares(areaObj, periodos) : criteriosDeArea(areaObj, periodos),
+    criterios: {
+      ...(nivel === 'CEA'
+        ? criteriosModulares(areaObj, periodos)
+        : criteriosDeArea(areaObj, periodos)),
+      // Aparte de SER/SABER/HACER: no suma a la nota ni entra en la evaluación.
+      // Primaria trae un criterio; Secundaria, uno por capacidad trabajada.
+      ...(estrategia ? { verificacion: [].concat(estrategia.verificacion) } : {}),
+    },
+    // Secundaria: las páginas del documento del Ministerio que el Word adjunta
+    // al final, con la actividad completa (lib/estrategiaSecundaria.js).
+    ...(estrategia?.material?.length ? { materialEstrategia: estrategia.material } : {}),
+    // La elección viaja con el área guardada (pdcs.pdc_areas) para que el PDC
+    // reabierto la conserve y se pueda cambiar o quitar.
+    ...(areaObj.estrategia?.id ? { estrategia: areaObj.estrategia } : {}),
     // La carga con la que se resolvieron los periodos de cada semana. Se expone
     // porque la fila «Carga horaria» de los datos referenciales mostraba el
     // valor GLOBAL del formulario (4 por defecto) mientras las semanas traian la

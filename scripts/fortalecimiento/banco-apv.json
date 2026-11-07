@@ -1,0 +1,866 @@
+[
+ {
+  "id": "apv-1-t1-f0",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Dibujo artístico",
+  "objetivo": "Trazo a mano alzada con control de dirección: líneas rectas, curvas y en zigzag.",
+  "fuente": "Psicomotricidad (trazo a mano alzada).",
+  "proposito": "Coordinar ojo y mano para trazar a mano alzada líneas continuas que siguen una dirección sin salirse del camino.",
+  "estaciones": {
+   "N": {
+    "titulo": "Caminos en la arena",
+    "actividad": "Los estudiantes repasan con el dedo caminos rectos, curvos y en zigzag marcados en una bandeja con arena o harina, y luego con crayón grueso sobre papel de envolver. El maestro toma su mano en los primeros trazos y le dice «de arriba hacia abajo» hasta que el niño lo hace solo."
+   },
+   "P": {
+    "titulo": "Laberintos de lana",
+    "actividad": "Los estudiantes siguen con lápiz caminos cada vez más angostos dibujados en hojas recicladas (del gallo al maíz, de la llama al corral) sin levantar el lápiz. El maestro revisa cada hoja al terminar y les hace repetir el tramo donde se salieron."
+   },
+   "L": {
+    "titulo": "Mi propio camino",
+    "actividad": "Los estudiantes dibujan un laberinto sencillo con rectas, curvas y zigzag para que lo recorra un compañero. Luego le ayudan a recorrerlo, mostrándole cómo sostener el lápiz y trazar despacio."
+   }
+  },
+  "verificacion": "Traza a mano alzada una recta, una curva y un zigzag de 15 cm cada uno sin levantar el lápiz y sin salirse de un camino de 1 cm."
+ },
+ {
+  "id": "apv-1-t1-f1",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Dibujo artístico",
+  "objetivo": "El punto y la línea como elementos para componer un dibujo.",
+  "fuente": "El punto y la línea; Composiciones artísticas con el punto y la línea.",
+  "proposito": "Reconocer el punto y los tipos de línea, y combinarlos para formar figuras y composiciones sencillas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Puntos y líneas en tejidos",
+    "actividad": "Los estudiantes observan un aguayo o una faja tejida y señalan con el dedo dónde hay puntos y dónde hay líneas, mientras el maestro los nombra con ellos. Después pegan semillas como puntos y lana como líneas sobre un cartón para formar una figura guiada."
+   },
+   "P": {
+    "titulo": "Lluvia y viento",
+    "actividad": "Los estudiantes dibujan la lluvia con puntos, el viento con líneas curvas y el suelo con líneas rectas siguiendo las indicaciones del maestro. El maestro pasa por cada mesa y pregunta «¿esto es punto o línea?» corrigiendo en el momento."
+   },
+   "L": {
+    "titulo": "Cuadro de punto y línea",
+    "actividad": "Los estudiantes crean una composición libre (un sol, una casa, un animal) usando sólo puntos y líneas de distintos tipos. Al terminar explican a un compañero qué líneas usaron y le ayudan a completar su cuadro."
+   }
+  },
+  "verificacion": "En un dibujo propio usa puntos y al menos 3 tipos de línea (recta, curva, quebrada) y los nombra al señalarlos."
+ },
+ {
+  "id": "apv-1-t2-f0",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Dibujo técnico",
+  "objetivo": "Trazado de líneas rectas horizontales, verticales e inclinadas con la regla recta.",
+  "fuente": "Trazado de líneas rectas, curvas y onduladas en dirección horizontal, vertical o inclinada (uso de la regla recta).",
+  "proposito": "Usar la regla recta sujetándola con firmeza para trazar líneas rectas en dirección horizontal, vertical e inclinada.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mano que sujeta",
+    "actividad": "Los estudiantes aprenden a apoyar la regla con la mano abierta y deslizar el lápiz pegado al borde, uniendo dos puntos que el maestro marcó. El maestro sujeta la regla junto al niño en las primeras líneas y luego lo deja solo."
+   },
+   "P": {
+    "titulo": "Acostada, parada, inclinada",
+    "actividad": "Los estudiantes trazan con regla líneas horizontales («acostadas»), verticales («paradas») e inclinadas entre pares de puntos de una hoja preparada. El maestro revisa cada línea al momento y hace repetir las que se torcieron o no tocan los puntos."
+   },
+   "L": {
+    "titulo": "Diseño con regla",
+    "actividad": "Los estudiantes componen un diseño de rayas inspirado en una faja tejida combinando las tres direcciones con regla y colores. Después enseñan a un compañero a sujetar bien la regla para que no se mueva."
+   }
+  },
+  "verificacion": "Traza con regla 3 horizontales, 3 verticales y 3 inclinadas que unen exactamente los puntos dados, sin desvíos visibles."
+ },
+ {
+  "id": "apv-1-t2-f1",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Pintura y color",
+  "objetivo": "Percepción y reconocimiento del tono y el color: claro y oscuro, y colores del entorno.",
+  "fuente": "Percepción del tono y color (negro - blanco, amarillo - verde, azul - rojo, entre otros).",
+  "proposito": "Distinguir y nombrar los colores del entorno y diferenciar un tono claro de uno oscuro.",
+  "estaciones": {
+   "N": {
+    "titulo": "Bolsa de colores",
+    "actividad": "Los estudiantes sacan de una bolsa objetos del aula y del mercado (papa, choclo, tela, tapas) y los agrupan por color mientras el maestro los nombra con ellos. Luego separan cada grupo en claros y oscuros con ayuda del maestro."
+   },
+   "P": {
+    "titulo": "Busca el color",
+    "actividad": "Los estudiantes pintan con témpera o tierras de color las figuras que el maestro indica («el sol amarillo, el cielo azul, la noche negra»). El maestro verifica cada figura en el momento y pide nombrar el color usado."
+   },
+   "L": {
+    "titulo": "Paleta del paisaje",
+    "actividad": "Los estudiantes pintan su paisaje (cerro, río, chacra) usando al menos un tono claro y uno oscuro de un mismo color. Luego ayudan a un compañero a encontrar en su dibujo dónde puso lo claro y lo oscuro."
+   }
+  },
+  "verificacion": "Nombra correctamente 6 colores señalados por el maestro y ordena 3 tarjetas de un mismo color de la más clara a la más oscura."
+ },
+ {
+  "id": "apv-1-t3-f0",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Escultura y modelado",
+  "objetivo": "Modelado de formas tridimensionales básicas en materiales blandos: bola, rollo y placa.",
+  "fuente": "Primeras creaciones tridimensionales en materiales blandos (plastilina, masa, greda y otros) de acuerdo al contexto.",
+  "proposito": "Modelar las formas básicas de bola, rollo y placa con material blando y unirlas para crear una figura con volumen.",
+  "estaciones": {
+   "N": {
+    "titulo": "Bolitas y viboritas",
+    "actividad": "Los estudiantes amasan greda o masa de harina y hacen bolitas entre las palmas y rollos sobre la mesa, imitando los movimientos del maestro mano a mano. El maestro les ayuda a presionar y alisar hasta lograr cada forma."
+   },
+   "P": {
+    "titulo": "Arma tu animal",
+    "actividad": "Los estudiantes modelan un cuy o una llama uniendo una bola grande (cuerpo), una pequeña (cabeza) y rollos (patas). El maestro revisa que las piezas queden firmes y muestra cómo raspar y humedecer para pegarlas."
+   },
+   "L": {
+    "titulo": "Mi corral de greda",
+    "actividad": "Los estudiantes modelan dos o tres animales domésticos y una placa como base para formar un corral. Ayudan a un compañero a unir las piezas que se le despegan."
+   }
+  },
+  "verificacion": "Modela una figura de pie con al menos una bola, un rollo y una placa unidos firmemente, que no se desarma al moverla."
+ },
+ {
+  "id": "apv-1-t3-f1",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Manualidades artísticas",
+  "objetivo": "Recortado y pegado de papel siguiendo líneas y moldes para decorar.",
+  "fuente": "Decoraciones con papel, moldes ilustrados o impresos recortados.",
+  "proposito": "Recortar con tijera siguiendo líneas y contornos de moldes, y pegar las piezas para formar una decoración.",
+  "estaciones": {
+   "N": {
+    "titulo": "Tijera paso a paso",
+    "actividad": "Los estudiantes practican abrir y cerrar la tijera recortando tiras anchas de papel periódico sobre líneas rectas gruesas. El maestro guía la mano que sostiene la tijera y la que gira el papel hasta que el corte sale seguido."
+   },
+   "P": {
+    "titulo": "Moldes de la feria",
+    "actividad": "Los estudiantes recortan moldes impresos de frutas y verduras con contornos curvos y los pegan en una canasta dibujada. El maestro revisa cada recorte y les enseña a girar el papel, no la tijera, en las curvas."
+   },
+   "L": {
+    "titulo": "Guirnalda del aula",
+    "actividad": "Los estudiantes diseñan su propio molde, lo recortan varias veces en papel de colores y arman una guirnalda para el aula. Ayudan a un compañero a recortar las curvas difíciles."
+   }
+  },
+  "verificacion": "Recorta 3 moldes con contorno recto y curvo sin salirse más de 3 mm de la línea y los pega completos en una composición."
+ },
+ {
+  "id": "apv-2-t1-f0",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Dibujo artístico",
+  "objetivo": "Dibujo de animales domésticos y salvajes a partir de formas básicas.",
+  "fuente": "Dibujo infantil bidimensional de animales domésticos y salvajes.",
+  "proposito": "Dibujar animales domésticos y salvajes construyéndolos con círculos, óvalos y rectángulos y añadiendo sus rasgos propios.",
+  "estaciones": {
+   "N": {
+    "titulo": "Animal de figuras",
+    "actividad": "Los estudiantes arman un animal pegando círculos, óvalos y rectángulos de cartulina (gato, oveja, cóndor) y luego lo calcan con el maestro a su lado. El maestro nombra cada forma: «la cabeza es un círculo, el cuerpo un óvalo»."
+   },
+   "P": {
+    "titulo": "Paso a paso",
+    "actividad": "Los estudiantes dibujan un animal siguiendo cuatro pasos que el maestro muestra en la pizarra: formas básicas, unión, rasgos y color. El maestro revisa cada paso antes de avanzar al siguiente y corrige proporciones muy desiguales."
+   },
+   "L": {
+    "titulo": "Doméstico y salvaje",
+    "actividad": "Los estudiantes dibujan un animal doméstico y uno salvaje de su región con la técnica de formas y los clasifican en una lámina. Explican a un compañero cómo construyeron el suyo y lo ayudan con el paso que le cuesta."
+   }
+  },
+  "verificacion": "Dibuja 2 animales (doméstico y salvaje) a partir de formas básicas visibles, con cabeza, cuerpo y extremidades reconocibles."
+ },
+ {
+  "id": "apv-2-t1-f1",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Dibujo técnico",
+  "objetivo": "Trazado de figuras geométricas (cuadrado, rectángulo y triángulo) con la regla recta.",
+  "fuente": "Trazados de figuras geométricas predefinidas con instrumentos geométricos. (regla recta).",
+  "proposito": "Trazar con regla cuadrados, rectángulos y triángulos uniendo puntos dados con lados rectos y cerrados.",
+  "estaciones": {
+   "N": {
+    "titulo": "Uno los puntos",
+    "actividad": "Los estudiantes unen con regla puntos grandes marcados por el maestro hasta cerrar un cuadrado, un rectángulo y un triángulo. El maestro sostiene la regla con ellos y cuenta los lados en voz alta al terminar cada figura."
+   },
+   "P": {
+    "titulo": "Figuras en cuadrícula",
+    "actividad": "Los estudiantes trazan con regla figuras sobre papel cuadriculado contando cuadritos para cada lado (4 por 4, 6 por 3). El maestro revisa cada figura y corrige si los lados quedan abiertos o torcidos."
+   },
+   "L": {
+    "titulo": "Diseño de figuras",
+    "actividad": "Los estudiantes combinan cuadrados, rectángulos y triángulos trazados con regla para dibujar una casa, un tren o un diseño de tejido. Ayudan a un compañero a cerrar bien las esquinas de sus figuras."
+   }
+  },
+  "verificacion": "Traza con regla un cuadrado, un rectángulo y un triángulo con lados rectos y esquinas cerradas, y nombra cada figura."
+ },
+ {
+  "id": "apv-2-t2-f0",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Pintura y color",
+  "objetivo": "Mezcla de colores primarios para obtener secundarios.",
+  "fuente": "Colores (primarios - secundarios)(LC, LO).",
+  "proposito": "Obtener los colores secundarios mezclando en partes iguales dos colores primarios y nombrar el resultado.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mezcla en bolsita",
+    "actividad": "Los estudiantes ponen una gota de témpera amarilla y una azul dentro de una bolsita cerrada y la amasan hasta ver aparecer el verde. El maestro repite con ellos rojo y amarillo, y rojo y azul, y anota cada resultado con un dibujo."
+   },
+   "P": {
+    "titulo": "Receta de colores",
+    "actividad": "Los estudiantes completan una tabla mezclando en tapas de botella: rojo más amarillo, amarillo más azul, azul más rojo, y pintan el resultado. El maestro revisa cada mezcla y ayuda a corregir cuando un color domina demasiado."
+   },
+   "L": {
+    "titulo": "Pinto con lo que mezclo",
+    "actividad": "Los estudiantes pintan un paisaje usando sólo los tres primarios y los secundarios que ellos mismos obtienen. Explican a un compañero qué mezcló para cada color y lo ayudan a lograr el que le falta."
+   }
+  },
+  "verificacion": "Obtiene por mezcla verde, naranja y violeta y nombra correctamente los dos primarios que usó para cada uno."
+ },
+ {
+  "id": "apv-2-t2-f1",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Pintura y color",
+  "objetivo": "Pintura con lápices de color: relleno parejo en una sola dirección y sin salirse del contorno.",
+  "fuente": "Pintura con lápices de color.",
+  "proposito": "Colorear con lápices de color rellenando superficies de forma pareja, en una dirección y respetando el contorno.",
+  "estaciones": {
+   "N": {
+    "titulo": "Despacio y en fila",
+    "actividad": "Los estudiantes colorean figuras grandes con líneas en una misma dirección, como «peinando» el dibujo, con el maestro guiando la presión de su mano. Empiezan por el borde y luego rellenan el centro."
+   },
+   "P": {
+    "titulo": "Relleno parejito",
+    "actividad": "Los estudiantes colorean una hoja con figuras de distinto tamaño buscando que no queden espacios blancos ni rayas cruzadas. El maestro revisa cada figura y muestra cómo repasar las zonas disparejas."
+   },
+   "L": {
+    "titulo": "Fuerte y suave",
+    "actividad": "Los estudiantes pintan una ilustración de su cuento favorito usando presión suave y fuerte para lograr colores claros y oscuros. Ayudan a un compañero a parejar las zonas que dejó con manchas."
+   }
+  },
+  "verificacion": "Colorea 3 figuras con relleno parejo, en una dirección, sin espacios blancos y sin salirse del contorno en más de 2 mm."
+ },
+ {
+  "id": "apv-2-t3-f0",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Escultura y modelado",
+  "objetivo": "Modelado de animales domésticos y salvajes en plastilina, masa o greda.",
+  "fuente": "Modelado en plastilina, masa, greda u otros materiales del contexto (animales domésticos y salvajes).",
+  "proposito": "Modelar animales con volumen uniendo partes firmes y añadiendo detalles con palitos o herramientas sencillas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Partes del animal",
+    "actividad": "Los estudiantes modelan junto al maestro las partes de un animal (cuerpo, cabeza, patas, cola) por separado y las ordenan sobre la mesa antes de unirlas. El maestro les enseña a presionar y alisar las uniones con el dedo húmedo."
+   },
+   "P": {
+    "titulo": "Detalles con palito",
+    "actividad": "Los estudiantes modelan una llama o un sapo y marcan ojos, lana o piel con un palito de fósforo o un tenedor. El maestro revisa que la figura se sostenga en pie y ayuda a reforzar las patas débiles."
+   },
+   "L": {
+    "titulo": "Feria de animales",
+    "actividad": "Los estudiantes modelan un animal doméstico y uno salvaje para una exposición y escriben su nombre en una tarjeta. Ayudan a un compañero a añadir detalles a su figura."
+   }
+  },
+  "verificacion": "Modela un animal que se sostiene solo, con 4 partes unidas sin grietas y al menos 2 detalles marcados con herramienta."
+ },
+ {
+  "id": "apv-2-t3-f1",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Manualidades artísticas",
+  "objetivo": "Trenzado y tejido sencillo de entrecruzado (arriba, abajo) con fibras o tiras.",
+  "fuente": "Trenzado o tejido con fibras vegetales, materiales reciclables u otros materiales del contexto.",
+  "proposito": "Trenzar tres tiras y tejer un entrecruzado sencillo alternando arriba y abajo con fibras o materiales del contexto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Arriba y abajo",
+    "actividad": "Los estudiantes pasan tiras de papel de colores por un marco de cartón con cortes, diciendo en voz alta «arriba, abajo» con el maestro a su lado. El maestro corrige la tira en cuanto salta dos seguidos."
+   },
+   "P": {
+    "titulo": "Trenza de tres",
+    "actividad": "Los estudiantes trenzan tres tiras de lana o totora sujetas con un gancho, siguiendo el ritmo «derecha al centro, izquierda al centro». El maestro revisa cada trenza y hace deshacer y repetir los tramos flojos."
+   },
+   "L": {
+    "titulo": "Mi pequeño tapete",
+    "actividad": "Los estudiantes tejen un tapete de 10 por 10 cm con tiras de bolsa o papel alternando colores para formar un diseño. Ayudan a un compañero a acomodar las tiras que quedaron mal entrecruzadas."
+   }
+  },
+  "verificacion": "Teje un cuadro de al menos 6 tiras alternando arriba y abajo sin errores y trenza 15 cm con tres hebras de forma pareja."
+ },
+ {
+  "id": "apv-3-t1-f0",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Dibujo artístico",
+  "objetivo": "Dibujo de contorno, silueta y dintorno de animales, plantas y personas.",
+  "fuente": "Dibujo contorno, silueta, dintorno de animales, plantas y personas.",
+  "proposito": "Diferenciar contorno, silueta y dintorno, y aplicarlos al dibujar animales, plantas y personas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Sombra en la pared",
+    "actividad": "Los estudiantes calcan con el maestro el contorno de un objeto o una hoja de planta, luego lo rellenan de negro (silueta) y en otra copia dibujan sus líneas interiores (dintorno). El maestro nombra cada paso señalando el dibujo."
+   },
+   "P": {
+    "titulo": "Tres versiones",
+    "actividad": "Los estudiantes dibujan un mismo animal tres veces: sólo contorno, silueta rellena y con dintorno. El maestro revisa cada versión y pregunta qué tiene una que no tiene la otra."
+   },
+   "L": {
+    "titulo": "Siluetas que cuentan",
+    "actividad": "Los estudiantes crean una escena con siluetas de personas y plantas y destacan un personaje con contorno y dintorno. Ayudan a un compañero a distinguir los tres tipos en su trabajo."
+   }
+  },
+  "verificacion": "Dibuja un animal en contorno, silueta y dintorno y nombra correctamente cada uno al señalarlo."
+ },
+ {
+  "id": "apv-3-t1-f1",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Dibujo artístico",
+  "objetivo": "Luz y sombra: zona iluminada y zona de sombra en un objeto.",
+  "fuente": "Concepto y aplicación de la luz y la sombra.",
+  "proposito": "Identificar de dónde viene la luz y sombrear el lado opuesto de un objeto para diferenciar la zona iluminada de la sombra.",
+  "estaciones": {
+   "N": {
+    "titulo": "La linterna",
+    "actividad": "Los estudiantes alumbran una papa o una pelota con una linterna y señalan con el maestro el lado claro y el lado oscuro. Luego pintan con lápiz el lado oscuro de un círculo dibujado, con el maestro marcando una flecha de la luz."
+   },
+   "P": {
+    "titulo": "Flecha de luz",
+    "actividad": "Los estudiantes sombrean frutas dibujadas según una flecha que indica la dirección de la luz, que el maestro cambia en cada fruta. El maestro revisa al momento si sombrearon el lado correcto."
+   },
+   "L": {
+    "titulo": "Mi bodegón con luz",
+    "actividad": "Los estudiantes dibujan dos objetos de su casa iluminados desde un lado y aplican luz y sombra con lápiz. Explican a un compañero dónde está la luz y lo ayudan a corregir su sombra."
+   }
+  },
+  "verificacion": "Sombrea 3 objetos en el lado opuesto a la luz indicada y señala correctamente la zona iluminada y la zona de sombra."
+ },
+ {
+  "id": "apv-3-t2-f0",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Dibujo técnico",
+  "objetivo": "Trazado de líneas paralelas horizontales, verticales e inclinadas con escuadras, y del círculo con compás.",
+  "fuente": "Trazado de líneas horizontales, verticales, inclinadas con manejo de escuadras; El círculo y sus diseños creativos con el manejo del compás.",
+  "proposito": "Manejar las escuadras deslizándolas una sobre otra para trazar paralelas, y el compás para trazar círculos cerrados.",
+  "estaciones": {
+   "N": {
+    "titulo": "Escuadras juntas",
+    "actividad": "Los estudiantes deslizan una escuadra sobre otra para trazar paralelas, con el maestro sujetando con ellos la escuadra de apoyo. Después giran el compás desde la cabeza, no desde las patas, con el maestro guiando su mano."
+   },
+   "P": {
+    "titulo": "Rayado parejo",
+    "actividad": "Los estudiantes trazan grupos de 5 paralelas horizontales, verticales e inclinadas a 1 cm y tres círculos concéntricos. El maestro mide con regla la separación y revisa que los círculos cierren."
+   },
+   "L": {
+    "titulo": "Mandala andino",
+    "actividad": "Los estudiantes combinan paralelas y círculos para crear un diseño inspirado en una chakana o un tejido y lo colorean. Enseñan a un compañero a sujetar el compás para que no se abra."
+   }
+  },
+  "verificacion": "Traza 5 paralelas a 1 cm con escuadras sin desviarse y 3 círculos concéntricos cerrados con compás."
+ },
+ {
+  "id": "apv-3-t2-f1",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Pintura y color",
+  "objetivo": "Aplicación de los colores primarios y secundarios en composiciones pictóricas.",
+  "fuente": "Aplicación de los colores primarios y secundarios en composiciones pictóricas.",
+  "proposito": "Componer una pintura usando colores primarios y secundarios elegidos con intención y distinguiéndolos al nombrarlos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ruleta de colores",
+    "actividad": "Los estudiantes pintan una ruleta de cartón con los tres primarios y, al lado, el secundario que sale al mezclar cada par, con el maestro mezclando junto a ellos. Luego señalan y nombran cada color."
+   },
+   "P": {
+    "titulo": "Pinta con dos familias",
+    "actividad": "Los estudiantes pintan un paisaje donde el cielo y el agua van con primarios y la vegetación con secundarios, según una consigna del maestro. El maestro revisa al momento y pide nombrar qué tipo de color usó en cada parte."
+   },
+   "L": {
+    "titulo": "Mi composición",
+    "actividad": "Los estudiantes crean una composición libre con témpera usando al menos dos primarios y dos secundarios mezclados por ellos. La presentan a un compañero y lo ayudan a lograr un secundario que no le sale."
+   }
+  },
+  "verificacion": "En su composición usa 2 primarios y 2 secundarios mezclados por sí mismo y los clasifica correctamente al señalarlos."
+ },
+ {
+  "id": "apv-3-t3-f0",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Escultura y modelado",
+  "objetivo": "Modelado en plastilina o arcilla de la flora y fauna del contexto.",
+  "fuente": "Modelado en plastilina o arcilla: sobre la flora y fauna, del contexto donde vivo.",
+  "proposito": "Modelar plantas y animales del contexto con volumen, proporción aproximada y detalles de textura.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mirar y tocar",
+    "actividad": "Los estudiantes observan y tocan una planta o una figura de animal de su región, y con el maestro modelan primero la forma grande y luego las partes. El maestro guía el amasado para que la arcilla no se agriete."
+   },
+   "P": {
+    "titulo": "Textura con herramientas",
+    "actividad": "Los estudiantes modelan un cactus, una kantuta o un quirquincho y le dan textura con palitos, peinetas o tapas. El maestro revisa la proporción entre partes y la firmeza de las uniones."
+   },
+   "L": {
+    "titulo": "Rincón de mi región",
+    "actividad": "Los estudiantes modelan en grupo una escena de flora y fauna de su región sobre una base de cartón. Cada uno ayuda a un compañero a dar textura o a reforzar una parte frágil."
+   }
+  },
+  "verificacion": "Modela una planta y un animal del contexto, reconocibles, con al menos una textura aplicada y uniones sin grietas."
+ },
+ {
+  "id": "apv-3-t3-f1",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Manualidades artísticas",
+  "objetivo": "Recortado y armado de formas volumétricas: cubo y prisma a partir de su desarrollo plano.",
+  "fuente": "Recortado y armado de formas volumétricas.",
+  "proposito": "Recortar, doblar y pegar el desarrollo plano de un cubo y un prisma para armar formas volumétricas firmes.",
+  "estaciones": {
+   "N": {
+    "titulo": "Abro la caja",
+    "actividad": "Los estudiantes desarman con el maestro una caja de fósforos o de remedio para ver su forma plana y la vuelven a armar. Luego recortan un desarrollo de cubo trazado, doblando por las líneas con ayuda del maestro."
+   },
+   "P": {
+    "titulo": "Pestañas que pegan",
+    "actividad": "Los estudiantes recortan y arman un cubo y un prisma, identificando las pestañas de pegado antes de cortar. El maestro revisa cada doblez y corrige las pestañas mal recortadas."
+   },
+   "L": {
+    "titulo": "Pueblito de cajas",
+    "actividad": "Los estudiantes arman casas e iglesia de un pueblo con cubos y prismas decorados y los ordenan en una maqueta. Ayudan a un compañero a cerrar bien su figura."
+   }
+  },
+  "verificacion": "Arma un cubo y un prisma desde su desarrollo plano con aristas rectas y caras cerradas, que se sostienen sin aplastarse."
+ },
+ {
+  "id": "apv-4-t1-f0",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Dibujo artístico",
+  "objetivo": "Dibujo de la figura humana en movimiento con proporciones básicas.",
+  "fuente": "Movimiento de la figura humana en el estilo (dibujo infantil).",
+  "proposito": "Dibujar la figura humana en distintas posturas de movimiento usando un esqueleto de líneas y proporciones básicas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Muñeco de palitos",
+    "actividad": "Los estudiantes mueven un muñeco articulado de cartón y palitos de helado a posturas de correr, saltar o bailar, y el maestro les ayuda a copiar esas líneas en el papel. Luego visten el esqueleto con formas."
+   },
+   "P": {
+    "titulo": "Posa, compañero",
+    "actividad": "Los estudiantes dibujan a un compañero que posa como danzante, futbolista o pastor, empezando por las líneas del esqueleto. El maestro revisa que cabeza, tronco y piernas guarden proporción y corrige en el momento."
+   },
+   "L": {
+    "titulo": "Escena en movimiento",
+    "actividad": "Los estudiantes dibujan una escena de entrada folclórica o de juego con al menos tres personas en distintas posturas. Ayudan a un compañero a lograr una postura que le resulta difícil."
+   }
+  },
+  "verificacion": "Dibuja 3 figuras humanas en posturas distintas con esqueleto visible, articulaciones dobladas coherentes y proporción básica."
+ },
+ {
+  "id": "apv-4-t1-f1",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Dibujo artístico",
+  "objetivo": "Sombreado en cuerpos simples para representar volumen.",
+  "fuente": "Uso del sombreado en cuerpos simples (frutas, vasijas, cacharros, etc.).",
+  "proposito": "Aplicar el sombreado en cuerpos simples graduando la presión del lápiz desde la zona de luz hasta la sombra.",
+  "estaciones": {
+   "N": {
+    "titulo": "Escalera de grises",
+    "actividad": "Los estudiantes pintan con el maestro una tira de cinco cuadros, del más claro al más oscuro, cambiando la presión del lápiz. Luego aplican esa escalera a una naranja dibujada, con el maestro indicando dónde va cada gris."
+   },
+   "P": {
+    "titulo": "Frutas con luz",
+    "actividad": "Los estudiantes sombrean una manzana, un tumbo y una vasija reales colocados con luz de ventana. El maestro revisa que el paso de claro a oscuro sea gradual y no a manchas."
+   },
+   "L": {
+    "titulo": "Mi bodegón",
+    "actividad": "Los estudiantes componen y sombrean un bodegón con tres objetos de su casa (jarro, cántaro, fruta). Ayudan a un compañero a suavizar los saltos bruscos de su sombreado."
+   }
+  },
+  "verificacion": "Sombrea 2 cuerpos simples con al menos 3 tonos graduados y la sombra en el lado opuesto a la luz."
+ },
+ {
+  "id": "apv-4-t2-f0",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Dibujo técnico",
+  "objetivo": "Construcción y pintado de diseños geométricos de los pueblos indígena originarios.",
+  "fuente": "Construcción y pintado de diseños creativos en función a las características propias de los pueblos indígena originarios campesinos.",
+  "proposito": "Construir con instrumentos geométricos diseños que repiten figuras de la iconografía originaria y pintarlos con precisión.",
+  "estaciones": {
+   "N": {
+    "titulo": "Leo un tejido",
+    "actividad": "Los estudiantes observan un aguayo o una cerámica y, con el maestro, encuentran la figura que se repite (rombo, escalonado, chakana). La copian en papel cuadriculado contando cuadritos con el maestro a su lado."
+   },
+   "P": {
+    "titulo": "Franja repetida",
+    "actividad": "Los estudiantes trazan con regla y escuadra una franja con una misma figura repetida cinco veces a igual distancia. El maestro revisa medidas y simetría antes de que pinten."
+   },
+   "L": {
+    "titulo": "Mi diseño originario",
+    "actividad": "Los estudiantes crean y pintan un diseño propio inspirado en una cultura de Bolivia para decorar una carpeta. Explican a un compañero de qué cultura viene y lo ayudan con su trazado."
+   }
+  },
+  "verificacion": "Construye una franja con una figura originaria repetida al menos 4 veces a igual distancia, trazada con instrumentos y pintada sin salirse."
+ },
+ {
+  "id": "apv-4-t2-f1",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Pintura y color",
+  "objetivo": "Saturación del color: variación de la intensidad de un color al agregarle blanco, negro o gris.",
+  "fuente": "Saturación del color.",
+  "proposito": "Variar la saturación de un color agregando blanco, negro o gris en cantidades graduales y reconocer el color más intenso.",
+  "estaciones": {
+   "N": {
+    "titulo": "Gota a gota",
+    "actividad": "Los estudiantes mezclan un color puro en tapas añadiendo, con el maestro, una gota de blanco cada vez y pintan un cuadrito con cada mezcla. Comparan el primero con el último y dicen cuál es más intenso."
+   },
+   "P": {
+    "titulo": "Escala de saturación",
+    "actividad": "Los estudiantes pintan una escala de cinco cuadros de un color, del puro al más apagado, mezclando con gris. El maestro revisa que el cambio sea gradual y corrige cuando se salta un tono."
+   },
+   "L": {
+    "titulo": "Bodegón apagado y vivo",
+    "actividad": "Los estudiantes pintan un bodegón donde la fruta principal va con color saturado y el fondo con colores apagados. Explican a un compañero cómo lo lograron y lo ayudan con su escala."
+   }
+  },
+  "verificacion": "Pinta una escala de 5 tonos de un color con variación gradual de saturación y señala correctamente el más y el menos saturado."
+ },
+ {
+  "id": "apv-4-t3-f0",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Escultura y modelado",
+  "objetivo": "Modelado de animales, personas y vegetación con materiales del contexto.",
+  "fuente": "Modelado de (animales, personas y vegetación con materiales del contexto).",
+  "proposito": "Modelar figuras de personas, animales y plantas con estructura interna, proporción y uniones firmes.",
+  "estaciones": {
+   "N": {
+    "titulo": "Esqueleto de alambre",
+    "actividad": "Los estudiantes doblan con el maestro un alambre delgado o papel retorcido como esqueleto de una persona y lo cubren con masa o greda. El maestro ayuda a fijar la base para que la figura se pare."
+   },
+   "P": {
+    "titulo": "Proporción con regla",
+    "actividad": "Los estudiantes modelan una persona y un animal midiendo que la cabeza entre unas siete veces en el cuerpo humano. El maestro revisa al momento la proporción y la firmeza de las uniones."
+   },
+   "L": {
+    "titulo": "Escena del campo",
+    "actividad": "Los estudiantes modelan una escena con una persona, un animal y una planta de su comunidad. Ayudan a un compañero a armar el esqueleto de su figura."
+   }
+  },
+  "verificacion": "Modela una persona y un animal con esqueleto interno, que se sostienen solos y guardan proporción visible entre cabeza y cuerpo."
+ },
+ {
+  "id": "apv-4-t3-f1",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Manualidades artísticas",
+  "objetivo": "Relieve con semillas y materiales naturales del contexto.",
+  "fuente": "Diseños de animales con relieve (usando semillas, canela, trompos, corteza de árbol, etc.).",
+  "proposito": "Crear diseños de animales en relieve pegando semillas y materiales naturales por zonas de color y textura.",
+  "estaciones": {
+   "N": {
+    "titulo": "Relleno por zonas",
+    "actividad": "Los estudiantes rellenan un dibujo grande de animal dividido en zonas pegando un solo tipo de semilla por zona (maíz, frejol, quinua), con el maestro aplicando el pegamento a su lado. Nombran cada material al usarlo."
+   },
+   "P": {
+    "titulo": "Contorno y relleno",
+    "actividad": "Los estudiantes marcan primero el contorno de su animal con lentejas o canela y luego rellenan el interior con otras semillas. El maestro revisa que no queden huecos y que el contorno sea continuo."
+   },
+   "L": {
+    "titulo": "Cuadro en relieve",
+    "actividad": "Los estudiantes diseñan un animal de su región en relieve con al menos tres materiales naturales, buscando contraste de color. Ayudan a un compañero a completar las zonas vacías."
+   }
+  },
+  "verificacion": "Elabora un relieve de un animal con 3 materiales naturales, contorno continuo y zonas rellenas sin huecos visibles."
+ },
+ {
+  "id": "apv-5-t1-f0",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Dibujo artístico",
+  "objetivo": "Degradación tonal para representar la sensación de volumen.",
+  "fuente": "Degradación tonal orientada a la sensación del volumen.",
+  "proposito": "Aplicar la degradación tonal con transición continua de claro a oscuro para dar sensación de volumen a una forma.",
+  "estaciones": {
+   "N": {
+    "titulo": "Del blanco al negro",
+    "actividad": "Los estudiantes completan con el maestro una barra de degradado sin cortes, pasando de presionar suave a fuerte con el lápiz. Luego frotan con papel o algodón para suavizar, con el maestro mostrando el movimiento."
+   },
+   "P": {
+    "titulo": "Esfera y cilindro",
+    "actividad": "Los estudiantes aplican el degradado a una esfera y un cilindro dibujados según la luz indicada. El maestro revisa que no haya cortes bruscos y les hace repasar la zona de transición."
+   },
+   "L": {
+    "titulo": "Objeto con volumen",
+    "actividad": "Los estudiantes dibujan un objeto de su casa (olla, calabaza, pelota) logrando volumen sólo con degradado. Ayudan a un compañero a suavizar su transición."
+   }
+  },
+  "verificacion": "Logra una barra de degradado de 10 cm sin cortes y aplica degradado a una esfera que se percibe con volumen."
+ },
+ {
+  "id": "apv-5-t1-f1",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Dibujo artístico",
+  "objetivo": "El objeto, la luz y la sombra: sombra propia y sombra proyectada.",
+  "fuente": "El objeto, la luz y la sombra.",
+  "proposito": "Diferenciar la sombra propia de la sombra proyectada de un objeto y dibujarlas según la dirección de la luz.",
+  "estaciones": {
+   "N": {
+    "titulo": "Sol de linterna",
+    "actividad": "Los estudiantes iluminan un vaso o una caja con una linterna y marcan con tiza, junto al maestro, la sombra que cae en la mesa (proyectada) y el lado oscuro del objeto (propia). Luego dibujan ambas."
+   },
+   "P": {
+    "titulo": "Cambia la luz",
+    "actividad": "Los estudiantes dibujan un mismo cubo tres veces con la luz en distinto lugar y ubican sus sombras. El maestro revisa al momento que la sombra proyectada vaya al lado contrario de la luz."
+   },
+   "L": {
+    "titulo": "Bodegón al sol",
+    "actividad": "Los estudiantes dibujan un bodegón al aire libre con luz natural, aplicando sombra propia y proyectada. Ayudan a un compañero a ubicar la dirección de su sombra."
+   }
+  },
+  "verificacion": "Dibuja 2 objetos con sombra propia y proyectada en el lado opuesto a la luz y nombra correctamente cada sombra."
+ },
+ {
+  "id": "apv-5-t2-f0",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Dibujo técnico",
+  "objetivo": "Construcción y medición de ángulos con el transportador.",
+  "fuente": "Construcción de ángulos con el transportador; Medición de ángulos con el transportador.",
+  "proposito": "Medir y construir ángulos con el transportador colocando correctamente el centro y la línea cero.",
+  "estaciones": {
+   "N": {
+    "titulo": "Centro y cero",
+    "actividad": "Los estudiantes colocan el transportador sobre ángulos grandes, con el maestro guiando que el centro quede en el vértice y la línea cero sobre un lado. Leen el número juntos en la escala correcta."
+   },
+   "P": {
+    "titulo": "Mide y traza",
+    "actividad": "Los estudiantes miden cinco ángulos dados y construyen otros cinco que dicta el maestro (30°, 45°, 90°, 120°, 150°). El maestro verifica cada medida con su transportador y corrige la escala mal leída."
+   },
+   "L": {
+    "titulo": "Ángulos en diseños",
+    "actividad": "Los estudiantes construyen un diseño de chakana o estrella usando ángulos medidos y lo pintan. Ayudan a un compañero a leer la escala correcta del transportador."
+   }
+  },
+  "verificacion": "Mide 5 ángulos con error máximo de 2° y construye 3 ángulos dictados con la medida exacta."
+ },
+ {
+  "id": "apv-5-t2-f1",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Dibujo técnico",
+  "objetivo": "Manejo de escuadras en diseños decorativos de pictogramas y petroglifos.",
+  "fuente": "Manejo de escuadras y realización de diseños decorativos (pictogramas - petroglifos).",
+  "proposito": "Usar las escuadras para trazar paralelas, perpendiculares y ángulos de 30°, 45°, 60° y 90° en diseños decorativos ancestrales.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ángulos de la escuadra",
+    "actividad": "Los estudiantes identifican con el maestro los ángulos de cada escuadra y los trazan apoyándola en una regla fija. El maestro sostiene con ellos la regla mientras deslizan la escuadra."
+   },
+   "P": {
+    "titulo": "Copia de petroglifo",
+    "actividad": "Los estudiantes reproducen con escuadras un pictograma geométrico sencillo de una lámina de petroglifos bolivianos. El maestro revisa ángulos y paralelas antes del pintado."
+   },
+   "L": {
+    "titulo": "Diseño ancestral propio",
+    "actividad": "Los estudiantes crean un diseño decorativo inspirado en petroglifos usando sólo trazos de escuadra. Explican a un compañero qué ángulos usaron y le ayudan a trazarlos."
+   }
+  },
+  "verificacion": "Traza con escuadras paralelas, perpendiculares y ángulos de 30°, 45° y 60° sin error visible en un diseño decorativo."
+ },
+ {
+  "id": "apv-5-t3-f0",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Pintura y color",
+  "objetivo": "Obtención de los colores del círculo cromático: primarios, secundarios y terciarios.",
+  "fuente": "Obtención de los colores del círculo cromático. (describimos en LC, LO.)",
+  "proposito": "Obtener por mezcla los doce colores del círculo cromático y ubicarlos en su orden.",
+  "estaciones": {
+   "N": {
+    "titulo": "Paso a paso del círculo",
+    "actividad": "Los estudiantes pintan con el maestro los tres primarios en un círculo dividido y mezclan juntos cada secundario para colocarlo entre sus primarios. Nombran cada color en castellano y en su lengua originaria."
+   },
+   "P": {
+    "titulo": "Los terciarios",
+    "actividad": "Los estudiantes mezclan cada primario con su secundario vecino para obtener los seis terciarios y completan el círculo. El maestro revisa el orden y la mezcla de cada casilla al momento."
+   },
+   "L": {
+    "titulo": "Círculo para el aula",
+    "actividad": "Los estudiantes pintan un círculo cromático grande para el aula y escriben debajo cómo se obtuvo cada color. Ayudan a un compañero a corregir un terciario mal mezclado."
+   }
+  },
+  "verificacion": "Completa un círculo de 12 colores en el orden correcto y explica la mezcla de 3 terciarios elegidos por el maestro."
+ },
+ {
+  "id": "apv-5-t3-f1",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Pintura y color",
+  "objetivo": "Colores cálidos y fríos y las sensaciones que transmiten en las expresiones de los pueblos.",
+  "fuente": "Tendencias y sensaciones del color según las características propias de los pueblos.",
+  "proposito": "Clasificar los colores en cálidos y fríos y usarlos para transmitir una sensación en una pintura.",
+  "estaciones": {
+   "N": {
+    "titulo": "Fuego y agua",
+    "actividad": "Los estudiantes separan con el maestro retazos de tela y papel en dos cajas: los que recuerdan el fuego y el sol, y los que recuerdan el agua y la noche. El maestro nombra las familias «cálidos» y «fríos»."
+   },
+   "P": {
+    "titulo": "Dos versiones",
+    "actividad": "Los estudiantes pintan un mismo paisaje dos veces, una con cálidos y otra con fríos, y dicen qué sensación da cada uno. El maestro revisa que no mezclen familias y pregunta por qué."
+   },
+   "L": {
+    "titulo": "Lectura de un aguayo",
+    "actividad": "Los estudiantes analizan los colores de un tejido o cerámica de un pueblo boliviano y crean una pintura con esa misma tendencia de color. Ayudan a un compañero a clasificar los colores que duda."
+   }
+  },
+  "verificacion": "Clasifica 10 colores en cálidos y fríos con 9 aciertos y pinta una obra con una familia dominante que explica en una frase."
+ },
+ {
+  "id": "apv-6-t1-f0",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Dibujo técnico",
+  "objetivo": "Diseño y pintado de polígonos regulares y estrellados.",
+  "fuente": "Diseño y pintado de polígonos regulares estrellados triángulo, cuadrado, rectángulo, rombo.",
+  "proposito": "Construir polígonos regulares y estrellados con instrumentos geométricos y pintarlos con precisión.",
+  "estaciones": {
+   "N": {
+    "titulo": "Divido el círculo",
+    "actividad": "Los estudiantes trazan un círculo y, con el maestro, lo dividen en partes iguales con el transportador para unir los puntos y obtener un polígono. Luego unen puntos salteados para formar la estrella."
+   },
+   "P": {
+    "titulo": "Polígono y estrella",
+    "actividad": "Los estudiantes construyen un hexágono y un octógono regulares y sus estrellas, con medidas que dicta el maestro. El maestro mide los lados y corrige las divisiones desiguales."
+   },
+   "L": {
+    "titulo": "Rosetón decorativo",
+    "actividad": "Los estudiantes diseñan un rosetón combinando polígonos y estrellas y lo pintan con un esquema de color. Enseñan a un compañero a dividir el círculo con precisión."
+   }
+  },
+  "verificacion": "Construye un polígono regular y su estrella con lados iguales (error máximo 2 mm) y los pinta sin salirse."
+ },
+ {
+  "id": "apv-6-t1-f1",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Dibujo técnico",
+  "objetivo": "Diseño y calado de letras molde.",
+  "fuente": "Diseño y calado de letras molde.",
+  "proposito": "Trazar letras molde en cuadrícula con proporción uniforme y calarlas para obtener plantillas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Letra en cuadrícula",
+    "actividad": "Los estudiantes trazan con el maestro una letra molde sobre una cuadrícula de 5 por 7 cuadros, pintando cuadro por cuadro. Luego la repasan con regla."
+   },
+   "P": {
+    "titulo": "Mi nombre en molde",
+    "actividad": "Los estudiantes trazan su nombre en letras molde de igual altura y grosor y las calan con tijera o cúter de punta roma. El maestro revisa que las letras con huecos (A, O, R) conserven sus puentes."
+   },
+   "L": {
+    "titulo": "Letrero del aula",
+    "actividad": "Los estudiantes diseñan y calan las letras de un letrero para el aula y lo estarcen con témpera. Ayudan a un compañero a dejar los puentes de sus letras."
+   }
+  },
+  "verificacion": "Traza y cala una palabra de 5 letras molde de igual altura y grosor, con puentes en las letras cerradas."
+ },
+ {
+  "id": "apv-6-t2-f0",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Dibujo artístico",
+  "objetivo": "Técnicas de sombreado: liso, achurado, jaspeado, puntillismo, circulismo y difuminado.",
+  "fuente": "Técnicas de sombreado: liso, achurado, jaspeado, puntillismo, circulismo, difuminado, garabateado.",
+  "proposito": "Aplicar distintas técnicas de sombreado para lograr tonos y texturas, eligiendo la adecuada para cada superficie.",
+  "estaciones": {
+   "N": {
+    "titulo": "Muestrario guiado",
+    "actividad": "Los estudiantes llenan con el maestro un muestrario de seis cuadros, uno por técnica, comenzando con el liso y el achurado. El maestro hace cada técnica a su lado y luego los deja continuar."
+   },
+   "P": {
+    "titulo": "Tres tonos por técnica",
+    "actividad": "Los estudiantes logran en cada técnica un tono claro, medio y oscuro en una tabla. El maestro revisa al momento y corrige la densidad de líneas o puntos."
+   },
+   "L": {
+    "titulo": "Dibujo con texturas",
+    "actividad": "Los estudiantes dibujan un objeto y aplican al menos tres técnicas según su superficie (puntillismo en una piedra, achurado en madera). Explican su elección a un compañero y lo ayudan con una técnica."
+   }
+  },
+  "verificacion": "Aplica 6 técnicas de sombreado y logra 3 tonos distintos en al menos 4 de ellas, nombrándolas correctamente."
+ },
+ {
+  "id": "apv-6-t2-f1",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Dibujo artístico",
+  "objetivo": "Composición, encuadre y encaje en el dibujo artístico.",
+  "fuente": "Concepto y ejercicio de composición, encuadre y encaje.",
+  "proposito": "Encuadrar un tema, encajar sus formas con líneas de proporción y componer los elementos con equilibrio en el formato.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ventanita de cartón",
+    "actividad": "Los estudiantes miran el aula a través de un marco de cartón y eligen con el maestro qué queda dentro (encuadre). Luego encajan un objeto con un rectángulo y líneas de ayuda que el maestro traza junto a ellos."
+   },
+   "P": {
+    "titulo": "Encaje con medidas",
+    "actividad": "Los estudiantes encajan un bodegón midiendo con el lápiz a brazo extendido el alto y ancho de cada objeto. El maestro revisa las proporciones antes de que pasen al detalle."
+   },
+   "L": {
+    "titulo": "Composición propia",
+    "actividad": "Los estudiantes componen un dibujo de su barrio o comunidad cuidando encuadre, encaje y equilibrio de los elementos. Ayudan a un compañero a reubicar lo que quedó cortado o amontonado."
+   }
+  },
+  "verificacion": "Entrega un dibujo con encuadre elegido, encaje visible con líneas de ayuda y elementos sin cortes involuntarios ni amontonados."
+ },
+ {
+  "id": "apv-6-t3-f0",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Escultura y modelado",
+  "objetivo": "Tallado en jabón: técnica de sustracción.",
+  "fuente": "Tallado en jabón como expresión artística cultural de los pueblos.",
+  "proposito": "Tallar una figura en jabón retirando material de forma progresiva a partir de un diseño trazado.",
+  "estaciones": {
+   "N": {
+    "titulo": "Del dibujo al jabón",
+    "actividad": "Los estudiantes calcan con el maestro el contorno de una figura sencilla (pez, llama) en las caras del jabón y retiran el sobrante con palito o cuchara. El maestro guía el ángulo para quitar capas delgadas."
+   },
+   "P": {
+    "titulo": "Capa por capa",
+    "actividad": "Los estudiantes tallan su figura desbastando primero lo grande y luego los detalles, sin cortes profundos. El maestro revisa cada etapa y corrige cuando quitan demasiado."
+   },
+   "L": {
+    "titulo": "Pieza con identidad",
+    "actividad": "Los estudiantes tallan una figura inspirada en un motivo de una cultura boliviana y la presentan con una ficha. Ayudan a un compañero a afinar los detalles de su pieza."
+   }
+  },
+  "verificacion": "Talla una figura reconocible desde 2 vistas, con superficie alisada y al menos un detalle tallado, sin roturas."
+ },
+ {
+  "id": "apv-6-t3-f1",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Apreciación artística",
+  "objetivo": "Apreciación de obras de artistas bolivianos: descripción de sus elementos visuales.",
+  "fuente": "Apreciación de obras artísticas de artistas bolivianos.",
+  "proposito": "Describir una obra de un artista boliviano identificando sus elementos visuales: línea, color, forma, composición y tema.",
+  "estaciones": {
+   "N": {
+    "titulo": "Lo que veo",
+    "actividad": "Los estudiantes observan con el maestro una reproducción de una obra boliviana (Guzmán de Rojas, Mamani Mamani, Marina Núñez del Prado) y responden preguntas guiadas: qué hay, qué colores, qué formas. El maestro anota las respuestas junto a ellos."
+   },
+   "P": {
+    "titulo": "Ficha de apreciación",
+    "actividad": "Los estudiantes completan una ficha con autor, técnica, colores, formas, composición y tema de una obra. El maestro revisa cada ficha y pide ampliar lo que quedó en una sola palabra."
+   },
+   "L": {
+    "titulo": "Museo del aula",
+    "actividad": "Los estudiantes presentan una obra boliviana a la clase y crean una pieza propia inspirada en su color o composición. Ayudan a un compañero a completar su ficha."
+   }
+  },
+  "verificacion": "Describe una obra boliviana nombrando autor, técnica y al menos 4 elementos visuales (línea, color, forma, composición, tema)."
+ }
+]

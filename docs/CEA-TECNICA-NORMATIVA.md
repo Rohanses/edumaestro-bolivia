@@ -81,7 +81,7 @@ Lineamientos §5.9. La evaluación en EPJA es a la vez **cualitativa y cuantitat
 participativa y comunitaria —involucra al participante, al facilitador, al director y a la
 comunidad— y es **integral por las cuatro dimensiones: Ser, Saber, Hacer y Decidir**.
 
-Esto es lo que separa a CEA del PDC de Regular, donde DECIDIR no lleva criterio (Art. 31.4 de
+Esto es lo que separa a CEA del PDC de Regular, donde DECIDIR no lleva criterio (Art. 29 II de
 la RM 0001/2026 de Regular lo manda a la autoevaluación). En EPJA DECIDIR se evalúa con
 criterio propio, y por eso la planificación modular lo trae en su columna de evaluación.
 

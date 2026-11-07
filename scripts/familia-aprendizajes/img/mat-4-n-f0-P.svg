@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 196" role="img" aria-label="Un rectángulo partido en dos con una raya. Arriba de la parte grande dice 40 y arriba de la chica 6; a la izquierda, 7. Dentro de la parte grande: 7 × 40 = 280; dentro de la chica: 7 × 6 = 42. Abajo: 280 + 42 = 322, y 7 × 46 = 322." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="170" y="20" font-size="15" text-anchor="middle">7 × 46: partir 46 en 40 y 6</text>
+<text class="lbl b" x="140" y="46" font-size="16" text-anchor="middle">40</text>
+<text class="lbl b" x="270" y="46" font-size="16" text-anchor="middle">6</text>
+<text class="lbl b" x="26" y="96" font-size="18" text-anchor="middle">7</text>
+<rect x="40" y="56" width="200" height="70" rx="0" class="soft"/><rect x="40" y="56" width="200" height="70" rx="0" class="ink" stroke-width="2.5"/>
+<rect x="240" y="56" width="60" height="70" rx="0" class="accent"/><rect x="240" y="56" width="60" height="70" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="140" y="97" font-size="16" text-anchor="middle">7 × 40 = 280</text>
+<text class="lbl" x="270" y="87" font-size="14" text-anchor="middle">7 × 6</text>
+<text class="lbl" x="270" y="107" font-size="14" text-anchor="middle">= 42</text>
+<text class="lbl" x="170" y="156" font-size="16" text-anchor="middle">280 + 42 = 322</text>
+<text class="lbl b" x="170" y="184" font-size="18" text-anchor="middle">7 × 46 = 322</text>
+</svg>

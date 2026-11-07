@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 230" role="img" aria-label="El texto de Michi en tres cajas. Introducción, qué es: Michi es el gato de mi casa. Desarrollo, cómo es: es pequeño y gordito, pelo gris con rayas negras, ojos verdes, le gusta dormir al sol y jugar con una bolita de lana. Cierre, qué piensa: Michi es mi mejor compañero de las tardes." stroke-linecap="round" stroke-linejoin="round">
+<rect x="104" y="8" width="230" height="34" rx="6" class="soft"/><rect x="104" y="8" width="230" height="34" rx="6" class="ink" stroke-width="2"/>
+<text class="lbl" x="112" y="29" font-size="13" text-anchor="start">Michi es el gato de mi casa.</text>
+<text class="lbl b" x="6" y="23" font-size="13" text-anchor="start">Introducción</text>
+<text class="lbl" x="6" y="40" font-size="13" text-anchor="start">qué es</text>
+<rect x="104" y="52" width="230" height="106" rx="6" class="warm"/><rect x="104" y="52" width="230" height="106" rx="6" class="ink" stroke-width="2"/>
+<text class="lbl" x="112" y="73" font-size="13" text-anchor="start">Es pequeño y gordito. Tiene el</text><text class="lbl" x="112" y="91" font-size="13" text-anchor="start">pelo gris con rayas negras y los</text><text class="lbl" x="112" y="109" font-size="13" text-anchor="start">ojos verdes. Le gusta dormir al</text><text class="lbl" x="112" y="127" font-size="13" text-anchor="start">sol en el techo y jugar con una</text><text class="lbl" x="112" y="145" font-size="13" text-anchor="start">bolita de lana.</text>
+<text class="lbl b" x="6" y="103" font-size="13" text-anchor="start">Desarrollo</text>
+<text class="lbl" x="6" y="120" font-size="13" text-anchor="start">cómo es</text>
+<rect x="104" y="168" width="230" height="52" rx="6" class="accent"/><rect x="104" y="168" width="230" height="52" rx="6" class="ink" stroke-width="2"/>
+<text class="lbl" x="112" y="189" font-size="13" text-anchor="start">Michi es mi mejor compañero</text><text class="lbl" x="112" y="207" font-size="13" text-anchor="start">de las tardes.</text>
+<text class="lbl b" x="6" y="192" font-size="13" text-anchor="start">Cierre</text>
+<text class="lbl" x="6" y="209" font-size="13" text-anchor="start">qué piensa</text>
+</svg>

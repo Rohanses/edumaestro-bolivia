@@ -2,6 +2,7 @@ import { useId } from 'react'
 import CeldaSelector from './CeldaSelector.jsx'
 import EnfoqueBadge from './EnfoqueBadge.jsx'
 import Badge from './ui/Badge.jsx'
+import { paginasDelCuaderno } from '../lib/cuadernoActividades.js'
 
 /**
  * Card de UNA semana del PDC en el editor visual.
@@ -19,6 +20,9 @@ export default function SemanaCard({
   onQuitarSecuencia,
   onCambiarPeriodos,
   periodosPorDefecto,
+  cuaderno, // tema del Cuaderno de Actividades 2025 que corresponde al contenido, o null
+  incluirCuaderno,
+  onIncluirCuaderno,
 }) {
   const { contenido, secuencia } = semana ?? {}
   const tieneContenido = !!contenido
@@ -81,6 +85,30 @@ export default function SemanaCard({
               )}
             </CeldaSelector>
           </div>
+
+          {/* Cuaderno de Actividades 2025 del Ministerio (sólo Primaria: CL, CN, Mate).
+              No se suma solo: el maestro decide si sus estudiantes lo usan. */}
+          {tieneContenido && cuaderno && (
+            <div className="rounded-xl border border-primary/30 bg-card px-3 py-2">
+              <p className="text-xs text-slate-700">
+                📘 <span className="font-medium">Cuaderno de Actividades 2025</span>: «
+                {cuaderno.titulo}», {paginasDelCuaderno(cuaderno.paginas)}
+              </p>
+              <label
+                htmlFor={`${idBase}-cuaderno`}
+                className="mt-1.5 flex items-center gap-2 text-xs text-slate-600"
+              >
+                <input
+                  id={`${idBase}-cuaderno`}
+                  type="checkbox"
+                  checked={!!incluirCuaderno}
+                  onChange={(e) => onIncluirCuaderno?.(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-primary"
+                />
+                Incluir estas páginas en la Práctica del PDC
+              </label>
+            </div>
+          )}
 
           {/* Secuencia didáctica (los 4 momentos) */}
           {tieneContenido && (

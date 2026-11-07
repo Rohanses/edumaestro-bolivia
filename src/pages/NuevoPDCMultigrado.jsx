@@ -41,7 +41,7 @@ import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
-import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import { identidadPDC, sigueSiendoElMismo, temasDePDC } from '../lib/identidadPDC.js'
 import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
 import { orientacionPreferida } from '../lib/formatoPreferido.js'
 import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
@@ -52,6 +52,8 @@ import { useCarga } from '../hooks/useCarga.js'
 import { cuantosDelPlan, recordarCuantos } from '../lib/temasPorPdc.js'
 import { cargarCatalogoMultigrado, cargarObjetivosMultigrado } from '../lib/multigradoCatalogo.js'
 import { preseleccionar } from '../lib/multigradoSugerencias.js'
+import { traducirError } from '../lib/traducirError.js'
+import { esPdcOtro } from '../lib/pdcEsOtro.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-multigrado'
 // Fuera del componente: la regla de pureza de React no distingue un manejador del render.
@@ -148,7 +150,8 @@ export default function NuevoPDCMultigrado() {
       ? (borradorInicial.identidadGuardada ?? identidadPDC(borradorInicial.datos))
       : null,
   )
-  const identidadActual = identidadPDC(datos)
+  // Con los temas: cambiar la mayoría ya es otro plan (lib/identidadPDC.js).
+  const identidadActual = identidadPDC(datos, undefined, temasDePDC(pdc))
   const pdcGuardadoId =
     idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
 
@@ -424,9 +427,20 @@ export default function NuevoPDCMultigrado() {
   // La primera vez inserta (y el trigger cobra); después ACTUALIZA esa fila. Antes
   // devolvía el id sin guardar: el maestro corregía, re-descargaba el Word bueno
   // y en «Mis PDC» quedaba la primera versión (05-10-2026).
+  // Si la base dice que ya es otro PDC, se olvida la fila pagada: el próximo
+  // intento lo guarda aparte y cobra (lib/pdcEsOtro.js).
+  const actualizarOlvidandoSiEsOtro = async () => {
+    try {
+      await updatePDC(pdcGuardadoId, construirPayloadGuardado())
+    } catch (e) {
+      if (esPdcOtro(e)) setPdcGuardadoId(null)
+      throw e
+    }
+  }
+
   const guardarUnaVez = async () => {
     if (pdcGuardadoId) {
-      await updatePDC(pdcGuardadoId, construirPayloadGuardado())
+      await actualizarOlvidandoSiEsOtro()
       return pdcGuardadoId
     }
     const saved = await savePDC(construirPayloadGuardado())
@@ -493,7 +507,8 @@ export default function NuevoPDCMultigrado() {
 
   const onDescargar = async () => {
     if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
-      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
+      track('descarga_bloqueada', { motivo: 'sin_creditos', accion: 'descargar' })
+      abrirRecarga('bloqueo-sin-creditos')
       return
     }
     if (!validar()) return
@@ -507,7 +522,7 @@ export default function NuevoPDCMultigrado() {
       setYaDescargado(true)
     } catch (e) {
       if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
-      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${traducirError(e)}`)
     } finally {
       setDescargando(false)
     }
@@ -521,7 +536,7 @@ export default function NuevoPDCMultigrado() {
     setGuardando(true)
     try {
       if (pdcGuardadoId) {
-        await updatePDC(pdcGuardadoId, construirPayloadGuardado())
+        await actualizarOlvidandoSiEsOtro()
         toast('Se guardaron tus correcciones en «Mis PDC».', 'exito')
       } else {
         const id = await guardarBorrador({
@@ -545,7 +560,7 @@ export default function NuevoPDCMultigrado() {
       track('pdc_multigrado_guardado', { anios: datos.anios.length, en_cuenta: !pdcGuardadoId })
       navigate('/historial')
     } catch (e) {
-      setError(`No se pudo guardar: ${e.message}`)
+      setError(`No se pudo guardar: ${traducirError(e)}`)
     } finally {
       setGuardando(false)
     }
@@ -849,7 +864,7 @@ export default function NuevoPDCMultigrado() {
           orientacion={orientacion}
           onCambiarOrientacion={cambiarOrientacion}
           necesidadesCuaderno={necesidadesCuaderno}
-          autoTraer={!pdcGuardadoId}
+          autoTraer={false /* nunca solo: puede ser para otro colegio (05-11-2026) */}
           catalogo={catalogo}
           cargandoCatalogo={cargandoCatalogo}
           onTemas={cambiarTemas}

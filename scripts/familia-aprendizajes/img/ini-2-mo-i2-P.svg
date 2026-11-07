@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 158" role="img" aria-label="Tres papelitos en orden con flechas: 1, primero, una cama (me despierto); 2, después, una taza (desayuno); 3, al final, una mochila (a la escuela)." stroke-linecap="round" stroke-linejoin="round">
+<rect x="8" y="10" width="92" height="96" rx="8" class="soft"/><rect x="8" y="10" width="92" height="96" rx="8" class="ink" stroke-width="2.5"/>
+<rect x="20" y="56" width="68" height="18" rx="3" class="accent"/><rect x="20" y="56" width="68" height="18" rx="3" class="ink" stroke-width="2.5"/><line x1="20" y1="36" x2="20" y2="86" class="ink" stroke-width="3"/><line x1="88" y1="62" x2="88" y2="86" class="ink" stroke-width="3"/><rect x="24" y="44" width="20" height="12" rx="5" class="warm"/><rect x="24" y="44" width="20" height="12" rx="5" class="ink" stroke-width="2"/>
+<text class="lbl b" x="54" y="128" font-size="14" text-anchor="middle">1. primero</text>
+<text class="lbl" x="54" y="147" font-size="13" text-anchor="middle">me despierto</text>
+<line x1="104" y1="58" x2="126" y2="58" class="ink" stroke-width="2.5"/><polyline points="119.9,61.4 126,58 119.9,54.6" class="ink" stroke-width="2.5"/>
+<rect x="124" y="10" width="92" height="96" rx="8" class="soft"/><rect x="124" y="10" width="92" height="96" rx="8" class="ink" stroke-width="2.5"/>
+<path d="M 150 46 L 186 46 L 182 78 Q 168 84 154 78 Z" class="warm"/><path d="M 150 46 L 186 46 L 182 78 Q 168 84 154 78 Z" class="ink" stroke-width="2.5"/><path d="M 185 52 Q 200 54 183 70" class="ink" stroke-width="2.5"/><path d="M 162 38 q -5 -6 0 -12 q 5 -6 0 -12" class="ink" stroke-width="2"/><path d="M 174 38 q -5 -6 0 -12 q 5 -6 0 -12" class="ink" stroke-width="2"/>
+<text class="lbl b" x="170" y="128" font-size="14" text-anchor="middle">2. después</text>
+<text class="lbl" x="170" y="147" font-size="13" text-anchor="middle">desayuno</text>
+<line x1="220" y1="58" x2="242" y2="58" class="ink" stroke-width="2.5"/><polyline points="235.9,61.4 242,58 235.9,54.6" class="ink" stroke-width="2.5"/>
+<rect x="240" y="10" width="92" height="96" rx="8" class="soft"/><rect x="240" y="10" width="92" height="96" rx="8" class="ink" stroke-width="2.5"/>
+<rect x="264" y="38" width="44" height="50" rx="10" class="green"/><rect x="264" y="38" width="44" height="50" rx="10" class="ink" stroke-width="2.5"/><path d="M 276 38 Q 286 24 296 38" class="ink" stroke-width="2.5"/><path d="M 264 50 Q 286 62 308 50 L 308 44 Q 308 38 300 38 L 272 38 Q 264 38 264 44 Z" class="green"/><path d="M 264 50 Q 286 62 308 50 L 308 44 Q 308 38 300 38 L 272 38 Q 264 38 264 44 Z" class="ink" stroke-width="2"/><rect x="274" y="68" width="24" height="14" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl b" x="286" y="128" font-size="14" text-anchor="middle">3. al final</text>
+<text class="lbl" x="286" y="147" font-size="13" text-anchor="middle">a la escuela</text>
+</svg>

@@ -1,0 +1,866 @@
+[
+ {
+  "id": "ef-1-t1-f0",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Habilidades motrices",
+  "objetivo": "Habilidades motrices básicas: caminar, correr, saltar y lanzar con coordinación y control de la lateralidad en juegos motores y tradicionales.",
+  "fuente": "Juegos motores, tradicionales y populares en actividades recreativas.",
+  "proposito": "Coordinar correr, saltar y lanzar distinguiendo su lado derecho e izquierdo en juegos motores sencillos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Camino de conos",
+    "actividad": "Los estudiantes recorren un camino de 6 conos en el patio: caminan, corren despacio y saltan con pies juntos dentro de aros o cuadros de tiza. El maestro va a su lado, marca el ritmo con palmadas y nombra «mano derecha» o «pie izquierdo» al tocar cada cono."
+   },
+   "P": {
+    "titulo": "Circuito con señales",
+    "actividad": "Los estudiantes completan en parejas un circuito de correr en zigzag, saltar una cuerda en el suelo y lanzar una pelota de trapo a una caja. El maestro observa cada pasada y corrige al momento la postura del brazo al lanzar o el despegue con ambos pies."
+   },
+   "L": {
+    "titulo": "El gato y el ratón",
+    "actividad": "Los estudiantes juegan al gato y el ratón en ronda, corriendo y cambiando de dirección cuando el maestro dice «derecha» o «izquierda». Luego cada uno enseña a un compañero el circuito y le cuenta los aciertos al lanzar."
+   }
+  },
+  "verificacion": "Completa un circuito de correr, saltar con pies juntos y lanzar sin detenerse y señala su mano y pie derechos e izquierdos sin error."
+ },
+ {
+  "id": "ef-1-t1-f1",
+  "grado": 1,
+  "trimestre": 1,
+  "dominio": "Gimnasia educativa",
+  "objetivo": "Procedimientos organizativos: formación en fila, columna y círculo siguiendo la señal del maestro.",
+  "fuente": "Gimnasia educativa: Procedimientos organizativos y formaciones.",
+  "proposito": "Formar en fila, columna y círculo de manera ordenada y rápida al escuchar la señal del maestro.",
+  "estaciones": {
+   "N": {
+    "titulo": "Sigo la cuerda",
+    "actividad": "Los estudiantes forman una fila tomados de una cuerda larga y el maestro los guía caminando para que se coloquen uno detrás de otro. Después repiten la formación en círculo alrededor de un aro grande en el suelo, con el maestro ubicando a cada niño en su lugar."
+   },
+   "P": {
+    "titulo": "Silbato y figura",
+    "actividad": "Los estudiantes caminan libres por el patio y, a cada silbato, forman la figura que muestra el maestro en una tarjeta: fila, columna o círculo. El maestro cuenta en voz alta hasta diez y corrige en el momento a quien queda fuera de su lugar."
+   },
+   "L": {
+    "titulo": "Capitán del grupo",
+    "actividad": "Los estudiantes, en grupos de seis, juegan a llegar primero a la formación pedida sin chocar. Por turnos, uno hace de capitán, da la señal a su grupo y ayuda a ubicarse al compañero que se equivoca."
+   }
+  },
+  "verificacion": "Forma en fila, columna y círculo en menos de 10 segundos tras la señal, en 3 de 3 intentos."
+ },
+ {
+  "id": "ef-1-t2-f0",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Mini atletismo",
+  "objetivo": "Carrera de velocidad: arrancada desde posición de salida alta y carrera en línea recta de 30 metros.",
+  "fuente": "Ejercicios de atletismo (mini atletismo): Arrancada, pasos normales, transitorios y carrera de rendimiento de 30 a 50 m, carrera de relevo con reglas específicas.",
+  "proposito": "Arrancar a la señal y correr 30 metros en línea recta sin salir de su carril.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi carril de tiza",
+    "actividad": "Los estudiantes corren despacio por un carril marcado con tiza de 15 metros, mirando un cono al final, mientras el maestro corre a su lado. Practican la posición de salida alta con un pie adelante y el maestro les acomoda los brazos antes de cada salida."
+   },
+   "P": {
+    "titulo": "Listos, ya",
+    "actividad": "Los estudiantes salen en grupos de tres a la voz de «en sus marcas, listos, ya» y corren 30 metros por carriles de tiza. El maestro, en la llegada, les dice qué corregir: salir antes de tiempo, mirar atrás o mover los brazos cruzados."
+   },
+   "L": {
+    "titulo": "Juez de carrera",
+    "actividad": "Los estudiantes organizan una carrera de 30 metros por parejas y se turnan como corredor y juez de salida. El juez da las voces, observa si su compañero sale bien y le da un consejo para la siguiente carrera."
+   }
+  },
+  "verificacion": "Sale a la señal sin adelantarse y corre 30 metros en línea recta dentro de su carril en 2 de 3 intentos."
+ },
+ {
+  "id": "ef-1-t2-f1",
+  "grado": 1,
+  "trimestre": 2,
+  "dominio": "Mini básquet",
+  "objetivo": "Juegos pre deportivos de mini básquet: lanzar, recibir y botar la pelota con las manos.",
+  "fuente": "Mini básquet Juegos pre deportivos individuales y grupales y hábitos del consumo de alimentos que contribuyan al desarrollo físico.",
+  "proposito": "Lanzar, recibir y botar una pelota con las manos en juegos pre deportivos individuales y grupales.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pelota al pecho",
+    "actividad": "Los estudiantes se colocan frente al maestro a dos metros y reciben una pelota liviana con las dos manos, llevándola al pecho. Luego botan la pelota sobre un aro en el suelo, contando hasta cinco con el maestro, que les guía la mano."
+   },
+   "P": {
+    "titulo": "Pases en círculo",
+    "actividad": "Los estudiantes, en círculos de cinco, se pasan la pelota con dos manos diciendo el nombre del que recibe. El maestro pasa por cada grupo, corrige la posición de las manos y pide repetir cuando la pelota cae."
+   },
+   "L": {
+    "titulo": "Aro de cartón",
+    "actividad": "Los estudiantes juegan en equipos a pasar la pelota tres veces y luego lanzarla dentro de una caja o aro colgado a baja altura. Cada niño que anota ayuda a un compañero a practicar el lanzamiento."
+   }
+  },
+  "verificacion": "Recibe 4 de 5 pases sin dejar caer la pelota y la bota 5 veces seguidas con una mano."
+ },
+ {
+  "id": "ef-1-t3-f0",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Fútbol",
+  "objetivo": "Fútbol: conducción del balón con el pie manteniendo el control en distancias cortas.",
+  "fuente": "Fútbol pase, recepción y conducción con reglas de juego.",
+  "proposito": "Conducir el balón con toques suaves del pie sin perder el control.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pasito con el balón",
+    "actividad": "Los estudiantes caminan empujando el balón con toques suaves del borde interno del pie entre dos líneas de tiza. El maestro camina al lado de cada uno, le recuerda mirar el balón y lo detiene para reacomodarlo cuando se aleja."
+   },
+   "P": {
+    "titulo": "Slalom de botellas",
+    "actividad": "Los estudiantes conducen el balón entre 5 botellas plásticas con arena, ida y vuelta. El maestro observa cada pasada y les dice al instante si deben tocar el balón más suave o usar el otro pie."
+   },
+   "L": {
+    "titulo": "Pastores y ovejas",
+    "actividad": "Los estudiantes juegan a pastores que llevan su balón a un corral marcado sin que otro niño se lo quite. Al terminar, cada uno guía a un compañero que perdió el balón en el slalom."
+   }
+  },
+  "verificacion": "Conduce el balón entre 5 botellas, ida y vuelta, sin derribar más de una ni perder el control."
+ },
+ {
+  "id": "ef-1-t3-f1",
+  "grado": 1,
+  "trimestre": 3,
+  "dominio": "Ajedrez",
+  "objetivo": "Ajedrez: el tablero y las piezas, su nombre y su colocación inicial.",
+  "fuente": "Deportes de mesa Ajedrez, tablero y piezas reglas básicas.",
+  "proposito": "Reconocer el tablero y nombrar y colocar correctamente las piezas del ajedrez.",
+  "estaciones": {
+   "N": {
+    "titulo": "Tablero de cartón",
+    "actividad": "Los estudiantes pintan un tablero de 8 por 8 cuadros en cartón, alternando cuadros claros y oscuros, con el maestro mostrando que la esquina derecha siempre es clara. Después nombran cada pieza tocándola mientras el maestro la levanta."
+   },
+   "P": {
+    "titulo": "Arma tu ejército",
+    "actividad": "Los estudiantes colocan en su tablero las piezas en posición inicial siguiendo una lámina. El maestro revisa tablero por tablero y corrige al momento si la dama no está en su color o si el tablero está al revés."
+   },
+   "L": {
+    "titulo": "Revisor de tableros",
+    "actividad": "Los estudiantes arman el tablero completo en parejas contra reloj de arena y se revisan uno al otro. Quien termina sin error explica a otro compañero por qué la dama va en su color."
+   }
+  },
+  "verificacion": "Coloca las 32 piezas en su posición inicial con el tablero bien orientado y nombra 6 de 6 tipos de pieza."
+ },
+ {
+  "id": "ef-2-t1-f0",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Habilidades motrices",
+  "objetivo": "Habilidades motrices básicas combinadas: correr, saltar, girar y esquivar en juegos tradicionales y populares con reglas.",
+  "fuente": "Juegos motores, tradicionales y populares en actividades recreativas.",
+  "proposito": "Combinar correr, saltar, girar y esquivar respetando las reglas de juegos tradicionales.",
+  "estaciones": {
+   "N": {
+    "titulo": "La rayuela",
+    "actividad": "Los estudiantes juegan a la rayuela (tunkuña) dibujada con tiza, saltando con uno y dos pies mientras el maestro les toma la mano en los primeros intentos. El maestro nombra cada movimiento antes de hacerlo: «salta con un pie, gira, vuelve»."
+   },
+   "P": {
+    "titulo": "Saltar la cuerda",
+    "actividad": "Los estudiantes saltan una cuerda larga que mueven el maestro y un compañero, entrando y saliendo sin tocarla. El maestro detiene el juego si alguien entra a destiempo y le indica cuándo entrar contando «uno, dos, ya»."
+   },
+   "L": {
+    "titulo": "Juego de la mancha",
+    "actividad": "Los estudiantes juegan a la mancha congelada esquivando y girando dentro de un área marcada con conos. Cada niño explica a un compañero la regla para liberar a los congelados y la aplican juntos."
+   }
+  },
+  "verificacion": "Entra y sale de la cuerda en movimiento 3 de 4 veces y juega a la rayuela completando el recorrido sin pisar líneas."
+ },
+ {
+  "id": "ef-2-t1-f1",
+  "grado": 2,
+  "trimestre": 1,
+  "dominio": "Salud y postura",
+  "objetivo": "Postura corporal correcta al estar de pie, sentado y al cargar la mochila, como prevención de alteraciones posturales.",
+  "fuente": "Medidas antropométricas: (Peso talla) e índice de masa corporal, detección de alteraciones posturales, dificultades de salud.",
+  "proposito": "Adoptar la postura correcta al estar de pie, sentado y al cargar la mochila.",
+  "estaciones": {
+   "N": {
+    "titulo": "Espalda en la pared",
+    "actividad": "Los estudiantes se paran con la espalda contra la pared, tocándola con cabeza, hombros y glúteos, y el maestro les acomoda la postura. Luego se sientan en su silla con los pies en el suelo y la espalda apoyada, con el maestro revisando a cada uno."
+   },
+   "P": {
+    "titulo": "Mochila bien puesta",
+    "actividad": "Los estudiantes se colocan la mochila con las dos tiras y caminan una vuelta por el patio. El maestro observa y corrige en el momento a quien la lleva en un hombro o se inclina hacia adelante."
+   },
+   "L": {
+    "titulo": "Detectives de postura",
+    "actividad": "Los estudiantes observan fotos o a sus compañeros y señalan quién está bien sentado o bien parado. Luego corrigen con amabilidad la postura de un compañero durante la clase."
+   }
+  },
+  "verificacion": "Muestra la postura correcta de pie, sentado y con la mochila en 3 de 3 situaciones observadas."
+ },
+ {
+  "id": "ef-2-t2-f0",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Mini atletismo",
+  "objetivo": "Carrera de relevo: entrega y recepción del testigo dentro de la zona marcada con reglas específicas.",
+  "fuente": "Ejercicios de atletismo (mini atletismo): Arrancada, pasos normales, transitorios y carrera de rendimiento de 30 a 50 m, carrera de relevo con reglas específicas.",
+  "proposito": "Entregar y recibir el testigo dentro de la zona de relevo sin dejarlo caer.",
+  "estaciones": {
+   "N": {
+    "titulo": "Testigo en mano",
+    "actividad": "Los estudiantes practican caminando la entrega de un testigo hecho con un tubo de cartón: uno extiende la mano hacia atrás y el otro se lo coloca en la palma. El maestro se pone en medio, guía las manos y repite hasta que no se cae."
+   },
+   "P": {
+    "titulo": "Zona de relevo",
+    "actividad": "Los estudiantes corren en parejas 20 metros y entregan el testigo dentro de una zona marcada con tiza. El maestro, junto a la zona, avisa al momento si la entrega fue fuera de la zona o si el receptor salió tarde."
+   },
+   "L": {
+    "titulo": "Posta por equipos",
+    "actividad": "Los estudiantes corren una posta de cuatro integrantes respetando la zona de relevo. Cada equipo nombra a un juez que revisa las entregas del otro equipo y explica a quien falló cómo hacerlo bien."
+   }
+  },
+  "verificacion": "Entrega o recibe el testigo dentro de la zona de relevo y sin dejarlo caer en 3 de 4 intentos."
+ },
+ {
+  "id": "ef-2-t2-f1",
+  "grado": 2,
+  "trimestre": 2,
+  "dominio": "Mini voleibol",
+  "objetivo": "Mini voleibol: golpe de digitación (voleo por arriba) con la pelota lanzada a favor.",
+  "fuente": "Mini Voleibol: Digitación, antebrazo.",
+  "proposito": "Golpear la pelota con digitación sobre la frente, con los dedos en forma de canasta.",
+  "estaciones": {
+   "N": {
+    "titulo": "Canasta de dedos",
+    "actividad": "Los estudiantes forman una canasta con los dedos sobre la frente y atrapan un globo o pelota liviana que lanza el maestro desde muy cerca. El maestro les acomoda los dedos y los codos antes de cada lanzamiento."
+   },
+   "P": {
+    "titulo": "Contra la pared",
+    "actividad": "Los estudiantes golpean con digitación una pelota liviana contra la pared y la vuelven a tomar. El maestro observa a cada uno y le corrige en el momento si golpea con las palmas o con los brazos estirados."
+   },
+   "L": {
+    "titulo": "Sobre la cuerda",
+    "actividad": "Los estudiantes juegan en parejas a pasarse la pelota con digitación por encima de una cuerda tendida a la altura de la cabeza. Cuentan los pases seguidos y el que logra más enseña a su compañero cómo colocar los dedos."
+   }
+  },
+  "verificacion": "Realiza 5 golpes de digitación contra la pared con los dedos en canasta, sin golpear con las palmas."
+ },
+ {
+  "id": "ef-2-t3-f0",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Fútbol",
+  "objetivo": "Fútbol: pase y recepción del balón con el borde interno del pie.",
+  "fuente": "Fútbol: Pase, recepción y conducción con reglas de juego.",
+  "proposito": "Pasar y recibir el balón con el borde interno del pie a un compañero cercano.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pie de lado",
+    "actividad": "Los estudiantes, frente al maestro a tres metros, pasan el balón con el borde interno del pie y lo detienen con la planta cuando vuelve. El maestro les gira el pie para que golpeen con el borde y no con la punta."
+   },
+   "P": {
+    "titulo": "Portería de conos",
+    "actividad": "Los estudiantes se pasan el balón en parejas por una portería de dos conos a cinco metros. El maestro observa cada pase y corrige al momento el pie de apoyo y la recepción."
+   },
+   "L": {
+    "titulo": "Tres pases y gol",
+    "actividad": "Los estudiantes juegan partidos de tres contra tres con la regla de hacer tres pases antes de patear al arco. Al final, cada uno felicita a un compañero por un buen pase y le explica cómo recibir mejor."
+   }
+  },
+  "verificacion": "Pasa el balón por una portería de conos a 5 metros con el borde interno del pie en 4 de 5 intentos y recibe controlando el balón."
+ },
+ {
+  "id": "ef-2-t3-f1",
+  "grado": 2,
+  "trimestre": 3,
+  "dominio": "Ajedrez",
+  "objetivo": "Ajedrez: movimiento de cada pieza y captura según las reglas básicas.",
+  "fuente": "Deportes de mesa Ajedrez , tablero y piezas reglas básicas.",
+  "proposito": "Mover cada pieza del ajedrez según su regla y capturar correctamente.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pieza por pieza",
+    "actividad": "Los estudiantes mueven una sola pieza sobre el tablero, primero la torre y el alfil, y el maestro marca con fichas los cuadros a donde puede ir. Repiten con cada pieza diciendo en voz alta cómo se mueve."
+   },
+   "P": {
+    "titulo": "Come peones",
+    "actividad": "Los estudiantes juegan a capturar con una sola pieza (torre, alfil o caballo) los peones que el maestro coloca en el tablero. El maestro revisa cada jugada y corrige al momento un movimiento ilegal."
+   },
+   "L": {
+    "titulo": "Batalla de peones",
+    "actividad": "Los estudiantes juegan la batalla de peones: gana quien corona primero un peón. Quien gana le explica a su rival el movimiento del caballo con una lámina."
+   }
+  },
+  "verificacion": "Muestra el movimiento correcto de las 6 piezas y realiza 3 capturas legales seguidas sin error."
+ },
+ {
+  "id": "ef-3-t1-f0",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Juegos tradicionales",
+  "objetivo": "Juegos tradicionales y populares con reglas acordadas, aplicando habilidades motrices básicas.",
+  "fuente": "Juegos motores, tradicionales y populares en actividades recreativas.",
+  "proposito": "Practicar juegos tradicionales y populares respetando sus reglas y aplicando las habilidades motrices básicas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Aprendo el juego",
+    "actividad": "Los estudiantes juegan a la tunkuña (rayuela) o al trompo con el maestro, que explica cada regla con el juego en marcha. El maestro repite el recorrido junto con quien se equivoca hasta que lo logra solo."
+   },
+   "P": {
+    "titulo": "Juego con árbitro",
+    "actividad": "Los estudiantes juegan en grupos a la soga o a la mancha con una regla escrita en una cartulina. El maestro observa, detiene el juego cuando no se cumple la regla y pide que la digan en voz alta antes de seguir."
+   },
+   "L": {
+    "titulo": "Enseño un juego",
+    "actividad": "Los estudiantes preguntan en casa por un juego tradicional de su familia, lo enseñan al curso con sus reglas y lo dirigen. Un compañero hace de árbitro y ayuda a quienes no entienden."
+   }
+  },
+  "verificacion": "Explica 3 reglas de un juego tradicional y lo juega 10 minutos sin infringirlas."
+ },
+ {
+  "id": "ef-3-t1-f1",
+  "grado": 3,
+  "trimestre": 1,
+  "dominio": "Salud y postura",
+  "objetivo": "Medidas antropométricas: peso y talla, su registro personal y la postura corporal correcta.",
+  "fuente": "Medidas antropométricas: (Peso talla) e índice de masa corporal, detección de alteraciones posturales, dificultades de salud.",
+  "proposito": "Medir y registrar su peso y talla y reconocer la postura corporal correcta.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi tallímetro",
+    "actividad": "Los estudiantes se miden de pie contra un tallímetro de papel pegado en la pared, con el maestro marcando la altura y ayudando a leer los centímetros. Anotan su talla y su peso, leído en la balanza junto al maestro, en una ficha."
+   },
+   "P": {
+    "titulo": "Ficha de salud",
+    "actividad": "Los estudiantes se miden en parejas con el tallímetro y una cinta, anotan los datos y los comparan con lo que el maestro registra. El maestro revisa cada ficha y corrige la lectura de la cinta y la postura al medirse."
+   },
+   "L": {
+    "titulo": "Mi gráfico de crecimiento",
+    "actividad": "Los estudiantes registran su talla al inicio y al final del trimestre y dibujan dos barras para comparar. Ayudan a un compañero a medirse con la espalda recta y talones juntos."
+   }
+  },
+  "verificacion": "Registra su peso y talla en su ficha con un error menor a 2 cm respecto a la medición del maestro."
+ },
+ {
+  "id": "ef-3-t2-f0",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Mini atletismo",
+  "objetivo": "Mini atletismo: arrancada, pasos normales y transitorios en la carrera de rendimiento de 50 metros.",
+  "fuente": "Ejercicios de atletismo (mini atletismo): Arrancada, pasos normales, transitorios y carrera de rendimiento de 30 a 50 m, carrera de relevo con reglas específicas.",
+  "proposito": "Correr 50 metros con buena arrancada, braceo coordinado y sin disminuir la velocidad al final.",
+  "estaciones": {
+   "N": {
+    "titulo": "Braceo frente al espejo",
+    "actividad": "Los estudiantes practican el braceo de pie y luego trotando 20 metros, con el maestro a su lado marcando el movimiento brazo contrario a pierna. El maestro les toma los brazos para corregir el cruce delante del pecho."
+   },
+   "P": {
+    "titulo": "Tres tramos",
+    "actividad": "Los estudiantes corren 50 metros divididos en tres tramos con conos: salida, aceleración y llegada pasando la meta. El maestro, en cada tramo, les dice al instante si deben inclinarse al salir o no frenar antes de la meta."
+   },
+   "L": {
+    "titulo": "Cronómetro en pareja",
+    "actividad": "Los estudiantes corren 50 metros en parejas y un compañero toma el tiempo con un reloj o cuenta en voz alta. Comparan dos intentos y el más rápido explica al otro qué cambió."
+   }
+  },
+  "verificacion": "Corre 50 metros con salida alta, braceo coordinado y sin frenar antes de la meta, y mejora o mantiene su tiempo en dos intentos."
+ },
+ {
+  "id": "ef-3-t2-f1",
+  "grado": 3,
+  "trimestre": 2,
+  "dominio": "Mini voleibol",
+  "objetivo": "Mini voleibol: golpe de antebrazo (voleo por abajo) con brazos unidos y piernas flexionadas.",
+  "fuente": "Mini Voleibol: Digitación, antebrazo",
+  "proposito": "Golpear la pelota de antebrazo con los brazos unidos y las piernas flexionadas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Plataforma de brazos",
+    "actividad": "Los estudiantes unen los brazos estirados formando una plataforma y el maestro les deja caer una pelota liviana desde poca altura para que la golpeen suave. El maestro les flexiona las rodillas y les junta las manos antes de cada golpe."
+   },
+   "P": {
+    "titulo": "Golpe y atrapo",
+    "actividad": "Los estudiantes en parejas lanzan la pelota con la mano y el compañero la devuelve de antebrazo. El maestro recorre las parejas y corrige al momento si separan los brazos o golpean con las manos."
+   },
+   "L": {
+    "titulo": "Rueda de antebrazo",
+    "actividad": "Los estudiantes juegan en ronda a mantener la pelota en el aire con golpes de antebrazo, contando los toques. El grupo con más toques muestra a otro grupo cómo colocar los brazos."
+   }
+  },
+  "verificacion": "Devuelve de antebrazo 4 de 5 pelotas lanzadas con los brazos unidos y las piernas flexionadas."
+ },
+ {
+  "id": "ef-3-t3-f0",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Fútbol",
+  "objetivo": "Fútbol: pase, recepción y conducción aplicados en un juego reducido con reglas.",
+  "fuente": "Fútbol: Pase, recepción y conducción con reglas de juego.",
+  "proposito": "Aplicar pase, recepción y conducción del balón en un juego reducido respetando las reglas.",
+  "estaciones": {
+   "N": {
+    "titulo": "Conduce y pasa",
+    "actividad": "Los estudiantes conducen el balón cinco metros y lo pasan al maestro, que se los devuelve para que lo reciban con la planta. El maestro acompaña cada intento indicando qué parte del pie usar."
+   },
+   "P": {
+    "titulo": "Rondo con cambio",
+    "actividad": "Los estudiantes juegan rondo: cuatro se pasan el balón y uno al centro intenta quitarlo. El maestro detiene el juego cuando el pase es con la punta o la recepción se escapa, y lo corrige en el momento."
+   },
+   "L": {
+    "titulo": "Partido con reglas",
+    "actividad": "Los estudiantes juegan un partido de cuatro contra cuatro con reglas de saque de banda y falta. Cada uno es por turnos árbitro y explica al compañero que comete falta cuál regla no cumplió."
+   }
+  },
+  "verificacion": "En un partido reducido, realiza 3 pases correctos, recibe con control y respeta las reglas de saque y falta."
+ },
+ {
+  "id": "ef-3-t3-f1",
+  "grado": 3,
+  "trimestre": 3,
+  "dominio": "Ajedrez",
+  "objetivo": "Ajedrez: reglas básicas del jaque y formas de salir del jaque.",
+  "fuente": "Deportes de mesa Ajedrez, tablero y piezas reglas básicas",
+  "proposito": "Reconocer el jaque y salir de él moviendo el rey, tapando o capturando la pieza atacante.",
+  "estaciones": {
+   "N": {
+    "titulo": "¿Dónde está el jaque?",
+    "actividad": "Los estudiantes observan posiciones que arma el maestro en el tablero y señalan qué pieza da jaque al rey. El maestro muestra con el dedo la línea de ataque y les pide repetirla."
+   },
+   "P": {
+    "titulo": "Tres salidas",
+    "actividad": "Los estudiantes resuelven fichas con posiciones de jaque y escriben cómo salir: mover el rey, tapar o capturar. El maestro revisa cada ficha en el tablero y corrige al momento las salidas ilegales."
+   },
+   "L": {
+    "titulo": "Torneo del aula",
+    "actividad": "Los estudiantes juegan partidas cortas en parejas anunciando «jaque» cada vez. Al terminar, el ganador revisa con su rival una posición de jaque que no supo resolver."
+   }
+  },
+  "verificacion": "Identifica el jaque y elige una salida legal en 4 de 5 posiciones presentadas."
+ },
+ {
+  "id": "ef-4-t1-f0",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Capacidades físicas",
+  "objetivo": "Capacidades condicionales: fuerza, resistencia, velocidad y flexibilidad en ejercicios físicos básicos.",
+  "fuente": "Ejercicios físicos: Capacidades condicionales, coordinativas y flexibilidad, Juegos de control y conciencia corporal.",
+  "proposito": "Distinguir y ejecutar ejercicios de fuerza, resistencia, velocidad y flexibilidad.",
+  "estaciones": {
+   "N": {
+    "titulo": "Cuatro estaciones",
+    "actividad": "Los estudiantes pasan por cuatro estaciones simples: saltos con pies juntos, trote suave de un minuto, carrera corta y estiramiento sentado. El maestro acompaña cada estación, cuenta las repeticiones y nombra la capacidad que trabajan."
+   },
+   "P": {
+    "titulo": "Circuito con tarjetas",
+    "actividad": "Los estudiantes realizan un circuito y en cada estación colocan la tarjeta de la capacidad que corresponde. El maestro revisa la tarjeta y la técnica, y corrige al momento la espalda en el estiramiento o las rodillas en los saltos."
+   },
+   "L": {
+    "titulo": "Diseño mi circuito",
+    "actividad": "Los estudiantes en grupos diseñan un circuito con una estación de cada capacidad usando conos, cuerdas y botellas, y lo dirigen al curso. Explican a otro grupo por qué eligieron cada ejercicio."
+   }
+  },
+  "verificacion": "Ejecuta un ejercicio correcto de cada capacidad y nombra la capacidad que trabaja en 4 de 4 estaciones."
+ },
+ {
+  "id": "ef-4-t1-f1",
+  "grado": 4,
+  "trimestre": 1,
+  "dominio": "Gimnasia educativa",
+  "objetivo": "Gimnasia educativa: posiciones fundamentales y voces de mando directas.",
+  "fuente": "Gimnasia educativa: Posiciones Fundamentales, Derivadas y movimientos, voces de mando: etapas de las voces de mando, voz de mando directa.",
+  "proposito": "Ejecutar posiciones fundamentales respondiendo con precisión a las voces de mando.",
+  "estaciones": {
+   "N": {
+    "titulo": "Firmes y descanso",
+    "actividad": "Los estudiantes practican de uno en uno las posiciones de firmes y descanso frente al maestro, que les acomoda los pies, los brazos y la mirada. El maestro da la voz despacio, separando la voz preventiva de la ejecutiva."
+   },
+   "P": {
+    "titulo": "Columna de mando",
+    "actividad": "Los estudiantes, en columna, ejecutan las voces de firmes, descanso, a la derecha y a la izquierda. El maestro observa la columna y corrige al instante a quien se mueve antes de la voz ejecutiva."
+   },
+   "L": {
+    "titulo": "Comandante por turno",
+    "actividad": "Los estudiantes se turnan para dar las voces de mando a su grupo con voz clara. El comandante observa y corrige con respeto al compañero que gira al lado equivocado."
+   }
+  },
+  "verificacion": "Ejecuta 5 voces de mando seguidas sin error y sin adelantarse a la voz ejecutiva."
+ },
+ {
+  "id": "ef-4-t2-f0",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Mini atletismo",
+  "objetivo": "Mini atletismo: salto largo con carrera de impulso, batida con un pie y caída con dos pies.",
+  "fuente": "Mini atletismo: relevos, resistencia, salto triple, salto largo y lanzamiento del vortex.",
+  "proposito": "Realizar el salto largo con carrera de impulso, batida con un pie y caída segura con los dos pies.",
+  "estaciones": {
+   "N": {
+    "titulo": "Salto desde el sitio",
+    "actividad": "Los estudiantes saltan con pies juntos sobre un foso de arena o colchoneta, cayendo con las rodillas flexionadas. El maestro se para a su lado, marca la línea y les indica cuándo llevar los brazos adelante."
+   },
+   "P": {
+    "titulo": "Batida en la tabla",
+    "actividad": "Los estudiantes corren cinco pasos y baten con un pie en una línea de tiza para caer en la arena. El maestro mira la batida y corrige al momento si saltan con los dos pies o pisan la línea."
+   },
+   "L": {
+    "titulo": "Mi mejor marca",
+    "actividad": "Los estudiantes miden con una cinta tres saltos y registran el mejor en una tabla de grupo. Quien mejora ayuda a un compañero a encontrar su pie de batida."
+   }
+  },
+  "verificacion": "Realiza un salto largo con carrera de impulso, batida con un pie antes de la línea y caída con dos pies en 2 de 3 intentos."
+ },
+ {
+  "id": "ef-4-t2-f1",
+  "grado": 4,
+  "trimestre": 2,
+  "dominio": "Mini baloncesto",
+  "objetivo": "Mini baloncesto: pase, recepción y dribling con reglas específicas del deporte.",
+  "fuente": "Mini Baloncesto: Posiciones y desplazamientos, pase, recepción y dribling con reglas específicas del deporte.",
+  "proposito": "Driblar con una mano sin mirar el balón y realizar pases de pecho con recepción segura.",
+  "estaciones": {
+   "N": {
+    "titulo": "Bote quieto",
+    "actividad": "Los estudiantes botan la pelota con la mano dominante, primero quietos y luego caminando, con el maestro al frente mostrando dedos. El maestro les guía la muñeca para empujar la pelota sin palmotear."
+   },
+   "P": {
+    "titulo": "Pase de pecho",
+    "actividad": "Los estudiantes se pasan la pelota de pecho en parejas a tres metros y luego driblan entre conos. El maestro corrige en el momento el paso que acompaña el pase y el dribling con las dos manos."
+   },
+   "L": {
+    "titulo": "Tres contra tres",
+    "actividad": "Los estudiantes juegan tres contra tres en media cancha aplicando la regla de no caminar con la pelota. Por turnos, uno observa y anota las faltas para explicar a cada compañero cómo evitarlas."
+   }
+  },
+  "verificacion": "Dribla 10 metros entre conos sin perder el balón ni doble dribling y acierta 4 de 5 pases de pecho."
+ },
+ {
+  "id": "ef-4-t3-f0",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Fútbol de salón",
+  "objetivo": "Fútbol de salón: finta, regate y técnica del portero.",
+  "fuente": "Fútbol de salón: finta, regate y técnica del portero.",
+  "proposito": "Realizar una finta y un regate para superar a un defensor y atajar con la técnica básica del portero.",
+  "estaciones": {
+   "N": {
+    "titulo": "Finta lenta",
+    "actividad": "Los estudiantes practican caminando la finta: amagan hacia un lado y salen por el otro con el balón, frente a un cono que hace de defensor. El maestro les muestra el movimiento a su lado y lo repiten juntos."
+   },
+   "P": {
+    "titulo": "Uno contra uno",
+    "actividad": "Los estudiantes intentan regatear a un compañero que defiende de forma pasiva y, por turnos, atajan pelotas lanzadas con la mano. El maestro corrige al momento la posición del cuerpo al regatear y las manos del portero."
+   },
+   "L": {
+    "titulo": "Torneo relámpago",
+    "actividad": "Los estudiantes juegan partidos cortos de fútbol de salón en los que el gol vale doble si viene de un regate. El portero de cada equipo enseña al siguiente la posición de manos en forma de W."
+   }
+  },
+  "verificacion": "Supera con finta y regate a un defensor pasivo en 3 de 5 intentos y ataja 3 de 5 pelotas con la técnica básica."
+ },
+ {
+  "id": "ef-4-t3-f1",
+  "grado": 4,
+  "trimestre": 3,
+  "dominio": "Ajedrez",
+  "objetivo": "Ajedrez: jugadas extraordinarias: enroque, coronación del peón y captura al paso.",
+  "fuente": "Deportes de mesa: Ajedrez, jugadas extraordinarias, entre niñas y niños.",
+  "proposito": "Aplicar el enroque, la coronación y la captura al paso según sus condiciones reglamentarias.",
+  "estaciones": {
+   "N": {
+    "titulo": "Una jugada a la vez",
+    "actividad": "Los estudiantes practican el enroque corto y largo en un tablero con sólo reyes y torres, siguiendo los pasos que el maestro hace con ellos. El maestro repite las condiciones: el rey no está en jaque y no se movió antes."
+   },
+   "P": {
+    "titulo": "¿Se puede o no?",
+    "actividad": "Los estudiantes resuelven posiciones armadas por el maestro y dicen si se puede enrocar, coronar o capturar al paso. El maestro revisa cada respuesta en el tablero y corrige en el momento."
+   },
+   "L": {
+    "titulo": "Partidas mixtas",
+    "actividad": "Los estudiantes juegan partidas entre niñas y niños y anotan cada jugada extraordinaria que usan. Al terminar, explican al rival una jugada que no conocía."
+   }
+  },
+  "verificacion": "Resuelve correctamente 4 de 5 posiciones sobre enroque, coronación y captura al paso."
+ },
+ {
+  "id": "ef-5-t1-f0",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Gimnasia educativa",
+  "objetivo": "El calentamiento y sus etapas: movilidad articular, activación general y ejercicios específicos.",
+  "fuente": "Ejercicios de orden, posiciones, alineaciones, giros, traslados, formaciones, filas, columnas, círculos, semicírculos, el calentamiento y sus diferentes etapas.",
+  "proposito": "Dirigir y realizar un calentamiento ordenado por etapas antes de la actividad física.",
+  "estaciones": {
+   "N": {
+    "titulo": "De cabeza a pies",
+    "actividad": "Los estudiantes realizan con el maestro la movilidad articular en orden, de la cabeza a los tobillos, contando cinco giros en cada parte. El maestro corrige uno por uno la amplitud del movimiento."
+   },
+   "P": {
+    "titulo": "Tarjetas de etapas",
+    "actividad": "Los estudiantes ordenan tarjetas con ejercicios en las tres etapas del calentamiento y luego lo hacen en grupo. El maestro revisa el orden y corrige al momento si empiezan con carreras fuertes."
+   },
+   "L": {
+    "titulo": "Yo dirijo hoy",
+    "actividad": "Los estudiantes, por turnos, dirigen el calentamiento de su grupo antes del juego, siguiendo las etapas. El grupo le da una sugerencia y el que dirige ayuda a quien hace mal un ejercicio."
+   }
+  },
+  "verificacion": "Dirige un calentamiento de 8 minutos con las tres etapas en orden y al menos 2 ejercicios en cada una."
+ },
+ {
+  "id": "ef-5-t1-f1",
+  "grado": 5,
+  "trimestre": 1,
+  "dominio": "Gimnasia educativa",
+  "objetivo": "Ejercicios de orden: alineaciones, giros y traslados en filas, columnas, círculos y semicírculos.",
+  "fuente": "Ejercicios de orden, posiciones, alineaciones, giros, traslados, formaciones, filas, columnas, círculos, semicírculos, el calentamiento y sus diferentes etapas.",
+  "proposito": "Realizar giros, alineaciones y cambios de formación de manera coordinada con el grupo.",
+  "estaciones": {
+   "N": {
+    "titulo": "Giro con huella",
+    "actividad": "Los estudiantes practican el giro a la derecha y a la izquierda sobre huellas de tiza dibujadas en el suelo. El maestro los acompaña de uno en uno, pisando con ellos la huella del talón y la punta."
+   },
+   "P": {
+    "titulo": "De columna a círculo",
+    "actividad": "Los estudiantes cambian de columna a círculo y de fila a semicírculo con la voz del maestro. El maestro detiene el ejercicio cuando la alineación se rompe y muestra cómo tomar distancia."
+   },
+   "L": {
+    "titulo": "Coreografía de orden",
+    "actividad": "Los estudiantes preparan en grupos una secuencia de seis movimientos de orden para la formación del lunes cívico. Cada grupo revisa la de otro y sugiere cómo mejorar la alineación."
+   }
+  },
+  "verificacion": "Ejecuta 3 giros y 2 cambios de formación sin perder la alineación ni la distancia con sus compañeros."
+ },
+ {
+  "id": "ef-5-t2-f0",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Mini baloncesto",
+  "objetivo": "Mini baloncesto: parada en un tiempo, parada en dos tiempos y cambio de dirección.",
+  "fuente": "Mini Baloncesto: movimientos, parada de 1 tiempo, parada de 2 tiempos, cambio de dirección, con equidad e igualdad de género.",
+  "proposito": "Realizar la parada en uno y en dos tiempos y el cambio de dirección con balón sin cometer pasos.",
+  "estaciones": {
+   "N": {
+    "titulo": "Paro en la línea",
+    "actividad": "Los estudiantes trotan sin balón y se detienen sobre una línea con los dos pies a la vez y luego en dos tiempos, con el maestro al lado marcando «uno» y «dos». El maestro les flexiona las rodillas para frenar bien."
+   },
+   "P": {
+    "titulo": "Dribla y para",
+    "actividad": "Los estudiantes driblan hasta un cono, hacen la parada que indica el maestro y cambian de dirección. El maestro observa y avisa al momento si hubo pasos o si el pie de pivote se movió."
+   },
+   "L": {
+    "titulo": "Juego mixto",
+    "actividad": "Los estudiantes juegan partidos mixtos de mini baloncesto donde cada canasta cuenta si antes hubo una parada correcta. Cada jugador observa a un compañero y le explica una parada mal hecha."
+   }
+  },
+  "verificacion": "Realiza parada en uno y en dos tiempos y un cambio de dirección con balón sin cometer pasos en 3 de 4 intentos."
+ },
+ {
+  "id": "ef-5-t2-f1",
+  "grado": 5,
+  "trimestre": 2,
+  "dominio": "Mini voleibol",
+  "objetivo": "Mini voleibol: posiciones y desplazamientos con voleo por arriba, voleo por abajo y saque.",
+  "fuente": "Mini Voleibol: posiciones y desplazamientos (voleo por arriba o digitación, voleo por abajo o antebrazo y saques).",
+  "proposito": "Desplazarse a la pelota y elegir entre voleo por arriba, voleo por abajo o saque según la situación.",
+  "estaciones": {
+   "N": {
+    "titulo": "Posición de espera",
+    "actividad": "Los estudiantes adoptan la posición de espera con rodillas flexionadas y se desplazan de lado hacia la pelota que el maestro rueda o lanza muy cerca. El maestro les acomoda los pies y repite la indicación «llega antes que la pelota»."
+   },
+   "P": {
+    "titulo": "Arriba o abajo",
+    "actividad": "Los estudiantes reciben lanzamientos altos y bajos del maestro y devuelven con digitación o antebrazo según la altura. El maestro corrige al instante cuando eligen el golpe equivocado; luego practican el saque bajo."
+   },
+   "L": {
+    "titulo": "Partido de tres",
+    "actividad": "Los estudiantes juegan tres contra tres sobre una cuerda, con la regla de tres toques. Al final, cada jugador ayuda a un compañero a mejorar su saque con cinco intentos."
+   }
+  },
+  "verificacion": "En un minijuego, elige el golpe correcto según la altura de la pelota en 4 de 5 recepciones y pasa 3 de 5 saques."
+ },
+ {
+  "id": "ef-5-t3-f0",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Mini fútbol",
+  "objetivo": "Mini fútbol: golpeo del balón, pase, recepción, conducción y remate a portería con reglas específicas.",
+  "fuente": "Mini Fútbol, con reglas específicas: golpeo del balón, pases, recepciones, cabeceo, conducción y remate a portería, con igualdad de género.",
+  "proposito": "Encadenar conducción, pase y remate a portería con la técnica de golpeo adecuada.",
+  "estaciones": {
+   "N": {
+    "titulo": "Remate quieto",
+    "actividad": "Los estudiantes rematan a una portería de conos con el balón quieto, colocando el pie de apoyo al lado del balón. El maestro se pone junto a cada uno y le muestra con la mano dónde poner el pie de apoyo y dónde golpear."
+   },
+   "P": {
+    "titulo": "Conduce, pasa y remata",
+    "actividad": "Los estudiantes conducen, pasan a un compañero, reciben la devolución y rematan. El maestro observa cada secuencia y corrige al momento la recepción o el golpeo con la punta."
+   },
+   "L": {
+    "titulo": "Partido mixto",
+    "actividad": "Los estudiantes juegan partidos mixtos en los que el gol sólo vale si participaron al menos tres jugadores. Cada uno explica a un compañero la regla del saque de esquina antes de aplicarla."
+   }
+  },
+  "verificacion": "Realiza la secuencia conducción, pase, recepción y remate a portería con técnica correcta en 3 de 4 intentos."
+ },
+ {
+  "id": "ef-5-t3-f1",
+  "grado": 5,
+  "trimestre": 3,
+  "dominio": "Ajedrez",
+  "objetivo": "Ajedrez: valor de las piezas, jaque mate básico y notación algebraica.",
+  "fuente": "Ajedrez: tablero, valor de las piezas, movimientos especiales, jaque, enroques, mates básicos y notación.",
+  "proposito": "Aplicar el valor de las piezas, dar mates básicos y anotar las jugadas con notación algebraica.",
+  "estaciones": {
+   "N": {
+    "titulo": "Coordenadas del tablero",
+    "actividad": "Los estudiantes escriben letras y números alrededor de su tablero de cartón y nombran cuadros que el maestro señala, como e4 o d5. El maestro acompaña a cada uno hasta que ubica los cuadros sin ayuda."
+   },
+   "P": {
+    "titulo": "Mate con dama",
+    "actividad": "Los estudiantes practican el mate con rey y dama contra rey solo y anotan las jugadas en una hoja. El maestro revisa la planilla en el momento y corrige la notación o una jugada que ahoga al rey."
+   },
+   "L": {
+    "titulo": "Partida anotada",
+    "actividad": "Los estudiantes juegan una partida anotando todas las jugadas y luego la reproducen con un compañero desde la planilla. Explican al rival un cambio de piezas según el valor de cada una."
+   }
+  },
+  "verificacion": "Da mate con rey y dama en menos de 15 jugadas y anota 10 jugadas con notación algebraica sin error."
+ },
+ {
+  "id": "ef-6-t1-f0",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Capacidades físicas",
+  "objetivo": "Equilibrio estático y dinámico en actividades físicas y pre deportivas, con hidratación antes, durante y después.",
+  "fuente": "Equilibrio estático, dinámico: en actividades físicas y pre-deportivas: hidratación del cuerpo antes, durante y después.",
+  "proposito": "Mantener el equilibrio estático y dinámico en distintas posiciones y aplicar la hidratación en la actividad física.",
+  "estaciones": {
+   "N": {
+    "titulo": "Sobre una línea",
+    "actividad": "Los estudiantes caminan sobre una línea de tiza o una tabla en el suelo con los brazos abiertos y luego se mantienen en un pie cinco segundos. El maestro camina a su lado, les da la mano al inicio y les recuerda beber agua al terminar."
+   },
+   "P": {
+    "titulo": "Circuito de equilibrio",
+    "actividad": "Los estudiantes recorren un circuito con tablas en el suelo, aros y posiciones del avión y la grulla, contando el tiempo de cada posición. El maestro corrige en el momento la mirada y la postura; registran cuándo beben agua."
+   },
+   "L": {
+    "titulo": "Retos en pareja",
+    "actividad": "Los estudiantes inventan en parejas un reto de equilibrio con una bolsita de arena sobre la cabeza y lo enseñan al curso. Explican a sus compañeros cuándo y cuánto beber en la actividad."
+   }
+  },
+  "verificacion": "Mantiene 3 posiciones de equilibrio estático 10 segundos y recorre una línea de 5 metros sin caer, y explica cuándo hidratarse."
+ },
+ {
+  "id": "ef-6-t1-f1",
+  "grado": 6,
+  "trimestre": 1,
+  "dominio": "Gimnasia",
+  "objetivo": "Gimnasia: posiciones de equilibrio y rodamientos adelante y atrás en posición agrupada sobre colchoneta.",
+  "fuente": "Procesos formativos: Ejercicios a manos libres, familiarización en colchonetas, posiciones de equilibrio, rodamiento adelante y atrás, rodamientos en posición C o agrupado adelante y atrás, rodamientos en posición V, carpado adelante y atrás más.",
+  "proposito": "Ejecutar el rodamiento adelante y atrás en posición agrupada con técnica segura.",
+  "estaciones": {
+   "N": {
+    "titulo": "Ruedo como pelota",
+    "actividad": "Los estudiantes se balancean agrupados sobre la espalda en la colchoneta, abrazando las rodillas y con el mentón al pecho. El maestro, arrodillado al lado, sostiene la nuca y la cadera de cada uno en el primer rodamiento."
+   },
+   "P": {
+    "titulo": "Rodamiento en plano",
+    "actividad": "Los estudiantes hacen el rodamiento adelante y luego atrás sobre colchonetas, por turnos. El maestro observa cada intento y corrige al momento la colocación de las manos y la cabeza metida."
+   },
+   "L": {
+    "titulo": "Serie gimnástica",
+    "actividad": "Los estudiantes crean en grupos una serie corta con una posición de equilibrio, un rodamiento adelante y uno atrás, y la presentan. Cada uno ayuda como guía a un compañero en su rodamiento."
+   }
+  },
+  "verificacion": "Realiza un rodamiento adelante y uno atrás agrupados, con mentón al pecho y terminando de pie o en cuclillas, en 2 de 3 intentos."
+ },
+ {
+  "id": "ef-6-t2-f0",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Baloncesto",
+  "objetivo": "Baloncesto: sistemas de juego básicos, táctica ofensiva y defensiva acorde a reglas de juego.",
+  "fuente": "Baloncesto: Sistemas de juego, táctica ofensiva y defensiva (bases para la organización de campeonatos) acorde a reglas de juego.",
+  "proposito": "Aplicar la defensa individual y el ataque con pase y corte en un partido de baloncesto.",
+  "estaciones": {
+   "N": {
+    "titulo": "Marco a mi rival",
+    "actividad": "Los estudiantes practican la posición defensiva entre su rival y el aro, desplazándose de lado sin cruzar los pies. El maestro, junto a cada pareja, marca el desplazamiento y lo hace a la par del estudiante."
+   },
+   "P": {
+    "titulo": "Pasa y corta",
+    "actividad": "Los estudiantes ensayan en grupos de tres la jugada de pasar y cortar hacia el aro para recibir. El maestro detiene la jugada en el momento y muestra dónde debía ubicarse el atacante o el defensor."
+   },
+   "L": {
+    "titulo": "Minicampeonato del curso",
+    "actividad": "Los estudiantes organizan un minicampeonato del curso con fixture y árbitros, aplicando defensa individual. Cada capitán explica a su equipo la jugada que usarán y ayuda al que se pierde."
+   }
+  },
+  "verificacion": "En un partido, mantiene la posición defensiva ante su rival y realiza al menos 2 jugadas de pase y corte."
+ },
+ {
+  "id": "ef-6-t2-f1",
+  "grado": 6,
+  "trimestre": 2,
+  "dominio": "Voleibol",
+  "objetivo": "Voleibol: sistemas de juego, táctica ofensiva y defensiva acorde a reglas de juego.",
+  "fuente": "Voleibol: Sistemas de juego, táctica ofensiva y defensiva acorde a reglas de juego.",
+  "proposito": "Aplicar la secuencia recepción, armado y ataque y la rotación en un partido de voleibol.",
+  "estaciones": {
+   "N": {
+    "titulo": "Los tres toques",
+    "actividad": "Los estudiantes practican con el maestro la secuencia de recepción de antebrazo, armado de digitación y pase al otro lado. El maestro ocupa uno de los puestos y guía a cada estudiante al lugar que le toca."
+   },
+   "P": {
+    "titulo": "Rotación en cancha",
+    "actividad": "Los estudiantes juegan seis contra seis rotando a cada saque ganado según el orden de la cancha. El maestro corrige al momento a quien rota al revés o no arma el segundo toque."
+   },
+   "L": {
+    "titulo": "Capitanes tácticos",
+    "actividad": "Los estudiantes juegan un partido completo y el capitán decide hacia dónde atacar. Al final, cada uno explica a un compañero en qué zona se ubicó al defender."
+   }
+  },
+  "verificacion": "En un partido, realiza la secuencia de tres toques 3 veces y rota correctamente en todos los cambios de saque."
+ },
+ {
+  "id": "ef-6-t3-f0",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Fútbol",
+  "objetivo": "Fútbol: sistemas de juego, táctica ofensiva y defensiva.",
+  "fuente": "Fútbol: Sistemas de juego, táctica ofensiva y defensiva.",
+  "proposito": "Ocupar su posición en un sistema de juego básico y cumplir su función en ataque y en defensa.",
+  "estaciones": {
+   "N": {
+    "titulo": "Mi lugar en la cancha",
+    "actividad": "Los estudiantes ubican fichas en una cancha dibujada en cartulina para representar un sistema de juego sencillo y luego se paran en el mismo lugar del patio. El maestro los acompaña y les dice qué hacer cuando atacan y cuando defienden."
+   },
+   "P": {
+    "titulo": "Ataco y repliego",
+    "actividad": "Los estudiantes juegan con la regla de volver a su zona cuando pierden el balón. El maestro para el juego y corrige al momento a quien queda fuera de posición."
+   },
+   "L": {
+    "titulo": "Director técnico",
+    "actividad": "Los estudiantes, por turnos, son directores técnicos que dibujan el sistema de su equipo y lo explican antes del partido. Después del juego, señalan a un compañero una mejora de posición."
+   }
+  },
+  "verificacion": "Explica su función en el sistema de juego y mantiene su posición en ataque y defensa durante un partido de 10 minutos."
+ },
+ {
+  "id": "ef-6-t3-f1",
+  "grado": 6,
+  "trimestre": 3,
+  "dominio": "Tenis de mesa",
+  "objetivo": "Tenis de mesa y su reglamento: saque, golpe de derecha y de revés en encuentros deportivos.",
+  "fuente": "Tenis de mesa y su reglamento: (deporte alternativo) y encuentros deportivos en la recreación corporal.",
+  "proposito": "Realizar el saque reglamentario y los golpes de derecha y revés en un partido de tenis de mesa.",
+  "estaciones": {
+   "N": {
+    "titulo": "Pelota en la paleta",
+    "actividad": "Los estudiantes hacen botar una pelota de ping pong sobre una paleta de madera o cartón grueso y luego la golpean contra la pared. El maestro les toma la mano para mostrar el agarre y el golpe corto."
+   },
+   "P": {
+    "titulo": "Mesa del aula",
+    "actividad": "Los estudiantes juegan en dos mesas juntas con una red de cuerda y practican el saque y los golpes de derecha y revés. El maestro corrige al momento el saque que no bota en su propio campo."
+   },
+   "L": {
+    "titulo": "Torneo con reglamento",
+    "actividad": "Los estudiantes juegan un torneo a 11 puntos y por turnos son árbitros que cantan el marcador y el cambio de saque. El árbitro explica la regla a quien la incumple."
+   }
+  },
+  "verificacion": "Realiza 3 de 5 saques reglamentarios y mantiene un peloteo de 5 golpes con derecha y revés."
+ }
+]

@@ -1,0 +1,75 @@
+import { describe, it, expect } from 'vitest'
+import { APRENDIZAJES } from '../familiaAprendizajesIndice.js'
+import { JUEGOS, armarRonda, juegosDe } from './generadores.js'
+import { SEP, VARIANTES } from './variantes.js'
+
+const NIVELES = ['N', 'P', 'L']
+
+describe('más juegos por aprendizaje (dueño, 31-10-2026: 20 por área y curso)', () => {
+  it('cada variante es de un aprendizaje con juego y tiene sus tres niveles', () => {
+    const ids = new Set(APRENDIZAJES.map((a) => a.id))
+    for (const [id, lista] of Object.entries(VARIANTES)) {
+      expect(ids.has(id), id).toBe(true)
+      expect(JUEGOS[id], id).toBeTruthy()
+      const claves = lista.map((v) => v.clave)
+      expect(new Set(claves).size, id).toBe(claves.length)
+      for (const v of lista)
+        for (const n of NIVELES) expect(typeof v.gen[n], `${id} ${v.clave}`).toBe('function')
+    }
+  })
+
+  for (const [id, lista] of Object.entries(VARIANTES)) {
+    for (const v of lista) {
+      it(`${id} · ${v.nombre}: rondas justas`, () => {
+        for (const n of NIVELES) {
+          for (let k = 0; k < 25; k++) {
+            const r = armarRonda(id, n, false, v.clave)
+            expect(r.length, `${v.clave} ${n}`).toBe(6)
+            for (const e of r) {
+              if (e.tipo === 'ordena') {
+                expect(e.items.length).toBeGreaterThanOrEqual(3)
+                expect(new Set(e.items).size).toBe(e.items.length)
+                expect([...e.items].sort()).toEqual(String(e.correcta).split(SEP).sort())
+              } else {
+                const ops = e.ops.map(String)
+                expect(ops, `${v.clave} ${n} ${e.pregunta}`).toContain(String(e.correcta))
+                expect(new Set(ops).size).toBe(ops.length)
+                expect(ops.length).toBeGreaterThanOrEqual(2)
+              }
+            }
+          }
+        }
+      })
+    }
+  }
+
+  it.each(
+    [1, 2, 3, 4, 5, 6].flatMap((g) => [
+      [g, 'mat'],
+      [g, 'cyl'],
+    ]),
+  )('%i.° %s ya tiene 20 juegos', (grado, area) => {
+    const de = APRENDIZAJES.filter(
+      (a) => a.nivel === 'Primaria' && a.grado === grado && a.area === area,
+    )
+    expect(de.reduce((s, a) => s + juegosDe(a.id).length, 0)).toBeGreaterThanOrEqual(20)
+  })
+
+  it('Lenguaje: expresión oral, producción y fluidez siguen en casa (Art. 52)', () => {
+    for (const id of Object.keys(VARIANTES)) expect(id).not.toMatch(/-(eo|pt|fl)-/)
+  })
+})
+
+describe('acentos de los juegos de Lenguaje', () => {
+  it('la tilde sale de la regla y coincide con la palabra bien escrita', async () => {
+    const { _ACENTOS: A } = await import('./variantesLeng.js')
+    const escritas = [...A.PAL34, ...A.PAL56, ...A.SOBRE].map((p) =>
+      A.bienEscrita(p.slice(0, -1), p.at(-1)),
+    )
+    expect(escritas.join(' ')).toBe(
+      'camión árbol lápiz reloj mesa pájaro canción música papá sofá fácil número ratón azúcar teléfono ventana corazón mariposa tomate jabalí lámpara pantalón césped café pelota caracol relámpago ' +
+        'matemática electricidad difícil brújula murciélago compás jamás examen exámenes carácter ángel lápices corazones periódico también débil árboles república caminar libreta crisis maniquí ' +
+        'cómpramelo devuélvemelo entrégaselo dígaselo explícamelo cuéntaselo escríbeselo',
+    )
+  })
+})

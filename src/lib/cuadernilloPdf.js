@@ -1,6 +1,7 @@
 import { COMPRIMIR } from './pdfComprimido.js'
 import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
 import { anchoDiagrama, dibujarDiagrama } from './dinamicasDiagramas.js'
+import { hojaRegistro, paginaClase, tieneClaseIlustrada } from './cuadernillo/paginaClase.js'
 import { enCanchaDe, momentoDelTramo, preguntasDeCierre } from './guiasClase/enCancha.js'
 import { glosarioDe } from './cartillas/glosario.js'
 import { armarSopa } from './cartillas/pasatiempos.js'
@@ -26,6 +27,10 @@ export { armarSopa }
  * interior es igual para todos y se FOTOCOPIA, que es lo barato. Con un QR en
  * cada página habría que imprimir 40 × 6 hojas distintas. El maestro escanea la
  * portada y la app abre a ese estudiante con sus páginas.
+ *
+ * Las clases de Ed. Física con su clase ilustrada (cuadernillo/clases) salen
+ * con la hoja nueva: concepto, el gesto en tres pasos para pintar, cancha,
+ * casa y «Mi registro». Las demás, con la página de antes.
  *
  * Dibujos de línea, para colorear. Desde el 05-10-2026 cada deporte tiene su
  * color (franja del título, números, recuadros) y cada clase suma al reverso la
@@ -497,6 +502,12 @@ export function paginaActividad(doc, { clase, guia, pie }) {
   return conComplemento
 }
 
+/** La hoja de la clase: la ilustrada si la guía ya la tiene, si no la de antes. */
+function paginaDeLaClase(doc, { clase, guia, curso, total, pie }) {
+  if (tieneClaseIlustrada(guia)) return paginaClase(doc, { clase, guia, curso, total, pie })
+  return paginaActividad(doc, { clase, guia, pie })
+}
+
 /** La página de juegos de una clase, en el reverso. */
 function reversoDeJuegos(doc, { clase, guia, pie }) {
   doc.addPage('letter', 'portrait')
@@ -615,7 +626,7 @@ async function paginaPortada(doc, { estudiante, curso, config, mes, familia, QRC
   doc.text('Para cuidar tu cuadernillo', M + 6, yy)
   consignas(
     doc,
-    ['Tráelo a cada clase.', 'Escribe y dibuja con lápiz.', 'No arranques hojas.'],
+    ['Tráelo a cada clase.', 'Escribe y pinta con lápiz y colores.', 'No arranques hojas.'],
     yy + 7,
   )
 }
@@ -626,10 +637,10 @@ function paginaInstrucciones(doc, { curso, n, paginasInterior, mes }) {
   y = consignas(
     doc,
     [
-      `Imprime las portadas: páginas 2 a ${n + 1}. Hay una por estudiante, cada una con su QR.`,
-      `Imprime el interior una sola vez: páginas ${n + 2} a ${n + 1 + paginasInterior}.`,
-      `Fotocopia el interior ${n} veces, A DOBLE CARA: cada clase lleva atrás su página «¡Juego y aprendo!». Sale bien en blanco y negro; a color, mejor.`,
-      'Engrapa cada portada con su interior y reparte.',
+      `Imprime este interior una sola vez: páginas 2 a ${paginasInterior + 1}.`,
+      `Fotocopia el interior ${n ? `${n} veces (una por estudiante)` : 'una vez por estudiante'}, A DOBLE CARA: cada clase lleva atrás su página «¡Juego y aprendo!». Sale bien en blanco y negro; a color, mejor.`,
+      'Las portadas, una por estudiante con su QR, se bajan aparte y curso por curso: «Portadas con QR» en tu cuaderno.',
+      'Engrapa cada portada con su interior y reparte. Los dibujos de «Mira cómo se hace» son para pintar.',
       'A fin de mes, escanea la portada y califica cada página: 1, 2 o 3 en el recuadro de abajo.',
     ],
     y + 4,
@@ -792,12 +803,14 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
   const juegos = respuestasDeJuegos(guia, clase)
   seccion(
     'Cuadernillo',
-    `Página «${guia.pagina.titulo}» y, al reverso, «¡Juego y aprendo!»: dibujo para colorear y ${juegos.nombre.toLowerCase()}. ${
+    `${tieneClaseIlustrada(guia) ? `Hoja «Clase ${clase.numero} · ${guia.titulo}»: lo que aprende, el gesto en tres pasos para pintar, cancha, casa y su registro` : `Página «${guia.pagina.titulo}»`} y, al reverso, «¡Juego y aprendo!»: dibujo para colorear y ${juegos.nombre.toLowerCase()}. ${
       (clase?.productos ?? []).some((p) => p.items)
         ? 'Es tarea para la casa: se revisa en la clase siguiente, al pasar lista (Saber).'
         : 'Se trabaja en el aula y se revisa a fin de mes (Saber).'
     }`,
   )
+  // Matemática trae la clave de su página: la de Ed. Física se mira en la cancha.
+  seccion('Clave de la página del cuadernillo', guia.clave ?? [], { vinetas: true })
   seccion('Respuestas del cuadernillo', [
     ...(conComplemento
       ? respuestasComplemento(guia, clase).map((r) => `«¡Y algo más!»: ${r}`)
@@ -840,7 +853,7 @@ function paginaGuia(doc, { clase, guia, curso, config, nee = [], ausentes = [], 
     seccion('Hoy es la demostración', [
       `${clase.demostracion.nombre || 'Proyecto de fin de trimestre'}: se califica con su lista de cotejo (Hacer).`,
     ])
-  seccion('Si llueve o no hay cancha', guia.lluvia)
+  seccion(guia.rotulos?.planB ?? 'Si llueve o no hay cancha', guia.lluvia)
 }
 
 // ── Lo que se exporta ─────────────────────────────────────────────────────
@@ -882,12 +895,11 @@ const fechasDe = (clase) =>
   clase.sesiones?.length > 1 ? clase.sesiones.map((c) => ddmm(c.fecha)).join(' y ') : ddmm(clase.fecha)
 
 /**
- * El cuadernillo de un curso para un mes: instrucciones de impresión, una
- * portada con QR por estudiante y el interior (una página por clase + la
- * bitácora), que es igual para todos.
+ * El cuadernillo de un curso para un mes: instrucciones de impresión y el
+ * interior (una página por clase + la bitácora), que es igual para todos. Las
+ * portadas con QR van en otro PDF (crearPortadasQrPdf).
  */
 export async function crearCuadernilloPdf({
-  config = {},
   curso,
   cursos,
   etiqueta,
@@ -895,36 +907,30 @@ export async function crearCuadernilloPdf({
   guias = [],
   mes = '',
 }) {
-  const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
+  const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
-  // Varios paralelos del grado (05-10-2026): una portada con QR por estudiante
-  // de cada paralelo, y el interior UNA vez, igual para todos. Las fechas de
-  // las clases cambian de un paralelo a otro: se dejan para escribirlas.
+  // Varios paralelos del grado (05-10-2026): el interior UNA vez, igual para
+  // todos. Las fechas de las clases cambian de un paralelo a otro: se dejan
+  // para escribirlas.
   const lista = (cursos?.length ? cursos : [curso]).filter(Boolean)
   const varios = lista.length > 1
   const nombre = etiqueta || curso?.label || lista[0]?.label
   const pares = conGuia(varios ? clases.map((c) => ({ ...c, fecha: '' })) : clases, guias)
-  const estudiantes = lista.flatMap((c) =>
-    (c.students ?? []).map((estudiante) => ({ estudiante, curso: c })),
-  )
-  // Un mes puede mezclar deportes (fútbol una semana, ajedrez la otra): se
-  // nombran todos, en el orden en que aparecen.
-  const familia = [...new Set(pares.map((p) => p.guia.familia))].join(' · ')
-  const pie = `${txt(nombre)} · ${familia} · ${mes}`
+  const n = lista.reduce((t, c) => t + (c.students?.length ?? 0), 0)
+  const pie = `${txt(nombre)} · ${familiaDe(pares)} · ${mes}`
 
+  // Sin las portadas (30-10-2026): con una portada con QR por estudiante, el
+  // PDF de un grado eran cientos de páginas y no se llegaba a bajar en el
+  // celular. Las portadas se bajan aparte, curso por curso (crearPortadasQrPdf).
   paginaInstrucciones(doc, {
     curso: { ...(lista[0] ?? {}), label: nombre },
-    n: estudiantes.length,
+    n,
     paginasInterior: pares.length * 2 + 1,
     mes,
   })
-  for (const { estudiante, curso: suCurso } of estudiantes) {
-    doc.addPage('letter', 'portrait')
-    await paginaPortada(doc, { estudiante, curso: suCurso, config, mes, familia, QRCode })
-  }
   for (const { clase, guia } of pares) {
     doc.addPage('letter', 'portrait')
-    paginaActividad(doc, { clase, guia, pie })
+    paginaDeLaClase(doc, { clase, guia, curso: lista[0], total: pares.length, pie })
     reversoDeJuegos(doc, { clase, guia, pie })
   }
   doc.addPage('letter', 'portrait')
@@ -935,6 +941,28 @@ export async function crearCuadernilloPdf({
   })
   return doc
 }
+
+/**
+ * Las portadas del cuadernillo de UN curso: una por estudiante, con su QR,
+ * para engraparlas al interior fotocopiado (usuario, 30-10-2026: «que se pueda
+ * descargar aparte los códigos QR, igual por curso»).
+ */
+export async function crearPortadasQrPdf({ config = {}, curso, clases = [], guias = [], mes = '' }) {
+  const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
+  const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
+  const familia = familiaDe(conGuia(clases, guias))
+  let primera = true
+  for (const estudiante of curso?.students ?? []) {
+    if (!primera) doc.addPage('letter', 'portrait')
+    primera = false
+    await paginaPortada(doc, { estudiante, curso, config, mes, familia, QRCode })
+  }
+  return doc
+}
+
+// Un mes puede mezclar deportes (fútbol una semana, ajedrez la otra): se
+// nombran todos, en el orden en que aparecen.
+const familiaDe = (pares) => [...new Set(pares.map((p) => p.guia.familia))].join(' · ')
 
 /** La guía del maestro: una página por clase del mes. */
 // Lo más chica que se imprime la letra de la guía para que entre en una hoja.
@@ -954,6 +982,7 @@ export async function crearGuiaMaestroPdf({
   // Si el «¡Y algo más!» entra en la página de la clase depende de lo que trae
   // la página: se arma en una hoja de prueba para saber si dar su respuesta.
   const entra = (clase, guia) =>
+    !tieneClaseIlustrada(guia) &&
     paginaActividad(new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' }), {
       clase,
       guia,
@@ -967,6 +996,17 @@ export async function crearGuiaMaestroPdf({
   }
   conGuia(clases, guias).forEach(({ clase, guia }, i) => {
     if (i > 0) doc.addPage('letter', 'portrait')
+    // Con la clase ilustrada, primero la hoja de registro con la lista del
+    // curso (13-10-2026): se lleva a la cancha y se marca con lápiz.
+    if (tieneClaseIlustrada(guia)) {
+      hojaRegistro(doc, {
+        clase: etiqueta ? { ...clase, fecha: '' } : clase,
+        guia,
+        curso: etiqueta ? { ...curso, label: etiqueta } : curso,
+        config,
+      })
+      doc.addPage('letter', 'portrait')
+    }
     // Una guía para los paralelos del grado (05-10-2026): con su nombre y sin
     // la fecha, que cambia de un paralelo a otro. El material va por clase:
     // se cuenta con el primer paralelo (cada uno tiene la suya).
@@ -997,7 +1037,7 @@ export async function crearPaginaDelDiaPdf({ curso, clase, guia, mes = '' }) {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'portrait', unit: 'mm', format: 'letter' })
   const pie = `${txt(curso?.label)} · ${guia?.familia ?? ''} · ${mes}`
-  paginaActividad(doc, { clase, guia, pie })
+  paginaDeLaClase(doc, { clase, guia, curso, pie })
   reversoDeJuegos(doc, { clase, guia, pie })
   return doc
 }

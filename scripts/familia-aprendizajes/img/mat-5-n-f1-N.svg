@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 178" role="img" aria-label="Dos tiras del mismo largo, una encima de la otra. La de arriba está doblada en 2 mitades y la de abajo en 4 cuartos. La primera mitad y los dos primeros cuartos están pintados y miden lo mismo: 1/2 = 2/4." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="170" y="18" font-size="14" text-anchor="middle">La tira de mitades encima de la de cuartos</text>
+<rect x="30" y="32" width="140" height="40" rx="0" class="accent"/><rect x="30" y="32" width="140" height="40" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="100" y="58" font-size="16" text-anchor="middle">1/2</text>
+<rect x="170" y="32" width="140" height="40" rx="0" class="soft"/><rect x="170" y="32" width="140" height="40" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="240" y="58" font-size="16" text-anchor="middle">1/2</text>
+<rect x="30" y="82" width="70" height="40" rx="0" class="accent"/><rect x="30" y="82" width="70" height="40" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="65" y="108" font-size="16" text-anchor="middle">1/4</text>
+<rect x="100" y="82" width="70" height="40" rx="0" class="accent"/><rect x="100" y="82" width="70" height="40" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="135" y="108" font-size="16" text-anchor="middle">1/4</text>
+<rect x="170" y="82" width="70" height="40" rx="0" class="soft"/><rect x="170" y="82" width="70" height="40" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="205" y="108" font-size="16" text-anchor="middle">1/4</text>
+<rect x="240" y="82" width="70" height="40" rx="0" class="soft"/><rect x="240" y="82" width="70" height="40" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="275" y="108" font-size="16" text-anchor="middle">1/4</text>
+<path d="M 30 132 L 30 140 L 170 140 L 170 132" class="ink" stroke-width="2"/>
+<text class="lbl b" x="170" y="168" font-size="18" text-anchor="middle">1/2 = 2/4</text>
+</svg>

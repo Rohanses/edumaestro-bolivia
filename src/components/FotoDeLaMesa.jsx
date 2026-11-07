@@ -9,6 +9,7 @@ import {
 } from '../lib/asistenciaCuaderno.js'
 import { leerQRsDeFoto } from '../lib/leerVariosQR.js'
 import { track } from '../lib/analytics.js'
+import { traducirError } from '../lib/traducirError.js'
 
 /**
  * Pasar lista con UNA foto: cada estudiante deja su credencial en la mesa del
@@ -85,7 +86,7 @@ export default function FotoDeLaMesa({
         )
       }
     } catch (e) {
-      setError(`No se pudo leer la foto: ${e.message}`)
+      setError(`No se pudo leer la foto: ${traducirError(e)}`)
     } finally {
       setLeyendo(false)
     }

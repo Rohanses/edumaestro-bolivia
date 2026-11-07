@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" role="img" aria-label="Tres torres de tapitas separadas por color, todas paradas sobre la misma línea: 8 rojas, 5 azules y 7 verdes." stroke-linecap="round" stroke-linejoin="round">
+<rect x="55" y="161" width="40" height="15" rx="5" class="red"/><rect x="55" y="161" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="55" y="144" width="40" height="15" rx="5" class="red"/><rect x="55" y="144" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="55" y="127" width="40" height="15" rx="5" class="red"/><rect x="55" y="127" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="55" y="110" width="40" height="15" rx="5" class="red"/><rect x="55" y="110" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="55" y="93" width="40" height="15" rx="5" class="red"/><rect x="55" y="93" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="55" y="76" width="40" height="15" rx="5" class="red"/><rect x="55" y="76" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="55" y="59" width="40" height="15" rx="5" class="red"/><rect x="55" y="59" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="55" y="42" width="40" height="15" rx="5" class="red"/><rect x="55" y="42" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<text class="lbl b" x="75" y="34" font-size="15" text-anchor="middle">8</text>
+<text class="lbl" x="75" y="200" font-size="14" text-anchor="middle">rojas</text>
+<rect x="140" y="161" width="40" height="15" rx="5" class="accent"/><rect x="140" y="161" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="140" y="144" width="40" height="15" rx="5" class="accent"/><rect x="140" y="144" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="140" y="127" width="40" height="15" rx="5" class="accent"/><rect x="140" y="127" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="140" y="110" width="40" height="15" rx="5" class="accent"/><rect x="140" y="110" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="140" y="93" width="40" height="15" rx="5" class="accent"/><rect x="140" y="93" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<text class="lbl b" x="160" y="85" font-size="15" text-anchor="middle">5</text>
+<text class="lbl" x="160" y="200" font-size="14" text-anchor="middle">azules</text>
+<rect x="225" y="161" width="40" height="15" rx="5" class="green"/><rect x="225" y="161" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="225" y="144" width="40" height="15" rx="5" class="green"/><rect x="225" y="144" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="225" y="127" width="40" height="15" rx="5" class="green"/><rect x="225" y="127" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="225" y="110" width="40" height="15" rx="5" class="green"/><rect x="225" y="110" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="225" y="93" width="40" height="15" rx="5" class="green"/><rect x="225" y="93" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="225" y="76" width="40" height="15" rx="5" class="green"/><rect x="225" y="76" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<rect x="225" y="59" width="40" height="15" rx="5" class="green"/><rect x="225" y="59" width="40" height="15" rx="5" class="ink" stroke-width="2"/>
+<text class="lbl b" x="245" y="51" font-size="15" text-anchor="middle">7</text>
+<text class="lbl" x="245" y="200" font-size="14" text-anchor="middle">verdes</text>
+<line x1="25" y1="179" x2="295" y2="179" class="ink" stroke-width="3"/>
+</svg>

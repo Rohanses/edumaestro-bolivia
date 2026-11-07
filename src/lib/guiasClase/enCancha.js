@@ -28,6 +28,35 @@ const SEGURIDAD_COMUN = [
 ]
 
 export const EN_CANCHA = {
+  // Matemática 4° (10-10-2026): es de aula, pero lo que se decide de pie es lo
+  // mismo: qué llevar, qué decir, qué error corregir y con quién.
+  matematica: {
+    aula: true,
+    material: (n) => [
+      `${cada(n, 2)} juegos de tarjetas de cifras del 0 al 9 (uno cada 2)`,
+      'Billetes y monedas de juguete, o fichas de tres colores (unidad, decena, centena)',
+      `${cada(n, 1)} reglas y una lana por grupo para las clases de figuras`,
+      'Cajas, latas y pelotas de casa para las clases de cuerpos',
+    ],
+    claves: [
+      'Cada cifra vale según su lugar: el 4 de 45.308 son 40.000, no 4.',
+      'Al sumar y restar en columna, unidades bajo unidades y decenas bajo decenas.',
+      'Un problema se lee dos veces: la primera para entender, la segunda para subrayar los datos.',
+    ],
+    errores: [
+      'Olvida la llevada: que la escriba chiquita arriba de la columna siguiente antes de seguir.',
+      'Resta la cifra menor de la mayor sin importar cuál está arriba: que diga en voz alta «arriba menos abajo».',
+      'Escribe 4000308 cuando le dictan «cuatro mil trescientos ocho»: que lo arme primero en la tabla de valor posicional.',
+    ],
+    facil:
+      'Con material concreto en la mesa (fichas o billetes) y números de 4 cifras antes que de 5.',
+    dificil: 'Inventar su propio problema con datos reales y resolver el de un compañero.',
+    seguridad: [
+      'Tijeras de punta roma y reglas sin filo para recortar y medir.',
+      'Pasillos libres para los juegos de pie: mochilas bajo la silla.',
+      'En los juegos en movimiento, caminar dentro del aula, nunca correr.',
+    ],
+  },
   voleibol: {
     material: (n) => [
       `${cada(n, 2)} balones de vóley o livianos (uno cada 2)`,
@@ -276,6 +305,7 @@ const POR_NOMBRE = {
   ajedrez: 'ajedrez',
   'tenis de mesa': 'tenis-mesa',
   'feria deportiva': 'feria',
+  matematica: 'matematica',
 }
 const clave = (s) =>
   String(s ?? '')
@@ -298,7 +328,8 @@ export function enCanchaDe(guia, n) {
     errores: f.errores,
     facil: f.facil,
     dificil: f.dificil,
-    seguridad: [...f.seguridad, ...SEGURIDAD_COMUN],
+    // Lo común es de la cancha: en el aula no hay charcos ni silbato.
+    seguridad: f.aula ? f.seguridad : [...f.seguridad, ...SEGURIDAD_COMUN],
   }
 }
 
@@ -310,7 +341,7 @@ export function enCanchaDe(guia, n) {
 export function momentoDelTramo(tramo) {
   const t = clave(tramo?.parte)
   if (/calentamiento|activacion|ejercicios|practica|medicion/.test(t)) return 'Práctica'
-  if (/cuadernillo|tablero|aula/.test(t)) return 'Teoría'
+  if (/cuadernillo|tablero|aula|explicacion/.test(t)) return 'Teoría'
   if (/juego|partidas|ajedrez viviente/.test(t)) return 'Producción'
   if (/cierre|calma/.test(t)) return 'Valoración'
   return ''

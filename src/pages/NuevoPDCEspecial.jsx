@@ -36,7 +36,8 @@ import { costoCreditosPDC, creditosDe, esIlimitado, puedeGenerar } from '../lib/
 import { track } from '../lib/analytics.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
-import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import { identidadPDC, sigueSiendoElMismo, temasDePDC } from '../lib/identidadPDC.js'
+import { traducirError } from '../lib/traducirError.js'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-especial'
 
@@ -150,7 +151,8 @@ export default function NuevoPDCEspecial() {
       ? (borradorInicial.identidadGuardada ?? identidadPDC(borradorInicial.datos))
       : null,
   )
-  const identidadActual = identidadPDC(datos)
+  // Con los temas: cambiar la mayoría ya es otro plan (lib/identidadPDC.js).
+  const identidadActual = identidadPDC(datos, undefined, temasDePDC(pdc))
   const pdcGuardadoId =
     idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
 
@@ -409,7 +411,8 @@ export default function NuevoPDCEspecial() {
 
   const onDescargar = async () => {
     if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
-      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
+      track('descarga_bloqueada', { motivo: 'sin_creditos', accion: 'descargar' })
+      abrirRecarga('bloqueo-sin-creditos')
       return
     }
     if (!validar()) return
@@ -421,7 +424,7 @@ export default function NuevoPDCEspecial() {
       track('docx_especial_descargado', { programa: datos.programa })
       toast('⬇️ Descargando tu PDC (también quedó guardado en tu historial)', 'info')
     } catch (e) {
-      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${traducirError(e)}`)
     } finally {
       setDescargando(false)
     }
@@ -429,7 +432,8 @@ export default function NuevoPDCEspecial() {
 
   const onGuardar = async () => {
     if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
-      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para guardar.', 'error')
+      track('descarga_bloqueada', { motivo: 'sin_creditos', accion: 'guardar' })
+      abrirRecarga('bloqueo-sin-creditos')
       return
     }
     if (!validar()) return
@@ -441,7 +445,7 @@ export default function NuevoPDCEspecial() {
       toast('✅ PDC guardado en tu historial')
       navigate('/historial')
     } catch (e) {
-      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo guardar: ${traducirError(e)}`)
     } finally {
       setGuardando(false)
     }

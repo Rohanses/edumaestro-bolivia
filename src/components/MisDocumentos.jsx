@@ -11,6 +11,7 @@ import {
   urlFirmadaDocumento,
   DOC_EXTENSIONES,
 } from '../lib/perfilQueries.js'
+import { traducirError } from '../lib/traducirError.js'
 
 const formNuevo = () => ({ titulo: '', descripcion: '', file: null })
 
@@ -29,7 +30,7 @@ export default function MisDocumentos() {
   const cargar = () => {
     fetchMisDocumentos()
       .then(setFilas)
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(traducirError(e)))
   }
   useEffect(cargar, [])
 
@@ -45,7 +46,7 @@ export default function MisDocumentos() {
       setNuevo(null)
       cargar()
     } catch (e) {
-      toast(e.message, 'error')
+      toast(traducirError(e), 'error')
     } finally {
       setGuardando(false)
     }
@@ -56,7 +57,7 @@ export default function MisDocumentos() {
       const url = await urlFirmadaDocumento(doc.archivo_path)
       window.open(url, '_blank', 'noopener')
     } catch (e) {
-      toast(e.message, 'error')
+      toast(traducirError(e), 'error')
     }
   }
 
@@ -73,7 +74,7 @@ export default function MisDocumentos() {
       toast('Documento eliminado')
       cargar()
     } catch (e) {
-      toast(e.message, 'error')
+      toast(traducirError(e), 'error')
     }
   }
 

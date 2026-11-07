@@ -5,6 +5,7 @@ import { fetchRecursosDeArea } from '../lib/catalogoQueries.js'
 import { ENFOQUES, MATERIALES_LABEL, COSTOS_LABEL, MESES_NOMBRE } from '../constants/enfoques.js'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 // Claves de los 4 momentos y su inicial compacta para los chips de asignación.
 const MOMENTOS_META = [
@@ -183,7 +184,7 @@ export default function EditorSecuenciaPersonal({
       onGuardada?.(secuencia)
       onClose?.()
     } catch (e) {
-      setError(e.message)
+      setError(traducirError(e))
     } finally {
       setGuardando(false)
     }

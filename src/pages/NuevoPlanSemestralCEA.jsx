@@ -41,6 +41,7 @@ import Icono from '../components/ui/Icono.jsx'
 import Logo from '../components/Logo.jsx'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import VistaPreviaDocx from '../components/VistaPreviaDocx.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 export const BORRADOR_CEA_SEMESTRAL = 'edumaestro:borrador-cea-semestral'
 const ahora = () => Date.now()
@@ -282,7 +283,7 @@ export default function NuevoPlanSemestralCEA() {
       }
       navigate('/historial')
     } catch (e) {
-      setError(`No se pudo guardar: ${e.message}`)
+      setError(`No se pudo guardar: ${traducirError(e)}`)
     } finally {
       setOcupado('')
     }

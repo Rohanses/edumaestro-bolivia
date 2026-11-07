@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { paralelosDe, textoParalelos } from '../lib/cuadernoPDC.js'
 import { orientacionPreferida } from '../lib/formatoPreferido.js'
 import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
@@ -32,12 +32,15 @@ import {
   puedeElegirOrientacion,
 } from '../constants/formatosPDC.js'
 import { formatoParaGuardar } from '../lib/formatoGuardado.js'
-import { admiteSiguiente, borradorSiguiente, periodoSiguiente } from '../lib/siguientePDC.js'
+import { admiteSiguiente, borradorSiguiente, periodoSiguiente, rutaDelBorrador } from '../lib/siguientePDC.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import { useAyuda } from '../hooks/ayudaContext.js'
 import { usePDC } from '../hooks/usePDC.js'
+import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
+import { proximoPDC, areasDePDC, nombreTrimestre } from '../lib/misPDC.js'
+import { esPdcOtro } from '../lib/pdcEsOtro.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
@@ -56,6 +59,7 @@ import {
   sinCatalogo,
 } from '../constants/sep.js'
 import AreasSinCatalogo from '../components/AreasSinCatalogo.jsx'
+import MembreteDelPDC from '../components/MembreteDelPDC.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
 import EditorPDCTabla, { areaVacia } from '../components/EditorPDCTabla.jsx'
 import {
@@ -79,15 +83,25 @@ import AvisoActivar from '../components/AvisoActivar.jsx'
 import { track } from '../lib/analytics.js'
 import { esErrorDeVersion } from '../lib/recargaPorVersion.js'
 import { leerBorradorLocal } from '../lib/borradorLocal.js'
+import { leerNivelInicial, olvidarNivelInicial } from '../lib/registroPasos.js'
 import { borrarBorrador, guardarBorrador } from '../lib/pdcBorradoresQueries.js'
 import { fetchObjetivosAprendizaje } from '../lib/catalogoQueries.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { EVENTO_FALTA_ARMAR, areasSinPlan, pdcSinArmar } from '../lib/editorPlan.js'
-import { identidadPDC, sigueSiendoElMismo } from '../lib/identidadPDC.js'
+import {
+  identidadPDC,
+  MOTIVO_OTRO_PDC,
+  porQueEsOtro,
+  sigueSiendoElMismo,
+  temasDePDC,
+} from '../lib/identidadPDC.js'
 import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
+import { DESTINO_OTRO, conDestino, idsDelCuaderno, tieneCuaderno } from '../lib/pdcsDelCuaderno.js'
 import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
 import { documentosConElPdc } from '../lib/documentosVinculados.js'
+import { CabeceraAzul } from '../components/DisenoH.jsx'
+import { traducirError } from '../lib/traducirError.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
 // «Otras modalidades»: juntas son menos del 5 % de los PDC.
@@ -154,8 +168,9 @@ const DATOS_INICIALES = {
   // Los que pide la planificación SEMESTRAL POR MÓDULOS de la Guía Metodológica
   // y que no existen en el PDC de Regular. Los escribe el facilitador: salen del
   // diagnóstico de su centro, no del catálogo.
-  psp: '',
   objetivo_holistico_anual: '',
+  // La columna «Actividades articuladas al POA». La clave conserva el nombre
+  // viejo para no perder lo escrito en borradores ya guardados.
   actividades_psp: '',
   tema_generador: '',
   producto_modulo: '',
@@ -175,6 +190,10 @@ const DATOS_INICIALES = {
 const PDC_INICIAL = { areas: [], adaptaciones: adaptacionesVacias() }
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc'
+
+// Lo que ya no es corregir (lib/identidadPDC.js): se avisa antes de cobrar.
+const CAMBIO_GRANDE =
+  'Otro maestro, otra unidad educativa o la mayoría de los temas nuevos ya cuentan como otro PDC.'
 
 // Sanea el `grado` de un borrador para que coincida con el catálogo ('1°'..'6°').
 // Borradores viejos guardaban "1° A" o solo "B" en grado, lo que rompía la
@@ -216,6 +235,9 @@ function gradoConParalelo(d) {
 export default function NuevoPDC() {
   const { user, profile, refreshProfile } = useAuth()
   const { savePDC, updatePDC, pdcs, fetchPDCs } = usePDC()
+  const abrirSiguientePDC = useAbrirSiguientePDC()
+  // El PDC que le toca según sus PDC guardados (el mismo cálculo que el Inicio).
+  const toca = useMemo(() => proximoPDC(pdcs), [pdcs])
   const { toast, confirmar } = useToast()
   const navigate = useNavigate()
   const { abrirRecarga } = useRecarga()
@@ -248,9 +270,20 @@ export default function NuevoPDC() {
       .then(() => refreshProfile?.())
       .catch(() => {})
   }
-  const [datos, setDatos] = useState(() =>
-    borradorInicial ? sanearGrado(borradorInicial.datos) : DATOS_INICIALES,
-  )
+  // Quien viene de crear su cuenta ya dijo dónde enseña (/bienvenida): el
+  // primer PDC arranca en ese nivel en vez de en Primaria. Se lee aquí y se
+  // olvida en un efecto: el inicializador corre dos veces en modo estricto.
+  const [nivelDeBienvenida] = useState(leerNivelInicial)
+  useEffect(() => {
+    if (nivelDeBienvenida) olvidarNivelInicial()
+  }, [nivelDeBienvenida])
+  const [datos, setDatos] = useState(() => {
+    if (borradorInicial) return sanearGrado(borradorInicial.datos)
+    if (['Inicial', 'Secundaria'].includes(nivelDeBienvenida)) {
+      return { ...DATOS_INICIALES, nivel: nivelDeBienvenida, grado: gradosDe(nivelDeBienvenida)[0] ?? '1°' }
+    }
+    return DATOS_INICIALES
+  })
   const [pdc, setPdc] = useState(() =>
     borradorInicial ? { adaptaciones: adaptacionesVacias(), ...borradorInicial.pdc } : PDC_INICIAL,
   )
@@ -258,6 +291,8 @@ export default function NuevoPDC() {
   const [acordeonEst, setAcordeonEst] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [descargando, setDescargando] = useState(false)
+  // «Quitarlo sólo en este PDC»: no toca el membrete guardado en el Perfil.
+  const [sinMembrete, setSinMembrete] = useState(false)
   // BTH, CEA, multigrado, modular y especial suman menos del 5 % de los PDC:
   // quedan detrás de un toque para no llenar de siglas la primera decisión.
   const [verOtrasModalidades, setVerOtrasModalidades] = useState(false)
@@ -287,14 +322,24 @@ export default function NuevoPDC() {
   // El PDC a medias vive en la cuenta del maestro, gratis: así lo sigue desde
   // el celular o la computadora. Sólo entra al historial —y cobra— al descargar.
   const [borradorId, setBorradorId] = useState(borradorInicial?.borradorId ?? null)
+  // Abierto desde el cuaderno para corregir uno de sus PDC (lib/pdcsDelCuaderno.js).
+  const [desdeCuaderno] = useState(Boolean(borradorInicial?.desdeCuaderno))
   const [guardandoBorrador, setGuardandoBorrador] = useState(false)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
   const [numPdcTocado, setNumPdcTocado] = useState(false)
 
   // Los estudiantes con necesidades que el maestro anotó en su cuaderno para
   // este curso: la sección de adaptaciones ofrece traerlos (sin nombres).
+  //
+  // Sólo si el PDC es para SUS cursos (pedido del usuario, 05-11-2026): «cuando
+  // creo nuevos planes de clase a veces no son para mi colegio, son para
+  // terceros, y automáticamente se carga la lista». Con cuaderno, se pregunta
+  // primero para quién es; sin respuesta, no se trae nada.
   const cuadernoGuardado = useCuadernoGuardado(profile?.id)
-  const necesidadesCuaderno = necesidadesDelCuaderno(cuadernoGuardado, {
+  const conCuaderno = tieneCuaderno(cuadernoGuardado)
+  const paraMisCursos = datos.destino === 'mios'
+  const cuadernoParaEste = paraMisCursos ? cuadernoGuardado : null
+  const necesidadesCuaderno = necesidadesDelCuaderno(cuadernoParaEste, {
     nivel: datos.nivel,
     grado: datos.grado,
     paralelo: datos.paralelo,
@@ -307,7 +352,7 @@ export default function NuevoPDC() {
   // curso»). Si el cuaderno tiene 4° A, B y C y el paralelo está vacío —o es el
   // que se puso solo para otro grado—, se propone «A, B y C». Un paralelo
   // elegido a mano (o el de un PDC que se está corrigiendo) no se toca.
-  const paralelosCuaderno = paralelosDelGrado(cuadernoGuardado, {
+  const paralelosCuaderno = paralelosDelGrado(cuadernoParaEste, {
     nivel: datos.nivel,
     grado: datos.grado,
   })
@@ -326,11 +371,18 @@ export default function NuevoPDC() {
     track('pdc_nuevo_abierto')
   }, [])
 
-  const identidadActual = identidadPDC(datos)
-  const pdcGuardadoId =
+  // Con los temas: cambiar la mayoría ya es otro plan (lib/identidadPDC.js).
+  const identidadActual = identidadPDC(datos, undefined, temasDePDC(pdc))
+  const mismoQueElGuardado =
     idGuardado && sigueSiendoElMismo(identidadGuardada, identidadActual) ? idGuardado : null
+  // Un PDC que usa el cuaderno sólo se corrige desde el cuaderno (05-11-2026):
+  // abierto por fuera, lo que se guarde es un PDC nuevo y el del cuaderno no
+  // se toca. Ver lib/pdcsDelCuaderno.js.
+  const delCuadernoProtegido =
+    !!mismoQueElGuardado && !desdeCuaderno && idsDelCuaderno(cuadernoGuardado).has(String(mismoQueElGuardado))
+  const pdcGuardadoId = delCuadernoProtegido ? null : mismoQueElGuardado
   // Ya se descargó uno, pero lo que hay en pantalla es otro PDC.
-  const esOtroPdc = !!idGuardado && !pdcGuardadoId
+  const esOtroPdc = !!idGuardado && !mismoQueElGuardado
 
   // Auto-guardado debounced
   useEffect(() => {
@@ -344,12 +396,13 @@ export default function NuevoPDC() {
           pdcGuardadoId: idGuardado,
           identidadGuardada,
           borradorId,
+          ...(desdeCuaderno ? { desdeCuaderno: true } : {}),
           ts: Date.now(),
         }),
       )
     }, 1000)
     return () => clearTimeout(t)
-  }, [datos, pdc, idGuardado, identidadGuardada, borradorId])
+  }, [datos, pdc, idGuardado, identidadGuardada, borradorId, desdeCuaderno])
 
   // Prellenar desde el perfil (solo campos vacíos, sin pisar lo editado).
   // Patrón oficial "ajustar estado cuando cambia una prop" durante el render:
@@ -539,6 +592,10 @@ export default function NuevoPDC() {
       setError(`Selecciona al menos una ${nombreSingular.toLowerCase()}.`)
       return
     }
+    if (conCuaderno && !datos.destino) {
+      setError('Elige arriba para quién es este PDC: para tus cursos o para otra persona.')
+      return
+    }
     setError('')
     setEntrandoEditor(true)
     // Sincronizar pdc.areas con las áreas elegidas, preservando trabajo previo
@@ -708,6 +765,8 @@ export default function NuevoPDC() {
         // compat: evaluación y revisión de coherencia
         areas: pdc.areas.map((a) => areaAFormato(a, contextoArea)),
         adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+      // Las actividades de fortalecimiento van en su propio apartado del documento.
+      fortalecimiento: pdc.fortalecimiento ?? [],
       }
     }
     // Camino comun (Primaria, Secundaria e Inicial en formato A o B).
@@ -735,9 +794,10 @@ export default function NuevoPDC() {
           ? areasFormato.map((a) => ({ ...a, perfilSalida: perfilDeArea(a.area) }))
           : areasFormato,
       adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
+      // Las actividades de fortalecimiento van en su propio apartado del documento.
+      fortalecimiento: pdc.fortalecimiento ?? [],
       // El objetivo del POA sólo lo lleva la planificación modular de CEA.
       objetivoPOA: datos.objetivo_poa || '',
-      psp: datos.psp || '',
       objetivoHolisticoAnual: datos.objetivo_holistico_anual || '',
       actividadesPSP: datos.actividades_psp || '',
       temaGenerador: datos.tema_generador || '',
@@ -859,7 +919,8 @@ export default function NuevoPDC() {
       pdc_areas: formato.areas,
       // Sin esto el historial re-descargaba SIEMPRE la tabla de siempre, aunque
       // el maestro hubiera elegido otra en la vista previa.
-      formato_salida: formatoParaGuardar(formato),
+      // Con la marca «para otra persona u otro colegio»: el cuaderno no lo toma.
+      formato_salida: conDestino(formatoParaGuardar(formato), datos.destino),
     }
   }
 
@@ -893,7 +954,13 @@ export default function NuevoPDC() {
     // en su historial seguía la primera versión, que es la que podía volver a
     // bajar después y llevar a su dirección.
     if (pdcGuardadoId) {
-      await updatePDC(pdcGuardadoId, payload)
+      try {
+        await updatePDC(pdcGuardadoId, payload)
+      } catch (e) {
+        // La base dice que ya es otro PDC: el próximo intento lo guarda aparte.
+        if (esPdcOtro(e)) setPdcGuardadoId(null)
+        throw e
+      }
       avisarDocumentosDelCuaderno(pdcGuardadoId)
       return pdcGuardadoId
     }
@@ -931,9 +998,13 @@ export default function NuevoPDC() {
 
     const esDescarga = accion === 'descargar'
     const partes = []
-    if (esOtroPdc && cobra)
+    if (delCuadernoProtegido)
       partes.push(
-        'Cambiaste el curso, el trimestre, el N° de PDC o las materias: es un PDC nuevo. ' +
+        'Este PDC lo usa tu cuaderno pedagógico y sólo se corrige desde el cuaderno (✏️ Corregir). Aquí se guarda como un PDC nuevo; el del cuaderno queda tal cual.',
+      )
+    else if (esOtroPdc && cobra)
+      partes.push(
+        `${MOTIVO_OTRO_PDC[porQueEsOtro(identidadGuardada, identidadActual)] ?? MOTIVO_OTRO_PDC.curso} ` +
           'El que descargaste antes se queda tal cual en tu historial.',
       )
     if (avisoExtra) partes.push(avisoExtra)
@@ -945,8 +1016,10 @@ export default function NuevoPDC() {
       )
       partes.push(
         esDescarga
-          ? 'Se descargará el documento y quedará guardado en tu historial. Corregirlo y volver a descargarlo después NO gasta más créditos.'
-          : 'Quedará guardado en tu historial. Corregirlo y descargarlo después NO gasta más créditos.',
+          ? 'Se descargará el documento y quedará guardado en tu historial. Corregirlo y volver a descargarlo después NO gasta más créditos. ' +
+              CAMBIO_GRANDE
+          : 'Quedará guardado en tu historial. Corregirlo y descargarlo después NO gasta más créditos. ' +
+              CAMBIO_GRANDE,
       )
     } else if (yaPagado) {
       partes.push('Este PDC ya está pagado: se actualiza en tu historial sin gastar créditos.')
@@ -982,11 +1055,19 @@ export default function NuevoPDC() {
   }
 
   const onDescargarDesdePrevia = async () => {
+    // La vista previa sigue abierta mientras se genera el Word: un segundo toque
+    // en «Descargar .docx» bajaba el documento dos veces.
+    if (descargando) return
     // Cuenta sin activar: puede explorar y armar el plan, pero descargar
     // requiere activación (el trigger de la DB es el backstop real).
     if (profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId) {
+      // Antes era sólo un aviso que mandaba a «Suscripción»: en un mes, 20
+      // maestros tocaron «Descargar» sin saldo y la mitad nunca llegó a ver
+      // cómo recargar (uno lo intentó 28 veces). La recarga se abre aquí, con
+      // el PDC intacto detrás, y al volver con saldo basta tocar de nuevo.
       track('descarga_bloqueada', { motivo: 'sin_creditos', nivel: datos.nivel })
-      toast('Te quedaste sin créditos. Recarga con QR en Suscripción para descargar.', 'error')
+      setVistaPreviaAbierta(false)
+      abrirRecarga('bloqueo-sin-creditos')
       return
     }
     // La vista previa acepta borradores a medias, pero descargar no: cerrar el
@@ -1053,7 +1134,7 @@ export default function NuevoPDC() {
       await guardarOActualizar()
     } catch (e) {
       setVistaPreviaAbierta(false)
-      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${e.message}`)
+      if (!(await manejarLimite(e))) setError(`No se pudo descargar: ${traducirError(e)}`)
       return
     }
     // El aviso va DESPUÉS de que el archivo exista, y el fallo se cuenta.
@@ -1063,7 +1144,7 @@ export default function NuevoPDC() {
     // crédito, sin recibir nada. Un error al generar tiene que verse.
     try {
       const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
-      await generarYDescargarDocx(aFormatoPDC())
+      await generarYDescargarDocx({ ...aFormatoPDC(), sinMembrete })
     } catch (e) {
       setVistaPreviaAbierta(false)
       // La página es de una versión que ya no está en el servidor (se publicó
@@ -1079,7 +1160,7 @@ export default function NuevoPDC() {
         setTimeout(() => window.location.assign('/historial'), 3500)
         return
       }
-      setError(`No se pudo generar el documento: ${e.message}`)
+      setError(`No se pudo generar el documento: ${traducirError(e)}`)
       toast(
         'No se pudo generar el documento. Tu plan quedó guardado; vuelve a intentarlo.',
         'error',
@@ -1096,6 +1177,13 @@ export default function NuevoPDC() {
         : '⬇️ Descargando tu PDC (tu historial quedó actualizado con estos cambios)',
       'info',
     )
+  }
+
+  const irAlCuaderno = () => {
+    track('cuaderno_desde_pdc', { nivel: datos.nivel })
+    navigate('/cuaderno', {
+      state: { desdePdc: { nivel: datos.nivel, grado: datos.grado, paralelo: datos.paralelo } },
+    })
   }
 
   // El PDC que sigue a este, sin salir del editor: los mismos datos, áreas,
@@ -1120,6 +1208,22 @@ export default function NuevoPDC() {
     setYaDescargado(false)
     setAreaActiva(0)
     setPaso(1)
+    window.scrollTo({ top: 0 })
+  }
+
+  // «Sigue donde quedaste»: el mismo borrador que abren «Mis PDC» y el Inicio.
+  // Si es de este editor se aplica aquí mismo (navegar a la misma ruta no
+  // volvería a leerlo); si es de otro (multigrado), se abre el suyo.
+  const usarSiguiente = ({ siguiente, fila }) => {
+    if (rutaDelBorrador(siguiente) !== '/nuevo-pdc') {
+      abrirSiguientePDC(siguiente, { desde: 'nuevo-pdc', nivel: fila.nivel })
+      return
+    }
+    track('pdc_siguiente_abierto', { desde: 'nuevo-pdc', nivel: fila.nivel })
+    setDatos(sanearGrado(siguiente.datos))
+    setPdc({ adaptaciones: adaptacionesVacias(), ...siguiente.pdc })
+    if (siguiente.formato) setFormatoSalida(siguiente.formato)
+    setSiguienteDe(siguiente.siguienteDe)
     window.scrollTo({ top: 0 })
   }
 
@@ -1175,7 +1279,7 @@ export default function NuevoPDC() {
       track('pdc_borrador_guardado', { nivel: datos.nivel })
       navigate('/historial')
     } catch (e) {
-      setError(`No se pudo guardar: ${e.message}`)
+      setError(`No se pudo guardar: ${traducirError(e)}`)
     } finally {
       setGuardando(false)
     }
@@ -1213,28 +1317,64 @@ export default function NuevoPDC() {
 
   return (
     <div className="max-w-4xl space-y-5">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC</h1>
-        {/* En el editor (paso 2) queda un acceso discreto para descartar; en el
-            paso 1 la decisión se toma en el banner de abajo con dos botones. */}
-        {borradorRestaurado && paso === 2 && (
-          <button
-            type="button"
-            onClick={limpiarBorrador}
-            className="text-xs text-slate-500 hover:text-danger underline"
-          >
-            Descartar borrador
-          </button>
-        )}
-      </div>
+      <CabeceraAzul
+        titulo="Nuevo PDC"
+        subtitulo={
+          paso === 1
+            ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
+            : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
+        }
+        accion={
+          // En el editor (paso 2) queda un acceso discreto para descartar; en el
+          // paso 1 la decisión se toma en el banner de abajo con dos botones.
+          borradorRestaurado &&
+          paso === 2 && (
+            <button
+              type="button"
+              onClick={limpiarBorrador}
+              className="shrink-0 text-xs text-white/80 underline hover:text-white"
+            >
+              Descartar borrador
+            </button>
+          )
+        }
+      />
+
+      {/* Los pasos, flotando sobre la cabecera como los accesos del Inicio. */}
+      <Card className="relative -mt-14 px-5 pt-5">
+        <StepIndicator paso={paso} />
+      </Card>
 
       {profile && !generarOk && <AvisoActivar variant="banner" />}
-
-      <StepIndicator paso={paso} />
 
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
         <div className="space-y-4">
+          {/* El PDC que sigue, con un toque. POR QUÉ (31-10-2026): «Nuevo PDC» empezaba
+              siempre en Primaria y con todo en blanco, aunque la maestra hiciera
+              siempre Secundaria; el atajo sólo estaba en «Mis PDC» y el Inicio. */}
+          {!siguienteDe && !numPdcTocado && !idGuardado && toca && (
+            <div className="rounded-2xl border border-primary/30 bg-card p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Sigue donde quedaste</p>
+              <div className="mt-2 flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary">
+                  {toca.siguiente.datos.num_pdc}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold text-slate-900">
+                    PDC {toca.siguiente.datos.num_pdc} · {areasDePDC(toca.fila.pdcs[0]).join(', ')}
+                  </span>
+                  <span className="block text-xs text-slate-500">
+                    {toca.fila.nivel} · {toca.fila.grado} · {nombreTrimestre(toca.siguiente.datos.trimestre)}
+                  </span>
+                </span>
+              </div>
+              <Button className="mt-3 w-full" onClick={() => usarSiguiente(toca)}>
+                Armar el PDC {toca.siguiente.datos.num_pdc} →
+              </Button>
+              <p className="mt-2 text-center text-xs text-slate-500">Mismo curso, áreas y formato. O elige otro abajo.</p>
+            </div>
+          )}
           {siguienteDe && (
             <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
               <p className="text-sm font-semibold text-slate-900">
@@ -1269,6 +1409,47 @@ export default function NuevoPDC() {
                 </Button>
               </div>
             </div>
+          )}
+
+          {/* Para quién es (pedido del usuario, 05-11-2026): de eso depende si
+              se trae algo del cuaderno y si el cuaderno lo puede usar. Sólo se
+              pregunta a quien tiene cuaderno; un PDC que se corrige ya lo sabe. */}
+          {conCuaderno && !idGuardado && (
+            <Card className="p-4">
+              <p className="text-sm font-semibold text-slate-800">¿Para quién es este PDC?</p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2" role="group" aria-label="¿Para quién es este PDC?">
+                {[
+                  {
+                    valor: 'mios',
+                    titulo: '🏫 Para mis cursos',
+                    detalle: 'Puedes traer las adaptaciones de tu lista y tu cuaderno lo usa.',
+                  },
+                  {
+                    valor: DESTINO_OTRO,
+                    titulo: '👥 Para otra persona u otro colegio',
+                    detalle: 'No trae nada de tu cuaderno y no cambia tus planes.',
+                  },
+                ].map((o) => (
+                  <button
+                    key={o.valor}
+                    type="button"
+                    aria-pressed={datos.destino === o.valor}
+                    onClick={() => {
+                      setError('')
+                      setDatos((prev) => ({ ...prev, destino: o.valor }))
+                    }}
+                    className={`rounded-xl border-2 p-3 text-left transition-colors ${
+                      datos.destino === o.valor
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border bg-card hover:border-primary/50'
+                    }`}
+                  >
+                    <span className="block text-sm font-semibold text-slate-900">{o.titulo}</span>
+                    <span className="mt-0.5 block text-xs text-slate-500">{o.detalle}</span>
+                  </button>
+                ))}
+              </div>
+            </Card>
           )}
 
           <Card className="p-5 space-y-4">
@@ -1710,12 +1891,25 @@ export default function NuevoPDC() {
                     placeholder="MÓDULO I"
                   />
                 </div>
-                <Input
-                  label="PSP del centro"
-                  value={datos.psp}
-                  onChange={setDato('psp')}
-                  helper="Proyecto Sociocomunitario Productivo: sale del diagnóstico de tu CEA."
-                />
+                {/* Antes se pedía aquí el «PSP del centro», que no se imprimía y que
+                    en 2026 ya no se maneja (RM 0001/2026 Art. 5). Lo que sí lleva
+                    la planificación modular es esta columna, que salía en blanco. */}
+                <div>
+                  <p className="mb-1 text-sm font-medium text-slate-700">
+                    Actividades articuladas al POA
+                  </p>
+                  <textarea
+                    rows={3}
+                    value={datos.actividades_psp}
+                    onChange={setDato('actividades_psp')}
+                    placeholder={'Feria productiva del centro\nVisita a la asociación de productores'}
+                    className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
+                  />
+                  <p className="mt-1 text-xs text-slate-500">
+                    Una por línea: las actividades del POA de tu centro con las que se articula
+                    este módulo.
+                  </p>
+                </div>
                 <Input
                   label="Tema generador"
                   value={datos.tema_generador}
@@ -1892,18 +2086,39 @@ export default function NuevoPDC() {
             )}
             {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
                 directo se llevaba siempre la vertical sin saber que había otra. */}
-            {yaDescargado && numSiguiente && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
-                <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
-                <Button size="sm" onClick={irAlSiguiente}>
-                  {ceaPorModulo
-                    ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
-                    : `Crear el PDC N° ${numSiguiente.num_pdc}`}
-                  {numSiguiente.trimestre !== Number(datos.trimestre)
-                    ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
-                    : ''}{' '}
-                  →
-                </Button>
+            {yaDescargado && (
+              <div className="flex flex-col gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
+                  {numSiguiente && (
+                    <Button size="sm" onClick={irAlSiguiente}>
+                      {ceaPorModulo
+                        ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
+                        : `Crear el PDC N° ${numSiguiente.num_pdc}`}
+                      {numSiguiente.trimestre !== Number(datos.trimestre)
+                        ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
+                        : ''}{' '}
+                      →
+                    </Button>
+                  )}
+                </div>
+                {/* El puente al cuaderno. De 120 que bajaron su PDC en un mes, 30
+                    abrieron el cuaderno y 4 cargaron su lista (15-10-2026): nada
+                    les decía que el paso siguiente era ése. */}
+                <button
+                  type="button"
+                  onClick={irAlCuaderno}
+                  className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left hover:border-primary"
+                >
+                  <span className="text-xl" aria-hidden="true">📒</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-slate-800">Sigue en tu Cuaderno</span>
+                    <span className="block text-xs text-slate-500">
+                      Pega la lista de tu curso y pasa lista con este PDC.
+                    </span>
+                  </span>
+                  <span className="text-slate-400" aria-hidden="true">›</span>
+                </button>
               </div>
             )}
             {/* En el celular la hoja se elige dentro de la vista previa (también
@@ -1942,6 +2157,7 @@ export default function NuevoPDC() {
                 <span className="hidden sm:inline">Evaluación</span>
               </Button>
             </div>
+            <MembreteDelPDC sinMembrete={sinMembrete} onCambiar={setSinMembrete} />
             <div className="flex items-center justify-between px-1 text-xs">
               <button
                 type="button"
@@ -1976,6 +2192,7 @@ export default function NuevoPDC() {
               : ''
         }
         onConfirmar={onDescargarDesdePrevia}
+        descargando={descargando}
         formato={formatoActual}
         orientacion={orientacionActual}
         onCambiarOrientacion={puedeElegirOrientacion(datos.nivel) ? cambiarOrientacion : null}

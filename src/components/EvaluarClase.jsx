@@ -32,6 +32,7 @@ export default function EvaluarClase({
   notas,
   onNotas,
   onMeta,
+  onPreparar,
 }) {
   const { toast } = useToast()
   const productos = (clase?.productos ?? []).filter(Boolean)
@@ -53,9 +54,20 @@ export default function EvaluarClase({
 
   if (!producto) {
     return (
-      <p className="rounded-xl border border-border bg-card p-4 text-sm text-slate-600">
-        Esta clase todavía no tiene qué evaluar: conecta tus PDC en el paso 3 y vuelve.
-      </p>
+      // Con un botón que lleva al paso, no sólo el aviso: en el celular el
+      // maestro no sabía dónde estaba «el paso 3».
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-sm text-slate-600">
+        <p>Esta clase todavía no tiene qué evaluar: lo que se evalúa sale de tus PDC.</p>
+        {onPreparar ? (
+          <button
+            type="button"
+            onClick={() => onPreparar(3)}
+            className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+          >
+            Conectar mis PDC
+          </button>
+        ) : null}
+      </div>
     )
   }
 

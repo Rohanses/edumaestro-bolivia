@@ -4,6 +4,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, evaluacionCualitativa, puntajeAsistencia, valoracionCualitativa } from './cuadernoPDC.js'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
+import { marcaDelDia, notasSinClases } from './diasSinClases.js'
 import { clasesDelPeriodo, idDelMes, rotuloDeClase, rotulosDelRegistro } from './clasesDelMes.js'
 import { comoSeMarca } from './productosEvaluables.js'
 import { casillasDelRegistro, textoDeMarca } from './notasDeClase.js'
@@ -142,6 +143,14 @@ function notaAlPie(doc, texto) {
   doc.setFont('helvetica', 'normal')
 }
 
+const LEYENDA_PERMISO = 'L* licencia con la foto del permiso guardada en el cuaderno'
+
+/** «SC 23/10: Reunión extraordinaria · …»: el motivo de cada día sin clases de la hoja. */
+const pieSinClases = (fechas, dias) =>
+  notasSinClases(fechas, dias)
+    .map((x) => `SC ${ddmm(x.fecha)}: ${x.texto}`)
+    .join('   ·   ')
+
 function bandaTitulo(doc, titulo, subtitulo = '') {
   const ancho = doc.internal.pageSize.getWidth()
   doc.setFillColor(...COLOR.titulo)
@@ -208,16 +217,19 @@ const ESCALA = ESCALA_CUALITATIVA.map((e) => `${e.sigla} ${e.desde ? `${e.desde}
  * Lo que ya se pasó por la app para un estudiante: sus marcas por fecha, sus
  * totales y la nota de asistencia. Vacío si el maestro todavía no pasó lista.
  */
-function asistenciaDe(marcasCurso, estudiante, curso, fechas) {
+function asistenciaDe(marcasCurso, estudiante, curso, fechas, diasSinClases = {}, permisos = {}) {
   const clave = claveEstudiante(estudiante, curso)
+  // Un día sin clases sale «SC» y no cuenta: ni falta ni asistencia.
   const marcas = fechas.map((f) => {
     const m = marcasCurso?.[f]?.[clave]
-    return esMarca(m) ? m : ''
+    return marcaDelDia(esMarca(m) ? m : '', f, diasSinClases)
   })
   const cuantas = (x) => marcas.filter((m) => m === x).length
-  const clases = marcas.filter(Boolean).length
+  const clases = marcas.filter((m) => esMarca(m)).length
   return {
-    marcas,
+    // «L*»: la licencia tiene la foto de su permiso guardada (29-10-2026). Sólo
+    // cambia lo impreso; las cuentas siguen con la L.
+    marcas: marcas.map((m, i) => (m === 'L' && permisos?.[`${curso.id}|${fechas[i]}|${clave}`] ? 'L*' : m)),
     L: cuantas('L'),
     F: cuantas('F'),
     R: cuantas('R'),
@@ -237,7 +249,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
   const d = disenoRegistro({ anchoUtil: ancho - 2 * M, nFechas: fechas.length, criterios })
   const titulo = `REGISTRO DE EVALUACIÓN (${nombrePeriodo(periodo)})`
   const conAdaptada = curso.students.some((s) => marcaDe(s, curso))
-  const leyenda = `A asistió · F falta · L licencia · R retraso   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   ${
+  const leyenda = `A asistió · F falta · L licencia · R retraso · SC sin clases   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   ${
     criterios?.porEvidencias
       ? 'Saber y Hacer: cada casilla es el promedio de los trabajos de su criterio (agrupados por PDC si no entran)'
       : 'Cada criterio sobre el puntaje de su dimensión'
@@ -249,6 +261,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
   const vertical = {} // índice de columna → rótulo de la fila alta
   const tipo = {} // índice → 'prom' | 'nota' | 'valor' (para el color)
   const fechasHoja = d.fechasEnHoja ? fechas : []
+  let conPermiso = false
   fechasHoja.forEach((f) => {
     const dia = DIAS[desdeISO(f)?.getDay() ?? 0]
     vertical[cols.length] = `${ddmm(f)} ${dia}`
@@ -338,7 +351,8 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
     head,
     body: curso.students.map((s, i) => {
       const fila = [i + 1, s.name + marcaDe(s, curso), ...Array(cols.length - 2).fill('')]
-      const a = asistenciaDe(marcasCurso, s, curso, fechasHoja)
+      const a = asistenciaDe(marcasCurso, s, curso, fechasHoja, config.diasSinClases, config.permisosConFoto)
+      if (a.marcas.includes('L*')) conPermiso = true
       // Las marcas ya pasadas por la app se imprimen; lo que falte queda en
       // blanco para llenarlo a mano, como siempre.
       a.marcas.forEach((m, k) => { fila[2 + k] = m })
@@ -399,7 +413,8 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
       if (data.pageNumber > 1) bandaTitulo(doc, titulo, `${leyenda}   ·   ${curso.label} (continuación)`)
     },
   })
-  if (conAdaptada) notaAlPie(doc, LEYENDA_ADAPTADA)
+  const pie = [conAdaptada ? LEYENDA_ADAPTADA : '', conPermiso ? LEYENDA_PERMISO : '', pieSinClases(fechasHoja, config.diasSinClases)].filter(Boolean).join('   ·   ')
+  if (pie) notaAlPie(doc, pie)
   return d.fechasEnHoja
 }
 
@@ -412,8 +427,9 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
     porMes.get(m).push(f)
   })
   for (const [mes, lista] of porMes) {
+    let conPermiso = false
     doc.addPage(formato, 'landscape')
-    const y0 = bandaTitulo(doc, `CONTROL DE ASISTENCIA · ${MESES[mes]} (${nombrePeriodo(periodo)})`, `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · A asistió · F falta · L licencia · R retraso`)
+    const y0 = bandaTitulo(doc, `CONTROL DE ASISTENCIA · ${MESES[mes]} (${nombrePeriodo(periodo)})`, `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · A asistió · F falta · L licencia · R retraso · SC sin clases`)
     const ancho = doc.internal.pageSize.getWidth() - 2 * M
     const wFecha = Math.min(7, (ancho - 6 - 60 - 4 * 6) / lista.length)
     autoTable(doc, {
@@ -422,7 +438,8 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
       theme: 'grid',
       head: [['N°', 'APELLIDOS Y NOMBRES', ...lista.map((f) => `${ddmm(f).slice(0, 2)}\n${DIAS[desdeISO(f).getDay()]}`), 'A', 'F', 'L', 'R']],
       body: curso.students.map((s, i) => {
-        const a = asistenciaDe(marcasCurso, s, curso, lista)
+        const a = asistenciaDe(marcasCurso, s, curso, lista, config.diasSinClases, config.permisosConFoto)
+        if (a.marcas.includes('L*')) conPermiso = true
         return [i + 1, s.name, ...a.marcas, a.A || '', a.F || '', a.L || '', a.R || '']
       }),
       showHead: 'everyPage',
@@ -431,6 +448,8 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
       alternateRowStyles: { fillColor: COLOR.raya },
       columnStyles: { 0: { cellWidth: 6 }, 1: { cellWidth: 60, halign: 'left' }, ...Object.fromEntries(lista.map((_, i) => [i + 2, { cellWidth: wFecha }])) },
     })
+    const pie = [conPermiso ? LEYENDA_PERMISO : '', pieSinClases(lista, config.diasSinClases)].filter(Boolean).join('   ·   ')
+    if (pie) notaAlPie(doc, pie)
   }
 }
 
@@ -440,7 +459,7 @@ function paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato
  *
  * POR QUÉ. La RM 0001/2026 (Art. 6) pide que el cuaderno pedagógico contenga
  * «autoevaluaciones de los estudiantes», y el registro sólo traía la columna
- * de los 5 puntos. Aquí van las seis frases de Ser y Decidir con casillas para
+ * de los 5 puntos. Aquí van las seis frases de convivencia y participación con casillas para
  * marcar lo que cada estudiante respondió en su ficha, la suma y la nota: la
  * misma cuenta de la ficha (2 por «Siempre», 1 por «A veces», de 0 a 12 → 5).
  * Si la autoevaluación ya se cargó en la app, la nota sale impresa.
@@ -454,7 +473,7 @@ function paginaAutoevaluacion(doc, { curso, periodo, config, notaDe = () => null
     `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · Gestión ${config.gestion || ''}`,
   )
   const frases = indicadoresAutoevaluacion(config.area)
-  const codigos = frases.map((f, i) => `${f.dimension === 'Ser' ? 'S' : 'D'}${(i % 3) + 1}`)
+  const codigos = frases.map((f, i) => `${f.dimension === 'Convivencia' ? 'C' : 'P'}${(i % 3) + 1}`)
   const n = curso.students.length || 1
   const leyenda = 24
   const altoFila = Math.max(3.6, Math.min(6, (alto - y0 - 8 - 12 - leyenda) / n))
@@ -497,7 +516,7 @@ function paginaAutoevaluacion(doc, { curso, periodo, config, notaDe = () => null
     .map((t) => `${t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`} = ${t.nota}`)
     .join(' · ')
   doc.text(
-    `Suma: 2 por cada S y 1 por cada A (de 0 a ${PUNTOS_FICHA}). Nota sobre 5: ${cuenta}. Orientada a Ser y Decidir; se toma una vez por trimestre, junto a la evaluación de logros (Reglamento de Evaluación, Art. 29).`,
+    `Suma: 2 por cada S y 1 por cada A (de 0 a ${PUNTOS_FICHA}). Nota sobre 5: ${cuenta}. Convivencia (C) y participación (P); se toma una vez por trimestre, junto a la evaluación de logros (Reglamento de Evaluación, Art. 29).`,
     M,
     y,
     { maxWidth: ancho - 2 * M },
@@ -537,9 +556,16 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
   const ancho = doc.internal.pageSize.getWidth()
   const y0 = bandaTitulo(
     doc,
-    `CLASE ${clase.numero} · ${ddmm(clase.fecha)}`,
-    `${config.area || ''} · ${curso.label} · ${rotuloDeClase(clase)} · ${nombrePeriodo(periodo)}`,
+    `CLASE ${clase.numero} · ${ddmm(clase.fecha)}${clase.sinClases ? ' · SIN CLASES' : ''}`,
+    clase.sinClases
+      ? `${clase.sinClases.texto} · ${curso.label} · la clase quedó sin darse`
+      : `${config.area || ''} · ${curso.label} · ${rotuloDeClase(clase)} · ${nombrePeriodo(periodo)}`,
   )
+  // El motivo del día sin clases y lo que hay que retomar van arriba del plan.
+  const avisoDelDia = [
+    ...(clase.sinClases ? [['Sin clases', clase.sinClases.texto]] : []),
+    ...(clase.retomar?.length ? [['Retomar', clase.retomar.map((r) => `${r.titulo} (no se dio el ${ddmm(r.fecha)})`).join(' · ')]] : []),
+  ]
 
   // Arriba, LADO A LADO: el plan del día a la izquierda y lo que se evalúa a la
   // derecha. Uno debajo del otro se comían media hoja y la lista de un curso
@@ -557,24 +583,25 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
     theme: 'plain',
     // Con guía, la hoja del día lleva la guía de 80 minutos: antes eran dos
     // papeles para la misma clase (esta hoja y la «guía del maestro»).
-    body: clase.guia
+    body: avisoDelDia.concat(clase.guia
       ? [
           ['Tema', clase.tema || clase.guia.titulo],
           ['Reto del día', clase.guia.reto],
-          ['Calentamiento', clase.guia.calentamiento],
+          [clase.guia.rotulos?.calentamiento ?? 'Calentamiento', clase.guia.calentamiento],
+          ...(clase.guia.explicacion ? [['Explicación', clase.guia.explicacion]] : []),
           ['Ejercicios', clase.guia.ejercicios.map((e, i) => `${i + 1}. ${e}`).join('  ')],
           ...(clase.guia.juego ? [['Juego', clase.guia.juego]] : []),
           ...(clase.guia.partidas ? [['Partidas', clase.guia.partidas]] : []),
           ...(clase.guia.aula ? [['En el aula', clase.guia.aula]] : []),
           ['Cuadernillo', `Página «${clase.guia.pagina.titulo}»`],
-          ['Si llueve', clase.guia.lluvia],
+          [clase.guia.rotulos?.planB ?? 'Si llueve', clase.guia.lluvia],
           ...momentosEspeciales(clase),
         ]
       : [
           ['Tema', clase.tema || '____________________________________________'],
           ['Objetivo', clase.objetivo || '____________________________________________'],
           ['Qué hacemos', clase.actividad || '____________________________________________'],
-        ],
+        ]),
     styles: { fontSize: clase.guia ? 7 : 8, cellPadding: clase.guia ? 0.45 : 0.8, textColor: COLOR.texto, valign: 'top' },
     columnStyles: { 0: { cellWidth: 22, fontStyle: 'bold' }, 1: { cellWidth: anchoPlan - 22 } },
   })
@@ -629,7 +656,7 @@ function paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCur
       const suyas = notasCurso?.[clase.fecha]?.[clave] ?? {}
       const marca = marcasCurso?.[clase.fecha]?.[clave]
       // La * de la adaptación también aquí, donde se califica (09-10-2026).
-      return [i + 1, s.name + marcaDe(s, curso), esMarca(marca) ? marca : '', ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
+      return [i + 1, s.name + marcaDe(s, curso), marcaDelDia(esMarca(marca) ? marca : '', clase.fecha, config.diasSinClases), ...productos.map((p) => textoDeMarca(p, suyas[p.id])), '']
     }),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
@@ -806,7 +833,7 @@ function paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
     theme: 'grid',
     head: [['N°', 'APELLIDOS Y NOMBRES', 'ASISTENCIA', 'LOGROS (lo que ya hace)', 'EN PROCESO (lo que aún necesita)', 'APOYOS Y RECOMENDACIONES']],
     body: curso.students.map((s, i) => {
-      const a = asistenciaDe(marcasCurso, s, curso, fechas)
+      const a = asistenciaDe(marcasCurso, s, curso, fechas, config.diasSinClases)
       return [i + 1, s.name, a.clases ? `A ${a.A + a.R} · F ${a.F} · L ${a.L}` : '', '', '', '']
     }),
     showHead: 'everyPage',
@@ -874,54 +901,153 @@ function paginaHorario(doc, { config, grupos, diasPorCurso, horasPorCurso, carga
   return true
 }
 
-function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones }) {
+const rgb = (hex, respaldo) => {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex ?? ''))
+  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : respaldo
+}
+
+function escudoEn(doc, src, x, y, lado) {
+  if (!src) return false
+  try {
+    // Los escudos se guardan cuadrados: ancho = alto nunca los deforma.
+    doc.addImage(src, 'PNG', x, y, lado, lado, undefined, 'FAST')
+    return true
+  } catch {
+    return false // una imagen dañada no puede dejar al maestro sin cuaderno
+  }
+}
+
+/**
+ * La carátula del cuaderno: una banda de color a la izquierda con el escudo del
+ * colegio grande y la gestión, y a la derecha el título, los datos, los cursos
+ * y las firmas.
+ *
+ * POR QUÉ así: el usuario la eligió entre cuatro estilos (14-10-2026) después
+ * de pedir una carátula «más bonita, presentable y agradable» que lleve el
+ * escudo del colegio. La banda toma los colores que el maestro puso en su
+ * Perfil, así cada unidad educativa la siente suya. Sin identidad configurada
+ * sale con el azul de la app y las iniciales del colegio en lugar del escudo.
+ */
+function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones, identidad }) {
   const ancho = doc.internal.pageSize.getWidth()
-  doc.setFillColor(...COLOR.titulo)
-  doc.rect(M, M, ancho - 2 * M, 22, 'F')
+  const alto = doc.internal.pageSize.getHeight()
+  const c1 = rgb(identidad?.color1, [30, 58, 138])
+  const c2 = rgb(identidad?.color2, [200, 155, 30])
+  const blanco = [255, 255, 255]
+  const imgUE = identidad?.imagenes?.ue || null
+  const imgBO = identidad?.imagenes?.bolivia || null
+  const texto = (t, x, y, { size = 11, estilo = 'normal', color = COLOR.texto, align = 'left', espacio, maxWidth } = {}) => {
+    doc.setFont('helvetica', estilo)
+    doc.setFontSize(size)
+    doc.setTextColor(...color)
+    // jsPDF no cuenta el espaciado entre letras al centrar: se centra a mano.
+    if (espacio && align === 'center') {
+      const w = doc.getTextWidth(t) + espacio * (t.length - 1)
+      doc.text(t, x - w / 2, y, { charSpace: espacio })
+    } else doc.text(t, x, y, { align, charSpace: espacio, maxWidth })
+  }
+
+  // ── Banda ──
+  const bw = Math.round(ancho * 0.33)
+  const cx = bw / 2
+  doc.setFillColor(...c1)
+  doc.rect(0, 0, bw, alto, 'F')
+  doc.setFillColor(...c2)
+  doc.rect(bw, 0, 2.2, alto, 'F')
+  const r = Math.min(31, bw * 0.34)
+  const cy = alto * 0.27
+  doc.setFillColor(...blanco)
+  doc.circle(cx, cy, r, 'F')
+  const principal = imgUE || imgBO
+  if (!escudoEn(doc, principal, cx - r * 0.84, cy - r * 0.84, r * 1.68)) {
+    // Sin escudo: las iniciales del colegio, para que el círculo no quede vacío.
+    const iniciales = txt(config.institucion || identidad?.unidad_educativa)
+      .replace(/^U\.?\s*E\.?\s*/i, '')
+      .split(/\s+/)
+      .filter((p) => p.length > 2)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join('')
+    texto(iniciales || 'UE', cx, cy + 10, { size: 38, estilo: 'bold', color: c1, align: 'center' })
+  }
+  const yG = cy + r + 20
+  texto('GESTIÓN', cx, yG, { size: 11, color: [215, 222, 245], align: 'center', espacio: 2 })
+  texto(txt(config.gestion), cx, yG + 17, { size: 34, estilo: 'bold', color: blanco, align: 'center' })
+  const periodo = periods.map(nombrePeriodo).join(' · ')
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(22)
-  doc.setTextColor(...COLOR.tituloTexto)
-  doc.text('CUADERNO PEDAGÓGICO', ancho / 2, M + 11, { align: 'center', charSpace: 1 })
-  doc.setFontSize(11)
-  doc.text(`GESTIÓN ${txt(config.gestion)} · ${periods.map(nombrePeriodo).join(' · ')}`, ancho / 2, M + 18, { align: 'center' })
+  doc.setFontSize(9.5)
+  const pw = Math.min(bw - 12, doc.getTextWidth(periodo) + 14)
+  doc.setFillColor(...c2)
+  doc.roundedRect(cx - pw / 2, yG + 25, pw, 9, 4.5, 4.5, 'F')
+  texto(periodo, cx, yG + 31, { size: 9.5, estilo: 'bold', color: [40, 30, 0], align: 'center', maxWidth: pw - 4 })
+  if (identidad?.lema) {
+    doc.setFont('helvetica', 'italic')
+    doc.setFontSize(9)
+    const lineas = doc.splitTextToSize(`«${identidad.lema}»`, bw - 20).slice(0, 3)
+    lineas.forEach((l, i) => texto(l, cx, yG + 50 + i * 4.5, { size: 9, estilo: 'italic', color: [220, 226, 245], align: 'center' }))
+  }
+  // El escudo de Bolivia abajo, sólo si arriba va el del colegio.
+  if (imgUE && imgBO) {
+    doc.setFillColor(...blanco)
+    doc.circle(cx, alto - 26, 12, 'F')
+    escudoEn(doc, imgBO, cx - 10, alto - 36, 20)
+  }
 
-  const dato = (e, v) => [e, txt(v) || '______________________________']
-  autoTable(doc, {
-    startY: M + 28,
-    margin: { left: M + 20, right: M + 20 },
-    theme: 'plain',
-    body: [
-      dato('Unidad educativa', config.institucion),
-      dato('Código SIE', config.codigo),
-      dato('Distrito educativo', config.distrito),
-      dato('Director(a)', config.director),
-      dato('Maestro(a)', config.maestro),
-      dato('Campo', config.campo),
-      dato('Área', config.area),
-    ],
-    styles: { fontSize: 11, cellPadding: 1.4, textColor: COLOR.texto },
-    columnStyles: { 0: { cellWidth: 50, fontStyle: 'bold' } },
-  })
+  // ── Lado derecho ──
+  const x = bw + 16
+  const anchoDer = ancho - x - 14
+  const nombre = txt(config.institucion || identidad?.unidad_educativa).toUpperCase() || 'UNIDAD EDUCATIVA ____________________'
+  texto(nombre, x, 30, { size: 15, estilo: 'bold', color: c1, maxWidth: anchoDer })
+  const distrito = txt(config.distrito || identidad?.distrito)
+  const datos = [distrito && (/distrito/i.test(distrito) ? distrito : `Distrito Educativo ${distrito}`), identidad?.lugar, txt(config.codigo) && `SIE ${txt(config.codigo)}`]
+    .filter(Boolean)
+    .join(' · ')
+  if (datos) texto(datos, x, 36.5, { size: 9.5, color: COLOR.suave, maxWidth: anchoDer })
+  texto('Cuaderno', x, 68, { size: 40, estilo: 'bold' })
+  texto('Pedagógico', x, 84, { size: 40, estilo: 'bold', color: c1 })
+  doc.setFillColor(...c2)
+  doc.rect(x, 90, 40, 1.6, 'F')
+  const area = [txt(config.campo), txt(config.area)].filter(Boolean).join(' · ')
+  if (area) texto(area, x, 100, { size: 11.5, maxWidth: anchoDer })
+  const persona = (xx, rotulo, valor) => {
+    texto(rotulo, xx, 116, { size: 8, estilo: 'bold', color: COLOR.suave, espacio: 0.8 })
+    texto(txt(valor) || '______________________', xx, 122, { size: 11.5, estilo: 'bold', maxWidth: anchoDer / 2 - 4 })
+  }
+  persona(x, 'MAESTRO(A)', config.maestro)
+  persona(x + anchoDer / 2, 'DIRECTOR(A)', config.director)
 
-  const diasTexto = (id) => (diasPorCurso?.[id] ?? []).map((d) => ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][d]).join(', ')
+  const diasTexto = (id) => (diasPorCurso?.[id] ?? []).map((d) => ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d]).join(', ')
+  // Con muchos cursos la tabla se achica para que la carátula siga en una hoja.
+  const apretada = grupos.length > 7
   autoTable(doc, {
-    startY: doc.lastAutoTable.finalY + 6,
-    margin: { left: M + 20, right: M + 20 },
+    startY: 134,
+    margin: { left: x, right: ancho - x - anchoDer },
     theme: 'grid',
-    head: [['Curso', 'Turno', 'Estudiantes', 'Días de clase', ...periods.map((p) => `Clases ${nombrePeriodo(p).toLowerCase()}`)]],
+    head: [['Curso', 'Turno', 'Estudiantes', 'Días', ...periods.map((p) => `Clases ${nombrePeriodo(p).toLowerCase()}`)]],
     body: grupos.map((g) => [g.label, g.shift, g.students.length, diasTexto(g.id), ...periods.map((p) => calendarMap[g.id]?.[p.id]?.length ?? 0)]),
-    styles: { fontSize: 9, cellPadding: 1.2, halign: 'center', lineColor: COLOR.linea, lineWidth: 0.1 },
-    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold' },
+    styles: { fontSize: apretada ? 7 : 9, cellPadding: apretada ? 0.6 : 1.3, halign: 'center', lineColor: [205, 210, 220], lineWidth: 0.1, textColor: COLOR.texto },
+    headStyles: { fillColor: c1, textColor: blanco, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [246, 248, 252] },
     columnStyles: { 0: { halign: 'left' } },
   })
+  const fin = doc.lastAutoTable.finalY
+
   const partes = ['la hoja de registro (asistencia y evaluación) de cada trimestre']
   if (opciones.filiacion) partes.unshift('la filiación')
   if (opciones.avance) partes.push('el avance de contenidos de tus PDC')
   if (opciones.centralizador && periods.length > 1) partes.push('el centralizador')
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  doc.setTextColor(...COLOR.suave)
-  doc.text(`Cada curso lleva ${partes.join(', ')}.`, M + 20, doc.lastAutoTable.finalY + 7)
+  texto(`Cada curso lleva ${partes.join(', ')}.`, x, fin + 6, { size: 8.5, color: COLOR.suave, maxWidth: anchoDer })
+
+  // ── Firmas, abajo; sólo si queda lugar (con muchos cursos, la tabla manda) ──
+  const yF = alto - 18
+  if (doc.getNumberOfPages() === 1 && fin + 24 < yF) {
+    doc.setDrawColor(...COLOR.texto)
+    doc.setLineWidth(0.3)
+    for (const [fx, rotulo] of [[x + anchoDer * 0.25, 'Firma del maestro(a)'], [x + anchoDer * 0.75, 'Vo. Bo. Dirección']]) {
+      doc.line(fx - 30, yF, fx + 30, yF)
+      texto(rotulo, fx, yF + 4, { size: 8.5, align: 'center' })
+    }
+  }
 }
 
 /**
@@ -971,7 +1097,7 @@ export function crearRegistroAutoevaluacionPdf({ config, curso, cursos, periodo,
  * de lib/queImprimir.js (conRegistro, conClases…), para avisar cuántas hojas
  * saldrán antes de descargar.
  */
-export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, trabajos = {}, proyectos = {}, opciones = {}, conteo = null }) {
+export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, trabajos = {}, proyectos = {}, opciones = {}, conteo = null, identidad = null }) {
   const marcaDe = marcaAdaptada(nee, claveEstudiante)
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
   const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'landscape', unit: 'mm', format: hoja.format })
@@ -985,7 +1111,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
   // Todo se puede quitar (08-10-2026), también la portada y el registro.
   const conPortada = opciones.portada !== false
   // La portada usa la hoja con la que jsPDF empieza.
-  if (conPortada) { portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones }); contar('conPortada') }
+  if (conPortada) { portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opciones, identidad }); contar('conPortada') }
   if (opciones.horario !== false) {
     desde()
     doc.addPage(hoja.format, 'landscape')
@@ -1015,7 +1141,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       const marcasCurso = marcas?.[curso.id] ?? null
       const notasCurso = notas?.[curso.id] ?? null
       const clases = plan && fechas.length
-        ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id], trabajos: trabajos?.[curso.id], proyectos })
+        ? clasesDelPeriodo({ plan, fechas, curso, area: config.area, notasCurso, metas: metas?.[curso.id], trabajos: trabajos?.[curso.id], proyectos, diasSinClases: config.diasSinClases })
         : []
       const confirmado = (clase) => Boolean(clase.num && cierres?.[curso.id]?.[idDelMes(periodo.id, clase.num)])
       const delPapel = casillas?.[curso.id]?.[periodo.id] ?? null
@@ -1045,7 +1171,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
         // el registro no se imprima.
         notaDe[periodo.id] = Object.fromEntries(
           curso.students.map((s) => {
-            const a = asistenciaDe(marcasCurso, s, curso, fechas)
+            const a = asistenciaDe(marcasCurso, s, curso, fechas, config.diasSinClases)
             return [claveEstudiante(s, curso), casillasDe?.(s, a.nota)?.nota ?? null]
           }),
         )

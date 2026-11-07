@@ -6,6 +6,7 @@ import { FORMATOS_PDC, formatoPorDefecto } from '../constants/formatosPDC.js'
 import SelectorOrientacion from './SelectorOrientacion.jsx'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { lineasConVineta } from '../lib/pdcFormato.js'
+import { TITULO_VERIFICACION } from '../lib/estrategiaEnMateria.js'
 import { unidadesDelPlan } from '../lib/unidadesCEA.js'
 import {
   estudiantesConAdaptacion,
@@ -25,6 +26,7 @@ import {
  *             distrito, unidad_educativa, director, maestro,
  *             objetivoHolistico, areas: [{ area, objetivoAprendizaje, semanas, criterios }] }
  *  - onConfirmar: callback "Confirmar y descargar"
+ *  - descargando: el documento se está generando; el botón gira y no acepta otro toque
  *  - advertencia: texto opcional (borrador incompleto) mostrado arriba en ámbar
  */
 
@@ -44,6 +46,7 @@ export default function VistaPreviaPDC({
   onClose,
   datos,
   onConfirmar,
+  descargando = false,
   advertencia = '',
   formato,
   orientacion = 'vertical',
@@ -158,8 +161,8 @@ export default function VistaPreviaPDC({
           <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
             ← Volver al editor
           </Button>
-          <Button onClick={onConfirmar} className="w-full sm:w-auto">
-            ⬇️ Descargar .docx
+          <Button onClick={onConfirmar} loading={descargando} className="w-full sm:w-auto">
+            {descargando ? 'Preparando…' : '⬇️ Descargar .docx'}
           </Button>
         </div>
       }
@@ -458,6 +461,10 @@ export default function VistaPreviaPDC({
                   ))
                 )}
 
+                {datos.fortalecimiento?.length ? (
+                  <PreviaFortalecimiento lista={datos.fortalecimiento} />
+                ) : null}
+
                 {/* Como en el Word: sin estudiantes, la tabla no se imprime. */}
                 {adaptSignificativas.length > 0 && (
                   <>
@@ -509,6 +516,70 @@ export default function VistaPreviaPDC({
         </div>
       </div>
     </Modal>
+  )
+}
+
+const NOMBRE_ESTACION = {
+  N: 'No logrado · apoyo intensivo',
+  P: 'En proceso · consolidación',
+  L: 'Logrado · profundización',
+}
+
+/** Igual que `tablasFortalecimiento` del .docx: una tabla por objetivo. */
+function PreviaFortalecimiento({ lista }) {
+  return (
+    <div className="mb-4">
+      <p className="text-[12px] font-bold">ACTIVIDADES DE FORTALECIMIENTO</p>
+      <p className="mb-2 text-[10px]">
+        RM 0001/2026, Art. 50, y Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes
+        2026. El curso trabaja por estaciones según el diagnóstico.
+      </p>
+      {lista.map((f) => {
+        const claves = Object.keys(f.estaciones ?? {})
+        const rotulo =
+          f.clave === 'ini'
+            ? `${f.dominio} · ${f.grado === 1 ? 'Primer' : 'Segundo'} año`
+            : `${f.materia} ${f.grado}.° · ${f.dominio}`
+        return (
+          <table key={f.id} className="mb-3 w-full border-collapse text-[10px]">
+            <tbody>
+              <tr>
+                <td colSpan={claves.length} className="border border-[#cbd5e1] bg-blue-900 px-1.5 py-1 font-bold uppercase text-white">
+                  {rotulo}
+                </td>
+              </tr>
+              <tr>
+                <td colSpan={claves.length} className="border border-[#cbd5e1] px-1.5 py-1">
+                  <p><span className="font-semibold">Objetivo de fortalecimiento:</span> {f.objetivo}</p>
+                  <p><span className="font-semibold">Propósito:</span> {f.proposito}</p>
+                  {f.fuente ? <p className="text-[9px]"><span className="font-semibold">Fuente:</span> {f.fuente}</p> : null}
+                </td>
+              </tr>
+              <tr>
+                {claves.map((k) => (
+                  <th key={k} className="border border-[#cbd5e1] bg-blue-100 px-1.5 py-1">
+                    {NOMBRE_ESTACION[k] ?? k}
+                  </th>
+                ))}
+              </tr>
+              <tr className="align-top">
+                {claves.map((k) => (
+                  <td key={k} className="border border-[#cbd5e1] px-1.5 py-2">
+                    <p className="font-semibold">{f.estaciones[k]?.titulo}</p>
+                    <p>{f.estaciones[k]?.actividad}</p>
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td colSpan={claves.length} className="border border-[#cbd5e1] px-1.5 py-1">
+                  <span className="font-semibold">Verificación al cierre:</span> {f.verificacion}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        )
+      })}
+    </div>
   )
 }
 
@@ -569,6 +640,25 @@ export function TablaPrincipal({
         {bloque('SER', criterios.ser)}
         {bloque('SABER', criterios.saber)}
         {bloque('HACER', criterios.hacer)}
+        {/* La verificación de la Estrategia Nacional: aparte y sin número,
+            como en el Word (no es un criterio con puntaje). */}
+        {criterios.verificacion?.length ? (
+          <div className="mb-1.5 rounded bg-primary/5 p-1">
+            <p className="font-semibold">{TITULO_VERIFICACION}:</p>
+            {criterios.verificacion.map((c, i) => (
+              <p key={i} className="pl-2">
+                {c}
+              </p>
+            ))}
+            {/* Secundaria: la actividad completa va al final del Word. */}
+            {area.materialEstrategia?.length ? (
+              <p className="pl-2 italic">
+                Al final del Word van las páginas del documento del Ministerio con la actividad
+                completa: {area.materialEstrategia.map((m) => `«${m.titulo}»`).join(', ')}.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </>
     )
   }

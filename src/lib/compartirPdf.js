@@ -1,3 +1,5 @@
+import { descargarPdf } from './descargarArchivo.js'
+
 /**
  * Manda un PDF por la hoja de compartir del celular (el maestro elige WhatsApp
  * y el chat de la familia) o, si el equipo no comparte archivos, lo descarga.
@@ -19,6 +21,6 @@ export async function compartirPdf(doc, nombre, { texto = '', soloDescargar = fa
       if (e?.name === 'AbortError') return 'cancelado'
     }
   }
-  doc.save(nombre)
+  descargarPdf(doc, nombre)
   return 'descargado'
 }

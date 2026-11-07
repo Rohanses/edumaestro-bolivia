@@ -30,6 +30,28 @@ export const UMBRAL_RELLENA = 0.35
  * quedó un gris. Si las dos están parecidas, es doble y no se adivina.
  */
 const VENTAJA_SOBRE_BORRON = 0.25
+/** Más cerca que esto del umbral, la burbuja se lee pero se pide revisarla. */
+const MARGEN_DUDA = 0.07
+
+/**
+ * El umbral de ESTA hoja (06-11-2026). Idea tomada de OMRChecker (MIT): en vez
+ * de un número fijo, mirar todas las burbujas de la hoja juntas. Las vacías
+ * quedan amontonadas abajo y las rellenas arriba; el corte va en el salto más
+ * grande entre las dos. Así una hoja hecha con lápiz suave (rellenas ~0.25)
+ * se lee igual que una con lapicero (~0.6). Si no hay un salto claro (hoja en
+ * blanco, todas iguales), se usa UMBRAL_RELLENA.
+ */
+export function umbralDeLaHoja(oscuridad) {
+  const todas = oscuridad.flat().filter((o) => Number.isFinite(o)).sort((a, b) => a - b)
+  let mejor = { salto: 0, corte: UMBRAL_RELLENA }
+  for (let i = 1; i < todas.length; i++) {
+    const [a, b] = [todas[i - 1], todas[i]]
+    const corte = (a + b) / 2
+    if (corte < 0.08 || corte > 0.5) continue
+    if (b - a > mejor.salto) mejor = { salto: b - a, corte }
+  }
+  return mejor.salto >= 0.1 ? Math.min(0.45, Math.max(0.12, mejor.corte)) : UMBRAL_RELLENA
+}
 const LADO_PROCESO = 1000
 
 /** De RGBA a gris, achicando si hace falta: la foto entera de un Android son 12 Mpx. */
@@ -142,10 +164,15 @@ export function buscarMarcas(imagen, promedio = integral(imagen)) {
  * burbuja rellena muy cuadrada no debe colarse) y elige, para cada esquina de
  * la foto, la que está más hacia ella.
  */
+/** Las manchas del tamaño de una marca de esquina (las demás son ruido o burbujas). */
+const marcasGrandes = (manchas) => {
+  const mayor = Math.max(...manchas.map((m) => m.area))
+  return manchas.filter((m) => m.area >= mayor * 0.35)
+}
+
 export function elegirEsquinas(manchas) {
   if (manchas.length < 4) return null
-  const mayor = Math.max(...manchas.map((m) => m.area))
-  const grandes = manchas.filter((m) => m.area >= mayor * 0.35)
+  const grandes = marcasGrandes(manchas)
   if (grandes.length < 4) return null
   const hacia = [
     (m) => -m.x - m.y, // arriba-izquierda
@@ -169,7 +196,12 @@ export function elegirEsquinas(manchas) {
 export function leerHoja(imagen, diseno) {
   const reducida = aGris(imagen)
   const promedio = integral(reducida)
-  const esquinas = elegirEsquinas(buscarMarcas(reducida, promedio))
+  const manchas = buscarMarcas(reducida, promedio)
+  // Dos medias hojas en la misma foto (la carta sin cortar): las esquinas se
+  // mezclarían entre las dos y saldría una nota equivocada SIN avisar. Probado
+  // el 06-11-2026 con la hoja real: leía 0 de 20. Mejor pedir que la corten.
+  if (manchas.length >= 4 && marcasGrandes(manchas).length >= 6) return { varias: true }
+  const esquinas = elegirEsquinas(manchas)
   if (!esquinas) return null
 
   // ¿Las cuatro forman la hoja que esperamos? La proporción alto/ancho del
@@ -197,16 +229,22 @@ export function leerHoja(imagen, diseno) {
     }),
   )
 
-  const respuestas = oscuridad.map((fila) => {
+  const umbral = umbralDeLaHoja(oscuridad)
+  // Las preguntas que conviene mirar a mano: una burbuja cerca del umbral
+  // (marca muy suave o mal borrada) o dos marcadas. Se leen igual; sólo se avisa.
+  const dudosas = []
+  const respuestas = oscuridad.map((fila, n) => {
     const orden = fila.map((o, i) => ({ o, i })).sort((a, b) => b.o - a.o)
     const [primera, segunda] = orden
-    if (!primera || primera.o < UMBRAL_RELLENA) return EN_BLANCO
-    if (segunda && segunda.o >= UMBRAL_RELLENA && primera.o - segunda.o < VENTAJA_SOBRE_BORRON)
-      return DOBLE
+    const cerca = (x) => x && Math.abs(x.o - umbral) < MARGEN_DUDA
+    // También si hay una segunda marca, aunque la primera gane: quedó un borrón.
+    if (cerca(primera) || cerca(segunda) || (segunda && segunda.o >= umbral)) dudosas.push(n)
+    if (!primera || primera.o < umbral) return EN_BLANCO
+    if (segunda && segunda.o >= umbral && primera.o - segunda.o < VENTAJA_SOBRE_BORRON) return DOBLE
     return primera.i
   })
 
-  return { respuestas, oscuridad, esquinas }
+  return { respuestas, oscuridad, esquinas, umbral, dudosas }
 }
 
 /**
@@ -220,7 +258,7 @@ export function leerHoja(imagen, diseno) {
  */
 export function leerHojaCompleta(imagen, diseno, jsQR) {
   const lectura = leerHoja(imagen, diseno)
-  if (!lectura) return null
+  if (!lectura || lectura.varias) return lectura
   const paso = Math.max(1, Math.ceil(Math.max(imagen.width, imagen.height) / LADO_PROCESO))
   const enFoto = lectura.esquinas.map((e) => ({
     x: e.x * paso + paso / 2,
@@ -250,5 +288,5 @@ export function leerHojaCompleta(imagen, diseno, jsQR) {
     }
     texto = jsQR(recorte, w, h, { inversionAttempts: 'dontInvert' })?.data ?? null
   }
-  return { respuestas: lectura.respuestas, texto, esquinas: enFoto }
+  return { respuestas: lectura.respuestas, dudosas: lectura.dudosas, texto, esquinas: enFoto }
 }
