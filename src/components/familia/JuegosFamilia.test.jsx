@@ -338,7 +338,13 @@ describe('JuegosFamilia', () => {
     const r = signo === '×' ? Number(x) * Number(y) : Number(x) / Number(y)
     fireEvent.click([...document.querySelectorAll('.op')].find((b) => b.textContent !== String(r)))
     expect(document.querySelector('.op.ok')).toBeTruthy()
-    act(() => vi.advanceTimersByTime(2700))
+    // Tras el error se explica por qué y se espera al niño: el tiempo solo no avanza.
+    const explica = document.querySelector('.explica')
+    expect(explica.textContent).toContain('Lo correcto es')
+    expect(explica.textContent).toContain(String(r))
+    act(() => vi.advanceTimersByTime(5000))
+    expect(document.querySelector('.chip-juego').textContent).toContain('1 de 6')
+    fireEvent.click(boton('Entendí'))
     expect(document.querySelector('.chip-juego').textContent).toContain('2 de 6')
   })
 
