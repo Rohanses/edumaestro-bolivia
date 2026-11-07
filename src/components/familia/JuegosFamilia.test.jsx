@@ -237,7 +237,7 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('.papa').textContent).toContain('Mateo resolvió todo solo')
     fireEvent.click(boton('¡Seguir!'))
     expect(screen.queryByRole('dialog')).toBeNull()
-    fireEvent.click(boton('Volver al camino'))
+    fireEvent.click(boton('Al camino'))
     expect(document.querySelector('.mundo .parada .piedra img')).toBeTruthy()
   })
 

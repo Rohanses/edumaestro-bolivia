@@ -2639,7 +2639,8 @@ const V6 = {
         L: () => {
           const p = rnd(15, 45) / 10,
             k = rnd(2, 6),
-            pago = pick([20, 50]),
+            // Se paga con un billete que alcance: el cambio nunca sale negativo.
+            pago = pick([20, 50].filter((v) => v > p * k)),
             [x] = elegirPara([p])
           return {
             pregunta: `${k} ${x.p} a ${bs(p)}. Pagas con Bs ${pago}. ¿Cambio?`,

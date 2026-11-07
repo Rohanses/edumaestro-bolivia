@@ -1618,9 +1618,23 @@ function SiguientePaso({
         </p>
       )}
       {children}
-      <button type="button" className="sec" onClick={() => onCamino(a.area)}>
-        Volver al camino
-      </button>
+      {/* Dueño, 07-11-2026: que volver al camino y avanzar «se noten». La barra
+          queda fija abajo: el niño no tiene que bajar hasta el final del informe
+          para encontrarlos, y cada botón dice adónde lleva. */}
+      <nav className="paso-fijo" aria-label="Volver o avanzar">
+        <button type="button" className="pf-camino" onClick={() => onCamino(a.area)}>
+          <Ic n={ICONO.mapa} /> <span>Al camino</span>
+        </button>
+        {subio ? (
+          <button type="button" className="pf-sig" onClick={() => onNivel(a)}>
+            Siguiente nivel {icono(pr.nivel)} <b aria-hidden="true">›</b>
+          </button>
+        ) : sig ? (
+          <button type="button" className="pf-sig" onClick={() => onAprendizaje(sig)}>
+            Siguiente paso <b aria-hidden="true">›</b>
+          </button>
+        ) : null}
+      </nav>
     </div>
   )
 }
@@ -2210,7 +2224,7 @@ function Juego({
             onSalir()
           }}
         >
-          <Ic n={ICONO.cerrar} /> Salir
+          <Ic n={ICONO.mapa} /> Al camino
         </button>
         <div className="puntos">
           {total ? (
