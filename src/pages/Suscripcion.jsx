@@ -15,6 +15,8 @@ import Card from '../components/ui/Card.jsx'
 import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import PaquetesCreditos from '../components/PaquetesCreditos.jsx'
+import TarjetaPromo from '../components/TarjetaPromo.jsx'
+import { VENCE_TEXTO, esPaquetePromo, separarPromo } from '../lib/promoIlimitado.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { traducirError } from '../lib/traducirError.js'
 import { useCarga } from '../hooks/useCarga.js'
@@ -93,6 +95,10 @@ export default function Suscripcion() {
   const creditos = creditosDe(profile)
   // Los comprobantes anteriores al catálogo no guardaban los créditos.
   const creditosDelMio = mio ? (mio.creditos ?? mio.meses * CREDITOS_POR_PAQUETE) : 0
+  const mioEsPromo = esPaquetePromo({ clave: mio?.paquete_clave })
+  // La promo va en su tarjeta, no entre los paquetes de créditos.
+  const { promo: promoCatalogo, paquetes: deCreditos } = separarPromo(paquetes)
+  const promo = ilimitado ? null : promoCatalogo
 
   return (
     <div className="space-y-5">
@@ -137,8 +143,15 @@ export default function Suscripcion() {
           <div className="h-32 animate-pulse rounded-xl bg-slate-100" />
         ) : (
           <>
+            {promo && (
+              <TarjetaPromo
+                promo={promo}
+                elegida={false}
+                onElegir={() => abrirRecarga('promo-pagina-creditos')}
+              />
+            )}
             <PaquetesCreditos
-              paquetes={paquetes}
+              paquetes={deCreditos}
               valor={null}
               onElegir={() => abrirRecarga('pagina-creditos')}
             />
@@ -194,7 +207,12 @@ export default function Suscripcion() {
         <Card className="p-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-slate-600">
-              Última recarga: <strong>⚡ {creditosDelMio} créditos</strong>
+              Última recarga:{' '}
+              <strong>
+                {mioEsPromo
+                  ? `♾️ Todo ilimitado hasta el ${VENCE_TEXTO}`
+                  : `⚡ ${creditosDelMio} créditos`}
+              </strong>
               {mio.monto != null && ` · Bs. ${mio.monto}`} ·{' '}
               {formatoFecha(mio.created_at?.slice(0, 10))}
             </span>
@@ -207,8 +225,9 @@ export default function Suscripcion() {
           )}
           {mio.estado === 'pendiente' && (
             <p className="mt-1 text-xs text-slate-500">
-              Tus créditos ya están en el saldo. Nos queda verificar el pago con el banco; si
-              hubiera algo raro te escribimos.
+              {mioEsPromo
+                ? 'Activamos tu acceso ilimitado apenas verifiquemos el pago con el banco.'
+                : 'Tus créditos ya están en el saldo. Nos queda verificar el pago con el banco; si hubiera algo raro te escribimos.'}
             </p>
           )}
         </Card>

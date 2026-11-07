@@ -7,6 +7,7 @@ import Select from '../components/ui/Select.jsx'
 import Modal from '../components/ui/Modal.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 import { CREDITOS_POR_PAQUETE, planVigente } from '../lib/planes.js'
+import { esPaquetePromo, planDePromo, VENCE_TEXTO } from '../lib/promoIlimitado.js'
 import { colegiosDeFamilias } from '../lib/familiaQueries.js'
 import { TIPOS_NEE } from '../components/AdaptacionesCurriculares.jsx'
 import {
@@ -503,7 +504,8 @@ function Usuarios() {
 
   useEffect(() => {
     fetchPaquetesAdmin()
-      .then((ps) => setPaquetes(ps.filter((p) => p.activo)))
+      // La promo ilimitada no da créditos: no sirve para una venta directa.
+      .then((ps) => setPaquetes(ps.filter((p) => p.activo && !esPaquetePromo(p))))
       .catch(() => setPaquetes([]))
   }, [])
 
@@ -1133,6 +1135,7 @@ function Comprobantes({ onRevisado = () => {} }) {
   const aprobar = async (c) => {
     const cambiado = claveFinal(c) !== c.paquete_clave ? paqueteDe(claveFinal(c)) : null
     const total = totalFinal(c)
+    if (esPaquetePromo({ clave: claveFinal(c) })) return aprobarPromo(c, cambiado)
     const ok = await confirmar({
       titulo: 'Aprobar pago',
       // Decía «se acreditarán 20» aunque los 20 ya se hubieran adelantado al
@@ -1151,6 +1154,29 @@ function Comprobantes({ onRevisado = () => {} }) {
     try {
       const resultado = await aprobarComprobante(c.id, cambiado?.clave ?? null)
       toast(avisoAprobado(resultado, total, c.anticipado))
+      recargar()
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setProcesando(null)
+    }
+  }
+
+  // La promo no suma créditos: deja la cuenta ilimitada hasta el 31-12. El plan
+  // va PRIMERO: si la aprobación fallara después, el maestro ya tiene su acceso
+  // y el comprobante sigue pendiente para volver a aprobarlo.
+  const aprobarPromo = async (c, cambiado) => {
+    const ok = await confirmar({
+      titulo: 'Activar promo ilimitada',
+      mensaje: `${c.usuario?.nombre_completo || c.usuario?.email} tendrá todo ilimitado (PDC, Cuaderno y Packs) hasta el ${VENCE_TEXTO}. Sus créditos quedan guardados para enero.`,
+      textoConfirmar: 'Activar',
+    })
+    if (!ok) return
+    setProcesando(c.id)
+    try {
+      await actualizarPlanUsuario(c.user_id, planDePromo())
+      await aprobarComprobante(c.id, cambiado?.clave ?? null)
+      toast(`♾️ Acceso ilimitado activado hasta el ${VENCE_TEXTO}`)
       recargar()
     } catch (e) {
       toast(e.message, 'error')
@@ -1195,11 +1221,14 @@ function Comprobantes({ onRevisado = () => {} }) {
     const yaAprobado = c.estado === 'aprobado'
     const ok = await confirmar({
       titulo: yaAprobado ? 'Deshacer aprobación' : 'Marcar como atendida por fuera',
-      mensaje: yaAprobado
-        ? `Se quitarán los ⚡ ${creditosDeComprobante(c)} créditos que otorgó esta aprobación a ${
-            c.usuario?.nombre_completo || c.usuario?.email
-          }, y la solicitud quedará anulada.`
-        : 'La solicitud queda anulada, sin sumar créditos y sin marcarla como rechazada. Úsalo cuando ya cobraste y activaste por otro medio.',
+      mensaje:
+        yaAprobado && esPaquetePromo({ clave: c.paquete_clave })
+          ? `Se quitará el acceso ilimitado de ${c.usuario?.nombre_completo || c.usuario?.email}, y la solicitud quedará anulada.`
+          : yaAprobado
+            ? `Se quitarán los ⚡ ${creditosDeComprobante(c)} créditos que otorgó esta aprobación a ${
+                c.usuario?.nombre_completo || c.usuario?.email
+              }, y la solicitud quedará anulada.`
+            : 'La solicitud queda anulada, sin sumar créditos y sin marcarla como rechazada. Úsalo cuando ya cobraste y activaste por otro medio.',
       textoConfirmar: yaAprobado ? 'Deshacer' : 'Anular',
       peligro: true,
     })
@@ -1207,6 +1236,10 @@ function Comprobantes({ onRevisado = () => {} }) {
     setProcesando(c.id)
     try {
       await anularComprobante(c.id, yaAprobado ? 'Aprobación deshecha por el admin' : '')
+      // Deshacer la promo también le quita el acceso ilimitado.
+      if (yaAprobado && esPaquetePromo({ clave: c.paquete_clave })) {
+        await actualizarPlanUsuario(c.user_id, { plan: 'free', plan_vence: null })
+      }
       toast(yaAprobado ? 'Aprobación deshecha ✓' : 'Solicitud anulada ✓')
       recargar()
     } catch (e) {
@@ -1244,7 +1277,9 @@ function Comprobantes({ onRevisado = () => {} }) {
                 <p className="text-xs text-slate-500 truncate">{c.usuario?.email}</p>
               </div>
               <Badge variant="blue" className="shrink-0">
-                {c.paquete_clave ? `${c.paquete_clave} · ` : ''}⚡ {creditosDeComprobante(c)}
+                {esPaquetePromo({ clave: c.paquete_clave })
+                  ? `♾️ Promo ilimitada hasta el ${VENCE_TEXTO}`
+                  : `${c.paquete_clave ? `${c.paquete_clave} · ` : ''}⚡ ${creditosDeComprobante(c)}`}
               </Badge>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
@@ -1316,7 +1351,11 @@ function Comprobantes({ onRevisado = () => {} }) {
                     onClick={() => aprobar(c)}
                     className="flex-1 rounded-xl bg-primary py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
                   >
-                    {procesando === c.id ? '…' : 'Aprobar y sumar créditos'}
+                    {procesando === c.id
+                      ? '…'
+                      : esPaquetePromo({ clave: claveFinal(c) })
+                        ? 'Aprobar y activar ilimitado'
+                        : 'Aprobar y sumar créditos'}
                   </button>
                 </div>
                 {/* Tercera salida: ya se cobró y activó por otro medio. Ni

@@ -3,12 +3,14 @@ import { descargarArchivo } from '../lib/descargarArchivo.js'
 import { RecargaContext } from '../hooks/recargaContext.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { fetchConfigPago, fetchPaquetes, subirComprobante } from '../lib/pagosQueries.js'
-import { creditosDe } from '../lib/planes.js'
+import { creditosDe, esIlimitado } from '../lib/planes.js'
+import { VENCE_TEXTO, esPaquetePromo, separarPromo } from '../lib/promoIlimitado.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
 import { track } from '../lib/analytics.js'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
 import PaquetesCreditos from './PaquetesCreditos.jsx'
+import TarjetaPromo from './TarjetaPromo.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { traducirError } from '../lib/traducirError.js'
 import {
@@ -96,7 +98,10 @@ function AvisoPagoPendiente({ pago, onRetomar, onDescartar }) {
             los <strong>Bs. {pago.precio}</strong>
           </>
         ) : null}
-        ? Sube tu comprobante y tus créditos entran al instante.
+        ?{' '}
+        {esPaquetePromo(pago)
+          ? 'Sube tu comprobante y activamos tu acceso ilimitado.'
+          : 'Sube tu comprobante y tus créditos entran al instante.'}
       </p>
       <Button size="sm" onClick={onRetomar}>
         Subir comprobante
@@ -157,17 +162,19 @@ function ModalRecarga({ origen, reanudar, onClose }) {
       .then((ps) => {
         if (!vivo || !ps) return
         setPaquetes(ps)
+        const { promo, paquetes: normales } = separarPromo(ps)
         setElegido(
           ps.find((p) => reanudar && p.clave === reanudar.clave) ??
-            ps.find((p) => p.destacado) ??
-            ps[0],
+            (promo && String(origen).startsWith('promo') ? promo : null) ??
+            normales.find((p) => p.destacado) ??
+            normales[0],
         )
       })
       .catch((e) => vivo && setError(traducirError(e)))
     return () => {
       vivo = false
     }
-  }, [abierto, paquetes, reanudar])
+  }, [abierto, paquetes, reanudar, origen])
 
   const cerrar = () => {
     // De ~27 maestros sin saldo que abrían la recarga, 6 enviaban comprobante y
@@ -255,6 +262,15 @@ function ModalRecarga({ origen, reanudar, onClose }) {
 
   if (!abierto) return null
 
+  // La promo ilimitada va en su propia tarjeta, y sólo a quien todavía no es
+  // ilimitado (ver lib/promoIlimitado.js).
+  const { promo: promoCatalogo, paquetes: deCreditos } = separarPromo(paquetes)
+  const promo = esIlimitado(profile) ? null : promoCatalogo
+  const esPromo = esPaquetePromo(elegido)
+  const queRecibe = esPromo
+    ? `♾️ Todo ilimitado hasta el ${VENCE_TEXTO}`
+    : `${elegido?.nombre ?? ''} · ⚡ ${elegido?.creditos ?? ''} créditos`
+
   const indice = PASOS.indexOf(paso)
   const titulo = {
     elegir: 'Recargar créditos',
@@ -299,8 +315,11 @@ function ModalRecarga({ origen, reanudar, onClose }) {
                 ? 'El pase de cada hijo usa 5 créditos la semana o 10 el mes.'
                 : 'Cada PDC nuevo usa entre 1 y 4 según cuántas materias lleve.'}
             </p>
+            {promo && (
+              <TarjetaPromo promo={promo} elegida={esPromo} onElegir={() => setElegido(promo)} />
+            )}
             <PaquetesCreditos
-              paquetes={paquetes}
+              paquetes={deCreditos}
               valor={elegido?.clave ?? null}
               onElegir={setElegido}
             />
@@ -314,7 +333,9 @@ function ModalRecarga({ origen, reanudar, onClose }) {
                 setPaso('pagar')
               }}
             >
-              Pagar Bs. {elegido?.precio} · recibir ⚡ {elegido?.creditos}
+              {esPromo
+                ? `Pagar Bs. ${elegido?.precio} · todo ilimitado`
+                : `Pagar Bs. ${elegido?.precio} · recibir ⚡ ${elegido?.creditos}`}
             </Button>
           </>
         ) : paso === 'pagar' ? (
@@ -322,9 +343,7 @@ function ModalRecarga({ origen, reanudar, onClose }) {
             <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-center">
               <p className="text-xs text-slate-500">Monto exacto a pagar</p>
               <p className="text-2xl font-bold text-primary">Bs. {elegido?.precio}</p>
-              <p className="text-xs text-slate-500">
-                {elegido?.nombre} · ⚡ {elegido?.creditos} créditos
-              </p>
+              <p className="text-xs text-slate-500">{queRecibe}</p>
             </div>
 
             {cfg?.qrUrl ? (
@@ -377,9 +396,18 @@ function ModalRecarga({ origen, reanudar, onClose }) {
         ) : paso === 'comprobante' ? (
           <form onSubmit={enviar} className="space-y-3">
             <p className="text-sm text-slate-600">
-              Sube la foto o captura del pago de <strong>Bs. {elegido?.precio}</strong>. Tus{' '}
-              <strong>⚡ {elegido?.creditos} créditos</strong> entran de inmediato; verificamos el
-              pago después.
+              Sube la foto o captura del pago de <strong>Bs. {elegido?.precio}</strong>.{' '}
+              {esPromo ? (
+                <>
+                  Activamos tu <strong>acceso ilimitado</strong> apenas verifiquemos el pago; suele
+                  tomar minutos.
+                </>
+              ) : (
+                <>
+                  Tus <strong>⚡ {elegido?.creditos} créditos</strong> entran de inmediato;
+                  verificamos el pago después.
+                </>
+              )}
             </p>
             <label className="block">
               <span className="text-sm font-medium text-slate-700">Foto del comprobante</span>
@@ -411,7 +439,7 @@ function ModalRecarga({ origen, reanudar, onClose }) {
                 Volver
               </Button>
               <Button type="submit" className="flex-1" loading={enviando}>
-                Enviar y recibir mis créditos
+                {esPromo ? 'Enviar comprobante' : 'Enviar y recibir mis créditos'}
               </Button>
             </div>
             <p className="text-center text-xs text-slate-500">
@@ -455,7 +483,9 @@ function ModalRecarga({ origen, reanudar, onClose }) {
               <>
                 <p className="text-lg font-semibold text-slate-900">Comprobante recibido</p>
                 <p className="text-sm text-slate-600">
-                  Sumaremos tus créditos apenas verifiquemos el pago. Suele tomar minutos.
+                  {esPromo
+                    ? `Activaremos tu acceso ilimitado hasta el ${VENCE_TEXTO} apenas verifiquemos el pago. Suele tomar minutos.`
+                    : 'Sumaremos tus créditos apenas verifiquemos el pago. Suele tomar minutos.'}
                 </p>
               </>
             )}
