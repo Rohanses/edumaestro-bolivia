@@ -76,7 +76,13 @@ import {
   KUSI,
   img3d,
 } from '../../lib/juegosFamilia/imagenes3d.js'
-import { baseDe, baseDeLaBase, diasEnLeCuesta, porqueBase, trabado } from '../../lib/juegosFamilia/base.js'
+import {
+  baseDe,
+  baseDeLaBase,
+  diasEnLeCuesta,
+  porqueBase,
+  trabado,
+} from '../../lib/juegosFamilia/base.js'
 import {
   MARCAS,
   guardarRevision,
@@ -120,7 +126,15 @@ function buscarEn(aprendizajes, id) {
   return b ? { ...b, texto: b.texto.replace(/\.$/, ''), modo: modoDe(b.id), base: true } : undefined
 }
 
-export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pase, onPagado, cuenta }) {
+export default function JuegosFamilia({
+  hijo,
+  Marco,
+  verActividad,
+  onVolver,
+  pase,
+  onPagado,
+  cuenta,
+}) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
   const [pantalla, setPantalla] = useState({ tipo: 'materias' })
@@ -531,7 +545,7 @@ export default function JuegosFamilia({ hijo, Marco, verActividad, onVolver, pas
   }
 
   return (
-    <Marco titulo={`¿Qué trabajamos hoy con ${hijo.apodo}?`} subtitulo={cursoDelHijo(hijo)}>
+    <Marco amplio titulo={`¿Qué trabajamos hoy con ${hijo.apodo}?`} subtitulo={cursoDelHijo(hijo)}>
       <div className="juegos-familia flex flex-col gap-3">
         <button
           type="button"
@@ -670,106 +684,113 @@ function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea, onGui
   const ganadas = aprendizajes.filter((a) => prog[a.id]?.nivel === 'OK')
   const dias = diasDeLaSemana(aprendizajes, prog, hoy)
   const ultimas = ultimasRondas(aprendizajes, prog)
+  // En la computadora: a la izquierda lo del niño, a la derecha lo del papá.
   return (
     <>
-      <Bolsa hijo={hijo} total={total} onAlbum={onAlbum} />
-      <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
-        Primero juega en el celular, después hacen juntos la actividad en casa. Con 5 a 10 minutos
-        al día alcanza.
-      </p>
-      <div className="tiempo">
-        <span>Hoy</span>
-        <div className="barra">
-          <i style={{ width: `${Math.min(10, min) * 10}%` }} />
-        </div>
-        <span>
-          {min >= 10 ? '¡10 min! Ahora, la actividad en casa' : `${Math.floor(min)} de 10 min`}
-        </span>
-      </div>
-      <div className="materias">
-        {Object.entries(MATERIAS).map(([area, m]) => {
-          const lista = aprendizajes.filter((a) => a.area === area)
-          if (!lista.length) return null
-          const sig = siguienteDe(lista, prog)
-          return (
-            <button
-              key={area}
-              type="button"
-              className={`materia materia-${area}`}
-              onClick={() => onArea(area)}
-            >
-              <span className="m-icono" aria-hidden="true">
-                <Ic n={ICONO_MATERIA[area]} className="grande" />
-              </span>
-              <span className="m-cuerpo">
-                <strong>{m.nombre}</strong>
-                <Barra n={superados(lista, prog)} t={lista.length} />
-                <span className="m-sig">
-                  {sig ? `Siguiente: ${sig.texto}` : '¡Todo superado! 🎉'}
-                </span>
-              </span>
-              <span className="m-flecha" aria-hidden="true">
-                ›
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      <div className="papa-titulo">Para la mamá o el papá</div>
-      <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
-      <div className="semana">
-        <div className="eti-s">
-          Esta semana · {fechaCorta(semana.desde)} a {fechaCorta(hoy)}
-        </div>
-        <div
-          className="dias"
-          role="img"
-          aria-label={`Practicó ${semana.dias} de los últimos 7 días`}
-        >
-          {dias.map((d) => (
-            <span key={d.fecha} className={`${d.jugo ? 'si' : ''} ${d.hoy ? 'hoy' : ''}`}>
-              {d.letra}
-              <b />
+      <div className="fam-cols">
+        <div className="fam-col">
+          <Bolsa hijo={hijo} total={total} onAlbum={onAlbum} />
+          <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
+            Primero juega en el celular, después hacen juntos la actividad en casa. Con 5 a 10
+            minutos al día alcanza.
+          </p>
+          <div className="tiempo">
+            <span>Hoy</span>
+            <div className="barra">
+              <i style={{ width: `${Math.min(10, min) * 10}%` }} />
+            </div>
+            <span>
+              {min >= 10 ? '¡10 min! Ahora, la actividad en casa' : `${Math.floor(min)} de 10 min`}
             </span>
-          ))}
+          </div>
+          <div className="materias">
+            {Object.entries(MATERIAS).map(([area, m]) => {
+              const lista = aprendizajes.filter((a) => a.area === area)
+              if (!lista.length) return null
+              const sig = siguienteDe(lista, prog)
+              return (
+                <button
+                  key={area}
+                  type="button"
+                  className={`materia materia-${area}`}
+                  onClick={() => onArea(area)}
+                >
+                  <span className="m-icono" aria-hidden="true">
+                    <Ic n={ICONO_MATERIA[area]} className="grande" />
+                  </span>
+                  <span className="m-cuerpo">
+                    <strong>{m.nombre}</strong>
+                    <Barra n={superados(lista, prog)} t={lista.length} />
+                    <span className="m-sig">
+                      {sig ? `Siguiente: ${sig.texto}` : '¡Todo superado! 🎉'}
+                    </span>
+                  </span>
+                  <span className="m-flecha" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
-        {semana.dias ? (
-          <>
-            <p>
-              <strong>{hijo.apodo}</strong> practicó {semana.dias}{' '}
-              {semana.dias === 1 ? 'día' : 'días'}
-              {semana.subio
-                ? ` y subió ${semana.subio} ${semana.subio === 1 ? 'nivel' : 'niveles'}`
-                : ''}
-              .
-              {semana.superados.length
-                ? ` Superó en casa: ${semana.superados.map((a) => `${insigniaDe(a.id)} ${a.texto}`).join('; ')}.`
-                : ''}
-            </p>
-            {semana.solo + semana.ayuda ? (
-              <p className="mini">
-                En los juegos resolvió {semana.solo} solo y {semana.ayuda} con ayuda.
-              </p>
-            ) : null}
-          </>
-        ) : (
-          <p>Todavía no jugaron esta semana. Con 5 minutos al día alcanza.</p>
-        )}
-      </div>
-      {ultimas ? <GraficoRondas {...ultimas} /> : null}
-      <div className="insignias">
-        <div className="eti-s">
-          Insignias de {hijo.apodo} · {ganadas.length} de {aprendizajes.length}
-        </div>
-        <div className="ins-grid">
-          {aprendizajes.map((a) => {
-            const ok = prog[a.id]?.nivel === 'OK'
-            return (
-              <span key={a.id} className={`ins ${ok ? 'ganada' : ''}`} title={a.texto}>
-                {ok ? insigniaDe(a.id) : '·'}
-              </span>
-            )
-          })}
+        <div className="fam-col">
+          <div className="papa-titulo">Para la mamá o el papá</div>
+          <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
+          <div className="semana">
+            <div className="eti-s">
+              Esta semana · {fechaCorta(semana.desde)} a {fechaCorta(hoy)}
+            </div>
+            <div
+              className="dias"
+              role="img"
+              aria-label={`Practicó ${semana.dias} de los últimos 7 días`}
+            >
+              {dias.map((d) => (
+                <span key={d.fecha} className={`${d.jugo ? 'si' : ''} ${d.hoy ? 'hoy' : ''}`}>
+                  {d.letra}
+                  <b />
+                </span>
+              ))}
+            </div>
+            {semana.dias ? (
+              <>
+                <p>
+                  <strong>{hijo.apodo}</strong> practicó {semana.dias}{' '}
+                  {semana.dias === 1 ? 'día' : 'días'}
+                  {semana.subio
+                    ? ` y subió ${semana.subio} ${semana.subio === 1 ? 'nivel' : 'niveles'}`
+                    : ''}
+                  .
+                  {semana.superados.length
+                    ? ` Superó en casa: ${semana.superados.map((a) => `${insigniaDe(a.id)} ${a.texto}`).join('; ')}.`
+                    : ''}
+                </p>
+                {semana.solo + semana.ayuda ? (
+                  <p className="mini">
+                    En los juegos resolvió {semana.solo} solo y {semana.ayuda} con ayuda.
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <p>Todavía no jugaron esta semana. Con 5 minutos al día alcanza.</p>
+            )}
+          </div>
+          {ultimas ? <GraficoRondas {...ultimas} /> : null}
+          <div className="insignias">
+            <div className="eti-s">
+              Insignias de {hijo.apodo} · {ganadas.length} de {aprendizajes.length}
+            </div>
+            <div className="ins-grid">
+              {aprendizajes.map((a) => {
+                const ok = prog[a.id]?.nivel === 'OK'
+                return (
+                  <span key={a.id} className={`ins ${ok ? 'ganada' : ''}`} title={a.texto}>
+                    {ok ? insigniaDe(a.id) : '·'}
+                  </span>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </div>
       <p className="pb-4 text-center text-xs text-slate-500">
@@ -1269,7 +1290,11 @@ function TarjetaParada({
           </button>
           {baseMas ? (
             // La base de 2.° también le cuesta: un escalón más atrás, sin dejarlos sin salida.
-            <button type="button" className="sec" onClick={() => onJugar({ ...baseMas, base: true })}>
+            <button
+              type="button"
+              className="sec"
+              onClick={() => onJugar({ ...baseMas, base: true })}
+            >
               Lo de {base.grado}.° también le cuesta: practicar lo de {baseMas.grado}.°
             </button>
           ) : null}
@@ -1277,13 +1302,17 @@ function TarjetaParada({
       ) : null}
       {sup ? (
         <div className="ok-txt">
-          {bienAprendido(pr) ? '🏆 Bien aprendido' : '✅ Superado en casa'} · insignia {insigniaDe(a.id)}
-          {sup && !repaso && pr.repasoEn ? ` · ${numeroDeRepaso(pr)}: ${fechaCorta(pr.repasoEn)}` : ''}
+          {bienAprendido(pr) ? '🏆 Bien aprendido' : '✅ Superado en casa'} · insignia{' '}
+          {insigniaDe(a.id)}
+          {sup && !repaso && pr.repasoEn
+            ? ` · ${numeroDeRepaso(pr)}: ${fechaCorta(pr.repasoEn)}`
+            : ''}
         </div>
       ) : null}
       {repaso ? (
         <div className="aviso">
-          🔁 Hoy toca el {numeroDeRepaso(pr).toLowerCase()}: un reto cortito para que no se le olvide.
+          🔁 Hoy toca el {numeroDeRepaso(pr).toLowerCase()}: un reto cortito para que no se le
+          olvide.
         </div>
       ) : null}
       {a.modo === 'juego' ? (
