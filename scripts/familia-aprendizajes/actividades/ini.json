@@ -1,0 +1,2088 @@
+[
+ {
+  "id": "ini-1-mo-i0",
+  "grado": 1,
+  "area": "Inicial",
+  "aprendizaje": "Coordina movimientos (saltar con dos pies, caminar en línea recta, subir escaleras alternando ambos pies).",
+  "indicador": "Coordina movimientos (saltar con dos pies, caminar en línea recta, subir escaleras alternando ambos pies).",
+  "dominio": "Motriz",
+  "N": {
+   "titulo": "Saltamos como sapitos",
+   "minutos": 10,
+   "materiales": [
+    "Una pita, lana o cinta de unos 2 metros",
+    "Las gradas de la casa o un escalón firme"
+   ],
+   "preparar": "Estiren la pita recta en el piso, en un lugar sin cosas alrededor. Busquen una grada o escalón cerca.",
+   "decir": "Vamos a jugar a los sapitos. Mira cómo salto yo y después saltamos juntos.",
+   "explicar": [
+    "Salte usted primero con los dos pies juntos y diga: «¡Pies pegaditos, salto!». Hágalo despacio, que lo vea bien.",
+    "Tómele de las dos manos y salten juntos 3 veces, como sapitos. Cuenten en voz alta: uno, dos, tres.",
+    "Caminen sobre la pita, usted adelante y su hija o hijo detrás, tomado de su mano. Diga: «Un pie delante del otro, encima de la pita»."
+   ],
+   "practicar": [
+    "Suban 2 gradas tomados de la mano. Diga en cada paso: «Un pie… el otro pie».",
+    "Repitan todo el recorrido 3 veces: saltar, caminar la pita y subir las gradas."
+   ],
+   "ayuda": [
+    "Si salta con un solo pie, dígale: «Pies pegaditos, como el sapito» y vuelva a mostrarle.",
+    "Quédese siempre cerca en las gradas, aunque lo haga bien.",
+    "Felicítele cada vez que intenta, aunque se salga de la pita."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Salta con los dos pies a la vez, aunque sea tomado de su mano.",
+     "Camina sobre la pita sin salirse mucho, de su mano.",
+     "Sube 2 gradas tomado de su mano o de la baranda."
+    ]
+   },
+   "sinMateriales": "En vez de pita sirve una fila de baldosas, una raya hecha con tiza o un palo de escoba en el piso. Si no hay gradas, un escalón de la puerta o un ladrillo firme.",
+   "seFrustro": "Paren y salten sentados en la cama o en un colchón, solo para reír un rato. Terminen con un salto de la mano que le salga bien.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Desplazamientos de caminar, correr, saltar y detenerse siguiendo consignas» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico) · Adaptación del equipo: un circuito corto en casa con una pita en el piso y las gradas de la casa.",
+   "logro": "Salta con los dos pies juntos y camina sobre la pita tomado de su mano, sin caerse."
+  },
+  "P": {
+   "titulo": "El circuito de la casa",
+   "minutos": 10,
+   "materiales": [
+    "Una pita, lana o cinta de unos 3 metros",
+    "3 hojas de papel o 3 círculos hechos con lana",
+    "Las gradas de la casa"
+   ],
+   "preparar": "Armen un camino: la pita recta en el piso, después las 3 hojas en fila (un salto entre cada una) y al final las gradas.",
+   "decir": "Hoy tú vas a hacer el circuito solito. Yo te miro y te ayudo solo si me pides.",
+   "explicar": [
+    "Haga usted el circuito una vez, diciendo lo que hace: «Camino por la pita, salto con pies juntos, subo las gradas».",
+    "Que lo haga solo. Usted camine a su lado, sin tomarle la mano, y ayúdele solo si se tambalea.",
+    "Agreguen la consigna de parar: cuando usted aplauda, se queda quieto como estatua; cuando aplauda otra vez, sigue."
+   ],
+   "practicar": [
+    "Que haga el circuito 3 veces. Cada vez, que cuente sus saltos en voz alta.",
+    "En las gradas, que se agarre solo de la baranda, no de usted.",
+    "Cambien el orden: primero las gradas, después los saltos, al final la pita."
+   ],
+   "ayuda": [
+    "Si se cansa, que descanse sentado entre una vuelta y otra.",
+    "Si pisa fuera de la pita, dígale: «Mira tus pies» en vez de «estás mal».",
+    "Acompañe con la voz más que con la mano."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Salta 3 veces seguidas con los pies juntos, sin tomarse de usted.",
+     "Camina la pita de punta a punta, mirando sus pies.",
+     "Se queda quieto cuando usted aplaude y sigue cuando vuelve a aplaudir.",
+     "Sube 4 gradas tomándose solo de la baranda."
+    ]
+   },
+   "sinMateriales": "Las hojas se cambian por tapas de olla dadas vuelta, cojines o círculos de tiza. Si no hay gradas, que suba y baje un escalón firme varias veces.",
+   "seFrustro": "Vuelvan a hacer el circuito de su mano, una sola vez y despacio. Terminen con la parte que más le gusta.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Desplazamientos de caminar, correr, saltar y detenerse siguiendo consignas» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía) · Adaptación del equipo: circuito con pita, hojas y gradas, y la consigna de parar con un aplauso.",
+   "logro": "Hace todo el circuito sin que usted le tome la mano, saltando con pies juntos y parando cuando usted aplaude."
+  },
+  "L": {
+   "titulo": "Circuito con retos",
+   "minutos": 15,
+   "materiales": [
+    "Una pita de unos 3 metros",
+    "4 círculos de lana o hojas en el piso",
+    "Una bolsita de tela con un puñado de arroz o una media rellena",
+    "Las gradas de la casa"
+   ],
+   "preparar": "Armen el circuito: la pita recta, los 4 círculos en fila y las gradas. Amarre bien la bolsita para que no se salga el arroz.",
+   "decir": "Ahora el circuito tiene retos difíciles. ¿Te animas a hacerlo como un campeón?",
+   "explicar": [
+    "Primer reto: caminar sobre la pita con la bolsita en la cabeza, sin que se caiga.",
+    "Segundo reto: saltar con los pies juntos de círculo en círculo, sin pisar el borde.",
+    "Tercer reto: subir las gradas un pie en cada grada, contando en voz alta, sin agarrarse de la baranda. Usted, un paso detrás de él."
+   ],
+   "practicar": [
+    "Que invente un circuito nuevo con las mismas cosas y se lo explique.",
+    "Que le dé órdenes a usted para hacer su circuito: «Salta», «Para», «Camina»."
+   ],
+   "ayuda": [
+    "Si la bolsita se cae, que vuelva a empezar desde ese punto, no desde el principio.",
+    "En las gradas, quédese siempre detrás, por seguridad.",
+    "Celebre que lo haga solo, no que lo haga rápido."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Salta con los dos pies juntos 3 veces seguidas, sin pisar el borde.",
+     "Camina unos 3 metros sobre la pita, con la bolsita en la cabeza.",
+     "Sube 4 gradas alternando los pies, sin baranda.",
+     "Explica con sus palabras el circuito que inventó."
+    ]
+   },
+   "sinMateriales": "La bolsita puede ser un trapo doblado o un cuaderno liviano. Los círculos, hojas o cojines.",
+   "seFrustro": "Quiten la bolsita de la cabeza y hagan el circuito sin retos. Terminen con el reto que ya le sale.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Carreras con obstáculos y diferentes recorridos» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma) · Adaptación del equipo: retos con la bolsita en la cabeza y gradas alternando los pies.",
+   "logro": "Salta con los pies juntos 3 veces seguidas, camina 3 metros sobre la pita y sube 4 gradas alternando los pies, sin ayuda."
+  }
+ },
+ {
+  "id": "ini-1-mo-i1",
+  "grado": 1,
+  "area": "Inicial",
+  "aprendizaje": "Coordina el movimiento óculo-manual (pinza fina).",
+  "indicador": "Coordina el movimiento óculo-manual (pinza fina).",
+  "dominio": "Motriz",
+  "N": {
+   "titulo": "El pico de pajarito",
+   "minutos": 10,
+   "materiales": [
+    "10 tapitas de botella o habas secas grandes",
+    "2 platos o tazas"
+   ],
+   "preparar": "Pongan las tapitas en un plato y el otro plato vacío al lado.",
+   "decir": "Tu mano se va a convertir en el pico de un pajarito que come semillas. ¡Mira!",
+   "explicar": [
+    "Muéstrele cómo se juntan la punta del dedo gordo y la del dedo índice: «Así abre y cierra el pico».",
+    "Tome usted una tapita con su pico y pásela al otro plato. Después tome la mano de su hija o hijo y hagan una juntos.",
+    "Que pase las tapitas una por una con su pico. Ayude a cerrar los dedos solo si hace falta."
+   ],
+   "practicar": [
+    "Que pase las 10 tapitas de un plato al otro y después de vuelta.",
+    "Jueguen a que el pajarito le da de comer a usted: le pone una tapita en la mano."
+   ],
+   "ayuda": [
+    "Si agarra con toda la mano, dígale: «Solo el pico» y muéstrele otra vez.",
+    "Quédese al lado todo el tiempo: que no se lleve nada a la boca.",
+    "Empiecen con cosas grandes. Lo chiquito viene después."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Junta el dedo gordo y el índice para tomar la tapita.",
+     "Pasa al menos 5 tapitas de un plato al otro.",
+     "Toma con el «pico», no con toda la mano."
+    ]
+   },
+   "sinMateriales": "Sirven botones grandes, bolitas de papel, trocitos de esponja o tapas de pasta dental.",
+   "seFrustro": "Paren y jueguen a abrir y cerrar el pico frente a su cara, cantando. Terminen pasando 2 o 3 tapitas grandes.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Actividades de ensartar, modelar, rasgar y realizar trazos amplios» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a la pinza fina · Adaptación del equipo: trasvasar tapitas con «el pico de pajarito».",
+   "logro": "Pasa 5 tapitas de un plato a otro usando solo el dedo gordo y el índice."
+  },
+  "P": {
+   "titulo": "Collar de fideos",
+   "minutos": 15,
+   "materiales": [
+    "Una lana de 40 cm con la punta envuelta en cinta adhesiva",
+    "15 fideos gruesos de canuto (con hueco)",
+    "10 habas o semillas grandes y 2 tazas"
+   ],
+   "preparar": "Envuelva la punta de la lana con cinta para que quede dura, como una aguja. Haga un nudo grande en el otro extremo.",
+   "decir": "Hoy vas a hacer un collar para ti. Ensartamos los fideos uno por uno.",
+   "explicar": [
+    "Muéstrele: con una mano se sostiene la lana y con el pico de la otra se mete el fideo por la punta dura.",
+    "Que ensarte él los fideos. Usted solo mire y anímele: «Uno más, ya va creciendo».",
+    "Para descansar las manos, que pase las 10 habas de una taza a otra con el pico, sin que se le caigan."
+   ],
+   "practicar": [
+    "Que ensarte al menos 10 fideos. Al final amarren el collar y que se lo ponga.",
+    "Que vuelva a pasar las habas, ahora más rápido."
+   ],
+   "ayuda": [
+    "Si el fideo no entra, revise que la punta de la lana siga dura.",
+    "Si se cansa, ensarten un fideo cada uno, por turnos.",
+    "No se coman los fideos crudos y cuide que nada vaya a la boca."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Sostiene la lana con una mano y mete el fideo con la otra.",
+     "Ensarta al menos 5 fideos sin ayuda.",
+     "Pasa 10 habas con el pico y se le caen 2 o menos."
+    ]
+   },
+   "sinMateriales": "Si no hay fideos de canuto, sirven pajitas cortadas, carretes o botones grandes. En vez de lana, un cordón de zapato.",
+   "seFrustro": "Usen menos fideos y más grandes. Termine usted el collar con su ayuda y que se lo ponga igual: lo hizo juntos.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Actividades de ensartar, modelar, rasgar y realizar trazos amplios» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a la pinza fina · Adaptación del equipo: collar de fideos y trasvasar habas.",
+   "logro": "Pasa 10 habas de una taza a otra con el dedo gordo y el índice sin que se le caigan más de 2, y ensarta su collar solo."
+  },
+  "L": {
+   "titulo": "Rasgar y pegar",
+   "minutos": 15,
+   "materiales": [
+    "Hojas de periódico o revista",
+    "Una hoja con un dibujo sencillo (un sol, una casa o una manzana)",
+    "Cola o engrudo (harina con agua)",
+    "Fideos o botones de dos colores y una lana"
+   ],
+   "preparar": "Dibuje usted en una hoja una figura grande de líneas gruesas. Prepare un poco de cola en una tapa.",
+   "decir": "Vas a rellenar este dibujo con bolitas de papel que tú mismo vas a hacer.",
+   "explicar": [
+    "Que rasgue tiras de periódico usando solo la punta de los dedos, sin tijera.",
+    "Que corte las tiras en pedacitos y haga bolitas apretándolas con el pico de los dedos.",
+    "Que pegue las bolitas sobre la línea del dibujo, una al lado de otra."
+   ],
+   "practicar": [
+    "Hagan un collar con dos colores: uno rojo, uno blanco, uno rojo… Que siga el orden solo.",
+    "Que le cuente qué dibujo rellenó y de qué color lo hizo."
+   ],
+   "ayuda": [
+    "Si rasga con toda la mano, muéstrele cómo se toma el papel con las puntas de los dedos.",
+    "Bolitas chiquitas cuestan más: déjelo hacerlas de su tamaño.",
+    "Valore que siga la línea, no que quede perfecto."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Rasga tiras con la punta de los dedos.",
+     "Hace bolitas pequeñas apretando con el pulgar y el índice.",
+     "Pega las bolitas siguiendo la línea del dibujo.",
+     "Sigue el orden de colores al ensartar."
+    ]
+   },
+   "sinMateriales": "Si no hay periódico, sirven bolsas de papel o envolturas. El engrudo se hace con una cucharada de harina y un poco de agua.",
+   "seFrustro": "Peguen tiras grandes en vez de bolitas. Lo importante es que use la punta de los dedos.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Actividades de ensartar, modelar, rasgar y realizar trazos amplios» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a la pinza fina · Adaptación del equipo: rasgado, bolitas de papel y collar de dos colores.",
+   "logro": "Rasga, hace bolitas y las pega sobre la línea del dibujo, y ensarta siguiendo el orden de dos colores sin ayuda."
+  }
+ },
+ {
+  "id": "ini-1-mo-i2",
+  "grado": 1,
+  "area": "Inicial",
+  "aprendizaje": "Reconoce nociones espaciales (arriba, abajo, adentro, afuera, a un lado, al otro).",
+  "indicador": "Reconoce nociones espaciales (arriba, abajo, adentro, afuera, a un lado, al otro).",
+  "dominio": "Motriz",
+  "N": {
+   "titulo": "Simón dice con mi cuerpo",
+   "minutos": 10,
+   "materiales": [
+    "Una lana o pita para hacer un círculo grande en el piso"
+   ],
+   "preparar": "Con la lana hagan un círculo en el piso donde quepa su hija o hijo parado.",
+   "decir": "Vamos a jugar a «Simón dice». Haz lo mismo que yo.",
+   "explicar": [
+    "Diga y haga al mismo tiempo: «Simón dice: manos arriba». Levante usted las manos. Después «manos abajo».",
+    "Párense al lado del círculo. Diga «Simón dice: adentro» y entren juntos. Después «afuera» y salgan juntos.",
+    "Diga «a un lado» y den un paso hacia un costado. «Al otro lado» y vuelvan."
+   ],
+   "practicar": [
+    "Repitan cada palabra varias veces, cada vez un poquito más rápido.",
+    "Que diga él la palabra en voz alta mientras se mueve: «¡Adentro!»."
+   ],
+   "ayuda": [
+    "Haga siempre el movimiento junto con él; hoy todavía copia, y está bien.",
+    "Use pocas palabras: arriba, abajo, adentro, afuera.",
+    "Si se confunde, ríanse y vuelvan a empezar."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Levanta y baja las manos copiándole a usted.",
+     "Entra y sale del círculo cuando usted lo dice y lo hace.",
+     "Repite la palabra mientras se mueve."
+    ]
+   },
+   "sinMateriales": "Sin lana, el círculo puede ser una toalla, una alfombra o un aro de cartón.",
+   "seFrustro": "Jueguen solo con «arriba» y «abajo». Mañana agregan las otras palabras.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Desplazamientos… siguiendo consignas» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a las nociones de espacio · Adaptación del equipo: «Simón dice» con el cuerpo y un círculo de lana.",
+   "logro": "Se mueve arriba, abajo, adentro y afuera cuando usted lo dice y lo muestra."
+  },
+  "P": {
+   "titulo": "El juguete y la caja",
+   "minutos": 10,
+   "materiales": [
+    "Una caja o una olla",
+    "Un juguete pequeño"
+   ],
+   "preparar": "Pongan la caja en la mesa y el juguete al lado.",
+   "decir": "Ahora tú vas a poner el juguete donde yo te diga. Yo no te voy a mostrar, solo te lo digo.",
+   "explicar": [
+    "Pídale: «Pon el juguete adentro de la caja». Espere sin mostrarle.",
+    "Siga con «arriba de la caja», «abajo de la caja», «afuera de la caja», «a un lado de la caja».",
+    "Después ponga usted el juguete en un lugar y pregúntele: «¿Dónde está?». Que conteste con la palabra."
+   ],
+   "practicar": [
+    "Cambien de objeto: una cuchara y una taza, un zapato y la cama.",
+    "Con su cuerpo: «Siéntate arriba del cojín», «Párate afuera de la alfombra»."
+   ],
+   "ayuda": [
+    "Si no sabe, muéstrele una vez y después vuelva a pedírselo sin mostrar.",
+    "Diga una sola consigna a la vez.",
+    "Felicite cuando acierta: «¡Sí, está adentro!»."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Pone el juguete en el lugar pedido sin que usted le muestre.",
+     "Dice dónde está el juguete con la palabra (adentro, arriba…).",
+     "Acierta 3 de 4 consignas."
+    ]
+   },
+   "sinMateriales": "Cualquier recipiente sirve: un balde, una bolsa, una canasta.",
+   "seFrustro": "Vuelvan a «Simón dice» con el cuerpo, haciendo usted el movimiento. Terminen con una consigna que le sale.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Actividades de seguir consignas de uno o varios pasos» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a las nociones de espacio · Adaptación del equipo: consignas con una caja y un juguete.",
+   "logro": "Pone un objeto arriba, abajo, adentro y afuera de una caja cuando usted se lo pide, acertando 3 de 4."
+  },
+  "L": {
+   "titulo": "Esconder el juguete",
+   "minutos": 15,
+   "materiales": [
+    "Un juguete pequeño",
+    "Muebles de la casa: una silla, una olla, la puerta"
+   ],
+   "preparar": "Elijan un cuarto con varios lugares para esconder. Quite lo que se pueda romper.",
+   "decir": "Vamos a jugar a esconder. Primero escondes tú donde yo te diga, y después me dices a mí dónde buscar.",
+   "explicar": [
+    "Pídale que esconda el juguete «debajo de la silla». Después «dentro de la olla» y «a un lado de la puerta».",
+    "Cambien: él esconde el juguete donde quiera, mientras usted se tapa los ojos.",
+    "Usted no busca hasta que él le explique con palabras dónde está: «Está debajo de la cama»."
+   ],
+   "practicar": [
+    "Que le dé pistas a otra persona de la casa para que encuentre el juguete.",
+    "Que esconda dos cosas y le diga dónde está cada una."
+   ],
+   "ayuda": [
+    "Si solo señala, pídale: «Dímelo con palabras».",
+    "Busque a propósito en el lugar equivocado para que él le corrija.",
+    "Use las palabras de la norma: arriba, abajo, adentro, afuera, a un lado."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Esconde el juguete en el lugar que usted le pide.",
+     "Explica con palabras dónde lo dejó, sin señalar.",
+     "Usa arriba, abajo, adentro, afuera o a un lado al hablar.",
+     "Corrige a usted cuando busca en el lugar equivocado."
+    ]
+   },
+   "sinMateriales": "Sirve cualquier objeto pequeño: una cuchara, una media, una tapa.",
+   "seFrustro": "Esconda usted y dele pistas: «Está adentro de algo». Que lo encuentre y termine contento.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Actividades de seguir consignas de uno o varios pasos» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a las nociones de espacio · Adaptación del equipo: esconder y dar pistas con palabras.",
+   "logro": "Esconde el juguete donde usted le dice y explica con palabras dónde lo dejó para que usted lo encuentre."
+  }
+ },
+ {
+  "id": "ini-1-pl-i0",
+  "grado": 1,
+  "area": "Inicial",
+  "aprendizaje": "Comprende y ejecuta consignas de una orden.",
+  "indicador": "Comprende y ejecuta consignas de una orden.",
+  "dominio": "Pensamiento y lenguaje",
+  "N": {
+   "titulo": "Hazlo conmigo",
+   "minutos": 10,
+   "materiales": [
+    "Cosas de la casa: una cuchara, una pelota, un zapato"
+   ],
+   "preparar": "Ponga las cosas en un lugar donde su hija o hijo las vea.",
+   "decir": "Te voy a pedir cosas. Mírame bien, que te voy a ayudar con las manos.",
+   "explicar": [
+    "Agáchese a su altura, mírele a los ojos y diga una sola orden señalando: «Trae la cuchara».",
+    "Si no lo hace, repita más despacio y caminen juntos hasta la cuchara.",
+    "Siga con otras órdenes de una sola cosa, siempre con el gesto: «Siéntate aquí», «Dame la pelota»."
+   ],
+   "practicar": [
+    "Hagan 5 órdenes distintas, con gesto.",
+    "Canten una canción con movimientos (por ejemplo, «Cabeza, hombros, rodillas y pies») haciendo usted los gestos."
+   ],
+   "ayuda": [
+    "Diga una sola orden a la vez, con pocas palabras.",
+    "Asegúrese de que le está mirando antes de hablar.",
+    "Agradezca cada vez: «¡Gracias, me ayudaste!»."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Le mira cuando usted habla.",
+     "Cumple la orden cuando usted la dice con gesto.",
+     "La cumple al primer o segundo intento."
+    ]
+   },
+   "sinMateriales": "Sirve cualquier objeto que su hija o hijo conozca por su nombre.",
+   "seFrustro": "Hagan la orden juntos, de la mano. Terminen con algo que le guste: «Trae tu juguete favorito».",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Actividades de seguir consignas de uno o varios pasos» y «Cantar con y sin apoyo visual» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a seguir consignas · Adaptación del equipo: órdenes de una sola cosa con objetos de la casa.",
+   "logro": "Cumple una orden sencilla cuando usted la dice con un gesto."
+  },
+  "P": {
+   "titulo": "Una orden, sin señalar",
+   "minutos": 10,
+   "materiales": [
+    "Cosas de la casa: una taza, una media, un cojín, una cuchara"
+   ],
+   "preparar": "Dejen las cosas en lugares distintos de la habitación.",
+   "decir": "Ahora te voy a pedir cosas solo con palabras. Escucha bien.",
+   "explicar": [
+    "Diga una orden sin señalar: «Trae la media». Espere.",
+    "Si duda, haga un gesto chiquito (mirar hacia la media) y espere otra vez.",
+    "Siga con órdenes de acción: «Pon el cojín en la silla», «Aplaude», «Siéntate en el piso»."
+   ],
+   "practicar": [
+    "Hagan 5 órdenes, cada vez con menos gestos.",
+    "Canten la canción con movimientos, ahora sin que usted los haga: que se acuerde solo."
+   ],
+   "ayuda": [
+    "Diga la orden una sola vez; si no la cumple, repítala igual, sin agregar palabras.",
+    "Si trae otra cosa, dígale: «Esa es la taza. Yo te pedí la media».",
+    "Que las órdenes sean de cosas que conoce."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Cumple la orden sin que usted señale.",
+     "Trae la cosa correcta.",
+     "No hace falta repetirle más de una vez."
+    ]
+   },
+   "sinMateriales": "Cualquier objeto sirve. También órdenes con el cuerpo: «Salta», «Tócate la nariz».",
+   "seFrustro": "Vuelva a usar gestos por un rato. Termine con una orden fácil que le salga.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Actividades de seguir consignas de uno o varios pasos» y «Cantar con y sin apoyo visual» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a seguir consignas · Adaptación del equipo: retirar el gesto poco a poco.",
+   "logro": "Cumple órdenes de una sola cosa dichas solo con palabras, sin que usted señale."
+  },
+  "L": {
+   "titulo": "Mensajero de la casa",
+   "minutos": 10,
+   "materiales": [
+    "Cosas de la casa para llevar y traer"
+   ],
+   "preparar": "Piense en 5 órdenes de una cosa dentro de la casa, sin gesto. Por ejemplo: «Lleva esta media a tu cama».",
+   "decir": "Hoy tú eres el mensajero de la casa. Yo te doy un encargo y tú lo cumples solito.",
+   "explicar": [
+    "Dele un encargo sin gesto y quédese donde está: «Lleva esta cuchara a la cocina».",
+    "Cuando vuelva, pregúntele: «¿Qué hiciste?». Que se lo cuente.",
+    "Cambien: que él le dé a usted una orden, y usted la cumple."
+   ],
+   "practicar": [
+    "Que le lleve un mensaje a otra persona de la casa: «Dile a la abuela que la comida está lista».",
+    "Que invente 2 órdenes para usted o para un hermano."
+   ],
+   "ayuda": [
+    "Si se olvida a medio camino, dígale la orden otra vez, igual que antes.",
+    "Cumpla usted sus órdenes con gusto: así aprende que dar órdenes claras sirve.",
+    "Agradezca cada encargo."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Cumple 4 de 5 órdenes sin gesto.",
+     "Cuenta lo que hizo cuando vuelve.",
+     "Da una orden clara a otra persona."
+    ]
+   },
+   "sinMateriales": "No hace falta nada especial: las cosas que haya en casa.",
+   "seFrustro": "Vuelvan a órdenes con gesto y cosas cercanas. Termine con un encargo fácil y celebre.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Actividades de seguir consignas de uno o varios pasos» y «Cantar con y sin apoyo visual» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a seguir consignas · Adaptación del equipo: «mensajero» con encargos dentro de la casa.",
+   "logro": "Cumple 4 de 5 órdenes dichas sin gesto y da él mismo una orden sencilla a otra persona."
+  }
+ },
+ {
+  "id": "ini-1-pl-i1",
+  "grado": 1,
+  "area": "Inicial",
+  "aprendizaje": "Usa frases simples para expresar ideas y necesidades.",
+  "indicador": "Usa frases simples para expresar ideas y necesidades.",
+  "dominio": "Pensamiento y lenguaje",
+  "N": {
+   "titulo": "Quiero agua",
+   "minutos": 10,
+   "materiales": [
+    "Un vaso con agua, un pan, una pelota y un juguete"
+   ],
+   "preparar": "Ponga las cosas en la mesa, donde su hija o hijo las vea pero no las alcance.",
+   "decir": "¿Qué quieres? Me lo vas a decir con palabras.",
+   "explicar": [
+    "Cuando señale algo, diga usted la frase completa: «Quiero agua».",
+    "Pídale que la repita: «Dime tú: quiero agua». Cuando lo diga, dele el agua enseguida.",
+    "Hagan lo mismo con cada cosa: «Quiero pan», «Dame la pelota»."
+   ],
+   "practicar": [
+    "Durante el día, cada vez que señale algo, dígale la frase y espere que la repita.",
+    "Jueguen a cambiar: usted pide algo y él se lo da."
+   ],
+   "ayuda": [
+    "No le dé la cosa solo porque señala; espere un momento a que intente decirlo.",
+    "Si dice una sola palabra («agua»), repita la frase completa y acepte su intento.",
+    "Hable despacio y claro, a su altura."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Señala lo que quiere.",
+     "Repite la frase de 2 o 3 palabras.",
+     "Intenta decirla antes de que usted la diga."
+    ]
+   },
+   "sinMateriales": "Sirve cualquier cosa que le guste: fruta, un juguete, una galleta.",
+   "seFrustro": "Acepte una sola palabra hoy y dele lo que pide. Mañana vuelven a intentar la frase.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Conversaciones mediante preguntas orientadoras» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a expresarse con frases · Adaptación del equipo: pedir cosas reales en la mesa.",
+   "logro": "Pide lo que quiere repitiendo una frase corta, como «quiero agua»."
+  },
+  "P": {
+   "titulo": "La bolsa sorpresa",
+   "minutos": 10,
+   "materiales": [
+    "Una bolsa de tela o de papel",
+    "5 cosas de la casa: una cuchara, una media, una taza, un peine, una tapa"
+   ],
+   "preparar": "Meta las 5 cosas en la bolsa sin que su hija o hijo las vea.",
+   "decir": "Saca una cosa de la bolsa y cuéntame qué es.",
+   "explicar": [
+    "Que saque una cosa. Pregúntele: «¿Qué es?». Que conteste con frase: «Es una cuchara».",
+    "Pregunte una cosa más: «¿De qué color es?» o «¿Para qué sirve?». Que conteste: «Es para comer».",
+    "Si contesta con una palabra, diga usted la frase entera y que la repita."
+   ],
+   "practicar": [
+    "Saquen todas las cosas, por turnos: una él, una usted.",
+    "Cuando le toque a usted, hable con frases cortas para que le escuche cómo se dice."
+   ],
+   "ayuda": [
+    "Pregunte con «¿qué?», «¿de qué color?», «¿para qué?».",
+    "Espere su respuesta sin apurarle.",
+    "No corrija la pronunciación; repita la frase bien dicha."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Nombra la cosa con una frase («Es una taza»).",
+     "Dice su color o para qué sirve.",
+     "Usa al menos 3 palabras."
+    ]
+   },
+   "sinMateriales": "Si no hay bolsa, que cierre los ojos mientras usted pone la cosa en su mano.",
+   "seFrustro": "Saquen solo 2 cosas y nómbrenlas juntos. Lo importante es que hable con gusto.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Conversaciones mediante preguntas orientadoras» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a expresarse con frases · Adaptación del equipo: bolsa sorpresa con preguntas.",
+   "logro": "Dice qué es la cosa y algo más (su color o para qué sirve) con una frase corta."
+  },
+  "L": {
+   "titulo": "Mostrar y contar",
+   "minutos": 15,
+   "materiales": [
+    "Un juguete o un objeto que le guste"
+   ],
+   "preparar": "Reúna a la familia un momento, por ejemplo antes de comer.",
+   "decir": "Elige tu juguete favorito y cuéntale a la familia sobre él.",
+   "explicar": [
+    "Que muestre su juguete y diga 2 o 3 frases: qué es, de qué color es y para qué sirve.",
+    "Hágale una pregunta para que agregue una frase más: «¿Quién te lo dio?» o «¿Cómo juegas con él?».",
+    "Durante el resto del día, fíjese si pide lo que necesita con frases: «Quiero ir al baño», «Ayúdame, por favor»."
+   ],
+   "practicar": [
+    "Que presente otro objeto a otra persona de la casa.",
+    "Que le cuente qué comió hoy o con qué jugó, con sus palabras."
+   ],
+   "ayuda": [
+    "Escúchele con atención y mirándole: así siente que vale la pena hablar.",
+    "Si se queda callado, ayúdele con una pregunta.",
+    "Aplaudan al final de su presentación."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Dice al menos 2 frases sobre su objeto.",
+     "Responde la pregunta con una frase.",
+     "Pide algo que necesita con una frase de 3 palabras, sin ayuda, en dos momentos del día."
+    ]
+   },
+   "sinMateriales": "Cualquier objeto sirve: una prenda, una piedra bonita, una foto impresa.",
+   "seFrustro": "Que diga solo qué es su juguete, y usted completa lo demás. Termine con un aplauso.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Conversaciones mediante preguntas orientadoras» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a expresarse con frases · Adaptación del equipo: presentar un objeto a la familia.",
+   "logro": "Pide lo que necesita o cuenta algo con frases de al menos tres palabras, sin ayuda."
+  }
+ },
+ {
+  "id": "ini-1-pl-i2",
+  "grado": 1,
+  "area": "Inicial",
+  "aprendizaje": "Clasifica y ordena objetos siguiendo una categoría.",
+  "indicador": "Clasifica y ordena objetos siguiendo una categoría.",
+  "dominio": "Pensamiento y lenguaje",
+  "N": {
+   "titulo": "Cada color a su taza",
+   "minutos": 10,
+   "materiales": [
+    "10 tapitas de dos colores (por ejemplo, 5 rojas y 5 azules)",
+    "2 tazas o platos"
+   ],
+   "preparar": "Ponga una tapita roja en una taza y una azul en la otra, como muestra. Las demás, mezcladas en la mesa.",
+   "decir": "Las tapitas se perdieron. Vamos a ayudarlas a volver a su casa: las rojas con las rojas y las azules con las azules.",
+   "explicar": [
+    "Tome usted una tapita roja, diga «roja» y póngala en la taza de la roja.",
+    "Que tome él una tapita. Pregunte: «¿De qué color es? ¿Dónde va?». Nombre el color con él.",
+    "Sigan hasta terminar. Al final, revisen juntos cada taza."
+   ],
+   "practicar": [
+    "Mezclen todo y que lo vuelva a hacer, ahora él solo.",
+    "Hagan lo mismo con cucharas y tenedores, o con medias de dos colores."
+   ],
+   "ayuda": [
+    "Empiecen solo con dos colores bien distintos.",
+    "Si se equivoca, pregunte: «¿Es igual a esta?» y ponga las dos juntas para comparar.",
+    "Cuide que nada vaya a la boca."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Pone las tapitas del mismo color en la misma taza.",
+     "Mira la tapita de muestra para decidir.",
+     "Se equivoca poco y corrige cuando usted le pregunta."
+    ]
+   },
+   "sinMateriales": "Sirven botones, fideos de dos formas, frijoles y maíz, o ropa de dos colores.",
+   "seFrustro": "Usen solo 4 tapitas, 2 de cada color. Terminen con una taza llena y celebren.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Clasificar objetos según sus características: color, forma, tamaño, textura o utilidad» y «Establecer relaciones entre objetos, identificando semejanzas, diferencias y correspondencias» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a clasificar · Adaptación del equipo: separar tapitas en dos tazas con una muestra.",
+   "logro": "Separa las tapitas en dos tazas según su color, mirando la muestra."
+  },
+  "P": {
+   "titulo": "Ordenamos la cocina",
+   "minutos": 10,
+   "materiales": [
+    "10 cosas de la cocina: cucharas, tapas, vasos de plástico",
+    "O ropa: medias y poleras"
+   ],
+   "preparar": "Ponga las 10 cosas mezcladas sobre la mesa o una manta.",
+   "decir": "Me ayudas a ordenar: las cosas que se parecen van juntas.",
+   "explicar": [
+    "Que separe las 10 cosas en dos grupos: por ejemplo, cucharas a un lado y tapas al otro.",
+    "Pregúntele: «¿Por qué pusiste esta aquí?». Que lo diga con sus palabras: «Porque es cuchara».",
+    "Mezclen y cambien de idea: ahora separar por color, o por grande y chico."
+   ],
+   "practicar": [
+    "Que ordene la ropa limpia: medias por un lado, poleras por otro.",
+    "Que busque en la casa algo que vaya en cada grupo."
+   ],
+   "ayuda": [
+    "Si mezcla, pregunte: «¿Esta se parece a las otras?».",
+    "Acepte otras formas de agrupar si sabe explicar por qué.",
+    "Empiecen con grupos muy distintos."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Separa 10 objetos en dos grupos.",
+     "Se equivoca una vez o ninguna.",
+     "Dice por qué un objeto va en su grupo."
+    ]
+   },
+   "sinMateriales": "Cualquier cosa de la casa sirve: zapatos, juguetes, frutas.",
+   "seFrustro": "Bajen a 6 objetos muy distintos. Terminen con un grupo bien hecho.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Clasificar objetos según sus características: color, forma, tamaño, textura o utilidad» y «Establecer relaciones entre objetos, identificando semejanzas, diferencias y correspondencias» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a clasificar · Adaptación del equipo: ordenar cosas de la cocina y la ropa.",
+   "logro": "Separa 10 objetos en dos grupos según su color o su forma, sin equivocarse más de una vez."
+  },
+  "L": {
+   "titulo": "Del más grande al más chiquito",
+   "minutos": 15,
+   "materiales": [
+    "3 o 4 ollas, vasos o zapatos de distintos tamaños",
+    "Cosas variadas de la casa"
+   ],
+   "preparar": "Ponga en la mesa 4 ollas o vasos de distintos tamaños, mezclados.",
+   "decir": "Hoy tú ordenas como quieras, pero después me tienes que explicar por qué.",
+   "explicar": [
+    "Pídale que ponga las ollas en fila, de la más grande a la más chiquita.",
+    "Pregúntele: «¿Por qué esta va primero?». Que diga: «Porque es más grande».",
+    "Dele cosas variadas y que invente él cómo agruparlas. Después que le cuente su idea."
+   ],
+   "practicar": [
+    "Que ordene los zapatos de la familia, del más grande al más chico, y diga de quién es cada uno.",
+    "Que meta los vasos uno dentro de otro, del más chico al más grande."
+   ],
+   "ayuda": [
+    "Si se confunde, que compare de dos en dos: «¿Cuál es más grande de estas dos?».",
+    "Valore la explicación más que el orden perfecto.",
+    "Empiecen con 3 objetos muy distintos en tamaño."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Ordena 3 o 4 objetos del más grande al más pequeño.",
+     "Dice «más grande» y «más chico» al explicar.",
+     "Inventa su propia forma de agrupar y dice por qué."
+    ]
+   },
+   "sinMateriales": "Sirven piedras, palos, cucharas o la ropa de la familia.",
+   "seFrustro": "Vuelvan a 3 objetos y a separar en dos grupos. Terminen con algo que le salga.",
+   "fuente": "Anexo 3 de 1.er año (Pensamiento y lenguaje): «Clasificar objetos según sus características: color, forma, tamaño, textura o utilidad» y «Establecer relaciones entre objetos, identificando semejanzas, diferencias y correspondencias» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a clasificar y ordenar · Adaptación del equipo: ordenar ollas, vasos y zapatos por tamaño.",
+   "logro": "Ordena 3 o 4 objetos por tamaño y explica con sus palabras por qué van así."
+  }
+ },
+ {
+  "id": "ini-1-sa-i0",
+  "grado": 1,
+  "area": "Inicial",
+  "aprendizaje": "Reconoce y expresa sus emociones.",
+  "indicador": "Reconoce y expresa sus emociones.",
+  "dominio": "Socioafectivo",
+  "N": {
+   "titulo": "Caras en el espejo",
+   "minutos": 10,
+   "materiales": [
+    "Un espejo",
+    "Una hoja y un lápiz para dibujar 4 caritas"
+   ],
+   "preparar": "Dibuje usted 4 caritas sencillas: alegre (boca para arriba), triste (boca para abajo y una lágrima), enojado (cejas juntas) y con miedo (boca abierta, ojos grandes).",
+   "decir": "Vamos a jugar a poner caras en el espejo. ¡Mira mi cara!",
+   "explicar": [
+    "Frente al espejo, ponga usted cara de alegre y diga: «Estoy alegre». Que la imite.",
+    "Hagan lo mismo con triste, enojado y con miedo. Nombre siempre la emoción.",
+    "Muéstrele las caritas dibujadas y pregúntele: «¿Cuál es la alegre?». Que la señale."
+   ],
+   "practicar": [
+    "Pregúntele: «¿Cómo te sientes ahora?». Que señale la carita.",
+    "Que ponga él una cara y usted adivine cuál es."
+   ],
+   "ayuda": [
+    "Use siempre las mismas 4 palabras: alegre, triste, enojado, con miedo.",
+    "Todas las emociones están bien; no diga «no te enojes» ni «no llores».",
+    "Si no quiere mirarse al espejo, jueguen solo con las caritas."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Imita cada cara frente al espejo.",
+     "Señala la carita correcta cuando usted la nombra.",
+     "Señala cómo se siente él."
+    ]
+   },
+   "sinMateriales": "Sin espejo, pónganse cara a cara. Sin hoja, dibujen las caritas con el dedo en la tierra o en harina.",
+   "seFrustro": "Quédense solo con la cara alegre y la triste. Terminen riendo con caras chistosas.",
+   "fuente": "Anexo 3 de 1.er año (Socioafectivo): «Representación de emociones mediante gestos, movimiento y expresión corporal» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a reconocer emociones · Adaptación del equipo: caras en el espejo y 4 caritas dibujadas.",
+   "logro": "Imita las 4 caras y señala la carita correcta cuando usted la nombra."
+  },
+  "P": {
+   "titulo": "¿Cómo se siente?",
+   "minutos": 10,
+   "materiales": [
+    "Las 4 caritas dibujadas"
+   ],
+   "preparar": "Tenga a mano las caritas: alegre, triste, enojado, con miedo.",
+   "decir": "Te voy a contar cosas que les pasan a otros niños. Tú me dices cómo se sienten.",
+   "explicar": [
+    "Cuente una situación corta: «A Juanito se le cayó su helado». Pregunte: «¿Cómo se siente?». Que señale o diga la emoción.",
+    "Siga con otras: «A Rosa le regalaron un perrito», «Le quitaron su juguete a Pedro», «Hay un perro grande que ladra».",
+    "Que muestre cada emoción con todo el cuerpo: caminar alegre, caminar triste, pisar fuerte de enojo."
+   ],
+   "practicar": [
+    "Pregúntele: «¿Y tú cómo te sientes hoy?». Que lo diga o lo señale.",
+    "Que le cuente usted a él una cosa y él ponga la cara."
+   ],
+   "ayuda": [
+    "Si se equivoca, pregunte: «¿Tú cómo te sentirías?».",
+    "Nombre usted también sus emociones durante el día: «Estoy cansada».",
+    "Para el enojo, enséñele a respirar hondo: inflar la panza como globo y soltar el aire."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Nombra o señala la emoción correcta en 3 de 4 situaciones.",
+     "Muestra la emoción con la cara y el cuerpo.",
+     "Dice o señala cómo se siente él hoy."
+    ]
+   },
+   "sinMateriales": "Si no hay caritas, basta con poner usted la cara para que la nombre.",
+   "seFrustro": "Vuelvan a imitar caras sin preguntas. Terminen respirando juntos como globos.",
+   "fuente": "Anexo 3 de 1.er año (Socioafectivo): «Representación de emociones mediante gestos, movimiento y expresión corporal» y «Actividades para recuperar la calma», con Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a reconocer emociones · Adaptación del equipo: situaciones cortas de otros niños.",
+   "logro": "Nombra o señala la emoción de 3 de 4 situaciones y dice cómo se siente él ese día."
+  },
+  "L": {
+   "titulo": "El cuento de Tika",
+   "minutos": 10,
+   "materiales": [
+    "El cuento de abajo, para que usted lo lea en voz alta",
+    "Las 4 caritas dibujadas"
+   ],
+   "texto": "Tika era una llamita pequeña. Una mañana, su mamá le regaló una chalina roja y Tika saltó de contenta. Por la tarde, el viento sopló fuerte y se llevó la chalina. Tika se puso a llorar. Después pasó un zorro corriendo y le pisó la cola. Tika se enojó mucho y pataleó. En la noche sonó un trueno muy fuerte. Tika se escondió temblando detrás de su mamá. Su mamá la abrazó y le dijo: —Mañana buscamos tu chalina juntas. Y Tika se durmió tranquila.",
+   "preparar": "Lea usted el cuento una vez antes. Ponga las caritas sobre la mesa.",
+   "decir": "Te voy a contar el cuento de Tika, una llamita. Cada vez que pare, me muestras con tu cara cómo se siente Tika.",
+   "explicar": [
+    "Lea despacio. Pare después de «saltó de contenta» y pregunte: «¿Cómo se siente Tika?». Que ponga la cara y la diga.",
+    "Pare igual después de «se puso a llorar», «pataleó» y «temblando».",
+    "Al final pregúntele: «¿Alguna vez tú te sentiste así, con miedo como Tika? ¿Qué pasó?»."
+   ],
+   "practicar": [
+    "Que le cuente una vez en que estuvo alegre y una en que estuvo enojado.",
+    "Que él le cuente el cuento a otra persona, con las caras."
+   ],
+   "ayuda": [
+    "Si no recuerda una vez propia, cuéntele usted una suya primero.",
+    "Escuche sin juzgar lo que cuenta.",
+    "Si se pone triste al recordar, abrácele y respiren juntos."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Dice qué siente Tika en cada parada (alegre, triste, enojada, con miedo).",
+     "Pone la cara de cada emoción.",
+     "Cuenta una vez en que él se sintió así.",
+     "Dice cómo se siente hoy."
+    ]
+   },
+   "sinMateriales": "Puede contar cualquier cuento que sepa, parando cuando el personaje siente algo.",
+   "seFrustro": "Lean solo hasta «se puso a llorar». Terminen con un abrazo, como la mamá de Tika.",
+   "fuente": "Anexo 3 de 1.er año (Socioafectivo): «Reconocimiento de emociones a través de cuentos» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a reconocer emociones · Adaptación del equipo: cuento corto escrito por el equipo.",
+   "logro": "Nombra la emoción de Tika en cada parte del cuento y cuenta una vez en que él se sintió igual."
+  }
+ },
+ {
+  "id": "ini-1-sa-i1",
+  "grado": 1,
+  "area": "Inicial",
+  "aprendizaje": "Interactúa, espera turnos y respeta acuerdos.",
+  "indicador": "Interactúa, espera turnos y respeta acuerdos.",
+  "dominio": "Socioafectivo",
+  "N": {
+   "titulo": "Mi turno, tu turno",
+   "minutos": 10,
+   "materiales": [
+    "Una pelota o una bola de trapo"
+   ],
+   "preparar": "Siéntense en el piso, uno frente al otro, con las piernas abiertas.",
+   "decir": "Vamos a hacer rodar la pelota. El acuerdo es: esperamos que llegue, no la quitamos.",
+   "explicar": [
+    "Diga «Mi turno» y haga rodar la pelota hacia él.",
+    "Cuando la tenga, diga «Tu turno» y espere que se la devuelva.",
+    "Repitan muchas veces, diciendo siempre «mi turno» y «tu turno»."
+   ],
+   "practicar": [
+    "Que diga él «tu turno» cuando le pasa la pelota.",
+    "Cambien la pelota por un juguete que se pasan de mano en mano."
+   ],
+   "ayuda": [
+    "Felicítele cada vez que espera: «¡Muy bien, esperaste!».",
+    "Si quiere quitarle la pelota, sosténgala suave y diga: «Ahora es mi turno, ya te toca».",
+    "Que los turnos sean muy cortos al principio."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Espera que la pelota llegue.",
+     "Devuelve la pelota.",
+     "Dice o entiende «mi turno» y «tu turno»."
+    ]
+   },
+   "sinMateriales": "Sirve una media hecha bola, una fruta, un cojín.",
+   "seFrustro": "Hagan turnos más cortos todavía y que gane siempre algo: un aplauso por esperar.",
+   "fuente": "Anexo 3 de 1.er año (Socioafectivo): «Juegos para aprender a esperar turnos» y «Promueve juegos donde pueda esperar su turno y respetar acuerdos» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a esperar turnos · Adaptación del equipo: pasar la pelota de a dos.",
+   "logro": "Espera que la pelota llegue y la devuelve, diciendo «tu turno»."
+  },
+  "P": {
+   "titulo": "La ronda de la pelota",
+   "minutos": 10,
+   "materiales": [
+    "Una pelota",
+    "Dos o más personas de la casa"
+   ],
+   "preparar": "Siéntense en ronda: usted, su hija o hijo y otra persona de la casa.",
+   "decir": "El acuerdo es: solo habla quien tiene la pelota. Los demás esperan y escuchan.",
+   "explicar": [
+    "Usted toma la pelota y dice su comida favorita. Después la pasa a quien está a su lado.",
+    "Cada uno dice su comida favorita cuando tiene la pelota y la pasa.",
+    "Hagan otras vueltas: un animal, un color, algo que les gusta jugar."
+   ],
+   "practicar": [
+    "Que él decida qué van a decir en la próxima vuelta.",
+    "Jueguen a pasar la pelota sin que se caiga, siempre en el mismo orden."
+   ],
+   "ayuda": [
+    "Recuerde el acuerdo antes de empezar y una vez a la mitad, no más.",
+    "Si habla sin pelota, señale la pelota en silencio.",
+    "Felicite al que espera, no solo al que habla."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Espera su turno sin quitar la pelota.",
+     "Pasa la pelota al que sigue.",
+     "Habla solo cuando tiene la pelota, con un recordatorio como máximo."
+    ]
+   },
+   "sinMateriales": "Si solo están dos, agreguen un muñeco que también tiene turno (usted habla por él).",
+   "seFrustro": "Vuelvan a pasar la pelota de a dos. Terminen con una vuelta corta.",
+   "fuente": "Anexo 3 de 1.er año (Socioafectivo): «Juegos para aprender a esperar turnos» y «Promueve juegos donde pueda esperar su turno y respetar acuerdos» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a esperar turnos · Adaptación del equipo: ronda familiar con la pelota.",
+   "logro": "Espera su turno en la ronda y respeta el acuerdo con un recordatorio como máximo."
+  },
+  "L": {
+   "titulo": "El camino de las fichas",
+   "minutos": 15,
+   "materiales": [
+    "Una hoja grande o tiza para dibujar un camino de 10 casillas",
+    "Una ficha por persona (tapitas de colores)",
+    "3 papelitos doblados con 1, 2 y 3 puntitos dibujados, en una bolsa"
+   ],
+   "preparar": "Dibujen un camino de 10 casillas con una meta al final. Pongan los papelitos en la bolsa.",
+   "decir": "Vamos a jugar a llegar a la meta. Primero decidimos juntos quién juega primero, segundo y tercero.",
+   "explicar": [
+    "Que él ayude a decidir el orden de los turnos. Repitan el acuerdo: «Esperamos nuestro turno y no tocamos la ficha de otro».",
+    "En su turno, cada uno saca un papelito, cuenta los puntitos y avanza esas casillas. Devuelve el papelito a la bolsa.",
+    "Jueguen unos 10 minutos. Cuando alguien llega a la meta, empiezan otra vez."
+   ],
+   "practicar": [
+    "Que él explique las reglas a otra persona que se suma.",
+    "Si pierde, que diga «felicidades» al que ganó."
+   ],
+   "ayuda": [
+    "Recuerde el acuerdo solo una vez durante el juego.",
+    "Si se enoja por perder, nombre la emoción: «Estás enojado porque querías ganar» y respiren juntos.",
+    "Juegue usted limpio: también aprende mirándole."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Espera su turno sin quitar la bolsa ni las fichas.",
+     "Mueve solo su ficha.",
+     "Juega 10 minutos con un recordatorio como máximo.",
+     "Respeta el orden de turnos que acordaron."
+    ]
+   },
+   "sinMateriales": "Si no hay hoja ni tiza, el camino puede ser una fila de baldosas o de piedritas, y las fichas, botones.",
+   "seFrustro": "Acorten el camino a 5 casillas y jueguen solo usted y él. Terminen la partida aunque sea corta.",
+   "fuente": "Anexo 3 de 1.er año (Socioafectivo): «Juegos para aprender a esperar turnos» y «Promueve juegos donde pueda esperar su turno y respetar acuerdos» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a esperar turnos · Adaptación del equipo: juego de camino con papelitos de puntos en lugar de dado.",
+   "logro": "Juega 10 minutos esperando su turno sin quitar el material, con un recordatorio como máximo."
+  }
+ },
+ {
+  "id": "ini-1-sa-i2",
+  "grado": 1,
+  "area": "Inicial",
+  "aprendizaje": "Realiza acciones básicas de autonomía y autocuidado con apoyo (alimentación, higiene y vestimenta).",
+  "indicador": "Realiza acciones básicas de autonomía y autocuidado con apoyo (alimentación, higiene y vestimenta).",
+  "dominio": "Socioafectivo",
+  "N": {
+   "titulo": "Manos limpias, paso a paso",
+   "minutos": 10,
+   "materiales": [
+    "Agua, jabón y una toalla"
+   ],
+   "preparar": "Pongan un banquito o ladrillo firme para que alcance el lavamanos, o usen un balde y una jarra.",
+   "decir": "Vamos a lavarnos las manos juntos. Hazlo igual que yo.",
+   "explicar": [
+    "Hagan cada paso al mismo tiempo, nombrándolo: «Mojamos… jabón… frotamos».",
+    "Para frotar, tome sus manos entre las suyas y cuenten juntos hasta 10: palmas, dorso, entre los dedos.",
+    "Sigan: «Enjuagamos… cerramos el agua… secamos»."
+   ],
+   "practicar": [
+    "Lávense las manos juntos antes de cada comida del día, diciendo los pasos.",
+    "Que le diga a usted cuál es el siguiente paso."
+   ],
+   "ayuda": [
+    "Ayúdele solo con la mano en el paso que le cuesta.",
+    "Use siempre las mismas palabras y el mismo orden.",
+    "Felicite cada paso que hace solo."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Hace los pasos junto con usted.",
+     "Se frota las manos con jabón.",
+     "Se seca las manos."
+    ]
+   },
+   "sinMateriales": "Sin lavamanos, usen un balde y una jarra para echar agua. Sin toalla, un trapo limpio.",
+   "seFrustro": "Hagan solo mojar, jabón y enjuagar. Terminen con burbujas de jabón para jugar.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Realizar progresivamente actividades cotidianas de manera autónoma» y «Acompañamiento en rutinas de autocuidado» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a el autocuidado · Adaptación del equipo: lavado de manos paso a paso en casa.",
+   "logro": "Se lava las manos con usted, haciendo cada paso mientras usted lo nombra."
+  },
+  "P": {
+   "titulo": "Me pongo la chamarra",
+   "minutos": 10,
+   "materiales": [
+    "Su chamarra (una chompa abierta también sirve)",
+    "Agua, jabón y toalla"
+   ],
+   "preparar": "Ponga la chamarra en el piso, abierta, con el forro hacia arriba y el cuello junto a los pies de su hija o hijo.",
+   "decir": "Te voy a enseñar un truco para ponerte la chamarra solito.",
+   "explicar": [
+    "Que meta los dos brazos en las mangas, agachado.",
+    "Que levante los brazos por encima de la cabeza: la chamarra cae y queda puesta. Ayúdele solo en el paso que le cuesta.",
+    "Antes de comer, que se lave las manos mientras usted solo nombra los pasos, sin tocarle."
+   ],
+   "practicar": [
+    "Que repita el truco de la chamarra 3 veces.",
+    "Que coma su merienda solo, con su cuchara."
+   ],
+   "ayuda": [
+    "Si se traba, ayude solo en ese paso y deje que termine él.",
+    "Dele tiempo: es más rápido hacerlo usted, pero así no aprende.",
+    "Diga los pasos, no los haga."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Se lava las manos siguiendo los pasos, con usted solo nombrándolos.",
+     "Se pone la chamarra con ayuda en un solo paso.",
+     "Come su merienda solo."
+    ]
+   },
+   "sinMateriales": "Sirve cualquier prenda abierta: chamarra, saco o chaleco.",
+   "seFrustro": "Hágalo usted y que él haga solo el último paso. Mañana hace uno más.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Realizar progresivamente actividades cotidianas de manera autónoma» y «Acompañamiento en rutinas de autocuidado» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a el autocuidado · Adaptación del equipo: truco de la chamarra en el piso.",
+   "logro": "Se lava las manos siguiendo los pasos y se pone la chamarra con ayuda en un solo paso."
+  },
+  "L": {
+   "titulo": "Ayudante de la merienda",
+   "minutos": 15,
+   "materiales": [
+    "Su plato, cuchara y vaso",
+    "Agua, jabón y toalla"
+   ],
+   "preparar": "Deje el plato, la cuchara y el vaso donde él los alcance.",
+   "decir": "Hoy tú preparas tu merienda: te lavas, pones tu lugar y guardas tu vaso al final.",
+   "explicar": [
+    "Que se lave las manos solo. Usted mire de lejos.",
+    "Que ponga su plato, su cuchara y su vaso en la mesa y se siente a comer.",
+    "Al terminar, que lleve su vaso y su plato a la cocina."
+   ],
+   "practicar": [
+    "Que le ayude a un hermano menor (o a un muñeco) a lavarse las manos, diciéndole los pasos.",
+    "Si hace frío, que se ponga solo la chompa antes de salir."
+   ],
+   "ayuda": [
+    "No le recuerde cada paso; espere a ver qué hace solo.",
+    "Si olvida algo, pregunte: «¿Qué falta?».",
+    "Agradezca su ayuda en la mesa."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Se lava las manos solo, con todos los pasos.",
+     "Pone su lugar para comer.",
+     "Lleva su vaso y su plato al terminar.",
+     "Se pone la chompa con ayuda en un paso como máximo."
+    ]
+   },
+   "sinMateriales": "Con lo que haya en casa: una taza y una cuchara bastan.",
+   "seFrustro": "Que haga solo una cosa (lavarse las manos) y usted lo demás. Celebre esa parte.",
+   "fuente": "Anexo 3 de 1.er año (Motriz): «Realizar progresivamente actividades cotidianas de manera autónoma» y «Acompañamiento en rutinas de autocuidado» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a el autocuidado · Adaptación del equipo: la merienda como tarea propia.",
+   "logro": "Se lava las manos, pone su lugar y guarda su vaso solo, y se pone la chompa con ayuda en un paso como máximo."
+  }
+ },
+ {
+  "id": "ini-2-mo-i0",
+  "grado": 2,
+  "area": "Inicial",
+  "aprendizaje": "Coordina movimientos (saltar con un pie, caminar de puntas, subir gradas sin apoyo).",
+  "indicador": "Coordina movimientos (saltar con un pie, caminar de puntas, subir gradas sin apoyo).",
+  "dominio": "Motriz",
+  "N": {
+   "titulo": "El flamenco",
+   "minutos": 10,
+   "materiales": [
+    "Una pita o una raya de tiza en el piso",
+    "Las gradas de la casa"
+   ],
+   "preparar": "Busquen un espacio sin cosas alrededor y marquen una raya de 2 o 3 metros en el piso.",
+   "decir": "Vamos a ser flamencos, unos pájaros que se paran en una sola pata. Tómame de las manos.",
+   "explicar": [
+    "Tómele de las dos manos. Que levante un pie y se quede así mientras cuentan hasta 5. Cambien de pie.",
+    "Sin soltarle una mano, que salte en un pie 2 o 3 veces. Usted puede saltar también.",
+    "Caminen de puntas sobre la raya, «como ratoncitos para no despertar al gato», de la mano."
+   ],
+   "practicar": [
+    "Que suba las gradas alternando los pies, agarrado de la baranda.",
+    "Repitan el flamenco con cada pie, contando cada vez un número más."
+   ],
+   "ayuda": [
+    "Párese siempre frente a él, con las manos listas.",
+    "Si se cae, que sea sobre algo blando: hagan esto cerca de una cama o colchón.",
+    "Celebre los segundos que aguanta, no la caída."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Se para en un pie unos segundos, con apoyo.",
+     "Salta en un pie tomado de su mano.",
+     "Camina de puntas unos pasos."
+    ]
+   },
+   "sinMateriales": "Sin pita, sirve una fila de baldosas. Sin gradas, un escalón firme.",
+   "seFrustro": "Vuelvan a saltar con los dos pies, que le sale fácil. Terminen con un salto de flamenco de la mano.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Circuitos motores de caminar, saltar, trepar y mantener el equilibrio, brindando apoyo progresivo» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a el 2.° año · Adaptación del equipo: equilibrio en un pie de la mano y caminar de puntas.",
+   "logro": "Se para y salta en un pie tomado de su mano, y camina de puntas unos pasos."
+  },
+  "P": {
+   "titulo": "La rayuela",
+   "minutos": 15,
+   "materiales": [
+    "Tiza, o lana y cinta, para dibujar una rayuela de 5 casillas",
+    "Una tapita para tirar",
+    "Las gradas de la casa"
+   ],
+   "preparar": "Dibujen en el piso una rayuela sencilla: 5 casillas en fila, numeradas del 1 al 5.",
+   "decir": "Vamos a jugar a la rayuela saltando en un solo pie. Al principio te doy la mano.",
+   "explicar": [
+    "Que salte en un pie por las 5 casillas tomado de su mano. Después que pruebe solo hasta donde pueda.",
+    "Que camine de puntas por la orilla de la rayuela, ida y vuelta.",
+    "Que suba las gradas alternando los pies, tomándose de la baranda."
+   ],
+   "practicar": [
+    "Que tire la tapita a una casilla y salte en un pie hasta ella.",
+    "Que cambie de pie: una vuelta con el derecho y una con el izquierdo."
+   ],
+   "ayuda": [
+    "Suelte su mano poco a poco: primero un dedo, después nada.",
+    "Si pone los dos pies, que siga igual; no se pierde el juego.",
+    "Quédese cerca en las gradas."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Salta en un pie 3 veces seguidas, sin apoyo.",
+     "Camina de puntas por la orilla de la rayuela.",
+     "Sube las gradas alternando los pies, con la baranda."
+    ]
+   },
+   "sinMateriales": "Si no hay tiza, usen hojas en el piso o un carbón. La tapita puede ser una piedrita plana.",
+   "seFrustro": "Vuelvan a saltar de la mano. Achiquen la rayuela a 3 casillas.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Circuitos motores… brindando apoyo progresivo» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a el 2.° año · Adaptación del equipo: rayuela de 5 casillas en casa.",
+   "logro": "Salta en un pie 3 veces seguidas sin apoyarse y sube las gradas alternando los pies con ayuda de la baranda."
+  },
+  "L": {
+   "titulo": "Rayuela y gradas, solito",
+   "minutos": 15,
+   "materiales": [
+    "La rayuela dibujada",
+    "Un vaso de plástico vacío",
+    "Las gradas de la casa"
+   ],
+   "preparar": "Dibujen una rayuela completa, de 6 a 8 casillas, y tengan el vaso a mano.",
+   "decir": "Hoy haces todo solo, como los grandes. ¿Listo para los retos?",
+   "explicar": [
+    "Que juegue la rayuela completa saltando en un pie, ida y vuelta, sin apoyarse.",
+    "Que camine de puntas de un lado al otro del cuarto llevando el vaso en la mano, sin bajar los talones.",
+    "Que suba y baje 6 gradas alternando los pies, sin tomarse de la baranda. Usted, un paso detrás."
+   ],
+   "practicar": [
+    "Que salte en un pie 5 veces seguidas y cuente en voz alta. Después con el otro pie.",
+    "Que invente un circuito con la rayuela, las puntas y las gradas, y se lo explique."
+   ],
+   "ayuda": [
+    "Por seguridad, quédese siempre cerca de las gradas.",
+    "Si se cansa una pierna, que cambie de pie.",
+    "Celebre que lo haga solo."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Salta 5 veces en un pie sin apoyarse.",
+     "Camina de puntas llevando el vaso.",
+     "Sube 6 gradas alternando los pies sin baranda.",
+     "Cambia de pie cuando se cansa."
+    ]
+   },
+   "sinMateriales": "Sin gradas, que suba y baje un escalón firme varias veces. El vaso puede ser una taza de plástico.",
+   "seFrustro": "Quiten el vaso y que se tome de la baranda. Terminen con la rayuela, que le gusta.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Circuitos motores con mayor dificultad, incorporando nuevos materiales, obstáculos y formas de desplazamiento» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a el 2.° año · Adaptación del equipo: rayuela completa y gradas sin baranda.",
+   "logro": "Salta 5 veces en un pie sin apoyarse y sube 6 gradas alternando los pies sin tomarse de la baranda."
+  }
+ },
+ {
+  "id": "ini-2-mo-i1",
+  "grado": 2,
+  "area": "Inicial",
+  "aprendizaje": "Realiza trazos y dibujos con pinza fina.",
+  "indicador": "Realiza trazos y dibujos con pinza fina.",
+  "dominio": "Motriz",
+  "N": {
+   "titulo": "Caminos con el dedo",
+   "minutos": 10,
+   "materiales": [
+    "Una bandeja o plato con harina, arena o sal",
+    "Un papel grande (periódico o cartón)",
+    "Un crayón grueso o un carbón"
+   ],
+   "preparar": "Extienda la harina en la bandeja. En el papel grande, dibuje usted 3 caminos anchos: uno recto, uno curvo como ola y uno en zigzag como montañas.",
+   "decir": "Vamos a hacer caminos. Primero con el dedo, después con el crayón.",
+   "explicar": [
+    "Que haga con el dedo, en la harina, una raya recta, una ola y unas montañas. Borren sacudiendo la bandeja.",
+    "En el papel, que repase cada camino con el dedo, despacio, de un extremo al otro.",
+    "Ahora con el crayón. Acomódele los dedos: el crayón entre el dedo gordo y el índice, apoyado en el dedo del medio."
+   ],
+   "practicar": [
+    "Que repase cada camino 2 veces con el crayón.",
+    "Que dibuje lo que quiera en la harina y le cuente qué es."
+   ],
+   "ayuda": [
+    "Si toma el crayón con el puño, acomódele los dedos sin retarle.",
+    "Caminos anchos primero: los finos vienen después.",
+    "Salirse un poco está bien."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Repasa el camino con el dedo sin salirse mucho.",
+     "Toma el crayón con el dedo gordo y el índice, con su ayuda.",
+     "Hace rayas rectas, olas y montañas."
+    ]
+   },
+   "sinMateriales": "Sin harina, sirve tierra húmeda o una ventana empañada. Sin papel grande, peguen dos hojas.",
+   "seFrustro": "Vuelvan a la harina con el dedo, que no se borra mal. Terminen con un dibujo libre.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Actividades de motricidad fina y representación gráfica en superficies amplias y con diversos materiales» y «Actividades de precisión, trazos y representaciones gráficas» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a los trazos · Adaptación del equipo: trazos en harina y caminos grandes en papel.",
+   "logro": "Repasa caminos anchos rectos, curvos y en zigzag, con el crayón tomado entre el dedo gordo y el índice."
+  },
+  "P": {
+   "titulo": "El ratón y su queso",
+   "minutos": 10,
+   "materiales": [
+    "Una hoja",
+    "Un lápiz o crayón delgado"
+   ],
+   "preparar": "Dibuje en la hoja un ratón a un lado y un queso al otro. Únalos con un camino de dos rayas paralelas, en zigzag.",
+   "decir": "El ratón tiene hambre. Llévalo hasta su queso sin salirte del camino.",
+   "explicar": [
+    "Que tome el lápiz con pinza solo. Revise sin decir nada; acomode solo si lo toma con el puño.",
+    "Que trace del ratón al queso por el medio del camino, despacio.",
+    "Dibuje otros caminos: uno con curvas, uno recto. Que los recorra igual."
+   ],
+   "practicar": [
+    "Que dibuje círculos cerrados (pelotas) y cruces.",
+    "Que haga él un camino para que usted lo recorra."
+   ],
+   "ayuda": [
+    "Si se sale, no borre: que siga hasta el queso.",
+    "Haga los caminos más anchos si se sale mucho.",
+    "Apoye el papel en una mesa firme."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Toma el lápiz con pinza sin que usted lo acomode.",
+     "Recorre el zigzag saliéndose 2 veces o menos.",
+     "Dibuja un círculo cerrado."
+    ]
+   },
+   "sinMateriales": "Cualquier hoja sirve, también el reverso de un calendario o de una caja.",
+   "seFrustro": "Hagan el camino el doble de ancho y que lo recorra con el dedo primero.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Actividades de motricidad fina y representación gráfica en superficies amplias y con diversos materiales» y «Actividades de precisión, trazos y representaciones gráficas» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a los trazos · Adaptación del equipo: camino del ratón al queso.",
+   "logro": "Toma el lápiz con pinza y recorre un camino en zigzag sin salirse más de dos veces."
+  },
+  "L": {
+   "titulo": "Dibujo a mi familia",
+   "minutos": 15,
+   "materiales": [
+    "Una hoja",
+    "Lápiz y colores"
+   ],
+   "preparar": "Siéntense juntos en una mesa con buena luz.",
+   "decir": "Hoy vas a dibujar a tu familia. Primero a ti mismo, con todo lo que tiene tu cuerpo.",
+   "explicar": [
+    "Que se dibuje a sí mismo. Al terminar, pregúntele: «¿Qué le falta a este niño?». Que se mire y agregue (cuello, manos, pies).",
+    "Que agregue detalles: ojos, nariz, boca, dedos, pelo, ropa.",
+    "Que dibuje a las demás personas de la casa y le diga quién es quién."
+   ],
+   "practicar": [
+    "Que dibuje la casa o la calle donde viven.",
+    "Que le cuente una historia con su dibujo."
+   ],
+   "ayuda": [
+    "No dibuje por él; pregunte en vez de corregir.",
+    "Valore cada detalle nuevo que agrega.",
+    "Revise de vez en cuando que siga tomando el lápiz con pinza."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Dibuja una persona con cabeza, cuerpo, brazos y piernas.",
+     "Agrega detalles: ojos, boca, dedos o pelo.",
+     "Toma el lápiz con pinza todo el tiempo.",
+     "Cuenta qué dibujó."
+    ]
+   },
+   "sinMateriales": "Sirve cualquier hoja y un solo lápiz. Los colores son un extra.",
+   "seFrustro": "Que dibuje solo una persona, sin detalles. Pegue el dibujo en la pared para que lo vea.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Actividades de motricidad fina y representación gráfica en superficies amplias y con diversos materiales» y «Actividades de precisión, trazos y representaciones gráficas» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a los trazos y el dibujo · Adaptación del equipo: dibujo de sí mismo y de la familia.",
+   "logro": "Dibuja una figura humana reconocible, con cabeza, cuerpo, brazos y piernas y algunos detalles, tomando el lápiz con pinza."
+  }
+ },
+ {
+  "id": "ini-2-mo-i2",
+  "grado": 2,
+  "area": "Inicial",
+  "aprendizaje": "Utiliza nociones espacio-temporales (arriba, abajo, afuera, adentro, izquierda, derecha, hoy, mañana, rápido, lento, antes, después).",
+  "indicador": "Utiliza nociones espacio-temporales (arriba, abajo, afuera, adentro, izquierda, derecha, hoy, mañana, rápido, lento, antes, después).",
+  "dominio": "Motriz",
+  "N": {
+   "titulo": "La pulsera de la derecha",
+   "minutos": 10,
+   "materiales": [
+    "Una lana de color",
+    "Una olla y una cuchara de palo para hacer de tambor"
+   ],
+   "preparar": "Amarre la lana en la muñeca derecha de su hija o hijo, y otra en la suya.",
+   "decir": "Esta pulsera es la de la mano derecha. Vamos a jugar con ella.",
+   "explicar": [
+    "Párese al lado de él, mirando hacia el mismo lado (no de frente). Diga: «Mano derecha arriba» y levántela usted también.",
+    "Sigan con: «Pie derecho adelante», «Cabeza a la derecha». Después «a la izquierda», la mano sin pulsera.",
+    "Toque la olla rápido y caminen rápido; toque lento y caminen lento."
+   ],
+   "practicar": [
+    "Que mueva la mano de la pulsera cada vez que usted diga «derecha».",
+    "Que él toque el tambor y usted camine rápido o lento."
+   ],
+   "ayuda": [
+    "Párese siempre a su lado, nunca de frente: de frente su derecha queda al otro lado.",
+    "Deje la pulsera puesta todo el día.",
+    "Izquierda y derecha cuestan: repítanlo muchos días."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Mueve la mano de la pulsera cuando usted dice «derecha».",
+     "Camina rápido o lento según el sonido.",
+     "Copia sus movimientos a la derecha y a la izquierda."
+    ]
+   },
+   "sinMateriales": "Sin lana, un elástico o una cinta. Sin olla, aplausos rápidos y lentos.",
+   "seFrustro": "Jueguen solo a rápido y lento con el tambor. La derecha la practican otro día.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Circuitos motores… brindando apoyo progresivo» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a las nociones de espacio y tiempo · Adaptación del equipo: pulsera en la mano derecha y tambor para rápido y lento.",
+   "logro": "Mueve la mano de la pulsera cuando usted dice «derecha» y camina rápido o lento según el tambor."
+  },
+  "P": {
+   "titulo": "Mi día en tres dibujos",
+   "minutos": 10,
+   "materiales": [
+    "3 papelitos",
+    "Un lápiz",
+    "La pulsera de lana en la mano derecha"
+   ],
+   "preparar": "Dibuje en cada papelito algo de la mañana: una cama (despertarse), una taza (desayunar) y una mochila (ir a la escuela).",
+   "decir": "Estos dibujos son de tu mañana. Ayúdame a ponerlos en orden.",
+   "explicar": [
+    "Mezcle los papelitos. Que los ponga en fila: lo que pasa primero, después y al final.",
+    "Que le cuente: «Antes me despierto, después tomo el desayuno…». Ayúdele con «¿Y después?».",
+    "Hablen de hoy y mañana: «Hoy fuiste a la escuela. ¿Mañana vas a ir?»."
+   ],
+   "practicar": [
+    "Pídale, sin mostrarle: «Levanta la mano derecha», «Toca tu oreja izquierda».",
+    "Que ordene otros tres momentos: bañarse, ponerse pijama, dormir."
+   ],
+   "ayuda": [
+    "Si se confunde con el orden, hagan la acción de cada dibujo con el cuerpo.",
+    "Use siempre «antes» y «después» al hablar del día.",
+    "La pulsera ayuda; quítela cuando ya no la mire."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Ordena los 3 dibujos de su mañana.",
+     "Dice «antes» y «después» al contarlo.",
+     "Levanta la mano derecha cuando usted lo pide."
+    ]
+   },
+   "sinMateriales": "Si no quiere dibujar, usen objetos reales: una almohada, una taza y la mochila.",
+   "seFrustro": "Usen solo 2 dibujos: despertarse y desayunar. Terminen cuando los ordene bien.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Reconocer secuencias temporales en rutinas y actividades diarias» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a las nociones de espacio y tiempo · Adaptación del equipo: tres dibujos de la mañana hechos en casa.",
+   "logro": "Ordena tres dibujos de su día diciendo qué pasa antes y después, y levanta la mano derecha cuando se lo piden."
+  },
+  "L": {
+   "titulo": "El recorrido del tesoro",
+   "minutos": 15,
+   "materiales": [
+    "Un objeto para esconder (el «tesoro»)",
+    "Los 3 dibujos de la mañana"
+   ],
+   "preparar": "Esconda el tesoro en otro cuarto. Piense un camino con 2 giros: uno a la derecha y otro a la izquierda.",
+   "decir": "Hay un tesoro escondido. Para encontrarlo tienes que escuchar bien hacia dónde girar.",
+   "explicar": [
+    "Sin pulsera, dele las indicaciones: «Camina hasta la puerta, gira a la derecha, camina rápido hasta la mesa, gira a la izquierda».",
+    "Cuando encuentre el tesoro, que le cuente el camino: «Antes fui a la puerta, después giré…».",
+    "Que ordene los 3 dibujos de su día y le cuente qué hizo hoy y qué hará mañana."
+   ],
+   "practicar": [
+    "Que él esconda el tesoro y le dé a usted las indicaciones con derecha e izquierda.",
+    "Que cuente qué hizo antes y después de almorzar."
+   ],
+   "ayuda": [
+    "Si se equivoca de lado, pregúntele: «¿Cuál es tu mano derecha?».",
+    "Dé una indicación a la vez.",
+    "Siga usted sus indicaciones tal cual, aunque se equivoque; así lo nota él solo."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Levanta la mano derecha y la izquierda sin pulsera.",
+     "Gira hacia el lado que usted le dice.",
+     "Ordena los 3 dibujos diciendo antes y después.",
+     "Usa «hoy» y «mañana» al hablar."
+    ]
+   },
+   "sinMateriales": "El tesoro puede ser una fruta, un juguete o una galleta para compartir.",
+   "seFrustro": "Vuelvan a poner la pulsera y hagan un camino con un solo giro. Que encuentre el tesoro y celebren.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Reconocer secuencias temporales en rutinas y actividades diarias» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a las nociones de espacio y tiempo · Adaptación del equipo: recorrido con giros a la derecha y a la izquierda.",
+   "logro": "Levanta la mano derecha y la izquierda cuando se lo piden y ordena tres momentos de su día diciendo antes y después."
+  }
+ },
+ {
+  "id": "ini-2-pl-i0",
+  "grado": 2,
+  "area": "Inicial",
+  "aprendizaje": "Comprende y ejecuta consignas de dos o más órdenes.",
+  "indicador": "Comprende y ejecuta consignas de dos o más órdenes.",
+  "dominio": "Pensamiento y lenguaje",
+  "N": {
+   "titulo": "Dos órdenes, dos dedos",
+   "minutos": 10,
+   "materiales": [
+    "Cosas de la casa: una cuchara, un cojín, una media"
+   ],
+   "preparar": "Deje las cosas en distintos lugares del cuarto.",
+   "decir": "Te voy a pedir dos cosas seguidas. Mira mis dedos: uno, dos.",
+   "explicar": [
+    "Muestre un dedo y diga la primera orden; muestre dos dedos y diga la segunda: «Uno: trae la cuchara. Dos: siéntate en el cojín».",
+    "Si hace solo la primera, muéstrele los dos dedos y pregunte: «¿Y lo segundo?».",
+    "Repitan con otras dos órdenes, señalando las cosas si hace falta."
+   ],
+   "practicar": [
+    "Hagan 4 pares de órdenes, cada vez con menos señas.",
+    "Que repita las dos órdenes en voz alta antes de hacerlas."
+   ],
+   "ayuda": [
+    "Use «primero» y «después» en cada orden.",
+    "Diga órdenes cortas, de cosas que conoce.",
+    "Felicite cuando hace las dos: «¡Hiciste las dos!»."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Cumple la primera orden.",
+     "Cumple la segunda cuando usted le muestra los dos dedos.",
+     "Hace las dos en el orden pedido."
+    ]
+   },
+   "sinMateriales": "Sirven órdenes con el cuerpo: «Salta y después aplaude».",
+   "seFrustro": "Vuelvan a una sola orden. Terminen con dos órdenes muy fáciles y celebren.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Juegos de atención y seguimiento de instrucciones» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a seguir consignas de dos órdenes · Adaptación del equipo: dedos en lugar de tarjetas.",
+   "logro": "Cumple dos órdenes seguidas cuando usted las dice mostrando uno y dos dedos."
+  },
+  "P": {
+   "titulo": "Simón dice dos cosas",
+   "minutos": 10,
+   "materiales": [],
+   "preparar": "Busquen un espacio donde se pueda mover.",
+   "decir": "Juguemos a «Simón dice», pero ahora Simón pide dos cosas. Te las digo una sola vez.",
+   "explicar": [
+    "Diga dos órdenes seguidas, sin gestos: «Simón dice: tócate la nariz y salta».",
+    "Espere que haga las dos. No las repita enseguida.",
+    "Siga con otras: «Siéntate y aplaude», «Trae un zapato y ponlo en la puerta»."
+   ],
+   "practicar": [
+    "Hagan 4 rondas de dos órdenes.",
+    "Cambien: que él sea Simón y le dé a usted dos órdenes."
+   ],
+   "ayuda": [
+    "Si olvida una, dígale las dos otra vez, igual, una sola vez.",
+    "Mírele a los ojos antes de hablar.",
+    "Hable despacio, sin gestos."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Cumple dos órdenes dichas una sola vez.",
+     "Las hace en el orden pedido.",
+     "Cumple 3 de 4 pares de órdenes."
+    ]
+   },
+   "sinMateriales": "No hace falta nada: es un juego con el cuerpo.",
+   "seFrustro": "Vuelvan a mostrar los dedos uno y dos. Terminen con un par que le salga.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Juegos de atención y seguimiento de instrucciones» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a seguir consignas de dos órdenes · Adaptación del equipo: «Simón dice» con dos órdenes.",
+   "logro": "Cumple 3 de 4 consignas de dos órdenes dichas una sola vez, sin gestos."
+  },
+  "L": {
+   "titulo": "La búsqueda del tesoro",
+   "minutos": 15,
+   "materiales": [
+    "Un objeto para esconder (el «tesoro»)",
+    "Muebles de la casa"
+   ],
+   "preparar": "Esconda el tesoro debajo de algo, por ejemplo una silla. Piense tres órdenes para llegar a él.",
+   "decir": "Hay un tesoro escondido. Te voy a dar tres órdenes. Escucha todas antes de empezar.",
+   "explicar": [
+    "Diga las tres órdenes seguidas: «Camina hasta la puerta, mira debajo de la silla y trae la caja».",
+    "Que las cumpla en orden, sin que usted las repita.",
+    "Cuando encuentre el tesoro, que le cuente qué hizo primero, después y al final."
+   ],
+   "practicar": [
+    "Que él esconda el tesoro e invente tres órdenes para usted.",
+    "Hagan otra ronda con un tesoro distinto."
+   ],
+   "ayuda": [
+    "Si olvida una orden, que le pregunte; usted repite las tres.",
+    "Cumpla usted sus órdenes tal como las dice: así ve si fueron claras.",
+    "Celebre al encontrar el tesoro."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Cumple tres órdenes seguidas en orden.",
+     "Encuentra el tesoro sin que usted repita.",
+     "Inventa órdenes claras para usted."
+    ]
+   },
+   "sinMateriales": "El tesoro puede ser una fruta, una tapa o un juguete.",
+   "seFrustro": "Bajen a dos órdenes y un escondite fácil. Terminen encontrando el tesoro.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Juegos de atención y seguimiento de instrucciones» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a seguir consignas de varias órdenes · Adaptación del equipo: búsqueda del tesoro en casa.",
+   "logro": "Cumple tres órdenes seguidas dichas una sola vez e inventa órdenes para otra persona."
+  }
+ },
+ {
+  "id": "ini-2-pl-i1",
+  "grado": 2,
+  "area": "Inicial",
+  "aprendizaje": "Usa frases complejas para expresar ideas y necesidades.",
+  "indicador": "Usa frases complejas para expresar ideas y necesidades.",
+  "dominio": "Pensamiento y lenguaje",
+  "N": {
+   "titulo": "Completa la frase",
+   "minutos": 10,
+   "materiales": [
+    "Ninguno, o un dibujo sencillo que usted haga"
+   ],
+   "preparar": "Piense en 5 frases que empiecen con algo de la casa y terminen con «porque…» o «y…».",
+   "decir": "Yo empiezo una frase y tú la terminas.",
+   "explicar": [
+    "Diga: «El gato duerme porque…». Espere que la termine: «…está cansado».",
+    "Si dice una sola palabra, diga usted la frase entera: «El gato duerme porque está cansado». Que la repita.",
+    "Siga con otras: «Tengo frío y…», «Me lavo las manos porque…», «Quiero jugar pero…»."
+   ],
+   "practicar": [
+    "Hagan 5 frases. En cada una, que repita la frase entera al final.",
+    "Cambien: que él empiece la frase y usted la termine."
+   ],
+   "ayuda": [
+    "Empiece con cosas que él ve en ese momento.",
+    "Acepte cualquier final que tenga sentido.",
+    "No corrija la pronunciación: repita la frase bien dicha."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Completa la frase con algo que tiene sentido.",
+     "Repite la frase entera.",
+     "Usa «porque» o «y» al hablar."
+    ]
+   },
+   "sinMateriales": "No hace falta nada. Si ayuda, dibuje usted la escena (un gato durmiendo).",
+   "seFrustro": "Diga usted la frase entera y que solo la repita. Mañana vuelven a completar.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Narrar con apoyo visual y brindar espacios de expresión oral, con preguntas» y «Relatos, rimas y canciones para ampliar vocabulario» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a expresarse con frases completas · Adaptación del equipo: completar frases sobre cosas de la casa.",
+   "logro": "Completa frases que empiezan con «porque» o «y» y repite la frase entera."
+  },
+  "P": {
+   "titulo": "Cuéntame qué ves",
+   "minutos": 10,
+   "materiales": [
+    "Una ventana, un patio o un dibujo de un calendario o una revista vieja"
+   ],
+   "preparar": "Siéntense frente a la ventana o con el dibujo delante.",
+   "decir": "Cuéntame qué ves. Yo te voy a hacer preguntas.",
+   "explicar": [
+    "Pregunte: «¿Qué está pasando ahí?». Que conteste con frase.",
+    "Pregunte «¿por qué?»: «¿Por qué crees que corre ese perro?». Que una dos ideas: «Corre porque…».",
+    "Pregunte «¿y qué más?» para que una dos cosas con «y»."
+   ],
+   "practicar": [
+    "Que le cuente qué ve en otro dibujo u otra parte de la casa.",
+    "Canten una canción o digan una rima que conozcan, y hablen de qué trata."
+   ],
+   "ayuda": [
+    "Haga preguntas abiertas: ¿qué?, ¿por qué?, ¿qué pasará después?",
+    "Si responde con una palabra, repita su idea en una frase completa.",
+    "Espere en silencio unos segundos antes de ayudar."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Dice frases unidas con «y» o «porque».",
+     "Responde las preguntas con frase completa.",
+     "Cuenta dos cosas seguidas sobre lo que ve."
+    ]
+   },
+   "sinMateriales": "Sirve cualquier escena: la calle, la cocina mientras usted cocina, un empaque con dibujos.",
+   "seFrustro": "Vuelvan a completar frases que usted empieza. Terminen con una canción.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Narrar con apoyo visual y brindar espacios de expresión oral, con preguntas» y «Relatos, rimas y canciones para ampliar vocabulario» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a expresarse con frases completas · Adaptación del equipo: narrar lo que ve con preguntas.",
+   "logro": "Cuenta lo que ve con frases completas unidas por «y» o «porque»."
+  },
+  "L": {
+   "titulo": "Lo que hice el domingo",
+   "minutos": 10,
+   "materiales": [],
+   "preparar": "Elijan un momento tranquilo con la familia, por ejemplo la cena.",
+   "decir": "Cuéntanos qué hiciste el domingo. Todos te vamos a escuchar.",
+   "explicar": [
+    "Que cuente lo que hizo, usando «y», «porque» y «después».",
+    "Que alguien de la familia le haga una pregunta: «¿Por qué fueron allá?». Que conteste con frase completa.",
+    "Si se queda corto, pregunte: «¿Y después qué pasó?»."
+   ],
+   "practicar": [
+    "Que cuente cómo se juega su juego favorito.",
+    "Que le cuente a otra persona un cuento que conoce."
+   ],
+   "ayuda": [
+    "Escúchele hasta el final sin interrumpir.",
+    "Repita sus palabras para mostrar que entendió: «Ah, fuiste a la feria porque…».",
+    "Aplaudan al final."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Cuenta algo con al menos dos frases unidas por «porque», «y» o «después».",
+     "Responde una pregunta con frase completa.",
+     "Cuenta las cosas en orden."
+    ]
+   },
+   "sinMateriales": "Sirve cualquier día o momento: lo que hizo en la escuela, en la casa de la abuela.",
+   "seFrustro": "Ayúdele con preguntas y que conteste con una frase. Celebre lo que contó.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Narrar con apoyo visual y brindar espacios de expresión oral, con preguntas» y «Relatos, rimas y canciones para ampliar vocabulario» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a expresarse con frases completas · Adaptación del equipo: contar una experiencia en familia.",
+   "logro": "Cuenta algo que le pasó con al menos dos frases unidas por «porque», «y» o «después»."
+  }
+ },
+ {
+  "id": "ini-2-pl-i2",
+  "grado": 2,
+  "area": "Inicial",
+  "aprendizaje": "Establece relaciones de número-cantidad y resuelve situaciones sencillas utilizando un razonamiento prelógico.",
+  "indicador": "Establece relaciones de número-cantidad y resuelve situaciones sencillas utilizando un razonamiento prelógico.",
+  "dominio": "Pensamiento y lenguaje",
+  "N": {
+   "titulo": "Contar tocando",
+   "minutos": 10,
+   "materiales": [
+    "15 tapitas o habas grandes",
+    "5 papelitos con los números del 1 al 5"
+   ],
+   "preparar": "Escriba los números del 1 al 5 en papelitos, uno en cada uno, y póngalos en fila.",
+   "decir": "Vamos a contar tocando cada tapita, para no saltarnos ninguna.",
+   "explicar": [
+    "Cuente usted 3 tapitas tocando cada una y diga: «Uno, dos, tres. Hay tres».",
+    "Que cuente él, tocando y moviendo cada tapita a un lado mientras dice el número.",
+    "Señale el papelito del 1 y pídale que ponga 1 tapita encima. Sigan con el 2, el 3, el 4 y el 5, contando juntos en voz alta."
+   ],
+   "practicar": [
+    "Mezclen los papelitos y que vuelva a poner las tapitas.",
+    "Que cuente cosas de la casa: cucharas, sillas, zapatos."
+   ],
+   "ayuda": [
+    "Si cuenta más rápido de lo que toca, tómele el dedo y cuenten juntos despacio.",
+    "Después de contar, pregunte siempre: «¿Cuántas hay?».",
+    "Cuide que no se lleve las tapitas a la boca."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Toca cada tapita una sola vez al contar.",
+     "Dice el último número cuando le pregunta «¿cuántas hay?».",
+     "Pone la cantidad correcta sobre cada papelito, hasta 5."
+    ]
+   },
+   "sinMateriales": "Sirven botones, piedritas, frijoles grandes o palitos.",
+   "seFrustro": "Cuenten solo hasta 3. Terminen con un número que le salga.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Comparar cantidades y reconocer dónde hay más, menos o igual» y «Clasifica, ordena, cuenta y relata el proceso de una tarea» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a el número y la cantidad · Adaptación del equipo: contar tocando con tapitas y papelitos.",
+   "logro": "Cuenta tocando cada tapita y pone la cantidad correcta sobre los números del 1 al 5."
+  },
+  "P": {
+   "titulo": "¿Dónde hay más?",
+   "minutos": 10,
+   "materiales": [
+    "15 tapitas o habas",
+    "2 platos"
+   ],
+   "preparar": "Ponga 3 tapitas en un plato y 6 en el otro.",
+   "decir": "Mira estos dos platos. ¿Dónde hay más?",
+   "explicar": [
+    "Pregúntele: «¿Dónde hay más?». Que cuente cada plato para comprobarlo.",
+    "Pregunte: «¿Dónde hay menos?». Después ponga la misma cantidad en los dos y pregunte: «¿Y ahora?». Que diga «igual».",
+    "Pídale: «Dame 6 tapitas». Que las cuente y se las entregue. Siga con 8 y con 10."
+   ],
+   "practicar": [
+    "Cambien las cantidades en los platos y que diga dónde hay más, menos o igual.",
+    "Que le pida a usted una cantidad y revise si usted contó bien."
+   ],
+   "ayuda": [
+    "Si no está seguro, que ponga las tapitas en fila, una frente a otra, y vea cuál fila es más larga.",
+    "Equivóquese usted a propósito al entregar, para que él le corrija.",
+    "Llegue hasta 10, no más."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Entrega la cantidad pedida hasta 10.",
+     "Dice dónde hay más y dónde hay menos.",
+     "Cuenta sin saltarse ninguna."
+    ]
+   },
+   "sinMateriales": "Sirven frutas, cucharas o cualquier cosa contable.",
+   "seFrustro": "Vuelvan a contar hasta 5 sobre los papelitos. Terminen con «dame 3».",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Comparar cantidades y reconocer dónde hay más, menos o igual» y «Clasifica, ordena, cuenta y relata el proceso de una tarea» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a el número y la cantidad · Adaptación del equipo: comparar dos platos y pedir cantidades.",
+   "logro": "Entrega la cantidad que le piden hasta 10 y dice dónde hay más, menos o igual."
+  },
+  "L": {
+   "titulo": "La tiendita",
+   "minutos": 15,
+   "materiales": [
+    "15 habas, tapitas o fideos",
+    "2 bolsitas o vasos"
+   ],
+   "preparar": "Armen una tiendita en la mesa. Las habas son lo que se vende. Él es el vendedor.",
+   "decir": "Tú eres el vendedor de la tiendita. Yo vengo a comprar.",
+   "explicar": [
+    "Pídale: «Dame 7 habas». Que las cuente y se las entregue. Cuenten juntos para revisar.",
+    "Ponga 3 habas en una bolsita y 2 en otra. Pregunte: «Si junto las dos, ¿cuántas tengo?». Que las junte y cuente.",
+    "Tenga 5 habas y dele 2 a él. Pregunte: «¿Cuántas me quedan?». Que cuente las que quedaron."
+   ],
+   "practicar": [
+    "Cambien: usted vende y él compra, pidiendo cantidades hasta 10.",
+    "Que invente él una pregunta de juntar o de quitar para usted."
+   ],
+   "ayuda": [
+    "Si no sabe cuántos hay al juntar, que cuente todo desde 1; está bien.",
+    "Pregunte «¿cómo lo sabes?» para que explique.",
+    "Use números chicos para juntar y quitar (hasta 5)."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Entrega 7 habas sin equivocarse.",
+     "Dice cuántas hay al juntar 3 y 2.",
+     "Dice cuántas quedan al quitar.",
+     "Explica cómo lo contó."
+    ]
+   },
+   "sinMateriales": "Sirven piedritas, botones o fideos. En vez de bolsitas, las manos.",
+   "seFrustro": "Vuelvan a pedir cantidades hasta 5. Terminen con una compra que le salga bien.",
+   "fuente": "Anexo 3 de 2.° año (Pensamiento y lenguaje): «Comparar cantidades y reconocer dónde hay más, menos o igual» y «Clasifica, ordena, cuenta y relata el proceso de una tarea» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a el número y la cantidad · Adaptación del equipo: juego de la tiendita con habas.",
+   "logro": "Entrega la cantidad pedida hasta 10 y dice cuántas hay al juntar dos grupos pequeños."
+  }
+ },
+ {
+  "id": "ini-2-sa-i0",
+  "grado": 2,
+  "area": "Inicial",
+  "aprendizaje": "Expresa sus emociones verbalmente.",
+  "indicador": "Expresa sus emociones verbalmente.",
+  "dominio": "Socioafectivo",
+  "N": {
+   "titulo": "Me siento… porque…",
+   "minutos": 10,
+   "materiales": [
+    "Una hoja con 4 caritas dibujadas: alegre, triste, enojado, con miedo"
+   ],
+   "preparar": "Dibuje usted las 4 caritas en una hoja y póngala en un lugar visible.",
+   "decir": "¿Cómo te sientes ahora? Señala la carita y después me lo dices.",
+   "explicar": [
+    "Que señale la carita de cómo se siente.",
+    "Ayúdele a decirlo con una frase: «Me siento alegre porque…». Que la repita completando el porqué.",
+    "Cuéntele usted cómo se siente y por qué: «Me siento cansada porque trabajé mucho»."
+   ],
+   "practicar": [
+    "Pregúntele 2 veces más en el día, con la hoja de caritas.",
+    "Que diga cómo se siente un personaje de un cuento y por qué."
+   ],
+   "ayuda": [
+    "Todas las emociones valen; no diga «no estés triste».",
+    "Si no encuentra el porqué, ofrezca dos opciones: «¿Porque no jugaste o porque tienes sueño?».",
+    "Escúchele con calma."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Señala la carita de cómo se siente.",
+     "Repite «me siento… porque…».",
+     "Nombra la emoción con su palabra."
+    ]
+   },
+   "sinMateriales": "Sin hoja, ponga usted la cara de cada emoción para que elija.",
+   "seFrustro": "Que solo señale la carita, sin hablar. Abrácele y mañana prueban la frase.",
+   "fuente": "Anexo 3 de 2.° año (Socioafectivo): «Juegos para expresar lo que siente y necesita» y «Expresión de emociones mediante el dibujo, el movimiento y el juego simbólico» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a expresar emociones con palabras · Adaptación del equipo: caritas con la frase «me siento… porque…».",
+   "logro": "Señala cómo se siente y dice la frase «me siento… porque…» con su ayuda."
+  },
+  "P": {
+   "titulo": "Dibujo cómo me siento",
+   "minutos": 10,
+   "materiales": [
+    "Hoja y lápiz o colores",
+    "Un muñeco o peluche"
+   ],
+   "preparar": "Tenga la hoja y el muñeco a mano.",
+   "decir": "Dibuja tu cara de hoy. Después me cuentas.",
+   "explicar": [
+    "Que dibuje una cara de cómo se siente hoy. Pregunte: «¿Cómo está esta cara? ¿Por qué?».",
+    "Jueguen con el muñeco: «Al muñeco se le rompió su juguete». Pregunte: «¿Cómo se siente? ¿Por qué?».",
+    "Que muestre con el cuerpo cómo camina el muñeco cuando está alegre y cuando está enojado."
+   ],
+   "practicar": [
+    "Que invente él otra cosa que le pasa al muñeco y diga cómo se siente.",
+    "Que le diga al muñeco qué puede hacer para sentirse mejor."
+   ],
+   "ayuda": [
+    "Pregunte siempre «¿por qué?» con interés, no como examen.",
+    "Si no quiere dibujar, que lo diga con el muñeco.",
+    "Nombre sus emociones también: le enseña con el ejemplo."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Dice la emoción con palabras, sin carita de apoyo.",
+     "Dice un porqué.",
+     "Usa el muñeco o el dibujo para mostrar lo que siente."
+    ]
+   },
+   "sinMateriales": "Sin muñeco, sirve una media con ojos dibujados o una cuchara de palo con cara.",
+   "seFrustro": "Vuelvan a las caritas para señalar. Terminen jugando con el muñeco a estar alegres.",
+   "fuente": "Anexo 3 de 2.° año (Socioafectivo): «Juegos para expresar lo que siente y necesita» y «Expresión de emociones mediante el dibujo, el movimiento y el juego simbólico» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a expresar emociones con palabras · Adaptación del equipo: dibujo de su cara y juego con un muñeco.",
+   "logro": "Dice con palabras cómo se siente él o el muñeco y por qué."
+  },
+  "L": {
+   "titulo": "Ronda de cómo estoy",
+   "minutos": 10,
+   "materiales": [],
+   "preparar": "Reúna a la familia en un momento tranquilo, por ejemplo la cena.",
+   "decir": "Cada uno va a decir cómo se siente hoy y por qué. Tú empiezas.",
+   "explicar": [
+    "Que diga con una frase cómo se siente y por qué, sin caritas.",
+    "Que cada persona de la familia diga lo suyo. Él escucha.",
+    "Pregúntele: «¿Qué puedes hacer cuando estás enojado o triste?». Escuchen sus ideas: respirar, pedir ayuda, contar hasta diez, un abrazo."
+   ],
+   "practicar": [
+    "Practiquen juntos una idea: respirar inflando la panza como globo, 3 veces.",
+    "La próxima vez que se enoje, recuérdele lo que él mismo propuso."
+   ],
+   "ayuda": [
+    "Respete lo que siente, aunque a usted le parezca poca cosa.",
+    "Hable usted también de sus emociones con calma.",
+    "Nadie se burla en la ronda."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Dice con una frase cómo se siente y por qué, sin carita de apoyo.",
+     "Propone algo para calmarse.",
+     "Escucha cuando hablan los demás."
+    ]
+   },
+   "sinMateriales": "Se puede hacer solo de a dos, usted y su hija o hijo.",
+   "seFrustro": "Que diga solo cómo se siente, y usted le ayuda con el porqué. Terminen respirando juntos.",
+   "fuente": "Anexo 3 de 2.° año (Socioafectivo): «Juegos para expresar lo que siente y necesita» y «Actúa con mayor autonomía ante situaciones de frustración», con Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a expresar emociones con palabras · Adaptación del equipo: ronda familiar de cómo estoy.",
+   "logro": "Dice con una frase cómo se siente y por qué, sin necesitar la carita de apoyo."
+  }
+ },
+ {
+  "id": "ini-2-sa-i1",
+  "grado": 2,
+  "area": "Inicial",
+  "aprendizaje": "Ayuda a sus compañeros y al adulto respetando acuerdos.",
+  "indicador": "Ayuda a sus compañeros y al adulto respetando acuerdos.",
+  "dominio": "Socioafectivo",
+  "N": {
+   "titulo": "Ponemos la mesa juntos",
+   "minutos": 10,
+   "materiales": [
+    "Cucharas, platos de plástico y vasos para la familia"
+   ],
+   "preparar": "Antes de comer, junten las cosas en la cocina.",
+   "decir": "Vamos a poner la mesa juntos. El acuerdo es: llevamos una cosa a la vez, caminando.",
+   "explicar": [
+    "Repitan juntos el acuerdo antes de empezar: «Una cosa a la vez, caminando».",
+    "Lleven las cosas juntos: usted un plato, él una cuchara. Muéstrele dónde va cada una.",
+    "Al terminar, miren la mesa y cuenten si hay una cuchara para cada persona."
+   ],
+   "practicar": [
+    "Hagan lo mismo para levantar la mesa.",
+    "Que le ayude a doblar ropa: usted dobla, él lleva cada prenda a su lugar."
+   ],
+   "ayuda": [
+    "Use platos de plástico o cosas que no se rompan.",
+    "Si corre, recuérdele el acuerdo con calma, una vez.",
+    "Agradezca: «Gracias, me ayudaste mucho»."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Lleva cosas a la mesa con usted.",
+     "Respeta el acuerdo con un recordatorio.",
+     "Termina la tarea."
+    ]
+   },
+   "sinMateriales": "Cualquier tarea sirve: guardar las compras, regar plantas, recoger juguetes.",
+   "seFrustro": "Que lleve solo las cucharas. Lo importante es que ayudó.",
+   "fuente": "Anexo 3 de 2.° año (Socioafectivo): «Coopera, respeta acuerdos y resuelve situaciones cotidianas» y Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a ayudar respetando acuerdos · Adaptación del equipo: poner la mesa juntos con un acuerdo.",
+   "logro": "Ayuda a poner la mesa con usted y respeta el acuerdo con un recordatorio."
+  },
+  "P": {
+   "titulo": "Ayudante del día",
+   "minutos": 10,
+   "materiales": [
+    "Cucharas o cuadernos para repartir",
+    "Juguetes para recoger"
+   ],
+   "preparar": "Antes de empezar, elijan un acuerdo sencillo y díganlo juntos. Por ejemplo: «Le doy a cada uno, sin tirar».",
+   "decir": "Hoy eres el ayudante del día de la casa. Te toca repartir y recoger.",
+   "explicar": [
+    "Que reparta una cuchara a cada persona de la familia, respetando el acuerdo.",
+    "Que recoja los juguetes y los guarde en su lugar.",
+    "Al final, que le cuente qué hizo como ayudante."
+   ],
+   "practicar": [
+    "Que pregunte a otra persona de la casa: «¿Te ayudo?» y la ayude en algo.",
+    "Repitan el ayudante del día otros días con otra tarea."
+   ],
+   "ayuda": [
+    "Recuerde el acuerdo solo antes de empezar.",
+    "Deje que lo haga a su manera aunque tarde más.",
+    "Agradezca delante de la familia."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Reparte a cada persona.",
+     "Cumple el acuerdo.",
+     "Termina sin que usted le insista."
+    ]
+   },
+   "sinMateriales": "Se puede repartir servilletas, pan o ropa limpia.",
+   "seFrustro": "Que reparta solo a dos personas. Agradezca su ayuda y terminen ahí.",
+   "fuente": "Anexo 3 de 2.° año (Socioafectivo): «Coopera, respeta acuerdos y resuelve situaciones cotidianas» y Anexo 3 de 2.° año (Motriz): «Participación en rutinas y responsabilidades del aula», llevado a la casa, con Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a ayudar respetando acuerdos · Adaptación del equipo: ayudante del día en casa.",
+   "logro": "Reparte y recoge como ayudante del día, respetando el acuerdo con un recordatorio como máximo."
+  },
+  "L": {
+   "titulo": "Los acuerdos de la casa",
+   "minutos": 15,
+   "materiales": [
+    "Una hoja y lápiz o colores"
+   ],
+   "preparar": "Siéntense juntos para hacer un cartel de acuerdos de la casa.",
+   "decir": "Vamos a hacer un cartel con los acuerdos de la casa. Tú los dibujas.",
+   "explicar": [
+    "Conversen 2 o 3 acuerdos: «Guardamos los juguetes», «Nos ayudamos», «Hablamos sin gritar». Que él dibuje cada uno.",
+    "Peguen el cartel en la pared.",
+    "Durante el día, que ayude a alguien (un hermano menor, la abuela, usted) a guardar cosas o amarrarse los zapatos, respetando el cartel."
+   ],
+   "practicar": [
+    "Que explique los acuerdos del cartel a otra persona de la casa.",
+    "Jueguen a la «tiendita» o a la «escuelita»: él ayuda al que no sabe."
+   ],
+   "ayuda": [
+    "No le recuerde los acuerdos: deje que mire el cartel.",
+    "Si no hay hermanos, que le ayude a usted o a un abuelo.",
+    "Reconozca la ayuda: «Ayudaste sin que te pida»."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Ofrece ayuda a alguien.",
+     "Respeta los acuerdos sin recordatorio.",
+     "Explica un acuerdo del cartel."
+    ]
+   },
+   "sinMateriales": "Si no hay hoja, que diga los acuerdos de memoria y usted los repite cada mañana.",
+   "seFrustro": "Hagan un solo acuerdo y practiquen ese. Celebren cuando lo cumpla.",
+   "fuente": "Anexo 3 de 2.° año (Socioafectivo): «Coopera, respeta acuerdos y resuelve situaciones cotidianas» y «Juegos de roles sobre situaciones de la vida cotidiana» (Motriz), con Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a ayudar respetando acuerdos · Adaptación del equipo: cartel de acuerdos dibujado por el niño.",
+   "logro": "Ayuda a otra persona en una tarea y respeta los acuerdos de la casa sin recordatorio."
+  }
+ },
+ {
+  "id": "ini-2-sa-i2",
+  "grado": 2,
+  "area": "Inicial",
+  "aprendizaje": "Realiza acciones de autonomía y autocuidado por motivación propia.",
+  "indicador": "Realiza acciones de autonomía y autocuidado por motivación propia.",
+  "dominio": "Socioafectivo",
+  "N": {
+   "titulo": "Mi tarjeta de dibujos",
+   "minutos": 10,
+   "materiales": [
+    "Un cartón o una hoja",
+    "Lápiz"
+   ],
+   "preparar": "Dibuje en el cartón 3 pasos para cuando llega a casa: colgar la mochila, lavarse las manos, guardar los zapatos.",
+   "decir": "Esta es tu tarjeta. Te dice qué hacer cuando llegas a casa.",
+   "explicar": [
+    "Peguen la tarjeta cerca de la puerta, a su altura.",
+    "Al llegar, miren juntos la tarjeta y hagan cada paso, uno por uno, señalando el dibujo.",
+    "Pregúntele: «¿Qué sigue en tu tarjeta?»."
+   ],
+   "practicar": [
+    "Hagan lo mismo todos los días de la semana.",
+    "Que le muestre la tarjeta a otra persona de la casa y le explique los dibujos."
+   ],
+   "ayuda": [
+    "Hágalo todos los días a la misma hora: la rutina ayuda.",
+    "Felicítele por cada paso: «¡Colgaste tu mochila!».",
+    "Pocos pasos: tres alcanzan."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Mira la tarjeta cuando usted le recuerda.",
+     "Hace los pasos de la tarjeta con usted.",
+     "Dice qué sigue."
+    ]
+   },
+   "sinMateriales": "Si no hay cartón, dibuje en una hoja y péguela con cinta o con un clavo.",
+   "seFrustro": "Quédense con un solo paso (lavarse las manos). Agreguen otro cuando ya lo haga.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Participación en rutinas y responsabilidades del aula» y (Socioafectivo): «Actúa con mayor autonomía ante situaciones de frustración» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso: requiere apoyo intensivo» (modelado y acompañamiento cercano, con apoyo verbal, gestual y físico), aplicada aquí a la autonomía y el autocuidado · Adaptación del equipo: tarjeta de dibujos para la rutina de llegada.",
+   "logro": "Hace los pasos de su tarjeta cuando usted le recuerda mirarla."
+  },
+  "P": {
+   "titulo": "Lo hago y lo marco",
+   "minutos": 10,
+   "materiales": [
+    "La tarjeta de dibujos",
+    "Un lápiz o crayón"
+   ],
+   "preparar": "Agregue a la tarjeta un cuadradito al lado de cada dibujo para marcar.",
+   "decir": "Hoy tú miras tu tarjeta solito y marcas lo que vas haciendo.",
+   "explicar": [
+    "Al llegar, solo diga: «Mira tu tarjeta». No diga los pasos.",
+    "Que haga cada paso y marque con una raya o una estrella el cuadradito.",
+    "Antes de comer, que se lave las manos solo y lo marque."
+   ],
+   "practicar": [
+    "Que borre o tape las marcas al día siguiente para volver a empezar.",
+    "Al final del día, que cuente cuántas estrellas tiene."
+   ],
+   "ayuda": [
+    "Un solo recordatorio: «Mira tu tarjeta».",
+    "Si se olvida un paso, pregunte: «¿Qué falta en tu tarjeta?».",
+    "Celebre las estrellas, no las que faltan."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Hace la rutina mirando la tarjeta.",
+     "Marca lo que hizo.",
+     "Necesita un recordatorio como máximo."
+    ]
+   },
+   "sinMateriales": "Las marcas pueden ser piedritas que pone en un vaso por cada paso cumplido.",
+   "seFrustro": "Vuelvan a hacer los pasos juntos. Que marque igual: también vale.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Participación en rutinas y responsabilidades del aula» y (Socioafectivo): «Actúa con mayor autonomía ante situaciones de frustración» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «En proceso» (acompañamiento supervisado, con menos apoyo, y seguimiento de su autonomía), aplicada aquí a la autonomía y el autocuidado · Adaptación del equipo: marcar lo hecho en la tarjeta.",
+   "logro": "Hace su rutina mirando la tarjeta y marcando cada paso, con un solo recordatorio."
+  },
+  "L": {
+   "titulo": "Lo hago solito",
+   "minutos": 10,
+   "materiales": [],
+   "preparar": "Este día no le recuerde la rutina. Solo observe.",
+   "decir": "Hoy vas a cuidarte tú solito, sin que nadie te diga. A la noche me cuentas qué hiciste.",
+   "explicar": [
+    "Durante el día, no le diga nada sobre lavarse, guardar o abrigarse. Observe qué hace por su cuenta.",
+    "Fíjese si se lava las manos antes de comer, si guarda sus cosas y si se abriga cuando hace frío.",
+    "En la noche pregúntele: «¿Qué hiciste hoy para cuidarte?». Que le cuente."
+   ],
+   "practicar": [
+    "Que piense una cosa nueva para cuidarse mañana (cepillarse los dientes solo, ordenar su ropa).",
+    "Que le recuerde a un hermano menor lavarse las manos."
+   ],
+   "ayuda": [
+    "Aguante las ganas de recordarle: hoy importa lo que hace solo.",
+    "Agradezca lo que hizo, sin mencionar lo que olvidó.",
+    "Si un día no lo hace, vuelvan a la tarjeta."
+   ],
+   "comprobar": {
+    "tipo": "observar",
+    "items": [
+     "Se lava las manos antes de comer sin que se lo pidan.",
+     "Guarda sus cosas solo.",
+     "Se abriga cuando hace frío por su cuenta.",
+     "Cuenta qué hizo para cuidarse."
+    ]
+   },
+   "sinMateriales": "No hace falta nada: es lo que pasa en un día normal.",
+   "seFrustro": "Vuelvan a la tarjeta con dibujos unos días más. No es un retroceso: es parte de aprender.",
+   "fuente": "Anexo 3 de 2.° año (Motriz): «Participación en rutinas y responsabilidades del aula» y (Socioafectivo): «Actúa con mayor autonomía ante situaciones de frustración» · Secuencia metodológica de Educación Inicial, 1.er año (Motriz), grupo «Logrado: fortalecimiento» (nuevos desafíos, práctica supervisada y práctica autónoma), aplicada aquí a la autonomía y el autocuidado · Adaptación del equipo: un día sin recordatorios y conversación en la noche.",
+   "logro": "Hace por iniciativa propia dos acciones de autocuidado del día, como lavarse las manos y guardar sus cosas, sin que se le pida."
+  }
+ }
+]

@@ -56,6 +56,8 @@ export function borradorNuevoPDC({ nivel, grado, paralelo, area, trimestre, numP
       unidad_educativa: config.institucion ?? '',
       director: config.director ?? '',
       maestro: config.maestro ?? '',
+      // Lo pide el cuaderno para su curso: es de los del maestro (05-11-2026).
+      destino: 'mios',
     },
     pdc: {
       areas: [

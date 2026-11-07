@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 420" role="img" aria-label="Arriba, suma 28 + 15: 28 son 2 rayas y 8 puntitos; 15 es 1 raya y 5 puntitos. Juntos son 3 rayas y 13 puntitos; 10 puntitos encerrados se cambian por 1 raya nueva y quedan 4 rayas y 3 puntitos: 43. Abajo, resta 42 − 17: 42 son 4 rayas y 2 puntitos; una raya se cambia por 10 puntitos y quedan 3 rayas y 12 puntitos; se tachan 1 raya y 7 puntitos y quedan 2 rayas y 5 puntitos: 25." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="10" y="20" font-size="15" text-anchor="start">Sumar: 28 + 15</text>
+<polygon points="12.5,34 12.5,84 19.5,84 19.5,34" class="warm"/><polygon points="12.5,34 12.5,84 19.5,84 19.5,34" class="ink" stroke-width="2"/>
+<polygon points="26.5,34 26.5,84 33.5,84 33.5,34" class="warm"/><polygon points="26.5,34 26.5,84 33.5,84 33.5,34" class="ink" stroke-width="2"/>
+<circle cx="46" cy="38" r="4.5" class="ink-fill"/>
+<circle cx="58" cy="38" r="4.5" class="ink-fill"/>
+<circle cx="46" cy="50" r="4.5" class="ink-fill"/>
+<circle cx="58" cy="50" r="4.5" class="ink-fill"/>
+<circle cx="46" cy="62" r="4.5" class="ink-fill"/>
+<circle cx="58" cy="62" r="4.5" class="ink-fill"/>
+<circle cx="46" cy="74" r="4.5" class="ink-fill"/>
+<circle cx="58" cy="74" r="4.5" class="ink-fill"/>
+<text class="lbl b" x="52" y="106" font-size="15" text-anchor="middle">28</text>
+<text class="lbl b" x="86" y="66" font-size="20" text-anchor="middle">+</text>
+<polygon points="102.5,34 102.5,84 109.5,84 109.5,34" class="warm"/><polygon points="102.5,34 102.5,84 109.5,84 109.5,34" class="ink" stroke-width="2"/>
+<circle cx="122" cy="38" r="4.5" class="ink-fill"/>
+<circle cx="134" cy="38" r="4.5" class="ink-fill"/>
+<circle cx="122" cy="50" r="4.5" class="ink-fill"/>
+<circle cx="134" cy="50" r="4.5" class="ink-fill"/>
+<circle cx="122" cy="62" r="4.5" class="ink-fill"/>
+<text class="lbl b" x="122" y="106" font-size="15" text-anchor="middle">15</text>
+<line x1="150" y1="60" x2="172" y2="60" class="ink" stroke-width="2.5"/><polyline points="165,63.8 172,60 165,56.2" class="ink" stroke-width="2.5"/>
+<polygon points="182.5,34 182.5,84 189.5,84 189.5,34" class="warm"/><polygon points="182.5,34 182.5,84 189.5,84 189.5,34" class="ink" stroke-width="2"/>
+<polygon points="196.5,34 196.5,84 203.5,84 203.5,34" class="warm"/><polygon points="196.5,34 196.5,84 203.5,84 203.5,34" class="ink" stroke-width="2"/>
+<polygon points="210.5,34 210.5,84 217.5,84 217.5,34" class="warm"/><polygon points="210.5,34 210.5,84 217.5,84 217.5,34" class="ink" stroke-width="2"/>
+<ellipse cx="240" cy="62" rx="18" ry="36" class="soft"/><ellipse cx="240" cy="62" rx="18" ry="36" class="ink" stroke-width="1.8" stroke-dasharray="3 4"/>
+<circle cx="234" cy="38" r="4.5" class="ink-fill"/>
+<circle cx="246" cy="38" r="4.5" class="ink-fill"/>
+<circle cx="234" cy="50" r="4.5" class="ink-fill"/>
+<circle cx="246" cy="50" r="4.5" class="ink-fill"/>
+<circle cx="234" cy="62" r="4.5" class="ink-fill"/>
+<circle cx="246" cy="62" r="4.5" class="ink-fill"/>
+<circle cx="234" cy="74" r="4.5" class="ink-fill"/>
+<circle cx="246" cy="74" r="4.5" class="ink-fill"/>
+<circle cx="234" cy="86" r="4.5" class="ink-fill"/>
+<circle cx="246" cy="86" r="4.5" class="ink-fill"/>
+<circle cx="270" cy="46" r="4.5" class="ink-fill"/>
+<circle cx="270" cy="60" r="4.5" class="ink-fill"/>
+<circle cx="270" cy="74" r="4.5" class="ink-fill"/>
+<text class="lbl" x="240" y="118" font-size="13" text-anchor="middle">10 puntitos = 1 raya</text>
+<line x1="240" y1="126" x2="240" y2="140" class="ink" stroke-width="2.5"/><polyline points="236.2,133 240,140 243.8,133" class="ink" stroke-width="2.5"/>
+<polygon points="182.5,152 182.5,196 189.5,196 189.5,152" class="warm"/><polygon points="182.5,152 182.5,196 189.5,196 189.5,152" class="ink" stroke-width="2"/>
+<polygon points="196.5,152 196.5,196 203.5,196 203.5,152" class="warm"/><polygon points="196.5,152 196.5,196 203.5,196 203.5,152" class="ink" stroke-width="2"/>
+<polygon points="210.5,152 210.5,196 217.5,196 217.5,152" class="warm"/><polygon points="210.5,152 210.5,196 217.5,196 217.5,152" class="ink" stroke-width="2"/>
+<polygon points="224.5,152 224.5,196 231.5,196 231.5,152" class="green"/><polygon points="224.5,152 224.5,196 231.5,196 231.5,152" class="ink" stroke-width="2"/>
+<circle cx="246" cy="158" r="4.5" class="ink-fill"/>
+<circle cx="246" cy="172" r="4.5" class="ink-fill"/>
+<circle cx="246" cy="186" r="4.5" class="ink-fill"/>
+<text class="lbl" x="10" y="168" font-size="14" text-anchor="start">4 rayas y</text>
+<text class="lbl" x="10" y="188" font-size="14" text-anchor="start">3 puntitos:</text>
+<text class="lbl b" x="290" y="184" font-size="20" text-anchor="middle">43</text>
+<line x1="10" y1="214" x2="330" y2="214" class="ink" stroke-width="1.5" stroke-dasharray="4 6"/>
+<text class="lbl b" x="10" y="240" font-size="15" text-anchor="start">Restar: 42 − 17</text>
+<polygon points="12.5,254 12.5,304 19.5,304 19.5,254" class="warm"/><polygon points="12.5,254 12.5,304 19.5,304 19.5,254" class="ink" stroke-width="2"/>
+<polygon points="26.5,254 26.5,304 33.5,304 33.5,254" class="warm"/><polygon points="26.5,254 26.5,304 33.5,304 33.5,254" class="ink" stroke-width="2"/>
+<polygon points="40.5,254 40.5,304 47.5,304 47.5,254" class="warm"/><polygon points="40.5,254 40.5,304 47.5,304 47.5,254" class="ink" stroke-width="2"/>
+<polygon points="54.5,254 54.5,304 61.5,304 61.5,254" class="warm"/><polygon points="54.5,254 54.5,304 61.5,304 61.5,254" class="ink" stroke-width="2"/>
+<line x1="49" y1="270" x2="67" y2="288" class="ink" stroke-width="2.5"/><line x1="49" y1="288" x2="67" y2="270" class="ink" stroke-width="2.5"/>
+<circle cx="74" cy="266" r="4.5" class="ink-fill"/>
+<circle cx="86" cy="266" r="4.5" class="ink-fill"/>
+<text class="lbl b" x="44" y="326" font-size="15" text-anchor="middle">42</text>
+<line x1="100" y1="279" x2="124" y2="279" class="ink" stroke-width="2.5"/><polyline points="117,282.8 124,279 117,275.2" class="ink" stroke-width="2.5"/>
+<text class="lbl" x="112" y="326" font-size="13" text-anchor="middle">1 raya = 10</text>
+<circle cx="140" cy="260" r="4.5" class="ink-fill"/>
+<circle cx="152" cy="260" r="4.5" class="ink-fill"/>
+<circle cx="140" cy="272" r="4.5" class="ink-fill"/>
+<circle cx="152" cy="272" r="4.5" class="ink-fill"/>
+<circle cx="140" cy="284" r="4.5" class="ink-fill"/>
+<circle cx="152" cy="284" r="4.5" class="ink-fill"/>
+<circle cx="140" cy="296" r="4.5" class="ink-fill"/>
+<circle cx="152" cy="296" r="4.5" class="ink-fill"/>
+<circle cx="140" cy="308" r="4.5" class="ink-fill"/>
+<circle cx="152" cy="308" r="4.5" class="ink-fill"/>
+<text class="lbl" x="220" y="270" font-size="14" text-anchor="start">Cambia 1 raya</text>
+<text class="lbl" x="220" y="290" font-size="14" text-anchor="start">por 10 puntitos</text>
+<polygon points="12.5,350 12.5,400 19.5,400 19.5,350" class="warm"/><polygon points="12.5,350 12.5,400 19.5,400 19.5,350" class="ink" stroke-width="2"/>
+<polygon points="26.5,350 26.5,400 33.5,400 33.5,350" class="warm"/><polygon points="26.5,350 26.5,400 33.5,400 33.5,350" class="ink" stroke-width="2"/>
+<polygon points="40.5,350 40.5,400 47.5,400 47.5,350" class="warm"/><polygon points="40.5,350 40.5,400 47.5,400 47.5,350" class="ink" stroke-width="2"/>
+<line x1="35" y1="366" x2="53" y2="384" class="ink" stroke-width="2.5"/><line x1="35" y1="384" x2="53" y2="366" class="ink" stroke-width="2.5"/>
+<circle cx="70" cy="354" r="4.5" class="ink-fill"/>
+<circle cx="88" cy="354" r="4.5" class="ink-fill"/>
+<circle cx="106" cy="354" r="4.5" class="ink-fill"/>
+<circle cx="124" cy="354" r="4.5" class="ink-fill"/>
+<circle cx="70" cy="372" r="4.5" class="ink-fill"/>
+<circle cx="88" cy="372" r="4.5" class="ink-fill"/>
+<line x1="82" y1="366" x2="94" y2="378" class="ink" stroke-width="2"/><line x1="82" y1="378" x2="94" y2="366" class="ink" stroke-width="2"/>
+<circle cx="106" cy="372" r="4.5" class="ink-fill"/>
+<line x1="100" y1="366" x2="112" y2="378" class="ink" stroke-width="2"/><line x1="100" y1="378" x2="112" y2="366" class="ink" stroke-width="2"/>
+<circle cx="124" cy="372" r="4.5" class="ink-fill"/>
+<line x1="118" y1="366" x2="130" y2="378" class="ink" stroke-width="2"/><line x1="118" y1="378" x2="130" y2="366" class="ink" stroke-width="2"/>
+<circle cx="70" cy="390" r="4.5" class="ink-fill"/>
+<line x1="64" y1="384" x2="76" y2="396" class="ink" stroke-width="2"/><line x1="64" y1="396" x2="76" y2="384" class="ink" stroke-width="2"/>
+<circle cx="88" cy="390" r="4.5" class="ink-fill"/>
+<line x1="82" y1="384" x2="94" y2="396" class="ink" stroke-width="2"/><line x1="82" y1="396" x2="94" y2="384" class="ink" stroke-width="2"/>
+<circle cx="106" cy="390" r="4.5" class="ink-fill"/>
+<line x1="100" y1="384" x2="112" y2="396" class="ink" stroke-width="2"/><line x1="100" y1="396" x2="112" y2="384" class="ink" stroke-width="2"/>
+<circle cx="124" cy="390" r="4.5" class="ink-fill"/>
+<line x1="118" y1="384" x2="130" y2="396" class="ink" stroke-width="2"/><line x1="118" y1="396" x2="130" y2="384" class="ink" stroke-width="2"/>
+<text class="lbl" x="150" y="366" font-size="14" text-anchor="start">Quita 1 raya</text>
+<text class="lbl" x="150" y="386" font-size="14" text-anchor="start">y 7 puntitos.</text>
+<text class="lbl" x="150" y="406" font-size="14" text-anchor="start">Quedan 2 rayas y 5:</text>
+<text class="lbl b" x="316" y="400" font-size="20" text-anchor="middle">25</text>
+</svg>

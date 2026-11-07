@@ -48,6 +48,17 @@ export const MOLDES = {
     { min: 18, parte: 'Cuadernillo: página de la clase', donde: 'aula' },
     { min: 4, parte: 'Cierre: ¿qué aprendí? · ¿cómo me porté?', donde: 'aula' },
   ],
+  // Matemática (10-10-2026): todo en el aula. El juego también se juega en el
+  // aula: es donde el número se manipula, no sólo se escucha.
+  matematica: [
+    { min: 3, parte: 'Saludo, asistencia (QR) y reto del día', donde: 'aula' },
+    { min: 8, parte: 'Activación: cálculo mental', donde: 'aula', campo: 'calentamiento' },
+    { min: 15, parte: 'Explicación con material concreto', donde: 'aula', campo: 'explicacion' },
+    { min: 20, parte: 'Ejercicios guiados', donde: 'aula', campo: 'ejercicios' },
+    { min: 12, parte: 'Juego matemático', donde: 'aula', campo: 'juego' },
+    { min: 18, parte: 'Cuadernillo: página de la clase', donde: 'aula' },
+    { min: 4, parte: 'Cierre: ¿qué aprendí? · ¿cómo me porté?', donde: 'aula' },
+  ],
 }
 
 /**

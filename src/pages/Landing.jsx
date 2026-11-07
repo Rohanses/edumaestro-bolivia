@@ -80,7 +80,7 @@ const FAQ = [
 export default function Landing() {
   useEffect(() => track('landing_vista'), [])
   return (
-    <div className="min-h-screen">
+    <main className="min-h-screen">
       <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">
         {/* Encabezado */}
         <header className="flex items-center justify-between gap-3">
@@ -114,19 +114,58 @@ export default function Landing() {
             Secundaria o Modular Multigrado con el catálogo curricular — eliges los temas, la app
             sugiere el plan completo y lo descargas en Word.
           </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              to="/register"
-              className="btn-grad w-full rounded-xl px-8 py-3.5 text-base font-medium text-white sm:w-auto"
-            >
-              Crear mi cuenta gratis
-            </Link>
-            <Link
-              to="/login"
-              className="glass w-full rounded-xl px-8 py-3.5 text-base font-medium text-slate-700 sm:w-auto"
-            >
-              Ya tengo cuenta
-            </Link>
+          {/* Maestros y familias entran por puertas distintas: la misma pareja de
+              botones para los dos hacía que un padre terminara en el registro del
+              maestro (y le pidiera unidad educativa y créditos). */}
+          <p className="mt-8 text-sm font-semibold text-slate-700">¿Cómo quieres entrar?</p>
+          <div className="mx-auto mt-3 grid max-w-3xl gap-3 text-left sm:grid-cols-2">
+            <div className="flex flex-col rounded-2xl border-2 border-primary/30 bg-card p-5 shadow-sm">
+              <p className="text-3xl" aria-hidden="true">
+                📘
+              </p>
+              <p className="mt-2 text-lg font-bold text-slate-900">Soy maestra o maestro</p>
+              <p className="mt-1 flex-1 text-sm text-slate-600">
+                Arma tus PDC y lleva tu cuaderno pedagógico.
+              </p>
+              <Link
+                to="/register"
+                className="btn-grad mt-4 rounded-xl px-6 py-3 text-center text-base font-medium text-white"
+              >
+                Crear mi cuenta gratis
+              </Link>
+              <Link
+                to="/login"
+                className="mt-2 rounded-xl px-6 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+              >
+                Ya tengo cuenta de maestro
+              </Link>
+            </div>
+            <div className="flex flex-col rounded-2xl border-2 border-success/30 bg-success/5 p-5 shadow-sm">
+              <p className="text-3xl" aria-hidden="true">
+                👨‍👩‍👧
+              </p>
+              <p className="mt-2 text-lg font-bold text-slate-900">Soy mamá o papá</p>
+              <p className="mt-1 flex-1 text-sm text-slate-600">
+                Actividades de 10 a 15 minutos para ayudar a tu hijo en casa con los aprendizajes
+                fundamentales de su curso. Gratis.
+              </p>
+              {/* El respaldo oficial es lo que le da confianza a una familia: no son
+                  tareas inventadas, son los aprendizajes que el Ministerio prioriza. */}
+              <p className="mt-2 rounded-lg bg-success/10 px-2.5 py-1.5 text-xs font-medium text-success">
+                Basado en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026
+                del Ministerio de Educación
+              </p>
+              <Link
+                to="/familia/entrar"
+                onClick={() => track('landing_familia')}
+                className="mt-4 rounded-xl bg-success px-6 py-3 text-center text-base font-medium text-white transition-opacity hover:opacity-90"
+              >
+                Entrar al Espacio familia
+              </Link>
+              <p className="mt-2 py-2.5 text-center text-xs text-slate-500">
+                Para crear tu cuenta o entrar si ya la tienes
+              </p>
+            </div>
           </div>
         </section>
 
@@ -285,6 +324,6 @@ export default function Landing() {
       </div>
 
       <BotonesFlotantes mensaje="Hola, quiero información sobre PDCFast Bolivia." />
-    </div>
+    </main>
   )
 }

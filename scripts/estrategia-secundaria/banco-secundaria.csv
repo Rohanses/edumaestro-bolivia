@@ -1,0 +1,121 @@
+id,area,capacidad,anios,titulo,que_se_hace,evidencia,criterio_1a4
+b.lex.lec.a1,lex,lec,1-3,Detectives del menú,"En parejas reciben el menú en inglés de un café imaginario de Cochabamba y, contra reloj, encuentran precios, ingredientes y el plato más barato para un cliente con 20 Bs.",Menú subrayado con las respuestas.,1
+b.lex.lec.a2,lex,lec,1-3,Tarjetas revueltas,"Ordenan tarjetas con las partes de un cuento corto en inglés (inicio, problema, final) usando palabras pista como first, then, finally, y lo leen en voz alta como quedó.",Cuento ordenado y pegado en el cuaderno.,1
+b.lex.lec.a3,lex,lec,1-3,¿Verdad o mentira?,Leen el perfil en inglés de un estudiante de otro país y juegan a levantar la mano verde o roja ante frases del profesor; quien acierta explica con la línea del texto.,Lista de frases con V/F y la línea que lo prueba.,1
+b.lex.lec.b1,lex,lec,4-6,El anuncio que miente,"Leen anuncios publicitarios en inglés y buscan qué prometen sin decirlo (letra chica, palabras como «up to», «only»), y votan cuál engaña más.","Tabla: lo que dice, lo que insinúa, por qué engaña.",3
+b.lex.lec.b2,lex,lec,4-6,"Dos titulares, un hecho",Comparan dos titulares en inglés sobre la misma noticia de Bolivia y deducen qué quiere que pienses cada medio.,Cuadro comparativo con la intención de cada titular.,2
+b.lex.lec.b3,lex,lec,4-6,Escape room de lectura,"En grupos resuelven 4 candados leyendo instrucciones, un mapa y un correo en inglés; cada respuesta da el número del siguiente candado.",Hoja de ruta con los 4 códigos y de dónde salieron.,4
+b.lex.esc.a1,lex,esc,1-3,Postal desde Bolivia,Escriben una postal en inglés a un amigo extranjero describiendo un lugar de su municipio con 5 frases y 3 adjetivos.,Postal ilustrada.,1
+b.lex.esc.a2,lex,esc,1-3,La receta de mi abuela,"Escriben en inglés los pasos de una receta de casa (api, sonso, salteña) usando verbos de instrucción: mix, add, cook.",Receta con pasos numerados.,2
+b.lex.esc.a3,lex,esc,1-3,Chat corregido,"Reciben un chat en inglés con 6 errores escondidos, los encuentran en parejas y reescriben los mensajes bien.",Chat corregido con los errores marcados.,4
+b.lex.esc.b1,lex,esc,4-6,Reseña de 5 estrellas,"Escriben una reseña en inglés de una película, serie o canción con opinión, dos razones y una recomendación.",Reseña de un párrafo con estrellas.,2
+b.lex.esc.b2,lex,esc,4-6,Carta al alcalde,"Redactan un correo formal en inglés a un alcalde de una ciudad hermana proponiendo un intercambio, cuidando saludo, propósito y cierre.",Correo formal revisado.,3
+b.lex.esc.b3,lex,esc,4-6,Microcuento de 50 palabras,Escriben un microcuento de exactamente 50 palabras en inglés con giro final; luego lo recortan y pulen con un compañero.,Borrador y versión final de 50 palabras.,4
+b.lex.ora.a1,lex,ora,1-3,Entrevista relámpago,"En parejas se entrevistan en inglés con 5 preguntas (name, age, hobby, favourite food, dream) y presentan al compañero en 30 segundos.",Ficha de la entrevista y lista de cotejo.,1
+b.lex.ora.a2,lex,ora,1-3,Mímica y adivina,Un estudiante actúa una acción o profesión y su equipo debe decirla en inglés con una frase completa: «You are cooking».,Registro de frases correctas por equipo.,4
+b.lex.ora.a3,lex,ora,1-3,Guía turístico por un minuto,"Cada uno presenta en inglés un lugar de Bolivia con una foto, como si guiara a turistas, durante un minuto.",Audio o grabación breve y rúbrica.,1
+b.lex.ora.b1,lex,ora,4-6,Debate express,Debaten en inglés en 2 equipos un tema cercano (¿celular en clase?) con turnos de 1 minuto y una réplica obligatoria.,Lista de cotejo de argumentos y réplicas.,2
+b.lex.ora.b2,lex,ora,4-6,Podcast del curso,"Graban en grupos un podcast de 3 minutos en inglés sobre un tema de su elección, con intro, entrevista y cierre.",Audio del podcast y guion.,4
+b.lex.ora.b3,lex,ora,4-6,El reclamo en la tienda,Simulan en parejas un reclamo en inglés por un producto fallado: uno reclama con cortesía y el otro responde y negocia.,Rúbrica de la simulación.,3
+b.lex.log.a1,lex,log,1-3,Bingo de números,"Juegan bingo con números grandes, fechas y precios dictados en inglés; quien gana lee su cartón en voz alta.",Cartón de bingo completado.,1
+b.lex.log.a2,lex,log,1-3,Horarios de viaje,Con una tabla de buses en inglés calculan cuánto dura un viaje La Paz-Oruro y a qué hora llegan si salen tarde.,Respuestas con el cálculo en inglés.,2
+b.lex.log.a3,lex,log,1-3,Encuesta del curso,Hacen una encuesta en inglés («How many…?») y presentan los resultados en un gráfico de barras con títulos en inglés.,Gráfico de barras rotulado en inglés.,1
+b.lex.log.b1,lex,log,4-6,Presupuesto del viaje,"Planean en inglés un viaje de fin de curso con un presupuesto fijo, comparando precios en dólares y bolivianos.",Presupuesto en tabla con conversiones.,2
+b.lex.log.b2,lex,log,4-6,Acertijos lógicos,Resuelven en equipos acertijos lógicos escritos en inglés (quién vive en qué casa) y explican el razonamiento en inglés.,Acertijo resuelto con la explicación.,3
+b.lex.log.b3,lex,log,4-6,Infografía de datos,"Interpretan una infografía en inglés sobre uso de internet y escriben 3 conclusiones con comparativos (more than, less than).",Tres conclusiones con datos.,3
+b.lex.ind.a1,lex,ind,1-3,Palabras que usamos,"Investigan cuántas palabras en inglés usan sin darse cuenta (wifi, like, show) observando un día en el colegio y la casa.",Lista clasificada de palabras y dónde se escucharon.,2
+b.lex.ind.a2,lex,ind,1-3,Encuesta de gustos,"Formulan una pregunta en inglés, encuestan a 10 compañeros y sacan una conclusión sencilla.",Tabla de datos y conclusión en una frase.,2
+b.lex.ind.a3,lex,ind,1-3,Cazadores de etiquetas,Revisan envases de productos en casa y averiguan qué información está en inglés y por qué.,Fotos o dibujos de etiquetas y conclusión.,3
+b.lex.ind.b1,lex,ind,4-6,¿Inglés para qué?,Investigan en qué trabajos de su región se usa el inglés entrevistando a dos personas y presentan hallazgos.,Informe breve con citas de las entrevistas.,2
+b.lex.ind.b2,lex,ind,4-6,Canciones y gramática,"Eligen tres canciones en inglés, buscan un tiempo verbal que se repite y formulan una hipótesis de por qué se usa.",Tabla de ejemplos e hipótesis.,3
+b.lex.ind.b3,lex,ind,4-6,Feria de proyectos en inglés,Investigan un tema científico sencillo y lo presentan en un póster en inglés en una minifería del curso.,Póster en inglés y preguntas respondidas.,4
+b.cos.lec.a1,cos,lec,1-3,El dilema del día,Leen un dilema corto (encontrar una billetera con dinero) y en grupos subrayan qué valores choca cada opción antes de votar.,Dilema subrayado con los valores en juego.,1
+b.cos.lec.a2,cos,lec,1-3,Frases de filósofos en el bus,"Leen frases breves de filósofos y las relacionan, como en un juego de memoria, con situaciones de la vida diaria en Bolivia.",Pares frase-situación con una explicación.,2
+b.cos.lec.a3,cos,lec,1-3,¿Qué siente el personaje?,Leen un relato breve y anotan en un «emocionómetro» qué siente el personaje en cada momento y qué pistas del texto lo muestran.,Emocionómetro con citas del texto.,2
+b.cos.lec.b1,cos,lec,4-6,Tribunal de las ideas,"Leen dos textos opuestos sobre un tema (libertad y normas) y, como jueces, señalan qué argumento está mejor sostenido.",Veredicto escrito con las razones.,3
+b.cos.lec.b2,cos,lec,4-6,Mitos y razones,Comparan un mito andino o amazónico con una explicación filosófica del mismo fenómeno y buscan qué pregunta responden ambos.,Cuadro mito-razón con la pregunta común.,4
+b.cos.lec.b3,cos,lec,4-6,Cazafalacias,"Leen comentarios de redes sociales y cazan falacias (ataque a la persona, generalización) con tarjetas de nombre.",Lista de comentarios con la falacia y su corrección.,3
+b.cos.esc.a1,cos,esc,1-3,Carta a mi yo de 25 años,"Escriben una carta a sí mismos en el futuro con tres metas, un miedo y un consejo.","Carta en sobre cerrado, con lista de cotejo.",1
+b.cos.esc.a2,cos,esc,1-3,Mi código personal,"Redactan 5 reglas de vida propias, cada una con su porqué, y las ordenan de la más a la menos importante.",Código personal ordenado y justificado.,2
+b.cos.esc.a3,cos,esc,1-3,El diario de una emoción,Durante la semana escriben tres entradas breves sobre una emoción que vivieron y qué la provocó.,Tres entradas de diario.,3
+b.cos.esc.b1,cos,esc,4-6,Ensayo de una página,"Escriben un ensayo breve respondiendo «¿Se puede ser feliz sin redes sociales?» con tesis, dos argumentos y cierre.",Ensayo con estructura marcada.,2
+b.cos.esc.b2,cos,esc,4-6,Si yo fuera Sócrates,Escriben un diálogo en el que un filósofo pregunta a un estudiante actual sobre un problema de hoy.,Diálogo escrito de una página.,3
+b.cos.esc.b3,cos,esc,4-6,Revisión cruzada,Intercambian sus ensayos y revisan con una pauta: ¿la tesis se entiende? ¿los argumentos la sostienen? Luego reescriben.,Versión corregida con la pauta del compañero.,4
+b.cos.ora.a1,cos,ora,1-3,Círculo de la pregunta,"Sentados en círculo, cada uno responde a una gran pregunta (¿qué es la amistad?) en un minuto y el siguiente debe retomar lo que dijo el anterior.",Registro de ideas del círculo.,3
+b.cos.ora.a2,cos,ora,1-3,Cuatro esquinas,El profesor lee una afirmación y cada uno va a la esquina de «muy de acuerdo» a «muy en desacuerdo»; luego cada esquina defiende su postura.,Lista de cotejo de participación.,2
+b.cos.ora.a3,cos,ora,1-3,Cuéntalo con el cuerpo,Explican un sentimiento solo con gestos y luego con palabras; el curso comenta qué ayudó más a entender.,Rúbrica de expresión verbal y no verbal.,4
+b.cos.ora.b1,cos,ora,4-6,Juicio a un personaje,"Organizan un juicio a un personaje histórico o de película con fiscal, defensa y jurado, argumentando con valores.",Acta del juicio y rúbrica de argumentos.,2
+b.cos.ora.b2,cos,ora,4-6,Café filosófico,"En mesas de 4 discuten una pregunta, rotan de mesa y llevan la mejor idea de la anterior.",Mapa de ideas por mesa.,3
+b.cos.ora.b3,cos,ora,4-6,Charla TED de 3 minutos,"Preparan una charla breve sobre una idea que les cambió la forma de pensar, con apoyo visual.",Grabación o rúbrica de la charla.,1
+b.cos.log.a1,cos,log,1-3,Silogismos con memes,"Arman silogismos (todos los…, algunos…, entonces…) a partir de memes y deciden si la conclusión es válida.",Tres silogismos con su validez.,1
+b.cos.log.a2,cos,log,1-3,Acertijo de los tres sombreros,Resuelven en equipos acertijos de lógica clásica y explican paso a paso cómo llegaron.,Acertijo resuelto y explicado.,2
+b.cos.log.a3,cos,log,1-3,Tabla de la verdad humana,Con tarjetas «verdadero/falso» forman tablas de verdad con frases de su vida (llueve y llevo paraguas).,Tabla de verdad completada.,2
+b.cos.log.b1,cos,log,4-6,¿Es buen argumento?,Pasan argumentos de debates reales a forma lógica (premisas y conclusión) y verifican si la conclusión se sigue.,Argumentos formalizados y evaluados.,3
+b.cos.log.b2,cos,log,4-6,Encuesta de opiniones,Encuestan al curso sobre un dilema y comparan porcentajes por grupo para ver si la opinión depende de la edad o el género.,Tabla de porcentajes y conclusión.,4
+b.cos.log.b3,cos,log,4-6,Paradojas famosas,Analizan una paradoja (Aquiles y la tortuga) y buscan dónde falla el razonamiento.,Explicación escrita de la paradoja.,3
+b.cos.ind.a1,cos,ind,1-3,Laboratorio de emociones,"Observan durante una semana cuándo se sienten más tranquilos y anotan hora, lugar y actividad para buscar un patrón.",Bitácora y conclusión del patrón.,2
+b.cos.ind.a2,cos,ind,1-3,La pregunta de la semana,Cada grupo convierte una curiosidad (¿por qué tenemos miedo a la oscuridad?) en una pregunta investigable.,Pregunta investigable con sus variables.,1
+b.cos.ind.a3,cos,ind,1-3,¿Qué opina mi familia?,"Preguntan a 3 familiares sobre un valor (respeto, honestidad) y comparan las respuestas por edades.",Tabla de respuestas y conclusión.,3
+b.cos.ind.b1,cos,ind,4-6,Experimento de la atención,"Prueban si estudiar con o sin música cambia cuántas palabras recuerdan, con dos grupos del curso.","Diseño, datos y conclusión del experimento.",2
+b.cos.ind.b2,cos,ind,4-6,Sesgos a la vista,Investigan un sesgo cognitivo (de confirmación) con un pequeño juego en el curso y presentan qué encontraron.,Informe breve con los resultados.,3
+b.cos.ind.b3,cos,ind,4-6,Feria de grandes preguntas,"Cada grupo investiga una pregunta filosófica con fuentes y entrevistas, y la presenta en un stand.",Póster y fuentes consultadas.,4
+b.cs.lec.a1,cs,lec,1-3,Detectives de fotos antiguas,"Observan fotos antiguas de su ciudad y responden qué se ve, qué cambió y qué pistas dan la ropa, los vehículos y los edificios.",Ficha de observación con tres hallazgos.,1
+b.cs.lec.a2,cs,lec,1-3,El mapa habla,"Leen un mapa de Bolivia con rutas y regiones y, en un juego de preguntas rápidas, encuentran datos y lugares.",Respuestas con el lugar en el mapa.,1
+b.cs.lec.a3,cs,lec,1-3,La línea del tiempo desordenada,"Leen tarjetas con hechos de la historia de Bolivia y las ordenan, justificando con fechas y palabras clave.",Línea del tiempo ordenada.,2
+b.cs.lec.b1,cs,lec,4-6,Fuente primaria vs. secundaria,Comparan una carta de la época con un texto de historia sobre el mismo hecho y deciden qué información solo da cada una.,Cuadro comparativo de las fuentes.,4
+b.cs.lec.b2,cs,lec,4-6,La noticia de 1952,Leen titulares de periódicos de 1952 y deducen qué pensaba cada periódico de la Revolución.,Análisis de la postura de cada medio.,2
+b.cs.lec.b3,cs,lec,4-6,Constitución en 10 minutos,"Buscan en la Constitución artículos que responden casos reales (un despido, la educación gratuita) en una carrera por equipos.",Casos con el artículo que los responde.,3
+b.cs.esc.a1,cs,esc,1-3,Diario de un niño minero,Escriben tres entradas de diario como si fueran un niño trabajador en las minas de Potosí del siglo XVII.,Diario de tres entradas.,1
+b.cs.esc.a2,cs,esc,1-3,Folleto de mi municipio,"Elaboran un folleto turístico de su municipio con historia, lugares y una recomendación.",Folleto ilustrado.,2
+b.cs.esc.a3,cs,esc,1-3,El cartel de la feria,"Escriben carteles para una feria de culturas con el nombre del pueblo, dónde vive y un dato curioso.",Carteles revisados por un compañero.,4
+b.cs.esc.b1,cs,esc,4-6,Crónica del barrio,"Escriben una crónica sobre un cambio en su barrio (un mercado, una calle) entrevistando a un vecino.",Crónica con la cita del vecino.,3
+b.cs.esc.b2,cs,esc,4-6,Carta a un personaje histórico,Escriben una carta a Juana Azurduy o Túpac Katari contándole cómo es Bolivia hoy y qué cambió.,Carta con datos históricos correctos.,2
+b.cs.esc.b3,cs,esc,4-6,Propuesta al concejo,"Redactan una propuesta escrita para resolver un problema del municipio con antecedentes, propuesta y costo.",Propuesta formal revisada.,4
+b.cs.ora.a1,cs,ora,1-3,Noticiero histórico,En grupos presentan como noticiero un hecho histórico con reportero en el lugar y entrevistados.,Grabación o rúbrica del noticiero.,1
+b.cs.ora.a2,cs,ora,1-3,¿Quién soy?,Uno hace de personaje histórico y el curso le hace preguntas de sí o no hasta adivinar quién es.,Registro de preguntas y respuestas.,3
+b.cs.ora.a3,cs,ora,1-3,Mi abuelo cuenta,Entrevistan a un adulto mayor sobre cómo era su infancia y lo cuentan al curso en dos minutos.,Relato oral y guion de la entrevista.,1
+b.cs.ora.b1,cs,ora,4-6,Asamblea constituyente del curso,Simulan una asamblea donde cada grupo representa a un sector y negocian un artículo para su «constitución del curso».,Artículo acordado y acta.,2
+b.cs.ora.b2,cs,ora,4-6,Debate de la historia,"Debaten si un hecho histórico fue positivo o negativo para Bolivia, con fuentes como pruebas.",Rúbrica de argumentos con fuentes.,2
+b.cs.ora.b3,cs,ora,4-6,Guía del museo vivo,Cada grupo prepara una «sala» sobre un periodo y guía a los visitantes explicando con objetos o imágenes.,Rúbrica de la guía oral.,4
+b.cs.log.a1,cs,log,1-3,La cuerda de los siglos,"Ubican hechos en una cuerda que representa 500 años, calculando distancias en años entre ellos.",Cuerda con hechos y cálculos.,1
+b.cs.log.a2,cs,log,1-3,Población en gráficos,Con datos del INE construyen un gráfico de la población de su departamento en distintos censos.,Gráfico con título y fuente.,1
+b.cs.log.a3,cs,log,1-3,Viaje por Bolivia,Calculan distancias y tiempos entre capitales con un mapa a escala y planean la ruta más corta.,Ruta con cálculos de escala.,2
+b.cs.log.b1,cs,log,4-6,Indicadores de mi país,"Comparan datos (pobreza, escolaridad) de dos décadas y calculan el cambio porcentual.",Tabla con el cambio porcentual y conclusión.,3
+b.cs.log.b2,cs,log,4-6,El precio de la historia,Comparan el precio del pan en distintos años y discuten qué explica la subida.,Gráfico de precios y explicación.,4
+b.cs.log.b3,cs,log,4-6,Elecciones en números,Analizan resultados electorales de su municipio y calculan porcentajes y mayorías.,Cálculos y conclusión sobre los resultados.,2
+b.cs.ind.a1,cs,ind,1-3,Historia de mi calle,Averiguan por qué su calle o zona tiene ese nombre preguntando a vecinos y buscando en fuentes.,Ficha con la historia del nombre.,2
+b.cs.ind.a2,cs,ind,1-3,Objetos que cuentan historias,Traen un objeto antiguo de la familia e investigan su origen y uso.,Ficha del objeto con su historia.,1
+b.cs.ind.a3,cs,ind,1-3,Fiestas de mi pueblo,Investigan el origen de una fiesta local y lo comparan con lo que se celebra hoy.,Cuadro antes-hoy de la fiesta.,3
+b.cs.ind.b1,cs,ind,4-6,Migración en mi familia,"Investigan si en su familia alguien migró, cuándo y por qué, y comparan con los compañeros.",Gráfico de causas de migración del curso.,3
+b.cs.ind.b2,cs,ind,4-6,Problema del barrio,"Identifican un problema del barrio, recogen datos con una encuesta y proponen soluciones.",Informe con datos y propuesta.,2
+b.cs.ind.b3,cs,ind,4-6,Historia oral,Graban testimonios de adultos mayores sobre un hecho del siglo XX y los contrastan con un libro.,Informe de contraste de fuentes.,4
+b.cyl.lec.a1,cyl,lec,1-3,Lectura con suspenso,"El profesor lee un cuento por partes y antes de cada parte el curso apuesta qué pasará, con pistas del texto.",Predicciones anotadas y comprobadas.,2
+b.cyl.lec.a2,cyl,lec,1-3,Cazadores de ideas,"En una noticia corta subrayan con colores: quién, qué, cuándo, dónde, por qué.",Noticia subrayada por colores.,1
+b.cyl.lec.a3,cyl,lec,1-3,Poema en desorden,"Reconstruyen un poema cortado en versos, guiándose por la rima y el sentido.",Poema reconstruido.,2
+b.cyl.lec.b1,cyl,lec,4-6,Club de lectura relámpago,En grupos leen un cuento de autor boliviano y preparan tres preguntas para otro grupo.,Preguntas y respuestas del club.,3
+b.cyl.lec.b2,cyl,lec,4-6,Mentira a la vista,"Analizan una noticia falsa y señalan las pistas que la delatan (fuente, fecha, tono).",Lista de pistas y verificación.,3
+b.cyl.lec.b3,cyl,lec,4-6,Leer como escritor,Leen el inicio de tres novelas y analizan qué técnica usa cada autor para atrapar al lector.,Cuadro de técnicas narrativas.,4
+b.cyl.esc.a1,cyl,esc,1-3,El final que faltaba,"Escriben otro final para un cuento leído en clase, manteniendo los personajes.",Final alternativo.,2
+b.cyl.esc.a2,cyl,esc,1-3,Instrucciones locas,Escriben instrucciones para algo cotidiano (atarse los zapatos) y un compañero las sigue al pie de la letra.,Instrucciones corregidas tras la prueba.,4
+b.cyl.esc.a3,cyl,esc,1-3,Mi biografía en 10 objetos,Escriben su biografía corta a partir de 10 objetos que los representan.,Biografía con los objetos.,1
+b.cyl.esc.b1,cyl,esc,4-6,Columna de opinión,Escriben una columna de opinión sobre un tema del colegio para el periódico mural.,Columna publicada en el mural.,3
+b.cyl.esc.b2,cyl,esc,4-6,Cuento colectivo,"Cada estudiante escribe un párrafo de un cuento que pasa de mano en mano, cuidando la coherencia.",Cuento completo revisado.,2
+b.cyl.esc.b3,cyl,esc,4-6,Taller de edición,"Revisan un texto propio con una lista: conectores, ortografía, repeticiones, y lo publican.",Texto final y lista de revisión.,4
+b.cyl.ora.a1,cyl,ora,1-3,Radio del curso,"Preparan una mini radio con noticias del colegio, chistes y entrevistas.",Grabación del programa.,1
+b.cyl.ora.a2,cyl,ora,1-3,Teatro leído,Leen en voz alta una obra corta repartiendo personajes y cuidando la entonación.,Rúbrica de lectura dramatizada.,4
+b.cyl.ora.a3,cyl,ora,1-3,Adivina la palabra,Explican una palabra sin decirla mientras su equipo adivina.,Registro de palabras adivinadas.,1
+b.cyl.ora.b1,cyl,ora,4-6,Slam de poesía,"Recitan un poema propio o de autor boliviano con ritmo, gestos y pausas.",Rúbrica de recitación.,4
+b.cyl.ora.b2,cyl,ora,4-6,Mesa redonda,"Discuten un tema actual con un moderador, turnos y conclusiones.",Acta de la mesa redonda.,3
+b.cyl.ora.b3,cyl,ora,4-6,Pitch de 60 segundos,Venden una idea o producto en un minuto convenciendo a un jurado.,Rúbrica del pitch.,2
+b.cyl.log.a1,cyl,log,1-3,Clasifica y gana,Clasifican palabras en categorías gramaticales contra reloj en equipos.,Tabla de clasificación.,1
+b.cyl.log.a2,cyl,log,1-3,Sopa de conectores,"Encuentran conectores en un texto y los agrupan por función (causa, contraste, orden).",Cuadro de conectores por función.,2
+b.cyl.log.a3,cyl,log,1-3,Infografía al revés,Convierten una infografía en un texto y un texto en una infografía.,Texto e infografía producidos.,3
+b.cyl.log.b1,cyl,log,4-6,Árbol del argumento,"Desarman un texto argumentativo en tesis, argumentos y conclusión en un árbol.",Árbol del argumento.,1
+b.cyl.log.b2,cyl,log,4-6,Estadística de lectura,Calculan cuántas páginas lee el curso por semana y comparan con la meta.,Gráfico y conclusión.,4
+b.cyl.log.b3,cyl,log,4-6,Silogismos literarios,Analizan si la conclusión de un personaje se sigue de sus razones.,Análisis del razonamiento.,3
+b.cyl.ind.a1,cyl,ind,1-3,Palabras de mi región,Recogen palabras propias de su región y averiguan su origen.,Glosario regional.,1
+b.cyl.ind.a2,cyl,ind,1-3,¿Qué leen en casa?,Encuestan a la familia sobre qué leen y presentan los resultados.,Gráfico de la encuesta.,2
+b.cyl.ind.a3,cyl,ind,1-3,Refranes de los abuelos,Recopilan refranes y averiguan su significado y uso.,Antología de refranes.,3
+b.cyl.ind.b1,cyl,ind,4-6,Lenguaje en redes,"Investigan cómo escriben los jóvenes en redes (abreviaturas, emojis) y qué cambia.",Informe con ejemplos.,3
+b.cyl.ind.b2,cyl,ind,4-6,Lenguas de Bolivia,Investigan cuántas personas hablan una lengua originaria en su entorno y por qué se pierde o se mantiene.,Informe con datos y entrevistas.,2
+b.cyl.ind.b3,cyl,ind,4-6,Publicidad que convence,Analizan anuncios para descubrir qué recursos persuasivos usan y presentan conclusiones.,Presentación de hallazgos.,4

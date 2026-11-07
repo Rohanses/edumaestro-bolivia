@@ -17,9 +17,12 @@ import {
 import { useCarga } from '../hooks/useCarga.js'
 import EvaluarClase from './EvaluarClase.jsx'
 import FichaNee from './FichaNee.jsx'
+import { FotoDelPermiso } from './FotosCuaderno.jsx'
 import { ausenciaEn, nombreMotivo } from '../lib/ausenciasCuaderno.js'
 import { clasesDelPeriodo, productoDeTrabajo } from '../lib/clasesDelMes.js'
 import { aISO } from '../lib/calendarioEscolar.js'
+import { MARCA_SIN_CLASES, diaSinClases, textoSinClases } from '../lib/diasSinClases.js'
+import { TIPOS_OBSERVACION, alternarObservacion, tiposDelDia } from '../lib/observacionesSer.js'
 
 /**
  * Pasar lista de una clase: con la cámara (QR de la credencial) o con el dedo.
@@ -54,6 +57,15 @@ export default function PasarLista({
   ausencias = {},
   trabajos = {},
   proyectos = {},
+  onPreparar,
+  diasSinClases = {},
+  onSinClases,
+  onHuboClases,
+  userId = null,
+  permisos = {},
+  onPermisos,
+  observaciones = {},
+  onObservaciones,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -75,6 +87,8 @@ export default function PasarLista({
   // Dos cosas se hacen en la misma clase: pasar lista y evaluar lo del día.
   const [vista, setVista] = useState(desde?.vista ?? 'asistencia')
   const [fichaAbierta, setFichaAbierta] = useState(null)
+  // Observaciones del Ser (lib/observacionesSer.js): un toque por lo que se vio en clase.
+  const [obsAbierta, setObsAbierta] = useState(null)
 
   // El PDC del periodo al que pertenece la fecha elegida: de él salen la ficha
   // de la clase y las adaptaciones de los estudiantes con 🧩.
@@ -107,6 +121,7 @@ export default function PasarLista({
           metas: metas?.[curso?.id],
           trabajos: trabajos?.[curso?.id],
           proyectos,
+          diasSinClases,
         }).find((c) => c.fecha === fecha) ?? null
       )
     }
@@ -120,7 +135,7 @@ export default function PasarLista({
   const rotuloFecha = (f) =>
     `${DIAS[new Date(`${f}T12:00:00`).getDay()]} ${f.slice(8, 10)}/${f.slice(5, 7)}${
       f === hoy ? ' · hoy' : ''
-    }${Object.keys(marcas?.[curso?.id]?.[f] ?? {}).length ? ' ✓' : ''}`
+    }${diaSinClases(diasSinClases, f) ? ' · SC' : Object.keys(marcas?.[curso?.id]?.[f] ?? {}).length ? ' ✓' : ''}`
 
   // Los códigos del QR de este curso (un resumen por estudiante).
   const { data: codigos } = useCarga(
@@ -131,6 +146,8 @@ export default function PasarLista({
   // Sin useMemo a propósito: son cuentas sobre una lista de curso (decenas de
   // estudiantes) y el compilador de React ya memoiza lo que haga falta.
   const delDia = marcas?.[curso?.id]?.[fecha] ?? {}
+  // Un día sin clases (reunión, paro…) no tiene lista: todos quedan «SC».
+  const sinClases = diaSinClases(diasSinClases, fecha)
   const puestas = (curso?.students ?? []).filter((s) => delDia[claveEstudiante(s, curso)]).length
 
   const marcar = (estudiante, marca) => {
@@ -184,9 +201,43 @@ export default function PasarLista({
   if (!curso) return null
 
   return (
-    <Modal open={abierto} onClose={onCerrar} title="Pasar lista" size="lg">
+    <Modal
+      open={abierto}
+      onClose={onCerrar}
+      title="Pasar lista"
+      size="lg"
+      // Al pie y siempre a la vista: en el celular «Los demás asistieron»
+      // quedaba arriba de la lista y, al bajar marcando, ya no se veía.
+      footer={
+        vista === 'evaluar' ? undefined : (
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 text-xs text-slate-500">
+              {sinClases
+                ? 'Sin clases: todos con «SC»'
+                : `${puestas} de ${curso.students.length} marcados`}
+            </span>
+            {!sinClases && puestas < curso.students.length ? (
+              <button
+                type="button"
+                onClick={() => completar('A')}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:border-primary hover:text-primary"
+              >
+                Los demás asistieron
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={onCerrar}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+            >
+              Listo
+            </button>
+          </div>
+        )
+      }
+    >
       <div className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium text-slate-700">Curso</span>
             <select
@@ -260,6 +311,7 @@ export default function PasarLista({
             onNee={onNee}
             notas={notas}
             onNotas={onNotas}
+            onPreparar={onPreparar}
             onMeta={(productoId, meta) =>
               onMetas?.((m) => ({
                 ...m,
@@ -269,58 +321,93 @@ export default function PasarLista({
           />
         ) : (
           <>
-            {sugerencia?.grupo?.id === curso.id && sugerencia.estado === 'en-curso' ? (
+            {sinClases ? (
+              <div className="rounded-xl border border-slate-300 bg-slate-50 p-3">
+                <p className="text-sm font-semibold text-slate-800">
+                  📅 Sin clases: {textoSinClases(sinClases)}
+                </p>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Vale para todos tus cursos. La clase de este día queda como no dada
+                  {sinClases.retomar ? ' y la próxima lleva el aviso de retomarla.' : '.'}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSinClases?.(fecha)}
+                    className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-xs font-medium text-slate-700 hover:border-primary hover:text-primary"
+                  >
+                    Cambiar el motivo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onHuboClases?.(fecha)}
+                    className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-xs font-medium text-slate-700 hover:border-primary hover:text-primary"
+                  >
+                    Sí hubo clases
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {!sinClases &&
+            sugerencia?.grupo?.id === curso.id &&
+            sugerencia.estado === 'en-curso' ? (
               <p className="rounded-lg bg-success/10 px-3 py-1.5 text-xs text-success">
                 Según tu horario, ahora mismo te toca este curso.
               </p>
             ) : null}
 
-            <FotoDeLaMesa
-              // Otro curso u otro día empieza de cero: su primera tanda, sin
-              // el resultado de la foto anterior.
-              key={`${curso.id}|${fecha}`}
-              horas={horasPorCurso[curso.id]}
-              curso={curso}
-              fecha={fecha}
-              codigos={codigos}
-              marcas={marcas}
-              onMarcas={onMarcas}
-              pisarLicencia={(clave) => Boolean(ausenciaEn(ausencias, curso.id, clave, fecha))}
-            />
+            {sinClases ? null : (
+              <FotoDeLaMesa
+                // Otro curso u otro día empieza de cero: su primera tanda, sin
+                // el resultado de la foto anterior.
+                key={`${curso.id}|${fecha}`}
+                horas={horasPorCurso[curso.id]}
+                curso={curso}
+                fecha={fecha}
+                codigos={codigos}
+                marcas={marcas}
+                onMarcas={onMarcas}
+                pisarLicencia={(clave) => Boolean(ausenciaEn(ausencias, curso.id, clave, fecha))}
+              />
+            )}
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  // Lo que marca esta tanda se decide al abrir la cámara (ver
-                  // marcaDeLaTanda): la primera del día es asistencia aunque
-                  // se lea tarde; una que se abre después, retraso pasados los
-                  // 5 minutos de la clase.
-                  if (!camara)
-                    setMarcaCamara(
-                      marcaDeLaTanda({
-                        yaHayMarcas: hayLecturasDelDia(delDia),
-                        horas: horasPorCurso[curso.id],
-                        fecha,
-                      }),
-                    )
-                  setCamara((v) => !v)
-                }}
-                className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
-              >
-                {camara ? 'Cerrar la cámara' : 'Leer de una en una con la cámara'}
-              </button>
-              <button
-                type="button"
-                onClick={() => completar('A')}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:border-primary hover:text-primary"
-              >
-                Los demás asistieron
-              </button>
-              <span className="text-xs text-slate-500">
-                {puestas} de {curso.students.length} marcados
-              </span>
-            </div>
+            {sinClases ? null : (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    // Lo que marca esta tanda se decide al abrir la cámara (ver
+                    // marcaDeLaTanda): la primera del día es asistencia aunque
+                    // se lea tarde; una que se abre después, retraso pasados los
+                    // 5 minutos de la clase.
+                    if (!camara)
+                      setMarcaCamara(
+                        marcaDeLaTanda({
+                          yaHayMarcas: hayLecturasDelDia(delDia),
+                          horas: horasPorCurso[curso.id],
+                          fecha,
+                        }),
+                      )
+                    setCamara((v) => !v)
+                  }}
+                  className="rounded-lg border border-primary/40 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+                >
+                  {camara ? 'Cerrar la cámara' : 'Leer de una en una con la cámara'}
+                </button>
+                {onSinClases ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCamara(false)
+                      onSinClases(fecha)
+                    }}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:border-primary hover:text-primary"
+                  >
+                    📅 Este día no hubo clases
+                  </button>
+                ) : null}
+              </div>
+            )}
 
             {camara ? (
               <div className="rounded-lg border border-slate-200 p-2">
@@ -348,7 +435,9 @@ export default function PasarLista({
               </div>
             ) : null}
 
-            <div className="max-h-80 overflow-y-auto rounded-lg border border-slate-200">
+            {/* Sin una segunda barra de desplazamiento en el celular: la ventana
+                entera baja, y no una caja dentro de otra. */}
+            <div className="rounded-lg border border-slate-200 sm:max-h-80 sm:overflow-y-auto">
               {curso.students.map((estudiante, i) => {
                 const clave = claveEstudiante(estudiante, curso)
                 const puesta = delDia[clave]
@@ -374,30 +463,70 @@ export default function PasarLista({
                         {ausencias[curso.id][clave].hasta.slice(5, 7)}
                       </span>
                     ) : null}
+                    {puesta === 'L' && !sinClases ? (
+                      // La foto del permiso respalda la licencia (29-10-2026).
+                      <FotoDelPermiso
+                        userId={userId}
+                        cursoId={curso.id}
+                        fecha={fecha}
+                        clave={clave}
+                        nombre={estudiante.name}
+                        tiene={Boolean(permisos[`${curso.id}|${fecha}|${clave}`])}
+                        onCambio={onPermisos}
+                      />
+                    ) : null}
                     <FichaNee.Boton
                       necesidad={neeDelCurso[clave]}
                       nombre={estudiante.name}
                       abierta={fichaAbierta === clave}
                       onClick={() => setFichaAbierta((a) => (a === clave ? null : clave))}
                     />
-                    <div className="grid w-full grid-cols-4 gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0">
-                      {MARCAS.map((m) => (
-                        <button
-                          key={m.clave}
-                          type="button"
-                          aria-pressed={puesta === m.clave}
-                          title={m.nombre}
-                          onClick={() => marcar(estudiante, m.clave)}
-                          className={`h-8 rounded-md border text-sm font-bold sm:h-7 sm:w-7 sm:text-xs ${
-                            puesta === m.clave
-                              ? 'border-primary bg-primary text-white'
-                              : 'border-slate-300 text-slate-500 hover:border-primary hover:text-primary'
-                          }`}
-                        >
-                          {m.clave}
-                        </button>
-                      ))}
-                    </div>
+                    {sinClases ? (
+                      <span
+                        className="shrink-0 rounded-md bg-slate-200 px-2 py-1 text-xs font-bold text-slate-700"
+                        title="Sin clases"
+                      >
+                        {MARCA_SIN_CLASES}
+                      </span>
+                    ) : (
+                      <div className={`grid w-full ${onObservaciones ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 pl-8 sm:flex sm:w-auto sm:shrink-0 sm:gap-1 sm:pl-0`}>
+                        {MARCAS.map((m) => (
+                          <button
+                            key={m.clave}
+                            type="button"
+                            aria-pressed={puesta === m.clave}
+                            title={m.nombre}
+                            onClick={() => marcar(estudiante, m.clave)}
+                            className={`h-8 rounded-md border text-sm font-bold sm:h-7 sm:w-7 sm:text-xs ${
+                              puesta === m.clave
+                                ? 'border-primary bg-primary text-white'
+                                : 'border-slate-300 text-slate-500 hover:border-primary hover:text-primary'
+                            }`}
+                          >
+                            {m.clave}
+                          </button>
+                        ))}
+                        {onObservaciones ? (
+                          // En la misma fila que A · R · L · F: no alarga la lista.
+                          <BotonObservacion
+                            cuantas={tiposDelDia(observaciones, curso.id, clave, fecha).size}
+                            abierta={obsAbierta === clave}
+                            nombre={estudiante.name}
+                            onClick={() => setObsAbierta((a) => (a === clave ? null : clave))}
+                          />
+                        ) : null}
+                      </div>
+                    )}
+                    {obsAbierta === clave && onObservaciones && !sinClases ? (
+                      <div className="w-full pl-8">
+                        <PanelObservacion
+                          puestas={tiposDelDia(observaciones, curso.id, clave, fecha)}
+                          onTocar={(tipo) =>
+                            onObservaciones((o) => alternarObservacion(o, { cursoId: curso.id, clave, fecha, tipo }))
+                          }
+                        />
+                      </div>
+                    ) : null}
                     {fichaAbierta === clave ? (
                       <div className="w-full pl-8">
                         <FichaNee.Panel
@@ -417,12 +546,55 @@ export default function PasarLista({
             </div>
 
             <p className="text-xs text-slate-500">
-              A asistió · R retraso · L licencia · F falta. La nota de asistencia del SER se calcula
-              sola: la licencia no descuenta y 3 retrasos cuentan como una falta.
+              A asistió · R retraso · L licencia (con 📷 guardas la foto del permiso) · F falta · SC sin
+              clases (no cuenta).{onObservaciones ? ' Con 👁 anotas lo que viste (ayudó, participó…) para respaldar el Ser.' : ''} La nota de
+              asistencia del SER se calcula sola: la licencia no descuenta y 3 retrasos cuentan como
+              una falta.
             </p>
           </>
         )}
       </div>
     </Modal>
+  )
+}
+
+/** El 👁 de cada fila: abre los toques de observación; muestra cuántas lleva hoy. */
+function BotonObservacion({ cuantas, abierta, nombre, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={abierta}
+      aria-label={`Observaciones de ${nombre}`}
+      title="Anotar lo que viste en clase"
+      className={`h-8 rounded-md border px-1 text-sm font-semibold sm:h-7 sm:min-w-7 sm:text-xs ${
+        cuantas ? 'border-success/50 bg-success/10 text-success' : 'border-slate-300 text-slate-500'
+      }`}
+    >
+      👁{cuantas ? ` ${cuantas}` : ''}
+    </button>
+  )
+}
+
+/** Los toques: tocar anota para hoy; tocar otra vez deshace. */
+function PanelObservacion({ puestas, onTocar }) {
+  return (
+    <div className="mt-1 flex flex-wrap gap-1.5 rounded-lg bg-slate-50 p-2">
+      {TIPOS_OBSERVACION.map((t) => {
+        const puesta = puestas.has(t.id)
+        const color = t.positiva ? 'border-success bg-success text-white' : 'border-danger bg-danger text-white'
+        return (
+          <button
+            key={t.id}
+            type="button"
+            aria-pressed={puesta}
+            onClick={() => onTocar(t.id)}
+            className={`rounded-full border px-2.5 py-1 text-xs ${puesta ? color : 'border-slate-300 bg-card text-slate-700'}`}
+          >
+            {t.icono} {t.texto}
+          </button>
+        )
+      })}
+    </div>
   )
 }

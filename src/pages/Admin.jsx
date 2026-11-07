@@ -7,6 +7,7 @@ import Select from '../components/ui/Select.jsx'
 import Modal from '../components/ui/Modal.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 import { CREDITOS_POR_PAQUETE, planVigente } from '../lib/planes.js'
+import { colegiosDeFamilias } from '../lib/familiaQueries.js'
 import { TIPOS_NEE } from '../components/AdaptacionesCurriculares.jsx'
 import {
   fetchMetricas,
@@ -24,10 +25,12 @@ import {
   fetchConteoSegmentos,
   fetchTablero,
   fetchVentas,
+  fetchComprasYDescargas,
   actualizarPlanUsuario,
   sumarCreditosUsuario,
   venderPaquetes,
   fetchComprobantes,
+  contarPagosPendientes,
   urlComprobante,
   aprobarComprobante,
   rechazarComprobante,
@@ -60,8 +63,18 @@ import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
 import AdminTutoriales from '../components/AdminTutoriales.jsx'
 import AdminTablero from '../components/AdminTablero.jsx'
 import AdminVentas from '../components/AdminVentas.jsx'
+import AdminCompras from '../components/AdminCompras.jsx'
+import AdminPagosFamilia from '../components/AdminPagosFamilia.jsx'
+import MiniaturaComprobante from '../components/MiniaturaComprobante.jsx'
+import {
+  EVENTOS_DESCARGA,
+  contarDescargas,
+  resumirCompras,
+  unirCompras,
+} from '../lib/comprasYDescargas.js'
 
 const TABS = [
+  { id: 'compras', label: '🧾 Compras y descargas' },
   { id: 'ventas', label: '💰 Ventas' },
   { id: 'metricas', label: '📊 Métricas' },
   { id: 'usuarios', label: '👥 Usuarios' },
@@ -85,6 +98,10 @@ const SEGMENTOS = [
   { clave: 'activos', etiqueta: 'Activos (7 días)' },
   { clave: 'nuevos', etiqueta: 'Nuevos (7 días)' },
   { clave: 'dormidos', etiqueta: '💤 Dormidos' },
+  // Las cuentas del Espacio familia van aparte: no son maestros y no compran
+  // PDC, así que en los otros segmentos sólo harían ruido. Aparece cuando la
+  // base ya las cuenta (migración del Espacio familia).
+  { clave: 'familias', etiqueta: '👪 Familias', soloSiCuenta: true },
 ]
 
 /** «hace 3 días», para leer la actividad de un vistazo. */
@@ -107,7 +124,14 @@ const TEXTAREA_CLS =
   'placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
 
 export default function Admin() {
-  const [tab, setTab] = useState('ventas')
+  const [tab, setTab] = useState('compras')
+  // Comprobantes por revisar: se ven en la pestaña «💳 Pagos (N)» sin entrar.
+  // Se vuelve a contar al cambiar de pestaña y después de aprobar o rechazar.
+  const [vPagos, setVPagos] = useState(0)
+  const { data: pendientes } = useCarga(`adm-pagos-pendientes:${tab}|${vPagos}`, () =>
+    contarPagosPendientes(),
+  )
+  const recontarPagos = () => setVPagos((v) => v + 1)
   return (
     <div className="space-y-4">
       <div>
@@ -130,15 +154,21 @@ export default function Admin() {
             }`}
           >
             {t.label}
+            {t.id === 'pagos' && pendientes?.total > 0 && (
+              <span className="ml-1 rounded-full bg-danger px-1.5 py-0.5 text-xs font-bold text-white">
+                {pendientes.total}
+              </span>
+            )}
           </button>
         ))}
       </div>
 
+      {tab === 'compras' && <ComprasYDescargas />}
       {tab === 'ventas' && <Ventas />}
 
-      {tab === 'metricas' && <Metricas />}
+      {tab === 'metricas' && <Metricas pendientes={pendientes} />}
       {tab === 'usuarios' && <Usuarios />}
-      {tab === 'pagos' && <Pagos />}
+      {tab === 'pagos' && <Pagos pendientes={pendientes} onRevisado={recontarPagos} />}
       {tab === 'sugerencias' && <Sugerencias />}
       {tab === 'biblioteca' && <AdminBiblioteca />}
       {tab === 'tutoriales' && <AdminTutoriales />}
@@ -167,6 +197,40 @@ const ETIQUETA_EVENTO = {
   recarga_enviada: 'Recargas enviadas',
 }
 
+// Cuántos días de descargas se miran: los eventos de uso guardan un mes.
+const DIAS_DESCARGAS = 30
+
+/** Compras de las dos vías y descargas por producto (ver AdminCompras.jsx). */
+function ComprasYDescargas() {
+  const { data, error } = useCarga('admin-compras-descargas', () =>
+    fetchComprasYDescargas(EVENTOS_DESCARGA, DIAS_DESCARGAS),
+  )
+  if (error) {
+    return (
+      <Card className="p-4 text-sm text-danger">
+        No se pudieron leer las compras: {error.message}
+      </Card>
+    )
+  }
+  if (!data) return <Card className="h-40 animate-pulse bg-slate-100" />
+
+  const compras = unirCompras(data.comprobantes, data.directas, data.paquetes)
+  const personas = new Map(data.personas.map((p) => [p.id, p]))
+  const pdcsPorPersona = new Map()
+  for (const { user_id } of data.pdcsRecientes)
+    pdcsPorPersona.set(user_id, (pdcsPorPersona.get(user_id) ?? 0) + 1)
+  return (
+    <AdminCompras
+      resumen={resumirCompras(compras)}
+      compras={compras}
+      descargas={contarDescargas(data.eventos)}
+      personas={personas}
+      pdcsPorPersona={pdcsPorPersona}
+      dias={DIAS_DESCARGAS}
+    />
+  )
+}
+
 /**
  * Pestaña de ventas. Es la primera del panel a propósito: con 630 registrados y
  * 10 pagos, lo que hay que mirar cada mañana no es cuánta gente entró sino a
@@ -192,7 +256,7 @@ function Ventas() {
   return <AdminVentas datos={datos} />
 }
 
-function Metricas() {
+function Metricas({ pendientes }) {
   const [data, setData] = useState(null)
   const [embudo, setEmbudo] = useState(null)
   const [tablero, setTablero] = useState(null)
@@ -232,7 +296,9 @@ function Metricas() {
 
   return (
     <div className="space-y-4">
-      {tablero && <AdminTablero datos={tablero} />}
+      {tablero && (
+        <AdminTablero datos={tablero} pagosFamiliaPendientes={pendientes?.familias ?? 0} />
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {tarjetas.map((t) => (
@@ -250,6 +316,8 @@ function Metricas() {
         <Desglose titulo="PDCs por nivel" datos={data.pdcs_por_nivel} />
       </div>
 
+      <ColegiosFamilias />
+
       {embudo && (
         <Card className="p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
@@ -266,6 +334,58 @@ function Metricas() {
         </Card>
       )}
     </div>
+  )
+}
+
+/**
+ * A qué colegios llegamos por las familias que agregan a sus hijos solas
+ * (Espacio familia, migración 2026-10-17). Sin la migración no se muestra.
+ */
+function ColegiosFamilias() {
+  const [filas, setFilas] = useState(null)
+  useEffect(() => {
+    colegiosDeFamilias()
+      .then(setFilas)
+      .catch(() => setFilas(null))
+  }, [])
+  if (!filas) return null
+  const departamentos = new Set(filas.map((f) => f.departamento)).size
+  const hijos = filas.reduce((n, f) => n + Number(f.hijos), 0)
+  return (
+    <Card className="p-4">
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        Colegios de las familias
+      </p>
+      <p className="text-sm text-slate-700">
+        <strong>{filas.length}</strong> unidades educativas en <strong>{departamentos}</strong>{' '}
+        {departamentos === 1 ? 'departamento' : 'departamentos'} · {hijos}{' '}
+        {hijos === 1 ? 'estudiante' : 'estudiantes'}
+      </p>
+      {filas.length ? (
+        <div className="mt-3 max-h-72 overflow-y-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-slate-400">
+                <th className="py-1 font-semibold">Unidad educativa</th>
+                <th className="py-1 font-semibold">Departamento</th>
+                <th className="py-1 text-right font-semibold">Estudiantes</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {filas.map((f) => (
+                <tr key={`${f.departamento}|${f.unidad_educativa}`}>
+                  <td className="py-1.5 text-slate-800">{f.unidad_educativa}</td>
+                  <td className="py-1.5 text-slate-500">{f.departamento}</td>
+                  <td className="py-1.5 text-right tabular-nums text-slate-800">{f.hijos}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="mt-2 text-xs text-slate-500">Todavía ninguna familia agregó a su hijo.</p>
+      )}
+    </Card>
   )
 }
 
@@ -528,7 +648,7 @@ function Usuarios() {
       {/* Segmentos: la lista plana no decía a quién había que escribir hoy.
           Cada chip es una lista de trabajo, y el número sale de la base. */}
       <div className="flex flex-wrap gap-1.5">
-        {SEGMENTOS.map((sg) => (
+        {SEGMENTOS.filter((sg) => !sg.soloSiCuenta || conteos[sg.clave] !== undefined).map((sg) => (
           <button
             key={sg.clave}
             type="button"
@@ -632,7 +752,9 @@ function Usuarios() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={PLAN_BADGE[ef]}>{ef}</Badge>
                   {u.rol !== 'docente' && (
-                    <span className="text-[10px] font-semibold uppercase text-primary">{u.rol}</span>
+                    <span className="text-[10px] font-semibold uppercase text-primary">
+                      {u.rol}
+                    </span>
                   )}
                   {u.plan_vence && (
                     <span className={`text-[11px] ${vencido ? 'text-danger' : 'text-slate-400'}`}>
@@ -663,7 +785,9 @@ function Usuarios() {
         open={!!editando}
         onClose={() => setEditando(null)}
         title={
-          editando ? `Créditos de ${editando.usuario.nombre_completo || editando.usuario.email}` : ''
+          editando
+            ? `Créditos de ${editando.usuario.nombre_completo || editando.usuario.email}`
+            : ''
         }
       >
         {editando && (
@@ -736,62 +860,61 @@ function Usuarios() {
                 <p className="text-sm font-semibold text-slate-800">Acceso ilimitado de cortesía</p>
                 <p className="text-xs text-slate-600">
                   Para convenios o casos institucionales. Mientras esté vigente,{' '}
-                  <strong>no se le descuenta ningún crédito</strong>: su saldo queda congelado.
-                  Una recarga normal NO necesita esto.
+                  <strong>no se le descuenta ningún crédito</strong>: su saldo queda congelado. Una
+                  recarga normal NO necesita esto.
                 </p>
               </div>
               {planVigente(editando.usuario) && (editando.usuario.creditos ?? 0) > 0 && (
                 <p className="rounded-lg bg-amber-100 px-2.5 py-2 text-xs font-medium text-amber-900">
-                  ⚠ Ahora mismo tiene acceso ilimitado, así que sus ⚡
-                  {editando.usuario.creditos} créditos no se están usando. Pásalo a «free» para
-                  que empiece a gastarlos.
+                  ⚠ Ahora mismo tiene acceso ilimitado, así que sus ⚡{editando.usuario.creditos}{' '}
+                  créditos no se están usando. Pásalo a «free» para que empiece a gastarlos.
                 </p>
               )}
-            <Select
-              label="Plan"
-              name="plan"
-              value={editando.plan}
-              onChange={(e) => setEditando({ ...editando, plan: e.target.value })}
-            >
-              {PLANES_USUARIO.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </Select>
-            {editando.plan !== 'free' && (
-              <>
-                <Input
-                  label="Meses de vigencia (desde hoy)"
-                  name="meses"
-                  type="number"
-                  min={1}
-                  max={12}
-                  value={editando.meses}
-                  onChange={(e) => setEditando({ ...editando, meses: e.target.value })}
-                />
-                <p className="text-xs text-slate-500">
-                  Vencerá el <strong>{formatoFecha(fechaMasMeses(editando.meses))}</strong>.
-                </p>
-              </>
-            )}
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setEditando(null)}
-                className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-slate-600"
+              <Select
+                label="Plan"
+                name="plan"
+                value={editando.plan}
+                onChange={(e) => setEditando({ ...editando, plan: e.target.value })}
               >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={guardar}
-                disabled={guardando}
-                className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
-              >
-                {guardando ? 'Guardando…' : 'Guardar'}
-              </button>
-            </div>
+                {PLANES_USUARIO.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </Select>
+              {editando.plan !== 'free' && (
+                <>
+                  <Input
+                    label="Meses de vigencia (desde hoy)"
+                    name="meses"
+                    type="number"
+                    min={1}
+                    max={12}
+                    value={editando.meses}
+                    onChange={(e) => setEditando({ ...editando, meses: e.target.value })}
+                  />
+                  <p className="text-xs text-slate-500">
+                    Vencerá el <strong>{formatoFecha(fechaMasMeses(editando.meses))}</strong>.
+                  </p>
+                </>
+              )}
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setEditando(null)}
+                  className="flex-1 rounded-xl border border-border py-2.5 text-sm font-medium text-slate-600"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={guardar}
+                  disabled={guardando}
+                  className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-60"
+                >
+                  {guardando ? 'Guardando…' : 'Guardar'}
+                </button>
+              </div>
             </div>
 
             {/* Carga manual de créditos, sin comprobante (regalos, promos,
@@ -937,13 +1060,15 @@ function BitacoraCreditos({ usuario, version, onDeshacer, ocupado }) {
 }
 
 // ── Pagos: revisión de comprobantes + configuración del QR ─────────────
-function Pagos() {
-  const [vista, setVista] = useState('comprobantes') // 'comprobantes' | 'config'
+function Pagos({ pendientes, onRevisado }) {
+  const [vista, setVista] = useState('comprobantes') // 'comprobantes' | 'familias' | 'config'
+  const conCuenta = (texto, n) => (n > 0 ? `${texto} (${n})` : texto)
   return (
     <div className="space-y-3">
       <div className="flex gap-1 rounded-xl bg-surface p-1">
         {[
-          { id: 'comprobantes', label: 'Comprobantes' },
+          { id: 'comprobantes', label: conCuenta('Comprobantes', pendientes?.maestros) },
+          { id: 'familias', label: conCuenta('Familias', pendientes?.familias) },
           { id: 'config', label: 'QR e instrucciones' },
         ].map((v) => (
           <button
@@ -958,12 +1083,18 @@ function Pagos() {
           </button>
         ))}
       </div>
-      {vista === 'comprobantes' ? <Comprobantes /> : <ConfigPago />}
+      {vista === 'comprobantes' ? (
+        <Comprobantes onRevisado={onRevisado} />
+      ) : vista === 'familias' ? (
+        <AdminPagosFamilia onRevisado={onRevisado} />
+      ) : (
+        <ConfigPago />
+      )}
     </div>
   )
 }
 
-function Comprobantes() {
+function Comprobantes({ onRevisado = () => {} }) {
   const { toast, confirmar } = useToast()
   const [estado, setEstado] = useState('pendiente')
   const [verImg, setVerImg] = useState(null) // url firmada
@@ -975,14 +1106,16 @@ function Comprobantes() {
   const { data: filas, error } = useCarga(`adm-comprobantes:${estado}|${version}`, () =>
     fetchComprobantes(estado),
   )
-  const recargar = () => setVersion((v) => v + 1)
+  const recargar = () => {
+    setVersion((v) => v + 1)
+    onRevisado()
+  }
   // El paquete que el maestro PAGÓ, por comprobante, cuando no es el que eligió.
   const [pagado, setPagado] = useState({})
   const { data: paquetes } = useCarga('adm-paquetes-comprobantes', fetchPaquetesAdmin)
   const paqueteDe = (clave) => (paquetes ?? []).find((p) => p.clave === clave) ?? null
   const claveFinal = (c) => pagado[c.id] ?? c.paquete_clave
-  const totalFinal = (c) =>
-    totalDelComprobante(c, paqueteDe(claveFinal(c)), CREDITOS_POR_PAQUETE)
+  const totalFinal = (c) => totalDelComprobante(c, paqueteDe(claveFinal(c)), CREDITOS_POR_PAQUETE)
   const montoFinal = (c) => {
     const p = paqueteDe(claveFinal(c))
     return p ? p.precio * Math.max(1, Number(c.meses ?? 1)) : c.monto
@@ -1040,7 +1173,11 @@ function Comprobantes() {
     setProcesando(c.id)
     try {
       const quitados = await rechazarComprobante(c.id, '')
-      toast(quitados > 0 ? `Comprobante rechazado: se retiraron ⚡${quitados}` : 'Comprobante rechazado')
+      toast(
+        quitados > 0
+          ? `Comprobante rechazado: se retiraron ⚡${quitados}`
+          : 'Comprobante rechazado',
+      )
       recargar()
     } catch (e) {
       toast(e.message, 'error')
@@ -1112,14 +1249,11 @@ function Comprobantes() {
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
               {c.monto != null && <span>Bs. {c.monto}</span>}
               <span>· {formatoFecha(c.created_at?.slice(0, 10))}</span>
-              <button
-                type="button"
-                onClick={() => abrirImagen(c.imagen_path)}
-                className="font-medium text-primary hover:underline"
-              >
-                Ver comprobante
-              </button>
             </div>
+            <MiniaturaComprobante
+              path={c.imagen_path}
+              onAbrir={(url) => (url ? setVerImg(url) : abrirImagen(c.imagen_path))}
+            />
             {c.nota && <p className="text-xs text-slate-500 italic">“{c.nota}”</p>}
             {estado === 'pendiente' && c.anticipado > 0 && (
               <p className="text-xs text-slate-600">
@@ -1218,9 +1352,7 @@ function Comprobantes() {
       )}
 
       <Modal open={!!verImg} onClose={() => setVerImg(null)} title="Comprobante de pago">
-        {verImg && (
-          <img src={verImg} alt="Comprobante" className="w-full rounded-xl" />
-        )}
+        {verImg && <img src={verImg} alt="Comprobante" className="w-full rounded-xl" />}
       </Modal>
     </div>
   )

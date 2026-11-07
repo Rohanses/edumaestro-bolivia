@@ -1,3 +1,4 @@
+import { encabezadoInstitucional } from './membreteDocx.js'
 import { descargarArchivo } from './descargarArchivo.js'
 import {
   AlignmentType,
@@ -209,6 +210,7 @@ async function armar(d, orientacion) {
     styles: { default: { document: { run: { font: 'Arial', size: 18 } } } },
     sections: [
       {
+        ...(await encabezadoInstitucional(d)),
         properties: { page: propiedadesPagina(orientacion) },
         children: [
           parrafo('PLAN CURRICULAR SEMESTRAL POR MÓDULOS', {

@@ -134,7 +134,9 @@ export async function fetchUsuarios(filtro = '') {
   await authReady
   let q = supabase
     .from('users')
-    .select('id, nombre_completo, email, distrito, unidad_educativa, plan, plan_vence, rol, pdcs_mes, creditos, created_at')
+    .select(
+      'id, nombre_completo, email, distrito, unidad_educativa, plan, plan_vence, rol, pdcs_mes, creditos, created_at',
+    )
     .order('created_at', { ascending: false })
     .limit(500)
   const f = filtro.trim()
@@ -215,7 +217,8 @@ export async function actualizarPlanUsuario(id, { plan, plan_vence }) {
 // ── Comprobantes de pago (revisión admin) ─────────────────────────────
 export async function fetchComprobantes(estado = 'pendiente') {
   await authReady
-  const USUARIO = 'usuario:users!comprobantes_pago_user_id_fkey(nombre_completo, email, plan, plan_vence)'
+  const USUARIO =
+    'usuario:users!comprobantes_pago_user_id_fkey(nombre_completo, email, plan, plan_vence)'
   const consulta = (columnas) => {
     let q = supabase
       .from('comprobantes_pago')
@@ -322,11 +325,30 @@ export async function guardarPaquete(p) {
 
 /** URL firmada (temporal) para ver la imagen privada del comprobante. */
 export async function urlComprobante(path) {
-  const { data, error } = await supabase.storage
-    .from('comprobantes')
-    .createSignedUrl(path, 60 * 10)
+  const { data, error } = await supabase.storage.from('comprobantes').createSignedUrl(path, 60 * 10)
   if (error) throw error
   return data.signedUrl
+}
+
+/**
+ * Cuántos comprobantes esperan revisión: los de maestros y los del Pase
+ * familia. Es lo que se ve en la pestaña «💳 Pagos (N)» y en el Tablero.
+ * Si la tabla de familias todavía no existe, cuenta 0 y no rompe el panel.
+ */
+export async function contarPagosPendientes() {
+  await authReady
+  const contar = async (tabla) => {
+    const { count, error } = await supabase
+      .from(tabla)
+      .select('id', { count: 'exact', head: true })
+      .eq('estado', 'pendiente')
+    return error ? 0 : (count ?? 0)
+  }
+  const [maestros, familias] = await Promise.all([
+    contar('comprobantes_pago'),
+    contar('familia_pagos'),
+  ])
+  return { maestros, familias, total: maestros + familias }
 }
 
 /**
@@ -423,4 +445,97 @@ export async function subirQR(file) {
   if (upErr) throw upErr
   await guardarConfig('pro_qr_path', path)
   return path
+}
+
+/** Lee una consulta por tandas de 1000 filas, el tope que devuelve Supabase. */
+async function todasLasFilas(armar) {
+  const filas = []
+  for (let desde = 0; ; desde += 1000) {
+    const { data, error } = await armar().range(desde, desde + 999)
+    if (error) throw error
+    filas.push(...(data ?? []))
+    if (!data || data.length < 1000) return filas
+  }
+}
+
+/**
+ * Lo crudo de la pestaña «Compras y descargas»: compras aprobadas por QR,
+ * ventas directas del panel, los paquetes (para poner precio a las directas),
+ * las descargas de los últimos `dias` y los datos de quienes compraron.
+ * Todo con lecturas que el admin ya tiene por RLS: no hace falta migración.
+ */
+export async function fetchComprasYDescargas(eventosDescarga, dias = 30) {
+  await authReady
+  const desde = new Date(Date.now() - dias * 86400000).toISOString()
+  const [comprobantes, directas, paquetes, eventos] = await Promise.all([
+    todasLasFilas(() =>
+      supabase
+        .from('comprobantes_pago')
+        .select('id, user_id, monto, paquete_clave, created_at')
+        .eq('estado', 'aprobado')
+        .order('created_at'),
+    ),
+    todasLasFilas(() =>
+      supabase
+        .from('creditos_movimientos')
+        .select('id, user_id, cantidad, motivo, created_at')
+        .eq('tipo', 'venta_directa')
+        .order('created_at'),
+    ),
+    supabase
+      .from('cat_paquetes')
+      .select('clave, nombre, creditos, precio')
+      .then(({ data, error }) => {
+        if (error) throw error
+        return data ?? []
+      }),
+    todasLasFilas(() =>
+      supabase
+        .from('eventos_uso')
+        .select('evento, user_id')
+        .in('evento', eventosDescarga)
+        .gte('created_at', desde)
+        .order('id'),
+    ),
+  ])
+
+  const ids = [...new Set([...comprobantes, ...directas].map((c) => c.user_id))]
+  const [personas, pdcsRecientes] = ids.length
+    ? await Promise.all([
+        todasLasFilas(() =>
+          supabase
+            .from('users')
+            .select('id, nombre_completo, email, telefono, creditos')
+            .in('id', ids)
+            .order('id'),
+        ),
+        todasLasFilas(() =>
+          supabase
+            .from('pdcs')
+            .select('user_id')
+            .in('user_id', ids)
+            .gte('created_at', desde)
+            .order('id'),
+        ),
+      ])
+    : [[], []]
+
+  return { comprobantes, directas, paquetes, eventos, personas, pdcsRecientes }
+}
+
+/** Pagos del Pase familia por estado (ver 2026-10-31-pase-familia.sql). */
+export async function fetchPagosFamilia(estado = 'pendiente') {
+  await authReady
+  const { data, error } = await supabase.rpc('admin_pagos_familia', { p_estado: estado })
+  if (error) throw error
+  return data ?? []
+}
+
+/** Confirma (true) o rechaza (false) un pago de pase; rechazar quita los días. */
+export async function revisarPagoFamilia(id, aprobar) {
+  const { error } = await supabase.rpc('admin_revisar_pago_familia', {
+    p_pago: id,
+    p_aprobar: aprobar,
+  })
+  if (error) throw error
 }

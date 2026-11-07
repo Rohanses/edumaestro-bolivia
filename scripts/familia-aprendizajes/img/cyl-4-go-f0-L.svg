@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 222" role="img" aria-label="Tres columnas. Aguda: la sílaba fuerte es la última, como ma-MÁ y ca-FÉ; lleva tilde si termina en vocal, n o s. Grave: la fuerte es la penúltima, como ca-MI-no y LÁ-piz; lleva tilde si NO termina en vocal, n o s. Esdrújula: la fuerte es la antepenúltima, como MÓ-ni-ca y MÚ-si-ca; siempre lleva tilde." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="170" y="18" font-size="14" text-anchor="middle">La sílaba pintada es la más fuerte</text>
+<text class="lbl b" x="57" y="48" font-size="16" text-anchor="middle">Aguda</text>
+<text class="lbl" x="57" y="66" font-size="13" text-anchor="middle">la última</text>
+<rect x="25.5" y="78" width="30" height="30" rx="4" class="soft"/><rect x="25.5" y="78" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl" x="40.5" y="98" font-size="14" text-anchor="middle">ma</text>
+<rect x="58.5" y="78" width="30" height="30" rx="4" class="accent"/><rect x="58.5" y="78" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl b" x="73.5" y="98" font-size="14" text-anchor="middle">má</text>
+<rect x="25.5" y="116" width="30" height="30" rx="4" class="soft"/><rect x="25.5" y="116" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl" x="40.5" y="136" font-size="14" text-anchor="middle">ca</text>
+<rect x="58.5" y="116" width="30" height="30" rx="4" class="accent"/><rect x="58.5" y="116" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl b" x="73.5" y="136" font-size="14" text-anchor="middle">fé</text>
+<text class="lbl" x="57" y="172" font-size="13" text-anchor="middle">tilde si termina</text><text class="lbl" x="57" y="189" font-size="13" text-anchor="middle">en vocal, n o s</text>
+<text class="lbl b" x="170" y="48" font-size="16" text-anchor="middle">Grave</text>
+<text class="lbl" x="170" y="66" font-size="13" text-anchor="middle">la penúltima</text>
+<rect x="122" y="78" width="30" height="30" rx="4" class="soft"/><rect x="122" y="78" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl" x="137" y="98" font-size="14" text-anchor="middle">ca</text>
+<rect x="155" y="78" width="30" height="30" rx="4" class="accent"/><rect x="155" y="78" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl b" x="170" y="98" font-size="14" text-anchor="middle">mi</text>
+<rect x="188" y="78" width="30" height="30" rx="4" class="soft"/><rect x="188" y="78" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl" x="203" y="98" font-size="14" text-anchor="middle">no</text>
+<rect x="138.5" y="116" width="30" height="30" rx="4" class="accent"/><rect x="138.5" y="116" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl b" x="153.5" y="136" font-size="14" text-anchor="middle">lá</text>
+<rect x="171.5" y="116" width="30" height="30" rx="4" class="soft"/><rect x="171.5" y="116" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl" x="186.5" y="136" font-size="14" text-anchor="middle">piz</text>
+<text class="lbl" x="170" y="172" font-size="13" text-anchor="middle">tilde si NO</text><text class="lbl" x="170" y="189" font-size="13" text-anchor="middle">termina en</text><text class="lbl" x="170" y="206" font-size="13" text-anchor="middle">vocal, n o s</text>
+<text class="lbl b" x="283" y="48" font-size="16" text-anchor="middle">Esdrújula</text>
+<text class="lbl" x="283" y="66" font-size="13" text-anchor="middle">la antepenúltima</text>
+<rect x="235" y="78" width="30" height="30" rx="4" class="accent"/><rect x="235" y="78" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl b" x="250" y="98" font-size="14" text-anchor="middle">Mó</text>
+<rect x="268" y="78" width="30" height="30" rx="4" class="soft"/><rect x="268" y="78" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl" x="283" y="98" font-size="14" text-anchor="middle">ni</text>
+<rect x="301" y="78" width="30" height="30" rx="4" class="soft"/><rect x="301" y="78" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl" x="316" y="98" font-size="14" text-anchor="middle">ca</text>
+<rect x="235" y="116" width="30" height="30" rx="4" class="accent"/><rect x="235" y="116" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl b" x="250" y="136" font-size="14" text-anchor="middle">mú</text>
+<rect x="268" y="116" width="30" height="30" rx="4" class="soft"/><rect x="268" y="116" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl" x="283" y="136" font-size="14" text-anchor="middle">si</text>
+<rect x="301" y="116" width="30" height="30" rx="4" class="soft"/><rect x="301" y="116" width="30" height="30" rx="4" class="ink" stroke-width="2"/>
+<text class="lbl" x="316" y="136" font-size="14" text-anchor="middle">ca</text>
+<text class="lbl" x="283" y="172" font-size="13" text-anchor="middle">siempre lleva</text><text class="lbl" x="283" y="189" font-size="13" text-anchor="middle">tilde</text>
+<line x1="113" y1="36" x2="113" y2="214" class="ink" stroke-width="1.5" stroke-dasharray="4 5"/>
+<line x1="227" y1="36" x2="227" y2="214" class="ink" stroke-width="1.5" stroke-dasharray="4 5"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 190" role="img" aria-label="Una rayuela de 5 casillas en fila, numeradas del 1 al 5, con una tapita en la casilla 3 y saltitos marcados de casilla en casilla. A la izquierda, un niño parado en un pie con la otra pierna doblada. Abajo: salta en un pie, de la casilla 1 a la 5." stroke-linecap="round" stroke-linejoin="round">
+<rect x="92" y="90" width="46" height="46" rx="0" class="soft"/><rect x="92" y="90" width="46" height="46" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="115" y="80" font-size="16" text-anchor="middle">1</text>
+<rect x="138" y="90" width="46" height="46" rx="0" class="soft"/><rect x="138" y="90" width="46" height="46" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="161" y="80" font-size="16" text-anchor="middle">2</text>
+<rect x="184" y="90" width="46" height="46" rx="0" class="soft"/><rect x="184" y="90" width="46" height="46" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="207" y="80" font-size="16" text-anchor="middle">3</text>
+<rect x="230" y="90" width="46" height="46" rx="0" class="soft"/><rect x="230" y="90" width="46" height="46" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="253" y="80" font-size="16" text-anchor="middle">4</text>
+<rect x="276" y="90" width="46" height="46" rx="0" class="soft"/><rect x="276" y="90" width="46" height="46" rx="0" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="299" y="80" font-size="16" text-anchor="middle">5</text>
+<circle cx="207" cy="113" r="10" class="warm"/><circle cx="207" cy="113" r="10" class="ink" stroke-width="2.5"/><circle cx="207" cy="113" r="6.2" class="ink" stroke-width="1.5"/>
+<path d="M 125.0 62 Q 138.0 32 151.0 62" class="ink" stroke-width="2" stroke-dasharray="3 5"/>
+<path d="M 171.0 62 Q 184.0 32 197.0 62" class="ink" stroke-width="2" stroke-dasharray="3 5"/>
+<path d="M 217.0 62 Q 230.0 32 243.0 62" class="ink" stroke-width="2" stroke-dasharray="3 5"/>
+<path d="M 263.0 62 Q 276.0 32 289.0 62" class="ink" stroke-width="2" stroke-dasharray="3 5"/>
+<circle cx="44" cy="66" r="12" class="soft"/><circle cx="44" cy="66" r="12" class="ink" stroke-width="2.5"/>
+<line x1="44" y1="78" x2="44" y2="116" class="ink" stroke-width="3"/>
+<line x1="44" y1="88" x2="26" y2="74" class="ink" stroke-width="3"/><line x1="44" y1="88" x2="62" y2="74" class="ink" stroke-width="3"/>
+<line x1="44" y1="116" x2="42" y2="150" class="ink" stroke-width="3"/><line x1="42" y1="150" x2="52" y2="150" class="ink" stroke-width="3"/>
+<line x1="44" y1="116" x2="60" y2="130" class="ink" stroke-width="3"/><line x1="60" y1="130" x2="50" y2="142" class="ink" stroke-width="3"/>
+<text class="lbl b" x="207" y="22" font-size="16" text-anchor="middle">salta en un pie</text>
+<text class="lbl" x="207" y="154" font-size="13" text-anchor="middle">tapita</text>
+<text class="lbl" x="207" y="178" font-size="14" text-anchor="middle">de la casilla 1 a la 5</text>
+</svg>

@@ -25,6 +25,8 @@ export const POR_DEFECTO = { cotejo: 'S', niveles: '3', conteo: null }
 export function fraccion(producto, marca) {
   if (marca === '' || marca === null || marca === undefined) return null
   if (producto?.medicion === 'conteo') {
+    // «No presentó» en un trabajo con puntaje: cuenta como cero, igual que el «No».
+    if (String(marca).toUpperCase() === 'NP') return 0
     const n = Number(marca)
     const meta = Number(producto.meta) || 1
     if (!Number.isFinite(n) || n < 0) return null
@@ -133,9 +135,15 @@ export const marcadosEnClase = (notas, cursoId, fecha) =>
 /** Lo que se ve en la hoja impresa y en el resumen: «7/10», «Sí», «2». */
 export function textoDeMarca(producto, marca) {
   if (marca === '' || marca === null || marca === undefined) return ''
+  if (String(marca).toUpperCase() === 'NP') return 'NP'
   if (producto?.medicion === 'conteo') return `${marca}/${producto.meta}`
+  // En las tareas el «No» es «No presentó» (pedido del dueño, 05-11-2026).
   if (producto?.medicion === 'cotejo')
-    return { S: 'Sí', P: 'En proceso', N: 'No' }[String(marca).toUpperCase()] ?? ''
+    return (
+      { S: 'Sí', P: 'En proceso', N: producto?.trabajo ? 'NP' : 'No' }[
+        String(marca).toUpperCase()
+      ] ?? ''
+    )
   return String(marca)
 }
 
@@ -193,6 +201,9 @@ export function huecosDelMes({ clases = [], curso, notasCurso, marcasCurso, clav
     const notas = []
     const paginas = []
     for (const clase of clases) {
+      // Un día sin clases no deja notas pendientes, salvo que el maestro haya
+      // anotado algo igual (lo evaluó otro día y lo dejó en esa clase).
+      if (clase.sinClases && !Object.keys(notasCurso?.[clase.fecha] ?? {}).length) continue
       const asistencia = marcasCurso?.[clase.fecha]?.[clave]
       if (asistencia === 'F' || asistencia === 'L') {
         faltas += asistencia === 'F' ? 1 : 0
@@ -207,4 +218,31 @@ export function huecosDelMes({ clases = [], curso, notasCurso, marcasCurso, clav
     }
     return { estudiante, clave, faltas, notas, paginas }
   })
+}
+
+/**
+ * Lo que falta del mes, ordenado por clase y no por estudiante: «Clase 3: 5 sin
+ * nota». Así el maestro abre esa clase una vez y completa a todos, en vez de
+ * leer la lista de nombres y buscar después en qué día le faltaba a cada uno.
+ */
+export function pendientesPorClase({ clases = [], huecos = [] }) {
+  const porFecha = new Map()
+  const sumar = (fecha, tipo, h) => {
+    if (!fecha) return
+    if (!porFecha.has(fecha)) porFecha.set(fecha, { notas: new Map(), paginas: new Map() })
+    porFecha.get(fecha)[tipo].set(h.clave, h.estudiante.name)
+  }
+  for (const h of huecos) {
+    for (const n of h.notas) sumar(n.fecha, 'notas', h)
+    for (const numero of h.paginas)
+      sumar(clases.find((c) => c.numero === numero)?.fecha, 'paginas', h)
+  }
+  return clases
+    .filter((c) => porFecha.has(c.fecha))
+    .map((c) => ({
+      fecha: c.fecha,
+      numero: c.numero,
+      notas: [...porFecha.get(c.fecha).notas.values()],
+      paginas: [...porFecha.get(c.fecha).paginas.values()],
+    }))
 }

@@ -13,7 +13,7 @@ import Card from './ui/Card.jsx'
  * días» como si mandaran. Lo que queda es lo que cambia decisiones — dónde se
  * cae la gente, cuánta entra cada día y cuánto dinero real entró.
  */
-export default function AdminTablero({ datos }) {
+export default function AdminTablero({ datos, pagosFamiliaPendientes = 0 }) {
   if (!datos) {
     return <Card className="h-40 animate-pulse bg-slate-100" />
   }
@@ -29,6 +29,9 @@ export default function AdminTablero({ datos }) {
     { k: 'Pagan', n: e.pagaron ?? 0 },
   ]
   const tope = Math.max(...pasos.map((p) => p.n), 1)
+  // Los pagos del Pase familia van en otra tabla y el tablero de la base sólo
+  // contaba los de maestros: un pago de familia esperaba sin que se viera aquí.
+  const pagos = (datos.comprobantes_pendientes ?? 0) + (pagosFamiliaPendientes ?? 0)
 
   return (
     <div className="space-y-3">
@@ -43,10 +46,27 @@ export default function AdminTablero({ datos }) {
         />
         <Dato
           titulo="Por atender"
-          valor={(datos.comprobantes_pendientes ?? 0) + (datos.reportes_abiertos ?? 0)}
-          pie={`${datos.comprobantes_pendientes ?? 0} pagos · ${datos.reportes_abiertos ?? 0} mensajes`}
+          valor={pagos + (datos.reportes_abiertos ?? 0)}
+          pie={`${pagos} pagos · ${datos.reportes_abiertos ?? 0} mensajes`}
         />
       </div>
+
+      {/* Las familias se cuentan aparte: «Maestros» y el embudo son sólo de
+          maestros, y una familia no compra PDC. */}
+      {datos.familias && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Dato
+            titulo="Familias"
+            valor={datos.familias.cuentas ?? 0}
+            pie={`+${datos.familias.cuentas_30d ?? 0} en 30 días`}
+          />
+          <Dato
+            titulo="Con su hijo vinculado"
+            valor={datos.familias.vinculadas ?? 0}
+            pie={`${datos.familias.registros_7d ?? 0} actividades en 7 días`}
+          />
+        </div>
+      )}
 
       {/* El embudo: dónde se cae la gente. Cada barra lleva el % respecto al
           paso ANTERIOR, que es el que dice dónde está el agujero. */}

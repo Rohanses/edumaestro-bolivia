@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 262" role="img" aria-label="Un cartel de ejemplo. Arriba, el título: La llama. Al medio, el dibujo de una llama. Abajo, tres palabras clave: altiplano, lana, carga. A la izquierda, flechas que señalan: 1. Título, 2. Dibujo, 3. Tres palabras clave." stroke-linecap="round" stroke-linejoin="round">
+<rect x="108" y="8" width="222" height="246" rx="8" class="soft"/><rect x="108" y="8" width="222" height="246" rx="8" class="ink" stroke-width="2.5"/>
+<text class="lbl b" x="219" y="42" font-size="22" text-anchor="middle">La llama</text>
+<ellipse cx="232" cy="144" rx="44" ry="22" class="warm"/><ellipse cx="232" cy="144" rx="44" ry="22" class="ink" stroke-width="2.5"/>
+<polygon points="192,136 206,136 206,88 192,88" class="warm"/><polygon points="192,136 206,136 206,88 192,88" class="ink" stroke-width="2.5"/>
+<ellipse cx="192" cy="82" rx="16" ry="10" class="warm"/><ellipse cx="192" cy="82" rx="16" ry="10" class="ink" stroke-width="2.5"/>
+<polygon points="196,74 200,58 204,74" class="warm"/><polygon points="196,74 200,58 204,74" class="ink" stroke-width="2"/>
+<polygon points="188,74 190,59 195,73" class="warm"/><polygon points="188,74 190,59 195,73" class="ink" stroke-width="2"/>
+<circle cx="188" cy="80" r="2.5" class="ink-fill"/>
+<line x1="200" y1="162" x2="200" y2="194" class="ink" stroke-width="5"/>
+<line x1="214" y1="162" x2="214" y2="194" class="ink" stroke-width="5"/>
+<line x1="248" y1="162" x2="248" y2="194" class="ink" stroke-width="5"/>
+<line x1="262" y1="162" x2="262" y2="194" class="ink" stroke-width="5"/>
+<ellipse cx="278" cy="134" rx="7" ry="10" class="warm"/><ellipse cx="278" cy="134" rx="7" ry="10" class="ink" stroke-width="2"/>
+<line x1="124" y1="202" x2="314" y2="202" class="ink" stroke-width="1.5"/>
+<text class="lbl b" x="153" y="232" font-size="15" text-anchor="middle">altiplano</text>
+<text class="lbl b" x="222" y="232" font-size="15" text-anchor="middle">lana</text>
+<text class="lbl b" x="288" y="232" font-size="15" text-anchor="middle">carga</text>
+<text class="lbl b" x="8" y="38" font-size="14" text-anchor="start">1. Título</text>
+<text class="lbl b" x="8" y="128" font-size="14" text-anchor="start">2. Dibujo</text>
+<text class="lbl b" x="8" y="218" font-size="14" text-anchor="start">3. Tres</text>
+<text class="lbl b" x="8" y="236" font-size="14" text-anchor="start">palabras</text>
+<text class="lbl b" x="8" y="254" font-size="14" text-anchor="start">clave</text>
+<line x1="80" y1="34" x2="100" y2="34" class="ink" stroke-width="2"/><polyline points="94.7,36.9 100,34 94.7,31.1" class="ink" stroke-width="2"/>
+<line x1="80" y1="124" x2="100" y2="124" class="ink" stroke-width="2"/><polyline points="94.7,126.9 100,124 94.7,121.1" class="ink" stroke-width="2"/>
+<line x1="72" y1="228" x2="100" y2="228" class="ink" stroke-width="2"/><polyline points="94.7,230.9 100,228 94.7,225.1" class="ink" stroke-width="2"/>
+</svg>

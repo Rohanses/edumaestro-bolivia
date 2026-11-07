@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 305" role="img" aria-label="Arriba, suma: 23 dibujado con 2 barras y 3 puntos, más 14 con 1 barra y 4 puntos, igual a 3 barras y 7 puntos: 23 + 14 = 37. Abajo, resta: 36 dibujado con 3 barras y 6 puntos; una barra y dos puntos están tachados. Quedan 2 barras y 4 puntos: 36 − 12 = 24." stroke-linecap="round" stroke-linejoin="round">
+<text class="lbl b" x="10" y="22" font-size="15" text-anchor="start">Sumar: juntar</text>
+<polygon points="10.5,36 10.5,82 17.5,82 17.5,36" class="warm"/><polygon points="10.5,36 10.5,82 17.5,82 17.5,36" class="ink" stroke-width="2"/>
+<polygon points="23.5,36 23.5,82 30.5,82 30.5,36" class="warm"/><polygon points="23.5,36 23.5,82 30.5,82 30.5,36" class="ink" stroke-width="2"/>
+<circle cx="46" cy="41" r="4.5" class="ink-fill"/>
+<circle cx="58" cy="41" r="4.5" class="ink-fill"/>
+<circle cx="46" cy="53" r="4.5" class="ink-fill"/>
+<text class="lbl b" x="38" y="104" font-size="15" text-anchor="middle">23</text>
+<text class="lbl b" x="82" y="66" font-size="22" text-anchor="middle">+</text>
+<polygon points="100.5,36 100.5,82 107.5,82 107.5,36" class="warm"/><polygon points="100.5,36 100.5,82 107.5,82 107.5,36" class="ink" stroke-width="2"/>
+<circle cx="123" cy="41" r="4.5" class="ink-fill"/>
+<circle cx="135" cy="41" r="4.5" class="ink-fill"/>
+<circle cx="123" cy="53" r="4.5" class="ink-fill"/>
+<circle cx="135" cy="53" r="4.5" class="ink-fill"/>
+<text class="lbl b" x="122" y="104" font-size="15" text-anchor="middle">14</text>
+<text class="lbl b" x="162" y="66" font-size="22" text-anchor="middle">=</text>
+<polygon points="182.5,36 182.5,82 189.5,82 189.5,36" class="warm"/><polygon points="182.5,36 182.5,82 189.5,82 189.5,36" class="ink" stroke-width="2"/>
+<polygon points="195.5,36 195.5,82 202.5,82 202.5,36" class="warm"/><polygon points="195.5,36 195.5,82 202.5,82 202.5,36" class="ink" stroke-width="2"/>
+<polygon points="208.5,36 208.5,82 215.5,82 215.5,36" class="warm"/><polygon points="208.5,36 208.5,82 215.5,82 215.5,36" class="ink" stroke-width="2"/>
+<circle cx="231" cy="41" r="4.5" class="ink-fill"/>
+<circle cx="243" cy="41" r="4.5" class="ink-fill"/>
+<circle cx="231" cy="53" r="4.5" class="ink-fill"/>
+<circle cx="243" cy="53" r="4.5" class="ink-fill"/>
+<circle cx="231" cy="65" r="4.5" class="ink-fill"/>
+<circle cx="243" cy="65" r="4.5" class="ink-fill"/>
+<circle cx="231" cy="77" r="4.5" class="ink-fill"/>
+<text class="lbl b" x="222" y="104" font-size="15" text-anchor="middle">37</text>
+<text class="lbl" x="262" y="60" font-size="14" text-anchor="start">3 barras</text>
+<text class="lbl" x="262" y="80" font-size="14" text-anchor="start">7 puntos</text>
+<text class="lbl b" x="170" y="132" font-size="17" text-anchor="middle">23 + 14 = 37</text>
+<line x1="10" y1="150" x2="330" y2="150" class="ink" stroke-width="1.5" stroke-dasharray="4 6"/>
+<text class="lbl b" x="10" y="178" font-size="15" text-anchor="start">Restar: tachar</text>
+<polygon points="10.5,192 10.5,238 17.5,238 17.5,192" class="warm"/><polygon points="10.5,192 10.5,238 17.5,238 17.5,192" class="ink" stroke-width="2"/>
+<polygon points="23.5,192 23.5,238 30.5,238 30.5,192" class="warm"/><polygon points="23.5,192 23.5,238 30.5,238 30.5,192" class="ink" stroke-width="2"/>
+<polygon points="36.5,192 36.5,238 43.5,238 43.5,192" class="warm"/><polygon points="36.5,192 36.5,238 43.5,238 43.5,192" class="ink" stroke-width="2"/>
+<line x1="31" y1="206" x2="49" y2="224" class="ink" stroke-width="2.5"/><line x1="31" y1="224" x2="49" y2="206" class="ink" stroke-width="2.5"/>
+<circle cx="59" cy="197" r="4.5" class="ink-fill"/>
+<circle cx="77" cy="197" r="4.5" class="ink-fill"/>
+<circle cx="59" cy="215" r="4.5" class="ink-fill"/>
+<circle cx="77" cy="215" r="4.5" class="ink-fill"/>
+<circle cx="59" cy="233" r="4.5" class="ink-fill"/>
+<line x1="53" y1="227" x2="65" y2="239" class="ink" stroke-width="2"/><line x1="53" y1="239" x2="65" y2="227" class="ink" stroke-width="2"/>
+<circle cx="77" cy="233" r="4.5" class="ink-fill"/>
+<line x1="71" y1="227" x2="83" y2="239" class="ink" stroke-width="2"/><line x1="71" y1="239" x2="83" y2="227" class="ink" stroke-width="2"/>
+<text class="lbl b" x="52" y="262" font-size="15" text-anchor="middle">36</text>
+<text class="lbl" x="118" y="206" font-size="14" text-anchor="start">Tacha 1 barra</text>
+<text class="lbl" x="118" y="226" font-size="14" text-anchor="start">y 2 puntos (el 12)</text>
+<text class="lbl" x="118" y="252" font-size="14" text-anchor="start">Quedan 2 barras y 4 puntos</text>
+<text class="lbl b" x="170" y="292" font-size="17" text-anchor="middle">36 − 12 = 24</text>
+</svg>

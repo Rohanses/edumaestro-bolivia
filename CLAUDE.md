@@ -29,8 +29,24 @@ correcto escrito en el repositorio: la información estaba, nadie la cruzó.
   en un trimestre lo decide el calendario de cada unidad educativa, no la norma.
 - **Criterios de evaluación del PDC** — salen de las CUATRO semanas del área, no sólo de la
   primera, y la carga horaria fija cuántos entran: 2 h/sem → 2·2·2; 4+ h/sem → SER 2 · SABER 3 ·
-  HACER 3 (`docs/analisis-pedagogico.md` §4.4). `DECIDIR` no lleva criterio en el PDC (Art. 31.4):
+  HACER 3 (`docs/analisis-pedagogico.md` §4.4). `DECIDIR` no lleva criterio en el PDC (Art. 29 II):
   va a la autoevaluación.
+- **Fortalecimiento ≠ adaptación curricular ≠ Art. 51.** Fortalecer (Art. 50 + Estrategia
+  Nacional 2026) es consolidar **contenidos concretos**: los *aprendizajes fundamentales* del
+  grado (Anexo 1, sólo Inicial y Primaria Mat/CyL), por estaciones. Las adaptaciones (Art. 35, 37)
+  son para estudiantes con necesidades educativas. Los procesos del Art. 51 II (lógico, lectura,
+  científico, creatividad) van en todas las clases, para todos. Ya se publicó una vez lo del Art. 51
+  rotulado como «Fortalecimiento» (PR #31) y hubo que retirarlo.
+- **Estrategia Nacional desde cualquier materia (Primaria)** — los documentos de la Estrategia sólo
+  traen Matemática y Lenguaje; que Música o Ed. Física apoyen esos aprendizajes se sostiene en el
+  Art. 50 y el Art. 51 II. Por eso la actividad va rotulada «articulada a» la Estrategia, nombra UN
+  aprendizaje fundamental del Anexo 1 (nunca una capacidad general) y su criterio va aparte, sin
+  puntaje (`lib/estrategiaEnMateria.js`).
+- **Estrategia Nacional en Secundaria** — su documento (DGES 2026) NO trae aprendizajes por año:
+  trabaja cinco capacidades con cuatro criterios cada una y 114 actividades por área (Anexo 1).
+  Por eso en Secundaria la capacidad SÍ va en el rótulo, siempre con su criterio y la actividad
+  del área; no se inventa una lista por año. Valoración Inicial / En proceso / Logrado, sin nota
+  (`lib/estrategiaSecundaria.js`, `scripts/estrategia-secundaria/LEEME.md`).
 - **RM 0186/2024** — Educación Especial, Modalidad Directa: la evaluación es **cualitativa**
   (`N.A.O.` / `A.O.C.A.` / `A.O.S.A.`), nunca la escala numérica de Regular. `A.O.S.A.` exige
   generalización demostrada (2 ambientes y 2 personas): una ejecución aislada no basta.
@@ -95,6 +111,10 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   PDC. La geometría de la hoja vive SÓLO en `lib/hojaRespuestas.js` y la usan el PDF y el
   lector (`lib/leerHojaRespuestas.js`, sin OpenCV: 4 cuadrados negros + homografía). Lo leído
   se guarda en `lecturas`, aparte de `trabajos`, para que corregir la clave recalcule notas.
+  **El umbral sale de cada hoja** (`umbralDeLaHoja`, idea de OMRChecker): con el fijo de 0.35 una
+  hoja real rellenada con lápiz suave leía 7 de 20; con el de la hoja, 20 de 20. Las preguntas
+  dudosas (cerca del umbral o con borrón) se guardan en `lecturas…d` y se piden revisar. Con las
+  dos medias hojas en la foto devuelve `{ varias: true }`: las esquinas se mezclaban y salía 0 de 20.
 - **Preguntas sugeridas desde el PDC (12-10-2026).** El editor de la clave muestra qué
   contenidos y criterios de SABER del PDC evalúa la prueba (`lib/preguntasSugeridas.js`: lo
   avanzado hasta su fecha) y, donde hay banco, un botón que pone preguntas ya escritas y
@@ -146,6 +166,12 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   `public.cargar_continuaciones(jsonb)` (fuentes en `scripts/ampliacion-primaria/`). La lista
   `AREAS_DOS_SEMANAS` de `temasSugeridos.js` sólo debe incluir un área con TODOS sus grados
   cargados.
+- **Cuadernos de Actividades 2025 (Primaria: CL, CN, Mate, 1°-6°).** Su índice (378 temas
+  con páginas impresas) está en `src/lib/cuadernosActividades2025Datos.js`, generado con
+  `scripts/cuadernos-actividades/generar.py`. Cada semana del editor ofrece las páginas del
+  tema que se parece (`temaDelCuaderno`, ~57 % de los temas del catálogo); con la casilla
+  marcada, `semanaAFormato` suma una línea al final de la Práctica. NO van en Recursos: esa
+  columna es de materiales (ver `coherenciaPDC.js`).
 - **Extraer contenidos de un PDF oficial:** el pipeline y sus trampas están en
   `scripts/contenidos-oficiales/LEEME.md`. En una línea: `pdfplumber`, nunca texto plano —las
   columnas se entremezclan y mandan contenidos al trimestre equivocado— y nunca `crop()`, que

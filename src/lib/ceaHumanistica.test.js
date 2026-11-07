@@ -171,7 +171,7 @@ describe('objetivos y criterios desde la etapa', () => {
     expect(r).not.toContain('los contenidos del módulo')
     expect(r).toContain('mediante la aplicación del cálculo')
     expect(
-      evaluarObjetivoHolistico(r, { temas: ['Operaciones algebraicas'] }).dimensionesCount,
+      evaluarObjetivoHolistico(r, { temas: ['Operaciones algebraicas'], conDecidir: true }).dimensionesCount,
     ).toBe(4)
   })
 
@@ -185,7 +185,7 @@ describe('objetivos y criterios desde la etapa', () => {
     for (const etapa of Object.keys(ETAPAS_HUMANISTICA))
       for (const area of AREAS) {
         const r = holisticoParaTemas(holisticoBaseHumanistica(etapa, area), ['Tema elegido'])
-        const { dimensiones } = evaluarObjetivoHolistico(r, { temas: ['Tema elegido'] })
+        const { dimensiones } = evaluarObjetivoHolistico(r, { temas: ['Tema elegido'], conDecidir: true })
         expect({ etapa, area, ...dimensiones }).toEqual({
           etapa,
           area,
@@ -199,7 +199,7 @@ describe('objetivos y criterios desde la etapa', () => {
       ...filasHumanistica({ etapa: ELEMENTALES, semestreEtapa: 1 }),
       ...filasHumanistica({ etapa: APLICADOS, par: 'cyl-cs' }),
     ].filter((x) => x.tipo !== 'emergente'))
-      expect(evaluarObjetivoHolistico(f.objetivo).dimensionesCount).toBe(4)
+      expect(evaluarObjetivoHolistico(f.objetivo, { conDecidir: true }).dimensionesCount).toBe(4)
   })
 
   it('el objetivo de la etapa va tal cual está en los Planes y Programas', () => {

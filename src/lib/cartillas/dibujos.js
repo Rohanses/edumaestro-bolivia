@@ -862,6 +862,26 @@ export function escena(doc, nombre, x, y, w, h) {
       balon(doc, manoA[0], manoA[1] - alto * 0.06, alto * 0.08)
       break
     }
+    case 'matematica': {
+      // En el aula: la pizarra con figuras y una suma, sin cielo.
+      const bw = w * 0.42
+      const bh = alto * 0.68
+      const bx = x + w * 0.54
+      const by = suelo - alto * 0.98
+      trazo(doc, 0.6)
+      doc.line(bx + bw * 0.15, by + bh, bx + bw * 0.1, suelo)
+      doc.line(bx + bw * 0.85, by + bh, bx + bw * 0.9, suelo)
+      doc.rect(bx, by, bw, bh, 'FD')
+      dibujarFigura(doc, 'triangulo', bx + bw * 0.2, by + bh * 0.32, bh * 0.3, { color: NEGRO })
+      dibujarFigura(doc, 'cuadrado', bx + bw * 0.5, by + bh * 0.32, bh * 0.26, { color: NEGRO })
+      dibujarFigura(doc, 'circulo', bx + bw * 0.8, by + bh * 0.32, bh * 0.28, { color: NEGRO })
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(Math.min(28, Math.max(10, bh * 0.45)))
+      doc.setTextColor(...NEGRO)
+      doc.text('2 + 3 = 5', bx + bw / 2, by + bh * 0.82, { align: 'center' })
+      persona(doc, 'festejar', cx, suelo, alto)
+      break
+    }
     case 'feria':
     default: {
       banderines(doc, x + 4, y + 4, w - 8)

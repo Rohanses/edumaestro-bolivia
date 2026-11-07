@@ -21,7 +21,7 @@ import { areasDePDC, puntosDe } from './evaluacion.js'
  * Y cada actividad lleva sus PUNTOS: Ser 10 · Saber 45 · Hacer 40 (RM 0001/2026),
  * repartidos dentro de cada dimensión. Los 5 de Decidir se rotulan como
  * autoevaluación, que es donde el Reglamento los pone en Educación Regular
- * (Art. 31.4): así el instrumento suma 100 sin duplicar nada.
+ * (Art. 29 II): así el instrumento suma 100 sin duplicar nada.
  */
 
 export const ACTIVIDADES_MIN = 10
@@ -497,11 +497,21 @@ export function actividadesDeTema(tema, { criterios, indiceTema = 0, area, nivel
     .slice(0, ACTIVIDADES_MAX)
   // En Inicial no se reparte nada: la valoración es cualitativa.
   if (esCualitativo(nivel)) {
-    return ordenadas.map((it, i) => ({ n: i + 1, ...it, puntos: null }))
+    return ordenadas.map((it, i) => ({ n: i + 1, ...rotular(it, nivel), puntos: null }))
   }
   // El puntaje se reparte DESPUÉS del recorte: si no, las actividades que se
   // quedan fuera se llevarían su parte y el instrumento no sumaría 100.
-  return repartirPuntos(ordenadas).map((it, i) => ({ n: i + 1, ...it }))
+  return repartirPuntos(ordenadas).map((it, i) => ({ n: i + 1, ...rotular(it, nivel) }))
+}
+
+// Educación Regular 2026 no trabaja el Decidir (RM 0001/2026 Art. 29 II): sus
+// 5 puntos son la autoevaluación, y rotularlos «Decidir» le pedía al maestro una
+// dimensión que ya no existe. CEA (también el modular) y Especial la conservan
+// por su propia norma.
+const CONSERVAN_DECIDIR = new Set(['CEA', 'Modular', 'Especial'])
+function rotular(it, nivel) {
+  if (it.dimension !== 'Decidir' || CONSERVAN_DECIDIR.has(nivel)) return it
+  return { ...it, dimension: 'Autoevaluación' }
 }
 
 /** Actividades de todas las áreas del PDC → [{ area, temas: [{ tema, items }] }]. */

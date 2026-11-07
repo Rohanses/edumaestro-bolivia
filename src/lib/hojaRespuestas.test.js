@@ -12,7 +12,7 @@ import {
 } from './hojaRespuestas.js'
 import jsQR from 'jsqr'
 import QRCode from 'qrcode'
-import { leerHoja, leerHojaCompleta } from './leerHojaRespuestas.js'
+import { UMBRAL_RELLENA, leerHoja, leerHojaCompleta, umbralDeLaHoja } from './leerHojaRespuestas.js'
 
 // ── Una «foto» sintética de la hoja ──────────────────────────────────────────
 //
@@ -24,7 +24,7 @@ import { leerHoja, leerHojaCompleta } from './leerHojaRespuestas.js'
 function fotografiar(
   diseno,
   rellenas,
-  { ancho = 900, alto = 700, esquinas, luz = 0, ruido = 0, gris = {}, qr = null } = {},
+  { ancho = 900, alto = 700, esquinas, luz = 0, ruido = 0, gris = {}, qr = null, relleno = 45 } = {},
 ) {
   const enFoto =
     esquinas ??
@@ -60,7 +60,7 @@ function fotografiar(
       for (const [k, b] of p.burbujas.entries()) {
         const d = Math.hypot(x - b.x, y - b.y)
         if (rellenas[i] === k || (Array.isArray(rellenas[i]) && rellenas[i].includes(k))) {
-          if (d <= b.r * 0.95) return 45
+          if (d <= b.r * 0.95) return relleno
         }
         if (gris[i] === k && d <= b.r * 0.9) return 170 // un borrón
         if (Math.abs(d - b.r) < 0.18) return 90 // el contorno impreso
@@ -202,5 +202,54 @@ describe('leer la hoja en una foto', () => {
       ],
     })
     expect(leerHoja(foto, d)).toBeNull()
+  })
+
+  it('lee una hoja rellenada con lápiz suave: el umbral sale de la misma hoja', () => {
+    const d = disenoHoja(15, 4)
+    const marcadas = Array.from({ length: 15 }, (_, i) => (i * 3) % 4)
+    marcadas[5] = undefined
+    const lectura = leerHoja(fotografiar(d, marcadas, { relleno: 172, luz: 0.2, ruido: 6 }), d)
+    // Con el umbral fijo de antes esta hoja salía casi toda «en blanco».
+    expect(lectura.umbral).toBeLessThan(UMBRAL_RELLENA)
+    expect(lectura.respuestas).toEqual(marcadas.map((m) => (m === undefined ? EN_BLANCO : m)))
+  })
+
+  it('una marca dudosa se lee pero se pide revisarla', () => {
+    const d = disenoHoja(10, 4)
+    const marcadas = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1]
+    // La 4 (índice 3) tiene además un borrón fuerte en la A: queda en duda.
+    const lectura = leerHoja(fotografiar(d, marcadas, { gris: { 3: 0 } }), d)
+    expect(lectura.respuestas[3]).toBe(3)
+    expect(lectura.dudosas).toEqual([3])
+    // Una hoja limpia no pide revisar nada.
+    expect(leerHoja(fotografiar(d, marcadas), d).dudosas).toEqual([])
+  })
+})
+
+describe('dos medias hojas en la misma foto', () => {
+  it('no lee: pide cortar la hoja (si no, las esquinas se mezclan y la nota sale mal)', () => {
+    const ancho = 600
+    const alto = 900
+    const data = new Uint8ClampedArray(ancho * alto * 4).fill(235)
+    const cuadro = (cx, cy, l = 24) => {
+      for (let y = cy - l / 2; y < cy + l / 2; y++)
+        for (let x = cx - l / 2; x < cx + l / 2; x++) {
+          const i = (y * ancho + x) * 4
+          data[i] = data[i + 1] = data[i + 2] = 20
+        }
+    }
+    for (const y of [60, 400, 500, 840]) for (const x of [60, 540]) cuadro(x, y)
+    expect(leerHoja({ data, width: ancho, height: alto }, disenoHoja(10, 4))).toEqual({ varias: true })
+  })
+})
+
+describe('el umbral de cada hoja', () => {
+  it('corta en el salto entre vacías y rellenas; sin salto claro, el de siempre', () => {
+    // Lápiz suave: vacías ~0.05, rellenas ~0.3 → corta en el medio.
+    expect(umbralDeLaHoja([[0.05, 0.06, 0.3, 0.04], [0.31, 0.05, 0.07, 0.06]])).toBeCloseTo(0.185, 2)
+    // Hoja en blanco: no hay salto, queda el de siempre.
+    expect(umbralDeLaHoja([[0.05, 0.06, 0.07, 0.05]])).toBe(UMBRAL_RELLENA)
+    // Lapicero: el corte cae lejos de las dos y nunca pasa de 0.45.
+    expect(umbralDeLaHoja([[0.04, 0.8, 0.05, 0.06]])).toBeLessThanOrEqual(0.45)
   })
 })

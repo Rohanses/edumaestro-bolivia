@@ -33,7 +33,11 @@ const PDC = {
   trimestre: 1,
   pdc_areas: [
     { area: 'Matemática', semanas: [semana('Multiplicación de dos cifras')], criterios: {} },
-    { area: 'Comunicación y Lenguajes', semanas: [semana('El cuento y sus partes')], criterios: {} },
+    {
+      area: 'Comunicación y Lenguajes',
+      semanas: [semana('El cuento y sus partes')],
+      criterios: {},
+    },
   ],
 }
 

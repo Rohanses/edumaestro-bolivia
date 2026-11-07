@@ -28,8 +28,24 @@ const DATOS = {
     { d: '2026-09-01', n: 75 },
   ],
   oportunidades: [
-    { id: 'a', nombre: 'Ana Mamani', email: 'a@x.com', telefono: '71234567', creditos: 1, pdcs: 9, descargas: 4 },
-    { id: 'b', nombre: 'Luis Quispe', email: 'b@x.com', telefono: null, creditos: 0, pdcs: 2, descargas: 1 },
+    {
+      id: 'a',
+      nombre: 'Ana Mamani',
+      email: 'a@x.com',
+      telefono: '71234567',
+      creditos: 1,
+      pdcs: 9,
+      descargas: 4,
+    },
+    {
+      id: 'b',
+      nombre: 'Luis Quispe',
+      email: 'b@x.com',
+      telefono: null,
+      creditos: 0,
+      pdcs: 2,
+      descargas: 1,
+    },
   ],
 }
 

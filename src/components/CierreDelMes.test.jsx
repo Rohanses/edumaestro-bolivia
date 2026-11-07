@@ -73,14 +73,14 @@ describe('el cierre del mes', () => {
     const luis = claveEstudiante(curso.students[1], curso)
     const marcas = { c4: { '2026-10-05': { [luis]: 'F' }, '2026-10-12': { [luis]: 'F' } } }
     render(<Cuaderno marcas={marcas} />)
-    fireEvent.click(screen.getByRole('button', { name: /Lo que falta y confirmar/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Lo que falta/ }))
     expect(screen.getByText('ANA QUISPE')).toBeTruthy()
     expect(screen.queryByText('LUIS MAMANI')).toBeNull()
   })
 
   it('confirmar el mes lo deja registrado, y se puede reabrir', () => {
     render(<Cuaderno />)
-    fireEvent.click(screen.getByRole('button', { name: /Lo que falta y confirmar/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Lo que falta/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar PDC 1 · Octubre' }))
     expect(
       JSON.parse(document.querySelector('[data-testid="cierres"]').textContent).c4['trimestre-3-1'],
@@ -94,8 +94,56 @@ describe('el cierre del mes', () => {
   it('descarga el registro detallado del curso', () => {
     const alDescargar = vi.fn()
     render(<Cuaderno alDescargar={alDescargar} />)
-    fireEvent.click(screen.getByRole('button', { name: /Lo que falta y confirmar/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Lo que falta/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Registro detallado (PDF)' }))
     expect(alDescargar).toHaveBeenCalledWith(curso)
+  })
+})
+
+describe('lo que falta, por clase', () => {
+  const ana = claveEstudiante(curso.students[0], curso)
+  const luis = claveEstudiante(curso.students[1], curso)
+
+  function conNotas(onPonerNotas) {
+    // Clase 1 completa; en la clase 2 falta el Hacer de los dos.
+    const notas = {
+      c4: {
+        '2026-10-05': {
+          [ana]: { 'g1:hacer1': '1', 'g1:saber': '3' },
+          [luis]: { 'g1:hacer1': '1', 'g1:saber': '2' },
+        },
+        '2026-10-12': { [ana]: { 'g2:saber': '3' }, [luis]: { 'g2:saber': '2' } },
+      },
+    }
+    render(
+      <ToastProvider>
+        <CierreDelMes
+          cursos={[curso]}
+          mesesDe={() => [mes]}
+          notas={notas}
+          onNotas={() => {}}
+          marcas={{}}
+          cierres={{}}
+          onCierres={() => {}}
+          onDescargarDetallado={() => {}}
+          onPonerNotas={onPonerNotas}
+        />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Lo que falta/ }))
+  }
+
+  it('lista sólo la clase incompleta y lleva a ponerle notas', () => {
+    const onPonerNotas = vi.fn()
+    conNotas(onPonerNotas)
+    expect(screen.queryByText(/^Clase 1/)).toBeNull()
+    expect(screen.getByText('2 sin nota')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Poner notas' }))
+    expect(onPonerNotas).toHaveBeenCalledWith(curso, '2026-10-12')
+  })
+
+  it('sin a dónde ir, no ofrece «Poner notas»', () => {
+    conNotas(undefined)
+    expect(screen.queryByRole('button', { name: 'Poner notas' })).toBeNull()
   })
 })

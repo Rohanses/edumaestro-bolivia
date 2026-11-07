@@ -30,7 +30,14 @@ const DATOS = {
   ],
   pdcs_dia: [{ d: '2026-09-01', n: 7 }],
   pdcs_por_nivel: { Primaria: 400, Secundaria: 300, CEA: 31 },
-  dinero: { bs_mes: 75, bs_total: 175, vendidos: 140, regalados: 1200, consumidos: 900, en_circulacion: 440 },
+  dinero: {
+    bs_mes: 75,
+    bs_total: 175,
+    vendidos: 140,
+    regalados: 1200,
+    consumidos: 900,
+    en_circulacion: 440,
+  },
 }
 
 afterEach(cleanup)
@@ -68,6 +75,31 @@ describe('AdminTablero', () => {
     const { container } = render(<AdminTablero datos={DATOS} />)
     const barras = container.querySelectorAll('[title^="2026-08-30"]')
     expect(barras.length).toBe(1)
+  })
+
+  // Las cuentas de padres no son maestros: se cuentan aparte y sólo cuando la
+  // base ya las distingue (migración del Espacio familia).
+  it('cuenta las familias aparte de los maestros', () => {
+    const { container, rerender } = render(<AdminTablero datos={DATOS} />)
+    expect(container.textContent).not.toContain('Familias')
+    rerender(
+      <AdminTablero
+        datos={{
+          ...DATOS,
+          familias: { cuentas: 12, cuentas_30d: 12, vinculadas: 9, registros_7d: 20 },
+        }}
+      />,
+    )
+    expect(screen.getByText('Familias')).toBeTruthy()
+    expect(screen.getByText('Con su hijo vinculado')).toBeTruthy()
+    expect(screen.getByText(/20 actividades en 7 días/)).toBeTruthy()
+  })
+
+  // Los pagos del Pase familia están en otra tabla: antes esperaban sin que el
+  // tablero los contara (04-11-2026).
+  it('«Por atender» suma también los pagos de familias', () => {
+    render(<AdminTablero datos={DATOS} pagosFamiliaPendientes={3} />)
+    expect(screen.getByText(/5 pagos · 1 mensajes/)).toBeTruthy()
   })
 
   it('mientras no llegan los datos no pinta cifras inventadas', () => {

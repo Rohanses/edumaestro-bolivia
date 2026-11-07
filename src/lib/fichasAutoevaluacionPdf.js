@@ -8,7 +8,7 @@ import { PUNTOS_FICHA, tablaFicha } from './registroEnPapel.js'
  * ya impreso, dos por hoja.
  *
  * POR QUÉ. La autoevaluación es trimestral (RM 0001/2026, Art. 29: 5 puntos,
- * Ser y Decidir), pero la ficha sólo se bajaba desde los Materiales de cada PDC
+ * convivencia y participación), pero la ficha sólo se bajaba desde los Materiales de cada PDC
  * —«T3 · PDC 1»— y sin nombres: parecía de cada mes y el maestro escribía 35
  * nombres a mano (revisión del 30-09-2026). Sale del cuaderno, que tiene la
  * lista, y la cuenta de abajo es la misma que la pantalla «Autoevaluación»

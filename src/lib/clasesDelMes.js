@@ -17,6 +17,7 @@ import {
   revisionDeLaAnterior,
 } from './guiasClase/evidencias.js'
 import { ensayosDelProyecto } from './demostracion.js'
+import { conDiasSinClases } from './diasSinClases.js'
 
 /**
  * El cronograma diario que sale del PDC mensual.
@@ -95,6 +96,8 @@ export const idDelMes = (periodoId, num) => `${periodoId}-${num}`
  * @param trabajos   los trabajos y presentaciones que el maestro registró a mano
  *                   para ESTE curso (lib/trabajosCuaderno.js): entran como una
  *                   casilla más de la clase de su fecha
+ * @param diasSinClases los días que no hubo clases (lib/diasSinClases.js): la
+ *                   clase de ese día queda marcada, sin correr las demás
  */
 export function clasesDelPeriodo({
   plan,
@@ -105,6 +108,7 @@ export function clasesDelPeriodo({
   metas,
   trabajos = [],
   proyectos = {},
+  diasSinClases = {},
 } = {}) {
   if (!fechas.length) return []
   const base = fechas.map((fecha, i) => {
@@ -270,11 +274,11 @@ export function clasesDelPeriodo({
       productos,
     }
   })
-  if (!porEvidencias(clases)) return clases
+  if (!porEvidencias(clases)) return conDiasSinClases(clases, diasSinClases)
   const conCierre = conCierreDelTrimestre(conTipo(clases), {
     proyecto: proyectoDelPeriodo(proyectos, curso, fechas),
   })
-  return aColumnas(conCierre, plan)
+  return conDiasSinClases(aColumnas(conCierre, plan), diasSinClases)
 }
 
 /**
@@ -463,6 +467,7 @@ export function mesesDelCurso({
   metas,
   trabajos = [],
   proyectos = {},
+  diasSinClases = {},
   soloConGuia = false,
 } = {}) {
   const meses = []
@@ -477,6 +482,7 @@ export function mesesDelCurso({
       metas,
       trabajos,
       proyectos,
+      diasSinClases,
     })
     const porPdc = new Map()
     for (const clase of todas) {

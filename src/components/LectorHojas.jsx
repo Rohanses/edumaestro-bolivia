@@ -95,6 +95,9 @@ export default function LectorHojas({ diseno, onLeida, onCerrar }) {
               if (!lectura) {
                 setEstado('Busco los 4 cuadrados negros de las esquinas…')
                 memoria.previa = null
+              } else if (lectura.varias) {
+                setEstado('Veo más de una hoja: corta por la línea punteada o tapa la otra mitad.')
+                memoria.previa = null
               } else if (!lectura.texto) {
                 setEstado('Veo la hoja. Acércate un poco para leer el QR.')
                 memoria.previa = null
@@ -149,6 +152,8 @@ export default function LectorHojas({ diseno, onLeida, onCerrar }) {
         imagen.close?.()
         if (!lectura)
           throw new Error(`${archivo.name}: no se ven los 4 cuadrados negros de la hoja.`)
+        if (lectura.varias)
+          throw new Error(`${archivo.name}: hay más de una hoja en la foto. Córtala por la línea punteada.`)
         if (!lectura.texto)
           throw new Error(`${archivo.name}: no se pudo leer el QR. Toma la foto más de cerca.`)
         await aceptar(lectura)
