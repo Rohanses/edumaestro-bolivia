@@ -88,6 +88,28 @@ describe('FamiliaSecundaria', () => {
     expect(document.querySelector('.puntos i').className).toContain('ayu')
   })
 
+  it('si falla dos veces, explica cuál era la buena y espera a que toque «Entendí»', async () => {
+    vi.useFakeTimers()
+    await montar()
+    fireEvent.click(document.querySelectorAll('.cap')[0].querySelector('.jugar'))
+    const q = document.querySelector('.pregunta').textContent
+    const p = LECTURAS.flatMap((l) => l.preguntas).find((x) => x.q === q)
+    const malas = () =>
+      [...document.querySelectorAll('.op')].filter(
+        (b) => b.textContent !== p.ops[p.ok] && !b.disabled,
+      )
+    fireEvent.click(malas()[0])
+    fireEvent.click(malas()[0])
+    const explica = document.querySelector('.explica')
+    expect(explica.textContent).toContain('Lo correcto es')
+    expect(explica.textContent).toContain(p.ops[p.ok])
+    act(() => vi.advanceTimersByTime(8000))
+    expect(document.querySelector('.pregunta').textContent).toBe(q)
+    fireEvent.click(boton('Entendí'))
+    expect(document.querySelector('.explica')).toBeNull()
+    expect(document.querySelector('.pregunta').textContent).not.toBe(q)
+  })
+
   it('en Escritura, lo que cuenta la familia mueve la escalera', async () => {
     await montar(({ onRegistrado }) => (
       <button type="button" onClick={() => onRegistrado({ resultado: 'si' })}>
