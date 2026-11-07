@@ -31,14 +31,14 @@ export const ACTIVIDADES = {
     "tipo": "preguntas",
     "preguntas": [
      {
-      "q": "Hay 4 bolsitas con 5 panes cada una y 3 panes sueltos. ¿Cuántos panes hay?",
+      "q": "Hay 4 bolsitas con 5 mandarinas cada una y 3 mandarinas sueltas. ¿Cuántas mandarinas hay?",
       "o": [
        "23",
        "12",
        "32"
       ],
       "ok": 0,
-      "pista": "Primero cuenten los panes de las bolsitas (de 5 en 5) y después sumen los sueltos."
+      "pista": "Primero cuenten las mandarinas de las bolsitas (de 5 en 5) y después sumen las sueltas."
      },
      {
       "q": "¿Cuánto es 2 × 6 + 4?",
@@ -162,7 +162,7 @@ export const ACTIVIDADES = {
    },
    "logro": "Resuelve un problema de compras de dos o tres pasos, lo escribe en una sola cuenta con el paréntesis donde hace falta y explica por qué.",
    "sinMateriales": "Basta con papel y lápiz. Si no hay lista, inventen los precios juntos.",
-   "seFrustro": "Vuelvan a un problema de dos pasos con números chicos (2 kilos a 5 Bs. y 3 Bs. de pan). Que lo dibuje primero y después escriba la cuenta.",
+   "seFrustro": "Vuelvan a un problema de dos pasos con números chicos (2 kilos a 5 Bs. y 3 Bs. de plátanos). Que lo dibuje primero y después escriba la cuenta.",
    "fuente": "Anexo 3 de 5.° («Resolución de problemas que requieren varias operaciones con números naturales») y Secuencia metodológica del Ministerio (la única publicada para Matemática es de 3.°, sobre adición), grupo «Logrado» (resolver problemas, justificar resultados, explicar el razonamiento), aplicada a operaciones combinadas · Adaptación del equipo: precios de la tienda."
   }
  },
@@ -981,7 +981,7 @@ export const ACTIVIDADES = {
    "practicar": [
     "Que invente dos preguntas para usted que se respondan mirando el gráfico.",
     "¿En qué semana 5.° B juntó más que 5.° A? (Solo en la semana 4.)",
-    "Que proponga otra tabla de su casa (por ejemplo, panes comprados por día en dos semanas) y diga qué gráfico haría."
+    "Que proponga otra tabla de su casa (por ejemplo, pasajes de micro por día en dos semanas) y diga qué gráfico haría."
    ],
    "ayuda": [
     "Si se pierde con las barras dobles, que dibuje primero todas las de un curso y después las del otro.",

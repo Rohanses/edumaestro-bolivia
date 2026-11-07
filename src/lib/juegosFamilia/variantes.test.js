@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { APRENDIZAJES } from '../familiaAprendizajesIndice.js'
 import { JUEGOS, armarRonda, juegosDe } from './generadores.js'
+import { PRODUCTOS, precioDe, un } from './productos.js'
 import { SEP, VARIANTES } from './variantes.js'
 
 const NIVELES = ['N', 'P', 'L']
@@ -71,5 +72,48 @@ describe('acentos de los juegos de Lenguaje', () => {
         'matemática electricidad difícil brújula murciélago compás jamás examen exámenes carácter ángel lápices corazones periódico también débil árboles república caminar libreta crisis maniquí ' +
         'cómpramelo devuélvemelo entrégaselo dígaselo explícamelo cuéntaselo escríbeselo',
     )
+  })
+})
+
+describe('la tiendita no es siempre pan y leche (dueño, 07-11-2026)', () => {
+  const textos = (id, clave) =>
+    NIVELES.flatMap((n) =>
+      Array.from({ length: 30 }, () =>
+        armarRonda(id, n, false, clave).map((e) => `${e.pregunta ?? ''} ${e.contexto ?? ''}`),
+      ).flat(),
+    )
+
+  it('los juegos de compra traen productos distintos', () => {
+    for (const [id, clave] of [
+      ['mat-1-n-f1', 'tienda'],
+      ['mat-2-n-f0', 'tienda2'],
+    ]) {
+      const t = textos(id, clave).join(' ')
+      const vistos = PRODUCTOS.filter((x) => t.includes(x.e) || t.includes(` ${x.s} `))
+      expect(vistos.length, id).toBeGreaterThanOrEqual(8)
+    }
+  })
+
+  it('pan y leche son la excepción en los problemas de Matemática', () => {
+    const ids = Object.keys(JUEGOS).filter((id) => id.startsWith('mat-'))
+    const todos = ids.flatMap((id) => juegosDe(id).flatMap((v) => textos(id, v.clave)))
+    const pan = todos.filter((t) => /\b(pan|panes|leche)\b/i.test(t)).length
+    expect(pan / todos.length).toBeLessThan(0.02)
+  })
+
+  it('el artículo concuerda con el producto («una salteña», «un choclo»)', () => {
+    for (const x of PRODUCTOS) expect(un(x)).toBe(`${x.f ? 'una' : 'un'} ${x.s}`)
+    const t = textos('mat-2-n-f0', 'tienda2').join(' ')
+    for (const x of PRODUCTOS.filter((p) => p.f)) expect(t).not.toContain(`un ${x.s} `)
+    for (const x of PRODUCTOS.filter((p) => !p.f)) expect(t).not.toContain(`una ${x.s} `)
+  })
+
+  it('los precios son creíbles para cada producto', () => {
+    for (const x of PRODUCTOS)
+      for (let k = 0; k < 20; k++) {
+        const v = precioDe(x, 1, 200)
+        expect(v).toBeGreaterThanOrEqual(x.precio[0])
+        expect(v).toBeLessThanOrEqual(x.precio[1])
+      }
   })
 })

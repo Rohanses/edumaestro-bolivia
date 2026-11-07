@@ -14,7 +14,7 @@ export const ACTIVIDADES = {
    "explicar": [
     "Pídale que cambie 1 Bs. por monedas de 10 centavos: le salen 10. Dígale: «Cada moneda de 10 centavos es una décima parte del boliviano». Escriban: 1/10 = 0,10 Bs.",
     "Que separe la mitad de esas 10 monedas: son 5, o sea 50 centavos. Escriban: 1/2 Bs. = 0,50 Bs. Muéstrele que una moneda de 50 centavos vale lo mismo.",
-    "Hagan una compra: un pan de 0,50 Bs. y una fruta de 1,20 Bs. Que junte las monedas de cada uno y las cuente. Escriban la suma una debajo de la otra, con la coma debajo de la coma: 0,50 + 1,20 = 1,70."
+    "Hagan una compra: un dulce de 0,50 Bs. y una mandarina de 1,20 Bs. Que junte las monedas de cada uno y las cuente. Escriban la suma una debajo de la otra, con la coma debajo de la coma: 0,50 + 1,20 = 1,70."
    ],
    "practicar": [
     "Que arme con monedas 0,30 Bs., 0,70 Bs. y 1,50 Bs., y escriba cada cantidad también como fracción cuando se pueda (0,30 = 3/10).",
@@ -30,7 +30,7 @@ export const ACTIVIDADES = {
     "tipo": "preguntas",
     "preguntas": [
      {
-      "q": "Compras un pan de 0,50 Bs. y un refresco de 1,50 Bs. ¿Cuánto pagas en total?",
+      "q": "Compras un chicle de 0,50 Bs. y un jugo de 1,50 Bs. ¿Cuánto pagas en total?",
       "o": [
        "2,00 Bs.",
        "1,55 Bs.",

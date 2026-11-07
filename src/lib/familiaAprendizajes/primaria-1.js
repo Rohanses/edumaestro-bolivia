@@ -206,7 +206,7 @@ export const ACTIVIDADES = {
     "tipo": "preguntas",
     "preguntas": [
      {
-      "q": "Tienes 6 panes y compras 3 más. ¿Cuántos panes tienes?",
+      "q": "Tienes 6 mandarinas y compras 3 más. ¿Cuántas mandarinas tienes?",
       "o": [
        "9",
        "3",
@@ -242,7 +242,7 @@ export const ACTIVIDADES = {
    "preparar": "Repasen cómo se dibuja un número: barras para las decenas y puntos para las unidades.",
    "decir": "Ahora vamos a sumar y restar números más grandes. Los vamos a dibujar.",
    "explicar": [
-    "Problema: «En la mañana se vendieron 23 panes y en la tarde 14». Que dibuje 23 (2 barras, 3 puntos) y al lado 14 (1 barra, 4 puntos).",
+    "Problema: «En la mañana se vendieron 23 salteñas y en la tarde 14». Que dibuje 23 (2 barras, 3 puntos) y al lado 14 (1 barra, 4 puntos).",
     "Que junte barras con barras y puntos con puntos: 3 barras y 7 puntos. Escriban: 23 + 14 = 37.",
     "Para restar: «Tenías 36 figuritas y regalaste 12». Que dibuje 36 y tache 1 barra y 2 puntos. Quedan 2 barras y 4 puntos: 36 − 12 = 24."
    ],
@@ -260,7 +260,7 @@ export const ACTIVIDADES = {
     "tipo": "preguntas",
     "preguntas": [
      {
-      "q": "En la mañana se vendieron 24 panes y en la tarde 13. ¿Cuántos panes se vendieron en total?",
+      "q": "En la mañana se vendieron 24 choclos y en la tarde 13. ¿Cuántos choclos se vendieron en total?",
       "o": [
        "11",
        "37",
@@ -305,7 +305,7 @@ export const ACTIVIDADES = {
     "Pídale que invente un problema con números del mercado para usted. Resuélvalo en voz alta para que ella o él lo revise."
    ],
    "practicar": [
-    "«Compramos 32 panes el lunes y 15 el martes. ¿Cuántos compramos?».",
+    "«Compramos 32 huevos el lunes y 15 el martes. ¿Cuántos compramos?».",
     "«En la bolsa había 56 papas y pelamos 24. ¿Cuántas quedan sin pelar?».",
     "Que compruebe cada resta con una suma: si quedan 23 naranjas, 23 + 25 tiene que dar 48."
    ],
@@ -318,14 +318,14 @@ export const ACTIVIDADES = {
     "tipo": "preguntas",
     "preguntas": [
      {
-      "q": "Tu mamá compró 32 panes y después 15 más. ¿Cuántos panes compró?",
+      "q": "Tu papá compró 32 plátanos y después 15 más. ¿Cuántos plátanos compró?",
       "o": [
        "47",
        "17",
        "57"
       ],
       "ok": 0,
-      "pista": "Al final hay más panes: hay que juntar. Sumen primero las decenas y después las unidades."
+      "pista": "Al final hay más plátanos: hay que juntar. Sumen primero las decenas y después las unidades."
      },
      {
       "q": "En la flota iban 58 personas y bajaron 26. ¿Cuántas personas quedan?",
