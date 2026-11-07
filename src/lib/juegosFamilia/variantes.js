@@ -10,6 +10,7 @@
 // con `items` (lo que el niño toca en orden) y `correcta` = los items en el
 // orden bueno unidos con ' · '.
 import { emojis, enLetras, mezclar, opciones, pick, rnd } from './generadores.js'
+import { elegir, elegirPara, precioDe, un } from './productos.js'
 import { VARIANTES_LENG } from './variantesLeng.js'
 import { VARIANTES_MAT } from './variantesMat.js'
 
@@ -211,8 +212,9 @@ const V1 = {
       nombre: 'La tiendita',
       gen: {
         N: () => {
-          const [a, b] = [rnd(1, 4), rnd(1, 4)]
-          const [x, y] = mezclar(['🍬', '🍭', '🍌', '🥚', '🍞']).slice(0, 2)
+          const [px, py] = elegir(2, { precio: [1, 4] })
+          const [a, b] = [precioDe(px, 1, 4), precioDe(py, 1, 4)]
+          const [x, y] = [px.e, py.e]
           return {
             pregunta: `${x} cuesta Bs ${a} y ${y} cuesta Bs ${b}. ¿Cuánto pagas por los dos?`,
             visual: `<div class="visual">${x}<span>Bs ${a}</span><span>➕</span>${y}<span>Bs ${b}</span></div>`,
@@ -240,14 +242,15 @@ const V1 = {
           const a = rnd(5, 9),
             b = rnd(3, 9),
             paga = 20
+          const [x, y] = elegirPara([a, b])
           return {
-            pregunta: `Compras pan 🥖 de Bs ${a} y leche 🥛 de Bs ${b}. Pagas con Bs ${paga}. ¿Cuánto te devuelven?`,
+            pregunta: `Compras ${un(x)} ${x.e} de Bs ${a} y ${un(y)} ${y.e} de Bs ${b}. Pagas con Bs ${paga}. ¿Cuánto te devuelven?`,
             correcta: `Bs ${paga - a - b}`,
             ops: opciones(paga - a - b, [a + b, paga - a, paga - a - b + 1, paga - b]).map(
               (v) => `Bs ${v}`,
             ),
             pista: 'Primero suma lo que compras. Después cuenta desde ese número hasta 20.',
-            hablar: `Pan de ${a} y leche de ${b}. Pagas con veinte. ¿Cuánto te devuelven?`,
+            hablar: `${un(x)} de ${a} y ${un(y)} de ${b}. Pagas con veinte. ¿Cuánto te devuelven?`,
           }
         },
       },

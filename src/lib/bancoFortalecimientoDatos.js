@@ -143,7 +143,7 @@ export const BANCO_FORTALECIMIENTO = {
       "estaciones": {
         "N": {
           "titulo": "Canjeamos con palitos",
-          "actividad": "Los estudiantes representan con palitos sueltos y atados de diez problemas como «en la tiendita había 35 panes y llegaron 18», y canjean diez unidades por una decena cuando hace falta. El maestro acompaña paso a paso cada canje y la escritura de la operación en columnas."
+          "actividad": "Los estudiantes representan con palitos sueltos y atados de diez problemas como «en la tiendita había 35 mandarinas y llegaron 18», y canjean diez unidades por una decena cuando hace falta. El maestro acompaña paso a paso cada canje y la escritura de la operación en columnas."
         },
         "P": {
           "titulo": "Problemas con esquema",
@@ -169,7 +169,7 @@ export const BANCO_FORTALECIMIENTO = {
         },
         "P": {
           "titulo": "Dibujo grupos y repartos",
-          "actividad": "Los estudiantes dibujan grupos iguales para problemas como «5 bolsitas con 4 caramelos» y escriben 4 + 4 + 4 + 4 + 4 = 20 y 5 x 4 = 20; también dibujan el reparto de 15 panes en 3 canastas y escriben 15 : 3 = 5. El maestro revisa cada dibujo al momento."
+          "actividad": "Los estudiantes dibujan grupos iguales para problemas como «5 bolsitas con 4 caramelos» y escriben 4 + 4 + 4 + 4 + 4 = 20 y 5 x 4 = 20; también dibujan el reparto de 15 choclos en 3 canastas y escriben 15 : 3 = 5. El maestro revisa cada dibujo al momento."
         },
         "L": {
           "titulo": "Del problema a la operación",
@@ -539,7 +539,7 @@ export const BANCO_FORTALECIMIENTO = {
       "estaciones": {
         "N": {
           "titulo": "Paso a paso con colores",
-          "actividad": "Los estudiantes resuelven expresiones como 8 + 4 x 5 encerrando con color primero la multiplicación y luego la suma, y lo comprueban con billetes de juguete en una compra (8 Bs de pan y 4 cuadernos de 5 Bs). El maestro acompaña cada paso y recuerda el orden de las operaciones."
+          "actividad": "Los estudiantes resuelven expresiones como 8 + 4 x 5 encerrando con color primero la multiplicación y luego la suma, y lo comprueban con billetes de juguete en una compra (8 Bs de fruta y 4 cuadernos de 5 Bs). El maestro acompaña cada paso y recuerda el orden de las operaciones."
         },
         "P": {
           "titulo": "Escalera de cálculos",
