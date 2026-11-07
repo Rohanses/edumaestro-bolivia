@@ -1,11 +1,11 @@
 // «Última promoción» (dueño, 07-11-2026): acceso ILIMITADO a PDC, herramientas
 // del Cuaderno y Packs didácticos hasta el 31-12-2026 por Bs 33. Se compra
 // hasta el 22-11-2026 (hora de Bolivia).
-// Espacio familia (dueño, 07-11-2026, opción «Docente Bs 33 + familia Bs 20»):
+// Espacio familia (dueño, 07-11-2026, opción «Docente Bs 33 + familia» a Bs 30):
 //   · la cuenta con plan vigente tiene abiertos los juegos de TODOS sus hijos
 //     (Familia.jsx trata `esIlimitado` como al admin), así que el maestro que
 //     compra la promo recibe el Pase de sus hijos de regalo;
-//   · las cuentas de familia tienen su propia promo, Bs 20, mismo plan y fechas.
+//   · las cuentas de familia tienen su propia promo, Bs 30, mismo plan y fechas.
 // El candado del Pase sólo vive en el frontend (`estadoPaseHijo`).
 //
 // Cómo funciona: es un paquete más del catálogo `cat_paquetes` con 0 créditos
@@ -22,7 +22,7 @@ export const PROMO_ILIMITADO = {
   precio: 33,
   // La de las cuentas de familia (mismo plan, mismas fechas).
   claveFamilia: 'ilimitado-familia-2026',
-  precioFamilia: 20,
+  precioFamilia: 30,
   // Último día con acceso ilimitado (inclusive): `plan_vence` se compara con
   // `>= current_date`.
   vence: '2026-12-31',

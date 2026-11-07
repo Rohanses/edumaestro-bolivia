@@ -14,7 +14,7 @@ const paquetes = [
   { clave: 'basico', creditos: 10, precio: 15 },
   { clave: 'ilimitado-2026', creditos: 0, precio: 33 },
   { clave: 'completo', creditos: 20, precio: 25 },
-  { clave: 'ilimitado-familia-2026', creditos: 0, precio: 20 },
+  { clave: 'ilimitado-familia-2026', creditos: 0, precio: 30 },
 ]
 
 describe('promo ilimitado hasta diciembre', () => {
@@ -41,9 +41,9 @@ describe('promo ilimitado hasta diciembre', () => {
     expect(r.paquetes.some(esPaquetePromo)).toBe(false)
   })
 
-  it('a la cuenta de familia le toca la de Bs 20, y ninguna promo va entre los paquetes', () => {
+  it('a la cuenta de familia le toca la de Bs 30, y ninguna promo va entre los paquetes', () => {
     const r = separarPromo(paquetes, { familia: true, ahora: Date.parse('2026-11-10T12:00:00Z') })
-    expect(r.promo?.precio).toBe(20)
+    expect(r.promo?.precio).toBe(30)
     expect(r.paquetes.map((p) => p.clave)).toEqual(['basico', 'completo'])
     expect(esPromoFamilia(r.promo)).toBe(true)
     expect(esCuentaFamilia({ tipo_cuenta: 'familia' })).toBe(true)

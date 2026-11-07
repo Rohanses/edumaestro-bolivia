@@ -338,7 +338,7 @@ export default function Familia() {
 
       {hayHijos && vista === 'inicio' ? (
         <>
-          {/* Promo de fin de año: la de Bs 20 si es cuenta de familia; un
+          {/* Promo de fin de año: la de Bs 30 si es cuenta de familia; un
               maestro ve la suya (Bs 33), que también abre a sus hijos. */}
           {profile && !sinCobro && promoAbierta() && (
             <button
