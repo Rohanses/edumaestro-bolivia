@@ -4,7 +4,13 @@ import { RecargaContext } from '../hooks/recargaContext.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { fetchConfigPago, fetchPaquetes, subirComprobante } from '../lib/pagosQueries.js'
 import { creditosDe, esIlimitado } from '../lib/planes.js'
-import { VENCE_TEXTO, esPaquetePromo, separarPromo } from '../lib/promoIlimitado.js'
+import {
+  VENCE_TEXTO,
+  esCuentaFamilia,
+  esPaquetePromo,
+  esPromoFamilia,
+  separarPromo,
+} from '../lib/promoIlimitado.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
 import { track } from '../lib/analytics.js'
 import Modal from './ui/Modal.jsx'
@@ -162,7 +168,9 @@ function ModalRecarga({ origen, reanudar, onClose }) {
       .then((ps) => {
         if (!vivo || !ps) return
         setPaquetes(ps)
-        const { promo, paquetes: normales } = separarPromo(ps)
+        const { promo, paquetes: normales } = separarPromo(ps, {
+          familia: esCuentaFamilia(profile),
+        })
         setElegido(
           ps.find((p) => reanudar && p.clave === reanudar.clave) ??
             (promo && String(origen).startsWith('promo') ? promo : null) ??
@@ -174,7 +182,7 @@ function ModalRecarga({ origen, reanudar, onClose }) {
     return () => {
       vivo = false
     }
-  }, [abierto, paquetes, reanudar, origen])
+  }, [abierto, paquetes, reanudar, origen, profile])
 
   const cerrar = () => {
     // De ~27 maestros sin saldo que abrían la recarga, 6 enviaban comprobante y
@@ -264,12 +272,16 @@ function ModalRecarga({ origen, reanudar, onClose }) {
 
   // La promo ilimitada va en su propia tarjeta, y sólo a quien todavía no es
   // ilimitado (ver lib/promoIlimitado.js).
-  const { promo: promoCatalogo, paquetes: deCreditos } = separarPromo(paquetes)
+  const { promo: promoCatalogo, paquetes: deCreditos } = separarPromo(paquetes, {
+    familia: esCuentaFamilia(profile),
+  })
   const promo = esIlimitado(profile) ? null : promoCatalogo
   const esPromo = esPaquetePromo(elegido)
-  const queRecibe = esPromo
-    ? `♾️ Todo ilimitado hasta el ${VENCE_TEXTO}`
-    : `${elegido?.nombre ?? ''} · ⚡ ${elegido?.creditos ?? ''} créditos`
+  const queRecibe = esPromoFamilia(elegido)
+    ? `♾️ Todos tus hijos ilimitados hasta el ${VENCE_TEXTO}`
+    : esPromo
+      ? `♾️ Todo ilimitado hasta el ${VENCE_TEXTO}`
+      : `${elegido?.nombre ?? ''} · ⚡ ${elegido?.creditos ?? ''} créditos`
 
   const indice = PASOS.indexOf(paso)
   const titulo = {
@@ -311,7 +323,7 @@ function ModalRecarga({ origen, reanudar, onClose }) {
             <p className="text-sm text-slate-600">
               Tus créditos <strong>no vencen nunca</strong> y entran al instante, apenas subas el
               comprobante.{' '}
-              {String(origen).startsWith('familia')
+              {String(origen).includes('familia') || esCuentaFamilia(profile)
                 ? 'El pase de cada hijo usa 5 créditos la semana o 10 el mes.'
                 : 'Cada PDC nuevo usa entre 1 y 4 según cuántas materias lleve.'}
             </p>

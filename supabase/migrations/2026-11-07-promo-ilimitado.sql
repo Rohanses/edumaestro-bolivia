@@ -25,3 +25,14 @@ VALUES ('ilimitado-2026', 'Todo ilimitado hasta el 31 de diciembre',
 ON CONFLICT (clave) DO UPDATE
   SET nombre = EXCLUDED.nombre, descripcion = EXCLUDED.descripcion,
       creditos = 0, precio = 33, activo = true, actualizado_at = now();
+
+-- La de las cuentas de familia (dueño, 07-11-2026): Bs 20, todos los hijos
+-- ilimitados hasta el 31-12. Mismo plan al aprobar; el candado del Pase vive en
+-- el frontend y se abre con cualquier plan vigente.
+INSERT INTO public.cat_paquetes (clave, nombre, descripcion, creditos, precio, destacado, activo, orden)
+VALUES ('ilimitado-familia-2026', 'Todos tus hijos ilimitados hasta el 31 de diciembre',
+        'Los juegos del Espacio familia abiertos para todos tus hijos, sin pagar el Pase de cada uno. Última promoción del año.',
+        0, 20, false, true, 91)
+ON CONFLICT (clave) DO UPDATE
+  SET nombre = EXCLUDED.nombre, descripcion = EXCLUDED.descripcion,
+      creditos = 0, precio = 20, activo = true, actualizado_at = now();

@@ -16,7 +16,12 @@ import Button from '../components/ui/Button.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import PaquetesCreditos from '../components/PaquetesCreditos.jsx'
 import TarjetaPromo from '../components/TarjetaPromo.jsx'
-import { VENCE_TEXTO, esPaquetePromo, separarPromo } from '../lib/promoIlimitado.js'
+import {
+  VENCE_TEXTO,
+  esCuentaFamilia,
+  esPaquetePromo,
+  separarPromo,
+} from '../lib/promoIlimitado.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { traducirError } from '../lib/traducirError.js'
 import { useCarga } from '../hooks/useCarga.js'
@@ -97,7 +102,9 @@ export default function Suscripcion() {
   const creditosDelMio = mio ? (mio.creditos ?? mio.meses * CREDITOS_POR_PAQUETE) : 0
   const mioEsPromo = esPaquetePromo({ clave: mio?.paquete_clave })
   // La promo va en su tarjeta, no entre los paquetes de créditos.
-  const { promo: promoCatalogo, paquetes: deCreditos } = separarPromo(paquetes)
+  const { promo: promoCatalogo, paquetes: deCreditos } = separarPromo(paquetes, {
+    familia: esCuentaFamilia(profile),
+  })
   const promo = ilimitado ? null : promoCatalogo
 
   return (

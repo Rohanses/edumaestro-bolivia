@@ -1,7 +1,12 @@
 // «Última promoción» (dueño, 07-11-2026): acceso ILIMITADO a PDC, herramientas
 // del Cuaderno y Packs didácticos hasta el 31-12-2026 por Bs 33. Se compra
-// hasta el 22-11-2026 (hora de Bolivia). El Pase familia NO entra: lo pagan
-// los papás y su cobro (`pagar_pase_con_creditos`) no mira el plan.
+// hasta el 22-11-2026 (hora de Bolivia).
+// Espacio familia (dueño, 07-11-2026, opción «Docente Bs 33 + familia Bs 20»):
+//   · la cuenta con plan vigente tiene abiertos los juegos de TODOS sus hijos
+//     (Familia.jsx trata `esIlimitado` como al admin), así que el maestro que
+//     compra la promo recibe el Pase de sus hijos de regalo;
+//   · las cuentas de familia tienen su propia promo, Bs 20, mismo plan y fechas.
+// El candado del Pase sólo vive en el frontend (`estadoPaseHijo`).
 //
 // Cómo funciona: es un paquete más del catálogo `cat_paquetes` con 0 créditos
 // (migración 2026-11-07-promo-ilimitado.sql), así que el comprobante pasa por
@@ -15,6 +20,9 @@
 export const PROMO_ILIMITADO = {
   clave: 'ilimitado-2026',
   precio: 33,
+  // La de las cuentas de familia (mismo plan, mismas fechas).
+  claveFamilia: 'ilimitado-familia-2026',
+  precioFamilia: 20,
   // Último día con acceso ilimitado (inclusive): `plan_vence` se compara con
   // `>= current_date`.
   vence: '2026-12-31',
@@ -25,9 +33,19 @@ export const PROMO_ILIMITADO = {
 // 00:00 del 23-11 en Bolivia = 04:00 UTC.
 const FIN_COMPRA = Date.parse(`${PROMO_ILIMITADO.ultimoDiaCompra}T04:00:00Z`) + 24 * 60 * 60 * 1000
 
-/** ¿Este paquete del catálogo es la promo? */
+/** ¿Este paquete del catálogo es una de las dos promos? */
 export function esPaquetePromo(paquete) {
-  return paquete?.clave === PROMO_ILIMITADO.clave
+  return paquete?.clave === PROMO_ILIMITADO.clave || paquete?.clave === PROMO_ILIMITADO.claveFamilia
+}
+
+/** ¿Es la de familia? */
+export function esPromoFamilia(paquete) {
+  return paquete?.clave === PROMO_ILIMITADO.claveFamilia
+}
+
+/** ¿La cuenta es de familia (papá/mamá) y no de maestro? */
+export function esCuentaFamilia(profile) {
+  return profile?.tipo_cuenta === 'familia'
 }
 
 /** ¿Todavía se puede comprar? */
@@ -46,9 +64,10 @@ export function diasParaComprar(ahora = Date.now()) {
  * muestran (no da créditos y rompería el «Bs./crédito»), va en su propia tarjeta.
  * Fuera de fecha, la promo desaparece aunque la base la tenga activa.
  */
-export function separarPromo(paquetes, ahora = Date.now()) {
+export function separarPromo(paquetes, { familia = false, ahora = Date.now() } = {}) {
   const lista = paquetes ?? []
-  const promo = lista.find(esPaquetePromo) ?? null
+  const clave = familia ? PROMO_ILIMITADO.claveFamilia : PROMO_ILIMITADO.clave
+  const promo = lista.find((p) => p.clave === clave) ?? null
   return {
     promo: promo && promoAbierta(ahora) ? promo : null,
     paquetes: lista.filter((p) => !esPaquetePromo(p)),

@@ -1,4 +1,9 @@
-import { ULTIMO_DIA_TEXTO, VENCE_TEXTO, diasParaComprar } from '../lib/promoIlimitado.js'
+import {
+  ULTIMO_DIA_TEXTO,
+  VENCE_TEXTO,
+  diasParaComprar,
+  esPromoFamilia,
+} from '../lib/promoIlimitado.js'
 
 /**
  * La promo, aparte de las tarjetas de créditos: no da créditos (su Bs./crédito
@@ -23,15 +28,18 @@ export default function TarjetaPromo({ promo, elegida, onElegir }) {
         Última promoción del año
       </span>
       <img
-        src="/promo/promo-ilimitado.webp"
+        src={esPromoFamilia(promo) ? '/promo/promo-familia.webp' : '/promo/promo-ilimitado.webp'}
         alt=""
         className="float-right -mr-1 ml-2 h-20 w-auto sm:h-24"
       />
-      <span className="mt-1 block text-base font-bold text-slate-900">Todo ilimitado</span>
+      <span className="mt-1 block text-base font-bold text-slate-900">
+        {esPromoFamilia(promo) ? 'Juegos ilimitados' : 'Todo ilimitado'}
+      </span>
       <span className="block text-2xl font-black text-slate-900">Bs. {promo.precio}</span>
       <span className="mt-1 block text-sm text-slate-600">
-        PDC, herramientas del Cuaderno y Packs didácticos sin gastar créditos hasta el {VENCE_TEXTO}
-        . Tus créditos quedan guardados para el próximo año.
+        {esPromoFamilia(promo)
+          ? `Todos los juegos abiertos para todos tus hijos hasta el ${VENCE_TEXTO}, sin pagar el Pase de cada uno. Tus créditos quedan guardados.`
+          : `PDC, herramientas del Cuaderno y Packs didácticos sin gastar créditos hasta el ${VENCE_TEXTO}, y los juegos de tus hijos en el Espacio familia. Tus créditos quedan guardados para el próximo año.`}
       </span>
       <span className="mt-2 block text-xs font-semibold text-accent-strong">
         {dias <= 1
