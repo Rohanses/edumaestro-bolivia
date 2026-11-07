@@ -435,9 +435,12 @@ export default function Dashboard() {
               👨‍👩‍👧
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-slate-900">Mis hijos</span>
+              <span className="block text-sm font-bold text-slate-900">
+                Apoyo familiar en casa · Estrategia Nacional
+              </span>
               <span className="block text-xs text-slate-600">
-                ¿Tienes hijos en Inicial, Primaria o Secundaria? Actividades para hacer en casa, con tu misma cuenta.
+                Juegos y actividades de los aprendizajes fundamentales para practicar en casa con tus
+                hijos (Inicial, Primaria o Secundaria), con tu misma cuenta.
               </span>
             </span>
             <span className="text-lg text-success" aria-hidden="true">
