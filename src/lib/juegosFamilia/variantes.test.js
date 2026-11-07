@@ -73,3 +73,20 @@ describe('acentos de los juegos de Lenguaje', () => {
     )
   })
 })
+
+describe('las sumas y restas se escriben como en el cuaderno (dueño, 07-11-2026)', () => {
+  // «¿Cuánto es 10 más que 41?» confunde sumar con comparar (mayor que / menor
+  // que): en Primaria la operación va como 41 + 10 o «41 más 10».
+  it('ningún juego de Matemática pregunta «N más/menos que M»', () => {
+    const mal = /\d+\s+(más|menos)\s+que\s+\d+|(diez|\d+)\s+(más|menos)\s+que\s+\d/i
+    const ids = Object.keys(JUEGOS).filter((id) => id.startsWith('mat-'))
+    for (const id of ids)
+      for (const v of juegosDe(id))
+        for (const n of NIVELES)
+          for (let k = 0; k < 10; k++)
+            for (const e of armarRonda(id, n, false, v.clave)) {
+              expect(e.pregunta ?? '', `${id} ${v.clave}`).not.toMatch(mal)
+              expect(e.hablar ?? '', `${id} ${v.clave}`).not.toMatch(mal)
+            }
+  })
+})
