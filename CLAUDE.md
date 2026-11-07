@@ -115,6 +115,12 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   hoja real rellenada con lápiz suave leía 7 de 20; con el de la hoja, 20 de 20. Las preguntas
   dudosas (cerca del umbral o con borrón) se guardan en `lecturas…d` y se piden revisar. Con las
   dos medias hojas en la foto devuelve `{ varias: true }`: las esquinas se mezclaban y salía 0 de 20.
+- **Preguntas sugeridas desde el PDC (12-10-2026).** El editor de la clave muestra qué
+  contenidos y criterios de SABER del PDC evalúa la prueba (`lib/preguntasSugeridas.js`: lo
+  avanzado hasta su fecha) y, donde hay banco, un botón que pone preguntas ya escritas y
+  editables. El usuario eligió **banco ya escrito, no IA** (la IA de `generar-pdc` nunca se
+  publicó). Hoy sólo Matemática 4.° de Primaria (`lib/bancoPreguntas/`); cada tema se reconoce
+  por palabras del título del contenido, no por el título exacto del catálogo.
 - **Educación Especial**, siguiente paso natural: vista mensual del PDC —rotulada como
   *organización temporal del PDC*, porque la Guía Metodológica no contempla un «plan mensual»
   como instrumento aparte. El análisis de tarea por pasos ya está (`lib/analisisTarea.js`): el

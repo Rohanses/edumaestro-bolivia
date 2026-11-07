@@ -114,6 +114,7 @@ import { ponerParticipacionSugerida, resumenObservaciones } from "../lib/observa
 import { contarFotosDeTrabajos, permisosConFoto } from "../lib/fotosCuaderno.js";
 import { subirPermisosPendientes } from "../lib/permisosNube.js";
 import PruebaBurbujas from "../components/PruebaBurbujas.jsx";
+import { temaDeLaPrueba } from "../lib/preguntasSugeridas.js";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad, necesidadesParaPdc, pdcCubre } from "../lib/neeCuaderno.js";
@@ -5855,6 +5856,8 @@ function CuadernoEditor({ userId }) {
             lecturas={lecturas}
             onLecturas={setLecturas}
             config={config}
+            area={config.area}
+            tema={temaDeLaPrueba(planesParaPasarLista?.[curso.id], trabajo.fecha)}
           />
         ) : null;
       })()}
