@@ -381,6 +381,37 @@ export default function Dashboard() {
         <span className="text-lg font-bold text-accent-strong">›</span>
       </Link>
 
+      {/* Apoyo familiar en casa (dueño, 07-11-2026: «que sea algo visible»).
+          Antes era una tarjeta al final, sólo para quien ya tenía PDC. La
+          brújula es la de «La Estrategia Nacional en casa» del Espacio
+          familia; el logo oficial del Ministerio no se usa sin una imagen
+          oficial del dueño. */}
+      <Link
+        to="/familia"
+        className="flex items-center gap-4 rounded-3xl border-2 border-success/40 bg-gradient-to-r from-success/10 via-success/5 to-transparent p-4 shadow-sm transition-colors hover:border-success/70"
+      >
+        <img
+          src="/familia/3d/ic-brujula.webp"
+          alt=""
+          className="h-16 w-16 shrink-0 drop-shadow-md"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11px] font-bold uppercase tracking-wide text-success">
+            Estrategia Nacional de Fortalecimiento
+          </span>
+          <span className="block text-base font-bold leading-tight text-slate-900">
+            Apoyo familiar en casa
+          </span>
+          <span className="mt-0.5 block text-xs text-slate-600">
+            Juegos y actividades de los aprendizajes fundamentales para practicar en casa con tus
+            hijos, con tu misma cuenta.
+          </span>
+        </span>
+        <span className="shrink-0 rounded-full bg-success px-3 py-1.5 text-sm font-bold text-white">
+          Entrar ›
+        </span>
+      </Link>
+
       <BuscadorInicio />
       <ProgresoPerfil compacto />
 
@@ -425,28 +456,6 @@ export default function Dashboard() {
             />
           </Card>
 
-          {/* Muchos maestros también son papás: usan su misma cuenta para el
-              Espacio familia en vez de crear otra con otro correo. */}
-          <Link
-            to="/familia"
-            className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success/5 p-4 transition-colors hover:border-success/60"
-          >
-            <span className="text-2xl" aria-hidden="true">
-              👨‍👩‍👧
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-slate-900">
-                Apoyo familiar en casa · Estrategia Nacional
-              </span>
-              <span className="block text-xs text-slate-600">
-                Juegos y actividades de los aprendizajes fundamentales para practicar en casa con tus
-                hijos (Inicial, Primaria o Secundaria), con tu misma cuenta.
-              </span>
-            </span>
-            <span className="text-lg text-success" aria-hidden="true">
-              ›
-            </span>
-          </Link>
         </div>
       )}
     </div>
