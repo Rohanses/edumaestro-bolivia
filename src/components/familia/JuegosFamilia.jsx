@@ -13,6 +13,8 @@ import {
   pick,
 } from '../../lib/juegosFamilia/generadores.js'
 import { SEP } from '../../lib/juegosFamilia/variantes.js'
+import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tiendita.js'
+import Tiendita from './Tiendita.jsx'
 import {
   ALBUM,
   ESCALON,
@@ -126,6 +128,26 @@ function buscarEn(aprendizajes, id) {
   return b ? { ...b, texto: b.texto.replace(/\.$/, ''), modo: modoDe(b.id), base: true } : undefined
 }
 
+// El QR de la hoja 8 del pack «La tiendita del curso» abre la tiendita directo
+// (/familia?juego=tiendita), en el aprendizaje del grado del hijo. Si el pase
+// está vencido, primero la pantalla del pase, como al tocar el juego.
+function primeraPantalla(hijo, pase) {
+  let qr = false
+  try {
+    qr = new URLSearchParams(window.location.search).get('juego') === 'tiendita'
+  } catch {
+    qr = false
+  }
+  const id = APRENDIZAJE_TIENDITA[Number(hijo.grado)]
+  const a = id && APRENDIZAJES.find((x) => x.id === id)
+  if (!qr || !a) return { tipo: 'materias' }
+  const lista = APRENDIZAJES.filter(
+    (x) => x.nivel === 'Primaria' && x.grado === Number(hijo.grado) && MATERIAS[x.area],
+  ).map((x) => ({ ...x, modo: modoDe(x.id) }))
+  const cerrada = juegoConCandado(pase?.estado, { ...a, modo: modoDe(id) }, gratisPorMateria(lista))
+  return cerrada ? { tipo: 'pase' } : { tipo: 'tiendita', id, vez: 0 }
+}
+
 export default function JuegosFamilia({
   hijo,
   Marco,
@@ -137,7 +159,18 @@ export default function JuegosFamilia({
 }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
-  const [pantalla, setPantalla] = useState({ tipo: 'materias' })
+  const [pantalla, setPantalla] = useState(() => primeraPantalla(hijo, pase))
+  // Que el QR no vuelva a abrir la tiendita al recargar o al cambiar de hijo.
+  useEffect(() => {
+    try {
+      const u = new URL(window.location.href)
+      if (!u.searchParams.has('juego')) return
+      u.searchParams.delete('juego')
+      window.history.replaceState(window.history.state, '', u)
+    } catch {
+      /* sin historial: no pasa nada */
+    }
+  }, [])
   // Festejos en fila: subir de escalón y ganar una figurita pueden llegar juntos.
   const [fiestas, setFiestas] = useState([])
   const fiesta = fiestas[0] ?? null
@@ -264,6 +297,8 @@ export default function JuegosFamilia({
   const jugar = (id, reto = false, variante) => {
     const a = buscar(id)
     if (a && conCandado(a)) return abrirPase()
+    // La tiendita va aparte de la rotación: es un juego largo que se elige.
+    if (variante === TIENDITA) return setPantalla({ tipo: 'tiendita', id, vez: Date.now() })
     const v = variante === undefined && !reto ? siguienteJuego(hijo.id, id) : (variante ?? null)
     // Paso 1 de la Estrategia: la primera vez, una prueba corta lo ubica en
     // su escalón (lib/juegosFamilia/pruebaInicio.js).
@@ -344,6 +379,26 @@ export default function JuegosFamilia({
     )
   }
 
+  // Cierre de una ronda de juego (también la de la tiendita): escalera,
+  // monedas e informe, igual para todos.
+  const cerrarJuego = (a, pr, fin) => {
+    // La fecha del momento en que termina, no la del último dibujo:
+    // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
+    const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal()), {
+      miniReto: fin.miniReto,
+      sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
+    })
+    guardar(a.id, cierre.pr)
+    setPantalla({
+      tipo: 'resultado',
+      id: a.id,
+      fin,
+      cierre,
+      nivelJugado: pr.nivel === 'OK' ? 'L' : pr.nivel,
+    })
+    celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
+  }
+
   if (pantalla.tipo === 'juego') {
     const a = buscar(pantalla.id)
     const pr = prDe(a.id)
@@ -372,21 +427,7 @@ export default function JuegosFamilia({
                 guardar(a.id, cierre.pr)
                 return setPantalla({ tipo: 'ubicado', id: a.id, cierre })
               }
-              // La fecha del momento en que termina, no la del último dibujo:
-              // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
-              const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal()), {
-                miniReto: fin.miniReto,
-                sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
-              })
-              guardar(a.id, cierre.pr)
-              setPantalla({
-                tipo: 'resultado',
-                id: a.id,
-                fin,
-                cierre,
-                nivelJugado: pr.nivel === 'OK' ? 'L' : pr.nivel,
-              })
-              celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
+              cerrarJuego(a, pr, fin)
             }}
           />
         </div>
@@ -470,7 +511,7 @@ export default function JuegosFamilia({
             pasos={pasos}
             total={total}
             onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
-            onOtra={() => jugar(a.id)}
+            onOtra={() => jugar(a.id, false, pantalla.fin?.tiendita ? TIENDITA : undefined)}
             onReto={() => jugar(a.id, true)}
             onCasa={() => abrirCasa(a, pantalla.nivelJugado)}
             onBajar={() => {
@@ -498,6 +539,28 @@ export default function JuegosFamilia({
         <div className="mx-auto max-w-md px-4 pb-10">
           <PaseFamilia hijo={hijo} pase={pase} onVolver={volver} onPagado={onPagado} {...cuenta} />
         </div>
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'tiendita') {
+    const a = buscar(pantalla.id)
+    const pr = prDe(a.id)
+    // Fuera de .juegos-familia: la tienda tiene sus propias clases (.globo,
+    // .mesa, .pregunta…) y las de los otros juegos se le pegaban.
+    return (
+      <div className="tiendita-pagina min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-2 pb-10 pt-2">
+          <Tiendita
+            key={pantalla.vez}
+            a={a}
+            pr={pr}
+            hijo={hijo}
+            onSalir={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onTerminar={(fin) => cerrarJuego(a, pr, { ...fin, tiendita: true })}
+          />
+        </div>
+        <div className="juegos-familia">{capa}</div>
       </div>
     )
   }
@@ -3130,13 +3193,25 @@ function recordarJuego(hijoId, id, clave) {
   }
 }
 
+const TIENDITA = 'tiendita'
 /** Los juegos de un aprendizaje, para elegir uno en vez del que toca. */
 function ListaJuegos({ a, nivel, candado, onElegir }) {
   const lista = a.modo === 'juego' ? juegosDe(a.id, nivel) : []
-  if (lista.length < 2) return null
+  const tienda = a.modo === 'juego' && tieneTiendita(a.id)
+  if (lista.length < 2 && !tienda) return null
   return (
     <div className="lista-juegos">
-      {lista.map((x) => (
+      {tienda ? (
+        <button
+          type="button"
+          className="chip-elige chip-tienda"
+          onClick={() => onElegir(a, TIENDITA)}
+        >
+          {candado ? '🔒 ' : '🏪 '}
+          La tiendita de doña Rosa
+        </button>
+      ) : null}
+      {(lista.length > 1 ? lista : []).map((x) => (
         <button
           key={String(x.clave)}
           type="button"

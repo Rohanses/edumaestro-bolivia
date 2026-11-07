@@ -70,6 +70,15 @@ export default function Familia() {
   const [error, setError] = useState('')
   const [sinActivar, setSinActivar] = useState(false)
   const [vista, setVista] = useState('inicio')
+  // El QR del pack «La tiendita del curso» (/familia?juego=tiendita) entra
+  // directo a los juegos del hijo; JuegosFamilia abre la tiendita y limpia la URL.
+  const [porQr, setPorQr] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('juego') === 'tiendita'
+    } catch {
+      return false
+    }
+  })
   const [hijoActivo, setHijoActivo] = useState('')
   // Hijos que el padre agregó solo. `null` mientras la tabla no exista (el
   // frontend sale antes que la migración): entonces sólo se entra con código.
@@ -118,7 +127,10 @@ export default function Familia() {
 
   const nombre = String(identidad?.nombre_completo ?? '').split(' ')[0]
   const hijo = hijos?.find((h) => h.codigo === hijoActivo)
-  const propio = propios?.find((h) => h.id === hijoActivo)
+  // Por el QR, con un solo hijo se entra directo; con varios, la familia elige.
+  const propio =
+    propios?.find((h) => h.id === hijoActivo) ??
+    (porQr && !hijoActivo && propios?.length === 1 ? propios[0] : undefined)
   // El pase es de cada hijo (dueño, 31-10-2026). Al pagar, el hijo vuelve con
   // su `pase_hasta` nuevo y se reemplaza en la lista: los juegos se abren ya.
   // El administrador nunca ve el candado ni el cobro (dueño, 06-11-2026): tiene
@@ -202,7 +214,7 @@ export default function Familia() {
 
   // Primaria juega: Matemática y Lenguaje como camino de juegos con la
   // escalera 🌱 → ✅. Inicial sigue eligiendo el aprendizaje de la lista.
-  if (vista === 'aprendizajes' && propio?.nivel === 'Primaria') {
+  if ((vista === 'aprendizajes' || (vista === 'inicio' && porQr)) && propio?.nivel === 'Primaria') {
     return (
       <JuegosFamilia
         hijo={propio}
@@ -210,7 +222,10 @@ export default function Familia() {
         onPagado={alPagar}
         cuenta={cuenta}
         Marco={Pantalla}
-        onVolver={() => setVista('inicio')}
+        onVolver={() => {
+          setPorQr(false)
+          setVista('inicio')
+        }}
         verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => {
           const act = actividadDeAprendizaje(id, nivel)
           if (!act) return <ActividadPendiente id={id} onVolver={onVolver} />
