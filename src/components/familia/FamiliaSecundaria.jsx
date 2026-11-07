@@ -417,7 +417,7 @@ export default function FamiliaSecundaria({
   }
 
   return (
-    <Marco titulo={`¿Qué trabajamos hoy con ${hijo.apodo}?`} subtitulo={cursoDelHijo(hijo)}>
+    <Marco amplio titulo={`¿Qué trabajamos hoy con ${hijo.apodo}?`} subtitulo={cursoDelHijo(hijo)}>
       <div className="juegos-familia familia-sec flex flex-col gap-3">
         <button
           type="button"
@@ -888,91 +888,100 @@ function Inicio({
   const semana = resumenSemana(lista, prog, hoy)
   const dias = diasDeLaSemana(lista, prog, hoy)
   const hechos = superados(lista, prog)
+  // En la computadora: a la izquierda lo del estudiante, a la derecha lo del papá.
   return (
     <>
-      <Bolsa hijo={hijo} total={total} onAlbum={onAlbum} />
-      <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
-        Son las cinco capacidades que la Estrategia Nacional trabaja en todas las materias de
-        Secundaria. <strong>Lectura</strong> y <strong>Lógico-matemático</strong> se juegan aquí;
-        las otras tres se hacen en casa, conversando, escribiendo o experimentando. Con 10 minutos
-        al día alcanza.
-      </p>
-      <div className="tiempo">
-        <span>Hoy</span>
-        <div className="barra">
-          <i style={{ width: `${Math.min(10, min) * 10}%` }} />
-        </div>
-        <span>{min >= 10 ? '¡10 min! Ahora, algo en casa' : `${Math.floor(min)} de 10 min`}</span>
-      </div>
-      <CaminoGeneral lista={lista} prog={prog} hijo={hijo} hechos={hechos} />
-      <div className="caps">
-        {lista.map((c) => (
-          <TarjetaCap
-            key={c.id}
-            c={c}
-            pr={prog[c.id] ?? progresoVacio()}
-            hoy={hoy}
-            candado={candado}
-            onJugar={onJugar}
-            onCasa={onCasa}
-            onNivel={onNivel}
-          />
-        ))}
-      </div>
-      <div className="papa-titulo">Para la mamá o el papá</div>
-      <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
-      <div className="semana">
-        <div className="eti-s">
-          Esta semana · {fechaCorta(semana.desde)} a {fechaCorta(hoy)}
-        </div>
-        <div
-          className="dias"
-          role="img"
-          aria-label={`Practicó ${semana.dias} de los últimos 7 días`}
-        >
-          {dias.map((d) => (
-            <span key={d.fecha} className={`${d.jugo ? 'si' : ''} ${d.hoy ? 'hoy' : ''}`}>
-              {d.letra}
-              <b />
+      <div className="fam-cols">
+        <div className="fam-col">
+          <Bolsa hijo={hijo} total={total} onAlbum={onAlbum} />
+          <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
+            Son las cinco capacidades que la Estrategia Nacional trabaja en todas las materias de
+            Secundaria. <strong>Lectura</strong> y <strong>Lógico-matemático</strong> se juegan
+            aquí; las otras tres se hacen en casa, conversando, escribiendo o experimentando. Con 10
+            minutos al día alcanza.
+          </p>
+          <div className="tiempo">
+            <span>Hoy</span>
+            <div className="barra">
+              <i style={{ width: `${Math.min(10, min) * 10}%` }} />
+            </div>
+            <span>
+              {min >= 10 ? '¡10 min! Ahora, algo en casa' : `${Math.floor(min)} de 10 min`}
             </span>
-          ))}
+          </div>
+          <CaminoGeneral lista={lista} prog={prog} hijo={hijo} hechos={hechos} />
+          <div className="caps">
+            {lista.map((c) => (
+              <TarjetaCap
+                key={c.id}
+                c={c}
+                pr={prog[c.id] ?? progresoVacio()}
+                hoy={hoy}
+                candado={candado}
+                onJugar={onJugar}
+                onCasa={onCasa}
+                onNivel={onNivel}
+              />
+            ))}
+          </div>
         </div>
-        {semana.dias ? (
-          <>
-            <p>
-              <strong>{hijo.apodo}</strong> practicó {semana.dias}{' '}
-              {semana.dias === 1 ? 'día' : 'días'}
-              {semana.subio
-                ? ` y subió ${semana.subio} ${semana.subio === 1 ? 'nivel' : 'niveles'}`
-                : ''}
-              .
-              {semana.superados.length
-                ? ` Superó en casa: ${semana.superados.map((c) => `${c.insignia} ${c.nombre}`).join('; ')}.`
-                : ''}
-            </p>
-            {semana.solo + semana.ayuda ? (
-              <p className="mini">
-                En los juegos resolvió {semana.solo} solo y {semana.ayuda} con ayuda.
-              </p>
-            ) : null}
-          </>
-        ) : (
-          <p>Todavía no practicaron esta semana. Con 10 minutos al día alcanza.</p>
-        )}
-      </div>
-      <div className="insignias">
-        <div className="eti-s">
-          Insignias de {hijo.apodo} · {hechos} de {lista.length}
-        </div>
-        <div className="ins-grid">
-          {lista.map((c) => {
-            const ok = prog[c.id]?.nivel === 'OK'
-            return (
-              <span key={c.id} className={`ins ${ok ? 'ganada' : ''}`} title={c.nombre}>
-                {ok ? c.insignia : '·'}
-              </span>
-            )
-          })}
+        <div className="fam-col">
+          <div className="papa-titulo">Para la mamá o el papá</div>
+          <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
+          <div className="semana">
+            <div className="eti-s">
+              Esta semana · {fechaCorta(semana.desde)} a {fechaCorta(hoy)}
+            </div>
+            <div
+              className="dias"
+              role="img"
+              aria-label={`Practicó ${semana.dias} de los últimos 7 días`}
+            >
+              {dias.map((d) => (
+                <span key={d.fecha} className={`${d.jugo ? 'si' : ''} ${d.hoy ? 'hoy' : ''}`}>
+                  {d.letra}
+                  <b />
+                </span>
+              ))}
+            </div>
+            {semana.dias ? (
+              <>
+                <p>
+                  <strong>{hijo.apodo}</strong> practicó {semana.dias}{' '}
+                  {semana.dias === 1 ? 'día' : 'días'}
+                  {semana.subio
+                    ? ` y subió ${semana.subio} ${semana.subio === 1 ? 'nivel' : 'niveles'}`
+                    : ''}
+                  .
+                  {semana.superados.length
+                    ? ` Superó en casa: ${semana.superados.map((c) => `${c.insignia} ${c.nombre}`).join('; ')}.`
+                    : ''}
+                </p>
+                {semana.solo + semana.ayuda ? (
+                  <p className="mini">
+                    En los juegos resolvió {semana.solo} solo y {semana.ayuda} con ayuda.
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <p>Todavía no practicaron esta semana. Con 10 minutos al día alcanza.</p>
+            )}
+          </div>
+          <div className="insignias">
+            <div className="eti-s">
+              Insignias de {hijo.apodo} · {hechos} de {lista.length}
+            </div>
+            <div className="ins-grid">
+              {lista.map((c) => {
+                const ok = prog[c.id]?.nivel === 'OK'
+                return (
+                  <span key={c.id} className={`ins ${ok ? 'ganada' : ''}`} title={c.nombre}>
+                    {ok ? c.insignia : '·'}
+                  </span>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </div>
       <p className="pb-4 text-center text-xs text-slate-500">

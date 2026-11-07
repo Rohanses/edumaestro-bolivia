@@ -8,6 +8,12 @@ import Card from '../components/ui/Card.jsx'
 import { Avatar } from '../components/FotoPerfil.jsx'
 import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
+import {
+  PROMO_ILIMITADO,
+  ULTIMO_DIA_TEXTO,
+  VENCE_TEXTO,
+  promoAbierta,
+} from '../lib/promoIlimitado.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import { useCarga } from '../hooks/useCarga.js'
 import { fetchMisMovimientos } from '../lib/movimientosQueries.js'
@@ -259,6 +265,27 @@ export default function Dashboard() {
           />
         </div>
       </section>
+
+      {/* Última promoción del año (lib/promoIlimitado.js): sólo a quien paga
+          con créditos y mientras se pueda comprar. */}
+      {profile && !ilimitado && promoAbierta() && (
+        <button
+          type="button"
+          onClick={() => abrirRecarga('promo-inicio')}
+          className="flex w-full items-center gap-3 rounded-2xl border-2 border-accent/50 bg-accent/5 p-3.5 text-left transition-colors hover:border-accent"
+        >
+          <img src="/promo/ic-infinito.webp" alt="" className="h-9 w-auto shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-slate-900">
+              Todo ilimitado hasta el {VENCE_TEXTO} por Bs. {PROMO_ILIMITADO.precio}
+            </span>
+            <span className="block text-xs text-slate-600">
+              Última promoción del año · se compra hasta el {ULTIMO_DIA_TEXTO}
+            </span>
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
+        </button>
+      )}
 
       {/* Lo que sigue va primero, justo debajo de los accesos. POR QUÉ (31-10-2026):
           en el celular «Te toca: PDC N · Crear» quedaba tres pantallas abajo,
