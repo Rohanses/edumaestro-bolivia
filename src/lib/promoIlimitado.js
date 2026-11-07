@@ -79,6 +79,9 @@ export function planDePromo() {
   return { plan: 'pro', plan_vence: PROMO_ILIMITADO.vence }
 }
 
+/** Cuántos hijos de la cuenta quedan abiertos con la promo (dueño, 07-11-2026). */
+export const HIJOS_PROMO = 5
+
 /** Fecha corta para los textos: «31 de diciembre». */
 export const VENCE_TEXTO = '31 de diciembre'
 export const ULTIMO_DIA_TEXTO = '22 de noviembre'

@@ -278,7 +278,7 @@ function ModalRecarga({ origen, reanudar, onClose }) {
   const promo = esIlimitado(profile) ? null : promoCatalogo
   const esPromo = esPaquetePromo(elegido)
   const queRecibe = esPromoFamilia(elegido)
-    ? `♾️ Todos tus hijos ilimitados hasta el ${VENCE_TEXTO}`
+    ? `♾️ Hasta 5 hijos ilimitados hasta el ${VENCE_TEXTO}`
     : esPromo
       ? `♾️ Todo ilimitado hasta el ${VENCE_TEXTO}`
       : `${elegido?.nombre ?? ''} · ⚡ ${elegido?.creditos ?? ''} créditos`

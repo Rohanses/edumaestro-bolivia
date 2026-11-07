@@ -1,4 +1,5 @@
 import {
+  HIJOS_PROMO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
   diasParaComprar,
@@ -38,8 +39,8 @@ export default function TarjetaPromo({ promo, elegida, onElegir }) {
       <span className="block text-2xl font-black text-slate-900">Bs. {promo.precio}</span>
       <span className="mt-1 block text-sm text-slate-600">
         {esPromoFamilia(promo)
-          ? `Todos los juegos abiertos para todos tus hijos hasta el ${VENCE_TEXTO}, sin pagar el Pase de cada uno. Tus créditos quedan guardados.`
-          : `PDC, herramientas del Cuaderno y Packs didácticos sin gastar créditos hasta el ${VENCE_TEXTO}, y los juegos de tus hijos en el Espacio familia. Tus créditos quedan guardados para el próximo año.`}
+          ? `Todos los juegos abiertos para hasta ${HIJOS_PROMO} hijos hasta el ${VENCE_TEXTO}, sin pagar el Pase de cada uno. Tus créditos quedan guardados.`
+          : `PDC, herramientas del Cuaderno y Packs didácticos sin gastar créditos hasta el ${VENCE_TEXTO}, y los juegos de hasta ${HIJOS_PROMO} hijos en el Espacio familia. Tus créditos quedan guardados para el próximo año.`}
       </span>
       <span className="mt-2 block text-xs font-semibold text-accent-strong">
         {dias <= 1
