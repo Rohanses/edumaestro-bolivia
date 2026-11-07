@@ -53,6 +53,10 @@ import {
   VENCE_TEXTO,
   promoAbierta,
 } from '../lib/promoIlimitado.js'
+import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
+import { cargarProgreso } from '../lib/juegosFamilia/progreso.js'
+import { totalMonedas } from '../lib/juegosFamilia/escalera.js'
+import { img3d } from '../lib/juegosFamilia/imagenes3d.js'
 
 /**
  * El Espacio familia (ver lib/familia.js). Pensado para el celular del papá o
@@ -367,38 +371,52 @@ export default function Familia() {
               <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
             </button>
           )}
-          <div className="grid gap-3 md:grid-cols-2 md:gap-4">
-            {(hijos ?? []).map((h) => {
-              // El hijo que el papá agregó y después unió con este código: su
-              // camino y su avance siguen en la base, y se entra desde aquí.
-              const unido = (propios ?? []).find((p) => p.codigo === h.codigo)
-              return (
-                <TarjetaHijo
-                  key={h.codigo}
-                  hijo={h}
-                  propio={unido}
-                  onActividad={() => {
-                    setHijoActivo(h.codigo)
-                    setVista('actividad')
-                  }}
-                  onPropio={() => {
-                    setHijoActivo(unido.id)
-                    setVista('aprendizajes')
-                  }}
-                />
-              )
-            })}
-            {propiosSueltos.map((h) => (
-              <TarjetaPropio
-                key={h.id}
-                hijo={h}
-                registros={registros}
-                onAbrir={() => {
-                  setHijoActivo(h.id)
-                  setVista('aprendizajes')
-                }}
-              />
-            ))}
+          {/* «Lo siento muy vacío» (dueño, 07-11-2026): el Inicio era sólo la
+              tarjeta del hijo. Ahora dice qué hacer hoy, cómo va cada hijo y
+              para qué sirve: al lado en la computadora, debajo en el celular. */}
+          <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_19rem] md:gap-4">
+            <div className="flex min-w-0 flex-col gap-3">
+              <ComoFunciona />
+              <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
+                {(hijos ?? []).map((h) => {
+                  // El hijo que el papá agregó y después unió con este código: su
+                  // camino y su avance siguen en la base, y se entra desde aquí.
+                  const unido = (propios ?? []).find((p) => p.codigo === h.codigo)
+                  return (
+                    <TarjetaHijo
+                      key={h.codigo}
+                      hijo={h}
+                      propio={unido}
+                      onActividad={() => {
+                        setHijoActivo(h.codigo)
+                        setVista('actividad')
+                      }}
+                      onPropio={() => {
+                        setHijoActivo(unido.id)
+                        setVista('aprendizajes')
+                      }}
+                    />
+                  )
+                })}
+                {propiosSueltos.map((h) => (
+                  <TarjetaPropio
+                    key={h.id}
+                    hijo={h}
+                    registros={registros}
+                    onAbrir={() => {
+                      setHijoActivo(h.id)
+                      setVista('aprendizajes')
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+            <PanelFamilia
+              secundaria={
+                propiosSueltos.length > 0 && propiosSueltos.every((h) => h.nivel === 'Secundaria')
+              }
+              onAvance={() => setVista('avance')}
+            />
           </div>
         </>
       ) : null}
@@ -1464,8 +1482,119 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
   )
 }
 
+/** Qué hacer hoy, en tres pasos y con los íconos 3D de los juegos. */
+function ComoFunciona() {
+  const pasos = [
+    ['ic-jugar', 'Juega', '5 a 10 minutos en el celular'],
+    ['ic-corazon', 'En casa', 'Una actividad juntos, con cosas de la casa'],
+    ['ic-trofeo', 'Avanza', 'De 🌱 a ⭐ y «Superado en casa»'],
+  ]
+  return (
+    <section className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sm">
+      <img
+        src={img3d('llama')}
+        alt="Kusi, la llama de los juegos"
+        className="hidden h-24 w-auto shrink-0 sm:block"
+        loading="lazy"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-base font-extrabold text-slate-900">¿Qué hacemos hoy?</p>
+        <ol className="mt-2 grid grid-cols-3 gap-2">
+          {pasos.map(([ic, t, d], i) => (
+            <li key={t} className="flex flex-col items-center text-center">
+              <img src={img3d(ic)} alt="" className="h-9 w-9" loading="lazy" />
+              <span className="mt-1 text-xs font-bold text-slate-800">
+                {i + 1}. {t}
+              </span>
+              <span className="text-[11px] leading-tight text-slate-500">{d}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+/** Para qué sirve, el consejo del día y el camino al avance. */
+function PanelFamilia({ secundaria, onAvance }) {
+  // Un consejo distinto cada día, el mismo durante todo el día.
+  const [dia] = useState(() => Math.floor(Date.now() / 86400000))
+  const consejo = REGLAS[dia % REGLAS.length]
+  return (
+    <aside className="flex flex-col gap-3">
+      <section className="rounded-2xl bg-card p-4 shadow-sm">
+        <div className="flex items-center gap-2">
+          <img src={img3d('ic-brujula')} alt="" className="h-9 w-9" loading="lazy" />
+          <p className="font-display text-sm font-extrabold text-slate-900">
+            La Estrategia Nacional en casa
+          </p>
+        </div>
+        <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
+          {secundaria ? QUE_ES_SECUNDARIA : QUE_ES}
+        </p>
+      </section>
+      <section className="rounded-2xl border-2 border-accent/40 bg-accent/5 p-4">
+        <div className="flex items-center gap-2">
+          <img src={img3d('ic-pista')} alt="" className="h-9 w-9" loading="lazy" />
+          <p className="font-display text-sm font-extrabold text-slate-900">Consejo de hoy</p>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-slate-700">{consejo}</p>
+      </section>
+      <button
+        type="button"
+        onClick={onAvance}
+        className="flex items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-sm transition-colors hover:bg-primary/5"
+      >
+        <img src={img3d('ic-mapa')} alt="" className="h-9 w-9" loading="lazy" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-slate-900">Ver cómo van</span>
+          <span className="block text-xs text-slate-500">Los días que practicaron esta semana</span>
+        </span>
+        <span aria-hidden="true" className="text-primary">
+          ›
+        </span>
+      </button>
+      <p className="px-1 text-center text-[11px] leading-snug text-slate-500">
+        Actividades de pdcfaster basadas en la Estrategia Nacional. No son material oficial del
+        Ministerio.
+      </p>
+    </aside>
+  )
+}
+
 function TarjetaPropio({ hijo, registros, onAbrir }) {
   const veces = semanaDe(registros.filter((r) => r.hijo_id === hijo.id)).filter(Boolean).length
+  // Monedas, superados y días de juego: para que la tarjeta cuente cómo va.
+  const [prog, setProg] = useState(null)
+  const conJuegos = hijo.nivel !== 'Inicial'
+  useEffect(() => {
+    if (!conJuegos) return undefined
+    let vivo = true
+    cargarProgreso(hijo.id)
+      .then((p) => vivo && setProg(p ?? {}))
+      .catch(() => vivo && setProg({}))
+    return () => {
+      vivo = false
+    }
+  }, [hijo.id, conJuegos])
+  const [desde] = useState(() => new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10))
+  const diasJuego = new Set(
+    Object.values(prog ?? {}).flatMap((pr) =>
+      (pr?.historial ?? []).map((h) => h?.fecha).filter((f) => f && f >= desde),
+    ),
+  ).size
+  const datos = conJuegos
+    ? [
+        ['ic-moneda', totalMonedas(prog), 'monedas'],
+        [
+          'ic-trofeo',
+          Object.values(prog ?? {}).filter((pr) => pr?.nivel === 'OK').length,
+          'superados',
+        ],
+        ['ic-racha', Math.max(diasJuego, veces), 'días esta semana'],
+      ]
+    : []
+
   return (
     <section className="rounded-2xl bg-card p-4 shadow-sm">
       <div className="flex items-center gap-3">
@@ -1479,6 +1608,22 @@ function TarjetaPropio({ hijo, registros, onAbrir }) {
           </p>
         </div>
       </div>
+      {datos.length ? (
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {datos.map(([ic, n, t]) => (
+            <div
+              key={t}
+              className="flex flex-col items-center rounded-xl bg-surface px-1 py-2 text-center"
+            >
+              <img src={img3d(ic)} alt="" className="h-8 w-8" loading="lazy" />
+              <span className="mt-0.5 font-display text-lg font-extrabold leading-none text-slate-900">
+                {prog === null ? '·' : n}
+              </span>
+              <span className="text-[11px] leading-tight text-slate-500">{t}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
       <button
         type="button"
         onClick={onAbrir}
