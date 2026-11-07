@@ -130,8 +130,10 @@ const ITEMS = [
   {
     // Espacio familia: antes sólo se llegaba por una tarjeta al final de Inicio
     // (y sólo si ya tenías un PDC). El dueño no la encontraba (06-11-2026).
+    // «Mis hijos» no era nombre para el área del maestro (dueño, 07-11-2026):
+    // es el apoyo en casa de la Estrategia Nacional.
     to: '/familia',
-    etiqueta: 'Mis hijos',
+    etiqueta: 'Apoyo en casa',
     grupo: 'cuenta',
     icono: (
       <path
