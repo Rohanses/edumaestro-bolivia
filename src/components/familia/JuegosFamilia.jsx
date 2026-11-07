@@ -13,6 +13,8 @@ import {
   pick,
 } from '../../lib/juegosFamilia/generadores.js'
 import { SEP } from '../../lib/juegosFamilia/variantes.js'
+import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tiendita.js'
+import Tiendita from './Tiendita.jsx'
 import {
   ALBUM,
   ESCALON,
@@ -126,6 +128,26 @@ function buscarEn(aprendizajes, id) {
   return b ? { ...b, texto: b.texto.replace(/\.$/, ''), modo: modoDe(b.id), base: true } : undefined
 }
 
+// El QR de la hoja 8 del pack «La tiendita del curso» abre la tiendita directo
+// (/familia?juego=tiendita), en el aprendizaje del grado del hijo. Si el pase
+// está vencido, primero la pantalla del pase, como al tocar el juego.
+function primeraPantalla(hijo, pase) {
+  let qr = false
+  try {
+    qr = new URLSearchParams(window.location.search).get('juego') === 'tiendita'
+  } catch {
+    qr = false
+  }
+  const id = APRENDIZAJE_TIENDITA[Number(hijo.grado)]
+  const a = id && APRENDIZAJES.find((x) => x.id === id)
+  if (!qr || !a) return { tipo: 'materias' }
+  const lista = APRENDIZAJES.filter(
+    (x) => x.nivel === 'Primaria' && x.grado === Number(hijo.grado) && MATERIAS[x.area],
+  ).map((x) => ({ ...x, modo: modoDe(x.id) }))
+  const cerrada = juegoConCandado(pase?.estado, { ...a, modo: modoDe(id) }, gratisPorMateria(lista))
+  return cerrada ? { tipo: 'pase' } : { tipo: 'tiendita', id, vez: 0 }
+}
+
 export default function JuegosFamilia({
   hijo,
   Marco,
@@ -137,7 +159,18 @@ export default function JuegosFamilia({
 }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
-  const [pantalla, setPantalla] = useState({ tipo: 'materias' })
+  const [pantalla, setPantalla] = useState(() => primeraPantalla(hijo, pase))
+  // Que el QR no vuelva a abrir la tiendita al recargar o al cambiar de hijo.
+  useEffect(() => {
+    try {
+      const u = new URL(window.location.href)
+      if (!u.searchParams.has('juego')) return
+      u.searchParams.delete('juego')
+      window.history.replaceState(window.history.state, '', u)
+    } catch {
+      /* sin historial: no pasa nada */
+    }
+  }, [])
   // Festejos en fila: subir de escalón y ganar una figurita pueden llegar juntos.
   const [fiestas, setFiestas] = useState([])
   const fiesta = fiestas[0] ?? null
@@ -264,6 +297,8 @@ export default function JuegosFamilia({
   const jugar = (id, reto = false, variante) => {
     const a = buscar(id)
     if (a && conCandado(a)) return abrirPase()
+    // La tiendita va aparte de la rotación: es un juego largo que se elige.
+    if (variante === TIENDITA) return setPantalla({ tipo: 'tiendita', id, vez: Date.now() })
     const v = variante === undefined && !reto ? siguienteJuego(hijo.id, id) : (variante ?? null)
     // Paso 1 de la Estrategia: la primera vez, una prueba corta lo ubica en
     // su escalón (lib/juegosFamilia/pruebaInicio.js).
@@ -344,6 +379,26 @@ export default function JuegosFamilia({
     )
   }
 
+  // Cierre de una ronda de juego (también la de la tiendita): escalera,
+  // monedas e informe, igual para todos.
+  const cerrarJuego = (a, pr, fin) => {
+    // La fecha del momento en que termina, no la del último dibujo:
+    // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
+    const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal()), {
+      miniReto: fin.miniReto,
+      sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
+    })
+    guardar(a.id, cierre.pr)
+    setPantalla({
+      tipo: 'resultado',
+      id: a.id,
+      fin,
+      cierre,
+      nivelJugado: pr.nivel === 'OK' ? 'L' : pr.nivel,
+    })
+    celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
+  }
+
   if (pantalla.tipo === 'juego') {
     const a = buscar(pantalla.id)
     const pr = prDe(a.id)
@@ -372,21 +427,7 @@ export default function JuegosFamilia({
                 guardar(a.id, cierre.pr)
                 return setPantalla({ tipo: 'ubicado', id: a.id, cierre })
               }
-              // La fecha del momento en que termina, no la del último dibujo:
-              // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
-              const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal()), {
-                miniReto: fin.miniReto,
-                sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
-              })
-              guardar(a.id, cierre.pr)
-              setPantalla({
-                tipo: 'resultado',
-                id: a.id,
-                fin,
-                cierre,
-                nivelJugado: pr.nivel === 'OK' ? 'L' : pr.nivel,
-              })
-              celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
+              cerrarJuego(a, pr, fin)
             }}
           />
         </div>
@@ -470,7 +511,7 @@ export default function JuegosFamilia({
             pasos={pasos}
             total={total}
             onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
-            onOtra={() => jugar(a.id)}
+            onOtra={() => jugar(a.id, false, pantalla.fin?.tiendita ? TIENDITA : undefined)}
             onReto={() => jugar(a.id, true)}
             onCasa={() => abrirCasa(a, pantalla.nivelJugado)}
             onBajar={() => {
@@ -498,6 +539,28 @@ export default function JuegosFamilia({
         <div className="mx-auto max-w-md px-4 pb-10">
           <PaseFamilia hijo={hijo} pase={pase} onVolver={volver} onPagado={onPagado} {...cuenta} />
         </div>
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'tiendita') {
+    const a = buscar(pantalla.id)
+    const pr = prDe(a.id)
+    // Fuera de .juegos-familia: la tienda tiene sus propias clases (.globo,
+    // .mesa, .pregunta…) y las de los otros juegos se le pegaban.
+    return (
+      <div className="tiendita-pagina min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-2 pb-10 pt-2">
+          <Tiendita
+            key={pantalla.vez}
+            a={a}
+            pr={pr}
+            hijo={hijo}
+            onSalir={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onTerminar={(fin) => cerrarJuego(a, pr, { ...fin, tiendita: true })}
+          />
+        </div>
+        <div className="juegos-familia">{capa}</div>
       </div>
     )
   }
@@ -1618,9 +1681,23 @@ function SiguientePaso({
         </p>
       )}
       {children}
-      <button type="button" className="sec" onClick={() => onCamino(a.area)}>
-        Volver al camino
-      </button>
+      {/* Dueño, 07-11-2026: que volver al camino y avanzar «se noten». La barra
+          queda fija abajo: el niño no tiene que bajar hasta el final del informe
+          para encontrarlos, y cada botón dice adónde lleva. */}
+      <nav className="paso-fijo" aria-label="Volver o avanzar">
+        <button type="button" className="pf-camino" onClick={() => onCamino(a.area)}>
+          <Ic n={ICONO.mapa} /> <span>Al camino</span>
+        </button>
+        {subio ? (
+          <button type="button" className="pf-sig" onClick={() => onNivel(a)}>
+            Siguiente nivel {icono(pr.nivel)} <b aria-hidden="true">›</b>
+          </button>
+        ) : sig ? (
+          <button type="button" className="pf-sig" onClick={() => onAprendizaje(sig)}>
+            Siguiente paso <b aria-hidden="true">›</b>
+          </button>
+        ) : null}
+      </nav>
     </div>
   )
 }
@@ -1939,6 +2016,67 @@ function listo(e) {
   return true
 }
 
+// ── Ronda a medias (07-11-2026) ──────────────────────────────────────────────
+const hoyLocal = () => new Date().toLocaleDateString('sv')
+
+function leerRonda(clave, { nivel, variante, prueba }) {
+  try {
+    const g = JSON.parse(localStorage.getItem(clave) || 'null')
+    if (!g || g.fecha !== hoyLocal()) return null
+    if (g.nivel !== nivel || (g.variante ?? null) !== (variante ?? null) || !!g.prueba !== !!prueba)
+      return null
+    const j = g.j
+    if (!j || !Array.isArray(j.ronda) || j.i <= 0 || j.i >= j.ronda.length || j.fin) return null
+    return { ...j, marca: null, pista: '' }
+  } catch {
+    return null
+  }
+}
+function guardarRonda(clave, { nivel, variante, prueba, j }) {
+  try {
+    localStorage.setItem(
+      clave,
+      JSON.stringify({ fecha: hoyLocal(), nivel, variante: variante ?? null, prueba: !!prueba, j }),
+    )
+  } catch {
+    /* sin almacenamiento: empezará de nuevo */
+  }
+}
+function borrarRonda(clave) {
+  try {
+    localStorage.removeItem(clave)
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+/**
+ * Lo que aprende de un error (dueño, 07-11-2026): qué eligió, cuál era y por
+ * qué, en la prueba de inicio, en los juegos y en el repaso. Se queda en
+ * pantalla hasta que toca «Entendí»: así el error enseña en vez de pasar.
+ */
+export function Explica({ elegida, correcta, porque, ordenar, ultima, onSeguir }) {
+  const ver = (v) => (ordenar ? String(v).split(SEP).join(' → ') : String(v))
+  return (
+    <div className="explica" role="status">
+      <div className="ex-fila mal">
+        <span aria-hidden="true">✗</span> Elegiste: <b>{ver(elegida)}</b>
+      </div>
+      <div className="ex-fila bien">
+        <span aria-hidden="true">✓</span> Lo correcto es: <b>{ver(correcta)}</b>
+      </div>
+      {porque ? (
+        <p className="ex-porque">
+          <b>¿Por qué?</b> {porque}
+        </p>
+      ) : null}
+      <button type="button" className="jugar ex-seguir" onClick={onSeguir}>
+        {ultima ? 'Entendí, ver cómo me fue ›' : 'Entendí, sigamos ›'}
+      </button>
+    </div>
+  )
+}
+
 function Juego({
   a,
   pr,
@@ -1952,7 +2090,15 @@ function Juego({
 }) {
   const repaso = pr.nivel === 'OK'
   const nivel = repaso ? 'L' : pr.nivel
+  // Seguir donde quedó (dueño, 07-11-2026, idea de Oppia): si una llamada o la
+  // batería cortan la ronda, al volver el mismo día sigue en la misma pregunta
+  // en vez de empezar de cero. La carrera de 60 s no se guarda: el reloj manda.
+  const claveRonda = `familia-ronda:${hijo.id}:${a.id}`
+  const [retomada] = useState(() =>
+    reto ? null : leerRonda(claveRonda, { nivel, variante, prueba }),
+  )
   const [j, setJ] = useState(() => {
+    if (retomada) return retomada
     // Para «¿Verdad o mentira?»: la respuesta que se muestra, mitad de las
     // veces la correcta y mitad una equivocada. Se elige al armar la ronda.
     const ronda = (prueba ? armarPrueba(a.id) : armarRonda(a.id, nivel, reto, variante)).map(
@@ -1981,6 +2127,13 @@ function Juego({
   })
   const e = j.ronda[j.i]
   const terminado = useRef(false)
+  useEffect(() => {
+    if (reto || j.carrera) return
+    if (j.fin || terminado.current) return borrarRonda(claveRonda)
+    // Se guarda entre pregunta y pregunta, nunca con una respuesta a medio marcar.
+    if (!j.marca && (j.i > 0 || j.res.length))
+      guardarRonda(claveRonda, { nivel, variante, prueba, j })
+  }, [j, reto, nivel, variante, prueba, claveRonda])
   const [sonido, setSonido] = useState(() => {
     try {
       return localStorage.getItem('familia-sonido') !== 'no'
@@ -2055,10 +2208,8 @@ function Juego({
   }, [j, terminar])
 
   // Tras responder, pasa a la siguiente sola: no se traba al niño.
-  useEffect(() => {
-    if (!j.marca) return
-    const espera = j.carrera ? (j.marca.ok ? 450 : 1600) : j.marca.ok ? 1000 : 2600
-    const t = setTimeout(() => {
+  const avanzar = useCallback(
+    () =>
       setJ((x) => {
         const sig = { ...x, i: x.i + 1, intentos: 0, pista: '', marca: null, vioTexto: false }
         if (sig.i >= x.ronda.length) {
@@ -2066,10 +2217,18 @@ function Juego({
           return { ...sig, i: x.i, fin: true }
         }
         return sig
-      })
-    }, espera)
+      }),
+    [terminar],
+  )
+  useEffect(() => {
+    if (!j.marca) return
+    // Dueño, 07-11-2026: cuando se equivoca, que aprenda por qué y cuál es lo
+    // correcto. Antes la explicación pasaba sola en 2,6 s y no alcanzaba a
+    // leerla; ahora espera a que toque «Entendí». Sólo la carrera sigue sola.
+    if (!j.marca.ok && !j.carrera) return
+    const t = setTimeout(avanzar, j.carrera ? (j.marca.ok ? 450 : 1600) : 1000)
     return () => clearTimeout(t)
-  }, [j.marca, j.carrera, terminar])
+  }, [j.marca, j.carrera, avanzar])
 
   const cambiar = (patch) =>
     setJ((x) => ({ ...x, ronda: x.ronda.map((y, k) => (k === x.i ? { ...y, ...patch } : y)) }))
@@ -2145,6 +2304,7 @@ function Juego({
           ok: false,
           elegida: String(o),
           texto: `Era ${e.correcta}. ${porque || e.pista || ''}`,
+          porque: porque || e.pista || '',
         },
       }))
       return
@@ -2210,7 +2370,7 @@ function Juego({
             onSalir()
           }}
         >
-          <Ic n={ICONO.cerrar} /> Salir
+          <Ic n={ICONO.mapa} /> Al camino
         </button>
         <div className="puntos">
           {total ? (
@@ -2371,6 +2531,11 @@ function Juego({
             }}
           />
         ) : null}
+        {retomada && j.i === retomada.i && !j.marca ? (
+          <div className="msg retomada" role="status">
+            ▶ Seguimos donde quedaste: pregunta {j.i + 1} de {j.ronda.length}.
+          </div>
+        ) : null}
         <div
           className={`opciones ${largas ? 'largas' : ''} ${modo === 'globos' && !conMesa ? 'globos' : ''}`}
           hidden={ocultas || vfActivo || ordenar}
@@ -2417,11 +2582,23 @@ function Juego({
             </button>
           </>
         ) : null}
+        {j.marca && !j.marca.ok && !j.carrera ? (
+          <Explica
+            elegida={j.marca.elegida}
+            correcta={e.correcta}
+            porque={j.marca.porque}
+            ordenar={ordenar}
+            ultima={j.i + 1 >= j.ronda.length}
+            onSeguir={avanzar}
+          />
+        ) : null}
         <Compa
           estado={j.marca ? (j.marca.ok ? 'bien' : 'mal') : j.pista ? 'piensa' : 'espera'}
           texto={
             j.marca
-              ? j.marca.texto
+              ? j.marca.ok || j.carrera
+                ? j.marca.texto
+                : 'Equivocarse también enseña. Mira por qué y seguimos.'
               : j.pista
                 ? 'Tranquilo, mira la pista y vuelve a intentar.'
                 : vfActivo
@@ -3016,13 +3193,25 @@ function recordarJuego(hijoId, id, clave) {
   }
 }
 
+const TIENDITA = 'tiendita'
 /** Los juegos de un aprendizaje, para elegir uno en vez del que toca. */
 function ListaJuegos({ a, nivel, candado, onElegir }) {
   const lista = a.modo === 'juego' ? juegosDe(a.id, nivel) : []
-  if (lista.length < 2) return null
+  const tienda = a.modo === 'juego' && tieneTiendita(a.id)
+  if (lista.length < 2 && !tienda) return null
   return (
     <div className="lista-juegos">
-      {lista.map((x) => (
+      {tienda ? (
+        <button
+          type="button"
+          className="chip-elige chip-tienda"
+          onClick={() => onElegir(a, TIENDITA)}
+        >
+          {candado ? '🔒 ' : '🏪 '}
+          La tiendita de doña Rosa
+        </button>
+      ) : null}
+      {(lista.length > 1 ? lista : []).map((x) => (
         <button
           key={String(x.clave)}
           type="button"

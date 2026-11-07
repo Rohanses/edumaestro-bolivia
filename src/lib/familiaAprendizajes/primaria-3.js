@@ -1023,22 +1023,22 @@ export const ACTIVIDADES = {
    }
   },
   "L": {
-   "titulo": "Los panes de la semana",
+   "titulo": "Los huevos de la semana",
    "minutos": 15,
    "materiales": [
     "Cuaderno y lápiz",
     "Colores"
    ],
-   "preparar": "Escriban juntos una tabla de cuántos panes compró la familia cada día, de lunes a viernes (de verdad o inventado).",
+   "preparar": "Escriban juntos una tabla de cuántos huevos compró la familia cada día, de lunes a viernes (de verdad o inventado).",
    "decir": "Hoy tú lees el gráfico y sacas conclusiones, como un periodista que explica las noticias.",
    "explicar": [
     "Que haga un gráfico de barras con los datos de la tabla: una barra por día.",
-    "Que responda: ¿qué día se compró más? ¿Qué días se compró lo mismo? ¿Cuántos panes en toda la semana?",
+    "Que responda: ¿qué día se compró más? ¿Qué días se compró lo mismo? ¿Cuántos huevos en toda la semana?",
     "Que saque una conclusión con sus palabras, por ejemplo: «El viernes se compra más porque…». No hay una sola respuesta correcta: lo importante es que la explique con los datos."
    ],
    "practicar": [
     "Que invente 3 preguntas sobre el gráfico para que usted las responda, y que revise sus respuestas.",
-    "Pregunte: «Si el sábado compramos 5 panes menos que el viernes, ¿cuántos compramos? ¿Cómo quedaría su barra?».",
+    "Pregunte: «Si el sábado compramos 5 huevos menos que el viernes, ¿cuántos compramos? ¿Cómo quedaría su barra?».",
     "Comparen con otra semana o con lo que compra una vecina: ¿quién compró más en total?"
    ],
    "ayuda": [
@@ -1050,7 +1050,7 @@ export const ACTIVIDADES = {
     "tipo": "preguntas",
     "preguntas": [
      {
-      "q": "Panes de la semana: lunes 12, martes 8, miércoles 10, jueves 8, viernes 14. ¿Qué días compraron la misma cantidad?",
+      "q": "Huevos de la semana: lunes 12, martes 8, miércoles 10, jueves 8, viernes 14. ¿Qué días compraron la misma cantidad?",
       "o": [
        "Lunes y viernes",
        "Martes y jueves",
@@ -1060,7 +1060,7 @@ export const ACTIVIDADES = {
       "pista": "Busquen en la tabla dos números iguales, o dos barras de la misma altura."
      },
      {
-      "q": "Con esa misma tabla, ¿cuántos panes compraron en total esos 5 días?",
+      "q": "Con esa misma tabla, ¿cuántos huevos compraron en total esos 5 días?",
       "o": [
        "50",
        "54",
@@ -1072,12 +1072,12 @@ export const ACTIVIDADES = {
     ]
    },
    "logro": "Lee y compara datos de un gráfico, calcula totales y diferencias, inventa preguntas sobre él y explica una conclusión apoyada en los datos.",
-   "sinMateriales": "Basta con papel y lápiz. Si no compran pan todos los días, usen otra cosa: huevos, litros de leche o pasajes de micro.",
+   "sinMateriales": "Basta con papel y lápiz. Si no compran huevos seguido, usen otra cosa: mandarinas, panes o pasajes de micro.",
    "seFrustro": "Usen solo 3 días. Que responda primero «¿qué día se compró más?» y después las preguntas de sumar.",
    "fuente": "Anexo 3 de 3.° («… comparación de cantidades y respuesta a preguntas a partir de la información») e indicadores del Anexo 2 (lee y compara datos en tablas y gráficos) · relacionado con el Cuaderno de Actividades 2025, págs. 191-195.",
    "imagen": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 214\" role=\"img\" aria-label=\"Gráfico de barras de los panes comprados: lunes 12, martes 8, miércoles 10, jueves 8 y viernes 14.\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<line x1=\"31\" y1=\"141\" x2=\"37\" y2=\"141\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"31\" y1=\"96\" x2=\"37\" y2=\"96\" class=\"ink\" stroke-width=\"2\"/>\n<text class=\"lbl\" x=\"26\" y=\"191\" font-size=\"13\" text-anchor=\"end\">0</text>\n<text class=\"lbl\" x=\"26\" y=\"146\" font-size=\"13\" text-anchor=\"end\">5</text>\n<text class=\"lbl\" x=\"26\" y=\"101\" font-size=\"13\" text-anchor=\"end\">10</text>\n<rect x=\"50\" y=\"78\" width=\"32\" height=\"108\" rx=\"0\" class=\"accent\"/><rect x=\"50\" y=\"78\" width=\"32\" height=\"108\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"66\" y=\"71\" font-size=\"15\" text-anchor=\"middle\">12</text>\n<text class=\"lbl\" x=\"66\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">lun</text>\n<rect x=\"106\" y=\"114\" width=\"32\" height=\"72\" rx=\"0\" class=\"accent\"/><rect x=\"106\" y=\"114\" width=\"32\" height=\"72\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"122\" y=\"107\" font-size=\"15\" text-anchor=\"middle\">8</text>\n<text class=\"lbl\" x=\"122\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">mar</text>\n<rect x=\"162\" y=\"96\" width=\"32\" height=\"90\" rx=\"0\" class=\"accent\"/><rect x=\"162\" y=\"96\" width=\"32\" height=\"90\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"178\" y=\"89\" font-size=\"15\" text-anchor=\"middle\">10</text>\n<text class=\"lbl\" x=\"178\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">mié</text>\n<rect x=\"218\" y=\"114\" width=\"32\" height=\"72\" rx=\"0\" class=\"accent\"/><rect x=\"218\" y=\"114\" width=\"32\" height=\"72\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"234\" y=\"107\" font-size=\"15\" text-anchor=\"middle\">8</text>\n<text class=\"lbl\" x=\"234\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">jue</text>\n<rect x=\"274\" y=\"60\" width=\"32\" height=\"126\" rx=\"0\" class=\"accent\"/><rect x=\"274\" y=\"60\" width=\"32\" height=\"126\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"290\" y=\"53\" font-size=\"15\" text-anchor=\"middle\">14</text>\n<text class=\"lbl\" x=\"290\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">vie</text>\n<line x1=\"36\" y1=\"186\" x2=\"306\" y2=\"186\" class=\"ink\" stroke-width=\"3\"/>\n<text class=\"lbl b\" x=\"160\" y=\"18\" font-size=\"14\" text-anchor=\"middle\">panes por día</text>\n</svg>",
-    "alt": "Gráfico de barras de los panes comprados: lunes 12, martes 8, miércoles 10, jueves 8 y viernes 14.",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 214\" role=\"img\" aria-label=\"Gráfico de barras de los huevos comprados: lunes 12, martes 8, miércoles 10, jueves 8 y viernes 14.\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<line x1=\"31\" y1=\"141\" x2=\"37\" y2=\"141\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"31\" y1=\"96\" x2=\"37\" y2=\"96\" class=\"ink\" stroke-width=\"2\"/>\n<text class=\"lbl\" x=\"26\" y=\"191\" font-size=\"13\" text-anchor=\"end\">0</text>\n<text class=\"lbl\" x=\"26\" y=\"146\" font-size=\"13\" text-anchor=\"end\">5</text>\n<text class=\"lbl\" x=\"26\" y=\"101\" font-size=\"13\" text-anchor=\"end\">10</text>\n<rect x=\"50\" y=\"78\" width=\"32\" height=\"108\" rx=\"0\" class=\"accent\"/><rect x=\"50\" y=\"78\" width=\"32\" height=\"108\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"66\" y=\"71\" font-size=\"15\" text-anchor=\"middle\">12</text>\n<text class=\"lbl\" x=\"66\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">lun</text>\n<rect x=\"106\" y=\"114\" width=\"32\" height=\"72\" rx=\"0\" class=\"accent\"/><rect x=\"106\" y=\"114\" width=\"32\" height=\"72\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"122\" y=\"107\" font-size=\"15\" text-anchor=\"middle\">8</text>\n<text class=\"lbl\" x=\"122\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">mar</text>\n<rect x=\"162\" y=\"96\" width=\"32\" height=\"90\" rx=\"0\" class=\"accent\"/><rect x=\"162\" y=\"96\" width=\"32\" height=\"90\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"178\" y=\"89\" font-size=\"15\" text-anchor=\"middle\">10</text>\n<text class=\"lbl\" x=\"178\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">mié</text>\n<rect x=\"218\" y=\"114\" width=\"32\" height=\"72\" rx=\"0\" class=\"accent\"/><rect x=\"218\" y=\"114\" width=\"32\" height=\"72\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"234\" y=\"107\" font-size=\"15\" text-anchor=\"middle\">8</text>\n<text class=\"lbl\" x=\"234\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">jue</text>\n<rect x=\"274\" y=\"60\" width=\"32\" height=\"126\" rx=\"0\" class=\"accent\"/><rect x=\"274\" y=\"60\" width=\"32\" height=\"126\" rx=\"0\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl b\" x=\"290\" y=\"53\" font-size=\"15\" text-anchor=\"middle\">14</text>\n<text class=\"lbl\" x=\"290\" y=\"206\" font-size=\"14\" text-anchor=\"middle\">vie</text>\n<line x1=\"36\" y1=\"186\" x2=\"306\" y2=\"186\" class=\"ink\" stroke-width=\"3\"/>\n<text class=\"lbl b\" x=\"160\" y=\"18\" font-size=\"14\" text-anchor=\"middle\">huevos por día</text>\n</svg>",
+    "alt": "Gráfico de barras de los huevos comprados: lunes 12, martes 8, miércoles 10, jueves 8 y viernes 14.",
     "pie": "Ejemplo con los datos de las preguntas. Si arman su propia tabla, el gráfico tendrá otras alturas."
    }
   }

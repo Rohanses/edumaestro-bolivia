@@ -920,23 +920,23 @@ export const ACTIVIDADES = {
    }
   },
   "P": {
-   "titulo": "La tabla de la panadería",
+   "titulo": "La tabla de la heladería",
    "minutos": 15,
    "materiales": [
     "Cuaderno (mejor si es cuadriculado)",
     "Lápiz y 2 colores"
    ],
    "preparar": "Dibuje usted en el cuaderno una tabla con 3 filas (lunes, martes, miércoles) y 2 columnas (mañana, tarde). Escriban: lunes 40 y 25; martes 35 y 30; miércoles 45 y 20.",
-   "decir": "Esta tabla dice cuántos panes vendió una panadería en la mañana y en la tarde. Vamos a leerla como se lee un mapa: buscando la fila y la columna.",
+   "decir": "Esta tabla dice cuántos helados vendió una heladería en la mañana y en la tarde. Vamos a leerla como se lee un mapa: buscando la fila y la columna.",
    "explicar": [
-    "Muéstrele cómo se lee: «¿Cuántos panes el lunes en la tarde?». Que ponga un dedo en la fila del lunes y otro en la columna de la tarde, y los junte donde se cruzan: 25.",
+    "Muéstrele cómo se lee: «¿Cuántos helados el lunes en la tarde?». Que ponga un dedo en la fila del lunes y otro en la columna de la tarde, y los junte donde se cruzan: 25.",
     "Hágale 3 preguntas más del mismo tipo, cambiando día y momento.",
-    "Que haga un gráfico de barras dobles: por cada día, una barra de un color para la mañana y otra de otro color para la tarde. Cada cuadradito vale 5 panes."
+    "Que haga un gráfico de barras dobles: por cada día, una barra de un color para la mañana y otra de otro color para la tarde. Cada cuadradito vale 5 helados."
    ],
    "practicar": [
-    "Preguntas de sumar: «¿Cuántos panes se vendieron el martes en total?».",
-    "Preguntas de comparar: «¿Cuántos panes más se vendieron el miércoles en la mañana que en la tarde?».",
-    "Pregunta para pensar: «¿Cuándo se vende más pan, en la mañana o en la tarde? ¿Por qué crees que pasa?»."
+    "Preguntas de sumar: «¿Cuántos helados se vendieron el martes en total?».",
+    "Preguntas de comparar: «¿Cuántos helados más se vendieron el miércoles en la mañana que en la tarde?».",
+    "Pregunta para pensar: «¿Cuándo se venden más helados, en la mañana o en la tarde? ¿Por qué crees que pasa?»."
    ],
    "ayuda": [
     "Los dos dedos que se cruzan son la mejor ayuda para leer la tabla.",
@@ -947,7 +947,7 @@ export const ACTIVIDADES = {
     "tipo": "preguntas",
     "preguntas": [
      {
-      "q": "Panes vendidos. Lunes: mañana 40, tarde 25. Martes: mañana 35, tarde 30. ¿Cuántos panes se vendieron el martes en total?",
+      "q": "Helados vendidos. Lunes: mañana 40, tarde 25. Martes: mañana 35, tarde 30. ¿Cuántos helados se vendieron el martes en total?",
       "o": [
        "60",
        "65",
@@ -957,7 +957,7 @@ export const ACTIVIDADES = {
       "pista": "Busquen la fila del martes y sumen la mañana y la tarde."
      },
      {
-      "q": "Con esa misma tabla, ¿cuándo se vendió más pan en esos dos días: en la mañana o en la tarde?",
+      "q": "Con esa misma tabla, ¿cuándo se vendieron más helados en esos dos días: en la mañana o en la tarde?",
       "o": [
        "En la tarde",
        "Se vendió igual",
@@ -973,8 +973,8 @@ export const ACTIVIDADES = {
    "seFrustro": "Usen solo un día (lunes) y hagan preguntas de leer, sin sumar. La comparación puede esperar.",
    "fuente": "Anexo 3 de 4.° («Lectura, comparación e interpretación de la información presentada en tablas y gráficos») y Secuencia metodológica del Ministerio (ejemplo de 3.°), grupo «En proceso» (representar con dibujos o esquemas) · Adaptación del equipo: tabla de doble entrada y barras dobles · relacionado con el Cuaderno de Actividades 2025, págs. 229-231.",
    "imagen": {
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 228\" role=\"img\" aria-label=\"Tabla de panes vendidos con filas lunes, martes y miércoles, y columnas mañana y tarde. Lunes 40 y 25, martes 35 y 30, miércoles 45 y 20. Una flecha entra por la fila del lunes y otra baja por la columna de la tarde; se cruzan en el 25, que está encerrado en un círculo.\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<rect x=\"44\" y=\"72\" width=\"286\" height=\"32\" rx=\"0\" class=\"soft\"/>\n<rect x=\"236\" y=\"40\" width=\"94\" height=\"128\" rx=\"0\" class=\"soft\"/>\n<rect x=\"236\" y=\"72\" width=\"94\" height=\"32\" rx=\"0\" class=\"accent\"/>\n<line x1=\"44\" y1=\"40\" x2=\"330\" y2=\"40\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"72\" x2=\"330\" y2=\"72\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"104\" x2=\"330\" y2=\"104\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"136\" x2=\"330\" y2=\"136\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"168\" x2=\"330\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"40\" x2=\"44\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"144\" y1=\"40\" x2=\"144\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"236\" y1=\"40\" x2=\"236\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"330\" y1=\"40\" x2=\"330\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<text class=\"lbl b\" x=\"190\" y=\"61\" font-size=\"14\" text-anchor=\"middle\">mañana</text>\n<text class=\"lbl b\" x=\"283\" y=\"61\" font-size=\"14\" text-anchor=\"middle\">tarde</text>\n<text class=\"lbl b\" x=\"52\" y=\"93\" font-size=\"14\" text-anchor=\"start\">lunes</text>\n<text class=\"lbl\" x=\"190\" y=\"93\" font-size=\"15\" text-anchor=\"middle\">40</text>\n<text class=\"lbl b\" x=\"283\" y=\"93\" font-size=\"16\" text-anchor=\"middle\">25</text>\n<text class=\"lbl\" x=\"52\" y=\"125\" font-size=\"14\" text-anchor=\"start\">martes</text>\n<text class=\"lbl\" x=\"190\" y=\"125\" font-size=\"15\" text-anchor=\"middle\">35</text>\n<text class=\"lbl\" x=\"283\" y=\"125\" font-size=\"15\" text-anchor=\"middle\">30</text>\n<text class=\"lbl\" x=\"52\" y=\"157\" font-size=\"14\" text-anchor=\"start\">miércoles</text>\n<text class=\"lbl\" x=\"190\" y=\"157\" font-size=\"15\" text-anchor=\"middle\">45</text>\n<text class=\"lbl\" x=\"283\" y=\"157\" font-size=\"15\" text-anchor=\"middle\">20</text>\n<circle cx=\"283\" cy=\"88\" r=\"15\" class=\"ink\" stroke-width=\"2.5\"/>\n<line x1=\"6\" y1=\"88\" x2=\"38\" y2=\"88\" class=\"ink\" stroke-width=\"2.5\"/><polyline points=\"31,91.8 38,88 31,84.2\" class=\"ink\" stroke-width=\"2.5\"/>\n<line x1=\"283\" y1=\"4\" x2=\"283\" y2=\"34\" class=\"ink\" stroke-width=\"2.5\"/><polyline points=\"279.2,27 283,34 286.8,27\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl\" x=\"170\" y=\"196\" font-size=\"14\" text-anchor=\"middle\">Un dedo en la fila, otro en la columna:</text>\n<text class=\"lbl b\" x=\"170\" y=\"218\" font-size=\"16\" text-anchor=\"middle\">se juntan en 25</text>\n</svg>",
-    "alt": "Tabla de panes vendidos con filas lunes, martes y miércoles, y columnas mañana y tarde. Lunes 40 y 25, martes 35 y 30, miércoles 45 y 20. Una flecha entra por la fila del lunes y otra baja por la columna de la tarde; se cruzan en el 25, que está encerrado en un círculo.",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 228\" role=\"img\" aria-label=\"Tabla de helados vendidos con filas lunes, martes y miércoles, y columnas mañana y tarde. Lunes 40 y 25, martes 35 y 30, miércoles 45 y 20. Una flecha entra por la fila del lunes y otra baja por la columna de la tarde; se cruzan en el 25, que está encerrado en un círculo.\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<rect x=\"44\" y=\"72\" width=\"286\" height=\"32\" rx=\"0\" class=\"soft\"/>\n<rect x=\"236\" y=\"40\" width=\"94\" height=\"128\" rx=\"0\" class=\"soft\"/>\n<rect x=\"236\" y=\"72\" width=\"94\" height=\"32\" rx=\"0\" class=\"accent\"/>\n<line x1=\"44\" y1=\"40\" x2=\"330\" y2=\"40\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"72\" x2=\"330\" y2=\"72\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"104\" x2=\"330\" y2=\"104\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"136\" x2=\"330\" y2=\"136\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"168\" x2=\"330\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"44\" y1=\"40\" x2=\"44\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"144\" y1=\"40\" x2=\"144\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"236\" y1=\"40\" x2=\"236\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<line x1=\"330\" y1=\"40\" x2=\"330\" y2=\"168\" class=\"ink\" stroke-width=\"2\"/>\n<text class=\"lbl b\" x=\"190\" y=\"61\" font-size=\"14\" text-anchor=\"middle\">mañana</text>\n<text class=\"lbl b\" x=\"283\" y=\"61\" font-size=\"14\" text-anchor=\"middle\">tarde</text>\n<text class=\"lbl b\" x=\"52\" y=\"93\" font-size=\"14\" text-anchor=\"start\">lunes</text>\n<text class=\"lbl\" x=\"190\" y=\"93\" font-size=\"15\" text-anchor=\"middle\">40</text>\n<text class=\"lbl b\" x=\"283\" y=\"93\" font-size=\"16\" text-anchor=\"middle\">25</text>\n<text class=\"lbl\" x=\"52\" y=\"125\" font-size=\"14\" text-anchor=\"start\">martes</text>\n<text class=\"lbl\" x=\"190\" y=\"125\" font-size=\"15\" text-anchor=\"middle\">35</text>\n<text class=\"lbl\" x=\"283\" y=\"125\" font-size=\"15\" text-anchor=\"middle\">30</text>\n<text class=\"lbl\" x=\"52\" y=\"157\" font-size=\"14\" text-anchor=\"start\">miércoles</text>\n<text class=\"lbl\" x=\"190\" y=\"157\" font-size=\"15\" text-anchor=\"middle\">45</text>\n<text class=\"lbl\" x=\"283\" y=\"157\" font-size=\"15\" text-anchor=\"middle\">20</text>\n<circle cx=\"283\" cy=\"88\" r=\"15\" class=\"ink\" stroke-width=\"2.5\"/>\n<line x1=\"6\" y1=\"88\" x2=\"38\" y2=\"88\" class=\"ink\" stroke-width=\"2.5\"/><polyline points=\"31,91.8 38,88 31,84.2\" class=\"ink\" stroke-width=\"2.5\"/>\n<line x1=\"283\" y1=\"4\" x2=\"283\" y2=\"34\" class=\"ink\" stroke-width=\"2.5\"/><polyline points=\"279.2,27 283,34 286.8,27\" class=\"ink\" stroke-width=\"2.5\"/>\n<text class=\"lbl\" x=\"170\" y=\"196\" font-size=\"14\" text-anchor=\"middle\">Un dedo en la fila, otro en la columna:</text>\n<text class=\"lbl b\" x=\"170\" y=\"218\" font-size=\"16\" text-anchor=\"middle\">se juntan en 25</text>\n</svg>",
+    "alt": "Tabla de helados vendidos con filas lunes, martes y miércoles, y columnas mañana y tarde. Lunes 40 y 25, martes 35 y 30, miércoles 45 y 20. Una flecha entra por la fila del lunes y otra baja por la columna de la tarde; se cruzan en el 25, que está encerrado en un círculo.",
     "pie": "Así se lee la tabla: un dedo recorre la fila y el otro la columna hasta que se encuentran."
    }
   },
