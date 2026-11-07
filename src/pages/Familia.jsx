@@ -288,6 +288,7 @@ export default function Familia() {
                   : 'Espacio familia'
       }
       onSalir={signOut}
+      amplio={vista === 'inicio' || vista === 'avance'}
       pie={
         hayHijos ? (
           <Pestanas
@@ -366,37 +367,39 @@ export default function Familia() {
               <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
             </button>
           )}
-          {(hijos ?? []).map((h) => {
-            // El hijo que el papá agregó y después unió con este código: su
-            // camino y su avance siguen en la base, y se entra desde aquí.
-            const unido = (propios ?? []).find((p) => p.codigo === h.codigo)
-            return (
-              <TarjetaHijo
-                key={h.codigo}
+          <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+            {(hijos ?? []).map((h) => {
+              // El hijo que el papá agregó y después unió con este código: su
+              // camino y su avance siguen en la base, y se entra desde aquí.
+              const unido = (propios ?? []).find((p) => p.codigo === h.codigo)
+              return (
+                <TarjetaHijo
+                  key={h.codigo}
+                  hijo={h}
+                  propio={unido}
+                  onActividad={() => {
+                    setHijoActivo(h.codigo)
+                    setVista('actividad')
+                  }}
+                  onPropio={() => {
+                    setHijoActivo(unido.id)
+                    setVista('aprendizajes')
+                  }}
+                />
+              )
+            })}
+            {propiosSueltos.map((h) => (
+              <TarjetaPropio
+                key={h.id}
                 hijo={h}
-                propio={unido}
-                onActividad={() => {
-                  setHijoActivo(h.codigo)
-                  setVista('actividad')
-                }}
-                onPropio={() => {
-                  setHijoActivo(unido.id)
+                registros={registros}
+                onAbrir={() => {
+                  setHijoActivo(h.id)
                   setVista('aprendizajes')
                 }}
               />
-            )
-          })}
-          {propiosSueltos.map((h) => (
-            <TarjetaPropio
-              key={h.id}
-              hijo={h}
-              registros={registros}
-              onAbrir={() => {
-                setHijoActivo(h.id)
-                setVista('aprendizajes')
-              }}
-            />
-          ))}
+            ))}
+          </div>
         </>
       ) : null}
 
@@ -456,16 +459,21 @@ function Pantalla({
   subtitulo = 'pdcfaster · Familia',
   onSalir,
   pie,
+  amplio = false,
   children,
 }) {
   // Un maestro que también es papá entra aquí con su misma cuenta: necesita
   // su camino de vuelta. Las cuentas sólo de familia no tienen Inicio de maestro.
   const { profile } = useAuth()
   const esMaestro = Boolean(profile) && profile.tipo_cuenta !== 'familia'
+  // En la computadora la columna de celular dejaba media pantalla vacía (dueño,
+  // 07-11-2026): las listas usan el ancho en dos columnas; una actividad que se
+  // lee de corrido se queda más angosta para que las líneas no sean eternas.
+  const ancho = amplio ? 'max-w-md md:max-w-5xl' : 'max-w-md md:max-w-3xl'
   return (
     <div className="min-h-screen bg-surface pb-24">
-      <header className="cabecera-inicio cabecera-familia rounded-b-[28px] px-5 pb-8 pt-5 text-white">
-        <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+      <header className="cabecera-inicio cabecera-familia rounded-b-[28px] px-5 pb-8 pt-5 text-white md:px-0 md:pb-10 md:pt-6">
+        <div className={`mx-auto flex ${ancho} items-center justify-between gap-3 md:px-6`}>
           <div className="flex items-center gap-2">
             <Logo size={30} />
             <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
@@ -489,21 +497,24 @@ function Pantalla({
             </button>
           ) : null}
         </div>
-        <h1 className="mx-auto mt-3 max-w-md font-display text-2xl font-extrabold leading-tight">
+        <h1
+          className={`mx-auto mt-3 ${ancho} font-display text-2xl font-extrabold leading-tight md:px-6 md:text-3xl`}
+        >
           {titulo}
         </h1>
       </header>
-      <main className="mx-auto -mt-4 flex max-w-md flex-col gap-3 px-4">{children}</main>
+      <main className={`mx-auto -mt-4 flex ${ancho} flex-col gap-3 px-4 md:px-6`}>{children}</main>
       {pie}
     </div>
   )
 }
 
 function Pestanas({ activa, onCambiar, opciones }) {
+  // En la computadora no hay pulgar: la barra flota al centro, no pegada al borde.
   return (
     <nav
       aria-label="Menú de la familia"
-      className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:bottom-5 md:left-1/2 md:w-[28rem] md:-translate-x-1/2 md:rounded-2xl md:border md:pb-0 md:shadow-lg"
     >
       <div className="mx-auto grid max-w-md grid-cols-3">
         {opciones.map(([id, texto, icono]) => (
@@ -1038,7 +1049,7 @@ function Cuento({ texto }) {
 function Avance({ hijos, propios = [], registros }) {
   const dias = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
   return (
-    <>
+    <div className="grid gap-3 md:grid-cols-2 md:gap-4">
       {hijos.map((h) => {
         const suyos = registros.filter((r) => r.codigo === h.codigo)
         const semana = semanaDe(suyos)
@@ -1144,12 +1155,12 @@ function Avance({ hijos, propios = [], registros }) {
         )
       })}
       {hijos.length ? (
-        <p className="rounded-xl border border-dashed border-border bg-card/60 p-3 text-xs leading-relaxed text-slate-600">
+        <p className="rounded-xl border border-dashed border-border bg-card/60 p-3 text-xs leading-relaxed text-slate-600 md:col-span-2">
           Al cierre del trimestre el maestro vuelve a revisar lo que su hijo estaba fortaleciendo.
           Si sube de etapa, aquí lo verás con una ⭐.
         </p>
       ) : null}
-    </>
+    </div>
   )
 }
 
@@ -1513,7 +1524,7 @@ function Aprendizajes({ hijo, registros, onVolver, onElegir }) {
   }
 
   return (
-    <Pantalla titulo={`¿Qué practicamos con ${hijo.apodo}?`} subtitulo={cursoDelHijo(hijo)}>
+    <Pantalla amplio titulo={`¿Qué practicamos con ${hijo.apodo}?`} subtitulo={cursoDelHijo(hijo)}>
       <button
         type="button"
         onClick={onVolver}
@@ -1525,65 +1536,67 @@ function Aprendizajes({ hijo, registros, onVolver, onElegir }) {
         Son los aprendizajes fundamentales de su curso, de la Estrategia Nacional de Fortalecimiento
         del Ministerio. Elige uno y dinos cómo le va.
       </p>
-      {areas.map((g) => (
-        <section key={g.area} className="rounded-2xl bg-card p-4 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{g.nombre}</p>
-          <ul className="mt-2 divide-y divide-border">
-            {g.aprendizajes.map((a) => (
-              <li key={a.id} className="py-2">
-                {a.listo ? (
-                  <button
-                    type="button"
-                    aria-expanded={abierto === a.id}
-                    onClick={() => setAbierto((x) => (x === a.id ? '' : a.id))}
-                    className="flex w-full items-start gap-2 text-left"
-                  >
-                    <span className="min-w-0 flex-1 text-[15px] leading-snug text-slate-800">
-                      {a.texto}
-                    </span>
-                    {hechas.has(a.id) ? (
-                      <span className="shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success">
-                        Practicado
+      <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4">
+        {areas.map((g) => (
+          <section key={g.area} className="rounded-2xl bg-card p-4 shadow-sm">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{g.nombre}</p>
+            <ul className="mt-2 divide-y divide-border">
+              {g.aprendizajes.map((a) => (
+                <li key={a.id} className="py-2">
+                  {a.listo ? (
+                    <button
+                      type="button"
+                      aria-expanded={abierto === a.id}
+                      onClick={() => setAbierto((x) => (x === a.id ? '' : a.id))}
+                      className="flex w-full items-start gap-2 text-left"
+                    >
+                      <span className="min-w-0 flex-1 text-[15px] leading-snug text-slate-800">
+                        {a.texto}
                       </span>
-                    ) : null}
-                    <span aria-hidden="true" className="text-primary">
-                      {abierto === a.id ? '▴' : '▾'}
-                    </span>
-                  </button>
-                ) : (
-                  <p className="flex items-start gap-2 text-[15px] leading-snug text-slate-400">
-                    <span className="min-w-0 flex-1">{a.texto}</span>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold">
-                      Pronto
-                    </span>
-                  </p>
-                )}
-                {abierto === a.id ? (
-                  <div className="mt-2 grid grid-cols-3 gap-1.5">
-                    {COMO_LE_VA.map((c) => (
-                      <button
-                        key={c.nivel}
-                        type="button"
-                        disabled={cargando}
-                        onClick={() => elegir(a.id, c.nivel)}
-                        className="flex flex-col items-center gap-0.5 rounded-xl border-[1.5px] border-border px-1 py-2 text-center text-xs font-bold text-slate-700 disabled:opacity-50"
-                      >
-                        <span className="text-xl" aria-hidden="true">
-                          {c.icono}
+                      {hechas.has(a.id) ? (
+                        <span className="shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success">
+                          Practicado
                         </span>
-                        {c.texto}
-                        <span className="text-[10px] font-normal leading-tight text-slate-500">
-                          {c.detalle}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+                      ) : null}
+                      <span aria-hidden="true" className="text-primary">
+                        {abierto === a.id ? '▴' : '▾'}
+                      </span>
+                    </button>
+                  ) : (
+                    <p className="flex items-start gap-2 text-[15px] leading-snug text-slate-400">
+                      <span className="min-w-0 flex-1">{a.texto}</span>
+                      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold">
+                        Pronto
+                      </span>
+                    </p>
+                  )}
+                  {abierto === a.id ? (
+                    <div className="mt-2 grid grid-cols-3 gap-1.5">
+                      {COMO_LE_VA.map((c) => (
+                        <button
+                          key={c.nivel}
+                          type="button"
+                          disabled={cargando}
+                          onClick={() => elegir(a.id, c.nivel)}
+                          className="flex flex-col items-center gap-0.5 rounded-xl border-[1.5px] border-border px-1 py-2 text-center text-xs font-bold text-slate-700 disabled:opacity-50"
+                        >
+                          <span className="text-xl" aria-hidden="true">
+                            {c.icono}
+                          </span>
+                          {c.texto}
+                          <span className="text-[10px] font-normal leading-tight text-slate-500">
+                            {c.detalle}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
       <p className="pb-4 text-center text-xs text-slate-500">
         Son propuestas de pdcfaster para la casa, no actividades oficiales del Ministerio.
       </p>

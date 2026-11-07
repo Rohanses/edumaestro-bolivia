@@ -4024,3 +4024,20 @@
   font-weight: 700;
   text-align: center;
 }
+
+/* Inicio de los juegos en la computadora (dueño, 07-11-2026): lo del niño a la
+   izquierda y lo del papá a la derecha, en vez de una columna de celular. */
+.juegos-familia .fam-cols,
+.juegos-familia .fam-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .juegos-familia .fam-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+}
