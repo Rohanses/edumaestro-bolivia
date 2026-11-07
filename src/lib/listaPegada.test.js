@@ -22,6 +22,29 @@ describe('una línea pegada', () => {
     expect(leerLinea('N°\tApellidos y nombres\tRUDE')).toBeNull()
     expect(leerLinea('12')).toBeNull()
   })
+
+  // \b de JavaScript no ve la «Í» como letra: «MARTÍN» terminaba en una «N»
+  // suelta que parecía la «N°» de los títulos y el estudiante se perdía.
+  it('no pierde nombres que terminan en vocal con tilde y n', () => {
+    const nombres = [
+      'Quispe Mamani Martín',
+      'Flores Choque Belén',
+      'Rojas Adrián',
+      'Condori Germán',
+      'Vargas Benjamín',
+      'Mamani Ramón',
+      'Colque Joaquín Andrés',
+    ]
+    for (const n of nombres) expect(leerLinea(n)?.nombre).toBe(n.toUpperCase())
+    expect(leerLinea('4\t8098123456789013\tTicona Luna, Martín')?.nombre).toBe(
+      'TICONA LUNA MARTÍN',
+    )
+  })
+
+  it('las palabras de título dentro de un nombre no lo borran', () => {
+    expect(leerLinea('Prudencio Nina Ana')?.nombre).toBe('PRUDENCIO NINA ANA')
+    expect(leerLinea('Ciprian Ríos Luz')?.nombre).toBe('CIPRIAN RÍOS LUZ')
+  })
 })
 
 describe('un curso pegado', () => {
