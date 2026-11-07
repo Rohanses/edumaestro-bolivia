@@ -4150,3 +4150,63 @@
     align-items: start;
   }
 }
+
+/* Ronda retomada (07-11-2026): avisa que sigue donde quedó, sin asustar. */
+.juegos-familia .msg.retomada {
+  background: var(--fam-soft);
+  color: var(--fam-deep);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+/* Lo que aprende de un error (07-11-2026): qué eligió, cuál era y por qué. */
+.juegos-familia .explica {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 2px solid var(--sun);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--sun) 55%, transparent);
+}
+.juegos-familia .explica .ex-fila {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.juegos-familia .explica .ex-fila span {
+  font-weight: 900;
+  width: 1.2em;
+  text-align: center;
+}
+.juegos-familia .explica .ex-fila b {
+  font-family: var(--display);
+  font-size: 20px;
+}
+.juegos-familia .explica .ex-fila.mal {
+  color: var(--bad);
+}
+.juegos-familia .explica .ex-fila.mal b {
+  /* Sin tachar: una «C» tachada se lee como «€». */
+  text-decoration: none;
+}
+.juegos-familia .explica .ex-fila.bien {
+  color: var(--fam-deep);
+}
+.juegos-familia .explica .ex-porque {
+  margin: 0;
+  background: var(--sun-soft);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.juegos-familia .explica .ex-seguir {
+  margin-top: 2px;
+}
