@@ -16,7 +16,12 @@ import { normalizeText, slug } from './sieParser.js'
 
 const RUDE_RE = /(?<!\d)(\d{12,18}[A-Za-z]?)(?!\d)/
 const CI_RE = /(?<![\dA-Za-z])(\d{5,10}(?:-[A-Za-z0-9]{1,3})?)(?![\d])/
-const TITULO_RE = /\b(apellidos?|nombres?|estudiantes?|n[°º.]?\s*$|rude|c\.?\s*i\.?)\b/i
+// Los bordes de palabra van con \p{L}, no con \b: para \b de JavaScript la «Í»
+// de «MARTÍN» no es letra, así que la «N» final quedaba sola, parecía la «N°»
+// de la fila de títulos y el estudiante desaparecía sin aviso (Martín, Belén,
+// Adrián, Ramón…).
+const TITULO_RE =
+  /(?<![\p{L}\p{N}])(apellidos?|nombres?|estudiantes?|n[°º.]?\s*$|rude|c\.?\s*i\.?)(?![\p{L}\p{N}])/iu
 
 /** Lee una línea. Devuelve null si no parece un estudiante. */
 export function leerLinea(linea) {
