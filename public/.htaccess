@@ -28,6 +28,10 @@ DirectoryIndex index.html index.php
   # las hojas de los Packs didácticos). Sin esto, abrir pdcfaster.com/packs
   # desde un enlace o al recargar daba «403 Forbidden» (04-11-2026).
   RewriteRule ^packs/?$ /index.html [L]
+  # Lo mismo con /familia (public/familia: dibujos 3D y de la tiendita). Sin
+  # esto, el QR del pack (pdcfaster.com/familia?juego=tiendita), un enlace o
+  # recargar el Espacio familia daban «403 Forbidden» (08-11-2026).
+  RewriteRule ^familia/?$ /index.html [L]
   # Un archivo de /assets/ que no existe es de una versión anterior: 404, no la
   # portada. Con la portada el navegador recibía HTML en lugar de JavaScript y
   # la app no podía darse cuenta de que tenía que recargar (02-10-2026).
