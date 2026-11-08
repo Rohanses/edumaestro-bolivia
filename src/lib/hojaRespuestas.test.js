@@ -253,3 +253,11 @@ describe('el umbral de cada hoja', () => {
     expect(umbralDeLaHoja([[0.04, 0.8, 0.05, 0.06]])).toBeLessThanOrEqual(0.45)
   })
 })
+
+describe('discriminación con pocas hojas', () => {
+  it('con menos de 8 hojas no se calcula (no dice «no distingue»)', () => {
+    const preguntas = [{ opciones: ['', '', '', ''], correcta: 0 }]
+    const a = analisisPorPregunta(preguntas, { 1: { r: [0] }, 2: { r: [1] } })
+    expect(a[0].discriminacion).toBe(null)
+  })
+})

@@ -215,3 +215,79 @@ describe('lo que se imprime', () => {
     expect(plan.enZip).toBe(true)
   })
 })
+
+describe('parte 2: anular preguntas, discriminación y todo el grado', async () => {
+  const { ANULADA, analisisPorPregunta, corregir, lecturaDiscriminacion } = await import('./hojaRespuestas.js')
+  const { anularPregunta, claveCompleta, editarPrueba } = await import('./pruebasBurbujas.js')
+  const { comparacionDeParalelos } = await import('./evaluacionesCuaderno.js')
+  const preguntas = [0, 1, 2, 3].map((c) => ({ opciones: ['', '', '', ''], correcta: c, texto: '' }))
+
+  it('«quitar» saca la pregunta de la cuenta; «todos» la da por buena a todos', () => {
+    const quitada = preguntas.map((p, i) => (i === 3 ? { ...p, anulada: ANULADA.QUITAR } : p))
+    expect(corregir(quitada, [0, 1, 2, 0])).toMatchObject({ aciertos: 3, total: 3 })
+    const todos = preguntas.map((p, i) => (i === 3 ? { ...p, anulada: ANULADA.TODOS } : p))
+    expect(corregir(todos, [0, 1, 2, null])).toMatchObject({ aciertos: 4, total: 4 })
+  })
+
+  it('anular recalcula la nota guardada y el «sobre» del trabajo', () => {
+    const { trabajos, id } = crearPrueba({}, 'a', { titulo: 'P', fecha: '2026-11-06', preguntas: 4 })
+    const prueba = { ...trabajos.a[0].prueba, preguntas }
+    let e = { trabajos, notas: {}, lecturas: {} }
+    e = { ...e, ...editarPrueba(e, 'a', id, prueba) }
+    const leido = guardarLectura(e, 'a', id, 'K', [0, 1, 2, 0])
+    e = { ...e, notas: leido.notas, lecturas: leido.lecturas }
+    expect(e.notas.a['2026-11-06'].K[`trabajo:${id}`]).toBe(3)
+    const r = editarPrueba(e, 'a', id, anularPregunta(prueba, 3, ANULADA.TODOS))
+    expect(r.notas.a['2026-11-06'].K[`trabajo:${id}`]).toBe(4)
+    const q = editarPrueba(e, 'a', id, anularPregunta(prueba, 3, ANULADA.QUITAR))
+    expect(q.trabajos.a[0].sobre).toBe(3)
+    // Volver a contarla deja todo como estaba.
+    const vuelta = anularPregunta(anularPregunta(prueba, 3, ANULADA.QUITAR), 3, null)
+    expect(vuelta.preguntas[3].anulada).toBeUndefined()
+  })
+
+  it('una pregunta anulada no necesita clave', () => {
+    const sinClave = preguntas.map((p, i) => (i === 0 ? { ...p, correcta: null, anulada: ANULADA.QUITAR } : p))
+    expect(claveCompleta({ preguntas: sinClave })).toBe(true)
+  })
+
+  it('discriminación: alta si la aciertan sólo los mejores, baja si la aciertan todos por igual', () => {
+    // 10 hojas: las 3 mejores aciertan P1, las 3 peores no. P4 la acierta todo el mundo.
+    const hojas = {}
+    for (let k = 0; k < 10; k++) {
+      const bien = k < 5
+      hojas[k] = { r: [bien ? 0 : 1, bien ? 1 : 0, k % 2 ? 2 : 0, 3] }
+    }
+    const a = analisisPorPregunta(preguntas, hojas)
+    expect(a[0].discriminacion).toBe(1)
+    expect(a[3].discriminacion).toBe(0)
+    expect(lecturaDiscriminacion(a[0].discriminacion).nivel).toBe('buena')
+    expect(lecturaDiscriminacion(a[3].discriminacion).nivel).toBe('mala')
+    // Con pocas hojas no se calcula.
+    expect(analisisPorPregunta(preguntas, { 1: hojas[1] })[0].discriminacion).toBe(null)
+  })
+
+  it('compara los paralelos y junta las hojas de todos', () => {
+    const r = crearPruebaEnCursos(
+      {},
+      [
+        { cursoId: 'a', fecha: '2026-11-06' },
+        { cursoId: 'b', fecha: '2026-11-06' },
+      ],
+      { titulo: 'F', preguntas: 4 },
+    )
+    let e = { trabajos: r.trabajos, notas: {}, lecturas: {} }
+    e = { ...e, ...editarPruebaEnGrupo(e, 'a', r.creadas[0].id, { ...r.trabajos.a[0].prueba, preguntas }) }
+    const ka = claveEstudiante(A.students[0], A)
+    const kb = claveEstudiante(B.students[0], B)
+    let l = guardarLectura(e, 'a', r.creadas[0].id, ka, [0, 1, 2, 3]).lecturas
+    l = guardarLectura({ ...e, lecturas: l }, 'b', r.creadas[1].id, kb, [0, 0, 0, 0]).lecturas
+    const c = comparacionDeParalelos({ trabajos: e.trabajos, lecturas: l, cursos: CURSOS, cursoId: 'a', id: r.creadas[0].id })
+    expect(c.paralelos.map((p) => [p.curso.id, p.promedio])).toEqual([
+      ['a', 4],
+      ['b', 1],
+    ])
+    expect(c.hojas).toBe(2)
+    expect(c.analisis[1].porcentaje).toBe(50)
+  })
+})
