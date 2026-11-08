@@ -14,7 +14,7 @@ import { olvidarIdentidad, registrarCargadorIdentidad } from '../lib/identidadIn
 
 // Los generadores de Word y PDF piden la identidad institucional (escudos,
 // membrete) recién cuando arman un documento; quién la sabe leer se registra aquí.
-registrarCargadorIdentidad(() => import('../lib/identidadQueries.js').then((m) => m.cargarIdentidad()))
+registrarCargadorIdentidad(() => import('../lib/identidadQueries.js').then((m) => m.cargarIdentidadParaDocumentos()))
 
 const AuthContext = createContext(null)
 
