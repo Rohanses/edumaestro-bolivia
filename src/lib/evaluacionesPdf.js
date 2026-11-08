@@ -6,8 +6,10 @@ import {
   analisisPorPregunta,
   corregir,
   etiquetasDe,
+  numeroDe,
   ordenDeVersion,
   puntajeDePrueba,
+  textoNumero,
   tipoDe,
 } from './hojaRespuestas.js'
 import { claveEstudiante } from './asistenciaCuaderno.js'
@@ -123,9 +125,11 @@ function paginaClave(doc, { evaluacion, config }) {
             ? 'buena a todos'
             : tipoDe(p) === TIPOS.ABIERTA
               ? `abierta (0-${p.opciones.length - 1})`
-              : Number.isInteger(p.correcta)
-                ? etiquetasDe(p)[p.correcta]
-                : '_'
+              : tipoDe(p) === TIPOS.NUMERICA
+                ? textoNumero(numeroDe(p.correcta), p.decimales ?? 0)
+                : Number.isInteger(p.correcta)
+                  ? etiquetasDe(p)[p.correcta]
+                  : '_'
       doc.text(marca, x + 11, y)
     })
     x0 += Math.ceil(orden.length / filas) * colAncho + 8
@@ -161,7 +165,11 @@ function paginaResultados(doc, { item, lecturas, config }) {
     theme: 'grid',
     styles: { fontSize: 8.5, cellPadding: 1.4, textColor: COLOR.texto },
     headStyles: { fillColor: [234, 241, 251], textColor: COLOR.texto, fontStyle: 'bold' },
-    columnStyles: { 0: { cellWidth: 10, halign: 'center' }, 2: { cellWidth: 26 }, 3: { cellWidth: 16 } },
+    columnStyles: {
+      0: { cellWidth: 10, halign: 'center' },
+      2: { cellWidth: 26 },
+      3: { cellWidth: 16 },
+    },
     margin: { left: M, right: M },
   })
   const analisis = analisisPorPregunta(trabajo.prueba.preguntas, leidas).filter(
@@ -194,7 +202,9 @@ function paginaResultados(doc, { item, lecturas, config }) {
  */
 function paginaNotas(doc, { curso, items, lecturas, config, trimestre }) {
   doc.addPage('letter', 'portrait')
-  const pruebas = [...items].sort((a, b) => a.trabajo.fecha.localeCompare(b.trabajo.fecha)).map((i) => i.trabajo)
+  const pruebas = [...items]
+    .sort((a, b) => a.trabajo.fecha.localeCompare(b.trabajo.fecha))
+    .map((i) => i.trabajo)
   encabezado(doc, `NOTAS DE LAS PRUEBAS · ${txt(curso.label)}`, [
     trimestre,
     `${pruebas.length} ${pruebas.length === 1 ? 'prueba' : 'pruebas'}`,
@@ -210,15 +220,29 @@ function paginaNotas(doc, { curso, items, lecturas, config, trimestre }) {
       pct.push(r.aciertos / Math.max(1, r.total))
       return `${r.aciertos}/${r.total}`
     })
-    const prom = pct.length ? `${Math.round((pct.reduce((a, b) => a + b, 0) / pct.length) * 100)}%` : ''
+    const prom = pct.length
+      ? `${Math.round((pct.reduce((a, b) => a + b, 0) / pct.length) * 100)}%`
+      : ''
     return [n + 1, txt(s.name), ...celdas, prom]
   })
   autoTable(doc, {
     startY: M + 11,
-    head: [['N°', 'APELLIDOS Y NOMBRES', ...pruebas.map((t) => `${txt(t.titulo).slice(0, 18)}\n${ddmmaaaa(t.fecha).slice(0, 5)}`), 'PROM.']],
+    head: [
+      [
+        'N°',
+        'APELLIDOS Y NOMBRES',
+        ...pruebas.map((t) => `${txt(t.titulo).slice(0, 18)}\n${ddmmaaaa(t.fecha).slice(0, 5)}`),
+        'PROM.',
+      ],
+    ],
     body: filas,
     theme: 'grid',
-    styles: { fontSize: pruebas.length > 5 ? 7 : 8.5, cellPadding: 1.2, textColor: COLOR.texto, halign: 'center' },
+    styles: {
+      fontSize: pruebas.length > 5 ? 7 : 8.5,
+      cellPadding: 1.2,
+      textColor: COLOR.texto,
+      halign: 'center',
+    },
     headStyles: { fillColor: [234, 241, 251], textColor: COLOR.texto, fontStyle: 'bold' },
     columnStyles: { 0: { cellWidth: 9 }, 1: { halign: 'left' } },
     margin: { left: M, right: M },
@@ -251,7 +275,10 @@ async function agregarCurso(doc, { bloque, que, lecturas, config, conSeparador, 
   }
 }
 
-async function agregarPruebas(doc, { porPrueba, config, soloCuestionarios = false, soloClaves = false }) {
+async function agregarPruebas(
+  doc,
+  { porPrueba, config, soloCuestionarios = false, soloClaves = false },
+) {
   if (!soloClaves) {
     for (const p of porPrueba.filter((x) => x.cuestionario)) {
       const item = p.evaluacion.items[0]
@@ -268,11 +295,15 @@ async function agregarPruebas(doc, { porPrueba, config, soloCuestionarios = fals
     }
   }
   if (!soloCuestionarios) {
-    for (const p of porPrueba.filter((x) => x.clave)) paginaClave(doc, { evaluacion: p.evaluacion, config })
+    for (const p of porPrueba.filter((x) => x.clave))
+      paginaClave(doc, { evaluacion: p.evaluacion, config })
   }
 }
 
-const seguro = (s) => txt(s).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 60)
+const seguro = (s) =>
+  txt(s)
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .slice(0, 60)
 
 /**
  * @param plan  lo de planDeImpresion()
@@ -280,7 +311,14 @@ const seguro = (s) => txt(s).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 60)
  * @param trimestreDe (id) => 'Tercer trimestre'
  * @returns { tipo: 'pdf', blob, nombre } o { tipo: 'zip', archivos: [{ nombre, datos }], nombre }
  */
-export async function armarImpresion({ plan, que, lecturas = {}, config = {}, titulo = 'Evaluaciones', trimestreDe }) {
+export async function armarImpresion({
+  plan,
+  que,
+  lecturas = {},
+  config = {},
+  titulo = 'Evaluaciones',
+  trimestreDe,
+}) {
   if (!plan.enZip) {
     const doc = await nuevoDoc()
     await agregarPruebas(doc, { porPrueba: plan.porPrueba, config, soloCuestionarios: true })
