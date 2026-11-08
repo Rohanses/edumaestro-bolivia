@@ -127,6 +127,18 @@ export default defineConfig({
             },
           },
           {
+            // Las ilustraciones de las preguntas de EF (~30 KB c/u) tampoco van al
+            // precaché: sólo las usa quien imprime una prueba de EF. Una vez bajadas
+            // quedan en el celular y la prueba se vuelve a imprimir sin señal.
+            urlPattern: /\/evaluaciones\/.+\.jpg$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'evaluaciones-dibujos',
+              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
             handler: 'CacheFirst',
             options: {
