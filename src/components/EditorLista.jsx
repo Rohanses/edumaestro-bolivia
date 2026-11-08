@@ -211,42 +211,50 @@ export default function EditorLista({
 
         <div className="max-h-[26rem] overflow-y-auto rounded-xl border border-border">
           {filas.map(({ s, i, dudas: suyas }) => (
+            // En el celular el nombre va solo en su renglón, a todo el ancho, y
+            // el RUDE con «Quitar» debajo: en una fila los tres, el nombre quedaba
+            // en tres letras y el RUDE se llevaba el espacio (dueño, 08-11-2026).
             <div
               key={`${curso.id}-${i}`}
-              className={`flex flex-wrap items-center gap-2 border-b border-border px-2 py-2 last:border-0 ${
+              className={`flex flex-col gap-1.5 border-b border-border px-2 py-2 last:border-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 ${
                 suyas.length ? 'bg-amber-50/70' : ''
               }`}
             >
-              <span className="w-6 shrink-0 text-xs text-slate-400">{i + 1}</span>
-              <input
-                aria-label={`Nombre del estudiante ${i + 1}`}
-                value={borradores[i]?.nombre ?? s.name}
-                enterKeyHint="done"
-                autoComplete="off"
-                onChange={(event) => ponerBorrador(i, 'nombre', event.target.value)}
-                onKeyDown={(event) => alEnter(event, i)}
-                onBlur={() => guardar(i)}
-                className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm uppercase"
-              />
-              <input
-                aria-label={`RUDE del estudiante ${i + 1}`}
-                value={borradores[i]?.rude ?? s.rude ?? ''}
-                placeholder="RUDE"
-                enterKeyHint="done"
-                autoComplete="off"
-                onChange={(event) => ponerBorrador(i, 'rude', event.target.value)}
-                onKeyDown={(event) => alEnter(event, i)}
-                onBlur={() => guardar(i)}
-                className="w-36 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs"
-              />
-              <button
-                type="button"
-                aria-label={`Quitar a ${s.name}`}
-                onClick={() => quitar(i)}
-                className="rounded-lg border border-border px-2 py-1.5 text-xs text-slate-500 hover:border-danger hover:text-danger"
-              >
-                Quitar
-              </button>
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="w-6 shrink-0 text-xs text-slate-400">{i + 1}</span>
+                <input
+                  aria-label={`Nombre del estudiante ${i + 1}`}
+                  value={borradores[i]?.nombre ?? s.name}
+                  enterKeyHint="done"
+                  autoComplete="off"
+                  onChange={(event) => ponerBorrador(i, 'nombre', event.target.value)}
+                  onKeyDown={(event) => alEnter(event, i)}
+                  onBlur={() => guardar(i)}
+                  className="w-full min-w-0 flex-1 rounded-lg border border-slate-300 bg-card px-2 py-2 text-sm uppercase sm:py-1.5"
+                />
+              </div>
+              <div className="flex items-center gap-2 pl-8 sm:pl-0">
+                <input
+                  aria-label={`RUDE del estudiante ${i + 1}`}
+                  value={borradores[i]?.rude ?? s.rude ?? ''}
+                  placeholder="RUDE"
+                  inputMode="text"
+                  enterKeyHint="done"
+                  autoComplete="off"
+                  onChange={(event) => ponerBorrador(i, 'rude', event.target.value)}
+                  onKeyDown={(event) => alEnter(event, i)}
+                  onBlur={() => guardar(i)}
+                  className="w-40 min-w-0 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs text-slate-600 sm:w-32"
+                />
+                <button
+                  type="button"
+                  aria-label={`Quitar a ${s.name}`}
+                  onClick={() => quitar(i)}
+                  className="ml-auto rounded-lg border border-border px-2 py-1.5 text-xs text-slate-500 hover:border-danger hover:text-danger sm:ml-0"
+                >
+                  Quitar
+                </button>
+              </div>
               {suyas.length ? (
                 <span className="w-full pl-8 text-[11px] text-amber-800">
                   Revisar: {suyas.join(' · ')}
@@ -264,14 +272,14 @@ export default function EditorLista({
               placeholder="Apellidos y nombres"
               value={nuevo.nombre}
               onChange={(event) => setNuevo((n) => ({ ...n, nombre: event.target.value }))}
-              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm"
+              className="w-full min-w-0 rounded-lg border border-slate-300 bg-card px-2 py-2 text-sm sm:w-auto sm:flex-1 sm:py-1.5"
             />
             <input
               aria-label="RUDE del estudiante nuevo"
               placeholder="RUDE (si lo tienes)"
               value={nuevo.rude}
               onChange={(event) => setNuevo((n) => ({ ...n, rude: event.target.value }))}
-              className="w-40 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm"
+              className="w-40 min-w-0 flex-1 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs sm:w-36 sm:flex-none"
             />
             <button
               type="submit"
