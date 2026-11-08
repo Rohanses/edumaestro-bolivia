@@ -48,6 +48,7 @@ import {
 import { PESOS } from '../lib/cuadernoPDC.js'
 import { bancoDe, sugerirPreguntas } from '../lib/bancoPreguntas/index.js'
 import { ponerSugeridas } from '../lib/preguntasSugeridas.js'
+import { agregarDelBanco, buscarEnBanco, preguntasDelCuaderno } from '../lib/bancoPropio.js'
 
 const input = 'rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm'
 const pestana = (activa) =>
@@ -125,6 +126,90 @@ function ClaveNumerica({ p, i, onCambiar }) {
         </span>
       ) : null}
     </div>
+  )
+}
+
+/**
+ * «Mis preguntas»: las que el maestro ya escribió en otras pruebas del
+ * cuaderno (lib/bancoPropio.js). Elige, toca Agregar y caen en el editor.
+ */
+function MisPreguntas({ lista, onAgregar }) {
+  const [abierto, setAbierto] = useState(false)
+  const [busca, setBusca] = useState('')
+  const [elegidas, setElegidas] = useState([])
+  if (!lista.length) return null
+  const vistas = buscarEnBanco(lista, busca).slice(0, 40)
+  const alternar = (id) =>
+    setElegidas((e) => (e.includes(id) ? e.filter((x) => x !== id) : [...e, id]))
+  if (!abierto)
+    return (
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-primary"
+      >
+        📚 Usar mis preguntas de otras pruebas ({lista.length})
+      </button>
+    )
+  return (
+    <section className="space-y-2 rounded-xl border border-border bg-card p-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-slate-800">📚 Mis preguntas</p>
+        <button
+          type="button"
+          onClick={() => setAbierto(false)}
+          className="text-xs font-semibold text-slate-500"
+        >
+          Cerrar
+        </button>
+      </div>
+      <input
+        aria-label="Buscar en mis preguntas"
+        placeholder="Buscar: fracciones, suma, célula…"
+        value={busca}
+        onChange={(e) => setBusca(e.target.value)}
+        className={`${input} w-full`}
+      />
+      <ul className="max-h-72 space-y-1 overflow-y-auto">
+        {vistas.map((e) => (
+          <li key={e.id}>
+            <label className="flex items-start gap-2 rounded-lg px-1 py-1 hover:bg-accent-soft/40">
+              <input
+                type="checkbox"
+                checked={elegidas.includes(e.id)}
+                onChange={() => alternar(e.id)}
+                className="mt-1"
+              />
+              <span className="min-w-0 text-sm text-slate-700">
+                {e.pregunta.texto}
+                <span className="block text-[11px] text-slate-400">
+                  {[e.titulo, e.curso, e.fecha.split('-').reverse().slice(0, 2).join('/')]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </span>
+            </label>
+          </li>
+        ))}
+        {!vistas.length ? (
+          <li className="text-xs text-slate-500">Ninguna pregunta con esas palabras.</li>
+        ) : null}
+      </ul>
+      <button
+        type="button"
+        disabled={!elegidas.length}
+        onClick={() => {
+          onAgregar(lista.filter((e) => elegidas.includes(e.id)))
+          setElegidas([])
+          setAbierto(false)
+        }}
+        className="w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+      >
+        {elegidas.length
+          ? `Agregar ${elegidas.length} ${elegidas.length === 1 ? 'pregunta' : 'preguntas'}`
+          : 'Elige las preguntas'}
+      </button>
+    </section>
   )
 }
 
@@ -231,6 +316,32 @@ export default function PruebaBurbujas({
   // PDC (lib/bancoPreguntas): caen en este mismo editor, para cambiarlas a gusto.
   const banco = tema ? bancoDe({ area, curso }) : null
   const [sugiriendo, setSugiriendo] = useState(false)
+  // Las hermanas (la misma prueba en otros paralelos) también quedan fuera.
+  const misPreguntas = useMemo(() => {
+    const fuera = new Set([
+      trabajo.id,
+      ...hermanasDe(trabajos, curso.id, trabajo.id).map((h) => h.trabajo.id),
+    ])
+    const sinEstas = Object.fromEntries(
+      Object.entries(trabajos ?? {}).map(([c, l]) => [
+        c,
+        (l ?? []).filter((t) => !fuera.has(t.id)),
+      ]),
+    )
+    return preguntasDelCuaderno({ trabajos: sinEstas, cursos })
+  }, [trabajos, cursos, curso.id, trabajo.id])
+  function agregarMias(elegidas) {
+    const { prueba: nueva, puestas } = agregarDelBanco(prueba, elegidas)
+    if (!puestas) {
+      toast('La prueba ya tiene 60 preguntas.', 'error')
+      return
+    }
+    cambiar(nueva)
+    setConTexto(true)
+    toast(
+      `${puestas} ${puestas === 1 ? 'pregunta agregada' : 'preguntas agregadas'} con su clave. Revísalas.`,
+    )
+  }
   async function sugerir() {
     const escritas = prueba.preguntas.some((p) => p.texto || Number.isInteger(p.correcta))
     if (
@@ -449,6 +560,7 @@ export default function PruebaBurbujas({
               ) : null}
             </section>
           ) : null}
+          <MisPreguntas lista={misPreguntas} onAgregar={agregarMias} />
           <div className="flex flex-wrap items-center gap-3 text-sm text-slate-700">
             <label className="flex items-center gap-2">
               Preguntas
@@ -756,7 +868,8 @@ export default function PruebaBurbujas({
                 {revisando === r.clave ? (
                   <div className="space-y-1 px-3 pb-3">
                     <p className="text-xs text-slate-500">
-                      Lo que se leyó. Toca una letra o escribe el número para corregirlo (en blanco y «2+» no suman).
+                      Lo que se leyó. Toca una letra o escribe el número para corregirlo (en blanco
+                      y «2+» no suman).
                     </p>
                     {prueba.preguntas.map((p, i) => {
                       const marcada = r.lectura?.r?.[i] ?? null
