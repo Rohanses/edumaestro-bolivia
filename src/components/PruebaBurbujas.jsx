@@ -618,6 +618,20 @@ export default function PruebaBurbujas({
                       className={`${input} order-last min-w-0 basis-full resize-y sm:ml-8`}
                     />
                   ) : null}
+                  {/* Las preguntas del banco de EF traen un dibujo del cuadernillo
+                      (lib/dibujoPregunta.js): se ve en el cuestionario impreso. */}
+                  {conTexto && p.dibujo ? (
+                    <span className="order-last flex basis-full items-center gap-2 text-xs text-slate-500 sm:ml-8">
+                      🖼️ Con dibujo: sale al lado de la pregunta en el cuestionario impreso.
+                      <button
+                        type="button"
+                        onClick={() => cambiarPregunta(i, { dibujo: undefined })}
+                        className="font-semibold text-primary underline"
+                      >
+                        Quitar dibujo
+                      </button>
+                    </span>
+                  ) : null}
                   {tipoDe(p) === TIPOS.ABIERTA ? (
                     <span className="text-xs text-slate-500">
                       Abierta: la corriges a mano y marcas en su hoja de 0 a {valorDe(p)} puntos.
