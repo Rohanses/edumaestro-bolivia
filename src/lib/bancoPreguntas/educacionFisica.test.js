@@ -5,7 +5,8 @@ import { EDUCACION_FISICA_5 } from './educacionFisica5.js'
 import { EDUCACION_FISICA_6 } from './educacionFisica6.js'
 import { ponerSugeridas } from '../preguntasSugeridas.js'
 import { MAX_OPCIONES, MIN_OPCIONES } from '../hojaRespuestas.js'
-import { especDeDibujo } from '../dibujoPregunta.js'
+import { existsSync, readFileSync } from 'node:fs'
+import { especDeDibujo, ILUSTRADAS, rutaIlustracion, dibujarDePregunta } from '../dibujoPregunta.js'
 import { crearCuestionarioPdf } from '../hojaRespuestasPdf.js'
 
 const BANCOS = { 4: EDUCACION_FISICA_4, 5: EDUCACION_FISICA_5, 6: EDUCACION_FISICA_6 }
@@ -109,5 +110,40 @@ describe('las preguntas de EF sugeridas para una prueba', () => {
       curso: { label: '4.° A' },
     })
     expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(1)
+  })
+})
+
+describe('las ilustraciones de las preguntas de EF', () => {
+  const todos = [EDUCACION_FISICA_4, EDUCACION_FISICA_5, EDUCACION_FISICA_6]
+    .flatMap((b) => b.flatMap((t) => t.preguntas))
+    .map((q) => q.d)
+    .filter((d) => typeof d === 'string')
+
+  it('cada ilustración anunciada existe en public/ y es de una pregunta del banco', () => {
+    for (const d of ILUSTRADAS) {
+      expect(todos, d).toContain(d)
+      expect(existsSync(`public${rutaIlustracion(d)}`), d).toBe(true)
+    }
+  })
+
+  it('los tableros de ajedrez no usan ilustración: van dibujados', () => {
+    expect(rutaIlustracion({ tablero: { n: 4 } })).toBeNull()
+  })
+
+  it('con la ilustración pone la imagen; sin ella, el dibujo de línea', async () => {
+    const { jsPDF } = await import('jspdf')
+    const doc = new jsPDF({ unit: 'mm', format: 'letter' })
+    const deDisco = async (ruta) =>
+      'data:image/jpeg;base64,' + readFileSync(`public${ruta}`).toString('base64')
+    expect(
+      await dibujarDePregunta(doc, 'vo4-saque/2', 10, 10, 44, 36, { cargarImagen: deDisco }),
+    ).toBe('ilustracion')
+    const sinSenal = async () => {
+      throw new Error('sin señal')
+    }
+    expect(
+      await dibujarDePregunta(doc, 'vo4-saque/2', 10, 60, 44, 36, { cargarImagen: sinSenal }),
+    ).toBe('linea')
+    expect(await dibujarDePregunta(doc, 'no-existe/9', 10, 110, 44, 36)).toBe(false)
   })
 })

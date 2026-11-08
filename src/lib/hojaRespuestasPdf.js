@@ -231,6 +231,7 @@ export async function crearCuestionarioPdf({
   doc: previo = null,
   cursoTexto = null,
   version = 'A',
+  cargarImagen,
 }) {
   const { jsPDF } = await import('jspdf')
   const doc =
@@ -319,6 +320,7 @@ export async function crearCuestionarioPdf({
         y - 3.5,
         DIBUJO.ancho,
         DIBUJO.alto,
+        { cargarImagen },
       )
       doc.setTextColor(...COLOR.texto)
     }
