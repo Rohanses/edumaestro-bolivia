@@ -381,34 +381,51 @@ export default function Dashboard() {
         <span className="text-lg font-bold text-accent-strong">›</span>
       </Link>
 
-      {/* Apoyo familiar en casa (dueño, 07-11-2026: «que sea algo visible»).
-          Antes era una tarjeta al final, sólo para quien ya tenía PDC. La
-          brújula es la de «La Estrategia Nacional en casa» del Espacio
-          familia; el logo oficial del Ministerio no se usa sin una imagen
-          oficial del dueño. */}
+      {/* Apoyo familiar en casa (dueño, 07-11-2026: «que sea algo visible»;
+          08-11-2026 eligió la versión A). Lleva el dorado y gris de la portada
+          de la Estrategia Nacional y su nombre completo, pero NO el sello del
+          Ministerio: con el escudo un maestro podría creer que PDCFast es una
+          página oficial. La brújula es la de «La Estrategia Nacional en casa». */}
       <Link
         to="/familia"
-        className="flex items-center gap-4 rounded-3xl border-2 border-success/40 bg-gradient-to-r from-success/10 via-success/5 to-transparent p-4 shadow-sm transition-colors hover:border-success/70"
+        className="relative block overflow-hidden rounded-3xl border-2 border-estrategia/50 bg-card shadow-md transition-colors hover:border-estrategia"
       >
-        <img
-          src="/familia/3d/ic-brujula.webp"
-          alt=""
-          className="h-16 w-16 shrink-0 drop-shadow-md"
-        />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-bold uppercase tracking-wide text-success">
-            Estrategia Nacional de Fortalecimiento
-          </span>
-          <span className="block text-base font-bold leading-tight text-slate-900">
-            Apoyo familiar en casa
-          </span>
-          <span className="mt-0.5 block text-xs text-slate-600">
-            Juegos y actividades de los aprendizajes fundamentales para practicar en casa con tus
-            hijos, con tu misma cuenta.
+        <svg
+          viewBox="0 0 400 40"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-6 w-full text-estrategia"
+        >
+          <path d="M0 0H400V22Q200 -8 0 22Z" fill="currentColor" />
+        </svg>
+        <span className="relative flex items-center gap-4 p-4 pt-7">
+          <img
+            src="/familia/3d/ic-brujula.webp"
+            alt=""
+            className="h-16 w-16 shrink-0 drop-shadow-lg sm:h-20 sm:w-20"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10px] font-extrabold uppercase leading-tight tracking-wide text-estrategia-strong">
+              Estrategia Nacional de
+              <span className="block text-[11px] font-black text-slate-800 sm:text-xs">
+                Fortalecimiento de Logro de Aprendizajes
+              </span>
+            </span>
+            <span className="mt-1 block text-lg font-black leading-tight text-slate-900">
+              Apoyo familiar en casa
+            </span>
+            <span className="mt-0.5 block text-xs text-slate-600">
+              Juegos y actividades de los aprendizajes fundamentales, con tu misma cuenta.
+            </span>
           </span>
         </span>
-        <span className="shrink-0 rounded-full bg-success px-3 py-1.5 text-sm font-bold text-white">
-          Entrar ›
+        <span className="flex items-center justify-between gap-2 border-t border-estrategia/20 bg-estrategia/5 px-4 py-2">
+          <span className="text-[11px] font-bold italic text-estrategia-strong">
+            Tercer trimestre · Gestión 2026
+          </span>
+          <span className="shrink-0 rounded-full bg-estrategia-strong px-3 py-1.5 text-sm font-bold text-card">
+            Entrar ›
+          </span>
         </span>
       </Link>
 
