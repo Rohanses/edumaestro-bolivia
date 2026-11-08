@@ -1,6 +1,6 @@
 import autoTable from 'jspdf-autotable'
 import { COMPRIMIR } from './pdfComprimido.js'
-import { LETRAS, analisisPorPregunta, corregir } from './hojaRespuestas.js'
+import { ANULADA, LETRAS, analisisPorPregunta, corregir, puntajeDePrueba } from './hojaRespuestas.js'
 import { claveEstudiante } from './asistenciaCuaderno.js'
 import { crearCuestionarioPdf, crearHojasPdf } from './hojaRespuestasPdf.js'
 import { cursosDeEvaluacion } from './evaluacionesCuaderno.js'
@@ -80,7 +80,7 @@ function paginaClave(doc, { evaluacion, config }) {
   const t = evaluacion.items[0].trabajo
   encabezado(doc, `CLAVE · ${t.titulo}`, [
     cursosDeEvaluacion(evaluacion),
-    `${t.prueba.preguntas.length} preguntas`,
+    `${t.prueba.preguntas.length} preguntas, sobre ${puntajeDePrueba(t.prueba.preguntas)}`,
     txt(config.institucion),
     'Sólo para el maestro',
   ])
@@ -95,7 +95,15 @@ function paginaClave(doc, { evaluacion, config }) {
     doc.text(`${i + 1}.`, x + 8, y, { align: 'right' })
     doc.setFont('helvetica', 'bold')
     doc.setTextColor(...COLOR.texto)
-    doc.text(Number.isInteger(p.correcta) ? LETRAS[p.correcta] : '_', x + 11, y)
+    const marca =
+      p.anulada === ANULADA.QUITAR
+        ? 'anulada'
+        : p.anulada === ANULADA.TODOS
+          ? 'buena a todos'
+          : Number.isInteger(p.correcta)
+            ? LETRAS[p.correcta]
+            : '_'
+    doc.text(marca, x + 11, y)
   })
 }
 
@@ -104,7 +112,7 @@ function paginaResultados(doc, { item, lecturas, config }) {
   doc.addPage('letter', 'portrait')
   const { curso, trabajo } = item
   const leidas = lecturas?.[curso.id]?.[trabajo.id] ?? {}
-  const total = trabajo.prueba.preguntas.length
+  const total = puntajeDePrueba(trabajo.prueba.preguntas)
   encabezado(doc, `RESULTADOS · ${trabajo.titulo}`, [
     txt(curso.label),
     ddmmaaaa(trabajo.fecha),
@@ -132,7 +140,7 @@ function paginaResultados(doc, { item, lecturas, config }) {
     margin: { left: M, right: M },
   })
   const analisis = analisisPorPregunta(trabajo.prueba.preguntas, leidas).filter(
-    (a) => a.porcentaje !== null,
+    (a) => a.porcentaje !== null && !a.anulada,
   )
   if (analisis.length) {
     const dificiles = [...analisis].sort((a, b) => a.porcentaje - b.porcentaje).slice(0, 5)
@@ -155,6 +163,43 @@ function paginaResultados(doc, { item, lecturas, config }) {
   }
 }
 
+/**
+ * Las notas de todas las pruebas del curso que se imprimen, en una tabla:
+ * una fila por estudiante, una columna por prueba y el promedio en %.
+ */
+function paginaNotas(doc, { curso, items, lecturas, config, trimestre }) {
+  doc.addPage('letter', 'portrait')
+  const pruebas = [...items].sort((a, b) => a.trabajo.fecha.localeCompare(b.trabajo.fecha)).map((i) => i.trabajo)
+  encabezado(doc, `NOTAS DE LAS PRUEBAS · ${txt(curso.label)}`, [
+    trimestre,
+    `${pruebas.length} ${pruebas.length === 1 ? 'prueba' : 'pruebas'}`,
+    txt(config.institucion),
+  ])
+  const filas = (curso.students ?? []).map((s, n) => {
+    const clave = claveEstudiante(s, curso)
+    const pct = []
+    const celdas = pruebas.map((t) => {
+      const l = lecturas?.[curso.id]?.[t.id]?.[clave]
+      if (!l) return '-'
+      const r = corregir(t.prueba.preguntas, l.r)
+      pct.push(r.aciertos / Math.max(1, r.total))
+      return `${r.aciertos}/${r.total}`
+    })
+    const prom = pct.length ? `${Math.round((pct.reduce((a, b) => a + b, 0) / pct.length) * 100)}%` : ''
+    return [n + 1, txt(s.name), ...celdas, prom]
+  })
+  autoTable(doc, {
+    startY: M + 11,
+    head: [['N°', 'APELLIDOS Y NOMBRES', ...pruebas.map((t) => `${txt(t.titulo).slice(0, 18)}\n${ddmmaaaa(t.fecha).slice(0, 5)}`), 'PROM.']],
+    body: filas,
+    theme: 'grid',
+    styles: { fontSize: pruebas.length > 5 ? 7 : 8.5, cellPadding: 1.2, textColor: COLOR.texto, halign: 'center' },
+    headStyles: { fillColor: [234, 241, 251], textColor: COLOR.texto, fontStyle: 'bold' },
+    columnStyles: { 0: { cellWidth: 9 }, 1: { halign: 'left' } },
+    margin: { left: M, right: M },
+  })
+}
+
 async function agregarCurso(doc, { bloque, que, lecturas, config, conSeparador, trimestreDe }) {
   if (conSeparador) {
     paginaSeparadora(doc, {
@@ -169,6 +214,15 @@ async function agregarCurso(doc, { bloque, que, lecturas, config, conSeparador, 
   }
   if (que.resultados) {
     for (const item of bloque.items) paginaResultados(doc, { item, lecturas, config })
+  }
+  if (que.notas) {
+    paginaNotas(doc, {
+      curso: bloque.curso,
+      items: bloque.items,
+      lecturas,
+      config,
+      trimestre: trimestreDe?.(bloque.items[0]?.trimestreId),
+    })
   }
 }
 
