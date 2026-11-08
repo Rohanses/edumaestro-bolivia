@@ -93,3 +93,36 @@ describe('una prueba con hoja de burbujas', () => {
     expect(quitarLecturas(lecturas, 'c1', 'a')).toEqual({ c1: { b: { y: 2 } } })
   })
 })
+
+describe('parte 3: tipo, valor y versiones de la prueba', async () => {
+  const { cambiarTipo, cambiarValor, ponerVersiones } = await import('./pruebasBurbujas.js')
+  const { TIPOS } = await import('./hojaRespuestas.js')
+  const base = crearPrueba({}, 'c1', { titulo: 'P', fecha: FECHA, preguntas: 3 }).trabajos.c1[0].prueba
+
+  it('V o F lleva dos burbujas; la abierta, una por punto y no necesita clave', () => {
+    let p = cambiarTipo(base, 0, TIPOS.VF)
+    expect(p.preguntas[0].opciones).toHaveLength(2)
+    p = cambiarTipo(p, 1, TIPOS.ABIERTA)
+    p = cambiarValor(p, 1, 4)
+    expect(p.preguntas[1].opciones).toHaveLength(5)
+    p = { ...p, preguntas: p.preguntas.map((q, i) => (i === 1 ? q : { ...q, correcta: 0 })) }
+    expect(claveCompleta(p)).toBe(true)
+    // Volver a opción múltiple devuelve las alternativas de la prueba.
+    expect(cambiarTipo(p, 1, TIPOS.OPCION).preguntas[1].opciones).toHaveLength(4)
+  })
+
+  it('el «sobre» sigue al valor de las preguntas', () => {
+    const { trabajos, id } = crearPrueba({}, 'c1', { titulo: 'P', fecha: FECHA, preguntas: 3 })
+    const p = cambiarValor(trabajos.c1[0].prueba, 0, 3)
+    expect(editarPrueba({ trabajos, notas: {}, lecturas: {} }, 'c1', id, p).trabajos.c1[0].sobre).toBe(5)
+  })
+
+  it('las versiones guardan su semilla; quitarlas la deja para volver a la misma B', () => {
+    const con = ponerVersiones(base, true)
+    expect(con.versiones).toBe(2)
+    expect(con.semilla).toBeTruthy()
+    const sin = ponerVersiones(con, false)
+    expect(sin.versiones).toBeUndefined()
+    expect(ponerVersiones(sin, true).semilla).toBe(con.semilla)
+  })
+})

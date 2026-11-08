@@ -1,4 +1,14 @@
-import { ANULADA, MAX_OPCIONES, MAX_PREGUNTAS, MIN_OPCIONES, corregir, puntajeDePrueba } from './hojaRespuestas.js'
+import {
+  ANULADA,
+  MAX_OPCIONES,
+  MAX_PREGUNTAS,
+  MAX_VALOR,
+  MIN_OPCIONES,
+  TIPOS,
+  corregir,
+  puntajeDePrueba,
+  tipoDe,
+} from './hojaRespuestas.js'
 import { agregarTrabajo } from './trabajosCuaderno.js'
 import { ponerNota } from './notasDeClase.js'
 
@@ -55,8 +65,57 @@ export const claveCompleta = (prueba) =>
     (p) =>
       p.anulada === ANULADA.QUITAR ||
       p.anulada === ANULADA.TODOS ||
+      // La abierta no tiene clave: los puntos los pone el maestro en la hoja.
+      tipoDe(p) === TIPOS.ABIERTA ||
       (Number.isInteger(p.correcta) && p.correcta >= 0 && p.correcta < p.opciones.length),
   )
+
+/**
+ * Cambia el tipo de una pregunta (parte 3). Las burbujas siguen a su tipo:
+ * V/F lleva 2; la abierta, una por cada punto posible (0…valor).
+ */
+export function cambiarTipo(prueba, i, tipo) {
+  return {
+    ...prueba,
+    preguntas: prueba.preguntas.map((p, k) => {
+      if (k !== i) return p
+      const { tipo: _t, valor: _v, ...base } = p
+      if (tipo === TIPOS.VF) return { ...base, tipo, opciones: ['Verdadero', 'Falso'], correcta: null }
+      if (tipo === TIPOS.ABIERTA) return { ...base, tipo, opciones: Array(3).fill(''), correcta: null }
+      return { ...base, opciones: Array(prueba.opciones).fill(''), correcta: null }
+    }),
+  }
+}
+
+/** Cuánto vale una pregunta: 1 a 5 puntos; en la abierta, 1 a MAX_VALOR. */
+export function cambiarValor(prueba, i, valor) {
+  return {
+    ...prueba,
+    preguntas: prueba.preguntas.map((p, k) => {
+      if (k !== i) return p
+      if (tipoDe(p) === TIPOS.ABIERTA) {
+        const v = Math.max(1, Math.min(MAX_VALOR, Math.round(Number(valor) || 1)))
+        return { ...p, opciones: Array(v + 1).fill('') }
+      }
+      const v = Math.max(1, Math.min(5, Math.round(Number(valor) || 1)))
+      const { valor: _fuera, ...resto } = p
+      return v === 1 ? resto : { ...resto, valor: v }
+    }),
+  }
+}
+
+/**
+ * Dos versiones (A y B) contra la copia: misma hoja, preguntas en otro orden
+ * (hojaRespuestas.js → ordenDeVersion). La semilla queda guardada para que la
+ * B no cambie al reimprimir, y viaja a los otros paralelos con la clave.
+ */
+export function ponerVersiones(prueba, activas) {
+  if (!activas) {
+    const { versiones: _v, ...resto } = prueba
+    return resto
+  }
+  return { ...prueba, versiones: 2, semilla: prueba.semilla ?? Math.random().toString(36).slice(2, 10) }
+}
 
 /** Anula una pregunta («quitar» o «todos») o, con null, la vuelve a contar. */
 export function anularPregunta(prueba, i, modo) {
