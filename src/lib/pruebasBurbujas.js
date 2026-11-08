@@ -30,7 +30,7 @@ const preguntaVacia = (opciones) => ({
 })
 
 /** Crea la prueba como trabajo de Saber con puntaje. Devuelve { trabajos, id } o null. */
-export function crearPrueba(trabajos, cursoId, { titulo, fecha, preguntas = 10, opciones = 4 }) {
+export function crearPrueba(trabajos, cursoId, { titulo, fecha, preguntas = 10, opciones = 4, grupo = null }) {
   const n = Math.max(1, Math.min(MAX_PREGUNTAS, Math.round(Number(preguntas) || 10)))
   const o = Math.max(MIN_OPCIONES, Math.min(MAX_OPCIONES, Math.round(Number(opciones) || 4)))
   return agregarTrabajo(trabajos, cursoId, {
@@ -39,7 +39,12 @@ export function crearPrueba(trabajos, cursoId, { titulo, fecha, preguntas = 10, 
     dimension: 'saber',
     medicion: 'puntaje',
     sobre: n,
-    prueba: { opciones: o, preguntas: Array.from({ length: n }, () => preguntaVacia(o)) },
+    prueba: {
+      opciones: o,
+      preguntas: Array.from({ length: n }, () => preguntaVacia(o)),
+      // La misma prueba en varios paralelos (lib/evaluacionesCuaderno.js).
+      ...(grupo ? { grupo } : {}),
+    },
   })
 }
 
