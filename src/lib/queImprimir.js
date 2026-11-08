@@ -34,6 +34,8 @@ export const PARTES = [
     conPdc: true,
     soloPdf: true,
   },
+  // Sólo sale si hubo alguna clase extra en el trimestre (08-11-2026).
+  { clave: 'conClasesExtra', grupo: 'cuaderno', etiqueta: 'Clases extra fuera de horario (si hubo)', porDefecto: true },
   // ── De tus PDC (van al final, trimestre por trimestre) ──
   { clave: 'anexoPdc', grupo: 'pdc', etiqueta: 'Los PDC elegidos', porDefecto: true, conPdc: true },
   { clave: 'anexoGuias', grupo: 'pdc', etiqueta: 'Guía del maestro de cada mes', porDefecto: true, conPdc: true },
@@ -110,6 +112,7 @@ export function opcionesDelPdf(config = {}, disponibles = PARTES) {
     centralizador: si('conCentralizador'),
     avance: si('conAvance'),
     clases: si('conClases'),
+    clasesExtra: si('conClasesExtra'),
   }
 }
 
