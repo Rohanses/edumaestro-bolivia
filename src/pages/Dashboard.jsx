@@ -366,12 +366,14 @@ export default function Dashboard() {
 
       <MiCuadernoInicio userId={profile?.id ?? user?.id} />
 
-      {/* Entrada a los Packs didácticos. */}
+      {/* Entrada a los Packs didácticos. El fondo va con variables del tema:
+          con los naranjas claros fijos, en modo oscuro el título (que sí cambia
+          a claro) quedaba blanco sobre crema y no se leía. */}
       <Link
         to="/packs"
-        className="flex items-center gap-3 overflow-hidden rounded-[20px] border border-border bg-gradient-to-r from-[#fff3e0] to-[#ffe2c2] p-4"
+        className="flex items-center gap-3 overflow-hidden rounded-[20px] border border-border bg-gradient-to-r from-accent-soft to-accent/25 p-4"
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">🧰</span>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-2xl shadow-sm">🧰</span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-extrabold text-slate-900">
             Packs didácticos <span className="ml-1 rounded-full bg-accent px-1.5 py-0.5 text-[10px] text-white">NUEVO</span>
