@@ -2606,7 +2606,7 @@ function CuadernoEditor({ userId }) {
     setError("");
     setMessage(
       (yaEstaba
-        ? `${grupo.label} ya estaba: se sumaron ${agregados} estudiante(s) que faltaban.`
+        ? `${grupo.label} ya estaba: se sumaron ${agregados} estudiante(s) que faltaban. Pegar otra vez sólo agrega: para corregir un nombre mal escrito o quitar a alguien, toca «Ver, corregir o agregar estudiantes» en su curso (abajo) o «Mis estudiantes» en el día a día.`
         : `Se agregó ${grupo.label} con ${grupo.students.length} estudiante(s).`) +
         (descartadas ? ` ${descartadas} línea(s) no parecían un nombre y se omitieron.` : "") +
         " Si tienes otro curso, pégalo también.",
@@ -2621,8 +2621,14 @@ function CuadernoEditor({ userId }) {
     });
   }
 
-  function editarEnLista(cursoId, indice, cambios) {
-    const r = editarEstudiante({ data, marcas, notas, casillas, nee, ausencias, logros, refuerzo }, { cursoId, indice, cambios });
+  // `lista`: [[indice, cambios], …]. Van todos de una vez: guardarlos de a uno
+  // seguido partía siempre de la lista de antes y cada uno borraba al anterior.
+  function editarEnLista(cursoId, lista) {
+    let r = { data, marcas, notas, casillas, nee, ausencias, logros, refuerzo, cambioClave: false };
+    for (const [indice, cambios] of lista) {
+      const paso = editarEstudiante(r, { cursoId, indice, cambios });
+      r = { ...paso, cambioClave: r.cambioClave || paso.cambioClave };
+    }
     setData(r.data);
     setMarcas(r.marcas);
     setNotas(r.notas);
@@ -2650,7 +2656,8 @@ function CuadernoEditor({ userId }) {
       textoConfirmar: "Quitar",
       peligro: true,
     });
-    if (ok) setData(quitarEstudiante(data, cursoId, indice));
+    // Sobre la lista de AHORA: mientras se confirmaba pudo guardarse un nombre corregido.
+    if (ok) setData((actual) => quitarEstudiante(actual, cursoId, indice));
   }
 
   function toggleGroup(groupId) {
@@ -4284,6 +4291,10 @@ function CuadernoEditor({ userId }) {
     { id: "cierre", corto: "Lo que falta del mes", grupo: "notas", icono: "✅", tono: "slate", oculta: !conPuntaje, titulo: "Cierre del PDC", que: "Lo que falta de cada clase del mes, su resultado y confirmar.", claves: "cerrar mes pdc confirmar pendientes", contador: mesesSinConfirmar.length, contadorAlerta: mesesSinConfirmar.length > 0, onClick: () => setCierreAbierto(true) },
     { id: "ruta", corto: "Quién necesita refuerzo", grupo: "estudiantes", icono: "🧭", tono: "accent", destacada: conRutaRefuerzo, oculta: !conRutaRefuerzo, titulo: "Ruta de refuerzo", que: "Quién no logró cada indicador, estaciones, aviso a la familia y verificación.", claves: "refuerzo fortalecimiento estaciones nivelacion familia", onClick: () => setRutaAbierta(true) },
     { id: "estrategia-sec", corto: "Diagnóstico y cierre", grupo: "estudiantes", icono: "🎯", tono: "accent", destacada: conEstrategiaSecundaria, oculta: !conEstrategiaSecundaria, titulo: "Estrategia Nacional", que: "Diagnóstico y cierre por capacidad (Inicial, En proceso, Logrado), sesiones e informe de diciembre.", claves: "estrategia fortalecimiento capacidades lectura escritura oral indagacion diagnostico secundaria", onClick: () => setEstrategiaSecAbierta(true) },
+    // Corregir nombres, RUDE y la lista sin volver a «Preparar» (dueño,
+    // 08-11-2026: «quise modificar el nombre de algunos estudiantes y corregir
+    // listas pero no pude»: sólo se llegaba desde el paso 1 de Preparar).
+    { id: "estudiantes", corto: "Corregir nombres y la lista", grupo: "estudiantes", icono: "👥", tono: "primary", nuevoHasta: "2026-11-22", destacada: nombresPorRevisar > 0, titulo: "Mis estudiantes", que: nombresPorRevisar ? `${nombresPorRevisar} nombre(s) parecen mal leídos: corrígelos, agrega o quita estudiantes.` : "Corregir un nombre o el RUDE, agregar a quien falta o quitar a quien se fue.", claves: "estudiantes lista nombres nombre corregir editar cambiar agregar quitar rude nomina", contador: nombresPorRevisar, contadorAlerta: nombresPorRevisar > 0, onClick: () => setEditandoLista(selectedGroups[0]?.id ?? data?.groups?.[0]?.id ?? null) },
     { id: "nee", corto: "Adaptaciones del PDC", grupo: "estudiantes", icono: "🧩", tono: "primary", titulo: "Necesidades educativas", que: totalNee ? "Ver y editar a quienes tienen adaptaciones: su PDC las sugiere solo." : "Marca a quienes necesitan adaptaciones: el PDC las sugiere solo.", claves: "nee adaptaciones discapacidad inclusion", contador: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
     { id: "ausencias", corto: "Licencia y tarea por WhatsApp", grupo: "clase", icono: "✈️", tono: "danger", titulo: "Estudiantes que faltan", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
     { id: "importar-nee", corto: "La lista de la dirección", grupo: "estudiantes", icono: "📥", tono: "slate", titulo: "Importar lista de NEE", que: "Pega o sube la lista de la dirección: se marcan todos de una vez.", claves: "nee importar direccion", onClick: () => setImportarNeeAbierto(true) },
@@ -5910,7 +5921,9 @@ function CuadernoEditor({ userId }) {
           abierto
           onCerrar={() => setEditandoLista(null)}
           curso={data?.groups?.find((g) => g.id === editandoLista)}
-          onEditar={(indice, cambios) => editarEnLista(editandoLista, indice, cambios)}
+          cursos={data?.groups ?? []}
+          onCambiarCurso={setEditandoLista}
+          onEditar={(lista) => editarEnLista(editandoLista, lista)}
           onAgregar={(nuevo) => agregarALista(editandoLista, nuevo)}
           onQuitar={(indice) => quitarDeLista(editandoLista, indice)}
           onCorregirCurso={(cambios) => corregirCurso(editandoLista, cambios)}
