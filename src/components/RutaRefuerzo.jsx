@@ -1,15 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import Modal from './ui/Modal.jsx'
-import { useAuth } from '../hooks/useAuth.js'
-import { claveEstudiante, codigoDeEstudiante } from '../lib/asistenciaCuaderno.js'
-import {
-  RESULTADOS,
-  filasDeCodigos,
-  formatoCodigo,
-  lineaDelCodigo,
-  resumenFamilia,
-} from '../lib/familia.js'
-import { familiasDelCurso, guardarCodigos } from '../lib/familiaQueries.js'
+import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
+import { useRefuerzoCasa } from '../hooks/useRefuerzoCasa.js'
+import { filasDelInforme } from '../lib/refuerzoCasaFilas.js'
+import { encargoDelCurso } from '../lib/refuerzoCasa.js'
+import { EnviarFamilias, InformeFinal } from './RefuerzoEnCasa.jsx'
 import {
   PREGUNTAS_EXPERIENCIA,
   experienciaDe,
@@ -25,7 +20,6 @@ import {
   indicadoresDe,
   marcaDe,
   marcarSinMarca,
-  mensajeFamilia,
   moverDeEstacion,
   nivelDe,
   nivelesDe,
@@ -52,15 +46,19 @@ const TEXTO = { N: 'text-danger', P: 'text-accent-strong', L: 'text-success' }
 const BARRA = { N: 'bg-danger', P: 'bg-accent', L: 'bg-success' }
 const CORTO = { N: 'NL', P: 'EP', L: 'L' }
 
-// Los cinco pasos caben a lo ancho de un celular: antes eran pestañas con
-// desplazamiento lateral y «Familia» quedaba fuera de la pantalla, sin pista de
-// que existía.
-const VISTAS = [
+// Refuerzo en casa (dueño, 08-11-2026): todo el refuerzo se hace en el
+// Espacio familia y al maestro le llega el informe final. Sus dos pasos son
+// estos; «Marcar en clase» queda para los niños sin celular en casa.
+const VISTAS_CASA = [
+  { id: 'enviar', icono: '🏡', etiqueta: 'Enviar a las familias' },
+  { id: 'informe', icono: '📄', etiqueta: 'Informe final' },
+]
+// Los cuatro pasos en clase caben a lo ancho de un celular.
+const VISTAS_CLASE = [
   { id: 'identificar', icono: '🔍', etiqueta: 'Identificar' },
   { id: 'estaciones', icono: '👥', etiqueta: 'Estaciones' },
   { id: 'verificar', icono: '✅', etiqueta: 'Verificar' },
   { id: 'resumen', icono: '📊', etiqueta: 'Resumen' },
-  { id: 'familia', icono: '🏡', etiqueta: 'Familia' },
 ]
 // En el botón del área: «Comunicación y Lenguajes» partía el botón en dos líneas.
 const AREA_CORTA = { mat: 'Matemática', cyl: 'Lenguaje', ini: 'Inicial' }
@@ -88,10 +86,10 @@ export default function RutaRefuerzo({
   const [periodoId, setPeriodoId] = useState(periodoInicial ?? periodos.at(-1)?.id ?? '')
   const [areaElegida, setAreaElegida] = useState('')
   const [indElegido, setIndElegido] = useState('')
-  const [vista, setVista] = useState('identificar')
+  const [vista, setVista] = useState('enviar')
   const [descargando, setDescargando] = useState('')
-  const [copiado, setCopiado] = useState('')
-  const [ninoFamilia, setNinoFamilia] = useState('')
+  const enClase = VISTAS_CLASE.some((v) => v.id === vista)
+  const VISTAS = enClase ? VISTAS_CLASE : VISTAS_CASA
 
   const curso = conRuta.find((c) => c.id === cursoId) ?? conRuta[0]
   const periodo = periodos.find((p) => p.id === periodoId) ?? periodos[0]
@@ -152,10 +150,10 @@ export default function RutaRefuerzo({
         claveDe: claveEstudiante,
       }),
     )
-  const descargar = async (partes) => {
+  const descargar = async (partes, extra = {}) => {
     setDescargando(partes.join())
     try {
-      await onDescargar?.({ curso, periodo, areaClave, indicador, partes })
+      await onDescargar?.({ curso, periodo, areaClave, indicador, partes, ...extra })
     } finally {
       setDescargando('')
     }
@@ -164,13 +162,14 @@ export default function RutaRefuerzo({
   const cambiarCurso = (id) => {
     setCursoId(id)
     setIndElegido('')
-    setNinoFamilia('')
   }
 
   return (
     <Modal open={abierto} onClose={onCerrar} title="🧭 Ruta de refuerzo" size="xl">
       <p className="text-xs text-slate-500">
-        Identifica, trabaja por estaciones y verifica al cierre. No suma a la nota.
+        {enClase
+          ? 'En clase: identifica, trabaja por estaciones y verifica al cierre. No suma a la nota.'
+          : 'El refuerzo se hace en casa, con la familia. A ti te llega el informe final. No suma a la nota.'}
       </p>
 
       <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
@@ -226,7 +225,10 @@ export default function RutaRefuerzo({
       {/* Pegada arriba al desplazarse: en una lista de 35 estudiantes el maestro
           no tiene que volver al principio para cambiar de paso. */}
       <div className="sticky top-0 z-10 -mx-1 mt-3 bg-[var(--glass-bg)] px-1 pb-1 pt-0.5">
-        <div className="grid grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1" role="tablist">
+        <div
+          className={`grid gap-1 rounded-xl bg-slate-100 p-1 ${enClase ? 'grid-cols-4' : 'grid-cols-2'}`}
+          role="tablist"
+        >
           {VISTAS.map((v) => (
             <button
               key={v.id}
@@ -245,7 +247,55 @@ export default function RutaRefuerzo({
         </div>
       </div>
 
-      {vista !== 'resumen' ? (
+      {enClase ? (
+        <button
+          type="button"
+          onClick={() => setVista('enviar')}
+          className="mt-2 text-xs font-semibold text-primary underline"
+        >
+          ← Volver al refuerzo en casa
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setVista('identificar')}
+          className="mt-2 text-xs font-semibold text-slate-500 underline"
+        >
+          ✏️ Marcar en clase (para los niños sin celular en casa)
+        </button>
+      )}
+
+      {!enClase ? (
+        <Casa
+          vista={vista}
+          curso={curso}
+          periodo={periodo}
+          areaClave={areaClave}
+          maestro={maestro}
+          refuerzo={refuerzo}
+          descargando={descargando}
+          onDescargar={descargar}
+          extra={
+            <>
+              <Experiencia
+                respuestas={experienciaDe(refuerzo, curso.id, periodo.id)}
+                onCambiar={(id, texto) =>
+                  onRefuerzo(
+                    ponerExperiencia(refuerzo, { cursoId: curso.id, periodoId: periodo.id, id, texto }),
+                  )
+                }
+              />
+              <p className="text-xs text-slate-500">
+                {guardadoEn === 'cuenta'
+                  ? '☁️ Lo que escribes se guarda en tu cuenta.'
+                  : '📱 Por ahora lo que escribes se guarda sólo en este equipo.'}
+              </p>
+            </>
+          }
+        />
+      ) : null}
+
+      {enClase && vista !== 'resumen' ? (
         <label className="mt-3 block text-xs font-semibold text-slate-600">
           Indicador ({indicadores.length} del Anexo 2 para {curso.label})
           <select
@@ -272,7 +322,7 @@ export default function RutaRefuerzo({
       ) : null}
       {/* Lo que se fortalece es el CONTENIDO del Anexo 1; el indicador sólo lo
           verifica. Sin esto, la ruta parecía un apoyo genérico y no un tema. */}
-      {vista !== 'resumen' && indicador.fundamental ? (
+      {enClase && vista !== 'resumen' && indicador.fundamental ? (
         <p className="mt-2 rounded-lg bg-primary/5 px-3 py-2 text-xs text-slate-700">
           <span className="font-semibold">Aprendizaje fundamental de {curso.label} (Anexo 1):</span>{' '}
           {indicador.fundamental}
@@ -336,7 +386,7 @@ export default function RutaRefuerzo({
           niveles={niveles}
           onMarcar={marcar}
           onRestantes={() => marcarRestantes('c')}
-          onFamilia={() => setVista('familia')}
+          onFamilia={() => setVista('enviar')}
         />
       ) : null}
 
@@ -362,23 +412,6 @@ export default function RutaRefuerzo({
         />
       ) : null}
 
-      {vista === 'familia' ? (
-        <Familia
-          curso={curso}
-          periodo={periodo}
-          refuerzo={refuerzo}
-          areaClave={areaClave}
-          indicador={indicador}
-          niveles={niveles}
-          maestro={maestro}
-          elegido={ninoFamilia}
-          onElegir={setNinoFamilia}
-          copiado={copiado}
-          onCopiado={setCopiado}
-          onDescargar={() => descargar(['familia'])}
-          descargando={descargando === 'familia'}
-        />
-      ) : null}
     </Modal>
   )
 }
@@ -931,360 +964,36 @@ function Experiencia({ respuestas = {}, onCambiar }) {
   )
 }
 
-function Familia({
-  curso,
-  periodo,
-  refuerzo,
-  areaClave,
-  indicador,
-  niveles,
-  maestro,
-  elegido,
-  onElegir,
-  copiado,
-  onCopiado,
-  onDescargar,
-  descargando,
-}) {
-  const estudiantes = curso.students ?? []
-  const nivelDeEst = (s) =>
-    marcaDe(refuerzo, {
-      cursoId: curso.id,
-      periodoId: periodo.id,
-      clave: claveEstudiante(s, curso),
-      momento: 'd',
-      indId: indicador.id,
-    })
-  const esp = useEspacioFamilia({ curso, areaClave, indicador, nivelDeEst, maestro })
-  // Por defecto, el primero del grupo de apoyo: es a quien más le sirve.
-  const porDefecto = estudiantes.find((s) => nivelDeEst(s) === niveles[0]) ?? estudiantes[0]
-  const est = estudiantes.find((s) => claveEstudiante(s, curso) === elegido) ?? porDefecto
-  if (!est) return null
-  // El mensaje de cada familia, con su código si ya lo tiene: el mismo que
-  // sale por WhatsApp desde la lista y desde la vista previa.
-  const mensajeDe = (s) => {
-    const codigo = esp.codigoDe(s)
+/** El refuerzo en casa: enviar a las familias y el informe final (RefuerzoEnCasa.jsx). */
+function Casa({ vista, curso, periodo, areaClave, maestro, refuerzo, descargando, onDescargar, extra }) {
+  const esp = useRefuerzoCasa({ curso, areaClave, maestro })
+  const encargoId = encargoDelCurso(esp.datos?.codigos ?? [])
+  const filas = filasDelInforme({ curso, periodo, areaClave, esp, encargoId, refuerzo })
+  if (vista === 'informe')
     return (
-      mensajeFamilia({
-        nombre: s.name,
-        areaClave,
-        indicador,
-        nivel: nivelDeEst(s) || niveles[0],
-        maestro: maestro ? `Prof. ${maestro}` : '',
-      }) + (codigo ? `\n\n${lineaDelCodigo(codigo, window.location.origin)}` : '')
-    )
-  }
-  const texto = mensajeDe(est)
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(texto)
-      onCopiado('Copiado. Pégalo en el chat de la familia.')
-    } catch {
-      onCopiado('No se pudo copiar: mantén presionado el texto para copiarlo.')
-    }
-  }
-  // Con el Espacio familia activo, lo primero es la lista con los códigos y un
-  // botón de WhatsApp por estudiante. La vista previa del mensaje queda
-  // plegada: en el celular empujaba los códigos fuera de la pantalla.
-  const conCodigos = esp.estado === 'ok'
-  return (
-    <>
-      <EspacioFamilia
+      <InformeFinal
         esp={esp}
-        curso={curso}
-        indicador={indicador}
-        nivelDeEst={nivelDeEst}
-        mensajeDe={mensajeDe}
+        filas={filas}
+        encargoId={encargoId}
+        descargando={descargando === 'casa-informe'}
+        onInforme={(datos) => onDescargar(['casa-informe'], datos)}
+        extra={extra}
       />
-      <details
-        open={!conCodigos || undefined}
-        className="group mt-4 rounded-2xl border border-border"
-      >
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-slate-800">
-          <span>
-            💬 {conCodigos ? 'Ver el mensaje o imprimir tiras' : 'Mensaje para la familia'}
-          </span>
-          <span
-            aria-hidden="true"
-            className="text-slate-400 transition-transform group-open:rotate-180"
-          >
-            ▾
-          </span>
-        </summary>
-        <div className="grid gap-4 px-4 pb-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-600">
-              Estudiante
-              <select
-                value={claveEstudiante(est, curso)}
-                onChange={(e) => {
-                  onElegir(e.target.value)
-                  onCopiado('')
-                }}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm font-normal"
-              >
-                {estudiantes.map((s) => {
-                  const n = nivelDeEst(s)
-                  return (
-                    <option key={claveEstudiante(s, curso)} value={claveEstudiante(s, curso)}>
-                      {s.name}
-                      {n ? ` · ${nivelDe(areaClave, n).etiqueta}` : ''}
-                    </option>
-                  )
-                })}
-              </select>
-            </label>
-            <p className="text-xs text-slate-500">
-              Sin notas ni comparaciones con otros: qué está practicando y 10 minutos para la casa.
-              A los que ya lo lograron les llega un reto, no un aviso.
-            </p>
-          </div>
-          <div className="space-y-2 rounded-2xl bg-success/10 p-3">
-            <p className="whitespace-pre-wrap rounded-xl bg-card p-3 text-sm leading-relaxed text-slate-800">
-              {texto}
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={copiar}
-                className="rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white"
-              >
-                Copiar mensaje
-              </button>
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(texto)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-lg border border-success/50 px-3 py-2 text-sm font-semibold text-success"
-              >
-                Abrir WhatsApp
-              </a>
-              <button
-                type="button"
-                disabled={descargando}
-                onClick={onDescargar}
-                className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50"
-              >
-                {descargando ? 'Preparando…' : 'Tiras para imprimir (todo el curso)'}
-              </button>
-            </div>
-            {copiado ? <p className="text-xs text-slate-600">{copiado}</p> : null}
-          </div>
-        </div>
-      </details>
-    </>
-  )
-}
-
-/**
- * Los códigos del Espacio familia para un curso (ver lib/familia.js): uno por
- * estudiante, con el indicador que el maestro está trabajando. Mientras la
- * migración no esté aplicada, la sección lo dice y no estorba.
- */
-function useEspacioFamilia({ curso, areaClave, indicador, nivelDeEst, maestro }) {
-  const { identidad } = useAuth()
-  const [datos, setDatos] = useState(null)
-  const [estado, setEstado] = useState('cargando')
-  const [hashes, setHashes] = useState(() => new Map())
-  const [guardando, setGuardando] = useState(false)
-  const [error, setError] = useState('')
-
-  const cargar = useCallback(async () => {
-    try {
-      setDatos(await familiasDelCurso(curso.id))
-      setEstado('ok')
-    } catch (err) {
-      setEstado(err.sinActivar ? 'sinActivar' : 'error')
-    }
-  }, [curso.id])
-
-  useEffect(() => {
-    let vivo = true
-    // Fuera del cuerpo del efecto: lo que cambia el estado llega con la red.
-    Promise.resolve().then(cargar)
-    // La clave del estudiante lleva su RUDE: a la base va sólo su resumen,
-    // el mismo que ya va en el QR de la credencial.
-    Promise.all(
-      (curso.students ?? []).map(async (s) => [s, await codigoDeEstudiante(s, curso)]),
-    ).then((pares) => vivo && setHashes(new Map(pares)))
-    return () => {
-      vivo = false
-    }
-  }, [curso, cargar])
-
-  const porHash = new Map((datos?.codigos ?? []).map((c) => [c.clave, c]))
-  const filaDe = (s) => porHash.get(hashes.get(s))
-
-  const crear = async () => {
-    setGuardando(true)
-    setError('')
-    try {
-      const filas = filasDeCodigos({
-        curso,
-        estudiantes: (curso.students ?? []).filter((s) => hashes.has(s)),
-        claves: hashes,
-        areaClave,
-        indicador,
-        nivelDe: nivelDeEst,
-        existentes: datos?.codigos ?? [],
-        docenteNombre: maestro,
-        unidadEducativa: identidad?.unidad_educativa ?? '',
-      })
-      await guardarCodigos(filas)
-      await cargar()
-    } catch (err) {
-      setError(
-        err.sinActivar
-          ? 'El Espacio familia todavía no está activado.'
-          : 'No se pudieron guardar los códigos. Revisa tu conexión.',
-      )
-    } finally {
-      setGuardando(false)
-    }
-  }
-
-  return {
-    datos,
-    estado,
-    guardando,
-    error,
-    crear,
-    filaDe,
-    codigoDe: (s) => filaDe(s)?.codigo ?? '',
-  }
-}
-
-function EspacioFamilia({ esp, curso, indicador, nivelDeEst, mensajeDe }) {
-  const { datos, estado, guardando, error, crear, filaDe } = esp
-  const caja = 'mt-3 rounded-2xl border border-primary/25 bg-primary/5 p-4'
-  if (estado === 'cargando') {
-    return <div className={`${caja} h-28 animate-pulse`} aria-label="Cargando el Espacio familia" />
-  }
-  if (estado !== 'ok') {
-    return (
-      <div className={caja}>
-        <p className="text-sm font-bold text-slate-800">🏡 Espacio familia</p>
-        <p className="mt-1 text-xs text-slate-500">
-          {estado === 'sinActivar'
-            ? 'Pronto: cada familia podrá entrar con un código de su hijo y practicar en casa. Todavía no está activado.'
-            : 'No se pudo cargar. Revisa tu conexión.'}
-        </p>
-      </div>
     )
-  }
-  const estudiantes = curso.students ?? []
-  const hay = datos.codigos.length > 0
-  // Lo que ven las familias quedó atrás: otro indicador, marcas cambiadas o
-  // estudiantes nuevos en la lista.
-  const desactualizado =
-    hay &&
-    estudiantes.some((s) => {
-      const f = filaDe(s)
-      return !f || f.ind_id !== indicador.id || (f.nivel ?? '') !== (nivelDeEst(s) || '')
-    })
-  const vinculadas = new Set(datos.vinculos.map((v) => v.codigo)).size
-  const boton = (texto) => (
-    <button
-      type="button"
-      disabled={guardando}
-      onClick={crear}
-      className="mt-3 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm disabled:opacity-50"
-    >
-      {guardando ? 'Guardando…' : texto}
-    </button>
-  )
-
-  if (!hay) {
-    return (
-      <div className={caja}>
-        <p className="text-base font-bold text-slate-800">🏡 Espacio familia</p>
-        <p className="mt-1 text-sm text-slate-600">
-          Las familias practican en casa 10 minutos y te cuentan cómo les fue.
-        </p>
-        <ol className="mt-3 space-y-1.5 text-sm text-slate-700">
-          <li>
-            <strong>1.</strong> Crea un código para cada estudiante.
-          </li>
-          <li>
-            <strong>2.</strong> Mándalo a su familia por WhatsApp.
-          </li>
-          <li>
-            <strong>3.</strong> La familia entra a pdcfaster.com/familia y aquí ves cómo les va.
-          </li>
-        </ol>
-        {boton('Crear códigos del curso')}
-        {error ? <p className="mt-2 text-xs text-danger">{error}</p> : null}
-      </div>
-    )
-  }
-
   return (
-    <div className={caja}>
-      <div className="flex items-baseline justify-between gap-2">
-        <p className="text-base font-bold text-slate-800">🏡 Espacio familia</p>
-        <p className="shrink-0 text-xs font-semibold text-slate-600">
-          {vinculadas} de {datos.codigos.length} vinculadas
-        </p>
-      </div>
-      <p className="mt-0.5 text-xs text-slate-500">
-        Toca WhatsApp para mandarle a cada familia su código.
-      </p>
-      {desactualizado ? (
-        <div className="mt-2 rounded-lg bg-accent/10 px-3 py-2 text-xs text-slate-700">
-          Las familias todavía ven lo de antes (otro indicador, marcas nuevas o estudiantes nuevos).
-          {boton('Actualizar para las familias')}
-        </div>
-      ) : null}
-      {error ? <p className="mt-2 text-xs text-danger">{error}</p> : null}
-      {/* Tarjetas y no tabla: la tabla de 5 columnas obligaba a desplazarse de
-          lado en el celular. */}
-      <ul className="mt-3 divide-y divide-border rounded-xl border border-border bg-card">
-        {estudiantes.map((s) => {
-          const fila = filaDe(s)
-          if (!fila) return null
-          const r = resumenFamilia({
-            codigo: fila.codigo,
-            vinculos: datos.vinculos,
-            registros: datos.registros,
-          })
-          return (
-            <li key={fila.codigo} className="flex items-center gap-3 px-3 py-2.5">
-              <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 break-words text-sm font-semibold leading-tight text-slate-800">
-                  {s.name}
-                </p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                  <span className="font-mono font-bold tracking-wider text-slate-700">
-                    {formatoCodigo(fila.codigo)}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${r.vinculada ? 'bg-success/15 text-success' : 'bg-slate-100 text-slate-500'}`}
-                  >
-                    {r.vinculada ? 'Vinculada' : 'Sin vincular'}
-                  </span>
-                  {r.ultimos.length ? (
-                    <span title={r.ultimos.map((u) => RESULTADOS[u.resultado]?.texto).join(', ')}>
-                      {r.ultimos.map((u) => RESULTADOS[u.resultado]?.icono).join(' ')}
-                    </span>
-                  ) : null}
-                </div>
-                {r.nota ? (
-                  <p className="mt-0.5 truncate text-xs italic text-slate-600">«{r.nota}»</p>
-                ) : null}
-              </div>
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(mensajeDe(s))}`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Mandar el código a la familia de ${s.name} por WhatsApp`}
-                className="shrink-0 rounded-lg bg-success px-3 py-2 text-xs font-bold text-white"
-              >
-                WhatsApp
-              </a>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+    <EnviarFamilias
+      curso={curso}
+      areaClave={areaClave}
+      maestro={maestro}
+      esp={esp}
+      filas={filas}
+      descargandoHoja={descargando === 'casa-hoja'}
+      onHoja={({ mensaje }) =>
+        onDescargar(['casa-hoja'], {
+          mensaje,
+          filas: filas.filter((f) => f.codigo).map((f) => ({ nombre: f.estudiante.name, codigo: f.codigo })),
+        })
+      }
+    />
   )
 }
