@@ -13,6 +13,7 @@
  * cuaderno: Logrado, En proceso, Inicio.
  */
 import { agregarTrabajo } from './trabajosCuaderno.js'
+import { ponerNota } from './notasDeClase.js'
 
 export const NIVELES = [
   { id: 'L', etiqueta: 'Logrado', parte: 1 },
@@ -263,3 +264,66 @@ export function crearTrabajoConRubrica(trabajos, destinos = [], rubrica) {
   }
   return creados.length ? { trabajos: acc, creados } : null
 }
+
+// ── Calificar con la rúbrica en la app (08-11-2026) ──────────────────────────
+
+/**
+ * Lo marcado a un estudiante: un nivel por criterio. Vive dentro del trabajo
+ * (`trabajo.marcasRubrica[clave] = ['L', 'EP', null…]`), así viaja con el
+ * cuaderno y su copia en la cuenta, sin tabla nueva.
+ * @returns { niveles, marcados, total, completa }
+ */
+export function estadoRubrica(trabajo, clave) {
+  const criterios = trabajo?.rubrica?.criterios ?? []
+  const niveles = criterios.map((_, i) => trabajo?.marcasRubrica?.[clave]?.[i] ?? null)
+  const marcados = niveles.filter(Boolean).length
+  const total = criterios.reduce(
+    (s, c, i) => s + (niveles[i] ? puntosDeNivel(c.puntos, niveles[i]) : 0),
+    0,
+  )
+  return {
+    niveles,
+    marcados,
+    total,
+    completa: criterios.length > 0 && marcados === criterios.length,
+  }
+}
+
+/**
+ * Marca (o desmarca, si se toca el mismo) el nivel de un criterio. Cuando
+ * todos los criterios del estudiante están marcados, su nota del trabajo es la
+ * suma; mientras falte alguno, no tiene nota (media rúbrica no es una nota).
+ * @returns { trabajos, notas }
+ */
+export function marcarRubrica({ trabajos, notas }, cursoId, trabajoId, clave, criterio, nivel) {
+  const lista = trabajos?.[cursoId] ?? []
+  const trabajo = lista.find((t) => t.id === trabajoId)
+  if (!trabajo?.rubrica || !clave) return { trabajos, notas }
+  const antes = trabajo.marcasRubrica?.[clave] ?? []
+  const niveles = trabajo.rubrica.criterios.map((_, i) =>
+    i === criterio ? (antes[i] === nivel ? null : nivel) : (antes[i] ?? null),
+  )
+  const marcasRubrica = { ...(trabajo.marcasRubrica ?? {}) }
+  if (niveles.some(Boolean)) marcasRubrica[clave] = niveles
+  else delete marcasRubrica[clave]
+  const nuevo = { ...trabajo, marcasRubrica }
+  const { completa, total } = estadoRubrica(nuevo, clave)
+  return {
+    trabajos: { ...trabajos, [cursoId]: lista.map((t) => (t.id === trabajoId ? nuevo : t)) },
+    notas: ponerNota(notas, {
+      cursoId,
+      fecha: trabajo.fecha,
+      clave,
+      productoId: `trabajo:${trabajo.id}`,
+      valor: completa ? total : null,
+    }),
+  }
+}
+
+/** Los trabajos con rúbrica del cuaderno, el más reciente primero. */
+export const trabajosConRubrica = (trabajos = {}, cursos = []) =>
+  cursos
+    .flatMap((curso) =>
+      (trabajos?.[curso.id] ?? []).filter((t) => t.rubrica).map((trabajo) => ({ curso, trabajo })),
+    )
+    .sort((a, b) => String(b.trabajo.fecha).localeCompare(String(a.trabajo.fecha)))

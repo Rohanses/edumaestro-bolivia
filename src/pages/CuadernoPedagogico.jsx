@@ -5890,6 +5890,8 @@ function CuadernoEditor({ userId }) {
           trimestres={periods.map((period) => ({ ...period, ...(rangos[period.id] ?? {}) }))}
           trabajos={trabajos}
           onTrabajos={setTrabajos}
+          notas={notas}
+          onNotas={setNotas}
           lecturas={lecturas}
           config={config}
           onAbrirPrueba={(cursoId, id) => {

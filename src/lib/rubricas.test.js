@@ -77,3 +77,39 @@ describe('rúbricas del Hacer', () => {
     expect(doc.getNumberOfPages()).toBe(3)
   })
 })
+
+describe('calificar con la rúbrica en la app', async () => {
+  const { marcarRubrica, estadoRubrica, trabajosConRubrica } = await import('./rubricas.js')
+  const r = rubricaDesde('maqueta') // 3 + 3 + 2 + 2 = 10
+  const { trabajos, creados } = crearTrabajoConRubrica(
+    {},
+    [{ cursoId: 'a', fecha: '2026-11-12' }],
+    r,
+  )
+  const id = creados[0].id
+  const nota = (n) => n.a?.['2026-11-12']?.['R:1']?.[`trabajo:${id}`]
+
+  it('con todos los criterios marcados la nota es la suma; antes no hay nota', () => {
+    let s = { trabajos, notas: {} }
+    s = marcarRubrica(s, 'a', id, 'R:1', 0, 'L')
+    s = marcarRubrica(s, 'a', id, 'R:1', 1, 'EP')
+    s = marcarRubrica(s, 'a', id, 'R:1', 2, 'L')
+    expect(nota(s.notas)).toBeUndefined()
+    s = marcarRubrica(s, 'a', id, 'R:1', 3, 'I')
+    // 3 + 2 (60 % de 3) + 2 + 0 (Inicio de 2)
+    expect(nota(s.notas)).toBe(7)
+    expect(estadoRubrica(s.trabajos.a[0], 'R:1')).toMatchObject({
+      marcados: 4,
+      total: 7,
+      completa: true,
+    })
+    // Tocar el mismo nivel lo quita, y la nota se va.
+    s = marcarRubrica(s, 'a', id, 'R:1', 3, 'I')
+    expect(nota(s.notas)).toBeUndefined()
+    expect(estadoRubrica(s.trabajos.a[0], 'R:1').marcados).toBe(3)
+  })
+
+  it('lista los trabajos con rúbrica de los cursos', () => {
+    expect(trabajosConRubrica(trabajos, [{ id: 'a', label: '5.° A' }])).toHaveLength(1)
+  })
+})
