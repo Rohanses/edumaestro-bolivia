@@ -1,4 +1,5 @@
 import { COMPRIMIR } from './pdfComprimido.js'
+import { dibujarDePregunta } from './dibujoPregunta.js'
 import { codigoDeEstudiante } from './asistenciaCuaderno.js'
 import {
   MARCA,
@@ -27,6 +28,8 @@ const COLOR = {
   letra: [175, 180, 188],
 }
 const txt = (v) => String(v ?? '').trim()
+// La caja del dibujo de una pregunta (mm): a la derecha del enunciado.
+const DIBUJO = { ancho: 44, alto: 36 }
 const ddmmaaaa = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '')
 
 /** El diseño de ESTA prueba (vive en hojaRespuestas.js; se reexporta por compatibilidad). */
@@ -228,6 +231,7 @@ export async function crearCuestionarioPdf({
   doc: previo = null,
   cursoTexto = null,
   version = 'A',
+  cargarImagen,
 }) {
   const { jsPDF } = await import('jspdf')
   const doc =
@@ -279,9 +283,12 @@ export async function crearCuestionarioPdf({
     const valor = valorDe(p)
     const puntos =
       valor > 1 || tipo === TIPOS.ABIERTA ? ` (${valor} ${valor === 1 ? 'punto' : 'puntos'})` : ''
+    // Con dibujo (banco de EF), el dibujo va a la derecha y el texto se angosta.
+    const conDibujo = Boolean(p.dibujo)
+    const anchoTexto = ancho - 2 * M - (conDibujo ? DIBUJO.ancho + 6 : 0)
     const enunciado = doc.splitTextToSize(
       `${i + 1}. ${txt(p.texto) || '______________________'}${puntos}`,
-      ancho - 2 * M,
+      anchoTexto,
     )
     const etiquetas = etiquetasDe(p)
     const opciones =
@@ -294,17 +301,28 @@ export async function crearCuestionarioPdf({
           : tipo === TIPOS.VF
             ? ['V) Verdadero      F) Falso']
             : p.opciones.flatMap((o, k) =>
-                doc.splitTextToSize(
-                  `${etiquetas[k]}) ${txt(o) || '__________'}`,
-                  ancho - 2 * M - 6,
-                ),
+                doc.splitTextToSize(`${etiquetas[k]}) ${txt(o) || '__________'}`, anchoTexto - 6),
               )
     // La abierta deja renglones para escribir: más puntos, más espacio.
     const renglones = tipo === TIPOS.ABIERTA ? 2 + valor : 0
-    const necesita = (enunciado.length + opciones.length) * 4.6 + renglones * 7 + 4
+    const altoTexto = (enunciado.length + opciones.length) * 4.6 + renglones * 7
+    const necesita = Math.max(altoTexto, conDibujo ? DIBUJO.alto : 0) + 4
     if (y + necesita > alto - M) {
       doc.addPage('letter', 'portrait')
       y = M
+    }
+    const arriba = y
+    if (conDibujo) {
+      await dibujarDePregunta(
+        doc,
+        p.dibujo,
+        ancho - M - DIBUJO.ancho,
+        y - 3.5,
+        DIBUJO.ancho,
+        DIBUJO.alto,
+        { cargarImagen },
+      )
+      doc.setTextColor(...COLOR.texto)
     }
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(10)
@@ -323,6 +341,7 @@ export async function crearCuestionarioPdf({
       }
       y += 2
     }
+    if (conDibujo) y = Math.max(y, arriba + DIBUJO.alto - 3.5)
     y += 4
   }
   return doc

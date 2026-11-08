@@ -2,8 +2,9 @@
  * Los bancos de preguntas ya escritas, y cómo se eligen para una prueba según
  * el PDC del maestro (ver lib/preguntasSugeridas.js).
  *
- * Un banco se reconoce por área, nivel y grado del curso. Hoy sólo hay
- * Matemática 4.° de Primaria; las demás áreas se agregan por tandas. Cada banco
+ * Un banco se reconoce por área, nivel y grado del curso. Hoy hay Matemática
+ * 4.° y Educación Física 4.°, 5.° y 6.° de Primaria (08-11-2026); las demás
+ * áreas se agregan por tandas. Cada banco
  * se baja recién cuando el maestro pide las preguntas: son cientos de textos
  * que no tienen por qué pesar en el cuaderno de quien no los usa.
  */
@@ -20,8 +21,19 @@ const BANCOS = [
   {
     area: /matematica/,
     nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
-    grado: 4,
+    grados: [4],
     cargar: () => import('./matematica4.js').then((m) => m.MATEMATICA_4),
+  },
+  {
+    area: /educacion fisica/,
+    nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
+    grados: [4, 5, 6],
+    cargar: (g) =>
+      ({
+        4: () => import('./educacionFisica4.js').then((m) => m.EDUCACION_FISICA_4),
+        5: () => import('./educacionFisica5.js').then((m) => m.EDUCACION_FISICA_5),
+        6: () => import('./educacionFisica6.js').then((m) => m.EDUCACION_FISICA_6),
+      })[g](),
   },
 ]
 
@@ -30,12 +42,26 @@ export function bancoDe({ area, curso }) {
   const a = sinTildes(area)
   const nivel = sinTildes(curso?.level)
   const g = gradoNum(curso?.grade)
-  return BANCOS.find((b) => b.area.test(a) && b.nivel(nivel) && b.grado === g) ?? null
+  const banco = BANCOS.find((b) => b.area.test(a) && b.nivel(nivel) && b.grados.includes(g))
+  return banco ? { ...banco, grado: g, cargar: () => banco.cargar(g) } : null
+}
+
+/**
+ * ¿Puede este tema venir de este texto, por su deporte? Un tema con `deporte`
+ * no entra si el texto nombra otro deporte del banco y no el suyo: el «saque»
+ * de un contenido de tenis de mesa no trae preguntas de vóley. Si el texto no
+ * nombra ningún deporte, entran todos los que casan.
+ */
+function deSuDeporte(tema, temas, texto) {
+  if (!tema.deporte || tema.deporte.test(texto)) return true
+  return !temas.some((t) => t.deporte && t.deporte !== tema.deporte && t.deporte.test(texto))
 }
 
 /** Los temas que reconoce un texto (ver «fuertes» y «débiles» en el banco). */
 function temasDelTexto(temas, texto, conDebiles) {
-  const posibles = temas.filter((t) => !(t.no ?? []).some((r) => r.test(texto)))
+  const posibles = temas.filter(
+    (t) => !(t.no ?? []).some((r) => r.test(texto)) && deSuDeporte(t, temas, texto),
+  )
   const fuertes = posibles.filter((t) => t.fuertes.some((r) => r.test(texto)))
   if (fuertes.length || !conDebiles) return fuertes
   return posibles.filter((t) => (t.debiles ?? []).some((r) => r.test(texto)))
@@ -59,7 +85,8 @@ export function temasDelContenido(temas, contenido) {
  * Las preguntas sugeridas para una prueba: de los temas de los contenidos
  * avanzados, tomando una de cada tema por turnos para que la prueba cubra todo
  * lo avanzado y no sólo el primer contenido.
- * @returns { preguntas: [{ texto, opciones, correcta }], temas: [nombre] } | null
+ * Si la pregunta trae dibujo (`d`), va con ella: se imprime en el cuestionario.
+ * @returns { preguntas: [{ texto, opciones, correcta, dibujo? }], temas: [nombre] } | null
  */
 export function sugerirPreguntas({ temas, contenidos, cantidad = 10 }) {
   if (!temas) return null
@@ -75,7 +102,12 @@ export function sugerirPreguntas({ temas, contenidos, cantidad = 10 }) {
     for (const t of conPregunta) {
       if (preguntas.length >= cantidad) break
       const q = t.preguntas[vuelta]
-      preguntas.push({ texto: q.p, opciones: [...q.o], correcta: q.o.indexOf(q.r) })
+      preguntas.push({
+        texto: q.p,
+        opciones: [...q.o],
+        correcta: q.o.indexOf(q.r),
+        ...(q.d ? { dibujo: q.d } : {}),
+      })
     }
   }
   return { preguntas, temas: elegidos.map((t) => t.nombre) }

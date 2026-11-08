@@ -51,7 +51,8 @@ function preguntaValida(q) {
   if (!texto || opciones.length < MIN_OPCIONES || opciones.length > MAX_OPCIONES) return null
   if (opciones.some((o) => !o) || new Set(opciones).size !== opciones.length) return null
   if (!Number.isInteger(q.correcta) || q.correcta < 0 || q.correcta >= opciones.length) return null
-  return { texto, opciones, correcta: q.correcta }
+  // El dibujo del banco (EF) viaja con la pregunta: se imprime a su lado.
+  return { texto, opciones, correcta: q.correcta, ...(q.dibujo ? { dibujo: q.dibujo } : {}) }
 }
 
 /**

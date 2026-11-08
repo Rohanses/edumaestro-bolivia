@@ -159,6 +159,44 @@ describe('la prueba con hoja de burbujas', () => {
     expect(screen.getByText('Clave lista → imprimir').disabled).toBe(false)
   })
 
+  it('en Educación Física 5.° trae preguntas con dibujo, y el dibujo se puede quitar', async () => {
+    const { trabajos } = crearPrueba({}, 'c1', {
+      titulo: 'Tenis',
+      fecha: '2026-03-16',
+      preguntas: 3,
+    })
+    const tema = {
+      num: 1,
+      semana: 1,
+      contenidos: [
+        { semana: 1, titulo: 'Tenis de mesa: el servicio reglamentario', descripcion: '' },
+      ],
+      criterios: [],
+    }
+    render(
+      <Envoltura
+        inicial={trabajos}
+        tema={tema}
+        area="Educación Física"
+        elCurso={{ ...curso, level: 'Primaria', grade: '5' }}
+      />,
+    )
+    await act(async () => {
+      fireEvent.click(screen.getByText('✨ Sugerir preguntas de estos contenidos'))
+      await new Promise((r) => setTimeout(r, 50))
+    })
+    const textos = [...document.querySelectorAll('textarea[aria-label^="Pregunta "]')].map(
+      (i) => i.value,
+    )
+    expect(textos[0]).toBe('La paleta se toma como…')
+    expect(textos[1]).toMatch(/^Mira el dibujo\./)
+    expect(
+      [...document.querySelectorAll('button')].filter((b) => b.textContent === 'Quitar dibujo'),
+    ).toHaveLength(1)
+    fireEvent.click(screen.getByText('Quitar dibujo'))
+    expect(screen.queryByText('Quitar dibujo')).toBeNull()
+  })
+
   it('sin banco para el área no ofrece sugerir', () => {
     const { trabajos } = crearPrueba({}, 'c1', { titulo: 'X', fecha: '2026-03-16', preguntas: 2 })
     const tema = { num: 1, semana: 1, contenidos: [{ titulo: 'El cuento' }], criterios: [] }
