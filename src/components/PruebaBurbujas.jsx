@@ -13,12 +13,8 @@ import {
   disenoHoja,
   leerQRHoja,
 } from '../lib/hojaRespuestas.js'
-import {
-  cambiarCantidad,
-  claveCompleta,
-  editarPrueba,
-  guardarLectura,
-} from '../lib/pruebasBurbujas.js'
+import { cambiarCantidad, claveCompleta, guardarLectura } from '../lib/pruebasBurbujas.js'
+import { editarPruebaEnGrupo, hermanasDe, usarEnOtroCurso } from '../lib/evaluacionesCuaderno.js'
 import { PESOS } from '../lib/cuadernoPDC.js'
 import { bancoDe, sugerirPreguntas } from '../lib/bancoPreguntas/index.js'
 import { ponerSugeridas } from '../lib/preguntasSugeridas.js'
@@ -63,6 +59,9 @@ export default function PruebaBurbujas({
   config,
   area = '',
   tema = null,
+  cursos = [],
+  fechasDe,
+  onAbrirOtro,
 }) {
   const { toast, confirmar } = useToast()
   const prueba = trabajo.prueba
@@ -83,7 +82,8 @@ export default function PruebaBurbujas({
   const nombreDe = (clave) => estudiantes.find((e) => e.clave === clave)?.nombre ?? clave
 
   const cambiar = (nueva) => {
-    const r = editarPrueba({ trabajos, notas, lecturas }, curso.id, trabajo.id, nueva)
+    // La clave es una sola para todos los paralelos de la prueba.
+    const r = editarPruebaEnGrupo({ trabajos, notas, lecturas }, curso.id, trabajo.id, nueva)
     onTrabajos(r.trabajos)
     onNotas(r.notas)
   }
@@ -224,6 +224,23 @@ export default function PruebaBurbujas({
         {curso.label} · {prueba.preguntas.length} preguntas · cuenta en SABER de la clase del{' '}
         {trabajo.fecha.slice(8, 10)}/{trabajo.fecha.slice(5, 7)}
       </p>
+      <Paralelos
+        curso={curso}
+        trabajo={trabajo}
+        trabajos={trabajos}
+        cursos={cursos}
+        fechasDe={fechasDe}
+        onAbrirOtro={onAbrirOtro}
+        onUsarEn={(destino, fecha) => {
+          const r = usarEnOtroCurso(trabajos, curso.id, trabajo.id, { cursoId: destino, fecha })
+          if (!r) {
+            toast('No se pudo llevar la prueba a ese curso.', 'error')
+            return
+          }
+          onTrabajos(r.trabajos)
+          toast('Listo: la misma prueba y su clave ya están en ese curso.')
+        }}
+      />
       <div className="mt-3 flex flex-wrap gap-1.5" role="tablist">
         {[
           ['clave', '1. Clave'],
@@ -603,5 +620,104 @@ export default function PruebaBurbujas({
         </div>
       ) : null}
     </Modal>
+  )
+}
+
+/**
+ * Los paralelos que toman la misma prueba (lib/evaluacionesCuaderno.js): se
+ * pasa de uno a otro con un toque, y se lleva la prueba a otro paralelo con
+ * su clave.
+ */
+function Paralelos({ curso, trabajo, trabajos, cursos, fechasDe, onAbrirOtro, onUsarEn }) {
+  const [agregando, setAgregando] = useState(false)
+  const [destino, setDestino] = useState('')
+  const [fecha, setFecha] = useState('')
+  if (!onAbrirOtro || !cursos.length) return null
+  const hermanas = hermanasDe(trabajos, curso.id, trabajo.id)
+  const conPrueba = new Set(hermanas.map((h) => h.cursoId))
+  const libres = cursos.filter((c) => !conPrueba.has(c.id))
+  const otras = hermanas.filter((h) => h.cursoId !== curso.id)
+  const cursoDestino = cursos.find((c) => c.id === (destino || libres[0]?.id))
+  const fechas = cursoDestino ? (fechasDe?.(cursoDestino) ?? []) : []
+  const fechaElegida = fecha || [...fechas].reverse().find((f) => f <= trabajo.fecha) || fechas[0] || trabajo.fecha
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
+      {otras.length ? <span>La misma prueba en:</span> : null}
+      {otras.map((h) => (
+        <button
+          key={h.trabajo.id}
+          type="button"
+          onClick={() => onAbrirOtro(h.cursoId, h.trabajo.id)}
+          className="rounded-full border border-border bg-card px-2.5 py-1 font-semibold text-primary"
+        >
+          {cursos.find((c) => c.id === h.cursoId)?.label ?? h.cursoId} ›
+        </button>
+      ))}
+      {libres.length && !agregando ? (
+        <button
+          type="button"
+          onClick={() => setAgregando(true)}
+          className="rounded-full border border-dashed border-primary/50 px-2.5 py-1 font-semibold text-primary"
+        >
+          ➕ Usar también en otro paralelo
+        </button>
+      ) : null}
+      {agregando && cursoDestino ? (
+        <div className="mt-1 flex w-full flex-wrap items-center gap-1.5 rounded-lg border border-border p-2">
+          <select
+            aria-label="Otro curso"
+            value={cursoDestino.id}
+            onChange={(e) => {
+              setDestino(e.target.value)
+              setFecha('')
+            }}
+            className={input}
+          >
+            {libres.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          {fechas.length ? (
+            <select
+              aria-label="Clase"
+              value={fechaElegida}
+              onChange={(e) => setFecha(e.target.value)}
+              className={input}
+            >
+              {[...fechas].reverse().map((f) => (
+                <option key={f} value={f}>
+                  {f.slice(8, 10)}/{f.slice(5, 7)}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type="date"
+              aria-label="Clase"
+              value={fechaElegida}
+              onChange={(e) => setFecha(e.target.value)}
+              className={input}
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              onUsarEn(cursoDestino.id, fechaElegida)
+              setAgregando(false)
+              setDestino('')
+              setFecha('')
+            }}
+            className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white"
+          >
+            Agregar
+          </button>
+          <button type="button" onClick={() => setAgregando(false)} className="px-2 text-sm text-slate-500">
+            Cancelar
+          </button>
+        </div>
+      ) : null}
+    </div>
   )
 }
