@@ -31,8 +31,16 @@ export const MOTIVOS_EXTRA = [
   { valor: 'reforzamiento', etiqueta: 'Reforzamiento' },
   { valor: 'recuperar', etiqueta: 'Recuperar una clase' },
   { valor: 'evento', etiqueta: 'Evento del POA' },
+  // Actividades que no son clase (dueño, 08-11-2026): también llevan lista y
+  // tampoco son falta para quien no venga.
+  { valor: 'reunion', etiqueta: 'Reunión', actividad: true },
+  { valor: 'limpieza', etiqueta: 'Limpieza', actividad: true },
+  { valor: 'comunal', etiqueta: 'Trabajo comunal', actividad: true },
   { valor: 'otro', etiqueta: 'Otro' },
 ]
+
+/** ¿Es una actividad (reunión, limpieza, trabajo comunal) y no una clase? */
+export const esActividadExtra = (motivo) => Boolean(MOTIVOS_EXTRA.find((m) => m.valor === motivo)?.actividad)
 
 /** Las marcas de la lista de una clase extra. «N» (no vino) no es falta. */
 export const MARCAS_EXTRA = [
@@ -58,6 +66,9 @@ export const QUE_SE_HIZO = [
   'Práctica por grupos',
   'Repaso del tema',
   'Recuperación de evaluaciones',
+  'Limpieza del aula o del patio',
+  'Trabajo comunal',
+  'Reunión con el curso',
 ]
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/
@@ -285,7 +296,9 @@ export function textoConvocatoria(clase, { cursos = [], maestro = '', area = '',
   const hora = textoHora(clase)
   const lineas = [
     'Estimadas familias:',
-    `Les comunico que ${nombres.length > 1 ? 'los cursos' : 'el curso'} ${nombres.join(', ')} ${nombres.length > 1 ? 'tienen' : 'tiene'} una clase extra de ${area || 'mi área'}: ${textoMotivoExtra(clase)}.`,
+    esActividadExtra(clase.motivo)
+      ? `Les comunico que ${nombres.length > 1 ? 'los cursos' : 'el curso'} ${nombres.join(', ')} ${nombres.length > 1 ? 'tienen' : 'tiene'} una actividad fuera de horario: ${textoMotivoExtra(clase)}.`
+      : `Les comunico que ${nombres.length > 1 ? 'los cursos' : 'el curso'} ${nombres.join(', ')} ${nombres.length > 1 ? 'tienen' : 'tiene'} una clase extra de ${area || 'mi área'}: ${textoMotivoExtra(clase)}.`,
     `📅 ${fechaLargaExtra(clase.fecha)}${hora ? ` · ${hora}` : ''}`,
   ]
   if (clase.lugar) lineas.push(`📍 ${clase.lugar}`)

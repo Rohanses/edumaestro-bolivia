@@ -350,7 +350,7 @@ export default function ClasesExtra({
         ? 'Lista de la clase extra'
         : vista === 'como-fue'
           ? '¿Cómo fue la clase extra?'
-          : 'Clases extra fuera de horario'
+          : 'Clases y actividades fuera de horario'
 
   const cabecera =
     clase && vista !== 'lista' && vista !== 'editar' ? (
@@ -376,11 +376,11 @@ export default function ClasesExtra({
       {vista === 'lista' ? (
         <div className="space-y-3 text-sm">
           <p className="text-xs text-slate-500">
-            La clase que das fuera de tu horario (un sábado, una tarde, la demostración final): su
-            lista, que sólo suma, y lo que pasó ese día.
+            Lo que haces fuera de tu horario (un sábado, la demostración final, una reunión, una
+            limpieza o un trabajo comunal): su lista, que sólo suma, y lo que pasó ese día.
           </p>
           <Boton principal className="w-full" onClick={() => ir('editar', null)}>
-            ⭐ Nueva clase extra
+            ⭐ Nueva clase o actividad extra
           </Boton>
           {todas.map((c) => {
             const r = resumenClaseExtra(c, cursos, claveDe)

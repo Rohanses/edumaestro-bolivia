@@ -106,3 +106,15 @@ describe('clases extra fuera de horario', () => {
     expect(clasesExtraDelCurso(t, 'b').map((c) => c.fecha)).toEqual(['2026-11-21'])
   })
 })
+
+describe('reuniones, limpieza y trabajo comunal (dueño, 08-11-2026)', () => {
+  it('también llevan lista, que no es falta, y el aviso dice «actividad»', () => {
+    let { clasesExtra: t, id } = guardarClaseExtra({}, { ...datos, motivo: 'limpieza', cursos: ['a'] })
+    t = ponerMarcaExtra(t, { id, cursoId: 'a', clave: 'N:ANA', marca: 'A' })
+    expect(observacionesDeClasesExtra(t).a['N:ANA']).toHaveLength(1)
+    const texto = textoConvocatoria(t[id], { cursos: [a] })
+    expect(texto).toContain('una actividad fuera de horario: Limpieza')
+    expect(textoMotivoExtra({ motivo: 'comunal' })).toBe('Trabajo comunal')
+    expect(textoMotivoExtra({ motivo: 'reunion', detalle: 'con padres de familia' })).toBe('Reunión · con padres de familia')
+  })
+})
