@@ -62,4 +62,19 @@ describe('imprimir varias pruebas', () => {
     // separador + tabla de 3.° A, separador + tabla de 3.° B
     expect(await paginas(r.blob)).toBe(4)
   })
+
+  it('con versiones A y B: dos cuestionarios y la clave de las dos en una hoja', async () => {
+    const ev = evaluaciones().map((e) => ({
+      ...e,
+      items: e.items.map((i) => ({
+        ...i,
+        trabajo: { ...i.trabajo, prueba: { ...i.trabajo.prueba, versiones: 2, semilla: 's1' } },
+      })),
+    }))
+    const que = { cuestionario: true, clave: true, hojas: true }
+    const plan = planDeImpresion(ev, que)
+    const r = await armarImpresion({ plan, que, titulo: 'AB' })
+    // 2 cuestionarios + (sep + 2 hojas) + (sep + 1 hoja) + 1 clave
+    expect(await paginas(r.blob)).toBe(2 + 3 + 2 + 1)
+  })
 })

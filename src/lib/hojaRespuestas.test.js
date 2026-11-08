@@ -137,7 +137,7 @@ describe('el QR de la hoja', () => {
   it('lleva la prueba y el código del estudiante, no su nombre', () => {
     const t = textoQRHoja('p123', 'abcd0123')
     expect(t).toBe('pdcfaster:hoja:p123:abcd0123')
-    expect(leerQRHoja(t)).toEqual({ pruebaId: 'p123', codigo: 'abcd0123' })
+    expect(leerQRHoja(t)).toEqual({ pruebaId: 'p123', codigo: 'abcd0123', version: 'A' })
     expect(leerQRHoja('pdcfaster:est:abcd')).toBeNull()
   })
 })
@@ -187,7 +187,7 @@ describe('leer la hoja en una foto', () => {
     })
     const lectura = leerHojaCompleta(foto, d, jsQR)
     expect(lectura?.respuestas).toEqual(marcadas)
-    expect(leerQRHoja(lectura?.texto)).toEqual({ pruebaId: 'p9', codigo: 'c0ffee12' })
+    expect(leerQRHoja(lectura?.texto)).toEqual({ pruebaId: 'p9', codigo: 'c0ffee12', version: 'A' })
   })
 
   it('si no se ven las cuatro marcas, no inventa respuestas', () => {
@@ -251,5 +251,71 @@ describe('el umbral de cada hoja', () => {
     expect(umbralDeLaHoja([[0.05, 0.06, 0.07, 0.05]])).toBe(UMBRAL_RELLENA)
     // Lapicero: el corte cae lejos de las dos y nunca pasa de 0.45.
     expect(umbralDeLaHoja([[0.04, 0.8, 0.05, 0.06]])).toBeLessThanOrEqual(0.45)
+  })
+})
+
+// ── Parte 3 (08-11-2026): tipos de pregunta, puntos y versiones A/B ─────────
+
+describe('tipos de pregunta, puntos y versiones', async () => {
+  const { TIPOS, aOrdenOriginal, disenoDePrueba, ordenDeVersion } = await import('./hojaRespuestas.js')
+  const op = (correcta, extra = {}) => ({ opciones: ['', '', '', ''], correcta, texto: '', ...extra })
+  const vf = (correcta) => ({ tipo: TIPOS.VF, opciones: ['Verdadero', 'Falso'], correcta, texto: '' })
+  const abierta = (valor) => ({ tipo: TIPOS.ABIERTA, opciones: Array(valor + 1).fill(''), correcta: null, texto: '' })
+
+  it('una pregunta que vale 3 suma 3; la abierta suma los puntos que marcó el maestro', () => {
+    const preguntas = [op(0, { valor: 3 }), vf(1), abierta(3)]
+    expect(corregir(preguntas, [0, 1, 2])).toMatchObject({ aciertos: 6, total: 7 })
+    expect(corregir(preguntas, [1, 0, 3])).toMatchObject({ aciertos: 3, total: 7 })
+    // Abierta en blanco: el maestro no la marcó, no suma.
+    expect(corregir(preguntas, [0, 1, null]).aciertos).toBe(4)
+  })
+
+  it('las burbujas llevan sus rótulos: V y F, y 0 a 3 en la abierta', () => {
+    const d = disenoDePrueba({ opciones: 4, preguntas: [op(0), vf(0), abierta(3)] })
+    expect(d.preguntas.map((p) => p.burbujas.map((b) => b.letra).join(''))).toEqual(['ABCD', 'VF', '0123'])
+    expect(d.preguntas[2].tipo).toBe(TIPOS.ABIERTA)
+  })
+
+  it('la abierta en el análisis cuenta cuántos puntos sacaron en promedio', () => {
+    const a = analisisPorPregunta([abierta(4)], { 1: { r: [4] }, 2: { r: [2] } })
+    expect(a[0].porcentaje).toBe(75)
+    expect(a[0].masElegidaMal).toBe(null)
+  })
+
+  it('la versión B cambia el orden sólo entre preguntas de la misma forma, y siempre igual', () => {
+    const prueba = {
+      opciones: 4,
+      versiones: 2,
+      semilla: 'abc',
+      preguntas: [op(0), op(1), vf(0), op(2), op(3), vf(1), abierta(2), op(0)],
+    }
+    const orden = ordenDeVersion(prueba, 'B')
+    expect(orden).toEqual(ordenDeVersion(prueba, 'B'))
+    expect(orden).not.toEqual(prueba.preguntas.map((_, i) => i))
+    expect([...orden].sort()).toEqual(prueba.preguntas.map((_, i) => i))
+    // Misma forma en cada posición: la geometría de A y B es idéntica.
+    const a = disenoDePrueba(prueba, 'A')
+    const b = disenoDePrueba(prueba, 'B')
+    expect(b.preguntas.map((p) => p.burbujas.map((x) => [x.x, x.y]))).toEqual(
+      a.preguntas.map((p) => p.burbujas.map((x) => [x.x, x.y])),
+    )
+    expect(ordenDeVersion({ ...prueba, versiones: undefined }, 'B')).toEqual(prueba.preguntas.map((_, i) => i))
+  })
+
+  it('una hoja B leída con la cámara se corrige con la clave de la prueba', () => {
+    const prueba = { opciones: 4, versiones: 2, semilla: 'xyz', preguntas: [0, 1, 2, 3, 0, 1, 2, 3].map((c) => op(c)) }
+    const d = disenoDePrueba(prueba, 'B')
+    // El estudiante responde bien todo en SU hoja: en cada posición, la correcta de la pregunta que ve ahí.
+    const marcadas = d.orden.map((original) => prueba.preguntas[original].correcta)
+    const lectura = leerHoja(fotografiar(d, marcadas), d)
+    const enOrden = aOrdenOriginal(lectura.respuestas, d.orden)
+    expect(corregir(prueba.preguntas, enOrden)).toMatchObject({ aciertos: 8, total: 8 })
+    // Sin pasar al orden original, la nota habría salido mal.
+    expect(corregir(prueba.preguntas, lectura.respuestas).aciertos).toBeLessThan(8)
+  })
+
+  it('el QR dice la versión', () => {
+    expect(leerQRHoja(textoQRHoja('p1', 'c1', 'B'))).toEqual({ pruebaId: 'p1', codigo: 'c1', version: 'B' })
+    expect(textoQRHoja('p1', 'c1')).toBe('pdcfaster:hoja:p1:c1')
   })
 })
