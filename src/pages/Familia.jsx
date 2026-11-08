@@ -56,12 +56,20 @@ import {
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
 import { cargarProgreso } from '../lib/juegosFamilia/progreso.js'
 import { totalMonedas } from '../lib/juegosFamilia/escalera.js'
+import { usePantallaFamilia } from '../lib/historialFamilia.js'
 import { img3d } from '../lib/juegosFamilia/imagenes3d.js'
 
 /**
  * El Espacio familia (ver lib/familia.js). Pensado para el celular del papá o
  * la mamá: una columna, botones grandes, sin el menú del maestro.
  */
+const NAV_INICIO = { vista: 'inicio', hijo: '' }
+// Las pantallas de un hijo dependen de cuál; las demás son las mismas para todos.
+const claveNav = (n) =>
+  ['aprendizajes', 'actividad', 'actividadPropia'].includes(n.vista)
+    ? `${n.vista}|${n.hijo}`
+    : n.vista
+
 export default function Familia() {
   const { user, loading, identidad, profile, refreshProfile, signOut } = useAuth()
   const { abrirRecarga } = useRecarga()
@@ -69,7 +77,13 @@ export default function Familia() {
   const [registros, setRegistros] = useState([])
   const [error, setError] = useState('')
   const [sinActivar, setSinActivar] = useState(false)
-  const [vista, setVista] = useState('inicio')
+  // Cada pantalla deja su paso en el historial: el atrás del celular vuelve a
+  // la pantalla anterior del Espacio familia, no al Inicio del maestro
+  // (lib/historialFamilia.js).
+  const [nav, irA] = usePantallaFamilia(0, NAV_INICIO, { clave: claveNav })
+  const { vista, hijo: hijoActivo } = nav
+  const setVista = useCallback((v, op) => irA((n) => ({ ...n, vista: v }), op), [irA])
+  const abrirHijo = (id, v) => irA({ vista: v, hijo: id })
   // El QR del pack «La tiendita del curso» (/familia?juego=tiendita) entra
   // directo a los juegos del hijo; JuegosFamilia abre la tiendita y limpia la URL.
   const [porQr, setPorQr] = useState(() => {
@@ -79,7 +93,6 @@ export default function Familia() {
       return false
     }
   })
-  const [hijoActivo, setHijoActivo] = useState('')
   // Hijos que el padre agregó solo. `null` mientras la tabla no exista (el
   // frontend sale antes que la migración): entonces sólo se entra con código.
   const [propios, setPropios] = useState(null)
@@ -99,13 +112,13 @@ export default function Familia() {
       setRegistros(r)
       setPropios(p)
       setError('')
-      if (!h.length && !p?.length) setVista(p ? 'agregar' : 'vincular')
+      if (!h.length && !p?.length) setVista(p ? 'agregar' : 'vincular', { reemplazar: true })
     } catch (err) {
       if (err.sinActivar) setSinActivar(true)
       else setError(traducirError(err))
       setHijos([])
     }
-  }, [])
+  }, [setVista])
 
   useEffect(() => {
     if (!user) return
@@ -162,6 +175,16 @@ export default function Familia() {
     (h) => !h.codigo || !codigosVinculados.has(h.codigo),
   )
   const hayHijos = Boolean(hijos?.length || propiosSueltos.length)
+  // A dónde lleva el «← Volver» de arriba: el código y «agrégalo tú» vuelven a
+  // la elección; lo demás, al Inicio. Sin hijos todavía no hay Inicio al que ir.
+  const atras =
+    vista === 'inicio'
+      ? null
+      : (vista === 'vincular' || vista === 'nuevoHijo') && propios
+        ? 'agregar'
+        : hayHijos
+          ? 'inicio'
+          : null
 
   if (sinActivar) {
     return (
@@ -307,6 +330,7 @@ export default function Familia() {
                   : 'Espacio familia'
       }
       onSalir={signOut}
+      onAtras={atras ? () => setVista(atras) : undefined}
       amplio={vista === 'inicio' || vista === 'avance'}
       pie={
         hayHijos ? (
@@ -337,14 +361,12 @@ export default function Familia() {
         <NuevoHijo
           propios={propios}
           onExistente={(h) => {
-            setHijoActivo(h.id)
-            setVista('aprendizajes')
+            abrirHijo(h.id, 'aprendizajes')
           }}
           onCancelar={() => setVista(hayHijos ? 'inicio' : 'agregar')}
           onAgregado={(h) => {
             setPropios((ps) => [...(ps ?? []), h])
-            setHijoActivo(h.id)
-            setVista('aprendizajes')
+            abrirHijo(h.id, 'aprendizajes')
           }}
         />
       ) : null}
@@ -403,12 +425,10 @@ export default function Familia() {
                       hijo={h}
                       propio={unido}
                       onActividad={() => {
-                        setHijoActivo(h.codigo)
-                        setVista('actividad')
+                        abrirHijo(h.codigo, 'actividad')
                       }}
                       onPropio={() => {
-                        setHijoActivo(unido.id)
-                        setVista('aprendizajes')
+                        abrirHijo(unido.id, 'aprendizajes')
                       }}
                     />
                   )
@@ -419,8 +439,7 @@ export default function Familia() {
                     hijo={h}
                     registros={registros}
                     onAbrir={() => {
-                      setHijoActivo(h.id)
-                      setVista('aprendizajes')
+                      abrirHijo(h.id, 'aprendizajes')
                     }}
                   />
                 ))}
@@ -491,6 +510,7 @@ function Pantalla({
   titulo = 'Espacio familia',
   subtitulo = 'pdcfaster · Familia',
   onSalir,
+  onAtras,
   pie,
   amplio = false,
   children,
@@ -530,6 +550,18 @@ function Pantalla({
             </button>
           ) : null}
         </div>
+        {/* Un «Volver» a la vista en cada pantalla que no es el Inicio. */}
+        {onAtras ? (
+          <div className={`mx-auto mt-3 ${ancho} md:px-6`}>
+            <button
+              type="button"
+              onClick={onAtras}
+              className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"
+            >
+              ← Volver
+            </button>
+          </div>
+        ) : null}
         <h1
           className={`mx-auto mt-3 ${ancho} font-display text-2xl font-extrabold leading-tight md:px-6 md:text-3xl`}
         >

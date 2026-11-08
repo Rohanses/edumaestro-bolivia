@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { pasoDeJuego, usePantallaFamilia } from '../../lib/historialFamilia.js'
 import { APRENDIZAJES } from '../../lib/familiaAprendizajesIndice.js'
 import {
   actividadDeAprendizaje,
@@ -159,7 +160,12 @@ export default function JuegosFamilia({
 }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
-  const [pantalla, setPantalla] = useState(() => primeraPantalla(hijo, pase))
+  // Cada pantalla deja su paso en el historial: el atrás del celular vuelve a
+  // la anterior (lib/historialFamilia.js). Un juego y lo que sale de él (su
+  // resultado, el reto, la actividad siguiente) cuentan como un solo paso.
+  const [pantalla, setPantalla] = usePantallaFamilia(1, () => primeraPantalla(hijo, pase), {
+    reemplazar: pasoDeJuego,
+  })
   // Que el QR no vuelva a abrir la tiendita al recargar o al cambiar de hijo.
   useEffect(() => {
     try {
