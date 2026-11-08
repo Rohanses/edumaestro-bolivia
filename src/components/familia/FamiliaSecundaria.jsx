@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { pasoDeJuego, usePantallaFamilia } from '../../lib/historialFamilia.js'
 import { cursoDelHijo } from '../../lib/familiaHijos.js'
 import GuiaFamilia, { TarjetaGuia } from './GuiaFamilia.jsx'
 import {
@@ -87,7 +88,12 @@ export default function FamiliaSecundaria({
 }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
-  const [pantalla, setPantalla] = useState({ tipo: 'inicio' })
+  // El atrás del celular vuelve a la pantalla anterior (lib/historialFamilia.js).
+  const [pantalla, setPantalla] = usePantallaFamilia(
+    1,
+    { tipo: 'inicio' },
+    { reemplazar: pasoDeJuego },
+  )
   const [fiestas, setFiestas] = useState([])
   // Lo de la última ronda de cada capacidad, para no repetir textos seguidos.
   const usados = useRef({})
