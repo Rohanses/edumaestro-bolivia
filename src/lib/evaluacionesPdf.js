@@ -1,6 +1,15 @@
 import autoTable from 'jspdf-autotable'
 import { COMPRIMIR } from './pdfComprimido.js'
-import { ANULADA, LETRAS, analisisPorPregunta, corregir, puntajeDePrueba } from './hojaRespuestas.js'
+import {
+  ANULADA,
+  TIPOS,
+  analisisPorPregunta,
+  corregir,
+  etiquetasDe,
+  ordenDeVersion,
+  puntajeDePrueba,
+  tipoDe,
+} from './hojaRespuestas.js'
 import { claveEstudiante } from './asistenciaCuaderno.js'
 import { crearCuestionarioPdf, crearHojasPdf } from './hojaRespuestasPdf.js'
 import { cursosDeEvaluacion } from './evaluacionesCuaderno.js'
@@ -84,27 +93,43 @@ function paginaClave(doc, { evaluacion, config }) {
     txt(config.institucion),
     'Sólo para el maestro',
   ])
+  // Con dos versiones, una columna de claves por versión: la B en su orden.
+  const versiones = t.prueba.versiones ? ['A', 'B'] : ['A']
   const filas = 20
   const colAncho = 34
-  doc.setFontSize(11)
-  t.prueba.preguntas.forEach((p, i) => {
-    const x = M + Math.floor(i / filas) * colAncho
-    const y = M + 18 + (i % filas) * 7
-    doc.setFont('helvetica', 'normal')
-    doc.setTextColor(...COLOR.suave)
-    doc.text(`${i + 1}.`, x + 8, y, { align: 'right' })
-    doc.setFont('helvetica', 'bold')
-    doc.setTextColor(...COLOR.texto)
-    const marca =
-      p.anulada === ANULADA.QUITAR
-        ? 'anulada'
-        : p.anulada === ANULADA.TODOS
-          ? 'buena a todos'
-          : Number.isInteger(p.correcta)
-            ? LETRAS[p.correcta]
-            : '_'
-    doc.text(marca, x + 11, y)
-  })
+  let x0 = M
+  for (const v of versiones) {
+    const orden = ordenDeVersion(t.prueba, v)
+    if (versiones.length > 1) {
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(11)
+      doc.setTextColor(...COLOR.primario)
+      doc.text(`VERSIÓN ${v}`, x0, M + 15)
+    }
+    doc.setFontSize(10)
+    orden.forEach((original, i) => {
+      const p = t.prueba.preguntas[original]
+      const x = x0 + Math.floor(i / filas) * colAncho
+      const y = M + 22 + (i % filas) * 7
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(...COLOR.suave)
+      doc.text(`${i + 1}.`, x + 8, y, { align: 'right' })
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(...COLOR.texto)
+      const marca =
+        p.anulada === ANULADA.QUITAR
+          ? 'anulada'
+          : p.anulada === ANULADA.TODOS
+            ? 'buena a todos'
+            : tipoDe(p) === TIPOS.ABIERTA
+              ? `abierta (0-${p.opciones.length - 1})`
+              : Number.isInteger(p.correcta)
+                ? etiquetasDe(p)[p.correcta]
+                : '_'
+      doc.text(marca, x + 11, y)
+    })
+    x0 += Math.ceil(orden.length / filas) * colAncho + 8
+  }
 }
 
 /** Los resultados de una prueba en un curso: aciertos por estudiante. */
@@ -230,13 +255,16 @@ async function agregarPruebas(doc, { porPrueba, config, soloCuestionarios = fals
   if (!soloClaves) {
     for (const p of porPrueba.filter((x) => x.cuestionario)) {
       const item = p.evaluacion.items[0]
-      await crearCuestionarioPdf({
-        trabajo: item.trabajo,
-        curso: item.curso,
-        config,
-        doc,
-        cursoTexto: cursosDeEvaluacion(p.evaluacion),
-      })
+      for (const version of item.trabajo.prueba.versiones ? ['A', 'B'] : ['A']) {
+        await crearCuestionarioPdf({
+          trabajo: item.trabajo,
+          curso: item.curso,
+          config,
+          doc,
+          cursoTexto: cursosDeEvaluacion(p.evaluacion),
+          version,
+        })
+      }
     }
   }
   if (!soloCuestionarios) {

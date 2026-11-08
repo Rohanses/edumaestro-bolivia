@@ -48,7 +48,7 @@ const columnasQueEntran = (opciones) =>
  * `opcionesPorPregunta` permite que una pregunta de verdadero/falso tenga dos
  * burbujas y no cinco: las que no se imprimen tampoco se leen.
  */
-export function disenoHoja(n, opciones = 4, opcionesPorPregunta = []) {
+export function disenoHoja(n, opciones = 4, opcionesPorPregunta = [], etiquetasPorPregunta = []) {
   const total = Math.max(1, Math.min(MAX_PREGUNTAS, Math.round(Number(n) || 0)))
   const anchoOpc = Math.max(MIN_OPCIONES, Math.min(MAX_OPCIONES, Math.round(Number(opciones) || 4)))
   const columnas = columnasQueEntran(anchoOpc)
@@ -81,7 +81,7 @@ export function disenoHoja(n, opciones = 4, opcionesPorPregunta = []) {
       xNumero,
       y,
       burbujas: Array.from({ length: propias }, (_, k) => ({
-        letra: LETRAS[k],
+        letra: etiquetasPorPregunta[i]?.[k] ?? LETRAS[k],
         x: xNumero + ANCHO_NUMERO + RADIO + k * PASO_OPCION,
         y,
         r: RADIO,
@@ -114,15 +114,103 @@ export function disenoHoja(n, opciones = 4, opcionesPorPregunta = []) {
  * se pierde no expone a nadie.
  */
 export const PREFIJO_HOJA = 'pdcfaster:hoja:'
-export const textoQRHoja = (pruebaId, codigoEstudiante) =>
-  `${PREFIJO_HOJA}${pruebaId}:${codigoEstudiante}`
+export const textoQRHoja = (pruebaId, codigoEstudiante, version = 'A') =>
+  `${PREFIJO_HOJA}${pruebaId}:${codigoEstudiante}${version === 'B' ? ':B' : ''}`
 
-/** `{ pruebaId, codigo }` o `null` si el QR no es de una hoja de PDCFast. */
+/** `{ pruebaId, codigo, version }` o `null` si el QR no es de una hoja de PDCFast. */
 export function leerQRHoja(texto) {
   const crudo = String(texto ?? '').trim()
   if (!crudo.startsWith(PREFIJO_HOJA)) return null
-  const [pruebaId, codigo] = crudo.slice(PREFIJO_HOJA.length).split(':')
-  return pruebaId && codigo ? { pruebaId, codigo } : null
+  const [pruebaId, codigo, version] = crudo.slice(PREFIJO_HOJA.length).split(':')
+  return pruebaId && codigo ? { pruebaId, codigo, version: version === 'B' ? 'B' : 'A' } : null
+}
+
+// ── Tipos de pregunta y versiones (parte 3, 08-11-2026) ──────────────────────
+
+/**
+ * Además de la opción múltiple, la hoja admite (ideas de ZipGrade):
+ *  · 'vf': verdadero o falso. Dos burbujas rotuladas V y F.
+ *  · 'abierta': la responde el estudiante en el cuestionario; el maestro la
+ *    corrige a mano y rellena en la hoja cuántos puntos sacó (0, 1, 2…). La
+ *    cámara suma esos puntos con los demás. Sus burbujas son `opciones`
+ *    (valor + 1), así la geometría de la hoja no cambia de reglas.
+ */
+export const TIPOS = { OPCION: 'opcion', VF: 'vf', ABIERTA: 'abierta' }
+export const MAX_VALOR = 4
+
+export const tipoDe = (p) =>
+  p?.tipo === TIPOS.VF || p?.tipo === TIPOS.ABIERTA ? p.tipo : TIPOS.OPCION
+
+/** Lo que se imprime en cada burbuja de la pregunta. */
+export function etiquetasDe(p) {
+  const t = tipoDe(p)
+  if (t === TIPOS.VF) return ['V', 'F']
+  if (t === TIPOS.ABIERTA) return (p.opciones ?? []).map((_, k) => String(k))
+  return LETRAS
+}
+
+/**
+ * El orden de las preguntas en una versión. La A es el orden del maestro; la B
+ * baraja las preguntas, pero sólo entre las que tienen la MISMA forma (mismo
+ * tipo y mismo número de burbujas): así las dos hojas tienen la misma
+ * geometría y el lector no necesita saber la versión antes de leer el QR.
+ * Es fija para la prueba (sale de `prueba.semilla`), igual en todos los paralelos.
+ * @returns orden[posición en la hoja] = índice de la pregunta original
+ */
+export function ordenDeVersion(prueba, version = 'A') {
+  const n = prueba?.preguntas?.length ?? 0
+  const identidad = Array.from({ length: n }, (_, i) => i)
+  if (version !== 'B' || !prueba?.versiones) return identidad
+  let x = [...String(prueba.semilla ?? 'pdcfaster')].reduce(
+    (h, c) => (h * 31 + c.charCodeAt(0)) >>> 0,
+    7,
+  )
+  const azar = () => (x = (x * 1103515245 + 12345) >>> 0) / 4294967296
+  const forma = (p) => `${tipoDe(p)}:${p.opciones.length}`
+  const grupos = new Map()
+  identidad.forEach((i) => {
+    const f = forma(prueba.preguntas[i])
+    if (!grupos.has(f)) grupos.set(f, [])
+    grupos.get(f).push(i)
+  })
+  const orden = [...identidad]
+  for (const posiciones of grupos.values()) {
+    const barajadas = [...posiciones]
+    for (let k = barajadas.length - 1; k > 0; k--) {
+      const j = Math.floor(azar() * (k + 1))
+      ;[barajadas[k], barajadas[j]] = [barajadas[j], barajadas[k]]
+    }
+    // Si quedó igual (grupo de 1 o mala suerte), se corre en uno.
+    if (barajadas.length > 1 && barajadas.every((v, k) => v === posiciones[k]))
+      barajadas.push(barajadas.shift())
+    posiciones.forEach((pos, k) => (orden[pos] = barajadas[k]))
+  }
+  return orden
+}
+
+/** Lo leído en la hoja de una versión, puesto en el orden original de la prueba. */
+export function aOrdenOriginal(leido = [], orden = []) {
+  const salida = Array(orden.length).fill(null)
+  orden.forEach((original, pos) => (salida[original] = leido[pos] ?? null))
+  return salida
+}
+
+/** El diseño de ESTA prueba (y versión): burbujas y rótulos de cada pregunta. */
+export function disenoDePrueba(prueba, version = 'A') {
+  const orden = ordenDeVersion(prueba, version)
+  const enHoja = orden.map((i) => prueba.preguntas[i])
+  const ancho = Math.max(prueba.opciones ?? 4, ...enHoja.map((p) => p.opciones.length))
+  const d = disenoHoja(
+    enHoja.length,
+    ancho,
+    enHoja.map((p) => p.opciones.length),
+    enHoja.map(etiquetasDe),
+  )
+  return {
+    ...d,
+    orden,
+    preguntas: d.preguntas.map((q, k) => ({ ...q, tipo: tipoDe(enHoja[k]) })),
+  }
 }
 
 // ── Corregir ─────────────────────────────────────────────────────────────────
@@ -146,10 +234,25 @@ export function corregir(preguntas = [], respuestas = []) {
     if (p.anulada === ANULADA.TODOS) return true
     const r = respuestas[i]
     if (r === undefined || r === EN_BLANCO || r === DOBLE) return null
+    if (tipoDe(p) === TIPOS.ABIERTA) return r >= valorDe(p) ? true : r > 0 ? 'parcial' : false
     return r === p.correcta
   })
-  const aciertos = preguntas.reduce((s, p, i) => s + (detalle[i] === true ? valorDe(p) : 0), 0)
+  const aciertos = preguntas.reduce((s, p, i) => s + puntosDe(p, detalle[i], respuestas[i]), 0)
   return { aciertos, total: puntajeDePrueba(preguntas), detalle }
+}
+
+/** Los puntos que da una pregunta según lo que salió al corregirla. */
+function puntosDe(p, detalle, r) {
+  if (detalle === true) return valorDe(p)
+  if (detalle === 'parcial') return Math.min(valorDe(p), r)
+  return 0
+}
+
+/** Qué fracción de la pregunta sacó una hoja (0 a 1): sirve para el análisis. */
+export function fraccionDe(p, r) {
+  if (r === undefined || r === EN_BLANCO || r === DOBLE) return 0
+  if (tipoDe(p) === TIPOS.ABIERTA) return Math.min(1, Math.max(0, r) / valorDe(p))
+  return r === p.correcta ? 1 : 0
 }
 
 /**
@@ -162,7 +265,10 @@ export function corregir(preguntas = [], respuestas = []) {
 export const ANULADA = { QUITAR: 'quitar', TODOS: 'todos' }
 
 /** Lo que vale una pregunta (1 punto; desde la parte 3 puede valer más). */
-export const valorDe = (p) => (Number.isInteger(p?.valor) && p.valor > 0 ? p.valor : 1)
+export const valorDe = (p) => {
+  if (tipoDe(p) === TIPOS.ABIERTA) return Math.max(1, (p.opciones?.length ?? 3) - 1)
+  return Number.isInteger(p?.valor) && p.valor > 0 ? p.valor : 1
+}
 
 /** Sobre cuánto se califica la prueba: las preguntas que cuentan, con su valor. */
 export const puntajeDePrueba = (preguntas = []) =>
@@ -191,31 +297,28 @@ export function analisisPorPregunta(preguntas = [], lecturas = {}) {
   const n = Math.round(conNota.length * 0.27)
   const arriba = conNota.length >= MIN_HOJAS_DISCRIMINACION ? conNota.slice(0, n) : []
   const abajo = conNota.length >= MIN_HOJAS_DISCRIMINACION ? conNota.slice(-n) : []
-  const acierta = (r, i, p) => r[i] === p.correcta
+  const suma = (lista, i, p) => lista.reduce((s, h) => s + fraccionDe(p, h.r[i]), 0)
   return preguntas.map((p, i) => {
     const elegidas = {}
     let aciertos = 0
+    const abierta = tipoDe(p) === TIPOS.ABIERTA
     for (const { r } of hojas) {
-      if (acierta(r, i, p)) aciertos++
-      else if (Number.isInteger(r[i]) && r[i] >= 0) elegidas[r[i]] = (elegidas[r[i]] ?? 0) + 1
+      aciertos += fraccionDe(p, r[i])
+      if (!abierta && r[i] !== p.correcta && Number.isInteger(r[i]) && r[i] >= 0)
+        elegidas[r[i]] = (elegidas[r[i]] ?? 0) + 1
     }
     const [masElegida] = Object.entries(elegidas).sort((a, b) => b[1] - a[1])
     // Con pocas hojas no hay «arriba» ni «abajo»: no se calcula (antes salía 0
     // y la tarjeta decía «no distingue» con sólo 2 hojas leídas).
     const discriminacion =
       arriba.length > 0
-        ? Math.round(
-            ((arriba.filter((h) => acierta(h.r, i, p)).length -
-              abajo.filter((h) => acierta(h.r, i, p)).length) /
-              n) *
-              100,
-          ) / 100
+        ? Math.round(((suma(arriba, i, p) - suma(abajo, i, p)) / n) * 100) / 100
         : null
     return {
       numero: i + 1,
       porcentaje: hojas.length ? Math.round((aciertos / hojas.length) * 100) : null,
       masElegidaMal: masElegida
-        ? { letra: LETRAS[Number(masElegida[0])], veces: masElegida[1] }
+        ? { letra: etiquetasDe(p)[Number(masElegida[0])], veces: masElegida[1] }
         : null,
       discriminacion,
       anulada: p.anulada ?? null,
