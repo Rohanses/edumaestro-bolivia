@@ -1,4 +1,4 @@
-import { MAX_OPCIONES, MAX_PREGUNTAS, MIN_OPCIONES, corregir } from './hojaRespuestas.js'
+import { ANULADA, MAX_OPCIONES, MAX_PREGUNTAS, MIN_OPCIONES, corregir, puntajeDePrueba } from './hojaRespuestas.js'
 import { agregarTrabajo } from './trabajosCuaderno.js'
 import { ponerNota } from './notasDeClase.js'
 
@@ -52,8 +52,23 @@ export function crearPrueba(trabajos, cursoId, { titulo, fecha, preguntas = 10, 
 export const claveCompleta = (prueba) =>
   Boolean(prueba?.preguntas?.length) &&
   prueba.preguntas.every(
-    (p) => Number.isInteger(p.correcta) && p.correcta >= 0 && p.correcta < p.opciones.length,
+    (p) =>
+      p.anulada === ANULADA.QUITAR ||
+      p.anulada === ANULADA.TODOS ||
+      (Number.isInteger(p.correcta) && p.correcta >= 0 && p.correcta < p.opciones.length),
   )
+
+/** Anula una pregunta («quitar» o «todos») o, con null, la vuelve a contar. */
+export function anularPregunta(prueba, i, modo) {
+  return {
+    ...prueba,
+    preguntas: prueba.preguntas.map((p, k) => {
+      if (k !== i) return p
+      const { anulada: _fuera, ...resto } = p
+      return modo === ANULADA.QUITAR || modo === ANULADA.TODOS ? { ...resto, anulada: modo } : resto
+    }),
+  }
+}
 
 /** Las notas de todas las hojas leídas, recalculadas con la clave actual. */
 function recalificar(notas, { cursoId, trabajo, lecturasPrueba }) {
@@ -79,7 +94,8 @@ export function editarPrueba({ trabajos, notas, lecturas }, cursoId, id, prueba)
   const lista = trabajos?.[cursoId] ?? []
   const actual = lista.find((t) => t.id === id)
   if (!actual) return { trabajos, notas }
-  const trabajo = { ...actual, prueba, sobre: prueba.preguntas.length }
+  // «sobre» sigue al puntaje: sin las preguntas quitadas y con el valor de cada una.
+  const trabajo = { ...actual, prueba, sobre: Math.max(1, puntajeDePrueba(prueba.preguntas)) }
   return {
     trabajos: { ...trabajos, [cursoId]: lista.map((t) => (t.id === id ? trabajo : t)) },
     notas: claveCompleta(prueba)

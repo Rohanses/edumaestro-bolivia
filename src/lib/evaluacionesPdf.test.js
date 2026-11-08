@@ -54,4 +54,12 @@ describe('imprimir varias pruebas', () => {
     const n = await Promise.all(r.archivos.map((a) => paginas(new Blob([a.datos]))))
     expect(n).toEqual([1, 2, 1])
   })
+
+  it('notas del trimestre: una tabla por curso con todas sus pruebas', async () => {
+    const que = { notas: true }
+    const plan = planDeImpresion(evaluaciones(), que)
+    const r = await armarImpresion({ plan, que, titulo: 'Notas' })
+    // separador + tabla de 3.° A, separador + tabla de 3.° B
+    expect(await paginas(r.blob)).toBe(4)
+  })
 })
