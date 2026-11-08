@@ -195,6 +195,17 @@ export async function familiasDelCurso(cursoId) {
   return { codigos: codigos ?? [], vinculos: vinculos ?? [], registros: registros ?? [] }
 }
 
+/**
+ * Refuerzo en casa (2026-11-08-refuerzo-en-casa.sql): el avance en el camino y
+ * lo que contaron las familias, de los hijos unidos a los códigos de ESTE
+ * maestro en ESTE curso. Sin la función en la base, `sinActivar`.
+ */
+export async function recorridoDelCurso(cursoId) {
+  const { data, error } = await supabase.rpc('familia_recorrido_docente', { p_curso_id: cursoId })
+  revisar(error)
+  return data ?? []
+}
+
 /** Crea o actualiza los códigos del curso (uno por estudiante). */
 export async function guardarCodigos(filas) {
   const id = await uid()

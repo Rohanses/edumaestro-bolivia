@@ -43,6 +43,7 @@ import {
 } from '../lib/familiaHijos.js'
 import { actividadSecundaria, capacidadFamilia } from '../lib/familiaSecundaria/capacidades.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
+import { esAprendizaje } from '../lib/refuerzoCasa.js'
 import { traducirError } from '../lib/traducirError.js'
 import { estadoPaseHijo } from '../lib/paseFamilia.js'
 import { esIlimitado } from '../lib/planes.js'
@@ -157,6 +158,12 @@ export default function Familia() {
     profile?.rol === 'admin' ||
     (esIlimitado(profile) && indiceHijo >= 0 && indiceHijo < HIJOS_PROMO)
   const pase = propio ? estadoPaseHijo(propio, undefined, { admin: sinCobro }) : null
+  // Refuerzo en casa (08-11-2026): el aprendizaje que mandó su maestro con el código.
+  const delCodigo = propio?.codigo ? hijos?.find((h) => h.codigo === propio.codigo) : null
+  const encargo =
+    delCodigo && esAprendizaje(delCodigo.ind_id)
+      ? { id: delCodigo.ind_id, docente: delCodigo.docente_nombre ?? '' }
+      : null
   const alPagar = (h) => {
     if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? h : x)))
     refreshProfile()
@@ -241,6 +248,7 @@ export default function Familia() {
     return (
       <JuegosFamilia
         hijo={propio}
+        encargo={encargo}
         pase={pase}
         onPagado={alPagar}
         cuenta={cuenta}
@@ -375,10 +383,15 @@ export default function Familia() {
         <Vincular
           primero={!hayHijos}
           propios={propiosSueltos.filter((h) => !h.codigo)}
-          onVinculado={(h, unidoA) => {
+          onVinculado={(h, unidoA, creado) => {
             setHijos((hs) => [...(hs ?? []).filter((x) => x.codigo !== h.codigo), h])
             if (unidoA)
               setPropios((ps) => ps.map((x) => (x.id === unidoA ? { ...x, codigo: h.codigo } : x)))
+            if (creado) {
+              // Refuerzo en casa: directo a su camino, que empieza con la prueba de inicio.
+              setPropios((ps) => [...(ps ?? []), creado])
+              return abrirHijo(creado.id, 'aprendizajes')
+            }
             setVista('inicio')
           }}
         />
@@ -429,6 +442,10 @@ export default function Familia() {
                       }}
                       onPropio={() => {
                         abrirHijo(unido.id, 'aprendizajes')
+                      }}
+                      onCamino={(creado) => {
+                        setPropios((ps) => [...(ps ?? []), creado])
+                        abrirHijo(creado.id, 'aprendizajes')
                       }}
                     />
                   )
@@ -630,7 +647,11 @@ function Etapas({ nivel }) {
   )
 }
 
-function TarjetaHijo({ hijo, propio, onActividad, onPropio }) {
+function TarjetaHijo({ hijo, propio, onActividad, onPropio, onCamino }) {
+  // Refuerzo en casa: el maestro mandó un aprendizaje del camino. Todo se hace
+  // ahí (prueba de inicio, juegos, actividades, prueba de cierre).
+  if (esAprendizaje(hijo.ind_id))
+    return <TarjetaRefuerzo hijo={hijo} propio={propio} onPropio={onPropio} onCamino={onCamino} />
   const act = actividadDeCasa({
     areaClave: hijo.area_clave,
     indId: hijo.ind_id,
@@ -694,10 +715,156 @@ function TarjetaHijo({ hijo, propio, onActividad, onPropio }) {
   )
 }
 
+/**
+ * Refuerzo en casa: el hijo del código se crea con su camino de juegos, ya unido
+ * al código. Del código salen el nombre, el curso y el colegio; la familia sólo
+ * dice dónde viven (la base lo pide para todos los hijos).
+ */
+/**
+ * La nómina del SIE trae «APELLIDOS NOMBRES»: con tres palabras o más, las dos
+ * primeras son los apellidos. Kusi lo saluda por su nombre, no por apellido.
+ */
+function nombreDePila(nombre) {
+  const p = String(nombre ?? '').trim().split(/\s+/).filter(Boolean)
+  const pila = p.length >= 3 ? p.slice(2) : p.length === 2 ? p.slice(1) : p
+  return pila.join(' ').slice(0, 40)
+}
+
+async function crearCaminoDelCodigo(c, lugar) {
+  if (!DEPARTAMENTOS_BOLIVIA.includes(lugar.departamento)) throw new Error('Elige el departamento.')
+  if (String(lugar.municipio ?? '').trim().length < 2)
+    throw new Error('Escribe el municipio o la ciudad.')
+  const grado = Number(String(c.grado ?? '').match(/\d/)?.[0] ?? 0)
+  const paralelo = String(c.curso_label ?? '').match(/\b([A-Z])\b/)?.[1] ?? ''
+  const ue = String(c.unidad_educativa ?? '').trim()
+  return agregarHijo({
+    ...filaHijo({
+      apodo: nombreDePila(c.estudiante),
+      nivel: c.area_clave === 'ini' ? 'Inicial' : 'Primaria',
+      grado,
+      paralelo,
+      departamento: lugar.departamento,
+      municipio: lugar.municipio,
+      unidad_educativa: ue.length >= 3 ? ue : 'Sin dato',
+    }),
+    codigo: c.codigo,
+  })
+}
+
+function LugarDelHijo({ lugar, onCambiar }) {
+  const campo = 'mt-1 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm font-normal'
+  return (
+    <div className="mt-3 grid grid-cols-2 gap-2">
+      <label htmlFor="codigo-departamento" className="text-sm font-semibold text-slate-700">
+        Departamento
+        <select
+          id="codigo-departamento"
+          value={lugar.departamento}
+          onChange={(e) => onCambiar({ ...lugar, departamento: e.target.value })}
+          className={campo}
+        >
+          <option value="">Elige</option>
+          {DEPARTAMENTOS_BOLIVIA.map((d) => (
+            <option key={d}>{d}</option>
+          ))}
+        </select>
+      </label>
+      <label htmlFor="codigo-municipio" className="text-sm font-semibold text-slate-700">
+        Municipio o ciudad
+        <input
+          id="codigo-municipio"
+          value={lugar.municipio}
+          maxLength={80}
+          placeholder="Ej.: El Alto"
+          onChange={(e) => onCambiar({ ...lugar, municipio: e.target.value })}
+          className={campo}
+        />
+      </label>
+    </div>
+  )
+}
+
+/** La tarjeta del hijo cuando el maestro mandó un aprendizaje del camino. */
+function TarjetaRefuerzo({ hijo, propio, onPropio, onCamino }) {
+  const [abierto, setAbierto] = useState(false)
+  const [lugar, setLugar] = useState({ departamento: '', municipio: '' })
+  const [creando, setCreando] = useState(false)
+  const [error, setError] = useState('')
+  const area = AREAS_REFUERZO[hijo.area_clave]?.nombre ?? ''
+  return (
+    <section className="rounded-2xl bg-card p-4 shadow-sm">
+      <div className="flex items-center gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/15 font-display text-lg font-extrabold text-accent-strong">
+          {hijo.estudiante.charAt(0)}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-bold text-slate-900">{hijo.estudiante}</p>
+          <p className="text-xs leading-snug text-slate-500">
+            {[hijo.curso_label, area].filter(Boolean).join(' · ')}
+            {hijo.docente_nombre ? (
+              <>
+                <br />
+                Prof. {hijo.docente_nombre}
+              </>
+            ) : null}
+          </p>
+        </div>
+      </div>
+      <p className="mt-3 text-sm leading-relaxed text-slate-600">
+        Su maestro pide reforzar en casa: <strong className="text-slate-800">{hijo.indicador}</strong>
+      </p>
+      {propio ? (
+        <button
+          type="button"
+          onClick={onPropio}
+          className="mt-3 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white"
+        >
+          {propio.nivel === 'Inicial' ? '📚 Sus actividades' : '🎮 Su camino y sus juegos'} ›
+        </button>
+      ) : abierto ? (
+        <>
+          <LugarDelHijo lugar={lugar} onCambiar={setLugar} />
+          <Button
+            size="lg"
+            className="mt-3 w-full"
+            loading={creando}
+            onClick={async () => {
+              setCreando(true)
+              setError('')
+              try {
+                onCamino(await crearCaminoDelCodigo(hijo, lugar))
+              } catch (err) {
+                setError(/^(Elige|Escribe)/.test(err.message) ? err.message : traducirError(err))
+              } finally {
+                setCreando(false)
+              }
+            }}
+          >
+            Empezar su camino
+          </Button>
+          {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAbierto(true)}
+          className="mt-3 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white"
+        >
+          Empezar su camino ›
+        </button>
+      )}
+      <p className="mt-2 text-xs text-slate-500">
+        Su maestro ve cómo avanza en este aprendizaje: los días que practicó y lo que resolvió.
+      </p>
+    </section>
+  )
+}
+
 function Vincular({ primero, propios = [], onVinculado }) {
   const [texto, setTexto] = useState('')
   const [encontrado, setEncontrado] = useState(null)
   const [mismo, setMismo] = useState('')
+  const [lugar, setLugar] = useState({ departamento: '', municipio: '' })
   const [uniendo, setUniendo] = useState(false)
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -768,11 +935,27 @@ function Vincular({ primero, propios = [], onVinculado }) {
             </select>
           </label>
         ) : null}
+        {!mismo && esAprendizaje(encontrado.ind_id) ? (
+          <LugarDelHijo lugar={lugar} onCambiar={setLugar} />
+        ) : null}
         <Button
           size="lg"
           className="mt-3 w-full"
           loading={uniendo}
           onClick={async () => {
+            // Refuerzo en casa: un hijo nuevo con su camino, ya unido al código.
+            if (!mismo && esAprendizaje(encontrado.ind_id)) {
+              setUniendo(true)
+              setError('')
+              try {
+                onVinculado(encontrado, null, await crearCaminoDelCodigo(encontrado, lugar))
+              } catch (err) {
+                setError(/^(Elige|Escribe)/.test(err.message) ? err.message : traducirError(err))
+              } finally {
+                setUniendo(false)
+              }
+              return
+            }
             // Mismo hijo: se une con el código y no queda registrado dos veces.
             let unido = null
             if (mismo) {
@@ -790,8 +973,9 @@ function Vincular({ primero, propios = [], onVinculado }) {
             onVinculado(encontrado, unido)
           }}
         >
-          Listo, ver su actividad
+          {!mismo && esAprendizaje(encontrado.ind_id) ? 'Empezar su camino' : 'Listo, ver su actividad'}
         </Button>
+        {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
       </section>
     )
   }
