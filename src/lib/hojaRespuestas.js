@@ -138,7 +138,8 @@ export function leerQRHoja(texto) {
 export const TIPOS = { OPCION: 'opcion', VF: 'vf', ABIERTA: 'abierta' }
 export const MAX_VALOR = 4
 
-export const tipoDe = (p) => (p?.tipo === TIPOS.VF || p?.tipo === TIPOS.ABIERTA ? p.tipo : TIPOS.OPCION)
+export const tipoDe = (p) =>
+  p?.tipo === TIPOS.VF || p?.tipo === TIPOS.ABIERTA ? p.tipo : TIPOS.OPCION
 
 /** Lo que se imprime en cada burbuja de la pregunta. */
 export function etiquetasDe(p) {
@@ -160,8 +161,11 @@ export function ordenDeVersion(prueba, version = 'A') {
   const n = prueba?.preguntas?.length ?? 0
   const identidad = Array.from({ length: n }, (_, i) => i)
   if (version !== 'B' || !prueba?.versiones) return identidad
-  let x = [...String(prueba.semilla ?? 'pdcfaster')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
-  const azar = () => ((x = (x * 1103515245 + 12345) >>> 0) / 4294967296)
+  let x = [...String(prueba.semilla ?? 'pdcfaster')].reduce(
+    (h, c) => (h * 31 + c.charCodeAt(0)) >>> 0,
+    7,
+  )
+  const azar = () => (x = (x * 1103515245 + 12345) >>> 0) / 4294967296
   const forma = (p) => `${tipoDe(p)}:${p.opciones.length}`
   const grupos = new Map()
   identidad.forEach((i) => {
@@ -177,7 +181,8 @@ export function ordenDeVersion(prueba, version = 'A') {
       ;[barajadas[k], barajadas[j]] = [barajadas[j], barajadas[k]]
     }
     // Si quedó igual (grupo de 1 o mala suerte), se corre en uno.
-    if (barajadas.length > 1 && barajadas.every((v, k) => v === posiciones[k])) barajadas.push(barajadas.shift())
+    if (barajadas.length > 1 && barajadas.every((v, k) => v === posiciones[k]))
+      barajadas.push(barajadas.shift())
     posiciones.forEach((pos, k) => (orden[pos] = barajadas[k]))
   }
   return orden
@@ -303,8 +308,12 @@ export function analisisPorPregunta(preguntas = [], lecturas = {}) {
         elegidas[r[i]] = (elegidas[r[i]] ?? 0) + 1
     }
     const [masElegida] = Object.entries(elegidas).sort((a, b) => b[1] - a[1])
+    // Con pocas hojas no hay «arriba» ni «abajo»: no se calcula (antes salía 0
+    // y la tarjeta decía «no distingue» con sólo 2 hojas leídas).
     const discriminacion =
-      n > 0 ? Math.round(((suma(arriba, i, p) - suma(abajo, i, p)) / n) * 100) / 100 : null
+      arriba.length > 0
+        ? Math.round(((suma(arriba, i, p) - suma(abajo, i, p)) / n) * 100) / 100
+        : null
     return {
       numero: i + 1,
       porcentaje: hojas.length ? Math.round((aciertos / hojas.length) * 100) : null,
