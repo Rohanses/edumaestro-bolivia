@@ -13,7 +13,7 @@ export default function MembreteDelPDC({ sinMembrete, onCambiar }) {
   useEffect(() => {
     let vivo = true
     obtenerIdentidad()
-      .then((i) => vivo && setEstado(llevaMembrete(i) ? 'con' : 'sin'))
+      .then((i) => vivo && setEstado(llevaMembrete(i) ? (i?.imagenes?.ue ? 'con' : 'bolivia') : 'sin'))
       .catch(() => vivo && setEstado('sin'))
     return () => {
       vivo = false
@@ -30,7 +30,7 @@ export default function MembreteDelPDC({ sinMembrete, onCambiar }) {
         🏫 Agrega el escudo de tu colegio a tus PDC
       </Link>
     )
-  return (
+  const casilla = (
     <label className="flex cursor-pointer items-center justify-center gap-2 px-1 text-xs text-slate-600">
       <input
         type="checkbox"
@@ -38,7 +38,21 @@ export default function MembreteDelPDC({ sinMembrete, onCambiar }) {
         onChange={(e) => onCambiar(!e.target.checked)}
         className="h-4 w-4 accent-[var(--color-primary)]"
       />
-      Con el membrete de mi colegio
+      Con membrete y marca de agua
     </label>
   )
+  // Con sólo el escudo de Bolivia (viene incluido), el camino a subir el del colegio sigue a mano.
+  if (estado === 'bolivia')
+    return (
+      <div className="space-y-1">
+        {casilla}
+        <Link
+          to="/perfil#identidad"
+          className="block px-1 text-center text-xs font-medium text-primary hover:underline"
+        >
+          🏫 Agrega el escudo de tu colegio
+        </Link>
+      </div>
+    )
+  return casilla
 }

@@ -2,6 +2,8 @@ import {
   AlignmentType,
   BorderStyle,
   Header,
+  HorizontalPositionAlign,
+  HorizontalPositionRelativeFrom,
   ImageRun,
   Paragraph,
   Table,
@@ -9,12 +11,15 @@ import {
   TableRow,
   TextRun,
   VerticalAlign,
+  VerticalPositionAlign,
+  VerticalPositionRelativeFrom,
   WidthType,
 } from 'docx'
 import {
   bytesDeDataUrl,
   ladosMembrete,
   lineasMembrete,
+  llevaMarcaDeAgua,
   llevaMembrete,
   obtenerIdentidad,
 } from './identidadInstitucional.js'
@@ -75,7 +80,15 @@ function parrafosTexto(identidad, d, align) {
       new Paragraph({
         alignment: align,
         children: [
-          new TextRun({ text: l.nombre, bold: true, size: 24, color: hex(identidad.color1) }),
+          new TextRun({
+            text: l.nombre,
+            bold: true,
+            size: 24,
+            color: hex(identidad.color1),
+            // Letra con serifa y espaciada: el membrete es lo formal de la hoja.
+            font: 'Georgia',
+            characterSpacing: 20,
+          }),
         ],
       }),
     )
@@ -83,14 +96,16 @@ function parrafosTexto(identidad, d, align) {
     p.push(
       new Paragraph({
         alignment: align,
-        children: [new TextRun({ text: l.datos, size: 16, color: '444444' })],
+        children: [new TextRun({ text: l.datos, size: 16, color: '444444', font: 'Georgia' })],
       }),
     )
   if (conDatos && l.lema)
     p.push(
       new Paragraph({
         alignment: align,
-        children: [new TextRun({ text: l.lema, italics: true, size: 16, color: '444444' })],
+        children: [
+          new TextRun({ text: l.lema, italics: true, size: 16, color: '444444', font: 'Georgia' }),
+        ],
       }),
     )
   return p
@@ -135,6 +150,42 @@ export function tablaMembrete(identidad, d = {}) {
   })
 }
 
+// ≈ 11,7 cm: ocupa el centro de la hoja sin llegar a los bordes, en carta y en oficio.
+const LADO_MARCA_PX = 440
+
+/**
+ * La marca de agua: el escudo aclarado, flotando DETRÁS del texto y centrado en
+ * la PÁGINA (no en el margen). Va dentro del encabezado para que Word la repita
+ * en todas las hojas, y el maestro la puede borrar con doble clic en el
+ * encabezado, como cualquier marca de agua de Word.
+ */
+export function parrafoMarcaDeAgua(identidad, d = {}) {
+  if (!llevaMarcaDeAgua(identidad, { sinMembrete: d.sinMembrete })) return null
+  const data = bytesDeDataUrl(identidad.imagenes.marca)
+  if (!data) return null
+  return new Paragraph({
+    children: [
+      new ImageRun({
+        type: 'png',
+        data,
+        transformation: { width: LADO_MARCA_PX, height: LADO_MARCA_PX },
+        floating: {
+          horizontalPosition: {
+            relative: HorizontalPositionRelativeFrom.PAGE,
+            align: HorizontalPositionAlign.CENTER,
+          },
+          verticalPosition: {
+            relative: VerticalPositionRelativeFrom.PAGE,
+            align: VerticalPositionAlign.CENTER,
+          },
+          behindDocument: true,
+          allowOverlap: true,
+        },
+      }),
+    ],
+  })
+}
+
 /**
  * Lo que cada generador agrega a su sección: `{ headers }` con el membrete, o
  * nada. Nunca lanza: sin identidad, el documento sale como siempre.
@@ -144,14 +195,11 @@ export async function encabezadoInstitucional(d = {}) {
     if (d.sinMembrete) return {}
     const identidad = d.identidad ?? (await obtenerIdentidad())
     const tabla = tablaMembrete(identidad, d)
-    if (!tabla) return {}
-    return {
-      headers: {
-        default: new Header({
-          children: [tabla, new Paragraph({ children: [], spacing: { after: 60 } })],
-        }),
-      },
-    }
+    const marca = parrafoMarcaDeAgua(identidad, d)
+    if (!tabla && !marca) return {}
+    const hijos = tabla ? [tabla, new Paragraph({ children: [], spacing: { after: 60 } })] : []
+    if (marca) hijos.push(marca)
+    return { headers: { default: new Header({ children: hijos }) } }
   } catch {
     return {}
   }

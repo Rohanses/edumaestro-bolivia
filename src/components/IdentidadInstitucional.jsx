@@ -5,9 +5,10 @@ import Input from './ui/Input.jsx'
 import EditorEscudo from './EditorEscudo.jsx'
 import { useToast } from './ui/Toast.jsx'
 import {
+  ESCUDO_BOLIVIA_URL,
   IDENTIDAD_VACIA,
   POSICIONES_MEMBRETE,
-  fijarIdentidad,
+  olvidarIdentidad,
   ladosMembrete,
   lineasMembrete,
   llevaMembrete,
@@ -34,7 +35,7 @@ const ESCUDOS = [
   {
     lado: 'bolivia',
     titulo: 'Escudo de Bolivia',
-    vacio: 'Súbelo una vez; se usa en todos tus documentos.',
+    vacio: 'Ya viene incluido: no tienes que subirlo.',
   },
 ]
 
@@ -142,6 +143,10 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
   const conPerfil = useMemo(
     () => ({
       ...identidad,
+      imagenes: {
+        ...identidad.imagenes,
+        bolivia: identidad.imagenes?.bolivia || ESCUDO_BOLIVIA_URL,
+      },
       unidad_educativa: profile?.unidad_educativa || '',
       distrito: profile?.distrito || '',
     }),
@@ -198,12 +203,9 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
       setIdentidad(nueva)
       setPendientes({})
       setCambios(false)
-      // Los documentos que se bajen desde ahora ya la usan, sin volver a leerla.
-      fijarIdentidad({
-        ...nueva,
-        unidad_educativa: profile?.unidad_educativa || '',
-        distrito: profile?.distrito || '',
-      })
+      // El próximo documento la vuelve a leer, con el escudo de Bolivia incluido
+      // y la marca de agua armada con los escudos nuevos.
+      olvidarIdentidad()
       toast('Listo: tus PDC y tu Cuaderno ya salen con tu membrete.', 'success')
     } catch (err) {
       toast(err.message || 'No se pudo guardar.', 'error')
@@ -212,7 +214,8 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
     }
   }
 
-  const hayEscudo = Boolean(identidad.imagenes?.ue || identidad.imagenes?.bolivia)
+  // El de Bolivia ya viene: lo que falta, si falta, es el del colegio.
+  const hayEscudo = Boolean(identidad.imagenes?.ue)
   const activo = llevaMembrete(conPerfil)
 
   return (
@@ -226,12 +229,10 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
         </div>
         {!abierto && (
           <div className="flex items-center gap-3">
-            {hayEscudo && (
-              <div className="flex gap-1">
-                <Escudo src={identidad.imagenes.bolivia} className="h-10 w-10" />
-                <Escudo src={identidad.imagenes.ue} className="h-10 w-10" />
-              </div>
-            )}
+            <div className="flex gap-1">
+              <Escudo src={conPerfil.imagenes.bolivia} className="h-10 w-10" />
+              <Escudo src={identidad.imagenes.ue} className="h-10 w-10" />
+            </div>
             <Button
               size="sm"
               variant={hayEscudo ? 'secondary' : 'primary'}
@@ -243,7 +244,7 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
           </div>
         )}
       </div>
-      {!abierto && hayEscudo && (
+      {!abierto && (
         <p className={`mt-2 text-xs font-semibold ${activo ? 'text-success' : 'text-slate-500'}`}>
           {activo ? '✓ Tus PDC salen con membrete' : 'El membrete está apagado'}
         </p>
@@ -253,7 +254,9 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
         <div className="mt-4 space-y-5">
           <div className="grid gap-3 sm:grid-cols-2">
             {ESCUDOS.map((e) => {
-              const src = identidad.imagenes?.[e.lado]
+              const propio = identidad.imagenes?.[e.lado]
+              // El de Bolivia viene incluido: se muestra aunque el maestro no suba otro.
+              const src = propio || (e.lado === 'bolivia' ? ESCUDO_BOLIVIA_URL : null)
               return (
                 <div
                   key={e.lado}
@@ -270,16 +273,16 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-slate-800">{e.titulo}</p>
-                    {!src && <p className="text-xs text-slate-500">{e.vacio}</p>}
+                    {!propio && <p className="text-xs text-slate-500">{e.vacio}</p>}
                     <div className="mt-1.5 flex flex-wrap gap-2">
                       <Button
                         size="sm"
                         variant={src ? 'secondary' : 'primary'}
                         onClick={() => archivos[e.lado].current?.click()}
                       >
-                        {src ? 'Cambiar' : 'Subir'}
+                        {propio ? 'Cambiar' : e.lado === 'bolivia' ? 'Usar otra imagen' : 'Subir'}
                       </Button>
-                      {src && (
+                      {propio && (
                         <button
                           type="button"
                           onClick={() => quitar(e.lado)}
@@ -414,6 +417,21 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
                   </span>
                 </span>
               </label>
+              <label className="flex cursor-pointer items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={identidad.membrete.marcaAgua}
+                  onChange={(e) => cambiarMembrete({ marcaAgua: e.target.checked })}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]"
+                />
+                <span className="text-sm text-slate-700">
+                  <b>Marca de agua con el escudo</b>
+                  <span className="block text-xs text-slate-500">
+                    Al centro de cada hoja, en gris suave: el escudo de tu colegio o, si no lo
+                    subiste, el de Bolivia.
+                  </span>
+                </span>
+              </label>
             </div>
           </div>
 
@@ -430,7 +448,7 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
             </Button>
             {!hayEscudo && (
               <span className="text-xs text-slate-500">
-                Sin escudo no sale membrete: agrega al menos uno.
+                Sin el escudo de tu colegio, el membrete y la marca de agua llevan el de Bolivia.
               </span>
             )}
           </div>

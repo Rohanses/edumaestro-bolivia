@@ -29,8 +29,15 @@ export const IDENTIDAD_VACIA = {
   color2: '#c89b1e',
   // Qué escudos hay guardados; las imágenes viajan aparte, en `imagenes`.
   escudos: { ue: false, bolivia: false },
-  membrete: { activo: true, posicion: 'ambos', conDatos: true },
+  membrete: { activo: true, posicion: 'ambos', conDatos: true, marcaAgua: true },
 }
+
+/**
+ * El escudo de Bolivia viene incluido en la app (pedido del usuario, 08-11-2026):
+ * ningún maestro tiene que subirlo. Si sube otro, se usa el suyo. La imagen sale
+ * del dibujo de Wikimedia Commons (dominio público), ver scripts/escudos/.
+ */
+export const ESCUDO_BOLIVIA_URL = '/escudos/bolivia.png'
 
 const COLOR_HEX = /^#[0-9a-f]{6}$/i
 const texto = (v, max = 120) =>
@@ -54,6 +61,7 @@ export function normalizarIdentidad(guardada) {
       activo: m.activo !== false,
       posicion: POSICIONES_MEMBRETE.some((p) => p.id === m.posicion) ? m.posicion : 'ambos',
       conDatos: m.conDatos !== false,
+      marcaAgua: m.marcaAgua !== false,
     },
   }
 }
@@ -67,6 +75,41 @@ export function llevaMembrete(identidad, { sinMembrete = false } = {}) {
   if (!identidad || sinMembrete) return false
   if (identidad.membrete?.activo === false) return false
   return Boolean(identidad.imagenes?.ue || identidad.imagenes?.bolivia)
+}
+
+/**
+ * La marca de agua del centro de la hoja (pedido del usuario, 08-11-2026): el
+ * escudo del colegio si el maestro lo subió y, si no, el de Bolivia. Va en todas
+ * las hojas, en gris muy suave, para que no estorbe al leer ni al fotocopiar.
+ * `imagenes.marca` es ese escudo ya aclarado (lo prepara `marcaDeAgua.js` en el
+ * navegador); sin él no hay marca.
+ */
+export function llevaMarcaDeAgua(identidad, { sinMembrete = false } = {}) {
+  if (!identidad || sinMembrete) return false
+  if (identidad.membrete?.marcaAgua === false) return false
+  return Boolean(identidad.imagenes?.marca)
+}
+
+/** Qué escudo va de marca de agua: el del colegio antes que el de Bolivia. */
+export const escudoDeLaMarca = (identidad) =>
+  identidad?.imagenes?.ue || identidad?.imagenes?.bolivia || null
+
+/**
+ * La identidad lista para los documentos: con el escudo de Bolivia incluido
+ * cuando el maestro no subió uno, y con la marca de agua. Sin identidad guardada
+ * (el maestro nunca abrió «Mi unidad educativa») se arma con lo de su perfil.
+ */
+export function identidadParaDocumentos(guardada, { perfil = null, bolivia = null, marca = null } = {}) {
+  const base = guardada ?? {
+    ...normalizarIdentidad(IDENTIDAD_VACIA),
+    unidad_educativa: perfil?.unidad_educativa || '',
+    distrito: perfil?.distrito || '',
+    imagenes: { ue: null, bolivia: null },
+  }
+  const imagenes = { ...(base.imagenes ?? {}) }
+  if (!imagenes.bolivia && bolivia) imagenes.bolivia = bolivia
+  if (marca) imagenes.marca = marca
+  return { ...base, imagenes }
 }
 
 /** Las líneas de texto del membrete, en orden. Nunca inventa un dato que falta. */
