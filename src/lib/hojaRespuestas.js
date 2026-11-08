@@ -44,22 +44,81 @@ const columnasQueEntran = (opciones) =>
   )
 
 /**
+ * La respuesta numérica (Matemática, idea de ZipGrade): el estudiante escribe
+ * el número en casillas y rellena, debajo de cada cifra, la burbuja 0…9. Van
+ * en recuadros al pie de la hoja (la hoja pasa a carta entera) y en su fila de
+ * la grilla queda escrito «ver recuadro». La coma, si la hay, va impresa en su
+ * lugar: el estudiante no la marca.
+ */
+export const MAX_DIGITOS = 5
+export const MAX_DECIMALES = 2
+export const MAX_NUMERICAS = 8
+const PASO_DIGITO = 6
+const CAJA = { titulo: 6, escribir: 8, pie: 4 }
+const ALTO_CAJA = CAJA.titulo + CAJA.escribir + 10 * PASO_DIGITO + CAJA.pie
+const ENTRE_CAJAS = 5
+const anchoCaja = (digitos) => digitos * PASO_OPCION + 8
+
+/** Los recuadros numéricos en filas, de izquierda a derecha, según quepan. */
+function filasDeCajas(numericas, ancho) {
+  const util = ancho - 2 * MARGEN_X
+  const filas = []
+  let usado = Infinity
+  for (const n of numericas) {
+    const w = anchoCaja(n.digitos)
+    if (usado + ENTRE_CAJAS + w > util) {
+      filas.push([])
+      usado = -ENTRE_CAJAS
+    }
+    filas[filas.length - 1].push(n)
+    usado += ENTRE_CAJAS + w
+  }
+  return filas
+}
+
+const numericaDe = (n) => {
+  const digitos = Math.round(Number(n?.digitos) || 0)
+  if (digitos < 1) return null
+  const d = Math.min(MAX_DIGITOS, digitos)
+  return {
+    digitos: d,
+    decimales: Math.max(0, Math.min(MAX_DECIMALES, d - 1, Math.round(Number(n.decimales) || 0))),
+  }
+}
+
+/**
  * La geometría de la hoja para `n` preguntas de hasta `opciones` alternativas.
  * `opcionesPorPregunta` permite que una pregunta de verdadero/falso tenga dos
  * burbujas y no cinco: las que no se imprimen tampoco se leen.
+ * `numericasPorPregunta[i] = { digitos, decimales }` hace numérica la pregunta i:
+ * su fila queda sin burbujas y sus cifras van en `columnas` (una «pregunta» de
+ * 10 burbujas por cifra, que el lector lee igual que las demás).
  */
-export function disenoHoja(n, opciones = 4, opcionesPorPregunta = [], etiquetasPorPregunta = []) {
+export function disenoHoja(
+  n,
+  opciones = 4,
+  opcionesPorPregunta = [],
+  etiquetasPorPregunta = [],
+  numericasPorPregunta = [],
+) {
   const total = Math.max(1, Math.min(MAX_PREGUNTAS, Math.round(Number(n) || 0)))
   const anchoOpc = Math.max(MIN_OPCIONES, Math.min(MAX_OPCIONES, Math.round(Number(opciones) || 4)))
   const columnas = columnasQueEntran(anchoOpc)
+  const ancho = CARTA.ancho
+  const numericas = []
+  for (let i = 0; i < total; i++) {
+    const num = numericaDe(numericasPorPregunta[i])
+    if (num) numericas.push({ i, ...num })
+  }
+  const cajas = filasDeCajas(numericas, ancho)
+  const altoCajas = cajas.length ? cajas.length * ALTO_CAJA + 4 : 0
   const media = CARTA.alto / 2
-  const cabeEnMedia = columnas * filasQueEntran(media) >= total
+  const cabeEnMedia = !numericas.length && columnas * filasQueEntran(media) >= total
   const alto = cabeEnMedia ? media : CARTA.alto
   // Se llena columna por columna, como una hoja escrita a mano, y las columnas
   // quedan parejas: 30 preguntas son 3 de 10, no 10 + 10 + 10 + 0.
-  const maxFilas = filasQueEntran(alto)
+  const maxFilas = Math.max(1, filasQueEntran(alto - altoCajas))
   const filas = Math.ceil(total / Math.ceil(total / maxFilas))
-  const ancho = CARTA.ancho
   const { borde } = MARCA
 
   const anchoColumna = ANCHO_NUMERO + anchoOpc * PASO_OPCION + ENTRE_COLUMNAS
@@ -72,14 +131,18 @@ export function disenoHoja(n, opciones = 4, opcionesPorPregunta = [], etiquetasP
     const fila = i % filas
     const xNumero = x0 + col * anchoColumna
     const y = Y_RESPUESTAS + fila * PASO_FILA + RADIO
-    const propias = Math.max(
-      MIN_OPCIONES,
-      Math.min(anchoOpc, Math.round(Number(opcionesPorPregunta[i]) || anchoOpc)),
-    )
+    const num = numericaDe(numericasPorPregunta[i])
+    const propias = num
+      ? 0
+      : Math.max(
+          MIN_OPCIONES,
+          Math.min(anchoOpc, Math.round(Number(opcionesPorPregunta[i]) || anchoOpc)),
+        )
     preguntas.push({
       numero: i + 1,
       xNumero,
       y,
+      ...(num ? { numerica: num } : {}),
       burbujas: Array.from({ length: propias }, (_, k) => ({
         letra: etiquetasPorPregunta[i]?.[k] ?? LETRAS[k],
         x: xNumero + ANCHO_NUMERO + RADIO + k * PASO_OPCION,
@@ -88,6 +151,53 @@ export function disenoHoja(n, opciones = 4, opcionesPorPregunta = [], etiquetasP
       })),
     })
   }
+
+  // Los recuadros numéricos, debajo de la grilla y centrados por fila.
+  const yCajas = Y_RESPUESTAS + filas * PASO_FILA + 4
+  const recuadros = []
+  const cifras = []
+  cajas.forEach((fila, f) => {
+    const anchoFila =
+      fila.reduce((s, c) => s + anchoCaja(c.digitos), 0) + ENTRE_CAJAS * (fila.length - 1)
+    let x = (ancho - anchoFila) / 2
+    const y = yCajas + f * ALTO_CAJA
+    for (const c of fila) {
+      const w = anchoCaja(c.digitos)
+      const yBurbujas = y + CAJA.titulo + CAJA.escribir + PASO_DIGITO / 2
+      const xCifra = (k) => x + 4 + PASO_OPCION / 2 + k * PASO_OPCION
+      recuadros.push({
+        de: c.i,
+        numero: c.i + 1,
+        x,
+        y,
+        ancho: w,
+        alto: ALTO_CAJA - CAJA.pie,
+        digitos: c.digitos,
+        decimales: c.decimales,
+        casillas: Array.from({ length: c.digitos }, (_, k) => ({
+          x: xCifra(k),
+          y: y + CAJA.titulo,
+        })),
+        // La coma va entre la última cifra entera y la primera decimal.
+        coma: c.decimales
+          ? { x: xCifra(c.digitos - c.decimales) - PASO_OPCION / 2, y: y + CAJA.titulo }
+          : null,
+      })
+      for (let k = 0; k < c.digitos; k++) {
+        cifras.push({
+          de: c.i,
+          cifra: k,
+          burbujas: Array.from({ length: 10 }, (_, v) => ({
+            letra: String(v),
+            x: xCifra(k),
+            y: yBurbujas + v * PASO_DIGITO,
+            r: RADIO,
+          })),
+        })
+      }
+      x += w + ENTRE_CAJAS
+    }
+  })
 
   return {
     ancho,
@@ -103,7 +213,38 @@ export function disenoHoja(n, opciones = 4, opcionesPorPregunta = [], etiquetasP
     ],
     qr: { x: ancho - borde - MARCA.lado / 2 - 5 - QR_LADO, y: 8, lado: QR_LADO },
     preguntas,
+    recuadros,
+    cifras,
+    // Demasiadas preguntas y recuadros para una carta: el editor lo avisa.
+    noEntra:
+      numericas.length > MAX_NUMERICAS ||
+      usadas * anchoColumna - ENTRE_COLUMNAS > ancho - 2 * MARGEN_X + 1 ||
+      yCajas + cajas.length * ALTO_CAJA > alto - PIE + CAJA.pie,
   }
+}
+
+/**
+ * Lo que leyó la cámara, por pregunta. El lector devuelve una respuesta por
+ * fila (`preguntas`) y una por cifra (`cifras`); aquí cada numérica junta las
+ * suyas en un texto: «1_5» es 1, en blanco, 5. Una cifra con dos burbujas hace
+ * DOBLE toda la respuesta; todas en blanco, EN_BLANCO.
+ */
+export function juntarCifras(diseno, respuestas = [], dudosas = []) {
+  const n = diseno.preguntas.length
+  const salida = respuestas.slice(0, n)
+  for (const r of diseno.recuadros ?? []) {
+    const leidas = []
+    ;(diseno.cifras ?? []).forEach((c, k) => {
+      if (c.de === r.de) leidas[c.cifra] = respuestas[n + k] ?? EN_BLANCO
+    })
+    salida[r.de] = leidas.includes(DOBLE)
+      ? DOBLE
+      : leidas.every((v) => v === EN_BLANCO)
+        ? EN_BLANCO
+        : leidas.map((v) => (v === EN_BLANCO ? '_' : String(v))).join('')
+  }
+  const enPreguntas = dudosas.map((k) => (k < n ? k : (diseno.cifras?.[k - n]?.de ?? null)))
+  return { respuestas: salida, dudosas: [...new Set(enPreguntas.filter((k) => k !== null))] }
 }
 
 // ── El QR de la hoja ─────────────────────────────────────────────────────────
@@ -135,17 +276,67 @@ export function leerQRHoja(texto) {
  *    cámara suma esos puntos con los demás. Sus burbujas son `opciones`
  *    (valor + 1), así la geometría de la hoja no cambia de reglas.
  */
-export const TIPOS = { OPCION: 'opcion', VF: 'vf', ABIERTA: 'abierta' }
+export const TIPOS = { OPCION: 'opcion', VF: 'vf', ABIERTA: 'abierta', NUMERICA: 'numerica' }
 export const MAX_VALOR = 4
 
 export const tipoDe = (p) =>
-  p?.tipo === TIPOS.VF || p?.tipo === TIPOS.ABIERTA ? p.tipo : TIPOS.OPCION
+  p?.tipo === TIPOS.VF || p?.tipo === TIPOS.ABIERTA || p?.tipo === TIPOS.NUMERICA
+    ? p.tipo
+    : TIPOS.OPCION
+
+/**
+ * Un número escrito por el maestro («12,5», «12.5», «7») o `null`. Se acepta
+ * coma o punto porque en Bolivia se escribe con coma y el teclado del teléfono
+ * a veces sólo ofrece el punto.
+ */
+export function numeroDe(texto) {
+  const t = String(texto ?? '')
+    .trim()
+    .replace(',', '.')
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null
+}
+
+/** El número que marcó el estudiante en sus cifras («1_5», ver juntarCifras) o `null`. */
+export function valorMarcado(p, r) {
+  if (typeof r !== 'string') return null
+  const dec = Math.min(r.length, p?.decimales ?? 0)
+  // Las cifras en blanco no cuentan: «_5» y «5_» son 5 (cada quien escribe
+  // desde un lado); en los decimales, un blanco al final tampoco.
+  const entera = r.slice(0, r.length - dec).replace(/_/g, '')
+  const decimal = r
+    .slice(r.length - dec)
+    .replace(/_+$/, '')
+    .replace(/_/g, '0')
+  if (!entera && !decimal) return null
+  return Number(`${entera || '0'}.${decimal || '0'}`)
+}
+
+/** Un número como se escribe en Bolivia: 12,5. */
+export const textoNumero = (v, decimales = 0) =>
+  v === null || v === undefined ? '—' : Number(v).toFixed(decimales).replace('.', ',')
+
+/** ¿El número entra en las cifras de la pregunta? (enteras + decimales) */
+export function cabeEnCifras(v, { digitos = 3, decimales = 0 } = {}) {
+  if (v === null || v < 0) return false
+  const escalado = Math.round(v * 10 ** decimales)
+  return Math.abs(escalado - v * 10 ** decimales) < 1e-6 && String(escalado).length <= digitos
+}
+
+/** Lo inverso de valorMarcado: el número que el maestro corrige a mano, como cifras de la hoja. */
+export function cifrasDe(p, v) {
+  if (!cabeEnCifras(v, { digitos: p?.digitos ?? 3, decimales: p?.decimales ?? 0 })) return null
+  const texto = String(Math.round(v * 10 ** (p.decimales ?? 0)))
+  return texto.padStart(p.digitos ?? 3, '_')
+}
+
+const esIgual = (a, b) => a !== null && b !== null && Math.abs(a - b) < 1e-9
 
 /** Lo que se imprime en cada burbuja de la pregunta. */
 export function etiquetasDe(p) {
   const t = tipoDe(p)
   if (t === TIPOS.VF) return ['V', 'F']
   if (t === TIPOS.ABIERTA) return (p.opciones ?? []).map((_, k) => String(k))
+  if (t === TIPOS.NUMERICA) return []
   return LETRAS
 }
 
@@ -166,7 +357,10 @@ export function ordenDeVersion(prueba, version = 'A') {
     7,
   )
   const azar = () => (x = (x * 1103515245 + 12345) >>> 0) / 4294967296
-  const forma = (p) => `${tipoDe(p)}:${p.opciones.length}`
+  const forma = (p) =>
+    tipoDe(p) === TIPOS.NUMERICA
+      ? `${TIPOS.NUMERICA}:${p.digitos}:${p.decimales ?? 0}`
+      : `${tipoDe(p)}:${p.opciones.length}`
   const grupos = new Map()
   identidad.forEach((i) => {
     const f = forma(prueba.preguntas[i])
@@ -199,12 +393,17 @@ export function aOrdenOriginal(leido = [], orden = []) {
 export function disenoDePrueba(prueba, version = 'A') {
   const orden = ordenDeVersion(prueba, version)
   const enHoja = orden.map((i) => prueba.preguntas[i])
-  const ancho = Math.max(prueba.opciones ?? 4, ...enHoja.map((p) => p.opciones.length))
+  const ancho = Math.max(prueba.opciones ?? 4, ...enHoja.map((p) => p.opciones?.length ?? 0))
   const d = disenoHoja(
     enHoja.length,
     ancho,
-    enHoja.map((p) => p.opciones.length),
+    enHoja.map((p) => p.opciones?.length ?? 0),
     enHoja.map(etiquetasDe),
+    enHoja.map((p) =>
+      tipoDe(p) === TIPOS.NUMERICA
+        ? { digitos: p.digitos ?? 3, decimales: p.decimales ?? 0 }
+        : null,
+    ),
   )
   return {
     ...d,
@@ -235,6 +434,7 @@ export function corregir(preguntas = [], respuestas = []) {
     const r = respuestas[i]
     if (r === undefined || r === EN_BLANCO || r === DOBLE) return null
     if (tipoDe(p) === TIPOS.ABIERTA) return r >= valorDe(p) ? true : r > 0 ? 'parcial' : false
+    if (tipoDe(p) === TIPOS.NUMERICA) return esIgual(valorMarcado(p, r), numeroDe(p.correcta))
     return r === p.correcta
   })
   const aciertos = preguntas.reduce((s, p, i) => s + puntosDe(p, detalle[i], respuestas[i]), 0)
@@ -252,6 +452,7 @@ function puntosDe(p, detalle, r) {
 export function fraccionDe(p, r) {
   if (r === undefined || r === EN_BLANCO || r === DOBLE) return 0
   if (tipoDe(p) === TIPOS.ABIERTA) return Math.min(1, Math.max(0, r) / valorDe(p))
+  if (tipoDe(p) === TIPOS.NUMERICA) return esIgual(valorMarcado(p, r), numeroDe(p.correcta)) ? 1 : 0
   return r === p.correcta ? 1 : 0
 }
 
@@ -302,10 +503,21 @@ export function analisisPorPregunta(preguntas = [], lecturas = {}) {
     const elegidas = {}
     let aciertos = 0
     const abierta = tipoDe(p) === TIPOS.ABIERTA
+    const numerica = tipoDe(p) === TIPOS.NUMERICA
+    // En la numérica, «la más elegida» es el número equivocado que más se repite
+    // (12 en vez de 21 suele ser un error de procedimiento que vale la pena ver).
+    const etiqueta = (v) =>
+      numerica ? textoNumero(valorMarcado(p, v), p.decimales ?? 0) : etiquetasDe(p)[v]
     for (const { r } of hojas) {
-      aciertos += fraccionDe(p, r[i])
-      if (!abierta && r[i] !== p.correcta && Number.isInteger(r[i]) && r[i] >= 0)
-        elegidas[r[i]] = (elegidas[r[i]] ?? 0) + 1
+      const f = fraccionDe(p, r[i])
+      aciertos += f
+      const marcada = numerica
+        ? valorMarcado(p, r[i]) !== null
+        : Number.isInteger(r[i]) && r[i] >= 0
+      if (!abierta && f < 1 && marcada) {
+        const clave = etiqueta(r[i])
+        elegidas[clave] = (elegidas[clave] ?? 0) + 1
+      }
     }
     const [masElegida] = Object.entries(elegidas).sort((a, b) => b[1] - a[1])
     // Con pocas hojas no hay «arriba» ni «abajo»: no se calcula (antes salía 0
@@ -317,9 +529,7 @@ export function analisisPorPregunta(preguntas = [], lecturas = {}) {
     return {
       numero: i + 1,
       porcentaje: hojas.length ? Math.round((aciertos / hojas.length) * 100) : null,
-      masElegidaMal: masElegida
-        ? { letra: etiquetasDe(p)[Number(masElegida[0])], veces: masElegida[1] }
-        : null,
+      masElegidaMal: masElegida ? { letra: masElegida[0], veces: masElegida[1] } : null,
       discriminacion,
       anulada: p.anulada ?? null,
     }

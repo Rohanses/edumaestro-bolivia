@@ -1,11 +1,15 @@
 import {
   ANULADA,
+  MAX_DECIMALES,
+  MAX_DIGITOS,
   MAX_OPCIONES,
   MAX_PREGUNTAS,
   MAX_VALOR,
   MIN_OPCIONES,
   TIPOS,
+  cabeEnCifras,
   corregir,
+  numeroDe,
   puntajeDePrueba,
   tipoDe,
 } from './hojaRespuestas.js'
@@ -40,7 +44,11 @@ const preguntaVacia = (opciones) => ({
 })
 
 /** Crea la prueba como trabajo de Saber con puntaje. Devuelve { trabajos, id } o null. */
-export function crearPrueba(trabajos, cursoId, { titulo, fecha, preguntas = 10, opciones = 4, grupo = null }) {
+export function crearPrueba(
+  trabajos,
+  cursoId,
+  { titulo, fecha, preguntas = 10, opciones = 4, grupo = null },
+) {
   const n = Math.max(1, Math.min(MAX_PREGUNTAS, Math.round(Number(preguntas) || 10)))
   const o = Math.max(MIN_OPCIONES, Math.min(MAX_OPCIONES, Math.round(Number(opciones) || 4)))
   return agregarTrabajo(trabajos, cursoId, {
@@ -67,7 +75,11 @@ export const claveCompleta = (prueba) =>
       p.anulada === ANULADA.TODOS ||
       // La abierta no tiene clave: los puntos los pone el maestro en la hoja.
       tipoDe(p) === TIPOS.ABIERTA ||
-      (Number.isInteger(p.correcta) && p.correcta >= 0 && p.correcta < p.opciones.length),
+      (tipoDe(p) === TIPOS.NUMERICA && cabeEnCifras(numeroDe(p.correcta), p)) ||
+      (tipoDe(p) !== TIPOS.NUMERICA &&
+        Number.isInteger(p.correcta) &&
+        p.correcta >= 0 &&
+        p.correcta < p.opciones.length),
   )
 
 /**
@@ -80,9 +92,34 @@ export function cambiarTipo(prueba, i, tipo) {
     preguntas: prueba.preguntas.map((p, k) => {
       if (k !== i) return p
       const { tipo: _t, valor: _v, ...base } = p
-      if (tipo === TIPOS.VF) return { ...base, tipo, opciones: ['Verdadero', 'Falso'], correcta: null }
-      if (tipo === TIPOS.ABIERTA) return { ...base, tipo, opciones: Array(3).fill(''), correcta: null }
-      return { ...base, opciones: Array(prueba.opciones).fill(''), correcta: null }
+      if (tipo === TIPOS.VF)
+        return { ...base, tipo, opciones: ['Verdadero', 'Falso'], correcta: null }
+      if (tipo === TIPOS.ABIERTA)
+        return { ...base, tipo, opciones: Array(3).fill(''), correcta: null }
+      const { digitos: _d, decimales: _c, ...sinCifras } = base
+      if (tipo === TIPOS.NUMERICA)
+        return { ...sinCifras, tipo, opciones: [], digitos: 3, decimales: 0, correcta: '' }
+      return { ...sinCifras, opciones: Array(prueba.opciones).fill(''), correcta: null }
+    }),
+  }
+}
+
+/**
+ * Las cifras de una respuesta numérica: cuántas (1 a MAX_DIGITOS) y cuántas
+ * de ellas son decimales (0 a MAX_DECIMALES). La respuesta correcta se guarda
+ * como la escribió el maestro («12,5»); claveCompleta revisa que entre.
+ */
+export function cambiarNumerica(prueba, i, { digitos, decimales, correcta } = {}) {
+  return {
+    ...prueba,
+    preguntas: prueba.preguntas.map((p, k) => {
+      if (k !== i || tipoDe(p) !== TIPOS.NUMERICA) return p
+      const d = Math.max(1, Math.min(MAX_DIGITOS, Math.round(Number(digitos ?? p.digitos) || 3)))
+      const c = Math.max(
+        0,
+        Math.min(MAX_DECIMALES, d - 1, Math.round(Number(decimales ?? p.decimales) || 0)),
+      )
+      return { ...p, digitos: d, decimales: c, correcta: correcta ?? p.correcta ?? '' }
     }),
   }
 }
@@ -114,7 +151,11 @@ export function ponerVersiones(prueba, activas) {
     const { versiones: _v, ...resto } = prueba
     return resto
   }
-  return { ...prueba, versiones: 2, semilla: prueba.semilla ?? Math.random().toString(36).slice(2, 10) }
+  return {
+    ...prueba,
+    versiones: 2,
+    semilla: prueba.semilla ?? Math.random().toString(36).slice(2, 10),
+  }
 }
 
 /** Anula una pregunta («quitar» o «todos») o, con null, la vuelve a contar. */
@@ -176,7 +217,14 @@ export function cambiarCantidad(prueba, n) {
  * @returns { lecturas, notas, resultado }
  */
 /** `dudosas`: las preguntas que el lector pidió revisar (se guardan con la hoja). */
-export function guardarLectura({ trabajos, notas, lecturas }, cursoId, id, clave, respuestas, dudosas = []) {
+export function guardarLectura(
+  { trabajos, notas, lecturas },
+  cursoId,
+  id,
+  clave,
+  respuestas,
+  dudosas = [],
+) {
   const trabajo = (trabajos?.[cursoId] ?? []).find((t) => t.id === id)
   if (!trabajo?.prueba || !clave) return { lecturas, notas, resultado: null }
   const r = trabajo.prueba.preguntas.map((_, i) => respuestas[i] ?? null)
@@ -187,7 +235,10 @@ export function guardarLectura({ trabajos, notas, lecturas }, cursoId, id, clave
       ...lecturas,
       [cursoId]: {
         ...delCurso,
-        [id]: { ...(delCurso[id] ?? {}), [clave]: { r, ...(dudosas.length ? { d: dudosas } : {}), en: new Date().toISOString() } },
+        [id]: {
+          ...(delCurso[id] ?? {}),
+          [clave]: { r, ...(dudosas.length ? { d: dudosas } : {}), en: new Date().toISOString() },
+        },
       },
     },
     notas: ponerNota(notas, {
