@@ -22,6 +22,12 @@
   --color-accent-strong: #a85a1c;
   --color-accent-soft: #fff3e0;
   --color-success: #286b48;
+  /* Dorado de la Estrategia Nacional de Fortalecimiento (portada del
+     Ministerio, 2026): la tarjeta «Apoyo familiar en casa» la usa para que se
+     reconozca sin copiar el sello oficial. El fuerte es el de texto y botón
+     (5:1 sobre blanco); el claro, sólo para curva y bordes. */
+  --color-estrategia: #c9a23c;
+  --color-estrategia-strong: #8a6a1f;
   --color-danger: #c0392f;
   --color-surface: #fbf7f1;
   --color-border: #ede4d7;
@@ -89,6 +95,8 @@
   --color-accent-strong: #e59a5c;
   --color-accent-soft: #3a2c1c;
   --color-success: #2f7d55;
+  --color-estrategia: #b8933a;
+  --color-estrategia-strong: #d8b354;
 
   --glass-bg: var(--color-card);
   --glass-border: var(--color-border);
