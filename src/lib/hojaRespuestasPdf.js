@@ -1,6 +1,15 @@
 import { COMPRIMIR } from './pdfComprimido.js'
 import { codigoDeEstudiante } from './asistenciaCuaderno.js'
-import { LETRAS, MARCA, disenoHoja, textoQRHoja } from './hojaRespuestas.js'
+import {
+  MARCA,
+  TIPOS,
+  disenoDePrueba as disenoConVersion,
+  etiquetasDe,
+  ordenDeVersion,
+  textoQRHoja,
+  tipoDe,
+  valorDe,
+} from './hojaRespuestas.js'
 
 /**
  * Lo que se imprime de una prueba: las hojas de respuestas (una por estudiante,
@@ -20,15 +29,13 @@ const COLOR = {
 const txt = (v) => String(v ?? '').trim()
 const ddmmaaaa = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '')
 
-/** El diseño de ESTA prueba: cuántas burbujas lleva cada pregunta. */
-export const disenoDePrueba = (prueba) =>
-  disenoHoja(
-    prueba.preguntas.length,
-    prueba.opciones,
-    prueba.preguntas.map((p) => p.opciones.length),
-  )
+/** El diseño de ESTA prueba (vive en hojaRespuestas.js; se reexporta por compatibilidad). */
+export const disenoDePrueba = (prueba, version = 'A') => disenoConVersion(prueba, version)
 
-function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucion, qr }) {
+/** Qué versión le toca a cada hoja: A, B, A, B… por el orden de la lista. */
+export const versionDeHoja = (prueba, i) => (prueba?.versiones && i % 2 === 1 ? 'B' : 'A')
+
+function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucion, qr, version = null }) {
   const { lado } = MARCA
   doc.setFillColor(...COLOR.tinta)
   for (const m of diseno.marcas) doc.rect(m.x - lado / 2, dy + m.y - lado / 2, lado, lado, 'F')
@@ -49,7 +56,13 @@ function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucio
   doc.setTextColor(...COLOR.texto)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
-  doc.text(doc.splitTextToSize(`HOJA DE RESPUESTAS · ${titulo}`, ancho).slice(0, 2), x, dy + 11)
+  doc.text(
+    doc
+      .splitTextToSize(`HOJA DE RESPUESTAS${version ? ` · VERSIÓN ${version}` : ''} · ${titulo}`, ancho)
+      .slice(0, 2),
+    x,
+    dy + 11,
+  )
   doc.setFontSize(11)
   doc.text(
     doc.splitTextToSize(nombre || 'Nombre: ______________________________', ancho)[0],
@@ -82,6 +95,13 @@ function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucio
       doc.setTextColor(...COLOR.letra)
       doc.text(b.letra, b.x, dy + b.y + 0.8, { align: 'center' })
     }
+    // La abierta la rellena el maestro: los puntos que sacó.
+    if (p.tipo === TIPOS.ABIERTA && p.burbujas.length) {
+      const ultima = p.burbujas[p.burbujas.length - 1]
+      doc.setFontSize(5.5)
+      doc.setTextColor(...COLOR.suave)
+      doc.text('pts', ultima.x + ultima.r + 0.8, dy + p.y + 0.8)
+    }
   }
 }
 
@@ -101,7 +121,10 @@ export async function crearHojasPdf({ trabajo, curso, config = {}, enBlanco = 0,
       unit: 'mm',
       format: 'letter',
     })
-  const diseno = disenoDePrueba(trabajo.prueba)
+  // Las dos versiones tienen la misma geometría (ordenDeVersion): cambian
+  // los rótulos y el QR, no dónde están las burbujas.
+  const disenos = { A: disenoDePrueba(trabajo.prueba, 'A'), B: disenoDePrueba(trabajo.prueba, 'B') }
+  const diseno = disenos.A
   const porPagina = diseno.media ? 2 : 1
 
   const hojas = []
@@ -126,12 +149,14 @@ export async function crearHojasPdf({ trabajo, curso, config = {}, enBlanco = 0,
       doc.line(5, dy, diseno.ancho - 5, dy)
       doc.setLineDashPattern([], 0)
     }
-    const qr = await QRCode.toDataURL(textoQRHoja(trabajo.id, hoja.codigo), {
+    const version = versionDeHoja(trabajo.prueba, i)
+    const qr = await QRCode.toDataURL(textoQRHoja(trabajo.id, hoja.codigo, version), {
       margin: 0,
       width: 220,
     })
     dibujarHoja(doc, {
-      diseno,
+      diseno: disenos[version],
+      version: trabajo.prueba.versiones ? version : null,
       dy,
       titulo: txt(trabajo.titulo),
       nombre: hoja.nombre,
@@ -145,7 +170,14 @@ export async function crearHojasPdf({ trabajo, curso, config = {}, enBlanco = 0,
 }
 
 /** El cuestionario, para imprimir o copiar en la pizarra. */
-export async function crearCuestionarioPdf({ trabajo, curso, config = {}, doc: previo = null, cursoTexto = null }) {
+export async function crearCuestionarioPdf({
+  trabajo,
+  curso,
+  config = {},
+  doc: previo = null,
+  cursoTexto = null,
+  version = 'A',
+}) {
   const { jsPDF } = await import('jspdf')
   const doc =
     previo ??
@@ -164,7 +196,8 @@ export async function crearCuestionarioPdf({ trabajo, curso, config = {}, doc: p
   doc.setTextColor(...COLOR.texto)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(13)
-  doc.text(txt(trabajo.titulo), M, y)
+  const conVersion = Boolean(trabajo.prueba.versiones)
+  doc.text(`${txt(trabajo.titulo)}${conVersion ? ` · VERSIÓN ${version}` : ''}`, M, y)
   y += 6
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
@@ -177,18 +210,39 @@ export async function crearCuestionarioPdf({ trabajo, curso, config = {}, doc: p
     y,
   )
   y += 5
-  doc.text('Marca tus respuestas en la HOJA DE RESPUESTAS, no en este cuestionario.', M, y)
+  const hayAbiertas = trabajo.prueba.preguntas.some((p) => tipoDe(p) === TIPOS.ABIERTA)
+  doc.text(
+    hayAbiertas
+      ? 'Marca tus respuestas en la HOJA DE RESPUESTAS. Las preguntas abiertas se responden aquí.'
+      : 'Marca tus respuestas en la HOJA DE RESPUESTAS, no en este cuestionario.',
+    M,
+    y,
+  )
   y += 8
 
-  for (const [i, p] of trabajo.prueba.preguntas.entries()) {
+  // En la versión B las preguntas van en otro orden (el de su hoja).
+  const orden = ordenDeVersion(trabajo.prueba, version)
+  for (const [i, original] of orden.entries()) {
+    const p = trabajo.prueba.preguntas[original]
+    const tipo = tipoDe(p)
+    const valor = valorDe(p)
+    const puntos = valor > 1 || tipo === TIPOS.ABIERTA ? ` (${valor} ${valor === 1 ? 'punto' : 'puntos'})` : ''
     const enunciado = doc.splitTextToSize(
-      `${i + 1}. ${txt(p.texto) || '______________________'}`,
+      `${i + 1}. ${txt(p.texto) || '______________________'}${puntos}`,
       ancho - 2 * M,
     )
-    const opciones = p.opciones.flatMap((o, k) =>
-      doc.splitTextToSize(`${LETRAS[k]}) ${txt(o) || '__________'}`, ancho - 2 * M - 6),
-    )
-    const necesita = (enunciado.length + opciones.length) * 4.6 + 4
+    const etiquetas = etiquetasDe(p)
+    const opciones =
+      tipo === TIPOS.ABIERTA
+        ? []
+        : tipo === TIPOS.VF
+          ? ['V) Verdadero      F) Falso']
+          : p.opciones.flatMap((o, k) =>
+              doc.splitTextToSize(`${etiquetas[k]}) ${txt(o) || '__________'}`, ancho - 2 * M - 6),
+            )
+    // La abierta deja renglones para escribir: más puntos, más espacio.
+    const renglones = tipo === TIPOS.ABIERTA ? 2 + valor : 0
+    const necesita = (enunciado.length + opciones.length) * 4.6 + renglones * 7 + 4
     if (y + necesita > alto - M) {
       doc.addPage('letter', 'portrait')
       y = M
@@ -199,8 +253,18 @@ export async function crearCuestionarioPdf({ trabajo, curso, config = {}, doc: p
     doc.text(enunciado, M, y)
     y += enunciado.length * 4.6
     doc.setFont('helvetica', 'normal')
-    doc.text(opciones, M + 6, y)
-    y += opciones.length * 4.6 + 4
+    if (opciones.length) doc.text(opciones, M + 6, y)
+    y += opciones.length * 4.6
+    if (renglones) {
+      doc.setDrawColor(...COLOR.letra)
+      doc.setLineWidth(0.2)
+      for (let k = 0; k < renglones; k++) {
+        y += 7
+        doc.line(M + 6, y, ancho - M, y)
+      }
+      y += 2
+    }
+    y += 4
   }
   return doc
 }

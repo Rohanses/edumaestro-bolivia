@@ -9,14 +9,28 @@ import {
   MAX_OPCIONES,
   MIN_OPCIONES,
   ANULADA,
+  MAX_VALOR,
+  TIPOS,
+  aOrdenOriginal,
   analisisPorPregunta,
   corregir,
-  disenoHoja,
+  disenoDePrueba,
+  etiquetasDe,
   lecturaDiscriminacion,
+  tipoDe,
+  valorDe,
   leerQRHoja,
   puntajeDePrueba,
 } from '../lib/hojaRespuestas.js'
-import { anularPregunta, cambiarCantidad, claveCompleta, guardarLectura } from '../lib/pruebasBurbujas.js'
+import {
+  anularPregunta,
+  cambiarCantidad,
+  cambiarTipo,
+  cambiarValor,
+  claveCompleta,
+  guardarLectura,
+  ponerVersiones,
+} from '../lib/pruebasBurbujas.js'
 import {
   comparacionDeParalelos,
   editarPruebaEnGrupo,
@@ -42,7 +56,8 @@ async function guardarPdf(doc, nombre) {
   descargarArchivo(doc.output('blob'), nombre)
 }
 
-const textoRespuesta = (r) => (r === null || r === undefined ? '—' : r === DOBLE ? '2+' : LETRAS[r])
+const textoRespuesta = (r, p) =>
+  r === null || r === undefined ? '—' : r === DOBLE ? '2+' : (etiquetasDe(p)[r] ?? '?')
 
 /**
  * Una prueba con hoja de respuestas, de punta a punta: la clave, lo que se
@@ -105,11 +120,16 @@ export default function PruebaBurbujas({
     cambiar({
       ...prueba,
       opciones: o,
-      preguntas: prueba.preguntas.map((p) => ({
-        ...p,
-        opciones: Array.from({ length: o }, (_, k) => p.opciones[k] ?? ''),
-        correcta: p.correcta !== null && p.correcta < o ? p.correcta : null,
-      })),
+      // V/F y abiertas tienen sus propias burbujas: no cambian con esto.
+      preguntas: prueba.preguntas.map((p) =>
+        tipoDe(p) !== TIPOS.OPCION
+          ? p
+          : {
+              ...p,
+              opciones: Array.from({ length: o }, (_, k) => p.opciones[k] ?? ''),
+              correcta: p.correcta !== null && p.correcta < o ? p.correcta : null,
+            },
+      ),
     })
   }
 
@@ -172,14 +192,20 @@ export default function PruebaBurbujas({
     if (!qr) throw new Error('Ese QR no es de una hoja de respuestas de PDCFast.')
     if (qr.pruebaId !== trabajo.id) throw new Error('Esa hoja es de otra prueba.')
     if (qr.codigo === 'libre') {
-      setSinDueno(respuestas)
+      setSinDueno(aOrdenOriginal(respuestas, disenoDePrueba(prueba, qr.version).orden))
       return 'Hoja sin nombre: elige abajo de quién es.'
     }
     const mapa = codigos ?? (await codigosDelCurso(curso))
     if (!codigos) setCodigos(mapa)
     const clave = mapa[qr.codigo]
     if (!clave) throw new Error('Esa hoja es de un estudiante que no está en este curso.')
-    const { aciertos, total } = guardar(clave, respuestas, dudosas)
+    // La hoja B tiene las preguntas en otro orden: se guarda en el orden de la prueba.
+    const orden = disenoDePrueba(prueba, qr.version).orden
+    const { aciertos, total } = guardar(
+      clave,
+      aOrdenOriginal(respuestas, orden),
+      dudosas.map((pos) => orden[pos]),
+    )
     return `✓ ${nombreDe(clave)}: ${aciertos} de ${total}${
       dudosas.length
         ? ` · revisa ${dudosas.length === 1 ? 'la pregunta' : 'las preguntas'} ${dudosas.map((i) => i + 1).join(', ')} en Resultados`
@@ -200,6 +226,7 @@ export default function PruebaBurbujas({
     try {
       const { crearCuestionarioPdf } = await import('../lib/hojaRespuestasPdf.js')
       const doc = await crearCuestionarioPdf({ trabajo, curso, config })
+      if (prueba.versiones) await crearCuestionarioPdf({ trabajo, curso, config, doc, version: 'B' })
       await guardarPdf(doc, `Cuestionario - ${trabajo.titulo}.pdf`)
     } catch (e) {
       toast(`No se pudo armar el PDF: ${e.message}`, 'error')
@@ -208,15 +235,7 @@ export default function PruebaBurbujas({
 
   // El lector usa el MISMO diseño que se imprimió: si la clave cambia de número
   // de preguntas después de imprimir, hay que volver a imprimir.
-  const diseno = useMemo(
-    () =>
-      disenoHoja(
-        prueba.preguntas.length,
-        prueba.opciones,
-        prueba.preguntas.map((p) => p.opciones.length),
-      ),
-    [prueba],
-  )
+  const diseno = useMemo(() => disenoDePrueba(prueba), [prueba])
 
   const resultados = estudiantes.map((e) => {
     const l = leidas[e.clave]
@@ -392,25 +411,58 @@ export default function PruebaBurbujas({
                       className={`${input} order-last min-w-0 basis-full resize-y sm:ml-8`}
                     />
                   ) : null}
-                  <div
-                    className="flex gap-1"
-                    role="group"
-                    aria-label={`Respuesta correcta de la ${i + 1}`}
-                  >
-                    {p.opciones.map((_, k) => (
-                      <button
-                        key={k}
-                        type="button"
-                        aria-pressed={p.correcta === k}
-                        onClick={() => cambiarPregunta(i, { correcta: k })}
-                        className={burbuja(p.correcta === k)}
-                      >
-                        {LETRAS[k]}
-                      </button>
-                    ))}
-                  </div>
+                  {tipoDe(p) === TIPOS.ABIERTA ? (
+                    <span className="text-xs text-slate-500">
+                      Abierta: la corriges a mano y marcas en su hoja de 0 a {valorDe(p)} puntos.
+                    </span>
+                  ) : (
+                    <div
+                      className="flex gap-1"
+                      role="group"
+                      aria-label={`Respuesta correcta de la ${i + 1}`}
+                    >
+                      {p.opciones.map((_, k) => (
+                        <button
+                          key={k}
+                          type="button"
+                          aria-pressed={p.correcta === k}
+                          onClick={() => cambiarPregunta(i, { correcta: k })}
+                          className={burbuja(p.correcta === k)}
+                        >
+                          {etiquetasDe(p)[k]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <span className="ml-auto flex items-center gap-1">
+                    <select
+                      aria-label={`Tipo de la pregunta ${i + 1}`}
+                      value={tipoDe(p)}
+                      onChange={(e) => cambiar(cambiarTipo(prueba, i, e.target.value))}
+                      className="rounded-md border border-border bg-card px-1 py-1 text-[11px] text-slate-600"
+                    >
+                      <option value={TIPOS.OPCION}>Opción</option>
+                      <option value={TIPOS.VF}>V o F</option>
+                      <option value={TIPOS.ABIERTA}>Abierta</option>
+                    </select>
+                    <select
+                      aria-label={`Puntos de la pregunta ${i + 1}`}
+                      value={valorDe(p)}
+                      onChange={(e) => cambiar(cambiarValor(prueba, i, e.target.value))}
+                      className="rounded-md border border-border bg-card px-1 py-1 text-[11px] text-slate-600"
+                    >
+                      {Array.from(
+                        { length: tipoDe(p) === TIPOS.ABIERTA ? MAX_VALOR : 5 },
+                        (_, k) => k + 1,
+                      ).map((v) => (
+                        <option key={v} value={v}>
+                          {v} {v === 1 ? 'pto' : 'ptos'}
+                        </option>
+                      ))}
+                    </select>
+                  </span>
                 </div>
-                {conTexto ? (
+                {conTexto && tipoDe(p) === TIPOS.OPCION ? (
                   <div className="mt-2 grid gap-1.5 pl-8 sm:grid-cols-2">
                     {p.opciones.map((o, k) => (
                       <input
@@ -451,6 +503,21 @@ export default function PruebaBurbujas({
               ? 'Salen dos hojas por página: córtalas por la línea.'
               : ''}
           </p>
+          <label className="flex items-start gap-2 rounded-xl border border-border p-2">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={Boolean(prueba.versiones)}
+              onChange={(e) => cambiar(ponerVersiones(prueba, e.target.checked))}
+            />
+            <span>
+              <span className="font-semibold">Dos versiones (A y B) contra la copia</span>
+              <span className="block text-xs text-slate-500">
+                Las preguntas cambian de orden. Las hojas salen A, B, A, B… por la lista, y el
+                cuestionario sale en sus dos versiones. La cámara reconoce cada versión sola.
+              </span>
+            </span>
+          </label>
           <label className="flex items-center gap-2">
             Hojas sin nombre de reserva
             <input
@@ -613,11 +680,11 @@ export default function PruebaBurbujas({
                                 k === p.correcta ? 'ring-2 ring-success ring-offset-1' : '',
                               )}
                             >
-                              {LETRAS[k]}
+                              {etiquetasDe(p)[k]}
                             </button>
                           ))}
                           <span className="pl-1 text-xs text-slate-500">
-                            {textoRespuesta(marcada)}
+                            {textoRespuesta(marcada, p)}
                             {dudosa ? ' · ⚠️ mírala en la hoja' : ''}
                           </span>
                         </div>

@@ -1,5 +1,5 @@
 import { claveCompleta, crearPrueba, editarPrueba } from './pruebasBurbujas.js'
-import { analisisPorPregunta, corregir, disenoHoja, puntajeDePrueba } from './hojaRespuestas.js'
+import { analisisPorPregunta, corregir, disenoDePrueba, puntajeDePrueba } from './hojaRespuestas.js'
 import { claveEstudiante } from './asistenciaCuaderno.js'
 
 /**
@@ -218,12 +218,13 @@ export const PAGINAS_UN_PDF = 60
 
 /** Páginas que ocupan las hojas de respuestas de una prueba en un curso. */
 export function paginasDeHojas(trabajo, estudiantes) {
-  const p = trabajo.prueba
-  const d = disenoHoja(p.preguntas.length, p.opciones, p.preguntas.map((q) => q.opciones.length))
+  const d = disenoDePrueba(trabajo.prueba)
   return Math.ceil(Math.max(0, estudiantes) / (d.media ? 2 : 1))
 }
 
-const paginasCuestionario = (trabajo) => Math.max(1, Math.ceil(trabajo.prueba.preguntas.length / 9))
+// Con dos versiones se imprimen los dos cuestionarios.
+const paginasCuestionario = (trabajo) =>
+  Math.max(1, Math.ceil(trabajo.prueba.preguntas.length / 9)) * (trabajo.prueba.versiones ? 2 : 1)
 
 /**
  * Lo que va a salir: por curso (hojas y resultados) y por prueba (cuestionario
