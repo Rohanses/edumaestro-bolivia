@@ -200,8 +200,10 @@ export function analisisPorPregunta(preguntas = [], lecturas = {}) {
       else if (Number.isInteger(r[i]) && r[i] >= 0) elegidas[r[i]] = (elegidas[r[i]] ?? 0) + 1
     }
     const [masElegida] = Object.entries(elegidas).sort((a, b) => b[1] - a[1])
+    // Con pocas hojas no hay «arriba» ni «abajo»: no se calcula (antes salía 0
+    // y la tarjeta decía «no distingue» con sólo 2 hojas leídas).
     const discriminacion =
-      n > 0
+      arriba.length > 0
         ? Math.round(
             ((arriba.filter((h) => acierta(h.r, i, p)).length -
               abajo.filter((h) => acierta(h.r, i, p)).length) /
