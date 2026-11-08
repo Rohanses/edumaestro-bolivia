@@ -55,9 +55,6 @@ export const ILUSTRADAS = new Set([
   'vo6-remate/2',
 ])
 
-/** Proporción de las ilustraciones (ancho / alto). */
-const PROPORCION = 1.25
-
 /** Ruta pública de la ilustración de un dibujo, o null si no tiene. */
 export function rutaIlustracion(dibujo) {
   if (typeof dibujo !== 'string' || !ILUSTRADAS.has(dibujo)) return null
@@ -126,11 +123,15 @@ export async function dibujarDePregunta(doc, dibujo, x, y, w, h, opciones = {}) 
   doc.setLineWidth(0.25)
   doc.roundedRect(x, y, w, h, 2, 2, 'S')
   if (imagen) {
-    // Entera y centrada dentro del marco, sin deformarla.
+    // Entera y centrada dentro del marco, sin deformarla. La proporción sale de
+    // la imagen misma: las primeras muestras de Figma son cuadradas y las demás
+    // 5:4, y con una proporción fija las cuadradas salían aplastadas.
+    const props = doc.getImageProperties(imagen)
+    const proporcion = props.width / props.height
     const anchoMax = w - 2
     const altoMax = h - 2
-    const iw = Math.min(anchoMax, altoMax * PROPORCION)
-    const ih = iw / PROPORCION
+    const iw = Math.min(anchoMax, altoMax * proporcion)
+    const ih = iw / proporcion
     doc.addImage(imagen, 'JPEG', x + (w - iw) / 2, y + (h - ih) / 2, iw, ih, ruta, 'FAST')
     return 'ilustracion'
   }
