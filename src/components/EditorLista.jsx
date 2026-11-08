@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import { dudasDelCurso } from '../lib/editarLista.js'
 
@@ -10,11 +10,20 @@ import { dudasDelCurso } from '../lib/editarLista.js'
  * faltan estudiantes; el cuaderno no tenía dónde verlos ni corregirlos
  * (pedido del usuario, 24-09-2026). Los que parecen mal leídos se marcan, y
  * se pueden mostrar solos para no buscarlos entre cuarenta.
+ *
+ * LO QUE SE ESCRIBE NO SE PIERDE (dueño, 08-11-2026: «quise modificar el nombre
+ * de algunos estudiantes y no pude»). Antes sólo se guardaba al SALIR de la
+ * casilla: en el celular, quien escribía y cerraba (o tocaba «Ir» en el
+ * teclado) se quedaba sin el cambio. Ahora lo escrito queda como borrador y se
+ * guarda al salir de la casilla, con Enter, con «Guardar y cerrar», al cambiar
+ * de curso y también al cerrar con la ✕, tocando afuera o con Escape.
  */
 export default function EditorLista({
   abierto,
   onCerrar,
   curso,
+  cursos = [],
+  onCambiarCurso,
   onEditar,
   onAgregar,
   onQuitar,
@@ -23,7 +32,83 @@ export default function EditorLista({
   const [soloDudas, setSoloDudas] = useState(false)
   const [nuevo, setNuevo] = useState({ nombre: '', rude: '' })
   const [aviso, setAviso] = useState('')
+  // Lo escrito y todavía no guardado, por índice: { nombre?, rude? }. Va en un
+  // ref además del estado para que cerrar justo después de escribir lo vea.
+  const [borradores, setBorradores] = useState({})
+  const borradoresRef = useRef({})
   if (!curso) return null
+
+  const ponerBorrador = (i, campo, valor) => {
+    const siguiente = { ...borradoresRef.current, [i]: { ...borradoresRef.current[i], [campo]: valor } }
+    borradoresRef.current = siguiente
+    setBorradores(siguiente)
+  }
+
+  // Los cambios reales de los borradores (sin los que quedaron igual o vacíos).
+  const cambiosDe = (lista) =>
+    Object.entries(lista)
+      .map(([i, b]) => {
+        const s = curso.students[Number(i)]
+        if (!s) return null
+        const cambios = {}
+        if (b.nombre !== undefined && b.nombre.trim() && b.nombre.trim().toUpperCase() !== s.name)
+          cambios.nombre = b.nombre
+        if (b.rude !== undefined && b.rude.trim().toUpperCase() !== (s.rude ?? '')) cambios.rude = b.rude
+        return Object.keys(cambios).length ? [Number(i), cambios] : null
+      })
+      .filter(Boolean)
+
+  // Guarda los borradores (todos, o sólo el de un estudiante) de una vez.
+  const guardar = (soloIndice) => {
+    const pendientes =
+      soloIndice === undefined
+        ? borradoresRef.current
+        : borradoresRef.current[soloIndice]
+          ? { [soloIndice]: borradoresRef.current[soloIndice] }
+          : {}
+    const lista = cambiosDe(pendientes)
+    const resto = { ...borradoresRef.current }
+    for (const i of Object.keys(pendientes)) delete resto[i]
+    borradoresRef.current = resto
+    setBorradores(resto)
+    if (!lista.length) return 0
+    const r = onEditar(lista)
+    if (r?.cambioClave) {
+      setAviso(
+        'Nombre corregido. Como no tiene RUDE, su código QR cambió: si ya imprimiste su credencial, vuelve a imprimirla.',
+      )
+    } else {
+      setAviso(lista.length === 1 ? 'Cambio guardado.' : `${lista.length} cambios guardados.`)
+    }
+    return lista.length
+  }
+
+  const cerrar = () => {
+    guardar()
+    onCerrar()
+  }
+
+  const cambiarCurso = (id) => {
+    guardar()
+    setSoloDudas(false)
+    setAviso('')
+    onCambiarCurso?.(id)
+  }
+
+  const alEnter = (event, i) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      guardar(i)
+      event.currentTarget.blur()
+    }
+  }
+
+  const quitar = (i) => {
+    // Los índices se corren al quitar: primero se guarda lo escrito.
+    guardar()
+    onQuitar(i)
+  }
+  const hayBorradores = cambiosDe(borradores).length > 0
 
   const dudas = dudasDelCurso(curso)
   const conDudas = dudas.filter((d) => d.length).length
@@ -43,12 +128,49 @@ export default function EditorLista({
   }
 
   return (
-    <Modal open={abierto} onClose={onCerrar} title={`Estudiantes de ${curso.label}`} size="lg">
+    <Modal
+      open={abierto}
+      onClose={cerrar}
+      title={`Estudiantes de ${curso.label}`}
+      size="lg"
+      footer={
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {hayBorradores ? (
+            <span className="mr-auto text-xs font-medium text-amber-800">Hay cambios sin guardar</span>
+          ) : null}
+          <button
+            type="button"
+            onClick={cerrar}
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+          >
+            {hayBorradores ? 'Guardar y cerrar' : 'Listo'}
+          </button>
+        </div>
+      }
+    >
       <div className="space-y-3">
+        {cursos.length > 1 ? (
+          <label className="block text-xs font-medium text-slate-600">
+            Curso
+            <select
+              aria-label="Curso cuya lista corriges"
+              value={curso.id}
+              onChange={(event) => cambiarCurso(event.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm"
+            >
+              {cursos.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label} · {c.students?.length ?? 0} estudiante(s)
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <label className="text-xs font-medium text-slate-600">
             Grado
             <input
+              key={`g-${curso.id}`}
               defaultValue={curso.grade === 'PENDIENTE' ? '' : curso.grade}
               inputMode="numeric"
               onBlur={(event) => onCorregirCurso({ grade: event.target.value })}
@@ -58,6 +180,7 @@ export default function EditorLista({
           <label className="text-xs font-medium text-slate-600">
             Paralelo
             <input
+              key={`p-${curso.id}`}
               defaultValue={curso.parallel === 'PENDIENTE' ? '' : curso.parallel}
               onBlur={(event) => onCorregirCurso({ parallel: event.target.value })}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm"
@@ -82,14 +205,14 @@ export default function EditorLista({
         ) : null}
 
         <p className="text-xs text-slate-500">
-          Corrige el nombre o el RUDE y sal de la casilla: se guarda solo. Su asistencia y sus notas
-          van con él.
+          Toca el nombre o el RUDE, corrígelo y toca «Guardar y cerrar» (o Enter). Su asistencia y
+          sus notas van con él.
         </p>
 
         <div className="max-h-[26rem] overflow-y-auto rounded-xl border border-border">
           {filas.map(({ s, i, dudas: suyas }) => (
             <div
-              key={`${i}-${s.rude}-${s.name}`}
+              key={`${curso.id}-${i}`}
               className={`flex flex-wrap items-center gap-2 border-b border-border px-2 py-2 last:border-0 ${
                 suyas.length ? 'bg-amber-50/70' : ''
               }`}
@@ -97,36 +220,29 @@ export default function EditorLista({
               <span className="w-6 shrink-0 text-xs text-slate-400">{i + 1}</span>
               <input
                 aria-label={`Nombre del estudiante ${i + 1}`}
-                defaultValue={s.name}
-                onBlur={(event) => {
-                  if (
-                    event.target.value.trim() &&
-                    event.target.value.trim().toUpperCase() !== s.name
-                  ) {
-                    const r = onEditar(i, { nombre: event.target.value })
-                    if (r?.cambioClave) {
-                      setAviso(
-                        'Nombre corregido. Como no tiene RUDE, su código QR cambió: si ya imprimiste su credencial, vuelve a imprimirla.',
-                      )
-                    }
-                  }
-                }}
+                value={borradores[i]?.nombre ?? s.name}
+                enterKeyHint="done"
+                autoComplete="off"
+                onChange={(event) => ponerBorrador(i, 'nombre', event.target.value)}
+                onKeyDown={(event) => alEnter(event, i)}
+                onBlur={() => guardar(i)}
                 className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm uppercase"
               />
               <input
                 aria-label={`RUDE del estudiante ${i + 1}`}
-                defaultValue={s.rude}
+                value={borradores[i]?.rude ?? s.rude ?? ''}
                 placeholder="RUDE"
-                onBlur={(event) => {
-                  if (event.target.value.trim().toUpperCase() !== (s.rude ?? ''))
-                    onEditar(i, { rude: event.target.value })
-                }}
+                enterKeyHint="done"
+                autoComplete="off"
+                onChange={(event) => ponerBorrador(i, 'rude', event.target.value)}
+                onKeyDown={(event) => alEnter(event, i)}
+                onBlur={() => guardar(i)}
                 className="w-36 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs"
               />
               <button
                 type="button"
                 aria-label={`Quitar a ${s.name}`}
-                onClick={() => onQuitar(i)}
+                onClick={() => quitar(i)}
                 className="rounded-lg border border-border px-2 py-1.5 text-xs text-slate-500 hover:border-danger hover:text-danger"
               >
                 Quitar
