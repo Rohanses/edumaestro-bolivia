@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { aISO } from '../lib/calendarioEscolar.js'
+import RubricaHacer from './RubricaHacer.jsx'
 import {
   QUE_IMPRIMIR,
   crearPruebaEnCursos,
@@ -42,7 +43,9 @@ const PASOS = {
 function Paso({ paso }) {
   const p = PASOS[paso]
   return p ? (
-    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.clase}`}>{p.texto}</span>
+    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.clase}`}>
+      {p.texto}
+    </span>
   ) : null
 }
 
@@ -125,6 +128,21 @@ export default function EvaluacionesCuaderno({
     )
   }
 
+  if (vista === 'rubrica') {
+    return (
+      <RubricaHacer
+        abierto={abierto}
+        onVolver={() => setVista('lista')}
+        cursos={cursos}
+        fechasDe={fechasDe}
+        hoy={hoy}
+        trabajos={trabajos}
+        onTrabajos={onTrabajos}
+        config={config}
+      />
+    )
+  }
+
   if (vista === 'imprimir') {
     return (
       <ImprimirVarias
@@ -152,7 +170,9 @@ export default function EvaluacionesCuaderno({
 
         {trimestres.length ? (
           <div className="space-y-1">
-            <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">Trimestre</p>
+            <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+              Trimestre
+            </p>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Trimestre">
               {trimestres.map((t) => (
                 <button
@@ -252,7 +272,10 @@ export default function EvaluacionesCuaderno({
                           <span className="block text-sm text-slate-700">
                             {i.curso.label}
                             {e.items.length > 1 ? (
-                              <span className="text-xs text-slate-500"> · {conDia(i.trabajo.fecha)}</span>
+                              <span className="text-xs text-slate-500">
+                                {' '}
+                                · {conDia(i.trabajo.fecha)}
+                              </span>
                             ) : null}
                           </span>
                           <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
@@ -262,7 +285,9 @@ export default function EvaluacionesCuaderno({
                                 {i.leidas} de {i.estudiantes} hojas
                               </span>
                             ) : null}
-                            {i.promedio !== null ? <span>· promedio {String(i.promedio).replace('.', ',')}</span> : null}
+                            {i.promedio !== null ? (
+                              <span>· promedio {String(i.promedio).replace('.', ',')}</span>
+                            ) : null}
                           </span>
                         </span>
                         <span aria-hidden="true" className="text-slate-400">
@@ -292,6 +317,13 @@ export default function EvaluacionesCuaderno({
             🖨️ Imprimir varias (por curso, por grado o todo junto)
           </button>
         ) : null}
+        <button
+          type="button"
+          onClick={() => setVista('rubrica')}
+          className="w-full rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-slate-700"
+        >
+          📋 Rúbrica para el Hacer (maqueta, exposición, experimento…)
+        </button>
 
         {otras.length ? (
           <div className="space-y-1.5 border-t border-border pt-3">
@@ -420,7 +452,11 @@ function NuevaPrueba({ abierto, onVolver, cursos, cursoInicial, fechasDe, hoy, o
           </label>
           <label className="flex items-center gap-2">
             Alternativas
-            <select value={opciones} onChange={(e) => setOpciones(Number(e.target.value))} className={input}>
+            <select
+              value={opciones}
+              onChange={(e) => setOpciones(Number(e.target.value))}
+              className={input}
+            >
               {[2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>
                   {['A', 'B', 'C', 'D', 'E'].slice(0, n).join(' ')}
@@ -472,8 +508,15 @@ function ImprimirVarias({
 }) {
   const { toast } = useToast()
   const grados = useMemo(() => gradosDe(cursos), [cursos])
-  const [que, setQue] = useState({ hojas: true, cuestionario: true, clave: false, resultados: false })
-  const [alcance, setAlcance] = useState(cursoInicial ? 'curso' : cursos.length > 1 ? 'todos' : 'curso')
+  const [que, setQue] = useState({
+    hojas: true,
+    cuestionario: true,
+    clave: false,
+    resultados: false,
+  })
+  const [alcance, setAlcance] = useState(
+    cursoInicial ? 'curso' : cursos.length > 1 ? 'todos' : 'curso',
+  )
   const [cursoId, setCursoId] = useState(cursoInicial ?? cursos[0]?.id)
   const [gradoClave, setGradoClave] = useState(
     grados.find((g) => g.cursos.some((c) => c.id === (cursoInicial ?? cursos[0]?.id)))?.clave ??
@@ -512,10 +555,21 @@ function ImprimirVarias({
         import('../lib/evaluacionesPdf.js'),
         import('../lib/descargarArchivo.js'),
       ])
-      const titulo = ['Evaluaciones', etiquetaAlcance, trimestreId ? nombreTrimestre(trimestreId) : '']
+      const titulo = [
+        'Evaluaciones',
+        etiquetaAlcance,
+        trimestreId ? nombreTrimestre(trimestreId) : '',
+      ]
         .filter(Boolean)
         .join(' - ')
-      const r = await armarImpresion({ plan, que, lecturas, config, titulo, trimestreDe: nombreTrimestre })
+      const r = await armarImpresion({
+        plan,
+        que,
+        lecturas,
+        config,
+        titulo,
+        trimestreDe: nombreTrimestre,
+      })
       if (r.tipo === 'pdf') {
         descargarArchivo(r.blob, r.nombre)
       } else {
@@ -533,7 +587,9 @@ function ImprimirVarias({
     <Modal open={abierto} onClose={onVolver} title="🖨️ Imprimir varias" size="lg">
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">¿Qué imprimes?</p>
+          <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+            ¿Qué imprimes?
+          </p>
           {QUE_IMPRIMIR.map((q) => (
             <label key={q.id} className="flex items-start gap-2 text-sm text-slate-700">
               <input
@@ -551,7 +607,9 @@ function ImprimirVarias({
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">¿De quiénes?</p>
+          <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+            ¿De quiénes?
+          </p>
           <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="De quiénes">
             {[
               ['curso', 'Un curso'],
@@ -655,7 +713,9 @@ function ImprimirVarias({
                       <span className="block font-medium">{e.titulo}</span>
                       <span className="block text-xs text-slate-500">
                         {conDia(e.fecha)} · {cursosDeEvaluacion(e)}
-                        {que.cuestionario && !e.conTexto ? ' · no tiene preguntas escritas: va sin cuestionario' : ''}
+                        {que.cuestionario && !e.conTexto
+                          ? ' · no tiene preguntas escritas: va sin cuestionario'
+                          : ''}
                       </span>
                     </span>
                   </label>
@@ -683,7 +743,9 @@ function ImprimirVarias({
             ) : (
               <>
                 Sale en <b>un solo PDF</b>
-                {plan.porCurso.length > 1 ? ', ordenado por curso, con una hoja que separa cada curso' : ''}
+                {plan.porCurso.length > 1
+                  ? ', ordenado por curso, con una hoja que separa cada curso'
+                  : ''}
                 {que.clave ? '. Las claves van al final, aparte de las hojas' : ''}.
               </>
             )}
