@@ -195,7 +195,7 @@ describe('el cuaderno en PDF', () => {
     expect(con.getNumberOfPages()).toBe(sin.getNumberOfPages() + 1)
     expect(conteo.conClasesExtra).toBe(1)
     const pdf = con.output()
-    expect(pdf).toContain('CLASES EXTRA FUERA DE HORARIO')
+    expect(pdf).toContain('CLASES Y ACTIVIDADES FUERA DE HORARIO')
     expect(pdf).toContain('1 de 3')
     expect(pdf).toContain('Presentaron ante los padres.')
     expect(pdf).not.toContain('Pedir parlante')

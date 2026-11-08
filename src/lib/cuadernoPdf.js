@@ -535,7 +535,7 @@ export function paginaClasesExtra(doc, { curso, periodo, config, clases = [] }) 
   const ancho = doc.internal.pageSize.getWidth()
   const y0 = bandaTitulo(
     doc,
-    `CLASES EXTRA FUERA DE HORARIO · ${String(periodo?.label ?? '').toUpperCase()}`,
+    `CLASES Y ACTIVIDADES FUERA DE HORARIO · ${String(periodo?.label ?? '').toUpperCase()}`,
     `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · Gestión ${config.gestion || ''}`,
   )
   autoTable(doc, {
