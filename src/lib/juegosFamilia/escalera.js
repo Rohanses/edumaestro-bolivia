@@ -172,9 +172,24 @@ export function avanzar(pr, paso, hoy) {
 }
 
 const HISTORIAL_MAX = 30
+/**
+ * Lo último del historial, sin perder las dos pruebas (refuerzo en casa,
+ * 08-11-2026): la de inicio y la última de cierre son el principio y el final
+ * del recorrido que va en el informe del maestro. Con 30 rondas más esas dos,
+ * nunca pasa de las 40 que acepta la base.
+ */
+export function recortarHistorial(lista) {
+  if (lista.length <= HISTORIAL_MAX) return lista
+  const inicio = lista.find((h) => h.tipo === 'inicio')
+  const cierre = lista.findLast((h) => h.tipo === 'cierre')
+  const fijas = [inicio, cierre].filter(Boolean)
+  const resto = lista.filter((h) => !fijas.includes(h)).slice(-HISTORIAL_MAX)
+  // En orden de fecha: la prueba de inicio primero.
+  return lista.filter((h) => fijas.includes(h) || resto.includes(h))
+}
 const conHistorial = (pr, h) => ({
   ...pr,
-  historial: [...(pr.historial ?? []), h].slice(-HISTORIAL_MAX),
+  historial: recortarHistorial([...(pr.historial ?? []), h]),
 })
 
 /** Cómo queda anotado en el historial: el repaso (R) sólo cuando de verdad tocaba. */

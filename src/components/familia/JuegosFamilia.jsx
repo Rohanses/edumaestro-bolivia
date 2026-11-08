@@ -69,7 +69,10 @@ import {
   QUE_SIGNIFICA,
   armarPrueba,
   cerrarPrueba,
+  cerrarPruebaCierre,
   necesitaPrueba,
+  pruebaDeCierre,
+  tocaPruebaCierre,
 } from '../../lib/juegosFamilia/pruebaInicio.js'
 import {
   FIGURITA_3D,
@@ -132,7 +135,7 @@ function buscarEn(aprendizajes, id) {
 // El QR de la hoja 8 del pack «La tiendita del curso» abre la tiendita directo
 // (/familia?juego=tiendita), en el aprendizaje del grado del hijo. Si el pase
 // está vencido, primero la pantalla del pase, como al tocar el juego.
-function primeraPantalla(hijo, pase) {
+function primeraPantalla(hijo, pase, encargo) {
   let qr = false
   try {
     qr = new URLSearchParams(window.location.search).get('juego') === 'tiendita'
@@ -141,7 +144,12 @@ function primeraPantalla(hijo, pase) {
   }
   const id = APRENDIZAJE_TIENDITA[Number(hijo.grado)]
   const a = id && APRENDIZAJES.find((x) => x.id === id)
-  if (!qr || !a) return { tipo: 'materias' }
+  // Con el aprendizaje que mandó el maestro (refuerzo en casa), se entra
+  // directo a su camino.
+  if (!qr || !a) {
+    const area = encargo?.id?.split('-')[0]
+    return MATERIAS[area] ? { tipo: 'camino', area } : { tipo: 'materias' }
+  }
   const lista = APRENDIZAJES.filter(
     (x) => x.nivel === 'Primaria' && x.grado === Number(hijo.grado) && MATERIAS[x.area],
   ).map((x) => ({ ...x, modo: modoDe(x.id) }))
@@ -157,13 +165,14 @@ export default function JuegosFamilia({
   pase,
   onPagado,
   cuenta,
+  encargo = null,
 }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
   // Cada pantalla deja su paso en el historial: el atrás del celular vuelve a
   // la anterior (lib/historialFamilia.js). Un juego y lo que sale de él (su
   // resultado, el reto, la actividad siguiente) cuentan como un solo paso.
-  const [pantalla, setPantalla] = usePantallaFamilia(1, () => primeraPantalla(hijo, pase), {
+  const [pantalla, setPantalla] = usePantallaFamilia(1, () => primeraPantalla(hijo, pase, encargo), {
     reemplazar: pasoDeJuego,
   })
   // Que el QR no vuelva a abrir la tiendita al recargar o al cambiar de hijo.
@@ -295,13 +304,16 @@ export default function JuegosFamilia({
   // Pase familia: con la prueba y el pase vencidos, cada juego (salvo el
   // primero de cada materia) abre la pantalla del pase en vez de jugar.
   const gratis = gratisPorMateria(aprendizajes)
-  const conCandado = (a) => juegoConCandado(pase?.estado, a, gratis)
+  // Lo que mandó el maestro nunca lleva candado: es el refuerzo de la escuela.
+  const conCandado = (a) => a.id !== encargo?.id && juegoConCandado(pase?.estado, a, gratis)
   const abrirPase = () => setPantalla((p) => ({ tipo: 'pase', desde: p }))
   const franjaPase = <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
   // Varios juegos por aprendizaje (31-10-2026): «▶ Jugar» va rotando entre
   // ellos para que cada día toque una forma distinta; también se puede elegir.
   const jugar = (id, reto = false, variante) => {
     const a = buscar(id)
+    // La prueba de cierre del refuerzo en casa (pruebaInicio.js).
+    if (variante === CIERRE) return setPantalla({ tipo: 'juego', id, prueba: 'cierre', vez: Date.now() })
     if (a && conCandado(a)) return abrirPase()
     // La tiendita va aparte de la rotación: es un juego largo que se elige.
     if (variante === TIENDITA) return setPantalla({ tipo: 'tiendita', id, vez: Date.now() })
@@ -428,6 +440,11 @@ export default function JuegosFamilia({
             }}
             onTerminar={(fin) => {
               if (fin.reto) return setPantalla({ tipo: 'reto', id: a.id, bien: fin.bien })
+              if (fin.prueba === 'cierre') {
+                const cierre = cerrarPruebaCierre(pr, fin.niveles, fin.res, fechaLocal())
+                guardar(a.id, cierre.pr)
+                return setPantalla({ tipo: 'cerrado', id: a.id, cierre })
+              }
               if (fin.prueba) {
                 const cierre = cerrarPrueba(pr, fin.niveles, fin.res, fechaLocal())
                 guardar(a.id, cierre.pr)
@@ -452,6 +469,25 @@ export default function JuegosFamilia({
             hijo={hijo}
             cierre={pantalla.cierre}
             onJugar={() => jugar(a.id)}
+            onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'cerrado') {
+    const a = buscar(pantalla.id)
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          {aviso}
+          <Cerrado
+            a={a}
+            hijo={hijo}
+            cierre={pantalla.cierre}
+            docente={encargo?.docente}
             onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
           />
         </div>
@@ -599,6 +635,8 @@ export default function JuegosFamilia({
               </>
             }
             candado={conCandado}
+            encargo={encargo}
+            onCierre={(a) => jugar(a.id, false, CIERRE)}
             onMaterias={() => setPantalla({ tipo: 'materias' })}
             onJugar={(a) => jugar(a.id)}
             onCasa={(x) => abrirCasa(x)}
@@ -706,6 +744,86 @@ function Ubicado({ a, hijo, cierre, onJugar, onCamino }) {
           <Ic n={ICONO.jugar} /> Jugar ahora
         </button>
         <button type="button" className="sec" onClick={onCamino}>
+          Volver al camino
+        </button>
+      </div>
+    </section>
+  )
+}
+
+// ── Refuerzo en casa: lo que mandó el maestro ───────────────────────────────
+const CIERRE = 'cierre'
+
+/** Arriba del camino: el aprendizaje que pidió el maestro y su prueba de cierre. */
+function AvisoEncargo({ encargo, a, pr, hoy, onAbrir, onCierre }) {
+  if (!encargo || !a || !pr) return null
+  const quien = encargo.docente ? `Prof. ${encargo.docente}` : 'Su maestro'
+  const hecha = pruebaDeCierre(pr)
+  if (a.modo === 'juego' && tocaPruebaCierre(pr, hoy))
+    return (
+      <button type="button" className="m-repaso" onClick={() => onCierre(a)}>
+        🏁 {quien} pide la prueba de cierre: <b>{a.texto}</b> · 3 min
+      </button>
+    )
+  return (
+    <button type="button" className="m-repaso" onClick={() => onAbrir(a)}>
+      {hecha
+        ? `✅ Prueba de cierre hecha: ${QUE_SIGNIFICA[hecha.nivel]?.estrategia ?? ''}. Ya le llegó a su maestro.`
+        : `📌 ${quien} pide reforzar: `}
+      {hecha ? null : <b>{a.texto}</b>}
+    </button>
+  )
+}
+
+/** Resultado de la prueba de cierre. */
+function Cerrado({ a, hijo, cierre, docente, onCamino }) {
+  const { nivel, cuenta, subio } = cierre
+  const filas = [
+    ['N', 'Con objetos'],
+    ['P', 'Con números'],
+    ['L', 'Problemas'],
+  ]
+  return (
+    <section className="ubicado">
+      <span className="chip-juego">
+        <Ic n={ICONO.brujula} /> Prueba de cierre
+      </span>
+      <div className="u-anillo" aria-hidden="true">
+        <IcEscalon nivel={nivel} className="grande" />
+      </div>
+      <h2>
+        {subio > 0
+          ? `¡${hijo.apodo} avanzó ${subio === 1 ? 'un escalón' : `${subio} escalones`}!`
+          : nivel === 'L'
+            ? `¡${hijo.apodo} lo logra!`
+            : `${hijo.apodo} terminó la prueba`}
+      </h2>
+      <ul className="u-cuenta">
+        {filas.map(([k, t]) =>
+          cuenta[k]?.[1] ? (
+            <li key={k}>
+              <span>
+                <IcEscalon nivel={k} /> {t}
+              </span>
+              <b>
+                {cuenta[k][0]} de {cuenta[k][1]}
+              </b>
+            </li>
+          ) : null,
+        )}
+      </ul>
+      <div className="u-familia">
+        <b>Para la familia:</b> en la Estrategia Nacional esto es «
+        {QUE_SIGNIFICA[nivel].estrategia}». El resultado y todo su recorrido le llegan a su
+        maestro{docente ? ` (Prof. ${docente})` : ''}. Pueden seguir jugando: lo aprendido se
+        afirma con los repasos.
+      </div>
+      <div className="trabajo">
+        <span className="eti">📌 Aprendizaje</span>
+        <strong>{a.texto}</strong>
+      </div>
+      <div className="botones">
+        <button type="button" className="jugar" onClick={onCamino}>
           Volver al camino
         </button>
       </div>
@@ -884,6 +1002,8 @@ function Camino({
   hijo,
   aviso,
   candado = () => false,
+  encargo = null,
+  onCierre = () => {},
   onMaterias,
   onJugar,
   onCasa,
@@ -1098,6 +1218,14 @@ function Camino({
       </div>
       <div className="m-avisos">
         {aviso}
+        <AvisoEncargo
+          encargo={encargo}
+          a={lista.find((x) => x.id === encargo?.id)}
+          pr={encargo ? (prog[encargo.id] ?? progresoVacio()) : null}
+          hoy={hoy}
+          onAbrir={(x) => setAbierta({ id: x.id, k: prDe(x).nivel })}
+          onCierre={onCierre}
+        />
         {repasosHoy.length ? (
           // Lo ya superado no se ve en el camino (Kusi va adelante): sin esto,
           // el papá no se entera de que hoy toca repasar.
@@ -2029,7 +2157,11 @@ function leerRonda(clave, { nivel, variante, prueba }) {
   try {
     const g = JSON.parse(localStorage.getItem(clave) || 'null')
     if (!g || g.fecha !== hoyLocal()) return null
-    if (g.nivel !== nivel || (g.variante ?? null) !== (variante ?? null) || !!g.prueba !== !!prueba)
+    if (
+      g.nivel !== nivel ||
+      (g.variante ?? null) !== (variante ?? null) ||
+      (g.prueba || false) !== (prueba || false)
+    )
       return null
     const j = g.j
     if (!j || !Array.isArray(j.ronda) || j.i <= 0 || j.i >= j.ronda.length || j.fin) return null
@@ -2042,7 +2174,7 @@ function guardarRonda(clave, { nivel, variante, prueba, j }) {
   try {
     localStorage.setItem(
       clave,
-      JSON.stringify({ fecha: hoyLocal(), nivel, variante: variante ?? null, prueba: !!prueba, j }),
+      JSON.stringify({ fecha: hoyLocal(), nivel, variante: variante ?? null, prueba: prueba || false, j }),
     )
   } catch {
     /* sin almacenamiento: empezará de nuevo */
@@ -2187,7 +2319,7 @@ function Juego({
         return onTerminar({ reto: true, bien: estado.res.filter((r) => r === 'solo').length })
       if (prueba)
         return onTerminar({
-          prueba: true,
+          prueba,
           niveles: estado.ronda.map((x) => x.nivelPrueba),
           res: estado.ronda.map((_, k) => estado.res[k] ?? 'no'),
         })
@@ -2258,7 +2390,7 @@ function Juego({
   const tipoTxt = reto
     ? 'Reto: carrera de 60 segundos'
     : prueba
-      ? `¿Por dónde empezamos? · ${j.i + 1} de ${j.ronda.length}`
+      ? `${prueba === 'cierre' ? '¿Cuánto avanzaste?' : '¿Por dónde empezamos?'} · ${j.i + 1} de ${j.ronda.length}`
       : `${repaso ? 'Repaso · ' : ''}${
           juegosDe(a.id, nivel).find((x) => x.clave === variante)?.nombre ??
           nombreJuego(a.id, nivel)
@@ -2408,7 +2540,14 @@ function Juego({
         )}
       </div>
       <Franja a={a} />
-      {prueba ? (
+      {prueba === 'cierre' ? (
+        <div className="prueba-aviso">
+          <span>
+            <Ic n={ICONO.brujula} /> Prueba de cierre: sin ayudas, para ver cuánto avanzó. El
+            resultado le llega a su maestro.
+          </span>
+        </div>
+      ) : prueba ? (
         <div className="prueba-aviso">
           <span>
             <Ic n={ICONO.brujula} /> Prueba de inicio: sin ayudas, para saber dónde empieza.
@@ -2613,7 +2752,9 @@ function Juego({
                     ? '¡Bien visto! Ahora elige la correcta.'
                     : modo === 'globos' && !conMesa
                       ? '¡Revienta el globo que tiene la respuesta!'
-                      : prueba && j.i === 0
+                      : prueba === 'cierre' && j.i === 0
+                        ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda, para ver todo lo que aprendiste.`
+                        : prueba && j.i === 0
                         ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda. Si no sabes, no pasa nada: así elijo tu juego.`
                         : prueba
                           ? 'Tranquilo, contesta lo que sepas.'

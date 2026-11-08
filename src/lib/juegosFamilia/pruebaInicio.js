@@ -18,7 +18,7 @@
  * comparar (escalera.js rondasDeJuego).
  */
 import { armarRonda } from './generadores.js'
-import { ESCALON, cambiarNivel } from './escalera.js'
+import { ESCALON, cambiarNivel, recortarHistorial } from './escalera.js'
 
 export const NIVELES_PRUEBA = ['N', 'P', 'L']
 
@@ -89,5 +89,50 @@ export function cerrarPrueba(pr, niveles, res, hoy) {
     nivel,
     cuenta,
     msg: `Empieza en ${ESCALON[nivel]}`,
+  }
+}
+
+// ── Prueba de cierre (refuerzo en casa, 08-11-2026) ─────────────────────────
+// Paso 3 de la Estrategia, «verificar»: los mismos 6 ejercicios de la prueba
+// de inicio (otros números), sin ayudas y con un solo intento. Su resultado es
+// el cierre que va al informe del maestro. NO mueve la escalera: el escalón
+// lo ganan los juegos; la prueba sólo dice dónde terminó.
+
+/** Días desde la prueba de inicio después de los cuales se ofrece el cierre. */
+export const DIAS_PARA_CIERRE = 14
+
+const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5)
+
+export const pruebaDeInicio = (pr) => (pr?.historial ?? []).find((h) => h.tipo === 'inicio') ?? null
+export const pruebaDeCierre = (pr) =>
+  (pr?.historial ?? []).findLast((h) => h.tipo === 'cierre') ?? null
+
+/**
+ * ¿Se le ofrece la prueba de cierre? Hizo la de inicio (y no la saltó) y
+ * todavía no la de cierre, y ya llegó a ⭐ o pasaron dos semanas.
+ */
+export function tocaPruebaCierre(pr, hoy) {
+  const ini = pruebaDeInicio(pr)
+  if (!ini?.prueba || pruebaDeCierre(pr)) return false
+  return pr.nivel === 'L' || pr.nivel === 'OK' || diasEntre(ini.fecha, hoy) >= DIAS_PARA_CIERRE
+}
+
+/** Anota la prueba de cierre sin tocar su escalón. */
+export function cerrarPruebaCierre(pr, niveles, res, hoy) {
+  const { nivel, cuenta } = ubicar(niveles, res)
+  const ini = pruebaDeInicio(pr)
+  const orden = { N: 0, P: 1, L: 2 }
+  const subio = ini?.prueba ? orden[nivel] - orden[ini.nivel] : null
+  return {
+    pr: {
+      ...pr,
+      historial: recortarHistorial([
+        ...(pr.historial ?? []),
+        { fecha: hoy, nivel, tipo: 'cierre', prueba: cuenta },
+      ]),
+    },
+    nivel,
+    cuenta,
+    subio,
   }
 }
