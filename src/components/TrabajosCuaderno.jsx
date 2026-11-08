@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import { useToast } from './ui/Toast.jsx'
 import FotosTrabajo from './FotosTrabajo.jsx'
+import CalificarRubrica from './CalificarRubrica.jsx'
 import { aISO } from '../lib/calendarioEscolar.js'
 import {
   DIMENSIONES_TRABAJO,
@@ -55,6 +56,7 @@ export default function TrabajosCuaderno({
   onAbrirPrueba,
 }) {
   const { toast, confirmar } = useToast()
+  const [rubricaDe, setRubricaDe] = useState(null)
   const [cursoId, setCursoId] = useState(cursoInicial || cursos[0]?.id || '')
   const curso = cursos.find((c) => c.id === cursoId) ?? cursos[0]
   const hoy = aISO(new Date())
@@ -117,6 +119,23 @@ export default function TrabajosCuaderno({
     if (t.prueba) onLecturas?.(quitarLecturas(lecturas, curso.id, t.id))
   }
 
+  if (rubricaDe && curso) {
+    const conRubrica = lista.find((t) => t.id === rubricaDe)
+    if (conRubrica)
+      return (
+        <CalificarRubrica
+          abierto
+          onCerrar={() => setRubricaDe(null)}
+          curso={curso}
+          trabajo={conRubrica}
+          trabajos={trabajos}
+          onTrabajos={onTrabajos}
+          notas={notas}
+          onNotas={onNotas}
+          config={{}}
+        />
+      )
+  }
   if (fotosDe) {
     const trabajo = lista.find((t) => t.id === fotosDe)
     if (trabajo)
@@ -303,7 +322,9 @@ export default function TrabajosCuaderno({
               <li key={t.id} className="flex items-center gap-2 px-2 py-1.5">
                 <button
                   type="button"
-                  onClick={() => (t.prueba && onAbrirPrueba ? onAbrirPrueba(curso.id, t.id) : setFotosDe(t.id))}
+                  onClick={() =>
+                    t.prueba && onAbrirPrueba ? onAbrirPrueba(curso.id, t.id) : setFotosDe(t.id)
+                  }
                   className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-1 text-left hover:bg-primary/5"
                 >
                   <span className="min-w-0 flex-1">
@@ -327,6 +348,15 @@ export default function TrabajosCuaderno({
                     ›
                   </span>
                 </button>
+                {t.rubrica ? (
+                  <button
+                    type="button"
+                    onClick={() => setRubricaDe(t.id)}
+                    className="shrink-0 rounded-lg border border-primary/40 px-2 py-1 text-xs font-semibold text-primary"
+                  >
+                    📋 Calificar
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => quitar(t)}
