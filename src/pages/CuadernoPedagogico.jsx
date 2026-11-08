@@ -3711,8 +3711,9 @@ function CuadernoEditor({ userId }) {
     return Object.values(proyectos ?? {}).find((p) => p.cursoIds?.includes(curso.id) && p.fecha && r?.inicio && p.fecha >= r.inicio && p.fecha <= r.fin) ?? null;
   };
   // La Ruta de refuerzo en papel: gratis, para que el maestro la use (14-10-2026).
-  async function descargarRuta({ curso, periodo, areaClave, indicador, partes }) {
+  async function descargarRuta({ curso, periodo, areaClave, indicador, partes, ...extra }) {
     if (partes.includes("informe")) return descargarInformeRuta({ curso, periodo, areaClave });
+    if (partes.includes("casa-hoja") || partes.includes("casa-informe")) return descargarRefuerzoCasa({ curso, periodo, areaClave, partes, ...extra });
     try {
       const { crearRutaRefuerzoPdf } = await import("../lib/rutaRefuerzoPdf.js");
       const doc = crearRutaRefuerzoPdf({
@@ -3731,6 +3732,26 @@ function CuadernoEditor({ userId }) {
     } catch (error) {
       console.error(error);
       setError("No se pudo crear el PDF de la ruta de refuerzo. Intenta de nuevo.");
+    }
+  }
+  // El refuerzo en casa (lib/refuerzoCasa.js): la hoja con los códigos y el informe final.
+  async function descargarRefuerzoCasa({ curso, periodo, areaClave, partes, mensaje, filas, aprendizaje, resumen, soloApoyo }) {
+    try {
+      const { crearHojaCodigosPdf, crearInformeCasaPdf } = await import("../lib/refuerzoCasaPdf.js");
+      if (partes.includes("casa-hoja")) {
+        const doc = crearHojaCodigosPdf({ config: configParaExportar, curso, mensaje, filas });
+        descargarPdf(doc, nombreCuaderno("codigos-familias", { config, grupos: [curso] }));
+        track("refuerzo_casa_hoja", { area: areaClave, estudiantes: filas?.length ?? 0 });
+        return;
+      }
+      const { PREGUNTAS_EXPERIENCIA, experienciaDe } = await import("../lib/estrategiaRespaldo.js");
+      const experiencia = PREGUNTAS_EXPERIENCIA.map((q) => ({ ...q, texto: experienciaDe(refuerzo, curso.id, periodo.id)[q.id]?.trim() ?? "" })).filter((q) => q.texto);
+      const doc = crearInformeCasaPdf({ config: configParaExportar, curso, periodo, areaClave, aprendizaje, filas, resumen, experiencia, soloApoyo });
+      descargarPdf(doc, nombreCuaderno(`informe-refuerzo-casa-${periodo.id}`, { config, grupos: [curso] }));
+      track("refuerzo_casa_informe", { area: areaClave, estudiantes: filas?.length ?? 0, terminaron: resumen?.terminaron ?? 0 });
+    } catch (error) {
+      console.error(error);
+      setError("No se pudo crear el PDF del refuerzo en casa. Intenta de nuevo.");
     }
   }
   async function descargarInformeRuta({ curso, periodo, areaClave }) {
