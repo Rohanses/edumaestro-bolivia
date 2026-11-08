@@ -35,7 +35,10 @@ export const disenoDePrueba = (prueba, version = 'A') => disenoConVersion(prueba
 /** Qué versión le toca a cada hoja: A, B, A, B… por el orden de la lista. */
 export const versionDeHoja = (prueba, i) => (prueba?.versiones && i % 2 === 1 ? 'B' : 'A')
 
-function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucion, qr, version = null }) {
+function dibujarHoja(
+  doc,
+  { diseno, dy, titulo, nombre, curso, fecha, institucion, qr, version = null },
+) {
   const { lado } = MARCA
   doc.setFillColor(...COLOR.tinta)
   for (const m of diseno.marcas) doc.rect(m.x - lado / 2, dy + m.y - lado / 2, lado, lado, 'F')
@@ -58,7 +61,10 @@ function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucio
   doc.setFontSize(10)
   doc.text(
     doc
-      .splitTextToSize(`HOJA DE RESPUESTAS${version ? ` · VERSIÓN ${version}` : ''} · ${titulo}`, ancho)
+      .splitTextToSize(
+        `HOJA DE RESPUESTAS${version ? ` · VERSIÓN ${version}` : ''} · ${titulo}`,
+        ancho,
+      )
       .slice(0, 2),
     x,
     dy + 11,
@@ -74,7 +80,9 @@ function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucio
   doc.setTextColor(...COLOR.suave)
   doc.text([curso, fecha, institucion].filter(Boolean).join(' · ').slice(0, 90), x, dy + 27)
   doc.text(
-    'Rellena por completo UNA burbuja por pregunta, con lápiz oscuro o bolígrafo. No dobles la hoja.',
+    diseno.recuadros?.length
+      ? 'Rellena UNA burbuja por pregunta (en los recuadros, una por cifra), con lápiz oscuro. No dobles la hoja.'
+      : 'Rellena por completo UNA burbuja por pregunta, con lápiz oscuro o bolígrafo. No dobles la hoja.',
     x,
     dy + 33,
   )
@@ -102,6 +110,43 @@ function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucio
       doc.setTextColor(...COLOR.suave)
       doc.text('pts', ultima.x + ultima.r + 0.8, dy + p.y + 0.8)
     }
+    if (p.numerica) {
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(7)
+      doc.setTextColor(...COLOR.suave)
+      doc.text('número: ver recuadro', p.xNumero + 9, dy + p.y + 0.9)
+    }
+  }
+
+  // Respuesta numérica: casillas para escribir la cifra y, debajo, sus burbujas 0-9.
+  for (const r of diseno.recuadros ?? []) {
+    doc.setDrawColor(...COLOR.letra)
+    doc.setLineWidth(0.25)
+    doc.rect(r.x, dy + r.y, r.ancho, r.alto, 'S')
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(8)
+    doc.setTextColor(...COLOR.texto)
+    doc.text(String(r.numero), r.x + 2, dy + r.y + 4.2)
+    doc.setDrawColor(...COLOR.texto)
+    doc.setLineWidth(0.2)
+    // Casillas angostas: entre ellas queda lugar para la coma impresa.
+    for (const c of r.casillas) doc.rect(c.x - 2.4, dy + c.y, 4.8, 6.5, 'S')
+    if (r.coma) {
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(16)
+      doc.text(',', r.coma.x, dy + r.coma.y + 6, { align: 'center' })
+    }
+  }
+  for (const c of diseno.cifras ?? []) {
+    for (const b of c.burbujas) {
+      doc.setDrawColor(...COLOR.texto)
+      doc.setLineWidth(0.3)
+      doc.circle(b.x, dy + b.y, b.r, 'S')
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(6)
+      doc.setTextColor(...COLOR.letra)
+      doc.text(b.letra, b.x, dy + b.y + 0.8, { align: 'center' })
+    }
   }
 }
 
@@ -109,7 +154,13 @@ function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucio
  * Las hojas de respuestas de un curso. Media carta cuando entra: dos por
  * página, con una línea para cortar.
  */
-export async function crearHojasPdf({ trabajo, curso, config = {}, enBlanco = 0, doc: previo = null }) {
+export async function crearHojasPdf({
+  trabajo,
+  curso,
+  config = {},
+  enBlanco = 0,
+  doc: previo = null,
+}) {
   const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
   // Con `doc`, las hojas se agregan al final de un PDF que ya existe
   // (imprimir varias pruebas juntas, lib/evaluacionesPdf.js).
@@ -226,7 +277,8 @@ export async function crearCuestionarioPdf({
     const p = trabajo.prueba.preguntas[original]
     const tipo = tipoDe(p)
     const valor = valorDe(p)
-    const puntos = valor > 1 || tipo === TIPOS.ABIERTA ? ` (${valor} ${valor === 1 ? 'punto' : 'puntos'})` : ''
+    const puntos =
+      valor > 1 || tipo === TIPOS.ABIERTA ? ` (${valor} ${valor === 1 ? 'punto' : 'puntos'})` : ''
     const enunciado = doc.splitTextToSize(
       `${i + 1}. ${txt(p.texto) || '______________________'}${puntos}`,
       ancho - 2 * M,
@@ -235,11 +287,18 @@ export async function crearCuestionarioPdf({
     const opciones =
       tipo === TIPOS.ABIERTA
         ? []
-        : tipo === TIPOS.VF
-          ? ['V) Verdadero      F) Falso']
-          : p.opciones.flatMap((o, k) =>
-              doc.splitTextToSize(`${etiquetas[k]}) ${txt(o) || '__________'}`, ancho - 2 * M - 6),
-            )
+        : tipo === TIPOS.NUMERICA
+          ? [
+              `Respuesta: un número${p.decimales ? ` con ${p.decimales} ${p.decimales === 1 ? 'decimal' : 'decimales'}` : ''}. Escríbelo en el recuadro ${i + 1} de tu hoja y rellena sus burbujas.`,
+            ]
+          : tipo === TIPOS.VF
+            ? ['V) Verdadero      F) Falso']
+            : p.opciones.flatMap((o, k) =>
+                doc.splitTextToSize(
+                  `${etiquetas[k]}) ${txt(o) || '__________'}`,
+                  ancho - 2 * M - 6,
+                ),
+              )
     // La abierta deja renglones para escribir: más puntos, más espacio.
     const renglones = tipo === TIPOS.ABIERTA ? 2 + valor : 0
     const necesita = (enunciado.length + opciones.length) * 4.6 + renglones * 7 + 4
