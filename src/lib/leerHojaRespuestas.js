@@ -1,4 +1,4 @@
-import { DOBLE, EN_BLANCO, homografia } from './hojaRespuestas.js'
+import { DOBLE, EN_BLANCO, homografia, juntarCifras } from './hojaRespuestas.js'
 
 /**
  * Leer una hoja de burbujas en una foto o en un cuadro de la cámara.
@@ -42,7 +42,10 @@ const MARGEN_DUDA = 0.07
  * blanco, todas iguales), se usa UMBRAL_RELLENA.
  */
 export function umbralDeLaHoja(oscuridad) {
-  const todas = oscuridad.flat().filter((o) => Number.isFinite(o)).sort((a, b) => a - b)
+  const todas = oscuridad
+    .flat()
+    .filter((o) => Number.isFinite(o))
+    .sort((a, b) => a - b)
   let mejor = { salto: 0, corte: UMBRAL_RELLENA }
   for (let i = 1; i < todas.length; i++) {
     const [a, b] = [todas[i - 1], todas[i]]
@@ -219,7 +222,9 @@ export function leerHoja(imagen, diseno) {
   const aFoto = homografia(diseno.marcas, esquinas)
   const escala = anchoFoto / (mad.x - mai.x) // píxeles por milímetro, en promedio
 
-  const oscuridad = diseno.preguntas.map((p) =>
+  // Las cifras de las respuestas numéricas se leen como una fila más de 10
+  // burbujas; después juntarCifras arma el número de cada pregunta.
+  const oscuridad = [...diseno.preguntas, ...(diseno.cifras ?? [])].map((p) =>
     p.burbujas.map((b) => {
       const c = aFoto(b.x, b.y)
       const r = Math.max(1, b.r * escala * 0.55)
@@ -244,7 +249,7 @@ export function leerHoja(imagen, diseno) {
     return primera.i
   })
 
-  return { respuestas, oscuridad, esquinas, umbral, dudosas }
+  return { ...juntarCifras(diseno, respuestas, dudosas), oscuridad, esquinas, umbral }
 }
 
 /**

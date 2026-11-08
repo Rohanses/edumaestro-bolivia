@@ -126,3 +126,25 @@ describe('parte 3: tipo, valor y versiones de la prueba', async () => {
     expect(ponerVersiones(sin, true).semilla).toBe(con.semilla)
   })
 })
+
+describe('parte 3b: respuesta numérica', async () => {
+  const { cambiarTipo, cambiarNumerica } = await import('./pruebasBurbujas.js')
+  const { TIPOS, corregir } = await import('./hojaRespuestas.js')
+  const base = crearPrueba({}, 'c1', { titulo: 'P', fecha: FECHA, preguntas: 2 }).trabajos.c1[0].prueba
+
+  it('la numérica pide un número que entre en sus cifras para tener la clave lista', () => {
+    let p = cambiarTipo(base, 0, TIPOS.NUMERICA)
+    p = { ...p, preguntas: p.preguntas.map((q, i) => (i === 1 ? { ...q, correcta: 2 } : q)) }
+    expect(p.preguntas[0]).toMatchObject({ tipo: TIPOS.NUMERICA, digitos: 3, decimales: 0, opciones: [] })
+    expect(claveCompleta(p)).toBe(false)
+    p = cambiarNumerica(p, 0, { correcta: '12,5' })
+    expect(claveCompleta(p)).toBe(false) // 12,5 necesita una decimal
+    p = cambiarNumerica(p, 0, { decimales: 1 })
+    expect(claveCompleta(p)).toBe(true)
+    expect(corregir(p.preguntas, ['125', 2]).aciertos).toBe(2)
+    // Las decimales nunca son todas las cifras.
+    expect(cambiarNumerica(p, 0, { digitos: 1, decimales: 2 }).preguntas[0].decimales).toBe(0)
+    // Volver a opción múltiple quita las cifras.
+    expect(cambiarTipo(p, 0, TIPOS.OPCION).preguntas[0].digitos).toBeUndefined()
+  })
+})

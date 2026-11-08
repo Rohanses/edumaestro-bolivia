@@ -9,9 +9,16 @@ import {
   MAX_OPCIONES,
   MIN_OPCIONES,
   ANULADA,
+  MAX_DECIMALES,
+  MAX_DIGITOS,
   MAX_VALOR,
   TIPOS,
   aOrdenOriginal,
+  cabeEnCifras,
+  cifrasDe,
+  numeroDe,
+  textoNumero,
+  valorMarcado,
   analisisPorPregunta,
   corregir,
   disenoDePrueba,
@@ -25,6 +32,7 @@ import {
 import {
   anularPregunta,
   cambiarCantidad,
+  cambiarNumerica,
   cambiarTipo,
   cambiarValor,
   claveCompleta,
@@ -57,7 +65,93 @@ async function guardarPdf(doc, nombre) {
 }
 
 const textoRespuesta = (r, p) =>
-  r === null || r === undefined ? '—' : r === DOBLE ? '2+' : (etiquetasDe(p)[r] ?? '?')
+  r === null || r === undefined
+    ? '—'
+    : r === DOBLE
+      ? '2+'
+      : tipoDe(p) === TIPOS.NUMERICA
+        ? textoNumero(valorMarcado(p, r), p.decimales ?? 0)
+        : (etiquetasDe(p)[r] ?? '?')
+
+/**
+ * La clave de una respuesta numérica: el número, cuántas cifras y cuántas
+ * decimales. Avisa si el número no entra en las cifras elegidas.
+ */
+function ClaveNumerica({ p, i, onCambiar }) {
+  const v = numeroDe(p.correcta)
+  const entra = cabeEnCifras(v, p)
+  const sel = 'rounded-md border border-border bg-card px-1 py-1 text-[11px] text-slate-600'
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <input
+        aria-label={`Respuesta numérica de la ${i + 1}`}
+        inputMode="decimal"
+        placeholder="Respuesta"
+        value={p.correcta ?? ''}
+        onChange={(e) => onCambiar({ correcta: e.target.value })}
+        className={`${input} w-24 py-1`}
+      />
+      <select
+        aria-label={`Cifras de la ${i + 1}`}
+        value={p.digitos ?? 3}
+        onChange={(e) => onCambiar({ digitos: Number(e.target.value) })}
+        className={sel}
+      >
+        {Array.from({ length: MAX_DIGITOS }, (_, k) => k + 1).map((d) => (
+          <option key={d} value={d}>
+            {d} {d === 1 ? 'cifra' : 'cifras'}
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label={`Decimales de la ${i + 1}`}
+        value={p.decimales ?? 0}
+        onChange={(e) => onCambiar({ decimales: Number(e.target.value) })}
+        className={sel}
+      >
+        {Array.from({ length: Math.min(MAX_DECIMALES, (p.digitos ?? 3) - 1) + 1 }, (_, k) => k).map(
+          (d) => (
+            <option key={d} value={d}>
+              {d === 0 ? 'sin coma' : `${d} ${d === 1 ? 'decimal' : 'decimales'}`}
+            </option>
+          ),
+        )}
+      </select>
+      {p.correcta && !entra ? (
+        <span className="basis-full text-[11px] text-danger">
+          {v === null
+            ? 'Escribe sólo el número (usa coma para decimales).'
+            : `${textoNumero(v, 2).replace(/,?0+$/, '')} no entra en ${p.digitos} ${p.digitos === 1 ? 'cifra' : 'cifras'}${p.decimales ? ` con ${p.decimales} decimal${p.decimales === 1 ? '' : 'es'}` : ''}.`}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+/** Corregir a mano una numérica: el maestro escribe lo que puso el estudiante. */
+function RevisarNumerica({ p, marcada, onGuardar }) {
+  const [texto, setTexto] = useState(() => {
+    const v = valorMarcado(p, marcada)
+    return v === null ? '' : textoNumero(v, p.decimales ?? 0)
+  })
+  const guardarTexto = () => {
+    const t = texto.trim()
+    if (!t) return onGuardar(null)
+    const r = cifrasDe(p, numeroDe(t))
+    if (r !== null) onGuardar(r)
+  }
+  return (
+    <input
+      aria-label="Lo que escribió el estudiante"
+      inputMode="decimal"
+      value={texto}
+      onChange={(e) => setTexto(e.target.value)}
+      onBlur={guardarTexto}
+      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      className={`${input} w-24 py-1`}
+    />
+  )
+}
 
 /**
  * Una prueba con hoja de respuestas, de punta a punta: la clave, lo que se
@@ -226,7 +320,8 @@ export default function PruebaBurbujas({
     try {
       const { crearCuestionarioPdf } = await import('../lib/hojaRespuestasPdf.js')
       const doc = await crearCuestionarioPdf({ trabajo, curso, config })
-      if (prueba.versiones) await crearCuestionarioPdf({ trabajo, curso, config, doc, version: 'B' })
+      if (prueba.versiones)
+        await crearCuestionarioPdf({ trabajo, curso, config, doc, version: 'B' })
       await guardarPdf(doc, `Cuestionario - ${trabajo.titulo}.pdf`)
     } catch (e) {
       toast(`No se pudo armar el PDF: ${e.message}`, 'error')
@@ -277,8 +372,8 @@ export default function PruebaBurbujas({
     <Modal open={abierto} onClose={onCerrar} title={`🫧 ${trabajo.titulo}`} size="lg">
       <p className="text-xs text-slate-500">
         {curso.label} · {prueba.preguntas.length} preguntas
-        {puntaje !== prueba.preguntas.length ? ` (sobre ${puntaje})` : ''} · cuenta en SABER de la clase del{' '}
-        {trabajo.fecha.slice(8, 10)}/{trabajo.fecha.slice(5, 7)}
+        {puntaje !== prueba.preguntas.length ? ` (sobre ${puntaje})` : ''} · cuenta en SABER de la
+        clase del {trabajo.fecha.slice(8, 10)}/{trabajo.fecha.slice(5, 7)}
       </p>
       <Paralelos
         curso={curso}
@@ -415,6 +510,12 @@ export default function PruebaBurbujas({
                     <span className="text-xs text-slate-500">
                       Abierta: la corriges a mano y marcas en su hoja de 0 a {valorDe(p)} puntos.
                     </span>
+                  ) : tipoDe(p) === TIPOS.NUMERICA ? (
+                    <ClaveNumerica
+                      p={p}
+                      i={i}
+                      onCambiar={(c) => cambiar(cambiarNumerica(prueba, i, c))}
+                    />
                   ) : (
                     <div
                       className="flex gap-1"
@@ -444,6 +545,7 @@ export default function PruebaBurbujas({
                       <option value={TIPOS.OPCION}>Opción</option>
                       <option value={TIPOS.VF}>V o F</option>
                       <option value={TIPOS.ABIERTA}>Abierta</option>
+                      <option value={TIPOS.NUMERICA}>Número</option>
                     </select>
                     <select
                       aria-label={`Puntos de la pregunta ${i + 1}`}
@@ -483,9 +585,15 @@ export default function PruebaBurbujas({
               </li>
             ))}
           </ol>
+          {diseno.noEntra ? (
+            <p className="text-xs text-danger">
+              No entra en una hoja: hay demasiadas preguntas o respuestas numéricas (máximo 8).
+              Quita algunas o pasa alguna a otra prueba.
+            </p>
+          ) : null}
           <button
             type="button"
-            disabled={!lista}
+            disabled={!lista || diseno.noEntra}
             onClick={() => setVista('imprimir')}
             className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
           >
@@ -648,7 +756,7 @@ export default function PruebaBurbujas({
                 {revisando === r.clave ? (
                   <div className="space-y-1 px-3 pb-3">
                     <p className="text-xs text-slate-500">
-                      Lo que se leyó. Toca una letra para corregirla (en blanco y «2+» no suman).
+                      Lo que se leyó. Toca una letra o escribe el número para corregirlo (en blanco y «2+» no suman).
                     </p>
                     {prueba.preguntas.map((p, i) => {
                       const marcada = r.lectura?.r?.[i] ?? null
@@ -661,6 +769,21 @@ export default function PruebaBurbujas({
                           <span className="w-6 text-right text-xs font-bold text-slate-600">
                             {i + 1}
                           </span>
+                          {tipoDe(p) === TIPOS.NUMERICA ? (
+                            <RevisarNumerica
+                              key={`${r.clave}-${String(marcada)}`}
+                              p={p}
+                              marcada={marcada}
+                              onGuardar={(nuevo) => {
+                                const actual = r.lectura?.r ?? prueba.preguntas.map(() => null)
+                                guardar(
+                                  r.clave,
+                                  actual.map((x, j) => (j === i ? nuevo : x)),
+                                  (r.lectura?.d ?? []).filter((j) => j !== i),
+                                )
+                              }}
+                            />
+                          ) : null}
                           {p.opciones.map((_, k) => (
                             <button
                               key={k}
@@ -684,7 +807,9 @@ export default function PruebaBurbujas({
                             </button>
                           ))}
                           <span className="pl-1 text-xs text-slate-500">
-                            {textoRespuesta(marcada, p)}
+                            {tipoDe(p) === TIPOS.NUMERICA
+                              ? `clave ${textoNumero(numeroDe(p.correcta), p.decimales ?? 0)}`
+                              : textoRespuesta(marcada, p)}
                             {dudosa ? ' · ⚠️ mírala en la hoja' : ''}
                           </span>
                         </div>
@@ -752,8 +877,8 @@ export default function PruebaBurbujas({
               </div>
               {conHoja.length < 8 ? (
                 <p className="mt-1 text-[11px] text-slate-500">
-                  Con 8 hojas o más también se ve si cada pregunta distingue a quien estudió de quien
-                  no.
+                  Con 8 hojas o más también se ve si cada pregunta distingue a quien estudió de
+                  quien no.
                 </p>
               ) : null}
             </div>
@@ -775,7 +900,10 @@ function TodoElGrado({ grado, cursoId, puntaje }) {
     .sort((a, b) => a.porcentaje - b.porcentaje)
     .slice(0, 4)
   return (
-    <section aria-label="Todo el grado" className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
+    <section
+      aria-label="Todo el grado"
+      className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3"
+    >
       <p className="text-sm font-semibold text-slate-800">Todo el grado · {grado.hojas} hojas</p>
       <div className="grid grid-cols-3 gap-1.5">
         {grado.paralelos.map((p) => (
@@ -799,7 +927,10 @@ function TodoElGrado({ grado, cursoId, puntaje }) {
         <div className="space-y-1">
           <p className="text-xs font-semibold text-slate-700">Las que más fallaron en el grado</p>
           {dificiles.map((a) => (
-            <div key={a.numero} className="grid grid-cols-[2rem_1fr_2.5rem] items-center gap-2 text-xs">
+            <div
+              key={a.numero}
+              className="grid grid-cols-[2rem_1fr_2.5rem] items-center gap-2 text-xs"
+            >
               <span className="font-bold">P{a.numero}</span>
               <span className="h-2 overflow-hidden rounded-full bg-slate-200">
                 <span
@@ -834,7 +965,8 @@ function Paralelos({ curso, trabajo, trabajos, cursos, fechasDe, onAbrirOtro, on
   const otras = hermanas.filter((h) => h.cursoId !== curso.id)
   const cursoDestino = cursos.find((c) => c.id === (destino || libres[0]?.id))
   const fechas = cursoDestino ? (fechasDe?.(cursoDestino) ?? []) : []
-  const fechaElegida = fecha || [...fechas].reverse().find((f) => f <= trabajo.fecha) || fechas[0] || trabajo.fecha
+  const fechaElegida =
+    fecha || [...fechas].reverse().find((f) => f <= trabajo.fecha) || fechas[0] || trabajo.fecha
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
       {otras.length ? <span>La misma prueba en:</span> : null}
@@ -908,7 +1040,11 @@ function Paralelos({ curso, trabajo, trabajos, cursos, fechasDe, onAbrirOtro, on
           >
             Agregar
           </button>
-          <button type="button" onClick={() => setAgregando(false)} className="px-2 text-sm text-slate-500">
+          <button
+            type="button"
+            onClick={() => setAgregando(false)}
+            className="px-2 text-sm text-slate-500"
+          >
             Cancelar
           </button>
         </div>

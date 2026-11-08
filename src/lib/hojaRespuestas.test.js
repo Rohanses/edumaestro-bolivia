@@ -320,6 +320,104 @@ describe('tipos de pregunta, puntos y versiones', async () => {
   })
 })
 
+describe('respuesta numérica (Matemática)', async () => {
+  const { TIPOS, cifrasDe, disenoDePrueba, juntarCifras, valorMarcado, numeroDe, cabeEnCifras } =
+    await import('./hojaRespuestas.js')
+  const op = (correcta) => ({ opciones: ['', '', '', ''], correcta, texto: '' })
+  const num = (correcta, digitos = 3, decimales = 0) => ({
+    tipo: TIPOS.NUMERICA,
+    opciones: [],
+    digitos,
+    decimales,
+    correcta,
+    texto: '',
+  })
+
+  it('el número se escribe con coma o punto; tiene que entrar en sus cifras', () => {
+    expect(numeroDe('12,5')).toBe(12.5)
+    expect(numeroDe(' 7 ')).toBe(7)
+    expect(numeroDe('1/2')).toBe(null)
+    expect(cabeEnCifras(12.5, { digitos: 3, decimales: 1 })).toBe(true)
+    expect(cabeEnCifras(12.55, { digitos: 3, decimales: 1 })).toBe(false)
+    expect(cabeEnCifras(1250, { digitos: 3, decimales: 0 })).toBe(false)
+  })
+
+  it('las cifras en blanco no cuentan: «_5» y «5_» son 5; la coma va en su lugar', () => {
+    const p = num('5')
+    expect(valorMarcado(p, '__5')).toBe(5)
+    expect(valorMarcado(p, '5__')).toBe(5)
+    expect(valorMarcado(p, '1_5')).toBe(15)
+    const d = num('12,5', 3, 1)
+    expect(valorMarcado(d, '125')).toBe(12.5)
+    expect(valorMarcado(d, '_75')).toBe(7.5)
+    expect(cifrasDe(d, 7.5)).toBe('_75')
+    expect(valorMarcado(d, cifrasDe(d, 0.5))).toBe(0.5)
+  })
+
+  it('se corrige comparando el número, y suma sus puntos', () => {
+    const preguntas = [op(1), { ...num('12,5', 3, 1), valor: 2 }]
+    expect(corregir(preguntas, [1, '125'])).toMatchObject({ aciertos: 3, total: 3 })
+    expect(corregir(preguntas, [1, '521'])).toMatchObject({ aciertos: 1 })
+    expect(corregir(preguntas, [1, DOBLE]).aciertos).toBe(1)
+  })
+
+  it('el análisis muestra el número equivocado que más se repite', () => {
+    const a = analisisPorPregunta([num('21')], { 1: { r: ['_12'] }, 2: { r: ['12_'] }, 3: { r: ['_21'] } })
+    expect(a[0].porcentaje).toBe(33)
+    expect(a[0].masElegidaMal).toEqual({ letra: '12', veces: 2 })
+  })
+
+  it('va en recuadros al pie de una carta entera: una columna de 0 a 9 por cifra', () => {
+    const d = disenoDePrueba({ opciones: 4, preguntas: [op(0), num('12', 2), op(1), num('3,5', 3, 1)] })
+    expect(d.media).toBe(false)
+    expect(d.preguntas[1].burbujas).toEqual([])
+    expect(d.recuadros.map((r) => [r.numero, r.digitos, Boolean(r.coma)])).toEqual([
+      [2, 2, false],
+      [4, 3, true],
+    ])
+    expect(d.cifras).toHaveLength(5)
+    expect(d.cifras[0].burbujas.map((b) => b.letra).join('')).toBe('0123456789')
+    // Todo dentro de la hoja, sobre el pie.
+    const abajo = Math.max(...d.cifras.flatMap((c) => c.burbujas.map((b) => b.y + b.r)))
+    expect(abajo).toBeLessThan(d.alto - 13)
+    expect(d.noEntra).toBe(false)
+  })
+
+  it('juntarCifras arma el número de cada pregunta y lleva las dudosas a su pregunta', () => {
+    const d = disenoDePrueba({ opciones: 4, preguntas: [op(0), num('12', 2)] })
+    expect(juntarCifras(d, [0, null, 1, 2], [3])).toEqual({ respuestas: [0, '12'], dudosas: [1] })
+    expect(juntarCifras(d, [0, null, null, 2], []).respuestas).toEqual([0, '_2'])
+    expect(juntarCifras(d, [0, null, DOBLE, 2], []).respuestas).toEqual([0, DOBLE])
+    expect(juntarCifras(d, [0, null, null, null], []).respuestas).toEqual([0, null])
+  })
+
+  it('demasiados recuadros: avisa que no entra', () => {
+    const preguntas = [...Array(30).fill(0).map(() => op(0)), ...Array(9).fill(0).map(() => num('1'))]
+    expect(disenoDePrueba({ opciones: 4, preguntas }).noEntra).toBe(true)
+  })
+
+  it('la cámara lee las cifras de una hoja fotografiada', () => {
+    const prueba = { opciones: 4, preguntas: [op(2), num('47', 2), op(1), num('3,5', 3, 1)] }
+    const d = disenoDePrueba(prueba)
+    // Para la foto, las cifras son filas más (como las lee el lector).
+    const comoFilas = { ...d, preguntas: [...d.preguntas, ...d.cifras] }
+    const marcadas = [2, null, 1, null, 4, 7, null, 3, 5]
+    const foto = fotografiar(comoFilas, marcadas, {
+      ancho: 1000,
+      alto: 1300,
+      esquinas: [
+        { x: 120, y: 80 },
+        { x: 880, y: 100 },
+        { x: 100, y: 1220 },
+        { x: 900, y: 1200 },
+      ],
+    })
+    const lectura = leerHoja(foto, d)
+    expect(lectura.respuestas).toEqual([2, '47', 1, '_35'])
+    expect(corregir(prueba.preguntas, lectura.respuestas)).toMatchObject({ aciertos: 4, total: 4 })
+  })
+})
+
 describe('discriminación con pocas hojas', () => {
   it('con menos de 8 hojas no se calcula (no dice «no distingue»)', () => {
     const preguntas = [{ opciones: ['', '', '', ''], correcta: 0 }]
