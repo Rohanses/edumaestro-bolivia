@@ -42,6 +42,7 @@ export default function RubricaHacer({
   trabajos,
   onTrabajos,
   config,
+  onCreado,
 }) {
   const { toast } = useToast()
   const [rubrica, setRubrica] = useState(() => rubricaDesde(PLANTILLAS_RUBRICA[0].id))
@@ -90,9 +91,10 @@ export default function RubricaHacer({
     toast(
       `Trabajo de Hacer «${rubrica.titulo.trim()}» creado sobre ${total} en ${r.creados.length} ${
         r.creados.length === 1 ? 'curso' : 'cursos'
-      }. Lo calificas en «Evaluar la clase».`,
+      }. Califícalo tocando L, EP o I.`,
     )
-    onVolver()
+    if (onCreado) onCreado(r.creados[0])
+    else onVolver()
   }
 
   return (

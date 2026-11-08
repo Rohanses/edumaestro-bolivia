@@ -3,6 +3,9 @@ import Modal from './ui/Modal.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { aISO } from '../lib/calendarioEscolar.js'
 import RubricaHacer from './RubricaHacer.jsx'
+import CalificarRubrica from './CalificarRubrica.jsx'
+import { estadoRubrica, totalRubrica, trabajosConRubrica } from '../lib/rubricas.js'
+import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
 import {
   QUE_IMPRIMIR,
   crearPruebaEnCursos,
@@ -74,6 +77,8 @@ export default function EvaluacionesCuaderno({
   trimestreInicial = null,
   trabajos = {},
   onTrabajos,
+  notas = {},
+  onNotas,
   lecturas = {},
   config = {},
   onAbrirPrueba,
@@ -87,6 +92,7 @@ export default function EvaluacionesCuaderno({
     trimestreInicial ?? trimestreDe(hoy, trimestres) ?? null,
   )
   const [cursoId, setCursoId] = useState(null)
+  const [rubricaAbierta, setRubricaAbierta] = useState(null)
 
   const todas = useMemo(
     () => evaluacionesDelCuaderno({ cursos, trabajos, lecturas, trimestres }),
@@ -100,6 +106,33 @@ export default function EvaluacionesCuaderno({
   const nombreTrimestre = (id) => trimestres.find((t) => t.id === id)?.label ?? ''
 
   if (!cursos.length) return null
+
+  // Los trabajos de Hacer con rúbrica, con los mismos filtros que las pruebas.
+  const rubricas = trabajosConRubrica(trabajos, cursos).filter(
+    ({ curso, trabajo }) =>
+      (!cursoId || curso.id === cursoId) &&
+      (!trimestreId || trimestreDe(trabajo.fecha, trimestres) === trimestreId),
+  )
+  const abierta = rubricaAbierta
+    ? trabajosConRubrica(trabajos, cursos).find(
+        (r) => r.curso.id === rubricaAbierta.cursoId && r.trabajo.id === rubricaAbierta.id,
+      )
+    : null
+  if (abierta) {
+    return (
+      <CalificarRubrica
+        abierto={abierto}
+        onCerrar={() => setRubricaAbierta(null)}
+        curso={abierta.curso}
+        trabajo={abierta.trabajo}
+        trabajos={trabajos}
+        onTrabajos={onTrabajos}
+        notas={notas}
+        onNotas={onNotas}
+        config={config}
+      />
+    )
+  }
 
   if (vista === 'nueva') {
     return (
@@ -139,6 +172,10 @@ export default function EvaluacionesCuaderno({
         trabajos={trabajos}
         onTrabajos={onTrabajos}
         config={config}
+        onCreado={({ cursoId: c, id }) => {
+          setVista('lista')
+          setRubricaAbierta({ cursoId: c, id })
+        }}
       />
     )
   }
@@ -316,6 +353,45 @@ export default function EvaluacionesCuaderno({
           >
             🖨️ Imprimir varias (por curso, por grado o todo junto)
           </button>
+        ) : null}
+        {rubricas.length ? (
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+              Rúbricas del Hacer
+            </p>
+            {rubricas.map(({ curso, trabajo }) => {
+              const listos = (curso.students ?? []).filter(
+                (s) => estadoRubrica(trabajo, claveEstudiante(s, curso)).completa,
+              ).length
+              return (
+                <button
+                  key={`${curso.id}-${trabajo.id}`}
+                  type="button"
+                  onClick={() => setRubricaAbierta({ cursoId: curso.id, id: trabajo.id })}
+                  className="flex w-full items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-left hover:border-primary/50"
+                >
+                  <span aria-hidden="true">📋</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-slate-800">
+                      {trabajo.titulo}
+                    </span>
+                    <span className="block text-xs text-slate-500">
+                      {curso.label} · {ddmm(trabajo.fecha)} · sobre {totalRubrica(trabajo.rubrica)}
+                    </span>
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      listos && listos === (curso.students ?? []).length
+                        ? 'bg-success/10 text-success'
+                        : 'bg-accent-soft text-accent-strong'
+                    }`}
+                  >
+                    {listos}/{(curso.students ?? []).length} calificados
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         ) : null}
         <button
           type="button"
