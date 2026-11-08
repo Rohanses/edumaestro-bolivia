@@ -1,5 +1,5 @@
 import { claveCompleta, crearPrueba, editarPrueba } from './pruebasBurbujas.js'
-import { corregir, disenoHoja } from './hojaRespuestas.js'
+import { analisisPorPregunta, corregir, disenoHoja, puntajeDePrueba } from './hojaRespuestas.js'
 import { claveEstudiante } from './asistenciaCuaderno.js'
 
 /**
@@ -106,7 +106,7 @@ export function usarEnOtroCurso(trabajos, cursoId, id, { cursoId: destino, fecha
   if (!r) return null
   const lista = r.trabajos[destino].map((t) =>
     t.id === r.id
-      ? { ...t, sobre: actual.prueba.preguntas.length, prueba: { ...actual.prueba, grupo } }
+      ? { ...t, sobre: actual.sobre ?? puntajeDePrueba(actual.prueba.preguntas), prueba: { ...actual.prueba, grupo } }
       : t,
   )
   return { trabajos: { ...r.trabajos, [destino]: lista }, id: r.id }
@@ -163,7 +163,7 @@ export function evaluacionesDelCuaderno({ cursos = [], trabajos = {}, lecturas =
         clave,
         titulo: items[0].trabajo.titulo,
         fecha,
-        sobre: items[0].trabajo.prueba.preguntas.length,
+        sobre: puntajeDePrueba(items[0].trabajo.prueba.preguntas),
         trimestres: [...new Set(items.map((i) => i.trimestreId).filter(Boolean))],
         items,
         leidas: items.reduce((a, i) => a + i.leidas, 0),
@@ -208,7 +208,8 @@ export const QUE_IMPRIMIR = [
   { id: 'hojas', etiqueta: 'Hojas de respuestas', ayuda: 'Una por estudiante, con su nombre y QR' },
   { id: 'cuestionario', etiqueta: 'Cuestionario', ayuda: 'Las preguntas escritas, una vez por prueba' },
   { id: 'clave', etiqueta: 'Clave del maestro', ayuda: 'Las respuestas correctas' },
-  { id: 'resultados', etiqueta: 'Resultados y notas', ayuda: 'Una lista por curso con los aciertos' },
+  { id: 'resultados', etiqueta: 'Resultados de cada prueba', ayuda: 'Aciertos por estudiante y las preguntas más falladas' },
+  { id: 'notas', etiqueta: 'Notas del trimestre', ayuda: 'Una tabla por curso con todas las pruebas, para el archivo' },
 ]
 
 /** Hasta aquí sale en un solo PDF; más grande, un .zip con un PDF por curso
@@ -254,6 +255,7 @@ export function planDeImpresion(evaluaciones = [], que = {}) {
       })
     }
   }
+  if (que.notas) for (const c of cursos.values()) c.paginas += 1
   const porCurso = [...cursos.values()]
     .filter((c) => c.paginas > 0)
     .sort((a, b) => a.curso.label.localeCompare(b.curso.label, 'es'))
@@ -280,4 +282,34 @@ export function cursosDeEvaluacion(e) {
     if (bases.size === 1) return `${base} ${p.slice(0, -1).join(', ')} y ${p[p.length - 1]}`
   }
   return `${labels.slice(0, -1).join(', ')} y ${labels[labels.length - 1]}`
+}
+
+/**
+ * La misma prueba en todos sus paralelos, lado a lado (parte 2, 08-11-2026):
+ * el promedio de cada uno y el análisis por pregunta con todas las hojas
+ * juntas, que con 90 hojas dice mucho más que con 30.
+ * @returns { paralelos: [{ curso, trabajo, leidas, estudiantes, promedio }], analisis, hojas }
+ */
+export function comparacionDeParalelos({ trabajos, lecturas, cursos = [], cursoId, id }) {
+  const hermanas = hermanasDe(trabajos, cursoId, id)
+  const paralelos = hermanas
+    .map((h) => {
+      const curso = cursos.find((c) => c.id === h.cursoId)
+      return curso ? { curso, trabajo: h.trabajo, ...estadoEnCurso({ curso, trabajo: h.trabajo, lecturas }) } : null
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.curso.label.localeCompare(b.curso.label, 'es'))
+  // Las hojas de todos los paralelos, con la clave de esta (es la misma en todos).
+  const actual = hermanas.find((h) => h.cursoId === cursoId)?.trabajo
+  const todas = {}
+  for (const p of paralelos) {
+    for (const [clave, l] of Object.entries(lecturas?.[p.curso.id]?.[p.trabajo.id] ?? {})) {
+      todas[`${p.curso.id}:${clave}`] = l
+    }
+  }
+  return {
+    paralelos,
+    hojas: Object.keys(todas).length,
+    analisis: actual ? analisisPorPregunta(actual.prueba.preguntas, todas) : [],
+  }
 }

@@ -8,13 +8,21 @@ import {
   LETRAS,
   MAX_OPCIONES,
   MIN_OPCIONES,
+  ANULADA,
   analisisPorPregunta,
   corregir,
   disenoHoja,
+  lecturaDiscriminacion,
   leerQRHoja,
+  puntajeDePrueba,
 } from '../lib/hojaRespuestas.js'
-import { cambiarCantidad, claveCompleta, guardarLectura } from '../lib/pruebasBurbujas.js'
-import { editarPruebaEnGrupo, hermanasDe, usarEnOtroCurso } from '../lib/evaluacionesCuaderno.js'
+import { anularPregunta, cambiarCantidad, claveCompleta, guardarLectura } from '../lib/pruebasBurbujas.js'
+import {
+  comparacionDeParalelos,
+  editarPruebaEnGrupo,
+  hermanasDe,
+  usarEnOtroCurso,
+} from '../lib/evaluacionesCuaderno.js'
 import { PESOS } from '../lib/cuadernoPDC.js'
 import { bancoDe, sugerirPreguntas } from '../lib/bancoPreguntas/index.js'
 import { ponerSugeridas } from '../lib/preguntasSugeridas.js'
@@ -216,12 +224,41 @@ export default function PruebaBurbujas({
   })
   const conHoja = resultados.filter((r) => r.nota)
   const analisis = analisisPorPregunta(prueba.preguntas, leidas)
+  const puntaje = puntajeDePrueba(prueba.preguntas)
+  // La misma prueba en otros paralelos: promedios lado a lado y el análisis
+  // con todas las hojas juntas (lib/evaluacionesCuaderno.js).
+  const grado = useMemo(
+    () =>
+      cursos.length
+        ? comparacionDeParalelos({ trabajos, lecturas, cursos, cursoId: curso.id, id: trabajo.id })
+        : null,
+    [trabajos, lecturas, cursos, curso.id, trabajo.id],
+  )
+  const enGrado = grado && grado.paralelos.length > 1 ? grado : null
+  const anular = async (i, modo) => {
+    const mensajes = {
+      [ANULADA.QUITAR]: `La pregunta ${i + 1} deja de contar: la prueba pasa a ser sobre ${puntaje - 1}.`,
+      [ANULADA.TODOS]: `La pregunta ${i + 1} cuenta como buena para todos.`,
+    }
+    if (
+      modo &&
+      !(await confirmar({
+        titulo: `Anular la pregunta ${i + 1}`,
+        mensaje: `${mensajes[modo]} Las notas${enGrado ? ' de todos los paralelos' : ''} se recalculan solas.`,
+        textoConfirmar: 'Anular',
+      }))
+    )
+      return
+    cambiar(anularPregunta(prueba, i, modo))
+    toast(modo ? 'Pregunta anulada. Notas recalculadas.' : `La pregunta ${i + 1} vuelve a contar.`)
+  }
   const puntos = (n) => Math.round((n.aciertos / n.total) * PESOS.saber)
 
   return (
     <Modal open={abierto} onClose={onCerrar} title={`🫧 ${trabajo.titulo}`} size="lg">
       <p className="text-xs text-slate-500">
-        {curso.label} · {prueba.preguntas.length} preguntas · cuenta en SABER de la clase del{' '}
+        {curso.label} · {prueba.preguntas.length} preguntas
+        {puntaje !== prueba.preguntas.length ? ` (sobre ${puntaje})` : ''} · cuenta en SABER de la clase del{' '}
         {trabajo.fecha.slice(8, 10)}/{trabajo.fecha.slice(5, 7)}
       </p>
       <Paralelos
@@ -508,13 +545,14 @@ export default function PruebaBurbujas({
               Promedio del curso:{' '}
               <strong>
                 {(conHoja.reduce((s, r) => s + r.nota.aciertos, 0) / conHoja.length).toFixed(1)} de{' '}
-                {prueba.preguntas.length}
+                {puntaje}
               </strong>
               . La nota entra al SABER de la clase; toca un nombre para revisar su hoja.
             </p>
           ) : (
             <p className="text-sm text-slate-500">Todavía no se leyó ninguna hoja.</p>
           )}
+          {enGrado ? <TodoElGrado grado={enGrado} cursoId={curso.id} puntaje={puntaje} /> : null}
           <ul className="divide-y divide-border rounded-xl border border-border">
             {resultados.map((r) => (
               <li key={r.clave}>
@@ -596,30 +634,120 @@ export default function PruebaBurbujas({
               <p className="text-xs text-slate-500">
                 Si casi nadie acertó una, puede ser un tema por reforzar… o una clave mal marcada.
               </p>
-              <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                {analisis.map((a) => (
-                  <div
-                    key={a.numero}
-                    className={`rounded-lg border px-2 py-1.5 text-xs ${
-                      a.porcentaje !== null && a.porcentaje < 50
-                        ? 'border-danger/40 bg-danger/5'
-                        : 'border-border'
-                    }`}
-                  >
-                    <span className="font-bold">{a.numero}.</span> {a.porcentaje ?? '—'}% acertó
-                    {a.masElegidaMal ? (
-                      <span className="block text-slate-500">
-                        más elegida mal: {a.masElegidaMal.letra} ({a.masElegidaMal.veces})
-                      </span>
-                    ) : null}
-                  </div>
-                ))}
+              <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                {analisis.map((a, i) => {
+                  const d = lecturaDiscriminacion(a.discriminacion)
+                  return (
+                    <div
+                      key={a.numero}
+                      className={`rounded-lg border px-2 py-1.5 text-xs ${
+                        a.anulada
+                          ? 'border-border bg-slate-100 text-slate-500'
+                          : a.porcentaje !== null && a.porcentaje < 50
+                            ? 'border-danger/40 bg-danger/5'
+                            : 'border-border'
+                      }`}
+                    >
+                      <span className="font-bold">{a.numero}.</span> {a.porcentaje ?? '—'}% acertó
+                      {a.masElegidaMal ? (
+                        <span className="block text-slate-500">
+                          más elegida mal: {a.masElegidaMal.letra} ({a.masElegidaMal.veces})
+                        </span>
+                      ) : null}
+                      {d && !a.anulada ? (
+                        <span
+                          className={`block ${
+                            d.nivel === 'mala'
+                              ? 'font-semibold text-danger'
+                              : d.nivel === 'regular'
+                                ? 'text-accent-strong'
+                                : 'text-success'
+                          }`}
+                        >
+                          {d.texto}
+                        </span>
+                      ) : null}
+                      <label className="mt-1 block">
+                        <span className="sr-only">Anular la pregunta {a.numero}</span>
+                        <select
+                          value={a.anulada ?? ''}
+                          onChange={(e) => anular(i, e.target.value || null)}
+                          className="w-full rounded-md border border-border bg-card px-1 py-0.5 text-[11px] text-slate-600"
+                        >
+                          <option value="">Cuenta normal</option>
+                          <option value={ANULADA.QUITAR}>Anulada: no cuenta</option>
+                          <option value={ANULADA.TODOS}>Anulada: buena para todos</option>
+                        </select>
+                      </label>
+                    </div>
+                  )
+                })}
               </div>
+              {conHoja.length < 8 ? (
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Con 8 hojas o más también se ve si cada pregunta distingue a quien estudió de quien
+                  no.
+                </p>
+              ) : null}
             </div>
           ) : null}
         </div>
       ) : null}
     </Modal>
+  )
+}
+
+/**
+ * «Todo el grado»: la misma prueba en sus paralelos, lado a lado, y las
+ * preguntas que más fallaron contando todas las hojas.
+ */
+function TodoElGrado({ grado, cursoId, puntaje }) {
+  const coma = (n) => String(n).replace('.', ',')
+  const dificiles = grado.analisis
+    .filter((a) => a.porcentaje !== null && !a.anulada)
+    .sort((a, b) => a.porcentaje - b.porcentaje)
+    .slice(0, 4)
+  return (
+    <section aria-label="Todo el grado" className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
+      <p className="text-sm font-semibold text-slate-800">Todo el grado · {grado.hojas} hojas</p>
+      <div className="grid grid-cols-3 gap-1.5">
+        {grado.paralelos.map((p) => (
+          <div
+            key={p.curso.id}
+            className={`rounded-lg border bg-card px-2 py-1.5 text-center ${
+              p.curso.id === cursoId ? 'border-primary' : 'border-border'
+            }`}
+          >
+            <span className="block font-display text-lg font-extrabold text-slate-800">
+              {p.promedio === null ? '—' : coma(p.promedio)}
+            </span>
+            <span className="block text-[11px] text-slate-500">
+              {p.curso.label} · {p.leidas}/{p.estudiantes}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="text-[11px] text-slate-500">Promedio sobre {puntaje} de cada paralelo.</p>
+      {dificiles.length ? (
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-slate-700">Las que más fallaron en el grado</p>
+          {dificiles.map((a) => (
+            <div key={a.numero} className="grid grid-cols-[2rem_1fr_2.5rem] items-center gap-2 text-xs">
+              <span className="font-bold">P{a.numero}</span>
+              <span className="h-2 overflow-hidden rounded-full bg-slate-200">
+                <span
+                  className={`block h-full rounded-full ${
+                    a.porcentaje < 40 ? 'bg-danger' : a.porcentaje < 60 ? 'bg-accent' : 'bg-success'
+                  }`}
+                  style={{ width: `${a.porcentaje}%` }}
+                />
+              </span>
+              <span className="text-right tabular-nums">{a.porcentaje}%</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </section>
   )
 }
 

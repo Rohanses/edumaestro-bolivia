@@ -141,37 +141,92 @@ export const DOBLE = -1
  */
 export function corregir(preguntas = [], respuestas = []) {
   const detalle = preguntas.map((p, i) => {
+    // Una pregunta anulada no se mira: «quitar» no cuenta, «todos» es buena para todos.
+    if (p.anulada === ANULADA.QUITAR) return null
+    if (p.anulada === ANULADA.TODOS) return true
     const r = respuestas[i]
     if (r === undefined || r === EN_BLANCO || r === DOBLE) return null
     return r === p.correcta
   })
-  return { aciertos: detalle.filter((d) => d === true).length, total: preguntas.length, detalle }
+  const aciertos = preguntas.reduce((s, p, i) => s + (detalle[i] === true ? valorDe(p) : 0), 0)
+  return { aciertos, total: puntajeDePrueba(preguntas), detalle }
 }
+
+/**
+ * Anular una pregunta mal hecha (como en ZipGrade y Moodle): el maestro
+ * descubre después de tomar la prueba que la pregunta tenía dos respuestas o
+ * ninguna. «quitar» la saca de la cuenta (la prueba vale un punto menos);
+ * «todos» la da por buena a todos. Las notas se recalculan solas porque se
+ * guarda lo que marcó cada estudiante.
+ */
+export const ANULADA = { QUITAR: 'quitar', TODOS: 'todos' }
+
+/** Lo que vale una pregunta (1 punto; desde la parte 3 puede valer más). */
+export const valorDe = (p) => (Number.isInteger(p?.valor) && p.valor > 0 ? p.valor : 1)
+
+/** Sobre cuánto se califica la prueba: las preguntas que cuentan, con su valor. */
+export const puntajeDePrueba = (preguntas = []) =>
+  preguntas.reduce((s, p) => s + (p.anulada === ANULADA.QUITAR ? 0 : valorDe(p)), 0)
+
+/** Desde cuántas hojas el índice de discriminación dice algo. */
+export const MIN_HOJAS_DISCRIMINACION = 8
 
 /**
  * El análisis por pregunta (lo que ZipGrade llama «item analysis»): qué
  * porcentaje la acertó y qué alternativa equivocada eligieron más. Una pregunta
  * que casi nadie acierta suele ser un tema que hay que reforzar… o una clave mal
  * puesta: por eso se muestra la alternativa que más eligieron.
+ *
+ * DISCRIMINACIÓN (Moodle, ZipGrade): de las hojas con mejor nota (el 27 %
+ * de arriba) y las de peor nota (el 27 % de abajo), cuánto más la acertaron
+ * los de arriba. Cerca de 0 o negativa: la aciertan igual los que estudiaron y
+ * los que no, así que la pregunta no mide lo que se quería (o está mal la
+ * clave). Con menos de MIN_HOJAS_DISCRIMINACION hojas no se calcula.
  */
 export function analisisPorPregunta(preguntas = [], lecturas = {}) {
   const hojas = Object.values(lecturas ?? {}).filter((l) => Array.isArray(l?.r))
+  const conNota = hojas
+    .map((h) => ({ r: h.r, nota: corregir(preguntas, h.r).aciertos }))
+    .sort((a, b) => b.nota - a.nota)
+  const n = Math.round(conNota.length * 0.27)
+  const arriba = conNota.length >= MIN_HOJAS_DISCRIMINACION ? conNota.slice(0, n) : []
+  const abajo = conNota.length >= MIN_HOJAS_DISCRIMINACION ? conNota.slice(-n) : []
+  const acierta = (r, i, p) => r[i] === p.correcta
   return preguntas.map((p, i) => {
     const elegidas = {}
     let aciertos = 0
     for (const { r } of hojas) {
-      if (r[i] === p.correcta) aciertos++
+      if (acierta(r, i, p)) aciertos++
       else if (Number.isInteger(r[i]) && r[i] >= 0) elegidas[r[i]] = (elegidas[r[i]] ?? 0) + 1
     }
     const [masElegida] = Object.entries(elegidas).sort((a, b) => b[1] - a[1])
+    const discriminacion =
+      n > 0
+        ? Math.round(
+            ((arriba.filter((h) => acierta(h.r, i, p)).length -
+              abajo.filter((h) => acierta(h.r, i, p)).length) /
+              n) *
+              100,
+          ) / 100
+        : null
     return {
       numero: i + 1,
       porcentaje: hojas.length ? Math.round((aciertos / hojas.length) * 100) : null,
       masElegidaMal: masElegida
         ? { letra: LETRAS[Number(masElegida[0])], veces: masElegida[1] }
         : null,
+      discriminacion,
+      anulada: p.anulada ?? null,
     }
   })
+}
+
+/** Cómo leer la discriminación, en palabras del maestro. */
+export function lecturaDiscriminacion(d) {
+  if (d === null || d === undefined) return null
+  if (d < 0.1) return { nivel: 'mala', texto: 'no distingue: revísala' }
+  if (d < 0.3) return { nivel: 'regular', texto: 'distingue poco' }
+  return { nivel: 'buena', texto: 'distingue bien' }
 }
 
 // ── La perspectiva: de la hoja (mm) a la foto (px) ───────────────────────────
