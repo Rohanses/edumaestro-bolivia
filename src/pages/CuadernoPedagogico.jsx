@@ -114,6 +114,7 @@ import { ponerParticipacionSugerida, resumenObservaciones } from "../lib/observa
 import { contarFotosDeTrabajos, permisosConFoto } from "../lib/fotosCuaderno.js";
 import { subirPermisosPendientes } from "../lib/permisosNube.js";
 import PruebaBurbujas from "../components/PruebaBurbujas.jsx";
+import EvaluacionesCuaderno from "../components/EvaluacionesCuaderno.jsx";
 import { temaDeLaPrueba } from "../lib/preguntasSugeridas.js";
 import NotasTrimestre from "../components/NotasTrimestre.jsx";
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
@@ -1397,7 +1398,9 @@ function CuadernoEditor({ userId }) {
   const [trabajos, setTrabajos] = useState(guardado?.trabajos ?? {});
   // Lo leído de las hojas de burbujas, aparte de los trabajos (lib/pruebasBurbujas.js).
   const [lecturas, setLecturas] = useState(guardado?.lecturas ?? {});
-  const [pruebaAbierta, setPruebaAbierta] = useState(null); // { cursoId, id }
+  const [pruebaAbierta, setPruebaAbierta] = useState(null); // { cursoId, id, desde: "tareas" | "evaluaciones" }
+  // «📝 Evaluaciones» (08-11-2026): todas las pruebas, por trimestre y curso.
+  const [evaluacionesAbierto, setEvaluacionesAbierto] = useState(false);
   // Los proyectos de demostración de fin de trimestre (02-10-2026).
   const [proyectos, setProyectos] = useState(guardado?.proyectos ?? {});
   const [proyectoAbierto, setProyectoAbierto] = useState(false);
@@ -1819,6 +1822,12 @@ function CuadernoEditor({ userId }) {
   const sugerenciaClase = useMemo(
     () => claseAhora({ grupos: selectedGroups, diasPorCurso, horasPorCurso, ahora: new Date() }),
     [selectedGroups, diasPorCurso, horasPorCurso],
+  );
+  // Todas las clases del año de cada curso, no sólo las de los trimestres
+  // marcados: una prueba puede ser de un trimestre que no está a la vista.
+  const fechasDeTodoElAnio = useCallback(
+    (g) => periods.flatMap((period) => calendarMap[g.id]?.[period.id] ?? []),
+    [periods, calendarMap],
   );
   const fechasPorCurso = useMemo(
     () =>
@@ -4177,6 +4186,10 @@ function CuadernoEditor({ userId }) {
   // mismas herramientas de antes, juntas y con lo que tienen pendiente.
   const estudiantesDelCuaderno = selectedGroups.reduce((t, g) => t + (g.students?.length ?? 0), 0);
   const trabajosCargados = Object.values(trabajos ?? {}).reduce((t, x) => t + (x?.length ?? 0), 0);
+  // Las pruebas cuentan una vez aunque la tomen varios paralelos.
+  const pruebasCargadas = new Set(
+    Object.values(trabajos ?? {}).flatMap((lista) => (lista ?? []).filter((t) => t.prueba).map((t) => t.prueba.grupo ?? t.id)),
+  ).size;
   const esEdFisica = /educaci[oó]n f[ií]sica|deport/i.test(config.area ?? "");
   const hayProyecto = Object.keys(proyectos ?? {}).length > 0;
   const resumenDelPanel = [
@@ -4257,6 +4270,7 @@ function CuadernoEditor({ userId }) {
     { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
     { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
     { id: "trabajo", corto: "Quién entregó y su foto", grupo: "clase", icono: "📷", tono: "accent", nuevoHasta: "2026-11-14", titulo: "Tareas y fotos", que: "Tarea con fecha, exposición o maqueta: quién entregó y la foto de cada trabajo, en la misma lista.", claves: "exposicion maqueta tarea tareas trabajo presentacion foto fotos entrega", contador: trabajosCargados, onClick: () => setTrabajosAbierto(true) },
+    { id: "evaluaciones", corto: "Pruebas por trimestre", grupo: "notas", icono: "📝", tono: "primary", nuevoHasta: "2026-11-29", titulo: "Evaluaciones", que: "Todas tus pruebas por trimestre y curso, una prueba para varios paralelos, e imprimir por curso, por grado o todo junto.", claves: "evaluacion evaluaciones prueba pruebas examen examenes burbujas imprimir trimestre paralelo", contador: pruebasCargadas, onClick: () => setEvaluacionesAbierto(true) },
     { id: "sin-clases", corto: "Reunión o paro: queda «SC»", grupo: "clase", icono: "📅", tono: "slate", titulo: "Día sin clases", que: "Reunión, paro, asueto: hoy o un día que ya pasó, con su motivo. Queda «SC» y no es falta.", claves: "reunion paro feriado asueto suspension sin clases sc", contador: Object.keys(config.diasSinClases ?? {}).length, onClick: () => setSinClasesDe(aISO(new Date())) },
     { id: "permisos", corto: "Foto de cada licencia", grupo: "estudiantes", icono: "📎", tono: "slate", titulo: "Permisos (licencias)", que: "La foto del permiso de cada licencia, la copia de todas tus fotos y borrarlas al cerrar la gestión.", claves: "permiso permisos licencia justificativo foto fotos copia", contador: Object.keys(permisosFoto).length, onClick: () => setPermisosAbierto(true) },
     { id: "ayuda", corto: "Faltas, tareas NP y notas bajas", grupo: "estudiantes", icono: "🆘", tono: "danger", destacada: urgentesAyuda > 0, nuevoHasta: "2026-11-27", titulo: "Necesitan ayuda", que: "Faltas seguidas, tareas sin presentar y PDC bajo 51, en una lista con aviso a la familia.", claves: "ayuda apoyo riesgo faltas tareas np notas bajas reprobado familia whatsapp", contador: urgentesAyuda, contadorAlerta: urgentesAyuda > 0, onClick: () => setAyudaAbierta(true) },
@@ -5831,7 +5845,7 @@ function CuadernoEditor({ userId }) {
           onLecturas={setLecturas}
           onAbrirPrueba={(cursoId, id) => {
             setTrabajosAbierto(false);
-            setPruebaAbierta({ cursoId, id });
+            setPruebaAbierta({ cursoId, id, desde: "tareas" });
           }}
         />
       ) : null}
@@ -5844,9 +5858,15 @@ function CuadernoEditor({ userId }) {
           <PruebaBurbujas
             abierto
             onCerrar={() => {
+              const desde = pruebaAbierta.desde;
               setPruebaAbierta(null);
-              setTrabajosAbierto(true);
+              if (desde === "evaluaciones") setEvaluacionesAbierto(true);
+              else setTrabajosAbierto({ cursoId: curso.id });
             }}
+            key={trabajo.id}
+            cursos={selectedGroups}
+            fechasDe={fechasDeTodoElAnio}
+            onAbrirOtro={(cursoId, id) => setPruebaAbierta((p) => ({ ...p, cursoId, id }))}
             curso={curso}
             trabajo={trabajo}
             trabajos={trabajos}
@@ -5861,6 +5881,28 @@ function CuadernoEditor({ userId }) {
           />
         ) : null;
       })()}
+      {evaluacionesAbierto && selectedGroups.length ? (
+        <EvaluacionesCuaderno
+          abierto
+          onCerrar={() => setEvaluacionesAbierto(false)}
+          cursos={selectedGroups}
+          fechasDe={fechasDeTodoElAnio}
+          trimestres={periods.map((period) => ({ ...period, ...(rangos[period.id] ?? {}) }))}
+          trabajos={trabajos}
+          onTrabajos={setTrabajos}
+          lecturas={lecturas}
+          config={config}
+          onAbrirPrueba={(cursoId, id) => {
+            setEvaluacionesAbierto(false);
+            setPruebaAbierta({ cursoId, id, desde: "evaluaciones" });
+          }}
+          otras={[
+            { id: "auto", icono: "🙋", titulo: "Autoevaluación", que: "Los 5 puntos de cada estudiante.", onClick: () => { setEvaluacionesAbierto(false); alCargarAMano("auto"); } },
+            { id: "imprimir-auto", icono: "🖨️", titulo: "Imprimir autoevaluación", que: "Las fichas en papel.", onClick: () => { setEvaluacionesAbierto(false); setAutoImprimirAbierto(true); } },
+            ...(conPuntaje ? [{ id: "logros", icono: "🏅", titulo: "Evaluación de logros", que: "Del trimestre. No suma a la nota.", onClick: () => { setEvaluacionesAbierto(false); setLogrosAbierto(true); } }] : []),
+          ]}
+        />
+      ) : null}
       {editandoLista ? (
         <EditorLista
           abierto

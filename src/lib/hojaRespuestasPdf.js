@@ -89,14 +89,18 @@ function dibujarHoja(doc, { diseno, dy, titulo, nombre, curso, fecha, institucio
  * Las hojas de respuestas de un curso. Media carta cuando entra: dos por
  * página, con una línea para cortar.
  */
-export async function crearHojasPdf({ trabajo, curso, config = {}, enBlanco = 0 }) {
+export async function crearHojasPdf({ trabajo, curso, config = {}, enBlanco = 0, doc: previo = null }) {
   const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
-  const doc = new jsPDF({
-    compress: COMPRIMIR,
-    orientation: 'portrait',
-    unit: 'mm',
-    format: 'letter',
-  })
+  // Con `doc`, las hojas se agregan al final de un PDF que ya existe
+  // (imprimir varias pruebas juntas, lib/evaluacionesPdf.js).
+  const doc =
+    previo ??
+    new jsPDF({
+      compress: COMPRIMIR,
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'letter',
+    })
   const diseno = disenoDePrueba(trabajo.prueba)
   const porPagina = diseno.media ? 2 : 1
 
@@ -113,7 +117,7 @@ export async function crearHojasPdf({ trabajo, curso, config = {}, enBlanco = 0 
 
   for (const [i, hoja] of hojas.entries()) {
     const k = i % porPagina
-    if (i > 0 && k === 0) doc.addPage('letter', 'portrait')
+    if ((i > 0 || previo) && k === 0) doc.addPage('letter', 'portrait')
     const dy = k * diseno.alto
     if (porPagina === 2 && k === 1) {
       doc.setDrawColor(...COLOR.suave)
@@ -141,14 +145,17 @@ export async function crearHojasPdf({ trabajo, curso, config = {}, enBlanco = 0 
 }
 
 /** El cuestionario, para imprimir o copiar en la pizarra. */
-export async function crearCuestionarioPdf({ trabajo, curso, config = {} }) {
+export async function crearCuestionarioPdf({ trabajo, curso, config = {}, doc: previo = null, cursoTexto = null }) {
   const { jsPDF } = await import('jspdf')
-  const doc = new jsPDF({
-    compress: COMPRIMIR,
-    orientation: 'portrait',
-    unit: 'mm',
-    format: 'letter',
-  })
+  const doc =
+    previo ??
+    new jsPDF({
+      compress: COMPRIMIR,
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'letter',
+    })
+  if (previo) doc.addPage('letter', 'portrait')
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   const M = 18
@@ -163,7 +170,7 @@ export async function crearCuestionarioPdf({ trabajo, curso, config = {} }) {
   doc.setFontSize(9)
   doc.setTextColor(...COLOR.suave)
   doc.text(
-    [txt(curso?.label), ddmmaaaa(trabajo.fecha), txt(config.institucion)]
+    [txt(cursoTexto ?? curso?.label), ddmmaaaa(trabajo.fecha), txt(config.institucion)]
       .filter(Boolean)
       .join(' · '),
     M,
