@@ -23,7 +23,12 @@ export const TIPOS_OBSERVACION = [
   { id: 'distraido', icono: '💤', texto: 'Se distrajo o no trabajó', positiva: false },
   { id: 'material', icono: '🎒', texto: 'No trajo su material', positiva: false },
 ]
-const TIPO = Object.fromEntries(TIPOS_OBSERVACION.map((t) => [t.id, t]))
+/**
+ * La que deja una clase extra fuera de horario (lib/clasesExtra.js): no se
+ * anota a mano, se deduce de su lista. Por eso no está entre las de arriba.
+ */
+export const OBSERVACION_CLASE_EXTRA = { id: 'extra', icono: '⭐', texto: 'Vino a la clase extra', positiva: true }
+const TIPO = Object.fromEntries([...TIPOS_OBSERVACION, OBSERVACION_CLASE_EXTRA].map((t) => [t.id, t]))
 export const tipoDeObservacion = (id) => TIPO[id] ?? null
 
 /**
@@ -31,7 +36,7 @@ export const tipoDeObservacion = (id) => TIPO[id] ?? null
  * deshace: así un toque equivocado no obliga a buscar dónde borrar.
  */
 export function alternarObservacion(obs, { cursoId, clave, fecha, tipo }) {
-  if (!cursoId || !clave || !fecha || !TIPO[tipo]) return obs
+  if (!cursoId || !clave || !fecha || !TIPO[tipo] || tipo === OBSERVACION_CLASE_EXTRA.id) return obs
   const lista = obs?.[cursoId]?.[clave] ?? []
   const ya = lista.some((o) => o.f === fecha && o.t === tipo)
   const nueva = ya ? lista.filter((o) => !(o.f === fecha && o.t === tipo)) : [...lista, { f: fecha, t: tipo }]

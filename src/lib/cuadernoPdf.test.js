@@ -160,6 +160,51 @@ describe('el cuaderno en PDF', () => {
     expect(pdf).toContain('Convocada por la Distrital')
   })
 
+  it('las clases extra fuera de horario salen en hoja aparte y no tocan el registro (08-11-2026)', () => {
+    const c = curso('A', 3)
+    const [a, b, z] = c.students.map((s) => claveEstudiante(s, c))
+    const clasesExtra = {
+      x1: {
+        id: 'x1',
+        fecha: '2026-09-19',
+        desde: '09:00',
+        hasta: '11:00',
+        cursos: ['A'],
+        motivo: 'demostracion',
+        detalle: '',
+        lugar: 'Cancha',
+        poa: true,
+        marcas: { A: { [a]: 'A', [b]: 'N', [z]: 'L' } },
+        comoFue: { salio: 'muy-bien', hecho: ['Ensayo general'], texto: 'Presentaron ante los padres.', proxima: 'Pedir parlante' },
+      },
+      // Fuera del trimestre: no sale.
+      x2: { id: 'x2', fecha: '2026-12-19', desde: '', hasta: '', cursos: ['A'], motivo: 'ensayo', marcas: {}, comoFue: null },
+    }
+    const base = {
+      selectedGroups: [c],
+      calendarMap: { A: { 'trimestre-3': fechas } },
+      periods: [{ id: 'trimestre-3', label: 'Trimestre 3' }],
+      planes: null,
+      diasPorCurso: { A: [1] },
+      opciones: { hoja: 'carta', filiacion: false, avance: false, autoevaluacion: false, portada: false, horario: false },
+    }
+    const config = { gestion: '2026', area: 'Educación Física', clasesExtra, rangosEfectivos: { 'trimestre-3': { inicio: '2026-09-01', fin: '2026-12-05' } } }
+    const sin = crearCuadernoPdf({ ...base, config: { ...config, clasesExtra: {} } })
+    const conteo = {}
+    const con = crearCuadernoPdf({ ...base, config, conteo })
+    expect(con.getNumberOfPages()).toBe(sin.getNumberOfPages() + 1)
+    expect(conteo.conClasesExtra).toBe(1)
+    const pdf = con.output()
+    expect(pdf).toContain('CLASES EXTRA FUERA DE HORARIO')
+    expect(pdf).toContain('1 de 3')
+    expect(pdf).toContain('Presentaron ante los padres.')
+    expect(pdf).not.toContain('Pedir parlante')
+    expect(pdf).not.toContain('19/12')
+    // Apagada en «¿Qué quieres imprimir?», no sale.
+    const apagada = crearCuadernoPdf({ ...base, config, opciones: { ...base.opciones, clasesExtra: false } })
+    expect(apagada.getNumberOfPages()).toBe(sin.getNumberOfPages())
+  })
+
   it('la hoja de un día sin clases lo dice arriba, con el motivo', () => {
     const c = curso('A', 2)
     const doc = crearHojaDelDiaPdf({

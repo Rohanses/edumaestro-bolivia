@@ -5,6 +5,7 @@ import autoTable from 'jspdf-autotable'
 import { COLUMNAS_FIJAS_SER, ESCALA_CUALITATIVA, PESOS, evaluacionCualitativa, puntajeAsistencia, valoracionCualitativa } from './cuadernoPDC.js'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { marcaDelDia, notasSinClases } from './diasSinClases.js'
+import { LEYENDA_EXTRA, clasesExtraDelCurso, fechaLargaExtra, marcaImpresaExtra, resumenClaseExtra, textoComoFue, textoHora, textoMotivoExtra } from './clasesExtra.js'
 import { clasesDelPeriodo, idDelMes, rotuloDeClase, rotulosDelRegistro } from './clasesDelMes.js'
 import { comoSeMarca } from './productosEvaluables.js'
 import { casillasDelRegistro, textoDeMarca } from './notasDeClase.js'
@@ -521,6 +522,72 @@ function paginaAutoevaluacion(doc, { curso, periodo, config, notaDe = () => null
     y,
     { maxWidth: ancho - 2 * M },
   )
+}
+
+/**
+ * Las clases extra fuera de horario del curso en el trimestre (08-11-2026):
+ * hoja aparte, como respaldo de qué se hizo, quién vino y cómo salió. No va en
+ * el registro de asistencia: esa lista no es falta para nadie
+ * (lib/clasesExtra.js). Devuelve false si no hubo ninguna.
+ */
+export function paginaClasesExtra(doc, { curso, periodo, config, clases = [] }) {
+  if (!clases.length) return false
+  const ancho = doc.internal.pageSize.getWidth()
+  const y0 = bandaTitulo(
+    doc,
+    `CLASES EXTRA FUERA DE HORARIO · ${String(periodo?.label ?? '').toUpperCase()}`,
+    `${config.institucion || ''} · ${config.area || ''} · ${curso.label} · Gestión ${config.gestion || ''}`,
+  )
+  autoTable(doc, {
+    startY: y0,
+    margin: { left: M, right: M, top: M + 13, bottom: 9 },
+    theme: 'grid',
+    head: [['FECHA Y HORA', 'MOTIVO Y LUGAR', 'VINIERON', 'CÓMO FUE']],
+    body: clases.map((c) => {
+      const r = resumenClaseExtra(c, [curso], claveEstudiante).porCurso[0]
+      return [
+        txt([fechaLargaExtra(c.fecha), textoHora(c)].filter(Boolean).join('\n')),
+        txt([`${textoMotivoExtra(c)}${c.poa ? ' (POA / autorizada)' : ''}`, c.lugar].filter(Boolean).join('\n')),
+        r.marcados ? `${r.vinieron} de ${r.total}` : 'Sin lista',
+        txt(textoComoFue(c.comoFue)),
+      ]
+    }),
+    rowPageBreak: 'avoid',
+    styles: { fontSize: 7, cellPadding: 1, lineColor: COLOR.linea, lineWidth: 0.1, valign: 'top' },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', halign: 'center' },
+    columnStyles: {
+      0: { cellWidth: 28 },
+      1: { cellWidth: 55 },
+      2: { cellWidth: 20, halign: 'center' },
+    },
+  })
+  // La lista: una columna por clase extra (hasta 12 por hoja; las demás siguen en otra tabla).
+  for (let i = 0; i < clases.length; i += 12) {
+    const tanda = clases.slice(i, i + 12)
+    autoTable(doc, {
+      startY: doc.lastAutoTable.finalY + 4,
+      margin: { left: M, right: M, top: M + 13, bottom: 9 },
+      theme: 'grid',
+      head: [['N°', 'APELLIDOS Y NOMBRES', ...tanda.map((c) => ddmm(c.fecha)), 'VINO']],
+      body: curso.students.map((s, k) => {
+        const clave = claveEstudiante(s, curso)
+        const marcas = tanda.map((c) => c.marcas?.[curso.id]?.[clave])
+        return [k + 1, s.name, ...marcas.map(marcaImpresaExtra), marcas.filter((m) => m === 'A' || m === 'R').length]
+      }),
+      showHead: 'everyPage',
+      styles: { fontSize: 6.8, cellPadding: 0.6, lineColor: COLOR.linea, lineWidth: 0.1, valign: 'middle', overflow: 'ellipsize' },
+      headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', halign: 'center' },
+      alternateRowStyles: { fillColor: COLOR.raya },
+      columnStyles: {
+        0: { cellWidth: 7, halign: 'center' },
+        1: { cellWidth: Math.min(80, ancho - 2 * M - 7 - tanda.length * 12 - 12) },
+        ...Object.fromEntries(tanda.map((_, j) => [j + 2, { cellWidth: 12, halign: 'center' }])),
+        [tanda.length + 2]: { cellWidth: 12, halign: 'center', fontStyle: 'bold' },
+      },
+    })
+  }
+  notaAlPie(doc, LEYENDA_EXTRA)
+  return true
 }
 
 function paginaFiliacion(doc, { curso, config }) {
@@ -1188,6 +1255,19 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
           notaDe: (s) => valorDeCasilla(delPapel?.[claveEstudiante(s, curso)]?.auto, 'auto'),
         })
         contar('conAutoevaluacion')
+      }
+      // Las clases extra fuera de horario del trimestre, en hoja aparte (08-11-2026).
+      if (opciones.clasesExtra !== false) {
+        const rango = config.rangosEfectivos?.[periodo.id] ?? {}
+        const desdeR = rango.inicio || [...fechas].sort()[0]
+        const hastaR = rango.fin || [...fechas].sort().at(-1)
+        const extra = desdeR && hastaR ? clasesExtraDelCurso(config.clasesExtra, curso.id, { desde: desdeR, hasta: hastaR }) : []
+        if (extra.length) {
+          desde()
+          doc.addPage(hoja.format, 'landscape')
+          paginaClasesExtra(doc, { curso, periodo, config, clases: extra })
+          contar('conClasesExtra')
+        }
       }
       if (opciones.avance && plan) {
         desde()
