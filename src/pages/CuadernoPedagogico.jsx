@@ -63,6 +63,8 @@ import {
 import PasarLista from "../components/PasarLista.jsx";
 import HoyEnClase from "../components/HoyEnClase.jsx";
 import DiaSinClases from "../components/DiaSinClases.jsx";
+import ClasesExtra, { ClaseExtraHoy } from "../components/ClasesExtra.jsx";
+import { LEYENDA_EXTRA, clasesExtraDelCurso, faltaComoFue, fechaLargaExtra, marcaImpresaExtra, observacionesDeClasesExtra, resumenClaseExtra, textoComoFue, textoHora, textoMotivoExtra, unirObservaciones } from "../lib/clasesExtra.js";
 import EditorLista from "../components/EditorLista.jsx";
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
 import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
@@ -217,6 +219,9 @@ const INITIAL_CONFIG = {
   // Observaciones del Ser anotadas con 👁 en Pasar lista (lib/observacionesSer.js):
   // { [cursoId]: { [clave]: [{ f, t }] } }.
   observacionesSer: {},
+  // Clases extra fuera de horario (sábado, tarde, demostración final) con su
+  // lista aparte, que sólo suma, y «¿Cómo fue?» (lib/clasesExtra.js, 08-11-2026).
+  clasesExtra: {},
   // Qué trimestres lleva el cuaderno. null = el trimestre en curso: quien entra a
   // trabajar en el 3er trimestre no necesita los dos anteriores.
   trimestres: null,
@@ -1149,6 +1154,49 @@ function addPermisosSheet(workbook, selectedGroups, marcas, permisos = {}) {
 }
 
 /**
+ * Las clases extra fuera de horario (08-11-2026): hoja aparte, para que su
+ * lista no se mezcle con la asistencia del horario ni con sus fórmulas. Arriba
+ * el resumen de cada una; debajo, la lista de cada curso con una columna por
+ * clase extra.
+ */
+function addClasesExtraSheet(workbook, selectedGroups, clasesExtra = {}, periods = [], rangos = {}) {
+  const inicios = periods.map((p) => rangos?.[p.id]?.inicio).filter(Boolean).sort();
+  const fines = periods.map((p) => rangos?.[p.id]?.fin).filter(Boolean).sort();
+  const rango = { desde: inicios[0], hasta: fines.at(-1) };
+  const filas = [["CLASES Y ACTIVIDADES FUERA DE HORARIO", "", "", "", "", ""], ["Fecha", "Hora", "Curso", "Motivo", "Vinieron", "Cómo fue"]];
+  const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }];
+  const titleRows = [0];
+  const headerRows = [1];
+  let hay = false;
+  for (const group of selectedGroups) {
+    for (const c of clasesExtraDelCurso(clasesExtra, group.id, rango)) {
+      hay = true;
+      const r = resumenClaseExtra(c, [group], claveEstudiante).porCurso[0];
+      filas.push([fechaLargaExtra(c.fecha), textoHora(c), group.label, `${textoMotivoExtra(c)}${c.poa ? " (POA)" : ""}`, r.marcados ? `${r.vinieron} de ${r.total}` : "Sin lista", textoComoFue(c.comoFue)]);
+    }
+  }
+  if (!hay) return;
+  for (const group of selectedGroups) {
+    const suyas = clasesExtraDelCurso(clasesExtra, group.id, rango);
+    if (!suyas.length) continue;
+    filas.push([]);
+    titleRows.push(filas.length);
+    filas.push([`${group.label} · lista de las clases extra`]);
+    headerRows.push(filas.length);
+    filas.push(["N°", "Estudiante", ...suyas.map((c) => `${c.fecha.slice(8, 10)}/${c.fecha.slice(5, 7)}`), "Vino"]);
+    group.students.forEach((s, i) => {
+      const clave = claveEstudiante(s, group);
+      const marcasDe = suyas.map((c) => c.marcas?.[group.id]?.[clave]);
+      filas.push([i + 1, s.name, ...marcasDe.map(marcaImpresaExtra), marcasDe.filter((m) => m === "A" || m === "R").length]);
+    });
+  }
+  filas.push([]);
+  filas.push([LEYENDA_EXTRA]);
+  const sheet = makeStyledSheet(filas, { titleRows, headerRows, widths: [14, 32, 12, 30, 12, 60], merges });
+  XLSX.utils.book_append_sheet(workbook, sheet, "CLASES EXTRA");
+}
+
+/**
  * El cuaderno en Excel, con las fórmulas. Lleva lo que se llena o se modifica
  * —portada, horario, filiación, registro (asistencia y evaluación, con la
  * autoevaluación dentro), centralizador y avance— según lo marcado en «¿Qué
@@ -1178,6 +1226,7 @@ function exportWorkbook({ config, data, selectedGroups, groupDays, calendarMap, 
   addPendingSheet(workbook, config, data);
   addRulesSheet(workbook, data);
   addPermisosSheet(workbook, selectedGroups, marcas, config.permisosConFoto);
+  if (opciones.clasesExtra !== false) addClasesExtraSheet(workbook, selectedGroups, config.clasesExtra, periods, config.rangosEfectivos);
 
   // Por descargarArchivo y no XLSX.writeFile: en el celular, el Excel bajado
   // después de otro archivo se perdía en silencio (04-11-2026).
@@ -1455,6 +1504,8 @@ function CuadernoEditor({ userId }) {
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
   // La fecha del «Día sin clases» abierto, o null (components/DiaSinClases.jsx).
   const [sinClasesDe, setSinClasesDe] = useState(null);
+  // «⭐ Clase extra» abierta: null o { vista, id, cursoId } (components/ClasesExtra.jsx).
+  const [claseExtraAbierta, setClaseExtraAbierta] = useState(null);
   const [listaAbierta, setListaAbierta] = useState(Boolean(desdeInicio) || abrirAlEntrar === "lista" || abrirAlEntrar === "evaluar");
   // El curso cuya lista se está corrigiendo (ver components/EditorLista.jsx).
   const [editandoLista, setEditandoLista] = useState(null);
@@ -4254,11 +4305,15 @@ function CuadernoEditor({ userId }) {
   }
   function resumenObsDelCurso(curso) {
     const fechas = [...(calendarMap[curso.id]?.[periodoObs?.id] ?? [])].sort();
+    // Con las de las clases extra: «⭐ Vino a la clase extra» suma (lib/clasesExtra.js).
+    // El rango es el del trimestre: una clase extra de sábado puede caer después
+    // de la última clase del horario.
+    const rango = rangos[periodoObs?.id] ?? {};
     return resumenObservaciones({
       curso,
-      obs: config.observacionesSer,
-      desde: fechas[0],
-      hasta: fechas.at(-1),
+      obs: unirObservaciones(config.observacionesSer, observacionesDeClasesExtra(config.clasesExtra)),
+      desde: rango.inicio || fechas[0],
+      hasta: rango.fin || fechas.at(-1),
       manual: casillas?.[curso.id]?.[periodoObs?.id],
       claveDe: claveEstudiante,
     });
@@ -4273,12 +4328,22 @@ function CuadernoEditor({ userId }) {
     setCasillas(r.casillas);
     toast(`Participación puesta a ${r.puestas} ${r.puestas === 1 ? "estudiante" : "estudiantes"}. Ya cuenta en el Ser.`, "exito");
   }
+  function setClasesExtra(cambio) {
+    setConfig((c) => ({ ...c, clasesExtra: typeof cambio === "function" ? cambio(c.clasesExtra ?? {}) : cambio }));
+  }
+  // Hoy: la clase extra de hoy y las de los últimos 7 días sin «¿Cómo fue?».
+  const hoyISO = aISO(ahora);
+  const haceUnaSemana = aISO(new Date(ahora.getTime() - 7 * 864e5));
+  const clasesExtraParaHoy = Object.values(config.clasesExtra ?? {})
+    .filter((c) => c.fecha === hoyISO || (c.fecha >= haceUnaSemana && c.fecha < hoyISO && faltaComoFue(c, hoyISO)))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.desde).localeCompare(String(b.desde)));
   const herramientasDelPanel = [
     { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
     { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
     { id: "trabajo", corto: "Quién entregó y su foto", grupo: "clase", icono: "📷", tono: "accent", nuevoHasta: "2026-11-14", titulo: "Tareas y fotos", que: "Tarea con fecha, exposición o maqueta: quién entregó y la foto de cada trabajo, en la misma lista.", claves: "exposicion maqueta tarea tareas trabajo presentacion foto fotos entrega", contador: trabajosCargados, onClick: () => setTrabajosAbierto(true) },
     { id: "evaluaciones", corto: "Pruebas por trimestre", grupo: "notas", icono: "📝", tono: "primary", nuevoHasta: "2026-11-29", titulo: "Evaluaciones", que: "Todas tus pruebas por trimestre y curso, una prueba para varios paralelos, e imprimir por curso, por grado o todo junto.", claves: "evaluacion evaluaciones prueba pruebas examen examenes burbujas imprimir trimestre paralelo", contador: pruebasCargadas, onClick: () => setEvaluacionesAbierto(true) },
     { id: "sin-clases", corto: "Reunión o paro: queda «SC»", grupo: "clase", icono: "📅", tono: "slate", titulo: "Día sin clases", que: "Reunión, paro, asueto: hoy o un día que ya pasó, con su motivo. Queda «SC» y no es falta.", claves: "reunion paro feriado asueto suspension sin clases sc", contador: Object.keys(config.diasSinClases ?? {}).length, onClick: () => setSinClasesDe(aISO(new Date())) },
+    { id: "clase-extra", corto: "Sábado, reunión, limpieza…", grupo: "clase", icono: "⭐", tono: "accent", nuevoHasta: "2026-11-29", titulo: "Clase o actividad extra", que: "Fuera de tu horario (sábado, demostración final, reunión, limpieza, trabajo comunal): su lista, que sólo suma y nunca es falta, y cómo fue.", claves: "clase extra sabado fuera de horario demostracion final ensayo reforzamiento recuperacion convocatoria reunion limpieza trabajo comunal minga actividad", contador: Object.keys(config.clasesExtra ?? {}).length, onClick: () => setClaseExtraAbierta({}) },
     { id: "permisos", corto: "Foto de cada licencia", grupo: "estudiantes", icono: "📎", tono: "slate", titulo: "Permisos (licencias)", que: "La foto del permiso de cada licencia, la copia de todas tus fotos y borrarlas al cerrar la gestión.", claves: "permiso permisos licencia justificativo foto fotos copia", contador: Object.keys(permisosFoto).length, onClick: () => setPermisosAbierto(true) },
     { id: "ayuda", corto: "Faltas, tareas NP y notas bajas", grupo: "estudiantes", icono: "🆘", tono: "danger", destacada: urgentesAyuda > 0, nuevoHasta: "2026-11-27", titulo: "Necesitan ayuda", que: "Faltas seguidas, tareas sin presentar y PDC bajo 51, en una lista con aviso a la familia.", claves: "ayuda apoyo riesgo faltas tareas np notas bajas reprobado familia whatsapp", contador: urgentesAyuda, contadorAlerta: urgentesAyuda > 0, onClick: () => setAyudaAbierta(true) },
     { id: "observaciones", corto: "Respaldo de la Participación", grupo: "notas", icono: "👁", tono: "success", nuevoHasta: "2026-11-27", destacada: totalObservaciones > 0, titulo: "Observaciones del Ser", que: "Lo que anotaste con 👁 en Pasar lista (ayudó, participó…) y la Participación que sugiere, para ponerla con un toque.", claves: "observacion observaciones ser participacion conducta actitud anecdotico registro", contador: totalObservaciones, onClick: () => setObservacionesAbierto(true) },
@@ -4495,6 +4560,14 @@ function CuadernoEditor({ userId }) {
               documentos={documentosViejos}
               onDescargar={volverADescargar}
               onOlvidar={(d) => setDescargas((x) => olvidarDescarga(x, d.clave))}
+            />
+            <ClaseExtraHoy
+              clases={clasesExtraParaHoy}
+              cursos={selectedGroups}
+              claveDe={claveEstudiante}
+              hoy={hoyISO}
+              onPasarLista={(c) => setClaseExtraAbierta({ vista: "asistencia", id: c.id })}
+              onComoFue={(c) => setClaseExtraAbierta({ vista: "como-fue", id: c.id })}
             />
             {itemsHoy.length || proxima ? (
               <HoyEnClase
@@ -6179,6 +6252,21 @@ function CuadernoEditor({ userId }) {
           trabajos={trabajos}
           diasSinClases={config.diasSinClases}
           fotosPorTrabajo={fotosPorTrabajo}
+        />
+      ) : null}
+      {claseExtraAbierta && selectedGroups.length ? (
+        <ClasesExtra
+          abierto
+          onCerrar={() => setClaseExtraAbierta(null)}
+          cursos={selectedGroups}
+          clasesExtra={config.clasesExtra ?? {}}
+          onCambiar={setClasesExtra}
+          claveDe={claveEstudiante}
+          hoy={aISO(new Date())}
+          maestro={config.maestro}
+          area={config.area}
+          inicial={claseExtraAbierta}
+          toast={toast}
         />
       ) : null}
       {sinClasesDe ? (
