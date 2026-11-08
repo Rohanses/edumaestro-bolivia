@@ -130,6 +130,27 @@ describe('las ilustraciones de las preguntas de EF', () => {
     expect(rutaIlustracion({ tablero: { n: 4 } })).toBeNull()
   })
 
+  it('la ilustración no se deforma: cuadrada o 5:4, conserva su proporción', async () => {
+    const { jsPDF } = await import('jspdf')
+    const deDisco = async (ruta) =>
+      'data:image/jpeg;base64,' + readFileSync(`public${ruta}`).toString('base64')
+    for (const d of ['vo4-saque/2', 'fu5-cabeceo/1']) {
+      const doc = new jsPDF({ unit: 'mm', format: 'letter' })
+      const llamadas = []
+      const original = doc.addImage.bind(doc)
+      doc.addImage = (img, fmt, x, y, w, h, ...resto) => {
+        llamadas.push({ w, h })
+        return original(img, fmt, x, y, w, h, ...resto)
+      }
+      await dibujarDePregunta(doc, d, 0, 0, 44, 36, { cargarImagen: deDisco })
+      const props = doc.getImageProperties(await deDisco(rutaIlustracion(d)))
+      const { w, h } = llamadas[0]
+      expect(w / h, d).toBeCloseTo(props.width / props.height, 2)
+      expect(w, d).toBeLessThanOrEqual(42)
+      expect(h, d).toBeLessThanOrEqual(34)
+    }
+  })
+
   it('con la ilustración pone la imagen; sin ella, el dibujo de línea', async () => {
     const { jsPDF } = await import('jspdf')
     const doc = new jsPDF({ unit: 'mm', format: 'letter' })
