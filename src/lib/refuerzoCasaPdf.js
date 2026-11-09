@@ -96,6 +96,9 @@ export function crearHojaCodigosPdf({ config = {}, curso, mensaje, filas }) {
 }
 
 const nivelCorto = (n) => (n ? NIVEL_ESTRATEGIA[n] ?? NOMBRE_NIVEL[n] ?? '' : '-')
+/** Con «En general», la prueba lleva su % (sale de todos los aprendizajes). */
+const conPct = (n, p) => (n && p !== null && p !== undefined ? `${nivelCorto(n)} (${p}%)` : nivelCorto(n))
+const llegoA = (r) => r.llego || (r.actual ? NOMBRE_NIVEL[r.actual] : '-')
 const ESTADO = {
   terminado: 'Terminó',
   enCamino: 'En camino',
@@ -172,9 +175,9 @@ export function crearInformeCasaPdf({
       return [
         i + 1,
         nombreLegible(f.estudiante.name),
-        enClase ? `${nivelCorto(f.clase.d)} (clase)` : nivelCorto(r.inicio),
-        enClase ? `${nivelCorto(f.clase.c)} (clase)` : nivelCorto(r.cierre),
-        r.actual ? NOMBRE_NIVEL[r.actual] : '-',
+        enClase ? `${nivelCorto(f.clase.d)} (clase)` : conPct(r.inicio, r.pctInicio),
+        enClase ? `${nivelCorto(f.clase.c)} (clase)` : conPct(r.cierre, r.pctCierre),
+        llegoA(r),
         r.dias || '-',
         ESTADO[r.estado] ?? '',
       ]
@@ -250,9 +253,9 @@ export function crearInformeCasaPdf({
     doc.setFontSize(9)
     doc.setTextColor(...NEGRO)
     const datos = [
-      `Prueba de inicio: ${nivelCorto(r.inicio)}`,
-      `Prueba de cierre: ${r.cierre ? nivelCorto(r.cierre) : 'todavía no'}`,
-      `En casa llegó a: ${r.actual ? NOMBRE_NIVEL[r.actual] : '-'}${r.superadoEl ? ` (superado el ${r.superadoEl.split('-').reverse().join('/')})` : ''}`,
+      `Prueba de inicio: ${conPct(r.inicio, r.pctInicio)}`,
+      `Prueba de cierre: ${r.cierre ? conPct(r.cierre, r.pctCierre) : 'todavía no'}`,
+      `En casa llegó a: ${llegoA(r)}${r.superadoEl ? ` (superado el ${r.superadoEl.split('-').reverse().join('/')})` : ''}`,
       `Días que practicó: ${r.dias} · Juegos: ${r.rondas} · Actividades en casa: ${r.actividades}`,
     ]
     doc.text(datos, M, yy)

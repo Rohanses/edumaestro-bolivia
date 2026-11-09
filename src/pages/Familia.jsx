@@ -43,7 +43,7 @@ import {
 } from '../lib/familiaHijos.js'
 import { actividadSecundaria, capacidadFamilia } from '../lib/familiaSecundaria/capacidades.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
-import { esAprendizaje } from '../lib/refuerzoCasa.js'
+import { esAprendizaje, esGeneral } from '../lib/refuerzoCasa.js'
 import { traducirError } from '../lib/traducirError.js'
 import { estadoPaseHijo } from '../lib/paseFamilia.js'
 import { esIlimitado } from '../lib/planes.js'
@@ -658,7 +658,9 @@ function TarjetaHijo({ hijo, propio, onActividad, onPropio, onCamino }) {
     nivel: hijo.nivel,
     indicador: hijo.indicador,
   })
-  const area = AREAS_REFUERZO[hijo.area_clave]?.nombre ?? ''
+  const area = esGeneral(hijo.ind_id)
+    ? 'Matemática y Lenguaje'
+    : (AREAS_REFUERZO[hijo.area_clave]?.nombre ?? '')
   return (
     <section className="rounded-2xl bg-card p-4 shadow-sm">
       <div className="flex items-center gap-3">
@@ -790,7 +792,9 @@ function TarjetaRefuerzo({ hijo, propio, onPropio, onCamino }) {
   const [lugar, setLugar] = useState({ departamento: '', municipio: '' })
   const [creando, setCreando] = useState(false)
   const [error, setError] = useState('')
-  const area = AREAS_REFUERZO[hijo.area_clave]?.nombre ?? ''
+  const area = esGeneral(hijo.ind_id)
+    ? 'Matemática y Lenguaje'
+    : (AREAS_REFUERZO[hijo.area_clave]?.nombre ?? '')
   return (
     <section className="rounded-2xl bg-card p-4 shadow-sm">
       <div className="flex items-center gap-3">
@@ -854,7 +858,8 @@ function TarjetaRefuerzo({ hijo, propio, onPropio, onCamino }) {
         </button>
       )}
       <p className="mt-2 text-xs text-slate-500">
-        Su maestro ve cómo avanza en este aprendizaje: los días que practicó y lo que resolvió.
+        Su maestro ve cómo avanza {esGeneral(hijo.ind_id) ? 'en cada aprendizaje' : 'en este aprendizaje'}: los
+        días que practicó y lo que resolvió.
       </p>
     </section>
   )
@@ -896,7 +901,9 @@ function Vincular({ primero, propios = [], onVinculado }) {
   }
 
   if (encontrado) {
-    const area = AREAS_REFUERZO[encontrado.area_clave]?.nombre ?? ''
+    const area = esGeneral(encontrado.ind_id)
+      ? 'Matemática y Lenguaje'
+      : (AREAS_REFUERZO[encontrado.area_clave]?.nombre ?? '')
     const filas = [
       ['Estudiante', encontrado.estudiante],
       ['Unidad educativa', encontrado.unidad_educativa],
