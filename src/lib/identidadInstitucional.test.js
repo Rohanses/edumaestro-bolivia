@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { unzipSync, strFromU8 } from 'fflate'
 import {
   bytesDeDataUrl,
+  escudoDeLaMarca,
+  identidadParaDocumentos,
   ladosMembrete,
   lineasMembrete,
+  llevaMarcaDeAgua,
   llevaMembrete,
   normalizarIdentidad,
 } from './identidadInstitucional.js'
@@ -37,7 +40,7 @@ describe('la identidad guardada', () => {
     })
     expect(n.color1).toMatch(/^#[0-9a-f]{6}$/i)
     expect(n.fundacion).toBe('1978')
-    expect(n.membrete).toEqual({ activo: true, posicion: 'ambos', conDatos: true })
+    expect(n.membrete).toEqual({ activo: true, posicion: 'ambos', conDatos: true, marcaAgua: true })
   })
 
   it('sin escudo no hay membrete, y «quitarlo en este PDC» no toca lo guardado', () => {
@@ -127,6 +130,72 @@ async function partesDelDocx(blob) {
   }
 }
 
+describe('el escudo de Bolivia incluido y la marca de agua (08-11-2026)', () => {
+  it('sin nada guardado, los documentos llevan el escudo de Bolivia y el nombre del perfil', () => {
+    const i = identidadParaDocumentos(null, {
+      perfil: { unidad_educativa: 'U.E. Mariscal Sucre', distrito: 'Sucre' },
+      bolivia: PNG,
+    })
+    expect(i.imagenes.bolivia).toBe(PNG)
+    expect(i.imagenes.ue).toBeNull()
+    expect(i.unidad_educativa).toBe('U.E. Mariscal Sucre')
+    expect(llevaMembrete(i)).toBe(true)
+  })
+
+  it('el escudo de Bolivia que subió el maestro manda sobre el incluido', () => {
+    const propio = 'data:image/png;base64,PROPIO'
+    const i = identidadParaDocumentos(identidad({ imagenes: { ue: null, bolivia: propio } }), { bolivia: PNG })
+    expect(i.imagenes.bolivia).toBe(propio)
+  })
+
+  it('la marca lleva el escudo del colegio y, si no hay, el de Bolivia', () => {
+    expect(escudoDeLaMarca(identidad({ imagenes: { ue: 'UE', bolivia: 'BO' } }))).toBe('UE')
+    expect(escudoDeLaMarca(identidad({ imagenes: { ue: null, bolivia: 'BO' } }))).toBe('BO')
+  })
+
+  it('la marca sale sólo si está preparada, encendida y no se quitó en este PDC', () => {
+    const i = identidadParaDocumentos(identidad(), { marca: PNG })
+    expect(llevaMarcaDeAgua(i)).toBe(true)
+    expect(llevaMarcaDeAgua(i, { sinMembrete: true })).toBe(false)
+    expect(llevaMarcaDeAgua({ ...i, membrete: { ...i.membrete, marcaAgua: false } })).toBe(false)
+    expect(llevaMarcaDeAgua(identidad())).toBe(false)
+  })
+
+  it('en el Word va en el encabezado, detrás del texto y centrada en la hoja', async () => {
+    const i = identidadParaDocumentos(identidad(), { marca: PNG })
+    const p = await partesDelDocx((await generarDocxBlob({ ...PDC, identidad: i })).blob)
+    expect(p.encabezado).toContain('behindDoc="1"')
+    expect(p.encabezado).toMatch(/relativeFrom="page"[\s\S]*<wp:align>center<\/wp:align>/)
+    // Con la membrete apagada, la marca sigue: son dos cosas aparte.
+    const sinMembrete = { ...i, membrete: { ...i.membrete, activo: false } }
+    const q = await partesDelDocx((await generarDocxBlob({ ...PDC, identidad: sinMembrete })).blob)
+    expect(q.encabezado).toContain('behindDoc="1"')
+    expect(q.encabezado).not.toContain('SIMÓN BOLÍVAR')
+  })
+
+  it('en el Cuaderno va en todas las hojas, incrustada una sola vez', () => {
+    const curso = { id: 'A', label: 'Primaria · A', level: 'Primaria', grade: '5', parallel: 'A', shift: 'MAÑANA', students: [] }
+    const fechas = ['2026-09-01', '2026-09-08']
+    const base = {
+      config: { gestion: '2026', area: 'Matemática' },
+      selectedGroups: [curso],
+      calendarMap: { A: { 't3': fechas } },
+      periods: [{ id: 't3', label: 'Trimestre 3' }],
+      planes: null,
+      diasPorCurso: { A: [1] },
+      opciones: { hoja: 'carta', horario: false, autoevaluacion: false },
+    }
+    const sin = crearCuadernoPdf({ ...base, identidad: identidad({ imagenes: { ue: null, bolivia: null } }) })
+    const con = crearCuadernoPdf({ ...base, identidad: identidadParaDocumentos(identidad({ imagenes: { ue: null, bolivia: null } }), { marca: PNG }) })
+    expect(con.getNumberOfPages()).toBe(sin.getNumberOfPages())
+    expect(con.getNumberOfPages()).toBeGreaterThan(1)
+    const pdf = con.output()
+    // Una imagen (más su máscara de transparencia), por muchas hojas que tenga.
+    expect((pdf.match(/\/Subtype \/Image/g) ?? []).length).toBeLessThanOrEqual(2)
+    expect((pdf.match(/\/I\d+ Do/g) ?? []).length).toBe(con.getNumberOfPages())
+  })
+})
+
 describe('el membrete en el Word del PDC', () => {
   it('va en el encabezado de la hoja, con los dos escudos y el nombre', async () => {
     const { blob } = await generarDocxBlob({ ...PDC, identidad: identidad() })
@@ -191,8 +260,7 @@ describe('la carátula del Cuaderno', () => {
     expect(doc.getNumberOfPages()).toBe(1)
     const pdf = doc.output()
     expect(pdf).toContain('/Subtype /Image')
-    expect(pdf).toContain('(Cuaderno)')
-    expect(pdf).toContain('Pedag')
+    expect(pdf).toContain('CUADERNO PEDAG')
   })
 
   it('sin identidad sale igual de ordenada, sin imágenes', () => {
