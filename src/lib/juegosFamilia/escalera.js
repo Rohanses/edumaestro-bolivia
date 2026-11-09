@@ -195,8 +195,12 @@ const conHistorial = (pr, h) => ({
 /** Cómo queda anotado en el historial: el repaso (R) sólo cuando de verdad tocaba. */
 const jugadoEn = (pr, hoy) => (pr.nivel !== 'OK' ? pr.nivel : tocaRepaso(pr, hoy) ? 'R' : 'OK')
 
-/** Cierra una ronda del juego: aplica la escalera y anota el día en el historial. */
-export function cerrarRonda(pr, res, hoy) {
+/**
+ * Cierra una ronda del juego: aplica la escalera y anota el día en el historial.
+ * `errores` (los de la ronda, con su `tipo`) se anotan contados, para que el
+ * informe en PDF de la familia diga cuáles se repiten (09-11-2026).
+ */
+export function cerrarRonda(pr, res, hoy, errores = []) {
   const total = res.length
   const solo = res.filter((r) => r === 'solo').length
   const ayuda = res.filter((r) => r === 'ayuda').length
@@ -210,8 +214,12 @@ export function cerrarRonda(pr, res, hoy) {
     // Si casi nada le salió solo, se le ofrece (no se le impone) bajar un escalón.
     bajar = pr.nivel !== 'N' && solo <= Math.floor(total / 3)
   }
+  const err = {}
+  for (const e of errores) if (e?.tipo) err[e.tipo] = (err[e.tipo] ?? 0) + 1
+  const h = { fecha: hoy, nivel: nivelJugado, solo, ayuda, no, tipo: r.tipo }
+  if (Object.keys(err).length) h.err = err
   return {
-    pr: conHistorial(r.pr, { fecha: hoy, nivel: nivelJugado, solo, ayuda, no, tipo: r.tipo }),
+    pr: conHistorial(r.pr, h),
     tipo: r.tipo,
     msg,
     bajar,

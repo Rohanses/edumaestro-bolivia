@@ -8,8 +8,10 @@ import {
 } from './juegosFamilia/pruebaInicio.js'
 import {
   aprendizajesParaEnviar,
+  aprendizajeDeId,
   conJuego,
   encargoDelCurso,
+  entraEnEncargo,
   esAprendizaje,
   eventosDelRecorrido,
   mensajeGrupo,
@@ -30,7 +32,7 @@ describe('refuerzo en casa', () => {
     expect(esAprendizaje('mat-3-n-f0')).toBe(true)
     expect(esAprendizaje('ini-1-mo-i0')).toBe(true)
     expect(esAprendizaje('mat-3-n0')).toBe(false)
-    expect(aprendizajesParaEnviar('mat', 3)).toHaveLength(6)
+    expect(aprendizajesParaEnviar('mat', 3).filter((a) => !a.general)).toHaveLength(6)
   })
 
   it('el aprendizaje del curso es el más repetido de sus códigos', () => {
@@ -124,5 +126,43 @@ describe('refuerzo en casa', () => {
   it('las notas de la familia sin actividad en el historial salen como evento propio', () => {
     const ev = eventosDelRecorrido({ registros: [{ resultado: 'costo', nota: 'Se cansó', creado: '2026-10-07T12:00:00Z' }] })
     expect(ev).toEqual([expect.objectContaining({ fecha: '2026-10-07', resultado: 'Le costó', nota: 'Se cansó' })])
+  })
+
+  it('«En general»: un código para toda Matemática y Lenguaje del grado', () => {
+    expect(esAprendizaje('pri-3-todo')).toBe(true)
+    expect(aprendizajesParaEnviar('mat', 3)[0]).toMatchObject({ id: 'pri-3-todo', general: true })
+    expect(aprendizajesParaEnviar('mat', 3)).toHaveLength(7)
+    expect(aprendizajeDeId('pri-3-todo').texto).toMatch(/Matemática y Lenguaje de 3/)
+    expect(entraEnEncargo('pri-3-todo', 'cyl-3-pt-f0')).toBe(true)
+    expect(entraEnEncargo('pri-3-todo', 'mat-4-n-f0')).toBe(false)
+    expect(entraEnEncargo('mat-3-n-f0', 'mat-3-n-f0')).toBe(true)
+    expect(encargoDelCurso([{ ind_id: 'pri-3-todo' }])).toBe('pri-3-todo')
+    const m = mensajeGrupo({ cursoLabel: '3.° A', areaClave: 'mat', aprendizaje: aprendizajeDeId('pri-3-todo'), filas: [] })
+    expect(m).toContain('reforzamos Matemática y Lenguaje: todos los aprendizajes')
+  })
+
+  it('«En general»: el recorrido junta todos los aprendizajes y compara pruebas con %', () => {
+    const r = recorridoDe({
+      encargoId: 'pri-3-todo',
+      hijos: [
+        {
+          progreso: [
+            { aprendizaje: 'mat-3-n-f0', nivel: 'OK', historial: [inicio, { fecha: '2026-11-01', nivel: 'L', tipo: 'cierre', prueba: { N: [2, 2], P: [2, 2], L: [2, 2] } }] },
+            { aprendizaje: 'cyl-3-co-f0', nivel: 'P', historial: [{ ...inicio, fecha: '2026-10-04' }, { fecha: '2026-10-05', nivel: 'N', solo: 5, ayuda: 1, no: 0, tipo: 'sube' }] },
+            { aprendizaje: 'mat-4-n-f0', nivel: 'OK', historial: [inicio] },
+          ],
+          registros: [],
+        },
+      ],
+    })
+    expect(r.general).toBe(true)
+    expect(r.superados).toBe(1)
+    expect(r.llego).toBe('Superó 1 de 12')
+    expect(r.pctInicio).toBe(17) // 1 de 6 en el que tiene cierre
+    expect(r.pctCierre).toBe(100)
+    expect(r.estado).toBe('terminado')
+    expect(r.cierre).toBe('L')
+    expect(r.eventos.some((e) => /Multiplicación/.test(e.que))).toBe(true)
+    expect(r.eventos.some((e) => /mat-4/.test(e.que))).toBe(false)
   })
 })
