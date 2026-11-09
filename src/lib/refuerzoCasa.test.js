@@ -12,6 +12,7 @@ import {
   conJuego,
   encargoDelCurso,
   entraEnEncargo,
+  encargoGratis,
   esAprendizaje,
   eventosDelRecorrido,
   mensajeGrupo,
@@ -164,5 +165,15 @@ describe('refuerzo en casa', () => {
     expect(r.cierre).toBe('L')
     expect(r.eventos.some((e) => /Multiplicación/.test(e.que))).toBe(true)
     expect(r.eventos.some((e) => /mat-4/.test(e.que))).toBe(false)
+  })
+})
+
+describe('encargoGratis (dueño, 09-11-2026: créditos y 3 días para todos)', () => {
+  it('sólo el aprendizaje que mandó el maestro, nunca «En general»', () => {
+    expect(encargoGratis('mat-3-n-f0', 'mat-3-n-f0')).toBe(true)
+    expect(encargoGratis('mat-3-n-f0', 'mat-3-n-f1')).toBe(false)
+    expect(encargoGratis('pri-3-todo', 'mat-3-n-f0')).toBe(false)
+    expect(encargoGratis('pri-3-todo', 'pri-3-todo')).toBe(false)
+    expect(encargoGratis(undefined, undefined)).toBe(false)
   })
 })

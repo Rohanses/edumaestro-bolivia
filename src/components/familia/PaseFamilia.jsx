@@ -13,20 +13,27 @@ const fechaLarga = (ms) =>
  * La franja del pase sobre las materias: cuánto le queda de prueba o de pase,
  * o que se terminó. Toda la franja abre la pantalla del pase.
  */
-export function TarjetaPase({ hijo, pase, onAbrir }) {
+export function TarjetaPase({ hijo, pase, onAbrir, delMaestro = null }) {
   if (!pase || pase.estado === 'abierto') return null
+  // Lo que mandó el maestro (un solo aprendizaje) sigue gratis siempre: la
+  // franja lo dice, para que nadie crea que perdió el refuerzo de la escuela.
+  const quien = delMaestro?.docente ? `Prof. ${delMaestro.docente}` : 'su maestro'
+  const loDelMaestro = delMaestro ? `Lo que mandó ${quien} sigue gratis siempre. ` : ''
   const txt = {
     prueba: {
       t: `🎁 Prueba gratis: ${pase.dias === 1 ? 'último día' : `quedan ${pase.dias} días`}`,
-      s: `Todos los juegos de ${hijo.apodo} abiertos. Ver el Pase familia ›`,
+      s: `Todos los juegos de ${hijo.apodo} abiertos. ${loDelMaestro}Ver el Pase familia ›`,
     },
     pase: {
       t: `🎟️ Pase familia activo · ${pase.dias === 1 ? 'último día' : `${pase.dias} días`}`,
       s: `Hasta el ${fechaLarga(pase.hasta)}. Renovar ›`,
     },
     cerrado: {
-      t: '🔒 Terminó el pase de juegos',
-      s: `Desde ${PLANES_PASE.semana.creditos} créditos la semana. Lo de casa y un juego por materia siguen gratis ›`,
+      // Quien nunca pagó terminó su PRUEBA, no un pase.
+      t: pase.vencio ? '🔒 Terminó el pase de juegos' : '🔒 Terminó la prueba gratis',
+      s: delMaestro
+        ? `${loDelMaestro}Para los demás juegos, Pase desde ${PLANES_PASE.semana.creditos} créditos la semana ›`
+        : `Desde ${PLANES_PASE.semana.creditos} créditos la semana. Lo de casa y un juego por materia siguen gratis ›`,
     },
   }[pase.estado]
   return (
