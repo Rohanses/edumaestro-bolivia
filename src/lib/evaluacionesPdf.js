@@ -15,6 +15,7 @@ import {
 import { claveEstudiante } from './asistenciaCuaderno.js'
 import { crearCuestionarioPdf, crearHojasPdf } from './hojaRespuestasPdf.js'
 import { cursosDeEvaluacion } from './evaluacionesCuaderno.js'
+import { CABECERA_TABLA, CELDAS_FORMALES, FORMAL, rayaConRombo, tituloFormal } from './estiloFormalPdf.js'
 
 /**
  * «Imprimir varias» de la sección Evaluaciones: arma lo elegido de varias
@@ -29,7 +30,7 @@ import { cursosDeEvaluacion } from './evaluacionesCuaderno.js'
  * Todo el texto pasa por Helvetica de jsPDF (WinAnsi): nada de emojis.
  */
 
-const COLOR = { texto: [31, 41, 55], suave: [110, 118, 130], primario: [30, 91, 184] }
+const COLOR = { texto: FORMAL.texto, suave: FORMAL.suave, primario: FORMAL.tinta }
 const txt = (v) => String(v ?? '').trim()
 const ddmmaaaa = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '')
 const M = 18
@@ -46,31 +47,30 @@ function terminar(doc) {
   return doc
 }
 
+/** Título formal con su línea de datos; devuelve dónde sigue la hoja. */
 function encabezado(doc, titulo, linea) {
-  doc.setTextColor(...COLOR.texto)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(13)
-  doc.text(txt(titulo), M, M)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  doc.setTextColor(...COLOR.suave)
-  doc.text(linea.filter(Boolean).join(' · '), M, M + 6)
+  const ancho = doc.internal.pageSize.getWidth()
+  return tituloFormal(doc, txt(titulo), {
+    y: M - 6,
+    x1: M,
+    x2: ancho - M,
+    tam: 13,
+    subtitulo: linea.filter(Boolean).join(' · '),
+  })
 }
 
 /** La hoja que anuncia un curso entre las hojas de varios cursos. */
 function paginaSeparadora(doc, { curso, items, trimestre, config }) {
   doc.addPage('letter', 'portrait')
   const ancho = doc.internal.pageSize.getWidth()
-  doc.setDrawColor(...COLOR.primario)
-  doc.setLineWidth(1.2)
-  doc.line(M, 70, ancho - M, 70)
+  rayaConRombo(doc, M + 30, ancho - M - 30, 70)
   doc.setTextColor(...COLOR.primario)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(30)
-  doc.text(txt(curso.label), ancho / 2, 95, { align: 'center' })
+  doc.setFont('times', 'bold')
+  doc.setFontSize(32)
+  doc.text(txt(curso.label), ancho / 2, 92, { align: 'center' })
   doc.setTextColor(...COLOR.texto)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(12)
+  doc.setFont('times', 'italic')
+  doc.setFontSize(12.5)
   const lineas = items.map((i) => `${txt(i.trabajo.titulo)} · ${ddmmaaaa(i.trabajo.fecha)}`)
   doc.text(lineas, ancho / 2, 110, { align: 'center' })
   doc.setFontSize(9)
@@ -142,7 +142,7 @@ function paginaResultados(doc, { item, lecturas, config }) {
   const { curso, trabajo } = item
   const leidas = lecturas?.[curso.id]?.[trabajo.id] ?? {}
   const total = puntajeDePrueba(trabajo.prueba.preguntas)
-  encabezado(doc, `RESULTADOS · ${trabajo.titulo}`, [
+  const yRes = encabezado(doc, `RESULTADOS · ${trabajo.titulo}`, [
     txt(curso.label),
     ddmmaaaa(trabajo.fecha),
     `sobre ${total}`,
@@ -159,12 +159,12 @@ function paginaResultados(doc, { item, lecturas, config }) {
     ]
   })
   autoTable(doc, {
-    startY: M + 11,
+    startY: yRes,
     head: [['N°', 'APELLIDOS Y NOMBRES', 'ACIERTOS', '%']],
     body: filas,
     theme: 'grid',
-    styles: { fontSize: 8.5, cellPadding: 1.4, textColor: COLOR.texto },
-    headStyles: { fillColor: [234, 241, 251], textColor: COLOR.texto, fontStyle: 'bold' },
+    styles: { fontSize: 8.5, cellPadding: 1.4, ...CELDAS_FORMALES },
+    headStyles: CABECERA_TABLA,
     columnStyles: {
       0: { cellWidth: 10, halign: 'center' },
       2: { cellWidth: 26 },
@@ -205,7 +205,7 @@ function paginaNotas(doc, { curso, items, lecturas, config, trimestre }) {
   const pruebas = [...items]
     .sort((a, b) => a.trabajo.fecha.localeCompare(b.trabajo.fecha))
     .map((i) => i.trabajo)
-  encabezado(doc, `NOTAS DE LAS PRUEBAS · ${txt(curso.label)}`, [
+  const yNotas = encabezado(doc, `NOTAS DE LAS PRUEBAS · ${txt(curso.label)}`, [
     trimestre,
     `${pruebas.length} ${pruebas.length === 1 ? 'prueba' : 'pruebas'}`,
     txt(config.institucion),
@@ -226,7 +226,7 @@ function paginaNotas(doc, { curso, items, lecturas, config, trimestre }) {
     return [n + 1, txt(s.name), ...celdas, prom]
   })
   autoTable(doc, {
-    startY: M + 11,
+    startY: yNotas,
     head: [
       [
         'N°',
@@ -240,10 +240,10 @@ function paginaNotas(doc, { curso, items, lecturas, config, trimestre }) {
     styles: {
       fontSize: pruebas.length > 5 ? 7 : 8.5,
       cellPadding: 1.2,
-      textColor: COLOR.texto,
+      ...CELDAS_FORMALES,
       halign: 'center',
     },
-    headStyles: { fillColor: [234, 241, 251], textColor: COLOR.texto, fontStyle: 'bold' },
+    headStyles: CABECERA_TABLA,
     columnStyles: { 0: { cellWidth: 9 }, 1: { halign: 'left' } },
     margin: { left: M, right: M },
   })

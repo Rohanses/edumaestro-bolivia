@@ -2,6 +2,8 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { esDeAcceso, listaConNee, nombreNecesidad } from './neeCuaderno.js'
 import { claveEstudiante } from './asistenciaCuaderno.js'
+import { FORMAL, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 
 /**
  * La lista de estudiantes con necesidades educativas, curso por curso, para
@@ -12,10 +14,10 @@ import { claveEstudiante } from './asistenciaCuaderno.js'
  */
 const M = 12
 const COLOR = {
-  cabecera: [226, 232, 240],
-  linea: [150, 160, 170],
-  texto: [31, 41, 55],
-  suave: [100, 110, 125],
+  cabecera: FORMAL.cabecera,
+  linea: FORMAL.linea,
+  texto: FORMAL.texto,
+  suave: FORMAL.suave,
 }
 
 export function crearListaNeePdf({ config = {}, grupos = [], nee = {} }) {
@@ -23,22 +25,19 @@ export function crearListaNeePdf({ config = {}, grupos = [], nee = {} }) {
   const ancho = doc.internal.pageSize.getWidth()
   const bloques = listaConNee({ grupos, nee, claveDe: claveEstudiante })
 
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(13)
-  doc.setTextColor(...COLOR.texto)
-  doc.text('ESTUDIANTES CON NECESIDADES EDUCATIVAS', M, M + 4)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  doc.setTextColor(...COLOR.suave)
   const datos = [
     config.institucion,
     config.area,
     config.maestro && `Maestro(a): ${config.maestro}`,
     config.gestion && `Gestión ${config.gestion}`,
   ]
-  doc.text(datos.filter(Boolean).join(' · '), M, M + 10)
-
-  let y = M + 15
+  let y = tituloFormal(doc, 'ESTUDIANTES CON NECESIDADES EDUCATIVAS', {
+    y: M,
+    x1: M,
+    x2: ancho - M,
+    tam: 13,
+    subtitulo: datos.filter(Boolean).join(' · '),
+  })
   if (!bloques.length) {
     doc.setFontSize(10)
     doc.text('No hay estudiantes marcados todavía.', M, y + 4)
@@ -53,7 +52,7 @@ export function crearListaNeePdf({ config = {}, grupos = [], nee = {} }) {
           {
             content: `${curso.label}  ·  ${estudiantes.length} de ${curso.students.length} estudiantes`,
             colSpan: 4,
-            styles: { halign: 'left', fillColor: [219, 234, 254] },
+            styles: { halign: 'left', fillColor: FORMAL.fondo, font: 'times', fontSize: 9.5 },
           },
         ],
         ['N°', 'APELLIDOS Y NOMBRES', 'NECESIDAD EDUCATIVA', 'APOYOS QUE LE SIRVEN'],
@@ -85,6 +84,7 @@ export function crearListaNeePdf({ config = {}, grupos = [], nee = {} }) {
   const paginas = doc.getNumberOfPages()
   for (let p = 1; p <= paginas; p++) {
     doc.setPage(p)
+    doc.setFont('times', 'italic')
     doc.setFontSize(7.5)
     doc.setTextColor(...COLOR.suave)
     doc.text(
@@ -94,5 +94,6 @@ export function crearListaNeePdf({ config = {}, grupos = [], nee = {} }) {
       { align: 'center' },
     )
   }
+  marcaDeAguaEnTodasLasHojas(doc, config.identidad)
   return doc
 }
