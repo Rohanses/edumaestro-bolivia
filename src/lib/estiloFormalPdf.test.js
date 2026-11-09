@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { jsPDF } from 'jspdf'
 import { FORMAL, tituloFormal } from './estiloFormalPdf.js'
+import { GRISES, paletaDe } from './paletaDocumentos.js'
+import { generarDocxBlob } from './docxGenerator.js'
+import { unzipSync, strFromU8 } from 'fflate'
 import {
   fijarIdentidad,
   identidadParaDocumentos,
@@ -59,5 +62,31 @@ describe('el estilo formal de los PDF del Cuaderno (09-11-2026)', () => {
     // 2 QR + el escudo una sola vez (mismo alias) y su máscara a lo sumo.
     expect(imagenes(doc)).toBeLessThanOrEqual(4)
     expect(imagenes(doc)).toBeGreaterThanOrEqual(3)
+  })
+
+  it('a color: los títulos y cabeceras toman el color del colegio; en blanco y negro, grises', () => {
+    expect(paletaDe(null)).toBe(GRISES)
+    expect(paletaDe(normalizarIdentidad({ color1: '#1e3a8a' }))).toBe(GRISES)
+    const p = paletaDe(normalizarIdentidad({ documentos: 'color', color1: '#1e3a8a', color2: '#ffd700' }))
+    expect(p.tinta).toEqual([30, 58, 138])
+    // La cabecera es un tono claro: la letra negra se sigue leyendo encima.
+    expect(Math.min(...p.cabecera)).toBeGreaterThan(200)
+    // Un color claro (amarillo) se oscurece para que el adorno se vea sobre blanco.
+    expect(Math.max(...p.adorno)).toBeLessThan(255)
+
+    fijarIdentidad(normalizarIdentidad({ documentos: 'color', color1: '#7a1f1f' }))
+    expect(FORMAL.tinta).toEqual([122, 31, 31])
+    olvidarIdentidad()
+    expect(FORMAL.tinta).toEqual(GRISES.tinta)
+  })
+
+  it('el PDC en Word también: cabeceras grises o del color del colegio', async () => {
+    const datos = { area: 'Matemática', nivel: 'Primaria', gestion: '2026', sinMembrete: true }
+    const xml = async (identidad) =>
+      strFromU8(unzipSync(new Uint8Array(await (await generarDocxBlob({ ...datos, identidad })).blob.arrayBuffer()))['word/document.xml'])
+    expect(await xml(normalizarIdentidad({}))).toContain('w:fill="E3E3E3"')
+    const color = await xml(normalizarIdentidad({ documentos: 'color', color1: '#1e3a8a' }))
+    expect(color).not.toContain('w:fill="E3E3E3"')
+    expect(color).toContain('w:fill="DBDFEC"')
   })
 })

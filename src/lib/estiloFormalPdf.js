@@ -1,3 +1,6 @@
+import { GRISES, paletaDe } from './paletaDocumentos.js'
+import { alCambiarIdentidad } from './identidadInstitucional.js'
+
 /**
  * El estilo formal de los PDF del Cuaderno (pedido del usuario, 09-11-2026:
  * «más bonito y formal, no igual que los packs pero con ese atractivo visual»).
@@ -8,18 +11,25 @@
  * fotocopia salían como un manchón gris donde no se leía el título; el gris
  * claro con una barra fina a la izquierda se ve elegante en color y en B/N.
  *
+ * Blanco y negro o a color: ver `paletaDocumentos.js`.
+ *
  * Todo con las fuentes estándar de jsPDF (Times y Helvetica en WinAnsi): nada
  * de emojis ni flechas.
  */
-export const FORMAL = {
-  tinta: [30, 30, 30],
-  texto: [20, 20, 20],
-  suave: [95, 95, 95],
-  cabecera: [236, 236, 236],
-  fondo: [246, 246, 246],
-  linea: [140, 140, 140],
-  acento: [55, 55, 55],
+// Los arreglos se cambian EN SU LUGAR al elegir blanco y negro o color: los
+// generadores guardan referencias a ellos (COLOR.cabecera = FORMAL.cabecera, la
+// cabecera de autoTable…) y así todos ven la paleta vigente sin tocar cada uno.
+export const FORMAL = Object.fromEntries(Object.entries(GRISES).map(([k, v]) => [k, [...v]]))
+
+/** Pone la paleta de esta identidad (o los grises, sin ella). */
+export function fijarPaleta(identidad) {
+  const p = paletaDe(identidad)
+  for (const k of Object.keys(FORMAL)) FORMAL[k].splice(0, 3, ...p[k])
 }
+
+// La paleta sigue a la identidad cargada: el Cuaderno la pide al abrirse y el
+// Perfil la avisa al guardar.
+alCambiarIdentidad(fijarPaleta)
 
 /** Cabecera de autoTable: gris claro, letra negra, bordes grises finos. */
 export const CABECERA_TABLA = {
@@ -46,7 +56,7 @@ function rombo(doc, cx, cy, r) {
 export function rayaConRombo(doc, x1, x2, y) {
   const cx = (x1 + x2) / 2
   doc.setDrawColor(...FORMAL.tinta)
-  doc.setFillColor(...FORMAL.tinta)
+  doc.setFillColor(...FORMAL.adorno)
   doc.setLineWidth(0.45)
   doc.line(x1, y, cx - 3, y)
   doc.line(cx + 3, y, x2, y)

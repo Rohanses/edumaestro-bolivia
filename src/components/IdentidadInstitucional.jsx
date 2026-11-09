@@ -432,6 +432,39 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
                   </span>
                 </span>
               </label>
+              <div className="space-y-1.5">
+                <span className="block text-sm font-medium text-slate-700">Mis documentos</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'bn', nombre: 'Blanco y negro', nota: 'Grises, para fotocopiar' },
+                    { id: 'color', nombre: 'A color', nota: 'Con los colores del colegio' },
+                  ].map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      aria-pressed={identidad.documentos === o.id}
+                      onClick={() => cambiar({ documentos: o.id })}
+                      className={`rounded-xl border px-3 py-2 text-left text-xs ${identidad.documentos === o.id ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-600'}`}
+                    >
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        {o.id === 'color' ? (
+                          <>
+                            <span aria-hidden="true" className="h-3 w-3 rounded-full border border-border" style={{ background: identidad.color1 }} />
+                            <span aria-hidden="true" className="h-3 w-3 rounded-full border border-border" style={{ background: identidad.color2 }} />
+                          </>
+                        ) : (
+                          <span aria-hidden="true" className="h-3 w-3 rounded-full border border-border bg-slate-400" />
+                        )}
+                        {o.nombre}
+                      </span>
+                      <span className="mt-0.5 block font-normal text-slate-500">{o.nota}</span>
+                    </button>
+                  ))}
+                </div>
+                <span className="block text-xs text-slate-500">
+                  Vale para tus PDC, el Cuaderno, las evaluaciones y los demás documentos.
+                </span>
+              </div>
             </div>
           </div>
 
