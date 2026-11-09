@@ -26,19 +26,24 @@ async function icono(nombre, lado = 160) {
 }
 
 /**
- * El paisaje recortado a la banda de la portada (todo el ancho de la hoja ×
- * 40 mm) con el velo blanco ya pintado a la izquierda: en el canvas el
- * degradado sale parejo; dibujado en el PDF quedaba con franjas.
+ * La banda de la portada (todo el ancho de la hoja × 40 mm) con el velo
+ * blanco ya pintado a la izquierda: en el canvas el degradado sale parejo;
+ * dibujado en el PDF quedaba con franjas.
+ *
+ * Sale de public/familia/informe/banda-*.jpg (1536 px de ancho, recortada del
+ * dibujo original del banco de los Packs). El paisaje de los juegos (240 px)
+ * se veía pixelado estirado a 21 cm (dueño, 09-11-2026); queda de respaldo.
  */
-async function escena(nombre, proporcion) {
-  const im = await cargar(img3d(nombre))
-  const w = Math.min(1400, im.naturalWidth)
+async function escena(region, proporcion) {
+  const im = await cargar(`/familia/informe/banda-${region.banda}.jpg`).catch(() => cargar(img3d(region.escena)))
+  const w = Math.min(1600, im.naturalWidth)
   const h = Math.round(w / proporcion)
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
   const g = c.getContext('2d')
-  const altoFuente = (im.naturalWidth / proporcion)
+  g.imageSmoothingQuality = 'high'
+  const altoFuente = Math.min(im.naturalHeight, im.naturalWidth / proporcion)
   const top = Math.max(0, (im.naturalHeight - altoFuente) * 0.62)
   g.drawImage(im, 0, top, im.naturalWidth, altoFuente, 0, 0, w, h)
   const velo = g.createLinearGradient(0, 0, w * 0.7, 0)
@@ -46,7 +51,7 @@ async function escena(nombre, proporcion) {
   velo.addColorStop(1, 'rgba(255,255,255,0)')
   g.fillStyle = velo
   g.fillRect(0, 0, w, h)
-  return { data: c.toDataURL('image/jpeg', 0.8), formato: 'JPEG', conVelo: true }
+  return { data: c.toDataURL('image/jpeg', 0.88), formato: 'JPEG', conVelo: true }
 }
 
 const ICONOS = {
@@ -64,7 +69,7 @@ const ICONOS = {
 export async function imagenesInforme(region, proporcionBanda) {
   const r = REGIONES[region] ?? REGIONES.bolivia
   const tareas = {
-    escena: escena(r.escena, proporcionBanda),
+    escena: escena(r, proporcionBanda),
     animal: icono(r.animal, 240),
     ...Object.fromEntries(Object.entries(ICONOS).map(([k, n]) => [k, icono(n)])),
   }

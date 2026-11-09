@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { pasoDeJuego, usePantallaFamilia } from '../../lib/historialFamilia.js'
 import { APRENDIZAJES } from '../../lib/familiaAprendizajesIndice.js'
+import { faltaParaInforme } from '../../lib/informeFamiliaFalta.js'
 import {
   actividadDeAprendizaje,
   cargarActividadesAprendizaje,
@@ -1000,8 +1001,14 @@ function Materias({ aprendizajes, prog, hoy, hijo, maestro, total, onAlbum, onAr
 export function TarjetaInforme({ hijo, aprendizajes = [], prog, hoy, maestro = '', nivel = 'Primaria' }) {
   const sec = nivel === 'Secundaria'
   const [estado, setEstado] = useState('')
+  // Antes de bajarlo, cuánto le falta para que salga completo (dueño, 09-11-2026).
+  const falta = useMemo(() => faltaParaInforme({ aprendizajes, prog, nivel }), [aprendizajes, prog, nivel])
+  const [avisar, setAvisar] = useState(false)
+  const unidad = sec ? ['capacidad', 'capacidades'] : ['aprendizaje', 'aprendizajes']
+  const cuantos = (n) => `${n} ${n === 1 ? unidad[0] : unidad[1]}`
   const descargar = async () => {
     if (estado === 'armando') return
+    setAvisar(false)
     setEstado('armando')
     try {
       const [informe, pdf, { imagenesInforme }, { descargarPdf }, datosCasa] =
@@ -1030,21 +1037,62 @@ export function TarjetaInforme({ hijo, aprendizajes = [], prog, hoy, maestro = '
       setEstado('error')
     }
   }
+  const lista = (l) => (l.length > 3 ? `${l.slice(0, 3).join(', ')} y ${l.length - 3} más` : l.join(', '))
   return (
-    <button type="button" className="tarjeta-guia" onClick={descargar} aria-busy={estado === 'armando'}>
-      <img className="ic3d tg-ic" src={img3d(ICONO.trofeo)} alt="" loading="lazy" />
-      <span>
-        <strong>{estado === 'armando' ? 'Armando el informe…' : `Descargar el informe de ${hijo.apodo}`}</strong>
-        <small>
-          {estado === 'error'
-            ? 'No se pudo armar el informe. Revisen la señal y vuelvan a tocar.'
-            : 'PDF de 3 hojas: cuánto avanzó, sus días de práctica y cómo apoyarle en casa y en el aula. Gratis.'}
-        </small>
-      </span>
-      <span className="m-flecha" aria-hidden="true">
-        ›
-      </span>
-    </button>
+    <div className="tarjeta-informe">
+      <button
+        type="button"
+        className="tarjeta-guia"
+        onClick={() => (falta.completo ? descargar() : setAvisar((v) => !v))}
+        aria-busy={estado === 'armando'}
+        aria-expanded={falta.completo ? undefined : avisar}
+      >
+        <img className="ic3d tg-ic" src={img3d(ICONO.trofeo)} alt="" loading="lazy" />
+        <span>
+          <strong>{estado === 'armando' ? 'Armando el informe…' : `Descargar el informe de ${hijo.apodo}`}</strong>
+          <small>
+            {estado === 'error'
+              ? 'No se pudo armar el informe. Revisen la señal y vuelvan a tocar.'
+              : 'PDF de 3 hojas: cuánto avanzó, sus días de práctica y cómo apoyarle en casa y en el aula. Gratis.'}
+          </small>
+          <span className={`ti-listo ${falta.completo ? 'ok' : ''}`}>
+            {falta.completo
+              ? `✅ Completo: ${falta.listos} de ${falta.total} ${unidad[1]} listos`
+              : `Listos para el informe: ${falta.listos} de ${falta.total} ${unidad[1]}`}
+          </span>
+        </span>
+        <span className="m-flecha" aria-hidden="true">
+          ›
+        </span>
+      </button>
+      {avisar && !falta.completo ? (
+        <div className="ti-aviso" role="alert">
+          <b>Para que el informe salga completo, le falta:</b>
+          <ul>
+            {falta.sinEmpezar.length ? (
+              <li>
+                Empezar {cuantos(falta.sinEmpezar.length)}: {lista(falta.sinEmpezar)}.
+              </li>
+            ) : null}
+            {falta.sinCierre.length ? (
+              <li>
+                La prueba de cierre en {cuantos(falta.sinCierre.length)}: {lista(falta.sinCierre)}. Aparece
+                al llegar a ⭐ «Ya lo hace» o a las dos semanas de la prueba de inicio.
+              </li>
+            ) : null}
+          </ul>
+          <p>Si lo descargan ahora, sale incompleto: sólo con lo que hizo hasta hoy.</p>
+          <div className="ti-botones">
+            <button type="button" className="ti-seguir" onClick={() => setAvisar(false)}>
+              Seguir practicando
+            </button>
+            <button type="button" className="ti-igual" onClick={descargar}>
+              Descargar igual
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
   )
 }
 
