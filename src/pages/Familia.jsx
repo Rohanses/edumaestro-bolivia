@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
@@ -17,6 +17,11 @@ import {
   semanaDe,
 } from '../lib/familia.js'
 import { hayEntradaFamilia, limpiarEntradaFamilia } from '../lib/familiaEntrada.js'
+import {
+  codigoPendiente,
+  limpiarCodigoPendiente,
+  tomarCodigoDeLaUrl,
+} from '../lib/codigoPendiente.js'
 import {
   agregarHijo,
   desvincular,
@@ -99,6 +104,9 @@ export default function Familia() {
   // frontend sale antes que la migración): entonces sólo se entra con código.
   const [propios, setPropios] = useState(null)
   const [practica, setPractica] = useState(null)
+  // El enlace del maestro (/familia?codigo=…): se guarda antes de mandar a
+  // crear la cuenta y, al volver, el código ya está puesto.
+  const [conCodigo, setConCodigo] = useState(() => tomarCodigoDeLaUrl() || codigoPendiente())
 
   const cargar = useCallback(async () => {
     try {
@@ -114,7 +122,13 @@ export default function Familia() {
       setRegistros(r)
       setPropios(p)
       setError('')
-      if (!h.length && !p?.length) setVista(p ? 'agregar' : 'vincular', { reemplazar: true })
+      const pendiente = codigoPendiente()
+      if (pendiente && h.some((x) => x.codigo === pendiente)) {
+        // Ya estaba unido (volvió a tocar el enlace): directo a su Inicio.
+        limpiarCodigoPendiente()
+        setConCodigo('')
+      } else if (pendiente) setVista('vincular', { reemplazar: !h.length && !p?.length })
+      else if (!h.length && !p?.length) setVista(p ? 'agregar' : 'vincular', { reemplazar: true })
     } catch (err) {
       if (err.sinActivar) setSinActivar(true)
       else setError(traducirError(err))
@@ -183,6 +197,8 @@ export default function Familia() {
     (h) => !h.codigo || !codigosVinculados.has(h.codigo),
   )
   const hayHijos = Boolean(hijos?.length || propiosSueltos.length)
+  const conPromo = (propios ?? []).some((h) => estadoPaseHijo(h).estado !== 'prueba')
+  const lugarConocido = propios?.find((h) => h.departamento && h.municipio)
   // A dónde lleva el «← Volver» de arriba: el código y «agrégalo tú» vuelven a
   // la elección; lo demás, al Inicio. Sin hijos todavía no hay Inicio al que ir.
   const atras =
@@ -383,8 +399,16 @@ export default function Familia() {
       {hijos && vista === 'vincular' ? (
         <Vincular
           primero={!hayHijos}
+          inicial={conCodigo}
           propios={propiosSueltos.filter((h) => !h.codigo)}
+          lugarConocido={lugarConocido}
+          onSoltar={() => {
+            limpiarCodigoPendiente()
+            setConCodigo('')
+          }}
           onVinculado={(h, unidoA, creado) => {
+            limpiarCodigoPendiente()
+            setConCodigo('')
             setHijos((hs) => [...(hs ?? []).filter((x) => x.codigo !== h.codigo), h])
             if (unidoA)
               setPropios((ps) => ps.map((x) => (x.id === unidoA ? { ...x, codigo: h.codigo } : x)))
@@ -402,7 +426,10 @@ export default function Familia() {
         <>
           {/* Promo de fin de año: la de Bs 30 si es cuenta de familia; un
               maestro ve la suya (Bs 33), que también abre a sus hijos. */}
-          {profile && !esIlimitado(profile) && promoAbierta() && (
+          {/* Mientras todos sus hijos están en los días gratis, la promo no va
+              primero: una familia que recién entra ve a su hijo, no un cobro
+              (09-11-2026). Aparece cuando algún hijo terminó la prueba. */}
+          {profile && !esIlimitado(profile) && promoAbierta() && conPromo && (
             <button
               type="button"
               onClick={() => abrirRecarga('promo-familia')}
@@ -439,6 +466,7 @@ export default function Familia() {
                       hijo={h}
                       propio={unido}
                       registros={registros}
+                      lugarConocido={lugarConocido}
                       onActividad={() => {
                         abrirHijo(h.codigo, 'actividad')
                       }}
@@ -654,7 +682,7 @@ function Etapas({ nivel }) {
   )
 }
 
-function TarjetaHijo({ hijo, propio, registros, onActividad, onPropio, onCamino }) {
+function TarjetaHijo({ hijo, propio, registros, lugarConocido, onActividad, onPropio, onCamino }) {
   // Refuerzo en casa: el maestro mandó un aprendizaje del camino. Todo se hace
   // ahí (prueba de inicio, juegos, actividades, prueba de cierre).
   if (esAprendizaje(hijo.ind_id))
@@ -663,6 +691,7 @@ function TarjetaHijo({ hijo, propio, registros, onActividad, onPropio, onCamino 
         hijo={hijo}
         propio={propio}
         registros={registros}
+        lugarConocido={lugarConocido}
         onPropio={onPropio}
         onCamino={onCamino}
       />
@@ -806,7 +835,7 @@ function LugarDelHijo({ lugar, onCambiar }) {
 }
 
 /** La tarjeta del hijo cuando el maestro mandó un aprendizaje del camino. */
-function TarjetaRefuerzo({ hijo, propio, registros = [], onPropio, onCamino }) {
+function TarjetaRefuerzo({ hijo, propio, registros = [], lugarConocido, onPropio, onCamino }) {
   const [abierto, setAbierto] = useState(false)
   // El hijo del código juega en su camino (un hijo propio unido al código):
   // la tarjeta cuenta cómo va igual que la de un hijo agregado por la familia.
@@ -814,7 +843,10 @@ function TarjetaRefuerzo({ hijo, propio, registros = [], onPropio, onCamino }) {
   const casa = propio
     ? registros.filter((r) => r.hijo_id === propio.id || r.codigo === hijo.codigo)
     : []
-  const [lugar, setLugar] = useState({ departamento: '', municipio: '' })
+  const [lugar, setLugar] = useState({
+    departamento: lugarConocido?.departamento ?? '',
+    municipio: lugarConocido?.municipio ?? '',
+  })
   const [creando, setCreando] = useState(false)
   const [error, setError] = useState('')
   const area = esGeneral(hijo.ind_id)
@@ -893,17 +925,21 @@ function TarjetaRefuerzo({ hijo, propio, registros = [], onPropio, onCamino }) {
   )
 }
 
-function Vincular({ primero, propios = [], onVinculado }) {
-  const [texto, setTexto] = useState('')
+function Vincular({ primero, inicial = '', propios = [], lugarConocido, onSoltar, onVinculado }) {
+  const [texto, setTexto] = useState(inicial ? formatoCodigo(inicial) : '')
   const [encontrado, setEncontrado] = useState(null)
   const [mismo, setMismo] = useState('')
-  const [lugar, setLugar] = useState({ departamento: '', municipio: '' })
+  // Otro hijo de la misma cuenta: casi siempre viven en el mismo lugar.
+  const [lugar, setLugar] = useState({
+    departamento: lugarConocido?.departamento ?? '',
+    municipio: lugarConocido?.municipio ?? '',
+  })
   const [uniendo, setUniendo] = useState(false)
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 
   const buscar = async (e) => {
-    e.preventDefault()
+    e?.preventDefault()
     setError('')
     if (!codigoValido(texto)) {
       setError('El código tiene 8 letras y números, por ejemplo K7Q2-M9XD.')
@@ -927,6 +963,15 @@ function Vincular({ primero, propios = [], onVinculado }) {
       setCargando(false)
     }
   }
+
+  // Llegó por el enlace del maestro: se busca solo, sin escribir nada.
+  const buscado = useRef(false)
+  useEffect(() => {
+    if (!inicial || buscado.current) return
+    buscado.current = true
+    Promise.resolve().then(() => buscar())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inicial])
 
   if (encontrado) {
     const area = esGeneral(encontrado.ind_id)
@@ -1023,6 +1068,7 @@ function Vincular({ primero, propios = [], onVinculado }) {
             setError('')
             try {
               await desvincular(encontrado.codigo)
+              onSoltar?.()
               setEncontrado(null)
               setTexto('')
             } catch (err) {
