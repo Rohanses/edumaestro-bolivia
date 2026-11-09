@@ -135,6 +135,7 @@ export const capacidadesComoAprendizajes = () =>
     texto: c.nombre,
     // Qué mira la Estrategia en esa capacidad: su primer criterio (DGES 2026, 5.1).
     detalle: c.criterios?.[0] ?? '',
+    modo: c.modo,
     area: 'sec',
     nivel: 'Secundaria',
   }))
@@ -145,10 +146,10 @@ export const datosCasaSecundaria = () =>
 
 /** El departamento decide el dibujo: el niño tiene que sentir que es suyo. */
 export const REGIONES = {
-  altiplano: { escena: 'esc-altiplano', animal: 'llama', album: 'animales de los Andes' },
-  valles: { escena: 'esc-valle', animal: 'jucumari', album: 'animales de los valles' },
-  oriente: { escena: 'esc-amazonia', animal: 'paraba', album: 'animales de la Amazonía' },
-  bolivia: { escena: 'esc-escuela-rural', animal: 'llama', album: 'animales de Bolivia' },
+  altiplano: { escena: 'esc-altiplano', banda: 'altiplano', animal: 'llama', album: 'animales de los Andes' },
+  valles: { escena: 'esc-valle', banda: 'valle', animal: 'jucumari', album: 'animales de los valles' },
+  oriente: { escena: 'esc-amazonia', banda: 'amazonia', animal: 'paraba', album: 'animales de la Amazonía' },
+  bolivia: { escena: 'esc-escuela-rural', banda: 'escuela-rural', animal: 'llama', album: 'animales de Bolivia' },
 }
 const DE_DEPARTAMENTO = {
   'La Paz': 'altiplano',
@@ -504,3 +505,4 @@ export function armarInformeFamilia({
     crecer,
   }
 }
+

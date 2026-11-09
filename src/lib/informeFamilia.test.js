@@ -9,6 +9,7 @@ import {
   rachaMasLarga,
   regionDe,
 } from './informeFamilia.js'
+import { faltaParaInforme } from './informeFamiliaFalta.js'
 import { crearInformeFamiliaPdf, nombreArchivoInforme } from './informeFamiliaPdf.js'
 import { cerrarRonda, modoDe, progresoVacio } from './juegosFamilia/escalera.js'
 
@@ -179,5 +180,29 @@ describe('informe en PDF para la familia', () => {
     it('arma el PDF de 3 hojas', () => {
       expect(crearInformeFamiliaPdf(inf).getNumberOfPages()).toBe(3)
     })
+  })
+
+  it('antes de descargar dice cuánto le falta para el informe completo', () => {
+    const f = faltaParaInforme({ aprendizajes: de3, prog })
+    // mat-3-n-f0 tiene inicio y cierre; cyl-3-pt-f0 es «en casa» y ya hizo una.
+    expect(f.listos).toBe(de3.filter((a) => ['mat-3-n-f0', 'cyl-3-pt-f0'].includes(a.id)).length)
+    expect(f.sinCierre).toEqual([porId['mat-3-n-f1'].texto.replace(/\.$/, '')])
+    expect(f.sinEmpezar.length).toBe(de3.length - 3)
+    expect(f.completo).toBe(false)
+    const todo = Object.fromEntries(
+      de3.map((a) => [a.id, { historial: [{ fecha: '2026-10-01', casa: true, resultado: 'si' }, prueba('2026-10-01', 'inicio', { N: [1, 2] }), prueba('2026-10-20', 'cierre', { N: [2, 2] })] }]),
+    )
+    expect(faltaParaInforme({ aprendizajes: de3, prog: todo }).completo).toBe(true)
+  })
+
+  it('en Secundaria no pide prueba de cierre', () => {
+    const caps = capacidadesComoAprendizajes()
+    const f = faltaParaInforme({
+      aprendizajes: caps,
+      nivel: 'Secundaria',
+      prog: { 'sec-lec': { historial: [prueba('2026-10-01', 'inicio', { N: [1, 2] }), ronda('2026-10-02', 'N', 5, 1, 0)] } },
+    })
+    expect(f).toMatchObject({ listos: 1, total: 5, sinCierre: [] })
+    expect(f.sinEmpezar).toContain('Escritura')
   })
 })

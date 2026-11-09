@@ -934,7 +934,7 @@ function Inicio({
         </div>
         <div className="fam-col">
           <div className="papa-titulo">Para la mamá o el papá</div>
-          <TarjetaInforme hijo={hijo} prog={prog} hoy={hoy} nivel="Secundaria" />
+          <TarjetaInforme hijo={hijo} aprendizajes={lista} prog={prog} hoy={hoy} nivel="Secundaria" />
           <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
           <div className="semana">
             <div className="eti-s">
