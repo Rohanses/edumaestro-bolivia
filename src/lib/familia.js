@@ -23,7 +23,8 @@ const ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 /** Un código nuevo de 8 caracteres. `aleatorio` se inyecta en los tests. */
 export function generarCodigo(aleatorio = aleatorioSeguro) {
   let s = ''
-  for (let i = 0; i < 8; i += 1) s += ALFABETO[Math.floor(aleatorio() * ALFABETO.length) % ALFABETO.length]
+  for (let i = 0; i < 8; i += 1)
+    s += ALFABETO[Math.floor(aleatorio() * ALFABETO.length) % ALFABETO.length]
   return s
 }
 
@@ -108,15 +109,25 @@ export function actividadDeCasa({ areaClave, indId, nivel, indicador = '' }) {
     nivel: n,
     titulo: '10 minutos en casa',
     minutos: 10,
-    materiales: areaClave === 'cyl' ? ['Un cuento o texto corto de la casa'] : ['Cosas de la casa: granos, tapitas, papel y lápiz'],
-    preparar: indicador ? `Lo que su maestro está trabajando: «${String(indicador).replace(/\.$/, '')}».` : '',
+    materiales:
+      areaClave === 'cyl'
+        ? ['Un cuento o texto corto de la casa']
+        : ['Cosas de la casa: granos, tapitas, papel y lápiz'],
+    preparar: indicador
+      ? `Lo que su maestro está trabajando: «${String(indicador).replace(/\.$/, '')}».`
+      : '',
     decir: 'Vamos a practicar juntos un ratito, como un juego.',
     explicar: casa ? [casa] : [],
-    practicar: ['Háganlo 10 minutos, unos días a la semana.', 'Al terminar, cuéntenle al maestro cómo les fue.'],
+    practicar: [
+      'Háganlo 10 minutos, unos días a la semana.',
+      'Al terminar, cuéntenle al maestro cómo les fue.',
+    ],
     ayuda: AYUDA_GENERAL[areaClave] ?? AYUDA_GENERAL.mat,
     comprobar: null,
-    sinMateriales: 'Sirve cualquier cosa de la casa: granos, botones, piedritas, un calendario o una etiqueta para leer.',
-    seFrustro: 'Paren un momento. Vuelvan a algo más fácil y terminen con algo que sí le salga, para que se quede con algo logrado.',
+    sinMateriales:
+      'Sirve cualquier cosa de la casa: granos, botones, piedritas, un calendario o una etiqueta para leer.',
+    seFrustro:
+      'Paren un momento. Vuelvan a algo más fácil y terminen con algo que sí le salga, para que se quede con algo logrado.',
   }
 }
 
@@ -178,9 +189,16 @@ export function filasDeCodigos({
   })
 }
 
+/** El enlace que abre el Espacio familia con el código ya puesto (lib/codigoPendiente.js). */
+export function enlaceDelCodigo(codigo, origen = 'https://pdcfaster.com') {
+  return `${origen}/familia?codigo=${String(codigo ?? '')
+    .replace(/[^A-Za-z0-9]/g, '')
+    .toUpperCase()}`
+}
+
 /** La línea que se suma al mensaje de WhatsApp cuando el estudiante ya tiene código. */
 export function lineaDelCodigo(codigo, origen = 'https://pdcfaster.com') {
-  return `Para practicar en casa con actividades cortas, entren a ${origen}/familia, creen su cuenta (solo el papá o la mamá) e ingresen este código: ${formatoCodigo(codigo)}. El código es solo para su hija o hijo.`
+  return `Para practicar en casa con actividades cortas, toquen este enlace y creen su cuenta (solo el papá o la mamá): ${enlaceDelCodigo(codigo, origen)} . El código ${formatoCodigo(codigo)} ya aparece puesto y es solo para su hija o hijo.`
 }
 
 /**
@@ -189,7 +207,9 @@ export function lineaDelCodigo(codigo, origen = 'https://pdcfaster.com') {
  */
 export function resumenFamilia({ codigo, vinculos = [], registros = [] }) {
   const vinculada = vinculos.some((v) => v.codigo === codigo)
-  const suyos = registros.filter((r) => r.codigo === codigo).sort((a, b) => String(b.creado).localeCompare(String(a.creado)))
+  const suyos = registros
+    .filter((r) => r.codigo === codigo)
+    .sort((a, b) => String(b.creado).localeCompare(String(a.creado)))
   const nota = suyos.find((r) => r.nota)?.nota ?? ''
   return { vinculada, ultimos: suyos.slice(0, 5), nota, total: suyos.length }
 }

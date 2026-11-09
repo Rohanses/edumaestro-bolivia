@@ -16,7 +16,7 @@
  * Aquí sólo lógica, sin React ni Supabase (se prueba en Node).
  */
 import { APRENDIZAJES } from './familiaAprendizajesIndice.js'
-import { formatoCodigo, nombreLegible } from './familia.js'
+import { enlaceDelCodigo, formatoCodigo, nombreLegible } from './familia.js'
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
 
 /** Un id del Anexo 1 (Primaria) o del Anexo 2 de Inicial: «mat-3-n-f0», «ini-1-mo-i0». */
@@ -67,12 +67,14 @@ export function aprendizajesParaEnviar(areaClave, grado) {
   const g = Number(grado)
   // En Primaria, primero la opción de trabajar todo (Matemática y Lenguaje).
   const general = ['mat', 'cyl'].includes(areaClave) && g >= 1 && g <= 6 ? [generalDe(g)] : []
-  return general.concat(APRENDIZAJES.filter((a) => a.id.startsWith(`${areaClave}-${g}-`)).map((a) => ({
-    id: a.id,
-    texto: String(a.texto ?? '').replace(/\.$/, ''),
-    dominio: a.dominio ?? '',
-    juego: conJuego(a.id),
-  })))
+  return general.concat(
+    APRENDIZAJES.filter((a) => a.id.startsWith(`${areaClave}-${g}-`)).map((a) => ({
+      id: a.id,
+      texto: String(a.texto ?? '').replace(/\.$/, ''),
+      dominio: a.dominio ?? '',
+      juego: conJuego(a.id),
+    })),
+  )
 }
 
 export const aprendizajeDeId = (id) => {
@@ -84,7 +86,8 @@ export const aprendizajeDeId = (id) => {
 /** El aprendizaje que tienen ahora los códigos del curso (el más repetido), o ''. */
 export function encargoDelCurso(codigos = []) {
   const cuenta = new Map()
-  for (const c of codigos) if (esAprendizaje(c.ind_id)) cuenta.set(c.ind_id, (cuenta.get(c.ind_id) ?? 0) + 1)
+  for (const c of codigos)
+    if (esAprendizaje(c.ind_id)) cuenta.set(c.ind_id, (cuenta.get(c.ind_id) ?? 0) + 1)
   let mejor = ''
   for (const [id, n] of cuenta) if (!mejor || n > cuenta.get(mejor)) mejor = id
   return mejor
@@ -111,16 +114,25 @@ export function mensajeGrupo({
   const como = aprendizaje?.general
     ? 'En cada aprendizaje hace primero una prueba cortita (3 minutos) para saber dónde empieza; después juega y hace actividades de casa, 10 minutos al día. Al final, otra prueba cortita muestra cuánto avanzó. Desde la app también pueden descargar su informe en PDF.'
     : aprendizaje?.juego
-    ? 'Primero hace una prueba cortita (3 minutos) para saber dónde empieza; después juega y hace actividades de casa, 10 minutos al día. Al final, otra prueba cortita muestra cuánto avanzó.'
-    : 'Cada día hay una actividad de 10 minutos para hacer juntos en casa; al final cuéntenme cómo les fue con un toque.'
+      ? 'Primero hace una prueba cortita (3 minutos) para saber dónde empieza; después juega y hace actividades de casa, 10 minutos al día. Al final, otra prueba cortita muestra cuánto avanzó.'
+      : 'Cada día hay una actividad de 10 minutos para hacer juntos en casa; al final cuéntenme cómo les fue con un toque.'
+  // Cada código va con su enlace (09-11-2026): al tocarlo, la familia crea su
+  // cuenta y el código ya aparece puesto. Escribirlo letra por letra era el
+  // paso donde más se equivocaban.
+  const solo = filas.length === 1
   const lista = filas
-    .map((f, i) => `${i + 1}. ${nombreLegible(f.nombre)}: ${formatoCodigo(f.codigo)}`)
-    .join('\n')
+    .map((f, i) => {
+      const linea = `${solo ? '' : `${i + 1}. `}${nombreLegible(f.nombre)}: ${formatoCodigo(f.codigo)}`
+      return `${linea}\n${enlaceDelCodigo(f.codigo, origen)}`
+    })
+    .join('\n\n')
   return [
     `Buen día, queridas familias${cursoLabel ? ` de ${cursoLabel}` : ''}.`,
     `${queSeRefuerza} Lo vamos a trabajar desde la casa, con el celular.`,
     como,
-    `Para entrar:\n1. Abran ${origen}/familia y creen su cuenta (papá, mamá o tutor).\n2. Toquen «Tengo un código del maestro» y escriban el código que está al lado del nombre de su hija o hijo.`,
+    solo
+      ? 'Para entrar: toquen el enlace de abajo y creen su cuenta (papá, mamá o tutor). El código ya aparece puesto.'
+      : 'Para entrar: toquen el enlace que está debajo del nombre de su hija o hijo y creen su cuenta (papá, mamá o tutor). El código ya aparece puesto.',
     'Usen sólo el código de su hija o hijo. Yo veré cómo avanza.',
     `Gracias por acompañar su aprendizaje.${maestro ? `\n${maestro}` : ''}`,
     lista,
@@ -277,8 +289,9 @@ function recorridoGeneral({ encargoId, hijos, registrosCodigo, vinculos }) {
   const g = gradoDeGeneral(encargoId)
   const suyo = (id) => new RegExp(`^(mat|cyl)-${g}-`).test(String(id))
   const peso = (h) =>
-    (h.progreso ?? []).filter((p) => suyo(p.aprendizaje)).reduce((s, p) => s + (p.historial?.length ?? 0), 0) +
-    (h.registros ?? []).length
+    (h.progreso ?? [])
+      .filter((p) => suyo(p.aprendizaje))
+      .reduce((s, p) => s + (p.historial?.length ?? 0), 0) + (h.registros ?? []).length
   const elegido = [...hijos].sort((a, b) => peso(b) - peso(a))[0] ?? null
   const progreso = (elegido?.progreso ?? []).filter((p) => suyo(p.aprendizaje))
   const textoDe = (id) =>
@@ -287,7 +300,9 @@ function recorridoGeneral({ encargoId, hijos, registrosCodigo, vinculos }) {
   for (const p of progreso)
     for (const e of eventosDelRecorrido({ historial: p.historial ?? [] }))
       eventos.push({ ...e, que: `${e.que} · ${textoDe(p.aprendizaje)}` })
-  for (const e of eventosDelRecorrido({ registros: [...(elegido?.registros ?? []), ...registrosCodigo] }))
+  for (const e of eventosDelRecorrido({
+    registros: [...(elegido?.registros ?? []), ...registrosCodigo],
+  }))
     eventos.push(e)
   eventos.sort((a, b) => a.fecha.localeCompare(b.fecha))
   let ini = [0, 0]
