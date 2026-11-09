@@ -109,8 +109,8 @@ export function EnviarFamilias({ curso, areaClave, maestro, esp, filas, onHoja, 
           >
             {opciones.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.texto}
-                {o.juego ? ' · con juegos' : ' · actividades en casa'}
+                {o.general ? `En general: ${o.texto}` : o.texto}
+                {o.general ? '' : o.juego ? ' · con juegos' : ' · actividades en casa'}
                 {o.id === actual ? ' (el que tienen ahora)' : ''}
               </option>
             ))}
@@ -332,10 +332,12 @@ export function InformeFinal({ esp, filas, encargoId, onInforme, descargando, ex
                   className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${sigueNecesitando(r) ? 'bg-danger/10 text-danger' : PILDORA[r.estado]}`}
                 >
                   {r.cierre
-                    ? `Cierre: ${NOMBRE_NIVEL[r.cierre]}`
-                    : r.actual && r.estado === 'enCamino'
-                      ? NOMBRE_NIVEL[r.actual]
-                      : ESTADO[r.estado]}
+                    ? `Cierre: ${NOMBRE_NIVEL[r.cierre]}${r.pctCierre != null ? ` (${r.pctCierre}%)` : ''}`
+                    : r.llego && r.estado === 'enCamino'
+                      ? r.llego
+                      : r.actual && r.estado === 'enCamino'
+                        ? NOMBRE_NIVEL[r.actual]
+                        : ESTADO[r.estado]}
                 </span>
                 {r.eventos.length ? (
                   <span aria-hidden="true" className={`text-slate-400 ${ver ? 'rotate-180' : ''}`}>
