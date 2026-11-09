@@ -28,8 +28,9 @@ import { formacionCEA } from '../constants/sep.js'
  * facilitador lo ajuste a lo que pida su Dirección Distrital.
  */
 
-const AZUL = '1F4E79'
-const AZUL_CLARO = 'D9E2F3'
+// Estilo formal (08-11-2026): encabezados grises con texto negro, como el PDC regular.
+const AZUL = 'E3E3E3'
+const AZUL_CLARO = 'F0F0F0'
 const MARGENES = { top: 60, bottom: 60, left: 80, right: 80 }
 const ANCHO_TABLA = 15398 // A4 apaisado
 const COLS = [2200, 3000, 3200, 2000, 3398, 1600]
@@ -55,7 +56,7 @@ const celda = ({ children, width, fill, colSpan, vAlign }) =>
 const encabezado = (texto, width, colSpan) =>
   celda({
     children: [
-      parrafo(texto, { bold: true, color: 'FFFFFF', size: 17, align: AlignmentType.CENTER }),
+      parrafo(texto, { bold: true, color: '000000', size: 17, align: AlignmentType.CENTER }),
     ],
     width,
     fill: AZUL,

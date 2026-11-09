@@ -22,7 +22,7 @@ import { estudiantesConAdaptacion, etiquetaFila, nombreNecesidad } from './adapt
 const M = 12
 const NEGRO = [20, 24, 32]
 const GRIS_CLARO = [235, 235, 235]
-const CABECERA = [217, 226, 243]
+const CABECERA = [227, 227, 227]
 
 export const puedeIrEnPdf = (d) =>
   Boolean(d) && !d.esGlobalizado && !['modulos', 'modular_semestre', 'aula_taller'].includes(d.formato)
