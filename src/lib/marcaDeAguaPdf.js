@@ -1,4 +1,4 @@
-import { llevaMarcaDeAgua } from './identidadInstitucional.js'
+import { identidadCargada, llevaMarcaDeAgua } from './identidadInstitucional.js'
 
 /**
  * La marca de agua en cada hoja de un PDF de jsPDF (pedido del usuario,
@@ -7,7 +7,9 @@ import { llevaMarcaDeAgua } from './identidadInstitucional.js'
  * deja meter una imagen DEBAJO de lo que ya se dibujó. Se incrusta una sola vez
  * (mismo alias) aunque el cuaderno tenga cien hojas.
  */
-export function marcaDeAguaEnTodasLasHojas(doc, identidad) {
+export function marcaDeAguaEnTodasLasHojas(doc, dada) {
+  // Sin identidad explícita, la ya cargada (los PDF síncronos no pueden esperarla).
+  const identidad = dada ?? identidadCargada()
   if (!llevaMarcaDeAgua(identidad)) return false
   const total = doc.getNumberOfPages()
   try {

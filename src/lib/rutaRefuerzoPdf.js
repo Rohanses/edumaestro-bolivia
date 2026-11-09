@@ -10,6 +10,8 @@ import {
   tituloSecuencia,
 } from './rutaRefuerzo.js'
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
+import { CABECERA_TABLA, CELDAS_FORMALES, FORMAL, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 
 /**
  * La Ruta de refuerzo en papel (ver lib/rutaRefuerzo.js):
@@ -24,29 +26,26 @@ import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
  * emojis, que no están en WinAnsi.
  */
 const M = 12
-const AZUL = [30, 64, 120]
-const GRIS = [100, 108, 120]
-const NEGRO = [20, 24, 32]
-const COLOR = { N: [192, 57, 47], P: [176, 122, 6], L: [47, 125, 85] }
-const FONDO = { N: [251, 230, 228], P: [255, 244, 214], L: [227, 242, 234] }
+const AZUL = FORMAL.tinta
+const GRIS = FORMAL.suave
+const NEGRO = FORMAL.texto
+// Las tres estaciones en grises de distinta intensidad: se distinguen igual en
+// la fotocopia, donde el rojo, el ámbar y el verde salían del mismo gris.
+const COLOR = { N: FORMAL.tinta, P: FORMAL.acento, L: FORMAL.suave }
+const FONDO = { N: [236, 236, 236], P: [244, 244, 244], L: [251, 251, 251] }
 
 function encabezado(doc, { titulo, subtitulo, config }) {
   const ancho = doc.internal.pageSize.getWidth()
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(14)
-  doc.setTextColor(...AZUL)
-  doc.text(titulo, M, M + 4)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  doc.setTextColor(...GRIS)
   const derecha = [config?.institucion, config?.maestro ? `Prof. ${config.maestro}` : '']
     .filter(Boolean)
     .join(' · ')
-  if (derecha) doc.text(derecha, ancho - M, M + 4, { align: 'right' })
+  const y = tituloFormal(doc, titulo.toUpperCase(), { y: M - 4, x1: M, x2: ancho - M, tam: 13, subtitulo: derecha })
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9)
   doc.setTextColor(...NEGRO)
   const lineas = doc.splitTextToSize(subtitulo, ancho - 2 * M)
-  doc.text(lineas, M, M + 10)
-  return M + 10 + lineas.length * 4 + 2
+  doc.text(lineas, M, y + 2)
+  return y + 2 + lineas.length * 4 + 2
 }
 
 export function crearRutaRefuerzoPdf({
@@ -114,13 +113,15 @@ export function crearRutaRefuerzoPdf({
       doc.setFillColor(...FONDO[n])
       doc.setDrawColor(...COLOR[n])
       doc.roundedRect(x, y, anchoCol, alto, 2, 2, 'FD')
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(10.5)
-      doc.setTextColor(...COLOR[n])
-      doc.text(`Estación ${i + 1} · ${nv.grupo}`, x + 3, y + 6)
-      doc.setFont('helvetica', 'normal')
-      doc.setFontSize(8)
-      doc.text(nv.etiqueta, x + 3, y + 10)
+      doc.setFillColor(...COLOR[n])
+      doc.rect(x, y + 2, 1.6, 9, 'F')
+      doc.setFont('times', 'bold')
+      doc.setFontSize(11)
+      doc.setTextColor(...FORMAL.tinta)
+      doc.text(`Estación ${i + 1} · ${nv.grupo}`, x + 4, y + 6)
+      doc.setFont('times', 'italic')
+      doc.setFontSize(8.5)
+      doc.text(nv.etiqueta, x + 4, y + 10)
       let yy = y + 15
       doc.setTextColor(...NEGRO)
       doc.setFontSize(8.5)
@@ -155,8 +156,8 @@ export function crearRutaRefuerzoPdf({
       startY: yp,
       margin: { left: M, right: M },
       theme: 'grid',
-      styles: { fontSize: 8.5, cellPadding: 1.4, textColor: NEGRO, lineWidth: 0.1 },
-      headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' },
+      styles: { fontSize: 8.5, cellPadding: 1.4, ...CELDAS_FORMALES },
+      headStyles: CABECERA_TABLA,
       head: [['N°', 'Estudiante', 'Diagnóstico', 'Cierre', 'Observación']],
       body: (curso.students ?? []).map((s, i) => {
         const clave = claveDe(s, curso)
@@ -199,10 +200,13 @@ export function crearRutaRefuerzoPdf({
       doc.setLineDashPattern([1.5, 1.5], 0)
       doc.rect(M, y0 + 2, anchoP - 2 * M, h - 4)
       doc.setLineDashPattern([], 0)
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(10)
+      doc.setFont('times', 'bold')
+      doc.setFontSize(11)
       doc.setTextColor(...AZUL)
       doc.text(`${s.name} · ${curso.label}`, M + 4, y0 + 9)
+      doc.setDrawColor(...FORMAL.linea)
+      doc.setLineWidth(0.2)
+      doc.line(M + 4, y0 + 10.6, anchoP - M - 4, y0 + 10.6)
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(8.8)
       doc.setTextColor(...NEGRO)
@@ -221,5 +225,6 @@ export function crearRutaRefuerzoPdf({
     })
   }
 
+  marcaDeAguaEnTodasLasHojas(doc, config?.identidad)
   return doc
 }

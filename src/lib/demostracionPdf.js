@@ -1,6 +1,8 @@
 import { COMPRIMIR } from './pdfComprimido.js'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import { CABECERA_TABLA, CELDAS_FORMALES, seccionFormal, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 import {
   FORMACIONES,
   RUBRICA,
@@ -19,10 +21,9 @@ import {
  * Helvetica de jsPDF: nada de flechas ni emojis, que no están en WinAnsi.
  */
 const M = 14
-const AZUL = [30, 64, 120]
+const AZUL = [30, 30, 30]
 const GRIS = [100, 108, 120]
 const NEGRO = [20, 24, 32]
-const FONDO = [234, 240, 248]
 
 const ddmm = (iso) => {
   const [, m, d] = String(iso ?? '').split('-')
@@ -96,12 +97,7 @@ export function crearDemostracionPdf({
   const titulo = (texto) => {
     asegurar(16)
     y += 3
-    doc.setFillColor(...AZUL)
-    doc.rect(M, y - 4.6, util, 7, 'F')
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(11)
-    doc.setTextColor(255, 255, 255)
-    doc.text(texto, M + 2, y)
+    seccionFormal(doc, texto, { x: M, y, ancho: util })
     y += 7
   }
   const parrafo = (texto, { negrita = false, tam = 9.5, color = NEGRO, sangria = 0 } = {}) => {
@@ -118,23 +114,15 @@ export function crearDemostracionPdf({
       startY: y,
       margin: { left: M, right: M },
       theme: 'grid',
-      styles: { fontSize: 8.5, cellPadding: 1.4, textColor: NEGRO, lineWidth: 0.1 },
-      headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold' },
+      styles: { fontSize: 8.5, cellPadding: 1.4, ...CELDAS_FORMALES },
+      headStyles: { ...CABECERA_TABLA },
       ...opciones,
     })
     y = doc.lastAutoTable.finalY + 4
   }
 
   // ── Encabezado ──
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(15)
-  doc.setTextColor(...AZUL)
-  doc.text('PROYECTO DE DEMOSTRACIÓN', ancho / 2, y + 4, { align: 'center' })
-  y += 10
-  doc.setFontSize(12)
-  doc.setTextColor(...NEGRO)
-  doc.text(proyecto.nombre || estilo.nombre, ancho / 2, y, { align: 'center' })
-  y += 5
+  y = tituloFormal(doc, 'PROYECTO DE DEMOSTRACIÓN', { y, x1: M, x2: ancho - M, subtitulo: proyecto.nombre || estilo.nombre })
   tabla({
     body: [
       ['Fecha de la demostración', ddmm(proyecto.fecha), 'Área', config.area || 'Educación Física'],
@@ -299,12 +287,13 @@ export function crearDemostracionPdf({
   const total = doc.getNumberOfPages()
   for (let i = 1; i <= total; i++) {
     doc.setPage(i)
-    doc.setFont('helvetica', 'normal')
+    doc.setFont('times', 'italic')
     doc.setFontSize(7.5)
     doc.setTextColor(...GRIS)
     doc.text(`${proyecto.nombre || estilo.nombre} · Hoja ${i} de ${total}`, ancho / 2, alto - 6, {
       align: 'center',
     })
   }
+  marcaDeAguaEnTodasLasHojas(doc, config.identidad)
   return doc
 }
