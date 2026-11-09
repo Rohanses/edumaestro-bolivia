@@ -130,10 +130,17 @@ export function parsePDC(texto) {
 // HELPERS DOCX
 // ─────────────────────────────────────────────────────────────────────────────
 
-const AZUL = '003DA5'
-const AZUL_CLARO = 'D6E4FF'
+// Estilo formal (pedido del usuario, 08-11-2026): encabezados en gris con texto
+// negro y bordes oscuros. El azul fuerte salía gris oscuro en la fotocopia y el
+// texto blanco encima se perdía; el color queda para los escudos del membrete.
+// Los nombres AZUL/AZUL_CLARO se conservan para no tocar cada tabla.
+const AZUL = 'E3E3E3'
+const AZUL_CLARO = 'F0F0F0'
 const GRIS_CLARO = 'F2F2F2'
-const GRIS_BORDE = 'CCCCCC'
+const GRIS_BORDE = '595959'
+const TEXTO_ENCABEZADO = '000000'
+// Títulos con serifa: la tabla sigue en Arial, que se lee mejor en letra chica.
+const SERIFA = 'Georgia'
 const ANCHO_TABLA = 10466
 
 // La orientación del papel vive en `orientacionDocx.js`, compartida con los
@@ -150,13 +157,21 @@ const BORDES_TABLA = {
 }
 const MARGENES_CELDA = { top: 60, bottom: 60, left: 100, right: 100 }
 
-const run = (text, { bold, italics, color, size } = {}) =>
-  new TextRun({ text, font: 'Arial', size: size ?? 18, bold, italics, color })
+const run = (text, { bold, italics, color, size, font, espacio } = {}) =>
+  new TextRun({
+    text,
+    font: font ?? 'Arial',
+    size: size ?? 18,
+    bold,
+    italics,
+    color,
+    characterSpacing: espacio,
+  })
 
-const parrafo = (texto, { bold, italics, color, size, align } = {}) =>
+const parrafo = (texto, { bold, italics, color, size, align, font, espacio } = {}) =>
   new Paragraph({
     alignment: align,
-    children: [run(texto, { bold, italics, color, size })],
+    children: [run(texto, { bold, italics, color, size, font, espacio })],
   })
 
 // Texto multilínea → varios párrafos dentro de una celda.
@@ -193,7 +208,7 @@ const celdaEncabezado = (texto, width, colSpan) =>
     children: [
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        children: [run(texto, { bold: true, color: 'FFFFFF', size: 17 })],
+        children: [run(texto, { bold: true, color: TEXTO_ENCABEZADO, size: 17, font: SERIFA })],
       }),
     ],
     width,
@@ -931,7 +946,7 @@ function tablaAdaptaciones(significativas) {
             children: [
               run('ADAPTACIONES CURRICULARES SIGNIFICATIVAS', {
                 bold: true,
-                color: 'FFFFFF',
+                color: TEXTO_ENCABEZADO,
                 size: 17,
               }),
             ],
@@ -1074,7 +1089,7 @@ function tablasFortalecimiento(lista) {
           filaAncha(
             [
               new Paragraph({
-                children: [run(rotulo.toUpperCase(), { bold: true, color: 'FFFFFF', size: 17 })],
+                children: [run(rotulo.toUpperCase(), { bold: true, color: TEXTO_ENCABEZADO, size: 17 })],
               }),
             ],
             { fill: AZUL },
@@ -1280,17 +1295,20 @@ async function armarDocxPDC(datos, orientacion) {
       bold: true,
       size: 24,
       align: AlignmentType.CENTER,
+      font: SERIFA,
     }),
     parrafo(`PLAN DE DESARROLLO CURRICULAR Nº ${d.num_pdc || 1}`, {
       bold: true,
       size: 22,
       align: AlignmentType.CENTER,
+      font: SERIFA,
+      espacio: 30,
     }),
     parrafo(''),
-    parrafo('1. Datos referenciales', { bold: true, size: 20 }),
+    parrafo('1. DATOS REFERENCIALES', { bold: true, size: 20, font: SERIFA, espacio: 10 }),
     tablaDatosReferenciales(d),
     parrafo(''),
-    parrafo('2. Desarrollo', { bold: true, size: 20 }),
+    parrafo('2. DESARROLLO', { bold: true, size: 20, font: SERIFA, espacio: 10 }),
   ]
 
   if (d.esGlobalizado) {

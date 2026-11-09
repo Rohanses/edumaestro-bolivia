@@ -3940,7 +3940,7 @@ function CuadernoEditor({ userId }) {
           ? await (await pdfCuadernillo()).crearGuiaMaestroPdf({ config: configParaExportar, curso, clases: [clase], guias: [clase.guia], neeDe: neeEnLaClase(curso), ausentesDe: ausentesEnLaClase(curso) })
           : tipo === "pagina"
             ? await (await pdfCuadernillo()).crearPaginaDelDiaPdf({ curso, clase, guia: clase.guia, mes: mes?.etiqueta ?? "" })
-            : crearHojaDelDiaPdf({ config: configParaExportar, curso, clase, periodo, notasCurso: notas?.[curso.id], marcasCurso: marcas?.[curso.id], hoja: config.hoja });
+            : crearHojaDelDiaPdf({ config: configParaExportar, curso, clase, periodo, notasCurso: notas?.[curso.id], marcasCurso: marcas?.[curso.id], hoja: config.hoja, identidad: await obtenerIdentidad() });
       const nombre = { guia: "guia", pagina: "cuadernillo-pagina", lista: "lista-evaluar" }[tipo];
       const temas = temasParaArchivo([clase.guia?.titulo ?? clase.tema]);
       descargarPdf(doc, `${nombre}-${slug(`${curso.grade}${curso.parallel ?? ""}`)}-${clase.fecha}${temas ? `-${temas}` : ""}.pdf`);
@@ -4238,6 +4238,7 @@ function CuadernoEditor({ userId }) {
         periodo,
         casillasDe: (c) => casillas?.[c.id]?.[periodo.id],
         hoja: config.hoja,
+        identidad: await obtenerIdentidad(),
       });
       descargarPdf(doc, nombreCuaderno(`registro-autoevaluacion-${periodo.id}`, { config, grupos: lista }));
       track("autoevaluacion_registro", { estudiantes: lista.reduce((t, c) => t + c.students.length, 0), paralelos: lista.length });

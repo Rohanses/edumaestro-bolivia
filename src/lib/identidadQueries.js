@@ -1,5 +1,11 @@
 import { supabase, authReady } from './supabase.js'
-import { normalizarIdentidad } from './identidadInstitucional.js'
+import {
+  ESCUDO_BOLIVIA_URL,
+  escudoDeLaMarca,
+  identidadParaDocumentos,
+  normalizarIdentidad,
+} from './identidadInstitucional.js'
+import { aclararParaMarca, dataUrlDe } from './marcaDeAgua.js'
 
 /**
  * Guardar y leer la identidad institucional del maestro.
@@ -75,6 +81,31 @@ export async function cargarIdentidad(perfil = null) {
       bolivia: bolivia ? await blobADataUrl(bolivia) : null,
     },
   }
+}
+
+/**
+ * La identidad que usan los documentos: la guardada (o, si el maestro nunca la
+ * configuró, los datos de su perfil) con el escudo de Bolivia incluido y la
+ * marca de agua ya preparada. Nunca lanza: si algo falla, sale lo que haya.
+ */
+export async function cargarIdentidadParaDocumentos() {
+  const guardada = await cargarIdentidad().catch(() => null)
+  let perfil = null
+  if (!guardada) {
+    const user = await usuarioActual().catch(() => null)
+    if (user) {
+      const { data } = await supabase
+        .from('users')
+        .select('unidad_educativa, distrito')
+        .eq('id', user.id)
+        .single()
+      perfil = data
+    }
+  }
+  const bolivia = guardada?.imagenes?.bolivia ? null : await dataUrlDe(ESCUDO_BOLIVIA_URL)
+  const sinMarca = identidadParaDocumentos(guardada, { perfil, bolivia })
+  const marca = await aclararParaMarca(escudoDeLaMarca(sinMarca))
+  return identidadParaDocumentos(sinMarca, { marca })
 }
 
 /**

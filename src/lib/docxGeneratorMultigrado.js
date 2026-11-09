@@ -39,11 +39,12 @@ import { condensarMomentos } from './momentosResumen.js'
  * editable y sin marcas que impidan ajustarlo.
  */
 
-const AZUL = '1F4E79'
+// Estilo formal (08-11-2026): encabezados grises con texto negro, como el PDC regular.
+const AZUL = 'E3E3E3'
 // Salto de línea dentro de una celda del documento.
 const SALTO = '\n'
 
-const AZUL_CLARO = 'D9E2F3'
+const AZUL_CLARO = 'F0F0F0'
 const GRIS = 'F2F2F2'
 const MARGENES = { top: 60, bottom: 60, left: 80, right: 80 }
 import {
@@ -85,7 +86,7 @@ const celdaEncabezado = (texto, width, colSpan, rowSpan) =>
     children: [
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        children: [run(texto, { bold: true, color: 'FFFFFF', size: 17 })],
+        children: [run(texto, { bold: true, color: '000000', size: 17 })],
       }),
     ],
     width,
