@@ -433,7 +433,7 @@ export default function IdentidadInstitucional({ profile, abrir = false }) {
                 </span>
               </label>
               <div className="space-y-1.5">
-                <span className="block text-sm font-medium text-slate-700">Mis documentos</span>
+                <span className="block text-sm font-medium text-slate-700">Color de mis documentos</span>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { id: 'bn', nombre: 'Blanco y negro', nota: 'Grises, para fotocopiar' },
