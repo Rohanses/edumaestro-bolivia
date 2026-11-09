@@ -3,6 +3,7 @@ import { APRENDIZAJES } from './familiaAprendizajesIndice.js'
 import {
   actividadesAula,
   armarInformeFamilia,
+  capacidadesComoAprendizajes,
   calendario,
   capacidadDe,
   rachaMasLarga,
@@ -120,5 +121,63 @@ describe('informe en PDF para la familia', () => {
     const r = cerrarRonda(progresoVacio(), ['solo', 'no', 'no'], '2026-11-09', [{ tipo: 'tabla' }, { tipo: 'tabla' }])
     expect(r.pr.historial.at(-1).err).toEqual({ tabla: 2 })
     expect(cerrarRonda(progresoVacio(), ['solo'], '2026-11-09').pr.historial.at(-1).err).toBeUndefined()
+  })
+
+  describe('Secundaria', () => {
+    const capsSec = capacidadesComoAprendizajes()
+    const progSec = {
+      'sec-lec': {
+        nivel: 'P',
+        monedas: 25,
+        historial: [
+          prueba('2026-10-10', 'inicio', { N: [2, 2], P: [1, 2], L: [0, 2] }),
+          ronda('2026-10-11', 'P', 4, 1, 1, 'falta', { infiere: 2 }),
+          ronda('2026-10-12', 'P', 5, 1, 0, 'sube', { evalua: 1 }),
+        ],
+      },
+      'sec-log': { nivel: 'OK', historial: [ronda('2026-10-13', 'L', 6, 0, 0, 'super')] },
+      'sec-ora': { nivel: 'P', historial: [{ fecha: '2026-10-14', nivel: 'N', casa: true, resultado: 'si', tipo: 'sube' }] },
+    }
+    const inf = armarInformeFamilia({
+      hijo: { apodo: 'Rosa', grado: 2, departamento: 'Pando' },
+      aprendizajes: capsSec,
+      prog: progSec,
+      hoy: '2026-10-21',
+      nivel: 'Secundaria',
+    })
+
+    it('cada capacidad de la Estrategia aporta a las del objetivo de Secundaria', () => {
+      const lec = inf.filas.find((f) => f.id === 'sec-lec')
+      expect(lec.caps).toEqual(['ide', 'cri'])
+      expect(inf.capacidades.map((c) => c.nombre)).toEqual([
+        'Identidad cultural',
+        'Valores sociocomunitarios',
+        'Conciencia crítica',
+        'Espiritualidad',
+      ])
+      // Identidad cultural sale sólo de la lectura: 9 de 12 resueltas solo.
+      expect(inf.capacidades.find((c) => c.clave === 'ide').pct).toBe(75)
+      // Lo oral se hace en casa: no hay % pero sí actividades.
+      expect(inf.capacidades.find((c) => c.clave === 'val')).toMatchObject({ pct: null, actividades: 1 })
+    })
+
+    it('espiritualidad va sin %, aunque haya juegos', () => {
+      expect(inf.capacidades.find((c) => c.clave === 'esp')).toMatchObject({ pct: null, sinPct: true })
+    })
+
+    it('cuenta los errores de lectura, trae actividades de casa y del aula, y el álbum es de lugares', () => {
+      expect(inf.errores[0]).toMatchObject({ tipo: 'infiere', veces: 2 })
+      const p = inf.pendientes.find((x) => x.id === 'sec-lec')
+      expect(p.enCasa.length).toBeGreaterThan(0)
+      expect(p.enAula.length).toBeGreaterThan(0)
+      expect(inf.album.total).toBe(12)
+      expect(inf.t.superados).toBe('Capacidades superadas')
+      expect(inf.crecer).toMatch(/enséñe|enseñe/)
+      expect(inf.region).toBe('oriente')
+    })
+
+    it('arma el PDF de 3 hojas', () => {
+      expect(crearInformeFamiliaPdf(inf).getNumberOfPages()).toBe(3)
+    })
   })
 })
