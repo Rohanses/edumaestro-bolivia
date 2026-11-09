@@ -997,28 +997,31 @@ function Materias({ aprendizajes, prog, hoy, hijo, maestro, total, onAlbum, onAr
  * hizo hasta hoy (lib/informeFamilia.js). Gratis y cuando quieran. jsPDF y los
  * dibujos se bajan recién al tocar, para no pesar al abrir el Espacio familia.
  */
-function TarjetaInforme({ hijo, aprendizajes, prog, hoy, maestro }) {
+export function TarjetaInforme({ hijo, aprendizajes = [], prog, hoy, maestro = '', nivel = 'Primaria' }) {
+  const sec = nivel === 'Secundaria'
   const [estado, setEstado] = useState('')
   const descargar = async () => {
     if (estado === 'armando') return
     setEstado('armando')
     try {
-      const [{ armarInformeFamilia }, pdf, { imagenesInforme }, { descargarPdf }, datosCasa] =
+      const [informe, pdf, { imagenesInforme }, { descargarPdf }, datosCasa] =
         await Promise.all([
           import('../../lib/informeFamilia.js'),
           import('../../lib/informeFamiliaPdf.js'),
           import('../../lib/informeFamiliaImagenes.js'),
           import('../../lib/descargarArchivo.js'),
-          // Sin las actividades del curso, la columna «En casa» lleva un consejo corto.
-          cargarActividadesAprendizaje(aprendizajes[0]?.id).catch(() => null),
+          // Sin las actividades del curso, la columna «En casa» lleva un consejo
+          // corto. Las de Secundaria ya vienen con el informe.
+          sec ? null : cargarActividadesAprendizaje(aprendizajes[0]?.id).catch(() => null),
         ])
-      const inf = armarInformeFamilia({
+      const inf = informe.armarInformeFamilia({
         hijo: { ...hijo, curso: cursoDelHijo(hijo) },
-        aprendizajes,
+        aprendizajes: sec ? informe.capacidadesComoAprendizajes() : aprendizajes,
         prog,
         hoy,
         maestro,
         datosCasa,
+        nivel,
       })
       const imagenes = await imagenesInforme(inf.region, pdf.PROPORCION_BANDA)
       descargarPdf(pdf.crearInformeFamiliaPdf(inf, imagenes), pdf.nombreArchivoInforme(inf))
