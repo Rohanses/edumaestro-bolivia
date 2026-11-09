@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { fechaLarga, REGIONES } from './informeFamilia.js'
+import { fechaLarga, REGIONES, TEXTOS_PRIMARIA } from './informeFamilia.js'
 import { fechaCorta } from './juegosFamilia/escalera.js'
 
 /**
@@ -40,7 +40,15 @@ const COLOR_CAP = {
   res: { fondo: [239, 230, 251], tinta: [106, 63, 166], barra: [125, 82, 189] },
   lec: { fondo: [229, 244, 234], tinta: [31, 107, 67], barra: VERDE },
   esc: { fondo: [253, 238, 221], tinta: [154, 85, 18], barra: [217, 138, 43] },
+  // Secundaria (informeFamilia.js CAPACIDADES_SEC).
+  ide: { fondo: [253, 238, 221], tinta: [154, 85, 18], barra: [217, 138, 43] },
+  val: { fondo: [229, 244, 234], tinta: [31, 107, 67], barra: VERDE },
+  cri: { fondo: [227, 240, 251], tinta: [36, 96, 156], barra: [61, 127, 196] },
+  esp: { fondo: [239, 230, 251], tinta: [106, 63, 166], barra: [125, 82, 189] },
 }
+
+// Un informe armado sin `t` (antes de Secundaria) es de Primaria.
+const textosDe = (inf) => inf.t ?? TEXTOS_PRIMARIA
 
 function texto(doc, s, x, y, { size = 9, bold = false, color = TINTA, align = 'left', ancho = 0, interlinea = 1.3 } = {}) {
   doc.setFont('helvetica', bold ? 'bold' : 'normal')
@@ -117,10 +125,16 @@ function pie(doc, izq, n) {
   texto(doc, `Hoja ${n} de 3`, W - M, H - 6, { size: 7, color: GRIS, align: 'right' })
 }
 
+/** Alto del cuadro «Cómo lo valora la Estrategia» de Secundaria. */
+const HV = 27
+
+const COLOR_CORTO = { ide: 'Identidad cult.', val: 'Valores soc.', cri: 'Conciencia crít.', esp: 'Espiritualidad' }
+
 const cuantoPct = (v) => (v === null || v === undefined ? '-' : `${v}%`)
 
 // ── Hoja 1 ──────────────────────────────────────────────────────────────────
 function hoja1(doc, inf, img) {
+  const T = textosDe(inf)
   const W = doc.internal.pageSize.getWidth()
   const ancho = W - 2 * M
   // Banda con el dibujo de la región.
@@ -151,7 +165,7 @@ function hoja1(doc, inf, img) {
     ['U.E.', inf.unidad || '-'],
     ['Lugar', inf.lugar || '-'],
     ['Periodo', inf.dias ? `${fechaCorta(inf.desde)} al ${fechaCorta(inf.hoy)} (${inf.dias} días)` : fechaCorta(inf.hoy)],
-    ['Áreas', 'Matemática y Lenguaje'],
+    ['Áreas', T.areas],
   ]
   const col = ancho / 3
   datos.forEach(([e, v], k) => {
@@ -171,7 +185,7 @@ function hoja1(doc, inf, img) {
   const k4 = inf.kpis
   const kpis = [
     [img.diana, k4.cierre !== null ? `${k4.inicio}% a ${k4.cierre}%` : cuantoPct(k4.inicio), k4.cierre !== null ? 'Prueba de inicio a prueba de cierre' : 'Prueba de inicio'],
-    [img.medalla, `${k4.superados} de ${k4.total}`, 'Aprendizajes superados'],
+    [img.medalla, `${k4.superados} de ${k4.total}`, T.superados],
     [img.racha, String(k4.diasPracticados), 'Días que practicó'],
     [img.mando, `${k4.rondas} + ${k4.actividades}`, 'Rondas de juego + actividades en casa'],
   ]
@@ -210,39 +224,51 @@ function hoja1(doc, inf, img) {
   inf.capacidades.forEach((c, k) => {
     const yy = y + 11 + k * 4.8
     texto(doc, c.nombre, M + 3.5, yy, { size: 7, bold: true, color: COLOR_CAP[c.clave].tinta })
+    if (c.sinPct) {
+      // Espiritualidad: sin barra ni %, ningún juego la mide (dueño, 09-11-2026).
+      texto(doc, 'Sin %: se vive en familia y en la U.E.', M + 45, yy, { size: 6.8, color: GRIS })
+      return
+    }
     barra(doc, M + 45, yy - 2.3, w2 - 58, 2.8, c.pct, COLOR_CAP[c.clave].barra)
     texto(doc, c.pct === null ? (c.actividades ? 'en casa' : '-') : `${c.pct}%`, M + w2 - 3, yy, { size: 7.5, align: 'right' })
   })
-  texto(doc, 'Del objetivo holístico de Primaria. % de preguntas que resolvió solo en los juegos. Aporta, no es una nota.', M + 3.5, y + 30.2, { size: 6, color: GRIS, ancho: w2 - 7, interlinea: 1.15 })
+  texto(doc, T.objetivo, M + 3.5, y + 30.2, { size: 6, color: GRIS, ancho: w2 - 7, interlinea: 1.15 })
   const x2 = M + w2 + 4
   caja(doc, x2, y, w2, hb)
   texto(doc, 'Antes y después (sin ayudas)', x2 + 3.5, y + 5.5, { size: 9.5, bold: true, color: VERDE_OSC })
   let yy = y + 11
-  for (const a of inf.areas) {
-    const corto = a.area === 'mat' ? 'Mat.' : 'Len.'
-    for (const [et, v, color] of [
-      ['inicio', a.inicio, GRIS_INI],
-      ['cierre', a.cierre, VERDE],
-    ]) {
-      texto(doc, `${corto} ${et}`, x2 + 3.5, yy, { size: 7.5 })
-      barra(doc, x2 + 22, yy - 2.3, w2 - 35, 2.8, v, color)
-      texto(doc, cuantoPct(v), x2 + w2 - 3, yy, { size: 7.5, align: 'right' })
-      yy += 4.8
-    }
+  // Secundaria: la prueba de inicio de cada capacidad frente a sus dos últimas rondas.
+  const filasAD = inf.nivel === 'Secundaria'
+    ? inf.antesAhora.flatMap((a) => {
+        const corto = /lógico/i.test(a.nombre) ? 'Lógico' : a.nombre.split(/\s+/)[0]
+        return [[`${corto} inicio`, a.inicio, GRIS_INI], [`${corto} ahora`, a.ahora, VERDE]]
+      })
+    : inf.areas.flatMap((a) => {
+        const corto = a.corto ?? (a.area === 'mat' ? 'Mat.' : 'Len.')
+        return [[`${corto} inicio`, a.inicio, GRIS_INI], [`${corto} cierre`, a.cierre, VERDE]]
+      })
+  for (const [et, v, color] of filasAD.slice(0, 4)) {
+    texto(doc, et, x2 + 3.5, yy, { size: 7.5 })
+    barra(doc, x2 + 24, yy - 2.3, w2 - 37, 2.8, v, color)
+    texto(doc, cuantoPct(v), x2 + w2 - 3, yy, { size: 7.5, align: 'right' })
+    yy += 4.8
   }
-  const subio = inf.areas.filter((a) => a.inicio !== null && a.cierre !== null)
+  if (!filasAD.length) texto(doc, 'Todavía no hizo la prueba de inicio en la app.', x2 + 3.5, yy, { size: 7.5, color: GRIS })
+  const subio = inf.nivel === 'Secundaria'
+    ? inf.antesAhora.filter((a) => a.inicio !== null && a.ahora !== null).map((a) => ({ nombre: a.nombre, inicio: a.inicio, cierre: a.ahora }))
+    : inf.areas.filter((a) => a.inicio !== null && a.cierre !== null)
   texto(
     doc,
     subio.length
       ? subio.map((a) => `${a.nombre}: ${a.cierre - a.inicio >= 0 ? 'subió' : 'bajó'} ${Math.abs(a.cierre - a.inicio)} puntos`).join('  ·  ')
-      : 'La prueba de cierre aparece en la app al llegar a «Ya lo hace» o a las dos semanas.',
+      : T.sinCierre,
     x2 + 3.5,
     y + 31,
     { size: 6.8, bold: true, color: VERDE, ancho: w2 - 7, interlinea: 1.15 },
   )
   y += hb + 6
   // Cada aprendizaje.
-  texto(doc, 'Cada aprendizaje, paso a paso', M, y, { size: 10.5, bold: true, color: VERDE_OSC })
+  texto(doc, T.cadaUno, M, y, { size: 10.5, bold: true, color: VERDE_OSC })
   y += 4.5
   // Leyenda.
   let lx = M
@@ -257,11 +283,13 @@ function hoja1(doc, inf, img) {
     lx += doc.getTextWidth(t) + 8
   }
   escalon(doc, lx + 4, y, 'OK')
-  texto(doc, 'Escalón: Le cuesta · Va avanzando · Ya lo hace · Superado en casa', lx + 22, y, { size: 7, color: GRIS })
+  texto(doc, `Escalón: Le cuesta · Va avanzando · Ya lo hace · ${T.superado}`, lx + 22, y, { size: 7, color: GRIS })
   y += 3.5
-  const cx = { apr: M + 1, cap: M + 96, esc: M + 122, res: M + 142, pct: W - M - 1 }
+  // Secundaria: nombres cortos y hasta dos capacidades del nivel por fila.
+  const anchoApr = inf.nivel === 'Secundaria' ? 60 : 92
+  const cx = { apr: M + 1, cap: M + anchoApr + 4, esc: M + 122, res: M + 142, pct: W - M - 1 }
   doc.setDrawColor(...LINEA)
-  texto(doc, 'Aprendizaje', cx.apr, y + 3, { size: 7, bold: true, color: GRIS })
+  texto(doc, T.unidad, cx.apr, y + 3, { size: 7, bold: true, color: GRIS })
   texto(doc, 'Aporta a', cx.cap, y + 3, { size: 7, bold: true, color: GRIS })
   texto(doc, 'Escalón', cx.esc, y + 3, { size: 7, bold: true, color: GRIS })
   texto(doc, 'Respuestas en los juegos', cx.res, y + 3, { size: 7, bold: true, color: GRIS })
@@ -273,20 +301,44 @@ function hoja1(doc, inf, img) {
   const filasArea = inf.areas.length
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(7.6)
-  const lineasDe = (f) => doc.splitTextToSize(f.texto, 92).slice(0, 2)
-  const extra = inf.filas.reduce((s, f) => s + (lineasDe(f).length - 1) * 3, 0)
-  const alto = Math.min(7.2, Math.max(4.8, (libre - extra) / (inf.filas.length + filasArea)))
+  // Cada medida fija su letra: dentro del bucle, las pastillas dejan otra puesta.
+  const lineasDe = (f) => {
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(7.6)
+    return doc.splitTextToSize(f.texto, anchoApr).slice(0, 2)
+  }
+  // El criterio de la capacidad, chico y en gris debajo del nombre (Secundaria).
+  const detalleDe = (f) => {
+    if (!f.detalle) return []
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(6.4)
+    return doc.splitTextToSize(f.detalle, anchoApr).slice(0, 3)
+  }
+  const extra = inf.filas.reduce((s, f) => s + (lineasDe(f).length - 1) * 3 + detalleDe(f).length * 2.6, 0)
+  // Secundaria: sus 5 filas crecen hasta llenar la hoja, dejando lugar al
+  // cuadro de la valoración (más abajo).
+  const reservado = inf.nivel === 'Secundaria' ? HV + 5 : 0
+  const altoMax = inf.nivel === 'Secundaria' ? 12 : 7.2
+  const alto = Math.min(altoMax, Math.max(4.8, (libre - reservado - extra) / (inf.filas.length + filasArea)))
   for (const area of inf.areas) {
     doc.setFillColor(...VERDE_SUAVE)
     doc.rect(M, y, W - 2 * M, alto, 'F')
-    texto(doc, `${area.area === 'mat' ? 'Matemática' : 'Lenguaje'} ${inf.curso.match(/^\S+/)?.[0] ?? ''}`, cx.apr, y + alto / 2 + 1.2, { size: 7.8, bold: true, color: VERDE_OSC })
+    texto(doc, `${area.nombre} ${inf.curso.match(/^\S+/)?.[0] ?? ''}`, cx.apr, y + alto / 2 + 1.2, { size: 7.8, bold: true, color: VERDE_OSC })
     y += alto
     for (const f of inf.filas.filter((x) => x.area === area.area)) {
       const ls = lineasDe(f)
-      const af = alto + (ls.length - 1) * 3
+      const dl = detalleDe(f)
+      const af = alto + (ls.length - 1) * 3 + dl.length * 2.6
       const my = y + af / 2 + 1.1
-      texto(doc, ls, cx.apr, my - (ls.length - 1) * 1.5, { size: 7.6, interlinea: 1.1 })
-      pastilla(doc, f.etiqueta, cx.cap, my, f.cap)
+      if (dl.length) {
+        const y0 = y + (af - (ls.length * 3 + dl.length * 2.6)) / 2 + 2.6
+        texto(doc, ls, cx.apr, y0, { size: 7.6, bold: true, interlinea: 1.1 })
+        texto(doc, dl, cx.apr, y0 + ls.length * 3 + 0.4, { size: 6.4, color: GRIS, interlinea: 1.1 })
+      } else texto(doc, ls, cx.apr, my - (ls.length - 1) * 1.5, { size: 7.6, interlinea: 1.1 })
+      if (f.caps?.length > 1) {
+        let px = cx.cap
+        for (const c of f.caps) px += pastilla(doc, COLOR_CORTO[c] ?? c, px, my, c) + 1.2
+      } else pastilla(doc, f.etiqueta, cx.cap, my, f.cap)
       if (f.rondas) {
         escalon(doc, cx.esc, my, f.nivel)
         const t = f.solo + f.ayuda + f.no
@@ -316,11 +368,38 @@ function hoja1(doc, inf, img) {
       doc.line(M, y, W - M, y)
     }
   }
+  // Secundaria tiene 5 filas: abajo queda lugar para decir cómo lo valora la
+  // Estrategia, que en Secundaria no lleva nota (Inicial / En proceso / Logrado).
+  const hv = HV
+  if (inf.nivel === 'Secundaria' && H - 12 - y >= hv + 4) {
+    const yv = y + 5
+    caja(doc, M, yv, W - 2 * M, hv, { fondo: CIELO_SUAVE, borde: null })
+    texto(doc, 'Cómo lo valora la Estrategia Nacional en Secundaria (sin nota)', M + 4, yv + 6, { size: 9.5, bold: true, color: CIELO })
+    const w3 = (W - 2 * M - 8) / 3
+    ;[
+      ['N', 'Le cuesta', 'Inicial'],
+      ['P', 'Va avanzando', 'En proceso'],
+      ['L', 'Ya lo hace o Superada', 'Logrado'],
+    ].forEach(([n, casa, est], k) => {
+      const x = M + 4 + k * w3
+      escalon(doc, x, yv + 13, n)
+      texto(doc, `${casa}:`, x + 18, yv + 13, { size: 7.6, color: GRIS })
+      texto(doc, est, x + 19.5 + doc.getTextWidth(`${casa}:`), yv + 13, { size: 7.6, bold: true })
+    })
+    texto(
+      doc,
+      'Así se traduce el escalón de casa a la valoración de la Estrategia (DGES 2026). Es una guía para conversar con la maestra o el maestro: la valoración del curso la pone el colegio.',
+      M + 4,
+      yv + 19,
+      { size: 7.2, color: TINTA, ancho: W - 2 * M - 8, interlinea: 1.2 },
+    )
+  }
   pie(doc, 'pdcfaster.com · Espacio familia', 1)
 }
 
 // ── Hoja 2 ──────────────────────────────────────────────────────────────────
 function hoja2(doc, inf, img) {
+  const T = textosDe(inf)
   const W = doc.internal.pageSize.getWidth()
   const H = doc.internal.pageSize.getHeight()
   const ancho = W - 2 * M
@@ -380,7 +459,7 @@ function hoja2(doc, inf, img) {
   const minis = [
     [img.racha, `${inf.racha} ${inf.racha === 1 ? 'día' : 'días'}`, 'Su racha más larga', VERDE_SUAVE],
     [img.moneda, String(inf.monedas), 'Monedas ganadas', SOL_SUAVE],
-    [img.animal, `${inf.album.ganadas} de ${inf.album.total}`, `Láminas del álbum de ${REGIONES[inf.region].album}`, CIELO_SUAVE],
+    [img.animal, `${inf.album.ganadas} de ${inf.album.total}`, T.album ?? `Láminas del álbum de ${REGIONES[inf.region].album}`, CIELO_SUAVE],
   ]
   minis.forEach(([ic, v, t, fondo], k) => {
     const x = M + k * (w3 + 3)
@@ -443,7 +522,7 @@ function hoja2(doc, inf, img) {
     const t = inf.superados.map((f) => f.texto).join(' · ')
     const h = altoTexto(doc, t, 8.5, ancho - 8) + 10
     caja(doc, M, y, ancho, h, { fondo: VERDE_SUAVE, borde: null })
-    texto(doc, `Superado en casa (${inf.superados.length})`, M + 4, y + 5.5, { size: 10, bold: true, color: VERDE_OSC })
+    texto(doc, `${T.superado} (${inf.superados.length})`, M + 4, y + 5.5, { size: 10, bold: true, color: VERDE_OSC })
     texto(doc, t, M + 4, y + 10.5, { size: 8.5, ancho: ancho - 8 })
   }
   pie(doc, `${inf.nombre} · ${inf.curso}`, 2)
@@ -451,6 +530,7 @@ function hoja2(doc, inf, img) {
 
 // ── Hoja 3 ──────────────────────────────────────────────────────────────────
 function hoja3(doc, inf, img) {
+  const T = textosDe(inf)
   const W = doc.internal.pageSize.getWidth()
   const H = doc.internal.pageSize.getHeight()
   const ancho = W - 2 * M
@@ -461,8 +541,8 @@ function hoja3(doc, inf, img) {
   y += texto(
     doc,
     n
-      ? `Para ${n === 1 ? 'el aprendizaje que' : `los ${n} aprendizajes que`} todavía ${n === 1 ? 'necesita' : 'necesitan'} apoyo. En casa son actividades de la app; en el aula, las de la Estrategia Nacional (Anexo 3). Los textos y dibujos de cada actividad están en la app.`
-      : '¡Superó todos los aprendizajes de su grado en casa! Sigan con los repasos que la app les va pidiendo.',
+      ? `Para ${n === 1 ? `${T.unidades === 'capacidades' ? 'la capacidad' : 'el aprendizaje'} que` : `${T.unidades === 'capacidades' ? 'las' : 'los'} ${n} ${T.unidades} que`} todavía ${n === 1 ? 'necesita' : 'necesitan'} apoyo. En casa son actividades de la app; ${T.aula}. Los textos y dibujos de cada actividad están en la app.`
+      : T.todoSuperado,
     M,
     y,
     { size: 8.5, color: GRIS, ancho },
@@ -476,7 +556,7 @@ function hoja3(doc, inf, img) {
       styles: { fontSize: 8, cellPadding: { top: 2, bottom: 2, left: 2, right: 2 }, textColor: TINTA, valign: 'top', lineColor: LINEA, lineWidth: { bottom: 0.3 } },
       headStyles: { fillColor: VERDE_SUAVE, textColor: VERDE_OSC, fontStyle: 'bold', fontSize: 8.5 },
       columnStyles: { 0: { cellWidth: 46, fontStyle: 'bold' }, 1: { cellWidth: 78 }, 2: { cellWidth: 'auto' } },
-      head: [['Aprendizaje', 'En casa', 'En el aula']],
+      head: [[T.unidad, 'En casa', 'En el aula']],
       body: inf.pendientes.map((p) => [
         `${p.texto}\n\nAporta a: ${p.etiqueta}`,
         p.enCasa.length
@@ -500,10 +580,12 @@ function hoja3(doc, inf, img) {
     ['Superó en casa', inf.superados.length ? inf.superados.map((f) => f.texto).join('; ') : 'todavía ninguno.'],
     ['Necesita apoyo en el aula', inf.pendientes.length ? inf.pendientes.map((f) => f.texto).join('; ') : 'nada pendiente.'],
     [
-      'Prueba de inicio y cierre',
-      inf.areas
-        .map((a) => `${a.nombre} ${cuantoPct(a.inicio)}${a.cierre !== null ? ` a ${a.cierre}%` : ' (cierre pendiente)'}`)
-        .join('; '),
+      inf.nivel === 'Secundaria' ? 'Prueba de inicio' : 'Prueba de inicio y cierre',
+      inf.nivel === 'Secundaria'
+        ? inf.antesAhora.map((a) => `${a.nombre} ${cuantoPct(a.inicio)}${a.ahora !== null ? ` (ahora ${a.ahora}%)` : ''}`).join('; ') || 'todavía no la hizo.'
+        : inf.areas
+            .map((a) => `${a.nombre} ${cuantoPct(a.inicio)}${a.cierre !== null ? ` a ${a.cierre}%` : ' (cierre pendiente)'}`)
+            .join('; '),
     ],
     ['Capacidades del nivel', inf.capacidades.filter((c) => c.pct !== null).map((c) => `${c.nombre} ${c.pct}%`).join('; ') || '-'],
   ]

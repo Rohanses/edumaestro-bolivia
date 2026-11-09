@@ -19,6 +19,9 @@
 import { APRENDIZAJES } from './familiaAprendizajesIndice.js'
 import { dominiosDe } from './rutaRefuerzo.js'
 import { ALBUM, ERRORES, POR_FIGURITA, claveDe, totalMonedas } from './juegosFamilia/escalera.js'
+import { GENERALES } from './estrategiaSecundariaDatos.js'
+import { CAPACIDADES_FAMILIA, ERRORES_SEC, LUGARES } from './familiaSecundaria/capacidades.js'
+import { CASA } from './familiaSecundaria/casa.js'
 
 export const CAPACIDADES = {
   log: { nombre: 'Pensamiento lógico matemático', corto: 'Lógico mat.' },
@@ -42,6 +45,103 @@ export function capacidadDe(a) {
 /** La etiqueta corta de la tabla; la oral dice que es oral. */
 export const etiquetaCapacidad = (a) =>
   claveDe(a.id).startsWith('eo') ? 'Lectura y oral' : CAPACIDADES[capacidadDe(a)].corto
+
+/**
+ * Secundaria (dueño, 09-11-2026): el objetivo holístico del nivel nombra
+ * «identidad cultural, valores sociocomunitarios, espiritualidad y conciencia
+ * crítica». Son del Ser más que del Saber, y en el Espacio familia se trabajan
+ * las cinco capacidades de la Estrategia Nacional; cada una APORTA a una o
+ * dos del nivel:
+ * - Lectura: las lecturas son de Bolivia (identidad cultural) y piden juzgar
+ *   la intención del autor y las fuentes (conciencia crítica).
+ * - Lógico-matemático: decidir con datos qué conviene (conciencia crítica).
+ * - Escritura y oral: escribir para la comunidad, conversar con razones y
+ *   escuchar al otro (valores sociocomunitarios).
+ * - Indagación: la prueba justa (conciencia crítica) y el cuidado de la casa y
+ *   la Madre Tierra (valores sociocomunitarios).
+ * Espiritualidad va SIN % (lo pidió el dueño): ningún juego la trabaja de
+ * verdad, se vive en la familia y en la unidad educativa.
+ */
+export const CAPACIDADES_SEC = {
+  ide: { nombre: 'Identidad cultural', corto: 'Identidad cult.' },
+  val: { nombre: 'Valores sociocomunitarios', corto: 'Valores soc.' },
+  cri: { nombre: 'Conciencia crítica', corto: 'Conciencia crít.' },
+  esp: { nombre: 'Espiritualidad', corto: 'Espiritualidad', sinPct: true },
+}
+export const APORTA_SEC = {
+  lec: ['ide', 'cri'],
+  log: ['cri'],
+  esc: ['val'],
+  ora: ['val'],
+  ind: ['cri', 'val'],
+}
+
+/** Lo que cambia entre el informe de Primaria y el de Secundaria. */
+const NIVELES = {
+  Primaria: {
+    capacidades: CAPACIDADES,
+    caps: (a) => [capacidadDe(a)],
+    etiqueta: etiquetaCapacidad,
+    areas: [
+      ['mat', 'Matemática', 'Mat.'],
+      ['cyl', 'Lenguaje', 'Len.'],
+    ],
+    errores: ERRORES,
+    album: ALBUM.length,
+    textos: {
+      areas: 'Matemática y Lenguaje',
+      unidad: 'Aprendizaje',
+      unidades: 'aprendizajes',
+      superados: 'Aprendizajes superados',
+      superado: 'Superado en casa',
+      cadaUno: 'Cada aprendizaje, paso a paso',
+      objetivo: 'Del objetivo holístico de Primaria. % de preguntas que resolvió solo en los juegos. Aporta, no es una nota.',
+      album: null,
+      aula: 'en el aula, las de la Estrategia Nacional (Anexo 3)',
+      sinCierre: 'La prueba de cierre aparece en la app al llegar a «Ya lo hace» o a las dos semanas.',
+      todoSuperado: '¡Superó todos los aprendizajes de su grado en casa! Sigan con los repasos que la app les va pidiendo.',
+    },
+  },
+  Secundaria: {
+    capacidades: CAPACIDADES_SEC,
+    caps: (a) => APORTA_SEC[a.k] ?? [],
+    etiqueta: (a) => (APORTA_SEC[a.k] ?? []).map((c) => CAPACIDADES_SEC[c].corto).join(' y '),
+    areas: [['sec', 'Capacidades de la Estrategia Nacional', 'Prueba']],
+    errores: ERRORES_SEC,
+    album: LUGARES.length,
+    textos: {
+      areas: 'Las 5 capacidades de la Estrategia',
+      unidad: 'Capacidad',
+      unidades: 'capacidades',
+      superados: 'Capacidades superadas',
+      superado: 'Superada en casa',
+      cadaUno: 'Cada capacidad, paso a paso',
+      objetivo: 'Del objetivo holístico de Secundaria. % de preguntas que resolvió solo en los juegos. Aporta, no es una nota.',
+      album: 'Tarjetas de Lugares de Bolivia',
+      aula: 'en el aula, las que propone la Estrategia Nacional para Secundaria (DGES 2026)',
+      sinCierre: '«Ahora» son sus dos últimas rondas: aparece cuando juega después de la prueba de inicio.',
+      todoSuperado: '¡Superó en casa las cinco capacidades! Sigan con los repasos que la app les va pidiendo.',
+    },
+  },
+}
+
+export const TEXTOS_PRIMARIA = NIVELES.Primaria.textos
+
+/** Las cinco capacidades de Secundaria con la forma que espera el informe. */
+export const capacidadesComoAprendizajes = () =>
+  CAPACIDADES_FAMILIA.map((c) => ({
+    id: c.id,
+    k: c.k,
+    texto: c.nombre,
+    // Qué mira la Estrategia en esa capacidad: su primer criterio (DGES 2026, 5.1).
+    detalle: c.criterios?.[0] ?? '',
+    area: 'sec',
+    nivel: 'Secundaria',
+  }))
+
+/** Las actividades en casa de Secundaria, con la forma de las de Primaria. */
+export const datosCasaSecundaria = () =>
+  Object.fromEntries(CAPACIDADES_FAMILIA.map((c) => [c.id, CASA[c.k]]))
 
 /** El departamento decide el dibujo: el niño tiene que sentir que es suyo. */
 export const REGIONES = {
@@ -129,7 +229,7 @@ export function calendario(marcas, hasta) {
  * Cada aprendizaje con lo que hizo: escalón, respuestas de los juegos y
  * actividades en casa.
  */
-function filaDe(a, pr) {
+function filaDe(a, pr, conf) {
   const h = pr?.historial ?? []
   const rondas = h.filter((x) => !x.casa && typeof x.solo === 'number')
   const casa = h.filter((x) => x.casa)
@@ -143,8 +243,10 @@ function filaDe(a, pr) {
     id: a.id,
     area: a.area,
     texto: sinPunto(a.texto),
-    cap: capacidadDe(a),
-    etiqueta: etiquetaCapacidad(a),
+    detalle: a.detalle ? sinPunto(a.detalle) : '',
+    caps: conf.caps(a),
+    cap: conf.caps(a)[0],
+    etiqueta: conf.etiqueta(a),
     nivel: pr?.nivel ?? 'N',
     empezado: h.length > 0,
     rondas: rondas.length,
@@ -188,6 +290,8 @@ function pruebasDe(lista, prog) {
 
 /** Las actividades del aula para ese aprendizaje: las del Anexo de la Estrategia. */
 export function actividadesAula(a) {
+  // Secundaria: lo que el documento de la Estrategia propone hacer en clase.
+  if (a.area === 'sec') return (GENERALES[a.k] ?? []).slice(0, 2).map(([que]) => sinPunto(que))
   const letra = claveDe(a.id).replace(/-f\d+$/, '')
   const dom = dominiosDe(a.area, a.grado).find((d) =>
     d.indicadores.some((i) => i.id.startsWith(`${a.area}-${a.grado}-${letra}`)),
@@ -226,8 +330,18 @@ const nombreDePila = (n) => {
  * (familiaHijos.cargarActividadesAprendizaje); sin ellas, la columna «En casa»
  * queda con el consejo corto.
  */
-export function armarInformeFamilia({ hijo, aprendizajes, prog = {}, hoy, maestro = '', datosCasa = null }) {
-  const filas = aprendizajes.map((a) => filaDe(a, prog[a.id]))
+export function armarInformeFamilia({
+  hijo,
+  aprendizajes,
+  prog = {},
+  hoy,
+  maestro = '',
+  datosCasa = null,
+  nivel = 'Primaria',
+}) {
+  const conf = NIVELES[nivel] ?? NIVELES.Primaria
+  const sec = conf === NIVELES.Secundaria
+  const filas = aprendizajes.map((a) => filaDe(a, prog[a.id], conf))
   const nombre = String(hijo.apodo || hijo.nombre || '').trim()
   const pila = hijo.apodo ? String(hijo.apodo).split(/\s+/)[0] : nombreDePila(nombre)
   // ── Fechas: desde lo primero que hizo hasta hoy ──
@@ -243,23 +357,39 @@ export function armarInformeFamilia({ hijo, aprendizajes, prog = {}, hoy, maestr
   const fechas = Object.keys(marcas).sort()
   const desde = fechas[0] ?? hoy
   // ── Áreas y pruebas ──
-  const areas = ['mat', 'cyl']
-    .map((area) => {
+  const areas = conf.areas
+    .map(([area, nombre, corto]) => {
       const lista = aprendizajes.filter((a) => a.area === area)
       if (!lista.length) return null
-      return { area, nombre: area === 'mat' ? 'Matemática' : 'Lenguaje', ...pruebasDe(lista, prog) }
+      return { area, nombre, corto, ...pruebasDe(lista, prog) }
     })
     .filter(Boolean)
   const total = pruebasDe(aprendizajes, prog)
+  // Secundaria no tiene prueba de cierre: el «después» son sus dos últimas
+  // rondas, contando sólo lo que resolvió solo (la prueba tampoco da ayudas).
+  const antesAhora = sec
+    ? filas
+        .map((f) => {
+          const h = prog[f.id]?.historial ?? []
+          const i = h.find((x) => x.tipo === 'inicio' && x.prueba)
+          const ult = h.filter((x) => !x.casa && typeof x.solo === 'number').slice(-2)
+          if (!i) return null
+          const s = ult.reduce((n, x) => n + x.solo, 0)
+          const t = ult.reduce((n, x) => n + x.solo + (x.ayuda || 0) + (x.no || 0), 0)
+          return { nombre: f.texto, inicio: pct(...sumaPrueba(i.prueba)), ahora: pct(s, t) }
+        })
+        .filter(Boolean)
+    : []
   // ── Capacidades del nivel ──
-  const capacidades = Object.entries(CAPACIDADES).map(([clave, c]) => {
-    const suyas = filas.filter((f) => f.cap === clave)
+  const capacidades = Object.entries(conf.capacidades).map(([clave, c]) => {
+    const suyas = filas.filter((f) => f.caps.includes(clave))
     const s = suyas.reduce((x, f) => x + f.solo, 0)
     const t = suyas.reduce((x, f) => x + f.solo + f.ayuda + f.no, 0)
     return {
       clave,
       nombre: c.nombre,
-      pct: pct(s, t),
+      sinPct: Boolean(c.sinPct),
+      pct: c.sinPct ? null : pct(s, t),
       actividades: suyas.reduce((x, f) => x + f.actividades, 0),
     }
   })
@@ -267,11 +397,11 @@ export function armarInformeFamilia({ hijo, aprendizajes, prog = {}, hoy, maestr
   const veces = {}
   for (const a of aprendizajes)
     for (const h of prog[a.id]?.historial ?? [])
-      for (const [t, n] of Object.entries(h.err ?? {})) if (ERRORES[t]) veces[t] = (veces[t] ?? 0) + n
+      for (const [t, n] of Object.entries(h.err ?? {})) if (conf.errores[t]) veces[t] = (veces[t] ?? 0) + n
   const errores = Object.entries(veces)
     .sort((x, y) => y[1] - x[1])
     .slice(0, 3)
-    .map(([tipo, n]) => ({ tipo, veces: n, que: ERRORES[tipo].que, ayuda: ERRORES[tipo].ayuda }))
+    .map(([tipo, n]) => ({ tipo, veces: n, que: conf.errores[tipo].que, ayuda: conf.errores[tipo].ayuda }))
   // ── Lo que hizo en casa ──
   const enCasa = []
   for (const a of aprendizajes)
@@ -285,10 +415,11 @@ export function armarInformeFamilia({ hijo, aprendizajes, prog = {}, hoy, maestr
   const pendientes = (empezados.length ? empezados : filas)
     .filter((f) => f.nivel !== 'OK')
     .sort((x, y) => orden[x.nivel] - orden[y.nivel] || (x.pct ?? 101) - (y.pct ?? 101))
-    .slice(0, 3)
+    // Secundaria tiene sólo 5 capacidades: entran hasta 4 en la hoja de apoyo.
+    .slice(0, sec ? 4 : 3)
     .map((f) => ({
       ...f,
-      enCasa: actividadesCasa(f.id, f.nivel, datosCasa),
+      enCasa: actividadesCasa(f.id, f.nivel, datosCasa ?? (sec ? datosCasaSecundaria() : null)),
       enAula: actividadesAula(f.a),
     }))
   const masPracticado = [...filas].sort((x, y) => y.rondas + y.actividades - (x.rondas + x.actividades))[0]
@@ -297,7 +428,9 @@ export function armarInformeFamilia({ hijo, aprendizajes, prog = {}, hoy, maestr
     .sort((x, y) => x.rondas + x.actividades - (y.rondas + y.actividades))[0]
   // ── Para seguir creciendo: lo mismo, un grado más arriba ──
   let crecer = null
-  if (superados.length) {
+  if (superados.length && sec) {
+    crecer = `Ya superó «${superados[0].texto}». Ahora pídale que le enseñe a usted o a un hermano cómo lo hace: explicarlo es la mejor forma de aprenderlo.`
+  } else if (superados.length) {
     const f = superados[0]
     const sig = APRENDIZAJES.find(
       (a) => a.nivel === 'Primaria' && a.grado === Number(hijo.grado) + 1 && claveDe(a.id) === claveDe(f.id),
@@ -315,7 +448,7 @@ export function armarInformeFamilia({ hijo, aprendizajes, prog = {}, hoy, maestr
     )
   else if (total.inicio !== null)
     partes.push(
-      `En la prueba de inicio resolvió ${total.bienInicio[0]} de ${total.bienInicio[1]}. La de cierre aparece cuando llega a «Ya lo hace» o a las dos semanas.`,
+      `En la prueba de inicio resolvió ${total.bienInicio[0]} de ${total.bienInicio[1]}.${sec ? '' : ' La de cierre aparece cuando llega a «Ya lo hace» o a las dos semanas.'}`,
     )
   if (crecio) partes.push(`Donde mejor le va es en ${crecio.nombre.toLowerCase()}.`)
   if (pendientes.length && empezados.length)
@@ -358,7 +491,10 @@ export function armarInformeFamilia({ hijo, aprendizajes, prog = {}, hoy, maestr
     calendario: calendario(marcas, hoy),
     racha: rachaMasLarga(fechas),
     monedas,
-    album: { ganadas: Math.min(ALBUM.length, Math.floor(monedas / POR_FIGURITA)), total: ALBUM.length },
+    album: { ganadas: Math.min(conf.album, Math.floor(monedas / POR_FIGURITA)), total: conf.album },
+    nivel: sec ? 'Secundaria' : 'Primaria',
+    antesAhora,
+    t: conf.textos,
     enCasa: enCasa.slice(0, 4),
     errores,
     pendientes,
