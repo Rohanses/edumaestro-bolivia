@@ -14,6 +14,7 @@ import { PUNTOS_FICHA, combinarCasillas, tablaFicha, valorDeCasilla } from './re
 import { indicadoresAutoevaluacion } from './evaluacion.js'
 import { desdeISO } from './calendarioEscolar.js'
 import { avisoCarga, bloquesDeCurso, nombreDia, periodosSemana, rejillaHorario } from './horarioCuaderno.js'
+import { paletaDe, quiereColor, tinte } from './paletaDocumentos.js'
 
 /**
  * El PDF del cuaderno pedagógico, con el formato de los registros reales.
@@ -53,6 +54,29 @@ const COLOR = {
   linea: [140, 140, 140],
   raya: [248, 248, 248],
   suave: [110, 118, 130],
+}
+
+// Blanco y negro o a color (09-11-2026, `paletaDocumentos.js`): cada documento
+// pone su paleta al empezar. Se cambian los arreglos en su lugar porque las
+// hojas los leen por referencia.
+const GRISES_CUADERNO = Object.fromEntries(Object.entries(COLOR).map(([k, v]) => [k, [...v]]))
+function colorearCuaderno(identidad) {
+  const p = quiereColor(identidad) ? paletaDe(identidad) : null
+  const c = p?.tinta
+  const nuevo = p
+    ? {
+        ...GRISES_CUADERNO,
+        titulo: c,
+        tituloTexto: c,
+        cabecera: p.cabecera,
+        grupo: tinte(c, 0.28),
+        promedio: p.fondo,
+        nota: tinte(c, 0.2),
+        linea: p.linea,
+        raya: tinte(c, 0.04),
+      }
+    : GRISES_CUADERNO
+  for (const k of Object.keys(COLOR)) COLOR[k].splice(0, 3, ...nuevo[k])
 }
 
 const MESES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE']
@@ -1109,6 +1133,7 @@ function portada(doc, { config, grupos, periods, calendarMap, diasPorCurso, opci
  */
 export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, marcasCurso, hoja = 'carta', identidad = null }) {
   const formato = (HOJAS[hoja] ?? HOJAS.carta).format
+  colorearCuaderno(identidad)
   const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'landscape', unit: 'mm', format: formato })
   paginaClase(doc, { curso, clase, config, periodo, notasCurso, marcasCurso })
   marcaDeAguaEnTodasLasHojas(doc, identidad)
@@ -1123,6 +1148,7 @@ export function crearHojaDelDiaPdf({ config, curso, clase, periodo, notasCurso, 
  */
 export function crearRegistroAutoevaluacionPdf({ config, curso, cursos, periodo, casillasPeriodo, casillasDe, hoja = 'carta', identidad = null }) {
   const formato = (HOJAS[hoja] ?? HOJAS.carta).format
+  colorearCuaderno(identidad)
   const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'landscape', unit: 'mm', format: formato })
   // Varios paralelos del grado: una hoja por paralelo en el mismo PDF (05-10-2026).
   const lista = (cursos?.length ? cursos : [curso]).filter(Boolean)
@@ -1155,6 +1181,7 @@ export function crearRegistroAutoevaluacionPdf({ config, curso, cursos, periodo,
 export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods, planes, diasPorCurso, horasPorCurso, cargaOficial, marcas, notas, cierres, metas, casillas, nee = {}, trabajos = {}, proyectos = {}, opciones = {}, conteo = null, identidad = null }) {
   const marcaDe = marcaAdaptada(nee, claveEstudiante)
   const hoja = HOJAS[opciones.hoja] ?? HOJAS.carta
+  colorearCuaderno(identidad)
   const doc = new jsPDF({ compress: COMPRIMIR, orientation: 'landscape', unit: 'mm', format: hoja.format })
   // Lo que agrega cada parte = páginas después − páginas antes.
   let marca = 0
