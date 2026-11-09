@@ -107,7 +107,7 @@ import {
   rutaHasta,
 } from '../../lib/juegosFamilia/mapas.js'
 import GuiaFamilia, { TarjetaGuia } from './GuiaFamilia.jsx'
-import { entraEnEncargo, esGeneral } from '../../lib/refuerzoCasa.js'
+import { encargoGratis, esGeneral } from '../../lib/refuerzoCasa.js'
 import { traducirError } from '../../lib/traducirError.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
@@ -307,10 +307,14 @@ export default function JuegosFamilia({
   // Pase familia: con la prueba y el pase vencidos, cada juego (salvo el
   // primero de cada materia) abre la pantalla del pase en vez de jugar.
   const gratis = gratisPorMateria(aprendizajes)
-  // Lo que mandó el maestro nunca lleva candado: es el refuerzo de la escuela.
-  const conCandado = (a) => !entraEnEncargo(encargo?.id, a.id) && juegoConCandado(pase?.estado, a, gratis)
+  // El aprendizaje que mandó el maestro nunca lleva candado: es el refuerzo de
+  // la escuela. «En general» sí, pasada la prueba (dueño, 09-11-2026).
+  const conCandado = (a) => !encargoGratis(encargo?.id, a.id) && juegoConCandado(pase?.estado, a, gratis)
   const abrirPase = () => setPantalla((p) => ({ tipo: 'pase', desde: p }))
-  const franjaPase = <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
+  const delMaestro = encargoGratis(encargo?.id, encargo?.id)
+    ? { docente: encargo.docente }
+    : null
+  const franjaPase = <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} delMaestro={delMaestro} />
   // Varios juegos por aprendizaje (31-10-2026): «▶ Jugar» va rotando entre
   // ellos para que cada día toque una forma distinta; también se puede elegir.
   const jugar = (id, reto = false, variante) => {
