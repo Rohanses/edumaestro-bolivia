@@ -2901,6 +2901,65 @@
   padding: 12px 14px;
   box-shadow: 0 4px 0 var(--fam-soft);
 }
+.juegos-familia .tarjeta-informe {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .tarjeta-guia .ti-listo {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fam-soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.juegos-familia .tarjeta-guia .ti-listo.ok {
+  background: var(--ok-soft);
+  color: var(--ink);
+}
+.juegos-familia .ti-aviso {
+  background: var(--sun-soft);
+  border: 2px solid var(--sun);
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.juegos-familia .ti-aviso ul {
+  margin: 6px 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+.juegos-familia .ti-aviso li + li {
+  margin-top: 4px;
+}
+.juegos-familia .ti-aviso p {
+  margin: 6px 0 10px;
+  color: var(--muted);
+}
+.juegos-familia .ti-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.juegos-familia .ti-botones button {
+  flex: 1 1 140px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.juegos-familia .ti-seguir {
+  background: var(--fam);
+  color: var(--card);
+}
+.juegos-familia .ti-igual {
+  background: var(--card);
+  border: 2px solid var(--fam);
+  color: var(--ink);
+}
 .juegos-familia .tarjeta-guia .tg-ic {
   height: 48px;
 }
