@@ -946,7 +946,7 @@ function tablaAdaptaciones(significativas) {
             children: [
               run('ADAPTACIONES CURRICULARES SIGNIFICATIVAS', {
                 bold: true,
-                color: 'FFFFFF',
+                color: TEXTO_ENCABEZADO,
                 size: 17,
               }),
             ],
@@ -1295,17 +1295,20 @@ async function armarDocxPDC(datos, orientacion) {
       bold: true,
       size: 24,
       align: AlignmentType.CENTER,
+      font: SERIFA,
     }),
     parrafo(`PLAN DE DESARROLLO CURRICULAR Nº ${d.num_pdc || 1}`, {
       bold: true,
       size: 22,
       align: AlignmentType.CENTER,
+      font: SERIFA,
+      espacio: 30,
     }),
     parrafo(''),
-    parrafo('1. Datos referenciales', { bold: true, size: 20 }),
+    parrafo('1. DATOS REFERENCIALES', { bold: true, size: 20, font: SERIFA, espacio: 10 }),
     tablaDatosReferenciales(d),
     parrafo(''),
-    parrafo('2. Desarrollo', { bold: true, size: 20 }),
+    parrafo('2. DESARROLLO', { bold: true, size: 20, font: SERIFA, espacio: 10 }),
   ]
 
   if (d.esGlobalizado) {
