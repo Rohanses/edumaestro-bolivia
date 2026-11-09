@@ -11,6 +11,7 @@ import {
   tipoDe,
   valorDe,
 } from './hojaRespuestas.js'
+import { tituloFormal } from './estiloFormalPdf.js'
 
 /**
  * Lo que se imprime de una prueba: las hojas de respuestas (una por estudiante,
@@ -248,23 +249,22 @@ export async function crearCuestionarioPdf({
   const M = 18
   let y = M
 
-  doc.setTextColor(...COLOR.texto)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(13)
+  // El cuestionario lleva el título formal; la HOJA de respuestas no se toca:
+  // su geometría es la que lee la cámara.
   const conVersion = Boolean(trabajo.prueba.versiones)
-  doc.text(`${txt(trabajo.titulo)}${conVersion ? ` · VERSIÓN ${version}` : ''}`, M, y)
-  y += 6
+  y = tituloFormal(doc, `${txt(trabajo.titulo)}${conVersion ? ` · VERSIÓN ${version}` : ''}`, {
+    y: y - 6,
+    x1: M,
+    x2: ancho - M,
+    tam: 13,
+    subtitulo: [txt(cursoTexto ?? curso?.label), ddmmaaaa(trabajo.fecha), txt(config.institucion)]
+      .filter(Boolean)
+      .join(' · '),
+  })
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
   doc.setTextColor(...COLOR.suave)
-  doc.text(
-    [txt(cursoTexto ?? curso?.label), ddmmaaaa(trabajo.fecha), txt(config.institucion)]
-      .filter(Boolean)
-      .join(' · '),
-    M,
-    y,
-  )
-  y += 5
+  y += 2
   const hayAbiertas = trabajo.prueba.preguntas.some((p) => tipoDe(p) === TIPOS.ABIERTA)
   doc.text(
     hayAbiertas

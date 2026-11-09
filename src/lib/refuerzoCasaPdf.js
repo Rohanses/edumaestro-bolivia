@@ -3,6 +3,8 @@ import autoTable from 'jspdf-autotable'
 import { formatoCodigo, nombreLegible } from './familia.js'
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
 import { NIVEL_ESTRATEGIA, NOMBRE_NIVEL, sigueNecesitando } from './refuerzoCasa.js'
+import { CABECERA_TABLA, CELDAS_FORMALES, FORMAL, cajaFormal, seccionFormal, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 
 /**
  * Los papeles del refuerzo en casa (lib/refuerzoCasa.js):
@@ -16,23 +18,15 @@ import { NIVEL_ESTRATEGIA, NOMBRE_NIVEL, sigueNecesitando } from './refuerzoCasa
  * Helvetica de jsPDF: nada de flechas ni emojis, que no están en WinAnsi.
  */
 const M = 14
-const AZUL = [30, 64, 120]
-const GRIS = [100, 108, 120]
-const NEGRO = [20, 24, 32]
-const VERDE = [40, 107, 72]
-const FONDO_VERDE = [232, 244, 236]
+const AZUL = FORMAL.tinta
+const GRIS = FORMAL.suave
+const NEGRO = FORMAL.texto
 
 function encabezado(doc, { titulo, derecha, subtitulo }) {
   const ancho = doc.internal.pageSize.getWidth()
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(14)
-  doc.setTextColor(...AZUL)
-  doc.text(titulo, M, M + 4)
+  let y = tituloFormal(doc, titulo.toUpperCase(), { y: M - 4, x1: M, x2: ancho - M, tam: 13, subtitulo: derecha }) + 2
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
-  doc.setTextColor(...GRIS)
-  if (derecha) doc.text(derecha, ancho - M, M + 4, { align: 'right' })
-  let y = M + 10
   if (subtitulo) {
     doc.setTextColor(...NEGRO)
     const ls = doc.splitTextToSize(subtitulo, ancho - 2 * M)
@@ -61,22 +55,17 @@ export function crearHojaCodigosPdf({ config = {}, curso, mensaje, filas }) {
   doc.setFontSize(9.5)
   const ls = doc.splitTextToSize(texto, ancho - 2 * M - 8)
   const alto = ls.length * 4.1 + 6
-  doc.setFillColor(...FONDO_VERDE)
-  doc.setDrawColor(...VERDE)
-  doc.roundedRect(M, y, ancho - 2 * M, alto, 2, 2, 'FD')
+  cajaFormal(doc, M, y, ancho - 2 * M, alto)
   doc.setTextColor(...NEGRO)
   doc.text(ls, M + 4, y + 5.5)
   y += alto + 6
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(10.5)
-  doc.setTextColor(...AZUL)
-  doc.text('El código de cada estudiante', M, y)
+  seccionFormal(doc, 'El código de cada estudiante', { x: M, y: y + 3, ancho: ancho - 2 * M })
   autoTable(doc, {
-    startY: y + 2,
+    startY: y + 7,
     margin: { left: M, right: M },
     theme: 'grid',
-    styles: { fontSize: 10, cellPadding: 1.8, textColor: NEGRO, lineWidth: 0.1 },
-    headStyles: { fillColor: AZUL, textColor: 255 },
+    styles: { fontSize: 10, cellPadding: 1.8, ...CELDAS_FORMALES },
+    headStyles: CABECERA_TABLA,
     head: [['N°', 'Estudiante', 'Código']],
     body: filas.map((f, i) => [i + 1, nombreLegible(f.nombre), formatoCodigo(f.codigo)]),
     columnStyles: {
@@ -92,6 +81,7 @@ export function crearHojaCodigosPdf({ config = {}, curso, mensaje, filas }) {
     M,
     doc.lastAutoTable.finalY + 6,
   )
+  marcaDeAguaEnTodasLasHojas(doc, config?.identidad)
   return doc
 }
 
@@ -139,10 +129,9 @@ export function crearInformeCasaPdf({
   const anchoC = (ancho - 2 * M - 4 * 3) / 5
   cifras.forEach(([n, t], i) => {
     const x = M + i * (anchoC + 3)
-    doc.setDrawColor(220, 214, 204)
-    doc.roundedRect(x, y, anchoC, 16, 2, 2, 'S')
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(15)
+    cajaFormal(doc, x, y, anchoC, 16)
+    doc.setFont('times', 'bold')
+    doc.setFontSize(16)
     doc.setTextColor(...AZUL)
     doc.text(String(n), x + 3, y + 7.5)
     doc.setFont('helvetica', 'normal')
@@ -163,8 +152,8 @@ export function crearInformeCasaPdf({
     startY: y + 3,
     margin: { left: M, right: M },
     theme: 'grid',
-    styles: { fontSize: 8.5, cellPadding: 1.3, textColor: NEGRO, lineWidth: 0.1 },
-    headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' },
+    styles: { fontSize: 8.5, cellPadding: 1.3, ...CELDAS_FORMALES },
+    headStyles: CABECERA_TABLA,
     head: [['N°', 'Estudiante', 'Inicio', 'Cierre', 'En casa llegó a', 'Días', 'Estado']],
     body: filas.map((f, i) => {
       const r = f.recorrido
@@ -199,8 +188,8 @@ export function crearInformeCasaPdf({
       doc.addPage()
       y = M + 4
     }
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(10)
+    doc.setFont('times', 'bold')
+    doc.setFontSize(11)
     doc.setTextColor(...AZUL)
     doc.text(titulo, M, y)
     doc.setFont('helvetica', 'normal')
@@ -261,8 +250,8 @@ export function crearInformeCasaPdf({
       startY: yy,
       margin: { left: M, right: M },
       theme: 'grid',
-      styles: { fontSize: 8.5, cellPadding: 1.3, textColor: NEGRO, lineWidth: 0.1 },
-      headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' },
+      styles: { fontSize: 8.5, cellPadding: 1.3, ...CELDAS_FORMALES },
+      headStyles: CABECERA_TABLA,
       head: [['Fecha', 'Qué hizo', 'Escalón', 'Resultado']],
       body: r.eventos.map((e) => [
         e.fecha.split('-').reverse().join('/'),
@@ -281,5 +270,6 @@ export function crearInformeCasaPdf({
     )
   }
 
+  marcaDeAguaEnTodasLasHojas(doc, config?.identidad)
   return doc
 }

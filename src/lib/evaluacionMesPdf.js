@@ -1,6 +1,8 @@
 import { COMPRIMIR } from './pdfComprimido.js'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import { CABECERA_TABLA, CELDAS_FORMALES, seccionFormal, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 import { casillaPorId, evaluacionDelPdc, evidenciasDeClase, tareaDeCasa } from './guiasClase/evidencias.js'
 
 /**
@@ -17,11 +19,9 @@ import { casillaPorId, evaluacionDelPdc, evidenciasDeClase, tareaDeCasa } from '
  * Helvetica de jsPDF: sin flechas ni emojis (no están en WinAnsi).
  */
 const M = 14
-const AZUL = [30, 64, 120]
 const GRIS = [100, 108, 120]
 const NEGRO = [20, 24, 32]
-const FONDO = [234, 240, 248]
-const AMBAR = [255, 242, 204]
+const AMBAR = [244, 244, 244]
 
 const ddmm = (iso) => {
   const [, m, d] = String(iso ?? '').split('-')
@@ -112,15 +112,10 @@ export function crearEvaluacionMesPdf({
     doc.addPage('letter', orientacion)
     y = M + 2
   }
-  const titulo = (texto, color = AZUL) => {
+  const titulo = (texto) => {
     if (y > doc.internal.pageSize.getHeight() - 40) nuevaHoja()
     y += 3
-    doc.setFillColor(...color)
-    doc.rect(M, y - 4.6, doc.internal.pageSize.getWidth() - 2 * M, 7, 'F')
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(11)
-    doc.setTextColor(255, 255, 255)
-    doc.text(texto, M + 2, y)
+    seccionFormal(doc, texto, { x: M, y, ancho: doc.internal.pageSize.getWidth() - 2 * M })
     y += 7
   }
   const parrafo = (texto, { tam = 9.5, color = NEGRO, negrita = false, sangria = 0 } = {}) => {
@@ -138,21 +133,15 @@ export function crearEvaluacionMesPdf({
       startY: y,
       margin: { left: M, right: M },
       theme: 'grid',
-      styles: { fontSize: 8.5, cellPadding: 1.4, textColor: NEGRO, lineWidth: 0.1 },
-      headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold' },
+      styles: { fontSize: 8.5, cellPadding: 1.4, ...CELDAS_FORMALES },
+      headStyles: { ...CABECERA_TABLA },
       ...opciones,
     })
     y = doc.lastAutoTable.finalY + 4
   }
 
   // ── 1. Programación de evaluaciones ──
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(14)
-  doc.setTextColor(...AZUL)
-  doc.text(`PROGRAMACIÓN DE EVALUACIONES · ${etiqueta}`.toUpperCase(), ancho / 2, y + 4, {
-    align: 'center',
-  })
-  y += 10
+  y = tituloFormal(doc, `PROGRAMACIÓN DE EVALUACIONES · ${etiqueta}`.toUpperCase(), { y, x1: M, x2: ancho - M })
   tabla({
     body: [
       ['Curso', curso?.label ?? '', 'Área', config.area ?? ''],
@@ -174,7 +163,7 @@ export function crearEvaluacionMesPdf({
       instrumento(p),
       `${casillaPorId(p.casilla)?.nombre ?? ''} (${DIMENSION[p.dimension] ?? 'Hacer'})`,
     ]),
-    styles: { fontSize: 7.8, cellPadding: 1.1, textColor: NEGRO, lineWidth: 0.1 },
+    styles: { fontSize: 7.8, cellPadding: 1.1, ...CELDAS_FORMALES },
     columnStyles: {
       0: { cellWidth: 16, halign: 'center' },
       1: { cellWidth: 12, halign: 'center' },
@@ -244,7 +233,7 @@ export function crearEvaluacionMesPdf({
           head: [[esClave ? 'Clave: respuestas correctas' : 'Lista de cotejo: un punto por cada uno', '']],
           body: p.items.map((t, i) => [`${i + 1}. ${t}`, esClave ? '' : 'Sí / No']),
           columnStyles: { 1: { cellWidth: 20, halign: 'center' } },
-          styles: { fontSize: 8.3, cellPadding: 1.1, textColor: NEGRO, lineWidth: 0.1 },
+          styles: { fontSize: 8.3, cellPadding: 1.1, ...CELDAS_FORMALES },
           // Unas pocas líneas: no se parten (dejaban 2 renglones solos en otra hoja).
           pageBreak: 'avoid',
         })
@@ -252,7 +241,7 @@ export function crearEvaluacionMesPdf({
     }
     const { reto, casa } = tareaDeCasa(c.guia) ?? {}
     if (!c.esEvaluacion && (reto || casa)) {
-      titulo('Para la casa (se revisa la clase siguiente)', [90, 120, 90])
+      titulo('Para la casa (se revisa la clase siguiente)')
       if (casa) parrafo(`Cuadernillo: «${c.guia?.pagina?.titulo}»`, { negrita: true })
       if (reto) parrafo(`Reto: ${reto.que}  ${reto.anota}`)
     }
@@ -262,11 +251,7 @@ export function crearEvaluacionMesPdf({
   const ev = plan.find((c) => c.esEvaluacion)?.evaluacion
   if (ev) {
     nuevaHoja()
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(13)
-    doc.setTextColor(...NEGRO)
-    doc.text(`Lección: ${ev.titulo}`, ancho / 2, y + 4, { align: 'center' })
-    y += 12
+    y = tituloFormal(doc, `Lección: ${ev.titulo}`, { y, x1: M, x2: ancho - M })
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(10)
     doc.text('Nombre: _______________________________________   Curso: ________   Fecha: ________', M, y)
@@ -302,7 +287,7 @@ export function crearEvaluacionMesPdf({
       ...todos.map((p) => notaDe(s, p.clase, p) ?? ''),
     ]),
     styles: { fontSize: 7, cellPadding: 0.8, textColor: NEGRO, lineWidth: 0.1, minCellHeight: 5.2, halign: 'center' },
-    headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold', fontSize: 6.3, halign: 'center' },
+    headStyles: { ...CABECERA_TABLA, fontSize: 6.3, halign: 'center' },
     columnStyles: { 0: { cellWidth: 7 }, 1: { cellWidth: 52, halign: 'left' } },
   })
   parrafo(
@@ -318,7 +303,7 @@ export function crearEvaluacionMesPdf({
   const total = doc.getNumberOfPages()
   for (let i = 1; i <= total; i++) {
     doc.setPage(i)
-    doc.setFont('helvetica', 'normal')
+    doc.setFont('times', 'italic')
     doc.setFontSize(7.5)
     doc.setTextColor(...GRIS)
     doc.text(
@@ -328,6 +313,7 @@ export function crearEvaluacionMesPdf({
       { align: 'center' },
     )
   }
+  marcaDeAguaEnTodasLasHojas(doc, config.identidad)
   return doc
 }
 
@@ -358,7 +344,7 @@ export function crearEvaluacionFinalPdf({ curso, etiqueta = '', final, notaDe = 
   const preguntas = final?.preguntas ?? []
 
   // Hoja del estudiante
-  linea(`Evaluación final · ${etiqueta}`, { tam: 13, negrita: true })
+  y = tituloFormal(doc, `EVALUACIÓN FINAL${etiqueta ? ` · ${etiqueta}` : ''}`.toUpperCase(), { y: M - 2, x1: M, x2: ancho - M, tam: 13 }) + 3
   linea('Nombre: _______________________________________   Curso: ________   Fecha: ________')
   y += 3
   preguntas.forEach((q, i) => {
@@ -380,8 +366,8 @@ export function crearEvaluacionFinalPdf({ curso, etiqueta = '', final, notaDe = 
     theme: 'grid',
     head: [['N°', 'Pregunta', 'Tema', 'Respuesta correcta (clave)']],
     body: preguntas.map((q, i) => [i + 1, q.p, q.tema ?? '', q.r]),
-    styles: { fontSize: 8.3, cellPadding: 1.2, textColor: NEGRO, lineWidth: 0.1 },
-    headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold' },
+    styles: { fontSize: 8.3, cellPadding: 1.2, ...CELDAS_FORMALES },
+    headStyles: { ...CABECERA_TABLA },
     columnStyles: { 0: { cellWidth: 9, halign: 'center' }, 2: { cellWidth: 34 }, 3: { cellWidth: 62 } },
   })
   y = doc.lastAutoTable.finalY + 4
@@ -412,7 +398,7 @@ export function crearEvaluacionFinalPdf({ curso, etiqueta = '', final, notaDe = 
     head: [['N°', 'APELLIDOS Y NOMBRES', `ACIERTOS (de ${preguntas.length})`]],
     body: (curso?.students ?? []).map((s, i) => [i + 1, s.name, notaDe(s) ?? '']),
     styles: { fontSize: apretada ? 7.2 : 8, cellPadding: apretada ? 0.6 : 1, textColor: NEGRO, lineWidth: 0.1, minCellHeight: altoFila },
-    headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold' },
+    headStyles: { ...CABECERA_TABLA },
     columnStyles: { 0: { cellWidth: 9, halign: 'center' }, 2: { cellWidth: 34, halign: 'center' } },
   })
   return doc

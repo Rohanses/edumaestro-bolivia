@@ -1360,6 +1360,11 @@ function CuadernoEditor({ userId }) {
   // para dejar la lista pegada con el nivel, el grado y el paralelo ya puestos.
   const desdePdc = ubicacion.state?.desdePdc ?? null;
   const navigate = useNavigate();
+  // Los escudos y la marca de agua listos antes de la primera descarga: varios
+  // PDF (evaluaciones, rúbricas, NEE…) se arman sin esperar y la toman de aquí.
+  useEffect(() => {
+    obtenerIdentidad().catch(() => null);
+  }, []);
   useEffect(() => {
     // Se olvida al entrar: al recargar, la herramienta se volvía a abrir sola.
     if (herramientaDesdeInicio) navigate("/cuaderno", { replace: true, state: null });

@@ -165,19 +165,29 @@ export function bytesDeDataUrl(dataUrl) {
 
 let cargador = null
 let pendiente = null
+// La última identidad ya cargada, para los generadores de PDF que son
+// síncronos (la marca de agua de las evaluaciones, rúbricas, NEE…): el Cuaderno
+// la pide al abrirse, así que al descargar ya está.
+let ultima = null
+
+/** La identidad ya cargada, sin esperar; null si todavía no se pidió. */
+export const identidadCargada = () => ultima
 
 export function registrarCargadorIdentidad(fn) {
   cargador = fn
   pendiente = null
+  ultima = null
 }
 
 export function olvidarIdentidad() {
   pendiente = null
+  ultima = null
 }
 
 /** El Perfil la acaba de guardar: los próximos documentos ya la usan. */
 export function fijarIdentidad(identidad) {
   pendiente = Promise.resolve(identidad)
+  ultima = identidad ?? null
 }
 
 export async function obtenerIdentidad() {
@@ -189,5 +199,6 @@ export async function obtenerIdentidad() {
   const identidad = await pendiente
   // Un fallo (sin señal) no se recuerda: el próximo documento lo vuelve a intentar.
   if (!identidad) pendiente = null
+  else ultima = identidad
   return identidad
 }
