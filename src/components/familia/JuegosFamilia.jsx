@@ -106,6 +106,7 @@ import {
   rutaHasta,
 } from '../../lib/juegosFamilia/mapas.js'
 import GuiaFamilia, { TarjetaGuia } from './GuiaFamilia.jsx'
+import { entraEnEncargo, esGeneral } from '../../lib/refuerzoCasa.js'
 import { traducirError } from '../../lib/traducirError.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
@@ -147,6 +148,7 @@ function primeraPantalla(hijo, pase, encargo) {
   // Con el aprendizaje que mandó el maestro (refuerzo en casa), se entra
   // directo a su camino.
   if (!qr || !a) {
+    // «En general» (las dos materias): se entra a elegir la materia.
     const area = encargo?.id?.split('-')[0]
     return MATERIAS[area] ? { tipo: 'camino', area } : { tipo: 'materias' }
   }
@@ -305,7 +307,7 @@ export default function JuegosFamilia({
   // primero de cada materia) abre la pantalla del pase en vez de jugar.
   const gratis = gratisPorMateria(aprendizajes)
   // Lo que mandó el maestro nunca lleva candado: es el refuerzo de la escuela.
-  const conCandado = (a) => a.id !== encargo?.id && juegoConCandado(pase?.estado, a, gratis)
+  const conCandado = (a) => !entraEnEncargo(encargo?.id, a.id) && juegoConCandado(pase?.estado, a, gratis)
   const abrirPase = () => setPantalla((p) => ({ tipo: 'pase', desde: p }))
   const franjaPase = <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
   // Varios juegos por aprendizaje (31-10-2026): «▶ Jugar» va rotando entre
@@ -402,7 +404,7 @@ export default function JuegosFamilia({
   const cerrarJuego = (a, pr, fin) => {
     // La fecha del momento en que termina, no la del último dibujo:
     // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
-    const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal()), {
+    const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal(), fin.errores), {
       miniReto: fin.miniReto,
       sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
     })
@@ -668,6 +670,7 @@ export default function JuegosFamilia({
           prog={prog}
           hoy={hoy}
           hijo={hijo}
+          maestro={encargo?.docente ? `Prof. ${encargo.docente}` : ''}
           total={total}
           onAlbum={() => setPantalla({ tipo: 'album' })}
           onArea={(area) => setPantalla({ tipo: 'camino', area })}
@@ -865,7 +868,7 @@ function Barra({ n, t }) {
 }
 
 // ── Materias: Matemática y Lenguaje, con su avance; abajo, lo del papá ─────────
-function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea, onGuia }) {
+function Materias({ aprendizajes, prog, hoy, hijo, maestro, total, onAlbum, onArea, onGuia }) {
   const min = minutosHoy(hijo.id)
   const semana = resumenSemana(aprendizajes, prog, hoy)
   const ganadas = aprendizajes.filter((a) => prog[a.id]?.nivel === 'OK')
@@ -922,6 +925,7 @@ function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea, onGui
         </div>
         <div className="fam-col">
           <div className="papa-titulo">Para la mamá o el papá</div>
+          <TarjetaInforme hijo={hijo} aprendizajes={aprendizajes} prog={prog} hoy={hoy} maestro={maestro} />
           <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
           <div className="semana">
             <div className="eti-s">
@@ -985,6 +989,59 @@ function Materias({ aprendizajes, prog, hoy, hijo, total, onAlbum, onArea, onGui
         actividades son propuestas de pdcfaster, no del Ministerio.
       </p>
     </>
+  )
+}
+
+/**
+ * «Descargar informe» (dueño, 09-11-2026): el PDF de 3 hojas con todo lo que
+ * hizo hasta hoy (lib/informeFamilia.js). Gratis y cuando quieran. jsPDF y los
+ * dibujos se bajan recién al tocar, para no pesar al abrir el Espacio familia.
+ */
+function TarjetaInforme({ hijo, aprendizajes, prog, hoy, maestro }) {
+  const [estado, setEstado] = useState('')
+  const descargar = async () => {
+    if (estado === 'armando') return
+    setEstado('armando')
+    try {
+      const [{ armarInformeFamilia }, pdf, { imagenesInforme }, { descargarPdf }, datosCasa] =
+        await Promise.all([
+          import('../../lib/informeFamilia.js'),
+          import('../../lib/informeFamiliaPdf.js'),
+          import('../../lib/informeFamiliaImagenes.js'),
+          import('../../lib/descargarArchivo.js'),
+          // Sin las actividades del curso, la columna «En casa» lleva un consejo corto.
+          cargarActividadesAprendizaje(aprendizajes[0]?.id).catch(() => null),
+        ])
+      const inf = armarInformeFamilia({
+        hijo: { ...hijo, curso: cursoDelHijo(hijo) },
+        aprendizajes,
+        prog,
+        hoy,
+        maestro,
+        datosCasa,
+      })
+      const imagenes = await imagenesInforme(inf.region, pdf.PROPORCION_BANDA)
+      descargarPdf(pdf.crearInformeFamiliaPdf(inf, imagenes), pdf.nombreArchivoInforme(inf))
+      setEstado('')
+    } catch {
+      setEstado('error')
+    }
+  }
+  return (
+    <button type="button" className="tarjeta-guia" onClick={descargar} aria-busy={estado === 'armando'}>
+      <img className="ic3d tg-ic" src={img3d(ICONO.trofeo)} alt="" loading="lazy" />
+      <span>
+        <strong>{estado === 'armando' ? 'Armando el informe…' : `Descargar el informe de ${hijo.apodo}`}</strong>
+        <small>
+          {estado === 'error'
+            ? 'No se pudo armar el informe. Revisen la señal y vuelvan a tocar.'
+            : 'PDF de 3 hojas: cuánto avanzó, sus días de práctica y cómo apoyarle en casa y en el aula. Gratis.'}
+        </small>
+      </span>
+      <span className="m-flecha" aria-hidden="true">
+        ›
+      </span>
+    </button>
   )
 }
 
@@ -1073,6 +1130,12 @@ function Camino({
   const tocaRev = tocaRevision(rev, prog, lista, hoy)
   const monedas = lista.reduce((t, a) => t + (prog[a.id]?.monedas ?? 0), 0)
   const repasosHoy = repasosDeHoy(lista, prog, hoy)
+  // Lo que mandó el maestro. Con «En general» (toda la materia): primero el
+  // que ya tiene prueba de cierre, si no, el siguiente del camino.
+  const aEncargo = esGeneral(encargo?.id)
+    ? (lista.find((x) => x.modo === 'juego' && tocaPruebaCierre(prog[x.id] ?? progresoVacio(), hoy)) ??
+      siguienteDe(lista, prog))
+    : lista.find((x) => x.id === encargo?.id)
 
   const irAKusi = (suave) => {
     const el = scroll.current
@@ -1220,8 +1283,8 @@ function Camino({
         {aviso}
         <AvisoEncargo
           encargo={encargo}
-          a={lista.find((x) => x.id === encargo?.id)}
-          pr={encargo ? (prog[encargo.id] ?? progresoVacio()) : null}
+          a={aEncargo}
+          pr={aEncargo ? (prog[aEncargo.id] ?? progresoVacio()) : null}
           hoy={hoy}
           onAbrir={(x) => setAbierta({ id: x.id, k: prDe(x).nivel })}
           onCierre={onCierre}
