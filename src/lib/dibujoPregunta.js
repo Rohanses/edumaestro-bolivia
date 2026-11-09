@@ -9,6 +9,11 @@
  * de contorno negro grueso y pocos colores, que sigue leyéndose en fotocopia
  * (public/evaluaciones/ef/<clase>-<paso>.jpg, ~30 KB cada una).
  *
+ * De dónde salen: 30 con la IA de Figma; cuando se acabaron sus créditos, 11 más
+ * con FLUX.1 schnell (licencia Apache 2.0, se puede usar en un producto que
+ * cobra) corrido en CPU con stable-diffusion.cpp. Dos poses (rescate en la mancha
+ * y tomarse el pulso) no salieron bien con ninguno y siguen con el dibujo de línea.
+ *
  * El dibujo de línea del cuadernillo queda de RESPALDO: si la ilustración no
  * existe todavía o no se pudo bajar (sin señal y sin caché), la pregunta sale
  * igual con su dibujo. Nunca sale una pregunta que dice «Mira el dibujo» sin
@@ -35,6 +40,9 @@ export const ILUSTRADAS = new Set([
   'bk6-mediadistancia/1',
   'bk6-pantalla/0',
   'bm4-lanzamiento/0',
+  'ca4-equilibrio/0',
+  'ca5-flexibilidad/2',
+  'ca6-equilibrio/0',
   'fu4-portero/0',
   'fu5-cabeceo/1',
   'fu5-golpeo/1',
@@ -44,6 +52,14 @@ export const ILUSTRADAS = new Set([
   'gi5-formaciones/0',
   'gi6-colchoneta/1',
   'gi6-rodamientos/1',
+  'ju4-cuerda/1',
+  'sa4-hidratacion/1',
+  'sa4-medidas/2',
+  'sa4-respiracion/0',
+  'sa6-respiracion/0',
+  'sa6-termo/2',
+  'tm5-servicio/0',
+  'tm6-efectos/1',
   'vo4-espera/0',
   'vo4-saque/2',
   'vo4-voleo/0',
