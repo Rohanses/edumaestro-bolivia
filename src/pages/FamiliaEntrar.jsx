@@ -5,11 +5,17 @@ import Input from '../components/ui/Input.jsx'
 import Button from '../components/ui/Button.jsx'
 import BotonGoogle from '../components/BotonGoogle.jsx'
 import OtraEntrada from '../components/OtraEntrada.jsx'
-import PantallaEntrada, { CodigoCasillas, OpcionGrande, Separador } from '../components/PantallaEntrada.jsx'
+import PantallaEntrada, {
+  CodigoCasillas,
+  OpcionGrande,
+  Separador,
+} from '../components/PantallaEntrada.jsx'
 import { marcarCuentaFamilia } from '../lib/familiaQueries.js'
 import { marcarEntradaFamilia } from '../lib/familiaEntrada.js'
 import { avisoContrasenaFiltrada, vecesFiltrada } from '../lib/contrasenaFiltrada.js'
 import { traducirError } from '../lib/traducirError.js'
+import { codigoPendiente } from '../lib/codigoPendiente.js'
+import { formatoCodigo } from '../lib/familia.js'
 
 /**
  * Crear cuenta o ingresar al Espacio familia. Sólo el papá o la mamá tiene
@@ -26,6 +32,14 @@ export default function FamiliaEntrar() {
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
   const [cargando, setCargando] = useState(false)
+  // Vino por el enlace del maestro: el código ya está guardado.
+  const [codigo0] = useState(() => codigoPendiente())
+  const avisoCodigo = codigo0 ? (
+    <p className="mb-4 rounded-xl border-2 border-success/40 bg-success/10 px-3 py-2.5 text-sm leading-relaxed text-slate-700">
+      🔑 Ya tenemos el código <strong className="tracking-wider">{formatoCodigo(codigo0)}</strong>{' '}
+      que mandó el maestro. Crea tu cuenta y entras directo a tu hijo, sin escribirlo.
+    </p>
+  ) : null
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
   const listo = async () => {
@@ -44,7 +58,11 @@ export default function FamiliaEntrar() {
         return
       }
       marcarEntradaFamilia()
-      const data = await signUp({ email: form.email, password: form.password, nombre_completo: form.nombre })
+      const data = await signUp({
+        email: form.email,
+        password: form.password,
+        nombre_completo: form.nombre,
+      })
       if (data.session) await listo()
       else setFase('codigo')
     } catch (err) {
@@ -62,7 +80,11 @@ export default function FamiliaEntrar() {
       await verifySignupCode(form.email, codigo.trim())
       await listo()
     } catch (err) {
-      setError(/invalid|expired/i.test(err.message) ? 'Código incorrecto o vencido. Revisa el correo o pide uno nuevo.' : traducirError(err))
+      setError(
+        /invalid|expired/i.test(err.message)
+          ? 'Código incorrecto o vencido. Revisa el correo o pide uno nuevo.'
+          : traducirError(err),
+      )
     } finally {
       setCargando(false)
     }
@@ -108,7 +130,15 @@ export default function FamiliaEntrar() {
 
   if (fase === 'codigo') {
     return (
-      <PantallaEntrada familia titulo="Revisa tu correo 📬" subtitulo={<>Te mandamos 6 números a <strong>{form.email}</strong>.</>}>
+      <PantallaEntrada
+        familia
+        titulo="Revisa tu correo 📬"
+        subtitulo={
+          <>
+            Te mandamos 6 números a <strong>{form.email}</strong>.
+          </>
+        }
+      >
         <form onSubmit={verificar} className="space-y-4">
           <CodigoCasillas valor={codigo} onChange={setCodigo} />
           {error && <p className="text-sm text-danger">{error}</p>}
@@ -117,7 +147,11 @@ export default function FamiliaEntrar() {
             Confirmar
           </Button>
         </form>
-        <button type="button" onClick={reenviar} className="mt-4 text-sm font-semibold text-primary hover:underline">
+        <button
+          type="button"
+          onClick={reenviar}
+          className="mt-4 text-sm font-semibold text-primary hover:underline"
+        >
           Reenviar código
         </button>
       </PantallaEntrada>
@@ -126,10 +160,31 @@ export default function FamiliaEntrar() {
 
   if (fase === 'crear') {
     return (
-      <PantallaEntrada familia titulo="Tu cuenta de familia" subtitulo="Solo para el papá, la mamá o quien acompaña al niño en casa.">
+      <PantallaEntrada
+        familia
+        titulo="Tu cuenta de familia"
+        subtitulo="Solo para el papá, la mamá o quien acompaña al niño en casa."
+      >
+        {avisoCodigo}
         <form onSubmit={crear} className="space-y-4">
-          <Input label="Tu nombre" name="nombre" required autoComplete="name" placeholder="Ej.: Teresa Choque" value={form.nombre} onChange={onChange} />
-          <Input label="Tu correo" name="email" type="email" required autoComplete="email" value={form.email} onChange={onChange} />
+          <Input
+            label="Tu nombre"
+            name="nombre"
+            required
+            autoComplete="name"
+            placeholder="Ej.: Teresa Choque"
+            value={form.nombre}
+            onChange={onChange}
+          />
+          <Input
+            label="Tu correo"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            value={form.email}
+            onChange={onChange}
+          />
           <Input
             label="Crea una contraseña"
             name="password"
@@ -156,8 +211,24 @@ export default function FamiliaEntrar() {
     return (
       <PantallaEntrada familia titulo="Entra a tu cuenta de familia">
         <form onSubmit={ingresar} className="space-y-4">
-          <Input label="Correo" name="email" type="email" required autoComplete="email" value={form.email} onChange={onChange} />
-          <Input label="Contraseña" name="password" type="password" required autoComplete="current-password" value={form.password} onChange={onChange} />
+          <Input
+            label="Correo"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            value={form.email}
+            onChange={onChange}
+          />
+          <Input
+            label="Contraseña"
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={form.password}
+            onChange={onChange}
+          />
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button type="submit" size="lg" className="w-full" loading={cargando}>
             Ingresar
@@ -179,6 +250,7 @@ export default function FamiliaEntrar() {
       titulo="Espacio familia"
       subtitulo="Actividades de 10 a 15 minutos para acompañar en casa los aprendizajes fundamentales de tu hijo, basadas en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026 del Ministerio de Educación."
     >
+      {avisoCodigo}
       <p className="mb-3 text-sm font-bold text-slate-700">Crea tu cuenta</p>
       <div className="space-y-3">
         <BotonGoogle
@@ -190,7 +262,12 @@ export default function FamiliaEntrar() {
           antes={marcarEntradaFamilia}
           onError={setError}
         />
-        <OpcionGrande icono="✉️" titulo="Con mi correo" detalle="Te mandamos un código para confirmar" onClick={() => setFase('crear')} />
+        <OpcionGrande
+          icono="✉️"
+          titulo="Con mi correo"
+          detalle="Te mandamos un código para confirmar"
+          onClick={() => setFase('crear')}
+        />
       </div>
       {error && <p className="mt-3 text-sm text-danger">{error}</p>}
       <Separador texto="¿ya tienes cuenta?" />
@@ -198,8 +275,9 @@ export default function FamiliaEntrar() {
         Ingresar
       </Button>
       <p className="mt-4 rounded-xl bg-slate-100 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
-        Solo tú tienes cuenta. Tu hijo no necesita cuenta, correo ni celular. Después agregas a tu hijo con su curso y
-        su colegio. Si su maestro te dio un código, también lo puedes poner, pero no hace falta.
+        Solo tú tienes cuenta. Tu hijo no necesita cuenta, correo ni celular. Después agregas a tu
+        hijo con su curso y su colegio. Si su maestro te dio un código, también lo puedes poner,
+        pero no hace falta.
       </p>
       <Legales />
       <OtraEntrada hacia="maestro" />
