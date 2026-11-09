@@ -1,6 +1,8 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { esDeEducacionFisica } from './evaluacionLogros.js'
+import { CABECERA_TABLA, CELDAS_FORMALES, FORMAL, seccionFormal, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 
 /**
  * La evaluación de cierre de un PDC en PDF (ver lib/evaluacionCierre.js): para
@@ -10,10 +12,8 @@ import { esDeEducacionFisica } from './evaluacionLogros.js'
  * Helvetica de jsPDF: nada de flechas ni emojis, que no están en WinAnsi.
  */
 const M = 14
-const AZUL = [30, 64, 120]
 const GRIS = [100, 108, 120]
 const NEGRO = [20, 24, 32]
-const FONDO = [234, 240, 248]
 
 const ddmm = (iso) => {
   const [, m, d] = String(iso ?? '').split('-')
@@ -46,12 +46,7 @@ export function crearEvaluacionCierrePdf({
       y = M + 2
     }
     y += 3
-    doc.setFillColor(...AZUL)
-    doc.rect(M, y - 4.6, util, 7, 'F')
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(11)
-    doc.setTextColor(255, 255, 255)
-    doc.text(texto, M + 2, y)
+    seccionFormal(doc, texto, { x: M, y, ancho: util })
     y += 7
   }
   const parrafo = (texto, { tam = 9.5, color = NEGRO, sangria = 0 } = {}) => {
@@ -67,20 +62,14 @@ export function crearEvaluacionCierrePdf({
       startY: y,
       margin: { left: M, right: M },
       theme: 'grid',
-      styles: { fontSize: 8.5, cellPadding: 1.4, textColor: NEGRO, lineWidth: 0.1 },
-      headStyles: { fillColor: FONDO, textColor: NEGRO, fontStyle: 'bold' },
+      styles: { fontSize: 8.5, cellPadding: 1.4, ...CELDAS_FORMALES },
+      headStyles: CABECERA_TABLA,
       ...opciones,
     })
     y = doc.lastAutoTable.finalY + 4
   }
 
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(14)
-  doc.setTextColor(...AZUL)
-  doc.text(`EVALUACIÓN DE CIERRE · ${mes?.etiqueta ?? ''}`.toUpperCase(), ancho / 2, y + 4, {
-    align: 'center',
-  })
-  y += 10
+  y = tituloFormal(doc, `EVALUACIÓN DE CIERRE · ${mes?.etiqueta ?? ''}`.toUpperCase(), { y, x1: M, x2: ancho - M })
   tabla({
     body: [
       ['Curso', nombre, 'Área', config.area ?? ''],
@@ -182,11 +171,7 @@ export function crearEvaluacionCierrePdf({
   if (preguntas.length) {
     doc.addPage('letter', 'portrait')
     y = M + 2
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(13)
-    doc.setTextColor(...NEGRO)
-    doc.text(`Lo que aprendí · ${mes?.etiqueta ?? ''}`, ancho / 2, y + 4, { align: 'center' })
-    y += 12
+    y = tituloFormal(doc, `Lo que aprendí · ${mes?.etiqueta ?? ''}`, { y, x1: M, x2: ancho - M, tam: 13 }) + 2
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(10)
     doc.text(
@@ -214,9 +199,9 @@ export function crearEvaluacionCierrePdf({
   const total = doc.getNumberOfPages()
   for (let i = 1; i <= total; i++) {
     doc.setPage(i)
-    doc.setFont('helvetica', 'normal')
+    doc.setFont('times', 'italic')
     doc.setFontSize(7.5)
-    doc.setTextColor(...GRIS)
+    doc.setTextColor(...FORMAL.suave)
     doc.text(
       `Evaluación de cierre · ${nombre} · ${mes?.etiqueta ?? ''} · Hoja ${i} de ${total}`,
       ancho / 2,
@@ -224,5 +209,6 @@ export function crearEvaluacionCierrePdf({
       { align: 'center' },
     )
   }
+  marcaDeAguaEnTodasLasHojas(doc, config.identidad)
   return doc
 }

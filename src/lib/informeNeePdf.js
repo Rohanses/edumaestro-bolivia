@@ -3,6 +3,8 @@ import autoTable from 'jspdf-autotable'
 import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { nombreNecesidad as necesidadEnDocumento } from './adaptacionesTemas.js'
 import { RESULTADOS, adaptacionDelPdc, esDeAcceso, resumenSeguimiento } from './neeCuaderno.js'
+import { FORMAL, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 
 /**
  * El informe del trimestre de cada estudiante con necesidades educativas.
@@ -18,11 +20,11 @@ import { RESULTADOS, adaptacionDelPdc, esDeAcceso, resumenSeguimiento } from './
  */
 const M = 14
 const COLOR = {
-  cabecera: [226, 232, 240],
-  linea: [150, 160, 170],
-  texto: [31, 41, 55],
-  suave: [100, 110, 125],
-  banda: [219, 234, 254],
+  cabecera: FORMAL.cabecera,
+  linea: FORMAL.linea,
+  texto: FORMAL.texto,
+  suave: FORMAL.suave,
+  banda: FORMAL.fondo,
 }
 const ETIQUETA = Object.fromEntries(RESULTADOS.map((r) => [r.valor, r.etiqueta]))
 const txt = (v) => String(v ?? '').trim()
@@ -92,12 +94,15 @@ export function lecturaSeguimiento({ bien, medias, no, clases }) {
 }
 
 function seccion(doc, titulo, y) {
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(9.5)
+  doc.setFont('times', 'bold')
+  doc.setFontSize(10.5)
   doc.setTextColor(...COLOR.texto)
   doc.text(titulo, M, y)
+  doc.setDrawColor(...FORMAL.linea)
+  doc.setLineWidth(0.2)
+  doc.line(M, y + 1, doc.internal.pageSize.getWidth() - M, y + 1)
   doc.setFont('helvetica', 'normal')
-  return y + 2
+  return y + 2.5
 }
 
 const tabla = (doc, y, opciones) => {
@@ -121,21 +126,14 @@ const tabla = (doc, y, opciones) => {
 
 function paginaEstudiante(doc, { config, curso, estudiante, periodo, d }) {
   const ancho = doc.internal.pageSize.getWidth()
-  doc.setFillColor(...COLOR.banda)
-  doc.rect(M, M, ancho - 2 * M, 12, 'F')
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(11.5)
-  doc.setTextColor(...COLOR.texto)
-  doc.text('INFORME DE SEGUIMIENTO A LA ADAPTACIÓN CURRICULAR', ancho / 2, M + 5.2, {
-    align: 'center',
+  const y0 = tituloFormal(doc, 'INFORME DE SEGUIMIENTO A LA ADAPTACIÓN CURRICULAR', {
+    y: M,
+    x1: M,
+    x2: ancho - M,
+    tam: 12.5,
+    subtitulo: `${txt(periodo?.label)} · Gestión ${txt(config.gestion)}`,
   })
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(8.5)
-  doc.text(`${txt(periodo?.label)} · Gestión ${txt(config.gestion)}`, ancho / 2, M + 9.8, {
-    align: 'center',
-  })
-
-  let y = tabla(doc, M + 15, {
+  let y = tabla(doc, y0, {
     body: [
       ['Unidad educativa', txt(config.institucion), 'Área', txt(config.area)],
       ['Estudiante', txt(estudiante.name), 'Curso', txt(curso.label)],
@@ -258,6 +256,7 @@ export function crearInformeNeePdf({ config = {}, periodo, cursos = [], nee = {}
   const paginas = doc.getNumberOfPages()
   for (let p = 1; p <= paginas; p++) {
     doc.setPage(p)
+    doc.setFont('times', 'italic')
     doc.setFontSize(7)
     doc.setTextColor(...COLOR.suave)
     doc.text(
@@ -267,5 +266,6 @@ export function crearInformeNeePdf({ config = {}, periodo, cursos = [], nee = {}
       { align: 'center' },
     )
   }
+  marcaDeAguaEnTodasLasHojas(doc, config.identidad)
   return { doc, hojas }
 }

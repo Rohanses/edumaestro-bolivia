@@ -4,6 +4,8 @@ import { claveEstudiante, esMarca } from './asistenciaCuaderno.js'
 import { puntajePorDimension, textoDeMarca } from './notasDeClase.js'
 import { evaluacionCualitativa } from './cuadernoPDC.js'
 import { LEYENDA_ADAPTADA } from './neeCuaderno.js'
+import { FORMAL } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 
 /**
  * El registro detallado: TODAS las notas de un mes, clase por clase.
@@ -19,11 +21,11 @@ import { LEYENDA_ADAPTADA } from './neeCuaderno.js'
  */
 const M = 10
 const COLOR = {
-  cabecera: [226, 232, 240],
-  linea: [150, 160, 170],
-  texto: [31, 41, 55],
-  suave: [100, 110, 125],
-  mes: [219, 234, 254],
+  cabecera: FORMAL.cabecera,
+  linea: FORMAL.linea,
+  texto: FORMAL.texto,
+  suave: FORMAL.suave,
+  mes: FORMAL.fondo,
 }
 const SIGLA = { hacer: 'H', saber: 'Sa', ser: 'Se' }
 
@@ -50,8 +52,8 @@ function siglas(productos) {
 
 function paginaMes(doc, { config, curso, mes, notasCurso, marcasCurso, confirmadoEl, marcaDe }) {
   const ancho = doc.internal.pageSize.getWidth()
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(11)
+  doc.setFont('times', 'bold')
+  doc.setFontSize(11.5)
   doc.setTextColor(...COLOR.texto)
   doc.text(`REGISTRO DETALLADO · ${curso.label} · ${mes.etiqueta}`, M, M + 2)
   doc.setFont('helvetica', 'normal')
@@ -185,5 +187,6 @@ export function crearRegistroDetalladoPdf({
       marcaDe,
     })
   })
+  marcaDeAguaEnTodasLasHojas(doc, config.identidad)
   return doc
 }

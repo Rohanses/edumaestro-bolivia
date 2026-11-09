@@ -27,6 +27,8 @@ export const IDENTIDAD_VACIA = {
   fundacion: '',
   color1: '#1e3a8a',
   color2: '#c89b1e',
+  // 'bn' (grises, para fotocopiar) o 'color' (con los colores del colegio).
+  documentos: 'bn',
   // Qué escudos hay guardados; las imágenes viajan aparte, en `imagenes`.
   escudos: { ue: false, bolivia: false },
   membrete: { activo: true, posicion: 'ambos', conDatos: true, marcaAgua: true },
@@ -56,6 +58,7 @@ export function normalizarIdentidad(guardada) {
     fundacion: texto(g.fundacion).replace(/\D/g, '').slice(0, 4),
     color1: COLOR_HEX.test(g.color1) ? g.color1 : IDENTIDAD_VACIA.color1,
     color2: COLOR_HEX.test(g.color2) ? g.color2 : IDENTIDAD_VACIA.color2,
+    documentos: g.documentos === 'color' ? 'color' : 'bn',
     escudos: { ue: Boolean(g.escudos?.ue), bolivia: Boolean(g.escudos?.bolivia) },
     membrete: {
       activo: m.activo !== false,
@@ -165,19 +168,40 @@ export function bytesDeDataUrl(dataUrl) {
 
 let cargador = null
 let pendiente = null
+// La última identidad ya cargada, para los generadores de PDF que son
+// síncronos (la marca de agua de las evaluaciones, rúbricas, NEE…): el Cuaderno
+// la pide al abrirse, así que al descargar ya está.
+let ultima = null
+
+/** La identidad ya cargada, sin esperar; null si todavía no se pidió. */
+export const identidadCargada = () => ultima
+
+// Quien necesite enterarse cuando cambia (la paleta de los PDF).
+const oyentes = []
+export function alCambiarIdentidad(fn) {
+  oyentes.push(fn)
+  fn(ultima)
+}
+function ponerUltima(identidad) {
+  ultima = identidad ?? null
+  for (const fn of oyentes) fn(ultima)
+}
 
 export function registrarCargadorIdentidad(fn) {
   cargador = fn
   pendiente = null
+  ponerUltima(null)
 }
 
 export function olvidarIdentidad() {
   pendiente = null
+  ponerUltima(null)
 }
 
 /** El Perfil la acaba de guardar: los próximos documentos ya la usan. */
 export function fijarIdentidad(identidad) {
   pendiente = Promise.resolve(identidad)
+  ponerUltima(identidad)
 }
 
 export async function obtenerIdentidad() {
@@ -189,5 +213,6 @@ export async function obtenerIdentidad() {
   const identidad = await pendiente
   // Un fallo (sin señal) no se recuerda: el próximo documento lo vuelve a intentar.
   if (!identidad) pendiente = null
+  else if (identidad !== ultima) ponerUltima(identidad)
   return identidad
 }

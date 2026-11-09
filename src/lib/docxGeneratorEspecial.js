@@ -1,3 +1,5 @@
+import { obtenerIdentidad } from './identidadInstitucional.js'
+import { hex, paletaDe, quiereColor } from './paletaDocumentos.js'
 import { encabezadoInstitucional } from './membreteDocx.js'
 import { descargarArchivo } from './descargarArchivo.js'
 import { necesidadConCantidad } from './adaptacionesTemas.js'
@@ -47,8 +49,19 @@ import {
  */
 
 // Estilo formal (08-11-2026): encabezados grises con texto negro, como el PDC regular.
-const AZUL = 'E3E3E3'
-const AZUL_CLARO = 'F0F0F0'
+let AZUL = 'E3E3E3'
+let AZUL_CLARO = 'F0F0F0'
+
+// Blanco y negro o a color (09-11-2026, `paletaDocumentos.js`): cada Word pone
+// sus colores al empezar, según lo que el maestro eligió en Perfil.
+async function ponerColores(d) {
+  let identidad = d?.identidad ?? null
+  if (!identidad) identidad = await obtenerIdentidad().catch(() => null)
+  // En blanco y negro, los grises de siempre (PR #111).
+  const p = quiereColor(identidad) ? paletaDe(identidad) : null
+  AZUL = p ? hex(p.cabecera) : 'E3E3E3'
+  AZUL_CLARO = p ? hex(p.fondo) : 'F0F0F0'
+}
 const GRIS = 'F2F2F2'
 const MARGENES = { top: 60, bottom: 60, left: 80, right: 80 }
 import {
@@ -639,6 +652,7 @@ const limpiar = (s) =>
  * instrumento) + adaptaciones.
  */
 export async function generarDocxEspecialBlob(d) {
+  await ponerColores(d)
   // El layout está escrito en twips de la hoja vertical: ahí la escala
   // vale 1 y el documento sale igual que siempre.
   const orientacion = orientacionValidaDocx(d?.orientacion, 'vertical')

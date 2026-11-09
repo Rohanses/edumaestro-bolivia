@@ -2,6 +2,8 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { ESCALA_AUTOEVAL, indicadoresAutoevaluacion } from './evaluacion.js'
 import { PUNTOS_FICHA, tablaFicha } from './registroEnPapel.js'
+import { CABECERA_TABLA, CELDAS_FORMALES, FORMAL, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 
 /**
  * Las fichas de autoevaluación del TRIMESTRE, una por estudiante con su nombre
@@ -40,12 +42,10 @@ export function crearFichasAutoevaluacionPdf({ config = {}, curso, cursos, perio
     const { s, c: curso } = x
     if (i > 0 && i % 2 === 0) doc.addPage('letter', 'portrait')
     const y0 = i % 2 === 0 ? M : mitad + 4
-    doc.setTextColor(31, 41, 55)
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(11)
-    doc.text('AUTOEVALUACIÓN DEL ESTUDIANTE', ancho / 2, y0 + 4, { align: 'center' })
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(8.5)
+    tituloFormal(doc, 'AUTOEVALUACIÓN DEL ESTUDIANTE', { y: y0 - 1, x1: M + 30, x2: ancho - M - 30, tam: 11.5 })
+    doc.setTextColor(...FORMAL.texto)
+    doc.setFont('times', 'italic')
+    doc.setFontSize(9)
     doc.text(
       [txt(config.institucion), txt(config.area), txt(curso.label), txt(periodo?.label)]
         .filter(Boolean)
@@ -80,12 +80,10 @@ export function crearFichasAutoevaluacionPdf({ config = {}, curso, cursos, perio
       styles: {
         fontSize: 8.5,
         cellPadding: 1.6,
-        lineColor: [150, 160, 170],
-        lineWidth: 0.1,
-        textColor: [31, 41, 55],
+        ...CELDAS_FORMALES,
         valign: 'middle',
       },
-      headStyles: { fillColor: [226, 232, 240], fontStyle: 'bold', halign: 'center' },
+      headStyles: { ...CABECERA_TABLA, halign: 'center' },
       columnStyles: {
         0: { cellWidth: 18, fontStyle: 'bold' },
         2: { cellWidth: 18 },
@@ -97,7 +95,7 @@ export function crearFichasAutoevaluacionPdf({ config = {}, curso, cursos, perio
     // Sin «→»: la fuente estándar del PDF no lo tiene y desarmaba toda la línea.
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(7.5)
-    doc.setTextColor(100, 110, 125)
+    doc.setTextColor(...FORMAL.suave)
     doc.text(
       doc.splitTextToSize(
         `Para la maestra o el maestro: 2 por cada «Siempre» y 1 por cada «A veces» = ____ de ${PUNTOS_FICHA}. Equivale a (suma: nota): ${cuenta}. Autoevaluación: ____ / 5`,
@@ -114,5 +112,6 @@ export function crearFichasAutoevaluacionPdf({ config = {}, curso, cursos, perio
       doc.setLineDashPattern([], 0)
     }
   })
+  marcaDeAguaEnTodasLasHojas(doc, config.identidad)
   return doc
 }

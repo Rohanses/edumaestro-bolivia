@@ -5,21 +5,18 @@
  */
 import autoTable from 'jspdf-autotable'
 import { COMPRIMIR } from './pdfComprimido.js'
+import { CABECERA_TABLA, CELDAS_FORMALES, FORMAL, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 import { NIVELES, pts, puntosDeNivel, totalRubrica } from './rubricas.js'
 
-const COLOR = { texto: [31, 41, 55], suave: [110, 118, 130], cabeza: [234, 241, 251] }
+const COLOR = { texto: FORMAL.texto, suave: FORMAL.suave, cabeza: FORMAL.cabecera }
 const M = 14
 const txt = (v) => String(v ?? '').trim()
 
+// Devuelve dónde empieza la tabla: el título formal ocupa un poco más que el de antes.
 function cabecera(doc, titulo, linea) {
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(13)
-  doc.setTextColor(...COLOR.texto)
-  doc.text(titulo, M, M + 2)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(8.5)
-  doc.setTextColor(...COLOR.suave)
-  doc.text(linea, M, M + 8)
+  const ancho = doc.internal.pageSize.getWidth()
+  return tituloFormal(doc, titulo, { y: M - 4, x1: M, x2: ancho - M, tam: 13, subtitulo: linea }) + 1
 }
 
 /**
@@ -44,31 +41,31 @@ export async function crearRubricaPdf({ rubrica, cursos = [], config = {}, fecha
     .filter(Boolean)
     .join(' · ')
 
-  cabecera(doc, `RÚBRICA: ${txt(rubrica.titulo)}`, linea)
+  const y0 = cabecera(doc, `RÚBRICA: ${txt(rubrica.titulo)}`, linea)
   autoTable(doc, {
-    startY: M + 12,
+    startY: y0,
     head: [['CRITERIO', ...NIVELES.map((n) => n.etiqueta.toUpperCase())]],
     body: rubrica.criterios.map((c) => [
       `${txt(c.texto)}\n(${c.puntos} ${c.puntos === 1 ? 'punto' : 'puntos'})`,
       ...NIVELES.map((n) => `${txt(c.niveles?.[n.id])}\n${pts(puntosDeNivel(c.puntos, n.id))}`),
     ]),
     theme: 'grid',
-    styles: { fontSize: 9, cellPadding: 2, textColor: COLOR.texto, valign: 'top' },
-    headStyles: { fillColor: COLOR.cabeza, textColor: COLOR.texto, fontStyle: 'bold' },
+    styles: { fontSize: 9, cellPadding: 2, ...CELDAS_FORMALES, valign: 'top' },
+    headStyles: CABECERA_TABLA,
     columnStyles: { 0: { cellWidth: 52, fontStyle: 'bold' } },
     margin: { left: M, right: M },
   })
 
   for (const curso of cursos) {
     doc.addPage('letter', 'landscape')
-    cabecera(
+    const y1 = cabecera(
       doc,
       `${txt(rubrica.titulo)} · ${txt(curso.label)}`,
       `${linea} · Marca L, EP o I en cada criterio y suma.`,
     )
     const corto = (t) => (t.length > 22 ? `${t.slice(0, 21)}.` : t)
     autoTable(doc, {
-      startY: M + 12,
+      startY: y1,
       head: [
         [
           'N°',
@@ -84,13 +81,8 @@ export async function crearRubricaPdf({ rubrica, cursos = [], config = {}, fecha
         '',
       ]),
       theme: 'grid',
-      styles: { fontSize: 8, cellPadding: 1.6, textColor: COLOR.texto, halign: 'center' },
-      headStyles: {
-        fillColor: COLOR.cabeza,
-        textColor: COLOR.texto,
-        fontStyle: 'bold',
-        fontSize: 7.5,
-      },
+      styles: { fontSize: 8, cellPadding: 1.6, ...CELDAS_FORMALES, halign: 'center' },
+      headStyles: { ...CABECERA_TABLA, fontSize: 7.5 },
       columnStyles: {
         0: { cellWidth: 9 },
         1: { cellWidth: 62, halign: 'left', textColor: COLOR.texto },
@@ -99,5 +91,6 @@ export async function crearRubricaPdf({ rubrica, cursos = [], config = {}, fecha
       margin: { left: M, right: M },
     })
   }
+  marcaDeAguaEnTodasLasHojas(doc, config.identidad)
   return doc
 }

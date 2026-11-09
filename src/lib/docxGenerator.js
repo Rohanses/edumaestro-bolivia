@@ -1,3 +1,5 @@
+import { obtenerIdentidad } from './identidadInstitucional.js'
+import { hex, paletaDe, quiereColor } from './paletaDocumentos.js'
 import { encabezadoInstitucional } from './membreteDocx.js'
 import { descargarArchivo } from './descargarArchivo.js'
 import { sufijoPDC } from './temasPdc.js'
@@ -134,8 +136,19 @@ export function parsePDC(texto) {
 // negro y bordes oscuros. El azul fuerte salía gris oscuro en la fotocopia y el
 // texto blanco encima se perdía; el color queda para los escudos del membrete.
 // Los nombres AZUL/AZUL_CLARO se conservan para no tocar cada tabla.
-const AZUL = 'E3E3E3'
-const AZUL_CLARO = 'F0F0F0'
+let AZUL = 'E3E3E3'
+let AZUL_CLARO = 'F0F0F0'
+
+// Blanco y negro o a color (09-11-2026, `paletaDocumentos.js`): cada Word pone
+// sus colores al empezar, según lo que el maestro eligió en Perfil.
+async function ponerColores(d) {
+  let identidad = d?.identidad ?? null
+  if (!identidad) identidad = await obtenerIdentidad().catch(() => null)
+  // En blanco y negro, los grises de siempre (PR #111).
+  const p = quiereColor(identidad) ? paletaDe(identidad) : null
+  AZUL = p ? hex(p.cabecera) : 'E3E3E3'
+  AZUL_CLARO = p ? hex(p.fondo) : 'F0F0F0'
+}
 const GRIS_CLARO = 'F2F2F2'
 const GRIS_BORDE = '595959'
 const TEXTO_ENCABEZADO = '000000'
@@ -1238,6 +1251,7 @@ function nombreArchivo(d) {
 /** Construye el .docx del PDC y devuelve { blob, nombre } (sin descargar).
  *  Se reutiliza para descargar Y para compartir el archivo por WhatsApp. */
 export async function generarDocxBlob(datos) {
+  await ponerColores(datos)
   const d = datos
   // Vertical es el de siempre: su ancho útil es justo ANCHO_TABLA, así que la
   // escala vale 1 y el documento sale byte a byte como salía.
@@ -1551,6 +1565,7 @@ function tablaEvaluacion(area, formato) {
  * `datos`: la fila guardada del PDC o el objeto del editor (se normaliza con areasDePDC).
  */
 export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' } = {}) {
+  await ponerColores(datos)
   const d = datos
   const areas = areasDePDC(d)
   const cfg = FORMATOS[formato] ?? FORMATOS.rubrica
@@ -1662,6 +1677,7 @@ function tablaAutoevaluacion(area = '') {
 
 /** Genera y descarga la ficha de autoevaluación del estudiante (.docx). */
 export async function generarYDescargarAutoevaluacion(datos) {
+  await ponerColores(datos)
   const d = datos
   const areaAuto =
     d.area || (Array.isArray(d.pdc_areas) ? d.pdc_areas[0]?.area : d.areas?.[0]?.area)
@@ -1751,6 +1767,7 @@ function tablaDiagnostico(filas) {
 
 /** Genera y descarga el plan de evaluación diagnóstica de inicio (.docx). */
 export async function generarYDescargarDiagnostico(datos) {
+  await ponerColores(datos)
   const d = datos
   const plan = planDiagnostico(d)
   const cualitativa = d.nivel === 'Inicial'
@@ -1899,6 +1916,7 @@ function espacioDeRespuesta(it) {
  * (cuadernillo imprimible, numerado y con renglones para responder).
  */
 export async function generarYDescargarActividades(datos, { variante = 'maestro' } = {}) {
+  await ponerColores(datos)
   const d = datos
   const porArea = actividadesDePDC(d)
   // En Inicial no hay cuadernillo: el niño todavía no lee ni escribe, así que

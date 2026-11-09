@@ -8,6 +8,7 @@ import {
   QUE_ES_SECUNDARIA,
   REGLAS,
 } from './guiaFamilia.js'
+import { FORMAL, seccionFormal } from './estiloFormalPdf.js'
 
 /**
  * La guía para la familia en papel (lib/guiaFamilia.js): la hoja general y una
@@ -46,8 +47,9 @@ function crearEscritor(doc) {
     texto,
     { tam = 10, negrita = false, color = NEGRO, sangria = 0, antes = 0 } = {},
   ) => {
-    doc.setFont('helvetica', negrita ? 'bold' : 'normal')
-    doc.setFontSize(tam)
+    // Los subtítulos (negrita y grandes) con serifa, como el resto de documentos.
+    doc.setFont(negrita && tam >= 11 ? 'times' : 'helvetica', negrita ? 'bold' : 'normal')
+    doc.setFontSize(negrita && tam >= 11 ? tam + 1 : tam)
     doc.setTextColor(...color)
     const lineas = doc.splitTextToSize(limpio(texto), util - sangria)
     const h = lineas.length * tam * 0.42 + 1.2
@@ -58,12 +60,7 @@ function crearEscritor(doc) {
   }
   const banda = (texto) => {
     salto(12)
-    doc.setFillColor(40, 40, 40)
-    doc.rect(M, y, util, 9, 'F')
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(12)
-    doc.setTextColor(255, 255, 255)
-    doc.text(limpio(texto), M + 3, y + 6.2)
+    seccionFormal(doc, limpio(texto), { x: M, y: y + 6.2, ancho: util, alto: 9, tam: 12.5 })
     y += 12
   }
   const raya = () => {
@@ -87,7 +84,10 @@ function crearEscritor(doc) {
     const n = doc.getNumberOfPages()
     for (let i = 1; i <= n; i++) {
       doc.setPage(i)
-      doc.setFont('helvetica', 'normal')
+      doc.setDrawColor(...FORMAL.linea)
+      doc.setLineWidth(0.15)
+      doc.line(M, alto - M - 2, M + util, alto - M - 2)
+      doc.setFont('times', 'italic')
       doc.setFontSize(7.5)
       doc.setTextColor(...GRIS)
       doc.text(doc.splitTextToSize(PIE, util - 16), M, alto - M + 2)

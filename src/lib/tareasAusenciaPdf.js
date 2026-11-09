@@ -3,6 +3,8 @@ import autoTable from 'jspdf-autotable'
 import { paginaSirveEnCasa, semanasDeLaAusencia, tareaDeLaSemana } from './ausenciasCuaderno.js'
 import { paginaActividad } from './cuadernilloPdf.js'
 import { altoDiagrama, dibujarDiagrama, puntosDiagrama } from './dinamicasDiagramas.js'
+import { FORMAL, seccionFormal, tituloFormal } from './estiloFormalPdf.js'
+import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 
 /**
  * Las tareas para un estudiante que no está viniendo, para mandar por WhatsApp.
@@ -20,13 +22,13 @@ import { altoDiagrama, dibujarDiagrama, puntosDiagrama } from './dinamicasDiagra
  */
 const M = 14
 const COLOR = {
-  texto: [31, 41, 55],
-  suave: [100, 110, 125],
-  banda: [219, 234, 254],
-  semana: [30, 91, 184],
-  cabecera: [226, 232, 240],
-  linea: [150, 160, 170],
-  seccion: [243, 237, 228],
+  texto: FORMAL.texto,
+  suave: FORMAL.suave,
+  banda: FORMAL.fondo,
+  semana: FORMAL.tinta,
+  cabecera: FORMAL.cabecera,
+  linea: FORMAL.linea,
+  seccion: [244, 244, 244],
 }
 const txt = (v) => String(v ?? '').trim()
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
@@ -201,22 +203,15 @@ export function crearTareasPdf({
   }
 
   // ── Encabezado ──
-  doc.setFillColor(...COLOR.banda)
-  doc.rect(M, y, util, 13, 'F')
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(13)
-  doc.setTextColor(...COLOR.texto)
-  doc.text('TAREAS PARA HACER EN CASA', ancho / 2, y + 5.5, { align: 'center' })
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  doc.text(
-    `${txt(config.area)} · del ${ddmm(ausencia?.desde)} al ${ddmm(ausencia?.hasta)} · ${semanas.length} ${semanas.length === 1 ? 'semana' : 'semanas'}`,
-    ancho / 2,
-    y + 10.5,
-    { align: 'center' },
-  )
+  const yDatos = tituloFormal(doc, 'TAREAS PARA HACER EN CASA', {
+    y,
+    x1: M,
+    x2: ancho - M,
+    tam: 13.5,
+    subtitulo: `${txt(config.area)} · del ${ddmm(ausencia?.desde)} al ${ddmm(ausencia?.hasta)} · ${semanas.length} ${semanas.length === 1 ? 'semana' : 'semanas'}`,
+  })
   autoTable(doc, {
-    startY: y + 16,
+    startY: yDatos,
     margin: { left: M, right: M },
     theme: 'grid',
     styles: {
@@ -321,12 +316,9 @@ export function crearTareasPdf({
     // La tarjeta entera en una hoja, si cabe: partida, el «¿Cómo me fue?»
     // quedaba solo arriba de la hoja siguiente.
     asegurar(Math.min(altoTarjeta(t, dibujoDelTema(t.tema)), alto - 16 - (M + 4)))
-    doc.setFillColor(...COLOR.semana)
-    doc.rect(M, y - 4.5, util, 7, 'F')
+    seccionFormal(doc, recortar(`SEMANA ${s.numero} · ${t.tema}`, 80), { x: M, y, ancho: util, tam: 10.5 })
     doc.setFont('helvetica', 'bold')
-    doc.setFontSize(10)
-    doc.setTextColor(255, 255, 255)
-    doc.text(recortar(`SEMANA ${s.numero} · ${t.tema}`, 80), M + 2, y)
+    doc.setFontSize(9)
     doc.text(`Fotos hasta el ${ddmm(s.entrega)}`, ancho - M - 2, y, { align: 'right' })
     y += 6
     escribir(`Lo que vas a aprender: ${recortar(t.aprender, 320)}`, {
@@ -421,5 +413,6 @@ export function crearTareasPdf({
     doc.addPage('letter', 'portrait')
     paginaActividad(doc, { clase, guia: clase.guia, pie: `${nombre} · ${txt(curso?.label)}` })
   }
+  marcaDeAguaEnTodasLasHojas(doc, config.identidad)
   return doc
 }

@@ -1,5 +1,7 @@
 import { COMPRIMIR } from './pdfComprimido.js'
 import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
+import { FORMAL, tituloFormal } from './estiloFormalPdf.js'
+import { escudoDeLaMarca, identidadCargada } from './identidadInstitucional.js'
 
 /**
  * Las credenciales con QR de un curso, para imprimir y recortar.
@@ -10,11 +12,14 @@ import { codigoDeEstudiante, textoQR } from './asistenciaCuaderno.js'
  * que poder repartirlos.
  *
  * Diez por hoja carta (2 × 5), del tamaño de un carnet escolar.
+ *
+ * Sin marca de agua en la hoja: pasaría por debajo de los QR. En su lugar cada
+ * credencial lleva el escudo chico (el del colegio o, si no hay, el de Bolivia).
  */
 const M = 12
 const ANCHO = 88
 const ALTO = 50
-const COLOR = { linea: [150, 160, 160], texto: [31, 41, 55], suave: [110, 118, 130] }
+const COLOR = { linea: FORMAL.linea, texto: FORMAL.texto, suave: FORMAL.suave }
 
 const txt = (v) => String(v ?? '').trim()
 
@@ -27,6 +32,7 @@ export async function crearCredencialesPdf({ config = {}, grupos = [] }) {
   const filas = Math.max(1, Math.floor((alto - 2 * M - 8) / ALTO))
   const porHoja = columnas * filas
 
+  let escudo = escudoDeLaMarca(config.identidad ?? identidadCargada())
   let primera = true
   for (const curso of grupos) {
     let i = 0
@@ -34,26 +40,41 @@ export async function crearCredencialesPdf({ config = {}, grupos = [] }) {
       if (i % porHoja === 0) {
         if (!primera) doc.addPage('letter', 'portrait')
         primera = false
-        doc.setFont('helvetica', 'bold')
-        doc.setFontSize(10)
-        doc.setTextColor(...COLOR.texto)
-        doc.text(`CREDENCIALES DE ASISTENCIA · ${curso.label ?? ''}`, M, M - 3)
-        doc.setFont('helvetica', 'normal')
-        doc.setFontSize(7.5)
-        doc.setTextColor(...COLOR.suave)
-        doc.text(txt(config.institucion), ancho - M, M - 3, { align: 'right' })
+        tituloFormal(doc, `CREDENCIALES DE ASISTENCIA · ${curso.label ?? ''}`, {
+          y: M - 9,
+          x1: M,
+          x2: ancho - M,
+          tam: 10.5,
+        })
       }
       const k = i % porHoja
       const x = M + (k % columnas) * ANCHO
       const y = M + 4 + Math.floor(k / columnas) * ALTO
 
+      // Doble marco y cabecera con serifa: se ve como un carnet, no como un recorte.
       doc.setDrawColor(...COLOR.linea)
-      doc.setLineWidth(0.2)
+      doc.setLineWidth(0.35)
       doc.roundedRect(x, y, ANCHO - 4, ALTO - 4, 2, 2)
+      doc.setLineWidth(0.12)
+      doc.roundedRect(x + 1, y + 1, ANCHO - 6, ALTO - 6, 1.4, 1.4)
+      doc.setFont('times', 'bold')
+      doc.setFontSize(6.8)
+      doc.setTextColor(...COLOR.texto)
+      doc.text('CREDENCIAL DE ASISTENCIA', x + 4, y + 5.3, { charSpace: 0.5 })
+      doc.setDrawColor(...FORMAL.tinta)
+      doc.setLineWidth(0.3)
+      doc.line(x + 4, y + 6.6, x + ANCHO - 8, y + 6.6)
+      if (escudo) {
+        try {
+          doc.addImage(escudo, 'PNG', x + ANCHO - 17, y + 27, 10, 10, 'escudo-credencial', 'FAST')
+        } catch {
+          escudo = null
+        }
+      }
 
       const codigo = await codigoDeEstudiante(estudiante, curso)
       const imagen = await QRCode.toDataURL(textoQR(codigo), { margin: 0, width: 240 })
-      doc.addImage(imagen, 'PNG', x + 3, y + 8, 30, 30, undefined, 'FAST')
+      doc.addImage(imagen, 'PNG', x + 3.5, y + 8.5, 29, 29, undefined, 'FAST')
 
       doc.setTextColor(...COLOR.texto)
       doc.setFont('helvetica', 'bold')
@@ -64,8 +85,9 @@ export async function crearCredencialesPdf({ config = {}, grupos = [] }) {
       doc.setTextColor(...COLOR.suave)
       doc.text(`${txt(curso.label)} · Turno ${txt(curso.shift)}`, x + 36, y + 30)
       doc.text(`Gestión ${txt(config.gestion)}`, x + 36, y + 35)
-      doc.setFontSize(6)
-      doc.text(txt(config.institucion).slice(0, 34), x + 3, y + 43)
+      doc.setFont('times', 'italic')
+      doc.setFontSize(6.5)
+      doc.text(txt(config.institucion).slice(0, 40), x + 4, y + 42.5)
       i += 1
     }
   }
