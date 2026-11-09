@@ -187,6 +187,19 @@ const CONSEJO = {
     'Pídale que le cuente el problema con sus palabras antes de calcular y que, al terminar, compruebe si el resultado tiene sentido.',
 }
 
+/**
+ * Lo mismo, con la forma de los errores de Primaria (escalera.js ERRORES): las
+ * rondas guardan cuántas veces se trabó en cada tipo y el informe en PDF dice
+ * cuáles se repitieron más.
+ */
+export const ERRORES_SEC = Object.fromEntries(
+  Object.keys(QUE_LE_PASA).map((k) => [k, { que: QUE_LE_PASA[k], ayuda: CONSEJO[k] }]),
+)
+
+/** Los fallos de una ronda como errores contados (`historial[].err`). */
+export const erroresDeFallos = (fallos = []) =>
+  fallos.map((e) => ({ tipo: QUE_LE_PASA[e?.clase] ? e.clase : 'problema' }))
+
 /** Qué le pasó en la ronda, según el tipo de pregunta en que se trabó. */
 export function informeSecundaria(fallos) {
   const clases = [...new Set(fallos.map((e) => e.clase ?? 'problema'))]

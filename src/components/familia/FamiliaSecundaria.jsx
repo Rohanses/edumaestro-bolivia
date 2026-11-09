@@ -9,6 +9,7 @@ import {
   PASOS_POR_CAP,
   capacidadFamilia,
   caminoGeneral,
+  erroresDeFallos,
   informeSecundaria,
   juegosCap,
   pasosDe,
@@ -47,7 +48,7 @@ import {
   sumarSegundos,
 } from '../../lib/juegosFamilia/progreso.js'
 import { traducirError } from '../../lib/traducirError.js'
-import { Comparacion, Escalera, Explica, Ic, MetaEnVivo, Subida } from './JuegosFamilia.jsx'
+import { Comparacion, Escalera, Explica, Ic, MetaEnVivo, Subida, TarjetaInforme } from './JuegosFamilia.jsx'
 import { ICONO, ICONO_ESCALON, KUSI, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import {
   MAPA_ALTO,
@@ -277,7 +278,7 @@ export default function FamiliaSecundaria({
                 guardar(c.id, cierre.pr)
                 return setPantalla({ tipo: 'ubicado', id: c.id, cierre })
               }
-              const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal()), {
+              const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal(), erroresDeFallos(fin.fallos)), {
                 sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
               })
               guardar(c.id, cierre.pr)
@@ -933,6 +934,7 @@ function Inicio({
         </div>
         <div className="fam-col">
           <div className="papa-titulo">Para la mamá o el papá</div>
+          <TarjetaInforme hijo={hijo} prog={prog} hoy={hoy} nivel="Secundaria" />
           <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
           <div className="semana">
             <div className="eti-s">
