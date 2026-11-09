@@ -48,11 +48,12 @@ const Marco = ({ titulo, children }) => (
   </div>
 )
 
-async function montar(pase) {
+async function montar(pase, encargo = null) {
   render(
     <JuegosFamilia
       hijo={hijo}
       pase={pase}
+      encargo={encargo}
       Marco={Marco}
       onVolver={() => {}}
       verActividad={() => <p>Actividad en casa</p>}
@@ -287,9 +288,29 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('.franja').textContent).toContain('racci')
   })
 
+  it('el aprendizaje que mandó el maestro sigue gratis y la franja lo dice', async () => {
+    await montar({ estado: 'cerrado' }, { id: 'mat-3-g-f0', docente: 'Rojas' })
+    expect(document.querySelector('.tarjeta-pase').textContent).toContain(
+      'Lo que mandó Prof. Rojas sigue gratis siempre',
+    )
+    // Con un aprendizaje de Matemática se entra directo a su camino.
+    const jugar = cadaZona((h) => jugarDe(h)?.textContent ?? '')
+    // El primero de la materia + el del maestro.
+    expect(jugar.filter((t) => !t.includes('🔒'))).toHaveLength(2)
+  })
+
+  it('«En general» ya no abre todo el grado pasada la prueba (dueño, 09-11-2026)', async () => {
+    await montar({ estado: 'cerrado' }, { id: 'pri-3-todo', docente: 'Rojas' })
+    expect(document.querySelector('.tarjeta-pase').textContent).not.toContain('Lo que mandó')
+    fireEvent.click(boton('Matemática'))
+    const jugar = cadaZona((h) => jugarDe(h)?.textContent ?? '')
+    expect(jugar.filter((t) => t.includes('🔒'))).toHaveLength(5)
+  })
+
   it('Pase familia vencido: un juego gratis por materia, el resto con candado, lo de casa abierto', async () => {
     await montar({ estado: 'cerrado' })
-    expect(document.querySelector('.tarjeta-pase').textContent).toContain('Terminó el pase')
+    // Nunca pagó: terminó su prueba, no un pase.
+    expect(document.querySelector('.tarjeta-pase').textContent).toContain('Terminó la prueba gratis')
     fireEvent.click(boton('Matemática'))
     const jugar = cadaZona((h) => jugarDe(h)?.textContent ?? '')
     expect(jugar.filter((t) => !t.includes('🔒'))).toHaveLength(1)

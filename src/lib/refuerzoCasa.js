@@ -44,6 +44,16 @@ export const entraEnEncargo = (encargoId, aprendizajeId) =>
     : encargoId === aprendizajeId
 
 /**
+ * ¿Este aprendizaje se juega gratis por ser lo que mandó el maestro? (dueño,
+ * 09-11-2026: créditos y 3 días de prueba para todos). Sólo cuando el maestro
+ * mandó UN aprendizaje: ese queda gratis siempre, para que el refuerzo y el
+ * informe del maestro no dependan de pagar. «En general» (todo el grado) ya
+ * no abre todo gratis: pasada la prueba, el Pase de siempre.
+ */
+export const encargoGratis = (encargoId, aprendizajeId) =>
+  !esGeneral(encargoId) && esAprendizaje(encargoId) && encargoId === aprendizajeId
+
+/**
  * Con juego en el celular (y por eso con prueba de inicio y de cierre): toda
  * Matemática y, en Lenguaje, comprensión oral, comprensión lectora y
  * gramática-ortografía. Lo demás se trabaja en casa hablando o escribiendo a
