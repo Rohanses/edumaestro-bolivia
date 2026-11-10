@@ -88,6 +88,19 @@ export default defineConfig({
         clientsClaim: false,
         runtimeCaching: [
           {
+            // EL LECTOR DE QR (ZXing, ~1 MB, src/lib/lectorCodigos.js) se guarda
+            // la PRIMERA vez que alguien abre la cámara, no en la instalación: así
+            // no le cuesta datos a quien nunca pasa lista con QR, y quien sí, lo
+            // tiene después sin señal. Su nombre lleva hash: nunca queda viejo.
+            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.endsWith('.wasm'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'lector-qr',
+              expiration: { maxEntries: 3 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             // EL CATÁLOGO SÍ SE GUARDA, y va primero: workbox aplica la primera
             // regla que case. Las tablas `cat_*` traen el currículo oficial —el
             // mismo para todas y todos— y son lo que el maestro nota sin señal:

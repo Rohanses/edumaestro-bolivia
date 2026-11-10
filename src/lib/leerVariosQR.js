@@ -15,16 +15,8 @@
  * que la pasada siguiente encuentre otro.
  */
 
-/** ¿El navegador trae su propio lector de QR? */
-export async function hayLectorNativo() {
-  if (typeof globalThis.BarcodeDetector === 'undefined') return false
-  try {
-    const formatos = await globalThis.BarcodeDetector.getSupportedFormats()
-    return formatos.includes('qr_code')
-  } catch {
-    return false
-  }
-}
+export { hayLectorNativo } from './lectorCodigos.js'
+import { hayLectorNativo, lectorCompartido } from './lectorCodigos.js'
 
 /** Tapa de blanco el cuadrado que ocupa un QR ya leído (con margen). */
 function tapar(datos, ancho, alto, ubicacion) {
@@ -141,6 +133,25 @@ async function leerEnSegundoPlano(imagen) {
 export async function leerQRsDeFoto(archivo) {
   const bitmap = await createImageBitmap(archivo)
   try {
+    // Primero ZXing (lectorCodigos.js), que encuentra todos los QR de una vez.
+    try {
+      const lector = await lectorCompartido()
+      if (lector.motor === 'zxing') {
+        const escala = Math.min(1, 3000 / Math.max(bitmap.width, bitmap.height))
+        const w = Math.round(bitmap.width * escala)
+        const h = Math.round(bitmap.height * escala)
+        const lienzo =
+          typeof OffscreenCanvas !== 'undefined'
+            ? new OffscreenCanvas(w, h)
+            : Object.assign(document.createElement('canvas'), { width: w, height: h })
+        const ctx = lienzo.getContext('2d', { willReadFrequently: true })
+        ctx.drawImage(bitmap, 0, 0, w, h)
+        const textos = (await lector.leer(ctx.getImageData(0, 0, w, h))).map((c) => c.texto)
+        if (textos.length) return { textos, metodo: 'zxing' }
+      }
+    } catch {
+      // sigue con los lectores de antes
+    }
     if (await hayLectorNativo()) {
       const detector = new globalThis.BarcodeDetector({ formats: ['qr_code'] })
       const codigos = await detector.detect(bitmap)

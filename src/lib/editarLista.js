@@ -125,6 +125,13 @@ export function editarEstudiante(
   }
   const vieja = claveEstudiante(antes, curso)
   const nueva = claveEstudiante(despues, curso)
+  // Las credenciales y hojas YA IMPRESAS llevan el código de la clave vieja: se
+  // recuerda para que la cámara las siga reconociendo (codigosDelCurso).
+  if (vieja !== nueva) {
+    despues.clavesAntes = [...new Set([...(antes.clavesAntes ?? []), vieja])]
+      .filter((c) => c !== nueva)
+      .slice(-5)
+  }
   const groups = data.groups.map((g) =>
     g.id === cursoId
       ? { ...g, students: g.students.map((s, i) => (i === indice ? despues : s)) }

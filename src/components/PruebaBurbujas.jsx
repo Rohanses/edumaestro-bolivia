@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import { useToast } from './ui/Toast.jsx'
 import LectorHojas from './LectorHojas.jsx'
-import { claveEstudiante, codigosDelCurso } from '../lib/asistenciaCuaderno.js'
+import { claveEstudiante, codigosDelCurso, firmaDeLista } from '../lib/asistenciaCuaderno.js'
 import {
   DOBLE,
   LETRAS,
@@ -27,6 +27,7 @@ import {
   tipoDe,
   valorDe,
   leerQRHoja,
+  mismaPrueba,
   puntajeDePrueba,
 } from '../lib/hojaRespuestas.js'
 import {
@@ -378,11 +379,11 @@ export default function PruebaBurbujas({
     }
   }
 
-  const guardar = (clave, respuestas, dudosas = []) => {
+  const guardar = (clave, respuestas, dudosas = [], destino = { cursoId: curso.id, id: trabajo.id }) => {
     const r = guardarLectura(
       { trabajos, notas, lecturas },
-      curso.id,
-      trabajo.id,
+      destino.cursoId,
+      destino.id,
       clave,
       respuestas,
       dudosas,
@@ -392,26 +393,52 @@ export default function PruebaBurbujas({
     return r.resultado
   }
 
+  // Los códigos de cada curso, calculados una vez por lista (firmaDeLista).
+  const codigosDe = async (c) => {
+    const firma = `${c.id}:${firmaDeLista(c)}`
+    if (codigos?.[firma]) return codigos[firma]
+    const mapa = await codigosDelCurso(c)
+    setCodigos((previos) => ({ ...(previos ?? {}), [firma]: mapa }))
+    return mapa
+  }
+
   async function alLeer({ texto, respuestas, dudosas = [] }) {
     const qr = leerQRHoja(texto)
     if (!qr) throw new Error('Ese QR no es de una hoja de respuestas de PDCFast.')
-    if (qr.pruebaId !== trabajo.id) throw new Error('Esa hoja es de otra prueba.')
+    // La misma prueba dada en varios paralelos (prueba.grupo): sus hojas se leen
+    // TODAS desde aquí, sin cerrar la cámara para abrir el otro curso
+    // (10-11-2026). Cada hoja va a la nota de su propio paralelo.
+    const destino = hermanasDe(trabajos, curso.id, trabajo.id).find((h) =>
+      mismaPrueba(qr.pruebaId, h.trabajo.id),
+    )
+    if (!destino) throw new Error('Esa hoja es de otra prueba.')
+    const suCurso = destino.cursoId === curso.id ? curso : cursos.find((c) => c.id === destino.cursoId)
+    if (!suCurso) throw new Error('Esa hoja es de un paralelo que ya no está en el cuaderno.')
+    const otroParalelo = suCurso.id !== curso.id ? ` (${suCurso.label})` : ''
+    const suPrueba = destino.trabajo.prueba ?? prueba
     if (qr.codigo === 'libre') {
+      if (otroParalelo)
+        throw new Error(`Hoja sin nombre${otroParalelo}: léela desde la prueba de ese paralelo.`)
       setSinDueno(aOrdenOriginal(respuestas, disenoDePrueba(prueba, qr.version).orden))
       return 'Hoja sin nombre: elige abajo de quién es.'
     }
-    const mapa = codigos ?? (await codigosDelCurso(curso))
-    if (!codigos) setCodigos(mapa)
-    const clave = mapa[qr.codigo]
-    if (!clave) throw new Error('Esa hoja es de un estudiante que no está en este curso.')
+    const clave = (await codigosDe(suCurso))[qr.codigo]
+    if (!clave)
+      throw new Error(
+        'Esa hoja es de un estudiante que no está en este curso, o se imprimió antes de corregir la lista.',
+      )
     // La hoja B tiene las preguntas en otro orden: se guarda en el orden de la prueba.
-    const orden = disenoDePrueba(prueba, qr.version).orden
-    const { aciertos, total } = guardar(
+    const orden = disenoDePrueba(suPrueba, qr.version).orden
+    const resultado = guardar(
       clave,
       aOrdenOriginal(respuestas, orden),
       dudosas.map((pos) => orden[pos]),
+      { cursoId: suCurso.id, id: destino.trabajo.id },
     )
-    return `✓ ${nombreDe(clave)}: ${aciertos} de ${total}${
+    if (!resultado) throw new Error('No se pudo guardar la lectura de esa hoja.')
+    const { aciertos, total } = resultado
+    const nombre = (suCurso.students ?? []).find((e) => claveEstudiante(e, suCurso) === clave)?.name ?? clave
+    return `✓ ${nombre}${otroParalelo}: ${aciertos} de ${total}${
       dudosas.length
         ? ` · revisa ${dudosas.length === 1 ? 'la pregunta' : 'las preguntas'} ${dudosas.map((i) => i + 1).join(', ')} en Resultados`
         : ''

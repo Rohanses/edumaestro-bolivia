@@ -6,11 +6,14 @@ import {
   codigosDelCurso,
   completarDia,
   fechasPasadas,
+  firmaDeLista,
   leerQR,
+  PREPARANDO,
   ponerMarca,
   resumenDelCurso,
   textoQR,
 } from './asistenciaCuaderno.js'
+import { editarEstudiante } from './editarLista.js'
 
 const curso = {
   id: 'c1',
@@ -45,6 +48,33 @@ describe('la credencial con QR', () => {
     expect(leerQR(textoQR(codigo), codigos)).toBe(claveEstudiante(curso.students[0], curso))
     expect(() => leerQR('https://otra-cosa.com', codigos)).toThrow(/no es una credencial/i)
     expect(() => leerQR(textoQR('0000000000000000'), codigos)).toThrow(/no es de este curso/i)
+  })
+
+  it('lee las credenciales impresas con la forma anterior y con la nueva', async () => {
+    const codigos = await codigosDelCurso(curso)
+    const codigo = await codigoDeEstudiante(curso.students[0], curso)
+    const clave = claveEstudiante(curso.students[0], curso)
+    expect(textoQR(codigo)).toBe(`PDCF:E:${codigo.toUpperCase()}`)
+    expect(leerQR(`pdcfaster:est:${codigo}`, codigos)).toBe(clave)
+    expect(leerQR(`pdcf:e:${codigo}`, codigos)).toBe(clave)
+    expect(() => leerQR(`PDCF:H:P1:${codigo.toUpperCase()}`, codigos)).toThrow(/hoja de respuestas/i)
+  })
+
+  it('mientras la lista se prepara, avisa que se está preparando (y la cámara reintenta)', () => {
+    expect(() => leerQR('PDCF:E:ABCD', null)).toThrow(PREPARANDO)
+  })
+
+  it('una credencial impresa ANTES de corregir el nombre sigue sirviendo', async () => {
+    const antes = { ...curso.students[1] }
+    const r = editarEstudiante(
+      { data: { groups: [curso], students: curso.students }, marcas: {}, notas: {} },
+      { cursoId: curso.id, indice: 1, cambios: { nombre: 'APAZA CHOQUE YHAEL ANDRES' } },
+    )
+    const corregido = r.data.groups[0]
+    const codigoViejo = await codigoDeEstudiante(antes, curso)
+    const codigos = await codigosDelCurso(corregido)
+    expect(leerQR(textoQR(codigoViejo), codigos)).toBe(claveEstudiante(corregido.students[1], corregido))
+    expect(firmaDeLista(corregido)).not.toBe(firmaDeLista(curso))
   })
 })
 

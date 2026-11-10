@@ -8,6 +8,7 @@ import {
   disenoHoja,
   homografia,
   leerQRHoja,
+  mismaPrueba,
   textoQRHoja,
 } from './hojaRespuestas.js'
 import jsQR from 'jsqr'
@@ -136,9 +137,26 @@ describe('corregir', () => {
 describe('el QR de la hoja', () => {
   it('lleva la prueba y el código del estudiante, no su nombre', () => {
     const t = textoQRHoja('p123', 'abcd0123')
-    expect(t).toBe('pdcfaster:hoja:p123:abcd0123')
+    expect(t).toBe('PDCF:H:P123:ABCD0123')
     expect(leerQRHoja(t)).toEqual({ pruebaId: 'p123', codigo: 'abcd0123', version: 'A' })
     expect(leerQRHoja('pdcfaster:est:abcd')).toBeNull()
+    expect(leerQRHoja('PDCF:E:ABCD')).toBeNull()
+  })
+
+  it('las hojas ya impresas con la forma anterior se siguen leyendo', () => {
+    expect(leerQRHoja('pdcfaster:hoja:p123:abcd0123')).toEqual({ pruebaId: 'p123', codigo: 'abcd0123', version: 'A' })
+    expect(leerQRHoja('pdcfaster:hoja:p1:c1:B')).toEqual({ pruebaId: 'p1', codigo: 'c1', version: 'B' })
+    expect(mismaPrueba('mh8x2k1qab3f', 'mh8x2k1qab3f')).toBe(true)
+    expect(mismaPrueba(leerQRHoja(textoQRHoja('mh8x2k1qab3f', 'c1')).pruebaId, 'mh8x2k1qab3f')).toBe(true)
+    expect(mismaPrueba('otra', 'mh8x2k1qab3f')).toBe(false)
+  })
+
+  it('en mayúsculas el QR sale con menos cuadritos (más grandes en el papel)', () => {
+    const id = 'mh8x2k1qab3f'
+    const codigo = 'c0ffee1234567890'
+    const antes = QRCode.create(`pdcfaster:hoja:${id}:${codigo}`, { errorCorrectionLevel: 'M' })
+    const ahora = QRCode.create(textoQRHoja(id, codigo), { errorCorrectionLevel: 'M' })
+    expect(ahora.modules.size).toBeLessThan(antes.modules.size)
   })
 })
 
@@ -316,7 +334,7 @@ describe('tipos de pregunta, puntos y versiones', async () => {
 
   it('el QR dice la versión', () => {
     expect(leerQRHoja(textoQRHoja('p1', 'c1', 'B'))).toEqual({ pruebaId: 'p1', codigo: 'c1', version: 'B' })
-    expect(textoQRHoja('p1', 'c1')).toBe('pdcfaster:hoja:p1:c1')
+    expect(textoQRHoja('p1', 'c1')).toBe('PDCF:H:P1:C1')
   })
 })
 
