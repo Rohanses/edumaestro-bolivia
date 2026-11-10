@@ -3,7 +3,7 @@ import CameraQR from './CameraQR.jsx'
 import FichaNee from './FichaNee.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
-import { claveEstudiante, codigosDelCurso, leerQR } from '../lib/asistenciaCuaderno.js'
+import { claveEstudiante, codigosDelCurso, firmaDeLista, leerQR } from '../lib/asistenciaCuaderno.js'
 import { completarClase, noVinieron, ponerNota, puntajePorDimension } from '../lib/notasDeClase.js'
 import { casillaPorId } from '../lib/guiasClase/evidencias.js'
 import { comoSeMarca } from '../lib/productosEvaluables.js'
@@ -51,7 +51,7 @@ export default function EvaluarClase({
   const producto = productos[cual]
 
   const { data: codigos } = useCarga(
-    curso && camara ? `codigos:${curso.id}:${curso.students?.length ?? 0}` : null,
+    curso && camara ? `codigos:${curso.id}:${firmaDeLista(curso)}` : null,
     () => codigosDelCurso(curso),
   )
 
@@ -108,7 +108,7 @@ export default function EvaluarClase({
   }
 
   const alEscanear = async (texto) => {
-    const clave = leerQR(texto, codigos ?? {})
+    const clave = leerQR(texto, codigos)
     const estudiante = curso.students.find((s) => claveEstudiante(s, curso) === clave)
     setUltimo(estudiante?.name ?? '')
     return `${estudiante?.name}: márcalo abajo, está resaltado.`
