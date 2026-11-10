@@ -356,3 +356,27 @@ body::before {
 .dibujo-guia .red {
   fill: color-mix(in srgb, var(--color-danger) 40%, var(--color-card));
 }
+
+/* El botón principal del Espacio familia: el mismo verde con «piso» de los
+   juegos, para que el Inicio y el camino se sientan una sola cosa (09-11-2026). */
+.boton-familia {
+  border-radius: 16px;
+  padding: 12px 16px;
+  font-family: var(--font-display, inherit);
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(180deg, #2f7d55, #25684a);
+  box-shadow: 0 4px 0 #1b4d36;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease;
+}
+.boton-familia:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1b4d36;
+}
+.boton-familia:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-success) 55%, transparent);
+  outline-offset: 2px;
+}

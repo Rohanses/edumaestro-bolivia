@@ -4269,3 +4269,21 @@
 .juegos-familia .explica .ex-seguir {
   margin-top: 2px;
 }
+
+/* Con la respuesta ya a la vista, las que no importan se apagan: sólo quedan
+   la correcta en verde y la que eligió (09-11-2026). Antes la que no tocó
+   seguía con su color y parecía otra respuesta marcada. */
+.juegos-familia .opciones .op.resto {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.juegos-familia .tarjeta-pase.corto {
+  width: auto;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.juegos-familia .tarjeta-pase.corto strong {
+  font-size: 13px;
+}
