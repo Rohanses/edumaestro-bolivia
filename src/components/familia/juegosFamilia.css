@@ -4287,3 +4287,93 @@
 .juegos-familia .tarjeta-pase.corto strong {
   font-size: 13px;
 }
+
+/* Cambiar de materia desde el título del mapa (10-11-2026). */
+.juegos-familia .m-cambia {
+  cursor: pointer;
+  gap: 6px;
+}
+.juegos-familia .m-tit-txt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.juegos-familia .m-cambia-a {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 99px;
+  background: #e8f4ee;
+  color: #1d5a3c;
+  font-size: 12px;
+}
+.juegos-familia .m-menu-area {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(320px, calc(100% - 32px));
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .m-menu-area > b {
+  font-size: 14px;
+  color: #1d5a3c;
+  text-align: center;
+}
+.juegos-familia .m-menu-area button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid #e2ece6;
+  background: #f7fbf8;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-weight: 900;
+  font-size: 15px;
+  color: #1d3b2c;
+  text-align: left;
+}
+.juegos-familia .m-menu-area button.actual {
+  border-color: #48a174;
+  background: #e8f4ee;
+}
+.juegos-familia .m-menu-area button > small,
+.juegos-familia .m-menu-area button > span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #48a174;
+}
+.juegos-familia .m-menu-area button > span {
+  font-size: 20px;
+}
+/* ⭐ pide dos días distintos: la etiqueta bajo la burbuja lo dice. */
+.juegos-familia .medio-dia {
+  position: absolute;
+  transform: translate(0, -50%);
+  z-index: 4;
+  background: #fff8dc;
+  color: #6b4a00;
+  border: 2px solid #f2b53a;
+  border-radius: 99px;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.juegos-familia .mv-nota {
+  margin: 4px 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6b4a00;
+}

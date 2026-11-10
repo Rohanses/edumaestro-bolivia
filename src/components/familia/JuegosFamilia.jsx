@@ -658,6 +658,8 @@ export default function JuegosFamilia({
             encargo={encargo}
             onCierre={(a) => jugar(a.id, false, CIERRE)}
             onMaterias={() => setPantalla({ tipo: 'materias' })}
+            areas={Object.keys(MATERIAS).filter((k) => delArea(k).length)}
+            onCambiarArea={(area) => setPantalla({ tipo: 'camino', area })}
             onJugar={(a) => jugar(a.id)}
             onCasa={(x) => abrirCasa(x)}
             onNivel={(a, nivel) => guardar(a.id, cambiarNivel(prDe(a.id), nivel))}
@@ -1154,6 +1156,8 @@ function Camino({
   onMiniReto,
   onElegir = () => {},
   onGuia = () => {},
+  areas = [],
+  onCambiarArea = () => {},
 }) {
   const m = MATERIAS[area]
   const mapa = mapaDe(area)
@@ -1169,6 +1173,7 @@ function Camino({
     }
   })
   const [revisando, setRevisando] = useState(false)
+  const [menuArea, setMenuArea] = useState(false)
   const cambiarVista = (v) => {
     setVista(v)
     try {
@@ -1283,6 +1288,19 @@ function Camino({
                   {ap.modo === 'casa' ? <small>🏠 en casa</small> : null}
                   {trabado(pr) && baseDe(ap.id) ? <small>🧱 Primero la base</small> : null}
                 </button>
+                {pr.nivel === 'L' && (pr.dias ?? []).length === 1 ? (
+                  // ⭐ pide dos días distintos: sin esto parecía que no avanzaba.
+                  <span
+                    className="medio-dia"
+                    style={
+                      paradas[i * 4 + 2].x > 55
+                        ? { right: `${100 - paradas[i * 4 + 2].x + 9}%`, top: `${paradas[i * 4 + 2].y}%` }
+                        : { left: `${paradas[i * 4 + 2].x + 9}%`, top: `${paradas[i * 4 + 2].y}%` }
+                    }
+                  >
+                    {pr.dias[0] === hoy ? '✓ Hoy · falta otro día' : '1 de 2 días'}
+                  </span>
+                ) : null}
                 {ORDEN.map((k, n) => {
                   const p = paradas[i * 4 + n]
                   const est = sup || n < nivelI ? 'hecho' : n === nivelI ? 'actual' : 'falta'
@@ -1356,9 +1374,28 @@ function Camino({
         >
           <Ic n={ICONO.volver} />
         </button>
-        <span className="m-pill m-tit">
-          <Ic n={ICONO_MATERIA[area]} /> {m.nombre} · {hijo.grado}.°
-        </span>
+        {areas.length > 1 ? (
+          // Cambiar de materia sin volver atrás (dueño, 10-11-2026): el título
+          // del mapa abre la lista de materias.
+          <button
+            type="button"
+            className="m-pill m-tit m-cambia"
+            onClick={() => setMenuArea((v) => !v)}
+            aria-expanded={menuArea}
+            aria-label={`${m.nombre} ${hijo.grado}.°. Cambiar de materia`}
+          >
+            <Ic n={ICONO_MATERIA[area]} />
+            {/* Sin el curso: con la flechita no entraba «Matemática · 1.°». */}
+            <span className="m-tit-txt">{m.nombre}</span>
+            <span className="m-cambia-a" aria-hidden="true">
+              ▾
+            </span>
+          </button>
+        ) : (
+          <span className="m-pill m-tit">
+            <Ic n={ICONO_MATERIA[area]} /> {m.nombre} · {hijo.grado}.°
+          </span>
+        )}
         <span className="m-pill m-mon" title="Monedas en esta materia">
           <Ic n={ICONO.moneda} /> {monedas}
         </span>
@@ -1366,6 +1403,26 @@ function Camino({
           <Ic n={ICONO.trofeo} /> {hechos}/{lista.length}
         </span>
       </div>
+      {menuArea ? (
+        <div className="m-menu-area" role="menu" aria-label="Cambiar de materia">
+          <b>¿Qué materia quieres jugar?</b>
+          {areas.map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="menuitem"
+              className={k === area ? 'actual' : ''}
+              onClick={() => {
+                setMenuArea(false)
+                if (k !== area) onCambiarArea(k)
+              }}
+            >
+              <Ic n={ICONO_MATERIA[k]} /> {MATERIAS[k].largo}
+              {k === area ? <small>Aquí estás</small> : <span aria-hidden="true">›</span>}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="m-avisos">
         {aviso}
         <AvisoEncargo
@@ -1806,13 +1863,19 @@ function Franja({ a }) {
 }
 
 /** En vivo: cuántas lleva resueltas solo frente a las que necesita para subir. */
-export function MetaEnVivo({ res, total, nivel, repaso }) {
+export function MetaEnVivo({ res, total, nivel, repaso, yaHoy = false }) {
   const solo = res.filter((r) => r === 'solo').length
   const meta = umbral(total)
   const sig = ORDEN[ORDEN.indexOf(nivel) + 1]
   // En ⭐ no sube con una ronda: necesita lograrlo dos días distintos.
   const titulo = repaso ? (
     '🔁 Repaso'
+  ) : nivel === 'L' && yaHoy ? (
+    // Hoy ya lo logró (dueño, 10-11-2026: «ayer trató de avanzar pero no pudo»):
+    // la burbuja de ⭐ se llena recién otro día, y eso tiene que verse aquí.
+    <>
+      <IcEscalon nivel="L" /> Hoy ya lo logró · práctica
+    </>
   ) : nivel === 'L' ? (
     <>
       <IcEscalon nivel="L" /> Meta de hoy
@@ -1830,6 +1893,12 @@ export function MetaEnVivo({ res, total, nivel, repaso }) {
           {Math.min(solo, meta)} de {meta} solo
         </span>
       </div>
+      {nivel === 'L' && yaHoy && !repaso ? (
+        <div className="mv-nota">
+          La burbuja de <IcEscalon nivel="L" /> se llena cuando lo logra en OTRO día: vuelvan
+          mañana.
+        </div>
+      ) : null}
       <div
         className="mv-pasos"
         style={{ gridTemplateColumns: `repeat(${total}, 1fr)` }}
@@ -2734,7 +2803,13 @@ function Juego({
           </button>
         </div>
       ) : total ? (
-        <MetaEnVivo res={j.res} total={total} nivel={nivel} repaso={repaso} />
+        <MetaEnVivo
+          res={j.res}
+          total={total}
+          nivel={nivel}
+          repaso={repaso}
+          yaHoy={(pr.dias ?? []).includes(fechaLocal())}
+        />
       ) : null}
       {modos.length > 1 ? (
         <div className="modos" role="group" aria-label="Cómo jugar">
