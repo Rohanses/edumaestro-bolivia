@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import CameraQR from './CameraQR.jsx'
 import FotoDeLaMesa from './FotoDeLaMesa.jsx'
@@ -8,6 +8,7 @@ import {
   claveEstudiante,
   codigosDelCurso,
   completarDia,
+  firmaDeLista,
   hayLecturasDelDia,
   leerQR,
   marcaDeLaTanda,
@@ -138,8 +139,10 @@ export default function PasarLista({
     }${diaSinClases(diasSinClases, f) ? ' · SC' : Object.keys(marcas?.[curso?.id]?.[f] ?? {}).length ? ' ✓' : ''}`
 
   // Los códigos del QR de este curso (un resumen por estudiante).
+  // La clave cambia también al corregir un nombre o un RUDE (firmaDeLista): antes
+  // sólo contaba estudiantes y la cámara seguía con los códigos viejos.
   const { data: codigos } = useCarga(
-    curso ? `codigos:${curso.id}:${curso.students?.length ?? 0}` : null,
+    curso ? `codigos:${curso.id}:${firmaDeLista(curso)}` : null,
     () => codigosDelCurso(curso),
   )
 
@@ -162,14 +165,23 @@ export default function PasarLista({
     )
   }
 
+  // Las marcas MÁS RECIENTES, también entre una lectura y otra del mismo cuadro:
+  // la cámara continua lee varias credenciales a la vez y, con `marcas` de la
+  // última pantalla, cada una pisaba a la anterior y quedaba sólo la última.
+  const marcasVivas = useRef(marcas)
+  useEffect(() => {
+    marcasVivas.current = marcas
+  }, [marcas])
+
   const alEscanear = async (texto) => {
-    const clave = leerQR(texto, codigos ?? {}) // lanza con un mensaje entendible
+    const clave = leerQR(texto, codigos) // lanza con un mensaje entendible
     const estudiante = (curso.students ?? []).find((s) => claveEstudiante(s, curso) === clave)
+    const actuales = marcasVivas.current
     // Una lectura registra la asistencia UNA vez (pedido del usuario,
     // 28-09-2026): a quien ya tiene su marca de hoy no se le vuelve a escribir.
     // Antes se reescribía con A —un retraso pasaba a asistió— y cada lectura
     // repetida guardaba el cuaderno entero otra vez.
-    const nuevas = registrarLectura(marcas, {
+    const nuevas = registrarLectura(actuales, {
       cursoId: curso.id,
       fecha,
       clave,
@@ -177,11 +189,15 @@ export default function PasarLista({
       // Con ausencia larga registrada, escanear quiere decir que volvió.
       pisarLicencia: Boolean(ausenciaEn(ausencias, curso.id, clave, fecha)),
     })
-    if (!nuevas) return `${estudiante?.name}: ya tenía su asistencia (${delDia[clave]}).`
+    if (!nuevas)
+      return `${estudiante?.name}: ya tenía su asistencia (${actuales?.[curso.id]?.[fecha]?.[clave]}).`
+    marcasVivas.current = nuevas
     onMarcas(nuevas)
     setUltimo(estudiante?.name ?? '')
     // Con la lista completa, la cámara ya no tiene nada que hacer.
-    if (puestas + 1 >= (curso.students?.length ?? 0)) {
+    const delDiaNuevo = nuevas?.[curso.id]?.[fecha] ?? {}
+    const completos = (curso.students ?? []).every((s) => delDiaNuevo[claveEstudiante(s, curso)])
+    if (completos) {
       setCamara(false)
       toast('Lista completa: todos tienen su asistencia de hoy.', 'exito')
     }

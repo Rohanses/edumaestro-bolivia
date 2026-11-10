@@ -24,7 +24,7 @@ export const MAX_OPCIONES = 5
 const CARTA = { ancho: 215.9, alto: 279.4 }
 /** Cuadrados de las esquinas: lado y distancia de su centro al borde. */
 export const MARCA = { lado: 8, borde: 13 }
-const QR_LADO = 24
+const QR_LADO = 30
 const Y_RESPUESTAS = 40
 const PASO_FILA = 7.5
 const PASO_OPCION = 7
@@ -253,18 +253,38 @@ export function juntarCifras(diseno, respuestas = [], dudosas = []) {
  * El QR dice DE QUÉ prueba es la hoja y DE QUIÉN. El estudiante va con el mismo
  * código de su credencial (un resumen, no su nombre ni su RUDE): una hoja que
  * se pierde no expone a nadie.
+ *
+ * Desde el 10-11-2026 se imprime en mayúsculas (`PDCF:H:…`): el QR usa el modo
+ * alfanumérico y sale con menos cuadritos, más grandes, que la cámara en vivo lee
+ * de más lejos. Las hojas ya impresas (`pdcfaster:hoja:…`) se siguen leyendo. El
+ * id de la prueba se compara sin mayúsculas (`mismaPrueba`): los ids del cuaderno
+ * son minúsculas y cifras.
  */
 export const PREFIJO_HOJA = 'pdcfaster:hoja:'
+export const PREFIJO_HOJA_CORTO = 'PDCF:H:'
 export const textoQRHoja = (pruebaId, codigoEstudiante, version = 'A') =>
-  `${PREFIJO_HOJA}${pruebaId}:${codigoEstudiante}${version === 'B' ? ':B' : ''}`
+  `${PREFIJO_HOJA_CORTO}${pruebaId}:${codigoEstudiante}${version === 'B' ? ':B' : ''}`.toUpperCase()
 
 /** `{ pruebaId, codigo, version }` o `null` si el QR no es de una hoja de PDCFast. */
 export function leerQRHoja(texto) {
   const crudo = String(texto ?? '').trim()
-  if (!crudo.startsWith(PREFIJO_HOJA)) return null
-  const [pruebaId, codigo, version] = crudo.slice(PREFIJO_HOJA.length).split(':')
-  return pruebaId && codigo ? { pruebaId, codigo, version: version === 'B' ? 'B' : 'A' } : null
+  let resto
+  if (crudo.startsWith(PREFIJO_HOJA)) resto = crudo.slice(PREFIJO_HOJA.length)
+  else if (crudo.toUpperCase().startsWith(PREFIJO_HOJA_CORTO)) resto = crudo.slice(PREFIJO_HOJA_CORTO.length)
+  else return null
+  const [pruebaId, codigo, version] = resto.split(':')
+  return pruebaId && codigo
+    ? {
+        pruebaId: pruebaId.toLowerCase(),
+        codigo: codigo.toLowerCase(),
+        version: String(version).toUpperCase() === 'B' ? 'B' : 'A',
+      }
+    : null
 }
+
+/** ¿El id leído en la hoja es el de esta prueba? (sin distinguir mayúsculas) */
+export const mismaPrueba = (leido, id) =>
+  String(leido ?? '').toLowerCase() === String(id ?? '').toLowerCase()
 
 // ── Tipos de pregunta y versiones (parte 3, 08-11-2026) ──────────────────────
 

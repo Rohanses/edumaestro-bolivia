@@ -2,7 +2,7 @@ import { useState } from 'react'
 import CameraQR from './CameraQR.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
-import { claveEstudiante, codigosDelCurso, leerQR } from '../lib/asistenciaCuaderno.js'
+import { claveEstudiante, codigosDelCurso, firmaDeLista, leerQR } from '../lib/asistenciaCuaderno.js'
 import {
   casillasDelRegistro,
   huecosDelMes,
@@ -48,7 +48,7 @@ export default function CierreDelMes({
   const [ultimo, setUltimo] = useState('')
 
   const { data: codigos } = useCarga(
-    curso && camara ? `codigos:${curso.id}:${curso.students?.length ?? 0}` : null,
+    curso && camara ? `codigos:${curso.id}:${firmaDeLista(curso)}` : null,
     () => codigosDelCurso(curso),
   )
 
@@ -104,7 +104,7 @@ export default function CierreDelMes({
     )
 
   const alEscanear = async (texto) => {
-    const clave = leerQR(texto, codigos ?? {})
+    const clave = leerQR(texto, codigos)
     const estudiante = curso.students.find((s) => claveDe(s) === clave)
     if (!estudiante) return 'Ese código no es de este curso.'
     setUltimo(clave)
