@@ -6,6 +6,7 @@
 import { GEN_456, JUEGOS_456, cuerpo } from './generadores456.js'
 import { GEN_MAS, JUEGOS_MAS, LECTURAS_MAS } from './generadoresMas.js'
 import { PUESTOS, QUIENES, elegir } from './productos.js'
+import { cuantosDe, variado } from './cosas1.js'
 import { VARIANTES } from './variantes.js'
 
 // Los cuerpos de 3.° se dibujan igual que los de 4.°, en vez de un emoji.
@@ -129,15 +130,16 @@ export const GEN = {
   ...GEN_MAS,
   'mat-1-n-f0': {
     N() {
+      // Cada vez otra cosa del banco de 1.° (cosas1.js): antes eran siempre 6 dibujos.
       const n = rnd(3, 10),
-        e = pick(['🍊', '🥔', '🌽', '⚽', '🦙', '🐥'])
+        [x] = variado(1)
       return {
-        pregunta: '¿Cuántos hay?',
-        visual: `<div class="visual grande">${emojis(e, n)}</div>`,
+        pregunta: `¿${cuantosDe(x)} hay?`,
+        visual: `<div class="visual grande">${emojis(x.e, n)}</div>`,
         correcta: n,
         ops: opciones(n, [n - 1, n + 1, n + 2, n - 2]),
         pista: 'Toca cada dibujo con el dedo mientras cuentas en voz alta.',
-        hablar: '¿Cuántos hay?',
+        hablar: `¿${cuantosDe(x)} hay?`,
       }
     },
     P() {
