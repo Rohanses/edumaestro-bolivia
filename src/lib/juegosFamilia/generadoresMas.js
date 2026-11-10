@@ -4,7 +4,16 @@
 // y relatos están escritos a mano, con lugares y costumbres de Bolivia.
 // Expresión oral, producción de textos y fluidez siguen «en casa» (Art. 52).
 import { emojis, mezclar, opciones, pick, rnd } from './generadores.js'
-import { PAREJAS_PESO, SIMBOLOS, cuentoResta, cuentoSuma, temaPicto, variado } from './cosas1.js'
+import {
+  DEPORTES,
+  PAREJAS_PESO,
+  SIMBOLOS,
+  TRANSPORTE,
+  cuentoResta,
+  cuentoSuma,
+  temaPicto,
+  variado,
+} from './cosas1.js'
 
 const COLORES = ['var(--fam)', 'var(--sun)', '#5b9bd5', '#e0892b', '#a77bd1']
 
@@ -369,7 +378,7 @@ export const GEN_MAS = {
       const g = rnd(2, 5),
         c = rnd(2, 5),
         t = g * c,
-        e = pick(['🍬', '🍪', '🥟', '🍓'])
+        e = pick(['🍬', '🍪', '🥟', '🍓', '🍊', '🍌', '🥚', '🍞', '🍭', '🍇', '🥭', '🍑'])
       return {
         pregunta: `Reparte ${t} ${e} entre ${g} niños, lo mismo a cada uno. ¿Cuántos le tocan a cada uno?`,
         visual: `<div class="visual">${emojis(e, t)}</div>`,
@@ -494,11 +503,9 @@ export const GEN_MAS = {
   // 2.° Tablas, pictogramas y gráficos sencillos
   'mat-2-e-f1': {
     N() {
-      const f = mezclar([
-        ['Fútbol', '⚽'],
-        ['Vóley', '🏐'],
-        ['Básquet', '🏀'],
-      ]).map(([n, e]) => [n, e, rnd(1, 6)])
+      const f = mezclar(DEPORTES)
+        .slice(0, 3)
+        .map(([e, n]) => [n, e, rnd(1, 6)])
       while (new Set(f.map((x) => x[2])).size < 3) f.forEach((x) => (x[2] = rnd(1, 6)))
       const c = pick(f)
       return {
@@ -526,11 +533,9 @@ export const GEN_MAS = {
       }
     },
     L() {
-      const f = mezclar([
-        ['Micro', '🚌'],
-        ['A pie', '🚶'],
-        ['Bici', '🚲'],
-      ]).map(([n, e]) => [n, e, rnd(1, 6)])
+      const f = mezclar(TRANSPORTE)
+        .slice(0, 3)
+        .map(([e, n]) => [n, e, rnd(1, 6)])
       while (new Set(f.map((x) => x[2])).size < 3) f.forEach((x) => (x[2] = rnd(1, 6)))
       const o = f.slice().sort((a, b) => b[2] - a[2])
       const dif = (o[0][2] - o[2][2]) * 2

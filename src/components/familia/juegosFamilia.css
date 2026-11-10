@@ -4097,7 +4097,15 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
-.juegos-familia .rv-marcas button {
+.juegos-familia .rv-marcas > span {
+  text-align: center;
+  opacity: 0.45;
+}
+.juegos-familia .rv-marcas > span.on {
+  opacity: 1;
+}
+.juegos-familia .rv-marcas button,
+.juegos-familia .rv-marcas > span {
   border: 2px solid var(--line);
   background: var(--bg);
   border-radius: 12px;
@@ -4105,15 +4113,15 @@
   font-size: 13px;
   font-weight: 800;
 }
-.juegos-familia .rv-marcas .rv-N[aria-pressed='true'] {
+.juegos-familia .rv-marcas .rv-N.on {
   background: #fde3dc;
   border-color: #ee6a4f;
 }
-.juegos-familia .rv-marcas .rv-P[aria-pressed='true'] {
+.juegos-familia .rv-marcas .rv-P.on {
   background: #fff1c9;
   border-color: #f2b53a;
 }
-.juegos-familia .rv-marcas .rv-L[aria-pressed='true'] {
+.juegos-familia .rv-marcas .rv-L.on {
   background: #dcf5e6;
   border-color: #2fae68;
 }
@@ -4376,4 +4384,73 @@
   font-size: 12.5px;
   font-weight: 700;
   color: #6b4a00;
+}
+/* Reto del grado siguiente, se abre con 100 monedas (10-11-2026). */
+.juegos-familia .reto-grado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 2px dashed #d9cfa8;
+  color: #5a4a12;
+  text-align: left;
+  font-size: 13px;
+}
+.juegos-familia .reto-grado > span:last-child {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.juegos-familia .reto-grado small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.juegos-familia .reto-grado.abierto {
+  border: 2px solid #f2b53a;
+  background: linear-gradient(180deg, #fff8dc, #ffeaa6);
+  font-weight: 900;
+  flex-wrap: wrap;
+}
+.juegos-familia .reto-barra {
+  display: block;
+  height: 7px;
+  border-radius: 99px;
+  background: #f1ead2;
+  overflow: hidden;
+}
+.juegos-familia .reto-barra > i {
+  display: block;
+  height: 100%;
+  background: #f2b53a;
+}
+.juegos-familia .m-reto {
+  background: #fff8dc;
+  border: 2px solid #f2b53a;
+  color: #5a3a00;
+  border-radius: 14px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+/* Revisión: lo que todavía no se midió (10-11-2026). */
+.juegos-familia .rv-medir {
+  border: 2px solid #f2b53a;
+  background: #fff8dc;
+  color: #5a3a00;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+}
+.juegos-familia .rv-sin {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
 }
