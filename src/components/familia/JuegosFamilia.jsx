@@ -109,6 +109,7 @@ import {
   rutaHasta,
 } from '../../lib/juegosFamilia/mapas.js'
 import GuiaFamilia, { TarjetaGuia } from './GuiaFamilia.jsx'
+import { bajarGuiaPrimaria } from '../../lib/bajarGuiaFamilia.js'
 import { encargoGratis, esGeneral } from '../../lib/refuerzoCasa.js'
 import { traducirError } from '../../lib/traducirError.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
@@ -1518,7 +1519,15 @@ function Camino({
             {repasosHoy.length > 1 ? ` y ${repasosHoy.length - 1} más` : ''} · 2 min
           </button>
         ) : null}
-        {hechos === lista.length ? <TarjetaGuia hijo={hijo} fin onAbrir={onGuia} /> : null}
+        {lista.length && hechos === lista.length ? (
+          <RegaloFin
+            hijo={hijo}
+            area={area}
+            reto={reto}
+            sigueReto={!reto && Number(hijo.grado) < 6 && retoDelGrado(lista, prog).abierto}
+            onGuia={onGuia}
+          />
+        ) : null}
       </div>
       <div className="m-abajo">
         <button type="button" className="m-pill" onClick={() => cambiarVista('lista')}>
@@ -2285,6 +2294,135 @@ function MiniReto({ reto, sorpresa, conMonedas, onListo, onOtro }) {
         ) : null}
       </div>
     </div>
+  )
+}
+
+// Al superar todo el recorrido (dueño, 10-11-2026): la primera vez, una caja
+// de regalo que el niño abre y de la que sale la guía en PDF; después sólo
+// queda el sello «¡Lo lograron todo!». Que ya se abrió se guarda en el
+// celular: si se borra, lo peor es ver la caja otra vez.
+const claveRegalo = (hijo, area) => `familia-regalo-${hijo.id ?? hijo.apodo}-${area}-${hijo.grado}`
+
+function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
+  const clave = claveRegalo(hijo, area)
+  const [visto, setVisto] = useState(() => {
+    try {
+      return localStorage.getItem(clave) === '1'
+    } catch {
+      return false
+    }
+  })
+  const [abierto, setAbierto] = useState(false)
+  const [estado, setEstado] = useState('')
+  const materia = MATERIAS[area]?.nombre ?? ''
+
+  const bajar = async () => {
+    setEstado('Armando el PDF…')
+    try {
+      await bajarGuiaPrimaria(hijo)
+      setEstado('¡Listo! Revisa tus descargas.')
+    } catch (err) {
+      setEstado(traducirError(err))
+    }
+  }
+  const cerrar = () => {
+    try {
+      localStorage.setItem(clave, '1')
+    } catch {
+      // Sin almacenamiento la caja vuelve a salir; no es grave.
+    }
+    setVisto(true)
+  }
+
+  const sello = (
+    <div className="sello-fin">
+      <img className="ic3d sf-ic" src={img3d(ICONO.trofeo)} alt="" loading="lazy" />
+      <div>
+        <strong>¡Lo lograron todo en {materia}!</strong>
+        <small>
+          {reto
+            ? `Superaron el reto de ${hijo.grado}.°, un grado más arriba.`
+            : `Todos los aprendizajes de ${hijo.grado}.°, superados uno por uno.`}
+          {sigueReto ? ` Pueden seguir con el reto de ${Number(hijo.grado) + 1}.° en Materias.` : ''}
+        </small>
+        <button type="button" className="sf-link" onClick={bajar} disabled={estado === 'Armando el PDF…'}>
+          ⬇ Bajar la guía otra vez
+        </button>
+        <button type="button" className="sf-link" onClick={onGuia}>
+          Ver la guía en la app
+        </button>
+        {estado ? <span className="sf-estado">{estado}</span> : null}
+      </div>
+    </div>
+  )
+
+  if (visto) return sello
+  return (
+    <>
+      {sello}
+      <div className="fiesta" role="dialog" aria-modal="true" aria-label="¡Un regalo!">
+        {abierto ? (
+          <div className="confeti" aria-hidden="true">
+            {Array.from({ length: 32 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  left: `${(i * 37) % 100}%`,
+                  animationDelay: `${(i % 8) * 0.1}s`,
+                  background: COLORES_CONFETI[i % 5],
+                }}
+              />
+            ))}
+          </div>
+        ) : null}
+        <div className={`f-caja super regalo-fin ${abierto ? 'abierto' : ''}`}>
+          {abierto ? (
+            <>
+              <img className="ic3d rf-trofeo" src={img3d(ICONO.trofeo)} alt="" />
+              <h2>¡Lo lograron todo!</h2>
+              <p>
+                {hijo.apodo} superó los aprendizajes de {materia} de {hijo.grado}.°. De regalo, la
+                guía para seguir en casa:
+              </p>
+              <div className="rf-pdf">
+                <span className="rf-hoja" aria-hidden="true">
+                  PDF
+                </span>
+                <span>
+                  <b>Guía para seguir en casa</b>
+                  <small>{hijo.grado}.° de Primaria · para imprimir</small>
+                </span>
+              </div>
+              <button
+                type="button"
+                className="jugar"
+                onClick={bajar}
+                disabled={estado === 'Armando el PDF…'}
+              >
+                ⬇ Descargar mi regalo
+              </button>
+              {estado ? <p className="g-estado">{estado}</p> : null}
+              <button type="button" className="sec" onClick={cerrar}>
+                Listo
+              </button>
+            </>
+          ) : (
+            <>
+              <h2>¡Un regalo para {hijo.apodo}!</h2>
+              <p>Superaron todo el camino de {materia}. Toca la caja para abrirla.</p>
+              <button
+                type="button"
+                className="rf-caja"
+                onClick={() => setAbierto(true)}
+                aria-label="Abrir el regalo"
+              >
+                <img className="ic3d" src={img3d(ICONO.regalo)} alt="" />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </>
   )
 }
 
