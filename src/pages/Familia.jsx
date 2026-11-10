@@ -14,6 +14,7 @@ import {
   codigoValido,
   etapaFamilia,
   formatoCodigo,
+  nombreLegible,
   semanaDe,
 } from '../lib/familia.js'
 import { hayEntradaFamilia, limpiarEntradaFamilia } from '../lib/familiaEntrada.js'
@@ -62,9 +63,9 @@ import {
 } from '../lib/promoIlimitado.js'
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
 import { cargarProgreso } from '../lib/juegosFamilia/progreso.js'
-import { totalMonedas } from '../lib/juegosFamilia/escalera.js'
+import { MATERIAS, totalMonedas } from '../lib/juegosFamilia/escalera.js'
 import { usePantallaFamilia } from '../lib/historialFamilia.js'
-import { img3d } from '../lib/juegosFamilia/imagenes3d.js'
+import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
 
 /**
  * El Espacio familia (ver lib/familia.js). Pensado para el celular del papá o
@@ -120,7 +121,7 @@ export default function Familia() {
       ])
       setHijos(h)
       setRegistros(r)
-      setPropios(p)
+      setPropios(p ? p.map(conNombreLegible) : p)
       setError('')
       const pendiente = codigoPendiente()
       if (pendiente && h.some((x) => x.codigo === pendiente)) {
@@ -180,7 +181,7 @@ export default function Familia() {
       ? { id: delCodigo.ind_id, docente: delCodigo.docente_nombre ?? '' }
       : null
   const alPagar = (h) => {
-    if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? h : x)))
+    if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? conNombreLegible(h) : x)))
     refreshProfile()
   }
   // El pase se paga con créditos (dueño, 06-11-2026): el saldo de la cuenta y
@@ -357,6 +358,7 @@ export default function Familia() {
       onSalir={signOut}
       onAtras={atras ? () => setVista(atras) : undefined}
       amplio={vista === 'inicio' || vista === 'avance'}
+      kusi={hayHijos && vista === 'inicio'}
       pie={
         hayHijos ? (
           <Pestanas
@@ -565,6 +567,7 @@ function Pantalla({
   onAtras,
   pie,
   amplio = false,
+  kusi = false,
   children,
 }) {
   // Un maestro que también es papá entra aquí con su misma cuenta: necesita
@@ -614,11 +617,24 @@ function Pantalla({
             </button>
           </div>
         ) : null}
-        <h1
-          className={`mx-auto mt-3 ${ancho} font-display text-2xl font-extrabold leading-tight md:px-6 md:text-3xl`}
-        >
-          {titulo}
-        </h1>
+        {/* En el Inicio saluda Kusi, la llama de los juegos: la misma del camino. */}
+        <div className={`mx-auto mt-3 flex ${ancho} items-end justify-between gap-3 md:px-6`}>
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-extrabold leading-tight md:text-3xl">
+              {titulo}
+            </h1>
+            {kusi ? (
+              <p className="mt-1 text-sm font-medium text-white/85">¿Jugamos 10 minutos hoy?</p>
+            ) : null}
+          </div>
+          {kusi ? (
+            <img
+              src={img3d('llama')}
+              alt=""
+              className="-mb-10 h-20 w-auto shrink-0 drop-shadow-lg sm:hidden"
+            />
+          ) : null}
+        </div>
       </header>
       <main className={`mx-auto -mt-4 flex ${ancho} flex-col gap-3 px-4 md:px-6`}>{children}</main>
       {pie}
@@ -712,7 +728,7 @@ function TarjetaHijo({ hijo, propio, registros, lugarConocido, onActividad, onPr
           {hijo.estudiante.charAt(0)}
         </span>
         <div className="min-w-0">
-          <p className="truncate font-bold text-slate-900">{hijo.estudiante}</p>
+          <p className="truncate font-bold text-slate-900">{nombreLegible(hijo.estudiante)}</p>
           <p className="text-xs leading-snug text-slate-500">
             {[hijo.curso_label, area].filter(Boolean).join(' · ')}
             {hijo.docente_nombre ? (
@@ -776,8 +792,19 @@ function nombreDePila(nombre) {
     .split(/\s+/)
     .filter(Boolean)
   const pila = p.length >= 3 ? p.slice(2) : p.length === 2 ? p.slice(1) : p
-  return pila.join(' ').slice(0, 40)
+  // «Juan Carlos», no «JUAN CARLOS»: así lo saluda Kusi y así sale en su informe.
+  return nombreLegible(pila.join(' ')).slice(0, 40)
 }
+
+/**
+ * Los hijos creados con el código antes del 09-11-2026 quedaron con el nombre
+ * en MAYÚSCULAS de la nómina. Se muestran legibles sin tocar la base; un nombre
+ * que la familia escribió a su manera se respeta.
+ */
+const conNombreLegible = (h) =>
+  h?.apodo && h.apodo.length > 2 && h.apodo === h.apodo.toUpperCase()
+    ? { ...h, apodo: nombreLegible(h.apodo) }
+    : h
 
 async function crearCaminoDelCodigo(c, lugar) {
   if (!DEPARTAMENTOS_BOLIVIA.includes(lugar.departamento)) throw new Error('Elige el departamento.')
@@ -859,7 +886,7 @@ function TarjetaRefuerzo({ hijo, propio, registros = [], lugarConocido, onPropio
           {hijo.estudiante.charAt(0)}
         </span>
         <div className="min-w-0">
-          <p className="truncate font-bold text-slate-900">{hijo.estudiante}</p>
+          <p className="truncate font-bold text-slate-900">{nombreLegible(hijo.estudiante)}</p>
           <p className="text-xs leading-snug text-slate-500">
             {[hijo.curso_label, area].filter(Boolean).join(' · ')}
             {hijo.docente_nombre ? (
@@ -876,12 +903,9 @@ function TarjetaRefuerzo({ hijo, propio, registros = [], lugarConocido, onPropio
         <strong className="text-slate-800">{hijo.indicador}</strong>
       </p>
       {propio && propio.nivel !== 'Inicial' ? <DatosJuego prog={prog} casa={casa} /> : null}
+      {propio ? <AvanceMaterias hijo={propio} prog={prog} /> : null}
       {propio ? (
-        <button
-          type="button"
-          onClick={onPropio}
-          className="mt-3 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white"
-        >
+        <button type="button" onClick={onPropio} className="boton-familia mt-3 w-full">
           {propio.nivel === 'Inicial' ? '📚 Sus actividades' : '🎮 Su camino y sus juegos'} ›
         </button>
       ) : abierto ? (
@@ -911,7 +935,7 @@ function TarjetaRefuerzo({ hijo, propio, registros = [], lugarConocido, onPropio
         <button
           type="button"
           onClick={() => setAbierto(true)}
-          className="mt-3 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white"
+          className="boton-familia mt-3 w-full"
         >
           Empezar su camino ›
         </button>
@@ -978,7 +1002,7 @@ function Vincular({ primero, inicial = '', propios = [], lugarConocido, onSoltar
       ? 'Matemática y Lenguaje'
       : (AREAS_REFUERZO[encontrado.area_clave]?.nombre ?? '')
     const filas = [
-      ['Estudiante', encontrado.estudiante],
+      ['Estudiante', nombreLegible(encontrado.estudiante)],
       ['Unidad educativa', encontrado.unidad_educativa],
       ['Curso', encontrado.curso_label],
       ['Maestro', encontrado.docente_nombre],
@@ -1409,7 +1433,7 @@ function Avance({ hijos, propios = [], unidos = [], registros }) {
         return (
           <AvanceHijo
             key={h.codigo}
-            titulo={h.estudiante}
+            titulo={nombreLegible(h.estudiante)}
             hijoJuegos={unido}
             etapa={esAprendizaje(h.ind_id) ? null : etapaFamilia(h.nivel)}
             registros={registros.filter(
@@ -1504,6 +1528,7 @@ function AvanceHijo({
           </div>
         ))}
       </div>
+      <AvanceMaterias hijo={hijoJuegos} prog={prog} />
       {jugoDias ? (
         <p className="mt-3 text-sm text-slate-700">
           🎮 Jugó en el celular {jugoDias} {jugoDias === 1 ? 'día' : 'días'} esta semana.
@@ -1953,6 +1978,64 @@ function diasDeJuego(prog) {
   return [...fechas].map((f) => ({ creado: `${f}T12:00:00`, resultado: 'si', juego: true }))
 }
 
+/**
+ * Cuánto lleva superado en cada materia (Primaria): la misma barra que ve
+ * adentro de los juegos, ya en la tarjeta del Inicio y en «Así van tus hijos».
+ */
+function AvanceMaterias({ hijo, prog }) {
+  if (hijo?.nivel !== 'Primaria' || prog === null) return null
+  const areas = aprendizajesDelHijo(hijo).filter((x) => MATERIAS[x.area])
+  if (!areas.length) return null
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      {areas.map(({ area, aprendizajes }) => {
+        const ok = aprendizajes.filter((a) => prog?.[a.id]?.nivel === 'OK').length
+        const empezados = aprendizajes.filter((a) => prog?.[a.id]?.historial?.length).length
+        return (
+          <div key={area} className="flex items-center gap-2.5">
+            <img
+              src={img3d(ICONO_MATERIA[area])}
+              alt=""
+              className="h-8 w-8 shrink-0"
+              loading="lazy"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="font-bold text-slate-800">{MATERIAS[area].nombre}</span>
+                <span className="text-slate-500">
+                  {ok
+                    ? `${ok} de ${aprendizajes.length} superados`
+                    : empezados
+                      ? `${empezados} de ${aprendizajes.length} empezados`
+                      : 'Por empezar'}
+                </span>
+              </div>
+              <div
+                className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100"
+                role="img"
+                aria-label={`${MATERIAS[area].nombre}: ${ok} de ${aprendizajes.length} superados`}
+              >
+                {/* Lo empezado se ve clarito y lo superado, lleno: con un día de juego ya hay barra. */}
+                <div
+                  className="h-full rounded-full bg-success/30"
+                  style={{ width: `${(Math.max(empezados, ok) / aprendizajes.length) * 100}%` }}
+                >
+                  <div
+                    className="h-full rounded-full bg-success"
+                    style={{
+                      width: `${empezados || ok ? (ok / Math.max(empezados, ok)) * 100 : 0}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 /** Monedas, superados y días de esta semana: para que la tarjeta cuente cómo va. */
 function DatosJuego({ prog, casa = [] }) {
   // Lunes a domingo, igual que «Así van tus hijos»: un día cuenta si jugó o si
@@ -2003,16 +2086,17 @@ function TarjetaPropio({ hijo, registros, onAbrir }) {
         </div>
       </div>
       {conJuegos ? <DatosJuego prog={prog} casa={casa} /> : null}
+      <AvanceMaterias hijo={hijo} prog={prog} />
       <button
         type="button"
         onClick={onAbrir}
-        className="mt-3 flex w-full items-center gap-3 rounded-xl bg-primary/10 p-3 text-left"
+        className="boton-familia mt-3 flex w-full items-center gap-3 text-left"
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-primary">
+          <span className="block text-base font-extrabold">
             {hijo.nivel === 'Inicial' ? 'Elegir qué practicar hoy' : '🎮 Jugar y practicar hoy'}
           </span>
-          <span className="text-xs text-slate-600">
+          <span className="block text-xs font-medium text-white/85">
             {veces
               ? `Practicaron ${veces} ${veces === 1 ? 'vez' : 'veces'} esta semana`
               : hijo.nivel === 'Primaria'
@@ -2024,7 +2108,7 @@ function TarjetaPropio({ hijo, registros, onAbrir }) {
         </span>
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-lg"
         >
           ›
         </span>

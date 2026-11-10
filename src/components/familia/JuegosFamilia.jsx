@@ -175,9 +175,13 @@ export default function JuegosFamilia({
   // Cada pantalla deja su paso en el historial: el atrás del celular vuelve a
   // la anterior (lib/historialFamilia.js). Un juego y lo que sale de él (su
   // resultado, el reto, la actividad siguiente) cuentan como un solo paso.
-  const [pantalla, setPantalla] = usePantallaFamilia(1, () => primeraPantalla(hijo, pase, encargo), {
-    reemplazar: pasoDeJuego,
-  })
+  const [pantalla, setPantalla] = usePantallaFamilia(
+    1,
+    () => primeraPantalla(hijo, pase, encargo),
+    {
+      reemplazar: pasoDeJuego,
+    },
+  )
   // Que el QR no vuelva a abrir la tiendita al recargar o al cambiar de hijo.
   useEffect(() => {
     try {
@@ -309,18 +313,20 @@ export default function JuegosFamilia({
   const gratis = gratisPorMateria(aprendizajes)
   // El aprendizaje que mandó el maestro nunca lleva candado: es el refuerzo de
   // la escuela. «En general» sí, pasada la prueba (dueño, 09-11-2026).
-  const conCandado = (a) => !encargoGratis(encargo?.id, a.id) && juegoConCandado(pase?.estado, a, gratis)
+  const conCandado = (a) =>
+    !encargoGratis(encargo?.id, a.id) && juegoConCandado(pase?.estado, a, gratis)
   const abrirPase = () => setPantalla((p) => ({ tipo: 'pase', desde: p }))
-  const delMaestro = encargoGratis(encargo?.id, encargo?.id)
-    ? { docente: encargo.docente }
-    : null
-  const franjaPase = <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} delMaestro={delMaestro} />
+  const delMaestro = encargoGratis(encargo?.id, encargo?.id) ? { docente: encargo.docente } : null
+  const franjaPase = (
+    <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} delMaestro={delMaestro} />
+  )
   // Varios juegos por aprendizaje (31-10-2026): «▶ Jugar» va rotando entre
   // ellos para que cada día toque una forma distinta; también se puede elegir.
   const jugar = (id, reto = false, variante) => {
     const a = buscar(id)
     // La prueba de cierre del refuerzo en casa (pruebaInicio.js).
-    if (variante === CIERRE) return setPantalla({ tipo: 'juego', id, prueba: 'cierre', vez: Date.now() })
+    if (variante === CIERRE)
+      return setPantalla({ tipo: 'juego', id, prueba: 'cierre', vez: Date.now() })
     if (a && conCandado(a)) return abrirPase()
     // La tiendita va aparte de la rotación: es un juego largo que se elige.
     if (variante === TIENDITA) return setPantalla({ tipo: 'tiendita', id, vez: Date.now() })
@@ -638,7 +644,14 @@ export default function JuegosFamilia({
             aviso={
               <>
                 {aviso}
-                {franjaPase}
+                {/* En el mapa la franja va en una línea: no tapa el camino. */}
+                <TarjetaPase
+                  hijo={hijo}
+                  pase={pase}
+                  onAbrir={abrirPase}
+                  delMaestro={delMaestro}
+                  corto
+                />
               </>
             }
             candado={conCandado}
@@ -821,10 +834,10 @@ function Cerrado({ a, hijo, cierre, docente, onCamino }) {
         )}
       </ul>
       <div className="u-familia">
-        <b>Para la familia:</b> en la Estrategia Nacional esto es «
-        {QUE_SIGNIFICA[nivel].estrategia}». El resultado y todo su recorrido le llegan a su
-        maestro{docente ? ` (Prof. ${docente})` : ''}. Pueden seguir jugando: lo aprendido se
-        afirma con los repasos.
+        <b>Para la familia:</b> en la Estrategia Nacional esto es «{QUE_SIGNIFICA[nivel].estrategia}
+        ». El resultado y todo su recorrido le llegan a su maestro
+        {docente ? ` (Prof. ${docente})` : ''}. Pueden seguir jugando: lo aprendido se afirma con
+        los repasos.
       </div>
       <div className="trabajo">
         <span className="eti">📌 Aprendizaje</span>
@@ -930,7 +943,13 @@ function Materias({ aprendizajes, prog, hoy, hijo, maestro, total, onAlbum, onAr
         </div>
         <div className="fam-col">
           <div className="papa-titulo">Para la mamá o el papá</div>
-          <TarjetaInforme hijo={hijo} aprendizajes={aprendizajes} prog={prog} hoy={hoy} maestro={maestro} />
+          <TarjetaInforme
+            hijo={hijo}
+            aprendizajes={aprendizajes}
+            prog={prog}
+            hoy={hoy}
+            maestro={maestro}
+          />
           <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
           <div className="semana">
             <div className="eti-s">
@@ -1002,11 +1021,21 @@ function Materias({ aprendizajes, prog, hoy, hijo, maestro, total, onAlbum, onAr
  * hizo hasta hoy (lib/informeFamilia.js). Gratis y cuando quieran. jsPDF y los
  * dibujos se bajan recién al tocar, para no pesar al abrir el Espacio familia.
  */
-export function TarjetaInforme({ hijo, aprendizajes = [], prog, hoy, maestro = '', nivel = 'Primaria' }) {
+export function TarjetaInforme({
+  hijo,
+  aprendizajes = [],
+  prog,
+  hoy,
+  maestro = '',
+  nivel = 'Primaria',
+}) {
   const sec = nivel === 'Secundaria'
   const [estado, setEstado] = useState('')
   // Antes de bajarlo, cuánto le falta para que salga completo (dueño, 09-11-2026).
-  const falta = useMemo(() => faltaParaInforme({ aprendizajes, prog, nivel }), [aprendizajes, prog, nivel])
+  const falta = useMemo(
+    () => faltaParaInforme({ aprendizajes, prog, nivel }),
+    [aprendizajes, prog, nivel],
+  )
   const [avisar, setAvisar] = useState(false)
   const unidad = sec ? ['capacidad', 'capacidades'] : ['aprendizaje', 'aprendizajes']
   const cuantos = (n) => `${n} ${n === 1 ? unidad[0] : unidad[1]}`
@@ -1015,16 +1044,15 @@ export function TarjetaInforme({ hijo, aprendizajes = [], prog, hoy, maestro = '
     setAvisar(false)
     setEstado('armando')
     try {
-      const [informe, pdf, { imagenesInforme }, { descargarPdf }, datosCasa] =
-        await Promise.all([
-          import('../../lib/informeFamilia.js'),
-          import('../../lib/informeFamiliaPdf.js'),
-          import('../../lib/informeFamiliaImagenes.js'),
-          import('../../lib/descargarArchivo.js'),
-          // Sin las actividades del curso, la columna «En casa» lleva un consejo
-          // corto. Las de Secundaria ya vienen con el informe.
-          sec ? null : cargarActividadesAprendizaje(aprendizajes[0]?.id).catch(() => null),
-        ])
+      const [informe, pdf, { imagenesInforme }, { descargarPdf }, datosCasa] = await Promise.all([
+        import('../../lib/informeFamilia.js'),
+        import('../../lib/informeFamiliaPdf.js'),
+        import('../../lib/informeFamiliaImagenes.js'),
+        import('../../lib/descargarArchivo.js'),
+        // Sin las actividades del curso, la columna «En casa» lleva un consejo
+        // corto. Las de Secundaria ya vienen con el informe.
+        sec ? null : cargarActividadesAprendizaje(aprendizajes[0]?.id).catch(() => null),
+      ])
       const inf = informe.armarInformeFamilia({
         hijo: { ...hijo, curso: cursoDelHijo(hijo) },
         aprendizajes: sec ? informe.capacidadesComoAprendizajes() : aprendizajes,
@@ -1041,7 +1069,8 @@ export function TarjetaInforme({ hijo, aprendizajes = [], prog, hoy, maestro = '
       setEstado('error')
     }
   }
-  const lista = (l) => (l.length > 3 ? `${l.slice(0, 3).join(', ')} y ${l.length - 3} más` : l.join(', '))
+  const lista = (l) =>
+    l.length > 3 ? `${l.slice(0, 3).join(', ')} y ${l.length - 3} más` : l.join(', ')
   return (
     <div className="tarjeta-informe">
       <button
@@ -1053,7 +1082,9 @@ export function TarjetaInforme({ hijo, aprendizajes = [], prog, hoy, maestro = '
       >
         <img className="ic3d tg-ic" src={img3d(ICONO.trofeo)} alt="" loading="lazy" />
         <span>
-          <strong>{estado === 'armando' ? 'Armando el informe…' : `Descargar el informe de ${hijo.apodo}`}</strong>
+          <strong>
+            {estado === 'armando' ? 'Armando el informe…' : `Descargar el informe de ${hijo.apodo}`}
+          </strong>
           <small>
             {estado === 'error'
               ? 'No se pudo armar el informe. Revisen la señal y vuelvan a tocar.'
@@ -1080,8 +1111,8 @@ export function TarjetaInforme({ hijo, aprendizajes = [], prog, hoy, maestro = '
             ) : null}
             {falta.sinCierre.length ? (
               <li>
-                La prueba de cierre en {cuantos(falta.sinCierre.length)}: {lista(falta.sinCierre)}. Aparece
-                al llegar a ⭐ «Ya lo hace» o a las dos semanas de la prueba de inicio.
+                La prueba de cierre en {cuantos(falta.sinCierre.length)}: {lista(falta.sinCierre)}.
+                Aparece al llegar a ⭐ «Ya lo hace» o a las dos semanas de la prueba de inicio.
               </li>
             ) : null}
           </ul>
@@ -1188,8 +1219,9 @@ function Camino({
   // Lo que mandó el maestro. Con «En general» (toda la materia): primero el
   // que ya tiene prueba de cierre, si no, el siguiente del camino.
   const aEncargo = esGeneral(encargo?.id)
-    ? (lista.find((x) => x.modo === 'juego' && tocaPruebaCierre(prog[x.id] ?? progresoVacio(), hoy)) ??
-      siguienteDe(lista, prog))
+    ? (lista.find(
+        (x) => x.modo === 'juego' && tocaPruebaCierre(prog[x.id] ?? progresoVacio(), hoy),
+      ) ?? siguienteDe(lista, prog))
     : lista.find((x) => x.id === encargo?.id)
 
   const irAKusi = (suave) => {
@@ -1561,6 +1593,7 @@ function TarjetaParada({
   const casa = actividadDeAprendizaje(a.id, nivel)
   const ultimo = pr.historial?.[pr.historial.length - 1]
   const dif = ORDEN.indexOf(tocado) - ORDEN.indexOf(pr.nivel)
+  const sinEmpezar = !sup && !(pr.historial ?? []).length
   return (
     <div className="p-tarjeta">
       <div className="dom">
@@ -1578,11 +1611,25 @@ function TarjetaParada({
       <div className="h-nivel">
         <IcEscalon nivel={pr.nivel} />
         <span>
-          <small>
-            {aqui ? 'Aquí está Kusi · ' : 'Está en · '}
-            {QUE_SIGNIFICA[pr.nivel === 'OK' ? 'L' : pr.nivel]?.estrategia ?? ''}
-          </small>
-          <b>{ESCALON[pr.nivel]?.replace(/^\S+\s/, '')}</b>
+          {/* Sin haber jugado nunca no se le pone «No logrado»: todavía nadie lo midió. */}
+          {sinEmpezar ? (
+            <>
+              <small>{aqui ? 'Aquí está Kusi · ' : ''}Todavía no empezó</small>
+              <b>
+                {a.modo === 'juego'
+                  ? 'Una prueba de 3 min dice dónde empieza'
+                  : 'Empiecen por la actividad en casa'}
+              </b>
+            </>
+          ) : (
+            <>
+              <small>
+                {aqui ? 'Aquí está Kusi · ' : 'Está en · '}
+                {QUE_SIGNIFICA[pr.nivel === 'OK' ? 'L' : pr.nivel]?.estrategia ?? ''}
+              </small>
+              <b>{ESCALON[pr.nivel]?.replace(/^\S+\s/, '')}</b>
+            </>
+          )}
         </span>
       </div>
       {dif > 0 && !sup ? (
@@ -2292,7 +2339,13 @@ function guardarRonda(clave, { nivel, variante, prueba, j }) {
   try {
     localStorage.setItem(
       clave,
-      JSON.stringify({ fecha: hoyLocal(), nivel, variante: variante ?? null, prueba: prueba || false, j }),
+      JSON.stringify({
+        fecha: hoyLocal(),
+        nivel,
+        variante: variante ?? null,
+        prueba: prueba || false,
+        j,
+      }),
     )
   } catch {
     /* sin almacenamiento: empezará de nuevo */
@@ -2521,6 +2574,10 @@ function Juego({
         j.intentos === 0 && !e.abierta && !((e.tipo === 'oral' || e.relato) && j.vioTexto)
           ? 'solo'
           : 'ayuda'
+      // Racha: las que va resolviendo solo, una tras otra (09-11-2026). No da
+      // monedas ni se pierde nada al cortarla: sólo anima a seguir.
+      let racha = r === 'solo' ? 1 : 0
+      for (let k = j.i - 1; racha && k >= 0 && j.res[k] === 'solo'; k -= 1) racha += 1
       setJ((x) => ({
         ...x,
         res: Object.assign([...x.res], { [x.i]: r }),
@@ -2528,9 +2585,11 @@ function Juego({
           ok: true,
           elegida: String(o),
           texto:
-            r === 'solo'
-              ? pick(['¡Muy bien!', '¡Eso es!', '¡Bien hecho!', '¡Genial!'])
-              : '¡Bien! Lo resolviste con ayuda.',
+            r !== 'solo'
+              ? '¡Bien! Lo resolviste con ayuda.'
+              : racha >= 3 && !prueba
+                ? `¡${racha} seguidas tú solo! 🔥`
+                : pick(['¡Muy bien!', '¡Eso es!', '¡Bien hecho!', '¡Genial!']),
         },
       }))
       return
@@ -2810,7 +2869,9 @@ function Juego({
                 ? 'ok'
                 : (j.marca && s === j.marca.elegida) || (e.descartadas ?? []).includes(s)
                   ? 'mal'
-                  : ''
+                  : j.marca
+                    ? 'resto'
+                    : ''
             return (
               <button
                 key={s}
@@ -2873,16 +2934,16 @@ function Juego({
                       : prueba === 'cierre' && j.i === 0
                         ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda, para ver todo lo que aprendiste.`
                         : prueba && j.i === 0
-                        ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda. Si no sabes, no pasa nada: así elijo tu juego.`
-                        : prueba
-                          ? 'Tranquilo, contesta lo que sepas.'
-                          : j.i === 0
-                            ? `¡Hola, ${hijo.apodo}! Elige la respuesta. Si no te sale, te ayudo.`
-                            : pick([
-                                'Tú puedes 💪',
-                                'Piensa con calma.',
-                                '¡Vamos por la siguiente!',
-                              ])
+                          ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda. Si no sabes, no pasa nada: así elijo tu juego.`
+                          : prueba
+                            ? 'Tranquilo, contesta lo que sepas.'
+                            : j.i === 0
+                              ? `¡Hola, ${hijo.apodo}! Elige la respuesta. Si no te sale, te ayudo.`
+                              : pick([
+                                  'Tú puedes 💪',
+                                  'Piensa con calma.',
+                                  '¡Vamos por la siguiente!',
+                                ])
           }
           clave={`${j.i}-${j.marca ? 'm' : j.pista ? 'p' : 'e'}`}
         />
