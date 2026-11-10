@@ -474,3 +474,143 @@ export const ADIVINANZAS = {
 }
 
 export { pick as pickC, mezclar as mezclarC, rnd as rndC }
+
+// ── Para 2.° a 6.° (dueño, 10-11-2026: «esa mejora y calidad la quiero en toda
+// primaria»). Antes cada gráfico traía siempre las mismas 3 o 4 filas (papa,
+// choclo y tomate; manzana, pera y durazno; ovejas, llamas y vacas). Aquí cada
+// gráfico saca otras del mismo tipo, para que la pregunta siga teniendo sentido
+// («bolsas de cebolla», «kilos de mango», «inscritos en danza»).
+
+/** Verduras de la feria: se venden en bolsas o arrobas. */
+export const VERDURAS = [
+  ['🥔', 'Papa'],
+  ['🌽', 'Choclo'],
+  ['🍅', 'Tomate'],
+  ['🥕', 'Zanahoria'],
+  ['🧅', 'Cebolla'],
+  ['🥬', 'Lechuga'],
+  ['🌶️', 'Locoto'],
+  ['🥒', 'Pepino'],
+  ['🎃', 'Zapallo'],
+  ['🍠', 'Camote'],
+  ['🥜', 'Maní'],
+  ['🫑', 'Pimentón'],
+]
+
+/** Frutas: se venden por kilo. */
+export const FRUTAS = [
+  ['🍎', 'Manzana'],
+  ['🍐', 'Pera'],
+  ['🍑', 'Durazno'],
+  ['🍇', 'Uva'],
+  ['🍊', 'Mandarina'],
+  ['🍌', 'Plátano'],
+  ['🥭', 'Mango'],
+  ['🍓', 'Frutilla'],
+  ['🍍', 'Piña'],
+  ['🍉', 'Sandía'],
+  ['🥑', 'Palta'],
+  ['🍋', 'Limón'],
+  ['🍒', 'Cereza'],
+]
+
+/** Animales de la granja, con su género para «las ovejas» / «los chanchos». */
+export const GRANJA = [
+  ['🐑', 'Ovejas', true],
+  ['🦙', 'Llamas', true],
+  ['🐄', 'Vacas', true],
+  ['🐔', 'Gallinas', true],
+  ['🐖', 'Chanchos', false],
+  ['🦆', 'Patos', false],
+  ['🐐', 'Cabras', true],
+  ['🐴', 'Caballos', false],
+  ['🐇', 'Conejos', false],
+  ['🐹', 'Cuyes', false],
+]
+
+/** Talleres de la escuela. */
+export const TALLERES = [
+  ['📚', 'Lectura'],
+  ['⚽', 'Deporte'],
+  ['🎨', 'Arte'],
+  ['🎵', 'Música'],
+  ['💃', 'Danza'],
+  ['♟️', 'Ajedrez'],
+  ['🎭', 'Teatro'],
+  ['🌱', 'Huerto'],
+  ['🍳', 'Cocina'],
+  ['🔬', 'Ciencia'],
+]
+
+/** Deportes y juegos preferidos. */
+export const DEPORTES = [
+  ['⚽', 'Fútbol'],
+  ['🏐', 'Vóley'],
+  ['🏀', 'Básquet'],
+  ['♟️', 'Ajedrez'],
+  ['🏃', 'Atletismo'],
+  ['🏓', 'Ping pong'],
+  ['🚴', 'Ciclismo'],
+  ['🏊', 'Natación'],
+  ['🤸', 'Gimnasia'],
+]
+
+/** Cómo llegan a la escuela. */
+export const TRANSPORTE = [
+  ['🚌', 'Micro'],
+  ['🚶', 'A pie'],
+  ['🚲', 'Bici'],
+  ['🚗', 'Auto'],
+  ['🛵', 'Moto'],
+  ['🚡', 'Teleférico'],
+  ['🚕', 'Trufi'],
+]
+
+/** Bebidas preferidas. */
+export const BEBIDAS = [
+  ['🧃', 'Jugo'],
+  ['🥤', 'Refresco'],
+  ['🥛', 'Leche'],
+  ['💧', 'Agua'],
+  ['🍵', 'Mate'],
+  ['☕', 'Api'],
+  ['🍹', 'Mocochinchi'],
+]
+
+/** En qué se van las horas de la semana. */
+export const ACTIVIDADES = [
+  ['📱', 'Celular'],
+  ['📺', 'Tele'],
+  ['📖', 'Leer'],
+  ['⚽', 'Jugar'],
+  ['🧹', 'Ayudar en casa'],
+  ['📝', 'Tareas'],
+  ['🎵', 'Música'],
+]
+
+/** Puestos de comida de la feria (lo que vende cada uno). */
+export const PUESTOS_FERIA = [
+  ['🥟', 'salteñas'],
+  ['🍦', 'helados'],
+  ['🥤', 'refrescos'],
+  ['🌽', 'choclos'],
+  ['🍞', 'panes'],
+  ['🍢', 'anticuchos'],
+  ['🥪', 'sándwiches de chola'],
+  ['🍩', 'buñuelos'],
+  ['🍮', 'gelatinas'],
+  ['🥐', 'cuñapés'],
+]
+
+/** `k` filas al azar de un banco, como «🥔 Papa». Con `minus` el nombre va en minúscula. */
+export const etiquetas = (banco, k, { minus = false } = {}) =>
+  mezclar(banco)
+    .slice(0, k)
+    .map(([e, n]) => `${e} ${minus ? n.toLowerCase() : n}`)
+
+/** «🥔 Papa» → «papa»; también con nombres de varias palabras («a pie»). */
+export const nombreDe = (etiqueta) => String(etiqueta).split(' ').slice(1).join(' ').toLowerCase()
+
+/** ¿El animal de la granja es femenino? («las ovejas», «los chanchos») */
+export const esFem = (etiqueta) =>
+  GRANJA.find(([, n]) => nombreDe(etiqueta) === n.toLowerCase())?.[2] ?? true
