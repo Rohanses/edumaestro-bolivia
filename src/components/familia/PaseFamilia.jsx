@@ -13,7 +13,7 @@ const fechaLarga = (ms) =>
  * La franja del pase sobre las materias: cuánto le queda de prueba o de pase,
  * o que se terminó. Toda la franja abre la pantalla del pase.
  */
-export function TarjetaPase({ hijo, pase, onAbrir, delMaestro = null }) {
+export function TarjetaPase({ hijo, pase, onAbrir, delMaestro = null, corto = false }) {
   if (!pase || pase.estado === 'abierto') return null
   // Lo que mandó el maestro (un solo aprendizaje) sigue gratis siempre: la
   // franja lo dice, para que nadie crea que perdió el refuerzo de la escuela.
@@ -36,11 +36,22 @@ export function TarjetaPase({ hijo, pase, onAbrir, delMaestro = null }) {
         : `Desde ${PLANES_PASE.semana.creditos} créditos la semana. Lo de casa y un juego por materia siguen gratis ›`,
     },
   }[pase.estado]
+  // Corta sólo mientras los juegos están abiertos: cuando se cierra, el texto
+  // completo importa (qué sigue gratis y cuánto cuesta).
+  const chico = corto && pase.estado !== 'cerrado'
   return (
-    <button type="button" className={`tarjeta-pase ${pase.estado}`} onClick={onAbrir}>
-      <strong>{txt.t}</strong>
-      <span>{txt.s}</span>
-      {pase.estado === 'prueba' ? (
+    <button
+      type="button"
+      className={`tarjeta-pase ${pase.estado} ${chico ? 'corto' : ''}`}
+      onClick={onAbrir}
+      aria-label={chico ? `${txt.t}. Ver el Pase familia` : undefined}
+    >
+      <strong>
+        {txt.t}
+        {chico ? ' ›' : ''}
+      </strong>
+      {chico ? null : <span>{txt.s}</span>}
+      {pase.estado === 'prueba' && !chico ? (
         <i className="pase-barra">
           <b style={{ width: `${(pase.dias / DIAS_PRUEBA) * 100}%` }} />
         </i>
