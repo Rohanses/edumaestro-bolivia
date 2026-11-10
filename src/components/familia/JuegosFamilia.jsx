@@ -30,6 +30,8 @@ import {
   sumarMonedas,
   tocaMiniReto,
   totalMonedas,
+  MONEDAS_PARA_RETO,
+  retoDelGrado,
   ORDEN,
   cambiarNivel,
   cerrarCasa,
@@ -126,6 +128,17 @@ import './juegosFamilia.css'
  * `Marco` es la pantalla verde del Espacio familia y `verActividad` dibuja la
  * actividad en casa de siempre; vienen de la página para no duplicarlas.
  */
+/** Los aprendizajes de Primaria de un grado, con su modo (juego o en casa). */
+function aprendizajesDelGrado(grado) {
+  return APRENDIZAJES.filter(
+    (a) => a.nivel === 'Primaria' && a.grado === Number(grado) && MATERIAS[a.area],
+  ).map((a) => ({
+    ...a,
+    texto: a.texto.replace(/\.$/, ''),
+    modo: modoDe(a.id),
+  }))
+}
+
 // También los del grado anterior: «Primero la base» (lib/juegosFamilia/base.js).
 function buscarEn(aprendizajes, id) {
   const a = aprendizajes.find((x) => x.id === id)
@@ -200,19 +213,13 @@ export default function JuegosFamilia({
   const [, setActividadesListas] = useState(false)
   const hoy = fechaLocal()
 
-  const aprendizajes = useMemo(
-    () =>
-      APRENDIZAJES.filter(
-        (a) => a.nivel === 'Primaria' && a.grado === Number(hijo.grado) && MATERIAS[a.area],
-      ).map((a) => ({
-        ...a,
-        texto: a.texto.replace(/\.$/, ''),
-        modo: modoDe(a.id),
-      })),
-    [hijo.grado],
-  )
+  const aprendizajes = useMemo(() => aprendizajesDelGrado(hijo.grado), [hijo.grado])
+  // El grado siguiente, para el reto que se abre con monedas (dueño, 10-11-2026).
+  // Sólo se juega desde su mapa: el informe y la semana siguen siendo de su curso.
+  const delSiguiente = useMemo(() => aprendizajesDelGrado(Number(hijo.grado) + 1), [hijo.grado])
+  const todos = useMemo(() => [...aprendizajes, ...delSiguiente], [aprendizajes, delSiguiente])
 
-  const buscar = (id) => buscarEn(aprendizajes, id)
+  const buscar = (id) => buscarEn(todos, id)
 
   useEffect(() => {
     let vivo = true
@@ -272,7 +279,15 @@ export default function JuegosFamilia({
     )
   }
 
-  const delArea = (area) => aprendizajes.filter((a) => a.area === area)
+  const delArea = (area, grado = Number(hijo.grado)) =>
+    todos.filter((a) => a.area === area && a.grado === Number(grado))
+  // Al volver al mapa desde un juego del reto, vuelve al mapa del reto.
+  const alCamino = (area, grado) =>
+    setPantalla(
+      Number(grado) > Number(hijo.grado)
+        ? { tipo: 'camino', area, grado }
+        : { tipo: 'camino', area },
+    )
   const total = totalMonedas(prog)
   const cerrarFiesta = () => setFiestas((f) => f.slice(1))
   const capa = (
@@ -369,7 +384,7 @@ export default function JuegosFamilia({
   const pasos = {
     onNivel: abrir,
     onAprendizaje: abrir,
-    onCamino: (area) => setPantalla({ tipo: 'camino', area }),
+    onCamino: (area, grado) => alCamino(area, grado),
   }
 
   if (pantalla.tipo === 'actividad') {
@@ -389,7 +404,7 @@ export default function JuegosFamilia({
             pie: a ? (
               <SiguientePaso
                 a={a}
-                lista={delArea(a.area)}
+                lista={delArea(a.area, a.grado)}
                 pr={prDe(id)}
                 nivelAntes={pantalla.nivelAntes}
                 ganadas={pantalla.monedas}
@@ -397,11 +412,7 @@ export default function JuegosFamilia({
                 {...pasos}
               />
             ) : null,
-            onVolver: () =>
-              setPantalla({
-                tipo: 'camino',
-                area: buscar(id)?.area ?? 'mat',
-              }),
+            onVolver: () => alCamino(buscar(id)?.area ?? 'mat', buscar(id)?.grado),
             onRegistrado: alRegistrar,
           })}
         </Fragment>
@@ -444,7 +455,7 @@ export default function JuegosFamilia({
             prueba={pantalla.prueba}
             variante={pantalla.variante}
             hijo={hijo}
-            onSalir={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onSalir={() => alCamino(a.area, a.grado)}
             onSaltarPrueba={() => {
               // Prefiere empezar desde el primer escalón: se anota como prueba
               // hecha para no volver a ofrecerla.
@@ -482,7 +493,7 @@ export default function JuegosFamilia({
             hijo={hijo}
             cierre={pantalla.cierre}
             onJugar={() => jugar(a.id)}
-            onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onCamino={() => alCamino(a.area, a.grado)}
           />
         </div>
         {capa}
@@ -501,7 +512,7 @@ export default function JuegosFamilia({
             hijo={hijo}
             cierre={pantalla.cierre}
             docente={encargo?.docente}
-            onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onCamino={() => alCamino(a.area, a.grado)}
           />
         </div>
         {capa}
@@ -538,11 +549,7 @@ export default function JuegosFamilia({
             <button type="button" className="jugar" onClick={() => jugar(a.id, true)}>
               Otra carrera
             </button>
-            <button
-              type="button"
-              className="sec"
-              onClick={() => setPantalla({ tipo: 'camino', area: a.area })}
-            >
+            <button type="button" className="sec" onClick={() => alCamino(a.area, a.grado)}>
               Volver al camino
             </button>
           </div>
@@ -562,10 +569,10 @@ export default function JuegosFamilia({
             hijo={hijo}
             {...pantalla}
             pr={prDe(a.id)}
-            lista={delArea(a.area)}
+            lista={delArea(a.area, a.grado)}
             pasos={pasos}
             total={total}
-            onCamino={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onCamino={() => alCamino(a.area, a.grado)}
             onOtra={() => jugar(a.id, false, pantalla.fin?.tiendita ? TIENDITA : undefined)}
             onReto={() => jugar(a.id, true)}
             onCasa={() => abrirCasa(a, pantalla.nivelJugado)}
@@ -611,7 +618,7 @@ export default function JuegosFamilia({
             a={a}
             pr={pr}
             hijo={hijo}
-            onSalir={() => setPantalla({ tipo: 'camino', area: a.area })}
+            onSalir={() => alCamino(a.area, a.grado)}
             onTerminar={(fin) => cerrarJuego(a, pr, { ...fin, tiendita: true })}
           />
         </div>
@@ -637,10 +644,11 @@ export default function JuegosFamilia({
         <div className="mx-auto max-w-md px-4 pb-10">
           <Camino
             area={pantalla.area}
-            lista={delArea(pantalla.area)}
+            lista={delArea(pantalla.area, pantalla.grado)}
             prog={prog}
             hoy={hoy}
-            hijo={hijo}
+            hijo={pantalla.grado ? { ...hijo, grado: pantalla.grado } : hijo}
+            reto={Boolean(pantalla.grado)}
             aviso={
               <>
                 {aviso}
@@ -693,7 +701,8 @@ export default function JuegosFamilia({
           maestro={encargo?.docente ? `Prof. ${encargo.docente}` : ''}
           total={total}
           onAlbum={() => setPantalla({ tipo: 'album' })}
-          onArea={(area) => setPantalla({ tipo: 'camino', area })}
+          onArea={(area, grado) => alCamino(area, grado)}
+          delSiguiente={delSiguiente}
           onGuia={() => setPantalla({ tipo: 'guia' })}
         />
       </div>
@@ -888,7 +897,18 @@ function Barra({ n, t }) {
 }
 
 // ── Materias: Matemática y Lenguaje, con su avance; abajo, lo del papá ─────────
-function Materias({ aprendizajes, prog, hoy, hijo, maestro, total, onAlbum, onArea, onGuia }) {
+function Materias({
+  aprendizajes,
+  prog,
+  hoy,
+  hijo,
+  maestro,
+  total,
+  onAlbum,
+  onArea,
+  onGuia,
+  delSiguiente = [],
+}) {
   const min = minutosHoy(hijo.id)
   const semana = resumenSemana(aprendizajes, prog, hoy)
   const ganadas = aprendizajes.filter((a) => prog[a.id]?.nivel === 'OK')
@@ -939,6 +959,49 @@ function Materias({ aprendizajes, prog, hoy, hijo, maestro, total, onAlbum, onAr
                     ›
                   </span>
                 </button>
+              )
+            })}
+            {Object.keys(MATERIAS).map((area) => {
+              const sig = delSiguiente.filter((a) => a.area === area)
+              if (!sig.length) return null
+              const g = Number(hijo.grado) + 1
+              const r = retoDelGrado(
+                aprendizajes.filter((a) => a.area === area),
+                prog,
+              )
+              const m = MATERIAS[area]
+              return r.abierto ? (
+                <button
+                  key={`reto-${area}`}
+                  type="button"
+                  className="reto-grado abierto"
+                  onClick={() => onArea(area, g)}
+                >
+                  <Ic n={ICONO.cohete} />{' '}
+                  <b>
+                    Reto: {m.nombre} de {g}.°
+                  </b>
+                  <small>¡Lo abriste con tus monedas!</small>
+                </button>
+              ) : (
+                <div key={`reto-${area}`} className="reto-grado">
+                  <span aria-hidden="true">🔒</span>
+                  <span>
+                    <b>
+                      {m.nombre} de {g}.°
+                    </b>
+                    <small>
+                      Se abre con {MONEDAS_PARA_RETO} monedas de {m.nombre}. Te faltan {r.faltan}.
+                    </small>
+                    <i className="reto-barra">
+                      <i
+                        style={{
+                          width: `${Math.min(100, (r.monedas * 100) / MONEDAS_PARA_RETO)}%`,
+                        }}
+                      />
+                    </i>
+                  </span>
+                </div>
               )
             })}
           </div>
@@ -1158,6 +1221,7 @@ function Camino({
   onGuia = () => {},
   areas = [],
   onCambiarArea = () => {},
+  reto = false,
 }) {
   const m = MATERIAS[area]
   const mapa = mapaDe(area)
@@ -1294,7 +1358,10 @@ function Camino({
                     className="medio-dia"
                     style={
                       paradas[i * 4 + 2].x > 55
-                        ? { right: `${100 - paradas[i * 4 + 2].x + 9}%`, top: `${paradas[i * 4 + 2].y}%` }
+                        ? {
+                            right: `${100 - paradas[i * 4 + 2].x + 9}%`,
+                            top: `${paradas[i * 4 + 2].y}%`,
+                          }
                         : { left: `${paradas[i * 4 + 2].x + 9}%`, top: `${paradas[i * 4 + 2].y}%` }
                     }
                   >
@@ -1424,6 +1491,12 @@ function Camino({
         </div>
       ) : null}
       <div className="m-avisos">
+        {reto ? (
+          <div className="m-reto">
+            <Ic n={ICONO.cohete} /> Reto de {hijo.grado}.°: un grado más arriba. Lo de su curso
+            sigue primero.
+          </div>
+        ) : null}
         {aviso}
         <AvisoEncargo
           encargo={encargo}
@@ -1500,6 +1573,11 @@ function Camino({
           prog={prog}
           hoy={hoy}
           onCerrar={() => setRevisando(false)}
+          onMedir={(x) => {
+            setRevisando(false)
+            if (x.modo === 'juego') onJugar(x)
+            else onCasa(x)
+          }}
         />
       ) : null}
 
@@ -1551,13 +1629,18 @@ function Camino({
  * Anexo 2 con sus tres casillas, sugeridas por los juegos, y el resumen para
  * la maestra por WhatsApp.
  */
-function Revision({ hijo, area, nombreArea, lista, prog, hoy, onCerrar }) {
+function Revision({ hijo, area, nombreArea, lista, prog, hoy, onCerrar, onMedir = () => {} }) {
   const ind = indicadoresDe(area, hijo.grado)
   const antes = leerRevision(hijo.id, area)
-  const [marcas, setMarcas] = useState(() => ({
-    ...sugerencia(area, hijo.grado, lista, prog),
-    ...(antes?.marcas ?? {}),
-  }))
+  // Dueño, 10-11-2026: las marcas no se eligen a mano. Salen de cómo le fue en
+  // los juegos y en las actividades en casa; donde todavía no hay datos, una
+  // prueba corta (la de inicio del juego) o la actividad en casa los da.
+  const marcas = sugerencia(area, hijo.grado, lista, prog)
+  // Lo que todavía no se midió, con qué aprendizaje medirlo (primero los de juego).
+  const paraMedir = (dominio) =>
+    lista
+      .filter((x) => x.id.split('-')[2] === dominio && !(prog[x.id]?.historial ?? []).length)
+      .sort((x, y) => (x.modo === 'juego' ? 0 : 1) - (y.modo === 'juego' ? 0 : 1))[0]
   const [notas, setNotas] = useState(antes?.notas ?? '')
   const [listo, setListo] = useState(false)
   const texto = textoWhatsApp({ hijo, area, nombreArea, marcas, notas })
@@ -1574,8 +1657,9 @@ function Revision({ hijo, area, nombreArea, lista, prog, hoy, onCerrar }) {
         </button>
       </div>
       <p className="tipo">
-        Son los indicadores del Anexo 2, los mismos que usa su maestra o maestro. Las marcas vienen
-        de los juegos: cámbienlas si en casa lo ven distinto.
+        Son los indicadores del Anexo 2, los mismos que usa su maestra o maestro. Las marcas las
+        pone la plataforma según cómo le fue en los juegos y en las actividades en casa: no se
+        eligen a mano. Si alguna falta, hagan la prueba corta.
         {antes?.fecha ? ` Última revisión: ${fechaCorta(antes.fecha)}.` : ''}
       </p>
       <ul className="rv-lista">
@@ -1585,19 +1669,31 @@ function Revision({ hijo, area, nombreArea, lista, prog, hoy, onCerrar }) {
             <li key={x.id}>
               {cab ? <span className="rv-dom">{cab}</span> : null}
               <span className="rv-txt">{x.texto}</span>
-              <span className="rv-marcas" role="group" aria-label={x.texto}>
-                {MARCAS.map(([k, t]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    aria-pressed={marcas[x.id] === k}
-                    className={`rv-${k}`}
-                    onClick={() => setMarcas((mm) => ({ ...mm, [x.id]: k }))}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </span>
+              {marcas[x.id] ? (
+                <span
+                  className="rv-marcas"
+                  role="img"
+                  aria-label={`${x.texto}: ${Object.fromEntries(MARCAS)[marcas[x.id]]}`}
+                >
+                  {MARCAS.map(([k, t]) => (
+                    <span key={k} className={`rv-${k} ${marcas[x.id] === k ? 'on' : ''}`}>
+                      {t}
+                    </span>
+                  ))}
+                </span>
+              ) : paraMedir(x.dominio) ? (
+                <button
+                  type="button"
+                  className="rv-medir"
+                  onClick={() => onMedir(paraMedir(x.dominio))}
+                >
+                  {paraMedir(x.dominio).modo === 'juego'
+                    ? '🧭 Todavía sin datos · Hacer la prueba corta (3 min)'
+                    : '🏠 Todavía sin datos · Hacer la actividad en casa'}
+                </button>
+              ) : (
+                <span className="rv-sin">Todavía sin datos</span>
+              )}
             </li>
           )
         })}
@@ -2053,7 +2149,7 @@ function SiguientePaso({
           queda fija abajo: el niño no tiene que bajar hasta el final del informe
           para encontrarlos, y cada botón dice adónde lleva. */}
       <nav className="paso-fijo" aria-label="Volver o avanzar">
-        <button type="button" className="pf-camino" onClick={() => onCamino(a.area)}>
+        <button type="button" className="pf-camino" onClick={() => onCamino(a.area, a.grado)}>
           <Ic n={ICONO.mapa} /> <span>Al camino</span>
         </button>
         {subio ? (

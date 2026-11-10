@@ -20,6 +20,22 @@ import {
   termometro,
   torta,
 } from './generadores456.js'
+import {
+  ACTIVIDADES,
+  BEBIDAS,
+  COMIDA,
+  COSAS,
+  DEPORTES,
+  FRUTAS,
+  GRANJA,
+  TALLERES,
+  TRANSPORTE,
+  VERDURAS,
+  esFem,
+  etiquetas,
+  nombreDe,
+  variado,
+} from './cosas1.js'
 
 export const SEP = ' · '
 
@@ -257,7 +273,7 @@ const V2 = {
         N: () => {
           const g = rnd(2, 4),
             c = rnd(2, 5),
-            e = pick(['🍎', '🥚', '🌽', '🍬'])
+            e = variado(1)[0].e
           return {
             pregunta: `${c} + ${Array(g - 1)
               .fill(c)
@@ -304,7 +320,7 @@ const V2 = {
         N: () => {
           const p = rnd(2, 3),
             c = rnd(2, 4),
-            e = pick(['🍬', '🍪', '🍊'])
+            e = variado(1, COMIDA)[0].e
           return {
             pregunta: `${p * c} ${e} para ${p} niños, en partes iguales. ¿Cuántos le toca a cada uno?`,
             visual: `<div class="visual">${emojis(e, p * c)}</div><div class="visual">${'🧒'.repeat(p)}</div>`,
@@ -328,9 +344,10 @@ const V2 = {
         },
         L: () => {
           const p = rnd(2, 5),
-            c = rnd(3, 10)
+            c = rnd(3, 10),
+            [x] = variado(1, [...COMIDA, ...COSAS])
           return {
-            pregunta: `${p * c} ${pick(['mangos', 'lápices', 'figuritas'])} en ${p} cajas iguales. ¿Cuántos en cada caja?`,
+            pregunta: `${p * c} ${x.p} en ${p} cajas iguales. ¿Cuánt${x.f ? 'as' : 'os'} en cada caja?`,
             correcta: c,
             ops: opciones(c, [c + 1, c - 1, p * c - p, c + p]),
             pista: `Piensa en la tabla del ${p}.`,
@@ -550,12 +567,25 @@ const V2 = {
       nombre: 'Ordena por tamaño',
       gen: {
         N: () => {
-          const c = mezclar([
+          // Cuatro de tamaños distintos, de un grupo más grande (10-11-2026).
+          const c = []
+          for (const x of mezclar([
             ['🐜 hormiga', 1],
-            ['✏️ lápiz', 2],
-            ['🚪 puerta', 3],
-            ['🌳 árbol', 4],
-          ])
+            ['🐞 mariquita', 1],
+            ['🔑 llave', 2],
+            ['✏️ lápiz', 3],
+            ['🥄 cuchara', 3],
+            ['👟 zapatilla', 4],
+            ['🎒 mochila', 5],
+            ['🪑 silla', 6],
+            ['🚪 puerta', 7],
+            ['🦒 jirafa', 8],
+            ['🌳 árbol', 9],
+            ['🚌 micro', 9],
+          ])) {
+            if (!c.some((y) => y[1] === x[1])) c.push(x)
+            if (c.length === 4) break
+          }
           return ordena({
             pregunta: 'Ordena del más corto al más largo.',
             buenos: c.sort((a, b) => a[1] - b[1]).map((x) => x[0]),
@@ -611,11 +641,11 @@ const V2 = {
       nombre: 'Cada dibujo vale 2',
       gen: {
         N: () => {
-          const f = datosPicto(['🍎 Manzana', '🍌 Plátano', '🍇 Uva'], 1, 5)
+          const f = datosPicto(etiquetas(FRUTAS, 3), 1, 5)
           const c = pick(f)
           return {
-            pregunta: `Cada dibujo vale 2. ¿Cuántos eligieron ${c[0].split(' ')[1].toLowerCase()}?`,
-            visual: pictoTabla(f, 'Fruta favorita · cada dibujo vale 2'),
+            pregunta: `Cada dibujo vale 2. ¿Cuántos eligieron ${c[0].split(' ').slice(1).join(' ').toLowerCase()}?`,
+            visual: pictoTabla(f, 'Fruta favorita · cada dibujo son 2 niños'),
             correcta: c[1] * 2,
             ops: opciones(c[1] * 2, [c[1], c[1] * 2 + 2, c[1] * 2 - 2, c[1] + 2]),
             pista: 'Cuenta de 2 en 2, un salto por cada dibujo.',
@@ -623,12 +653,12 @@ const V2 = {
           }
         },
         P: () => {
-          const f = datosPicto(['⚽ Fútbol', '🏐 Vóley', '🏀 Básquet'], 1, 6)
+          const f = datosPicto(etiquetas(DEPORTES, 3), 1, 6)
           const [x, y] = mezclar(f).slice(0, 2)
           const d = Math.abs(x[1] - y[1]) * 2
           return {
-            pregunta: `Cada dibujo vale 2. ¿Cuántos más eligieron ${(x[1] > y[1] ? x : y)[0].split(' ')[1].toLowerCase()} que ${(x[1] > y[1] ? y : x)[0].split(' ')[1].toLowerCase()}?`,
-            visual: pictoTabla(f, 'Deporte favorito · cada dibujo vale 2'),
+            pregunta: `Cada dibujo vale 2. ¿Cuántos más eligieron ${(x[1] > y[1] ? x : y)[0].split(' ').slice(1).join(' ').toLowerCase()} que ${(x[1] > y[1] ? y : x)[0].split(' ').slice(1).join(' ').toLowerCase()}?`,
+            visual: pictoTabla(f, 'Deporte favorito · cada dibujo son 2 niños'),
             correcta: d,
             ops: opciones(d, [d / 2, d + 2, d + 1, d - 1]),
             pista: 'Cuenta los dibujos que sobran y multiplica por 2.',
@@ -636,11 +666,11 @@ const V2 = {
           }
         },
         L: () => {
-          const f = datosPicto(['🚌 Micro', '🚶 A pie', '🚗 Auto', '🚲 Bici'], 1, 5)
+          const f = datosPicto(etiquetas(TRANSPORTE, 4), 1, 5)
           const t = f.reduce((s, x) => s + x[1], 0) * 5
           return {
             pregunta: 'Cada dibujo vale 5. ¿Cuántos niños hay en total?',
-            visual: pictoTabla(f, '¿Cómo llegamos? · cada dibujo vale 5'),
+            visual: pictoTabla(f, '¿Cómo llegamos? · cada dibujo son 5 niños'),
             correcta: t,
             ops: opciones(t, [t / 5, t + 5, t - 5, t + 10]),
             pista: 'Cuenta todos los dibujos y luego cuenta de 5 en 5.',
@@ -1170,10 +1200,10 @@ const V3 = {
       nombre: 'Barras de la feria',
       gen: {
         N: () => {
-          const d = datosBarras(['🥔 Papa', '🌽 Choclo', '🍅 Tomate'], 2, 10)
+          const d = datosBarras(etiquetas(VERDURAS, 3), 2, 10)
           const c = pick(d)
           return {
-            pregunta: `¿Cuántas bolsas de ${c[0].split(' ')[1].toLowerCase()} se vendieron?`,
+            pregunta: `¿Cuántas bolsas de ${c[0].split(' ').slice(1).join(' ').toLowerCase()} se vendieron?`,
             visual: barras(d, 10, 2, 'Bolsas vendidas'),
             correcta: c[1],
             ops: opciones(c[1], d.map((x) => x[1]).concat([c[1] + 1, c[1] - 1])),
@@ -1182,11 +1212,11 @@ const V3 = {
           }
         },
         P: () => {
-          const d = datosBarras(['🥔 Papa', '🌽 Choclo', '🍅 Tomate', '🥕 Zanahoria'], 2, 10)
+          const d = datosBarras(etiquetas(VERDURAS, 4), 2, 10)
           const [x, y] = mezclar(d).slice(0, 2)
           const dif = Math.abs(x[1] - y[1])
           return {
-            pregunta: `¿Cuántas más de ${(x[1] > y[1] ? x : y)[0].split(' ')[1].toLowerCase()} que de ${(x[1] > y[1] ? y : x)[0].split(' ')[1].toLowerCase()}?`,
+            pregunta: `¿Cuántas más de ${(x[1] > y[1] ? x : y)[0].split(' ').slice(1).join(' ').toLowerCase()} que de ${(x[1] > y[1] ? y : x)[0].split(' ').slice(1).join(' ').toLowerCase()}?`,
             visual: barras(d, 10, 2, 'Bolsas vendidas'),
             correcta: dif,
             ops: opciones(dif, [dif + 1, dif + 2, x[1] + y[1], Math.max(dif - 1, 0)]),
@@ -1195,7 +1225,7 @@ const V3 = {
           }
         },
         L: () => {
-          const d = datosBarras(['🥔 Papa', '🌽 Choclo', '🍅 Tomate', '🥕 Zanahoria'], 2, 10)
+          const d = datosBarras(etiquetas(VERDURAS, 4), 2, 10)
           return ordena({
             pregunta: 'Ordena de la que más se vendió a la que menos.',
             visual: barras(d, 10, 2, 'Bolsas vendidas'),
@@ -1210,7 +1240,7 @@ const V3 = {
       nombre: 'Suma el gráfico',
       gen: {
         N: () => {
-          const d = datosBarras(['🐑 Ovejas', '🦙 Llamas', '🐄 Vacas'], 1, 6)
+          const d = datosBarras(etiquetas(GRANJA, 3), 1, 6)
           const t = d.reduce((s, x) => s + x[1], 0)
           return {
             pregunta: '¿Cuántos animales hay en total?',
@@ -1222,9 +1252,7 @@ const V3 = {
           }
         },
         P: () => {
-          const d = datosBarras(['🐑 Ovejas', '🦙 Llamas', '🐄 Vacas', '🐔 Gallinas'], 2, 20).map(
-            (x) => [x[0], x[1] - (x[1] % 2)],
-          )
+          const d = datosBarras(etiquetas(GRANJA, 4), 2, 20).map((x) => [x[0], x[1] - (x[1] % 2)])
           if (new Set(d.map((x) => x[1])).size < 4) return V3['mat-3-e-f1'][1].gen.P()
           const t = d.reduce((s, x) => s + x[1], 0)
           return {
@@ -1237,10 +1265,10 @@ const V3 = {
           }
         },
         L: () => {
-          const d = datosBarras(['🐑 Ovejas', '🦙 Llamas', '🐄 Vacas'], 2, 10)
+          const d = datosBarras(etiquetas(GRANJA, 3), 2, 10)
           const c = pick(d)
           return {
-            pregunta: `Si vendieran la mitad de las ${c[0].split(' ')[1].toLowerCase()}, ¿cuántas quedarían?`,
+            pregunta: `Si vendieran la mitad de ${esFem(c[0]) ? 'las' : 'los'} ${nombreDe(c[0])}, ¿${esFem(c[0]) ? 'cuántas' : 'cuántos'} quedarían?`,
             visual: barras(d, 10, 2, 'Animales de la granja'),
             correcta: Math.floor(c[1] / 2) + (c[1] % 2),
             ops: opciones(Math.floor(c[1] / 2) + (c[1] % 2), [c[1], c[1] * 2, c[1] + 1, 1]),
@@ -1893,9 +1921,7 @@ const V4 = {
       nombre: 'Barras de la escuela',
       gen: {
         N: () => {
-          const d = datosBarras(['📚 Lectura', '⚽ Deporte', '🎨 Arte', '🎵 Música'], 2, 20).map(
-            (x) => [x[0], x[1] - (x[1] % 2)],
-          )
+          const d = datosBarras(etiquetas(TALLERES, 4), 2, 20).map((x) => [x[0], x[1] - (x[1] % 2)])
           if (new Set(d.map((x) => x[1])).size < 4) return V4['mat-4-e-f1'][1].gen.N()
           const mas = Math.random() < 0.5
           const ok = [...d].sort((a, b) => (mas ? b[1] - a[1] : a[1] - b[1]))[0][0]
@@ -1910,13 +1936,10 @@ const V4 = {
           }
         },
         P: () => {
-          const d = datosBarras(['📚 Lectura', '⚽ Deporte', '🎨 Arte'], 1, 10).map((x) => [
-            x[0],
-            x[1] * 2,
-          ])
+          const d = datosBarras(etiquetas(TALLERES, 3), 1, 10).map((x) => [x[0], x[1] * 2])
           const c = pick(d)
           return {
-            pregunta: `¿Cuántos inscritos hay en ${c[0].split(' ')[1].toLowerCase()}?`,
+            pregunta: `¿Cuántos inscritos hay en ${c[0].split(' ').slice(1).join(' ').toLowerCase()}?`,
             visual: barras(d, 20, 4, 'Inscritos por taller'),
             correcta: c[1],
             ops: opciones(c[1], [c[1] + 2, c[1] - 2, c[1] + 4, c[1] / 2]),
@@ -1925,9 +1948,7 @@ const V4 = {
           }
         },
         L: () => {
-          const d = datosBarras(['📚 Lectura', '⚽ Deporte', '🎨 Arte', '🎵 Música'], 1, 10).map(
-            (x) => [x[0], x[1] * 2],
-          )
+          const d = datosBarras(etiquetas(TALLERES, 4), 1, 10).map((x) => [x[0], x[1] * 2])
           const t = d.reduce((s, x) => s + x[1], 0)
           return {
             pregunta: '¿Cuántos inscritos hay en total?',
@@ -2517,13 +2538,11 @@ const V5 = {
       nombre: 'Compara las barras',
       gen: {
         N: () => {
-          const d = datosBarras(['🍎 Manzana', '🍐 Pera', '🍑 Durazno', '🍇 Uva'], 2, 10).map(
-            (x) => [x[0], x[1] * 5],
-          )
+          const d = datosBarras(etiquetas(FRUTAS, 4), 2, 10).map((x) => [x[0], x[1] * 5])
           const [x, y] = mezclar(d).slice(0, 2)
           const dif = Math.abs(x[1] - y[1])
           return {
-            pregunta: `¿Cuántos kilos más de ${(x[1] > y[1] ? x : y)[0].split(' ')[1].toLowerCase()} que de ${(x[1] > y[1] ? y : x)[0].split(' ')[1].toLowerCase()}?`,
+            pregunta: `¿Cuántos kilos más de ${(x[1] > y[1] ? x : y)[0].split(' ').slice(1).join(' ').toLowerCase()} que de ${(x[1] > y[1] ? y : x)[0].split(' ').slice(1).join(' ').toLowerCase()}?`,
             visual: barras(d, 50, 10, 'Kilos vendidos'),
             correcta: dif,
             ops: opciones(dif, [dif + 5, dif + 10, x[1] + y[1], dif - 5]),
@@ -2532,13 +2551,10 @@ const V5 = {
           }
         },
         P: () => {
-          const d = datosBarras(['🍎 Manzana', '🍐 Pera', '🍑 Durazno'], 2, 10).map((x) => [
-            x[0],
-            x[1] * 5,
-          ])
+          const d = datosBarras(etiquetas(FRUTAS, 3), 2, 10).map((x) => [x[0], x[1] * 5])
           const c = pick(d)
           return {
-            pregunta: `Si el kilo de ${c[0].split(' ')[1].toLowerCase()} cuesta Bs 6, ¿cuánto se ganó?`,
+            pregunta: `Si el kilo de ${c[0].split(' ').slice(1).join(' ').toLowerCase()} cuesta Bs 6, ¿cuánto se ganó?`,
             visual: barras(d, 50, 10, 'Kilos vendidos'),
             correcta: `Bs ${c[1] * 6}`,
             ops: opciones(c[1] * 6, [c[1] + 6, c[1] * 5, c[1] * 6 + 6]).map((v) => `Bs ${v}`),
@@ -2547,9 +2563,7 @@ const V5 = {
           }
         },
         L: () => {
-          const d = datosBarras(['🍎 Manzana', '🍐 Pera', '🍑 Durazno', '🍇 Uva'], 2, 10).map(
-            (x) => [x[0], x[1] * 5],
-          )
+          const d = datosBarras(etiquetas(FRUTAS, 4), 2, 10).map((x) => [x[0], x[1] * 5])
           const t = d.reduce((s, x) => s + x[1], 0)
           if (t % 4) return V5['mat-5-e-f1'][0].gen.L()
           return {
@@ -3188,14 +3202,11 @@ const V6 = {
           }
         },
         P: () => {
-          const d = datosBarras(['📱 Celular', '📺 Tele', '📖 Leer', '⚽ Jugar'], 1, 8).map((x) => [
-            x[0],
-            x[1],
-          ])
+          const d = datosBarras(etiquetas(ACTIVIDADES, 4), 1, 8).map((x) => [x[0], x[1]])
           const t = d.reduce((s, x) => s + x[1], 0)
           const c = pick(d)
           return {
-            pregunta: `Horas a la semana. ¿Qué fracción del tiempo es ${c[0].split(' ')[1].toLowerCase()}?`,
+            pregunta: `Horas a la semana. ¿Qué fracción del tiempo es ${c[0].split(' ').slice(1).join(' ').toLowerCase()}?`,
             visual: barras(d, 8, 2, 'Horas por semana'),
             correcta: reducir(c[1], t),
             ops: opciones(
@@ -3207,14 +3218,12 @@ const V6 = {
           }
         },
         L: () => {
-          const d = datosBarras(['🍎 Fruta', '🥤 Refresco', '🥛 Leche', '💧 Agua'], 1, 10).map(
-            (x) => [x[0], x[1] * 5],
-          )
+          const d = datosBarras(etiquetas(BEBIDAS, 4), 1, 10).map((x) => [x[0], x[1] * 5])
           const t = d.reduce((s, x) => s + x[1], 0)
           const c = pick(d)
           const pct = Math.round((c[1] * 100) / t)
           return {
-            pregunta: `¿Más o menos qué porcentaje eligió ${c[0].split(' ')[1].toLowerCase()}?`,
+            pregunta: `¿Más o menos qué porcentaje eligió ${c[0].split(' ').slice(1).join(' ').toLowerCase()}?`,
             visual: barras(d, 50, 10, 'Bebida preferida'),
             correcta: `${pct} %`,
             ops: opciones(
@@ -3292,13 +3301,7 @@ function repartoTorta6() {
     [5, 2, 1],
   ]
   const f = pick(formas)
-  const cosas = mezclar([
-    '⚽ fútbol',
-    '🏀 básquet',
-    '🏐 vóley',
-    '♟️ ajedrez',
-    '🏃 atletismo',
-  ]).slice(0, f.length)
+  const cosas = etiquetas(DEPORTES, f.length, { minus: true })
   return f.map((o, i) => [cosas[i], o])
 }
 

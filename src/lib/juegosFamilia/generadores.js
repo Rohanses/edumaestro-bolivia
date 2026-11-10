@@ -6,7 +6,7 @@
 import { GEN_456, JUEGOS_456, cuerpo } from './generadores456.js'
 import { GEN_MAS, JUEGOS_MAS, LECTURAS_MAS } from './generadoresMas.js'
 import { PUESTOS, QUIENES, elegir } from './productos.js'
-import { cuantosDe, variado } from './cosas1.js'
+import { FRUTAS, SIMBOLOS, cuentoResta, cuantosDe, etiquetas, variado } from './cosas1.js'
 import { VARIANTES } from './variantes.js'
 
 // Los cuerpos de 3.° se dibujan igual que los de 4.°, en vez de un emoji.
@@ -188,15 +188,17 @@ export const GEN = {
           hablar: `${quien} compró ${a} ${x.p} y después ${b} más. ¿Cuánt${x.f ? 'as' : 'os'} ${x.p} tiene?`,
         }
       }
+      // Antes, siempre naranjas (dueño, 10-11-2026): ahora un cuentito distinto.
       const a = rnd(5, 9),
         b = rnd(1, a - 2)
+      const { pregunta, x } = cuentoResta(a, b)
       return {
-        pregunta: `Había ${a} naranjas. Se comieron ${b}. ¿Cuántas quedan?`,
-        visual: `<div class="visual">${emojis('🍊', a - b)}${Array.from({ length: b }, () => '<span style="opacity:.25">🍊</span>').join('')}</div>`,
+        pregunta,
+        visual: `<div class="visual">${emojis(x.e, a - b)}${Array.from({ length: b }, () => `<span style="opacity:.25">${x.e}</span>`).join('')}</div>`,
         correcta: a - b,
         ops: opciones(a - b, [a + b, a - b + 1, a - b - 1, b]),
-        pista: 'Las naranjas clarito ya se comieron. Cuenta solo las que quedan.',
-        hablar: `Había ${a} naranjas. Se comieron ${b}. ¿Cuántas quedan?`,
+        pista: 'Los dibujos clarito ya no están. Cuenta solo los que quedan.',
+        hablar: pregunta,
       }
     },
     P() {
@@ -241,22 +243,16 @@ export const GEN = {
   },
   'mat-2-e-f0': {
     N() {
-      const pares = [
-        ['🔴', '🔵'],
-        ['🌽', '🥔'],
-        ['⭐', '🌙'],
-        ['🐑', '🦙'],
-      ]
-      const [a, b] = pick(pares)
+      const [a, b, c0] = mezclar(SIMBOLOS).slice(0, 3)
       const tres = Math.random() < 0.4
-      const c = tres ? pick(['🟢', '🍎', '☀️']) : null
+      const c = tres ? c0 : null
       const patron = tres ? [a, b, c, a, b, c, a, b] : [a, b, a, b, a, b, a]
       const sigue = tres ? c : b
       return {
         tipo: 'serie',
         serie: patron.concat(['?']),
         correcta: sigue,
-        ops: opciones(sigue, [a, b, c, '🟣'], 3),
+        ops: opciones(sigue, [a, b, c, SIMBOLOS.find((x) => ![a, b, c].includes(x))], 3),
         pista: 'Di los dibujos en voz alta, uno por uno. ¿Qué suena después?',
         pregunta: '¿Qué sigue?',
         hablar: '¿Qué sigue?',
@@ -1046,10 +1042,7 @@ function regla(a, b) {
   return `<svg class="recta" viewBox="0 0 ${w} 104" role="img" aria-label="Regla en centímetros">${s}</svg>`
 }
 function grafico() {
-  const frutas = mezclar(['🍌 plátano', '🍊 naranja', '🍎 manzana', '🥭 mango', '🍇 uva']).slice(
-    0,
-    4,
-  )
+  const frutas = etiquetas(FRUTAS, 4, { minus: true })
   const datos = frutas.map((f) => [f, rnd(2, 12)])
   while (new Set(datos.map((d) => d[1])).size < datos.length)
     datos.forEach((d) => (d[1] = rnd(2, 12)))

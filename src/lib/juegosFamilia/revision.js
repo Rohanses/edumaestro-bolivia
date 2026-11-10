@@ -6,8 +6,10 @@
  * proceso / Logrado.
  *
  * Sin base de datos: la revisión se guarda en el celular, porque es una
- * conversación de la familia con la maestra, no una nota. La sugerencia sale
- * del escalón de los juegos; la familia la cambia si lo ve distinto.
+ * conversación de la familia con la maestra, no una nota. La marca sale del
+ * escalón de los juegos y de las actividades en casa, y no se cambia a mano
+ * (dueño, 10-11-2026: «que no se elija a criterio del que entre»): donde no hay
+ * datos, la familia hace la prueba corta del juego o la actividad en casa.
  */
 import { AREAS_REFUERZO } from '../rutaRefuerzoDatos.js'
 
@@ -28,8 +30,8 @@ export function indicadoresDe(area, grado) {
 
 /**
  * Sugerencia por indicador: el escalón más bajo de los aprendizajes de ese
- * dominio (✅ cuenta como Logrado). Es prudente a propósito: la familia sube
- * la marca si ve que ya lo hace.
+ * dominio (✅ cuenta como Logrado). Es prudente a propósito: para subirla,
+ * el niño tiene que demostrarlo jugando.
  */
 export function sugerencia(area, grado, aprendizajes, prog) {
   const orden = { N: 0, P: 1, L: 2, OK: 2 }

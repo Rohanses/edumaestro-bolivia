@@ -4,6 +4,7 @@
 // ejercicio que `generadores.js` (pregunta, visual, correcta, ops, pista, hablar).
 import { emojis, frac, mezclar, opciones, pick, rnd, tira } from './generadores.js'
 import { concuerda, elegir, elegirPara, mayus, un } from './productos.js'
+import { DEPORTES, PUESTOS_FERIA, TRANSPORTE, VERDURAS, etiquetas } from './cosas1.js'
 
 // ── utilidades ────────────────────────────────────────────────────────────────
 const mcd = (a, b) => (b ? mcd(b, a % b) : Math.abs(a))
@@ -201,13 +202,7 @@ function repartoTorta() {
     [5, 2, 1],
   ]
   const f = pick(formas)
-  const cosas = mezclar([
-    '⚽ fútbol',
-    '🏀 básquet',
-    '🏐 vóley',
-    '♟️ ajedrez',
-    '🏃 atletismo',
-  ]).slice(0, f.length)
+  const cosas = etiquetas(DEPORTES, f.length, { minus: true })
   return f.map((o, i) => [cosas[i], o])
 }
 const PORC = { 1: '12,5 %', 2: '25 %', 3: '37,5 %', 4: '50 %', 5: '62,5 %', 6: '75 %' }
@@ -573,11 +568,7 @@ export const GEN_456 = {
   // 4.° Lectura de tablas y gráficos
   'mat-4-e-f1': {
     N() {
-      const d = datosDistintos(
-        ['🥔 papa', '🌽 choclo', '🍅 tomate', '🥕 zanahoria'],
-        4,
-        () => rnd(2, 10) * 5,
-      )
+      const d = datosDistintos(etiquetas(VERDURAS, 4, { minus: true }), 4, () => rnd(2, 10) * 5)
       const c = pick(d)
       return {
         pregunta: `¿Cuántas arrobas de ${nombre(c)} se vendieron?`,
@@ -616,11 +607,7 @@ export const GEN_456 = {
       }
     },
     L() {
-      const d = datosDistintos(
-        ['🚌 micro', '🚶 a pie', '🚲 bici', '🚗 auto'],
-        4,
-        () => rnd(2, 10) * 5,
-      )
+      const d = datosDistintos(etiquetas(TRANSPORTE, 4, { minus: true }), 4, () => rnd(2, 10) * 5)
       const t = d.reduce((s, x) => s + x[1], 0)
       if (Math.random() < 0.5)
         return {
@@ -984,11 +971,7 @@ export const GEN_456 = {
   // 5.° Tablas y gráficos de barras
   'mat-5-e-f1': {
     N() {
-      const d = datosDistintos(
-        ['🥟 salteñas', '🍦 helados', '🥤 refrescos', '🌽 choclos', '🍞 panes'],
-        4,
-        () => rnd(2, 12) * 10,
-      )
+      const d = datosDistintos(etiquetas(PUESTOS_FERIA, 5), 4, () => rnd(2, 12) * 10)
       const c = pick(d)
       return {
         pregunta: `¿Cuánto vendió el puesto de ${nombre(c)}?`,
@@ -1000,11 +983,7 @@ export const GEN_456 = {
       }
     },
     P() {
-      const d = datosDistintos(
-        ['🥟 salteñas', '🍦 helados', '🥤 refrescos', '🌽 choclos', '🍞 panes'],
-        4,
-        () => rnd(2, 12) * 10,
-      )
+      const d = datosDistintos(etiquetas(PUESTOS_FERIA, 5), 4, () => rnd(2, 12) * 10)
       const o = d.slice().sort((x, y) => y[1] - x[1])
       return {
         pregunta: `¿Cuántos bolivianos más vendió ${nombre(o[0])} que ${nombre(o[3])}?`,
@@ -1016,11 +995,7 @@ export const GEN_456 = {
       }
     },
     L() {
-      const d = datosDistintos(
-        ['🥟 salteñas', '🍦 helados', '🥤 refrescos', '🌽 choclos', '🍞 panes'],
-        4,
-        () => rnd(2, 12) * 10,
-      )
+      const d = datosDistintos(etiquetas(PUESTOS_FERIA, 5), 4, () => rnd(2, 12) * 10)
       const t = d.reduce((x, y) => x + y[1], 0)
       return {
         pregunta: '¿Cuánto vendió la feria en total?',

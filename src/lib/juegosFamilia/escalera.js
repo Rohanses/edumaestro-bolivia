@@ -305,7 +305,8 @@ export const ERRORES = {
   },
   sumaEnResta: {
     que: 'A veces suma cuando hay que restar.',
-    ayuda: 'Que lo haga con cosas: pone las que tiene y quita las que dice. Lo que queda es la respuesta.',
+    ayuda:
+      'Que lo haga con cosas: pone las que tiene y quita las que dice. Lo que queda es la respuesta.',
   },
   prestamo: {
     que: 'Al restar, en una columna resta al revés o no descuenta lo que prestó.',
@@ -314,15 +315,18 @@ export const ERRORES = {
   },
   faltante: {
     que: 'Cuando falta un número (5 + ? = 12) hace la cuenta con los dos números que ve.',
-    ayuda: 'Pregúntele: ¿cuánto le falta a 5 para llegar a 12? Que cuente con los dedos desde 5 hasta 12.',
+    ayuda:
+      'Pregúntele: ¿cuánto le falta a 5 para llegar a 12? Que cuente con los dedos desde 5 hasta 12.',
   },
   jerarquia: {
     que: 'En las operaciones combinadas resuelve en el orden en que se lee.',
-    ayuda: 'Que encierre con un círculo la multiplicación (o el paréntesis) y la resuelva primero, antes de sumar.',
+    ayuda:
+      'Que encierre con un círculo la multiplicación (o el paréntesis) y la resuelva primero, antes de sumar.',
   },
   saltoSerie: {
     que: 'En las series se pasa o le falta un salto.',
-    ayuda: 'Que diga la serie en voz alta dando un paso por número, y que diga antes «de cuánto en cuánto va».',
+    ayuda:
+      'Que diga la serie en voz alta dando un paso por número, y que diga antes «de cuánto en cuánto va».',
   },
 }
 export const CONSEJO = {
@@ -402,9 +406,7 @@ export function informe(id, errores, cuenta) {
               .filter((x) => x.op === 'mul' || x.op === 'div')
               .map((x) => (x.op === 'mul' ? Math.max(x.a, x.b) : x.a)),
           ),
-        ].sort(
-          (a, b) => a - b,
-        )
+        ].sort((a, b) => a - b)
       : []
   const consejos = tipos.length
     ? tipos.slice(0, 2).map((t) => ERRORES[t].ayuda)
@@ -423,7 +425,8 @@ export function listaTablas(ns) {
 // ── Camino y resumen ─────────────────────────────────────────────────────────
 /** El que sigue en el orden del Anexo 1: el primero no superado. */
 /** Los aprendizajes que hoy tienen repaso, en el orden del camino. */
-export const repasosDeHoy = (lista, prog, hoy) => lista.filter((a) => prog[a.id] && tocaRepaso(prog[a.id], hoy))
+export const repasosDeHoy = (lista, prog, hoy) =>
+  lista.filter((a) => prog[a.id] && tocaRepaso(prog[a.id], hoy))
 
 export const siguienteDe = (lista, prog) =>
   lista.find((a) => (prog[a.id]?.nivel ?? 'N') !== 'OK') ?? null
@@ -644,5 +647,22 @@ export function albumDe(total, album = ALBUM) {
     completo,
     faltan: completo ? 0 : POR_FIGURITA - (total % POR_FIGURITA),
     avance: completo ? 1 : (total % POR_FIGURITA) / POR_FIGURITA,
+  }
+}
+
+// ── Reto del grado siguiente (dueño, 10-11-2026, eligió «al juntar monedas,
+// sin gastarlas») ──────────────────────────────────────────────────────────
+// Con 100 monedas ganadas en una materia de su curso se abre esa materia del
+// grado siguiente. Las monedas no se gastan (siguen llenando el álbum) y su
+// curso no cambia: el informe y la semana siguen siendo de su grado.
+export const MONEDAS_PARA_RETO = 100
+
+/** Monedas de esa materia de su curso y si ya abren el reto. */
+export function retoDelGrado(listaDeSuCurso, prog) {
+  const monedas = listaDeSuCurso.reduce((s, a) => s + (prog?.[a.id]?.monedas ?? 0), 0)
+  return {
+    monedas,
+    abierto: monedas >= MONEDAS_PARA_RETO,
+    faltan: Math.max(0, MONEDAS_PARA_RETO - monedas),
   }
 }

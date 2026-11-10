@@ -74,3 +74,37 @@ describe('⭐ pide dos días distintos, y lo dice', () => {
     expect(manana.tipo).toBe('super')
   })
 })
+
+describe('2.° a 6.° variados, balones y reto con monedas (10-11-2026)', () => {
+  it('los gráficos de barras de 3.° no son siempre papa, choclo y tomate', () => {
+    const preguntas = Array.from({ length: 20 }, () =>
+      armarRonda('mat-3-e-f1', 'N', false, 'barras3').map((e) => e.pregunta),
+    ).flat()
+    const verduras = new Set(
+      preguntas.map((p) => p.match(/bolsas de (.+) se/)?.[1]).filter(Boolean),
+    )
+    expect(verduras.size).toBeGreaterThan(5)
+  })
+
+  it('la pregunta del balón ya no dice «cada ⚽ vale 2 niños»', () => {
+    const p = Array.from({ length: 10 }, () =>
+      armarRonda('mat-1-e-f1', 'L', false, 'tabla').map((e) => e.pregunta),
+    ).flat()
+    expect(p.some((x) => /vale 2 niños/.test(x))).toBe(false)
+    expect(new Set(p.map((x) => x.split('.')[0])).size).toBeGreaterThan(2)
+  })
+
+  it('el reto se abre con 100 monedas de la materia, sin gastarlas', async () => {
+    const { retoDelGrado, MONEDAS_PARA_RETO } = await import('./escalera.js')
+    const lista = [{ id: 'mat-1-n-f0' }, { id: 'mat-1-n-f1' }]
+    expect(MONEDAS_PARA_RETO).toBe(100)
+    expect(retoDelGrado(lista, { 'mat-1-n-f0': { monedas: 60 } })).toEqual({
+      monedas: 60,
+      abierto: false,
+      faltan: 40,
+    })
+    expect(
+      retoDelGrado(lista, { 'mat-1-n-f0': { monedas: 60 }, 'mat-1-n-f1': { monedas: 45 } }).abierto,
+    ).toBe(true)
+  })
+})
