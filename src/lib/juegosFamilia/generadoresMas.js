@@ -4,6 +4,7 @@
 // y relatos están escritos a mano, con lugares y costumbres de Bolivia.
 // Expresión oral, producción de textos y fluidez siguen «en casa» (Art. 52).
 import { emojis, mezclar, opciones, pick, rnd } from './generadores.js'
+import { PAREJAS_PESO, SIMBOLOS, cuentoResta, cuentoSuma, temaPicto, variado } from './cosas1.js'
 
 const COLORES = ['var(--fam)', 'var(--sun)', '#5b9bd5', '#e0892b', '#a77bd1']
 
@@ -56,15 +57,27 @@ function reglaMm(mm) {
 }
 
 // ── Matemática 1.° y 2.° ──────────────────────────────────────────────────────
-const COSAS = ['🍎', '🥔', '🌽', '⚽', '🦙', '🐥', '🍊', '🧸']
 
 export const GEN_MAS = {
   // 1.° Adiciones y sustracciones
   'mat-1-n-f1': {
     N() {
+      // La mitad de las veces, un cuentito (corral, árbol, lago, canasta…) con
+      // otra cosa cada vez: antes era siempre la cuenta sola con 8 dibujos.
       const a = rnd(1, 5),
-        b = rnd(1, 4),
-        e = pick(COSAS)
+        b = rnd(1, 4)
+      if (Math.random() < 0.5) {
+        const { pregunta, x } = cuentoSuma(a, b)
+        return {
+          pregunta,
+          visual: `<div class="visual">${emojis(x.e, a)}<span>➕</span>${emojis(x.e, b)}</div>`,
+          correcta: a + b,
+          ops: opciones(a + b, [a + b + 1, a + b - 1, a, a + b + 2]),
+          pista: 'Junta todos los dibujos y cuéntalos desde el primero.',
+          hablar: pregunta,
+        }
+      }
+      const e = variado(1)[0].e
       return {
         pregunta: `${a} + ${b} = ?`,
         visual: `<div class="visual">${emojis(e, a)}<span>➕</span>${emojis(e, b)}</div>`,
@@ -76,8 +89,19 @@ export const GEN_MAS = {
     },
     P() {
       const a = rnd(5, 10),
-        b = rnd(1, a - 1),
-        e = pick(COSAS)
+        b = rnd(1, a - 1)
+      if (Math.random() < 0.5) {
+        const { pregunta, x } = cuentoResta(a, b)
+        return {
+          pregunta,
+          visual: `<div class="visual">${emojis(x.e, a - b)}${Array.from({ length: b }, () => `<span style="opacity:.25">${x.e}</span>`).join('')}</div>`,
+          correcta: a - b,
+          ops: opciones(a - b, [a + b, a - b + 1, a - b - 1, b]),
+          pista: 'Los clarito ya se fueron. Cuenta solo los que quedan.',
+          hablar: pregunta,
+        }
+      }
+      const e = variado(1)[0].e
       return {
         pregunta: `${a} − ${b} = ?`,
         visual: `<div class="visual">${emojis(e, a - b)}${Array.from({ length: b }, () => `<span style="opacity:.25">${e}</span>`).join('')}</div>`,
@@ -120,6 +144,8 @@ export const GEN_MAS = {
         visual: forma(k, pick(COLORES)),
         correcta: k,
         ops: opciones(k, mezclar(Object.keys(FORMAS))),
+        // «Rectángulo» no entraba en el botón grande del celular.
+        largas: true,
         pista:
           'El círculo es redondo; el triángulo tiene 3 lados; el cuadrado 4 lados iguales; el rectángulo 2 largos y 2 cortos.',
         hablar: '¿Cómo se llama esta figura?',
@@ -141,6 +167,8 @@ export const GEN_MAS = {
         visual: `<div class="visual grande">${c[0]}</div>`,
         correcta: c[1],
         ops: opciones(c[1], mezclar(Object.keys(FORMAS))),
+        // «Rectángulo» no entraba en el botón grande del celular.
+        largas: true,
         pista: 'Mira el borde del objeto: ¿es redondo o tiene esquinas? ¿cuántas?',
         hablar: `${c[2]}, ¿a qué figura se parece?`,
       }
@@ -178,14 +206,7 @@ export const GEN_MAS = {
       }
     },
     P() {
-      const par = pick([
-        ['🍉', '🍒', 'la sandía', 'la cereza'],
-        ['🐄', '🐥', 'la vaca', 'el pollito'],
-        ['🧱', '🪶', 'el ladrillo', 'la pluma'],
-        ['🎃', '🍓', 'el zapallo', 'la frutilla'],
-        ['🦙', '🐭', 'la llama', 'el ratón'],
-        ['🛢️', '🥄', 'el turril', 'la cuchara'],
-      ])
+      const par = pick(PAREJAS_PESO)
       const izq = Math.random() < 0.5
       const [L, R, nL, nR] = izq ? par : [par[1], par[0], par[3], par[2]]
       const pesaIzq = izq
@@ -223,7 +244,7 @@ export const GEN_MAS = {
   // 1.° Seriación y secuencias simples
   'mat-1-e-f0': {
     N() {
-      const [a, b] = mezclar(['🔴', '🔵', '🟡', '🟢', '⭐', '🌽']).slice(0, 2)
+      const [a, b] = mezclar(SIMBOLOS).slice(0, 2)
       const s = [a, b, a, b, a, b]
       const h = rnd(3, 5)
       return {
@@ -232,12 +253,12 @@ export const GEN_MAS = {
         pregunta: '¿Qué va en el hueco?',
         correcta: s[h],
         ops: mezclar([a, b]),
-        pista: 'Dilo en voz alta: rojo, azul, rojo, azul… ¿qué toca?',
+        pista: 'Dilo en voz alta, uno por uno, desde el principio… ¿qué toca?',
         hablar: '¿Qué va en el hueco?',
       }
     },
     P() {
-      const [a, b, c] = mezclar(['🔴', '🔵', '🟡', '🟢', '⭐', '🌽']).slice(0, 3)
+      const [a, b, c] = mezclar(SIMBOLOS).slice(0, 3)
       const s = pick([
         [a, b, c, a, b, c],
         [a, a, b, a, a, b],
@@ -274,54 +295,41 @@ export const GEN_MAS = {
   // 1.° Pictogramas
   'mat-1-e-f1': {
     N() {
-      const f = mezclar([
-        ['Perros', '🐶'],
-        ['Gatos', '🐱'],
-        ['Pollitos', '🐥'],
-      ]).map(([n, e]) => [n, e, rnd(1, 6)])
-      while (new Set(f.map((x) => x[2])).size < 3) f.forEach((x) => (x[2] = rnd(1, 6)))
+      // Diez temas de encuesta (cosas1.js) en vez de siempre perros, gatos y pollitos.
+      const { titulo, filas: f } = temaPicto(3, 6)
       const c = pick(f)
       return {
-        pregunta: `¿Cuántos ${c[0].toLowerCase()} hay?`,
-        visual: pictograma(f, 1, 'Animales de la granja'),
+        pregunta: `¿Cuántos dibujos tiene la fila de ${c[0].toLowerCase()}?`,
+        visual: pictograma(f, 1, titulo),
         correcta: c[2],
         ops: opciones(c[2], [c[2] + 1, c[2] - 1, c[2] + 2]),
         pista: 'Busca la fila y cuenta los dibujos tocándolos.',
-        hablar: `¿Cuántos ${c[0]} hay?`,
+        hablar: `¿Cuántos dibujos tiene la fila de ${c[0]}?`,
       }
     },
     P() {
-      const f = mezclar([
-        ['Plátano', '🍌'],
-        ['Mandarina', '🍊'],
-        ['Uva', '🍇'],
-      ]).map(([n, e]) => [n, e, rnd(1, 7)])
-      while (new Set(f.map((x) => x[2])).size < 3) f.forEach((x) => (x[2] = rnd(1, 7)))
+      const { titulo, filas: f } = temaPicto(3, 7)
       const mas = Math.random() < 0.5
       const ok = f.slice().sort((a, b) => (mas ? b[2] - a[2] : a[2] - b[2]))[0][0]
       return {
-        pregunta: `¿Qué fruta eligieron ${mas ? 'más' : 'menos'} niños?`,
-        visual: pictograma(f, 1, 'Fruta preferida'),
+        pregunta: `¿Qué fila tiene ${mas ? 'más' : 'menos'} dibujos?`,
+        visual: pictograma(f, 1, titulo),
         correcta: ok,
         ops: mezclar(f.map((x) => x[0])),
         pista: `La fila ${mas ? 'más larga' : 'más corta'} es la respuesta.`,
-        hablar: `¿Qué fruta eligieron ${mas ? 'más' : 'menos'} niños?`,
+        hablar: `¿Qué fila tiene ${mas ? 'más' : 'menos'} dibujos?`,
       }
     },
     L() {
-      const f = mezclar([
-        ['Lunes', '☀️'],
-        ['Martes', '☀️'],
-        ['Miércoles', '☀️'],
-      ]).map(([n, e]) => [n, e, rnd(1, 6)])
+      const { titulo, filas: f } = temaPicto(3, 6)
       const t = f.reduce((s, x) => s + x[2], 0)
       return {
-        pregunta: '¿Cuántos soles hay en total?',
-        visual: pictograma(f, 1, 'Días de sol de cada semana'),
+        pregunta: '¿Cuántos dibujos hay en total, contando las tres filas?',
+        visual: pictograma(f, 1, titulo),
         correcta: t,
         ops: opciones(t, [t + 1, t - 1, t + 2, f[0][2]]),
         pista: 'Cuenta cada fila y suma las tres.',
-        hablar: '¿Cuántos soles hay en total?',
+        hablar: '¿Cuántos dibujos hay en total?',
       }
     },
   },
@@ -331,7 +339,7 @@ export const GEN_MAS = {
     N() {
       const g = rnd(2, 5),
         c = rnd(2, 5),
-        e = pick(COSAS)
+        e = variado(1)[0].e
       const grupos = Array.from(
         { length: g },
         () => `<span class="grupo">${emojis(e, c)}</span>`,
@@ -911,6 +919,31 @@ export const LECTURAS_MAS = {
           ['¿Qué sacas?', 'El cuaderno', ['La pelota', 'La galleta']],
           ['¿De qué color es el cuaderno?', 'Verde', ['Rojo', 'Amarillo']],
         ),
+        // Más instrucciones (dueño, 10-11-2026: los juegos de 1.° se repetían).
+        L(
+          'Dale de comer a la gallina. Ponle maíz en su plato.',
+          ['¿A quién le das de comer?', 'A la gallina', ['Al perro', 'Al gato']],
+          ['¿Qué le das?', 'Maíz', ['Pan', 'Leche']],
+          ['¿Dónde le pones la comida?', 'En su plato', ['En el suelo', 'En la mesa']],
+        ),
+        L(
+          'Ponte tu gorra azul para salir al patio.',
+          ['¿Qué te pones?', 'La gorra', ['La chompa', 'Los zapatos']],
+          ['¿De qué color es la gorra?', 'Azul', ['Roja', 'Verde']],
+          ['¿A dónde vas a salir?', 'Al patio', ['A la tienda', 'Al baño']],
+        ),
+        L(
+          'Riega la plantita con un vaso de agua.',
+          ['¿Qué riegas?', 'La plantita', ['El patio', 'El perro']],
+          ['¿Con qué la riegas?', 'Con un vaso de agua', ['Con leche', 'Con jugo']],
+          ['¿Cuántos vasos usas?', 'Uno', ['Tres', 'Cinco']],
+        ),
+        L(
+          'Busca tus zapatos negros debajo de la cama.',
+          ['¿Qué buscas?', 'Mis zapatos', ['Mi pelota', 'Mi gorra']],
+          ['¿De qué color son?', 'Negros', ['Blancos', 'Rojos']],
+          ['¿Dónde están?', 'Debajo de la cama', ['En la cocina', 'En la mochila']],
+        ),
       ],
       P: [
         L(
@@ -925,6 +958,30 @@ export const LECTURAS_MAS = {
           ['¿Qué haces después?', 'Apago la luz', ['Abro la ventana', 'Me baño']],
           ['¿Qué guardas?', 'Mis juguetes', ['Mis zapatos', 'Mi ropa']],
         ),
+        L(
+          'Primero cepíllate los dientes. Después ponte la pijama y a dormir.',
+          ['¿Qué haces primero?', 'Cepillarme los dientes', ['Dormir', 'Ponerme la pijama']],
+          ['¿Qué te pones?', 'La pijama', ['El uniforme', 'La chompa']],
+          ['¿Qué haces al final?', 'Dormir', ['Comer', 'Jugar']],
+        ),
+        L(
+          'Lava las tazas y después sécalas con el trapo.',
+          ['¿Qué lavas?', 'Las tazas', ['Los zapatos', 'La ropa']],
+          ['¿Con qué las secas?', 'Con el trapo', ['Con el sol', 'Con la mano']],
+          ['¿Qué haces después de lavarlas?', 'Secarlas', ['Romperlas', 'Guardarlas sucias']],
+        ),
+        L(
+          'Saca tu lápiz y escribe tu nombre en la hoja.',
+          ['¿Qué sacas?', 'Mi lápiz', ['Mi pelota', 'Mi gorra']],
+          ['¿Qué escribes?', 'Mi nombre', ['Un cuento', 'Un número']],
+          ['¿Dónde lo escribes?', 'En la hoja', ['En la pared', 'En la mesa']],
+        ),
+        L(
+          'Pela la mandarina y comparte la mitad con tu hermana.',
+          ['¿Qué pelas?', 'La mandarina', ['El plátano', 'La papa']],
+          ['¿Cuánto compartes?', 'La mitad', ['Toda', 'Nada']],
+          ['¿Con quién compartes?', 'Con mi hermana', ['Con el perro', 'Con la maestra']],
+        ),
       ],
       L: [
         L(
@@ -938,6 +995,30 @@ export const LECTURAS_MAS = {
           ['¿Qué te pones?', 'La chompa', ['El sombrero', 'Los zapatos']],
           ['¿Por qué?', 'Porque hace frío', ['Porque llueve', 'Porque es tarde']],
           ['¿Dónde esperas a mamá?', 'En la puerta', ['En la cocina', 'En la escuela']],
+        ),
+        L(
+          'Ve a la tienda con tu abuelo, compra tres panes y trae el cambio.',
+          ['¿Con quién vas?', 'Con mi abuelo', ['Solo', 'Con mi tía']],
+          ['¿Cuántos panes compras?', 'Tres', ['Dos', 'Cinco']],
+          ['¿Qué traes además del pan?', 'El cambio', ['Un dulce', 'Un globo']],
+        ),
+        L(
+          'Junta las hojas del patio, ponlas en la bolsa y lávate las manos.',
+          ['¿Qué juntas?', 'Las hojas', ['Las piedras', 'Los juguetes']],
+          ['¿Dónde las pones?', 'En la bolsa', ['En la mesa', 'En la cama']],
+          ['¿Qué haces al final?', 'Me lavo las manos', ['Me duermo', 'Como']],
+        ),
+        L(
+          'Cuando suene el timbre, forma en la fila y espera a la maestra sin correr.',
+          ['¿Cuándo formas?', 'Cuando suena el timbre', ['Al llegar a casa', 'En la noche']],
+          ['¿Dónde te pones?', 'En la fila', ['En la puerta', 'En el patio']],
+          ['¿Cómo esperas?', 'Sin correr', ['Gritando', 'Saltando']],
+        ),
+        L(
+          'Pon la llama de juguete en la caja roja y el cóndor en la caja verde.',
+          ['¿Dónde va la llama?', 'En la caja roja', ['En la caja verde', 'En la mochila']],
+          ['¿Dónde va el cóndor?', 'En la caja verde', ['En la caja roja', 'En la mesa']],
+          ['¿Cuántas cajas hay?', 'Dos', ['Una', 'Tres']],
         ),
       ],
     },
@@ -963,6 +1044,31 @@ export const LECTURAS_MAS = {
           ['¿Qué come?', 'Una manzana', ['Un pan', 'Una sopa']],
           ['¿De qué color es?', 'Roja', ['Verde', 'Amarilla']],
         ),
+        // Más lecturas cortitas (dueño, 10-11-2026: los juegos de 1.° se repetían).
+        L(
+          'La llama de Inti es blanca. Come pasto.',
+          ['¿De quién es la llama?', 'De Inti', ['De Ana', 'De la abuela']],
+          ['¿De qué color es?', 'Blanca', ['Negra', 'Café']],
+          ['¿Qué come?', 'Pasto', ['Pan', 'Arroz']],
+        ),
+        L(
+          'Wara tiene un sapo verde. El sapo salta.',
+          ['¿Qué tiene Wara?', 'Un sapo', ['Un pato', 'Un gato']],
+          ['¿De qué color es?', 'Verde', ['Rojo', 'Azul']],
+          ['¿Qué hace el sapo?', 'Salta', ['Vuela', 'Duerme']],
+        ),
+        L(
+          'El sol sale. Beto va a la escuela.',
+          ['¿Qué sale?', 'El sol', ['La luna', 'La lluvia']],
+          ['¿Quién va a la escuela?', 'Beto', ['Pepa', 'Mamá']],
+          ['¿A dónde va?', 'A la escuela', ['A la tienda', 'Al río']],
+        ),
+        L(
+          'Mi mamá teje una chompa. La chompa es roja.',
+          ['¿Quién teje?', 'Mi mamá', ['Mi tío', 'Mi perro']],
+          ['¿Qué teje?', 'Una chompa', ['Una gorra', 'Una media']],
+          ['¿De qué color es?', 'Roja', ['Verde', 'Azul']],
+        ),
       ],
       P: [
         L(
@@ -977,6 +1083,30 @@ export const LECTURAS_MAS = {
           ['¿De qué color es el api?', 'Morado', ['Blanco', 'Verde']],
           ['¿Cómo está el api?', 'Calientito', ['Frío', 'Salado']],
         ),
+        L(
+          'Nayra sube al teleférico con su tío. Desde arriba ve las casas chiquitas.',
+          ['¿A qué sube Nayra?', 'Al teleférico', ['A la micro', 'A un árbol']],
+          ['¿Con quién va?', 'Con su tío', ['Con su abuela', 'Sola']],
+          ['¿Cómo ve las casas?', 'Chiquitas', ['Grandes', 'Rojas']],
+        ),
+        L(
+          'En la feria, papá compra choclos y habas. Mateo lleva la bolsa.',
+          ['¿Dónde están?', 'En la feria', ['En la escuela', 'En el río']],
+          ['¿Qué compra papá?', 'Choclos y habas', ['Pan y queso', 'Dulces']],
+          ['¿Quién lleva la bolsa?', 'Mateo', ['Papá', 'La vendedora']],
+        ),
+        L(
+          'El perro Toby duerme en su casita. Tiene una manta café.',
+          ['¿Cómo se llama el perro?', 'Toby', ['Copo', 'Pirata']],
+          ['¿Dónde duerme?', 'En su casita', ['En la cama', 'En el patio']],
+          ['¿De qué color es la manta?', 'Café', ['Azul', 'Blanca']],
+        ),
+        L(
+          'Luci pinta un arcoíris en su cuaderno. Usa siete colores.',
+          ['¿Qué pinta Luci?', 'Un arcoíris', ['Un sol', 'Una casa']],
+          ['¿Dónde lo pinta?', 'En su cuaderno', ['En la pared', 'En el piso']],
+          ['¿Cuántos colores usa?', 'Siete', ['Dos', 'Diez']],
+        ),
       ],
       L: [
         L(
@@ -990,6 +1120,34 @@ export const LECTURAS_MAS = {
           ['¿Qué planta Juan?', 'Una semilla', ['Un árbol', 'Una piedra']],
           ['¿Qué le pone cada día?', 'Agua', ['Arena', 'Leche']],
           ['¿Qué sale después?', 'Una plantita', ['Un pájaro', 'Una flor de papel']],
+        ),
+        L(
+          'El cóndor vuela alto sobre la montaña. Busca comida con sus ojos grandes. Después descansa en una roca.',
+          ['¿Qué animal vuela?', 'El cóndor', ['El pato', 'La gallina']],
+          ['¿Dónde vuela?', 'Sobre la montaña', ['Sobre el mar', 'Dentro de la casa']],
+          ['¿Dónde descansa?', 'En una roca', ['En un árbol', 'En el agua']],
+        ),
+        L(
+          'Kevin perdió su pelota. La buscó en el patio y en la cocina. Al final la encontró debajo de la mesa.',
+          ['¿Qué perdió Kevin?', 'Su pelota', ['Su gorra', 'Su lápiz']],
+          ['¿Dónde buscó primero?', 'En el patio', ['En la escuela', 'En la tienda']],
+          ['¿Dónde estaba?', 'Debajo de la mesa', ['En la cama', 'En el patio']],
+        ),
+        L(
+          'En el lago Titicaca hay totoras. Con ellas, don Félix hace un bote. El bote flota en el agua.',
+          ['¿Qué hay en el lago?', 'Totoras', ['Árboles', 'Piedras']],
+          ['¿Qué hace don Félix?', 'Un bote', ['Una casa', 'Una pelota']],
+          ['¿Qué hace el bote?', 'Flota', ['Se hunde', 'Vuela']],
+        ),
+        L(
+          'Valeria está triste porque llueve y no puede jugar. Su abuela le enseña a hacer un barquito de papel. Ahora Valeria sonríe.',
+          [
+            '¿Por qué estaba triste?',
+            'Porque llovía',
+            ['Porque tenía hambre', 'Porque perdió algo'],
+          ],
+          ['¿Qué le enseña la abuela?', 'A hacer un barquito', ['A cocinar', 'A cantar']],
+          ['¿Cómo está al final?', 'Contenta', ['Enojada', 'Triste']],
         ),
       ],
     },

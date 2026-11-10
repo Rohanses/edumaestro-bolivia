@@ -155,7 +155,17 @@ export function avanzar(pr, paso, hoy) {
     return { pr: { ...nuevo, nivel: 'P', dias: [] }, tipo: 'sube', msg: `¡Sube a ${ESCALON.P}!` }
   if (pr.nivel === 'P')
     return { pr: { ...nuevo, nivel: 'L', dias: [] }, tipo: 'sube', msg: `¡Sube a ${ESCALON.L}!` }
-  if (!nuevo.dias.includes(hoy)) nuevo.dias.push(hoy)
+  // Ya lo había logrado hoy: otra ronda buena hoy no llena la burbuja (hacen
+  // falta dos días distintos). Antes decía lo mismo que la primera vez y el papá
+  // pensaba que el juego no avanzaba (dueño, 10-11-2026).
+  const yaHoy = nuevo.dias.includes(hoy)
+  if (!yaHoy) nuevo.dias.push(hoy)
+  if (yaHoy && nuevo.dias.length < 2)
+    return {
+      pr: nuevo,
+      tipo: 'dia1',
+      msg: '⭐ ¡Otra vez muy bien! Hoy ya lo había logrado. La burbuja se llena cuando lo logra otro día: vuelvan mañana. Mientras, puede jugar otro aprendizaje.',
+    }
   if (nuevo.dias.length >= 2) {
     const repasoEn = sumarDias(hoy, DIAS_REPASO[0])
     return {

@@ -14,6 +14,18 @@ import { elegir, elegirPara, precioDe, un } from './productos.js'
 import { VARIANTES_LENG } from './variantesLeng.js'
 import { VARIANTES_MAT } from './variantesMat.js'
 import { VARIANTES_RECTA } from './variantesRecta.js'
+import {
+  ANIMALES,
+  NINOS,
+  PARA_BALANZA,
+  PAREJAS_PESO,
+  SIMBOLOS,
+  TEMAS_PICTO,
+  cuantosDe,
+  temaPicto,
+  variado,
+} from './cosas1.js'
+import { NUEVOS_1 } from './juegos1.js'
 
 const SEP = ' · '
 const COLORES = ['var(--fam)', 'var(--sun)', '#5b9bd5', '#e0892b', '#a77bd1']
@@ -263,14 +275,15 @@ const V1 = {
         N: () => {
           const t = rnd(4, 8),
             hay = rnd(1, t - 1),
-            e = pick(['🥚', '🍎', '🧦'])
+            [x] = variado(1)
+          const q = `Quiero ${t} ${x.p}. Tengo ${hay}. ¿${cuantosDe(x)} me faltan?`
           return {
-            pregunta: `Quiero ${t}. Tengo ${hay}. ¿Cuántos me faltan?`,
-            visual: `<div class="visual">${emojis(e, hay)}${'<span class="hueco-v"></span>'.repeat(t - hay)}</div>`,
+            pregunta: q,
+            visual: `<div class="visual">${emojis(x.e, hay)}${'<span class="hueco-v"></span>'.repeat(t - hay)}</div>`,
             correcta: t - hay,
             ops: opciones(t - hay, [t, hay, t - hay + 1]),
             pista: 'Cuenta los espacios vacíos.',
-            hablar: `Quiero ${t}. Tengo ${hay}. ¿Cuántos me faltan?`,
+            hablar: q,
           }
         },
         P: () => {
@@ -502,16 +515,15 @@ const V1 = {
           })
         },
         L: () => {
-          const c = mezclar([
-            ['🐜', 1],
-            ['🐈', 2],
-            ['🐕', 3],
-            ['🐄', 4],
-            ['🦒', 5],
-          ]).slice(0, 4)
+          // Cuatro animales de tamaños distintos, de los 32 del banco.
+          const c = []
+          for (const a of mezclar(ANIMALES)) {
+            if (!c.some((x) => x.t === a.t)) c.push(a)
+            if (c.length === 4) break
+          }
           return ordena({
             pregunta: 'Ordena del más pequeño al más grande.',
-            buenos: c.sort((a, b) => a[1] - b[1]).map((x) => x[0]),
+            buenos: c.sort((a, b) => a.t - b.t).map((x) => x.e),
             pista: 'Piensa en el tamaño de verdad de cada animal.',
           })
         },
@@ -522,13 +534,7 @@ const V1 = {
       nombre: '¿Cuál pesa más?',
       gen: {
         N: () => {
-          const p = pick([
-            ['🐘', '🐭'],
-            ['🚗', '🚲'],
-            ['🍉', '🍇'],
-            ['🛏️', '🧸'],
-            ['🦙', '🐥'],
-          ])
+          const p = pick(PAREJAS_PESO).slice(0, 2)
           const liv = Math.random() < 0.5
           return {
             pregunta: `¿Cuál pesa ${liv ? 'menos' : 'más'}?`,
@@ -539,15 +545,14 @@ const V1 = {
           }
         },
         P: () => {
-          const c = mezclar([
-            ['🪶', 1],
-            ['🍎', 2],
-            ['📚', 3],
-            ['🎃', 4],
-          ]).slice(0, 3)
+          const c = []
+          for (const a of mezclar(ANIMALES)) {
+            if (!c.some((x) => x.t === a.t)) c.push(a)
+            if (c.length === 3) break
+          }
           return ordena({
             pregunta: 'Ordena del más liviano al más pesado.',
-            buenos: c.sort((a, b) => a[1] - b[1]).map((x) => x[0]),
+            buenos: c.sort((a, b) => a.t - b.t).map((x) => x.e),
             pista: 'Imagina que los tienes en la mano.',
           })
         },
@@ -555,13 +560,16 @@ const V1 = {
           const a = rnd(2, 6),
             b = rnd(2, 6)
           if (a === b) return V1['mat-1-g-f1'][1].gen.L()
+          // Antes, siempre manzanas y naranjas (dueño, 10-11-2026).
+          const [x, y] = variado(2, PARA_BALANZA)
+          const una = (z) => `${z.f ? 'Una' : 'Un'} ${z.s}`
           return {
-            pregunta: `En la balanza: ${a} manzanas 🍎 pesan igual que ${b} naranjas 🍊. ¿Qué fruta pesa más, una por una?`,
-            correcta: a < b ? 'Una manzana' : 'Una naranja',
-            ops: ['Una manzana', 'Una naranja'],
+            pregunta: `En la balanza: ${a} ${x.p} ${x.e} pesan igual que ${b} ${y.p} ${y.e}. ¿Cuál pesa más, una por una?`,
+            correcta: a < b ? una(x) : una(y),
+            ops: [una(x), una(y)],
             largas: true,
             pista: 'Si se necesitan menos para pesar lo mismo, cada una pesa más.',
-            hablar: `${a} manzanas pesan igual que ${b} naranjas. ¿Cuál pesa más?`,
+            hablar: `${a} ${x.p} pesan igual que ${b} ${y.p}. ¿Cuál pesa más?`,
           }
         },
       },
@@ -574,7 +582,7 @@ const V1 = {
       nombre: 'Sigue la fila',
       gen: {
         N: () => {
-          const e = pick(['🍎', '⭐', '🌼', '🐟', '🧱'])
+          const e = variado(1)[0].e
           const k = pick([3, 4])
           const ini = rnd(1, 2)
           return ordena({
@@ -608,7 +616,11 @@ const V1 = {
       nombre: '¿Cuál es la regla?',
       gen: {
         N: () => {
-          const [a, b] = mezclar(['🐶', '🐱', '🐥', '🐸']).slice(0, 2)
+          // Antes, siempre los mismos cuatro animales (dueño, 10-11-2026).
+          const [a, b] = mezclar([...new Set([...ANIMALES.map((x) => x.e), ...SIMBOLOS])]).slice(
+            0,
+            2,
+          )
           const s = pick([
             [a, b, a, b, a, b],
             [a, a, b, a, a, b],
@@ -665,50 +677,35 @@ const V1 = {
       nombre: 'La encuesta del curso',
       gen: {
         N: () => {
-          const f = mezclar([
-            ['🍦', 'Helado'],
-            ['🍉', 'Sandía'],
-            ['🥤', 'Refresco'],
-          ]).map(([e, n]) => [n, e, rnd(1, 6)])
-          while (new Set(f.map((x) => x[2])).size < 3) f.forEach((x) => (x[2] = rnd(1, 6)))
+          const { titulo, filas: f } = temaPicto(3, 6)
           const [x, y] = mezclar(f).slice(0, 2)
           const d = Math.abs(x[2] - y[2])
           return {
-            pregunta: `¿Cuántos más eligieron ${x[2] > y[2] ? x[0].toLowerCase() : y[0].toLowerCase()} que ${x[2] > y[2] ? y[0].toLowerCase() : x[0].toLowerCase()}?`,
-            visual: picto(f, 'Lo que más nos gusta'),
+            pregunta: `¿Cuántos más hay en «${x[2] > y[2] ? x[0] : y[0]}» que en «${x[2] > y[2] ? y[0] : x[0]}»?`,
+            visual: picto(f, titulo),
             correcta: d,
             ops: opciones(d, [d + 1, d - 1, Math.max(x[2], y[2])]),
             pista: 'Pon el dedo en las dos filas y cuenta los que sobran en la más larga.',
-            hablar: '¿Cuántos más eligieron uno que otro?',
+            hablar: '¿Cuántos más hay en una fila que en la otra?',
           }
         },
         P: () => {
-          const f = mezclar([
-            ['🚌', 'Micro'],
-            ['🚶', 'Caminando'],
-            ['🚲', 'Bici'],
-          ]).map(([e, n]) => [n, e, rnd(1, 5)])
+          const { titulo, filas: f } = temaPicto(3, 5)
           const t = f.reduce((s, x) => s + x[2], 0)
           return {
-            pregunta: '¿Cuántos niños respondieron en total?',
-            visual: picto(f, '¿Cómo llegamos a la escuela?'),
+            pregunta: '¿Cuántos dibujos hay en total?',
+            visual: picto(f, titulo),
             correcta: t,
             ops: opciones(t, [t + 1, t - 1, t + 2]),
             pista: 'Cuenta cada fila y junta los tres números.',
-            hablar: '¿Cuántos niños respondieron en total?',
+            hablar: '¿Cuántos dibujos hay en total?',
           }
         },
         L: () => {
-          const f = mezclar([
-            ['🐶', 'Perro'],
-            ['🐱', 'Gato'],
-            ['🐟', 'Pez'],
-            ['🐦', 'Pájaro'],
-          ]).map(([e, n]) => [n, e, rnd(1, 6)])
-          while (new Set(f.map((x) => x[2])).size < 4) f.forEach((x) => (x[2] = rnd(1, 6)))
+          const { titulo, filas: f } = temaPicto(4, 7)
           return ordena({
-            pregunta: 'Ordena las mascotas de la más elegida a la menos elegida.',
-            visual: picto(f, 'Nuestra mascota'),
+            pregunta: 'Ordena las filas de la que tiene más a la que tiene menos.',
+            visual: picto(f, titulo),
             buenos: [...f].sort((a, b) => b[2] - a[2]).map((x) => x[1]),
             pista: 'Empieza por la fila más larga.',
           })
@@ -721,7 +718,7 @@ const V1 = {
       gen: {
         N: () => {
           const n = rnd(2, 6),
-            e = pick(['🍎', '⚽', '🌼'])
+            e = variado(1)[0].e
           const ops = mezclar([n, n + 1, n - 1].map((k) => emojis(e, k).replace(/<\/?span>/g, '')))
           return {
             pregunta: `¿Qué fila tiene ${n}?`,
@@ -733,30 +730,30 @@ const V1 = {
           }
         },
         P: () => {
-          const d = [
-            ['Ana', rnd(1, 5)],
-            ['Luis', rnd(1, 5)],
-            ['Rosa', rnd(1, 5)],
-          ]
-          const c = pick(d)
+          const d = mezclar(NINOS)
+            .slice(0, 3)
+            .map((n) => [n, rnd(1, 5)])
+          const c = pick(d),
+            [x] = variado(1)
           return {
-            pregunta: `${c[0]} juntó ${c[1]} hojas. ¿Cuál fila es la de ${c[0]}?`,
+            pregunta: `${c[0]} juntó ${c[1]} ${c[1] === 1 ? x.s : x.p}. ¿Cuál fila es la de ${c[0]}?`,
             visual: `<table class="tabla-datos"><tbody>${d.map(([n, k]) => `<tr><th>${n}</th><td>${k}</td></tr>`).join('')}</tbody></table>`,
-            correcta: '🍂'.repeat(c[1]),
-            ops: [...new Set([c[1], c[1] + 1, Math.max(1, c[1] - 1)])].map((k) => '🍂'.repeat(k)),
+            correcta: x.e.repeat(c[1]),
+            ops: [...new Set([c[1], c[1] + 1, Math.max(1, c[1] - 1)])].map((k) => x.e.repeat(k)),
             largas: true,
-            pista: 'Cada hoja dibujada es una hoja juntada.',
-            hablar: `${c[0]} juntó ${c[1]} hojas.`,
+            pista: 'Mira el número de la tabla y cuenta los dibujos de cada fila.',
+            hablar: `${c[0]} juntó ${c[1]} ${x.p}.`,
           }
         },
         L: () => {
           const v = rnd(2, 10) * 2
+          const e = pick(TEMAS_PICTO).filas[0][1]
           return {
-            pregunta: `Si cada ⚽ vale 2 niños, ¿cuántos ⚽ dibujas para ${v} niños?`,
+            pregunta: `Si cada ${e} vale 2 niños, ¿cuántos ${e} dibujas para ${v} niños?`,
             correcta: v / 2,
             ops: opciones(v / 2, [v, v / 2 + 1, v / 2 - 1]),
             pista: 'Cuenta de 2 en 2 hasta llegar al número, un dibujo por salto.',
-            hablar: `Cada pelota vale dos niños. ¿Cuántas dibujas para ${v}?`,
+            hablar: `Cada dibujo vale dos niños. ¿Cuántos dibujas para ${v}?`,
           }
         },
       },
@@ -774,7 +771,11 @@ const OBJ = { círculo: '⚽', triángulo: '🍕', cuadrado: '🖼️', rectáng
 const forma1 = (k) =>
   `<svg class="figura" viewBox="0 0 60 58" role="img" aria-label="Figura"><g stroke="var(--fam-deep)" stroke-width="2.5">${FIG[k]('var(--sun)')}</g></svg>`
 
-const BASE = { ...V1, ...VARIANTES_MAT, ...VARIANTES_LENG }
+// Los juegos nuevos de 1.° (juegos1.js, 10-11-2026) se suman a los de V1.
+const V1_TODO = Object.fromEntries(
+  Object.entries(V1).map(([id, l]) => [id, [...l, ...(NUEVOS_1[id] ?? [])]]),
+)
+const BASE = { ...V1_TODO, ...VARIANTES_MAT, ...VARIANTES_LENG }
 // Los juegos de la recta se SUMAN a los que ya tiene cada aprendizaje.
 export const VARIANTES = Object.fromEntries(
   [...new Set([...Object.keys(BASE), ...Object.keys(VARIANTES_RECTA)])].map((id) => [
