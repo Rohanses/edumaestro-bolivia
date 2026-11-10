@@ -26,13 +26,23 @@ export const MARCAS = [
 
 export const esMarca = (m) => MARCAS.some((x) => x.clave === m)
 
-/** Lo que lleva escrito el QR de la credencial. */
+/**
+ * Lo que lleva escrito el QR de la credencial.
+ *
+ * DOS FORMAS. Hasta noviembre de 2026 se imprimía `pdcfaster:est:<código>`. Desde
+ * el 10-11-2026 va `PDCF:E:<CÓDIGO>`, todo en mayúsculas: con sólo mayúsculas,
+ * cifras y «:» el QR usa el modo alfanumérico y sale con MENOS cuadritos (25 en
+ * vez de 29 por lado), cada uno más grande en el papel y más fácil de leer de
+ * lejos con la cámara en vivo. Las credenciales ya impresas siguen sirviendo:
+ * `leerQR` acepta las dos.
+ */
 export const PREFIJO_QR = 'pdcfaster:est:'
+export const PREFIJO_QR_CORTO = 'PDCF:E:'
 
 const limpio = (v) =>
   String(v ?? '')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .toUpperCase()
@@ -46,6 +56,15 @@ export const claveEstudiante = (student, curso) =>
     ? `R:${limpio(student.rude)}`
     : `N:${limpio(student?.name)}|${limpio(curso?.grade)}${limpio(curso?.parallel)}`
 
+/** El resumen (SHA-256, 8 bytes en hexadecimal) de una clave. */
+async function resumir(clave) {
+  const resumen = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clave))
+  return [...new Uint8Array(resumen)]
+    .slice(0, 8)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
+
 /**
  * El código que va impreso en el QR. Es un resumen (SHA-256) de la clave, no la
  * clave: la credencial se puede perder y no debe llevar escrito el RUDE ni el
@@ -53,35 +72,67 @@ export const claveEstudiante = (student, curso) =>
  * código, así que las credenciales impresas siguen sirviendo.
  */
 export async function codigoDeEstudiante(student, curso) {
-  const datos = new TextEncoder().encode(claveEstudiante(student, curso))
-  const resumen = await crypto.subtle.digest('SHA-256', datos)
-  return [...new Uint8Array(resumen)]
-    .slice(0, 8)
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
+  return resumir(claveEstudiante(student, curso))
 }
 
-/** El texto completo del QR de un estudiante. */
-export const textoQR = (codigo) => `${PREFIJO_QR}${codigo}`
+/** El texto completo del QR de un estudiante (la forma corta, ver PREFIJO_QR_CORTO). */
+export const textoQR = (codigo) => `${PREFIJO_QR_CORTO}${String(codigo).toUpperCase()}`
 
-/** Los códigos de todos los estudiantes de un curso: código → clave. */
+/**
+ * Los códigos de todos los estudiantes de un curso: código → clave.
+ *
+ * También los de sus claves ANTERIORES (`clavesAntes`, ver editarEstudiante):
+ * corregir un nombre o ponerle el RUDE cambia el código, y las credenciales y
+ * hojas que ya estaban impresas decían «no es de este curso» (10-11-2026).
+ */
 export async function codigosDelCurso(curso) {
-  const pares = await Promise.all(
-    (curso?.students ?? []).map(async (s) => [await codigoDeEstudiante(s, curso), claveEstudiante(s, curso)]),
-  )
+  const pares = []
+  for (const s of curso?.students ?? []) {
+    const clave = claveEstudiante(s, curso)
+    for (const vieja of s.clavesAntes ?? []) pares.push([await resumir(vieja), clave])
+    pares.push([await resumir(clave), clave])
+  }
+  // La clave de hoy gana si algún código antiguo coincidiera con uno vigente.
   return Object.fromEntries(pares)
 }
+
+/**
+ * Una firma de la lista que cambia cuando cambia un nombre o un RUDE: sirve de
+ * clave para recalcular los códigos. Antes sólo contaba estudiantes y, tras
+ * corregir un nombre, la cámara seguía con los códigos viejos hasta recargar.
+ */
+export const firmaDeLista = (curso) =>
+  (curso?.students ?? []).map((s) => `${s.name}|${s.rude ?? ''}|${(s.clavesAntes ?? []).length}`).join('~')
+
+/** El código de una credencial, en minúsculas, o null si el QR no es una credencial. */
+export function codigoDeCredencial(texto) {
+  const crudo = String(texto ?? '').trim()
+  if (crudo.startsWith(PREFIJO_QR)) return crudo.slice(PREFIJO_QR.length).toLowerCase()
+  if (crudo.toUpperCase().startsWith(PREFIJO_QR_CORTO)) return crudo.slice(PREFIJO_QR_CORTO.length).toLowerCase()
+  return null
+}
+
+/** El error que avisa que la lista del curso todavía se está preparando. */
+export const PREPARANDO = 'Preparando la lista del curso…'
 
 /**
  * Lee lo que devolvió la cámara. Devuelve la clave del estudiante o lanza un
  * error con un mensaje que el maestro entienda: en la cancha no sirve un
  * «undefined».
  */
-export function leerQR(texto, codigos = {}) {
-  const crudo = String(texto ?? '').trim()
-  if (!crudo.startsWith(PREFIJO_QR)) throw new Error('Ese QR no es una credencial de PDCFast.')
-  const clave = codigos[crudo.slice(PREFIJO_QR.length)]
-  if (!clave) throw new Error('La credencial no es de este curso.')
+export function leerQR(texto, codigos) {
+  const codigo = codigoDeCredencial(texto)
+  if (!codigo) {
+    if (String(texto ?? '').includes('hoja:') || /^PDCF:H:/i.test(String(texto ?? '').trim()))
+      throw new Error('Esa es una hoja de respuestas: léela desde la prueba, en Evaluaciones.')
+    throw new Error('Ese QR no es una credencial de PDCFast.')
+  }
+  if (!codigos) throw new Error(PREPARANDO)
+  const clave = codigos[codigo]
+  if (!clave)
+    throw new Error(
+      'Esa credencial no es de este curso, o se imprimió antes de corregir la lista. Si es de este curso, vuelve a imprimir su credencial.',
+    )
   return clave
 }
 

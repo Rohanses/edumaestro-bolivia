@@ -1,4 +1,4 @@
-import { DOBLE, EN_BLANCO, homografia, juntarCifras } from './hojaRespuestas.js'
+import { DOBLE, EN_BLANCO, homografia, juntarCifras, leerQRHoja } from './hojaRespuestas.js'
 
 /**
  * Leer una hoja de burbujas en una foto o en un cuadro de la cámara.
@@ -253,6 +253,39 @@ export function leerHoja(imagen, diseno) {
 }
 
 /**
+ * Dónde cae el recuadro del QR en la foto (por las cuatro marcas) y sus píxeles
+ * a resolución completa, con `margen` milímetros alrededor.
+ */
+function recorteDelQR(imagen, diseno, lectura, margen) {
+  const paso = Math.max(1, Math.ceil(Math.max(imagen.width, imagen.height) / LADO_PROCESO))
+  const enFoto = lectura.esquinas.map((e) => ({
+    x: e.x * paso + paso / 2,
+    y: e.y * paso + paso / 2,
+  }))
+  const aFoto = homografia(diseno.marcas, enFoto)
+  const { x, y, lado } = diseno.qr
+  const puntos = [
+    aFoto(x - margen, y - margen),
+    aFoto(x + lado + margen, y - margen),
+    aFoto(x - margen, y + lado + margen),
+    aFoto(x + lado + margen, y + lado + margen),
+  ]
+  const x0 = Math.max(0, Math.floor(Math.min(...puntos.map((p) => p.x))))
+  const y0 = Math.max(0, Math.floor(Math.min(...puntos.map((p) => p.y))))
+  const x1 = Math.min(imagen.width, Math.ceil(Math.max(...puntos.map((p) => p.x))))
+  const y1 = Math.min(imagen.height, Math.ceil(Math.max(...puntos.map((p) => p.y))))
+  if (x1 - x0 <= 20 || y1 - y0 <= 20) return { enFoto, recorte: null }
+  const w = x1 - x0
+  const h = y1 - y0
+  const data = new Uint8ClampedArray(w * h * 4)
+  for (let fila = 0; fila < h; fila++) {
+    const desde = ((y0 + fila) * imagen.width + x0) * 4
+    data.set(imagen.data.subarray(desde, desde + w * 4), fila * w * 4)
+  }
+  return { enFoto, recorte: { data, width: w, height: h } }
+}
+
+/**
  * La hoja entera: las burbujas y el QR que dice de quién es. El QR se busca
  * SÓLO en su recuadro (que ya se sabe dónde cae, por las marcas) y a resolución
  * completa: en la foto entera, el QR de una hoja a un brazo de distancia son
@@ -264,34 +297,31 @@ export function leerHoja(imagen, diseno) {
 export function leerHojaCompleta(imagen, diseno, jsQR) {
   const lectura = leerHoja(imagen, diseno)
   if (!lectura || lectura.varias) return lectura
-  const paso = Math.max(1, Math.ceil(Math.max(imagen.width, imagen.height) / LADO_PROCESO))
-  const enFoto = lectura.esquinas.map((e) => ({
-    x: e.x * paso + paso / 2,
-    y: e.y * paso + paso / 2,
-  }))
-  const aFoto = homografia(diseno.marcas, enFoto)
-  const { x, y, lado } = diseno.qr
-  const margen = 4
-  const puntos = [
-    aFoto(x - margen, y - margen),
-    aFoto(x + lado + margen, y - margen),
-    aFoto(x - margen, y + lado + margen),
-    aFoto(x + lado + margen, y + lado + margen),
-  ]
-  const x0 = Math.max(0, Math.floor(Math.min(...puntos.map((p) => p.x))))
-  const y0 = Math.max(0, Math.floor(Math.min(...puntos.map((p) => p.y))))
-  const x1 = Math.min(imagen.width, Math.ceil(Math.max(...puntos.map((p) => p.x))))
-  const y1 = Math.min(imagen.height, Math.ceil(Math.max(...puntos.map((p) => p.y))))
-  let texto = null
-  if (x1 - x0 > 20 && y1 - y0 > 20) {
-    const w = x1 - x0
-    const h = y1 - y0
-    const recorte = new Uint8ClampedArray(w * h * 4)
-    for (let fila = 0; fila < h; fila++) {
-      const desde = ((y0 + fila) * imagen.width + x0) * 4
-      recorte.set(imagen.data.subarray(desde, desde + w * 4), fila * w * 4)
-    }
-    texto = jsQR(recorte, w, h, { inversionAttempts: 'dontInvert' })?.data ?? null
+  const { enFoto, recorte } = recorteDelQR(imagen, diseno, lectura, 4)
+  const texto = recorte
+    ? (jsQR(recorte.data, recorte.width, recorte.height, { inversionAttempts: 'dontInvert' })?.data ?? null)
+    : null
+  return { respuestas: lectura.respuestas, dudosas: lectura.dudosas, texto, esquinas: enFoto }
+}
+
+/**
+ * Igual que leerHojaCompleta, pero el QR lo lee el lector de lectorCodigos.js
+ * (ZXing, 10-11-2026). El recuadro va con más margen (10 mm): ZXing necesita el
+ * borde blanco del QR y, si las marcas se estimaron un poco corridas, el QR
+ * entra igual. Si el recuadro no trae un QR de hoja, se intenta con el cuadro
+ * entero: la mitad de las fallas de jsQR eran un recorte demasiado justo.
+ *
+ * @param leerCodigos (imagen) => Promise<[{ texto }]>
+ */
+export async function leerHojaConLector(imagen, diseno, leerCodigos) {
+  const lectura = leerHoja(imagen, diseno)
+  if (!lectura || lectura.varias) return lectura
+  const { enFoto, recorte } = recorteDelQR(imagen, diseno, lectura, 10)
+  const deHoja = (codigos) => codigos.map((c) => c.texto).find((t) => leerQRHoja(t)) ?? null
+  let texto = recorte ? deHoja(await leerCodigos(recorte)) : null
+  if (!texto) {
+    const entera = { data: new Uint8ClampedArray(imagen.data), width: imagen.width, height: imagen.height }
+    texto = deHoja(await leerCodigos(entera))
   }
   return { respuestas: lectura.respuestas, dudosas: lectura.dudosas, texto, esquinas: enFoto }
 }

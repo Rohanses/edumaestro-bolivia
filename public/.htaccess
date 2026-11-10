@@ -10,6 +10,8 @@ DirectoryIndex index.html index.php
 <IfModule mod_mime.c>
   AddType text/javascript .mjs
   AddType application/manifest+json .webmanifest
+  # El lector de QR de la cámara (ZXing): con otro tipo el navegador no lo compila al vuelo.
+  AddType application/wasm .wasm
 </IfModule>
 
 # Forzar HTTPS
@@ -73,12 +75,15 @@ DirectoryIndex index.html index.php
   # bloqueaba en produccion —en el dev server no hay CSP, asi que el tema se veia
   # bien en local y no en el sitio—. Si ese script cambia, cambia su hash: lo
   # recalcula y lo compara un test (src/cabeceras.test.js).
+  # 'wasm-unsafe-eval' deja compilar WebAssembly (NO habilita eval de texto): lo
+  # necesita el lector de QR ZXing de la cámara (src/lib/lectorCodigos.js). Sin
+  # él, el lector no arranca y la app cae al lector viejo, que casi no lee.
   # frame-src es para los TUTORIALES, que se reproducen embebidos: sin él el
   # iframe cae en `default-src 'self'` y el navegador lo bloquea sin avisar —la
   # miniatura sí cargaba, porque img-src admite https:, así que la tarjeta se
   # veía bien y el video no salía nunca—. Si cambia `urlEmbed` en
   # src/lib/youtube.js, esta lista tiene que cambiar con él: lo fija un test.
-  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'none'; script-src 'self' 'sha256-XevO5PDLNj6njEdrfdwT7gNXbLhi7qo8NL5foRqkJaM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://rxoytgfxibpdzdxgynkb.supabase.co wss://rxoytgfxibpdzdxgynkb.supabase.co https://api.pwnedpasswords.com; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-XevO5PDLNj6njEdrfdwT7gNXbLhi7qo8NL5foRqkJaM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://rxoytgfxibpdzdxgynkb.supabase.co wss://rxoytgfxibpdzdxgynkb.supabase.co https://api.pwnedpasswords.com; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
 
   # Obliga al navegador a usar HTTPS en visitas futuras (complementa el redirect 301).
   Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
