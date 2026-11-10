@@ -20,7 +20,6 @@ import {
   PARA_BALANZA,
   PAREJAS_PESO,
   SIMBOLOS,
-  TEMAS_PICTO,
   cuantosDe,
   temaPicto,
   variado,
@@ -746,14 +745,48 @@ const V1 = {
           }
         },
         L: () => {
+          // Dueño, 10-11-2026: «cada ⚽ vale 2 niños» era ilógico y se repetía.
+          // Ahora son situaciones de verdad donde algo es para 2, y cambian.
           const v = rnd(2, 10) * 2
-          const e = pick(TEMAS_PICTO).filas[0][1]
+          const [que, cosa, pista] = pick([
+            [
+              'Dos niños necesitan una pelota para jugar.',
+              ['pelota', 'pelotas', true],
+              'Haz parejas de niños: una pelota por pareja.',
+            ],
+            [
+              'En cada banco de la escuela se sientan dos niños.',
+              ['banco', 'bancos', false],
+              'Cuenta de 2 en 2: un banco por cada dos niños.',
+            ],
+            [
+              'Cada dos niños comparten un libro.',
+              ['libro', 'libros', false],
+              'Cuenta de 2 en 2: un libro por cada pareja.',
+            ],
+            [
+              'En cada bicicleta van dos niños.',
+              ['bicicleta', 'bicicletas', true],
+              'Cuenta de 2 en 2: una bici por cada dos niños.',
+            ],
+            [
+              'Para saltar la cuerda, la mueven dos niños.',
+              ['cuerda', 'cuerdas', true],
+              'Haz parejas: una cuerda por pareja.',
+            ],
+            [
+              'En cada mesa del comedor almuerzan dos niños.',
+              ['mesa', 'mesas', true],
+              'Cuenta de 2 en 2: una mesa por cada dos niños.',
+            ],
+          ])
+          const [, pl, fem] = cosa
           return {
-            pregunta: `Si cada ${e} vale 2 niños, ¿cuántos ${e} dibujas para ${v} niños?`,
+            pregunta: `${que} ¿Cuánt${fem ? 'as' : 'os'} ${pl} necesitan ${v} niños?`,
             correcta: v / 2,
             ops: opciones(v / 2, [v, v / 2 + 1, v / 2 - 1]),
-            pista: 'Cuenta de 2 en 2 hasta llegar al número, un dibujo por salto.',
-            hablar: `Cada dibujo vale dos niños. ¿Cuántos dibujas para ${v}?`,
+            pista,
+            hablar: `${que} ¿Cuánt${fem ? 'as' : 'os'} ${pl} necesitan ${v} niños?`,
           }
         },
       },
