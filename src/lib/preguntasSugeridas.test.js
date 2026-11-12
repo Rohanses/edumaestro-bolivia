@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { ponerSugeridas, temaDeLaPrueba } from './preguntasSugeridas.js'
+import {
+  pdcsParaEvaluar,
+  ponerSugeridas,
+  temaDeLaPrueba,
+  temaDelPdc,
+} from './preguntasSugeridas.js'
 import { crearPrueba } from './pruebasBurbujas.js'
 
 const tramo = (num, semana, fechas, contenido) => ({
@@ -53,6 +58,28 @@ describe('de qué trata una prueba según el PDC', () => {
     expect(temaDeLaPrueba({ t1: plan }, '2026-05-04')).toBeNull()
     const vacio = { ...plan, avance: plan.avance.map((t) => ({ ...t, tienePdc: false })) }
     expect(temaDeLaPrueba({ t1: vacio }, '2026-03-16')).toBeNull()
+  })
+})
+
+describe('elegir qué PDC evalúa la prueba (12-11-2026)', () => {
+  it('ofrece los PDC con contenido de cada trimestre, con su nombre', () => {
+    expect(pdcsParaEvaluar({ t1: plan }, [{ id: 't1', label: 'Primer trimestre' }])).toEqual([
+      { periodoId: 't1', num: 1, semanas: 2, etiqueta: 'Primer trimestre · PDC 1' },
+      { periodoId: 't1', num: 2, semanas: 4, etiqueta: 'Primer trimestre · PDC 2' },
+    ])
+  })
+
+  it('el PDC elegido manda, aunque la fecha de la prueba caiga en otro', () => {
+    const t = temaDelPdc({ t1: plan }, { periodoId: 't1', num: 1 })
+    expect(t).toMatchObject({ num: 1, semana: 2 })
+    expect(t.contenidos.map((c) => c.titulo)).toEqual(['Números naturales', 'Fracciones'])
+    expect(t.criterios).toEqual(['Reconoce los números naturales'])
+  })
+
+  it('hasta la semana que diga el maestro', () => {
+    const t = temaDelPdc({ t1: plan }, { periodoId: 't1', num: 2, hasta: 1 })
+    expect(t.contenidos.map((c) => c.titulo)).toEqual(['Fracciones equivalentes'])
+    expect(temaDelPdc({ t1: plan }, { periodoId: 't1', num: 3 })).toBeNull()
   })
 })
 

@@ -48,7 +48,7 @@ import {
 } from '../lib/evaluacionesCuaderno.js'
 import { PESOS } from '../lib/cuadernoPDC.js'
 import { bancoDe, sugerirPreguntas } from '../lib/bancoPreguntas/index.js'
-import { ponerSugeridas } from '../lib/preguntasSugeridas.js'
+import { pdcsParaEvaluar, ponerSugeridas, temaDelPdc } from '../lib/preguntasSugeridas.js'
 import { agregarDelBanco, buscarEnBanco, preguntasDelCuaderno } from '../lib/bancoPropio.js'
 
 const input = 'rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm'
@@ -261,13 +261,28 @@ export default function PruebaBurbujas({
   onLecturas,
   config,
   area = '',
-  tema = null,
+  tema: temaPorFecha = null,
+  planes = null,
+  periodos = [],
   cursos = [],
   fechasDe,
   onAbrirOtro,
 }) {
   const { toast, confirmar } = useToast()
   const prueba = trabajo.prueba
+  // Qué PDC evalúa: el que eligió el maestro (prueba.pdc) o, si no eligió, el
+  // de la fecha de la prueba. Las sugerencias salen de ese PDC (12-11-2026).
+  const opcionesPdc = useMemo(() => pdcsParaEvaluar(planes, periodos), [planes, periodos])
+  const tema = prueba.pdc ? temaDelPdc(planes, prueba.pdc) : temaPorFecha
+  const pdcDelTema = tema?.periodoId
+    ? opcionesPdc.find((o) => o.periodoId === tema.periodoId && o.num === tema.num)
+    : null
+  const elegirPdc = (valor) => {
+    const { pdc: _fuera, ...sinPdc } = prueba
+    if (!valor) return cambiar(sinPdc)
+    const [periodoId, num] = valor.split(':')
+    cambiar({ ...sinPdc, pdc: { periodoId, num: Number(num) } })
+  }
   const lista = claveCompleta(prueba)
   const [vista, setVista] = useState(lista ? 'leer' : 'clave')
   const [conTexto, setConTexto] = useState(prueba.preguntas.some((p) => p.texto))
@@ -379,7 +394,12 @@ export default function PruebaBurbujas({
     }
   }
 
-  const guardar = (clave, respuestas, dudosas = [], destino = { cursoId: curso.id, id: trabajo.id }) => {
+  const guardar = (
+    clave,
+    respuestas,
+    dudosas = [],
+    destino = { cursoId: curso.id, id: trabajo.id },
+  ) => {
     const r = guardarLectura(
       { trabajos, notas, lecturas },
       destino.cursoId,
@@ -412,7 +432,8 @@ export default function PruebaBurbujas({
       mismaPrueba(qr.pruebaId, h.trabajo.id),
     )
     if (!destino) throw new Error('Esa hoja es de otra prueba.')
-    const suCurso = destino.cursoId === curso.id ? curso : cursos.find((c) => c.id === destino.cursoId)
+    const suCurso =
+      destino.cursoId === curso.id ? curso : cursos.find((c) => c.id === destino.cursoId)
     if (!suCurso) throw new Error('Esa hoja es de un paralelo que ya no está en el cuaderno.')
     const otroParalelo = suCurso.id !== curso.id ? ` (${suCurso.label})` : ''
     const suPrueba = destino.trabajo.prueba ?? prueba
@@ -437,7 +458,8 @@ export default function PruebaBurbujas({
     )
     if (!resultado) throw new Error('No se pudo guardar la lectura de esa hoja.')
     const { aciertos, total } = resultado
-    const nombre = (suCurso.students ?? []).find((e) => claveEstudiante(e, suCurso) === clave)?.name ?? clave
+    const nombre =
+      (suCurso.students ?? []).find((e) => claveEstudiante(e, suCurso) === clave)?.name ?? clave
     return `✓ ${nombre}${otroParalelo}: ${aciertos} de ${total}${
       dudosas.length
         ? ` · revisa ${dudosas.length === 1 ? 'la pregunta' : 'las preguntas'} ${dudosas.map((i) => i + 1).join(', ')} en Resultados`
@@ -552,39 +574,97 @@ export default function PruebaBurbujas({
 
       {vista === 'clave' ? (
         <div className="mt-3 space-y-3">
-          {tema ? (
+          {tema || opcionesPdc.length ? (
             <section
               aria-label="Lo que evalúa esta prueba"
               className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm text-slate-700"
             >
-              <p className="font-semibold text-slate-800">
-                📘 Evalúa el PDC {tema.num}, hasta la semana {tema.semana}
-              </p>
-              <ul className="mt-1 list-disc space-y-0.5 pl-5">
-                {tema.contenidos.map((c) => (
-                  <li key={c.titulo}>{c.titulo}</li>
-                ))}
-              </ul>
-              {tema.criterios.length ? (
+              {opcionesPdc.length ? (
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-slate-700">
+                    ¿Qué PDC evalúa esta prueba?
+                    <select
+                      aria-label="PDC que evalúa la prueba"
+                      value={prueba.pdc ? `${prueba.pdc.periodoId}:${prueba.pdc.num}` : ''}
+                      onChange={(e) => elegirPdc(e.target.value)}
+                      className={`${input} w-full py-1.5 font-normal`}
+                    >
+                      <option value="">
+                        {temaPorFecha
+                          ? `El de la fecha de la prueba (PDC ${temaPorFecha.num})`
+                          : 'El de la fecha de la prueba (no hay)'}
+                      </option>
+                      {opcionesPdc.map((o) => (
+                        <option key={`${o.periodoId}:${o.num}`} value={`${o.periodoId}:${o.num}`}>
+                          {o.etiqueta}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {prueba.pdc && pdcDelTema ? (
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                      Hasta la semana
+                      <select
+                        aria-label="Hasta qué semana del PDC"
+                        value={tema?.semana ?? pdcDelTema.semanas}
+                        onChange={(e) =>
+                          cambiar({
+                            ...prueba,
+                            pdc: { ...prueba.pdc, hasta: Number(e.target.value) },
+                          })
+                        }
+                        className={`${input} py-1.5 font-normal`}
+                      >
+                        {Array.from({ length: pdcDelTema.semanas }, (_, k) => k + 1).map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
+                </div>
+              ) : null}
+              {tema ? (
                 <>
-                  <p className="mt-2 text-xs font-semibold text-slate-600">Criterios de SABER</p>
-                  <ul className="list-disc space-y-0.5 pl-5 text-xs text-slate-600">
-                    {tema.criterios.map((c) => (
-                      <li key={c}>{c}</li>
+                  <p className="font-semibold text-slate-800">
+                    📘 Evalúa el PDC {tema.num}, hasta la semana {tema.semana}
+                  </p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                    {tema.contenidos.map((c) => (
+                      <li key={c.titulo}>{c.titulo}</li>
                     ))}
                   </ul>
+                  {tema.criterios.length ? (
+                    <>
+                      <p className="mt-2 text-xs font-semibold text-slate-600">
+                        Criterios de SABER
+                      </p>
+                      <ul className="list-disc space-y-0.5 pl-5 text-xs text-slate-600">
+                        {tema.criterios.map((c) => (
+                          <li key={c}>{c}</li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
+                  {banco ? (
+                    <button
+                      type="button"
+                      disabled={sugiriendo}
+                      onClick={sugerir}
+                      className="mt-3 w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    >
+                      {sugiriendo
+                        ? 'Buscando preguntas…'
+                        : '✨ Sugerir preguntas de estos contenidos'}
+                    </button>
+                  ) : null}
                 </>
-              ) : null}
-              {banco ? (
-                <button
-                  type="button"
-                  disabled={sugiriendo}
-                  onClick={sugerir}
-                  className="mt-3 w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                >
-                  {sugiriendo ? 'Buscando preguntas…' : '✨ Sugerir preguntas de estos contenidos'}
-                </button>
-              ) : null}
+              ) : (
+                <p className="text-xs text-slate-500">
+                  La fecha de esta prueba no cae en un PDC: elige arriba cuál evalúa.
+                </p>
+              )}
             </section>
           ) : null}
           <MisPreguntas lista={misPreguntas} onAgregar={agregarMias} />
