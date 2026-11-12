@@ -25,21 +25,61 @@ const dentro = (tramo, fecha) =>
  * @returns { num, semana, contenidos: [{ semana, titulo, descripcion }], criterios: [texto] } | null
  */
 export function temaDeLaPrueba(planes, fecha) {
-  for (const plan of Object.values(planes ?? {})) {
+  for (const [periodoId, plan] of Object.entries(planes ?? {})) {
     const tramo = plan?.avance?.find((t) => dentro(t, fecha))
     if (!tramo?.tienePdc) continue
-    const { num, semana } = tramo
-    const vistos = new Set()
-    const contenidos = []
-    for (const t of plan.avance) {
-      if (t.num !== num || t.semana > semana || !t.contenido || vistos.has(t.contenido)) continue
-      vistos.add(t.contenido)
-      contenidos.push({ semana: t.semana, titulo: t.contenido, descripcion: t.descripcion ?? '' })
-    }
-    const criterios = criteriosDelPdc(plan, num, 'saber').map((c) => c.texto)
-    return { num, semana, contenidos, criterios }
+    return temaDelPdc(planes, { periodoId, num: tramo.num, hasta: tramo.semana })
   }
   return null
+}
+
+/**
+ * Los PDC que el maestro puede elegir para una prueba (pedido del dueño,
+ * 12-11-2026): antes el PDC salía SÓLO de la fecha de la prueba, y una prueba
+ * de repaso, o puesta en una fecha sin PDC, no podía evaluar el que el
+ * maestro quería. Sólo los PDC con contenido.
+ * @param periodos [{ id, label }] para nombrar el trimestre
+ * @returns [{ periodoId, num, semanas, etiqueta }]
+ */
+export function pdcsParaEvaluar(planes, periodos = []) {
+  const nombre = Object.fromEntries(periodos.map((p) => [p.id, p.label]))
+  const salida = []
+  for (const [periodoId, plan] of Object.entries(planes ?? {})) {
+    for (const num of [1, 2, 3]) {
+      const tramos = (plan?.avance ?? []).filter((t) => t.num === num && t.tienePdc)
+      if (!tramos.length) continue
+      const semanas = Math.max(...tramos.map((t) => t.semana))
+      salida.push({
+        periodoId,
+        num,
+        semanas,
+        etiqueta: `${nombre[periodoId] ?? periodoId} · PDC ${num}`,
+      })
+    }
+  }
+  return salida
+}
+
+/**
+ * Lo que evalúa una prueba del PDC elegido, hasta la semana `hasta` (sin
+ * `hasta`, el PDC entero).
+ * @returns { periodoId, num, semana, contenidos, criterios } | null
+ */
+export function temaDelPdc(planes, { periodoId, num, hasta } = {}) {
+  const plan = planes?.[periodoId]
+  if (!plan?.avance) return null
+  const tramos = plan.avance.filter((t) => t.num === num && t.tienePdc)
+  if (!tramos.length) return null
+  const semana = Math.min(hasta ?? Infinity, Math.max(...tramos.map((t) => t.semana)))
+  const vistos = new Set()
+  const contenidos = []
+  for (const t of plan.avance) {
+    if (t.num !== num || t.semana > semana || !t.contenido || vistos.has(t.contenido)) continue
+    vistos.add(t.contenido)
+    contenidos.push({ semana: t.semana, titulo: t.contenido, descripcion: t.descripcion ?? '' })
+  }
+  const criterios = criteriosDelPdc(plan, num, 'saber').map((c) => c.texto)
+  return { periodoId, num, semana, contenidos, criterios }
 }
 
 const limpio = (x) => String(x ?? '').trim()
