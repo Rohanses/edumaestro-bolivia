@@ -5989,6 +5989,8 @@ function CuadernoEditor({ userId }) {
             config={config}
             area={config.area}
             tema={temaDeLaPrueba(planesParaPasarLista?.[curso.id], trabajo.fecha)}
+            planes={planesParaPasarLista?.[curso.id]}
+            periodos={periodosCuaderno}
           />
         ) : null;
       })()}
