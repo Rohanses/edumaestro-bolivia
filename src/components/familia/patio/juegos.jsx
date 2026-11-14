@@ -8,7 +8,7 @@ import * as E from '../../../lib/juegosFamilia/patio/encuesta.js'
 import * as T from '../../../lib/juegosFamilia/patio/termometro.js'
 import * as R from '../../../lib/juegosFamilia/patio/radio.js'
 import * as A from '../../../lib/juegosFamilia/abaco.js'
-import { Soroban, DEDOS } from '../Abaco.jsx'
+import { Soroban } from '../Abaco.jsx'
 import { Opciones } from './JuegoPatio.jsx'
 
 /**
@@ -592,7 +592,7 @@ export const ABACO = {
           ? `Llevas ${r.pasos[v.paso - 1]}.`
           : 'Empieza por la izquierda.',
   }),
-  ayuda: (r) => DEDOS[r.tipo],
+  ayuda: (r) => A.DEDOS[r.tipo],
   Area: ({ valor, setValor, nivel }) => (
     <Soroban
       estado={valor.estado}

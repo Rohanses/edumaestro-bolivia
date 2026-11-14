@@ -219,3 +219,11 @@ export function pistaLlevar(reto) {
     return `No alcanza para quitar ${d}: amigos del 10. Quita 1 en las decenas y añade ${10 - d} en las unidades.`
   return null
 }
+
+/** Cómo se mueven los dedos en cada modo: va como ayuda bajo el soroban. */
+export const DEDOS = {
+  formar: 'Pulgar: sube las cuentas de abajo. Índice: baja la cuenta de 5 y baja las de abajo.',
+  sumar:
+    'Amigos del 5: para sumar 4 sin cuentas libres, baja el 5 y quita 1. Amigos del 10: para sumar 9, sube 1 en la varilla de la izquierda y quita 1.',
+  multiplicar: 'Suma el mismo número una vez tras otra. Toca «Revisar» después de cada vez.',
+}

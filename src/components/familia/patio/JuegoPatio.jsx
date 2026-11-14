@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { RETOS_PATIO } from '../../../lib/juegosFamilia/patio.js'
+import { RETOS_PATIO, cursosAbiertos } from '../../../lib/juegosFamilia/patio.js'
 import { sumarSegundos } from '../../../lib/juegosFamilia/progreso.js'
 import { img3d } from '../../../lib/juegosFamilia/imagenes3d.js'
 import './patio.css'
@@ -70,20 +70,6 @@ export default function JuegoPatio({
       onTerminar={(fin) => onTerminar(fin, id)}
     />
   )
-}
-
-/** Los cursos que el niño puede jugar en este juego: el suyo y los que ya abrió. */
-export function cursosAbiertos(juego, gradoHijo, prDe) {
-  const abiertos = [Number(gradoHijo)]
-  for (let g = Number(gradoHijo); g < 6; g++) {
-    const m = juego.modos(g)[0]?.k
-    const id = m ? juego.aprendizaje(g, m) : null
-    const sigM = juego.modos(g + 1)[0]?.k
-    const sig = sigM ? juego.aprendizaje(g + 1, sigM) : null
-    if (!id || !sig || prDe(id)?.nivel !== 'OK') break
-    abiertos.push(g + 1)
-  }
-  return abiertos
 }
 
 function Portada({

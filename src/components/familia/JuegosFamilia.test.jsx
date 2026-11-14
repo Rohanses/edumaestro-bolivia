@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseDe } from '../../lib/juegosFamilia/base.js'
 import { act, cleanup, fireEvent, render, screen } from '../../test/domTesting.js'
-import JuegosFamilia, { rachaDeDias } from './JuegosFamilia.jsx'
+import JuegosFamilia from './JuegosFamilia.jsx'
+import { rachaDeDias } from '../../lib/juegosFamilia/escalera.js'
 
 // El avance se guarda en la base (progreso.js crea el cliente de Supabase al
 // cargar): aquí se sustituye por memoria para ver qué se guardaría.

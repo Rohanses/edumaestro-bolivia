@@ -666,3 +666,16 @@ export function retoDelGrado(listaDeSuCurso, prog) {
     faltan: Math.max(0, MONEDAS_PARA_RETO - monedas),
   }
 }
+
+/** Días seguidos que jugó, contando hacia atrás desde hoy (o desde ayer). */
+export function rachaDeDias(prog, hoy = fechaLocal()) {
+  const dias = new Set(Object.values(prog ?? {}).flatMap((pr) => pr?.dias ?? []))
+  const d = new Date(`${hoy}T12:00:00`)
+  if (!dias.has(hoy)) d.setDate(d.getDate() - 1)
+  let n = 0
+  while (dias.has(fechaLocal(d))) {
+    n += 1
+    d.setDate(d.getDate() - 1)
+  }
+  return n
+}
