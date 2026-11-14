@@ -68,7 +68,7 @@ import { LEYENDA_EXTRA, clasesExtraDelCurso, faltaComoFue, fechaLargaExtra, marc
 import EditorLista from "../components/EditorLista.jsx";
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
 import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
-import { agregarEstudiante, dudasDelCurso, editarEstudiante, quitarEstudiante, reclavar, sumarCurso } from "../lib/editarLista.js";
+import { agregarEstudiante, dudasDelCurso, editarEstudiante, moverEstudiante, ordenarAlfabetico, quitarEstudiante, reclavar, reordenarSiToca, sumarCurso } from "../lib/editarLista.js";
 import { clasesDeHoy, proximaClase } from "../lib/hoyEnClase.js";
 import { resumenTemas, temasParaArchivo } from "../lib/temasPdc.js";
 import { nombreCuaderno } from "../lib/nombreCuaderno.js";
@@ -2685,6 +2685,8 @@ function CuadernoEditor({ userId }) {
       const paso = editarEstudiante(r, { cursoId, indice, cambios });
       r = { ...paso, cambioClave: r.cambioClave || paso.cambioClave };
     }
+    // Con el nombre corregido, la lista vuelve a su lugar alfabético (si lo tenía).
+    r = { ...r, data: reordenarSiToca(data, r.data, cursoId) };
     setData(r.data);
     setMarcas(r.marcas);
     setNotas(r.notas);
@@ -2694,6 +2696,15 @@ function CuadernoEditor({ userId }) {
     setLogros(r.logros);
     setRefuerzo(r.refuerzo);
     return r;
+  }
+
+  function moverEnLista(cursoId, indice, paso) {
+    setData((actual) => moverEstudiante(actual, cursoId, indice, paso));
+  }
+
+  function ordenarListaAZ(cursoId) {
+    setData((actual) => ordenarAlfabetico(actual, cursoId));
+    track("cuaderno_lista_ordenada");
   }
 
   function agregarALista(cursoId, nuevo) {
@@ -6028,6 +6039,8 @@ function CuadernoEditor({ userId }) {
           onEditar={(lista) => editarEnLista(editandoLista, lista)}
           onAgregar={(nuevo) => agregarALista(editandoLista, nuevo)}
           onQuitar={(indice) => quitarDeLista(editandoLista, indice)}
+          onMover={(indice, paso) => moverEnLista(editandoLista, indice, paso)}
+          onOrdenarAZ={() => ordenarListaAZ(editandoLista)}
           onCorregirCurso={(cambios) => corregirCurso(editandoLista, cambios)}
         />
       ) : null}
