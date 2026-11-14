@@ -33,6 +33,7 @@ import {
 import {
   anularPregunta,
   cambiarCantidad,
+  quitarPregunta,
   cambiarNumerica,
   cambiarTipo,
   cambiarValor,
@@ -304,6 +305,34 @@ export default function PruebaBurbujas({
     const r = editarPruebaEnGrupo({ trabajos, notas, lecturas }, curso.id, trabajo.id, nueva)
     onTrabajos(r.trabajos)
     onNotas(r.notas)
+  }
+  // Con hojas ya leídas, quitar una pregunta corre las respuestas de todas las
+  // que siguen y cambia notas ya puestas: ahí lo que corresponde es anularla.
+  const hayHojasLeidas =
+    hermanasDe(trabajos, curso.id, trabajo.id).some(
+      (h) => Object.keys(lecturas?.[h.cursoId]?.[h.trabajo.id] ?? {}).length > 0,
+    ) || Object.keys(leidas).length > 0
+  async function borrarPregunta(i) {
+    if (hayHojasLeidas) {
+      toast(
+        'Ya leíste hojas de esta prueba: quitar una pregunta movería las notas. Anúlala en «4. Resultados».',
+        'error',
+      )
+      return
+    }
+    const p = prueba.preguntas[i]
+    const escrita = Boolean(p.texto?.trim() || p.opciones?.some((o) => o?.trim?.()))
+    if (
+      escrita &&
+      !(await confirmar({
+        titulo: `Quitar la pregunta ${i + 1}`,
+        mensaje:
+          'Las que siguen suben un número. Si ya imprimiste el cuestionario, vuelve a imprimirlo.',
+        textoConfirmar: 'Quitar',
+      }))
+    )
+      return
+    cambiar(quitarPregunta(prueba, i))
   }
   const cambiarPregunta = (i, cambios) =>
     cambiar({
@@ -795,6 +824,17 @@ export default function PruebaBurbujas({
                         </option>
                       ))}
                     </select>
+                    {prueba.preguntas.length > 1 ? (
+                      <button
+                        type="button"
+                        aria-label={`Quitar la pregunta ${i + 1}`}
+                        title="Quitar esta pregunta"
+                        onClick={() => borrarPregunta(i)}
+                        className="rounded-md border border-border bg-card px-1.5 py-0.5 text-sm text-slate-500 hover:border-danger hover:text-danger"
+                      >
+                        🗑️
+                      </button>
+                    ) : null}
                   </span>
                 </div>
                 {conTexto && tipoDe(p) === TIPOS.OPCION ? (
