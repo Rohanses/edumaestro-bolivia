@@ -133,6 +133,16 @@ function Plata({ v, className = '' }) {
 const Foto = ({ x, className = '' }) => (
   <img className={className} alt={x.s} src={fotoTienda(x.id)} />
 )
+/**
+ * Dueño, 14-11-2026: al sumar, el niño tiene que ver los precios. Cada cosa
+ * del mostrador lleva su precio grande debajo; así no depende de la vitrina.
+ */
+const FotoPrecio = ({ x, v, className = '' }) => (
+  <span className={`conprecio ${className}`}>
+    <Foto x={x} className="p" />
+    <b>{bs(v)}</b>
+  </span>
+)
 const lineasCaja = (el) =>
   el.map((e) => ({
     t: e.n > 1 ? `${e.n} ${e.x.p}` : e.x.s,
@@ -382,6 +392,13 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
     return () => clearInterval(t)
   }, [hijo.id])
 
+  // El panel de respuestas va debajo de la vitrina (ya no la tapa): al abrirse,
+  // se baja lo justo para verlo, y el mostrador con los precios queda arriba.
+  useEffect(() => {
+    const el = document.querySelector('.tiendita .panel')
+    el?.scrollIntoView?.({ block: 'end', behavior: 'smooth' })
+  }, [paso])
+
   const decir = (t, mal = false) => setGlobo((g) => ({ t, mal, n: g.n + 1 }))
   const anotar = (x) => setRes((rs) => [...rs, x])
   const ponerLcd = (lineas, o = {}) =>
@@ -456,12 +473,10 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
     const puestos = { ...r.puestos, [id]: (r.puestos[id] || 0) + 1 }
     const x = { ...r, puestos }
     setR(x)
-    const enMesa = r.elegidos.flatMap((q) =>
-      Array.from({ length: puestos[q.x.id] || 0 }, () => q.x),
-    )
+    const enMesa = r.elegidos.flatMap((q) => Array.from({ length: puestos[q.x.id] || 0 }, () => q))
     setMesa(
-      enMesa.map((p, i) => (
-        <Foto key={i} x={p} className={`p ${i === enMesa.length - 1 ? 'cae' : ''}`} />
+      enMesa.map((q, i) => (
+        <FotoPrecio key={i} x={q.x} v={q.v} className={i === enMesa.length - 1 ? 'cae' : ''} />
       )),
     )
     ponerLcd(
@@ -581,7 +596,7 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
           setMesa(
             r.elegidos.flatMap((e) =>
               Array.from({ length: e.n }, (_, k) => (
-                <Foto key={e.x.id + k} x={e.x} className="p" />
+                <FotoPrecio key={e.x.id + k} x={e.x} v={e.v} />
               )),
             ),
           )
@@ -896,7 +911,11 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
                 setR((x) => ({ ...x, canasta: x.canasta.filter((_, j) => j !== i) }))
               }}
             >
-              <Foto x={p} className={`p ${i === r.canasta.length - 1 ? 'cae' : ''}`} />
+              <FotoPrecio
+                x={p}
+                v={r.precios[id]}
+                className={i === r.canasta.length - 1 ? 'cae' : ''}
+              />
             </button>
           )
         })
@@ -1050,7 +1069,11 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
                 setR({ ...r, elegidos, total, intento: (r.intento ?? 0) + 1 })
                 setMesa(
                   r.canasta.map((id, i) => (
-                    <Foto key={i} x={r.productos.find((p) => p.id === id)} className="p" />
+                    <FotoPrecio
+                      key={i}
+                      x={r.productos.find((p) => p.id === id)}
+                      v={r.precios[id]}
+                    />
                   )),
                 )
                 ponerLcd(lineasCaja(elegidos), { op: `${sumaTexto(elegidos)} =` })
