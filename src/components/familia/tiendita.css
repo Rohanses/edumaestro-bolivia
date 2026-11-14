@@ -5,1190 +5,187 @@
  * Todo va bajo .tiendita para no tocar los otros juegos; las animaciones
  * llevan «td-» por lo mismo.
  */
-.tiendita [hidden] {
-  display: none !important;
-}
-.tiendita button {
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.tiendita button:focus-visible {
-  outline: 3px solid #f2b53a;
-  outline-offset: 2px;
-}
+.tiendita [hidden]{display:none!important}
+.tiendita button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tiendita button:focus-visible{outline:3px solid #f2b53a;outline-offset:2px}
 /* ── el juego (siempre con colores de dibujo, también en modo oscuro) ── */
-.tiendita {
-  position: relative;
-  max-width: 400px;
-  width: 100%;
-  border-radius: 30px;
-  overflow: hidden;
-  box-shadow: 0 14px 36px rgb(60 40 10 / 0.25);
-  background: #2b1d12;
-  color: #1e293b;
-  user-select: none;
-  -webkit-user-select: none;
-  isolation: isolate;
-}
-.tiendita .hud {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 10px;
-}
-.tiendita .redondo {
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  border-radius: 50%;
-  border: 3px solid #fff;
-  background: #286b48;
-  color: #fff;
-  font-weight: 900;
-  font-size: 20px;
-  display: grid;
-  place-items: center;
-  box-shadow:
-    0 3px 0 #1d5a3c,
-    0 4px 10px rgb(0 0 0 / 0.3);
-}
-.tiendita .mision {
-  position: absolute;
-  left: 10px;
-  top: 62px;
-  z-index: 19;
-  width: 158px;
-  background: #fffdf6;
-  border-radius: 4px 4px 12px 4px;
-  padding: 12px 9px 7px;
-  box-shadow: 0 5px 12px rgb(0 0 0 / 0.3);
-  font-weight: 900;
-  font-size: 13px;
-  transform: rotate(-2.5deg);
-  border-left: 4px solid #e05a5a;
-}
-.tiendita .mision::before {
-  content: '';
-  position: absolute;
-  top: -7px;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ff8a8a, #c62f3a);
-  box-shadow: 0 2px 2px rgb(0 0 0 / 0.35);
-}
-.tiendita .mision:empty {
-  display: none;
-}
-.tiendita .mision .t {
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #a0572a;
-}
-.tiendita .mision .its {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 2px;
-}
-.tiendita .mision .it {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 13px;
-  line-height: 1.15;
-}
-.tiendita .mision .it img {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-}
-.tiendita .mision .it.ok {
-  color: #286b48;
-}
-.tiendita .mision .it .ck {
-  width: 16px;
-  height: 16px;
-  border-radius: 5px;
-  border: 2px solid #cbb89c;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  color: #fff;
-}
-.tiendita .mision .it.ok .ck {
-  background: #286b48;
-  border-color: #286b48;
-}
-.tiendita .monedas {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  background: #fffdf6;
-  border: 3px solid #fff;
-  border-radius: 999px;
-  padding: 2px 9px 2px 3px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 4px 10px rgb(0 0 0 / 0.25);
-}
-.tiendita .monedas img {
-  width: 28px;
-  height: 28px;
-}
-.tiendita .monedas.sube {
-  animation: td-pop 0.6s;
-}
-@keyframes td-pop {
-  40% {
-    transform: scale(1.3);
-  }
-}
+ .tiendita{position:relative;max-width:400px;width:100%;border-radius:30px;overflow:hidden;box-shadow:0 14px 36px rgb(60 40 10 / .25);background:#2b1d12;color:#1e293b;user-select:none;-webkit-user-select:none;isolation:isolate}
+.tiendita .hud{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:flex-start;gap:6px;padding:10px}
+.tiendita .redondo{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:3px solid #fff;background:#286b48;color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;box-shadow:0 3px 0 #1d5a3c,0 4px 10px rgb(0 0 0 / .3)}
+.tiendita .mision{position:absolute;left:10px;top:62px;z-index:19;width:158px;background:#fffdf6;border-radius:4px 4px 12px 4px;padding:12px 9px 7px;box-shadow:0 5px 12px rgb(0 0 0 / .3);font-weight:900;font-size:13px;transform:rotate(-2.5deg);border-left:4px solid #e05a5a}
+.tiendita .mision::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#c62f3a);box-shadow:0 2px 2px rgb(0 0 0 / .35)}
+.tiendita .mision:empty{display:none}
+.tiendita .mision .t{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#a0572a}
+.tiendita .mision .its{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.tiendita .mision .it{display:flex;align-items:center;gap:3px;font-size:13px;line-height:1.15}
+.tiendita .mision .it img{width:22px;height:22px;object-fit:contain}
+.tiendita .mision .it.ok{color:#286b48}
+.tiendita .mision .it .ck{width:16px;height:16px;border-radius:5px;border:2px solid #cbb89c;display:grid;place-items:center;font-size:11px;color:#fff}
+.tiendita .mision .it.ok .ck{background:#286b48;border-color:#286b48}
+.tiendita .monedas{display:flex;align-items:center;gap:3px;background:#fffdf6;border:3px solid #fff;border-radius:999px;padding:2px 9px 2px 3px;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 4px 10px rgb(0 0 0 / .25)}
+.tiendita .monedas img{width:28px;height:28px}
+.tiendita .monedas.sube{animation:td-pop .6s}
+@keyframes td-pop{40%{transform:scale(1.3)}}
 
 /* arriba: doña Rosa detrás del mostrador, o la puerta con el cliente */
-.tiendita .fondo {
-  position: relative;
-  height: 300px;
-  overflow: hidden;
-  background: #f6e7cf;
-}
-.tiendita .fondo .rosa {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0%;
-}
-.tiendita .calle {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#bfe3f7 0 58%, #d9c7a7 58% 100%);
-}
-.tiendita .calle::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 44px;
-  width: 190px;
-  height: 240px;
-  transform: translateX(-50%);
-  border: 12px solid #8a5326;
-  border-bottom: 0;
-  border-radius: 90px 90px 0 0;
-  background: linear-gradient(#cdeaf9, #f1e4c9);
-}
-.tiendita .calle .montes {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 120px;
-  height: 60px;
-  background:
-    radial-gradient(60px 40px at 20% 100%, #8fb38a 98%, transparent),
-    radial-gradient(90px 55px at 75% 100%, #7aa676 98%, transparent);
-}
-.tiendita .calle .toldo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 46px;
-  background: repeating-linear-gradient(
-    90deg,
-    #d23c3c 0 28px,
-    #fff 28px 56px,
-    #f2b53a 56px 84px,
-    #fff 84px 112px,
-    #2f7d55 112px 140px,
-    #fff 140px 168px
-  );
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 70%,
-    96% 100%,
-    92% 70%,
-    88% 100%,
-    84% 70%,
-    80% 100%,
-    76% 70%,
-    72% 100%,
-    68% 70%,
-    64% 100%,
-    60% 70%,
-    56% 100%,
-    52% 70%,
-    48% 100%,
-    44% 70%,
-    40% 100%,
-    36% 70%,
-    32% 100%,
-    28% 70%,
-    24% 100%,
-    20% 70%,
-    16% 100%,
-    12% 70%,
-    8% 100%,
-    4% 70%,
-    0 100%
-  );
-}
-.tiendita .cliente {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: 210px;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.25));
-}
-.tiendita .cliente.llega {
-  animation: td-llega 0.7s ease-out;
-}
-@keyframes td-llega {
-  from {
-    transform: translateX(60%);
-    opacity: 0;
-  }
-}
-.tiendita .globo {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
-  z-index: 5;
-  background: #fff;
-  border: 3px solid #286b48;
-  border-radius: 18px;
-  padding: 7px 12px;
-  font-weight: 800;
-  font-size: 15.5px;
-  line-height: 1.3;
-  box-shadow: 0 5px 12px rgb(0 0 0 / 0.22);
-}
-.tiendita .globo small {
-  display: block;
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #55627a;
-  font-weight: 900;
-}
-.tiendita .globo b {
-  color: #1d5a3c;
-}
-.tiendita .globo.mal {
-  border-color: #c2410c;
-}
-.tiendita .globo.mal b {
-  color: #c2410c;
-}
-.tiendita .globo.entra {
-  animation: td-entra 0.3s ease-out;
-}
-@keyframes td-entra {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
-}
+ .tiendita .fondo{position:relative;height:300px;overflow:hidden;background:#f6e7cf}
+.tiendita .fondo .rosa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%}
+.tiendita .calle{position:absolute;inset:0;background:linear-gradient(#bfe3f7 0 58%,#d9c7a7 58% 100%)}
+.tiendita .calle::before{content:"";position:absolute;left:50%;top:44px;width:190px;height:240px;transform:translateX(-50%);border:12px solid #8a5326;border-bottom:0;border-radius:90px 90px 0 0;background:linear-gradient(#cdeaf9,#f1e4c9)}
+.tiendita .calle .montes{position:absolute;left:0;right:0;top:120px;height:60px;background:radial-gradient(60px 40px at 20% 100%,#8fb38a 98%,transparent),radial-gradient(90px 55px at 75% 100%,#7aa676 98%,transparent)}
+.tiendita .calle .toldo{position:absolute;top:0;left:0;right:0;height:46px;background:repeating-linear-gradient(90deg,#d23c3c 0 28px,#fff 28px 56px,#f2b53a 56px 84px,#fff 84px 112px,#2f7d55 112px 140px,#fff 140px 168px);clip-path:polygon(0 0,100% 0,100% 70%,96% 100%,92% 70%,88% 100%,84% 70%,80% 100%,76% 70%,72% 100%,68% 70%,64% 100%,60% 70%,56% 100%,52% 70%,48% 100%,44% 70%,40% 100%,36% 70%,32% 100%,28% 70%,24% 100%,20% 70%,16% 100%,12% 70%,8% 100%,4% 70%,0 100%)}
+.tiendita .cliente{position:absolute;left:50%;bottom:-6px;width:210px;transform:translateX(-50%);filter:drop-shadow(0 6px 6px rgb(0 0 0 / .25))}
+.tiendita .cliente.llega{animation:td-llega .7s ease-out}
+@keyframes td-llega{from{transform:translateX(60%);opacity:0}}
+.tiendita .globo{position:absolute;left:10px;right:10px;bottom:10px;z-index:5;background:#fff;border:3px solid #286b48;border-radius:18px;padding:7px 12px;font-weight:800;font-size:15.5px;line-height:1.3;box-shadow:0 5px 12px rgb(0 0 0 / .22)}
+.tiendita .globo small{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#55627a;font-weight:900}
+.tiendita .globo b{color:#1d5a3c}
+.tiendita .globo.mal{border-color:#c2410c}
+.tiendita .globo.mal b{color:#c2410c}
+.tiendita .globo.entra{animation:td-entra .3s ease-out}
+@keyframes td-entra{from{opacity:0;transform:translateY(8px) scale(.97)}}
 
 /* el mostrador con la caja registradora */
-.tiendita .mostrador {
-  position: relative;
-  z-index: 3;
-  background: linear-gradient(#e3b27a, #c98a4b 22%, #b97a3e);
-  border-top: 6px solid #f0c48f;
-  padding: 8px 10px 10px;
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
-  min-height: 118px;
-  box-shadow: 0 -6px 12px rgb(0 0 0 / 0.18);
-}
-.tiendita .mesa {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  align-items: flex-end;
-  align-content: flex-end;
-  min-height: 84px;
-}
-.tiendita .mesa img.p {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.3));
-}
-.tiendita .mesa img.p.cae {
-  animation: td-cae 0.45s cubic-bezier(0.3, 1.4, 0.6, 1);
-}
-@keyframes td-cae {
-  from {
-    transform: translateY(-120px) scale(1.4);
-    opacity: 0.3;
-  }
-}
-.tiendita .mesa .din {
-  height: 42px;
-  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
-}
-.tiendita .mesa .din.m {
-  width: 40px;
-  height: 40px;
-}
-.tiendita .mesa .vacio {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #5a3415;
-  opacity: 0.75;
-  align-self: center;
-}
-.tiendita .caja {
-  flex: 0 0 172px;
-  position: relative;
-}
-.tiendita .caja .cuerpo {
-  background: linear-gradient(#4b5f73, #2f3d4b);
-  border-radius: 14px 14px 8px 8px;
-  padding: 7px;
-  box-shadow: 0 5px 0 #1f2933;
-}
-.tiendita .lcd {
-  background: #123524;
-  color: #b6f5c9;
-  border-radius: 8px;
-  padding: 5px 8px;
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.6);
-  min-height: 76px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-.tiendita .lcd .ln {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 11.5px;
-  line-height: 1.35;
-}
-.tiendita .lcd .ln span:first-child {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tiendita .lcd .tot {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  border-top: 1px dashed rgb(182 245 201 / 0.45);
-  margin-top: 2px;
-  padding-top: 2px;
-  font-weight: 900;
-  font-size: 17px;
-}
-.tiendita .lcd .q {
-  animation: td-parpadea 1.1s steps(2) infinite;
-}
-@keyframes td-parpadea {
-  50% {
-    opacity: 0.3;
-  }
-}
-.tiendita .lcd .op {
-  font-size: 11.5px;
-  text-align: right;
-  opacity: 0.85;
-}
-.tiendita .caja .ranura {
-  height: 7px;
-  margin: 5px 14px 0;
-  border-radius: 4px;
-  background: #1f2933;
-}
-.tiendita .boleta-sale {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: calc(100% - 6px);
-  z-index: 4;
-}
+ .tiendita .mostrador{position:relative;z-index:3;background:linear-gradient(#e3b27a,#c98a4b 22%,#b97a3e);border-top:6px solid #f0c48f;padding:8px 10px 10px;display:flex;gap:8px;align-items:flex-end;min-height:118px;box-shadow:0 -6px 12px rgb(0 0 0 / .18)}
+.tiendita .mesa{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end;align-content:flex-end;min-height:84px}
+.tiendita .mesa img.p{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 3px 2px rgb(0 0 0 / .3))}
+.tiendita .mesa img.p.cae{animation:td-cae .45s cubic-bezier(.3,1.4,.6,1)}
+@keyframes td-cae{from{transform:translateY(-120px) scale(1.4);opacity:.3}}
+.tiendita .mesa .din{height:42px;filter:drop-shadow(0 2px 2px rgb(0 0 0 / .35))}
+.tiendita .mesa .din.m{width:40px;height:40px}
+.tiendita .mesa .vacio{font-size:12.5px;font-weight:800;color:#5a3415;opacity:.75;align-self:center}
+.tiendita .caja{flex:0 0 172px;position:relative}
+.tiendita .caja .cuerpo{background:linear-gradient(#4b5f73,#2f3d4b);border-radius:14px 14px 8px 8px;padding:7px;box-shadow:0 5px 0 #1f2933}
+.tiendita .lcd{background:#123524;color:#b6f5c9;border-radius:8px;padding:5px 8px;font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;box-shadow:inset 0 2px 6px rgb(0 0 0 / .6);min-height:76px;display:flex;flex-direction:column;justify-content:flex-end}
+.tiendita .lcd .ln{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;line-height:1.35}
+.tiendita .lcd .ln span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiendita .lcd .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed rgb(182 245 201 / .45);margin-top:2px;padding-top:2px;font-weight:900;font-size:17px}
+.tiendita .lcd .q{animation:td-parpadea 1.1s steps(2) infinite}
+@keyframes td-parpadea{50%{opacity:.3}}
+.tiendita .lcd .op{font-size:11.5px;text-align:right;opacity:.85}
+.tiendita .caja .ranura{height:7px;margin:5px 14px 0;border-radius:4px;background:#1f2933}
+.tiendita .boleta-sale{position:absolute;left:18px;right:18px;bottom:calc(100% - 6px);z-index:4}
 
 /* abajo: la vitrina, y lo que se abre encima (monedero, cajón, teclas) */
-.tiendita .abajo {
-  position: relative;
-  background: linear-gradient(#a8692f, #8a5326);
-  padding: 10px;
-  min-height: 350px;
-}
-.tiendita .vitrina {
-  background: linear-gradient(
-    160deg,
-    rgb(255 255 255 / 0.55),
-    rgb(223 241 244 / 0.85) 40%,
-    rgb(255 255 255 / 0.6)
-  );
-  border: 5px solid #6f3f18;
-  border-radius: 14px;
-  padding: 6px 6px 0;
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6);
-}
-.tiendita .repisa {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  border-bottom: 7px solid #c98a4b;
-  box-shadow: 0 3px 0 -1px #8a5326;
-  margin-bottom: 8px;
-  padding-top: 2px;
-}
-.tiendita .repisa:last-child {
-  margin-bottom: 0;
-}
-.tiendita .prod {
-  position: relative;
-  background: none;
-  border: 0;
-  padding: 0 0 3px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.tiendita .prod img {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.25));
-  transition: transform 0.15s;
-}
-.tiendita .prod:active img {
-  transform: scale(0.92);
-}
-.tiendita .prod .eti {
-  position: relative;
-  margin-top: -4px;
-  background: #fffdf6;
-  border: 2px solid #d23c3c;
-  border-radius: 5px;
-  padding: 0 5px;
-  font-size: 13px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  transform: rotate(-3deg);
-  box-shadow: 0 2px 2px rgb(0 0 0 / 0.2);
-}
-.tiendita .prod .ya {
-  position: absolute;
-  top: 0;
-  right: 6%;
-  background: #286b48;
-  color: #fff;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 900;
-  min-width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-}
-.tiendita .prod.no {
-  animation: td-no 0.4s;
-}
-@keyframes td-no {
-  25% {
-    transform: translateX(-6px);
-  }
-  50% {
-    transform: translateX(6px);
-  }
-  75% {
-    transform: translateX(-3px);
-  }
-}
-.tiendita .prod.brilla img {
-  animation: td-brilla 1.4s ease-in-out infinite;
-}
-@keyframes td-brilla {
-  50% {
-    transform: translateY(-4px) scale(1.06);
-  }
-}
+ .tiendita .abajo{position:relative;background:linear-gradient(#a8692f,#8a5326);padding:10px;min-height:350px}
+.tiendita .vitrina{background:linear-gradient(160deg,rgb(255 255 255 / .55),rgb(223 241 244 / .85) 40%,rgb(255 255 255 / .6));border:5px solid #6f3f18;border-radius:14px;padding:6px 6px 0;box-shadow:inset 0 0 0 2px rgb(255 255 255 / .6)}
+.tiendita .repisa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-bottom:7px solid #c98a4b;box-shadow:0 3px 0 -1px #8a5326;margin-bottom:8px;padding-top:2px}
+.tiendita .repisa:last-child{margin-bottom:0}
+.tiendita .prod{position:relative;background:none;border:0;padding:0 0 3px;display:flex;flex-direction:column;align-items:center}
+.tiendita .prod img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 4px 3px rgb(0 0 0 / .25));transition:transform .15s}
+.tiendita .prod:active img{transform:scale(.92)}
+.tiendita .prod .eti{position:relative;margin-top:-4px;background:#fffdf6;border:2px solid #d23c3c;border-radius:5px;padding:0 5px;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;transform:rotate(-3deg);box-shadow:0 2px 2px rgb(0 0 0 / .2)}
+.tiendita .prod .ya{position:absolute;top:0;right:6%;background:#286b48;color:#fff;border:2px solid #fff;border-radius:999px;font-size:12px;font-weight:900;min-width:24px;height:24px;display:grid;place-items:center}
+.tiendita .prod.no{animation:td-no .4s}
+@keyframes td-no{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.tiendita .prod.brilla img{animation:td-brilla 1.4s ease-in-out infinite}
+@keyframes td-brilla{50%{transform:translateY(-4px) scale(1.06)}}
 
 /* panel que sube sobre la vitrina */
-.tiendita .panel {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 8px;
-  max-height: calc(100% - 16px);
-  overflow: auto;
-  z-index: 6;
-  border-radius: 18px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  animation: td-sube 0.35s cubic-bezier(0.2, 1.2, 0.5, 1);
-}
-@keyframes td-sube {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
-}
-.tiendita .panel.monedero {
-  background: radial-gradient(circle at 50% 0, #9a6436, #6d3f1c);
-  border: 4px solid #4e2b10;
-  box-shadow: inset 0 3px 10px rgb(0 0 0 / 0.45);
-}
-.tiendita .panel.cajon {
-  background: linear-gradient(#56687a, #3a4856);
-  border: 4px solid #26313b;
-}
-.tiendita .panel.teclas {
-  background: linear-gradient(#56687a, #3a4856);
-  border: 4px solid #26313b;
-}
-.tiendita .panel h3 {
-  margin: 0 0 6px;
-  color: #fff;
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-.tiendita .panel h3 .s {
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
-  background: rgb(255 255 255 / 0.18);
-  border-radius: 999px;
-  padding: 1px 10px;
-  font-variant-numeric: tabular-nums;
-}
-.tiendita .plata {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: center;
-  align-content: flex-start;
-}
-.tiendita .plata button {
-  border: 0;
-  padding: 0;
-  background: none;
-  line-height: 0;
-  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.4));
-  transition: transform 0.1s;
-}
-.tiendita .plata button:active {
-  transform: scale(0.92) translateY(2px);
-}
-.tiendita .plata img.b {
-  width: 112px;
-  height: 46px;
-  border-radius: 5px;
-  object-fit: cover;
-}
-.tiendita .plata img.m,
-.tiendita .plata svg.m {
-  width: 50px;
-  height: 50px;
-}
-.tiendita .compart {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  align-content: start;
-}
-.tiendita .compart button {
-  position: relative;
-  border: 0;
-  border-radius: 10px;
-  background: #26313b;
-  box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.6);
-  min-height: 62px;
-  display: grid;
-  place-items: center;
-  padding: 4px;
-}
-.tiendita .compart button img.b {
-  width: 100%;
-  height: auto;
-  border-radius: 3px;
-}
-.tiendita .compart button img.m,
-.tiendita .compart button svg.m {
-  width: 40px;
-  height: 40px;
-}
-.tiendita .compart button .n {
-  position: absolute;
-  right: 3px;
-  bottom: 2px;
-  font-size: 11px;
-  font-weight: 900;
-  color: #cfe0ee;
-}
-.tiendita .compart button:active {
-  transform: translateY(2px);
-}
-.tiendita .medidor {
-  background: rgb(0 0 0 / 0.25);
-  border-radius: 12px;
-  padding: 6px 10px;
-  color: #fff;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  margin-top: 6px;
-}
-.tiendita .medidor .barra {
-  height: 10px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.2);
-  overflow: hidden;
-  margin-top: 4px;
-}
-.tiendita .medidor .barra div {
-  height: 100%;
-  background: #f2b53a;
-  transition:
-    width 0.3s,
-    background 0.3s;
-}
-.tiendita .medidor.listo .barra div {
-  background: #58c48b;
-}
-.tiendita .medidor.pasado .barra div {
-  background: #ee7b70;
-}
-.tiendita .medidor .e {
-  font-size: 13px;
-  opacity: 0.95;
-}
-.tiendita .fila {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-.tiendita .btn {
-  flex: 1;
-  border: 0;
-  border-radius: 16px;
-  padding: 12px 14px;
-  font-weight: 900;
-  font-size: 18px;
-  background: #2f9e5f;
-  color: #fff;
-  box-shadow: 0 5px 0 #1d5a3c;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.2);
-}
-.tiendita .btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 #1d5a3c;
-}
-.tiendita .btn:disabled {
-  background: #8a97a3;
-  box-shadow: 0 5px 0 #5d6872;
-  opacity: 0.85;
-  cursor: default;
-}
-.tiendita .btn.sec {
-  flex: 0 0 auto;
-  background: #fff;
-  color: #1d5a3c;
-  box-shadow: 0 5px 0 #b9c4bd;
-}
-.tiendita .btn.ok {
-  background: #2f9e5f;
-}
-.tiendita .btn.no {
-  background: #d9701c;
-  box-shadow: 0 5px 0 #8e4510;
-}
+ .tiendita .panel{position:absolute;left:8px;right:8px;bottom:8px;max-height:calc(100% - 16px);overflow:auto;z-index:6;border-radius:18px;padding:10px;display:flex;flex-direction:column;animation:td-sube .35s cubic-bezier(.2,1.2,.5,1)}
+@keyframes td-sube{from{transform:translateY(40px);opacity:0}}
+.tiendita .panel.monedero{background:radial-gradient(circle at 50% 0,#9a6436,#6d3f1c);border:4px solid #4e2b10;box-shadow:inset 0 3px 10px rgb(0 0 0 / .45)}
+.tiendita .panel.cajon{background:linear-gradient(#56687a,#3a4856);border:4px solid #26313b}
+.tiendita .panel.teclas{background:linear-gradient(#56687a,#3a4856);border:4px solid #26313b}
+.tiendita .panel h3{margin:0 0 6px;color:#fff;font-size:14px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tiendita .panel h3 .s{font-size:13px;letter-spacing:0;text-transform:none;background:rgb(255 255 255 / .18);border-radius:999px;padding:1px 10px;font-variant-numeric:tabular-nums}
+.tiendita .plata{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:flex-start}
+.tiendita .plata button{border:0;padding:0;background:none;line-height:0;filter:drop-shadow(0 3px 3px rgb(0 0 0 / .4));transition:transform .1s}
+.tiendita .plata button:active{transform:scale(.92) translateY(2px)}
+.tiendita .plata img.b{width:112px;height:46px;border-radius:5px;object-fit:cover}
+.tiendita .plata img.m,.tiendita .plata svg.m{width:50px;height:50px}
+.tiendita .compart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-content:start}
+.tiendita .compart button{position:relative;border:0;border-radius:10px;background:#26313b;box-shadow:inset 0 3px 6px rgb(0 0 0 / .6);min-height:62px;display:grid;place-items:center;padding:4px}
+.tiendita .compart button img.b{width:100%;height:auto;border-radius:3px}
+.tiendita .compart button img.m,.tiendita .compart button svg.m{width:40px;height:40px}
+.tiendita .compart button .n{position:absolute;right:3px;bottom:2px;font-size:11px;font-weight:900;color:#cfe0ee}
+.tiendita .compart button:active{transform:translateY(2px)}
+.tiendita .medidor{background:rgb(0 0 0 / .25);border-radius:12px;padding:6px 10px;color:#fff;font-weight:900;font-variant-numeric:tabular-nums;margin-top:6px}
+.tiendita .medidor .barra{height:10px;border-radius:999px;background:rgb(255 255 255 / .2);overflow:hidden;margin-top:4px}
+.tiendita .medidor .barra div{height:100%;background:#f2b53a;transition:width .3s,background .3s}
+.tiendita .medidor.listo .barra div{background:#58c48b}
+.tiendita .medidor.pasado .barra div{background:#ee7b70}
+.tiendita .medidor .e{font-size:13px;opacity:.95}
+.tiendita .fila{display:flex;gap:8px;margin-top:8px}
+.tiendita .btn{flex:1;border:0;border-radius:16px;padding:12px 14px;font-weight:900;font-size:18px;background:#2f9e5f;color:#fff;box-shadow:0 5px 0 #1d5a3c;text-shadow:0 1px 0 rgb(0 0 0 / .2)}
+.tiendita .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1d5a3c}
+.tiendita .btn:disabled{background:#8a97a3;box-shadow:0 5px 0 #5d6872;opacity:.85;cursor:default}
+.tiendita .btn.sec{flex:0 0 auto;background:#fff;color:#1d5a3c;box-shadow:0 5px 0 #b9c4bd}
+.tiendita .btn.ok{background:#2f9e5f}
+.tiendita .btn.no{background:#d9701c;box-shadow:0 5px 0 #8e4510}
 
 /* teclas de respuesta, como botones grandes de la caja */
-.tiendita .pregunta {
-  color: #fff;
-  font-weight: 900;
-  font-size: 18px;
-  margin: 0 0 8px;
-  padding-right: 128px;
-  min-height: 30px;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
-}
-.tiendita .keys {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-.tiendita .key {
-  border: 0;
-  border-radius: 16px;
-  padding: 14px 6px;
-  font-size: 23px;
-  font-weight: 900;
-  color: #1e293b;
-  background: linear-gradient(#fffdf6, #e9e1d3);
-  box-shadow:
-    0 6px 0 #a99c87,
-    0 7px 8px rgb(0 0 0 / 0.35);
-  font-variant-numeric: tabular-nums;
-}
-.tiendita .key:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #a99c87;
-}
-.tiendita .key.malo {
-  background: #f3c2b0;
-  color: #7a2e13;
-  opacity: 0.6;
-  animation: td-no 0.4s;
-}
-.tiendita .key.bien {
-  background: linear-gradient(#7fe0a6, #2f9e5f);
-  color: #fff;
-  box-shadow: 0 6px 0 #1d5a3c;
-}
-.tiendita .key:disabled {
-  cursor: default;
-}
-.tiendita .foco {
-  position: absolute;
-  right: 10px;
-  top: 8px;
-  z-index: 2;
-  border: 0;
-  border-radius: 999px;
-  background: #f2b53a;
-  color: #3b2a05;
-  font-weight: 900;
-  font-size: 13.5px;
-  padding: 5px 10px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  box-shadow: 0 3px 0 #b9800f;
-}
-.tiendita .foco img {
-  width: 20px;
-  height: 20px;
-}
+ .tiendita .pregunta{color:#fff;font-weight:900;font-size:18px;margin:0 0 8px;padding-right:128px;min-height:30px;text-shadow:0 1px 0 rgb(0 0 0 / .3)}
+.tiendita .keys{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tiendita .key{border:0;border-radius:16px;padding:14px 6px;font-size:23px;font-weight:900;color:#1e293b;background:linear-gradient(#fffdf6,#e9e1d3);box-shadow:0 6px 0 #a99c87,0 7px 8px rgb(0 0 0 / .35);font-variant-numeric:tabular-nums}
+.tiendita .key:active{transform:translateY(4px);box-shadow:0 2px 0 #a99c87}
+.tiendita .key.malo{background:#f3c2b0;color:#7a2e13;opacity:.6;animation:td-no .4s}
+.tiendita .key.bien{background:linear-gradient(#7fe0a6,#2f9e5f);color:#fff;box-shadow:0 6px 0 #1d5a3c}
+.tiendita .key:disabled{cursor:default}
+.tiendita .foco{position:absolute;right:10px;top:8px;z-index:2;border:0;border-radius:999px;background:#f2b53a;color:#3b2a05;font-weight:900;font-size:13.5px;padding:5px 10px;display:flex;align-items:center;gap:4px;box-shadow:0 3px 0 #b9800f}
+.tiendita .foco img{width:20px;height:20px}
 
 /* la pizarrita de ayuda y de explicación */
-.tiendita .pizarra {
-  margin-top: 10px;
-  background: #28513d;
-  border: 5px solid #c98a4b;
-  border-radius: 12px;
-  padding: 8px 10px;
-  color: #f1f7f1;
-  font-weight: 700;
-  font-size: 14.5px;
-  line-height: 1.35;
-}
-.tiendita .pizarra b {
-  color: #ffe08a;
-}
-.tiendita .pizarra .din {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  align-items: center;
-  margin-top: 5px;
-}
-.tiendita .pizarra .din img.b {
-  width: 56px;
-  height: 23px;
-  border-radius: 2px;
-}
-.tiendita .pizarra .din img.m,
-.tiendita .pizarra .din svg.m {
-  width: 24px;
-  height: 24px;
-}
-.tiendita .saltos {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin-top: 5px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-.tiendita .saltos .n {
-  background: #fff;
-  color: #1d5a3c;
-  border-radius: 999px;
-  padding: 0 8px;
-}
-.tiendita .saltos .s {
-  font-size: 12px;
-  color: #ffe08a;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-  padding: 0 2px;
-}
-.tiendita .saltos .s::after {
-  content: '→';
-  font-size: 15px;
-  color: #fff;
-}
-.tiendita .pizarra .f {
-  font-weight: 900;
-  font-size: 16px;
-}
-.tiendita .pizarra .f.mal {
-  color: #ffb4a0;
-}
-.tiendita .pizarra .f.bien {
-  color: #9ff0c0;
-}
+ .tiendita .pizarra{margin-top:10px;background:#28513d;border:5px solid #c98a4b;border-radius:12px;padding:8px 10px;color:#f1f7f1;font-weight:700;font-size:14.5px;line-height:1.35}
+.tiendita .pizarra b{color:#ffe08a}
+.tiendita .pizarra .din{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:5px}
+.tiendita .pizarra .din img.b{width:56px;height:23px;border-radius:2px}
+.tiendita .pizarra .din img.m,.tiendita .pizarra .din svg.m{width:24px;height:24px}
+.tiendita .saltos{display:flex;align-items:center;flex-wrap:wrap;gap:2px;margin-top:5px;font-weight:900;font-variant-numeric:tabular-nums}
+.tiendita .saltos .n{background:#fff;color:#1d5a3c;border-radius:999px;padding:0 8px}
+.tiendita .saltos .s{font-size:12px;color:#ffe08a;display:flex;flex-direction:column;align-items:center;line-height:1;padding:0 2px}
+.tiendita .saltos .s::after{content:"→";font-size:15px;color:#fff}
+.tiendita .pizarra .f{font-weight:900;font-size:16px}
+.tiendita .pizarra .f.mal{color:#ffb4a0}
+.tiendita .pizarra .f.bien{color:#9ff0c0}
 
 /* final: la boleta sale de la caja */
-.tiendita .boleta {
-  background: #fffdf6;
-  color: #1e293b;
-  padding: 8px 12px 10px;
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 12px;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 6px 14px rgb(0 0 0 / 0.3);
-  transform-origin: top;
-  animation: td-imprime 1s steps(10);
-}
-@keyframes td-imprime {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-.tiendita .boleta h4 {
-  font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
-  text-align: center;
-  margin: 0;
-  font-size: 15px;
-}
-.tiendita .boleta .ln {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-}
-.tiendita .boleta .sep {
-  border-top: 1px dashed #8a97a3;
-  margin: 4px 0;
-}
-.tiendita .boleta .big {
-  font-weight: 900;
-}
-.tiendita .sello {
-  font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
-  text-align: center;
-  margin-top: 6px;
-}
-.tiendita .sello span {
-  display: inline-block;
-  border: 3px solid #286b48;
-  color: #1d5a3c;
-  border-radius: 10px;
-  padding: 0 10px;
-  transform: rotate(-5deg);
-  font-weight: 900;
-  font-size: 15px;
-  animation: td-sella 0.35s 0.9s both;
-}
-.tiendita .sello span.ay {
-  border-color: #d9a020;
-  color: #7a5a05;
-}
-@keyframes td-sella {
-  from {
-    transform: rotate(-5deg) scale(2.2);
-    opacity: 0;
-  }
-}
-.tiendita .premio {
-  color: #fff;
-  text-align: center;
-  font-weight: 900;
-  font-size: 18px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  margin: 2px 0 0;
-  text-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
-}
-.tiendita .premio img {
-  width: 28px;
-  height: 28px;
-  animation: td-pop 0.6s 1.1s;
-}
-.tiendita .confeti {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 30;
-  overflow: hidden;
-}
-.tiendita .confeti i {
-  position: absolute;
-  top: -12px;
-  width: 9px;
-  height: 14px;
-  border-radius: 2px;
-  animation: td-confeti 1.8s ease-in forwards;
-}
-@keyframes td-confeti {
-  to {
-    transform: translateY(780px) rotate(720deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tiendita * {
-    animation: none !important;
-  }
-}
+ .tiendita .boleta{background:#fffdf6;color:#1e293b;padding:8px 12px 10px;font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums;box-shadow:0 6px 14px rgb(0 0 0 / .3);transform-origin:top;animation:td-imprime 1s steps(10)}
+@keyframes td-imprime{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.tiendita .boleta h4{font-family:'Nunito',ui-rounded,system-ui,sans-serif;text-align:center;margin:0;font-size:15px}
+.tiendita .boleta .ln{display:flex;justify-content:space-between;gap:6px}
+.tiendita .boleta .sep{border-top:1px dashed #8a97a3;margin:4px 0}
+.tiendita .boleta .big{font-weight:900}
+.tiendita .sello{font-family:'Nunito',ui-rounded,system-ui,sans-serif;text-align:center;margin-top:6px}
+.tiendita .sello span{display:inline-block;border:3px solid #286b48;color:#1d5a3c;border-radius:10px;padding:0 10px;transform:rotate(-5deg);font-weight:900;font-size:15px;animation:td-sella .35s .9s both}
+.tiendita .sello span.ay{border-color:#d9a020;color:#7a5a05}
+@keyframes td-sella{from{transform:rotate(-5deg) scale(2.2);opacity:0}}
+.tiendita .premio{color:#fff;text-align:center;font-weight:900;font-size:18px;display:flex;justify-content:center;align-items:center;gap:6px;margin:2px 0 0;text-shadow:0 2px 0 rgb(0 0 0 / .3)}
+.tiendita .premio img{width:28px;height:28px;animation:td-pop .6s 1.1s}
+.tiendita .confeti{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.tiendita .confeti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:td-confeti 1.8s ease-in forwards}
+@keyframes td-confeti{to{transform:translateY(780px) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.tiendita *{animation:none!important}}
 
 /* portada: la fachada de la tienda */
-.tiendita.fachada {
-  position: relative;
-  background: linear-gradient(#bfe3f7 0 34%, #f6e7cf 34%);
-  padding: 66px 0 12px;
-}
-.tiendita.fachada .toldo {
-  height: 58px;
-  background: repeating-linear-gradient(
-    90deg,
-    #d23c3c 0 28px,
-    #fff 28px 56px,
-    #f2b53a 56px 84px,
-    #fff 84px 112px,
-    #2f7d55 112px 140px,
-    #fff 140px 168px
-  );
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 72%,
-    96% 100%,
-    92% 72%,
-    88% 100%,
-    84% 72%,
-    80% 100%,
-    76% 72%,
-    72% 100%,
-    68% 72%,
-    64% 100%,
-    60% 72%,
-    56% 100%,
-    52% 72%,
-    48% 100%,
-    44% 72%,
-    40% 100%,
-    36% 72%,
-    32% 100%,
-    28% 72%,
-    24% 100%,
-    20% 72%,
-    16% 100%,
-    12% 72%,
-    8% 100%,
-    4% 72%,
-    0 100%
-  );
-  margin-top: 0;
-}
-.tiendita .letrero {
-  position: absolute;
-  z-index: 3;
-  top: 14px;
-  left: 66px;
-  transform: rotate(-1.5deg);
-  background: #8a5326;
-  color: #fff6e3;
-  border: 4px solid #5a3415;
-  border-radius: 12px;
-  padding: 5px 16px;
-  font-weight: 900;
-  font-size: 19px;
-  white-space: nowrap;
-  box-shadow: 0 4px 0 #3d230c;
-}
-.tiendita .ventana {
-  margin: 10px 16px 0;
-  border: 10px solid #8a5326;
-  border-radius: 16px;
-  overflow: hidden;
-  aspect-ratio: 16/10;
-  position: relative;
-  box-shadow: inset 0 0 0 3px #5a3415;
-}
-.tiendita .ventana img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 20%;
-  display: block;
-}
-.tiendita .ventana .globo {
-  bottom: 8px;
-}
-.tiendita .carteles {
-  display: grid;
-  gap: 10px;
-  padding: 14px 16px 4px;
-}
-.tiendita .cartel {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 24px;
-  gap: 10px;
-  align-items: center;
-  text-align: left;
-  border: 4px solid #5a3415;
-  border-radius: 16px;
-  padding: 8px 12px;
-  background: linear-gradient(#e3b27a, #c98a4b);
-  color: #2b1606;
-  box-shadow: 0 5px 0 #5a3415;
-}
-.tiendita .cartel:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 #5a3415;
-}
-.tiendita .cartel .ic {
-  font-size: 34px;
-  line-height: 1;
-  text-align: center;
-}
-.tiendita .cartel b {
-  display: block;
-  font-size: 18px;
-  font-weight: 900;
-}
-.tiendita .cartel span.d {
-  display: block;
-  font-size: 13px;
-  font-weight: 800;
-  opacity: 0.85;
-  line-height: 1.2;
-}
-.tiendita .cartel .fl {
-  font-size: 24px;
-  font-weight: 900;
-}
-.tiendita .nivelBox {
-  margin: 10px 16px 0;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #5a3415;
-}
-.tiendita .niveles {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-.tiendita .nivel {
-  border: 2px solid #c98a4b;
-  background: #fffdf6;
-  border-radius: 999px;
-  padding: 2px 9px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #5a3415;
-}
-.tiendita .nivel[aria-pressed='true'] {
-  background: #f2b53a;
-  border-color: #b9800f;
-  color: #2b1606;
-}
+ .tiendita.fachada{position:relative;background:linear-gradient(#bfe3f7 0 34%,#f6e7cf 34%);padding:66px 0 12px}
+.tiendita.fachada .toldo{height:58px;background:repeating-linear-gradient(90deg,#d23c3c 0 28px,#fff 28px 56px,#f2b53a 56px 84px,#fff 84px 112px,#2f7d55 112px 140px,#fff 140px 168px);clip-path:polygon(0 0,100% 0,100% 72%,96% 100%,92% 72%,88% 100%,84% 72%,80% 100%,76% 72%,72% 100%,68% 72%,64% 100%,60% 72%,56% 100%,52% 72%,48% 100%,44% 72%,40% 100%,36% 72%,32% 100%,28% 72%,24% 100%,20% 72%,16% 100%,12% 72%,8% 100%,4% 72%,0 100%);margin-top:0}
+.tiendita .letrero{position:absolute;z-index:3;top:14px;left:66px;transform:rotate(-1.5deg);background:#8a5326;color:#fff6e3;border:4px solid #5a3415;border-radius:12px;padding:5px 16px;font-weight:900;font-size:19px;white-space:nowrap;box-shadow:0 4px 0 #3d230c}
+.tiendita .ventana{margin:10px 16px 0;border:10px solid #8a5326;border-radius:16px;overflow:hidden;aspect-ratio:16/10;position:relative;box-shadow:inset 0 0 0 3px #5a3415}
+.tiendita .ventana img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.tiendita .ventana .globo{bottom:8px}
+.tiendita .carteles{display:grid;gap:10px;padding:14px 16px 4px}
+.tiendita .cartel{display:grid;grid-template-columns:52px minmax(0,1fr) 24px;gap:10px;align-items:center;text-align:left;border:4px solid #5a3415;border-radius:16px;padding:8px 12px;background:linear-gradient(#e3b27a,#c98a4b);color:#2b1606;box-shadow:0 5px 0 #5a3415}
+.tiendita .cartel:active{transform:translateY(3px);box-shadow:0 2px 0 #5a3415}
+.tiendita .cartel .ic{font-size:34px;line-height:1;text-align:center}
+.tiendita .cartel b{display:block;font-size:18px;font-weight:900}
+.tiendita .cartel span.d{display:block;font-size:13px;font-weight:800;opacity:.85;line-height:1.2}
+.tiendita .cartel .fl{font-size:24px;font-weight:900}
+.tiendita .nivelBox{margin:10px 16px 0;font-size:12.5px;font-weight:800;color:#5a3415}
+.tiendita .niveles{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.tiendita .nivel{border:2px solid #c98a4b;background:#fffdf6;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:800;color:#5a3415}
+.tiendita .nivel[aria-pressed="true"]{background:#f2b53a;border-color:#b9800f;color:#2b1606}
+
 
 /* propios de la app */
-.tiendita {
-  margin: 0 auto;
-  font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.4;
-}
-.tiendita .hud .vuelta {
-  margin: 0 auto;
-  align-self: center;
-  background: #fffdf6;
-  border: 3px solid #fff;
-  border-radius: 999px;
-  padding: 3px 12px;
-  font-weight: 900;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 4px 10px rgb(0 0 0 / 0.25);
-}
-.tiendita .redondo.chico {
-  width: 38px;
-  height: 38px;
-  flex-basis: 38px;
-  font-size: 16px;
-  background: #fffdf6;
-  color: #1e293b;
-  box-shadow: 0 3px 0 #cbb89c;
-}
-.tiendita .devolver {
-  border: 0;
-  background: none;
-  padding: 0;
-  line-height: 0;
-}
-.tiendita .devolver:active {
-  transform: scale(0.9);
-}
-.tiendita .boleta .sub {
-  text-align: center;
-  font-size: 11.5px;
-  opacity: 0.8;
-}
-.tiendita .abajo > .fila {
-  margin-top: 10px;
-}
-.tiendita .nota-ronda {
-  margin: 6px 16px 0;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 800;
-  color: #5a3415;
-}
-.juegos-familia .chip-elige.chip-tienda {
-  background: #fdf0d4;
-  border-color: #d9a020;
-  color: #5a3415;
-  font-weight: 900;
-}
-.tiendita-pagina {
-  background: linear-gradient(#f6e7cf, transparent 60%);
-}
-:root[data-tema='oscuro'] .tiendita-pagina {
-  background: linear-gradient(#2b1d12, transparent 60%);
-}
+.tiendita{margin:0 auto;font-family:'Nunito',ui-rounded,system-ui,sans-serif;font-size:16px;line-height:1.4}
+.tiendita .hud .vuelta{margin:0 auto;align-self:center;background:#fffdf6;border:3px solid #fff;border-radius:999px;padding:3px 12px;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;box-shadow:0 4px 10px rgb(0 0 0 / .25)}
+.tiendita .redondo.chico{width:38px;height:38px;flex-basis:38px;font-size:16px;background:#fffdf6;color:#1e293b;box-shadow:0 3px 0 #cbb89c}
+.tiendita .devolver{border:0;background:none;padding:0;line-height:0}
+.tiendita .devolver:active{transform:scale(.9)}
+.tiendita .boleta .sub{text-align:center;font-size:11.5px;opacity:.8}
+.tiendita .abajo>.fila{margin-top:10px}
+.tiendita .nota-ronda{margin:6px 16px 0;text-align:center;font-size:13px;font-weight:800;color:#5a3415}
+.juegos-familia .chip-elige.chip-tienda{background:#fdf0d4;border-color:#d9a020;color:#5a3415;font-weight:900}
+.tiendita-pagina{background:linear-gradient(#f6e7cf,transparent 60%)}
+:root[data-tema='oscuro'] .tiendita-pagina{background:linear-gradient(#2b1d12,transparent 60%)}

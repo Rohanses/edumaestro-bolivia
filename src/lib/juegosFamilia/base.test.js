@@ -41,9 +41,7 @@ describe('Primero la base', () => {
 
   it('el mapa es sano: cada previo existe, es de un grado anterior y de la misma área', () => {
     const ids = new Set(APRENDIZAJES.map((a) => a.id))
-    const mat = APRENDIZAJES.filter(
-      (a) => a.nivel === 'Primaria' && a.area === 'mat' && a.grado > 1,
-    )
+    const mat = APRENDIZAJES.filter((a) => a.nivel === 'Primaria' && a.area === 'mat' && a.grado > 1)
     expect(Object.keys(PREVIOS).sort()).toEqual(mat.map((a) => a.id).sort())
     for (const [id, [previo, porque]] of Object.entries(PREVIOS)) {
       expect(ids.has(previo)).toBe(true)
@@ -54,10 +52,7 @@ describe('Primero la base', () => {
   })
 
   it('si la base también le cuesta, ofrece un escalón más atrás', () => {
-    const pegado = {
-      nivel: 'N',
-      historial: ['2026-11-01', '2026-11-02', '2026-11-03'].map((f) => ronda(f)),
-    }
+    const pegado = { nivel: 'N', historial: ['2026-11-01', '2026-11-02', '2026-11-03'].map((f) => ronda(f)) }
     expect(baseDeLaBase('mat-3-n-f0', {})).toBeNull()
     expect(baseDeLaBase('mat-3-n-f0', { 'mat-2-n-f1': pegado }).id).toBe('mat-1-n-f1')
     expect(baseDeLaBase('mat-2-n-f1', { 'mat-1-n-f1': pegado })).toBeNull() // en 1.° no hay más atrás

@@ -11,8 +11,7 @@ import { JUEGOS, armarRonda, juegosDe } from './generadores.js'
 const RESTA = /(?<![\d,)×÷+−-]\s*)(\d+(?:,\d+)?)\s*[−-]\s*(\d+(?:,\d+)?)(?!\s*[×÷])/g
 const ENTEROS = 'mat-6-n-f1'
 const n = (t) => Number(String(t).replace(/\./g, '').replace(',', '.'))
-const texto = (e) =>
-  [e.pregunta, e.hablar, e.contexto, e.visual, e.pista].filter(Boolean).join(' \n ')
+const texto = (e) => [e.pregunta, e.hablar, e.contexto, e.visual, e.pista].filter(Boolean).join(' \n ')
 
 describe('las restas de Primaria van del número mayor al menor (dueño, 07-11-2026)', () => {
   const ids = Object.keys(JUEGOS).filter((id) => id.startsWith('mat-') && id !== ENTEROS)
@@ -24,19 +23,12 @@ describe('las restas de Primaria van del número mayor al menor (dueño, 07-11-2
             for (const e of armarRonda(id, nivel, false, v.clave)) {
               const t = texto(e).replace(/<[^>]+>/g, ' ')
               for (const [, a, b] of t.matchAll(RESTA))
-                expect(
-                  n(a),
-                  `${id} ${v.clave} ${nivel}: ${t.slice(0, 140)}`,
-                ).toBeGreaterThanOrEqual(n(b))
+                expect(n(a), `${id} ${v.clave} ${nivel}: ${t.slice(0, 140)}`).toBeGreaterThanOrEqual(n(b))
               const ops = e.tipo === 'ordena' ? [] : [e.correcta, ...(e.ops ?? [])]
               for (const o of ops) {
                 const m = String(o).match(/^(Bs\.?\s*)?(−|-)\s*\d/)
-                expect(
-                  m,
-                  `${id} ${v.clave} ${nivel}: opción negativa ${o} en «${e.pregunta}»`,
-                ).toBeNull()
-                if (typeof o === 'number')
-                  expect(o, `${id} ${v.clave} ${nivel}: ${e.pregunta}`).toBeGreaterThanOrEqual(0)
+                expect(m, `${id} ${v.clave} ${nivel}: opción negativa ${o} en «${e.pregunta}»`).toBeNull()
+                if (typeof o === 'number') expect(o, `${id} ${v.clave} ${nivel}: ${e.pregunta}`).toBeGreaterThanOrEqual(0)
               }
             }
     })
