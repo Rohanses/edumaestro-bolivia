@@ -21,6 +21,7 @@ import { APRENDIZAJE_RADIO } from './patio/radio.js'
 export const PATIO = [
   {
     id: 'tiendita',
+    corto: 'La tiendita',
     nombre: 'La tiendita de doña Rosa',
     texto: 'Compra, atiende la tienda y da el cambio con billetes y monedas de verdad.',
     imagen: '/familia/tiendita/rosa.webp',
@@ -29,6 +30,7 @@ export const PATIO = [
   },
   {
     id: 'abaco',
+    corto: 'El ábaco',
     nombre: 'El ábaco japonés',
     texto: 'Mueve las cuentas del soroban para formar números, sumar y restar.',
     emoji: '🧮',
@@ -40,6 +42,7 @@ export const PATIO = [
   // frustra a los chicos; tocar clavos trabaja lo mismo.
   {
     id: 'balanza',
+    corto: 'La balanza',
     nombre: 'La balanza de la feria',
     texto: 'Pon pesas hasta que la balanza quede derecha y descubre cuánto pesa cada cosa.',
     emoji: '⚖️',
@@ -48,6 +51,7 @@ export const PATIO = [
   },
   {
     id: 'geoplano',
+    corto: 'El geoplano',
     nombre: 'El geoplano',
     texto: 'Tiende la liga entre los clavos para formar figuras, perímetros y áreas.',
     emoji: '📐',
@@ -56,6 +60,7 @@ export const PATIO = [
   },
   {
     id: 'fracciones',
+    corto: 'Fracciones',
     nombre: 'La feria de fracciones',
     texto: 'Pinta los cuadritos del chocolate que pide cada pedido.',
     emoji: '🍫',
@@ -64,6 +69,7 @@ export const PATIO = [
   },
   {
     id: 'medidas',
+    corto: 'A medir',
     nombre: 'El sastre y el albañil',
     texto: 'Mide con la regla, calcula más o menos y cambia de unidad.',
     emoji: '📏',
@@ -72,6 +78,7 @@ export const PATIO = [
   },
   {
     id: 'encuesta',
+    corto: 'La encuesta',
     nombre: 'La encuesta del curso',
     texto: 'Arma el gráfico con los votos y responde preguntas.',
     emoji: '📊',
@@ -80,6 +87,7 @@ export const PATIO = [
   },
   {
     id: 'termometro',
+    corto: 'El termómetro',
     nombre: 'El termómetro del Illimani',
     texto: 'Sube y baja temperaturas, también bajo cero.',
     emoji: '🌡️',
@@ -88,6 +96,7 @@ export const PATIO = [
   },
   {
     id: 'radio',
+    corto: 'La radio',
     nombre: 'La radio de Kusi',
     texto: 'Escucha cuentos cortos y responde preguntas.',
     emoji: '📻',

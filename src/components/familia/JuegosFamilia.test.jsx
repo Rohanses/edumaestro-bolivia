@@ -310,7 +310,9 @@ describe('JuegosFamilia', () => {
   it('Pase familia vencido: un juego gratis por materia, el resto con candado, lo de casa abierto', async () => {
     await montar({ estado: 'cerrado' })
     // Nunca pagó: terminó su prueba, no un pase.
-    expect(document.querySelector('.tarjeta-pase').textContent).toContain('Terminó la prueba gratis')
+    expect(document.querySelector('.tarjeta-pase').textContent).toContain(
+      'Terminó la prueba gratis',
+    )
     fireEvent.click(boton('Matemática'))
     const jugar = cadaZona((h) => jugarDe(h)?.textContent ?? '')
     expect(jugar.filter((t) => !t.includes('🔒'))).toHaveLength(1)
@@ -364,6 +366,27 @@ describe('JuegosFamilia', () => {
     await act(async () => {})
     expect(guardado['mat-3-n-f0'].historial.at(-1)).toMatchObject({ solo: 0, no: 6 })
     expect(document.querySelector('.paso-fijo').textContent).toContain('Al patio')
+  })
+
+  it('el patio es un dibujo: cada juego con su juego de plaza y se abre al tocarlo', async () => {
+    await montar()
+    fireEvent.click(document.querySelector('.patio-boton'))
+    const escena = [...document.querySelectorAll('.patio-escena .pe-juego')]
+    // 3.°: los nueve juegos menos el termómetro (6.°).
+    expect(escena.map((b) => b.querySelector('.pe-cartel').textContent)).toEqual([
+      'La tiendita',
+      'El ábaco',
+      'La balanza',
+      'El geoplano',
+      'Fracciones',
+      'A medir',
+      'La encuesta',
+      'La radio',
+    ])
+    expect(escena[2].getAttribute('aria-label')).toBe('La balanza de la feria')
+    expect(escena[2].querySelector('svg')).toBeTruthy()
+    fireEvent.click(escena[2])
+    expect(document.querySelector('.juego-balanza')).toBeTruthy()
   })
 
   it('desde el Inicio se puede entrar directo al patio', async () => {

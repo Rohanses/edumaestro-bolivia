@@ -555,3 +555,222 @@
     transition: none;
   }
 }
+
+/* ── El patio dibujado (dueño, 14-11-2026) ────────────────────────────────
+   Cada juego es un juego de plaza con su animal. Ilustración: colores
+   propios, iguales de día y de noche. */
+.patio-escena {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 480px;
+  padding: 92px 6px 18px;
+  box-shadow: 0 6px 0 color-mix(in srgb, #6cc45a 55%, #2b4a3a);
+  isolation: isolate;
+}
+.patio-escena .pe-fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.pe-juegos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas:
+    'tiendita abaco termometro'
+    'balanza geoplano radio'
+    'medidas fracciones encuesta';
+  gap: 14px 4px;
+  align-items: end;
+}
+.pe-juego {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s;
+}
+.pe-juego:active {
+  transform: scale(0.94);
+}
+.pe-juego:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+/* La columna del medio va un poco más abajo: así parece una plaza y no una tabla. */
+.pe-abaco,
+.pe-geoplano,
+.pe-fracciones {
+  transform: translateY(10px);
+}
+.pe-abaco:active,
+.pe-geoplano:active,
+.pe-fracciones:active {
+  transform: translateY(10px) scale(0.94);
+}
+.pe-tiendita {
+  grid-area: tiendita;
+}
+.pe-abaco {
+  grid-area: abaco;
+}
+.pe-termometro {
+  grid-area: termometro;
+}
+.pe-balanza {
+  grid-area: balanza;
+}
+.pe-geoplano {
+  grid-area: geoplano;
+}
+.pe-radio {
+  grid-area: radio;
+}
+.pe-medidas {
+  grid-area: medidas;
+}
+.pe-fracciones {
+  grid-area: fracciones;
+}
+.pe-encuesta {
+  grid-area: encuesta;
+}
+
+.pe-dibujo {
+  position: relative;
+  width: 100%;
+  max-width: 128px;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.12));
+}
+.pe-dibujo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pe-animal {
+  position: absolute;
+  width: 52%;
+  height: auto;
+  bottom: 4%;
+  right: -4%;
+  animation: pe-saltito 2.6s ease-in-out infinite;
+}
+/* Cada animal donde tiene sentido: el oso en el sube y baja, el cóndor arriba. */
+.pe-balanza .pe-animal {
+  left: 0;
+  right: auto;
+  bottom: 34%;
+  width: 46%;
+}
+.pe-geoplano .pe-animal {
+  width: 44%;
+  bottom: -6%;
+  right: -6%;
+}
+.pe-fracciones .pe-animal {
+  width: 44%;
+  left: -6%;
+  right: auto;
+  bottom: 6%;
+}
+.pe-medidas .pe-animal {
+  width: 62%;
+  right: 0;
+  bottom: 4%;
+}
+.pe-encuesta .pe-animal {
+  width: 40%;
+  right: -4%;
+  bottom: auto;
+  top: -10%;
+}
+.pe-termometro .pe-animal {
+  width: 50%;
+  right: -6%;
+  bottom: auto;
+  top: -14%;
+}
+.pe-radio .pe-animal {
+  width: 46%;
+  left: -4%;
+  right: auto;
+  bottom: 22%;
+}
+.pe-abaco .pe-animal {
+  width: 42%;
+  right: -8%;
+  bottom: 0;
+}
+.pe-juego:nth-child(2n) .pe-animal {
+  animation-delay: -1.3s;
+}
+@keyframes pe-saltito {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pe-animal {
+    animation: none;
+  }
+}
+.pe-cartel {
+  position: relative;
+  z-index: 1;
+  margin-top: -4px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: #8a5a33;
+  color: #fff8e6;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  box-shadow: 0 3px 0 #5b3a1f;
+  max-width: 100%;
+}
+.patio-escena .pe-titulo {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 900;
+  color: #1d3557;
+  text-shadow: 0 2px 0 #fff;
+}
+.patio-escena .pe-sub {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1d3557;
+}
+@media (min-width: 720px) {
+  .patio-escena {
+    max-width: 620px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: 100px;
+  }
+  .pe-cartel {
+    font-size: 15px;
+  }
+}

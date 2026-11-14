@@ -18,6 +18,7 @@ import { SEP } from '../../lib/juegosFamilia/variantes.js'
 import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tiendita.js'
 import Tiendita from './Tiendita.jsx'
 import Abaco from './Abaco.jsx'
+import PatioEscena from './patio/PatioEscena.jsx'
 import JuegoPatio from './patio/JuegoPatio.jsx'
 import { JUEGOS_PATIO } from './patio/juegos.jsx'
 import { juegosDelPatio } from '../../lib/juegosFamilia/patio.js'
@@ -592,13 +593,17 @@ export default function JuegosFamilia({
               pantalla.fin?.abaco
                 ? setPantalla({ tipo: 'abaco', vez: Date.now() })
                 : pantalla.fin?.patioJuego
-                  ? setPantalla({ tipo: 'patioJuego', juego: pantalla.fin.patioJuego, vez: Date.now() })
+                  ? setPantalla({
+                      tipo: 'patioJuego',
+                      juego: pantalla.fin.patioJuego,
+                      vez: Date.now(),
+                    })
                   : jugar(
-                a.id,
-                false,
-                pantalla.fin?.tiendita ? TIENDITA : undefined,
-                pantalla.fin?.desde ?? undefined,
-              )
+                      a.id,
+                      false,
+                      pantalla.fin?.tiendita ? TIENDITA : undefined,
+                      pantalla.fin?.desde ?? undefined,
+                    )
             }
             onReto={() => jugar(a.id, true)}
             onCasa={() => abrirCasa(a, pantalla.nivelJugado)}
@@ -647,7 +652,9 @@ export default function JuegosFamilia({
             pr={pr}
             hijo={hijo}
             onSalir={() =>
-              pantalla.desde === 'patio' ? setPantalla({ tipo: 'patio' }) : alCamino(a.area, a.grado)
+              pantalla.desde === 'patio'
+                ? setPantalla({ tipo: 'patio' })
+                : alCamino(a.area, a.grado)
             }
             onTerminar={(fin) =>
               cerrarJuego(a, pr, { ...fin, tiendita: true, desde: pantalla.desde ?? null })
@@ -1040,44 +1047,43 @@ function Patio({ hijo, total, buscar, conCandado, onJugar }) {
   return (
     <div className="patio">
       <Bolsa hijo={hijo} total={total} />
-      <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
-        Juegos para jugar con calma, solos o en familia. Cada uno cuenta para un aprendizaje de{' '}
-        {hijo.grado}.° y da monedas, igual que el camino.
-      </p>
-      <div className="patio-lista">
-        {juegos.map((j) => {
-          const a = j.aprendizaje ? buscar(j.aprendizaje) : null
-          const candado = Boolean(a && conCandado(a))
-          if (!j.listo)
+      <PatioEscena juegos={juegos} buscar={buscar} conCandado={conCandado} onJugar={onJugar} />
+      {/* La lista sigue para el papá: qué hace cada juego y a qué aprendizaje suma. */}
+      <details className="patio-detalle">
+        <summary>¿Qué aprende en cada juego?</summary>
+        <div className="patio-lista">
+          {juegos.map((j) => {
+            const a = j.aprendizaje ? buscar(j.aprendizaje) : null
+            const candado = Boolean(a && conCandado(a))
+            if (!j.listo)
+              return (
+                <div key={j.id} className="patio-juego pronto">
+                  <span className="pj-dibujo emoji" aria-hidden="true">
+                    {j.emoji}
+                  </span>
+                  <span className="pj-cuerpo">
+                    <strong>{j.nombre}</strong>
+                    <span>{j.texto}</span>
+                    <em>Muy pronto</em>
+                  </span>
+                </div>
+              )
             return (
-              <div key={j.id} className="patio-juego pronto">
-                <span className="pj-dibujo emoji" aria-hidden="true">
-                  {j.emoji}
+              <button key={j.id} type="button" className="patio-juego" onClick={() => onJugar(j)}>
+                <span className={`pj-dibujo ${j.imagen ? '' : 'emoji'}`} aria-hidden="true">
+                  {j.imagen ? <img src={j.imagen} alt="" loading="lazy" /> : j.emoji}
                 </span>
                 <span className="pj-cuerpo">
                   <strong>{j.nombre}</strong>
                   <span>{j.texto}</span>
-                  <em>Muy pronto</em>
+                  {a ? <small>Cuenta para: {a.texto}</small> : null}
                 </span>
-              </div>
+                <span className="pj-jugar">{candado ? '🔒' : '▶'}</span>
+              </button>
             )
-          return (
-            <button key={j.id} type="button" className="patio-juego" onClick={() => onJugar(j)}>
-              <span className={`pj-dibujo ${j.imagen ? '' : 'emoji'}`} aria-hidden="true">
-                {j.imagen ? <img src={j.imagen} alt="" loading="lazy" /> : j.emoji}
-              </span>
-              <span className="pj-cuerpo">
-                <strong>{j.nombre}</strong>
-                <span>{j.texto}</span>
-                {a ? (
-                  <small>Cuenta para: {a.texto}</small>
-                ) : null}
-              </span>
-              <span className="pj-jugar">{candado ? '🔒' : '▶'}</span>
-            </button>
-          )
-        })}
-      </div>
+          })}
+        </div>
+      </details>
     </div>
   )
 }
@@ -2538,9 +2544,16 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
           {reto
             ? `Superaron el reto de ${hijo.grado}.°, un grado más arriba.`
             : `Todos los aprendizajes de ${hijo.grado}.°, superados uno por uno.`}
-          {sigueReto ? ` Pueden seguir con el reto de ${Number(hijo.grado) + 1}.° en Materias.` : ''}
+          {sigueReto
+            ? ` Pueden seguir con el reto de ${Number(hijo.grado) + 1}.° en Materias.`
+            : ''}
         </small>
-        <button type="button" className="sf-link" onClick={bajar} disabled={estado === 'Armando el PDF…'}>
+        <button
+          type="button"
+          className="sf-link"
+          onClick={bajar}
+          disabled={estado === 'Armando el PDF…'}
+        >
           ⬇ Bajar la guía otra vez
         </button>
         <button type="button" className="sf-link" onClick={onGuia}>
