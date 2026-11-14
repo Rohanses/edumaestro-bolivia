@@ -213,6 +213,15 @@ export function cambiarCantidad(prueba, n) {
 }
 
 /**
+ * Quita una pregunta cualquiera (no sólo la última, como hace la cantidad).
+ * Deja al menos una: una prueba sin preguntas no tiene hoja que imprimir.
+ */
+export function quitarPregunta(prueba, i) {
+  if (prueba.preguntas.length <= 1 || i < 0 || i >= prueba.preguntas.length) return prueba
+  return { ...prueba, preguntas: prueba.preguntas.filter((_, k) => k !== i) }
+}
+
+/**
  * Guarda lo leído de una hoja y pone la nota (aciertos sobre el total).
  * @returns { lecturas, notas, resultado }
  */
