@@ -74,7 +74,7 @@ import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
 const NAV_INICIO = { vista: 'inicio', hijo: '' }
 // Las pantallas de un hijo dependen de cuál; las demás son las mismas para todos.
 const claveNav = (n) =>
-  ['aprendizajes', 'actividad', 'actividadPropia'].includes(n.vista)
+  ['aprendizajes', 'patio', 'actividad', 'actividadPropia'].includes(n.vista)
     ? `${n.vista}|${n.hijo}`
     : n.vista
 
@@ -262,9 +262,14 @@ export default function Familia() {
 
   // Primaria juega: Matemática y Lenguaje como camino de juegos con la
   // escalera 🌱 → ✅. Inicial sigue eligiendo el aprendizaje de la lista.
-  if ((vista === 'aprendizajes' || (vista === 'inicio' && porQr)) && propio?.nivel === 'Primaria') {
+  if (
+    (vista === 'aprendizajes' || vista === 'patio' || (vista === 'inicio' && porQr)) &&
+    propio?.nivel === 'Primaria'
+  ) {
     return (
       <JuegosFamilia
+        key={vista === 'patio' ? 'patio' : 'juegos'}
+        inicio={vista === 'patio' ? 'patio' : undefined}
         hijo={propio}
         encargo={encargo}
         pase={pase}
@@ -490,6 +495,7 @@ export default function Familia() {
                     onAbrir={() => {
                       abrirHijo(h.id, 'aprendizajes')
                     }}
+                    onPatio={() => abrirHijo(h.id, 'patio')}
                   />
                 ))}
               </div>
@@ -2066,7 +2072,7 @@ function DatosJuego({ prog, casa = [] }) {
   )
 }
 
-function TarjetaPropio({ hijo, registros, onAbrir }) {
+function TarjetaPropio({ hijo, registros, onAbrir, onPatio }) {
   const casa = registros.filter((r) => r.hijo_id === hijo.id)
   const veces = semanaDe(casa).filter(Boolean).length
   const conJuegos = hijo.nivel !== 'Inicial'
@@ -2113,6 +2119,22 @@ function TarjetaPropio({ hijo, registros, onAbrir }) {
           ›
         </span>
       </button>
+      {/* El patio de juegos (lib/juegosFamilia/patio.js): la tiendita y los que
+          vengan, a un toque desde el Inicio. */}
+      {hijo.nivel === 'Primaria' && onPatio ? (
+        <button
+          type="button"
+          onClick={onPatio}
+          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-accent/10 px-3 py-2.5 text-left text-sm font-bold text-accent-strong"
+        >
+          <span aria-hidden="true">🎠</span>
+          <span className="flex-1">
+            Patio de juegos{' '}
+            <span className="font-medium text-slate-600">· La tiendita y pronto más</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+      ) : null}
     </section>
   )
 }
