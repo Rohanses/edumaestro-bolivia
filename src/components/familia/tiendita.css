@@ -189,3 +189,19 @@
 .juegos-familia .chip-elige.chip-tienda{background:#fdf0d4;border-color:#d9a020;color:#5a3415;font-weight:900}
 .tiendita-pagina{background:linear-gradient(#f6e7cf,transparent 60%)}
 :root[data-tema='oscuro'] .tiendita-pagina{background:linear-gradient(#2b1d12,transparent 60%)}
+
+/* Dueño, 14-11-2026: números más grandes y el mostrador siempre a la vista.
+   Cada cosa del mostrador lleva su precio; la caja se lee de lejos; el panel
+   de respuestas ya no tapa la vitrina: va debajo, en su lugar. */
+.tiendita .mesa{gap:4px}
+.tiendita .conprecio{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+.tiendita .conprecio.cae{animation:td-cae .45s cubic-bezier(.3,1.4,.6,1)}
+.tiendita .conprecio b{font-size:15px;font-weight:900;line-height:1;color:#7a2e0e;background:#fff8e6;border:2px solid #c4552f;border-radius:7px;padding:2px 5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tiendita .lcd .ln{font-size:15px;line-height:1.3}
+.tiendita .lcd .op{font-size:16px;font-weight:800;opacity:1}
+.tiendita .lcd .tot{font-size:22px}
+.tiendita .prod .eti{font-size:15px}
+.tiendita .key{font-size:28px}
+.tiendita .pregunta{font-size:20px}
+.tiendita .abajo{min-height:0}
+.tiendita .panel{position:relative;left:auto;right:auto;bottom:auto;max-height:none;margin-top:10px;overflow:visible}
