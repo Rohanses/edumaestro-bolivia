@@ -4824,3 +4824,10 @@
   background: var(--card);
   font-size: 14px;
 }
+/* Dueño, 14-11-2026: números un poco más grandes en las operaciones. */
+.juegos-familia .pregunta {
+  font-size: 27px;
+}
+.juegos-familia .pregunta.operacion {
+  font-size: 64px;
+}
