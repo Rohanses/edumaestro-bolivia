@@ -1214,7 +1214,7 @@ function Portada({ hijo, nv, onSalir, onElegir }) {
   return (
     <section className="tiendita fachada" aria-label="La tiendita de doña Rosa">
       <div className="hud">
-        <button type="button" className="redondo" aria-label="Volver al camino" onClick={onSalir}>
+        <button type="button" className="redondo" aria-label="Volver" onClick={onSalir}>
           ‹
         </button>
       </div>

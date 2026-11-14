@@ -4579,3 +4579,157 @@
     }
   }
 }
+
+/* ── Patio de juegos (dueño, 12-11-2026) ───────────────────────────────────
+   Juegos largos que se eligen: la tiendita y los que vengan (ábaco…). */
+.juegos-familia .patio-boton {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  border-radius: 20px;
+  padding: 12px 14px;
+  margin-top: 4px;
+  color: var(--ink);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sun) 30%, var(--card)),
+    color-mix(in srgb, #e8735a 22%, var(--card))
+  );
+  box-shadow: 0 5px 0 color-mix(in srgb, #e8735a 55%, var(--line));
+}
+.juegos-familia .patio-boton:active {
+  transform: translateY(3px);
+}
+.juegos-familia .pb-dibujo {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.juegos-familia .pb-dibujo img {
+  height: 60px;
+  width: auto;
+}
+.juegos-familia .pb-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.juegos-familia .pb-cuerpo small {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: #e8735a;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.juegos-familia .pb-cuerpo strong {
+  font-size: 18px;
+  font-weight: 900;
+}
+.juegos-familia .pb-cuerpo span {
+  font-size: 13px;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+.juegos-familia .patio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.juegos-familia .patio-lista {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .juegos-familia .patio-lista {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.juegos-familia .patio-juego {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--sun) 65%, var(--line));
+}
+.juegos-familia button.patio-juego:active {
+  transform: translateY(3px);
+}
+.juegos-familia .patio-juego.pronto {
+  box-shadow: none;
+  border: 2px dashed var(--line);
+  background: transparent;
+}
+.juegos-familia .pj-dibujo {
+  width: 76px;
+  height: 76px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--sun) 22%, var(--card));
+}
+.juegos-familia .pj-dibujo img {
+  height: 72px;
+  width: auto;
+}
+.juegos-familia .pj-dibujo.emoji {
+  font-size: 44px;
+  background: var(--fam-soft);
+}
+.juegos-familia .pj-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.juegos-familia .pj-cuerpo strong {
+  font-size: 17px;
+  font-weight: 900;
+}
+.juegos-familia .pj-cuerpo span {
+  font-size: 13px;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+.juegos-familia .pj-cuerpo small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fam);
+}
+.juegos-familia .pj-cuerpo em {
+  align-self: flex-start;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--fam-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.juegos-familia .pj-jugar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: #fff;
+  background: var(--fam);
+  box-shadow: 0 3px 0 var(--fam-deep);
+}

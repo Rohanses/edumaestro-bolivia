@@ -332,6 +332,35 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('.tiendita').textContent).toContain('¿Qué quieres hacer hoy?')
   })
 
+  it('el patio de juegos tiene la tiendita a la vista y al salir vuelve al patio', async () => {
+    await montar()
+    fireEvent.click(document.querySelector('.patio-boton'))
+    expect(document.querySelector('h1').textContent).toBe('Patio de juegos de Mateo')
+    const juegos = [...document.querySelectorAll('.patio-juego')]
+    expect(juegos[0].textContent).toContain('La tiendita de doña Rosa')
+    // Cuenta para el aprendizaje de su grado: suma monedas y escalera.
+    expect(juegos[0].textContent).toContain('Cuenta para:')
+    expect(juegos[1].textContent).toContain('Muy pronto')
+    fireEvent.click(juegos[0])
+    expect(document.querySelector('.tiendita')).toBeTruthy()
+    fireEvent.click(document.querySelector('.tiendita [aria-label="Volver"]'))
+    expect(document.querySelector('h1').textContent).toBe('Patio de juegos de Mateo')
+  })
+
+  it('desde el Inicio se puede entrar directo al patio', async () => {
+    render(
+      <JuegosFamilia
+        hijo={hijo}
+        inicio="patio"
+        Marco={Marco}
+        onVolver={() => {}}
+        verActividad={() => null}
+      />,
+    )
+    await act(async () => {})
+    expect(document.querySelector('.patio-lista')).toBeTruthy()
+  })
+
   it('el QR del pack abre la tiendita directo y no la vuelve a abrir al recargar', async () => {
     window.history.replaceState(null, '', '/familia?juego=tiendita')
     await montar()

@@ -17,6 +17,7 @@ import {
 import { SEP } from '../../lib/juegosFamilia/variantes.js'
 import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tiendita.js'
 import Tiendita from './Tiendita.jsx'
+import { juegosDelPatio } from '../../lib/juegosFamilia/patio.js'
 import {
   ALBUM,
   ESCALON,
@@ -151,7 +152,9 @@ function buscarEn(aprendizajes, id) {
 // El QR de la hoja 8 del pack «La tiendita del curso» abre la tiendita directo
 // (/familia?juego=tiendita), en el aprendizaje del grado del hijo. Si el pase
 // está vencido, primero la pantalla del pase, como al tocar el juego.
-function primeraPantalla(hijo, pase, encargo) {
+function primeraPantalla(hijo, pase, encargo, inicio) {
+  // Desde el Inicio familia se puede entrar directo al patio de juegos.
+  if (inicio === 'patio') return { tipo: 'patio' }
   let qr = false
   try {
     qr = new URLSearchParams(window.location.search).get('juego') === 'tiendita'
@@ -183,6 +186,7 @@ export default function JuegosFamilia({
   onPagado,
   cuenta,
   encargo = null,
+  inicio,
 }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
@@ -191,7 +195,7 @@ export default function JuegosFamilia({
   // resultado, el reto, la actividad siguiente) cuentan como un solo paso.
   const [pantalla, setPantalla] = usePantallaFamilia(
     1,
-    () => primeraPantalla(hijo, pase, encargo),
+    () => primeraPantalla(hijo, pase, encargo, inicio),
     {
       reemplazar: pasoDeJuego,
     },
@@ -338,14 +342,16 @@ export default function JuegosFamilia({
   )
   // Varios juegos por aprendizaje (31-10-2026): «▶ Jugar» va rotando entre
   // ellos para que cada día toque una forma distinta; también se puede elegir.
-  const jugar = (id, reto = false, variante) => {
+  const jugar = (id, reto = false, variante, desde) => {
     const a = buscar(id)
     // La prueba de cierre del refuerzo en casa (pruebaInicio.js).
     if (variante === CIERRE)
       return setPantalla({ tipo: 'juego', id, prueba: 'cierre', vez: Date.now() })
     if (a && conCandado(a)) return abrirPase()
     // La tiendita va aparte de la rotación: es un juego largo que se elige.
-    if (variante === TIENDITA) return setPantalla({ tipo: 'tiendita', id, vez: Date.now() })
+    // `desde`: si se entró por el patio de juegos, al salir se vuelve al patio.
+    if (variante === TIENDITA)
+      return setPantalla({ tipo: 'tiendita', id, vez: Date.now(), desde: desde ?? null })
     const v = variante === undefined && !reto ? siguienteJuego(hijo.id, id) : (variante ?? null)
     // Paso 1 de la Estrategia: la primera vez, una prueba corta lo ubica en
     // su escalón (lib/juegosFamilia/pruebaInicio.js).
@@ -573,8 +579,20 @@ export default function JuegosFamilia({
             lista={delArea(a.area, a.grado)}
             pasos={pasos}
             total={total}
-            onCamino={() => alCamino(a.area, a.grado)}
-            onOtra={() => jugar(a.id, false, pantalla.fin?.tiendita ? TIENDITA : undefined)}
+            onCamino={() =>
+              pantalla.fin?.desde === 'patio'
+                ? setPantalla({ tipo: 'patio' })
+                : alCamino(a.area, a.grado)
+            }
+            alPatio={pantalla.fin?.desde === 'patio'}
+            onOtra={() =>
+              jugar(
+                a.id,
+                false,
+                pantalla.fin?.tiendita ? TIENDITA : undefined,
+                pantalla.fin?.desde ?? undefined,
+              )
+            }
             onReto={() => jugar(a.id, true)}
             onCasa={() => abrirCasa(a, pantalla.nivelJugado)}
             onBajar={() => {
@@ -596,7 +614,9 @@ export default function JuegosFamilia({
 
   if (pantalla.tipo === 'pase') {
     const volver = () =>
-      setPantalla(pantalla.desde?.tipo === 'camino' ? pantalla.desde : { tipo: 'materias' })
+      setPantalla(
+        ['camino', 'patio'].includes(pantalla.desde?.tipo) ? pantalla.desde : { tipo: 'materias' },
+      )
     return (
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10">
@@ -619,12 +639,41 @@ export default function JuegosFamilia({
             a={a}
             pr={pr}
             hijo={hijo}
-            onSalir={() => alCamino(a.area, a.grado)}
-            onTerminar={(fin) => cerrarJuego(a, pr, { ...fin, tiendita: true })}
+            onSalir={() =>
+              pantalla.desde === 'patio' ? setPantalla({ tipo: 'patio' }) : alCamino(a.area, a.grado)
+            }
+            onTerminar={(fin) =>
+              cerrarJuego(a, pr, { ...fin, tiendita: true, desde: pantalla.desde ?? null })
+            }
           />
         </div>
         <div className="juegos-familia">{capa}</div>
       </div>
+    )
+  }
+
+  if (pantalla.tipo === 'patio') {
+    return (
+      <Marco amplio titulo={`Patio de juegos de ${hijo.apodo}`} subtitulo={cursoDelHijo(hijo)}>
+        <div className="juegos-familia flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => (inicio === 'patio' ? onVolver() : setPantalla({ tipo: 'materias' }))}
+            className="self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-sm"
+          >
+            ← Volver
+          </button>
+          {aviso}
+          <Patio
+            hijo={hijo}
+            total={total}
+            buscar={buscar}
+            conCandado={conCandado}
+            onJugar={(j) => jugar(j.aprendizaje, false, TIENDITA, 'patio')}
+          />
+        </div>
+        {capa}
+      </Marco>
     )
   }
 
@@ -702,6 +751,7 @@ export default function JuegosFamilia({
           maestro={encargo?.docente ? `Prof. ${encargo.docente}` : ''}
           total={total}
           onAlbum={() => setPantalla({ tipo: 'album' })}
+          onPatio={() => setPantalla({ tipo: 'patio' })}
           onArea={(area, grado) => alCamino(area, grado)}
           delSiguiente={delSiguiente}
           onGuia={() => setPantalla({ tipo: 'guia' })}
@@ -898,6 +948,81 @@ function Barra({ n, t }) {
 }
 
 // ── Materias: Matemática y Lenguaje, con su avance; abajo, lo del papá ─────────
+/**
+ * La entrada al patio de juegos (lib/juegosFamilia/patio.js): grande y con la
+ * tiendita a la vista, porque como chip dentro del camino nadie la encontraba.
+ */
+function BotonPatio({ hijo, onAbrir }) {
+  const juegos = juegosDelPatio(hijo.grado).filter((j) => j.listo)
+  if (!juegos.length) return null
+  return (
+    <button type="button" className="patio-boton" onClick={onAbrir}>
+      <span className="pb-dibujo" aria-hidden="true">
+        <img src={juegos[0].imagen} alt="" loading="lazy" />
+      </span>
+      <span className="pb-cuerpo">
+        <small>Nuevo</small>
+        <strong>🎠 Patio de juegos</strong>
+        <span>{juegos.map((j) => j.nombre).join(' · ')} y pronto más</span>
+      </span>
+      <span className="m-flecha" aria-hidden="true">
+        ›
+      </span>
+    </button>
+  )
+}
+
+/**
+ * El patio: juegos largos que se eligen. Cada uno dice para qué aprendizaje del
+ * grado cuenta, porque suma monedas y escalera igual que el camino.
+ */
+function Patio({ hijo, total, buscar, conCandado, onJugar }) {
+  const juegos = juegosDelPatio(hijo.grado)
+  return (
+    <div className="patio">
+      <Bolsa hijo={hijo} total={total} />
+      <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
+        Juegos para jugar con calma, solos o en familia. Cada uno cuenta para un aprendizaje de{' '}
+        {hijo.grado}.° y da monedas, igual que el camino.
+      </p>
+      <div className="patio-lista">
+        {juegos.map((j) => {
+          const a = j.aprendizaje ? buscar(j.aprendizaje) : null
+          const candado = Boolean(a && conCandado(a))
+          if (!j.listo)
+            return (
+              <div key={j.id} className="patio-juego pronto">
+                <span className="pj-dibujo emoji" aria-hidden="true">
+                  {j.emoji}
+                </span>
+                <span className="pj-cuerpo">
+                  <strong>{j.nombre}</strong>
+                  <span>{j.texto}</span>
+                  <em>Muy pronto</em>
+                </span>
+              </div>
+            )
+          return (
+            <button key={j.id} type="button" className="patio-juego" onClick={() => onJugar(j)}>
+              <span className="pj-dibujo" aria-hidden="true">
+                <img src={j.imagen} alt="" loading="lazy" />
+              </span>
+              <span className="pj-cuerpo">
+                <strong>{j.nombre}</strong>
+                <span>{j.texto}</span>
+                {a ? (
+                  <small>Cuenta para: {a.texto}</small>
+                ) : null}
+              </span>
+              <span className="pj-jugar">{candado ? '🔒' : '▶'}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 function Materias({
   aprendizajes,
   prog,
@@ -906,6 +1031,7 @@ function Materias({
   maestro,
   total,
   onAlbum,
+  onPatio,
   onArea,
   onGuia,
   delSiguiente = [],
@@ -962,6 +1088,7 @@ function Materias({
                 </button>
               )
             })}
+            {onPatio ? <BotonPatio hijo={hijo} onAbrir={onPatio} /> : null}
             {Object.keys(MATERIAS).map((area) => {
               const sig = delSiguiente.filter((a) => a.area === area)
               if (!sig.length) return null
@@ -2120,6 +2247,7 @@ function SiguientePaso({
   onNivel,
   onAprendizaje,
   onCamino,
+  alPatio = false,
   children,
 }) {
   const subio =
@@ -2159,7 +2287,15 @@ function SiguientePaso({
           para encontrarlos, y cada botón dice adónde lleva. */}
       <nav className="paso-fijo" aria-label="Volver o avanzar">
         <button type="button" className="pf-camino" onClick={() => onCamino(a.area, a.grado)}>
-          <Ic n={ICONO.mapa} /> <span>Al camino</span>
+          {alPatio ? (
+            <>
+              <span aria-hidden="true">🎠</span> <span>Al patio</span>
+            </>
+          ) : (
+            <>
+              <Ic n={ICONO.mapa} /> <span>Al camino</span>
+            </>
+          )}
         </button>
         {subio ? (
           <button type="button" className="pf-sig" onClick={() => onNivel(a)}>
@@ -3571,6 +3707,7 @@ function Resultado({
   pasos,
   total: monedasTotal,
   onCamino,
+  alPatio = false,
   onOtra,
   onReto,
   onCasa,
@@ -3738,6 +3875,7 @@ function Resultado({
         nivelAntes={nivelJugado}
         {...pasos}
         onCamino={onCamino}
+        alPatio={alPatio}
       >
         {pr.nivel !== 'OK' && cierre.tipo !== 'sube' ? (
           <button type="button" className="sec" onClick={onOtra}>
