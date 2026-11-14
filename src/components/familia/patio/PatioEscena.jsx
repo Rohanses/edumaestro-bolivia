@@ -9,20 +9,8 @@
  *
  * Los juegos que no son del grado no se dibujan: queda pasto, no un hueco.
  */
-import { img3d, KUSI } from '../../../lib/juegosFamilia/imagenes3d.js'
+import { ICONO_ESCALON, img3d } from '../../../lib/juegosFamilia/imagenes3d.js'
 import './patio.css'
-
-/** Quién atiende cada juego. Kusi (la llama) es la de la radio, como en el camino. */
-const ANIMAL = {
-  abaco: 'vizcacha',
-  balanza: 'jucumari',
-  geoplano: 'rana',
-  fracciones: 'tortuga',
-  medidas: 'flamenco',
-  encuesta: 'paraba',
-  termometro: 'condor',
-  radio: KUSI,
-}
 
 // Los dibujos van en un cuadro de 120 × 120. Colores de feria, no del tema:
 // el patio es una ilustración y se ve igual de noche.
@@ -344,7 +332,7 @@ function Fondo() {
   )
 }
 
-export default function PatioEscena({ juegos, buscar, conCandado, onJugar }) {
+export default function PatioEscena({ juegos, buscar, conCandado, nivelDe, onJugar }) {
   return (
     <div className="patio-escena" role="group" aria-label="Patio de juegos">
       <Fondo />
@@ -357,6 +345,7 @@ export default function PatioEscena({ juegos, buscar, conCandado, onJugar }) {
             const a = j.aprendizaje ? buscar(j.aprendizaje) : null
             const candado = Boolean(a && conCandado(a))
             const Dibujo = DIBUJO[j.id]
+            const nivel = nivelDe?.(j)
             return (
               <button
                 key={j.id}
@@ -367,8 +356,14 @@ export default function PatioEscena({ juegos, buscar, conCandado, onJugar }) {
               >
                 <span className="pe-dibujo">
                   <Dibujo />
-                  {ANIMAL[j.id] ? (
-                    <img className="pe-animal" src={img3d(ANIMAL[j.id])} alt="" loading="lazy" />
+                  {j.animal ? (
+                    <img className="pe-animal" src={img3d(j.animal)} alt="" loading="lazy" />
+                  ) : null}
+                  {/* El escalón de su aprendizaje, como en las paradas del camino. */}
+                  {nivel ? (
+                    <span className="pe-medalla">
+                      <img src={img3d(ICONO_ESCALON[nivel])} alt="" />
+                    </span>
                   ) : null}
                 </span>
                 <span className="pe-cartel">

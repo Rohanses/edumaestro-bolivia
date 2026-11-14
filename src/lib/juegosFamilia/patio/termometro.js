@@ -26,6 +26,8 @@ const LUGARES_FRIOS = [
   'la cumbre del Huayna Potosí',
 ]
 const LUGARES_CALIDOS = ['Santa Cruz', 'Trinidad', 'Cobija', 'Riberalta', 'Yacuiba']
+// Pocos grados sobre cero: en el Oriente nunca hace tanto frío, en el altiplano sí.
+const LUGARES_FRESCOS = ['El Alto de madrugada', 'Oruro', 'Potosí', 'La Paz en invierno']
 const fmt = (t) => (t < 0 ? `−${-t}` : String(t))
 export const grados = (t) => `${fmt(t)} °C`
 
@@ -34,7 +36,12 @@ function reto(nivel) {
   const tipo = elegir([['marcar', 'cambio'], ['cambio'], ['cambio', 'diferencia']][k])
   if (tipo === 'marcar') {
     const t = rnd(-12, 12) || -5
-    return { tipo, meta: t, inicio: 0, lugar: elegir(t < 0 ? LUGARES_FRIOS : LUGARES_CALIDOS) }
+    return {
+      tipo,
+      meta: t,
+      inicio: 0,
+      lugar: elegir(t < 0 ? LUGARES_FRIOS : t < 10 ? LUGARES_FRESCOS : LUGARES_CALIDOS),
+    }
   }
   if (tipo === 'cambio') {
     // En 🌿 y ⭐ siempre cruza el cero, que es lo que cuesta.

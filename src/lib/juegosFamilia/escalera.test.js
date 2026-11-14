@@ -127,7 +127,11 @@ describe('escalera 🌱 → 🌿 → ⭐ → ✅', () => {
 
   it('los repasos de hoy salen en el orden del camino', () => {
     const lista = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-    const prog = { a: pr('OK', { repasoEn: '2026-11-07' }), b: pr('OK', { repasoEn: '2026-11-06' }), c: pr('L') }
+    const prog = {
+      a: pr('OK', { repasoEn: '2026-11-07' }),
+      b: pr('OK', { repasoEn: '2026-11-06' }),
+      c: pr('L'),
+    }
     expect(repasosDeHoy(lista, prog, '2026-11-06').map((x) => x.id)).toEqual(['b'])
   })
 

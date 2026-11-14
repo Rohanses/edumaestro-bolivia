@@ -134,6 +134,14 @@
   opacity: 0.75;
 }
 .ab-marco {
+  /* Las variables también aquí: el soroban se usa dentro del molde del patio. */
+  --ab-madera: #8a5a33;
+  --ab-madera-osc: #5b3a1f;
+  --ab-fondo: #f3e6cf;
+  --ab-cuenta: #c4552f;
+  --ab-cuenta-luz: #e9895f;
+  --ab-varilla: #d9c7a8;
+  color: var(--color-slate-800);
   background: linear-gradient(var(--ab-madera), var(--ab-madera-osc));
   border-radius: 18px;
   padding: 10px;
