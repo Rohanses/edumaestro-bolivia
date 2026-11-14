@@ -7,6 +7,7 @@ import {
   editarPrueba,
   guardarLectura,
   quitarLecturas,
+  quitarPregunta,
 } from './pruebasBurbujas.js'
 import { productoDeTrabajo } from './clasesDelMes.js'
 import { fraccion } from './notasDeClase.js'
@@ -97,7 +98,8 @@ describe('una prueba con hoja de burbujas', () => {
 describe('parte 3: tipo, valor y versiones de la prueba', async () => {
   const { cambiarTipo, cambiarValor, ponerVersiones } = await import('./pruebasBurbujas.js')
   const { TIPOS } = await import('./hojaRespuestas.js')
-  const base = crearPrueba({}, 'c1', { titulo: 'P', fecha: FECHA, preguntas: 3 }).trabajos.c1[0].prueba
+  const base = crearPrueba({}, 'c1', { titulo: 'P', fecha: FECHA, preguntas: 3 }).trabajos.c1[0]
+    .prueba
 
   it('V o F lleva dos burbujas; la abierta, una por punto y no necesita clave', () => {
     let p = cambiarTipo(base, 0, TIPOS.VF)
@@ -114,7 +116,9 @@ describe('parte 3: tipo, valor y versiones de la prueba', async () => {
   it('el «sobre» sigue al valor de las preguntas', () => {
     const { trabajos, id } = crearPrueba({}, 'c1', { titulo: 'P', fecha: FECHA, preguntas: 3 })
     const p = cambiarValor(trabajos.c1[0].prueba, 0, 3)
-    expect(editarPrueba({ trabajos, notas: {}, lecturas: {} }, 'c1', id, p).trabajos.c1[0].sobre).toBe(5)
+    expect(
+      editarPrueba({ trabajos, notas: {}, lecturas: {} }, 'c1', id, p).trabajos.c1[0].sobre,
+    ).toBe(5)
   })
 
   it('las versiones guardan su semilla; quitarlas la deja para volver a la misma B', () => {
@@ -130,12 +134,18 @@ describe('parte 3: tipo, valor y versiones de la prueba', async () => {
 describe('parte 3b: respuesta numérica', async () => {
   const { cambiarTipo, cambiarNumerica } = await import('./pruebasBurbujas.js')
   const { TIPOS, corregir } = await import('./hojaRespuestas.js')
-  const base = crearPrueba({}, 'c1', { titulo: 'P', fecha: FECHA, preguntas: 2 }).trabajos.c1[0].prueba
+  const base = crearPrueba({}, 'c1', { titulo: 'P', fecha: FECHA, preguntas: 2 }).trabajos.c1[0]
+    .prueba
 
   it('la numérica pide un número que entre en sus cifras para tener la clave lista', () => {
     let p = cambiarTipo(base, 0, TIPOS.NUMERICA)
     p = { ...p, preguntas: p.preguntas.map((q, i) => (i === 1 ? { ...q, correcta: 2 } : q)) }
-    expect(p.preguntas[0]).toMatchObject({ tipo: TIPOS.NUMERICA, digitos: 3, decimales: 0, opciones: [] })
+    expect(p.preguntas[0]).toMatchObject({
+      tipo: TIPOS.NUMERICA,
+      digitos: 3,
+      decimales: 0,
+      opciones: [],
+    })
     expect(claveCompleta(p)).toBe(false)
     p = cambiarNumerica(p, 0, { correcta: '12,5' })
     expect(claveCompleta(p)).toBe(false) // 12,5 necesita una decimal
@@ -146,5 +156,27 @@ describe('parte 3b: respuesta numérica', async () => {
     expect(cambiarNumerica(p, 0, { digitos: 1, decimales: 2 }).preguntas[0].decimales).toBe(0)
     // Volver a opción múltiple quita las cifras.
     expect(cambiarTipo(p, 0, TIPOS.OPCION).preguntas[0].digitos).toBeUndefined()
+  })
+})
+
+describe('quitar una pregunta que no se quiere (14-11-2026)', () => {
+  const base = crearPrueba({}, 'c1', { titulo: 'P', fecha: '2026-11-14', preguntas: 3 }).trabajos
+    .c1[0].prueba
+  const prueba = {
+    ...base,
+    preguntas: base.preguntas.map((p, i) => ({ ...p, texto: `P${i + 1}`, correcta: i % 2 })),
+  }
+
+  it('quita la del medio, no sólo la última, y las demás conservan su clave', () => {
+    const nueva = quitarPregunta(prueba, 1)
+    expect(nueva.preguntas.map((p) => [p.texto, p.correcta])).toEqual([
+      ['P1', 0],
+      ['P3', 0],
+    ])
+  })
+
+  it('siempre deja al menos una pregunta', () => {
+    const una = quitarPregunta(quitarPregunta(prueba, 0), 0)
+    expect(quitarPregunta(una, 0).preguntas).toHaveLength(1)
   })
 })
