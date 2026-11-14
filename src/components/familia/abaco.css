@@ -1,0 +1,265 @@
+/* El ábaco japonés del patio de juegos (components/familia/Abaco.jsx).
+   Clases con prefijo ab-: va fuera de .juegos-familia, como la tiendita. */
+.abaco {
+  --ab-madera: #8a5a33;
+  --ab-madera-osc: #5b3a1f;
+  --ab-fondo: #f3e6cf;
+  --ab-cuenta: #c4552f;
+  --ab-cuenta-luz: #e9895f;
+  --ab-varilla: #d9c7a8;
+  --ab-tinta: var(--color-slate-800);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ab-tinta);
+}
+.ab-hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ab-redondo {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-primary);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+  flex-shrink: 0;
+}
+.ab-titulo {
+  font-family: var(--font-display, inherit);
+  font-weight: 900;
+  font-size: 19px;
+  flex: 1;
+  min-width: 0;
+}
+.ab-puntos {
+  display: flex;
+  gap: 5px;
+}
+.ab-puntos i {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-border);
+}
+.ab-puntos i.ahora {
+  outline: 2px solid var(--color-success);
+  outline-offset: 1px;
+}
+.ab-puntos i.solo {
+  background: var(--color-success);
+}
+.ab-puntos i.ayuda {
+  background: #f2b53a;
+}
+.ab-puntos i.no {
+  background: #e8735a;
+}
+.ab-globo,
+.ab-reto {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: color-mix(in srgb, #f2b53a 22%, var(--color-card));
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+.ab-globo > span,
+.ab-reto > span {
+  font-size: 34px;
+  line-height: 1;
+}
+.ab-globo p {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ab-reto strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.ab-reto small {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.ab-modos {
+  display: grid;
+  gap: 10px;
+}
+.ab-modo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  background: var(--color-card);
+  border-radius: 18px;
+  padding: 14px;
+  font-size: 22px;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--ab-madera) 55%, var(--color-border));
+}
+.ab-modo:active {
+  transform: translateY(3px);
+}
+.ab-modo b {
+  display: block;
+  font-size: 17px;
+  font-weight: 900;
+}
+.ab-modo span span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0.8;
+}
+.ab-ic {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ab-madera) 15%, var(--color-card));
+  font-size: 28px;
+}
+.ab-nota {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.ab-marco {
+  /* Las variables también aquí: el soroban se usa dentro del molde del patio. */
+  --ab-madera: #8a5a33;
+  --ab-madera-osc: #5b3a1f;
+  --ab-fondo: #f3e6cf;
+  --ab-cuenta: #c4552f;
+  --ab-cuenta-luz: #e9895f;
+  --ab-varilla: #d9c7a8;
+  color: var(--color-slate-800);
+  background: linear-gradient(var(--ab-madera), var(--ab-madera-osc));
+  border-radius: 18px;
+  padding: 10px;
+}
+.ab-soroban {
+  display: grid;
+  background: var(--ab-fondo);
+  border-radius: 10px;
+}
+.ab-varilla {
+  position: relative;
+  display: grid;
+  grid-template-rows: 84px 10px 180px auto;
+  justify-items: center;
+}
+.ab-varilla::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 274px;
+  width: 6px;
+  left: calc(50% - 3px);
+  background: var(--ab-varilla);
+  border-radius: 3px;
+}
+.ab-cielo,
+.ab-tierra {
+  position: relative;
+  width: 100%;
+}
+.ab-viga {
+  width: 100%;
+  height: 10px;
+  background: var(--ab-madera-osc);
+  z-index: 1;
+}
+.ab-cuenta {
+  position: absolute;
+  left: calc(50% - 26px);
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  z-index: 2;
+  clip-path: polygon(0 50%, 22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%);
+  background: linear-gradient(var(--ab-cuenta-luz), var(--ab-cuenta) 55%, #7d3018);
+  transition: top 0.15s ease;
+}
+.ab-cielo .ab-cuenta {
+  top: 6px;
+}
+.ab-cielo .ab-cuenta.on {
+  top: 50px;
+}
+.ab-tierra .ab-cuenta {
+  top: calc(46px + var(--b) * 34px);
+}
+.ab-tierra .ab-cuenta.on {
+  top: calc(6px + var(--b) * 34px);
+}
+.ab-cuenta:focus-visible {
+  outline: 3px solid #f2b53a;
+}
+.ab-nombre {
+  padding: 4px 0 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #5b3a1f;
+  text-align: center;
+  z-index: 1;
+}
+.ab-nombre b {
+  display: block;
+  font-size: 18px;
+  color: #2f2a24;
+}
+.ab-msg {
+  min-height: 48px;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  background: var(--color-card);
+}
+.ab-msg.bien {
+  background: color-mix(in srgb, var(--color-success) 16%, var(--color-card));
+  font-weight: 700;
+}
+.ab-msg.mal {
+  background: color-mix(in srgb, #e8735a 18%, var(--color-card));
+}
+.ab-msg.pista {
+  background: color-mix(in srgb, #f2b53a 25%, var(--color-card));
+  font-weight: 600;
+}
+.ab-botones {
+  display: flex;
+  gap: 8px;
+}
+.ab-btn {
+  flex: 1;
+  font-weight: 800;
+  font-size: 15px;
+  border-radius: 14px;
+  padding: 12px 10px;
+  color: #fff;
+  background: var(--color-success);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--color-success) 55%, #000);
+}
+.ab-btn.sec {
+  color: var(--ab-tinta);
+  background: var(--color-card);
+  box-shadow: 0 3px 0 var(--color-border);
+}
+.ab-btn:active {
+  transform: translateY(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-cuenta {
+    transition: none;
+  }
+}
