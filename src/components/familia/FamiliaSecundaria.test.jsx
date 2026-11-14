@@ -12,6 +12,7 @@ vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
     guardado[id] = pr
   }),
   minutosHoy: () => 0,
+  metaDelCurso: async () => null,
   sumarSegundos: () => {},
 }))
 

@@ -30,6 +30,7 @@ export const PATIO = [
   },
   {
     id: 'abaco',
+    animal: 'vizcacha',
     corto: 'El ábaco',
     nombre: 'El ábaco japonés',
     texto: 'Mueve las cuentas del soroban para formar números, sumar y restar.',
@@ -42,6 +43,7 @@ export const PATIO = [
   // frustra a los chicos; tocar clavos trabaja lo mismo.
   {
     id: 'balanza',
+    animal: 'jucumari',
     corto: 'La balanza',
     nombre: 'La balanza de la feria',
     texto: 'Pon pesas hasta que la balanza quede derecha y descubre cuánto pesa cada cosa.',
@@ -51,6 +53,7 @@ export const PATIO = [
   },
   {
     id: 'geoplano',
+    animal: 'rana',
     corto: 'El geoplano',
     nombre: 'El geoplano',
     texto: 'Tiende la liga entre los clavos para formar figuras, perímetros y áreas.',
@@ -60,6 +63,7 @@ export const PATIO = [
   },
   {
     id: 'fracciones',
+    animal: 'tortuga',
     corto: 'Fracciones',
     nombre: 'La feria de fracciones',
     texto: 'Pinta los cuadritos del chocolate que pide cada pedido.',
@@ -69,6 +73,7 @@ export const PATIO = [
   },
   {
     id: 'medidas',
+    animal: 'flamenco',
     corto: 'A medir',
     nombre: 'El sastre y el albañil',
     texto: 'Mide con la regla, calcula más o menos y cambia de unidad.',
@@ -78,6 +83,7 @@ export const PATIO = [
   },
   {
     id: 'encuesta',
+    animal: 'paraba',
     corto: 'La encuesta',
     nombre: 'La encuesta del curso',
     texto: 'Arma el gráfico con los votos y responde preguntas.',
@@ -87,6 +93,7 @@ export const PATIO = [
   },
   {
     id: 'termometro',
+    animal: 'condor',
     corto: 'El termómetro',
     nombre: 'El termómetro del Illimani',
     texto: 'Sube y baja temperaturas, también bajo cero.',
@@ -96,6 +103,7 @@ export const PATIO = [
   },
   {
     id: 'radio',
+    animal: 'llama',
     corto: 'La radio',
     nombre: 'La radio de Kusi',
     texto: 'Escucha cuentos cortos y responde preguntas.',

@@ -7,6 +7,8 @@ import * as M from '../../../lib/juegosFamilia/patio/medidas.js'
 import * as E from '../../../lib/juegosFamilia/patio/encuesta.js'
 import * as T from '../../../lib/juegosFamilia/patio/termometro.js'
 import * as R from '../../../lib/juegosFamilia/patio/radio.js'
+import * as A from '../../../lib/juegosFamilia/abaco.js'
+import { Soroban, DEDOS } from '../Abaco.jsx'
 import { Opciones } from './JuegoPatio.jsx'
 
 /**
@@ -526,7 +528,87 @@ export const RADIO = {
   Area: AreaRadio,
 }
 
+// ── El ábaco japonés ────────────────────────────────────────────────────────
+// Dueño, 14-11-2026: el mismo acabado que el camino. El ábaco pasó al molde:
+// su valor es el soroban y el paso (multiplicar suma varias veces).
+const ultimo = (r) => r.pasos[r.pasos.length - 1]
+export const ABACO = {
+  id: 'abaco',
+  titulo: 'El ábaco japonés',
+  ic: '🧮',
+  saludo: (h) =>
+    `¡Hola, ${h.apodo}! Este es un soroban. La cuenta de arriba vale 5 y las de abajo valen 1. Sólo cuentan las que tocan la viga del medio.`,
+  nota: 'Seis retos por ronda. Al final ves cómo te fue.',
+  modos: (g) =>
+    A.modosDelGrado(g).map((k) => ({
+      k,
+      nombre: A.MODOS_ABACO[k].nombre,
+      d: A.MODOS_ABACO[k].d,
+      ic: A.MODOS_ABACO[k].ic,
+    })),
+  aprendizaje: (g, modo) => A.APRENDIZAJE_ABACO[Number(g)]?.[modo],
+  armar: (g, nivel, modo) =>
+    A.armarRonda(modo, g, nivel).map((r) => ({ ...r, varillas: A.varillasDe(g) })),
+  inicial: (r) => ({ estado: A.ponerNumero(r.inicio, r.varillas), paso: 0 }),
+  // «Limpiar» vuelve al comienzo del paso, no al del reto.
+  limpiar: (r, v) => ({
+    estado: A.ponerNumero(v.paso ? r.pasos[v.paso - 1] : r.inicio, r.varillas),
+    paso: v.paso,
+  }),
+  revisar: (r, v) => {
+    const actual = A.valorDe(v.estado)
+    const meta = r.pasos[v.paso]
+    if (actual === meta) {
+      if (v.paso < r.pasos.length - 1)
+        return {
+          avanza: { ...v, paso: v.paso + 1 },
+          msg: `¡Bien! Ya van ${v.paso + 1}. Suma otra vez ${r.sumando}.`,
+        }
+      return { ok: true, msg: `¡Muy bien! ${r.tipo === 'formar' ? 'Formaste el' : 'Es'} ${meta}.` }
+    }
+    return {
+      ok: false,
+      msg: `El ábaco muestra ${actual}. ${actual < meta ? 'Falta.' : 'Te pasaste.'} Mira varilla por varilla.`,
+    }
+  },
+  pista: (r, v) => {
+    const actual = A.valorDe(v.estado)
+    const llevar = v.paso === 0 && actual === r.inicio ? A.pistaLlevar(r) : null
+    return llevar ?? A.pista(r, actual, r.pasos[v.paso])
+  },
+  respuesta: (r) => ({ estado: A.ponerNumero(ultimo(r), r.varillas), paso: r.pasos.length - 1 }),
+  explicar: (r) => `Así se ve el ${ultimo(r)}.`,
+  enunciado: (r, _nivel, v) => ({
+    titulo:
+      r.tipo === 'multiplicar'
+        ? `${r.texto}: suma ${r.sumando} (vez ${(v?.paso ?? 0) + 1} de ${r.veces})`
+        : r.tipo === 'sumar'
+          ? `${r.texto} = ?`
+          : r.texto,
+    sub:
+      r.tipo === 'sumar'
+        ? `El ${r.inicio} ya está puesto.`
+        : r.tipo === 'multiplicar' && v?.paso > 0
+          ? `Llevas ${r.pasos[v.paso - 1]}.`
+          : 'Empieza por la izquierda.',
+  }),
+  ayuda: (r) => DEDOS[r.tipo],
+  Area: ({ valor, setValor, nivel }) => (
+    <Soroban
+      estado={valor.estado}
+      conDigitos={nivel === 'N'}
+      onMover={(k, cambio) =>
+        setValor({
+          ...valor,
+          estado: valor.estado.map((x, j) => (j === k ? { ...x, ...cambio } : x)),
+        })
+      }
+    />
+  ),
+}
+
 export const JUEGOS_PATIO = {
+  abaco: ABACO,
   balanza: BALANZA,
   geoplano: GEOPLANO,
   fracciones: FRACCIONES,

@@ -17,11 +17,10 @@ import {
 import { SEP } from '../../lib/juegosFamilia/variantes.js'
 import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tiendita.js'
 import Tiendita from './Tiendita.jsx'
-import Abaco from './Abaco.jsx'
 import PatioEscena from './patio/PatioEscena.jsx'
 import JuegoPatio from './patio/JuegoPatio.jsx'
 import { JUEGOS_PATIO } from './patio/juegos.jsx'
-import { juegosDelPatio } from '../../lib/juegosFamilia/patio.js'
+import { PATIO, juegosDelPatio } from '../../lib/juegosFamilia/patio.js'
 import {
   ALBUM,
   ESCALON,
@@ -67,6 +66,7 @@ import {
   RETOS_CON_MONEDAS_AL_DIA,
   cargarProgreso,
   guardarProgreso,
+  metaDelCurso,
   minutosHoy,
   retosHoy,
   sumarReto,
@@ -590,20 +590,18 @@ export default function JuegosFamilia({
             }
             alPatio={pantalla.fin?.desde === 'patio'}
             onOtra={() =>
-              pantalla.fin?.abaco
-                ? setPantalla({ tipo: 'abaco', vez: Date.now() })
-                : pantalla.fin?.patioJuego
-                  ? setPantalla({
-                      tipo: 'patioJuego',
-                      juego: pantalla.fin.patioJuego,
-                      vez: Date.now(),
-                    })
-                  : jugar(
-                      a.id,
-                      false,
-                      pantalla.fin?.tiendita ? TIENDITA : undefined,
-                      pantalla.fin?.desde ?? undefined,
-                    )
+              pantalla.fin?.patioJuego
+                ? setPantalla({
+                    tipo: 'patioJuego',
+                    juego: pantalla.fin.patioJuego,
+                    vez: Date.now(),
+                  })
+                : jugar(
+                    a.id,
+                    false,
+                    pantalla.fin?.tiendita ? TIENDITA : undefined,
+                    pantalla.fin?.desde ?? undefined,
+                  )
             }
             onReto={() => jugar(a.id, true)}
             onCasa={() => abrirCasa(a, pantalla.nivelJugado)}
@@ -666,36 +664,23 @@ export default function JuegosFamilia({
     )
   }
 
-  if (pantalla.tipo === 'abaco') {
-    // Como la tiendita: fuera de .juegos-familia, con sus propias clases.
-    return (
-      <div className="tiendita-pagina min-h-screen bg-surface">
-        <div className="mx-auto max-w-md px-3 pb-10 pt-3">
-          <Abaco
-            key={pantalla.vez}
-            hijo={hijo}
-            prDe={prDe}
-            onSalir={() => setPantalla({ tipo: 'patio' })}
-            onTerminar={(fin, id) => {
-              const a = buscar(id)
-              cerrarJuego(a, prDe(a.id), { ...fin, abaco: true, desde: 'patio' })
-            }}
-          />
-        </div>
-        <div className="juegos-familia">{capa}</div>
-      </div>
-    )
-  }
-
   if (pantalla.tipo === 'patioJuego' && JUEGOS_PATIO[pantalla.juego]) {
+    // Dueño, 14-11-2026: «los juegos de la Estrategia tienen mucho mejor
+    // acabado». Ahora van dentro de .juegos-familia con la misma barra, la
+    // franja del aprendizaje, la meta en vivo y el compañero del camino.
+    const animal = PATIO.find((x) => x.id === pantalla.juego)?.animal ?? KUSI
     return (
-      <div className="tiendita-pagina min-h-screen bg-surface">
-        <div className="mx-auto max-w-md px-3 pb-10 pt-3">
+      <div className="juegos-familia pantalla-juego min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10">
           <JuegoPatio
             key={pantalla.vez}
             juego={JUEGOS_PATIO[pantalla.juego]}
             hijo={hijo}
             prDe={prDe}
+            animal={animal}
+            cabeza={(p) => <CabezaPatio a={buscar(p.id)} pr={prDe(p.id)} {...p} />}
+            compa={(p) => <CompaPatio animal={animal} {...p} />}
+            avance={(p) => <AvancePatio pr={prDe(p.id)} {...p} />}
             onSalir={() => setPantalla({ tipo: 'patio' })}
             onTerminar={(fin, id) => {
               const a = buscar(id)
@@ -725,11 +710,12 @@ export default function JuegosFamilia({
             total={total}
             buscar={buscar}
             conCandado={conCandado}
+            prDe={prDe}
+            prog={prog}
             onJugar={(j) => {
               if (j.id === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'patio')
               const a = buscar(j.aprendizaje)
               if (a && conCandado(a)) return abrirPase()
-              if (j.id === 'abaco') return setPantalla({ tipo: 'abaco', vez: Date.now() })
               setPantalla({ tipo: 'patioJuego', juego: j.id, vez: Date.now() })
             }}
           />
@@ -1042,12 +1028,19 @@ function BotonPatio({ hijo, onAbrir }) {
  * El patio: juegos largos que se eligen. Cada uno dice para qué aprendizaje del
  * grado cuenta, porque suma monedas y escalera igual que el camino.
  */
-function Patio({ hijo, total, buscar, conCandado, onJugar }) {
+function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar }) {
   const juegos = juegosDelPatio(hijo.grado)
   return (
     <div className="patio">
       <Bolsa hijo={hijo} total={total} />
-      <PatioEscena juegos={juegos} buscar={buscar} conCandado={conCandado} onJugar={onJugar} />
+      <PatioEscena
+        juegos={juegos}
+        buscar={buscar}
+        conCandado={conCandado}
+        nivelDe={(j) => (j.aprendizaje ? (prDe(j.aprendizaje).nivel ?? 'N') : null)}
+        onJugar={onJugar}
+      />
+      <MetaCurso hijo={hijo} prog={prog} />
       {/* La lista sigue para el papá: qué hace cada juego y a qué aprendizaje suma. */}
       <details className="patio-detalle">
         <summary>¿Qué aprende en cada juego?</summary>
@@ -3477,6 +3470,154 @@ function Juego({
 function Llama({ estado }) {
   return <img className={`kusi3d ${estado}`} src={img3d(KUSI)} alt="" aria-hidden="true" />
 }
+/** Días seguidos que jugó, contando hacia atrás desde hoy (o desde ayer). */
+export function rachaDeDias(prog, hoy = fechaLocal()) {
+  const dias = new Set(Object.values(prog ?? {}).flatMap((pr) => pr?.dias ?? []))
+  const d = new Date(`${hoy}T12:00:00`)
+  if (!dias.has(hoy)) d.setDate(d.getDate() - 1)
+  let n = 0
+  while (dias.has(fechaLocal(d))) {
+    n += 1
+    d.setDate(d.getDate() - 1)
+  }
+  return n
+}
+
+/**
+ * Meta del curso (dueño, 14-11-2026, eligió esto en vez de un ranking con
+ * nombres): lo que juntó TODO el curso, sin nombres, y los récords propios del
+ * niño. Nadie queda último: se compite con uno mismo y se suma con el curso.
+ */
+function MetaCurso({ hijo, prog }) {
+  const [meta, setMeta] = useState(null)
+  useEffect(() => {
+    let vivo = true
+    metaDelCurso(hijo.id).then((m) => vivo && setMeta(m))
+    return () => {
+      vivo = false
+    }
+  }, [hijo.id])
+  const racha = rachaDeDias(prog)
+  const superados = Object.values(prog ?? {}).filter((pr) => pr?.nivel === 'OK').length
+  const conMeta = meta && !meta.pocos && meta.ninos >= 3
+  const paso = (meta?.monedas ?? 0) < 1000 ? 250 : 1000
+  const proxima = conMeta ? (Math.floor(meta.monedas / paso) + 1) * paso : 0
+  return (
+    <div className="meta-curso">
+      {conMeta ? (
+        <>
+          <span className="mc-eti">
+            <Ic n={ICONO.trofeo} /> Meta de {meta.curso || 'su curso'}
+          </span>
+          <strong className="mc-total">
+            <Ic n={ICONO.moneda} /> {meta.monedas.toLocaleString('es-BO')}{' '}
+            <small>monedas entre todos</small>
+          </strong>
+          <div className="mc-barra" aria-hidden="true">
+            <i style={{ width: `${Math.min(100, (meta.monedas / proxima) * 100)}%` }} />
+          </div>
+          <small className="mc-sub">
+            Próxima meta: {proxima.toLocaleString('es-BO')} · {meta.jugaron_semana} de {meta.ninos}{' '}
+            niños jugaron esta semana
+          </small>
+        </>
+      ) : null}
+      <div className="mc-records">
+        <span>
+          <Ic n={ICONO.racha} /> <b>{racha}</b> {racha === 1 ? 'día seguido' : 'días seguidos'}
+        </span>
+        <span>
+          <IcEscalon nivel="OK" /> <b>{superados}</b> {superados === 1 ? 'superado' : 'superados'}
+        </span>
+      </div>
+      {meta?.pocos ? (
+        <small className="mc-sub">
+          Cuando jueguen más compañeros de {meta.curso || 'su curso'}, aquí verán cuánto juntan
+          entre todos.
+        </small>
+      ) : null}
+    </div>
+  )
+}
+
+/** El compañero de un juego del patio: el animal de ese juego, con el globo de Kusi. */
+function CompaPatio({ animal, estado, texto, clave }) {
+  return (
+    <div className={`compa ${estado}`}>
+      <img className={`kusi3d ${estado}`} src={img3d(animal)} alt="" aria-hidden="true" />
+      <div key={clave} className="globo" role="status">
+        {estado === 'bien' ? (
+          <span className="mas-moneda">
+            +<Ic n={ICONO.moneda} />
+          </span>
+        ) : null}
+        {texto}
+      </div>
+    </div>
+  )
+}
+
+/** La barra de arriba de los juegos del patio: la misma del camino, pero vuelve al patio. */
+function CabezaPatio({ a, pr, res = [], total = 0, i = 0, nivel, onSalir }) {
+  const solo = res.filter((r) => r === 'solo').length
+  return (
+    <>
+      <div className="barra-juego">
+        <button type="button" className="salir" onClick={onSalir}>
+          <Ic n={ICONO.mando} /> Al patio
+        </button>
+        <div className="puntos">
+          {Array.from({ length: total }, (_, k) => (
+            <i key={k} className={`${MARCA[res[k]] ?? ''} ${k === i ? 'ahora' : ''}`} />
+          ))}
+        </div>
+        <div className="bolsa-juego">
+          <span>
+            <Ic n={ICONO.moneda} /> {(pr.monedas ?? 0) + solo}
+          </span>
+        </div>
+      </div>
+      {a ? <Franja a={a} /> : null}
+      {total ? (
+        <MetaEnVivo
+          res={res}
+          total={total}
+          nivel={nivel ?? pr.nivel}
+          repaso={false}
+          yaHoy={(pr.dias ?? []).includes(fechaLocal())}
+        />
+      ) : null}
+    </>
+  )
+}
+
+/**
+ * El avance del juego en la portada: los cuatro escalones de la montaña, como
+ * en las paradas del camino, y qué falta para el próximo.
+ */
+function AvancePatio({ pr, grado }) {
+  const k = ORDEN.indexOf(pr.nivel ?? 'N')
+  return (
+    <div className="avance-patio">
+      <span className="ap-eti">
+        Su avance en {grado}.° · {ESCALON[pr.nivel ?? 'N']}
+      </span>
+      <span className="ap-escalones">
+        {ORDEN.map((n, x) => (
+          <span key={n} className={`ap-esc ${x < k ? 'hecho' : x === k ? 'aqui' : ''}`}>
+            <IcEscalon nivel={n} />
+          </span>
+        ))}
+      </span>
+      <small>
+        {pr.nivel === 'OK'
+          ? '¡Superado! Ya puede jugar el curso siguiente.'
+          : 'Cada ronda bien resuelta lo sube un escalón. Al llegar a la cumbre se abre el curso siguiente.'}
+      </small>
+    </div>
+  )
+}
+
 function Compa({ estado, texto, clave }) {
   return (
     <div className={`compa ${estado}`}>
