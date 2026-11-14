@@ -143,7 +143,60 @@ export function editarEstudiante(
   return { data: conCursos(data, groups), ...movido, cambioClave: vieja !== nueva }
 }
 
-/** Agrega un estudiante al curso, en su lugar alfabético. null si el nombre no sirve. */
+/**
+ * El orden de la lista.
+ *
+ * POR QUÉ (dueño, 14-11-2026: «¿ya se actualizan por orden alfabético de forma
+ * automática y también se puede ordenar de acuerdo a criterio personal?»). La
+ * lista va en orden alfabético salvo que el maestro la ordene a su gusto con
+ * las flechas: entonces el curso queda con `ordenPropio` y nada la reordena
+ * solo (ni corregir un nombre ni agregar a alguien, que va al final) hasta que
+ * toque «Ordenar A‑Z». Mover a alguien no toca lo marcado: va por su clave
+ * (RUDE o nombre), no por su lugar en la lista.
+ */
+export function enOrdenAlfabetico(curso) {
+  const st = curso?.students ?? []
+  return st.every((s, i) => i === 0 || porNombre(st[i - 1], s) <= 0)
+}
+
+const cambiarCurso = (data, cursoId, cambiar) =>
+  conCursos(
+    data,
+    data.groups.map((g) => (g.id === cursoId ? cambiar(g) : g)),
+  )
+
+/** Pone el curso en orden alfabético y vuelve al orden automático. */
+export function ordenarAlfabetico(data, cursoId) {
+  return cambiarCurso(data, cursoId, ({ ordenPropio: _fuera, ...g }) => ({
+    ...g,
+    students: [...g.students].sort(porNombre),
+  }))
+}
+
+/**
+ * Tras corregir nombres: si la lista ESTABA en orden alfabético (y sin orden
+ * propio), se reacomoda sola. Una lista pegada en otro orden se respeta.
+ */
+export function reordenarSiToca(antes, data, cursoId) {
+  const previo = antes?.groups?.find((g) => g.id === cursoId)
+  const curso = data?.groups?.find((g) => g.id === cursoId)
+  if (!curso || curso.ordenPropio || !enOrdenAlfabetico(previo) || enOrdenAlfabetico(curso)) return data
+  return cambiarCurso(data, cursoId, (g) => ({ ...g, students: [...g.students].sort(porNombre) }))
+}
+
+/** Sube (paso -1) o baja (paso +1) a un estudiante: el curso queda con orden propio. */
+export function moverEstudiante(data, cursoId, indice, paso) {
+  const curso = data?.groups?.find((g) => g.id === cursoId)
+  const destino = indice + paso
+  if (!curso || indice < 0 || destino < 0 || destino >= curso.students.length) return data
+  return cambiarCurso(data, cursoId, (g) => {
+    const students = [...g.students]
+    ;[students[indice], students[destino]] = [students[destino], students[indice]]
+    return { ...g, students, ordenPropio: true }
+  })
+}
+
+/** Agrega un estudiante al curso, en su lugar alfabético (o al final si la lista tiene orden propio). null si el nombre no sirve. */
 export function agregarEstudiante(data, cursoId, { nombre, rude = '' }) {
   const curso = data?.groups?.find((g) => g.id === cursoId)
   const leido = leerLinea(`${nombre} ${rude}`)
@@ -163,7 +216,9 @@ export function agregarEstudiante(data, cursoId, { nombre, rude = '' }) {
     agregadoAMano: true,
   }
   const groups = data.groups.map((g) =>
-    g.id === cursoId ? { ...g, students: [...g.students, nuevo].sort(porNombre) } : g,
+    g.id === cursoId
+      ? { ...g, students: g.ordenPropio ? [...g.students, nuevo] : [...g.students, nuevo].sort(porNombre) }
+      : g,
   )
   return conCursos(data, groups)
 }
@@ -203,7 +258,12 @@ export function sumarCurso(data, grupo) {
     (s) => !(s.rude && ya.has(s.rude)) && !ya.has(limpiarNombre(s.name)),
   )
   const groups = base.groups.map((g) =>
-    g.id === grupo.id ? { ...g, students: [...g.students, ...nuevos].sort(porNombre) } : g,
+    g.id === grupo.id
+      ? {
+          ...g,
+          students: g.ordenPropio ? [...g.students, ...nuevos] : [...g.students, ...nuevos].sort(porNombre),
+        }
+      : g,
   )
   return { data: conCursos(base, groups), agregados: nuevos.length }
 }
