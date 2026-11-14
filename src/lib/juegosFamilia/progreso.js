@@ -196,3 +196,20 @@ export function sumarReto(hijoId) {
     // Sin almacenamiento: no se cuenta el límite, nada más.
   }
 }
+
+/**
+ * La meta del curso (2026-11-14-familia-meta-curso.sql): monedas de TODO el
+ * curso y cuántos niños jugaron esta semana, sin nombres. El dueño eligió esto
+ * en vez de un ranking. Sin la función en la base, o sin señal, null: la
+ * tarjeta no se muestra.
+ */
+export async function metaDelCurso(hijoId) {
+  try {
+    await authReady
+    const { data, error } = await supabase.rpc('familia_meta_curso', { p_hijo: hijoId })
+    if (error) return null
+    return data ?? null
+  } catch {
+    return null
+  }
+}

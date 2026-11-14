@@ -2130,7 +2130,7 @@ function TarjetaPropio({ hijo, registros, onAbrir, onPatio }) {
           <span aria-hidden="true">🎠</span>
           <span className="flex-1">
             Patio de juegos{' '}
-            <span className="font-medium text-slate-600">· La tiendita y pronto más</span>
+            <span className="font-medium text-slate-600">· La tiendita, el ábaco y más</span>
           </span>
           <span aria-hidden="true">›</span>
         </button>

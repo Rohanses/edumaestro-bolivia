@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseDe } from '../../lib/juegosFamilia/base.js'
 import { act, cleanup, fireEvent, render, screen } from '../../test/domTesting.js'
 import JuegosFamilia from './JuegosFamilia.jsx'
+import { rachaDeDias } from '../../lib/juegosFamilia/escalera.js'
 
 // El avance se guarda en la base (progreso.js crea el cliente de Supabase al
 // cargar): aquí se sustituye por memoria para ver qué se guardaría.
@@ -13,6 +14,7 @@ vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
     guardado[id] = pr
   }),
   minutosHoy: () => 0,
+  metaDelCurso: async () => ({ ninos: 14, jugaron_semana: 9, monedas: 1240, curso: '3.° A' }),
   sumarSegundos: () => {},
 }))
 
@@ -310,7 +312,9 @@ describe('JuegosFamilia', () => {
   it('Pase familia vencido: un juego gratis por materia, el resto con candado, lo de casa abierto', async () => {
     await montar({ estado: 'cerrado' })
     // Nunca pagó: terminó su prueba, no un pase.
-    expect(document.querySelector('.tarjeta-pase').textContent).toContain('Terminó la prueba gratis')
+    expect(document.querySelector('.tarjeta-pase').textContent).toContain(
+      'Terminó la prueba gratis',
+    )
     fireEvent.click(boton('Matemática'))
     const jugar = cadaZona((h) => jugarDe(h)?.textContent ?? '')
     expect(jugar.filter((t) => !t.includes('🔒'))).toHaveLength(1)
@@ -340,11 +344,70 @@ describe('JuegosFamilia', () => {
     expect(juegos[0].textContent).toContain('La tiendita de doña Rosa')
     // Cuenta para el aprendizaje de su grado: suma monedas y escalera.
     expect(juegos[0].textContent).toContain('Cuenta para:')
-    expect(juegos[1].textContent).toContain('Muy pronto')
+    expect(juegos[1].textContent).toContain('El ábaco japonés')
     fireEvent.click(juegos[0])
     expect(document.querySelector('.tiendita')).toBeTruthy()
     fireEvent.click(document.querySelector('.tiendita [aria-label="Volver"]'))
     expect(document.querySelector('h1').textContent).toBe('Patio de juegos de Mateo')
+  })
+
+  it('el ábaco del patio cierra la ronda en su aprendizaje y vuelve al patio', async () => {
+    await montar()
+    fireEvent.click(document.querySelector('.patio-boton'))
+    fireEvent.click(document.querySelectorAll('.patio-juego')[1])
+    // 3.°: formar, sumar y multiplicar sumando.
+    expect(document.querySelectorAll('.pt-modo')).toHaveLength(3)
+    fireEvent.click(document.querySelector('.pt-modo'))
+    for (let k = 0; k < 6; k++) {
+      // Sin saber la respuesta: mira cómo es tras dos fallos (cuenta como «no»).
+      fireEvent.click(boton('Revisar'))
+      fireEvent.click(boton('Revisar'))
+      fireEvent.click(boton('Ver cómo es'))
+      fireEvent.click(document.querySelector('.pt-botones .pt-btn'))
+    }
+    await act(async () => {})
+    expect(guardado['mat-3-n-f0'].historial.at(-1)).toMatchObject({ solo: 0, no: 6 })
+    expect(document.querySelector('.paso-fijo').textContent).toContain('Al patio')
+  })
+
+  it('el patio es un dibujo: cada juego con su juego de plaza y se abre al tocarlo', async () => {
+    await montar()
+    fireEvent.click(document.querySelector('.patio-boton'))
+    const escena = [...document.querySelectorAll('.patio-escena .pe-juego')]
+    // 3.°: los nueve juegos menos el termómetro (6.°).
+    expect(escena.map((b) => b.querySelector('.pe-cartel').textContent)).toEqual([
+      'La tiendita',
+      'El ábaco',
+      'La balanza',
+      'El geoplano',
+      'Fracciones',
+      'A medir',
+      'La encuesta',
+      'La radio',
+    ])
+    expect(escena[2].getAttribute('aria-label')).toBe('La balanza de la feria')
+    expect(escena[2].querySelector('svg')).toBeTruthy()
+    fireEvent.click(escena[2])
+    expect(document.querySelector('.juego-balanza')).toBeTruthy()
+  })
+
+  it('un juego del patio superado abre el curso siguiente; el suyo sigue abierto', async () => {
+    guardado['mat-3-e-f1'] = { nivel: 'OK', dias: [], historial: [], repasoEn: null }
+    await montar()
+    fireEvent.click(document.querySelector('.patio-boton'))
+    await act(async () => {})
+    // Meta del curso: totales sin nombres.
+    expect(document.querySelector('.meta-curso').textContent).toContain('Meta de 3.° A')
+    expect(document.querySelector('.meta-curso').textContent).toContain('9 de 14 niños')
+    fireEvent.click(document.querySelector('.pe-encuesta'))
+    // Con la barra del camino: vuelve al patio y muestra el avance.
+    expect(document.querySelector('.barra-juego').textContent).toContain('Al patio')
+    expect(document.querySelector('.avance-patio').textContent).toContain('3.°')
+    const cursos = [...document.querySelectorAll('.pt-curso')].map((b) => b.textContent)
+    expect(cursos).toEqual(['3.°Su curso', '4.°¡Abierto!', '🔒 5.°Al superar 4.°'])
+    fireEvent.click(boton('4.°¡Abierto!'))
+    fireEvent.click(document.querySelector('.pt-modo'))
+    expect(document.querySelector('.chip-juego').textContent).toContain('· 4.°')
   })
 
   it('desde el Inicio se puede entrar directo al patio', async () => {
@@ -437,5 +500,19 @@ describe('JuegosFamilia', () => {
     expect(filas[0].textContent).toContain('Multiplicación y división exacta')
     expect(filas[0].textContent).toContain('Platos con la misma cantidad')
     expect(boton('Descargar PDF')).toBeTruthy()
+  })
+})
+
+describe('rachaDeDias', () => {
+  it('cuenta los días seguidos de cualquier aprendizaje, desde hoy o desde ayer', () => {
+    const prog = {
+      a: { dias: ['2026-11-12', '2026-11-14'] },
+      b: { dias: ['2026-11-13', '2026-11-10'] },
+    }
+    expect(rachaDeDias(prog, '2026-11-14')).toBe(3)
+    // Hoy todavía no jugó: la racha de ayer sigue en pie.
+    expect(rachaDeDias(prog, '2026-11-15')).toBe(3)
+    expect(rachaDeDias(prog, '2026-11-17')).toBe(0)
+    expect(rachaDeDias(null, '2026-11-14')).toBe(0)
   })
 })

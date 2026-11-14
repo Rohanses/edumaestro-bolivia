@@ -4733,3 +4733,94 @@
   background: var(--fam);
   box-shadow: 0 3px 0 var(--fam-deep);
 }
+.juegos-familia .patio-detalle summary {
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--fam);
+  padding: 8px;
+}
+.juegos-familia .patio-detalle summary::-webkit-details-marker {
+  display: none;
+}
+.juegos-familia .patio-detalle[open] summary {
+  margin-bottom: 8px;
+}
+/* Meta del curso, sin nombres (dueño, 14-11-2026). */
+.juegos-familia .meta-curso {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #8b6cf0 16%, var(--card)),
+    color-mix(in srgb, var(--sun) 18%, var(--card))
+  );
+  box-shadow: 0 4px 0 color-mix(in srgb, #8b6cf0 35%, var(--line));
+}
+.juegos-familia .mc-eti {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.juegos-familia .mc-eti .ic3d,
+.juegos-familia .mc-records .ic3d {
+  width: 24px;
+  height: 24px;
+}
+.juegos-familia .mc-total {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 800;
+}
+.juegos-familia .mc-total .ic3d {
+  width: 32px;
+  height: 32px;
+}
+.juegos-familia .mc-total small {
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+}
+.juegos-familia .mc-barra {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--card);
+  overflow: hidden;
+}
+.juegos-familia .mc-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b6cf0, #6a4bd6);
+}
+.juegos-familia .mc-sub {
+  font-size: 13px;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+.juegos-familia .mc-records {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.juegos-familia .mc-records span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+}
