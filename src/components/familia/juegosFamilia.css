@@ -4733,3 +4733,18 @@
   background: var(--fam);
   box-shadow: 0 3px 0 var(--fam-deep);
 }
+.juegos-familia .patio-detalle summary {
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--fam);
+  padding: 8px;
+}
+.juegos-familia .patio-detalle summary::-webkit-details-marker {
+  display: none;
+}
+.juegos-familia .patio-detalle[open] summary {
+  margin-bottom: 8px;
+}
