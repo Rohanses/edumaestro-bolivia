@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import Modal from './ui/Modal.jsx'
-import { dudasDelCurso } from '../lib/editarLista.js'
+import { dudasDelCurso, enOrdenAlfabetico } from '../lib/editarLista.js'
 
 /**
  * Ver y corregir la lista de un curso: nombres, RUDE, agregar y quitar.
@@ -27,6 +27,8 @@ export default function EditorLista({
   onEditar,
   onAgregar,
   onQuitar,
+  onMover,
+  onOrdenarAZ,
   onCorregirCurso,
 }) {
   const [soloDudas, setSoloDudas] = useState(false)
@@ -108,7 +110,19 @@ export default function EditorLista({
     guardar()
     onQuitar(i)
   }
+  // Subir o bajar: los índices cambian, así que antes se guarda lo escrito.
+  const mover = (i, paso) => {
+    guardar()
+    onMover?.(i, paso)
+  }
+  const ordenarAZ = () => {
+    guardar()
+    onOrdenarAZ?.()
+    setAviso('Lista en orden alfabético. Desde ahora se mantiene sola en ese orden.')
+  }
   const hayBorradores = cambiosDe(borradores).length > 0
+  const alfabetico = enOrdenAlfabetico(curso)
+  const total = curso.students.length
 
   const dudas = dudasDelCurso(curso)
   const conDudas = dudas.filter((d) => d.length).length
@@ -209,6 +223,26 @@ export default function EditorLista({
           sus notas van con él.
         </p>
 
+        {/* El orden de la lista (dueño, 14-11-2026): alfabético solo, o el suyo con ↑↓. */}
+        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          <span className="min-w-0 flex-1">
+            {curso.ordenPropio
+              ? 'Orden: el tuyo (con las flechas ↑↓). No se reordena solo.'
+              : alfabetico
+                ? 'Orden: alfabético. Se mantiene solo al agregar o corregir un nombre; con ↑↓ pones el tuyo.'
+                : 'Orden: como vino la lista. Con ↑↓ pones el tuyo.'}
+          </span>
+          {curso.ordenPropio || !alfabetico ? (
+            <button
+              type="button"
+              onClick={ordenarAZ}
+              className="rounded-lg border border-primary/40 bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5"
+            >
+              Ordenar A‑Z
+            </button>
+          ) : null}
+        </div>
+
         <div className="max-h-[26rem] overflow-y-auto rounded-xl border border-border">
           {filas.map(({ s, i, dudas: suyas }) => (
             // En el celular el nombre va solo en su renglón, a todo el ancho, y
@@ -244,8 +278,30 @@ export default function EditorLista({
                   onChange={(event) => ponerBorrador(i, 'rude', event.target.value)}
                   onKeyDown={(event) => alEnter(event, i)}
                   onBlur={() => guardar(i)}
-                  className="w-40 min-w-0 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs text-slate-600 sm:w-32"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-xs text-slate-600 sm:w-32 sm:flex-none"
                 />
+                {soloDudas ? null : (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={`Subir a ${s.name}`}
+                      disabled={i === 0}
+                      onClick={() => mover(i, -1)}
+                      className="h-8 w-8 shrink-0 rounded-lg border border-border text-sm text-slate-600 hover:border-primary hover:text-primary disabled:opacity-30"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Bajar a ${s.name}`}
+                      disabled={i === total - 1}
+                      onClick={() => mover(i, 1)}
+                      className="h-8 w-8 shrink-0 rounded-lg border border-border text-sm text-slate-600 hover:border-primary hover:text-primary disabled:opacity-30"
+                    >
+                      ↓
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   aria-label={`Quitar a ${s.name}`}
@@ -290,7 +346,9 @@ export default function EditorLista({
             </button>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Se ordena solo, en orden alfabético como en la nómina.
+            {curso.ordenPropio
+              ? 'Con tu propio orden, el nuevo va al final: súbelo con ↑.'
+              : 'Se ordena solo, en orden alfabético como en la nómina.'}
           </p>
         </form>
 
