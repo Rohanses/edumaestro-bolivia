@@ -1018,3 +1018,28 @@
   font-size: 20px;
   font-weight: 900;
 }
+/* Dueño, 14-11-2026: «números un poco más grandes» en todos los juegos. */
+.juegos-familia .pt-enunciado strong {
+  font-size: 28px;
+}
+.juegos-familia .pt-juego .pt-pesa {
+  font-size: 17px;
+  min-width: 40px;
+  height: 34px;
+}
+.juegos-familia .pt-juego .pt-pesa.grande {
+  font-size: 21px;
+  min-width: 56px;
+  height: 44px;
+}
+.juegos-familia .pt-juego .pt-cosa small,
+.juegos-familia .pt-juego .pt-num,
+.juegos-familia .pt-juego .pt-escala {
+  font-size: 14px;
+}
+.juegos-familia .pt-juego .pt-cat {
+  font-size: 13px;
+}
+.juegos-familia .pt-camino .opciones:not(.largas) .op {
+  font-size: 28px;
+}
