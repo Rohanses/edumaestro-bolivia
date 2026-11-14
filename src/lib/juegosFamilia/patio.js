@@ -123,3 +123,17 @@ export function juegosDelPatio(grado) {
 
 /** Retos por ronda en los juegos del patio (como las rondas del camino). */
 export const RETOS_PATIO = 6
+
+/** Los cursos que el niño puede jugar en este juego: el suyo y los que ya abrió. */
+export function cursosAbiertos(juego, gradoHijo, prDe) {
+  const abiertos = [Number(gradoHijo)]
+  for (let g = Number(gradoHijo); g < 6; g++) {
+    const m = juego.modos(g)[0]?.k
+    const id = m ? juego.aprendizaje(g, m) : null
+    const sigM = juego.modos(g + 1)[0]?.k
+    const sig = sigM ? juego.aprendizaje(g + 1, sigM) : null
+    if (!id || !sig || prDe(id)?.nivel !== 'OK') break
+    abiertos.push(g + 1)
+  }
+  return abiertos
+}

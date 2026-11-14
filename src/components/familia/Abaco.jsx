@@ -2,12 +2,6 @@ import { digitoDe } from '../../lib/juegosFamilia/abaco.js'
 import './abaco.css'
 
 const NOMBRES = ['U', 'D', 'C', 'UM', 'DM']
-export const DEDOS = {
-  formar: 'Pulgar: sube las cuentas de abajo. Índice: baja la cuenta de 5 y baja las de abajo.',
-  sumar:
-    'Amigos del 5: para sumar 4 sin cuentas libres, baja el 5 y quita 1. Amigos del 10: para sumar 9, sube 1 en la varilla de la izquierda y quita 1.',
-  multiplicar: 'Suma el mismo número una vez tras otra. Toca «Revisar» después de cada vez.',
-}
 
 /** El soroban: tocar una cuenta la lleva a la viga o la aleja, con las que la empujan. */
 export function Soroban({ estado, onMover, conDigitos = false }) {
