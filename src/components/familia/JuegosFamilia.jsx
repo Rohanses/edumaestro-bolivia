@@ -17,6 +17,7 @@ import {
 import { SEP } from '../../lib/juegosFamilia/variantes.js'
 import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tiendita.js'
 import Tiendita from './Tiendita.jsx'
+import Abaco from './Abaco.jsx'
 import { juegosDelPatio } from '../../lib/juegosFamilia/patio.js'
 import {
   ALBUM,
@@ -586,7 +587,9 @@ export default function JuegosFamilia({
             }
             alPatio={pantalla.fin?.desde === 'patio'}
             onOtra={() =>
-              jugar(
+              pantalla.fin?.abaco
+                ? setPantalla({ tipo: 'abaco', vez: Date.now() })
+                : jugar(
                 a.id,
                 false,
                 pantalla.fin?.tiendita ? TIENDITA : undefined,
@@ -652,6 +655,27 @@ export default function JuegosFamilia({
     )
   }
 
+  if (pantalla.tipo === 'abaco') {
+    // Como la tiendita: fuera de .juegos-familia, con sus propias clases.
+    return (
+      <div className="tiendita-pagina min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-3 pb-10 pt-3">
+          <Abaco
+            key={pantalla.vez}
+            hijo={hijo}
+            prDe={prDe}
+            onSalir={() => setPantalla({ tipo: 'patio' })}
+            onTerminar={(fin, id) => {
+              const a = buscar(id)
+              cerrarJuego(a, prDe(a.id), { ...fin, abaco: true, desde: 'patio' })
+            }}
+          />
+        </div>
+        <div className="juegos-familia">{capa}</div>
+      </div>
+    )
+  }
+
   if (pantalla.tipo === 'patio') {
     return (
       <Marco amplio titulo={`Patio de juegos de ${hijo.apodo}`} subtitulo={cursoDelHijo(hijo)}>
@@ -669,7 +693,12 @@ export default function JuegosFamilia({
             total={total}
             buscar={buscar}
             conCandado={conCandado}
-            onJugar={(j) => jugar(j.aprendizaje, false, TIENDITA, 'patio')}
+            onJugar={(j) => {
+              if (j.id === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'patio')
+              const a = buscar(j.aprendizaje)
+              if (a && conCandado(a)) return abrirPase()
+              setPantalla({ tipo: 'abaco', vez: Date.now() })
+            }}
           />
         </div>
         {capa}
@@ -1004,8 +1033,8 @@ function Patio({ hijo, total, buscar, conCandado, onJugar }) {
             )
           return (
             <button key={j.id} type="button" className="patio-juego" onClick={() => onJugar(j)}>
-              <span className="pj-dibujo" aria-hidden="true">
-                <img src={j.imagen} alt="" loading="lazy" />
+              <span className={`pj-dibujo ${j.imagen ? '' : 'emoji'}`} aria-hidden="true">
+                {j.imagen ? <img src={j.imagen} alt="" loading="lazy" /> : j.emoji}
               </span>
               <span className="pj-cuerpo">
                 <strong>{j.nombre}</strong>

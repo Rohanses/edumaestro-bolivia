@@ -9,6 +9,7 @@
  * juego que no sume a la Estrategia sería un pasatiempo y le quitaría minutos.
  */
 import { APRENDIZAJE_TIENDITA } from './tiendita.js'
+import { APRENDIZAJE_PATIO_ABACO } from './abaco.js'
 
 export const PATIO = [
   {
@@ -22,9 +23,10 @@ export const PATIO = [
   {
     id: 'abaco',
     nombre: 'El ábaco japonés',
-    texto: 'Mueve las cuentas del soroban para formar números y sumar con los dedos.',
+    texto: 'Mueve las cuentas del soroban para formar números, sumar y restar.',
     emoji: '🧮',
-    listo: false,
+    listo: true,
+    aprendizajes: APRENDIZAJE_PATIO_ABACO,
   },
 ]
 

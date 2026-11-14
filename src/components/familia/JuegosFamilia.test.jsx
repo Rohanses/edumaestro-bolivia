@@ -340,11 +340,30 @@ describe('JuegosFamilia', () => {
     expect(juegos[0].textContent).toContain('La tiendita de doña Rosa')
     // Cuenta para el aprendizaje de su grado: suma monedas y escalera.
     expect(juegos[0].textContent).toContain('Cuenta para:')
-    expect(juegos[1].textContent).toContain('Muy pronto')
+    expect(juegos[1].textContent).toContain('El ábaco japonés')
     fireEvent.click(juegos[0])
     expect(document.querySelector('.tiendita')).toBeTruthy()
     fireEvent.click(document.querySelector('.tiendita [aria-label="Volver"]'))
     expect(document.querySelector('h1').textContent).toBe('Patio de juegos de Mateo')
+  })
+
+  it('el ábaco del patio cierra la ronda en su aprendizaje y vuelve al patio', async () => {
+    await montar()
+    fireEvent.click(document.querySelector('.patio-boton'))
+    fireEvent.click(document.querySelectorAll('.patio-juego')[1])
+    // 3.°: formar, sumar y multiplicar sumando.
+    expect(document.querySelectorAll('.ab-modo')).toHaveLength(3)
+    fireEvent.click(document.querySelector('.ab-modo'))
+    for (let k = 0; k < 6; k++) {
+      // Sin saber la respuesta: mira cómo es tras dos fallos (cuenta como «no»).
+      fireEvent.click(boton('Revisar'))
+      fireEvent.click(boton('Revisar'))
+      fireEvent.click(boton('Ver cómo es'))
+      fireEvent.click(document.querySelector('.ab-botones .ab-btn'))
+    }
+    await act(async () => {})
+    expect(guardado['mat-3-n-f0'].historial.at(-1)).toMatchObject({ solo: 0, no: 6 })
+    expect(document.querySelector('.paso-fijo').textContent).toContain('Al patio')
   })
 
   it('desde el Inicio se puede entrar directo al patio', async () => {
