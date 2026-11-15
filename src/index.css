@@ -187,29 +187,33 @@ body::before {
 /* La cabecera azul del Inicio (diseño H, elegido el 13-10-2026): el saldo se
    lee como en la app del banco, que es la que el maestro abre todos los días.
    En oscuro el azul baja de tono para no encandilar sobre el fondo marrón. */
+/* Cabecera de todas las pantallas: azul noche con un brillo arriba, el mismo
+   estilo de la pantalla de entrada (opción B, elegida por el dueño el
+   15-11-2026 a partir de la referencia «Asteria»). */
 .cabecera-inicio {
-  --cabecera-a: #0d3f8f;
-  --cabecera-b: #1e5bb8;
-  --cabecera-c: #3b7be0;
-  background: linear-gradient(160deg, var(--cabecera-a), var(--cabecera-b) 60%, var(--cabecera-c));
+  --cabecera-brillo: #3b4fa8;
+  --cabecera-a: #1b2560;
+  --cabecera-b: #0a1025;
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--cabecera-brillo) 0%, var(--cabecera-a) 50%, var(--cabecera-b) 100%);
   color: #fff;
 }
 :root[data-tema='oscuro'] .cabecera-inicio {
-  --cabecera-a: #0a2552;
-  --cabecera-b: #123d80;
-  --cabecera-c: #1f56a6;
+  --cabecera-brillo: #2c3c86;
+  --cabecera-a: #141c4a;
+  --cabecera-b: #070b1c;
 }
 /* El lado de las familias va en verde: el azul es del maestro, y un padre
    tiene que darse cuenta de un vistazo de que está en su propia entrada. */
 .cabecera-inicio.cabecera-familia {
-  --cabecera-a: #1d5a3c;
-  --cabecera-b: #2f7d55;
-  --cabecera-c: #48a174;
+  --cabecera-brillo: #2f8a5c;
+  --cabecera-a: #17492f;
+  --cabecera-b: #071c13;
 }
 :root[data-tema='oscuro'] .cabecera-inicio.cabecera-familia {
-  --cabecera-a: #12392a;
-  --cabecera-b: #1d5a3c;
-  --cabecera-c: #2b7650;
+  --cabecera-brillo: #23704a;
+  --cabecera-a: #113a26;
+  --cabecera-b: #05140e;
 }
 
 /* --- Animaciones ----------------------------------------------------------- */
