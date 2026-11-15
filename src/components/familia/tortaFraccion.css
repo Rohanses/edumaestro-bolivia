@@ -1,0 +1,116 @@
+.torta-fr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+.torta-fr svg {
+  width: min(240px, 70vw);
+  height: auto;
+  overflow: visible;
+}
+.torta-fr .tf-plato {
+  fill: #ffffff;
+  stroke: #d8d2c4;
+  stroke-width: 3;
+}
+.torta-fr .tf-centro {
+  fill: #e86f8a;
+  stroke: #a8642a;
+  stroke-width: 2;
+}
+.torta-fr .tf-porcion {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Las porciones de cada uno salen una por una, para ver quién comió cuánto. */
+.torta-fr .tf-porcion.comida {
+  animation: tf-sale 0.45s ease-out both;
+}
+.torta-fr .tf-porcion.fuera path {
+  opacity: 0.38;
+  stroke-dasharray: 6 5;
+}
+@keyframes tf-sale {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.torta-fr .tf-porcion {
+  transform-origin: 110px 110px;
+}
+.torta-fr .tf-check {
+  font-size: 24px;
+  font-weight: 800;
+  fill: var(--ink);
+  pointer-events: none;
+}
+.torta-fr .tf-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.torta-fr .tf-quien {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.torta-fr .tf-quien i {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+.torta-fr .tf-quien i.tf-entera {
+  background: #fbe3bf;
+}
+.torta-fr .tf-acciones {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+}
+.torta-fr .tf-cuenta {
+  opacity: 0.8;
+}
+.torta-fr .tf-demuestra {
+  font-size: 19px;
+  font-weight: 700;
+  background: var(--ok-soft, #e6f6ec);
+  border: 2px solid var(--ok, #2e9e5b);
+  border-radius: 14px;
+  padding: 8px 12px;
+  text-align: center;
+  line-height: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .torta-fr .tf-porcion.comida {
+    animation: none;
+  }
+}
+/* El borde de crema de la torta. */
+.torta-fr .tf-crema {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.torta-fr .tf-porcion:focus {
+  outline: none;
+}
+.torta-fr .tf-porcion:focus-visible path {
+  stroke: var(--ink);
+  stroke-width: 5;
+}

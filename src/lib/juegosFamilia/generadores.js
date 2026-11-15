@@ -90,17 +90,30 @@ export function enLetras(n) {
   return DEC[d] + (u ? ' y ' + UN[u] : '')
 }
 export const frac = (a, b) => `<span class="frac"><b>${a}</b><span>${b}</span></span>`
-export function tira(partes, pintadas, extra = 0) {
+// `quitadas`: en una resta, los cuadritos que se quitan quedan borrosos y
+// tachados (dueño, 15-11-2026): así se ve qué se resta y qué queda.
+export function tira(partes, pintadas, extra = 0, quitadas = 0) {
   const w = 340,
     h = 64,
     gap = 4,
     cw = (w - gap * (partes - 1)) / partes
   let r = ''
   for (let i = 0; i < partes; i++) {
-    const color = i < pintadas ? 'var(--sun)' : i < pintadas + extra ? 'var(--fam)' : 'var(--card)'
-    r += `<rect x="${(i * (cw + gap)).toFixed(1)}" y="2" width="${cw.toFixed(1)}" height="${h - 4}" rx="6" fill="${color}" stroke="var(--ink)" stroke-width="2"/>`
+    const x = (i * (cw + gap)).toFixed(1)
+    const quitada = i >= pintadas + extra && i < pintadas + extra + quitadas
+    const color =
+      i < pintadas
+        ? 'var(--sun)'
+        : i < pintadas + extra
+          ? 'var(--fam)'
+          : quitada
+            ? 'var(--sun)'
+            : 'var(--card)'
+    r += `<rect x="${x}" y="2" width="${cw.toFixed(1)}" height="${h - 4}" rx="6" fill="${color}" stroke="var(--ink)" stroke-width="2"${quitada ? ' class="quitada" opacity="0.32" stroke-dasharray="5 4"' : ''}/>`
+    if (quitada)
+      r += `<line x1="${(+x + 6).toFixed(1)}" y1="10" x2="${(+x + cw - 6).toFixed(1)}" y2="${h - 10}" stroke="var(--ink)" stroke-width="2.5" opacity="0.55" stroke-linecap="round"/>`
   }
-  return `<svg class="tira" viewBox="-2 0 ${w + 4} ${h}" role="img" aria-label="Tira en ${partes} partes">${r}</svg>`
+  return `<svg class="tira" viewBox="-2 0 ${w + 4} ${h}" role="img" aria-label="Tira en ${partes} partes${quitadas ? `, ${quitadas} tachadas` : ''}">${r}</svg>`
 }
 export const emojis = (e, n) => Array.from({ length: n }, () => `<span>${e}</span>`).join('')
 
@@ -503,7 +516,7 @@ export const GEN = {
         obj = pick(['lápiz', 'crayón', 'clavo', 'listón'])
       return {
         pregunta: `¿Cuánto mide el ${obj}?`,
-        visual: regla(0, l),
+        visual: regla(0, l, obj),
         correcta: `${l} cm`,
         ops: opciones(`${l} cm`, [`${l + 1} cm`, `${l - 1} cm`, `${l + 2} cm`]),
         pista: 'El objeto empieza en el 0. Mira el número donde termina.',
@@ -570,6 +583,8 @@ export const GEN = {
         visual: '<div class="visual grande">📐</div>',
         correcta: c[1],
         ops: opciones(c[1], c[2]),
+        // El niño elige la imagen, no el nombre (dueño, 15-11-2026).
+        imagenes: Object.fromEntries([c[1], ...c[2]].map((o) => [o, IMAGEN_COSA[o]])),
         pista: 'Piensa en cosas que ya mediste en casa con la regla o con tu cuarta.',
         hablar: c[0],
       }
@@ -890,7 +905,7 @@ export const GEN = {
       const t = a + b
       return {
         pregunta: `${frac(t, d)} − ${frac(b, d)} = ?`,
-        visual: tira(d, t),
+        visual: tira(d, a, 0, b),
         correcta: `${a}/${d}`,
         ops: opciones(`${a}/${d}`, [
           `${a}/${d - b}`,
@@ -910,7 +925,14 @@ export const GEN = {
       if (Math.random() < 0.5)
         return {
           pregunta: `La torta tiene ${d} partes iguales. Ana comió ${a} y Luis ${b}. ¿Qué parte de la torta comieron entre los dos?`,
-          visual: tira(d, a, b),
+          torta: {
+            partes: d,
+            comieron: [
+              ['Ana', a],
+              ['Luis', b],
+            ],
+            pregunta: 'comieron',
+          },
           correcta: `${a + b}/${d}`,
           ops: opciones(`${a + b}/${d}`, [
             `${q}/${d}`,
@@ -923,7 +945,14 @@ export const GEN = {
         }
       return {
         pregunta: `La torta tiene ${d} partes iguales. Ana comió ${a} y Luis ${b}. ¿Qué parte de la torta queda?`,
-        visual: tira(d, a, b),
+        torta: {
+          partes: d,
+          comieron: [
+            ['Ana', a],
+            ['Luis', b],
+          ],
+          pregunta: 'queda',
+        },
         correcta: `${q}/${d}`,
         ops: opciones(`${q}/${d}`, [
           `${a + b}/${d}`,
@@ -1029,7 +1058,80 @@ function poligono(n) {
     .join('')
   return `<svg class="figura" viewBox="0 0 180 170" role="img" aria-label="Figura"><polygon points="${pts.join(' ')}" fill="var(--sun-soft)" stroke="var(--fam-deep)" stroke-width="4" stroke-linejoin="round"/>${v}</svg>`
 }
-function regla(a, b) {
+const em = (e) => `<span class="img-emoji">${e}</span>`
+// La uña y el grano de arroz no tienen emoji claro: van dibujados.
+const UNA = `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M24 78 V30 a16 16 0 0 1 32 0 V78 Z" fill="#f2c4a0" stroke="#9a6b4b" stroke-width="3"/><rect x="29" y="16" width="22" height="24" rx="10" fill="#fde7ea" stroke="#c9737f" stroke-width="3"/><path d="M27 52 h26 M27 62 h26" stroke="#c99777" stroke-width="2" fill="none"/><path d="M29 9 h22" stroke="#d63384" stroke-width="3"/><path d="M29 5 v8 M51 5 v8" stroke="#d63384" stroke-width="3"/></svg>`
+const ARROZ = `<svg viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="42" rx="7" ry="15" transform="rotate(30 40 42)" fill="#fffaf0" stroke="#a89f86" stroke-width="3"/><ellipse cx="37" cy="38" rx="2" ry="7" transform="rotate(30 37 38)" fill="#ffffff"/></svg>`
+const IMAGEN_COSA = {
+  'Una puerta hasta la manija': em('🚪'),
+  'Un lápiz': em('✏️'),
+  'Una casa': em('🏠'),
+  'Una uña': UNA,
+  'El ancho de una uña': UNA,
+  'Una cuarta': em('🖐️'),
+  'Una cuarta (mano abierta)': em('🖐️'),
+  'Un cuaderno': em('📓'),
+  'Un brazo': em('💪'),
+  'Una puerta': em('🚪'),
+  'Un grano de arroz': ARROZ,
+  'Una cancha': em('🏟️'),
+}
+
+/**
+ * Cada objeto con su dibujo (dueño, 15-11-2026: «el dibujo no parece un
+ * clavo»). Antes los cuatro eran la misma barra con punta. El dibujo va de x0
+ * a x1 (lo que mide) entre y 18 y 42.
+ */
+function objetoEnRegla(obj, x0, x1) {
+  const L = x1 - x0,
+    f = (v) => v.toFixed(1)
+  if (obj === 'clavo') {
+    const punta = Math.min(14, L * 0.18)
+    return (
+      `<rect x="${f(x0)}" y="14" width="8" height="32" rx="2" fill="#8c96a3" stroke="#4b5563" stroke-width="1.5"/>` +
+      `<rect x="${f(x0 + 8)}" y="25.5" width="${f(L - 8 - punta)}" height="9" fill="#b3bcc7" stroke="#4b5563" stroke-width="1.5"/>` +
+      `<line x1="${f(x0 + 8)}" y1="29" x2="${f(x1 - punta)}" y2="29" stroke="#e5e9ee" stroke-width="1.5"/>` +
+      `<polygon points="${f(x1 - punta)},25.5 ${f(x1)},30 ${f(x1 - punta)},34.5" fill="#8c96a3" stroke="#4b5563" stroke-width="1.5" stroke-linejoin="round"/>`
+    )
+  }
+  if (obj === 'crayón') {
+    const punta = Math.min(16, L * 0.2)
+    let s =
+      `<rect x="${f(x0)}" y="21" width="${f(L - punta)}" height="18" rx="3" fill="#e0533d" stroke="#8a2414" stroke-width="1.5"/>` +
+      `<rect x="${f(x0 + (L - punta) * 0.22)}" y="21" width="${f((L - punta) * 0.56)}" height="18" fill="#f6e7c8" stroke="#8a2414" stroke-width="1.5"/>`
+    for (const k of [0.32, 0.5, 0.68])
+      s += `<line x1="${f(x0 + (L - punta) * k)}" y1="21" x2="${f(x0 + (L - punta) * k)}" y2="39" stroke="#8a2414" stroke-width="1"/>`
+    return (
+      s +
+      `<polygon points="${f(x1 - punta)},22 ${f(x1)},30 ${f(x1 - punta)},38" fill="#e0533d" stroke="#8a2414" stroke-width="1.5" stroke-linejoin="round"/>`
+    )
+  }
+  if (obj === 'listón') {
+    const y = 30,
+      a = 5
+    let d = `M${f(x0)},${y - 7}`
+    const n = Math.max(2, Math.round(L / 30))
+    for (let k = 1; k <= n; k++)
+      d += ` Q${f(x0 + (L * (k - 0.5)) / n)},${y - 7 + (k % 2 ? -a : a)} ${f(x0 + (L * k) / n)},${y - 7}`
+    d += ` L${f(x1 - 6)},${y} L${f(x1)},${y + 7}`
+    for (let k = n; k >= 1; k--)
+      d += ` Q${f(x0 + (L * (k - 0.5)) / n)},${y + 7 + (k % 2 ? -a : a)} ${f(x0 + (L * (k - 1)) / n)},${y + 7}`
+    d += ` L${f(x0 + 6)},${y} Z`
+    return `<path d="${d}" fill="#d63384" stroke="#86124d" stroke-width="1.5" stroke-linejoin="round"/>`
+  }
+  // Lápiz: borrador, cuerpo amarillo, madera y la mina.
+  const goma = Math.min(12, L * 0.14),
+    madera = Math.min(16, L * 0.2)
+  return (
+    `<rect x="${f(x0)}" y="21" width="${f(goma)}" height="18" rx="3" fill="#f29bb0" stroke="#8a3a4f" stroke-width="1.5"/>` +
+    `<rect x="${f(x0 + goma)}" y="21" width="4" height="18" fill="#c9ccd1" stroke="#6b7280" stroke-width="1"/>` +
+    `<rect x="${f(x0 + goma + 4)}" y="21" width="${f(L - goma - 4 - madera)}" height="18" fill="#f5c518" stroke="#8a6d00" stroke-width="1.5"/>` +
+    `<line x1="${f(x0 + goma + 4)}" y1="30" x2="${f(x1 - madera)}" y2="30" stroke="#d9a900" stroke-width="2"/>` +
+    `<polygon points="${f(x1 - madera)},21 ${f(x1)},30 ${f(x1 - madera)},39" fill="#e8c48a" stroke="#8a6d00" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<polygon points="${f(x1 - madera * 0.35)},26.9 ${f(x1)},30 ${f(x1 - madera * 0.35)},33.1" fill="#3f3f46"/>`
+  )
+}
+function regla(a, b, obj = 'lápiz') {
   const max = 15,
     w = 340,
     x0 = 14,
@@ -1039,10 +1141,9 @@ function regla(a, b) {
     s += `<line x1="${xs(v).toFixed(1)}" y1="54" x2="${xs(v).toFixed(1)}" y2="${v % 5 === 0 ? 72 : 66}" stroke="#5b4510" stroke-width="1.5"/>`
     s += `<text x="${xs(v).toFixed(1)}" y="90" text-anchor="middle" font-size="12" fill="#3f2f08" font-weight="700">${v}</text>`
   }
-  s += `<rect x="${xs(a).toFixed(1)}" y="20" width="${(xs(b) - xs(a)).toFixed(1)}" height="20" rx="3" fill="var(--fam)"/>`
-  s += `<polygon points="${xs(b).toFixed(1)},20 ${(xs(b) + 12).toFixed(1)},30 ${xs(b).toFixed(1)},40" fill="#e8c48a"/>`
-  s += `<line x1="${xs(a).toFixed(1)}" y1="40" x2="${xs(a).toFixed(1)}" y2="54" stroke="var(--fam)" stroke-dasharray="3 3"/><line x1="${xs(b).toFixed(1)}" y1="40" x2="${xs(b).toFixed(1)}" y2="54" stroke="var(--fam)" stroke-dasharray="3 3"/>`
-  return `<svg class="recta" viewBox="0 0 ${w} 104" role="img" aria-label="Regla en centímetros">${s}</svg>`
+  s += objetoEnRegla(obj, xs(a), xs(b))
+  s += `<line x1="${xs(a).toFixed(1)}" y1="42" x2="${xs(a).toFixed(1)}" y2="54" stroke="var(--fam)" stroke-dasharray="3 3"/><line x1="${xs(b).toFixed(1)}" y1="42" x2="${xs(b).toFixed(1)}" y2="54" stroke="var(--fam)" stroke-dasharray="3 3"/>`
+  return `<svg class="recta" viewBox="0 0 ${w} 104" role="img" aria-label="Un ${obj} sobre una regla en centímetros">${s}</svg>`
 }
 function grafico() {
   const frutas = etiquetas(FRUTAS, 4, { minus: true })

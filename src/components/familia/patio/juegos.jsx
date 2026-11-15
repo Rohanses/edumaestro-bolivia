@@ -8,7 +8,7 @@ import * as E from '../../../lib/juegosFamilia/patio/encuesta.js'
 import * as T from '../../../lib/juegosFamilia/patio/termometro.js'
 import * as R from '../../../lib/juegosFamilia/patio/radio.js'
 import * as A from '../../../lib/juegosFamilia/abaco.js'
-import { Soroban } from '../Abaco.jsx'
+import { Soroban, TutorialAbaco } from '../Abaco.jsx'
 import { Opciones } from './JuegoPatio.jsx'
 
 /**
@@ -543,6 +543,7 @@ const ultimo = (r) => r.pasos[r.pasos.length - 1]
 export const ABACO = {
   id: 'abaco',
   titulo: 'El ábaco japonés',
+  Tutorial: ({ onListo }) => <TutorialAbaco onListo={onListo} hablar={hablar} />,
   ic: '🧮',
   saludo: (h) =>
     `¡Hola, ${h.apodo}! Este es un soroban. La cuenta de arriba vale 5 y las de abajo valen 1. Sólo cuentan las que tocan la viga del medio.`,
