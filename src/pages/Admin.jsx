@@ -32,6 +32,7 @@ import {
   fetchUsuariosPanel,
   fetchConteoSegmentos,
   fetchTablero,
+  fetchFamiliasResumen,
   fetchVentas,
   fetchComprasYDescargas,
   actualizarPlanUsuario,
@@ -268,6 +269,7 @@ function Metricas({ pendientes }) {
   const [data, setData] = useState(null)
   const [embudo, setEmbudo] = useState(null)
   const [tablero, setTablero] = useState(null)
+  const [familias, setFamilias] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -278,6 +280,7 @@ function Metricas({ pendientes }) {
     // Devuelve null mientras la migracion no este aplicada: el panel de
     // siempre sigue debajo y nadie se queda sin datos.
     fetchTablero().then(setTablero)
+    fetchFamiliasResumen().then(setFamilias)
   }, [])
 
   if (error)
@@ -305,7 +308,11 @@ function Metricas({ pendientes }) {
   return (
     <div className="space-y-4">
       {tablero && (
-        <AdminTablero datos={tablero} pagosFamiliaPendientes={pendientes?.familias ?? 0} />
+        <AdminTablero
+          datos={tablero}
+          pagosFamiliaPendientes={pendientes?.familias ?? 0}
+          familias={familias}
+        />
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
