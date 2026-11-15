@@ -36,10 +36,17 @@ export const PROMO_ILIMITADO = {
   vence: '2026-12-31',
   // Último día para comprarla (inclusive), en Bolivia (UTC-4).
   ultimoDiaCompra: '2026-11-22',
+  // Las familias la compran hasta fin de año (dueño, 15-11-2026): al reabrir el
+  // Espacio familia es su ÚNICA forma de pago (sin créditos) hasta el 31-12; en
+  // 2027 viene un pago mensual.
+  ultimoDiaCompraFamilia: '2026-12-31',
 }
 
 // 00:00 del 23-11 en Bolivia = 04:00 UTC.
-const FIN_COMPRA = Date.parse(`${PROMO_ILIMITADO.ultimoDiaCompra}T04:00:00Z`) + 24 * 60 * 60 * 1000
+const DIA = 24 * 60 * 60 * 1000
+const FIN_COMPRA = Date.parse(`${PROMO_ILIMITADO.ultimoDiaCompra}T04:00:00Z`) + DIA
+const FIN_COMPRA_FAMILIA = Date.parse(`${PROMO_ILIMITADO.ultimoDiaCompraFamilia}T04:00:00Z`) + DIA
+const finCompra = (familia) => (familia ? FIN_COMPRA_FAMILIA : FIN_COMPRA)
 
 /** ¿Es la de familia? (cualquiera de sus filas, también la de antes) */
 export function esPromoFamilia(paquete) {
@@ -91,15 +98,15 @@ export function esCuentaFamilia(profile) {
   return profile?.tipo_cuenta === 'familia'
 }
 
-/** ¿Todavía se puede comprar? */
-export function promoAbierta(ahora = Date.now()) {
-  return ahora < FIN_COMPRA
+/** ¿Todavía se puede comprar? (`familia`: la de las cuentas de familia) */
+export function promoAbierta(ahora = Date.now(), { familia = false } = {}) {
+  return ahora < finCompra(familia)
 }
 
 /** Días que quedan para comprarla, contando hoy (0 si ya cerró). */
-export function diasParaComprar(ahora = Date.now()) {
-  if (!promoAbierta(ahora)) return 0
-  return Math.ceil((FIN_COMPRA - ahora) / (24 * 60 * 60 * 1000))
+export function diasParaComprar(ahora = Date.now(), { familia = false } = {}) {
+  if (!promoAbierta(ahora, { familia })) return 0
+  return Math.ceil((finCompra(familia) - ahora) / DIA)
 }
 
 /**
@@ -109,7 +116,7 @@ export function diasParaComprar(ahora = Date.now()) {
  */
 export function separarPromo(paquetes, { familia = false, hijos = 1, ahora = Date.now() } = {}) {
   const lista = paquetes ?? []
-  const abierta = promoAbierta(ahora)
+  const abierta = promoAbierta(ahora, { familia })
   // Familia: una opción por cantidad de hijos, de 1 a 5, en orden.
   const opciones =
     familia && abierta
@@ -140,6 +147,7 @@ export const HIJOS_PROMO = 5
 /** Fecha corta para los textos: «31 de diciembre». */
 export const VENCE_TEXTO = '31 de diciembre'
 export const ULTIMO_DIA_TEXTO = '22 de noviembre'
+export const ULTIMO_DIA_FAMILIA_TEXTO = '31 de diciembre'
 
 /** «1 hijo» / «3 hijos». */
 export function textoHijos(n) {
