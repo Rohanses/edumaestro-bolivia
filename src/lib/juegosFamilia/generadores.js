@@ -1062,14 +1062,17 @@ const em = (e) => `<span class="img-emoji">${e}</span>`
 // La uña y el grano de arroz no tienen emoji claro: van dibujados.
 const UNA = `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M24 78 V30 a16 16 0 0 1 32 0 V78 Z" fill="#f2c4a0" stroke="#9a6b4b" stroke-width="3"/><rect x="29" y="16" width="22" height="24" rx="10" fill="#fde7ea" stroke="#c9737f" stroke-width="3"/><path d="M27 52 h26 M27 62 h26" stroke="#c99777" stroke-width="2" fill="none"/><path d="M29 9 h22" stroke="#d63384" stroke-width="3"/><path d="M29 5 v8 M51 5 v8" stroke="#d63384" stroke-width="3"/></svg>`
 const ARROZ = `<svg viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="42" rx="7" ry="15" transform="rotate(30 40 42)" fill="#fffaf0" stroke="#a89f86" stroke-width="3"/><ellipse cx="37" cy="38" rx="2" ry="7" transform="rotate(30 37 38)" fill="#ffffff"/></svg>`
+// La cuarta es la medida de la mano bien abierta, de la punta del pulgar a la
+// del meñique (unos 20 cm): el dibujo marca esa distancia, no la mano sola.
+const CUARTA = `<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="#f2c4a0" stroke="#9a6b4b" stroke-width="2.5" stroke-linejoin="round"><rect x="5" y="44" width="11" height="26" rx="5.5" transform="rotate(-62 10 57)"/><rect x="66" y="40" width="9" height="22" rx="4.5" transform="rotate(48 70 51)"/><rect x="50" y="20" width="10" height="32" rx="5" transform="rotate(18 55 36)"/><rect x="36" y="14" width="10" height="36" rx="5"/><rect x="22" y="18" width="10" height="34" rx="5" transform="rotate(-16 27 35)"/><path d="M20 48 Q20 40 30 40 L56 40 Q64 42 62 54 L58 70 Q56 77 47 77 L32 77 Q22 76 21 66 Z"/></g><path d="M3 12 L77 12" stroke="#d63384" stroke-width="3" stroke-linecap="round"/><path d="M3 7 v10 M77 7 v10" stroke="#d63384" stroke-width="3" stroke-linecap="round"/><path d="M3 17 V52 M77 17 V44" stroke="#d63384" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`
 const IMAGEN_COSA = {
   'Una puerta hasta la manija': em('🚪'),
   'Un lápiz': em('✏️'),
   'Una casa': em('🏠'),
   'Una uña': UNA,
   'El ancho de una uña': UNA,
-  'Una cuarta': em('🖐️'),
-  'Una cuarta (mano abierta)': em('🖐️'),
+  'Una cuarta': CUARTA,
+  'Una cuarta (mano abierta)': CUARTA,
   'Un cuaderno': em('📓'),
   'Un brazo': em('💪'),
   'Una puerta': em('🚪'),
