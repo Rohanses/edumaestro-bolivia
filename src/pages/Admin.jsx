@@ -73,6 +73,7 @@ import AdminTablero from '../components/AdminTablero.jsx'
 import AdminVentas from '../components/AdminVentas.jsx'
 import AdminCompras from '../components/AdminCompras.jsx'
 import AdminPagosFamilia from '../components/AdminPagosFamilia.jsx'
+import AdminImportarFamilias from '../components/AdminImportarFamilias.jsx'
 import MiniaturaComprobante from '../components/MiniaturaComprobante.jsx'
 import {
   EVENTOS_DESCARGA,
@@ -87,6 +88,7 @@ const TABS = [
   { id: 'metricas', label: '📊 Métricas' },
   { id: 'usuarios', label: '👥 Usuarios' },
   { id: 'pagos', label: '💳 Pagos' },
+  { id: 'importar', label: '📥 Importar familias' },
   { id: 'sugerencias', label: '💬 Sugerencias' },
   { id: 'biblioteca', label: '📚 Biblioteca' },
   { id: 'tutoriales', label: '🎬 Tutoriales' },
@@ -177,6 +179,7 @@ export default function Admin() {
       {tab === 'metricas' && <Metricas pendientes={pendientes} />}
       {tab === 'usuarios' && <Usuarios />}
       {tab === 'pagos' && <Pagos pendientes={pendientes} onRevisado={recontarPagos} />}
+      {tab === 'importar' && <AdminImportarFamilias />}
       {tab === 'sugerencias' && <Sugerencias />}
       {tab === 'biblioteca' && <AdminBiblioteca />}
       {tab === 'tutoriales' && <AdminTutoriales />}

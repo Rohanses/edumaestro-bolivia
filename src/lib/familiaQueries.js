@@ -290,3 +290,52 @@ export async function pagosDelHijo(hijoId) {
   revisar(error)
   return data ?? []
 }
+
+// ── Invitaciones ya pagadas (migración 2026-11-15-invitaciones-familia) ────────
+
+/** Admin: importa las familias de la hoja. Devuelve [{celular, codigo, estado, hijos_nuevos}]. */
+export async function importarFamilias(familias) {
+  const { data, error } = await supabase.rpc('admin_importar_familias', { p_familias: familias })
+  revisar(error)
+  return data ?? []
+}
+
+export async function invitacionesFamilia() {
+  const { data, error } = await supabase.rpc('admin_invitaciones_familia')
+  revisar(error)
+  return data ?? []
+}
+
+export async function marcarInvitacionEnviada(codigo, enviado = true) {
+  const { error } = await supabase.rpc('admin_marcar_invitacion', {
+    p_codigo: codigo,
+    p_enviado: enviado,
+  })
+  revisar(error)
+}
+
+export async function borrarInvitacion(codigo) {
+  const { error } = await supabase.rpc('admin_borrar_invitacion', { p_codigo: codigo })
+  revisar(error)
+}
+
+/**
+ * ¿Este código es una invitación ya pagada? Devuelve {hijos, unidad_educativa,
+ * pagado_hasta, usada, mia} o null. Sin la migración, null: el código sigue al
+ * camino del maestro como siempre.
+ */
+export async function verInvitacion(codigo) {
+  const { data, error } = await supabase.rpc('ver_invitacion_familia', { p_codigo: codigo })
+  if (error) {
+    if (SIN_TABLA.test(`${error.code ?? ''} ${error.message ?? ''}`)) return null
+    revisar(error)
+  }
+  return (Array.isArray(data) ? data[0] : data) ?? null
+}
+
+/** Canjea la invitación: crea a los hijos en esta cuenta con el pase abierto. */
+export async function canjearInvitacion(codigo) {
+  const { data, error } = await supabase.rpc('canjear_invitacion_familia', { p_codigo: codigo })
+  revisar(error)
+  return data ?? []
+}

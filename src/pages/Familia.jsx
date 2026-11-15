@@ -34,6 +34,8 @@ import {
   sugerirUnidades,
   unirHijoConCodigo,
   vincularCodigo,
+  canjearInvitacion,
+  verInvitacion,
 } from '../lib/familiaQueries.js'
 import {
   COMO_LE_VA,
@@ -224,6 +226,11 @@ export default function Familia() {
   )
   const hayHijos = Boolean(hijos?.length || propiosSueltos.length)
   const conPromo = (propios ?? []).some((h) => estadoPaseHijo(h).estado !== 'prueba')
+  // Familias importadas por el admin (ya pagaron fuera): con todos sus hijos
+  // con pase vigente no se les vuelve a ofrecer la promo (15-11-2026).
+  const todosPagados =
+    Boolean(propiosSueltos.length) &&
+    propiosSueltos.every((h) => estadoPaseHijo(h).estado === 'pase')
   const lugarConocido = propios?.find((h) => h.departamento && h.municipio)
   // A dónde lleva el «← Volver» de arriba: el código y «agrégalo tú» vuelven a
   // la elección; lo demás, al Inicio. Sin hijos todavía no hay Inicio al que ir.
@@ -438,6 +445,16 @@ export default function Familia() {
             limpiarCodigoPendiente()
             setConCodigo('')
           }}
+          onInvitacion={(nuevos) => {
+            // Invitación ya pagada (importada por el admin): sus hijos ya están.
+            limpiarCodigoPendiente()
+            setConCodigo('')
+            setPropios((ps) => [
+              ...(ps ?? []).filter((x) => !nuevos.some((n) => n.id === x.id)),
+              ...nuevos.map(conNombreLegible),
+            ])
+            setVista('inicio')
+          }}
           onVinculado={(h, unidoA, creado) => {
             limpiarCodigoPendiente()
             setConCodigo('')
@@ -466,6 +483,7 @@ export default function Familia() {
               la prueba. */}
           {profile &&
             !ilimitado &&
+            !todosPagados &&
             promoAbierta(undefined, { familia: profile.tipo_cuenta === 'familia' }) &&
             (conPromo || profile.tipo_cuenta === 'familia') && (
               <button
@@ -988,9 +1006,19 @@ function TarjetaRefuerzo({ hijo, propio, registros = [], lugarConocido, onPropio
   )
 }
 
-function Vincular({ primero, inicial = '', propios = [], lugarConocido, onSoltar, onVinculado }) {
+function Vincular({
+  primero,
+  inicial = '',
+  propios = [],
+  lugarConocido,
+  onSoltar,
+  onVinculado,
+  onInvitacion,
+}) {
   const [texto, setTexto] = useState(inicial ? formatoCodigo(inicial) : '')
   const [encontrado, setEncontrado] = useState(null)
+  // Invitación ya pagada que armó el admin desde la hoja (15-11-2026).
+  const [invitacion, setInvitacion] = useState(null)
   const [mismo, setMismo] = useState('')
   // Otro hijo de la misma cuenta: casi siempre viven en el mismo lugar.
   const [lugar, setLugar] = useState({
@@ -1010,6 +1038,21 @@ function Vincular({ primero, inicial = '', propios = [], lugarConocido, onSoltar
     }
     setCargando(true)
     try {
+      const inv = await verInvitacion(texto)
+      if (inv) {
+        if (inv.usada && !inv.mia) {
+          setError(
+            'Esta invitación ya la usó otra cuenta. Entra con la cuenta con la que la abriste la primera vez, o escríbenos por WhatsApp.',
+          )
+          return
+        }
+        if (inv.mia) {
+          onInvitacion(await canjearInvitacion(texto))
+          return
+        }
+        setInvitacion(inv)
+        return
+      }
       const h = await vincularCodigo(texto)
       if (h) setEncontrado(h)
       else
@@ -1035,6 +1078,72 @@ function Vincular({ primero, inicial = '', propios = [], lugarConocido, onSoltar
     Promise.resolve().then(() => buscar())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inicial])
+
+  if (invitacion) {
+    const varios = invitacion.hijos.length > 1
+    return (
+      <section className="rounded-2xl border-2 border-success bg-card p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-success">
+          {varios ? 'Encontramos a tus hijos' : 'Encontramos a tu hijo'}
+        </p>
+        <ul className="mt-2 divide-y divide-border text-sm">
+          {invitacion.hijos.map((h) => (
+            <li key={`${h.apodo}-${h.grado}`} className="flex justify-between gap-3 py-1.5">
+              <span className="font-semibold text-slate-800">{h.apodo}</span>
+              <span className="text-slate-500">
+                {h.grado}.° {h.paralelo} · {h.nivel}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1 text-sm text-slate-500">{invitacion.unidad_educativa}</p>
+        <p className="mt-3 rounded-xl bg-success/10 px-3 py-2 text-sm font-semibold text-success">
+          ✅ Pago registrado: todos los juegos abiertos hasta el 31 de diciembre.
+        </p>
+        <p className="mt-3 text-xs leading-relaxed text-slate-500">
+          Al continuar, {varios ? 'quedan' : 'queda'} en tu cuenta sólo con su nombre y su curso,
+          para que practique en casa.
+        </p>
+        <Button
+          size="lg"
+          className="mt-3 w-full"
+          loading={uniendo}
+          onClick={async () => {
+            setUniendo(true)
+            setError('')
+            try {
+              onInvitacion(await canjearInvitacion(texto))
+            } catch (err) {
+              setError(
+                /invitacion_usada/.test(err.message)
+                  ? 'Esta invitación ya la usó otra cuenta.'
+                  : /demasiados/.test(err.message)
+                    ? 'Esta cuenta ya tiene demasiados hijos.'
+                    : traducirError(err),
+              )
+            } finally {
+              setUniendo(false)
+            }
+          }}
+        >
+          {varios ? 'Sí, son mis hijos' : 'Sí, es mi hijo'}
+        </Button>
+        {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
+        <button
+          type="button"
+          disabled={uniendo}
+          onClick={() => {
+            onSoltar?.()
+            setInvitacion(null)
+            setTexto('')
+          }}
+          className="mt-3 w-full text-center text-sm font-semibold text-slate-500 hover:underline"
+        >
+          No son mis hijos, probar otro código
+        </button>
+      </section>
+    )
+  }
 
   if (encontrado) {
     const area = esGeneral(encontrado.ind_id)
