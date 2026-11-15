@@ -28,3 +28,20 @@ describe('PaseFamilia con créditos (dueño, 06-11-2026)', () => {
     expect(screen.getByRole('button', { name: 'Activar 1 mes' })).toBeTruthy()
   })
 })
+
+describe('PaseFamilia con la promo por hijo (dueño, 15-11-2026)', () => {
+  it('ofrece sólo la promo, sin créditos, y paga con QR', () => {
+    const onRecargar = vi.fn()
+    render(<PaseFamilia hijo={hijo} saldo={0} promo onVolver={() => {}} onRecargar={onRecargar} />)
+    expect(screen.getByText('Primer hijo')).toBeTruthy()
+    expect(screen.getByText('Cada hermano')).toBeTruthy()
+    expect(screen.queryByText(/Su saldo/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Pagar con QR' }))
+    expect(onRecargar).toHaveBeenCalled()
+  })
+
+  it('el administrador sigue sin cobro', () => {
+    render(<PaseFamilia hijo={hijo} saldo={0} promo admin onVolver={() => {}} />)
+    expect(screen.getByText(/no se descuentan créditos/)).toBeTruthy()
+  })
+})
