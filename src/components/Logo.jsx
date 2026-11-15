@@ -78,7 +78,13 @@ function Cara({ id, sombra = 0, luz = false }) {
   )
 }
 
-export default function Logo({ size = 40, conNombre = false, girando = false, className = '' }) {
+export default function Logo({
+  size = 40,
+  conNombre = false,
+  girando = false,
+  claro = false,
+  className = '',
+}) {
   // Un id propio por instancia: los <defs> de SVG son globales y dos logos en la
   // misma pantalla se pisarían el recorte y el degradado. Sin los dos puntos que
   // trae useId: viajan dentro de un url(#…) y no todos los navegadores lo tragan.
@@ -122,9 +128,9 @@ export default function Logo({ size = 40, conNombre = false, girando = false, cl
         // El nombre acompaña al tamaño del rayo: con `text-lg` fijo, el logo de
         // 28 px de la cabecera del celular quedaba aplastado bajo su propio texto.
         <span
-          className={`font-semibold text-slate-900 leading-none ${size < 34 ? 'text-sm' : 'text-lg'}`}
+          className={`font-semibold leading-none ${claro ? 'text-white' : 'text-slate-900'} ${size < 34 ? 'text-sm' : 'text-lg'}`}
         >
-          PDCFast <span className="text-primary">Bolivia</span>
+          PDCFast <span className={claro ? 'text-white/60' : 'text-primary'}>Bolivia</span>
         </span>
       )}
     </div>

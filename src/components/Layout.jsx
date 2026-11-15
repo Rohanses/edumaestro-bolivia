@@ -186,7 +186,7 @@ function ItemNav({ item, vertical, onNavegar }) {
         vertical
           ? `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
               isActive
-                ? 'bg-primary/10 font-semibold text-primary'
+                ? 'cabecera-inicio font-semibold text-white shadow-sm'
                 : 'text-slate-600 hover:bg-card/70 hover:translate-x-0.5'
             }`
           : `flex flex-col items-center gap-0.5 py-2 px-3 text-[11px] font-medium transition-colors ${
@@ -274,11 +274,11 @@ export default function Layout() {
             {/* En móvil la barra lateral no existe (`hidden md:flex`), así que el
             saldo no se veía en ninguna parte y el maestro sólo se enteraba al
             chocar con el muro. Esta tira lo pone siempre a la vista. */}
-            <div className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card/80 px-4 py-2 backdrop-blur md:hidden">
+            <div className="sticky top-0 z-20 flex items-center justify-between bg-[#1b2560] px-4 py-2 md:hidden">
               {/* En el celular la marca no aparecía en NINGUNA pantalla: el logo
                   vive en la barra lateral, que es sólo de escritorio. Aquí va,
                   en la única tira que el maestro ve siempre. */}
-              <Logo size={28} conNombre />
+              <Logo size={28} conNombre claro />
               <SaldoCreditos profile={profile} />
             </div>
             <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">

@@ -9,7 +9,11 @@ import { track } from '../lib/analytics.js'
 const PASOS = [
   { n: 1, t: 'Elige', d: 'Nivel, grado y las áreas de tu clase.' },
   { n: 2, t: 'Arma', d: 'Eliges los temas y la app sugiere el plan completo desde el catálogo.' },
-  { n: 3, t: 'Descarga', d: 'Revisas la vista previa y bajas tu PDC en Word, listo para presentar.' },
+  {
+    n: 3,
+    t: 'Descarga',
+    d: 'Revisas la vista previa y bajas tu PDC en Word, listo para presentar.',
+  },
 ]
 
 const BENEFICIOS = [
@@ -46,9 +50,15 @@ const BENEFICIOS = [
 ]
 
 const ACTIVACION = [
-  { n: 1, d: 'Crea tu cuenta gratis: recibes 4 créditos de regalo, suficientes para un PDC completo de cualquier nivel.' },
+  {
+    n: 1,
+    d: 'Crea tu cuenta gratis: recibes 4 créditos de regalo, suficientes para un PDC completo de cualquier nivel.',
+  },
   { n: 2, d: 'Cuando los uses, recarga desde Bs. 15 pagando con QR desde tu app bancaria.' },
-  { n: 3, d: 'Cada crédito = 1 PDC con sus evaluaciones y cuadernillos gratis. Tu saldo no vence.' },
+  {
+    n: 3,
+    d: 'Cada crédito = 1 PDC con sus evaluaciones y cuadernillos gratis. Tu saldo no vence.',
+  },
 ]
 
 // Preguntas frecuentes: texto indexable para las búsquedas reales de los
@@ -77,96 +87,179 @@ const FAQ = [
   },
 ]
 
+// Una fila de la hoja blanca de entrada, como una fila de lista de app: dibujo,
+// quién eres y qué encuentras, y una flecha. Se toca entera.
+function Fila({ to, imagen, titulo, detalle, color, onClick }) {
+  return (
+    <Link
+      to={to}
+      onClick={onClick}
+      className="group flex min-h-[72px] items-center gap-4 rounded-2xl p-2 transition-[transform,background-color] duration-150 hover:bg-slate-100 active:scale-[0.98]"
+    >
+      <img src={imagen} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-base font-extrabold text-[#0d1433]">{titulo}</span>
+        <span className="block text-xs text-slate-500">{detalle}</span>
+      </span>
+      <span
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-transform duration-150 group-hover:translate-x-0.5 ${color}`}
+        aria-hidden="true"
+      >
+        →
+      </span>
+    </Link>
+  )
+}
+
+const ATAJOS = [
+  { icono: '/familia/3d/ic-escribir.webp', texto: 'PDC' },
+  { icono: '/familia/3d/ic-libro-abierto.webp', texto: 'Cuaderno' },
+  { icono: '/familia/3d/ic-jugar.webp', texto: 'Juegos' },
+  { icono: '/familia/3d/ic-medalla.webp', texto: 'Estrategia' },
+]
+
 export default function Landing() {
   useEffect(() => track('landing_vista'), [])
   return (
     <main className="min-h-screen">
-      <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">
-        {/* Encabezado */}
-        <header className="flex items-center justify-between gap-3">
-          <Logo size={40} conNombre />
-          <nav className="flex items-center gap-2">
-            <Link
-              to="/login"
-              className="rounded-xl px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
-            >
-              Ingresar
-            </Link>
-            <Link
-              to="/register"
-              className="btn-grad rounded-xl px-4 py-2 text-sm font-medium text-white"
-            >
-              Crear cuenta
-            </Link>
-          </nav>
-        </header>
-
-        {/* Héroe */}
-        <section className="animar-entrada py-12 text-center md:py-16">
-          <p className="mb-3 inline-block rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-slate-600">
-            Para maestras y maestros de Bolivia · RM N° 0001/2026
-          </p>
-          <h1 className="mx-auto max-w-2xl text-3xl font-bold leading-tight text-slate-900 md:text-4xl">
-            Tu Plan de Desarrollo Curricular, listo en minutos
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-slate-600">
-            PDCFast es el generador de PDC de Bolivia: arma tu plan de Inicial, Primaria,
-            Secundaria o Modular Multigrado con el catálogo curricular — eliges los temas, la app
-            sugiere el plan completo y lo descargas en Word.
-          </p>
-          {/* Maestros y familias entran por puertas distintas: la misma pareja de
-              botones para los dos hacía que un padre terminara en el registro del
-              maestro (y le pidiera unidad educativa y créditos). */}
-          <p className="mt-8 text-sm font-semibold text-slate-700">¿Cómo quieres entrar?</p>
-          <div className="mx-auto mt-3 grid max-w-3xl gap-3 text-left sm:grid-cols-2">
-            <div className="flex flex-col rounded-2xl border-2 border-primary/30 bg-card p-5 shadow-sm">
-              <p className="text-3xl" aria-hidden="true">
-                📘
-              </p>
-              <p className="mt-2 text-lg font-bold text-slate-900">Soy maestra o maestro</p>
-              <p className="mt-1 flex-1 text-sm text-slate-600">
-                Arma tus PDC y lleva tu cuaderno pedagógico.
-              </p>
-              <Link
-                to="/register"
-                className="btn-grad mt-4 rounded-xl px-6 py-3 text-center text-base font-medium text-white"
-              >
-                Crear mi cuenta gratis
-              </Link>
-              <Link
-                to="/login"
-                className="mt-2 rounded-xl px-6 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
-              >
-                Ya tengo cuenta de maestro
-              </Link>
+      {/* Pantalla de entrada completa: dos mitades, una para cada espacio. Nadie
+          tiene que bajar para encontrar su puerta. */}
+      <section
+        id="entrar"
+        className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,#3b4fa8_0%,#1b2560_45%,#0a1025_100%)] text-white"
+      >
+        {/* Computadora: dos columnas que llenan la pantalla (texto a la izquierda,
+            hoja para elegir a la derecha). Celular: una sola columna. */}
+        <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col lg:grid lg:max-w-6xl lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:px-10 lg:pb-16 lg:pt-24">
+          <header className="flex items-center justify-between px-6 pt-6 lg:absolute lg:inset-x-10 lg:top-0 lg:px-0">
+            <div className="flex items-center gap-2">
+              <Logo size={34} />
+              <span className="font-display text-base font-extrabold tracking-tight lg:text-lg">
+                PDCFast <span className="font-semibold text-white/60">Bolivia</span>
+              </span>
             </div>
-            <div className="flex flex-col rounded-2xl border-2 border-success/30 bg-success/5 p-5 shadow-sm">
-              <p className="text-3xl" aria-hidden="true">
-                👨‍👩‍👧
-              </p>
-              <p className="mt-2 text-lg font-bold text-slate-900">Soy mamá o papá</p>
-              <p className="mt-1 flex-1 text-sm text-slate-600">
-                Actividades de 10 a 15 minutos para ayudar a tu hijo en casa con los aprendizajes
-                fundamentales de su curso. Gratis.
-              </p>
-              {/* El respaldo oficial es lo que le da confianza a una familia: no son
-                  tareas inventadas, son los aprendizajes que el Ministerio prioriza. */}
-              <p className="mt-2 rounded-lg bg-success/10 px-2.5 py-1.5 text-xs font-medium text-success">
-                Basado en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026
-                del Ministerio de Educación
-              </p>
-              <Link
-                to="/familia/entrar"
-                onClick={() => track('landing_familia')}
-                className="mt-4 rounded-xl bg-success px-6 py-3 text-center text-base font-medium text-white transition-opacity hover:opacity-90"
-              >
-                Entrar al Espacio familia
-              </Link>
-              <p className="mt-2 py-2.5 text-center text-xs text-slate-500">
-                Para crear tu cuenta o entrar si ya la tienes
-              </p>
+            <a
+              href="#mas"
+              className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:bg-white/[0.14] lg:px-4 lg:py-2 lg:text-sm"
+            >
+              Conoce más
+            </a>
+          </header>
+          <div className="px-6 lg:px-0">
+            {/* Chips de arriba, como las monedas del estilo de referencia. */}
+            <div className="mt-6 flex gap-2 text-[11px] font-semibold">
+              <span className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1">
+                🇧🇴 Bolivia
+              </span>
+              <span className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-white/80">
+                RM 0001/2026
+              </span>
+            </div>
+
+            <h1 className="mt-4 font-display text-[2.4rem] font-black uppercase leading-[0.98] tracking-tight lg:text-7xl">
+              Todo para
+              <br />
+              la escuela
+            </h1>
+            <p className="mt-2 text-sm text-white/65 lg:mt-5 lg:max-w-md lg:text-lg">
+              Para maestros y familias, en tu celular o tu computadora.
+            </p>
+
+            {/* Atajos redondeados: muestran lo que hay dentro sin texto largo. */}
+            <div className="mt-6 grid grid-cols-4 gap-3 lg:mt-10 lg:max-w-md">
+              {ATAJOS.map((a, i) => (
+                <div key={a.texto} className="flex flex-col items-center gap-1.5">
+                  <span
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl ${
+                      i === 0 ? 'bg-white' : 'border border-white/10 bg-white/[0.08]'
+                    }`}
+                  >
+                    <img src={a.icono} alt="" className="h-8 w-8" />
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+                    {a.texto}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
+
+          {/* Hoja blanca de abajo: aquí se elige la puerta. */}
+          <div className="mt-8 flex flex-1 flex-col rounded-t-[2rem] lg:mt-0 lg:flex-none lg:rounded-[2rem] lg:px-6 lg:py-7 lg:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] bg-white px-4 pb-6 pt-5 text-slate-900 shadow-[0_-12px_40px_-10px_rgba(0,0,0,0.5)] ">
+            <div
+              className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 lg:hidden"
+              aria-hidden="true"
+            />
+            <div className="flex items-baseline justify-between px-2">
+              <p className="font-display text-lg font-extrabold text-[#0d1433]">
+                ¿Cómo quieres entrar?
+              </p>
+              <span className="text-xs text-slate-400">Elige uno</span>
+            </div>
+            <div className="mt-2 space-y-1">
+              <Fila
+                to="/login"
+                imagen="/familia/3d/esc-escuela-rural.webp"
+                titulo="Soy maestra o maestro"
+                detalle="PDC, cuaderno y evaluaciones"
+                color="bg-[#1b2560]"
+              />
+              <div className="mx-2 h-px bg-slate-100" />
+              <Fila
+                to="/familia/entrar"
+                onClick={() => track('landing_familia')}
+                imagen="/familia/3d/guia-familia.webp"
+                titulo="Soy mamá o papá"
+                detalle="Juegos de 10 minutos · 3 días gratis"
+                color="bg-success"
+              />
+            </div>
+            <div className="mx-2 mt-4 flex items-center gap-3 rounded-2xl bg-[#f3f5fb] p-3">
+              <img src="/familia/3d/ic-brujula.webp" alt="" className="h-9 w-9 shrink-0" />
+              <p className="text-xs leading-snug text-slate-600">
+                Basado en la normativa vigente y en la Estrategia Nacional de Fortalecimiento de
+                Logro de Aprendizajes 2026 del Ministerio de Educación.
+              </p>
+            </div>
+            <div className="mt-auto pt-5 text-center text-sm text-slate-500">
+              ¿Primera vez?{' '}
+              <Link to="/register" className="font-semibold text-[#1b2560] hover:underline">
+                Cuenta de maestro
+              </Link>{' '}
+              ·{' '}
+              <Link to="/familia/entrar" className="font-semibold text-success hover:underline">
+                Cuenta de familia
+              </Link>
+              <a
+                href={hrefContactoAdmin('Hola, quiero información sobre PDCFast Bolivia.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 block text-xs text-slate-400 hover:underline md:hidden"
+              >
+                ¿Dudas? Escríbenos por WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="mas" className="mx-auto max-w-4xl px-4 py-6 md:px-8">
+        <p className="mx-auto flex max-w-2xl items-start justify-center gap-2 text-center text-xs text-slate-500">
+          <img src="/familia/3d/ic-medalla.webp" alt="" className="h-4 w-4" />
+          Familias: basado en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes
+          2026 del Ministerio de Educación
+        </p>
+
+        {/* Para maestros: el texto de antes, ahora debajo de las puertas. */}
+        <section className="py-6 text-center">
+          <h2 className="mx-auto max-w-2xl text-2xl font-bold leading-tight text-slate-900">
+            Para maestros: tu PDC listo en minutos
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-base text-slate-600">
+            PDCFast es el generador de PDC de Bolivia: arma tu plan de Inicial, Primaria, Secundaria
+            o Modular Multigrado con el catálogo curricular — eliges los temas, la app sugiere el
+            plan completo y lo descargas en Word.
+          </p>
         </section>
 
         {/* Cómo funciona */}
@@ -311,7 +404,9 @@ export default function Landing() {
               href="/guias/pdc-en-word/"
               className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
             >
-              <p className="text-sm font-semibold text-slate-800">PDC en Word: formato y descarga</p>
+              <p className="text-sm font-semibold text-slate-800">
+                PDC en Word: formato y descarga
+              </p>
               <p className="mt-1 text-sm text-slate-500">
                 Qué columnas lleva la tabla del PDC y cómo tenerlo listo para imprimir.
               </p>
@@ -323,7 +418,12 @@ export default function Landing() {
         <LegalFooter className="mt-6 mb-2" />
       </div>
 
-      <BotonesFlotantes mensaje="Hola, quiero información sobre PDCFast Bolivia." />
+      {/* En el celular la burbuja de WhatsApp tapaba la puerta de familias: allí
+          va como enlace dentro de la pantalla de entrada. */}
+      <BotonesFlotantes
+        mensaje="Hola, quiero información sobre PDCFast Bolivia."
+        ocultarEnCelular
+      />
     </main>
   )
 }
