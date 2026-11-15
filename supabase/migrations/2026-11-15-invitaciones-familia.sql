@@ -161,7 +161,7 @@ RETURNS TABLE (hijos jsonb, unidad_educativa text, pagado_hasta timestamptz,
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
 AS $$
   SELECT (SELECT jsonb_agg(jsonb_build_object('apodo', e->>'apodo', 'nivel', e->>'nivel',
-                                              'grado', (e->>'grado')::int, 'paralelo', e->>'paralelo')))
+                                              'grado', (e->>'grado')::int, 'paralelo', e->>'paralelo'))
             FROM jsonb_array_elements(i.hijos) e),
          i.unidad_educativa, i.pagado_hasta,
          i.canjeado_por IS NOT NULL, i.canjeado_por = auth.uid()
