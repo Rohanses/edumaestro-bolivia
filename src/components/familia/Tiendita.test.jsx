@@ -28,6 +28,23 @@ function elegirLaLista() {
 }
 const tecla = (v) => [...document.querySelectorAll('.key')].find((b) => valor(b.textContent) === v)
 
+/**
+ * Responde un monto: si la cuenta va en columna, la escribe cifra por cifra
+ * (tocando cada casilla, de las unidades a la izquierda); si no, toca la tecla.
+ */
+function responder(v) {
+  if (!document.querySelector('.columna')) return fireEvent.click(tecla(v))
+  const celdas = [...document.querySelectorAll('.co-celda')]
+  const cif = String(v).split('').map(Number)
+  for (let k = 0; k < cif.length; k++) {
+    fireEvent.click(celdas[celdas.length - 1 - k])
+    const d = cif[cif.length - 1 - k]
+    fireEvent.click(
+      [...document.querySelectorAll('.co-tecla')].find((b) => b.textContent === String(d)),
+    )
+  }
+}
+
 /** Paga como lo haría un niño que no da de más: billetes grandes y saca lo que sobra. */
 function pagar(total) {
   const plata = () =>
@@ -88,13 +105,13 @@ describe('La tiendita de doña Rosa', () => {
     for (let visita = 0; visita < 2; visita++) {
       const total = elegirLaLista()
       expect(document.querySelector('.pregunta').textContent).toContain('¿Cuánto es en total?')
-      fireEvent.click(tecla(total))
-      pasar(600)
+      responder(total)
+      pasar(800)
       const pagado = pagar(total)
       if (pagado > total) {
         // En 🌱 el niño dice el cambio con las teclas.
-        fireEvent.click(tecla(pagado - total))
-        pasar(600)
+        responder(pagado - total)
+        pasar(800)
       }
       expect(document.querySelector('.boleta').textContent).toContain(`Bs ${total}`)
       expect(document.querySelector('.sello').textContent).toContain('¡Solo!')
@@ -113,6 +130,7 @@ describe('La tiendita de doña Rosa', () => {
     )
     fireEvent.click(boton('Ir a comprar'))
     const total = elegirLaLista()
+    if (boton('Prefiero elegir')) fireEvent.click(boton('Prefiero elegir'))
     const malas = [...document.querySelectorAll('.key')].filter(
       (b) => valor(b.textContent) !== total,
     )
@@ -132,8 +150,8 @@ describe('La tiendita de doña Rosa', () => {
     )
     fireEvent.click(boton('Atender la tienda'))
     const total = elegirLaLista()
-    fireEvent.click(tecla(total))
-    pasar(600)
+    responder(total)
+    pasar(800)
     const paga = valor(
       document
         .querySelector('.mesa img')
@@ -141,8 +159,8 @@ describe('La tiendita de doña Rosa', () => {
         .replace(/^\D+de /, ''),
     )
     expect(paga).toBeGreaterThan(total)
-    fireEvent.click(tecla(paga - total))
-    pasar(600)
+    responder(paga - total)
+    pasar(800)
     expect(document.querySelector('.panel.cajon')).toBeTruthy()
   })
 })
