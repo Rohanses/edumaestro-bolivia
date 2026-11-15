@@ -9,7 +9,9 @@ import {
   esCuentaFamilia,
   esPaquetePromo,
   esPromoFamilia,
+  hijosDePromo,
   separarPromo,
+  textoHijos,
 } from '../lib/promoIlimitado.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
 import { track } from '../lib/analytics.js'
@@ -47,9 +49,13 @@ export default function RecargaProvider({ children }) {
   // lee al montar porque es justo lo que pasa al volver de la app del banco.
   const [pendiente, setPendiente] = useState(() => leerPagoPendiente())
   const [reanudar, setReanudar] = useState(null)
+  // Cuántos hijos tiene registrados la familia: la promo por estudiante
+  // (15-11-2026) abre con ese número ya elegido.
+  const [hijos, setHijos] = useState(1)
 
-  const abrirRecarga = useCallback((desde = 'directo') => {
+  const abrirRecarga = useCallback((desde = 'directo', opciones = {}) => {
     track('recarga_abierta', { origen: desde })
+    setHijos(Math.max(1, Number(opciones?.hijos) || 1))
     setReanudar(null)
     setOrigen(desde)
   }, [])
@@ -76,6 +82,7 @@ export default function RecargaProvider({ children }) {
       )}
       <ModalRecarga
         origen={origen}
+        hijos={hijos}
         reanudar={reanudar}
         onClose={() => {
           setOrigen(null)
@@ -126,7 +133,7 @@ function AvisoPagoPendiente({ pago, onRetomar, onDescartar }) {
 
 const PASOS = ['elegir', 'pagar', 'comprobante', 'listo']
 
-function ModalRecarga({ origen, reanudar, onClose }) {
+function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
   const abierto = origen !== null
   const { profile, refreshProfile } = useAuth()
   const { toast } = useToast()
@@ -170,6 +177,7 @@ function ModalRecarga({ origen, reanudar, onClose }) {
         setPaquetes(ps)
         const { promo, paquetes: normales } = separarPromo(ps, {
           familia: esCuentaFamilia(profile),
+          hijos,
         })
         setElegido(
           ps.find((p) => reanudar && p.clave === reanudar.clave) ??
@@ -182,7 +190,7 @@ function ModalRecarga({ origen, reanudar, onClose }) {
     return () => {
       vivo = false
     }
-  }, [abierto, paquetes, reanudar, origen, profile])
+  }, [abierto, paquetes, reanudar, origen, profile, hijos])
 
   const cerrar = () => {
     // De ~27 maestros sin saldo que abrían la recarga, 6 enviaban comprobante y
@@ -272,13 +280,18 @@ function ModalRecarga({ origen, reanudar, onClose }) {
 
   // La promo ilimitada va en su propia tarjeta, y sólo a quien todavía no es
   // ilimitado (ver lib/promoIlimitado.js).
-  const { promo: promoCatalogo, paquetes: deCreditos } = separarPromo(paquetes, {
+  const {
+    promo: promoCatalogo,
+    opciones: opcionesPromo,
+    paquetes: deCreditos,
+  } = separarPromo(paquetes, {
     familia: esCuentaFamilia(profile),
+    hijos,
   })
   const promo = esIlimitado(profile) ? null : promoCatalogo
   const esPromo = esPaquetePromo(elegido)
   const queRecibe = esPromoFamilia(elegido)
-    ? `♾️ Hasta 5 hijos ilimitados hasta el ${VENCE_TEXTO}`
+    ? `♾️ Juegos ilimitados para ${textoHijos(hijosDePromo(elegido?.clave))} hasta el ${VENCE_TEXTO}`
     : esPromo
       ? `♾️ Todo ilimitado hasta el ${VENCE_TEXTO}`
       : `${elegido?.nombre ?? ''} · ⚡ ${elegido?.creditos ?? ''} créditos`
@@ -328,7 +341,12 @@ function ModalRecarga({ origen, reanudar, onClose }) {
                 : 'Cada PDC nuevo usa entre 1 y 4 según cuántas materias lleve.'}
             </p>
             {promo && (
-              <TarjetaPromo promo={promo} elegida={esPromo} onElegir={() => setElegido(promo)} />
+              <TarjetaPromo
+                promo={esPromoFamilia(elegido) ? elegido : promo}
+                opciones={opcionesPromo}
+                elegida={esPromo}
+                onElegir={setElegido}
+              />
             )}
             <PaquetesCreditos
               paquetes={deCreditos}
@@ -346,7 +364,11 @@ function ModalRecarga({ origen, reanudar, onClose }) {
               }}
             >
               {esPromo
-                ? `Pagar Bs. ${elegido?.precio} · todo ilimitado`
+                ? `Pagar Bs. ${elegido?.precio} · ${
+                    esPromoFamilia(elegido)
+                      ? textoHijos(hijosDePromo(elegido?.clave))
+                      : 'todo ilimitado'
+                  }`
                 : `Pagar Bs. ${elegido?.precio} · recibir ⚡ ${elegido?.creditos}`}
             </Button>
           </>
