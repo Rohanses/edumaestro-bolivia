@@ -17,6 +17,8 @@ import {
 import { SEP } from '../../lib/juegosFamilia/variantes.js'
 import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tiendita.js'
 import Tiendita from './Tiendita.jsx'
+import Columna, { CuadernoCuentas } from './Columna.jsx'
+import { cuentaDe } from '../../lib/juegosFamilia/columna.js'
 import PatioEscena from './patio/PatioEscena.jsx'
 import JuegoPatio from './patio/JuegoPatio.jsx'
 import { JUEGOS_PATIO } from './patio/juegos.jsx'
@@ -3039,7 +3041,7 @@ function Juego({
     // Dueño, 07-11-2026: cuando se equivoca, que aprenda por qué y cuál es lo
     // correcto. Antes la explicación pasaba sola en 2,6 s y no alcanzaba a
     // leerla; ahora espera a que toque «Entendí». Sólo la carrera sigue sola.
-    if (!j.marca.ok && !j.carrera) return
+    if ((!j.marca.ok || j.marca.esperar) && !j.carrera) return
     const t = setTimeout(avanzar, j.carrera ? (j.marca.ok ? 450 : 1600) : 1000)
     return () => clearTimeout(t)
   }, [j.marca, j.carrera, avanzar])
@@ -3062,6 +3064,10 @@ function Juego({
   // ¿Verdad o mentira?: se muestra UNA respuesta y el niño dice si es cierta.
   // Si descubre que es falsa, después elige la verdadera entre las demás.
   const vfActivo = modo === 'vf' && !ordenar && !e.vfHecho && !conMesa && !j.pista && !j.marca
+  // En columna (dueño, 15-11-2026): donde la cuenta lleva o presta, el niño la
+  // escribe en vez de elegir. Las pruebas y la carrera siguen eligiendo.
+  const cuenta =
+    !reto && !prueba && !j.carrera && modo === 'elige' && !e.sinColumna ? cuentaDe(e) : null
   const candidato = e.vfCand ?? e.correcta
   const tipoTxt = reto
     ? 'Reto: carrera de 60 segundos'
@@ -3071,6 +3077,32 @@ function Juego({
           juegosDe(a.id, nivel).find((x) => x.clave === variante)?.nombre ??
           nombreJuego(a.id, nivel)
         }`
+
+  // La columna resuelta: sin errores es «solo»; si corrigió algo, «con ayuda»;
+  // si miró cómo es, «no» y espera a que toque seguir.
+  const terminarColumna = ({ fallos, vio }) => {
+    if (j.marca || j.fin) return
+    const r = vio ? 'no' : fallos || j.intentos || e.abierta ? 'ayuda' : 'solo'
+    let racha = r === 'solo' ? 1 : 0
+    for (let k = j.i - 1; racha && k >= 0 && j.res[k] === 'solo'; k -= 1) racha += 1
+    setJ((x) => ({
+      ...x,
+      ronda: x.ronda.map((z, k) => (k === x.i ? { ...z, enColumna: true } : z)),
+      res: Object.assign([...x.res], { [x.i]: r }),
+      marca: {
+        ok: true,
+        esperar: vio,
+        elegida: String(e.correcta),
+        texto: vio
+          ? 'Mira cómo se hace y la próxima la haces tú.'
+          : r === 'solo'
+            ? racha >= 3
+              ? `¡${racha} seguidas tú solo! 🔥`
+              : '¡Lo resolviste tú, en columna!'
+            : '¡Bien! Lo corregiste tú.',
+      },
+    }))
+  }
 
   const responder = (o) => {
     if (j.marca || j.fin) return
@@ -3369,9 +3401,40 @@ function Juego({
             ▶ Seguimos donde quedaste: pregunta {j.i + 1} de {j.ronda.length}.
           </div>
         ) : null}
+        {cuenta ? (
+          <>
+            <Columna
+              key={`col-${j.i}`}
+              cuenta={cuenta}
+              porColumna={nivel !== 'L'}
+              pistaOp={e.pista}
+              onFin={terminarColumna}
+            />
+            {j.marca ? (
+              j.marca.esperar ? (
+                <button type="button" className="jugar ex-seguir" onClick={avanzar}>
+                  {j.i + 1 >= j.ronda.length ? 'Entendí, ver cómo me fue ›' : 'Entendí, sigamos ›'}
+                </button>
+              ) : null
+            ) : (
+              <button
+                type="button"
+                className="columna-otra"
+                onClick={() => cambiar({ sinColumna: true })}
+              >
+                Prefiero elegir la respuesta
+              </button>
+            )}
+          </>
+        ) : null}
+        {/* El cuaderno de cuentas: en toda pregunta de Matemática que no va ya en
+            columna, para que haga sus cuentas como en el cuaderno. */}
+        {!cuenta && !j.marca && !j.carrera && !prueba && a.area === 'mat' && !ordenar ? (
+          <CuadernoCuentas key={`cc-${j.i}`} />
+        ) : null}
         <div
           className={`opciones ${largas ? 'largas' : ''} ${modo === 'globos' && !conMesa ? 'globos' : ''}`}
-          hidden={ocultas || vfActivo || ordenar}
+          hidden={ocultas || vfActivo || ordenar || Boolean(cuenta)}
         >
           {e.ops.map((o) => {
             const s = String(o)
@@ -3448,13 +3511,15 @@ function Juego({
                           ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda. Si no sabes, no pasa nada: así elijo tu juego.`
                           : prueba
                             ? 'Tranquilo, contesta lo que sepas.'
-                            : j.i === 0
-                              ? `¡Hola, ${hijo.apodo}! Elige la respuesta. Si no te sale, te ayudo.`
-                              : pick([
-                                  'Tú puedes 💪',
-                                  'Piensa con calma.',
-                                  '¡Vamos por la siguiente!',
-                                ])
+                            : cuenta
+                              ? 'Escribe la cuenta en columna, como en el cuaderno.'
+                              : j.i === 0
+                                ? `¡Hola, ${hijo.apodo}! Elige la respuesta. Si no te sale, te ayudo.`
+                                : pick([
+                                    'Tú puedes 💪',
+                                    'Piensa con calma.',
+                                    '¡Vamos por la siguiente!',
+                                  ])
           }
           clave={`${j.i}-${j.marca ? 'm' : j.pista ? 'p' : 'e'}`}
         />
