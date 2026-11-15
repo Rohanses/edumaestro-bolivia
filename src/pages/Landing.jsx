@@ -186,7 +186,10 @@ export default function Landing() {
 
           {/* Hoja blanca de abajo: aquí se elige la puerta. */}
           <div className="mt-8 flex flex-1 flex-col rounded-t-[2rem] lg:mt-0 lg:flex-none lg:rounded-[2rem] lg:px-6 lg:py-7 lg:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] bg-white px-4 pb-6 pt-5 text-slate-900 shadow-[0_-12px_40px_-10px_rgba(0,0,0,0.5)] ">
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 lg:hidden" aria-hidden="true" />
+            <div
+              className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 lg:hidden"
+              aria-hidden="true"
+            />
             <div className="flex items-baseline justify-between px-2">
               <p className="font-display text-lg font-extrabold text-[#0d1433]">
                 ¿Cómo quieres entrar?
