@@ -34,14 +34,44 @@ export default function JuegoPatio({
   // Dueño, 14-11-2026: empieza en su curso, pero si ya puede, avanza. El curso
   // siguiente se abre al superar (✅) el de abajo; el suyo nunca se cierra.
   const [grado, setGrado] = useState(Number(hijo.grado))
+  // Un juego con tutorial lo muestra la primera vez (en este celular); después,
+  // con «¿Cómo se usa?» en la portada.
+  const claveTut = `familia-tutorial:${hijo.id}:${juego.id}`
+  const [verTutorial, setVerTutorial] = useState(() => {
+    if (!juego.Tutorial) return false
+    try {
+      return !localStorage.getItem(claveTut)
+    } catch {
+      return false
+    }
+  })
   useEffect(() => {
     if (!modo) return undefined
     const t = setInterval(() => sumarSegundos(hijo.id, 1), 1000)
     return () => clearInterval(t)
   }, [modo, hijo.id])
+  if (verTutorial && juego.Tutorial) {
+    const listo = () => {
+      try {
+        localStorage.setItem(claveTut, '1')
+      } catch {
+        /* sin almacenamiento: lo verá otra vez */
+      }
+      setVerTutorial(false)
+    }
+    return (
+      <section className={`pt-juego juego-${juego.id}`} aria-label={juego.titulo}>
+        {cabeza
+          ? cabeza({ id: juego.aprendizaje(grado, juego.modos(grado)[0]?.k), onSalir })
+          : null}
+        <juego.Tutorial onListo={listo} />
+      </section>
+    )
+  }
   if (!modo)
     return (
       <Portada
+        onTutorial={juego.Tutorial ? () => setVerTutorial(true) : null}
         juego={juego}
         hijo={hijo}
         grado={grado}
@@ -85,6 +115,7 @@ function Portada({
   onGrado,
   onSalir,
   onElegir,
+  onTutorial,
 }) {
   const modos = juego.modos(grado)
   const id = modos[0] ? juego.aprendizaje(grado, modos[0].k) : null
@@ -141,6 +172,11 @@ function Portada({
         <p className="pt-nota">
           {juego.nota ?? `${RETOS_PATIO} retos por ronda. Al final ves cómo te fue.`}
         </p>
+        {onTutorial ? (
+          <button type="button" className="pt-tutorial" onClick={onTutorial}>
+            ❓ ¿Cómo se usa?
+          </button>
+        ) : null}
         {compa ? (
           compa({ estado: 'espera', texto: juego.saludo(hijo), clave: 'portada' })
         ) : (

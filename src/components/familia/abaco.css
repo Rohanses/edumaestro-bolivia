@@ -263,3 +263,182 @@
     transition: none;
   }
 }
+
+/* Tutorial (15-11-2026): la varilla que hay que mover, y la viga al empezar. */
+.ab-varilla.resaltada {
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px var(--sun, #f2b53a);
+  animation: ab-latido 1.2s ease-in-out infinite;
+}
+.ab-marco.ver-viga .ab-viga {
+  box-shadow: 0 0 0 4px var(--sun, #f2b53a);
+  animation: ab-latido 1.2s ease-in-out infinite;
+}
+@keyframes ab-latido {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--sun, #f2b53a) 45%, transparent);
+  }
+}
+.ab-tutorial {
+  display: grid;
+  gap: 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 16px;
+}
+.ab-tut-cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 18px;
+}
+.ab-tut-cabeza span {
+  font-size: 13px;
+  opacity: 0.7;
+}
+.ab-tut-puntos {
+  display: flex;
+  gap: 6px;
+}
+.ab-tut-puntos i {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+}
+.ab-tut-puntos i.hecho {
+  background: var(--fam);
+}
+.ab-tut-puntos i.ahora {
+  background: var(--sun, #f2b53a);
+}
+.ab-tut-texto {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 0;
+}
+.ab-tut-estado {
+  min-height: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+.ab-tut-estado.ok {
+  color: var(--ok, #2e9e5b);
+}
+.ab-tut-botones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.ab-tut-botones .jugar {
+  width: auto;
+  padding: 10px 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-varilla.resaltada,
+  .ab-marco.ver-viga .ab-viga {
+    animation: none;
+  }
+}
+.ab-tut-botones .jugar:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* Como en las apps de soroban (15-11-2026): las cuentas que tocan la viga se
+   encienden y las demás quedan apagadas, así se ve de un vistazo qué cuenta. */
+.ab-cuenta:not(.on) {
+  filter: saturate(0.3) brightness(1.12);
+}
+.ab-cuenta.on {
+  background: linear-gradient(#ffd27a, #f2a13a 55%, #b8661a);
+  filter: drop-shadow(0 0 6px rgb(242 181 58 / 0.85));
+}
+.ab-cuenta {
+  transition:
+    top 0.22s cubic-bezier(0.3, 1.4, 0.6, 1),
+    filter 0.2s,
+    opacity 0.2s;
+}
+/* La mano fantasma: muestra qué cuenta tocar y hacia dónde va. */
+.ab-dedo {
+  position: absolute;
+  left: calc(50% - 4px);
+  z-index: 3;
+  font-size: 34px;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+}
+.ab-dedo.sube {
+  animation: ab-dedo-sube 1.3s ease-in-out infinite;
+}
+.ab-dedo.baja {
+  animation: ab-dedo-baja 1.3s ease-in-out infinite;
+}
+@keyframes ab-dedo-sube {
+  0%,
+  20% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes ab-dedo-baja {
+  0%,
+  20% {
+    transform: translateY(-14px) rotate(180deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(10px) rotate(180deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(10px) rotate(180deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-dedo.sube,
+  .ab-dedo.baja {
+    animation: none;
+  }
+}
+
+/* Cuánto vale cada cuenta, escrito encima (15-11-2026). */
+.ab-cuenta {
+  display: grid;
+  place-items: center;
+  color: rgb(255 255 255 / 0.95);
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+/* Cómo se forma el número, debajo del ábaco. */
+.ab-forma {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fff8e8;
+  color: #3f2f08;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.35;
+}

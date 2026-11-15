@@ -18,6 +18,14 @@ import { SEP } from '../../lib/juegosFamilia/variantes.js'
 import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tiendita.js'
 import Tiendita from './Tiendita.jsx'
 import Columna, { CuadernoCuentas } from './Columna.jsx'
+import TortaFraccion from './TortaFraccion.jsx'
+import {
+  MascotaCtx,
+  guardarMascota,
+  leerMascota,
+  mascotaDe,
+  useMascota,
+} from '../../lib/juegosFamilia/mascota.js'
 import { cuentaDe } from '../../lib/juegosFamilia/columna.js'
 import PatioEscena from './patio/PatioEscena.jsx'
 import JuegoPatio from './patio/JuegoPatio.jsx'
@@ -91,7 +99,6 @@ import {
   ICONO,
   ICONO_ESCALON,
   ICONO_MATERIA,
-  KUSI,
   img3d,
 } from '../../lib/juegosFamilia/imagenes3d.js'
 import {
@@ -190,7 +197,32 @@ function primeraPantalla(hijo, pase, encargo, inicio) {
   return cerrada ? { tipo: 'pase' } : { tipo: 'tiendita', id, vez: 0 }
 }
 
-export default function JuegosFamilia({
+/**
+ * La mascota elegida (lib/juegosFamilia/mascota.js) llega a todas las pantallas
+ * por contexto: Kusi aparece en el camino, los festejos y al lado de cada juego.
+ */
+export default function JuegosFamilia(props) {
+  const hijoId = props.hijo.id
+  const [elegida, setElegida] = useState(() => ({ hijoId, figurita: leerMascota(hijoId) }))
+  const figurita = elegida.hijoId === hijoId ? elegida.figurita : leerMascota(hijoId)
+  const valor = useMemo(
+    () => ({
+      ...mascotaDe(figurita),
+      elegir: (f) => {
+        guardarMascota(hijoId, f)
+        setElegida({ hijoId, figurita: f })
+      },
+    }),
+    [figurita, hijoId],
+  )
+  return (
+    <MascotaCtx.Provider value={valor}>
+      <PantallasFamilia {...props} />
+    </MascotaCtx.Provider>
+  )
+}
+
+function PantallasFamilia({
   hijo,
   Marco,
   verActividad,
@@ -238,6 +270,7 @@ export default function JuegosFamilia({
   const hoy = fechaLocal()
 
   const aprendizajes = useMemo(() => aprendizajesDelGrado(hijo.grado), [hijo.grado])
+  const mascota = useMascota()
   // El grado siguiente, para el reto que se abre con monedas (dueño, 10-11-2026).
   // Sólo se juega desde su mapa: el informe y la semana siguen siendo de su curso.
   const delSiguiente = useMemo(() => aprendizajesDelGrado(Number(hijo.grado) + 1), [hijo.grado])
@@ -733,7 +766,7 @@ export default function JuegosFamilia({
     // Dueño, 14-11-2026: «los juegos de la Estrategia tienen mucho mejor
     // acabado». Ahora van dentro de .juegos-familia con la misma barra, la
     // franja del aprendizaje, la meta en vivo y el compañero del camino.
-    const animal = PATIO.find((x) => x.id === pantalla.juego)?.animal ?? KUSI
+    const animal = PATIO.find((x) => x.id === pantalla.juego)?.animal ?? mascota.img
     return (
       <div className="juegos-familia pantalla-juego min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10">
@@ -887,6 +920,7 @@ export default function JuegosFamilia({
  * del día. Muestra qué toca y por qué, para que el papá sepa qué practican.
  */
 function JugarHoy({ plan, propuesta, buscar, onEmpezar, onSeguir }) {
+  const mascota = useMascota()
   const enCurso = plan && plan.hecho < plan.items.length
   const listo = plan && plan.hecho >= plan.items.length
   const items = enCurso ? plan.items : propuesta
@@ -894,7 +928,7 @@ function JugarHoy({ plan, propuesta, buscar, onEmpezar, onSeguir }) {
   return (
     <section className="jugar-hoy" aria-label="Jugar hoy">
       <div className="jh-cabeza">
-        <Ic n="llama" className="jh-kusi" />
+        <Ic n={mascota.img} className="jh-kusi" />
         <div>
           <strong>{listo ? '¡Hoy ya jugaron!' : 'Jugar hoy'}</strong>
           <span>
@@ -1579,6 +1613,7 @@ function Camino({
   onCambiarArea = () => {},
   reto = false,
 }) {
+  const mascota = useMascota()
   const m = MATERIAS[area]
   const mapa = mapaDe(area)
   const sig = siguienteDe(lista, prog)
@@ -1761,7 +1796,7 @@ function Camino({
             <>
               <img
                 className="kusi3d m-kusi"
-                src={img3d(KUSI)}
+                src={img3d(mascota.img)}
                 alt=""
                 aria-hidden="true"
                 style={{ left: `${kusi.x}%`, top: `${kusi.y - 2.2}%` }}
@@ -1897,7 +1932,7 @@ function Camino({
           {tocaRev ? <i className="m-punto" aria-label="(toca)" /> : null}
         </button>
         <button type="button" className="m-ir" onClick={() => irAKusi(true)}>
-          <img className="kusi3d" src={img3d(KUSI)} alt="" /> Ir a Kusi
+          <img className="kusi3d" src={img3d(mascota.img)} alt="" /> Ir a {mascota.nombre}
         </button>
       </div>
 
@@ -2104,6 +2139,7 @@ function TarjetaParada({
   onMiniReto,
   onElegir,
 }) {
+  const mascota = useMascota()
   const sup = pr.nivel === 'OK'
   const repaso = tocaRepaso(pr, hoy)
   const nivel = sup ? 'L' : pr.nivel
@@ -2131,7 +2167,7 @@ function TarjetaParada({
           {/* Sin haber jugado nunca no se le pone «No logrado»: todavía nadie lo midió. */}
           {sinEmpezar ? (
             <>
-              <small>{aqui ? 'Aquí está Kusi · ' : ''}Todavía no empezó</small>
+              <small>{aqui ? `Aquí está ${mascota.nombre} · ` : ''}Todavía no empezó</small>
               <b>
                 {a.modo === 'juego'
                   ? 'Una prueba de 3 min dice dónde empieza'
@@ -2141,7 +2177,7 @@ function TarjetaParada({
           ) : (
             <>
               <small>
-                {aqui ? 'Aquí está Kusi · ' : 'Está en · '}
+                {aqui ? `Aquí está ${mascota.nombre} · ` : 'Está en · '}
                 {QUE_SIGNIFICA[pr.nivel === 'OK' ? 'L' : pr.nivel]?.estrategia ?? ''}
               </small>
               <b>{ESCALON[pr.nivel]?.replace(/^\S+\s/, '')}</b>
@@ -2798,6 +2834,7 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
 }
 
 function FiestaFigurita({ figurita, onCerrar }) {
+  const mascota = useMascota()
   return (
     <div className="fiesta" role="dialog" aria-modal="true" aria-label="¡Figurita nueva!">
       <div className="confeti" aria-hidden="true">
@@ -2822,12 +2859,25 @@ function FiestaFigurita({ figurita, onCerrar }) {
         <button type="button" className="jugar" onClick={onCerrar}>
           ¡A mi álbum!
         </button>
+        {mascota.figurita !== figurita.n ? (
+          <button
+            type="button"
+            className="enlace f-mascota"
+            onClick={() => {
+              mascota.elegir(figurita.n === 'Llama' ? null : figurita.n)
+              onCerrar()
+            }}
+          >
+            Elegirla de mascota en los juegos
+          </button>
+        ) : null}
       </div>
     </div>
   )
 }
 
 function Album({ hijo, total, onVolver }) {
+  const mascota = useMascota()
   const al = albumDe(total)
   const [abierta, setAbierta] = useState(null)
   return (
@@ -2840,7 +2890,8 @@ function Album({ hijo, total, onVolver }) {
       </h2>
       <p className="mini">
         Animales de Bolivia · {al.ganadas} de {ALBUM.length}. Una figurita cada 20 monedas. Toquen
-        una para leer su dato juntos.
+        una para leer su dato juntos y, si quieren, elegirla de mascota: los acompaña en los juegos
+        en lugar de Kusi.
       </p>
       <Bolsa hijo={hijo} total={total} />
       <div className="a-grid">
@@ -2857,6 +2908,9 @@ function Album({ hijo, total, onVolver }) {
             >
               <Figurita f={f} />
               <small>{tiene ? f.n : i === al.ganadas ? `🪙 ${(i + 1) * 20}` : '?'}</small>
+              {tiene && (mascota.figurita ?? 'Llama') === f.n ? (
+                <span className="a-mascota">Mascota</span>
+              ) : null}
             </button>
           )
         })}
@@ -2867,13 +2921,26 @@ function Album({ hijo, total, onVolver }) {
             {abierta.e} {abierta.n}
           </strong>
           <p>{abierta.d}</p>
-          <button
-            type="button"
-            className="oir"
-            onClick={() => hablar(`${abierta.n}. ${abierta.d}`)}
-          >
-            <Ic n={ICONO.sonido} /> Escuchar
-          </button>
+          <div className="a-botones">
+            <button
+              type="button"
+              className="oir"
+              onClick={() => hablar(`${abierta.n}. ${abierta.d}`)}
+            >
+              <Ic n={ICONO.sonido} /> Escuchar
+            </button>
+            {(mascota.figurita ?? 'Llama') === abierta.n ? (
+              <span className="a-es-mascota">✓ Es tu mascota</span>
+            ) : (
+              <button
+                type="button"
+                className="jugar a-elegir"
+                onClick={() => mascota.elegir(abierta.n === 'Llama' ? null : abierta.n)}
+              >
+                Elegir de mascota
+              </button>
+            )}
+          </div>
         </div>
       ) : null}
       <p className="ficha">
@@ -2887,6 +2954,7 @@ function Album({ hijo, total, onVolver }) {
 // ── Festejo: cada avance se nota ───────────────────────────────────────────────
 const COLORES_CONFETI = ['#f2b53a', '#2f7d55', '#48a174', '#e0892b', '#7cc4f2']
 function Fiesta({ tipo, a, pr, msg, onCerrar }) {
+  const mascota = useMascota()
   const grande =
     tipo === 'super' ? (
       <Ic n={ICONO.trofeo} className="grande" />
@@ -2929,7 +2997,9 @@ function Fiesta({ tipo, a, pr, msg, onCerrar }) {
       <div className={`f-caja ${tipo}`}>
         <div className={`f-emoji ${conConfeti ? 'f-rayos' : ''}`}>
           {grande}
-          {conConfeti ? <img className="kusi3d bien f-kusi" src={img3d(KUSI)} alt="" /> : null}
+          {conConfeti ? (
+            <img className="kusi3d bien f-kusi" src={img3d(mascota.img)} alt="" />
+          ) : null}
         </div>
         <h2>{titulo}</h2>
         {tipo === 'super' ? <p className="f-ins">{a.texto}</p> : null}
@@ -3224,7 +3294,7 @@ function Juego({
   const modos =
     reto || prueba || j.carrera || ordenar
       ? []
-      : largas
+      : largas || e.imagenes
         ? ['elige', 'vf']
         : ['elige', 'globos', 'vf']
   const modo = modos.includes(modoElegido) ? modoElegido : 'elige'
@@ -3514,7 +3584,11 @@ function Juego({
           />
         )}
         {e.contexto ? <div className="contexto">{e.contexto}</div> : null}
-        {e.visual ? <div dangerouslySetInnerHTML={{ __html: e.visual }} /> : null}
+        {e.torta ? (
+          <TortaFraccion key={`torta-${j.i}`} t={e.torta} resuelta={Boolean(j.marca)} />
+        ) : e.visual ? (
+          <div dangerouslySetInnerHTML={{ __html: e.visual }} />
+        ) : null}
         {j.pista ? (
           <div className="pista">
             <Ic n={ICONO.pista} /> <span>{j.pista}</span>
@@ -3600,7 +3674,7 @@ function Juego({
           <CuadernoCuentas key={`cc-${j.i}`} />
         ) : null}
         <div
-          className={`opciones ${largas ? 'largas' : ''} ${modo === 'globos' && !conMesa ? 'globos' : ''}`}
+          className={`opciones ${largas ? 'largas' : ''} ${e.imagenes ? 'con-imagenes' : ''} ${modo === 'globos' && !conMesa ? 'globos' : ''}`}
           hidden={ocultas || vfActivo || ordenar || Boolean(cuenta)}
         >
           {e.ops.map((o) => {
@@ -3620,8 +3694,18 @@ function Juego({
                 className={`op ${marcada}`}
                 disabled={Boolean(j.marca) || (e.descartadas ?? []).includes(s)}
                 onClick={() => responder(o)}
+                aria-label={e.imagenes?.[s] ? s : undefined}
               >
-                {esFraccion(o) ? (
+                {e.imagenes?.[s] ? (
+                  // El niño elige por la imagen; el nombre va chiquito debajo.
+                  <span className="op-imagen">
+                    <span
+                      className="op-dibujo"
+                      dangerouslySetInnerHTML={{ __html: e.imagenes[s] }}
+                    />
+                    <span className="op-nombre">{s}</span>
+                  </span>
+                ) : esFraccion(o) ? (
                   <span dangerouslySetInnerHTML={{ __html: frac(...s.split('/')) }} />
                 ) : (
                   s
@@ -3701,7 +3785,8 @@ function Juego({
 // banco de imágenes (el mismo estilo de los Packs); el gesto de cada momento
 // (salta, se inclina, piensa) lo hace la animación de juegosFamilia.css.
 function Llama({ estado }) {
-  return <img className={`kusi3d ${estado}`} src={img3d(KUSI)} alt="" aria-hidden="true" />
+  const mascota = useMascota()
+  return <img className={`kusi3d ${estado}`} src={img3d(mascota.img)} alt="" aria-hidden="true" />
 }
 /**
  * Meta del curso (dueño, 14-11-2026, eligió esto en vez de un ranking con
