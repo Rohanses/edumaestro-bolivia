@@ -1,11 +1,18 @@
 import { useState } from 'react'
-import { digitoDe, ponerNumero, valorDe } from '../../lib/juegosFamilia/abaco.js'
+import { dedoHacia, digitoDe, ponerNumero, valorDe } from '../../lib/juegosFamilia/abaco.js'
 import './abaco.css'
 
 const NOMBRES = ['U', 'D', 'C', 'UM', 'DM']
 
 /** El soroban: tocar una cuenta la lleva a la viga o la aleja, con las que la empujan. */
-export function Soroban({ estado, onMover, conDigitos = false, resaltar = null, verViga = false }) {
+export function Soroban({
+  estado,
+  onMover,
+  conDigitos = false,
+  resaltar = null,
+  verViga = false,
+  dedo = null,
+}) {
   const n = estado.length
   return (
     <div className={`ab-marco ${verViga ? 'ver-viga' : ''}`}>
@@ -21,6 +28,9 @@ export function Soroban({ estado, onMover, conDigitos = false, resaltar = null, 
                   aria-label={`${nombre}: cuenta de 5, ${v.cinco ? 'cuenta' : 'no cuenta'}`}
                   onClick={() => onMover(k, { cinco: !v.cinco })}
                 />
+                {dedo && dedo.k === k && dedo.cielo ? (
+                  <Dedo top={v.cinco ? 50 : 6} sube={dedo.sube} />
+                ) : null}
               </div>
               <div className="ab-viga" />
               <div className="ab-tierra">
@@ -37,6 +47,9 @@ export function Soroban({ estado, onMover, conDigitos = false, resaltar = null, 
                     />
                   )
                 })}
+                {dedo && dedo.k === k && !dedo.cielo ? (
+                  <Dedo top={(dedo.b < v.unos ? 6 : 46) + dedo.b * 34} sube={dedo.sube} />
+                ) : null}
               </div>
               <div className="ab-nombre">
                 {/* En 🌱 se ve cuánto vale cada varilla; después se lee el ábaco solo. */}
@@ -48,6 +61,22 @@ export function Soroban({ estado, onMover, conDigitos = false, resaltar = null, 
         })}
       </div>
     </div>
+  )
+}
+
+/**
+ * La mano fantasma de las apps de soroban: se posa sobre la cuenta que hay que
+ * tocar y hace el gesto hacia donde va (arriba o abajo, hacia la viga o lejos).
+ */
+function Dedo({ top, sube }) {
+  return (
+    <span
+      className={`ab-dedo ${sube ? 'sube' : 'baja'}`}
+      style={{ top: `${top + 8}px` }}
+      aria-hidden="true"
+    >
+      👆
+    </span>
   )
 }
 
@@ -120,6 +149,7 @@ export function TutorialAbaco({ onListo, hablar }) {
         conDigitos
         verViga={Boolean(p.viga)}
         resaltar={p.meta !== undefined && !logrado ? p.varilla : null}
+        dedo={p.meta !== undefined && !logrado ? dedoHacia(estado, p.meta) : null}
         onMover={(k, cambio) =>
           setEstado((e) => e.map((x, j) => (j === k ? { ...x, ...cambio } : x)))
         }

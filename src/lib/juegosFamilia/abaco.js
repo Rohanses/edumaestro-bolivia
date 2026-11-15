@@ -227,3 +227,19 @@ export const DEDOS = {
     'Amigos del 5: para sumar 4 sin cuentas libres, baja el 5 y quita 1. Amigos del 10: para sumar 9, sube 1 en la varilla de la izquierda y quita 1.',
   multiplicar: 'Suma el mismo número una vez tras otra. Toca «Revisar» después de cada vez.',
 }
+
+/** Para la mano del tutorial: qué cuenta tocar ahora para acercarse a `meta` (o null si ya está). */
+export function dedoHacia(estado, meta) {
+  const n = estado.length
+  const digitos = String(meta).padStart(n, '0').slice(-n).split('').map(Number)
+  for (let k = 0; k < n; k++) {
+    const v = estado[k],
+      d = digitos[k]
+    const cinco = d >= 5,
+      unos = d % 5
+    if (v.cinco !== cinco) return { k, cielo: true, sube: v.cinco }
+    if (v.unos < unos) return { k, cielo: false, b: v.unos, sube: true }
+    if (v.unos > unos) return { k, cielo: false, b: unos, sube: false }
+  }
+  return null
+}
