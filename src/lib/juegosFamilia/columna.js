@@ -33,8 +33,9 @@ function prestaAlguna(a, b) {
 export function vaEnColumna(nums, op) {
   if (!nums?.length || !nums.every(entero)) return false
   if (op === '+') return nums.length >= 2 && Math.max(...nums) >= 10 && llevaAlguna(nums)
+  // Restar de 20 en adelante: 16 − 7 se sabe de memoria en 1.°.
   if (op === '-')
-    return nums.length === 2 && nums[0] > nums[1] && nums[0] >= 10 && prestaAlguna(nums[0], nums[1])
+    return nums.length === 2 && nums[0] > nums[1] && nums[0] >= 20 && prestaAlguna(nums[0], nums[1])
   if (op === '×') {
     const [a, b] = nums
     // Por una cifra (2 a 9); por 10 o por 100 es cálculo mental y se elige.
@@ -67,11 +68,58 @@ export function cuentaDe(e) {
   }
   if (/frac/.test(String(e.pregunta))) return null
   const m = limpiar(e.pregunta).match(/^(?:¿Cuánto es )?(\d+) ([+−×-]) (\d+)(?: = \?|\?)$/)
-  if (!m) return null
+  if (!m) return cuentaDelProblema(e)
   const op = m[2] === '−' ? '-' : m[2]
   const nums = [Number(m[1]), Number(m[3])]
   if (!vaEnColumna(nums, op)) return null
   return String(resultado(nums, op)) === String(e.correcta) ? { nums, op } : null
+}
+
+/**
+ * Un problema con palabras que se resuelve con UNA cuenta de dos números que
+ * aparecen en el texto (dueño, 15-11-2026: «en todo el espacio familiar»).
+ * El niño primero elige el signo. Si hay más números, decimales, fracciones
+ * o la respuesta no sale de una sola cuenta, no se ofrece: para eso está el
+ * cuaderno de cuentas.
+ */
+export function cuentaDelProblema(e) {
+  const ok = Number(e?.correcta)
+  if (!Number.isInteger(ok) || ok < 0) return null
+  const texto = limpiar(`${e.pregunta ?? ''} ${e.contexto ?? ''}`)
+  // Decimales, horas, fracciones, porcentajes o una cuenta ya escrita con
+  // signos (negativos, «7 + ? = 12»): no es un problema de una sola cuenta.
+  if (/\d[.,:/]\d|frac|%|[+−×÷=-]/.test(texto)) return null
+  const nums = [...new Set((texto.match(/\d+/g) ?? []).map(Number))]
+  if (nums.length !== 2) return null
+  const [x, y] = nums
+  const a = Math.max(x, y),
+    b = Math.min(x, y)
+  const posibles = [
+    ['+', [x, y]],
+    ['-', [a, b]],
+    ['×', b <= 9 ? [a, b] : null],
+  ].filter(([op, n]) => n && resultado(n, op) === ok)
+  if (posibles.length !== 1) return null
+  const [op, n] = posibles[0]
+  return vaEnColumna(n, op) ? { nums: n, op, elegir: true } : null
+}
+
+/** Los signos para elegir en un problema: el × sólo cuando la cuenta es de multiplicar. */
+export const signosDe = (op) => (op === '×' ? ['+', '-', '×'] : ['+', '-'])
+
+/**
+ * Lo que el niño arma en el cuaderno de cuentas: dos números y un signo.
+ * Devuelve la cuenta o el motivo por el que todavía no se puede.
+ */
+export function armarDelCuaderno(a, op, b) {
+  const x = Number(a),
+    y = Number(b)
+  if (!/^\d{1,6}$/.test(String(a)) || !/^\d{1,6}$/.test(String(b)))
+    return { error: 'Escribe los dos números, sin comas ni puntos.' }
+  if (op === '-' && y > x) return { error: 'Para restar, arriba va el número más grande.' }
+  if (op === '×' && y > 9)
+    return { error: 'Para multiplicar aquí, abajo va un número de una cifra.' }
+  return { cuenta: { nums: [x, y], op } }
 }
 
 /**

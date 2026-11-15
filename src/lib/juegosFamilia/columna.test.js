@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   armar,
+  armarDelCuaderno,
+  cuentaDelProblema,
   casillaBien,
   cuentaDe,
   llevaA,
@@ -80,5 +82,36 @@ describe('operaciones en columna', () => {
         const c = cuentaDe(e)
         if (c) expect(String(c.nums[0] * c.nums[1])).toBe(String(e.correcta))
       }
+  })
+
+  it('un problema de una sola cuenta: el niño elige el signo', () => {
+    expect(
+      cuentaDelProblema({
+        pregunta: 'En la feria había 41 llamas y se fueron 19. ¿Cuántas quedan?',
+        correcta: 22,
+      }),
+    ).toEqual({ nums: [41, 19], op: '-', elegir: true })
+    expect(
+      cuentaDelProblema({
+        pregunta: 'Compra 3 cajas de 24 huevos. ¿Cuántos huevos?',
+        correcta: 72,
+      }),
+    ).toEqual({ nums: [24, 3], op: '×', elegir: true })
+    // Negativos, porcentajes, tres números o decimales: no.
+    expect(
+      cuentaDelProblema({ pregunta: 'La mínima fue −7 °C y la máxima 15 °C.', correcta: 22 }),
+    ).toBeNull()
+    expect(cuentaDelProblema({ pregunta: 'El 50 % de 100 = ?', correcta: 50 })).toBeNull()
+    expect(
+      cuentaDelProblema({ pregunta: 'Tenía 40, gastó 12 y 9. ¿Cuánto queda?', correcta: 19 }),
+    ).toBeNull()
+    expect(cuentaDelProblema({ pregunta: 'Cuesta Bs 1,50 y compra 12.', correcta: 18 })).toBeNull()
+  })
+
+  it('el cuaderno de cuentas pide el número grande arriba y multiplicar por una cifra', () => {
+    expect(armarDelCuaderno('125', '+', '78')).toEqual({ cuenta: { nums: [125, 78], op: '+' } })
+    expect(armarDelCuaderno('17', '-', '52').error).toContain('más grande')
+    expect(armarDelCuaderno('36', '×', '12').error).toContain('una cifra')
+    expect(armarDelCuaderno('', '+', '3').error).toContain('dos números')
   })
 })

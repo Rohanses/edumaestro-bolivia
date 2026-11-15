@@ -2,15 +2,19 @@ import { useMemo, useState } from 'react'
 import {
   SIGNO,
   armar,
+  armarDelCuaderno,
   casillaBien,
   comoEmpezar,
   lugar,
   porQue,
   primeraMal,
+  signosDe,
   todoBien,
   totalColumna,
 } from '../../lib/juegosFamilia/columna.js'
 import './columna.css'
+
+const NOMBRE_OP = { '+': '➕ Sumar', '-': '➖ Restar', '×': '✖️ Multiplicar' }
 
 /**
  * La cuenta en columna, como en el cuaderno (maqueta aprobada por el dueño el
@@ -148,12 +152,11 @@ export default function Columna({ cuenta, porColumna = true, pistaOp, onFin }) {
     return (
       <div className="columna">
         <div className="co-signos" role="group" aria-label="¿Qué cuenta haces?">
-          <button type="button" className="co-signo" onClick={() => elegirOp('+')}>
-            ➕ Sumar
-          </button>
-          <button type="button" className="co-signo" onClick={() => elegirOp('-')}>
-            ➖ Restar
-          </button>
+          {signosDe(cuenta.op).map((op) => (
+            <button key={op} type="button" className="co-signo" onClick={() => elegirOp(op)}>
+              {NOMBRE_OP[op]}
+            </button>
+          ))}
         </div>
         <p className={`co-msg ${msg.tipo}`} aria-live="polite">
           {msg.t}
@@ -279,6 +282,95 @@ export default function Columna({ cuenta, porColumna = true, pistaOp, onFin }) {
       <p className={`co-msg ${msg.tipo}`} aria-live="polite">
         {msg.t}
       </p>
+    </div>
+  )
+}
+
+/**
+ * El cuaderno de cuentas (dueño, 15-11-2026: la columna «en todo el espacio
+ * familiar»). En cualquier pregunta de matemática el niño puede abrirlo,
+ * escribir él mismo los dos números y el signo, y resolver la cuenta en
+ * columna con la revisión de siempre. No responde la pregunta ni cuenta como
+ * ayuda: es su hoja de cálculo, como el cuaderno al lado del celular.
+ */
+export function CuadernoCuentas({ titulo = '✏️ Hacer una cuenta en columna' }) {
+  const [abierto, setAbierto] = useState(false)
+  const [a, setA] = useState('')
+  const [b, setB] = useState('')
+  const [op, setOp] = useState('+')
+  const [cuenta, setCuenta] = useState(null)
+  const [error, setError] = useState('')
+  const [vez, setVez] = useState(0)
+  if (!abierto)
+    return (
+      <button type="button" className="cuaderno-abrir" onClick={() => setAbierto(true)}>
+        {titulo}
+      </button>
+    )
+  const empezar = () => {
+    const r = armarDelCuaderno(a.trim(), op, b.trim())
+    if (r.error) return setError(r.error)
+    setError('')
+    setCuenta(r.cuenta)
+    setVez((v) => v + 1)
+  }
+  const otra = () => {
+    setCuenta(null)
+    setA('')
+    setB('')
+  }
+  return (
+    <div className="cuaderno-cuentas" role="group" aria-label="Cuaderno de cuentas">
+      <div className="cc-cabeza">
+        <b>✏️ Mi cuaderno de cuentas</b>
+        <button
+          type="button"
+          className="cc-cerrar"
+          aria-label="Cerrar el cuaderno"
+          onClick={() => setAbierto(false)}
+        >
+          ✕
+        </button>
+      </div>
+      {cuenta ? (
+        <>
+          <Columna key={vez} cuenta={cuenta} onFin={() => {}} />
+          <button type="button" className="cc-otra" onClick={otra}>
+            Hacer otra cuenta
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="cc-ayuda">Escribe los números de tu cuenta y elige el signo.</p>
+          <div className="cc-armar">
+            <input
+              inputMode="numeric"
+              aria-label="Número de arriba"
+              value={a}
+              maxLength={6}
+              onChange={(ev) => setA(ev.target.value.replace(/\D/g, ''))}
+            />
+            <div className="cc-signos" role="group" aria-label="Signo">
+              {['+', '-', '×'].map((s) => (
+                <button key={s} type="button" aria-pressed={op === s} onClick={() => setOp(s)}>
+                  {SIGNO[s]}
+                </button>
+              ))}
+            </div>
+            <input
+              inputMode="numeric"
+              aria-label="Número de abajo"
+              value={b}
+              maxLength={6}
+              onChange={(ev) => setB(ev.target.value.replace(/\D/g, ''))}
+            />
+          </div>
+          {error ? <p className="cc-error">{error}</p> : null}
+          <button type="button" className="cc-hacer" onClick={empezar}>
+            Ponerla en columna ›
+          </button>
+        </>
+      )}
     </div>
   )
 }

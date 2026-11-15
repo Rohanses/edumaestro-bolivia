@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '../../test/domTesting.js'
-import Columna from './Columna.jsx'
+import Columna, { CuadernoCuentas } from './Columna.jsx'
 
 const tecla = (d) =>
   fireEvent.click(
@@ -91,5 +91,24 @@ describe('La cuenta en columna', () => {
       [...document.querySelectorAll('.co-signo')].find((b) => b.textContent.includes('Restar')),
     )
     expect(document.querySelector('.co-cuenta')).toBeTruthy()
+  })
+
+  it('el cuaderno de cuentas: arma la cuenta que escribe el niño y la pone en columna', () => {
+    render(<CuadernoCuentas />)
+    fireEvent.click(
+      [...document.querySelectorAll('button')].find((b) =>
+        b.textContent.includes('Hacer una cuenta'),
+      ),
+    )
+    const [arriba, abajo] = document.querySelectorAll('.cc-armar input')
+    fireEvent.change(arriba, { target: { value: '17' } })
+    fireEvent.change(abajo, { target: { value: '52' } })
+    fireEvent.click(document.querySelector('.cc-signos button[aria-pressed="false"]'))
+    fireEvent.click(document.querySelector('.cc-hacer'))
+    expect(document.querySelector('.cc-error').textContent).toContain('más grande')
+    fireEvent.change(arriba, { target: { value: '52' } })
+    fireEvent.change(abajo, { target: { value: '17' } })
+    fireEvent.click(document.querySelector('.cc-hacer'))
+    expect(document.querySelector('.co-cuenta').textContent.replace(/\s/g, '')).toContain('52')
   })
 })
