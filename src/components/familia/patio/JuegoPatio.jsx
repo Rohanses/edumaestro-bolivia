@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { RETOS_PATIO, cursosAbiertos } from '../../../lib/juegosFamilia/patio.js'
 import { sumarSegundos } from '../../../lib/juegosFamilia/progreso.js'
 import { img3d } from '../../../lib/juegosFamilia/imagenes3d.js'
+import { CuadernoCuentas } from '../Columna.jsx'
 import './patio.css'
 
 /**
@@ -243,6 +244,7 @@ function Ronda({ juego, hijo, grado, modo, id, nivel, cabeza, compa, onSalir, on
           {sub ? <small>{sub}</small> : null}
         </div>
         <Area reto={reto} valor={valor} setValor={cambiar} listo={listo} nivel={nivel} />
+        {juego.cuentas && !listo ? <CuadernoCuentas key={`cc-${i}`} /> : null}
         <div className="pt-botones">
           {listo ? (
             <button type="button" className="pt-btn" onClick={siguiente}>

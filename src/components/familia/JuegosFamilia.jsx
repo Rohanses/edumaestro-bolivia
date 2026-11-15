@@ -17,7 +17,7 @@ import {
 import { SEP } from '../../lib/juegosFamilia/variantes.js'
 import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tiendita.js'
 import Tiendita from './Tiendita.jsx'
-import Columna from './Columna.jsx'
+import Columna, { CuadernoCuentas } from './Columna.jsx'
 import { cuentaDe } from '../../lib/juegosFamilia/columna.js'
 import PatioEscena from './patio/PatioEscena.jsx'
 import JuegoPatio from './patio/JuegoPatio.jsx'
@@ -3426,6 +3426,11 @@ function Juego({
               </button>
             )}
           </>
+        ) : null}
+        {/* El cuaderno de cuentas: en toda pregunta de Matemática que no va ya en
+            columna, para que haga sus cuentas como en el cuaderno. */}
+        {!cuenta && !j.marca && !j.carrera && !prueba && a.area === 'mat' && !ordenar ? (
+          <CuadernoCuentas key={`cc-${j.i}`} />
         ) : null}
         <div
           className={`opciones ${largas ? 'largas' : ''} ${modo === 'globos' && !conMesa ? 'globos' : ''}`}

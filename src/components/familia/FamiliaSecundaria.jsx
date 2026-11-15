@@ -65,6 +65,7 @@ import {
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
 import './juegosFamilia.css'
+import { CuadernoCuentas } from './Columna.jsx'
 import './familiaSecundaria.css'
 
 /**
@@ -1175,6 +1176,7 @@ function Juego({
           </div>
         ) : null}
         <div className="pregunta">{e.pregunta}</div>
+        {c.k === 'log' && !prueba && !j.marca ? <CuadernoCuentas key={`cc-${j.i}`} /> : null}
         {j.conPista && !j.marca ? (
           <div className="pista">
             💡 <span>{j.intentos ? `${e.pista} Intenta otra vez.` : e.pista}</span>
