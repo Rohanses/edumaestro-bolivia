@@ -5,6 +5,9 @@ import {
   esCuentaFamilia,
   esPaquetePromo,
   esPromoFamilia,
+  claveFamiliaPara,
+  hijosDePromo,
+  precioFamiliaPara,
   planDePromo,
   promoAbierta,
   separarPromo,
@@ -15,6 +18,11 @@ const paquetes = [
   { clave: 'ilimitado-2026', creditos: 0, precio: 33 },
   { clave: 'completo', creditos: 20, precio: 25 },
   { clave: 'ilimitado-familia-2026', creditos: 0, precio: 30 },
+  ...[1, 2, 3, 4, 5].map((n) => ({
+    clave: `ilimitado-familia-2026-h${n}`,
+    creditos: 0,
+    precio: 30 + 20 * (n - 1),
+  })),
 ]
 
 describe('promo ilimitado hasta diciembre', () => {
@@ -41,9 +49,10 @@ describe('promo ilimitado hasta diciembre', () => {
     expect(r.paquetes.some(esPaquetePromo)).toBe(false)
   })
 
-  it('a la cuenta de familia le toca la de Bs 30, y ninguna promo va entre los paquetes', () => {
+  it('a la cuenta de familia le toca la de Bs 30 por hijo, y ninguna promo va entre los paquetes', () => {
     const r = separarPromo(paquetes, { familia: true, ahora: Date.parse('2026-11-10T12:00:00Z') })
     expect(r.promo?.precio).toBe(30)
+    expect(r.promo?.clave).toBe('ilimitado-familia-2026-h1')
     expect(r.paquetes.map((p) => p.clave)).toEqual(['basico', 'completo'])
     expect(esPromoFamilia(r.promo)).toBe(true)
     expect(esCuentaFamilia({ tipo_cuenta: 'familia' })).toBe(true)
@@ -57,5 +66,31 @@ describe('promo ilimitado hasta diciembre', () => {
   it('deja la cuenta ilimitada hasta el 31-12', () => {
     expect(planDePromo()).toEqual({ plan: 'pro', plan_vence: '2026-12-31' })
     expect(PROMO_ILIMITADO.precio).toBe(33)
+  })
+
+  it('familia: Bs 30 el primer hijo y Bs 20 cada hermano (dueño, 15-11-2026)', () => {
+    expect([1, 2, 3, 4, 5].map(precioFamiliaPara)).toEqual([30, 50, 70, 90, 110])
+    expect(claveFamiliaPara(3)).toBe('ilimitado-familia-2026-h3')
+    // Más de 5 se paga como 5; 0 hijos registrados, como 1.
+    expect(claveFamiliaPara(8)).toBe('ilimitado-familia-2026-h5')
+    expect(claveFamiliaPara(0)).toBe('ilimitado-familia-2026-h1')
+  })
+
+  it('familia: abre ya elegida la cantidad de hijos registrados y ofrece de 1 a 5', () => {
+    const ahora = Date.parse('2026-11-15T12:00:00Z')
+    const r = separarPromo(paquetes, { familia: true, hijos: 2, ahora })
+    expect(r.promo?.precio).toBe(50)
+    expect(r.opciones.map((p) => p.precio)).toEqual([30, 50, 70, 90, 110])
+    expect(r.paquetes.some(esPaquetePromo)).toBe(false)
+  })
+
+  it('cada promo abre sus hijos; quien pagó la de antes conserva 5', () => {
+    expect(hijosDePromo('ilimitado-familia-2026-h2')).toBe(2)
+    expect(hijosDePromo('ilimitado-familia-2026')).toBe(5)
+    expect(hijosDePromo('ilimitado-2026')).toBe(5)
+    expect(hijosDePromo('basico')).toBe(0)
+    expect(hijosDePromo(null)).toBe(0)
+    expect(esPromoFamilia({ clave: 'ilimitado-familia-2026-h4' })).toBe(true)
+    expect(esPaquetePromo({ clave: 'ilimitado-familia-2026-h4' })).toBe(true)
   })
 })

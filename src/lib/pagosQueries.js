@@ -93,6 +93,28 @@ export async function fetchMiComprobante() {
 }
 
 /**
+ * La última promo ilimitada APROBADA de la cuenta (su `paquete_clave`), para
+ * saber cuántos hijos abre (promo de familia por estudiante, 15-11-2026).
+ * null si no hay ninguna o si algo falla: quien llama decide el respaldo.
+ */
+export async function fetchMiPromoAprobada() {
+  await authReady
+  const uid = (await supabase.auth.getSession()).data.session?.user?.id
+  if (!uid) return null
+  const { data, error } = await supabase
+    .from('comprobantes_pago')
+    .select('paquete_clave, created_at')
+    .eq('user_id', uid)
+    .eq('estado', 'aprobado')
+    .like('paquete_clave', 'ilimitado%')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) return null
+  return data?.paquete_clave ?? null
+}
+
+/**
  * Sube la imagen del comprobante y crea la solicitud en estado 'pendiente'.
  *
  * `paqueteClave` viaja sólo como REFERENCIA de qué se compró: cuántos créditos
