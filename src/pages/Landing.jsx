@@ -87,78 +87,62 @@ const FAQ = [
   },
 ]
 
-// Una puerta de entrada. En el celular va acostada (foto a la izquierda) para que
-// las dos entren en la primera pantalla; en computadora, de pie.
-const TONOS = {
-  primary: {
-    borde: 'ring-primary/20 hover:ring-primary/40',
-    brillo: 'from-primary/10',
-    etiqueta: 'bg-primary/10 text-primary',
-    boton: 'btn-grad text-white',
-    link: 'text-primary hover:bg-primary/10',
-    check: 'text-primary',
+// Una mitad de la pantalla de entrada. En el celular las dos mitades van una
+// encima de otra y ocupan juntas la pantalla; en computadora, lado a lado.
+const LADOS = {
+  maestro: {
+    fondo: 'bg-[linear-gradient(160deg,#2a6fd6_0%,#1e5bb8_45%,#0b3a86_100%)]',
+    boton: 'bg-white text-primary-dark',
   },
-  success: {
-    borde: 'ring-success/20 hover:ring-success/40',
-    brillo: 'from-success/10',
-    etiqueta: 'bg-success/10 text-success',
-    boton: 'bg-success text-white hover:opacity-90',
-    link: 'text-success hover:bg-success/10',
-    check: 'text-success',
+  familia: {
+    fondo: 'bg-[linear-gradient(160deg,#3f9a68_0%,#286b48_50%,#164a30_100%)]',
+    boton: 'bg-white text-success',
   },
 }
 
-function Puerta({ tono, imagen, etiqueta, titulo, puntos, entrar, crear }) {
-  const t = TONOS[tono]
+function Mitad({ lado, imagen, etiqueta, titulo, frase, entrar, crear }) {
+  const l = LADOS[lado]
   return (
     <div
-      className={`relative flex flex-col overflow-hidden rounded-3xl bg-card p-4 shadow-[0_8px_30px_-12px_rgba(42,38,34,0.25)] ring-1 transition-shadow md:p-6 ${t.borde}`}
+      className={`group relative flex flex-1 items-center overflow-hidden px-6 py-8 text-white md:justify-center md:px-10 ${l.fondo}`}
     >
+      {/* Círculos de luz de fondo: dan profundidad sin depender de una foto grande. */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b ${t.brillo} to-transparent`}
+        className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl md:h-96 md:w-96"
         aria-hidden="true"
       />
-      <div className="relative flex gap-4 md:flex-col">
+      <div
+        className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-black/10 blur-2xl"
+        aria-hidden="true"
+      />
+      <div className="relative flex w-full max-w-md items-center gap-5 md:flex-col md:text-center">
         <img
           src={imagen}
           alt=""
-          className="h-24 w-24 shrink-0 rounded-2xl object-cover shadow-sm md:h-40 md:w-full"
+          className="h-28 w-28 shrink-0 rounded-[1.75rem] object-cover shadow-2xl ring-4 ring-white/25 transition-transform duration-300 group-hover:scale-[1.03] md:h-52 md:w-52 md:rounded-[2.5rem]"
         />
-        <div className="min-w-0">
-          <span
-            className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${t.etiqueta}`}
-          >
-            {etiqueta}
-          </span>
-          <p className="mt-1.5 font-display text-xl font-extrabold leading-tight text-slate-900">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/70">{etiqueta}</p>
+          <p className="mt-1 font-display text-[1.7rem] font-extrabold leading-[1.05] md:text-4xl">
             {titulo}
           </p>
-          <ul className="mt-2 space-y-0.5 text-sm text-slate-600">
-            {puntos.map((p) => (
-              <li key={p} className="flex items-center gap-1.5">
-                <span className={`font-bold ${t.check}`} aria-hidden="true">
-                  ✓
-                </span>
-                {p}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-2 text-sm text-white/85 md:text-base">{frase}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 md:justify-center">
+            <Link
+              to={entrar.to}
+              onClick={entrar.track ? () => track(entrar.track) : undefined}
+              className={`inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-sm font-bold shadow-lg transition-transform duration-150 active:scale-[0.97] md:text-base ${l.boton}`}
+            >
+              {entrar.texto} <span aria-hidden="true">→</span>
+            </Link>
+            <Link
+              to={crear.to}
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
+            >
+              {crear.texto}
+            </Link>
+          </div>
         </div>
-      </div>
-      <div className="relative mt-4 grid grid-cols-2 gap-2 md:mt-6 md:grid-cols-1">
-        <Link
-          to={entrar.to}
-          onClick={entrar.track ? () => track(entrar.track) : undefined}
-          className={`flex min-h-[48px] items-center justify-center gap-1 rounded-2xl px-3 text-center text-sm font-bold transition-transform duration-150 active:scale-[0.97] md:text-base ${t.boton}`}
-        >
-          {entrar.texto} <span aria-hidden="true">→</span>
-        </Link>
-        <Link
-          to={crear.to}
-          className={`flex min-h-[48px] items-center justify-center rounded-2xl px-3 text-center text-sm font-semibold transition-transform duration-150 active:scale-[0.97] ${t.link}`}
-        >
-          {crear.texto}
-        </Link>
       </div>
     </div>
   )
@@ -168,64 +152,55 @@ export default function Landing() {
   useEffect(() => track('landing_vista'), [])
   return (
     <main className="min-h-screen">
-      <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">
-        {/* Encabezado: sin «Crear cuenta» de maestro arriba; «Ingresar» baja a las dos puertas. */}
-        <header className="flex items-center justify-between gap-3">
-          <Logo size={40} conNombre />
-          <a
-            href="#entrar"
-            className="rounded-full border border-border bg-card/80 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-transform duration-150 active:scale-[0.97]"
-          >
-            Ingresar
-          </a>
-        </header>
-
-        {/* Héroe neutral: lo primero que se ve son las dos puertas, sin bajar. */}
-        <section id="entrar" className="animar-entrada pb-6 pt-8 md:pb-10 md:pt-12">
-          <div className="text-center">
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1 text-xs font-semibold text-slate-600 ring-1 ring-border">
-              <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-              Para maestros y familias de Bolivia
-            </p>
-            <h1 className="mx-auto mt-4 max-w-2xl text-[2rem] font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-5xl">
-              ¿Cómo quieres entrar?
-            </h1>
-            <p className="mx-auto mt-3 max-w-md text-base text-slate-600">
-              Elige tu espacio. Cada uno tiene su propia cuenta.
-            </p>
+      {/* Pantalla de entrada completa: dos mitades, una para cada espacio. Nadie
+          tiene que bajar para encontrar su puerta. */}
+      <section id="entrar" className="relative flex min-h-[100svh] flex-col">
+        <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 py-4 md:px-8">
+          <div className="rounded-2xl bg-white/90 px-2.5 py-1.5 shadow-sm backdrop-blur">
+            <Logo size={32} conNombre />
           </div>
-
-          <div className="mx-auto mt-7 grid max-w-4xl gap-4 md:grid-cols-2 md:gap-5">
-            <Puerta
-              tono="primary"
-              imagen="/familia/3d/esc-escuela-rural.webp"
-              etiqueta="Maestros"
-              titulo="Soy maestra o maestro"
-              puntos={['PDC listos en minutos', 'Cuaderno pedagógico', 'Evaluaciones']}
-              entrar={{ to: '/login', texto: 'Entrar como maestro' }}
-              crear={{ to: '/register', texto: 'Crear cuenta gratis' }}
-            />
-            <Puerta
-              tono="success"
-              imagen="/familia/3d/guia-familia.webp"
-              etiqueta="Familias"
-              titulo="Soy mamá o papá"
-              puntos={['Juegos de 10 minutos', 'Ves cómo avanza tu hijo', '3 días gratis']}
-              entrar={{
-                to: '/familia/entrar',
-                texto: 'Entrar como familia',
-                track: 'landing_familia',
-              }}
-              crear={{ to: '/familia/entrar', texto: 'Crear cuenta de familia' }}
-            />
-          </div>
-
-          <p className="mx-auto mt-5 flex max-w-2xl items-start justify-center gap-2 text-center text-xs text-slate-500">
-            <img src="/familia/3d/ic-medalla.webp" alt="" className="h-4 w-4" />
-            Familias: basado en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes
-            2026 del Ministerio de Educación
+          <p className="hidden rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm backdrop-blur md:block">
+            ¿Cómo quieres entrar?
           </p>
-        </section>
+        </header>
+        <div className="flex flex-1 flex-col md:flex-row">
+          <Mitad
+            lado="maestro"
+            imagen="/familia/3d/esc-escuela-rural.webp"
+            etiqueta="Maestros"
+            titulo="Soy maestra o maestro"
+            frase="PDC listos en minutos, cuaderno pedagógico y evaluaciones."
+            entrar={{ to: '/login', texto: 'Entrar como maestro' }}
+            crear={{ to: '/register', texto: 'Crear cuenta gratis' }}
+          />
+          <Mitad
+            lado="familia"
+            imagen="/familia/3d/guia-familia.webp"
+            etiqueta="Familias"
+            titulo="Soy mamá o papá"
+            frase="Juegos de 10 minutos para que tu hijo avance. 3 días gratis."
+            entrar={{
+              to: '/familia/entrar',
+              texto: 'Entrar como familia',
+              track: 'landing_familia',
+            }}
+            crear={{ to: '/familia/entrar', texto: 'Crear cuenta de familia' }}
+          />
+        </div>
+        <a
+          href="#mas"
+          className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-slate-700 shadow-sm md:block"
+        >
+          Conoce más ↓
+        </a>
+      </section>
+
+      <div id="mas" className="mx-auto max-w-4xl px-4 py-6 md:px-8">
+        <p className="mx-auto flex max-w-2xl items-start justify-center gap-2 text-center text-xs text-slate-500">
+          <img src="/familia/3d/ic-medalla.webp" alt="" className="h-4 w-4" />
+          Familias: basado en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes
+          2026 del Ministerio de Educación
+        </p>
 
         {/* Para maestros: el texto de antes, ahora debajo de las puertas. */}
         <section className="py-6 text-center">
