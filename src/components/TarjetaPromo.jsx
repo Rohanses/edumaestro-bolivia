@@ -1,6 +1,7 @@
 import {
   HIJOS_PROMO,
   PROMO_ILIMITADO,
+  ULTIMO_DIA_FAMILIA_TEXTO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
   diasParaComprar,
@@ -14,8 +15,8 @@ import {
  * no tendría sentido) y tiene que verse como lo que es, una oferta con fecha.
  */
 export default function TarjetaPromo({ promo, opciones = [], elegida, onElegir }) {
-  const dias = diasParaComprar()
   const familia = esPromoFamilia(promo)
+  const dias = diasParaComprar(undefined, { familia })
   const hijos = hijosDePromo(promo?.clave)
   return (
     <div className="space-y-2">
@@ -52,13 +53,13 @@ export default function TarjetaPromo({ promo, opciones = [], elegida, onElegir }
         </span>
         <span className="mt-1 block text-sm text-slate-600">
           {familia
-            ? `Bs. ${PROMO_ILIMITADO.precioFamilia} por estudiante y Bs. ${PROMO_ILIMITADO.precioHermano} desde el segundo hijo. Todos los juegos abiertos hasta el ${VENCE_TEXTO}, sin pagar el Pase. Tus créditos quedan guardados.`
+            ? `Bs. ${PROMO_ILIMITADO.precioFamilia} por estudiante y Bs. ${PROMO_ILIMITADO.precioHermano} desde el segundo hijo. Todos los juegos abiertos hasta el ${VENCE_TEXTO}. Se paga una sola vez con QR, sin créditos.`
             : `PDC, herramientas del Cuaderno y Packs didácticos sin gastar créditos hasta el ${VENCE_TEXTO}, y los juegos de hasta ${HIJOS_PROMO} hijos en el Espacio familia. Tus créditos quedan guardados para el próximo año.`}
         </span>
         <span className="mt-2 block text-xs font-semibold text-accent-strong">
           {dias <= 1
             ? 'Hoy es el último día para comprarla'
-            : `Se compra hasta el ${ULTIMO_DIA_TEXTO} · quedan ${dias} días`}
+            : `Se compra hasta el ${familia ? ULTIMO_DIA_FAMILIA_TEXTO : ULTIMO_DIA_TEXTO} · quedan ${dias} días`}
         </span>
       </button>
       {/* Por estudiante (15-11-2026): la familia elige cuántos hijos paga. */}

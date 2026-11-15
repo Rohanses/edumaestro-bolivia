@@ -57,6 +57,7 @@ import { esIlimitado } from '../lib/planes.js'
 import {
   HIJOS_PROMO,
   PROMO_ILIMITADO,
+  ULTIMO_DIA_FAMILIA_TEXTO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
   hijosDePromo,
@@ -202,12 +203,18 @@ export default function Familia() {
     if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? conNombreLegible(h) : x)))
     refreshProfile()
   }
-  // El pase se paga con créditos (dueño, 06-11-2026): el saldo de la cuenta y
-  // la misma recarga por QR que usan los maestros.
+  // Hasta el 31-12 la familia paga SÓLO la promo por hijo, con QR y sin
+  // créditos (dueño, 15-11-2026): la pantalla del pase la ofrece a ella. Lo de
+  // créditos (06-11-2026) queda para cuando cierre la promo.
+  const promoFamilia = promoAbierta(undefined, { familia: true })
   const cuenta = {
     saldo: profile?.creditos ?? 0,
     admin: sinCobro,
-    onRecargar: () => abrirRecarga('familia-pase', { hijos: (propios ?? []).length }),
+    promo: promoFamilia,
+    onRecargar: () =>
+      abrirRecarga(promoFamilia ? 'promo-familia' : 'familia-pase', {
+        hijos: (propios ?? []).length,
+      }),
   }
   // Un hijo propio que ya se unió con el código del maestro se muestra una sola
   // vez: con lo que manda el maestro.
@@ -459,7 +466,7 @@ export default function Familia() {
               la prueba. */}
           {profile &&
             !ilimitado &&
-            promoAbierta() &&
+            promoAbierta(undefined, { familia: profile.tipo_cuenta === 'familia' }) &&
             (conPromo || profile.tipo_cuenta === 'familia') && (
               <button
                 type="button"
@@ -470,11 +477,13 @@ export default function Familia() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-slate-900">
                     {profile.tipo_cuenta === 'familia'
-                      ? `Juegos ilimitados hasta el ${VENCE_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} por hijo, Bs. ${PROMO_ILIMITADO.precioHermano} desde el segundo`
+                      ? `Juegos ilimitados hasta el ${VENCE_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} el primer hijo, Bs. ${PROMO_ILIMITADO.precioHermano} cada hermano`
                       : `Todo ilimitado hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precio}, también tus hijos`}
                   </span>
                   <span className="block text-xs text-slate-600">
-                    Última promoción del año · se compra hasta el {ULTIMO_DIA_TEXTO}
+                    {profile.tipo_cuenta === 'familia'
+                      ? `Pago único con QR, sin créditos · se compra hasta el ${ULTIMO_DIA_FAMILIA_TEXTO}`
+                      : `Última promoción del año · se compra hasta el ${ULTIMO_DIA_TEXTO}`}
                   </span>
                 </span>
                 <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>

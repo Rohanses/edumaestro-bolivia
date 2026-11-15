@@ -59,6 +59,17 @@ describe('promo ilimitado hasta diciembre', () => {
     expect(esCuentaFamilia({ tipo_cuenta: 'docente' })).toBe(false)
   })
 
+  it('familia: se compra hasta el 31-12, aunque la del maestro ya cerró (dueño, 15-11-2026)', () => {
+    const despues = Date.parse('2026-11-25T12:00:00Z')
+    expect(promoAbierta(despues)).toBe(false)
+    expect(promoAbierta(despues, { familia: true })).toBe(true)
+    expect(promoAbierta(Date.parse('2026-12-31T23:59:00-04:00'), { familia: true })).toBe(true)
+    expect(promoAbierta(Date.parse('2027-01-01T00:00:00-04:00'), { familia: true })).toBe(false)
+    expect(diasParaComprar(Date.parse('2026-12-31T10:00:00-04:00'), { familia: true })).toBe(1)
+    expect(separarPromo(paquetes, { familia: true, ahora: despues }).promo?.precio).toBe(30)
+    expect(separarPromo(paquetes, { ahora: despues }).promo).toBeNull()
+  })
+
   it('sin la fila en la base no hay promo', () => {
     expect(separarPromo(paquetes.filter((p) => !esPaquetePromo(p))).promo).toBeNull()
   })

@@ -181,7 +181,9 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
         })
         setElegido(
           ps.find((p) => reanudar && p.clave === reanudar.clave) ??
-            (promo && String(origen).startsWith('promo') ? promo : null) ??
+            (promo && (String(origen).startsWith('promo') || esCuentaFamilia(profile))
+              ? promo
+              : null) ??
             normales.find((p) => p.destacado) ??
             normales[0],
         )
@@ -289,6 +291,9 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
     hijos,
   })
   const promo = esIlimitado(profile) ? null : promoCatalogo
+  // Las familias pagan sólo la promo hasta el 31-12, sin créditos (dueño,
+  // 15-11-2026): con la promo a la vista no se les muestran paquetes.
+  const soloPromo = Boolean(promo) && esCuentaFamilia(profile)
   const esPromo = esPaquetePromo(elegido)
   const queRecibe = esPromoFamilia(elegido)
     ? `♾️ Juegos ilimitados para ${textoHijos(hijosDePromo(elegido?.clave))} hasta el ${VENCE_TEXTO}`
@@ -298,7 +303,7 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
 
   const indice = PASOS.indexOf(paso)
   const titulo = {
-    elegir: 'Recargar créditos',
+    elegir: soloPromo ? 'Juegos ilimitados' : 'Recargar créditos',
     pagar: `Paga Bs. ${elegido?.precio ?? ''} con tu QR`,
     comprobante: 'Sube tu comprobante',
     listo: '¡Listo!',
@@ -333,13 +338,20 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
           <div className="h-32 animate-pulse rounded-xl bg-slate-100" />
         ) : paso === 'elegir' ? (
           <>
-            <p className="text-sm text-slate-600">
-              Tus créditos <strong>no vencen nunca</strong> y entran al instante, apenas subas el
-              comprobante.{' '}
-              {String(origen).includes('familia') || esCuentaFamilia(profile)
-                ? 'El pase de cada hijo usa 5 créditos la semana o 10 el mes.'
-                : 'Cada PDC nuevo usa entre 1 y 4 según cuántas materias lleve.'}
-            </p>
+            {soloPromo ? (
+              <p className="text-sm text-slate-600">
+                Todos los juegos abiertos hasta el {VENCE_TEXTO}. Elige para cuántos hijos, paga con
+                el QR y sube el comprobante.
+              </p>
+            ) : (
+              <p className="text-sm text-slate-600">
+                Tus créditos <strong>no vencen nunca</strong> y entran al instante, apenas subas el
+                comprobante.{' '}
+                {String(origen).includes('familia') || esCuentaFamilia(profile)
+                  ? 'El pase de cada hijo usa 5 créditos la semana o 10 el mes.'
+                  : 'Cada PDC nuevo usa entre 1 y 4 según cuántas materias lleve.'}
+              </p>
+            )}
             {promo && (
               <TarjetaPromo
                 promo={esPromoFamilia(elegido) ? elegido : promo}
@@ -348,11 +360,13 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
                 onElegir={setElegido}
               />
             )}
-            <PaquetesCreditos
-              paquetes={deCreditos}
-              valor={elegido?.clave ?? null}
-              onElegir={setElegido}
-            />
+            {soloPromo ? null : (
+              <PaquetesCreditos
+                paquetes={deCreditos}
+                valor={elegido?.clave ?? null}
+                onElegir={setElegido}
+              />
+            )}
             <Button
               className="w-full"
               size="lg"
