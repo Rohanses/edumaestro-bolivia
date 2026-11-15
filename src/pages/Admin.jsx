@@ -7,7 +7,14 @@ import Select from '../components/ui/Select.jsx'
 import Modal from '../components/ui/Modal.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 import { CREDITOS_POR_PAQUETE, planVigente } from '../lib/planes.js'
-import { esPaquetePromo, esPromoFamilia, planDePromo, VENCE_TEXTO } from '../lib/promoIlimitado.js'
+import {
+  esPaquetePromo,
+  esPromoFamilia,
+  hijosDePromo,
+  planDePromo,
+  textoHijos,
+  VENCE_TEXTO,
+} from '../lib/promoIlimitado.js'
 import { colegiosDeFamilias } from '../lib/familiaQueries.js'
 import { TIPOS_NEE } from '../components/AdaptacionesCurriculares.jsx'
 import {
@@ -1168,7 +1175,9 @@ function Comprobantes({ onRevisado = () => {} }) {
   const aprobarPromo = async (c, cambiado) => {
     const ok = await confirmar({
       titulo: 'Activar promo ilimitada',
-      mensaje: `${c.usuario?.nombre_completo || c.usuario?.email} tendrá todo ilimitado (PDC, Cuaderno, Packs y los juegos de todos sus hijos) hasta el ${VENCE_TEXTO}. Sus créditos quedan guardados para enero.`,
+      mensaje: esPromoFamilia({ clave: claveFinal(c) })
+        ? `${c.usuario?.nombre_completo || c.usuario?.email} tendrá los juegos ilimitados para ${textoHijos(hijosDePromo(claveFinal(c)))} (los primeros que registró) hasta el ${VENCE_TEXTO}. Revisa que el comprobante sea de Bs. ${c.monto}.`
+        : `${c.usuario?.nombre_completo || c.usuario?.email} tendrá todo ilimitado (PDC, Cuaderno, Packs y los juegos de hasta 5 hijos) hasta el ${VENCE_TEXTO}. Sus créditos quedan guardados para enero.`,
       textoConfirmar: 'Activar',
     })
     if (!ok) return
@@ -1278,7 +1287,9 @@ function Comprobantes({ onRevisado = () => {} }) {
               </div>
               <Badge variant="blue" className="shrink-0">
                 {esPaquetePromo({ clave: c.paquete_clave })
-                  ? `♾️ Promo ${esPromoFamilia({ clave: c.paquete_clave }) ? 'familia ' : ''}ilimitada hasta el ${VENCE_TEXTO}`
+                  ? esPromoFamilia({ clave: c.paquete_clave })
+                    ? `♾️ Promo familia · ${textoHijos(hijosDePromo(c.paquete_clave))} hasta el ${VENCE_TEXTO}`
+                    : `♾️ Promo ilimitada hasta el ${VENCE_TEXTO}`
                   : `${c.paquete_clave ? `${c.paquete_clave} · ` : ''}⚡ ${creditosDeComprobante(c)}`}
               </Badge>
             </div>

@@ -59,8 +59,10 @@ import {
   PROMO_ILIMITADO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
+  hijosDePromo,
   promoAbierta,
 } from '../lib/promoIlimitado.js'
+import { fetchMiPromoAprobada } from '../lib/pagosQueries.js'
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
 import { cargarProgreso } from '../lib/juegosFamilia/progreso.js'
 import { MATERIAS, totalMonedas } from '../lib/juegosFamilia/escalera.js'
@@ -105,6 +107,9 @@ export default function Familia() {
   // frontend sale antes que la migración): entonces sólo se entra con código.
   const [propios, setPropios] = useState(null)
   const [practica, setPractica] = useState(null)
+  // Cuántos hijos abre la promo que pagó la cuenta (por estudiante desde el
+  // 15-11-2026). Mientras no se sabe, los HIJOS_PROMO de siempre.
+  const [hijosPagados, setHijosPagados] = useState(HIJOS_PROMO)
   // El enlace del maestro (/familia?codigo=…): se guarda antes de mandar a
   // crear la cuenta y, al volver, el código ya está puesto.
   const [conCodigo, setConCodigo] = useState(() => tomarCodigoDeLaUrl() || codigoPendiente())
@@ -137,6 +142,19 @@ export default function Familia() {
     }
   }, [setVista])
 
+  const ilimitado = esIlimitado(profile)
+  useEffect(() => {
+    if (!ilimitado) return
+    let vivo = true
+    fetchMiPromoAprobada().then((clave) => {
+      // Sin comprobante de promo (plan puesto a mano desde el panel): lo de siempre.
+      if (vivo) setHijosPagados(hijosDePromo(clave) || HIJOS_PROMO)
+    })
+    return () => {
+      vivo = false
+    }
+  }, [ilimitado])
+
   useEffect(() => {
     if (!user) return
     // Volvió de crear su cuenta con Google desde aquí: se marca como familia.
@@ -167,12 +185,12 @@ export default function Familia() {
   // que poder probar todo, igual que no gasta créditos en los PDC.
   // Lo mismo una cuenta con acceso ilimitado vigente (promo hasta el 31-12,
   // lib/promoIlimitado.js): todos sus hijos juegan sin Pase.
-  // La promo cubre a los primeros HIJOS_PROMO hijos registrados (dueño,
-  // 07-11-2026); desde el siguiente se paga el Pase de siempre.
+  // La promo cubre a los primeros hijos registrados: HIJOS_PROMO con la del
+  // maestro o la de familia de antes, y los que se pagaron con la de familia
+  // por estudiante (15-11-2026). Desde el siguiente se paga el Pase de siempre.
   const indiceHijo = propio ? (propios ?? []).findIndex((h) => h.id === propio.id) : -1
   const sinCobro =
-    profile?.rol === 'admin' ||
-    (esIlimitado(profile) && indiceHijo >= 0 && indiceHijo < HIJOS_PROMO)
+    profile?.rol === 'admin' || (ilimitado && indiceHijo >= 0 && indiceHijo < hijosPagados)
   const pase = propio ? estadoPaseHijo(propio, undefined, { admin: sinCobro }) : null
   // Refuerzo en casa (08-11-2026): el aprendizaje que mandó su maestro con el código.
   const delCodigo = propio?.codigo ? hijos?.find((h) => h.codigo === propio.codigo) : null
@@ -189,7 +207,7 @@ export default function Familia() {
   const cuenta = {
     saldo: profile?.creditos ?? 0,
     admin: sinCobro,
-    onRecargar: () => abrirRecarga('familia-pase'),
+    onRecargar: () => abrirRecarga('familia-pase', { hijos: (propios ?? []).length }),
   }
   // Un hijo propio que ya se unió con el código del maestro se muestra una sola
   // vez: con lo que manda el maestro.
@@ -436,26 +454,32 @@ export default function Familia() {
           {/* Mientras todos sus hijos están en los días gratis, la promo no va
               primero: una familia que recién entra ve a su hijo, no un cobro
               (09-11-2026). Aparece cuando algún hijo terminó la prueba. */}
-          {profile && !esIlimitado(profile) && promoAbierta() && conPromo && (
-            <button
-              type="button"
-              onClick={() => abrirRecarga('promo-familia')}
-              className="flex w-full items-center gap-3 rounded-2xl border-2 border-accent/50 bg-accent/5 p-3.5 text-left transition-colors hover:border-accent"
-            >
-              <img src="/promo/ic-infinito.webp" alt="" className="h-9 w-auto shrink-0" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-slate-900">
-                  {profile.tipo_cuenta === 'familia'
-                    ? `Hasta ${HIJOS_PROMO} hijos ilimitados hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precioFamilia}`
-                    : `Todo ilimitado hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precio}, también tus hijos`}
+          {/* La promo por estudiante se está vendiendo ahora (15-11-2026): la
+              cuenta de familia la ve desde el primer día, no recién al terminar
+              la prueba. */}
+          {profile &&
+            !ilimitado &&
+            promoAbierta() &&
+            (conPromo || profile.tipo_cuenta === 'familia') && (
+              <button
+                type="button"
+                onClick={() => abrirRecarga('promo-familia', { hijos: (propios ?? []).length })}
+                className="flex w-full items-center gap-3 rounded-2xl border-2 border-accent/50 bg-accent/5 p-3.5 text-left transition-colors hover:border-accent"
+              >
+                <img src="/promo/ic-infinito.webp" alt="" className="h-9 w-auto shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-slate-900">
+                    {profile.tipo_cuenta === 'familia'
+                      ? `Juegos ilimitados hasta el ${VENCE_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} por hijo, Bs. ${PROMO_ILIMITADO.precioHermano} desde el segundo`
+                      : `Todo ilimitado hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precio}, también tus hijos`}
+                  </span>
+                  <span className="block text-xs text-slate-600">
+                    Última promoción del año · se compra hasta el {ULTIMO_DIA_TEXTO}
+                  </span>
                 </span>
-                <span className="block text-xs text-slate-600">
-                  Última promoción del año · se compra hasta el {ULTIMO_DIA_TEXTO}
-                </span>
-              </span>
-              <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
-            </button>
-          )}
+                <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
+              </button>
+            )}
           {/* «Lo siento muy vacío» (dueño, 07-11-2026): el Inicio era sólo la
               tarjeta del hijo. Ahora dice qué hacer hoy, cómo va cada hijo y
               para qué sirve: al lado en la computadora, debajo en el celular. */}
