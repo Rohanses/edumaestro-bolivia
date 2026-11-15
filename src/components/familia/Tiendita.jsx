@@ -20,6 +20,8 @@ import {
 } from '../../lib/juegosFamilia/tiendita.js'
 import { img3d, ICONO } from '../../lib/juegosFamilia/imagenes3d.js'
 import { sumarSegundos } from '../../lib/juegosFamilia/progreso.js'
+import Columna from './Columna.jsx'
+import { vaEnColumna } from '../../lib/juegosFamilia/columna.js'
 import './tiendita.css'
 
 /*
@@ -182,12 +184,49 @@ function AyudaDinero({ el }) {
 }
 
 /** Teclas de la caja: 1.er error abre la pizarrita; el 2.º explica y espera. */
-function Teclas({ pregunta, ok, extra, nv, ayuda, porque, onDecir, onFin }) {
+function Teclas({ pregunta, ok, extra, nv, ayuda, porque, cuenta, onDecir, onFin }) {
   const [ops] = useState(() => opcionesTienda(ok, extra, nv))
+  // En columna (dueño, 15-11-2026): si la cuenta lleva o presta, el niño la
+  // escribe como en el cuaderno, con los precios a la vista en el mostrador.
+  const conColumna = Boolean(
+    cuenta && cuenta.nums.length <= 5 && vaEnColumna(cuenta.nums, cuenta.op),
+  )
+  const [enColumna, setEnColumna] = useState(conColumna)
+  const [vio, setVio] = useState(false)
   const [malas, setMalas] = useState([])
   const [bien, setBien] = useState(false)
   const [ayudo, setAyudo] = useState(false)
   const explica = malas.length >= 2
+  if (enColumna)
+    return (
+      <div className="panel teclas">
+        <div className="pregunta">{pregunta}</div>
+        <Columna
+          cuenta={cuenta}
+          porColumna={nv !== 'L' && nv !== 'C'}
+          onFin={({ fallos, vio: v }) => {
+            if (v) {
+              SON.mal()
+              return setVio(true)
+            }
+            SON.bien()
+            vibrar(30)
+            onFin(fallos ? 'ayuda' : 'solo')
+          }}
+        />
+        {vio ? (
+          <div className="fila">
+            <button type="button" className="btn" onClick={() => onFin('no')}>
+              Entendí, sigamos ›
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="columna-otra" onClick={() => setEnColumna(false)}>
+            Prefiero elegir el precio
+          </button>
+        )}
+      </div>
+    )
   const tocar = (v) => {
     if (bien || explica) return
     if (Math.abs(v - ok) < 1e-6) {
@@ -524,6 +563,7 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
     panel = (
       <Teclas
         key={`sumar-${visita}`}
+        cuenta={{ nums: r.elegidos.map((x) => x.v), op: '+' }}
         nv={nv}
         pregunta={
           modo === 'vender' ? 'Marca en la caja: ¿cuánto le cobras?' : '¿Cuánto es en total?'
@@ -641,6 +681,7 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
     panel = (
       <Teclas
         key={`cn-${visita}`}
+        cuenta={{ nums: [r.pagado, r.total], op: '-' }}
         nv={nv}
         pregunta="¿Cuánto cambio te da doña Rosa?"
         ok={r.cambio}
@@ -689,6 +730,7 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
     panel = (
       <Teclas
         key={`cc-${visita}`}
+        cuenta={{ nums: [r.paga, r.total], op: '-' }}
         nv={nv}
         pregunta="¿Cuánto cambio le das?"
         ok={r.cambio}
@@ -786,6 +828,7 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
     panel = (
       <Teclas
         key={`sp-${visita}-${r.intento}`}
+        cuenta={{ nums: r.elegidos.map((x) => x.v), op: '+' }}
         nv={nv}
         pregunta="¿Cuánto suma lo que elegiste?"
         ok={r.total}
@@ -830,6 +873,7 @@ export default function Tiendita({ a, pr, hijo, onSalir, onTerminar }) {
     panel = (
       <Teclas
         key={`so-${visita}`}
+        cuenta={{ nums: [r.presu, r.total], op: '-' }}
         nv={nv}
         pregunta={`Tienes ${bs(r.presu)}. ¿Cuánto te sobra?`}
         ok={r.sobra}

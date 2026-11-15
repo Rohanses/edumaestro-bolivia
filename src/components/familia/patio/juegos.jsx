@@ -110,6 +110,8 @@ function AreaBalanza({ reto, valor, setValor, listo }) {
 
 export const BALANZA = {
   id: 'balanza',
+  // Tiene sumas y restas: se puede abrir el cuaderno de cuentas.
+  cuentas: true,
   titulo: 'La balanza de la feria',
   ic: '⚖️',
   saludo: (h) =>
@@ -202,6 +204,8 @@ function AreaGeoplano({ valor, setValor, listo }) {
 
 export const GEOPLANO = {
   id: 'geoplano',
+  // Tiene sumas y restas: se puede abrir el cuaderno de cuentas.
+  cuentas: true,
   titulo: 'El geoplano',
   ic: '📐',
   saludo: (h) =>
@@ -322,6 +326,8 @@ function AreaMedidas({ reto, valor, setValor, listo }) {
 
 export const MEDIDAS = {
   id: 'medidas',
+  // Tiene sumas y restas: se puede abrir el cuaderno de cuentas.
+  cuentas: true,
   titulo: 'El sastre y el albañil',
   ic: '📏',
   saludo: (h) =>
@@ -401,6 +407,8 @@ function AreaEncuesta({ reto, valor, setValor, listo }) {
 
 export const ENCUESTA = {
   id: 'encuesta',
+  // Tiene sumas y restas: se puede abrir el cuaderno de cuentas.
+  cuentas: true,
   titulo: 'La encuesta del curso',
   ic: '📊',
   saludo: (h) =>

@@ -210,6 +210,8 @@ export const GEN = {
           visual: '<div class="visual grande">🚌</div>',
           correcta: a + b,
           ops: opciones(a + b, [a - b, a + b + 10, a + b - 10, a + b + 1]),
+          // En columna: el niño elige si suma o resta y después la escribe.
+          columna: { nums: [a, b], op: '+', elegir: true },
           pista: '¿Suben o bajan? Si suben, son más: hay que sumar.',
           hablar: `En el micro van ${a} personas. Suben ${b}. ¿Cuántas van ahora?`,
         }
@@ -221,6 +223,7 @@ export const GEN = {
         visual: '<div class="visual grande">🃏</div>',
         correcta: a - b,
         ops: opciones(a - b, [a + b, a - b + 10, a - b - 10, a - b + 1]),
+        columna: { nums: [a, b], op: '-', elegir: true },
         pista: 'Si regala, le quedan menos: hay que restar.',
         hablar: `Juan tenía ${a} figuritas. Le regaló ${b} a su primo. ¿Cuántas le quedan?`,
       }

@@ -1,0 +1,432 @@
+/* La cuenta en columna, con el aspecto del camino: casillas grandes, teclas de
+   color con canto. Cabe en un celular de 360 px con 4 columnas. */
+.columna {
+  --co-tinta: #2b2620;
+  --co-suave: #6f665c;
+  --co-linea: #e7dfd3;
+  --co-celda: #fbf7f0;
+  --co-morado: #6a4bd6;
+  --co-verde: #2fae68;
+  --co-naranja: #ee6a4f;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  width: 100%;
+  font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+}
+.columna .co-cuenta {
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.columna .co-fila {
+  display: grid;
+  grid-template-columns: 34px repeat(var(--n), minmax(0, 56px));
+  gap: 6px;
+  align-items: center;
+  width: min(100%, calc(34px + var(--n) * 62px));
+}
+.columna .co-signo-col {
+  font-size: 38px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--co-suave);
+}
+.columna .co-dig {
+  position: relative;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--co-tinta);
+  border-radius: 12px;
+}
+.juegos-familia .columna button.co-dig,
+.tiendita .columna button.co-dig {
+  border: 0;
+  background: rgb(106 75 214 / 0.07);
+  color: var(--co-tinta);
+  font:
+    800 44px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.columna .co-dig.tachado::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  height: 4px;
+  background: var(--co-naranja);
+  transform: rotate(-20deg);
+  border-radius: 2px;
+}
+.columna .co-nuevo {
+  position: absolute;
+  top: -14px;
+  right: -4px;
+  font-size: 20px;
+  color: var(--co-naranja);
+}
+.juegos-familia .columna .co-lleva,
+.tiendita .columna .co-lleva,
+.columna .co-lleva {
+  height: 34px;
+  border: 2px dashed var(--co-linea);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font:
+    800 22px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+  color: var(--co-morado);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.columna .co-lleva.vacio {
+  border-color: transparent;
+}
+.columna .co-raya {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--co-tinta);
+  margin: 2px 0 4px;
+}
+.juegos-familia .columna .co-celda,
+.tiendita .columna .co-celda,
+.columna .co-celda {
+  height: 62px;
+  border: 3px solid var(--co-linea);
+  border-radius: 14px;
+  background: var(--co-celda);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font:
+    800 42px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+  color: var(--co-tinta);
+  cursor: pointer;
+}
+.juegos-familia .columna .co-celda.activa,
+.juegos-familia .columna .co-lleva.activa,
+.tiendita .columna .co-celda.activa,
+.tiendita .columna .co-lleva.activa {
+  border-color: var(--co-morado);
+  border-style: solid;
+  box-shadow: 0 0 0 4px rgb(106 75 214 / 0.2);
+}
+.juegos-familia .columna .co-celda.bien,
+.tiendita .columna .co-celda.bien {
+  border-color: var(--co-verde);
+  background: rgb(47 174 104 / 0.12);
+}
+.juegos-familia .columna .co-celda.visto,
+.tiendita .columna .co-celda.visto {
+  border-color: var(--co-morado);
+  background: rgb(106 75 214 / 0.1);
+}
+.juegos-familia .columna .co-celda.mal,
+.tiendita .columna .co-celda.mal {
+  border-color: var(--co-naranja);
+  background: rgb(238 106 79 / 0.12);
+  animation: co-tiembla 0.3s;
+}
+@keyframes co-tiembla {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .columna .co-celda.mal {
+    animation: none !important;
+  }
+}
+.columna .co-teclado {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  width: min(100%, 360px);
+}
+.juegos-familia .columna .co-tecla,
+.tiendita .columna .co-tecla,
+.columna .co-tecla {
+  --canto: #1f7a4a;
+  border: 0;
+  border-radius: 16px;
+  min-height: 52px;
+  padding: 0;
+  font:
+    800 28px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(180deg, #4cc884, #2fae68);
+  box-shadow: 0 5px 0 var(--canto);
+}
+.columna .co-tecla:nth-child(4n + 2) {
+  --canto: #b8800a;
+  background: linear-gradient(180deg, #ffc83d, #f2a91c);
+}
+.columna .co-tecla:nth-child(4n + 3) {
+  --canto: #2459a8;
+  background: linear-gradient(180deg, #5aa5f5, #3683e0);
+}
+.columna .co-tecla:nth-child(4n + 4) {
+  --canto: #b94a2e;
+  background: linear-gradient(180deg, #ff8a6a, #ee6a4f);
+}
+.columna .co-tecla:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--canto);
+}
+.columna .co-acciones {
+  display: flex;
+  gap: 8px;
+  width: min(100%, 360px);
+}
+.juegos-familia .columna .co-btn,
+.tiendita .columna .co-btn,
+.columna .co-btn {
+  flex: 1;
+  border: 0;
+  border-radius: 16px;
+  padding: 11px 14px;
+  font:
+    800 17px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.juegos-familia .columna .co-btn.prim,
+.tiendita .columna .co-btn.prim {
+  background: linear-gradient(180deg, #3aa36f, #1f6b45);
+  color: #fff;
+  box-shadow: 0 5px 0 #123b27;
+}
+.juegos-familia .columna .co-btn.sec,
+.tiendita .columna .co-btn.sec {
+  background: #fff;
+  color: var(--co-tinta);
+  border: 1px solid var(--co-linea);
+  box-shadow: 0 4px 0 var(--co-linea);
+}
+.columna .co-msg {
+  margin: 0;
+  width: min(100%, 360px);
+  background: var(--co-celda);
+  border: 2px solid var(--co-linea);
+  border-radius: 16px;
+  padding: 10px 12px;
+  font:
+    700 16px 'Nunito',
+    system-ui,
+    sans-serif;
+  line-height: 1.35;
+  color: var(--co-tinta);
+  text-align: left;
+}
+.columna .co-msg.bien {
+  border-color: var(--co-verde);
+}
+.columna .co-msg.mal {
+  border-color: var(--co-naranja);
+}
+.columna .co-msg.pista {
+  border-color: var(--co-morado);
+}
+.columna .co-signos {
+  display: flex;
+  gap: 10px;
+}
+.juegos-familia .columna .co-signo,
+.tiendita .columna .co-signo,
+.columna .co-signo {
+  border: 0;
+  border-radius: 16px;
+  padding: 12px 18px;
+  font:
+    800 22px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+  color: #fff;
+  background: linear-gradient(180deg, #8b6cf0, #6a4bd6);
+  box-shadow: 0 5px 0 #4a31a3;
+  cursor: pointer;
+}
+.columna-otra {
+  justify-self: center;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+/* En la tiendita el panel de la caja es oscuro: la cuenta va en su hoja clara. */
+.tiendita .panel .columna {
+  background: #fffaf2;
+  border-radius: 20px;
+  padding: 12px 10px;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.15);
+}
+.tiendita .panel .columna-otra {
+  color: #fff;
+}
+
+/* El cuaderno de cuentas: una hoja clara que se abre debajo de la pregunta. */
+.juegos-familia .cuaderno-abrir,
+.tiendita .cuaderno-abrir,
+.fs-juego .cuaderno-abrir,
+.cuaderno-abrir {
+  justify-self: center;
+  border: 2px dashed #b9a98f;
+  background: #fffaf2;
+  color: #5b4a33;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font:
+    800 15px 'Nunito',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.cuaderno-cuentas {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  background: #fffaf2;
+  border: 2px solid #e7dfd3;
+  border-radius: 20px;
+  padding: 12px;
+  color: #2b2620;
+  /* Hoja cuadriculada, como el cuaderno. */
+  background-image:
+    linear-gradient(rgb(106 75 214 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(106 75 214 / 0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.cuaderno-cuentas .cc-cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font:
+    800 17px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+}
+.juegos-familia .cuaderno-cuentas .cc-cerrar,
+.cuaderno-cuentas .cc-cerrar {
+  border: 0;
+  background: #efe7da;
+  color: #2b2620;
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.cuaderno-cuentas .cc-ayuda,
+.cuaderno-cuentas .cc-error {
+  margin: 0;
+  font:
+    700 15px 'Nunito',
+    system-ui,
+    sans-serif;
+}
+.cuaderno-cuentas .cc-error {
+  color: #b23c22;
+}
+.cuaderno-cuentas .cc-armar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.cuaderno-cuentas .cc-armar input {
+  min-width: 0;
+  height: 56px;
+  border: 3px solid #e7dfd3;
+  border-radius: 14px;
+  background: #fff;
+  color: #2b2620;
+  text-align: center;
+  font:
+    800 30px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+}
+.cuaderno-cuentas .cc-armar input:focus {
+  outline: none;
+  border-color: #6a4bd6;
+}
+.cuaderno-cuentas .cc-signos {
+  display: grid;
+  gap: 4px;
+}
+.juegos-familia .cuaderno-cuentas .cc-signos button,
+.cuaderno-cuentas .cc-signos button {
+  border: 2px solid #e7dfd3;
+  background: #fff;
+  color: #2b2620;
+  border-radius: 10px;
+  width: 44px;
+  height: 34px;
+  font:
+    800 22px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  padding: 0;
+}
+.juegos-familia .cuaderno-cuentas .cc-signos button[aria-pressed='true'],
+.cuaderno-cuentas .cc-signos button[aria-pressed='true'] {
+  background: #6a4bd6;
+  border-color: #6a4bd6;
+  color: #fff;
+}
+.juegos-familia .cuaderno-cuentas .cc-hacer,
+.juegos-familia .cuaderno-cuentas .cc-otra,
+.cuaderno-cuentas .cc-hacer,
+.cuaderno-cuentas .cc-otra {
+  border: 0;
+  border-radius: 16px;
+  padding: 11px 14px;
+  font:
+    800 17px 'Baloo 2',
+    'Nunito',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  background: linear-gradient(180deg, #3aa36f, #1f6b45);
+  color: #fff;
+  box-shadow: 0 5px 0 #123b27;
+}
+.juegos-familia .cuaderno-cuentas .cc-otra,
+.cuaderno-cuentas .cc-otra {
+  background: #fff;
+  color: #2b2620;
+  border: 1px solid #e7dfd3;
+  box-shadow: 0 4px 0 #e7dfd3;
+}
