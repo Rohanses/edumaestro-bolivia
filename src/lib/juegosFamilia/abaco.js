@@ -243,3 +243,31 @@ export function dedoHacia(estado, meta) {
   }
   return null
 }
+
+const LUGARES = [
+  ['unidad', 'unidades'],
+  ['decena', 'decenas'],
+  ['centena', 'centenas'],
+  ['unidad de mil', 'unidades de mil'],
+  ['decena de mil', 'decenas de mil'],
+]
+/**
+ * Cómo se forma el número del ábaco, en palabras (dueño, 15-11-2026: «que
+ * mencione cuánto vale cada uno y cómo se forman los números»):
+ * «17 = 1 decena + 7 unidades (5 + 1 + 1)».
+ */
+export function formaDe(estado) {
+  const n = estado.length
+  const partes = []
+  estado.forEach((v, k) => {
+    const d = digitoDe(v)
+    if (!d) return
+    const [uno, varios] = LUGARES[n - 1 - k]
+    const cuentas = [...(v.cinco ? [5] : []), ...Array(v.unos).fill(1)]
+    partes.push(
+      `${d} ${d === 1 ? uno : varios}${cuentas.length > 1 ? ` (${cuentas.join(' + ')})` : ''}`,
+    )
+  })
+  const total = valorDe(estado)
+  return partes.length ? `${total} = ${partes.join(' + ')}` : '0: ninguna cuenta toca la viga'
+}

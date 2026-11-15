@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { dedoHacia, digitoDe, ponerNumero, valorDe } from '../../lib/juegosFamilia/abaco.js'
+import {
+  dedoHacia,
+  digitoDe,
+  formaDe,
+  ponerNumero,
+  valorDe,
+} from '../../lib/juegosFamilia/abaco.js'
 import './abaco.css'
 
 const NOMBRES = ['U', 'D', 'C', 'UM', 'DM']
@@ -12,6 +18,7 @@ export function Soroban({
   resaltar = null,
   verViga = false,
   dedo = null,
+  explicar = false,
 }) {
   const n = estado.length
   return (
@@ -27,7 +34,9 @@ export function Soroban({
                   className={`ab-cuenta ${v.cinco ? 'on' : ''}`}
                   aria-label={`${nombre}: cuenta de 5, ${v.cinco ? 'cuenta' : 'no cuenta'}`}
                   onClick={() => onMover(k, { cinco: !v.cinco })}
-                />
+                >
+                  5
+                </button>
                 {dedo && dedo.k === k && dedo.cielo ? (
                   <Dedo top={v.cinco ? 50 : 6} sube={dedo.sube} />
                 ) : null}
@@ -44,7 +53,9 @@ export function Soroban({
                       style={{ '--b': b }}
                       aria-label={`${nombre}: cuenta de 1, ${on ? 'cuenta' : 'no cuenta'}`}
                       onClick={() => onMover(k, { unos: on ? b : b + 1 })}
-                    />
+                    >
+                      1
+                    </button>
                   )
                 })}
                 {dedo && dedo.k === k && !dedo.cielo ? (
@@ -60,6 +71,11 @@ export function Soroban({
           )
         })}
       </div>
+      {explicar ? (
+        <p className="ab-forma" aria-live="polite">
+          {formaDe(estado)}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -150,6 +166,7 @@ export function TutorialAbaco({ onListo, hablar }) {
         verViga={Boolean(p.viga)}
         resaltar={p.meta !== undefined && !logrado ? p.varilla : null}
         dedo={p.meta !== undefined && !logrado ? dedoHacia(estado, p.meta) : null}
+        explicar
         onMover={(k, cambio) =>
           setEstado((e) => e.map((x, j) => (j === k ? { ...x, ...cambio } : x)))
         }
