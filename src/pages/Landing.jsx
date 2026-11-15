@@ -82,91 +82,89 @@ export default function Landing() {
   return (
     <main className="min-h-screen">
       <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">
-        {/* Encabezado */}
+        {/* Encabezado: sin «Crear cuenta» de maestro arriba; «Ingresar» baja a las dos puertas. */}
         <header className="flex items-center justify-between gap-3">
           <Logo size={40} conNombre />
-          <nav className="flex items-center gap-2">
-            <Link
-              to="/login"
-              className="rounded-xl px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
-            >
-              Ingresar
-            </Link>
-            <Link
-              to="/register"
-              className="btn-grad rounded-xl px-4 py-2 text-sm font-medium text-white"
-            >
-              Crear cuenta
-            </Link>
-          </nav>
+          <a
+            href="#entrar"
+            className="rounded-xl px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+          >
+            Ingresar
+          </a>
         </header>
 
-        {/* Héroe */}
-        <section className="animar-entrada py-12 text-center md:py-16">
+        {/* Héroe neutral: lo primero que se ve son las dos puertas, sin bajar. */}
+        <section id="entrar" className="animar-entrada py-8 text-center md:py-12">
           <p className="mb-3 inline-block rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-slate-600">
-            Para maestras y maestros de Bolivia · RM N° 0001/2026
+            Para maestros y familias de Bolivia
           </p>
           <h1 className="mx-auto max-w-2xl text-3xl font-bold leading-tight text-slate-900 md:text-4xl">
-            Tu Plan de Desarrollo Curricular, listo en minutos
+            ¿Quién eres?
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-slate-600">
-            PDCFast es el generador de PDC de Bolivia: arma tu plan de Inicial, Primaria,
-            Secundaria o Modular Multigrado con el catálogo curricular — eliges los temas, la app
-            sugiere el plan completo y lo descargas en Word.
+          <p className="mx-auto mt-2 max-w-xl text-base text-slate-600">
+            Elige tu espacio. Cada uno tiene su propia cuenta.
           </p>
-          {/* Maestros y familias entran por puertas distintas: la misma pareja de
-              botones para los dos hacía que un padre terminara en el registro del
-              maestro (y le pidiera unidad educativa y créditos). */}
-          <p className="mt-8 text-sm font-semibold text-slate-700">¿Cómo quieres entrar?</p>
-          <div className="mx-auto mt-3 grid max-w-3xl gap-3 text-left sm:grid-cols-2">
-            <div className="flex flex-col rounded-2xl border-2 border-primary/30 bg-card p-5 shadow-sm">
-              <p className="text-3xl" aria-hidden="true">
-                📘
+          <div className="mx-auto mt-6 grid max-w-3xl grid-cols-2 gap-3 text-left">
+            <div className="flex flex-col rounded-2xl border-2 border-primary/40 bg-card p-4 shadow-sm md:p-5">
+              <p className="text-4xl md:text-5xl" aria-hidden="true">👩‍🏫</p>
+              <p className="mt-2 text-base font-bold leading-tight text-slate-900 md:text-lg">
+                Soy maestra o maestro
               </p>
-              <p className="mt-2 text-lg font-bold text-slate-900">Soy maestra o maestro</p>
-              <p className="mt-1 flex-1 text-sm text-slate-600">
-                Arma tus PDC y lleva tu cuaderno pedagógico.
+              <p className="mt-1 flex-1 text-xs text-slate-600 md:text-sm">
+                PDC, cuaderno pedagógico y evaluaciones.
               </p>
-              <Link
-                to="/register"
-                className="btn-grad mt-4 rounded-xl px-6 py-3 text-center text-base font-medium text-white"
-              >
-                Crear mi cuenta gratis
-              </Link>
               <Link
                 to="/login"
-                className="mt-2 rounded-xl px-6 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+                className="btn-grad mt-3 rounded-xl px-3 py-3 text-center text-sm font-medium text-white md:text-base"
               >
-                Ya tengo cuenta de maestro
+                Entrar como maestro
+              </Link>
+              <Link
+                to="/register"
+                className="mt-1 rounded-xl px-2 py-2 text-center text-xs font-semibold text-primary hover:bg-primary/10 md:text-sm"
+              >
+                Crear cuenta gratis
               </Link>
             </div>
-            <div className="flex flex-col rounded-2xl border-2 border-success/30 bg-success/5 p-5 shadow-sm">
-              <p className="text-3xl" aria-hidden="true">
-                👨‍👩‍👧
+            <div className="flex flex-col rounded-2xl border-2 border-success/40 bg-success/5 p-4 shadow-sm md:p-5">
+              <p className="text-4xl md:text-5xl" aria-hidden="true">👨‍👩‍👧</p>
+              <p className="mt-2 text-base font-bold leading-tight text-slate-900 md:text-lg">
+                Soy mamá o papá
               </p>
-              <p className="mt-2 text-lg font-bold text-slate-900">Soy mamá o papá</p>
-              <p className="mt-1 flex-1 text-sm text-slate-600">
-                Actividades de 10 a 15 minutos para ayudar a tu hijo en casa con los aprendizajes
-                fundamentales de su curso. Gratis.
-              </p>
-              {/* El respaldo oficial es lo que le da confianza a una familia: no son
-                  tareas inventadas, son los aprendizajes que el Ministerio prioriza. */}
-              <p className="mt-2 rounded-lg bg-success/10 px-2.5 py-1.5 text-xs font-medium text-success">
-                Basado en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026
-                del Ministerio de Educación
+              <p className="mt-1 flex-1 text-xs text-slate-600 md:text-sm">
+                Juegos de 10 minutos para que tu hijo avance. 3 días gratis.
               </p>
               <Link
                 to="/familia/entrar"
                 onClick={() => track('landing_familia')}
-                className="mt-4 rounded-xl bg-success px-6 py-3 text-center text-base font-medium text-white transition-opacity hover:opacity-90"
+                className="mt-3 rounded-xl bg-success px-3 py-3 text-center text-sm font-medium text-white hover:opacity-90 md:text-base"
               >
-                Entrar al Espacio familia
+                Entrar como familia
               </Link>
-              <p className="mt-2 py-2.5 text-center text-xs text-slate-500">
-                Para crear tu cuenta o entrar si ya la tienes
-              </p>
+              <Link
+                to="/familia/entrar"
+                className="mt-1 rounded-xl px-2 py-2 text-center text-xs font-semibold text-success hover:bg-success/10 md:text-sm"
+              >
+                Crear cuenta de familia
+              </Link>
             </div>
           </div>
+          <p className="mx-auto mt-3 max-w-xl text-xs text-slate-500">
+            🏅 Familias: basado en la Estrategia Nacional de Fortalecimiento de Logro de
+            Aprendizajes 2026 del Ministerio de Educación
+          </p>
+        </section>
+
+        {/* Para maestros: el texto de antes, ahora debajo de las puertas. */}
+        <section className="py-6 text-center">
+          <h2 className="mx-auto max-w-2xl text-2xl font-bold leading-tight text-slate-900">
+            Para maestros: tu PDC listo en minutos
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-base text-slate-600">
+            PDCFast es el generador de PDC de Bolivia: arma tu plan de Inicial, Primaria,
+            Secundaria o Modular Multigrado con el catálogo curricular — eliges los temas, la app
+            sugiere el plan completo y lo descargas en Word.
+          </p>
         </section>
 
         {/* Cómo funciona */}
