@@ -351,10 +351,28 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('h1').textContent).toBe('Patio de juegos de Mateo')
   })
 
+  it('el tutorial del ábaco avanza sólo cuando el ábaco marca el número pedido', async () => {
+    await montar()
+    fireEvent.click(document.querySelector('.patio-boton'))
+    fireEvent.click(document.querySelectorAll('.patio-juego')[1])
+    const sig = () => screen.getByRole('button', { name: 'Siguiente ›' })
+    fireEvent.click(sig())
+    expect(document.querySelector('.ab-tut-texto').textContent).toContain('Sube una')
+    expect(sig().disabled).toBe(true)
+    const unidades = document.querySelectorAll('.ab-tutorial .ab-varilla')[1]
+    fireEvent.click(unidades.querySelector('.ab-tierra .ab-cuenta'))
+    expect(sig().disabled).toBe(false)
+    fireEvent.click(sig())
+    expect(document.querySelector('.ab-tut-texto').textContent).toContain('forma el 4')
+  })
+
   it('el ábaco del patio cierra la ronda en su aprendizaje y vuelve al patio', async () => {
     await montar()
     fireEvent.click(document.querySelector('.patio-boton'))
     fireEvent.click(document.querySelectorAll('.patio-juego')[1])
+    // La primera vez sale el tutorial; se puede saltar.
+    expect(document.querySelector('.ab-tutorial')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Saltar' }))
     // 3.°: formar, sumar y multiplicar sumando.
     expect(document.querySelectorAll('.pt-modo')).toHaveLength(3)
     fireEvent.click(document.querySelector('.pt-modo'))

@@ -751,7 +751,7 @@ const V3 = {
           const t = rnd(3, 9),
             a = rnd(4, 10)
           return ordena({
-            pregunta: `Tabla del ${t} hacia atrás desde ${t * a}.`,
+            pregunta: `Conteo hacia atrás de ${t} en ${t}, desde el ${t * a}.`,
             buenos: [a, a - 1, a - 2, a - 3].map((k) => t * k),
             pista: `Resta ${t} cada vez.`,
           })
@@ -928,7 +928,15 @@ const V3 = {
             b = rnd(1, d - a - 1)
           return {
             pregunta: `Papá comió ${a}/${d} de la pizza y yo ${b}/${d}. ¿Cuánto comimos?`,
-            visual: tira(d, a, b),
+            torta: {
+              partes: d,
+              comieron: [
+                ['Papá', a],
+                ['Yo', b],
+              ],
+              pregunta: 'comieron',
+              cosa: 'pizza',
+            },
             correcta: `${a + b}/${d}`,
             ops: opciones(`${a + b}/${d}`, [
               `${a + b}/${2 * d}`,
@@ -944,7 +952,7 @@ const V3 = {
             a = rnd(1, d - 1)
           return {
             pregunta: `Había una pizza entera (${d}/${d}). Comimos ${a}/${d}. ¿Cuánto queda?`,
-            visual: tira(d, d - a),
+            torta: { partes: d, comieron: [['Comimos', a]], pregunta: 'queda', cosa: 'pizza' },
             correcta: `${d - a}/${d}`,
             ops: opciones(`${d - a}/${d}`, [`${a}/${d}`, `${d - a}/${2 * d}`, `${d - a + 1}/${d}`]),
             pista: `Resta los de arriba: ${d} − ${a}.`,
@@ -958,6 +966,15 @@ const V3 = {
           const queda = d - a - b
           return {
             pregunta: `De ${d}/${d}, Ana comió ${a}/${d} y Luis ${b}/${d}. ¿Cuánto queda?`,
+            torta: {
+              partes: d,
+              comieron: [
+                ['Ana', a],
+                ['Luis', b],
+              ],
+              pregunta: 'queda',
+              cosa: 'pizza',
+            },
             correcta: `${queda}/${d}`,
             ops: opciones(`${queda}/${d}`, [
               `${a + b}/${d}`,
@@ -1098,15 +1115,17 @@ const V3 = {
       gen: {
         N: () => {
           const c = pick([
-            ['Un lápiz', '15 cm', ['15 m', '1 cm', '150 cm']],
-            ['Una puerta', '2 m', ['2 cm', '20 m', '200 m']],
-            ['Tu cuaderno', '30 cm', ['3 m', '3 cm', '300 cm']],
-            ['Una cancha de fútbol', '100 m', ['100 cm', '10 m', '1000 m']],
-            ['Una hormiga', '5 mm', ['5 cm', '5 m', '50 cm']],
-            ['Una cama', '2 m', ['20 cm', '20 m', '2 cm']],
+            ['Un lápiz', '15 cm', ['15 m', '1 cm', '150 cm'], '✏️'],
+            ['Una puerta', '2 m', ['2 cm', '20 m', '200 m'], '🚪'],
+            ['Tu cuaderno', '30 cm', ['3 m', '3 cm', '300 cm'], '📓'],
+            ['Una cancha de fútbol', '100 m', ['100 cm', '10 m', '1000 m'], '⚽'],
+            ['Una hormiga', '5 mm', ['5 cm', '5 m', '50 cm'], '🐜'],
+            ['Una cama', '2 m', ['20 cm', '20 m', '2 cm'], '🛏️'],
           ])
           return {
             pregunta: `${c[0]} mide más o menos…`,
+            // Una imagen de referencia de lo que se mide (dueño, 15-11-2026).
+            visual: c[3] ? `<div class="visual grande">${c[3]}</div>` : undefined,
             correcta: c[1],
             ops: mezclar([c[1], ...c[2]]),
             pista: 'Compáralo con tu mano: un palmo mide unos 15 cm.',
@@ -1719,17 +1738,18 @@ const V4 = {
         },
         P: () => {
           const c = pick([
-            ['Una bolsa de azúcar', '1 kg', ['1 g', '100 kg', '10 g']],
-            ['Una botella de refresco', '2 litros', ['2 ml', '20 litros', '200 litros']],
-            ['Un elefante', '5000 kg', ['50 kg', '5 kg', '500 g']],
-            ['Una manzana', '200 g', ['200 kg', '2 g', '20 kg']],
-            ['Una taza de leche', '250 ml', ['250 litros', '25 litros', '2 ml']],
-            ['Un perro mediano', '15 kg', ['15 g', '150 kg', '1 kg']],
-            ['Un tanque de agua de casa', '500 litros', ['5 litros', '50 ml', '5 ml']],
-            ['Un pan', '60 g', ['60 kg', '6 kg', '600 kg']],
+            ['Una bolsa de azúcar', '1 kg', ['1 g', '100 kg', '10 g'], '🛍️'],
+            ['Una botella de refresco', '2 litros', ['2 ml', '20 litros', '200 litros'], '🍾'],
+            ['Un elefante', '5000 kg', ['50 kg', '5 kg', '500 g'], '🐘'],
+            ['Una manzana', '200 g', ['200 kg', '2 g', '20 kg'], '🍎'],
+            ['Una taza de leche', '250 ml', ['250 litros', '25 litros', '2 ml'], '🥛'],
+            ['Un perro mediano', '15 kg', ['15 g', '150 kg', '1 kg'], '🐕'],
+            ['Un tanque de agua de casa', '500 litros', ['5 litros', '50 ml', '5 ml'], '🛢️'],
+            ['Un pan', '60 g', ['60 kg', '6 kg', '600 kg'], '🥖'],
           ])
           return {
             pregunta: `${c[0]}, más o menos…`,
+            visual: c[3] ? `<div class="visual grande">${c[3]}</div>` : undefined,
             correcta: c[1],
             ops: mezclar([c[1], ...c[2]]),
             pista: 'Imagina tenerlo en las manos.',

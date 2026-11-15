@@ -263,3 +263,86 @@
     transition: none;
   }
 }
+
+/* Tutorial (15-11-2026): la varilla que hay que mover, y la viga al empezar. */
+.ab-varilla.resaltada {
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px var(--sun, #f2b53a);
+  animation: ab-latido 1.2s ease-in-out infinite;
+}
+.ab-marco.ver-viga .ab-viga {
+  box-shadow: 0 0 0 4px var(--sun, #f2b53a);
+  animation: ab-latido 1.2s ease-in-out infinite;
+}
+@keyframes ab-latido {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--sun, #f2b53a) 45%, transparent);
+  }
+}
+.ab-tutorial {
+  display: grid;
+  gap: 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 16px;
+}
+.ab-tut-cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 18px;
+}
+.ab-tut-cabeza span {
+  font-size: 13px;
+  opacity: 0.7;
+}
+.ab-tut-puntos {
+  display: flex;
+  gap: 6px;
+}
+.ab-tut-puntos i {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+}
+.ab-tut-puntos i.hecho {
+  background: var(--fam);
+}
+.ab-tut-puntos i.ahora {
+  background: var(--sun, #f2b53a);
+}
+.ab-tut-texto {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 0;
+}
+.ab-tut-estado {
+  min-height: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+.ab-tut-estado.ok {
+  color: var(--ok, #2e9e5b);
+}
+.ab-tut-botones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.ab-tut-botones .jugar {
+  width: auto;
+  padding: 10px 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-varilla.resaltada,
+  .ab-marco.ver-viga .ab-viga {
+    animation: none;
+  }
+}
+.ab-tut-botones .jugar:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
