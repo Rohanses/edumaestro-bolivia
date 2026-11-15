@@ -420,3 +420,25 @@
     animation: none;
   }
 }
+
+/* Cuánto vale cada cuenta, escrito encima (15-11-2026). */
+.ab-cuenta {
+  display: grid;
+  place-items: center;
+  color: rgb(255 255 255 / 0.95);
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+/* Cómo se forma el número, debajo del ábaco. */
+.ab-forma {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fff8e8;
+  color: #3f2f08;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.35;
+}

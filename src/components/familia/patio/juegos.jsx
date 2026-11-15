@@ -606,6 +606,7 @@ export const ABACO = {
     <Soroban
       estado={valor.estado}
       conDigitos={nivel === 'N'}
+      explicar={nivel === 'N'}
       onMover={(k, cambio) =>
         setValor({
           ...valor,

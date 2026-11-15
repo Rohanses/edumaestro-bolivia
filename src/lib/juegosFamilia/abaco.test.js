@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   APRENDIZAJE_ABACO,
   dedoHacia,
+  formaDe,
   armarRonda,
   llevaOPresta,
   modosDelGrado,
@@ -122,5 +123,13 @@ describe('la mano del tutorial', () => {
     expect(dedoHacia(ponerNumero(9, 2), 5)).toEqual({ k: 1, cielo: false, b: 0, sube: false })
     expect(dedoHacia(ponerNumero(7, 2), 12)).toMatchObject({ k: 0, b: 0, sube: true })
     expect(dedoHacia(ponerNumero(12, 2), 12)).toBeNull()
+  })
+})
+
+describe('cómo se forma el número', () => {
+  it('dice cuánto vale cada varilla y con qué cuentas', () => {
+    expect(formaDe(ponerNumero(17, 2))).toBe('17 = 1 decena + 7 unidades (5 + 1 + 1)')
+    expect(formaDe(ponerNumero(205, 3))).toBe('205 = 2 centenas (1 + 1) + 5 unidades')
+    expect(formaDe(ponerNumero(0, 2))).toContain('ninguna cuenta')
   })
 })
