@@ -9,6 +9,8 @@ import RecargaProvider from './components/RecargaProvider.jsx'
 import ActualizarAlCambiarDePantalla from './components/ActualizarAlCambiarDePantalla.jsx'
 import Logo from './components/Logo.jsx'
 import { hayBienvenida } from './lib/registroPasos.js'
+import { puedeEntrarAFamilia } from './lib/familiaCerrada.js'
+import FamiliaCerrada from './components/FamiliaCerrada.jsx'
 
 // Páginas con carga diferida (code-splitting): cada ruta es su propio chunk.
 const Landing = lazy(() => import('./pages/Landing.jsx'))
@@ -78,6 +80,15 @@ function RutaAdmin({ children }) {
   return children
 }
 
+// Espacio familia cerrado por un rato: solo el administrador pasa.
+function FamiliaAbierta({ children }) {
+  const { user, profile, loading } = useAuth()
+  if (loading) return <Cargando />
+  if (user && profile === null) return <Cargando /> // perfil aún cargando
+  if (!puedeEntrarAFamilia(profile)) return <FamiliaCerrada />
+  return children
+}
+
 // Con sesión no hay nada que crear: directo al espacio.
 function FamiliaEntrarRuta() {
   const { user, loading } = useAuth()
@@ -136,12 +147,21 @@ export default function App() {
                     path="/familia"
                     element={
                       // El pase se paga con créditos: la recarga por QR va aquí también.
-                      <RecargaProvider>
-                        <Familia />
-                      </RecargaProvider>
+                      <FamiliaAbierta>
+                        <RecargaProvider>
+                          <Familia />
+                        </RecargaProvider>
+                      </FamiliaAbierta>
                     }
                   />
-                  <Route path="/familia/entrar" element={<FamiliaEntrarRuta />} />
+                  <Route
+                    path="/familia/entrar"
+                    element={
+                      <FamiliaAbierta>
+                        <FamiliaEntrarRuta />
+                      </FamiliaAbierta>
+                    }
+                  />
                   {/* Páginas legales: accesibles con o sin sesión. */}
                   <Route path="/terminos" element={<Terminos />} />
                   <Route path="/privacidad" element={<Privacidad />} />
