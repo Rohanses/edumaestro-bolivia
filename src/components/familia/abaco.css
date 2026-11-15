@@ -346,3 +346,77 @@
   opacity: 0.45;
   box-shadow: none;
 }
+
+/* Como en las apps de soroban (15-11-2026): las cuentas que tocan la viga se
+   encienden y las demás quedan apagadas, así se ve de un vistazo qué cuenta. */
+.ab-cuenta:not(.on) {
+  filter: saturate(0.3) brightness(1.12);
+}
+.ab-cuenta.on {
+  background: linear-gradient(#ffd27a, #f2a13a 55%, #b8661a);
+  filter: drop-shadow(0 0 6px rgb(242 181 58 / 0.85));
+}
+.ab-cuenta {
+  transition:
+    top 0.22s cubic-bezier(0.3, 1.4, 0.6, 1),
+    filter 0.2s,
+    opacity 0.2s;
+}
+/* La mano fantasma: muestra qué cuenta tocar y hacia dónde va. */
+.ab-dedo {
+  position: absolute;
+  left: calc(50% - 4px);
+  z-index: 3;
+  font-size: 34px;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+}
+.ab-dedo.sube {
+  animation: ab-dedo-sube 1.3s ease-in-out infinite;
+}
+.ab-dedo.baja {
+  animation: ab-dedo-baja 1.3s ease-in-out infinite;
+}
+@keyframes ab-dedo-sube {
+  0%,
+  20% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes ab-dedo-baja {
+  0%,
+  20% {
+    transform: translateY(-14px) rotate(180deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(10px) rotate(180deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(10px) rotate(180deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-dedo.sube,
+  .ab-dedo.baja {
+    animation: none;
+  }
+}

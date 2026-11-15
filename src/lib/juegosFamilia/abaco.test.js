@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   APRENDIZAJE_ABACO,
+  dedoHacia,
   armarRonda,
   llevaOPresta,
   modosDelGrado,
@@ -111,5 +112,15 @@ describe('las pistas enseñan a los amigos del 5 y del 10', () => {
     expect(pista({ tipo: 'formar' }, 0, 270)).toBe(
       'En las centenas va un 2: la cuenta de 5 queda arriba y sube 2 de abajo.',
     )
+  })
+})
+
+describe('la mano del tutorial', () => {
+  it('señala la cuenta que falta y hacia dónde moverla', () => {
+    expect(dedoHacia(ponerNumero(0, 2), 1)).toEqual({ k: 1, cielo: false, b: 0, sube: true })
+    expect(dedoHacia(ponerNumero(4, 2), 5)).toEqual({ k: 1, cielo: true, sube: false })
+    expect(dedoHacia(ponerNumero(9, 2), 5)).toEqual({ k: 1, cielo: false, b: 0, sube: false })
+    expect(dedoHacia(ponerNumero(7, 2), 12)).toMatchObject({ k: 0, b: 0, sube: true })
+    expect(dedoHacia(ponerNumero(12, 2), 12)).toBeNull()
   })
 })
