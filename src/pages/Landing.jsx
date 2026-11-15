@@ -128,23 +128,24 @@ export default function Landing() {
         id="entrar"
         className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,#3b4fa8_0%,#1b2560_45%,#0a1025_100%)] text-white"
       >
-        <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col">
-          <div className="px-6 pt-6">
-            <header className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Logo size={34} />
-                <span className="font-display text-base font-extrabold tracking-tight">
-                  PDCFast <span className="font-semibold text-white/60">Bolivia</span>
-                </span>
-              </div>
-              <a
-                href="#mas"
-                className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-white/90"
-              >
-                Conoce más
-              </a>
-            </header>
-
+        {/* Computadora: dos columnas que llenan la pantalla (texto a la izquierda,
+            hoja para elegir a la derecha). Celular: una sola columna. */}
+        <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col lg:grid lg:max-w-6xl lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:px-10 lg:pb-16 lg:pt-24">
+          <header className="flex items-center justify-between px-6 pt-6 lg:absolute lg:inset-x-10 lg:top-0 lg:px-0">
+            <div className="flex items-center gap-2">
+              <Logo size={34} />
+              <span className="font-display text-base font-extrabold tracking-tight lg:text-lg">
+                PDCFast <span className="font-semibold text-white/60">Bolivia</span>
+              </span>
+            </div>
+            <a
+              href="#mas"
+              className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-white/90 transition-colors hover:bg-white/[0.14] lg:px-4 lg:py-2 lg:text-sm"
+            >
+              Conoce más
+            </a>
+          </header>
+          <div className="px-6 lg:px-0">
             {/* Chips de arriba, como las monedas del estilo de referencia. */}
             <div className="mt-6 flex gap-2 text-[11px] font-semibold">
               <span className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1">
@@ -155,15 +156,17 @@ export default function Landing() {
               </span>
             </div>
 
-            <h1 className="mt-4 font-display text-[2.4rem] font-black uppercase leading-[0.98] tracking-tight">
+            <h1 className="mt-4 font-display text-[2.4rem] font-black uppercase leading-[0.98] tracking-tight lg:text-7xl">
               Todo para
               <br />
               la escuela
             </h1>
-            <p className="mt-2 text-sm text-white/65">Para maestros y familias, en tu celular.</p>
+            <p className="mt-2 text-sm text-white/65 lg:mt-5 lg:max-w-md lg:text-lg">
+              Para maestros y familias, en tu celular o tu computadora.
+            </p>
 
             {/* Atajos redondeados: muestran lo que hay dentro sin texto largo. */}
-            <div className="mt-6 grid grid-cols-4 gap-3">
+            <div className="mt-6 grid grid-cols-4 gap-3 lg:mt-10 lg:max-w-md">
               {ATAJOS.map((a, i) => (
                 <div key={a.texto} className="flex flex-col items-center gap-1.5">
                   <span
@@ -182,8 +185,8 @@ export default function Landing() {
           </div>
 
           {/* Hoja blanca de abajo: aquí se elige la puerta. */}
-          <div className="mt-8 flex flex-1 flex-col rounded-t-[2rem] md:flex-none bg-white px-4 pb-6 pt-5 text-slate-900 shadow-[0_-12px_40px_-10px_rgba(0,0,0,0.5)] md:mb-8 md:rounded-b-[2rem]">
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200" aria-hidden="true" />
+          <div className="mt-8 flex flex-1 flex-col rounded-t-[2rem] lg:mt-0 lg:flex-none lg:rounded-[2rem] lg:px-6 lg:py-7 lg:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] bg-white px-4 pb-6 pt-5 text-slate-900 shadow-[0_-12px_40px_-10px_rgba(0,0,0,0.5)] ">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 lg:hidden" aria-hidden="true" />
             <div className="flex items-baseline justify-between px-2">
               <p className="font-display text-lg font-extrabold text-[#0d1433]">
                 ¿Cómo quieres entrar?
