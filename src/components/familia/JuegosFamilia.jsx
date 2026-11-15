@@ -65,6 +65,7 @@ import {
   ultimasRondas,
   umbral,
 } from '../../lib/juegosFamilia/escalera.js'
+import { guardarPlan, leerPlan, planDeHoy } from '../../lib/juegosFamilia/planHoy.js'
 import {
   RETOS_CON_MONEDAS_AL_DIA,
   cargarProgreso,
@@ -137,6 +138,11 @@ import './juegosFamilia.css'
  * `Marco` es la pantalla verde del Espacio familia y `verActividad` dibuja la
  * actividad en casa de siempre; vienen de la página para no duplicarlas.
  */
+// `vez` sólo sirve de key para reiniciar el juego: un contador basta (Date.now
+// dentro de los manejadores lo marca el compilador de React como impuro).
+let contadorVez = 0
+const nuevaVez = () => ++contadorVez
+
 /** Los aprendizajes de Primaria de un grado, con su modo (juego o en casa). */
 function aprendizajesDelGrado(grado) {
   return APRENDIZAJES.filter(
@@ -222,6 +228,12 @@ export default function JuegosFamilia({
   const [fiestas, setFiestas] = useState([])
   const fiesta = fiestas[0] ?? null
   const [miniReto, setMiniReto] = useState(null)
+  // «Jugar hoy»: los juegos del día en fila (lib/juegosFamilia/planHoy.js).
+  const [plan, setPlanS] = useState(() => leerPlan(hijo.id, fechaLocal()))
+  const setPlan = (p) => {
+    setPlanS(p)
+    guardarPlan(hijo.id, fechaLocal(), p)
+  }
   const [, setActividadesListas] = useState(false)
   const hoy = fechaLocal()
 
@@ -353,19 +365,19 @@ export default function JuegosFamilia({
     const a = buscar(id)
     // La prueba de cierre del refuerzo en casa (pruebaInicio.js).
     if (variante === CIERRE)
-      return setPantalla({ tipo: 'juego', id, prueba: 'cierre', vez: Date.now() })
+      return setPantalla({ tipo: 'juego', id, prueba: 'cierre', vez: nuevaVez() })
     if (a && conCandado(a)) return abrirPase()
     // La tiendita va aparte de la rotación: es un juego largo que se elige.
     // `desde`: si se entró por el patio de juegos, al salir se vuelve al patio.
     if (variante === TIENDITA)
-      return setPantalla({ tipo: 'tiendita', id, vez: Date.now(), desde: desde ?? null })
+      return setPantalla({ tipo: 'tiendita', id, vez: nuevaVez(), desde: desde ?? null })
     const v = variante === undefined && !reto ? siguienteJuego(hijo.id, id) : (variante ?? null)
     // Paso 1 de la Estrategia: la primera vez, una prueba corta lo ubica en
     // su escalón (lib/juegosFamilia/pruebaInicio.js).
     if (a && !reto && a.modo === 'juego' && necesitaPrueba(prActual(id)))
-      return setPantalla({ tipo: 'juego', id, prueba: true, vez: Date.now() })
+      return setPantalla({ tipo: 'juego', id, prueba: true, vez: nuevaVez() })
     if (!reto) recordarJuego(hijo.id, id, v)
-    setPantalla({ tipo: 'juego', id, reto, variante: v, vez: Date.now() })
+    setPantalla({ tipo: 'juego', id, reto, variante: v, vez: nuevaVez() })
   }
   const abrirCasa = (a, nivel) =>
     setPantalla({
@@ -373,7 +385,7 @@ export default function JuegosFamilia({
       id: a.id,
       nivel,
       nivelAntes: prDe(a.id).nivel,
-      vez: Date.now(),
+      vez: nuevaVez(),
       // En una parada «en casa», lo que el papá cuenta mueve la escalera. Si
       // la actividad viene después de un juego, sólo da sus monedas.
       alRegistrar: (r) => {
@@ -399,6 +411,35 @@ export default function JuegosFamilia({
     onNivel: abrir,
     onAprendizaje: abrir,
     onCamino: (area, grado) => alCamino(area, grado),
+  }
+  const empezarPlan = () => {
+    const items = planDeHoy(aprendizajes, prog, hoy, { conCandado })
+    if (!items.length) return
+    setPlan({ items, hecho: 0 })
+    jugar(items[0].id)
+  }
+  const seguirPlan = () => {
+    const sig = plan.items[plan.hecho]
+    if (sig) jugar(sig.id)
+  }
+  // Al final de cada juego del plan: cuál terminó y qué sigue.
+  const planEn = (id) =>
+    plan && plan.hecho < plan.items.length && plan.items[plan.hecho].id === id
+      ? {
+          n: plan.hecho + 1,
+          total: plan.items.length,
+          sig: plan.items[plan.hecho + 1] ? buscar(plan.items[plan.hecho + 1].id) : null,
+        }
+      : null
+  const pasarPlan = (n) => {
+    setPlan({ ...plan, hecho: n })
+    const sig = plan.items[n]
+    if (sig) jugar(sig.id)
+  }
+  const terminarPlan = (n) => {
+    setPlan({ ...plan, hecho: n })
+    const a = buscar(plan.items[0].id)
+    abrirCasa(a, prDe(a.id).nivel === 'OK' ? 'L' : prDe(a.id).nivel)
   }
 
   if (pantalla.tipo === 'actividad') {
@@ -502,6 +543,13 @@ export default function JuegosFamilia({
     return (
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          {planEn(pantalla.id) ? (
+            <PlanBarra
+              {...planEn(pantalla.id)}
+              onSeguir={() => pasarPlan(planEn(pantalla.id).n)}
+              onCasa={() => terminarPlan(planEn(pantalla.id).n)}
+            />
+          ) : null}
           <Ubicado
             a={a}
             hijo={hijo}
@@ -521,6 +569,13 @@ export default function JuegosFamilia({
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
           {aviso}
+          {planEn(pantalla.id) ? (
+            <PlanBarra
+              {...planEn(pantalla.id)}
+              onSeguir={() => pasarPlan(planEn(pantalla.id).n)}
+              onCasa={() => terminarPlan(planEn(pantalla.id).n)}
+            />
+          ) : null}
           <Cerrado
             a={a}
             hijo={hijo}
@@ -578,6 +633,13 @@ export default function JuegosFamilia({
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
           {aviso}
+          {planEn(pantalla.id) ? (
+            <PlanBarra
+              {...planEn(pantalla.id)}
+              onSeguir={() => pasarPlan(planEn(pantalla.id).n)}
+              onCasa={() => terminarPlan(planEn(pantalla.id).n)}
+            />
+          ) : null}
           <Resultado
             a={a}
             hijo={hijo}
@@ -597,7 +659,7 @@ export default function JuegosFamilia({
                 ? setPantalla({
                     tipo: 'patioJuego',
                     juego: pantalla.fin.patioJuego,
-                    vez: Date.now(),
+                    vez: nuevaVez(),
                   })
                 : jugar(
                     a.id,
@@ -616,7 +678,7 @@ export default function JuegosFamilia({
                   ORDEN[Math.max(0, ORDEN.indexOf(pantalla.nivelJugado) - 1)],
                 ),
               )
-              setPantalla({ tipo: 'juego', id: a.id, vez: Date.now() })
+              setPantalla({ tipo: 'juego', id: a.id, vez: nuevaVez() })
             }}
           />
         </div>
@@ -719,7 +781,7 @@ export default function JuegosFamilia({
               if (j.id === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'patio')
               const a = buscar(j.aprendizaje)
               if (a && conCandado(a)) return abrirPase()
-              setPantalla({ tipo: 'patioJuego', juego: j.id, vez: Date.now() })
+              setPantalla({ tipo: 'patioJuego', juego: j.id, vez: nuevaVez() })
             }}
           />
         </div>
@@ -794,6 +856,13 @@ export default function JuegosFamilia({
         </button>
         {aviso}
         {franjaPase}
+        <JugarHoy
+          plan={plan}
+          propuesta={planDeHoy(aprendizajes, prog, hoy, { conCandado })}
+          buscar={buscar}
+          onEmpezar={empezarPlan}
+          onSeguir={seguirPlan}
+        />
         <Materias
           aprendizajes={aprendizajes}
           prog={prog}
@@ -810,6 +879,104 @@ export default function JuegosFamilia({
       </div>
       {capa}
     </Marco>
+  )
+}
+
+/**
+ * «Jugar hoy» (dueño, 15-11-2026): un botón y el juego arma los 10 minutos
+ * del día. Muestra qué toca y por qué, para que el papá sepa qué practican.
+ */
+function JugarHoy({ plan, propuesta, buscar, onEmpezar, onSeguir }) {
+  const enCurso = plan && plan.hecho < plan.items.length
+  const listo = plan && plan.hecho >= plan.items.length
+  const items = enCurso ? plan.items : propuesta
+  if (!items.length) return null
+  return (
+    <section className="jugar-hoy" aria-label="Jugar hoy">
+      <div className="jh-cabeza">
+        <Ic n="llama" className="jh-kusi" />
+        <div>
+          <strong>{listo ? '¡Hoy ya jugaron!' : 'Jugar hoy'}</strong>
+          <span>
+            {listo
+              ? 'Hicieron los juegos de hoy. Si quieren, otra vuelta.'
+              : `${items.length} juegos cortos, unos 10 minutos. Yo los elijo.`}
+          </span>
+        </div>
+      </div>
+      {listo ? null : (
+        <ol className="jh-lista">
+          {items.map((x, k) => {
+            const a = buscar(x.id)
+            if (!a) return null
+            const hecho = enCurso && k < plan.hecho
+            return (
+              <li
+                key={x.id}
+                className={hecho ? 'hecho' : enCurso && k === plan.hecho ? 'ahora' : ''}
+              >
+                <span className="jh-n" aria-hidden="true">
+                  {hecho ? '✓' : k + 1}
+                </span>
+                <span className="jh-txt">
+                  <small>
+                    {x.porque === 'repaso'
+                      ? '🔁 Repaso que le toca hoy'
+                      : x.porque === 'practica'
+                        ? `${MATERIAS[a.area]?.nombre} · práctica`
+                        : `${MATERIAS[a.area]?.nombre} · lo que sigue`}
+                  </small>
+                  {a.texto}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      <button type="button" className="jugar jh-boton" onClick={enCurso ? onSeguir : onEmpezar}>
+        {enCurso
+          ? `▶ Seguir (${plan.hecho + 1} de ${plan.items.length})`
+          : listo
+            ? 'Otra vuelta'
+            : '▶ Jugar hoy'}
+      </button>
+    </section>
+  )
+}
+
+/** Al terminar cada juego del plan: «1 de 3 listo» y el siguiente con un toque. */
+function PlanBarra({ n, total, sig, onSeguir, onCasa }) {
+  return (
+    <div className="plan-barra" role="status">
+      <div className="pb-puntos" aria-label={`${n} de ${total} juegos de hoy`}>
+        {Array.from({ length: total }, (_, k) => (
+          <i key={k} className={k < n ? 'lleno' : ''} />
+        ))}
+      </div>
+      {sig ? (
+        <>
+          <span>
+            <b>
+              Juego de hoy: {n} de {total} listo.
+            </b>{' '}
+            Sigue: {sig.texto}
+          </span>
+          <button type="button" className="jugar" onClick={onSeguir}>
+            Siguiente juego ›
+          </button>
+        </>
+      ) : (
+        <>
+          <span>
+            <b>¡Terminaron los juegos de hoy! 🎉</b> Ahora, 5 minutos juntos con la actividad en
+            casa.
+          </span>
+          <button type="button" className="jugar" onClick={onCasa}>
+            Ver la actividad en casa ›
+          </button>
+        </>
+      )}
+    </div>
   )
 }
 
