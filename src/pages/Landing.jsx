@@ -87,30 +87,22 @@ const FAQ = [
   },
 ]
 
-// Una puerta de la pantalla de entrada: tarjeta de vidrio sobre el fondo
-// oscuro; se toca entera, no sólo la flecha.
-function Puerta({ to, imagen, etiqueta, titulo, onClick }) {
+// Una fila de la hoja blanca de entrada, como una fila de lista de app: dibujo,
+// quién eres y qué encuentras, y una flecha. Se toca entera.
+function Fila({ to, imagen, titulo, detalle, color, onClick }) {
   return (
     <Link
       to={to}
       onClick={onClick}
-      className="group flex min-h-[76px] items-center gap-4 rounded-[1.6rem] border border-white/15 bg-white/[0.07] p-3 pr-4 backdrop-blur-md transition-[transform,background-color] duration-150 hover:bg-white/[0.12] active:scale-[0.97]"
+      className="group flex min-h-[72px] items-center gap-4 rounded-2xl p-2 transition-[transform,background-color] duration-150 hover:bg-slate-100 active:scale-[0.98]"
     >
-      <img
-        src={imagen}
-        alt=""
-        className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-1 ring-white/20"
-      />
-      <span className="min-w-0 flex-1 text-left">
-        <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#a4ccd3]">
-          {etiqueta}
-        </span>
-        <span className="block font-display text-lg font-extrabold leading-tight text-white">
-          {titulo}
-        </span>
+      <img src={imagen} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-base font-extrabold text-[#0d1433]">{titulo}</span>
+        <span className="block text-xs text-slate-500">{detalle}</span>
       </span>
       <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-lg font-bold text-[#141c4a] transition-transform duration-150 group-hover:translate-x-0.5"
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-transform duration-150 group-hover:translate-x-0.5 ${color}`}
         aria-hidden="true"
       >
         →
@@ -118,6 +110,13 @@ function Puerta({ to, imagen, etiqueta, titulo, onClick }) {
     </Link>
   )
 }
+
+const ATAJOS = [
+  { icono: '/familia/3d/ic-escribir.webp', texto: 'PDC' },
+  { icono: '/familia/3d/ic-libro-abierto.webp', texto: 'Cuaderno' },
+  { icono: '/familia/3d/ic-jugar.webp', texto: 'Juegos' },
+  { icono: '/familia/3d/ic-medalla.webp', texto: 'Estrategia' },
+]
 
 export default function Landing() {
   useEffect(() => track('landing_vista'), [])
@@ -127,81 +126,113 @@ export default function Landing() {
           tiene que bajar para encontrar su puerta. */}
       <section
         id="entrar"
-        className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[linear-gradient(180deg,#a4ccd3_0%,#5f7fae_22%,#232e76_50%,#0d1433_78%,#060b15_100%)] text-white"
+        className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,#3b4fa8_0%,#1b2560_45%,#0a1025_100%)] text-white"
       >
-        {/* Brillo suave detrás del logo, como en el estilo que eligió el dueño. */}
-        <div
-          className="pointer-events-none absolute left-1/2 top-[28%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/20 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-8 pt-6">
-          <header className="flex items-center justify-between">
-            <span className="font-display text-base font-extrabold tracking-tight text-[#0d1433]">
-              PDCFast <span className="font-semibold opacity-70">Bolivia</span>
-            </span>
-            <a
-              href="#mas"
-              className="rounded-full bg-[#0d1433]/10 px-3 py-1.5 text-xs font-semibold text-[#0d1433]"
-            >
-              Conoce más
-            </a>
-          </header>
+        <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col">
+          <div className="px-6 pt-6">
+            <header className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Logo size={34} />
+                <span className="font-display text-base font-extrabold tracking-tight">
+                  PDCFast <span className="font-semibold text-white/60">Bolivia</span>
+                </span>
+              </div>
+              <a
+                href="#mas"
+                className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-white/90"
+              >
+                Conoce más
+              </a>
+            </header>
 
-          <div className="flex flex-1 items-center justify-center py-8">
-            <Logo size={128} />
+            {/* Chips de arriba, como las monedas del estilo de referencia. */}
+            <div className="mt-6 flex gap-2 text-[11px] font-semibold">
+              <span className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1">
+                🇧🇴 Bolivia
+              </span>
+              <span className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-white/80">
+                RM 0001/2026
+              </span>
+            </div>
+
+            <h1 className="mt-4 font-display text-[2.4rem] font-black uppercase leading-[0.98] tracking-tight">
+              Todo para
+              <br />
+              la escuela
+            </h1>
+            <p className="mt-2 text-sm text-white/65">Para maestros y familias, en tu celular.</p>
+
+            {/* Atajos redondeados: muestran lo que hay dentro sin texto largo. */}
+            <div className="mt-6 grid grid-cols-4 gap-3">
+              {ATAJOS.map((a, i) => (
+                <div key={a.texto} className="flex flex-col items-center gap-1.5">
+                  <span
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl ${
+                      i === 0 ? 'bg-white' : 'border border-white/10 bg-white/[0.08]'
+                    }`}
+                  >
+                    <img src={a.icono} alt="" className="h-8 w-8" />
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+                    {a.texto}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div>
-            <h1 className="font-display text-[2rem] font-black uppercase leading-[1.02] tracking-tight">
-              Enseñar y aprender,
-              <br />
-              más fácil
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-white/70">
-              Para maestros y familias de Bolivia. Elige tu espacio: cada uno tiene su propia
-              cuenta.
-            </p>
-
-            <div className="mt-6 space-y-3">
-              <Puerta
+          {/* Hoja blanca de abajo: aquí se elige la puerta. */}
+          <div className="mt-8 flex flex-1 flex-col rounded-t-[2rem] md:flex-none bg-white px-4 pb-6 pt-5 text-slate-900 shadow-[0_-12px_40px_-10px_rgba(0,0,0,0.5)] md:mb-8 md:rounded-b-[2rem]">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200" aria-hidden="true" />
+            <div className="flex items-baseline justify-between px-2">
+              <p className="font-display text-lg font-extrabold text-[#0d1433]">
+                ¿Cómo quieres entrar?
+              </p>
+              <span className="text-xs text-slate-400">Elige uno</span>
+            </div>
+            <div className="mt-2 space-y-1">
+              <Fila
                 to="/login"
                 imagen="/familia/3d/esc-escuela-rural.webp"
-                etiqueta="Maestros"
                 titulo="Soy maestra o maestro"
+                detalle="PDC, cuaderno y evaluaciones"
+                color="bg-[#1b2560]"
               />
-              <Puerta
+              <div className="mx-2 h-px bg-slate-100" />
+              <Fila
                 to="/familia/entrar"
                 onClick={() => track('landing_familia')}
                 imagen="/familia/3d/guia-familia.webp"
-                etiqueta="Familias"
                 titulo="Soy mamá o papá"
+                detalle="Juegos de 10 minutos · 3 días gratis"
+                color="bg-success"
               />
             </div>
-
-            <p className="mt-5 text-center text-sm text-white/60">
+            <div className="mx-2 mt-4 flex items-center gap-3 rounded-2xl bg-[#f3f5fb] p-3">
+              <img src="/familia/3d/ic-brujula.webp" alt="" className="h-9 w-9 shrink-0" />
+              <p className="text-xs leading-snug text-slate-600">
+                Basado en la normativa vigente y en la Estrategia Nacional de Fortalecimiento de
+                Logro de Aprendizajes 2026 del Ministerio de Educación.
+              </p>
+            </div>
+            <div className="mt-auto pt-5 text-center text-sm text-slate-500">
               ¿Primera vez?{' '}
-              <Link
-                to="/register"
-                className="font-semibold text-white underline-offset-4 hover:underline"
-              >
+              <Link to="/register" className="font-semibold text-[#1b2560] hover:underline">
                 Cuenta de maestro
               </Link>{' '}
               ·{' '}
-              <Link
-                to="/familia/entrar"
-                className="font-semibold text-white underline-offset-4 hover:underline"
-              >
+              <Link to="/familia/entrar" className="font-semibold text-success hover:underline">
                 Cuenta de familia
               </Link>
-            </p>
-            <a
-              href={hrefContactoAdmin('Hola, quiero información sobre PDCFast Bolivia.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 block text-center text-xs text-white/50 underline-offset-4 hover:underline md:hidden"
-            >
-              ¿Dudas? Escríbenos por WhatsApp
-            </a>
+              <a
+                href={hrefContactoAdmin('Hola, quiero información sobre PDCFast Bolivia.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 block text-xs text-slate-400 hover:underline md:hidden"
+              >
+                ¿Dudas? Escríbenos por WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       </section>
