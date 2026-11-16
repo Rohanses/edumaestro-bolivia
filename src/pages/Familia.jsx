@@ -62,10 +62,10 @@ import {
   ULTIMO_DIA_FAMILIA_TEXTO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
-  hijosDePromo,
+  hijosPagadosDe,
   promoAbierta,
 } from '../lib/promoIlimitado.js'
-import { fetchMiPromoAprobada } from '../lib/pagosQueries.js'
+import { fetchMisPromosAprobadas } from '../lib/pagosQueries.js'
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
 import { cargarProgreso } from '../lib/juegosFamilia/progreso.js'
 import { MATERIAS, totalMonedas } from '../lib/juegosFamilia/escalera.js'
@@ -149,9 +149,9 @@ export default function Familia() {
   useEffect(() => {
     if (!ilimitado) return
     let vivo = true
-    fetchMiPromoAprobada().then((clave) => {
+    fetchMisPromosAprobadas().then((claves) => {
       // Sin comprobante de promo (plan puesto a mano desde el panel): lo de siempre.
-      if (vivo) setHijosPagados(hijosDePromo(clave) || HIJOS_PROMO)
+      if (vivo) setHijosPagados(hijosPagadosDe(claves) || HIJOS_PROMO)
     })
     return () => {
       vivo = false
@@ -213,9 +213,12 @@ export default function Familia() {
     saldo: profile?.creditos ?? 0,
     admin: sinCobro,
     promo: promoFamilia,
+    pagados: ilimitado ? hijosPagados : 0,
     onRecargar: () =>
       abrirRecarga(promoFamilia ? 'promo-familia' : 'familia-pase', {
         hijos: (propios ?? []).length,
+        // Ya pagó la promo: el hermano nuevo se suma a Bs 20 (15-11-2026).
+        pagados: ilimitado ? hijosPagados : 0,
       }),
   }
   // Un hijo propio que ya se unió con el código del maestro se muestra una sola
