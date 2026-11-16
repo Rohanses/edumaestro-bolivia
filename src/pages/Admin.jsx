@@ -9,6 +9,7 @@ import { useToast } from '../components/ui/Toast.jsx'
 import { CREDITOS_POR_PAQUETE, planVigente } from '../lib/planes.js'
 import {
   esPaquetePromo,
+  esHermanosDespues,
   esPromoFamilia,
   hijosDePromo,
   planDePromo,
@@ -1179,7 +1180,7 @@ function Comprobantes({ onRevisado = () => {} }) {
     const ok = await confirmar({
       titulo: 'Activar promo ilimitada',
       mensaje: esPromoFamilia({ clave: claveFinal(c) })
-        ? `${c.usuario?.nombre_completo || c.usuario?.email} tendrá los juegos ilimitados para ${textoHijos(hijosDePromo(claveFinal(c)))} (los primeros que registró) hasta el ${VENCE_TEXTO}. Revisa que el comprobante sea de Bs. ${c.monto}.`
+        ? `${c.usuario?.nombre_completo || c.usuario?.email} tendrá los juegos ilimitados para ${textoHijos(hijosDePromo(claveFinal(c)))}${esHermanosDespues(claveFinal(c)) ? ' más (se suman a los que ya pagó)' : ' (los primeros que registró)'} hasta el ${VENCE_TEXTO}. Revisa que el comprobante sea de Bs. ${c.monto}.`
         : `${c.usuario?.nombre_completo || c.usuario?.email} tendrá todo ilimitado (PDC, Cuaderno, Packs y los juegos de hasta 5 hijos) hasta el ${VENCE_TEXTO}. Sus créditos quedan guardados para enero.`,
       textoConfirmar: 'Activar',
     })
@@ -1291,7 +1292,7 @@ function Comprobantes({ onRevisado = () => {} }) {
               <Badge variant="blue" className="shrink-0">
                 {esPaquetePromo({ clave: c.paquete_clave })
                   ? esPromoFamilia({ clave: c.paquete_clave })
-                    ? `♾️ Promo familia · ${textoHijos(hijosDePromo(c.paquete_clave))} hasta el ${VENCE_TEXTO}`
+                    ? `♾️ Promo familia · ${textoHijos(hijosDePromo(c.paquete_clave))}${esHermanosDespues(c.paquete_clave) ? ' más' : ''} hasta el ${VENCE_TEXTO}`
                     : `♾️ Promo ilimitada hasta el ${VENCE_TEXTO}`
                   : `${c.paquete_clave ? `${c.paquete_clave} · ` : ''}⚡ ${creditosDeComprobante(c)}`}
               </Badge>
