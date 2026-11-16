@@ -45,3 +45,14 @@ describe('PaseFamilia con la promo por hijo (dueño, 15-11-2026)', () => {
     expect(screen.getByText(/no se descuentan créditos/)).toBeTruthy()
   })
 })
+
+describe('PaseFamilia: hermano sumado después de pagar la promo', () => {
+  it('ofrece sumarlo por Bs 20', () => {
+    const onRecargar = vi.fn()
+    render(
+      <PaseFamilia hijo={hijo} promo pagados={1} onVolver={() => {}} onRecargar={onRecargar} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Pagar Bs. 20 con QR' }))
+    expect(onRecargar).toHaveBeenCalled()
+  })
+})

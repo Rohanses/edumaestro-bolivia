@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   PROMO_ILIMITADO,
   diasParaComprar,
+  esHermanosDespues,
+  hijosPagadosDe,
   esCuentaFamilia,
   esPaquetePromo,
   esPromoFamilia,
@@ -68,6 +70,32 @@ describe('promo ilimitado hasta diciembre', () => {
     expect(diasParaComprar(Date.parse('2026-12-31T10:00:00-04:00'), { familia: true })).toBe(1)
     expect(separarPromo(paquetes, { familia: true, ahora: despues }).promo?.precio).toBe(30)
     expect(separarPromo(paquetes, { ahora: despues }).promo).toBeNull()
+  })
+
+  it('hermano agregado después: Bs 20 cada uno, sin volver a pagar la promo (dueño, 15-11-2026)', () => {
+    const ahora = Date.parse('2026-11-20T12:00:00Z')
+    const conMas = [
+      ...paquetes,
+      ...[1, 2, 3, 4].map((n) => ({
+        clave: `ilimitado-familia-2026-mas${n}`,
+        creditos: 0,
+        precio: 20 * n,
+      })),
+    ]
+    // Pagó 1 hijo y ahora tiene 2: se ofrece sumar 1, Bs 20.
+    const r = separarPromo(conMas, { familia: true, hijos: 2, pagados: 1, ahora })
+    expect(r.promo?.clave).toBe('ilimitado-familia-2026-mas1')
+    expect(r.promo?.precio).toBe(20)
+    expect(r.opciones.map((p) => p.precio)).toEqual([20, 40, 60, 80])
+    expect(r.paquetes.some(esPaquetePromo)).toBe(false)
+    expect(esHermanosDespues('ilimitado-familia-2026-mas2')).toBe(true)
+    expect(esHermanosDespues('ilimitado-familia-2026-h2')).toBe(false)
+    // Los hijos abiertos son la suma de todo lo aprobado.
+    expect(hijosPagadosDe(['ilimitado-familia-2026-h1', 'ilimitado-familia-2026-mas1'])).toBe(2)
+    expect(hijosPagadosDe(['ilimitado-familia-2026-h2', 'ilimitado-familia-2026-mas2'])).toBe(4)
+    expect(hijosPagadosDe([])).toBe(0)
+    // Sin pagos previos sigue la promo normal.
+    expect(separarPromo(conMas, { familia: true, hijos: 2, ahora }).promo?.precio).toBe(50)
   })
 
   it('sin la fila en la base no hay promo', () => {
