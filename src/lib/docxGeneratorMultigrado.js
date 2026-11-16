@@ -53,6 +53,9 @@ let AZUL_CLARO = 'F0F0F0'
 async function ponerColores(d) {
   let identidad = d?.identidad ?? null
   if (!identidad) identidad = await obtenerIdentidad().catch(() => null)
+  // Elegido al descargar (sólo este documento): gana sobre lo de Perfil.
+  if (d?.documentos === 'color' || d?.documentos === 'bn')
+    identidad = { ...(identidad ?? {}), documentos: d.documentos }
   // En blanco y negro, los grises de siempre (PR #111).
   const p = quiereColor(identidad) ? paletaDe(identidad) : null
   AZUL = p ? hex(p.cabecera) : 'E3E3E3'
