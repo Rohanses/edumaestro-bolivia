@@ -86,8 +86,44 @@ export default function PaseFamilia(props) {
  * y Bs 20 cada hermano, todos los juegos hasta el 31-12. Se paga con el mismo
  * QR y comprobante que la recarga (`onRecargar` abre la promo de familia).
  */
-function PasePromo({ hijo, pase, onVolver, onRecargar }) {
+function PasePromo({ hijo, pase, pagados = 0, onVolver, onRecargar }) {
   const { precioFamilia, precioHermano } = PROMO_ILIMITADO
+  // Ya pagó la promo para otros hijos: éste se suma a Bs 20 (15-11-2026).
+  if (pagados > 0) {
+    return (
+      <section className="pase">
+        <div className="barra-camino">
+          <button type="button" className="salir" onClick={onVolver}>
+            ‹ Volver
+          </button>
+          <div className="bc-tit">♾️ Sumar a {hijo.apodo}</div>
+        </div>
+        <div className="pase-cab">
+          <div className="pase-para">Ya pagó la promo de sus otros hijos</div>
+          <div className="pase-estado">
+            Sume a {hijo.apodo} por Bs. {precioHermano} y tendrá todos los juegos abiertos hasta el{' '}
+            {VENCE_TEXTO}.
+          </div>
+        </div>
+        <div className="pase-planes" role="list">
+          <div className="pase-plan activo" role="listitem">
+            <span className="pp-nom">Hermano</span>
+            <span className="pp-bs">
+              Bs. <b>{precioHermano}</b>
+            </span>
+            <span className="pp-dia">hasta el {VENCE_TEXTO}</span>
+          </div>
+        </div>
+        <p className="pase-nota">
+          Se paga una sola vez con QR de cualquier banco, sin créditos. Se compra hasta el{' '}
+          {ULTIMO_DIA_FAMILIA_TEXTO}.
+        </p>
+        <button type="button" className="jugar" onClick={onRecargar}>
+          Pagar Bs. {precioHermano} con QR
+        </button>
+      </section>
+    )
+  }
   return (
     <section className="pase">
       <div className="barra-camino">
