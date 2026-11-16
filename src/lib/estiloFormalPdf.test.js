@@ -89,4 +89,17 @@ describe('el estilo formal de los PDF del Cuaderno (09-11-2026)', () => {
     expect(color).not.toContain('w:fill="E3E3E3"')
     expect(color).toContain('w:fill="DBDFEC"')
   })
+
+  it('lo elegido al descargar el PDC gana sobre lo de Perfil, en los dos sentidos', async () => {
+    const datos = { area: 'Matemática', nivel: 'Primaria', gestion: '2026', sinMembrete: true }
+    const xml = async (identidad, documentos) =>
+      strFromU8(unzipSync(new Uint8Array(await (await generarDocxBlob({ ...datos, identidad, documentos })).blob.arrayBuffer()))['word/document.xml'])
+    const bn = normalizarIdentidad({ color1: '#1e3a8a' })
+    const color = normalizarIdentidad({ documentos: 'color', color1: '#1e3a8a' })
+    expect(await xml(bn, 'color')).toContain('w:fill="DBDFEC"')
+    expect(await xml(color, 'bn')).toContain('w:fill="E3E3E3"')
+    expect(await xml(color, 'bn')).not.toContain('w:fill="DBDFEC"')
+    // Sin elegir nada al descargar, manda Perfil.
+    expect(await xml(color, null)).toContain('w:fill="DBDFEC"')
+  })
 })
