@@ -339,3 +339,53 @@ export async function canjearInvitacion(codigo) {
   revisar(error)
   return data ?? []
 }
+
+// ── Pago y respaldo de cada invitación (migración 2026-11-16-invitaciones-pago) ──
+
+/** Admin: ¿me pagó? true / false / null (sin marcar). */
+export async function marcarPagoInvitacion(codigo, pagado) {
+  const { error } = await supabase.rpc('admin_pago_invitacion', {
+    p_codigo: codigo,
+    p_pagado: pagado,
+  })
+  revisar(error)
+}
+
+/**
+ * Admin: sube la foto del respaldo al bucket privado de comprobantes, en su
+ * propia carpeta (las políticas del bucket ya lo permiten), y la anota.
+ */
+export async function subirRespaldoInvitacion(codigo, file) {
+  const id = await uid()
+  if (!id) throw new Error('Sesión no válida')
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
+  const path = `${id}/invitaciones/${codigo}-${Date.now()}.${ext}`
+  const { error: upErr } = await supabase.storage
+    .from('comprobantes')
+    .upload(path, file, { upsert: false, contentType: file.type || undefined })
+  revisar(upErr)
+  const { error } = await supabase.rpc('admin_respaldo_invitacion', {
+    p_codigo: codigo,
+    p_path: path,
+  })
+  revisar(error)
+  return path
+}
+
+/** Admin: quita (true) o devuelve (false) el acceso de los hijos de una invitación canjeada. */
+export async function accesoInvitacion(codigo, quitar) {
+  const { error } = await supabase.rpc('admin_acceso_invitacion', {
+    p_codigo: codigo,
+    p_quitar: quitar,
+  })
+  revisar(error)
+}
+
+/** Admin: borra a los hijos de la invitación (con su avance) y la invitación. Sin vuelta atrás. */
+export async function borrarAccesoInvitacion(codigo) {
+  const { data, error } = await supabase.rpc('admin_borrar_acceso_invitacion', {
+    p_codigo: codigo,
+  })
+  revisar(error)
+  return data ?? 0
+}
