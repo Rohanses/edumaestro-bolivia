@@ -293,6 +293,8 @@ export default function NuevoPDC() {
   const [descargando, setDescargando] = useState(false)
   // «Quitarlo sólo en este PDC»: no toca el membrete guardado en el Perfil.
   const [sinMembrete, setSinMembrete] = useState(false)
+  // Blanco y negro o a color para ESTE PDC; parte de lo elegido en Perfil.
+  const [colorPdc, setColorPdc] = useState(null)
   // BTH, CEA, multigrado, modular y especial suman menos del 5 % de los PDC:
   // quedan detrás de un toque para no llenar de siglas la primera decisión.
   const [verOtrasModalidades, setVerOtrasModalidades] = useState(false)
@@ -1144,7 +1146,7 @@ export default function NuevoPDC() {
     // crédito, sin recibir nada. Un error al generar tiene que verse.
     try {
       const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
-      await generarYDescargarDocx({ ...aFormatoPDC(), sinMembrete })
+      await generarYDescargarDocx({ ...aFormatoPDC(), sinMembrete, documentos: colorPdc })
     } catch (e) {
       setVistaPreviaAbierta(false)
       // La página es de una versión que ya no está en el servidor (se publicó
@@ -2157,7 +2159,12 @@ export default function NuevoPDC() {
                 <span className="hidden sm:inline">Evaluación</span>
               </Button>
             </div>
-            <MembreteDelPDC sinMembrete={sinMembrete} onCambiar={setSinMembrete} />
+            <MembreteDelPDC
+              sinMembrete={sinMembrete}
+              onCambiar={setSinMembrete}
+              documentos={colorPdc}
+              onDocumentos={setColorPdc}
+            />
             <div className="flex items-center justify-between px-1 text-xs">
               <button
                 type="button"
