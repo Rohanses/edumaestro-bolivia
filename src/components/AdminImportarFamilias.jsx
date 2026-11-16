@@ -19,7 +19,12 @@ import {
   importarFamilias,
   invitacionesFamilia,
   marcarInvitacionEnviada,
+  marcarPagoInvitacion,
+  accesoInvitacion,
+  borrarAccesoInvitacion,
+  subirRespaldoInvitacion,
 } from '../lib/familiaQueries.js'
+import { urlComprobante } from '../lib/adminQueries.js'
 
 const DEPARTAMENTOS = [
   'Chuquisaca',
@@ -32,6 +37,8 @@ const DEPARTAMENTOS = [
   'Beni',
   'Pando',
 ]
+
+const listaApodos = (inv) => (inv.hijos ?? []).map((h) => h.apodo).join(' y ')
 
 const origen = () => (typeof window !== 'undefined' ? window.location.origin : undefined)
 
@@ -106,18 +113,101 @@ export default function AdminImportarFamilias() {
     }
   }
 
+  // Pago y respaldo (16-11-2026): el registro del dueño, no cierra el acceso.
+  const [guardando, setGuardando] = useState(null)
+  const marcarPago = async (inv, pagado) => {
+    setGuardando(inv.codigo)
+    try {
+      await marcarPagoInvitacion(inv.codigo, inv.pagado === pagado ? null : pagado)
+      setVersion((v) => v + 1)
+    } catch (e) {
+      toast(e.sinActivar ? 'Falta activar el registro de pagos en la base.' : e.message, 'error')
+    } finally {
+      setGuardando(null)
+    }
+  }
+  const subirRespaldo = async (inv, file) => {
+    if (!file) return
+    setGuardando(inv.codigo)
+    try {
+      await subirRespaldoInvitacion(inv.codigo, file)
+      toast('Respaldo guardado')
+      setVersion((v) => v + 1)
+    } catch (e) {
+      toast(e.sinActivar ? 'Falta activar el registro de pagos en la base.' : e.message, 'error')
+    } finally {
+      setGuardando(null)
+    }
+  }
+  // Familia que ya entró, por error o que ya no lo quiere (16-11-2026).
+  const quitarODevolver = async (inv) => {
+    const quitar = !inv.acceso_quitado
+    if (quitar) {
+      const ok = await confirmar({
+        titulo: 'Quitar acceso',
+        mensaje: `Los juegos de ${listaApodos(inv)} se cierran ya. Sus hijos y su avance se quedan en la cuenta de ${inv.email ?? inv.tutor}; puedes devolverle el acceso cuando quieras.`,
+        textoConfirmar: 'Quitar acceso',
+        peligro: true,
+      })
+      if (!ok) return
+    }
+    setGuardando(inv.codigo)
+    try {
+      await accesoInvitacion(inv.codigo, quitar)
+      toast(quitar ? 'Acceso quitado' : 'Acceso devuelto hasta el 31 de diciembre')
+      setVersion((v) => v + 1)
+    } catch (e) {
+      toast(e.sinActivar ? 'Falta activar este control en la base.' : e.message, 'error')
+    } finally {
+      setGuardando(null)
+    }
+  }
+  const borrarTodo = async (inv) => {
+    const ok = await confirmar({
+      titulo: 'Borrar todo',
+      mensaje: `Se borran ${listaApodos(inv)} de la cuenta de ${inv.email ?? inv.tutor}, con TODO su avance (juegos, monedas, actividades), y esta invitación. No se puede deshacer. La cuenta del papá o la mamá queda.`,
+      textoConfirmar: 'Borrar para siempre',
+      peligro: true,
+    })
+    if (!ok) return
+    setGuardando(inv.codigo)
+    try {
+      const n = await borrarAccesoInvitacion(inv.codigo)
+      toast(`Borrado: ${n} ${n === 1 ? 'hijo' : 'hijos'}`)
+      setVersion((v) => v + 1)
+    } catch (e) {
+      toast(e.sinActivar ? 'Falta activar este control en la base.' : e.message, 'error')
+    } finally {
+      setGuardando(null)
+    }
+  }
+
+  const verRespaldo = async (path) => {
+    try {
+      window.open(await urlComprobante(path), '_blank', 'noopener')
+    } catch (e) {
+      toast(e.message, 'error')
+    }
+  }
+
   const lista = (invitaciones ?? []).filter((i) =>
     filtro === 'sin_enviar'
       ? !i.enviado && !i.canjeado
       : filtro === 'sin_entrar'
         ? !i.canjeado
-        : true,
+        : filtro === 'sin_pago'
+          ? i.pagado !== true
+          : true,
   )
   const cuenta = {
     total: invitaciones?.length ?? 0,
     entraron: invitaciones?.filter((i) => i.canjeado).length ?? 0,
     hijos: invitaciones?.reduce((s, i) => s + (i.hijos?.length ?? 0), 0) ?? 0,
     bs: invitaciones?.reduce((s, i) => s + Number(i.monto ?? 0), 0) ?? 0,
+    cobrado:
+      invitaciones
+        ?.filter((i) => i.pagado === true)
+        .reduce((s, i) => s + Number(i.monto ?? 0), 0) ?? 0,
   }
 
   return (
@@ -228,6 +318,7 @@ export default function AdminImportarFamilias() {
               ['todas', 'Todas'],
               ['sin_enviar', 'Sin enviar'],
               ['sin_entrar', 'Todavía no entran'],
+              ['sin_pago', 'Sin pago'],
             ].map(([id, t]) => (
               <button
                 key={id}
@@ -249,17 +340,22 @@ export default function AdminImportarFamilias() {
         ) : (
           <p className="text-sm text-slate-500">
             {cuenta.total} familias · {cuenta.hijos} estudiantes · Bs {cuenta.bs} ·{' '}
-            <strong className="text-success">{cuenta.entraron} ya entraron</strong>
+            <strong className="text-success">{cuenta.entraron} ya entraron</strong> · cobrado Bs{' '}
+            {cuenta.cobrado} de Bs {cuenta.bs}
           </p>
         )}
         <ul className="divide-y divide-border">
           {lista.map((inv) => (
-            <li key={inv.codigo} className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
+            <li key={inv.codigo} className="flex flex-col gap-2 py-3 text-sm">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-slate-800">
                   {inv.tutor || inv.celular}{' '}
                   {inv.canjeado ? (
-                    <Badge variant="green">✓ Entró</Badge>
+                    inv.acceso_quitado ? (
+                      <Badge variant="gray">Acceso quitado</Badge>
+                    ) : (
+                      <Badge variant="green">✓ Entró</Badge>
+                    )
                   ) : inv.enviado ? (
                     <Badge variant="blue">Enviado</Badge>
                   ) : (
@@ -274,9 +370,62 @@ export default function AdminImportarFamilias() {
                   {Number(inv.monto)}
                   {inv.canjeado ? ` · cuenta ${inv.email ?? inv.padre ?? ''}` : ''}
                 </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-medium text-slate-500">¿Te pagó?</span>
+                  <button
+                    type="button"
+                    disabled={guardando === inv.codigo}
+                    onClick={() => marcarPago(inv, true)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      inv.pagado === true
+                        ? 'border-success bg-success text-white'
+                        : 'border-border text-slate-600'
+                    }`}
+                  >
+                    ✓ Pagó
+                  </button>
+                  <button
+                    type="button"
+                    disabled={guardando === inv.codigo}
+                    onClick={() => marcarPago(inv, false)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      inv.pagado === false
+                        ? 'border-danger bg-danger text-white'
+                        : 'border-border text-slate-600'
+                    }`}
+                  >
+                    ✗ No pagó
+                  </button>
+                  <label
+                    className={`cursor-pointer rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-primary ${
+                      guardando === inv.codigo ? 'opacity-50' : ''
+                    }`}
+                  >
+                    📎 {inv.respaldo_path ? 'Cambiar respaldo' : 'Subir respaldo'}
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      className="hidden"
+                      disabled={guardando === inv.codigo}
+                      onChange={(e) => {
+                        subirRespaldo(inv, e.target.files?.[0])
+                        e.target.value = ''
+                      }}
+                    />
+                  </label>
+                  {inv.respaldo_path ? (
+                    <button
+                      type="button"
+                      onClick={() => verRespaldo(inv.respaldo_path)}
+                      className="text-xs font-semibold text-primary hover:underline"
+                    >
+                      Ver respaldo
+                    </button>
+                  ) : null}
+                </div>
               </div>
               {!inv.canjeado ? (
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   <Button size="sm" onClick={() => enviar(inv)}>
                     {inv.enviado ? 'Reenviar' : 'Enviar por WhatsApp'}
                   </Button>
@@ -284,7 +433,27 @@ export default function AdminImportarFamilias() {
                     🗑
                   </Button>
                 </div>
-              ) : null}
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={guardando === inv.codigo}
+                    onClick={() => quitarODevolver(inv)}
+                  >
+                    {inv.acceso_quitado ? 'Devolver acceso' : 'Quitar acceso'}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-danger hover:bg-danger/10"
+                    disabled={guardando === inv.codigo}
+                    onClick={() => borrarTodo(inv)}
+                  >
+                    Borrar todo
+                  </Button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
