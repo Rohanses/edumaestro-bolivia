@@ -35,4 +35,8 @@ describe('el service worker se activa solo y no arrebata el control', () => {
   it('la versión se inyecta al compilar, para que el maestro pueda verla', () => {
     expect(config).toMatch(/__VERSION_APP__/)
   })
+
+  it('los PDF de la aldea y de los packs no se contestan con la app (navigateFallbackDenylist)', () => {
+    expect(config).toMatch(/navigateFallbackDenylist:[^\n]*aldea\|packs/)
+  })
 })

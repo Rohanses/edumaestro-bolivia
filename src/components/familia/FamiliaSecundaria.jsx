@@ -48,7 +48,15 @@ import {
   sumarSegundos,
 } from '../../lib/juegosFamilia/progreso.js'
 import { traducirError } from '../../lib/traducirError.js'
-import { Comparacion, Escalera, Explica, Ic, MetaEnVivo, Subida, TarjetaInforme } from './JuegosFamilia.jsx'
+import {
+  Comparacion,
+  Escalera,
+  Explica,
+  Ic,
+  MetaEnVivo,
+  Subida,
+  TarjetaInforme,
+} from './JuegosFamilia.jsx'
 import { ICONO, ICONO_ESCALON, KUSI, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import {
   MAPA_ALTO,
@@ -64,7 +72,8 @@ import {
 } from '../../lib/juegosFamilia/pruebaInicio.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
-import AldeaNavidena, { TarjetaAldea } from './AldeaNavidena.jsx'
+import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNavidena.jsx'
+import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
 import './juegosFamilia.css'
 import { CuadernoCuentas } from './Columna.jsx'
 import './familiaSecundaria.css'
@@ -88,13 +97,14 @@ export default function FamiliaSecundaria({
   pase,
   onPagado,
   cuenta,
+  entrada,
 }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
   // El atrás del celular vuelve a la pantalla anterior (lib/historialFamilia.js).
   const [pantalla, setPantalla] = usePantallaFamilia(
     1,
-    { tipo: 'inicio' },
+    { tipo: entrada === 'aldea' ? 'aldea' : 'inicio' },
     { reemplazar: pasoDeJuego },
   )
   const [fiestas, setFiestas] = useState([])
@@ -150,8 +160,10 @@ export default function FamiliaSecundaria({
       setProg((p) => ({ ...p, [id]: pr }))
       guardarProgreso(hijo.id, id, pr).catch((err) => setError(traducirError(err)))
       const nueva = albumDe(despues, LUGARES).ganadas
+      const aldea = figuraNuevaDeAldea(antes, despues)
       if (nueva > albumDe(antes, LUGARES).ganadas)
-        setFiestas((f) => [...f, { tipo: 'lugar', lugar: LUGARES[nueva - 1] }])
+        setFiestas((f) => [...f, { tipo: 'lugar', lugar: LUGARES[nueva - 1], aldea }])
+      else if (aldea) setFiestas((f) => [...f, { tipo: 'aldea', aldea }])
     },
     [hijo.id],
   )
@@ -172,9 +184,20 @@ export default function FamiliaSecundaria({
   const aviso = error ? (
     <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p>
   ) : null
-  const capa = fiesta ? (
-    <FiestaSec {...fiesta} onCerrar={() => setFiestas((f) => f.slice(1))} />
-  ) : null
+  const cerrarFiesta = () => setFiestas((f) => f.slice(1))
+  const verAldea = () => setPantalla({ tipo: 'aldea' })
+  const capa = !fiesta ? null : fiesta.tipo === 'aldea' ? (
+    <FiestaAldea fig={fiesta.aldea} onCerrar={cerrarFiesta} onVer={verAldea} />
+  ) : (
+    <FiestaSec
+      {...fiesta}
+      onCerrar={cerrarFiesta}
+      onAldea={() => {
+        cerrarFiesta()
+        verAldea()
+      }}
+    />
+  )
   const inicio = () => setPantalla({ tipo: 'inicio' })
 
   // Pase familia: Lectura juega gratis siempre; con el pase vencido, el resto
@@ -280,9 +303,12 @@ export default function FamiliaSecundaria({
                 guardar(c.id, cierre.pr)
                 return setPantalla({ tipo: 'ubicado', id: c.id, cierre })
               }
-              const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal(), erroresDeFallos(fin.fallos)), {
-                sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
-              })
+              const cierre = monedasRonda(
+                cerrarRonda(pr, fin.res, fechaLocal(), erroresDeFallos(fin.fallos)),
+                {
+                  sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
+                },
+              )
               guardar(c.id, cierre.pr)
               setPantalla({
                 tipo: 'resultado',
@@ -391,7 +417,11 @@ export default function FamiliaSecundaria({
     return (
       <div className="juegos-familia familia-sec min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
-          <AldeaNavidena hijo={hijo} total={total} onVolver={inicio} />
+          <AldeaNavidena
+            hijo={hijo}
+            total={total}
+            onVolver={entrada === 'aldea' ? onVolver : inicio}
+          />
         </div>
         {capa}
       </div>
@@ -427,6 +457,7 @@ export default function FamiliaSecundaria({
           candado={conCandado}
           onVolver={onVolver}
           onLista={() => cambiarVista('lista')}
+          onAldea={verAldea}
           onJugar={jugar}
           onCasa={(c) => abrirCasa(c)}
           onNivel={(c, nivel) => guardar(c.id, cambiarNivel(prDe(c.id), nivel))}
@@ -601,6 +632,7 @@ function MapaSec({
   candado,
   onVolver,
   onLista,
+  onAldea,
   onJugar,
   onCasa,
   onNivel,
@@ -763,6 +795,17 @@ function MapaSec({
         <button type="button" className="m-pill" onClick={onLista}>
           ☰ Ver como lista
         </button>
+        {onAldea ? (
+          // En el mapa no se veía la tarjeta de la aldea (vive en la lista).
+          <button
+            type="button"
+            className="m-pill m-aldea"
+            onClick={onAldea}
+            aria-label="Aldea navideña de papel"
+          >
+            🎄 Aldea
+          </button>
+        ) : null}
         <button type="button" className="m-ir" onClick={() => irAKusi(true)}>
           <img className="kusi3d" src={img3d(KUSI)} alt="" /> Ir a Kusi
         </button>
@@ -950,7 +993,13 @@ function Inicio({
         </div>
         <div className="fam-col">
           <div className="papa-titulo">Para la mamá o el papá</div>
-          <TarjetaInforme hijo={hijo} aprendizajes={lista} prog={prog} hoy={hoy} nivel="Secundaria" />
+          <TarjetaInforme
+            hijo={hijo}
+            aprendizajes={lista}
+            prog={prog}
+            hoy={hoy}
+            nivel="Secundaria"
+          />
           <TarjetaGuia hijo={hijo} onAbrir={onGuia} />
           <div className="semana">
             <div className="eti-s">
@@ -1626,7 +1675,7 @@ const Confeti = () => (
   </div>
 )
 
-function FiestaSec({ tipo, c, pr, msg, lugar, onCerrar }) {
+function FiestaSec({ tipo, c, pr, msg, lugar, aldea = null, onCerrar, onAldea }) {
   if (tipo === 'lugar')
     return (
       <div className="fiesta" role="dialog" aria-modal="true" aria-label="¡Lugar nuevo!">
@@ -1639,6 +1688,7 @@ function FiestaSec({ tipo, c, pr, msg, lugar, onCerrar }) {
           <button type="button" className="jugar" onClick={onCerrar}>
             ¡A mi colección!
           </button>
+          {aldea ? <AvisoAldea fig={aldea} onVer={onAldea} /> : null}
         </div>
       </div>
     )

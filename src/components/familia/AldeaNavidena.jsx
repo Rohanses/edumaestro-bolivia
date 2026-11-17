@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { ALDEA, aldeaDe, monedasPara } from '../../lib/aldeaNavidena.js'
+import { useEffect, useState } from 'react'
+import { ALDEA, aldeaDe, monedasPara, nombreDescarga } from '../../lib/aldeaNavidena.js'
+import { descargarEnlace } from '../../lib/descargarArchivo.js'
 import './aldeaNavidena.css'
 
 /** Tarjeta de inicio: lleva a la aldea y dice cuánto falta para la próxima figura. */
@@ -25,6 +26,12 @@ export function TarjetaAldea({ total, onAbrir }) {
 export default function AldeaNavidena({ hijo, total, onVolver }) {
   const a = aldeaDe(total)
   const [vista, setVista] = useState(null)
+  useEffect(() => {
+    if (!vista) return undefined
+    const tecla = (e) => e.key === 'Escape' && setVista(null)
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [vista])
   return (
     <section className="aldea">
       <button type="button" className="salir" onClick={onVolver}>
@@ -73,33 +80,43 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
         })}
       </div>
       {vista ? (
-        <div className="aldea-ficha" role="dialog" aria-label={vista.nombre}>
-          <img src={vista.img} alt={vista.nombre} />
-          <strong>
-            {vista.n}. {vista.nombre}
-          </strong>
-          <p>
-            {vista.hojas} {vista.hojas === 1 ? 'hoja' : 'hojas'} tamaño carta · {vista.armado}
-          </p>
-          {vista.n <= a.abiertas ? (
-            <a
-              className="jugar aldea-bajar"
-              href={vista.pdf}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Descargar para imprimir
-            </a>
-          ) : (
-            <p className="aldea-falta">
-              Se abre con {monedasPara(vista.n)} monedas. Te faltan{' '}
-              {monedasPara(vista.n) - Math.floor(total || 0)}: ¡a jugar!
+        <>
+          <button
+            type="button"
+            className="aldea-velo"
+            aria-label="Cerrar"
+            onClick={() => setVista(null)}
+          />
+          <div className="aldea-ficha" role="dialog" aria-modal="true" aria-label={vista.nombre}>
+            <img src={vista.img} alt={vista.nombre} />
+            <strong>
+              {vista.n}. {vista.nombre}
+            </strong>
+            <p>
+              {vista.hojas} {vista.hojas === 1 ? 'hoja' : 'hojas'} tamaño carta · {vista.armado}
             </p>
-          )}
-          <button type="button" className="aldea-cerrar" onClick={() => setVista(null)}>
-            Cerrar
-          </button>
-        </div>
+            {vista.n <= a.abiertas ? (
+              // Descarga de verdad (<a download>), no una pestaña nueva: con la app
+              // instalada, abrir el PDF en otra pestaña lo atajaba el service worker
+              // y mostraba la app en vez del archivo (17-11-2026).
+              <button
+                type="button"
+                className="jugar aldea-bajar"
+                onClick={() => descargarEnlace(vista.pdf, nombreDescarga(vista))}
+              >
+                Descargar para imprimir
+              </button>
+            ) : (
+              <p className="aldea-falta">
+                Se abre con {monedasPara(vista.n)} monedas. Te faltan{' '}
+                {monedasPara(vista.n) - Math.floor(total || 0)}: ¡a jugar!
+              </p>
+            )}
+            <button type="button" className="aldea-cerrar" onClick={() => setVista(null)}>
+              Cerrar
+            </button>
+          </div>
+        </>
       ) : null}
       <div className="aldea-consejos">
         <strong>Para que salga bien</strong>
@@ -115,5 +132,54 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
         </ul>
       </div>
     </section>
+  )
+}
+
+/** Línea que se suma al festejo del álbum cuando la misma ronda abre una figura de la aldea. */
+export function AvisoAldea({ fig, onVer }) {
+  return (
+    <button type="button" className="aldea-aviso" onClick={onVer}>
+      <img src={fig.img} alt="" />
+      <span>
+        🎄 ¡Y en tu aldea navideña se abrió <b>{fig.nombre}</b> para imprimir!
+      </span>
+    </button>
+  )
+}
+
+/** Festejo propio cuando ya no quedan figuritas del álbum y se abre una figura de la aldea. */
+export function FiestaAldea({ fig, onCerrar, onVer }) {
+  return (
+    <div
+      className="fiesta aldea-fiesta"
+      role="dialog"
+      aria-modal="true"
+      aria-label="¡Figura nueva!"
+    >
+      <div className="nieve" aria-hidden="true">
+        {Array.from({ length: 24 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 41) % 100}%`, animationDelay: `${(i % 8) * 0.35}s` }} />
+        ))}
+      </div>
+      <div className="f-caja super">
+        <img className="aldea-fiesta-img" src={fig.img} alt="" />
+        <h2>¡Figura nueva para tu aldea!</h2>
+        <p className="f-ins">{fig.nombre}</p>
+        <p>Ya la pueden descargar, imprimir y armar en familia.</p>
+        <button
+          type="button"
+          className="jugar"
+          onClick={() => {
+            onCerrar()
+            onVer?.()
+          }}
+        >
+          🎄 Ver mi aldea
+        </button>
+        <button type="button" className="enlace" onClick={onCerrar}>
+          Seguir jugando
+        </button>
+      </div>
+    </div>
   )
 }

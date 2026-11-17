@@ -193,3 +193,80 @@
   display: grid;
   gap: 4px;
 }
+.juegos-familia .aldea-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  border: 0;
+  background: rgb(10 18 44 / 45%);
+}
+.juegos-familia .aldea-bajar {
+  border: 0;
+}
+/* La figura de la aldea que se abrió junto con la figurita del álbum */
+.juegos-familia .aldea-aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 14px;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #164a34, #1f6b45);
+}
+.juegos-familia .aldea-aviso img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex: none;
+}
+.juegos-familia .aldea-aviso b {
+  color: #f6e3a8;
+}
+.juegos-familia .aldea-fiesta {
+  background: rgb(10 18 44 / 70%);
+}
+.juegos-familia .aldea-fiesta-img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+.juegos-familia .aldea-fiesta .nieve {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.juegos-familia .aldea-fiesta .nieve i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  animation: aldea-nieve 4s linear infinite;
+}
+@keyframes aldea-nieve {
+  to {
+    transform: translate(18px, 105vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .juegos-familia .aldea-fiesta .nieve i {
+    animation: none;
+    display: none;
+  }
+}
+/* En el mapa de Secundaria: acceso directo a la aldea */
+.juegos-familia .m-aldea {
+  font-weight: 800;
+}
+.juegos-familia .aldea-fiesta .enlace {
+  display: block;
+  margin: 10px auto 0;
+}
