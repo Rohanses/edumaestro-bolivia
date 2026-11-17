@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest'
+import { ALDEA, aldeaDe, monedasPara } from './aldeaNavidena.js'
+
+describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
+  it('trae las 20 figuras en orden, cada una con su PDF', () => {
+    expect(ALDEA).toHaveLength(20)
+    ALDEA.forEach((fig, i) => {
+      expect(fig.n).toBe(i + 1)
+      expect(fig.pdf).toMatch(/^\/aldea\/\d\d-[a-z-]+\.pdf$/)
+    })
+  })
+  it('sin monedas ya tiene la casa', () => {
+    expect(aldeaDe(0)).toMatchObject({ abiertas: 1, faltan: 20 })
+    expect(aldeaDe(undefined).abiertas).toBe(1)
+  })
+  it('cada 20 monedas abre una más, sin gastarlas', () => {
+    expect(aldeaDe(19)).toMatchObject({ abiertas: 1, faltan: 1 })
+    expect(aldeaDe(20)).toMatchObject({ abiertas: 2, faltan: 20 })
+    expect(aldeaDe(45).abiertas).toBe(3)
+    expect(monedasPara(20)).toBe(380)
+  })
+  it('con 380 monedas tiene la aldea completa y no pasa de 20', () => {
+    expect(aldeaDe(380)).toMatchObject({ abiertas: 20, completa: true, faltan: 0, proxima: null })
+    expect(aldeaDe(5000).abiertas).toBe(20)
+  })
+})

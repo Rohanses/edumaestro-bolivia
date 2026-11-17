@@ -64,6 +64,7 @@ import {
 } from '../../lib/juegosFamilia/pruebaInicio.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
+import AldeaNavidena, { TarjetaAldea } from './AldeaNavidena.jsx'
 import './juegosFamilia.css'
 import { CuadernoCuentas } from './Columna.jsx'
 import './familiaSecundaria.css'
@@ -386,6 +387,17 @@ export default function FamiliaSecundaria({
     )
   }
 
+  if (pantalla.tipo === 'aldea') {
+    return (
+      <div className="juegos-familia familia-sec min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          <AldeaNavidena hijo={hijo} total={total} onVolver={inicio} />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
   if (pantalla.tipo === 'album') {
     return (
       <div className="juegos-familia familia-sec min-h-screen bg-surface">
@@ -446,6 +458,7 @@ export default function FamiliaSecundaria({
           hijo={hijo}
           total={total}
           onAlbum={() => setPantalla({ tipo: 'album' })}
+          onAldea={() => setPantalla({ tipo: 'aldea' })}
           onGuia={() => setPantalla({ tipo: 'guia' })}
           onJugar={jugar}
           candado={conCandado}
@@ -886,6 +899,7 @@ function Inicio({
   hijo,
   total,
   onAlbum,
+  onAldea,
   onGuia = () => {},
   onJugar,
   candado = () => false,
@@ -902,6 +916,7 @@ function Inicio({
       <div className="fam-cols">
         <div className="fam-col">
           <Bolsa hijo={hijo} total={total} onAlbum={onAlbum} />
+          {onAldea ? <TarjetaAldea total={total} onAbrir={onAldea} /> : null}
           <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
             Son las cinco capacidades que la Estrategia Nacional trabaja en todas las materias de
             Secundaria. <strong>Lectura</strong> y <strong>Lógico-matemático</strong> se juegan

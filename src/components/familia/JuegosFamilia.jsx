@@ -130,6 +130,7 @@ import { encargoGratis, esGeneral } from '../../lib/refuerzoCasa.js'
 import { traducirError } from '../../lib/traducirError.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
+import AldeaNavidena, { TarjetaAldea } from './AldeaNavidena.jsx'
 import './juegosFamilia.css'
 
 /**
@@ -823,6 +824,21 @@ function PantallasFamilia({
     )
   }
 
+  if (pantalla.tipo === 'aldea') {
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          <AldeaNavidena
+            hijo={hijo}
+            total={total}
+            onVolver={() => setPantalla({ tipo: 'materias' })}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
   if (pantalla.tipo === 'album') {
     return (
       <div className="juegos-familia min-h-screen bg-surface">
@@ -904,6 +920,7 @@ function PantallasFamilia({
           maestro={encargo?.docente ? `Prof. ${encargo.docente}` : ''}
           total={total}
           onAlbum={() => setPantalla({ tipo: 'album' })}
+          onAldea={() => setPantalla({ tipo: 'aldea' })}
           onPatio={() => setPantalla({ tipo: 'patio' })}
           onArea={(area, grado) => alCamino(area, grado)}
           delSiguiente={delSiguiente}
@@ -1293,6 +1310,7 @@ function Materias({
   maestro,
   total,
   onAlbum,
+  onAldea,
   onPatio,
   onArea,
   onGuia,
@@ -1309,6 +1327,7 @@ function Materias({
       <div className="fam-cols">
         <div className="fam-col">
           <Bolsa hijo={hijo} total={total} onAlbum={onAlbum} />
+          {onAldea ? <TarjetaAldea total={total} onAbrir={onAldea} /> : null}
           <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
             Primero juega en el celular, después hacen juntos la actividad en casa. Con 5 a 10
             minutos al día alcanza.
