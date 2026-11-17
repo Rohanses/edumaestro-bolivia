@@ -160,8 +160,7 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
               // y mostraba la app en vez del archivo (17-11-2026).
               <>
                 <p className="aldea-ficha-aviso">
-                  Imprime al 100 % · hoja {nombrePapel} ·{' '}
-                  {vista.n === 19 ? 'papel normal' : 'cartulina'}
+                  Imprimir al 100 % del tamaño · hoja {nombrePapel}
                 </p>
                 <button
                   type="button"
