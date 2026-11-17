@@ -8,6 +8,8 @@ const f = (n, nombre, archivo, hojas, armado) => ({
   n,
   nombre,
   pdf: `/aldea/${String(n).padStart(2, '0')}-${archivo}.pdf`,
+  // Las mismas piezas, a la misma escala, acomodadas en una hoja A4 (dueño, 17-11-2026).
+  pdfA4: `/aldea/a4/${String(n).padStart(2, '0')}-${archivo}.pdf`,
   img: `/aldea/fig-${String(n).padStart(2, '0')}.webp`,
   hojas,
   armado,
@@ -59,12 +61,22 @@ export function figuraNuevaDeAldea(antes = 0, despues = 0) {
   return d > a ? ALDEA[d - 1] : null
 }
 
+/** Los dos tamaños de hoja en que viene cada figura. */
+export const PAPELES = [
+  { id: 'carta', nombre: 'Carta' },
+  { id: 'a4', nombre: 'A4' },
+]
+
+/** El PDF de la figura en el tamaño de hoja elegido (Carta si no se eligió). */
+export const pdfDe = (fig, papel = 'carta') => (papel === 'a4' ? fig.pdfA4 : fig.pdf)
+
 /**
- * Nombre con el que se guarda el PDF: «Aldea navidena - 01 Casa navidena.pdf».
+ * Nombre con el que se guarda el PDF: «Aldea navidena - 01 Casa navidena (Carta).pdf».
  * Sin tildes ni eñes a propósito: con ellas, Chromium cambia el nombre por un
- * «download» sin extensión y en el celular no se sabe qué archivo es.
+ * «download» sin extensión y en el celular no se sabe qué archivo es. Lleva el
+ * tamaño de hoja para que no se imprima el A4 en una hoja Carta.
  */
-export const nombreDescarga = (fig) =>
-  `Aldea navidena - ${String(fig.n).padStart(2, '0')} ${fig.nombre}.pdf`
+export const nombreDescarga = (fig, papel = 'carta') =>
+  `Aldea navidena - ${String(fig.n).padStart(2, '0')} ${fig.nombre} (${papel === 'a4' ? 'A4' : 'Carta'}).pdf`
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
