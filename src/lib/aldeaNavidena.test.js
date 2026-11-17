@@ -1,5 +1,14 @@
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { ALDEA, aldeaDe, monedasPara, figuraNuevaDeAldea, nombreDescarga } from './aldeaNavidena.js'
+import {
+  ALDEA,
+  aldeaDe,
+  monedasPara,
+  figuraNuevaDeAldea,
+  nombreDescarga,
+  pdfDe,
+} from './aldeaNavidena.js'
 
 describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
   it('trae las 20 figuras en orden, cada una con su PDF', () => {
@@ -7,6 +16,7 @@ describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
     ALDEA.forEach((fig, i) => {
       expect(fig.n).toBe(i + 1)
       expect(fig.pdf).toMatch(/^\/aldea\/\d\d-[a-z-]+\.pdf$/)
+      expect(fig.pdfA4).toBe(fig.pdf.replace('/aldea/', '/aldea/a4/'))
     })
   })
   it('sin monedas ya tiene la casa', () => {
@@ -30,8 +40,18 @@ describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
     expect(figuraNuevaDeAldea(380, 500)).toBeNull()
   })
   it('el PDF se guarda con un nombre que la familia reconoce', () => {
-    expect(nombreDescarga(ALDEA[0])).toBe('Aldea navidena - 01 Casa navidena.pdf')
-    expect(nombreDescarga(ALDEA[8])).toBe('Aldea navidena - 09 Arbol de Navidad.pdf')
-    expect(nombreDescarga(ALDEA[12])).toBe('Aldea navidena - 13 Muneco de nieve.pdf')
+    expect(nombreDescarga(ALDEA[0])).toBe('Aldea navidena - 01 Casa navidena (Carta).pdf')
+    expect(nombreDescarga(ALDEA[8], 'a4')).toBe('Aldea navidena - 09 Arbol de Navidad (A4).pdf')
+    expect(nombreDescarga(ALDEA[12])).toBe('Aldea navidena - 13 Muneco de nieve (Carta).pdf')
+  })
+  it('cada figura existe en Carta y en A4, y por defecto se baja la Carta', () => {
+    for (const fig of ALDEA) {
+      for (const ruta of [fig.pdf, fig.pdfA4])
+        expect(existsSync(fileURLToPath(new URL(`../../public${ruta}`, import.meta.url)))).toBe(
+          true,
+        )
+      expect(pdfDe(fig)).toBe(fig.pdf)
+      expect(pdfDe(fig, 'a4')).toBe(fig.pdfA4)
+    }
   })
 })
