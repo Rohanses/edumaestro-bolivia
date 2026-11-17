@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALDEA, aldeaDe, monedasPara } from './aldeaNavidena.js'
+import { ALDEA, aldeaDe, monedasPara, figuraNuevaDeAldea, nombreDescarga } from './aldeaNavidena.js'
 
 describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
   it('trae las 20 figuras en orden, cada una con su PDF', () => {
@@ -22,5 +22,16 @@ describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
   it('con 380 monedas tiene la aldea completa y no pasa de 20', () => {
     expect(aldeaDe(380)).toMatchObject({ abiertas: 20, completa: true, faltan: 0, proxima: null })
     expect(aldeaDe(5000).abiertas).toBe(20)
+  })
+  it('avisa la figura nueva sólo al cruzar las 20 monedas', () => {
+    expect(figuraNuevaDeAldea(15, 19)).toBeNull()
+    expect(figuraNuevaDeAldea(18, 21)?.nombre).toBe('Iglesia')
+    expect(figuraNuevaDeAldea(379, 400)?.n).toBe(20)
+    expect(figuraNuevaDeAldea(380, 500)).toBeNull()
+  })
+  it('el PDF se guarda con un nombre que la familia reconoce', () => {
+    expect(nombreDescarga(ALDEA[0])).toBe('Aldea navidena - 01 Casa navidena.pdf')
+    expect(nombreDescarga(ALDEA[8])).toBe('Aldea navidena - 09 Arbol de Navidad.pdf')
+    expect(nombreDescarga(ALDEA[12])).toBe('Aldea navidena - 13 Muneco de nieve.pdf')
   })
 })
