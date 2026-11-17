@@ -1,0 +1,53 @@
+// Aldea navideña de papel (dueño, 17-11-2026): 20 figuras para imprimir y armar.
+// Regla elegida por el dueño: para TODAS las familias, la casa gratis y cada
+// figura siguiente se abre con 20 monedas más del niño, como el álbum. Las
+// monedas no se gastan: es la misma cuenta que llena el álbum.
+export const MONEDAS_POR_FIGURA = 20
+
+const f = (n, nombre, archivo, hojas, armado) => ({
+  n,
+  nombre,
+  pdf: `/aldea/${String(n).padStart(2, '0')}-${archivo}.pdf`,
+  img: `/aldea/fig-${String(n).padStart(2, '0')}.webp`,
+  hojas,
+  armado,
+})
+
+export const ALDEA = [
+  f(1, 'Casa navideña', 'casa-navidena', 3, 'recortar y doblar'),
+  f(2, 'Iglesia', 'iglesia', 6, 'recortar y doblar'),
+  f(3, 'Taller de Santa', 'taller-de-santa', 5, 'recortar y doblar'),
+  f(4, 'Panadería', 'panaderia', 3, 'recortar y doblar'),
+  f(5, 'Ayuntamiento', 'ayuntamiento', 5, 'recortar y doblar'),
+  f(6, 'Estación de tren', 'estacion-de-tren', 4, 'recortar y doblar'),
+  f(7, 'Locomotora', 'locomotora', 4, 'recortar y doblar'),
+  f(8, 'Vagones', 'vagones', 3, 'recortar y doblar'),
+  f(9, 'Árbol de Navidad', 'arbol-de-navidad', 5, 'recortar y doblar'),
+  f(10, 'Faroles y señales', 'faroles-y-senales', 3, 'piezas chicas'),
+  f(11, 'Papá Noel', 'papa-noel', 1, 'figura de pie'),
+  f(12, 'Reno', 'reno', 2, 'figura de pie'),
+  f(13, 'Muñeco de nieve', 'muneco-de-nieve', 4, 'recortar y doblar'),
+  f(14, 'Trineo', 'trineo', 3, 'recortar y doblar'),
+  f(15, 'Regalos', 'regalos', 4, 'cajitas'),
+  f(16, 'Pinos', 'pinos', 3, 'recortar y doblar'),
+  f(17, 'Vallas y bancos', 'vallas-y-bancos', 3, 'recortar y doblar'),
+  f(18, 'Caminos y plaza', 'caminos-y-plaza', 3, 'piezas planas'),
+  f(19, 'Base del terreno', 'base-del-terreno', 13, 'papel normal'),
+  f(20, 'Rieles', 'rieles', 6, 'piezas planas'),
+]
+
+/** Monedas que hacen falta para abrir la figura n (la 1 es gratis). */
+export const monedasPara = (n) => (n - 1) * MONEDAS_POR_FIGURA
+
+/** Qué figuras tiene abiertas un niño con `total` monedas y cuánto le falta para la próxima. */
+export function aldeaDe(total = 0) {
+  const t = Math.max(0, Math.floor(total || 0))
+  const abiertas = Math.min(ALDEA.length, 1 + Math.floor(t / MONEDAS_POR_FIGURA))
+  const completa = abiertas >= ALDEA.length
+  return {
+    abiertas,
+    completa,
+    proxima: completa ? null : ALDEA[abiertas],
+    faltan: completa ? 0 : monedasPara(abiertas + 1) - t,
+  }
+}
