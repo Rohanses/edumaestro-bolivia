@@ -1,0 +1,162 @@
+/* Aldea navideña: verde pino, rojo y dorado, sobre las variables del espacio familia. */
+.juegos-familia .aldea-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  padding: 10px 14px;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(135deg, #164a34, #1f6b45);
+  box-shadow: 0 2px 8px rgb(22 74 52 / 25%);
+}
+.juegos-familia .aldea-tarjeta img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  flex: none;
+}
+.juegos-familia .aldea-tarjeta span {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.juegos-familia .aldea-tarjeta small {
+  color: #f6e3a8;
+  font-weight: 700;
+  font-size: 13px;
+}
+.juegos-familia .aldea-tarjeta i {
+  font-style: normal;
+  font-size: 26px;
+}
+.juegos-familia .aldea {
+  display: grid;
+  gap: 14px;
+}
+.juegos-familia .aldea-cab {
+  border-radius: 20px;
+  padding: 14px 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #18284f, #2b4a8a);
+}
+.juegos-familia .aldea-cab h2 {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+}
+.juegos-familia .aldea-cab p {
+  font-size: 14px;
+  margin-top: 4px;
+  color: #dfe7f7;
+}
+.juegos-familia .aldea-barra {
+  margin-top: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 20%);
+  overflow: hidden;
+}
+.juegos-familia .aldea-barra i {
+  display: block;
+  height: 100%;
+  background: #deac34;
+}
+.juegos-familia .aldea-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+.juegos-familia .aldea-fig {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 16px;
+  padding: 8px 6px;
+  background: var(--card);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+}
+.juegos-familia .aldea-fig img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.juegos-familia .aldea-fig small {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.juegos-familia .aldea-fig.falta img {
+  filter: grayscale(1) opacity(0.45);
+}
+.juegos-familia .aldea-fig.prox {
+  outline: 3px solid #deac34;
+}
+.juegos-familia .aldea-candado {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 99px;
+  padding: 2px 6px;
+  background: var(--coin-soft);
+  color: var(--coin);
+}
+.juegos-familia .aldea-ficha {
+  position: fixed;
+  inset: auto 12px 12px;
+  z-index: 40;
+  max-width: 420px;
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  border-radius: 22px;
+  padding: 16px;
+  background: var(--card);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 30%);
+  text-align: center;
+}
+.juegos-familia .aldea-ficha img {
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+}
+.juegos-familia .aldea-ficha p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.juegos-familia .aldea-bajar {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+}
+.juegos-familia .aldea-falta {
+  font-weight: 700;
+}
+.juegos-familia .aldea-cerrar {
+  border: 0;
+  background: none;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 6px;
+}
+.juegos-familia .aldea-consejos {
+  border-radius: 18px;
+  padding: 12px 16px;
+  background: var(--card);
+  font-size: 14px;
+}
+.juegos-familia .aldea-consejos ul {
+  margin-top: 6px;
+  padding-left: 18px;
+  list-style: disc;
+  display: grid;
+  gap: 4px;
+}
