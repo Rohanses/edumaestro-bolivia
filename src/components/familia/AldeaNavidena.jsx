@@ -31,7 +31,17 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
         ‹ Volver
       </button>
       <header className="aldea-cab">
-        <h2>Aldea navideña de papel</h2>
+        {/* La imagen muestra la meta: la aldea entera armada en casa, hecha con las mismas figuras de los PDF */}
+        <div className="aldea-portada">
+          <img
+            src="/aldea/portada.webp"
+            alt="La aldea navideña de papel armada, de noche, con el árbol, las casas y el tren"
+          />
+          <div>
+            <h2>Aldea navideña de papel</h2>
+            <em>Una Navidad hecha a mano, en familia</em>
+          </div>
+        </div>
         <p>
           {a.abiertas} de {ALDEA.length} figuras de {hijo.apodo}. La casa es de regalo y cada 20
           monedas abren una figura más. Las monedas no se gastan.
