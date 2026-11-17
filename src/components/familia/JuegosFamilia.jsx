@@ -130,7 +130,8 @@ import { encargoGratis, esGeneral } from '../../lib/refuerzoCasa.js'
 import { traducirError } from '../../lib/traducirError.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
-import AldeaNavidena, { TarjetaAldea } from './AldeaNavidena.jsx'
+import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNavidena.jsx'
+import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
 import './juegosFamilia.css'
 
 /**
@@ -176,6 +177,7 @@ function buscarEn(aprendizajes, id) {
 function primeraPantalla(hijo, pase, encargo, inicio) {
   // Desde el Inicio familia se puede entrar directo al patio de juegos.
   if (inicio === 'patio') return { tipo: 'patio' }
+  if (inicio === 'aldea') return { tipo: 'aldea' }
   let qr = false
   try {
     qr = new URLSearchParams(window.location.search).get('juego') === 'tiendita'
@@ -317,8 +319,15 @@ function PantallasFamilia({
       setProg((p) => ({ ...p, [id]: pr }))
       guardarProgreso(hijo.id, id, pr).catch((err) => setError(traducirError(err)))
       const nueva = albumDe(despues).ganadas
+      // La aldea navideña se abre con las mismas monedas: si la ronda trae
+      // figurita, la figura nueva de la aldea va en el mismo festejo.
+      const aldea = figuraNuevaDeAldea(antes, despues)
       if (nueva > albumDe(antes).ganadas)
-        setFiestas((f) => [...f, { tipo: 'figurita', figurita: ALBUM[nueva - 1], total: despues }])
+        setFiestas((f) => [
+          ...f,
+          { tipo: 'figurita', figurita: ALBUM[nueva - 1], total: despues, aldea },
+        ])
+      else if (aldea) setFiestas((f) => [...f, { tipo: 'aldea', fig: aldea }])
     },
     [hijo.id],
   )
@@ -352,7 +361,20 @@ function PantallasFamilia({
     <>
       {fiesta ? (
         fiesta.tipo === 'figurita' ? (
-          <FiestaFigurita {...fiesta} onCerrar={cerrarFiesta} />
+          <FiestaFigurita
+            {...fiesta}
+            onCerrar={cerrarFiesta}
+            onAldea={() => {
+              cerrarFiesta()
+              setPantalla({ tipo: 'aldea' })
+            }}
+          />
+        ) : fiesta.tipo === 'aldea' ? (
+          <FiestaAldea
+            fig={fiesta.fig}
+            onCerrar={cerrarFiesta}
+            onVer={() => setPantalla({ tipo: 'aldea' })}
+          />
         ) : (
           <Fiesta {...fiesta} onCerrar={cerrarFiesta} />
         )
@@ -831,7 +853,7 @@ function PantallasFamilia({
           <AldeaNavidena
             hijo={hijo}
             total={total}
-            onVolver={() => setPantalla({ tipo: 'materias' })}
+            onVolver={() => (inicio === 'aldea' ? onVolver() : setPantalla({ tipo: 'materias' }))}
           />
         </div>
         {capa}
@@ -2852,7 +2874,7 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
   )
 }
 
-function FiestaFigurita({ figurita, onCerrar }) {
+function FiestaFigurita({ figurita, aldea = null, onCerrar, onAldea }) {
   const mascota = useMascota()
   return (
     <div className="fiesta" role="dialog" aria-modal="true" aria-label="¡Figurita nueva!">
@@ -2878,6 +2900,7 @@ function FiestaFigurita({ figurita, onCerrar }) {
         <button type="button" className="jugar" onClick={onCerrar}>
           ¡A mi álbum!
         </button>
+        {aldea ? <AvisoAldea fig={aldea} onVer={onAldea} /> : null}
         {mascota.figurita !== figurita.n ? (
           <button
             type="button"

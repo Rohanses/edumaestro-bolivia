@@ -51,3 +51,20 @@ export function aldeaDe(total = 0) {
     faltan: completa ? 0 : monedasPara(abiertas + 1) - t,
   }
 }
+
+/** La figura que se abrió al pasar de `antes` a `despues` monedas, o null. */
+export function figuraNuevaDeAldea(antes = 0, despues = 0) {
+  const a = aldeaDe(antes).abiertas
+  const d = aldeaDe(despues).abiertas
+  return d > a ? ALDEA[d - 1] : null
+}
+
+/**
+ * Nombre con el que se guarda el PDF: «Aldea navidena - 01 Casa navidena.pdf».
+ * Sin tildes ni eñes a propósito: con ellas, Chromium cambia el nombre por un
+ * «download» sin extensión y en el celular no se sabe qué archivo es.
+ */
+export const nombreDescarga = (fig) =>
+  `Aldea navidena - ${String(fig.n).padStart(2, '0')} ${fig.nombre}.pdf`
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
