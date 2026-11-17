@@ -69,6 +69,7 @@ import { fetchMisPromosAprobadas } from '../lib/pagosQueries.js'
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
 import { cargarProgreso } from '../lib/juegosFamilia/progreso.js'
 import { MATERIAS, totalMonedas } from '../lib/juegosFamilia/escalera.js'
+import { ALDEA, aldeaDe } from '../lib/aldeaNavidena.js'
 import { usePantallaFamilia } from '../lib/historialFamilia.js'
 import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
 
@@ -79,7 +80,7 @@ import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
 const NAV_INICIO = { vista: 'inicio', hijo: '' }
 // Las pantallas de un hijo dependen de cuál; las demás son las mismas para todos.
 const claveNav = (n) =>
-  ['aprendizajes', 'patio', 'actividad', 'actividadPropia'].includes(n.vista)
+  ['aprendizajes', 'patio', 'aldea', 'actividad', 'actividadPropia'].includes(n.vista)
     ? `${n.vista}|${n.hijo}`
     : n.vista
 
@@ -298,13 +299,16 @@ export default function Familia() {
   // Primaria juega: Matemática y Lenguaje como camino de juegos con la
   // escalera 🌱 → ✅. Inicial sigue eligiendo el aprendizaje de la lista.
   if (
-    (vista === 'aprendizajes' || vista === 'patio' || (vista === 'inicio' && porQr)) &&
+    (vista === 'aprendizajes' ||
+      vista === 'patio' ||
+      vista === 'aldea' ||
+      (vista === 'inicio' && porQr)) &&
     propio?.nivel === 'Primaria'
   ) {
     return (
       <JuegosFamilia
-        key={vista === 'patio' ? 'patio' : 'juegos'}
-        inicio={vista === 'patio' ? 'patio' : undefined}
+        key={vista === 'patio' || vista === 'aldea' ? vista : 'juegos'}
+        inicio={vista === 'patio' || vista === 'aldea' ? vista : undefined}
         hijo={propio}
         encargo={encargo}
         pase={pase}
@@ -338,9 +342,11 @@ export default function Familia() {
 
   // Secundaria (dueño, 20-10-2026): las cinco capacidades de la Estrategia
   // Nacional, con juegos de Lectura y Lógico y lo demás en casa.
-  if (vista === 'aprendizajes' && propio?.nivel === 'Secundaria') {
+  if ((vista === 'aprendizajes' || vista === 'aldea') && propio?.nivel === 'Secundaria') {
     return (
       <FamiliaSecundaria
+        key={vista}
+        entrada={vista}
         hijo={propio}
         pase={pase}
         onPagado={alPagar}
@@ -550,6 +556,7 @@ export default function Familia() {
                       abrirHijo(h.id, 'aprendizajes')
                     }}
                     onPatio={() => abrirHijo(h.id, 'patio')}
+                    onAldea={() => abrirHijo(h.id, 'aldea')}
                   />
                 ))}
               </div>
@@ -2217,7 +2224,7 @@ function DatosJuego({ prog, casa = [] }) {
   )
 }
 
-function TarjetaPropio({ hijo, registros, onAbrir, onPatio }) {
+function TarjetaPropio({ hijo, registros, onAbrir, onPatio, onAldea }) {
   const casa = registros.filter((r) => r.hijo_id === hijo.id)
   const veces = semanaDe(casa).filter(Boolean).length
   const conJuegos = hijo.nivel !== 'Inicial'
@@ -2276,6 +2283,23 @@ function TarjetaPropio({ hijo, registros, onAbrir, onPatio }) {
           <span className="flex-1">
             Patio de juegos{' '}
             <span className="font-medium text-slate-600">· La tiendita, el ábaco y más</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+      ) : null}
+      {/* La aldea navideña de papel (AldeaNavidena.jsx), a un toque desde el Inicio. */}
+      {conJuegos && onAldea ? (
+        <button
+          type="button"
+          onClick={onAldea}
+          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-[#1f6b45]/10 px-3 py-2.5 text-left text-sm font-bold text-[#164a34]"
+        >
+          <span aria-hidden="true">🎄</span>
+          <span className="flex-1">
+            Aldea navideña de papel{' '}
+            <span className="font-medium text-slate-600">
+              · {aldeaDe(totalMonedas(prog)).abiertas} de {ALDEA.length} figuras para imprimir
+            </span>
           </span>
           <span aria-hidden="true">›</span>
         </button>
