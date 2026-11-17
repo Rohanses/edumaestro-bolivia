@@ -1,7 +1,23 @@
 import { useEffect, useState } from 'react'
-import { ALDEA, aldeaDe, monedasPara, nombreDescarga } from '../../lib/aldeaNavidena.js'
+import {
+  ALDEA,
+  PAPELES,
+  aldeaDe,
+  monedasPara,
+  nombreDescarga,
+  pdfDe,
+} from '../../lib/aldeaNavidena.js'
 import { descargarEnlace } from '../../lib/descargarArchivo.js'
 import './aldeaNavidena.css'
+
+const CLAVE_PAPEL = 'aldea-papel'
+function leerPapel() {
+  try {
+    return localStorage.getItem(CLAVE_PAPEL) === 'a4' ? 'a4' : 'carta'
+  } catch {
+    return 'carta'
+  }
+}
 
 /** Tarjeta de inicio: lleva a la aldea y dice cuánto falta para la próxima figura. */
 export function TarjetaAldea({ total, onAbrir }) {
@@ -26,6 +42,16 @@ export function TarjetaAldea({ total, onAbrir }) {
 export default function AldeaNavidena({ hijo, total, onVolver }) {
   const a = aldeaDe(total)
   const [vista, setVista] = useState(null)
+  const [papel, setPapelS] = useState(leerPapel)
+  const setPapel = (p) => {
+    setPapelS(p)
+    try {
+      localStorage.setItem(CLAVE_PAPEL, p)
+    } catch {
+      /* sin almacenamiento: vale para esta vez */
+    }
+  }
+  const nombrePapel = PAPELES.find((p) => p.id === papel)?.nombre ?? 'Carta'
   useEffect(() => {
     if (!vista) return undefined
     const tecla = (e) => e.key === 'Escape' && setVista(null)
@@ -57,6 +83,38 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
           <i style={{ width: `${(a.abiertas / ALDEA.length) * 100}%` }} />
         </div>
       </header>
+      {/* Antes de imprimir (dueño, 17-11-2026: «las sugerencias de impresión deben estar muy
+          visibles»). Va arriba de las figuras para que se lea antes de descargar. */}
+      <section className="aldea-imprimir" aria-label="Antes de imprimir">
+        <strong>🖨️ Antes de imprimir</strong>
+        <div className="aldea-papel" role="radiogroup" aria-label="Tamaño de tu hoja">
+          <span>Tu hoja es:</span>
+          {PAPELES.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={papel === p.id}
+              className={papel === p.id ? 'si' : ''}
+              onClick={() => setPapel(p.id)}
+            >
+              {p.nombre}
+            </button>
+          ))}
+        </div>
+        <ol>
+          <li>
+            Imprime al <b>100 %</b> («Tamaño real»), nunca «Ajustar a página». Mide la línea de 5 cm
+            de la hoja: si no mide 5 cm, la figura no encaja.
+          </li>
+          <li>
+            Usa <b>cartulina de 180 a 220 g</b>. La base del terreno va en papel normal.
+          </li>
+          <li>
+            Recorta por la línea continua y dobla por la punteada. Las tijeras, con un adulto.
+          </li>
+        </ol>
+      </section>
       <div className="aldea-grid">
         {ALDEA.map((fig) => {
           const tiene = fig.n <= a.abiertas
@@ -93,19 +151,33 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
               {vista.n}. {vista.nombre}
             </strong>
             <p>
-              {vista.hojas} {vista.hojas === 1 ? 'hoja' : 'hojas'} tamaño carta · {vista.armado}
+              {vista.hojas} {vista.hojas === 1 ? 'hoja' : 'hojas'} tamaño {nombrePapel} ·{' '}
+              {vista.armado}
             </p>
             {vista.n <= a.abiertas ? (
               // Descarga de verdad (<a download>), no una pestaña nueva: con la app
               // instalada, abrir el PDF en otra pestaña lo atajaba el service worker
               // y mostraba la app en vez del archivo (17-11-2026).
-              <button
-                type="button"
-                className="jugar aldea-bajar"
-                onClick={() => descargarEnlace(vista.pdf, nombreDescarga(vista))}
-              >
-                Descargar para imprimir
-              </button>
+              <>
+                <p className="aldea-ficha-aviso">
+                  Imprime al 100 % · hoja {nombrePapel} ·{' '}
+                  {vista.n === 19 ? 'papel normal' : 'cartulina'}
+                </p>
+                <button
+                  type="button"
+                  className="jugar aldea-bajar"
+                  onClick={() => descargarEnlace(pdfDe(vista, papel), nombreDescarga(vista, papel))}
+                >
+                  Descargar para imprimir ({nombrePapel})
+                </button>
+                <button
+                  type="button"
+                  className="aldea-cambiar"
+                  onClick={() => setPapel(papel === 'a4' ? 'carta' : 'a4')}
+                >
+                  ¿Tu hoja es {papel === 'a4' ? 'Carta' : 'A4'}? Cambiar
+                </button>
+              </>
             ) : (
               <p className="aldea-falta">
                 Se abre con {monedasPara(vista.n)} monedas. Te faltan{' '}
@@ -118,19 +190,6 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
           </div>
         </>
       ) : null}
-      <div className="aldea-consejos">
-        <strong>Para que salga bien</strong>
-        <ul>
-          <li>
-            Imprime al 100 % (no «Ajustar a página»). Cada hoja trae una línea de 5 cm para
-            comprobarlo.
-          </li>
-          <li>Usa cartulina de 180 a 220 g; la base del terreno va en papel normal.</li>
-          <li>
-            Recorta por la línea continua y dobla por la punteada. Las tijeras, con un adulto.
-          </li>
-        </ul>
-      </div>
     </section>
   )
 }

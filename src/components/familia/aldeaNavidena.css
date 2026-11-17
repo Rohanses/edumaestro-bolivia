@@ -270,3 +270,57 @@
   display: block;
   margin: 10px auto 0;
 }
+/* Antes de imprimir: bien visible, arriba de las figuras */
+.juegos-familia .aldea-imprimir {
+  border: 3px solid #b2222c;
+  border-radius: 18px;
+  padding: 12px 14px;
+  background: #fff6e8;
+  font-size: 14px;
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .aldea-imprimir > strong {
+  font-size: 17px;
+  color: #b2222c;
+}
+.juegos-familia .aldea-imprimir ol {
+  padding-left: 20px;
+  list-style: decimal;
+  display: grid;
+  gap: 4px;
+}
+.juegos-familia .aldea-papel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.juegos-familia .aldea-papel button {
+  border: 2px solid #164a34;
+  border-radius: 99px;
+  padding: 4px 16px;
+  font-weight: 800;
+  color: #164a34;
+  background: #fff;
+}
+.juegos-familia .aldea-papel button.si {
+  color: #fff;
+  background: #164a34;
+}
+.juegos-familia .aldea-ficha .aldea-ficha-aviso {
+  width: 100%;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-weight: 800;
+  color: #fff;
+  background: #b2222c;
+}
+.juegos-familia .aldea-cambiar {
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #164a34;
+  text-decoration: underline;
+}
