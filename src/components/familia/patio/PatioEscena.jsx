@@ -260,6 +260,117 @@ function Radio() {
   )
 }
 
+// ── Rincón de lectura (18-11-2026) ──────────────────────────────────────────
+function Silabas() {
+  // Bloques de madera con sílabas, apilados como un juego de plaza.
+  const B = [
+    [14, 70, 'LLA', '#e8590c'],
+    [62, 70, 'MA', '#1c7ed6'],
+    [38, 34, 'PA', '#2f9e44'],
+  ]
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <rect x="4" y="106" width="112" height="8" rx="4" fill="#7a5230" opacity="0.5" />
+      {B.map(([x, y, t, c]) => (
+        <g key={t}>
+          <rect x={x} y={y} width="44" height="36" rx="6" fill={c} />
+          <rect x={x} y={y} width="44" height="8" rx="4" fill="#fff" opacity="0.25" />
+          <text
+            x={x + 22}
+            y={y + 25}
+            textAnchor="middle"
+            fontSize="15"
+            fontWeight="900"
+            fill="#fff"
+          >
+            {t}
+          </text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function Tren() {
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <rect x="0" y="100" width="120" height="4" fill="#5b3a1f" />
+      {[6, 26, 46, 66, 86, 106].map((x) => (
+        <rect key={x} x={x} y="104" width="8" height="6" fill="#8a5a33" />
+      ))}
+      {/* Locomotora */}
+      <rect x="6" y="58" width="40" height="34" rx="5" fill="#c4552f" />
+      <rect x="12" y="44" width="18" height="18" rx="3" fill="#5b3a1f" />
+      <rect x="34" y="40" width="9" height="20" rx="2" fill="#495057" />
+      <rect x="14" y="48" width="14" height="10" rx="2" fill="#fff4d6" />
+      <text x="26" y="84" textAnchor="middle" fontSize="16" fontWeight="900" fill="#fff">
+        M
+      </text>
+      {/* Dos vagones */}
+      <rect x="50" y="64" width="30" height="28" rx="4" fill="#f2b53a" />
+      <text x="65" y="84" textAnchor="middle" fontSize="12" fontWeight="900" fill="#5b3a1f">
+        mi
+      </text>
+      <rect x="84" y="64" width="30" height="28" rx="4" fill="#2f9e44" />
+      <circle cx="99" cy="80" r="4" fill="#fff" />
+      {[16, 36, 58, 72, 92, 106].map((x) => (
+        <circle key={x} cx={x} cy="96" r="5" fill="#343a40" />
+      ))}
+      <ellipse cx="38" cy="30" rx="10" ry="7" fill="#fff" opacity="0.85" />
+      <ellipse cx="50" cy="20" rx="7" ry="5" fill="#fff" opacity="0.7" />
+    </svg>
+  )
+}
+
+function Repisa() {
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <rect x="10" y="14" width="100" height="98" rx="6" fill="#8a5a33" />
+      <rect x="16" y="20" width="88" height="86" rx="3" fill="#e9c891" />
+      {[46, 76].map((y) => (
+        <rect key={y} x="16" y={y} width="88" height="5" fill="#8a5a33" />
+      ))}
+      <text x="30" y="42" fontSize="18">
+        🍎
+      </text>
+      <text x="64" y="42" fontSize="18">
+        ⚽
+      </text>
+      <text x="44" y="72" fontSize="18">
+        🧸
+      </text>
+      <text x="30" y="102" fontSize="18">
+        🎈
+      </text>
+      <text x="70" y="102" fontSize="18">
+        🍎
+      </text>
+    </svg>
+  )
+}
+
+function Cronometro() {
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      {/* Un atril con el libro abierto y el reloj de arena al lado */}
+      <path d="M52 112 L60 70 L68 112" fill="none" stroke="#5b3a1f" strokeWidth="5" />
+      <path d="M14 70 L60 58 L106 70 L106 40 L60 28 L14 40 z" fill="#fff8e6" />
+      <path d="M60 28 L60 58" stroke="#c4552f" strokeWidth="3" />
+      <path d="M14 40 L60 28 L106 40" fill="none" stroke="#c4552f" strokeWidth="4" />
+      {[38, 46, 54].map((y) => (
+        <g key={y} stroke="#868e96" strokeWidth="2.5" strokeLinecap="round">
+          <line x1="22" y1={y + 4} x2="52" y2={y - 4} />
+          <line x1="68" y1={y - 4} x2="98" y2={y + 4} />
+        </g>
+      ))}
+      <circle cx="96" cy="88" r="16" fill="#f2b53a" />
+      <circle cx="96" cy="88" r="12" fill="#fff" />
+      <path d="M96 80 L96 88 L102 92" stroke="#1d3557" strokeWidth="3" strokeLinecap="round" />
+      <rect x="92" y="68" width="8" height="5" rx="2" fill="#f2b53a" />
+    </svg>
+  )
+}
+
 const DIBUJO = {
   tiendita: Tiendita,
   abaco: Abaco,
@@ -270,6 +381,10 @@ const DIBUJO = {
   encuesta: Encuesta,
   termometro: Termometro,
   radio: Radio,
+  silabas: Silabas,
+  tren: Tren,
+  ordenes: Repisa,
+  lector: Cronometro,
 }
 
 /** El fondo: cielo, el Illimani, pasto y un caminito que une los juegos. */
@@ -332,12 +447,23 @@ function Fondo() {
   )
 }
 
-export default function PatioEscena({ juegos, buscar, conCandado, nivelDe, onJugar }) {
+export default function PatioEscena({
+  juegos,
+  buscar,
+  conCandado,
+  nivelDe,
+  onJugar,
+  rincon = false,
+}) {
   return (
-    <div className="patio-escena" role="group" aria-label="Patio de juegos">
+    <div
+      className={`patio-escena ${rincon ? 'rincon' : ''}`}
+      role="group"
+      aria-label={rincon ? 'Rincón de lectura' : 'Patio de juegos'}
+    >
       <Fondo />
-      <p className="pe-titulo">¡Vamos a jugar!</p>
-      <p className="pe-sub">Toca un juego para jugar</p>
+      <p className="pe-titulo">{rincon ? '📚 Rincón de lectura' : '¡Vamos a jugar!'}</p>
+      <p className="pe-sub">{rincon ? 'Juegos de Lenguaje' : 'Toca un juego para jugar'}</p>
       <div className="pe-juegos">
         {juegos
           .filter((j) => j.listo && DIBUJO[j.id])

@@ -8,6 +8,10 @@ import * as M from './medidas.js'
 import * as E from './encuesta.js'
 import * as T from './termometro.js'
 import * as R from './radio.js'
+import * as S from './silabas.js'
+import * as TR from './tren.js'
+import * as O from './ordenes.js'
+import * as L from './lector.js'
 
 const NIVELES = ['N', 'P', 'L', 'OK']
 const JUEGOS = [
@@ -53,6 +57,39 @@ const JUEGOS = [
     T.inicialTermometro,
   ],
   ['radio', R.APRENDIZAJE_RADIO, R.armarRadio, R.revisarRadio, R.respuestaRadio, R.inicialRadio],
+  [
+    'silabas (armar)',
+    S.APRENDIZAJE_SILABAS,
+    (g, n) => S.armarSilabas(g, n, 'armar'),
+    S.revisarSilabas,
+    S.respuestaSilabas,
+    S.inicialSilabas,
+  ],
+  [
+    'silabas (leer)',
+    S.APRENDIZAJE_SILABAS,
+    (g, n) => S.armarSilabas(g, n, 'leer'),
+    S.revisarSilabas,
+    S.respuestaSilabas,
+    S.inicialSilabas,
+  ],
+  ['tren', TR.APRENDIZAJE_TREN, TR.armarTren, TR.revisarTren, TR.respuestaTren, TR.inicialTren],
+  [
+    'ordenes',
+    O.APRENDIZAJE_ORDENES,
+    O.armarOrdenes,
+    O.revisarOrdenes,
+    O.respuestaOrdenes,
+    O.inicialOrdenes,
+  ],
+  [
+    'lector',
+    L.APRENDIZAJE_LECTOR,
+    L.armarLector,
+    L.revisarLector,
+    L.respuestaLector,
+    L.inicialLector,
+  ],
 ]
 
 describe('los juegos del patio', () => {
@@ -186,5 +223,86 @@ describe('reglas de cada juego', () => {
     const r = R.armarRadio()
     expect(r).toHaveLength(6)
     expect(new Set(r.map((x) => x.cuento.id)).size).toBe(2)
+  })
+})
+
+describe('Rincón de lectura (18-11-2026)', () => {
+  it('cada modo de Arma la palabra cuenta para un aprendizaje de Lenguaje de su grado', () => {
+    for (const [g, modos] of Object.entries(S.APRENDIZAJE_SILABAS))
+      for (const id of Object.values(modos)) {
+        const a = APRENDIZAJES.find((x) => x.id === id)
+        expect(a.grado).toBe(Number(g))
+        expect(a.area).toBe('cyl')
+      }
+  })
+
+  it('Arma la palabra: las sílabas forman la palabra y las de sobra no son de ella', () => {
+    for (const p of S.PALABRAS) expect(p.s.join('')).toBe(p.p)
+    for (const n of ['N', 'P', 'L'])
+      for (const r of S.armarSilabas(1, n, 'armar')) {
+        const sobran = r.fichas.length - r.palabra.s.length
+        expect(sobran).toBeGreaterThanOrEqual(1)
+      }
+  })
+
+  it('Lee y encuentra: cada palabra tiene su dibujo y no hay dos dibujos iguales', () => {
+    for (const g of S.PARECIDAS) {
+      const dibujos = g.map(S.dibujoDe)
+      expect(dibujos).not.toContain('❓')
+      expect(new Set(dibujos).size).toBe(g.length)
+    }
+  })
+
+  it('El tren: empezar en minúscula o sin punto da el aviso que corresponde', () => {
+    const r = { buenas: TR.vagonesDe('Mi gato duerme.'), oracion: 'Mi gato duerme.' }
+    r.fichas = ['Mi', 'gato', 'duerme', '.', 'mi']
+    expect(TR.revisarTren(r, [4, 1, 2, 3]).msg).toContain('mayúscula')
+    expect(TR.revisarTren(r, [0, 1, 2]).msg).toContain('punto')
+    expect(TR.revisarTren(r, [0, 1, 2, 3]).ok).toBe(true)
+  })
+
+  it('El tren: las cosas de una lista pueden ir en cualquier orden', () => {
+    const o = 'Compré pan, queso y leche.'
+    const r = { oracion: o, buenas: TR.vagonesDe(o) }
+    r.fichas = [...r.buenas]
+    const idx = (ps) => ps.map((p) => r.fichas.indexOf(p))
+    expect(TR.revisarTren(r, idx(['Compré', 'queso', ',', 'pan', 'y', 'leche', '.'])).ok).toBe(true)
+    expect(TR.revisarTren(r, idx(['Compré', 'pan', 'queso', ',', 'y', 'leche', '.'])).ok).toBe(
+      false,
+    )
+  })
+
+  it('El tren: los nombres propios nunca se ofrecen en minúscula', () => {
+    for (let k = 0; k < 30; k++)
+      for (const g of [1, 2])
+        for (const r of TR.armarTren(g, 'L'))
+          for (const f of r.fichas)
+            expect(['wara', 'rosa', 'pedro', 'inti', 'tomás', 'luis', 'ana']).not.toContain(f)
+  })
+
+  it('Haz lo que te digo: cada orden tiene una sola respuesta en la repisa', () => {
+    for (let k = 0; k < 20; k++)
+      for (const g of [1, 2])
+        for (const n of ['N', 'P', 'L'])
+          for (const r of O.armarOrdenes(g, n)) {
+            expect(new Set(r.pasos).size).toBe(r.pasos.length)
+            for (const l of r.pasos) expect(r.celdas[l]).toBeTruthy()
+          }
+  })
+
+  it('El cronómetro lector: cuenta la precisión, no la velocidad', () => {
+    const [r] = L.armarLector(2, 'N')
+    const n = r.palabras.length
+    const rapidoMal = { fase: 'listo', segundos: 5, trabas: [...Array(Math.ceil(n * 0.2)).keys()] }
+    const lentoBien = { fase: 'listo', segundos: 200, trabas: [] }
+    expect(L.revisarLector(r, rapidoMal).res).toBe('no')
+    expect(L.revisarLector(r, lentoBien).res).toBe('solo')
+    // Sin terminar de leer no se revisa, y eso no cuenta como error.
+    expect(L.revisarLector(r, L.inicialLector()).espera).toBe(true)
+  })
+
+  it('El cronómetro lector: hay textos para los seis grados y los tres niveles', () => {
+    for (const g of [1, 2, 3, 4, 5, 6])
+      for (const n of ['N', 'P', 'L']) expect(L.TEXTOS[g][n].length).toBeGreaterThanOrEqual(2)
   })
 })
