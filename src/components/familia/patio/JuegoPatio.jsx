@@ -213,8 +213,15 @@ function Ronda({ juego, hijo, grado, modo, id, nivel, cabeza, compa, onSalir, on
       setMsg({ tipo: 'bien', texto: r.msg })
       return
     }
+    // Un reto que todavía no se puede revisar (el cronómetro lector sin
+    // terminar de leer): avisa, pero no cuenta como intento fallido.
+    if (r.espera) {
+      setMsg({ tipo: 'pista', texto: r.msg })
+      return
+    }
     if (r.ok) {
-      setRes((x) => [...x, marca.fallos || marca.pista ? 'ayuda' : 'solo'])
+      // El juego puede decir cómo contó (el cronómetro, por las palabras bien leídas).
+      setRes((x) => [...x, r.res ?? (marca.fallos || marca.pista ? 'ayuda' : 'solo')])
       setListo(true)
       setMsg({ tipo: 'bien', texto: r.msg ?? '¡Muy bien!' })
       return
@@ -279,7 +286,16 @@ function Ronda({ juego, hijo, grado, modo, id, nivel, cabeza, compa, onSalir, on
           <strong>{titulo}</strong>
           {sub ? <small>{sub}</small> : null}
         </div>
-        <Area reto={reto} valor={valor} setValor={cambiar} listo={listo} nivel={nivel} />
+        <Area
+          key={i}
+          reto={reto}
+          valor={valor}
+          setValor={cambiar}
+          listo={listo}
+          nivel={nivel}
+          hijo={hijo}
+          grado={grado}
+        />
         {juego.cuentas && !listo ? <CuadernoCuentas key={`cc-${i}`} /> : null}
         <div className="pt-botones">
           {listo ? (
