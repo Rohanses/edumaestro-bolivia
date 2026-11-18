@@ -9,7 +9,9 @@ export const MONEDAS_POR_FIGURA = 15
 // El hosting sirve /aldea con caché «immutable» de un año: si una figura se rehace, su
 // número de versión cambia la dirección y así el celular no se queda con la vieja.
 // v2 (18-11-2026): iglesia, taller, panadería, ayuntamiento y estación con forma propia.
-const VERSION = { 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 }
+// v3 del ayuntamiento: el cuadro «Torre» de la azotea estaba 2 cm corrido respecto de la torre.
+// v2 de los rieles: decía «2 rectos por lado» y ese óvalo (73 cm) no cabe en la base de 60.
+const VERSION = { 2: 2, 3: 2, 4: 2, 5: 3, 6: 2, 20: 2 }
 const v = (n) => (VERSION[n] ? `?v=${VERSION[n]}` : '')
 
 const f = (n, nombre, archivo, hojas, armado) => ({
