@@ -67,7 +67,7 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
         {/* La imagen muestra la meta: la aldea entera armada en casa, hecha con las mismas figuras de los PDF */}
         <div className="aldea-portada">
           <img
-            src="/aldea/portada.webp"
+            src="/aldea/portada.webp?v=2"
             alt="La aldea navideña de papel armada, de noche, con el árbol, las casas y el tren"
           />
           <div>
