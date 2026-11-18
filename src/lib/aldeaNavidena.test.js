@@ -46,9 +46,16 @@ describe('aldea navideña: casa gratis y 15 monedas por figura', () => {
     expect(nombreDescarga(ALDEA[12])).toBe('Aldea navidena - 13 Muneco de nieve (Carta).pdf')
   })
   it('las figuras rehechas cambian de dirección para no quedar en la caché del celular', () => {
-    for (const n of [2, 3, 4, 5, 6]) {
-      expect(ALDEA[n - 1].pdf).toMatch(/\?v=2$/)
-      expect(ALDEA[n - 1].img).toMatch(/\?v=2$/)
+    for (const [n, ver] of [
+      [2, 2],
+      [3, 2],
+      [4, 2],
+      [5, 3],
+      [6, 2],
+      [20, 2],
+    ]) {
+      expect(ALDEA[n - 1].pdf).toMatch(new RegExp(`\\?v=${ver}$`))
+      expect(ALDEA[n - 1].pdfA4).toMatch(new RegExp(`\\?v=${ver}$`))
     }
     expect(ALDEA[0].pdf).toBe('/aldea/01-casa-navidena.pdf')
   })
