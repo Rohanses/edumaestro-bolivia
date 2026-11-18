@@ -11,9 +11,24 @@
  * Del menor se guarda lo mínimo: un nombre o apodo, el grado y el paralelo.
  * Nunca apellidos, RUDE ni fecha de nacimiento.
  */
-import { APRENDIZAJES, AREAS_APRENDIZAJE, CARGAR_CURSO, CON_ACTIVIDADES } from './familiaAprendizajesIndice.js'
+import {
+  APRENDIZAJES,
+  AREAS_APRENDIZAJE,
+  CARGAR_CURSO,
+  CON_ACTIVIDADES,
+} from './familiaAprendizajesIndice.js'
 
-export const DEPARTAMENTOS_BOLIVIA = ['Chuquisaca', 'La Paz', 'Cochabamba', 'Oruro', 'Potosí', 'Tarija', 'Santa Cruz', 'Beni', 'Pando']
+export const DEPARTAMENTOS_BOLIVIA = [
+  'Chuquisaca',
+  'La Paz',
+  'Cochabamba',
+  'Oruro',
+  'Potosí',
+  'Tarija',
+  'Santa Cruz',
+  'Beni',
+  'Pando',
+]
 
 /** Cómo le va, dicho por el padre, y el peldaño que le toca. */
 export const COMO_LE_VA = [
@@ -33,7 +48,10 @@ export const HIJO_VACIO = {
   acepto: false,
 }
 
-const limpio = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
+const limpio = (s) =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 /** Lo que falta o está mal en el formulario, por campo. Vacío si está bien. */
 export function erroresHijo(f) {
@@ -138,4 +156,25 @@ export function actividadDeAprendizaje(id, nivel) {
     ayuda: [],
     ...a,
   }
+}
+
+/**
+ * El curso que sigue (dueño, 18-11-2026: «Pasar de curso»). 2.° de Inicial
+ * pasa a 1.° de Primaria y 6.° de Primaria a 1.° de Secundaria. Después de 6.°
+ * de Secundaria no hay siguiente.
+ */
+export function siguienteCurso(h) {
+  const g = Number(h?.grado)
+  if (h?.nivel === 'Inicial')
+    return g >= 2 ? { nivel: 'Primaria', grado: 1 } : { nivel: 'Inicial', grado: 2 }
+  if (h?.nivel === 'Primaria')
+    return g >= 6 ? { nivel: 'Secundaria', grado: 1 } : { nivel: 'Primaria', grado: g + 1 }
+  if (h?.nivel === 'Secundaria' && g < 6) return { nivel: 'Secundaria', grado: g + 1 }
+  return null
+}
+
+/** Entre diciembre y marzo se ofrece pasar de curso con un botón a la vista. */
+export const esTiempoDePasar = (fecha = new Date()) => {
+  const m = fecha.getMonth()
+  return m === 11 || m <= 2
 }

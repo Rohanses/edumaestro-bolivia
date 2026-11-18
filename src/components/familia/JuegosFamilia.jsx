@@ -78,7 +78,12 @@ import {
   ultimasRondas,
   umbral,
 } from '../../lib/juegosFamilia/escalera.js'
-import { guardarPlan, leerPlan, planDeHoy } from '../../lib/juegosFamilia/planHoy.js'
+import {
+  esRepasoDelAño,
+  guardarPlan,
+  leerPlan,
+  planDeHoy,
+} from '../../lib/juegosFamilia/planHoy.js'
 import {
   RETOS_CON_MONEDAS_AL_DIA,
   cargarProgreso,
@@ -240,6 +245,7 @@ function PantallasFamilia({
   cuenta,
   encargo = null,
   inicio,
+  onPuente,
 }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
@@ -892,6 +898,7 @@ function PantallasFamilia({
             hoy={hoy}
             hijo={pantalla.grado ? { ...hijo, grado: pantalla.grado } : hijo}
             reto={Boolean(pantalla.grado)}
+            todoElCurso={aprendizajes}
             aviso={
               <>
                 {aviso}
@@ -963,6 +970,7 @@ function PantallasFamilia({
           onAldea={() => setPantalla({ tipo: 'aldea' })}
           onPatio={() => setPantalla({ tipo: 'patio' })}
           onArea={(area, grado) => alCamino(area, grado)}
+          onPuente={onPuente}
           delSiguiente={delSiguiente}
           onGuia={() => setPantalla({ tipo: 'guia' })}
         />
@@ -982,16 +990,31 @@ function JugarHoy({ plan, propuesta, buscar, onEmpezar, onSeguir }) {
   const listo = plan && plan.hecho >= plan.items.length
   const items = enCurso ? plan.items : propuesta
   if (!items.length) return null
+  // Todo superado: el plan pasa a repasar el año, lo más olvidado primero
+  // (18-11-2026). Entre diciembre y enero se dice «de vacaciones».
+  const repasoAño = esRepasoDelAño(items)
+  const mes = new Date().getMonth()
+  const vacaciones = mes === 11 || mes === 0
   return (
     <section className="jugar-hoy" aria-label="Jugar hoy">
       <div className="jh-cabeza">
         <Ic n={mascota.img} className="jh-kusi" />
         <div>
-          <strong>{listo ? '¡Hoy ya jugaron!' : 'Jugar hoy'}</strong>
+          <strong>
+            {listo
+              ? '¡Hoy ya jugaron!'
+              : repasoAño
+                ? vacaciones
+                  ? 'Repaso de vacaciones'
+                  : 'Repaso del año'
+                : 'Jugar hoy'}
+          </strong>
           <span>
             {listo
               ? 'Hicieron los juegos de hoy. Si quieren, otra vuelta.'
-              : `${items.length} juegos cortos, unos 10 minutos. Yo los elijo.`}
+              : repasoAño
+                ? `¡Superó todo su curso! Cada día ${items.length} juegos de lo que hace más tiempo no practica, para no olvidar nada.`
+                : `${items.length} juegos cortos, unos 10 minutos. Yo los elijo.`}
           </span>
         </div>
       </div>
@@ -1365,6 +1388,7 @@ function Materias({
   onPatio,
   onArea,
   onGuia,
+  onPuente,
   delSiguiente = [],
 }) {
   const min = minutosHoy(hijo.id)
@@ -1464,6 +1488,9 @@ function Materias({
                 </div>
               )
             })}
+            {Number(hijo.grado) === 6 && onPuente ? (
+              <RetoSecundaria aprendizajes={aprendizajes} prog={prog} onAbrir={onPuente} />
+            ) : null}
           </div>
         </div>
         <div className="fam-col">
@@ -1683,6 +1710,7 @@ function Camino({
   areas = [],
   onCambiarArea = () => {},
   reto = false,
+  todoElCurso = [],
 }) {
   const mascota = useMascota()
   const m = MATERIAS[area]
@@ -1986,6 +2014,18 @@ function Camino({
             area={area}
             reto={reto}
             sigueReto={!reto && Number(hijo.grado) < 6 && retoDelGrado(lista, prog).abierto}
+            sigueSec={!reto && Number(hijo.grado) === 6 && retoDelGrado(todoElCurso, prog).abierto}
+            diploma={
+              !reto && Number(hijo.grado) === 6
+                ? {
+                    logros: Object.entries(MATERIAS).map(([ar, mm]) => {
+                      const l = todoElCurso.filter((x) => x.area === ar)
+                      return { nombre: mm.nombre, hechos: superados(l, prog), total: l.length }
+                    }),
+                    monedas: totalMonedas(prog),
+                  }
+                : null
+            }
             onGuia={onGuia}
           />
         ) : null}
@@ -2788,13 +2828,42 @@ function MiniReto({ reto, sorpresa, conMonedas, onListo, onOtro }) {
   )
 }
 
+// 6.° no tiene «grado siguiente» en Primaria: su reto es 1.° de Secundaria
+// (dueño, 18-11-2026). Se abre igual que los otros, con 100 monedas, pero
+// sumando las de Matemática y Lenguaje: allá las materias son capacidades
+// (Lectura, Lógico…) y no una por una.
+function RetoSecundaria({ aprendizajes, prog, onAbrir }) {
+  const r = retoDelGrado(aprendizajes, prog)
+  if (r.abierto)
+    return (
+      <button type="button" className="reto-grado abierto reto-sec" onClick={onAbrir}>
+        <Ic n={ICONO.cohete} /> <b>Reto: 1.° de Secundaria</b>
+        <small>Lectura, razonamiento lógico y más, como en el colegio el próximo año.</small>
+      </button>
+    )
+  return (
+    <div className="reto-grado reto-sec">
+      <span aria-hidden="true">🔒</span>
+      <span>
+        <b>1.° de Secundaria</b>
+        <small>
+          Se abre con {MONEDAS_PARA_RETO} monedas de 6.°. Te faltan {r.faltan}.
+        </small>
+        <i className="reto-barra">
+          <i style={{ width: `${Math.min(100, (r.monedas * 100) / MONEDAS_PARA_RETO)}%` }} />
+        </i>
+      </span>
+    </div>
+  )
+}
+
 // Al superar todo el recorrido (dueño, 10-11-2026): la primera vez, una caja
 // de regalo que el niño abre y de la que sale la guía en PDF; después sólo
 // queda el sello «¡Lo lograron todo!». Que ya se abrió se guarda en el
 // celular: si se borra, lo peor es ver la caja otra vez.
 const claveRegalo = (hijo, area) => `familia-regalo-${hijo.id ?? hijo.apodo}-${area}-${hijo.grado}`
 
-function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
+function RegaloFin({ hijo, area, reto, sigueReto, sigueSec, diploma, onGuia }) {
   const clave = claveRegalo(hijo, area)
   const [visto, setVisto] = useState(() => {
     try {
@@ -2816,6 +2885,33 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
       setEstado(traducirError(err))
     }
   }
+  // 6.°: además de la guía, el diploma «¡Terminé la Primaria!» (18-11-2026).
+  const bajarDiploma = async () => {
+    setEstado('Armando el diploma…')
+    try {
+      const [{ diplomaPrimariaPdf, nombreArchivoDiploma }, { descargarPdf }] = await Promise.all([
+        import('../../lib/diplomaFamiliaPdf.js'),
+        import('../../lib/descargarArchivo.js'),
+      ])
+      descargarPdf(
+        diplomaPrimariaPdf({ apodo: hijo.apodo, ...diploma }),
+        nombreArchivoDiploma(hijo.apodo),
+      )
+      setEstado('¡Listo! Revisa tus descargas.')
+    } catch (err) {
+      setEstado(traducirError(err))
+    }
+  }
+  const botonDiploma = diploma ? (
+    <button
+      type="button"
+      className="rf-diploma"
+      onClick={bajarDiploma}
+      disabled={estado === 'Armando el diploma…'}
+    >
+      🎓 Descargar el diploma «¡Terminé la Primaria!»
+    </button>
+  ) : null
   const cerrar = () => {
     try {
       localStorage.setItem(clave, '1')
@@ -2837,6 +2933,7 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
           {sigueReto
             ? ` Pueden seguir con el reto de ${Number(hijo.grado) + 1}.° en Materias.`
             : ''}
+          {sigueSec ? ' Pueden seguir con el reto de 1.° de Secundaria en Materias.' : ''}
         </small>
         <button
           type="button"
@@ -2849,6 +2946,7 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
         <button type="button" className="sf-link" onClick={onGuia}>
           Ver la guía en la app
         </button>
+        {botonDiploma}
         {estado ? <span className="sf-estado">{estado}</span> : null}
       </div>
     </div>
@@ -2899,6 +2997,7 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
               >
                 ⬇ Descargar mi regalo
               </button>
+              {botonDiploma}
               {estado ? <p className="g-estado">{estado}</p> : null}
               <button type="button" className="sec" onClick={cerrar}>
                 Listo
@@ -3381,7 +3480,13 @@ function Juego({
   if (!e) return null
   const conMesa = e.ayudaTipo && e.abierta
   const ocultas = conMesa && !listo(e)
-  const largas = e.tipo === 'lectura' || e.tipo === 'oral' || e.largas
+  // Una respuesta larga («Perpendiculares») no entra en un botón grande y
+  // empujaba la pantalla de costado en el celular (18-11-2026): va en lista.
+  const largas =
+    e.tipo === 'lectura' ||
+    e.tipo === 'oral' ||
+    e.largas ||
+    (!e.imagenes && (e.ops ?? []).some((o) => String(o).length > 12))
   const ordenar = e.tipo === 'ordena'
   const modos =
     reto || prueba || j.carrera || ordenar
