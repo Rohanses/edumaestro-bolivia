@@ -17,6 +17,10 @@ import { APRENDIZAJE_MEDIDAS } from './patio/medidas.js'
 import { APRENDIZAJE_ENCUESTA } from './patio/encuesta.js'
 import { APRENDIZAJE_TERMOMETRO } from './patio/termometro.js'
 import { APRENDIZAJE_RADIO } from './patio/radio.js'
+import { APRENDIZAJE_SILABAS } from './patio/silabas.js'
+import { APRENDIZAJE_TREN } from './patio/tren.js'
+import { APRENDIZAJE_ORDENES } from './patio/ordenes.js'
+import { APRENDIZAJE_LECTOR } from './patio/lector.js'
 
 export const PATIO = [
   {
@@ -101,8 +105,12 @@ export const PATIO = [
     listo: true,
     aprendizajes: APRENDIZAJE_TERMOMETRO,
   },
+  // ── Rincón de lectura (dueño, 18-11-2026: «mejora el camino de Lenguaje») ──
+  // Los juegos de Lenguaje van aparte, con su propio rincón: antes la radio
+  // era el único y quedaba perdida entre los de Matemática.
   {
     id: 'radio',
+    area: 'cyl',
     animal: 'llama',
     corto: 'La radio',
     nombre: 'La radio de Kusi',
@@ -111,7 +119,70 @@ export const PATIO = [
     listo: true,
     aprendizajes: APRENDIZAJE_RADIO,
   },
+  {
+    id: 'silabas',
+    area: 'cyl',
+    animal: 'jaguar',
+    corto: 'Sílabas',
+    nombre: 'Arma la palabra',
+    texto: 'Junta las sílabas para formar la palabra del dibujo, y lee para encontrar el dibujo.',
+    emoji: '🧩',
+    listo: true,
+    // Cada modo cuenta para un aprendizaje: aquí va el primero (armar).
+    aprendizajes: Object.fromEntries(
+      Object.entries(APRENDIZAJE_SILABAS).map(([g, m]) => [g, m.armar]),
+    ),
+  },
+  {
+    id: 'tren',
+    area: 'cyl',
+    animal: 'sicuri',
+    corto: 'El tren',
+    nombre: 'El tren de la oración',
+    texto: 'Engancha las palabras en orden: mayúscula en la locomotora y punto al final.',
+    emoji: '🚂',
+    listo: true,
+    aprendizajes: APRENDIZAJE_TREN,
+  },
+  {
+    id: 'ordenes',
+    area: 'cyl',
+    animal: 'bufeo',
+    corto: 'Escucha y toca',
+    nombre: 'Haz lo que te digo',
+    texto: 'Escucha la orden y toca en la repisa lo que te piden.',
+    emoji: '👂',
+    listo: true,
+    aprendizajes: APRENDIZAJE_ORDENES,
+  },
+  {
+    id: 'lector',
+    area: 'cyl',
+    animal: 'karachi',
+    corto: 'Cronómetro',
+    nombre: 'El cronómetro lector',
+    texto: 'Lee en voz alta mientras tu familia toma el tiempo y marca dónde te trabaste.',
+    emoji: '⏱️',
+    listo: true,
+    aprendizajes: APRENDIZAJE_LECTOR,
+  },
 ]
+
+/** Los juegos del patio de un área: 'mat' (el patio) o 'cyl' (el Rincón de lectura). */
+export const delArea = (juegos, area) => juegos.filter((j) => (j.area ?? 'mat') === area)
+
+/**
+ * Los juegos del patio que cuentan para un aprendizaje: en las paradas del
+ * camino que eran «sólo en casa» (la fluidez) se ofrecen con su botón.
+ */
+export function juegosParaAprendizaje(id) {
+  return PATIO.filter((j) => j.listo && Object.values(j.aprendizajes ?? {}).includes(id)).concat(
+    // «Lee y encuentra» de Arma la palabra cuenta para la comprensión lectora.
+    Object.values(APRENDIZAJE_SILABAS).some((m) => m.leer === id)
+      ? PATIO.filter((j) => j.id === 'silabas')
+      : [],
+  )
+}
 
 /** Los juegos del patio para un grado de Primaria, con el aprendizaje al que suman. */
 export function juegosDelPatio(grado) {

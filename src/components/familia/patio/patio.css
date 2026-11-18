@@ -643,6 +643,326 @@
 .pe-encuesta {
   grid-area: encuesta;
 }
+/* El Rincón de lectura: otra plaza, con los juegos de Lenguaje. */
+.patio-escena.rincon {
+  min-height: 360px;
+}
+.patio-escena.rincon .pe-juegos {
+  grid-template-areas:
+    'silabas tren ordenes'
+    'radio lector .';
+}
+.pe-silabas {
+  grid-area: silabas;
+}
+.pe-tren {
+  grid-area: tren;
+  transform: translateY(10px);
+}
+.pe-ordenes {
+  grid-area: ordenes;
+}
+.pe-lector {
+  grid-area: lector;
+  transform: translateY(10px);
+}
+.pe-tren:active,
+.pe-lector:active {
+  transform: translateY(10px) scale(0.94);
+}
+.pe-silabas .pe-animal {
+  width: 48%;
+  right: -8%;
+  bottom: 30%;
+}
+.pe-tren .pe-animal {
+  width: 46%;
+  right: -6%;
+  bottom: auto;
+  top: -6%;
+}
+.pe-ordenes .pe-animal {
+  width: 46%;
+  right: -8%;
+  bottom: -4%;
+}
+.pe-lector .pe-animal {
+  width: 42%;
+  left: -6%;
+  right: auto;
+  bottom: 0;
+}
+
+/* ── Juegos del Rincón de lectura ── */
+.pt-oir {
+  align-self: center;
+  flex: none;
+  padding: 8px 18px;
+}
+.pt-silaba-dibujo {
+  font-size: 84px;
+  line-height: 1;
+  text-align: center;
+}
+.pt-huecos {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pt-hueco {
+  min-width: 64px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 3px dashed color-mix(in srgb, var(--pt-tinta) 35%, transparent);
+  border-radius: 14px;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--pt-tinta);
+  background: color-mix(in srgb, var(--color-card) 70%, transparent);
+}
+.pt-hueco.lleno {
+  border-style: solid;
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 16%, var(--color-card));
+}
+.pt-fichas {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pt-ficha {
+  min-width: 56px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(#5ea7f5, #3d86e2);
+  box-shadow: 0 4px 0 #2459a8;
+}
+.pt-ficha:nth-child(3n + 2) {
+  background: linear-gradient(#ffc94a, #f0a928);
+  box-shadow: 0 4px 0 #b98112;
+}
+.pt-ficha:nth-child(3n) {
+  background: linear-gradient(#4cc985, #35a96a);
+  box-shadow: 0 4px 0 #237a4b;
+}
+.pt-ficha.signo {
+  background: linear-gradient(#ff8c70, #ee6a50);
+  box-shadow: 0 4px 0 #b6452f;
+  min-width: 44px;
+}
+.pt-ficha:disabled {
+  opacity: 0.3;
+}
+.pt-ficha:active {
+  transform: translateY(2px);
+}
+.pt-palabra-grande {
+  text-align: center;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--pt-tinta);
+}
+.pt-dibujos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pt-dibujos .pt-dibujo-op {
+  font-size: 54px;
+  line-height: 1;
+  padding: 14px 0;
+  border-radius: 18px;
+  background: var(--color-card);
+  border: 3px solid var(--color-border);
+  box-shadow: 0 4px 0 var(--color-border);
+}
+.pt-dibujo-op.elegida {
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 14%, var(--color-card));
+}
+/* El tren: la locomotora y los vagones que se van enganchando. */
+.pt-tren {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 4px;
+  min-height: 64px;
+  padding: 10px 8px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, #8a5a33 12%, var(--color-card));
+  border-bottom: 6px solid #8a5a33;
+}
+.pt-loco {
+  font-size: 36px;
+  line-height: 1;
+}
+.pt-vagon {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #5b3a1f;
+  background: #f2b53a;
+  box-shadow: 0 3px 0 #b98112;
+}
+.pt-vagon.primero {
+  background: #c4552f;
+  color: #fff;
+  box-shadow: 0 3px 0 #8a3a1f;
+}
+.pt-vagon.signo {
+  background: #2f9e44;
+  color: #fff;
+  min-width: 30px;
+  box-shadow: 0 3px 0 #1d6b2c;
+}
+.pt-vagon.vacio {
+  width: 44px;
+  height: 38px;
+  background: none;
+  box-shadow: none;
+  border: 3px dashed #b9ae9b;
+}
+.pt-vagon:disabled {
+  opacity: 1;
+}
+.pt-nota-chica {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.75;
+  margin: 0;
+}
+/* La repisa de «Haz lo que te digo». */
+.pt-repisa {
+  display: grid;
+  gap: 0;
+  padding: 8px;
+  border-radius: 16px;
+  background: #e9c891;
+  border: 6px solid #8a5a33;
+}
+.pt-repisa .pt-cosa-repisa {
+  position: relative;
+  height: 74px;
+  font-size: 44px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-bottom: 6px solid #8a5a33;
+  border-radius: 0;
+}
+.pt-cosa-repisa.tocada {
+  background: color-mix(in srgb, #2f9e44 30%, transparent);
+  border-radius: 12px 12px 0 0;
+}
+.pt-cosa-repisa small {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  background: #2f9e44;
+  border-radius: 99px;
+  padding: 0 6px;
+}
+.pt-cosa-repisa:disabled {
+  opacity: 1;
+}
+/* El cronómetro lector: el texto grande, cada palabra se puede marcar. */
+.pt-lectura {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--color-card);
+  border: 2px solid var(--color-border);
+  transition: filter 0.2s;
+}
+.pt-lectura.tapada {
+  filter: blur(5px);
+  user-select: none;
+}
+.pt-pal {
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--pt-tinta);
+  padding: 0 2px;
+  border-radius: 6px;
+  background: none;
+  border: 0;
+}
+.pt-pal.traba {
+  background: #ffd9cf;
+  color: #8a2a17;
+  text-decoration: underline wavy #e8590c;
+}
+.pt-pal:disabled {
+  opacity: 1;
+}
+.pt-reloj {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pt-seg {
+  font-size: 26px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--pt-tinta);
+  min-width: 96px;
+}
+.pt-btn.pt-parar {
+  background: #e8590c;
+  box-shadow: 0 3px 0 #a33c06;
+}
+.pt-medida {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-success) 12%, var(--color-card));
+}
+.pt-medida div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pt-medida b {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--color-success);
+  font-variant-numeric: tabular-nums;
+}
+.pt-medida span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.pt-medida p {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-lectura {
+    transition: none;
+  }
+}
 
 .pe-dibujo {
   position: relative;

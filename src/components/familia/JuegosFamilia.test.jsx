@@ -198,14 +198,21 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('.zona .letrero').textContent).toContain('La playa')
   })
 
-  it('en Lenguaje, expresión oral, producción de textos y fluidez son paradas en casa', async () => {
+  it('en Lenguaje, expresión oral y producción de textos son paradas en casa; la fluidez tiene el cronómetro lector', async () => {
     await montar()
     fireEvent.click(boton('Lenguaje'))
     const enCasa = cadaZona((h) =>
       jugarDe(h) ? null : h.querySelector('.dom').textContent,
     ).filter(Boolean)
-    expect(enCasa).toHaveLength(3)
-    for (const t of enCasa) expect(t).toMatch(/Expresión oral|Producción de textos|Fluidez lectora/)
+    expect(enCasa).toHaveLength(2)
+    for (const t of enCasa) expect(t).toMatch(/Expresión oral|Producción de textos/)
+    // Dueño, 18-11-2026: la fluidez se sigue leyendo en voz alta, con el celular midiendo.
+    const fluidez = cadaZona((h) =>
+      /Fluidez lectora/.test(h.querySelector('.dom').textContent)
+        ? h.querySelector('.rincon-btn')?.textContent
+        : null,
+    ).filter(Boolean)
+    expect(fluidez).toEqual(['⏱️ El cronómetro lector'])
   })
 
   it('la operación va primero; el material sólo aparece si lo pide, y tapa las respuestas hasta terminar', async () => {
@@ -391,8 +398,8 @@ describe('JuegosFamilia', () => {
   it('el patio es un dibujo: cada juego con su juego de plaza y se abre al tocarlo', async () => {
     await montar()
     fireEvent.click(document.querySelector('.patio-boton'))
-    const escena = [...document.querySelectorAll('.patio-escena .pe-juego')]
-    // 3.°: los nueve juegos menos el termómetro (6.°).
+    const escena = [...document.querySelectorAll('.patio-escena:not(.rincon) .pe-juego')]
+    // 3.°: los ocho juegos de Matemática menos el termómetro (6.°).
     expect(escena.map((b) => b.querySelector('.pe-cartel').textContent)).toEqual([
       'La tiendita',
       'El ábaco',
@@ -401,7 +408,12 @@ describe('JuegosFamilia', () => {
       'Fracciones',
       'A medir',
       'La encuesta',
+    ])
+    // Los de Lenguaje, en el Rincón de lectura (sílabas, tren y órdenes son de 1.° y 2.°).
+    const rincon = [...document.querySelectorAll('.patio-escena.rincon .pe-juego')]
+    expect(rincon.map((b) => b.querySelector('.pe-cartel').textContent)).toEqual([
       'La radio',
+      'Cronómetro',
     ])
     expect(escena[2].getAttribute('aria-label')).toBe('La balanza de la feria')
     expect(escena[2].querySelector('svg')).toBeTruthy()
