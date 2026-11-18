@@ -17,7 +17,8 @@ import {
 } from '../../lib/familiaSecundaria/capacidades.js'
 import {
   ESCALON,
-  MINUTOS_CON_MONEDAS,
+  minutosConMonedas,
+  rondaSinMonedas,
   MONEDAS,
   ORDEN,
   POR_FIGURITA,
@@ -49,6 +50,7 @@ import {
 } from '../../lib/juegosFamilia/progreso.js'
 import { traducirError } from '../../lib/traducirError.js'
 import {
+  BarraTiempo,
   Comparacion,
   Escalera,
   Explica,
@@ -325,7 +327,7 @@ export default function FamiliaSecundaria({
               const cierre = monedasRonda(
                 cerrarRonda(pr, fin.res, fechaLocal(), erroresDeFallos(fin.fallos)),
                 {
-                  sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
+                  sinMonedas: rondaSinMonedas(minutosHoy(hijo.id)),
                 },
               )
               guardar(c.id, cierre.pr)
@@ -985,15 +987,7 @@ function Inicio({
             aquí; las otras tres se hacen en casa, conversando, escribiendo o experimentando. Con 10
             minutos al día alcanza.
           </p>
-          <div className="tiempo">
-            <span>Hoy</span>
-            <div className="barra">
-              <i style={{ width: `${Math.min(10, min) * 10}%` }} />
-            </div>
-            <span>
-              {min >= 10 ? '¡10 min! Ahora, algo en casa' : `${Math.floor(min)} de 10 min`}
-            </span>
-          </div>
+          <BarraTiempo min={min} casa="algo en casa" />
           <CaminoGeneral lista={lista} prog={prog} hijo={hijo} hechos={hechos} />
           <div className="caps">
             {lista.map((c) => (
@@ -1593,7 +1587,7 @@ function MonedasSec({ m, total }) {
     return (
       <div className="ganadas-mon">
         <p className="mini">
-          Hoy ya jugó sus {MINUTOS_CON_MONEDAS} minutos con monedas. La ronda cuenta igual para su
+          Hoy ya jugó sus {minutosConMonedas()} minutos con monedas. La ronda cuenta igual para su
           escalera; mañana gana más. 🌙
         </p>
       </div>

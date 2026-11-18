@@ -8,6 +8,9 @@ import {
   repasosDeHoy,
   repasosHechos,
   monedasCasa,
+  enTemporadaNavidad,
+  minutosConMonedas,
+  rondaSinMonedas,
   monedasRonda,
   totalMonedas,
   cambiarNivel,
@@ -127,7 +130,11 @@ describe('escalera 🌱 → 🌿 → ⭐ → ✅', () => {
 
   it('los repasos de hoy salen en el orden del camino', () => {
     const lista = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-    const prog = { a: pr('OK', { repasoEn: '2026-11-07' }), b: pr('OK', { repasoEn: '2026-11-06' }), c: pr('L') }
+    const prog = {
+      a: pr('OK', { repasoEn: '2026-11-07' }),
+      b: pr('OK', { repasoEn: '2026-11-06' }),
+      c: pr('L'),
+    }
     expect(repasosDeHoy(lista, prog, '2026-11-06').map((x) => x.id)).toEqual(['b'])
   })
 
@@ -287,6 +294,17 @@ describe('monedas y álbum', () => {
     expect(c.monedas.detalle.map(([t]) => t)).toContain('¡Subió de escalón!')
   })
 
+  it('en la temporada navideña (hasta el 31-12) da monedas hasta 30 minutos; después, 10', () => {
+    expect(enTemporadaNavidad('2026-11-17')).toBe(false)
+    expect(enTemporadaNavidad('2026-11-18')).toBe(true)
+    expect(enTemporadaNavidad('2026-12-31')).toBe(true)
+    expect(enTemporadaNavidad('2027-01-01')).toBe(false)
+    expect(minutosConMonedas('2026-12-10')).toBe(30)
+    expect(minutosConMonedas('2027-02-10')).toBe(10)
+    expect(rondaSinMonedas(12, '2026-12-10')).toBe(false)
+    expect(rondaSinMonedas(31, '2026-12-10')).toBe(true)
+    expect(rondaSinMonedas(12, '2027-02-10')).toBe(true)
+  })
   it('pasados los 10 minutos del día la ronda cuenta para la escalera pero no da monedas', () => {
     const c = monedasRonda(cerrarRonda(pr('N', { monedas: 7 }), ronda(6), D1), { sinMonedas: true })
     expect(c.pr.nivel).toBe('P')

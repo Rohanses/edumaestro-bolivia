@@ -1,8 +1,10 @@
 // Aldea navideña de papel (dueño, 17-11-2026): 20 figuras para imprimir y armar.
 // Regla elegida por el dueño: para TODAS las familias, la casa gratis y cada
-// figura siguiente se abre con 20 monedas más del niño, como el álbum. Las
+// figura siguiente se abre con más monedas del niño, como el álbum. Las
 // monedas no se gastan: es la misma cuenta que llena el álbum.
-export const MONEDAS_POR_FIGURA = 20
+// 18-11-2026 (dueño): bajó de 20 a 15 monedas por figura (285 la colección) para que,
+// con el tiempo extra navideño, la completen en unos 5 días antes de Navidad.
+export const MONEDAS_POR_FIGURA = 15
 
 // El hosting sirve /aldea con caché «immutable» de un año: si una figura se rehace, su
 // número de versión cambia la dirección y así el celular no se queda con la vieja.
