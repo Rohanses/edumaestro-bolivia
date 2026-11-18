@@ -6,6 +6,7 @@ import Logo from '../components/Logo.jsx'
 import Button from '../components/ui/Button.jsx'
 import JuegosFamilia from '../components/familia/JuegosFamilia.jsx'
 import FamiliaSecundaria from '../components/familia/FamiliaSecundaria.jsx'
+import PasarDeCurso from '../components/familia/PasarDeCurso.jsx'
 import {
   ETAPAS,
   MOMENTOS,
@@ -315,6 +316,7 @@ export default function Familia() {
         onPagado={alPagar}
         cuenta={cuenta}
         Marco={Pantalla}
+        onPuente={() => setVista('puente')}
         onVolver={() => {
           setPorQr(false)
           setVista('inicio')
@@ -341,18 +343,26 @@ export default function Familia() {
   }
 
   // Secundaria (dueño, 20-10-2026): las cinco capacidades de la Estrategia
-  // Nacional, con juegos de Lectura y Lógico y lo demás en casa.
-  if ((vista === 'aprendizajes' || vista === 'aldea') && propio?.nivel === 'Secundaria') {
+  // Nacional, con juegos de Lectura y Lógico y lo demás en casa. Desde 6.° de
+  // Primaria se entra como «Reto de 1.° de Secundaria» (18-11-2026): el mismo
+  // espacio, con el hijo de siempre (sus monedas y su pase) visto en 1.°.
+  const puente = vista === 'puente' && propio?.nivel === 'Primaria' && Number(propio.grado) === 6
+  if (
+    ((vista === 'aprendizajes' || vista === 'aldea') && propio?.nivel === 'Secundaria') ||
+    puente
+  ) {
     return (
       <FamiliaSecundaria
         key={vista}
         entrada={vista}
-        hijo={propio}
+        hijo={
+          puente ? { ...propio, nivel: 'Secundaria', grado: 1, paralelo: '', puente: true } : propio
+        }
         pase={pase}
         onPagado={alPagar}
         cuenta={cuenta}
         Marco={Pantalla}
-        onVolver={() => setVista('inicio')}
+        onVolver={() => setVista(puente ? 'aprendizajes' : 'inicio')}
         verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => (
           <Actividad
             act={actividadSecundaria(id, nivel)}
@@ -557,6 +567,7 @@ export default function Familia() {
                     }}
                     onPatio={() => abrirHijo(h.id, 'patio')}
                     onAldea={() => abrirHijo(h.id, 'aldea')}
+                    onCurso={alPagar}
                   />
                 ))}
               </div>
@@ -2224,7 +2235,7 @@ function DatosJuego({ prog, casa = [] }) {
   )
 }
 
-function TarjetaPropio({ hijo, registros, onAbrir, onPatio, onAldea }) {
+function TarjetaPropio({ hijo, registros, onAbrir, onPatio, onAldea, onCurso }) {
   const casa = registros.filter((r) => r.hijo_id === hijo.id)
   const veces = semanaDe(casa).filter(Boolean).length
   const conJuegos = hijo.nivel !== 'Inicial'
@@ -2304,6 +2315,7 @@ function TarjetaPropio({ hijo, registros, onAbrir, onPatio, onAldea }) {
           <span aria-hidden="true">›</span>
         </button>
       ) : null}
+      <PasarDeCurso hijo={hijo} onCambiado={onCurso} />
     </section>
   )
 }

@@ -25,6 +25,7 @@ import {
   variado,
 } from './cosas1.js'
 import { NUEVOS_1 } from './juegos1.js'
+import { GEOMETRIA_3D } from './geometria3d.js'
 
 const SEP = ' · '
 const COLORES = ['var(--fam)', 'var(--sun)', '#5b9bd5', '#e0892b', '#a77bd1']
@@ -811,9 +812,16 @@ const V1_TODO = Object.fromEntries(
 const BASE = { ...V1_TODO, ...VARIANTES_MAT, ...VARIANTES_LENG }
 // Los juegos de la recta se SUMAN a los que ya tiene cada aprendizaje.
 export const VARIANTES = Object.fromEntries(
-  [...new Set([...Object.keys(BASE), ...Object.keys(VARIANTES_RECTA)])].map((id) => [
+  [
+    ...new Set([
+      ...Object.keys(BASE),
+      ...Object.keys(VARIANTES_RECTA),
+      ...Object.keys(GEOMETRIA_3D),
+    ]),
+  ].map((id) => [
     id,
-    [...(BASE[id] ?? []), ...(VARIANTES_RECTA[id] ?? [])],
+    // Los de imágenes 3D (18-11-2026) van primero: se ven antes al rotar.
+    [...(GEOMETRIA_3D[id] ?? []), ...(BASE[id] ?? []), ...(VARIANTES_RECTA[id] ?? [])],
   ]),
 )
 export { SEP }
