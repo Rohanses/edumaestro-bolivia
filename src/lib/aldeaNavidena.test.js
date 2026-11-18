@@ -10,7 +10,7 @@ import {
   pdfDe,
 } from './aldeaNavidena.js'
 
-describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
+describe('aldea navideña: casa gratis y 15 monedas por figura', () => {
   it('trae las 20 figuras en orden, cada una con su PDF', () => {
     expect(ALDEA).toHaveLength(20)
     ALDEA.forEach((fig, i) => {
@@ -20,24 +20,25 @@ describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
     })
   })
   it('sin monedas ya tiene la casa', () => {
-    expect(aldeaDe(0)).toMatchObject({ abiertas: 1, faltan: 20 })
+    expect(aldeaDe(0)).toMatchObject({ abiertas: 1, faltan: 15 })
     expect(aldeaDe(undefined).abiertas).toBe(1)
   })
-  it('cada 20 monedas abre una más, sin gastarlas', () => {
-    expect(aldeaDe(19)).toMatchObject({ abiertas: 1, faltan: 1 })
-    expect(aldeaDe(20)).toMatchObject({ abiertas: 2, faltan: 20 })
-    expect(aldeaDe(45).abiertas).toBe(3)
-    expect(monedasPara(20)).toBe(380)
+  it('cada 15 monedas abre una más, sin gastarlas', () => {
+    expect(aldeaDe(14)).toMatchObject({ abiertas: 1, faltan: 1 })
+    expect(aldeaDe(15)).toMatchObject({ abiertas: 2, faltan: 15 })
+    expect(aldeaDe(45).abiertas).toBe(4)
+    expect(monedasPara(20)).toBe(285)
   })
-  it('con 380 monedas tiene la aldea completa y no pasa de 20', () => {
-    expect(aldeaDe(380)).toMatchObject({ abiertas: 20, completa: true, faltan: 0, proxima: null })
+  it('con 285 monedas tiene la aldea completa y no pasa de 20', () => {
+    expect(aldeaDe(284)).toMatchObject({ abiertas: 19, faltan: 1 })
+    expect(aldeaDe(285)).toMatchObject({ abiertas: 20, completa: true, faltan: 0, proxima: null })
     expect(aldeaDe(5000).abiertas).toBe(20)
   })
-  it('avisa la figura nueva sólo al cruzar las 20 monedas', () => {
-    expect(figuraNuevaDeAldea(15, 19)).toBeNull()
-    expect(figuraNuevaDeAldea(18, 21)?.nombre).toBe('Iglesia')
-    expect(figuraNuevaDeAldea(379, 400)?.n).toBe(20)
-    expect(figuraNuevaDeAldea(380, 500)).toBeNull()
+  it('avisa la figura nueva sólo al cruzar las 15 monedas', () => {
+    expect(figuraNuevaDeAldea(10, 14)).toBeNull()
+    expect(figuraNuevaDeAldea(13, 16)?.nombre).toBe('Iglesia')
+    expect(figuraNuevaDeAldea(284, 300)?.n).toBe(20)
+    expect(figuraNuevaDeAldea(285, 500)).toBeNull()
   })
   it('el PDF se guarda con un nombre que la familia reconoce', () => {
     expect(nombreDescarga(ALDEA[0])).toBe('Aldea navidena - 01 Casa navidena (Carta).pdf')

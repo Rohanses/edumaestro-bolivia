@@ -8,7 +8,7 @@
  * que se abran los juegos: el niño no pierde lo que jugó.
  */
 import { supabase, authReady } from '../supabase.js'
-import { fechaLocal } from './escalera.js'
+import { enTemporadaNavidad, fechaLocal } from './escalera.js'
 import { traducirError } from '../traducirError.js'
 
 const SIN_TABLA = /PGRST205|42P01|does not exist|Could not find/i
@@ -182,6 +182,9 @@ export function sumarSegundos(hijoId, s) {
 // ── Mini retos fuera del juego (en el camino): hasta 3 con monedas al día ───
 const llaveRetos = (hijoId) => `familia-retos:${hijoId}:${fechaLocal()}`
 export const RETOS_CON_MONEDAS_AL_DIA = 3
+/** En la temporada navideña (hasta el 31-12) son 6 al día (dueño, 18-11-2026). */
+export const retosConMonedasHoy = (fecha = fechaLocal()) =>
+  enTemporadaNavidad(fecha) ? 6 : RETOS_CON_MONEDAS_AL_DIA
 export function retosHoy(hijoId) {
   try {
     return Number(localStorage.getItem(llaveRetos(hijoId)) || 0)
