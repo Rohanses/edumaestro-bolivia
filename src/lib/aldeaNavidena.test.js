@@ -15,7 +15,7 @@ describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
     expect(ALDEA).toHaveLength(20)
     ALDEA.forEach((fig, i) => {
       expect(fig.n).toBe(i + 1)
-      expect(fig.pdf).toMatch(/^\/aldea\/\d\d-[a-z-]+\.pdf$/)
+      expect(fig.pdf).toMatch(/^\/aldea\/\d\d-[a-z-]+\.pdf(\?v=\d+)?$/)
       expect(fig.pdfA4).toBe(fig.pdf.replace('/aldea/', '/aldea/a4/'))
     })
   })
@@ -44,12 +44,19 @@ describe('aldea navideña: casa gratis y 20 monedas por figura', () => {
     expect(nombreDescarga(ALDEA[8], 'a4')).toBe('Aldea navidena - 09 Arbol de Navidad (A4).pdf')
     expect(nombreDescarga(ALDEA[12])).toBe('Aldea navidena - 13 Muneco de nieve (Carta).pdf')
   })
+  it('las figuras rehechas cambian de dirección para no quedar en la caché del celular', () => {
+    for (const n of [2, 3, 4, 5, 6]) {
+      expect(ALDEA[n - 1].pdf).toMatch(/\?v=2$/)
+      expect(ALDEA[n - 1].img).toMatch(/\?v=2$/)
+    }
+    expect(ALDEA[0].pdf).toBe('/aldea/01-casa-navidena.pdf')
+  })
   it('cada figura existe en Carta y en A4, y por defecto se baja la Carta', () => {
     for (const fig of ALDEA) {
       for (const ruta of [fig.pdf, fig.pdfA4])
-        expect(existsSync(fileURLToPath(new URL(`../../public${ruta}`, import.meta.url)))).toBe(
-          true,
-        )
+        expect(
+          existsSync(fileURLToPath(new URL(`../../public${ruta.split('?')[0]}`, import.meta.url))),
+        ).toBe(true)
       expect(pdfDe(fig)).toBe(fig.pdf)
       expect(pdfDe(fig, 'a4')).toBe(fig.pdfA4)
     }
