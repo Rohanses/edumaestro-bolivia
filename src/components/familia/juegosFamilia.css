@@ -87,6 +87,20 @@
   transition: width 0.4s;
 }
 
+/* Tiempo extra navideño (18-11-2026): el texto va debajo de la barra. */
+.juegos-familia .tiempo-extra {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  color: #166534;
+}
+.juegos-familia .tiempo-extra > span:last-child {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+.juegos-familia .tiempo-extra .barra i {
+  background: linear-gradient(90deg, #16a34a, #dc2626);
+}
+
 .juegos-familia .lista {
   display: grid;
   gap: 12px;

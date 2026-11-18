@@ -3,6 +3,7 @@ import {
   ALDEA,
   PAPELES,
   aldeaDe,
+  MONEDAS_POR_FIGURA,
   monedasPara,
   nombreDescarga,
   pdfDe,
@@ -76,7 +77,8 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
           </div>
         </div>
         <p>
-          {a.abiertas} de {ALDEA.length} figuras de {hijo.apodo}. La casa es de regalo y cada 20
+          {a.abiertas} de {ALDEA.length} figuras de {hijo.apodo}. La casa es de regalo y cada{' '}
+          {MONEDAS_POR_FIGURA}
           monedas abren una figura más. Las monedas no se gastan.
         </p>
         <div className="aldea-barra" aria-hidden="true">

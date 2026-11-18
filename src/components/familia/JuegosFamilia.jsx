@@ -40,7 +40,9 @@ import {
   ALBUM,
   ESCALON,
   MATERIAS,
-  MINUTOS_CON_MONEDAS,
+  enTemporadaNavidad,
+  minutosConMonedas,
+  rondaSinMonedas,
   MONEDAS,
   albumDe,
   estrellasDe,
@@ -85,7 +87,7 @@ import {
   planDeHoy,
 } from '../../lib/juegosFamilia/planHoy.js'
 import {
-  RETOS_CON_MONEDAS_AL_DIA,
+  retosConMonedasHoy,
   cargarProgreso,
   guardarProgreso,
   metaDelCurso,
@@ -393,11 +395,11 @@ function PantallasFamilia({
       {miniReto && !fiesta ? (
         <MiniReto
           {...miniReto}
-          conMonedas={retosHoy(hijo.id) < RETOS_CON_MONEDAS_AL_DIA}
+          conMonedas={retosHoy(hijo.id) < retosConMonedasHoy()}
           onListo={(hecho) => {
             const { a } = miniReto
             setMiniReto(null)
-            if (!hecho || retosHoy(hijo.id) >= RETOS_CON_MONEDAS_AL_DIA) return
+            if (!hecho || retosHoy(hijo.id) >= retosConMonedasHoy()) return
             sumarReto(hijo.id)
             guardar(a.id, sumarMonedas(prActual(a.id), MONEDAS.miniReto))
           }}
@@ -550,7 +552,7 @@ function PantallasFamilia({
     // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
     const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal(), fin.errores), {
       miniReto: fin.miniReto,
-      sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
+      sinMonedas: rondaSinMonedas(minutosHoy(hijo.id)),
     })
     guardar(a.id, cierre.pr)
     setPantalla({
@@ -1011,7 +1013,9 @@ function JugarHoy({ plan, propuesta, buscar, onEmpezar, onSeguir }) {
           </strong>
           <span>
             {listo
-              ? 'Hicieron los juegos de hoy. Si quieren, otra vuelta.'
+              ? enTemporadaNavidad()
+                ? `Hicieron los juegos de hoy. 🎄 ¿Quiere seguir? Hasta ${minutosConMonedas()} minutos al día gana monedas para la aldea navideña.`
+                : 'Hicieron los juegos de hoy. Si quieren, otra vuelta.'
               : repasoAño
                 ? `¡Superó todo su curso! Cada día ${items.length} juegos de lo que hace más tiempo no practica, para no olvidar nada.`
                 : `${items.length} juegos cortos, unos 10 minutos. Yo los elijo.`}
@@ -1407,15 +1411,7 @@ function Materias({
             Primero juega en el celular, después hacen juntos la actividad en casa. Con 5 a 10
             minutos al día alcanza.
           </p>
-          <div className="tiempo">
-            <span>Hoy</span>
-            <div className="barra">
-              <i style={{ width: `${Math.min(10, min) * 10}%` }} />
-            </div>
-            <span>
-              {min >= 10 ? '¡10 min! Ahora, la actividad en casa' : `${Math.floor(min)} de 10 min`}
-            </span>
-          </div>
+          <BarraTiempo min={min} />
           <div className="materias">
             {Object.entries(MATERIAS).map(([area, m]) => {
               const lista = aprendizajes.filter((a) => a.area === area)
@@ -2736,6 +2732,33 @@ function Bolsa({ hijo, total, onAlbum }) {
   )
 }
 
+/**
+ * La barra de «Hoy»: los primeros 10 minutos como siempre. En la temporada navideña
+ * (dueño, 18-11-2026), si el niño quiere seguir, un tiempo extra hasta 30 minutos con
+ * monedas para la aldea. Se usa también en Secundaria.
+ */
+export function BarraTiempo({ min, base = 10, casa = 'la actividad en casa' }) {
+  const tope = minutosConMonedas()
+  const extra = min >= base && tope > base
+  return (
+    <div className={`tiempo${extra ? ' tiempo-extra' : ''}`}>
+      <span>{extra ? '🎄' : 'Hoy'}</span>
+      <div className="barra">
+        <i style={{ width: `${Math.min(1, min / (extra ? tope : base)) * 100}%` }} />
+      </div>
+      <span>
+        {!extra
+          ? min >= base
+            ? `¡${base} min! Ahora, ${casa}`
+            : `${Math.floor(min)} de ${base} min`
+          : min >= tope
+            ? `¡${tope} min! Mañana gana más monedas`
+            : `Tiempo extra navideño: ${Math.floor(min)} de ${tope} min con monedas`}
+      </span>
+    </div>
+  )
+}
+
 /** Lo que dio cada moneda de la ronda o de la actividad. */
 function MonedasGanadas({ m, total }) {
   if (!m) return null
@@ -2743,7 +2766,7 @@ function MonedasGanadas({ m, total }) {
     return (
       <div className="ganadas-mon">
         <p className="mini">
-          Hoy ya jugó sus {MINUTOS_CON_MONEDAS} minutos con monedas. La ronda cuenta igual para su
+          Hoy ya jugó sus {minutosConMonedas()} minutos con monedas. La ronda cuenta igual para su
           escalera; mañana gana más. 🌙
         </p>
       </div>
