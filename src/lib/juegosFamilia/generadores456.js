@@ -940,26 +940,41 @@ export const GEN_456 = {
     },
     P() {
       // Sube cada vez un poco más: +1, +2, +3…
-      const a = rnd(1, 10),
+      // 18-11-2026: el primer salto y cuánto crece cambian (antes, siempre +2, +3, +4…).
+      const a = rnd(1, 20),
+        d = rnd(1, 5),
+        c = pick([1, 1, 2]),
         s = [a]
-      for (let i = 1; i < 6; i++) s.push(s[i - 1] + i + 1)
+      for (let i = 1; i < 6; i++) s.push(s[i - 1] + d + (i - 1) * c)
       return {
         tipo: 'serie',
         serie: [...s.slice(0, 5), '?'],
         pregunta: '¿Qué número sigue?',
         correcta: s[5],
         ops: opciones(s[5], [s[4] + 5, s[5] + 1, s[4] + 2, s[5] - 1]),
-        pista: 'Mira los saltos: cada salto es uno más grande que el anterior.',
+        pista: `Mira los saltos: cada salto es ${c === 1 ? 'uno' : 'dos'} más grande que el anterior.`,
         hablar: '¿Qué número sigue?',
       }
     },
     L() {
-      // Figuras que crecen: cuadrados de palitos.
-      const n = rnd(4, 9)
+      // Figuras que crecen: cuadrados de palitos, o la cuenta al revés.
+      const n = rnd(4, 20)
       const fila = (k) => `<span class="palitos">${'<i></i>'.repeat(k)}</span>`
+      const visual = `<div class="crecen">${fila(1)}${fila(2)}${fila(3)}<b>…</b></div>`
+      if (Math.random() < 0.35) {
+        const p = 3 * n + 1
+        return {
+          pregunta: `Con 1 cuadrado se usan 4 palitos, con 2 en fila 7, con 3 en fila 10. Si usé ${p} palitos, ¿cuántos cuadrados armé?`,
+          visual,
+          correcta: n,
+          ops: opciones(n, [n + 1, n - 1, Math.round(p / 4)]),
+          pista: `Quita el primer palito (${p} − 1) y reparte de 3 en 3.`,
+          hablar: `¿Cuántos cuadrados con ${p} palitos?`,
+        }
+      }
       return {
         pregunta: `Con 1 cuadrado se usan 4 palitos, con 2 cuadrados en fila 7, con 3 cuadrados 10. ¿Cuántos palitos para ${n} cuadrados?`,
-        visual: `<div class="crecen">${fila(1)}${fila(2)}${fila(3)}<b>…</b></div>`,
+        visual,
         correcta: 3 * n + 1,
         ops: opciones(3 * n + 1, [4 * n, 3 * n, 3 * n + 4]),
         pista: 'Cada cuadrado nuevo agrega 3 palitos. Empiezas con 4.',

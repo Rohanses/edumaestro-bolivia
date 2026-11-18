@@ -45,9 +45,28 @@ export function planDeHoy(
     )
     poner(resto[0], 'sigue')
   }
-  for (const a of jugables) poner(a, 'practica')
+  // Práctica (todo superado, p. ej. en vacaciones; dueño, 18-11-2026): antes
+  // salían siempre los tres primeros del camino. Ahora va primero lo que hace
+  // más tiempo no juega, así en unos días repasa todo el año.
+  const ultima = (a) => {
+    const h = prog[a.id]?.historial ?? []
+    return h.length ? String(h[h.length - 1].fecha ?? '') : ''
+  }
+  // Por materia, lo más olvidado primero; y las materias se turnan.
+  const filas = areas.map((ar) =>
+    jugables
+      .map((a, i) => ({ a, i, f: ultima(a) }))
+      .filter((x) => x.a.area === ar)
+      .sort((x, y) => (x.f < y.f ? -1 : x.f > y.f ? 1 : x.i - y.i)),
+  )
+  for (let k = 0; filas.some((f) => k < f.length); k++)
+    for (const f of filas) if (f[k]) poner(f[k].a, 'practica')
   return plan
 }
+
+/** Todo lo del plan es práctica: ya superó todo lo jugable de su curso. */
+export const esRepasoDelAño = (plan) =>
+  plan.length > 0 && plan.every((x) => x.porque === 'practica')
 
 const clave = (hijoId, hoy) => `familia-plan:${hijoId}:${hoy}`
 

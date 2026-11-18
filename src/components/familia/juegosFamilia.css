@@ -5016,3 +5016,54 @@
   margin: 10px auto 0;
   font-weight: 700;
 }
+
+/* Geometría con imágenes 3D (18-11-2026, lib/juegosFamilia/geometria3d.js):
+   la escena renderizada y las medidas escritas encima en su borde. */
+.juegos-familia .foto3d {
+  position: relative;
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+}
+.juegos-familia .foto3d img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.juegos-familia .foto3d .medida {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--fam-deep);
+  color: var(--fam-deep);
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+}
+
+/* Diploma de 6.° en el regalo del final (18-11-2026). */
+.juegos-familia .rf-diploma {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 2px solid #d6a028;
+  background: linear-gradient(135deg, #fff8e1, #ffe7a8);
+  color: #6b4a00;
+  font-weight: 800;
+  font-size: 15px;
+}
+.juegos-familia .reto-sec.abierto {
+  background: linear-gradient(135deg, #fff4d6, #ffd98a);
+}
