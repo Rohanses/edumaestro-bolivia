@@ -30,7 +30,12 @@ import { cuentaDe } from '../../lib/juegosFamilia/columna.js'
 import PatioEscena from './patio/PatioEscena.jsx'
 import JuegoPatio from './patio/JuegoPatio.jsx'
 import { JUEGOS_PATIO } from './patio/juegos.jsx'
-import { PATIO, juegosDelPatio } from '../../lib/juegosFamilia/patio.js'
+import {
+  PATIO,
+  delArea as juegosDeArea,
+  juegosDelPatio,
+  juegosParaAprendizaje,
+} from '../../lib/juegosFamilia/patio.js'
 import {
   ALBUM,
   ESCALON,
@@ -802,7 +807,11 @@ function PantallasFamilia({
             cabeza={(p) => <CabezaPatio a={buscar(p.id)} pr={prDe(p.id)} {...p} />}
             compa={(p) => <CompaPatio animal={animal} {...p} />}
             avance={(p) => <AvancePatio pr={prDe(p.id)} {...p} />}
-            onSalir={() => setPantalla({ tipo: 'patio' })}
+            onSalir={() =>
+              pantalla.desdeCamino
+                ? setPantalla({ tipo: 'camino', area: pantalla.desdeCamino })
+                : setPantalla({ tipo: 'patio' })
+            }
             onTerminar={(fin, id) => {
               const a = buscar(id)
               cerrarJuego(a, prDe(a.id), { ...fin, patioJuego: pantalla.juego, desde: 'patio' })
@@ -904,6 +913,15 @@ function PantallasFamilia({
             onCambiarArea={(area) => setPantalla({ tipo: 'camino', area })}
             onJugar={(a) => jugar(a.id)}
             onCasa={(x) => abrirCasa(x)}
+            onPatio={(a, j) => {
+              if (conCandado(a)) return abrirPase()
+              setPantalla({
+                tipo: 'patioJuego',
+                juego: j.id,
+                vez: nuevaVez(),
+                desdeCamino: a.area,
+              })
+            }}
             onNivel={(a, nivel) => guardar(a.id, cambiarNivel(prDe(a.id), nivel))}
             onMiniReto={abrirMiniReto}
             onElegir={(a, clave) => jugar(a.id, false, clave)}
@@ -1277,12 +1295,23 @@ function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar }) {
     <div className="patio">
       <Bolsa hijo={hijo} total={total} />
       <PatioEscena
-        juegos={juegos}
+        juegos={juegosDeArea(juegos, 'mat')}
         buscar={buscar}
         conCandado={conCandado}
         nivelDe={(j) => (j.aprendizaje ? (prDe(j.aprendizaje).nivel ?? 'N') : null)}
         onJugar={onJugar}
       />
+      {/* Dueño, 18-11-2026: los juegos de Lenguaje, en su propio rincón. */}
+      {juegosDeArea(juegos, 'cyl').some((j) => j.listo) ? (
+        <PatioEscena
+          rincon
+          juegos={juegosDeArea(juegos, 'cyl')}
+          buscar={buscar}
+          conCandado={conCandado}
+          nivelDe={(j) => (j.aprendizaje ? (prDe(j.aprendizaje).nivel ?? 'N') : null)}
+          onJugar={onJugar}
+        />
+      ) : null}
       <MetaCurso hijo={hijo} prog={prog} />
       {/* La lista sigue para el papá: qué hace cada juego y a qué aprendizaje suma. */}
       <details className="patio-detalle">
@@ -1646,6 +1675,7 @@ function Camino({
   onMaterias,
   onJugar,
   onCasa,
+  onPatio = () => {},
   onNivel,
   onMiniReto,
   onElegir = () => {},
@@ -2053,6 +2083,7 @@ function Camino({
               candado={candado}
               onJugar={onJugar}
               onCasa={onCasa}
+              onPatio={onPatio}
               onNivel={onNivel}
               onMiniReto={onMiniReto}
               onElegir={onElegir}
@@ -2176,12 +2207,16 @@ function TarjetaParada({
   candado,
   onJugar,
   onCasa,
+  onPatio = () => {},
   onNivel,
   onMiniReto,
   onElegir,
 }) {
   const mascota = useMascota()
   const sup = pr.nivel === 'OK'
+  // Juegos del Rincón de lectura que cuentan para esta parada (la fluidez era
+  // «sólo en casa»; ahora tiene el cronómetro lector).
+  const delRincon = juegosParaAprendizaje(a.id)
   const repaso = tocaRepaso(pr, hoy)
   const nivel = sup ? 'L' : pr.nivel
   const casa = actividadDeAprendizaje(a.id, nivel)
@@ -2193,7 +2228,7 @@ function TarjetaParada({
       <div className="dom">
         {i + 1}. {zona ? `${zona} · ` : ''}
         {a.dominio}
-        {a.modo === 'casa' ? ' · 🏠 en casa' : ''}
+        {a.modo === 'casa' ? (delRincon.length ? ' · 🎮 juego y casa' : ' · 🏠 en casa') : ''}
         {pr.monedas ? (
           <span className="p-mon">
             {' '}
@@ -2212,7 +2247,9 @@ function TarjetaParada({
               <b>
                 {a.modo === 'juego'
                   ? 'Una prueba de 3 min dice dónde empieza'
-                  : 'Empiecen por la actividad en casa'}
+                  : delRincon.length
+                    ? 'Jueguen aquí o hagan la actividad en casa'
+                    : 'Empiecen por la actividad en casa'}
               </b>
             </>
           ) : (
@@ -2294,6 +2331,17 @@ function TarjetaParada({
           )}
         </button>
       ) : null}
+      {delRincon.map((j) => (
+        <button
+          key={j.id}
+          type="button"
+          className={`jugar rincon-btn ${candado(a) ? 'candado' : a.modo === 'juego' || (sup && !repaso) ? 'suave' : ''}`}
+          onClick={() => onPatio(a, j)}
+        >
+          {candado(a) ? '🔒 ' : `${j.emoji} `}
+          {j.nombre}
+        </button>
+      ))}
       {a.modo === 'casa' || casa ? (
         <button
           type="button"
@@ -2340,9 +2388,11 @@ function TarjetaParada({
         ) : null}
         {a.modo === 'casa' && !sup ? (
           <div className="tipo">
-            {/-(eo|pt|fl)-/.test(a.id)
-              ? 'Se trabaja hablando, leyendo en voz alta o escribiendo a mano.'
-              : 'Por ahora se trabaja con la actividad en casa.'}{' '}
+            {/-fl-/.test(a.id)
+              ? 'Se trabaja leyendo en voz alta: con el cronómetro lector o con la actividad en casa.'
+              : /-(eo|pt)-/.test(a.id)
+                ? 'Se trabaja hablando, leyendo en voz alta o escribiendo a mano.'
+                : 'Por ahora se trabaja con la actividad en casa.'}{' '}
             Al final cuéntenos cómo le fue: eso lo hace subir.
           </div>
         ) : null}
