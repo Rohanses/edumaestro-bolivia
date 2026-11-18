@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { armarRonda, juegosDe } from './generadores.js'
@@ -112,5 +113,14 @@ describe('Diploma de 6.°', () => {
     })
     expect(doc.getNumberOfPages()).toBe(1)
     expect(nombreArchivoDiploma('Sofía')).toBe('Diploma-Termine-la-Primaria-Sofia.pdf')
+  })
+
+  it('pone el fondo de Canva y escribe el nombre con la letra caligráfica', () => {
+    const fondo = new Uint8Array(readFileSync('public/familia/diploma/fondo-primaria.jpg'))
+    const doc = diplomaPrimariaPdf({ apodo: 'María José Quispe Mamani', monedas: 12, fondo })
+    expect(doc.getNumberOfPages()).toBe(1)
+    expect(Object.keys(doc.getFontList())).toContain('GreatVibes')
+    // Carta horizontal, como el diseño de Canva (1056 × 816 px).
+    expect(Math.round(doc.internal.pageSize.getWidth())).toBe(279)
   })
 })

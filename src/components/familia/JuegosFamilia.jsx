@@ -2889,12 +2889,14 @@ function RegaloFin({ hijo, area, reto, sigueReto, sigueSec, diploma, onGuia }) {
   const bajarDiploma = async () => {
     setEstado('Armando el diploma…')
     try {
-      const [{ diplomaPrimariaPdf, nombreArchivoDiploma }, { descargarPdf }] = await Promise.all([
-        import('../../lib/diplomaFamiliaPdf.js'),
-        import('../../lib/descargarArchivo.js'),
-      ])
+      const [{ diplomaPrimariaPdf, nombreArchivoDiploma, cargarFondoDiploma }, { descargarPdf }] =
+        await Promise.all([
+          import('../../lib/diplomaFamiliaPdf.js'),
+          import('../../lib/descargarArchivo.js'),
+        ])
+      const fondo = await cargarFondoDiploma()
       descargarPdf(
-        diplomaPrimariaPdf({ apodo: hijo.apodo, ...diploma }),
+        diplomaPrimariaPdf({ apodo: hijo.apodo, ...diploma, fondo }),
         nombreArchivoDiploma(hijo.apodo),
       )
       setEstado('¡Listo! Revisa tus descargas.')
