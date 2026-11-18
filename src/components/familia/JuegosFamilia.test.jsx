@@ -16,6 +16,9 @@ vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
   minutosHoy: () => 0,
   metaDelCurso: async () => ({ ninos: 14, jugaron_semana: 9, monedas: 1240, curso: '3.° A' }),
   sumarSegundos: () => {},
+  retosHoy: () => 0,
+  retosConMonedasHoy: () => 6,
+  sumarReto: () => {},
 }))
 
 // La prueba de inicio saca 2 ejercicios de cada escalón; en ⭐ son problemas
