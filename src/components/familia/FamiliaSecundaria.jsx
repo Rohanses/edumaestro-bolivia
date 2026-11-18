@@ -181,9 +181,28 @@ export default function FamiliaSecundaria({
   }
 
   const total = totalMonedas(prog)
-  const aviso = error ? (
-    <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p>
+  // Puente desde 6.° de Primaria (dueño, 18-11-2026): el mismo espacio de
+  // Secundaria, como reto. Su curso sigue siendo 6.°: se dice arriba.
+  const puente = hijo.puente ? (
+    <div className="puente-sec">
+      <img className="ic3d" src={img3d(ICONO.cohete)} alt="" />
+      <div>
+        <b>Reto de 1.° de Secundaria</b>
+        <small>
+          Un adelanto para {hijo.apodo}: así se trabaja en el colegio el próximo año. Su camino de
+          6.° sigue en Primaria.
+        </small>
+      </div>
+    </div>
   ) : null
+  const aviso = error ? (
+    <>
+      {puente}
+      <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p>
+    </>
+  ) : (
+    puente
+  )
   const cerrarFiesta = () => setFiestas((f) => f.slice(1))
   const verAldea = () => setPantalla({ tipo: 'aldea' })
   const capa = !fiesta ? null : fiesta.tipo === 'aldea' ? (

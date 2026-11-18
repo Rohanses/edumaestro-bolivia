@@ -130,6 +130,27 @@ export async function agregarHijo(datos) {
   return data
 }
 
+/**
+ * Pasa al hijo de curso (dueño, 18-11-2026: «Pasar de curso»). Es la MISMA
+ * fila, así que se quedan sus monedas, su álbum, la Aldea y los días de pase
+ * (todo cuelga de su id); el avance de su curso anterior queda guardado.
+ */
+export async function cambiarCursoHijo(hijoId, { nivel, grado, paralelo }) {
+  const { data, error } = await supabase
+    .from('familia_hijos')
+    .update({
+      nivel,
+      grado: Number(grado),
+      paralelo: paralelo ?? '',
+      actualizado: new Date().toISOString(),
+    })
+    .eq('id', hijoId)
+    .select()
+    .single()
+  revisar(error)
+  return data
+}
+
 /** Une al hijo agregado por el padre con el código que después le dio el maestro. */
 export async function unirHijoConCodigo(hijoId, codigo) {
   const { error } = await supabase
