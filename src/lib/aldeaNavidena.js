@@ -4,13 +4,19 @@
 // monedas no se gastan: es la misma cuenta que llena el álbum.
 export const MONEDAS_POR_FIGURA = 20
 
+// El hosting sirve /aldea con caché «immutable» de un año: si una figura se rehace, su
+// número de versión cambia la dirección y así el celular no se queda con la vieja.
+// v2 (18-11-2026): iglesia, taller, panadería, ayuntamiento y estación con forma propia.
+const VERSION = { 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 }
+const v = (n) => (VERSION[n] ? `?v=${VERSION[n]}` : '')
+
 const f = (n, nombre, archivo, hojas, armado) => ({
   n,
   nombre,
-  pdf: `/aldea/${String(n).padStart(2, '0')}-${archivo}.pdf`,
+  pdf: `/aldea/${String(n).padStart(2, '0')}-${archivo}.pdf${v(n)}`,
   // Las mismas piezas, a la misma escala, acomodadas en una hoja A4 (dueño, 17-11-2026).
-  pdfA4: `/aldea/a4/${String(n).padStart(2, '0')}-${archivo}.pdf`,
-  img: `/aldea/fig-${String(n).padStart(2, '0')}.webp`,
+  pdfA4: `/aldea/a4/${String(n).padStart(2, '0')}-${archivo}.pdf${v(n)}`,
+  img: `/aldea/fig-${String(n).padStart(2, '0')}.webp${v(n)}`,
   hojas,
   armado,
 })
