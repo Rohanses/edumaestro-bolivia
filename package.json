@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",
+    "d3-geo": "^3.1.1",
     "docx": "^9.5.0",
     "docx-preview": "^0.4.0",
     "idb": "8.0.3",
@@ -31,6 +32,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
     "xlsx-js-style": "^1.2.0",
     "zxing-wasm": "3.1.6"
   },

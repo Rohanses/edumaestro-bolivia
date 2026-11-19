@@ -1,5 +1,8 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { geoContains, geoDistance } from 'd3-geo'
+import { feature } from 'topojson-client'
+import mundo from 'world-atlas/countries-110m.json'
 import {
   TODOS,
   VIAJES,
@@ -7,6 +10,7 @@ import {
   armarRonda,
   banderaDe,
   pistaExplorador,
+  tocoElPais,
   sellosDelViaje,
 } from './explorador.js'
 
@@ -74,5 +78,30 @@ describe('el rincón del explorador (banderas y capitales)', () => {
     expect(pistaExplorador(q, k)).toBe(
       `${q.de[k].capital} es la capital de ${q.de[k].nombre}. Prueba otra vez.`,
     )
+  })
+
+  it('globo: cada país está en el mapa y su capital cae en su territorio', () => {
+    const formas = feature(mundo, mundo.objects.countries).features
+    for (const p of TODOS) {
+      const f = formas.find((x) => x.id === p.iso)
+      expect(f, p.nombre).toBeTruthy()
+      // En el mapa de 110m las costas son gruesas: la capital puede quedar
+      // un poco en el mar (Lima, Montevideo), pero nunca lejos de su país.
+      const cerca =
+        geoContains(f, p.capitalEn) ||
+        f.geometry.coordinates
+          .flat(f.geometry.type === 'MultiPolygon' ? 2 : 1)
+          .some((c) => (geoDistance(c, p.capitalEn) * 180) / Math.PI < 2.5)
+      expect(cerca, p.capital).toBe(true)
+    }
+  })
+
+  it('globo: tocar el país o cerca de su capital vale; el globo no da ni quita sellos', () => {
+    const [q] = armarRonda('sud', 'globo')
+    expect(tocoElPais(q.pais, q.pais.iso, 20)).toBe(true)
+    expect(tocoElPais(q.pais, null, 1)).toBe(true)
+    expect(tocoElPais(q.pais, '999', 10)).toBe(false)
+    const s = { x: 1 }
+    expect(anotar(s, q, true)).toBe(s)
   })
 })
