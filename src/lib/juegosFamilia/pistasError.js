@@ -49,7 +49,8 @@ const conLlevada = (a, b) => {
 
 /** Se equivocó por poco: se dice hacia dónde, sin dar la respuesta. */
 function porUno(x, c) {
-  if (x === c + 1) return { tipo: null, texto: '¡Casi! Te pasaste por uno. Vuelve a contar con calma.' }
+  if (x === c + 1)
+    return { tipo: null, texto: '¡Casi! Te pasaste por uno. Vuelve a contar con calma.' }
   if (x === c - 1) return { tipo: null, texto: '¡Casi! Te faltó uno. Vuelve a contar con calma.' }
   return null
 }
@@ -59,11 +60,16 @@ function binaria(a, op, b, x) {
     const c = a + b
     if (x === Math.abs(a - b))
       return { tipo: 'restaEnSuma', texto: `Restaste. El signo + es juntar: a ${a} agrégale ${b}.` }
-    if (x === a * b) return { tipo: 'restaEnSuma', texto: `Multiplicaste. El signo + es juntar: a ${a} agrégale ${b}.` }
+    if (x === a * b)
+      return {
+        tipo: 'restaEnSuma',
+        texto: `Multiplicaste. El signo + es juntar: a ${a} agrégale ${b}.`,
+      }
     if (conLlevada(a, b) && (x === c - 10 || x === c - 100))
       return {
         tipo: 'llevada',
-        texto: 'Se te olvidó la que llevas: cuando una columna pasa de 9, esa decena se suma en la columna de al lado.',
+        texto:
+          'Se te olvidó la que llevas: cuando una columna pasa de 9, esa decena se suma en la columna de al lado.',
       }
     return porUno(x, c)
   }
@@ -74,7 +80,8 @@ function binaria(a, op, b, x) {
     if (x !== c && x === restaAlReves(a, b))
       return {
         tipo: 'prestamo',
-        texto: 'En una columna restaste al revés (el de abajo menos el de arriba). Si arriba hay menos, pide prestada una decena a la columna de al lado.',
+        texto:
+          'En una columna restaste al revés (el de abajo menos el de arriba). Si arriba hay menos, pide prestada una decena a la columna de al lado.',
       }
     if (x === c + 10 || x === c + 100)
       return {
@@ -86,7 +93,10 @@ function binaria(a, op, b, x) {
   if (op === '*') {
     const c = a * b
     if (x === a + b)
-      return { tipo: 'suma', texto: `Sumaste. ${a} × ${b} es ${b} veces ${a}: ${Array(Math.min(b, 6)).fill(a).join(' + ')}${b > 6 ? ' + …' : ''}.` }
+      return {
+        tipo: 'suma',
+        texto: `Sumaste. ${a} × ${b} es ${b} veces ${a}: ${Array(Math.min(b, 6)).fill(a).join(' + ')}${b > 6 ? ' + …' : ''}.`,
+      }
     if (x === c + a || x === c - a || x === c + b || x === c - b)
       return {
         tipo: 'vecina',
@@ -97,8 +107,16 @@ function binaria(a, op, b, x) {
   if (op === '/') {
     // Lo demás de la división ya lo explica porqueDiv («si a cada uno le tocaran…»).
     if (b && a % b === 0) {
-      if (x === a - b) return { tipo: 'resta', texto: `Restaste. Dividir es repartir: ${a} en ${b} grupos iguales, ¿cuántos en cada uno?` }
-      if (x === a * b) return { tipo: 'reparto', texto: `Multiplicaste. Dividir es repartir: ${a} en ${b} grupos iguales.` }
+      if (x === a - b)
+        return {
+          tipo: 'resta',
+          texto: `Restaste. Dividir es repartir: ${a} en ${b} grupos iguales, ¿cuántos en cada uno?`,
+        }
+      if (x === a * b)
+        return {
+          tipo: 'reparto',
+          texto: `Multiplicaste. Dividir es repartir: ${a} en ${b} grupos iguales.`,
+        }
     }
     return null
   }
@@ -169,9 +187,15 @@ function deSerie(serie, x, c) {
   if (s > 1 && (x === c + 1 || x === c - 1))
     return { tipo: null, texto: `Contaste de uno en uno, pero aquí va de ${s} en ${s}.` }
   if (x === c + salto || x === c - salto)
-    return { tipo: 'saltoSerie', texto: `Te ${x === c + salto ? 'pasaste' : 'faltó'} un salto. Cada vez ${sube ? 'sube' : 'baja'} ${s}: cuéntalo desde el número de al lado.` }
+    return {
+      tipo: 'saltoSerie',
+      texto: `Te ${x === c + salto ? 'pasaste' : 'faltó'} un salto. Cada vez ${sube ? 'sube' : 'baja'} ${s}: cuéntalo desde el número de al lado.`,
+    }
   if ((sube && x < c - s) || (!sube && x > c + s))
-    return { tipo: 'saltoSerie', texto: `Fíjate: los números ${sube ? 'suben' : 'bajan'} de ${s} en ${s}.` }
+    return {
+      tipo: 'saltoSerie',
+      texto: `Fíjate: los números ${sube ? 'suben' : 'bajan'} de ${s} en ${s}.`,
+    }
   return null
 }
 
@@ -180,6 +204,9 @@ function deSerie(serie, x, c) {
  * reconoce el error (entonces se usa la pista del ejercicio).
  */
 export function pistaDelError(e, elegida) {
+  // Un ejercicio puede traer su explicación por respuesta (porcentajes.js).
+  const propia = e?.errores?.[String(elegida)]
+  if (propia) return propia
   const x = Number(elegida)
   const c = Number(e?.correcta)
   if (!e || !Number.isFinite(x) || !Number.isFinite(c) || x === c) return null
@@ -193,12 +220,20 @@ export function pistaDelError(e, elegida) {
     const t = Number(m[3])
     if (m[2] === '+') {
       if (x === a + t)
-        return { tipo: 'faltante', texto: `Sumaste los dos. Busca cuánto le falta a ${a} para llegar a ${t}: cuenta desde ${a} hasta ${t}.` }
+        return {
+          tipo: 'faltante',
+          texto: `Sumaste los dos. Busca cuánto le falta a ${a} para llegar a ${t}: cuenta desde ${a} hasta ${t}.`,
+        }
       return porUno(x, c)
     }
     if (x === t - a)
-      return { tipo: 'faltante', texto: `Restaste. Busca cuántas veces ${a} hacen ${t}: di la tabla del ${a} hasta llegar a ${t}.` }
-    return x * a !== t ? { tipo: null, texto: `Compruébalo: ${a} × ${x} da ${a * x}, no ${t}.` } : null
+      return {
+        tipo: 'faltante',
+        texto: `Restaste. Busca cuántas veces ${a} hacen ${t}: di la tabla del ${a} hasta llegar a ${t}.`,
+      }
+    return x * a !== t
+      ? { tipo: null, texto: `Compruébalo: ${a} × ${x} da ${a * x}, no ${t}.` }
+      : null
   }
   // a op b = ?
   m = p.match(new RegExp(`^${NUM} ([+\\-*/]) ${NUM}(?: = \\?|: ¿cuál es el resultado\\?)$`))
@@ -213,7 +248,11 @@ export function pistaDelError(e, elegida) {
     if (mal !== null && mal !== c && x === mal)
       return conParentesis
         ? { tipo: 'jerarquia', texto: 'Primero se resuelve lo que está entre paréntesis.' }
-        : { tipo: 'jerarquia', texto: 'Lo hiciste en el orden en que se lee. Primero se multiplica o divide, después se suma o resta.' }
+        : {
+            tipo: 'jerarquia',
+            texto:
+              'Lo hiciste en el orden en que se lee. Primero se multiplica o divide, después se suma o resta.',
+          }
     return null
   }
   return deProblema(p, x, c)
@@ -231,25 +270,43 @@ function deProblema(p, x, c) {
   const menor = Math.min(a, b)
   if (c === a + b) {
     if (x === mayor - menor)
-      return { tipo: 'restaEnSuma', texto: 'Restaste, pero aquí se juntan: suma las dos cantidades.' }
+      return {
+        tipo: 'restaEnSuma',
+        texto: 'Restaste, pero aquí se juntan: suma las dos cantidades.',
+      }
     if (x === a || x === b)
-      return { tipo: null, texto: 'Contaste sólo una parte. Junta las dos cantidades y cuenta todo.' }
+      return {
+        tipo: null,
+        texto: 'Contaste sólo una parte. Junta las dos cantidades y cuenta todo.',
+      }
     return porUno(x, c)
   }
   if (c === mayor - menor) {
     if (x === a + b)
-      return { tipo: 'sumaEnResta', texto: `Sumaste, pero aquí se quitan: a ${mayor} quítale ${menor}.` }
+      return {
+        tipo: 'sumaEnResta',
+        texto: `Sumaste, pero aquí se quitan: a ${mayor} quítale ${menor}.`,
+      }
     if (x === menor)
-      return { tipo: null, texto: `Ése es el número que se quita. La pregunta es cuánto queda: a ${mayor} quítale ${menor}.` }
+      return {
+        tipo: null,
+        texto: `Ése es el número que se quita. La pregunta es cuánto queda: a ${mayor} quítale ${menor}.`,
+      }
     return porUno(x, c)
   }
   if (c === a * b && x === a + b)
     return { tipo: 'suma', texto: `Sumaste, pero aquí se repite: son ${menor} veces ${mayor}.` }
   if (menor && mayor % menor === 0 && c === mayor / menor) {
     if (x === mayor - menor)
-      return { tipo: 'resta', texto: `Restaste, pero aquí se reparte en partes iguales: ${mayor} entre ${menor}.` }
+      return {
+        tipo: 'resta',
+        texto: `Restaste, pero aquí se reparte en partes iguales: ${mayor} entre ${menor}.`,
+      }
     if (x === mayor * menor)
-      return { tipo: 'reparto', texto: `Multiplicaste, pero aquí se reparte: ${mayor} entre ${menor}.` }
+      return {
+        tipo: 'reparto',
+        texto: `Multiplicaste, pero aquí se reparte: ${mayor} entre ${menor}.`,
+      }
   }
   return null
 }
