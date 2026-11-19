@@ -42,6 +42,18 @@ export async function fetchTablero() {
   return data
 }
 
+/**
+ * El panel del Espacio familia (migración 2026-11-15-admin-familias-resumen):
+ * prueba / pase / promo / vencidos, uso con juegos y Bs de familias. Devuelve
+ * null mientras la función no exista en la base: el panel muestra lo de antes.
+ */
+export async function fetchFamiliasResumen() {
+  await authReady
+  const { data, error } = await supabase.rpc('admin_familias_resumen')
+  if (error) return null
+  return data
+}
+
 /** Tablero de ventas: mes contra mes, embudo del pago, cohortes y a quién escribir. */
 export async function fetchVentas() {
   await authReady
