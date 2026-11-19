@@ -1390,3 +1390,81 @@
   padding: 8px 16px;
   font-weight: 700;
 }
+
+/* ⏱️ Cronómetro lector: texto tapado y 3 preguntas (19-11-2026) */
+.pt-tapado {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+  padding: 18px 12px;
+  border-radius: 16px;
+  border: 2px dashed #c9b8a3;
+  background: color-mix(in srgb, #c9b8a3 14%, var(--color-card));
+  font-weight: 700;
+}
+.pt-tapado small {
+  font-weight: 500;
+  opacity: 0.75;
+}
+.pt-preguntas {
+  display: grid;
+  gap: 10px;
+}
+.pt-preguntas-cab {
+  font-weight: 800;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.8;
+}
+.pt-pregunta {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--color-card);
+  border: 2px solid color-mix(in srgb, #9aa7b8 40%, transparent);
+}
+.pt-pregunta.bien {
+  border-color: var(--color-success);
+}
+.pt-pregunta-txt {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  align-items: center;
+}
+.pt-pregunta-txt small {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.pt-pregunta-txt b {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.pt-oir {
+  font-size: 22px;
+  background: none;
+  border: 0;
+}
+.pt-opciones.pt-largas {
+  grid-template-columns: 1fr;
+}
+.pt-opciones.pt-largas .pt-op {
+  text-align: left;
+  font-size: 15px;
+  padding: 10px 12px;
+}
+.pt-op.mala {
+  border-color: #e8590c;
+  background: #ffe3d8;
+  color: #8a2a17;
+  text-decoration: line-through;
+}
+.pt-pregunta-msg {
+  font-size: 14px;
+  color: #8a2a17;
+  font-weight: 600;
+}

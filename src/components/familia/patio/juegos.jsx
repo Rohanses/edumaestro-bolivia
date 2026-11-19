@@ -857,21 +857,38 @@ function AreaLector({ reto, valor, setValor, listo, hijo, grado }) {
     const trabas = v.trabas.includes(k) ? v.trabas.filter((x) => x !== k) : [...v.trabas, k]
     setValor({ ...v, trabas })
   }
+  // Terminó de leer: el texto se tapa para las preguntas (dueño, 19-11-2026).
+  const conPreguntas = v.fase === 'listo' && (reto.preguntas ?? []).length > 0
+  const oculto = conPreguntas && !v.miro && !listo
   return (
     <div className="pt-area">
-      <div className={`pt-lectura ${v.fase === 'antes' ? 'tapada' : ''}`}>
-        {reto.palabras.map((p, k) => (
+      {oculto ? (
+        <div className="pt-tapado">
+          <span>📕 El texto está tapado. ¿Qué recuerdas?</span>
           <button
-            key={k}
             type="button"
-            className={`pt-pal ${v.trabas.includes(k) ? 'traba' : ''}`}
-            disabled={listo || v.fase === 'antes'}
-            onClick={() => marcar(k)}
+            className="pt-btn sec"
+            onClick={() => setValor({ ...v, miro: true })}
           >
-            {p}
+            👀 Volver a mirar el texto
           </button>
-        ))}
-      </div>
+          <small>Si lo miras, las preguntas cuentan «con ayuda».</small>
+        </div>
+      ) : (
+        <div className={`pt-lectura ${v.fase === 'antes' ? 'tapada' : ''}`}>
+          {reto.palabras.map((p, k) => (
+            <button
+              key={k}
+              type="button"
+              className={`pt-pal ${v.trabas.includes(k) ? 'traba' : ''}`}
+              disabled={listo || v.fase === 'antes'}
+              onClick={() => marcar(k)}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="pt-reloj">
         <span className="pt-seg" aria-live="off">
           ⏱️ {Math.floor(seg / 60)}:{String(seg % 60).padStart(2, '0')}
@@ -924,6 +941,81 @@ function AreaLector({ reto, valor, setValor, listo, hijo, grado }) {
           ) : null}
         </div>
       ) : null}
+      {conPreguntas ? (
+        <PreguntasLector reto={reto} v={v} setValor={setValor} listo={listo} grado={grado} />
+      ) : null}
+    </div>
+  )
+}
+
+function decir(texto) {
+  try {
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(texto)
+    u.lang = 'es-ES'
+    u.rate = 0.9
+    window.speechSynthesis.speak(u)
+  } catch {
+    // Sin voz en este celular: la mamá o el papá la lee.
+  }
+}
+
+const ETIQUETA_PREGUNTA = { dice: 'Qué dice', porque: 'Por qué', trata: 'De qué trata' }
+
+/** Las 3 preguntas, una tras otra: la siguiente aparece al acertar la anterior. */
+function PreguntasLector({ reto, v, setValor, listo, grado }) {
+  const qs = reto.preguntas
+  const hechas = qs.filter((q, k) => v.respuestas?.[k] === q.ok).length
+  const visibles = Math.min(qs.length, hechas + 1)
+  return (
+    <div className="pt-preguntas">
+      <div className="pt-preguntas-cab">
+        Preguntas sobre el texto · {hechas} de {qs.length}
+      </div>
+      {qs.slice(0, visibles).map((q, k) => {
+        const elegida = v.respuestas?.[k]
+        const bien = elegida === q.ok
+        const fallo = (v.fallos?.[k] ?? 0) > 0
+        return (
+          <div key={k} className={`pt-pregunta ${bien ? 'bien' : ''}`}>
+            <div className="pt-pregunta-txt">
+              <small>
+                {k + 1}. {ETIQUETA_PREGUNTA[q.tipo]}
+              </small>
+              <b>{q.p}</b>
+              {/* En 1.° y 2.° todavía cuesta leer la pregunta: se puede escuchar. */}
+              {Number(grado) <= 2 ? (
+                <button
+                  type="button"
+                  className="pt-oir"
+                  aria-label="Escuchar la pregunta"
+                  onClick={() => decir(`${q.p} ${q.ops.join('. ')}`)}
+                >
+                  🔊
+                </button>
+              ) : null}
+            </div>
+            <div className="pt-opciones pt-largas">
+              {q.ops.map((op) => (
+                <button
+                  key={op}
+                  type="button"
+                  className={`pt-op ${elegida === op ? (bien ? 'elegida' : 'mala') : ''}`}
+                  disabled={listo || bien || (fallo && elegida === op)}
+                  onClick={() => setValor(L.responderLector(reto, v, k, op))}
+                >
+                  {op}
+                </button>
+              ))}
+            </div>
+            {elegida && !bien ? (
+              <div className="pt-pregunta-msg">
+                Esa no. Piensa otra vez{v.miro ? '.' : ' o vuelve a mirar el texto.'}
+              </div>
+            ) : null}
+          </div>
+        )
+      })}
     </div>
   )
 }
