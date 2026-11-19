@@ -107,3 +107,47 @@ describe('AdminTablero', () => {
     expect(container.textContent).toBe('')
   })
 })
+
+describe('Panel del Espacio familia (15-11-2026)', () => {
+  afterEach(cleanup)
+  const FAM = {
+    cuentas: 40,
+    cuentas_30d: 12,
+    con_hijo: 31,
+    hijos: 45,
+    hijos_prueba: 6,
+    hijos_pase: 14,
+    hijos_vencidos: 25,
+    familias_promo: 9,
+    hijos_promo: 11,
+    activas_7d: 18,
+    jugaron_7d: 22,
+    casa_7d: 7,
+    bs_mes: 290,
+    bs_total: 410,
+    creditos_pase_30d: 30,
+    pagos_pendientes: 2,
+  }
+
+  it('cuenta los hijos que el papá agregó solo y los que juegan, no sólo los del código', () => {
+    render(<AdminTablero datos={DATOS} familias={FAM} />)
+    expect(screen.getByText('Con al menos un hijo')).toBeTruthy()
+    expect(screen.getByText('45 hijos registrados')).toBeTruthy()
+    expect(screen.getByText('22 hijos jugaron · 7 en casa')).toBeTruthy()
+    expect(screen.queryByText('Con su hijo vinculado')).toBeNull()
+  })
+
+  it('reparte los hijos en prueba, con pase o promo y vencidos, y muestra los Bs de familias', () => {
+    const { container } = render(<AdminTablero datos={DATOS} familias={FAM} />)
+    expect(container.querySelector('[title="En prueba: 6"]')).toBeTruthy()
+    expect(container.querySelector('[title="Con pase o promo: 14"]')).toBeTruthy()
+    expect(container.querySelector('[title="Vencidos: 25"]')).toBeTruthy()
+    expect(screen.getByText('Bs. 410 en total')).toBeTruthy()
+    expect(screen.getByText('2 pagos por revisar')).toBeTruthy()
+  })
+
+  it('sin la función nueva en la base, sigue mostrando el bloque de antes', () => {
+    render(<AdminTablero datos={{ ...DATOS, familias: { cuentas: 3, vinculadas: 1 } }} />)
+    expect(screen.getByText('Con su hijo vinculado')).toBeTruthy()
+  })
+})

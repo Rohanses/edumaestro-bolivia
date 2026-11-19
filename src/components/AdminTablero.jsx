@@ -13,7 +13,7 @@ import Card from './ui/Card.jsx'
  * días» como si mandaran. Lo que queda es lo que cambia decisiones — dónde se
  * cae la gente, cuánta entra cada día y cuánto dinero real entró.
  */
-export default function AdminTablero({ datos, pagosFamiliaPendientes = 0 }) {
+export default function AdminTablero({ datos, pagosFamiliaPendientes = 0, familias = null }) {
   if (!datos) {
     return <Card className="h-40 animate-pulse bg-slate-100" />
   }
@@ -53,19 +53,23 @@ export default function AdminTablero({ datos, pagosFamiliaPendientes = 0 }) {
 
       {/* Las familias se cuentan aparte: «Maestros» y el embudo son sólo de
           maestros, y una familia no compra PDC. */}
-      {datos.familias && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Dato
-            titulo="Familias"
-            valor={datos.familias.cuentas ?? 0}
-            pie={`+${datos.familias.cuentas_30d ?? 0} en 30 días`}
-          />
-          <Dato
-            titulo="Con su hijo vinculado"
-            valor={datos.familias.vinculadas ?? 0}
-            pie={`${datos.familias.registros_7d ?? 0} actividades en 7 días`}
-          />
-        </div>
+      {familias ? (
+        <PanelFamilias f={familias} />
+      ) : (
+        datos.familias && (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <Dato
+              titulo="Familias"
+              valor={datos.familias.cuentas ?? 0}
+              pie={`+${datos.familias.cuentas_30d ?? 0} en 30 días`}
+            />
+            <Dato
+              titulo="Con su hijo vinculado"
+              valor={datos.familias.vinculadas ?? 0}
+              pie={`${datos.familias.registros_7d ?? 0} actividades en 7 días`}
+            />
+          </div>
+        )
       )}
 
       {/* El embudo: dónde se cae la gente. Cada barra lleva el % respecto al
@@ -202,5 +206,81 @@ function Reparto({ datos }) {
         </div>
       ))}
     </div>
+  )
+}
+
+/**
+ * Las familias en tres preguntas: cuántas hay, si están usando la app y si
+ * pagan. Los hijos se cuentan por su pase (prueba de 3 días, pase pagado o
+ * promo, vencido): es lo que dice cuántos se quedan cuando se reabra el espacio.
+ */
+export function PanelFamilias({ f }) {
+  const hijos = Number(f.hijos ?? 0)
+  const partes = [
+    { k: 'En prueba', n: Number(f.hijos_prueba ?? 0), c: 'bg-amber-400' },
+    { k: 'Con pase o promo', n: Number(f.hijos_pase ?? 0), c: 'bg-success' },
+    { k: 'Vencidos', n: Number(f.hijos_vencidos ?? 0), c: 'bg-slate-300' },
+  ]
+  return (
+    <Card className="p-4">
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <h3 className="text-sm font-semibold text-slate-700">👪 Espacio familia</h3>
+        {Number(f.pagos_pendientes ?? 0) > 0 && (
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+            {f.pagos_pendientes} pagos por revisar
+          </span>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Dato
+          titulo="Cuentas de familia"
+          valor={f.cuentas ?? 0}
+          pie={`+${f.cuentas_30d ?? 0} en 30 días`}
+        />
+        <Dato
+          titulo="Con al menos un hijo"
+          valor={f.con_hijo ?? 0}
+          pie={`${hijos} hijos registrados`}
+        />
+        <Dato
+          titulo="Usaron en 7 días"
+          valor={f.activas_7d ?? 0}
+          pie={`${f.jugaron_7d ?? 0} hijos jugaron · ${f.casa_7d ?? 0} en casa`}
+        />
+        <Dato
+          titulo="Bs. de familias este mes"
+          valor={Number(f.bs_mes ?? 0)}
+          pie={`Bs. ${Number(f.bs_total ?? 0)} en total`}
+          destacado
+        />
+      </div>
+      <p className="mb-1.5 mt-4 text-xs font-medium text-slate-600">Los hijos según su pase</p>
+      <div className="flex h-6 overflow-hidden rounded-lg bg-slate-100">
+        {partes.map((p) =>
+          p.n > 0 ? (
+            <div
+              key={p.k}
+              className={`flex items-center justify-center text-[11px] font-semibold text-white ${p.c}`}
+              style={{ width: `${(p.n / Math.max(hijos, 1)) * 100}%` }}
+              title={`${p.k}: ${p.n}`}
+            >
+              {p.n}
+            </div>
+          ) : null,
+        )}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+        {partes.map((p) => (
+          <span key={p.k} className="inline-flex items-center gap-1.5">
+            <span className={`h-2.5 w-2.5 rounded-full ${p.c}`} aria-hidden="true" />
+            {p.k}: <strong>{p.n}</strong>
+          </span>
+        ))}
+      </div>
+      <p className="mt-3 text-xs text-slate-500">
+        Promo hasta diciembre: {f.familias_promo ?? 0} familias ({f.hijos_promo ?? 0} hijos). Pases
+        pagados con créditos en 30 días: {f.creditos_pase_30d ?? 0} créditos.
+      </p>
+    </Card>
   )
 }
