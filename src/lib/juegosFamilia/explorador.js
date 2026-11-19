@@ -191,6 +191,18 @@ export const MODOS_EXPLORADOR = [
   { k: 'globo', nombre: 'Ubícalo en el globo', d: 'Gira el globo y toca el país.', ic: '🌍' },
 ]
 
+/**
+ * 1.° y 2.° de Primaria (dueño, 19-11-2026: «¿a primero no le aparece?»):
+ * todavía no leen nombres de países, así que sólo juegan lo que se resuelve
+ * mirando (tocar la bandera, tocar el país en el globo) y el juego les dice
+ * en voz alta qué país buscar.
+ */
+export const esChico = (grado) => Number(grado) <= 2
+export const modosPara = (grado) =>
+  esChico(grado)
+    ? MODOS_EXPLORADOR.filter((m) => m.k === 'elige' || m.k === 'globo')
+    : MODOS_EXPLORADOR
+
 /** Un país por su código ISO numérico (el del globo). */
 export const paisPorIso = (iso) => TODOS.find((p) => p.iso === iso) ?? null
 
@@ -269,14 +281,15 @@ export function armarRonda(viaje, modo, sellos = {}, n = PREGUNTAS_POR_RONDA) {
  * Lo que sabe de cada país. Un sello en el pasaporte cuando reconoce la
  * bandera Y sabe la capital, cada una a la primera.
  */
-export function anotar(sellos, pregunta, aLaPrimera) {
+export function anotar(sellos, pregunta, aLaPrimera, { soloBandera = false } = {}) {
   const cod = pregunta.pais.cod
   const s = { ...(sellos[cod] ?? {}) }
   // El globo es para ubicar, no cuenta para el sello (bandera y capital).
   if (pregunta.modo === 'globo') return sellos
   const que = pregunta.modo === 'capital' ? 'capital' : 'bandera'
   if (aLaPrimera) s[que] = true
-  if (s.bandera && s.capital) s.sello = true
+  // En 1.° y 2.° no se juega a las capitales (hay que leerlas): basta la bandera.
+  if (s.bandera && (s.capital || soloBandera)) s.sello = true
   return { ...sellos, [cod]: s }
 }
 

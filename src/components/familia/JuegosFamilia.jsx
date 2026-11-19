@@ -1355,10 +1355,8 @@ function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar, onExplora
         />
       ) : null}
       {/* Dueño, 19-11-2026: banderas y capitales. No es de la Estrategia: va
-          aparte, sin monedas, y desde 3.° porque hay que leer nombres de países. */}
-      {onExplorador && Number(hijo.grado) >= 3 ? (
-        <TarjetaExplorador hijo={hijo} onAbrir={onExplorador} />
-      ) : null}
+          aparte, sin monedas. En 1.° y 2.°, versión con voz y sin capitales. */}
+      {onExplorador ? <TarjetaExplorador hijo={hijo} onAbrir={onExplorador} /> : null}
       <MetaCurso hijo={hijo} prog={prog} />
       {/* La lista sigue para el papá: qué hace cada juego y a qué aprendizaje suma. */}
       <details className="patio-detalle">
@@ -4152,7 +4150,7 @@ function AvancePatio({ pr, grado }) {
   return (
     <div className="avance-patio">
       <span className="ap-eti">
-        Su avance en {grado}.° · {ESCALON[pr.nivel ?? 'N']}
+        Su avance en {grado}.° de Primaria · {ESCALON[pr.nivel ?? 'N']}
       </span>
       <span className="ap-escalones">
         {ORDEN.map((n, x) => (

@@ -1,13 +1,14 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import {
-  MODOS_EXPLORADOR,
   TODOS,
   VIAJES,
   anotar,
   armarRonda,
   banderaDe,
+  esChico,
   guardarSellos,
   leerSellos,
+  modosPara,
   paisPorIso,
   pistaExplorador,
   sellosDelViaje,
@@ -23,6 +24,20 @@ const GloboPerezoso = (props) => (
     <Globo {...props} />
   </Suspense>
 )
+
+/** La voz del celular, para 1.° y 2.°. Sin voz, el texto sigue en pantalla. */
+function decir(texto) {
+  try {
+    if (!('speechSynthesis' in window) || !texto) return
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(String(texto))
+    u.lang = 'es-ES'
+    u.rate = 0.85
+    window.speechSynthesis.speak(u)
+  } catch {
+    // sin voz
+  }
+}
 
 const VIAJE_DE = { sud: 'Sudamérica', ame: 'América', mun: '' }
 
@@ -79,7 +94,7 @@ function Bandera({ cod, grande = false }) {
 }
 
 /** El pasaporte: un sello por país que ya reconoce por su bandera y su capital. */
-function Pasaporte({ viaje, sellos }) {
+function Pasaporte({ viaje, sellos, chico }) {
   return (
     <div className="expl-pasaporte">
       {viaje.paises.map((p) => {
@@ -89,7 +104,11 @@ function Pasaporte({ viaje, sellos }) {
             <img src={banderaDe(p.cod)} alt="" loading="lazy" />
             <span>{p.nombre}</span>
             <small>
-              {s.sello ? '✔ Sellado' : `${s.bandera ? '🚩' : '·'} ${s.capital ? '🏛️' : '·'}`}
+              {s.sello
+                ? '✔ Sellado'
+                : chico
+                  ? '·'
+                  : `${s.bandera ? '🚩' : '·'} ${s.capital ? '🏛️' : '·'}`}
             </small>
           </div>
         )
@@ -107,6 +126,12 @@ export default function Explorador({ hijo, onVolver }) {
     guardarSellos(hijo, s)
   }
   const viaje = VIAJES.find((v) => v.k === viajeK)
+  const chico = esChico(hijo.grado)
+  const q0 = juego?.ronda[juego.i]
+  // En 1.° y 2.° cada pregunta se dice en voz alta.
+  useEffect(() => {
+    if (chico && q0) decir(q0.pregunta)
+  }, [chico, q0])
 
   const empezar = (modo) =>
     setJuego({
@@ -137,7 +162,9 @@ export default function Explorador({ hijo, onVolver }) {
             <p>
               {nuevos > 0
                 ? `Ganaste ${nuevos} ${nuevos === 1 ? 'sello nuevo' : 'sellos nuevos'} en tu pasaporte.`
-                : 'Un país se sella cuando aciertas su bandera y su capital a la primera. ¡Juega las dos!'}
+                : chico
+                  ? 'Un país se sella cuando encuentras su bandera a la primera.'
+                  : 'Un país se sella cuando aciertas su bandera y su capital a la primera. ¡Juega las dos!'}
             </p>
             <div className="expl-fin-botones">
               <button type="button" className="expl-btn" onClick={() => empezar(juego.modo)}>
@@ -154,16 +181,24 @@ export default function Explorador({ hijo, onVolver }) {
 
     const tocar = (op, k) => {
       if (juego.bien || juego.malas.includes(k)) return
-      if (op !== q.ok) return setJuego({ ...juego, malas: [...juego.malas, k] })
+      if (op !== q.ok) {
+        if (chico) decir(pistaExplorador(q, k))
+        return setJuego({ ...juego, malas: [...juego.malas, k] })
+      }
       const primera = juego.malas.length === 0
-      setSellos(anotar(sellos, q, primera))
+      if (chico) decir(`¡Muy bien! Esa es la bandera de ${q.pais.nombre}.`)
+      setSellos(anotar(sellos, q, primera, { soloBandera: chico }))
       setJuego({ ...juego, bien: true, aLaPrimera: juego.aLaPrimera + (primera ? 1 : 0) })
     }
     const tocarGlobo = (iso, grados) => {
       if (juego.bien) return
-      if (!tocoElPais(q.pais, iso, grados))
-        return setJuego({ ...juego, malas: [...juego.malas, iso ?? 'mar'] })
+      if (!tocoElPais(q.pais, iso, grados)) {
+        const malas = [...juego.malas, iso ?? 'mar']
+        if (chico) decir(pistaGlobo(q, iso ?? 'mar', malas.length))
+        return setJuego({ ...juego, malas })
+      }
       const primera = juego.malas.length === 0
+      if (chico) decir(`¡Muy bien! Ahí está ${q.pais.nombre}.`)
       setJuego({ ...juego, bien: true, aLaPrimera: juego.aLaPrimera + (primera ? 1 : 0) })
     }
     const ultimaMala = juego.malas.at(-1)
@@ -186,7 +221,19 @@ export default function Explorador({ hijo, onVolver }) {
               <b>{q.pais.nombre}</b>
             </div>
           ) : null}
-          <h2>{q.pregunta}</h2>
+          <h2>
+            {q.pregunta}
+            {chico ? (
+              <button
+                type="button"
+                className="expl-oir"
+                aria-label="Escuchar otra vez"
+                onClick={() => decir(q.pregunta)}
+              >
+                🔊
+              </button>
+            ) : null}
+          </h2>
           {enGlobo ? (
             <GloboPerezoso
               foco={q.pais}
@@ -256,8 +303,9 @@ export default function Explorador({ hijo, onVolver }) {
       <header className="expl-cab">
         <h2>🧭 El rincón del explorador</h2>
         <p>
-          Viaja por el mundo con {hijo.apodo}. Cada país que reconoces por su bandera y por su
-          capital (a la primera) gana un sello en tu pasaporte.
+          {chico
+            ? `Viaja por el mundo con ${hijo.apodo}. Te digo un país y tú buscas su bandera o lo encuentras en el globo. Cada bandera que encuentras a la primera gana un sello.`
+            : `Viaja por el mundo con ${hijo.apodo}. Cada país que reconoces por su bandera y por su capital (a la primera) gana un sello en tu pasaporte.`}
         </p>
       </header>
       <div className="expl-viajes" role="tablist" aria-label="Viajes">
@@ -280,7 +328,7 @@ export default function Explorador({ hijo, onVolver }) {
       </div>
       <p className="expl-sub">{viaje.d}. ¿Cómo quieres jugar?</p>
       <div className="expl-modos">
-        {MODOS_EXPLORADOR.map((m) => (
+        {modosPara(hijo.grado).map((m) => (
           <button key={m.k} type="button" className="expl-modo" onClick={() => empezar(m.k)}>
             <span aria-hidden="true">{m.ic}</span>
             <span>
@@ -292,8 +340,10 @@ export default function Explorador({ hijo, onVolver }) {
         ))}
       </div>
       <h3 className="expl-h3">Mi pasaporte · {viaje.nombre}</h3>
-      <Pasaporte viaje={viaje} sellos={sellos} />
-      <p className="expl-leyenda">🚩 ya reconoce la bandera · 🏛️ ya sabe la capital</p>
+      <Pasaporte viaje={viaje} sellos={sellos} chico={chico} />
+      {chico ? null : (
+        <p className="expl-leyenda">🚩 ya reconoce la bandera · 🏛️ ya sabe la capital</p>
+      )}
     </section>
   )
 }
