@@ -323,6 +323,11 @@ export const ERRORES = {
     ayuda:
       'Que encierre con un círculo la multiplicación (o el paréntesis) y la resuelva primero, antes de sumar.',
   },
+  porcentaje: {
+    que: 'En los porcentajes confunde el porcentaje con bolivianos, o calcula el descuento y se olvida de restarlo.',
+    ayuda:
+      'Con 10 monedas o 10 frejoles que valgan lo mismo: el 10 % es uno de los diez montoncitos. Que diga primero cuánto es el 10 % y después cuántos montoncitos necesita.',
+  },
   saltoSerie: {
     que: 'En las series se pasa o le falta un salto.',
     ayuda:

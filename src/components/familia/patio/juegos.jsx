@@ -434,7 +434,9 @@ function AreaTermometro({ reto, valor, setValor, listo }) {
   const marcas = []
   for (let t = T.MAX_T; t >= T.MIN_T; t--) marcas.push(t)
   const actual = reto.tipo === 'diferencia' ? null : valor
-  const nivel = (t) => ((t - T.MIN_T) / (T.MAX_T - T.MIN_T)) * 100
+  // Cada rayita mide 8 px dentro de 248 px: el líquido llega justo al centro
+  // de la rayita de su temperatura.
+  const nivel = (t) => ((4 + ((t - T.MIN_T) * 240) / (T.MAX_T - T.MIN_T)) / 248) * 100
   return (
     <div className="pt-area pt-termo-area">
       <div className="pt-termo">
@@ -442,7 +444,7 @@ function AreaTermometro({ reto, valor, setValor, listo }) {
           {marcas.map((t) => (
             <span
               key={t}
-              className={`${t === 0 ? 'cero' : ''} ${t === reto.frio || t === reto.calor ? 'ref' : ''}`}
+              className={`${t === 0 ? 'cero' : ''} ${t % 5 === 0 ? 'cinco' : ''} ${t === reto.frio || t === reto.calor ? 'ref' : ''}`}
             >
               {t % 5 === 0 || t === reto.frio || t === reto.calor
                 ? T.grados(t).replace(' °C', '°')
