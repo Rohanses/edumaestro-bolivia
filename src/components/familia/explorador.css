@@ -375,6 +375,8 @@
   height: 100%;
   cursor: grab;
   filter: drop-shadow(0 6px 12px rgb(20 50 80 / 30%));
+  overflow: hidden;
+  border-radius: 50%;
 }
 .juegos-familia .terraqueo-espera,
 .juegos-familia .terraqueo-cargando {
@@ -398,8 +400,8 @@
   stroke-width: 0.4;
 }
 .juegos-familia .terraqueo-pais.foco {
-  fill: #e0873f;
-  stroke: #7a3d0c;
+  fill: #fff;
+  stroke: #3d2a12;
   stroke-width: 0.9;
 }
 .juegos-familia .terraqueo-pais.marcado {
@@ -419,4 +421,28 @@
   paint-order: stroke;
   stroke: #fff;
   stroke-width: 3px;
+}
+.juegos-familia .terraqueo-borde {
+  fill: none;
+  stroke: #3d2a12;
+  stroke-width: 1.1;
+}
+.juegos-familia .terraqueo-zoom {
+  position: absolute;
+  right: -4px;
+  bottom: 4px;
+  display: grid;
+  gap: 6px;
+}
+.juegos-familia .terraqueo-zoom button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  color: #1b8a8f;
+  background: var(--color-card);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 20%);
 }
