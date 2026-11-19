@@ -144,6 +144,7 @@ import { encargoGratis, esGeneral } from '../../lib/refuerzoCasa.js'
 import { traducirError } from '../../lib/traducirError.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
+import Explorador, { TarjetaExplorador } from './Explorador.jsx'
 import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNavidena.jsx'
 import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
 import './juegosFamilia.css'
@@ -852,6 +853,7 @@ function PantallasFamilia({
             conCandado={conCandado}
             prDe={prDe}
             prog={prog}
+            onExplorador={() => setPantalla({ tipo: 'explorador' })}
             onJugar={(j) => {
               if (j.id === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'patio')
               const a = buscar(j.aprendizaje)
@@ -862,6 +864,17 @@ function PantallasFamilia({
         </div>
         {capa}
       </Marco>
+    )
+  }
+
+  if (pantalla.tipo === 'explorador') {
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          <Explorador hijo={hijo} onVolver={() => setPantalla({ tipo: 'patio' })} />
+        </div>
+        {capa}
+      </div>
     )
   }
 
@@ -1318,7 +1331,7 @@ function BotonPatio({ hijo, onAbrir }) {
  * El patio: juegos largos que se eligen. Cada uno dice para qué aprendizaje del
  * grado cuenta, porque suma monedas y escalera igual que el camino.
  */
-function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar }) {
+function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar, onExplorador }) {
   const juegos = juegosDelPatio(hijo.grado)
   return (
     <div className="patio">
@@ -1340,6 +1353,11 @@ function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar }) {
           nivelDe={(j) => (j.aprendizaje ? (prDe(j.aprendizaje).nivel ?? 'N') : null)}
           onJugar={onJugar}
         />
+      ) : null}
+      {/* Dueño, 19-11-2026: banderas y capitales. No es de la Estrategia: va
+          aparte, sin monedas, y desde 3.° porque hay que leer nombres de países. */}
+      {onExplorador && Number(hijo.grado) >= 3 ? (
+        <TarjetaExplorador hijo={hijo} onAbrir={onExplorador} />
       ) : null}
       <MetaCurso hijo={hijo} prog={prog} />
       {/* La lista sigue para el papá: qué hace cada juego y a qué aprendizaje suma. */}
