@@ -15,6 +15,73 @@
  * public/familia/banderas/ sólo para los países de estos tres viajes.
  */
 
+/**
+ * Para el globo: código numérico ISO 3166 (el que usa world-atlas, de Natural
+ * Earth) y la ubicación de la capital [longitud, latitud].
+ */
+const GEO = {
+  bo: ['068', -65.26, -19.04],
+  ar: ['032', -58.38, -34.6],
+  br: ['076', -47.88, -15.79],
+  cl: ['152', -70.67, -33.45],
+  co: ['170', -74.07, 4.71],
+  ec: ['218', -78.47, -0.18],
+  gy: ['328', -58.16, 6.8],
+  py: ['600', -57.58, -25.26],
+  pe: ['604', -77.04, -12.05],
+  sr: ['740', -55.2, 5.85],
+  uy: ['858', -56.16, -34.9],
+  ve: ['862', -66.9, 10.48],
+  mx: ['484', -99.13, 19.43],
+  us: ['840', -77.04, 38.91],
+  ca: ['124', -75.7, 45.42],
+  gt: ['320', -90.51, 14.63],
+  bz: ['084', -88.76, 17.25],
+  hn: ['340', -87.21, 14.07],
+  sv: ['222', -89.19, 13.69],
+  ni: ['558', -86.25, 12.13],
+  cr: ['188', -84.09, 9.93],
+  pa: ['591', -79.52, 8.98],
+  cu: ['192', -82.38, 23.13],
+  do: ['214', -69.93, 18.49],
+  ht: ['332', -72.34, 18.54],
+  jm: ['388', -76.79, 18.0],
+  tt: ['780', -61.51, 10.65],
+  es: ['724', -3.7, 40.42],
+  pt: ['620', -9.14, 38.72],
+  fr: ['250', 2.35, 48.86],
+  de: ['276', 13.4, 52.52],
+  it: ['380', 12.5, 41.9],
+  gb: ['826', -0.13, 51.51],
+  ie: ['372', -6.26, 53.35],
+  nl: ['528', 4.9, 52.37],
+  be: ['056', 4.35, 50.85],
+  ch: ['756', 7.45, 46.95],
+  at: ['040', 16.37, 48.21],
+  se: ['752', 18.07, 59.33],
+  no: ['578', 10.75, 59.91],
+  fi: ['246', 24.94, 60.17],
+  dk: ['208', 12.57, 55.68],
+  pl: ['616', 21.01, 52.23],
+  gr: ['300', 23.73, 37.98],
+  ru: ['643', 37.62, 55.76],
+  tr: ['792', 32.85, 39.93],
+  eg: ['818', 31.24, 30.04],
+  ma: ['504', -6.84, 34.02],
+  ng: ['566', 7.49, 9.06],
+  ke: ['404', 36.82, -1.29],
+  et: ['231', 38.75, 9.03],
+  cn: ['156', 116.4, 39.9],
+  jp: ['392', 139.69, 35.69],
+  kr: ['410', 126.98, 37.57],
+  in: ['356', 77.21, 28.61],
+  vn: ['704', 105.85, 21.03],
+  th: ['764', 100.5, 13.76],
+  ph: ['608', 120.98, 14.6],
+  au: ['036', 149.13, -35.28],
+  nz: ['554', 174.78, -41.29],
+}
+
 export const VIAJES = [
   {
     k: 'sud',
@@ -108,6 +175,8 @@ export const VIAJES = [
     capital,
     nota,
     viaje: v.k,
+    iso: GEO[cod][0],
+    capitalEn: GEO[cod].slice(1),
   })),
 }))
 
@@ -118,7 +187,20 @@ export const MODOS_EXPLORADOR = [
   { k: 'bandera', nombre: '¿De qué país es?', d: 'Mira la bandera y elige el país.', ic: '🚩' },
   { k: 'capital', nombre: 'Capitales', d: 'Elige la capital de cada país.', ic: '🏛️' },
   { k: 'elige', nombre: 'Busca la bandera', d: 'Te digo el país y tú tocas su bandera.', ic: '🔎' },
+  // Dueño, 19-11-2026: «un globo terráqueo en 3D para que pueda ubicar el país y su capital».
+  { k: 'globo', nombre: 'Ubícalo en el globo', d: 'Gira el globo y toca el país.', ic: '🌍' },
 ]
+
+/** Un país por su código ISO numérico (el del globo). */
+export const paisPorIso = (iso) => TODOS.find((p) => p.iso === iso) ?? null
+
+/**
+ * ¿Tocó el país? Dentro de su forma, o (para los países chiquitos del Caribe,
+ * que en el globo son un punto) a menos de ~2,5° de su capital.
+ */
+export function tocoElPais(pais, isoTocado, distanciaCapitalGrados) {
+  return isoTocado === pais.iso || distanciaCapitalGrados <= 2.5
+}
 
 export const PREGUNTAS_POR_RONDA = 8
 
@@ -154,6 +236,15 @@ export function armarRonda(viaje, modo, sellos = {}, n = PREGUNTAS_POR_RONDA) {
         ops: opciones.map((x) => x.capital),
         de,
       }
+    if (modo === 'globo')
+      return {
+        modo,
+        pais: p,
+        pregunta: `Busca ${p.nombre} en el globo y tócalo.`,
+        ok: p.iso,
+        ops: [],
+        de: [],
+      }
     if (modo === 'elige')
       return {
         modo,
@@ -181,6 +272,8 @@ export function armarRonda(viaje, modo, sellos = {}, n = PREGUNTAS_POR_RONDA) {
 export function anotar(sellos, pregunta, aLaPrimera) {
   const cod = pregunta.pais.cod
   const s = { ...(sellos[cod] ?? {}) }
+  // El globo es para ubicar, no cuenta para el sello (bandera y capital).
+  if (pregunta.modo === 'globo') return sellos
   const que = pregunta.modo === 'capital' ? 'capital' : 'bandera'
   if (aLaPrimera) s[que] = true
   if (s.bandera && s.capital) s.sello = true

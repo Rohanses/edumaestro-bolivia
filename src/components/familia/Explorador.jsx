@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import {
   MODOS_EXPLORADOR,
   TODOS,
@@ -8,11 +8,40 @@ import {
   banderaDe,
   guardarSellos,
   leerSellos,
+  paisPorIso,
   pistaExplorador,
   sellosDelViaje,
+  tocoElPais,
   totalSellos,
 } from '../../lib/juegosFamilia/explorador.js'
 import './explorador.css'
+
+// d3 y el mapa del mundo se bajan recién cuando hace falta el globo.
+const Globo = lazy(() => import('./Globo.jsx'))
+const GloboPerezoso = (props) => (
+  <Suspense fallback={<div className="terraqueo terraqueo-espera">Cargando el globo…</div>}>
+    <Globo {...props} />
+  </Suspense>
+)
+
+const VIAJE_DE = { sud: 'Sudamérica', ame: 'América', mun: '' }
+
+/** Lo que dice cuando toca otro lugar del globo. */
+function pistaGlobo(q, tocado, intentos) {
+  const otro = tocado && tocado !== 'mar' ? paisPorIso(tocado) : null
+  const dicho =
+    tocado === 'mar'
+      ? 'Ahí es el mar.'
+      : otro
+        ? `Ese es ${otro.nombre}.`
+        : `Ese país no es ${q.pais.nombre}.`
+  if (intentos >= 3)
+    return `${dicho} Mira: el globo te muestra dónde está ${q.pais.nombre}. Tócalo.`
+  const zona = VIAJE_DE[q.pais.viaje]
+  return intentos >= 2 && zona
+    ? `${dicho} Ayuda: está en ${zona}. Gira el globo y busca otra vez.`
+    : `${dicho} Gira el globo y busca otra vez.`
+}
 
 /**
  * Tarjeta del patio. Va aparte de los juegos con monedas: banderas y capitales
@@ -130,7 +159,15 @@ export default function Explorador({ hijo, onVolver }) {
       setSellos(anotar(sellos, q, primera))
       setJuego({ ...juego, bien: true, aLaPrimera: juego.aLaPrimera + (primera ? 1 : 0) })
     }
+    const tocarGlobo = (iso, grados) => {
+      if (juego.bien) return
+      if (!tocoElPais(q.pais, iso, grados))
+        return setJuego({ ...juego, malas: [...juego.malas, iso ?? 'mar'] })
+      const primera = juego.malas.length === 0
+      setJuego({ ...juego, bien: true, aLaPrimera: juego.aLaPrimera + (primera ? 1 : 0) })
+    }
     const ultimaMala = juego.malas.at(-1)
+    const enGlobo = q.modo === 'globo'
     return (
       <section className="expl">
         <div className="expl-barra">
@@ -150,6 +187,14 @@ export default function Explorador({ hijo, onVolver }) {
             </div>
           ) : null}
           <h2>{q.pregunta}</h2>
+          {enGlobo ? (
+            <GloboPerezoso
+              foco={q.pais}
+              mostrarFoco={juego.bien || juego.malas.length >= 3}
+              marcado={juego.bien ? null : ultimaMala}
+              onTocar={tocarGlobo}
+            />
+          ) : null}
         </div>
         <div className={`expl-ops ${q.modo === 'elige' ? 'banderas' : ''}`}>
           {q.ops.map((op, k) => {
@@ -172,11 +217,15 @@ export default function Explorador({ hijo, onVolver }) {
           <div className="expl-bien" role="status">
             <p>
               {juego.malas.length === 0 ? '¡Muy bien! ' : '¡Eso es! '}
-              {q.modo === 'capital'
-                ? `${q.pais.capital} es la capital de ${q.pais.nombre}.`
-                : `Esa es la bandera de ${q.pais.nombre}.`}
+              {enGlobo
+                ? `Ahí está ${q.pais.nombre}. Su capital es ${q.pais.capital} (★).`
+                : q.modo === 'capital'
+                  ? `${q.pais.capital} es la capital de ${q.pais.nombre}.`
+                  : `Esa es la bandera de ${q.pais.nombre}.`}
             </p>
             {q.pais.nota ? <p className="expl-nota">📌 {q.pais.nota}</p> : null}
+            {/* Después de cada acierto, el país y su capital en el globo. */}
+            {enGlobo ? null : <GloboPerezoso foco={q.pais} />}
             <button
               type="button"
               className="expl-btn"
@@ -188,7 +237,11 @@ export default function Explorador({ hijo, onVolver }) {
         ) : ultimaMala !== undefined ? (
           <div className="expl-mal" role="status">
             {q.modo === 'bandera' ? <Bandera cod={q.de[ultimaMala].cod} /> : null}
-            <p>{pistaExplorador(q, ultimaMala)}</p>
+            <p>
+              {enGlobo
+                ? pistaGlobo(q, ultimaMala, juego.malas.length)
+                : pistaExplorador(q, ultimaMala)}
+            </p>
           </div>
         ) : null}
       </section>

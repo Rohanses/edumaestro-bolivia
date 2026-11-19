@@ -360,3 +360,63 @@
   gap: 8px;
   margin-top: 6px;
 }
+
+/* Globo terráqueo */
+.juegos-familia .terraqueo {
+  position: relative;
+  width: min(300px, 82vw);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+}
+.juegos-familia .terraqueo svg {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  filter: drop-shadow(0 6px 12px rgb(20 50 80 / 30%));
+}
+.juegos-familia .terraqueo-espera,
+.juegos-familia .terraqueo-cargando {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--color-slate-500);
+}
+.juegos-familia .terraqueo-cargando {
+  position: absolute;
+  inset: 0;
+}
+.juegos-familia .terraqueo-reticula {
+  fill: none;
+  stroke: rgb(255 255 255 / 25%);
+  stroke-width: 0.5;
+}
+.juegos-familia .terraqueo-pais {
+  fill: #e9dcb8;
+  stroke: #9c8a63;
+  stroke-width: 0.4;
+}
+.juegos-familia .terraqueo-pais.foco {
+  fill: #e0873f;
+  stroke: #7a3d0c;
+  stroke-width: 0.9;
+}
+.juegos-familia .terraqueo-pais.marcado {
+  fill: #c9c2b4;
+  stroke: #8a2f28;
+  stroke-width: 0.9;
+}
+.juegos-familia .terraqueo-capital circle {
+  fill: #b3261e;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.juegos-familia .terraqueo-capital text {
+  font-size: 11px;
+  font-weight: 800;
+  fill: #1a1714;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+}
