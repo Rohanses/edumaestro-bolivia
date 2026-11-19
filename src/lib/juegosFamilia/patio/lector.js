@@ -16,6 +16,8 @@
  * Textos escritos por pdcfaster para este juego, sin IA.
  */
 import { mezclar } from './comun.js'
+import { PREGUNTAS } from './lectorPreguntas.js'
+import { relatosDe } from '../relatosFamilia.js'
 
 export const APRENDIZAJE_LECTOR = {
   1: 'cyl-1-fl-f0',
@@ -135,18 +137,43 @@ export const TEXTOS = {
 /** Las palabras del texto, con sus signos pegados («casa.» es una palabra). */
 export const palabrasDe = (texto) => texto.split(/\s+/).filter(Boolean)
 
+/** Una pregunta lista para el juego: opciones mezcladas una sola vez. */
+const preguntaDe = ([p, ok, ...malas], tipo) => ({ tipo, p, ok, ops: mezclar([ok, ...malas]) })
+
+/**
+ * Los textos de ese grado y nivel, cada uno con sus 3 preguntas. Además de los
+ * del cronómetro, entran los relatos del camino de Lenguaje del mismo grado (ya
+ * traen sus preguntas): así no se repiten los mismos dos textos cada semana.
+ */
+export function textosDe(g, n) {
+  const propios = (TEXTOS[g]?.[n] ?? []).map((texto, i) => ({
+    texto,
+    preguntas: PREGUNTAS[g][n][i].map((q, k) => preguntaDe(q, ['dice', 'porque', 'trata'][k])),
+  }))
+  const relatos = relatosDe(g, n).map((r) => ({
+    texto: r.t,
+    preguntas: [
+      preguntaDe(r.lit[0], 'dice'),
+      preguntaDe(r.inf, 'porque'),
+      preguntaDe(['¿De qué trata?', ...r.idea], 'trata'),
+    ],
+  }))
+  return [...propios, ...relatos]
+}
+
 export function armarLector(g, nivel = 'N') {
   const n = nivel === 'OK' ? 'L' : nivel
-  const t = TEXTOS[Number(g)] ?? TEXTOS[1]
+  const grado = TEXTOS[Number(g)] ? Number(g) : 1
   // Dos textos por ronda: uno del nivel y otro del mismo o del de abajo.
   const abajo = { N: 'N', P: 'N', L: 'P' }[n]
-  const [a] = mezclar(t[n])
-  const [b] = mezclar(t[abajo === n ? n : abajo].filter((x) => x !== a))
-  return [a, b ?? mezclar(t[n]).find((x) => x !== a) ?? a].map((texto, k) => ({
+  const [a] = mezclar(textosDe(grado, n))
+  const [b] = mezclar(textosDe(grado, abajo).filter((x) => x.texto !== a.texto))
+  return [a, b ?? a].map((t, k) => ({
     tipo: 'lector',
     k,
-    texto,
-    palabras: palabrasDe(texto),
+    texto: t.texto,
+    palabras: palabrasDe(t.texto),
+    preguntas: t.preguntas,
   }))
 }
 
@@ -154,7 +181,18 @@ export function armarLector(g, nivel = 'N') {
  * El valor: { fase: 'antes' | 'leyendo' | 'listo', inicio, segundos, trabas }.
  * `trabas`: las posiciones de las palabras donde se trabó.
  */
-export const inicialLector = () => ({ fase: 'antes', inicio: 0, segundos: 0, trabas: [] })
+export const inicialLector = () => ({
+  fase: 'antes',
+  inicio: 0,
+  segundos: 0,
+  trabas: [],
+  // Después de leer: el texto se tapa y vienen 3 preguntas.
+  // respuestas[k]: lo que eligió (la última); fallos[k]: cuántas veces falló.
+  respuestas: [],
+  fallos: [],
+  // ¿Volvió a mirar el texto? Entonces lo que conteste cuenta «con ayuda».
+  miro: false,
+})
 
 /** Palabras por minuto y precisión (0 a 100). */
 export function medir(r, v) {
@@ -176,6 +214,23 @@ export function medir(r, v) {
 export const resultadoDe = (precision) =>
   precision >= 95 ? 'solo' : precision >= 90 ? 'ayuda' : 'no'
 
+/** ¿Ya contestó bien las 3 preguntas (aunque sea al segundo intento)? */
+export const preguntasListas = (r, v) =>
+  (r.preguntas ?? []).every((q, k) => v.respuestas?.[k] === q.ok)
+
+/**
+ * Cómo entendió: las 3 a la primera y sin volver a mirar es «solo»; con una
+ * equivocada o mirando el texto, «con ayuda»; con dos o más equivocadas, «no».
+ */
+export function comprensionDe(r, v) {
+  const mal = (r.preguntas ?? []).filter((_, k) => (v.fallos?.[k] ?? 0) > 0).length
+  if (mal >= 2) return 'no'
+  return mal || v.miro ? 'ayuda' : 'solo'
+}
+
+const PEOR = { solo: 0, ayuda: 1, no: 2 }
+const peor = (a, b) => (PEOR[a] >= PEOR[b] ? a : b)
+
 export function revisarLector(r, v) {
   if (v.fase === 'antes')
     return { ok: false, espera: true, msg: 'Toque «Empezar» cuando esté listo para leer.' }
@@ -185,31 +240,58 @@ export function revisarLector(r, v) {
       espera: true,
       msg: 'Cuando termine de leer, toque «Terminó». Puede marcar las trabas después.',
     }
+  if ((r.preguntas ?? []).length && !preguntasListas(r, v))
+    return {
+      ok: false,
+      espera: true,
+      msg: 'Ahora las 3 preguntas sobre el texto. Si no se acuerda, puede volver a mirarlo.',
+    }
   const m = medir(r, v)
-  const res = resultadoDe(m.precision)
-  const msg =
-    res === 'solo'
+  const lectura = resultadoDe(m.precision)
+  const comprension = (r.preguntas ?? []).length ? comprensionDe(r, v) : 'solo'
+  // Leer bien es leer claro Y entender: cuenta lo que más le costó.
+  const res = peor(lectura, comprension)
+  const entendio =
+    comprension === 'solo'
+      ? ' Y entendió todo: 3 de 3 preguntas a la primera.'
+      : comprension === 'ayuda'
+        ? ' Las preguntas le costaron un poco: conversen sobre lo que pasó en el texto.'
+        : ' Las preguntas le costaron: lean juntos otra vez y cuéntense qué pasó.'
+  const msgLectura =
+    lectura === 'solo'
       ? `¡Muy bien! Leyó ${m.bien} de ${m.total} palabras sin trabarse: ${m.ppm} palabras por minuto.`
-      : res === 'ayuda'
+      : lectura === 'ayuda'
         ? `Leyó bien ${m.bien} de ${m.total} palabras (${m.ppm} por minuto). Lean juntos otra vez las palabras marcadas.`
         : `Leyó bien ${m.bien} de ${m.total} palabras. Lean juntos este texto una vez más, despacio, antes del siguiente.`
-  return { ok: true, res, msg }
+  return { ok: true, res, msg: msgLectura + entendio }
 }
 
 export const pistaLector = (r, v) =>
-  v.fase === 'antes'
-    ? 'Lea usted primero el texto en voz alta, despacio. Después que lo lea él o ella.'
-    : 'Si se traba, espere 3 segundos y dígale la palabra. Toque esa palabra para marcarla.'
+  v.fase === 'listo'
+    ? 'Piensa en lo que pasó en el texto. Si no te acuerdas, toca «Volver a mirar el texto».'
+    : v.fase === 'antes'
+      ? 'Lea usted primero el texto en voz alta, despacio. Después que lo lea él o ella.'
+      : 'Si se traba, espere 3 segundos y dígale la palabra. Toque esa palabra para marcarla.'
 
 // «Ver cómo es» no aplica: no hay una respuesta que mostrar.
 export const respuestaLector = (r) => ({
+  ...inicialLector(),
   fase: 'listo',
-  inicio: 0,
   segundos: Math.round(r.palabras.length * 1.5),
-  trabas: [],
+  respuestas: (r.preguntas ?? []).map((q) => q.ok),
 })
+
+/** Elige una opción de la pregunta k: si es mala, suma un fallo. */
+export function responderLector(r, v, k, op) {
+  const q = r.preguntas[k]
+  const respuestas = [...(v.respuestas ?? [])]
+  const fallos = [...(v.fallos ?? [])]
+  respuestas[k] = op
+  if (op !== q.ok) fallos[k] = (fallos[k] ?? 0) + 1
+  return { ...v, respuestas, fallos }
+}
 
 export const enunciadoLector = (r) => ({
   titulo: r.k === 0 ? 'Primer texto: a leer en voz alta' : 'Segundo texto: a leer en voz alta',
-  sub: `${r.palabras.length} palabras. Mamá o papá toca las palabras donde se trabó.`,
+  sub: `${r.palabras.length} palabras. Mamá o papá toca las palabras donde se trabó. Al terminar, el texto se tapa y vienen 3 preguntas.`,
 })

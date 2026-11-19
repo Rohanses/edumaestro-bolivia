@@ -12,6 +12,7 @@ import * as S from './silabas.js'
 import * as TR from './tren.js'
 import * as O from './ordenes.js'
 import * as L from './lector.js'
+import { PREGUNTAS } from './lectorPreguntas.js'
 
 const NIVELES = ['N', 'P', 'L', 'OK']
 const JUEGOS = [
@@ -293,12 +294,60 @@ describe('Rincón de lectura (18-11-2026)', () => {
   it('El cronómetro lector: cuenta la precisión, no la velocidad', () => {
     const [r] = L.armarLector(2, 'N')
     const n = r.palabras.length
-    const rapidoMal = { fase: 'listo', segundos: 5, trabas: [...Array(Math.ceil(n * 0.2)).keys()] }
-    const lentoBien = { fase: 'listo', segundos: 200, trabas: [] }
+    // Entendió todo: aquí sólo se mira cómo leyó.
+    const respuestas = r.preguntas.map((q) => q.ok)
+    const rapidoMal = {
+      fase: 'listo',
+      segundos: 5,
+      trabas: [...Array(Math.ceil(n * 0.2)).keys()],
+      respuestas,
+    }
+    const lentoBien = { fase: 'listo', segundos: 200, trabas: [], respuestas }
     expect(L.revisarLector(r, rapidoMal).res).toBe('no')
     expect(L.revisarLector(r, lentoBien).res).toBe('solo')
     // Sin terminar de leer no se revisa, y eso no cuenta como error.
     expect(L.revisarLector(r, L.inicialLector()).espera).toBe(true)
+  })
+
+  it('El cronómetro lector: cada texto trae 3 preguntas (qué dice, por qué, de qué trata)', () => {
+    for (const g of [1, 2, 3, 4, 5, 6])
+      for (const n of ['N', 'P', 'L']) {
+        expect(PREGUNTAS[g][n].length).toBe(L.TEXTOS[g][n].length)
+        for (const t of L.textosDe(g, n)) {
+          expect(t.preguntas.map((q) => q.tipo)).toEqual(['dice', 'porque', 'trata'])
+          for (const q of t.preguntas) {
+            expect(q.ops).toContain(q.ok)
+            expect(new Set(q.ops).size).toBe(3)
+          }
+        }
+        // Más que los 2 o 3 textos de antes, para que no se repitan.
+        expect(L.textosDe(g, n).length).toBeGreaterThanOrEqual(5)
+      }
+  })
+
+  it('El cronómetro lector: después de leer, hay que contestar las 3 preguntas', () => {
+    const [r] = L.armarLector(5, 'P')
+    const leyo = { ...L.inicialLector(), fase: 'listo', segundos: 200 }
+    expect(L.revisarLector(r, leyo).espera).toBe(true)
+    // Las 3 a la primera: lectura y comprensión «solo».
+    let v = leyo
+    r.preguntas.forEach((q, k) => (v = L.responderLector(r, v, k, q.ok)))
+    expect(L.revisarLector(r, v).res).toBe('solo')
+    // Volver a mirar el texto: cuenta «con ayuda».
+    expect(L.revisarLector(r, { ...v, miro: true }).res).toBe('ayuda')
+    // Dos equivocadas (aunque después acierte): «no».
+    let w = leyo
+    r.preguntas.forEach((q, k) => {
+      if (k < 2)
+        w = L.responderLector(
+          r,
+          w,
+          k,
+          q.ops.find((o) => o !== q.ok),
+        )
+      w = L.responderLector(r, w, k, q.ok)
+    })
+    expect(L.revisarLector(r, w).res).toBe('no')
   })
 
   it('El cronómetro lector: hay textos para los seis grados y los tres niveles', () => {
