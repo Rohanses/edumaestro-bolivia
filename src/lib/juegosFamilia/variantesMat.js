@@ -36,6 +36,7 @@ import {
   nombreDe,
   variado,
 } from './cosas1.js'
+import { ayudaPorcentaje, caminoDe, erroresPorcentaje } from './porcentajes.js'
 
 export const SEP = ' · '
 
@@ -2751,8 +2752,69 @@ const V6 = {
             pregunta: `El ${p} % de ${n} = ?`,
             correcta: (p * n) / 100,
             ops: opciones((p * n) / 100, [p + n, (p * n) / 10, (p * n) / 100 + 10, n - p]),
-            pista: p === 50 ? 'La mitad.' : p === 25 ? 'La cuarta parte.' : `${p} de cada 100.`,
+            pista: caminoDe(p, n),
+            ...ayudaPorcentaje(p, n),
+            errores: erroresPorcentaje(p, n, 'parte'),
             hablar: `El ${p} por ciento de ${n}`,
+          }
+        },
+      },
+    },
+    {
+      // 19-11-2026 (dueño: «un apoyo coherente para solucionar porcentajes»):
+      // un camino de a poco. 🌱 mitad, cuarta y 10 %; 🌿 de 10 en 10 y 75 %;
+      // ⭐ descuentos, donde además hay que restar. Siempre con la cuadrícula.
+      clave: 'porc6',
+      nombre: 'Ofertas y porcentajes',
+      gen: {
+        N: () => {
+          const p = pick([50, 25, 10]),
+            n = rnd(2, 12) * 20
+          const pregunta = `En la tienda había ${n} cuadernos y se vendió el ${p} %. ¿Cuántos cuadernos se vendieron?`
+          return {
+            pregunta,
+            visual: `<div class="visual grande">📒</div>`,
+            correcta: (p * n) / 100,
+            ops: opciones((p * n) / 100, [n - p, p, (p * n) / 10, (p * n) / 100 + 10]),
+            pista: caminoDe(p, n),
+            ...ayudaPorcentaje(p, n),
+            errores: erroresPorcentaje(p, n, 'parte'),
+            hablar: `Había ${n} cuadernos y se vendió el ${p} por ciento. ¿Cuántos se vendieron?`,
+          }
+        },
+        P: () => {
+          const p = pick([20, 30, 40, 60, 75, 5]),
+            n = rnd(2, 10) * 20
+          const r = (p * n) / 100
+          return {
+            pregunta: `De ${n} estudiantes, el ${p} % vino en micro. ¿Cuántos vinieron en micro?`,
+            visual: `<div class="visual grande">🚌</div>`,
+            correcta: r,
+            ops: opciones(r, [n - p, (p * n) / 10, r + n / 10, p]),
+            pista: caminoDe(p, n),
+            ...ayudaPorcentaje(p, n),
+            errores: erroresPorcentaje(p, n, 'parte'),
+            hablar: `De ${n} estudiantes, el ${p} por ciento vino en micro. ¿Cuántos son?`,
+          }
+        },
+        L: () => {
+          const p = pick([10, 20, 25, 30, 50]),
+            precio = rnd(4, 20) * 10,
+            cosa = pick(['Una chompa', 'Un par de zapatillas', 'Una mochila', 'Una pelota'])
+          const pago = precio - (precio * p) / 100
+          return {
+            pregunta: `${cosa} cuesta ${bs(precio)} y tiene ${p} % de descuento. ¿Cuánto pagas?`,
+            visual: `<div class="visual grande">🏷️</div>`,
+            correcta: bs(pago),
+            ops: opciones(bs(pago), [
+              bs((precio * p) / 100),
+              bs(precio > p ? precio - p : precio + p),
+              bs(precio),
+            ]),
+            pista: `${caminoDe(p, precio)} Ese es el descuento: réstalo del precio.`,
+            ...ayudaPorcentaje(p, precio, 'descuento'),
+            errores: erroresPorcentaje(p, precio, 'descuento', bs),
+            hablar: `${cosa} cuesta ${precio} bolivianos con ${p} por ciento de descuento. ¿Cuánto pagas?`,
           }
         },
       },
@@ -2798,7 +2860,7 @@ const V6 = {
           const t = rnd(-8, 20)
           return {
             pregunta: '¿Qué temperatura marca?',
-            visual: termometro(t - (t % 5 === 0 ? 0 : 0)),
+            visual: termometro(t),
             correcta: `${ent(t)} °C`,
             ops: opciones(
               `${ent(t)} °C`,
@@ -2817,7 +2879,7 @@ const V6 = {
           const f = baja ? t - c : t + c
           return {
             pregunta: `Hacía ${ent(t)} °C y ${baja ? 'bajó' : 'subió'} ${c} grados. ¿Cuánto hace ahora?`,
-            visual: termometro(t),
+            visual: termometro(t, [f]),
             correcta: `${ent(f)} °C`,
             ops: opciones(
               `${ent(f)} °C`,

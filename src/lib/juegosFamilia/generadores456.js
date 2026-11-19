@@ -5,6 +5,7 @@
 import { emojis, frac, mezclar, opciones, pick, rnd, tira } from './generadores.js'
 import { concuerda, elegir, elegirPara, mayus, un } from './productos.js'
 import { DEPORTES, PUESTOS_FERIA, TRANSPORTE, VERDURAS, etiquetas } from './cosas1.js'
+import { ayudaPorcentaje, caminoDe, erroresPorcentaje } from './porcentajes.js'
 
 // ── utilidades ────────────────────────────────────────────────────────────────
 const mcd = (a, b) => (b ? mcd(b, a % b) : Math.abs(a))
@@ -107,14 +108,50 @@ function rectas(tipo, giro = 0) {
   return `<svg class="recta" viewBox="0 0 240 160" role="img" aria-label="Dos rectas"><g transform="rotate(${giro} 120 80)">${d}</g></svg>`
 }
 
-/** Termómetro de −10 a 30 °C. */
-function termometro(t) {
-  const y = (v) => 190 - ((v + 10) / 40) * 170
-  let s = `<rect x="70" y="14" width="26" height="182" rx="13" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="83" cy="205" r="20" fill="#d9534f" stroke="var(--ink)" stroke-width="2.5"/><rect x="77" y="${y(t).toFixed(1)}" width="12" height="${(205 - y(t)).toFixed(1)}" fill="#d9534f"/>`
-  for (let v = -10; v <= 30; v += 5)
-    s += `<line x1="96" y1="${y(v)}" x2="${v % 10 === 0 ? 112 : 106}" y2="${y(v)}" stroke="var(--ink)" stroke-width="2"/><text x="118" y="${y(v) + 5}" font-size="14" font-weight="700" fill="${v < 0 ? '#2f6db0' : 'var(--ink)'}">${ent(v)}</text>`
-  s += `<line x1="40" y1="${y(0)}" x2="70" y2="${y(0)}" stroke="#2f6db0" stroke-width="2" stroke-dasharray="4 3"/>`
-  return `<svg class="figura" viewBox="20 0 150 232" role="img" aria-label="Termómetro">${s}</svg>`
+/**
+ * Termómetro con una rayita por grado (dueño, 19-11-2026: con rayitas sólo
+ * cada 5 no se distinguía 3 de 4 ni 7 de 8, y las opciones traen justo el
+ * número de al lado). Muestra sólo un tramo de 20 grados (más si `incluir` lo
+ * pide), con número cada 5, para que cada grado mida lo suficiente en el
+ * celular y se pueda contar desde el 0 o desde el número más cercano.
+ */
+export function tramoTermometro(t, incluir = []) {
+  const vals = [t, ...incluir]
+  const min = Math.min(...vals),
+    max = Math.max(...vals)
+  // Múltiplos de 5 que dejan al menos un grado de aire arriba y abajo.
+  let lo = Math.floor((min - 1) / 5) * 5
+  let hi = Math.ceil((max + 1) / 5) * 5
+  while (hi - lo < 20) {
+    // Se agranda hacia el 0 para que, si se puede, el 0 quede a la vista.
+    if (lo > 0 || (hi < 0 ? false : hi - max > min - lo)) lo -= 5
+    else hi += 5
+  }
+  return [lo, hi]
+}
+
+function termometro(t, incluir = []) {
+  const [lo, hi] = tramoTermometro(t, incluir)
+  const paso = Math.min(10, 220 / (hi - lo))
+  const top = 16,
+    base = top + (hi - lo) * paso
+  const y = (v) => base - (v - lo) * paso
+  const bulbo = base + 22
+  const n = (v) => +v.toFixed(1)
+  let s = `<rect x="70" y="${top - 8}" width="26" height="${n(bulbo - top + 8)}" rx="13" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>`
+  s += `<rect x="77" y="${n(y(t))}" width="12" height="${n(bulbo - y(t))}" fill="#d9534f"/>`
+  s += `<circle cx="83" cy="${bulbo}" r="20" fill="#d9534f" stroke="var(--ink)" stroke-width="2.5"/>`
+  for (let v = lo; v <= hi; v++) {
+    const largo = v % 5 === 0 ? 16 : 8
+    s += `<line x1="96" y1="${n(y(v))}" x2="${96 + largo}" y2="${n(y(v))}" stroke="var(--ink)" stroke-width="${v % 5 === 0 ? 2.2 : 1.3}"/>`
+    if (v % 5 === 0)
+      s += `<text x="117" y="${n(y(v) + 5)}" font-size="15" font-weight="800" fill="${v < 0 ? '#2f6db0' : 'var(--ink)'}">${ent(v)}</text>`
+  }
+  if (lo <= 0 && hi >= 0)
+    s += `<line x1="40" y1="${n(y(0))}" x2="70" y2="${n(y(0))}" stroke="#2f6db0" stroke-width="2" stroke-dasharray="4 3"/>`
+  // Una flechita a la altura del líquido ayuda a ver en qué rayita termina.
+  s += `<path d="M56 ${n(y(t))} l10 0 m-5 -5 l5 5 l-5 5" fill="none" stroke="#d9534f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`
+  return `<svg class="figura termo" viewBox="30 0 140 ${n(bulbo + 26)}" role="img" aria-label="Termómetro">${s}</svg>`
 }
 
 /** Rectángulo (o forma de L) en cuadrícula de cuadraditos de 1 cm. */
@@ -1079,7 +1116,9 @@ export const GEN_456 = {
           bs(precio > pc ? precio - pc : precio + pc),
           bs(precio),
         ]),
-        pista: `${pc} % es ${pc} de cada 100. Calcula el descuento y réstalo del precio.`,
+        pista: `${caminoDe(pc, precio)} Ese es el descuento: réstalo del precio.`,
+        ...ayudaPorcentaje(pc, precio, 'descuento'),
+        errores: erroresPorcentaje(pc, precio, 'descuento', bs),
         hablar: `Una mochila cuesta ${precio} bolivianos con ${pc} por ciento de descuento. ¿Cuánto pagas?`,
       }
     },
@@ -1109,7 +1148,7 @@ export const GEN_456 = {
       const f = sube ? t + c : t - c
       return {
         pregunta: `En Oruro, a la madrugada hacía ${ent(t)} °C. La temperatura ${sube ? 'subió' : 'bajó'} ${c} grados. ¿Cuánto hace ahora?`,
-        visual: termometro(Math.max(-10, Math.min(30, t))),
+        visual: termometro(t, [f]),
         correcta: `${ent(f)} °C`,
         ops: opciones(`${ent(f)} °C`, [
           `${ent(sube ? t - c : t + c)} °C`,
