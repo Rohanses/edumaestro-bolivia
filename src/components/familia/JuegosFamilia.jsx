@@ -19,6 +19,8 @@ import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tie
 import Tiendita from './Tiendita.jsx'
 import Columna, { CuadernoCuentas } from './Columna.jsx'
 import TortaFraccion from './TortaFraccion.jsx'
+import CuadriculaPorcentaje from './CuadriculaPorcentaje.jsx'
+import { porcentajeListo } from '../../lib/juegosFamilia/porcentajes.js'
 import {
   MascotaCtx,
   guardarMascota,
@@ -3239,12 +3241,14 @@ const ETIQUETA_AYUDA = {
   maple: [ICONO.maple, 'Resolver con el maple'],
   saltos: ['rana', 'Resolver con saltos'],
   tabla: [ICONO.numeros, 'Ver la tabla'],
+  porcentaje: [ICONO.numeros, 'Resolver con la cuadrícula de 100'],
 }
 const CON_QUE = {
   reparte: 'los caramelos',
   maple: 'el maple',
   saltos: 'los saltos',
   tabla: 'la tabla',
+  porcentaje: 'la cuadrícula de 100',
 }
 const MARCA = { solo: 'ok', ayuda: 'ayu', no: 'mal' }
 const MODOS = {
@@ -3272,6 +3276,7 @@ function listo(e) {
   if (e.ayudaTipo === 'reparte') return e.resto === 0 && e.platos.every((x) => x === e.platos[0])
   if (e.ayudaTipo === 'maple') return e.filas === e.f
   if (e.ayudaTipo === 'saltos') return e.modo === 'div' ? e.pos === e.p : e.n === e.b
+  if (e.ayudaTipo === 'porcentaje') return porcentajeListo(e)
   return true
 }
 
@@ -3590,7 +3595,9 @@ function Juego({
       }))
       return
     }
-    const x = Number(o)
+    // Si el ejercicio explica cada respuesta (porcentajes: «Bs. 160,00»), se
+    // busca por el texto del botón; si no, por el número.
+    const x = e.errores?.[String(o)] ? String(o) : Number(o)
     const tipoErr = clasificar(e, x)
     const porque = porqueError(e, x)
     const primera = j.intentos === 0
@@ -4295,6 +4302,7 @@ function Herramienta({ e, cambiar }) {
     )
   }
   if (e.ayudaTipo === 'saltos') return <Saltos e={e} cambiar={cambiar} />
+  if (e.ayudaTipo === 'porcentaje') return <CuadriculaPorcentaje e={e} cambiar={cambiar} />
   if (e.ayudaTipo === 'tabla') {
     return (
       <>
