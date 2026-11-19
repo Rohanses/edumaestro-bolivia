@@ -130,6 +130,27 @@ export async function agregarHijo(datos) {
   return data
 }
 
+/**
+ * Pasa al hijo de curso (dueño, 18-11-2026: «Pasar de curso»). Es la MISMA
+ * fila, así que se quedan sus monedas, su álbum, la Aldea y los días de pase
+ * (todo cuelga de su id); el avance de su curso anterior queda guardado.
+ */
+export async function cambiarCursoHijo(hijoId, { nivel, grado, paralelo }) {
+  const { data, error } = await supabase
+    .from('familia_hijos')
+    .update({
+      nivel,
+      grado: Number(grado),
+      paralelo: paralelo ?? '',
+      actualizado: new Date().toISOString(),
+    })
+    .eq('id', hijoId)
+    .select()
+    .single()
+  revisar(error)
+  return data
+}
+
 /** Une al hijo agregado por el padre con el código que después le dio el maestro. */
 export async function unirHijoConCodigo(hijoId, codigo) {
   const { error } = await supabase
@@ -289,4 +310,103 @@ export async function pagosDelHijo(hijoId) {
     .limit(5)
   revisar(error)
   return data ?? []
+}
+
+// ── Invitaciones ya pagadas (migración 2026-11-15-invitaciones-familia) ────────
+
+/** Admin: importa las familias de la hoja. Devuelve [{celular, codigo, estado, hijos_nuevos}]. */
+export async function importarFamilias(familias) {
+  const { data, error } = await supabase.rpc('admin_importar_familias', { p_familias: familias })
+  revisar(error)
+  return data ?? []
+}
+
+export async function invitacionesFamilia() {
+  const { data, error } = await supabase.rpc('admin_invitaciones_familia')
+  revisar(error)
+  return data ?? []
+}
+
+export async function marcarInvitacionEnviada(codigo, enviado = true) {
+  const { error } = await supabase.rpc('admin_marcar_invitacion', {
+    p_codigo: codigo,
+    p_enviado: enviado,
+  })
+  revisar(error)
+}
+
+export async function borrarInvitacion(codigo) {
+  const { error } = await supabase.rpc('admin_borrar_invitacion', { p_codigo: codigo })
+  revisar(error)
+}
+
+/**
+ * ¿Este código es una invitación ya pagada? Devuelve {hijos, unidad_educativa,
+ * pagado_hasta, usada, mia} o null. Sin la migración, null: el código sigue al
+ * camino del maestro como siempre.
+ */
+export async function verInvitacion(codigo) {
+  const { data, error } = await supabase.rpc('ver_invitacion_familia', { p_codigo: codigo })
+  if (error) {
+    if (SIN_TABLA.test(`${error.code ?? ''} ${error.message ?? ''}`)) return null
+    revisar(error)
+  }
+  return (Array.isArray(data) ? data[0] : data) ?? null
+}
+
+/** Canjea la invitación: crea a los hijos en esta cuenta con el pase abierto. */
+export async function canjearInvitacion(codigo) {
+  const { data, error } = await supabase.rpc('canjear_invitacion_familia', { p_codigo: codigo })
+  revisar(error)
+  return data ?? []
+}
+
+// ── Pago y respaldo de cada invitación (migración 2026-11-16-invitaciones-pago) ──
+
+/** Admin: ¿me pagó? true / false / null (sin marcar). */
+export async function marcarPagoInvitacion(codigo, pagado) {
+  const { error } = await supabase.rpc('admin_pago_invitacion', {
+    p_codigo: codigo,
+    p_pagado: pagado,
+  })
+  revisar(error)
+}
+
+/**
+ * Admin: sube la foto del respaldo al bucket privado de comprobantes, en su
+ * propia carpeta (las políticas del bucket ya lo permiten), y la anota.
+ */
+export async function subirRespaldoInvitacion(codigo, file) {
+  const id = await uid()
+  if (!id) throw new Error('Sesión no válida')
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
+  const path = `${id}/invitaciones/${codigo}-${Date.now()}.${ext}`
+  const { error: upErr } = await supabase.storage
+    .from('comprobantes')
+    .upload(path, file, { upsert: false, contentType: file.type || undefined })
+  revisar(upErr)
+  const { error } = await supabase.rpc('admin_respaldo_invitacion', {
+    p_codigo: codigo,
+    p_path: path,
+  })
+  revisar(error)
+  return path
+}
+
+/** Admin: quita (true) o devuelve (false) el acceso de los hijos de una invitación canjeada. */
+export async function accesoInvitacion(codigo, quitar) {
+  const { error } = await supabase.rpc('admin_acceso_invitacion', {
+    p_codigo: codigo,
+    p_quitar: quitar,
+  })
+  revisar(error)
+}
+
+/** Admin: borra a los hijos de la invitación (con su avance) y la invitación. Sin vuelta atrás. */
+export async function borrarAccesoInvitacion(codigo) {
+  const { data, error } = await supabase.rpc('admin_borrar_acceso_invitacion', {
+    p_codigo: codigo,
+  })
+  revisar(error)
+  return data ?? 0
 }

@@ -7,8 +7,13 @@ import * as M from '../../../lib/juegosFamilia/patio/medidas.js'
 import * as E from '../../../lib/juegosFamilia/patio/encuesta.js'
 import * as T from '../../../lib/juegosFamilia/patio/termometro.js'
 import * as R from '../../../lib/juegosFamilia/patio/radio.js'
+import * as S from '../../../lib/juegosFamilia/patio/silabas.js'
+import * as TR from '../../../lib/juegosFamilia/patio/tren.js'
+import * as O from '../../../lib/juegosFamilia/patio/ordenes.js'
+import * as L from '../../../lib/juegosFamilia/patio/lector.js'
 import * as A from '../../../lib/juegosFamilia/abaco.js'
 import { Soroban, TutorialAbaco } from '../Abaco.jsx'
+import { useEffect, useState } from 'react'
 import { Opciones } from './JuegoPatio.jsx'
 
 /**
@@ -31,18 +36,59 @@ export function hablar(texto) {
 }
 
 // ── ⚖️ La balanza de la feria ──────────────────────────────────────────────
+/**
+ * Una pesa de verdad: de metal con asa y lo que pesa escrito (dueño,
+ * 19-11-2026, con fotos de balanzas). Más grande cuanto más pesa; las de
+ * gramos son doradas y chiquitas, las de libras, azules.
+ */
+function Pesa({ valor, u, escala = 1, como = 'span', ...props }) {
+  const Tag = como
+  const t = Math.round(38 + 22 * escala)
+  return (
+    <Tag
+      className={`pt-pesa pt-pesa-${u} ${String(valor).length > 2 ? 'largo' : ''}`}
+      style={{ '--t': `${t}px` }}
+      {...props}
+    >
+      <svg viewBox="0 0 40 44" aria-hidden="true">
+        <circle cx="20" cy="8" r="6" className="asa" />
+        <path
+          d="M9 16 Q9 13 12 13 L28 13 Q31 13 31 16 L35 40 Q35 43 32 43 L8 43 Q5 43 5 40 Z"
+          className="cuerpo"
+        />
+        <path d="M11 17 L13 39" className="brillo" />
+      </svg>
+      <b>
+        {valor}
+        <small>{u}</small>
+      </b>
+    </Tag>
+  )
+}
+
+/** Qué tan grande dibujar cada pesa: según su lugar entre las del cajón. */
+const escalaDe = (reto, p) => {
+  const ps = reto.pesas ?? [p]
+  const i = ps.indexOf(p)
+  return i < 0 ? 0.6 : i / Math.max(1, ps.length - 1)
+}
+
 function AreaBalanza({ reto, valor, setValor, listo }) {
+  const u = reto.u ?? 'kg'
   const derecha = reto.tipo === 'equilibrar' ? B.sumaPesas(valor ?? []) : reto.total
   const izquierda = reto.tipo === 'equilibrar' ? reto.peso : reto.total
   // Inclinación: hacia el lado que pesa más (sólo al equilibrar se mueve).
+  const paso = reto.pesas ? reto.pesas[0] : 1
   const giro =
-    reto.tipo === 'equilibrar' ? Math.max(-12, Math.min(12, (derecha - izquierda) * 1.5)) : 0
+    reto.tipo === 'equilibrar'
+      ? Math.max(-12, Math.min(12, ((derecha - izquierda) / paso) * 1.5))
+      : 0
   const cosas = reto.tipo === 'equilibrar' || reto.tipo === 'cuanto' ? 1 : reto.k
   return (
     <div className="pt-area">
       <div
         className="pt-balanza"
-        aria-label={`Balanza: izquierda ${izquierda} kg, derecha ${derecha} kg`}
+        aria-label={`Balanza: izquierda ${izquierda} ${u}, derecha ${derecha} ${u}`}
       >
         <div className="pt-brazo" style={{ transform: `rotate(${giro}deg)` }}>
           <div className="pt-plato izq">
@@ -50,29 +96,30 @@ function AreaBalanza({ reto, valor, setValor, listo }) {
               {Array.from({ length: cosas }, (_, k) => (
                 <span key={k} className="pt-cosa">
                   {reto.cosa.e}
-                  <small>{reto.tipo === 'equilibrar' ? `${reto.peso} kg` : '?'}</small>
+                  <small>{reto.tipo === 'equilibrar' ? `${reto.peso} ${u}` : '?'}</small>
                 </span>
               ))}
-              {reto.pesa ? <span className="pt-pesa">{reto.pesa}</span> : null}
+              {reto.pesa ? <Pesa valor={reto.pesa} u={u} escala={0.4} /> : null}
             </div>
           </div>
           <div className="pt-plato der">
             <div className="pt-carga">
               {reto.tipo === 'equilibrar' ? (
                 (valor ?? []).map((p, k) => (
-                  <button
+                  <Pesa
                     key={k}
+                    como="button"
                     type="button"
-                    className="pt-pesa"
-                    aria-label={`Sacar la pesa de ${p} kg`}
+                    valor={p}
+                    u={u}
+                    escala={escalaDe(reto, p) * 0.7}
+                    aria-label={`Sacar la pesa de ${p} ${u}`}
                     disabled={listo}
                     onClick={() => setValor(valor.filter((_, j) => j !== k))}
-                  >
-                    {p}
-                  </button>
+                  />
                 ))
               ) : (
-                <span className="pt-pesa grande">{reto.total}</span>
+                <Pesa valor={reto.total} u={u} escala={1} />
               )}
             </div>
           </div>
@@ -81,19 +128,22 @@ function AreaBalanza({ reto, valor, setValor, listo }) {
       </div>
       {reto.tipo === 'equilibrar' ? (
         <div className="pt-cajon">
-          <span>Pesas:</span>
-          {reto.pesas.map((p) => (
-            <button
-              key={p}
-              type="button"
-              className="pt-pesa"
-              disabled={listo}
-              aria-label={`Poner una pesa de ${p} kg`}
-              onClick={() => setValor([...(valor ?? []), p])}
-            >
-              {p}
-            </button>
-          ))}
+          <span>Pesas en {B.UNIDADES[reto.unidad ?? 'kg'].largo}:</span>
+          <div className="pt-cajon-pesas">
+            {reto.pesas.map((p) => (
+              <Pesa
+                key={p}
+                como="button"
+                type="button"
+                valor={p}
+                u={u}
+                escala={escalaDe(reto, p)}
+                disabled={listo}
+                aria-label={`Poner una pesa de ${p} ${u}`}
+                onClick={() => setValor([...(valor ?? []), p])}
+              />
+            ))}
+          </div>
         </div>
       ) : (
         <Opciones
@@ -101,9 +151,10 @@ function AreaBalanza({ reto, valor, setValor, listo }) {
           valor={valor}
           setValor={setValor}
           listo={listo}
-          etiqueta={(o) => `${o} kg`}
+          etiqueta={(o) => `${o} ${u}`}
         />
       )}
+      {reto.dato ? <p className="pt-dato">📏 {reto.dato}</p> : null}
     </div>
   )
 }
@@ -127,19 +178,21 @@ export const BALANZA = {
   enunciado: (r) =>
     r.tipo === 'equilibrar'
       ? {
-          titulo: `${r.cosa.e} ${r.cosa.n} pesa ${r.peso} kg`,
+          titulo: `${r.cosa.e} ${r.cosa.n} pesa ${r.peso} ${r.u ?? 'kg'}`,
           sub: 'Pon pesas en el otro platillo hasta que quede derecha. Toca una pesa para sacarla.',
         }
       : r.tipo === 'cuanto'
         ? {
             titulo: `¿Cuánto pesa ${r.cosa.n}?`,
-            sub: `La balanza está derecha: ${r.cosa.n} y una pesa de ${r.pesa} kg pesan lo mismo que ${r.total} kg.`,
+            sub: `La balanza está derecha: ${r.cosa.n} y una pesa de ${r.pesa} ${r.u ?? 'kg'} pesan lo mismo que ${r.total} ${r.u ?? 'kg'}.`,
           }
         : {
-            titulo: `¿Cuánto pesa cada bolsa?`,
-            sub: `${r.k} bolsas iguales de ${r.cosa.n}${r.pesa ? ` y una pesa de ${r.pesa} kg` : ''} pesan ${r.total} kg.`,
+            titulo: `¿Cuánto pesa cada bolsa de ${r.cosa.n}?`,
+            sub: `${r.k} bolsas iguales de ${r.cosa.n}${r.pesa ? ` y una pesa de ${r.pesa} ${r.u ?? 'kg'}` : ''} pesan ${r.total} ${r.u ?? 'kg'}.`,
           },
   Area: AreaBalanza,
+  // Quita la última pesa puesta (también se puede tocar la pesa en el platillo).
+  deshacer: (r, v) => (r.tipo === 'equilibrar' && v?.length ? v.slice(0, -1) : null),
 }
 
 // ── 📐 El geoplano ──────────────────────────────────────────────────────────
@@ -219,6 +272,10 @@ export const GEOPLANO = {
   respuesta: G.respuestaGeoplano,
   enunciado: G.enunciadoGeoplano,
   Area: AreaGeoplano,
+  // Dueño, 19-11-2026: «el geoplano no tiene para borrar». Quita el último
+  // clavo (o vuelve a abrir la figura si ya estaba cerrada).
+  deshacer: (r, v) =>
+    v.cerrada ? { ...v, cerrada: false } : v.pts.length ? { ...v, pts: v.pts.slice(0, -1) } : null,
 }
 
 // ── 🍫 La feria de fracciones ───────────────────────────────────────────────
@@ -429,7 +486,9 @@ function AreaTermometro({ reto, valor, setValor, listo }) {
   const marcas = []
   for (let t = T.MAX_T; t >= T.MIN_T; t--) marcas.push(t)
   const actual = reto.tipo === 'diferencia' ? null : valor
-  const nivel = (t) => ((t - T.MIN_T) / (T.MAX_T - T.MIN_T)) * 100
+  // Cada rayita mide 8 px dentro de 248 px: el líquido llega justo al centro
+  // de la rayita de su temperatura.
+  const nivel = (t) => ((4 + ((t - T.MIN_T) * 240) / (T.MAX_T - T.MIN_T)) / 248) * 100
   return (
     <div className="pt-area pt-termo-area">
       <div className="pt-termo">
@@ -437,7 +496,7 @@ function AreaTermometro({ reto, valor, setValor, listo }) {
           {marcas.map((t) => (
             <span
               key={t}
-              className={`${t === 0 ? 'cero' : ''} ${t === reto.frio || t === reto.calor ? 'ref' : ''}`}
+              className={`${t === 0 ? 'cero' : ''} ${t % 5 === 0 ? 'cinco' : ''} ${t === reto.frio || t === reto.calor ? 'ref' : ''}`}
             >
               {t % 5 === 0 || t === reto.frio || t === reto.calor
                 ? T.grados(t).replace(' °C', '°')
@@ -617,6 +676,426 @@ export const ABACO = {
   ),
 }
 
+// ══ Rincón de lectura (dueño, 18-11-2026: «mejora el camino de Lenguaje») ═══
+
+// ── 🧩 Arma la palabra ──────────────────────────────────────────────────────
+function AreaSilabas({ reto, valor, setValor, listo }) {
+  useEffect(() => {
+    if (reto.tipo === 'armar') hablar(reto.palabra.p)
+  }, [reto])
+  if (reto.tipo === 'leer')
+    return (
+      <div className="pt-area">
+        <div className="pt-palabra-grande">{reto.palabra}</div>
+        <div className="pt-dibujos" role="group" aria-label="Dibujos">
+          {reto.opciones.map((o) => (
+            <button
+              key={o}
+              type="button"
+              className={`pt-dibujo-op ${valor === o ? 'elegida' : ''}`}
+              aria-label={o}
+              aria-pressed={valor === o}
+              disabled={listo}
+              onClick={() => setValor(o)}
+            >
+              {S.dibujoDe(o)}
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  const p = reto.palabra
+  const puestas = valor ?? []
+  return (
+    <div className="pt-area">
+      <div className="pt-silaba-dibujo" aria-hidden="true">
+        {p.e}
+      </div>
+      <button type="button" className="pt-btn sec pt-oir" onClick={() => hablar(p.p)}>
+        🔊 Escuchar
+      </button>
+      <div className="pt-huecos" aria-label="La palabra">
+        {p.s.map((_, k) => (
+          <span key={k} className={`pt-hueco ${puestas[k] != null ? 'lleno' : ''}`}>
+            {puestas[k] != null ? reto.fichas[puestas[k]] : ''}
+          </span>
+        ))}
+      </div>
+      <div className="pt-fichas" role="group" aria-label="Sílabas">
+        {reto.fichas.map((f, i) => (
+          <button
+            key={i}
+            type="button"
+            className="pt-ficha"
+            disabled={listo || puestas.includes(i) || puestas.length >= p.s.length}
+            onClick={() => {
+              hablar(f)
+              setValor([...puestas, i])
+            }}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export const SILABAS = {
+  id: 'silabas',
+  titulo: 'Arma la palabra',
+  ic: '🧩',
+  saludo: (h) =>
+    `¡Hola, ${h.apodo}! Las palabras están hechas de sílabas, como un rompecabezas. Escucha y júntalas.`,
+  modos: S.modosSilabas,
+  aprendizaje: (g, modo) => S.APRENDIZAJE_SILABAS[Number(g)]?.[modo ?? 'armar'],
+  armar: S.armarSilabas,
+  inicial: S.inicialSilabas,
+  revisar: S.revisarSilabas,
+  pista: S.pistaSilabas,
+  respuesta: S.respuestaSilabas,
+  enunciado: S.enunciadoSilabas,
+  Area: AreaSilabas,
+}
+
+// ── 🚂 El tren de la oración ────────────────────────────────────────────────
+function AreaTren({ reto, valor, setValor, listo }) {
+  const puestas = valor ?? []
+  return (
+    <div className="pt-area">
+      <div className="pt-tren" aria-label={`El tren: ${TR.escribir(TR.formadas(reto, puestas))}`}>
+        <span className="pt-loco" aria-hidden="true">
+          🚂
+        </span>
+        {puestas.map((i, k) => (
+          <button
+            key={k}
+            type="button"
+            className={`pt-vagon ${k === 0 ? 'primero' : ''} ${reto.fichas[i] === '.' || reto.fichas[i] === ',' ? 'signo' : ''}`}
+            disabled={listo || k !== puestas.length - 1}
+            aria-label={`Sacar «${reto.fichas[i]}»`}
+            onClick={() => setValor(puestas.slice(0, -1))}
+          >
+            {reto.fichas[i]}
+          </button>
+        ))}
+        {!listo ? <span className="pt-vagon vacio" aria-hidden="true" /> : null}
+      </div>
+      <div className="pt-fichas" role="group" aria-label="Palabras">
+        {reto.fichas.map((f, i) => (
+          <button
+            key={i}
+            type="button"
+            className={`pt-ficha ${f === '.' || f === ',' ? 'signo' : ''}`}
+            disabled={listo || puestas.includes(i)}
+            onClick={() => setValor([...puestas, i])}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+      <p className="pt-nota-chica">Toca el último vagón para sacarlo.</p>
+    </div>
+  )
+}
+
+export const TREN = {
+  id: 'tren',
+  titulo: 'El tren de la oración',
+  ic: '🚂',
+  saludo: (h) =>
+    `¡Hola, ${h.apodo}! Cada palabra es un vagón. La locomotora lleva la palabra con mayúscula y el último vagón es el punto.`,
+  modos: TR.modosTren,
+  aprendizaje: (g) => TR.APRENDIZAJE_TREN[Number(g)],
+  armar: TR.armarTren,
+  inicial: TR.inicialTren,
+  revisar: TR.revisarTren,
+  pista: TR.pistaTren,
+  respuesta: TR.respuestaTren,
+  enunciado: TR.enunciadoTren,
+  Area: AreaTren,
+}
+
+// ── 👂 Haz lo que te digo ───────────────────────────────────────────────────
+function AreaOrdenes({ reto, valor, setValor, listo }) {
+  useEffect(() => {
+    hablar(reto.frase)
+  }, [reto])
+  const tocadas = valor ?? []
+  return (
+    <div className="pt-area">
+      <button type="button" className="pt-btn sec pt-oir" onClick={() => hablar(reto.frase)}>
+        🔊 Escuchar la orden
+      </button>
+      <div
+        className="pt-repisa"
+        style={{ gridTemplateColumns: `repeat(${O.COLS}, 1fr)` }}
+        role="group"
+        aria-label="La repisa"
+      >
+        {reto.celdas.map((c, i) => {
+          const n = tocadas.indexOf(i)
+          return c ? (
+            <button
+              key={i}
+              type="button"
+              className={`pt-cosa-repisa ${n >= 0 ? 'tocada' : ''}`}
+              aria-label={c[1]}
+              disabled={listo || n >= 0}
+              onClick={() => setValor([...tocadas, i])}
+            >
+              {c[0]}
+              {n >= 0 && reto.pasos.length > 1 ? <small>{n + 1}</small> : null}
+            </button>
+          ) : (
+            <span key={i} className="pt-cosa-repisa vacia" aria-hidden="true" />
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export const ORDENES = {
+  id: 'ordenes',
+  titulo: 'Haz lo que te digo',
+  ic: '👂',
+  saludo: (h) =>
+    `¡Hola, ${h.apodo}! Voy a decirte qué tocar en la repisa. Escucha bien hasta el final antes de tocar.`,
+  nota: 'Seis órdenes por ronda. Sube el volumen del celular.',
+  modos: O.modosOrdenes,
+  aprendizaje: (g) => O.APRENDIZAJE_ORDENES[Number(g)],
+  armar: O.armarOrdenes,
+  inicial: O.inicialOrdenes,
+  revisar: O.revisarOrdenes,
+  pista: O.pistaOrdenes,
+  respuesta: O.respuestaOrdenes,
+  enunciado: O.enunciadoOrdenes,
+  Area: AreaOrdenes,
+}
+
+// ── ⏱️ El cronómetro lector ─────────────────────────────────────────────────
+const claveLector = (hijo, grado) => `familia-lector:${hijo?.id ?? 'x'}:${grado}`
+function vezPasada(hijo, grado) {
+  try {
+    return Number(localStorage.getItem(claveLector(hijo, grado))) || null
+  } catch {
+    return null
+  }
+}
+
+function AreaLector({ reto, valor, setValor, listo, hijo, grado }) {
+  const v = valor
+  const [ahora, setAhora] = useState(0)
+  // La vez pasada se lee una sola vez: al guardar la de hoy no debe cambiar.
+  const [antes] = useState(() => vezPasada(hijo, grado))
+  useEffect(() => {
+    if (v.fase !== 'leyendo') return undefined
+    const t = setInterval(() => setAhora(Date.now()), 500)
+    return () => clearInterval(t)
+  }, [v.fase])
+  const m = v.fase === 'listo' ? L.medir(reto, v) : null
+  useEffect(() => {
+    if (!listo || !m) return
+    try {
+      localStorage.setItem(claveLector(hijo, grado), String(m.ppm))
+    } catch {
+      /* sin almacenamiento: no compara la próxima vez */
+    }
+  }, [listo]) // eslint-disable-line react-hooks/exhaustive-deps -- se guarda una vez, al terminar
+  const seg = v.fase === 'leyendo' ? Math.max(0, Math.round((ahora - v.inicio) / 1000)) : v.segundos
+  const marcar = (k) => {
+    if (listo || v.fase === 'antes') return
+    const trabas = v.trabas.includes(k) ? v.trabas.filter((x) => x !== k) : [...v.trabas, k]
+    setValor({ ...v, trabas })
+  }
+  // Terminó de leer: el texto se tapa para las preguntas (dueño, 19-11-2026).
+  const conPreguntas = v.fase === 'listo' && (reto.preguntas ?? []).length > 0
+  const oculto = conPreguntas && !v.miro && !listo
+  return (
+    <div className="pt-area">
+      {oculto ? (
+        <div className="pt-tapado">
+          <span>📕 El texto está tapado. ¿Qué recuerdas?</span>
+          <button
+            type="button"
+            className="pt-btn sec"
+            onClick={() => setValor({ ...v, miro: true })}
+          >
+            👀 Volver a mirar el texto
+          </button>
+          <small>Si lo miras, las preguntas cuentan «con ayuda».</small>
+        </div>
+      ) : (
+        <div className={`pt-lectura ${v.fase === 'antes' ? 'tapada' : ''}`}>
+          {reto.palabras.map((p, k) => (
+            <button
+              key={k}
+              type="button"
+              className={`pt-pal ${v.trabas.includes(k) ? 'traba' : ''}`}
+              disabled={listo || v.fase === 'antes'}
+              onClick={() => marcar(k)}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="pt-reloj">
+        <span className="pt-seg" aria-live="off">
+          ⏱️ {Math.floor(seg / 60)}:{String(seg % 60).padStart(2, '0')}
+        </span>
+        {v.fase === 'antes' ? (
+          <button
+            type="button"
+            className="pt-btn"
+            onClick={() => {
+              const t = Date.now()
+              setAhora(t)
+              setValor({ ...v, fase: 'leyendo', inicio: t })
+            }}
+          >
+            ▶ Empezar
+          </button>
+        ) : v.fase === 'leyendo' ? (
+          <button
+            type="button"
+            className="pt-btn pt-parar"
+            onClick={() =>
+              setValor({
+                ...v,
+                fase: 'listo',
+                segundos: Math.max(1, Math.round((Date.now() - v.inicio) / 1000)),
+              })
+            }
+          >
+            ⏹ Terminó
+          </button>
+        ) : null}
+      </div>
+      {m ? (
+        <div className="pt-medida">
+          <div>
+            <b>{m.ppm}</b>
+            <span>palabras por minuto</span>
+          </div>
+          <div>
+            <b>
+              {m.bien}/{m.total}
+            </b>
+            <span>bien leídas</span>
+          </div>
+          {antes && reto.k === 0 ? (
+            <p>
+              La vez pasada: {antes} por minuto.{' '}
+              {m.ppm > antes ? `¡Mejoró ${m.ppm - antes}!` : 'Sigan practicando, sin apuro.'}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {conPreguntas ? (
+        <PreguntasLector reto={reto} v={v} setValor={setValor} listo={listo} grado={grado} />
+      ) : null}
+    </div>
+  )
+}
+
+function decir(texto) {
+  try {
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(texto)
+    u.lang = 'es-ES'
+    u.rate = 0.9
+    window.speechSynthesis.speak(u)
+  } catch {
+    // Sin voz en este celular: la mamá o el papá la lee.
+  }
+}
+
+const ETIQUETA_PREGUNTA = { dice: 'Qué dice', porque: 'Por qué', trata: 'De qué trata' }
+
+/** Las 3 preguntas, una tras otra: la siguiente aparece al acertar la anterior. */
+function PreguntasLector({ reto, v, setValor, listo, grado }) {
+  const qs = reto.preguntas
+  const hechas = qs.filter((q, k) => v.respuestas?.[k] === q.ok).length
+  const visibles = Math.min(qs.length, hechas + 1)
+  return (
+    <div className="pt-preguntas">
+      <div className="pt-preguntas-cab">
+        Preguntas sobre el texto · {hechas} de {qs.length}
+      </div>
+      {qs.slice(0, visibles).map((q, k) => {
+        const elegida = v.respuestas?.[k]
+        const bien = elegida === q.ok
+        const fallo = (v.fallos?.[k] ?? 0) > 0
+        return (
+          <div key={k} className={`pt-pregunta ${bien ? 'bien' : ''}`}>
+            <div className="pt-pregunta-txt">
+              <small>
+                {k + 1}. {ETIQUETA_PREGUNTA[q.tipo]}
+              </small>
+              <b>{q.p}</b>
+              {/* En 1.° y 2.° todavía cuesta leer la pregunta: se puede escuchar. */}
+              {Number(grado) <= 2 ? (
+                <button
+                  type="button"
+                  className="pt-oir"
+                  aria-label="Escuchar la pregunta"
+                  onClick={() => decir(`${q.p} ${q.ops.join('. ')}`)}
+                >
+                  🔊
+                </button>
+              ) : null}
+            </div>
+            <div className="pt-opciones pt-largas">
+              {q.ops.map((op) => (
+                <button
+                  key={op}
+                  type="button"
+                  className={`pt-op ${elegida === op ? (bien ? 'elegida' : 'mala') : ''}`}
+                  disabled={listo || bien || (fallo && elegida === op)}
+                  onClick={() => setValor(L.responderLector(reto, v, k, op))}
+                >
+                  {op}
+                </button>
+              ))}
+            </div>
+            {elegida && !bien ? (
+              <div className="pt-pregunta-msg">
+                Esa no. Piensa otra vez{v.miro ? '.' : ' o vuelve a mirar el texto.'}
+              </div>
+            ) : null}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export const LECTOR = {
+  id: 'lector',
+  titulo: 'El cronómetro lector',
+  ic: '⏱️',
+  saludo: (h) =>
+    `¡Hola, ${h.apodo}! Hoy lees en voz alta para tu familia. No es una carrera: lee claro, respetando los puntos.`,
+  nota: 'Dos textos por ronda. Es para jugar con mamá o papá al lado.',
+  modos: L.modosLector,
+  aprendizaje: (g) => L.APRENDIZAJE_LECTOR[Number(g)],
+  armar: L.armarLector,
+  inicial: L.inicialLector,
+  // «Limpiar» borra las marcas, no el tiempo.
+  limpiar: (r, v) => ({ ...v, trabas: [] }),
+  revisar: L.revisarLector,
+  pista: L.pistaLector,
+  respuesta: L.respuestaLector,
+  enunciado: L.enunciadoLector,
+  ayuda: (r) =>
+    r.k === 0
+      ? 'Para la mamá o el papá: toque «Empezar» y que lea en voz alta. Si se traba en una palabra, tóquela.'
+      : null,
+  Area: AreaLector,
+}
+
 export const JUEGOS_PATIO = {
   abaco: ABACO,
   balanza: BALANZA,
@@ -626,4 +1105,8 @@ export const JUEGOS_PATIO = {
   encuesta: ENCUESTA,
   termometro: TERMOMETRO,
   radio: RADIO,
+  silabas: SILABAS,
+  tren: TREN,
+  ordenes: ORDENES,
+  lector: LECTOR,
 }

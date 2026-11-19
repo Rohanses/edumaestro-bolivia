@@ -1,0 +1,326 @@
+/* Aldea navideña: verde pino, rojo y dorado, sobre las variables del espacio familia. */
+.juegos-familia .aldea-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  padding: 10px 14px;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(135deg, #164a34, #1f6b45);
+  box-shadow: 0 2px 8px rgb(22 74 52 / 25%);
+}
+.juegos-familia .aldea-tarjeta img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  flex: none;
+}
+.juegos-familia .aldea-tarjeta span {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.juegos-familia .aldea-tarjeta small {
+  color: #f6e3a8;
+  font-weight: 700;
+  font-size: 13px;
+}
+.juegos-familia .aldea-tarjeta i {
+  font-style: normal;
+  font-size: 26px;
+}
+.juegos-familia .aldea {
+  display: grid;
+  gap: 14px;
+}
+.juegos-familia .aldea-cab {
+  border-radius: 20px;
+  padding: 0 0 14px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, #18284f, #2b4a8a);
+}
+.juegos-familia .aldea-portada {
+  position: relative;
+}
+.juegos-familia .aldea-portada img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+/* el título va sobre el cielo de la imagen; abajo se funde con el azul de la tarjeta */
+.juegos-familia .aldea-portada::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(transparent, #1d3260);
+}
+.juegos-familia .aldea-portada div {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 14px 16px 30px;
+  text-align: center;
+  background: linear-gradient(rgb(10 18 44 / 70%), transparent);
+}
+.juegos-familia .aldea-cab h2 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 45%);
+}
+.juegos-familia .aldea-portada em {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-style: normal;
+  color: #f6d77a;
+}
+.juegos-familia .aldea-cab p {
+  font-size: 14px;
+  margin: 10px 16px 0;
+  color: #dfe7f7;
+}
+.juegos-familia .aldea-barra {
+  margin: 10px 16px 0;
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 20%);
+  overflow: hidden;
+}
+.juegos-familia .aldea-barra i {
+  display: block;
+  height: 100%;
+  background: #deac34;
+}
+.juegos-familia .aldea-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+.juegos-familia .aldea-fig {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 16px;
+  padding: 8px 6px;
+  background: var(--card);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+}
+.juegos-familia .aldea-fig img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.juegos-familia .aldea-fig small {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.juegos-familia .aldea-fig.falta img {
+  filter: grayscale(1) opacity(0.45);
+}
+.juegos-familia .aldea-fig.prox {
+  outline: 3px solid #deac34;
+}
+.juegos-familia .aldea-candado {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 99px;
+  padding: 2px 6px;
+  background: var(--coin-soft);
+  color: var(--coin);
+}
+.juegos-familia .aldea-ficha {
+  position: fixed;
+  inset: auto 12px 12px;
+  z-index: 40;
+  max-width: 420px;
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  border-radius: 22px;
+  padding: 16px;
+  background: var(--card);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 30%);
+  text-align: center;
+}
+.juegos-familia .aldea-ficha img {
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+}
+.juegos-familia .aldea-ficha p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.juegos-familia .aldea-bajar {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+}
+.juegos-familia .aldea-falta {
+  font-weight: 700;
+}
+.juegos-familia .aldea-cerrar {
+  border: 0;
+  background: none;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 6px;
+}
+.juegos-familia .aldea-consejos {
+  border-radius: 18px;
+  padding: 12px 16px;
+  background: var(--card);
+  font-size: 14px;
+}
+.juegos-familia .aldea-consejos ul {
+  margin-top: 6px;
+  padding-left: 18px;
+  list-style: disc;
+  display: grid;
+  gap: 4px;
+}
+.juegos-familia .aldea-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  border: 0;
+  background: rgb(10 18 44 / 45%);
+}
+.juegos-familia .aldea-bajar {
+  border: 0;
+}
+/* La figura de la aldea que se abrió junto con la figurita del álbum */
+.juegos-familia .aldea-aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 14px;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #164a34, #1f6b45);
+}
+.juegos-familia .aldea-aviso img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex: none;
+}
+.juegos-familia .aldea-aviso b {
+  color: #f6e3a8;
+}
+.juegos-familia .aldea-fiesta {
+  background: rgb(10 18 44 / 70%);
+}
+.juegos-familia .aldea-fiesta-img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+.juegos-familia .aldea-fiesta .nieve {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.juegos-familia .aldea-fiesta .nieve i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  animation: aldea-nieve 4s linear infinite;
+}
+@keyframes aldea-nieve {
+  to {
+    transform: translate(18px, 105vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .juegos-familia .aldea-fiesta .nieve i {
+    animation: none;
+    display: none;
+  }
+}
+/* En el mapa de Secundaria: acceso directo a la aldea */
+.juegos-familia .m-aldea {
+  font-weight: 800;
+}
+.juegos-familia .aldea-fiesta .enlace {
+  display: block;
+  margin: 10px auto 0;
+}
+/* Antes de imprimir: bien visible, arriba de las figuras */
+.juegos-familia .aldea-imprimir {
+  border: 3px solid #b2222c;
+  border-radius: 18px;
+  padding: 12px 14px;
+  background: #fff6e8;
+  font-size: 14px;
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .aldea-imprimir > strong {
+  font-size: 17px;
+  color: #b2222c;
+}
+.juegos-familia .aldea-imprimir ol {
+  padding-left: 20px;
+  list-style: decimal;
+  display: grid;
+  gap: 4px;
+}
+.juegos-familia .aldea-papel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.juegos-familia .aldea-papel button {
+  border: 2px solid #164a34;
+  border-radius: 99px;
+  padding: 4px 16px;
+  font-weight: 800;
+  color: #164a34;
+  background: #fff;
+}
+.juegos-familia .aldea-papel button.si {
+  color: #fff;
+  background: #164a34;
+}
+.juegos-familia .aldea-ficha .aldea-ficha-aviso {
+  width: 100%;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-weight: 800;
+  color: #fff;
+  background: #b2222c;
+}
+.juegos-familia .aldea-cambiar {
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #164a34;
+  text-decoration: underline;
+}

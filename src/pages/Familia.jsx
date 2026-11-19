@@ -6,6 +6,7 @@ import Logo from '../components/Logo.jsx'
 import Button from '../components/ui/Button.jsx'
 import JuegosFamilia from '../components/familia/JuegosFamilia.jsx'
 import FamiliaSecundaria from '../components/familia/FamiliaSecundaria.jsx'
+import PasarDeCurso from '../components/familia/PasarDeCurso.jsx'
 import {
   ETAPAS,
   MOMENTOS,
@@ -34,6 +35,8 @@ import {
   sugerirUnidades,
   unirHijoConCodigo,
   vincularCodigo,
+  canjearInvitacion,
+  verInvitacion,
 } from '../lib/familiaQueries.js'
 import {
   COMO_LE_VA,
@@ -57,15 +60,17 @@ import { esIlimitado } from '../lib/planes.js'
 import {
   HIJOS_PROMO,
   PROMO_ILIMITADO,
+  ULTIMO_DIA_FAMILIA_TEXTO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
-  hijosDePromo,
+  hijosPagadosDe,
   promoAbierta,
 } from '../lib/promoIlimitado.js'
-import { fetchMiPromoAprobada } from '../lib/pagosQueries.js'
+import { fetchMisPromosAprobadas } from '../lib/pagosQueries.js'
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
 import { cargarProgreso } from '../lib/juegosFamilia/progreso.js'
 import { MATERIAS, totalMonedas } from '../lib/juegosFamilia/escalera.js'
+import { ALDEA, aldeaDe } from '../lib/aldeaNavidena.js'
 import { usePantallaFamilia } from '../lib/historialFamilia.js'
 import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
 
@@ -76,7 +81,7 @@ import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
 const NAV_INICIO = { vista: 'inicio', hijo: '' }
 // Las pantallas de un hijo dependen de cuál; las demás son las mismas para todos.
 const claveNav = (n) =>
-  ['aprendizajes', 'patio', 'actividad', 'actividadPropia'].includes(n.vista)
+  ['aprendizajes', 'patio', 'aldea', 'actividad', 'actividadPropia'].includes(n.vista)
     ? `${n.vista}|${n.hijo}`
     : n.vista
 
@@ -146,9 +151,9 @@ export default function Familia() {
   useEffect(() => {
     if (!ilimitado) return
     let vivo = true
-    fetchMiPromoAprobada().then((clave) => {
+    fetchMisPromosAprobadas().then((claves) => {
       // Sin comprobante de promo (plan puesto a mano desde el panel): lo de siempre.
-      if (vivo) setHijosPagados(hijosDePromo(clave) || HIJOS_PROMO)
+      if (vivo) setHijosPagados(hijosPagadosDe(claves) || HIJOS_PROMO)
     })
     return () => {
       vivo = false
@@ -202,12 +207,21 @@ export default function Familia() {
     if (h?.id) setPropios((ps) => (ps ?? []).map((x) => (x.id === h.id ? conNombreLegible(h) : x)))
     refreshProfile()
   }
-  // El pase se paga con créditos (dueño, 06-11-2026): el saldo de la cuenta y
-  // la misma recarga por QR que usan los maestros.
+  // Hasta el 31-12 la familia paga SÓLO la promo por hijo, con QR y sin
+  // créditos (dueño, 15-11-2026): la pantalla del pase la ofrece a ella. Lo de
+  // créditos (06-11-2026) queda para cuando cierre la promo.
+  const promoFamilia = promoAbierta(undefined, { familia: true })
   const cuenta = {
     saldo: profile?.creditos ?? 0,
     admin: sinCobro,
-    onRecargar: () => abrirRecarga('familia-pase', { hijos: (propios ?? []).length }),
+    promo: promoFamilia,
+    pagados: ilimitado ? hijosPagados : 0,
+    onRecargar: () =>
+      abrirRecarga(promoFamilia ? 'promo-familia' : 'familia-pase', {
+        hijos: (propios ?? []).length,
+        // Ya pagó la promo: el hermano nuevo se suma a Bs 20 (15-11-2026).
+        pagados: ilimitado ? hijosPagados : 0,
+      }),
   }
   // Un hijo propio que ya se unió con el código del maestro se muestra una sola
   // vez: con lo que manda el maestro.
@@ -217,6 +231,11 @@ export default function Familia() {
   )
   const hayHijos = Boolean(hijos?.length || propiosSueltos.length)
   const conPromo = (propios ?? []).some((h) => estadoPaseHijo(h).estado !== 'prueba')
+  // Familias importadas por el admin (ya pagaron fuera): con todos sus hijos
+  // con pase vigente no se les vuelve a ofrecer la promo (15-11-2026).
+  const todosPagados =
+    Boolean(propiosSueltos.length) &&
+    propiosSueltos.every((h) => estadoPaseHijo(h).estado === 'pase')
   const lugarConocido = propios?.find((h) => h.departamento && h.municipio)
   // A dónde lleva el «← Volver» de arriba: el código y «agrégalo tú» vuelven a
   // la elección; lo demás, al Inicio. Sin hijos todavía no hay Inicio al que ir.
@@ -281,19 +300,23 @@ export default function Familia() {
   // Primaria juega: Matemática y Lenguaje como camino de juegos con la
   // escalera 🌱 → ✅. Inicial sigue eligiendo el aprendizaje de la lista.
   if (
-    (vista === 'aprendizajes' || vista === 'patio' || (vista === 'inicio' && porQr)) &&
+    (vista === 'aprendizajes' ||
+      vista === 'patio' ||
+      vista === 'aldea' ||
+      (vista === 'inicio' && porQr)) &&
     propio?.nivel === 'Primaria'
   ) {
     return (
       <JuegosFamilia
-        key={vista === 'patio' ? 'patio' : 'juegos'}
-        inicio={vista === 'patio' ? 'patio' : undefined}
+        key={vista === 'patio' || vista === 'aldea' ? vista : 'juegos'}
+        inicio={vista === 'patio' || vista === 'aldea' ? vista : undefined}
         hijo={propio}
         encargo={encargo}
         pase={pase}
         onPagado={alPagar}
         cuenta={cuenta}
         Marco={Pantalla}
+        onPuente={() => setVista('puente')}
         onVolver={() => {
           setPorQr(false)
           setVista('inicio')
@@ -320,16 +343,26 @@ export default function Familia() {
   }
 
   // Secundaria (dueño, 20-10-2026): las cinco capacidades de la Estrategia
-  // Nacional, con juegos de Lectura y Lógico y lo demás en casa.
-  if (vista === 'aprendizajes' && propio?.nivel === 'Secundaria') {
+  // Nacional, con juegos de Lectura y Lógico y lo demás en casa. Desde 6.° de
+  // Primaria se entra como «Reto de 1.° de Secundaria» (18-11-2026): el mismo
+  // espacio, con el hijo de siempre (sus monedas y su pase) visto en 1.°.
+  const puente = vista === 'puente' && propio?.nivel === 'Primaria' && Number(propio.grado) === 6
+  if (
+    ((vista === 'aprendizajes' || vista === 'aldea') && propio?.nivel === 'Secundaria') ||
+    puente
+  ) {
     return (
       <FamiliaSecundaria
-        hijo={propio}
+        key={vista}
+        entrada={vista}
+        hijo={
+          puente ? { ...propio, nivel: 'Secundaria', grado: 1, paralelo: '', puente: true } : propio
+        }
         pase={pase}
         onPagado={alPagar}
         cuenta={cuenta}
         Marco={Pantalla}
-        onVolver={() => setVista('inicio')}
+        onVolver={() => setVista(puente ? 'aprendizajes' : 'inicio')}
         verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => (
           <Actividad
             act={actividadSecundaria(id, nivel)}
@@ -431,6 +464,16 @@ export default function Familia() {
             limpiarCodigoPendiente()
             setConCodigo('')
           }}
+          onInvitacion={(nuevos) => {
+            // Invitación ya pagada (importada por el admin): sus hijos ya están.
+            limpiarCodigoPendiente()
+            setConCodigo('')
+            setPropios((ps) => [
+              ...(ps ?? []).filter((x) => !nuevos.some((n) => n.id === x.id)),
+              ...nuevos.map(conNombreLegible),
+            ])
+            setVista('inicio')
+          }}
           onVinculado={(h, unidoA, creado) => {
             limpiarCodigoPendiente()
             setConCodigo('')
@@ -459,7 +502,8 @@ export default function Familia() {
               la prueba. */}
           {profile &&
             !ilimitado &&
-            promoAbierta() &&
+            !todosPagados &&
+            promoAbierta(undefined, { familia: profile.tipo_cuenta === 'familia' }) &&
             (conPromo || profile.tipo_cuenta === 'familia') && (
               <button
                 type="button"
@@ -470,11 +514,13 @@ export default function Familia() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-slate-900">
                     {profile.tipo_cuenta === 'familia'
-                      ? `Juegos ilimitados hasta el ${VENCE_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} por hijo, Bs. ${PROMO_ILIMITADO.precioHermano} desde el segundo`
+                      ? `Juegos ilimitados hasta el ${VENCE_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} el primer hijo, Bs. ${PROMO_ILIMITADO.precioHermano} cada hermano`
                       : `Todo ilimitado hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precio}, también tus hijos`}
                   </span>
                   <span className="block text-xs text-slate-600">
-                    Última promoción del año · se compra hasta el {ULTIMO_DIA_TEXTO}
+                    {profile.tipo_cuenta === 'familia'
+                      ? `Pago único con QR, sin créditos · se compra hasta el ${ULTIMO_DIA_FAMILIA_TEXTO}`
+                      : `Última promoción del año · se compra hasta el ${ULTIMO_DIA_TEXTO}`}
                   </span>
                 </span>
                 <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
@@ -520,6 +566,8 @@ export default function Familia() {
                       abrirHijo(h.id, 'aprendizajes')
                     }}
                     onPatio={() => abrirHijo(h.id, 'patio')}
+                    onAldea={() => abrirHijo(h.id, 'aldea')}
+                    onCurso={alPagar}
                   />
                 ))}
               </div>
@@ -979,9 +1027,19 @@ function TarjetaRefuerzo({ hijo, propio, registros = [], lugarConocido, onPropio
   )
 }
 
-function Vincular({ primero, inicial = '', propios = [], lugarConocido, onSoltar, onVinculado }) {
+function Vincular({
+  primero,
+  inicial = '',
+  propios = [],
+  lugarConocido,
+  onSoltar,
+  onVinculado,
+  onInvitacion,
+}) {
   const [texto, setTexto] = useState(inicial ? formatoCodigo(inicial) : '')
   const [encontrado, setEncontrado] = useState(null)
+  // Invitación ya pagada que armó el admin desde la hoja (15-11-2026).
+  const [invitacion, setInvitacion] = useState(null)
   const [mismo, setMismo] = useState('')
   // Otro hijo de la misma cuenta: casi siempre viven en el mismo lugar.
   const [lugar, setLugar] = useState({
@@ -1001,6 +1059,21 @@ function Vincular({ primero, inicial = '', propios = [], lugarConocido, onSoltar
     }
     setCargando(true)
     try {
+      const inv = await verInvitacion(texto)
+      if (inv) {
+        if (inv.usada && !inv.mia) {
+          setError(
+            'Esta invitación ya la usó otra cuenta. Entra con la cuenta con la que la abriste la primera vez, o escríbenos por WhatsApp.',
+          )
+          return
+        }
+        if (inv.mia) {
+          onInvitacion(await canjearInvitacion(texto))
+          return
+        }
+        setInvitacion(inv)
+        return
+      }
       const h = await vincularCodigo(texto)
       if (h) setEncontrado(h)
       else
@@ -1026,6 +1099,72 @@ function Vincular({ primero, inicial = '', propios = [], lugarConocido, onSoltar
     Promise.resolve().then(() => buscar())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inicial])
+
+  if (invitacion) {
+    const varios = invitacion.hijos.length > 1
+    return (
+      <section className="rounded-2xl border-2 border-success bg-card p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-success">
+          {varios ? 'Encontramos a tus hijos' : 'Encontramos a tu hijo'}
+        </p>
+        <ul className="mt-2 divide-y divide-border text-sm">
+          {invitacion.hijos.map((h) => (
+            <li key={`${h.apodo}-${h.grado}`} className="flex justify-between gap-3 py-1.5">
+              <span className="font-semibold text-slate-800">{h.apodo}</span>
+              <span className="text-slate-500">
+                {h.grado}.° {h.paralelo} · {h.nivel}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1 text-sm text-slate-500">{invitacion.unidad_educativa}</p>
+        <p className="mt-3 rounded-xl bg-success/10 px-3 py-2 text-sm font-semibold text-success">
+          ✅ Pago registrado: todos los juegos abiertos hasta el 31 de diciembre.
+        </p>
+        <p className="mt-3 text-xs leading-relaxed text-slate-500">
+          Al continuar, {varios ? 'quedan' : 'queda'} en tu cuenta sólo con su nombre y su curso,
+          para que practique en casa.
+        </p>
+        <Button
+          size="lg"
+          className="mt-3 w-full"
+          loading={uniendo}
+          onClick={async () => {
+            setUniendo(true)
+            setError('')
+            try {
+              onInvitacion(await canjearInvitacion(texto))
+            } catch (err) {
+              setError(
+                /invitacion_usada/.test(err.message)
+                  ? 'Esta invitación ya la usó otra cuenta.'
+                  : /demasiados/.test(err.message)
+                    ? 'Esta cuenta ya tiene demasiados hijos.'
+                    : traducirError(err),
+              )
+            } finally {
+              setUniendo(false)
+            }
+          }}
+        >
+          {varios ? 'Sí, son mis hijos' : 'Sí, es mi hijo'}
+        </Button>
+        {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
+        <button
+          type="button"
+          disabled={uniendo}
+          onClick={() => {
+            onSoltar?.()
+            setInvitacion(null)
+            setTexto('')
+          }}
+          className="mt-3 w-full text-center text-sm font-semibold text-slate-500 hover:underline"
+        >
+          No son mis hijos, probar otro código
+        </button>
+      </section>
+    )
+  }
 
   if (encontrado) {
     const area = esGeneral(encontrado.ind_id)
@@ -2096,7 +2235,7 @@ function DatosJuego({ prog, casa = [] }) {
   )
 }
 
-function TarjetaPropio({ hijo, registros, onAbrir, onPatio }) {
+function TarjetaPropio({ hijo, registros, onAbrir, onPatio, onAldea, onCurso }) {
   const casa = registros.filter((r) => r.hijo_id === hijo.id)
   const veces = semanaDe(casa).filter(Boolean).length
   const conJuegos = hijo.nivel !== 'Inicial'
@@ -2159,6 +2298,24 @@ function TarjetaPropio({ hijo, registros, onAbrir, onPatio }) {
           <span aria-hidden="true">›</span>
         </button>
       ) : null}
+      {/* La aldea navideña de papel (AldeaNavidena.jsx), a un toque desde el Inicio. */}
+      {conJuegos && onAldea ? (
+        <button
+          type="button"
+          onClick={onAldea}
+          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-[#1f6b45]/10 px-3 py-2.5 text-left text-sm font-bold text-[#164a34]"
+        >
+          <span aria-hidden="true">🎄</span>
+          <span className="flex-1">
+            Aldea navideña de papel{' '}
+            <span className="font-medium text-slate-600">
+              · {aldeaDe(totalMonedas(prog)).abiertas} de {ALDEA.length} figuras para imprimir
+            </span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+      ) : null}
+      <PasarDeCurso hijo={hijo} onCambiado={onCurso} />
     </section>
   )
 }

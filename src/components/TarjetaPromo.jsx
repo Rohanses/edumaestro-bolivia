@@ -1,9 +1,11 @@
 import {
   HIJOS_PROMO,
   PROMO_ILIMITADO,
+  ULTIMO_DIA_FAMILIA_TEXTO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
   diasParaComprar,
+  esHermanosDespues,
   esPromoFamilia,
   hijosDePromo,
   textoHijos,
@@ -14,9 +16,12 @@ import {
  * no tendría sentido) y tiene que verse como lo que es, una oferta con fecha.
  */
 export default function TarjetaPromo({ promo, opciones = [], elegida, onElegir }) {
-  const dias = diasParaComprar()
   const familia = esPromoFamilia(promo)
+  const dias = diasParaComprar(undefined, { familia })
   const hijos = hijosDePromo(promo?.clave)
+  // Ya pagó la promo y suma hermanos: Bs 20 cada uno (15-11-2026).
+  const despues = esHermanosDespues(promo?.clave)
+  const mas = despues ? ' más' : ''
   return (
     <div className="space-y-2">
       <button
@@ -40,31 +45,40 @@ export default function TarjetaPromo({ promo, opciones = [], elegida, onElegir }
           className="float-right -mr-1 ml-2 h-20 w-auto sm:h-24"
         />
         <span className="mt-1 block text-base font-bold text-slate-900">
-          {esPromoFamilia(promo) ? 'Juegos ilimitados' : 'Todo ilimitado'}
+          {despues
+            ? 'Sumar hermanos'
+            : esPromoFamilia(promo)
+              ? 'Juegos ilimitados'
+              : 'Todo ilimitado'}
         </span>
         <span className="block text-2xl font-black text-slate-900">
           Bs. {promo.precio}
           {familia && (
             <span className="ml-1.5 text-sm font-semibold text-slate-600">
               · {textoHijos(hijos)}
+              {mas}
             </span>
           )}
         </span>
         <span className="mt-1 block text-sm text-slate-600">
-          {familia
-            ? `Bs. ${PROMO_ILIMITADO.precioFamilia} por estudiante y Bs. ${PROMO_ILIMITADO.precioHermano} desde el segundo hijo. Todos los juegos abiertos hasta el ${VENCE_TEXTO}, sin pagar el Pase. Tus créditos quedan guardados.`
-            : `PDC, herramientas del Cuaderno y Packs didácticos sin gastar créditos hasta el ${VENCE_TEXTO}, y los juegos de hasta ${HIJOS_PROMO} hijos en el Espacio familia. Tus créditos quedan guardados para el próximo año.`}
+          {despues
+            ? `Ya pagaste la promo. Cada hermano que agregas después cuesta Bs. ${PROMO_ILIMITADO.precioHermano}, con todos los juegos abiertos hasta el ${VENCE_TEXTO}.`
+            : familia
+              ? `Bs. ${PROMO_ILIMITADO.precioFamilia} por estudiante y Bs. ${PROMO_ILIMITADO.precioHermano} desde el segundo hijo. Todos los juegos abiertos hasta el ${VENCE_TEXTO}. Se paga una sola vez con QR, sin créditos.`
+              : `PDC, herramientas del Cuaderno y Packs didácticos sin gastar créditos hasta el ${VENCE_TEXTO}, y los juegos de hasta ${HIJOS_PROMO} hijos en el Espacio familia. Tus créditos quedan guardados para el próximo año.`}
         </span>
         <span className="mt-2 block text-xs font-semibold text-accent-strong">
           {dias <= 1
             ? 'Hoy es el último día para comprarla'
-            : `Se compra hasta el ${ULTIMO_DIA_TEXTO} · quedan ${dias} días`}
+            : `Se compra hasta el ${familia ? ULTIMO_DIA_FAMILIA_TEXTO : ULTIMO_DIA_TEXTO} · quedan ${dias} días`}
         </span>
       </button>
       {/* Por estudiante (15-11-2026): la familia elige cuántos hijos paga. */}
       {familia && opciones.length > 1 && (
         <div className="rounded-xl bg-surface p-3">
-          <p className="text-xs font-semibold text-slate-700">¿Para cuántos hijos?</p>
+          <p className="text-xs font-semibold text-slate-700">
+            {despues ? '¿Cuántos hermanos sumas?' : '¿Para cuántos hijos?'}
+          </p>
           <div
             className="mt-2 flex flex-wrap gap-2"
             role="radiogroup"
@@ -86,7 +100,10 @@ export default function TarjetaPromo({ promo, opciones = [], elegida, onElegir }
                       : 'border-border bg-card text-slate-700 hover:border-accent/60'
                   }`}
                 >
-                  <span className="block">{textoHijos(n)}</span>
+                  <span className="block">
+                    {textoHijos(n)}
+                    {mas}
+                  </span>
                   <span className="block text-xs font-semibold text-accent-strong">
                     Bs. {op.precio}
                   </span>

@@ -87,6 +87,20 @@
   transition: width 0.4s;
 }
 
+/* Tiempo extra navideño (18-11-2026): el texto va debajo de la barra. */
+.juegos-familia .tiempo-extra {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  color: #166534;
+}
+.juegos-familia .tiempo-extra > span:last-child {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+.juegos-familia .tiempo-extra .barra i {
+  background: linear-gradient(90deg, #16a34a, #dc2626);
+}
+
 .juegos-familia .lista {
   display: grid;
   gap: 12px;
@@ -5015,4 +5029,96 @@
   display: block;
   margin: 10px auto 0;
   font-weight: 700;
+}
+
+/* Geometría con imágenes 3D (18-11-2026, lib/juegosFamilia/geometria3d.js):
+   la escena renderizada y las medidas escritas encima en su borde. */
+.juegos-familia .foto3d {
+  position: relative;
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+}
+.juegos-familia .foto3d img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.juegos-familia .foto3d .medida {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--fam-deep);
+  color: var(--fam-deep);
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+}
+
+/* Diploma de 6.° en el regalo del final (18-11-2026). */
+.juegos-familia .rf-diploma {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 2px solid #d6a028;
+  background: linear-gradient(135deg, #fff8e1, #ffe7a8);
+  color: #6b4a00;
+  font-weight: 800;
+  font-size: 15px;
+}
+.juegos-familia .reto-sec.abierto {
+  background: linear-gradient(135deg, #fff4d6, #ffd98a);
+}
+
+/* ── Cuadrícula de 100 (ayuda de porcentajes, 6.°, 19-11-2026) ─────────── */
+.juegos-familia .pc-ayuda {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .pc-total,
+.juegos-familia .pc-parte {
+  text-align: center;
+  font-size: 15px;
+}
+.juegos-familia .pc-cuadricula {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  width: min(100%, 280px);
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--line);
+}
+.juegos-familia .pc-celda {
+  aspect-ratio: 1;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  border-radius: 3px;
+  background: var(--card);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+/* Las partes se distinguen con un tono apenas distinto, para contarlas. */
+.juegos-familia .pc-celda.par {
+  background: color-mix(in srgb, var(--sun) 12%, var(--card));
+}
+.juegos-familia .pc-celda.pintada {
+  background: var(--fam);
+}
+.juegos-familia .pc-celda.pintada.par {
+  background: color-mix(in srgb, var(--fam) 78%, #000);
 }

@@ -285,3 +285,29 @@
 .familia-sec .sec-chip:active {
   background: var(--fam-soft);
 }
+
+/* Reto de 1.° de Secundaria desde 6.° de Primaria (18-11-2026). */
+.familia-sec .puente-sec {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff4d6, #ffe2b8);
+  border: 2px solid #f0b54a;
+  color: #6b3d00;
+}
+.familia-sec .puente-sec img {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.familia-sec .puente-sec b {
+  display: block;
+  font-size: 16px;
+}
+.familia-sec .puente-sec small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+}

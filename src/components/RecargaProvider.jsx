@@ -8,6 +8,7 @@ import {
   VENCE_TEXTO,
   esCuentaFamilia,
   esPaquetePromo,
+  esHermanosDespues,
   esPromoFamilia,
   hijosDePromo,
   separarPromo,
@@ -52,10 +53,14 @@ export default function RecargaProvider({ children }) {
   // Cuántos hijos tiene registrados la familia: la promo por estudiante
   // (15-11-2026) abre con ese número ya elegido.
   const [hijos, setHijos] = useState(1)
+  // Hijos que ya abrió la promo pagada: el que se agrega después se paga
+  // aparte, Bs 20 cada uno (dueño, 15-11-2026).
+  const [pagados, setPagados] = useState(0)
 
   const abrirRecarga = useCallback((desde = 'directo', opciones = {}) => {
     track('recarga_abierta', { origen: desde })
     setHijos(Math.max(1, Number(opciones?.hijos) || 1))
+    setPagados(Math.max(0, Number(opciones?.pagados) || 0))
     setReanudar(null)
     setOrigen(desde)
   }, [])
@@ -83,6 +88,7 @@ export default function RecargaProvider({ children }) {
       <ModalRecarga
         origen={origen}
         hijos={hijos}
+        pagados={pagados}
         reanudar={reanudar}
         onClose={() => {
           setOrigen(null)
@@ -133,7 +139,7 @@ function AvisoPagoPendiente({ pago, onRetomar, onDescartar }) {
 
 const PASOS = ['elegir', 'pagar', 'comprobante', 'listo']
 
-function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
+function ModalRecarga({ origen, reanudar, hijos = 1, pagados = 0, onClose }) {
   const abierto = origen !== null
   const { profile, refreshProfile } = useAuth()
   const { toast } = useToast()
@@ -178,10 +184,13 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
         const { promo, paquetes: normales } = separarPromo(ps, {
           familia: esCuentaFamilia(profile),
           hijos,
+          pagados,
         })
         setElegido(
           ps.find((p) => reanudar && p.clave === reanudar.clave) ??
-            (promo && String(origen).startsWith('promo') ? promo : null) ??
+            (promo && (String(origen).startsWith('promo') || esCuentaFamilia(profile))
+              ? promo
+              : null) ??
             normales.find((p) => p.destacado) ??
             normales[0],
         )
@@ -190,7 +199,7 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
     return () => {
       vivo = false
     }
-  }, [abierto, paquetes, reanudar, origen, profile, hijos])
+  }, [abierto, paquetes, reanudar, origen, profile, hijos, pagados])
 
   const cerrar = () => {
     // De ~27 maestros sin saldo que abrían la recarga, 6 enviaban comprobante y
@@ -287,18 +296,24 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
   } = separarPromo(paquetes, {
     familia: esCuentaFamilia(profile),
     hijos,
+    pagados,
   })
-  const promo = esIlimitado(profile) ? null : promoCatalogo
+  // Quien ya es ilimitado no vuelve a ver la promo, salvo la familia que suma
+  // hermanos después de pagarla.
+  const promo = esIlimitado(profile) && !(pagados > 0) ? null : promoCatalogo
+  // Las familias pagan sólo la promo hasta el 31-12, sin créditos (dueño,
+  // 15-11-2026): con la promo a la vista no se les muestran paquetes.
+  const soloPromo = Boolean(promo) && esCuentaFamilia(profile)
   const esPromo = esPaquetePromo(elegido)
   const queRecibe = esPromoFamilia(elegido)
-    ? `♾️ Juegos ilimitados para ${textoHijos(hijosDePromo(elegido?.clave))} hasta el ${VENCE_TEXTO}`
+    ? `♾️ Juegos ilimitados para ${textoHijos(hijosDePromo(elegido?.clave))}${esHermanosDespues(elegido?.clave) ? ' más' : ''} hasta el ${VENCE_TEXTO}`
     : esPromo
       ? `♾️ Todo ilimitado hasta el ${VENCE_TEXTO}`
       : `${elegido?.nombre ?? ''} · ⚡ ${elegido?.creditos ?? ''} créditos`
 
   const indice = PASOS.indexOf(paso)
   const titulo = {
-    elegir: 'Recargar créditos',
+    elegir: soloPromo ? 'Juegos ilimitados' : 'Recargar créditos',
     pagar: `Paga Bs. ${elegido?.precio ?? ''} con tu QR`,
     comprobante: 'Sube tu comprobante',
     listo: '¡Listo!',
@@ -333,13 +348,20 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
           <div className="h-32 animate-pulse rounded-xl bg-slate-100" />
         ) : paso === 'elegir' ? (
           <>
-            <p className="text-sm text-slate-600">
-              Tus créditos <strong>no vencen nunca</strong> y entran al instante, apenas subas el
-              comprobante.{' '}
-              {String(origen).includes('familia') || esCuentaFamilia(profile)
-                ? 'El pase de cada hijo usa 5 créditos la semana o 10 el mes.'
-                : 'Cada PDC nuevo usa entre 1 y 4 según cuántas materias lleve.'}
-            </p>
+            {soloPromo ? (
+              <p className="text-sm text-slate-600">
+                Todos los juegos abiertos hasta el {VENCE_TEXTO}. Elige para cuántos hijos, paga con
+                el QR y sube el comprobante.
+              </p>
+            ) : (
+              <p className="text-sm text-slate-600">
+                Tus créditos <strong>no vencen nunca</strong> y entran al instante, apenas subas el
+                comprobante.{' '}
+                {String(origen).includes('familia') || esCuentaFamilia(profile)
+                  ? 'El pase de cada hijo usa 5 créditos la semana o 10 el mes.'
+                  : 'Cada PDC nuevo usa entre 1 y 4 según cuántas materias lleve.'}
+              </p>
+            )}
             {promo && (
               <TarjetaPromo
                 promo={esPromoFamilia(elegido) ? elegido : promo}
@@ -348,11 +370,13 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
                 onElegir={setElegido}
               />
             )}
-            <PaquetesCreditos
-              paquetes={deCreditos}
-              valor={elegido?.clave ?? null}
-              onElegir={setElegido}
-            />
+            {soloPromo ? null : (
+              <PaquetesCreditos
+                paquetes={deCreditos}
+                valor={elegido?.clave ?? null}
+                onElegir={setElegido}
+              />
+            )}
             <Button
               className="w-full"
               size="lg"
@@ -366,7 +390,7 @@ function ModalRecarga({ origen, reanudar, hijos = 1, onClose }) {
               {esPromo
                 ? `Pagar Bs. ${elegido?.precio} · ${
                     esPromoFamilia(elegido)
-                      ? textoHijos(hijosDePromo(elegido?.clave))
+                      ? `${textoHijos(hijosDePromo(elegido?.clave))}${esHermanosDespues(elegido?.clave) ? ' más' : ''}`
                       : 'todo ilimitado'
                   }`
                 : `Pagar Bs. ${elegido?.precio} · recibir ⚡ ${elegido?.creditos}`}

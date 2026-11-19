@@ -19,6 +19,8 @@ import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tie
 import Tiendita from './Tiendita.jsx'
 import Columna, { CuadernoCuentas } from './Columna.jsx'
 import TortaFraccion from './TortaFraccion.jsx'
+import CuadriculaPorcentaje from './CuadriculaPorcentaje.jsx'
+import { porcentajeListo } from '../../lib/juegosFamilia/porcentajes.js'
 import {
   MascotaCtx,
   guardarMascota,
@@ -30,12 +32,19 @@ import { cuentaDe } from '../../lib/juegosFamilia/columna.js'
 import PatioEscena from './patio/PatioEscena.jsx'
 import JuegoPatio from './patio/JuegoPatio.jsx'
 import { JUEGOS_PATIO } from './patio/juegos.jsx'
-import { PATIO, juegosDelPatio } from '../../lib/juegosFamilia/patio.js'
+import {
+  PATIO,
+  delArea as juegosDeArea,
+  juegosDelPatio,
+  juegosParaAprendizaje,
+} from '../../lib/juegosFamilia/patio.js'
 import {
   ALBUM,
   ESCALON,
   MATERIAS,
-  MINUTOS_CON_MONEDAS,
+  enTemporadaNavidad,
+  minutosConMonedas,
+  rondaSinMonedas,
   MONEDAS,
   albumDe,
   estrellasDe,
@@ -73,9 +82,14 @@ import {
   ultimasRondas,
   umbral,
 } from '../../lib/juegosFamilia/escalera.js'
-import { guardarPlan, leerPlan, planDeHoy } from '../../lib/juegosFamilia/planHoy.js'
 import {
-  RETOS_CON_MONEDAS_AL_DIA,
+  esRepasoDelAño,
+  guardarPlan,
+  leerPlan,
+  planDeHoy,
+} from '../../lib/juegosFamilia/planHoy.js'
+import {
+  retosConMonedasHoy,
   cargarProgreso,
   guardarProgreso,
   metaDelCurso,
@@ -130,6 +144,9 @@ import { encargoGratis, esGeneral } from '../../lib/refuerzoCasa.js'
 import { traducirError } from '../../lib/traducirError.js'
 import { gratisPorMateria, juegoConCandado } from '../../lib/paseFamilia.js'
 import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
+import Explorador, { TarjetaExplorador } from './Explorador.jsx'
+import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNavidena.jsx'
+import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
 import './juegosFamilia.css'
 
 /**
@@ -175,6 +192,7 @@ function buscarEn(aprendizajes, id) {
 function primeraPantalla(hijo, pase, encargo, inicio) {
   // Desde el Inicio familia se puede entrar directo al patio de juegos.
   if (inicio === 'patio') return { tipo: 'patio' }
+  if (inicio === 'aldea') return { tipo: 'aldea' }
   let qr = false
   try {
     qr = new URLSearchParams(window.location.search).get('juego') === 'tiendita'
@@ -232,6 +250,7 @@ function PantallasFamilia({
   cuenta,
   encargo = null,
   inicio,
+  onPuente,
 }) {
   const [prog, setProg] = useState(null)
   const [error, setError] = useState('')
@@ -316,8 +335,15 @@ function PantallasFamilia({
       setProg((p) => ({ ...p, [id]: pr }))
       guardarProgreso(hijo.id, id, pr).catch((err) => setError(traducirError(err)))
       const nueva = albumDe(despues).ganadas
+      // La aldea navideña se abre con las mismas monedas: si la ronda trae
+      // figurita, la figura nueva de la aldea va en el mismo festejo.
+      const aldea = figuraNuevaDeAldea(antes, despues)
       if (nueva > albumDe(antes).ganadas)
-        setFiestas((f) => [...f, { tipo: 'figurita', figurita: ALBUM[nueva - 1], total: despues }])
+        setFiestas((f) => [
+          ...f,
+          { tipo: 'figurita', figurita: ALBUM[nueva - 1], total: despues, aldea },
+        ])
+      else if (aldea) setFiestas((f) => [...f, { tipo: 'aldea', fig: aldea }])
     },
     [hijo.id],
   )
@@ -351,7 +377,20 @@ function PantallasFamilia({
     <>
       {fiesta ? (
         fiesta.tipo === 'figurita' ? (
-          <FiestaFigurita {...fiesta} onCerrar={cerrarFiesta} />
+          <FiestaFigurita
+            {...fiesta}
+            onCerrar={cerrarFiesta}
+            onAldea={() => {
+              cerrarFiesta()
+              setPantalla({ tipo: 'aldea' })
+            }}
+          />
+        ) : fiesta.tipo === 'aldea' ? (
+          <FiestaAldea
+            fig={fiesta.fig}
+            onCerrar={cerrarFiesta}
+            onVer={() => setPantalla({ tipo: 'aldea' })}
+          />
         ) : (
           <Fiesta {...fiesta} onCerrar={cerrarFiesta} />
         )
@@ -359,11 +398,11 @@ function PantallasFamilia({
       {miniReto && !fiesta ? (
         <MiniReto
           {...miniReto}
-          conMonedas={retosHoy(hijo.id) < RETOS_CON_MONEDAS_AL_DIA}
+          conMonedas={retosHoy(hijo.id) < retosConMonedasHoy()}
           onListo={(hecho) => {
             const { a } = miniReto
             setMiniReto(null)
-            if (!hecho || retosHoy(hijo.id) >= RETOS_CON_MONEDAS_AL_DIA) return
+            if (!hecho || retosHoy(hijo.id) >= retosConMonedasHoy()) return
             sumarReto(hijo.id)
             guardar(a.id, sumarMonedas(prActual(a.id), MONEDAS.miniReto))
           }}
@@ -516,7 +555,7 @@ function PantallasFamilia({
     // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
     const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal(), fin.errores), {
       miniReto: fin.miniReto,
-      sinMonedas: minutosHoy(hijo.id) > MINUTOS_CON_MONEDAS,
+      sinMonedas: rondaSinMonedas(minutosHoy(hijo.id)),
     })
     guardar(a.id, cierre.pr)
     setPantalla({
@@ -779,7 +818,11 @@ function PantallasFamilia({
             cabeza={(p) => <CabezaPatio a={buscar(p.id)} pr={prDe(p.id)} {...p} />}
             compa={(p) => <CompaPatio animal={animal} {...p} />}
             avance={(p) => <AvancePatio pr={prDe(p.id)} {...p} />}
-            onSalir={() => setPantalla({ tipo: 'patio' })}
+            onSalir={() =>
+              pantalla.desdeCamino
+                ? setPantalla({ tipo: 'camino', area: pantalla.desdeCamino })
+                : setPantalla({ tipo: 'patio' })
+            }
             onTerminar={(fin, id) => {
               const a = buscar(id)
               cerrarJuego(a, prDe(a.id), { ...fin, patioJuego: pantalla.juego, desde: 'patio' })
@@ -810,6 +853,7 @@ function PantallasFamilia({
             conCandado={conCandado}
             prDe={prDe}
             prog={prog}
+            onExplorador={() => setPantalla({ tipo: 'explorador' })}
             onJugar={(j) => {
               if (j.id === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'patio')
               const a = buscar(j.aprendizaje)
@@ -820,6 +864,32 @@ function PantallasFamilia({
         </div>
         {capa}
       </Marco>
+    )
+  }
+
+  if (pantalla.tipo === 'explorador') {
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          <Explorador hijo={hijo} onVolver={() => setPantalla({ tipo: 'patio' })} />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'aldea') {
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          <AldeaNavidena
+            hijo={hijo}
+            total={total}
+            onVolver={() => (inicio === 'aldea' ? onVolver() : setPantalla({ tipo: 'materias' }))}
+          />
+        </div>
+        {capa}
+      </div>
     )
   }
 
@@ -845,6 +915,7 @@ function PantallasFamilia({
             hoy={hoy}
             hijo={pantalla.grado ? { ...hijo, grado: pantalla.grado } : hijo}
             reto={Boolean(pantalla.grado)}
+            todoElCurso={aprendizajes}
             aviso={
               <>
                 {aviso}
@@ -866,6 +937,15 @@ function PantallasFamilia({
             onCambiarArea={(area) => setPantalla({ tipo: 'camino', area })}
             onJugar={(a) => jugar(a.id)}
             onCasa={(x) => abrirCasa(x)}
+            onPatio={(a, j) => {
+              if (conCandado(a)) return abrirPase()
+              setPantalla({
+                tipo: 'patioJuego',
+                juego: j.id,
+                vez: nuevaVez(),
+                desdeCamino: a.area,
+              })
+            }}
             onNivel={(a, nivel) => guardar(a.id, cambiarNivel(prDe(a.id), nivel))}
             onMiniReto={abrirMiniReto}
             onElegir={(a, clave) => jugar(a.id, false, clave)}
@@ -904,8 +984,10 @@ function PantallasFamilia({
           maestro={encargo?.docente ? `Prof. ${encargo.docente}` : ''}
           total={total}
           onAlbum={() => setPantalla({ tipo: 'album' })}
+          onAldea={() => setPantalla({ tipo: 'aldea' })}
           onPatio={() => setPantalla({ tipo: 'patio' })}
           onArea={(area, grado) => alCamino(area, grado)}
+          onPuente={onPuente}
           delSiguiente={delSiguiente}
           onGuia={() => setPantalla({ tipo: 'guia' })}
         />
@@ -925,16 +1007,33 @@ function JugarHoy({ plan, propuesta, buscar, onEmpezar, onSeguir }) {
   const listo = plan && plan.hecho >= plan.items.length
   const items = enCurso ? plan.items : propuesta
   if (!items.length) return null
+  // Todo superado: el plan pasa a repasar el año, lo más olvidado primero
+  // (18-11-2026). Entre diciembre y enero se dice «de vacaciones».
+  const repasoAño = esRepasoDelAño(items)
+  const mes = new Date().getMonth()
+  const vacaciones = mes === 11 || mes === 0
   return (
     <section className="jugar-hoy" aria-label="Jugar hoy">
       <div className="jh-cabeza">
         <Ic n={mascota.img} className="jh-kusi" />
         <div>
-          <strong>{listo ? '¡Hoy ya jugaron!' : 'Jugar hoy'}</strong>
+          <strong>
+            {listo
+              ? '¡Hoy ya jugaron!'
+              : repasoAño
+                ? vacaciones
+                  ? 'Repaso de vacaciones'
+                  : 'Repaso del año'
+                : 'Jugar hoy'}
+          </strong>
           <span>
             {listo
-              ? 'Hicieron los juegos de hoy. Si quieren, otra vuelta.'
-              : `${items.length} juegos cortos, unos 10 minutos. Yo los elijo.`}
+              ? enTemporadaNavidad()
+                ? `Hicieron los juegos de hoy. 🎄 ¿Quiere seguir? Hasta ${minutosConMonedas()} minutos al día gana monedas para la aldea navideña.`
+                : 'Hicieron los juegos de hoy. Si quieren, otra vuelta.'
+              : repasoAño
+                ? `¡Superó todo su curso! Cada día ${items.length} juegos de lo que hace más tiempo no practica, para no olvidar nada.`
+                : `${items.length} juegos cortos, unos 10 minutos. Yo los elijo.`}
           </span>
         </div>
       </div>
@@ -1232,18 +1331,32 @@ function BotonPatio({ hijo, onAbrir }) {
  * El patio: juegos largos que se eligen. Cada uno dice para qué aprendizaje del
  * grado cuenta, porque suma monedas y escalera igual que el camino.
  */
-function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar }) {
+function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar, onExplorador }) {
   const juegos = juegosDelPatio(hijo.grado)
   return (
     <div className="patio">
       <Bolsa hijo={hijo} total={total} />
       <PatioEscena
-        juegos={juegos}
+        juegos={juegosDeArea(juegos, 'mat')}
         buscar={buscar}
         conCandado={conCandado}
         nivelDe={(j) => (j.aprendizaje ? (prDe(j.aprendizaje).nivel ?? 'N') : null)}
         onJugar={onJugar}
       />
+      {/* Dueño, 18-11-2026: los juegos de Lenguaje, en su propio rincón. */}
+      {juegosDeArea(juegos, 'cyl').some((j) => j.listo) ? (
+        <PatioEscena
+          rincon
+          juegos={juegosDeArea(juegos, 'cyl')}
+          buscar={buscar}
+          conCandado={conCandado}
+          nivelDe={(j) => (j.aprendizaje ? (prDe(j.aprendizaje).nivel ?? 'N') : null)}
+          onJugar={onJugar}
+        />
+      ) : null}
+      {/* Dueño, 19-11-2026: banderas y capitales. No es de la Estrategia: va
+          aparte, sin monedas. En 1.° y 2.°, versión con voz y sin capitales. */}
+      {onExplorador ? <TarjetaExplorador hijo={hijo} onAbrir={onExplorador} /> : null}
       <MetaCurso hijo={hijo} prog={prog} />
       {/* La lista sigue para el papá: qué hace cada juego y a qué aprendizaje suma. */}
       <details className="patio-detalle">
@@ -1293,9 +1406,11 @@ function Materias({
   maestro,
   total,
   onAlbum,
+  onAldea,
   onPatio,
   onArea,
   onGuia,
+  onPuente,
   delSiguiente = [],
 }) {
   const min = minutosHoy(hijo.id)
@@ -1309,19 +1424,12 @@ function Materias({
       <div className="fam-cols">
         <div className="fam-col">
           <Bolsa hijo={hijo} total={total} onAlbum={onAlbum} />
+          {onAldea ? <TarjetaAldea total={total} onAbrir={onAldea} /> : null}
           <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-slate-700 shadow-sm">
             Primero juega en el celular, después hacen juntos la actividad en casa. Con 5 a 10
             minutos al día alcanza.
           </p>
-          <div className="tiempo">
-            <span>Hoy</span>
-            <div className="barra">
-              <i style={{ width: `${Math.min(10, min) * 10}%` }} />
-            </div>
-            <span>
-              {min >= 10 ? '¡10 min! Ahora, la actividad en casa' : `${Math.floor(min)} de 10 min`}
-            </span>
-          </div>
+          <BarraTiempo min={min} />
           <div className="materias">
             {Object.entries(MATERIAS).map(([area, m]) => {
               const lista = aprendizajes.filter((a) => a.area === area)
@@ -1394,6 +1502,9 @@ function Materias({
                 </div>
               )
             })}
+            {Number(hijo.grado) === 6 && onPuente ? (
+              <RetoSecundaria aprendizajes={aprendizajes} prog={prog} onAbrir={onPuente} />
+            ) : null}
           </div>
         </div>
         <div className="fam-col">
@@ -1605,6 +1716,7 @@ function Camino({
   onMaterias,
   onJugar,
   onCasa,
+  onPatio = () => {},
   onNivel,
   onMiniReto,
   onElegir = () => {},
@@ -1612,6 +1724,7 @@ function Camino({
   areas = [],
   onCambiarArea = () => {},
   reto = false,
+  todoElCurso = [],
 }) {
   const mascota = useMascota()
   const m = MATERIAS[area]
@@ -1915,6 +2028,18 @@ function Camino({
             area={area}
             reto={reto}
             sigueReto={!reto && Number(hijo.grado) < 6 && retoDelGrado(lista, prog).abierto}
+            sigueSec={!reto && Number(hijo.grado) === 6 && retoDelGrado(todoElCurso, prog).abierto}
+            diploma={
+              !reto && Number(hijo.grado) === 6
+                ? {
+                    logros: Object.entries(MATERIAS).map(([ar, mm]) => {
+                      const l = todoElCurso.filter((x) => x.area === ar)
+                      return { nombre: mm.nombre, hechos: superados(l, prog), total: l.length }
+                    }),
+                    monedas: totalMonedas(prog),
+                  }
+                : null
+            }
             onGuia={onGuia}
           />
         ) : null}
@@ -2012,6 +2137,7 @@ function Camino({
               candado={candado}
               onJugar={onJugar}
               onCasa={onCasa}
+              onPatio={onPatio}
               onNivel={onNivel}
               onMiniReto={onMiniReto}
               onElegir={onElegir}
@@ -2135,12 +2261,16 @@ function TarjetaParada({
   candado,
   onJugar,
   onCasa,
+  onPatio = () => {},
   onNivel,
   onMiniReto,
   onElegir,
 }) {
   const mascota = useMascota()
   const sup = pr.nivel === 'OK'
+  // Juegos del Rincón de lectura que cuentan para esta parada (la fluidez era
+  // «sólo en casa»; ahora tiene el cronómetro lector).
+  const delRincon = juegosParaAprendizaje(a.id)
   const repaso = tocaRepaso(pr, hoy)
   const nivel = sup ? 'L' : pr.nivel
   const casa = actividadDeAprendizaje(a.id, nivel)
@@ -2152,7 +2282,7 @@ function TarjetaParada({
       <div className="dom">
         {i + 1}. {zona ? `${zona} · ` : ''}
         {a.dominio}
-        {a.modo === 'casa' ? ' · 🏠 en casa' : ''}
+        {a.modo === 'casa' ? (delRincon.length ? ' · 🎮 juego y casa' : ' · 🏠 en casa') : ''}
         {pr.monedas ? (
           <span className="p-mon">
             {' '}
@@ -2171,7 +2301,9 @@ function TarjetaParada({
               <b>
                 {a.modo === 'juego'
                   ? 'Una prueba de 3 min dice dónde empieza'
-                  : 'Empiecen por la actividad en casa'}
+                  : delRincon.length
+                    ? 'Jueguen aquí o hagan la actividad en casa'
+                    : 'Empiecen por la actividad en casa'}
               </b>
             </>
           ) : (
@@ -2253,6 +2385,17 @@ function TarjetaParada({
           )}
         </button>
       ) : null}
+      {delRincon.map((j) => (
+        <button
+          key={j.id}
+          type="button"
+          className={`jugar rincon-btn ${candado(a) ? 'candado' : a.modo === 'juego' || (sup && !repaso) ? 'suave' : ''}`}
+          onClick={() => onPatio(a, j)}
+        >
+          {candado(a) ? '🔒 ' : `${j.emoji} `}
+          {j.nombre}
+        </button>
+      ))}
       {a.modo === 'casa' || casa ? (
         <button
           type="button"
@@ -2299,9 +2442,11 @@ function TarjetaParada({
         ) : null}
         {a.modo === 'casa' && !sup ? (
           <div className="tipo">
-            {/-(eo|pt|fl)-/.test(a.id)
-              ? 'Se trabaja hablando, leyendo en voz alta o escribiendo a mano.'
-              : 'Por ahora se trabaja con la actividad en casa.'}{' '}
+            {/-fl-/.test(a.id)
+              ? 'Se trabaja leyendo en voz alta: con el cronómetro lector o con la actividad en casa.'
+              : /-(eo|pt)-/.test(a.id)
+                ? 'Se trabaja hablando, leyendo en voz alta o escribiendo a mano.'
+                : 'Por ahora se trabaja con la actividad en casa.'}{' '}
             Al final cuéntenos cómo le fue: eso lo hace subir.
           </div>
         ) : null}
@@ -2605,6 +2750,33 @@ function Bolsa({ hijo, total, onAlbum }) {
   )
 }
 
+/**
+ * La barra de «Hoy»: los primeros 10 minutos como siempre. En la temporada navideña
+ * (dueño, 18-11-2026), si el niño quiere seguir, un tiempo extra hasta 30 minutos con
+ * monedas para la aldea. Se usa también en Secundaria.
+ */
+export function BarraTiempo({ min, base = 10, casa = 'la actividad en casa' }) {
+  const tope = minutosConMonedas()
+  const extra = min >= base && tope > base
+  return (
+    <div className={`tiempo${extra ? ' tiempo-extra' : ''}`}>
+      <span>{extra ? '🎄' : 'Hoy'}</span>
+      <div className="barra">
+        <i style={{ width: `${Math.min(1, min / (extra ? tope : base)) * 100}%` }} />
+      </div>
+      <span>
+        {!extra
+          ? min >= base
+            ? `¡${base} min! Ahora, ${casa}`
+            : `${Math.floor(min)} de ${base} min`
+          : min >= tope
+            ? `¡${tope} min! Mañana gana más monedas`
+            : `Tiempo extra navideño: ${Math.floor(min)} de ${tope} min con monedas`}
+      </span>
+    </div>
+  )
+}
+
 /** Lo que dio cada moneda de la ronda o de la actividad. */
 function MonedasGanadas({ m, total }) {
   if (!m) return null
@@ -2612,7 +2784,7 @@ function MonedasGanadas({ m, total }) {
     return (
       <div className="ganadas-mon">
         <p className="mini">
-          Hoy ya jugó sus {MINUTOS_CON_MONEDAS} minutos con monedas. La ronda cuenta igual para su
+          Hoy ya jugó sus {minutosConMonedas()} minutos con monedas. La ronda cuenta igual para su
           escalera; mañana gana más. 🌙
         </p>
       </div>
@@ -2697,13 +2869,42 @@ function MiniReto({ reto, sorpresa, conMonedas, onListo, onOtro }) {
   )
 }
 
+// 6.° no tiene «grado siguiente» en Primaria: su reto es 1.° de Secundaria
+// (dueño, 18-11-2026). Se abre igual que los otros, con 100 monedas, pero
+// sumando las de Matemática y Lenguaje: allá las materias son capacidades
+// (Lectura, Lógico…) y no una por una.
+function RetoSecundaria({ aprendizajes, prog, onAbrir }) {
+  const r = retoDelGrado(aprendizajes, prog)
+  if (r.abierto)
+    return (
+      <button type="button" className="reto-grado abierto reto-sec" onClick={onAbrir}>
+        <Ic n={ICONO.cohete} /> <b>Reto: 1.° de Secundaria</b>
+        <small>Lectura, razonamiento lógico y más, como en el colegio el próximo año.</small>
+      </button>
+    )
+  return (
+    <div className="reto-grado reto-sec">
+      <span aria-hidden="true">🔒</span>
+      <span>
+        <b>1.° de Secundaria</b>
+        <small>
+          Se abre con {MONEDAS_PARA_RETO} monedas de 6.°. Te faltan {r.faltan}.
+        </small>
+        <i className="reto-barra">
+          <i style={{ width: `${Math.min(100, (r.monedas * 100) / MONEDAS_PARA_RETO)}%` }} />
+        </i>
+      </span>
+    </div>
+  )
+}
+
 // Al superar todo el recorrido (dueño, 10-11-2026): la primera vez, una caja
 // de regalo que el niño abre y de la que sale la guía en PDF; después sólo
 // queda el sello «¡Lo lograron todo!». Que ya se abrió se guarda en el
 // celular: si se borra, lo peor es ver la caja otra vez.
 const claveRegalo = (hijo, area) => `familia-regalo-${hijo.id ?? hijo.apodo}-${area}-${hijo.grado}`
 
-function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
+function RegaloFin({ hijo, area, reto, sigueReto, sigueSec, diploma, onGuia }) {
   const clave = claveRegalo(hijo, area)
   const [visto, setVisto] = useState(() => {
     try {
@@ -2725,6 +2926,35 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
       setEstado(traducirError(err))
     }
   }
+  // 6.°: además de la guía, el diploma «¡Terminé la Primaria!» (18-11-2026).
+  const bajarDiploma = async () => {
+    setEstado('Armando el diploma…')
+    try {
+      const [{ diplomaPrimariaPdf, nombreArchivoDiploma, cargarFondoDiploma }, { descargarPdf }] =
+        await Promise.all([
+          import('../../lib/diplomaFamiliaPdf.js'),
+          import('../../lib/descargarArchivo.js'),
+        ])
+      const fondo = await cargarFondoDiploma()
+      descargarPdf(
+        diplomaPrimariaPdf({ apodo: hijo.apodo, ...diploma, fondo }),
+        nombreArchivoDiploma(hijo.apodo),
+      )
+      setEstado('¡Listo! Revisa tus descargas.')
+    } catch (err) {
+      setEstado(traducirError(err))
+    }
+  }
+  const botonDiploma = diploma ? (
+    <button
+      type="button"
+      className="rf-diploma"
+      onClick={bajarDiploma}
+      disabled={estado === 'Armando el diploma…'}
+    >
+      🎓 Descargar el diploma «¡Terminé la Primaria!»
+    </button>
+  ) : null
   const cerrar = () => {
     try {
       localStorage.setItem(clave, '1')
@@ -2746,6 +2976,7 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
           {sigueReto
             ? ` Pueden seguir con el reto de ${Number(hijo.grado) + 1}.° en Materias.`
             : ''}
+          {sigueSec ? ' Pueden seguir con el reto de 1.° de Secundaria en Materias.' : ''}
         </small>
         <button
           type="button"
@@ -2758,6 +2989,7 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
         <button type="button" className="sf-link" onClick={onGuia}>
           Ver la guía en la app
         </button>
+        {botonDiploma}
         {estado ? <span className="sf-estado">{estado}</span> : null}
       </div>
     </div>
@@ -2808,6 +3040,7 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
               >
                 ⬇ Descargar mi regalo
               </button>
+              {botonDiploma}
               {estado ? <p className="g-estado">{estado}</p> : null}
               <button type="button" className="sec" onClick={cerrar}>
                 Listo
@@ -2833,7 +3066,7 @@ function RegaloFin({ hijo, area, reto, sigueReto, onGuia }) {
   )
 }
 
-function FiestaFigurita({ figurita, onCerrar }) {
+function FiestaFigurita({ figurita, aldea = null, onCerrar, onAldea }) {
   const mascota = useMascota()
   return (
     <div className="fiesta" role="dialog" aria-modal="true" aria-label="¡Figurita nueva!">
@@ -2859,6 +3092,7 @@ function FiestaFigurita({ figurita, onCerrar }) {
         <button type="button" className="jugar" onClick={onCerrar}>
           ¡A mi álbum!
         </button>
+        {aldea ? <AvisoAldea fig={aldea} onVer={onAldea} /> : null}
         {mascota.figurita !== figurita.n ? (
           <button
             type="button"
@@ -3023,12 +3257,14 @@ const ETIQUETA_AYUDA = {
   maple: [ICONO.maple, 'Resolver con el maple'],
   saltos: ['rana', 'Resolver con saltos'],
   tabla: [ICONO.numeros, 'Ver la tabla'],
+  porcentaje: [ICONO.numeros, 'Resolver con la cuadrícula de 100'],
 }
 const CON_QUE = {
   reparte: 'los caramelos',
   maple: 'el maple',
   saltos: 'los saltos',
   tabla: 'la tabla',
+  porcentaje: 'la cuadrícula de 100',
 }
 const MARCA = { solo: 'ok', ayuda: 'ayu', no: 'mal' }
 const MODOS = {
@@ -3056,6 +3292,7 @@ function listo(e) {
   if (e.ayudaTipo === 'reparte') return e.resto === 0 && e.platos.every((x) => x === e.platos[0])
   if (e.ayudaTipo === 'maple') return e.filas === e.f
   if (e.ayudaTipo === 'saltos') return e.modo === 'div' ? e.pos === e.p : e.n === e.b
+  if (e.ayudaTipo === 'porcentaje') return porcentajeListo(e)
   return true
 }
 
@@ -3289,7 +3526,13 @@ function Juego({
   if (!e) return null
   const conMesa = e.ayudaTipo && e.abierta
   const ocultas = conMesa && !listo(e)
-  const largas = e.tipo === 'lectura' || e.tipo === 'oral' || e.largas
+  // Una respuesta larga («Perpendiculares») no entra en un botón grande y
+  // empujaba la pantalla de costado en el celular (18-11-2026): va en lista.
+  const largas =
+    e.tipo === 'lectura' ||
+    e.tipo === 'oral' ||
+    e.largas ||
+    (!e.imagenes && (e.ops ?? []).some((o) => String(o).length > 12))
   const ordenar = e.tipo === 'ordena'
   const modos =
     reto || prueba || j.carrera || ordenar
@@ -3368,7 +3611,9 @@ function Juego({
       }))
       return
     }
-    const x = Number(o)
+    // Si el ejercicio explica cada respuesta (porcentajes: «Bs. 160,00»), se
+    // busca por el texto del botón; si no, por el número.
+    const x = e.errores?.[String(o)] ? String(o) : Number(o)
     const tipoErr = clasificar(e, x)
     const porque = porqueError(e, x)
     const primera = j.intentos === 0
@@ -3905,7 +4150,7 @@ function AvancePatio({ pr, grado }) {
   return (
     <div className="avance-patio">
       <span className="ap-eti">
-        Su avance en {grado}.° · {ESCALON[pr.nivel ?? 'N']}
+        Su avance en {grado}.° de Primaria · {ESCALON[pr.nivel ?? 'N']}
       </span>
       <span className="ap-escalones">
         {ORDEN.map((n, x) => (
@@ -4073,6 +4318,7 @@ function Herramienta({ e, cambiar }) {
     )
   }
   if (e.ayudaTipo === 'saltos') return <Saltos e={e} cambiar={cambiar} />
+  if (e.ayudaTipo === 'porcentaje') return <CuadriculaPorcentaje e={e} cambiar={cambiar} />
   if (e.ayudaTipo === 'tabla') {
     return (
       <>

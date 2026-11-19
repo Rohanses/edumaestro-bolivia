@@ -323,6 +323,11 @@ export const ERRORES = {
     ayuda:
       'Que encierre con un círculo la multiplicación (o el paréntesis) y la resuelva primero, antes de sumar.',
   },
+  porcentaje: {
+    que: 'En los porcentajes confunde el porcentaje con bolivianos, o calcula el descuento y se olvida de restarlo.',
+    ayuda:
+      'Con 10 monedas o 10 frejoles que valgan lo mismo: el 10 % es uno de los diez montoncitos. Que diga primero cuánto es el 10 % y después cuántos montoncitos necesita.',
+  },
   saltoSerie: {
     que: 'En las series se pasa o le falta un salto.',
     ayuda:
@@ -528,6 +533,20 @@ export const MONEDAS = {
 }
 /** Minutos de juego al día con monedas. */
 export const MINUTOS_CON_MONEDAS = 10
+
+// ── Tiempo extra navideño (dueño, 18-11-2026) ─────────────────────────────────
+// Para que el niño que quiera jugar más pueda completar la aldea navideña antes de
+// Navidad (unos 5 días). Los primeros 10 minutos siguen igual; si quiere seguir,
+// hasta el 31 de diciembre gana monedas hasta 30 minutos al día y 6 mini retos.
+export const TEMPORADA_NAVIDAD = { desde: '2026-11-18', hasta: '2026-12-31' }
+export const MINUTOS_NAVIDAD = 30
+export const enTemporadaNavidad = (fecha = fechaLocal()) =>
+  fecha >= TEMPORADA_NAVIDAD.desde && fecha <= TEMPORADA_NAVIDAD.hasta
+/** Minutos con monedas de ese día: 30 en la temporada navideña, 10 el resto del año. */
+export const minutosConMonedas = (fecha = fechaLocal()) =>
+  enTemporadaNavidad(fecha) ? MINUTOS_NAVIDAD : MINUTOS_CON_MONEDAS
+/** ¿Esta ronda todavía da monedas? Se pregunta al cerrarla, con los minutos ya jugados hoy. */
+export const rondaSinMonedas = (min, fecha = fechaLocal()) => min > minutosConMonedas(fecha)
 
 const conMonedas = (cierre, detalle, sinMonedas) => {
   const lista = sinMonedas ? [] : detalle.filter(([, n]) => n > 0)

@@ -9,6 +9,7 @@ import { useToast } from '../components/ui/Toast.jsx'
 import { CREDITOS_POR_PAQUETE, planVigente } from '../lib/planes.js'
 import {
   esPaquetePromo,
+  esHermanosDespues,
   esPromoFamilia,
   hijosDePromo,
   planDePromo,
@@ -74,6 +75,7 @@ import AdminTablero from '../components/AdminTablero.jsx'
 import AdminVentas from '../components/AdminVentas.jsx'
 import AdminCompras from '../components/AdminCompras.jsx'
 import AdminPagosFamilia from '../components/AdminPagosFamilia.jsx'
+import AdminImportarFamilias from '../components/AdminImportarFamilias.jsx'
 import MiniaturaComprobante from '../components/MiniaturaComprobante.jsx'
 import {
   EVENTOS_DESCARGA,
@@ -88,6 +90,7 @@ const TABS = [
   { id: 'metricas', label: '📊 Métricas' },
   { id: 'usuarios', label: '👥 Usuarios' },
   { id: 'pagos', label: '💳 Pagos' },
+  { id: 'importar', label: '📥 Importar familias' },
   { id: 'sugerencias', label: '💬 Sugerencias' },
   { id: 'biblioteca', label: '📚 Biblioteca' },
   { id: 'tutoriales', label: '🎬 Tutoriales' },
@@ -178,6 +181,7 @@ export default function Admin() {
       {tab === 'metricas' && <Metricas pendientes={pendientes} />}
       {tab === 'usuarios' && <Usuarios />}
       {tab === 'pagos' && <Pagos pendientes={pendientes} onRevisado={recontarPagos} />}
+      {tab === 'importar' && <AdminImportarFamilias />}
       {tab === 'sugerencias' && <Sugerencias />}
       {tab === 'biblioteca' && <AdminBiblioteca />}
       {tab === 'tutoriales' && <AdminTutoriales />}
@@ -1183,7 +1187,7 @@ function Comprobantes({ onRevisado = () => {} }) {
     const ok = await confirmar({
       titulo: 'Activar promo ilimitada',
       mensaje: esPromoFamilia({ clave: claveFinal(c) })
-        ? `${c.usuario?.nombre_completo || c.usuario?.email} tendrá los juegos ilimitados para ${textoHijos(hijosDePromo(claveFinal(c)))} (los primeros que registró) hasta el ${VENCE_TEXTO}. Revisa que el comprobante sea de Bs. ${c.monto}.`
+        ? `${c.usuario?.nombre_completo || c.usuario?.email} tendrá los juegos ilimitados para ${textoHijos(hijosDePromo(claveFinal(c)))}${esHermanosDespues(claveFinal(c)) ? ' más (se suman a los que ya pagó)' : ' (los primeros que registró)'} hasta el ${VENCE_TEXTO}. Revisa que el comprobante sea de Bs. ${c.monto}.`
         : `${c.usuario?.nombre_completo || c.usuario?.email} tendrá todo ilimitado (PDC, Cuaderno, Packs y los juegos de hasta 5 hijos) hasta el ${VENCE_TEXTO}. Sus créditos quedan guardados para enero.`,
       textoConfirmar: 'Activar',
     })
@@ -1295,7 +1299,7 @@ function Comprobantes({ onRevisado = () => {} }) {
               <Badge variant="blue" className="shrink-0">
                 {esPaquetePromo({ clave: c.paquete_clave })
                   ? esPromoFamilia({ clave: c.paquete_clave })
-                    ? `♾️ Promo familia · ${textoHijos(hijosDePromo(c.paquete_clave))} hasta el ${VENCE_TEXTO}`
+                    ? `♾️ Promo familia · ${textoHijos(hijosDePromo(c.paquete_clave))}${esHermanosDespues(c.paquete_clave) ? ' más' : ''} hasta el ${VENCE_TEXTO}`
                     : `♾️ Promo ilimitada hasta el ${VENCE_TEXTO}`
                   : `${c.paquete_clave ? `${c.paquete_clave} · ` : ''}⚡ ${creditosDeComprobante(c)}`}
               </Badge>

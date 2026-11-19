@@ -67,6 +67,11 @@ export default defineConfig({
         // app nunca la pinta, así que no vale 242 KB de datos en la primera visita.
         globIgnores: ['**/og-imagen.png'],
         cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
+        // LOS ARCHIVOS DEL SITIO NO SON PANTALLAS DE LA APP (17-11-2026). Sin esto,
+        // con la app instalada, abrir /aldea/01-casa-navidena.pdf (o un PDF de los
+        // Packs) en una pestaña lo contestaba el service worker con index.html: se
+        // abría la app —y te mandaba a /login— en vez del archivo.
+        navigateFallbackDenylist: [/^\/(aldea|packs)\//, /\.(pdf|zip|docx|xlsx|webp|jpg|png)$/i],
         // EL SERVICE WORKER NUEVO SE ACTIVA SOLO, Y ESTO NO ES OPCIONAL.
         //
         // Con 'prompt' a secas, la versión nueva se instala y queda EN ESPERA
@@ -92,7 +97,8 @@ export default defineConfig({
             // la PRIMERA vez que alguien abre la cámara, no en la instalación: así
             // no le cuesta datos a quien nunca pasa lista con QR, y quien sí, lo
             // tiene después sin señal. Su nombre lleva hash: nunca queda viejo.
-            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.endsWith('.wasm'),
+            urlPattern: ({ url }) =>
+              url.origin === self.location.origin && url.pathname.endsWith('.wasm'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'lector-qr',

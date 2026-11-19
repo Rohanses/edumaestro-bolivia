@@ -37,7 +37,7 @@ export default function FamiliaEntrar() {
   const avisoCodigo = codigo0 ? (
     <p className="mb-4 rounded-xl border-2 border-success/40 bg-success/10 px-3 py-2.5 text-sm leading-relaxed text-slate-700">
       🔑 Ya tenemos el código <strong className="tracking-wider">{formatoCodigo(codigo0)}</strong>{' '}
-      que mandó el maestro. Crea tu cuenta y entras directo a tu hijo, sin escribirlo.
+      de tu enlace. Crea tu cuenta y entras directo a tu hijo, sin escribirlo.
     </p>
   ) : null
 
