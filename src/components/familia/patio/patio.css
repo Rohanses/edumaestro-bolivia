@@ -272,23 +272,6 @@
   font-weight: 800;
   margin-top: 2px;
 }
-.pt-pesa {
-  min-width: 34px;
-  height: 30px;
-  padding: 0 6px;
-  border-radius: 8px 8px 4px 4px;
-  background: linear-gradient(#6b7280, #374151);
-  color: #fff;
-  font-weight: 900;
-  font-size: 14px;
-  display: inline-grid;
-  place-items: center;
-}
-.pt-pesa.grande {
-  min-width: 52px;
-  height: 40px;
-  font-size: 18px;
-}
 .pt-pie {
   position: absolute;
   left: calc(50% - 6px);
@@ -314,11 +297,6 @@
   align-items: center;
   justify-content: center;
   font-weight: 800;
-}
-.pt-cajon .pt-pesa {
-  min-width: 48px;
-  height: 44px;
-  font-size: 18px;
 }
 
 /* 📐 Geoplano */
@@ -1343,14 +1321,6 @@
   height: 80%;
 }
 /* .juegos-familia button pone color y letra «inherit»: lo propio de cada botón va aquí. */
-.juegos-familia .pt-juego .pt-pesa {
-  color: #fff;
-  font-weight: 900;
-  font-size: 14px;
-}
-.juegos-familia .pt-juego .pt-pesa.grande {
-  font-size: 18px;
-}
 .juegos-familia .pt-juego .pt-mas {
   font-size: 20px;
   font-weight: 900;
@@ -1358,16 +1328,6 @@
 /* Dueño, 14-11-2026: «números un poco más grandes» en todos los juegos. */
 .juegos-familia .pt-enunciado strong {
   font-size: 28px;
-}
-.juegos-familia .pt-juego .pt-pesa {
-  font-size: 17px;
-  min-width: 40px;
-  height: 34px;
-}
-.juegos-familia .pt-juego .pt-pesa.grande {
-  font-size: 21px;
-  min-width: 56px;
-  height: 44px;
 }
 .juegos-familia .pt-juego .pt-cosa small,
 .juegos-familia .pt-juego .pt-num,
@@ -1467,4 +1427,90 @@
   font-size: 14px;
   color: #8a2a17;
   font-weight: 600;
+}
+
+/* Pesas de verdad (asa + cuerpo de metal + lo que pesa) */
+.juegos-familia .pt-juego .pt-pesa,
+.pt-pesa {
+  position: relative;
+  width: var(--t, 40px);
+  height: calc(var(--t, 40px) * 1.1);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  display: inline-grid;
+  place-items: end center;
+  --metal1: #9ca3af;
+  --metal2: #4b5563;
+}
+.pt-pesa svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pt-pesa .asa {
+  fill: none;
+  stroke: var(--metal2);
+  stroke-width: 3.5;
+}
+.pt-pesa .cuerpo {
+  fill: var(--metal2);
+  stroke: rgb(0 0 0 / 25%);
+  stroke-width: 1;
+}
+.pt-pesa .brillo {
+  stroke: rgb(255 255 255 / 35%);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.juegos-familia .pt-juego .pt-pesa b,
+.pt-pesa b {
+  position: relative;
+  margin-bottom: 9%;
+  color: #fff;
+  font-size: calc(var(--t, 40px) * 0.32);
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+.pt-pesa.largo b {
+  font-size: calc(var(--t, 40px) * 0.25);
+}
+.pt-pesa b small {
+  display: block;
+  font-size: 0.7em;
+  font-weight: 800;
+  opacity: 0.9;
+}
+.pt-pesa-g .cuerpo {
+  fill: #b7862b;
+}
+.pt-pesa-g .asa {
+  stroke: #8a6418;
+}
+.pt-pesa-lb .cuerpo {
+  fill: #2f5d8a;
+}
+.pt-pesa-lb .asa {
+  stroke: #234766;
+}
+.pt-cajon {
+  flex-direction: column;
+}
+.pt-cajon-pesas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  justify-content: center;
+}
+.pt-dato {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b5a3a;
 }

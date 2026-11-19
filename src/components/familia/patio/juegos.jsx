@@ -36,18 +36,59 @@ export function hablar(texto) {
 }
 
 // ── ⚖️ La balanza de la feria ──────────────────────────────────────────────
+/**
+ * Una pesa de verdad: de metal con asa y lo que pesa escrito (dueño,
+ * 19-11-2026, con fotos de balanzas). Más grande cuanto más pesa; las de
+ * gramos son doradas y chiquitas, las de libras, azules.
+ */
+function Pesa({ valor, u, escala = 1, como = 'span', ...props }) {
+  const Tag = como
+  const t = Math.round(38 + 22 * escala)
+  return (
+    <Tag
+      className={`pt-pesa pt-pesa-${u} ${String(valor).length > 2 ? 'largo' : ''}`}
+      style={{ '--t': `${t}px` }}
+      {...props}
+    >
+      <svg viewBox="0 0 40 44" aria-hidden="true">
+        <circle cx="20" cy="8" r="6" className="asa" />
+        <path
+          d="M9 16 Q9 13 12 13 L28 13 Q31 13 31 16 L35 40 Q35 43 32 43 L8 43 Q5 43 5 40 Z"
+          className="cuerpo"
+        />
+        <path d="M11 17 L13 39" className="brillo" />
+      </svg>
+      <b>
+        {valor}
+        <small>{u}</small>
+      </b>
+    </Tag>
+  )
+}
+
+/** Qué tan grande dibujar cada pesa: según su lugar entre las del cajón. */
+const escalaDe = (reto, p) => {
+  const ps = reto.pesas ?? [p]
+  const i = ps.indexOf(p)
+  return i < 0 ? 0.6 : i / Math.max(1, ps.length - 1)
+}
+
 function AreaBalanza({ reto, valor, setValor, listo }) {
+  const u = reto.u ?? 'kg'
   const derecha = reto.tipo === 'equilibrar' ? B.sumaPesas(valor ?? []) : reto.total
   const izquierda = reto.tipo === 'equilibrar' ? reto.peso : reto.total
   // Inclinación: hacia el lado que pesa más (sólo al equilibrar se mueve).
+  const paso = reto.pesas ? reto.pesas[0] : 1
   const giro =
-    reto.tipo === 'equilibrar' ? Math.max(-12, Math.min(12, (derecha - izquierda) * 1.5)) : 0
+    reto.tipo === 'equilibrar'
+      ? Math.max(-12, Math.min(12, ((derecha - izquierda) / paso) * 1.5))
+      : 0
   const cosas = reto.tipo === 'equilibrar' || reto.tipo === 'cuanto' ? 1 : reto.k
   return (
     <div className="pt-area">
       <div
         className="pt-balanza"
-        aria-label={`Balanza: izquierda ${izquierda} kg, derecha ${derecha} kg`}
+        aria-label={`Balanza: izquierda ${izquierda} ${u}, derecha ${derecha} ${u}`}
       >
         <div className="pt-brazo" style={{ transform: `rotate(${giro}deg)` }}>
           <div className="pt-plato izq">
@@ -55,29 +96,30 @@ function AreaBalanza({ reto, valor, setValor, listo }) {
               {Array.from({ length: cosas }, (_, k) => (
                 <span key={k} className="pt-cosa">
                   {reto.cosa.e}
-                  <small>{reto.tipo === 'equilibrar' ? `${reto.peso} kg` : '?'}</small>
+                  <small>{reto.tipo === 'equilibrar' ? `${reto.peso} ${u}` : '?'}</small>
                 </span>
               ))}
-              {reto.pesa ? <span className="pt-pesa">{reto.pesa}</span> : null}
+              {reto.pesa ? <Pesa valor={reto.pesa} u={u} escala={0.4} /> : null}
             </div>
           </div>
           <div className="pt-plato der">
             <div className="pt-carga">
               {reto.tipo === 'equilibrar' ? (
                 (valor ?? []).map((p, k) => (
-                  <button
+                  <Pesa
                     key={k}
+                    como="button"
                     type="button"
-                    className="pt-pesa"
-                    aria-label={`Sacar la pesa de ${p} kg`}
+                    valor={p}
+                    u={u}
+                    escala={escalaDe(reto, p) * 0.7}
+                    aria-label={`Sacar la pesa de ${p} ${u}`}
                     disabled={listo}
                     onClick={() => setValor(valor.filter((_, j) => j !== k))}
-                  >
-                    {p}
-                  </button>
+                  />
                 ))
               ) : (
-                <span className="pt-pesa grande">{reto.total}</span>
+                <Pesa valor={reto.total} u={u} escala={1} />
               )}
             </div>
           </div>
@@ -86,19 +128,22 @@ function AreaBalanza({ reto, valor, setValor, listo }) {
       </div>
       {reto.tipo === 'equilibrar' ? (
         <div className="pt-cajon">
-          <span>Pesas:</span>
-          {reto.pesas.map((p) => (
-            <button
-              key={p}
-              type="button"
-              className="pt-pesa"
-              disabled={listo}
-              aria-label={`Poner una pesa de ${p} kg`}
-              onClick={() => setValor([...(valor ?? []), p])}
-            >
-              {p}
-            </button>
-          ))}
+          <span>Pesas en {B.UNIDADES[reto.unidad ?? 'kg'].largo}:</span>
+          <div className="pt-cajon-pesas">
+            {reto.pesas.map((p) => (
+              <Pesa
+                key={p}
+                como="button"
+                type="button"
+                valor={p}
+                u={u}
+                escala={escalaDe(reto, p)}
+                disabled={listo}
+                aria-label={`Poner una pesa de ${p} ${u}`}
+                onClick={() => setValor([...(valor ?? []), p])}
+              />
+            ))}
+          </div>
         </div>
       ) : (
         <Opciones
@@ -106,9 +151,10 @@ function AreaBalanza({ reto, valor, setValor, listo }) {
           valor={valor}
           setValor={setValor}
           listo={listo}
-          etiqueta={(o) => `${o} kg`}
+          etiqueta={(o) => `${o} ${u}`}
         />
       )}
+      {reto.dato ? <p className="pt-dato">📏 {reto.dato}</p> : null}
     </div>
   )
 }
@@ -132,19 +178,21 @@ export const BALANZA = {
   enunciado: (r) =>
     r.tipo === 'equilibrar'
       ? {
-          titulo: `${r.cosa.e} ${r.cosa.n} pesa ${r.peso} kg`,
+          titulo: `${r.cosa.e} ${r.cosa.n} pesa ${r.peso} ${r.u ?? 'kg'}`,
           sub: 'Pon pesas en el otro platillo hasta que quede derecha. Toca una pesa para sacarla.',
         }
       : r.tipo === 'cuanto'
         ? {
             titulo: `¿Cuánto pesa ${r.cosa.n}?`,
-            sub: `La balanza está derecha: ${r.cosa.n} y una pesa de ${r.pesa} kg pesan lo mismo que ${r.total} kg.`,
+            sub: `La balanza está derecha: ${r.cosa.n} y una pesa de ${r.pesa} ${r.u ?? 'kg'} pesan lo mismo que ${r.total} ${r.u ?? 'kg'}.`,
           }
         : {
-            titulo: `¿Cuánto pesa cada bolsa?`,
-            sub: `${r.k} bolsas iguales de ${r.cosa.n}${r.pesa ? ` y una pesa de ${r.pesa} kg` : ''} pesan ${r.total} kg.`,
+            titulo: `¿Cuánto pesa cada bolsa de ${r.cosa.n}?`,
+            sub: `${r.k} bolsas iguales de ${r.cosa.n}${r.pesa ? ` y una pesa de ${r.pesa} ${r.u ?? 'kg'}` : ''} pesan ${r.total} ${r.u ?? 'kg'}.`,
           },
   Area: AreaBalanza,
+  // Quita la última pesa puesta (también se puede tocar la pesa en el platillo).
+  deshacer: (r, v) => (r.tipo === 'equilibrar' && v?.length ? v.slice(0, -1) : null),
 }
 
 // ── 📐 El geoplano ──────────────────────────────────────────────────────────
@@ -224,6 +272,10 @@ export const GEOPLANO = {
   respuesta: G.respuestaGeoplano,
   enunciado: G.enunciadoGeoplano,
   Area: AreaGeoplano,
+  // Dueño, 19-11-2026: «el geoplano no tiene para borrar». Quita el último
+  // clavo (o vuelve a abrir la figura si ya estaba cerrada).
+  deshacer: (r, v) =>
+    v.cerrada ? { ...v, cerrada: false } : v.pts.length ? { ...v, pts: v.pts.slice(0, -1) } : null,
 }
 
 // ── 🍫 La feria de fracciones ───────────────────────────────────────────────

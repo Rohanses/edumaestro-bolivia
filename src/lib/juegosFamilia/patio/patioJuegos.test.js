@@ -133,11 +133,37 @@ describe('los juegos del patio', () => {
 })
 
 describe('reglas de cada juego', () => {
+  it('balanza: kilos, libras y gramos, con pesos creíbles', () => {
+    const vistas = new Set()
+    for (const g of [1, 2, 3])
+      for (const nivel of NIVELES)
+        for (let k = 0; k < 40; k++)
+          for (const r of B.armarBalanza(g, nivel)) {
+            vistas.add(r.unidad)
+            expect(B.unidadesDe(g)).toContain(r.unidad)
+            // Nada de una papa de 12 kg: el peso cae en el rango de su cosa.
+            if (r.tipo === 'equilibrar' || r.tipo === 'cuanto') {
+              const c = B.COSAS_BALANZA[r.unidad].find((x) => x.n === r.cosa.n)
+              expect(r.peso).toBeGreaterThanOrEqual(c.r[0])
+              expect(r.peso).toBeLessThanOrEqual(c.r[1])
+            }
+            // Con las pesas del cajón siempre se puede (de 10 en 10 en gramos).
+            if (r.tipo === 'equilibrar') expect(B.sumaPesas(B.respuestaBalanza(r))).toBe(r.peso)
+            expect(B.revisarBalanza(r, B.respuestaBalanza(r)).msg).toContain(r.u)
+            expect(B.revisarBalanza(r, B.respuestaBalanza(r)).msg).not.toContain('[object')
+          }
+    expect([...vistas].sort()).toEqual(['g', 'kg', 'lb'])
+    // En 1.° no hay gramos: los números serían de cientos.
+    for (let k = 0; k < 50; k++)
+      for (const r of B.armarBalanza(1, 'L')) expect(r.unidad).not.toBe('g')
+  })
+
   it('balanza: en 🌱 se equilibra con las pesas del grado', () => {
     for (const r of B.armarBalanza(1, 'N')) {
       expect(r.tipo).toBe('equilibrar')
       expect(r.pesas).toEqual([1, 2, 5])
       expect(r.peso).toBeLessThanOrEqual(10)
+      expect(['kg', 'lb']).toContain(r.unidad)
     }
   })
 
