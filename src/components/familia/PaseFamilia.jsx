@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { DIAS_PRUEBA, PLANES_PASE } from '../../lib/paseFamilia.js'
 import { traducirError } from '../../lib/traducirError.js'
+import {
+  PROMO_ILIMITADO,
+  ULTIMO_DIA_FAMILIA_TEXTO,
+  VENCE_TEXTO,
+  promoAbierta,
+} from '../../lib/promoIlimitado.js'
 
 // Las consultas se cargan al usarlas: este archivo lo importan los juegos, y
 // así sus pruebas no arrastran el cliente de Supabase (ver CLAUDE.md, Node 20).
@@ -31,9 +37,12 @@ export function TarjetaPase({ hijo, pase, onAbrir, delMaestro = null, corto = fa
     cerrado: {
       // Quien nunca pagó terminó su PRUEBA, no un pase.
       t: pase.vencio ? '🔒 Terminó el pase de juegos' : '🔒 Terminó la prueba gratis',
-      s: delMaestro
-        ? `${loDelMaestro}Para los demás juegos, Pase desde ${PLANES_PASE.semana.creditos} créditos la semana ›`
-        : `Desde ${PLANES_PASE.semana.creditos} créditos la semana. Lo de casa y un juego por materia siguen gratis ›`,
+      // Hasta el 31-12 se paga sólo la promo, sin créditos (dueño, 15-11-2026).
+      s: promoAbierta(undefined, { familia: true })
+        ? `${loDelMaestro}Todos los juegos hasta el ${VENCE_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} por hijo, Bs. ${PROMO_ILIMITADO.precioHermano} cada hermano ›`
+        : delMaestro
+          ? `${loDelMaestro}Para los demás juegos, Pase desde ${PLANES_PASE.semana.creditos} créditos la semana ›`
+          : `Desde ${PLANES_PASE.semana.creditos} créditos la semana. Lo de casa y un juego por materia siguen gratis ›`,
     },
   }[pase.estado]
   // Corta sólo mientras los juegos están abiertos: cuando se cierra, el texto
@@ -66,7 +75,116 @@ export function TarjetaPase({ hijo, pase, onAbrir, delMaestro = null, corto = fa
  * QR que usan los maestros (RecargaProvider, montado en Familia.jsx); al volver
  * con saldo, paga con un toque.
  */
-export default function PaseFamilia({ hijo, pase, saldo, admin, onVolver, onPagado, onRecargar }) {
+export default function PaseFamilia(props) {
+  // Hasta el 31-12 la familia paga sólo la promo por hijo (dueño, 15-11-2026).
+  if (props.promo && !props.admin) return <PasePromo {...props} />
+  return <PaseConCreditos {...props} />
+}
+
+/**
+ * La promo de fin de año en lugar del pase con créditos: Bs 30 el primer hijo
+ * y Bs 20 cada hermano, todos los juegos hasta el 31-12. Se paga con el mismo
+ * QR y comprobante que la recarga (`onRecargar` abre la promo de familia).
+ */
+function PasePromo({ hijo, pase, pagados = 0, onVolver, onRecargar }) {
+  const { precioFamilia, precioHermano } = PROMO_ILIMITADO
+  // Ya pagó la promo para otros hijos: éste se suma a Bs 20 (15-11-2026).
+  if (pagados > 0) {
+    return (
+      <section className="pase">
+        <div className="barra-camino">
+          <button type="button" className="salir" onClick={onVolver}>
+            ‹ Volver
+          </button>
+          <div className="bc-tit">♾️ Sumar a {hijo.apodo}</div>
+        </div>
+        <div className="pase-cab">
+          <div className="pase-para">Ya pagó la promo de sus otros hijos</div>
+          <div className="pase-estado">
+            Sume a {hijo.apodo} por Bs. {precioHermano} y tendrá todos los juegos abiertos hasta el{' '}
+            {VENCE_TEXTO}.
+          </div>
+        </div>
+        <div className="pase-planes" role="list">
+          <div className="pase-plan activo" role="listitem">
+            <span className="pp-nom">Hermano</span>
+            <span className="pp-bs">
+              Bs. <b>{precioHermano}</b>
+            </span>
+            <span className="pp-dia">hasta el {VENCE_TEXTO}</span>
+          </div>
+        </div>
+        <p className="pase-nota">
+          Se paga una sola vez con QR de cualquier banco, sin créditos. Se compra hasta el{' '}
+          {ULTIMO_DIA_FAMILIA_TEXTO}.
+        </p>
+        <button type="button" className="jugar" onClick={onRecargar}>
+          Pagar Bs. {precioHermano} con QR
+        </button>
+      </section>
+    )
+  }
+  return (
+    <section className="pase">
+      <div className="barra-camino">
+        <button type="button" className="salir" onClick={onVolver}>
+          ‹ Volver
+        </button>
+        <div className="bc-tit">♾️ Juegos ilimitados</div>
+      </div>
+
+      <div className="pase-cab">
+        <div className="pase-para">Para {hijo.apodo} y sus hermanos</div>
+        <div className="pase-estado">
+          {pase?.estado === 'prueba'
+            ? `Está en sus ${DIAS_PRUEBA} días de prueba gratis. Con la promo, sigue jugando hasta el ${VENCE_TEXTO}.`
+            : `Todos los juegos de Matemática y Lenguaje abiertos hasta el ${VENCE_TEXTO}.`}
+        </div>
+      </div>
+
+      <div className="pase-planes" role="list">
+        <div className="pase-plan activo" role="listitem">
+          <span className="pp-nom">Primer hijo</span>
+          <span className="pp-bs">
+            Bs. <b>{precioFamilia}</b>
+          </span>
+          <span className="pp-dia">hasta el {VENCE_TEXTO}</span>
+        </div>
+        <div className="pase-plan" role="listitem">
+          <span className="pp-nom">Cada hermano</span>
+          <span className="pp-bs">
+            Bs. <b>{precioHermano}</b>
+          </span>
+          <span className="pp-dia">más</span>
+        </div>
+      </div>
+
+      <div className="pase-lista">
+        <h3>Con la promo</h3>
+        <ul>
+          <li>🎮 Todos los juegos de cada hijo que pague</li>
+          <li>🎈 Globos y ¿Verdad o mentira? en cada juego</li>
+          <li>🪙 Monedas y álbum de figuritas</li>
+        </ul>
+        <h3>Siempre gratis</h3>
+        <ul className="gratis">
+          <li>🏠 Las actividades en casa de cada aprendizaje</li>
+          <li>🎮 El primer juego de cada materia</li>
+        </ul>
+        <p className="pase-nota">
+          Se paga una sola vez con QR de cualquier banco, sin créditos, y no se renueva sola. Se
+          compra hasta el {ULTIMO_DIA_FAMILIA_TEXTO}.
+        </p>
+      </div>
+
+      <button type="button" className="jugar" onClick={onRecargar}>
+        Pagar con QR
+      </button>
+    </section>
+  )
+}
+
+function PaseConCreditos({ hijo, pase, saldo, admin, onVolver, onPagado, onRecargar }) {
   const [plan, setPlan] = useState('mes')
   const [listo, setListo] = useState(null)
   const [enviando, setEnviando] = useState(false)

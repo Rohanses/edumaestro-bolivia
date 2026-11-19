@@ -36,17 +36,24 @@ export const PROMO_ILIMITADO = {
   vence: '2026-12-31',
   // Último día para comprarla (inclusive), en Bolivia (UTC-4).
   ultimoDiaCompra: '2026-11-22',
+  // Las familias la compran hasta fin de año (dueño, 15-11-2026): al reabrir el
+  // Espacio familia es su ÚNICA forma de pago (sin créditos) hasta el 31-12; en
+  // 2027 viene un pago mensual.
+  ultimoDiaCompraFamilia: '2026-12-31',
 }
 
 // 00:00 del 23-11 en Bolivia = 04:00 UTC.
-const FIN_COMPRA = Date.parse(`${PROMO_ILIMITADO.ultimoDiaCompra}T04:00:00Z`) + 24 * 60 * 60 * 1000
+const DIA = 24 * 60 * 60 * 1000
+const FIN_COMPRA = Date.parse(`${PROMO_ILIMITADO.ultimoDiaCompra}T04:00:00Z`) + DIA
+const FIN_COMPRA_FAMILIA = Date.parse(`${PROMO_ILIMITADO.ultimoDiaCompraFamilia}T04:00:00Z`) + DIA
+const finCompra = (familia) => (familia ? FIN_COMPRA_FAMILIA : FIN_COMPRA)
 
 /** ¿Es la de familia? (cualquiera de sus filas, también la de antes) */
 export function esPromoFamilia(paquete) {
   const c = paquete?.clave
   return (
     typeof c === 'string' &&
-    (c === PROMO_ILIMITADO.claveFamilia || c.startsWith(`${PROMO_ILIMITADO.claveFamilia}-h`))
+    (c === PROMO_ILIMITADO.claveFamilia || c.startsWith(`${PROMO_ILIMITADO.claveFamilia}-`))
   )
 }
 
@@ -69,6 +76,21 @@ export function claveFamiliaPara(hijos) {
   return `${PROMO_ILIMITADO.claveFamilia}-h${acotarHijos(hijos)}`
 }
 
+/**
+ * Hermanos que se suman DESPUÉS de pagar la promo (dueño, 15-11-2026): la
+ * familia que pagó 1 hijo y a los días agrega otro paga Bs 20 por él, no la
+ * promo entera otra vez. Filas `ilimitado-familia-2026-mas1` … `-mas4`.
+ */
+export function claveHermanosPara(n) {
+  const v = Math.min(Math.max(Math.floor(Number(n) || 0), 1), MAX_HIJOS_PROMO_FAMILIA - 1)
+  return `${PROMO_ILIMITADO.claveFamilia}-mas${v}`
+}
+
+/** ¿Es la fila de hermanos sumados después? */
+export function esHermanosDespues(clave) {
+  return typeof clave === 'string' && /^ilimitado-familia-2026-mas\d+$/.test(clave)
+}
+
 /** Bs 30 el primero y Bs 20 cada hermano: 1 → 30, 2 → 50, 3 → 70… */
 export function precioFamiliaPara(hijos) {
   return PROMO_ILIMITADO.precioFamilia + PROMO_ILIMITADO.precioHermano * (acotarHijos(hijos) - 1)
@@ -82,8 +104,18 @@ export function hijosDePromo(clave) {
   if (typeof clave !== 'string') return 0
   const m = clave.match(/^ilimitado-familia-2026-h(\d+)$/)
   if (m) return acotarHijos(m[1])
+  const mas = clave.match(/^ilimitado-familia-2026-mas(\d+)$/)
+  if (mas) return Math.max(0, Math.floor(Number(mas[1]) || 0))
   if (clave === PROMO_ILIMITADO.claveFamilia || clave === PROMO_ILIMITADO.clave) return HIJOS_PROMO
   return 0
+}
+
+/**
+ * Cuántos hijos tiene abiertos la cuenta sumando TODOS sus pagos de promo
+ * aprobados: la promo y los hermanos sumados después.
+ */
+export function hijosPagadosDe(claves) {
+  return (claves ?? []).reduce((t, c) => t + hijosDePromo(c), 0)
 }
 
 /** ¿La cuenta es de familia (papá/mamá) y no de maestro? */
@@ -91,15 +123,15 @@ export function esCuentaFamilia(profile) {
   return profile?.tipo_cuenta === 'familia'
 }
 
-/** ¿Todavía se puede comprar? */
-export function promoAbierta(ahora = Date.now()) {
-  return ahora < FIN_COMPRA
+/** ¿Todavía se puede comprar? (`familia`: la de las cuentas de familia) */
+export function promoAbierta(ahora = Date.now(), { familia = false } = {}) {
+  return ahora < finCompra(familia)
 }
 
 /** Días que quedan para comprarla, contando hoy (0 si ya cerró). */
-export function diasParaComprar(ahora = Date.now()) {
-  if (!promoAbierta(ahora)) return 0
-  return Math.ceil((FIN_COMPRA - ahora) / (24 * 60 * 60 * 1000))
+export function diasParaComprar(ahora = Date.now(), { familia = false } = {}) {
+  if (!promoAbierta(ahora, { familia })) return 0
+  return Math.ceil((finCompra(familia) - ahora) / DIA)
 }
 
 /**
@@ -107,18 +139,26 @@ export function diasParaComprar(ahora = Date.now()) {
  * muestran (no da créditos y rompería el «Bs./crédito»), va en su propia tarjeta.
  * Fuera de fecha, la promo desaparece aunque la base la tenga activa.
  */
-export function separarPromo(paquetes, { familia = false, hijos = 1, ahora = Date.now() } = {}) {
+export function separarPromo(
+  paquetes,
+  { familia = false, hijos = 1, pagados = 0, ahora = Date.now() } = {},
+) {
   const lista = paquetes ?? []
-  const abierta = promoAbierta(ahora)
-  // Familia: una opción por cantidad de hijos, de 1 a 5, en orden.
+  const abierta = promoAbierta(ahora, { familia })
+  // Familia: una opción por cantidad de hijos, de 1 a 5, en orden. Si ya pagó
+  // la promo, sólo los hermanos que faltan, a Bs 20 cada uno.
+  const despues = familia && pagados > 0
+  const clave = despues ? claveHermanosPara : claveFamiliaPara
+  const cuantas = despues ? MAX_HIJOS_PROMO_FAMILIA - 1 : MAX_HIJOS_PROMO_FAMILIA
   const opciones =
     familia && abierta
-      ? Array.from({ length: MAX_HIJOS_PROMO_FAMILIA }, (_, i) =>
-          lista.find((p) => p.clave === claveFamiliaPara(i + 1)),
+      ? Array.from({ length: cuantas }, (_, i) =>
+          lista.find((p) => p.clave === clave(i + 1)),
         ).filter(Boolean)
       : []
+  const quiere = despues ? hijos - pagados : hijos
   const promo = familia
-    ? (opciones.find((p) => p.clave === claveFamiliaPara(hijos)) ?? opciones[0] ?? null)
+    ? (opciones.find((p) => p.clave === clave(quiere)) ?? opciones[0] ?? null)
     : abierta
       ? (lista.find((p) => p.clave === PROMO_ILIMITADO.clave) ?? null)
       : null
@@ -140,6 +180,7 @@ export const HIJOS_PROMO = 5
 /** Fecha corta para los textos: «31 de diciembre». */
 export const VENCE_TEXTO = '31 de diciembre'
 export const ULTIMO_DIA_TEXTO = '22 de noviembre'
+export const ULTIMO_DIA_FAMILIA_TEXTO = '31 de diciembre'
 
 /** «1 hijo» / «3 hijos». */
 export function textoHijos(n) {

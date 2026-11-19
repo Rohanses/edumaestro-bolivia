@@ -36,6 +36,7 @@ import {
   nombreDe,
   variado,
 } from './cosas1.js'
+import { ayudaPorcentaje, caminoDe, erroresPorcentaje } from './porcentajes.js'
 
 export const SEP = ' · '
 
@@ -2140,12 +2141,14 @@ const V5 = {
       nombre: 'El mismo denominador',
       gen: {
         N: () => {
-          const d1 = pick([2, 3, 4]),
-            d2 = d1 * pick([2, 3])
+          const d1 = pick([2, 3, 4, 5, 6]),
+            d2 = d1 * pick([2, 3, 4]),
+            n1 = rnd(1, d1 - 1),
+            n2 = rnd(1, d2 - 1)
           return {
-            pregunta: `Para sumar 1/${d1} + 1/${d2}, ¿qué denominador común usas?`,
+            pregunta: `Para sumar ${n1}/${d1} + ${n2}/${d2}, ¿qué denominador común usas?`,
             correcta: d2,
-            ops: opciones(d2, [d1 + d2, d1, d2 * 2]),
+            ops: opciones(d2, [d1 + d2, d1, d2 * 2, d1 * d2]),
             pista: `${d2} se puede dividir entre ${d1}.`,
             hablar: '¿Qué denominador común?',
           }
@@ -2203,18 +2206,20 @@ const V5 = {
           }
         },
         P: () => {
-          const d1 = rnd(2, 4),
-            d2 = rnd(3, 6)
-          if (d1 === d2) return V5['mat-5-n-f1'][1].gen.P()
+          const d1 = rnd(2, 5),
+            d2 = rnd(3, 8)
+          if (d1 === d2 || mcm(d1, d2) > 24) return V5['mat-5-n-f1'][1].gen.P()
           const m = mcm(d1, d2)
-          const n = m / d1 + m / d2
+          const a = rnd(1, d1 - 1),
+            b = rnd(1, d2 - 1)
+          const n = (a * m) / d1 + (b * m) / d2
           const ok = reducir(n, m)
           return {
-            pregunta: `1/${d1} + 1/${d2} = ?`,
+            pregunta: `${a}/${d1} + ${b}/${d2} = ?`,
             correcta: ok,
             ops: opciones(
               ok,
-              [`2/${d1 + d2}`, `2/${m}`, `${n + 1}/${m}`].filter((x) => x !== ok),
+              [`${a + b}/${d1 + d2}`, `${a + b}/${m}`, `${n + 1}/${m}`].filter((x) => x !== ok),
             ),
             pista: `Pasa las dos a ${m}-avos y suma.`,
             hablar: 'Suma.',
@@ -2305,7 +2310,8 @@ const V5 = {
       nombre: 'Agudo, recto u obtuso',
       gen: {
         N: () => {
-          const g = pick([30, 45, 60, 90, 120, 135, 150])
+          // Cualquier abertura de 10° a 170° (antes 7 fijas); el recto sale más.
+          const g = Math.random() < 0.25 ? 90 : rnd(2, 34) * 5
           const ok = g < 90 ? 'Agudo' : g === 90 ? 'Recto' : 'Obtuso'
           return {
             pregunta: '¿Qué ángulo es?',
@@ -2317,7 +2323,7 @@ const V5 = {
           }
         },
         P: () => {
-          const g = pick([30, 45, 60, 90, 120, 135, 150, 180])
+          const g = Math.random() < 0.3 ? pick([90, 180]) : rnd(1, 35) * 5
           const ok = g < 90 ? 'Agudo' : g === 90 ? 'Recto' : g === 180 ? 'Llano' : 'Obtuso'
           return {
             pregunta: `Un ángulo de ${g}° es…`,
@@ -2328,7 +2334,7 @@ const V5 = {
           }
         },
         L: () => {
-          const a = pick([30, 40, 45, 50, 60, 70])
+          const a = rnd(2, 17) * 5
           const r = Math.random() < 0.5
           const ok = (r ? 90 : 180) - a
           return {
@@ -2364,6 +2370,18 @@ const V5 = {
             ['Los bordes de una hoja que se juntan', 'Perpendiculares'],
             ['Las agujas de una tijera abierta', 'Secantes'],
             ['Dos calles que se cruzan en diagonal', 'Secantes'],
+            ['Los dos cables del teleférico', 'Paralelas'],
+            ['Las cuerdas de una guitarra o un charango', 'Paralelas'],
+            ['La pata de la mesa y el piso', 'Perpendiculares'],
+            ['Las líneas de la cancha a los lados del arco', 'Paralelas'],
+            ['Las dos agujas del reloj a las 3 en punto', 'Perpendiculares'],
+            ['Las dos agujas del reloj a la 1 en punto', 'Secantes'],
+            ['Los escalones de una escalera', 'Paralelas'],
+            ['El borde de la pizarra y la pared del costado', 'Perpendiculares'],
+            ['Las dos ramas de la letra V', 'Secantes'],
+            ['Las dos rayas del signo =', 'Paralelas'],
+            ['Las dos rayas del signo +', 'Perpendiculares'],
+            ['Las dos rayas de la letra X', 'Secantes'],
           ])
           return {
             pregunta: `${c[0]}: ¿qué rectas forman?`,
@@ -2508,21 +2526,26 @@ const V5 = {
       nombre: 'Series que se multiplican',
       gen: {
         N: () => {
-          const a = rnd(1, 9)
-          const s = [a, a * 2, a * 4, a * 8]
+          const a = rnd(1, 9),
+            k = pick([2, 2, 3]),
+            h = rnd(1, 4)
+          const s = [a, a * k, a * k * k, a * k ** 3, a * k ** 4]
           return {
             tipo: 'serie',
-            serie: [...s, '?'],
-            pregunta: '¿Qué número sigue?',
-            correcta: a * 16,
-            ops: opciones(a * 16, [a * 12, a * 10, a * 32]),
-            pista: 'Cada número es el doble del anterior.',
+            serie: s.map((v, i) => (i === h ? '?' : v)),
+            pregunta: '¿Qué número falta?',
+            correcta: s[h],
+            ops: opciones(s[h], [s[h] + a, s[h - 1] + s[h - 1] / 2, s[h] * k]),
+            pista:
+              k === 2
+                ? 'Cada número es el doble del anterior.'
+                : 'Cada número es el triple del anterior.',
             hablar: '¿Qué sigue?',
           }
         },
         P: () => {
-          const a = rnd(1, 3),
-            k = pick([2, 3])
+          const a = rnd(1, 6),
+            k = pick([2, 3, 4, 5])
           const s = [a, a * k, a * k * k, a * k ** 3]
           return {
             tipo: 'serie',
@@ -2540,7 +2563,7 @@ const V5 = {
           }
         },
         L: () => {
-          const a = pick([128, 192, 256, 320, 384, 448, 512, 640]),
+          const a = rnd(4, 40) * 32,
             s = [a, a / 2, a / 4]
           return ordena({
             pregunta: `${s.join(', ')}… Toca en orden los tres que siguen.`,
@@ -2691,47 +2714,35 @@ const V6 = {
       nombre: 'Fracción, decimal y porcentaje',
       gen: {
         N: () => {
-          const c = pick([
-            ['1/2', '0,5'],
-            ['1/4', '0,25'],
-            ['3/4', '0,75'],
-            ['1/10', '0,1'],
-            ['1/5', '0,2'],
-            ['2/5', '0,4'],
-          ])
+          // 18-11-2026: antes eran 6 fracciones fijas; ahora cualquiera con
+          // denominador que da decimal exacto (2, 4, 5, 10, 20, 25, 50).
+          const d = pick([2, 4, 5, 10, 20, 25, 50])
+          const n = rnd(1, d - 1)
+          const ok = coma(n / d)
           return {
-            pregunta: `${c[0]} es igual a…`,
-            correcta: c[1],
-            ops: mezclar([
-              c[1],
-              ...mezclar(
-                ['0,5', '0,25', '0,75', '0,1', '0,2', '0,4', '1,2'].filter((x) => x !== c[1]),
-              ).slice(0, 3),
+            pregunta: `${n}/${d} es igual a…`,
+            correcta: ok,
+            ops: opciones(ok, [
+              coma((n * 10) / d),
+              coma(n / d / 10),
+              `${n},${d}`,
+              coma(Math.round((n / d + 0.1) * 100) / 100),
             ]),
-            pista: 'Divide el de arriba entre el de abajo.',
-            hablar: `${c[0]} es igual a`,
+            pista: `Divide ${n} entre ${d}. Truco: busca una fracción igual con 10 o 100 abajo.`,
+            hablar: `${n} sobre ${d} es igual a`,
           }
         },
         P: () => {
-          const c = pick([
-            ['0,5', '50 %'],
-            ['0,25', '25 %'],
-            ['0,75', '75 %'],
-            ['0,1', '10 %'],
-            ['0,2', '20 %'],
-            ['0,4', '40 %'],
-          ])
+          const c = rnd(1, 99)
+          const dec = coma(c / 100)
+          const desde = pick(['dec', 'frac'])
+          const pregunta = desde === 'dec' ? `${dec} es igual a…` : `${c}/100 es igual a…`
           return {
-            pregunta: `${c[0]} es igual a…`,
-            correcta: c[1],
-            ops: mezclar([
-              c[1],
-              ...mezclar(
-                ['50 %', '25 %', '75 %', '10 %', '20 %', '40 %', '5 %'].filter((x) => x !== c[1]),
-              ).slice(0, 3),
-            ]),
-            pista: 'Multiplica por 100.',
-            hablar: `${c[0]} es igual a`,
+            pregunta,
+            correcta: `${c} %`,
+            ops: opciones(`${c} %`, [coma(c / 10) + ' %', `${c * 10} %`, dec + ' %']),
+            pista: 'Porcentaje es «de cada 100»: multiplica el decimal por 100.',
+            hablar: pregunta,
           }
         },
         L: () => {
@@ -2741,8 +2752,69 @@ const V6 = {
             pregunta: `El ${p} % de ${n} = ?`,
             correcta: (p * n) / 100,
             ops: opciones((p * n) / 100, [p + n, (p * n) / 10, (p * n) / 100 + 10, n - p]),
-            pista: p === 50 ? 'La mitad.' : p === 25 ? 'La cuarta parte.' : `${p} de cada 100.`,
+            pista: caminoDe(p, n),
+            ...ayudaPorcentaje(p, n),
+            errores: erroresPorcentaje(p, n, 'parte'),
             hablar: `El ${p} por ciento de ${n}`,
+          }
+        },
+      },
+    },
+    {
+      // 19-11-2026 (dueño: «un apoyo coherente para solucionar porcentajes»):
+      // un camino de a poco. 🌱 mitad, cuarta y 10 %; 🌿 de 10 en 10 y 75 %;
+      // ⭐ descuentos, donde además hay que restar. Siempre con la cuadrícula.
+      clave: 'porc6',
+      nombre: 'Ofertas y porcentajes',
+      gen: {
+        N: () => {
+          const p = pick([50, 25, 10]),
+            n = rnd(2, 12) * 20
+          const pregunta = `En la tienda había ${n} cuadernos y se vendió el ${p} %. ¿Cuántos cuadernos se vendieron?`
+          return {
+            pregunta,
+            visual: `<div class="visual grande">📒</div>`,
+            correcta: (p * n) / 100,
+            ops: opciones((p * n) / 100, [n - p, p, (p * n) / 10, (p * n) / 100 + 10]),
+            pista: caminoDe(p, n),
+            ...ayudaPorcentaje(p, n),
+            errores: erroresPorcentaje(p, n, 'parte'),
+            hablar: `Había ${n} cuadernos y se vendió el ${p} por ciento. ¿Cuántos se vendieron?`,
+          }
+        },
+        P: () => {
+          const p = pick([20, 30, 40, 60, 75, 5]),
+            n = rnd(2, 10) * 20
+          const r = (p * n) / 100
+          return {
+            pregunta: `De ${n} estudiantes, el ${p} % vino en micro. ¿Cuántos vinieron en micro?`,
+            visual: `<div class="visual grande">🚌</div>`,
+            correcta: r,
+            ops: opciones(r, [n - p, (p * n) / 10, r + n / 10, p]),
+            pista: caminoDe(p, n),
+            ...ayudaPorcentaje(p, n),
+            errores: erroresPorcentaje(p, n, 'parte'),
+            hablar: `De ${n} estudiantes, el ${p} por ciento vino en micro. ¿Cuántos son?`,
+          }
+        },
+        L: () => {
+          const p = pick([10, 20, 25, 30, 50]),
+            precio = rnd(4, 20) * 10,
+            cosa = pick(['Una chompa', 'Un par de zapatillas', 'Una mochila', 'Una pelota'])
+          const pago = precio - (precio * p) / 100
+          return {
+            pregunta: `${cosa} cuesta ${bs(precio)} y tiene ${p} % de descuento. ¿Cuánto pagas?`,
+            visual: `<div class="visual grande">🏷️</div>`,
+            correcta: bs(pago),
+            ops: opciones(bs(pago), [
+              bs((precio * p) / 100),
+              bs(precio > p ? precio - p : precio + p),
+              bs(precio),
+            ]),
+            pista: `${caminoDe(p, precio)} Ese es el descuento: réstalo del precio.`,
+            ...ayudaPorcentaje(p, precio, 'descuento'),
+            errores: erroresPorcentaje(p, precio, 'descuento', bs),
+            hablar: `${cosa} cuesta ${precio} bolivianos con ${p} por ciento de descuento. ¿Cuánto pagas?`,
           }
         },
       },
@@ -2788,7 +2860,7 @@ const V6 = {
           const t = rnd(-8, 20)
           return {
             pregunta: '¿Qué temperatura marca?',
-            visual: termometro(t - (t % 5 === 0 ? 0 : 0)),
+            visual: termometro(t),
             correcta: `${ent(t)} °C`,
             ops: opciones(
               `${ent(t)} °C`,
@@ -2807,7 +2879,7 @@ const V6 = {
           const f = baja ? t - c : t + c
           return {
             pregunta: `Hacía ${ent(t)} °C y ${baja ? 'bajó' : 'subió'} ${c} grados. ¿Cuánto hace ahora?`,
-            visual: termometro(t),
+            visual: termometro(t, [f]),
             correcta: `${ent(f)} °C`,
             ops: opciones(
               `${ent(f)} °C`,
@@ -2949,7 +3021,19 @@ const V6 = {
           }
         },
         L: () => {
-          const P = rnd(5, 15) * 4
+          if (Math.random() < 0.5) {
+            const a = rnd(6, 20),
+              b = rnd(2, a - 1),
+              P2 = 2 * (a + b)
+            return {
+              pregunta: `Un terreno rectangular tiene ${P2} m de perímetro y mide ${a} m de largo. ¿Cuánto mide de ancho?`,
+              correcta: `${b} m`,
+              ops: opciones(`${b} m`, [`${P2 - a} m`, `${P2 / 2} m`, `${b + 2} m`]),
+              pista: `La mitad del perímetro (${P2 / 2}) es largo + ancho. Quítale el largo.`,
+              hablar: '¿Cuánto mide de ancho?',
+            }
+          }
+          const P = rnd(5, 25) * 4
           return {
             pregunta: `Un cuadrado tiene ${P} m de perímetro. ¿Cuánto mide cada lado?`,
             correcta: `${P / 4} m`,
@@ -3020,17 +3104,24 @@ const V6 = {
       nombre: 'Convierte en la ferretería',
       gen: {
         N: () => {
-          const n = rnd(2, 20) / 2
+          const [cosa, de, a, f] = pick([
+            ['cable', 'm', 'cm', 100],
+            ['manguera', 'm', 'cm', 100],
+            ['tornillo', 'cm', 'mm', 10],
+            ['camino', 'km', 'm', 1000],
+            ['tubo', 'm', 'mm', 1000],
+          ])
+          const n = rnd(2, 30) / 2
           return {
-            pregunta: `${coma(n)} m de cable = ? cm`,
-            correcta: n * 100,
-            ops: opciones(n * 100, [n * 10, n * 1000, n * 100 + 50]),
-            pista: 'Multiplica por 100.',
-            hablar: 'Metros a centímetros.',
+            pregunta: `${coma(n)} ${de} de ${cosa} = ? ${a}`,
+            correcta: n * f,
+            ops: opciones(n * f, [n * (f / 10 || 1), n * f * 10, n * f + f / 2]),
+            pista: `1 ${de} = ${f} ${a}: multiplica por ${f}.`,
+            hablar: `${de} a ${a}.`,
           }
         },
         P: () => {
-          const g = rnd(1, 19) * 250
+          const g = rnd(1, 79) * 125
           return {
             pregunta: `${g} g de clavos = ? kg`,
             correcta: coma(g / 1000),
@@ -3040,7 +3131,7 @@ const V6 = {
           }
         },
         L: () => {
-          const ml = rnd(1, 15) * 250
+          const ml = rnd(1, 59) * 125
           return {
             pregunta: `${ml} ml de pintura = ? litros`,
             correcta: coma(ml / 1000),
@@ -3060,14 +3151,20 @@ const V6 = {
       nombre: '¿Qué conviene?',
       gen: {
         N: () => {
-          const a = rnd(2, 4),
-            b = a * 1000 + pick([-200, 200, 500, -500])
+          const [q, gr, ch, f] = pick([
+            ['pesa más', 'kg', 'g', 1000],
+            ['es más largo', 'm', 'cm', 100],
+            ['tiene más', 'litros', 'ml', 1000],
+            ['es más lejos', 'km', 'm', 1000],
+          ])
+          const a = rnd(1, 9),
+            b = a * f + pick([-1, 1]) * pick([f / 10, f / 5, f / 4, f / 2])
           return {
-            pregunta: `¿Qué pesa más: ${a} kg o ${b} g?`,
-            correcta: b > a * 1000 ? `${b} g` : `${a} kg`,
-            ops: [`${a} kg`, `${b} g`],
-            pista: `${a} kg = ${a * 1000} g.`,
-            hablar: '¿Qué pesa más?',
+            pregunta: `¿Qué ${q}: ${a} ${gr} o ${b} ${ch}?`,
+            correcta: b > a * f ? `${b} ${ch}` : `${a} ${gr}`,
+            ops: [`${a} ${gr}`, `${b} ${ch}`],
+            pista: `${a} ${gr} = ${a * f} ${ch}.`,
+            hablar: `¿Qué ${q}?`,
           }
         },
         P: () => {
@@ -3116,17 +3213,23 @@ const V6 = {
       nombre: 'Patrones con fósforos',
       gen: {
         N: () => {
-          const n = rnd(4, 12)
+          const n = rnd(4, 25)
+          const [fig, l] = pick([
+            ['cuadrados', 4],
+            ['pentágonos', 5],
+            ['hexágonos', 6],
+          ])
+          const ok = (l - 1) * n + 1
           return {
-            pregunta: `Con fósforos: 1 cuadrado usa 4, 2 cuadrados en fila usan 7, 3 usan 10. ¿Cuántos para ${n}?`,
-            correcta: 3 * n + 1,
-            ops: opciones(3 * n + 1, [4 * n, 3 * n, 3 * n + 4]),
-            pista: 'Cada cuadrado nuevo suma 3 fósforos.',
-            hablar: `¿Cuántos para ${n} cuadrados?`,
+            pregunta: `${mayus(fig)} de fósforos en fila: 1 usa ${l}, 2 usan ${2 * l - 1}, 3 usan ${3 * l - 2}. ¿Cuántos fósforos para ${n}?`,
+            correcta: ok,
+            ops: opciones(ok, [l * n, (l - 1) * n, ok + l - 1]),
+            pista: `Cada figura nueva comparte un fósforo con la anterior: suma ${l - 1}.`,
+            hablar: `¿Cuántos para ${n} ${fig}?`,
           }
         },
         P: () => {
-          const n = rnd(5, 12)
+          const n = rnd(5, 30)
           return {
             pregunta: `Triángulos en fila: 1 usa 3, 2 usan 5, 3 usan 7. ¿Cuántos fósforos para ${n}?`,
             correcta: 2 * n + 1,
@@ -3212,6 +3315,16 @@ const V6 = {
             ['El porcentaje de votos de cada candidato', 'Torta'],
             ['La lluvia de cada mes', 'Barras'],
             ['Qué parte del día dedicas a cada actividad', 'Torta'],
+            ['Cuántos goles metió cada equipo del campeonato', 'Barras'],
+            ['Qué parte de la torta comió cada hermano', 'Torta'],
+            ['Cuántos estudiantes hay en cada curso', 'Barras'],
+            ['El porcentaje de la clase que prefiere cada fruta', 'Torta'],
+            ['La temperatura máxima de cada día de la semana', 'Barras'],
+            ['Qué parte del terreno se siembra con papa, maíz y haba', 'Torta'],
+            ['Cuántos panes vendió la panadería cada día', 'Barras'],
+            ['De qué está hecha la basura de la casa (en porcentajes)', 'Torta'],
+            ['La altura de cada estudiante del grupo', 'Barras'],
+            ['Qué parte del presupuesto de la fiesta va a comida, música y adornos', 'Torta'],
           ])
           return {
             pregunta: `${c[0]}: ¿qué gráfico conviene?`,

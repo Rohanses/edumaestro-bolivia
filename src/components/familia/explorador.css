@@ -1,0 +1,458 @@
+/* El rincón del explorador (banderas y capitales). Colores de mapa antiguo. */
+.juegos-familia .expl-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  padding: 10px 14px;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(135deg, #0f5e73, #1b8a8f);
+  box-shadow: 0 2px 8px rgb(15 94 115 / 25%);
+}
+.juegos-familia .expl-tarjeta-banderas {
+  display: grid;
+  grid-template-columns: repeat(2, 26px);
+  gap: 3px;
+  flex: none;
+}
+.juegos-familia .expl-tarjeta-banderas img {
+  width: 26px;
+  height: 19px;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 50%);
+}
+.juegos-familia .expl-tarjeta > span:nth-child(2) {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.juegos-familia .expl-tarjeta small {
+  color: #d8f3ef;
+  font-weight: 700;
+  font-size: 13px;
+}
+.juegos-familia .expl-tarjeta i {
+  font-style: normal;
+  font-size: 26px;
+}
+
+.juegos-familia .expl {
+  display: grid;
+  gap: 14px;
+}
+.juegos-familia .expl .salir {
+  justify-self: start;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--color-primary);
+  background: var(--color-card);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+}
+.juegos-familia .expl-cab {
+  border-radius: 20px;
+  padding: 16px;
+  color: #3b2a12;
+  background: linear-gradient(135deg, #f7e7c4, #efd59b);
+  box-shadow: inset 0 0 0 2px #d9b46a;
+}
+.juegos-familia .expl-cab h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+.juegos-familia .expl-cab p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.juegos-familia .expl-viajes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.juegos-familia .expl-viaje {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  border: 2px solid var(--color-border);
+  border-radius: 14px;
+  padding: 8px 4px;
+  background: var(--color-card);
+  color: var(--color-slate-800);
+}
+.juegos-familia .expl-viaje span {
+  font-size: 24px;
+}
+.juegos-familia .expl-viaje b {
+  font-size: 14px;
+}
+.juegos-familia .expl-viaje small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-slate-500);
+}
+.juegos-familia .expl-viaje.activo {
+  border-color: #1b8a8f;
+  background: #e6f6f4;
+}
+.juegos-familia .expl-sub {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-slate-700);
+}
+.juegos-familia .expl-modos {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .expl-modo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 16px;
+  padding: 12px 14px;
+  text-align: left;
+  background: var(--color-card);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 8%);
+  color: var(--color-slate-800);
+}
+.juegos-familia .expl-modo > span:first-child {
+  font-size: 28px;
+}
+.juegos-familia .expl-modo > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+}
+.juegos-familia .expl-modo small {
+  color: var(--color-slate-500);
+  font-size: 13px;
+}
+.juegos-familia .expl-modo i {
+  font-style: normal;
+  color: #1b8a8f;
+}
+.juegos-familia .expl-h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--color-slate-800);
+}
+.juegos-familia .expl-pasaporte {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  border-radius: 16px;
+  padding: 10px;
+  background: #1f3a5f;
+}
+.juegos-familia .expl-sello {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  border-radius: 10px;
+  padding: 6px 4px;
+  text-align: center;
+  background: #f8f2e2;
+  color: #3b2a12;
+}
+.juegos-familia .expl-sello img {
+  width: 54px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
+  opacity: 0.55;
+}
+.juegos-familia .expl-sello.ok img {
+  opacity: 1;
+}
+.juegos-familia .expl-sello span {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.juegos-familia .expl-sello small {
+  font-size: 11px;
+  color: #7a6440;
+}
+.juegos-familia .expl-sello.ok small {
+  color: #b3261e;
+  font-weight: 800;
+}
+.juegos-familia .expl-sello.ok::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #b3261e;
+  border-radius: 50%;
+  transform: rotate(-15deg);
+  opacity: 0.8;
+}
+.juegos-familia .expl-leyenda {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-slate-500);
+}
+
+/* Durante la ronda */
+.juegos-familia .expl-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 800;
+  color: var(--color-slate-700);
+}
+.juegos-familia .expl-pregunta {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  border-radius: 20px;
+  padding: 16px;
+  background: var(--color-card);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 8%);
+  text-align: center;
+}
+.juegos-familia .expl-pregunta h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-slate-800);
+}
+.juegos-familia .expl-bandera {
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 15%),
+    0 2px 6px rgb(0 0 0 / 15%);
+}
+.juegos-familia .expl-bandera.grande {
+  width: min(240px, 70vw);
+}
+.juegos-familia .expl-pais {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 20px;
+}
+.juegos-familia .expl-ops {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.juegos-familia .expl-op {
+  min-height: 56px;
+  border: 2px solid var(--color-border);
+  border-radius: 14px;
+  padding: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  background: var(--color-card);
+  color: var(--color-slate-800);
+  transition: transform 0.1s;
+}
+.juegos-familia .expl-op:active {
+  transform: scale(0.97);
+}
+.juegos-familia .expl-ops.banderas .expl-op {
+  display: grid;
+  place-items: center;
+}
+.juegos-familia .expl-ops.banderas .expl-bandera {
+  width: 100%;
+  max-width: 150px;
+}
+.juegos-familia .expl-op.mala {
+  opacity: 0.4;
+  border-color: #e3a29c;
+  text-decoration: line-through;
+}
+.juegos-familia .expl-op.ok {
+  border-color: #286b48;
+  background: #e5f4ea;
+}
+.juegos-familia .expl-op:disabled:not(.ok):not(.mala) {
+  opacity: 0.5;
+}
+.juegos-familia .expl-bien,
+.juegos-familia .expl-mal {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  border-radius: 16px;
+  padding: 12px 14px;
+  text-align: center;
+}
+.juegos-familia .expl-bien {
+  background: #e5f4ea;
+  color: #1d4d34;
+  font-weight: 700;
+}
+.juegos-familia .expl-mal {
+  background: #fdf0e3;
+  color: #7a4512;
+  font-weight: 700;
+}
+.juegos-familia .expl-bien p,
+.juegos-familia .expl-mal p {
+  margin: 0;
+}
+.juegos-familia .expl-mal .expl-bandera {
+  width: 72px;
+}
+.juegos-familia .expl-nota {
+  font-weight: 600;
+  font-size: 14px;
+}
+.juegos-familia .expl-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-weight: 800;
+  color: #fff;
+  background: #1b8a8f;
+}
+.juegos-familia .expl-btn.claro {
+  color: #1b8a8f;
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 2px #1b8a8f;
+}
+.juegos-familia .expl-fin {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  border-radius: 20px;
+  padding: 24px 16px;
+  text-align: center;
+  background: var(--color-card);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 8%);
+}
+.juegos-familia .expl-fin-ic {
+  font-size: 48px;
+}
+.juegos-familia .expl-fin h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.juegos-familia .expl-fin p {
+  margin: 0;
+}
+.juegos-familia .expl-fin-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* Globo terráqueo */
+.juegos-familia .terraqueo {
+  position: relative;
+  width: min(300px, 82vw);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+}
+.juegos-familia .terraqueo svg {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  filter: drop-shadow(0 6px 12px rgb(20 50 80 / 30%));
+  overflow: hidden;
+  border-radius: 50%;
+}
+.juegos-familia .terraqueo-espera,
+.juegos-familia .terraqueo-cargando {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--color-slate-500);
+}
+.juegos-familia .terraqueo-cargando {
+  position: absolute;
+  inset: 0;
+}
+.juegos-familia .terraqueo-reticula {
+  fill: none;
+  stroke: rgb(255 255 255 / 25%);
+  stroke-width: 0.5;
+}
+.juegos-familia .terraqueo-pais {
+  fill: #e9dcb8;
+  stroke: #9c8a63;
+  stroke-width: 0.4;
+}
+.juegos-familia .terraqueo-pais.foco {
+  fill: #fff;
+  stroke: #3d2a12;
+  stroke-width: 0.9;
+}
+.juegos-familia .terraqueo-pais.marcado {
+  fill: #c9c2b4;
+  stroke: #8a2f28;
+  stroke-width: 0.9;
+}
+.juegos-familia .terraqueo-capital circle {
+  fill: #b3261e;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.juegos-familia .terraqueo-capital text {
+  font-size: 11px;
+  font-weight: 800;
+  fill: #1a1714;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+}
+.juegos-familia .terraqueo-borde {
+  fill: none;
+  stroke: #3d2a12;
+  stroke-width: 1.1;
+}
+.juegos-familia .terraqueo-zoom {
+  position: absolute;
+  right: -4px;
+  bottom: 4px;
+  display: grid;
+  gap: 6px;
+}
+.juegos-familia .terraqueo-zoom button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  color: #1b8a8f;
+  background: var(--color-card);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 20%);
+}
+.juegos-familia .expl-oir {
+  margin-left: 8px;
+  border: 0;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+  vertical-align: middle;
+  background: #e6f6f4;
+}
