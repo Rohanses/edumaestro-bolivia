@@ -10,6 +10,8 @@ import {
   armarRonda,
   banderaDe,
   pistaExplorador,
+  esChico,
+  modosPara,
   tocoElPais,
   sellosDelViaje,
 } from './explorador.js'
@@ -103,5 +105,15 @@ describe('el rincón del explorador (banderas y capitales)', () => {
     expect(tocoElPais(q.pais, '999', 10)).toBe(false)
     const s = { x: 1 }
     expect(anotar(s, q, true)).toBe(s)
+  })
+
+  it('1.° y 2.°: sólo lo que se resuelve mirando, y el sello con la bandera', () => {
+    expect(esChico(1)).toBe(true)
+    expect(esChico(3)).toBe(false)
+    expect(modosPara(2).map((m) => m.k)).toEqual(['elige', 'globo'])
+    expect(modosPara(4).map((m) => m.k)).toContain('capital')
+    const [q] = armarRonda('sud', 'elige')
+    expect(anotar({}, q, true, { soloBandera: true })[q.pais.cod].sello).toBe(true)
+    expect(anotar({}, q, true)[q.pais.cod].sello).toBeUndefined()
   })
 })
