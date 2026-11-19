@@ -142,12 +142,17 @@ function Portada({
                 aria-pressed={g === grado}
                 onClick={() => onGrado(g)}
               >
-                {g}.°{g === Number(hijo.grado) ? <small>Su curso</small> : <small>¡Abierto!</small>}
+                {/* Dueño, 19-11-2026: «¿segundo de Inicial o de Primaria?». */}
+                {g}.° Prim.
+                {g === Number(hijo.grado) ? <small>Su curso</small> : <small>¡Abierto!</small>}
               </button>
             ))}
             {haySig ? (
-              <span className="pt-curso cerrado" title={`Se abre al superar ${sig - 1}.°`}>
-                🔒 {sig}.°<small>Al superar {sig - 1}.°</small>
+              <span
+                className="pt-curso cerrado"
+                title={`Se abre al superar ${sig - 1}.° de Primaria`}
+              >
+                🔒 {sig}.° Prim.<small>Al superar {sig - 1}.°</small>
               </span>
             ) : null}
           </div>
@@ -307,21 +312,34 @@ function Ronda({ juego, hijo, grado, modo, id, nivel, cabeza, compa, onSalir, on
               <button type="button" className="pt-btn sec" onClick={darPista}>
                 💡 Pista
               </button>
+              {juego.deshacer ? (
+                <button
+                  type="button"
+                  className="pt-btn sec"
+                  disabled={!juego.deshacer(reto, valor)}
+                  onClick={() => {
+                    const v = juego.deshacer(reto, valor)
+                    if (v) cambiar(v)
+                  }}
+                >
+                  ↩ Borrar
+                </button>
+              ) : null}
               {marca.fallos >= 2 ? (
                 <button type="button" className="pt-btn sec" onClick={verRespuesta}>
                   Ver cómo es
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  className="pt-btn sec"
-                  onClick={() =>
-                    cambiar(juego.limpiar ? juego.limpiar(reto, valor) : juego.inicial(reto))
-                  }
-                >
-                  Limpiar
-                </button>
-              )}
+              ) : null}
+              {/* «Limpiar» siempre está: antes desaparecía al segundo error. */}
+              <button
+                type="button"
+                className="pt-btn sec"
+                onClick={() =>
+                  cambiar(juego.limpiar ? juego.limpiar(reto, valor) : juego.inicial(reto))
+                }
+              >
+                Limpiar
+              </button>
               <button type="button" className="pt-btn" onClick={revisar}>
                 Revisar
               </button>

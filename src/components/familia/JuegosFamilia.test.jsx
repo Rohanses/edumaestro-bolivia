@@ -437,8 +437,12 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('.barra-juego').textContent).toContain('Al patio')
     expect(document.querySelector('.avance-patio').textContent).toContain('3.°')
     const cursos = [...document.querySelectorAll('.pt-curso')].map((b) => b.textContent)
-    expect(cursos).toEqual(['3.°Su curso', '4.°¡Abierto!', '🔒 5.°Al superar 4.°'])
-    fireEvent.click(boton('4.°¡Abierto!'))
+    expect(cursos).toEqual([
+      '3.° Prim.Su curso',
+      '4.° Prim.¡Abierto!',
+      '🔒 5.° Prim.Al superar 4.°',
+    ])
+    fireEvent.click(boton('4.° Prim.¡Abierto!'))
     fireEvent.click(document.querySelector('.pt-modo'))
     expect(document.querySelector('.chip-juego').textContent).toContain('· 4.°')
   })
