@@ -41,7 +41,10 @@ BEGIN
   ),
   promo AS (
     SELECT c.user_id,
-           max(COALESCE((substring(c.paquete_clave FROM '-h(\d+)$'))::int, 5)) AS hijos
+           -- La promo (-hN) y los hermanos sumados después (-masN) se suman;
+           -- la de antes sin sufijo abre 5 (src/lib/promoIlimitado.js).
+           sum(COALESCE((substring(c.paquete_clave FROM '-h(\d+)$'))::int,
+                        (substring(c.paquete_clave FROM '-mas(\d+)$'))::int, 5)) AS hijos
       FROM comprobantes_pago c
      WHERE c.estado = 'aprobado' AND c.paquete_clave LIKE 'ilimitado-familia-2026%'
      GROUP BY c.user_id
