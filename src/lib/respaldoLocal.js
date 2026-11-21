@@ -41,6 +41,9 @@ export const CAMPOS_PERFIL_RESPALDO = [
   'unidad_educativa',
   'distrito',
   'rol',
+  // Sin señal, la cuenta de familia tiene que seguir yendo a su espacio y no
+  // al Inicio del maestro (App.jsx, RutaProtegida). No es saldo ni plan.
+  'tipo_cuenta',
 ]
 
 export function nombreBase(userId) {
