@@ -53,10 +53,12 @@ function Cargando() {
 const esFamilia = (profile) => profile?.tipo_cuenta === 'familia'
 
 function RutaProtegida({ children, conBienvenida = false }) {
-  const { user, profile, loading } = useAuth()
+  const { user, identidad, loading } = useAuth()
   if (loading) return <Cargando />
   if (!user) return <Navigate to="/login" replace />
-  if (esFamilia(profile)) return <Navigate to="/familia" replace />
+  // `identidad` = el perfil del servidor o, sin señal, el guardado en el
+  // celular: una familia sin internet tampoco entra al espacio del maestro.
+  if (esFamilia(identidad)) return <Navigate to="/familia" replace />
   // Google vuelve a /dashboard: quien venía de crear su cuenta sigue en el
   // paso 2 del registro (ver lib/registroPasos.js).
   if (conBienvenida && hayBienvenida()) return <Navigate to="/bienvenida" replace />
@@ -64,9 +66,9 @@ function RutaProtegida({ children, conBienvenida = false }) {
 }
 
 function RutaPublica({ children }) {
-  const { user, profile, loading } = useAuth()
+  const { user, identidad, loading } = useAuth()
   if (loading) return <Cargando />
-  if (user && esFamilia(profile)) return <Navigate to="/familia" replace />
+  if (user && esFamilia(identidad)) return <Navigate to="/familia" replace />
   // Recién registrado: sigue con los pasos 2 y 3 en vez de ir al Inicio.
   if (user) return <Navigate to={hayBienvenida() ? '/bienvenida' : '/dashboard'} replace />
   return children

@@ -57,6 +57,11 @@ describe('qué se guarda del perfil', () => {
     expect(CAMPOS_PERFIL_RESPALDO).toContain('nombre_completo')
   })
 
+  it('guarda si la cuenta es de familia, para que sin señal no entre al espacio del maestro', () => {
+    const identidad = soloIdentidad({ ...PERFIL_DEL_SERVIDOR, tipo_cuenta: 'familia' })
+    expect(identidad.tipo_cuenta).toBe('familia')
+  })
+
   it('guarda y devuelve la identidad marcada como local', async () => {
     await guardarPerfil('u1', PERFIL_DEL_SERVIDOR)
     const guardado = await leerPerfil('u1')
