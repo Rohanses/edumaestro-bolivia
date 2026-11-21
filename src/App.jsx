@@ -53,7 +53,7 @@ function Cargando() {
 const esFamilia = (profile) => profile?.tipo_cuenta === 'familia'
 
 function RutaProtegida({ children, conBienvenida = false }) {
-  const { user, profile, identidad, loading } = useAuth()
+  const { user, identidad, loading } = useAuth()
   if (loading) return <Cargando />
   if (!user) return <Navigate to="/login" replace />
   // `identidad` = el perfil del servidor o, sin señal, el guardado en el
