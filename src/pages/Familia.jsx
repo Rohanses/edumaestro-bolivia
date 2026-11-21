@@ -467,6 +467,10 @@ export default function Familia() {
           onInvitacion={(nuevos) => {
             // Invitación ya pagada (importada por el admin): sus hijos ya están.
             limpiarCodigoPendiente()
+            // La base acaba de marcar la cuenta como de familia: se relee el
+            // perfil para que desaparezca «← Mi Inicio de maestro» ya mismo,
+            // no recién al recargar la página.
+            refreshProfile()
             setConCodigo('')
             setPropios((ps) => [
               ...(ps ?? []).filter((x) => !nuevos.some((n) => n.id === x.id)),
