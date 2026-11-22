@@ -16,7 +16,7 @@ import {
   quitarAusencia,
   quitarLicenciasDesde,
   resumenEntregas,
-  semanasDeLaAusencia,
+  tareasDeLaAusencia,
 } from '../lib/ausenciasCuaderno.js'
 import { compartirPdf } from '../lib/compartirPdf.js'
 import { aISO } from '../lib/calendarioEscolar.js'
@@ -103,9 +103,9 @@ export default function AusenciasCuaderno({
         ausencia: datos,
       }),
     )
-    const n = semanasDeLaAusencia(clases, datos).length
+    const n = tareasDeLaAusencia(clases, datos).length
     toast(
-      `Listo: sus clases quedan con licencia (L)${n ? ` y tiene ${n} ${n === 1 ? 'semana' : 'semanas'} de tareas` : ''}.`,
+      `Listo: sus clases quedan con licencia (L)${n ? ` y tiene ${n} ${n === 1 ? 'tarea' : 'tareas'} (una cada dos clases)` : ''}.`,
       'exito',
     )
     setForm(null)
@@ -318,7 +318,7 @@ export default function AusenciasCuaderno({
                   className="mt-0.5 h-4 w-4 accent-primary"
                 />
                 <span>
-                  <strong>Carga reducida</strong>: sólo lo esencial de cada semana (para salud u
+                  <strong>Carga reducida</strong>: sólo lo esencial de cada tarea (para salud u
                   hospital).
                 </span>
               </label>
@@ -348,13 +348,14 @@ export default function AusenciasCuaderno({
           <ul className="mt-3 space-y-2">
             {conAusencia.map(({ s, clave }) => {
               const a = delCurso[clave]
-              const semanas = semanasDeLaAusencia(clases, a)
+              // Una tarea cada dos clases, como mucho 6 y sin repetir tema.
+              const semanas = tareasDeLaAusencia(clases, a)
               const resumen = resumenEntregas({
                 notasCurso: notas?.[curso.id],
                 clave,
                 clases: semanas.map((x) => x.clases[0]),
               })
-              const sinPdc = semanas.some((x) => !x.clases[0]?.productos?.length)
+              const sinPdc = semanas.some((x) => x.clases.some((c) => !c.productos?.length))
               const abiertas = entregasDe === clave
               return (
                 <li key={clave} className="rounded-xl border border-border bg-card p-3">
@@ -362,7 +363,7 @@ export default function AusenciasCuaderno({
                   <p className="text-xs text-slate-500">
                     {nombreMotivo(a.motivo)} · {ddmm(a.desde)} al {ddmm(a.hasta)}
                     {a.reducida ? ' · carga reducida' : ''} · {semanas.length}{' '}
-                    {semanas.length === 1 ? 'semana' : 'semanas'} de tareas
+                    {semanas.length === 1 ? 'tarea' : 'tareas'}
                     {semanas.length
                       ? ` · entregó ${resumen.completas + resumen.incompletas} de ${semanas.length}`
                       : ''}
@@ -418,14 +419,14 @@ export default function AusenciasCuaderno({
                     <div className="mt-3 space-y-2">
                       {sinPdc ? (
                         <p className="rounded-lg bg-accent-soft px-2 py-1.5 text-xs text-slate-700">
-                          Hay semanas sin PDC conectado: su entrega se guarda, pero sólo cuenta en
-                          el registro cuando conectes el PDC de esas semanas (paso 3).
+                          Hay tareas con clases sin PDC conectado: su entrega se guarda, pero sólo
+                          cuenta en el registro cuando conectes el PDC de esas clases (paso 3).
                         </p>
                       ) : null}
                       {semanas.map((sem) => (
                         <div key={sem.clave} className="rounded-lg border border-border p-2">
                           <p className="text-xs font-semibold text-slate-700">
-                            Semana {sem.numero}: {sem.tema || 'sin tema'}{' '}
+                            Tarea {sem.numero}: {sem.titulo || sem.tema || 'sin tema'}{' '}
                             <span className="font-normal text-slate-400">
                               · foto hasta el {ddmm(sem.entrega)}
                             </span>
@@ -477,7 +478,7 @@ export default function AusenciasCuaderno({
                       ))}
                       <p className="text-[11px] text-slate-500">
                         Completa = como si hubiera cumplido en clase · Incompleta = en proceso · No
-                        entregó = 0 en esa casilla. Sin marcar, la semana no cuenta ni a favor ni en
+                        entregó = 0 en esa casilla. Sin marcar, la tarea no cuenta ni a favor ni en
                         contra.
                       </p>
                     </div>

@@ -76,7 +76,7 @@ const semillaDe = (guia, clase) => `${guia?.id ?? 'guia'}-${clase?.numero ?? 1}`
 
 // ── Los pasatiempos ─────────────────────────────────────────────────────────
 
-const PASATIEMPOS = {
+export const PASATIEMPOS = {
   crucigrama: {
     nombre: 'Crucigrama',
     consigna: 'Lee las pistas y escribe una letra en cada casilla.',

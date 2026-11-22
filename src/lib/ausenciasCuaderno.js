@@ -361,6 +361,71 @@ export function semanasDeLaAusencia(clases = [], ausencia) {
   return semanas.map((s, i) => ({ ...s, numero: i + 1, entrega: domingoDe(s.clases.at(-1).fecha) }))
 }
 
+/** Cuántas tareas, como mucho (pedido del usuario, 22-11-2026). */
+export const MAX_TAREAS = 6
+const normal = (t) =>
+  String(t ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+
+/**
+ * Las tareas de la ausencia: UNA cada dos clases y como mucho seis, sin repetir
+ * tema (pedido del usuario, 22-11-2026: «que los temas no se repitan y que
+ * sean solo 6, como si cada dos clases diera una tarea»). Antes salía una por
+ * semana: doce tarjetas, muchas con el mismo tema y las mismas consignas.
+ *
+ * Las clases se reparten en tramos seguidos y cada tramo toma una clase con un
+ * tema que aún no salió; si ya salieron todos, una con otra guía (otra
+ * actividad del mismo tema). Si no queda nada nuevo, el tramo se suma al
+ * anterior: menos tareas, pero ninguna repetida. Cada tarea lleva TODAS las
+ * clases de su tramo, así su entrega se anota en todas (ponerEntregaSemana) y
+ * ninguna clase queda sin nota.
+ *
+ * Misma forma que semanasDeLaAusencia (clave, numero, tema, clases, entrega)
+ * y además `principal`: la clase de la que sale la consigna.
+ */
+export function tareasDeLaAusencia(clases = [], ausencia, { maximo = MAX_TAREAS } = {}) {
+  const todas = clases
+    .filter((c) => dentro(ausencia, c.fecha))
+    .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)))
+  if (!todas.length) return []
+  const n = Math.min(maximo, Math.ceil(todas.length / 2))
+  const tramos = Array.from({ length: n }, (_, i) =>
+    todas.slice(Math.round((i * todas.length) / n), Math.round(((i + 1) * todas.length) / n)),
+  )
+  const temas = new Set()
+  const guias = new Set()
+  const tareas = []
+  for (const tramo of tramos) {
+    const nueva =
+      tramo.find((c) => !temas.has(normal(c.tema))) ??
+      tramo.find((c) => c.guia?.titulo && !guias.has(normal(c.guia.titulo)))
+    if (!nueva) {
+      // Nada nuevo: sus clases se suman a la tarea anterior (o a la siguiente).
+      if (tareas.length) tareas.at(-1).clases.push(...tramo)
+      else tareas.pendientes = [...(tareas.pendientes ?? []), ...tramo]
+      continue
+    }
+    temas.add(normal(nueva.tema))
+    if (nueva.guia?.titulo) guias.add(normal(nueva.guia.titulo))
+    tareas.push({ principal: nueva, clases: [...(tareas.pendientes ?? []), ...tramo] })
+    tareas.pendientes = null
+  }
+  return tareas.map((t, i) => ({
+    clave: `t-${t.clases[0].fecha}`,
+    numero: i + 1,
+    tema: t.principal.tema,
+    titulo: t.principal.guia?.titulo || t.principal.tema,
+    principal: t.principal,
+    clases: t.clases,
+    // Las fotos, hasta el domingo de su última clase.
+    entrega: domingoDe(t.clases.at(-1).fecha),
+  }))
+}
+
 /** La entrega anotada de una semana y dimensión (la de su primera clase). */
 export const entregaDe = (notasCurso, clave, semana, dimension) =>
   notasCurso?.[semana.clases[0]?.fecha]?.[clave]?.[tareaId(dimension)] ?? ''
