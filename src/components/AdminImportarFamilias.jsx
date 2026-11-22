@@ -6,8 +6,12 @@ import Input from './ui/Input.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 import {
+  CLAVE_GRUPO_WHATSAPP,
   LUGAR_POR_DEFECTO,
   agruparFamilias,
+  enlaceGrupoValido,
+  faltan,
+  mensajeGrupo,
   cursoTexto,
   enlaceWhatsApp,
   leerHoja,
@@ -19,12 +23,13 @@ import {
   importarFamilias,
   invitacionesFamilia,
   marcarInvitacionEnviada,
+  marcarGrupoInvitacion,
   marcarPagoInvitacion,
   accesoInvitacion,
   borrarAccesoInvitacion,
   subirRespaldoInvitacion,
 } from '../lib/familiaQueries.js'
-import { urlComprobante } from '../lib/adminQueries.js'
+import { fetchConfigAdmin, guardarConfig, urlComprobante } from '../lib/adminQueries.js'
 
 const DEPARTAMENTOS = [
   'Chuquisaca',
@@ -65,6 +70,34 @@ export default function AdminImportarFamilias() {
   const repetidas = filas.reduce((s, f) => s + f.repetidas, 0)
 
   const { data: invitaciones, error } = useCarga(`adm-invitaciones|${version}`, invitacionesFamilia)
+
+  // Enlace del grupo de WhatsApp (22-11-2026): se guarda en app_config y va al
+  // final de cada invitación para que la familia se una al grupo enseguida.
+  const [versionGrupo, setVersionGrupo] = useState(0)
+  const { data: config } = useCarga(`adm-config-grupo|${versionGrupo}`, fetchConfigAdmin)
+  const grupoGuardado = config?.[CLAVE_GRUPO_WHATSAPP] ?? ''
+  const [grupoTexto, setGrupoTexto] = useState(null)
+  const grupoVisible = grupoTexto ?? grupoGuardado
+  const [guardandoGrupo, setGuardandoGrupo] = useState(false)
+
+  const guardarGrupo = async () => {
+    const limpio = enlaceGrupoValido(grupoVisible)
+    if (grupoVisible.trim() && !limpio) {
+      toast('Pega el enlace del grupo, el que empieza con chat.whatsapp.com/', 'error')
+      return
+    }
+    setGuardandoGrupo(true)
+    try {
+      await guardarConfig(CLAVE_GRUPO_WHATSAPP, limpio)
+      setGrupoTexto(null)
+      setVersionGrupo((v) => v + 1)
+      toast(limpio ? 'Enlace del grupo guardado' : 'Enlace del grupo quitado')
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setGuardandoGrupo(false)
+    }
+  }
   const sinActivar = error?.sinActivar
 
   const importar = async () => {
@@ -95,6 +128,52 @@ export default function AdminImportarFamilias() {
     } catch {
       /* el mensaje ya salió; la marca es sólo para la lista */
     }
+  }
+
+  // Grupo de WhatsApp (22-11-2026): mensaje aparte y marca a mano de quién
+  // ya está, porque WhatsApp no avisa quién se unió.
+  const grupoActivo = !invitaciones?.length || 'en_grupo' in invitaciones[0]
+  const avisoGrupo = (e) =>
+    toast(e.sinActivar ? 'Falta activar el registro del grupo en la base.' : e.message, 'error')
+  const enviarGrupo = async (inv) => {
+    const m = mensajeGrupo(inv, grupoGuardado)
+    if (!m) {
+      toast('Primero guarda el enlace del grupo de WhatsApp', 'error')
+      return
+    }
+    window.open(enlaceWhatsApp(inv.celular, m), '_blank', 'noopener')
+    if (inv.grupo_enviado) return
+    try {
+      await marcarGrupoInvitacion(inv.codigo, { enviado: true })
+      setVersion((v) => v + 1)
+    } catch (e) {
+      avisoGrupo(e)
+    }
+  }
+  const marcarEnGrupo = async (inv, esta) => {
+    setGuardando(inv.codigo)
+    try {
+      await marcarGrupoInvitacion(inv.codigo, { enGrupo: inv.en_grupo === esta ? null : esta })
+      setVersion((v) => v + 1)
+    } catch (e) {
+      avisoGrupo(e)
+    } finally {
+      setGuardando(null)
+    }
+  }
+
+  // «Enviar a los que faltan»: WhatsApp no deja mandar a muchos de una vez
+  // desde un enlace, así que cada toque abre el chat del siguiente que falta.
+  // `hechos` evita repetir al mismo mientras la lista se recarga.
+  const [hechos, setHechos] = useState(() => new Set())
+  const siguiente = (que) =>
+    faltan(invitaciones, que).filter((i) => !hechos.has(`${que}|${i.codigo}`))
+  const enviarSiguiente = (que) => {
+    const [inv] = siguiente(que)
+    if (!inv) return
+    setHechos((h) => new Set(h).add(`${que}|${inv.codigo}`))
+    if (que === 'grupo') enviarGrupo(inv)
+    else enviar(inv)
   }
 
   const borrar = async (inv) => {
@@ -197,11 +276,14 @@ export default function AdminImportarFamilias() {
         ? !i.canjeado
         : filtro === 'sin_pago'
           ? i.pagado !== true
-          : true,
+          : filtro === 'sin_grupo'
+            ? i.en_grupo !== true
+            : true,
   )
   const cuenta = {
     total: invitaciones?.length ?? 0,
     entraron: invitaciones?.filter((i) => i.canjeado).length ?? 0,
+    enGrupo: invitaciones?.filter((i) => i.en_grupo === true).length ?? 0,
     hijos: invitaciones?.reduce((s, i) => s + (i.hijos?.length ?? 0), 0) ?? 0,
     bs: invitaciones?.reduce((s, i) => s + Number(i.monto ?? 0), 0) ?? 0,
     cobrado:
@@ -319,6 +401,7 @@ export default function AdminImportarFamilias() {
               ['sin_enviar', 'Sin enviar'],
               ['sin_entrar', 'Todavía no entran'],
               ['sin_pago', 'Sin pago'],
+              ['sin_grupo', 'No están en el grupo'],
             ].map(([id, t]) => (
               <button
                 key={id}
@@ -331,6 +414,33 @@ export default function AdminImportarFamilias() {
             ))}
           </div>
         </div>
+        <div className="space-y-2 rounded-xl border border-border bg-success/5 p-3">
+          <p className="text-sm font-semibold text-slate-700">
+            👥 Grupo de WhatsApp de las familias
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <Input
+                aria-label="Enlace del grupo de WhatsApp"
+                placeholder="https://chat.whatsapp.com/..."
+                value={grupoVisible}
+                onChange={(e) => setGrupoTexto(e.target.value)}
+              />
+            </div>
+            <Button
+              loading={guardandoGrupo}
+              disabled={grupoTexto === null || grupoTexto === grupoGuardado}
+              onClick={guardarGrupo}
+            >
+              Guardar enlace
+            </Button>
+          </div>
+          <p className="text-xs text-slate-500">
+            {grupoGuardado
+              ? '✓ Guardado. Usa «👥 Invitar al grupo» en cada familia o el botón para todas las que faltan.'
+              : 'Pega aquí el enlace del grupo para poder mandarlo a las familias.'}
+          </p>
+        </div>
         {sinActivar ? (
           <p className="rounded-xl bg-accent/20 p-3 text-sm text-amber-800">
             Falta activar las invitaciones en la base de datos.
@@ -342,8 +452,44 @@ export default function AdminImportarFamilias() {
             {cuenta.total} familias · {cuenta.hijos} estudiantes · Bs {cuenta.bs} ·{' '}
             <strong className="text-success">{cuenta.entraron} ya entraron</strong> · cobrado Bs{' '}
             {cuenta.cobrado} de Bs {cuenta.bs}
+            {grupoActivo ? (
+              <>
+                {' · '}
+                <strong className="text-primary">{cuenta.enGrupo} en el grupo</strong>
+              </>
+            ) : null}
           </p>
         )}
+        {invitaciones?.length ? (
+          <div className="flex flex-wrap gap-2">
+            {[
+              ['invitacion', '📨 Enviar invitación a los que faltan', true],
+              [
+                'grupo',
+                '👥 Invitar al grupo a los que faltan',
+                Boolean(grupoGuardado) && grupoActivo,
+              ],
+            ].map(([que, texto, puede]) => {
+              const quedan = siguiente(que)
+              const total = faltan(invitaciones, que).length
+              return (
+                <Button
+                  key={que}
+                  size="sm"
+                  variant="secondary"
+                  disabled={!puede || !quedan.length}
+                  onClick={() => enviarSiguiente(que)}
+                >
+                  {quedan.length
+                    ? `${texto} (${quedan.length}) · sigue ${quedan[0].tutor || quedan[0].celular}`
+                    : total
+                      ? `${texto}: ya abriste a todos`
+                      : `${texto}: no falta nadie`}
+                </Button>
+              )
+            })}
+          </div>
+        ) : null}
         <ul className="divide-y divide-border">
           {lista.map((inv) => (
             <li key={inv.codigo} className="flex flex-col gap-2 py-3 text-sm">
@@ -423,6 +569,45 @@ export default function AdminImportarFamilias() {
                     </button>
                   ) : null}
                 </div>
+                {grupoActivo ? (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-medium text-slate-500">Grupo de WhatsApp:</span>
+                    <button
+                      type="button"
+                      disabled={!grupoGuardado}
+                      onClick={() => enviarGrupo(inv)}
+                      className="rounded-lg border border-success/40 bg-success/10 px-2.5 py-1 text-xs font-semibold text-success disabled:opacity-50"
+                    >
+                      👥 {inv.grupo_enviado ? 'Reenviar enlace' : 'Invitar al grupo'}
+                    </button>
+                    {inv.grupo_enviado ? <Badge variant="blue">Enlace enviado</Badge> : null}
+                    <span className="text-xs font-medium text-slate-500">¿Ya está?</span>
+                    <button
+                      type="button"
+                      disabled={guardando === inv.codigo}
+                      onClick={() => marcarEnGrupo(inv, true)}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                        inv.en_grupo === true
+                          ? 'border-success bg-success text-white'
+                          : 'border-border text-slate-600'
+                      }`}
+                    >
+                      ✓ Está
+                    </button>
+                    <button
+                      type="button"
+                      disabled={guardando === inv.codigo}
+                      onClick={() => marcarEnGrupo(inv, false)}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                        inv.en_grupo === false
+                          ? 'border-danger bg-danger text-white'
+                          : 'border-border text-slate-600'
+                      }`}
+                    >
+                      ✗ No está
+                    </button>
+                  </div>
+                ) : null}
               </div>
               {!inv.canjeado ? (
                 <div className="flex flex-wrap gap-1.5">
