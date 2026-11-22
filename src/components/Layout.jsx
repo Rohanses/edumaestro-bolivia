@@ -48,6 +48,7 @@ const ITEMS = [
   {
     to: '/historial',
     etiqueta: 'Mis PDC',
+    imagen: '/familia/3d/ic-escribir.webp',
     grupo: 'planificar',
     movil: true,
     icono: (
@@ -61,6 +62,8 @@ const ITEMS = [
   {
     to: '/cuaderno',
     etiqueta: 'Cuaderno',
+    etiquetaLarga: 'Mi Cuaderno',
+    imagen: '/familia/tiendita/cuaderno.webp',
     grupo: 'herramientas',
     // En la barra del celular: es donde se pasa lista y se evalúa cada día, y
     // escondido en «Más» costaba llegar (revisión del recorrido, 30-09-2026).
@@ -172,12 +175,46 @@ const ADMIN_ITEM = {
   ),
 }
 
-// Los bloques de la barra lateral, en orden. Lo que no tiene grupo va arriba.
-const GRUPOS = [
-  { id: 'planificar', titulo: 'Planificar' },
-  { id: 'herramientas', titulo: 'Herramientas' },
-  { id: 'cuenta', titulo: 'Mi cuenta' },
-]
+
+// Barra lateral de la computadora (dueño, 21-11-2026: «mejora todo hasta los
+// botones de la izquierda»). Eran diez entradas en tres bloques; ahora un botón
+// para crear el PDC, los dos productos con su imagen y lo demás plegado en
+// «Más herramientas», igual que en Inicio.
+const PRINCIPALES_PC = ['/dashboard', '/historial', '/cuaderno']
+const FUERA_DE_MAS = [...PRINCIPALES_PC, '/nuevo-pdc', '/ayuda', '/perfil']
+
+function MasLateral({ items }) {
+  const { pathname } = useLocation()
+  const dentro = items.some((i) => pathname.startsWith(i.to))
+  const [abierto, setAbierto] = useState(dentro)
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        aria-expanded={abierto || dentro}
+        onClick={() => setAbierto((v) => !v)}
+        className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-card/70"
+      >
+        <span className="flex items-center gap-3">
+          <span aria-hidden="true" className="w-5 text-center">🧰</span>
+          Más herramientas
+        </span>
+        <span aria-hidden="true" className={`transition-transform ${abierto || dentro ? 'rotate-90' : ''}`}>
+          ›
+        </span>
+      </button>
+      {(abierto || dentro) && (
+        <div className="ml-3 mt-1 flex flex-col gap-0.5 border-l border-border pl-2">
+          {items.map((item) => (
+            <ItemNav key={item.to} item={item} vertical />
+          ))}
+        </div>
+      )}
+      {/* El tema se cambia una vez en la vida: va con lo que se abre a pedido. */}
+      {(abierto || dentro) && <SelectorTema className="mt-3" />}
+    </div>
+  )
+}
 
 function ItemNav({ item, vertical, onNavegar }) {
   return (
@@ -196,16 +233,20 @@ function ItemNav({ item, vertical, onNavegar }) {
             }`
       }
     >
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth={1.8}
-      >
-        {item.icono}
-      </svg>
-      {vertical ? item.etiqueta : (item.etiquetaCorta ?? item.etiqueta)}
+      {vertical && item.imagen ? (
+        <img src={item.imagen} alt="" className="-my-1 h-7 w-7 object-contain" />
+      ) : (
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.8}
+        >
+          {item.icono}
+        </svg>
+      )}
+      {vertical ? (item.etiquetaLarga ?? item.etiqueta) : (item.etiquetaCorta ?? item.etiqueta)}
     </NavLink>
   )
 }
@@ -233,27 +274,30 @@ export default function Layout() {
         <div className="min-h-screen md:flex">
           {/* Sidebar escritorio */}
           <aside className="glass hidden md:flex md:flex-col md:w-60 md:shrink-0 border-y-0 border-l-0 p-4 sticky top-0 h-screen rounded-none">
-            <Logo size={40} conNombre className="mb-8 px-1" />
-            <nav className="flex flex-col gap-1 overflow-y-auto">
-              {items
-                .filter((item) => !item.grupo)
+            <Logo size={40} conNombre className="mb-6 px-1" />
+            <Link
+              to="/nuevo-pdc"
+              className="mb-4 flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-dark active:scale-[0.98]"
+            >
+              <span aria-hidden="true" className="text-lg leading-none">＋</span> Crear PDC
+            </Link>
+            {/* Sin overflow: con tres entradas ya no hace falta, y recortaba el
+                selector de tema, que es más ancho que la barra. */}
+            <nav className="flex flex-col gap-1">
+              {PRINCIPALES_PC.map((to) => items.find((i) => i.to === to))
+                .filter(Boolean)
                 .map((item) => (
                   <ItemNav key={item.to} item={item} vertical />
                 ))}
-              {GRUPOS.map((g) => (
-                <div key={g.id} className="mt-3 flex flex-col gap-1">
-                  <p className="px-3.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                    {g.titulo}
-                  </p>
-                  {items
-                    .filter((item) => item.grupo === g.id)
-                    .map((item) => (
-                      <ItemNav key={item.to} item={item} vertical />
-                    ))}
-                </div>
-              ))}
+              <MasLateral items={items.filter((i) => !FUERA_DE_MAS.includes(i.to))} />
             </nav>
-            <SelectorTema className="mt-auto pt-4" />
+            <div className="mt-auto pt-4">
+              {items
+                .filter((i) => i.to === '/ayuda')
+                .map((item) => (
+                  <ItemNav key={item.to} item={item} vertical />
+                ))}
+            </div>
             <div className="px-1.5 pt-4 border-t border-border">
               <Link to="/perfil" className="flex items-center gap-2" title="Mi perfil">
                 <Avatar
