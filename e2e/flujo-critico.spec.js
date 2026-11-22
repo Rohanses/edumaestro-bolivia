@@ -169,7 +169,12 @@ test.describe('vista previa en celular', () => {
 test('con preguntas, una a la vez, llega al editor', async ({ page }) => {
   await login(page, { conPreguntas: true })
   await page.goto('/nuevo-pdc')
-  await expect(page.getByText('¿En qué nivel das clases?')).toBeVisible()
+  // La cuenta de pruebas tiene cuaderno: primero pregunta para quién es.
+  const nivel = page.getByText('¿En qué nivel das clases?')
+  const destino = page.getByText('¿Para quién es este PDC?')
+  await expect(nivel.or(destino)).toBeVisible()
+  if (await destino.isVisible()) await page.getByRole('button', { name: /Para otra persona/ }).click()
+  await expect(nivel).toBeVisible()
   await page.getByRole('button', { name: /Secundaria/ }).click()
   await expect(page.getByText('¿Qué área vas a planificar?')).toBeVisible()
   await page.getByRole('button', { name: 'Matemática', exact: true }).click()
