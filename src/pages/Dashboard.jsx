@@ -19,6 +19,9 @@ import { contarRespuestasSinLeer } from '../lib/sugerenciasQueries.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import TarjetaProducto, { AccionesChicas } from '../components/inicio/TarjetaProducto.jsx'
 import TarjetaCuaderno from '../components/inicio/TarjetaCuaderno.jsx'
+import TarjetaHoy from '../components/inicio/TarjetaHoy.jsx'
+import PendientesInicio from '../components/inicio/PendientesInicio.jsx'
+import { leerPendientes } from '../lib/pendientesInicio.js'
 import MasHerramientas from '../components/inicio/MasHerramientas.jsx'
 import { hoySegunResumen, leerResumenHoy } from '../lib/resumenHoy.js'
 import { cuadernoPrimero } from '../lib/ordenInicio.js'
@@ -162,6 +165,10 @@ export default function Dashboard() {
   const ahora = useAhora()
   const resumenCuaderno = leerResumenHoy(profile?.id ?? user?.id)
   const hoy = hoySegunResumen(resumenCuaderno, ahora)
+  // Con clases hoy, la línea de tiempo reemplaza a la tarjeta del Cuaderno: el
+  // botón «Pasar lista» ya está ahí (dueño, 21-11-2026).
+  const conClasesHoy = Boolean(hoy?.items?.length)
+  const pendientesCuaderno = leerPendientes(profile?.id ?? user?.id)
 
   // Lo que toca del PDC, en orden: lo que quedó a medias (trabajo ya hecho que
   // se pierde si no se ve) y después el siguiente que le toca.
@@ -281,9 +288,13 @@ export default function Dashboard() {
           atrofian»). Inicio tenía 28 botones y «Crear PDC» repetido cuatro
           veces; ahora son los dos productos, cada uno con UN botón que ya sabe
           qué toca. Si hoy queda una lista por pasar, el Cuaderno sube solo. */}
-      <h2 className="px-1 pt-1 text-xl font-extrabold text-slate-900">¿Qué necesitas hoy?</h2>
+      {conClasesHoy && <TarjetaHoy hoy={hoy} resumen={resumenCuaderno} ahora={ahora} />}
+      <PendientesInicio pendientes={pendientesCuaderno} />
+      <h2 className="px-1 pt-1 text-xl font-extrabold text-slate-900">
+        {conClasesHoy || pendientesCuaderno.length ? '¿Qué más necesitas?' : '¿Qué necesitas hoy?'}
+      </h2>
       <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-start">
-        {cuadernoPrimero(hoy) && <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />}
+        {!conClasesHoy && cuadernoPrimero(hoy) && <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />}
         <TarjetaProducto
           imagen="/familia/3d/ic-escribir.webp"
           eyebrow="Planificar"
@@ -328,7 +339,7 @@ export default function Dashboard() {
             </AccionesChicas>
           )}
         </TarjetaProducto>
-        {!cuadernoPrimero(hoy) && <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />}
+        {!conClasesHoy && !cuadernoPrimero(hoy) && <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />}
       </div>
 
       <MasHerramientas />

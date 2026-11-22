@@ -102,6 +102,7 @@ import { fechaSugerida, itemsDeLogros } from "../lib/evaluacionLogros.js";
 import { ensayosDelProyecto } from "../lib/demostracion.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PREFIJO_HOY, armarResumenHoy } from "../lib/resumenHoy.js";
+import { usePendientesParaInicio } from "../hooks/usePendientesParaInicio.js";
 import { casillasParaExcel } from "../lib/casillasExport.js";
 import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
 import PanelCuaderno from "../components/PanelCuaderno.jsx";
@@ -4164,6 +4165,14 @@ function CuadernoEditor({ userId }) {
     mesesSinConfirmar,
     ahora,
   });
+  // Los pendientes para Inicio (hooks/usePendientesParaInicio.js).
+  usePendientesParaInicio({
+    userId,
+    activo: (guardarEnEquipo || enMiCuenta) && !esEjemplo,
+    avisos,
+    grupos: selectedGroups,
+    fecha: aISO(ahora),
+  });
   // Un día sin clases vale para todos los cursos que tenían clase ese día; un
   // sábado de un paro de varios días no se guarda, porque no había clase.
   function guardarSinClases({ fechas, datos }) {
@@ -4205,6 +4214,17 @@ function CuadernoEditor({ userId }) {
       setCierreAbierto(true);
     }
   }
+  // Desde Inicio, un pendiente llega con su aviso: se hace lo mismo que su
+  // botón aquí (alAviso), una sola vez, y se olvida para que no vuelva al recargar.
+  const avisoDesdeInicio = ubicacion.state?.aviso ?? null;
+  const avisoHecho = useRef(false);
+  useEffect(() => {
+    if (!avisoDesdeInicio || avisoHecho.current || !selectedGroups.length) return;
+    avisoHecho.current = true;
+    alAviso(avisoDesdeInicio);
+    navigate("/cuaderno", { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [avisoDesdeInicio, selectedGroups.length]);
   // «Pasar lo que anoté a mano»: ahora son tarjetas del tablero (components/PanelCuaderno.jsx).
   // Desde una herramienta que todavía no tiene con qué trabajar (sin PDC, sin
   // días de clase): al paso de «Preparar» que le falta, ya abierto.
