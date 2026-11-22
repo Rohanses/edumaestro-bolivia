@@ -40,7 +40,9 @@ const ITEMS = [
     etiqueta: 'Nuevo PDC',
     etiquetaCorta: 'Nuevo',
     grupo: 'planificar',
-    movil: true,
+    // Fuera de la barra del celular (21-11-2026): el botón grande de Inicio ya
+    // crea el PDC, y repetirlo en la barra era una opción más para dudar.
+    movil: false,
     icono: <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />,
   },
   {
