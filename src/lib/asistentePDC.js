@@ -1,0 +1,70 @@
+import { periodoActual, rangosPorDefecto } from './calendarioEscolar.js'
+/**
+ * «Nuevo PDC» con preguntas, una por pantalla (dueño, 21-11-2026: «que
+ * seleccione el botón, luego le pregunte los datos necesarios, luego lo
+ * siguiente, y así vaya respondiendo»). El formulario de una sola pantalla
+ * sigue existiendo para quien lo prefiera y para lo que el asistente no
+ * pregunta (BTH, CEA, fechas, carga horaria): ver NuevoPDC.jsx.
+ *
+ * Qué se pregunta depende de quién es. Lo que la app ya sabe NO se vuelve a
+ * preguntar: el formato y los datos del encabezado sólo la primera vez.
+ */
+export const CLAVE_FORMULARIO = 'edumaestro:pdc-formulario'
+
+export function pasosDelAsistente({
+  conCuaderno = false,
+  primeraVez = false,
+  variosFormatos = false,
+  faltanDatos = false,
+} = {}) {
+  return [
+    conCuaderno && 'destino',
+    'nivel',
+    'areas',
+    'grado',
+    'pdc',
+    primeraVez && variosFormatos && 'formato',
+    faltanDatos && 'datos',
+  ].filter(Boolean)
+}
+
+/** Si «Nuevo PDC» abre con preguntas o con el formulario de siempre. */
+export function abrirConPreguntas({ prefiereFormulario, hayBorrador, guiaActiva }) {
+  // Un borrador o un «siguiente PDC» ya traen todo respondido; la guía en vivo
+  // señala los campos del formulario.
+  return !prefiereFormulario && !hayBorrador && !guiaActiva
+}
+
+export function prefiereFormulario() {
+  try {
+    return localStorage.getItem(CLAVE_FORMULARIO) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function recordarFormulario(si) {
+  try {
+    if (si) localStorage.setItem(CLAVE_FORMULARIO, '1')
+    else localStorage.removeItem(CLAVE_FORMULARIO)
+  } catch {
+    /* sin almacenamiento: sólo vale para esta vez */
+  }
+}
+
+/** «1.er», «2.º», «3.er» trimestre, como lo dice el maestro. */
+export const ordinalTrimestre = (t) => ({ 1: '1.er', 2: '2.º', 3: '3.er' })[Number(t)] ?? `${t}.º`
+
+/**
+ * El trimestre en que estamos según el calendario oficial (calendarioEscolar.js).
+ * Antes «Nuevo PDC» abría siempre en el 1.er trimestre: en noviembre la maestra
+ * nueva tenía que acordarse de cambiarlo o salía un PDC del trimestre equivocado.
+ */
+export function trimestreDeHoy(hoy = new Date()) {
+  const id = periodoActual(
+    [{ id: 'trimestre-1' }, { id: 'trimestre-2' }, { id: 'trimestre-3' }],
+    rangosPorDefecto('regular', hoy.getFullYear()),
+    hoy,
+  )
+  return Number(String(id).slice(-1)) || 1
+}

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
 import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
+import { formularioDeSiempre } from './sesion.js'
 
 // ── Inicial: lo que se descarga DEL HISTORIAL es el documento globalizado ──
 //
@@ -19,6 +20,7 @@ exigirCredenciales()
 const DESTINO = process.env.E2E_DESCARGA || 'test-results/inicial-historial.docx'
 
 test('el PDC de Inicial baja del historial en formato globalizado', async ({ page }) => {
+  await formularioDeSiempre(page)
   await page.goto('/login')
   await page.getByPlaceholder('docente@ejemplo.com').fill(EMAIL)
   await page.getByPlaceholder('••••••••').fill(PASSWORD)

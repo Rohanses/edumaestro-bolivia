@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
 import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
+import { formularioDeSiempre } from './sesion.js'
 
 // ── Avisar ANTES de cobrar, y que el historial siga al maestro ──
 //
@@ -21,6 +22,7 @@ const DESTINO = 'test-results/historial-actualizado.docx'
 test('avisa antes de cobrar y el historial recoge las correcciones', async ({ page }) => {
   const marca = `DIRECTORA-CORREGIDA-${Date.now()}`
 
+  await formularioDeSiempre(page)
   await page.goto('/login')
   await page.getByPlaceholder('docente@ejemplo.com').fill(EMAIL)
   await page.getByPlaceholder('••••••••').fill(PASSWORD)
