@@ -364,6 +364,19 @@ export async function canjearInvitacion(codigo) {
 // ── Pago y respaldo de cada invitación (migración 2026-11-16-invitaciones-pago) ──
 
 /** Admin: ¿me pagó? true / false / null (sin marcar). */
+/**
+ * Grupo de WhatsApp (22-11-2026). `enviado: true` anota que se le mandó el
+ * enlace; si no, guarda `enGrupo` (true está / false no está / null sin marcar).
+ */
+export async function marcarGrupoInvitacion(codigo, { enviado = null, enGrupo = null } = {}) {
+  const { error } = await supabase.rpc('admin_grupo_invitacion', {
+    p_codigo: codigo,
+    p_enviado: enviado,
+    p_en_grupo: enGrupo,
+  })
+  revisar(error)
+}
+
 export async function marcarPagoInvitacion(codigo, pagado) {
   const { error } = await supabase.rpc('admin_pago_invitacion', {
     p_codigo: codigo,
