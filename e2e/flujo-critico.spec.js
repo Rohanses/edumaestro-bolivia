@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
-import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
+import { exigirCredenciales } from './credenciales.js'
+import { login } from './sesion.js'
 import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
 
 // ── Flujo crítico: login → crear PDC → guardar → descargar Word → eliminar ──
@@ -7,15 +8,6 @@ import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.
 // Cuenta de pruebas DEDICADA (sin datos reales, email confirmado de fábrica).
 // Las credenciales viven en `e2e/credenciales.js` y NO en el repositorio.
 exigirCredenciales()
-
-async function login(page) {
-  await page.goto('/login')
-  await page.getByPlaceholder('docente@ejemplo.com').fill(EMAIL)
-  await page.getByPlaceholder('••••••••').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Ingresar', exact: true }).click()
-  // La ruta protegida redirige al dashboard tras autenticar.
-  await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 })
-}
 
 test('el docente inicia sesión y ve su dashboard', async ({ page }) => {
   await login(page)
@@ -170,4 +162,31 @@ test.describe('vista previa en celular', () => {
     await expect(descargar).toBeInViewport()
     await expect(volver).toBeInViewport()
   })
+})
+
+// «Nuevo PDC» con preguntas (dueño, 21-11-2026): una por pantalla, tocar una
+// respuesta pasa sola a la siguiente, y al final llega al MISMO editor.
+test('con preguntas, una a la vez, llega al editor', async ({ page }) => {
+  await login(page, { conPreguntas: true })
+  await page.goto('/nuevo-pdc')
+  // La cuenta de pruebas tiene cuaderno: primero pregunta para quién es.
+  const nivel = page.getByText('¿En qué nivel das clases?')
+  const destino = page.getByText('¿Para quién es este PDC?')
+  await expect(nivel.or(destino)).toBeVisible()
+  if (await destino.isVisible()) await page.getByRole('button', { name: /Para otra persona/ }).click()
+  await expect(nivel).toBeVisible()
+  await page.getByRole('button', { name: /Secundaria/ }).click()
+  await expect(page.getByText('¿Qué área vas a planificar?')).toBeVisible()
+  await page.getByRole('button', { name: 'Matemática', exact: true }).click()
+  await expect(page.getByText('¿Para qué año?')).toBeVisible()
+  await page.getByRole('button', { name: '1°', exact: true }).click()
+  await expect(page.getByText('¿Qué PDC te toca?')).toBeVisible()
+  // Lo que venga después (formato o encabezado, sólo la primera vez) también
+  // se pasa con el botón grande.
+  const elegirTemas = page.getByRole('button', { name: 'Elegir temas', exact: true }).first()
+  for (let i = 0; i < 4 && !(await elegirTemas.isVisible()); i++) {
+    await page.getByRole('button', { name: /Siguiente|Armar mi plan/ }).click()
+    await page.waitForTimeout(800)
+  }
+  await expect(elegirTemas).toBeVisible({ timeout: 20_000 })
 })
