@@ -6,6 +6,7 @@ import {
   leerCelular,
   leerCurso,
   leerHoja,
+  enlaceGrupoValido,
   mensajeInvitacion,
   paraImportar,
 } from './importarFamilias.js'
@@ -123,5 +124,24 @@ describe('piezas', () => {
     expect(m).toContain('https://pdcfaster.com/familia?codigo=K7Q2M9XD')
     expect(m).toContain('K7Q2-M9XD')
     expect(enlaceWhatsApp('73048079', m)).toMatch(/^https:\/\/wa\.me\/59173048079\?text=/)
+    expect(m).not.toContain('grupo')
+  })
+
+  it('si hay grupo de WhatsApp guardado, el mensaje lo invita a unirse', () => {
+    const inv = { tutor: 'Reyna', codigo: 'K7Q2M9XD', hijos: [{ apodo: 'Luciana', grado: 2 }] }
+    const m = mensajeInvitacion(inv, 'https://pdcfaster.com', 'chat.whatsapp.com/AbC123xyz')
+    expect(m).toContain('grupo de WhatsApp de las familias: https://chat.whatsapp.com/AbC123xyz')
+    expect(m.trim().endsWith('https://chat.whatsapp.com/AbC123xyz')).toBe(true)
+    // Algo que no es un grupo de WhatsApp no se pega en el mensaje.
+    expect(mensajeInvitacion(inv, undefined, 'https://ejemplo.com')).not.toContain('grupo')
+  })
+
+  it('enlaceGrupoValido limpia el enlace pegado', () => {
+    expect(enlaceGrupoValido(' Únete: https://chat.whatsapp.com/Ab-12_c ')).toBe(
+      'https://chat.whatsapp.com/Ab-12_c',
+    )
+    expect(enlaceGrupoValido('http://chat.whatsapp.com/X1')).toBe('https://chat.whatsapp.com/X1')
+    expect(enlaceGrupoValido('wa.me/591700')).toBe('')
+    expect(enlaceGrupoValido('')).toBe('')
   })
 })
