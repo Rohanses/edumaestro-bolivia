@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
 import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
+import { formularioDeSiempre } from './sesion.js'
 
 // ── La hoja horizontal ────────────────────────────────────────────────────────
 //
@@ -26,6 +27,7 @@ async function pgSz(ruta) {
 }
 
 test('el PDC se puede descargar con la hoja horizontal', async ({ page }) => {
+  await formularioDeSiempre(page)
   await page.goto('/login')
   await page.getByPlaceholder('docente@ejemplo.com').fill(EMAIL)
   await page.getByPlaceholder('••••••••').fill(PASSWORD)

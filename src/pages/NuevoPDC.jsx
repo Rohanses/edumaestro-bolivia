@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
+import { TourContext } from '../hooks/tourContext.js'
+import PreguntasPDC from '../components/nuevo-pdc/PreguntasPDC.jsx'
+import {
+  abrirConPreguntas,
+  pasosDelAsistente,
+  prefiereFormulario,
+  recordarFormulario,
+  trimestreDeHoy,
+} from '../lib/asistentePDC.js'
 import { paralelosDe, textoParalelos } from '../lib/cuadernoPDC.js'
 import { orientacionPreferida } from '../lib/formatoPreferido.js'
 import { guardarOrientacionPreferida } from '../lib/preferenciasQueries.js'
@@ -280,9 +289,14 @@ export default function NuevoPDC() {
   const [datos, setDatos] = useState(() => {
     if (borradorInicial) return sanearGrado(borradorInicial.datos)
     if (['Inicial', 'Secundaria'].includes(nivelDeBienvenida)) {
-      return { ...DATOS_INICIALES, nivel: nivelDeBienvenida, grado: gradosDe(nivelDeBienvenida)[0] ?? '1°' }
+      return {
+        ...DATOS_INICIALES,
+        nivel: nivelDeBienvenida,
+        grado: gradosDe(nivelDeBienvenida)[0] ?? '1°',
+        trimestre: trimestreDeHoy(),
+      }
     }
-    return DATOS_INICIALES
+    return { ...DATOS_INICIALES, trimestre: trimestreDeHoy() }
   })
   const [pdc, setPdc] = useState(() =>
     borradorInicial ? { adaptaciones: adaptacionesVacias(), ...borradorInicial.pdc } : PDC_INICIAL,
@@ -326,6 +340,17 @@ export default function NuevoPDC() {
   const [borradorId, setBorradorId] = useState(borradorInicial?.borradorId ?? null)
   // Abierto desde el cuaderno para corregir uno de sus PDC (lib/pdcsDelCuaderno.js).
   const [desdeCuaderno] = useState(Boolean(borradorInicial?.desdeCuaderno))
+  // Con preguntas, una por pantalla (lib/asistentePDC.js), salvo que el maestro
+  // prefiera el formulario, venga a corregir uno guardado o siga la guía en vivo
+  // (que señala los campos del formulario).
+  const guiaEnVivo = useContext(TourContext)
+  const [modoPreguntas, setModoPreguntas] = useState(() =>
+    abrirConPreguntas({
+      prefiereFormulario: prefiereFormulario(),
+      hayBorrador: Boolean(borradorInicial?.siguienteDe || borradorInicial?.pdcGuardadoId),
+      guiaActiva: false,
+    }),
+  )
   const [guardandoBorrador, setGuardandoBorrador] = useState(false)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
   const [numPdcTocado, setNumPdcTocado] = useState(false)
@@ -647,7 +672,7 @@ export default function NuevoPDC() {
       borrarBorrador(borradorId).catch(() => {})
       setBorradorId(null)
     }
-    setDatos(DATOS_INICIALES)
+    setDatos({ ...DATOS_INICIALES, trimestre: trimestreDeHoy() })
     setPdc(PDC_INICIAL)
     setAreaActiva(0)
     setPdcGuardadoId(null)
@@ -1294,6 +1319,23 @@ export default function NuevoPDC() {
   const materiasEnPlan = pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
   const costoCreditos = costoCreditosPDC(materiasEnPlan)
   const generarOk = puedeGenerar(profile, costoCreditos)
+  const conPreguntas = modoPreguntas && !guiaEnVivo?.activo && !siguienteDe && !idGuardado && paso === 1
+  const pasosPreguntas = pasosDelAsistente({
+    conCuaderno: conCuaderno && !idGuardado,
+    primeraVez: !pdcs.length,
+    variosFormatos: formatosDeNivel(datos.nivel).length > 1,
+    faltanDatos: !String(datos.unidad_educativa ?? '').trim() || !String(datos.maestro ?? '').trim(),
+  })
+  // «Sigue donde quedaste» ya trae todo respondido: con preguntas basta un botón.
+  const [verTodoSiguiente, setVerTodoSiguiente] = useState(false)
+  const [preguntaActual, setPreguntaActual] = useState(0)
+  const soloArmarSiguiente =
+    modoPreguntas && !guiaEnVivo?.activo && !!siguienteDe && !idGuardado && paso === 1 && !verTodoSiguiente
+  const usarFormulario = (si) => {
+    recordarFormulario(si)
+    setModoPreguntas(!si)
+    setError('')
+  }
   const ilimitado = esIlimitado(profile)
 
   // Resumen legible del borrador restaurado (nivel · grado · N áreas · % completo)
@@ -1322,7 +1364,9 @@ export default function NuevoPDC() {
       <CabeceraAzul
         titulo="Nuevo PDC"
         subtitulo={
-          paso === 1
+          conPreguntas
+            ? 'Te pregunto una cosa a la vez.'
+            : paso === 1
             ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
             : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
         }
@@ -1343,19 +1387,21 @@ export default function NuevoPDC() {
       />
 
       {/* Los pasos, flotando sobre la cabecera como los accesos del Inicio. */}
-      <Card className="relative -mt-14 px-5 pt-5">
-        <StepIndicator paso={paso} />
-      </Card>
+      {!conPreguntas && (
+        <Card className="relative -mt-14 px-5 pt-5">
+          <StepIndicator paso={paso} />
+        </Card>
+      )}
 
       {profile && !generarOk && <AvisoActivar variant="banner" />}
 
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
-        <div className="space-y-4">
+        <div className={`space-y-4 ${conPreguntas ? 'relative -mt-14' : ''}`}>
           {/* El PDC que sigue, con un toque. POR QUÉ (31-10-2026): «Nuevo PDC» empezaba
               siempre en Primaria y con todo en blanco, aunque la maestra hiciera
               siempre Secundaria; el atajo sólo estaba en «Mis PDC» y el Inicio. */}
-          {!siguienteDe && !numPdcTocado && !idGuardado && toca && (
+          {!siguienteDe && !numPdcTocado && !idGuardado && toca && (!conPreguntas || preguntaActual === 0) && (
             <div className="rounded-2xl border border-primary/30 bg-card p-4 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">Sigue donde quedaste</p>
               <div className="mt-2 flex items-center gap-3">
@@ -1403,7 +1449,14 @@ export default function NuevoPDC() {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => setBorradorRestaurado(false)}>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setBorradorRestaurado(false)
+                    // Con preguntas, lo ya respondido no se vuelve a preguntar.
+                    if (conPreguntas) irAPaso2()
+                  }}
+                >
                   Seguir donde quedé
                 </Button>
                 <Button size="sm" variant="secondary" onClick={limpiarBorrador}>
@@ -1413,6 +1466,67 @@ export default function NuevoPDC() {
             </div>
           )}
 
+          {conPreguntas ? (
+            borradorRestaurado ? null : (
+              <PreguntasPDC
+                pasos={pasosPreguntas}
+                indice={preguntaActual}
+                setIndice={setPreguntaActual}
+                datos={datos}
+                setDatos={setDatos}
+                cambiarNivel={cambiarNivel}
+                niveles={NIVELES}
+                areas={{
+                  todas: areasDelNivel,
+                  multiarea: esMultiarea,
+                  nombre: nombreSingular,
+                  gradosDe: (a) => gradosDe(datos.nivel, a),
+                }}
+                grados={gradosDe(datos.nivel, datos.areas_iniciales[0] ?? '')}
+                paraTodos={paraTodos}
+                trimestres={TRIMESTRES}
+                numeros={NUMEROS_PDC}
+                alElegirNumero={(n) => {
+                  setNumPdcTocado(true)
+                  setDatos((prev) => ({ ...prev, num_pdc: n }))
+                }}
+                sugeridoPorHistorial={pdcsDelContexto.length > 0}
+                formato={{ valor: formatoActual, onCambiar: setFormatoSalida }}
+                onArmar={irAPaso2}
+                armando={entrandoEditor}
+                error={error}
+                onFormulario={() => usarFormulario(true)}
+                onOtrasModalidades={() => {
+                  setVerOtrasModalidades(true)
+                  usarFormulario(true)
+                }}
+              />
+            )
+          ) : soloArmarSiguiente ? (
+            <div className="space-y-3">
+              {error && <p className="text-sm text-danger">{error}</p>}
+              <Button size="lg" className="w-full" onClick={irAPaso2} loading={entrandoEditor}>
+                Armar mi plan →
+              </Button>
+              <button
+                type="button"
+                onClick={() => setVerTodoSiguiente(true)}
+                className="block w-full text-center text-sm text-slate-500 underline underline-offset-2"
+              >
+                Cambiar algo antes
+              </button>
+            </div>
+          ) : (
+          <>
+          {modoPreguntas || paso !== 1 ? null : (
+            <button
+              type="button"
+              onClick={() => usarFormulario(false)}
+              className="block w-full rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 text-center text-sm font-semibold text-primary"
+            >
+              ¿Más fácil? Hazlo con preguntas, una a la vez ›
+            </button>
+          )}
           {/* Para quién es (pedido del usuario, 05-11-2026): de eso depende si
               se trae algo del cuaderno y si el cuaderno lo puede usar. Sólo se
               pregunta a quien tiene cuaderno; un PDC que se corrige ya lo sabe. */}
@@ -1982,6 +2096,8 @@ export default function NuevoPDC() {
           >
             Armar mi plan →
           </Button>
+          </>
+          )}
         </div>
       )}
 
