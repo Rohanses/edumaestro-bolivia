@@ -270,8 +270,22 @@ export function enlaceInvitacion(codigo, origen = 'https://pdcfaster.com') {
   return `${origen}/familia?codigo=${codigo}`
 }
 
+/** Clave en app_config del enlace del grupo de WhatsApp de las familias. */
+export const CLAVE_GRUPO_WHATSAPP = 'familia_grupo_whatsapp'
+
+/**
+ * Deja sólo un enlace de invitación a grupo de WhatsApp
+ * (https://chat.whatsapp.com/…). Cualquier otra cosa → ''.
+ */
+export function enlaceGrupoValido(texto) {
+  const m = String(texto ?? '').match(/(?:https?:\/\/)?chat\.whatsapp\.com\/[A-Za-z0-9_-]+/i)
+  if (!m) return ''
+  return m[0].replace(/^(?:https?:\/\/)?/i, 'https://')
+}
+
 /** El mensaje para el papá o la mamá, listo para mandar. */
-export function mensajeInvitacion({ tutor, hijos, codigo }, origen) {
+export function mensajeInvitacion({ tutor, hijos, codigo }, origen, grupo) {
+  const enlaceGrupo = enlaceGrupoValido(grupo)
   const pila = String(tutor ?? '').split(' ')[0]
   const nombres = hijos.map((h) => `${h.apodo || apodoDe(h.estudiante)} (${cursoTexto(h)})`)
   const varios = hijos.length > 1
@@ -286,6 +300,9 @@ export function mensajeInvitacion({ tutor, hijos, codigo }, origen) {
     `3. ${varios ? 'Sus hijos ya aparecen' : 'Su hijo ya aparece'} adentro, no tiene que escribir nada más.`,
     '',
     `Si le pide un código, es este: ${codigo.slice(0, 4)}-${codigo.slice(4)}`,
+    ...(enlaceGrupo
+      ? ['', `👥 Únase también al grupo de WhatsApp de las familias: ${enlaceGrupo}`]
+      : []),
   ].join('\n')
 }
 

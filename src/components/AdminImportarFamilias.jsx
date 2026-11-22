@@ -6,8 +6,10 @@ import Input from './ui/Input.jsx'
 import { useToast } from './ui/Toast.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 import {
+  CLAVE_GRUPO_WHATSAPP,
   LUGAR_POR_DEFECTO,
   agruparFamilias,
+  enlaceGrupoValido,
   cursoTexto,
   enlaceWhatsApp,
   leerHoja,
@@ -24,7 +26,7 @@ import {
   borrarAccesoInvitacion,
   subirRespaldoInvitacion,
 } from '../lib/familiaQueries.js'
-import { urlComprobante } from '../lib/adminQueries.js'
+import { fetchConfigAdmin, guardarConfig, urlComprobante } from '../lib/adminQueries.js'
 
 const DEPARTAMENTOS = [
   'Chuquisaca',
@@ -65,6 +67,34 @@ export default function AdminImportarFamilias() {
   const repetidas = filas.reduce((s, f) => s + f.repetidas, 0)
 
   const { data: invitaciones, error } = useCarga(`adm-invitaciones|${version}`, invitacionesFamilia)
+
+  // Enlace del grupo de WhatsApp (22-11-2026): se guarda en app_config y va al
+  // final de cada invitación para que la familia se una al grupo enseguida.
+  const [versionGrupo, setVersionGrupo] = useState(0)
+  const { data: config } = useCarga(`adm-config-grupo|${versionGrupo}`, fetchConfigAdmin)
+  const grupoGuardado = config?.[CLAVE_GRUPO_WHATSAPP] ?? ''
+  const [grupoTexto, setGrupoTexto] = useState(null)
+  const grupoVisible = grupoTexto ?? grupoGuardado
+  const [guardandoGrupo, setGuardandoGrupo] = useState(false)
+
+  const guardarGrupo = async () => {
+    const limpio = enlaceGrupoValido(grupoVisible)
+    if (grupoVisible.trim() && !limpio) {
+      toast('Pega el enlace del grupo, el que empieza con chat.whatsapp.com/', 'error')
+      return
+    }
+    setGuardandoGrupo(true)
+    try {
+      await guardarConfig(CLAVE_GRUPO_WHATSAPP, limpio)
+      setGrupoTexto(null)
+      setVersionGrupo((v) => v + 1)
+      toast(limpio ? 'Listo: cada invitación lleva el enlace del grupo' : 'Enlace del grupo quitado')
+    } catch (e) {
+      toast(e.message, 'error')
+    } finally {
+      setGuardandoGrupo(false)
+    }
+  }
   const sinActivar = error?.sinActivar
 
   const importar = async () => {
@@ -87,7 +117,7 @@ export default function AdminImportarFamilias() {
   }
 
   const enviar = async (inv) => {
-    window.open(enlaceWhatsApp(inv.celular, mensajeInvitacion(inv, origen())), '_blank', 'noopener')
+    window.open(enlaceWhatsApp(inv.celular, mensajeInvitacion(inv, origen(), grupoGuardado)), '_blank', 'noopener')
     if (inv.enviado) return
     try {
       await marcarInvitacionEnviada(inv.codigo)
@@ -330,6 +360,31 @@ export default function AdminImportarFamilias() {
               </button>
             ))}
           </div>
+        </div>
+        <div className="space-y-2 rounded-xl border border-border bg-success/5 p-3">
+          <p className="text-sm font-semibold text-slate-700">👥 Grupo de WhatsApp de las familias</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <Input
+                aria-label="Enlace del grupo de WhatsApp"
+                placeholder="https://chat.whatsapp.com/..."
+                value={grupoVisible}
+                onChange={(e) => setGrupoTexto(e.target.value)}
+              />
+            </div>
+            <Button
+              loading={guardandoGrupo}
+              disabled={grupoTexto === null || grupoTexto === grupoGuardado}
+              onClick={guardarGrupo}
+            >
+              Guardar enlace
+            </Button>
+          </div>
+          <p className="text-xs text-slate-500">
+            {grupoGuardado
+              ? '✓ Cada mensaje de WhatsApp termina con este enlace para que la familia se una al grupo enseguida.'
+              : 'Pega aquí el enlace del grupo y cada mensaje de WhatsApp lo llevará al final.'}
+          </p>
         </div>
         {sinActivar ? (
           <p className="rounded-xl bg-accent/20 p-3 text-sm text-amber-800">
