@@ -12,6 +12,7 @@ import {
   resumenEntregas,
   semanasDeLaAusencia,
   tareaDeLaSemana,
+  tareasDeLaAusencia,
 } from './ausenciasCuaderno.js'
 import { casillasDelRegistro, puntajePorDimension, tareaId } from './notasDeClase.js'
 import { reclavar } from './editarLista.js'
@@ -358,5 +359,55 @@ describe('la lista de todos los que tienen permiso', () => {
       ['BLANCO LUIS', 'Primaria 5° A', 'proxima'],
     ])
     expect(listaDeAusentes({ cursos: [curso], ausencias: {}, hoy: '2026-10-01' })).toEqual([])
+  })
+})
+
+describe('una tarea cada dos clases, como mucho 6 y sin repetir tema (22-11-2026)', () => {
+  const temas = ['Salud', 'Salud', 'Vóley', 'Vóley', 'Vóley', 'Vóley', 'Básquet', 'Básquet']
+  const largas = Array.from({ length: 24 }, (_, i) => {
+    const d = new Date(Date.UTC(2026, 8, 1 + i * 3)).toISOString().slice(0, 10)
+    return clase(d, 1, i + 1, temas[i % temas.length] + (i >= 8 ? ` ${Math.floor(i / 8)}` : ''))
+  })
+  const todoElAnio = { motivo: 'viaje', desde: '2026-08-01', hasta: '2026-12-31' }
+
+  it('no pasan de 6 y ninguna repite tema', () => {
+    const t = tareasDeLaAusencia(largas, todoElAnio)
+    expect(t.length).toBe(6)
+    expect(new Set(t.map((x) => x.tema)).size).toBe(6)
+  })
+
+  it('todas las clases quedan en alguna tarea, para que su entrega tenga nota', () => {
+    const t = tareasDeLaAusencia(largas, todoElAnio)
+    expect(t.flatMap((x) => x.clases).length).toBe(24)
+  })
+
+  it('con 4 clases salen 2 tareas: una cada dos clases', () => {
+    expect(tareasDeLaAusencia(clases, todoElAnio).map((x) => x.tema)).toEqual([
+      'Fracciones',
+      'Decimales',
+    ])
+  })
+
+  it('si un tramo no trae nada nuevo, se suma a la tarea anterior', () => {
+    const mismas = ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04'].map((f) =>
+      clase(f, 1, 1, 'Vóley'),
+    )
+    const t = tareasDeLaAusencia(mismas, todoElAnio)
+    expect(t.length).toBe(1)
+    expect(t[0].clases.length).toBe(4)
+  })
+
+  it('el PDF trae las tareas con dibujo para colorear y no más de 6', () => {
+    const pdf = crearTareasPdf({
+      config: { area: 'Matemática' },
+      curso,
+      estudiante: ana,
+      ausencia: todoElAnio,
+      clases: largas,
+    }).output()
+    expect(pdf).toContain('Mi camino de tareas')
+    expect(pdf).toContain('Colorea el dibujo')
+    expect(pdf).toContain('TAREA 6')
+    expect(pdf).not.toContain('TAREA 7')
   })
 })
