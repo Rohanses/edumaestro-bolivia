@@ -12,7 +12,7 @@ const ATAJOS = ['lista', 'crear-pdc', 'notas', 'ruta', 'recargar']
  * directo a la herramienta (ver lib/accionesInicio.js). Sin tildes ni
  * mayúsculas, y con sinónimos: «faltas» encuentra Pasar lista.
  */
-export default function BuscadorInicio() {
+export default function BuscadorInicio({ sinAtajos = false }) {
   const navigate = useNavigate()
   const { abrirRecarga } = useRecarga()
   const [busqueda, setBusqueda] = useState('')
@@ -83,7 +83,7 @@ export default function BuscadorInicio() {
             No encontré «{busqueda}». Prueba con otra palabra o escríbenos en Ayuda.
           </p>
         )
-      ) : (
+      ) : sinAtajos ? null : (
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
           {ATAJOS.map((id) => ACCIONES.find((a) => a.id === id)).map((a) => (
             <button

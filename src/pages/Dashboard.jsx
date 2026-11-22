@@ -3,10 +3,7 @@ import { orientacionDe } from '../lib/formatoPreferido.js'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
-import Button from '../components/ui/Button.jsx'
-import Card from '../components/ui/Card.jsx'
 import { Avatar } from '../components/FotoPerfil.jsx'
-import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import { creditosDe, esIlimitado, puedeGenerar } from '../lib/planes.js'
 import {
   PROMO_ILIMITADO,
@@ -16,17 +13,19 @@ import {
 } from '../lib/promoIlimitado.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import { useCarga } from '../hooks/useCarga.js'
-import { fetchMisMovimientos } from '../lib/movimientosQueries.js'
 import { ICONOS } from '../components/iconosH.jsx'
-import { AccesoRedondo, Fila, Icono, ListaMovimientos } from '../components/DisenoH.jsx'
+import { Icono } from '../components/DisenoH.jsx'
 import { contarRespuestasSinLeer } from '../lib/sugerenciasQueries.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
-import HoyEnInicio from '../components/HoyEnInicio.jsx'
-import BuscadorInicio from '../components/BuscadorInicio.jsx'
-import MiCuadernoInicio from '../components/MiCuadernoInicio.jsx'
+import TarjetaProducto, { AccionesChicas } from '../components/inicio/TarjetaProducto.jsx'
+import TarjetaCuaderno from '../components/inicio/TarjetaCuaderno.jsx'
+import MasHerramientas from '../components/inicio/MasHerramientas.jsx'
+import { hoySegunResumen, leerResumenHoy } from '../lib/resumenHoy.js'
+import { cuadernoPrimero } from '../lib/ordenInicio.js'
+import useAhora from '../hooks/useAhora.js'
 import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
 import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
-import { areasDePDC, nombreTrimestre, proximoPDC } from '../lib/misPDC.js'
+import { areasDePDC, proximoPDC } from '../lib/misPDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 import { leerBorrador, listarBorradores } from '../lib/pdcBorradoresQueries.js'
 import { borradoresVigentes, hayBorradorDe } from '../lib/borradoresVigentes.js'
@@ -131,10 +130,6 @@ export default function Dashboard() {
     fetchPDCs({ limit: 12, userId: user?.id })
   }, [fetchPDCs, user?.id])
 
-  // El historial real del saldo: recargas y cobros (lib/movimientosQueries.js).
-  const { data: movimientos } = useCarga(user?.id ? `movimientos:${user.id}` : null, () =>
-    fetchMisMovimientos(4),
-  )
   // La campanita: hoy sus avisos son las respuestas de soporte. En el Inicio
   // reemplaza a la tira «Respondimos tu mensaje» del Layout.
   const { data: sinLeer } = useCarga(user ? `soporte-sin-leer:${user.id}` : null, () =>
@@ -162,13 +157,68 @@ export default function Dashboard() {
       ? 'Sin créditos · Recargar con QR'
       : `Alcanzan para ${creditos} PDC de un área · Recargar`
 
-  const hayPendientes = aMedias.length > 0 || toca
+  // El Cuaderno vive en este equipo: Inicio sólo lee el resumen que deja al
+  // guardarse (lib/resumenHoy.js). La hora avanza sola para que «Ahora» cambie.
+  const ahora = useAhora()
+  const resumenCuaderno = leerResumenHoy(profile?.id ?? user?.id)
+  const hoy = hoySegunResumen(resumenCuaderno, ahora)
+
+  // Lo que toca del PDC, en orden: lo que quedó a medias (trabajo ya hecho que
+  // se pierde si no se ve) y después el siguiente que le toca.
+  const tituloBorrador = (b) => {
+    const d = b.payload?.datos ?? {}
+    const areas = (b.payload?.pdc?.areas ?? []).map((x) => x.area).filter(Boolean)
+    return `${d.num_pdc ? `PDC ${d.num_pdc} · ` : ''}${areas[0] ?? 'Tu PDC'}${areas.length > 1 ? ` +${areas.length - 1}` : ''}`
+  }
+  const crearToca = () =>
+    abrirSiguientePDC(toca.siguiente, { desde: 'inicio', nivel: toca.fila.nivel })
+  const tituloToca = toca
+    ? `PDC ${toca.siguiente.datos.num_pdc} · ${areasDePDC(toca.fila.pdcs[0]).join(', ')}`
+    : ''
+  const pendientes = [
+    ...aMedias.map((b) => ({
+      clave: b.id,
+      texto: `${tituloBorrador(b)} · a medias`,
+      boton: 'Seguir',
+      abrir: () => seguirBorrador(b),
+    })),
+    ...(toca
+      ? [{ clave: 'toca', texto: `${tituloToca} · te toca`, boton: 'Crear', abrir: crearToca }]
+      : []),
+  ]
+  const principalPDC = pendientes[0] ?? null
+  const otrosPendientes = pendientes.slice(1)
+  const sinPDC = !loading && pdcs.length === 0 && aMedias.length === 0
+  const accionPDC = principalPDC ? principalPDC.abrir : () => navigate('/nuevo-pdc')
+  const textoPDC = aMedias[0]
+    ? 'Seguir mi PDC ›'
+    : toca
+      ? `Crear el PDC ${toca.siguiente.datos.num_pdc} ›`
+      : sinPDC
+        ? 'Crear mi primer PDC ›'
+        : 'Crear un PDC ›'
+  const detallePDC = aMedias[0] ? (
+    <>
+      A medias: <b>{tituloBorrador(aMedias[0])}</b>
+    </>
+  ) : toca ? (
+    <>
+      Te toca: <b>{tituloToca}</b> · {toca.fila.grado}
+    </>
+  ) : sinPDC ? (
+    'Elige nivel, grado y área: la app arma el plan y lo bajas en Word.'
+  ) : loading ? (
+    'Revisando tus PDC…'
+  ) : (
+    'Estás al día con tus PDC.'
+  )
+  const enlaceChico = 'font-semibold text-slate-600 underline underline-offset-2 hover:text-primary'
 
   return (
     <div className="space-y-5">
       {/* Cabecera azul: quién soy y cuánto tengo, como en la app del banco. En
           el celular llega de borde a borde; en la computadora es una tarjeta. */}
-      <header className="cabecera-inicio -mx-4 -mt-6 rounded-b-[28px] px-5 pb-16 pt-5 md:mx-0 md:mt-0 md:rounded-3xl md:px-8">
+      <header className="cabecera-inicio -mx-4 -mt-6 rounded-b-[28px] px-5 pb-6 pt-5 md:mx-0 md:mt-0 md:rounded-3xl md:px-8">
         <div className="flex items-center gap-3">
           <Link
             to="/perfil"
@@ -207,68 +257,86 @@ export default function Dashboard() {
           </Link>
         </div>
 
-        {/* Sin perfil no se pinta ningún número (ver SaldoCreditos.jsx). */}
+        {/* Sin perfil no se pinta ningún número (ver SaldoCreditos.jsx). El
+            saldo era un ⚡ gigante que ocupaba un tercio de la pantalla del
+            celular; ahora es una etiqueta que abre la recarga (21-11-2026). */}
         {profile && (
-          <div className="mt-6">
-            <p className="text-xs text-white/80">Tus créditos</p>
-            <p className="font-display text-4xl font-black leading-tight text-white">
-              <span aria-hidden="true">⚡ </span>
-              {ilimitado ? '∞' : creditos}
-            </p>
-            <button
-              type="button"
-              onClick={() => abrirRecarga('inicio')}
-              className="mt-2 rounded-full bg-white/20 px-3.5 py-1.5 text-left text-xs font-semibold text-white transition-colors hover:bg-white/30"
-            >
-              {alcance}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => abrirRecarga('inicio')}
+            className="mt-4 rounded-full bg-white/15 px-3.5 py-1.5 text-left text-xs font-semibold text-white transition-colors hover:bg-white/25"
+          >
+            <span aria-hidden="true">⚡ </span>
+            {alcance}
+          </button>
         )}
       </header>
 
-      {/* Los accesos, flotando sobre el borde de la cabecera. */}
-      <section className="relative -mt-14 rounded-3xl border border-border bg-card px-2 py-4 shadow-[0_14px_30px_-18px_rgba(13,63,143,0.45)]">
-        <h2 className="sr-only">Accesos rápidos</h2>
-        <div className="grid grid-cols-5 gap-1">
-          <AccesoRedondo
-            to="/nuevo-pdc"
-            etiqueta="Crear PDC"
-            icono={ICONOS.mas}
-            tono="bg-primary/10 text-primary"
-            data-tour="crear-pdc"
-          />
-          <AccesoRedondo
-            to="/cuaderno"
-            state={{ herramienta: 'lista' }}
-            etiqueta="Pasar lista"
-            icono={ICONOS.check}
-            tono="bg-success/15 text-success"
-          />
-          <AccesoRedondo
-            to="/historial"
-            etiqueta="Mis PDC"
-            icono={ICONOS.docs}
-            tono="bg-primary-light/15 text-primary-light"
-          />
-          <AccesoRedondo
-            to="/cuaderno"
-            state={{ herramienta: 'notas' }}
-            etiqueta="Notas"
-            icono={ICONOS.lapiz}
-            tono="bg-accent/15 text-accent-strong"
-          />
-          <AccesoRedondo
-            to="/biblioteca"
-            etiqueta="Formatos"
-            icono={ICONOS.libro}
-            tono="bg-slate-100 text-slate-600"
-          />
-        </div>
-      </section>
+      <AvisoGraciasFundador profile={profile} />
 
-      {/* Última promoción del año (lib/promoIlimitado.js): sólo a quien paga
-          con créditos y mientras se pueda comprar. */}
-      {profile && !ilimitado && promoAbierta() && (
+      {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
+      {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
+
+      {/* «¿Qué necesitas hoy?» (dueño, 21-11-2026: «con demasiadas opciones se
+          atrofian»). Inicio tenía 28 botones y «Crear PDC» repetido cuatro
+          veces; ahora son los dos productos, cada uno con UN botón que ya sabe
+          qué toca. Si hoy queda una lista por pasar, el Cuaderno sube solo. */}
+      <h2 className="px-1 pt-1 text-xl font-extrabold text-slate-900">¿Qué necesitas hoy?</h2>
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-start">
+        {cuadernoPrimero(hoy) && <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />}
+        <TarjetaProducto
+          imagen="/familia/3d/ic-escribir.webp"
+          eyebrow="Planificar"
+          tono="text-primary"
+          titulo="Mi PDC"
+          detalle={detallePDC}
+        >
+          <button
+            type="button"
+            data-tour="crear-pdc"
+            disabled={Boolean(abriendoBorrador)}
+            onClick={accionPDC}
+            className="block w-full rounded-2xl bg-primary px-4 py-3.5 text-center text-base font-bold text-white transition-colors hover:bg-primary-dark active:scale-[0.98] disabled:opacity-60"
+          >
+            {abriendoBorrador ? 'Abriendo…' : textoPDC}
+          </button>
+          {otrosPendientes.map((p) => (
+            <button
+              key={p.clave}
+              type="button"
+              onClick={p.abrir}
+              className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl bg-primary/5 px-3 py-2 text-left text-sm text-slate-700 hover:bg-primary/10"
+            >
+              <span className="min-w-0 truncate">{p.texto}</span>
+              <span className="shrink-0 font-bold text-primary">{p.boton} ›</span>
+            </button>
+          ))}
+          {(principalPDC || pdcs.length > 0) && (
+            <AccionesChicas>
+              o
+              {principalPDC && (
+                <Link to="/nuevo-pdc" className={enlaceChico}>
+                  hacer otro PDC
+                </Link>
+              )}
+              {principalPDC && pdcs.length > 0 && '·'}
+              {pdcs.length > 0 && (
+                <Link to="/historial" className={enlaceChico}>
+                  ver mis PDC
+                </Link>
+              )}
+            </AccionesChicas>
+          )}
+        </TarjetaProducto>
+        {!cuadernoPrimero(hoy) && <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />}
+      </div>
+
+      <MasHerramientas />
+
+      {/* UNA novedad a la vez, en una línea. La promoción manda mientras se
+          pueda comprar (lib/promoIlimitado.js); si no, el Apoyo en casa, que el
+          dueño pidió «que sea algo visible» (07-11-2026). */}
+      {profile && !ilimitado && promoAbierta() ? (
         <button
           type="button"
           onClick={() => abrirRecarga('promo-inicio')}
@@ -285,197 +353,17 @@ export default function Dashboard() {
           </span>
           <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
         </button>
-      )}
-
-      {/* Lo que sigue va primero, justo debajo de los accesos. POR QUÉ (31-10-2026):
-          en el celular «Te toca: PDC N · Crear» quedaba tres pantallas abajo,
-          detrás del buscador, el perfil y el cuaderno. */}
-      {!loading && (pdcs.length > 0 || aMedias.length > 0) && (
-          <Card className="p-5 border-primary/30">
-            <div className="mb-2 flex items-baseline justify-between gap-3">
-              <h2 className="text-base font-bold text-slate-900">Pendiente</h2>
-              <Link to="/historial" className="py-1 text-xs font-bold text-primary hover:underline">
-                Ver mis PDC
-              </Link>
-            </div>
-            {/* Antes que nada, lo que quedó a medias: es trabajo ya hecho que
-                se pierde si no se ve al entrar. */}
-            {aMedias.map((b) => {
-              const d = b.payload?.datos ?? {}
-              const areas = (b.payload?.pdc?.areas ?? []).map((a) => a.area).filter(Boolean)
-              return (
-                <Fila
-                  key={b.id}
-                  icono="½"
-                  tono="bg-accent/15 text-accent-strong"
-                  titulo={`${d.num_pdc ? `PDC ${d.num_pdc} · ` : ''}${areas[0] ?? 'Tu PDC'}${areas.length > 1 ? ` +${areas.length - 1}` : ''}`}
-                  detalle={[
-                    'A medias',
-                    d.anios?.length
-                      ? `Multigrado ${d.anios.join(', ')}`
-                      : d.grado && `${d.grado}${d.paralelo ? ` ${d.paralelo}` : ''}`,
-                    d.trimestre && nombreTrimestre(d.trimestre),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                >
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    loading={abriendoBorrador === b.id}
-                    onClick={() => seguirBorrador(b)}
-                  >
-                    Seguir
-                  </Button>
-                </Fila>
-              )
-            })}
-            {toca && (
-              <Fila
-                icono={toca.siguiente.datos.num_pdc}
-                tono="bg-primary/10 text-primary"
-                titulo={`PDC ${toca.siguiente.datos.num_pdc} · ${areasDePDC(toca.fila.pdcs[0]).join(', ')}`}
-                detalle={`Te toca · ${toca.fila.grado} · ${nombreTrimestre(toca.siguiente.datos.trimestre)}`}
-              >
-                <Button
-                  size="sm"
-                  onClick={() =>
-                    abrirSiguientePDC(toca.siguiente, { desde: 'inicio', nivel: toca.fila.nivel })
-                  }
-                >
-                  Crear
-                </Button>
-              </Fila>
-            )}
-            {!hayPendientes && (
-              <p className="py-3 text-sm text-slate-500">
-                Estás al día. Cuando quieras, crea el siguiente PDC desde «Crear PDC».
-              </p>
-            )}
-          </Card>
-
-      )}
-
-      <AvisoGraciasFundador profile={profile} />
-
-      {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
-      {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
-
-      {/* Lo del día primero: al abrir la app, a pasar lista (ver lib/resumenHoy.js). */}
-      <HoyEnInicio userId={profile?.id ?? user?.id} />
-
-      <MiCuadernoInicio userId={profile?.id ?? user?.id} />
-
-      {/* Entrada a los Packs didácticos. El fondo va con variables del tema:
-          con los naranjas claros fijos, en modo oscuro el título (que sí cambia
-          a claro) quedaba blanco sobre crema y no se leía. */}
-      <Link
-        to="/packs"
-        className="flex items-center gap-3 overflow-hidden rounded-[20px] border border-border bg-gradient-to-r from-accent-soft to-accent/25 p-4"
-      >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-2xl shadow-sm">🧰</span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-extrabold text-slate-900">
-            Packs didácticos <span className="ml-1 rounded-full bg-accent px-1.5 py-0.5 text-[10px] text-white">NUEVO</span>
-          </p>
-          <p className="text-xs text-slate-600">Estrategias listas: guía, hojas para imprimir e ilustraciones.</p>
-        </div>
-        <span className="text-lg font-bold text-accent-strong">›</span>
-      </Link>
-
-      {/* Apoyo familiar en casa (dueño, 07-11-2026: «que sea algo visible»;
-          08-11-2026 eligió la versión A). Lleva el dorado y gris de la portada
-          de la Estrategia Nacional y su nombre completo, pero NO el sello del
-          Ministerio: con el escudo un maestro podría creer que PDCFast es una
-          página oficial. La brújula es la de «La Estrategia Nacional en casa». */}
-      <Link
-        to="/familia"
-        className="relative block overflow-hidden rounded-3xl border-2 border-estrategia/50 bg-card shadow-md transition-colors hover:border-estrategia"
-      >
-        <svg
-          viewBox="0 0 400 40"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-6 w-full text-estrategia"
-        >
-          <path d="M0 0H400V22Q200 -8 0 22Z" fill="currentColor" />
-        </svg>
-        <span className="relative flex items-center gap-4 p-4 pt-7">
-          <img
-            src="/familia/3d/ic-brujula.webp"
-            alt=""
-            className="h-16 w-16 shrink-0 drop-shadow-lg sm:h-20 sm:w-20"
-          />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[10px] font-extrabold uppercase leading-tight tracking-wide text-estrategia-strong">
-              Estrategia Nacional de
-              <span className="block text-[11px] font-black text-slate-800 sm:text-xs">
-                Fortalecimiento de Logro de Aprendizajes
-              </span>
-            </span>
-            <span className="mt-1 block text-lg font-black leading-tight text-slate-900">
-              Apoyo familiar en casa
-            </span>
-            <span className="mt-0.5 block text-xs text-slate-600">
-              Juegos y actividades de los aprendizajes fundamentales, con tu misma cuenta.
-            </span>
-          </span>
-        </span>
-        <span className="flex items-center justify-between gap-2 border-t border-estrategia/20 bg-estrategia/5 px-4 py-2">
-          <span className="text-[11px] font-bold italic text-estrategia-strong">
-            Tercer trimestre · Gestión 2026
-          </span>
-          <span className="shrink-0 rounded-full bg-estrategia-strong px-3 py-1.5 text-sm font-bold text-card">
-            Entrar ›
-          </span>
-        </span>
-      </Link>
-
-      <BuscadorInicio />
-      <ProgresoPerfil compacto />
-
-      {!loading && pdcs.length === 0 && aMedias.length === 0 ? (
-        <Card className="p-8 text-center">
-          <h3 className="mb-1 font-semibold text-slate-900">Crea tu primer PDC en minutos</h3>
-          <p className="mb-5 text-sm text-slate-500">Así de simple:</p>
-          <div className="mx-auto mb-6 grid max-w-lg gap-3 text-left sm:grid-cols-3">
-            {[
-              { n: 1, t: 'Elige', d: 'Nivel, grado y área de tu clase.' },
-              { n: 2, t: 'Arma', d: 'Eliges los temas y la app sugiere el plan completo.' },
-              { n: 3, t: 'Descarga', d: 'Revisa la vista previa y baja tu PDC en Word.' },
-            ].map((p) => (
-              <div key={p.n} className="rounded-xl border border-border bg-card/60 p-3">
-                <span className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                  {p.n}
-                </span>
-                <p className="text-sm font-semibold text-slate-800">{p.t}</p>
-                <p className="text-xs text-slate-500">{p.d}</p>
-              </div>
-            ))}
-          </div>
-          <Link to="/nuevo-pdc">
-            <Button size="lg">Empezar ahora</Button>
-          </Link>
-        </Card>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          <Card className="p-5">
-            <div className="mb-2 flex items-baseline justify-between gap-3">
-              <h2 className="text-base font-bold text-slate-900">Movimientos</h2>
-              <Link
-                to="/suscripcion"
-                className="py-1 text-xs font-bold text-primary hover:underline"
-              >
-                Mis créditos
-              </Link>
-            </div>
-            <ListaMovimientos
-              movimientos={movimientos}
-              vacio="Aquí verás tus recargas y lo que gastas en cada PDC."
-            />
-          </Card>
-
-        </div>
+        <Link
+          to="/familia"
+          className="flex items-center gap-3 rounded-2xl border border-estrategia/40 bg-estrategia/5 px-4 py-3 text-sm text-slate-700 transition-colors hover:border-estrategia"
+        >
+          <img src="/familia/3d/ic-brujula.webp" alt="" className="h-8 w-8 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <b className="text-slate-900">Apoyo en casa</b> · Estrategia Nacional, con tu misma cuenta
+          </span>
+          <span className="shrink-0 font-bold text-estrategia-strong">Entrar ›</span>
+        </Link>
       )}
     </div>
   )
