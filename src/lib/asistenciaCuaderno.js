@@ -286,3 +286,36 @@ export function marcaDeLaTanda({ yaHayMarcas, horas, fecha, ahora = new Date(), 
   const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes()
   return minutosAhora > inicio + TOLERANCIA_RETRASO ? 'R' : 'A'
 }
+
+/**
+ * La fecha con que abre la lista de un curso: la clase de hoy; si hoy no toca,
+ * la última clase que ya pasó (nunca una futura si hay alguna pasada).
+ */
+export function fechaPorDefecto(fechas = [], hoy) {
+  if (fechas.includes(hoy)) return hoy
+  return [...fechas].reverse().find((f) => f <= hoy) || fechas[0] || hoy
+}
+
+/**
+ * La fecha al cambiar de curso en «Pasar lista». Si el curso nuevo también
+ * tiene clase ese día (dos cursos del viernes) se queda; si no, vuelve a la de
+ * ese curso. ANTES SE QUEDABA SIEMPRE: el selector mostraba otra fecha y las
+ * marcas se guardaban en un día que no era de clase de ese curso, donde no se
+ * veían, y la clase verdadera seguía «pendiente» (5.° B, 20-11-2026).
+ */
+export function fechaAlCambiarCurso({ fecha, fechasNuevas = [], hoy }) {
+  return fechasNuevas.includes(fecha) ? fecha : fechaPorDefecto(fechasNuevas, hoy)
+}
+
+/**
+ * Por qué avisar antes de pasar lista en esta fecha: 'futura' (todavía no
+ * llega), 'sin-clase' (ese curso no tiene clase ese día) o null. Las licencias
+ * sí se anotan antes o después a propósito (dueño, 22-11-2026), así que esto
+ * avisa, no bloquea.
+ */
+export function avisoDeFecha({ fecha, fechas = [], hoy }) {
+  if (!fecha) return null
+  if (fecha > hoy) return 'futura'
+  if (fechas.length && !fechas.includes(fecha)) return 'sin-clase'
+  return null
+}
