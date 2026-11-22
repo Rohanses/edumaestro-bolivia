@@ -270,7 +270,24 @@ export function enlaceInvitacion(codigo, origen = 'https://pdcfaster.com') {
   return `${origen}/familia?codigo=${codigo}`
 }
 
-/** El mensaje para el papá o la mamá, listo para mandar. */
+/** Clave en app_config del enlace del grupo de WhatsApp de las familias. */
+export const CLAVE_GRUPO_WHATSAPP = 'familia_grupo_whatsapp'
+
+/**
+ * Deja sólo un enlace de invitación a grupo de WhatsApp
+ * (https://chat.whatsapp.com/…). Cualquier otra cosa → ''.
+ */
+export function enlaceGrupoValido(texto) {
+  const m = String(texto ?? '').match(/(?:https?:\/\/)?chat\.whatsapp\.com\/[A-Za-z0-9_-]+/i)
+  if (!m) return ''
+  return m[0].replace(/^(?:https?:\/\/)?/i, 'https://')
+}
+
+/**
+ * El mensaje para el papá o la mamá, listo para mandar. No dice que ya pagó:
+ * la mayoría paga después de probarlo (dueño, 22-11-2026). El grupo de
+ * WhatsApp va en un mensaje aparte (`mensajeGrupo`).
+ */
 export function mensajeInvitacion({ tutor, hijos, codigo }, origen) {
   const pila = String(tutor ?? '').split(' ')[0]
   const nombres = hijos.map((h) => `${h.apodo || apodoDe(h.estudiante)} (${cursoTexto(h)})`)
@@ -278,7 +295,7 @@ export function mensajeInvitacion({ tutor, hijos, codigo }, origen) {
   return [
     `Hola${pila ? ` ${pila}` : ''} 👋`,
     `Ya está listo el Espacio familia de PDCFast para ${listaNombres(nombres)}.`,
-    `Su pago está registrado: ${varios ? 'tienen' : 'tiene'} todos los juegos abiertos hasta el ${PAGADO_HASTA_TEXTO}.`,
+    `${varios ? 'Ya tienen' : 'Ya tiene'} todos los juegos abiertos para que los prueben juntos en casa.`,
     '',
     'Para entrar:',
     `1. Toque este enlace: ${enlaceInvitacion(codigo, origen)}`,
@@ -287,6 +304,31 @@ export function mensajeInvitacion({ tutor, hijos, codigo }, origen) {
     '',
     `Si le pide un código, es este: ${codigo.slice(0, 4)}-${codigo.slice(4)}`,
   ].join('\n')
+}
+
+/** El mensaje aparte con el enlace del grupo. '' si el enlace no sirve. */
+export function mensajeGrupo({ tutor, hijos }, grupo) {
+  const enlace = enlaceGrupoValido(grupo)
+  if (!enlace) return ''
+  const pila = String(tutor ?? '').split(' ')[0]
+  const nombres = (hijos ?? []).map((h) => h.apodo || apodoDe(h.estudiante)).filter(Boolean)
+  return [
+    `Hola${pila ? ` ${pila}` : ''} 👋`,
+    `Lo invitamos al grupo de WhatsApp de las familias de PDCFast${nombres.length ? `, para acompañar a ${listaNombres(nombres)}` : ''}.`,
+    'Ahí avisamos las novedades y resolvemos dudas.',
+    '',
+    `👥 Únase aquí: ${enlace}`,
+  ].join('\n')
+}
+
+/**
+ * Quiénes faltan, en el orden de la lista. `que`: 'invitacion' (no se les
+ * mandó y no entraron) o 'grupo' (no se les mandó el grupo y no están).
+ */
+export function faltan(invitaciones, que) {
+  return (invitaciones ?? []).filter((i) =>
+    que === 'grupo' ? !i.grupo_enviado && i.en_grupo !== true : !i.enviado && !i.canjeado,
+  )
 }
 
 /** wa.me con el número de Bolivia (591) y el mensaje. */

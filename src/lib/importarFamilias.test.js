@@ -6,6 +6,9 @@ import {
   leerCelular,
   leerCurso,
   leerHoja,
+  enlaceGrupoValido,
+  faltan,
+  mensajeGrupo,
   mensajeInvitacion,
   paraImportar,
 } from './importarFamilias.js'
@@ -123,5 +126,43 @@ describe('piezas', () => {
     expect(m).toContain('https://pdcfaster.com/familia?codigo=K7Q2M9XD')
     expect(m).toContain('K7Q2-M9XD')
     expect(enlaceWhatsApp('73048079', m)).toMatch(/^https:\/\/wa\.me\/59173048079\?text=/)
+  })
+
+  it('la invitación no dice que ya pagó (pagan después de probarlo)', () => {
+    const m = mensajeInvitacion({
+      tutor: 'Reyna',
+      codigo: 'K7Q2M9XD',
+      hijos: [{ apodo: 'Luciana', grado: 2 }],
+    })
+    expect(m).not.toMatch(/pag/i)
+    expect(m).toContain('Ya tiene todos los juegos abiertos')
+  })
+
+  it('el grupo va en un mensaje aparte, con el enlace limpio', () => {
+    const inv = { tutor: 'Judith Aracely', hijos: [{ apodo: 'Alessandra' }, { apodo: 'Zoe' }] }
+    const m = mensajeGrupo(inv, 'https://chat.whatsapp.com/EH40JoT6jmfKaz4e6NWFdK?s=cl&p=a&iam=2')
+    expect(m).toContain('Hola Judith')
+    expect(m).toContain('Alessandra y Zoe')
+    expect(m.trim().endsWith('https://chat.whatsapp.com/EH40JoT6jmfKaz4e6NWFdK')).toBe(true)
+    expect(mensajeGrupo(inv, 'https://ejemplo.com')).toBe('')
+  })
+
+  it('faltan: invitación y grupo por separado', () => {
+    const lista = [
+      { codigo: 'A', enviado: null, canjeado: null },
+      { codigo: 'B', enviado: '2026-11-20', canjeado: null, grupo_enviado: '2026-11-22' },
+      { codigo: 'C', enviado: null, canjeado: '2026-11-21', en_grupo: true },
+    ]
+    expect(faltan(lista, 'invitacion').map((i) => i.codigo)).toEqual(['A'])
+    expect(faltan(lista, 'grupo').map((i) => i.codigo)).toEqual(['A'])
+  })
+
+  it('enlaceGrupoValido limpia el enlace pegado', () => {
+    expect(enlaceGrupoValido(' Únete: https://chat.whatsapp.com/Ab-12_c ')).toBe(
+      'https://chat.whatsapp.com/Ab-12_c',
+    )
+    expect(enlaceGrupoValido('http://chat.whatsapp.com/X1')).toBe('https://chat.whatsapp.com/X1')
+    expect(enlaceGrupoValido('wa.me/591700')).toBe('')
+    expect(enlaceGrupoValido('')).toBe('')
   })
 })
