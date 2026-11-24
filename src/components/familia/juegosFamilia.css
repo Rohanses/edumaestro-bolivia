@@ -5122,3 +5122,47 @@
 .juegos-familia .pc-celda.pintada.par {
   background: color-mix(in srgb, var(--fam) 78%, #000);
 }
+
+/* Modo chiquito (1.° y 2.° de Primaria, 24-11-2026): letra y botones más
+   grandes, y la respuesta que está sonando se marca mientras Kusi la lee. */
+.juegos-familia .juego.chiquito .pregunta {
+  font-size: 30px;
+  line-height: 1.25;
+}
+.juegos-familia .juego.chiquito .pregunta.operacion {
+  font-size: 64px;
+}
+.juegos-familia .juego.chiquito .texto {
+  font-size: 24px;
+  line-height: 1.55;
+}
+.juegos-familia .juego.chiquito .op {
+  font-size: 32px;
+  min-height: 84px;
+}
+.juegos-familia .juego.chiquito .opciones.largas .op {
+  font-size: 24px;
+}
+.juegos-familia .juego.chiquito .ordena-items .op {
+  font-size: 24px;
+}
+.juegos-familia .oir-respuestas,
+.juegos-familia .oir-texto {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+}
+.juegos-familia .op.leyendo,
+.juegos-familia .opciones .op.leyendo {
+  outline: 5px solid var(--sun);
+  outline-offset: 3px;
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .juegos-familia .op.leyendo,
+  .juegos-familia .opciones .op.leyendo {
+    transform: none;
+  }
+}
