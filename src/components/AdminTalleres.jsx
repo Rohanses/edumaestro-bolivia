@@ -1,0 +1,372 @@
+import { useEffect, useState } from 'react'
+import Card from './ui/Card.jsx'
+import Badge from './ui/Badge.jsx'
+import Input from './ui/Input.jsx'
+import Modal from './ui/Modal.jsx'
+import { useToast } from './ui/Toast.jsx'
+import {
+  borrarLeccion,
+  borrarTaller,
+  fetchTalleresAdmin,
+  guardarLeccion,
+  guardarTaller,
+} from '../lib/talleresQueries.js'
+import { edadTexto, fechasTexto, idYoutube, precioTexto } from '../lib/talleresFamilia.js'
+
+const tallerNuevo = () => ({
+  titulo: '',
+  descripcion: '',
+  emoji: '🎨',
+  edad_min: '',
+  edad_max: '',
+  precio_bs: 0,
+  dia_practica: '',
+  lugar: '',
+  mapa_url: '',
+  llevar: '',
+  fecha_inicio: '',
+  fecha_fin: '',
+  cupos: '',
+  whatsapp: '',
+  publicado: false,
+  orden: 0,
+})
+
+const AREA =
+  'w-full rounded-xl border border-border bg-card/70 px-3.5 py-2.5 text-sm text-slate-800 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/20'
+
+/**
+ * Pestaña «Talleres» de /admin (dueño, 24-11-2026): el dueño carga los
+ * talleres para niños que ven las familias en «Todo para tu familia». Cada uno
+ * con su teoría (lecciones en la app) y su práctica presencial semanal.
+ */
+export default function AdminTalleres() {
+  const { toast, confirmar } = useToast()
+  const [datos, setDatos] = useState(null)
+  const [error, setError] = useState('')
+  const [taller, setTaller] = useState(null) // { …form, id? }
+  const [leccion, setLeccion] = useState(null) // { tallerId, id?, …form }
+  const [guardando, setGuardando] = useState(false)
+
+  const cargar = () =>
+    fetchTalleresAdmin()
+      .then(setDatos)
+      .catch((e) => setError(e.message))
+  useEffect(() => {
+    cargar()
+  }, [])
+
+  const conGuardado = async (fn, ok) => {
+    setGuardando(true)
+    try {
+      await fn()
+      toast(ok)
+      await cargar()
+      return true
+    } catch (e) {
+      toast(e.message, 'error')
+      return false
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const guardarT = async () => {
+    if (!taller.titulo.trim()) return toast('Ponle un nombre al taller', 'error')
+    const ok = await conGuardado(
+      () => guardarTaller(taller.id, taller),
+      taller.id ? 'Taller guardado' : 'Taller creado ✓',
+    )
+    if (ok) setTaller(null)
+  }
+
+  const guardarL = async () => {
+    if (!leccion.titulo.trim()) return toast('Ponle un título a la lección', 'error')
+    const ok = await conGuardado(
+      () => guardarLeccion(leccion.tallerId, leccion.id, leccion),
+      'Lección guardada ✓',
+    )
+    if (ok) setLeccion(null)
+  }
+
+  const borrarT = async (t) => {
+    const ok = await confirmar({
+      titulo: 'Borrar taller',
+      mensaje: `¿Borrar «${t.titulo}» con sus ${t.lecciones.length} lecciones? No se puede deshacer. Si sólo quieres que no se vea, ocúltalo.`,
+      textoConfirmar: 'Borrar',
+      peligro: true,
+    })
+    if (ok) conGuardado(() => borrarTaller(t.id), 'Taller borrado')
+  }
+
+  const borrarL = async (l) => {
+    const ok = await confirmar({
+      titulo: 'Borrar lección',
+      mensaje: `¿Borrar la lección «${l.titulo}»?`,
+      textoConfirmar: 'Borrar',
+      peligro: true,
+    })
+    if (ok) conGuardado(() => borrarLeccion(l.id), 'Lección borrada')
+  }
+
+  if (error) return <Card className="p-4 text-sm text-danger">Error: {error}</Card>
+  if (!datos) return <Card className="p-4 text-sm text-slate-500">Cargando talleres…</Card>
+  if (datos.sinTabla)
+    return (
+      <Card className="p-4 text-sm text-slate-600">
+        Falta crear las tablas de talleres en la base de datos
+        (supabase/migrations/2026-11-24-talleres-familia.sql). Cuando estén, aquí podrás cargar los
+        talleres.
+      </Card>
+    )
+
+  const campo = (k) => ({
+    name: k,
+    value: taller[k] ?? '',
+    onChange: (e) => setTaller({ ...taller, [k]: e.target.value }),
+  })
+  const campoL = (k) => ({
+    name: `leccion-${k}`,
+    value: leccion[k] ?? '',
+    onChange: (e) => setLeccion({ ...leccion, [k]: e.target.value }),
+  })
+
+  return (
+    <div className="space-y-3">
+      <button
+        type="button"
+        onClick={() => setTaller(tallerNuevo())}
+        className="w-full rounded-xl bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-dark"
+      >
+        + Nuevo taller
+      </button>
+      <p className="text-xs text-slate-500">
+        Las familias ven los talleres publicados en «Para papá y mamá → Todo para tu familia». La
+        inscripción es por WhatsApp al número que pongas. Un taller con la fecha de fin pasada ya no
+        se muestra.
+      </p>
+
+      {datos.talleres.map((t) => (
+        <Card key={t.id} className="space-y-2 p-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 gap-3">
+              <span aria-hidden="true" className="text-3xl">
+                {t.emoji || '🎨'}
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge variant={t.publicado ? 'green' : 'amber'}>
+                    {t.publicado ? 'publicado' : 'oculto'}
+                  </Badge>
+                  <Badge variant={Number(t.precio_bs) > 0 ? 'gray' : 'amber'}>
+                    {precioTexto(t.precio_bs)}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-sm font-semibold text-slate-800">{t.titulo}</p>
+                <p className="text-xs text-slate-500">
+                  {[edadTexto(t), t.dia_practica, t.lugar, fechasTexto(t)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-col gap-1 text-right">
+              <button
+                type="button"
+                onClick={() => setTaller({ ...tallerNuevo(), ...t })}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  conGuardado(
+                    () => guardarTaller(t.id, { ...t, publicado: !t.publicado }),
+                    t.publicado ? 'Taller oculto' : 'Taller publicado ✓',
+                  )
+                }
+                className="text-xs font-medium text-slate-500 hover:underline"
+              >
+                {t.publicado ? 'Ocultar' : 'Publicar'}
+              </button>
+              <button
+                type="button"
+                onClick={() => borrarT(t)}
+                className="text-xs font-medium text-danger hover:underline"
+              >
+                Borrar
+              </button>
+            </div>
+          </div>
+          <ol className="divide-y divide-border rounded-xl bg-slate-50 px-3">
+            {t.lecciones.map((l, i) => (
+              <li key={l.id} className="flex items-center gap-2 py-2 text-sm">
+                <span className="w-5 text-xs font-bold text-slate-400">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-slate-700">
+                  {l.titulo}
+                  {l.video_url ? ' · ▶' : ''}
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  {datos.porLeccion?.[l.id] ?? 0} la hicieron
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLeccion({ tallerId: t.id, ...l })}
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => borrarL(l)}
+                  className="text-xs font-medium text-danger hover:underline"
+                >
+                  Borrar
+                </button>
+              </li>
+            ))}
+            <li className="py-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setLeccion({
+                    tallerId: t.id,
+                    orden: (t.lecciones.at(-1)?.orden ?? 0) + 1,
+                    titulo: '',
+                    texto: '',
+                    video_url: '',
+                    actividad: '',
+                  })
+                }
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                + Agregar lección
+              </button>
+            </li>
+          </ol>
+        </Card>
+      ))}
+
+      <Modal
+        open={!!taller}
+        onClose={() => setTaller(null)}
+        title={taller?.id ? 'Editar taller' : 'Nuevo taller'}
+      >
+        {taller && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-[1fr_5rem] gap-2">
+              <Input label="Nombre del taller" placeholder="Huerto en casa" {...campo('titulo')} />
+              <Input label="Dibujo" placeholder="🌱" {...campo('emoji')} />
+            </div>
+            <label className="block text-sm font-medium text-slate-700">
+              De qué trata
+              <textarea rows={3} className={`${AREA} mt-1.5`} {...campo('descripcion')} />
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              <Input label="Edad desde" type="number" min="0" {...campo('edad_min')} />
+              <Input label="Edad hasta" type="number" min="0" {...campo('edad_max')} />
+              <Input label="Cupos" type="number" min="0" {...campo('cupos')} />
+            </div>
+            <Input
+              label="Precio en Bs (0 = Gratis)"
+              type="number"
+              min="0"
+              step="0.5"
+              {...campo('precio_bs')}
+            />
+            <Input
+              label="Día y hora de la práctica"
+              placeholder="Sábados 10:00"
+              {...campo('dia_practica')}
+            />
+            <Input label="Lugar" placeholder="U.E. Bolívar, El Alto · aula 3" {...campo('lugar')} />
+            <Input
+              label="Enlace del mapa (opcional)"
+              placeholder="https://maps.app.goo.gl/…"
+              {...campo('mapa_url')}
+            />
+            <Input
+              label="Qué llevar (opcional)"
+              placeholder="Un vaso de yogur vacío"
+              {...campo('llevar')}
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <Input label="Empieza" type="date" {...campo('fecha_inicio')} />
+              <Input label="Termina" type="date" {...campo('fecha_fin')} />
+            </div>
+            <Input
+              label="WhatsApp para inscribir"
+              placeholder="71234567"
+              inputMode="tel"
+              helper="El botón «Inscribir por WhatsApp» abre este número con el mensaje ya escrito."
+              {...campo('whatsapp')}
+            />
+            <Input label="Orden en la lista" type="number" {...campo('orden')} />
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={Boolean(taller.publicado)}
+                onChange={(e) => setTaller({ ...taller, publicado: e.target.checked })}
+              />
+              Publicado (las familias lo ven)
+            </label>
+            <button
+              type="button"
+              disabled={guardando}
+              onClick={guardarT}
+              className="w-full rounded-xl bg-primary py-2.5 text-sm font-medium text-white disabled:opacity-60"
+            >
+              {guardando ? 'Guardando…' : 'Guardar taller'}
+            </button>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={!!leccion}
+        onClose={() => setLeccion(null)}
+        title={leccion?.id ? 'Editar lección' : 'Nueva lección'}
+      >
+        {leccion && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-[1fr_5rem] gap-2">
+              <Input
+                label="Título"
+                placeholder="¿Qué necesita una semilla?"
+                {...campoL('titulo')}
+              />
+              <Input label="Orden" type="number" {...campoL('orden')} />
+            </div>
+            <Input
+              label="Video (opcional)"
+              placeholder="https://www.youtube.com/watch?v=…"
+              helper={
+                leccion.video_url && !idYoutube(leccion.video_url)
+                  ? 'No es de YouTube: se mostrará como enlace.'
+                  : 'Un enlace de YouTube se ve dentro de la app.'
+              }
+              {...campoL('video_url')}
+            />
+            <label className="block text-sm font-medium text-slate-700">
+              Explicación
+              <textarea rows={5} className={`${AREA} mt-1.5`} {...campoL('texto')} />
+            </label>
+            <label className="block text-sm font-medium text-slate-700">
+              Para hacer en casa (opcional)
+              <textarea rows={2} className={`${AREA} mt-1.5`} {...campoL('actividad')} />
+            </label>
+            <button
+              type="button"
+              disabled={guardando}
+              onClick={guardarL}
+              className="w-full rounded-xl bg-primary py-2.5 text-sm font-medium text-white disabled:opacity-60"
+            >
+              {guardando ? 'Guardando…' : 'Guardar lección'}
+            </button>
+          </div>
+        )}
+      </Modal>
+    </div>
+  )
+}
