@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
+  avisoDeFecha,
+  fechaAlCambiarCurso,
+  fechaPorDefecto,
   claseAhora,
   claveEstudiante,
   codigoDeEstudiante,
@@ -142,5 +145,27 @@ describe('qué clase toca ahora', () => {
       estado: 'sin-hora',
     })
     expect(claseAhora({ grupos, diasPorCurso: { a: [1], b: [1] }, horasPorCurso, ahora: jueves(8, 20) })).toBeNull()
+  })
+})
+
+describe('fecha de «Pasar lista»', () => {
+  const jueves = ['2026-11-12', '2026-11-19', '2026-11-26']
+  const viernes = ['2026-11-13', '2026-11-20', '2026-11-27']
+
+  it('abre en la clase de hoy o en la última que pasó, nunca en una futura', () => {
+    expect(fechaPorDefecto(viernes, '2026-11-20')).toBe('2026-11-20')
+    expect(fechaPorDefecto(jueves, '2026-11-22')).toBe('2026-11-19')
+  })
+
+  it('al cambiar a un curso de otro día, la fecha vuelve a la de ese curso (5.° B, 20-11-2026)', () => {
+    expect(fechaAlCambiarCurso({ fecha: '2026-11-19', fechasNuevas: viernes, hoy: '2026-11-20' })).toBe('2026-11-20')
+    // Dos cursos del mismo día: se queda.
+    expect(fechaAlCambiarCurso({ fecha: '2026-11-20', fechasNuevas: viernes, hoy: '2026-11-20' })).toBe('2026-11-20')
+  })
+
+  it('avisa (sin bloquear) en fechas futuras o sin clase de ese curso', () => {
+    expect(avisoDeFecha({ fecha: '2026-11-26', fechas: jueves, hoy: '2026-11-22' })).toBe('futura')
+    expect(avisoDeFecha({ fecha: '2026-11-19', fechas: viernes, hoy: '2026-11-22' })).toBe('sin-clase')
+    expect(avisoDeFecha({ fecha: '2026-11-20', fechas: viernes, hoy: '2026-11-22' })).toBeNull()
   })
 })
