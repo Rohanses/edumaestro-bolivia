@@ -70,6 +70,10 @@ import { fetchMisPromosAprobadas } from '../lib/pagosQueries.js'
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
 import { INVITA_EN_CERO } from '../lib/juegosFamilia/kusiHabla.js'
 import { PantallaNino, QuienJuega, ResumenPapas } from '../components/familia/InicioFamilia.jsx'
+import TodoParaTuFamilia, {
+  FranjaPase,
+  Talleres,
+} from '../components/familia/TodoParaTuFamilia.jsx'
 import { diasDeJuego, useProgresoJuegos } from '../lib/juegosFamilia/progresoHijo.js'
 import { MATERIAS, totalMonedas } from '../lib/juegosFamilia/escalera.js'
 import { usePantallaFamilia } from '../lib/historialFamilia.js'
@@ -93,6 +97,8 @@ export default function Familia() {
   const [registros, setRegistros] = useState([])
   const [error, setError] = useState('')
   const [sinActivar, setSinActivar] = useState(false)
+  // El taller que tocó en «Todo para tu familia» (vacío: la lista entera).
+  const [tallerInicial, setTallerInicial] = useState('')
   // Cada pantalla deja su paso en el historial: el atrás del celular vuelve a
   // la pantalla anterior del Espacio familia, no al Inicio del maestro
   // (lib/historialFamilia.js).
@@ -245,7 +251,7 @@ export default function Familia() {
       ? null
       : (vista === 'vincular' || vista === 'nuevoHijo') && propios
         ? 'agregar'
-        : hayHijos && (vista === 'avance' || vista === 'agregar')
+        : hayHijos && (vista === 'avance' || vista === 'agregar' || vista === 'talleres')
           ? 'papas'
           : hayHijos
             ? 'inicio'
@@ -273,6 +279,51 @@ export default function Familia() {
       }}
     />
   ))
+  // El pase de cada hijo, con la misma regla que los juegos: el admin y los
+  // primeros hijos de una cuenta con promo no pagan (ver `sinCobro`).
+  const estadoDeHijo = (h) => {
+    const i = (propios ?? []).findIndex((x) => x.id === h.id)
+    const libre = profile?.rol === 'admin' || (ilimitado && i >= 0 && i < hijosPagados)
+    return estadoPaseHijo(h, undefined, { admin: libre }).estado
+  }
+  // «Tu pase» en «Todo para tu familia» (dueño, 24-11-2026): absorbe el anuncio
+  // de la promo que antes iba arriba de todo, para no decirlo dos veces.
+  const ofertaPromo = profile &&
+    !ilimitado &&
+    !todosPagados &&
+    promoAbierta(undefined, { familia: profile.tipo_cuenta === 'familia' }) &&
+    (conPromo || profile.tipo_cuenta === 'familia') && (
+      <button
+        type="button"
+        onClick={() => abrirRecarga('promo-familia', { hijos: (propios ?? []).length })}
+        className="flex w-full items-center gap-3 rounded-2xl border-2 border-accent/50 bg-accent/5 p-3.5 text-left transition-colors hover:border-accent"
+      >
+        <img src="/promo/ic-infinito.webp" alt="" className="h-9 w-auto shrink-0" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-slate-900">
+            {profile.tipo_cuenta === 'familia'
+              ? `Juegos ilimitados hasta el ${VENCE_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} el primer hijo, Bs. ${PROMO_ILIMITADO.precioHermano} cada hermano`
+              : `Todo ilimitado hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precio}, también tus hijos`}
+          </span>
+          <span className="block text-xs text-slate-600">
+            {profile.tipo_cuenta === 'familia'
+              ? `Pago único con QR, sin créditos · se compra hasta el ${ULTIMO_DIA_FAMILIA_TEXTO}`
+              : `Última promoción del año · se compra hasta el ${ULTIMO_DIA_TEXTO}`}
+          </span>
+        </span>
+        <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
+      </button>
+    )
+  const franjaPase = ofertaPromo || (
+    <FranjaPase
+      hijos={jugadores}
+      estadoDe={(h) => estadoPaseHijo(h, undefined, { admin: estadoDeHijo(h) === 'abierto' })}
+      ilimitado={ilimitado}
+      admin={profile?.rol === 'admin'}
+      vence={VENCE_TEXTO}
+      onRenovar={cuenta.onRecargar}
+    />
+  )
   const botonPapas = (
     <button
       type="button"
@@ -338,13 +389,14 @@ export default function Familia() {
     (vista === 'aprendizajes' ||
       vista === 'patio' ||
       vista === 'aldea' ||
+      vista === 'guia' ||
       (vista === 'inicio' && porQr)) &&
     propio?.nivel === 'Primaria'
   ) {
     return (
       <JuegosFamilia
-        key={vista === 'patio' || vista === 'aldea' ? vista : 'juegos'}
-        inicio={vista === 'patio' || vista === 'aldea' ? vista : undefined}
+        key={vista === 'patio' || vista === 'aldea' || vista === 'guia' ? vista : 'juegos'}
+        inicio={vista === 'patio' || vista === 'aldea' || vista === 'guia' ? vista : undefined}
         hijo={propio}
         encargo={encargo}
         pase={pase}
@@ -444,13 +496,15 @@ export default function Familia() {
                 ? 'Así van tus hijos'
                 : vista === 'papas'
                   ? 'Para papá y mamá'
-                  : vista === 'inicio' && elegido
-                    ? `¡Hola, ${elegido.apodo}!`
-                    : vista === 'inicio' && jugadores.length > 1
-                      ? '¿Quién juega hoy?'
-                      : nombre
-                        ? `Hola, ${nombre}`
-                        : 'Espacio familia'
+                  : vista === 'talleres'
+                    ? 'Talleres para niños'
+                    : vista === 'inicio' && elegido
+                      ? `¡Hola, ${elegido.apodo}!`
+                      : vista === 'inicio' && jugadores.length > 1
+                        ? '¿Quién juega hoy?'
+                        : nombre
+                          ? `Hola, ${nombre}`
+                          : 'Espacio familia'
       }
       grande={vista === 'inicio' && Boolean(elegido)}
       onSalir={signOut}
@@ -550,32 +604,6 @@ export default function Familia() {
 
       {hayHijos && vista === 'papas' ? (
         <>
-          {profile &&
-            !ilimitado &&
-            !todosPagados &&
-            promoAbierta(undefined, { familia: profile.tipo_cuenta === 'familia' }) &&
-            (conPromo || profile.tipo_cuenta === 'familia') && (
-              <button
-                type="button"
-                onClick={() => abrirRecarga('promo-familia', { hijos: (propios ?? []).length })}
-                className="flex w-full items-center gap-3 rounded-2xl border-2 border-accent/50 bg-accent/5 p-3.5 text-left transition-colors hover:border-accent"
-              >
-                <img src="/promo/ic-infinito.webp" alt="" className="h-9 w-auto shrink-0" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-slate-900">
-                    {profile.tipo_cuenta === 'familia'
-                      ? `Juegos ilimitados hasta el ${VENCE_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} el primer hijo, Bs. ${PROMO_ILIMITADO.precioHermano} cada hermano`
-                      : `Todo ilimitado hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precio}, también tus hijos`}
-                  </span>
-                  <span className="block text-xs text-slate-600">
-                    {profile.tipo_cuenta === 'familia'
-                      ? `Pago único con QR, sin créditos · se compra hasta el ${ULTIMO_DIA_FAMILIA_TEXTO}`
-                      : `Última promoción del año · se compra hasta el ${ULTIMO_DIA_TEXTO}`}
-                  </span>
-                </span>
-                <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
-              </button>
-            )}
           {tarjetasDelCodigo}
           <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4">
             {jugadores.map((h) => (
@@ -588,12 +616,30 @@ export default function Familia() {
               />
             ))}
           </div>
+          <TodoParaTuFamilia
+            hijos={jugadores}
+            estadoDe={estadoDeHijo}
+            pase={franjaPase}
+            onAbrir={(h, p) => abrirHijo(h.id, p.vista)}
+            onTalleres={(id) => {
+              setTallerInicial(id)
+              setVista('talleres')
+            }}
+          />
           <MasParaPapas
             secundaria={jugadores.length > 0 && jugadores.every((h) => h.nivel === 'Secundaria')}
             onAvance={hijos?.length ? () => setVista('avance') : null}
             onAgregar={() => setVista(propios ? 'agregar' : 'vincular')}
           />
         </>
+      ) : null}
+
+      {hayHijos && vista === 'talleres' ? (
+        <Talleres
+          key={tallerInicial}
+          inicial={tallerInicial}
+          nombreHijo={jugadores.length === 1 ? jugadores[0].apodo : ''}
+        />
       ) : null}
 
       {hayHijos && vista === 'avance' ? (
