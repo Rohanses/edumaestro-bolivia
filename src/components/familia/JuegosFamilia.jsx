@@ -3276,11 +3276,6 @@ const CON_QUE = {
   porcentaje: 'la cuadrícula de 100',
 }
 const MARCA = { solo: 'ok', ayuda: 'ayu', no: 'mal' }
-const MODOS = {
-  elige: [ICONO.diana, 'Elige'],
-  globos: [ICONO.globo, 'Globos'],
-  vf: [ICONO.verdad, '¿Verdad o mentira?'],
-}
 const esFraccion = (o) => typeof o === 'string' && /^\d+\/\d+$/.test(o)
 
 function hablar(texto) {
@@ -3420,19 +3415,10 @@ function Juego({
   )
   const [j, setJ] = useState(() => {
     if (retomada) return retomada
-    // Para «¿Verdad o mentira?»: la respuesta que se muestra, mitad de las
-    // veces la correcta y mitad una equivocada. Se elige al armar la ronda.
     // Modo chiquito (1.° y 2.° de Primaria, 24-11-2026): 3 opciones, no 4.
     const ronda = (prueba ? armarPrueba(a.id) : armarRonda(a.id, nivel, reto, variante)).map(
       (y) => {
-        const x = chico ? adaptarPregunta(recortarOpciones(y), nivel) : y
-        return {
-          ...x,
-          vfCand:
-            Math.random() < 0.5 || x.ops.length < 2
-              ? x.correcta
-              : pick(x.ops.filter((o) => String(o) !== String(x.correcta))),
-        }
+        return chico ? adaptarPregunta(recortarOpciones(y), nivel) : y
       },
     )
     return {
@@ -3499,23 +3485,8 @@ function Juego({
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [j.marca, chico, sonido])
-  // Formas de jugar (dueño, 31-10-2026: «más formas de distraerse aprendiendo»).
-  // Las tres usan el mismo ejercicio y cuentan igual para la escalera.
-  const [modoElegido, setModoElegido] = useState(() => {
-    try {
-      return localStorage.getItem('familia-modo') || 'elige'
-    } catch {
-      return 'elige'
-    }
-  })
-  const elegirModo = (m) => {
-    setModoElegido(m)
-    try {
-      localStorage.setItem('familia-modo', m)
-    } catch {
-      /* sin almacenamiento */
-    }
-  }
+  // «Globos» y «¿Verdad o mentira?» se quitaron (dueño, 24-11-2026: «los globos
+  // están por demás y verdad o mentira no son de mucho apoyo»): se elige siempre.
   // Mini reto sorpresa: más o menos 1 de cada 3 rondas, a mitad de la ronda.
   const [sorpresa] = useState(() => (!reto && !prueba && tocaMiniReto() ? retoAlAzar(a.id) : null))
   const [sorpresaLista, setSorpresaLista] = useState(false)
@@ -3600,21 +3571,9 @@ function Juego({
     e.largas ||
     (!e.imagenes && (e.ops ?? []).some((o) => String(o).length > 12))
   const ordenar = e.tipo === 'ordena'
-  const modos =
-    reto || prueba || j.carrera || ordenar
-      ? []
-      : largas || e.imagenes
-        ? ['elige', 'vf']
-        : ['elige', 'globos', 'vf']
-  const modo = modos.includes(modoElegido) ? modoElegido : 'elige'
-  // ¿Verdad o mentira?: se muestra UNA respuesta y el niño dice si es cierta.
-  // Si descubre que es falsa, después elige la verdadera entre las demás.
-  const vfActivo = modo === 'vf' && !ordenar && !e.vfHecho && !conMesa && !j.pista && !j.marca
   // En columna (dueño, 15-11-2026): donde la cuenta lleva o presta, el niño la
   // escribe en vez de elegir. Las pruebas y la carrera siguen eligiendo.
-  const cuenta =
-    !reto && !prueba && !j.carrera && modo === 'elige' && !e.sinColumna ? cuentaDe(e) : null
-  const candidato = e.vfCand ?? e.correcta
+  const cuenta = !reto && !prueba && !j.carrera && !e.sinColumna ? cuentaDe(e) : null
   const tipoTxt = reto
     ? 'Reto: carrera de 60 segundos'
     : prueba
@@ -3730,24 +3689,6 @@ function Juego({
     }))
   }
 
-  const decirVF = (dice) => {
-    if (j.marca || j.fin) return
-    const esCierta = String(candidato) === String(e.correcta)
-    if (dice) return responder(candidato)
-    if (!esCierta) {
-      cambiar({ vfHecho: true, descartadas: [...(e.descartadas ?? []), String(candidato)] })
-      return
-    }
-    // Dijo «mentira» a la respuesta correcta: se cuenta como no logrado.
-    setJ((y) => ({
-      ...y,
-      intentos: y.intentos + 1,
-      fallos: [...y.fallos, e],
-      res: Object.assign([...y.res], { [y.i]: 'no' }),
-      marca: { ok: false, elegida: '', texto: `Sí era ${e.correcta}. ${e.pista || ''}` },
-    }))
-  }
-
   // Leer el texto de Lenguaje en voz alta: en 🌱 es gratis; en 🌿 y ⭐ cuenta
   // como ayuda, porque ahí se mide que lea él. Lo mismo las partes de ordenar
   // un cuento de comprensión lectora.
@@ -3846,21 +3787,6 @@ function Juego({
           yaHoy={(pr.dias ?? []).includes(fechaLocal())}
         />
       ) : null}
-      {modos.length > 1 ? (
-        <div className="modos" role="group" aria-label="Cómo jugar">
-          {modos.map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={modo === m}
-              disabled={Boolean(j.marca)}
-              onClick={() => elegirModo(m)}
-            >
-              <Ic n={MODOS[m][0]} /> {MODOS[m][1]}
-            </button>
-          ))}
-        </div>
-      ) : null}
       <div className="escena">
         <div className="tipo-juego">
           <span className="chip-juego">
@@ -3935,34 +3861,6 @@ function Juego({
             <Herramienta e={e} cambiar={cambiar} />
           </div>
         ) : null}
-        {vfActivo ? (
-          <div className="vf">
-            <div className="vf-cand">
-              ¿Es{' '}
-              <b>
-                {esFraccion(candidato) ? (
-                  <span
-                    dangerouslySetInnerHTML={{ __html: frac(...String(candidato).split('/')) }}
-                  />
-                ) : (
-                  String(candidato)
-                )}
-              </b>
-              ?
-            </div>
-            <div className="vf-botones">
-              <button type="button" className="op vf-si" onClick={() => decirVF(true)}>
-                <Ic n={ICONO_ESCALON.OK} /> Verdad
-              </button>
-              <button type="button" className="op vf-no" onClick={() => decirVF(false)}>
-                <Ic n={ICONO.cerrar} /> Mentira
-              </button>
-            </div>
-          </div>
-        ) : null}
-        {modo === 'vf' && e.vfHecho && !j.marca && !j.pista ? (
-          <div className="vf-bien">¡Bien visto, era mentira! Entonces, ¿cuál es?</div>
-        ) : null}
         {ordenar ? (
           <Ordena
             key={j.i}
@@ -4011,8 +3909,8 @@ function Juego({
           <CuadernoCuentas key={`cc-${j.i}`} />
         ) : null}
         <div
-          className={`opciones ${largas ? 'largas' : ''} ${e.imagenes ? 'con-imagenes' : ''} ${modo === 'globos' && !conMesa ? 'globos' : ''}`}
-          hidden={ocultas || vfActivo || ordenar || Boolean(cuenta)}
+          className={`opciones ${largas ? 'largas' : ''} ${e.imagenes ? 'con-imagenes' : ''}`}
+          hidden={ocultas || ordenar || Boolean(cuenta)}
         >
           {e.ops.map((o) => {
             const s = String(o)
@@ -4051,7 +3949,7 @@ function Juego({
             )
           })}
         </div>
-        {chico && !j.marca && !vfActivo && !ocultas && !cuenta && !j.carrera ? (
+        {chico && !j.marca && !ocultas && !cuenta && !j.carrera ? (
           <button type="button" className="sec oir-respuestas" onClick={oirRespuestas}>
             <Ic n={ICONO.sonido} /> {ordenar ? 'Escuchar las partes' : 'Escuchar las respuestas'}
           </button>
@@ -4092,27 +3990,17 @@ function Juego({
                 : 'Equivocarse también enseña. Mira por qué y seguimos.'
               : j.pista
                 ? 'Tranquilo, mira la pista y vuelve a intentar.'
-                : vfActivo
-                  ? '¿Es verdad o mentira? Piénsalo antes de tocar.'
-                  : modo === 'vf' && e.vfHecho
-                    ? '¡Bien visto! Ahora elige la correcta.'
-                    : modo === 'globos' && !conMesa
-                      ? '¡Revienta el globo que tiene la respuesta!'
-                      : prueba === 'cierre' && j.i === 0
-                        ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda, para ver todo lo que aprendiste.`
-                        : prueba && j.i === 0
-                          ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda. Si no sabes, no pasa nada: así elijo tu juego.`
-                          : prueba
-                            ? 'Tranquilo, contesta lo que sepas.'
-                            : cuenta
-                              ? 'Escribe la cuenta en columna, como en el cuaderno.'
-                              : j.i === 0
-                                ? `¡Hola, ${hijo.apodo}! Elige la respuesta. Si no te sale, te ayudo.`
-                                : pick([
-                                    'Tú puedes 💪',
-                                    'Piensa con calma.',
-                                    '¡Vamos por la siguiente!',
-                                  ])
+                : prueba === 'cierre' && j.i === 0
+                  ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda, para ver todo lo que aprendiste.`
+                  : prueba && j.i === 0
+                    ? `¡Hola, ${hijo.apodo}! Son ${j.ronda.length} preguntas sin ayuda. Si no sabes, no pasa nada: así elijo tu juego.`
+                    : prueba
+                      ? 'Tranquilo, contesta lo que sepas.'
+                      : cuenta
+                        ? 'Escribe la cuenta en columna, como en el cuaderno.'
+                        : j.i === 0
+                          ? `¡Hola, ${hijo.apodo}! Elige la respuesta. Si no te sale, te ayudo.`
+                          : pick(['Tú puedes 💪', 'Piensa con calma.', '¡Vamos por la siguiente!'])
           }
           clave={`${j.i}-${j.marca ? 'm' : j.pista ? 'p' : 'e'}`}
         />
