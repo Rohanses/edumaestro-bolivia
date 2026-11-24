@@ -15,9 +15,13 @@ on:
 
 # Una sola corrida a la vez: la cuenta de pruebas es compartida y el test crea/
 # borra su propio PDC; evita que dos corridas se pisen.
+# El grupo es UNO para todo el repositorio, no uno por rama: con uno por rama,
+# la corrida de un PR y la de main corrieron a la vez el 24-11-2026 sobre la
+# MISMA cuenta, una vio el PDC de la otra («Este tema ya lo usaste») y main
+# quedó en rojo sin que la app tuviera nada roto. Ahora la segunda espera.
 concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  group: e2e-cuenta-de-pruebas
+  cancel-in-progress: false
 
 jobs:
   e2e:
