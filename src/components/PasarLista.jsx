@@ -5,9 +5,12 @@ import FotoDeLaMesa from './FotoDeLaMesa.jsx'
 import { useToast } from './ui/Toast.jsx'
 import {
   MARCAS,
+  avisoDeFecha,
   claveEstudiante,
   codigosDelCurso,
   completarDia,
+  fechaAlCambiarCurso,
+  fechaPorDefecto,
   firmaDeLista,
   hayLecturasDelDia,
   leerQR,
@@ -22,6 +25,7 @@ import { FotoDelPermiso } from './FotosCuaderno.jsx'
 import { ausenciaEn, nombreMotivo } from '../lib/ausenciasCuaderno.js'
 import { clasesDelPeriodo, productoDeTrabajo } from '../lib/clasesDelMes.js'
 import { aISO } from '../lib/calendarioEscolar.js'
+import EstadoGuardado from './EstadoGuardado.jsx'
 import { MARCA_SIN_CLASES, diaSinClases, textoSinClases } from '../lib/diasSinClases.js'
 import { TIPOS_OBSERVACION, alternarObservacion, tiposDelDia } from '../lib/observacionesSer.js'
 
@@ -67,6 +71,8 @@ export default function PasarLista({
   onPermisos,
   observaciones = {},
   onObservaciones,
+  guardado = null,
+  onReintentar,
 }) {
   const { toast } = useToast()
   const [cursoId, setCursoId] = useState(
@@ -78,10 +84,8 @@ export default function PasarLista({
   // Por defecto, la clase de hoy; si hoy no toca, la última clase que ya pasó.
   // La fecha LOCAL: con toISOString, en Bolivia después de las 20:00 ya era mañana.
   const hoy = aISO(new Date())
-  const porDefecto = fechas.includes(hoy)
-    ? hoy
-    : [...fechas].reverse().find((f) => f <= hoy) || fechas[0] || hoy
-  const [fecha, setFecha] = useState(desde?.fecha ?? porDefecto)
+  const [fecha, setFecha] = useState(desde?.fecha ?? fechaPorDefecto(fechas, hoy))
+  const aviso = avisoDeFecha({ fecha, fechas, hoy })
   const [marcaCamara, setMarcaCamara] = useState('A')
   const [camara, setCamara] = useState(false)
   const [ultimo, setUltimo] = useState('')
@@ -133,9 +137,14 @@ export default function PasarLista({
   })()
   // «jue 01/10 · hoy ✓»: la fecha ISO sola no decía qué día era ni si ya se pasó.
   const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+  const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
   const rotuloFecha = (f) =>
     `${DIAS[new Date(`${f}T12:00:00`).getDay()]} ${f.slice(8, 10)}/${f.slice(5, 7)}${
-      f === hoy ? ' · hoy' : ''
+      f === hoy
+        ? ' · hoy'
+        : fechas.length && !fechas.includes(f)
+          ? ' · no tiene clase'
+          : ''
     }${diaSinClases(diasSinClases, f) ? ' · SC' : Object.keys(marcas?.[curso?.id]?.[f] ?? {}).length ? ' ✓' : ''}`
 
   // Los códigos del QR de este curso (un resumen por estudiante).
@@ -225,29 +234,36 @@ export default function PasarLista({
       // Al pie y siempre a la vista: en el celular «Los demás asistieron»
       // quedaba arriba de la lista y, al bajar marcando, ya no se veía.
       footer={
-        vista === 'evaluar' ? undefined : (
-          <div className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 text-xs text-slate-500">
-              {sinClases
-                ? 'Sin clases: todos con «SC»'
-                : `${puestas} de ${curso.students.length} marcados`}
-            </span>
-            {!sinClases && puestas < curso.students.length ? (
+        vista === 'evaluar' ? (
+          guardado ? (
+            <EstadoGuardado estado={guardado} onReintentar={onReintentar} />
+          ) : undefined
+        ) : (
+          <div className="flex flex-col gap-2">
+            {guardado ? <EstadoGuardado estado={guardado} onReintentar={onReintentar} /> : null}
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 text-xs text-slate-500">
+                {sinClases
+                  ? 'Sin clases: todos con «SC»'
+                  : `${puestas} de ${curso.students.length} marcados`}
+              </span>
+              {!sinClases && puestas < curso.students.length ? (
+                <button
+                  type="button"
+                  onClick={() => completar('A')}
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:border-primary hover:text-primary"
+                >
+                  Los demás asistieron
+                </button>
+              ) : null}
               <button
                 type="button"
-                onClick={() => completar('A')}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:border-primary hover:text-primary"
+                onClick={onCerrar}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
               >
-                Los demás asistieron
+                Listo
               </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={onCerrar}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
-            >
-              Listo
-            </button>
+            </div>
           </div>
         )
       }
@@ -263,6 +279,13 @@ export default function PasarLista({
                 // cámara abierta para otro curso no sirve para éste.
                 setCamara(false)
                 setCursoId(event.target.value)
+                setFecha(
+                  fechaAlCambiarCurso({
+                    fecha,
+                    fechasNuevas: fechasPorCurso[event.target.value] ?? [],
+                    hoy,
+                  }),
+                )
               }}
               className="rounded-lg border border-slate-300 bg-card px-3 py-2"
             >
@@ -283,7 +306,9 @@ export default function PasarLista({
               }}
               className="rounded-lg border border-slate-300 bg-card px-3 py-2"
             >
-              {(fechas.length ? fechas : [fecha]).map((f) => (
+              {/* La fecha elegida SIEMPRE está entre las opciones: si no, el
+                  selector mostraba otra y se guardaba en una que no se veía. */}
+              {(fechas.includes(fecha) ? fechas : [...fechas, fecha].sort()).map((f) => (
                 <option key={f} value={f}>
                   {rotuloFecha(f)}
                 </option>
@@ -291,6 +316,21 @@ export default function PasarLista({
             </select>
           </label>
         </div>
+
+        {/* El curso y el día, grandes: antes sólo estaban en dos selectores y
+            se podía pasar lista a un curso o día distinto sin notarlo. */}
+        <p className="rounded-xl bg-primary/10 px-3 py-2 text-base font-bold text-primary">
+          {curso.label} · {DIAS_LARGOS[new Date(`${fecha}T12:00:00`).getDay()]} {fecha.slice(8, 10)}
+          /{fecha.slice(5, 7)}
+          {fecha === hoy ? ' (hoy)' : ''}
+        </p>
+        {aviso ? (
+          <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {aviso === 'futura'
+              ? 'Ojo: esta fecha todavía no llega. Úsala sólo para anotar una licencia por adelantado.'
+              : `Ojo: ${curso.label} no tiene clase ese día según tu horario. Revisa el curso y la fecha.`}
+          </p>
+        ) : null}
 
         <div className="flex gap-1.5">
           {[

@@ -67,6 +67,7 @@ import ClasesExtra, { ClaseExtraHoy } from "../components/ClasesExtra.jsx";
 import { LEYENDA_EXTRA, clasesExtraDelCurso, faltaComoFue, fechaLargaExtra, marcaImpresaExtra, observacionesDeClasesExtra, resumenClaseExtra, textoComoFue, textoHora, textoMotivoExtra, unirObservaciones } from "../lib/clasesExtra.js";
 import EditorLista from "../components/EditorLista.jsx";
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
+import EstadoGuardado from "../components/EstadoGuardado.jsx";
 import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
 import { agregarEstudiante, dudasDelCurso, editarEstudiante, moverEstudiante, ordenarAlfabetico, quitarEstudiante, reclavar, reordenarSiToca, sumarCurso } from "../lib/editarLista.js";
 import { clasesDeHoy, proximaClase } from "../lib/hoyEnClase.js";
@@ -134,8 +135,10 @@ import {
 import {
   borrarRespaldoCuaderno,
   guardarRespaldoCuaderno,
+  leerFechaRespaldoCuaderno,
   leerRespaldoCuaderno,
 } from "../lib/cuadernoRespaldoQueries.js";
+import { fusionarPaquetes } from "../lib/cuadernoFusion.js";
 import {
   avisoCarga,
   bloquesDeCurso,
@@ -1328,8 +1331,11 @@ function escribirGuardado(key, payload) {
   if (!key) return;
   try {
     localStorage.setItem(key, JSON.stringify(payload));
+    return true;
   } catch {
-    /* cuota llena o almacenamiento bloqueado: se ignora en silencio */
+    // Cuota llena o almacenamiento bloqueado. Antes se ignoraba en silencio y
+    // el maestro creía tener guardado algo que no estaba: ahora se avisa.
+    return false;
   }
 }
 
@@ -1603,6 +1609,7 @@ function CuadernoEditor({ userId }) {
   // pasar lista a 40 estudiantes reescribía el cuaderno entero 40 veces y en
   // celulares sencillos se sentía trabado (optimización del 14-10-2026).
   const guardadoPendiente = useRef(null);
+  const [localFallo, setLocalFallo] = useState(false);
   useEffect(() => {
     if (!storageKey) return undefined;
     if (guardarEnEquipo && (data || hayOtrasConLista(unidades))) {
@@ -1635,7 +1642,7 @@ function CuadernoEditor({ userId }) {
       };
       const escribir = () => {
         guardadoPendiente.current = null;
-        escribirGuardado(storageKey, payload);
+        setLocalFallo(!escribirGuardado(storageKey, payload));
       };
       guardadoPendiente.current = escribir;
       const id = setTimeout(escribir, 400);
@@ -2111,8 +2118,12 @@ function CuadernoEditor({ userId }) {
   // Al entrar, el cuaderno de la cuenta baja SOLO: es lo que el maestro espera al
   // abrir el celular después de haber trabajado en la computadora. Se trae si
   // este equipo no tiene nada, o si lo de la cuenta es más nuevo que lo último
-  // que subió este equipo (o sea, viene de otro aparato).
+  // que este equipo subió o trajo (o sea, viene de otro aparato).
+  // `cuentaLeida`: hasta saber qué hay en la cuenta NO se sube nada. Antes la
+  // subida salía a los 4 s aunque la lectura no hubiera vuelto, y un equipo con
+  // una copia vieja pisaba lo que otro había registrado.
   const yaBusque = useRef(false);
+  const [cuentaLeida, setCuentaLeida] = useState(false);
   useEffect(() => {
     if (!userId || yaBusque.current) return;
     yaBusque.current = true;
@@ -2120,16 +2131,31 @@ function CuadernoEditor({ userId }) {
       .then((fila) => {
         if (!fila?.payload) return;
         setRespaldoNube({ resumen: fila.payload.resumen, actualizado_en: fila.actualizado_en });
-        const subidoAqui = tsKey ? localStorage.getItem(tsKey) : null;
-        const masNuevo = !subidoAqui || String(fila.actualizado_en) > subidoAqui;
+        const vistoAqui = tsKey ? localStorage.getItem(tsKey) : null;
+        const masNuevo = !vistoAqui || String(fila.actualizado_en) > vistoAqui;
         const estado = desempaquetarCuaderno(fila.payload);
         if (!estado) return;
-        if (!hayDatosLocales.current || masNuevo) aplicarCuaderno(estado, true);
+        if (!hayDatosLocales.current || masNuevo) {
+          // Lo de la cuenta manda, pero los días que SÓLO están en este equipo
+          // (una lista pasada sin internet) se quedan: antes se perdían aquí.
+          const r = hayDatosLocales.current ? fusionarPaquetes(estado, guardado) : { paquete: estado, traidos: 0 };
+          aplicarCuaderno(r.paquete, true);
+          if (tsKey) localStorage.setItem(tsKey, String(fila.actualizado_en));
+          if (r.traidos) {
+            toast(
+              `Conservamos ${r.traidos} ${r.traidos === 1 ? "día" : "días"} de asistencia o notas que sólo estaban en este equipo; ya se suben a tu cuenta.`,
+              "info",
+            );
+            track("cuaderno_sync_fusion", { dias: r.traidos, al: "entrar" });
+          }
+        }
       })
       .catch(() => {
         /* sin red: se trabaja con lo de este equipo y se sube cuando vuelva */
-      });
-  }, [userId, tsKey, aplicarCuaderno]);
+      })
+      .finally(() => setCuentaLeida(true));
+    // `guardado` es lo que este equipo tenía al abrir: no cambia después.
+  }, [userId, tsKey, aplicarCuaderno, guardado, toast]);
 
   // Sube el cuaderno cuando cambia algo, con calma: son ~300 KB y el maestro
   // escribe seguido. Sólo si él encendió el interruptor.
@@ -2165,28 +2191,87 @@ function CuadernoEditor({ userId }) {
   // Sólo cuando cambia el cuaderno: antes se convertía a texto en cada pintada
   // de la página (abrir un menú, escribir una letra).
   const firmaPaquete = useMemo(() => (paquete ? JSON.stringify(paquete) : ""), [paquete]);
+  // Cómo va el guardado, siempre a la vista (lib/estadoGuardado.js). El dueño
+  // perdió una lista sin enterarse: un aviso que sale una vez no basta.
+  const [guardadoNube, setGuardadoNube] = useState({ tipo: "inicio" });
+  // Sube otra vez lo mismo: al volver la conexión o pasado un rato tras un error.
+  const [reintento, setReintento] = useState(0);
+  const fallosSeguidos = useRef(0);
   useEffect(() => {
-    if (!enMiCuenta || !userId || !firmaPaquete || esEjemplo) return undefined;
-    const id = setTimeout(() => {
-      guardarRespaldoCuaderno(userId, JSON.parse(firmaPaquete))
-        .then(() => {
-          const ahora = new Date().toISOString();
-          if (tsKey) localStorage.setItem(tsKey, ahora);
-          setRespaldoNube({ resumen: JSON.parse(firmaPaquete).resumen, actualizado_en: ahora });
-          // La primera vez se dice en voz alta qué acaba de pasar: aquí hay
-          // nombres y RUDE de estudiantes y el maestro tiene que saberlo.
-          if (syncKey && localStorage.getItem(syncKey) === null) {
-            localStorage.setItem(syncKey, "1");
-            toast(
-              "Tu cuaderno queda guardado en tu cuenta: ábrelo desde el celular o la computadora. Puedes apagarlo en el paso 1.",
-              "info",
-            );
+    if (!enMiCuenta || !userId || !firmaPaquete || esEjemplo || !cuentaLeida) return undefined;
+    let cancelado = false;
+    const id = setTimeout(async () => {
+      setGuardadoNube((g) => ({ ...g, tipo: "guardando" }));
+      try {
+        let paqueteASubir = JSON.parse(firmaPaquete);
+        // Si otro equipo subió algo después de lo último que vio éste, se
+        // juntan las listas y notas por día antes de subir (lib/cuadernoFusion.js).
+        const enCuenta = await leerFechaRespaldoCuaderno();
+        const vistoAqui = tsKey ? localStorage.getItem(tsKey) : null;
+        if (enCuenta && String(enCuenta) !== vistoAqui) {
+          const fila = await leerRespaldoCuaderno();
+          const r = fusionarPaquetes(paqueteASubir, fila?.payload);
+          if (r.traidos) {
+            paqueteASubir = r.paquete;
+            if (!cancelado) {
+              // Se dejan también en pantalla (y en el equipo): son de otro aparato.
+              if (r.paquete.marcas) setMarcas(r.paquete.marcas);
+              if (r.paquete.notas) setNotas(r.paquete.notas);
+              if (r.paquete.unidades) setUnidades(r.paquete.unidades);
+              toast(
+                `Juntamos ${r.traidos} ${r.traidos === 1 ? "día" : "días"} de asistencia o notas que estaban en tu cuenta desde otro equipo.`,
+                "info",
+              );
+              track("cuaderno_sync_fusion", { dias: r.traidos });
+            }
           }
-        })
-        .catch((e) => toast(traducirError(e), "error"));
+        }
+        const guardadoEn = await guardarRespaldoCuaderno(userId, paqueteASubir);
+        if (tsKey) localStorage.setItem(tsKey, String(guardadoEn));
+        fallosSeguidos.current = 0;
+        if (cancelado) return;
+        setGuardadoNube({ tipo: "guardado", en: guardadoEn });
+        setRespaldoNube({ resumen: paqueteASubir.resumen, actualizado_en: guardadoEn });
+        // La primera vez se dice en voz alta qué acaba de pasar: aquí hay
+        // nombres y RUDE de estudiantes y el maestro tiene que saberlo.
+        if (syncKey && localStorage.getItem(syncKey) === null) {
+          localStorage.setItem(syncKey, "1");
+          toast(
+            "Tu cuaderno queda guardado en tu cuenta: ábrelo desde el celular o la computadora. Puedes apagarlo en el paso 1.",
+            "info",
+          );
+        }
+      } catch (e) {
+        fallosSeguidos.current += 1;
+        if (cancelado) return;
+        const sinRed = typeof navigator !== "undefined" && navigator.onLine === false;
+        setGuardadoNube({ tipo: sinRed ? "sin-red" : "error", desde: Date.now() });
+        // El error se dice UNA vez por racha; el aviso fijo sigue a la vista.
+        if (fallosSeguidos.current === 1 && !sinRed) toast(traducirError(e), "error");
+      }
     }, 4000);
-    return () => clearTimeout(id);
-  }, [enMiCuenta, userId, firmaPaquete, toast, syncKey, tsKey, esEjemplo]);
+    return () => {
+      cancelado = true;
+      clearTimeout(id);
+    };
+    // `reintento` vuelve a lanzar la subida con el mismo cuaderno.
+  }, [enMiCuenta, userId, firmaPaquete, toast, syncKey, tsKey, esEjemplo, cuentaLeida, reintento]);
+
+  const estadoGuardado = { nube: guardadoNube, enMiCuenta, guardarEnEquipo, localFallo };
+
+  // Lo que no subió se vuelve a intentar solo: al volver la conexión y cada
+  // 30 s mientras siga pendiente.
+  const pendienteDeSubir = guardadoNube.tipo === "error" || guardadoNube.tipo === "sin-red";
+  useEffect(() => {
+    if (!pendienteDeSubir) return undefined;
+    const otraVez = () => setReintento((n) => n + 1);
+    window.addEventListener("online", otraVez);
+    const id = setInterval(otraVez, 30000);
+    return () => {
+      window.removeEventListener("online", otraVez);
+      clearInterval(id);
+    };
+  }, [pendienteDeSubir]);
 
   // Deja en pantalla un cuaderno que vino de la cuenta (o de otro equipo).
 
@@ -2198,8 +2283,9 @@ function CuadernoEditor({ userId }) {
       if (!paquete || esEjemplo) return;
       setSincronizando(true);
       try {
-        await guardarRespaldoCuaderno(userId, paquete);
-        setRespaldoNube({ resumen: paquete.resumen, actualizado_en: new Date().toISOString() });
+        const guardadoEn = await guardarRespaldoCuaderno(userId, paquete);
+        if (tsKey) localStorage.setItem(tsKey, String(guardadoEn));
+        setRespaldoNube({ resumen: paquete.resumen, actualizado_en: guardadoEn });
         toast("Tu cuaderno quedó guardado en tu cuenta: ábrelo desde cualquier equipo.", "exito");
         track("cuaderno_sync_encendido", { cursos: paquete.resumen.cursos });
       } catch (e) {
@@ -2238,6 +2324,7 @@ function CuadernoEditor({ userId }) {
         return;
       }
       aplicarCuaderno(estado, true);
+      if (tsKey && fila?.actualizado_en) localStorage.setItem(tsKey, String(fila.actualizado_en));
       setEnMiCuenta(true);
       if (syncKey) localStorage.setItem(syncKey, "1");
     } catch (e) {
@@ -4588,6 +4675,10 @@ function CuadernoEditor({ userId }) {
         </div>
       )}
 
+      {data?.groups?.length && !esEjemplo ? (
+        <EstadoGuardado estado={estadoGuardado} onReintentar={() => setReintento((n) => n + 1)} />
+      ) : null}
+
       {data || Object.keys(unidades.otras).length ? (
         <SelectorUnidad
           nombre={nombreUnidad({ config, data })}
@@ -6263,6 +6354,8 @@ function CuadernoEditor({ userId }) {
           userId={userId}
           permisos={permisosFoto}
           onPermisos={recargarFotos}
+          guardado={esEjemplo ? null : estadoGuardado}
+          onReintentar={() => setReintento((n) => n + 1)}
         />
       ) : null}
       {permisosAbierto ? (
