@@ -791,27 +791,29 @@ export const HISTORIETAS = [
    },
    {
     "img": "m2",
-    "tipo": "media",
-    "zoom": 2,
-    "org": "50% 70%",
+    "tipo": "ancha",
+    "zoom": 1.3,
+    "org": "45% 15%",
     "el": [
      {
       "t": "g",
       "x": "Lleven esta vara de oro. Donde se hunda entera, ahí fundarán su ciudad.",
       "p": [
-       6,
+       3,
        4
       ],
-      "c": "ci"
+      "c": "cr",
+      "w": 42
      },
      {
       "t": "g",
       "x": "Así lo haremos, padre Sol.",
       "p": [
-       30,
-       74
+       4,
+       66
       ],
-      "c": "ca"
+      "c": "ca",
+      "w": 30
      }
     ]
    },
@@ -917,9 +919,9 @@ export const HISTORIETAS = [
    },
    {
     "img": "m5",
-    "tipo": "media",
-    "zoom": 2,
-    "org": "80% 55%",
+    "tipo": "ancha",
+    "zoom": 1.9,
+    "org": "82% 75%",
     "el": [
      {
       "t": "n",
@@ -929,27 +931,29 @@ export const HISTORIETAS = [
       "t": "g",
       "x": "Así se teje un aguayo bien abrigado.",
       "p": [
-       6,
-       62
+       3,
+       10
       ],
-      "c": "ca"
+      "c": "cr",
+      "w": 36
      }
     ]
    },
    {
     "img": "m5",
-    "tipo": "media",
-    "zoom": 1.8,
-    "org": "50% 85%",
+    "tipo": "ancha",
+    "zoom": 1.6,
+    "org": "45% 30%",
     "el": [
      {
       "t": "g",
       "x": "¡Ya no tenemos frío ni hambre!",
       "p": [
-       6,
-       4
+       46,
+       26
       ],
-      "c": "ci"
+      "c": "ci",
+      "w": 32
      },
      {
       "t": "n",
@@ -1006,7 +1010,7 @@ export const HISTORIETAS = [
    3,
    4
   ],
-  "listo": false
+  "listo": true
  },
  {
   "id": "plagas",
@@ -1068,9 +1072,9 @@ export const HISTORIETAS = [
    },
    {
     "img": "p2",
-    "tipo": "media",
-    "zoom": 2,
-    "org": "50% 85%",
+    "tipo": "ancha",
+    "zoom": 1.6,
+    "org": "50% 90%",
     "el": [
      {
       "t": "g",
@@ -1125,16 +1129,16 @@ export const HISTORIETAS = [
    },
    {
     "img": "p2",
-    "tipo": "media",
-    "zoom": 2.2,
-    "org": "50% 20%",
+    "tipo": "ancha",
+    "zoom": 1.5,
+    "org": "35% 0%",
     "el": [
      {
       "t": "o",
       "x": "¡GRRR!",
       "p": [
-       52,
-       6
+       66,
+       10
       ]
      },
      {
@@ -1211,9 +1215,9 @@ export const HISTORIETAS = [
    },
    {
     "img": "p5",
-    "tipo": "media",
-    "zoom": 1.8,
-    "org": "80% 60%",
+    "tipo": "ancha",
+    "zoom": 1.5,
+    "org": "5% 85%",
     "el": [
      {
       "t": "n",
@@ -1310,7 +1314,7 @@ export const HISTORIETAS = [
    3,
    4
   ],
-  "listo": false
+  "listo": true
  },
  {
   "id": "cerro",
