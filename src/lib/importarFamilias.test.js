@@ -6,8 +6,11 @@ import {
   leerCelular,
   leerCurso,
   leerHoja,
+  diaBolivia,
   enlaceGrupoValido,
   faltan,
+  fechaHoraBolivia,
+  ordenarPorFecha,
   mensajeGrupo,
   mensajeInvitacion,
   paraImportar,
@@ -164,5 +167,24 @@ describe('piezas', () => {
     expect(enlaceGrupoValido('http://chat.whatsapp.com/X1')).toBe('https://chat.whatsapp.com/X1')
     expect(enlaceGrupoValido('wa.me/591700')).toBe('')
     expect(enlaceGrupoValido('')).toBe('')
+  })
+})
+
+describe('orden por fecha en que se agregó', () => {
+  it('muestra fecha y hora de Bolivia (UTC-4)', () => {
+    expect(fechaHoraBolivia('2026-11-22T21:05:28Z')).toBe('22-11-2026 · 17:05')
+    expect(fechaHoraBolivia('2026-11-16T02:30:00Z')).toBe('15-11-2026 · 22:30')
+    expect(fechaHoraBolivia(null)).toBe('')
+    expect(diaBolivia('2026-11-22T21:05:28Z')).toMatch(/22 de noviembre de 2026/)
+  })
+
+  it('ordena de la más reciente a la más antigua, o al revés', () => {
+    const l = [
+      { tutor: 'B', creado: '2026-11-15T22:40:00Z' },
+      { tutor: 'C', creado: '2026-11-22T21:00:00Z' },
+      { tutor: 'A', creado: '2026-11-15T22:40:00Z' },
+    ]
+    expect(ordenarPorFecha(l).map((i) => i.tutor)).toEqual(['C', 'A', 'B'])
+    expect(ordenarPorFecha(l, false).map((i) => i.tutor)).toEqual(['A', 'B', 'C'])
   })
 })

@@ -9,13 +9,16 @@ import {
   CLAVE_GRUPO_WHATSAPP,
   LUGAR_POR_DEFECTO,
   agruparFamilias,
+  diaBolivia,
   enlaceGrupoValido,
   faltan,
+  fechaHoraBolivia,
   mensajeGrupo,
   cursoTexto,
   enlaceWhatsApp,
   leerHoja,
   mensajeInvitacion,
+  ordenarPorFecha,
   paraImportar,
 } from '../lib/importarFamilias.js'
 import {
@@ -63,6 +66,8 @@ export default function AdminImportarFamilias() {
   const [importando, setImportando] = useState(false)
   const [version, setVersion] = useState(0)
   const [filtro, setFiltro] = useState('todas')
+  // Orden por cuándo se agregó cada familia (dueño, 22-11-2026).
+  const [recientesPrimero, setRecientesPrimero] = useState(true)
 
   const filas = useMemo(() => leerHoja(texto), [texto])
   const familias = useMemo(() => agruparFamilias(filas), [filas])
@@ -269,7 +274,7 @@ export default function AdminImportarFamilias() {
     }
   }
 
-  const lista = (invitaciones ?? []).filter((i) =>
+  const lista = ordenarPorFecha(invitaciones, recientesPrimero).filter((i) =>
     filtro === 'sin_enviar'
       ? !i.enviado && !i.canjeado
       : filtro === 'sin_entrar'
@@ -490,9 +495,32 @@ export default function AdminImportarFamilias() {
             })}
           </div>
         ) : null}
+        {lista.length ? (
+          <div className="flex flex-wrap items-center gap-1 text-sm">
+            <span className="text-xs font-medium text-slate-500">🕒 Orden por fecha:</span>
+            {[
+              [true, 'Más recientes primero'],
+              [false, 'Más antiguas primero'],
+            ].map(([v, t]) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setRecientesPrimero(v)}
+                className={`rounded-lg px-2.5 py-1 ${recientesPrimero === v ? 'bg-primary/10 font-semibold text-primary' : 'text-slate-500'}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <ul className="divide-y divide-border">
-          {lista.map((inv) => (
+          {lista.map((inv, n) => (
             <li key={inv.codigo} className="flex flex-col gap-2 py-3 text-sm">
+              {n === 0 || diaBolivia(inv.creado) !== diaBolivia(lista[n - 1].creado) ? (
+                <p className="-mt-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                  📅 {diaBolivia(inv.creado)}
+                </p>
+              ) : null}
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-slate-800">
                   {inv.tutor || inv.celular}{' '}
@@ -512,8 +540,8 @@ export default function AdminImportarFamilias() {
                   {(inv.hijos ?? []).map((h) => `${h.apodo} (${cursoTexto(h)})`).join(' · ')}
                 </p>
                 <p className="text-xs text-slate-400">
-                  📱 {inv.celular} · código {inv.codigo.slice(0, 4)}-{inv.codigo.slice(4)} · Bs{' '}
-                  {Number(inv.monto)}
+                  🕒 Agregada {fechaHoraBolivia(inv.creado)} · 📱 {inv.celular} · código{' '}
+                  {inv.codigo.slice(0, 4)}-{inv.codigo.slice(4)} · Bs {Number(inv.monto)}
                   {inv.canjeado ? ` · cuenta ${inv.email ?? inv.padre ?? ''}` : ''}
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
