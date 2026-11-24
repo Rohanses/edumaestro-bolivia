@@ -1,0 +1,587 @@
+/**
+ * «Todo para tu familia» y los talleres para niños (dueño, 24-11-2026).
+ *
+ * En la pantalla de papá y mamá, debajo de cómo va cada hijo: su pase, lo que
+ * el niño juega en la app, lo de casa (gratis) y los talleres, que tienen la
+ * teoría en la app y la práctica presencial un día a la semana. La pantalla
+ * del niño sigue siendo sólo para jugar: aquí van los precios, no allá.
+ * Maqueta aprobada: https://claude.ai/artifact/XoeK7FB6pzLfPSNfRTGA9K
+ */
+import { useEffect, useMemo, useState } from 'react'
+import { imgProducto, productosParaHijos } from '../../lib/familiaProductos.js'
+import {
+  avanceDelTaller,
+  edadTexto,
+  enlaceInscripcion,
+  esGratis,
+  fechasTexto,
+  idYoutube,
+  precioTexto,
+  talleresVigentes,
+} from '../../lib/talleresFamilia.js'
+import { fetchMiAvanceTalleres, fetchTalleres, marcarLeccion } from '../../lib/talleresQueries.js'
+
+const TONO = {
+  gratis: 'bg-amber-200 text-amber-900',
+  incluido: 'bg-success/10 text-success',
+  pase: 'bg-primary/10 text-primary',
+}
+
+function Etiqueta({ etiqueta }) {
+  return (
+    <span
+      className={`inline-block self-start rounded-md px-1.5 py-0.5 text-[11px] font-extrabold leading-tight ${TONO[etiqueta.tono]}`}
+    >
+      {etiqueta.texto}
+    </span>
+  )
+}
+
+/** Con un hijo se entra directo; con varios, el papá elige para quién. */
+function ParaQuien({ producto, onAbrir }) {
+  if (producto.hijos.length < 2) return null
+  return (
+    <div className="flex flex-wrap gap-1.5 px-2.5 pb-2.5">
+      {producto.hijos.map((h) => (
+        <button
+          key={h.id}
+          type="button"
+          onClick={() => onAbrir(h, producto)}
+          className="rounded-full border border-border px-2.5 py-1 text-xs font-bold text-primary"
+        >
+          {h.apodo}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function TarjetaProducto({ p, onAbrir }) {
+  const uno = p.hijos.length === 1
+  const Cuerpo = uno ? 'button' : 'div'
+  return (
+    <div className="flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm">
+      <Cuerpo
+        {...(uno ? { type: 'button', onClick: () => onAbrir(p.hijos[0], p) } : {})}
+        className="flex flex-1 flex-col text-left"
+      >
+        <img
+          src={imgProducto(p.img)}
+          alt=""
+          loading="lazy"
+          className="aspect-[3/2] w-full object-cover"
+        />
+        <span className="flex flex-col gap-1 p-2.5">
+          <Etiqueta etiqueta={p.etiqueta} />
+          <span className="font-display text-[15px] font-extrabold leading-tight text-slate-800">
+            {p.titulo}
+          </span>
+          <span className="text-xs leading-snug text-slate-500">{p.detalle}</span>
+          {p.nota && p.etiqueta.tono === 'pase' ? (
+            <span className="text-[11px] leading-snug text-success">{p.nota}</span>
+          ) : null}
+        </span>
+      </Cuerpo>
+      <ParaQuien producto={p} onAbrir={onAbrir} />
+    </div>
+  )
+}
+
+function FilaProducto({ p, onAbrir }) {
+  const uno = p.hijos.length === 1
+  const Cuerpo = uno ? 'button' : 'div'
+  return (
+    <div className="rounded-2xl bg-card shadow-sm">
+      <Cuerpo
+        {...(uno ? { type: 'button', onClick: () => onAbrir(p.hijos[0], p) } : {})}
+        className="flex w-full items-center gap-3 p-2.5 text-left"
+      >
+        <img
+          src={imgProducto(p.img)}
+          alt=""
+          loading="lazy"
+          className="h-14 w-20 shrink-0 rounded-xl object-cover"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-[15px] font-extrabold leading-tight text-slate-800">
+            {p.titulo}
+          </span>
+          <span className="block text-xs leading-snug text-slate-500">{p.detalle}</span>
+        </span>
+        <Etiqueta etiqueta={p.etiqueta} />
+      </Cuerpo>
+      <ParaQuien producto={p} onAbrir={onAbrir} />
+    </div>
+  )
+}
+
+const dias = (n) => (n === 1 ? 'queda 1 día' : `quedan ${n} días`)
+
+/** Qué dice el pase de un hijo, en palabras de papá. */
+function textoPase(e) {
+  if (e.estado === 'pase') return `Pase activo · ${dias(e.dias)}`
+  if (e.estado === 'prueba') return `Prueba gratis · ${dias(e.dias)}`
+  if (e.estado === 'abierto') return 'Todo incluido'
+  return 'Sin pase: juega lo gratis'
+}
+
+/**
+ * «Tu pase»: una franja con el estado de cada hijo y un botón cuando hace
+ * falta pagar. El admin no la ve (nunca paga); con la promo ilimitada, una
+ * sola línea.
+ */
+export function FranjaPase({ hijos, estadoDe, ilimitado, admin, vence, onRenovar }) {
+  if (admin || !hijos?.length) return null
+  const estados = hijos.map((h) => ({ h, e: estadoDe(h) }))
+  const todosAbiertos = estados.every(({ e }) => e.estado === 'abierto')
+  const falta = estados.some(
+    ({ e }) =>
+      e.estado === 'cerrado' || e.estado === 'prueba' || (e.estado === 'pase' && e.dias <= 5),
+  )
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-600 p-3.5 text-white shadow-sm">
+      <span aria-hidden="true" className="text-2xl">
+        🎟️
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-base font-black leading-tight">
+          {ilimitado && todosAbiertos ? `Juegos ilimitados hasta el ${vence}` : 'Tu pase'}
+        </p>
+        {ilimitado && todosAbiertos ? null : (
+          <ul className="mt-0.5 text-xs leading-snug text-white/90">
+            {estados.map(({ h, e }) => (
+              <li key={h.id}>
+                {hijos.length > 1 ? <b>{h.apodo}: </b> : null}
+                {textoPase(e)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {falta && onRenovar ? (
+        <button
+          type="button"
+          onClick={onRenovar}
+          className="shrink-0 rounded-xl bg-amber-300 px-3 py-2 text-xs font-extrabold text-amber-950"
+        >
+          {estados.some(({ e }) => e.estado === 'pase') ? 'Renovar' : 'Activar pase'}
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+/** Un taller en una fila: dibujo, nombre, cuándo y precio. */
+function FilaTaller({ t, onAbrir }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onAbrir(t)}
+      className="flex w-full items-center gap-3 rounded-2xl bg-card p-2.5 text-left shadow-sm"
+    >
+      <span
+        aria-hidden="true"
+        className="grid h-14 w-20 shrink-0 place-items-center rounded-xl bg-success/10 text-3xl"
+      >
+        {t.emoji || '🎨'}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-[15px] font-extrabold leading-tight text-slate-800">
+          {t.titulo}
+        </span>
+        <span className="block text-xs leading-snug text-slate-500">
+          {[t.dia_practica, edadTexto(t)].filter(Boolean).join(' · ')}
+        </span>
+      </span>
+      <Etiqueta
+        etiqueta={{ texto: precioTexto(t.precio_bs), tono: esGratis(t) ? 'gratis' : 'pase' }}
+      />
+    </button>
+  )
+}
+
+/** Los talleres publicados y sin vencer; [] mientras no exista la tabla. */
+function useTalleres() {
+  const [talleres, setTalleres] = useState(null)
+  useEffect(() => {
+    let vivo = true
+    fetchTalleres()
+      .then((l) => vivo && setTalleres(talleresVigentes(l)))
+      .catch(() => vivo && setTalleres([]))
+    return () => {
+      vivo = false
+    }
+  }, [])
+  return talleres
+}
+
+export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTalleres }) {
+  const grupos = useMemo(() => productosParaHijos(hijos, estadoDe), [hijos, estadoDe])
+  const talleres = useTalleres()
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="px-1 pt-2 font-display text-2xl font-black text-slate-800">
+        Todo para tu familia
+      </h2>
+      {pase}
+      {grupos.map((g) => (
+        <div key={g.id} className="flex flex-col gap-2">
+          <h3 className="px-1 font-display text-base font-black text-slate-800">
+            <span aria-hidden="true">{g.icono}</span> {g.titulo}
+          </h3>
+          {g.id === 'jugar' ? (
+            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+              {g.productos.map((p) => (
+                <TarjetaProducto key={p.id} p={p} onAbrir={onAbrir} />
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-2 md:grid-cols-2">
+              {g.productos.map((p) => (
+                <FilaProducto key={p.id} p={p} onAbrir={onAbrir} />
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+      {talleres?.length ? (
+        <div className="flex flex-col gap-2">
+          <h3 className="flex items-center gap-1.5 px-1 font-display text-base font-black text-slate-800">
+            <span aria-hidden="true">🎨</span> Talleres
+            <span className="rounded bg-amber-200 px-1.5 text-[10.5px] font-extrabold text-amber-900">
+              NUEVO
+            </span>
+          </h3>
+          <p className="px-1 text-xs text-slate-500">
+            La teoría en la app y la práctica en persona, un día a la semana.
+          </p>
+          <div className="grid gap-2 md:grid-cols-2">
+            {talleres.slice(0, 2).map((t) => (
+              <FilaTaller key={t.id} t={t} onAbrir={(x) => onTalleres(x.id)} />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => onTalleres('')}
+            className="rounded-xl border-[1.5px] border-border bg-card py-2.5 text-sm font-bold text-primary"
+          >
+            {talleres.length > 2 ? `Ver los ${talleres.length} talleres` : 'Ver los talleres'}
+          </button>
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
+// ── La página de talleres ────────────────────────────────────────────────────
+
+function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
+  const yt = idYoutube(l.video_url)
+  return (
+    <li className="border-b border-border last:border-b-0">
+      <button
+        type="button"
+        onClick={onAbrir}
+        aria-expanded={abierta}
+        className="flex w-full items-center gap-3 px-1 py-2.5 text-left"
+      >
+        <span
+          className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[13px] font-extrabold ${
+            hecha ? 'bg-success text-white' : 'bg-slate-100 text-slate-500'
+          }`}
+        >
+          {hecha ? '✓' : n}
+        </span>
+        <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">{l.titulo}</span>
+        <span aria-hidden="true" className="text-primary">
+          {abierta ? '▴' : '▾'}
+        </span>
+      </button>
+      {abierta ? (
+        <div className="flex flex-col gap-2.5 px-1 pb-3">
+          {yt ? (
+            <div className="aspect-video w-full overflow-hidden rounded-xl bg-slate-900">
+              <iframe
+                title={l.titulo}
+                src={`https://www.youtube-nocookie.com/embed/${yt}`}
+                className="h-full w-full"
+                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          ) : l.video_url ? (
+            <a
+              href={l.video_url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-bold text-primary underline"
+            >
+              ▶ Ver el video
+            </a>
+          ) : null}
+          {l.texto ? (
+            <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{l.texto}</p>
+          ) : null}
+          {l.actividad ? (
+            <p className="rounded-xl bg-primary/5 p-2.5 text-sm leading-relaxed text-slate-700">
+              <b>✏️ Para hacer:</b> {l.actividad}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            onClick={onMarcar}
+            className={`rounded-xl py-2.5 text-sm font-bold ${
+              hecha
+                ? 'border-[1.5px] border-border bg-card text-slate-600'
+                : 'bg-success text-white'
+            }`}
+          >
+            {hecha ? 'Desmarcar' : '✓ Ya la hicimos'}
+          </button>
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
+  const av = avanceDelTaller(t.lecciones, hechas)
+  const [abierta, setAbierta] = useState(av.sigue?.id ?? '')
+  const wa = enlaceInscripcion(t, nombreHijo)
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-sm">
+        <span aria-hidden="true" className="text-4xl">
+          {t.emoji || '🎨'}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-xl font-black leading-tight text-slate-800">
+            {t.titulo}
+          </h2>
+          <p className="text-xs text-slate-500">
+            {[edadTexto(t), fechasTexto(t)].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        <Etiqueta
+          etiqueta={{ texto: precioTexto(t.precio_bs), tono: esGratis(t) ? 'gratis' : 'pase' }}
+        />
+      </div>
+      {t.descripcion ? (
+        <p className="whitespace-pre-line px-1 text-sm leading-relaxed text-slate-700">
+          {t.descripcion}
+        </p>
+      ) : null}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-2xl bg-primary/5 p-3 text-xs leading-snug text-slate-700">
+          <b className="block font-display text-sm text-slate-800">📱 En la app</b>
+          {av.total
+            ? `${av.total} ${av.total === 1 ? 'lección corta' : 'lecciones cortas'} antes de la práctica.`
+            : 'Las lecciones se publican pronto.'}
+        </div>
+        <div className="rounded-2xl bg-amber-50 p-3 text-xs leading-snug text-slate-700">
+          <b className="block font-display text-sm text-slate-800">👐 En persona</b>
+          {t.dia_practica || 'Un día a la semana'}
+          {t.lugar ? `, ${t.lugar}` : ''}.
+        </div>
+      </div>
+      {av.total ? (
+        <section className="rounded-2xl bg-card px-3 py-2.5 shadow-sm">
+          <p className="px-1 font-display text-base font-black text-slate-800">
+            Lecciones · {av.hechas} de {av.total}
+          </p>
+          <div className="mx-1 mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
+            <i
+              className="block h-full rounded-full bg-success"
+              style={{ width: `${Math.round((av.hechas / av.total) * 100)}%` }}
+            />
+          </div>
+          <ol className="mt-1">
+            {av.orden.map((l, i) => (
+              <Leccion
+                key={l.id}
+                l={l}
+                n={i + 1}
+                hecha={hechas.has(l.id)}
+                abierta={abierta === l.id}
+                onAbrir={() => setAbierta((x) => (x === l.id ? '' : l.id))}
+                onMarcar={() => onMarcar(l.id, !hechas.has(l.id))}
+              />
+            ))}
+          </ol>
+        </section>
+      ) : null}
+      <section className="flex flex-col gap-1 rounded-2xl bg-amber-50 p-3.5">
+        <h3 className="font-display text-base font-black text-slate-800">👐 La práctica</h3>
+        {t.dia_practica ? (
+          <p className="text-sm text-slate-700">
+            <b>{t.dia_practica}</b>
+            {fechasTexto(t) ? ` · ${fechasTexto(t)}` : ''}
+          </p>
+        ) : null}
+        {t.lugar ? <p className="text-sm text-slate-700">📍 {t.lugar}</p> : null}
+        {t.llevar ? <p className="text-sm text-slate-700">🎒 Llevar: {t.llevar}</p> : null}
+        {t.cupos ? <p className="text-xs text-slate-500">{t.cupos} cupos</p> : null}
+      </section>
+      {t.mapa_url ? (
+        <a
+          href={t.mapa_url}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-xl border-[1.5px] border-border bg-card py-2.5 text-center text-sm font-bold text-primary"
+        >
+          📍 Ver en el mapa
+        </a>
+      ) : null}
+      {wa ? (
+        <a
+          href={wa}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-xl bg-[#25a35a] py-3 text-center text-[15px] font-bold text-white"
+        >
+          Inscribir por WhatsApp
+        </a>
+      ) : null}
+    </div>
+  )
+}
+
+/** La lista de talleres y, al tocar uno, su página. */
+export function Talleres({ inicial = '', nombreHijo = '' }) {
+  const [lista, setLista] = useState(null)
+  const [hechas, setHechas] = useState(() => new Set())
+  const [abierto, setAbierto] = useState(inicial)
+  const [soloGratis, setSoloGratis] = useState(false)
+  useEffect(() => {
+    let vivo = true
+    Promise.all([fetchTalleres(), fetchMiAvanceTalleres().catch(() => [])])
+      .then(([l, a]) => {
+        if (!vivo) return
+        setLista(talleresVigentes(l))
+        setHechas(new Set(a))
+      })
+      .catch(() => vivo && setLista([]))
+    return () => {
+      vivo = false
+    }
+  }, [])
+
+  const marcar = (id, hecha) => {
+    // Se marca al toque; si la red falla, se vuelve atrás.
+    const antes = hechas
+    const nuevo = new Set(hechas)
+    if (hecha) nuevo.add(id)
+    else nuevo.delete(id)
+    setHechas(nuevo)
+    marcarLeccion(id, hecha).catch(() => setHechas(antes))
+  }
+
+  if (!lista) return <p className="py-10 text-center text-slate-500">Cargando…</p>
+  const t = abierto ? lista.find((x) => x.id === abierto) : null
+  if (t)
+    return (
+      <div className="flex flex-col gap-3">
+        <button
+          type="button"
+          onClick={() => setAbierto('')}
+          className="self-start rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-primary shadow-sm"
+        >
+          ← Todos los talleres
+        </button>
+        <DetalleTaller t={t} nombreHijo={nombreHijo} hechas={hechas} onMarcar={marcar} />
+      </div>
+    )
+  const visibles = soloGratis ? lista.filter(esGratis) : lista
+  if (!lista.length)
+    return (
+      <p className="rounded-2xl bg-card p-5 text-center text-sm text-slate-600 shadow-sm">
+        Todavía no hay talleres abiertos. Pronto vas a ver aquí los nuevos.
+      </p>
+    )
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-1.5">
+        {[
+          [false, 'Todos'],
+          [true, 'Gratis'],
+        ].map(([v, txt]) => (
+          <button
+            key={txt}
+            type="button"
+            onClick={() => setSoloGratis(v)}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+              soloGratis === v ? 'bg-slate-800 text-white' : 'bg-card text-slate-600 shadow-sm'
+            }`}
+          >
+            {txt}
+          </button>
+        ))}
+      </div>
+      <div className="grid items-start gap-3 md:grid-cols-2">
+        {visibles.map((x) => {
+          const wa = enlaceInscripcion(x, nombreHijo)
+          const n = x.lecciones?.length ?? 0
+          return (
+            <article key={x.id} className="flex flex-col gap-2 rounded-2xl bg-card p-3.5 shadow-sm">
+              <button
+                type="button"
+                onClick={() => setAbierto(x.id)}
+                className="flex items-start gap-3 text-left"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-success/10 text-3xl"
+                >
+                  {x.emoji || '🎨'}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-base font-black leading-tight text-slate-800">
+                    {x.titulo}
+                  </span>
+                  <Etiqueta
+                    etiqueta={{
+                      texto: precioTexto(x.precio_bs),
+                      tono: esGratis(x) ? 'gratis' : 'pase',
+                    }}
+                  />
+                </span>
+              </button>
+              <ul className="flex flex-col gap-0.5 text-[13px] leading-snug text-slate-700">
+                {edadTexto(x) || x.cupos ? (
+                  <li>
+                    👧{' '}
+                    {[edadTexto(x), x.cupos ? `${x.cupos} cupos` : ''].filter(Boolean).join(' · ')}
+                  </li>
+                ) : null}
+                {n ? <li>📱 {n === 1 ? '1 lección' : `${n} lecciones`} en la app</li> : null}
+                {x.dia_practica || x.lugar ? (
+                  <li>📍 {[x.dia_practica, x.lugar].filter(Boolean).join(' · ')}</li>
+                ) : null}
+                {fechasTexto(x) ? <li>🗓️ {fechasTexto(x)}</li> : null}
+              </ul>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAbierto(x.id)}
+                  className={`rounded-xl border-[1.5px] border-border py-2.5 text-sm font-bold text-primary ${wa ? '' : 'col-span-2'}`}
+                >
+                  Ver lecciones
+                </button>
+                {wa ? (
+                  <a
+                    href={wa}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-xl bg-[#25a35a] py-2.5 text-center text-sm font-bold text-white"
+                  >
+                    Inscribir
+                  </a>
+                ) : null}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
