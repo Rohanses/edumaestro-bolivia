@@ -193,6 +193,8 @@ function primeraPantalla(hijo, pase, encargo, inicio) {
   // Desde el Inicio familia se puede entrar directo al patio de juegos.
   if (inicio === 'patio') return { tipo: 'patio' }
   if (inicio === 'aldea') return { tipo: 'aldea' }
+  // Desde «Todo para tu familia» (24-11-2026): la guía para papá y mamá.
+  if (inicio === 'guia') return { tipo: 'guia' }
   let qr = false
   try {
     qr = new URLSearchParams(window.location.search).get('juego') === 'tiendita'
@@ -668,7 +670,11 @@ function PantallasFamilia({
           <GuiaFamilia
             hijo={hijo}
             nivel="Primaria"
-            onVolver={() => setPantalla(pantalla.desde ?? { tipo: 'materias' })}
+            onVolver={() =>
+              inicio === 'guia' && !pantalla.desde
+                ? onVolver()
+                : setPantalla(pantalla.desde ?? { tipo: 'materias' })
+            }
             onActividad={(id) => abrirCasa(buscar(id), 'N')}
           />
         </div>

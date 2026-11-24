@@ -1,0 +1,122 @@
+/**
+ * Talleres para niños en el Espacio familia (dueño, 24-11-2026).
+ *
+ * Un taller tiene la teoría en la app (lecciones cortas, en orden) y la
+ * práctica presencial un día a la semana. Casi todos gratis; la inscripción es
+ * por WhatsApp con quien lo organiza: la app no cobra ni guarda inscripciones.
+ * Aquí sólo lo que se calcula sin red (lo prueba talleresFamilia.test.js).
+ */
+
+/** «Gratis» o «Bs 20»: el precio que ve el papá, sin decimales de más. */
+export function precioTexto(precio) {
+  const n = Number(precio) || 0
+  if (n <= 0) return 'Gratis'
+  return `Bs ${Number.isInteger(n) ? n : n.toFixed(2)}`
+}
+
+export const esGratis = (t) => !(Number(t?.precio_bs) > 0)
+
+/** «6 a 9 años», «Desde 10 años», «Hasta 8 años» o nada. */
+export function edadTexto(t) {
+  const min = Number(t?.edad_min) || 0
+  const max = Number(t?.edad_max) || 0
+  if (min && max) return min === max ? `${min} años` : `${min} a ${max} años`
+  if (min) return `Desde ${min} años`
+  if (max) return `Hasta ${max} años`
+  return ''
+}
+
+const MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
+
+/** '2026-12-06' → «6 de diciembre». Sin zona horaria: es una fecha del calendario. */
+export function fechaCorta(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''))
+  if (!m) return ''
+  return `${Number(m[3])} de ${MESES[Number(m[2]) - 1]}`
+}
+
+/** «Del 6 al 27 de diciembre», «Desde el 6 de diciembre» o nada. */
+export function fechasTexto(t) {
+  const ini = fechaCorta(t?.fecha_inicio)
+  const fin = fechaCorta(t?.fecha_fin)
+  if (ini && fin) {
+    // Mismo mes: «Del 6 al 27 de diciembre», no «Del 6 de diciembre al 27 de diciembre».
+    const [di, ...mi] = ini.split(' ')
+    const mesFin = fin.split(' ').slice(1).join(' ')
+    return mi.join(' ') === mesFin ? `Del ${di} al ${fin}` : `Del ${ini} al ${fin}`
+  }
+  if (ini) return `Desde el ${ini}`
+  if (fin) return `Hasta el ${fin}`
+  return ''
+}
+
+/** ¿Ya terminó? Un taller vencido no se ofrece a las familias. */
+export function tallerVencido(t, hoy = new Date()) {
+  const fin = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t?.fecha_fin ?? ''))
+  if (!fin) return false
+  const ultimo = new Date(Number(fin[1]), Number(fin[2]) - 1, Number(fin[3]), 23, 59, 59)
+  return ultimo < hoy
+}
+
+/** Los que se muestran a las familias: publicados, sin vencer, gratis primero. */
+export function talleresVigentes(lista, hoy = new Date()) {
+  return (lista ?? [])
+    .filter((t) => t.publicado !== false && !tallerVencido(t, hoy))
+    .sort(
+      (a, b) =>
+        Number(esGratis(b)) - Number(esGratis(a)) ||
+        (a.orden ?? 0) - (b.orden ?? 0) ||
+        String(a.fecha_inicio ?? '').localeCompare(String(b.fecha_inicio ?? '')),
+    )
+}
+
+/**
+ * El enlace de WhatsApp para inscribirse, con el mensaje ya escrito. Bolivia
+ * usa 8 dígitos y wa.me exige el código de país: a un número local se le
+ * antepone el 591. Sin número válido no hay botón.
+ */
+export function enlaceInscripcion(t, nombreHijo = '') {
+  const digitos = String(t?.whatsapp ?? '')
+    .replace(/[^0-9]/g, '')
+    .replace(/^0+/, '')
+  if (digitos.length < 8) return ''
+  const numero = digitos.length === 8 ? `591${digitos}` : digitos
+  const quien = nombreHijo ? ` a ${nombreHijo}` : ''
+  const texto = `Hola, quiero inscribir${quien} al taller «${t.titulo}» que vi en pdcfaster.`
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+}
+
+/**
+ * El id de un video de YouTube a partir de cualquier enlace que pegue el
+ * dueño (watch?v=, youtu.be/, shorts/, embed/). Lo demás se abre como enlace.
+ */
+export function idYoutube(url) {
+  const s = String(url ?? '').trim()
+  const m =
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(
+      s,
+    )
+  return m ? m[1] : ''
+}
+
+/** Cuántas lecciones hizo esta cuenta y cuál sigue (la primera sin hacer). */
+export function avanceDelTaller(lecciones, hechas) {
+  const orden = [...(lecciones ?? [])].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
+  const set = hechas instanceof Set ? hechas : new Set(hechas ?? [])
+  const n = orden.filter((l) => set.has(l.id)).length
+  const sigue = orden.find((l) => !set.has(l.id)) ?? null
+  return { total: orden.length, hechas: n, sigue, orden }
+}
