@@ -1,0 +1,458 @@
+/* La escena que se toca y la caja de herramientas (EscenaContar.jsx).
+   Maqueta aprobada por el dueño el 24-11-2026 («mucho mejor»): cosas 3D que
+   empiezan en gris, toman color con su número al tocarlas y una luz amarilla
+   (contar) o roja (quitar) que marca la que se está tocando. */
+
+.juegos-familia .esc3d {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 14px 10px 10px;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      120% 70% at 50% 110%,
+      color-mix(in srgb, #7cc26b 45%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(#d4eefe, #f1faff 75%);
+  box-shadow: inset 0 -8px 20px #0000001a;
+  touch-action: manipulation;
+}
+:root[data-tema='oscuro'] .juegos-familia .esc3d {
+  background:
+    radial-gradient(120% 70% at 50% 110%, #2c5a2f, transparent 70%),
+    linear-gradient(#1d3442, #213847 75%);
+}
+.juegos-familia .esc-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 2px;
+}
+.juegos-familia .esc-grupo + .esc-grupo {
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+  padding-top: 8px;
+}
+.juegos-familia .esc-parte {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 2px;
+  max-width: 100%;
+}
+/* En la suma, cada grupo en su fila: se ve que son dos y que se juntan. */
+.juegos-familia .esc-suma .esc-grupo {
+  flex-direction: column;
+}
+.juegos-familia .esc-etq {
+  font-size: 2rem;
+  margin-right: 4px;
+}
+.juegos-familia .esc-mas {
+  font: 800 2rem var(--display);
+  color: var(--fam-deep);
+  padding: 0 6px;
+}
+:root[data-tema='oscuro'] .juegos-familia .esc-mas {
+  color: #cfeedd;
+}
+
+/* Cada cosa: un botón grande para el dedo de un niño de 6 años. */
+.juegos-familia .cosa {
+  position: relative;
+  width: 62px;
+  height: 66px;
+  border: 0;
+  padding: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.25s,
+    opacity 0.9s;
+}
+.juegos-familia .esc3d:has(.cosa:nth-of-type(n + 10)) .cosa {
+  width: 50px;
+  height: 54px;
+}
+.juegos-familia .cosa img,
+.juegos-familia .cosa .emoji {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: filter 0.45s;
+  filter: drop-shadow(0 5px 4px #0004);
+}
+.juegos-familia .cosa .emoji {
+  font-size: 2.6rem;
+  line-height: 66px;
+  text-align: center;
+}
+/* Sin contar: gris. Al contarla toma su color. */
+.juegos-familia .cosa.gris img,
+.juegos-familia .cosa.gris .emoji {
+  filter: grayscale(1) brightness(1.3) contrast(0.75) drop-shadow(0 3px 3px #0003);
+  opacity: 0.8;
+}
+.juegos-familia .cosa b {
+  position: absolute;
+  z-index: 2;
+  top: -8px;
+  right: -2px;
+  min-width: 26px;
+  font: 800 1.05rem/1.4 var(--display);
+  color: #1d2721;
+  background: #ffd34d;
+  border-radius: 999px;
+  padding: 0 7px;
+  box-shadow: 0 2px 0 #b8860b;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.juegos-familia .cosa.contada b {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* La luz: amarilla al contar, roja al quitar. */
+.juegos-familia .cosa .halo {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(#fff59d, #ffd34dd9 50%, #ffd34d00 70%);
+}
+.juegos-familia .cosa.luz-amarilla .halo,
+.juegos-familia .cosa.luz-roja .halo {
+  animation: esc-luz 0.9s ease-out;
+}
+.juegos-familia .cosa.luz-amarilla,
+.juegos-familia .cosa.luz-roja {
+  animation: esc-salto 0.45s ease-out;
+}
+.juegos-familia .cosa.luz-roja .halo,
+.juegos-familia .cosa.luz-pide .halo {
+  background: radial-gradient(#ffd0c8, #ff6b57cc 50%, #ff6b5700 70%);
+}
+/* Los que se van, esperando que los toque: un rojo suave que late. */
+.juegos-familia .cosa.luz-pide .halo {
+  animation: esc-pide 1.3s ease-in-out infinite;
+}
+.juegos-familia .cosa.fuera {
+  transform: translateY(-46px) rotate(-12deg) scale(0.8);
+  opacity: 0.12;
+}
+.juegos-familia .cosa.fuera b {
+  opacity: 0;
+}
+@keyframes esc-luz {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@keyframes esc-pide {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+@keyframes esc-salto {
+  40% {
+    translate: 0 -10px;
+  }
+}
+
+.juegos-familia .esc-guia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border-radius: 12px;
+  padding: 6px 10px;
+}
+
+/* ── Caja de herramientas ─────────────────────────────────────────────── */
+.juegos-familia .caja-herr {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 4px;
+  padding: 10px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--sun) 10%, var(--card));
+  border: 2px solid color-mix(in srgb, var(--sun) 35%, var(--card));
+}
+.juegos-familia .caja-titulo {
+  font: 700 0.95rem var(--display);
+}
+.juegos-familia .caja-titulo small {
+  font: 500 0.8rem inherit;
+  color: var(--muted);
+}
+.juegos-familia .caja-botones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+.juegos-familia .herr {
+  border: 2px solid var(--line);
+  background: var(--card);
+  border-radius: 12px;
+  padding: 8px 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-height: 48px;
+}
+.juegos-familia .herr[aria-pressed='true'] {
+  border-color: var(--fam);
+  background: var(--fam-soft);
+}
+.juegos-familia .herr-panel {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 10px;
+}
+.juegos-familia .herr-txt {
+  margin: 0;
+  text-align: center;
+  font-size: 0.95rem;
+}
+.juegos-familia .herr-txt.grande {
+  font-size: 1.1rem;
+}
+
+/* Marco de 10 */
+.juegos-familia .marcos {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .marco10 {
+  display: grid;
+  grid-template-columns: repeat(5, 40px);
+  gap: 3px;
+}
+.juegos-familia .marco10 i {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  background: var(--card);
+}
+.juegos-familia .marco10 i.a::after,
+.juegos-familia .marco10 i.b::after,
+.juegos-familia .marco10 i.quita::after {
+  content: '';
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #9ff0b5, #2fa84f 55%, #17602c);
+  box-shadow: 0 3px 3px #0004;
+}
+.juegos-familia .marco10 i.b::after {
+  background: radial-gradient(circle at 35% 30%, #a9d8ff, #2f7ed8 55%, #174a85);
+}
+.juegos-familia .marco10 i.quita::after {
+  opacity: 0.3;
+}
+.juegos-familia .marco10 i.quita::before {
+  content: '✕';
+  position: absolute;
+  z-index: 1;
+  color: #c8432b;
+  font: 800 1.6rem var(--display);
+}
+.juegos-familia .marco10 i.luz-amarilla {
+  box-shadow:
+    0 0 0 4px #ffd34d,
+    0 0 18px 6px #ffd34d;
+}
+.juegos-familia .marco10 i.luz-roja {
+  box-shadow:
+    0 0 0 4px #ff6b57,
+    0 0 18px 6px #ff6b57;
+}
+
+/* Recta con saltos */
+.juegos-familia .recta-saltos {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+}
+.juegos-familia .recta-saltos .eje {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.juegos-familia .recta-saltos .marca {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.juegos-familia .recta-saltos .menor {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.juegos-familia .recta-saltos text {
+  font: 700 12px var(--display);
+  fill: var(--ink);
+}
+.juegos-familia .recta-saltos text.inicio {
+  fill: var(--fam);
+  font-size: 14px;
+}
+.juegos-familia .recta-saltos .arco {
+  fill: none;
+  stroke: var(--fam);
+  stroke-width: 2.5;
+}
+.juegos-familia .recta-saltos .arco.atras {
+  stroke: #e0643f;
+}
+.juegos-familia .recta-saltos .arco.nuevo {
+  stroke-dasharray: 120;
+  animation: esc-arco 0.6s ease-out;
+}
+.juegos-familia .recta-saltos .punto-inicio {
+  fill: var(--fam);
+}
+.juegos-familia .recta-saltos .luz-recta {
+  fill: #ffd34d;
+  fill-opacity: 0.85;
+  stroke: #e8a700;
+  stroke-width: 2;
+  transition: cx 0.35s;
+}
+@keyframes esc-arco {
+  from {
+    stroke-dashoffset: 120;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ¿Cómo se hace? */
+.juegos-familia .ej-cosas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.juegos-familia .ej-cosa {
+  position: relative;
+  width: 44px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition:
+    opacity 0.5s,
+    transform 0.5s;
+}
+.juegos-familia .ej-cosa.corte {
+  margin-left: 14px;
+}
+.juegos-familia .ej-cosa img,
+.juegos-familia .ej-cosa .emoji {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  font-size: 1.9rem;
+  text-align: center;
+  line-height: 48px;
+  transition: filter 0.4s;
+}
+.juegos-familia .ej-cosa.gris img,
+.juegos-familia .ej-cosa.gris .emoji {
+  filter: grayscale(1) brightness(1.3) contrast(0.75);
+  opacity: 0.8;
+}
+.juegos-familia .ej-cosa b {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  font: 800 0.85rem/1.4 var(--display);
+  color: #1d2721;
+  background: #ffd34d;
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.juegos-familia .ej-cosa b:empty {
+  display: none;
+}
+.juegos-familia .ej-cosa.luz-amarilla {
+  box-shadow:
+    0 0 0 4px #ffd34d,
+    0 0 20px 8px #ffd34d;
+  background: #fff8d6;
+}
+.juegos-familia .ej-cosa.luz-roja {
+  box-shadow:
+    0 0 0 4px #ff6b57,
+    0 0 20px 8px #ff6b57;
+  background: #ffe3de;
+}
+.juegos-familia .ej-cosa.fuera {
+  opacity: 0.18;
+  transform: translateY(-18px);
+}
+.juegos-familia .ej-cuenta {
+  font: 800 1.8rem var(--display);
+  letter-spacing: 0.04em;
+}
+.juegos-familia .ej-cuenta span {
+  border-radius: 8px;
+  padding: 0 4px;
+  transition: background 0.3s;
+}
+.juegos-familia .ej-cuenta span.luz {
+  background: #ffe680;
+  color: #1d2721;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .juegos-familia .cosa,
+  .juegos-familia .cosa .halo,
+  .juegos-familia .ej-cosa,
+  .juegos-familia .recta-saltos .arco.nuevo {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* La luz que sigue la lectura, palabra por palabra. */
+.juegos-familia .palabra-luz {
+  background: #ffe680;
+  color: #1d2721;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px #ffe680;
+}

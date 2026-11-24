@@ -156,6 +156,14 @@ import PaseFamilia, { TarjetaPase } from './PaseFamilia.jsx'
 import Explorador, { TarjetaExplorador } from './Explorador.jsx'
 import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNavidena.jsx'
 import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
+import EscenaContar, { CajaHerramientas, TextoConLuz } from './EscenaContar.jsx'
+import {
+  escenaDe,
+  iniciosDePalabras,
+  operacionDe,
+  sirveMarco,
+  sirveRecta,
+} from '../../lib/juegosFamilia/escenas.js'
 import './juegosFamilia.css'
 
 /**
@@ -3292,6 +3300,51 @@ function hablar(texto) {
 }
 
 /**
+ * Lee un texto y avisa qué palabra suena, para prenderle la luz. Usa los
+ * avisos de la voz (onboundary); si el celular no los da, va al paso de la
+ * voz, más o menos. Al terminar avisa con -1.
+ */
+function hablarConLuz(texto, onPalabra) {
+  let reloj = null
+  try {
+    if (!('speechSynthesis' in window) || !texto) return onPalabra(-1)
+    window.speechSynthesis.cancel()
+    const inicios = iniciosDePalabras(texto)
+    const palabras = String(texto).split(/\s+/).filter(Boolean)
+    const u = new SpeechSynthesisUtterance(String(texto))
+    u.lang = 'es-ES'
+    u.rate = 0.9
+    let conAvisos = false
+    u.onboundary = (ev) => {
+      if (ev.name && ev.name !== 'word') return
+      conAvisos = true
+      clearTimeout(reloj)
+      let k = 0
+      while (k + 1 < inicios.length && inicios[k + 1] <= ev.charIndex) k += 1
+      onPalabra(k)
+    }
+    u.onstart = () => {
+      let k = 0
+      const paso = () => {
+        if (conAvisos || k >= palabras.length) return
+        onPalabra(k)
+        reloj = setTimeout(paso, 150 + 62 * palabras[k].length)
+        k += 1
+      }
+      reloj = setTimeout(() => !conAvisos && paso(), 500)
+    }
+    u.onend = u.onerror = () => {
+      clearTimeout(reloj)
+      onPalabra(-1)
+    }
+    window.speechSynthesis.speak(u)
+  } catch {
+    clearTimeout(reloj)
+    onPalabra(-1)
+  }
+}
+
+/**
  * Lee varias cosas una tras otra (las respuestas en el modo chiquito) y avisa
  * cuál está sonando, para marcarla en pantalla. Al terminar avisa con -1.
  */
@@ -3465,6 +3518,10 @@ function Juego({
   // Modo chiquito: Kusi lee la pregunta sola al aparecer y festeja con voz.
   // Respeta el botón de sonido: apagado, no habla nada.
   const [leyendo, setLeyendo] = useState(-1)
+  // La palabra que suena, de esta pregunta: al cambiar de pregunta se apaga sola.
+  const [luzLectura, setLuzLectura] = useState({ i: -1, k: -1 })
+  const luzTexto = luzLectura.i === j.i ? luzLectura.k : -1
+  const setLuzTexto = (k) => setLuzLectura({ i: j.i, k })
   const ejercicio = j.ronda[j.i]
   useEffect(() => {
     if (!chico || !sonido || j.carrera || j.fin || !ejercicio) return
@@ -3574,6 +3631,14 @@ function Juego({
   // En columna (dueño, 15-11-2026): donde la cuenta lleva o presta, el niño la
   // escribe en vez de elegir. Las pruebas y la carrera siguen eligiendo.
   const cuenta = !reto && !prueba && !j.carrera && !e.sinColumna ? cuentaDe(e) : null
+  // La escena que se toca y la caja de herramientas (dueño, 24-11-2026: «la
+  // misma base en todos los juegos»). Sale del dibujo que ya trae el ejercicio.
+  const escena = a.area === 'mat' && !j.carrera ? escenaDe(e) : null
+  const opCuenta = a.area === 'mat' ? operacionDe(e, escena) : null
+  const conCaja = !j.marca && !j.carrera && !prueba && !ordenar && !cuenta && !conMesa
+  const decirCorto = (t) => {
+    if (sonido) hablar(t)
+  }
   const tipoTxt = reto
     ? 'Reto: carrera de 60 segundos'
     : prueba
@@ -3587,7 +3652,7 @@ function Juego({
   // si miró cómo es, «no» y espera a que toque seguir.
   const terminarColumna = ({ fallos, vio }) => {
     if (j.marca || j.fin) return
-    const r = vio ? 'no' : fallos || j.intentos || e.abierta ? 'ayuda' : 'solo'
+    const r = vio ? 'no' : fallos || j.intentos || e.abierta || e.conHerramienta ? 'ayuda' : 'solo'
     let racha = r === 'solo' ? 1 : 0
     for (let k = j.i - 1; racha && k >= 0 && j.res[k] === 'solo'; k -= 1) racha += 1
     setJ((x) => ({
@@ -3615,6 +3680,7 @@ function Juego({
       const r =
         j.intentos === 0 &&
         !e.abierta &&
+        !e.conHerramienta &&
         !((e.tipo === 'oral' || e.relato) && j.vioTexto) &&
         !j.oyoTexto
           ? 'solo'
@@ -3696,7 +3762,7 @@ function Juego({
   const leyendoAhora = j.marca ? -1 : leyendo
   const leerEsAyuda = oirTextoEsAyuda(nivel) && /-cl-/.test(a.id)
   const oirTexto = () => {
-    hablar(e.texto)
+    hablarConLuz(e.texto, setLuzTexto)
     if (oirTextoEsAyuda(nivel)) setJ((x) => ({ ...x, oyoTexto: true }))
   }
   const oirRespuestas = () => {
@@ -3798,8 +3864,12 @@ function Juego({
             </button>
           ) : null}
         </div>
-        {e.tipo === 'lectura' ? <div className="texto">{e.texto}</div> : null}
-        {e.tipo === 'lectura' && chico && !j.marca ? (
+        {e.tipo === 'lectura' ? (
+          <div className="texto">
+            <TextoConLuz texto={e.texto} luz={luzTexto} />
+          </div>
+        ) : null}
+        {e.tipo === 'lectura' && !j.marca ? (
           <button type="button" className="sec oir-texto" onClick={oirTexto}>
             <Ic n={ICONO.sonido} /> Escuchar el texto
             {oirTextoEsAyuda(nivel) ? ' (cuenta como ayuda)' : ''}
@@ -3807,11 +3877,17 @@ function Juego({
         ) : null}
         {e.tipo === 'oral' || e.relato ? (
           <div className="relato">
-            <button type="button" className="jugar" onClick={() => hablar(e.texto)}>
+            <button
+              type="button"
+              className="jugar"
+              onClick={() => hablarConLuz(e.texto, setLuzTexto)}
+            >
               <Ic n={ICONO.sonido} /> Escuchar el relato
             </button>
             {j.vioTexto ? (
-              <div className="texto">{e.texto}</div>
+              <div className="texto">
+                <TextoConLuz texto={e.texto} luz={luzTexto} />
+              </div>
             ) : (
               <button
                 type="button"
@@ -3848,6 +3924,13 @@ function Juego({
         {e.contexto ? <div className="contexto">{e.contexto}</div> : null}
         {e.torta ? (
           <TortaFraccion key={`torta-${j.i}`} t={e.torta} resuelta={Boolean(j.marca)} />
+        ) : escena ? (
+          <EscenaContar
+            key={`esc-${j.i}`}
+            escena={escena}
+            decir={decirCorto}
+            resuelta={Boolean(j.marca)}
+          />
         ) : e.visual ? (
           <div dangerouslySetInnerHTML={{ __html: e.visual }} />
         ) : null}
@@ -3902,6 +3985,22 @@ function Juego({
               </button>
             )}
           </>
+        ) : null}
+        {conCaja ? (
+          <CajaHerramientas
+            key={`caja-${j.i}`}
+            o={opCuenta}
+            cosa={escena?.cosa}
+            pista={e.pista}
+            conMarco={sirveMarco(opCuenta)}
+            conRecta={sirveRecta(opCuenta)}
+            esAyuda={nivel !== 'N'}
+            decir={decirCorto}
+            onUsar={() => {
+              // 🌱 libre; en 🌿 y ⭐ usar una herramienta cuenta como ayuda.
+              if (nivel !== 'N') cambiar({ conHerramienta: true })
+            }}
+          />
         ) : null}
         {/* El cuaderno de cuentas: en toda pregunta de Matemática que no va ya en
             columna, para que haga sus cuentas como en el cuaderno. */}
