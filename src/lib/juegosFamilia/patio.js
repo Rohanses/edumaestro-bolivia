@@ -21,6 +21,7 @@ import { APRENDIZAJE_SILABAS } from './patio/silabas.js'
 import { APRENDIZAJE_TREN } from './patio/tren.js'
 import { APRENDIZAJE_ORDENES } from './patio/ordenes.js'
 import { APRENDIZAJE_LECTOR } from './patio/lector.js'
+import { APRENDIZAJE_HISTORIETAS } from './patio/historietas.js'
 
 export const PATIO = [
   {
@@ -165,6 +166,19 @@ export const PATIO = [
     emoji: '⏱️',
     listo: true,
     aprendizajes: APRENDIZAJE_LECTOR,
+  },
+  // Dueño, 24-11-2026: «historias de mi tierra» en historieta 3D. Cuenta para la
+  // comprensión lectora, así que aparece también en esa parada del camino.
+  {
+    id: 'historietas',
+    area: 'cyl',
+    animal: 'condor',
+    corto: 'Historietas',
+    nombre: 'Historietas de mi tierra',
+    texto: 'Cuentos y leyendas de Bolivia en historieta: lee una viñeta a la vez y responde.',
+    emoji: '📖',
+    listo: true,
+    aprendizajes: APRENDIZAJE_HISTORIETAS,
   },
 ]
 
