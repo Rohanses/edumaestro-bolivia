@@ -68,9 +68,10 @@ import {
 } from '../lib/promoIlimitado.js'
 import { fetchMisPromosAprobadas } from '../lib/pagosQueries.js'
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
-import { cargarProgreso } from '../lib/juegosFamilia/progreso.js'
+import { INVITA_EN_CERO } from '../lib/juegosFamilia/kusiHabla.js'
+import { PantallaNino, QuienJuega, ResumenPapas } from '../components/familia/InicioFamilia.jsx'
+import { diasDeJuego, useProgresoJuegos } from '../lib/juegosFamilia/progresoHijo.js'
 import { MATERIAS, totalMonedas } from '../lib/juegosFamilia/escalera.js'
-import { ALDEA, aldeaDe } from '../lib/aldeaNavidena.js'
 import { usePantallaFamilia } from '../lib/historialFamilia.js'
 import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
 
@@ -244,9 +245,43 @@ export default function Familia() {
       ? null
       : (vista === 'vincular' || vista === 'nuevoHijo') && propios
         ? 'agregar'
-        : hayHijos
-          ? 'inicio'
-          : null
+        : hayHijos && (vista === 'avance' || vista === 'agregar')
+          ? 'papas'
+          : hayHijos
+            ? 'inicio'
+            : null
+
+  // Todos los hijos que juegan: los que agregó la familia y los del código que
+  // ya tienen su camino. Los del código sin camino se arman desde «Papá y mamá».
+  const jugadores = propios ?? []
+  const sinCamino = (hijos ?? []).filter(
+    (h) => !jugadores.some((p) => p.codigo && p.codigo === h.codigo),
+  )
+  const elegido = jugadores.length === 1 ? jugadores[0] : jugadores.find((h) => h.id === hijoActivo)
+  // Los hijos con código del maestro que todavía no tienen su camino: es tarea
+  // de los papás (elegir dónde viven, ver qué pidió el maestro).
+  const tarjetasDelCodigo = sinCamino.map((h) => (
+    <TarjetaHijo
+      key={h.codigo}
+      hijo={h}
+      registros={registros}
+      lugarConocido={lugarConocido}
+      onActividad={() => abrirHijo(h.codigo, 'actividad')}
+      onCamino={(creado) => {
+        setPropios((ps) => [...(ps ?? []), creado])
+        abrirHijo(creado.id, 'inicio')
+      }}
+    />
+  ))
+  const botonPapas = (
+    <button
+      type="button"
+      onClick={() => setVista('papas')}
+      className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold"
+    >
+      👨‍👩‍👧 Papá y mamá
+    </button>
+  )
 
   if (sinActivar) {
     return (
@@ -407,27 +442,28 @@ export default function Familia() {
                 : `Bienvenida, bienvenido${nombre ? `, ${nombre}` : ''}`
               : vista === 'avance'
                 ? 'Así van tus hijos'
-                : nombre
-                  ? `Hola, ${nombre}`
-                  : 'Espacio familia'
+                : vista === 'papas'
+                  ? 'Para papá y mamá'
+                  : vista === 'inicio' && elegido
+                    ? `¡Hola, ${elegido.apodo}!`
+                    : vista === 'inicio' && jugadores.length > 1
+                      ? '¿Quién juega hoy?'
+                      : nombre
+                        ? `Hola, ${nombre}`
+                        : 'Espacio familia'
       }
+      grande={vista === 'inicio' && Boolean(elegido)}
       onSalir={signOut}
-      onAtras={atras ? () => setVista(atras) : undefined}
-      amplio={vista === 'inicio' || vista === 'avance'}
-      kusi={hayHijos && vista === 'inicio'}
-      pie={
-        hayHijos ? (
-          <Pestanas
-            activa={vista}
-            onCambiar={setVista}
-            opciones={[
-              ['inicio', 'Inicio', '🏠'],
-              ['avance', 'Avance', '📈'],
-              [propios ? 'agregar' : 'vincular', 'Otro hijo', '＋'],
-            ]}
-          />
-        ) : null
+      accion={hayHijos && vista === 'inicio' ? botonPapas : null}
+      onAtras={
+        vista === 'inicio' && elegido && jugadores.length > 1
+          ? () => irA({ vista: 'inicio', hijo: null })
+          : atras
+            ? () => setVista(atras)
+            : undefined
       }
+      textoAtras={vista === 'inicio' ? '← ¿Quién juega?' : undefined}
+      amplio={vista === 'inicio' || vista === 'avance' || vista === 'papas'}
     >
       {error ? <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p> : null}
       {hijos === null ? <p className="py-10 text-center text-slate-500">Cargando…</p> : null}
@@ -494,16 +530,26 @@ export default function Familia() {
         />
       ) : null}
 
+      {/* El Inicio es del niño (dueño, 24-11-2026): con un hijo entra directo a
+          su pantalla; con varios, primero «¿Quién juega hoy?». Lo de los
+          adultos está en «Papá y mamá» (InicioFamilia.jsx). */}
       {hayHijos && vista === 'inicio' ? (
+        elegido ? (
+          <PantallaNino
+            hijo={elegido}
+            onJugar={() => abrirHijo(elegido.id, 'aprendizajes')}
+            onPatio={() => abrirHijo(elegido.id, 'patio')}
+            onAldea={() => abrirHijo(elegido.id, 'aldea')}
+          />
+        ) : jugadores.length ? (
+          <QuienJuega jugadores={jugadores} onElegir={(h) => abrirHijo(h.id, 'inicio')} />
+        ) : (
+          tarjetasDelCodigo
+        )
+      ) : null}
+
+      {hayHijos && vista === 'papas' ? (
         <>
-          {/* Promo de fin de año: la de Bs 30 si es cuenta de familia; un
-              maestro ve la suya (Bs 33), que también abre a sus hijos. */}
-          {/* Mientras todos sus hijos están en los días gratis, la promo no va
-              primero: una familia que recién entra ve a su hijo, no un cobro
-              (09-11-2026). Aparece cuando algún hijo terminó la prueba. */}
-          {/* La promo por estudiante se está vendiendo ahora (15-11-2026): la
-              cuenta de familia la ve desde el primer día, no recién al terminar
-              la prueba. */}
           {profile &&
             !ilimitado &&
             !todosPagados &&
@@ -530,59 +576,23 @@ export default function Familia() {
                 <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
               </button>
             )}
-          {/* «Lo siento muy vacío» (dueño, 07-11-2026): el Inicio era sólo la
-              tarjeta del hijo. Ahora dice qué hacer hoy, cómo va cada hijo y
-              para qué sirve: al lado en la computadora, debajo en el celular. */}
-          <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_19rem] md:gap-4">
-            <div className="flex min-w-0 flex-col gap-3">
-              <ComoFunciona />
-              <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
-                {(hijos ?? []).map((h) => {
-                  // El hijo que el papá agregó y después unió con este código: su
-                  // camino y su avance siguen en la base, y se entra desde aquí.
-                  const unido = (propios ?? []).find((p) => p.codigo === h.codigo)
-                  return (
-                    <TarjetaHijo
-                      key={h.codigo}
-                      hijo={h}
-                      propio={unido}
-                      registros={registros}
-                      lugarConocido={lugarConocido}
-                      onActividad={() => {
-                        abrirHijo(h.codigo, 'actividad')
-                      }}
-                      onPropio={() => {
-                        abrirHijo(unido.id, 'aprendizajes')
-                      }}
-                      onCamino={(creado) => {
-                        setPropios((ps) => [...(ps ?? []), creado])
-                        abrirHijo(creado.id, 'aprendizajes')
-                      }}
-                    />
-                  )
-                })}
-                {propiosSueltos.map((h) => (
-                  <TarjetaPropio
-                    key={h.id}
-                    hijo={h}
-                    registros={registros}
-                    onAbrir={() => {
-                      abrirHijo(h.id, 'aprendizajes')
-                    }}
-                    onPatio={() => abrirHijo(h.id, 'patio')}
-                    onAldea={() => abrirHijo(h.id, 'aldea')}
-                    onCurso={alPagar}
-                  />
-                ))}
-              </div>
-            </div>
-            <PanelFamilia
-              secundaria={
-                propiosSueltos.length > 0 && propiosSueltos.every((h) => h.nivel === 'Secundaria')
-              }
-              onAvance={() => setVista('avance')}
-            />
+          {tarjetasDelCodigo}
+          <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4">
+            {jugadores.map((h) => (
+              <ResumenPapas
+                key={h.id}
+                hijo={h}
+                registros={registros}
+                onJugar={() => abrirHijo(h.id, 'aprendizajes')}
+                extra={<PasarDeCurso hijo={h} onCambiado={alPagar} />}
+              />
+            ))}
           </div>
+          <MasParaPapas
+            secundaria={jugadores.length > 0 && jugadores.every((h) => h.nivel === 'Secundaria')}
+            onAvance={hijos?.length ? () => setVista('avance') : null}
+            onAgregar={() => setVista(propios ? 'agregar' : 'vincular')}
+          />
         </>
       ) : null}
 
@@ -650,6 +660,9 @@ function Pantalla({
   pie,
   amplio = false,
   kusi = false,
+  accion = null,
+  grande = false,
+  textoAtras = '← Volver',
   children,
 }) {
   // Un maestro que también es papá entra aquí con su misma cuenta: necesita
@@ -670,7 +683,9 @@ function Pantalla({
               {subtitulo}
             </span>
           </div>
-          {esMaestro ? (
+          {accion ? (
+            accion
+          ) : esMaestro ? (
             <Link
               to="/dashboard"
               className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"
@@ -695,59 +710,29 @@ function Pantalla({
               onClick={onAtras}
               className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"
             >
-              ← Volver
+              {textoAtras}
             </button>
           </div>
         ) : null}
         {/* En el Inicio saluda Kusi, la llama de los juegos: la misma del camino. */}
         <div className={`mx-auto mt-3 flex ${ancho} items-end justify-between gap-3 md:px-6`}>
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-extrabold leading-tight md:text-3xl">
+            <h1
+              className={`font-display font-extrabold leading-tight ${grande ? 'text-[32px] font-black md:text-4xl' : 'text-2xl md:text-3xl'}`}
+            >
               {titulo}
             </h1>
             {kusi ? (
               <p className="mt-1 text-sm font-medium text-white/85">¿Jugamos 10 minutos hoy?</p>
             ) : null}
           </div>
-          {kusi ? (
-            <img
-              src={img3d('llama')}
-              alt=""
-              className="-mb-10 h-20 w-auto shrink-0 drop-shadow-lg sm:hidden"
-            />
-          ) : null}
+          {/* Kusi ya no se para en la cabecera: ahora habla dentro de la tarjeta
+              de cada hijo (KusiDice), y dos llamas en la misma pantalla sobraban. */}
         </div>
       </header>
       <main className={`mx-auto -mt-4 flex ${ancho} flex-col gap-3 px-4 md:px-6`}>{children}</main>
       {pie}
     </div>
-  )
-}
-
-function Pestanas({ activa, onCambiar, opciones }) {
-  // En la computadora no hay pulgar: la barra flota al centro, no pegada al borde.
-  return (
-    <nav
-      aria-label="Menú de la familia"
-      className="fixed inset-x-0 bottom-0 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:bottom-5 md:left-1/2 md:w-[28rem] md:-translate-x-1/2 md:rounded-2xl md:border md:pb-0 md:shadow-lg"
-    >
-      <div className="mx-auto grid max-w-md grid-cols-3">
-        {opciones.map(([id, texto, icono]) => (
-          <button
-            key={id}
-            type="button"
-            aria-current={activa === id ? 'page' : undefined}
-            onClick={() => onCambiar(id)}
-            className={`flex flex-col items-center gap-0.5 py-2.5 text-xs font-bold ${activa === id ? 'text-primary' : 'text-slate-400'}`}
-          >
-            <span className="text-lg" aria-hidden="true">
-              {icono}
-            </span>
-            {texto}
-          </button>
-        ))}
-      </div>
-    </nav>
   )
 }
 
@@ -2040,117 +2025,6 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
   )
 }
 
-/** Qué hacer hoy, en tres pasos y con los íconos 3D de los juegos. */
-function ComoFunciona() {
-  const pasos = [
-    ['ic-jugar', 'Juega', '5 a 10 minutos en el celular'],
-    ['ic-corazon', 'En casa', 'Una actividad juntos, con cosas de la casa'],
-    ['ic-trofeo', 'Avanza', 'De 🌱 a ⭐ y «Superado en casa»'],
-  ]
-  return (
-    <section className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sm">
-      <img
-        src={img3d('llama')}
-        alt="Kusi, la llama de los juegos"
-        className="hidden h-24 w-auto shrink-0 sm:block"
-        loading="lazy"
-      />
-      <div className="min-w-0 flex-1">
-        <p className="font-display text-base font-extrabold text-slate-900">¿Qué hacemos hoy?</p>
-        <ol className="mt-2 grid grid-cols-3 gap-2">
-          {pasos.map(([ic, t, d], i) => (
-            <li key={t} className="flex flex-col items-center text-center">
-              <img src={img3d(ic)} alt="" className="h-9 w-9" loading="lazy" />
-              <span className="mt-1 text-xs font-bold text-slate-800">
-                {i + 1}. {t}
-              </span>
-              <span className="text-[11px] leading-tight text-slate-500">{d}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )
-}
-
-/** Para qué sirve, el consejo del día y el camino al avance. */
-function PanelFamilia({ secundaria, onAvance }) {
-  // Un consejo distinto cada día, el mismo durante todo el día.
-  const [dia] = useState(() => Math.floor(Date.now() / 86400000))
-  const consejo = REGLAS[dia % REGLAS.length]
-  return (
-    <aside className="flex flex-col gap-3">
-      <section className="rounded-2xl bg-card p-4 shadow-sm">
-        <div className="flex items-center gap-2">
-          <img src={img3d('ic-brujula')} alt="" className="h-9 w-9" loading="lazy" />
-          <p className="font-display text-sm font-extrabold text-slate-900">
-            La Estrategia Nacional en casa
-          </p>
-        </div>
-        <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
-          {secundaria ? QUE_ES_SECUNDARIA : QUE_ES}
-        </p>
-      </section>
-      <section className="rounded-2xl border-2 border-accent/40 bg-accent/5 p-4">
-        <div className="flex items-center gap-2">
-          <img src={img3d('ic-pista')} alt="" className="h-9 w-9" loading="lazy" />
-          <p className="font-display text-sm font-extrabold text-slate-900">Consejo de hoy</p>
-        </div>
-        <p className="mt-2 text-sm leading-relaxed text-slate-700">{consejo}</p>
-      </section>
-      <button
-        type="button"
-        onClick={onAvance}
-        className="flex items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-sm transition-colors hover:bg-primary/5"
-      >
-        <img src={img3d('ic-mapa')} alt="" className="h-9 w-9" loading="lazy" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-slate-900">Ver cómo van</span>
-          <span className="block text-xs text-slate-500">Los días que practicaron esta semana</span>
-        </span>
-        <span aria-hidden="true" className="text-primary">
-          ›
-        </span>
-      </button>
-      <p className="px-1 text-center text-[11px] leading-snug text-slate-500">
-        Actividades de pdcfaster basadas en la Estrategia Nacional. No son material oficial del
-        Ministerio.
-      </p>
-    </aside>
-  )
-}
-
-/**
- * El avance de los juegos de un hijo (monedas, superados y fechas en que jugó).
- * `null` mientras carga; Inicial no tiene juegos.
- */
-function useProgresoJuegos(hijo) {
-  const [prog, setProg] = useState(null)
-  const conJuegos = Boolean(hijo) && hijo.nivel !== 'Inicial'
-  const id = hijo?.id
-  useEffect(() => {
-    if (!conJuegos) return undefined
-    let vivo = true
-    cargarProgreso(id)
-      .then((p) => vivo && setProg(p ?? {}))
-      .catch(() => vivo && setProg({}))
-    return () => {
-      vivo = false
-    }
-  }, [id, conJuegos])
-  return conJuegos ? prog : null
-}
-
-/** Los días que jugó, como registros «lo hicimos» para la semana de Avance. */
-function diasDeJuego(prog) {
-  const fechas = new Set(
-    Object.values(prog ?? {}).flatMap((pr) =>
-      (pr?.historial ?? []).map((h) => h?.fecha).filter(Boolean),
-    ),
-  )
-  return [...fechas].map((f) => ({ creado: `${f}T12:00:00`, resultado: 'si', juego: true }))
-}
-
 /**
  * Cuánto lleva superado en cada materia (Primaria): la misma barra que ve
  * adentro de los juegos, ya en la tarjeta del Inicio y en «Así van tus hijos».
@@ -2180,7 +2054,7 @@ function AvanceMaterias({ hijo, prog }) {
                     ? `${ok} de ${aprendizajes.length} superados`
                     : empezados
                       ? `${empezados} de ${aprendizajes.length} empezados`
-                      : 'Por empezar'}
+                      : '¡Empieza hoy!'}
                 </span>
               </div>
               <div
@@ -2217,109 +2091,80 @@ function DatosJuego({ prog, casa = [] }) {
   const enCasa = semanaDe(casa)
   const diasSemana = juego.filter((d, i) => d || enCasa[i]).length
   const datos = [
-    ['ic-moneda', totalMonedas(prog), 'monedas'],
-    ['ic-trofeo', Object.values(prog ?? {}).filter((pr) => pr?.nivel === 'OK').length, 'superados'],
-    ['ic-racha', diasSemana, 'días esta semana'],
+    ['ic-moneda', totalMonedas(prog), 'monedas', INVITA_EN_CERO.monedas],
+    [
+      'ic-trofeo',
+      Object.values(prog ?? {}).filter((pr) => pr?.nivel === 'OK').length,
+      'superados',
+      INVITA_EN_CERO.superados,
+    ],
+    ['ic-racha', diasSemana, 'días esta semana', INVITA_EN_CERO.dias],
   ]
   return (
     <div className="mt-3 grid grid-cols-3 gap-2">
-      {datos.map(([ic, n, t]) => (
+      {datos.map(([ic, n, t, invita]) => (
         <div
           key={t}
           className="flex flex-col items-center rounded-xl bg-surface px-1 py-2 text-center"
         >
           <img src={img3d(ic)} alt="" className="h-8 w-8" loading="lazy" />
-          <span className="mt-0.5 font-display text-lg font-extrabold leading-none text-slate-900">
-            {prog === null ? '·' : n}
-          </span>
-          <span className="text-[11px] leading-tight text-slate-500">{t}</span>
+          {/* Un «0» le dice al niño que no hizo nada; una invitación, que empiece. */}
+          {prog !== null && !n ? (
+            <span className="mt-1 text-[11px] font-bold leading-tight text-primary">{invita}</span>
+          ) : (
+            <>
+              <span className="mt-0.5 font-display text-lg font-extrabold leading-none text-slate-900">
+                {prog === null ? '·' : n}
+              </span>
+              <span className="text-[11px] leading-tight text-slate-500">{t}</span>
+            </>
+          )}
         </div>
       ))}
     </div>
   )
 }
 
-function TarjetaPropio({ hijo, registros, onAbrir, onPatio, onAldea, onCurso }) {
-  const casa = registros.filter((r) => r.hijo_id === hijo.id)
-  const veces = semanaDe(casa).filter(Boolean).length
-  const conJuegos = hijo.nivel !== 'Inicial'
-  const prog = useProgresoJuegos(hijo)
-
+/**
+ * Lo que se lee una vez (qué es la Estrategia, el consejo) y lo que se hace de
+ * vez en cuando (agregar un hijo, ver la semana de todos): al final, en lista.
+ */
+function MasParaPapas({ secundaria, onAvance, onAgregar }) {
+  // Un consejo distinto cada día, el mismo durante todo el día.
+  const [dia] = useState(() => Math.floor(Date.now() / 86400000))
+  const fila =
+    'flex w-full items-center justify-between gap-3 border-b border-border px-1 py-3 text-left text-sm font-semibold text-slate-800'
   return (
-    <section className="rounded-2xl bg-card p-4 shadow-sm">
-      <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 font-display text-lg font-extrabold text-primary">
-          {hijo.apodo.charAt(0).toUpperCase()}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate font-bold text-slate-900">{hijo.apodo}</p>
-          <p className="truncate text-xs leading-snug text-slate-500">
-            {cursoDelHijo(hijo)} · {hijo.unidad_educativa}
-          </p>
-        </div>
-      </div>
-      {conJuegos ? <DatosJuego prog={prog} casa={casa} /> : null}
-      <AvanceMaterias hijo={hijo} prog={prog} />
-      <button
-        type="button"
-        onClick={onAbrir}
-        className="boton-familia mt-3 flex w-full items-center gap-3 text-left"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-base font-extrabold">
-            {hijo.nivel === 'Inicial' ? 'Elegir qué practicar hoy' : '🎮 Jugar y practicar hoy'}
-          </span>
-          <span className="block text-xs font-medium text-white/85">
-            {veces
-              ? `Practicaron ${veces} ${veces === 1 ? 'vez' : 'veces'} esta semana`
-              : hijo.nivel === 'Primaria'
-                ? 'Matemática y Lenguaje: juegos y actividades en casa'
-                : hijo.nivel === 'Secundaria'
-                  ? 'Lectura, Lógico-matemático y 3 capacidades más: juegos y actividades en casa'
-                  : 'Los aprendizajes más importantes de su curso'}
-          </span>
-        </span>
-        <span
-          aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-lg"
-        >
-          ›
-        </span>
+    <section className="rounded-2xl bg-card px-3 py-1 shadow-sm">
+      <details className="group border-b border-border">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-1 py-3 text-sm font-semibold text-slate-800">
+          Consejo para acompañar <span className="text-primary group-open:rotate-90">›</span>
+        </summary>
+        <p className="px-1 pb-3 text-sm leading-relaxed text-slate-700">
+          {REGLAS[dia % REGLAS.length]}
+        </p>
+      </details>
+      <details className="group border-b border-border">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-1 py-3 text-sm font-semibold text-slate-800">
+          ¿Qué es la Estrategia Nacional?{' '}
+          <span className="text-primary group-open:rotate-90">›</span>
+        </summary>
+        <p className="px-1 pb-3 text-[13px] leading-relaxed text-slate-600">
+          {secundaria ? QUE_ES_SECUNDARIA : QUE_ES}
+        </p>
+      </details>
+      {onAvance ? (
+        <button type="button" onClick={onAvance} className={fila}>
+          Ver la semana de todos <span className="text-primary">›</span>
+        </button>
+      ) : null}
+      <button type="button" onClick={onAgregar} className={`${fila} border-b-0`}>
+        ＋ Agregar otro hijo <span className="text-primary">›</span>
       </button>
-      {/* El patio de juegos (lib/juegosFamilia/patio.js): la tiendita y los que
-          vengan, a un toque desde el Inicio. */}
-      {hijo.nivel === 'Primaria' && onPatio ? (
-        <button
-          type="button"
-          onClick={onPatio}
-          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-accent/10 px-3 py-2.5 text-left text-sm font-bold text-accent-strong"
-        >
-          <span aria-hidden="true">🎠</span>
-          <span className="flex-1">
-            Patio de juegos{' '}
-            <span className="font-medium text-slate-600">· La tiendita, el ábaco y más</span>
-          </span>
-          <span aria-hidden="true">›</span>
-        </button>
-      ) : null}
-      {/* La aldea navideña de papel (AldeaNavidena.jsx), a un toque desde el Inicio. */}
-      {conJuegos && onAldea ? (
-        <button
-          type="button"
-          onClick={onAldea}
-          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-[#1f6b45]/10 px-3 py-2.5 text-left text-sm font-bold text-[#164a34]"
-        >
-          <span aria-hidden="true">🎄</span>
-          <span className="flex-1">
-            Aldea navideña de papel{' '}
-            <span className="font-medium text-slate-600">
-              · {aldeaDe(totalMonedas(prog)).abiertas} de {ALDEA.length} figuras para imprimir
-            </span>
-          </span>
-          <span aria-hidden="true">›</span>
-        </button>
-      ) : null}
-      <PasarDeCurso hijo={hijo} onCambiado={onCurso} />
+      <p className="px-1 pb-3 pt-1 text-center text-[11px] leading-snug text-slate-500">
+        Actividades de pdcfaster basadas en la Estrategia Nacional. No son material oficial del
+        Ministerio.
+      </p>
     </section>
   )
 }
