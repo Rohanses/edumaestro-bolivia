@@ -69,6 +69,8 @@ import {
 import { fetchMisPromosAprobadas } from '../lib/pagosQueries.js'
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
 import { cargarProgreso } from '../lib/juegosFamilia/progreso.js'
+import { INVITA_EN_CERO, fraseKusi } from '../lib/juegosFamilia/kusiHabla.js'
+import { leerMascota, mascotaDe } from '../lib/juegosFamilia/mascota.js'
 import { MATERIAS, totalMonedas } from '../lib/juegosFamilia/escalera.js'
 import { ALDEA, aldeaDe } from '../lib/aldeaNavidena.js'
 import { usePantallaFamilia } from '../lib/historialFamilia.js'
@@ -709,13 +711,8 @@ function Pantalla({
               <p className="mt-1 text-sm font-medium text-white/85">¿Jugamos 10 minutos hoy?</p>
             ) : null}
           </div>
-          {kusi ? (
-            <img
-              src={img3d('llama')}
-              alt=""
-              className="-mb-10 h-20 w-auto shrink-0 drop-shadow-lg sm:hidden"
-            />
-          ) : null}
+          {/* Kusi ya no se para en la cabecera: ahora habla dentro de la tarjeta
+              de cada hijo (KusiDice), y dos llamas en la misma pantalla sobraban. */}
         </div>
       </header>
       <main className={`mx-auto -mt-4 flex ${ancho} flex-col gap-3 px-4 md:px-6`}>{children}</main>
@@ -2043,18 +2040,13 @@ function NuevoHijo({ propios, onExistente, onCancelar, onAgregado }) {
 /** Qué hacer hoy, en tres pasos y con los íconos 3D de los juegos. */
 function ComoFunciona() {
   const pasos = [
+    // Le habla al niño, no a los papás (opinión de un maestro, 24-11-2026).
     ['ic-jugar', 'Juega', '5 a 10 minutos en el celular'],
-    ['ic-corazon', 'En casa', 'Una actividad juntos, con cosas de la casa'],
-    ['ic-trofeo', 'Avanza', 'De 🌱 a ⭐ y «Superado en casa»'],
+    ['ic-corazon', 'En casa', 'Una actividad con tu familia'],
+    ['ic-trofeo', 'Avanza', 'Gana monedas y estrellas ⭐'],
   ]
   return (
     <section className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sm">
-      <img
-        src={img3d('llama')}
-        alt="Kusi, la llama de los juegos"
-        className="hidden h-24 w-auto shrink-0 sm:block"
-        loading="lazy"
-      />
       <div className="min-w-0 flex-1">
         <p className="font-display text-base font-extrabold text-slate-900">¿Qué hacemos hoy?</p>
         <ol className="mt-2 grid grid-cols-3 gap-2">
@@ -2078,8 +2070,37 @@ function PanelFamilia({ secundaria, onAvance }) {
   // Un consejo distinto cada día, el mismo durante todo el día.
   const [dia] = useState(() => Math.floor(Date.now() / 86400000))
   const consejo = REGLAS[dia % REGLAS.length]
+  // La pantalla es del niño: lo de los adultos (la Estrategia, el consejo, el
+  // avance) queda detrás de «Para papá y mamá». Un niño de 4.° no sabía si la
+  // pantalla era para él o para sus papás (opinión de un maestro, 24-11-2026).
+  const [abierto, setAbierto] = useState(false)
   return (
     <aside className="flex flex-col gap-3">
+      <button
+        type="button"
+        aria-expanded={abierto}
+        onClick={() => setAbierto((a) => !a)}
+        className="flex items-center gap-3 rounded-2xl border-2 border-primary/25 bg-card p-4 text-left shadow-sm transition-colors hover:bg-primary/5"
+      >
+        <span aria-hidden="true" className="text-2xl">
+          👨‍👩‍👧
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-extrabold text-slate-900">Para papá y mamá</span>
+          <span className="block text-xs text-slate-500">Qué es, el consejo de hoy y cómo van</span>
+        </span>
+        <span aria-hidden="true" className="text-primary">
+          {abierto ? '▴' : '▾'}
+        </span>
+      </button>
+      {abierto ? <ParaPapas secundaria={secundaria} consejo={consejo} onAvance={onAvance} /> : null}
+    </aside>
+  )
+}
+
+function ParaPapas({ secundaria, consejo, onAvance }) {
+  return (
+    <>
       <section className="rounded-2xl bg-card p-4 shadow-sm">
         <div className="flex items-center gap-2">
           <img src={img3d('ic-brujula')} alt="" className="h-9 w-9" loading="lazy" />
@@ -2116,7 +2137,7 @@ function PanelFamilia({ secundaria, onAvance }) {
         Actividades de pdcfaster basadas en la Estrategia Nacional. No son material oficial del
         Ministerio.
       </p>
-    </aside>
+    </>
   )
 }
 
@@ -2180,7 +2201,7 @@ function AvanceMaterias({ hijo, prog }) {
                     ? `${ok} de ${aprendizajes.length} superados`
                     : empezados
                       ? `${empezados} de ${aprendizajes.length} empezados`
-                      : 'Por empezar'}
+                      : '¡Empieza hoy!'}
                 </span>
               </div>
               <div
@@ -2217,24 +2238,72 @@ function DatosJuego({ prog, casa = [] }) {
   const enCasa = semanaDe(casa)
   const diasSemana = juego.filter((d, i) => d || enCasa[i]).length
   const datos = [
-    ['ic-moneda', totalMonedas(prog), 'monedas'],
-    ['ic-trofeo', Object.values(prog ?? {}).filter((pr) => pr?.nivel === 'OK').length, 'superados'],
-    ['ic-racha', diasSemana, 'días esta semana'],
+    ['ic-moneda', totalMonedas(prog), 'monedas', INVITA_EN_CERO.monedas],
+    [
+      'ic-trofeo',
+      Object.values(prog ?? {}).filter((pr) => pr?.nivel === 'OK').length,
+      'superados',
+      INVITA_EN_CERO.superados,
+    ],
+    ['ic-racha', diasSemana, 'días esta semana', INVITA_EN_CERO.dias],
   ]
   return (
     <div className="mt-3 grid grid-cols-3 gap-2">
-      {datos.map(([ic, n, t]) => (
+      {datos.map(([ic, n, t, invita]) => (
         <div
           key={t}
           className="flex flex-col items-center rounded-xl bg-surface px-1 py-2 text-center"
         >
           <img src={img3d(ic)} alt="" className="h-8 w-8" loading="lazy" />
-          <span className="mt-0.5 font-display text-lg font-extrabold leading-none text-slate-900">
-            {prog === null ? '·' : n}
-          </span>
-          <span className="text-[11px] leading-tight text-slate-500">{t}</span>
+          {/* Un «0» le dice al niño que no hizo nada; una invitación, que empiece. */}
+          {prog !== null && !n ? (
+            <span className="mt-1 text-[11px] font-bold leading-tight text-primary">{invita}</span>
+          ) : (
+            <>
+              <span className="mt-0.5 font-display text-lg font-extrabold leading-none text-slate-900">
+                {prog === null ? '·' : n}
+              </span>
+              <span className="text-[11px] leading-tight text-slate-500">{t}</span>
+            </>
+          )}
         </div>
       ))}
+    </div>
+  )
+}
+
+/**
+ * Kusi (o la mascota que el niño eligió) le habla por su nombre y le dice por
+ * dónde seguir: «¡Hola, Ana! Avanzaste mucho en Matemática. ¿Seguimos?».
+ */
+function KusiDice({ hijo, prog, conJuegos }) {
+  const [mascota] = useState(() => mascotaDe(leerMascota(hijo.id)))
+  const frase = fraseKusi({
+    nombre: hijo.apodo,
+    prog,
+    conJuegos,
+    // «Matemática» y «Lenguaje», como en la barra de avance de la tarjeta.
+    areas:
+      hijo.nivel === 'Primaria'
+        ? aprendizajesDelHijo(hijo)
+            .filter((g) => MATERIAS[g.area])
+            .map((g) => ({ ...g, nombre: MATERIAS[g.area].nombre }))
+        : [],
+  })
+  return (
+    <div className="mt-3 flex items-end gap-2">
+      <img
+        src={img3d(mascota.img)}
+        alt={mascota.nombre}
+        className="h-16 w-auto shrink-0 drop-shadow"
+        loading="lazy"
+      />
+      <p
+        aria-live="polite"
+        className="relative mb-3 min-w-0 flex-1 rounded-2xl rounded-bl-sm border-2 border-primary/20 bg-primary/5 px-3 py-2 text-sm font-semibold leading-snug text-slate-800"
+      >
+        {frase}
+      </p>
     </div>
   )
 }
@@ -2258,6 +2327,7 @@ function TarjetaPropio({ hijo, registros, onAbrir, onPatio, onAldea, onCurso }) 
           </p>
         </div>
       </div>
+      <KusiDice hijo={hijo} prog={prog} conJuegos={conJuegos} />
       {conJuegos ? <DatosJuego prog={prog} casa={casa} /> : null}
       <AvanceMaterias hijo={hijo} prog={prog} />
       <button
