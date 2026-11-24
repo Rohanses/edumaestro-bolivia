@@ -331,6 +331,56 @@ export function faltan(invitaciones, que) {
   )
 }
 
+// ── Cuándo se agregó cada familia ───────────────────────────────────────────
+// Siempre en hora de Bolivia, aunque el admin abra la página desde otro huso.
+const ZONA = 'America/La_Paz'
+
+/** «22-11-2026 · 17:05» */
+export function fechaHoraBolivia(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('es-BO', {
+      timeZone: ZONA,
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  )
+  return `${p.day}-${p.month}-${p.year} · ${p.hour}:${p.minute}`
+}
+
+/** «Domingo, 22 de noviembre de 2026», para el título de cada día. */
+export function diaBolivia(iso) {
+  if (!iso) return 'Sin fecha'
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return 'Sin fecha'
+  const t = new Intl.DateTimeFormat('es-BO', {
+    timeZone: ZONA,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(d)
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
+/** Ordena por cuándo se agregó; empate (misma importación) por nombre. */
+export function ordenarPorFecha(invitaciones, recientesPrimero = true) {
+  return [...(invitaciones ?? [])].sort((a, b) => {
+    const ta = new Date(a.creado ?? 0).getTime() || 0
+    const tb = new Date(b.creado ?? 0).getTime() || 0
+    if (ta !== tb) return recientesPrimero ? tb - ta : ta - tb
+    return String(a.tutor ?? '').localeCompare(String(b.tutor ?? ''), 'es')
+  })
+}
+
 /** wa.me con el número de Bolivia (591) y el mensaje. */
 export function enlaceWhatsApp(celular, mensaje) {
   return `https://wa.me/591${celular}?text=${encodeURIComponent(mensaje)}`
