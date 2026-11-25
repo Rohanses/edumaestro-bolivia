@@ -13,6 +13,9 @@ import {
   esChico,
   modosPara,
   tocoElPais,
+  SIN_FORMA,
+  islitaEn,
+  margenDe,
   sellosDelViaje,
 } from './explorador.js'
 
@@ -86,6 +89,11 @@ describe('el rincón del explorador (banderas y capitales)', () => {
     const formas = feature(mundo, mundo.objects.countries).features
     for (const p of TODOS) {
       const f = formas.find((x) => x.id === p.iso)
+      // Las islitas del Caribe no están en el mapa: van como un punto.
+      if (SIN_FORMA.includes(p.cod)) {
+        expect(f, p.nombre).toBeFalsy()
+        continue
+      }
       expect(f, p.nombre).toBeTruthy()
       // En el mapa de 110m las costas son gruesas: la capital puede quedar
       // un poco en el mar (Lima, Montevideo), pero nunca lejos de su país.
@@ -103,6 +111,9 @@ describe('el rincón del explorador (banderas y capitales)', () => {
     expect(tocoElPais(q.pais, q.pais.iso, 20)).toBe(true)
     expect(tocoElPais(q.pais, null, 1)).toBe(true)
     expect(tocoElPais(q.pais, '999', 10)).toBe(false)
+    // Tocar la forma de otro país del juego nunca vale, aunque esté cerca.
+    const otro = TODOS.find((p) => p.cod !== q.pais.cod && !SIN_FORMA.includes(p.cod))
+    expect(tocoElPais(q.pais, otro.iso, 0.5)).toBe(false)
     const s = { x: 1 }
     expect(anotar(s, q, true)).toBe(s)
   })
@@ -115,5 +126,24 @@ describe('el rincón del explorador (banderas y capitales)', () => {
     const [q] = armarRonda('sud', 'elige')
     expect(anotar({}, q, true, { soloBandera: true })[q.pais.cod].sello).toBe(true)
     expect(anotar({}, q, true)[q.pais.cod].sello).toBeUndefined()
+  })
+})
+
+describe('islitas del Caribe', () => {
+  it('el margen del dedo nunca alcanza para dos islas a la vez', () => {
+    for (const a of TODOS)
+      for (const b of TODOS)
+        if (a !== b) {
+          const [la, pa] = a.capitalEn
+          const [lb, pb] = b.capitalEn
+          const d = Math.hypot(la - lb, pa - pb)
+          if (d < 3) expect(margenDe(a) + margenDe(b), `${a.cod}-${b.cod}`).toBeLessThan(d * 1.05)
+        }
+  })
+
+  it('tocar el mar junto a Santa Lucía es Santa Lucía, no San Vicente', () => {
+    expect(islitaEn([-61.0, 14.05])?.cod).toBe('lc')
+    expect(islitaEn([-61.22, 13.2])?.cod).toBe('vc')
+    expect(islitaEn([-40, 0])).toBe(null)
   })
 })
