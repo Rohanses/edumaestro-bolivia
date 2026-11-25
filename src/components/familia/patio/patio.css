@@ -1514,3 +1514,41 @@
   font-weight: 700;
   color: #6b5a3a;
 }
+
+/* Modo chiquito (1.° y 2.° de Primaria, 25-11-2026): letra y botones grandes en
+   la portada y en cada reto del patio; Kusi lo dice en voz alta. */
+.pt-juego.chiquito .pt-enunciado strong {
+  font-size: 28px;
+  line-height: 1.25;
+}
+.pt-juego.chiquito .pt-enunciado small {
+  font-size: 18px;
+}
+.pt-juego.chiquito .pt-modo b {
+  font-size: 22px;
+}
+.pt-juego.chiquito .pt-modo {
+  min-height: 84px;
+}
+.pt-juego.chiquito .pt-btn {
+  font-size: 20px;
+  min-height: 60px;
+}
+.pt-juego.chiquito .pt-op {
+  font-size: 28px;
+  min-height: 72px;
+}
+.pt-juego .oir-chico {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 20px;
+  margin: 8px auto 0;
+  font-size: 19px;
+  font-weight: 800;
+  border-radius: 999px;
+  background: #f2b53a;
+  color: #3a2a00;
+  border: 0;
+}

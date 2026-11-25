@@ -23,6 +23,7 @@ import { sumarSegundos } from '../../lib/juegosFamilia/progreso.js'
 import Columna from './Columna.jsx'
 import { vaEnColumna } from '../../lib/juegosFamilia/columna.js'
 import './tiendita.css'
+import { useKusiDice } from './chiquito.jsx'
 
 /*
  * «La tiendita de doña Rosa» (dueño, 07-11-2026: «que sea un juego y que todo
@@ -197,6 +198,8 @@ function Teclas({ pregunta, ok, extra, nv, ayuda, porque, cuenta, onDecir, onFin
   const [bien, setBien] = useState(false)
   const [ayudo, setAyudo] = useState(false)
   const explica = malas.length >= 2
+  // Modo chiquito (1.° y 2.°): la pregunta de la tienda se dice al aparecer.
+  useKusiDice(typeof pregunta === 'string' ? pregunta : '')
   if (enColumna)
     return (
       <div className="panel teclas">
