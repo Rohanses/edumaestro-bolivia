@@ -2550,10 +2550,10 @@ export const HISTORIETAS = [
       "t": "g",
       "x": "…",
       "p": [
-       10,
-       8
+       64,
+       6
       ],
-      "c": "cd"
+      "c": "ca"
      }
     ]
    },
@@ -2605,7 +2605,7 @@ export const HISTORIETAS = [
        6
       ],
       "c": "cr",
-      "w": 40
+      "w": 48
      }
     ]
    },
@@ -2622,7 +2622,8 @@ export const HISTORIETAS = [
        6,
        4
       ],
-      "c": "ci"
+      "c": "cr",
+      "w": 60
      }
     ]
    },
@@ -2640,10 +2641,10 @@ export const HISTORIETAS = [
       "x": "Úsenla con respeto: para compartir, para la Pachamama y para trabajar.",
       "p": [
        3,
-       6
+       4
       ],
-      "c": "ci",
-      "w": 40
+      "c": "cd",
+      "w": 50
      },
      {
       "t": "g",
@@ -2710,7 +2711,7 @@ export const HISTORIETAS = [
    5,
    6
   ],
-  "listo": false
+  "listo": true
  },
  {
   "id": "ekeko",
