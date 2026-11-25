@@ -2959,7 +2959,7 @@ export const HISTORIETAS = [
    3,
    4
   ],
-  "listo": false
+  "listo": true
  },
  {
   "id": "illimani",
