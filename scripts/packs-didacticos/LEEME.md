@@ -43,3 +43,16 @@ maestra elige la versión en la app; un solo pago sirve para las dos.
 Si una hoja nueva no cabe, se corta abajo sin avisar: mira siempre la vista previa
 (`pdftoppm -r 40 -png pdf/<hoja>.pdf previa`) antes de subirla. Para armar solo un pack:
 `SOLO=p9- node pdf.cjs` (y `PACK_COLOR=1` para la versión a colores).
+
+## Versión casa («Juegos para imprimir» del Espacio familia)
+
+```sh
+scripts/packs-didacticos/armar-familia.sh
+```
+
+Arma en `public/packs/casa/` los 11 packs que sirven en casa: una guía para papá y mamá
+(`familia.py`, datos en `PACKS_CASA`) y las hojas del maestro con el rótulo «Para la familia»,
+sin registro ni lista de cotejo y sin palabras de aula (los cambios de texto van por pack y el
+script se detiene si uno ya no encuentra su texto). La tiendita tiene hojas propias
+(`familia_tiendita.py`). Lo que muestra la app está en `src/lib/packsFamilia.js`: si cambias
+un título o los minutos, cambia los dos.
