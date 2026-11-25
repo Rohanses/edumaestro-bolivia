@@ -186,7 +186,14 @@ test('con preguntas, una a la vez, llega al editor', async ({ page }) => {
   // Lo que venga después (formato o encabezado, sólo la primera vez) también
   // se pasa con el botón grande.
   const elegirTemas = page.getByRole('button', { name: 'Elegir temas', exact: true }).first()
-  for (let i = 0; i < 4 && !(await elegirTemas.isVisible()); i++) {
+  // Si el cuaderno de la cuenta llegó tarde, «para quién es» se pregunta al
+  // final en vez de saltar de pregunta (24-11-2026).
+  for (let i = 0; i < 5 && !(await elegirTemas.isVisible()); i++) {
+    if (await destino.isVisible()) {
+      await page.getByRole('button', { name: /Para otra persona/ }).click()
+      await page.waitForTimeout(400)
+      continue
+    }
     await page.getByRole('button', { name: /Siguiente|Armar mi plan/ }).click()
     await page.waitForTimeout(800)
   }

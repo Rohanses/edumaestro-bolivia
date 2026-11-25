@@ -28,6 +28,38 @@ export function pasosDelAsistente({
   ].filter(Boolean)
 }
 
+/**
+ * A qué pregunta ir, siguiendo la pregunta por su NOMBRE y no por su número.
+ *
+ * Las preguntas cambian mientras la maestra contesta: «¿Para quién es este
+ * PDC?» aparece recién cuando llega su cuaderno de la cuenta, que en un
+ * celular lento tarda. Seguirla por número la movía de pregunta sin tocar nada
+ * y al final quedaba «Elige arriba para quién es…» sin un «arriba» al que ir
+ * (24-11-2026, E2E). Por nombre se queda donde está.
+ *
+ * - `actual`: nombre de la pregunta en pantalla (`null` = la primera).
+ * - `destino`: índice pedido (el de PreguntasPDC: anterior, siguiente…).
+ * - `volverAlFinal`: si se fue a una pregunta que faltaba al armar, al
+ *   contestarla vuelve directo a la última en vez de recorrer todo otra vez.
+ * Devuelve `{ nombre, volverAlFinal }`.
+ */
+export function moverPregunta(pasos, actual, destino, volverAlFinal = false) {
+  const aqui = Math.max(0, pasos.indexOf(actual))
+  const tope = pasos.length - 1
+  if (volverAlFinal && destino > aqui) return { nombre: pasos[tope], volverAlFinal: false }
+  const i = Math.min(Math.max(0, destino), tope)
+  return { nombre: pasos[i], volverAlFinal: false }
+}
+
+/**
+ * La pregunta que falta contestar antes de armar, si alguna apareció detrás
+ * de la maestra (hoy sólo «para quién es»). `null` si no falta nada.
+ */
+export function preguntaQueFalta(pasos, datos) {
+  if (pasos.includes('destino') && !datos?.destino) return 'destino'
+  return null
+}
+
 /** Si «Nuevo PDC» abre con preguntas o con el formulario de siempre. */
 export function abrirConPreguntas({ prefiereFormulario, hayBorrador, guiaActiva }) {
   // Un borrador o un «siguiente PDC» ya traen todo respondido; la guía en vivo
