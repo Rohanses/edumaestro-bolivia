@@ -3,6 +3,7 @@ import { TourContext } from '../hooks/tourContext.js'
 import PreguntasPDC from '../components/nuevo-pdc/PreguntasPDC.jsx'
 import {
   abrirConPreguntas,
+  indicePregunta,
   moverPregunta,
   pasosDelAsistente,
   preguntaQueFalta,
@@ -1332,14 +1333,13 @@ export default function NuevoPDC() {
   const [verTodoSiguiente, setVerTodoSiguiente] = useState(false)
   // La pregunta se sigue por su nombre: las preguntas cambian al llegar el
   // cuaderno de la cuenta y por número la maestra saltaba sin tocar nada.
-  const [preguntaNombre, setPreguntaNombre] = useState(null)
+  const [pregunta, setPregunta] = useState(null)
   const volverAlFinal = useRef(false)
-  const preguntaActual = Math.max(0, pasosPreguntas.indexOf(preguntaNombre))
+  const preguntaActual = indicePregunta(pasosPreguntas, pregunta)
   const setPreguntaActual = (cambio) => {
     const pedido = typeof cambio === 'function' ? cambio(preguntaActual) : cambio
-    const r = moverPregunta(pasosPreguntas, preguntaNombre, pedido, volverAlFinal.current)
-    volverAlFinal.current = r.volverAlFinal
-    setPreguntaNombre(r.nombre)
+    setPregunta(moverPregunta(pasosPreguntas, pregunta, pedido, volverAlFinal.current))
+    volverAlFinal.current = false
   }
   // Si al final falta una pregunta que apareció atrás, se la hace en vez de
   // mostrar un error que manda a un «arriba» que en las preguntas no existe.
@@ -1347,7 +1347,7 @@ export default function NuevoPDC() {
     const falta = preguntaQueFalta(pasosPreguntas, datos)
     if (falta) {
       volverAlFinal.current = true
-      setPreguntaNombre(falta)
+      setPregunta({ nombre: falta, i: pasosPreguntas.indexOf(falta) })
       return
     }
     irAPaso2()

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   abrirConPreguntas,
+  indicePregunta,
   moverPregunta,
   pasosDelAsistente,
   preguntaQueFalta,
@@ -58,25 +59,33 @@ describe('moverPregunta', () => {
   const con = ['destino', ...sin]
 
   it('sigue en la misma pregunta aunque aparezca una antes', () => {
-    const r = moverPregunta(sin, 'nivel', 1)
-    expect(r.nombre).toBe('areas')
+    const r = moverPregunta(sin, { nombre: 'nivel', i: 0 }, 1)
+    expect(r).toEqual({ nombre: 'areas', i: 1 })
     // Llega el cuaderno: «areas» pasa del 1 al 2, pero sigue siendo «areas».
-    expect(con.indexOf(r.nombre)).toBe(2)
-    expect(moverPregunta(con, 'areas', 3).nombre).toBe('grado')
+    expect(indicePregunta(con, r)).toBe(2)
+    expect(moverPregunta(con, r, 3).nombre).toBe('grado')
   })
 
   it('sin pregunta elegida empieza por la primera', () => {
-    expect(moverPregunta(con, null, 0).nombre).toBe('destino')
+    expect(indicePregunta(con, null)).toBe(0)
+    expect(moverPregunta(con, null, 1).nombre).toBe('nivel')
+  })
+
+  it('si su pregunta desaparece, no vuelve al principio', () => {
+    // «datos» se va al llegar el perfil y «para quién es» aparece adelante.
+    const enDatos = { nombre: 'datos', i: 4 }
+    expect(indicePregunta(con, enDatos)).toBe(4)
+    expect(con[indicePregunta(con, enDatos)]).toBe('pdc')
+    expect(indicePregunta(sin, { nombre: 'datos', i: 9 })).toBe(3)
   })
 
   it('no se pasa de la última ni de la primera', () => {
-    expect(moverPregunta(sin, 'pdc', 9).nombre).toBe('pdc')
-    expect(moverPregunta(sin, 'nivel', -1).nombre).toBe('nivel')
+    expect(moverPregunta(sin, { nombre: 'pdc', i: 3 }, 9).nombre).toBe('pdc')
+    expect(moverPregunta(sin, { nombre: 'nivel', i: 0 }, -1).nombre).toBe('nivel')
   })
 
   it('tras contestar la que faltaba vuelve directo a la última', () => {
-    const r = moverPregunta(con, 'destino', 1, true)
-    expect(r).toEqual({ nombre: 'pdc', volverAlFinal: false })
+    expect(moverPregunta(con, { nombre: 'destino', i: 0 }, 1, true)).toEqual({ nombre: 'pdc', i: 4 })
   })
 })
 

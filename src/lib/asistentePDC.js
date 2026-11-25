@@ -33,22 +33,32 @@ export function pasosDelAsistente({
  *
  * Las preguntas cambian mientras la maestra contesta: «¿Para quién es este
  * PDC?» aparece recién cuando llega su cuaderno de la cuenta, que en un
- * celular lento tarda. Seguirla por número la movía de pregunta sin tocar nada
- * y al final quedaba «Elige arriba para quién es…» sin un «arriba» al que ir
- * (24-11-2026, E2E). Por nombre se queda donde está.
+ * celular lento tarda, y «datos» o «formato» desaparecen cuando llega el
+ * perfil. Seguirla por número la movía de pregunta sin tocar nada y al final
+ * quedaba «Elige arriba para quién es…» sin un «arriba» al que ir (24-11-2026,
+ * E2E). Por nombre se queda donde está.
  *
- * - `actual`: nombre de la pregunta en pantalla (`null` = la primera).
+ * `actual` es `{ nombre, i }` (o `null` al empezar): si su pregunta ya no
+ * existe, se queda en el mismo lugar —nunca vuelve al principio—.
+ */
+export function indicePregunta(pasos, actual) {
+  const tope = pasos.length - 1
+  const i = actual ? pasos.indexOf(actual.nombre) : 0
+  if (i >= 0) return i
+  return Math.min(Math.max(0, actual.i ?? 0), tope)
+}
+
+/**
  * - `destino`: índice pedido (el de PreguntasPDC: anterior, siguiente…).
  * - `volverAlFinal`: si se fue a una pregunta que faltaba al armar, al
  *   contestarla vuelve directo a la última en vez de recorrer todo otra vez.
- * Devuelve `{ nombre, volverAlFinal }`.
+ * Devuelve la nueva `{ nombre, i }`.
  */
 export function moverPregunta(pasos, actual, destino, volverAlFinal = false) {
-  const aqui = Math.max(0, pasos.indexOf(actual))
+  const aqui = indicePregunta(pasos, actual)
   const tope = pasos.length - 1
-  if (volverAlFinal && destino > aqui) return { nombre: pasos[tope], volverAlFinal: false }
-  const i = Math.min(Math.max(0, destino), tope)
-  return { nombre: pasos[i], volverAlFinal: false }
+  const i = volverAlFinal && destino > aqui ? tope : Math.min(Math.max(0, destino), tope)
+  return { nombre: pasos[i], i }
 }
 
 /**
