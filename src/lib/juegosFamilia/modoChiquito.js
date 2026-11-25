@@ -21,6 +21,19 @@ export const esChiquito = (grado) => GRADOS_CHIQUITOS.includes(Number(grado))
 export const MAX_OPCIONES = 3
 
 /**
+ * Opciones que nombran marcas del dibujo (A, B, C, D en la recta; 1, 2, 3, 4
+ * debajo de las figuras): si se saca una, el dibujo sigue mostrando la «D» y
+ * no hay botón para elegirla (25-11-2026). Ésas van completas.
+ */
+export function sonRotulos(ops) {
+  const t = ops.map(String)
+  const letras = 'ABCDEFGH'.slice(0, t.length).split('')
+  const numeros = t.map((_, k) => String(k + 1))
+  const igual = (a) => [...t].sort().join() === [...a].sort().join()
+  return igual(letras) || igual(numeros)
+}
+
+/**
  * Deja la correcta y 2 distractores, en el orden en que ya venían. Los
  * ejercicios de ordenar, la carrera y los de imágenes no se tocan.
  */
@@ -28,6 +41,7 @@ export function recortarOpciones(e, max = MAX_OPCIONES) {
   if (!e || e.tipo === 'ordena' || e.tipo === 'carrera' || e.imagenes) return e
   const ops = e.ops ?? []
   if (ops.length <= max) return e
+  if (sonRotulos(ops)) return e
   const correcta = String(e.correcta)
   if (!ops.some((o) => String(o) === correcta)) return e
   const quedan = new Set([

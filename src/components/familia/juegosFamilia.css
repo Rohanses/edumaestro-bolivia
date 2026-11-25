@@ -5243,3 +5243,47 @@
   outline: 5px solid var(--sun, #f2b53a);
   outline-offset: 2px;
 }
+
+/* ── Todo en su lugar (25-11-2026, «ubica bien todo») ──
+   En el celular, una respuesta larga («Rectángulo», «centímetros») salía del
+   botón y empujaba la pantalla de costado; la tercera respuesta quedaba sola a
+   la izquierda; y la moneda se aplastaba en un círculo junto a la barra. */
+.juegos-familia .opciones {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.juegos-familia .opciones.largas {
+  grid-template-columns: minmax(0, 1fr);
+}
+.juegos-familia .op {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.juegos-familia .opciones.medianas:not(.globos) .op {
+  font-size: 27px;
+}
+.juegos-familia .opciones.anchas:not(.globos) .op {
+  font-size: 23px;
+  overflow-wrap: normal;
+}
+.juegos-familia .opciones:not(.largas):not(.con-imagenes) .op:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 5px);
+}
+.juegos-familia .barra-juego .puntos {
+  min-width: 0;
+}
+.juegos-familia .bolsa-juego {
+  flex: none;
+}
+.juegos-familia .bolsa-juego span {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.juegos-familia .juego {
+  min-width: 0;
+  overflow-wrap: break-word;
+}

@@ -12,6 +12,7 @@ import {
   coma,
   cuadri,
   cuadricula,
+  cuerpo,
   ent,
   figura,
   rect,
@@ -807,7 +808,8 @@ const V3 = {
             c = rnd(3, 9)
           return {
             pregunta: `Se cosecharon ${s} surcos con ${c} papas cada uno. ¿Cuántas papas?`,
-            visual: `<div class="visual">${'🥔'.repeat(Math.min(c, 9))}</div>`,
+            // Un surco por fila: así se ve que son ${s} veces ${c}, no ${c} papas.
+            visual: grupos('🥔', s, c),
             correcta: s * c,
             ops: opciones(s * c, [s + c, s * c + c, s * c - s, s * c + 1]),
             pista: `${s} veces ${c}.`,
@@ -1438,7 +1440,8 @@ const V4 = {
             k = rnd(2, 6)
           return {
             pregunta: `1/${d} de ${d * k} = ?`,
-            visual: `<div class="visual">${emojis('🍬', Math.min(d * k, 24))}</div>`,
+            // Repartidos en ${d} grupos iguales: una parte es un grupo.
+            visual: grupos('🍬', d, k),
             correcta: k,
             ops: opciones(k, [d * k, k + 1, d, k * 2]),
             pista: `Reparte ${d * k} en ${d} partes iguales y toma una.`,
@@ -3411,17 +3414,13 @@ function tablaDoble(filas, cols, v, titulo) {
     .join('')}</tbody></table>`
 }
 
-function cuerpoSimple(k) {
-  const mapa = {
-    cubo: '🧊',
-    prisma: '📦',
-    piramide: '🔺',
-    cilindro: '🥫',
-    cono: '🍦',
-    esfera: '⚽',
-  }
-  return `<div class="visual grande">${mapa[k] ?? '📦'}</div>`
-}
+// El cuerpo dibujado con sus caras, bordes y puntas (antes un emoji chiquito:
+// en un 🔺 no se pueden contar las caras de la pirámide).
+const cuerpoSimple = (k) => cuerpo(k)
+
+/** Filas iguales de cosas («5 surcos de 8 papas»), como los grupos de 2.°. */
+const grupos = (cosa, filas, cada) =>
+  `<div class="grupos">${Array.from({ length: filas }, () => `<span class="grupo">${emojis(cosa, cada)}</span>`).join('')}</div>`
 
 function repartoTorta6() {
   const formas = [

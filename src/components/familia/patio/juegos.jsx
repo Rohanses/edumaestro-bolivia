@@ -258,8 +258,9 @@ function AreaGeoplano({ valor, setValor, listo }) {
 
 export const GEOPLANO = {
   id: 'geoplano',
-  // Tiene sumas y restas: se puede abrir el cuaderno de cuentas.
-  cuentas: true,
+  // El cuaderno de cuentas sólo en perímetro y área: en «Haz un triángulo»
+  // no hay nada que calcular (25-11-2026).
+  cuentas: (r) => ['perimetro', 'area', 'areaTri'].includes(r?.tipo),
   titulo: 'El geoplano',
   ic: '📐',
   saludo: (h) =>

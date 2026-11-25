@@ -3660,6 +3660,20 @@ function Juego({
     e.tipo === 'oral' ||
     e.largas ||
     (!e.imagenes && (e.ops ?? []).some((o) => String(o).length > 12))
+  // Una palabra de 10 letras («Rectángulo», «centímetros») con la letra
+  // grande de los botones empujaba la pantalla de costado (25-11-2026): la
+  // letra baja según el largo de la respuesta más larga.
+  const largoMax = Math.max(
+    0,
+    ...(e.ops ?? []).filter((o) => !esFraccion(o)).map((o) => String(o).length),
+  )
+  const tamOps =
+    largas || e.imagenes ? '' : largoMax > 9 ? 'anchas' : largoMax > 5 ? 'medianas' : ''
+  const textoPregunta = String(e.pregunta ?? '').replace(/<[^>]+>/g, '')
+  // El cuaderno de cuentas sólo donde hay algo que calcular: dos números o
+  // más en el enunciado. En «¿Cómo se llama esta figura?» o «¿Cuál es el
+  // cinco?» estaba de más.
+  const hayCuenta = (textoPregunta.match(/\d+/g) ?? []).length >= 2
   const ordenar = e.tipo === 'ordena'
   // En columna (dueño, 15-11-2026): donde la cuenta lleva o presta, el niño la
   // escribe en vez de elegir. Las pruebas y la carrera siguen eligiendo.
@@ -3950,7 +3964,7 @@ function Juego({
         ) : (
           // Los enunciados y dibujos salen de los generadores (HTML propio, nunca del usuario).
           <div
-            className={`pregunta ${e.ayudaTipo || j.carrera ? 'operacion' : ''}`}
+            className={`pregunta ${(e.ayudaTipo || j.carrera) && textoPregunta.length <= 24 ? 'operacion' : ''}`}
             dangerouslySetInnerHTML={{ __html: e.pregunta }}
           />
         )}
@@ -4035,13 +4049,19 @@ function Juego({
             }}
           />
         ) : null}
-        {/* El cuaderno de cuentas: en toda pregunta de Matemática que no va ya en
-            columna, para que haga sus cuentas como en el cuaderno. */}
-        {!cuenta && !j.marca && !j.carrera && !prueba && a.area === 'mat' && !ordenar ? (
+        {/* El cuaderno de cuentas: en las preguntas de Matemática con algo que
+            calcular y que no van ya en columna, como el cuaderno al lado. */}
+        {!cuenta &&
+        !j.marca &&
+        !j.carrera &&
+        !prueba &&
+        a.area === 'mat' &&
+        !ordenar &&
+        hayCuenta ? (
           <CuadernoCuentas key={`cc-${j.i}`} />
         ) : null}
         <div
-          className={`opciones ${largas ? 'largas' : ''} ${e.imagenes ? 'con-imagenes' : ''}`}
+          className={`opciones ${largas ? 'largas' : ''} ${tamOps} ${e.imagenes ? 'con-imagenes' : ''}`}
           hidden={ocultas || ordenar || Boolean(cuenta)}
         >
           {e.ops.map((o) => {
@@ -4784,6 +4804,12 @@ function Resultado({
 }
 
 // ── Ordenar: el niño toca las cosas en orden ─────────────────────────────────
+// «2/4» escrito con raya, como en los botones de respuesta (25-11-2026: al
+// ordenar fracciones salían «2/4» en una línea y en las respuestas apiladas).
+function Trozo({ t }) {
+  return esFraccion(t) ? <span dangerouslySetInnerHTML={{ __html: frac(...t.split('/')) }} /> : t
+}
+
 function Ordena({ e, marca, leyendo = null, onListo }) {
   const [seq, setSeq] = useState([])
   const tocar = (it) => {
@@ -4802,7 +4828,7 @@ function Ordena({ e, marca, leyendo = null, onListo }) {
       <div className="ordena-fila" aria-label="Tu orden">
         {e.items.map((_, k) => (
           <span key={k} className={`ordena-hueco ${final[k] ? 'lleno' : ''} ${marca ? 'ok' : ''}`}>
-            {final[k] ?? k + 1}
+            {final[k] ? <Trozo t={final[k]} /> : k + 1}
           </span>
         ))}
       </div>
@@ -4815,7 +4841,7 @@ function Ordena({ e, marca, leyendo = null, onListo }) {
             disabled={Boolean(marca) || seq.includes(it)}
             onClick={() => tocar(it)}
           >
-            {it}
+            <Trozo t={it} />
           </button>
         ))}
       </div>
