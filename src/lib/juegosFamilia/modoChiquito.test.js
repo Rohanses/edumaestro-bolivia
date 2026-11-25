@@ -7,6 +7,7 @@ import {
   oirTextoEsAyuda,
   paraOir,
   recortarOpciones,
+  sonRotulos,
   textoAlAparecer,
 } from './modoChiquito.js'
 import { VARIANTES } from './variantes.js'
@@ -39,13 +40,13 @@ describe('modo chiquito (1.° y 2.° de Primaria)', () => {
     expect(recortarOpciones(tres)).toBe(tres)
   })
 
-  it('todos los juegos de 1.° y 2.° quedan con 3 opciones o menos y con su correcta', () => {
+  it('todos los juegos de 1.° y 2.° quedan con 3 opciones o menos (salvo las marcas del dibujo) y con su correcta', () => {
     for (const [id, juegos] of Object.entries(VARIANTES)) {
       if (!/^[a-z]+-[12]-/.test(id)) continue
       for (const j of juegos)
         for (const n of ['N', 'P', 'L']) {
           const e = recortarOpciones(j.gen[n]())
-          if (e.tipo === 'ordena' || e.imagenes) continue
+          if (e.tipo === 'ordena' || e.imagenes || sonRotulos(e.ops)) continue
           expect(e.ops.length, `${id} ${j.nombre}`).toBeLessThanOrEqual(3)
           expect(e.ops.map(String), `${id} ${j.nombre}`).toContain(String(e.correcta))
         }
@@ -77,5 +78,18 @@ describe('modo chiquito (1.° y 2.° de Primaria)', () => {
   it('festeja con el nombre y cuenta la racha', () => {
     expect(festejo('Ana', 1, 0)).toBe('¡Muy bien, Ana!')
     expect(festejo('Ana', 4)).toBe('¡Ya van 4 seguidas, Ana!')
+  })
+})
+
+describe('rótulos del dibujo (25-11-2026)', () => {
+  it('no saca la «D» de la recta ni la figura 1 del intruso', () => {
+    const recta = { pregunta: '¿Dónde va el 5?', ops: ['A', 'B', 'C', 'D'], correcta: 'B' }
+    expect(recortarOpciones(recta).ops).toEqual(['A', 'B', 'C', 'D'])
+    const intruso = { pregunta: '¿Cuál no va?', ops: ['3', '1', '4', '2'], correcta: '4' }
+    expect(recortarOpciones(intruso).ops).toHaveLength(4)
+  })
+  it('las demás respuestas sí se recortan a 3', () => {
+    const e = { pregunta: '2 + 3', ops: ['5', '6', '7', '4'], correcta: '5' }
+    expect(recortarOpciones(e).ops).toHaveLength(3)
   })
 })

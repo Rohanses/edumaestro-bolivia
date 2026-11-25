@@ -1585,3 +1585,27 @@
   color: #3a2a00;
   border: 0;
 }
+
+/* ── Todo en su lugar (25-11-2026) ──
+   Con «Borrar» o «Ver cómo es», «Revisar» quedaba solo y corrido a la
+   izquierda en otra fila: ahora va abajo, de lado a lado. */
+.juegos-familia .pt-camino .pt-botones:has(> :nth-child(4)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.juegos-familia .pt-camino .pt-botones:has(> :nth-child(5)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.juegos-familia .pt-camino .pt-botones:has(> :nth-child(4)) > .pt-btn:last-child {
+  grid-column: 1 / -1;
+}
+/* El chocolate de 8 o 10 cuadritos salía como una tira finita, difícil de tocar. */
+.juegos-familia .pt-cuadrito {
+  min-height: 48px;
+}
+/* En 1.° y 2.° las sílabas y las palabras del tren, más grandes para el dedo. */
+.juegos-familia .pt-camino.chiquito .pt-ficha {
+  min-width: 72px;
+  min-height: 60px;
+  padding: 12px 18px;
+  font-size: 28px;
+}

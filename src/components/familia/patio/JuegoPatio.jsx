@@ -221,6 +221,8 @@ function Ronda({ juego, hijo, grado, modo, id, nivel, cabeza, compa, onSalir, on
   const [msg, setMsg] = useState({ tipo: '', texto: '' })
   const [listo, setListo] = useState(false)
   const reto = retos[i]
+  const conCuentas =
+    typeof juego.cuentas === 'function' ? juego.cuentas(reto, grado) : Boolean(juego.cuentas)
   const { titulo, sub } = juego.enunciado(reto, nivel, valor)
   const chico = useChico()
   // Modo chiquito: cada reto se dice al aparecer, y también lo que responde
@@ -333,7 +335,7 @@ function Ronda({ juego, hijo, grado, modo, id, nivel, cabeza, compa, onSalir, on
           hijo={hijo}
           grado={grado}
         />
-        {juego.cuentas && !listo ? <CuadernoCuentas key={`cc-${i}`} /> : null}
+        {conCuentas && !listo ? <CuadernoCuentas key={`cc-${i}`} /> : null}
         <div className="pt-botones">
           {listo ? (
             <button type="button" className="pt-btn" onClick={siguiente}>
