@@ -57,6 +57,11 @@ describe('escenaDe: lee el dibujo que ya trae el ejercicio', () => {
           for (const e of armarRonda(id, n, false, v)) {
             const s = escenaDe(e)
             if (!s || s.tipo === 'contar') continue
+            // Los grupos: contados todos seguido dan la respuesta del total.
+            if (s.tipo === 'grupos') {
+              if (/en total/.test(e.pregunta)) expect(s.a * s.b).toBe(e.correcta)
+              continue
+            }
             vistas += 1
             // Si el dibujo es la cuenta, su resultado es la respuesta correcta
             // (salvo los problemas de dinero, que no se dibujan con cosas).
@@ -122,5 +127,18 @@ describe('las herramientas', () => {
   })
   it('la luz de lectura sabe dónde empieza cada palabra', () => {
     expect(iniciosDePalabras('La  llama come.')).toEqual([0, 4, 10])
+  })
+})
+
+describe('escenaDe: grupos de la multiplicación (25-11-2026)', () => {
+  const v = (g, c) =>
+    `<div class="grupos">${Array.from({ length: g }, () => `<span class="grupo">${'<span>🐸</span>'.repeat(c)}</span>`).join('')}</div>`
+  it('cada grupo es una fila y se cuenta todo seguido', () => {
+    const es = escenaDe({ visual: v(3, 4) })
+    expect(es).toMatchObject({ tipo: 'grupos', a: 3, b: 4 })
+    expect(es.grupos).toHaveLength(3)
+  })
+  it('con más de 20 cosas no se toca (queda el dibujo de siempre)', () => {
+    expect(escenaDe({ visual: v(5, 5) })).toBeNull()
   })
 })

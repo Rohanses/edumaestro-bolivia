@@ -143,9 +143,28 @@ export const MAX_COSAS = 20
  * Lee el dibujo del ejercicio. Devuelve null si no es una fila de cosas que se
  * pueden contar (gráficos, figuras, billetes, «…»): ahí el dibujo queda igual.
  */
+/**
+ * Los grupos de la multiplicación («5 grupos de 4», 2.°) vienen como
+ * <div class="grupos"><span class="grupo">🐸🐸…</span>…</div>: cada grupo pasa a
+ * ser una fila de la escena, y se cuentan tocando como en contar (dueño,
+ * 25-11-2026: las cosas que se tocan también fuera de sumar y restar).
+ */
+function gruposAFilas(html) {
+  const m =
+    /^\s*<div class="grupos">((?:<span class="grupo">(?:<span>[^<]*<\/span>)+<\/span>)+)<\/div>\s*$/.exec(
+      html,
+    )
+  if (!m) return html
+  return m[1].replace(
+    /<span class="grupo">((?:<span>[^<]*<\/span>)+)<\/span>/g,
+    '<div class="visual">$1</div>',
+  )
+}
+
 export function escenaDe(e) {
-  const html = e?.visual
+  const html = typeof e?.visual === 'string' ? gruposAFilas(e.visual) : e?.visual
   if (!html || typeof html !== 'string') return null
+  const sonGrupos = html !== e.visual
   const divs = [...html.matchAll(/<div class="visual(?: grande)?">([\s\S]*?)<\/div>/g)]
   if (!divs.length) return null
   // Todo el dibujo tiene que ser esas filas: si hay algo más, no se toca.
@@ -206,6 +225,16 @@ export function escenaDe(e) {
     return { tipo: 'suma', grupos, a: p1.length, b: p2.length, cosa: p1[0].cosa }
   }
   if (conCosas.some((g) => g.partes.length > 1)) return null
+  // En los grupos se cuenta todo seguido, de un grupo al otro: 4, 8, 12…
+  if (sonGrupos && conCosas.reduce((n, g) => n + cuantas(g), 0) > MAX_COSAS) return null
+  if (sonGrupos)
+    return {
+      tipo: 'grupos',
+      grupos,
+      a: conCosas.length,
+      b: cosas(conCosas[0]).length,
+      cosa: cosas(conCosas[0])[0].cosa,
+    }
   return { tipo: 'contar', grupos, cosa: cosas(conCosas[0])[0].cosa }
 }
 
