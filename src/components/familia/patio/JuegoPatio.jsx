@@ -3,7 +3,8 @@ import { RETOS_PATIO, cursosAbiertos } from '../../../lib/juegosFamilia/patio.js
 import { sumarSegundos } from '../../../lib/juegosFamilia/progreso.js'
 import { img3d } from '../../../lib/juegosFamilia/imagenes3d.js'
 import { CuadernoCuentas } from '../Columna.jsx'
-import { BotonOir, decir, sonidoPrendido, useChico, useKusiDice } from '../chiquito.jsx'
+import { BotonOir } from '../chiquito.jsx'
+import { decir, sonidoPrendido, useChico, useKusiDice } from '../chiquitoVoz.js'
 import './patio.css'
 
 /**
