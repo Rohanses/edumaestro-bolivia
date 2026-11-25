@@ -29,7 +29,7 @@ const LUGARES_CALIDOS = ['Santa Cruz', 'Trinidad', 'Cobija', 'Riberalta', 'Yacui
 // Pocos grados sobre cero: en el Oriente nunca hace tanto frío, en el altiplano sí.
 const LUGARES_FRESCOS = ['El Alto de madrugada', 'Oruro', 'Potosí', 'La Paz en invierno']
 const fmt = (t) => (t < 0 ? `−${-t}` : String(t))
-export const grados = (t) => `${fmt(t)} °C`
+export const grados = (t) => `${fmt(t)}\u00a0°C`
 
 function reto(nivel) {
   const k = { N: 0, P: 1, L: 2, OK: 2 }[nivel] ?? 0
