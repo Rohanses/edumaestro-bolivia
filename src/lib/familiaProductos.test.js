@@ -42,4 +42,13 @@ describe('Todo para tu familia', () => {
     expect(g[0].productos[0].etiqueta.texto).toBe('Con pase')
     expect(g[0].productos[0].hijos).toHaveLength(2)
   })
+
+  it('«Juegos para imprimir» sólo aparece si hay packs para su curso', () => {
+    const tiene = (h) => ids(productosParaHijos([{ id: 1, ...h }])).includes('imprimir')
+    expect(tiene({ nivel: 'Primaria', grado: 3 })).toBe(true)
+    expect(tiene({ nivel: 'Inicial', grado: 2 })).toBe(true)
+    // Inicial 1.ª sección: ningún pack es para ese curso.
+    expect(tiene({ nivel: 'Inicial', grado: 1 })).toBe(false)
+    expect(tiene({ nivel: 'Secundaria', grado: 1 })).toBe(false)
+  })
 })

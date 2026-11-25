@@ -107,11 +107,11 @@ h6 = hoja(6, 'Nuestro avance', 'Ocho días de tiendita · marquen cómo le fue',
     '<div class="tarj" style="font-size:16px;line-height:1.5">Cuando marque «¡Solo!» tres veces seguidas, ya suma y resta con dinero. En la app pueden seguir con <b>La tiendita de doña Rosa</b>.</div>',
     nombre=True, inst='Pinten un círculo cada día que jueguen. No es un examen: es para ver cuánto avanza.')
 
-doc('f1-00-guia', [guia])
-doc('f1-01-dinero', [d1, d2])
-doc('f1-02-nuestra-tiendita', [h2])
-doc('f1-03-sin-cambio', [h3])
-doc('f1-04-con-cambio', [h4])
-doc('f1-05-reto-300', [h5])
-doc('f1-06-avance', [h6])
+doc('tiendita-00-guia', [guia])
+doc('tiendita-01-dinero', [d1, d2])
+doc('tiendita-02-nuestra-tiendita', [h2])
+doc('tiendita-03-sin-cambio', [h3])
+doc('tiendita-04-con-cambio', [h4])
+doc('tiendita-05-reto-300', [h5])
+doc('tiendita-06-avance', [h6])
 print('familia ok', OUT)
