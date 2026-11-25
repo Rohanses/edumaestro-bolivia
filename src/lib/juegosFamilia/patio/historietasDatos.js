@@ -2274,8 +2274,8 @@ export const HISTORIETAS = [
       "t": "o",
       "x": "¡CATAPLÁN!",
       "p": [
-       60,
-       62
+       58,
+       48
       ]
      },
      {
@@ -2475,7 +2475,7 @@ export const HISTORIETAS = [
    5,
    6
   ],
-  "listo": false
+  "listo": true
  },
  {
   "id": "coca",
