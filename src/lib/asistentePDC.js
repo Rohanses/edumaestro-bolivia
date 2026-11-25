@@ -28,6 +28,48 @@ export function pasosDelAsistente({
   ].filter(Boolean)
 }
 
+/**
+ * A qué pregunta ir, siguiendo la pregunta por su NOMBRE y no por su número.
+ *
+ * Las preguntas cambian mientras la maestra contesta: «¿Para quién es este
+ * PDC?» aparece recién cuando llega su cuaderno de la cuenta, que en un
+ * celular lento tarda, y «datos» o «formato» desaparecen cuando llega el
+ * perfil. Seguirla por número la movía de pregunta sin tocar nada y al final
+ * quedaba «Elige arriba para quién es…» sin un «arriba» al que ir (24-11-2026,
+ * E2E). Por nombre se queda donde está.
+ *
+ * `actual` es `{ nombre, i }` (o `null` al empezar): si su pregunta ya no
+ * existe, se queda en el mismo lugar —nunca vuelve al principio—.
+ */
+export function indicePregunta(pasos, actual) {
+  const tope = pasos.length - 1
+  const i = actual ? pasos.indexOf(actual.nombre) : 0
+  if (i >= 0) return i
+  return Math.min(Math.max(0, actual.i ?? 0), tope)
+}
+
+/**
+ * - `destino`: índice pedido (el de PreguntasPDC: anterior, siguiente…).
+ * - `volverAlFinal`: si se fue a una pregunta que faltaba al armar, al
+ *   contestarla vuelve directo a la última en vez de recorrer todo otra vez.
+ * Devuelve la nueva `{ nombre, i }`.
+ */
+export function moverPregunta(pasos, actual, destino, volverAlFinal = false) {
+  const aqui = indicePregunta(pasos, actual)
+  const tope = pasos.length - 1
+  const i = volverAlFinal && destino > aqui ? tope : Math.min(Math.max(0, destino), tope)
+  return { nombre: pasos[i], i }
+}
+
+/**
+ * La pregunta que falta contestar antes de armar, si alguna apareció detrás
+ * de la maestra (hoy sólo «para quién es»). `null` si no falta nada.
+ */
+export function preguntaQueFalta(pasos, datos) {
+  if (pasos.includes('destino') && !datos?.destino) return 'destino'
+  return null
+}
+
 /** Si «Nuevo PDC» abre con preguntas o con el formulario de siempre. */
 export function abrirConPreguntas({ prefiereFormulario, hayBorrador, guiaActiva }) {
   // Un borrador o un «siguiente PDC» ya traen todo respondido; la guía en vivo
