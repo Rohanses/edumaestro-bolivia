@@ -5166,3 +5166,80 @@
     transform: none;
   }
 }
+
+/* Modo chiquito en todas las pantallas del niño (dueño, 25-11-2026: «solo una
+   pantalla lo hiciste»). Las mismas reglas de la pregunta: letra grande,
+   botones grandes y un 🔊 para volver a oír. El camino con burbujas no cambia. */
+.juegos-familia .oir-chico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 22px;
+  margin: 8px auto;
+  font-size: 20px;
+  font-weight: 800;
+  border-radius: 999px;
+  background: var(--sun, #f2b53a);
+  color: #3a2a00;
+  border: 0;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+}
+.juegos-familia .explica.chiquito .ex-fila {
+  font-size: 24px;
+  padding: 14px 16px;
+}
+.juegos-familia .explica.chiquito .ex-fila b {
+  font-size: 30px;
+}
+.juegos-familia .explica.chiquito .ex-porque {
+  font-size: 20px;
+}
+.juegos-familia .explica.chiquito .ex-seguir,
+.juegos-familia .reto-caja.chiquito .jugar,
+.juegos-familia .f-caja.chiquito .jugar,
+.juegos-familia .resultado.chiquito .siguiente .jugar {
+  font-size: 24px;
+  min-height: 68px;
+}
+.juegos-familia .reto-caja.chiquito h2,
+.juegos-familia .f-caja.chiquito h2,
+.juegos-familia .resultado.chiquito > h2 {
+  font-size: 34px;
+}
+.juegos-familia .reto-caja.chiquito .r-txt,
+.juegos-familia .f-caja.chiquito p {
+  font-size: 22px;
+  line-height: 1.45;
+}
+.juegos-familia .reto-caja.chiquito .r-chips {
+  display: none;
+}
+.juegos-familia .resultado.chiquito .estrellas .grande {
+  width: 72px;
+  height: 72px;
+}
+.juegos-familia .album.chiquito .a-fig {
+  min-height: 120px;
+}
+.juegos-familia .album.chiquito .a-fig small {
+  font-size: 16px;
+}
+.juegos-familia .album.chiquito .a-dato p {
+  font-size: 20px;
+}
+.juegos-familia .materias.chiquito .materia strong {
+  font-size: 26px;
+}
+.juegos-familia .materias.chiquito .materia {
+  min-height: 110px;
+}
+.juegos-familia .lista-juegos.chiquito .chip-elige {
+  font-size: 20px;
+  min-height: 56px;
+}
+.juegos-familia .chip-elige.leyendo {
+  outline: 5px solid var(--sun, #f2b53a);
+  outline-offset: 2px;
+}

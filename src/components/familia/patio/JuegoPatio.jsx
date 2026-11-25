@@ -3,6 +3,7 @@ import { RETOS_PATIO, cursosAbiertos } from '../../../lib/juegosFamilia/patio.js
 import { sumarSegundos } from '../../../lib/juegosFamilia/progreso.js'
 import { img3d } from '../../../lib/juegosFamilia/imagenes3d.js'
 import { CuadernoCuentas } from '../Columna.jsx'
+import { BotonOir, decir, sonidoPrendido, useChico, useKusiDice } from '../chiquito.jsx'
 import './patio.css'
 
 /**
@@ -123,8 +124,15 @@ function Portada({
   const sig = abiertos.at(-1) + 1
   const sigM = sig <= 6 ? juego.modos(sig)[0]?.k : null
   const haySig = Boolean(sigM && juego.aprendizaje(sig, sigM))
+  const chico = useChico()
+  // Modo chiquito: Kusi saluda y dice qué se puede jugar.
+  const bienvenida = `${juego.saludo(hijo)} Puedes elegir: ${modos.map((m) => m.nombre).join(', ')}.`
+  useKusiDice(bienvenida, `${juego.id}-${grado}`)
   return (
-    <section className={`pt-juego pt-camino juego-${juego.id}`} aria-label={juego.titulo}>
+    <section
+      className={`pt-juego pt-camino juego-${juego.id} ${chico ? 'chiquito' : ''}`}
+      aria-label={juego.titulo}
+    >
       {cabeza ? cabeza({ id, onSalir }) : null}
       <div className="escena">
         <div className="tipo-juego">
@@ -160,7 +168,15 @@ function Portada({
         {id && avance ? avance({ id, grado }) : null}
         <div className="pt-modos">
           {modos.map((m) => (
-            <button key={m.k} type="button" className="pt-modo" onClick={() => onElegir(m.k)}>
+            <button
+              key={m.k}
+              type="button"
+              className="pt-modo"
+              onClick={() => {
+                if (chico && sonidoPrendido()) decir(m.nombre)
+                onElegir(m.k)
+              }}
+            >
               <span className="pt-ic" aria-hidden="true">
                 {m.ic}
               </span>
@@ -174,6 +190,7 @@ function Portada({
             </button>
           ))}
         </div>
+        <BotonOir texto={bienvenida} />
         <p className="pt-nota">
           {juego.nota ?? `${RETOS_PATIO} retos por ronda. Al final ves cómo te fue.`}
         </p>
@@ -204,6 +221,16 @@ function Ronda({ juego, hijo, grado, modo, id, nivel, cabeza, compa, onSalir, on
   const [listo, setListo] = useState(false)
   const reto = retos[i]
   const { titulo, sub } = juego.enunciado(reto, nivel, valor)
+  const chico = useChico()
+  // Modo chiquito: cada reto se dice al aparecer, y también lo que responde
+  // Kusi al revisar. Un juego que ya lee solo (las historietas) avisa con hablaSolo.
+  const enVoz = juego.hablaSolo ? '' : `${titulo}. ${sub ?? ''}`
+  useKusiDice(enVoz, `reto-${i}`)
+  useEffect(() => {
+    if (!chico || !msg.texto || !sonidoPrendido()) return undefined
+    const t = setTimeout(() => decir(msg.texto), 300)
+    return () => clearTimeout(t)
+  }, [chico, msg.texto])
 
   const cambiar = (v) => {
     if (listo) return
@@ -269,7 +296,10 @@ function Ronda({ juego, hijo, grado, modo, id, nivel, cabeza, compa, onSalir, on
       ? `¡Hola, ${hijo.apodo}! Si no te sale, pide una pista.`
       : 'Tú puedes. Piensa con calma.')
   return (
-    <section className={`pt-juego pt-camino juego-${juego.id}`} aria-label={juego.titulo}>
+    <section
+      className={`pt-juego pt-camino juego-${juego.id} ${chico ? 'chiquito' : ''}`}
+      aria-label={juego.titulo}
+    >
       {cabeza ? (
         cabeza({ id, res, total: retos.length, i, nivel, onSalir })
       ) : (
@@ -290,6 +320,7 @@ function Ronda({ juego, hijo, grado, modo, id, nivel, cabeza, compa, onSalir, on
         <div className="pt-enunciado">
           <strong>{titulo}</strong>
           {sub ? <small>{sub}</small> : null}
+          {enVoz ? <BotonOir texto={enVoz}>Escuchar</BotonOir> : null}
         </div>
         <Area
           key={i}
