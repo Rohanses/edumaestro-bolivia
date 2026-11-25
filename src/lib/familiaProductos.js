@@ -9,6 +9,7 @@
  * camino de Primaria; Inicial no tiene juegos, sólo lo de casa).
  * Maqueta aprobada: https://claude.ai/artifact/XoeK7FB6pzLfPSNfRTGA9K
  */
+import { packsParaHijo } from './packsFamilia.js'
 
 export const GRUPOS = [
   { id: 'jugar', titulo: 'Para jugar y aprender en la app', icono: '🎮' },
@@ -91,6 +92,20 @@ export const PRODUCTOS = [
     vista: 'guia',
     cobro: 'gratis',
   },
+  {
+    // Los packs didácticos en versión casa (dueño, 25-11-2026). Inicial 1.ª
+    // sección no tiene ninguno: por eso `paraHijo`, además del nivel.
+    id: 'imprimir',
+    grupo: 'casa',
+    niveles: ['Inicial', 'Primaria'],
+    paraHijo: (h) => packsParaHijo(h).length > 0,
+    titulo: 'Juegos para imprimir',
+    detalle: 'La tiendita, la llamita y más. Con papel y lápiz, sin celular',
+    img: 'imprimir',
+    vista: 'imprimir',
+    cobro: 'pase',
+    nota: 'Uno gratis para su curso',
+  },
 ]
 
 export const imgProducto = (img) => `/familia/productos/${img}.webp`
@@ -116,7 +131,9 @@ export function productosParaHijos(hijos, estadoDe = () => 'cerrado') {
     ...g,
     productos: PRODUCTOS.filter((p) => p.grupo === g.id)
       .map((p) => {
-        const suyos = (hijos ?? []).filter((h) => p.niveles.includes(h.nivel))
+        const suyos = (hijos ?? []).filter(
+          (h) => p.niveles.includes(h.nivel) && (!p.paraHijo || p.paraHijo(h)),
+        )
         return { ...p, hijos: suyos, etiqueta: etiquetaProducto(p, suyos, estadoDe) }
       })
       .filter((p) => p.hijos.length > 0),
