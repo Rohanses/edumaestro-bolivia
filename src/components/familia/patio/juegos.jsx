@@ -11,9 +11,10 @@ import * as S from '../../../lib/juegosFamilia/patio/silabas.js'
 import * as TR from '../../../lib/juegosFamilia/patio/tren.js'
 import * as O from '../../../lib/juegosFamilia/patio/ordenes.js'
 import * as L from '../../../lib/juegosFamilia/patio/lector.js'
+import * as HI from '../../../lib/juegosFamilia/patio/historietas.js'
 import * as A from '../../../lib/juegosFamilia/abaco.js'
 import { Soroban, TutorialAbaco } from '../Abaco.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Opciones } from './JuegoPatio.jsx'
 
 /**
@@ -1096,6 +1097,277 @@ export const LECTOR = {
   Area: AreaLector,
 }
 
+// ── 📖 Historietas de mi tierra ─────────────────────────────────────────────
+/**
+ * Lee en voz alta una lista de textos, uno tras otro, y avisa qué palabra va
+ * diciendo (la luz amarilla). Sin `onboundary` (algunos celulares), avanza la
+ * luz con un reloj aproximado.
+ */
+function leerEnVoz(textos, onPal, onFin) {
+  if (!('speechSynthesis' in window)) return onFin?.()
+  const sy = window.speechSynthesis
+  sy.cancel()
+  let p = 0
+  const sig = () => {
+    if (p >= textos.length) {
+      onPal(null)
+      return onFin?.()
+    }
+    const t = textos[p]
+    const n = p++
+    const ws = t.split(' ')
+    const ini = []
+    let c = 0
+    for (const w of ws) {
+      ini.push(c)
+      c += w.length + 1
+    }
+    const u = new SpeechSynthesisUtterance(t)
+    u.lang = 'es-ES'
+    u.rate = 0.85
+    let borde = false
+    let reloj = null
+    u.onboundary = (e) => {
+      if (e.name && e.name !== 'word') return
+      borde = true
+      const j = ini.findLastIndex((x) => e.charIndex >= x)
+      if (j >= 0) onPal([n, j])
+    }
+    u.onstart = () => {
+      onPal([n, 0])
+      let j = 0
+      reloj = setInterval(() => {
+        if (borde) return clearInterval(reloj)
+        j = Math.min(j + 1, ws.length - 1)
+        onPal([n, j])
+      }, 420)
+    }
+    u.onend = () => {
+      clearInterval(reloj)
+      sig()
+    }
+    u.onerror = u.onend
+    sy.speak(u)
+  }
+  sig()
+}
+
+function Palabras({ texto, n, luz, onPalabra }) {
+  return texto.split(' ').map((w, j) => (
+    <span key={j}>
+      <span
+        className={`hc-pal ${luz && luz[0] === n && luz[1] === j ? 'on' : ''}`}
+        role="button"
+        tabIndex={0}
+        onClick={(e) => {
+          e.stopPropagation()
+          onPalabra(w)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onPalabra(w)
+          }
+        }}
+      >
+        {w}
+      </span>{' '}
+    </span>
+  ))
+}
+
+/** Una viñeta de la historieta: el narrador va en franjas aparte, nunca sobre el dibujo. */
+export function Vineta({ h, v, luz, onPalabra }) {
+  const narr = (abajo) =>
+    v.el.map((e, n) =>
+      e.t === 'n' && Boolean(e.abajo) === abajo ? (
+        <div key={n} className={`hc-narr ${abajo ? 'abajo' : ''}`}>
+          <Palabras texto={e.x} n={n} luz={luz} onPalabra={onPalabra} />
+        </div>
+      ) : null,
+    )
+  const estilo = v.zoom
+    ? { transform: `scale(${v.zoom})`, transformOrigin: v.org }
+    : { objectPosition: v.pos }
+  return (
+    <div className={`hc-vin ${v.tipo}`}>
+      {narr(false)}
+      <div className="hc-marco">
+        <div className="hc-lienzo">
+          <img src={HI.imagenVineta(h.id, v.img)} alt="" style={estilo} />
+        </div>
+        {v.el.map((e, n) =>
+          e.t === 'o' ? (
+            <div
+              key={n}
+              className={`hc-ono ${e.g ? 'g' : ''}`}
+              style={{ left: `${e.p[0]}%`, top: `${e.p[1]}%` }}
+            >
+              {e.x}
+            </div>
+          ) : e.t === 'g' ? (
+            <div
+              key={n}
+              className={`hc-glo ${e.c} ${e.grito ? 'grito' : ''}`}
+              style={{
+                left: `${e.p[0]}%`,
+                top: `${e.p[1]}%`,
+                ...(e.w ? { maxWidth: `${e.w}%` } : {}),
+              }}
+            >
+              <Palabras texto={e.x} n={n} luz={luz} onPalabra={onPalabra} />
+            </div>
+          ) : null,
+        )}
+      </div>
+      {narr(true)}
+    </div>
+  )
+}
+
+function AreaHistorieta({ reto, valor, setValor, listo, nivel }) {
+  const [luz, setLuz] = useState(null)
+  const [pensar, setPensar] = useState(false)
+  const vivo = useRef(true)
+  useEffect(() => {
+    vivo.current = true
+    return () => {
+      vivo.current = false
+      try {
+        window.speechSynthesis?.cancel()
+      } catch {
+        /* sin voz */
+      }
+    }
+  }, [])
+  const decirPalabra = (w) => hablar(w.replace(/[¡!¿?.,;:«»…]/g, ''))
+  const h = reto.h
+  const v = reto.tipo === 'leer' ? (valor?.v ?? 0) : null
+  const leer = (textos) =>
+    leerEnVoz(textos, (x) => vivo.current && setLuz(x), null)
+  // 🌱: Kusi lee cada viñeta al abrirla; en las preguntas, la pregunta y las respuestas.
+  useEffect(() => {
+    if (nivel !== 'N' || pensar) return
+    if (reto.tipo === 'leer') leer(HI.textosVineta(h.V[v]))
+    else leer([reto.q, ...reto.opciones])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sólo al cambiar de viñeta
+  }, [v, reto, nivel, pensar])
+
+  if (reto.tipo === 'pregunta') {
+    return (
+      <div className="pt-area hc-preg">
+        {nivel !== 'L' ? (
+          <button type="button" className="pt-btn sec" onClick={() => leer([reto.q, ...reto.opciones])}>
+            🔊 Escuchar la pregunta
+          </button>
+        ) : null}
+        <Opciones opciones={reto.opciones} valor={valor} setValor={setValor} listo={listo} />
+      </div>
+    )
+  }
+
+  const ir = (k) => {
+    try {
+      window.speechSynthesis?.cancel()
+    } catch {
+      /* sin voz */
+    }
+    setLuz(null)
+    // A la mitad se para a imaginar: no hay respuesta mala, sólo invita a pensar.
+    if (k > v && v === HI.pausaDe(h) && !valor.pensado) return setPensar(true)
+    setValor({ ...valor, v: k, visto: Math.max(valor.visto, k) })
+  }
+  const ultima = v === h.V.length - 1
+  return (
+    <div className="pt-area hc-lector">
+      <div className="hc-prog" aria-hidden="true">
+        {h.V.map((_, k) => (
+          <i key={k} className={k <= valor.visto ? 'ya' : ''} />
+        ))}
+      </div>
+      {pensar ? (
+        <div className="hc-pensar">
+          <b>🤔 ¿Qué crees que pasará ahora?</b>
+          <p>Cuéntaselo a tu familia antes de seguir. Aquí no hay respuesta mala.</p>
+          <button
+            type="button"
+            className="pt-btn"
+            onClick={() => {
+              setPensar(false)
+              setValor({ ...valor, pensado: true, v: v + 1, visto: Math.max(valor.visto, v + 1) })
+            }}
+          >
+            ¡Ya lo pensé! ▶
+          </button>
+        </div>
+      ) : (
+        <Vineta h={h} v={h.V[v]} luz={luz} onPalabra={decirPalabra} />
+      )}
+      <div className="hc-nav">
+        <button
+          type="button"
+          className="pt-btn sec"
+          disabled={v === 0 || pensar}
+          onClick={() => ir(v - 1)}
+          aria-label="Viñeta anterior"
+        >
+          ◀
+        </button>
+        {nivel === 'N' ? (
+          <button type="button" className="pt-btn sec" onClick={() => leer(HI.textosVineta(h.V[v]))}>
+            🔊 Otra vez
+          </button>
+        ) : nivel === 'P' ? (
+          <button
+            type="button"
+            className="pt-btn sec"
+            onClick={() => {
+              if (!listo) setValor({ ...valor, ayuda: true })
+              leer(HI.textosVineta(h.V[v]))
+            }}
+          >
+            🔊 Ayúdame
+          </button>
+        ) : (
+          <span className="hc-tip">Toca una palabra para oírla</span>
+        )}
+        <button
+          type="button"
+          className="pt-btn"
+          disabled={ultima || pensar}
+          onClick={() => ir(v + 1)}
+          aria-label="Viñeta siguiente"
+        >
+          ▶
+        </button>
+      </div>
+      <p className="hc-cuenta">
+        Viñeta {v + 1} de {h.V.length}
+        {nivel === 'P' && !listo ? ' · «Ayúdame» cuenta como ayuda' : ''}
+        {ultima && !listo ? ' · ¡Terminaste! Toca «Revisar»' : ''}
+      </p>
+    </div>
+  )
+}
+
+export const HISTORIETAS_JUEGO = {
+  id: 'historietas',
+  titulo: 'Historietas de mi tierra',
+  ic: '📖',
+  saludo: (h) =>
+    `¡Hola, ${h.apodo}! Son cuentos y leyendas de Bolivia. Elige uno: primero lo leemos juntos y después te hago preguntas.`,
+  nota: 'Una historieta y cuatro preguntas. Más historietas se abren pronto.',
+  modos: HI.modosHistorietas,
+  aprendizaje: (g) => HI.APRENDIZAJE_HISTORIETAS[Number(g)],
+  armar: HI.armarHistorieta,
+  inicial: HI.inicialHistorieta,
+  revisar: HI.revisarHistorieta,
+  pista: HI.pistaHistorieta,
+  respuesta: HI.respuestaHistorieta,
+  enunciado: HI.enunciadoHistorieta,
+  Area: AreaHistorieta,
+}
+
 export const JUEGOS_PATIO = {
   abaco: ABACO,
   balanza: BALANZA,
@@ -1109,4 +1381,5 @@ export const JUEGOS_PATIO = {
   tren: TREN,
   ordenes: ORDENES,
   lector: LECTOR,
+  historietas: HISTORIETAS_JUEGO,
 }
