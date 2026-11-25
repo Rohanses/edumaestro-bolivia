@@ -1354,8 +1354,8 @@ export const HISTORIETAS = [
    {
     "img": "c1",
     "tipo": "media",
-    "zoom": 2.2,
-    "org": "50% 45%",
+    "zoom": 1.9,
+    "org": "30% 12%",
     "el": [
      {
       "t": "g",
@@ -1420,9 +1420,9 @@ export const HISTORIETAS = [
    },
    {
     "img": "c3",
-    "tipo": "media",
-    "zoom": 2.2,
-    "org": "50% 80%",
+    "tipo": "ancha",
+    "zoom": 1.7,
+    "org": "60% 95%",
     "el": [
      {
       "t": "n",
@@ -1495,18 +1495,19 @@ export const HISTORIETAS = [
    },
    {
     "img": "c5",
-    "tipo": "media",
+    "tipo": "ancha",
     "zoom": 2,
-    "org": "25% 75%",
+    "org": "88% 35%",
     "el": [
      {
       "t": "g",
       "x": "Trabajamos mucho y descansamos poco.",
       "p": [
-       6,
-       4
+       50,
+       18
       ],
-      "c": "ci"
+      "c": "ca",
+      "w": 36
      }
     ]
    },
@@ -1591,7 +1592,7 @@ export const HISTORIETAS = [
    5,
    6
   ],
-  "listo": false
+  "listo": true
  },
  {
   "id": "jichi",
