@@ -9,7 +9,7 @@ import {
   geoPath,
 } from 'd3-geo'
 import { feature } from 'topojson-client'
-import { banderaDe } from '../../lib/juegosFamilia/explorador.js'
+import { banderaDe, islitaEn } from '../../lib/juegosFamilia/explorador.js'
 
 /**
  * Globo terráqueo que se gira con el dedo (dueño, 19-11-2026: «un globo
@@ -70,15 +70,33 @@ const rotacionHacia = ([lon, lat]) => [-lon, -lat]
 
 /**
  * `foco`: el país a mostrar (se pinta y el globo gira hacia él, con su capital).
- * `onTocar(iso, gradosACapital)`: si viene, el niño puede tocar países.
+ * `onTocar(iso, gradosACapital, lonlat)`: si viene, el niño puede tocar países.
  * `marcado`: iso de un país tocado por error (se pinta de otro color).
  * `mostrarFoco`: false en el modo «ubícalo», para no regalar la respuesta.
+ * «Pinta tu continente» (25-11-2026) suma:
+ * `pintados`: países que quedan pintados con su bandera.
+ * `puntos`: islitas que el mapa no dibuja; van como un punto en su capital.
+ * `brilla`: iso del país que se ilumina (la ayuda después de 3 errores).
+ * `centro` y `zoomBase`: a dónde mira el globo cuando no muestra un país
+ * (el continente que se está pintando, acercado para el celular).
+ * `girando`: da una vuelta de festejo cuando se completa el continente.
  */
-export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = null }) {
+export default function Globo({
+  foco,
+  mostrarFoco = true,
+  onTocar,
+  marcado = null,
+  pintados = [],
+  puntos = [],
+  brilla = null,
+  centro = [-64, -15],
+  zoomBase = 1,
+  girando = false,
+}) {
   const [paises, setPaises] = useState(null)
   const [vista, setVista] = useState(() => ({
-    rot: rotacionHacia(foco && mostrarFoco ? foco.capitalEn : [-64, -15]),
-    z: 1,
+    rot: rotacionHacia(foco && mostrarFoco ? foco.capitalEn : centro),
+    z: foco && mostrarFoco ? 1 : zoomBase,
   }))
   const { rot, z } = vista
   const setRot = (r) => setVista((v) => ({ ...v, rot: r }))
@@ -98,7 +116,7 @@ export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = nul
     }
   }, [])
 
-  const animarA = (rot1, z1) => {
+  const animarA = (rot1, z1, ms = 1100) => {
     const {
       rot: [l0, p0],
       z: z0,
@@ -107,7 +125,7 @@ export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = nul
     const dl = ((((l1 - l0) % 360) + 540) % 360) - 180
     const t0 = performance.now()
     const paso = (t) => {
-      const k = Math.min(1, (t - t0) / 1100)
+      const k = Math.min(1, (t - t0) / ms)
       const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2
       setVista({ rot: [l0 + dl * e, p0 + (p1 - p0) * e], z: z0 + (z1 - z0) * e })
       if (k < 1) anim.current = requestAnimationFrame(paso)
@@ -118,11 +136,25 @@ export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = nul
 
   // Gira y se acerca al país cuando hay que mostrarlo; si no (nueva pregunta
   // del modo «ubícalo»), se aleja para que vuelva a buscar en el globo entero.
-  const destino = `${foco?.cod}-${Boolean(foco && mostrarFoco)}-${Boolean(paises)}`
+  const destino = `${foco?.cod}-${Boolean(foco && mostrarFoco)}-${Boolean(paises)}-${centro}-${zoomBase}-${girando}`
   useEffect(() => {
+    if (girando) {
+      // Festejo: se aleja, se mece y vuelve al continente completo.
+      const [l, p] = rotacionHacia(centro)
+      // Se aleja un poco y se mece, sin perder de vista el continente.
+      animarA([l + 35, p], zoomBase * 0.75, 1300)
+      const t = setTimeout(() => animarA([l, p], zoomBase, 1300), 1400)
+      return () => {
+        clearTimeout(t)
+        cancelAnimationFrame(anim.current)
+      }
+    }
     const f = foco && mostrarFoco && paises?.find((p) => p.id === foco.iso)
     if (f) animarA(rotacionHacia(geoCentroid(partePrincipal(f))), zoomPara(f))
-    else if (vistaRef.current.z !== 1) animarA(vistaRef.current.rot, 1)
+    // Una islita sin forma: se acerca a su punto.
+    else if (foco && mostrarFoco && paises) animarA(rotacionHacia(foco.capitalEn), 7)
+    else if (vistaRef.current.z !== zoomBase || pintados.length)
+      animarA(zoomBase === 1 ? vistaRef.current.rot : rotacionHacia(centro), zoomBase)
     return () => cancelAnimationFrame(anim.current)
     // Sólo cuando cambia lo que se muestra (`destino` lo resume).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -138,9 +170,9 @@ export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = nul
     [rot, z],
   )
   const path = geoPath(proy)
-  const centro = [-rot[0], -rot[1]]
+  const centro0 = [-rot[0], -rot[1]]
   const capitalVisible =
-    foco && mostrarFoco && geoDistance(centro, foco.capitalEn) < Math.PI / 2 - 0.05
+    foco && mostrarFoco && geoDistance(centro0, foco.capitalEn) < Math.PI / 2 - 0.05
   const capitalXY = capitalVisible ? proy(foco.capitalEn) : null
   // El nombre de la capital va arriba del país, para no tapar su bandera.
   const fFoco = capitalXY && paises?.find((p) => p.id === foco.iso)
@@ -152,33 +184,33 @@ export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = nul
 
   // Dueño, 19-11-2026: «que lo pinte de los colores de su bandera para que
   // ayude más a recordar». La bandera, recortada con la forma del país.
-  const banderaEnPais = () => {
-    if (!paises || !foco || !mostrarFoco) return null
-    const f = paises.find((p) => p.id === foco.iso)
+  const pintarPais = (pais, clave) => {
+    const f = paises.find((p) => p.id === pais.iso)
     const d = f && path(f)
     if (!d) return null
     // Una bandera por cada parte del país (islas, Alaska…), cada una
     // estirada sobre su propio recuadro.
     return (
-      <g pointerEvents="none">
+      <g key={clave} pointerEvents="none">
         {partes(f).map((g, i) => {
           const dg = path(g)
           if (!dg) return null
           const [[x0, y0], [x1, y1]] = path.bounds(g)
           if (!(x1 - x0 > 0.5 && y1 - y0 > 0.5)) return null
+          const id = `terraqueo-forma-${clave}-${i}`
           return (
             <g key={i}>
-              <clipPath id={`terraqueo-forma-${i}`}>
+              <clipPath id={id}>
                 <path d={dg} />
               </clipPath>
               <image
-                href={banderaDe(foco.cod)}
+                href={banderaDe(pais.cod)}
                 x={x0}
                 y={y0}
                 width={x1 - x0}
                 height={y1 - y0}
                 preserveAspectRatio="none"
-                clipPath={`url(#terraqueo-forma-${i})`}
+                clipPath={`url(#${id})`}
               />
             </g>
           )
@@ -186,6 +218,59 @@ export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = nul
         <path d={d} className="terraqueo-borde" />
       </g>
     )
+  }
+  const banderaEnPais = () => {
+    if (!paises) return null
+    const lista = pintados.filter((p) => !(foco && mostrarFoco && p.cod === foco.cod))
+    if (foco && mostrarFoco) lista.push(foco)
+    return lista.map((p) => pintarPais(p, p.cod))
+  }
+
+  // Las islitas sin forma: un punto (con su bandera si ya está pintada).
+  const puntosVisibles = () => {
+    if (!paises) return null
+    const todos = [...puntos]
+    if (
+      foco &&
+      mostrarFoco &&
+      !todos.some((p) => p.cod === foco.cod) &&
+      !paises.some((f) => f.id === foco.iso)
+    )
+      todos.push(foco)
+    return todos.map((p) => {
+      if (geoDistance(centro0, p.capitalEn) > Math.PI / 2 - 0.02) return null
+      const xy = proy(p.capitalEn)
+      if (!xy) return null
+      const conBandera =
+        pintados.some((x) => x.cod === p.cod) || (foco && mostrarFoco && foco.cod === p.cod)
+      const r = Math.max(3.5, Math.min(7, z * 0.9))
+      const id = `terraqueo-punto-${p.cod}`
+      return (
+        <g
+          key={p.cod}
+          className={`terraqueo-punto ${brilla === p.iso ? 'brilla' : ''} ${marcado === p.iso ? 'marcado' : ''}`}
+          pointerEvents="none"
+        >
+          {conBandera ? (
+            <>
+              <clipPath id={id}>
+                <circle cx={xy[0]} cy={xy[1]} r={r} />
+              </clipPath>
+              <image
+                href={banderaDe(p.cod)}
+                x={xy[0] - r * 1.4}
+                y={xy[1] - r}
+                width={r * 2.8}
+                height={r * 2}
+                preserveAspectRatio="none"
+                clipPath={`url(#${id})`}
+              />
+            </>
+          ) : null}
+          <circle cx={xy[0]} cy={xy[1]} r={r} className="terraqueo-punto-borde" />
+        </g>
+      )
+    })
   }
 
   const punto = (ev) => {
@@ -211,10 +296,10 @@ export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = nul
     arrastre.current = null
     if (!a || a.movio || !onTocar || !paises) return
     const lonlat = proy.invert(punto(ev))
-    if (!lonlat || geoDistance(centro, lonlat) > Math.PI / 2) return
+    if (!lonlat || geoDistance(centro0, lonlat) > Math.PI / 2) return
     const f = paises.find((p) => geoContains(p, lonlat))
     const grados = foco ? (geoDistance(lonlat, foco.capitalEn) * 180) / Math.PI : Infinity
-    onTocar(f?.id ?? null, grados)
+    onTocar(f?.id ?? islitaEn(lonlat)?.iso ?? null, grados, lonlat)
   }
 
   return (
@@ -252,7 +337,9 @@ export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = nul
                   ? 'foco'
                   : p.id === marcado
                     ? 'marcado'
-                    : ''
+                    : p.id === brilla
+                      ? 'brilla'
+                      : ''
               return (
                 <path
                   key={p.id + (p.properties?.name ?? '')}
@@ -263,6 +350,7 @@ export default function Globo({ foco, mostrarFoco = true, onTocar, marcado = nul
             })
           : null}
         {banderaEnPais()}
+        {puntosVisibles()}
         <path d={path({ type: 'Sphere' })} fill="url(#terraqueo-luz)" pointerEvents="none" />
         {capitalXY ? (
           <g className="terraqueo-capital" transform={`translate(${capitalXY[0]} ${capitalXY[1]})`}>
