@@ -1354,6 +1354,8 @@ export const HISTORIETAS_JUEGO = {
   id: 'historietas',
   titulo: 'Historietas de mi tierra',
   ic: '📖',
+  // La historieta ya lee en voz alta cada viñeta: en modo chiquito no se lee dos veces.
+  hablaSolo: true,
   saludo: (h) =>
     `¡Hola, ${h.apodo}! Son cuentos y leyendas de Bolivia. Elige uno: primero lo leemos juntos y después te hago preguntas.`,
   nota: 'Una historieta y cuatro preguntas. Más historietas se abren pronto.',
