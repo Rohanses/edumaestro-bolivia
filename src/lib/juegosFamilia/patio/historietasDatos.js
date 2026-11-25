@@ -1972,21 +1972,21 @@ export const HISTORIETAS = [
       "t": "g",
       "x": "¡Llevemos allá a nuestra gente!",
       "p": [
-       3,
+       60,
        6
       ],
-      "c": "ci",
+      "c": "cd",
       "w": 32
      },
      {
       "t": "g",
       "x": "¿Oro y plata? ¡Un tesoro! Se lo diré al patrón.",
       "p": [
-       58,
-       58
+       3,
+       62
       ],
       "c": "ca",
-      "w": 36
+      "w": 34
      }
     ]
    },
@@ -1994,11 +1994,11 @@ export const HISTORIETAS = [
     "img": "n4",
     "tipo": "ancha",
     "zoom": 1.44,
-    "org": "30% 60%",
+    "org": "75% 55%",
     "el": [
      {
       "t": "g",
-      "x": "Shhh… sigan a las niñas.",
+      "x": "Shhh… sigan a Sache y Yoru.",
       "p": [
        6,
        4
@@ -2053,9 +2053,9 @@ export const HISTORIETAS = [
    },
    {
     "img": "n5",
-    "tipo": "media",
-    "zoom": 2,
-    "org": "70% 60%",
+    "tipo": "ancha",
+    "zoom": 1.7,
+    "org": "25% 90%",
     "el": [
      {
       "t": "n",
@@ -2065,18 +2065,19 @@ export const HISTORIETAS = [
       "t": "g",
       "x": "Si caminan cantando esa música, nadie les hará daño.",
       "p": [
-       6,
-       62
+       40,
+       4
       ],
-      "c": "ca"
+      "c": "ci",
+      "w": 34
      }
     ]
    },
    {
     "img": "n5",
-    "tipo": "media",
-    "zoom": 2,
-    "org": "92% 85%",
+    "tipo": "ancha",
+    "zoom": 2.2,
+    "org": "92% 30%",
     "el": [
      {
       "t": "n",
@@ -2087,18 +2088,19 @@ export const HISTORIETAS = [
       "x": "¡CHAPUZÓN!",
       "p": [
        10,
-       60
+       70
       ]
      },
      {
       "t": "g",
       "x": "¡Vámonos de aquí!",
       "p": [
-       6,
-       6
+       58,
+       4
       ],
-      "c": "ci",
-      "grito": 1
+      "c": "cd",
+      "grito": 1,
+      "w": 28
      }
     ]
    },
@@ -2126,7 +2128,8 @@ export const HISTORIETAS = [
    {
     "img": "n6",
     "tipo": "ancha",
-    "pos": "50% 10%",
+    "zoom": 1.8,
+    "org": "68% 8%",
     "el": [
      {
       "t": "n",
@@ -2188,7 +2191,7 @@ export const HISTORIETAS = [
    5,
    6
   ],
-  "listo": false
+  "listo": true
  },
  {
   "id": "juana",
