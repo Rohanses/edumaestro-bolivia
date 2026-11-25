@@ -27,6 +27,7 @@ import {
   festejo,
   opcionParaOir,
   oirTextoEsAyuda,
+  paraOir,
   recortarOpciones,
   textoAlAparecer,
 } from '../../lib/juegosFamilia/modoChiquito.js'
@@ -157,6 +158,8 @@ import Explorador, { TarjetaExplorador } from './Explorador.jsx'
 import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNavidena.jsx'
 import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
 import EscenaContar, { CajaHerramientas, TextoConLuz } from './EscenaContar.jsx'
+import { BotonOir } from './chiquito.jsx'
+import { ChicoCtx, useChico, useKusiDice } from './chiquitoVoz.js'
 import {
   escenaDe,
   iniciosDePalabras,
@@ -254,7 +257,9 @@ export default function JuegosFamilia(props) {
   )
   return (
     <MascotaCtx.Provider value={valor}>
-      <PantallasFamilia {...props} />
+      <ChicoCtx.Provider value={esChiquito(props.hijo.grado)}>
+        <PantallasFamilia {...props} />
+      </ChicoCtx.Provider>
     </MascotaCtx.Provider>
   )
 }
@@ -1441,6 +1446,12 @@ function Materias({
   const ganadas = aprendizajes.filter((a) => prog[a.id]?.nivel === 'OK')
   const dias = diasDeLaSemana(aprendizajes, prog, hoy)
   const ultimas = ultimasRondas(aprendizajes, prog)
+  const chico = useChico()
+  const nombresMaterias = Object.entries(MATERIAS)
+    .filter(([area]) => aprendizajes.some((a) => a.area === area))
+    .map(([, m]) => m.nombre)
+  const saludo = `Hola${hijo.apodo ? ' ' + hijo.apodo : ''}. Toca Jugar hoy, el botón verde. O elige ${nombresMaterias.join(' o ')}.`
+  useKusiDice(saludo, hijo.id)
   // En la computadora: a la izquierda lo del niño, a la derecha lo del papá.
   return (
     <>
@@ -1453,7 +1464,8 @@ function Materias({
             minutos al día alcanza.
           </p>
           <BarraTiempo min={min} />
-          <div className="materias">
+          <BotonOir texto={saludo} />
+          <div className={`materias ${chico ? 'chiquito' : ''}`}>
             {Object.entries(MATERIAS).map(([area, m]) => {
               const lista = aprendizajes.filter((a) => a.area === area)
               if (!lista.length) return null
@@ -2842,9 +2854,11 @@ function MonedasGanadas({ m, total }) {
  */
 function MiniReto({ reto, sorpresa, conMonedas, onListo, onOtro }) {
   const [verRespuesta, setVerRespuesta] = useState(false)
+  const chico = useChico()
+  useKusiDice(`${reto.titulo}. ${reto.texto}`)
   return (
     <div className="velo-reto" role="dialog" aria-modal="true" aria-label={reto.titulo}>
-      <div className="reto-caja">
+      <div className={`reto-caja ${chico ? 'chiquito' : ''}`}>
         <div className="r-ic" aria-hidden="true">
           <Ic n={ICONO.rayo} className="grande" />
         </div>
@@ -3091,6 +3105,8 @@ function RegaloFin({ hijo, area, reto, sigueReto, sigueSec, diploma, onGuia }) {
 
 function FiestaFigurita({ figurita, aldea = null, onCerrar, onAldea }) {
   const mascota = useMascota()
+  const chico = useChico()
+  useKusiDice(`¡Figurita nueva! ${figurita.n}. ${figurita.d}`)
   return (
     <div className="fiesta" role="dialog" aria-modal="true" aria-label="¡Figurita nueva!">
       <div className="confeti" aria-hidden="true">
@@ -3105,7 +3121,7 @@ function FiestaFigurita({ figurita, aldea = null, onCerrar, onAldea }) {
           />
         ))}
       </div>
-      <div className="f-caja super">
+      <div className={`f-caja super ${chico ? 'chiquito' : ''}`}>
         <div className="f-emoji f-rayos">
           <Figurita f={figurita} className="grande" />
         </div>
@@ -3137,8 +3153,10 @@ function Album({ hijo, total, onVolver }) {
   const mascota = useMascota()
   const al = albumDe(total)
   const [abierta, setAbierta] = useState(null)
+  const chico = useChico()
+  useKusiDice(chico ? `Tu álbum. Tienes ${al.ganadas} figuritas. Toca una para oír su dato.` : '')
   return (
-    <section className="album">
+    <section className={`album ${chico ? 'chiquito' : ''}`}>
       <button type="button" className="salir" onClick={onVolver}>
         ‹ Volver
       </button>
@@ -3161,7 +3179,10 @@ function Album({ hijo, total, onVolver }) {
               className={`a-fig ${tiene ? '' : 'falta'} ${i === al.ganadas ? 'prox' : ''}`}
               disabled={!tiene}
               aria-label={tiene ? f.n : `Figurita ${i + 1}: todavía no`}
-              onClick={() => setAbierta(f)}
+              onClick={() => {
+                setAbierta(f)
+                if (chico) hablar(`${f.n}. ${f.d}`)
+              }}
             >
               <Figurita f={f} />
               <small>{tiene ? f.n : i === al.ganadas ? `🪙 ${(i + 1) * 20}` : '?'}</small>
@@ -3235,6 +3256,8 @@ function Fiesta({ tipo, a, pr, msg, onCerrar }) {
             ? '¡No se te olvidó!'
             : 'A reforzar un poquito'
   const conConfeti = ['sube', 'super', 'repaso', 'dia1'].includes(tipo)
+  const chico = useChico()
+  useKusiDice(`${titulo} ${paraOir(msg ?? '')}`)
   return (
     <div className="fiesta" role="dialog" aria-modal="true" aria-label={titulo}>
       {conConfeti ? (
@@ -3251,7 +3274,7 @@ function Fiesta({ tipo, a, pr, msg, onCerrar }) {
           ))}
         </div>
       ) : null}
-      <div className={`f-caja ${tipo}`}>
+      <div className={`f-caja ${tipo} ${chico ? 'chiquito' : ''}`}>
         <div className={`f-emoji ${conConfeti ? 'f-rayos' : ''}`}>
           {grande}
           {conConfeti ? (
@@ -3431,8 +3454,11 @@ function borrarRonda(clave) {
  */
 export function Explica({ elegida, correcta, porque, ordenar, ultima, onSeguir }) {
   const ver = (v) => (ordenar ? String(v).split(SEP).join(' → ') : String(v))
+  const chico = useChico()
+  const dicho = `Elegiste ${opcionParaOir(ver(elegida))}. Lo correcto es ${opcionParaOir(ver(correcta))}.${porque ? ' ' + paraOir(porque) : ''}`
+  useKusiDice(dicho)
   return (
-    <div className="explica" role="status">
+    <div className={`explica ${chico ? 'chiquito' : ''}`} role="status">
       <div className="ex-fila mal">
         <span aria-hidden="true">✗</span> Elegiste: <b>{ver(elegida)}</b>
       </div>
@@ -3444,6 +3470,7 @@ export function Explica({ elegida, correcta, porque, ordenar, ultima, onSeguir }
           <b>¿Por qué?</b> {porque}
         </p>
       ) : null}
+      <BotonOir texto={dicho} />
       <button type="button" className="jugar ex-seguir" onClick={onSeguir}>
         {ultima ? 'Entendí, ver cómo me fue ›' : 'Entendí, sigamos ›'}
       </button>
@@ -4579,16 +4606,23 @@ function Resultado({
       : e.tipo === 'serie'
         ? e.serie.join(', ')
         : e.pregunta.replace(/<[^>]+>/g, '').replace('= ?', '')
+  const chico = useChico()
+  const titulo =
+    estrellas === 3 ? '¡Lo lograste!' : estrellas === 2 ? '¡Vas muy bien!' : '¡Buen intento!'
+  // Al niño se le dice lo suyo; el informe de abajo es para la mamá o el papá.
+  const paraElNino = `${titulo} ${hijo.apodo ? hijo.apodo + ', r' : 'R'}esolviste ${solo} de ${total} solito. ${
+    cierre.tipo === 'sube' ? '¡Subiste un escalón!' : ''
+  }`
+  useKusiDice(paraElNino)
   return (
-    <section className="resultado">
+    <section className={`resultado ${chico ? 'chiquito' : ''}`}>
       <div className="estrellas" aria-label={`${estrellas} de 3 estrellas`}>
         {[0, 1, 2].map((k) => (
           <Ic key={k} n="ic-estrella" className={`grande ${k < estrellas ? '' : 'apagada'}`} />
         ))}
       </div>
-      <h2>
-        {estrellas === 3 ? '¡Lo lograste!' : estrellas === 2 ? '¡Vas muy bien!' : '¡Buen intento!'}
-      </h2>
+      <h2>{titulo}</h2>
+      <BotonOir texto={paraElNino} />
       <div className="trabajo">
         <span className="eti">📌 Hoy trabajaste</span>
         <strong>{a.texto}</strong>
@@ -4825,24 +4859,41 @@ const TIENDITA = 'tiendita'
 function ListaJuegos({ a, nivel, candado, onElegir }) {
   const lista = a.modo === 'juego' ? juegosDe(a.id, nivel) : []
   const tienda = a.modo === 'juego' && tieneTiendita(a.id)
+  const chico = useChico()
+  const [suena, setSuena] = useState(-1)
   if (lista.length < 2 && !tienda) return null
+  const nombres = [
+    ...(tienda ? ['La tiendita de doña Rosa'] : []),
+    ...(lista.length > 1 ? lista.map((x) => x.nombre) : []),
+  ]
+  const marca = (k) => (suena === k ? 'leyendo' : '')
+  const desde = tienda ? 1 : 0
   return (
-    <div className="lista-juegos">
+    <div className={`lista-juegos ${chico ? 'chiquito' : ''}`}>
+      {chico ? (
+        <button
+          type="button"
+          className="oir oir-chico"
+          onClick={() => hablarLista(['Puedes elegir', ...nombres], (k) => setSuena(k - 1))}
+        >
+          🔊 Escuchar los juegos
+        </button>
+      ) : null}
       {tienda ? (
         <button
           type="button"
-          className="chip-elige chip-tienda"
+          className={`chip-elige chip-tienda ${marca(0)}`}
           onClick={() => onElegir(a, TIENDITA)}
         >
           {candado ? '🔒 ' : '🏪 '}
           La tiendita de doña Rosa
         </button>
       ) : null}
-      {(lista.length > 1 ? lista : []).map((x) => (
+      {(lista.length > 1 ? lista : []).map((x, k) => (
         <button
           key={String(x.clave)}
           type="button"
-          className="chip-elige"
+          className={`chip-elige ${marca(k + desde)}`}
           onClick={() => onElegir(a, x.clave)}
         >
           {candado ? '🔒 ' : <Ic n={ICONO.mando} />}
