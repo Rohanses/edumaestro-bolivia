@@ -47,6 +47,15 @@ const GEO = {
   ht: ['332', -72.34, 18.54],
   jm: ['388', -76.79, 18.0],
   tt: ['780', -61.51, 10.65],
+  // Las islitas del Caribe que el mapa de 110m no trae: van como un punto.
+  bs: ['044', -77.35, 25.06],
+  bb: ['052', -59.62, 13.1],
+  lc: ['662', -61.0, 14.01],
+  gd: ['308', -61.75, 12.06],
+  ag: ['028', -61.85, 17.12],
+  dm: ['212', -61.39, 15.3],
+  kn: ['659', -62.72, 17.3],
+  vc: ['670', -61.22, 13.16],
   es: ['724', -3.7, 40.42],
   pt: ['620', -9.14, 38.72],
   fr: ['250', 2.35, 48.86],
@@ -124,6 +133,15 @@ export const VIAJES = [
       ['ht', 'Haití', 'Puerto Príncipe'],
       ['jm', 'Jamaica', 'Kingston'],
       ['tt', 'Trinidad y Tobago', 'Puerto España'],
+      // Dueño, 25-11-2026: «Pinta tu continente» con toda América.
+      ['bs', 'Bahamas', 'Nasáu'],
+      ['bb', 'Barbados', 'Bridgetown'],
+      ['lc', 'Santa Lucía', 'Castries'],
+      ['gd', 'Granada', "Saint George's"],
+      ['ag', 'Antigua y Barbuda', "Saint John's"],
+      ['dm', 'Dominica', 'Roseau'],
+      ['kn', 'San Cristóbal y Nieves', 'Basseterre'],
+      ['vc', 'San Vicente y las Granadinas', 'Kingstown'],
     ],
   },
   {
@@ -206,12 +224,49 @@ export const modosPara = (grado) =>
 /** Un país por su código ISO numérico (el del globo). */
 export const paisPorIso = (iso) => TODOS.find((p) => p.iso === iso) ?? null
 
+/** Distancia en grados entre dos puntos [lon, lat] (sin d3: este archivo no lo carga). */
+export function gradosEntre([l1, p1], [l2, p2]) {
+  const r = Math.PI / 180
+  const a =
+    Math.sin(((p2 - p1) * r) / 2) ** 2 +
+    Math.cos(p1 * r) * Math.cos(p2 * r) * Math.sin(((l2 - l1) * r) / 2) ** 2
+  return (2 * Math.asin(Math.min(1, Math.sqrt(a)))) / r
+}
+
 /**
- * ¿Tocó el país? Dentro de su forma, o (para los países chiquitos del Caribe,
- * que en el globo son un punto) a menos de ~2,5° de su capital.
+ * Cuánto se puede errar el dedo alrededor de la capital y que igual cuente.
+ * 2,5° alcanza en casi todo el mundo, pero en el Caribe hay islas a 1° una de
+ * otra (Santa Lucía y San Vicente): ahí el margen es menos de la mitad de la
+ * distancia a la capital vecina, para que nunca valgan dos países a la vez.
+ */
+export function margenDe(pais) {
+  const vecina = Math.min(
+    ...TODOS.filter((p) => p.cod !== pais.cod).map((p) => gradosEntre(p.capitalEn, pais.capitalEn)),
+  )
+  return Math.min(2.5, vecina * 0.45)
+}
+
+/**
+ * ¿Tocó el país? Dentro de su forma, o (para las islitas, que en el globo son
+ * un punto) cerca de su capital. Si tocó la forma de OTRO país, no vale.
  */
 export function tocoElPais(pais, isoTocado, distanciaCapitalGrados) {
-  return isoTocado === pais.iso || distanciaCapitalGrados <= 2.5
+  if (isoTocado === pais.iso) return true
+  if (isoTocado && paisPorIso(isoTocado)) return false
+  return distanciaCapitalGrados <= margenDe(pais)
+}
+
+/** Las islitas que el mapa de 110m no dibuja: el globo las muestra como un punto. */
+export const SIN_FORMA = ['bb', 'lc', 'gd', 'ag', 'dm', 'kn', 'vc']
+
+/** El país cuyo punto (islita) quedó bajo el dedo, si tocó el mar. */
+export function islitaEn(lonlat) {
+  if (!lonlat) return null
+  return (
+    TODOS.find(
+      (p) => SIN_FORMA.includes(p.cod) && gradosEntre(p.capitalEn, lonlat) <= margenDe(p),
+    ) ?? null
+  )
 }
 
 export const PREGUNTAS_POR_RONDA = 8

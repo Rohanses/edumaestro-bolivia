@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import {
+  SIN_FORMA,
   TODOS,
   VIAJES,
   anotar,
@@ -15,6 +16,15 @@ import {
   tocoElPais,
   totalSellos,
 } from '../../lib/juegosFamilia/explorador.js'
+import {
+  CONTINENTES,
+  completo,
+  continenteActual,
+  continenteDe,
+  leerPintados,
+  pintadosDe,
+} from '../../lib/juegosFamilia/pintaContinente.js'
+import PintaContinente from './PintaContinente.jsx'
 import './explorador.css'
 
 // d3 y el mapa del mundo se bajan recién cuando hace falta el globo.
@@ -40,6 +50,37 @@ function decir(texto) {
 }
 
 const VIAJE_DE = { sud: 'Sudamérica', ame: 'América', mun: '' }
+// Las islitas del Caribe que el mapa no dibuja: el globo las pone como un punto.
+const PUNTOS = TODOS.filter((p) => SIN_FORMA.includes(p.cod))
+
+/**
+ * La puerta a «Pinta tu continente» (25-11-2026): el primero del rincón, con
+ * cuánto lleva pintado del continente que le toca y sus insignias.
+ */
+function TarjetaPinta({ hijo, onAbrir }) {
+  const pintados = leerPintados(hijo)
+  const c = continenteDe(continenteActual(pintados))
+  const insignias = CONTINENTES.filter((x) => completo(x.k, pintados))
+  return (
+    <button type="button" className="pinta-tarjeta" onClick={onAbrir}>
+      <span className="pinta-tarjeta-ic" aria-hidden="true">
+        🎨
+      </span>
+      <span>
+        <b>Pinta tu continente</b>
+        <small>
+          {insignias.length === CONTINENTES.length
+            ? '¡Toda América pintada! 🏅 Repásala cuando quieras'
+            : `${c.nombre}: ${pintadosDe(c.k, pintados)} de ${c.paises.length} países pintados`}
+          {insignias.length && insignias.length < CONTINENTES.length
+            ? ` · ${'🏅'.repeat(insignias.length)}`
+            : ''}
+        </small>
+      </span>
+      <i aria-hidden="true">▶</i>
+    </button>
+  )
+}
 
 /** Lo que dice cuando toca otro lugar del globo. */
 function pistaGlobo(q, tocado, intentos) {
@@ -121,6 +162,7 @@ export default function Explorador({ hijo, onVolver }) {
   const [sellos, setSellosS] = useState(() => leerSellos(hijo))
   const [viajeK, setViajeK] = useState(VIAJES[0].k)
   const [juego, setJuego] = useState(null)
+  const [pintando, setPintando] = useState(false)
   const setSellos = (s) => {
     setSellosS(s)
     guardarSellos(hijo, s)
@@ -143,6 +185,18 @@ export default function Explorador({ hijo, onVolver }) {
       aLaPrimera: 0,
       antes: sellosDelViaje(viajeK, sellos),
     })
+
+  if (pintando)
+    return (
+      <PintaContinente
+        hijo={hijo}
+        onVolver={() => {
+          // Pintar también sella el pasaporte: se vuelve a leer.
+          setSellosS(leerSellos(hijo))
+          setPintando(false)
+        }}
+      />
+    )
 
   if (juego) {
     const q = juego.ronda[juego.i]
@@ -240,6 +294,7 @@ export default function Explorador({ hijo, onVolver }) {
               mostrarFoco={juego.bien || juego.malas.length >= 3}
               marcado={juego.bien ? null : ultimaMala}
               onTocar={tocarGlobo}
+              puntos={PUNTOS}
             />
           ) : null}
         </div>
@@ -272,7 +327,7 @@ export default function Explorador({ hijo, onVolver }) {
             </p>
             {q.pais.nota ? <p className="expl-nota">📌 {q.pais.nota}</p> : null}
             {/* Después de cada acierto, el país y su capital en el globo. */}
-            {enGlobo ? null : <GloboPerezoso foco={q.pais} />}
+            {enGlobo ? null : <GloboPerezoso foco={q.pais} puntos={PUNTOS} />}
             <button
               type="button"
               className="expl-btn"
@@ -308,6 +363,8 @@ export default function Explorador({ hijo, onVolver }) {
             : `Viaja por el mundo con ${hijo.apodo}. Cada país que reconoces por su bandera y por su capital (a la primera) gana un sello en tu pasaporte.`}
         </p>
       </header>
+      <TarjetaPinta hijo={hijo} onAbrir={() => setPintando(true)} />
+      <p className="expl-sub">O juega por partes:</p>
       <div className="expl-viajes" role="tablist" aria-label="Viajes">
         {VIAJES.map((v) => (
           <button

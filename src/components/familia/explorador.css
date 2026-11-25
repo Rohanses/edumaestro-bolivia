@@ -456,3 +456,186 @@
   vertical-align: middle;
   background: #e6f6f4;
 }
+
+/* «Pinta tu continente» (25-11-2026) */
+.juegos-familia .pinta-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  padding: 14px;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(135deg, #1d3557, #2f6f9f);
+  box-shadow: 0 3px 0 #13233a;
+}
+.juegos-familia .pinta-tarjeta:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #13233a;
+}
+.juegos-familia .pinta-tarjeta-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 26px;
+  background: rgb(255 255 255 / 15%);
+}
+.juegos-familia .pinta-tarjeta > span:nth-child(2) {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.juegos-familia .pinta-tarjeta b {
+  font-family: var(--font-display);
+  font-size: 19px;
+}
+.juegos-familia .pinta-tarjeta small {
+  color: #d6e6f5;
+  font-weight: 700;
+  font-size: 13px;
+}
+.juegos-familia .pinta-tarjeta i {
+  font-style: normal;
+  font-size: 20px;
+}
+.juegos-familia .pinta-cab {
+  border-radius: 20px;
+  padding: 14px 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #1d3557, #2f6f9f);
+}
+.juegos-familia .pinta-cab h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+.juegos-familia .pinta-cab p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #e3eef8;
+}
+.juegos-familia .pinta-conts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.juegos-familia .pinta-conts .expl-viaje {
+  padding: 6px 2px;
+}
+.juegos-familia .pinta-conts .expl-viaje span {
+  font-size: 20px;
+}
+.juegos-familia .pinta-conts .expl-viaje b {
+  font-size: 11.5px;
+  line-height: 1.15;
+  text-align: center;
+}
+.juegos-familia .pinta-tira {
+  display: flex;
+  gap: 3px;
+}
+.juegos-familia .pinta-tira span {
+  flex: 1;
+  height: 16px;
+  border-radius: 3px;
+  background: #e2dccb center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+}
+.juegos-familia .pinta-pasos {
+  display: flex;
+  gap: 6px;
+}
+.juegos-familia .pinta-pasos span {
+  flex: 1;
+  padding: 5px 0;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-slate-500);
+  background: #ece6d6;
+}
+.juegos-familia .pinta-pasos span.on {
+  color: #fff;
+  background: #1d3557;
+}
+.juegos-familia .pinta-pasos span.ok {
+  color: #1f7a4a;
+  background: #d4ecdc;
+}
+.juegos-familia .pinta-repaso {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  color: #1d3557;
+}
+.juegos-familia .pinta-dice {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.juegos-familia .pinta-dice img {
+  flex: none;
+  width: auto;
+  height: 64px;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 20%));
+}
+.juegos-familia .pinta-dice p {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 8px;
+  border-radius: 18px 18px 18px 4px;
+  padding: 10px 12px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--color-slate-800);
+  background: var(--color-card);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+}
+/* La ayuda después de 3 errores: el país (o la islita) late en amarillo. */
+.juegos-familia .terraqueo-pais.brilla {
+  fill: #ffd84d;
+  stroke: #8a6a00;
+  stroke-width: 1;
+  animation: terraqueo-late 0.9s ease-in-out infinite alternate;
+}
+@keyframes terraqueo-late {
+  to {
+    fill: #ffb800;
+  }
+}
+.juegos-familia .terraqueo-punto-borde {
+  fill: rgb(233 220 184 / 35%);
+  stroke: #3d2a12;
+  stroke-width: 1;
+}
+.juegos-familia .terraqueo-punto.brilla .terraqueo-punto-borde {
+  fill: #ffd84d;
+  stroke-width: 1.6;
+}
+.juegos-familia .terraqueo-punto.marcado .terraqueo-punto-borde {
+  fill: #c9c2b4;
+  stroke: #8a2f28;
+}
+@media (prefers-reduced-motion: reduce) {
+  .juegos-familia .terraqueo-pais.brilla {
+    animation: none;
+  }
+}
+.juegos-familia .pinta .expl-bandera.grande {
+  justify-self: center;
+  width: min(220px, 60vw);
+}
+.juegos-familia .pinta-globo.mini .terraqueo {
+  width: min(190px, 52vw);
+}
