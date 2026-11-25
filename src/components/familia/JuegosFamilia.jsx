@@ -158,7 +158,8 @@ import Explorador, { TarjetaExplorador } from './Explorador.jsx'
 import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNavidena.jsx'
 import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
 import EscenaContar, { CajaHerramientas, TextoConLuz } from './EscenaContar.jsx'
-import { BotonOir, ChicoCtx, useChico, useKusiDice } from './chiquito.jsx'
+import { BotonOir } from './chiquito.jsx'
+import { ChicoCtx, useChico, useKusiDice } from './chiquitoVoz.js'
 import {
   escenaDe,
   iniciosDePalabras,
