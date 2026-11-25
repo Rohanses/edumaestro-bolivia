@@ -7,6 +7,7 @@ import Button from '../components/ui/Button.jsx'
 import JuegosFamilia from '../components/familia/JuegosFamilia.jsx'
 import FamiliaSecundaria from '../components/familia/FamiliaSecundaria.jsx'
 import PasarDeCurso from '../components/familia/PasarDeCurso.jsx'
+import JuegosParaImprimir from '../components/familia/JuegosParaImprimir.jsx'
 import {
   ETAPAS,
   MOMENTOS,
@@ -86,7 +87,7 @@ import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
 const NAV_INICIO = { vista: 'inicio', hijo: '' }
 // Las pantallas de un hijo dependen de cuál; las demás son las mismas para todos.
 const claveNav = (n) =>
-  ['aprendizajes', 'patio', 'aldea', 'actividad', 'actividadPropia'].includes(n.vista)
+  ['aprendizajes', 'patio', 'aldea', 'actividad', 'actividadPropia', 'imprimir'].includes(n.vista)
     ? `${n.vista}|${n.hijo}`
     : n.vista
 
@@ -251,7 +252,11 @@ export default function Familia() {
       ? null
       : (vista === 'vincular' || vista === 'nuevoHijo') && propios
         ? 'agregar'
-        : hayHijos && (vista === 'avance' || vista === 'agregar' || vista === 'talleres')
+        : hayHijos &&
+            (vista === 'avance' ||
+              vista === 'agregar' ||
+              vista === 'talleres' ||
+              vista === 'imprimir')
           ? 'papas'
           : hayHijos
             ? 'inicio'
@@ -263,6 +268,9 @@ export default function Familia() {
   const sinCamino = (hijos ?? []).filter(
     (h) => !jugadores.some((p) => p.codigo && p.codigo === h.codigo),
   )
+  // «Juegos para imprimir» es de un hijo: el que se tocó en «Todo para tu familia».
+  const conImprimir =
+    jugadores.find((h) => h.id === hijoActivo) ?? (jugadores.length === 1 ? jugadores[0] : null)
   const elegido = jugadores.length === 1 ? jugadores[0] : jugadores.find((h) => h.id === hijoActivo)
   // Los hijos con código del maestro que todavía no tienen su camino: es tarea
   // de los papás (elegir dónde viven, ver qué pidió el maestro).
@@ -498,13 +506,15 @@ export default function Familia() {
                   ? 'Para papá y mamá'
                   : vista === 'talleres'
                     ? 'Talleres para niños'
-                    : vista === 'inicio' && elegido
-                      ? `¡Hola, ${elegido.apodo}!`
-                      : vista === 'inicio' && jugadores.length > 1
-                        ? '¿Quién juega hoy?'
-                        : nombre
-                          ? `Hola, ${nombre}`
-                          : 'Espacio familia'
+                    : vista === 'imprimir'
+                      ? 'Juegos para imprimir'
+                      : vista === 'inicio' && elegido
+                        ? `¡Hola, ${elegido.apodo}!`
+                        : vista === 'inicio' && jugadores.length > 1
+                          ? '¿Quién juega hoy?'
+                          : nombre
+                            ? `Hola, ${nombre}`
+                            : 'Espacio familia'
       }
       grande={vista === 'inicio' && Boolean(elegido)}
       onSalir={signOut}
@@ -639,6 +649,15 @@ export default function Familia() {
           key={tallerInicial}
           inicial={tallerInicial}
           nombreHijo={jugadores.length === 1 ? jugadores[0].apodo : ''}
+        />
+      ) : null}
+
+      {hayHijos && vista === 'imprimir' && conImprimir ? (
+        <JuegosParaImprimir
+          key={conImprimir.id}
+          hijo={conImprimir}
+          estado={estadoDeHijo(conImprimir)}
+          onPase={profile?.rol === 'admin' ? null : cuenta.onRecargar}
         />
       ) : null}
 
