@@ -70,7 +70,8 @@ export default function EscenaContar({ escena, decir, resuelta = false }) {
 
   const todas = (lista, filtro = () => true) => lista.flat(2).filter(filtro)
   const resta = escena.tipo === 'resta'
-  const suma = escena.tipo === 'suma'
+  // Los grupos de la multiplicación se cuentan seguido, como la suma.
+  const suma = escena.tipo === 'suma' || escena.tipo === 'grupos'
 
   const tocar = (g, p, k) => {
     if (resuelta) return
@@ -159,9 +160,11 @@ export default function EscenaContar({ escena, decir, resuelta = false }) {
     : fase === 'contar'
       ? resta
         ? 'Toca cada uno para contar cuántos había.'
-        : suma
-          ? 'Toca cada uno: cuenta los dos grupos juntos.'
-          : 'Toca cada uno para contarlo.'
+        : escena.tipo === 'grupos'
+          ? 'Toca cada uno: cuenta todos los grupos seguido.'
+          : suma
+            ? 'Toca cada uno: cuenta los dos grupos juntos.'
+            : 'Toca cada uno para contarlo.'
       : fase === 'quitar'
         ? `Ahora toca ${escena.b === 1 ? 'el que se va' : `los ${escena.b} que se van`}.`
         : fase === 'recontar'

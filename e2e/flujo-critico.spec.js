@@ -35,7 +35,9 @@ test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) =
   const temas = dialogo.locator('button:has(h4)')
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
   await elegirTema(page, temas.nth(0))
-  await temas.nth(1).click()
+  // El segundo tema también puede estar usado (otra corrida lo dejó guardado):
+  // sin aceptar el aviso, «Listo» queda tapado (24-11-2026).
+  await elegirTema(page, temas.nth(1))
   await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
   // Con temas elegidos, el botón autocompleta el plan (objetivo + semanas).
@@ -184,7 +186,14 @@ test('con preguntas, una a la vez, llega al editor', async ({ page }) => {
   // Lo que venga después (formato o encabezado, sólo la primera vez) también
   // se pasa con el botón grande.
   const elegirTemas = page.getByRole('button', { name: 'Elegir temas', exact: true }).first()
-  for (let i = 0; i < 4 && !(await elegirTemas.isVisible()); i++) {
+  // Si el cuaderno de la cuenta llegó tarde, «para quién es» se pregunta al
+  // final en vez de saltar de pregunta (24-11-2026).
+  for (let i = 0; i < 5 && !(await elegirTemas.isVisible()); i++) {
+    if (await destino.isVisible()) {
+      await page.getByRole('button', { name: /Para otra persona/ }).click()
+      await page.waitForTimeout(400)
+      continue
+    }
     await page.getByRole('button', { name: /Siguiente|Armar mi plan/ }).click()
     await page.waitForTimeout(800)
   }
