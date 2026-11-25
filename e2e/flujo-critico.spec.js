@@ -35,7 +35,9 @@ test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) =
   const temas = dialogo.locator('button:has(h4)')
   await expect(temas.first()).toBeVisible({ timeout: 20_000 })
   await elegirTema(page, temas.nth(0))
-  await temas.nth(1).click()
+  // El segundo tema también puede estar usado (otra corrida lo dejó guardado):
+  // sin aceptar el aviso, «Listo» queda tapado (24-11-2026).
+  await elegirTema(page, temas.nth(1))
   await dialogo.getByRole('button', { name: 'Listo', exact: true }).click()
 
   // Con temas elegidos, el botón autocompleta el plan (objetivo + semanas).
