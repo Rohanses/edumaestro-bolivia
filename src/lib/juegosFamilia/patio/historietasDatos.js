@@ -1613,11 +1613,11 @@ export const HISTORIETAS = [
       "t": "g",
       "x": "¡Qué fresquita!",
       "p": [
-       3,
-       58
+       30,
+       12
       ],
-      "c": "ca",
-      "w": 28
+      "c": "cd",
+      "w": 26
      },
      {
       "t": "g",
@@ -1633,8 +1633,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "j1",
-    "tipo": "media",
-    "zoom": 2.4,
+    "tipo": "ancha",
+    "zoom": 1.92,
     "org": "50% 80%",
     "el": [
      {
@@ -1662,23 +1662,23 @@ export const HISTORIETAS = [
      },
      {
       "t": "g",
-      "x": "¡Tiremos la basura aquí, total, hay agua de sobra!",
+      "x": "Dejo el turril rebalsando, no importa.",
       "p": [
        3,
        6
       ],
       "c": "ci",
-      "w": 36
+      "w": 32
      },
      {
       "t": "g",
-      "x": "Dejá el turril rebalsando, no importa.",
+      "x": "¡Lavo mi moto aquí, total, hay agua de sobra!",
       "p": [
-       62,
+       58,
        6
       ],
       "c": "cd",
-      "w": 32
+      "w": 36
      }
     ]
    },
@@ -1775,8 +1775,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "j5",
-    "tipo": "media",
-    "zoom": 2.2,
+    "tipo": "ancha",
+    "zoom": 1.76,
     "org": "50% 80%",
     "el": [
      {
@@ -1845,7 +1845,7 @@ export const HISTORIETAS = [
    2,
    3
   ],
-  "listo": false
+  "listo": true
  },
  {
   "id": "noco",
@@ -1939,8 +1939,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "n3",
-    "tipo": "media",
-    "zoom": 2,
+    "tipo": "ancha",
+    "zoom": 1.6,
     "org": "50% 85%",
     "el": [
      {
@@ -1992,8 +1992,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "n4",
-    "tipo": "media",
-    "zoom": 1.8,
+    "tipo": "ancha",
+    "zoom": 1.44,
     "org": "30% 60%",
     "el": [
      {
@@ -2290,8 +2290,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "a3",
-    "tipo": "media",
-    "zoom": 2.2,
+    "tipo": "ancha",
+    "zoom": 1.76,
     "org": "45% 30%",
     "el": [
      {
@@ -2535,8 +2535,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "o2",
-    "tipo": "media",
-    "zoom": 2.2,
+    "tipo": "ancha",
+    "zoom": 1.76,
     "org": "75% 35%",
     "el": [
      {
@@ -2608,8 +2608,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "o4",
-    "tipo": "media",
-    "zoom": 2,
+    "tipo": "ancha",
+    "zoom": 1.6,
     "org": "60% 55%",
     "el": [
      {
@@ -2810,8 +2810,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "e3",
-    "tipo": "media",
-    "zoom": 2.4,
+    "tipo": "ancha",
+    "zoom": 1.92,
     "org": "50% 55%",
     "el": [
      {
@@ -2887,8 +2887,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "e5",
-    "tipo": "media",
-    "zoom": 2,
+    "tipo": "ancha",
+    "zoom": 1.6,
     "org": "30% 60%",
     "el": [
      {
@@ -3028,8 +3028,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "i2",
-    "tipo": "media",
-    "zoom": 2,
+    "tipo": "ancha",
+    "zoom": 1.6,
     "org": "25% 40%",
     "el": [
      {
@@ -3114,8 +3114,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "i4",
-    "tipo": "media",
-    "zoom": 1.8,
+    "tipo": "ancha",
+    "zoom": 1.44,
     "org": "85% 20%",
     "el": [
      {
@@ -3246,8 +3246,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "l1",
-    "tipo": "media",
-    "zoom": 2,
+    "tipo": "ancha",
+    "zoom": 1.6,
     "org": "35% 50%",
     "el": [
      {
@@ -3307,8 +3307,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "l2",
-    "tipo": "media",
-    "zoom": 2.2,
+    "tipo": "ancha",
+    "zoom": 1.76,
     "org": "35% 35%",
     "el": [
      {
@@ -3364,8 +3364,8 @@ export const HISTORIETAS = [
    },
    {
     "img": "l2",
-    "tipo": "media",
-    "zoom": 2,
+    "tipo": "ancha",
+    "zoom": 1.6,
     "org": "35% 50%",
     "el": [
      {
