@@ -1157,9 +1157,17 @@ function Palabras({ texto, n, luz, onPalabra }) {
     <span key={j}>
       <span
         className={`hc-pal ${luz && luz[0] === n && luz[1] === j ? 'on' : ''}`}
+        role="button"
+        tabIndex={0}
         onClick={(e) => {
           e.stopPropagation()
           onPalabra(w)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onPalabra(w)
+          }
         }}
       >
         {w}
