@@ -49,8 +49,8 @@ function decir(texto) {
   }
 }
 
-const VIAJE_DE = { sud: 'Sudamérica', ame: 'América', mun: '' }
-// Las islitas del Caribe que el mapa no dibuja: el globo las pone como un punto.
+const VIAJE_DE = { sud: 'Sudamérica', ame: 'América', eur: 'Europa', mun: '' }
+// Las islitas y los países chiquitos que el mapa no dibuja: el globo los pone como un punto.
 const PUNTOS = TODOS.filter((p) => SIN_FORMA.includes(p.cod))
 
 /**
@@ -70,7 +70,7 @@ function TarjetaPinta({ hijo, onAbrir }) {
         <b>Pinta tu continente</b>
         <small>
           {insignias.length === CONTINENTES.length
-            ? '¡Toda América pintada! 🏅 Repásala cuando quieras'
+            ? '¡América y Europa pintadas! 🏅 Repásalas cuando quieras'
             : `${c.nombre}: ${pintadosDe(c.k, pintados)} de ${c.paises.length} países pintados`}
           {insignias.length && insignias.length < CONTINENTES.length
             ? ` · ${'🏅'.repeat(insignias.length)}`
