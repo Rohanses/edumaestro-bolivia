@@ -13,10 +13,14 @@ import {
 import {
   CONTINENTES,
   DIFERENCIA,
+  GRUPOS,
   armarTramo,
   completo,
+  conRepaso,
   continenteActual,
   continenteDe,
+  grupoCompleto,
+  grupoDe,
   guardarPintados,
   leerPintados,
   pintadosDe,
@@ -119,15 +123,21 @@ export default function PintaContinente({ hijo, onVolver }) {
   const vistaCont = { centro: cont.centro, zoomBase: cont.zoom, puntos: PUNTOS }
 
   const it = juego?.tramo[juego.i]
-  // El primer paso de cada país (el repaso es una sola pregunta).
-  const paso = juego?.paso ?? (it ? (it.tipo === 'repaso' ? 'repaso' : 'bandera') : null)
+  const repaso = it?.tipo === 'repaso'
+  // El primer paso de cada país. El repaso es una sola pregunta, que va
+  // cambiando: bandera, globo o capital.
+  const paso = juego?.paso ?? (it ? (repaso ? it.modo : 'bandera') : null)
   // En 1.° y 2.° cada consigna se dice en voz alta.
   const consigna = !it
     ? ''
-    : it.tipo === 'repaso'
-      ? chico
-        ? `Repaso. ¿Cuál es la bandera de ${it.pais.nombre}?`
-        : `Repaso. ¿Cuál es la capital de ${it.pais.nombre}?`
+    : repaso && paso !== 'listo'
+      ? paso === 'globo'
+        ? `Repaso. ¿Dónde está ${it.pais.nombre}? Tócalo en el globo.`
+        : paso === 'capital'
+          ? `Repaso. ¿Cuál es la capital de ${it.pais.nombre}?`
+          : chico
+            ? `Repaso. ¿Cuál es la bandera de ${it.pais.nombre}?`
+            : 'Repaso. ¿De qué país es esta bandera?'
       : paso === 'bandera'
         ? chico
           ? `Busca la bandera de ${it.pais.nombre}.`
@@ -149,6 +159,7 @@ export default function PintaContinente({ hijo, onVolver }) {
       i: 0,
       paso: null,
       malas: [],
+      fallos: 0,
       primera: {},
       nuevos: 0,
       completoAntes: completo(k, pintados),
@@ -171,8 +182,32 @@ export default function PintaContinente({ hijo, onVolver }) {
             su capital. Entonces se pinta con su bandera.
           </p>
         </header>
-        <div className="pinta-conts" role="tablist" aria-label="Continentes">
-          {CONTINENTES.map((c) => (
+        <div className="pinta-grupos" role="group" aria-label="Continente">
+          {GRUPOS.map((g) => {
+            const n = g.regiones.reduce((a, c) => a + pintadosDe(c.k, pintados), 0)
+            const total = g.regiones.reduce((a, c) => a + c.paises.length, 0)
+            return (
+              <button
+                key={g.k}
+                type="button"
+                aria-pressed={g.k === cont.grupo}
+                className={g.k === cont.grupo ? 'activo' : ''}
+                onClick={() =>
+                  g.k !== cont.grupo &&
+                  setContK((g.regiones.find((c) => !completo(c.k, pintados)) ?? g.regiones[0]).k)
+                }
+              >
+                <span aria-hidden="true">{grupoCompleto(g.k, pintados) ? '🏅' : g.ic}</span>{' '}
+                {g.nombre}{' '}
+                <small>
+                  {n} / {total}
+                </small>
+              </button>
+            )
+          })}
+        </div>
+        <div className="pinta-conts" role="tablist" aria-label="Regiones">
+          {grupoDe(cont.grupo).regiones.map((c) => (
             <button
               key={c.k}
               type="button"
@@ -225,6 +260,9 @@ export default function PintaContinente({ hijo, onVolver }) {
   // ---------- fin del tramo ----------
   if (!it) {
     const recien = !juego.completoAntes && completo(contK, pintados)
+    // Con la última región, el continente entero (toda América, toda Europa).
+    const grupoRecien = recien && grupoCompleto(cont.grupo, pintados)
+    const g = grupoDe(cont.grupo)
     const sig = CONTINENTES.find((c) => !completo(c.k, pintados))
     const n = pintadosDe(contK, pintados)
     return (
@@ -233,8 +271,19 @@ export default function PintaContinente({ hijo, onVolver }) {
           <div className="expl-fin-ic" aria-hidden="true">
             {recien ? '🏅' : '🎨'}
           </div>
-          <h2>{recien ? `¡Completaste ${cont.nombre}!` : '¡Tramo terminado!'}</h2>
-          {recien ? (
+          <h2>
+            {grupoRecien
+              ? `¡Pintaste toda ${g.nombre}!`
+              : recien
+                ? `¡Completaste ${cont.nombre}!`
+                : '¡Tramo terminado!'}
+          </h2>
+          {grupoRecien ? (
+            <p>
+              Todos los países de {g.nombre} están pintados con su bandera. Ganaste la insignia{' '}
+              <b>Explorador de {g.nombre}</b>.
+            </p>
+          ) : recien ? (
             <p>
               Todos sus países están pintados con su bandera. Ganaste la insignia{' '}
               <b>Explorador de {cont.nombre}</b>.
@@ -276,7 +325,13 @@ export default function PintaContinente({ hijo, onVolver }) {
   const p = it.pais
   const malas = juego.malas
   const ultima = malas.at(-1)
-  const mal = (x) => setJuego({ ...juego, malas: [...malas, x] })
+  const mal = (x) => setJuego({ ...juego, malas: [...malas, x], fallos: juego.fallos + 1 })
+  // El repaso termina con una sola respuesta; lo que le costó ordena los
+  // próximos repasos (primero lo que más le cuesta).
+  const terminarRepaso = () => {
+    setPintados({ ...pintados, [p.cod]: conRepaso(pintados[p.cod], malas.length === 0) })
+    avanzar('listo')
+  }
   const avanzar = (paso2, extra = {}) => setJuego({ ...juego, paso: paso2, malas: [], ...extra })
   const marcarPrimera = (que) => ({ primera: { ...juego.primera, [que]: malas.length === 0 } })
 
@@ -286,7 +341,8 @@ export default function PintaContinente({ hijo, onVolver }) {
     s = anotar(s, { modo: 'bandera', pais: p }, primera.bandera, { soloBandera: chico })
     if (!chico) s = anotar(s, { modo: 'capital', pais: p }, primera.capital)
     guardarSellos(hijo, s)
-    setPintados({ ...pintados, [p.cod]: true })
+    // 1 + los errores que tuvo con este país: el repaso empieza por los que más costaron.
+    setPintados({ ...pintados, [p.cod]: 1 + juego.fallos })
     setJuego({ ...juego, paso: 'listo', malas: [], primera, nuevos: juego.nuevos + 1 })
   }
 
@@ -297,7 +353,7 @@ export default function PintaContinente({ hijo, onVolver }) {
       if (chico) decir(`Esa es la bandera de ${op.nombre}. Busca otra.`)
       return mal(op.cod)
     }
-    if (paso === 'repaso') return avanzar('listo')
+    if (repaso) return terminarRepaso()
     if (paso === 'bandera') {
       if (chico) decir(`¡Muy bien! Ahora busca ${p.nombre} en el globo.`)
       return avanzar('globo', marcarPrimera('bandera'))
@@ -312,6 +368,7 @@ export default function PintaContinente({ hijo, onVolver }) {
       return mal(iso ?? 'mar')
     }
     if (chico) decir(`¡Muy bien! Ahí está ${p.nombre}.`)
+    if (repaso) return terminarRepaso()
     avanzar('capital')
   }
   function textoGlobo(tocado, n) {
@@ -322,20 +379,27 @@ export default function PintaContinente({ hijo, onVolver }) {
     return `${dicho} Pista: ${pistaPinta(p, pintados)}`
   }
 
-  const siguiente = () => setJuego({ ...juego, i: juego.i + 1, paso: null, malas: [], primera: {} })
-  const opsBanderas = (paso === 'bandera' || paso === 'repaso') && chico
-  const opsCapital = paso === 'capital' || (paso === 'repaso' && !chico)
+  const siguiente = () =>
+    setJuego({ ...juego, i: juego.i + 1, paso: null, malas: [], fallos: 0, primera: {} })
+  const opsBanderas = paso === 'bandera' && chico
+  const opsCapital = paso === 'capital'
   let error = null
+  // La bandera del país que eligió por error, para que compare: antes decía
+  // «Esa es la bandera de Argentina» con la de Bolivia en la pantalla.
+  let banderaMala = null
   if (ultima !== undefined) {
     const o = TODOS.find((x) => x.cod === ultima)
     if (paso === 'globo') error = textoGlobo(ultima, malas.length)
     else if (opsCapital && o) error = `${o.capital} es la capital de ${o.nombre}. Prueba otra vez.`
-    else if (o)
+    else if (o && chico) error = `Esa es la bandera de ${o.nombre}. Busca otra.`
+    else if (o) {
+      banderaMala = o.cod
       error =
-        `Esa es la bandera de ${o.nombre}. ` +
+        `No es ${o.nombre}: la bandera de ${o.nombre} es esta. ` +
         (Number(hijo.grado) >= 5 && DIFERENCIA[p.cod]
           ? DIFERENCIA[p.cod]
-          : 'Mira bien los colores.')
+          : 'Compárala con la de arriba y prueba otra vez.')
+    }
   }
 
   return (
@@ -358,31 +422,31 @@ export default function PintaContinente({ hijo, onVolver }) {
           onTocar={paso === 'globo' ? tocarGlobo : undefined}
           marcado={paso === 'globo' ? ultima : null}
           brilla={paso === 'globo' && malas.length >= 3 ? p.iso : null}
-          pintados={listaPintados}
+          // En el repaso del globo, el país que busca no muestra su bandera:
+          // si no, bastaría con reconocer la bandera pintada.
+          pintados={
+            repaso && paso === 'globo'
+              ? listaPintados.filter((x) => x.cod !== p.cod)
+              : listaPintados
+          }
           {...vistaCont}
         />
       </div>
       {it.tipo === 'pintar' ? <Pasos paso={paso} /> : <p className="pinta-repaso">🔁 Repaso</p>}
 
       {paso === 'bandera' && !chico ? <Bandera cod={p.cod} grande /> : null}
-      {paso === 'repaso' && !chico ? (
-        <div className="expl-pais">
-          <Bandera cod={p.cod} />
-          <b>{p.nombre}</b>
-        </div>
-      ) : null}
 
       {paso === 'listo' ? (
         <Dice
           voz={
             it.tipo === 'repaso'
-              ? `¡Muy bien! La capital de ${p.nombre} es ${p.capital}.`
+              ? `¡Muy bien! Es ${p.nombre} y su capital es ${p.capital}.`
               : `¡${p.nombre} ya está pintado! Su capital es ${p.capital}.`
           }
         >
           {it.tipo === 'repaso' ? (
             <>
-              ¡Muy bien! La capital de <b>{p.nombre}</b> es <b>{p.capital}</b>.
+              ¡Muy bien! Es <b>{p.nombre}</b> y su capital es <b>{p.capital}</b>.
             </>
           ) : (
             <>
@@ -395,7 +459,7 @@ export default function PintaContinente({ hijo, onVolver }) {
       )}
       {paso === 'listo' && p.nota ? <p className="expl-nota">📌 {p.nota}</p> : null}
 
-      {paso === 'capital' && chico ? (
+      {paso === 'capital' && chico && !repaso ? (
         <button
           type="button"
           className="expl-btn"
@@ -405,7 +469,7 @@ export default function PintaContinente({ hijo, onVolver }) {
         </button>
       ) : null}
 
-      {(paso === 'bandera' || paso === 'repaso' || (paso === 'capital' && !chico)) && it.ops ? (
+      {(paso === 'bandera' || (paso === 'capital' && !(chico && !repaso))) && it.ops ? (
         <div className={`expl-ops ${opsBanderas ? 'banderas' : ''}`}>
           {it.ops.map((o) => {
             const esMala = malas.includes(o.cod)
@@ -429,6 +493,7 @@ export default function PintaContinente({ hijo, onVolver }) {
       ) : null}
       {error && paso !== 'listo' ? (
         <div className="expl-mal" role="status">
+          {banderaMala ? <Bandera cod={banderaMala} /> : null}
           <p>{error}</p>
         </div>
       ) : null}
