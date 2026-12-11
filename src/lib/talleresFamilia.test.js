@@ -77,3 +77,47 @@ describe('talleres para niños', () => {
     expect(avanceDelTaller(lecciones, ['l1', 'l2', 'l3']).sigue).toBe(null)
   })
 })
+
+describe('talleres por curso (11-12-2026)', () => {
+  it('escribe el curso con su nivel', async () => {
+    const { cursoTexto } = await import('./talleresFamilia.js')
+    expect(cursoTexto({ edad_min: 6, edad_max: 6 })).toBe('1.° de Primaria')
+    expect(cursoTexto({ edad_min: 6, edad_max: 9 })).toBe('1.° a 4.° de Primaria')
+    expect(cursoTexto({ edad_min: 4, edad_max: 5 })).toBe('4 a 5 años')
+    expect(cursoTexto({})).toBe('')
+  })
+  it('a cada hijo le tocan los de su curso', async () => {
+    const { talleresDeLosHijos } = await import('./talleresFamilia.js')
+    const l = [
+      { id: 'a', edad_min: 6, edad_max: 6 },
+      { id: 'b', edad_min: 11, edad_max: 11 },
+      { id: 'c' },
+    ]
+    const ids = (hs) => talleresDeLosHijos(l, hs).map((t) => t.id)
+    expect(ids([{ nivel: 'Primaria', grado: 1 }])).toEqual(['a', 'c'])
+    expect(ids([{ nivel: 'Primaria', grado: 6 }])).toEqual(['b', 'c'])
+    expect(ids([{ nivel: 'Secundaria', grado: 1 }])).toEqual(['c'])
+    expect(ids([])).toEqual(['a', 'b', 'c'])
+  })
+})
+
+describe('catálogo de talleres listos', () => {
+  it('dos por curso, de 1.° a 6.°, con 4 lecciones completas', async () => {
+    const { TALLERES_CATALOGO, filaDelCatalogo } = await import('./talleresCatalogo.js')
+    const { cursoTexto, tallerEnCasa } = await import('./talleresFamilia.js')
+    for (let g = 1; g <= 6; g++)
+      expect(TALLERES_CATALOGO.filter((c) => c.grado === g)).toHaveLength(2)
+    expect(new Set(TALLERES_CATALOGO.map((c) => c.titulo)).size).toBe(TALLERES_CATALOGO.length)
+    for (const c of TALLERES_CATALOGO) {
+      expect(c.lecciones).toHaveLength(4)
+      for (const l of c.lecciones) {
+        expect(l.titulo && l.texto && l.actividad).toBeTruthy()
+      }
+      const fila = filaDelCatalogo(c)
+      expect(cursoTexto(fila)).toBe(`${c.grado}.° de Primaria`)
+      expect(fila.publicado).toBe(true)
+      expect(fila.precio_bs).toBe(0)
+      expect(tallerEnCasa(fila)).toBe(true)
+    }
+  })
+})

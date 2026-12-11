@@ -649,6 +649,7 @@ export default function Familia() {
           key={tallerInicial}
           inicial={tallerInicial}
           nombreHijo={jugadores.length === 1 ? jugadores[0].apodo : ''}
+          hijos={jugadores}
         />
       ) : null}
 

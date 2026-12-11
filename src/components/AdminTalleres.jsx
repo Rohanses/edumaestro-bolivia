@@ -11,7 +11,8 @@ import {
   guardarLeccion,
   guardarTaller,
 } from '../lib/talleresQueries.js'
-import { edadTexto, fechasTexto, idYoutube, precioTexto } from '../lib/talleresFamilia.js'
+import { cursoTexto, fechasTexto, idYoutube, precioTexto } from '../lib/talleresFamilia.js'
+import { TALLERES_CATALOGO, filaDelCatalogo, yaPublicado } from '../lib/talleresCatalogo.js'
 
 const tallerNuevo = () => ({
   titulo: '',
@@ -131,8 +132,17 @@ export default function AdminTalleres() {
     onChange: (e) => setLeccion({ ...leccion, [k]: e.target.value }),
   })
 
+  const publicarListo = (c) =>
+    conGuardado(async () => {
+      const orden = (datos.talleres.at(-1)?.orden ?? 0) + 1
+      const id = await guardarTaller(null, filaDelCatalogo(c, orden))
+      for (const [i, l] of c.lecciones.entries())
+        await guardarLeccion(id, null, { ...l, orden: i + 1, video_url: '' })
+    }, `«${c.titulo}» publicado ✓`)
+
   return (
     <div className="space-y-3">
+      <TalleresListos talleres={datos.talleres} guardando={guardando} onPublicar={publicarListo} />
       <button
         type="button"
         onClick={() => setTaller(tallerNuevo())}
@@ -164,7 +174,7 @@ export default function AdminTalleres() {
                 </div>
                 <p className="mt-1 text-sm font-semibold text-slate-800">{t.titulo}</p>
                 <p className="text-xs text-slate-500">
-                  {[edadTexto(t), t.dia_practica, t.lugar, fechasTexto(t)]
+                  {[cursoTexto(t), t.dia_practica, t.lugar, fechasTexto(t)]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
@@ -368,5 +378,105 @@ export default function AdminTalleres() {
         )}
       </Modal>
     </div>
+  )
+}
+
+/**
+ * Los talleres que Claude dejó escritos (lib/talleresCatalogo.js): el dueño
+ * sólo elige cuáles publicar (11-12-2026). Publicar copia el taller y sus
+ * lecciones a la base; después se edita, oculta o borra como cualquier otro.
+ */
+function TalleresListos({ talleres, guardando, onPublicar }) {
+  const [abierto, setAbierto] = useState(false)
+  const [ver, setVer] = useState('')
+  const faltan = TALLERES_CATALOGO.filter((c) => !yaPublicado(c, talleres)).length
+  return (
+    <Card className="space-y-2 p-3">
+      <button
+        type="button"
+        onClick={() => setAbierto((x) => !x)}
+        aria-expanded={abierto}
+        className="flex w-full items-center justify-between gap-2 text-left"
+      >
+        <span>
+          <span className="block text-sm font-semibold text-slate-800">
+            ✨ Talleres listos para elegir
+          </span>
+          <span className="block text-xs text-slate-500">
+            {TALLERES_CATALOGO.length} talleres de 1.° a 6.° de Primaria, con sus lecciones ·{' '}
+            {faltan} sin publicar
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-primary">
+          {abierto ? '▴' : '▾'}
+        </span>
+      </button>
+      {abierto ? (
+        <>
+          <p className="text-xs text-slate-500">
+            Toca «Publicar» en los que quieras: las familias los ven al momento, gratis y para hacer
+            en casa. Si después consigues día y lugar para la práctica, edítalo abajo y agrégalos.
+          </p>
+          {[1, 2, 3, 4, 5, 6].map((g) => (
+            <div key={g} className="space-y-1.5">
+              <p className="pt-1 text-xs font-bold uppercase tracking-wide text-slate-500">
+                {g}.° de Primaria
+              </p>
+              {TALLERES_CATALOGO.filter((c) => c.grado === g).map((c) => {
+                const listo = yaPublicado(c, talleres)
+                return (
+                  <div key={c.clave} className="rounded-xl bg-slate-50 p-2.5">
+                    <div className="flex items-start gap-2.5">
+                      <span aria-hidden="true" className="text-2xl">
+                        {c.emoji}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-slate-800">{c.titulo}</p>
+                        <p className="text-xs leading-snug text-slate-600">{c.descripcion}</p>
+                        <button
+                          type="button"
+                          onClick={() => setVer((x) => (x === c.clave ? '' : c.clave))}
+                          className="mt-1 text-xs font-medium text-primary hover:underline"
+                        >
+                          {ver === c.clave
+                            ? 'Ocultar lecciones'
+                            : `Ver las ${c.lecciones.length} lecciones`}
+                        </button>
+                      </div>
+                      {listo ? (
+                        <Badge variant="green">publicado</Badge>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={guardando}
+                          onClick={() => onPublicar(c)}
+                          className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-dark disabled:opacity-50"
+                        >
+                          Publicar
+                        </button>
+                      )}
+                    </div>
+                    {ver === c.clave ? (
+                      <ol className="mt-2 space-y-1.5 border-t border-border pt-2 text-xs text-slate-700">
+                        <li className="text-slate-500">🎒 {c.llevar}</li>
+                        {c.lecciones.map((l, i) => (
+                          <li key={l.titulo}>
+                            <b>
+                              {i + 1}. {l.titulo}
+                            </b>{' '}
+                            — {l.texto}
+                            <span className="block text-slate-500">✏️ {l.actividad}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : null}
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </>
+      ) : null}
+    </Card>
   )
 }
