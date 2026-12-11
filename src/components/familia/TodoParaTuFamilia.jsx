@@ -11,7 +11,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { imgProducto, productosParaHijos } from '../../lib/familiaProductos.js'
 import {
   avanceDelTaller,
-  edadTexto,
+  cursoTexto,
+  tallerEnCasa,
+  talleresDeLosHijos,
   enlaceInscripcion,
   esGratis,
   fechasTexto,
@@ -190,7 +192,9 @@ function FilaTaller({ t, onAbrir }) {
           {t.titulo}
         </span>
         <span className="block text-xs leading-snug text-slate-500">
-          {[t.dia_practica, edadTexto(t)].filter(Boolean).join(' · ')}
+          {[tallerEnCasa(t) ? 'En casa' : t.dia_practica, cursoTexto(t)]
+            .filter(Boolean)
+            .join(' · ')}
         </span>
       </span>
       <Etiqueta
@@ -217,7 +221,9 @@ function useTalleres() {
 
 export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTalleres }) {
   const grupos = useMemo(() => productosParaHijos(hijos, estadoDe), [hijos, estadoDe])
-  const talleres = useTalleres()
+  const todos = useTalleres()
+  // Sólo los del curso de sus hijos: a un papá de 1.° no le sirve uno de 6.°.
+  const talleres = todos && talleresDeLosHijos(todos, hijos)
   return (
     <section className="flex flex-col gap-3">
       <h2 className="px-1 pt-2 font-display text-2xl font-black text-slate-800">
@@ -348,6 +354,7 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
   const av = avanceDelTaller(t.lecciones, hechas)
   const [abierta, setAbierta] = useState(av.sigue?.id ?? '')
   const wa = enlaceInscripcion(t, nombreHijo)
+  const enCasa = tallerEnCasa(t)
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-sm">
@@ -359,7 +366,7 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
             {t.titulo}
           </h2>
           <p className="text-xs text-slate-500">
-            {[edadTexto(t), fechasTexto(t)].filter(Boolean).join(' · ')}
+            {[cursoTexto(t), fechasTexto(t)].filter(Boolean).join(' · ')}
           </p>
         </div>
         <Etiqueta
@@ -371,19 +378,28 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
           {t.descripcion}
         </p>
       ) : null}
-      <div className="grid grid-cols-2 gap-2">
+      {enCasa ? (
         <div className="rounded-2xl bg-primary/5 p-3 text-xs leading-snug text-slate-700">
-          <b className="block font-display text-sm text-slate-800">📱 En la app</b>
+          <b className="block font-display text-sm text-slate-800">🏠 Se hace en casa</b>
           {av.total
-            ? `${av.total} ${av.total === 1 ? 'lección corta' : 'lecciones cortas'} antes de la práctica.`
+            ? `${av.total} ${av.total === 1 ? 'lección corta' : 'lecciones cortas'}: lean juntos y hagan la actividad de cada una, a su ritmo.`
             : 'Las lecciones se publican pronto.'}
         </div>
-        <div className="rounded-2xl bg-amber-50 p-3 text-xs leading-snug text-slate-700">
-          <b className="block font-display text-sm text-slate-800">👐 En persona</b>
-          {t.dia_practica || 'Un día a la semana'}
-          {t.lugar ? `, ${t.lugar}` : ''}.
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-2xl bg-primary/5 p-3 text-xs leading-snug text-slate-700">
+            <b className="block font-display text-sm text-slate-800">📱 En la app</b>
+            {av.total
+              ? `${av.total} ${av.total === 1 ? 'lección corta' : 'lecciones cortas'} antes de la práctica.`
+              : 'Las lecciones se publican pronto.'}
+          </div>
+          <div className="rounded-2xl bg-amber-50 p-3 text-xs leading-snug text-slate-700">
+            <b className="block font-display text-sm text-slate-800">👐 En persona</b>
+            {t.dia_practica || 'Un día a la semana'}
+            {t.lugar ? `, ${t.lugar}` : ''}.
+          </div>
         </div>
-      </div>
+      )}
       {av.total ? (
         <section className="rounded-2xl bg-card px-3 py-2.5 shadow-sm">
           <p className="px-1 font-display text-base font-black text-slate-800">
@@ -410,18 +426,27 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
           </ol>
         </section>
       ) : null}
-      <section className="flex flex-col gap-1 rounded-2xl bg-amber-50 p-3.5">
-        <h3 className="font-display text-base font-black text-slate-800">👐 La práctica</h3>
-        {t.dia_practica ? (
-          <p className="text-sm text-slate-700">
-            <b>{t.dia_practica}</b>
-            {fechasTexto(t) ? ` · ${fechasTexto(t)}` : ''}
-          </p>
-        ) : null}
-        {t.lugar ? <p className="text-sm text-slate-700">📍 {t.lugar}</p> : null}
-        {t.llevar ? <p className="text-sm text-slate-700">🎒 Llevar: {t.llevar}</p> : null}
-        {t.cupos ? <p className="text-xs text-slate-500">{t.cupos} cupos</p> : null}
-      </section>
+      {enCasa ? (
+        t.llevar ? (
+          <section className="rounded-2xl bg-amber-50 p-3.5 text-sm text-slate-700">
+            <h3 className="font-display text-base font-black text-slate-800">🎒 Qué necesitan</h3>
+            {t.llevar}
+          </section>
+        ) : null
+      ) : (
+        <section className="flex flex-col gap-1 rounded-2xl bg-amber-50 p-3.5">
+          <h3 className="font-display text-base font-black text-slate-800">👐 La práctica</h3>
+          {t.dia_practica ? (
+            <p className="text-sm text-slate-700">
+              <b>{t.dia_practica}</b>
+              {fechasTexto(t) ? ` · ${fechasTexto(t)}` : ''}
+            </p>
+          ) : null}
+          {t.lugar ? <p className="text-sm text-slate-700">📍 {t.lugar}</p> : null}
+          {t.llevar ? <p className="text-sm text-slate-700">🎒 Llevar: {t.llevar}</p> : null}
+          {t.cupos ? <p className="text-xs text-slate-500">{t.cupos} cupos</p> : null}
+        </section>
+      )}
       {t.mapa_url ? (
         <a
           href={t.mapa_url}
@@ -447,11 +472,11 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
 }
 
 /** La lista de talleres y, al tocar uno, su página. */
-export function Talleres({ inicial = '', nombreHijo = '' }) {
+export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
   const [lista, setLista] = useState(null)
   const [hechas, setHechas] = useState(() => new Set())
   const [abierto, setAbierto] = useState(inicial)
-  const [soloGratis, setSoloGratis] = useState(false)
+  const [filtro, setFiltro] = useState(hijos.length ? 'curso' : 'todos')
   useEffect(() => {
     let vivo = true
     Promise.all([fetchTalleres(), fetchMiAvanceTalleres().catch(() => [])])
@@ -491,7 +516,12 @@ export function Talleres({ inicial = '', nombreHijo = '' }) {
         <DetalleTaller t={t} nombreHijo={nombreHijo} hechas={hechas} onMarcar={marcar} />
       </div>
     )
-  const visibles = soloGratis ? lista.filter(esGratis) : lista
+  const visibles =
+    filtro === 'gratis'
+      ? lista.filter(esGratis)
+      : filtro === 'curso'
+        ? talleresDeLosHijos(lista, hijos)
+        : lista
   if (!lista.length)
     return (
       <p className="rounded-2xl bg-card p-5 text-center text-sm text-slate-600 shadow-sm">
@@ -502,21 +532,29 @@ export function Talleres({ inicial = '', nombreHijo = '' }) {
     <div className="flex flex-col gap-3">
       <div className="flex gap-1.5">
         {[
-          [false, 'Todos'],
-          [true, 'Gratis'],
+          ...(hijos.length
+            ? [['curso', hijos.length === 1 ? 'De su curso' : 'De sus cursos']]
+            : []),
+          ['todos', 'Todos'],
+          ['gratis', 'Gratis'],
         ].map(([v, txt]) => (
           <button
-            key={txt}
+            key={v}
             type="button"
-            onClick={() => setSoloGratis(v)}
+            onClick={() => setFiltro(v)}
             className={`rounded-full px-3 py-1.5 text-xs font-bold ${
-              soloGratis === v ? 'bg-slate-800 text-white' : 'bg-card text-slate-600 shadow-sm'
+              filtro === v ? 'bg-slate-800 text-white' : 'bg-card text-slate-600 shadow-sm'
             }`}
           >
             {txt}
           </button>
         ))}
       </div>
+      {!visibles.length ? (
+        <p className="rounded-2xl bg-card p-4 text-center text-sm text-slate-600 shadow-sm">
+          Todavía no hay talleres de este curso. Toca «Todos» para ver los demás.
+        </p>
+      ) : null}
       <div className="grid items-start gap-3 md:grid-cols-2">
         {visibles.map((x) => {
           const wa = enlaceInscripcion(x, nombreHijo)
@@ -547,12 +585,13 @@ export function Talleres({ inicial = '', nombreHijo = '' }) {
                 </span>
               </button>
               <ul className="flex flex-col gap-0.5 text-[13px] leading-snug text-slate-700">
-                {edadTexto(x) || x.cupos ? (
+                {cursoTexto(x) || x.cupos ? (
                   <li>
                     👧{' '}
-                    {[edadTexto(x), x.cupos ? `${x.cupos} cupos` : ''].filter(Boolean).join(' · ')}
+                    {[cursoTexto(x), x.cupos ? `${x.cupos} cupos` : ''].filter(Boolean).join(' · ')}
                   </li>
                 ) : null}
+                {tallerEnCasa(x) ? <li>🏠 Se hace en casa</li> : null}
                 {n ? <li>📱 {n === 1 ? '1 lección' : `${n} lecciones`} en la app</li> : null}
                 {x.dia_practica || x.lugar ? (
                   <li>📍 {[x.dia_practica, x.lugar].filter(Boolean).join(' · ')}</li>
