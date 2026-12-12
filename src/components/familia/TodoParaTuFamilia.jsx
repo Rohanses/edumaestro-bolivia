@@ -12,7 +12,7 @@ import { imgProducto, productosParaHijos } from '../../lib/familiaProductos.js'
 import {
   avanceDelTaller,
   cursoTexto,
-  tallerEnCasa,
+  practicaDe,
   talleresDeLosHijos,
   enlaceInscripcion,
   esGratis,
@@ -215,7 +215,7 @@ function FilaTaller({ t, onAbrir }) {
           {t.titulo}
         </span>
         <span className="block text-xs leading-snug text-slate-500">
-          {[tallerEnCasa(t) ? 'En casa' : t.dia_practica, cursoTexto(t)]
+          {['App + práctica', t.dia_practica || practicaDe(t).modo, cursoTexto(t)]
             .filter(Boolean)
             .join(' · ')}
         </span>
@@ -306,6 +306,7 @@ export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTa
 
 function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
   const yt = idYoutube(l.video_url)
+  const practica = nivelDeLeccion(l).practica
   return (
     <li className="border-b border-border last:border-b-0">
       <button
@@ -319,9 +320,14 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
             hecha ? 'bg-success text-white' : 'bg-slate-100 text-slate-500'
           }`}
         >
-          {hecha ? '✓' : n}
+          {hecha ? '✓' : practica ? '👐' : n}
         </span>
         <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">
+          {practica ? (
+            <span className="mr-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+              Práctica en vivo
+            </span>
+          ) : null}
           {nivelDeLeccion(l).titulo}
         </span>
         <span aria-hidden="true" className="text-primary">
@@ -355,7 +361,7 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
           ) : null}
           {l.actividad ? (
             <p className="rounded-xl bg-primary/5 p-2.5 text-sm leading-relaxed text-slate-700">
-              <b>✏️ Para hacer:</b> {l.actividad}
+              <b>{practica ? '🎒 Para la práctica:' : '✏️ Para hacer:'}</b> {l.actividad}
             </p>
           ) : null}
           <button
@@ -390,6 +396,48 @@ function porNiveles(orden) {
   return grupos
 }
 
+/** El link de la clase virtual: se copia para pegarlo en WhatsApp o se abre directo. */
+function ClaseVirtual({ link }) {
+  const [copiado, setCopiado] = useState(false)
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(link)
+    } catch {
+      // Sin permiso de portapapeles (algunos celulares): se selecciona a mano.
+      window.prompt('Copia el link de la clase:', link)
+      return
+    }
+    setCopiado(true)
+    setTimeout(() => setCopiado(false), 2500)
+  }
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-sm text-slate-700">
+        💻 <b>Clase virtual:</b>
+      </p>
+      <p className="break-all rounded-xl bg-card px-3 py-2 font-mono text-xs text-slate-700">
+        {link}
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={copiar}
+          className="rounded-xl border-[1.5px] border-border bg-card py-2.5 text-sm font-bold text-primary"
+        >
+          {copiado ? '✓ Copiado' : '📋 Copiar link'}
+        </button>
+        <a
+          href={link}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-xl bg-primary py-2.5 text-center text-sm font-bold text-white"
+        >
+          Entrar a la clase
+        </a>
+      </div>
+    </div>
+  )
+}
 function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
   const av = avanceDelTaller(t.lecciones, hechas)
   const grupos = porNiveles(av.orden)
@@ -399,9 +447,14 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
   const sigueEnSuNivel = suNivel
     ? av.orden.find((l) => nivelDeLeccion(l).nivel === suNivel && !hechas.has(l.id))
     : null
+  // Lo que el niño lee en la app antes de la práctica: las lecciones de su nivel.
+  const teoria = av.orden.filter((l) => {
+    const x = nivelDeLeccion(l)
+    return !x.practica && (!suNivel || !x.nivel || x.nivel === suNivel)
+  }).length
   const [abierta, setAbierta] = useState((sigueEnSuNivel ?? av.sigue)?.id ?? '')
   const wa = enlaceInscripcion(t, nombreHijo)
-  const enCasa = tallerEnCasa(t)
+  const pr = practicaDe(t)
   const arte = arteDelTaller(t)
   return (
     <div className="flex flex-col gap-3">
@@ -440,28 +493,20 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
           {t.descripcion}
         </p>
       ) : null}
-      {enCasa ? (
+      <div className="grid grid-cols-2 gap-2">
         <div className="rounded-2xl bg-primary/5 p-3 text-xs leading-snug text-slate-700">
-          <b className="block font-display text-sm text-slate-800">🏠 Se hace en casa</b>
+          <b className="block font-display text-sm text-slate-800">📱 1.ª parte · Teoría</b>
           {av.total
-            ? `${av.total} ${av.total === 1 ? 'lección corta' : 'lecciones cortas'}: lean juntos y hagan la actividad de cada una, a su ritmo.`
-            : 'Las lecciones se publican pronto.'}
+            ? `En la app: ${teoria} ${teoria === 1 ? 'lección corta' : 'lecciones cortas'} para leer juntos, a su ritmo.`
+            : 'En la app. Las lecciones se publican pronto.'}
         </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-2xl bg-primary/5 p-3 text-xs leading-snug text-slate-700">
-            <b className="block font-display text-sm text-slate-800">📱 En la app</b>
-            {av.total
-              ? `${av.total} ${av.total === 1 ? 'lección corta' : 'lecciones cortas'} antes de la práctica.`
-              : 'Las lecciones se publican pronto.'}
-          </div>
-          <div className="rounded-2xl bg-amber-50 p-3 text-xs leading-snug text-slate-700">
-            <b className="block font-display text-sm text-slate-800">👐 En persona</b>
-            {t.dia_practica || 'Un día a la semana'}
-            {t.lugar ? `, ${t.lugar}` : ''}.
-          </div>
+        <div className="rounded-2xl bg-amber-50 p-3 text-xs leading-snug text-slate-700">
+          <b className="block font-display text-sm text-slate-800">👐 2.ª parte · Práctica</b>
+          {pr.pendiente
+            ? 'Presencial o por clase virtual. Pronto avisamos día y hora.'
+            : `${pr.modo}${t.dia_practica ? `, ${t.dia_practica}` : ''}.`}
         </div>
-      )}
+      </div>
       {av.total ? (
         <section className="rounded-2xl bg-card px-3 py-2.5 shadow-sm">
           <p className="px-1 font-display text-base font-black text-slate-800">
@@ -514,37 +559,39 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
           })}
         </section>
       ) : null}
-      {enCasa ? (
-        t.llevar ? (
-          <section className="rounded-2xl bg-amber-50 p-3.5 text-sm text-slate-700">
-            <h3 className="font-display text-base font-black text-slate-800">🎒 Qué necesitan</h3>
-            {t.llevar}
-          </section>
-        ) : null
-      ) : (
-        <section className="flex flex-col gap-1 rounded-2xl bg-amber-50 p-3.5">
-          <h3 className="font-display text-base font-black text-slate-800">👐 La práctica</h3>
-          {t.dia_practica ? (
-            <p className="text-sm text-slate-700">
-              <b>{t.dia_practica}</b>
-              {fechasTexto(t) ? ` · ${fechasTexto(t)}` : ''}
-            </p>
-          ) : null}
-          {t.lugar ? <p className="text-sm text-slate-700">📍 {t.lugar}</p> : null}
-          {t.llevar ? <p className="text-sm text-slate-700">🎒 Llevar: {t.llevar}</p> : null}
-          {t.cupos ? <p className="text-xs text-slate-500">{t.cupos} cupos</p> : null}
-        </section>
-      )}
-      {t.mapa_url ? (
-        <a
-          href={t.mapa_url}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-xl border-[1.5px] border-border bg-card py-2.5 text-center text-sm font-bold text-primary"
-        >
-          📍 Ver en el mapa
-        </a>
-      ) : null}
+      <section className="flex flex-col gap-1.5 rounded-2xl bg-amber-50 p-3.5">
+        <h3 className="font-display text-base font-black text-slate-800">👐 La práctica en vivo</h3>
+        {pr.pendiente ? (
+          <p className="text-sm text-slate-700">
+            Será presencial o por clase virtual. Pronto avisamos el día, la hora y el lugar o el
+            link.
+          </p>
+        ) : null}
+        {t.dia_practica ? (
+          <p className="text-sm text-slate-700">
+            🗓️ <b>{t.dia_practica}</b>
+            {fechasTexto(t) ? ` · ${fechasTexto(t)}` : ''}
+          </p>
+        ) : null}
+        {pr.presencial ? (
+          <p className="text-sm text-slate-700">
+            📍 <b>Presencial:</b> {t.lugar}
+          </p>
+        ) : null}
+        {pr.presencial && t.mapa_url ? (
+          <a
+            href={t.mapa_url}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-xl border-[1.5px] border-border bg-card py-2.5 text-center text-sm font-bold text-primary"
+          >
+            📍 Ver en el mapa
+          </a>
+        ) : null}
+        {pr.virtual ? <ClaseVirtual link={pr.link} /> : null}
+        {t.llevar ? <p className="text-sm text-slate-700">🎒 Qué necesitan: {t.llevar}</p> : null}
+        {t.cupos ? <p className="text-xs text-slate-500">{t.cupos} cupos</p> : null}
+      </section>
       {wa ? (
         <a
           href={wa}
@@ -652,7 +699,7 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
       <div className="grid items-start gap-3 md:grid-cols-2">
         {visibles.map((x) => {
           const wa = enlaceInscripcion(x, nombreHijo)
-          const n = x.lecciones?.length ?? 0
+          const n = (x.lecciones ?? []).filter((l) => !nivelDeLeccion(l).practica).length
           return (
             <article key={x.id} className="flex flex-col gap-2 rounded-2xl bg-card p-3.5 shadow-sm">
               {arteDelTaller(x) ? (
@@ -695,11 +742,18 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
                     {[cursoTexto(x), x.cupos ? `${x.cupos} cupos` : ''].filter(Boolean).join(' · ')}
                   </li>
                 ) : null}
-                {tallerEnCasa(x) ? <li>🏠 Se hace en casa</li> : null}
-                {n ? <li>📱 {n === 1 ? '1 lección' : `${n} lecciones`} en la app</li> : null}
-                {x.dia_practica || x.lugar ? (
-                  <li>📍 {[x.dia_practica, x.lugar].filter(Boolean).join(' · ')}</li>
+                {n ? (
+                  <li>📱 1.ª parte: {n === 1 ? '1 lección' : `${n} lecciones`} en la app</li>
                 ) : null}
+                <li>
+                  👐 2.ª parte:{' '}
+                  {[
+                    practicaDe(x).modo || 'práctica presencial o virtual, por anunciar',
+                    x.dia_practica,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </li>
                 {fechasTexto(x) ? <li>🗓️ {fechasTexto(x)}</li> : null}
               </ul>
               <div className="grid grid-cols-2 gap-2">

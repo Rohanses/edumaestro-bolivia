@@ -102,10 +102,10 @@ describe('talleres por curso (11-12-2026)', () => {
 })
 
 describe('catálogo de talleres listos (por niveles)', () => {
-  it('cada taller es para toda la Primaria, en 3 niveles de 3 lecciones', async () => {
+  it('cada taller es mixto, para toda la Primaria: 3 niveles de 3 lecciones + 1 práctica', async () => {
     const { TALLERES_CATALOGO, filaDelCatalogo, leccionesDelCatalogo, nivelDeLeccion } =
       await import('./talleresCatalogo.js')
-    const { cursoTexto, tallerEnCasa } = await import('./talleresFamilia.js')
+    const { cursoTexto, practicaDe } = await import('./talleresFamilia.js')
     expect(new Set(TALLERES_CATALOGO.map((c) => c.titulo)).size).toBe(TALLERES_CATALOGO.length)
     for (const c of TALLERES_CATALOGO) {
       expect(c.niveles).toHaveLength(3)
@@ -113,22 +113,56 @@ describe('catálogo de talleres listos (por niveles)', () => {
         expect(ls).toHaveLength(3)
         for (const l of ls) expect(l.titulo && l.texto && l.actividad).toBeTruthy()
       }
+      expect(c.practicas).toHaveLength(3)
+      for (const p of c.practicas) expect(p.titulo && p.texto && p.actividad).toBeTruthy()
       const fila = filaDelCatalogo(c)
       expect(cursoTexto(fila)).toBe('1.° a 6.° de Primaria')
       expect(fila.publicado).toBe(true)
       expect(fila.precio_bs).toBe(0)
-      expect(tallerEnCasa(fila)).toBe(true)
-      // El nivel viaja en el título y se vuelve a leer igual.
+      // Recién publicado, la práctica está por anunciar: el dueño pone día, lugar o link.
+      expect(practicaDe(fila).pendiente).toBe(true)
+      // El nivel viaja en el título y se vuelve a leer igual; la práctica cierra cada nivel.
       const ls = leccionesDelCatalogo(c)
-      expect(ls).toHaveLength(9)
-      expect(ls.map((l) => nivelDeLeccion(l).nivel)).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3])
-      expect(nivelDeLeccion(ls[3]).titulo).toBe(c.niveles[1][0].titulo)
+      expect(ls).toHaveLength(12)
+      expect(ls.map((l) => nivelDeLeccion(l).nivel)).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3])
+      expect(ls.map((l) => nivelDeLeccion(l).practica)).toEqual(
+        [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1].map(Boolean),
+      )
+      expect(nivelDeLeccion(ls[4]).titulo).toBe(c.niveles[1][0].titulo)
+      expect(nivelDeLeccion(ls[7]).titulo).toBe(c.practicas[1].titulo)
     }
   })
   it('el nivel sale del curso: 1.°-2.° → 1, 3.°-4.° → 2, 5.°-6.° → 3', async () => {
     const { nivelDelGrado, nivelDeLeccion } = await import('./talleresCatalogo.js')
     expect([1, 2, 3, 4, 5, 6].map(nivelDelGrado)).toEqual([1, 1, 2, 2, 3, 3])
-    expect(nivelDeLeccion({ titulo: 'Sin nivel' })).toEqual({ nivel: 0, titulo: 'Sin nivel' })
+    expect(nivelDeLeccion({ titulo: 'Sin nivel' })).toEqual({
+      nivel: 0,
+      titulo: 'Sin nivel',
+      practica: false,
+    })
+  })
+})
+
+describe('la práctica del taller: presencial, clase virtual o las dos', () => {
+  it('sale del lugar y del link; sin ninguno, por anunciar', async () => {
+    const { practicaDe } = await import('./talleresFamilia.js')
+    expect(practicaDe({ lugar: 'U.E. Bolívar' })).toMatchObject({
+      presencial: true,
+      virtual: false,
+      modo: 'Presencial',
+    })
+    const v = practicaDe({ clase_url: ' https://meet.google.com/abc-defg-hij ' })
+    expect(v).toMatchObject({ virtual: true, modo: 'Clase virtual' })
+    expect(v.link).toBe('https://meet.google.com/abc-defg-hij')
+    expect(practicaDe({ lugar: 'Aula 3', clase_url: 'https://zoom.us/j/1' }).modo).toBe(
+      'Presencial o virtual',
+    )
+    // Un texto que no es link no se ofrece para copiar ni abrir.
+    expect(practicaDe({ clase_url: 'por confirmar' })).toMatchObject({
+      virtual: false,
+      pendiente: true,
+    })
+    expect(practicaDe({ dia_practica: 'Sábados 10:00' }).pendiente).toBe(true)
   })
 })
 
