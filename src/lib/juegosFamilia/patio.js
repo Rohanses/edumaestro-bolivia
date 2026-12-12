@@ -222,3 +222,25 @@ export function cursosAbiertos(juego, gradoHijo, prDe) {
   }
   return abiertos
 }
+
+const RANGO_NIVEL = { N: 1, P: 2, L: 3, OK: 4 }
+
+/**
+ * El juego del patio marcado «¡Hoy!» (dueño, 12-12-2026: mejorar el patio).
+ * Es el del aprendizaje que menos avanzó: primero los que nunca jugó, después
+ * los del escalón más bajo. Entre empatados rota por día, para que no salga
+ * siempre el mismo. `dia` es un número que cambia una vez al día.
+ */
+export function juegoDeHoy(juegos, prDe, dia, puede = () => true) {
+  const listos = juegos.filter((j) => j.listo && j.aprendizaje && puede(j))
+  if (!listos.length) return null
+  const rango = (j) => {
+    const pr = prDe(j.aprendizaje)
+    if (!pr?.historial?.length) return 0
+    return RANGO_NIVEL[pr.nivel] ?? 1
+  }
+  const min = Math.min(...listos.map(rango))
+  const empatados = listos.filter((j) => rango(j) === min)
+  const i = ((Math.trunc(dia) % empatados.length) + empatados.length) % empatados.length
+  return empatados[i].id
+}

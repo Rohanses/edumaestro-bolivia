@@ -45,6 +45,7 @@ import { JUEGOS_PATIO } from './patio/juegos.jsx'
 import {
   PATIO,
   delArea as juegosDeArea,
+  juegoDeHoy,
   juegosDelPatio,
   juegosParaAprendizaje,
 } from '../../lib/juegosFamilia/patio.js'
@@ -1340,7 +1341,7 @@ function BotonPatio({ hijo, onAbrir }) {
         <img src={juegos[0].imagen} alt="" loading="lazy" />
       </span>
       <span className="pb-cuerpo">
-        <small>Nuevo</small>
+        <small>{juegos.length} juegos</small>
         <strong>🎠 Patio de juegos</strong>
         <span>
           {juegos.length > 2
@@ -1361,6 +1362,16 @@ function BotonPatio({ hijo, onAbrir }) {
  */
 function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar, onExplorador }) {
   const juegos = juegosDelPatio(hijo.grado)
+  // La montañita del escalón sólo cuando ya jugó ese aprendizaje.
+  const nivelDe = (j) =>
+    j.aprendizaje && prDe(j.aprendizaje).historial?.length ? prDe(j.aprendizaje).nivel : null
+  const libre = (j) => {
+    if (!PatioEscena.tieneDibujo(j.id)) return false
+    const a = buscar(j.aprendizaje)
+    return !(a && conCandado(a))
+  }
+  const dia = Math.floor(Date.parse(fechaLocal()) / 86400000)
+  const hoyJuego = juegoDeHoy(juegos, prDe, dia, libre)
   return (
     <div className="patio">
       <Bolsa hijo={hijo} total={total} />
@@ -1368,7 +1379,8 @@ function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar, onExplora
         juegos={juegosDeArea(juegos, 'mat')}
         buscar={buscar}
         conCandado={conCandado}
-        nivelDe={(j) => (j.aprendizaje ? (prDe(j.aprendizaje).nivel ?? 'N') : null)}
+        nivelDe={nivelDe}
+        hoy={hoyJuego}
         onJugar={onJugar}
       />
       {/* Dueño, 18-11-2026: los juegos de Lenguaje, en su propio rincón. */}
@@ -1378,7 +1390,8 @@ function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar, onExplora
           juegos={juegosDeArea(juegos, 'cyl')}
           buscar={buscar}
           conCandado={conCandado}
-          nivelDe={(j) => (j.aprendizaje ? (prDe(j.aprendizaje).nivel ?? 'N') : null)}
+          nivelDe={nivelDe}
+          hoy={hoyJuego}
           onJugar={onJugar}
         />
       ) : null}
@@ -1601,7 +1614,9 @@ function Materias({
                 const ok = prog[a.id]?.nivel === 'OK'
                 return (
                   <span key={a.id} className={`ins ${ok ? 'ganada' : ''}`} title={a.texto}>
-                    {ok ? insigniaDe(a.id) : '·'}
+                    {/* Las que faltan se ven en gris: así sabe qué puede ganar
+                        (antes eran puntos vacíos y no invitaban a nada). */}
+                    {insigniaDe(a.id)}
                   </span>
                 )
               })}

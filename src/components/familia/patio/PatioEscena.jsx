@@ -409,10 +409,16 @@ function Fondo() {
       <rect width="360" height="520" fill="url(#pe-cielo)" />
       <circle cx="304" cy="40" r="22" fill="#ffd43b" />
       <circle cx="304" cy="40" r="30" fill="#ffd43b" opacity="0.25" />
-      <g fill="#fff" opacity="0.9">
+      <g className="pe-nubes" fill="#fff" opacity="0.9">
         <ellipse cx="70" cy="34" rx="26" ry="10" />
         <ellipse cx="92" cy="28" rx="18" ry="10" />
         <ellipse cx="210" cy="22" rx="20" ry="8" />
+        <ellipse cx="226" cy="18" rx="12" ry="7" />
+      </g>
+      {/* Dos pajaritos lejos, en el cielo */}
+      <g fill="none" stroke="#1d3557" strokeWidth="1.6" strokeLinecap="round" opacity="0.55">
+        <path d="M130 30 q4 -4 8 0 q4 -4 8 0" />
+        <path d="M152 44 q3 -3 6 0 q3 -3 6 0" />
       </g>
       {/* El Illimani, con sus tres picos nevados */}
       <path
@@ -432,6 +438,26 @@ function Fondo() {
         strokeWidth="26"
         strokeLinecap="round"
       />
+      {/* Árboles y arbustos en los bordes: enmarcan la plaza sin tapar juegos */}
+      {[
+        [14, 150, 1],
+        [346, 168, 0.9],
+        [8, 400, 1.1],
+        [352, 420, 1],
+      ].map(([x, y, k]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${k})`}>
+          <rect x="-3" y="0" width="6" height="18" rx="2" fill="#8a5a33" />
+          <circle cx="0" cy="-8" r="16" fill="#3f9b4a" />
+          <circle cx="-8" cy="-2" r="10" fill="#4fb35a" />
+          <circle cx="7" cy="-14" r="9" fill="#5fc46a" />
+        </g>
+      ))}
+      <g fill="#58b85c">
+        <ellipse cx="40" cy="250" rx="16" ry="8" />
+        <ellipse cx="322" cy="330" rx="18" ry="8" />
+        <ellipse cx="96" cy="508" rx="20" ry="9" />
+        <ellipse cx="270" cy="510" rx="18" ry="8" />
+      </g>
       <g fill="#f783ac">
         <circle cx="22" cy="300" r="4" />
         <circle cx="340" cy="250" r="4" />
@@ -454,6 +480,7 @@ export default function PatioEscena({
   nivelDe,
   onJugar,
   rincon = false,
+  hoy = null,
 }) {
   return (
     <div
@@ -476,16 +503,23 @@ export default function PatioEscena({
               <button
                 key={j.id}
                 type="button"
-                className={`pe-juego pe-${j.id}`}
+                className={`pe-juego pe-${j.id} ${hoy === j.id ? 'hoy' : ''}`}
                 onClick={() => onJugar(j)}
-                aria-label={`${j.nombre}${candado ? ' (con el Pase familia)' : ''}`}
+                aria-label={`${j.nombre}${hoy === j.id ? ', el de hoy' : ''}${candado ? ' (con el Pase familia)' : ''}`}
               >
+                {hoy === j.id ? (
+                  <span className="pe-hoy" aria-hidden="true">
+                    ⭐ ¡Hoy!
+                  </span>
+                ) : null}
                 <span className="pe-dibujo">
                   <Dibujo />
                   {j.animal ? (
                     <img className="pe-animal" src={img3d(j.animal)} alt="" loading="lazy" />
                   ) : null}
-                  {/* El escalón de su aprendizaje, como en las paradas del camino. */}
+                  {/* El escalón de su aprendizaje, como en las paradas del camino.
+                      Sólo cuando ya jugó: antes todos llevaban la misma
+                      montañita y se leía como adorno repetido. */}
                   {nivel ? (
                     <span className="pe-medalla">
                       <img src={img3d(ICONO_ESCALON[nivel])} alt="" />
@@ -503,3 +537,6 @@ export default function PatioEscena({
     </div>
   )
 }
+
+/** ¿Este juego se dibuja en el patio? (El «¡Hoy!» sólo puede caer en uno visible.) */
+PatioEscena.tieneDibujo = (id) => Boolean(DIBUJO[id])
