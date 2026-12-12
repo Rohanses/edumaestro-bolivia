@@ -6,15 +6,18 @@
  *
  * La burbuja flota en la esquina de la pantalla de papás y de la del niño. La
  * ✕ la esconde sólo por hoy: vuelve al día siguiente, hasta que el niño esté
- * inscrito o termine la oferta. El niño no se inscribe solo (no hay cuentas de
+ * inscrito. El niño no se inscribe solo (no hay cuentas de
  * menores): su burbuja le muestra el video y le deja «avisar a papá o mamá»,
  * que es una nota en este mismo celular, no un mensaje.
  */
 
+/**
+ * Dueño, 12-12-2026: «Primer taller gratuito». No vence: el primer taller de
+ * cada niño es gratis, sea cual sea; desde el segundo vale el precio que el
+ * taller tenga en /admin (con precio 0, sigue gratis).
+ */
 export const OFERTA_TALLERES = {
-  titulo: 'Gratis por lanzamiento',
-  hasta: '2026-12-31',
-  hastaTexto: '31 de diciembre',
+  titulo: 'Primer taller gratis',
 }
 
 /** «2026-12-12» en la hora del celular (no en UTC: a las 21:00 en Bolivia ya sería mañana). */
@@ -24,7 +27,13 @@ export function diaLocal(hoy = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-export const ofertaVigente = (hoy = new Date()) => diaLocal(hoy) <= OFERTA_TALLERES.hasta
+/**
+ * ¿Este niño entra gratis a este taller? Sí, si todavía no está en ningún otro
+ * (su lugar en este mismo no cuenta: al inscribirse sigue siendo el primero).
+ */
+export function primerTallerGratis(hijoId, tallerId, inscripciones) {
+  return !(inscripciones ?? []).some((i) => i.hijo_id === hijoId && i.taller_id !== tallerId)
+}
 
 const almacen = () => {
   try {

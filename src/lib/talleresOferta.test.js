@@ -10,7 +10,7 @@ import {
   esconderBurbujaHoy,
   leerAvisos,
   nombres,
-  ofertaVigente,
+  primerTallerGratis,
 } from './talleresOferta.js'
 
 const memoria = () => {
@@ -23,9 +23,14 @@ const memoria = () => {
 }
 
 describe('oferta y burbuja de los talleres de vacaciones', () => {
-  it('la oferta vale hasta el 31 de diciembre, en la fecha del celular', () => {
-    expect(ofertaVigente(new Date(2026, 11, 31, 23, 50))).toBe(true)
-    expect(ofertaVigente(new Date(2027, 0, 1, 0, 5))).toBe(false)
+  it('el primer taller de cada niño es gratis; desde el segundo, no', () => {
+    const insc = [{ taller_id: 'a', hijo_id: 'lu' }]
+    expect(primerTallerGratis('lu', 'a', insc)).toBe(true)
+    expect(primerTallerGratis('lu', 'b', insc)).toBe(false)
+    expect(primerTallerGratis('ma', 'b', insc)).toBe(true)
+    expect(primerTallerGratis('ma', 'b', null)).toBe(true)
+  })
+  it('el día es el del celular, no el de UTC', () => {
     expect(diaLocal(new Date(2026, 11, 11, 21, 30))).toBe('2026-12-11')
   })
   it('la ✕ la esconde sólo por hoy', () => {

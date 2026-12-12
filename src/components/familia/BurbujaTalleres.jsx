@@ -11,7 +11,6 @@ import {
   esconderBurbujaHoy,
   leerAvisos,
   nombres,
-  ofertaVigente,
 } from '../../lib/talleresOferta.js'
 
 /**
@@ -58,7 +57,7 @@ export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = fal
     return () => clearInterval(id)
   }, [conArte.length])
 
-  if (ocultar || yaInscritos || cerrada || !ofertaVigente() || !talleres.length) return null
+  if (ocultar || yaInscritos || cerrada || !talleres.length) return null
   const t = conArte[foto % Math.max(1, conArte.length)] ?? talleres[0]
   const arte = arteDelTaller(t)
   const hijo = hijos.length === 1 ? hijos[0] : null
@@ -139,7 +138,7 @@ export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = fal
                   🎁 ¡Talleres de vacaciones{nombre ? ` para ${nombre}` : ''}!
                 </b>
                 <p className="text-xs text-slate-500">
-                  {OFERTA_TALLERES.titulo}, hasta el {OFERTA_TALLERES.hastaTexto}.
+                  🎁 {OFERTA_TALLERES.titulo}: el primero que elijas no cuesta nada.
                 </p>
                 <ul className="my-1 flex flex-col gap-0.5 text-[13px]">
                   {talleres.slice(0, 4).map((x) => (
