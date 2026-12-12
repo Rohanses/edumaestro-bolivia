@@ -75,3 +75,36 @@ export function nombres(lista) {
   if (n.length <= 1) return n[0] ?? ''
   return `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}`
 }
+
+/**
+ * Ideas para el próximo taller, que las familias votan. Los títulos de la ruta
+ * («el taller que recomendamos») salen de aquí, así «Vota por él» siempre
+ * encuentra su idea. La clave es la que se guarda en taller_votos.idea.
+ */
+export const IDEAS_TALLER = [
+  { idea: 'huerto', emoji: '🥕', titulo: 'Huerto y abono casero' },
+  { idea: 'musica-reciclada', emoji: '🥁', titulo: 'Música con instrumentos reciclados' },
+  { idea: 'scratch', emoji: '🧩', titulo: 'Programación con Scratch' },
+  { idea: 'reportero', emoji: '📰', titulo: 'Pequeño reportero' },
+  { idea: 'ajedrez', emoji: '♟️', titulo: 'Ajedrez para pensar' },
+  { idea: 'cocina', emoji: '🍲', titulo: 'Cocina nutritiva en familia' },
+  { idea: 'primeros-auxilios', emoji: '🩹', titulo: 'Primeros auxilios para niños' },
+  { idea: 'astronomia', emoji: '🌌', titulo: 'Astronomía andina' },
+  { idea: 'quechua-aymara', emoji: '🗣️', titulo: 'Quechua y aymara jugando' },
+  { idea: 'titeres', emoji: '🎭', titulo: 'Teatro y títeres' },
+]
+
+const sinTildes = (s) =>
+  String(s ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim()
+
+/** Las ideas que todavía no son taller, las más votadas primero. */
+export function ideasParaVotar(talleres = [], conteo = {}) {
+  const hay = new Set(talleres.map((t) => sinTildes(t.titulo)))
+  return IDEAS_TALLER.filter((i) => !hay.has(sinTildes(i.titulo)))
+    .map((i, orden) => ({ ...i, votos: conteo[i.idea] ?? 0, orden }))
+    .sort((a, b) => b.votos - a.votos || a.orden - b.orden)
+}

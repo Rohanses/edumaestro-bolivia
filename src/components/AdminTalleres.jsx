@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Card from './ui/Card.jsx'
+import { ideasParaVotar } from '../lib/talleresOferta.js'
 import Badge from './ui/Badge.jsx'
 import Input from './ui/Input.jsx'
 import Modal from './ui/Modal.jsx'
@@ -9,6 +10,7 @@ import {
   borrarTaller,
   fetchInscritosAdmin,
   fetchTalleresAdmin,
+  fetchVotos,
   guardarLeccion,
   guardarTaller,
 } from '../lib/talleresQueries.js'
@@ -70,8 +72,12 @@ export default function AdminTalleres() {
   const [guardando, setGuardando] = useState(false)
 
   const cargar = () =>
-    Promise.all([fetchTalleresAdmin(), fetchInscritosAdmin().catch(() => null)])
-      .then(([d, inscritos]) => setDatos({ ...d, inscritos }))
+    Promise.all([
+      fetchTalleresAdmin(),
+      fetchInscritosAdmin().catch(() => null),
+      fetchVotos().catch(() => null),
+    ])
+      .then(([d, inscritos, votos]) => setDatos({ ...d, inscritos, votos }))
       .catch((e) => setError(e.message))
   useEffect(() => {
     cargar()
@@ -163,6 +169,7 @@ export default function AdminTalleres() {
   return (
     <div className="space-y-3">
       <TalleresListos talleres={datos.talleres} guardando={guardando} onPublicar={publicarListo} />
+      {datos.votos ? <PedidosFamilias talleres={datos.talleres} votos={datos.votos} /> : null}
       <button
         type="button"
         onClick={() => setTaller(tallerNuevo())}
@@ -171,9 +178,9 @@ export default function AdminTalleres() {
         + Nuevo taller
       </button>
       <p className="text-xs text-slate-500">
-        Las familias ven los talleres publicados en «Para papá y mamá → Todo para tu familia». La
-        inscripción es por WhatsApp al número que pongas. Un taller con la fecha de fin pasada ya no
-        se muestra.
+        Las familias ven los talleres publicados en «Para papá y mamá → Todo para tu familia». Se
+        inscriben en la app con un toque (si falta la tabla de inscripciones, por WhatsApp al número
+        que pongas). Un taller con la fecha de fin pasada ya no se muestra.
       </p>
 
       {datos.talleres.map((t) => (
@@ -703,5 +710,33 @@ function Inscritos({ t, lista }) {
         </div>
       ) : null}
     </div>
+  )
+}
+
+/** Lo que votan las familias en «¿Qué taller quieres?», el más pedido primero. */
+function PedidosFamilias({ talleres, votos }) {
+  const ideas = ideasParaVotar(talleres, votos.conteo)
+  const total = ideas.reduce((n, i) => n + i.votos, 0)
+  return (
+    <Card className="space-y-2 p-3">
+      <p className="text-sm font-semibold text-slate-800">🙋 Lo que piden las familias</p>
+      {!total ? (
+        <p className="text-xs text-slate-500">
+          Todavía nadie votó. Las familias votan en Talleres → «¿Qué taller quieres?».
+        </p>
+      ) : (
+        <ol className="space-y-1 text-sm">
+          {ideas
+            .filter((i) => i.votos)
+            .map((i) => (
+              <li key={i.idea} className="flex items-center gap-2">
+                <span aria-hidden="true">{i.emoji}</span>
+                <span className="min-w-0 flex-1 text-slate-700">{i.titulo}</span>
+                <Badge>{i.votos === 1 ? '1 familia' : `${i.votos} familias`}</Badge>
+              </li>
+            ))}
+        </ol>
+      )}
+    </Card>
   )
 }
