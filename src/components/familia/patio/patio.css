@@ -1947,3 +1947,193 @@
 .patio-escena .pe-sub {
   position: absolute;
 }
+
+/* ── Patio v3 «estilo videojuego» (dueño, 12-12-2026: «el estilo visual no es
+   muy llamativo para un juego») ──────────────────────────────────────────
+   Como la pantalla de niveles de un juego de celular: cada juego es una
+   tarjeta gruesa con borde oscuro, color vivo con brillo, el dibujo que sale
+   por arriba, estrellas y un botón «Jugar». Detrás, rayos de sol que giran. */
+.patio-escena {
+  --tinta: #1d2140;
+  border: 4px solid var(--tinta);
+  box-shadow: 0 8px 0 var(--tinta);
+  padding: 160px 12px 54px;
+}
+.pe-rayos {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220%;
+  aspect-ratio: 1;
+  z-index: -1;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.16) 0 9deg, transparent 9deg 18deg);
+  animation: pe-rayos 60s linear infinite;
+  pointer-events: none;
+}
+@keyframes pe-rayos {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+.pe-juegos {
+  gap: 40px 12px;
+  justify-content: space-evenly;
+}
+.pe-juego,
+.pe-juego:nth-child(n) {
+  flex: 0 0 calc(50% - 8px);
+  padding: 0 8px 12px;
+  border: 4px solid var(--tinta);
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.35), transparent 38%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c));
+  box-shadow:
+    0 7px 0 var(--tinta),
+    inset 0 -6px 0 var(--c2);
+  transform: none;
+  gap: 4px;
+}
+.pe-juego:nth-child(n):active {
+  transform: translateY(5px);
+  box-shadow:
+    0 2px 0 var(--tinta),
+    inset 0 -6px 0 var(--c2);
+}
+/* El dibujo «se sale» de la tarjeta por arriba, como un personaje. */
+.pe-dibujo {
+  margin-top: -34px;
+  max-width: 132px;
+  filter: drop-shadow(0 3px 0 var(--tinta)) drop-shadow(0 6px 6px rgb(0 0 0 / 0.25));
+}
+.pe-dibujo::before {
+  display: none;
+}
+.pe-cartel,
+.pe-juego.hoy .pe-cartel {
+  margin-top: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.01em;
+  text-shadow:
+    -2px -2px 0 var(--tinta),
+    2px -2px 0 var(--tinta),
+    -2px 2px 0 var(--tinta),
+    2px 2px 0 var(--tinta),
+    0 4px 0 var(--tinta);
+}
+.pe-estrellas {
+  display: flex;
+  gap: 2px;
+  font-size: 20px;
+  line-height: 1;
+}
+.pe-estrellas i {
+  font-style: normal;
+  color: rgb(0 0 0 / 0.22);
+}
+.pe-estrellas i:nth-child(2) {
+  transform: translateY(-4px) scale(1.15);
+}
+.pe-estrellas i.llena {
+  color: #ffd43b;
+  text-shadow:
+    0 0 0 var(--tinta),
+    0 2px 0 #c49000;
+}
+.pe-jugar {
+  margin-top: 2px;
+  padding: 5px 16px;
+  border: 3px solid var(--tinta);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8ce99a, #2fb344);
+  box-shadow: 0 4px 0 var(--tinta);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: 0 2px 0 #1b7a2c;
+  animation: pe-latido 1.8s ease-in-out infinite;
+}
+.pe-juego:nth-child(2n) .pe-jugar {
+  animation-delay: -0.9s;
+}
+@keyframes pe-latido {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+.pe-juego.hoy {
+  box-shadow:
+    0 7px 0 var(--tinta),
+    inset 0 -6px 0 var(--c2),
+    0 0 0 5px #ffd43b,
+    0 0 24px 8px rgb(255 212 59 / 0.8);
+}
+.pe-juego.hoy .pe-dibujo {
+  filter: drop-shadow(0 3px 0 var(--tinta)) drop-shadow(0 6px 6px rgb(0 0 0 / 0.25));
+}
+.pe-hoy {
+  top: -22px;
+  left: auto;
+  right: -10px;
+  transform: rotate(8deg);
+  padding: 4px 12px;
+  border: 3px solid var(--tinta);
+  background: #ffd43b;
+  color: var(--tinta);
+  font-size: 14px;
+  box-shadow: 0 3px 0 var(--tinta);
+  animation: pe-hoy2 1.4s ease-in-out infinite;
+}
+@keyframes pe-hoy2 {
+  0%,
+  100% {
+    transform: rotate(8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(8deg) translateY(-5px);
+  }
+}
+.patio-escena .pe-titulo {
+  top: 34px;
+  padding: 6px 24px;
+  border: 4px solid var(--tinta);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffe066, #f59f00);
+  box-shadow: 0 6px 0 var(--tinta);
+  color: #fff;
+  font-size: 26px;
+  text-shadow:
+    -2px -2px 0 var(--tinta),
+    2px -2px 0 var(--tinta),
+    -2px 2px 0 var(--tinta),
+    2px 2px 0 var(--tinta),
+    0 4px 0 var(--tinta);
+}
+.patio-escena .pe-sub {
+  top: 100px;
+  font-size: 15px;
+  font-weight: 800;
+}
+@media (min-width: 720px) {
+  .pe-juego,
+  .pe-juego:nth-child(n) {
+    flex-basis: calc(33.333% - 12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pe-rayos,
+  .pe-jugar,
+  .pe-hoy {
+    animation: none;
+  }
+}

@@ -9,7 +9,7 @@
  *
  * Los juegos que no son del grado no se dibujan: queda pasto, no un hueco.
  */
-import { ICONO_ESCALON, img3d } from '../../../lib/juegosFamilia/imagenes3d.js'
+import { img3d } from '../../../lib/juegosFamilia/imagenes3d.js'
 import './patio.css'
 
 // Los dibujos van en un cuadro de 120 × 120. Colores de feria, no del tema:
@@ -473,6 +473,8 @@ function Fondo() {
   )
 }
 
+const ESTRELLAS = { P: 1, L: 2, OK: 3 }
+
 /** Banderines de aguayo colgados de lado a lado, arriba de la plaza. */
 function Banderines() {
   const n = 14
@@ -534,6 +536,7 @@ export default function PatioEscena({
       aria-label={rincon ? 'Rincón de lectura' : 'Patio de juegos'}
     >
       <Fondo />
+      <span className="pe-rayos" aria-hidden="true" />
       <Banderines />
       <Cerca />
       <p className="pe-titulo">{rincon ? '📚 Rincón de lectura' : '¡Vamos a jugar!'}</p>
@@ -564,18 +567,22 @@ export default function PatioEscena({
                   {j.animal ? (
                     <img className="pe-animal" src={img3d(j.animal)} alt="" loading="lazy" />
                   ) : null}
-                  {/* El escalón de su aprendizaje, como en las paradas del camino.
-                      Sólo cuando ya jugó: antes todos llevaban la misma
-                      montañita y se leía como adorno repetido. */}
-                  {nivel ? (
-                    <span className="pe-medalla">
-                      <img src={img3d(ICONO_ESCALON[nivel])} alt="" />
-                    </span>
-                  ) : null}
                 </span>
                 <span className="pe-cartel">
                   {candado ? '🔒 ' : ''}
                   {j.corto ?? j.nombre}
+                </span>
+                {/* Estrellas como en un videojuego (dueño, 12-12-2026): una por
+                    escalón subido de su aprendizaje; grises antes de jugar. */}
+                <span className="pe-estrellas" aria-hidden="true">
+                  {[1, 2, 3].map((k) => (
+                    <i key={k} className={(ESTRELLAS[nivel] ?? 0) >= k ? 'llena' : ''}>
+                      ★
+                    </i>
+                  ))}
+                </span>
+                <span className="pe-jugar" aria-hidden="true">
+                  ▶ Jugar
                 </span>
               </button>
             )
