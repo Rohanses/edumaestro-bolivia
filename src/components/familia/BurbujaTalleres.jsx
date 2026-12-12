@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTalleres } from './useTalleres.js'
 import { talleresDeLosHijos } from '../../lib/talleresFamilia.js'
+import { fetchMisInscripciones } from '../../lib/talleresQueries.js'
 import { arteDelTaller } from '../../lib/talleresCatalogo.js'
 import {
   OFERTA_TALLERES,
@@ -23,13 +24,30 @@ import {
  */
 export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = false }) {
   const todos = useTalleres()
-  const talleres = useMemo(() => (todos ? talleresDeLosHijos(todos, hijos) : []), [todos, hijos])
+  const talleres = todos ? talleresDeLosHijos(todos, hijos) : []
   const conArte = talleres.filter((t) => arteDelTaller(t))
   const [cerrada, setCerrada] = useState(() => burbujaEscondidaHoy(modo))
   const [abierta, setAbierta] = useState(false)
   const [foto, setFoto] = useState(0)
   const [verVideo, setVerVideo] = useState(false)
   const [avisado, setAvisado] = useState(false)
+  // Ya no hace falta cuando cada niño tiene su lugar en algún taller.
+  const [yaInscritos, setYaInscritos] = useState(false)
+  // Por los ids y no por el arreglo: Familia arma `[elegido]` nuevo en cada render.
+  const ids = hijos.map((h) => h.id).join(',')
+  useEffect(() => {
+    let vivo = true
+    const lista = ids ? ids.split(',') : []
+    fetchMisInscripciones()
+      .then((xs) => {
+        if (vivo && xs && lista.length && lista.every((id) => xs.some((i) => i.hijo_id === id)))
+          setYaInscritos(true)
+      })
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [ids])
   const avisos =
     modo === 'papas' ? leerAvisos().filter((a) => hijos.some((h) => h.id === a.id)) : []
 
@@ -40,7 +58,7 @@ export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = fal
     return () => clearInterval(id)
   }, [conArte.length])
 
-  if (ocultar || cerrada || !ofertaVigente() || !talleres.length) return null
+  if (ocultar || yaInscritos || cerrada || !ofertaVigente() || !talleres.length) return null
   const t = conArte[foto % Math.max(1, conArte.length)] ?? talleres[0]
   const arte = arteDelTaller(t)
   const hijo = hijos.length === 1 ? hijos[0] : null

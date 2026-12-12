@@ -11,8 +11,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { imgProducto, productosParaHijos } from '../../lib/familiaProductos.js'
 import {
   avanceDelTaller,
+  cupoDelTaller,
   cursoTexto,
+  enlaceInvitar,
   practicaDe,
+  tallerParaHijo,
   talleresDeLosHijos,
   enlaceInscripcion,
   esGratis,
@@ -27,7 +30,15 @@ import {
   nivelDeLeccion,
   nivelDelGrado,
 } from '../../lib/talleresCatalogo.js'
-import { fetchMiAvanceTalleres, fetchTalleres, marcarLeccion } from '../../lib/talleresQueries.js'
+import {
+  fetchConteoInscritos,
+  fetchMiAvanceTalleres,
+  fetchMisInscripciones,
+  fetchTalleres,
+  inscribir,
+  marcarLeccion,
+} from '../../lib/talleresQueries.js'
+import { OFERTA_TALLERES, ofertaVigente } from '../../lib/talleresOferta.js'
 import { useTalleres } from './useTalleres.js'
 
 const TONO = {
@@ -424,7 +435,120 @@ function ClaseVirtual({ link }) {
     </div>
   )
 }
-function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
+
+/**
+ * Inscribirse con un toque (dueño, 12-12-2026): la app ya sabe quién es el niño y
+ * su curso, el papá no llena nada. Con mínimo de inscritos, muestra cuántos
+ * faltan para empezar la práctica y deja invitar a otra familia.
+ */
+function Inscripcion({ t, hijos, inscritos, cupo, onInscribir }) {
+  const [ocupado, setOcupado] = useState('')
+  const [error, setError] = useState('')
+  const oferta = esGratis(t) && ofertaVigente()
+  const toca = async (h, si) => {
+    setOcupado(h.id)
+    setError('')
+    try {
+      await onInscribir(t.id, h.id, si)
+    } catch {
+      setError('No se pudo guardar. Revisa tu internet y vuelve a intentar.')
+    } finally {
+      setOcupado('')
+    }
+  }
+  const faltan = hijos.filter((h) => !inscritos.includes(h))
+  return (
+    <section className="flex flex-col gap-2">
+      {cupo.minimo ? (
+        <div className="rounded-2xl bg-card p-3 shadow-sm">
+          <div className="h-3 overflow-hidden rounded-full bg-slate-100">
+            <i
+              className="block h-full rounded-full bg-success"
+              style={{ width: `${cupo.porcentaje}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-sm text-slate-700">
+            <b>
+              {cupo.inscritos} de {cupo.minimo} inscritos
+            </b>
+            {cupo.listo
+              ? ' · ¡ya somos suficientes! La práctica en vivo va a empezar.'
+              : ` · ${cupo.faltan === 1 ? 'falta 1' : `faltan ${cupo.faltan}`} para empezar la práctica en vivo`}
+          </p>
+          {!cupo.listo ? (
+            <p className="text-xs text-slate-500">
+              Mientras, la teoría ya está abierta en la app. Cuando lleguemos, avisamos el día y la
+              hora.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {faltan.length ? (
+        <div className="flex flex-col gap-2 rounded-2xl bg-success p-3 text-center text-white">
+          {oferta ? (
+            <p className="font-display text-base font-black">
+              🎁 {OFERTA_TALLERES.titulo}
+              <span className="block text-xs font-semibold opacity-90">
+                Hasta el {OFERTA_TALLERES.hastaTexto}
+              </span>
+            </p>
+          ) : null}
+          {faltan.map((h) => (
+            <button
+              key={h.id}
+              type="button"
+              disabled={Boolean(ocupado)}
+              onClick={() => toca(h, true)}
+              className="rounded-xl bg-amber-300 py-3 font-display text-base font-black text-slate-900 disabled:opacity-60"
+            >
+              {ocupado === h.id ? 'Inscribiendo…' : `✋ Inscribir a ${h.apodo}`}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {inscritos.map((h) => (
+        <div
+          key={h.id}
+          className="flex items-center gap-2 rounded-2xl border-2 border-success/40 bg-success/10 px-3 py-2.5 text-sm"
+        >
+          <span className="min-w-0 flex-1">
+            <b>✅ {h.apodo} ya tiene su lugar</b>
+          </span>
+          <button
+            type="button"
+            disabled={Boolean(ocupado)}
+            onClick={() => toca(h, false)}
+            className="text-xs font-bold text-slate-500 underline"
+          >
+            Quitar
+          </button>
+        </div>
+      ))}
+      {error ? <p className="text-center text-sm font-bold text-danger">{error}</p> : null}
+      {cupo.minimo && !cupo.listo ? (
+        <a
+          href={enlaceInvitar(t)}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-xl bg-[#25a35a] py-2.5 text-center text-sm font-bold text-white"
+        >
+          💬 Invitar a otra familia
+        </a>
+      ) : null}
+    </section>
+  )
+}
+function DetalleTaller({
+  t,
+  nombreHijo,
+  hijo,
+  hijos = [],
+  hechas,
+  onMarcar,
+  insc,
+  inscritos,
+  onInscribir,
+}) {
   const av = avanceDelTaller(t.lecciones, hechas)
   const grupos = porNiveles(av.orden)
   // Un niño de Primaria empieza en el nivel de su curso: a uno de 5.° no se
@@ -441,6 +565,13 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
   const [abierta, setAbierta] = useState((sigueEnSuNivel ?? av.sigue)?.id ?? '')
   const wa = enlaceInscripcion(t, nombreHijo)
   const pr = practicaDe(t)
+  // Sin la tabla de inscripciones (insc null) todo queda como antes: link a la vista.
+  const paraEste = hijos.filter((h) => tallerParaHijo(t, h))
+  const inscritosAqui = insc
+    ? paraEste.filter((h) => insc.some((i) => i.taller_id === t.id && i.hijo_id === h.id))
+    : []
+  const veLink = !insc || inscritosAqui.length > 0
+  const cupo = cupoDelTaller(t, inscritos)
   const arte = arteDelTaller(t)
   return (
     <div className="flex flex-col gap-3">
@@ -493,6 +624,15 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
             : `${pr.modo}${t.dia_practica ? `, ${t.dia_practica}` : ''}.`}
         </div>
       </div>
+      {insc ? (
+        <Inscripcion
+          t={t}
+          hijos={paraEste}
+          inscritos={inscritosAqui}
+          cupo={cupo}
+          onInscribir={onInscribir}
+        />
+      ) : null}
       {av.total ? (
         <section className="rounded-2xl bg-card px-3 py-2.5 shadow-sm">
           <p className="px-1 font-display text-base font-black text-slate-800">
@@ -574,11 +714,19 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
             📍 Ver en el mapa
           </a>
         ) : null}
-        {pr.virtual ? <ClaseVirtual link={pr.link} /> : null}
+        {pr.virtual ? (
+          veLink ? (
+            <ClaseVirtual link={pr.link} />
+          ) : (
+            <p className="text-sm text-slate-700">
+              💻 <b>Clase virtual:</b> el link aparece aquí cuando inscribas a tu hijo.
+            </p>
+          )
+        ) : null}
         {t.llevar ? <p className="text-sm text-slate-700">🎒 Qué necesitan: {t.llevar}</p> : null}
         {t.cupos ? <p className="text-xs text-slate-500">{t.cupos} cupos</p> : null}
       </section>
-      {wa ? (
+      {wa && !insc ? (
         <a
           href={wa}
           target="_blank"
@@ -598,13 +746,22 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
   const [hechas, setHechas] = useState(() => new Set())
   const [abierto, setAbierto] = useState(inicial)
   const [filtro, setFiltro] = useState(hijos.length ? 'curso' : 'todos')
+  const [insc, setInsc] = useState(null)
+  const [conteo, setConteo] = useState({})
   useEffect(() => {
     let vivo = true
-    Promise.all([fetchTalleres(), fetchMiAvanceTalleres().catch(() => [])])
-      .then(([l, a]) => {
+    Promise.all([
+      fetchTalleres(),
+      fetchMiAvanceTalleres().catch(() => []),
+      fetchMisInscripciones().catch(() => null),
+      fetchConteoInscritos().catch(() => ({})),
+    ])
+      .then(([l, a, i, c]) => {
         if (!vivo) return
         setLista(talleresVigentes(l))
         setHechas(new Set(a))
+        setInsc(i)
+        setConteo(c)
       })
       .catch(() => vivo && setLista([]))
     return () => {
@@ -620,6 +777,16 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
     else nuevo.delete(id)
     setHechas(nuevo)
     marcarLeccion(id, hecha).catch(() => setHechas(antes))
+  }
+
+  const alInscribir = async (tallerId, hijoId, si) => {
+    await inscribir(tallerId, hijoId, si)
+    setInsc((xs) =>
+      si
+        ? [...(xs ?? []), { taller_id: tallerId, hijo_id: hijoId }]
+        : (xs ?? []).filter((x) => !(x.taller_id === tallerId && x.hijo_id === hijoId)),
+    )
+    setConteo((c) => ({ ...c, [tallerId]: Math.max(0, (c[tallerId] ?? 0) + (si ? 1 : -1)) }))
   }
 
   if (!lista) return <p className="py-10 text-center text-slate-500">Cargando…</p>
@@ -638,8 +805,12 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
           t={t}
           nombreHijo={nombreHijo}
           hijo={hijos.length === 1 ? hijos[0] : null}
+          hijos={hijos}
           hechas={hechas}
           onMarcar={marcar}
+          insc={insc}
+          inscritos={conteo[t.id] ?? 0}
+          onInscribir={alInscribir}
         />
       </div>
     )

@@ -181,3 +181,28 @@ export function practicaDe(t) {
           : ''
   return { presencial, virtual, link: virtual ? link : '', modo, pendiente: !modo }
 }
+
+/**
+ * El mínimo de inscritos (dueño, 12-12-2026: «que para empezar este taller se
+ * decida por la cantidad de inscritos»). Sólo decide cuándo arranca la práctica
+ * en vivo: la teoría en la app está abierta desde el primer día.
+ */
+export function cupoDelTaller(t, inscritos = 0) {
+  const minimo = Math.max(0, Number(t?.minimo_inscritos) || 0)
+  const n = Math.max(0, Number(inscritos) || 0)
+  return {
+    minimo,
+    inscritos: n,
+    faltan: Math.max(0, minimo - n),
+    listo: minimo > 0 && n >= minimo,
+    porcentaje: minimo ? Math.min(100, Math.round((n / minimo) * 100)) : 0,
+  }
+}
+
+/** WhatsApp para invitar a otra familia, con el mensaje ya escrito (sin número: elige el papá). */
+export function enlaceInvitar(t, sitio = 'https://pdcfaster.com') {
+  const texto = `¡Hola! Te invito al taller «${t?.titulo ?? ''}» para niños de Primaria${
+    esGratis(t) ? ', gratis' : ''
+  }. La teoría es en la app y la práctica en vivo. Entra a ${sitio}, Espacio familia → Talleres, e inscribe a tu hijo: si llegamos al mínimo, empezamos.`
+  return `https://wa.me/?text=${encodeURIComponent(texto)}`
+}
