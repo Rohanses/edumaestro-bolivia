@@ -39,7 +39,7 @@ import {
   inscribir,
   marcarLeccion,
 } from '../../lib/talleresQueries.js'
-import { OFERTA_TALLERES, ofertaVigente } from '../../lib/talleresOferta.js'
+import { OFERTA_TALLERES, nombres, primerTallerGratis } from '../../lib/talleresOferta.js'
 import { useTalleres } from './useTalleres.js'
 import MuroLogros from './MuroLogros.jsx'
 import VotarTaller from './VotarTaller.jsx'
@@ -575,10 +575,13 @@ function BotonDiploma({ t, nivel, apodo, insignias, portada }) {
  * su curso, el papá no llena nada. Con mínimo de inscritos, muestra cuántos
  * faltan para empezar la práctica y deja invitar a otra familia.
  */
-function Inscripcion({ t, hijos, inscritos, cupo, onInscribir }) {
+function Inscripcion({ t, hijos, inscritos, todas, cupo, onInscribir }) {
   const [ocupado, setOcupado] = useState('')
   const [error, setError] = useState('')
-  const oferta = esGratis(t) && ofertaVigente()
+  // «Primer taller gratuito» (dueño, 12-12-2026): gratis el primero de cada niño;
+  // desde el segundo, el precio del taller (si tiene).
+  const gratis = (h) => primerTallerGratis(h.id, t.id, todas)
+  const precio = (h) => (gratis(h) || esGratis(t) ? '' : ` · ${precioTexto(t.precio_bs)}`)
   const toca = async (h, si) => {
     setOcupado(h.id)
     setError('')
@@ -619,11 +622,13 @@ function Inscripcion({ t, hijos, inscritos, cupo, onInscribir }) {
       ) : null}
       {faltan.length ? (
         <div className="flex flex-col gap-2 rounded-2xl bg-success p-3 text-center text-white">
-          {oferta ? (
+          {faltan.some(gratis) ? (
             <p className="font-display text-base font-black">
               🎁 {OFERTA_TALLERES.titulo}
               <span className="block text-xs font-semibold opacity-90">
-                Hasta el {OFERTA_TALLERES.hastaTexto}
+                {faltan.every(gratis)
+                  ? `Es el primer taller de ${nombres(faltan.map((h) => h.apodo))}: no cuesta nada.`
+                  : `Gratis para ${nombres(faltan.filter(gratis).map((h) => h.apodo))}, que todavía no está en otro taller.`}
               </span>
             </p>
           ) : null}
@@ -635,7 +640,7 @@ function Inscripcion({ t, hijos, inscritos, cupo, onInscribir }) {
               onClick={() => toca(h, true)}
               className="rounded-xl bg-amber-300 py-3 font-display text-base font-black text-slate-900 disabled:opacity-60"
             >
-              {ocupado === h.id ? 'Inscribiendo…' : `✋ Inscribir a ${h.apodo}`}
+              {ocupado === h.id ? 'Inscribiendo…' : `✋ Inscribir a ${h.apodo}${precio(h)}`}
             </button>
           ))}
         </div>
@@ -767,6 +772,7 @@ function DetalleTaller({
           t={t}
           hijos={paraEste}
           inscritos={inscritosAqui}
+          todas={insc}
           cupo={cupo}
           onInscribir={onInscribir}
         />
