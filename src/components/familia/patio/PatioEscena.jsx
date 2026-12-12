@@ -473,6 +473,51 @@ function Fondo() {
   )
 }
 
+/** Banderines de aguayo colgados de lado a lado, arriba de la plaza. */
+function Banderines() {
+  const n = 14
+  return (
+    <svg
+      className="pe-banderines"
+      viewBox="0 0 360 40"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d="M0 6 Q180 30 360 6" fill="none" stroke="#5b3a1f" strokeWidth="1.5" />
+      {Array.from({ length: n }, (_, i) => {
+        const x = 12 + i * (336 / (n - 1))
+        const t = x / 360
+        const y = 6 + 4 * 24 * t * (1 - t)
+        return (
+          <path
+            key={i}
+            d={`M${x - 9} ${y} L${x + 9} ${y} L${x} ${y + 16} z`}
+            fill={AGUAYO[i % AGUAYO.length]}
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
+/** La cerca de madera al pie de la plaza. */
+function Cerca() {
+  return (
+    <svg className="pe-cerca" viewBox="0 0 360 36" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0" y="12" width="360" height="5" fill="#fff8e6" />
+      <rect x="0" y="24" width="360" height="5" fill="#fff8e6" />
+      {Array.from({ length: 19 }, (_, i) => (
+        <path
+          key={i}
+          d={`M${4 + i * 19.5} 36 V6 l5 -5 l5 5 V36 z`}
+          fill="#fff8e6"
+          stroke="#d9c7a8"
+        />
+      ))}
+    </svg>
+  )
+}
+
 export default function PatioEscena({
   juegos,
   buscar,
@@ -489,6 +534,8 @@ export default function PatioEscena({
       aria-label={rincon ? 'Rincón de lectura' : 'Patio de juegos'}
     >
       <Fondo />
+      <Banderines />
+      <Cerca />
       <p className="pe-titulo">{rincon ? '📚 Rincón de lectura' : '¡Vamos a jugar!'}</p>
       <p className="pe-sub">{rincon ? 'Juegos de Lenguaje' : 'Toca un juego para jugar'}</p>
       <div className="pe-juegos">

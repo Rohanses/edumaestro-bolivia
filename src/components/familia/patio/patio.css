@@ -1769,3 +1769,181 @@
     animation: none;
   }
 }
+
+/* ── Patio v2 (dueño, 12-12-2026: «no veo ninguna mejora visual») ───────────
+   Cambio fuerte: en el celular van de a DOS y más grandes; cada juego se para
+   en su plataforma redonda de un color propio, con el cartel del mismo color.
+   Arriba, banderines de aguayo; abajo, la cerca de la plaza. */
+.patio-escena {
+  padding: 112px 10px 56px;
+}
+.pe-juegos {
+  gap: 30px 0;
+}
+.pe-juego {
+  flex-basis: 50%;
+  --c: #2f9e44;
+  --c2: #1f6e2f;
+}
+.pe-juego:nth-child(3n + 2) {
+  transform: none;
+}
+.pe-juego:nth-child(3n + 2):active {
+  transform: scale(0.94);
+}
+.pe-juego:nth-child(4n + 2),
+.pe-juego:nth-child(4n + 3) {
+  transform: translateY(18px);
+}
+.pe-juego:nth-child(4n + 2):active,
+.pe-juego:nth-child(4n + 3):active {
+  transform: translateY(18px) scale(0.94);
+}
+.pe-dibujo {
+  max-width: 150px;
+}
+.pe-dibujo::before {
+  left: 0;
+  right: 0;
+  bottom: -8%;
+  height: 22%;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    color-mix(in srgb, var(--c) 45%, #fff) 0 55%,
+    var(--c) 56% 100%
+  );
+  box-shadow:
+    0 6px 0 var(--c2),
+    0 12px 10px rgb(0 0 0 / 0.18);
+}
+.pe-cartel {
+  margin-top: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--c);
+  box-shadow: 0 4px 0 var(--c2);
+  color: #fff;
+  font-size: 15px;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+}
+.pe-tiendita {
+  --c: #e8590c;
+  --c2: #a33f08;
+}
+.pe-abaco {
+  --c: #7048e8;
+  --c2: #4b2fb0;
+}
+.pe-balanza {
+  --c: #1c7ed6;
+  --c2: #135a99;
+}
+.pe-geoplano {
+  --c: #d6336c;
+  --c2: #9c1f4c;
+}
+.pe-fracciones {
+  --c: #f08c00;
+  --c2: #a86200;
+}
+.pe-medidas {
+  --c: #0ca678;
+  --c2: #087352;
+}
+.pe-encuesta {
+  --c: #c2255c;
+  --c2: #861640;
+}
+.pe-termometro {
+  --c: #e03131;
+  --c2: #9e1f1f;
+}
+.pe-radio {
+  --c: #7950f2;
+  --c2: #5233b8;
+}
+.pe-silabas {
+  --c: #1971c2;
+  --c2: #114f88;
+}
+.pe-tren {
+  --c: #e8590c;
+  --c2: #a33f08;
+}
+.pe-ordenes {
+  --c: #2f9e44;
+  --c2: #1f6e2f;
+}
+.pe-lector {
+  --c: #f59f00;
+  --c2: #a86c00;
+}
+.pe-juego.hoy .pe-cartel {
+  background: var(--c);
+  box-shadow:
+    0 4px 0 var(--c2),
+    0 0 0 4px #ffd43b;
+}
+.pe-hoy {
+  top: -18px;
+  font-size: 13px;
+  padding: 3px 12px;
+}
+.patio-escena .pe-titulo {
+  top: 30px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  padding: 4px 22px;
+  border-radius: 14px;
+  background: #fff8e6;
+  color: #c4552f;
+  text-shadow: none;
+  font-size: 24px;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 #e9c891;
+}
+.patio-escena .pe-sub {
+  top: 80px;
+  color: #1d3557;
+  text-shadow: 0 1px 0 #fff;
+  font-size: 14px;
+}
+@media (min-width: 720px) {
+  .pe-juego {
+    flex-basis: 33.333%;
+  }
+  .pe-juego:nth-child(4n + 2),
+  .pe-juego:nth-child(4n + 3) {
+    transform: none;
+  }
+  .pe-juego:nth-child(3n + 2) {
+    transform: translateY(18px);
+  }
+}
+.pe-banderines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 34px;
+  z-index: 0;
+}
+.pe-cerca {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 34px;
+  z-index: 0;
+}
+.patio-escena .pe-titulo,
+.patio-escena .pe-sub,
+.pe-juegos {
+  position: relative;
+  z-index: 1;
+}
+.patio-escena .pe-titulo,
+.patio-escena .pe-sub {
+  position: absolute;
+}
