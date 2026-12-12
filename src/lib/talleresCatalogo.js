@@ -188,29 +188,31 @@ export const TALLERES_CATALOGO = [
     titulo: 'Danza folclórica',
     // Nombre anterior: un taller ya publicado con él sigue encontrando su arte.
     alias: ['Danzas de Bolivia'],
+    // Una danza por nivel, de la más sencilla a la más difícil (revisado por el
+    // dueño, que es especialista): taquirari, llamerada con honda, cueca con pañuelo.
     descripcion:
-      'Aprendemos pasos de danzas de nuestro país, del Altiplano, los valles y el oriente. Mejora la coordinación, el ritmo, la memoria y el orgullo por nuestra cultura. Se baila en familia, en la sala o el patio.',
+      'Aprendemos danzas folclóricas de Bolivia, una por nivel: el taquirari en 1.° y 2.°, la llamerada con honda en 3.° y 4.° y la cueca con pañuelo en 5.° y 6.° de Primaria. Mejora el ritmo, la coordinación, la memoria y el orgullo por nuestra cultura.',
     llevar:
-      'Un espacio libre, el celular para la música, un pañuelo y ropa cómoda. Si hay, una pollera, un sombrero o un aguayo para la presentación.',
+      'Ropa cómoda y un espacio libre. Nivel 2: una honda, siempre sin piedras. Nivel 3: un pañuelo, que es indispensable.',
     practicas: [
       {
-        titulo: 'Bailamos la llamerada juntos',
+        titulo: 'Bailamos el taquirari juntos',
         texto:
-          'Con la profe calentamos, repasamos el ritmo con aplausos y bailamos la llamerada en ronda. En la clase virtual, cada familia baila frente a la cámara.',
-        actividad: 'Ropa cómoda y un espacio libre; si hay, un aguayo.',
+          'Con la profe calentamos, repasamos el ritmo con aplausos y bailamos el taquirari en ronda. En la clase virtual, cada familia baila frente a la cámara.',
+        actividad: 'Ropa cómoda y un espacio libre.',
+      },
+      {
+        titulo: 'La llamerada con la honda',
+        texto:
+          'Con la profe repasamos el paso y el movimiento de la honda, y bailamos en fila y en ronda. En la clase virtual, cada uno baila frente a la cámara con su honda.',
+        actividad: 'Su honda (sin piedras) o una cuerda de lana trenzada, y ropa cómoda.',
       },
       {
         titulo: 'Cueca en pareja',
         texto:
-          'Practicamos la cueca con pañuelo en pareja y el paso básico del taquirari. La profe corrige las vueltas y el movimiento del pañuelo.',
+          'Bailamos la cueca en pareja. La profe corrige las vueltas, el zapateo y el movimiento del pañuelo.',
         actividad:
-          'Un pañuelo, zapatos cómodos y una pareja de baile, que puede ser alguien de la familia.',
-      },
-      {
-        titulo: 'Presentamos la coreografía',
-        texto:
-          'Cada grupo o familia presenta su coreografía de caporales. Los demás aplauden y dicen una cosa que les gustó.',
-        actividad: 'La música de su coreografía en el celular y, si hay, un sombrero o cascabeles.',
+          'Su pañuelo, que es indispensable, zapatos cómodos y una pareja de baile, que puede ser alguien de la familia.',
       },
     ],
     siguiente: 'Música con instrumentos reciclados',
@@ -220,7 +222,7 @@ export const TALLERES_CATALOGO = [
         titulo: 'Bailarín del ritmo',
         texto: 'Las danzas del taller, ahora de memoria.',
         retos:
-          'Baila la llamerada, la cueca y los caporales sin mirar el video.\nEnseña un paso a alguien de tu familia.\nGraben un video corto de 30 segundos bailando juntos.',
+          'Baila el taquirari, la llamerada y la cueca sin mirar el video.\nEnseña un paso a alguien de tu familia.\nGraben un video corto de 30 segundos bailando juntos.',
         insignia: 'Insignia 🎵 Bailarín del ritmo',
       },
       {
@@ -251,69 +253,69 @@ export const TALLERES_CATALOGO = [
     niveles: [
       [
         {
-          titulo: 'Sentir el ritmo',
+          titulo: 'El ritmo del taquirari',
           texto:
-            'Toda danza tiene un ritmo, como el latido del corazón. La morenada es lenta y pesada; la cueca es alegre y saltadita. Primero aplaudimos el ritmo y después lo marcamos con los pies.',
+            'El taquirari es una danza alegre del oriente boliviano y la más sencilla para empezar. Su música es rápida y saltadita. Primero aplaudimos el ritmo y después lo marcamos con los pies.',
+          actividad: 'Pon un taquirari, aplaude al ritmo y luego márcalo con los pies en tu lugar.',
+        },
+        {
+          titulo: 'El paso básico',
+          texto:
+            'Damos pasos cortitos hacia adelante y hacia atrás, con un saltito suave, y movemos los hombros con alegría. Las manos pueden ir en la cintura.',
           actividad:
-            'Pon una morenada y aplaude al ritmo. Luego pon una cueca y marca el ritmo con los pies. ¿Cuál es más rápida?',
+            'Practica el paso básico durante una canción completa con alguien de tu familia.',
         },
         {
-          titulo: 'La llamerada',
+          titulo: 'Bailamos en ronda',
           texto:
-            'La llamerada recuerda a los pastores que cuidan a sus llamas en el Altiplano. Los pasos son sencillos: caminar marcando el ritmo, girar el brazo como si moviéramos una honda y saltar con los dos pies.',
-          actividad: 'Aprende 3 pasos de llamerada y báilalos con un familiar durante una canción.',
-        },
-        {
-          titulo: 'Mi primera presentación',
-          texto:
-            'Para bailar frente a otros, empezamos y terminamos con un saludo. Sonreímos, miramos al público y, si nos equivocamos, seguimos bailando: casi nadie se da cuenta.',
-          actividad: 'Presenta tu llamerada a la familia, con un saludo al empezar y al terminar.',
+            'El taquirari se baila en ronda o en pareja, mirándonos y sonriendo. Empezamos y terminamos con un saludo al público; si nos equivocamos, seguimos bailando.',
+          actividad:
+            'Baila el taquirari en ronda con tu familia y preséntalo con un saludo al empezar y al terminar.',
         },
       ],
       [
         {
-          titulo: 'La cueca y el pañuelo',
+          titulo: 'Los pastores y la honda',
           texto:
-            'La cueca se baila en pareja y el pañuelo «conversa»: se agita, se gira sobre la cabeza y se ofrece. Los bailarines se buscan, se esquivan y se encuentran, con alegría y respeto.',
+            'La llamerada recuerda a los pastores del Altiplano que cuidan a sus llamas. Antes usaban la honda, una cuerda tejida para lanzar piedras, cazar y arrear el ganado. En la danza la honda se gira en el aire, siempre sin piedras.',
           actividad:
-            'Con un pañuelo, practica el paseo, la vuelta y el encuentro de la cueca con un familiar.',
+            'Pregunta en casa si alguien tiene una honda o sabe usarla. Si no hay, arma una con lana trenzada.',
         },
         {
-          titulo: 'El taquirari del oriente',
+          titulo: 'El paso de la llamerada',
           texto:
-            'El taquirari es una danza alegre del oriente boliviano. Se baila en parejas con pasos cortos y saltaditos, moviendo los hombros. Cada región de Bolivia tiene su música: el oriente suena distinto al Altiplano.',
+            'Caminamos marcando el ritmo con pasos firmes, como pastores que suben la montaña, y saltamos con los dos pies al cambiar de dirección.',
           actividad:
-            'Escucha un taquirari y una morenada. Escribe 3 diferencias (velocidad, instrumentos, alegría) y baila el taquirari.',
+            'Aprende el paso de la llamerada y báilalo con un familiar durante una canción.',
         },
         {
-          titulo: 'Contar los tiempos',
+          titulo: 'Bailar con la honda',
           texto:
-            'Los bailarines cuentan para no perderse: «1, 2, 3, 4…» y cambian de paso cada 8 tiempos. Así todos los del grupo cambian a la vez.',
-          actividad:
-            'Arma una serie de 4 pasos de 8 tiempos cada uno y enséñasela a alguien de tu familia contando en voz alta.',
+            'La honda se sostiene de una punta y se gira sobre la cabeza o al costado, al ritmo de la música. Dejamos espacio alrededor y nunca le ponemos piedras.',
+          actividad: 'Practica el paso girando la honda al ritmo, en un lugar con espacio libre.',
         },
       ],
       [
         {
-          titulo: 'De dónde viene cada danza',
+          titulo: 'La cueca y su pañuelo',
           texto:
-            'La diablada y la morenada son muy queridas en Oruro y La Paz; el tinku viene del norte de Potosí; los caporales tienen raíces en los Yungas; la chovena y el taquirari son del oriente. Cada danza cuenta una historia de su pueblo.',
+            'La cueca se baila en pareja y el pañuelo «conversa»: se agita, se gira sobre la cabeza y se ofrece. Sin pañuelo no hay cueca, por eso siempre lo traemos.',
           actividad:
-            'Elige una danza, averigua de qué región es y qué historia cuenta. Escribe 5 líneas y dibuja su traje.',
+            'Consigue tu pañuelo y practica agitarlo y girarlo sobre la cabeza al ritmo de una cueca.',
         },
         {
-          titulo: 'Los caporales',
+          titulo: 'Paseo, vuelta y encuentro',
           texto:
-            'Los caporales tienen pasos fuertes y saltos. El paso básico es un salto con giro de cadera y brazos firmes. Antes calentamos tobillos, rodillas y brazos para no lastimarnos.',
+            'La pareja se saluda, pasea, da vueltas, se busca, se esquiva y se encuentra, con alegría y respeto. Contamos los tiempos para cambiar de figura los dos a la vez.',
           actividad:
-            'Calienta 3 minutos y practica el paso básico de caporales. Grábate con el celular de un familiar para ver cómo mejorar.',
+            'Con un familiar, practica el paseo, la vuelta y el encuentro contando los tiempos en voz alta.',
         },
         {
-          titulo: 'Creamos una coreografía',
+          titulo: 'La cueca completa',
           texto:
-            'Una coreografía es una danza planificada: qué pasos, en qué orden, hacia dónde nos movemos y cuándo. La dibujamos en un papel como un mapa, con flechas.',
+            'Unimos las figuras en orden, de principio a fin, y terminamos frente a la pareja con el pañuelo en alto. Una cueca bien bailada se nota en la mirada y en el pañuelo.',
           actividad:
-            'Crea una coreografía de 1 minuto, dibuja su mapa y enséñala a tus hermanos o primos para bailarla juntos.',
+            'Baila una cueca completa en pareja y grábenla con el celular para ver cómo mejorar.',
         },
       ],
     ],
