@@ -139,7 +139,7 @@ describe('arte de los talleres del catálogo', () => {
     for (const c of TALLERES_CATALOGO) {
       const a = arteDelTaller({ titulo: c.titulo })
       expect(a).toBeTruthy()
-      for (const f of [a.portada, a.video, ...a.niveles])
+      for (const f of [a.portada, a.video, a.subtitulos, ...a.niveles])
         expect(existsSync(`public${f}`), f).toBe(true)
     }
     expect(arteDelTaller({ titulo: 'Un taller cargado a mano' })).toBeNull()

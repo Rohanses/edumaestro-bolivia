@@ -406,9 +406,8 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
   return (
     <div className="flex flex-col gap-3">
       {arte ? (
-        // preload="none": el video (~2 MB) sólo baja si el papá le da play.
-        // Es mudo y todo lo que dice va escrito en la imagen: no hay nada que subtitular.
-        // eslint-disable-next-line jsx-a11y/media-has-caption
+        // preload="none": el video (~4 MB) sólo baja si el papá le da play.
+        // Lleva voz en off; los subtítulos quedan a mano para ver el video sin sonido.
         <video
           src={arte.video}
           poster={arte.portada}
@@ -416,7 +415,9 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
           playsInline
           preload="none"
           className="aspect-video w-full rounded-2xl bg-slate-900 object-cover shadow-sm"
-        />
+        >
+          <track kind="captions" src={arte.subtitulos} srcLang="es" label="Español" />
+        </video>
       ) : null}
       <div className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-sm">
         <span aria-hidden="true" className="text-4xl">
