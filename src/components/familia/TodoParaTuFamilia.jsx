@@ -323,7 +323,7 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
         <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">
           {practica ? (
             <span className="mr-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
-              Práctica en vivo
+              {l.video_url ? '🎥 Grabada' : 'Práctica en vivo'}
             </span>
           ) : null}
           {nivelDeLeccion(l).titulo}
@@ -334,6 +334,11 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
       </button>
       {abierta ? (
         <div className="flex flex-col gap-2.5 px-1 pb-3">
+          {practica && l.video_url ? (
+            <p className="text-xs font-bold text-slate-600">
+              🎥 La grabación de la clase, para quien faltó o quiere repasar:
+            </p>
+          ) : null}
           {yt ? (
             <div className="aspect-video w-full overflow-hidden rounded-xl bg-slate-900">
               <iframe
@@ -351,7 +356,7 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
               rel="noreferrer"
               className="text-sm font-bold text-primary underline"
             >
-              ▶ Ver el video
+              {practica ? '▶ Ver la grabación de la clase' : '▶ Ver el video'}
             </a>
           ) : null}
           {l.texto ? (
@@ -517,6 +522,49 @@ function RutaTaller({ lecciones, hechas, onMarcar, nombreHijo, siguiente, termin
         </p>
       ) : null}
     </section>
+  )
+}
+
+/** Al terminar un nivel (práctica incluida), su diploma para imprimir. */
+function BotonDiploma({ t, nivel, apodo, insignias, portada }) {
+  const [estado, setEstado] = useState('')
+  const bajar = async () => {
+    setEstado('Armando el diploma…')
+    try {
+      const [{ diplomaTallerPdf, nombreArchivoDiplomaTaller, portadaJpeg }, { descargarPdf }] =
+        await Promise.all([
+          import('../../lib/diplomaTallerPdf.js'),
+          import('../../lib/descargarArchivo.js'),
+        ])
+      const imagen = portada ? await portadaJpeg(portada) : null
+      descargarPdf(
+        diplomaTallerPdf({
+          apodo,
+          taller: t.titulo,
+          nivel: nivel.nombre,
+          cursos: nivel.cursos,
+          insignias,
+          imagen,
+        }),
+        nombreArchivoDiplomaTaller(apodo, t.titulo, nivel.n),
+      )
+      setEstado('¡Listo! Revisa tus descargas.')
+    } catch {
+      setEstado('No se pudo armar el diploma. Vuelve a intentar.')
+    }
+  }
+  return (
+    <div className="mx-1 my-1.5">
+      <button
+        type="button"
+        onClick={bajar}
+        disabled={estado === 'Armando el diploma…'}
+        className="w-full rounded-xl bg-amber-100 py-2.5 text-sm font-bold text-amber-900"
+      >
+        🎓 ¡Nivel terminado! Descargar el diploma
+      </button>
+      {estado ? <p className="mt-1 text-center text-xs text-slate-500">{estado}</p> : null}
+    </div>
   )
 }
 
@@ -753,6 +801,15 @@ function DetalleTaller({
                       </span>
                     ) : null}
                   </p>
+                ) : null}
+                {info && g.lecciones.every((l) => hechas.has(l.id)) ? (
+                  <BotonDiploma
+                    t={t}
+                    nivel={info}
+                    apodo={g.nivel === suNivel || !suNivel ? nombreHijo : ''}
+                    insignias={ruta.filter((l) => hechas.has(l.id)).length}
+                    portada={arte?.portada}
+                  />
                 ) : null}
                 <ol>
                   {g.lecciones.map((l, i) => (

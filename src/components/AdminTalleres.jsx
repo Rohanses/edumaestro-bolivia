@@ -409,7 +409,9 @@ export default function AdminTalleres() {
               helper={
                 leccion.video_url && !idYoutube(leccion.video_url)
                   ? 'No es de YouTube: se mostrará como enlace.'
-                  : 'Un enlace de YouTube se ve dentro de la app.'
+                  : /·\s*Práctica\s*·/.test(leccion.titulo)
+                    ? 'Es una práctica: después de la clase virtual pega aquí la grabación (YouTube «no listado») para quien faltó.'
+                    : 'Un enlace de YouTube se ve dentro de la app.'
               }
               {...campoL('video_url')}
             />
