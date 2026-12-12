@@ -542,6 +542,22 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
                         ) : null}
                       </div>
                     ))}
+                    {c.ruta?.length ? (
+                      <div>
+                        <p className="font-bold text-slate-800">🧭 Ruta para seguir mejorando</p>
+                        <ol className="ml-4 list-decimal space-y-1">
+                          {c.ruta.map((e) => (
+                            <li key={e.titulo}>
+                              <b>
+                                {e.icono} {e.titulo}
+                              </b>{' '}
+                              — {e.texto} <span className="text-slate-500">🏅 {e.insignia}</span>
+                            </li>
+                          ))}
+                        </ol>
+                        <p className="mt-1 text-slate-500">➡️ Siguiente taller: {c.siguiente}</p>
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
               </div>

@@ -36,7 +36,13 @@ export function nivelDeLeccion(l) {
   const m = /^Nivel ([1-3])\s*·\s*(.*)$/.exec(String(l?.titulo ?? ''))
   const resto = m ? m[2] : String(l?.titulo ?? '')
   const p = /^Práctica\s*·\s*(.*)$/.exec(resto)
-  return { nivel: m ? Number(m[1]) : 0, titulo: p ? p[1] : resto, practica: Boolean(p) }
+  const r = /^Ruta\s*·\s*(.*)$/.exec(resto)
+  return {
+    nivel: m ? Number(m[1]) : 0,
+    titulo: p ? p[1] : r ? r[1] : resto,
+    practica: Boolean(p),
+    ruta: Boolean(r),
+  }
 }
 
 export const TALLERES_CATALOGO = [
@@ -67,6 +73,41 @@ export const TALLERES_CATALOGO = [
         texto:
           'Cada niño muestra su huerto de botellas y su tabla de medidas. Comparamos qué botella creció más y conversamos por qué: luz, aire o alimento.',
         actividad: 'Tengan a mano: su tabla de medidas, una regla y la botella o una foto de ella.',
+      },
+    ],
+    siguiente: 'Huerto y abono casero',
+    ruta: [
+      {
+        icono: '🥬',
+        titulo: 'Cultivador de casa',
+        texto: 'Ahora cultiva sin ayuda y por más tiempo.',
+        retos:
+          'Cultiva 3 verduras distintas: lechuga, albahaca y cebollita.\nLleva un diario de 4 semanas con dibujos o fotos.\nCosecha y preparen juntos una ensalada en familia.',
+        insignia: 'Insignia 🥬 Cultivador de casa',
+      },
+      {
+        icono: '💧',
+        titulo: 'Ingeniero del agua',
+        texto: 'Pasamos de una botella a un sistema completo.',
+        retos:
+          'Arma un huerto vertical de 6 botellas en una pared o reja.\nMide cuánta agua toma cada botella en una semana.\nPrueba una botella con luz y otra a la sombra: ¿qué cambia?',
+        insignia: 'Insignia 💧 Ingeniero del agua',
+      },
+      {
+        icono: '🔬',
+        titulo: 'Científico de las plantas',
+        texto: 'Un experimento de verdad, cambiando sólo una cosa.',
+        retos:
+          'Dos plantas iguales: una con la mitad de nutriente, otra con lo normal.\nMídelas cada 3 días y haz una tabla.\nDibuja un gráfico de barras y escribe qué descubriste.',
+        insignia: 'Insignia 🔬 Científico de las plantas',
+      },
+      {
+        icono: '🏪',
+        titulo: 'Pequeño emprendedor',
+        texto: 'Lo que cultivas también puede ser un negocio.',
+        retos:
+          'Calcula cuánto costó tu huerto: botellas, semillas y nutriente.\nCosecha para regalar o vender a los vecinos y anota cuánto juntaste.\nPresenta tu huerto en la feria de tu escuela.',
+        insignia: 'Insignia 🏆 Maestro huertero',
       },
     ],
     niveles: [
@@ -170,6 +211,41 @@ export const TALLERES_CATALOGO = [
         actividad: 'La música de su coreografía en el celular y, si hay, un sombrero o cascabeles.',
       },
     ],
+    siguiente: 'Música con instrumentos reciclados',
+    ruta: [
+      {
+        icono: '🎵',
+        titulo: 'Bailarín del ritmo',
+        texto: 'Las danzas del taller, ahora de memoria.',
+        retos:
+          'Baila la llamerada, la cueca y los caporales sin mirar el video.\nEnseña un paso a alguien de tu familia.\nGraben un video corto de 30 segundos bailando juntos.',
+        insignia: 'Insignia 🎵 Bailarín del ritmo',
+      },
+      {
+        icono: '🗺️',
+        titulo: 'Viajero de Bolivia',
+        texto: 'Una danza de cada región del país.',
+        retos:
+          'Altiplano: aprende un paso de morenada o diablada.\nValles: la cueca tarijeña o chuquisaqueña.\nOriente: el taquirari o la chovena. Ubica en el mapa de dónde viene cada una.',
+        insignia: 'Insignia 🗺️ Viajero de Bolivia',
+      },
+      {
+        icono: '🎭',
+        titulo: 'Coreógrafo',
+        texto: 'Ahora tú inventas la danza.',
+        retos:
+          'Crea una coreografía de 1 minuto con 4 pasos.\nUsa 3 formaciones: fila, ronda y parejas.\nPresenta tu coreografía a la familia y pide que te digan qué les gustó.',
+        insignia: 'Insignia 🎭 Coreógrafo',
+      },
+      {
+        icono: '🎉',
+        titulo: 'Gran presentación',
+        texto: 'Bailar frente a todos, con orgullo.',
+        retos:
+          'Presenta una danza en un acto de tu escuela o en la práctica en vivo.\nArma tu traje con lo que haya en casa: pollera, aguayo, sombrero.\nCuenta en 3 frases la historia de tu danza antes de bailar.',
+        insignia: 'Insignia 🏆 Embajador de nuestras danzas',
+      },
+    ],
     niveles: [
       [
         {
@@ -266,6 +342,41 @@ export const TALLERES_CATALOGO = [
         texto:
           'Cada niño presenta su informe científico en 2 minutos: su pregunta, su hipótesis, cómo lo probó y qué descubrió.',
         actividad: 'Su informe escrito y el experimento, o fotos de él, para mostrar.',
+      },
+    ],
+    siguiente: 'Programación con Scratch',
+    ruta: [
+      {
+        icono: '🧪',
+        titulo: 'Joven científico',
+        texto: 'Un experimento nuevo cada semana.',
+        retos:
+          'Haz 10 experimentos nuevos en casa, uno por semana (imán y clips, lupa de agua, cohete de globo…).\nAnota en tu cuaderno la pregunta, lo que creías y lo que pasó.\nExplica uno a tu familia como si fueras profe.',
+        insignia: 'Insignia 🧪 Joven científico',
+      },
+      {
+        icono: '📓',
+        titulo: 'Mi propio proyecto',
+        texto: 'Tu propia pregunta, investigada como científico.',
+        retos:
+          'Elige una pregunta de tu casa o tu barrio: ¿qué jabón limpia mejor?, ¿dónde crece más rápido una semilla?\nEscribe tu hipótesis y pruébala cambiando sólo una cosa.\nAnota los datos en una tabla.',
+        insignia: 'Insignia 📓 Investigador',
+      },
+      {
+        icono: '🏫',
+        titulo: 'Feria de ciencias',
+        texto: 'Contar lo que descubriste.',
+        retos:
+          'Haz un cartel con tu pregunta, hipótesis, prueba y conclusión.\nPresenta tu proyecto en 3 minutos en la práctica en vivo o en tu escuela.\nResponde las preguntas del público.',
+        insignia: 'Insignia 🏫 Expositor de ciencias',
+      },
+      {
+        icono: '🏆',
+        titulo: 'Rumbo a la Olimpiada',
+        texto: 'Seguir aprendiendo ciencia en serio.',
+        retos:
+          'Practica una vez por semana problemas de razonamiento y de ciencias.\nLee sobre un científico o científica de Bolivia o de América Latina.\nPregunta a tu maestro qué áreas de la Olimpiada Científica Estudiantil abren para tu curso: la mayoría son de Secundaria.',
+        insignia: 'Insignia 🏆 Científico en camino',
       },
     ],
     niveles: [
@@ -371,8 +482,8 @@ export function filaDelCatalogo(c, orden = 0) {
 }
 
 /** Las lecciones a guardar, en orden, con su nivel al inicio del título. */
-export const leccionesDelCatalogo = (c) =>
-  c.niveles.flatMap((ls, i) => [
+export const leccionesDelCatalogo = (c) => [
+  ...c.niveles.flatMap((ls, i) => [
     ...ls.map((l) => ({ ...l, titulo: `${NIVELES[i].nombre} · ${l.titulo}`, video_url: '' })),
     ...(c.practicas?.[i]
       ? [
@@ -383,7 +494,20 @@ export const leccionesDelCatalogo = (c) =>
           },
         ]
       : []),
-  ])
+  ]),
+  // La ruta para seguir mejorando (dueño, 12-12-2026: «más allá de lo que
+  // aprenderán con el taller»): etapas después del nivel 3, cada una con su
+  // insignia. Va como lecciones «Ruta · …» para marcarse con el mismo avance.
+  ...(c.ruta ?? []).map((e) => ({
+    titulo: `Ruta · ${e.icono} ${e.titulo}`,
+    texto: `${e.texto}\n\n${e.retos
+      .split('\n')
+      .map((x) => `• ${x}`)
+      .join('\n')}`,
+    actividad: e.insignia,
+    video_url: '',
+  })),
+]
 
 /** ¿Este taller del catálogo ya está en la base? Se reconoce por el nombre. */
 export const yaPublicado = (c, talleres) =>
@@ -407,11 +531,16 @@ const ARTE = {
   'ciencia-divertida': 'ciencia',
 }
 
-export function arteDelTaller(t) {
+/** El taller del catálogo del que salió uno publicado (por el nombre), o undefined. */
+export function delCatalogo(t) {
   const titulo = String(t?.titulo ?? '')
     .trim()
     .toLowerCase()
-  const c = TALLERES_CATALOGO.find((x) => x.titulo.toLowerCase() === titulo)
+  return TALLERES_CATALOGO.find((x) => x.titulo.toLowerCase() === titulo)
+}
+
+export function arteDelTaller(t) {
+  const c = delCatalogo(t)
   const base = c && ARTE[c.clave]
   if (!base) return null
   const dir = '/familia/talleres'

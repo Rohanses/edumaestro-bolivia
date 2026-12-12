@@ -27,6 +27,7 @@ import {
 import {
   NIVELES,
   arteDelTaller,
+  delCatalogo,
   nivelDeLeccion,
   nivelDelGrado,
 } from '../../lib/talleresCatalogo.js'
@@ -437,6 +438,89 @@ function ClaseVirtual({ link }) {
 }
 
 /**
+ * La ruta para seguir mejorando (dueño, 12-12-2026): etapas más grandes después
+ * del nivel 3, cada una con su insignia. Nada está bloqueado (regla del Espacio
+ * familia); sólo se recomienda empezarla al terminar el taller.
+ */
+function RutaTaller({ lecciones, hechas, onMarcar, nombreHijo, siguiente, terminoTaller }) {
+  const [abierta, setAbierta] = useState('')
+  const ganadas = lecciones.filter((l) => hechas.has(l.id)).length
+  const aqui = lecciones.find((l) => !hechas.has(l.id))
+  return (
+    <section className="rounded-2xl bg-card p-3.5 shadow-sm">
+      <h3 className="font-display text-lg font-black text-slate-800">
+        🧭 La ruta para seguir mejorando
+      </h3>
+      <p className="text-xs text-slate-500">
+        {terminoTaller
+          ? `¡Terminaron el taller! Ahora ${nombreHijo || 'tu hijo'} puede seguir con retos más grandes.`
+          : 'Cuando terminen los niveles, el taller sigue con retos más grandes.'}{' '}
+        🏅 {ganadas} de {lecciones.length} insignias.
+      </p>
+      <ol className="relative mt-2 flex flex-col gap-1 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-1 before:rounded before:bg-slate-100">
+        {lecciones.map((l) => {
+          const hecha = hechas.has(l.id)
+          const [icono, ...resto] = nivelDeLeccion(l).titulo.split(' ')
+          const abierto = abierta === l.id
+          return (
+            <li key={l.id} className="relative">
+              <button
+                type="button"
+                onClick={() => setAbierta(abierto ? '' : l.id)}
+                aria-expanded={abierto}
+                className="flex w-full items-center gap-2.5 py-1.5 text-left"
+              >
+                <span
+                  className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-full border-[3px] border-white text-lg shadow ${
+                    hecha ? 'bg-success text-white' : l === aqui ? 'bg-amber-300' : 'bg-slate-100'
+                  }`}
+                >
+                  {hecha ? '✓' : icono}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block text-sm text-slate-800">{resto.join(' ')}</b>
+                  {l === aqui && terminoTaller ? (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                      Aquí va {nombreHijo || 'tu hijo'}
+                    </span>
+                  ) : hecha ? (
+                    <span className="text-[11px] font-bold text-success">{l.actividad}</span>
+                  ) : null}
+                </span>
+                <span aria-hidden="true" className="text-primary">
+                  {abierto ? '▴' : '▾'}
+                </span>
+              </button>
+              {abierto ? (
+                <div className="mb-2 ml-12 flex flex-col gap-2 text-sm text-slate-700">
+                  <p className="whitespace-pre-line leading-relaxed">{l.texto}</p>
+                  <p className="rounded-xl bg-amber-50 p-2 text-xs font-bold">🏅 {l.actividad}</p>
+                  <button
+                    type="button"
+                    onClick={() => onMarcar(l.id, !hecha)}
+                    className={`rounded-xl py-2.5 text-sm font-bold ${
+                      hecha ? 'bg-slate-100 text-slate-600' : 'bg-success text-white'
+                    }`}
+                  >
+                    {hecha ? 'Desmarcar' : '✓ ¡Lo logramos! Ganar la insignia'}
+                  </button>
+                </div>
+              ) : null}
+            </li>
+          )
+        })}
+      </ol>
+      {siguiente ? (
+        <p className="mt-2 rounded-xl bg-primary/5 p-2.5 text-xs text-slate-700">
+          ➡️ Al terminar la ruta, el taller que recomendamos: <b>{siguiente}</b>. Vota por él en
+          «¿Qué taller quieres?».
+        </p>
+      ) : null}
+    </section>
+  )
+}
+
+/**
  * Inscribirse con un toque (dueño, 12-12-2026): la app ya sabe quién es el niño y
  * su curso, el papá no llena nada. Con mínimo de inscritos, muestra cuántos
  * faltan para empezar la práctica y deja invitar a otra familia.
@@ -549,7 +633,10 @@ function DetalleTaller({
   inscritos,
   onInscribir,
 }) {
-  const av = avanceDelTaller(t.lecciones, hechas)
+  // La ruta para seguir mejorando va aparte, después de los niveles.
+  const delTaller = (t.lecciones ?? []).filter((l) => !nivelDeLeccion(l).ruta)
+  const ruta = (t.lecciones ?? []).filter((l) => nivelDeLeccion(l).ruta)
+  const av = avanceDelTaller(delTaller, hechas)
   const grupos = porNiveles(av.orden)
   // Un niño de Primaria empieza en el nivel de su curso: a uno de 5.° no se
   // le abre la lección de 1.°. Con varios hijos, la primera sin hacer.
@@ -560,7 +647,7 @@ function DetalleTaller({
   // Lo que el niño lee en la app antes de la práctica: las lecciones de su nivel.
   const teoria = av.orden.filter((l) => {
     const x = nivelDeLeccion(l)
-    return !x.practica && (!suNivel || !x.nivel || x.nivel === suNivel)
+    return !x.practica && !x.ruta && (!suNivel || !x.nivel || x.nivel === suNivel)
   }).length
   const [abierta, setAbierta] = useState((sigueEnSuNivel ?? av.sigue)?.id ?? '')
   const wa = enlaceInscripcion(t, nombreHijo)
@@ -684,6 +771,16 @@ function DetalleTaller({
             )
           })}
         </section>
+      ) : null}
+      {ruta.length ? (
+        <RutaTaller
+          lecciones={ruta}
+          hechas={hechas}
+          onMarcar={onMarcar}
+          nombreHijo={nombreHijo}
+          siguiente={delCatalogo(t)?.siguiente ?? ''}
+          terminoTaller={av.total > 0 && av.hechas === av.total}
+        />
       ) : null}
       <section className="flex flex-col gap-1.5 rounded-2xl bg-amber-50 p-3.5">
         <h3 className="font-display text-base font-black text-slate-800">👐 La práctica en vivo</h3>
@@ -856,7 +953,10 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
       <div className="grid items-start gap-3 md:grid-cols-2">
         {visibles.map((x) => {
           const wa = enlaceInscripcion(x, nombreHijo)
-          const n = (x.lecciones ?? []).filter((l) => !nivelDeLeccion(l).practica).length
+          const n = (x.lecciones ?? []).filter((l) => {
+            const y = nivelDeLeccion(l)
+            return !y.practica && !y.ruta
+          }).length
           return (
             <article key={x.id} className="flex flex-col gap-2 rounded-2xl bg-card p-3.5 shadow-sm">
               {arteDelTaller(x) ? (
