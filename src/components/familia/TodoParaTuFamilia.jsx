@@ -21,7 +21,12 @@ import {
   precioTexto,
   talleresVigentes,
 } from '../../lib/talleresFamilia.js'
-import { NIVELES, nivelDeLeccion, nivelDelGrado } from '../../lib/talleresCatalogo.js'
+import {
+  NIVELES,
+  arteDelTaller,
+  nivelDeLeccion,
+  nivelDelGrado,
+} from '../../lib/talleresCatalogo.js'
 import { fetchMiAvanceTalleres, fetchTalleres, marcarLeccion } from '../../lib/talleresQueries.js'
 
 const TONO = {
@@ -174,6 +179,28 @@ export function FranjaPase({ hijos, estadoDe, ilimitado, admin, vence, onRenovar
   )
 }
 
+/** La ilustración del taller, o su emoji si no tiene (los que carga el dueño a mano). */
+function Miniatura({ t, className = '' }) {
+  const arte = arteDelTaller(t)
+  if (arte)
+    return (
+      <img
+        src={arte.portada}
+        alt=""
+        loading="lazy"
+        className={`shrink-0 bg-success/10 object-cover ${className}`}
+      />
+    )
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid shrink-0 place-items-center bg-success/10 ${className}`}
+    >
+      {t.emoji || '🎨'}
+    </span>
+  )
+}
+
 /** Un taller en una fila: dibujo, nombre, cuándo y precio. */
 function FilaTaller({ t, onAbrir }) {
   return (
@@ -182,12 +209,7 @@ function FilaTaller({ t, onAbrir }) {
       onClick={() => onAbrir(t)}
       className="flex w-full items-center gap-3 rounded-2xl bg-card p-2.5 text-left shadow-sm"
     >
-      <span
-        aria-hidden="true"
-        className="grid h-14 w-20 shrink-0 place-items-center rounded-xl bg-success/10 text-3xl"
-      >
-        {t.emoji || '🎨'}
-      </span>
+      <Miniatura t={t} className="h-14 w-20 rounded-xl text-3xl" />
       <span className="min-w-0 flex-1">
         <span className="block font-display text-[15px] font-extrabold leading-tight text-slate-800">
           {t.titulo}
@@ -380,8 +402,22 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
   const [abierta, setAbierta] = useState((sigueEnSuNivel ?? av.sigue)?.id ?? '')
   const wa = enlaceInscripcion(t, nombreHijo)
   const enCasa = tallerEnCasa(t)
+  const arte = arteDelTaller(t)
   return (
     <div className="flex flex-col gap-3">
+      {arte ? (
+        // preload="none": el video (~2 MB) sólo baja si el papá le da play.
+        // Es mudo y todo lo que dice va escrito en la imagen: no hay nada que subtitular.
+        // eslint-disable-next-line jsx-a11y/media-has-caption
+        <video
+          src={arte.video}
+          poster={arte.portada}
+          controls
+          playsInline
+          preload="none"
+          className="aspect-video w-full rounded-2xl bg-slate-900 object-cover shadow-sm"
+        />
+      ) : null}
       <div className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-sm">
         <span aria-hidden="true" className="text-4xl">
           {t.emoji || '🎨'}
@@ -440,6 +476,14 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
             const info = NIVELES.find((x) => x.n === g.nivel)
             return (
               <div key={g.nivel} className="mt-2">
+                {info && arte ? (
+                  <img
+                    src={arte.niveles[g.nivel - 1]}
+                    alt=""
+                    loading="lazy"
+                    className="mb-1.5 aspect-[4/3] max-h-48 w-full rounded-xl object-cover"
+                  />
+                ) : null}
                 {info ? (
                   <p className="flex flex-wrap items-center gap-1.5 px-1 pt-1 text-xs font-bold text-slate-600">
                     <span className="text-sm font-black text-slate-800">{info.nombre}</span>·{' '}
@@ -610,6 +654,16 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
           const n = x.lecciones?.length ?? 0
           return (
             <article key={x.id} className="flex flex-col gap-2 rounded-2xl bg-card p-3.5 shadow-sm">
+              {arteDelTaller(x) ? (
+                <button type="button" onClick={() => setAbierto(x.id)} className="-mx-3.5 -mt-3.5">
+                  <img
+                    src={arteDelTaller(x).portada}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-video w-full rounded-t-2xl object-cover"
+                  />
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => setAbierto(x.id)}
