@@ -83,17 +83,44 @@ export function talleresVigentes(lista, hoy = new Date()) {
     )
 }
 
+/** «7123 4567» → «59171234567»; '' si no es un número. */
+export function numeroWhatsApp(n) {
+  const digitos = String(n ?? '')
+    .replace(/[^0-9]/g, '')
+    .replace(/^0+/, '')
+  if (digitos.length < 8) return ''
+  return digitos.length === 8 ? `591${digitos}` : digitos
+}
+
+/** WhatsApp a un número con el mensaje ya escrito; '' sin número válido. */
+export function enlaceWhatsApp(n, texto) {
+  const numero = numeroWhatsApp(n)
+  return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texto)}` : ''
+}
+
+/** El aviso a los inscritos que el dueño manda desde /admin, ya escrito. */
+export function avisoInscritos(t) {
+  const pr = practicaDe(t)
+  const partes = [`¡Hola! Les escribimos del taller «${t?.titulo ?? ''}» de pdcfaster.`]
+  partes.push(
+    t?.dia_practica
+      ? `La práctica en vivo es ${t.dia_practica}.`
+      : 'Pronto les avisamos el día de la práctica en vivo.',
+  )
+  if (pr.presencial) partes.push(`Lugar: ${t.lugar}.`)
+  if (pr.virtual) partes.push(`Link de la clase virtual: ${pr.link}`)
+  if (t?.llevar) partes.push(`Tengan a mano: ${t.llevar}`)
+  return partes.join('\n')
+}
+
 /**
  * El enlace de WhatsApp para inscribirse, con el mensaje ya escrito. Bolivia
  * usa 8 dígitos y wa.me exige el código de país: a un número local se le
  * antepone el 591. Sin número válido no hay botón.
  */
 export function enlaceInscripcion(t, nombreHijo = '') {
-  const digitos = String(t?.whatsapp ?? '')
-    .replace(/[^0-9]/g, '')
-    .replace(/^0+/, '')
-  if (digitos.length < 8) return ''
-  const numero = digitos.length === 8 ? `591${digitos}` : digitos
+  const numero = numeroWhatsApp(t?.whatsapp)
+  if (!numero) return ''
   const quien = nombreHijo ? ` a ${nombreHijo}` : ''
   const texto = `Hola, quiero inscribir${quien} al taller «${t.titulo}» que vi en pdcfaster.`
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
