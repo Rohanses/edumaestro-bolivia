@@ -12,7 +12,19 @@ const SIN_TABLA = new Set(['PGRST205', 'PGRST200', '42P01'])
 const sinTabla = (error) => Boolean(error && SIN_TABLA.has(error.code))
 
 const CAMPOS =
-  'id, titulo, descripcion, emoji, edad_min, edad_max, precio_bs, dia_practica, lugar, mapa_url, llevar, fecha_inicio, fecha_fin, cupos, whatsapp, publicado, orden, taller_lecciones(id, orden, titulo, texto, video_url, actividad)'
+  'id, titulo, descripcion, emoji, edad_min, edad_max, precio_bs, dia_practica, lugar, mapa_url, clase_url, llevar, fecha_inicio, fecha_fin, cupos, whatsapp, publicado, orden, taller_lecciones(id, orden, titulo, texto, video_url, actividad)'
+
+// `clase_url` (link de la clase virtual) llega con la migración 2026-12-12. Mientras
+// no esté, se lee sin esa columna para que la lista de talleres no desaparezca.
+const SIN_COLUMNA = new Set(['42703', 'PGRST204'])
+const sinColumna = (error) => Boolean(error && SIN_COLUMNA.has(error.code))
+const CAMPOS_SIN_CLASE = CAMPOS.replace(' clase_url,', '')
+
+async function leerTalleres() {
+  const q = (campos) => supabase.from('talleres').select(campos).order('orden', { ascending: true })
+  const r = await q(CAMPOS)
+  return sinColumna(r.error) ? q(CAMPOS_SIN_CLASE) : r
+}
 
 const conLecciones = (t) => ({
   ...t,
@@ -22,10 +34,7 @@ const conLecciones = (t) => ({
 /** Los talleres que ve la familia (RLS: sólo publicados), con sus lecciones. */
 export async function fetchTalleres() {
   await authReady
-  const { data, error } = await supabase
-    .from('talleres')
-    .select(CAMPOS)
-    .order('orden', { ascending: true })
+  const { data, error } = await leerTalleres()
   if (sinTabla(error)) return []
   if (error) throw error
   return (data ?? []).map(conLecciones)
@@ -56,10 +65,7 @@ export async function marcarLeccion(leccionId, hecha) {
 /** Todos los talleres, publicados u ocultos, con cuántas veces se hizo cada lección. */
 export async function fetchTalleresAdmin() {
   await authReady
-  const { data, error } = await supabase
-    .from('talleres')
-    .select(CAMPOS)
-    .order('orden', { ascending: true })
+  const { data, error } = await leerTalleres()
   if (sinTabla(error)) return { sinTabla: true, talleres: [] }
   if (error) throw error
   const { data: avance } = await supabase.from('taller_avance').select('leccion_id, user_id')
@@ -78,6 +84,7 @@ const CAMPOS_TALLER = [
   'dia_practica',
   'lugar',
   'mapa_url',
+  'clase_url',
   'llevar',
   'fecha_inicio',
   'fecha_fin',
@@ -108,10 +115,18 @@ export function filaTaller(f) {
 export async function guardarTaller(id, form) {
   await authReady
   const fila = filaTaller(form)
-  const q = id
-    ? supabase.from('talleres').update(fila).eq('id', id).select('id').single()
-    : supabase.from('talleres').insert(fila).select('id').single()
-  const { data, error } = await q
+  const enviar = (f) =>
+    id
+      ? supabase.from('talleres').update(f).eq('id', id).select('id').single()
+      : supabase.from('talleres').insert(f).select('id').single()
+  let { data, error } = await enviar(fila)
+  if (sinColumna(error)) {
+    // Sin la columna todavía: se guarda lo demás, pero un link escrito no se pierde en silencio.
+    if (fila.clase_url)
+      throw new Error('Falta activar el link de clase virtual en la base de datos.')
+    const { clase_url: _sinLink, ...resto } = fila
+    ;({ data, error } = await enviar(resto))
+  }
   if (error) throw error
   return data.id
 }

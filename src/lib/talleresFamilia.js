@@ -161,5 +161,23 @@ export const talleresDeLosHijos = (lista, hijos) =>
     ? (lista ?? []).filter((t) => hijos.some((h) => tallerParaHijo(t, h)))
     : (lista ?? [])
 
-/** Sin día ni lugar de práctica: es un taller para hacer en casa. */
-export const tallerEnCasa = (t) => !t?.dia_practica && !t?.lugar
+/**
+ * La segunda parte del taller (dueño, 12-12-2026: «de manera mixta… una parte
+ * teórica en la plataforma y otra presencial o a través de una clase virtual,
+ * dando la opción de copiar el link»). Presencial si tiene lugar, virtual si
+ * tiene link, las dos si tiene ambos; sin nada, la práctica está por anunciar.
+ */
+export function practicaDe(t) {
+  const presencial = Boolean(String(t?.lugar ?? '').trim())
+  const link = String(t?.clase_url ?? '').trim()
+  const virtual = /^https?:\/\//i.test(link)
+  const modo =
+    presencial && virtual
+      ? 'Presencial o virtual'
+      : presencial
+        ? 'Presencial'
+        : virtual
+          ? 'Clase virtual'
+          : ''
+  return { presencial, virtual, link: virtual ? link : '', modo, pendiente: !modo }
+}

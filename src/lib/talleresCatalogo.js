@@ -14,9 +14,12 @@
  * inicio del título («Nivel 2 · …») y `nivelDeLeccion` lo vuelve a leer. El
  * curso viaja como edad (grado + 5) porque `talleres` tampoco tiene curso.
  *
- * Todo se hace en casa con cosas fáciles de conseguir; lo que necesita un
- * adulto (cortar, hervir) lo dice la lección. La práctica presencial es
- * opcional: el dueño la agrega en /admin si consigue día y lugar.
+ * Cada taller es MIXTO (dueño, 12-12-2026): una primera parte teórica en la
+ * plataforma (las lecciones de cada nivel, con cosas fáciles de conseguir) y
+ * una práctica en vivo, presencial o por clase virtual. La práctica de cada
+ * nivel viaja como una lección más, «Nivel N · Práctica · …», para que el
+ * dueño la pueda editar en /admin como cualquier otra; el día, el lugar y el
+ * link de la clase virtual los pone el dueño al publicar.
  */
 
 export const NIVELES = [
@@ -31,7 +34,9 @@ export const nivelDelGrado = (grado) => Math.min(3, Math.max(1, Math.ceil(Number
 /** «Nivel 2 · Armamos la botella» → { nivel: 2, titulo: 'Armamos la botella' }. */
 export function nivelDeLeccion(l) {
   const m = /^Nivel ([1-3])\s*·\s*(.*)$/.exec(String(l?.titulo ?? ''))
-  return m ? { nivel: Number(m[1]), titulo: m[2] } : { nivel: 0, titulo: l?.titulo ?? '' }
+  const resto = m ? m[2] : String(l?.titulo ?? '')
+  const p = /^Práctica\s*·\s*(.*)$/.exec(resto)
+  return { nivel: m ? Number(m[1]) : 0, titulo: p ? p[1] : resto, practica: Boolean(p) }
 }
 
 export const TALLERES_CATALOGO = [
@@ -43,6 +48,27 @@ export const TALLERES_CATALOGO = [
       'Cultivamos lechuga, albahaca o cebollita sin tierra, sólo con agua y nutrientes, en botellas recicladas. Sirve para tener verduras frescas aunque no haya patio, y enseña ciencia, medición y responsabilidad.',
     llevar:
       'Botellas plásticas de 2 litros, esponja, vasitos plásticos, semillas de lechuga, solución nutritiva para hidroponía (se vende en viveros y agropecuarias), papel oscuro o cinta.',
+    practicas: [
+      {
+        titulo: 'Sembramos juntos',
+        texto:
+          'En la práctica, presencial o por clase virtual, la profe muestra cómo cortar la esponja y poner las semillas. Cada niño siembra sus cuadraditos al mismo tiempo y los muestra al grupo.',
+        actividad: 'Tengan a mano: una esponja, semillas de lechuga, un plato y un poco de agua.',
+      },
+      {
+        titulo: 'Armamos la botella juntos',
+        texto:
+          'Armamos paso a paso la botella hidropónica con la guía de la profe. Revisamos juntos que la mecha toque el agua y que el agua no cubra el cuello de la planta.',
+        actividad:
+          'Tengan a mano: una botella de 2 litros cortada por un adulto, un cordón o tira de tela, la plantita de la esponja y la solución nutritiva.',
+      },
+      {
+        titulo: 'Feria del huerto',
+        texto:
+          'Cada niño muestra su huerto de botellas y su tabla de medidas. Comparamos qué botella creció más y conversamos por qué: luz, aire o alimento.',
+        actividad: 'Tengan a mano: su tabla de medidas, una regla y la botella o una foto de ella.',
+      },
+    ],
     niveles: [
       [
         {
@@ -123,6 +149,27 @@ export const TALLERES_CATALOGO = [
       'Aprendemos pasos de danzas de nuestro país, del Altiplano, los valles y el oriente. Mejora la coordinación, el ritmo, la memoria y el orgullo por nuestra cultura. Se baila en familia, en la sala o el patio.',
     llevar:
       'Un espacio libre, el celular para la música, un pañuelo y ropa cómoda. Si hay, una pollera, un sombrero o un aguayo para la presentación.',
+    practicas: [
+      {
+        titulo: 'Bailamos la llamerada juntos',
+        texto:
+          'Con la profe calentamos, repasamos el ritmo con aplausos y bailamos la llamerada en ronda. En la clase virtual, cada familia baila frente a la cámara.',
+        actividad: 'Ropa cómoda y un espacio libre; si hay, un aguayo.',
+      },
+      {
+        titulo: 'Cueca en pareja',
+        texto:
+          'Practicamos la cueca con pañuelo en pareja y el paso básico del taquirari. La profe corrige las vueltas y el movimiento del pañuelo.',
+        actividad:
+          'Un pañuelo, zapatos cómodos y una pareja de baile, que puede ser alguien de la familia.',
+      },
+      {
+        titulo: 'Presentamos la coreografía',
+        texto:
+          'Cada grupo o familia presenta su coreografía de caporales. Los demás aplauden y dicen una cosa que les gustó.',
+        actividad: 'La música de su coreografía en el celular y, si hay, un sombrero o cascabeles.',
+      },
+    ],
     niveles: [
       [
         {
@@ -201,6 +248,26 @@ export const TALLERES_CATALOGO = [
       'Experimentos seguros con cosas de la cocina para preguntar, adivinar y comprobar. Desarrolla el pensamiento científico jugando en casa, desde mirar qué flota hasta escribir un informe como en una feria de ciencias.',
     llevar:
       'Vasos, agua, sal, azúcar, bicarbonato, vinagre, colorante o jugo en sobre, papel higiénico, una botella pequeña y globos.',
+    practicas: [
+      {
+        titulo: 'Laboratorio de flota o se hunde',
+        texto:
+          'Con la profe probamos objetos en un balde y anotamos en una tabla grande qué flota y qué se hunde. Después vemos juntos el agua que viaja por el papel.',
+        actividad: 'Un vaso o balde con agua, 5 objetos pequeños, papel higiénico y colorante.',
+      },
+      {
+        titulo: 'Volcán y globo, todos a la vez',
+        texto:
+          'Hacemos el volcán y el globo que se infla solo al mismo tiempo, cambiando la cantidad de bicarbonato para comparar qué pasa.',
+        actividad: 'Bicarbonato, vinagre, una botella pequeña, un globo y una cuchara.',
+      },
+      {
+        titulo: 'Feria de ciencias',
+        texto:
+          'Cada niño presenta su informe científico en 2 minutos: su pregunta, su hipótesis, cómo lo probó y qué descubrió.',
+        actividad: 'Su informe escrito y el experimento, o fotos de él, para mostrar.',
+      },
+    ],
     niveles: [
       [
         {
@@ -278,7 +345,8 @@ export const edadDelGrado = (grado) => Number(grado) + 5
 
 /**
  * Lo que se guarda en `talleres` al publicar uno del catálogo: para toda la
- * Primaria (6 a 11 años), gratis, publicado y sin práctica presencial.
+ * Primaria (6 a 11 años), gratis y publicado. Día, lugar y link de la
+ * práctica quedan vacíos: los pone el dueño (se ven «por anunciar»).
  */
 export function filaDelCatalogo(c, orden = 0) {
   return {
@@ -291,6 +359,7 @@ export function filaDelCatalogo(c, orden = 0) {
     dia_practica: '',
     lugar: '',
     mapa_url: '',
+    clase_url: '',
     llevar: c.llevar,
     fecha_inicio: '',
     fecha_fin: '',
@@ -303,9 +372,18 @@ export function filaDelCatalogo(c, orden = 0) {
 
 /** Las lecciones a guardar, en orden, con su nivel al inicio del título. */
 export const leccionesDelCatalogo = (c) =>
-  c.niveles.flatMap((ls, i) =>
-    ls.map((l) => ({ ...l, titulo: `${NIVELES[i].nombre} · ${l.titulo}`, video_url: '' })),
-  )
+  c.niveles.flatMap((ls, i) => [
+    ...ls.map((l) => ({ ...l, titulo: `${NIVELES[i].nombre} · ${l.titulo}`, video_url: '' })),
+    ...(c.practicas?.[i]
+      ? [
+          {
+            ...c.practicas[i],
+            titulo: `${NIVELES[i].nombre} · Práctica · ${c.practicas[i].titulo}`,
+            video_url: '',
+          },
+        ]
+      : []),
+  ])
 
 /** ¿Este taller del catálogo ya está en la base? Se reconoce por el nombre. */
 export const yaPublicado = (c, talleres) =>

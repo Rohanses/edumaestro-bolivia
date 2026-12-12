@@ -11,7 +11,13 @@ import {
   guardarLeccion,
   guardarTaller,
 } from '../lib/talleresQueries.js'
-import { cursoTexto, fechasTexto, idYoutube, precioTexto } from '../lib/talleresFamilia.js'
+import {
+  cursoTexto,
+  fechasTexto,
+  idYoutube,
+  practicaDe,
+  precioTexto,
+} from '../lib/talleresFamilia.js'
 import {
   NIVELES,
   TALLERES_CATALOGO,
@@ -31,6 +37,7 @@ const tallerNuevo = () => ({
   dia_practica: '',
   lugar: '',
   mapa_url: '',
+  clase_url: '',
   llevar: '',
   fecha_inicio: '',
   fecha_fin: '',
@@ -46,7 +53,8 @@ const AREA =
 /**
  * Pestaña «Talleres» de /admin (dueño, 24-11-2026): el dueño carga los
  * talleres para niños que ven las familias en «Todo para tu familia». Cada uno
- * con su teoría (lecciones en la app) y su práctica presencial semanal.
+ * es mixto: teoría en la app (lecciones) y práctica presencial, por clase
+ * virtual o las dos (dueño, 12-12-2026).
  */
 export default function AdminTalleres() {
   const { toast, confirmar } = useToast()
@@ -181,7 +189,13 @@ export default function AdminTalleres() {
                 </div>
                 <p className="mt-1 text-sm font-semibold text-slate-800">{t.titulo}</p>
                 <p className="text-xs text-slate-500">
-                  {[cursoTexto(t), t.dia_practica, t.lugar, fechasTexto(t)]
+                  {[
+                    cursoTexto(t),
+                    practicaDe(t).modo || 'práctica sin anunciar',
+                    t.dia_practica,
+                    t.lugar,
+                    fechasTexto(t),
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
@@ -292,17 +306,36 @@ export default function AdminTalleres() {
               step="0.5"
               {...campo('precio_bs')}
             />
-            <Input
-              label="Día y hora de la práctica"
-              placeholder="Sábados 10:00"
-              {...campo('dia_practica')}
-            />
-            <Input label="Lugar" placeholder="U.E. Bolívar, El Alto · aula 3" {...campo('lugar')} />
-            <Input
-              label="Enlace del mapa (opcional)"
-              placeholder="https://maps.app.goo.gl/…"
-              {...campo('mapa_url')}
-            />
+            <div className="flex flex-col gap-2 rounded-xl bg-amber-50 p-3">
+              <p className="text-sm font-semibold text-slate-800">👐 2.ª parte · La práctica</p>
+              <p className="text-xs text-slate-600">
+                La 1.ª parte (teoría) son las lecciones de la app. Para la práctica llena el lugar
+                si es presencial, el link si es por clase virtual, o los dos. Vacío, las familias
+                ven «pronto avisamos».
+              </p>
+              <Input
+                label="Día y hora de la práctica"
+                placeholder="Sábados 10:00"
+                {...campo('dia_practica')}
+              />
+              <Input
+                label="Lugar (presencial)"
+                placeholder="U.E. Bolívar, El Alto · aula 3"
+                {...campo('lugar')}
+              />
+              <Input
+                label="Enlace del mapa (opcional)"
+                placeholder="https://maps.app.goo.gl/…"
+                {...campo('mapa_url')}
+              />
+              <Input
+                label="Link de la clase virtual"
+                placeholder="https://meet.google.com/abc-defg-hij"
+                inputMode="url"
+                helper="Meet, Zoom o el que uses. Las familias lo copian con un toque o entran directo."
+                {...campo('clase_url')}
+              />
+            </div>
             <Input
               label="Qué llevar (opcional)"
               placeholder="Un vaso de yogur vacío"
@@ -422,9 +455,10 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
       {abierto ? (
         <>
           <p className="text-xs text-slate-500">
-            Toca «Publicar» en los que quieras: las familias los ven al momento, gratis y para hacer
-            en casa. Cada niño empieza en el nivel de su curso. Si después consigues día y lugar
-            para la práctica, edítalo abajo y agrégalos.
+            Toca «Publicar» en los que quieras: las familias los ven al momento, gratis. Cada taller
+            es mixto: la teoría en la app (cada niño empieza en el nivel de su curso) y una práctica
+            por nivel, presencial o por clase virtual. Después edita el taller abajo para poner día
+            y hora, el lugar o el link de la clase.
           </p>
           {TALLERES_CATALOGO.map((c) => {
             const listo = yaPublicado(c, talleres)
@@ -482,6 +516,15 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
                             </li>
                           ))}
                         </ol>
+                        {c.practicas?.[i] ? (
+                          <p className="ml-1 mt-1 rounded-lg bg-amber-50 p-1.5">
+                            👐 <b>Práctica en vivo: {c.practicas[i].titulo}</b> —{' '}
+                            {c.practicas[i].texto}
+                            <span className="block text-slate-500">
+                              🎒 {c.practicas[i].actividad}
+                            </span>
+                          </p>
+                        ) : null}
                       </div>
                     ))}
                   </div>
