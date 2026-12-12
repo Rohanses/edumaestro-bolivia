@@ -230,7 +230,7 @@ export const TALLERES_CATALOGO = [
         titulo: 'Viajero de Bolivia',
         texto: 'Una danza de cada región del país.',
         retos:
-          'Altiplano: aprende un paso de morenada o diablada.\nValles: la cueca tarijeña o chuquisaqueña.\nOriente: el taquirari o la chovena. Ubica en el mapa de dónde viene cada una.',
+          'Altiplano y Yungas: aprende un paso de morenada, diablada o caporales.\nValles: la cueca tarijeña o chuquisaqueña.\nOriente: el taquirari o la chovena. Ubica en el mapa de dónde viene cada una.',
         insignia: 'Insignia 🗺️ Viajero de Bolivia',
       },
       {
