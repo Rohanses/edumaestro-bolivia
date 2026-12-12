@@ -398,12 +398,12 @@ function Fondo() {
     >
       <defs>
         <linearGradient id="pe-cielo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8fd3ff" />
-          <stop offset="1" stopColor="#d9f2ff" />
+          <stop offset="0" stopColor="#4dabf7" />
+          <stop offset="1" stopColor="#c5ecff" />
         </linearGradient>
         <linearGradient id="pe-pasto" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#9be07a" />
-          <stop offset="1" stopColor="#6cc45a" />
+          <stop offset="0" stopColor="#8ce06a" />
+          <stop offset="1" stopColor="#4fb043" />
         </linearGradient>
       </defs>
       <rect width="360" height="520" fill="url(#pe-cielo)" />
