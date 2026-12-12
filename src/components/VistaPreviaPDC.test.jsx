@@ -228,3 +228,13 @@ describe('VistaPreviaPDC — datos referenciales', () => {
     }
   })
 })
+
+describe('VistaPreviaPDC — objetivo holístico como la plantilla oficial 2026', () => {
+  it('arriba el «Objetivo holístico de nivel» oficial y debajo el del área, rotulado aparte', () => {
+    render(<VistaPreviaPDC open onClose={() => {}} datos={datosCon('periodos')} onConfirmar={() => {}} />)
+    expect(screen.queryByText('Objetivo holístico de nivel')).toBeTruthy()
+    expect(screen.queryByText(/^Fortalecemos la práctica de valores sociocomunitarios/)).toBeTruthy()
+    expect(screen.queryByText('Objetivo holístico del área')).toBeTruthy()
+    expect(screen.queryByText('Asumimos principios comunitarios')).toBeTruthy()
+  })
+})

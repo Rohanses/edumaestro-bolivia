@@ -1,8 +1,9 @@
+import { holisticosDelDocumento } from './holisticoDocumento.js'
 import { COMPRIMIR } from './pdfComprimido.js'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { FORMATOS_PDC } from '../constants/formatosPDC.js'
-import { OBJETIVOS_HOLISTICOS, encabezadoDeNivel } from '../constants/sep.js'
+import { encabezadoDeNivel } from '../constants/sep.js'
 import { lineasConVineta } from './pdcFormato.js'
 import { estudiantesConAdaptacion, etiquetaFila, nombreNecesidad } from './adaptacionesTemas.js'
 
@@ -116,12 +117,11 @@ export function crearPdcPdf(d, doc = null) {
     Array.isArray(d.areas) && d.areas.length
       ? d.areas
       : [{ area: d.area, objetivoAprendizaje: d.objetivoAprendizaje, objetivoHolistico: d.objetivoHolistico, semanas: d.semanas, criterios: d.criterios }]
-  const deNivel = d.objetivoHolistico?.trim() || OBJETIVOS_HOLISTICOS[d.nivel] || ''
-  const holisticoDe = (a) => a.objetivoHolistico?.trim() || deNivel
-  const distintos = [...new Set(areas.map(holisticoDe).filter(Boolean))]
-  if (distintos.length <= 1) {
-    subtitulo('Objetivo holístico')
-    parrafo(distintos[0] || deNivel)
+  // Plantilla oficial 2026: el de nivel arriba, el del área aparte.
+  const hol = holisticosDelDocumento({ nivel: d.nivel, objetivoHolistico: d.objetivoHolistico, areas })
+  for (const h of [hol.deNivel, hol.delAreaUnico].filter(Boolean)) {
+    subtitulo(h.rotulo)
+    parrafo(h.texto)
   }
 
   const conPerfiles = d.formato === 'perfiles'
@@ -131,9 +131,10 @@ export function crearPdcPdf(d, doc = null) {
 
   areas.forEach((a, i) => {
     if (areas.length > 1) subtitulo(`Área de saberes y conocimientos: ${a.area || `Área ${i + 1}`}`)
-    if (distintos.length > 1) {
-      subtitulo('Objetivo holístico')
-      parrafo(holisticoDe(a))
+    const holArea = hol.delArea(a)
+    if (holArea) {
+      subtitulo(holArea.rotulo)
+      parrafo(holArea.texto)
     }
     // SIN celdas combinadas (09-10-2026): el objetivo y los criterios iban en
     // celdas de 4 filas, que jsPDF no puede partir entre páginas; si no cabían

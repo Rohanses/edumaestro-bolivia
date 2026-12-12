@@ -1,3 +1,4 @@
+import { holisticosDelDocumento } from '../lib/holisticoDocumento.js'
 import { useRef, useState } from 'react'
 import Modal from './ui/Modal.jsx'
 import Button from './ui/Button.jsx'
@@ -97,11 +98,9 @@ export default function VistaPreviaPDC({
   const esModularSemestre = formatoId === 'modular_semestre'
   const esAulaTaller = formatoId === 'aula_taller'
   const objetivoHolistico = datos.objetivoHolistico?.trim() || ''
-  // Holístico sin repetir: si todas las áreas comparten el mismo, va una vez arriba.
-  const distintosHolisticos = [
-    ...new Set(areas.map((a) => a.objetivoHolistico?.trim() || objetivoHolistico).filter(Boolean)),
-  ]
-  const holisticoUnico = distintosHolisticos.length <= 1
+  // Plantilla oficial 2026: «Objetivo holístico de nivel» arriba; el del área
+  // aparte (una vez si todas lo comparten). Igual que el Word y el PDF.
+  const hol = holisticosDelDocumento({ nivel: datos.nivel, objetivoHolistico, areas })
   // La nota de adaptaciones generales es única del plan: va en la PRIMERA área con
   // contenido (no en una área vacía agregada sin llenar).
   const areaTieneContenido = (a) =>
@@ -410,15 +409,11 @@ export default function VistaPreviaPDC({
 
                 <p className="font-bold mb-1">2. Desarrollo</p>
 
-                {(holisticoUnico || datos.esGlobalizado) && (
+                {datos.esGlobalizado ? (
                   <>
-                    <p className="font-semibold mb-1">
-                      Objetivo holístico{datos.nivel === 'Inicial' ? ' de nivel' : ''}
-                    </p>
-                    <p className="mb-3 text-justify whitespace-pre-line">
-                      {distintosHolisticos[0] || objetivoHolistico}
-                    </p>
-                    {datos.esGlobalizado && datos.objetivoPeriodo?.trim() && (
+                    <p className="font-semibold mb-1">Objetivo holístico de nivel</p>
+                    <p className="mb-3 text-justify whitespace-pre-line">{objetivoHolistico}</p>
+                    {datos.objetivoPeriodo?.trim() && (
                       <>
                         <p className="font-semibold mb-1">Objetivo del periodo</p>
                         <p className="mb-3 text-justify whitespace-pre-line">
@@ -427,6 +422,13 @@ export default function VistaPreviaPDC({
                       </>
                     )}
                   </>
+                ) : (
+                  [hol.deNivel, hol.delAreaUnico].filter(Boolean).map((h) => (
+                    <div key={h.rotulo}>
+                      <p className="font-semibold mb-1">{h.rotulo}</p>
+                      <p className="mb-3 text-justify whitespace-pre-line">{h.texto}</p>
+                    </div>
+                  ))
                 )}
 
                 {datos.esGlobalizado ? (
@@ -443,11 +445,11 @@ export default function VistaPreviaPDC({
                           Área de saberes y conocimientos: {a.area || `Área ${idx + 1}`}
                         </p>
                       )}
-                      {!holisticoUnico && (
+                      {hol.delArea(a) && (
                         <>
-                          <p className="font-semibold mb-1">Objetivo holístico</p>
+                          <p className="font-semibold mb-1">{hol.delArea(a).rotulo}</p>
                           <p className="mb-3 text-justify whitespace-pre-line">
-                            {a.objetivoHolistico?.trim() || objetivoHolistico}
+                            {hol.delArea(a).texto}
                           </p>
                         </>
                       )}
