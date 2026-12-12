@@ -774,7 +774,8 @@ function Talleristas({ lista }) {
   return (
     <Card className="space-y-2 p-3">
       <p className="text-sm font-semibold text-slate-800">
-        🎨 Maestros que quieren dar talleres{nuevos ? ` · ${nuevos} ${nuevos === 1 ? 'nuevo' : 'nuevos'}` : ''}
+        🎨 Maestros que quieren dar talleres
+        {nuevos ? ` · ${nuevos} ${nuevos === 1 ? 'nuevo' : 'nuevos'}` : ''}
       </p>
       <ul className="space-y-2">
         {lista.map((x) => (
