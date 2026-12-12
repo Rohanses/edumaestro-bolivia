@@ -27,8 +27,9 @@ describe('holisticoParaTemas — el borrador nombra SOLO los temas del plan', ()
       'Divisibilidad: múltiplos, divisores, MCM y MCD',
       'Potenciación y radicación',
     ])
+    // Los dos puntos del título pasan a paréntesis y cada tema lleva su artículo.
     expect(r).toContain(
-      'comprendiendo los números enteros (Z), divisibilidad: múltiplos, divisores, MCM y MCD y potenciación y radicación,',
+      'comprendiendo los números enteros (Z), la divisibilidad (múltiplos, divisores, MCM y MCD) y la potenciación y radicación,',
     )
   })
 
@@ -48,7 +49,7 @@ describe('holisticoParaTemas — el borrador nombra SOLO los temas del plan', ()
     const r = holisticoParaTemas(BASE_MAT, [
       'Laboratorio matemático: GeoGebra y juegos de razonamiento',
     ])
-    expect(r).toContain('comprendiendo laboratorio matemático: GeoGebra y juegos')
+    expect(r).toContain('comprendiendo el laboratorio matemático (GeoGebra y juegos')
   })
 
   it('sin estructura reconocible cae al anexado clásico', () => {
@@ -64,10 +65,103 @@ describe('holisticoParaTemas — el borrador nombra SOLO los temas del plan', ()
   })
 })
 
+describe('holisticoParaTemas — los títulos se leen como parte de una oración', () => {
+  // Holísticos reales de los seeds del catálogo.
+  const BASE_EF =
+    'Fortalecemos la disciplina y el respeto por el equipo, practicando el voleibol, la gimnasia y el atletismo con sus técnicas, para decidir cuidar el cuerpo y convivir con juego limpio en la comunidad.'
+  const BASE_CYL =
+    'Fortalecemos la comunicación con valores de escucha y respeto, leyendo palabras, sílabas y oraciones, mediante juegos y prácticas de lectura y escritura, para expresarnos con decisión en la familia, la escuela y la comunidad.'
+  const BASE_CN =
+    'Fortalecemos valores de cuidado y respeto por la vida, conociendo las partes del cuerpo y los sentidos, mediante la observación y la práctica de hábitos saludables, para asumir decisiones de cuidado de nuestra salud.'
+
+  it('agrupa los títulos con la misma cabeza: «voleibol (a; b)»', () => {
+    const r = holisticoParaTemas(BASE_EF, [
+      'Voleibol: rotación y juego de tres toques',
+      'Voleibol: sistemas de juego',
+      'Gimnasia artística: rutina combinada de suelo',
+    ])
+    expect(r).toContain(
+      'el voleibol (rotación y juego de tres toques; sistemas de juego) y la gimnasia artística (rutina combinada de suelo)',
+    )
+    expect(r).not.toContain('Voleibol:')
+  })
+
+  it('si al recortar se pierde el Saber, el gerundio lo recupera (RM 0001/2026: Ser · Saber · Hacer)', () => {
+    const temas = ['Voleibol: sistemas de juego']
+    const r = holisticoParaTemas(BASE_EF, temas)
+    expect(r).toContain('comprendiendo y practicando el voleibol')
+    const ev = evaluarObjetivoHolistico(r, { temas })
+    expect(ev.dimensiones).toEqual({ ser: true, saber: true, hacer: true })
+  })
+
+  it('un título con verbo conjugado no queda pegado a otro gerundio', () => {
+    const temas = ['Formamos oraciones con las letras aprendidas', 'Leemos palabras y oraciones']
+    const r = holisticoParaTemas(BASE_CYL, temas)
+    expect(r).not.toMatch(/leyendo formamos/i)
+    expect(r).toContain(
+      ', formando oraciones con las letras aprendidas y leyendo palabras y oraciones, mediante',
+    )
+    // y el checklist sigue reconociendo los dos temas
+    expect(evaluarObjetivoHolistico(r, { temas }).tema.temasFaltantes).toEqual([])
+  })
+
+  it('mezcla temas con y sin verbo: los nominales siguen al gerundio, los verbales van aparte', () => {
+    const r = holisticoParaTemas(BASE_CYL, [
+      'La lectura de palabras',
+      'Escuchamos y seguimos instrucciones orales',
+    ])
+    expect(r).toContain(
+      'leyendo la lectura de palabras, escuchando y siguiendo instrucciones orales, mediante',
+    )
+  })
+
+  it('pasa «mi» a «nuestro/a»: el holístico va en 1.ª persona del plural', () => {
+    const r = holisticoParaTemas(BASE_CN, [
+      'El cuidado de mi cuerpo',
+      'Mis derechos en mi comunidad',
+    ])
+    expect(r).toContain('el cuidado de nuestro cuerpo')
+    expect(r).toContain('nuestros derechos en nuestra comunidad')
+    expect(r).not.toMatch(/\bmis?\b/)
+  })
+
+  it('usa punto y coma cuando un tema ya trae comas', () => {
+    const r = holisticoParaTemas(BASE_CN, [
+      'El Sol, la Luna y la Tierra: solsticios y equinoccios',
+      'Los sentidos',
+    ])
+    expect(r).toContain('el Sol, la Luna y la Tierra (solsticios y equinoccios); y los sentidos,')
+  })
+
+  it('respeta nombres propios y pone el artículo que corresponde', () => {
+    const r = holisticoParaTemas(BASE_CN, [
+      'Genoveva Ríos y Juancito Pinto: el heroísmo',
+      'Platón: la idea del bien',
+      'Estado Plurinacional y descolonización',
+      'Costumbres de la comunidad',
+      'Salud e higiene',
+      'Del Bicentenario a la memoria histórica',
+    ])
+    expect(r).toContain('Genoveva Ríos y Juancito Pinto (el heroísmo)')
+    expect(r).toContain('Platón (la idea del bien)')
+    expect(r).toContain('el Estado Plurinacional y descolonización')
+    expect(r).toContain('las costumbres de la comunidad')
+    expect(r).toContain('la salud e higiene')
+    expect(r).toContain('del Bicentenario a la memoria histórica')
+  })
+
+  it('el anexado con varios temas usa «de los contenidos» y una sola «y»', () => {
+    const libre = 'Fortalecemos nuestros valores para vivir bien en comunidad.'
+    const r = componerHolisticoConTema(libre, ['Tema uno', 'Tema dos', 'Tema tres'])
+    expect(r).toContain('a partir de los contenidos «Tema uno», «Tema dos» y «Tema tres»')
+  })
+})
+
 describe('dimensiones del objetivo holístico', () => {
   // RM 0001/2026, Art. 29 II: en Regular se evalúan Ser · Saber · Hacer. El
   // Decidir no se pide ni se cuenta; sí en EPJA (CEA), con su propia norma.
-  const texto = 'Fortalecemos el respeto analizando los números y aplicando lo aprendido para la comunidad.'
+  const texto =
+    'Fortalecemos el respeto analizando los números y aplicando lo aprendido para la comunidad.'
 
   it('en Regular pide tres dimensiones y nunca nombra Decidir', () => {
     const ev = evaluarObjetivoHolistico(texto)
@@ -79,7 +173,9 @@ describe('dimensiones del objetivo holístico', () => {
   })
 
   it('en CEA sigue pidiendo las cuatro', () => {
-    const ev = evaluarObjetivoHolistico('Fortalecemos el respeto analizando los números.', { conDecidir: true })
+    const ev = evaluarObjetivoHolistico('Fortalecemos el respeto analizando los números.', {
+      conDecidir: true,
+    })
     const regla = ev.reglas.find((r) => r.id === 'dimensiones')
     expect(Object.keys(ev.dimensiones)).toContain('decidir')
     expect(regla.ayuda).toMatch(/Ser, Saber, Hacer y Decidir/)
