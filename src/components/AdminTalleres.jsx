@@ -11,6 +11,8 @@ import {
   fetchInscritosAdmin,
   fetchTalleresAdmin,
   fetchVotos,
+  fetchPostulaciones,
+  estadoPostulacion,
   guardarLeccion,
   guardarTaller,
 } from '../lib/talleresQueries.js'
@@ -76,8 +78,11 @@ export default function AdminTalleres() {
       fetchTalleresAdmin(),
       fetchInscritosAdmin().catch(() => null),
       fetchVotos().catch(() => null),
+      fetchPostulaciones().catch(() => null),
     ])
-      .then(([d, inscritos, votos]) => setDatos({ ...d, inscritos, votos }))
+      .then(([d, inscritos, votos, talleristas]) =>
+        setDatos({ ...d, inscritos, votos, talleristas }),
+      )
       .catch((e) => setError(e.message))
   useEffect(() => {
     cargar()
@@ -170,6 +175,7 @@ export default function AdminTalleres() {
     <div className="space-y-3">
       <TalleresListos talleres={datos.talleres} guardando={guardando} onPublicar={publicarListo} />
       {datos.votos ? <PedidosFamilias talleres={datos.talleres} votos={datos.votos} /> : null}
+      {datos.talleristas?.length ? <Talleristas lista={datos.talleristas} /> : null}
       <button
         type="button"
         onClick={() => setTaller(tallerNuevo())}
@@ -737,6 +743,81 @@ function PedidosFamilias({ talleres, votos }) {
             ))}
         </ol>
       )}
+    </Card>
+  )
+}
+
+const ESTADOS_TALLERISTA = [
+  ['nuevo', 'Nuevo'],
+  ['contactado', 'Contactado'],
+  ['aceptado', 'Aceptado'],
+  ['descartado', 'Descartado'],
+]
+
+/** Maestros que se ofrecieron (desde su Perfil) para dar la práctica de un taller. */
+function Talleristas({ lista }) {
+  const { toast } = useToast()
+  const [estados, setEstados] = useState(() =>
+    Object.fromEntries(lista.map((x) => [x.id, x.estado])),
+  )
+  const cambiar = async (id, estado) => {
+    const antes = estados[id]
+    setEstados((e) => ({ ...e, [id]: estado }))
+    try {
+      await estadoPostulacion(id, estado)
+    } catch (e) {
+      setEstados((x) => ({ ...x, [id]: antes }))
+      toast(e.message, 'error')
+    }
+  }
+  const nuevos = lista.filter((x) => estados[x.id] === 'nuevo').length
+  return (
+    <Card className="space-y-2 p-3">
+      <p className="text-sm font-semibold text-slate-800">
+        🎨 Maestros que quieren dar talleres{nuevos ? ` · ${nuevos} ${nuevos === 1 ? 'nuevo' : 'nuevos'}` : ''}
+      </p>
+      <ul className="space-y-2">
+        {lista.map((x) => (
+          <li key={x.id} className="rounded-lg border border-border p-2.5 text-sm">
+            <p className="font-medium text-slate-800">
+              {x.users?.nombre_completo || x.users?.email || 'Maestro'}
+            </p>
+            <p className="text-slate-700">{x.talleres}</p>
+            <p className="text-xs text-slate-500">
+              {[x.modalidad === 'las dos' ? 'presencial o virtual' : x.modalidad, x.lugar]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+            {x.experiencia ? <p className="mt-1 text-xs text-slate-600">{x.experiencia}</p> : null}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {enlaceWhatsApp(x.telefono, '') ? (
+                <a
+                  href={enlaceWhatsApp(
+                    x.telefono,
+                    `Hola, ${x.users?.nombre_completo || ''}. Vimos que quieres dar un taller para niños en pdcfaster (${x.talleres}). ¿Podemos coordinar?`,
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-lg bg-[#25a35a] px-3 py-1.5 text-xs font-bold text-white"
+                >
+                  💬 WhatsApp
+                </a>
+              ) : null}
+              <select
+                value={estados[x.id]}
+                onChange={(e) => cambiar(x.id, e.target.value)}
+                className="rounded-lg border border-border bg-card px-2 py-1.5 text-xs"
+              >
+                {ESTADOS_TALLERISTA.map(([v, txt]) => (
+                  <option key={v} value={v}>
+                    {txt}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }

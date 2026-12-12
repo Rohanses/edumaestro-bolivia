@@ -185,7 +185,9 @@ export const TALLERES_CATALOGO = [
   {
     clave: 'danza-boliviana',
     emoji: '💃',
-    titulo: 'Danzas de Bolivia',
+    titulo: 'Danza folclórica',
+    // Nombre anterior: un taller ya publicado con él sigue encontrando su arte.
+    alias: ['Danzas de Bolivia'],
     descripcion:
       'Aprendemos pasos de danzas de nuestro país, del Altiplano, los valles y el oriente. Mejora la coordinación, el ritmo, la memoria y el orgullo por nuestra cultura. Se baila en familia, en la sala o el patio.',
     llevar:
@@ -808,7 +810,10 @@ export function delCatalogo(t) {
   const titulo = String(t?.titulo ?? '')
     .trim()
     .toLowerCase()
-  return TALLERES_CATALOGO.find((x) => x.titulo.toLowerCase() === titulo)
+  return TALLERES_CATALOGO.find(
+    (x) =>
+      x.titulo.toLowerCase() === titulo || (x.alias ?? []).some((a) => a.toLowerCase() === titulo),
+  )
 }
 
 export function arteDelTaller(t) {

@@ -9,6 +9,8 @@ import Button from '../components/ui/Button.jsx'
 import FotoPerfil from '../components/FotoPerfil.jsx'
 import ProgresoPerfil from '../components/ProgresoPerfil.jsx'
 import MisDocumentos from '../components/MisDocumentos.jsx'
+import OfrecerTaller from '../components/OfrecerTaller.jsx'
+import { esCuentaFamilia } from '../lib/promoIlimitado.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { creditosDe, esIlimitado, formatoFecha } from '../lib/planes.js'
 import { hrefContactoAdmin } from '../constants/legal.js'
@@ -273,6 +275,11 @@ export default function Perfil() {
               Ver la guía del PDC
             </Button>
           </Card>
+
+          {/* Sólo maestros: las cuentas de familia no dan talleres. */}
+          {profile && !esCuentaFamilia(profile) ? (
+            <OfrecerTaller telefono={profile.telefono ?? ''} />
+          ) : null}
 
           <Button variant="secondary" className="w-full" onClick={signOut}>
             Cerrar sesión
