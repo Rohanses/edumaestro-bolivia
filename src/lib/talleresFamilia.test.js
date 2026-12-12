@@ -101,23 +101,33 @@ describe('talleres por curso (11-12-2026)', () => {
   })
 })
 
-describe('catálogo de talleres listos', () => {
-  it('dos por curso, de 1.° a 6.°, con 4 lecciones completas', async () => {
-    const { TALLERES_CATALOGO, filaDelCatalogo } = await import('./talleresCatalogo.js')
+describe('catálogo de talleres listos (por niveles)', () => {
+  it('cada taller es para toda la Primaria, en 3 niveles de 3 lecciones', async () => {
+    const { TALLERES_CATALOGO, filaDelCatalogo, leccionesDelCatalogo, nivelDeLeccion } =
+      await import('./talleresCatalogo.js')
     const { cursoTexto, tallerEnCasa } = await import('./talleresFamilia.js')
-    for (let g = 1; g <= 6; g++)
-      expect(TALLERES_CATALOGO.filter((c) => c.grado === g)).toHaveLength(2)
     expect(new Set(TALLERES_CATALOGO.map((c) => c.titulo)).size).toBe(TALLERES_CATALOGO.length)
     for (const c of TALLERES_CATALOGO) {
-      expect(c.lecciones).toHaveLength(4)
-      for (const l of c.lecciones) {
-        expect(l.titulo && l.texto && l.actividad).toBeTruthy()
+      expect(c.niveles).toHaveLength(3)
+      for (const ls of c.niveles) {
+        expect(ls).toHaveLength(3)
+        for (const l of ls) expect(l.titulo && l.texto && l.actividad).toBeTruthy()
       }
       const fila = filaDelCatalogo(c)
-      expect(cursoTexto(fila)).toBe(`${c.grado}.° de Primaria`)
+      expect(cursoTexto(fila)).toBe('1.° a 6.° de Primaria')
       expect(fila.publicado).toBe(true)
       expect(fila.precio_bs).toBe(0)
       expect(tallerEnCasa(fila)).toBe(true)
+      // El nivel viaja en el título y se vuelve a leer igual.
+      const ls = leccionesDelCatalogo(c)
+      expect(ls).toHaveLength(9)
+      expect(ls.map((l) => nivelDeLeccion(l).nivel)).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3])
+      expect(nivelDeLeccion(ls[3]).titulo).toBe(c.niveles[1][0].titulo)
     }
+  })
+  it('el nivel sale del curso: 1.°-2.° → 1, 3.°-4.° → 2, 5.°-6.° → 3', async () => {
+    const { nivelDelGrado, nivelDeLeccion } = await import('./talleresCatalogo.js')
+    expect([1, 2, 3, 4, 5, 6].map(nivelDelGrado)).toEqual([1, 1, 2, 2, 3, 3])
+    expect(nivelDeLeccion({ titulo: 'Sin nivel' })).toEqual({ nivel: 0, titulo: 'Sin nivel' })
   })
 })

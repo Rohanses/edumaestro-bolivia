@@ -21,6 +21,7 @@ import {
   precioTexto,
   talleresVigentes,
 } from '../../lib/talleresFamilia.js'
+import { NIVELES, nivelDeLeccion, nivelDelGrado } from '../../lib/talleresCatalogo.js'
 import { fetchMiAvanceTalleres, fetchTalleres, marcarLeccion } from '../../lib/talleresQueries.js'
 
 const TONO = {
@@ -298,7 +299,9 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
         >
           {hecha ? '✓' : n}
         </span>
-        <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">{l.titulo}</span>
+        <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">
+          {nivelDeLeccion(l).titulo}
+        </span>
         <span aria-hidden="true" className="text-primary">
           {abierta ? '▴' : '▾'}
         </span>
@@ -350,9 +353,31 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
   )
 }
 
-function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
+/**
+ * Las lecciones agrupadas por nivel («Nivel 2 · …» en el título). Un taller
+ * sin niveles queda como un solo grupo sin encabezado.
+ */
+function porNiveles(orden) {
+  const grupos = []
+  for (const l of orden) {
+    const { nivel } = nivelDeLeccion(l)
+    const g = grupos.at(-1)
+    if (g && g.nivel === nivel) g.lecciones.push(l)
+    else grupos.push({ nivel, lecciones: [l] })
+  }
+  return grupos
+}
+
+function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
   const av = avanceDelTaller(t.lecciones, hechas)
-  const [abierta, setAbierta] = useState(av.sigue?.id ?? '')
+  const grupos = porNiveles(av.orden)
+  // Un niño de Primaria empieza en el nivel de su curso: a uno de 5.° no se
+  // le abre la lección de 1.°. Con varios hijos, la primera sin hacer.
+  const suNivel = hijo?.nivel === 'Primaria' && hijo.grado ? nivelDelGrado(hijo.grado) : 0
+  const sigueEnSuNivel = suNivel
+    ? av.orden.find((l) => nivelDeLeccion(l).nivel === suNivel && !hechas.has(l.id))
+    : null
+  const [abierta, setAbierta] = useState((sigueEnSuNivel ?? av.sigue)?.id ?? '')
   const wa = enlaceInscripcion(t, nombreHijo)
   const enCasa = tallerEnCasa(t)
   return (
@@ -411,19 +436,37 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
               style={{ width: `${Math.round((av.hechas / av.total) * 100)}%` }}
             />
           </div>
-          <ol className="mt-1">
-            {av.orden.map((l, i) => (
-              <Leccion
-                key={l.id}
-                l={l}
-                n={i + 1}
-                hecha={hechas.has(l.id)}
-                abierta={abierta === l.id}
-                onAbrir={() => setAbierta((x) => (x === l.id ? '' : l.id))}
-                onMarcar={() => onMarcar(l.id, !hechas.has(l.id))}
-              />
-            ))}
-          </ol>
+          {grupos.map((g) => {
+            const info = NIVELES.find((x) => x.n === g.nivel)
+            return (
+              <div key={g.nivel} className="mt-2">
+                {info ? (
+                  <p className="flex flex-wrap items-center gap-1.5 px-1 pt-1 text-xs font-bold text-slate-600">
+                    <span className="text-sm font-black text-slate-800">{info.nombre}</span>·{' '}
+                    {info.cursos}
+                    {g.nivel === suNivel ? (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800">
+                        Aquí empieza {nombreHijo || 'tu hijo'}
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
+                <ol>
+                  {g.lecciones.map((l, i) => (
+                    <Leccion
+                      key={l.id}
+                      l={l}
+                      n={i + 1}
+                      hecha={hechas.has(l.id)}
+                      abierta={abierta === l.id}
+                      onAbrir={() => setAbierta((x) => (x === l.id ? '' : l.id))}
+                      onMarcar={() => onMarcar(l.id, !hechas.has(l.id))}
+                    />
+                  ))}
+                </ol>
+              </div>
+            )
+          })}
         </section>
       ) : null}
       {enCasa ? (
@@ -513,7 +556,13 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
         >
           ← Todos los talleres
         </button>
-        <DetalleTaller t={t} nombreHijo={nombreHijo} hechas={hechas} onMarcar={marcar} />
+        <DetalleTaller
+          t={t}
+          nombreHijo={nombreHijo}
+          hijo={hijos.length === 1 ? hijos[0] : null}
+          hechas={hechas}
+          onMarcar={marcar}
+        />
       </div>
     )
   const visibles =
