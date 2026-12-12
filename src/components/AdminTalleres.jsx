@@ -7,12 +7,16 @@ import { useToast } from './ui/Toast.jsx'
 import {
   borrarLeccion,
   borrarTaller,
+  fetchInscritosAdmin,
   fetchTalleresAdmin,
   guardarLeccion,
   guardarTaller,
 } from '../lib/talleresQueries.js'
 import {
+  avisoInscritos,
+  cupoDelTaller,
   cursoTexto,
+  enlaceWhatsApp,
   fechasTexto,
   idYoutube,
   practicaDe,
@@ -38,6 +42,7 @@ const tallerNuevo = () => ({
   lugar: '',
   mapa_url: '',
   clase_url: '',
+  minimo_inscritos: 0,
   llevar: '',
   fecha_inicio: '',
   fecha_fin: '',
@@ -65,8 +70,8 @@ export default function AdminTalleres() {
   const [guardando, setGuardando] = useState(false)
 
   const cargar = () =>
-    fetchTalleresAdmin()
-      .then(setDatos)
+    Promise.all([fetchTalleresAdmin(), fetchInscritosAdmin().catch(() => null)])
+      .then(([d, inscritos]) => setDatos({ ...d, inscritos }))
       .catch((e) => setError(e.message))
   useEffect(() => {
     cargar()
@@ -230,6 +235,9 @@ export default function AdminTalleres() {
               </button>
             </div>
           </div>
+          {datos.inscritos ? (
+            <Inscritos t={t} lista={datos.inscritos.filter((i) => i.taller_id === t.id)} />
+          ) : null}
           <ol className="divide-y divide-border rounded-xl bg-slate-50 px-3">
             {t.lecciones.map((l, i) => (
               <li key={l.id} className="flex items-center gap-2 py-2 text-sm">
@@ -327,6 +335,13 @@ export default function AdminTalleres() {
                 label="Enlace del mapa (opcional)"
                 placeholder="https://maps.app.goo.gl/…"
                 {...campo('mapa_url')}
+              />
+              <Input
+                label="Mínimo de inscritos para empezar la práctica"
+                type="number"
+                min="0"
+                helper="0 = sin mínimo. Las familias ven «7 de 10 inscritos» y pueden invitar a otras."
+                {...campo('minimo_inscritos')}
               />
               <Input
                 label="Link de la clase virtual"
@@ -535,5 +550,140 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
         </>
       ) : null}
     </Card>
+  )
+}
+
+/**
+ * Los inscritos de un taller (dueño, 12-12-2026): cuántos van frente al mínimo,
+ * quién es cada niño y el WhatsApp del papá. «Avisar a todos» deja el mensaje
+ * escrito y un botón por familia: WhatsApp no deja mandar a varios de una vez.
+ */
+function Inscritos({ t, lista }) {
+  const [abierto, setAbierto] = useState(false)
+  const [avisar, setAvisar] = useState(false)
+  const [texto, setTexto] = useState(() => avisoInscritos(t))
+  const cupo = cupoDelTaller(t, lista.length)
+  // Un mensaje por familia, aunque tenga dos hijos inscritos.
+  const familias = [...new Map(lista.map((i) => [i.telefono || i.email || i.hijo_id, i])).values()]
+  const hijosDe = (f) =>
+    lista
+      .filter((i) => (i.telefono || i.email || i.hijo_id) === (f.telefono || f.email || f.hijo_id))
+      .map((i) => i.apodo)
+  return (
+    <div className="rounded-xl border border-border p-2.5 text-sm">
+      <button
+        type="button"
+        onClick={() => setAbierto((x) => !x)}
+        className="flex w-full items-center justify-between gap-2 text-left"
+      >
+        <span>
+          <b>
+            👧 {lista.length}
+            {cupo.minimo ? ` de ${cupo.minimo}` : ''} inscritos
+          </b>
+          {cupo.listo ? (
+            <span className="ml-1.5 text-xs font-semibold text-success">✅ listo para empezar</span>
+          ) : cupo.minimo ? (
+            <span className="ml-1.5 text-xs text-slate-500">faltan {cupo.faltan}</span>
+          ) : null}
+        </span>
+        <span aria-hidden="true" className="text-primary">
+          {abierto ? '▴' : '▾'}
+        </span>
+      </button>
+      {abierto ? (
+        <div className="mt-2 space-y-2">
+          {lista.length ? (
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-left text-slate-500">
+                  <th className="py-1">Niño</th>
+                  <th>Curso</th>
+                  <th>Papá o mamá</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lista.map((i) => {
+                  const wa = enlaceWhatsApp(
+                    i.telefono,
+                    `¡Hola! Te escribimos del taller «${t.titulo}».`,
+                  )
+                  return (
+                    <tr key={i.hijo_id} className="border-t border-border">
+                      <td className="py-1.5 font-semibold">{i.apodo}</td>
+                      <td>
+                        {i.grado}.° de {i.nivel}
+                      </td>
+                      <td>
+                        {i.padre || i.email}
+                        {wa ? (
+                          <a
+                            href={wa}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="ml-1.5 font-bold text-success"
+                          >
+                            WhatsApp
+                          </a>
+                        ) : (
+                          <span className="ml-1.5 text-slate-400">sin celular</span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-xs text-slate-500">Todavía nadie se inscribió.</p>
+          )}
+          {familias.length ? (
+            <button
+              type="button"
+              onClick={() => setAvisar((x) => !x)}
+              className="w-full rounded-lg bg-primary/10 py-2 text-xs font-bold text-primary"
+            >
+              📣 Avisar a todos
+            </button>
+          ) : null}
+          {avisar ? (
+            <div className="space-y-1.5 rounded-lg bg-slate-50 p-2">
+              <textarea
+                rows={5}
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                className={AREA}
+              />
+              <p className="text-[11px] text-slate-500">
+                Toca cada familia: se abre WhatsApp con el mensaje listo para enviar.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {familias.map((f) => {
+                  const wa = enlaceWhatsApp(f.telefono, texto)
+                  return wa ? (
+                    <a
+                      key={f.hijo_id}
+                      href={wa}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full bg-success px-2.5 py-1 text-xs font-bold text-white"
+                    >
+                      {f.padre || hijosDe(f).join(', ')}
+                    </a>
+                  ) : (
+                    <span
+                      key={f.hijo_id}
+                      className="rounded-full bg-slate-200 px-2.5 py-1 text-xs text-slate-500"
+                    >
+                      {f.padre || f.email}: sin celular
+                    </span>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   )
 }
